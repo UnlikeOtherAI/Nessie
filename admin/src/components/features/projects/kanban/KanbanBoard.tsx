@@ -23,8 +23,9 @@ import { projectBoardColumnName } from '../board-name-presentation'
 import { useBoardEpics } from './board-epics'
 import { buildBoardListTree } from './board-list-tree'
 import { KanbanEpicGroup } from './KanbanEpicGroup'
+import { KanbanRootDropIndicator } from './KanbanRootDropIndicator'
 import { useKanbanDrag, type KanbanMove } from './useKanbanDrag'
-import { kanbanDragContainers, projectKanbanGroups, type KanbanGroupNode } from './kanban-groups'
+import { kanbanDragContainers, kanbanDropSlot, projectKanbanGroups, type KanbanGroupNode } from './kanban-groups'
 import { useCollapsedEpics } from './useCollapsedEpics'
 
 // Columns fill the viewport but never shrink below this. The board fits as many
@@ -231,6 +232,8 @@ export const KanbanBoard = ({
     tasks: taskById, orderedTasks, containers: items, onMoveTask, onSettled: settleNearestPage,
   })
   const isDraggingCard = Boolean(drag.activeId)
+  const detachedDrop = drag.activeId && taskById.get(drag.activeId)?.parentTaskId && drag.intent?.kind === 'edge'
+    ? kanbanDropSlot(items, drag.activeId, drag.intent) : null
 
   const cardProps = (task: BoardTaskRecord) => ({
     readOnly: readOnly || drag.busy,
@@ -367,16 +370,28 @@ export const KanbanBoard = ({
                       dense={view === 'lines'}
                       dot={column.dot}
                       droppable={!readOnly && !drag.busy}
-                      previewSorting={drag.intent?.kind === 'edge'}
+                      previewSorting={drag.intent?.kind === 'edge' && !detachedDrop}
                       headerBadge={pickups.length > 0 ? <ColumnStartsWorkBadge pickups={pickups} /> : undefined}
                       itemIds={ids}
                       label={column.name}
                     >
-                      {ids.map((id) => {
+                      {ids.length === 0 && detachedDrop?.containerId === column.id ? (
+                        <KanbanRootDropIndicator columnId={column.id} edge="empty" dense={view === 'lines'} />
+                      ) : null}
+                      {ids.map((id, index) => {
                         const node = nodeById.get(id)
                         if (!node) return null
-                        if (node.instanceId.startsWith('group:')) return renderGroup(node)
-                        return node.row.kind === 'ticket' ? <KanbanCard key={node.id} {...cardProps(node.row.task)} /> : null
+                        const landing = detachedDrop?.containerId === column.id
+                        return <div className="relative shrink-0" key={id}>
+                          {landing && detachedDrop.beforeId === id ? (
+                            <KanbanRootDropIndicator columnId={column.id} edge="before" dense={view === 'lines'} />
+                          ) : null}
+                          {node.instanceId.startsWith('group:') ? renderGroup(node)
+                            : node.row.kind === 'ticket' ? <KanbanCard {...cardProps(node.row.task)} /> : null}
+                          {landing && detachedDrop.beforeId === null && index === ids.length - 1 ? (
+                            <KanbanRootDropIndicator columnId={column.id} edge="after" dense={view === 'lines'} />
+                          ) : null}
+                        </div>
                       })}
                     </KanbanColumn>
                   )

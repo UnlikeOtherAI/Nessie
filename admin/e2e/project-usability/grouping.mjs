@@ -28,6 +28,7 @@ const eventually = async (read, matches, message) => {
 const dragFrom = async (page, handle, target, { center = false, after = false, above = false, preview } = {}) => {
   await page.locator('[data-kanban-board-viewport][aria-busy="false"]').waitFor()
   await handle.waitFor()
+  await page.waitForFunction(() => document.getAnimations().every((animation) => animation.playState !== 'running'))
   await handle.scrollIntoViewIfNeeded()
   const from = await handle.boundingBox()
   const to = await target.boundingBox()
@@ -93,7 +94,13 @@ const main = async () => {
     const url = `${ADMIN_URL}/projects/${project.id}/board?board=${board.id}&view=cards`
     await page.goto(url, { waitUntil: 'domcontentloaded' })
     await page.locator(`[data-kanban-card="${parent.id}"]`).waitFor({ timeout: 60000 })
-    await drag(page, first.id, page.locator(`[data-kanban-card="${parent.id}"]`), { center: true })
+    await drag(page, first.id, page.locator(`[data-kanban-card="${parent.id}"]`), {
+      center: true,
+      preview: async (target) => {
+        assert.ok(Math.abs((await page.locator(`[data-kanban-card="${parent.id}"]`).boundingBox()).height - target.height) < 2,
+          'grouping highlight does not change the ticket collision area')
+      },
+    })
     await eventually(() => read(first.id), (task) => task.parentTaskId === parent.id, 'group persisted')
     assert.equal((await read(parent.id)).type.role, 'epic')
     const group = (columnId) => page.locator(`[data-kanban-column="${columnId}"] [data-kanban-epic="${parent.id}"]`)
@@ -127,7 +134,46 @@ const main = async () => {
       await group(todo.id).locator('[data-kanban-drag-handle] svg').first().getAttribute('data-icon'),
       'epic and tickets share the grip glyph')
 
-    await drag(page, second.id, group(todo.id), { above: true })
+    const rootPreview = async (columnId, name) => {
+      const marker = page.locator(`[data-kanban-root-drop="${columnId}"]`)
+      try { await marker.waitFor({ timeout: 5000 }) } catch (cause) {
+        await page.screenshot({ path: `${shots}/root-drop-failure.png` })
+        const state = await page.locator('[data-kanban-board-viewport]').evaluate((viewport) => ({
+          dragging: viewport.dataset.kanbanDragging,
+          targets: [...viewport.querySelectorAll('[data-drop-over], [data-kanban-group-ready="true"], [data-kanban-placeholder]')]
+            .map((node) => ({ ...node.dataset, rect: node.getBoundingClientRect().toJSON() })),
+        }))
+        throw new Error(`Root destination preview missing: ${JSON.stringify(state)}`, { cause })
+      }
+      assert.equal(await marker.count(), 1, 'one destination slot is visible')
+      assert.equal(await page.locator('[data-kanban-epic] [data-kanban-root-drop]').count(), 0,
+        'destination slot is outside the epic')
+      assert.ok((await marker.boundingBox()).width > 100, 'destination marker spans the root track')
+      await screenshot(page, name)
+    }
+    await drag(page, second.id, page.locator(`[data-kanban-card="${loose.id}"]`), {
+      after: true,
+      preview: async (target) => {
+        await rootPreview(todo.id, 'desktop-detach-below')
+        const marker = await page.locator(`[data-kanban-root-drop="${todo.id}"]`).boundingBox()
+        assert.ok(marker.y >= target.y + target.height - 1, 'append marker is below the final root ticket')
+      },
+    })
+    await eventually(() => read(second.id), (row) => row.parentTaskId === null, 'drag below roots detached child')
+    await eventually(rootIds, (ids) => ids.at(-1) === second.id, 'detached child landed at the previewed last slot')
+    await page.locator('[data-kanban-root-drop]').waitFor({ state: 'detached' })
+    await drag(page, second.id, group(todo.id).locator('[data-kanban-group-open]'), { center: true })
+    await eventually(() => read(second.id), (row) => row.parentTaskId === parent.id, 'appended child rejoined epic')
+    await drag(page, second.id, group(todo.id), {
+      above: true,
+      preview: async (target) => {
+        await rootPreview(todo.id, 'desktop-detach-above')
+        const marker = await page.locator(`[data-kanban-root-drop="${todo.id}"]`).boundingBox()
+        assert.ok(marker.y < target.y, 'root marker is above the epic')
+        assert.ok(Math.abs((await group(todo.id).boundingBox()).y - target.y) < 2,
+          'root preview does not move the epic away from the pointer')
+      },
+    })
     await eventually(() => read(second.id), (row) => row.parentTaskId === null, 'drag above epic detached child')
     await eventually(rootIds, (ids) => ids.indexOf(second.id) < ids.indexOf(parent.id), 'detached child sorted above epic')
     await page.reload({ waitUntil: 'domcontentloaded' })
@@ -149,7 +195,13 @@ const main = async () => {
     await group(todo.id).getByRole('button', { name: /^Expand/ }).click()
     const siblingStage = (await read(second.id)).status
     const destination = page.locator(`[data-kanban-dropzone="${doing.id}"]`)
-    await drag(page, first.id, destination)
+    await drag(page, first.id, destination, {
+      preview: async () => {
+        await rootPreview(doing.id, 'desktop-detach-empty')
+        assert.ok((await page.locator(`[data-kanban-root-drop="${doing.id}"]`).boundingBox()).height >= 44,
+          'empty root column shows a ticket-sized drop slot')
+      },
+    })
     await eventually(() => read(first.id), (row) => row.status === 'in_progress' && row.parentTaskId === null,
       'drop in another column root changed stage and detached child')
     await page.locator(`[data-kanban-card="${first.id}"]:not([data-kanban-child])`).waitFor()
@@ -197,7 +249,7 @@ const main = async () => {
     assert.equal(await mobile.page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, 'phone page fits')
     assert.deepEqual(mobile.errors, [])
     await phone.close()
-    process.stdout.write('Ticket grouping: promotion, stable collapsed preview, detach/rejoin, cross-column drops, shared handles, order, reload and phone passed.\n')
+    process.stdout.write('Ticket grouping: promotion, stable collapsed preview, visible outside drop slots, detach/rejoin, cross-column drops, shared handles, order, reload and phone passed.\n')
   } finally {
     await browser?.close()
     await Promise.all([stopProcess(apiServer), stopProcess(adminServer)])
