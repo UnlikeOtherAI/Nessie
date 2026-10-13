@@ -21,8 +21,8 @@ export const setPersonalAutomationAuthorization = async (prisma: PrismaClient, i
     agent: { OR: [{ organizationId: input.organizationId }, { organizationId: null, systemManaged: true }] },
   }, include: { agent: true, targetChannel: { include: { members: { select: { userId: true }, take: 2 } } },
     targetThread: { include: { channel: { include: { members: { select: { userId: true }, take: 2 } } } } } } })
-  const agent = trigger?.agent
-  const channel = trigger?.targetThread?.channel ?? trigger?.targetChannel
+  let agent = trigger?.agent
+  let channel = trigger?.targetThread?.channel ?? trigger?.targetChannel
   if (!trigger || !agent || !channel || trigger.type !== 'scheduled'
     || channel.organizationId !== input.organizationId || channel.teamId !== input.teamId
     || soleReaderOfChannel(channel) !== input.ownerUserId
@@ -31,7 +31,18 @@ export const setPersonalAutomationAuthorization = async (prisma: PrismaClient, i
         || agent.teamId !== input.teamId)) refuse()
   await acquireAgentToolPolicyLock(tx, agent.id)
   await tx.$queryRaw`SELECT id FROM agent_triggers WHERE id = ${trigger.id}::uuid FOR UPDATE`
-  const current = await tx.agentTrigger.findUniqueOrThrow({ where: { id: trigger.id } })
+  const current = await tx.agentTrigger.findUniqueOrThrow({ where: { id: trigger.id },
+    include: { agent: true, targetChannel: { include: { members: { select: { userId: true }, take: 2 } } },
+      targetThread: { include: { channel: { include: { members: { select: { userId: true }, take: 2 } } } } } } })
+  if (current.agentId !== agent.id) refuse()
+  agent = current.agent
+  channel = current.targetThread?.channel ?? current.targetChannel
+  if (!agent || !channel || current.type !== 'scheduled'
+    || channel.organizationId !== input.organizationId || channel.teamId !== input.teamId
+    || soleReaderOfChannel(channel) !== input.ownerUserId
+    || (agent.systemManaged ? !isPersonalInferenceBuiltin(agent)
+      : agent.visibility !== 'private' || agent.ownerUserId !== input.ownerUserId
+        || agent.teamId !== input.teamId)) refuse()
   if (current.personalInferenceAuthorizationRevision !== input.expectedRevision) refuse()
   const revision = input.expectedRevision + 1
   if (!input.authorize) {
