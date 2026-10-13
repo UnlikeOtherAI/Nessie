@@ -1,3 +1,4 @@
+import { ChatgptError } from './chatgpt-errors.js'
 import {
   LocalInferenceResourceAdmissionSchema,
   LocalInferenceResourceControlSchema,
@@ -76,7 +77,8 @@ export class LocalInferenceHostLoop {
   constructor(private readonly dependencies: {
     transport: LocalInferenceHostTransport
     backend?: LocalInferenceBackend
-    coordinator: Pick<LocalInferenceCoordinator, 'identity' | 'control' | 'syncControl' | 'healthReason' | 'acquire' | 'flushTerminations'>
+    coordinator: Pick<LocalInferenceCoordinator,
+      'identity' | 'control' | 'syncControl' | 'healthReason' | 'acquire' | 'flushTerminations' | 'inferenceSource'>
     fetchImpl?: OllamaFetch
     identity: LocalInferenceHostIdentity
     isPaused: () => boolean
@@ -134,7 +136,10 @@ export class LocalInferenceHostLoop {
       this.#pendingPoll = slot
       let lease: LocalInferenceAttemptLease
       try {
-        lease = await this.dependencies.transport.claim({ requestId: slot.requestId })
+        lease = await this.dependencies.transport.claim({ requestId: slot.requestId,
+          ...(this.dependencies.coordinator.inferenceSource
+            ? { inferenceSource: this.dependencies.coordinator.inferenceSource } : {}),
+        })
       } catch (error) {
         refused = definitivePollRefusal(error)
         throw error
@@ -247,13 +252,21 @@ export class LocalInferenceHostLoop {
         return { attemptId: attempt.attemptId, kind: 'fenced' }
       }
 
+      if (attempt.inferenceSource?.kind === 'chatgpt') {
+        // Durable server acceptance owns provider dispatch. Lost/failed ACK never starts a POST.
+        let answer: { state: LocalInferenceAttemptControlState }
+        try { answer = await this.dependencies.transport.accept({ attemptId: attempt.attemptId, dispatchFence }) }
+        catch { throw new ChatgptError('chatgpt_unavailable', 'not_sent') }
+        if (answer.state !== 'active' || controller.signal.aborted) {
+          throw new ChatgptError('chatgpt_cancelled', 'not_sent')
+        }
+      } else {
+        // The existing weights host receives cancellation beside its local request.
+        void this.dependencies.transport.accept({ attemptId: attempt.attemptId, dispatchFence })
+          .then((answer) => { if (answer.state !== 'active') controller.abort(answer.state) })
+          .catch(() => undefined)
+      }
       invoked = true
-      // The one acceptance, beside the model request rather than before it: a
-      // cancel that landed since the claim still stops the stream at once,
-      // and a later one is pushed as `control`. Nothing here asks again.
-      void this.dependencies.transport.accept({ attemptId: attempt.attemptId, dispatchFence })
-        .then((answer) => { if (answer.state !== 'active') controller.abort(answer.state) })
-        .catch(() => undefined)
       const result = await this.invoke(attempt, dispatchFence, model, controller.signal, async () => {
         await slot.finish(true)
         confirmed = true
@@ -342,6 +355,7 @@ export class LocalInferenceHostLoop {
     const current = await coordinator.control()
     const requestedAction = action ?? current.pendingAction ?? undefined
     const attachment = {
+      ...(coordinator.inferenceSource ? { inferenceSource: coordinator.inferenceSource } : {}),
       connectionEpoch: this.dependencies.identity.connectionEpoch, hostId: this.dependencies.identity.hostId,
       organizationId: this.dependencies.identity.organizationId, publicKey: coordinator.identity.publicKey,
     }
