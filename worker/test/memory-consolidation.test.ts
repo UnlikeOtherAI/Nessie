@@ -236,7 +236,7 @@ test('consumer rejects a legacy payload before database or model access', async 
           },
           pool,
         },
-        prisma: {} as PrismaClient,
+        prisma: { run: { findFirst: async () => ({ personalInferenceSnapshot: null }) } } as unknown as PrismaClient,
       },
       {
         runId: SOURCE_RUN_ID,
@@ -288,7 +288,7 @@ test('consumer rejects forged system UUIDs before database or model access', asy
             },
             pool,
           },
-          prisma: {} as PrismaClient,
+          prisma: { run: { findFirst: async () => ({ personalInferenceSnapshot: null }) } } as unknown as PrismaClient,
         },
         forged,
       ),
@@ -415,7 +415,7 @@ test('consumer bills the launch team under the named system identities', async (
         },
         pool,
       },
-      prisma: {} as PrismaClient,
+      prisma: { run: { findFirst: async () => ({ personalInferenceSnapshot: null }) } } as unknown as PrismaClient,
     },
     payload,
   )
@@ -431,4 +431,16 @@ test('consumer bills the launch team under the named system identities', async (
   assert.ok(modelUsage.every((usage) => usage.userId === USER_ID))
   assert.ok(modelUsage.every((usage) => usage.agentKind === 'system'))
   assert.ok(modelUsage.every((usage) => usage.toolCallId === payload.origin.toolCallId))
+})
+
+
+test('personal consolidation omits deployment consumers before transcript loading', async () => {
+  await executeRunMemoryConsolidationJob({
+    prisma: ({ run: { findFirst: async () => ({ personalInferenceSnapshot: { version: 1 } }) } }
+      as unknown as PrismaClient),
+    captureConfig: { pool: { query: async () => { throw new Error('Private transcript must remain unread') } },
+      decisionClient: { judge: async () => { throw new Error('Deployment judge must remain unused') } },
+      modelClient: { embed: async () => { throw new Error('Deployment embeddings must remain unused') } } } as never,
+    candidateExtractor: async () => { throw new Error('Deployment extraction must remain unused') },
+  }, buildRunMemoryConsolidationJobPayload(sourcePayload))
 })

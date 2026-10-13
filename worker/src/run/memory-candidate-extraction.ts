@@ -156,8 +156,13 @@ const loadExtractionModel = async (
 
 export const createMemoryCandidateExtractor = (
   deps: ExtractionDeps,
-  input: { origin: MemoryConsolidationInferenceOrigin },
+  input: { origin: MemoryConsolidationInferenceOrigin; sourceRunId: string },
 ): ConsolidationCandidateExtractor => async (extraction) => {
+  const sourceRun = await deps.prisma.run.findFirst({ where: { id: input.sourceRunId,
+    thread: { channel: { organizationId: input.origin.organizationId } } },
+    select: { personalInferenceSnapshot: true } })
+  // Optional extraction must not read/send personal inputs through deployment decision or utility clients.
+  if (!sourceRun || sourceRun.personalInferenceSnapshot != null) return { candidates: [] }
   const context = actorContextFor(input.origin)
   const target = await loadExtractionModel(deps, input.origin.organizationId)
   const result = await (deps.runInference ?? runInferenceGraph)(deps.prisma, {

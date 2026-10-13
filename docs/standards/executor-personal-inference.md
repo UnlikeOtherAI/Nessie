@@ -184,3 +184,14 @@ error receipt has no generated output or usage. Its original reservation becomes
 unused; this releases liability rather than estimating tokens. Invalid envelopes,
 5xx/timeouts, incomplete streams and cancellation remain unknown. A provider
 termination timestamp alone never releases unknown token liability.
+
+Optional deployment consumers have separate omission boundaries. Conversation
+titles check both the selected private model and captured personal runs before
+reading title input. One-on-one judgement checks captured source and the owner's
+private model before loading a private window; structural reply/card routing
+continues. Completion memory extraction is omitted for personal runs, and queued
+consolidation/extraction recheck the original source run before reading transcript
+or invoking deployment judge, utility, capture or embeddings clients. Extraction
+receives that original run ID separately from its synthetic accounting origin.
+Missing original source refuses optional extraction. Requested essential memory,
+compaction, utility and raw builtin clients remain separate admission work.
