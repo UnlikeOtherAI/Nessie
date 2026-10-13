@@ -1,6 +1,7 @@
-import type { Prisma, PrismaClient } from '@prisma/client'
+import type { Prisma, PrismaClient, Run } from '@prisma/client'
 
 export type RunTriggerDeliveryReference = { triggerId: string; triggerDeliveryId: string; sourceRunId: string }
+type LineageRun = Pick<Run, 'id' | 'triggerId' | 'triggerDeliveryId' | 'continuationOfRunId' | 'principalUserId'>
 
 /**
  * A receipt owns one initial run. Physical continuations retain that receipt
@@ -18,7 +19,7 @@ export const resolveRunTriggerDelivery = async (
   while (runId && visited.size < 64) {
     if (visited.has(runId)) return null
     visited.add(runId)
-    const run = await prisma.run.findFirst({
+    const run: LineageRun | null = await prisma.run.findFirst({
       where: { id: runId, agentId: input.agentId, threadId: input.threadId,
         thread: { channel: { organizationId: input.organizationId } } },
       select: { id: true, triggerId: true, triggerDeliveryId: true,
