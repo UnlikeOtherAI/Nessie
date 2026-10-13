@@ -1,6 +1,6 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { z } from 'zod'
-import { loadAgentAlwaysSkills, resolveAgentSkillPolicy } from '@nessie/knowledge'
+import { loadAgentAlwaysSkills, PlatformSkillError, resolveAgentSkillPolicy } from '@nessie/knowledge'
 import type { AgentSkillPolicyRecord } from '@nessie/schemas'
 import type { RunContext } from './types.js'
 
@@ -14,6 +14,15 @@ type Snapshot = z.infer<typeof RunSkillPolicySnapshotSchema>
 
 /** A delegate may use only the intersection of its own policy and its parent's admitted catalogue. */
 export const buildRunSkillSnapshot = (policy: AgentSkillPolicyRecord, parent?: Snapshot): Snapshot => {
+  if (policy.unavailableSelections.some(row => row.loadMode === 'always')
+    || policy.effective.some(row => row.loadMode === 'always' && (!row.available || !row.releaseId)
+      && (!row.inherited || !parent || parent.availableIds.includes(row.skillId)))) {
+    throw new PlatformSkillError(409, 'An always-loaded skill is unavailable. Repair the agent’s skill selection.')
+  }
+  if (parent && policy.effective.some(row => row.loadMode === 'always' && !row.inherited
+    && !parent.availableIds.includes(row.skillId))) {
+    throw new PlatformSkillError(409, 'The parent run does not allow a skill this delegate must always load.')
+  }
   const allowed = policy.effective.filter(row => row.available && row.loadMode !== 'excluded'
     && row.releaseId && (!parent || parent.availableIds.includes(row.skillId)))
   const parentReleases = new Map(parent?.releases.map(row => [row.skillId, row.releaseId]))

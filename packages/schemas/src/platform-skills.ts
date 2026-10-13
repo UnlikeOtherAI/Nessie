@@ -29,6 +29,7 @@ export const CreatePlatformSkillSchema = z.object({
 }).strict()
 export const UpdatePlatformSkillSchema = CreatePlatformSkillSchema.omit({ slug: true }).partial().extend({
   revision: z.number().int().min(0),
+  endorsed: z.boolean().optional(),
 })
 export const CreatePlatformSkillPageSchema = z.object({
   parentPageId: z.string().uuid().nullable().optional(),
@@ -58,6 +59,7 @@ export const PlatformSkillSchema = CreatePlatformSkillSchema.extend({
   id: z.string().uuid(), revision: z.number().int(), publishedReleaseId: z.string().uuid().nullable(),
   category: z.string(), categoryId: z.string().uuid(), origin: CatalogContentOriginSchema,
   source: CatalogSourceSchema.nullable(), defaultLoadMode: z.enum(['available', 'always']).nullable(),
+  endorsed: z.boolean().default(false),
   currentDigest: z.string().nullable(), latestReview: CatalogContentReviewSchema.nullable(),
   createdAt: z.string(), updatedAt: z.string(),
 })

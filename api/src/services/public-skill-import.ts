@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto'
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { z } from 'zod'
 import { CatalogSourceSchema, detectSecrets } from '@nessie/schemas'
-import { pinnedFetch } from '@nessie/runtime'
+import { catalogStructuralFindings, pinnedFetch } from '@nessie/runtime'
 import { assertBundlePath, ensureInitialPlatformSkills, validatePlatformSkillReferences } from '@nessie/knowledge'
 
 export const PUBLIC_SKILL_REPOSITORY = 'UnlikeOtherAI/nessie-skills'
@@ -74,9 +74,16 @@ const loadManifest = async (input: z.infer<typeof PublicSkillImportInputSchema>,
   }
   return manifest
 }
+const resolvedManifestSource = (entry: z.infer<typeof SkillManifestEntrySchema>, commit: string) =>
+  entry.source ?? { repository: `https://github.com/${PUBLIC_SKILL_REPOSITORY}`,
+    commit, paths: entry.documents.map(doc => doc.file), authors: ['UnlikeOtherAI'], license: 'MIT',
+    notices: ['LICENSE'], changes: 'Original Nessie guidance imported from the named commit',
+    adaptedHashes: Object.fromEntries(entry.documents.map(doc => [doc.path, doc.sha256])) }
+
 export const previewPublicSkillImport = async (raw: unknown, fetcher: Fetcher = pinnedFetch) => {
   const input = PublicSkillImportInputSchema.parse(raw), manifest = await loadManifest(input, fetcher)
-  return { commit: input.commit, skills: manifest.skills.map(({ documents: _documents, ...entry }) => entry),
+  return { commit: input.commit, skills: manifest.skills.map(({ documents, ...entry }) =>
+    ({ ...entry, source: resolvedManifestSource({ ...entry, documents }, input.commit) })),
     appsCount: manifest.apps.length }
 }
 
@@ -91,7 +98,8 @@ export const importPublicSkills = async (
   }
   const retained: string[] = [], imported: Array<{ slug: string; skillId: string }> = []
   for (const entry of manifest.skills.filter((skill) => !chosen || chosen.has(skill.slug))) {
-    if (detectSecrets(JSON.stringify(entry)).length) {
+    if (catalogStructuralFindings({ format: 1, subjectKind: 'skill_bundle', metadata: entry,
+      documents: [], dependenciesComplete: true }).some(finding => finding.criterion === 'secret.material')) {
       throw new PublicSkillImportError(400, 'The imported metadata contains credential material')
     }
     if (await prisma.platformSkill.findUnique({ where: { slug: entry.slug }, select: { id: true } })) {
@@ -115,9 +123,7 @@ export const importPublicSkills = async (
       throw new PublicSkillImportError(400, 'Each skill requires one nonempty SKILL.md and unique document paths')
     }
     validatePlatformSkillReferences(documents)
-    const source = entry.source ?? { repository: `https://github.com/${PUBLIC_SKILL_REPOSITORY}`,
-      commit: input.commit, paths: entry.documents.map((doc) => doc.file), authors: ['UnlikeOtherAI'], license: 'MIT',
-      notices: ['LICENSE'], changes: 'Original Nessie guidance imported from the named commit' }
+    const source = resolvedManifestSource(entry, input.commit)
     // Category names resolve against the existing taxonomy; imports never overwrite a current bundle.
     await ensureInitialPlatformSkills(prisma, [{ ...entry, source, documents,
       defaultLoadMode: entry.slug === 'unslop' ? 'always' : null }], { actorId })

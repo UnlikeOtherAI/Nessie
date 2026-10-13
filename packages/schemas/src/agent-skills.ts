@@ -31,6 +31,7 @@ export const AgentSkillEffectiveRowSchema = z.object({
   loadMode: AgentSkillLoadModeSchema, inherited: z.boolean(), available: z.boolean(),
   releaseId: z.string().uuid().nullable(),
   defaultLoadMode: z.enum(['available', 'always']).nullable().default(null),
+  classification: CatalogClassificationSchema.nullable().default(null),
 })
 export const AgentSkillPolicyRecordSchema = z.object({
   mode: AgentSkillModeSchema, revision: z.number().int(),

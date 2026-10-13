@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { createHash } from 'node:crypto'
 import test from 'node:test'
 import type { CatalogContentSnapshot } from '@nessie/schemas'
 import { evaluateCatalogContent, catalogStructuralFindings } from '../src/catalog-content-evaluation.js'
@@ -10,6 +11,18 @@ const snapshot = (body: string): CatalogContentSnapshot => ({ format: 1, subject
   documents: [{ path: 'SKILL.md', body }], dependenciesComplete: true })
 const usage = { organizationId: 'org', teamId: 'team', userId: 'user', actorId: 'user', requestId: 'check',
   systemComponent: 'catalog-content-review' }
+
+test('typed content hashes keep their algorithm context while embedded credential material is blocked', () => {
+  const input = snapshot('Use the source evidence.')
+  const sha256 = createHash('sha256').update(input.documents[0]!.body).digest('hex')
+  input.metadata.source = { repository: 'https://github.com/UnlikeOtherAI/nessie-skills', commit: 'a'.repeat(40),
+    paths: ['skills/research/SKILL.md'], authors: ['UnlikeOtherAI'], license: 'MIT', notices: ['LICENSE'],
+    changes: 'Original guidance', sourceHashes: { 'skills/research/SKILL.md': sha256 }, adaptedHashes: { 'SKILL.md': sha256 } }
+  input.metadata.documents = [{ sha256 }]
+  assert.deepEqual(catalogStructuralFindings(input), [])
+  input.metadata.description = 'sk-proj-abcdefghijklmnopqrstuvwxyz0123456789abcdefghijklmnopqrstuvwxyz'
+  assert.ok(catalogStructuralFindings(input).some(finding => finding.criterion === 'secret.material'))
+})
 const judge = (choice = 'safe', probability = 1) => {
   const calls: Array<Parameters<DecisionModelClient['evaluate']>[0]> = []
   const client: DecisionModelClient = { async evaluate(input) {
