@@ -20,7 +20,15 @@ try {
   for (const [width, height] of [[320, 844], [390, 844], [820, 1180], [1280, 800]]) {
     const { context, page } = await createCommsPage(browser, createCommsFixtures(), width, height, false, width <= 390)
     const errors = []
+    const diagnostics = []
     page.on('pageerror', (error) => errors.push(String(error)))
+    page.on('console', (message) => {
+      if (message.type() === 'error') diagnostics.push(message.text())
+    })
+    page.on('requestfailed', (request) => diagnostics.push(`${request.url()}: ${request.failure()?.errorText}`))
+    page.on('response', (response) => {
+      if (response.status() >= 500) diagnostics.push(`${response.status()} ${response.url()}`)
+    })
     try {
       await page.goto(`${adminUrl}/comms`, { waitUntil: 'domcontentloaded' })
       const menu = page.getByRole('navigation', { name: 'Clients', exact: true })
@@ -224,6 +232,12 @@ try {
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth)
       assert(!overflow, `${width}px layout overflows horizontally`)
       assert(errors.length === 0, `Browser errors: ${errors.join('; ')}`)
+    } catch (error) {
+      await page.screenshot({ path: join(shots, `clients-menu-failed-${width}.png`), fullPage: true })
+      process.stderr.write(`Clients menu failed at ${width}px on ${page.url()}: ${errors.join('; ')}\n`)
+      process.stderr.write(`${diagnostics.join('\n')}\n`)
+      process.stderr.write(`${(await page.locator('body').innerText()).slice(0, 4_000)}\n`)
+      throw error
     } finally {
       await context.close()
     }
