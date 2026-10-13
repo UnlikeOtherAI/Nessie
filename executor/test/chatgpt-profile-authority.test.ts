@@ -20,10 +20,12 @@ const fixture = () => {
     machinePublicKey: machine.publicKey.export({ format: 'der', type: 'spki' }).toString('base64url'),
     workspaceFolders: [], descriptor: { revision: 1, operationKeys: [], profiles: [],
       limits: { maxCommandRuntimeSeconds: 30, maxResultBytes: 65536, maxSessions: 1 } } }
-  const principal = { serverOrigin: intent.apiOrigin, identityIssuer: intent.apiOrigin, organizationId: intent.organizationId,
+  const principal = { serverOrigin: intent.apiOrigin, identityIssuer: intent.apiOrigin,
+    organizationId: intent.organizationId,
     teamId: intent.teamId, ownerUserId: randomUUID(), ownerSubject: `local:${randomUUID()}` }
   const profile = ChatgptProfileRecordSchema.parse({ format: 1, revision: 0, profileId: intent.profileId,
-    apiOrigin: intent.apiOrigin, executorId: intent.executorId, organizationId: intent.organizationId, teamId: intent.teamId,
+    apiOrigin: intent.apiOrigin, executorId: intent.executorId,
+    organizationId: intent.organizationId, teamId: intent.teamId,
     phase: 'disconnected', reason: null, planEnabled: false, hostExecutionRestricted: false, operationId: null,
     principal, publicKey: key.publicKey, accountGeneration: 1, consentRevision: 1, credentialProcess: null,
     registration: { clientId: null, subject: null, issuer: 'https://auth.openai.com', extAgentHostId: randomUUID() } })
@@ -32,13 +34,15 @@ const fixture = () => {
     profileId: intent.profileId!, connectionEpoch: '7', role: 'chatgpt' as const,
     publicKeyFingerprint: chatgptCompanionFingerprint(key), principal, deployment: 'selfHosted' as const,
     expiresAt: new Date(now() + 60000).toISOString() }
-  const challenge = { ...authority, digest: createHash('sha256').update(canonicalExecutorJson(authority)).digest('hex') }
+  const challenge = { ...authority,
+    digest: createHash('sha256').update(canonicalExecutorJson(authority)).digest('hex') }
   let calls = 0
   const api = { personalChatgpt: async (_origin: string, action: 'challenge' | 'delegate', payload: unknown) => {
     calls += 1
     const input = payload as Record<string, unknown>
     const signed: Record<string, unknown> = { ...input }; delete signed.signature
-    assert.equal(verify(null, Buffer.from(canonicalExecutorPayload(`nessie.executor.daemon.chatgpt.${action}.v1`, signed)),
+    assert.equal(verify(null,
+      Buffer.from(canonicalExecutorPayload(`nessie.executor.daemon.chatgpt.${action}.v1`, signed)),
       machine.publicKey, Buffer.from(String(input.signature), 'base64url')), true)
     if (action === 'challenge') return challenge
     assert.equal(verify(null, Buffer.from(canonicalExecutorPayload('nessie.executor.personal-host.prove.v1', {
@@ -47,14 +51,16 @@ const fixture = () => {
     return { protocolVersion: 1, nonce: input.nonce, executorId: intent.executorId, hostId: randomUUID(),
       hostConnectionEpoch: '9', delegationId: randomUUID(), profileId: intent.profileId, role: 'chatgpt',
       publicKeyFingerprint: challenge.publicKeyFingerprint, connectionEpoch: '7', principal,
-      deployment: 'selfHosted', observedAt: new Date(now()).toISOString(), expiresAt: new Date(now() + 900000).toISOString() }
+      deployment: 'selfHosted', observedAt: new Date(now()).toISOString(),
+      expiresAt: new Date(now() + 900000).toISOString() }
   } }
   return { intent, state, profile, key, now, api, calls: () => calls, challenge }
 }
 
 test('local companion proves the server-built challenge and keeps host and parent epochs distinct', async () => {
   const f = fixture()
-  const result = await renewChatgptProfileAuthority({ ...f, stateDirectory: 'fixture-only', readState: async () => f.state })
+  const result = await renewChatgptProfileAuthority({ ...f, stateDirectory: 'fixture-only',
+    readState: async () => f.state })
   assert.equal(result.connectionEpoch, '7')
   assert.equal(result.hostConnectionEpoch, '9')
   assert.equal(f.calls(), 2)

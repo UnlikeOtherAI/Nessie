@@ -205,9 +205,9 @@ pub fn run(arguments: &[String]) -> Result<i32, NativeError> {
         publish(&journal, &record)?;
         CHILD.store(pid, Ordering::Relaxed);
         unsafe {
-            libc::signal(libc::SIGTERM, forward as libc::sighandler_t);
-            libc::signal(libc::SIGINT, forward as libc::sighandler_t);
-            libc::signal(libc::SIGHUP, forward as libc::sighandler_t);
+            libc::signal(libc::SIGTERM, forward as *const () as libc::sighandler_t);
+            libc::signal(libc::SIGINT, forward as *const () as libc::sighandler_t);
+            libc::signal(libc::SIGHUP, forward as *const () as libc::sighandler_t);
             let ready = 1_u8;
             if libc::write(gate, (&ready as *const u8).cast(), 1) != 1 {
                 return Err(refused());
