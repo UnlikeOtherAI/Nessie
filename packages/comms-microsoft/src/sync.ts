@@ -111,10 +111,11 @@ const eventsFromPage = (
       ? [normalizeMicrosoftDeletion(tenantId, message.id, now)]
       : []
   }
+  const folderId = message.parentFolderId ?? currentFolderId
+  const automationExcluded = excludedFolderIds.includes(folderId)
   return [{ ...normalizeMicrosoftMessage(tenantId, message),
-    mailFolderIds: [message.parentFolderId ?? currentFolderId],
-    automationExcluded: excludedFolderIds.includes(message.parentFolderId ?? currentFolderId),
-    mailExcludedFolderIds: excludedFolderIds.includes(message.parentFolderId ?? currentFolderId) ? [message.parentFolderId ?? currentFolderId] : [] }]
+    mailFolderIds: [folderId], automationExcluded,
+    mailExcludedFolderIds: automationExcluded ? [folderId] : [] }]
 })
 
 const nextPage = async (
