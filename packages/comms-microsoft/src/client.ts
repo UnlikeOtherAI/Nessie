@@ -30,6 +30,7 @@ export type MicrosoftMailFolder = {
   id?: string
   displayName?: string
   wellKnownName?: string
+  childFolderCount?: number
 }
 
 export type MicrosoftRecipient = {
@@ -186,11 +187,14 @@ export class MicrosoftGraphClient {
   async listMailFolders(
     accessToken: string,
     pageUrl?: string,
+    parentFolderId?: string,
   ): Promise<MicrosoftFoldersPage> {
     const url = pageUrl
       ? assertGraphPageUrl(pageUrl)
-      : graphQuery(`${MICROSOFT_GRAPH_BASE}/me/mailFolders`, {
-          '$select': 'id,displayName,wellKnownName',
+      : graphQuery(parentFolderId
+          ? `${MICROSOFT_GRAPH_BASE}/me/mailFolders/${encodeURIComponent(parentFolderId)}/childFolders`
+          : `${MICROSOFT_GRAPH_BASE}/me/mailFolders`, {
+          '$select': 'id,displayName,wellKnownName,childFolderCount',
           '$top': '100',
           includeHiddenFolders: 'false',
         })

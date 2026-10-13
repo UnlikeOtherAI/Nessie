@@ -329,6 +329,26 @@ const narrowComposeDoorway = async ({ adminUrl, assert, browser, expectNoErrors,
   }
 }
 
+const agentCardMailCancel = async ({ adminUrl, assert, browser, expectNoErrors, fixture, newPage, shot }) => {
+  for (const width of [1280, 390]) {
+    const target = await newPage(browser, fixture, { height: 800, name: width === 1280 ? 'desktop' : 'phone', width })
+    try {
+      fixture.showMailboxComposeCard()
+      await target.page.goto(`${adminUrl}/channels/${fixture.ids.channel}`)
+      const card = target.page.getByTestId('agent-card')
+      await card.waitFor()
+      const before = fixture.calls.length
+      await shot(target.page, `${width}-canonical-mail-form`)
+      await card.getByTestId('agent-card-action-cancel').click()
+      await card.waitFor({ state: 'detached' })
+      const writes = fixture.calls.slice(before).filter((call) => call.method === 'POST')
+      assert(writes.length === 1 && writes[0].pathname.endsWith('/respond')
+        && writes[0].postData?.includes('"actionKey":"cancel"'), 'Cancel submitted a message or wake')
+      await shot(target.page, `${width}-canonical-mail-cancelled`)
+    } finally { expectNoErrors(target.errors, fixture); await target.close() }
+  }
+}
+
 const agentCardMailSend = async ({ adminUrl, assert, browser, expectNoErrors, fixture, newPage, shot }) => {
   const target = await newPage(browser, fixture, { height: 800, name: 'desktop', width: 1280 })
   const { page } = target
@@ -350,6 +370,7 @@ const agentCardMailSend = async ({ adminUrl, assert, browser, expectNoErrors, fi
 
 export {
   agentCardMailDraft,
+  agentCardMailCancel,
   agentCardMailSend,
   chatDoorway,
   gmailPreviewDirectSend,

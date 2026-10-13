@@ -14,6 +14,7 @@ export const mailAutomationSettings = async (
   deps: RouteDeps, viewer: AccountViewer, actor: AuthorizedActionContext,
   target: { id: string; kind: string },
   write?: { defaultAction: MailAutomationAction; folderActions: Record<string, MailAutomationAction> },
+  readFolders: typeof readMailAutomationFolders = readMailAutomationFolders,
 ): Promise<MailAutomationSettings | 'forbidden' | 'invalid' | null> => {
   if (target.kind !== 'mailbox' && target.kind !== 'comms') return null
   const account = await loadAccount(deps.prisma, viewer, { id: target.id, kind: target.kind })
@@ -23,7 +24,7 @@ export const mailAutomationSettings = async (
   const where = { id: target.id, organizationId: viewer.organizationId, ...(target.kind === 'comms'
     ? { ownerUserId: viewer.userId, teamId: viewer.teamId }
     : account.owner.kind === 'team' ? { ownerUserId: null, teamId: viewer.teamId } : { ownerUserId: viewer.userId, teamId: null }) }
-  const folders = await readMailAutomationFolders(deps, { id: target.id, kind: target.kind })
+  const folders = await readFolders(deps, { id: target.id, kind: target.kind })
   const candidates = await deps.prisma.agent.findMany({ where: { AND: [
     { organizationId: viewer.organizationId, deletedAt: null }, { OR: [
       buildVisibleAgentWhere({ organizationId: viewer.organizationId, teamId: viewer.teamId, userId: viewer.userId }),

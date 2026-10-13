@@ -137,6 +137,13 @@ export const createEmailAddressFixtures = ({ admin = true } = {}) => {
         usedIn: { agents: [], automations: [], browsers: [], hiddenCount: 0, projects: [] },
       })
     }
+    if (pathname === `/api/accounts/${accountId}/mail-automation`) return json({
+      canManage: admin, defaultAction: 'inherit', folderActions: {},
+      folders: [{ id: 'INBOX', name: 'Inbox', excluded: false }, { id: 'Junk', name: 'Junk', excluded: true }],
+      agents: [{ id: ids.agentA, name: 'Support Bot' }],
+    })
+    if (pathname === `/api/accounts/${accountId}/mail-sync`) return json({ canManage: admin,
+      defaultPollIntervalMinutes: 10, pollIntervalMinutes: null })
     if (pathname === `/api/accounts/${accountId}/agents` && method === 'GET') return json(grants())
     const grantPath = pathname.match(/^\/api\/accounts\/([^/]+)\/agents\/([^/]+)$/)
     if (grantPath && method === 'PUT') {
