@@ -107,3 +107,18 @@ test('a colleague\'s personal connection reaches no agent in the caller\'s runs,
 
   assert.deepEqual(agents, [])
 })
+
+
+test('a project-free Clients binding reaches its team app without borrowing a project scope', async () => {
+  const prisma = { agent: { findMany: async () => [{
+    id: 'clients-agent', name: 'Clients agent', role: 'responder', agentKind: 'shared', toolPolicy: null,
+    bindings: [{ channel: { id: 'clients-room', teamId: 'clients-team', projectId: null } }],
+  }] }, toolGrant: { findMany: async () => [] } } as unknown as PrismaClient
+  const registry = [{ ...rows[0]!, metadata: {} }]
+  const team = await listAgentsWithAppAccess(prisma, actorContext,
+    [{ id: 'account-connection', scopeId: 'clients-team', scopeType: 'team' }], registry)
+  assert.deepEqual(team.map((agent) => agent.agentId), ['clients-agent'])
+  const project = await listAgentsWithAppAccess(prisma, actorContext,
+    [{ id: 'account-connection', scopeId: 'session-project', scopeType: 'project' }], registry)
+  assert.deepEqual(project, [])
+})
