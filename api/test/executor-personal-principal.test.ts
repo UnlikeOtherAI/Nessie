@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import type { PrismaClient } from '@prisma/client'
-import { NessieConfigSchema } from '@nessie/schemas'
+import { NessieConfigSchema } from '@nessie/config'
 import { resolvePublicOrigin } from '../src/lib/public-origin.js'
 import { assertExecutorPersonalOrigin } from '../src/services/executor-personal-origin.js'
 import { resolveExecutorPersonalPrincipal } from '../src/services/executor-personal-principal.js'
