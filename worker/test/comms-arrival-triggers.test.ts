@@ -53,7 +53,8 @@ test('real Gmail arrivals enqueue only structural owner-attributed references wi
   assert.equal(job.actorContext.actor.actorId, connection.ownerUserId)
   assert.deepEqual(job.payload, {
     connectionId: connection.id, provider: 'google', threadId: 'thread-1', messageId: event.messageId,
-    receivedAt: event.occurredAt, hasAttachments: false,
+    receivedAt: event.occurredAt, hasAttachments: false, folderIds: [],
+    automationExcluded: false, excludedFolderIds: [],
   })
   for (const content of ['Customer Name', 'customer@example.test', 'Printer question', 'Private customer message']) {
     assert.equal(JSON.stringify(job).includes(content), false, 'durable jobs contain no sender or message content')
@@ -145,4 +146,20 @@ test('a workflow delivery retry cannot bypass the personal-mail boundary', async
       },
     },
   })
+})
+
+test('native intake cannot use an Inbox route to bypass an unset Spam action', async () => {
+  const { prisma, payloads } = queueRecorder()
+  const team = 'd81f20db-90db-477b-96bb-f11d757d49cb'
+  const agent = 'ca961019-27ad-4ef3-9cb9-0b6838a8a881'
+  const event = normalizeGmailMessage(connection.externalUserId,
+    { id: 'spam-inbox', threadId: 'thread-1', labelIds: ['INBOX', 'SPAM'] })
+  const policy = (folderActions: Record<string, string>, defaultAction = agent) => ({
+    ...connection, teamId: team,
+    mailAutomationSettings: { version: 1, teams: { [team]: { defaultAction, folderActions, routingTriggerIds: {} } } },
+  })
+  assert.equal(await dispatchEmailArrivals(prisma, policy({ INBOX: agent }), [event]), 0)
+  assert.equal(await dispatchEmailArrivals(prisma, policy({ SPAM: 'inherit' }, 'inherit'), [event]), 0)
+  assert.equal(await dispatchEmailArrivals(prisma, policy({ SPAM: 'inherit' }), [event]), 1)
+  assert.deepEqual(TriggerEventDispatchJobPayloadSchema.parse(payloads[0]).payload.excludedFolderIds, ['SPAM'])
 })

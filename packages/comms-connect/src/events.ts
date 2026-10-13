@@ -67,4 +67,6 @@ export type NormalizedEvent = {
   automationExcluded?: boolean
   /** Transient real label/folder IDs for exact, authorized unattended routing. */
   mailFolderIds?: string[]
+  /** Provider-observed excluded IDs; unrelated Gmail labels cannot admit Spam. */
+  mailExcludedFolderIds?: string[]
 }

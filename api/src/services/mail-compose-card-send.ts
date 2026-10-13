@@ -4,7 +4,7 @@ import {
   ConnectedMailComposeInputSchema, MailComposeCardRecordSchema, parseThreadId,
   type AuthorizedActionContext,
 } from '@nessie/schemas'
-import { ImapError, readMailboxMessage } from '@nessie/agent-mail'
+import { ImapError, normalizeMessageId, readMailboxMessage } from '@nessie/agent-mail'
 import {
   composeDraftForUser, ConnectedMailError, GmailDraftError, listConnectedMailAccounts,
   mailboxDialOptions, mailboxEndpointsFor, mailboxForActor, sendConnectedMailboxMail, sendDraftForUser,
@@ -85,7 +85,7 @@ export const sendMailComposeCard = async (
         { uid: record.data.inReplyToUid, folder: record.data.folder, uidValidity: record.data.uidValidity },
         mailboxDialOptions(deps.authSecret),
       )
-      if (!original?.messageId || (mail.inReplyTo && original.messageId !== mail.inReplyTo)) {
+      if (!original?.messageId || (mail.inReplyTo && normalizeMessageId(original.messageId) !== normalizeMessageId(mail.inReplyTo))) {
         throw new MailComposeCardSendError('MAIL_SEND_UNAVAILABLE')
       }
       mail.inReplyTo = original.messageId

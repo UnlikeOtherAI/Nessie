@@ -15,10 +15,10 @@ test('Graph current folder IDs exclude localized Junk mail and moved or missing 
       text: async () => '' }
   } })
   assert.deepEqual(await client.readMailAutomationPlacement('synthetic-token', 'message'),
-    { folderIds: ['inbox-id'], automationExcluded: false })
+    { folderIds: ['inbox-id'], automationExcluded: false, excludedFolderIds: [] })
   parent = 'localized-junk-id'
   assert.deepEqual(await client.readMailAutomationPlacement('synthetic-token', 'message'),
-    { folderIds: ['localized-junk-id'], automationExcluded: true })
+    { folderIds: ['localized-junk-id'], automationExcluded: true, excludedFolderIds: ['localized-junk-id'] })
   status = 404
   assert.equal(await client.readMailAutomationPlacement('synthetic-token', 'message'), null)
 })

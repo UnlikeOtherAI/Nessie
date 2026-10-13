@@ -73,7 +73,9 @@ export type ConnectResult = {
  * retrieval, sync, normalization, and subscription lifecycle — no business
  * intelligence and no coupling to the Chief-of-Staff reasoning layer.
  */
-export type MailAutomationPlacement = { folderIds: string[]; automationExcluded: boolean }
+export type MailAutomationPlacement = {
+  folderIds: string[]; automationExcluded: boolean; excludedFolderIds?: string[]
+}
 
 export interface CommunicationsConnector {
   readonly provider: CommsProviderId

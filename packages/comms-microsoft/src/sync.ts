@@ -113,7 +113,8 @@ const eventsFromPage = (
   }
   return [{ ...normalizeMicrosoftMessage(tenantId, message),
     mailFolderIds: [message.parentFolderId ?? currentFolderId],
-    automationExcluded: (message.parentFolderId ?? currentFolderId) === junkFolderId }]
+    automationExcluded: (message.parentFolderId ?? currentFolderId) === junkFolderId,
+    mailExcludedFolderIds: (message.parentFolderId ?? currentFolderId) === junkFolderId ? [junkFolderId] : [] }]
 })
 
 const nextPage = async (

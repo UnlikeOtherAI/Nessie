@@ -234,8 +234,9 @@ export class MicrosoftGraphClient {
     if (status === 404 || status === 410) return null
     const message = body as MicrosoftMessage
     if (message.id !== id || !message.parentFolderId) return null
-    return { folderIds: [message.parentFolderId],
-      automationExcluded: message.parentFolderId === await this.junkFolderId(accessToken) }
+    const automationExcluded = message.parentFolderId === await this.junkFolderId(accessToken)
+    return { folderIds: [message.parentFolderId], automationExcluded,
+      excludedFolderIds: automationExcluded ? [message.parentFolderId] : [] }
   }
 
   async getFolderDelta(
