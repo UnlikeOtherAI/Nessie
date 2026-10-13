@@ -9,6 +9,7 @@ import {
   CommsConversationStageCountsQuerySchema,
   CommsConversationStageCountsSchema,
   CommsNoteInputSchema,
+  type CommsLifecycleStage,
 } from '@nessie/schemas'
 import { commsReplyLimit, commsReplyWindow } from '@nessie/team-admin'
 import { z } from 'zod'
@@ -145,7 +146,7 @@ export const registerCustomerCommsConversationRoutes = (
     // ticks are a database read beside them.
     const [rowContacts, stageNames, latestDeliveries] = await Promise.all([
       loadConversationContacts(contacts, actor, page),
-      page.length === 0 ? new Map<string, Map<string, string>>()
+      page.length === 0 ? new Map<string, Map<string, CommsLifecycleStage>>()
         : loadCommsStageNames(lifecycle, actor, request.id, scope.teamIds),
       loadCommsLatestDeliveries(prisma, latestMessages),
     ])
