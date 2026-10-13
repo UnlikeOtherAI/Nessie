@@ -22,11 +22,14 @@ for (const scope of ['private', 'team'] as const) for (const resume of ['approva
     })
     const project = await prisma.project.create({ data: { organizationId: organization.id, name: 'Mail' } })
     const team = await prisma.team.create({ data: { projectId: project.id, name: 'Mail' } })
-    const agent = await prisma.agent.create({ data: { organizationId: organization.id, projectId: project.id,
-      teamId: scope === 'team' ? team.id : null, ownerUserId: scope === 'private' ? user.id : null,
-      agentKind: scope === 'private' ? 'personal_assistant' : 'shared', name: 'Mail fixture', role: 'assistant' } })
+    const agent = await prisma.agent.create({ data: { organizationId: organization.id,
+      ...(scope === 'private'
+        ? { agentKind: 'personal_assistant', systemManaged: true,
+          surfacePolicy: 'dm_only', delegationMode: 'act_as_requesting_user' }
+        : { projectId: project.id, teamId: team.id }),
+      name: 'Mail fixture', role: 'assistant' } })
     const channel = await prisma.channel.create({ data: { organizationId: organization.id, projectId: project.id,
-      name: 'Mail', type: 'internal', visibility: scope === 'private' ? 'private' : 'public' } })
+      teamId: team.id, label: 'Mail', visibility: scope === 'private' ? 'private' : 'public' } })
     const thread = await prisma.thread.create({ data: { channelId: channel.id } })
     const message = await prisma.message.create({ data: { threadId: thread.id, role: 'system', content: 'Native mail receipt' } })
     const trigger = await prisma.agentTrigger.create({ data: { agentId: agent.id, type: 'event',
