@@ -29,7 +29,8 @@ try {
       if (await button.count()) { await button.last().click(); return }
       await visible(page.getByRole('button', { name: 'More page actions', exact: true })).click()
       await page.getByRole('menu').waitFor()
-      return visible(page.getByRole('menu')).getByText(name, { exact: true }).click()
+      // The responsive strip can move this action out of overflow while the menu opens.
+      return visible(button.or(page.getByRole('menu').getByText(name, { exact: true }))).click()
     }
     const shoot = async (name) => {
       await waitForStackSettled(page)

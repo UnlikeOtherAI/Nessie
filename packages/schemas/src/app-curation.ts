@@ -10,7 +10,8 @@ export const AppCurationFieldsSchema = z.object({
   primaryCategory: AppCategorySchema, categories: z.array(AppCategorySchema).max(15),
   tags: z.array(z.string().trim().min(1).max(80)).max(30),
   aliases: z.array(z.string().trim().min(1).max(80)).max(30),
-  websiteUrl: HttpUrlSchema.nullable(), documentationUrl: HttpUrlSchema.nullable(), repositoryUrl: HttpUrlSchema.nullable(),
+  websiteUrl: HttpUrlSchema.nullable(), documentationUrl: HttpUrlSchema.nullable(),
+  repositoryUrl: HttpUrlSchema.nullable(),
 }).strict()
 export const AppCurationWriteSchema = AppCurationFieldsSchema.extend({
   revision: z.number().int().min(0), classification: CatalogClassificationSchema,
@@ -20,7 +21,8 @@ export const AppCurationRevisionParamsSchema = z.object({
 }).strict()
 export const AppCurationRecordSchema = z.object({
   appId: z.string().uuid(), revision: z.number().int(), fields: AppCurationFieldsSchema,
-  classification: CatalogClassificationSchema, review: CatalogContentReviewSchema.nullable(), reviewCurrent: z.boolean(),
+  classification: CatalogClassificationSchema, review: CatalogContentReviewSchema.nullable(),
+  reviewCurrent: z.boolean(),
   candidate: z.object({
     id: z.string().uuid(), revision: z.number().int(), fields: AppCurationFieldsSchema,
     classification: CatalogClassificationSchema, review: CatalogContentReviewSchema.nullable(),
