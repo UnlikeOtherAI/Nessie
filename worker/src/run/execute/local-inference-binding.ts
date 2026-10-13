@@ -3,7 +3,7 @@ import { localInferenceScopePolicyRefusal } from './local-inference-scope-policy
 import { resolvePersonalInferenceBinding } from './personal-inference-binding.js'
 import { isExecutorLocalWeightsSource, ObservedLocalModelSchema,
   type PersonalInferenceRunSnapshot } from '@nessie/schemas'
-import type { PrismaClient } from '@prisma/client'
+import { Prisma, type PrismaClient } from '@prisma/client'
 import { overlayPrivateBuiltInModelChoice, runLocalInferenceScope } from './private-builtin-choice.js'
 import type { ExecutionDependencies, RunContext } from './types.js'
 
@@ -205,7 +205,7 @@ export const persistRunLocalInferenceBinding = async (
     ],
   }
   const updated = await prisma.run.updateMany({
-    where: { id: input.runId, ...existingOrExactPin },
+    where: { id: input.runId, personalInferenceSnapshot: { equals: Prisma.DbNull }, ...existingOrExactPin },
     data: {
       localInferenceBindingId: input.binding.bindingId,
       localInferenceBindingRevision: input.binding.revision,
