@@ -14,6 +14,7 @@ test('mail routing offers the canonical source-specific form only when the run h
   assert.doesNotMatch(text, /then use the existing Gmail draft\/send approval path/)
   assert.match(text, /Human Send authorizes the edited email through Mail directly/)
   assert.match(text, /do not send again or ask for a second approval/)
+  assert.match(text, /do not create or update a provider Gmail draft first/)
   assert.doesNotMatch(buildMailboxRoutingBlock({ ...facts, hasComposeTool: false })!, /mailbox_compose/)
   assert.equal(buildMailboxRoutingBlock({ ...facts, hasGoogleMailTools: false,
     hasConnectedMailboxTools: false, hasComposeTool: false }), null)

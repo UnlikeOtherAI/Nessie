@@ -6,7 +6,7 @@ import {
 import { z } from 'zod'
 
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
-import { ClientsDraftPreviewError, readClientsDraftPreview } from '../services/comms/draft-preview.js'
+import { ClientsDraftPreviewError, readClientsDraftPreview, readConversationClientsDraftPreview } from '../services/comms/draft-preview.js'
 import { loadCommsConversationAccess } from '../services/comms/access.js'
 import { authorizeReplier, CommsReplyFailure, sendHumanCommsReply } from '../services/comms/reply.js'
 import { sendCommsTypingSignal } from '../services/comms/typing.js'
@@ -34,6 +34,21 @@ export const registerCustomerCommsReplyRoutes = (
     if (!params) return reply
     try {
       const preview = await readClientsDraftPreview(deps.prisma, actor, params.approvalId)
+      return preview ? createApiResponse(preview) : sendApiError(reply, 404, 'NOT_FOUND', 'Draft not found')
+    } catch (error) {
+      if (error instanceof ClientsDraftPreviewError) return sendApiError(reply, error.status, error.code, error.message)
+      throw error
+    }
+  })
+
+  app.get('/api/comms/conversations/:id/draft-approval', async (request, reply) => {
+    reply.header('Cache-Control', 'private, no-store')
+    const actor = deps.requireActorContext(request, reply)
+    if (!actor || !deps.requireUserActor(actor, reply)) return reply
+    const params = parseInput(IdParamsSchema, request.params, reply, 'params')
+    if (!params) return reply
+    try {
+      const preview = await readConversationClientsDraftPreview(deps.prisma, actor, params.id)
       return preview ? createApiResponse(preview) : sendApiError(reply, 404, 'NOT_FOUND', 'Draft not found')
     } catch (error) {
       if (error instanceof ClientsDraftPreviewError) return sendApiError(reply, error.status, error.code, error.message)

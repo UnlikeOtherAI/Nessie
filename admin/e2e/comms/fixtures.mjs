@@ -462,5 +462,6 @@ export const createCommsFixtures = ({ meta: withMeta = false } = {}) => {
     calls, files, ids, meta, respond, savedDrafts, setCrmSaveRefusal, setEndpointHealth, setEnrolledHealth,
     setMailboxesAvailable, shell,
     setEmailAgentManagement: (enabled) => { endpoint.canManageAgents = enabled },
+    setConversationAutomation: (automation) => { conversation = { ...conversation, automation } },
   }
 }
