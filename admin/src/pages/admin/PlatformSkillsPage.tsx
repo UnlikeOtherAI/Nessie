@@ -24,6 +24,8 @@ import { SkillDetailsDialog, type SkillDetailsInput } from '../../components/fea
 import { SkillCatalogue } from '../../components/features/platform-skills/SkillCatalogue'
 import { SkillCategoriesDialog } from '../../components/features/platform-skills/SkillCategoriesDialog'
 import { SkillImportDialog } from '../../components/features/platform-skills/SkillImportDialog'
+import { CatalogContentCheckDetails } from '../../components/shared/CatalogContentCheckDetails'
+import { SkillClassification } from '../../components/features/platform-skills/SkillClassification'
 import { SkillSourceFooter } from '../../components/features/platform-skills/PublishedSkillReader'
 import { FormField } from '../../components/shared/FormField'
 import { Input, Select } from '../../components/shared/FormControls'
@@ -164,6 +166,8 @@ const PlatformSkillsWorkspace = () => {
       {t(skill.publishedReleaseId ? 'publishedHelp' : 'draftHelp')}</span>
     <span className="text-sm text-[color:var(--tx2)]" role="status">{t('checkStatus', {
       status: t(`check.${reviewQuery.data?.review?.state ?? 'notChecked'}`) })}</span>
+    <SkillClassification value={skill.origin === 'nessie' ? 'nessie_made' : skill.endorsed ? 'nessie_approved'
+      : reviewQuery.data?.review?.state === 'clean' ? 'checked' : 'public_unverified'} />
   </div> : null
   const actions: PageHeaderAction[] = skillId ? [
     { id: 'new-document', label: t('newDocument'), priority: 100, primary: true,
@@ -199,7 +203,7 @@ const PlatformSkillsWorkspace = () => {
       { id: 'edit', label: t('edit'), priority: 100, primary: true, onSelect: () => go({ edit: '1' }) },
       { id: 'history', label: t('history'), priority: 70, onSelect: () => go({ history: '1' }) },
       { id: 'archive', label: t('archive'), priority: 10, onSelect: () => setArchiveOpen(true) },
-      ...actions.filter((action) => action.id === 'publish'),
+      ...actions.filter((action) => action.id === 'publish' || action.id === 'check'),
     ]}>
     <article className="kb-reader mx-auto my-8 w-full max-w-3xl rounded-xl px-4 py-8 sm:px-8">
       <nav aria-label={t('location')} className="mb-5 flex flex-wrap gap-2 text-sm text-[color:var(--tx3)]">
@@ -269,6 +273,12 @@ const PlatformSkillsWorkspace = () => {
         </div> : null}
         {skill && reviewQuery.data?.review && !['clean', 'pending', 'checking'].includes(reviewQuery.data.review.state)
           ? <p className="text-sm text-[color:var(--tx2)]">{t(`checkHelp.${reviewQuery.data.review.state}`)}</p> : null}
+        {skill ? <CatalogContentCheckDetails review={reviewQuery.data?.review}
+          documentPaths={pages.filter(page => page.kind === 'document').map(page => page.path)}
+          onDocument={path => {
+            const target = pages.find(page => page.path === path)
+            if (target) navigate(`${skillHome}/pages/${target.id}?edit=1`)
+          }} /> : null}
       </div>
       <div className="min-h-0 flex-1 overflow-auto px-[var(--page-gutter)]">
         <QueryState errorLabel={t('loadError')} loadingLabel={t('loading')}
@@ -278,7 +288,12 @@ const PlatformSkillsWorkspace = () => {
             ? <EmptyState title={t('emptyTitle')}
             action={<button className="admin-button admin-button-primary" onClick={() => setDetailsOpen(true)}
               type="button">{t('newSkill')}</button>}>{t('empty')}</EmptyState>
-            : <SkillCatalogue rows={library.items} onOpen={item => navigate(`${PLATFORM_SKILLS_HOME}/${item.id}`)}
+            : <SkillCatalogue rows={library.items.map(item => ({ ...item, classification: item.origin === 'nessie'
+              ? 'nessie_made' as const : item.endorsed ? 'nessie_approved' as const
+                : item.latestReview?.state === 'clean' ? 'checked' as const : 'public_unverified' as const }))}
+              onOpen={item => navigate(`${PLATFORM_SKILLS_HOME}/${item.id}`)}
+              onClear={search || category || categoryId || status ? () => go({ query: null, category: null,
+                categoryId: null, status: null, cursor: null, trail: null, page: null }) : undefined}
               renderStatus={item => t(item.publishedReleaseId ? 'published' : 'draft')} /> :
             <FinderFolderColumn columnActive creatingFolder={creatingFolder} createFolderPending={mutation.isPending}
               emptyLabel={t('emptyFolder')} onCancelFolder={() => setCreatingFolder(false)}

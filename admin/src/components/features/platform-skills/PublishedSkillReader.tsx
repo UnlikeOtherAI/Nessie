@@ -5,6 +5,7 @@ import { KnowledgePane } from '../knowledge/KnowledgePane'
 import { useIsSuperAdmin } from '../../shared/SuperAdminGate'
 import { Icon } from '../../primitives/icons'
 import type { PublishedSkillDocument } from '../../../facades/platform-skills/agent-hooks'
+import { SkillClassification } from './SkillClassification'
 
 export const SkillSourceFooter = ({ source }: { source: PublishedSkillDocument['source'] }) => {
   const { t } = useTranslation('platformSkills')
@@ -16,17 +17,28 @@ export const SkillSourceFooter = ({ source }: { source: PublishedSkillDocument['
     <p>{source.authors.join(', ')} · {source.license}</p>
     <p className="break-all">{t('sourceCommit', { commit: source.commit })}</p>
     {source.changes ? <p>{source.changes}</p> : null}
+    {source.distribution ? <p>{t('distribution')}: <a className="break-all text-[color:var(--lnk)]"
+      href={`${source.distribution.repository}/tree/${source.distribution.commit}`} rel="noreferrer noopener"
+      target="_blank">{source.distribution.repository} · {source.distribution.commit}</a></p> : null}
+    {source.licenseNotices?.length ? <details className="mt-2">
+      <summary className="min-h-11 cursor-pointer py-3">{t('licenseNotices')}</summary>
+      {source.licenseNotices.map(notice => <section className="my-3" key={notice.path}>
+        <h3 className="break-all font-medium">{notice.path}</h3>
+        <pre className="whitespace-pre-wrap break-words text-xs">{notice.body}</pre>
+      </section>)}
+    </details> : null}
   </footer>
 }
 
 export const PublishedSkillReader = ({ document, onBack, onReference }: { document: PublishedSkillDocument;
   onBack: () => void; onReference: (path: string) => void }) => {
   const { t } = useTranslation('platformSkills'), navigate = useNavigate(), superuser = useIsSuperAdmin()
-  return <KnowledgePane screen leading={<Icon name="book" />} onBack={onBack}
+  return <KnowledgePane leading={<Icon name="book" />} onBack={onBack}
     title={document.path === 'SKILL.md' ? document.name : document.path}
     bottomActions={superuser ? [{ id: 'edit-skills', label: t('editInSkills'), priority: 100,
       onSelect: () => navigate(`/admin/advanced/skills/${document.skillId}`) }] : []}>
     <article className="kb-reader mx-auto w-full max-w-3xl px-4 py-8 sm:px-8">
+      <div className="mb-4"><SkillClassification value={document.classification} /></div>
       <MessageMarkdown allowRemoteImages={false} renderInlineText={text => text} renderLink={({ href, children }) => {
         if (!href) return <span>{children}</span>
         if (/^(https?:|mailto:|#)/iu.test(href)) return <a href={href} rel="noreferrer noopener"

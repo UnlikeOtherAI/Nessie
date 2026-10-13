@@ -57,7 +57,7 @@
   "archived": "Élément archivé. Publiez les instructions restantes lorsqu’elles seront prêtes.",
   "noMatches": "Aucune compétence ne correspond à cette recherche.",
   "status": "État",
-  "loadMode": "Chargement",
+  "loadMode": "Quand charger",
   "search": "Rechercher des compétences",
   "allCategories": "Toutes les catégories",
   "allStatuses": "Tous les états",
@@ -116,5 +116,16 @@
     "unavailable": "La vérification n’a pas pu se terminer. Réessayez Vérifier le contenu.",
     "oversized": "Divisez le contenu en compétences indépendantes plus petites ou raccourcissez les instructions puis vérifiez à nouveau."
   },
-  "unsupportedSkills": "Cette connexion à un agent externe ne prend pas encore en charge les compétences. Configurez ses instructions dans l’application connectée."
+  "unsupportedSkills": "Cette connexion à un agent externe ne prend pas encore en charge les compétences. Configurez ses instructions dans l’application connectée.",
+  "clearSearch": "Effacer la recherche",
+  "classification": {
+    "nessie_made": "Créé par Nessie",
+    "nessie_approved": "Approuvé par Nessie",
+    "checked": "Vérifié",
+    "public_unverified": "Public, non vérifié"
+  },
+  "endorseSkill": "Approuver cette version pour Nessie",
+  "endorsementHelp": "L’approbation concerne les instructions et les informations actuelles. Toute modification demande une nouvelle approbation.",
+  "licenseNotices": "Licence et mentions",
+  "distribution": "Version distribuée"
 }

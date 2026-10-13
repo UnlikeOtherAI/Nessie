@@ -57,7 +57,7 @@
   "archived": "Položka byla archivována. Až budou zbývající pokyny připraveny, publikujte je.",
   "noMatches": "Hledání neodpovídají žádné dovednosti.",
   "status": "Stav",
-  "loadMode": "Načítání",
+  "loadMode": "Kdy načítat",
   "search": "Hledat dovednosti",
   "allCategories": "Všechny kategorie",
   "allStatuses": "Všechny stavy",
@@ -116,5 +116,16 @@
     "unavailable": "Kontrolu nelze dokončit. Zkuste znovu Zkontrolovat obsah.",
     "oversized": "Rozdělte obsah do menších samostatných dovedností nebo zkraťte pokyny a zopakujte kontrolu."
   },
-  "unsupportedSkills": "Toto připojení externího agenta zatím nepodporuje dovednosti. Pokyny nastavte v připojené aplikaci."
+  "unsupportedSkills": "Toto připojení externího agenta zatím nepodporuje dovednosti. Pokyny nastavte v připojené aplikaci.",
+  "clearSearch": "Vymazat hledání",
+  "classification": {
+    "nessie_made": "Vytvořeno Nessie",
+    "nessie_approved": "Schváleno Nessie",
+    "checked": "Zkontrolováno",
+    "public_unverified": "Veřejné, neověřené"
+  },
+  "endorseSkill": "Schválit tuto verzi pro Nessie",
+  "endorsementHelp": "Schválení platí pro aktuální pokyny a údaje. Po úpravě je nutné novou verzi znovu schválit.",
+  "licenseNotices": "Licence a oznámení",
+  "distribution": "Distribuovaná verze"
 }

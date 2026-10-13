@@ -5,7 +5,7 @@ import {
   readPublishedPlatformSkill, listPlatformSkillCategories, PlatformSkillError,
 } from '@nessie/knowledge'
 import { AgentSkillPolicyWriteSchema, PlatformSkillCatalogueQuerySchema,
-  ReadPlatformSkillSchema } from '@nessie/schemas'
+  ReadPlatformSkillSchema, PlatformSkillListQuerySchema } from '@nessie/schemas'
 import { AgentEditAuthorityError, CatalogContentReviewError } from '@nessie/runtime'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import type { RouteDeps } from './types.js'
@@ -53,10 +53,11 @@ export const registerAgentSkillRoutes = (app: FastifyInstance, deps: Deps): void
   })
   app.get('/api/agents/:agentId/skills/categories', async (request, reply) => {
     const actor = deps.requireActorContext(request, reply), params = parseInput(Params, request.params, reply, 'params')
-    if (!actor || !params) return reply
+    const query = parseInput(PlatformSkillListQuerySchema, request.query, reply, 'query')
+    if (!actor || !params || !query) return reply
     return attempt(reply, async () => {
       await authorizeAgentSkillPolicy(deps.prisma, actor, params.agentId)
-      const result = await listPlatformSkillCategories(deps.prisma, { limit: 50 })
+      const result = await listPlatformSkillCategories(deps.prisma, query)
       return createApiResponse(result.data, result.meta)
     })
   })

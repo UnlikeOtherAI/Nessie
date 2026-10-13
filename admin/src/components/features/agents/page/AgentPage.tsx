@@ -62,7 +62,7 @@ const AgentPageReady = ({ agent, builtIn, canEdit, coreDocuments, documents, fun
     pageContext: agentPageAssistantContext(tab, t),
     showTab: selectTab,
   })
-  const [dockOpen, setDockOpen] = useState(true)
+  const [dockOpen, setDockOpen] = useState(tab !== 'skills')
   const manages = canEdit && !builtIn
   const formTab = tab === 'instructions' || tab === 'settings'
 
@@ -111,6 +111,7 @@ const AgentPageReady = ({ agent, builtIn, canEdit, coreDocuments, documents, fun
           }}
           builtIn={builtIn}
           canEdit={canEdit}
+          focused={tab === 'skills'}
           onBack={onBack}
           tabs={
             <TabBar
@@ -127,7 +128,7 @@ const AgentPageReady = ({ agent, builtIn, canEdit, coreDocuments, documents, fun
         <AgentLeaveGuard active={form.isDirty || skills.dirty}
           onDiscard={() => { form.discardDraft(); skills.discard() }} />
       </div>
-      {manages ? (
+      {manages && tab !== 'skills' ? (
         <DesignerAssistantDock onOpen={() => setDockOpen(true)} open={dockOpen}>
           <DesignerChat
             continuingInChat={assistant.continuingInChat}
@@ -151,9 +152,9 @@ const AgentPageReady = ({ agent, builtIn, canEdit, coreDocuments, documents, fun
 }
 
 /**
- * One agent: About · Instructions · Access · Schedule · Activity · Settings
+ * One agent: About · Instructions · Skills · Access · Schedule · Activity · Settings
  * (docs/plans/2026-09-26-admin-ux-overhaul.md §6.3). Whoever manages the
- * agent edits it in place, with the Design Assistant docked beside every tab;
+ * agent edits it in place, with the Design Assistant beside the configuration tabs;
  * anybody else reads the same tabs with nothing to change and the way to a
  * copy of their own; a built-in agent shows only the tabs that work for it.
  */

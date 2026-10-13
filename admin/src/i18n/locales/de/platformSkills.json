@@ -57,7 +57,7 @@
   "archived": "Element archiviert. Veröffentlichen Sie die verbleibenden Anleitungen, wenn sie bereit sind.",
   "noMatches": "Keine Skills entsprechen dieser Suche.",
   "status": "Status",
-  "loadMode": "Laden",
+  "loadMode": "Wann laden",
   "search": "Skills suchen",
   "allCategories": "Alle Kategorien",
   "allStatuses": "Alle Status",
@@ -116,5 +116,16 @@
     "unavailable": "Die Prüfung konnte nicht abgeschlossen werden. Wählen Sie erneut Inhalt prüfen.",
     "oversized": "Teilen Sie den Inhalt in kleinere unabhängige Skills auf oder kürzen Sie die Anweisungen und prüfen Sie erneut."
   },
-  "unsupportedSkills": "Diese externe Agentenverbindung unterstützt Skills noch nicht. Konfigurieren Sie die Anweisungen in der verbundenen App."
+  "unsupportedSkills": "Diese externe Agentenverbindung unterstützt Skills noch nicht. Konfigurieren Sie die Anweisungen in der verbundenen App.",
+  "clearSearch": "Suche löschen",
+  "classification": {
+    "nessie_made": "Von Nessie erstellt",
+    "nessie_approved": "Von Nessie freigegeben",
+    "checked": "Geprüft",
+    "public_unverified": "Öffentlich, ungeprüft"
+  },
+  "endorseSkill": "Diese Version für Nessie freigeben",
+  "endorsementHelp": "Die Freigabe gilt für die aktuellen Anweisungen und Angaben. Nach Änderungen muss die neue Version erneut freigegeben werden.",
+  "licenseNotices": "Lizenz und Hinweise",
+  "distribution": "Verteilte Version"
 }
