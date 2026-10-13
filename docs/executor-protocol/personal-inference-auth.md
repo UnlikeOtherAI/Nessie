@@ -156,3 +156,14 @@ tuple; changing its current resource pointer never moves or releases outstanding
 old admissions. The attachment is independently signed by the resource key and
 must match the host role/profile. A direct Desktop host accepts local weights
 only. These contracts alone do not activate production composition.
+
+
+Model listing and inactive binding preparation share the fresh host-principal
+reader in `@nessie/team-admin`. The API wrapper re-exports the same implementation;
+worker admission and Save must use it too. Personal options require an explicit
+agent in the selected team and exact private ownership (or the owner's builtin
+choice), live delegated custody and a fresh source-bearing inventory. The option
+labels OpenAI cloud processing and personal-plan funding independently of the
+executor transport. Preparing stores the exact source and principal references,
+provider slug and factual capacities; ordinary token refresh changes none of them.
+Save/dispatch/receipt consumers remain activation prerequisites.
