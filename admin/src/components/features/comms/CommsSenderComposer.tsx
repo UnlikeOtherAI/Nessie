@@ -23,7 +23,7 @@ export const CommsSenderComposer = ({ anchorId, detail, endpointId, draft, agent
     selection: selectedMessages.filter((item) => item.id !== id) })
   const submit = async (event?: FormEvent) => {
     event?.preventDefault()
-    if (!draft.draft.content.trim() || request.isPending) return
+    if (!target || !draft.draft.content.trim() || request.isPending) return
     setError('')
     try {
       await request.mutateAsync({ content: draft.draft.content, clientMessageId: draft.draft.clientMessageId,

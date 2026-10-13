@@ -90,7 +90,9 @@ databaseTest('Clients preview pins the human, selected team, exact frozen call a
         data: { resumeState: { args: explicit }, argsHash: hashJsonValue(explicit) } })
       const oldPreview = await preview()
       assert.equal(oldPreview.statusCode, 200, oldPreview.body)
-      assert.deepEqual(oldPreview.json().data.replyReference, { occurredAt: message.occurredAt.toISOString(), coveredCount: 1 })
+      assert.deepEqual(oldPreview.json().data.replyReference, {
+        occurredAt: message.occurredAt.toISOString(), coveredCount: 1,
+      })
       await prisma.commsEndpointAgentAccess.delete({ where: { endpointId_agentId: { endpointId, agentId: agent.id } } })
       assert.equal((await preview()).statusCode, 404, 'revoking the agent grant removes the preview')
       assert.equal(await prisma.mailboxSendAction.count({ where: { connectionId: fixture.mailboxId } }), 0,

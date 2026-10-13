@@ -61,7 +61,9 @@ databaseTest('sender projection groups before pagination and keeps its chronolog
     assert.deepEqual(metadata.clientsEmailRequest.references.map((reference) => reference.messageId), selected)
     const replay = await requestCommsSenderReply(prisma, viewer, conversationId, identity.id, input)
     assert.equal(replay?.messageId, result.messageId, 'different sender doorways share the stable request thread')
-    assert.equal(await prisma.message.count({ where: { threadId: result.threadId, clientMessageId: input.clientMessageId } }), 1)
+    assert.equal(await prisma.message.count({
+      where: { threadId: result.threadId, clientMessageId: input.clientMessageId },
+    }), 1)
     const all = await requestCommsSenderReply(prisma, viewer, conversationId, identity.id, {
       content: 'Look into all their emails and prepare replies.', clientMessageId: randomUUID(), selection: { kind: 'all' },
     })
@@ -130,7 +132,9 @@ databaseTest('an unrelated historical mailbox cannot block a selected authorized
       selection: { kind: 'selected', messageIds: [email.id] },
     })
     assert(request, 'the historical mailbox has no handling grant or agent, but selected current mail does')
-    assert.equal((await prisma.commsConversation.findUniqueOrThrow({ where: { id: fixture.conversationId } })).agentThreadId, null)
-    assert.equal((await prisma.commsConversation.findUniqueOrThrow({ where: { id: conversation.id } })).agentThreadId, request.threadId)
+    const oldSource = await prisma.commsConversation.findUniqueOrThrow({ where: { id: fixture.conversationId } })
+    const selectedSource = await prisma.commsConversation.findUniqueOrThrow({ where: { id: conversation.id } })
+    assert.equal(oldSource.agentThreadId, null)
+    assert.equal(selectedSource.agentThreadId, request.threadId)
   })
 })

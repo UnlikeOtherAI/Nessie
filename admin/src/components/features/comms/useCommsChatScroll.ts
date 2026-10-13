@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
 
 /** One chat scroll policy for individual conversations and sender histories. */
 export const useCommsChatScroll = (identity: string, contentVersion: unknown) => {
@@ -6,6 +6,7 @@ export const useCommsChatScroll = (identity: string, contentVersion: unknown) =>
   const content = useRef<HTMLDivElement | null>(null)
   const previousHeight = useRef<number | null>(null)
   const prependPending = useRef(false)
+  const [pagingVersion, setPagingVersion] = useState(0)
   const rendered = useRef<string | null>(null)
   const nearBottom = useRef(true)
   useLayoutEffect(() => {
@@ -20,7 +21,7 @@ export const useCommsChatScroll = (identity: string, contentVersion: unknown) =>
       element.scrollTop += element.scrollHeight - previousHeight.current
       previousHeight.current = prependPending.current ? element.scrollHeight : null
     } else if (nearBottom.current) element.scrollTop = element.scrollHeight
-  }, [identity, contentVersion])
+  }, [identity, contentVersion, pagingVersion])
   useLayoutEffect(() => {
     const element = scroller.current
     if (!element || typeof ResizeObserver === 'undefined') return undefined
@@ -31,7 +32,16 @@ export const useCommsChatScroll = (identity: string, contentVersion: unknown) =>
     if (content.current) observer.observe(content.current)
     return () => observer.disconnect()
   }, [identity, contentVersion])
-  return { scroller, content, previousHeight, prependPending,
+  return { scroller, content,
+    startPrepend: () => {
+      if (scroller.current) previousHeight.current = scroller.current.scrollHeight
+      prependPending.current = true
+    },
+    finishPrepend: () => {
+      prependPending.current = false
+      // Commit the final height adjustment even when the query resolves before React renders its page.
+      setPagingVersion((version) => version + 1)
+    },
     scrollToBottom: () => {
       nearBottom.current = true
       if (scroller.current) scroller.current.scrollTop = scroller.current.scrollHeight

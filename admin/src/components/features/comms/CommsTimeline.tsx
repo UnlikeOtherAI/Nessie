@@ -56,18 +56,17 @@ export const CommsTimeline = ({
       left.occurredAt.localeCompare(right.occurredAt) || left.id.localeCompare(right.id))
   }, [history.data, latestMessages])
   const items = useMemo(() => buildTimeline(messages), [messages])
-  const { scroller, content, previousHeight, onScroll } = useCommsChatScroll(conversation.id, messages)
+  const { scroller, content, startPrepend, finishPrepend, onScroll } = useCommsChatScroll(conversation.id, messages)
   const hasEarlier = history.data ? history.hasNextPage : Boolean(nextMessagesCursor)
   const loadEarlier = async () => {
-    if (scroller.current) previousHeight.current = scroller.current.scrollHeight
+    startPrepend()
     try {
       if (history.data) await history.fetchNextPage()
       else await history.refetch()
       setError('')
     } catch {
-      previousHeight.current = null
       setError(t('reader.historyError'))
-    }
+    } finally { finishPrepend() }
   }
   const disposition = async (message: CommsMessage) => {
     setError('')
