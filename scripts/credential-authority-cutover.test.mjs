@@ -18,6 +18,7 @@ function fixture() {
   const isolatedGuard = path.join(dir, 'credential-authority-guard.sh');
   // The unit fixture controls its own process inventory, never host dev loops.
   fs.writeFileSync(isolatedGuard, fs.readFileSync(guard, 'utf8')
+    .replace('STATE_DIR=/var/lib/nessie-deployment', `STATE_DIR="${state.replaceAll('\\', '/')}"`)
     .replace('/proc/[0-9]*', `"${proc.replaceAll('\\', '/')}"/[0-9]*`));
   // Paused old refresh and pending-confirm holders are inert until stopped.
   // A separately launched poller uses a vault config, not a Compose label.
@@ -50,11 +51,12 @@ case "$1 $2" in
 esac
 `, { mode: 0o700 });
   const env = { ...process.env, PATH: `${bin}${path.delimiter}${process.env.PATH}`,
-    NESSIE_DEPLOYMENT_STATE_DIR: state, TEST_STATE: state };
+    TEST_STATE: state };
   const run = (args, options = {}) => spawnSync(bash, [isolatedGuard, ...args], {
     encoding: 'utf8', env: { ...env, ...options.env }, input: options.input, windowsHide: true,
   });
-  return { dir, bin, env, state, proc, run, close: () => fs.rmSync(dir, { recursive: true, force: true }) };
+  return { dir, bin, env, state, proc, guard: isolatedGuard, run,
+    close: () => fs.rmSync(dir, { recursive: true, force: true }) };
 }
 
 test('paused refresh/confirm and separately launched poller stop before retirement; floor survives failed release', () => {
@@ -133,7 +135,7 @@ test('persistent launcher waiting behind first cutover rechecks new floor before
   skip: !flockAvailable,
 }, async () => {
   const f = fixture();
-  const lock = path.join(f.dir, 'deployment.lock');
+  const lock = path.join(f.dir, 'deployment.lock').replaceAll('\\', '/');
   const locked = path.join(f.dir, 'locked');
   const attempted = path.join(f.dir, 'attempted');
   const release = path.join(f.dir, 'release');
@@ -144,13 +146,13 @@ test('persistent launcher waiting behind first cutover rechecks new floor before
     const launcher = path.join(f.dir, 'promote-compatible.sh');
     fs.writeFileSync(launcher, fs.readFileSync('infrastructure/compose/promote-compatible.sh', 'utf8')
       .replaceAll('/var/lib/nessie-deployment', f.state).replaceAll('/var/lock/nessie-redeploy.lock', lock));
-    fs.copyFileSync(guard, path.join(f.state, 'credential-authority-guard.sh'));
+    fs.copyFileSync(f.guard, path.join(f.state, 'credential-authority-guard.sh'));
     fs.mkdirSync(path.join(old, 'infrastructure/compose'), { recursive: true });
     fs.writeFileSync(path.join(old, 'infrastructure/compose/redeploy.sh'), `echo launched > "${launched}"\n`);
     fs.writeFileSync(path.join(f.bin, 'flock'), '#!/usr/bin/env bash\necho attempted > "$TEST_LOCK_ATTEMPT"\nexec /usr/bin/flock "$@"\n', { mode: 0o700 });
     holder = spawn(bash, ['-c', `exec 9>"${lock}"; /usr/bin/flock 9; echo locked > "${locked}";
       while [ ! -f "${release}" ]; do sleep 0.02; done;
-      bash "${guard}" arm verified-image`], { env: f.env, windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'] });
+      bash "${f.guard}" arm verified-image`], { env: f.env, windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'] });
     const holderDone = completed(holder);
     await waitFile(locked);
     candidate = spawn(bash, [launcher, old], { env: { ...f.env, TEST_LOCK_ATTEMPT: attempted },
@@ -174,11 +176,11 @@ test('persistent launcher waiting behind first cutover rechecks new floor before
 test('compatible launcher passes its held lock without a second-lock deadlock', { skip: !flockAvailable }, () => {
   const f = fixture();
   try {
-    const lock = path.join(f.dir, 'deployment.lock');
+    const lock = path.join(f.dir, 'deployment.lock').replaceAll('\\', '/');
     const launcher = path.join(f.dir, 'promote-compatible.sh');
     fs.writeFileSync(launcher, fs.readFileSync('infrastructure/compose/promote-compatible.sh', 'utf8')
       .replaceAll('/var/lib/nessie-deployment', f.state).replaceAll('/var/lock/nessie-redeploy.lock', lock));
-    fs.copyFileSync(guard, path.join(f.state, 'credential-authority-guard.sh'));
+    fs.copyFileSync(f.guard, path.join(f.state, 'credential-authority-guard.sh'));
     const source = path.join(f.dir, 'compatible-source/infrastructure/compose');
     fs.mkdirSync(source, { recursive: true });
     fs.writeFileSync(path.join(source, 'deployment-compatibility'), '1\n');
