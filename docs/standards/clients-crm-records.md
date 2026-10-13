@@ -190,7 +190,8 @@ lifecycle stages** to team CRM administrators. The same control is used for a
 record's lifecycle field. The shared dialog lists the live stages; pressing a
 name starts inline text editing, pressing its mark opens the Font Awesome
 icon choices (the existing signpost remains the default), and the colour
-control updates its colour. Save applies the draft; Cancel discards it.
+control updates its colour. Each colour swatch aligns directly under its icon,
+and its hex value under the stage name. Save applies the draft; Cancel discards it.
 Creating a record keeps schema administration on the directory's dropdown.
 
 Stage keys stay stable through renames. Removing an option archives it in
