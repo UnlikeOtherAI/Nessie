@@ -77,9 +77,12 @@ export const sweepCommercialRecovery = async (
       // Resume exact provider operations even when UOA has retired the original event.
       if (deps.phone) {
         const pending = await prisma.$queryRaw<Array<{ incident_id: string; resource_id: string }>>`
-          SELECT incident_id, resource_id FROM commercial_phone_releases
-          WHERE organization_id = ${org.organization_id}::uuid AND state <> 'ended'
-          ORDER BY dispatched_at LIMIT 10`
+          SELECT input->'commercial'->>'incidentId' AS incident_id,
+            input->'commercial'->>'resourceId' AS resource_id FROM sms_operations
+          WHERE organization_id = ${org.organization_id}::uuid AND kind = 'release'
+            AND state <> 'succeeded' AND input ? 'commercial'
+            AND updated_at <= NOW() - INTERVAL '1 minute'
+          ORDER BY updated_at, id LIMIT 10`
         for (const release of pending) await recoverCommercialPhoneRelease({ ...deps.phone, prisma, authority },
           org.organization_id, org.external_org_id, { category: 'phone', stage: 'release_due', ...release })
           .catch(() => { console.error('[worker.commercial-recovery] provider receipt recovery retained') })

@@ -1,25 +1,27 @@
-import { Prisma, type PrismaClient } from '@prisma/client'
-import { randomUUID } from 'node:crypto'
+import { createHash, randomUUID } from 'node:crypto'
+import { z } from 'zod'
+import type { Prisma, PrismaClient } from '@prisma/client'
+import { writeAuditEntryInTransaction } from '@nessie/db'
 import {
-  advanceCommsEndpointFences, lockSmsNumber, retireSmsPrepaidAuthority,
+  advanceCommsEndpointFences, lockSmsNumber, dispatchSmsReleaseOperation, reconcileSmsReleaseOperation,
   smsReadOwnedNumber, smsReleaseNumber, type SmsProviderContext,
 } from '@nessie/team-admin'
 import type { createCommercialClient } from '@nessie/runtime'
-import type { CommercialEventV1 } from '@unlikeotherai/billing-statement-protocol'
+import type { CommercialEventV1, PhoneReleaseVerdictV1 } from '@unlikeotherai/billing-statement-protocol'
 
-type ReleaseRow = {
-  resource_id: string; number_id: string; account_sid: string; phone_number_sid: string;
-  state: 'dispatching' | 'uncertain' | 'provider_released' | 'ended'
-}
 export type CommercialPhoneDeps = {
   prisma: PrismaClient; authority: Pick<ReturnType<typeof createCommercialClient>, 'phoneRelease'>
   provider: SmsProviderContext
-  endNumberBilling: (resourceId: string, reason: 'released') => Promise<void>
+  endNumberBilling: (resourceId: string, reason: 'released' | 'acquisition_unavailable') => Promise<void>
   readNumber?: typeof smsReadOwnedNumber; releaseNumber?: typeof smsReleaseNumber
   now?: () => number
 }
+const Binding = z.object({ commercial: z.object({ incidentId: z.string(), resourceId: z.string(),
+  accountSid: z.string(), providerSid: z.string() }), priorStatus: z.string(),
+  fencedRevision: z.number().int().optional(), priorEndpointId: z.string().nullable().optional(),
+  priorEndpointStatus: z.enum(['active', 'read_only', 'disconnected']).nullable().optional() })
 
-/** Exact resource/number binding, fresh UOA verdict, and one durable logical provider operation. */
+/** The commercial principal enters the same durable operation/dispatch/reconcile core as human release. */
 export const recoverCommercialPhoneRelease = async (
   deps: CommercialPhoneDeps, organizationId: string, externalOrgId: string,
   event: Pick<CommercialEventV1, 'category' | 'stage' | 'incident_id' | 'resource_id'>,
@@ -27,119 +29,92 @@ export const recoverCommercialPhoneRelease = async (
   if (event.category !== 'phone' || event.stage !== 'release_due' || !event.resource_id) return
   const { prisma } = deps
   const now = deps.now ?? Date.now
-  const rows = await prisma.$queryRaw<ReleaseRow[]>`SELECT resource_id, number_id,
-    account_sid, phone_number_sid, state FROM commercial_phone_releases
-    WHERE organization_id = ${organizationId}::uuid AND incident_id = ${event.incident_id}`
-  const prior = rows[0]
-  if (prior?.state === 'ended') return
-  if (prior && prior.resource_id !== event.resource_id) throw new Error('COMMERCIAL_PHONE_BINDING_CHANGED')
+  const keyHash = createHash('md5').update(`${organizationId}:${event.incident_id}`).digest('hex')
+  const key = `${keyHash.slice(0, 8)}-${keyHash.slice(8, 12)}-${keyHash.slice(12, 16)}-`
+    + `${keyHash.slice(16, 20)}-${keyHash.slice(20)}`
+  const previous = await prisma.smsOperation.findUnique({ where: { organizationId_key: { organizationId, key } } })
   const acquisition = await prisma.smsOperation.findFirst({ where: {
     id: event.resource_id, organizationId, kind: 'acquire', state: 'succeeded', numberId: { not: null },
   }, select: { numberId: true } })
   if (!acquisition?.numberId) throw new Error('COMMERCIAL_PHONE_RESOURCE_UNAVAILABLE')
   const number = await prisma.smsNumber.findFirst({ where: { id: acquisition.numberId, organizationId } })
-  if (!number?.providerSid || number.accountSid !== deps.provider.config.accountSid
-    || (prior && (prior.number_id !== number.id || prior.account_sid !== number.accountSid
-      || prior.phone_number_sid !== number.providerSid))) throw new Error('COMMERCIAL_PHONE_BINDING_CHANGED')
-  const token = randomUUID()
-  const claimed = await prisma.$queryRaw<Array<{ incident_id: string }>>`
-    INSERT INTO commercial_phone_releases
-      (organization_id, incident_id, resource_id, number_id, account_sid, phone_number_sid,
-        state, lease_token, lease_until)
-    VALUES (${organizationId}::uuid, ${event.incident_id}, ${event.resource_id}, ${number.id}::uuid,
-      ${number.accountSid}, ${number.providerSid}, 'dispatching', ${token}::uuid, NOW() + INTERVAL '5 minutes')
-    ON CONFLICT (organization_id, incident_id) DO UPDATE SET
-      lease_token = ${token}::uuid, lease_until = NOW() + INTERVAL '5 minutes'
-      WHERE commercial_phone_releases.lease_until IS NULL OR commercial_phone_releases.lease_until <= NOW()
-    RETURNING incident_id`
-  if (!claimed.length) return
-  try {
-
-  // Lost DELETE response is settled from exact provider absence before asking for another verdict.
-  // UOA may already stop emitting release_due after its own absence reconciliation.
-  if (prior?.state !== 'provider_released') {
-    const owned = await (deps.readNumber ?? smsReadOwnedNumber)(deps.provider, number.providerSid)
-    if (owned && owned.phone_number !== number.number) throw new Error('COMMERCIAL_PHONE_BINDING_CHANGED')
-    if (!owned && prior) {
-      await recordProviderRelease(prisma, organizationId, event.incident_id, number.id)
-    } else {
-      if (!owned) throw new Error('COMMERCIAL_PHONE_RELEASE_WITHOUT_OPERATION')
-      // A concurrent manual release or reallocation uses the exact same number/endpoint locks.
-      try {
-      const verdict = await deps.authority.phoneRelease(externalOrgId, event.incident_id)
-      if (!verdict.authorized) return
-      if (verdict.product !== 'nessie' || verdict.organisation_id !== externalOrgId
-        || verdict.incident_id !== event.incident_id
-        || verdict.resource_id !== event.resource_id || verdict.account_sid !== number.accountSid
-        || verdict.phone_number_sid !== number.providerSid || Date.parse(verdict.valid_until) <= now()
-        || Date.parse(verdict.valid_until) - now() > 10_000) throw new Error('COMMERCIAL_PHONE_VERDICT_INVALID')
-      await prisma.$transaction(async tx => {
-        await lockSmsNumber(tx, number.id)
-        const current = await tx.smsNumber.findUniqueOrThrow({ where: { id: number.id } })
-        if (current.providerSid !== number.providerSid || current.accountSid !== number.accountSid
-          || current.organizationId !== organizationId || Date.parse(verdict.valid_until) <= now()) {
-          throw new Error('COMMERCIAL_PHONE_BINDING_CHANGED')
-        }
-        const allocation = await tx.smsAllocation.findFirst({ where: { numberId: number.id, endedAt: null } })
-        if (allocation) {
-          await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${allocation.endpointId}))`
-          await advanceCommsEndpointFences(tx, allocation.endpointId)
-          await tx.commsEndpoint.update({ where: { id: allocation.endpointId }, data: { status: 'read_only' } })
-        }
-        await tx.smsNumber.update({ where: { id: number.id }, data: {
-          status: 'suspended', revision: { increment: 1 },
-        } })
-        if (Date.parse(verdict.valid_until) <= now()) throw new Error('COMMERCIAL_PHONE_VERDICT_EXPIRED')
-        // The reversible fence remains transaction-local. Expiry/failure rolls it back; payment
-        // arriving before a retry never leaves a still-owned provider number permanently suspended.
-        await (deps.releaseNumber ?? smsReleaseNumber)(deps.provider, number.providerSid)
-        await recordProviderReleaseInTransaction(tx, organizationId, event.incident_id, number.id)
-      }, { timeout: 40_000 })
-      } catch {
-        await prisma.$executeRaw`UPDATE commercial_phone_releases SET state = 'uncertain'
-          WHERE organization_id = ${organizationId}::uuid AND incident_id = ${event.incident_id}
-            AND state = 'dispatching'`
-        throw new Error('COMMERCIAL_PHONE_PROVIDER_UNCERTAIN')
-      }
+  if (!number?.providerSid || number.accountSid !== deps.provider.config.accountSid) {
+    throw new Error('COMMERCIAL_PHONE_BINDING_CHANGED')
+  }
+  if (previous) {
+    const binding = Binding.parse(previous.input)
+    if (previous.kind !== 'release' || previous.numberId !== number.id
+      || binding.commercial.incidentId !== event.incident_id || binding.commercial.resourceId !== event.resource_id
+      || binding.commercial.accountSid !== number.accountSid || binding.commercial.providerSid !== number.providerSid) {
+      throw new Error('COMMERCIAL_PHONE_BINDING_CHANGED')
     }
   }
-  // This dedicated UOA endpoint verifies provider absence, retains unpaid history, and is idempotent.
-  await deps.endNumberBilling(event.resource_id, 'released')
-  await prisma.$executeRaw`UPDATE commercial_phone_releases SET state = 'ended', ended_at = NOW()
-    WHERE organization_id = ${organizationId}::uuid AND incident_id = ${event.incident_id}
-      AND state = 'provider_released'`
-  } finally {
-    await prisma.$executeRaw`UPDATE commercial_phone_releases SET lease_token = NULL, lease_until = NULL
-      WHERE organization_id = ${organizationId}::uuid AND incident_id = ${event.incident_id}
-        AND lease_token = ${token}::uuid`
+  const audit = (tx: Prisma.TransactionClient, action: string, numberId: string) =>
+    writeAuditEntryInTransaction(tx, { organizationId, actorType: 'service', actorId: 'commercial-worker',
+      action: `sms.${action}`, resourceType: 'sms', resourceId: numberId,
+      outcome: 'success', requestId: randomUUID() })
+  const core = { ...deps, audit }
+  if (previous && ['dispatching', 'uncertain', 'released_billing_pending', 'succeeded'].includes(previous.state)) {
+    // A fresh paid answer or provider presence cannot disprove an in-flight DELETE.
+    await reconcileSmsReleaseOperation(core, organizationId, previous.id)
+    return
   }
-}
-
-const recordProviderRelease = async (prisma: PrismaClient, organizationId: string, incidentId: string,
-  numberId: string): Promise<void> => {
-  await prisma.$transaction(async tx => {
-    await lockSmsNumber(tx, numberId)
-    await recordProviderReleaseInTransaction(tx, organizationId, incidentId, numberId)
-  })
-}
-
-const recordProviderReleaseInTransaction = async (
-  tx: Prisma.TransactionClient, organizationId: string, incidentId: string, numberId: string,
-): Promise<void> => {
-    const updated = await tx.$executeRaw(Prisma.sql`UPDATE commercial_phone_releases
-      SET state = 'provider_released', provider_released_at = COALESCE(provider_released_at, NOW())
-      WHERE organization_id = ${organizationId}::uuid AND incident_id = ${incidentId}
-        AND number_id = ${numberId}::uuid AND state IN ('dispatching', 'uncertain')`)
-    if (!updated) return
-    const allocation = await tx.smsAllocation.findFirst({ where: { numberId, endedAt: null } })
+  const owned = await (deps.readNumber ?? smsReadOwnedNumber)(deps.provider, number.providerSid)
+  if (!owned || owned.phone_number !== number.number) throw new Error('COMMERCIAL_PHONE_BINDING_CHANGED')
+  const valid = (verdict: PhoneReleaseVerdictV1) => verdict.product === 'nessie'
+    && verdict.organisation_id === externalOrgId && verdict.incident_id === event.incident_id
+    && verdict.resource_id === event.resource_id && verdict.account_sid === number.accountSid
+    && verdict.phone_number_sid === number.providerSid && Date.parse(verdict.valid_until) > now()
+    && Date.parse(verdict.valid_until) - now() <= 10_000
+  const verdict = await deps.authority.phoneRelease(externalOrgId, event.incident_id)
+  if (!verdict.authorized) return
+  if (!valid(verdict)) throw new Error('COMMERCIAL_PHONE_VERDICT_INVALID')
+  const claimed = await prisma.$transaction(async tx => {
+    await lockSmsNumber(tx, number.id)
+    const current = await tx.smsNumber.findUniqueOrThrow({ where: { id: number.id } })
+    const concurrent = await tx.smsOperation.findUnique({ where: { organizationId_key: { organizationId, key } } })
+    if (concurrent && concurrent.state !== 'failed') return null
+    if (current.providerSid !== number.providerSid || current.accountSid !== number.accountSid
+      || current.organizationId !== organizationId || ['suspended', 'released'].includes(current.status)
+      || !valid(verdict)) throw new Error('COMMERCIAL_PHONE_BINDING_CHANGED')
+    const allocation = await tx.smsAllocation.findFirst({ where: { numberId: number.id, endedAt: null },
+      include: { endpoint: { select: { status: true } } } })
     if (allocation) {
-      await retireSmsPrepaidAuthority(tx, numberId, allocation.id, true)
       await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${allocation.endpointId}))`
       await advanceCommsEndpointFences(tx, allocation.endpointId)
       await tx.commsEndpoint.update({ where: { id: allocation.endpointId }, data: { status: 'read_only' } })
     }
-    await tx.smsNumber.update({ where: { id: numberId }, data: {
-      status: 'released', routingReady: false, revision: { increment: 1 },
-    } })
-    await tx.smsAllocation.updateMany({ where: { numberId, endedAt: null }, data: { endedAt: new Date() } })
+    await tx.smsNumber.update({ where: { id: number.id }, data: { status: 'suspended', revision: { increment: 1 } } })
+    const input = { commercial: { incidentId: event.incident_id, resourceId: event.resource_id!,
+      accountSid: number.accountSid, providerSid: number.providerSid! },
+      priorStatus: current.status, fencedRevision: current.revision + 1,
+      priorEndpointId: allocation?.endpointId ?? null, priorEndpointStatus: allocation?.endpoint.status ?? null }
+    const operation = concurrent
+      ? await tx.smsOperation.update({ where: { id: concurrent.id }, data: { state: 'dispatching', errorCode: null, input } })
+      : await tx.smsOperation.create({ data: { id: key, organizationId, numberId: number.id,
+        actorUserId: null, key, kind: 'release', state: 'dispatching', input } })
+    await audit(tx, 'number.release.claim', number.id)
+    return operation
+  })
+  if (!claimed) return
+  const binding = Binding.parse(claimed.input)
+  await dispatchSmsReleaseOperation({ ...core,
+    beforeDispatch: async () => {
+      // Re-read latest payment/warnings after local claim and immediately before provider egress.
+      const fresh = await deps.authority.phoneRelease(externalOrgId, event.incident_id)
+      if (!fresh.authorized || !valid(fresh)) throw new Error('COMMERCIAL_PHONE_NO_DISPATCH')
+    },
+    restoreDefiniteFailure: async (tx, numberId) => {
+      const current = await tx.smsNumber.findUniqueOrThrow({ where: { id: numberId } })
+      if (current.status !== 'suspended' || current.revision !== binding.fencedRevision) return
+      await tx.smsNumber.update({ where: { id: numberId }, data: { status: binding.priorStatus, revision: { increment: 1 } } })
+      if (binding.priorEndpointId && binding.priorEndpointStatus) {
+        const allocation = await tx.smsAllocation.findFirst({ where: {
+          numberId, endedAt: null, endpointId: binding.priorEndpointId,
+        } })
+        if (allocation) await tx.commsEndpoint.update({ where: { id: binding.priorEndpointId },
+          data: { status: binding.priorEndpointStatus } })
+      }
+    },
+  }, { numberId: number.id, operationId: claimed.id, providerSid: number.providerSid })
 }

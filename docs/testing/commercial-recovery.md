@@ -35,11 +35,19 @@ Phone release matches the UOA resource to its exact successful acquisition
 operation, local company, provider account and number SID. Provider reads check
 the exact SID and number. A fresh verdict binds company/product/incident/
 resource/account/number and expires within ten seconds. Local sends are fenced
-before DELETE. Expiring operation leases serialize retries. After a lost
+before DELETE. The shared SMS number lock and operation claim serialize retries. After a lost
 provider response, exact provider absence records durable release proof before
 UOA's idempotent number-end endpoint retires billing; that endpoint independently
 checks absence. A provider release is never recorded as payment. Pending local
 operations remain recoverable even after the original event is retired.
+Human and commercial release share `sms-release-operation.ts` and
+`sms_operations`. Commercial audit attribution is a service; no fake human
+actor is stored. The forward migration adopts any early commercial receipt
+into that core without erasing evidence. A failed pre-egress authority check
+or definite provider refusal restores the reversible local hold. An uncertain
+provider outcome keeps it: provider presence, including after payment, cannot
+disprove an in-flight DELETE. Only an exact provider absence/definitive response
+settles that outcome. Prepaid retirement occurs after release proof.
 
 These are deliberately machine-only maintenance services. Customer homes and
 doors are the existing alert bell, own PA, `/admin/billing`, and phone surface;

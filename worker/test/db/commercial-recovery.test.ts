@@ -181,8 +181,10 @@ test('phone release is exact, fresh, concurrent-safe and resumes lost provider s
     assert.equal(calls, 1)
     assert.equal(ends, 1)
     assert.equal((await f.prisma.smsNumber.findUniqueOrThrow({ where: { id: number.id } })).status, 'released')
-    const receipt = await f.prisma.$queryRaw<Array<{ state: string }>>`SELECT state FROM commercial_phone_releases
-      WHERE organization_id = ${f.org.id}::uuid AND incident_id = ${f.event.incident_id}`
-    assert.equal(receipt[0]!.state, 'ended')
+    const receipt = await f.prisma.smsOperation.findFirstOrThrow({ where: {
+      organizationId: f.org.id, kind: 'release',
+    } })
+    assert.equal(receipt.state, 'succeeded')
+    assert.equal(receipt.actorUserId, null)
   } finally { await f.cleanup() }
 })

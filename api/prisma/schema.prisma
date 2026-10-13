@@ -12339,7 +12339,7 @@ model SmsOperation {
   organizationId String @map("organization_id") @db.Uuid
   applicationId String? @map("application_id") @db.Uuid
   numberId String? @map("number_id") @db.Uuid
-  actorUserId String @map("actor_user_id") @db.Uuid
+  actorUserId String? @map("actor_user_id") @db.Uuid
   key String @db.Uuid
   kind String
   state String @default("pending")
