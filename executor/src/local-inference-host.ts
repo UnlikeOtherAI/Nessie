@@ -280,6 +280,9 @@ export class LocalInferenceHostLoop {
         if (answer.state !== 'active' || controller.signal.aborted) {
           throw new ChatgptError('chatgpt_cancelled', 'not_sent')
         }
+        try {
+          await this.dependencies.personalReceipts!.prepareInvocation({ attemptId: attempt.attemptId, dispatchFence })
+        } catch { throw new ChatgptError('chatgpt_unavailable', 'not_sent') }
       } else {
         // The existing weights host receives cancellation beside its local request.
         void this.dependencies.transport.accept({ attemptId: attempt.attemptId, dispatchFence })

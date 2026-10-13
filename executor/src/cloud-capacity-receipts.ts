@@ -24,7 +24,7 @@ export class CloudCapacityReceipts {
     private readonly store: Store) {}
 
   /** Absence is consumed under the real mutation lock and committed namespace barrier. */
-  async hasPendingAttempt(attemptId: string, readSlot: (name: string) => Promise<unknown | null>,
+  async hasPendingAttempt(attemptId: string | undefined, readSlot: (name: string) => Promise<unknown | null>,
     validSlot: (value: unknown) => value is { termination: LocalInferenceTermination | null }): Promise<boolean> {
     return this.store.mutate(async () => {
       await this.store.barrier()
@@ -32,10 +32,12 @@ export class CloudCapacityReceipts {
         const slot = await readSlot(`slot-${index}.json`)
         if (slot === null) continue
         if (!validSlot(slot)) throw new Error('Cloud slot cannot prove receipt absence.')
-        if (slot.termination === null || slot.termination.attemptId === attemptId) return true
+        if (attemptId === undefined || slot.termination === null
+          || slot.termination.attemptId === attemptId) return true
       }
       for (const name of await this.names()) {
-        if ((await this.read(name))?.termination.attemptId === attemptId) return true
+        const receipt = await this.read(name)
+        if (receipt && (attemptId === undefined || receipt.termination.attemptId === attemptId)) return true
       }
       return false
     })
@@ -44,7 +46,10 @@ export class CloudCapacityReceipts {
   async count(): Promise<number> { return (await this.names()).length }
 
   private async names(): Promise<string[]> {
-    const names = (await readdir(this.directory)).filter((name) => /^termination-[a-f0-9-]{36}\.json$/.test(name))
+    const names = (await readdir(this.directory)).filter(name => name.startsWith('termination-'))
+    if (names.some(name => !/^termination-[a-f0-9-]{36}\.json$/.test(name))) {
+      throw new Error('Cloud termination namespace needs repair.')
+    }
     if (names.length > 1024) throw new Error('Cloud termination reconciliation needs repair.')
     return names
   }

@@ -13,6 +13,7 @@ export type PersonalReceiptHost = {
   hostId: string; organizationId: string; connectionEpoch: string; executorConnectionEpoch?: string
 }
 export type PersonalReceiptTransport = {
+  prepareInvocation: (input: { attemptId: string; dispatchFence: number }) => Promise<void>
   retainAttempt: (input: { attempt: PersonalReceiptAttempt; dispatchFence: number;
     host: PersonalReceiptHost; admission: LocalInferenceResourceAdmission }) => Promise<void>
   result: (receipt: LocalInferenceResultReceipt) => Promise<{ acknowledged: true }>

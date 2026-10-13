@@ -302,3 +302,5 @@ wrong-state callback before the real exchange, supplies the exact model catalogu
 and terminal SSE proof, and records public operation names only. Root-owned immutable
 candidate installation, the private-answer/restart/disconnect journey and process
 clearance must be executed separately; this entry file is not evidence of a pass.
+
+Personal receipt recovery enumerates typed durable `pendingReservations()` without expiry/deletion. The host awaits required origin `prepareInvocation` after durable acceptance and before backend entry. The all-namespace `hasPendingCloudWork()` uses cloud mutation/barrier and considers every occupied/unbound slot or termination; malformed receipt names refuse absence. Runtime owns native stage-CAS recovery and original signed result reconstruction.
