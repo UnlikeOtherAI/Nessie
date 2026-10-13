@@ -1,5 +1,7 @@
+import { selectedTeamIdOf } from '@nessie/db'
 import type { FastifyInstance } from 'fastify'
-import { LocalInferenceHostListSchema } from '@nessie/schemas'
+import { LocalInferenceHostListSchema, ObservedLocalModelSchema, isExecutorLocalWeightsSource,
+  sameExecutorInferenceSource } from '@nessie/schemas'
 
 import { LocalInferenceGoodbyeRequestSchema } from '../contracts/local-inference.js'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
@@ -30,14 +32,18 @@ export const registerLocalInferenceRoutes = (app: FastifyInstance, deps: RouteDe
   app.get('/api/local-inference/hosts', async (request, reply) => {
     const actor = requireActorContext(request, reply)
     if (!actor || !requireUserActor(actor, reply)) return reply
+    const selectedTeamId = selectedTeamIdOf(actor.tenant)
     const rows = await prisma.localInferenceHost.findMany({
       where: {
         custodianUserId: actor.actor.actorId,
         organizationId: actor.tenant.organizationId,
+        OR: [{ role: 'local_weights' },
+          ...(selectedTeamId ? [{ role: 'chatgpt', personalTeamId: selectedTeamId }] : [])],
       },
       orderBy: { createdAt: 'asc' },
       take: 100,
       select: {
+        role: true, displayLabel: true, personalProfileId: true, personalTeamId: true,
         executorId: true, id: true, inventory: true, inventoryObservedAt: true, lastSeenAt: true,
         pausedAt: true, revokedAt: true, transport: true, inferenceResourceId: true,
       },
@@ -69,16 +75,26 @@ export const registerLocalInferenceRoutes = (app: FastifyInstance, deps: RouteDe
         bindingStatus.set(binding.hostId, binding.status)
       }
     }
+    const visibleModels = (host: typeof rows[number]) => {
+      const inventory = ObservedLocalModelSchema.array().safeParse(host.inventory)
+      if (!inventory.success) return []
+      const source = host.inferenceResourceId ? byResource.get(host.inferenceResourceId)?.inferenceSource : undefined
+      return inventory.data.filter(model => host.role === 'chatgpt'
+        ? model.inferenceSource?.kind === 'chatgpt' && model.inferenceSource.profileId === host.personalProfileId
+          && sameExecutorInferenceSource(model.inferenceSource, source)
+        : isExecutorLocalWeightsSource(model))
+    }
     const now = Date.now()
     return createApiResponse(LocalInferenceHostListSchema.parse({
       hosts: rows.map((host) => ({
         availability: host.revokedAt || host.pausedAt || !host.lastSeenAt || now - host.lastSeenAt.getTime() > 60_000
           ? 'offline' : 'online',
         canonicalSocket: null,
-        executorId: host.executorId,
+        role: host.role, displayLabel: host.displayLabel, personalProfileId: host.personalProfileId,
+        personalTeamId: host.personalTeamId, executorId: host.executorId,
         id: host.id,
         lastSeenAt: host.lastSeenAt?.toISOString() ?? null,
-        models: Array.isArray(host.inventory) ? host.inventory : [],
+        models: visibleModels(host),
         paused: host.pausedAt !== null,
         ...(host.inferenceResourceId ? { resource: byResource.get(host.inferenceResourceId) } : {}),
         status: host.revokedAt ? 'revoked' : bindingStatus.get(host.id) ?? 'unconfigured',

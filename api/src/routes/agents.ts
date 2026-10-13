@@ -915,8 +915,9 @@ export const registerAgentRoutes = (app: FastifyInstance, deps: RouteDeps): void
       return reply
     }
     return createApiResponse(await projectAgentLocalInferenceAvailability(prisma, {
-      agentId,
-      organizationId: actorContext.tenant.organizationId,
+      agentId, organizationId: actorContext.tenant.organizationId, config: deps.config,
+      callerUserId: actorContext.actor.actorType === 'user' ? actorContext.actor.actorId : null,
+      selectedTeamId: selectedTeamIdOf(actorContext.tenant),
     }))
   })
 
