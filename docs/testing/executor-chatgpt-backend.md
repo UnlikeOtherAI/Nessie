@@ -102,6 +102,25 @@ receipt; interrupted local cleanup preserves the already-recorded outcome.
 `confirmStopped` is unavailable for a cloud pool. Existing physical uncertain
 slots retain their nonexpiring confirmation behavior.
 
+Coordinator mutation now reuses the owner-state hardlink lock publication and
+kernel process-generation recovery boundary used by personal admission. A crash
+before publication leaves only an unreferenced draft; crashed recovery owners are
+recoverable by exact generation. Cloud slot ownership also records kernel birth
+identity: PID reuse releases only abandoned local transport, while unreadable
+live identity remains occupied. Legacy PID-only mutation-lock metadata fails
+closed; it is never stolen by wall-clock age or a guessed birth identity.
+
+The cloud receipt journal versions each immutable identity/outcome. An actual
+terminal proof can upgrade unknown to confirmed; confirmed never downgrades.
+Receipt publication is a durable cleanup intent even while its process lives.
+Matching slot removal completes before receipt submission, and ACK deletion
+compares the exact receipt digest/revision. A stale unknown ACK cannot delete a
+new confirmed receipt. POSIX publication/deletion sync both file and directory;
+interrupted publication durability is retried before releasing ownership.
+Windows cloud pools require the verified native personal-state mutation consumer
+and remain unavailable without it. Portable Windows fixtures emulate file/CAS
+semantics and prove no native ACL or durability claim.
+
 Server consumers must keep `LocalInferenceHost.resourceId` as the default
 physical pointer and register cloud resources separately by delegated host and
 exact profile/generation/consent under the selected owner/team. They must validate

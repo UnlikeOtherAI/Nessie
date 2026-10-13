@@ -7,7 +7,8 @@ const status = z.enum(['completed', 'in_progress', 'incomplete']).optional()
 export const ResponsesReplayItemSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('reasoning'), id: identifier,
     encrypted_content: z.string().min(1).max(256 * 1024),
-    summary: z.array(z.object({ type: z.literal('summary_text'), text: z.string().max(512 * 1024) }).strict()).max(128).optional(),
+    summary: z.array(z.object({ type: z.literal('summary_text'), text: z.string().max(512 * 1024) }).strict())
+      .max(128).optional(),
     status,
   }).strict(),
   z.object({ type: z.literal('function_call'), id: identifier, call_id: identifier,
