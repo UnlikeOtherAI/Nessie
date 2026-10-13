@@ -31,6 +31,8 @@ try {
         return route.fulfill({ ...options, body: JSON.stringify(body) })
       },
     }, route.request()))
+    await context.route(`**/api/comms/endpoints/${fixture.ids.endpoint}/agents`,
+      (route) => json(route, { agents: [], roomChannelId: roomId }))
     await context.route(`**/api/comms/endpoints/${fixture.ids.endpoint}/activity*`, (route) => json(route, {
       label: 'Support', threadId, agentId: null,
       channel: { ...fixture.shell.channel, id: roomId, defaultThreadId: threadId, label: 'Support · agent activity',
@@ -77,8 +79,9 @@ try {
       await lifecycle.click()
       await menu.getByRole('link', { name: /Support.*New conversations needing attention: 2/ }).waitFor()
       await page.screenshot({ path: join(shots, `clients-accounts-news-${width}.png`), fullPage: true })
-      await page.goto(`${adminUrl}/comms/accounts/${fixture.ids.endpoint}/activity?thread=${threadId}`,
-        { waitUntil: 'domcontentloaded' })
+      await page.goto(`${adminUrl}/comms/accounts/${fixture.ids.endpoint}`, { waitUntil: 'domcontentloaded' })
+      await page.getByRole('link', { name: 'Open agent activity', exact: true }).click()
+      await page.waitForURL(`**/comms/accounts/${fixture.ids.endpoint}/activity`)
       await page.getByRole('heading', { name: 'Agent activity', exact: true }).waitFor()
       await page.getByText(message.content, { exact: true }).waitFor()
       assert(await page.getByRole('textbox').count() === 0, 'Activity unexpectedly has a chat composer')
