@@ -168,7 +168,7 @@ export const registerGlobalAuthHook = (
     if (await authenticateRequest(request, reply)) {
       request.authenticatedWith = 'session'
       const actor = request.actorContext
-      const route = request.routeOptions.url
+      const route = request.routeOptions.url ?? ''
       // UOA owns admission. The product gate also refuses a waiting principal's direct API access.
       // Account and payment recovery remain reachable; unavailable authority is not a new revocation.
       if (actor?.actionContext.uoaIdentity && route !== '/api/product-access'
