@@ -134,6 +134,61 @@ const checkPolicy = async (h) => {
     ['inherit', 'none', folders.ids.agentA], 'Folder actions must retain inbound routing choices')
   await h.shot('email-policy', 'folder-actions', { scrollTo: folderHint })
   same(folders.unhandled, [], 'unexpected folder policy requests')
+
+
+  const google = createEmailAddressFixtures({ native: true })
+  const connection = { id: '77777777-7777-4777-8777-777777777770', provider: 'google', status: 'active',
+    externalTenantId: 'personal', externalUserId: 'personal@gmail.example', grantedScopes: [],
+    initialSyncCompletedAt: null, lastSuccessfulSyncAt: null, resourceCount: 0, syncedResourceCount: 0,
+    createdAt: '2026-10-11T09:00:00.000Z', updatedAt: '2026-10-11T09:00:00.000Z' }
+  const oldNote = 'Handle my routine email yourself.'
+  const retained = { id: '99999999-9999-4999-8999-999999999991', agentId: google.ids.agentA,
+    agentName: 'Support Bot', connectionId: connection.id, accountEmail: connection.externalUserId,
+    mode: 'judged', boundary: oldNote, decidedCount: 0, askedCount: 0, expiresAt: null,
+    createdAt: connection.createdAt }
+  let calendar = { id: 'calendar.write', label: 'Manage calendar events', explains: 'Manage calendar events.',
+    risk: 'send', granted: true, declined: false, blocked: false }
+  const grantWrites = []
+  await context.route('**/api/**', (route, request) => {
+    const path = new URL(request.url()).pathname
+    if (path.startsWith('/api/gmail/send-grants')) {
+      if (request.method() !== 'GET') grantWrites.push(request.postData())
+      return json(route, { grants: [retained] })
+    }
+    if (path === '/api/comms/connections') return json(route, { connections: [connection] })
+    if (path === `/api/comms/connections/${connection.id}`) {
+      return json(route, { ...connection, capabilities: [calendar], resources: [], recentSyncJobs: [] })
+    }
+    return google.respond(route, request)
+  })
+  await h.goto(`/settings/accounts/comms:${connection.id}`)
+  const calendarSection = page.getByRole('region', { name: 'Calendar assistance', exact: true })
+  await calendarSection.getByText('These permissions apply to calendar actions when you ask, '
+    + 'never to schedules or automations. A person must press Send for every email.', { exact: true }).waitFor()
+  await calendarSection.getByText(`“${oldNote}”`, { exact: false }).waitFor()
+  await h.shot('email-policy', 'calendar-retained', { scrollTo: calendarSection })
+  await calendarSection.getByRole('button', { name: 'Edit', exact: true }).click()
+  assert(await calendarSection.getByRole('textbox').inputValue() === oldNote, 'saved calendar note was rewritten')
+  await calendarSection.getByRole('button', { name: 'Cancel', exact: true }).click()
+  await calendarSection.getByRole('button', { name: 'Let an agent handle calendar actions…', exact: true }).click()
+  const grantForm = page.getByTestId('add-send-authorization-form')
+  await grantForm.getByRole('button', { name: 'Scheduling only', exact: true }).click()
+  assert(await grantForm.getByRole('textbox').inputValue() === 'Create or update calendar events and meeting links '
+    + 'when I ask. Ask me before inviting guests.', 'new calendar note promises unreviewed email sending')
+  await h.shot('email-policy', 'calendar-new-note', { scrollTo: grantForm })
+  await grantForm.getByRole('button', { name: 'Cancel', exact: true }).click()
+  calendar = { ...calendar, blocked: true }
+  await h.reload()
+  await page.getByRole('heading', { name: 'Permissions', exact: true }).waitFor()
+  assert(await calendarSection.count() === 0, 'blocked calendar writes still offer standing permissions')
+  await h.shot('email-policy', 'calendar-blocked')
+  calendar = { ...calendar, blocked: false, granted: false }
+  await h.reload()
+  await page.getByRole('heading', { name: 'Permissions', exact: true }).waitFor()
+  assert(await calendarSection.count() === 0, 'ungranted calendar writes still offer standing permissions')
+  same(grantWrites, [], 'reading or cancelling calendar permission controls silently saved grants')
+  assert(retained.boundary === oldNote, 'legacy standing note was silently amended')
+  same(google.unhandled, [], 'unexpected Google policy requests')
 }
 
 await mkdir(shots, { recursive: true })
