@@ -33,7 +33,7 @@ const files = [
   { filename: 'notes.html', contentType: 'text/html', bytes: textFile },
 ]
 
-const html = '<style>.sender-brand{background-color:#24385f;color:white;padding:20px} '
+const html = '<style type="text/x-nessie-email">.sender-brand{background-color:#24385f;color:white;padding:20px} '
   + '@media screen and (max-width:500px){.sender-brand{padding:10px}}</style>'
   + '<h2 class="sender-brand">Launch plan</h2><p>Hello <strong>Casey</strong>,</p>'
   + '<p>Here is the <a href="https://example.test/launch" target="_blank" rel="noopener noreferrer nofollow">launch document</a>.</p>'
