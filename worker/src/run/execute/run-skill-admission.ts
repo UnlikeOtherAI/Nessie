@@ -16,7 +16,9 @@ type Snapshot = z.infer<typeof RunSkillPolicySnapshotSchema>
 export const buildRunSkillSnapshot = (policy: AgentSkillPolicyRecord, parent?: Snapshot): Snapshot => {
   const allowed = policy.effective.filter(row => row.available && row.loadMode !== 'excluded'
     && row.releaseId && (!parent || parent.availableIds.includes(row.skillId)))
-  const releases = allowed.map(row => ({ skillId: row.skillId, releaseId: row.releaseId! }))
+  const parentReleases = new Map(parent?.releases.map(row => [row.skillId, row.releaseId]))
+  const releases = allowed.map(row => ({ skillId: row.skillId,
+    releaseId: parent ? parentReleases.get(row.skillId)! : row.releaseId! }))
   return RunSkillPolicySnapshotSchema.parse({ availableIds: allowed.map(row => row.skillId), releases,
     always: releases.filter(row => allowed.find(skill => skill.skillId === row.skillId)?.loadMode === 'always') })
 }

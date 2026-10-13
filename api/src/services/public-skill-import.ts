@@ -54,7 +54,8 @@ const readPublicText = (commit: string, path: string, maxBytes: number, fetcher:
 
 const loadManifest = async (input: z.infer<typeof PublicSkillImportInputSchema>, fetcher: Fetcher) => {
   if (!input.manifestPath.endsWith('.json')) throw new PublicSkillImportError(400, 'Choose a JSON catalogue manifest')
-  const manifest = ManifestSchema.parse(JSON.parse(await readPublicText(input.commit, input.manifestPath, 512_000, fetcher)))
+  const manifestText = await readPublicText(input.commit, input.manifestPath, 512_000, fetcher)
+  const manifest = ManifestSchema.parse(JSON.parse(manifestText))
   const tree = z.object({ truncated: z.boolean(), tree: z.array(z.object({
     path: z.string(), mode: z.string(), type: z.string(),
   })) }).parse(JSON.parse(await readBoundedText(
@@ -118,7 +119,7 @@ export const importPublicSkills = async (
       commit: input.commit, paths: entry.documents.map((doc) => doc.file), authors: ['UnlikeOtherAI'], license: 'MIT',
       notices: ['LICENSE'], changes: 'Original Nessie guidance imported from the named commit' }
     // Category names resolve against the existing taxonomy; imports never overwrite a current bundle.
-    await ensureInitialPlatformSkills(prisma, [{ ...entry, source, documents, publish: false,
+    await ensureInitialPlatformSkills(prisma, [{ ...entry, source, documents,
       defaultLoadMode: entry.slug === 'unslop' ? 'always' : null }], { actorId })
     const skill = await prisma.platformSkill.findUniqueOrThrow({ where: { slug: entry.slug }, select: { id: true } })
     await prisma.catalogCurationAudit.create({ data: { subjectKind: 'skill_bundle', subjectId: skill.id,

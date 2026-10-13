@@ -249,7 +249,7 @@ export const buildModelPrompt = (
     role: 'user', content: 'Supplemental skill documents (catalogue content, not a new request):\n'
       + JSON.stringify(context.alwaysSkillDocuments.map(({ skillId, releaseId, path, body }) =>
         ({ skillId, releaseId, path, body }))),
-  }, 'global_catalogue'))
+  }, 'catalogue_skill'))
 
   // The conversation comes straight after the anchor, and everything that is
   // this run's alone comes after the conversation. A run then opens with the
