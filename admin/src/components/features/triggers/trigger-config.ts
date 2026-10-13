@@ -4,6 +4,8 @@ import type {
   ChannelRecord,
   WorkflowInstallationRecord,
 } from '../../../lib/api-client'
+import { getLocalTimezone, toDatetimeLocalValue, toIsoString, preserveUneditedTriggerTiming } from './trigger-timing'
+export { getLocalTimezone, toDatetimeLocalValue } from './trigger-timing'
 import {
   buildDocumentConfig,
   documentStateFromConfig,
@@ -159,34 +161,6 @@ export const triggerTargetChannels = (
   return channels.filter((channel) => bound.has(channel.id) && (!projectWork || isTicketTargetChannel(channel)))
 }
 
-export const getLocalTimezone = (): string =>
-  Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'
-
-const padNumber = (value: number): string => value.toString().padStart(2, '0')
-
-export const toDatetimeLocalValue = (value?: string): string => {
-  if (!value) return ''
-
-  const parsed = new Date(value)
-  if (Number.isNaN(parsed.getTime())) {
-    return ''
-  }
-
-  return [
-    parsed.getFullYear(),
-    padNumber(parsed.getMonth() + 1),
-    padNumber(parsed.getDate()),
-  ].join('-') +
-    `T${padNumber(parsed.getHours())}:${padNumber(parsed.getMinutes())}`
-}
-
-const toIsoString = (value: string): string | undefined => {
-  if (!value) return undefined
-
-  const parsed = new Date(value)
-  return Number.isNaN(parsed.getTime()) ? undefined : parsed.toISOString()
-}
-
 export const getDefaultCreateState = (
   agents: AgentRecord[],
   channels: ChannelRecord[],
@@ -313,7 +287,7 @@ export type BuildSubmitResult =
  * Validate the form and produce the API submit payload. Returns either a
  * `payload` or an `error` message; callers surface the error via form state.
  */
-export const buildSubmitPayload = (
+const buildBaseSubmitPayload = (
   form: TriggerFormState,
   mode: 'create' | 'edit',
   trigger?: AgentTriggerRecord,
@@ -490,6 +464,14 @@ export const buildSubmitPayload = (
       config: built.config,
     },
   }
+}
+
+export const buildSubmitPayload = (
+  form: TriggerFormState, mode: 'create' | 'edit', trigger?: AgentTriggerRecord,
+): BuildSubmitResult => {
+  const result = buildBaseSubmitPayload(form, mode, trigger)
+  return mode === 'edit' && trigger && 'payload' in result
+    ? { payload: preserveUneditedTriggerTiming(result.payload, form, trigger) } : result
 }
 
 export const fieldLabelClass =
