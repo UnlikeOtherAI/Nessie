@@ -10,6 +10,7 @@ import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { chromium } from 'playwright-core'
 
+import { iCloudProvider } from './providers.mjs'
 import { mailBackJourneys } from './navigation-back.mjs'
 import { createMailFixtures } from './fixtures.mjs'
 import { agentCardMailDraft, agentCardMailCancel, clientsEmailApproval, agentCardMailSend, chatDoorway, gmailPreviewDirectSend, gmailPreviewRevocation, narrowComposeDoorway } from './chat-draft-review.mjs'
@@ -441,6 +442,7 @@ const main = async () => {
   try {
     await warmAdmin(browser, '/mail')
     await mailBackJourneys({ adminUrl, assert, browser, expectNoErrors, fixture, newPage, shot })
+    await iCloudProvider({ adminUrl, assert, browser, expectNoErrors, fixture, newPage, shot })
     await desktopMail({ browser, fixture })
     await mailboxProblems({ browser, fixture })
     await approvalsMailSendPreview({ browser, fixture })
@@ -460,7 +462,7 @@ const main = async () => {
     await agentCardMailDraft({ adminUrl, assert, browser, expectNoErrors, fixture, newPage, shot })
     await clientsEmailApproval({ adminUrl, assert, browser, expectNoErrors, fixture: createMailFixtures(), newPage, shot })
     await agentCardMailCancel({ adminUrl, assert, browser, expectNoErrors, fixture: createMailFixtures(), newPage, shot })
-  await agentCardMailSend({ adminUrl, assert, browser, expectNoErrors, fixture: createMailFixtures(), newPage, shot })
+    await agentCardMailSend({ adminUrl, assert, browser, expectNoErrors, fixture: createMailFixtures(), newPage, shot })
     await phoneDoorway({ browser, fixture })
   } finally {
     await browser.close()
