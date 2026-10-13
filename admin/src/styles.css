@@ -374,10 +374,10 @@
   --overlay-strong: rgba(11, 23, 42, 0.14); --scrim-weak: rgba(11, 23, 42, 0.08); --scrim: rgba(11, 23, 42, 0.18); --scrim-strong: rgba(11, 23, 42, 0.45);
 }
 
-/* Nessie and Classic use the same white for --sb and the work surface, so a kanban column's
-   track vanished and an empty column read as nothing at all. The default
-   and Classic themes get a faint tint; every other theme keeps --sb, which already
-   differs from its --main. The drop highlight still wins while dragging. */
+/* Nessie and Classic use the same white for --sb and the work surface.
+   Give their kanban tracks a faint tint so empty columns remain visible.
+   Every other theme keeps --sb, which already differs from its --main.
+   The drop highlight still wins while dragging. */
 :where([data-theme="nessie"], [data-theme="nebula"]) .kanban-track:not([data-drop-over]) {
   background-color: var(--main-hover);
 }
