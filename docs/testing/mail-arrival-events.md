@@ -40,9 +40,13 @@ Legacy pending/running/failed connection-level native history jobs recover in
 place with the same row IDs; Gmail retains a saved historyId but strips list
 pagination. Resource-scoped explicit historical imports and chat-provider
 history remain inert and keep their checkpoints. Expired native arrival cursors
-establish a fresh baseline without replaying older messages. Mail during an
-expired-cursor gap is not claimed as delivered; live acceptance must distinguish
-that recovery boundary from a continuous valid watch.
+recover only the received-time gap from the last successful sync, with a
+24-hour overlap clipped to the original monitoring baseline. Gmail retains a
+separate recovery cursor while paging a bounded after: query, then pulls history
+from the checkpoint captured before that scan. Graph uses the bounded receipt
+time in its delta cutoff. Existing receipt IDs suppress duplicate arrivals.
+An account with no successful baseline establishes its first current baseline;
+mail before that baseline is not claimed as delivered.
 UOA-owned connections require the existing stored subject/epoch and a live
 exact-team entitlement before new use and renewal; unavailable authority fails
 closed. IMAP sockets keep the existing TLS/address protections and expiring DB
@@ -73,7 +77,8 @@ subscription recreation and ambiguous-create recovery. Startup regressions use
 real Postgres rows and provider-shaped HTTP responses to exercise first sync
 before watch, legacy queue handling, failed/running startup recovery, resource
 import isolation, retained job IDs, no messages.list backfill, new arrival
-receipts, replay dedupe and expired-cursor rebaselining. Graph checks prove a
+receipts, replay dedupe and bounded expired-cursor gap recovery (including an
+arrival during the recovery scan and exclusion of mail before monitoring). Graph checks prove a
 fresh received-time cutoff survives paging and admits mail during discovery.
 
 For the account UI, run the existing Vite dev loop with this worktree's ports,

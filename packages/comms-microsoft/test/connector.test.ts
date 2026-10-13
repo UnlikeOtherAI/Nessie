@@ -424,3 +424,20 @@ test('fresh Graph delta uses a received-time cutoff across pages and admits only
   assert.deepEqual(third.events.map((event) => event.messageId), ['new-3'])
   assert.equal(decodeMicrosoftDeltaCursor(third.checkpoint.cursor)?.arrivalSince, new Date(NOW_MS).toISOString())
 })
+
+
+test('Graph cursor recovery uses the successful-sync window and includes mail from the gap', async () => {
+  const cutoff = new Date(NOW_MS - 60_000).toISOString()
+  const connector = createMicrosoftConnector(deps(makeFetch((url) => {
+    if (url.includes('/mailFolders?')) return { status: 200,
+      body: { value: [{ id: 'inbox', wellKnownName: 'inbox' }] } }
+    assert.equal(new URL(url).searchParams.get('$filter'), `receivedDateTime ge ${cutoff}`)
+    return { status: 200, body: { value: [
+      { id: 'missed-during-expiry', receivedDateTime: new Date(NOW_MS - 30_000).toISOString() },
+      { id: 'old-change', receivedDateTime: new Date(NOW_MS - 120_000).toISOString() },
+    ], '@odata.deltaLink': 'https://graph.microsoft.com/v1.0/me/mailFolders/inbox/messages/delta?$deltatoken=recovered' } }
+  })))
+  const recovered = await connector.runIncrementalSync(connection(), { oldestImportedAt: cutoff })
+  assert.deepEqual(recovered.events.map((event) => event.messageId), ['missed-during-expiry'])
+  assert.equal(decodeMicrosoftDeltaCursor(recovered.checkpoint.cursor)?.arrivalSince, cutoff)
+})
