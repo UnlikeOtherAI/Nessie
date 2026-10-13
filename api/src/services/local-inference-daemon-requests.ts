@@ -1,8 +1,10 @@
 import type { PrismaClient } from '@prisma/client'
+import type { NessieConfig } from '@nessie/config'
 import type { EncryptionKeyRingInput } from '@nessie/runtime'
 import {
   LocalInferenceAttemptControlSchema, LocalInferenceAttemptPollSchema, LocalInferenceAttemptResultReceiptSchema,
   LocalInferenceResourceSyncSchema, LocalInferenceTerminationSchema, type LocalInferenceSocketRequestKind,
+  type LocalInferenceSignedEnvelope,
 } from '@nessie/schemas'
 
 import { LocalInferenceHeartbeatSchema } from '../contracts/local-inference.js'
@@ -10,7 +12,7 @@ import { controlLocalInferenceAttempt } from './local-inference-attempt-control.
 import { pollLocalInferenceAttempt } from './local-inference-attempt-poll.js'
 import { preflightLocalInferenceResult, recordLocalInferenceResult } from './local-inference-attempt-result.js'
 import {
-  executorLocalInferenceDaemonStillAuthorized, type LocalInferenceDaemonAuthorization,
+  authorizeLocalInferenceDaemon, executorLocalInferenceDaemonStillAuthorized, type LocalInferenceDaemonAuthorization,
 } from './local-inference-daemon-auth.js'
 import { recordLocalInferenceHeartbeat, settleLocalInferenceTermination } from './local-inference-daemon-messages.js'
 import { attachLocalInferenceResource } from './local-inference-resource.js'
@@ -18,6 +20,8 @@ import { attachLocalInferenceResource } from './local-inference-resource.js'
 /** What one verified request on a host socket may read and change. */
 export type LocalInferenceDaemonRequestContext = {
   authorization: LocalInferenceDaemonAuthorization
+  config?: NessieConfig
+  envelope?: LocalInferenceSignedEnvelope
   encryptionKeyRing: EncryptionKeyRingInput
   prisma: PrismaClient
   resourceId: () => string | null
@@ -47,10 +51,19 @@ export const answerLocalInferenceDaemonRequest = async (
   body: unknown,
   sequence: number,
 ): Promise<LocalInferenceDaemonAnswer> => {
-  const { authorization, prisma } = context
+  let authorization = context.authorization
+  const { prisma } = context
+  if (authorization.host.role === 'chatgpt' && (kind === 'result' || kind === 'termination')) {
+    if (!context.config || !context.envelope) return FENCED
+    const original = await authorizeLocalInferenceDaemon(prisma, context.envelope, { config: context.config,
+      receipt: { purpose: kind, body, encryptionKeyRing: context.encryptionKeyRing } })
+    if (!original || original.personalAuthority?.kind !== 'personal_receipt') return FENCED
+    authorization = original
+  }
   const hostId = authorization.host.id
   const stillAuthorized = (tx: Parameters<typeof executorLocalInferenceDaemonStillAuthorized>[0]) => (
-    executorLocalInferenceDaemonStillAuthorized(tx, authorization)
+    executorLocalInferenceDaemonStillAuthorized(tx, authorization,
+      kind === 'result' || kind === 'termination' ? kind : undefined)
   )
   if (kind === 'claim') {
     const poll = LocalInferenceAttemptPollSchema.safeParse(body)
@@ -91,6 +104,8 @@ export const answerLocalInferenceDaemonRequest = async (
     const accepted = await prisma.$transaction((tx) => recordLocalInferenceResult(tx, {
       encryptionKeyRing: context.encryptionKeyRing, hostId, receipt: receipt.data,
       resourceId: context.resourceId(), stillAuthorized: () => stillAuthorized(tx),
+      ...(authorization.personalAuthority?.kind === 'personal_receipt'
+        ? { personalReceiptScope: authorization.personalAuthority.scope } : {}),
     }))
     context.untrack(receipt.data.attemptId)
     return accepted ? { data: { acknowledged: true } } : FENCED
