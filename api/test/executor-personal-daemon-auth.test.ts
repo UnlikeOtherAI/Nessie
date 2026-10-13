@@ -3,6 +3,7 @@ import { generateKeyPairSync } from 'node:crypto'
 import test from 'node:test'
 import type { PrismaClient } from '@prisma/client'
 import { loadConfig } from '@nessie/config'
+import { personalCompanionKeyFingerprint } from '../src/services/executor-personal-key.js'
 import { authorizeLocalInferenceDaemon } from '../src/services/local-inference-daemon-auth.js'
 
 const config = loadConfig({ argv: [], env: {} })
@@ -21,14 +22,14 @@ const fixture = () => {
   let member = true
   let revoked = false
   const host = { id: hostId, connectionEpoch: 1, executorId, organizationId, custodianUserId: ownerId,
-    publicKey: key, publicKeyFingerprint: `sha256:${'a'.repeat(64)}`, transport: 'executor', role: 'chatgpt',
+    publicKey: key, publicKeyFingerprint: personalCompanionKeyFingerprint(key), transport: 'executor', role: 'chatgpt',
     personalProfileId: profileId, personalDelegationId: delegationId, personalTeamId: teamId }
   const delegation = { id: delegationId, executorId, profileId, organizationId, teamId, ownerUserId: ownerId,
     ownerSubject: `local:${ownerId}`, identityIssuer: 'http://127.0.0.1:5454/.well-known/nessie-local-identity',
     serverOrigin: 'http://127.0.0.1:5454', publicKey: key, publicKeyFingerprint: host.publicKeyFingerprint,
     parentConnectionEpoch: 1n, expiresAt: new Date(Date.now() + 60_000), revokedAt: null, receiptOnlyAt: null }
   const prisma = {
-    localInferenceHost: { findFirst: async () => revoked ? null : host },
+    localInferenceHost: { findFirst: async () => revoked ? null : { ...host, personalDelegation: delegation } },
     executorPersonalInferenceDelegation: { findFirst: async ({ where }: {
       where: { parentConnectionEpoch: bigint; publicKey: string; publicKeyFingerprint: string; profileId: string },
     }) => !revoked && where.parentConnectionEpoch === delegation.parentConnectionEpoch

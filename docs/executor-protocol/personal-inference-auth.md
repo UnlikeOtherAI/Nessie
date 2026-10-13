@@ -217,9 +217,8 @@ checks exact profile/team/owner/origin, parent epoch and delegation lifetime,
 then revalidates fresh principal authority within each write transaction. It
 requires an explicit server configuration context: an old caller without it
 cannot authenticate a ChatGPT host. Existing local-weights/Desktop authentication
-keeps its established key shape. Receipt-only authentication remains a separate
-pending consumer, bound to the original immutable per-attempt delegation snapshot;
-it must not be implemented by weakening these live-work fences.
+keeps its established key shape. Receipt-only authentication is separate from these live-work fences and uses
+the original immutable per-attempt delegation snapshot.
 
 
 Recovery removes validated unpublished writer-metadata drafts under the shared
@@ -256,3 +255,21 @@ is refused rather than priced. Existing organization-cost queries include only
 Ledger funding. Root-budget transaction exports reuse the ordinary allowance
 implementation so executor attempt publication can share the reservation commit;
 receipt-only settlement has a separate transaction entry point with no admission.
+
+## Original-attempt receipt authority
+
+Receipt projection accepts only result/termination bodies for an originally
+accepted attempt owned by the retained companion key. It independently reads the
+stored source tuple, private/root authority, immutable delegation snapshot,
+original run/model/binding snapshot and resource-admission fence. No prompt bytes
+or current profile/parent permission are required. Revocation and a renewed
+parent epoch cannot authorize fresh work through this path. The projection's
+`personal_receipt` kind carries the original host epoch without rewriting the
+current host record. Transaction rechecks require an explicit matching receipt
+purpose; the default and every claim/frame/control purpose refuse. Intake and
+settlement consumers must preserve those distinctions.
+
+
+Continuation receipts compare the original admission authority after projecting
+only its `runId` to the stored physical attempt's run. Principal, agent, origin,
+root and sole-reader pins remain exact; a later run cannot adopt another origin.
