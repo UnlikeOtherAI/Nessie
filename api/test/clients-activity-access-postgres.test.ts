@@ -56,7 +56,9 @@ databaseTest('Clients activity opens without joining and closes with the owning 
   assert.equal(await findThreadForUser(prisma, thread.id, user.id, org.id, otherTeam.id), null)
   assert.equal(await readChannelForViewer(prisma, { ...viewer, teamId: otherTeam.id }, room.id), null)
   assert.equal(await readChannelRoster(prisma, { ...viewer, teamId: otherTeam.id }, room.id), null)
-  assert.equal(await helpers.canAccessChannelRealtimeEvent({ ...viewer, teamId: otherTeam.id, channelId: room.id }), false)
+  assert.equal(await helpers.canAccessChannelRealtimeEvent({
+    ...viewer, teamId: otherTeam.id, channelId: room.id,
+  }), false)
   assert.equal(await loadConversationForUser(prisma, { ...viewer, threadId: thread.id }), null,
     'a General thread without an agent is a room, not an agent conversation')
   const agent = await prisma.agent.create({ data: {
