@@ -142,7 +142,6 @@ test('email Clients access exposes explicit named roles and compatible strict he
   assert.deepEqual(parseEmailAccountToolArgs('email_account_clients_access', { accountId, agentId, allowed: true }),
     { accountId, agentId, allowed: true })
   assert.throws(() => parseEmailAccountToolArgs('email_account_clients_access', { accountId, allowed: true }))
-  assert.throws(() => parseEmailAccountToolArgs('email_account_clients_access', { accountId, agentId, mode: 'auto' }))
   assert.throws(() => parseEmailAccountToolArgs('email_account_clients_access', { accountId, password: 'secret' }))
   for (const mode of ['on_request', 'draft', 'auto', null]) {
     assert.deepEqual(parseEmailAccountToolArgs('email_account_clients_access', { accountId, agentId, mode }),
