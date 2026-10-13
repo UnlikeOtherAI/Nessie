@@ -23,7 +23,9 @@ export const isExecutorLocalWeightsSource = (value: { inferenceSource?: Executor
 export const sameExecutorInferenceSource = (
   left: ExecutorInferenceSource | undefined, right: ExecutorInferenceSource | undefined,
 ): boolean => {
-  if (isExecutorLocalWeightsSource({ inferenceSource: left })) return isExecutorLocalWeightsSource({ inferenceSource: right })
+  if (isExecutorLocalWeightsSource({ inferenceSource: left })) {
+    return isExecutorLocalWeightsSource({ inferenceSource: right })
+  }
   return left?.kind === 'chatgpt' && right?.kind === 'chatgpt'
     && left.profileId === right.profileId && left.accountGeneration === right.accountGeneration
     && left.consentRevision === right.consentRevision
