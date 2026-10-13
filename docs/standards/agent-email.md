@@ -120,3 +120,11 @@ Source versions, Spam, admission and current selected-team/mailbox authority
 are fenced at drafting, queueing and before SES. Opaque UOA reads are prepared
 before row locks; consuming them rechecks local revocation without HTTP under
 locks. Temporary identity-service unavailability remains retryable.
+
+The focused server regression gate is `turbo run test:agent-email-external
+--filter=@nessie/worker` with `DATABASE_URL` exported for a dedicated migrated
+database. It checks recipient/source freezing after new clean and Spam mail,
+forged model bindings, exact proof consumption, one-row/one-job retries, source
+revocation before queue and SES, and external owner approval without inference.
+The existing external-chat suite checks its unchanged personal connection and
+provider-error boundaries. No browser suite is added to CI.

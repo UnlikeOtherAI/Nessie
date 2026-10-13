@@ -37,12 +37,14 @@ export const lockExternalEmailSources = async (tx: Prisma.TransactionClient, arg
   `)
   const mailbox = await tx.agentMailbox.findFirst({ where: { id: binding.mailboxId,
     OR: [{ principalUserId: null }, { principalUserId: binding.principalUserId }],
-    enabled: true, canSend: true, status: 'active', retiredAt: null, deletedAt: null }, select: { id: true, organizationId: true, teamId: true } })
+    enabled: true, canSend: true, status: 'active', retiredAt: null, deletedAt: null },
+      select: { id: true, organizationId: true, teamId: true } })
   if (!mailbox) throw new Error('Mailbox permission was revoked.')
   const readable = async (mailboxId: string) => {
     try {
       return await canReadAgentMailbox(tx as unknown as PrismaClient, { mailboxId,
-        organizationId: mailbox.organizationId, teamId: mailbox.teamId, userId: binding.principalUserId }, { preparedUoaRead })
+        organizationId: mailbox.organizationId, teamId: mailbox.teamId,
+          userId: binding.principalUserId }, { preparedUoaRead })
     } catch (error) {
       if (error instanceof PreparedUoaReadExpired) throw new FrozenEmailAuthorityUnavailableError(
         'Email authority must be refreshed.', { cause: error })
@@ -58,10 +60,12 @@ export const lockExternalEmailSources = async (tx: Prisma.TransactionClient, arg
     const current = locked.length ? await tx.emailMessage.findUnique({ where: { id: source.id },
       select: { mailboxId: true, subject: true, textBody: true, processingVersion: true } }) : null
     if (!current || String(current.processingVersion) !== source.version
-      || agentMailSourceHash(current.subject, current.textBody) !== source.hash) throw new Error('Email source changed.')
+      || agentMailSourceHash(current.subject,
+        current.textBody) !== source.hash) throw new Error('Email source changed.')
     if (!await readable(current.mailboxId)) throw new Error('Email source access revoked.')
   }
-  if (binding.requireAdmission && !await tx.emailMessage.count({ where: { id: binding.sourceMessageId, mailboxId: binding.mailboxId,
+  if (binding.requireAdmission && !await tx.emailMessage.count({ where: { id: binding.sourceMessageId,
+    mailboxId: binding.mailboxId,
     folder: 'inbox', deletedAt: null,
     processing: { admissionState: 'admitted' } } })) throw new Error('Email reply admission was revoked.')
 }
@@ -69,7 +73,8 @@ export const lockExternalEmailSources = async (tx: Prisma.TransactionClient, arg
 /** Revalidate the exact reviewed external reply at the irreversible SES boundary. */
 export const assertExternalReplyDelivery = async (prisma: PrismaClient, message: {
   id: string; mailboxId: string; conversationId: string; approvalId: string | null; sentByRunId: string | null;
-  toAddresses: unknown; ccAddresses: unknown; bccAddresses: unknown; subject: string; textBody: string; sendContext?: unknown;
+  toAddresses: unknown; ccAddresses: unknown; bccAddresses: unknown; subject: string; textBody: string;
+    sendContext?: unknown;
 }): Promise<void> => {
   const durable = message.sendContext && typeof message.sendContext === 'object' && !Array.isArray(message.sendContext)
     && 'frozenEmailSend' in message.sendContext ? message.sendContext.frozenEmailSend : undefined
@@ -109,7 +114,8 @@ export const assertExternalReplyDelivery = async (prisma: PrismaClient, message:
     || (approval.requiredApproverUserId !== null && approval.resolverId !== approval.requiredApproverUserId)
     || run?.continuationOfRunId !== approval.runId
     || (binding.scope === 'external_draft' && run?.principalUserId !== binding.principalUserId)
-    || message.mailboxId !== binding.mailboxId || (binding.conversationId !== null && message.conversationId !== binding.conversationId)
+    || message.mailboxId !== binding.mailboxId ||
+      (binding.conversationId !== null && message.conversationId !== binding.conversationId)
     || message.subject !== args.subject || message.textBody !== args.text
     || !jsonEqual(message.toAddresses, args.to) || !jsonEqual(message.ccAddresses, args.cc)
     || !jsonEqual(message.bccAddresses, args.bcc)) throw new Error('External email draft approval changed.')

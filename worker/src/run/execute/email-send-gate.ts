@@ -87,7 +87,8 @@ export const evaluateEmailSendGate = async (
     where: {
       agentId: context.agent.id,
       teamId: context.channel.owningTeamId ?? context.channel.teamId,
-      OR: [{ principalUserId: null }, { principalUserId: context.run.principalUserId ?? context.soleReaderUserId ?? null }],
+      OR: [{ principalUserId: null }, { principalUserId: context.run.principalUserId ??
+        context.soleReaderUserId ?? null }],
       organizationId: context.channel.organizationId,
       enabled: true,
       canSend: true,

@@ -1,7 +1,6 @@
-import { resolveHostedEmailSend } from './hosted-email-send.js'
-import { RequestedHostedEmailArgsSchema, lockExternalEmailSources, prepareFrozenEmailAuthority } from
+import { resolveHostedEmailSend, prepareHostedEmailApproval } from './hosted-email-send.js'
+import { RequestedHostedEmailArgsSchema } from
   '../../control/agent-email/external-reply.js'
-import { liveApproverOrNull } from './approver.js'
 import {
   BUILTIN_TOOL_DEFINITIONS,
   resolvePrivateTicketWorkAuthority,
@@ -109,7 +108,8 @@ export const authorizeToolExecution = async (
       || (typeof args.ticketId === 'string' && args.ticketId !== authority.taskId)
       || (typeof args.projectId === 'string' && args.projectId !== authority.projectId)) {
       const message = 'Private ticket work authority is no longer live or this tool targets another ticket.'
-      await auditDenial(emitAudit, toolActorContext, context, toolName, { source: 'private_ticket_work' }, 'ticket_work_standing')
+      await auditDenial(emitAudit, toolActorContext, context, toolName,
+        { source: 'private_ticket_work' }, 'ticket_work_standing')
       return { decision: 'deny', result: toolDeniedResult(toolName, args, { message, reason: 'ticket_work_standing' }) }
     }
   }
@@ -285,7 +285,8 @@ export const authorizeToolExecution = async (
   if (!isUnregisteredName && await browserGrantRevoked(prisma, {
     agentId: context.agent.id, toolName, allows: (toolPolicy) => decideRegistry(toolPolicy).allowed,
   })) {
-    await auditDenial(emitAudit, toolActorContext, context, toolName, { source: 'browser_grant_gate' }, 'browser_grant_revoked')
+    await auditDenial(emitAudit, toolActorContext, context, toolName, { source: 'browser_grant_gate' },
+      'browser_grant_revoked')
     return { decision: 'deny', result: toolDeniedResult(toolName, args, {
       message: BROWSER_GRANT_REVOKED_MESSAGE, reason: 'browser_grant_revoked',
     }) }
@@ -302,7 +303,8 @@ export const authorizeToolExecution = async (
     && baseActorContext.actionContext.purpose === 'ticket.work'
   const resumedPublication = privatePublication
     ? await resolveFrozenTicketPublicationApproval(prisma, context, toolActorContext, args) : null
-  const executionArgs = resumedPublication?.executionArgs ?? resumedGmail?.executionArgs ?? hostedEmailSend?.args ?? args
+  const executionArgs = resumedPublication?.executionArgs ?? resumedGmail?.executionArgs ??
+    hostedEmailSend?.args ?? args
   if (resumedGmail) args = resumedGmail.authorizationArgs
   if (resumedPublication) args = resumedPublication.authorizationArgs
 
@@ -338,16 +340,7 @@ export const authorizeToolExecution = async (
       prisma, context, toolActorContext, auth, toolName, args, rawPolicyDecision, verifiedApprovalId,
     })
 
-  const emailApprover = hostedEmailSend ? await liveApproverOrNull(prisma, {
-    organizationId: context.channel.organizationId,
-    userId: context.run.principalUserId ?? context.agent.ownerUserId,
-  }) : null
-  const emailPrepared = hostedEmailSend && !hostedEmailSend.approval
-    ? await prepareFrozenEmailAuthority(prisma, hostedEmailSend.args) : undefined
-  const emailPreparation = hostedEmailSend && emailPrepared !== undefined
-    ? async (tx: import('@prisma/client').Prisma.TransactionClient) => {
-      await lockExternalEmailSources(tx, hostedEmailSend.args, emailPrepared)
-    } : undefined
+  const { emailApprover, emailPreparation } = await prepareHostedEmailApproval(prisma, context, hostedEmailSend)
 
   if (!policyDecision.allowed) {
     await auditDenial(emitAudit, toolActorContext, context, toolName, {
