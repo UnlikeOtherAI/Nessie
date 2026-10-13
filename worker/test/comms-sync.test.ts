@@ -113,7 +113,9 @@ const makeFakePrisma = (state: FakeState): PrismaClient =>
         Promise.resolve(state.ownerActive ? { id: 'member-1' } : null),
     },
     commsSyncJob: {
-      findFirst: ({ where }: { where: { phase?: string; status?: string | { not: string }; resourceId?: string | null } }) => {
+      findFirst: ({ where }: {
+        where: { phase?: string; status?: string | { not: string }; resourceId?: string | null }
+      }) => {
         const matches = (!where.phase || where.phase === state.job.phase)
           && (where.status === undefined || (typeof where.status === 'string'
             ? state.job.status === where.status : state.job.status !== where.status.not))
