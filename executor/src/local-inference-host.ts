@@ -404,6 +404,15 @@ export class LocalInferenceHostLoop {
     const inventory = this.dependencies.backend
       ? { models: await this.dependencies.backend.observe() }
       : await observeOllamaInventory(this.dependencies.origin, this.dependencies.fetchImpl)
+    if (attempt.inferenceSource?.kind === 'chatgpt' && this.dependencies.backend) {
+      // Only an explicitly composed source backend can match cloud inventory. Direct Ollama stays physical.
+      if (!sameExecutorInferenceSource(attempt.inferenceSource,
+        this.dependencies.coordinator.inferenceSource)) return undefined
+      return inventory.models.find(model => model.inferenceSource?.kind === 'chatgpt'
+        && sameExecutorInferenceSource(model.inferenceSource, attempt.inferenceSource)
+        && model.name === attempt.modelName && model.manifestDigest === attempt.modelDigest
+        && model.remoteHost === null && model.remoteModel === null)
+    }
     return inventory.models.find((model) => matchesSelectedModel(model, attempt))
   }
 

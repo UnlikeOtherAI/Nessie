@@ -51,21 +51,24 @@ const fixture = async (accept: () => Promise<{ state: LocalInferenceAttemptContr
   return { loop, calls, get posts() { return posts } }
 }
 
-test('personal provider POST waits for successful durable acceptance ACK', async () => {
+test('personal provider POST waits for successful durable acceptance ACK', { timeout: 10_000 }, async (t) => {
   let resolve!: (value: { state: LocalInferenceAttemptControlState }) => void
   let called!: () => void
   const entered = new Promise<void>(r => { called = r })
   const ack = new Promise<{ state: LocalInferenceAttemptControlState }>(r => { resolve = r })
   const f = await fixture(async () => { called(); return ack })
   const completion = f.loop.pollOnce()
-  await entered
+  t.after(() => { resolve({ state: 'cancelled' }); f.loop.stop() })
+  await Promise.race([entered, completion.then(outcome => {
+    assert.fail(`Host completed before durable acceptance: ${JSON.stringify(outcome)}`)
+  })])
   assert.equal(f.posts, 0)
   resolve({ state: 'active' })
   await completion
   assert.equal(f.posts, 1)
 })
 
-for (const kind of ['failed', 'lost', 'fenced'] as const) test(`${kind} accept ACK prevents POST`, async () => {
+for (const kind of ['failed', 'lost', 'fenced'] as const) test(`${kind} accept ACK prevents POST`, { timeout: 10_000 }, async () => {
   const f = await fixture(async () => {
     if (kind === 'fenced') return { state: 'cancelled' }
     throw new Error(kind === 'lost' ? 'Server committed but ACK disappeared' : 'Accept failed before commit')
