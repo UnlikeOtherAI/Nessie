@@ -16,7 +16,7 @@ const budget: BudgetLimits = {
   maxTokens: HIGH,
   maxToolCalls: HIGH,
   maxWallclockMs: HIGH,
-  toolTimeoutMs: HIGH,
+  toolIdleLimitMs: HIGH,
 }
 
 const noopCallbacks = () => ({

@@ -2,8 +2,10 @@ import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { useMutation } from '../../providers/useContentMutation'
 import { useTeamSwitchNavigation } from './navigation'
 import { teamProvisioningKeys } from './keys'
+import { createApiClient } from '../../lib/api-client'
 import { useApiClient } from '../../providers/ApiClientProvider'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
+import { BILLING_REGION_UNSET_PATH, postBillingRegion, type BillingRegionV1 } from '../billing/region'
 
 /**
  * Creating an organisation or a team without leaving Nessie.
@@ -11,7 +13,9 @@ import { useAuthSession } from '../../providers/AuthSessionProvider'
  * Both mutations do the same three things in the same order — ask UOA to
  * create, switch onto what UOA answered, land in the new team — because
  * the second step is what materializes the local mirror. The switch is the
- * ordinary silent one the rail already uses; nothing here is a redirect.
+ * ordinary silent one the rail already uses; nothing here is a redirect. An
+ * organisation also has its billing region set between the switch and the
+ * landing, as its new owner (docs/standards/customer-billing.md).
  */
 
 export type ProvisionedTeam = {
@@ -34,6 +38,8 @@ type CreateInput = {
   idempotencyKey: string
   /** A team only: everyone in the organisation is in it (owners and admins only). */
   organizationWide?: boolean
+  /** An organisation only: its billing region, set once UOA has created it. */
+  region?: BillingRegionV1
 }
 
 /** Why UOA will not accept an address, in UOA's own vocabulary. */
@@ -91,10 +97,10 @@ export const useSlugAvailability = (input: {
 const useProvisionAndSwitch = (path: string) => {
   const apiClient = useApiClient()
   const landInTeam = useTeamSwitchNavigation()
-  const { switchUoaTeam } = useAuthSession()
+  const { readCurrentToken, switchUoaTeam } = useAuthSession()
 
   return useMutation({
-    mutationFn: async (input: CreateInput) => {
+    mutationFn: async ({ region, ...input }: CreateInput) => {
       const created = await apiClient.post<ProvisionedTeam>(path, input)
       // The local Organization/Team/Project/#general are born here, inside the
       // switch — never in the create call above, except for an
@@ -104,9 +110,16 @@ const useProvisionAndSwitch = (path: string) => {
         organizationId: created.externalOrgId,
         teamId: created.externalTeamId,
       })
+      // A new organisation's billing region is set as its owner, so with the
+      // bearer the switch produced rather than the one this render holds. UOA
+      // has created the organisation either way: a refused set rolls nothing
+      // back, and the person lands on Credits and billing, which asks for the
+      // region and says why, instead of in the team.
+      const regionUnset = region !== undefined && !await postBillingRegion(
+        createApiClient(readCurrentToken()), region).then(() => true, () => false)
       // The new team may have an address of its own, and on a tenant host the
       // current one is certainly wrong (facades/team/navigation.ts).
-      await landInTeam(created.externalTeamId)
+      await landInTeam(created.externalTeamId, regionUnset ? BILLING_REGION_UNSET_PATH : undefined)
       return created
     },
   })

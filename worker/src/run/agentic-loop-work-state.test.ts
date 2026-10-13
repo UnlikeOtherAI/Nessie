@@ -6,7 +6,7 @@ import { GoalBudgetError } from '@nessie/team-admin'
 
 const base = (): AgenticLoopInput => ({
   budget: { maxIterations: 100, maxToolCalls: 100, maxWallclockMs: 60_000,
-    maxTokens: 1_000_000, maxCostCents: 1000, toolTimeoutMs: 1000 },
+    maxTokens: 1_000_000, maxCostCents: 1000, toolIdleLimitMs: 1000 },
   callbacks: { onIterationStart: async () => undefined, onTextDelta: async () => undefined,
     onToolCallStart: async () => undefined, onToolCallEnd: async () => undefined,
     onBudgetExhausted: async () => assert.fail('settled work is not budget exhaustion') },

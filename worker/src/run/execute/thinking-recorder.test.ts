@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { setTimeout as delay } from 'node:timers/promises'
 
-import type { PrismaClient } from '@prisma/client'
+import type { Prisma, PrismaClient } from '@prisma/client'
 import type { PgRealtimeTransport } from '@nessie/runtime'
 import {
   createThinkingRecorder,
@@ -17,11 +17,28 @@ type Written = { content: string; kind: string }
 type Published = { event: string; data: Record<string, unknown> }
 type Linked = { chunkId: bigint; runId: string; toolCallId: string }
 
-const makeHarness = (options: { failWrites?: boolean; isRestricted?: () => boolean } = {}) => {
+const makeHarness = (options: { failTx?: boolean; failWrites?: boolean; isRestricted?: () => boolean } = {}) => {
   const written: Written[] = []
   const published: Published[] = []
   const linked: Linked[] = []
+  // What went through the caller's transaction rather than the recorder's own client.
+  const inTransaction: Array<Written & { messageId: string | null }> = []
+  // One id sequence for both clients, as Postgres has.
   let nextId = 1n
+
+  // The steering claim's transaction, as `appendMessage` is handed it.
+  const tx = {
+    runThinkingChunk: {
+      create: async (args: { data: Written & { messageId: string | null } }) => {
+        if (options.failTx) throw new Error('claim transaction aborted')
+        written.push({ content: args.data.content, kind: args.data.kind })
+        inTransaction.push({ content: args.data.content, kind: args.data.kind, messageId: args.data.messageId })
+        const id = nextId
+        nextId += 1n
+        return { id }
+      },
+    },
+  } as unknown as Prisma.TransactionClient
 
   const prisma = {
     runThinkingChunk: {
@@ -60,7 +77,7 @@ const makeHarness = (options: { failWrites?: boolean; isRestricted?: () => boole
     runId: RUN_ID,
     threadId: THREAD_ID,
   })
-  return { linked, published, recorder, written }
+  return { inTransaction, linked, published, recorder, tx, written }
 }
 
 test('small reasoning deltas coalesce until close', async () => {
@@ -275,5 +292,66 @@ test('restricted activity is durable but never broadcast into the room', async (
   await recorder.appendStatus('checking_completion')
   await recorder.close()
   assert.deepEqual(written, [{ kind: 'status', content: 'checking_completion' }])
+  assert.deepEqual(published, [])
+})
+
+const MESSAGE_ID = '00000000-0000-0000-0000-0000000000f1'
+
+test('a message chunk flushes the reasoning before it and is written in the caller\'s transaction', async () => {
+  const { inTransaction, published, recorder, tx, written } = makeHarness()
+  await recorder.appendReasoning('Projdu účtenky jednu po druhé.')
+
+  const chunkId = await recorder.appendMessage(tx, {
+    content: 'Preskoc krok 4, ta vrtacka je soukroma', messageId: MESSAGE_ID,
+  })
+
+  // The thought the message interrupted sorts before it.
+  assert.deepEqual(written, [
+    { content: 'Projdu účtenky jednu po druhé.', kind: 'reasoning' },
+    { content: 'Preskoc krok 4, ta vrtacka je soukroma', kind: 'message' },
+  ])
+  assert.equal(chunkId, 2n)
+  assert.deepEqual(inTransaction, [
+    { content: 'Preskoc krok 4, ta vrtacka je soukroma', kind: 'message', messageId: MESSAGE_ID },
+  ], 'only the message goes through the claim; the reasoning was the recorder\'s own')
+  // Nothing about the message is on the wire before the caller commits.
+  assert.deepEqual(published.map((call) => call.event), ['stream.reasoning'])
+})
+
+test('a failed message write fails the caller, and the recorder keeps working', async () => {
+  const { published, recorder, tx, written } = makeHarness({ failTx: true })
+
+  await assert.rejects(
+    () => recorder.appendMessage(tx, { content: 'nimm lieber die Zahlen von 2024', messageId: null }),
+    /claim transaction aborted/,
+  )
+  assert.equal(written.length, 0)
+  assert.equal(published.length, 0)
+
+  await recorder.appendToolLine('channel_list')
+  assert.deepEqual(written, [{ content: 'Using List Channels.', kind: 'tool' }])
+  assert.deepEqual(published.map((call) => call.event), ['stream.thinking.tool'])
+})
+
+test('a committed message chunk is announced by id and pointer, never by its words', async () => {
+  const { published, recorder, tx } = makeHarness()
+  const chat = await recorder.appendMessage(tx, { content: 'Skip step four.', messageId: MESSAGE_ID })
+  const thought = await recorder.appendMessage(tx, { content: 'use teh 2024 rates pls', messageId: null })
+  assert.equal(published.length, 0, 'a claim that rolls back here has announced nothing')
+
+  await recorder.publishMessage({ chunkId: chat, messageId: MESSAGE_ID })
+  await recorder.publishMessage({ chunkId: thought, messageId: null })
+
+  assert.deepEqual(published, [
+    { data: { chunkId: '1', messageId: MESSAGE_ID, runId: RUN_ID }, event: 'stream.thinking.message' },
+    { data: { chunkId: '2', messageId: null, runId: RUN_ID }, event: 'stream.thinking.message' },
+  ])
+})
+
+test('a restricted run\'s message chunk is durable but never announced into the room', async () => {
+  const { published, recorder, tx, written } = makeHarness({ isRestricted: () => true })
+  const chunkId = await recorder.appendMessage(tx, { content: 'Skip step four.', messageId: MESSAGE_ID })
+  await recorder.publishMessage({ chunkId, messageId: MESSAGE_ID })
+  assert.deepEqual(written, [{ content: 'Skip step four.', kind: 'message' }])
   assert.deepEqual(published, [])
 })

@@ -73,7 +73,12 @@ dbTest('both-entitled sibling team, other requester and revoked original source 
     assert.equal((await d.call('POST', `/${id}/forget`)).statusCode, 404)
   }
   d.select()
+  // The database keeps a shared-agent DM to exactly its person, so empty it the
+  // way a room from before that rule could be: leave while it has no key.
+  const { dmKey } = await d.prisma.channel.findUniqueOrThrow({ where: { id: f.channel.id }, select: { dmKey: true } })
+  await d.prisma.channel.update({ where: { id: f.channel.id }, data: { dmKey: null } })
   await d.prisma.channelMember.deleteMany({ where: { channelId: f.channel.id, userId: f.user.id } })
+  await d.prisma.channel.update({ where: { id: f.channel.id }, data: { dmKey } })
   assert.equal((await d.call('GET', `/${id}`)).statusCode, 404)
   assert.equal((await d.call('GET', '?store=local')).statusCode, 404, 'revoked private home also revokes Agent access')
   await d.prisma.channelMember.create({ data: { channelId: f.channel.id, userId: f.user.id } })

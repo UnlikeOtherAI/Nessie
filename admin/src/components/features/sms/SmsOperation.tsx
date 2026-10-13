@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { useSmsAction } from '../../../facades/sms/hooks'
-import { formErrorMessage } from '../../../facades/forms/form-errors'
+import { smsErrorMessage } from '../../../facades/sms/error-message'
 import { SmsError } from './SmsPage'
 import { NumberPayment } from './NumberPayment'
 
@@ -29,6 +29,6 @@ export const SmsOperation = ({ operation }: { operation: { id: string; kind: str
         disabled={action.isPending} onClick={() => action.mutate({ path: 'operations/' + operation.id + '/resume' })}>
         {t(operation.kind === 'submission' ? 'continue' : 'continueSetup')}</button>}
     </div>
-    <SmsError error={action.error ? formErrorMessage(action.error, action.error.message) : undefined} />
+    <SmsError error={smsErrorMessage(action.error)} />
   </div>
 }

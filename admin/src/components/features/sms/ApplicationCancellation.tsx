@@ -5,7 +5,7 @@ import { ApiClientError } from '@nessie/client-core'
 import { ConfirmDialog } from '../../shared/ConfirmDialog'
 import { Section } from '../../shared/PageBody'
 import { useSmsAction } from '../../../facades/sms/hooks'
-import { formErrorMessage } from '../../../facades/forms/form-errors'
+import { smsErrorMessage } from '../../../facades/sms/error-message'
 import type { SmsApplication, SmsBusiness } from '../../../facades/sms/contracts'
 import { SmsError } from './SmsPage'
 import { ApplicationSummary } from './ApplicationSummary'
@@ -33,7 +33,7 @@ export const CancelApplicationDialog = ({ application, open, onClose }: {
   return <ConfirmDialog open={open} destructive title={t('cancelApplication')}
     body={<><p>{t(underReview.includes(application.status) ? 'cancelApplicationReviewing' : 'cancelApplicationConfirm')}</p>
       <SmsError error={!action.error ? undefined : known ? t(known)
-        : formErrorMessage(action.error, action.error.message)} /></>}
+        : smsErrorMessage(action.error)} /></>}
     confirmLabel={t('cancelApplication')} cancelLabel={t('keepApplication')} pending={action.isPending}
     onCancel={() => { action.reset(); onClose() }}
     onConfirm={() => action.mutate({ path: 'applications/' + application.id + '/cancel',
@@ -72,7 +72,7 @@ export const CancelledApplication = ({ application, business }: {
   return <Section title={t('applicationCancelled')}>
     <p>{t('cancelledExplanation')}</p>
     <ApplicationSummary application={application} business={business} />
-    <SmsError error={action.error ? formErrorMessage(action.error, action.error.message) : undefined} />
+    <SmsError error={smsErrorMessage(action.error)} />
     <div><button type="button" className="admin-button admin-button-primary" disabled={action.isPending}
       onClick={() => action.mutate({ path: 'applications', body: { country: application.country,
         ...(business.name ? { businessId: business.id } : { newBusiness: true }) } }, { onSuccess: (result) => {

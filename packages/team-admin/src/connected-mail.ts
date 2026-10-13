@@ -1,3 +1,4 @@
+import { isPrivateMailboxOwnershipCurrent } from './private-mailbox-transfer.js'
 import type { PrismaClient } from '@prisma/client'
 import {
   listGmailMailThreads,
@@ -277,10 +278,12 @@ export const listConnectedMailThreads = async (
       input,
       mailboxDialOptions(deps.threadTokenSecret),
     )
+    if (!await isPrivateMailboxOwnershipCurrent(prisma, connection)) throw new ConnectedMailError('NOT_FOUND')
     return validatedPage({ ...page, items: mapThreads(page.items) })
   } catch (error) {
+    if (error instanceof ConnectedMailError) throw error
     if (error instanceof MailboxCredentialMissingError || (error instanceof ImapError && error.kind === 'auth')) {
-      await markMailboxNeedsReauthorization(prisma, connection.id)
+      await markMailboxNeedsReauthorization(prisma, connection.id, connection)
       throw new ConnectedMailError('NEEDS_REAUTHORIZATION')
     }
     if (error instanceof ImapError && error.kind === 'not_found' && input.cursor) {
@@ -326,14 +329,16 @@ export const readConnectedMailConversation = async (
     const conversation = await readMailboxMailConversation(
       await mailboxEndpointsFor(prisma, connection, deps.encryptionSecret), input,
       mailboxDialOptions(deps.threadTokenSecret))
-    if (!conversation) throw new ConnectedMailError('NOT_FOUND')
+    if (!conversation || !await isPrivateMailboxOwnershipCurrent(prisma, connection)) {
+      throw new ConnectedMailError('NOT_FOUND')
+    }
     return ConnectedMailConversationSchema.parse(
       mapConversation(conversation, conversation.earlierMessagesMayExist),
     )
   } catch (error) {
     if (error instanceof ConnectedMailError) throw error
     if (error instanceof MailboxCredentialMissingError || mailboxConnectionTestFailure(error) === 'credential_rejected') {
-      await markMailboxNeedsReauthorization(prisma, connection.id)
+      await markMailboxNeedsReauthorization(prisma, connection.id, connection)
       throw new ConnectedMailError('NEEDS_REAUTHORIZATION')
     }
     throw new ConnectedMailError('PROVIDER_FAILED')

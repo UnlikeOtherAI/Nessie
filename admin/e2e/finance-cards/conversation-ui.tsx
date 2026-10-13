@@ -133,7 +133,8 @@ const Reply = () => {
   const author = mentioning ? { ...agent, name: 'Morning Joke' } : agent
   const thread = useReplyThread({ activeChannel: room, agents: [author], channelUsers: [] })
   return <ThreadReplyPanel key={`${thread.activeThreadId}:${thread.openRootMessageId}`}
-    activeChannel={room} agentMap={new Map([[author.id, author]])} channelUsers={[]} hasRespondingAgent={false}
+    activeChannel={room} agentMap={new Map([[author.id, author]])} channelUsers={[]} conversationPendingMessages={[]}
+    hasRespondingAgent={false}
     isPersonalAssistantConversation={false} isExternalAgentConversation={false}
     meAvatar={{}} meDisplayName="Employee" meUserId={id('5')} mentionEntities={[]} pendingMessages={[]}
     renderContent={(text) => text} thread={thread} token={null} />

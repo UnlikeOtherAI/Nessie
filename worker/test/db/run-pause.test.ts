@@ -1,8 +1,10 @@
 import assert from 'node:assert/strict'
+import { setTimeout as delay } from 'node:timers/promises'
 
 import type { PrismaClient } from '@prisma/client'
 import { resumeSuspendedRun, type GoalBudgetState } from '@nessie/team-admin'
 import { readContextView } from '../../src/run/execute/context-state-store.js'
+import { threadLabelOf, withThreadLabel } from '../../src/run/execute/thread-token.js'
 import { RunExecuteJobPayloadSchema } from '@nessie/schemas'
 
 import {
@@ -19,15 +21,23 @@ import { runDatabaseTest } from './support.js'
 // (docs/standards/tech-and-run-budgets.md → "Active run lifecycle controls").
 // The flag `POST /api/runs/:id/pause` writes is set here directly while the run
 // waits on its model, exactly where a person presses Pause; everything after it
-// is the real run executor. The route itself is `api/test/run-pause.test.ts`.
+// is the real run executor, whose Stop/Pause watch ends the model call in
+// flight. The route itself is `api/test/run-pause.test.ts`.
 
 const ORIGINAL = '  Rebuild the VAT position Ω-009 for the last quarter.\nKeep checksum 00:Č:0042 exact.  '
 const PAUSED_WORK = `Opening the quarter.\n${CHECKPOINT_NOTE}`
+/** The request as the model reads it: its thread label, then the person's exact bytes. */
+const originalTurn = async (prisma: PrismaClient, runId: string): Promise<string> => {
+  const { triggerMessageId } = await prisma.run.findUniqueOrThrow({ where: { id: runId } })
+  assert(triggerMessageId)
+  return withThreadLabel(threadLabelOf({ id: triggerMessageId, rootMessageId: null }), ORIGINAL)
+}
 const pausedView = async (prisma: PrismaClient, runId: string) => {
   const view = await readContextView(prisma, runId)
   assert(view)
+  const asked = await originalTurn(prisma, runId)
   const original = view.manifest.blocks.find(block => block.retention === 'protected'
-    && block.messages.some(message => message.content === ORIGINAL))
+    && block.messages.some(message => message.content === asked))
   assert(original, 'the exact original request remains a protected durable block')
   assert(view.manifest.blocks.some(block => block.messages.some(message => message.content === PAUSED_WORK)),
     'meaningful paused work remains in the durable working manifest')
@@ -49,13 +59,14 @@ const assertResumed = async (h: OneOnOneHarness, sourceRunId: string, resumedRun
   assert.equal(resumedRun.goalBudgetRootRunId, sourceRun.goalBudgetRootRunId,
     'reply/Continue retain the existing technical root rather than admitting fresh zero usage')
   const source = await pausedView(h.prisma, sourceRunId)
+  const asked = await originalTurn(h.prisma, sourceRunId)
   const resumed = await readContextView(h.prisma, resumedRunId)
   assert(resumed)
   assert(resumed.manifest.blocks.some(block => block.retention === 'protected'
-    && block.hash === source.original.hash && block.messages.some(message => message.content === ORIGINAL)))
+    && block.hash === source.original.hash && block.messages.some(message => message.content === asked)))
   assert(resumed.manifest.blocks.some(block => block.messages.some(message => message.content === PAUSED_WORK)))
   const request = JSON.parse(h.requests[0]!) as { messages: Array<{ content?: string }> }
-  assert(request.messages.some(message => message.content === ORIGINAL), 'provider receives the exact original bytes')
+  assert(request.messages.some(message => message.content === asked), 'provider receives the exact original bytes')
   assert(request.messages.some(message => message.content === PAUSED_WORK), 'provider receives meaningful paused work')
   assert.equal(h.requests.length, 1, 'resume makes one main request')
   for (const body of h.inferenceRequests) {
@@ -87,7 +98,12 @@ const flag = (prisma: PrismaClient, runId: string, flags: { cancel?: boolean; pa
     },
   })
 
-/** A run pressed while it worked: the flags land during its first model call. */
+/**
+ * A run pressed while it worked: after one settled step, the flags land during
+ * its second model call, which is held past the run's one-second Stop/Pause
+ * watch (`run-control.ts`) — the press reaches the call in flight, and the
+ * model never answers it.
+ */
 const pressedRun = async (
   h: OneOnOneHarness,
   room: OneOnOneRoom,
@@ -97,7 +113,9 @@ const pressedRun = async (
   h.script(
     [catalogTurn(PAUSED_WORK, `pause-${started.runId.slice(0, 8)}`), { text: 'Rebuilt.' }],
     async (_body, index) => {
-      if (index === 0) await flag(h.prisma, started.runId, flags, room.people[0]!)
+      if (index !== 1) return
+      await flag(h.prisma, started.runId, flags, room.people[0]!)
+      await delay(2_500)
     },
   )
   await h.executeRunJob(h.pipeline.deps, started.payload, { attempt: 1, maxAttempts: 3 })
@@ -115,7 +133,7 @@ runDatabaseTest('T4: a pause stops at the boundary with a checkpoint the notice 
   const room = await h.seedRoom(t)
   const started = await pressedRun(h, room, { pause: true })
 
-  assert.equal(h.requests.length, 1, 'the run asked its model nothing after the pause')
+  assert.equal(h.requests.length, 2, 'the run asked its model nothing after the call the pause interrupted')
   const run = await h.prisma.run.findUniqueOrThrow({ where: { id: started.runId } })
   assert.equal(run.status, 'completed')
   const checkpoint = await h.prisma.runCheckpoint.findUniqueOrThrow({ where: { runId: started.runId } })
@@ -123,7 +141,7 @@ runDatabaseTest('T4: a pause stops at the boundary with a checkpoint the notice 
   const { view } = await pausedView(h.prisma, started.runId)
   assert.equal(checkpoint.note, `Work paused at durable context revision ${view.manifest.revision}. `
     + 'Resume the protected assignment and recover retained evidence through context_view.')
-  assert.equal(h.inferenceRequests.length, 1, 'Pause never asks for a model-written summary')
+  assert.equal(h.inferenceRequests.length, 2, 'Pause never asks for a model-written summary')
   assert.equal(checkpoint.consumedByRunId, null)
   assert.equal(checkpoint.crashState, null, 'resume uses the durable manifest rather than a serialized machine stack')
 

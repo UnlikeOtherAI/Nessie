@@ -30,6 +30,16 @@ cites them by number.
 - [Storage and realtime](storage-and-realtime.md) — 7 no local disk beyond
   per-request scratch, 9 realtime publishes under a per-scope lock.
 
+**Two builds overlap on one database, so readers ship before writers.** A
+blue-green swap runs the previous image against the same tables and the same
+LISTEN channel: a new notification shape must be inert to the older listener,
+and a new persisted value — an enum member such as a thought-log chunk kind, a
+thread-stream event type — must be readable by the older build before anything
+writes it, because an older replica's zod reader rejects a value it does not
+know. Ship the value and every reader in one release and the first writer in
+the next ([storage and realtime](storage-and-realtime.md), beside the inert
+notification rule).
+
 ## How to verify
 
 - **`infrastructure/compose/docker-compose.multi.yml`** — an override that runs

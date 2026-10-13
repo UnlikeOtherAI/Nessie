@@ -133,6 +133,8 @@ const fakePrisma = (): FakePrisma => {
     ...admission,
     // The run's trigger answered no card, so it has no prepared call to run.
     agentCard: { findUnique: async () => null },
+    // Every iteration top reads what arrived in the conversation; nothing does here.
+    message: { findMany: async () => [] },
     $transaction: async (fn: (tx: unknown) => Promise<unknown>) => fn({
       ...admission,
       $executeRaw: async () => 1,
@@ -461,11 +463,20 @@ export const runLoop = async (input: {
         runUtility,
       },
       isHandoffTurn: false,
+      steeringRequesterUserId: null,
+      conversation: {
+        reader: {
+          agentId: AGENT_ID, consumedSources: context.consumedSources, organizationId: ORG_ID,
+          principalUserId: null, threadId: context.run.threadId, viewer: { kind: 'autonomous' },
+        },
+        watermark: null,
+      },
       invocationSink,
       mcpToolset,
       resolvedToolIds: input.resolvedBuiltinToolIds ?? new Set([builtinName, 'delegate']),
       selectedOperationIds: null,
       thinkingRecorder: input.thinkingRecorder ?? {
+        appendMessage: async () => 1n,
         appendReasoning: async () => undefined,
         appendStatus: async () => undefined,
         appendToolLine: async () => undefined,
@@ -473,6 +484,7 @@ export const runLoop = async (input: {
         linkToolCall: async (callId: string, toolCallId: string) => {
           linkedToolLines.push([callId, toolCallId])
         },
+        publishMessage: async () => undefined,
         replaceToolLine: async () => undefined,
       },
       toolPolicy: null,

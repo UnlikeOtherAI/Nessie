@@ -301,3 +301,112 @@ issued document bytes are not rewritten or translated by Nessie. Both pages reus
 `PageBody`, including its shared gutters and narrow-screen sizing. The billing
 client keeps its short-lived endpoint-bound actor signer in a separate service;
 authentication, native scope evidence and expiry are unchanged.
+
+## Billing region
+
+Every organisation has one billing region — United Kingdom (GBP), United
+States (USD) or Europe (EUR) — chosen once by an owner or admin and never
+changed. UOA owns it; Nessie stores nothing and decides nothing about it.
+`GET /api/billing/region` relays the `billing_region` block of UOA's
+`POST /billing/v1/organisation-billing` read, and `POST /api/billing/region`
+relays the once-only choice to `BILLING_ORG_REGION_PATH`, both with the
+customer-lifecycle app key and an actor assertion for that exact endpoint, and
+both answers validated against the protocol's `billingRegionViewV1JsonSchema`
+(`api/src/services/uoa-billing-region.ts`). UOA answers the same region again
+with no write, a different one with `BILLING_REGION_IMMUTABLE`, and anyone but
+an owner or admin with `BILLING_ORG_MANAGER_REQUIRED`; Nessie relays those codes
+(`uoaBillingRefusal`) and says them in its own words.
+
+The choice lives on Admin › Credits and billing as `BillingRegionChoice`,
+rendered from UOA's display model: unset and `can_set`, the three regions with
+the detected one chosen, one Save and a confirmation that names the currency;
+set, the region as plain text with no edit control; unset without `can_set`,
+who chooses it. The same component is the doorway wherever an SMS price or
+purchase waits for a region (`BILLING_REGION_REQUIRED`). AI usage stays USD in
+every region.
+
+The region read waits for the billing capability's scope, and a query that
+waits is neither loading nor failed, so the choice reads the pair through
+`billingRegionState` (`admin/src/facades/billing/region.ts`): loading until
+both have answered, the failure of whichever failed, and nothing at all —
+section heading included — for a session with no billing capability or a
+capability with no scope. Rendering the body before an answer took
+`/admin/billing` down in production.
+
+**Set as the organisation is created.** The create-organisation form
+(`CreateTeamDialog`) asks for the region with the same component in its
+`creation` context — the three regions, the detected one chosen, and "Prices
+and charges will be in <currency>. This can't be changed later." UOA's create
+call does not carry it: once UOA has created the organisation and the session
+has switched onto it, `useCreateOrganization` sets it through
+`POST /api/billing/region` with the bearer the switch produced, so as the new
+owner, and only then lands in the team. A refused set rolls nothing back: the
+organisation exists, and the person lands on Credits and billing with the
+one-shot `billing_region=unset` intent, which puts the region first under an
+alert saying it could not be set, until it is chosen.
+
+**What is prefilled** (`detectBillingRegion`,
+`admin/src/facades/billing/region-detection.ts`), the first answer winning:
+
+1. UOA's `suggested_region`, when `suggested_from` is `billing_country`: the
+   organisation's invoice billing country, whatever region it names, US
+   included. Nessie sends `x-uoa-billing-region-protocol: 1.1.0` on the
+   organisation-billing read and the region set (`REGION_PROTOCOL_PATHS`,
+   `api/src/services/uoa-billing-client.ts`) to receive it. A `null` (or absent)
+   source is UOA's US default with no country behind it, so it falls through. A
+   new organisation has no invoice profile, so this never applies at creation.
+2. `detectedCountry` on `GET /api/auth/me`: the country of the request address,
+   from the pinned, bundled GeoLite2 database (`visitorCountry`,
+   `api/src/services/visitor-country.ts`, shared with the homepage region) on
+   `request.ip` under the trusted-proxy policy. Production DNS is Cloudflare
+   DNS-only, so no `CF-IPCountry` header arrives and none is read. It is read
+   afresh on each `/me` read, null for an address that names no country, and
+   never stored.
+3. The browser: the country of its IANA time zone (a table of the UK's and
+   Europe's zones; any other real zone is elsewhere), or, for UTC and `Etc/…`,
+   the region of `navigator.language`.
+
+The country maps as UOA's `suggestedBillingRegion` does: GB is the UK; the EU,
+the other EEA members (IS, LI, NO) and CH are Europe; anything else, unknown
+included, is the US. Country codes are structural facts, so this is no content
+judgement. The browser journey is `pnpm --filter @nessie/admin
+test:e2e:billing-region-creation` (create with Europe prefilled and set, and a
+refused set landing on Credits and billing), beside `test:e2e:billing-region`.
+
+**Credits bought and reloaded in the region currency** (credits protocol
+2.3.0, package 5.8.0; reloads arrived in 2.2.0, and each version includes the
+ones before it). Credits stay one USD unit, 1,000 per dollar. Nessie
+sends `x-uoa-billing-credits-protocol: 2.3.0` on the credits read, a one-time
+top-up's checkout, and the setup and update of an automatic reload
+(`CREDITS_PROTOCOL_PATHS`, `api/src/services/uoa-billing-client.ts`), so a UK or
+Europe organisation's offers and reload options come in GBP or EUR, each
+carrying UOA's live `credit_rate`. UOA reads the header on the credits read
+alone; each action picks a frozen option from that read. Buy credits renders the
+offers from UOA's own figures (`creditOfferTerms`,
+`admin/src/facades/billing/credit-offers.ts`): "€50.00 buys ≈57,320 credits
+(≈ US$57.32)", with UOA's rate line stated once, because those credits are fixed
+only when the checkout is created. Automatic top-up renders a reload option the
+same way (`reloadOptionTerms`): its threshold as UOA's `threshold_value` beside
+about the credits it is ("€10.00 (≈11,464 credits)"), because UOA compares the
+balance's value with it; its refill price and monthly cap in their currency;
+about the credits a refill buys; and UOA's rate line. The monthly figures above
+the options are the consented option's, in its currency. Nessie computes none
+of these. A USD offer or option reads exactly as before ("Price: US$20.00 ·
+receive 20,000 credits"). A checkout UOA refuses while it can read no rate is
+relayed as `BILLING_CREDIT_FX_RATE_UNAVAILABLE` (503) and said as such, once:
+every hosted billing action and the automatic top-up's select and disable
+render their own refusal, so their hooks keep the app-wide toast out of it. The
+browser journey is `test:e2e:billing-region-credits`.
+
+**Credits valued in the region currency** (credits protocol 2.3.0). Charges
+stay in credits; these are UOA's display values, and Nessie computes none of
+them. For a GBP or EUR region, Credits and billing shows the balance's
+`credit_balance.value.label` under the balance ("€42.18 left", or "€1.20 owed"),
+each recent entry's `value` beside its credits, signed by its direction
+("+20,000 credits · +€17.45"), and `region_rate.display` ("1 EUR ≈ 1,146
+credits") beside UOA's own credits-to-dollars line. Each appears only when UOA
+sends it, and only for a region currency other than USD
+(`regionCurrencyValue`, `admin/src/facades/billing/credit-offers.ts`): a USD
+organisation's values are its credits at 1,000 per dollar, so it gets no new
+lines. The model-level estimate ("1,000 credits ≈ 240 replies") stays in
+credits.

@@ -4,6 +4,12 @@ import test from 'node:test'
 import { createOpenAiLikeConnector } from '../src/inference/connectors/openai.js'
 import { serializeProviderWire } from '../src/inference/connectors/provider-wire.js'
 import type { ProviderInvocationRequest } from '../src/inference/types.js'
+import { beforeEach as beforeInferenceTest } from 'node:test'
+import { mockInferenceTransport } from './mock-inference-transport.js'
+
+// Provider requests travel on the inference transport; this file stands its
+// fake provider in for `globalThis.fetch`.
+beforeInferenceTest(mockInferenceTransport)
 
 test('wire receipts hash exactly serialized payload without retaining sensitive contents', () => {
   const request: ProviderInvocationRequest = { requestId: 'r', model: 'm', messages: [], metadata: { correlation: 'c' } }

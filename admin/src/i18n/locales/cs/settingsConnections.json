@@ -442,7 +442,7 @@
     },
     "host": {
       "revoked": "Přístup byl zrušen — než ho agent bude moci použít, připojte počítač znovu.",
-      "needsRebinding": "Než bude moci spustit agenta, je potřeba znovu udělit souhlas.",
+      "needsRebinding": "Než ho bude tento počítač moci spustit, vyberte model znovu v nastavení agenta.",
       "terminationUncertain": "Před obnovením místních modelů na tomto počítači ověřte, že se předchozí požadavek na Ollamu zastavil.",
       "paused": "Pozastaveno — až bude počítač připraven přijmout požadavek agenta, obnovte provoz.",
       "unknown": "Neznámý stav — Nessie teď nemůže toto připojení ověřit.",
@@ -468,20 +468,8 @@
       "disconnectTitle": "Odpojit místní modely?"
     },
     "binding": {
-      "createWithHostedModel": "Nejprve tohoto agenta vytvořte s hostovaným modelem. Poté znovu otevřete jeho sekci Model a schvalte model na vlastním počítači.",
-      "modelUnavailable": "Tento místní model už není dostupný. Obnovte Připojené účty a vyberte ho znovu.",
-      "confirmFailed": "Nessie nemohla potvrdit, že schválení tohoto místního modelu je připravené k uložení.",
-      "prepareFailed": "Nepodařilo se připravit schválení místního modelu.",
-      "approved": "Tento počítač vybraný místní model schválil. Uložte agenta, abyste ho aktivovali.",
-      "approveBeforeSave": "Vybraný model zůstává na vašem počítači. Před aktivací tlačítkem Uložit schvalte tohoto konkrétního agenta a model.",
-      "preparing": "Příprava schválení…",
-      "approve": "Schválit místní model",
-      "openDesktop": "Na počítači s Ollamou otevřete Nessie Desktop a schvalte toto propojení; prohlížeč nemůže použít jeho klíč.",
-      "approveInExecutor": "Schvalte toto propojení ve spárovaném executoru a pak se vraťte sem k závěrečnému uložení v návrháři.",
-      "openExecutorControls": "Otevřít ovládání executoru",
-      "checking": "Kontrola schválení…",
-      "check": "Zkontrolovat schválení v executoru",
-      "waiting": "Nessie stále čeká na podepsané schválení od tohoto executoru."
+      "createWithHostedModel": "Nejprve tohoto agenta vytvořte s hostovaným modelem. Poté znovu otevřete jeho sekci Model a vyberte model na vlastním počítači.",
+      "modelUnavailable": "Tento místní model už není dostupný. Obnovte Připojené účty a vyberte ho znovu."
     }
   },
   "accountsPresentation": {
@@ -781,5 +769,30 @@
       "notNow": "Teď ne",
       "addToClients": "Přidat do Klientů"
     }
+  },
+  "mailboxTransfer": {
+    "open": "Převést schránku",
+    "title": "Převést {{address}}",
+    "description": "Vyberte člověka z tohoto týmu, který bude vlastníkem soukromé schránky.",
+    "loading": "Načítání lidí…",
+    "rosterError": "Adresář týmu se nepodařilo načíst. Zkuste to znovu.",
+    "empty": "V týmu není jiný člen, kterému lze schránku převést.",
+    "to": "Komu",
+    "search": "Hledat lidi",
+    "consequence": "{{name}} bude ihned vlastníkem schránky. Ztratíte přístup a současná oprávnění agentů budou odebrána.",
+    "cancel": "Zrušit",
+    "transfer": "Převést",
+    "transferring": "Převádění…",
+    "failed": "Schránku se nepodařilo převést. Ověřte, že tento člověk stále patří do týmu, a zkuste to znovu."
+  },
+  "mailSync": {
+    "title": "Aktualizace pošty",
+    "description": "Pokud je poskytovatel podporuje, přijímejte okamžité aktualizace a pravidelně kontrolujte zmeškanou poštu.",
+    "interval": "Interval kontroly (minuty, volitelné)",
+    "defaultHint": "Prázdné pole znamená kontrolu každých 10 minut. Zvolte 1–1440 minut.",
+    "save": "Uložit",
+    "saved": "Uloženo.",
+    "saveError": "Uložení se nezdařilo. Zkuste to znovu.",
+    "everyMinutes": "Kontrola každých {{minutes}} minut."
   }
 }

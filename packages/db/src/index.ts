@@ -116,11 +116,18 @@ export {
   type ThreadRunClaimOutcome,
 } from './thread-serialization.js'
 export {
+  claimSteeringInputs,
   claimSteeringMessages,
+  dropWaitingSteeringInputs,
   findSteeringCandidates,
+  recordSteeringInputChunk,
   steeredMessageIdsOfRun,
+  type ChatSteeringCandidate,
   type SteeringCandidate,
+  type SteeringSlot,
+  type ThoughtSteeringCandidate,
 } from './thread-steering.js'
+export { RUN_PAUSED_EVENT } from './thread-run-claim.js'
 
 export {
   ACTIVE_RUN_STATUSES,

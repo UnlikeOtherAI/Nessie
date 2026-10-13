@@ -1,5 +1,3 @@
-import crypto from 'node:crypto'
-
 import type { PrismaClient } from '@prisma/client'
 import {
   resolveLiveEntitlementDecision,
@@ -19,24 +17,6 @@ export class LocalInferenceBindingError extends Error {
 type Transaction = Parameters<PrismaClient['$transaction']>[0] extends (
   arg: infer Value,
 ) => unknown ? Value : never
-
-const digest = (value: string): string => crypto.createHash('sha256').update(value).digest('hex')
-
-const ED25519_SPKI_PREFIX = Buffer.from('302a300506032b6570032100', 'hex')
-
-const executorMachineKey = (encoded: string): crypto.KeyObject | null => {
-  try {
-    const key = Buffer.from(encoded, 'base64url')
-    if (key.byteLength !== 32) return null
-    return crypto.createPublicKey({
-      format: 'der',
-      key: Buffer.concat([ED25519_SPKI_PREFIX, key]),
-      type: 'spki',
-    })
-  } catch {
-    return null
-  }
-}
 
 const policyLock = async (tx: Transaction, organizationId: string): Promise<void> => {
   await tx.$executeRaw`
@@ -80,9 +60,11 @@ const selectedObservedModel = (
 }
 
 /**
- * Creates only an inactive exact binding.  Native confirmation and Designer
- * Save are intentionally separate: this function can never change an agent
- * lane, so a web request cannot mint local-machine consent by itself.
+ * Creates the inactive exact binding the Designer's Save activates. Only the
+ * host's custodian may prepare one, for their own agent (or their own copy of
+ * a built-in): owner-host-only is the guard, enforced here and again at Save.
+ * There is no machine-side approval. This function never changes an agent's
+ * lane; Save is the one activation commit.
  */
 export const prepareLocalInferenceBinding = async (
   prisma: PrismaClient,
@@ -97,7 +79,7 @@ export const prepareLocalInferenceBinding = async (
     /** The editor's selected team; it scopes the local-model setting for a built-in, which has no team. */
     selectedTeamId?: string | null
   },
-): Promise<{ bindingId: string; challengeId: string; expiresAt: Date }> => {
+): Promise<{ bindingId: string }> => {
   return prisma.$transaction(async (tx) => {
     await policyLock(tx, input.organizationId)
     const [agent, host, editor] = await Promise.all([
@@ -160,9 +142,11 @@ export const prepareLocalInferenceBinding = async (
     if (!ownerUserId) {
       throw new LocalInferenceBindingError('OWNER_HOST_ONLY', 'Only a person-owned agent can use a local host.')
     }
-    if (ownerUserId !== host.custodianUserId) {
+    // The person choosing is the computer's custodian and the agent's owner:
+    // nobody else, an organisation admin included, can route an agent to it.
+    if (ownerUserId !== host.custodianUserId || editor.id !== host.custodianUserId) {
       throw new LocalInferenceBindingError('OWNER_CUSTODIAN_MISMATCH',
-        'A local host can only process its owner’s own agent.')
+        'Only the owner of this computer can choose a model on it, for their own agent.')
     }
     if (host.pausedAt) throw new LocalInferenceBindingError('HOST_PAUSED', 'This local host is paused.')
     const resolved = await resolveScopedSetting<boolean>(tx, {
@@ -225,190 +209,6 @@ export const prepareLocalInferenceBinding = async (
       },
       select: { id: true },
     })
-    const challenge = crypto.randomBytes(32).toString('base64url')
-    const expiresAt = new Date(Date.now() + 5 * 60_000)
-    const challengeRow = await tx.localInferenceChallenge.create({
-      data: {
-        bindingId: binding.id,
-        digest: digest(challenge),
-        expiresAt,
-        hostId: host.id,
-        organizationId: input.organizationId,
-        subjectDigest: digest(`${input.editorUserId}:${host.authorizationRevision}`),
-      },
-      select: { id: true },
-    })
-    return { bindingId: binding.id, challengeId: challengeRow.id, expiresAt }
+    return { bindingId: binding.id }
   })
 }
-
-const signedConsentPayload = (challengeId: string, bindingId: string, hostId: string): Buffer =>
-  Buffer.from(`nessie-local-inference-consent-v1\n${challengeId}\n${bindingId}\n${hostId}`, 'utf8')
-
-/**
- * Daemon confirmation is idempotent but remains inactive.  Only the Designer
- * Save transaction below can select this binding on Agent.
- */
-export const confirmLocalInferenceBinding = async (
-  prisma: PrismaClient,
-  input: { agentId?: string; challengeId: string; hostId?: string; signature: string },
-): Promise<{ bindingId: string }> => prisma.$transaction(async (tx) => {
-  const challenge = await tx.localInferenceChallenge.findFirst({
-    where: { id: input.challengeId, expiresAt: { gt: new Date() }, purpose: 'binding' },
-    select: { bindingId: true, consumedAt: true, hostId: true, id: true },
-  })
-  if (!challenge || !challenge.bindingId) {
-    throw new LocalInferenceBindingError('CHALLENGE_INVALID', 'The local consent request is no longer valid.')
-  }
-  const [binding, host] = await Promise.all([
-    tx.agentLocalInferenceBinding.findUnique({
-      where: { id: challenge.bindingId },
-      select: {
-        agentId: true, hostAuthorizationRevision: true, hostConnectionEpoch: true, hostId: true,
-        id: true, preparedEditorTokenVersion: true, preparedEditorUoaSubject: true,
-        preparedEditorUoaTokenVersion: true, preparedEditorUserId: true, scopeUserId: true, status: true,
-      },
-    }),
-    tx.localInferenceHost.findUnique({
-      where: { id: challenge.hostId },
-      select: {
-        authorizationRevision: true, connectionEpoch: true, custodianUserId: true,
-        executorId: true, organizationId: true, publicKey: true, revokedAt: true,
-        transport: true,
-      },
-    }),
-  ])
-  if (
-    !binding || !host || (input.hostId !== undefined && binding.hostId !== input.hostId)
-    || (input.agentId !== undefined && binding.agentId !== input.agentId)
-    || host.revokedAt
-    || binding.hostAuthorizationRevision === null
-    || binding.hostConnectionEpoch === null
-    || binding.preparedEditorTokenVersion === null
-    || !binding.preparedEditorUserId
-    || binding.hostAuthorizationRevision !== host.authorizationRevision
-    || binding.hostConnectionEpoch !== host.connectionEpoch
-  ) {
-    throw new LocalInferenceBindingError('CHALLENGE_INVALID', 'The selected local host is no longer available.')
-  }
-  const [agent, editor, memberships] = await Promise.all([
-    tx.agent.findFirst({
-      where: {
-        id: binding.agentId,
-        organizationId: host.organizationId,
-        deletedAt: null,
-      },
-      select: { id: true, ownerUserId: true, systemManaged: true },
-    }),
-    tx.user.findUnique({
-      where: { id: binding.preparedEditorUserId },
-      select: { id: true, tokenVersion: true },
-    }),
-    tx.organizationMember.findMany({
-      where: {
-        deactivatedAt: null,
-        organizationId: host.organizationId,
-        userId: { in: [binding.preparedEditorUserId, host.custodianUserId] },
-      },
-      select: { userId: true },
-    }),
-  ])
-  if (
-    !agent || localInferenceOwnerUserId(agent, binding.scopeUserId) !== host.custodianUserId
-    || !editor || editor.tokenVersion !== binding.preparedEditorTokenVersion
-    || memberships.length !== new Set([binding.preparedEditorUserId, host.custodianUserId]).size
-  ) {
-    throw new LocalInferenceBindingError('CHALLENGE_INVALID', 'The local consent request is no longer valid.')
-  }
-  if (binding.preparedEditorUoaSubject !== null || binding.preparedEditorUoaTokenVersion !== null) {
-    const link = binding.preparedEditorUoaSubject && binding.preparedEditorUoaTokenVersion !== null
-      ? await tx.productAccountLink.findUnique({
-        where: {
-          organizationId_userId_productSlug: {
-            organizationId: host.organizationId,
-            productSlug: 'nessie',
-            userId: binding.preparedEditorUserId,
-          },
-        },
-        select: { status: true, uoaSub: true, uoaTokenVersion: true },
-      })
-      : null
-    if (
-      link?.status !== 'linked'
-      || link.uoaSub !== binding.preparedEditorUoaSubject
-      || link.uoaTokenVersion !== binding.preparedEditorUoaTokenVersion
-    ) {
-      throw new LocalInferenceBindingError('CHALLENGE_INVALID', 'The local consent request is no longer valid.')
-    }
-  }
-  const [editorEntitlement, ownerEntitlement] = await Promise.all([
-    resolveLiveEntitlementDecision(tx, {
-      allowStoredIdentity: true,
-      organizationId: host.organizationId,
-      userId: binding.preparedEditorUserId,
-    }),
-    binding.preparedEditorUserId === host.custodianUserId
-      ? null
-      : resolveLiveEntitlementDecision(tx, {
-        allowStoredIdentity: true,
-        organizationId: host.organizationId,
-        userId: host.custodianUserId,
-      }),
-  ])
-  if (editorEntitlement.status !== 'allowed' || (ownerEntitlement !== null && ownerEntitlement.status !== 'allowed')) {
-    throw new LocalInferenceBindingError(
-      editorEntitlement.status === 'unavailable' || ownerEntitlement?.status === 'unavailable'
-        ? 'ENTITLEMENT_UNAVAILABLE'
-        : 'CHALLENGE_INVALID',
-      'The local consent request is no longer valid.',
-    )
-  }
-  const publicKey = host.transport === 'desktop'
-    ? (host.executorId === null ? host.publicKey : null)
-    : host.transport === 'executor' && host.publicKey === null && host.executorId !== null
-      ? await tx.executor.findFirst({
-        where: {
-          id: host.executorId,
-          machinePublicKey: { not: null },
-          organizationId: host.organizationId,
-          pairingOwnerUserId: host.custodianUserId,
-          status: 'online',
-        },
-        select: { machinePublicKey: true },
-      }).then((executor) => executor?.machinePublicKey
-        ? executorMachineKey(executor.machinePublicKey)
-        : null)
-      : null
-  if (!publicKey) {
-    throw new LocalInferenceBindingError('CHALLENGE_INVALID', 'The selected local host is no longer available.')
-  }
-  const signature = Buffer.from(input.signature, 'base64url')
-  const valid = crypto.verify(
-    null,
-    signedConsentPayload(challenge.id, binding.id, binding.hostId),
-    publicKey,
-    signature,
-  )
-  if (!valid) throw new LocalInferenceBindingError('SIGNATURE_INVALID', 'Local consent could not be verified.')
-  // A lost server response may make the native bridge post the exact signed
-  // consent again. It is idempotent only for this exact consumed challenge.
-  if (challenge.consumedAt && binding.status === 'consented_pending_activation') {
-    return { bindingId: binding.id }
-  }
-  if (challenge.consumedAt) {
-    throw new LocalInferenceBindingError('CHALLENGE_INVALID', 'The local consent request is no longer valid.')
-  }
-  await tx.localInferenceChallenge.update({ where: { id: challenge.id }, data: { consumedAt: new Date() } })
-  if (binding.status === 'pending') {
-    await tx.agentLocalInferenceBinding.update({
-      where: { id: binding.id },
-      data: {
-        consentDigest: digest(input.signature),
-        consentedAt: new Date(),
-        consentedByUserId: host.custodianUserId,
-        status: 'consented_pending_activation',
-      },
-    })
-  }
-  return { bindingId: binding.id }
-})

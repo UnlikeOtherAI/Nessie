@@ -136,7 +136,6 @@
     "toolsDescription": "Gli strumenti integrati sono attivi a meno che non li disattivi; iniziano le app connesse e gli strumenti protetti."
   },
   "errors": {
-    "approveLocalModel": "Approva questo modello locale prima di salvare.",
     "createFailed": "Impossibile creare l'agente.",
     "modelsLoadFailed": "Impossibile caricare i modelli AI.",
     "modelsUnconfigured": "I modelli AI non sono ancora configurati su questo Nessie. Un amministratore li collega.",

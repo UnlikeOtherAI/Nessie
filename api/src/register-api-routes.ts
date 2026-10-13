@@ -131,6 +131,7 @@ import { registerPresenceRoutes } from './routes/presence.js'
 import { registerProfileAvatarRoutes } from './routes/profile-avatar.js'
 import { registerProjectRoutes } from './routes/projects.js'
 import { registerResourceLockRoutes } from './routes/resource-locks.js'
+import { registerRunSteeringRoutes } from './routes/run-steering.js'
 import { registerRunRoutes } from './routes/runs.js'
 import { registerSearchRoutes } from './routes/search.js'
 import { registerSecretRoutes } from './routes/secrets.js'
@@ -212,6 +213,7 @@ export const registerApiRoutes = (
   registerMeetingLinkRoutes(app, deps)
   registerResourceLockRoutes(app, deps)
   registerRunRoutes(app, deps)
+  registerRunSteeringRoutes(app, deps)
   registerToolRoutes(app, deps)
   registerUploadRoutes(app, deps)
   registerDeviceRoutes(app, deps)

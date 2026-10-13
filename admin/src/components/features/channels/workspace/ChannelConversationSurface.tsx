@@ -22,8 +22,7 @@ import { ChannelSearchPanel } from '../ChannelSearchPanel'
 import { ChannelTabBar } from '../ChannelTabBar'
 import { ChannelTabPanels } from '../ChannelTabPanels'
 import { ExternalAgentIntro } from '../ExternalAgentIntro'
-import { ThoughtProcessComposer } from '../ThoughtProcessComposer'
-import { steerableRunAgent } from '../working-agent-composer'
+import { useFeedSteering } from '../useFeedSteering'
 import { AgentSessionHome, type AgentSessionHomeProps } from '../../agents/conversations/AgentSessionHome'
 import { AgentConversationBrowser } from '../../agents/conversations/AgentConversationBrowser'
 import type { ChannelTitleFavorite } from '../ChannelFavoriteButton'
@@ -90,6 +89,7 @@ export interface ChannelConversationSurfaceProps {
   channelLiveness: ReturnType<typeof useAgentLivenessHint>
   channelUsers: UserRecord[]
   chatDrop: ReturnType<typeof useFileDrop>
+  /** What the composer says while no working run would read a message (`useFeedSteering`). */
   composePlaceholder: string
   composer: Pick<
     ReturnType<typeof useChannelComposer>,
@@ -244,17 +244,15 @@ export const ChannelConversationSurface = (props: ChannelConversationSurfaceProp
   const roomControls = channelRoomControls({ activeChannel, isPersonalAssistantConversation })
   const callerName = activeCall?.startedByDisplayName ?? null
   const canPostHere = roomControls.canPost && !sessionHome && !workThread?.readOnly
-  const renderThoughtComposer = (entry: PendingStreamMessage, agentName: string) =>
-    canPostHere && activeChannel && activeThreadId && steerableRunAgent(
-      { agents: boundAgents, channel: activeChannel, currentUserId: me.user.id, users: channelUsers }, entry,
-    ) ? (
-      <ThoughtProcessComposer activeChannel={activeChannel} activeThreadId={activeThreadId}
-        agentName={agentName} currentUserId={me.user.id} key={entry.runId} runId={entry.runId}
-        onSend={() => {
-          feedScroll.pinToBottom()
-          channelLiveness.markSent()
-        }} />
-    ) : null
+  // The main chat's steering: its composer's promise, the bubbles' reply control,
+  // the line under the viewer's own message and what a run's thought process takes.
+  const steering = useFeedSteering({
+    activeChannel, activeThreadId, agents: boundAgents, canPost: canPostHere, currentUserId: me.user.id,
+    exchangeRootId: null, focusComposer: () => composer.mentionRef.current?.focus(),
+    idlePlaceholder: composePlaceholder, jumpHere: search.jumpToMessage,
+    messages: feedItems.flatMap((item) => (item.kind === 'message' ? [item.message] : [])),
+    openThread: replyThread.openThread, pending: pendingMessages, users: channelUsers,
+  })
 
   return (
     <div
@@ -353,7 +351,7 @@ export const ChannelConversationSurface = (props: ChannelConversationSurfaceProp
                   optimisticMessages={composer.optimisticMessages}
                   pendingMessages={pendingMessages}
                   renderContent={renderContent}
-                  renderThoughtComposer={renderThoughtComposer}
+                  steering={steering.feed}
                   showLivenessHint={channelLiveness.visible}
                   threadId={activeThreadId ?? undefined}
                   token={token}
@@ -425,6 +423,7 @@ export const ChannelConversationSurface = (props: ChannelConversationSurfaceProp
                     {t('overhaul.requiresConfirmation')}
                   </label>
                 ) : null}
+              {steering.threadLink}
             <ChannelComposer canSetGoal={Boolean(conversationAgent)}
               attachments={composer.attachments}
               inviteErrors={composer.inviteErrors}
@@ -436,7 +435,7 @@ export const ChannelConversationSurface = (props: ChannelConversationSurfaceProp
               mentionRef={composer.mentionRef}
               message={composer.message}
               pendingAgentInvites={composer.pendingAgentInvites}
-              placeholder={composePlaceholder}
+              placeholder={steering.placeholder}
               onChangeMessage={composer.setMessage}
               onDismissPendingAgent={composer.dismissPendingAgent}
               onDismissSecretCapture={composer.dismissSecretCapture}

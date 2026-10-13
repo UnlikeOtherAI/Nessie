@@ -47,7 +47,7 @@ const mailDeps = (threads: Array<{ id: string; from: string }>, origin?: { userI
       messages: [{
         id: `${thread.id}-1`, messageId: `${thread.id}@example.test`, threadId: thread.id,
         from: thread.from, to: ['help@example.test'], cc: [], subject: 'Hello',
-        receivedAt: new Date().toISOString(), body: 'Hello', bodyFormat: 'text' as const,
+        receivedAt: new Date().toISOString(), arrivedAt: new Date().toISOString(), body: 'Hello', bodyFormat: 'text' as const,
         blockedRemoteContent: false, attachments: [], inReplyTo: null,
       }],
     }
@@ -67,7 +67,9 @@ dbTest('the intake captures one identity per address, reuses it, and refuses an 
 
     const first = await sync([{ id: 'thread-jana', from: '"Jana Nováková" <jana@example.cz>' }])
     assert.equal(first.createdIdentityIds.length, 1)
-    const identity = await prisma.commsContactIdentity.findUniqueOrThrow({ where: { id: first.createdIdentityIds[0]! } })
+    const identity = await prisma.commsContactIdentity.findUniqueOrThrow({
+      where: { id: first.createdIdentityIds[0]! },
+    })
     assert.equal(identity.senderKey, 'jana@example.cz')
     assert.equal(identity.senderLabel, 'Jana Nováková')
     assert.equal(identity.nameKey, 'jana nováková')

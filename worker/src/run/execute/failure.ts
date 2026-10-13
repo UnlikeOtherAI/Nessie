@@ -12,6 +12,7 @@ import { publishAgentStatus, publishMessageCreated, publishRunUpdated, publishTa
 import { drainPendingThreadMessagesBestEffort } from '../thread-serialization.js'
 import { classifyError, failureNoticeKeyForReason, type FailoverReason } from '../error-classification.js'
 import { LocalInferenceDispatchError } from './local-inference-dispatch.js'
+import { WorkIdleError } from '../work-idle.js'
 import { isInteractiveRun } from './continuation.js'
 import { noteSubscriptionFailure } from './subscription-health.js'
 import { tellRequesterDeepWaterWakeFailed } from '../../control/deepwater-wake-failure.js'
@@ -124,6 +125,9 @@ export const handleRunExecutionFailure = async (
         ...(context.agent.provider ? { provider: context.agent.provider } : {}),
         ...(context.agent.model ? { model: context.agent.model } : {}),
       } : {}),
+      // "{{agent}} stopped waiting: {{subject}} showed no sign of life for {{count}} minutes."
+      ...(input.error instanceof WorkIdleError
+        ? { agent: context.agent.name, subject: input.error.subject, minutes: input.error.minutes } : {}),
     } }
   }
   let terminalCreatedAt = new Date().toISOString()

@@ -15,6 +15,7 @@ import {
 } from '@nessie/browser-cloud'
 import {
   BROWSER_ACT_TOOL_ID,
+  BROWSER_CONTROL_TOOL_ID,
   BROWSER_CLOSE_TOOL_ID,
   BROWSER_DOWNLOAD_TOOL_ID,
   BROWSER_LOGIN_REQUEST_TOOL_ID,
@@ -51,6 +52,8 @@ import {
 import { chooseRunBrowserSession, requestedSessionKind } from './browser-session-target.js'
 import { runClose, runLoginRequest } from './browser-tool-terminal.js'
 import { runAct } from './browser-tool-act.js'
+import { runBrowserControl } from './browser-control.js'
+import { hasBrowserElement, resolveBrowserElement } from './observed-references.js'
 import { runTabs } from './browser-tool-tabs.js'
 import { runSecretFill, runSecretRequest } from './secret-entry.js'
 import { filledDocumentRefusal, scrubVerbOutput, sessionScrub } from './secure-entry-output.js'
@@ -332,9 +335,8 @@ const runDownload = async (
   context: BrowserToolContext,
   args: Record<string, unknown>,
 ): Promise<BrowserToolOutcome> => {
-  const nodeId = typeof args.nodeId === 'number' ? args.nodeId : NaN
-  if (!Number.isInteger(nodeId) || nodeId < 0) {
-    return { output: 'browser_download needs a nodeId from browser_observe.', success: false }
+  if (!hasBrowserElement(args)) {
+    return { output: 'browser_download needs a ref from browser_control tab.snapshot.', success: false }
   }
   const kind = requestedSessionKind(args)
   const session = await liveSession(deps, context, kind)
@@ -356,6 +358,7 @@ const runDownload = async (
       async (fresh, tx) => {
         const filled = await filledDocumentRefusal(tx, { cdp, sessionId: fresh.sessionId })
         if (filled) return filled
+        const nodeId = await resolveBrowserElement(tx, { cdp, sessionId: fresh.sessionId, args })
         return downloadFromBrowser(cdp, context, {
           gate: await originGateFor(pool, fresh.sessionId),
           nodeId,
@@ -375,6 +378,8 @@ const verbFor = (
   args: Record<string, unknown>,
 ) => Promise<BrowserToolOutcome & { cardId?: string }>) | null => {
   switch (toolName) {
+    case BROWSER_CONTROL_TOOL_ID:
+      return runBrowserControl
     case BROWSER_OPEN_TOOL_ID:
       return runOpen
     case BROWSER_OBSERVE_TOOL_ID:
@@ -425,6 +430,7 @@ export const cloudBrowserTool = (
         inputSummary,
         output: truncateToolResult(await scrub(outcome.output)),
         success: outcome.success,
+        ...(outcome.imageRefs ? { imageRefs: outcome.imageRefs } : {}),
         // Parks the run on the card: decided after dispatch, because the card
         // has to exist before anybody can press it.
         ...(outcome.cardId ? { pendingInput: { cardId: outcome.cardId } } : {}),

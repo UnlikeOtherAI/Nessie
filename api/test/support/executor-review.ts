@@ -73,6 +73,7 @@ const seed = async (prisma: PrismaClient, suffix: string): Promise<Seed> => {
       lastSeenAt: new Date(),
       organizationId: organization.id,
       pairingOwnerUserId: user!.id,
+      pairingTeamId: team.id,
       privateAssignments: { create: { principalKind: 'user', role: 'admin', userId: user!.id } },
       profiles: ['workspace_sandbox'],
       scopeKind: 'private',

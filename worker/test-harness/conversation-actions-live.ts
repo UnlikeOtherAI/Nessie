@@ -88,7 +88,7 @@ try {
       }
       const result = await runAgenticLoop({
         budget: { maxIterations: 20, maxToolCalls: 30, maxWallclockMs: 180_000,
-          maxTokens: 100_000, maxCostCents: 100_000, toolTimeoutMs: 20_000 },
+          maxTokens: 100_000, maxCostCents: 100_000, toolIdleLimitMs: 20_000 },
         callbacks: { onIterationStart: async () => {}, onTextDelta: async () => {},
           onBudgetExhausted: async () => {}, onToolCallStart: async () => {}, onToolCallEnd: async () => {} },
         initialMessages,

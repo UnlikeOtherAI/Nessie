@@ -125,6 +125,14 @@ export type ConsumedSourceSink = {
    * listed, however often a read brings it in again.
    */
   requestedScopes: () => BasisScope[]
+  /**
+   * This same sink, for context the platform assembles after the asker's turn
+   * opened: a message that arrives in the run's conversation while it works
+   * (`conversation-arrivals.ts`). The run did not choose to read it, so it is
+   * recorded as the window is — never as a read the asker asked for, which
+   * would let a reply built on it pass as that person sharing it with the room.
+   */
+  assembled: () => ConsumedSourceSink
 }
 
 /** The live person a turn is open for, what they may open and what they asked in. */
@@ -153,7 +161,9 @@ export const createConsumedSourceSink = (): ConsumedSourceSink => {
   const assembled = new Set<string>()
   const requested = new Set<string>()
 
-  const record = (scope: BasisScope, sharedBy: string | null): void => {
+  // `chosen`: a read the run made itself, which counts as the asker's request
+  // once their turn is open; assembled context never does.
+  const record = (scope: BasisScope, sharedBy: string | null, chosen: boolean): void => {
     if (!scope.scopeType || !scope.scopeId) {
       return
     }
@@ -161,7 +171,7 @@ export const createConsumedSourceSink = (): ConsumedSourceSink => {
     if (!seen.has(key)) {
       seen.set(key, { scopeId: scope.scopeId, scopeType: scope.scopeType })
     }
-    if (asker && sharedBy === null) requested.add(key)
+    if (asker && sharedBy === null && chosen) requested.add(key)
     else assembled.add(key)
     if (sharedBy === null) {
       direct.add(key)
@@ -171,10 +181,9 @@ export const createConsumedSourceSink = (): ConsumedSourceSink => {
     sharers.add(sharedBy)
     roomShared.set(key, sharers)
   }
-  const add = (scope: BasisScope): void => record(scope, null)
-  const recordPrivateSource = (source: PrivateConversationSource, sharedBy: string | null): void => {
+  const recordPrivateSource = (source: PrivateConversationSource, sharedBy: string | null, chosen: boolean): void => {
     if (!source.sourceChannelId) return
-    record({ scopeId: source.sourceChannelId, scopeType: 'channel' }, sharedBy)
+    record({ scopeId: source.sourceChannelId, scopeType: 'channel' }, sharedBy, chosen)
     const key = `${source.sourceChannelId}:${source.sourceAuthorUserId ?? 'unknown'}`
     if (!privateConversationSources.has(key)) {
       privateConversationSources.set(key, {
@@ -183,52 +192,57 @@ export const createConsumedSourceSink = (): ConsumedSourceSink => {
     }
   }
 
-  return {
-    recordAdmittedVersion: source => versions.set(`${source.kind}:${source.id}:${source.version}`, { ...source }),
-    admittedVersions: () => [...versions.values()],
-    add,
-    addAll: (scopes) => {
-      for (const scope of scopes) {
+  const view = (chosen: boolean): ConsumedSourceSink => {
+    const add = (scope: BasisScope): void => record(scope, null, chosen)
+    return {
+      recordAdmittedVersion: source => versions.set(`${source.kind}:${source.id}:${source.version}`, { ...source }),
+      admittedVersions: () => [...versions.values()],
+      add,
+      addAll: (scopes) => {
+        for (const scope of scopes) {
+          add(scope)
+        }
+      },
+      list: () => [...seen.values()],
+      size: () => seen.size,
+      privateConversationSources: () => [...privateConversationSources.values()],
+      addPrivateConversationSource: (source) => recordPrivateSource(source, null, chosen),
+      addHostOutputScope: (scope) => {
+        if (!scope.scopeType || !scope.scopeId) return
         add(scope)
-      }
-    },
-    list: () => [...seen.values()],
-    size: () => seen.size,
-    privateConversationSources: () => [...privateConversationSources.values()],
-    addPrivateConversationSource: (source) => recordPrivateSource(source, null),
-    addHostOutputScope: (scope) => {
-      if (!scope.scopeType || !scope.scopeId) return
-      add(scope)
-      const key = scopeKey(scope)
-      if (!hostOutput.has(key)) hostOutput.set(key, { scopeId: scope.scopeId, scopeType: scope.scopeType })
-    },
-    hostOutputScopes: () => [...hostOutput.values()],
-    addOrganizationWideRead: (organizationId) => {
-      if (organizationId) organizationWide.add(organizationId)
-    },
-    organizationWideReads: () =>
-      [...organizationWide].map((scopeId) => ({ scopeId, scopeType: 'organization' })),
-    addRoomSharedTurn: (lineage, sharedByUserId) => {
-      for (const scope of lineage.basisScopes) record(scope, sharedByUserId)
-      for (const source of lineage.disclosureSources) recordPrivateSource(source, sharedByUserId)
-    },
-    roomSharedScopes: () => [...roomShared.entries()]
-      .filter(([key]) => !direct.has(key))
-      .flatMap(([key, sharers]) => {
-        const scope = seen.get(key)
-        return scope ? [{ scope, sharedBy: [...sharers] }] : []
-      }),
-    openRequestedReads: (next) => {
-      if (!asker) asker = next
-    },
-    requester: () => asker,
-    requestedScopes: () => [...requested]
-      .filter((key) => !assembled.has(key))
-      .flatMap((key) => {
-        const scope = seen.get(key)
-        return scope ? [scope] : []
-      }),
+        const key = scopeKey(scope)
+        if (!hostOutput.has(key)) hostOutput.set(key, { scopeId: scope.scopeId, scopeType: scope.scopeType })
+      },
+      hostOutputScopes: () => [...hostOutput.values()],
+      addOrganizationWideRead: (organizationId) => {
+        if (organizationId) organizationWide.add(organizationId)
+      },
+      organizationWideReads: () =>
+        [...organizationWide].map((scopeId) => ({ scopeId, scopeType: 'organization' })),
+      addRoomSharedTurn: (lineage, sharedByUserId) => {
+        for (const scope of lineage.basisScopes) record(scope, sharedByUserId, chosen)
+        for (const source of lineage.disclosureSources) recordPrivateSource(source, sharedByUserId, chosen)
+      },
+      roomSharedScopes: () => [...roomShared.entries()]
+        .filter(([key]) => !direct.has(key))
+        .flatMap(([key, sharers]) => {
+          const scope = seen.get(key)
+          return scope ? [{ scope, sharedBy: [...sharers] }] : []
+        }),
+      openRequestedReads: (next) => {
+        if (!asker) asker = next
+      },
+      requester: () => asker,
+      requestedScopes: () => [...requested]
+        .filter((key) => !assembled.has(key))
+        .flatMap((key) => {
+          const scope = seen.get(key)
+          return scope ? [scope] : []
+        }),
+      assembled: () => view(false),
+    }
   }
+  return view(true)
 }
 
 /**

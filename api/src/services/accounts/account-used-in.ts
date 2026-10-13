@@ -1,6 +1,7 @@
 import type { PrismaClient } from '@prisma/client'
 import { buildVisibleAgentWhere } from '@nessie/db'
 import type { AccountKind, AccountUsedIn } from '@nessie/schemas'
+import { mailboxPersonalAssistantWhere } from '@nessie/team-admin'
 
 import type { AccountViewer } from './account-sources.js'
 
@@ -56,14 +57,20 @@ const mailboxUsedIn = async (
   connectionId: string,
 ): Promise<AccountUsedIn> => {
   const rows = await prisma.mailboxConnectionAgentAccess.findMany({
-    select: { agentId: true },
+    select: { agentId: true, grantedByUserId: true, connection: { select: { ownerUserId: true } } },
     where: { connectionId, organizationId: viewer.organizationId },
   })
   const agents = await visibleAgents(prisma, viewer, rows.map((row) => row.agentId))
+  const assistants = await prisma.agent.findMany({
+    select: { id: true, name: true },
+    where: { organizationId: viewer.organizationId, ...mailboxPersonalAssistantWhere(viewer.userId),
+      id: { in: rows.filter((row) => row.connection.ownerUserId === viewer.userId
+        && row.grantedByUserId === viewer.userId).map((row) => row.agentId) } },
+  })
   return {
     ...EMPTY,
-    agents: agents.visible.map((agent) => ({ ...agent, reason: 'may_use' as const })),
-    hiddenCount: agents.hidden,
+    agents: [...agents.visible, ...assistants].map((agent) => ({ ...agent, reason: 'may_use' as const })),
+    hiddenCount: agents.hidden - assistants.length,
   }
 }
 

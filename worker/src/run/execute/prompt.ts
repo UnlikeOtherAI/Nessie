@@ -36,6 +36,7 @@ import {
 } from './provenanced-provider-input.js'
 import { redactMessageContent } from '../message-redaction.js'
 import { replyDeliveryInstruction } from './reply-delivery.js'
+import { threadLabelOf, withThreadLabel } from './thread-token.js'
 import { buildSpecialistRoutingBlock, type SpecialistRoutingFacts } from './specialist-routing.js'
 import { buildDeepCrmRoutingBlock, type DeepCrmRoutingFacts } from './deepcrm-routing.js'
 import { buildOutcomeJobPromptBlock, type OutcomeJobPromptFacts } from './outcome-job-prompt.js'
@@ -75,20 +76,24 @@ const coreInstructionBlock = (context: RunContext): string => {
  * authored by a *different* agent than the one now acting are prefixed with the
  * author's name so the model can tell "someone else said this" from "I said
  * this" — the acting agent's own turns stay unprefixed. Human turns pass through
- * unchanged (they are already the distinct `user` role).
+ * unchanged (they are already the distinct `user` role). Every turn's first
+ * line opens with its thread label, ahead of an author's name. `adapter` is
+ * `conversation_update` for a message read while the run works
+ * (`conversation-arrivals.ts`), the window's own `conversation` otherwise.
  */
-const toProviderConversationMessage = (
+export const toProviderConversationMessage = (
   message: StoredConversationMessage,
   actingAgentId: string,
+  adapter: 'conversation' | 'conversation_update' = 'conversation',
 ): ProviderMessage => {
-  const content = withMessageNotes(message)
+  const content = withThreadLabel(message.threadLabel, withMessageNotes(message))
   const isOtherAgent =
     message.role === 'assistant'
     && !!message.authorAgentId
     && message.authorAgentId !== actingAgentId
 
   if (message.role === 'user') {
-    return toPersonTurn(message, 'conversation')
+    return toPersonTurn(message, adapter)
   }
 
   if (!isOtherAgent) {
@@ -96,12 +101,13 @@ const toProviderConversationMessage = (
       ...(message.role === 'assistant' ? {
         historicalContext: message.applicationNotice ? 'application_notice' as const : 'assistant' as const,
       } : {}),
-    }, 'conversation', message.contextSourceReceipts)
+    }, adapter, message.contextSourceReceipts)
   }
 
   const authorName = message.authorAgentName?.trim() || 'Another agent'
-  return coverProviderInputComponent({ content: `${authorName}: ${content}`, role: 'assistant',
-    historicalContext: message.applicationNotice ? 'application_notice' : 'assistant' }, 'conversation',
+  const authored = withThreadLabel(message.threadLabel, `${authorName}: ${withMessageNotes(message)}`)
+  return coverProviderInputComponent({ content: authored, role: 'assistant',
+    historicalContext: message.applicationNotice ? 'application_notice' : 'assistant' }, adapter,
     message.contextSourceReceipts)
 }
 
@@ -113,6 +119,12 @@ export const buildModelPrompt = (
   options: {
     /** Authenticated Set goal composer action on this run's exact source message. */
     explicitGoalIntent?: boolean
+    /**
+     * The message this run was asked in. A prompt appended after the
+     * conversation is labelled with its thread as its own turn would be, and
+     * the delivery fact says when the answer opens a thread under it.
+     */
+    trigger?: { id: string; rootMessageId: string | null }
     /**
      * Untrusted working notes from an earlier incomplete run in this thread,
      * already framed by `buildCheckpointInjection`.
@@ -319,13 +331,14 @@ export const buildModelPrompt = (
   // Keep one authoritative delivery fact beside the current request, after
   // historical assistant claims. The stable cache anchor stays unchanged.
   messages.push(coverProviderInputComponent({
-    role: 'system', content: replyDeliveryInstruction(context.replyRootMessageId),
+    role: 'system', content: replyDeliveryInstruction(context.replyRootMessageId, options.trigger?.id),
   }, 'prompt_system'))
   if (currentTurn) messages.push(currentTurn)
 
   if (shouldAppendPrompt) {
+    const label = options.trigger ? threadLabelOf(options.trigger) : undefined
     messages.push(coverProviderInputComponent(
-      { content: prompt, role: 'user' },
+      { content: withThreadLabel(label, prompt), role: 'user' },
       'direct_prompt',
     ))
   }

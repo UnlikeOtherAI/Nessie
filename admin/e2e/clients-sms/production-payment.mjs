@@ -28,8 +28,7 @@ try {
   await page.goto(origin + '/admin/phone-numbers/new?country=GB&application=' + metadata.applicationId
     + '&step=chooseNumber')
   const dialog = page.getByRole('dialog', { name: 'Add number', exact: true })
-  await dialog.getByText('+447700900124', { exact: true }).click()
-  await dialog.getByLabel(/^Number name/).fill('Paid browser support')
+  await dialog.getByRole('checkbox', { name: '+447700900124', exact: true }).waitFor({ state: 'attached' })
   await dialog.getByRole('button', { name: 'Add a business address', exact: true }).click()
   const address = dialog.getByRole('group', { name: 'Add a business address', exact: true })
   for (const [label, value] of [['Business name', 'Fixture company'], ['Street address', '1 Synthetic Road'],
@@ -39,9 +38,11 @@ try {
   await address.getByLabel(/^Country/).selectOption('GB')
   await address.getByRole('button', { name: 'Save address', exact: true }).click()
   await address.waitFor({ state: 'hidden' })
-  // The priced button is the acceptance of the price; there is no separate consent checkbox.
+  // The priced button on the naming step is the acceptance of the price; there is no separate consent checkbox.
+  await dialog.getByRole('button', { name: 'Next', exact: true }).click()
+  await dialog.getByLabel('+447700900124', { exact: true }).fill('Paid browser support')
   assert.equal(await dialog.getByRole('checkbox').count(), 0)
-  await dialog.getByRole('button', { name: /^Add number · / }).click()
+  await dialog.getByRole('button', { name: /^Add 1 number · / }).click()
   await dialog.getByRole('heading', { name: 'Pay for this number', exact: true }).waitFor()
   const operationId = new URL(page.url()).searchParams.get('operation')
   assert.ok(operationId)

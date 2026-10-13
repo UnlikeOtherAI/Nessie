@@ -41,12 +41,18 @@ export const AgentFailureNoticeKeySchema = z.enum([
   'local_connection_lost',
   'local_pickup_deadline',
   'local_generation_deadline',
+  // A call or a model that showed no sign of life for the whole idle limit.
+  'work_idle',
 ])
 export type AgentFailureNoticeKey = z.infer<typeof AgentFailureNoticeKeySchema>
 export const AgentFailureNoticeSchema = z.object({
   key: AgentFailureNoticeKeySchema,
   provider: z.string().optional(),
   model: z.string().optional(),
+  /** `work_idle`: the agent that stopped waiting, what it waited on, and the limit in minutes. */
+  agent: z.string().optional(),
+  subject: z.string().optional(),
+  minutes: z.number().int().positive().optional(),
 })
 export type AgentFailureNotice = z.infer<typeof AgentFailureNoticeSchema>
 

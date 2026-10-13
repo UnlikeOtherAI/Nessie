@@ -168,6 +168,36 @@ test('manager view leads with remaining credits and exposes UOA entry points', (
   assert.ok(!markup.includes(manager.funding_policy.offers[0]?.action.label ?? ''))
 })
 
+const valued = (currency: 'EUR' | 'USD', symbol: string) => ({
+  ...manager,
+  credit_balance: { ...manager.credit_balance, value: { amount: '29.77', amount_minor: '2977', currency,
+    display: `${symbol}29.77`, label: `${symbol}29.77 left` } },
+  recent_entries: manager.recent_entries.map((entry, index) => ({ ...entry,
+    value: { amount: String(index + 4), amount_minor: `${index + 4}00`, currency, display: `${symbol}${index + 4}.00` } })),
+  region_rate: { currency, usd_per_unit: currency === 'EUR' ? '1.1464' : '1', credits_per_unit: currency === 'EUR'
+    ? '1146.4' : '1000', source: 'purchase' as const, as_of: '2026-10-12T12:00:00.000Z',
+  display: `1 ${currency} ≈ ${currency === 'EUR' ? '1,146' : '1,000'} credits` },
+}) as unknown as BillingCreditsManagerV1
+
+/** What the markup reads as, without its tags and React's text separators. */
+const readText = (markup: string) => markup.replace(/<!-- -->/g, '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ')
+
+test('a Europe organisation sees its balance, entries and next credits\' rate in euros, as UOA values them', () => {
+  const markup = renderCredits(valued('EUR', '€'))
+  const text = readText(markup)
+  assert.match(markup, /data-testid="remaining-credits-value"/)
+  assert.ok(text.includes('€29.77 left'), text)
+  assert.ok(text.includes('−5,000 credits · −€4.00'), text)
+  assert.ok(text.includes('+20,000 credits · +€5.00'), text)
+  assert.ok(text.includes('Usage and balances retain microcredit precision. · 1 EUR ≈ 1,146 credits'), text)
+})
+
+test('a USD organisation gets no new lines, whatever UOA values its credits at', () => {
+  const markup = renderCredits(valued('USD', 'US$'))
+  assert.doesNotMatch(markup, /remaining-credits-value|billing-region-rate/)
+  assert.doesNotMatch(readText(markup), /US\$29\.77 left|1 USD ≈|· [+−]US\$4\.00/)
+})
+
 test('member view preserves team transparency without names or money actions', () => {
   const markup = renderCredits(member)
   const otherUser = manager.credit_summary.consumed_breakdown
@@ -239,6 +269,38 @@ test('the buy-credits dialog, opened, lists the real funding offers', () => {
   assert.ok(markup.includes(firstOffer.description))
 })
 
+test('a UK or Europe organisation buys in its currency: about what each payment buys, at today\'s rate', () => {
+  const offer = manager.funding_policy.offers[0]
+  assert.ok(offer)
+  const rate = { currency: 'EUR' as const, usd_per_unit: '1.1464', source: 'stripe' as const,
+    as_of: '2026-10-12T12:00:00.000Z',
+    display: 'At today’s rate, 1 EUR = 1.1464 USD. Your credits are fixed when you start the payment.' }
+  const eur = (amount: string, credits: string, usd: string) => ({ ...offer, id: `eur-${amount}`, name: `EUR ${amount}`,
+    payment_amount: { amount, amount_minor: `${amount}00`, currency: 'EUR' as const, display: `€${amount}.00` },
+    credits_received: { credits: credits.replace(',', ''), display: `${credits} credits`,
+      usd_equivalent: { amount: usd, currency: 'USD' as const, display: `US$${usd}` } },
+    credit_rate: rate })
+  const markup = withProviders(createElement(UoaBillingBuyCreditsDialog, {
+    credits: { ...manager, funding_policy: { ...manager.funding_policy,
+      offers: [eur('10', '11,464', '11.46'), eur('50', '57,320', '57.32')] } },
+    onClose: () => undefined,
+    open: true,
+  }))
+
+  assert.ok(markup.includes('€50.00 buys ≈57,320 credits (≈ US$57.32)'))
+  assert.ok(markup.includes('€10.00 buys ≈11,464 credits (≈ US$11.46)'))
+  assert.equal(markup.split(rate.display).length - 1, 1, 'The rate is stated once')
+  assert.doesNotMatch(markup, /Price: /)
+})
+
+test('a USD organisation\'s offers read exactly as before, with no rate line', () => {
+  const markup = withProviders(createElement(UoaBillingBuyCreditsDialog, {
+    credits: manager, onClose: () => undefined, open: true,
+  }))
+  assert.ok(markup.includes('Price: US$20.00 · receive 20,000 credits'))
+  assert.doesNotMatch(markup, /≈|today’s rate/)
+})
+
 test('unavailable credit offers stay visible with their reason and cannot be selected', () => {
   const offer = manager.funding_policy.offers[0]
   assert.ok(offer)
@@ -273,6 +335,47 @@ test('a closed buy-credits dialog renders nothing', () => {
     ),
     '',
   )
+})
+
+test('a region-currency reload option shows UOA\'s threshold value, its currency amounts and the rate', () => {
+  const usd = manager.automatic_top_up.options[0]
+  assert.ok(usd)
+  const rate = 'At today’s rate, 1 EUR = 1.1464 USD. Your credits are fixed when each reload is paid.'
+  const eur = {
+    ...usd, selected: true, label: 'EUR 50 below EUR 10; EUR 200 monthly cap',
+    threshold: { credits: '11464', display: '11,464 credits',
+      usd_equivalent: { amount: '11.464', currency: 'USD' as const, display: 'US$11.46' } },
+    threshold_value: { amount: '10', amount_minor: '1000', currency: 'EUR' as const, display: '€10.00' },
+    refill_payment_amount: { amount: '50', amount_minor: '5000', currency: 'EUR' as const, display: '€50.00' },
+    refill_credits_received: { credits: '57320', display: '57,320 credits',
+      usd_equivalent: { amount: '57.32', currency: 'USD' as const, display: 'US$57.32' } },
+    credit_rate: { currency: 'EUR' as const, usd_per_unit: '1.1464', source: 'stripe' as const,
+      as_of: '2026-10-12T12:00:00.000Z', display: rate },
+    monthly_cap: { amount: '200', amount_minor: '20000', currency: 'EUR' as const, display: '€200.00' },
+  }
+  const markup = withProviders(createElement(UoaBillingAutoTopUpDialog, {
+    credits: { ...manager, automatic_top_up: { ...manager.automatic_top_up,
+      options: [{ ...usd, selected: false }, eur] } },
+    onClose: () => undefined,
+    open: true,
+  }))
+
+  assert.ok(markup.includes('€10.00 (≈11,464 credits)'))
+  assert.ok(markup.includes('≈57,320 credits'))
+  assert.ok(markup.includes('€50.00'))
+  assert.ok(markup.includes('€200.00'))
+  assert.ok(markup.includes(rate))
+})
+
+test('a USD reload option reads exactly as before, with no rate line', () => {
+  const markup = withProviders(createElement(UoaBillingAutoTopUpDialog, {
+    credits: manager, onClose: () => undefined, open: true,
+  }))
+  const option = manager.automatic_top_up.options.find((entry) => entry.selected) ?? manager.automatic_top_up.options[0]
+  assert.ok(option)
+  assert.ok(markup.includes(option.threshold.display))
+  assert.ok(markup.includes(option.refill_credits_received.display))
+  assert.doesNotMatch(markup, /≈|today’s rate/)
 })
 
 test('the automatic top-up dialog, opened, exposes the real options and actions', () => {

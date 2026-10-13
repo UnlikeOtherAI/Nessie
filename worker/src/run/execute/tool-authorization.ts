@@ -178,6 +178,7 @@ export const authorizeToolExecution = async (
       ? toolActorContext.actor.actorId : toolActorContext.actionContext.effectiveUserId ?? null }
     : await runBrowserWriteTarget(prisma, context, toolName, args)
   if (blocksPrivateConversationWrite({
+    args,
     browserTarget,
     context,
     isExternal: isExternalContentName,

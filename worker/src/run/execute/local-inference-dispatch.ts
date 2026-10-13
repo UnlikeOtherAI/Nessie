@@ -22,6 +22,7 @@ import { authorizeLocalInferenceRecipient } from './local-inference-recipient.js
 import { watchLocalInferenceAttempt, type LocalInferenceAttemptWatch } from './local-inference-attempt-watch.js'
 import type { ExecutionDependencies, RunContext } from './types.js'
 import { RunDrainedError } from '../loop-resume.js'
+import { WorkIdleError } from '../work-idle.js'
 
 /** Closed host failures map to stable keys, never provider prose. */
 const HOST_FAILURE_NOTICES: Readonly<Record<string, { notice: AgentFailureNoticeKey; retryable: boolean }>> = {
@@ -60,7 +61,16 @@ export class LocalInferenceDispatchError extends Error {
   }
 }
 
-const FIVE_MINUTES = 5 * 60_000
+/** How long a computer has to take a request up: past it nobody is there, which is not slowness. */
+export const LOCAL_PICKUP_DEADLINE_MS = 5 * 60_000
+
+/**
+ * The deadline signed into an attempt. The host and the API both enforce it
+ * and the protocol has no way to extend it, so it is no longer a generation
+ * limit, only a backstop no working model meets: the worker ends an attempt
+ * itself, at pickup or at the idle limit (`WORK_IDLE_LIMIT_MS`).
+ */
+export const LOCAL_ATTEMPT_BACKSTOP_MS = 24 * 60 * 60_000
 
 /** Capacity reservation is not acceptance; a delivery lease is not the model's deadline. */
 export const localInferenceExpiryError = (attempt: {
@@ -202,8 +212,9 @@ export const recoverCompletedLocalInferenceResult = async (input: {
  */
 export const dispatchLocalInference = async (input: {
   binding: RunLocalInferenceBinding
-  deadlineAt?: Date
   deps: ExecutionDependencies
+  /** Once a host has taken the attempt, how long it may show no sign of life (`WORK_IDLE_LIMIT_MS`). */
+  idleLimitMs: number
   maxOutputTokens?: number
   providerInput: ProviderInputFinalization
   runFence: string
@@ -259,8 +270,7 @@ export const dispatchLocalInference = async (input: {
   }
 
   input.signal?.throwIfAborted()
-  const proposedDeadline = new Date(Math.min(Date.now() + FIVE_MINUTES, input.deadlineAt?.getTime() ?? Infinity))
-  if (!Number.isFinite(proposedDeadline.getTime())) throw new LocalInferenceDispatchError('Invalid local inference deadline.')
+  const proposedDeadline = new Date(Date.now() + LOCAL_ATTEMPT_BACKSTOP_MS)
   const requestIdentity = {
     bindingId: input.binding.bindingId,
     bindingRevision: input.binding.revision,
@@ -337,6 +347,7 @@ export const dispatchLocalInference = async (input: {
     return await awaitLocalInferenceReceipt({
       atRestEncryptionKeyRing, binding: input.binding, deadlineAt: existing?.deadlineAt ?? proposedDeadline,
       deps: input.deps, dispatchFence, invocationId, attemptId: request.attemptId, watch,
+      idleLimitMs: input.idleLimitMs, pickupBy: Date.now() + LOCAL_PICKUP_DEADLINE_MS,
       ...(input.onReasoningDelta ? { onReasoningDelta: input.onReasoningDelta } : {}),
       ...(input.onTextDelta ? { onTextDelta: input.onTextDelta } : {}),
       ...(input.signal ? { signal: input.signal } : {}),
@@ -346,19 +357,27 @@ export const dispatchLocalInference = async (input: {
   }
 }
 
+/** How the worker ended an unfinished attempt, as its row records it. */
+const ATTEMPT_ENDINGS = {
+  cancelled: { state: 'cancelled', failureReason: 'cancelled' },
+  deadline: { state: 'expired', failureReason: 'deadline_exceeded' },
+  idle: { state: 'expired', failureReason: 'idle_limit' },
+} as const
+
 /**
  * End an unfinished attempt from the worker's side and tell the host at once
  * (`cancelled`), in the transaction that made the end durable, so it stops
- * generating rather than finishing an answer nobody will read.
+ * generating rather than finishing an answer nobody will read. Nothing waits
+ * for the host to confirm.
  */
 const endAttempt = async (
   input: { attemptId: string; binding: RunLocalInferenceBinding; deps: ExecutionDependencies },
-  state: 'cancelled' | 'expired',
+  ending: keyof typeof ATTEMPT_ENDINGS,
 ): Promise<void> => {
   await input.deps.prisma.$transaction(async (tx) => {
     const ended = await tx.localInferenceAttempt.updateMany({
       where: { id: input.attemptId, state: { in: ['queued', 'leased', 'accepted'] } },
-      data: { failureReason: state === 'expired' ? 'deadline_exceeded' : 'cancelled', state, terminalAt: new Date() },
+      data: { ...ATTEMPT_ENDINGS[ending], terminalAt: new Date() },
     })
     if (ended.count > 0) {
       await notifyLocalInferenceAttempt(tx, { attemptId: input.attemptId, event: 'cancelled', hostId: input.binding.hostId })
@@ -370,9 +389,10 @@ const endAttempt = async (
  * Wait for the receipt, publishing the attempt's frames while they arrive in
  * order. The attempt row is read — under the run and attempt locks — only when
  * a read is due: announced, after a listener reconnect, at the attempt's lease
- * expiry, or at its deadline. The receipt is the only source of the answer;
- * frames are a preview of it, and whatever a gap kept from the preview is
- * published from the receipt, so the streamed text is the receipt's text once.
+ * expiry, at its pickup deadline, when its idle limit would pass, or at its
+ * signed deadline. The receipt is the only source of the answer; frames are a
+ * preview of it, and whatever a gap kept from the preview is published from
+ * the receipt, so the streamed text is the receipt's text once.
  */
 const awaitLocalInferenceReceipt = async (input: {
   atRestEncryptionKeyRing: NonNullable<ExecutionDependencies['atRestEncryptionKeyRing']>
@@ -382,22 +402,33 @@ const awaitLocalInferenceReceipt = async (input: {
   deps: ExecutionDependencies
   /** The fence frames are watched under; a read showing another one ends the preview. */
   dispatchFence: number
+  idleLimitMs: number
   invocationId: string
   onReasoningDelta?: (text: string) => Promise<void>
   onTextDelta?: (text: string) => Promise<void>
+  /** Epoch ms by which a host must have taken the attempt. */
+  pickupBy: number
   signal?: AbortSignal
   watch: LocalInferenceAttemptWatch
 }): Promise<InferenceResult> => {
   const stream = { next: 1, reasoningLength: 0, stopped: false, textLength: 0 }
   let leaseExpiresAt: number | null = null
-  // The attempt changes state on its own clock only at these two instants; a
-  // host that stops renewing its lease is found expired by the read at expiry.
-  const nextReadAt = (): number => Math.min(input.deadlineAt.getTime(), leaseExpiresAt ?? Infinity)
+  // Null until a host has taken the attempt; then its last sign of life — the
+  // acceptance, then every frame, the first token's included. A model may take
+  // minutes to think before it streams; only the idle limit passing ends it.
+  const life = { last: null as number | null }
+  const alive = (at: number): void => { life.last = Math.max(life.last ?? at, at) }
+  // The attempt changes state on its own clock only at the deadline and the
+  // lease expiry; a host that stops renewing its lease is found expired by the
+  // read at expiry. Pickup and idle are the worker's own two instants.
+  const nextReadAt = (): number => Math.min(input.deadlineAt.getTime(), leaseExpiresAt ?? Infinity,
+    life.last === null ? input.pickupBy : life.last + input.idleLimitMs)
   // A frame applies only in order: the next sequence of the dispatch fence the
   // attempt carries. An earlier one is a repeat; a later one means a frame was
   // lost, so the preview stops there and the receipt completes it.
   const applyFrames = async (): Promise<void> => {
     for (const frame of input.watch.takeFrames()) {
+      alive(Date.now())
       if (stream.stopped || frame.dispatchFence !== input.dispatchFence || frame.sequence < stream.next) continue
       if (frame.sequence > stream.next) {
         stream.stopped = true
@@ -449,21 +480,32 @@ const awaitLocalInferenceReceipt = async (input: {
         // A re-dispatch under another fence ends the preview; the receipt completes it.
         if (row?.dispatchFence !== input.dispatchFence) stream.stopped = true
         leaseExpiresAt = row?.leaseExpiresAt?.getTime() ?? null
+        if (row?.acceptedAt) alive(row.acceptedAt.getTime())
+        await applyFrames()
+        if (life.last === null && Date.now() >= input.pickupBy) {
+          await endAttempt(input, 'deadline')
+          throw new LocalInferenceDispatchError('The local inference attempt timed out.',
+            { notice: 'local_pickup_deadline' })
+        }
+        if (life.last !== null && Date.now() >= life.last + input.idleLimitMs) {
+          await endAttempt(input, 'idle')
+          throw new WorkIdleError(input.binding.modelName, input.idleLimitMs)
+        }
       }
       await applyFrames()
       readDue = await input.watch.wait(nextReadAt(), input.signal)
     }
   } catch (error) {
-    // An actual queue drain hands the generation to a successor. The finite
-    // inference allowance and ordinary cancellation instead end this request.
+    // An actual queue drain hands the generation to a successor. A person's
+    // Stop or Pause, or any other abort, withdraws the attempt so the host
+    // stops generating.
     if (input.signal?.aborted && !(input.signal.reason instanceof RunDrainedError)) {
-      const timeout = input.signal.reason instanceof Error && input.signal.reason.name === 'TimeoutError'
-      await endAttempt(input, timeout ? 'expired' : 'cancelled')
+      await endAttempt(input, 'cancelled')
     }
     if (input.signal?.aborted) throw input.signal.reason
     throw error
   }
-  await endAttempt(input, 'expired')
+  await endAttempt(input, 'deadline')
   const expired = await input.deps.prisma.localInferenceAttempt.findUnique({
     where: { id: input.attemptId },
   })

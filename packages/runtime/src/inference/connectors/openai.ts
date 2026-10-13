@@ -2,6 +2,7 @@ import { serializeProviderWire } from './provider-wire.js'
 import { EMBEDDING_DIMENSIONS } from '@nessie/schemas'
 import { isLedgerEndpoint } from '../../ledger-identity.js'
 import { safeFetch, type SafeFetchOptions } from '../../url-safety.js'
+import { inferenceDispatcherTimeouts, inferenceTransport } from '../inference-transport.js'
 import type {
   ModelCapabilitySnapshot,
   ModelProviderConfig,
@@ -91,6 +92,8 @@ export const createOpenAiLikeConnector = (
       method: 'POST',
       signal,
     }
+    // On the idle-limit transport either way: a slow model is cut off only by
+    // the run's idle limit, never by the transport's five-minute default.
     const response = pinnedTransport
       ? await safeFetch(
         new URL('chat/completions', `${baseUrl.replace(/\/+$/, '')}/`),
@@ -98,10 +101,11 @@ export const createOpenAiLikeConnector = (
         {
           ...options.pinnedFetchOptions,
           credentialsPresent: true,
+          dispatcherTimeouts: inferenceDispatcherTimeouts(),
           maxRedirects: 0,
         },
       )
-      : await fetch(`${baseUrl}/chat/completions`, init)
+      : await inferenceTransport.fetch(`${baseUrl}/chat/completions`, init)
 
     if (!response.ok) {
       throw await providerHttpError({

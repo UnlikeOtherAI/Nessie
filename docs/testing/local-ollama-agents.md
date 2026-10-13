@@ -9,10 +9,16 @@ host is only a bounded inference processor.
 ## Safety checks currently exercised
 
 `DATABASE_URL=… pnpm exec turbo run test:context-integration --filter=@nessie/api`
-includes real-database machine-consent coverage through the global authentication
-hook: same-owner Desktop and executor signatures succeed without browser tokens,
-remain inactive until Save, and replay idempotently. Forged signatures, wrong
-hosts and expired challenges fail; browser preparation still requires a session.
+includes `local-inference-binding-prepare-db.test.ts`, real-database coverage of
+choosing a local model with no step on the computer: the owner prepares a
+`pending` binding (no challenge is issued) and their Save pins it; an
+organisation admin who may edit the agent, or another member binding their own
+agent, gets `OWNER_CUSTODIAN_MISMATCH` on somebody else's computer, and the
+admin's Save of the owner's prepared binding is refused; a model name or
+manifest digest the computer does not report, or an inventory older than a
+minute, gets `MODEL_NOT_LOCAL`. The removed confirmation routes answer 404.
+`local-inference-binding-team-boundary-db.test.ts` keeps preparation inside the
+selected team.
 The native Windows suite verifies that private writes retain the account SID
 as owner and refuse broad DACLs when normalizing an elevated creator's owner.
 `executor/test/local-inference-poll-reservation.test.ts` holds a Windows
@@ -96,9 +102,8 @@ Results on 2026-09-20:
 The direct Desktop bridge uses DPAPI for the current Windows user and native
 Keychain/Secret Service stores on macOS/Linux; it has no plaintext fallback.
 It creates or rotates its key only after an OS-native confirmation, stops on
-Desktop exit, and exposes no general process or fetch command. Its
-consent-display and host-loop requests are machine-signed; webview input cannot
-choose the identity or model being confirmed.
+Desktop exit, and exposes no general process or fetch command. Its host-loop
+requests are machine-signed. Choosing a model asks nothing of Desktop.
 
 ## Transport retention and recovery
 
@@ -157,7 +162,7 @@ pnpm --filter @nessie/worker build
 ```
 
 It must include the reconciled stop-ship matrix: missing provider provenance,
-UOA denied versus unavailable, Save/consent/policy races, host key rotation,
+UOA denied versus unavailable, prepare/Save/policy races, host key rotation,
 remote Ollama markers, endpoint conflict, receipt expiry/replay, malicious tool
 calls, upgrade rollback fencing and a no-op capability smoke. Browser and
 native work must be inspected in headless Playwright; screenshots belong under
@@ -167,8 +172,8 @@ macOS or Linux native support.
 ## Real Ollama boundary
 
 Do not pull, delete, alter configuration, stop, or otherwise mutate a person's
-Ollama installation. A real-device check is read-only and only follows product
-consent: list the selected literal loopback endpoint and make the bounded
+Ollama installation. A real-device check is read-only and only follows the
+owner's own selection: list the selected literal loopback endpoint and make the bounded
 synthetic no-op inference probe.
 
 Run the opt-in product-host smoke with:
@@ -195,8 +200,8 @@ pnpm --filter @nessie/admin test:e2e:local-ollama-agents
 ```
 
 It covers the browser's no-scan doorway and friendly online/offline/unknown
-states, shared Connections/executor host controls, exact model-binding approval
-with Save-only activation, list/detail availability and editable team versus
+states, shared Connections/executor host controls, Save preparing and pinning
+the exact model binding with no approval step, list/detail availability and editable team versus
 inherited locked-person policy. It also checks keyboard reachability at phone
 width. Screenshots are written to `e2e/screenshots/local-ollama-agents/` and
 uploaded by `Browser Suites` as `local-ollama-agents-screenshots`.

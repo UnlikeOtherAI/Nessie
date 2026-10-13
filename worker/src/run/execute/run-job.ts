@@ -193,10 +193,12 @@ const runJobUnderFence = async (
 
     state.terminalOutcome = await executeClaimedRun(deps, payload, context, {
       funding, handoffLocator, deepWaterHandoffGuard: state.deepWaterHandoffGuard, prompt, planContext,
+      trigger: { id: payload.messageId, rootMessageId: message.rootMessageId },
       claimToken: claim.token, resumeState,
       recoverDurableView: claim.priorStatus === 'running' && !resumeState,
       ...(options.signal ? { signal: options.signal } : {}),
       invocations, streamStarted: state.streamStarted, documentStream, executionDeps, thinkingRecorder,
+      steeringRequesterUserId: claim.steeringRequesterUserId,
       onLoopResult: (result) => { state.loopResult = result }, onSetupDone: stageClock.markSetupDone,
     })
   } catch (caughtError) {

@@ -4,7 +4,7 @@ import { FormField } from '../../shared/FormField'
 import { Select } from '../../shared/FormControls'
 import { Section } from '../../shared/PageBody'
 import { useSmsAction } from '../../../facades/sms/hooks'
-import { formErrorMessage } from '../../../facades/forms/form-errors'
+import { smsErrorMessage, type SmsErrorDetail } from '../../../facades/sms/error-message'
 import type { SmsNumber } from '../../../facades/sms/contracts'
 import { SmsError, SmsStatus } from './SmsPage'
 
@@ -28,7 +28,7 @@ export const useNumberSetup = (number: SmsNumber, teams: Team[]) => {
   // Progress follows the request's own promise. A step started from a mount effect would otherwise lose its
   // settled state when a development StrictMode remount detaches the mutation observer.
   const [pending, setPending] = useState<'team' | 'routing' | null>(null)
-  const [error, setError] = useState<string>()
+  const [error, setError] = useState<SmsErrorDetail>()
   const request = useRef(action.mutateAsync)
   request.current = action.mutateAsync
   const busy = pending !== null || Boolean(number.operation && unsettled.includes(number.operation.state))
@@ -36,7 +36,7 @@ export const useNumberSetup = (number: SmsNumber, teams: Team[]) => {
     setPending(step)
     setError(undefined)
     void Promise.resolve().then(() => request.current({ path, body }))
-      .catch((cause: unknown) => setError(formErrorMessage(cause, cause instanceof Error ? cause.message : '')))
+      .catch((cause: unknown) => setError(smsErrorMessage(cause)))
       .finally(() => setPending(null))
   }
   const assign = (teamId: string) => run('team', 'numbers/' + number.id + '/settings',

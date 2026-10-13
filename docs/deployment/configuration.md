@@ -47,6 +47,7 @@ production settings:
 | Max upload size | `NESSIE_MAX_UPLOAD_BYTES` | default `5368709120` (5 GiB); also pins the API multipart limit |
 | Signed-URL downloads | `NESSIE_STORAGE_PUBLIC_ENDPOINT`, `NESSIE_STORAGE_SIGNED_DOWNLOAD_MIN_BYTES` | **Unset on this deployment, deliberately.** Set the first and a download over the second (default 8 MiB) is answered as a `302` to a short-lived signed URL instead of being piped through the API, which is what otherwise pins a multi-GiB transfer to one instance. It is the store's address *as a browser sees it* and is not derived from `NESSIE_STORAGE_ENDPOINT`: MinIO here is `nessie-minio:9000` on a private Docker network with no ingress, so a signed URL naming it would be unreachable. Setting it also asserts the address answers with an `Access-Control-Allow-Origin` covering the admin origin, because the admin follows the redirect from `fetch()`. Unset, every download is proxied exactly as before |
 | Run backstop caps | `NESSIE_RUN_BACKSTOP_MAX_TOKENS`, `NESSIE_RUN_BACKSTOP_MAX_TOOL_CALLS`, `NESSIE_RUN_BACKSTOP_MAX_ITERATIONS`, `NESSIE_RUN_BACKSTOP_MAX_WALLCLOCK_MS`, `NESSIE_RUN_BACKSTOP_MAX_COST_CENTS` | optional positive finite integers; unset dimensions are uncapped by default for ordinary, goal and ticket work. Explicit deployment and agent limits both apply (the tighter value wins). Malformed configured values fail closed. Existing captured roots retain their original limits; stops at configured caps remain graceful |
+| Work idle limit | `NESSIE_WORK_IDLE_LIMIT_MS` | optional positive whole milliseconds; default 1800000 (thirty minutes). A tool call without its own deadline, a streamed model call or a local model's generation ends only after this long with no sign of life, and every sign restarts it. Set it higher for a deployment whose work is slower; there is no lower default. Malformed values fail closed |
 | Cache-read token weight | `NESSIE_CACHE_READ_WEIGHT` | optional; fraction of the input-token price a cache-read token counts for against the run token budget when the org has no pricing rows for the model (default `0.25`). With pricing rows the weight is `cacheReadPerMillion / inputPerMillion` and this value is unused |
 | Run auto-continuations | `NESSIE_RUN_AUTO_CONTINUATIONS` | optional; how many times a non-interactive (trigger/schedule/workflow) run auto-continues from its checkpoint after a cap stop (default `2`) |
 | Delegate cap | `NESSIE_MAX_DELEGATES_PER_RUN` | optional; max `delegate` sub-agent calls per run (default `16`) |
@@ -61,7 +62,9 @@ production settings:
 | Comms Slack signing secret | `NESSIE_COMMS_SLACK_SIGNING_SECRET` | optional (secret); Slack Events API request-signing secret (`v0` HMAC). Slack registers only when all three of the above are set |
 | Comms Google client id | `NESSIE_COMMS_GOOGLE_CLIENT_ID` | optional; Google OAuth client id for the Gmail + Meet connector. Also read by the API OAuth-start |
 | Comms Google client secret | `NESSIE_COMMS_GOOGLE_CLIENT_SECRET` | optional (secret); Google OAuth client secret for the code→token exchange. Google and the `google_meet` call provider are configured only when the id + secret are both set |
-| Comms Google Pub/Sub topic | `NESSIE_COMMS_GOOGLE_PUBSUB_TOPIC` | optional; fully-qualified `projects/<p>/topics/<t>` for Gmail `users.watch` push notifications. Sync still works without it (incremental polling); only real-time watch renewal needs it |
+| Comms Google Pub/Sub topic | `NESSIE_COMMS_GOOGLE_PUBSUB_TOPIC` | optional; fully-qualified `projects/<p>/topics/<t>` for Gmail `users.watch` push notifications. optional events with independent 10-minute recovery polling; configure the authenticated push audience and service account below |
+| Gmail push audience | `NESSIE_COMMS_GOOGLE_PUBSUB_AUDIENCE` | exact authenticated push JWT audience, normally `${NESSIE_API_PUBLIC_URL}/api/comms/webhooks/google`; missing means Gmail push fails closed |
+| Gmail push service account | `NESSIE_COMMS_GOOGLE_PUBSUB_SERVICE_ACCOUNT` | exact dedicated Pub/Sub push service-account email; API validates signed `email` and `email_verified`; never a downloaded key |
 | Comms Microsoft client id | `NESSIE_COMMS_MICROSOFT_CLIENT_ID` | optional; Microsoft Entra OAuth application client id for personal Outlook mail. Enables Microsoft discovery and OAuth start. Register the exact callback `${NESSIE_API_PUBLIC_URL}/api/comms/connections/microsoft/callback` and allow personal or organisational accounts as required. |
 | Comms Microsoft client secret | `NESSIE_COMMS_MICROSOFT_CLIENT_SECRET` | optional (secret) for a confidential web-client registration; omit only when the Entra application is deliberately configured as a PKCE public client. API and worker must receive the same registration values. |
 | Clients: Facebook & Instagram app | `NESSIE_META_APP_ID`, `NESSIE_META_APP_SECRET` (secret), `NESSIE_META_WEBHOOK_VERIFY_TOKEN` (secret) | optional; the three together turn on Facebook Page and Instagram channels in Clients. The secret also verifies Meta's webhook signature. With some but not all three set, the API and the worker log the missing names and the feature stays off. Register the exact redirect `${NESSIE_API_PUBLIC_URL}/api/comms/meta/callback` and the webhook `${NESSIE_API_PUBLIC_URL}/api/comms/webhooks/meta`. See [Facebook and Instagram in Clients](../clients-facebook-instagram.md) |
@@ -131,6 +134,19 @@ worker). Find the id with
 `SELECT id FROM organizations WHERE external_org_id = '<UOA organisation id>'`.
 An invalid value logs one warning and names no operator. The registration
 authority is answered the same way, from the business's registered country.
+
+**Review sweep.** Every ten minutes one worker replica (under the
+`sms-application-review-sweep` lock) asks the provider about up to twenty
+applications still under review (`pending`, `reviewing` or `provisional`, with
+a bundle, not cancelled) that nobody checked in the last ten minutes, oldest
+check first (`sweepSmsApplicationReviews` in `@nessie/team-admin`). Each is the
+same sync as the application page's Check status (`syncSmsApplicationStatus`):
+it records the provider's status, validity and check time and, for anything but
+an approval, fences the application's numbers. One that fails is logged with its
+id and the pass goes on. It runs only where the SMS provider is configured; the
+application page keeps its own once-a-minute check while it is open. A decision it records (approved,
+rejected or expired) puts one alert in the submitter's bell, as Check status and
+the provider's callback do ([user alerts](../standards/user-alerts.md#sms-application-decisions)).
 
 **Business registers.** While a person fills in a number application, the
 admin asks `GET /api/sms/registers/:country/:number` (organisation owners and

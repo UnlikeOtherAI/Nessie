@@ -601,72 +601,86 @@ Run the focused connector and worker regression with `DATABASE_URL` exported:
   any live status — `pending`, `running`, `waiting_approval`,
   `waiting_input` — so a suspended run's Stop is the agent header's; a
   suspended run names no active tool. The
-  press holds "Stopping…" until that surface drops the run, because the flag
-  is read between iterations, after a tool batch settles, and before each of
-  a batch's in-order executor calls is sent (`stopRequested` in
-  `executeToolBatch`; an unsent one answers "Not run: the person stopped this
-  run…"). A call already sent runs to its end, so the wait is at most one
-  executor call's TTL plus margin (130 s for `mcp.call`) or a model or other
-  tool's own timeout. Stop never adds a line to the composer.
+  press holds "Stopping…" until that surface drops the run, which takes about a
+  second: Stop and Pause reach the work in flight (below). Stop never adds
+  a line to the composer.
   `pnpm --filter @nessie/admin test:e2e:run-stop` pins the button, the pending
   state and the request. The organisation-wide activity page and its
   `RunLifecyclePanel` no longer exist,
   so the org-wide active-run list and the restart control have no admin surface
   (the `GET /api/runs/active` and `POST /api/runs/:id/restart` endpoints remain,
   API-only).
-- **A message reaches a working run** (`worker/src/run/execute/run-steering.ts`,
-  `packages/db/src/thread-steering.ts`). In a one-on-one room — the
-  orchestrator's own predicate, `isOneOnOneAgentRoom`: a DM whose only member
-  is the person talking, with exactly one agent — a top-level message the
-  run's requester typed while that agent's run in that thread is `running` is
-  given to that run as a user turn after its next settled tool batch, and the
-  run's one final message answers it; no second run starts for it. The run
-  must be interactive with that person as its live requester, reading and
-  answering the main chat, and not delegated work or a DeepWater hand-off. The
-  waiting row must be provably an ordinary message: interactive, written by
-  the requester with the composer's authorship mark
-  (`isPersonAuthoredMessageMetadata`), top level, not a card's answer, and not
-  a row that drains alone, carries pinned instructions or its own credit cap,
-  a trigger fire or a scheduled to-do. Every condition is structural; the
-  orchestrator decided the message was this agent's when it pended it, and
-  nothing reads it again. Everything else waits and drains exactly as before —
-  a room with another person or another agent, a reply inside a reply thread,
-  another sender's row. The run takes nothing on a pass re-entering a crashed
-  or prepared batch, once it is winding down or owes its no-tools
-  finalisation, or when a stop, cancel or pause check has just ended it; a
-  message it does not take drains into a run of its own, with a budget of its
-  own.
-  - **Taken atomically with the crash checkpoint.** Under the slot's advisory
-    lock, one transaction deletes the waiting rows, writes the run's
-    `run.steered` `TaskEvent` naming the messages, persists the run basis and
-    writes the crash checkpoint whose transcript holds the new turns
-    (`CrashCheckpointWriter.writeWithin`, fenced on `executor_token`). A worker
-    that dies before the commit leaves the rows waiting — taken at a later
-    boundary or drained when the run ends — and one that dies after resumes
-    with the turns in its transcript, so the message is answered once either
-    way. A state too large to checkpoint takes nothing, and a commit whose
-    acknowledgement was lost is decided by the `run.steered` event. The drain
-    never sees a taken row, and `claimThreadRunOrPend` answers `duplicate` for
-    a message the run in flight has taken, so a redelivered decide job cannot
-    pend it again.
-  - **Admitted as a trigger is.** The message's lineage
-    (`admitTriggerMessageLineage`) feeds the run's `ConsumedSourceSink` and is
-    persisted before the checkpoint that holds it; its files, card state and
-    pictures are rendered as the window renders a person's turn; and it enters
-    under its own provenance arm, `steering_message`, which the completion
-    review counts as the person's newest request. A message whose lineage would
-    restrict the run's reply in its room (`roomRestrictionOf`) is not taken.
-  - The 👀 working marker goes on a taken message when the claim commits, and
-    the run's terminal cleanup takes it off with the trigger's. Budgets carry
-    on: a taken message is not a new run, so tokens, tool calls and wall clock
-    keep counting against the run that took it.
-  - **Two doorways, one message.** The conversation's composer names the
-    working agent while such a run is live, and the run's thought-process
-    dialog carries the same composer, bare (editor and Send, no toolbar), at
-    its foot while the run streams — only for the steered agent's main-chat
-    run (`steerableRunAgent`, `admin/.../working-agent-composer.ts`). Both send
-    the same ordinary message; the dialog's has no toolbar extras, so nothing
-    it sends drains alone.
+- **Stop and Pause reach the work in flight** (`worker/src/run/execute/run-control.ts`).
+  One watch per execution reads `cancelRequestedAt` and `pauseRequestedAt` in
+  one query every second while the loop runs and aborts one run-scoped signal
+  with a typed `RunInterruption`; the boundary probes above stay and find the
+  run already stopping, and Stop wins over a Pause pressed as well. Every tool
+  call races that signal (`worker/src/run/tool-call-guard.ts`): an interrupted
+  call answers "Stopped by the person before it finished." or "Paused by the
+  person before it finished; it did not complete — call it again if it is
+  still wanted." — never an error or a timeout — is not counted by the circuit
+  breaker, and ends the executor's own ToolCall row. A result that arrives
+  after the call was cut short is neither recorded in the crash checkpoint nor
+  retained as evidence, so a Pause's checkpoint holds the call as not completed
+  and Continue re-decides it. A call the run has not sent when it stops is never
+  sent (an in-order executor call behind a Stop still answers "Not run: the
+  person stopped this run…"). Every model call of the loop — streamed or not,
+  cloud, Jev or local — listens to the same signal, and the loop turns an
+  interrupted call into the same cancelled or paused exit its boundary checks
+  take, never a failure. The far side is told where it can be: an MCP request's
+  abort sends the protocol's `notifications/cancelled`, a local attempt is
+  withdrawn (`cancelled`, so the host stops generating), a sub-agent stops at
+  its next boundary. The executor protocol has no cancel for a dispatched
+  command, so an executor command runs on to its TTL on the machine while the
+  run is already free; a DeepCRM, DeepWater or first-party (Xero) request is
+  left to its own request timeout the same way. Nothing waits for the far side
+  to acknowledge. A Goal's own pause or amendment raises the same flag, so it
+  ends the old turn's call in flight too. An
+  interrupted call's root reservation closes at exactly what was admitted for
+  it (`confirmed`, never `unknown`, which would refuse all later spending), so
+  the Continue after a Pause can still spend. The watch is disposed when the
+  loop returns, so a paused run's own handover is never cut short.
+- **Idle, never total.** Nothing that is still producing data is cut off by a
+  clock. One limit, `WORK_IDLE_LIMIT_MS` (thirty minutes,
+  `packages/runtime/src/work-idle-limit.ts`; a deployment that needs longer sets
+  `NESSIE_WORK_IDLE_LIMIT_MS`, and there is no lower default), ends a tool call
+  without a deadline of its own, a streamed cloud model call, or a local
+  model's generation only after that long with no sign of life, and every sign
+  restarts it: any streamed delta (text, reasoning, a tool call's arguments), a
+  local host's acceptance and every frame — so the minutes a large model needs
+  for its first token count under the rule, not against it — a watching tool's
+  own update line, a nested call starting or ending, and a sub-agent's model
+  call finishing inside a delegate call (`noteWorkActivity`,
+  `worker/src/run/work-idle.ts`). A tool that surfaces nothing runs from its
+  start. Reaching the limit fails the run with the typed `work_idle` notice,
+  "{{agent}} stopped waiting: {{subject}} showed no sign of life for {{count}}
+  minutes.", naming the tool or the model. A cloud provider's inference
+  request travels on its own transport (`inferenceTransport`,
+  `packages/runtime/src/inference/inference-transport.ts`): undici's fetch on
+  one shared dispatcher whose own clocks — `headersTimeout`, the wait for the
+  response's headers, and `bodyTimeout`, the wait between two of its chunks —
+  are this same limit instead of undici's five minutes, so a non-streamed
+  answer that takes ten minutes to write, or a model that thinks for minutes
+  without streaming, is waited for; a request to a host a person names (a
+  personal DeepSeek key, a subscription lane) passes the same clocks through
+  `safeFetch`'s `dispatcherTimeouts`. A non-streamed call's only clock is that
+  transport's, and Stop and Pause still reach it. Health checks, model lists and
+  embeddings keep undici's defaults.
+- **What keeps its own clock.** A deadline that is a tool's own published
+  contract wins over the idle limit: an executor command's TTL plus margin
+  (130 s for `mcp.call`), the coding-session wait's 10.5 minutes, a connector's
+  own request timeout (an MCP request's 30 s, DeepCRM's and DeepWater's own),
+  Jev's ten-second decision window, and the run's wall-clock backstop and
+  budgets. A local attempt keeps a five-minute pickup deadline, because a
+  computer that never takes the request up is nobody being there, not slowness
+  ([local-ollama-agents.md](local-ollama-agents.md) → "Execution and storage").
+- **A message reaches a working run.** The person a run works for steers it
+  while it works — a chat steer in the run's own exchange, or a thought steer
+  typed into its thought process — and every run reads everything else that
+  arrives in its conversation as context: extended, never replaced. Reach, the
+  three boundaries, the live extension and its watermark, the framing, the
+  claim, the thought log, unread thought steers, the steer route and the two
+  doorways are in [working-run-messages.md](working-run-messages.md).
 - MCP connector management (REST, not JSON-RPC): `api/src/routes/mcp.ts`
 - MDNS/Bonjour — backend advertises `_nessie._tcp` for local network discovery
 

@@ -1,3 +1,5 @@
+import { visitorCountry } from './visitor-country.js'
+
 // Marketing copy only: neither nationality nor an authorization decision.
 const euCountries = new Set([
   'AT', 'BE', 'BG', 'HR', 'CY', 'CZ', 'DK', 'EE', 'FI', 'FR', 'DE', 'GR', 'HU',
@@ -5,8 +7,6 @@ const euCountries = new Set([
 ])
 
 export const homepageRegionForIp = async (ip: string): Promise<'eu' | 'world'> => {
-  // The pinned package includes its database; lookups never send IPs off-server.
-  const { default: geoip } = await import('geoip-country')
-  const country = geoip.lookup(ip)?.country
+  const country = await visitorCountry(ip)
   return country && euCountries.has(country) ? 'eu' : 'world'
 }

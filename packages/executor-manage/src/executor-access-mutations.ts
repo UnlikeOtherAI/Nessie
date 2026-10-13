@@ -20,6 +20,7 @@ import {
 } from './executor-conversation-lease.js'
 import { EXECUTOR_ERROR_CODES, ExecutorError } from './executor-errors.js'
 import { endStandingPoliciesForExecutorInTransaction } from './executor-standing-policy-fences.js'
+import { executorInSelectedTeamWhere } from './executor-team-scope.js'
 
 export type ExecutorMutationClient = PrismaClient | Prisma.TransactionClient
 
@@ -48,7 +49,8 @@ export const requireManagedExecutor = async (
   const actorUserId = requireHumanActor(actorContext)
   const executor = actorUserId
     ? await prisma.executor.findFirst({
-        where: { id: executorId, organizationId: actorContext.tenant.organizationId, removedAt: null },
+        where: { id: executorId, organizationId: actorContext.tenant.organizationId, removedAt: null,
+          AND: [await executorInSelectedTeamWhere(prisma, actorContext.tenant)] },
         select: {
           authorizationRevision: true,
           id: true,

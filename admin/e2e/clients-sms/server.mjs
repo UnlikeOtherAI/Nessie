@@ -53,6 +53,9 @@ export const startSmsMockServer = async ({ port, publicOrigin }) => {
           for (const value of sessions.values()) Object.assign(value, initialSession)
         }
         if (body.failNext) sms.failNext(body.failNext)
+        if (body.takeNumber) sms.takeNumber(body.takeNumber)
+        if (body.hideCheckout) sms.hideCheckout(body.hideCheckout)
+        if (body.regionRequired) sms.requireRegion()
         if (body.operationId && body.acquisitionState) sms.acquisitionEvent(body.operationId, body.acquisitionState)
         if (body.operationId && body.paymentState) sms.paymentEvent(body.operationId, body.paymentState)
         if (body.applicationId && body.status) sms.providerEvent(body.applicationId, body.status)
@@ -100,8 +103,13 @@ export const startSmsMockServer = async ({ port, publicOrigin }) => {
         lastActivityAt: now, todosEnabled: true, createdAt: now, updatedAt: now, channelIds: [],
       }] : [])
       if (path.startsWith('/api/agents/') && path.endsWith('/avatar')) return route.fulfill({ status: 204 })
+      // The organisation's billing region, as the API relays UOA's view (docs/standards/customer-billing.md).
+      if (path === '/api/billing/capability') return json({ canManageBilling: ['owner', 'admin'].includes(session.role),
+        canReadStatement: false, scope: { organisationId: 'sms-review-org', teamId: session.teamId,
+          tokenVersion: 1, userId: 'sms-review-user' } })
+      if (path === '/api/billing/region') return json(sms.billingRegion(req.method, body, session.role))
       if (path.startsWith('/api/sms/')) return json(await sms.handle({
-        path, method: req.method, body, ...session, origin: publicOrigin,
+        path, method: req.method, body, ...session, origin: publicOrigin, query: url.searchParams,
       }))
       if (path === '/api/teams') return json(sms.state.teams.map((team) => ({ ...team,
         projectId: clients.base.ids.mailbox, callProvider: 'jitsi', createdAt: now })))

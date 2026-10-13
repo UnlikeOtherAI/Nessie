@@ -34,17 +34,9 @@ pub fn text(language: &str, key: &str) -> String {
         .unwrap_or_else(|| key.to_owned())
 }
 
-pub fn format(language: &str, key: &str, values: &[(&str, &str)]) -> String {
-    values
-        .iter()
-        .fold(text(language, key), |message, (name, value)| {
-            message.replace(&format!("{{{name}}}"), value)
-        })
-}
-
 #[cfg(test)]
 mod tests {
-    use super::{format, text};
+    use super::text;
 
     #[test]
     fn every_supported_language_has_native_confirmation_copy() {
@@ -60,16 +52,5 @@ mod tests {
             text("unsupported", "prepareTitle"),
             text("en-GB", "prepareTitle")
         );
-    }
-
-    #[test]
-    fn consent_placeholders_keep_the_canonical_display_values() {
-        let message = format(
-            "en-GB",
-            "consentMessage",
-            &[("organization", "Org"), ("account", "Acct")],
-        );
-        assert!(message.contains("Organization reference: Org"));
-        assert!(message.contains("Account reference: Acct"));
     }
 }

@@ -33,7 +33,7 @@ export const budget = (over: Partial<BudgetLimits>): BudgetLimits => ({
   maxWallclockMs: HIGH,
   maxTokens: HIGH,
   maxCostCents: HIGH,
-  toolTimeoutMs: HIGH,
+  toolIdleLimitMs: HIGH,
   ...over,
 })
 

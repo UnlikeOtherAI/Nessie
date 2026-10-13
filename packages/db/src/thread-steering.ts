@@ -1,4 +1,4 @@
-import type { Prisma, PrismaClient } from '@prisma/client'
+import { Prisma, type PrismaClient, type RunSteeringInputDropReason } from '@prisma/client'
 import { AuthorizedActionContextSchema, isPersonAuthoredMessageMetadata } from '@nessie/schemas'
 
 import { acquireThreadRunLock, RUN_STEERED_EVENT, runPrincipalWhere } from './thread-run-claim.js'
@@ -7,22 +7,37 @@ import { purposeDrainsAlone } from './thread-serialization.js'
 // A message that reaches a working run (docs/standards/tech-and-run-budgets.md
 // → "A message reaches a working run").
 //
-// While an (agent, thread) run is in flight every new message for that agent
-// waits as a `RunThreadPendingMessage` and is drained into a follow-up run when
-// the run ends. In a room whose only person is the one the run works for, a
-// waiting message from that person is theirs to add to the work, so the run
-// takes it at its next boundary instead — and the drain must then never answer
-// it again. These are the two halves of that hand-over the database owns: which
-// waiting rows are provably that person's ordinary messages, and the claim that
-// removes them under the slot's lock.
+// A working run takes two kinds of steer from the person it works for. A chat
+// steer is an ordinary message in the run's own exchange — the reply thread it
+// answers in, or the main chat — which waits as a `RunThreadPendingMessage`
+// like any message for a busy (agent, thread) and would otherwise drain into a
+// follow-up run when this one ends. A thought steer is a `RunSteeringInput`
+// typed into the run's own thought process, addressed to that run alone. These
+// are the halves of that hand-over the database owns: which waiting rows are
+// provably that person's, in one arrival order; the claims that take them; and
+// the mark a thought steer gets when its run ends first.
 
 type ThreadSlot = { agentId: string; principalUserId?: string; threadId: string }
+
+/** The run a steer is for, and the one exchange its chat steers come from. */
+export type SteeringSlot = ThreadSlot & {
+  /**
+   * The reply root the run answers under, or null when it answers in the main
+   * chat. A chat steer sits in exactly this exchange: a reply under this root,
+   * or a top-level message when it is null.
+   */
+  exchangeRootMessageId: string | null
+  /** The run's stored `Run.steeringRequesterUserId`: the only person it takes steers from. */
+  requesterUserId: string
+  runId: string
+}
 
 const STEERING_MESSAGE_SELECT = {
   agentId: true,
   basisScopes: { select: { scopeId: true, scopeType: true } },
   channelDecision: true,
   content: true,
+  createdAt: true,
   disclosureSources: { select: { sourceAuthorUserId: true, sourceChannelId: true } },
   metadata: true,
   onBehalfOfUserId: true,
@@ -31,29 +46,42 @@ const STEERING_MESSAGE_SELECT = {
   userId: true,
 } satisfies Prisma.MessageSelect
 
-export type SteeringCandidate = {
+/** A chat message waiting for the run, as the claim takes it (by `seq`). */
+export type ChatSteeringCandidate = {
+  kind: 'chat'
   message: Prisma.MessageGetPayload<{ select: typeof STEERING_MESSAGE_SELECT }>
   messageId: string
   seq: bigint
 }
 
+/** A thought steer waiting for the run: its words and nothing else. */
+export type ThoughtSteeringCandidate = {
+  content: string
+  createdAt: Date
+  inputId: string
+  kind: 'thought'
+}
+
+export type SteeringCandidate = ChatSteeringCandidate | ThoughtSteeringCandidate
+
+const arrivedAt = (candidate: SteeringCandidate): number =>
+  (candidate.kind === 'chat' ? candidate.message.createdAt : candidate.createdAt).getTime()
+
 /**
- * The waiting rows a working run may take: the person it works for wrote them,
- * live, in a composer, at the top level of the conversation — nothing else.
+ * Chat steers the run may take: the person it works for wrote them, live, in a
+ * composer, in the run's own exchange — nothing else.
  *
  * Every condition is structural, and each excludes something that must keep
- * draining on its own: another sender's row; a reply inside a reply thread; a
- * card's answer, whose run executes the pressed button's call; a row that
- * drains alone (a wake, a brief, a mailbox delivery), carries pinned
- * instructions or its own credit cap; a trigger fire or a scheduled to-do; and
- * any message without the composer's authorship mark, which no relayed post,
- * voice hand-off or server-authored row carries. What cannot be proved an
- * ordinary message stays where it is.
+ * draining on its own: another sender's row; a message in another exchange (a
+ * reply in another thread, a top-level message for a threaded run, a reply for
+ * a run answering in the main chat); a card's answer, whose run executes the
+ * pressed button's call; a row that drains alone (a wake, a brief, a mailbox
+ * delivery), carries pinned instructions or its own credit cap; a trigger fire
+ * or a scheduled to-do; and any message without the composer's authorship
+ * mark, which no relayed post, voice hand-off or server-authored row carries.
+ * What cannot be proved an ordinary message stays where it is.
  */
-export const findSteeringCandidates = async (
-  prisma: PrismaClient,
-  input: ThreadSlot & { requesterUserId: string },
-): Promise<SteeringCandidate[]> => {
+const findChatSteers = async (prisma: PrismaClient, input: SteeringSlot): Promise<ChatSteeringCandidate[]> => {
   const rows = await prisma.runThreadPendingMessage.findMany({
     where: {
       agentId: input.agentId,
@@ -69,7 +97,7 @@ export const findSteeringCandidates = async (
         agentCardResponses: { none: {} },
         deletedAt: null,
         role: 'user',
-        rootMessageId: null,
+        rootMessageId: input.exchangeRootMessageId,
         userId: input.requesterUserId,
       },
     },
@@ -90,12 +118,38 @@ export const findSteeringCandidates = async (
       && actorContext.data.actor.actorId === input.requesterUserId
       && !purposeDrainsAlone(actorContext.data.actionContext.purpose)
       && isPersonAuthoredMessageMetadata(row.message.metadata)
-    return ordinary ? [{ message: row.message, messageId: row.messageId, seq: row.seq }] : []
+    return ordinary ? [{ kind: 'chat' as const, message: row.message, messageId: row.messageId, seq: row.seq }] : []
   })
 }
 
 /**
- * Take waiting rows for a working run, inside the caller's transaction, so
+ * Everything the run may take now, chat and thought steers in one arrival
+ * order. A thought steer is this run's own input from its requester that has
+ * been neither read nor dropped; it has no exchange, because it was addressed
+ * to the run itself.
+ */
+export const findSteeringCandidates = async (
+  prisma: PrismaClient,
+  input: SteeringSlot,
+): Promise<SteeringCandidate[]> => {
+  const [chat, inputs] = await Promise.all([
+    findChatSteers(prisma, input),
+    prisma.runSteeringInput.findMany({
+      where: { droppedAt: null, runId: input.runId, takenAt: null, userId: input.requesterUserId },
+      orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
+      select: { content: true, createdAt: true, id: true },
+    }),
+  ])
+  const thoughts = inputs.map((row): ThoughtSteeringCandidate => ({
+    content: row.content, createdAt: row.createdAt, inputId: row.id, kind: 'thought',
+  }))
+  // Each list is already in order; the sort is stable, so a chat steer stays
+  // ahead of a thought steer written in the same millisecond.
+  return [...chat, ...thoughts].sort((left, right) => arrivedAt(left) - arrivedAt(right))
+}
+
+/**
+ * Take waiting chat rows for a working run, inside the caller's transaction, so
  * whatever the run writes beside the claim — the transcript the messages now
  * belong to — commits with the delete or not at all.
  *
@@ -132,6 +186,57 @@ export const claimSteeringMessages = async (
   })
   return waiting
 }
+
+/**
+ * Take this run's thought steers, inside the caller's transaction: stamp
+ * `taken_at` on those still waiting and answer their ids. One guarded
+ * statement, so the end-of-run mark (`dropWaitingSteeringInputs`) or a second
+ * executor cannot also take or drop one — under Postgres's row locks whichever
+ * writes second re-reads the row and finds it no longer waiting. The caller
+ * names the chunk each became (`recordSteeringInputChunk`) before it commits.
+ */
+export const claimSteeringInputs = async (
+  tx: Prisma.TransactionClient,
+  input: { inputIds: readonly string[]; runId: string },
+): Promise<string[]> => {
+  if (input.inputIds.length === 0) return []
+  const rows = await tx.$queryRaw<Array<{ id: string }>>(Prisma.sql`
+    UPDATE run_steering_inputs
+    SET taken_at = now()
+    WHERE run_id = ${input.runId}::uuid
+      AND id IN (${Prisma.join(input.inputIds.map((id) => Prisma.sql`${id}::uuid`))})
+      AND taken_at IS NULL
+      AND dropped_at IS NULL
+    RETURNING id::text AS id
+  `)
+  return rows.map((row) => row.id)
+}
+
+/** The `message` chunk a taken thought steer was read as (`run_thinking_chunks.id`). */
+export const recordSteeringInputChunk = async (
+  tx: Prisma.TransactionClient,
+  input: { chunkId: bigint; inputId: string },
+): Promise<void> => {
+  await tx.runSteeringInput.update({ where: { id: input.inputId }, data: { chunkId: input.chunkId } })
+}
+
+/**
+ * The run ended before it read these: every thought steer still waiting is
+ * marked dropped, with why, and nothing is deleted — the row is the record the
+ * thought process shows its author. Guarded like the claim, so a steer taken
+ * at the run's last boundary keeps `taken_at` and never gets both outcomes.
+ */
+export const dropWaitingSteeringInputs = async (
+  prisma: PrismaClient | Prisma.TransactionClient,
+  input: { reason: RunSteeringInputDropReason; runId: string },
+): Promise<number> =>
+  prisma.$executeRaw(Prisma.sql`
+    UPDATE run_steering_inputs
+    SET dropped_at = now(), drop_reason = ${input.reason}::"RunSteeringInputDropReason"
+    WHERE run_id = ${input.runId}::uuid
+      AND taken_at IS NULL
+      AND dropped_at IS NULL
+  `)
 
 /** Every message a run took mid-run, so its end can take their working markers off. */
 export const steeredMessageIdsOfRun = async (

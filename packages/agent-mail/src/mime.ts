@@ -143,6 +143,8 @@ export type OutboundEmail = {
   inReplyTo?: string | null
   references?: string[]
   attachments?: OutboundAttachment[]
+  /** RFC 3834 loop protection for an explicitly configured automatic responder. */
+  autoSubmitted?: 'auto-replied'
 }
 
 const encodeHeaderValue = (value: string): string => {
@@ -210,6 +212,7 @@ export const buildOutboundMime = (email: OutboundEmail): string => {
   headers.push(`Subject: ${encodeHeaderValue(email.subject)}`)
   headers.push(`Message-ID: <${messageId}>`)
   headers.push(`Date: ${new Date().toUTCString()}`)
+  if (email.autoSubmitted === 'auto-replied') headers.push('Auto-Submitted: auto-replied')
   headers.push('MIME-Version: 1.0')
   if (inReplyTo) headers.push(`In-Reply-To: <${inReplyTo}>`)
   if (references.length) {

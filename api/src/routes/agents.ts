@@ -90,7 +90,7 @@ const validateAgentAvatarAttachment = async (input: {
   })
   if (
     !attachment
-    || !isRelinkableAttachment(attachment)
+    || !(await isRelinkableAttachment(input.deps.prisma, attachment))
     || !(await canAccessAttachment(input.deps.prisma, attachment, {
       organizationId: input.actorContext.tenant.organizationId,
       teamId: selectedTeamIdOf(input.actorContext.tenant),

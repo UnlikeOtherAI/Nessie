@@ -158,7 +158,6 @@ const PickerScenario = () => {
         disabled={false}
         loading={false}
         model={selected?.model ?? ''}
-        onLocalBindingChange={() => undefined}
         onSelect={setSelected}
         options={pickerOptions}
         provider={selected?.provider ?? ''}
