@@ -161,3 +161,11 @@ cache-only mode. The model-discovery focused gate covers cache misses, expiry,
 changed credential epochs and deactivated ownership without discovery or secrets.
 Ordinary subscription discovery behavior and deployment/default choices remain
 on the normal catalogue. New evidence is awaiting central execution.
+
+The headless agent-setup journey accepts `--personal-only`: at 1280 and 390 px
+it uses the actual New agent form with the ordinary catalogue unavailable,
+selects ChatGPT by keyboard, switches to team and back, and asserts one private
+creation request with the exact observed source and no paid model fields.
+The canonical reducer's draft-restore/save-settles UI cases accompany the
+state/catalogue dependency refactor. Execution evidence is recorded after the
+checks run; these fixtures do not claim an installed native sign-in passed.

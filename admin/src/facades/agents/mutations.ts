@@ -22,6 +22,7 @@ export const useCreateAgent = () => {
       avatarAttachmentId?: string
       effort?: AgentEffort
       contextStrategy?: 'standard' | 'agent_managed'
+      executorModelSelection?: { hostId: string; modelName: string; manifestDigest: string }
       model?: string
       /**
        * Which linked personal subscription a `subscription/<key>` model spends.

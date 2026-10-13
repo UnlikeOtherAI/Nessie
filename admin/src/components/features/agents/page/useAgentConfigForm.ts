@@ -13,14 +13,14 @@ import { useAssignAgentModelFunding } from '../../../../facades/agents/model-fun
 import { usePrepareLocalInferenceBinding } from '../../../../facades/local-inference/hooks'
 import type { AgentModelOption, AgentRecord } from '../../../../lib/api-client'
 import {
-  findModelOption, modelOptionSource, modelOptionUsesExecutor, modelSelectionUpdate,
+  findModelOption, modelOptionKey, modelOptionSource, modelOptionUsesExecutor, modelSelectionUpdate,
 } from '../designer/model-options'
 import { isSharedDefaultChoice, modelFundingOptions } from '../designer/model-funding-options'
 import { choosableModelOptions } from '../designer/model-picker-rows'
 import { capabilityOptions } from '../setup/capability-options'
 import { modelCatalogErrorWords } from './model-catalog-error'
 import { saveBlockedReason } from '../designer/save-readiness'
-import { useAgentDesigner } from '../designer/useAgentDesigner'
+import { useAgentDesignerBindings, useAgentDesignerState } from '../designer/useAgentDesigner'
 
 /** The two canonical documents the form edits as its instructions and manner. */
 export type AgentCoreDocument = { markdown: string; role: 'identity' | 'working_rules' }
@@ -83,39 +83,6 @@ export const useAgentConfigForm = ({
   // A new agent's tools are part of this form; an edit keeps the catalogue so
   // the assistant is told the policy the agent actually has.
   const toolCatalog = useDesignerToolCatalog(isOrganizationAdmin)
-  const modelOptionsQuery = useAgentModelOptions(agent?.id)
-  const allModelOptions = modelOptionsQuery.data
-  // A local binding names an existing agent, so a new agent starts on an
-  // ordinary model and its Model field becomes the local doorway later.
-  const modelOptions = useMemo<AgentModelOption[]>(
-    () => (modelOnly
-      ? modelFundingOptions(allModelOptions ?? [], agent, funding)
-      : isEdit
-      ? allModelOptions ?? []
-      : (allModelOptions ?? []).filter((option) => !modelOptionUsesExecutor(option))),
-    [allModelOptions, isEdit, modelOnly, agent, funding],
-  )
-  // The organisation's simple choices, when they are on. They only shape what
-  // is offered and how it is named — availability stays the one authorization
-  // — so a read that failed lists every model rather than blocking the picker.
-  const tiersQuery = useEffectiveModelTiers(agent?.id)
-  const modelTiers = !modelOnly && tiersQuery.data?.enabled ? tiersQuery.data.tiers : null
-  // The organisation's purpose profiles, offered by name beside the models.
-  // Like the choices they only name what is already available, so a read
-  // that failed lists the models without them.
-  const modelProfiles = useOfferedModelProfiles().data ?? null
-  const choosableModels = useMemo(
-    () => choosableModelOptions(modelOptions, modelTiers, modelProfiles),
-    [modelOptions, modelProfiles, modelTiers],
-  )
-  // The levels in force whether or not the picker is restricted to them: what
-  // Simple setup offers, as the choices this person may actually make here.
-  const modelLadder = modelOnly ? undefined : tiersQuery.data?.ladder
-  const capabilityChoices = useMemo(
-    () => capabilityOptions(modelLadder ?? [], modelOptions),
-    [modelLadder, modelOptions],
-  )
-
   const initialState = useMemo<Partial<AgentFormState> | undefined>(() => {
     if (!agent) return initialVisibility ? { visibility: initialVisibility } : undefined
     return {
@@ -142,10 +109,53 @@ export const useAgentConfigForm = ({
     }
   }, [agent, coreDocuments, initialVisibility, modelOnly, funding])
 
-  // The assistant is shown, and may set, only what the picker offers.
-  const { actions, clearDraft, markSaved, state } = useAgentDesigner(
-    initialState, choosableModels, agent?.id, toolCatalog.options,
+  const designerState = useAgentDesignerState(initialState, agent?.id)
+  const privateCreate = !agent && designerState.state.visibility === 'private'
+  const modelOptionsQuery = useAgentModelOptions(agent?.id)
+  // Owner-private sources arrive independently: Ledger failure or latency must
+  // not block free creation. The ordinary catalogue still offers other keys.
+  const privateModelsQuery = useAgentModelOptions(undefined, { enabled: privateCreate, privateCreate: true })
+  const allModelOptions = useMemo(() => {
+    const ordinary = modelOptionsQuery.data ?? []
+    if (!privateCreate) return ordinary
+    const owned = privateModelsQuery.data ?? []
+    const keys = new Set(owned.map(modelOptionKey))
+    return [...owned, ...ordinary.filter(option => !keys.has(modelOptionKey(option)))]
+  }, [modelOptionsQuery.data, privateCreate, privateModelsQuery.data])
+  const modelOptions = useMemo<AgentModelOption[]>(
+    () => (modelOnly
+      ? modelFundingOptions(allModelOptions ?? [], agent, funding)
+      : isEdit
+      ? allModelOptions ?? []
+      : privateCreate ? allModelOptions : allModelOptions.filter((option) => !modelOptionUsesExecutor(option))),
+    [allModelOptions, isEdit, modelOnly, agent, funding, privateCreate],
   )
+  // The organisation's simple choices, when they are on. They only shape what
+  // is offered and how it is named — availability stays the one authorization
+  // — so a read that failed lists every model rather than blocking the picker.
+  const tiersQuery = useEffectiveModelTiers(agent?.id)
+  const modelTiers = !modelOnly && tiersQuery.data?.enabled ? tiersQuery.data.tiers : null
+  // The organisation's purpose profiles, offered by name beside the models.
+  // Like the choices they only name what is already available, so a read
+  // that failed lists the models without them.
+  const modelProfiles = useOfferedModelProfiles().data ?? null
+  const choosableModels = useMemo(
+    () => choosableModelOptions(modelOptions, modelTiers, modelProfiles),
+    [modelOptions, modelProfiles, modelTiers],
+  )
+  // The levels in force whether or not the picker is restricted to them: what
+  // Simple setup offers, as the choices this person may actually make here.
+  const modelLadder = modelOnly ? undefined : tiersQuery.data?.ladder
+  const capabilityChoices = useMemo(
+    () => capabilityOptions(modelLadder ?? [], modelOptions),
+    [modelLadder, modelOptions],
+  )
+
+  // The assistant writes into the same state, using only the picker's offer.
+  const { actions, clearDraft, markSaved, state } = useAgentDesignerBindings(
+    designerState, choosableModels, toolCatalog.options,
+  )
+
   const [avatarAttachmentId, setAvatarAttachmentId] = useState<string | undefined>()
   // The binding the stored agent runs on, while its local model stays selected.
   // A newly selected local model has none until Save prepares one.
@@ -200,9 +210,7 @@ export const useAgentConfigForm = ({
     state.localManifestDigest,
   )
   const localSelection = Boolean(selectedModel && modelOptionUsesExecutor(selectedModel))
-  const blocker = localSelection && !agent
-    ? i18n.t('localInference.binding.createWithHostedModel', { ns: 'settingsConnections' })
-    : saveBlockedReason({
+  const blocker = saveBlockedReason({
       action: isEdit ? 'save' : 'create',
       hasModel: Boolean(selectedModel),
       hasName: Boolean(state.name.trim()),
@@ -212,9 +220,13 @@ export const useAgentConfigForm = ({
     : isEdit ? differs(state, initialState ?? {}) : true
   const canSave = blocker === null && !isSaving && isDirty
     && (!modelOnly || (Boolean(funding) && !selectedModel?.selectionDisabled))
+  const catalogueError = privateCreate ? privateModelsQuery.isError && modelOptionsQuery.isError
+    : modelOptionsQuery.isError
   const modelOptionsError = modelOnly && !funding
     ? i18n.t('funding.failed', { ns: 'settingsConnections' })
-    : modelOptionsQuery.isError ? modelCatalogErrorWords(modelOptionsQuery.error) : undefined
+    : catalogueError && modelOptions.length === 0 ? modelCatalogErrorWords(
+      privateCreate ? privateModelsQuery.error : modelOptionsQuery.error,
+    ) : undefined
 
   const onModelSelect = useCallback((option: AgentModelOption) => {
     if (option.selectionDisabled) return
@@ -288,14 +300,19 @@ export const useAgentConfigForm = ({
         return saved
       }
       const toolPolicy = buildToolPolicy(toolCatalog.options, state.tools)
+      if (localSelection && (!privateCreate || !selectedModel.localInferenceHostId
+        || !selectedModel.localManifestDigest)) return null
+      const modelSelection = localSelection ? {
+        executorModelSelection: { hostId: selectedModel.localInferenceHostId!,
+          modelName: selectedModel.model, manifestDigest: selectedModel.localManifestDigest! },
+      } : { model: state.model || undefined, modelSubscriptionId: selectedModel.modelSubscriptionId ?? null,
+        provider: state.provider || undefined }
       const created = await createAgent.mutateAsync({
         avatarAttachmentId,
         effort: state.effort,
         contextStrategy: state.contextStrategy,
-        model: state.model || undefined,
-        modelSubscriptionId: selectedModel.modelSubscriptionId ?? null,
+        ...modelSelection,
         name: state.name.trim(),
-        provider: state.provider || undefined,
         role: state.role.trim() || 'assistant',
         speakingStyle: state.speakingStyle.trim() || null,
         systemPrompt: state.systemPrompt.trim() || undefined,
@@ -340,7 +357,8 @@ export const useAgentConfigForm = ({
     modelTiers,
     /** The organisation's offered purpose profiles, for the picker's own section. */
     modelProfiles,
-    modelsLoading: modelOptionsQuery.isLoading,
+    modelsLoading: modelOptions.length === 0 && (privateCreate
+      ? privateModelsQuery.isLoading : modelOptionsQuery.isLoading),
     /** Whether any scope has set levels at all, usable here or not. */
     hasModelLadder: (modelLadder?.length ?? 0) > 0,
     /** The levels have been read (or the read failed): what to draw is known. */

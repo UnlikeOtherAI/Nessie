@@ -472,7 +472,6 @@
       "disconnectTitle": "Odpojit místní modely?"
     },
     "binding": {
-      "createWithHostedModel": "Nejprve tohoto agenta vytvořte s hostovaným modelem. Poté znovu otevřete jeho sekci Model a vyberte model na vlastním počítači.",
       "modelUnavailable": "Tento místní model už není dostupný. Obnovte Připojené účty a vyberte ho znovu."
     }
   },

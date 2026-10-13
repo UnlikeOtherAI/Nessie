@@ -472,7 +472,6 @@
       "disconnectTitle": "Déconnecter les modèles locaux ?"
     },
     "binding": {
-      "createWithHostedModel": "Créez d’abord cet agent avec un modèle hébergé. Rouvrez ensuite sa section Modèle pour choisir un modèle sur votre ordinateur.",
       "modelUnavailable": "Ce modèle local n’est plus disponible. Actualisez Comptes connectés, puis choisissez-le de nouveau."
     }
   },

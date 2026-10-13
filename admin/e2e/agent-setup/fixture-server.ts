@@ -1,6 +1,7 @@
 import type { ApiClient } from '@nessie/client-core'
 import type { AgentModelFundingSchema } from '@nessie/schemas'
 import type { z } from 'zod'
+import { personalHost, personalModel } from './personal-model'
 
 import {
   AGENT_ID,
@@ -75,7 +76,12 @@ const me = () => ({
 const get = async (path: string): Promise<unknown> => {
   const url = new URL(path, location.origin)
   switch (url.pathname) {
-    case '/api/agents/models': return [...modelOptions(levels), ...(state.funding.current ? [state.funding.current] : [])]
+    case '/api/agents/models':
+      if (url.searchParams.get('scope') === 'private_create') return params.get('personal') ? [personalModel] : []
+      if (params.get('catalogue') === 'unavailable') throw new Error('The ordinary model catalogue is unavailable.')
+      return [...modelOptions(levels), ...(state.funding.current ? [state.funding.current] : [])]
+    case '/api/local-inference/hosts': return { hosts: params.get('personal') ? [personalHost] : [], meta: { total: 1 } }
+    case '/api/inference/routing-profiles/offered': return []
     case `/api/agents/${AGENT_ID}/model-funding`: return state.funding
     case '/api/inference/model-tiers': return effectiveTiers(levels)
     case '/api/inference/model-tiers/installation': return state.installation

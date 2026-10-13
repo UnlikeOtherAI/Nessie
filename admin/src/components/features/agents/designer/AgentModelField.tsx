@@ -78,7 +78,7 @@ const SelectionDetail = ({ profiles, selected, tiers }: {
 
 /** The one model chooser used by the Model section for every agent surface. */
 export const AgentModelField = ({
-  agentId, disabled, error, loading, model, onSelect, options, profiles = null, provider,
+  disabled, error, loading, model, onSelect, options, profiles = null, provider,
   selected, streaming, tiers = null,
 }: AgentModelFieldProps) => {
   const { t } = useTranslation('agents')
@@ -102,7 +102,7 @@ export const AgentModelField = ({
       {unavailable ? <ModelUnavailableNotice model={model} /> : null}
       {selected ? <SelectionDetail profiles={profiles} selected={selected} tiers={tiers} /> : null}
       {selected && modelOptionUsesExecutor(selected)
-        ? <LocalModelNotice agentId={agentId} option={selected} /> : null}
+        ? <LocalModelNotice option={selected} /> : null}
       {selected?.source !== 'personal_plan' ? <p className="form-field-help text-xs leading-5 text-[color:var(--tx3)]">
         {t('overhaul.localIntro')}{' '}
         <Link className="underline" to="/settings/accounts?tab=ai">{t('overhaul.connectedAccounts')}</Link>
