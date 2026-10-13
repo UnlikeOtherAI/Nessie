@@ -70,7 +70,7 @@ try {
       await page.reload({ waitUntil: 'domcontentloaded' })
       await select.waitFor()
       assert.equal(await select.inputValue(), 'lead')
-      assert.equal(await select.locator('option:checked').textContent(), 'Trial')
+      assert.equal(await select.locator('option:checked').textContent(), 'Lifecycle stage: Trial')
       if (width === 1280) {
         const menu = page.getByRole('navigation', { name: 'Clients', exact: true })
         assert.equal(await menu.getByRole('button', { name: 'Lifecycle', exact: true }).count(), 0)

@@ -221,7 +221,7 @@ export const CommsContactsPage = () => {
             ...row, value: row.key,
           }))} onChange={(value) => update({ stage: value || null, team: stages.teamId })}
             schema={lifecycleSchema.data?.teamId === stages.teamId ? lifecycleSchema.data : undefined}
-            value={stage} /> : null}
+            value={stage} variant="filter" /> : null}
           {view === 'all' && !stage ? (
             <Select
               aria-label={t('contacts.sort.label')}
