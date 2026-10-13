@@ -255,6 +255,8 @@ test('the approval context carries no addresses — only the conversation and sc
   const extra = (decision?.contextExtra ?? {}) as Record<string, unknown>
   assert.deepEqual(Object.keys(extra).sort(), ['emailConversationId', 'externalDisclosureSources'])
   assert.deepEqual(extra.externalDisclosureSources, ['user:space-private'])
+  assert.match(decision?.reason ?? '', /information the recipient cannot access/)
+  assert.doesNotMatch(decision?.reason ?? '', /space-private|user:/)
   assert.equal(
     JSON.stringify(extra).includes('@'),
     false,

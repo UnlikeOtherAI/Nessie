@@ -158,8 +158,12 @@ preview endpoint. Its bounded attachment selection is read through the ordinary
 selected-team file ACL and compared against frozen names, types and byte hashes.
 A missing, removed, unreadable or changed file makes the complete preview
 unavailable; the form cannot approve an incomplete email. Preview and Download
-reuse the existing authorized attachment viewer. Cancellation uses the existing terminal tool-approval rejection
-path, with no continuation or fresh inference. Focused processing/external gates
-cover legacy-policy approval, zero unapproved outbound rows, provider refusal and
+reuse the existing authorized attachment viewer. Cancellation uses the existing
+terminal tool-approval rejection path, with no continuation or fresh inference.
+Pending and cancelled/expired review messages use the existing versioned
+localized notice envelope. They name the email and the human decision, never
+tool identifiers or internal disclosure-scope IDs.
+
+Focused processing/external gates cover legacy-policy approval, zero unapproved outbound rows, provider refusal and
 reviewed replay. The local-only agent-email browser journey covers the canonical
 form at desktop and phone widths.
