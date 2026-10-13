@@ -75,6 +75,9 @@ export const reconcilePersonalInferenceAttemptInterruption = async (
   const source = ExecutorInferenceSourceSchema.safeParse(attempt.inferenceSource)
   if (!source.success || source.data.kind !== 'chatgpt') return false
   if (attempt.acceptedAt === null) {
+    // A repeated closed/unused reconciliation cannot lock a reused transport slot again.
+    if (await readRootInferenceReservationState(tx, identity.rootReservationRunId,
+      identity.rootReservationInvocationId) === 'unused') return false
     // Closing the dispatch/lease authority under the same locks as accept makes nondispatch irrevocable.
     // The personal host awaits durable acceptance ACK before invoking any provider request.
     const closed = await tx.localInferenceAttempt.updateMany({ where: { id: attempt.id, acceptedAt: null,
