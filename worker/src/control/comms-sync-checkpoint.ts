@@ -3,7 +3,11 @@ import type { SyncCursorExpiredError } from '@nessie/comms-connect'
 
 export type SyncPhase = 'history' | 'incremental'
 type SyncJob = Prisma.CommsSyncJobGetPayload<object>
-type SyncConnection = { provider: CommsProvider; lastSuccessfulSyncAt: Date | null; initialSyncCompletedAt: Date | null }
+type SyncConnection = {
+  provider: CommsProvider
+  lastSuccessfulSyncAt: Date | null
+  initialSyncCompletedAt: Date | null
+}
 
 const nativeMail = (provider: CommsProvider): boolean => provider === 'google' || provider === 'microsoft'
 
@@ -100,9 +104,11 @@ export const getOrCreateSyncJob = async (
       where: { ...scope, phase: 'history', status: 'completed' },
       orderBy: [{ updatedAt: 'desc' }, { createdAt: 'desc' }],
     }) : null
+  const baselineCursor = monitor
+    ? monitoringCursor(params.connection.provider, baseline?.cursor ?? null) : baseline?.cursor
   const job = await prisma.commsSyncJob.create({ data: {
     ...scope, phase: params.phase, status: 'running',
-    cursor: latest?.cursor ?? (monitor ? monitoringCursor(params.connection.provider, baseline?.cursor ?? null) : baseline?.cursor)
+    cursor: latest?.cursor ?? baselineCursor
       ?? (watch?.clientState ? JSON.stringify({ historyId: watch.clientState }) : null),
     oldestImportedAt: latest?.oldestImportedAt ?? null, newestImportedAt: latest?.newestImportedAt ?? null,
   } })
