@@ -17,7 +17,7 @@ const admin = await startAdmin()
 const browser = await chromium.launch({ headless: true, executablePath: process.env.CHROMIUM_PATH || undefined })
 try {
   await warmAdmin(browser, '/comms')
-  for (const [width, height] of [[320, 844], [820, 1180], [1280, 800]]) {
+  for (const [width, height] of [[320, 844], [390, 844], [820, 1180], [1280, 800]]) {
     const { context, page } = await createCommsPage(browser, createCommsFixtures(), width, height)
     const errors = []
     page.on('pageerror', (error) => errors.push(String(error)))
