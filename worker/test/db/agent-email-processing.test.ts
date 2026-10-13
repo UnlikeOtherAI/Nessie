@@ -1,6 +1,9 @@
 import assert from 'node:assert/strict'
-import { Prisma, PrismaClient } from '@prisma/client'
+import { Prisma, PrismaClient, type Attachment } from '@prisma/client'
 import { agentMailSourceHash, searchAgentMailboxMessages } from '@nessie/runtime'
+import { canAccessEmailAttachment } from '@nessie/dashboard'
+import { admitAttachmentRead, type AttachmentReadContext } from '../../src/run/pa-tools/attachment-read-access.js'
+import { createConsumedSourceSink } from '../../src/run/execute/disclosure-basis.js'
 import { EMBEDDING_DIMENSIONS } from '@nessie/schemas'
 import { authorizeEmailSourceReceipt } from '../../src/run/execute/email-source-receipt.js'
 import { buildInboundEmailActorContext } from '../../src/control/agent-email/actor.js'
@@ -380,5 +383,51 @@ runDatabaseTest('large mail resumes bounded embedding batches and its last text 
       viewer: { organizationId: seed.org.id, teamId: seed.team.id, userId: seed.user.id }, query: 'endmarkerzebra' })
     assert.equal(matches[0]?.messageId, source.id)
     assert.match(matches[0]?.snippet ?? '', /endmarkerzebra/)
+  } finally { await cleanupProcessingSeed(prisma, seed); await prisma.$disconnect() }
+})
+
+runDatabaseTest('mail attachment reads stamp exact sources and refuse Spam or retention tombstones', async () => {
+  const prisma = new PrismaClient()
+  const seed = await seedProcessingMailbox(prisma)
+  try {
+    await processInboundReceipt(processingDeps(prisma, seed), receipt(seed))
+    const source = await prisma.emailMessage.findFirstOrThrow({ where: { mailboxId: seed.mailbox.id } })
+    const sink = createConsumedSourceSink()
+    const context = { prisma, consumedSources: sink,
+      channel: { id: seed.channel.id, organizationId: seed.org.id, owningTeamId: seed.team.id },
+      actorContext: buildInboundEmailActorContext({ agentId: seed.agent.id, channelId: seed.channel.id,
+        organizationId: seed.org.id, teamId: seed.team.id, authorizerUserId: seed.user.id }),
+    } as unknown as AttachmentReadContext
+    const attachment = { id: source.id, emailMessageId: source.id,
+      organizationId: seed.org.id } as Attachment
+    const viewer = { emailMessageId: source.id, organizationId: seed.org.id,
+      teamId: seed.team.id, userId: seed.user.id }
+    await admitAttachmentRead(context, attachment)
+    assert.ok(sink.admittedVersions?.().some((row) => row.kind === 'email_message' && row.id === source.id))
+    await moveMailboxMessage(prisma, { mailboxId: seed.mailbox.id, messageId: source.id, folder: 'spam' })
+    assert.equal(await canAccessEmailAttachment(prisma, viewer), true, 'the entitled human may inspect Spam')
+    await assert.rejects(admitAttachmentRead(context, attachment), /Attachment not found/)
+    await prisma.emailMessage.update({ where: { id: source.id }, data: { deletedAt: new Date() } })
+    assert.equal(await canAccessEmailAttachment(prisma, viewer), false)
+    await assert.rejects(admitAttachmentRead(context, attachment), /Attachment not found/)
+  } finally { await cleanupProcessingSeed(prisma, seed); await prisma.$disconnect() }
+})
+
+runDatabaseTest('restoring an oversized Spam placeholder makes no model calls', async () => {
+  const prisma = new PrismaClient()
+  const seed = await seedProcessingMailbox(prisma)
+  try {
+    const deps = processingDeps(prisma, seed)
+    deps.transport.headInboundObject = async () => ({ contentLength: deps.config.maxInboundBytes + 1 })
+    deps.modelClient.embedMany = async () => { throw new Error('placeholder must not embed') }
+    deps.decisionClient!.evaluate = async () => { throw new Error('placeholder must not reach Jev') }
+    const incoming = receipt(seed); incoming.verdicts.spam = 'FAIL'
+    await processInboundReceipt(deps, incoming)
+    const source = await prisma.emailMessage.findFirstOrThrow({ where: { mailboxId: seed.mailbox.id } })
+    await moveMailboxMessage(prisma, { mailboxId: seed.mailbox.id, messageId: source.id, folder: 'inbox' })
+    assert.equal(await sweepEmailProcessing(deps), 0)
+    const state = await prisma.emailMessageProcessing.findUniqueOrThrow({ where: { messageId: source.id } })
+    assert.equal(state.indexState, 'skipped')
+    assert.equal(state.admissionState, 'skipped')
   } finally { await cleanupProcessingSeed(prisma, seed); await prisma.$disconnect() }
 })
