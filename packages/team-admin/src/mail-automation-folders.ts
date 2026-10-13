@@ -1,11 +1,12 @@
 import { resolveConnector } from '@nessie/comms-connect'
 import { listMailboxFolders } from '@nessie/agent-mail'
-import { loadCommsSyncCredential, mailboxDialOptions, mailboxEndpointsFor } from '@nessie/team-admin'
-import type { RouteDeps } from '../../routes/types.js'
+import { loadCommsSyncCredential } from './comms-credential-coordinator.js'
+import { mailboxDialOptions, mailboxEndpointsFor } from './mailbox-connection-endpoints.js'
+import type { MailAutomationDependencies } from './mail-automation-settings.js'
 
 /** Read provider-owned folder identities; neither credentials nor mail content leave this service. */
 export const readMailAutomationFolders = async (
-  deps: RouteDeps, target: { id: string; kind: 'mailbox' | 'comms' },
+  deps: MailAutomationDependencies, target: { id: string; kind: 'mailbox' | 'comms' },
 ): Promise<Array<{ id: string; name: string; excluded: boolean }>> => {
   if (target.kind === 'mailbox') {
     const connection = await deps.prisma.mailboxConnection.findUniqueOrThrow({ where: { id: target.id } })

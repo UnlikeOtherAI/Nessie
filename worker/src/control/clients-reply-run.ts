@@ -3,7 +3,7 @@ import {
   AuthorizedActionContextSchema,
   CLIENTS_AGENT_REPLY_CAPS,
   CLIENTS_REPLY_PURPOSE,
-  resolveMailAutomationAction,
+  mailAutomationTeamSettings, resolveMailAutomationAction,
   withActionContext,
   type CommsAgentWakeJobPayload,
 } from '@nessie/schemas'
@@ -137,7 +137,8 @@ export const queueClientsReplyRun = async (
   if (endpoint.provider === 'email') {
     const action = resolveMailAutomationAction(endpoint.mailboxConnection?.mailAutomationSettings,
       endpoint.teamId, [stream.providerFolderId ?? 'INBOX'], { automationExcluded: stream.mailAutomationExcluded })
-    if (action === 'none' || (action !== 'inherit' && action !== responder.agentId)) return skipped('automation_disabled')
+    if (action === 'none' || mailAutomationTeamSettings(endpoint.mailboxConnection?.mailAutomationSettings,
+      endpoint.teamId)?.routingTriggerIds[action] || (action !== 'inherit' && action !== responder.agentId)) return skipped('automation_disabled')
     const [access, message] = await Promise.all([
       tx.commsEndpointAgentAccess.findUnique({ where: { endpointId_agentId: {
         endpointId: endpoint.id, agentId: responder.agentId,

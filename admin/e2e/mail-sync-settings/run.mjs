@@ -5,7 +5,7 @@ import { chromium } from 'playwright-core'
 import { createEmailAddressFixtures } from '../email-addresses/fixtures.mjs'
 import { adminUrl, FIRST_PAGE_TIMEOUT_MS, startAdmin } from '../connected-mail/servers.mjs'
 
-const screenshots = resolve('..', 'e2e', 'screenshots', 'mail-sync-settings')
+const screenshots = process.env.MAIL_SYNC_SETTINGS_SCREENSHOTS ?? resolve('..', 'e2e', 'screenshots', 'mail-sync-settings')
 await mkdir(screenshots, { recursive: true })
 const admin = await startAdmin()
 const browser = await chromium.launch({ headless: true,
@@ -17,7 +17,7 @@ try {
     let canManage = true
     let failWrite = false
     const writes = []
-    let actions = { defaultAction: 'inherit', folderActions: {} }
+    let actions = { defaultAction: 'none', folderActions: {} }
     const actionWrites = []
     const context = await browser.newContext({ viewport: { width, height: 900 }, locale: 'en-GB' })
     await context.addInitScript(() => {
@@ -39,7 +39,7 @@ try {
         }
         return route.fulfill({ contentType: 'application/json', body: JSON.stringify({ data: {
           ...actions, canManage, folders: [{ id: 'INBOX', name: 'Inbox', excluded: false },
-            { id: 'Junk', name: 'Junk', excluded: true }, { id: 'Work', name: 'Work', excluded: false }],
+            { id: 'Junk', name: 'Junk', excluded: true }, { id: 'Work', name: 'Work', excluded: false }, { id: 'SENT', name: 'Sent Items', excluded: true }],
           agents: [{ id: fixture.ids.agentA, name: 'Support Bot' }],
         } }) })
       }
@@ -62,17 +62,32 @@ try {
     const input = page.getByLabel('Check interval (minutes, optional)')
     const save = input.locator('xpath=ancestor::form').getByRole('button', { name: 'Save', exact: true })
     const whole = page.getByLabel('Whole mailbox', { exact: true })
-    assert.equal(await page.getByLabel('Junk', { exact: true }).inputValue(), 'none')
-    assert.equal(await page.getByLabel('Inbox', { exact: true }).inputValue(), 'inherit')
-    await whole.selectOption(fixture.ids.agentA)
-    await page.getByLabel('Work', { exact: true }).selectOption('none')
+    const choose = async (control, name) => {
+      await control.click()
+      await page.getByRole('menuitemradio', { name, exact: true }).click()
+    }
+    assert.equal(await whole.getAttribute('data-value'), 'none')
+    await whole.click()
+    assert.equal(await page.getByRole('menuitemradio', { name: 'Inherit', exact: true }).count(), 0)
+    const agentOption = page.getByRole('menuitemradio', { name: 'Support Bot', exact: true })
+    assert.ok(await agentOption.locator('[aria-hidden="true"] span').count() > 0, 'agent option has its IdentityTile')
+    await page.screenshot({ animations: 'disabled', path: resolve(screenshots, `${width}-agent-choices.png`), fullPage: true })
+    await page.keyboard.press('Escape')
+    assert.equal(await page.getByLabel('Junk', { exact: true }).getAttribute('data-value'), 'none')
+    const sent = page.getByLabel('Sent Items', { exact: true })
+    assert.equal(await sent.getAttribute('data-value'), 'none')
+    await choose(sent, 'Support Bot')
+    assert.equal(await sent.getAttribute('data-value'), fixture.ids.agentA)
+    assert.equal(await page.getByLabel('Inbox', { exact: true }).getAttribute('data-value'), 'inherit')
+    await choose(whole, 'Support Bot')
+    await choose(page.getByLabel('Work', { exact: true }), 'No action')
     await whole.locator('xpath=ancestor::form').getByRole('button', { name: 'Save', exact: true }).click()
     assert.equal(actionWrites.length, 1)
     await page.reload()
     await whole.waitFor()
-    assert.equal(await whole.inputValue(), fixture.ids.agentA)
-    assert.equal(await page.getByLabel('Work', { exact: true }).inputValue(), 'none')
-    await page.screenshot({ path: resolve(screenshots, `${width}-folder-actions.png`), fullPage: true })
+    assert.equal(await whole.getAttribute('data-value'), fixture.ids.agentA)
+    assert.equal(await page.getByLabel('Work', { exact: true }).getAttribute('data-value'), 'none')
+    await page.screenshot({ animations: 'disabled', path: resolve(screenshots, `${width}-folder-actions.png`), fullPage: true })
     await input.fill('3')
     await save.click()
     await input.locator('xpath=ancestor::form').getByText('Saved.', { exact: true }).waitFor()
@@ -87,19 +102,19 @@ try {
     assert.ok((await input.boundingBox()).height >= 44)
     assert.ok((await save.boundingBox()).height >= 44)
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), true)
-    await page.screenshot({ path: resolve(screenshots, `${width}-account.png`), fullPage: true })
+    await page.screenshot({ animations: 'disabled', path: resolve(screenshots, `${width}-account.png`), fullPage: true })
     failWrite = true
     const folderForm = whole.locator('xpath=ancestor::form')
-    await whole.selectOption('none')
+    await choose(whole, 'No action')
     await folderForm.getByRole('button', { name: 'Save', exact: true }).click()
     await folderForm.getByRole('alert').getByText('Could not save. Try again.', { exact: true }).waitFor()
     assert.equal(actionWrites.length, 1, 'a failed folder save preserves the saved actions')
-    await page.screenshot({ path: resolve(screenshots, `${width}-failed-folder-save.png`), fullPage: true })
+    await page.screenshot({ animations: 'disabled', path: resolve(screenshots, `${width}-failed-folder-save.png`), fullPage: true })
     await input.fill('5')
     await save.click()
     await page.getByText('Could not save. Try again.', { exact: true }).waitFor()
     assert.deepEqual(writes, [3, null], 'a failed save preserves the previous interval')
-    await page.screenshot({ path: resolve(screenshots, `${width}-failed-save.png`), fullPage: true })
+    await page.screenshot({ animations: 'disabled', path: resolve(screenshots, `${width}-failed-save.png`), fullPage: true })
     canManage = false
     await page.reload()
     await page.getByText('Check every 10 minutes.', { exact: true }).waitFor()

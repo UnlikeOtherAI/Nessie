@@ -2,11 +2,14 @@ import { z } from 'zod'
 
 export const MailAutomationActionSchema = z.union([z.literal('inherit'), z.literal('none'), z.string().uuid()])
 export type MailAutomationAction = z.infer<typeof MailAutomationActionSchema>
+export const MailAutomationDefaultActionSchema = z.union([z.literal('none'), z.string().uuid()])
 export const MailAutomationSettingsInputSchema = z.object({
-  defaultAction: MailAutomationActionSchema,
+  defaultAction: MailAutomationDefaultActionSchema,
   folderActions: z.record(z.string().min(1).max(500), MailAutomationActionSchema),
 }).strict()
 export const MailAutomationTeamSettingsSchema = MailAutomationSettingsInputSchema.extend({
+  // Older stored root inheritance has no parent. Read it as the canonical no-action value.
+  defaultAction: MailAutomationActionSchema.transform((action) => action === 'inherit' ? 'none' as const : action),
   routingTriggerIds: z.record(z.string().uuid(), z.string().uuid()).default({}),
 })
 export const MailAutomationStoredSettingsSchema = z.object({
@@ -43,12 +46,12 @@ export const resolveMailAutomationAction = (
     for (const id of excluded) {
       const action = settings?.folderActions[id]
       if (!action || action === 'none' || (action === 'inherit'
-        && (!settings || settings.defaultAction === 'inherit' || settings.defaultAction === 'none'))) return 'none'
+        && (!settings || settings.defaultAction === 'none'))) return 'none'
     }
   }
   const agents = [...new Set(explicit.filter((action) => action !== 'inherit'))]
   // Different Gmail labels cannot race to choose a destination.
   if (agents.length > 1) return 'none'
   if (agents[0]) return agents[0]
-  return settings?.defaultAction ?? 'inherit'
+  return settings?.defaultAction ?? 'none'
 }

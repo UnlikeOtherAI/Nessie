@@ -10,7 +10,7 @@ import { nowMs, resolvePageSize, type MicrosoftConnectorDeps } from './config.js
 import { MicrosoftDeltaCursorExpiredError } from './errors.js'
 import { normalizeMicrosoftDeletion, normalizeMicrosoftMessage } from './normalize.js'
 
-const DEFAULT_OFF_FOLDERS = new Set(['junkemail', 'deleteditems'])
+const DEFAULT_OFF_FOLDERS = new Set(['junkemail', 'deleteditems', 'sentitems'])
 
 type FolderCursor = { id: string; pageLink?: string; deltaLink?: string; arrivalSince?: string }
 type DeltaCursor = {

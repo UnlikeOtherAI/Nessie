@@ -25,7 +25,9 @@ const makeFetch = (handler: Handler, defaultFolderFixtures = true): FetchLike =>
   const result = defaultFolderFixtures && url.includes('/mailFolders/junkemail?')
     ? { status: 200, body: { id: 'junk' } }
     : defaultFolderFixtures && url.includes('/mailFolders/deleteditems?')
-      ? { status: 200, body: { id: 'trash' } } : handler(url, init ?? {})
+      ? { status: 200, body: { id: 'trash' } }
+      : defaultFolderFixtures && url.includes('/mailFolders/sentitems?')
+        ? { status: 200, body: { id: 'sent' } } : handler(url, init ?? {})
   return {
     ok: result.status >= 200 && result.status < 300,
     status: result.status,
@@ -467,13 +469,15 @@ test('Graph v1 folder discovery excludes provider Junk/Trash identities without 
   const connector = createMicrosoftConnector(deps(makeFetch((url) => {
     if (url.includes('/junkemail?')) return { status: 200, body: { id: 'opaque-junk' } }
     if (url.includes('/deleteditems?')) return { status: 200, body: { id: 'opaque-trash' } }
+    if (url.includes('/sentitems?')) return { status: 200, body: { id: 'opaque-sent' } }
     assert.equal(url.includes('wellKnownName'), false)
     return { status: 200, body: { value: [
       { id: 'opaque-junk', displayName: 'Spam (provider locale)' },
       { id: 'opaque-trash', displayName: 'Deleted (provider locale)' },
+      { id: 'opaque-sent', displayName: 'Odeslaná pošta' },
       { id: 'work', displayName: 'Junk projects' },
     ] } }
   }, false)))
   const resources = await connector.discoverResources(connection())
-  assert.deepEqual(resources.map((row) => row.syncEnabled), [false, false, true])
+  assert.deepEqual(resources.map((row) => row.syncEnabled), [false, false, false, true])
 })

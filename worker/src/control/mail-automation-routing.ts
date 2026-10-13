@@ -14,7 +14,7 @@ export const readMailArrivalRouting = async (
   const mailbox = input.payload['source'] === 'mailbox'
   const row = mailbox
     ? await prisma.mailboxConnection.findFirst({ where: { id, organizationId: input.organizationId,
-      ownerUserId: input.ownerUserId, teamId: null, status: 'active',
+      OR: [{ ownerUserId: input.ownerUserId, teamId: null }, { ownerUserId: null, teamId: input.teamId }], status: 'active',
       ownershipRevision: typeof input.payload['ownershipRevision'] === 'number' ? input.payload['ownershipRevision'] : -1 },
     select: { mailAutomationSettings: true } })
     : await prisma.commsConnection.findFirst({ where: { id, organizationId: input.organizationId,
@@ -25,7 +25,7 @@ export const readMailArrivalRouting = async (
     : await readNativeMailArrivalPlacement(prisma, input.payload)
   if (!placement) return { action: 'none' }
   const action = resolveMailAutomationAction(row.mailAutomationSettings, input.teamId, placement.folderIds, placement)
-  if (action === 'inherit' || action === 'none') return { action }
+  if (action === 'none') return { action }
   if (!await mailAutomationAgentAuthorized(prisma, { accountId: id, source: mailbox ? 'mailbox' : 'provider',
     organizationId: input.organizationId, teamId: input.teamId, ownerUserId: input.ownerUserId, agentId: action })) return { action: 'none' }
   const triggerId = mailAutomationTeamSettings(row.mailAutomationSettings, input.teamId)?.routingTriggerIds[action]
@@ -35,7 +35,7 @@ export const readMailArrivalRouting = async (
 export const mailArrivalRoutingAllowsTrigger = (
   route: { action: string; triggerId?: string }, trigger: { id: string; agentId: string | null; config: unknown },
 ): boolean => {
-  if (!trigger.agentId || route.action === 'none') return false
+  if (!trigger.agentId || route.action === 'none' || route.action === 'inherit') return false
   const dedicated = isJsonRecord(trigger.config) && isJsonRecord(trigger.config['mailboxRouting'])
-  return route.action === 'inherit' ? !dedicated : route.triggerId === trigger.id && route.action === trigger.agentId && dedicated
+  return route.triggerId === trigger.id && route.action === trigger.agentId && dedicated
 }
