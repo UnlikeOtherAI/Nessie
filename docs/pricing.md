@@ -66,6 +66,14 @@ Seats retain UOA's membership-interval rating and amount-based invoice lines;
 they do not require a second licensed Stripe seat item. Storage uses its own
 licensed monthly Stripe Prices with the purchased block quantity.
 
+Regional seat currency is separate from prepaid usage valuation. Nessie's
+prepaid inference continues to use USD provider-cost and credit evidence even
+when its seats are paid in EUR or GBP. Show those amounts in their actual
+currencies; do not add them together or relabel USD usage as regional money.
+This does not change existing balances, top-up offers or accepted terms.
+An uncovered cross-currency usage liability needs reconciliation, not an
+invented exchange rate. New terms must record both currencies explicitly.
+
 ## Private friends-and-family tariff
 
 An operator may explicitly assign a private at-cost agreement to selected
