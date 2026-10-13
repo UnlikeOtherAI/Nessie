@@ -146,13 +146,23 @@ export const useAuthedObjectUrlFromPath = (
   token: string | null,
   mimeOverride?: string,
   avatarOverrideOnly = false,
-): string | null => {
+): string | null => useAuthedObjectUrlStateFromPath(path, token, mimeOverride, avatarOverrideOnly).url
+
+/** The same cached fetch, with failure distinguished from an in-flight read. */
+export const useAuthedObjectUrlStateFromPath = (
+  path: string | null,
+  token: string | null,
+  mimeOverride?: string,
+  avatarOverrideOnly = false,
+): { url: string | null; loading: boolean; error: boolean } => {
   const cacheKey = path ? blobCacheKey(path, avatarOverrideOnly ? `${mimeOverride ?? ''}:avatar-override` : mimeOverride) : null
   // The resolved URL carries the key it belongs to, so a key change reads as a
   // miss on the very render it happens rather than one effect later — that gap
   // is how an <img> ends up showing the previous path's bytes.
   const [resolved, setResolved] = useState<{ key: string; url: string } | null>(null)
+  const [failureKey, setFailureKey] = useState<string | null>(null)
   useEffect(() => {
+    setFailureKey(null)
     if (!cacheKey || !path) {
       setResolved(null)
       return
@@ -196,7 +206,7 @@ export const useAuthedObjectUrlFromPath = (
         setUrl(shared)
       })
       .catch(() => {
-        if (!cancelled) setUrl(null)
+        if (!cancelled) { setUrl(null); setFailureKey(cacheKey) }
       })
     return () => {
       cancelled = true
@@ -207,11 +217,11 @@ export const useAuthedObjectUrlFromPath = (
       setResolved(null)
     }
   }, [cacheKey, path, token, mimeOverride, avatarOverrideOnly])
-  if (!cacheKey) return null
-  if (resolved?.key === cacheKey) return resolved.url
   // A hit is available before the effect runs, so the first paint already has
   // it; the effect then takes the reference that keeps it alive.
-  return peekBlobUrl(cacheKey)
+  const url = !cacheKey ? null : resolved?.key === cacheKey ? resolved.url : peekBlobUrl(cacheKey)
+  const error = Boolean(cacheKey && failureKey === cacheKey && !url)
+  return { url, error, loading: Boolean(cacheKey && !url && !error) }
 }
 
 export type AuthedTextState = {

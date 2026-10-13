@@ -143,13 +143,41 @@ test('new business starts a legal draft; partial draft differs from validated co
     assert.equal(noncompliant.json().data.state, 'failed')
     const rejected = await fixture.prisma.smsApplication.findUniqueOrThrow({ where: { id: czId } })
     assert.deepEqual(rejected.issues, [
-      { key: 'address', message: 'Provide accepted evidence for the registered business address.' },
-      { key: 'address_sids', message: 'Choose the accepted business address.' },
+      { key: 'address', message: 'Provide accepted evidence for the registered business address.'
+        + ' Choose the accepted business address.' },
     ])
     assert.equal(rejected.status, 'draft', 'A failed evaluation must not submit or approve the bundle')
+    // Simulate an already saved evaluation from before document attribute scoping was corrected.
+    await fixture.prisma.smsApplication.update({ where: { id: czId }, data: { issues: [
+      { key: 'address', message: 'Provide accepted evidence for the registered business address.' },
+      { key: 'address_sids', message: 'Choose the accepted business address.' },
+    ] } })
+    const writesBeforeRefresh = fixture.transport.requests.filter((row) => row.method === 'POST').length
+    const feedbackRefresh = await fixture.app.inject({ method: 'POST', url: `/api/sms/applications/${czId}/refresh`,
+      headers, payload: {} })
+    assert.equal(feedbackRefresh.statusCode, 200, feedbackRefresh.body)
+    const recoveredFeedback = await fixture.prisma.smsApplication.findUniqueOrThrow({ where: { id: czId } })
+    assert.deepEqual(recoveredFeedback.issues, rejected.issues, 'Reopening recovers the saved evaluation scope')
+    assert.equal(fixture.transport.requests.filter((row) => row.method === 'POST').length, writesBeforeRefresh,
+      'Recovering feedback reads the evaluation without submitting or evaluating again')
+    const sameDraft = await fixture.app.inject({ method: 'POST', url: `/api/sms/applications/${czId}/draft`, headers,
+      payload: { revision: recoveredFeedback.revision, fields: recoveredFeedback.fields,
+        documentIds: recoveredFeedback.documentIds, contactEmail: 'updated@example.test' } })
+    assert.equal(sameDraft.statusCode, 200, sameDraft.body)
+    const unchanged = await fixture.prisma.smsApplication.findUniqueOrThrow({ where: { id: czId } })
+    assert.deepEqual(unchanged.issues, rejected.issues, 'Contact and no-op saves retain applicable feedback')
+    const corrected = await fixture.app.inject({ method: 'POST', url: `/api/sms/applications/${czId}/draft`, headers,
+      payload: { revision: unchanged.revision, fields: { business_name: 'Corrected legal example' },
+        documentIds: unchanged.documentIds } })
+    assert.equal(corrected.statusCode, 200, corrected.body)
+    const correctedDraft = await fixture.prisma.smsApplication.findUniqueOrThrow({ where: { id: czId } })
+    assert.deepEqual(correctedDraft.issues, [], 'An earlier evaluation never describes changed evidence')
+    await fixture.app.inject({ method: 'POST', url: `/api/sms/applications/${czId}/refresh`, headers, payload: {} })
+    const afterRefresh = await fixture.prisma.smsApplication.findUniqueOrThrow({ where: { id: czId } })
+    assert.deepEqual(afterRefresh.issues, [], 'Checking the old bundle cannot restore obsolete draft errors')
     // Cancelling a draft deletes its provider bundle; the business can then apply again for the country.
     const cancelDraft = await fixture.app.inject({ method: 'POST', url: `/api/sms/applications/${czId}/cancel`,
-      headers, payload: { revision: rejected.revision } })
+      headers, payload: { revision: afterRefresh.revision } })
     assert.equal(cancelDraft.statusCode, 200, cancelDraft.body)
     const cancelledDraft = await fixture.prisma.smsApplication.findUniqueOrThrow({ where: { id: czId } })
     assert.equal(cancelledDraft.status, 'cancelled')

@@ -99,3 +99,4 @@ export {
 } from './contacts/people.js'
 
 export { markGmailMessagesRead } from './gmail/read-state.js'
+export { readGmailMailAttachment } from './gmail/mail-attachment.js'

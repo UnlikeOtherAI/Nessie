@@ -2,6 +2,10 @@ import { fenceSmsApplicationNumbers } from './sms-regulatory-callback.js'
 import { SmsDomainError, type SmsDomainDeps } from './sms-domain.js'
 import { smsReadBundle } from './sms-provider-regulatory.js'
 import { alertSmsApplicationDecision } from './sms-application-decision-alert.js'
+import { stableStringify } from '@nessie/db'
+import { z } from 'zod'
+import { smsListBundleEvaluations } from './sms-provider-regulatory-recovery.js'
+import { smsEvaluationIssues } from './sms-evaluation-issues.js'
 
 const statusMap = { draft: 'draft', 'pending-review': 'pending', 'in-review': 'reviewing',
   'twilio-rejected': 'rejected', 'twilio-approved': 'approved', 'provisionally-approved': 'provisional' } as const
@@ -23,6 +27,28 @@ export const syncSmsApplicationStatus = async (deps: SmsDomainDeps, id: string) 
   if (bundle.account_sid !== deps.provider.config.accountSid || bundle.regulation_sid !== application.regulationSid) {
     throw new SmsDomainError('APPLICATION_PROVIDER_MISMATCH')
   }
+  // Older drafts flattened document attributes into end-user field errors. Recover their scope from the
+  // existing evaluation, only while the local evidence still matches that failed submission exactly.
+  let issues: ReturnType<typeof smsEvaluationIssues> | undefined
+  if (application.status === 'draft' && bundle.status === 'draft'
+    && Array.isArray(application.issues) && application.issues.length) {
+    const failed = await deps.prisma.smsOperation.findFirst({ where: { applicationId: id, kind: 'submission' },
+      orderBy: { createdAt: 'desc' } })
+    const snapshot = z.object({ bundleSid: z.string(), fields: z.record(z.string()),
+      documents: z.array(z.object({ id: z.string() })) }).safeParse(failed?.input)
+    if (failed?.state === 'failed' && failed.errorCode === 'APPLICATION_NONCOMPLIANT' && snapshot.success
+      && snapshot.data.bundleSid === application.bundleSid
+      && stableStringify(snapshot.data.fields) === stableStringify(application.fields)
+      && stableStringify(snapshot.data.documents.map((row) => row.id).sort())
+        === stableStringify([...application.documentIds].sort())) {
+      const evaluations = await smsListBundleEvaluations(deps.provider, application.bundleSid)
+      if (evaluations.some((row) => row.regulation_sid !== application.regulationSid)) {
+        throw new SmsDomainError('APPLICATION_PROVIDER_MISMATCH')
+      }
+      const latest = evaluations.sort((a, b) => Date.parse(b.date_created) - Date.parse(a.date_created))[0]
+      if (latest?.status === 'noncompliant') issues = smsEvaluationIssues(latest.results)
+    }
+  }
   const expired = bundle.valid_until && new Date(bundle.valid_until) <= (deps.now?.() ?? new Date())
   const updated = await deps.prisma.$transaction(async (tx) => {
     await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`sms-application:${id}`}))`
@@ -35,6 +61,7 @@ export const syncSmsApplicationStatus = async (deps: SmsDomainDeps, id: string) 
       status: expired ? 'expired' : statusMap[bundle.status], validUntil: bundle.valid_until ? new Date(
         bundle.valid_until) : null,
       checkedAt: deps.now?.() ?? new Date(), revision: { increment: 1 },
+      ...(issues ? { issues } : {}),
     } })
     await alertSmsApplicationDecision(tx, { applicationId: id, country: current.country,
       previous: current.status, status: changed.status })
