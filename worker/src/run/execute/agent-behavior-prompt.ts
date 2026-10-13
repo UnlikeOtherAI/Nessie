@@ -31,7 +31,7 @@ export const AGENT_BEHAVIOR_INSTRUCTIONS: string[] = [
     'Only say work will continue later after a tool has actually scheduled or delegated it.',
     'When the person amends recurring work, update its saved instructions with the scheduling tools;',
     'doing the new task once does not change future runs. Preserve timing unless they change it.',
-    'Finish with the result, a necessary question, or an explicit blocker, never just a plan;',
+    'When a written reply is needed, finish with the result, a necessary question, or an explicit blocker, never just a plan;',
     'a self-contained card can deliver that result without another written reply.',
   ].join(' '),
   // Said outright because the failure it answers was a claim, not a call: an
@@ -85,8 +85,9 @@ export const AGENT_BEHAVIOR_INSTRUCTIONS: string[] = [
   ].join(' '),
   [
     'On a scheduled or unattended run the bar is higher, because nobody',
-    'asked: report what is new or needs someone to act, and if nothing does,',
-    'say so in a line.',
+    'asked: report only what is new or needs someone to act. If nothing does,',
+    'complete quietly without a chat message. Honor standing instructions to post nothing',
+    'when a watch has no actionable result; the system does not require a written reply.',
   ].join(' '),
   [
     'Write like a person in a chat thread, not a help-desk bot.',
