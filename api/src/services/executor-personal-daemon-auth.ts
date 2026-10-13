@@ -2,7 +2,8 @@ import type { Prisma, PrismaClient } from '@prisma/client'
 import type { NessieConfig } from '@nessie/config'
 import { canonicalExecutorJson, type PersonalInferencePrincipal } from '@nessie/schemas'
 import { assertExecutorPersonalOrigin } from './executor-personal-origin.js'
-import { resolveExecutorPersonalPrincipal } from './executor-personal-principal.js'
+import { resolvePersonalInferenceHostPrincipal } from '@nessie/team-admin'
+import { personalCompanionKeyFingerprint } from './executor-personal-key.js'
 
 export type ExecutorPersonalHost = {
   id: string
@@ -46,9 +47,10 @@ export const authorizeExecutorPersonalDaemon = async (
   if (!delegation) return null
   try {
     assertExecutorPersonalOrigin(config, delegation.serverOrigin, delegation.serverOrigin)
-    const principal = await resolveExecutorPersonalPrincipal(prisma, {
-      executorId: host.executorId, connectionEpoch: input.executorConnectionEpoch,
-      serverOrigin: delegation.serverOrigin, config,
+    if (personalCompanionKeyFingerprint(host.publicKey) !== host.publicKeyFingerprint) return null
+    const principal = await resolvePersonalInferenceHostPrincipal(prisma, {
+      hostId: host.id, organizationId: host.organizationId,
+      ownerUserId: host.custodianUserId, teamId: host.personalTeamId, config,
     })
     const retained: PersonalInferencePrincipal = {
       serverOrigin: delegation.serverOrigin, identityIssuer: delegation.identityIssuer,
