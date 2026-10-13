@@ -128,7 +128,7 @@ test('an attachment produces multipart/mixed with a disposition', () => {
     }],
   }))
   assert.match(raw, /Content-Type: multipart\/mixed; boundary="/)
-  assert.match(raw, /Content-Disposition: attachment; filename\*=UTF-8''report\.pdf/)
+  assert.match(raw, /Content-Disposition: attachment; filename="report\.pdf"/)
 })
 
 // ── the fingerprint an approval binds to ────────────────────────────────────

@@ -53,6 +53,10 @@ runDatabaseTest('hosted email resumes partial file preparation and dispatches it
     const preparing = await prisma.emailMessage.findUniqueOrThrow({ where: { sendKey: input.sendKey } })
     assert.equal(preparing.deliveryState, null)
     assert.equal(sends, 0)
+    // The first file has already been snapshotted; losing its original must
+    // not prevent the surviving job from completing the second file.
+    await files.delete(attachmentInputs[0]!.id, seeded.organizationId,
+      { organizationId: seeded.organizationId, actorId: 'test', actorType: 'service', systemComponent: 'test' })
     assert.equal(await prisma.queueJob.count({ where: { idempotencyKey: `agent-email:send:${preparing.id}` } }), 1)
     assert.equal((await dispatchQueuedEmail({ prisma, config, transport: sending, files }, preparing.id)).status, 'sent')
     const queued = await queueOutboundEmail({ prisma, config, transport: sending, files }, input)

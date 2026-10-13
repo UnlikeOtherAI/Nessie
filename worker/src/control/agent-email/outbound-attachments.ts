@@ -22,12 +22,19 @@ export const stageOutboundFiles = async (
   deps: { prisma: PrismaClient; files?: FileService },
   emailId: string,
   files: readonly EmailAttachment[],
+  recovering = false,
 ): Promise<void> => {
   const email = await deps.prisma.emailMessage.findUniqueOrThrow({ where: { id: emailId },
     select: { deliveryState: true, organizationId: true, outboundAttachments: true,
       mailbox: { select: { agentId: true, channel: { select: { teamId: true, projectId: true } } } } } })
   const manifest = FilesSchema.parse(email.outboundAttachments)
   const expected = outboundFileManifest(files)
+  if (recovering) {
+    for (const file of expected) {
+      const copied = manifest.find((entry) => entry.sourceId === file.sourceId && entry.snapshotId)
+      if (copied) file.digest = copied.digest
+    }
+  }
   if (JSON.stringify(manifest.map(({ snapshotId: _snapshotId, ...file }) => file))
     !== JSON.stringify(expected.map(({ snapshotId: _snapshotId, ...file }) => file))) {
     throw new Error('This email send request changed its attachments')
@@ -88,15 +95,19 @@ export const resumeOutboundFiles = async (
   const manifest = FilesSchema.parse(email.outboundAttachments)
   if (!deps.files) throw new Error('Email file storage is unavailable')
   const files = await loadEmailAttachments({ prisma: deps.prisma, files: deps.files }, {
-    organizationId: email.organizationId, attachmentIds: manifest.map((file) => file.sourceId),
+    organizationId: email.organizationId, attachmentIds: manifest.map((file) => file.snapshotId ?? file.sourceId),
     // Admission occurred before the durable send intent was written. Only the
     // exact immutable files named there may finish this already-authorized copy.
-    authorize: async () => {},
+    authorize: async (file) => {
+      if (manifest.some((entry) => entry.snapshotId === file.id) && file.emailMessageId !== email.id) {
+        throw new Error('Email attachment snapshot is unavailable')
+      }
+    },
   })
   const expected = outboundFileManifest(files)
-  if (expected.some((file, index) => file.digest !== manifest[index]?.digest
+  if (expected.some((file, index) => (!manifest[index]?.snapshotId && file.digest !== manifest[index]?.digest)
     || file.filename !== manifest[index]?.filename || file.mime !== manifest[index]?.mime)) {
     throw new Error('Email attachments changed during preparation')
   }
-  await stageOutboundFiles(deps, email.id, files)
+  await stageOutboundFiles(deps, email.id, files.map((file, index) => ({ ...file, id: manifest[index]!.sourceId })), true)
 }
