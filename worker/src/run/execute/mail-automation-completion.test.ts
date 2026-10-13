@@ -98,3 +98,12 @@ test('a posted compose decision is the delivered answer and adds no prose comple
   assert.equal(c.messageCreates.length, 0, 'the card was already posted by its tool')
   assert.deepEqual(c.queuedPayloads[0]?.delivery, { kind: 'silent' })
 })
+
+test('a tool failure after a posted compose decision still delivers its failure notice', async () => {
+  const context = { ...makeContext(), mailAutomation: true, mailAutomationNeedsAttention: true,
+    mailAutomationToolFailed: true, mailDecisionCardDelivered: true }
+  const call = (async () => { assert.fail('a failed tool cannot be judged silent') }) as RunInference['runUtility']
+  const c = await finishMail(context, 'The mailbox disconnected before the remaining action could finish.', call)
+  assert.equal(c.messageCreates.length, 1)
+  assert.equal((c.queuedPayloads[0]?.delivery as { kind: string }).kind, 'message')
+})

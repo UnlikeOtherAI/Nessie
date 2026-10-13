@@ -535,7 +535,7 @@ a prepared draft or an actual decision card requires attention. `mailbox_compose
 compose/reply card directly for mailbox or Gmail, with Send, Edit and Cancel. It uses no waiting
 run: Send wakes the existing approval path; Edit opens the canonical Mail surface and Cancel
 closes the card without waking a model. An unattended compose card is the delivered answer,
-so completion adds no duplicate prose bubble. Explicit interactive presentation
+so completion adds no duplicate prose bubble; a later failed-tool notice still appears. Explicit interactive presentation
 continues to post immediately. No already-published record is deleted to manufacture silence.
 
 `mailbox_read` remains `BODY.PEEK`; agent inspection never changes a person's unread state.
