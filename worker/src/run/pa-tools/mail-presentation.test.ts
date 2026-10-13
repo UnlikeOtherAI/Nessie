@@ -33,7 +33,8 @@ type CapturedCreate = { data: Record<string, unknown> }
 
 const makeContext = (
   options: { access?: boolean; effectiveUser?: string | null; actorType?: 'agent' | 'user';
-    systemManaged?: boolean; agentKind?: string; agentOwner?: string | null; grantIssuer?: string } = {},
+    systemManaged?: boolean; agentKind?: string; agentOwner?: string | null; grantIssuer?: string;
+    gmailTeamId?: string } = {},
 ) => {
   const messageCreates: CapturedCreate[] = []
   const cardCreates: Array<{ data: { spec: MailboxComposeCard; mailCompose?: Record<string, unknown> } }> = []
@@ -59,6 +60,7 @@ const makeContext = (
     commsConnection: { findFirst: async (query: { where: Record<string, unknown> }) => {
       assert.deepEqual(query.where, { id: IDS.account, organizationId: IDS.organization,
         ownerUserId: IDS.user, provider: 'google', status: 'active', teamId: IDS.team })
+      if (options.gmailTeamId && options.gmailTeamId !== query.where.teamId) return null
       return { id: IDS.account, ownerUserId: IDS.user, disabledCapabilities: [],
         grantedScopes: [...getGoogleCapability('gmail.compose').scopes] }
     } },
@@ -94,11 +96,12 @@ const makeContext = (
     actorContext: {
       actionContext: { effectiveUserId: effectiveUser },
       actor: { actorId: IDS.user, actorType: options.actorType ?? 'user' },
-      tenant: { organizationId: IDS.organization },
+      tenant: { organizationId: IDS.organization, teamId: IDS.team },
     },
     channel: {
       id: IDS.channel,
       organizationId: IDS.organization,
+      owningTeamId: IDS.team,
       teamId: IDS.team,
     },
     consumedSources,
@@ -116,6 +119,7 @@ const makeContext = (
         id: IDS.channel,
         organizationId: IDS.organization,
         projectId: IDS.project,
+        owningTeamId: IDS.team,
         teamId: IDS.team,
       },
       consumedSources,
@@ -294,6 +298,19 @@ test('a Gmail compose binds only the entitled account and exact thread, without 
   await assert.rejects(() => runMailboxComposeTool(context, {
     source: 'gmail', accountId: IDS.account, folder: 'INBOX', inReplyToUid: 13, uidValidity: 7,
   }), /Gmail uses accountId/)
+})
+
+test('Gmail compose refuses an account in another team before publishing a card', async () => {
+  const { cardCreates, context, events, messageCreates } = makeContext({
+    gmailTeamId: '00000000-0000-4000-8000-000000000012',
+  })
+  await assert.rejects(() => runMailboxComposeTool(context, {
+    source: 'gmail', accountId: IDS.account, threadId: 'gmail-thread',
+    to: ['client@example.test'], subject: 'Plan', text: 'Thanks.',
+  }), /not available to you/)
+  assert.deepEqual(cardCreates, [])
+  assert.deepEqual(messageCreates, [])
+  assert.deepEqual(events, [])
 })
 
 test('every UID reply requires its epoch, including default and case-insensitive INBOX', async () => {
