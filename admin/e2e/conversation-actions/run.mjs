@@ -1,5 +1,6 @@
 import { expectedNotice, original } from './expected-notice.mjs'
 import assert from 'node:assert/strict'
+import { AgentFailureNoticeKeySchema } from '@nessie/schemas'
 import { mkdir, readFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { launchBrowser } from '../navigation/lib/browser.mjs'
@@ -50,8 +51,10 @@ try {
       page.on('pageerror', (error) => errors.push(error.message))
       page.on('console', (message) => { if (message.type() === 'error') errors.push(message.text()) })
       await page.goto(`${ADMIN_URL}/e2e/conversation-actions/index.html`, { timeout: 180_000 })
-      for (const [code, template] of Object.entries(catalog.agentFailure)) {
+      for (const code of AgentFailureNoticeKeySchema.options) {
+        const template = catalog.agentFailure[code === 'work_idle' ? 'work_idle_other' : code]
         const text = template.replace('{{providerDetail}}', '').replace('{{modelDetail}}', '')
+          .replace('{{agent}}', 'Maxis').replace('{{subject}}', 'direct model').replace('{{count}}', '30')
         await page.locator(`[data-message-id="${code}"]`).getByText(text, { exact: true }).waitFor().catch(async (error) => {
           throw new Error(`${error.message}\n${errors.join('\n')}\n${await page.locator('body').innerText()}`
             + `\n${admin.output().slice(-6000)}`)
