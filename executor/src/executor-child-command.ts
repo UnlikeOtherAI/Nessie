@@ -1,4 +1,4 @@
-import { dirname, join, resolve } from 'node:path'
+import path from 'node:path'
 
 export type ExecutorChildRuntime = {
   execPath: string; execArgv: readonly string[]; entry: string; packaged: boolean
@@ -8,6 +8,7 @@ export type ExecutorChildRuntime = {
 export const executorChildCommand = (
   runtime: ExecutorChildRuntime, arguments_: readonly string[], platform: NodeJS.Platform = process.platform,
 ): string[] => {
+  const { dirname, join, resolve } = platform === 'linux' ? path.posix : path
   if (platform === 'linux' && runtime.packaged) {
     const directory = dirname(resolve(runtime.execPath))
     if (/^\/usr\/lib\/nessie-executor\/releases\/[a-f0-9]{64}$/u.test(directory)) {

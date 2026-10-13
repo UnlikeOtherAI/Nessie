@@ -14,7 +14,7 @@ import type { ChatgptTokens } from './chatgpt-oauth-provider.js'
 export type ChatgptCredentialAuthority = {
   assertCurrent: () => Promise<void>
 }
-const invalid = (): never => { throw new PersonalInferenceProtectionError('chatgpt_credential_fenced') }
+const invalid: () => never = () => { throw new PersonalInferenceProtectionError('chatgpt_credential_fenced') }
 const bytes = (record: ChatgptTokenRecord): Buffer => Buffer.from(`${JSON.stringify(record)}\n`)
 const missing = (error: unknown): boolean => (error as NodeJS.ErrnoException).code === 'ENOENT'
 
