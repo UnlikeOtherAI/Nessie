@@ -104,6 +104,7 @@ export type BuiltinToolRuntimeContext = {
    * one-time Gmail approval proof was consumed. A raw payload token is never
    * authority for the send handler.
    */
+  hostedEmailSend?: import('./execute/hosted-email-send.js').HostedEmailSendCapability
   gmailDraftSendApproved?: true
   ticketPublicationReceipt?: import('@nessie/team-admin').TicketPublicationReceipt
   /** Standing consent already resolved by the authorization chokepoint. */

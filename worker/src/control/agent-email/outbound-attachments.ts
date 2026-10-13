@@ -1,3 +1,5 @@
+import { assertMailboxExecutionAuthority } from './authority.js'
+import { assertQueuedEmailReceiptAdmission } from './send-admission.js'
 import { createHash } from 'node:crypto'
 import { Readable } from 'node:stream'
 import type { Prisma, PrismaClient } from '@prisma/client'
@@ -15,6 +17,12 @@ export const outboundFileManifest = (files: readonly EmailAttachment[] = []) => 
   digest: createHash('sha256').update(file.bytes).digest('hex'), snapshotId: null,
 }))
 
+export const assertFrozenOutboundFiles = (expected: unknown, actual: unknown): void => {
+  const entries = FilesSchema.parse(actual)
+  const fingerprints = entries.map(({ snapshotId: _snapshotId, ...entry }) => entry)
+  if (JSON.stringify(expected) !== JSON.stringify(fingerprints)) throw new Error('Frozen email attachments changed.')
+}
+
 class AlreadyStaged extends Error {}
 
 /** Snapshot each file before the row becomes dispatchable. Storage and its manifest commit together. */
@@ -25,8 +33,11 @@ export const stageOutboundFiles = async (
   recovering = false,
 ): Promise<void> => {
   const email = await deps.prisma.emailMessage.findUniqueOrThrow({ where: { id: emailId },
-    select: { deliveryState: true, organizationId: true, outboundAttachments: true,
-      mailbox: { select: { agentId: true, channel: { select: { teamId: true, projectId: true } } } } } })
+    include: { mailbox: { include: { channel: { select: { teamId: true, projectId: true } } } } } })
+  if (!email.mailbox.enabled || !email.mailbox.canSend || email.mailbox.retiredAt || email.mailbox.deletedAt
+    || email.mailbox.status !== 'active') throw new Error('Mailbox sending disabled.')
+  await assertMailboxExecutionAuthority(deps.prisma, email.mailbox)
+  await assertQueuedEmailReceiptAdmission(deps.prisma, email)
   const manifest = FilesSchema.parse(email.outboundAttachments)
   const expected = outboundFileManifest(files)
   if (recovering) {
@@ -51,6 +62,10 @@ export const stageOutboundFiles = async (
       attribution: { organizationId: email.organizationId, actorId: email.mailbox.agentId,
         actorType: 'agent', agentId: email.mailbox.agentId, systemComponent: 'agent-email.outbound' },
       admit: async (tx, snapshotId) => {
+        const allowed = await tx.$queryRaw<{ id: string }[]>`SELECT id FROM agent_mailboxes
+          WHERE id = ${email.mailboxId}::uuid AND enabled = true AND can_send = true
+            AND retired_at IS NULL AND deleted_at IS NULL AND status = 'active' FOR UPDATE`
+        if (!allowed.length) throw new AlreadyStaged()
         await tx.$queryRaw`SELECT id FROM email_messages WHERE id = ${emailId}::uuid FOR UPDATE`
         const latest = await tx.emailMessage.findUniqueOrThrow({ where: { id: emailId },
           select: { outboundAttachments: true, deliveryState: true } })
@@ -68,7 +83,9 @@ export const stageOutboundFiles = async (
   if (FilesSchema.parse(ready.outboundAttachments).some((file) => !file.snapshotId)) {
     throw new Error('Email attachments are still being prepared')
   }
-  await deps.prisma.emailMessage.updateMany({ where: { id: emailId, deliveryState: null },
+  await deps.prisma.emailMessage.updateMany({ where: { id: emailId, deliveryState: null,
+    mailbox: { enabled: true, canSend: true, retiredAt: null,
+    deletedAt: null, status: 'active' } },
     data: { deliveryState: 'queued' } })
 }
 
@@ -85,6 +102,13 @@ export const readOutboundFiles = async (
       if (file.emailMessageId !== email.id) throw new Error('Email attachment is unavailable')
     },
   })
+  for (const [index, file] of files.entries()) {
+    const expected = entries[index]
+    if (!expected || file.filename !== expected.filename || file.mime !== expected.mime
+      || createHash('sha256').update(file.bytes).digest('hex') !== expected.digest) {
+      throw new Error('Email attachment snapshot changed.')
+    }
+  }
   return files.map((file) => ({ filename: file.filename, contentType: file.mime, content: file.bytes }))
 }
 

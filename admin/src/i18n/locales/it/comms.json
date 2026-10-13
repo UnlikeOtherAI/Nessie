@@ -312,7 +312,11 @@
     "stageCount_other": "{{count}} clienti in questa fase",
     "stageCount": "{{count}} clienti in questa fase",
     "expand": "Espandi {{name}}",
-    "collapse": "Comprimi {{name}}"
+    "collapse": "Comprimi {{name}}",
+    "reorderMailbox": "Sposta {{label}}",
+    "reorderInstructions": "Premi Spazio per selezionare una casella, usa le frecce per spostarla e premi Spazio per rilasciarla. Premi Esc per annullare.",
+    "reorderPosition": "{{label}}, posizione {{position}} di {{total}}.",
+    "reorderCancelled": "Spostamento di {{label}} annullato."
   },
   "chips": {
     "label": "Filtri attivi",
@@ -443,7 +447,11 @@
     "windowClosed": "Meta consente di rispondere solo entro 24 ore dall'ultimo messaggio del cliente. Potrai rispondere quando {{customer}} scriverà di nuovo.",
     "windowClosedExtended": "Meta consente di rispondere solo entro 7 giorni dall'ultimo messaggio del cliente. Potrai rispondere quando {{customer}} scriverà di nuovo.",
     "counter": "{{used}} / {{max}}",
-    "attachFiles": "Allega file"
+    "attachFiles": "Allega file",
+    "sendAsIs": "Invia così com’è",
+    "aiEmail": "Email con IA",
+    "aiEmailPreparing": "Preparazione…",
+    "aiEmailError": "Impossibile preparare la risposta via email. Riprova."
   },
   "connect": {
     "title": "Collega Facebook e Instagram",

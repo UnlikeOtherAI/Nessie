@@ -261,7 +261,7 @@ in `docs/deployment.md` in the same change that builds P1):
 | `NESSIE_EMAIL_SES_ACCESS_KEY_ID` / `NESSIE_EMAIL_SES_SECRET_ACCESS_KEY` | Static credentials. Optional — an instance-profile/IRSA role is preferred where available; the SDK default chain is honoured when both vars are unset but a region is set. |
 | `NESSIE_EMAIL_DOMAIN` | The deployment's default mail domain (e.g. `nessie.works`). Must be a verified SES identity; startup verifies via the SESv2 API and refuses to enable on an unverified identity. |
 | `NESSIE_EMAIL_INBOUND_S3_BUCKET` / `NESSIE_EMAIL_INBOUND_S3_PREFIX` | Where the SES receipt rule writes raw inbound MIME. The worker fetches raw mail from here. |
-| `NESSIE_EMAIL_SNS_TOPIC_ARN` | The SNS topic the receipt rule and the configuration set publish to. At startup the API **subscribes itself** to this topic via the SNS API; the public webhook **rejects** `SubscriptionConfirmation` messages outright (no confirmation oracle) and accepts only signature-verified notifications whose `TopicArn` equals this value. |
+| `NESSIE_EMAIL_SNS_TOPIC_ARN` | The SNS topic the S3 receipt action and configuration set publish to. Deployment creates the HTTPS subscription. The webhook verifies signed notifications and subscription confirmations for this exact topic, confirms signed tokens through the AWS SDK, and never fetches `SubscribeURL`. |
 | `NESSIE_EMAIL_CONFIGURATION_SET` | SES configuration set stamped on every send; its event destination (bounce, complaint, delivery) publishes to the same SNS topic. |
 | `NESSIE_EMAIL_INBOUND_RETENTION_DAYS` | How long raw MIME objects stay in the inbound bucket after successful processing (default 30; the worker deletes on schedule). |
 | `NESSIE_EMAIL_CUSTOM_DOMAINS` | `true` to let org owners verify additional domains through the deployment's SES account (§3.7). Default `false`. |
@@ -629,7 +629,7 @@ exists because every custom domain shares the deployment's SES reputation.
 ## 4. Phasing
 
 **P1 — hosted mailbox core (Model B).** Env configuration + startup checks
-(incl. SNS self-subscribe) + `docs/deployment.md` reference; schema
+(incl. verified SNS subscription confirmation) + `docs/deployment.md` reference; schema
 (`AgentMailbox` incl. `sendPolicy`, `EmailConversation`, `EmailMessage`,
 suppressions, `Attachment.emailMessageId` + FileService destination + ACL
 arm, `agent_email` channel type); `packages/agent-mail` (MIME parse/build,
