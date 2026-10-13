@@ -237,3 +237,5 @@ Personal host admission durably reserves encrypted outcome capacity and original
 Cloud resource signing-key publication uses the configured state CAS and namespace barrier, including when the canonical key already exists. It creates no owner-JSON hardlink drafts. A failed publication/barrier remains unavailable and retries read the canonical protected key; physical publication remains unchanged.
 
 Original signing origin is retained before journal reservation: failed origin publication cannot leave an unauthenticatable reserved outcome. A journal-capacity refusal remains pre-accept/pre-provider and retains the original scope for signed not-sent disposal.
+
+The actual host-loop near-capacity fixture shares a protected four-slot journal across concurrent hosts, holds the accepted ACK, and checks one pre-accept refusal with typed not-sent disposal, zero provider POST before ACK, retained older liabilities across restart, and a subsequent root after exact result ACK. This is deterministic producer coverage; central execution is pending.

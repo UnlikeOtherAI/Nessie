@@ -4,15 +4,19 @@ import { randomUUID } from 'node:crypto'
 import { LocalInferenceAttemptRequestSchema, type LocalInferenceAttemptControlState } from '@nessie/schemas'
 import { LocalInferenceHostLoop, type PersonalReceiptTransport } from '../src/local-inference-host.js'
 import { createChatgptBackend } from '../src/chatgpt-backend.js'
+import { EncryptedLocalInferenceReceiptJournal } from '../src/local-inference-receipts.js'
 import { CHATGPT_MODELS_URL } from '../src/chatgpt-http.js'
 import {
   apiFor, attempt, machineKeys, receiptJournal, ADMISSION, HOST_ID, ORG_ID,
 } from './fixtures/local-inference-host.js'
 
+const personalSource = () => ({ kind: 'chatgpt' as const, processing: 'openai_cloud' as const,
+  billingSource: 'personal_plan' as const, profileId: randomUUID(), accountGeneration: 1, consentRevision: 1 })
+
 const fixture = async (accept: () => Promise<{ state: LocalInferenceAttemptControlState }>,
-  receipts: Partial<PersonalReceiptTransport> = {}) => {
-  const source = { kind: 'chatgpt' as const, processing: 'openai_cloud' as const,
-    billingSource: 'personal_plan' as const, profileId: randomUUID(), accountGeneration: 1, consentRevision: 1 }
+  receipts: Partial<PersonalReceiptTransport> = {},
+  options: { source?: ReturnType<typeof personalSource>; journal?: EncryptedLocalInferenceReceiptJournal } = {}) => {
+  const source = options.source ?? personalSource()
   let posts = 0
   const backend = createChatgptBackend({ listReadyProfiles: async () => [source],
     acquireAccess: async input => ({ accessToken: 'fixture-only-token', signal: input.signal,
@@ -26,7 +30,7 @@ const fixture = async (accept: () => Promise<{ state: LocalInferenceAttemptContr
     } })}\n\n`, { headers: { 'content-type': 'text/event-stream' } })
   } })
   const model = (await backend.observe())[0]!
-  const call = attempt()
+  const call = { ...attempt(), attemptId: randomUUID(), runId: randomUUID() }
   delete call.maxOutputTokens
   const request = LocalInferenceAttemptRequestSchema.parse({ ...call, modelName: model.name,
     modelDigest: model.manifestDigest, inferenceSource: source,
@@ -38,7 +42,7 @@ const fixture = async (accept: () => Promise<{ state: LocalInferenceAttemptContr
   const { api, calls } = apiFor(request)
   api.accept = accept
   api.claim = async () => ({ admission: { ...ADMISSION, inferenceSource: source }, attempt: request, dispatchFence: 1 })
-  const keys = machineKeys(), journal = receiptJournal().journal
+  const keys = machineKeys(), journal = options.journal ?? receiptJournal().journal
   const loop = new LocalInferenceHostLoop({ backend, transport: api,
     personalReceipts: { retainAttempt: async () => undefined,
       result: api.result, termination: api.terminate, ...receipts },
@@ -127,3 +131,48 @@ test('stopped host reconciles failed live receipts through historical transport 
     assert.equal(f.posts, 1)
     assert.equal(historical, 3)
   })
+
+
+test('near-full concurrent hosts refuse before accept and dispose without evicting older liability',
+  { timeout: 10_000 }, async t => {
+  let encrypted: { ciphertext: string; iv: string; tag: string; version: 1 } | undefined
+  const storage = { read: async () => encrypted, write: async (value: NonNullable<typeof encrypted>) => {
+    encrypted = value
+  }, remove: async () => { encrypted = undefined } }
+  const key = new Uint8Array(32).fill(1), source = personalSource()
+  const journal = new EncryptedLocalInferenceReceiptJournal(storage, key, () => new Date(), { personalCapacity: 4 })
+  const older = Array.from({ length: 3 }, () => randomUUID())
+  for (const attemptId of older) await journal.reservePersonalAttempt({ attemptId, dispatchFence: 1,
+    inferenceSource: source })
+  let accepts = 0, retained = 0
+  let release!: (value: { state: LocalInferenceAttemptControlState }) => void
+  const ack = new Promise<{ state: LocalInferenceAttemptControlState }>(resolve => { release = resolve })
+  const accept = async () => { accepts++; return ack }
+  const receipts = { retainAttempt: async ({ admission }: Parameters<PersonalReceiptTransport['retainAttempt']>[0]) => {
+    assert.equal(admission.resourceId, ADMISSION.resourceId)
+    retained++
+  } }
+  const first = await fixture(accept, receipts, { source, journal })
+  const second = await fixture(accept, receipts, { source, journal })
+  t.after(() => { release({ state: 'cancelled' }); first.loop.stop(); second.loop.stop() })
+  const completions = [first.loop.pollOnce(), second.loop.pollOnce()]
+  await Promise.race(completions)
+  assert.equal(accepts, 1)
+  assert.equal(retained, 2)
+  assert.equal(first.posts + second.posts, 0)
+  const refused = [...first.calls.results, ...second.calls.results]
+  assert.equal(refused.length, 1)
+  assert.deepEqual(refused[0]?.receipt.result.personalNonacceptance, { kind: 'not_sent' })
+  release({ state: 'active' })
+  await Promise.all(completions)
+  assert.equal(first.posts + second.posts, 1)
+  const restart = new EncryptedLocalInferenceReceiptJournal(storage, key, () => new Date(), { personalCapacity: 4 })
+  for (const id of older) assert.equal(await restart.hasPendingAttempt(id), true)
+  assert.deepEqual(await restart.pending(), [])
+  let nextAccepts = 0
+  const next = await fixture(async () => { nextAccepts++; return { state: 'active' } }, receipts,
+    { source, journal: restart })
+  await next.loop.pollOnce()
+  assert.equal(nextAccepts, 1)
+  assert.equal(next.posts, 1)
+})
