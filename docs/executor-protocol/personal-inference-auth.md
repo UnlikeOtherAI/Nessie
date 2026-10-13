@@ -473,3 +473,12 @@ source and host profile; a mixed inventory cannot expose another team's profile.
 Owned agent availability may add `inference` with source/provider/model and
 `hostId`, `executorId`, `computerLabel`. It is caller/team scoped and contains no
 credential, email, account display name or provider account identifier.
+
+
+New Linux state-lock publications use claim version 2 with the actual kernel boot
+ID plus PID/start generation, including credential refresh locks. Same-boot live
+and unreadable owners remain protected; a different positively read boot permits
+automatic recovery even when numeric generations repeat. Readers retain version 1
+claim semantics and physical-only raw-PID recovery. A format upgrade never treats a
+live historical process as absent. Credential rotation has its closed filename
+`credential.lock`, independently of physical coordinator mutation state.
