@@ -20,10 +20,15 @@ export const readPortableAgentSkillPolicy = async (db: Db, agentId: string): Pro
 export const importPortableAgentSkillPolicy = async (tx: Prisma.TransactionClient, agentId: string,
   raw: unknown): Promise<void> => {
   const portable = PortableSchema.parse(raw)
-  const skills = await tx.platformSkill.findMany({ where: { slug: { in: portable.selections.map(row => row.slug) },
-    publishedReleaseId: { not: null } }, include: { releases: { where: { revokedAt: null } } } })
+  const skills = await tx.platformSkill.findMany({ where: { slug: { in: portable.selections.map(row => row.slug) } },
+    include: { releases: { where: { revokedAt: null } } } })
   const eligible: typeof skills = []
   for (const skill of skills) {
+    // A negative choice grants nothing and must survive withdrawal or a missing release.
+    if (portable.selections.some(row => row.slug === skill.slug && row.loadMode === 'excluded')) {
+      eligible.push(skill)
+      continue
+    }
     const release = skill.releases.find(row => row.id === skill.publishedReleaseId)
     if (!release) continue
     try {

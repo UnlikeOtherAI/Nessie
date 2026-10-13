@@ -30,6 +30,12 @@ test('explicit selection and exclusion compose defaults without an allowlist exc
   assert.equal(excluded.effective[0]!.loadMode, 'excluded'); assert.equal(excluded.effective[0]!.inherited, false)
   const selected = composeAgentSkillPolicy({ ...base, selections: [{ skillId: normal!.id, loadMode: 'available' }] })
   assert.deepEqual(selected.effective.map(row => row.skillId), [normal!.id, inherited!.id])
+  const namedExclusion = composeAgentSkillPolicy({ ...base, selections: [],
+    unavailableSelections: [{ slug: inherited!.slug, loadMode: 'excluded' }] })
+  assert.equal(namedExclusion.effective[0]!.loadMode, 'excluded')
+  assert.equal(namedExclusion.effective[0]!.inherited, false)
+  assert.deepEqual(namedExclusion.selections, [{ skillId: inherited!.id, loadMode: 'excluded' }])
+  assert.deepEqual(namedExclusion.unavailableSelections, [])
 })
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
@@ -125,6 +131,32 @@ dbTest('policy scopes, stale writes, direct references, continuation, restrictio
     await saveAgentSkillPolicy(prisma, actor, agentId, { mode: 'all_published', revision: withdrawn.revision,
       selections: [{ skillId: skills[0], loadMode: 'excluded' }], unavailableSelections: [] })
     assert.equal((await loadAgentAlwaysSkills(prisma, agentId, 1000)).documents.length, 0)
+    // Copy the same portable policy used by cloning while its default is withdrawn.
+    const excludedPortable = await readPortableAgentSkillPolicy(prisma, agentId)
+    await prisma.$transaction(tx => importPortableAgentSkillPolicy(tx, otherAgentId, excludedPortable))
+    assert.equal((await resolveAgentSkillPolicy(prisma, otherAgentId)).effective
+      .find(row => row.skillId === skills[0])!.loadMode, 'excluded')
+    assert.equal((await loadAgentAlwaysSkills(prisma, otherAgentId, 1000)).documents.length, 0)
+    const republishedSnapshot = (await draftPlatformSkillSnapshot(prisma, skills[0]!)).snapshot
+    await prisma.catalogContentReview.create({ data: { subjectId: skills[0]!, subjectKind: 'skill_bundle',
+      digest: catalogContentDigest(republishedSnapshot), snapshot: republishedSnapshot, requestKey: randomUUID(),
+      requestedBy: userId, state: 'clean', model: 'synthetic-review', completedAt: new Date() } })
+    await publishPlatformSkill(prisma, userId, skills[0]!, (await getPlatformSkill(prisma, skills[0]!)).revision)
+    assert.equal((await loadAgentAlwaysSkills(prisma, otherAgentId, 1000)).documents.length, 0)
+    await assert.rejects(readAgentPublishedSkill(prisma, otherAgentId, { skillId: skills[0]! }), /cannot use/)
+    // A previously unresolved negative slug must also deny a later available default on direct reads.
+    const excludedSlug = (await getPlatformSkill(prisma, skills[0]!)).slug
+    await prisma.agentSkillSelection.deleteMany({ where: { agentId } })
+    await prisma.agentSkillPolicy.update({ where: { agentId }, data: {
+      unavailableSelections: [{ slug: excludedSlug, loadMode: 'excluded' }] } })
+    assert.equal((await loadAgentAlwaysSkills(prisma, agentId, 1000)).documents.length, 0)
+    await assert.rejects(readAgentPublishedSkill(prisma, agentId, { skillId: skills[0]! }), /cannot use/)
+    const resolvedExclusion = await getAgentSkillPolicy(prisma, actor, agentId)
+    await saveAgentSkillPolicy(prisma, actor, agentId, { mode: resolvedExclusion.mode,
+      revision: resolvedExclusion.revision, selections: resolvedExclusion.selections,
+      unavailableSelections: resolvedExclusion.unavailableSelections })
+    assert.deepEqual((await readPortableAgentSkillPolicy(prisma, agentId)).selections,
+      [{ slug: excludedSlug, loadMode: 'excluded' }])
   } finally {
     await prisma.agent.deleteMany({ where: { id: { in: [agentId, otherAgentId] } } })
     await prisma.platformSkillAudit.deleteMany({ where: { skillId: { in: skills } } })

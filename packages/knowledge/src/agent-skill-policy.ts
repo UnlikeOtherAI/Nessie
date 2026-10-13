@@ -20,6 +20,12 @@ export const composeAgentSkillPolicy = (input: {
   unavailableSelections?: AgentSkillPolicyInput['unavailableSelections'];
 }): AgentSkillPolicyRecord => {
   const choices = new Map(input.selections.map(row => [row.skillId, row.loadMode]))
+  const unresolved = input.unavailableSelections ?? []
+  const resolvedExclusions = unresolved.filter(row => row.loadMode === 'excluded').flatMap(row => {
+    const skill = [...input.catalogue, ...input.unavailable].find(skill => skill.slug === row.slug)
+    return skill ? [{ slug: row.slug, skillId: skill.id }] : []
+  })
+  for (const row of resolvedExclusions) if (!choices.has(row.skillId)) choices.set(row.skillId, 'excluded')
   const effective: AgentSkillPolicyRecord['effective'] = input.catalogue.flatMap(skill => {
     const explicit = choices.get(skill.id)
     if (!explicit && !skill.defaultLoadMode && input.mode === 'selected_only') return []
@@ -34,8 +40,9 @@ export const composeAgentSkillPolicy = (input: {
     inherited: !choices.has(skill.id) && Boolean(skill.defaultLoadMode), available: false, releaseId: null,
     defaultLoadMode: skill.defaultLoadMode ?? null, classification: null })
   return AgentSkillPolicyRecordSchema.parse({ mode: input.mode, revision: input.revision,
-    selections: input.selections, effective, canEdit: input.canEdit ?? false,
-    unavailableSelections: input.unavailableSelections ?? [] })
+    selections: [...choices].map(([skillId, loadMode]) => ({ skillId, loadMode })),
+    effective, canEdit: input.canEdit ?? false,
+    unavailableSelections: unresolved.filter(row => !resolvedExclusions.some(choice => choice.slug === row.slug)) })
 }
 
 export const resolveAgentSkillPolicy = async (prisma: PrismaClient,
@@ -115,7 +122,7 @@ export const saveAgentSkillPolicy = async (
     }
     const existing = await tx.agentSkillSelection.findMany({ where: { agentId } })
     const skills = await tx.platformSkill.findMany({ where: { id: { in: input.selections.map(row => row.skillId) } },
-      select: { id: true, publishedReleaseId: true, defaultLoadMode: true,
+      select: { id: true, slug: true, publishedReleaseId: true, defaultLoadMode: true,
         releases: { take: 1, select: { id: true } } } })
     for (const choice of input.selections) {
       const skill = skills.find(row => row.id === choice.skillId)
@@ -135,9 +142,11 @@ export const saveAgentSkillPolicy = async (
       !previouslyUnavailable.some(previous => previous.slug === row.slug))) {
       throw new PlatformSkillError(400, 'Unavailable skill choices can only be retained or removed')
     }
+    const unavailableSelections = input.unavailableSelections.filter(row =>
+      !skills.some(skill => skill.slug === row.slug))
     await tx.agentSkillPolicy.upsert({ where: { agentId }, create: { agentId, mode: input.mode, revision: 1,
-      unavailableSelections: input.unavailableSelections },
-    update: { mode: input.mode, revision: { increment: 1 }, unavailableSelections: input.unavailableSelections } })
+      unavailableSelections },
+    update: { mode: input.mode, revision: { increment: 1 }, unavailableSelections } })
     await tx.agentSkillSelection.deleteMany({ where: { agentId } })
     // All-published needs no redundant available rows, except a default override.
     const selections = input.selections.filter(row => input.mode === 'selected_only' || row.loadMode !== 'available'
@@ -159,8 +168,10 @@ export const assertAgentSkillAllowed = async (
     prisma.agentSkillSelection.findUnique({ where: { agentId_skillId: { agentId, skillId } } }),
     prisma.platformSkill.findUnique({ where: { id: skillId } }),
   ])
-  const allowed = selection ? selection.loadMode !== 'excluded' : Boolean(skill?.defaultLoadMode)
-    || policy?.mode !== 'selected_only'
+  const excludedBySlug = UnavailableAgentSkillSelectionSchema.array().parse(policy?.unavailableSelections ?? [])
+    .some(row => row.slug === skill?.slug && row.loadMode === 'excluded')
+  const allowed = selection ? selection.loadMode !== 'excluded'
+    : !excludedBySlug && (Boolean(skill?.defaultLoadMode) || policy?.mode !== 'selected_only')
   if (!allowed || !skill?.publishedReleaseId) {
     throw new PlatformSkillError(403, 'This agent cannot use this skill')
   }
