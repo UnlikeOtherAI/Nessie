@@ -11,6 +11,7 @@ import type {
 } from '@nessie/schemas'
 import { ClientRecordReferenceSchema, CrmFieldDefinitionSchema, TeamIdSchema, isLifecycleField } from '@nessie/schemas'
 import { z } from 'zod'
+import { MAX_LIFECYCLE_STAGES } from '../customer-provider.js'
 import { emitAuditEvent } from '../../audit.js'
 import { canConfigureTeamCrm } from '../../deepcrm-readiness.js'
 import { listVisibleCustomerAuthorities } from '../customer-authority-access.js'
@@ -319,6 +320,11 @@ export const createCrmRecordService = (deps: {
           } else {
             const lifecycleEdit = input.operation === 'edit' && existing?.type === 'select'
               && isLifecycleField(fieldKey) && existing.config?.optionsEditable !== false
+            if (lifecycleEdit && input.operation === 'edit'
+              && (!input.field.options.length || input.field.options.length > MAX_LIFECYCLE_STAGES
+                || new Set(input.field.options.map((option) => option.value)).size !== input.field.options.length)) {
+              throw new CrmRecordError(400, 'CRM_FIELD_VALUE_INVALID')
+            }
             if (!existing || (!lifecycleEdit && (!existing.custom || !existing.archivable)))
               throw new CrmRecordError(403, 'CRM_FIELD_PROTECTED')
             if (input.operation === 'edit') {
