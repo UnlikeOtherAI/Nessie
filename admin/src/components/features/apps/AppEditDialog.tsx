@@ -28,23 +28,27 @@ export const AppEditDialog = ({ app, open, onClose }: Props) => {
   const [errors, setErrors] = useState<FormErrors>(EMPTY_FORM_ERRORS)
   const [conflict, setConflict] = useState(false)
   const [copy, setCopy] = useState<string | null>(null)
+  const [revoked, setRevoked] = useState(false)
   const focus = useRef<HTMLInputElement>(null)
+  const denied = revoked || query.error instanceof ApiClientError && query.error.status === 403
   useEffect(() => {
-    if (!open) { setForm(null); setErrors(EMPTY_FORM_ERRORS); setConflict(false); setCopy(null) }
+    if (!open) { setForm(null); setErrors(EMPTY_FORM_ERRORS); setConflict(false); setCopy(null); setRevoked(false) }
+    else if (denied) { setForm(null); setCopy(null); setErrors(EMPTY_FORM_ERRORS) }
     else if (query.data && !form) setForm(formOf(query.data))
-  }, [open, query.data, form])
+  }, [open, query.data, form, denied])
   useEffect(() => { focus.current?.focus() }, [form?.revision])
   const record = query.data
   const saved = record ? formOf(record) : null
   const dirty = form && saved ? !same(form.fields, saved.fields) || form.classification !== saved.classification : false
   const checking = ['pending', 'checking'].includes(record?.candidate?.review?.state ?? '')
   const busy = save.isPending || apply.isPending
-  const denied = query.error instanceof ApiClientError && query.error.status === 403
   const field = <K extends keyof AppCurationFields>(key: K, value: AppCurationFields[K]) => {
     if (form) setForm({ ...form, fields: { ...form.fields, [key]: value } })
   }
   const caught = (error: unknown) => {
-    if (error instanceof ApiClientError && error.status === 409) {
+    if (error instanceof ApiClientError && error.status === 403) {
+      setRevoked(true)
+    } else if (error instanceof ApiClientError && error.status === 409) {
       setConflict(true)
       setErrors({ fieldErrors: {}, formError: appText('curation.conflict') })
     } else setErrors(toFormErrors(error))

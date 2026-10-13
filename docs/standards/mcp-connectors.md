@@ -14,6 +14,15 @@ account discovery can invalidate global evidence but never copy personalized
 metadata into it. Missing prompt templates or discovery coverage cannot earn a
 checked badge. See [the App Store](app-store.md) and
 [app curation verification](../testing/app-curation.md).
+The explicit reviewer uses bounded complete metadata discovery through the
+existing MCP connection and egress guards. It covers all tools, resources,
+resource templates and prompt listing pages under one deadline and size budget.
+Repeated cursors, duplicate identifiers, inconsistent counts or any missing
+listing leave coverage incomplete. It never reads a resource's contents or
+invokes a prompt. A canonical opaque configuration fingerprint binds evidence
+to every configuration value without storing credential contents in snapshots.
+Every candidate save rejects structurally detected credential material before
+persisting evidence, including saves that do not request a model check.
 
 - MCP connector management logic (catalog, instances, probe, projection,
   credentials, secret store, library, discovery, OAuth) lives in

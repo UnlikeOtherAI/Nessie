@@ -20,10 +20,11 @@ export const capturePublicAppContent = async (
   try { endpoint = new URL(config.url) } catch { return null }
   if (endpoint.username || endpoint.password || endpoint.search) return null
   if (Object.keys(config).some((key) => key !== 'transport' && key !== 'url')) return null
-  const result = await discoverAppCapabilities(config as McpTransportConfig, options)
+  const result = await discoverAppCapabilities(config as McpTransportConfig, { ...options, completeMetadata: true })
   if (!result.initializationSuccessful || result.descriptors === null) return null
   return {
     tools: result.descriptors, resources: result.resources ?? [], prompts: result.prompts ?? [],
+    resourceTemplates: result.resourceTemplates ?? [],
     // Prompt templates are not available from prompts/list. Never call unknown prompts or read user resources.
     complete: result.listingsComplete === true && Array.isArray(result.resources)
       && Array.isArray(result.prompts) && result.promptCount === 0,

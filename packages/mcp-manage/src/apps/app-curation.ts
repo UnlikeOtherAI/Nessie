@@ -6,6 +6,7 @@ import {
 import {
   catalogContentDigest, requestCatalogContentReview, requireCleanCatalogContentReview,
   presentCatalogContentReview,
+  catalogStructuralFindings,
 } from '@nessie/runtime'
 import { isManagedIntegrationCatalogRecord } from '../managed-products.js'
 import { capturePublicAppContent, sameCapturedContent } from './app-curation-capture.js'
@@ -106,6 +107,9 @@ export const saveAppCuration = async (
     } })
     const fields = AppCurationFieldsSchema.strip().parse(input)
     const snapshot = appContentSnapshot(row, fields)
+    if (catalogStructuralFindings(snapshot).some((finding) => finding.criterion === 'secret.material')) {
+      throw new AppCurationError(400, 'Remove credential contents before saving these changes.')
+    }
     const digest = catalogContentDigest(snapshot)
     const review = check || input.classification === 'checked'
       ? await requestCatalogContentReview(tx, actor, { subjectId: id, snapshot }) : null

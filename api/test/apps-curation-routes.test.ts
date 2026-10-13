@@ -55,6 +55,10 @@ dbTest('app curation uses live platform authority, immutable candidates and exac
     actor = { ...actor, actor: { actorId: userId, actorType: 'user', roles: ['member'] } }
     assert.equal((await request({ ...fields, reviewId: randomUUID(), state: 'clean' })).statusCode, 400)
     assert.equal(AppCurationWriteSchema.safeParse({ ...fields, checked: true }).success, false)
+    const credentialText = `sk-proj-${'fakefixturecredential'.repeat(3)}`
+    assert.equal((await request({ ...fields, shortDescription: credentialText })).statusCode, 400)
+    assert.equal(await prisma.mcpAppCurationRevision.count({ where: { appId } }), 0,
+      'even saves without a check cannot persist credential text in candidates')
     const changed = await request({ ...fields, shortDescription: 'New description' })
     assert.equal(changed.statusCode, 200, changed.body)
     const candidate = changed.json().data.candidate

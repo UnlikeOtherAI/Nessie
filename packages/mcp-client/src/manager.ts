@@ -4,6 +4,7 @@ import { McpConnection } from './client.js'
 import { McpNotConnectedError } from './errors.js'
 import type {
   McpConnectionId,
+  McpContentDiscovery,
   McpConnectionSpec,
   McpConnectionState,
   McpEventCallback,
@@ -122,6 +123,11 @@ export class McpClientManager {
    */
   async listToolsWithMeta(id: McpConnectionId, opts?: CallOptions): Promise<McpToolList> {
     return this.requireConnection(id).listToolsWithMeta(opts)
+  }
+
+  /** A privileged reviewer explicitly requests every advertised metadata page. */
+  async discoverCompleteMetadata(id: McpConnectionId, opts?: CallOptions): Promise<McpContentDiscovery> {
+    return this.requireConnection(id).discoverCompleteMetadata(opts)
   }
 
   /**

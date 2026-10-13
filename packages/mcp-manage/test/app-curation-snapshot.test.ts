@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import type { PrismaClient } from '@prisma/client'
-import { catalogContentDigest } from '@nessie/runtime'
+import { catalogContentDigest, catalogStructuralFindings } from '@nessie/runtime'
 import { CATALOG_CONTENT_RUBRIC_VERSION, CATALOG_CONTENT_SCANNER_VERSION } from '@nessie/schemas'
 import { appClassification, appConfigurationIdentity, appContentSnapshot,
   type AppSnapshotRow } from '../src/apps/app-curation-snapshot.js'
@@ -24,6 +24,8 @@ const rowOf = (): AppSnapshotRow => {
 
 test('classification requires exact, complete current evidence; authorship remains independent', () => {
   const row = rowOf(), snapshot = appContentSnapshot(row), digest = catalogContentDigest(snapshot)
+  assert.equal(catalogStructuralFindings(snapshot).some((item) => item.criterion === 'secret.material'), false,
+    'the product configuration fingerprint is an identifier, not credential evidence')
   const review = { id: row.id, subjectId: row.id, subjectKind: 'mcp_app', digest, state: 'clean',
     scannerVersion: CATALOG_CONTENT_SCANNER_VERSION, rubricVersion: CATALOG_CONTENT_RUBRIC_VERSION }
   assert.equal(appClassification(row, null), 'public_unverified')
@@ -53,6 +55,10 @@ test('nested instructional metadata changes the digest and secrets are omitted',
   for (const secret of ['private-test-value', 'private-value', 'private-header', 'password']) {
     assert.equal(raw.includes(secret), false)
   }
+  const identity = appConfigurationIdentity(row)
+  row.authConfig = { method: 'bearer', token: 'changed-private-test-value' }
+  assert.notEqual(appConfigurationIdentity(row).configurationDigest, identity.configurationDigest,
+    'same-shape configuration changes alter only the opaque identity')
 })
 
 test('ordinary discovery invalidates changed metadata without persisting personalized content', async () => {
