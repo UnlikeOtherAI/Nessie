@@ -67,7 +67,8 @@ export const runProfileChatgptHost = async (input: {
     identity: { connectionEpoch: claim.connectionEpoch, executorConnectionEpoch: claimed.connectionEpoch,
       hostId: claimed.hostId, organizationId: claimed.principal.organizationId,
       machinePrivateKey: input.key.privateKey },
-    backend: createChatgptBackend(auth, input.backendOptions), coordinator, journal, personalReceipts: custody.transport,
+    backend: createChatgptBackend(auth, input.backendOptions), coordinator, journal,
+    personalReceipts: custody.transport,
     isPaused: () => input.signal.aborted, origin: 'https://api.openai.com/v1', onError: () => undefined })
   let timer: NodeJS.Timeout | undefined
   let working: Promise<void> | undefined

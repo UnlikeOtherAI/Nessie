@@ -38,7 +38,7 @@ const StateSchema = z.object({ version: z.literal(1),
   sequence: z.number().int().nonnegative().max(Number.MAX_SAFE_INTEGER),
   records: z.array(RecordSchema).max(1024) }).strict()
 type State = z.infer<typeof StateSchema>
-const fail = (): never => { throw new PersonalInferenceProtectionError('chatgpt_receipt_custody_unavailable') }
+const fail: () => never = () => { throw new PersonalInferenceProtectionError('chatgpt_receipt_custody_unavailable') }
 const missing = (error: unknown): boolean => (error as NodeJS.ErrnoException).code === 'ENOENT'
 
 /** One profile actor holds profile-runtime.lock for this journal's entire lifetime. */
@@ -58,7 +58,7 @@ export class ChatgptReceiptCustody {
     const context = ExecutorChatgptContextSchema.parse(input.context)
     if (input.key.profileId !== context.profileId || chatgptCompanionFingerprint(input.key)
       !== context.publicKeyFingerprint || !positive.safeParse(input.accountGeneration).success
-      || !positive.safeParse(input.consentRevision).success) return fail()
+      || !positive.safeParse(input.consentRevision).success) fail()
     this.directory = join(input.mutation.root, 'profiles', context.profileId, 'receipts',
       String(input.accountGeneration), String(input.consentRevision))
     const api = input.api ?? createLocalInferenceDaemonApi({ apiBaseUrl: context.principal.serverOrigin })
