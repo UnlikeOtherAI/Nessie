@@ -55,7 +55,7 @@ export const readClientsDraftPreview = async (
   const latest = await prisma.commsMessage.findFirst({ where: {
     conversationId: token.c, ...(token.e ? { id: token.m, streamId: token.s } : {}), kind: 'inbound',
     ...(token.e ? { providerDeletedAt: null } : { noReplyNeededAt: null, importedAt: null }),
-  }, orderBy: [{ occurredAt: 'desc' }, { id: 'desc' }], 
+  }, orderBy: [{ occurredAt: 'desc' }, { id: 'desc' }],
     select: { id: true, streamId: true, rfcMessageId: true, occurredAt: true } })
   const conversation = access.conversation
   if (conversation.revision !== token.r || conversation.sendFenceRevision !== token.f

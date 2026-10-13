@@ -76,7 +76,7 @@ export const requestCommsSenderReply = async (
   if (!owner?.permissions.canNote) return null
   const endpoint = owner.conversation.streams
     .find(({ stream }) => stream.endpointId === workingEndpointId)!.stream.endpoint
-  const clientsEmailRequest = ClientsEmailRequestSchema.parse({ identityId, agentEndpointId: workingEndpointId, 
+  const clientsEmailRequest = ClientsEmailRequestSchema.parse({ identityId, agentEndpointId: workingEndpointId,
     selectionKind: input.selection.kind,
     references: ordered.map((row) => ({
       conversationId: row.conversationId, streamId: row.streamId, messageId: row.id,
