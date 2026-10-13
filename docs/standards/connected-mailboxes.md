@@ -794,6 +794,11 @@ approver, selected-team, conversation and mailbox authority checks. Send and
 Cancel still resolve the original approval; a missing or changed proposal
 shows an unavailable state instead of opening an unrelated draft.
 
+Frozen approvals and editable Clients email replies share `MailDraftForm`.
+The dialog owns its heading. A failed full reread hides retained fields and
+attachments; Send is disabled during loading or after failure, while Cancel
+remains available without another model call.
+
 Clients frozen proposals accept the same bounded `attachmentIds` selection as
 the send tool. The full argument hash covers that selection. Preview reads
 check each stored file through the normal selected-team attachment ACL, verify
