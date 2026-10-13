@@ -11,16 +11,22 @@ type SyncConnection = {
 
 const nativeMail = (provider: CommsProvider): boolean => provider === 'google' || provider === 'microsoft'
 
-/** Strip history pagination from a Gmail checkpoint; Graph history bootstrap
- * has no arrival cutoff and must establish a fresh filtered delta baseline. */
-const monitoringCursor = (provider: CommsProvider, raw: string | null): string | null => {
+/** Strip Gmail list pagination. Preserve completed Graph delta checkpoints;
+ * incomplete, unfiltered history paging needs a fresh bounded arrival walk. */
+const monitoringCursor = (connection: SyncConnection, raw: string | null): string | null => {
   if (!raw) return null
   try {
     const cursor: unknown = JSON.parse(raw)
     if (!cursor || typeof cursor !== 'object' || Array.isArray(cursor)) return null
     const value = cursor as Record<string, unknown>
-    if (provider === 'google' && typeof value.historyId === 'string' && /^\d+$/.test(value.historyId)) {
+    if (connection.provider === 'google' && typeof value.historyId === 'string' && /^\d+$/.test(value.historyId)) {
       return JSON.stringify({ historyId: value.historyId })
+    }
+    if (connection.provider === 'microsoft' && value.kind === 'incremental' && Array.isArray(value.folders)) {
+      const origin = connection.initialSyncCompletedAt ?? connection.lastSuccessfulSyncAt
+      return JSON.stringify({ ...value,
+        ...(value.arrivalSince === undefined && origin ? { arrivalSince: origin.toISOString() } : {}),
+      })
     }
     return null
   } catch { return null }
@@ -85,7 +91,7 @@ export const getOrCreateSyncJob = async (
     const oldest = latest?.oldestImportedAt ?? recoveryStart(params.connection)
     const job = await prisma.commsSyncJob.update({ where: { id: implicit.id }, data: {
       phase: 'incremental', status: 'running', lastError: null,
-      cursor: latest?.cursor ?? monitoringCursor(params.connection.provider, implicit.cursor)
+      cursor: latest?.cursor ?? monitoringCursor(params.connection, implicit.cursor)
         ?? recoveryCursor(params.connection.provider, oldest)
         ?? (watch?.clientState ? JSON.stringify({ historyId: watch.clientState }) : null),
       oldestImportedAt: oldest, newestImportedAt: latest?.newestImportedAt ?? null,
@@ -105,7 +111,7 @@ export const getOrCreateSyncJob = async (
       orderBy: [{ updatedAt: 'desc' }, { createdAt: 'desc' }],
     }) : null
   const baselineCursor = monitor
-    ? monitoringCursor(params.connection.provider, baseline?.cursor ?? null) : baseline?.cursor
+    ? monitoringCursor(params.connection, baseline?.cursor ?? null) : baseline?.cursor
   const job = await prisma.commsSyncJob.create({ data: {
     ...scope, phase: params.phase, status: 'running',
     cursor: latest?.cursor ?? baselineCursor

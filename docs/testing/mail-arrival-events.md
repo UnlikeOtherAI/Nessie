@@ -38,7 +38,8 @@ with a receivedDateTime cutoff captured before folder discovery, retains it
 across opaque continuations and excludes older read-state change records.
 Legacy pending/running/failed connection-level native history jobs recover in
 place with the same row IDs; Gmail retains a saved historyId but strips list
-pagination. Resource-scoped explicit historical imports and chat-provider
+pagination. Completed Graph delta checkpoints continue from their opaque links
+with the original monitoring cutoff, rather than discarding the catch-up gap. Resource-scoped explicit historical imports and chat-provider
 history remain inert and keep their checkpoints. Expired native arrival cursors
 recover only the received-time gap from the last successful sync, with a
 24-hour overlap clipped to the original monitoring baseline. Gmail retains a
