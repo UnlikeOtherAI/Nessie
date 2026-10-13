@@ -17,7 +17,9 @@ export const registerLocalInferenceAttemptRoutes = (app: FastifyInstance, deps: 
   const hub = deps.localInferenceRelay
 
   app.get(LOCAL_INFERENCE_SOCKET_PATH, { websocket: true, config: { public: true } }, (socket) => {
-    attachLocalInferenceDaemonSocket(socket, { encryptionKeyRing: deps.encryptionKeyRing, hub, prisma: deps.prisma })
+    attachLocalInferenceDaemonSocket(socket, {
+      config: deps.config, encryptionKeyRing: deps.encryptionKeyRing, hub, prisma: deps.prisma,
+    })
   })
 
   app.get(LOCAL_INFERENCE_CHANNEL_PATH, {
