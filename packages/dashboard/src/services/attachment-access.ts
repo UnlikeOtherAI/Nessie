@@ -140,11 +140,13 @@ export const canAccessEmailAttachment = async (
     organizationId: string
     teamId: string
     userId: string
+    uoaIdentity?: UoaSessionIdentity
   },
 ): Promise<boolean> => {
   const email = await prisma.emailMessage.findFirst({
     where: {
       id: input.emailMessageId,
+      deletedAt: null,
       mailbox: { retiredAt: null },
       organizationId: input.organizationId,
     },
@@ -365,6 +367,7 @@ export const canAccessAttachment = async (
   if (attachment.emailMessageId) {
     return canAccessEmailAttachment(prisma, {
       emailMessageId: attachment.emailMessageId,
+      uoaIdentity: input.uoaIdentity,
       teamId: input.teamId,
       organizationId: input.organizationId,
       userId: input.userId,
