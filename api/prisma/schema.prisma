@@ -13,13 +13,19 @@ model PlatformSkill {
   slug               String   @unique
   name               String
   description        String
-  category           String
+  categoryId         String   @map("category_id") @db.Uuid
+  origin             String   @default("community")
+  source             Json?
+  defaultLoadMode    String?  @map("default_load_mode")
+  endorsedDigest     String?  @map("endorsed_digest")
   revision           Int      @default(0)
   publishedReleaseId String?  @map("published_release_id") @db.Uuid
   createdAt          DateTime @default(now()) @map("created_at")
   updatedAt          DateTime @updatedAt @map("updated_at")
   pages              PlatformSkillPage[]
   releases           PlatformSkillRelease[]
+  category           PlatformSkillCategory @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  selections         AgentSkillSelection[]
   @@map("platform_skills")
 }
 
@@ -66,6 +72,10 @@ model PlatformSkillRelease {
   description String
   category    String
   documents   Json
+  source      Json?
+  origin      String   @default("community")
+  endorsed    Boolean  @default(false)
+  reviewId    String?  @map("review_id") @db.Uuid
   revokedAt   DateTime? @map("revoked_at")
   createdAt   DateTime @default(now()) @map("created_at")
   skill       PlatformSkill @relation(fields: [skillId], references: [id], onDelete: Cascade)
@@ -83,6 +93,101 @@ model PlatformSkillAudit {
   createdAt DateTime @default(now()) @map("created_at")
   @@index([skillId, createdAt])
   @@map("platform_skill_audit")
+}
+
+model PlatformSkillCategory {
+  id         String   @id @default(uuid()) @db.Uuid
+  slug       String   @unique
+  name       String   @unique
+  revision   Int      @default(0)
+  position   Int      @default(0)
+  archivedAt DateTime? @map("archived_at")
+  createdAt  DateTime @default(now()) @map("created_at")
+  updatedAt  DateTime @updatedAt @map("updated_at")
+  skills     PlatformSkill[]
+  aliases    PlatformSkillCategoryAlias[]
+  @@map("platform_skill_categories")
+}
+
+model PlatformSkillCategoryAlias {
+  name       String @id
+  categoryId String @map("category_id") @db.Uuid
+  category   PlatformSkillCategory @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  @@index([categoryId])
+  @@map("platform_skill_category_aliases")
+}
+
+model AgentSkillPolicy {
+  unavailableSelections Json @default("[]") @map("unavailable_selections")
+  agentId   String   @id @map("agent_id") @db.Uuid
+  mode      String   @default("all_published")
+  revision  Int      @default(0)
+  updatedAt DateTime @updatedAt @map("updated_at")
+  agent     Agent    @relation(fields: [agentId], references: [id], onDelete: Cascade)
+  @@map("agent_skill_policies")
+}
+
+model AgentSkillSelection {
+  agentId  String @map("agent_id") @db.Uuid
+  skillId  String @map("skill_id") @db.Uuid
+  loadMode String @map("load_mode")
+  agent    Agent @relation(fields: [agentId], references: [id], onDelete: Cascade)
+  skill    PlatformSkill @relation(fields: [skillId], references: [id], onDelete: Restrict)
+  @@id([agentId, skillId])
+  @@map("agent_skill_selections")
+}
+
+/// Immutable nonsecret evidence. Global content never acquires a synthetic tenant.
+model CatalogContentReview {
+  attempts        Int      @default(0)
+  id              String   @id @default(uuid()) @db.Uuid
+  subjectKind     String   @map("subject_kind")
+  subjectId       String   @map("subject_id") @db.Uuid
+  digest          String
+  snapshot        Json
+  scannerVersion  Int      @default(1) @map("scanner_version")
+  rubricVersion   Int      @default(1) @map("rubric_version")
+  state           String   @default("pending")
+  units           Json     @default("[]")
+  result          Json?
+  model           String?
+  leaseToken      String?  @map("lease_token") @db.Uuid
+  leaseUntil      DateTime? @map("lease_until")
+  requestedBy     String   @map("requested_by")
+  requestKey      String   @unique @map("request_key")
+  createdAt       DateTime @default(now()) @map("created_at")
+  completedAt     DateTime? @map("completed_at")
+  @@index([subjectKind, subjectId, digest, createdAt])
+  @@map("catalog_content_reviews")
+}
+
+model McpAppCurationRevision {
+  id             String   @id @default(uuid()) @db.Uuid
+  appId          String   @map("app_id") @db.Uuid
+  revision       Int
+  snapshot       Json
+  digest         String
+  classification String
+  reviewId       String?  @map("review_id") @db.Uuid
+  state          String   @default("draft")
+  createdBy      String   @map("created_by")
+  createdAt      DateTime @default(now()) @map("created_at")
+  appliedAt      DateTime? @map("applied_at")
+  app            McpCatalogEntry @relation(fields: [appId], references: [id], onDelete: Cascade)
+  @@unique([appId, revision])
+  @@map("mcp_app_curation_revisions")
+}
+
+model CatalogCurationAudit {
+  id          String   @id @default(uuid()) @db.Uuid
+  subjectKind String   @map("subject_kind")
+  subjectId   String   @map("subject_id") @db.Uuid
+  actorId     String   @map("actor_id")
+  action      String
+  details     Json     @default("{}")
+  createdAt   DateTime @default(now()) @map("created_at")
+  @@index([subjectKind, subjectId, createdAt])
+  @@map("catalog_curation_audit")
 }
 
 // NOTE: This is a single ~2k-line schema by design. Splitting it across files
@@ -3803,6 +3908,8 @@ model Favorite {
 }
 
 model Agent {
+  skillPolicy AgentSkillPolicy?
+  skillSelections AgentSkillSelection[]
   kelpieJobs KelpieJob[]
   conversationSuggestions AgentConversationSuggestions[]
   id                             String                          @id @default(uuid()) @db.Uuid
@@ -4415,6 +4522,7 @@ model AgentBinding {
 }
 
 model Run {
+  skillPolicySnapshot Json? @map("skill_policy_snapshot")
   toolImageAttachmentRuns ToolImageAttachmentRun[]
   kelpieJobs KelpieJob[]
   goalOwnerKind String? @map("goal_owner_kind")
@@ -6124,6 +6232,13 @@ model ToolRegistryEntry {
 }
 
 model McpCatalogEntry {
+  contentCapabilitySnapshot Json? @map("content_capability_snapshot")
+  contentOrigin         String?  @map("content_origin")
+  endorsedDigest        String?  @map("endorsed_digest")
+  curatedFields         String[] @default([]) @map("curated_fields")
+  curationRevision      Int      @default(0) @map("curation_revision")
+  activeContentReviewId String?  @map("active_content_review_id") @db.Uuid
+  curationRevisions     McpAppCurationRevision[]
   id                     String               @id @default(uuid()) @db.Uuid
   organizationId         String?              @map("organization_id") @db.Uuid
   name                   String
