@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import type {
@@ -23,8 +23,11 @@ import { MailboxThreadList, MailboxWorkspace, type MailboxThreadSummary } from '
 import { MailProviderMark } from '../components/features/mailbox/MailProviderMark'
 import type { PageHeaderAction } from '../components/shared/ResponsivePageHeader'
 import { QueryState } from '../components/shared/QueryState'
+import { FormError } from '../components/shared/FormActions'
 import { ScreenHeader } from '../components/shared/ScreenHeader'
-import { mailPath, type MailAddress, useConnectedMailAccounts, useConnectedMailConversation, useConnectedMailThreads } from '../facades/mail/hooks'
+import { mailFolderSearch, mailPath, type MailAddress, useConnectedMailAccounts, useConnectedMailConversation, useConnectedMailThreads } from '../facades/mail/hooks'
+import { useMarkConnectedMailRead } from '../facades/mail/read-state'
+import { formErrorMessage } from '../facades/forms/form-errors'
 import { useOpenMailSettings } from '../components/features/connected-mail/useOpenMailSettings'
 import { usePhoneNavigation } from '../layouts/admin-shell/PhoneNavigationProvider'
 import { useNavigationLayout } from '../navigation/mobile-shell'
@@ -94,7 +97,9 @@ export const ConnectedMailPage = () => {
   const routeLocation = useLocation()
   const layout = useNavigationLayout()
   const [searchParams, setSearchParams] = useSearchParams()
-  const address = accountAddress(source, accountId)
+  const baseAddress = accountAddress(source, accountId)
+  const folder = source === 'mailbox' ? searchParams.get('folder') ?? undefined : undefined
+  const address = baseAddress ? { ...baseAddress, ...(folder ? { folder } : {}) } : null
   const accounts = useConnectedMailAccounts()
   const account = accounts.data?.find((item) => item.source === source && item.id === accountId)
   const isCompose = Boolean(address && routeLocation.pathname.endsWith('/compose'))
@@ -105,7 +110,7 @@ export const ConnectedMailPage = () => {
   const agentCardId = isUuid(agentCardParam) ? agentCardParam : undefined
   const agentCard = useAgentCard(agentCardId)
   const cardCompose = readAgentCardComposeState(routeLocation.state)
-  const editDestination = address ? `${mailPath(address)}/compose` : undefined
+  const editDestination = address ? `${mailPath(address)}/compose${mailFolderSearch(address)}` : undefined
   const cardEditAction = agentCard.data?.actions.find((action) => action.key === 'edit')
   // The opaque card is an authorization-scoped recovery pointer. Both its
   // server-authored destination and current account must agree before either
@@ -121,14 +126,14 @@ export const ConnectedMailPage = () => {
   const composeId = searchParams.get('compose') ?? agentCardId ?? cardCompose.composeId
   const newCompose = searchParams.get('new') === '1'
   const gmailDraftId = searchParams.get('draftId') ?? undefined
-  const accountIdentity = `${source ?? ''}:${accountId ?? ''}`
+  const accountIdentity = `${source ?? ''}:${accountId ?? ''}:${folder ?? 'INBOX'}`
   const [searchState, setSearchState] = useState({ draft: '', identity: '', query: '' })
   // Search phrases are provider content, so they belong to this mounted mail
   // session only. The identity guard also ensures a prior account's phrase
   // cannot reach the next account during the route transition.
   const query = searchState.identity === accountIdentity ? searchState.query : ''
   const searchDraft = searchState.identity === accountIdentity ? searchState.draft : ''
-  const listIdentity = `${source ?? ''}:${accountId ?? ''}:${filter}:${query}`
+  const listIdentity = `${accountIdentity}:${filter}:${query}`
   const [cursorState, setCursorState] = useState<{ identity: string; values: string[] }>({ identity: '', values: [] })
   const cursors = cursorState.identity === listIdentity ? cursorState.values : []
   const cursor = cursors.at(-1)
@@ -149,6 +154,25 @@ export const ConnectedMailPage = () => {
     cursor, pageSize: PAGE_SIZE, query, unreadOnly: filter === 'unread',
   })
   const conversation = useConnectedMailConversation(entitledAddress, threadId ?? replyThreadId)
+  const markRead = useMarkConnectedMailRead()
+  const opened = useRef<string | null>(null)
+  useEffect(() => {
+    if (!entitledAddress || !threadId || isCompose || !conversation.data?.messages.length
+      || conversation.data.id !== threadId) return
+    const messageIds = conversation.data.messages.map((message) => message.id)
+    const identity = JSON.stringify([
+      entitledAddress.source, entitledAddress.accountId, entitledAddress.folder, threadId, messageIds,
+    ])
+    if (opened.current === identity) return
+    opened.current = identity
+    markRead.mutate({ address: entitledAddress, threadId, messageIds })
+  }, [conversation.data, entitledAddress, isCompose, markRead, threadId])
+  const readError = markRead.isError && markRead.variables && markRead.variables.threadId === threadId
+    && markRead.variables.address.source === address?.source
+    && markRead.variables.address.accountId === address?.accountId
+    && markRead.variables.address.folder === address?.folder
+    ? formErrorMessage(markRead.error, t('mail.markReadError')) : undefined
+
   const threads = threadQuery.data?.items ?? []
   const replyTo = conversation.data?.messages.find((message) => message.id === replyMessageId)
   // A read that fails because the sign-in expired marks the account on the
@@ -203,7 +227,7 @@ export const ConnectedMailPage = () => {
       onNewComposeReady={completeNewCompose}
       onOpenSettings={() => openMailSettings(account)}
       onSent={closeCompose}
-      onStartNewEmail={(id) => navigate(`${mailPath(address)}/compose?compose=${id}&new=1`)}
+      onStartNewEmail={(id) => navigate(`${mailPath(address)}/compose?compose=${id}&new=1${address.folder ? `&folder=${encodeURIComponent(address.folder)}` : ''}`)}
       open
       replyTo={replyTo}
     />
@@ -222,7 +246,7 @@ export const ConnectedMailPage = () => {
         key={`${composeId ?? 'default'}:${gmailDraftId ?? replyMessageId ?? 'new'}`}
         onOpenSettings={() => openMailSettings(account)}
         onSent={closeCompose}
-        onStartNewEmail={(id) => navigate(`${mailPath(address)}/compose?compose=${id}&new=1`)}
+        onStartNewEmail={(id) => navigate(`${mailPath(address)}/compose?compose=${id}&new=1${address.folder ? `&folder=${encodeURIComponent(address.folder)}` : ''}`)}
         replyTo={replyTo}
       />
     </div>
@@ -244,7 +268,7 @@ export const ConnectedMailPage = () => {
       secondary={{ label: t('mail.checkMailboxSettings'), onPress: () => openMailSettings(account) }}
     />
   ) : null
-  const compose = account?.canCompose && !problemPanel ? () => navigate(`${mailPath(address)}/compose`) : undefined
+  const compose = account?.canCompose && !problemPanel ? () => navigate(`${mailPath(address)}/compose${mailFolderSearch(address)}`) : undefined
   const refresh = problem ? undefined : () => { void accounts.refetch(); void threadQuery.refetch() }
   // A phone's bar: the list's two actions, and none over an open email, whose
   // own Reply is the action there.
@@ -256,7 +280,7 @@ export const ConnectedMailPage = () => {
   ]
   const openThread = (id: string) => navigate(`${mailPath(address)}/threads/${encodeURIComponent(id)}${routeLocation.search}`)
   const reply = (message: ConnectedMailMessage) => navigate(
-    `${mailPath(address)}/compose?threadId=${encodeURIComponent(message.threadId)}&reply=${encodeURIComponent(message.id)}`,
+    `${mailPath(address)}/compose?threadId=${encodeURIComponent(message.threadId)}&reply=${encodeURIComponent(message.id)}${address.folder ? `&folder=${encodeURIComponent(address.folder)}` : ''}`,
   )
   const emptyLabel = query ? t('mail.emptySearch') : filter === 'unread' ? t('mail.emptyUnread') : t('mail.emptyAll')
   const list = account ? (
@@ -315,7 +339,7 @@ export const ConnectedMailPage = () => {
       query={conversation}
     >
       {() => conversation.data
-        ? <MailReader conversation={conversation.data} heading={single ? 'h2' : 'h1'} onReply={reply} />
+        ? <MailReader conversation={conversation.data} heading={single ? 'h2' : 'h1'} onReply={reply} readError={readError} />
         : null}
     </QueryState>
   ) : threads.length > 0 ? (
@@ -357,10 +381,11 @@ export const ConnectedMailPage = () => {
 }
 
 /** The open email: its subject, then the conversation, scrolled as one. */
-const MailReader = ({ conversation, heading: Heading, onReply }: {
+const MailReader = ({ conversation, heading: Heading, onReply, readError }: {
   conversation: ConnectedMailConversation
   heading: 'h1' | 'h2'
   onReply: (message: ConnectedMailMessage) => void
+  readError?: string
 }) => {
   const { t } = useTranslation('mailConnections')
   return (
@@ -368,6 +393,7 @@ const MailReader = ({ conversation, heading: Heading, onReply }: {
       <Heading className="mb-4 text-lg font-semibold text-[color:var(--tx)]">
         {conversation.messages[0]?.subject || t('mail.noSubject')}
       </Heading>
+      <FormError className="mb-4">{readError}</FormError>
       <ConnectedMailConversationView conversation={conversation} onReply={onReply} />
     </div>
   )

@@ -23,6 +23,7 @@ export const createMailFixtures = ({ superAdmin = false } = {}) => {
   let doorwayAllowed = true
   let doorwayVisible = false
   let gmailApprovalCardVisible = false
+  let clientsApproval = false
   let gmailDraftState = 'draft'
   let gmailSendAfter = null
   let loseNextGmailSendResponse = false
@@ -32,6 +33,7 @@ export const createMailFixtures = ({ superAdmin = false } = {}) => {
   let mailboxComposeCardVisible = false
   let mailboxComposeCardResolution = null
   let threadsFail = false
+  let readFails = false
 
   const accounts = () => [
     {
@@ -132,6 +134,7 @@ export const createMailFixtures = ({ superAdmin = false } = {}) => {
         href: '/mail/mailbox/mailbox-1/compose',
         key: 'edit', label: 'Edit', style: 'secondary', submits: false,
       },
+      { key: 'cancel', label: 'Cancel', style: 'secondary', submits: false },
     ],
     agentId: 'cccccccc-cccc-4ccc-8ccc-cccccccccccc',
     agentName: 'Mail assistant',
@@ -146,10 +149,10 @@ export const createMailFixtures = ({ superAdmin = false } = {}) => {
     expiresAt: null,
     messageId: doorwayMessage.id,
     resolution: null,
-    service: null,
+    service: { key: 'mail', label: 'Email', domain: 'nessie.local' },
     status: 'open',
     threadId: ids.thread,
-    title: 'Draft email ready',
+    title: 'Compose email',
     waitingFor: [],
   }
 
@@ -216,7 +219,12 @@ export const createMailFixtures = ({ superAdmin = false } = {}) => {
       }),
       contentType: 'application/json', status: 200,
     })
+    if (pathname === `/api/approvals/${gmailApprovalId}/resolve` && method === 'POST') {
+      gmailApproval.status = request.postDataJSON().resolution
+      return json(gmailApproval)
+    }
     if (pathname === `/api/approvals/${gmailApprovalId}`) return json(gmailApproval)
+    if (pathname === `/api/comms/approvals/${gmailApprovalId}/draft`) return json(gmailApprovalPreview)
     if (pathname === `/api/gmail/drafts/approvals/${gmailApprovalId}/draft`) {
       await new Promise((resolve) => { releaseGmailApprovalPreview = resolve })
       return json(gmailApprovalPreview)
@@ -255,6 +263,14 @@ export const createMailFixtures = ({ superAdmin = false } = {}) => {
       { available: true, provider: 'google' }, { available: false, provider: 'microsoft' },
     ] })
     if (!doorwayAllowed && pathname.startsWith('/api/mail/accounts/gmail/gmail-1/')) return route.fulfill({ status: 404, contentType: 'application/json', body: JSON.stringify({ error: { code: 'NOT_FOUND', message: 'Unavailable' } }) })
+    if (pathname.startsWith('/api/mail/accounts/') && pathname.endsWith('/read') && method === 'POST') {
+      if (readFails) return route.fulfill({ status: 500, contentType: 'application/json',
+        body: JSON.stringify({ error: { code: 'READ_FAILED', message: 'Controlled read-state failure' } }) })
+      const body = request.postDataJSON()
+      if (!Array.isArray(body?.messageIds) || !body.messageIds.length) throw new Error('Human open must name displayed mail')
+      for (const row of threads.items) if (row.id === pathname.split('/').at(-2)) row.unread = false
+      return json({ markedRead: true })
+    }
     if (pathname.endsWith('/threads/thread-1') && pathname.startsWith('/api/mail/accounts/')) return json(conversation)
     if (pathname.endsWith('/threads/thread-2') && pathname.startsWith('/api/mail/accounts/')) return json(conversationTwo)
     if (pathname === `/api/gmail/drafts/${gmailDraftId}/status` && method === 'GET') return json({
@@ -264,7 +280,7 @@ export const createMailFixtures = ({ superAdmin = false } = {}) => {
       ...mailboxComposeCard,
       action: mailboxComposeCardResolution ? 'none' : 'respond',
       resolution: mailboxComposeCardResolution,
-      status: mailboxComposeCardResolution ? 'resolved' : 'open',
+      status: mailboxComposeCardResolution?.actionKey === 'cancel' ? 'cancelled' : mailboxComposeCardResolution ? 'resolved' : 'open',
     })
     if (pathname === `/api/agent-cards/${mailboxComposeCardId}/respond` && method === 'POST') {
       const body = JSON.parse(request.postData() ?? '{}')
@@ -276,6 +292,8 @@ export const createMailFixtures = ({ superAdmin = false } = {}) => {
         byUserId: ids.user,
         values: body.values ?? {},
       }
+      if (body.actionKey === 'cancel') return json({ cardId: mailboxComposeCardId, status: 'dismissed' })
+      if (body.actionKey === 'send') return json({ cardId: mailboxComposeCardId, status: 'sent' })
       return json({ cardId: mailboxComposeCardId, responseMessageId: 'dddddddd-dddd-4ddd-8ddd-dddddddddddd', status: 'resolved' })
     }
     if (pathname === `/api/gmail/drafts/${gmailDraftId}` && method === 'GET') return json({
@@ -330,7 +348,7 @@ export const createMailFixtures = ({ superAdmin = false } = {}) => {
               action: 'tool.invoke',
               approvalId: gmailApprovalId,
               status: 'pending',
-              toolName: 'gmail_draft_send',
+              toolName: clientsApproval ? 'clients_reply' : 'gmail_draft_send',
             },
           },
         }])
@@ -400,6 +418,14 @@ export const createMailFixtures = ({ superAdmin = false } = {}) => {
     },
     denyDoorway: () => { doorwayAllowed = false },
     loseNextGmailSendResponse: () => { loseNextGmailSendResponse = true },
+    showClientsApproval: () => {
+      clientsApproval = true
+      gmailApprovalCardVisible = true
+      gmailApprovalVisible = true
+      gmailApproval.status = 'pending'
+      gmailApproval.toolName = 'clients_reply'
+      doorwayVisible = true
+    },
     showPendingGmailApproval: () => {
       gmailApprovalVisible = true
       gmailApprovalCardVisible = true
@@ -412,6 +438,7 @@ export const createMailFixtures = ({ superAdmin = false } = {}) => {
     },
     allowDoorway: () => { doorwayAllowed = true },
     failThreads: (next) => { threadsFail = next },
+    failRead: (next) => { readFails = next },
     setGmailCapabilities: (next) => { gmailCapabilities = { ...gmailCapabilities, ...next } },
   }
 }

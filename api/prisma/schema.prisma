@@ -4698,6 +4698,7 @@ model AgentCard {
   /// recorded even if the resumed run then fails.
   browserLogin      Json?           @map("browser_login")
   /// Server-authored unavailable-model recovery binding; never model supplied.
+  mailCompose       Json?           @map("mail_compose")
   modelReplacement  Json?           @map("model_replacement")
   /// The prepared executor access change a system-authored review card opens.
   /// Only the id: the confirmation token is minted for the presser when the
@@ -9260,6 +9261,8 @@ enum CommsSubscriptionStatus {
 /// connection is never shared across a team. The unique key makes
 /// re-connecting the same provider account idempotent.
 model CommsConnection {
+  /// Product routing preferences only; per selected team, never an access grant.
+  mailAutomationSettings Json @default("{}") @map("mail_automation_settings")
   id                     String                @id @default(uuid()) @db.Uuid
   organizationId         String                @map("organization_id") @db.Uuid
   /// The team the person connected it in. A person's account is that team's:
@@ -11369,6 +11372,8 @@ model BrowserSecretFill {
 /// One connection is one honest `mailbox.full` grant, and which agents may use
 /// it is decided per pair in `mailbox_connection_agent_access`.
 model MailboxConnection {
+  /// Product routing preferences only; private account teams remain independent.
+  mailAutomationSettings Json @default("{}") @map("mail_automation_settings")
   id              String                   @id @default(uuid()) @db.Uuid
   organizationId  String                   @map("organization_id") @db.Uuid
   /// Exactly one of these is set; the CHECK constraint is the scope.
@@ -11401,6 +11406,8 @@ model MailboxConnection {
   lastMailCheckAt  DateTime?               @map("last_mail_check_at")
   lastMailReconciledAt DateTime?           @map("last_mail_reconciled_at")
   mailStatus      String?                 @map("mail_status")
+  /// Content-free, leased arrival baselines for selectable non-INBOX folders.
+  mailFolderStatus Json                    @default("{}") @map("mail_folder_status")
   createdByUserId String?                  @map("created_by_user_id") @db.Uuid
   createdAt       DateTime                 @default(now()) @map("created_at")
   updatedAt       DateTime                 @updatedAt @map("updated_at")
@@ -12380,6 +12387,10 @@ model CommsStream {
   id                String   @id @default(uuid()) @db.Uuid
   endpointId        String   @map("endpoint_id") @db.Uuid
   externalStreamId  String   @map("external_stream_id")
+  /// Exact IMAP folder identity for unattended routing; legacy streams are INBOX.
+  providerFolderId String? @map("provider_folder_id")
+  /// Provider-observed Spam/Junk placement, not a name or content classifier.
+  mailAutomationExcluded Boolean @default(false) @map("mail_automation_excluded")
   customerAddress   String   @map("customer_address")
   subject           String?
   sendClaimId       String?  @map("send_claim_id") @db.Uuid

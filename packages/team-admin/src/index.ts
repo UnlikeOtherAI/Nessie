@@ -351,6 +351,7 @@ export * from './goal-resume.js'
 export * from './run-resume-core.js'
 
 export * from './run-continuation-context.js'
+export * from './run-trigger-lineage.js'
 
 export * from './board-source-remove.js'
 export * from './ticket-comment-display.js'
@@ -425,3 +426,9 @@ export * from './private-mailbox-transfer.js'
 export { authorizeMailEvents } from './mail-event-authority.js'
 export { authorizeCommsMailboxAgent, commsMailboxAgentAuthority } from './comms-mailbox-agent-authority.js'
 export { sendCommsMailboxReply, CommsMailboxReplyError, type CommsMailboxReplyInput } from './comms-mailbox-reply.js'
+
+export { markConnectedMailConversationRead } from './connected-mail-read-state.js'
+export { mailAutomationAgentAuthorized } from './mail-automation-authority.js'
+
+export { encodeClientsReplyToken, decodeClientsReplyToken, clientsReplySendKey } from './comms-agent-reply-token.js'
+export type { ClientsReplyToken } from './comms-agent-reply-token.js'

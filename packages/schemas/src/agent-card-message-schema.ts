@@ -100,6 +100,8 @@ export const AgentCardExecutorReviewSchema = z.union([
 export type AgentCardExecutorReview = z.infer<typeof AgentCardExecutorReviewSchema>
 
 export const AgentCardRespondResultSchema = z.discriminatedUnion('status', [
+  z.object({ cardId: z.string().uuid(), status: z.literal('sent') }).strict(),
+  z.object({ cardId: z.string().uuid(), status: z.literal('dismissed') }).strict(),
   z
     .object({
       cardId: z.string().uuid(),

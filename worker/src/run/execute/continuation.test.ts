@@ -22,6 +22,7 @@ const persistedPins = {
   modelSubscriptionId: null, modelSubscriptionEpoch: null, modelFundingVersion: null,
   modelSubscriptionModel: null, localInferenceBindingId: null, localInferenceBindingRevision: null,
   localInferenceHostEpoch: null, localInferenceHostId: null, localInferenceModelDigest: null,
+  triggerId: null,
   modelContextWindowTokens: null, goalOwnerId: null, goalOwnerKind: null,
 }
 

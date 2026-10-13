@@ -119,6 +119,10 @@ One-off UOA debug login, recipient session ownership, and family logout follow
 [debug login](docs/standards/debug-login.md). Run focused server checks through
 `DATABASE_URL=… pnpm exec turbo run test:debug-login --filter=@nessie/api`.
 
+UOA cold-start renewal, response recovery and refresh-family races use
+`DATABASE_URL=… pnpm exec turbo run test:auth-refresh --filter=@nessie/api`;
+see [authentication](docs/deployment-modes-and-auth-spec/authentication.md#refresh-tokens-rotating-server-tracked).
+
 DeepWater brief origins, actions, visibility and delivery use the focused
 `DATABASE_URL=… pnpm exec turbo run test:deepwater-research --filter=@nessie/api`
 gate, with the hosted-mode test encryption ring exported as described in
@@ -285,6 +289,9 @@ real ownership, personal privacy, UOA authority, last-owner continuity and
 platform super-admin remain distinct. Read
 [organisation administration](docs/standards/organization-administration.md)
 before changing role gates or their UI and assistant mirrors.
+
+Connected-mail inspection, exact-UID mark-as-read and quiet unattended mail outcomes follow
+[connected mailboxes](docs/standards/connected-mailboxes.md#unattended-mail-outcomes-and-read-disposition).
 
 ## Architecture
 

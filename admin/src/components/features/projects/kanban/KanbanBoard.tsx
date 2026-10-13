@@ -2,7 +2,6 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import { useTranslation } from 'react-i18next'
 import {
   DndContext,
-  DragOverlay,
   MeasuringStrategy,
   MouseSensor,
   TouchSensor,
@@ -24,6 +23,7 @@ import { useBoardEpics } from './board-epics'
 import { buildBoardListTree } from './board-list-tree'
 import { KanbanEpicGroup } from './KanbanEpicGroup'
 import { KanbanRootDropIndicator } from './KanbanRootDropIndicator'
+import { KanbanDragPreview } from './KanbanDragPreview'
 import { useKanbanDrag, type KanbanMove } from './useKanbanDrag'
 import { kanbanDragContainers, kanbanDropSlot, projectKanbanGroups, type KanbanGroupNode } from './kanban-groups'
 import { useCollapsedEpics } from './useCollapsedEpics'
@@ -400,11 +400,12 @@ export const KanbanBoard = ({
             ))}
           </div>
         </div>
-        <DragOverlay dropAnimation={null}>
-          {drag.activeId ? <div className="admin-card max-w-72 truncate px-3 py-2 text-sm shadow-lg">
-            {taskById.get(drag.activeId)?.title ?? taskById.get(drag.activeId)?.purpose ?? nodeById.get(drag.activeId)?.epic?.title ?? t('task.untitled')}
-          </div> : null}
-        </DragOverlay>
+        <KanbanDragPreview
+          task={drag.activeId ? taskById.get(drag.activeId) : undefined}
+          group={drag.activeId?.startsWith('group:') ? nodeById.get(drag.activeId) : undefined}
+          expanded={Boolean(drag.activeId && !collapsed.has(drag.activeId))}
+          appearance={cardProps}
+        />
       </DndContext>
     </div>
   )

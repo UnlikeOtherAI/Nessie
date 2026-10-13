@@ -12,7 +12,7 @@ import {
 import { z } from 'zod'
 
 import type { BuiltinToolRuntimeContext } from '../tool-types.js'
-import { encodeClientsReplyToken } from './clients-reply-token.js'
+import { encodeClientsReplyToken } from '@nessie/team-admin'
 
 /*
  * Reading Clients conversations for an agent

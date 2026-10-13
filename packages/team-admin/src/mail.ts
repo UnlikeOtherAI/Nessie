@@ -101,3 +101,6 @@ export {
   resolveConnectedMailPresentationAccess,
   type ConnectedMailPresentationAccess,
 } from './connected-mail-presentation.js'
+
+export { MailboxFolderBaselinesSchema, MailboxFolderStatusSchema, mergeMailboxFolderBaselines,
+  type MailboxFolderBaselines } from './mailbox-folder-baselines.js'
