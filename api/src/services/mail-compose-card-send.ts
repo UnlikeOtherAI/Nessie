@@ -4,7 +4,7 @@ import {
   ConnectedMailComposeInputSchema, MailComposeCardRecordSchema, parseThreadId,
   type AuthorizedActionContext,
 } from '@nessie/schemas'
-import { readMailboxMessage } from '@nessie/agent-mail'
+import { ImapError, readMailboxMessage } from '@nessie/agent-mail'
 import {
   composeDraftForUser, ConnectedMailError, GmailDraftError, listConnectedMailAccounts,
   mailboxDialOptions, mailboxEndpointsFor, mailboxForActor, sendConnectedMailboxMail, sendDraftForUser,
@@ -52,6 +52,7 @@ export const sendMailComposeCard = async (
   })
   if (!parsed.success) throw new MailComposeCardSendError('CARD_INVALID_VALUES')
   const mail = parsed.data
+  const frozenValues = JSON.parse(JSON.stringify(mail)) as Record<string, unknown>
   // Freeze the exact human submission before provider I/O. A lost response can
   // replay the same durable action; an edited retry cannot reuse its send key.
   await deps.prisma.$transaction(async (tx) => {
@@ -64,13 +65,13 @@ export const sendMailComposeCard = async (
     }
     if (current.resolvedActionKey === 'send') {
       if (current.resolvedByUserId !== actor.userId
-        || !isDeepStrictEqual(current.resolutionValues, toInputJson(mail))) {
+        || !isDeepStrictEqual(current.resolutionValues, frozenValues)) {
         throw new MailComposeCardSendError('CARD_NOT_OPEN')
       }
       return
     }
     await tx.agentCard.update({ where: { id: card.id }, data: {
-      resolutionValues: toInputJson(mail), resolvedActionKey: 'send', resolvedByUserId: actor.userId,
+      resolutionValues: toInputJson(frozenValues), resolvedActionKey: 'send', resolvedByUserId: actor.userId,
     } })
     await emitAuditEvent(tx, { action: 'agent_card.email_send_requested', actorContext, outcome: 'success',
       resourceType: 'agent_card', resourceId: card.id, metadata: { source: record.data.source } })
@@ -126,4 +127,4 @@ export const sendMailComposeCard = async (
 
 export const mailComposeSendFailure = (error: unknown): MailComposeCardSendError | null =>
   error instanceof MailComposeCardSendError ? error
-    : error instanceof ConnectedMailError || error instanceof GmailDraftError ? new MailComposeCardSendError('MAIL_SEND_UNAVAILABLE') : null
+    : error instanceof ConnectedMailError || error instanceof GmailDraftError || error instanceof ImapError ? new MailComposeCardSendError('MAIL_SEND_UNAVAILABLE') : null
