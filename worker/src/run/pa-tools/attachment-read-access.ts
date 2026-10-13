@@ -131,7 +131,7 @@ export const admitAttachmentRead = async (
     if (attachment.emailMessageId && context.actorContext.actor.actorType === 'agent') {
       const teamId = resolveRunTeamId(context)
       const email = await context.prisma.emailMessage.findFirst({ where: { id: attachment.emailMessageId,
-        organizationId: attachment.organizationId, mailbox: { agentId: context.actorContext.actor.actorId,
+        organizationId: attachment.organizationId, mailbox: { retiredAt: null, agentId: context.actorContext.actor.actorId,
           channel: teamId ? { teamId } : { id: context.channel.id } } }, select: { conversationId: true } })
       if (!email) throw new Error(NOT_FOUND)
       context.consumedSources?.add(emailConversationScope(email.conversationId))

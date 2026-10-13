@@ -10,7 +10,7 @@ const file = { id: 'file', organizationId: 'org', uploaderId: null, messageId: n
   knowledgePageId: null, emailMessageId: null, commsMessageId: null, taskId: null,
   executorCommandId: null } as Attachment
 
-const fixture = (options: { receiptTeam?: string; toolImage?: boolean; emailAgent?: string } = {}) => {
+const fixture = (options: { receiptTeam?: string; toolImage?: boolean; emailAgent?: string; retired?: boolean } = {}) => {
   const sources: unknown[] = []
   const context = {
     actorContext: { actor: { actorId: agent, actorType: 'agent' }, actionContext: {},
@@ -23,9 +23,10 @@ const fixture = (options: { receiptTeam?: string; toolImage?: boolean; emailAgen
       storageUsageEvent: { findFirst: async ({ where }: { where: { teamId: string; actorId: string } }) =>
         where.teamId === options.receiptTeam && where.actorId === agent ? { id: 'receipt' } : null },
       emailMessage: { findFirst: async ({ where }: { where: {
-        organizationId: string; mailbox: { agentId: string; channel: { teamId: string } }
+        organizationId: string; mailbox: { agentId: string; channel: { teamId: string }; retiredAt: null }
       } }) => where.organizationId === 'org' && where.mailbox.agentId === options.emailAgent
-        && where.mailbox.channel.teamId === team ? { conversationId: 'conversation' } : null },
+        && where.mailbox.channel.teamId === team && where.mailbox.retiredAt === null && !options.retired
+        ? { conversationId: 'conversation' } : null },
     },
   } as unknown as AttachmentReadContext
   return { context, sources }
@@ -46,4 +47,5 @@ test('hosted mailbox files require the same agent and team and stamp their conve
   await admitAttachmentRead(own.context, attachment)
   assert.deepEqual(own.sources, [{ scopeType: 'email_conversation', scopeId: 'conversation' }])
   await assert.rejects(admitAttachmentRead(fixture({ emailAgent: 'other-agent' }).context, attachment), /not found/)
+  await assert.rejects(admitAttachmentRead(fixture({ emailAgent: agent, retired: true }).context, attachment), /not found/)
 })
