@@ -115,5 +115,6 @@
     "uncertain": "Die vollständige Prüfung wurde nicht bestanden. Überarbeiten Sie die Anweisungen und prüfen Sie erneut.",
     "unavailable": "Die Prüfung konnte nicht abgeschlossen werden. Wählen Sie erneut Inhalt prüfen.",
     "oversized": "Teilen Sie den Inhalt in kleinere unabhängige Skills auf oder kürzen Sie die Anweisungen und prüfen Sie erneut."
-  }
+  },
+  "unsupportedSkills": "Diese externe Agentenverbindung unterstützt Skills noch nicht. Konfigurieren Sie die Anweisungen in der verbundenen App."
 }

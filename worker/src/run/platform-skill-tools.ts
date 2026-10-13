@@ -9,7 +9,7 @@ export const dispatchPlatformSkillTool = (
 ): Promise<AgenticToolResult> | null => {
   if (toolName === 'skills_list') return wrapTool(inputSummary, async () => {
     const result = await listAgentPublishedSkills(context.prisma, context.agentId,
-      PlatformSkillCatalogueQuerySchema.parse(args), context.admittedSkillIds)
+      PlatformSkillCatalogueQuerySchema.parse(args), context.admittedSkillIds, context.admittedSkillReleases)
     const output = { ...result, data: result.data.map(({ source: _source, ...row }) => row) }
     while (JSON.stringify(output).length > 28_000 && output.data.length > 1) {
       output.data.pop()
@@ -20,7 +20,7 @@ export const dispatchPlatformSkillTool = (
   })
   if (toolName === 'skill_read') return wrapTool(inputSummary, async () => {
     const result = await readAgentPublishedSkill(context.prisma, context.agentId,
-      ReadPlatformSkillSchema.parse(args), context.admittedSkillIds)
+      ReadPlatformSkillSchema.parse(args), context.admittedSkillIds, context.admittedSkillReleases)
     context.consumedSources?.recordAdmittedVersion?.({ kind: 'platform_skill_version',
       id: result.versionId, version: result.releaseId, hash: result.contentHash })
     const { body, ...receipt } = result

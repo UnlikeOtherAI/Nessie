@@ -115,5 +115,6 @@
     "uncertain": "La verifica completa non è riuscita. Rivedi le istruzioni e ripeti la verifica.",
     "unavailable": "La verifica non è terminata. Riprova Verifica contenuto.",
     "oversized": "Dividi il contenuto in competenze più piccole e indipendenti o accorcia le istruzioni, poi ripeti la verifica."
-  }
+  },
+  "unsupportedSkills": "Questa connessione a un agente esterno non supporta ancora le competenze. Configura le istruzioni nell’app collegata."
 }

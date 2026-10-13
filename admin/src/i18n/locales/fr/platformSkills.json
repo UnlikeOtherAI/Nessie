@@ -115,5 +115,6 @@
     "uncertain": "La vérification complète a échoué. Révisez les instructions puis vérifiez à nouveau.",
     "unavailable": "La vérification n’a pas pu se terminer. Réessayez Vérifier le contenu.",
     "oversized": "Divisez le contenu en compétences indépendantes plus petites ou raccourcissez les instructions puis vérifiez à nouveau."
-  }
+  },
+  "unsupportedSkills": "Cette connexion à un agent externe ne prend pas encore en charge les compétences. Configurez ses instructions dans l’application connectée."
 }
