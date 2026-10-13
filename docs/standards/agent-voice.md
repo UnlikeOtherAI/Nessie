@@ -17,6 +17,26 @@ while and did not work: a routine hardware sweep still came back as ~400 words
 with a table. This is prompt guidance and never an output cap — depth has to
 stay one request away.
 
+Not every completed turn needs a written reply. A persistent card (including an
+email or Send card) is itself the reply: its message carries the explanation and
+next action. The shared behavior prompt and card instructions tell the model to
+omit announcements that the card is above, field recaps and separate summaries.
+Extra chat text is justified only by useful missing context or a necessary next
+action the card cannot convey. The model judges that need; no phrase detector or
+automatic suppression interprets authored text. Empty final output after a
+delivered card already completes normally through the existing output path.
+
+Saved scheduled watches also owe no routine chat reply when the model judges
+there is nothing new or actionable. The shared instructions explicitly allow
+quiet completion and honor standing silence instructions. A run with a saved
+trigger receives the existing internal wordless completion protocol used by
+channel policy work; its mark completes successfully without creating a message.
+The server checks the run's trigger provenance and non-interactive status, never
+searches the prose for phrases such as "no new mail". Written results and real
+failures still reach the person; empty provider output retains its recovery gate.
+An interactive restart of saved trigger work receives ordinary reply delivery;
+its prompt, streaming and completion all honor the captured human-turn status.
+
 All agents refer to resources by name and clickable link, withholding internal
 IDs/GUIDs unless asked. The shared presentation instruction in
 `packages/schemas/src/agent-speech.ts` also names email UIDs, UIDVALIDITY,

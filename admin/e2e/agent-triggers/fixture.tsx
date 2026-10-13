@@ -1,4 +1,5 @@
 import { LogHistoryScenario, logHistoryGet, logHistoryPage } from './log-histories'
+import { PA_DM, personalAssistant, personalAssistantConversation, SavedScheduleEditScenario } from './personal-assistant-fixture'
 import { addPrivateHomeScenario } from './private-home'
 import { usePagedList } from '../../src/facades/pagination/usePagedList'
 import type { WorkflowRunRecord } from '../../src/lib/api-client'
@@ -20,7 +21,7 @@ import { WorkflowInstallationDetail } from '../../src/components/features/workfl
 import { initializeLocalization } from '../../src/i18n/i18n'
 import type { AgentRecord, AgentTriggerRecord, ChannelRecord } from '../../src/lib/api-client'
 import { LocalBackProvider } from '../../src/navigation/LocalBackContext'
-import { DocsScenario, DocumentDetailScenario, documentGet, refuseDocumentCreate } from './documents'
+import { DocsScenario, DocumentDetailScenario, documentGet, refuseDocumentCreate, spaces } from './documents'
 import { InternalEventDetailScenario, internalEventGet, refuseFinanceCreate, registerFinanceFixture } from './internal-events'
 import { machineAccessGet, machineAccessPost } from './machine-access'
 import { refuseCommentCreate, socialCommentGet } from './social-comments'
@@ -90,7 +91,7 @@ try {
 } catch {
   // A draft left by a previous run would change what the dialog shows.
 }
-if (scenario === 'page' || scenario === 'agent' || scenario === 'pa' || scenario.startsWith('log-')) installTriggerPageSession(params.get('viewer') ?? 'owner')
+if (scenario === 'page' || scenario === 'agent' || scenario.startsWith('pa') || scenario.startsWith('log-')) installTriggerPageSession(params.get('viewer') ?? 'owner')
 
 const agents = [
   {
@@ -110,16 +111,7 @@ const room = (id: string, label: string, visibility: 'public' | 'protected') => 
 // The Personal Assistant (`pa`): one row for the organisation, left out of
 // `/api/agents` exactly as the server leaves it out, and read instead from the
 // viewer's own `/api/personal-assistant`, bound only to their own PA conversation.
-const PA_ID = '60000000-0000-4000-8000-000000000050'
-const PA_DM = '60000000-0000-4000-8000-000000000051'
-const personalAssistant = {
-  agentKind: 'personal_assistant', channelIds: [PA_DM], id: PA_ID, name: 'Personal Assistant', role: 'Assistant',
-  status: 'idle', systemManaged: true, visibility: 'team',
-} as unknown as AgentRecord
-const paConversation = {
-  defaultThreadId: `${PA_DM.slice(0, -2)}99`, id: PA_DM, label: 'Personal Assistant', name: 'Personal Assistant',
-  organizationId: ORG, scope: 'team', systemChannelType: 'personal_assistant', type: 'dm', visibility: 'private',
-}
+const paConversation = personalAssistantConversation(ORG)
 // The protected room is listed first: the editor must skip it for ticket work.
 const channels = [
   room(LEADS_ID, 'leads', 'protected'),
@@ -328,6 +320,7 @@ const client = {
   },
   patch: async () => ({ ok: true }),
   post: async (path: string, body: { type: AgentTriggerRecord['type'] } & Record<string, unknown>) => {
+    if (path === `/api/knowledge-base/projects/${PROJECT}/documents`) return spaces[0]
     if (path === `/api/projects/${PROJECT}/boards/${BOARD}/project-manager`) {
       fixture.posted.push({ body, path })
       return { agentId: AGENT_ID, channel: channels[0], threadId: TICKET_TRIGGER }
@@ -404,6 +397,7 @@ const WorkflowScenario = () => {
 
 const Scenario = () => {
   const [open, setOpen] = useState(true)
+  if (scenario === 'pa-edit') return <SavedScheduleEditScenario channel={paConversation} />
   if (scenario === 'log-memory' || scenario === 'log-dashboard') return <LogHistoryScenario
     kind={scenario === 'log-memory' ? 'memory' : 'dashboard'} />
   if (scenario === 'board') return <BoardScenario />

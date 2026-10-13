@@ -189,7 +189,7 @@ export const requireOrganizationAdminMember = (
 // space grants. Shared by every knowledge-base builtin tool (comments, notes,
 // search, page read, listing) so the two never drift apart.
 export const buildSpaceViewerPrincipal = (
-  context: BuiltinToolRuntimeContext,
+  context: Pick<BuiltinToolRuntimeContext, 'actorContext' | 'agentId'>,
 ): SpaceViewerPrincipal => {
   const effectiveUserId = resolveEffectiveUserId(context)
   return effectiveUserId

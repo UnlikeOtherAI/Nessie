@@ -478,6 +478,7 @@
     "statusAttention": "Needs attention",
     "statusNotFinished": "Not finished",
     "statusOff": "Turned off",
+    "sharedMailboxSetup": "Set up agent access and choose incoming mail actions",
     "noAgentMayUse": "No agent may use this yet",
     "oneAgentMayUse": "1 agent may use this",
     "agentsMayUse": "{{count}} agents may use this",

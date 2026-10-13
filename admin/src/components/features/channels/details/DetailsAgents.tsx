@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next'
 import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useBindAgent, useCloneAgent, useUnbindAgent } from '../../../../facades/agents/hooks'
+import { agentBindingRefusalKey } from '../../../../facades/agents/binding-refusal'
 import { formErrorMessage } from '../../../../facades/forms/form-errors'
 import type {
   AgentRecord,
@@ -55,9 +56,10 @@ export const DetailsAgents = ({
   const placed = boundAgents.filter((agent) => matches(agent, search))
   const available = agents.filter((agent) => !boundIds.has(agent.id) && matches(agent, search))
   const refusal = bindAgent.error ?? unbindAgent.error ?? cloneAgent.error
+  const refusalKey = agentBindingRefusalKey(refusal)
 
   return (
-    <div className="grid gap-3">
+    <div className="grid min-w-0 grid-cols-1 gap-3">
       {!canPlace ? (
         <p className="text-sm text-[color:var(--tx3)]">
           {t('overhaul.agentManagePermission')}
@@ -69,9 +71,10 @@ export const DetailsAgents = ({
         placeholder={t('overhaul.searchAgents')}
         value={search}
       />
-      <FormError>{refusal ? formErrorMessage(refusal, t('overhaul.agentChangeFailed')) : undefined}</FormError>
+      <FormError>{refusalKey ? t(refusalKey)
+        : refusal ? formErrorMessage(refusal, t('overhaul.agentChangeFailed')) : undefined}</FormError>
 
-      <div className="grid gap-0.5">
+      <div className="grid min-w-0 grid-cols-1 gap-0.5">
         <div className={sectionHeadingClass}>{t('overhaul.inChannel')}</div>
         {placed.map((agent) => (
           <CurrentAgentRow
@@ -94,7 +97,7 @@ export const DetailsAgents = ({
       </div>
 
       {available.length > 0 ? (
-        <div className="grid gap-0.5 border-t border-[color:var(--sep)] pt-3">
+        <div className="grid min-w-0 grid-cols-1 gap-0.5 border-t border-[color:var(--sep)] pt-3">
           <div className={sectionHeadingClass}>{t('overhaul.addToChannel')}</div>
           {available.map((agent) => (
             <AvailableAgentRow

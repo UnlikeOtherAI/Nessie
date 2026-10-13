@@ -40,7 +40,6 @@ import { enqueueInvitedAgentMentionReplay } from '../services/agent-invite-reply
 import { AgentMessageCursorError } from '../services/agent-message-cursor.js'
 import { countPausedPrivateAgents } from '../services/private-agent-lifecycle.js'
 import {
-  AGENT_BINDING_ERROR_CODES,
   AgentBindingError,
   assertAgentEditAuthority,
   assertAgentFieldAuthority,
@@ -730,10 +729,7 @@ export const registerAgentRoutes = (app: FastifyInstance, deps: RouteDeps): void
         userId: actorContext.actor.actorId,
       })
     } catch (error) {
-      if (
-        error instanceof AgentBindingError
-        && error.code === AGENT_BINDING_ERROR_CODES.PRIVATE_VISIBILITY
-      ) {
+      if (error instanceof AgentBindingError) {
         sendApiError(reply, 403, error.code, error.message)
         return reply
       }

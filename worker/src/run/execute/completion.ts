@@ -37,7 +37,7 @@ export const completeRunExecution = async (
     reactionWasTheAnswer?: boolean
     /** One-on-one work finished with nothing worth reading: mark the message done. */
     markedDone?: boolean
-    /** Configured policy work answered with a bare mark: nothing to report. */
+    /** Configured background work answered with a bare mark: nothing to report. */
     concludedQuietly?: boolean
     mailOutcome?: import("./mail-automation-outcome.js").MailAutomationOutcome
     toolCallsUsed: number
@@ -109,7 +109,7 @@ export const completeRunExecution = async (
         // bubble behind it is the second message this exists to remove. The
         // test is emptiness and nothing else — a bare "👍" is a real message
         // and is only ever suppressed by the reaction branch above, which knows
-        // the run actually reacted — except for configured policy work, which
+        // the run actually reacted — except for configured background work, which
         // is told to answer with a bare mark when it has nothing to report
         // (`concludesQuietly`).
         delivery = { kind: 'silent' }

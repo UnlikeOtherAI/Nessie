@@ -22,7 +22,9 @@ import {
 } from '@nessie/team-admin'
 
 import { messageInclude, type MessageWithReactions } from './message-read-model.js'
-import { canAdminPostInChannel, ChannelPostForbiddenError, prepareChannelMessageInsert } from './channel-posting-policy.js'
+import {
+  assertCommsActivityPost, canAdminPostInChannel, ChannelPostForbiddenError, prepareChannelMessageInsert,
+} from './channel-posting-policy.js'
 import {
   announcementAudienceProjectSelect,
   listAnnouncementRecipients,
@@ -131,6 +133,7 @@ export const createThreadMessage = async (
   if (!thread) {
     return { kind: 'thread_not_found' }
   }
+  await assertCommsActivityPost(prisma, thread.channel, input.userId, input.actorContext)
   const isVerifiedAdmin = await canAdminPostInChannel(
     prisma, thread.channel, input.userId, input.actorContext,
   )

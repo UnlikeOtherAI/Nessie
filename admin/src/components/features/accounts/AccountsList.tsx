@@ -51,7 +51,7 @@ const columns = (t: (key: string) => string): DataTableColumn<AccountRecord>[] =
             {account.status.word === 'connected' ? null : (
               <p className="whitespace-normal text-xs text-[color:var(--tx2)]">{account.status.sentence}</p>
             )}
-            <p className="text-xs text-[color:var(--tx3)]">{agentsSummary(account.agents)}</p>
+            <p className="text-xs text-[color:var(--tx3)]">{agentsSummary(account)}</p>
           </div>
         </div>
       )
@@ -75,7 +75,7 @@ const columns = (t: (key: string) => string): DataTableColumn<AccountRecord>[] =
     header: t('accountsPresentation.agentsColumn'),
     key: 'agents',
     render: (account) => (
-      <span className="text-xs text-[color:var(--tx2)]">{agentsSummary(account.agents)}</span>
+      <span className="text-xs text-[color:var(--tx2)]">{agentsSummary(account)}</span>
     ),
     secondary: true,
     width: '24%',
