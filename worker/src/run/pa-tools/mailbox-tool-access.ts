@@ -14,7 +14,7 @@ export const useMailbox = async (
     agentId: context.agentId,
     connectionId: connectionId ?? null,
     effectiveUserId: resolveEffectiveUserId(context),
-    organizationId: context.channel.organizationId,
+    organizationId: context.channel.organizationId, teamId: resolveRunTeamId(context),
   })
   if (mailbox.basis.scopeType === 'team' && mailbox.basis.scopeId !== resolveRunTeamId(context)) {
     throw new MailboxAccessError('MAILBOX_NOT_FOUND', 'That mailbox is outside the selected team.')

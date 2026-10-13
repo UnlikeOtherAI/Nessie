@@ -2,6 +2,7 @@ import type { InvocationRecord } from '@nessie/runtime'
 import type { RunExecuteJobPayload } from '@nessie/schemas'
 import { z } from 'zod'
 
+import { InferenceAbortedError } from '../inference-abort.js'
 import { isClientsReplyRun } from './clients-reply-setup.js'
 import type { RunInference } from './run-inference.js'
 import type { ExecutionDependencies, RunContext } from './types.js'
@@ -56,7 +57,8 @@ export const judgeMailAutomationOutcome = async (
     ], [], { responseFormat: { type: 'json_object' }, invocationMetadata: () => ({ mailOutcomeJudgement: true }) })
     input.invocations.push(...result.invocations)
     return OutcomeSchema.parse(JSON.parse(result.outputText)).outcome
-  } catch {
+  } catch (error) {
+    if (error instanceof InferenceAbortedError) throw error
     return 'notify'
   }
 }

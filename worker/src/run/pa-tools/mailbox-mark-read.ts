@@ -27,6 +27,7 @@ export const admitMailboxMarkRead = async (
   const current = await resolveMailboxForToolCall(tx, {
     agentId: context.agentId, connectionId: captured.connection.id,
     effectiveUserId: resolveEffectiveUserId(context), organizationId: context.channel.organizationId,
+    teamId: resolveRunTeamId(context),
   })
   if (current.connection.ownerUserId !== captured.connection.ownerUserId
     || current.connection.ownershipRevision !== captured.connection.ownershipRevision
