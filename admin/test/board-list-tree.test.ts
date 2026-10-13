@@ -35,6 +35,7 @@ test('drop slots distinguish column roots from epic children and omit the dragge
   assert.deepEqual(kanbanDropSlot(containers, 'second', { id: 'first', after: true }),
     { containerId: epic, beforeId: null }, 'dragged source cannot be its own insertion anchor')
   assert.equal(kanbanDropSlot(containers, 'first', { id: '__archived', after: false }), null)
+  assert.equal(kanbanDropSlot(containers, 'first', { id: 'group:missing:epic', after: false }), null)
 })
 const columns = [
   { id: DOING, position: 1 },

@@ -17,7 +17,8 @@ export const kanbanDropSlot = (
   const containerId = targetGroup ? targetGroup.columnId : containers[destination.id] ? destination.id
     : Object.keys(containers).find((key) => containers[key]?.includes(destination.id))
   if (!containerId) return null
-  const siblings = containers[containerId].filter((id) => id !== activeId)
+  const siblings = containers[containerId]?.filter((id) => id !== activeId)
+  if (!siblings) return null
   const targetIndex = siblings.indexOf(destination.id)
   const index = targetIndex < 0 ? siblings.length : targetIndex + (destination.after ? 1 : 0)
   return { containerId, beforeId: siblings[index] ?? null }
