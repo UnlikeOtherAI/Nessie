@@ -27,7 +27,7 @@ type MessageSource = {
   threadId: string
   userId: string | null
   thread: {
-    channel: { id: string; organizationId: string; projectId: string; teamId: string }
+    channel: { id: string; organizationId: string; projectId: string | null; teamId: string }
   }
 }
 
