@@ -289,7 +289,9 @@ const get = async (path: string) => {
   if (route === `/api/triggers/${TICKET_TRIGGER}/history`) return history
   // The trigger's page: an owner reads the list, its author the one trigger.
   if (route === '/api/triggers') return [ticketTrigger]
-  if (route === `/api/triggers/${TICKET_TRIGGER}`) return ticketTrigger
+  if (route === `/api/triggers/${TICKET_TRIGGER}`) return params.get('history') === 'long'
+    ? { ...ticketTrigger, type: 'event', name: 'Business Gmail arrivals', description: 'Notify me about business mail.',
+      config: { events: ['comms.email.received'] } } : ticketTrigger
   return []
 }
 
@@ -313,7 +315,8 @@ const client = {
     fixture.reads.push(path)
     if (scenario.startsWith('log-') || params.get('history') === 'long') {
       const rows = Array.from({ length: 63 }, (_, index) => ({ ...history[index % history.length]!,
-        id: `delivery-${index}`, errorMessage: `Delivery ${index + 1}` }))
+        id: `delivery-${index}`, errorMessage: null, payload: {}, status: 'delivered', source: 'event',
+        createdAt: new Date(Date.UTC(2026, 9, 13, 9, 0, index)).toISOString() }))
       const log = logHistoryPage(new URL(path, location.origin), rows)
       if (log !== undefined) return log
     }

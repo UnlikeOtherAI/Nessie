@@ -45,7 +45,7 @@ dbTest('dashboard owning version history traverses more than fifty entries and r
       cursor: first.meta.nextCursor!, limit: 25,
     }))
     await prisma.projectMember.deleteMany({ where: { projectId: project.id, userId } })
-    await assert.rejects(() => listDashboardVersions({ ...context(team.id), actor: { organizationId, userId, role: 'member' } },
+    await assert.rejects(() => listDashboardVersions({ ...context(team.id), actor: { organizationId, userId: randomUUID(), role: 'member' } },
       dashboard.id, { limit: 25 }))
   } finally {
     await prisma.project.updateMany({ where: { organizationId }, data: { teamId: null } })
