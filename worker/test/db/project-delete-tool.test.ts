@@ -60,7 +60,7 @@ runDatabaseTest('project deletion dispatch shares the canonical soft delete and 
 
   const blocked = await make('Knowledge-linked project')
   await prisma.knowledgeSpace.create({ data: { name: 'Decisions', organizationId: organization.id,
-    projectId: blocked.id, ownerUserId: user.id, visibility: 'project' } })
+    projectId: blocked.id, createdBy: user.id, visibility: 'project' } })
   const refusal = JSON.parse((await runProjectDeleteTool(context, { projectId: blocked.id })).outputPreview)
   assert.equal(refusal.kind, 'blocked')
   assert.equal(refusal.blocks[0].code, 'PROJECT_HAS_KNOWLEDGE')
