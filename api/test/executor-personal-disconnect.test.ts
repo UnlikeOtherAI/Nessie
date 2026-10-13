@@ -14,6 +14,7 @@ const fixture = () => {
     revokedAt: Date | null; receiptOnlyAt: Date | null } | null = { ...input, id: 'retained-delegation',
       revokedAt: null, receiptOnlyAt: null }
   let writes = 0
+  let hostRevokedAt: Date | null = null
   // Exact service projection only; route signature/current-parent authorization
   // remains in the existing executor daemon control tests and integration gate.
   const prisma = { executorPersonalInferenceDelegation: {
@@ -27,8 +28,17 @@ const fixture = () => {
       row = { ...row, ...request.data }; writes += 1
       return row
     },
-  } } as unknown as PrismaClient
-  return { prisma, row: () => row, writes: () => writes,
+  }, localInferenceHost: { updateMany: async (request: {
+    where: Record<string, unknown>; data: { revokedAt: Date; lastSeenAt: null }
+  }) => {
+    assert.deepEqual(request.where, { executorId: input.executorId, personalProfileId: input.profileId,
+      organizationId: input.organizationId, personalTeamId: input.teamId,
+      personalDelegationId: 'retained-delegation', role: 'chatgpt', revokedAt: null })
+    assert.equal(request.data.lastSeenAt, null)
+    hostRevokedAt ??= request.data.revokedAt
+    return { count: 1 }
+  } } } as unknown as PrismaClient
+  return { prisma, row: () => row, writes: () => writes, hostRevokedAt: () => hostRevokedAt,
     mutate: (patch: Partial<NonNullable<typeof row>>) => { if (row) row = { ...row, ...patch } },
     remove: () => { row = null } }
 }
@@ -39,9 +49,11 @@ test('disconnect permanently fences work and retains historical receipt identity
   const first = f.row()
   assert.ok(first?.revokedAt)
   assert.equal(first.receiptOnlyAt, first.revokedAt)
+  assert.equal(f.hostRevokedAt(), first.revokedAt)
   await disconnectExecutorPersonalProfile(f.prisma, config, input)
   assert.equal(f.row()?.revokedAt, first.revokedAt)
   assert.equal(f.row()?.receiptOnlyAt, first.receiptOnlyAt)
+  assert.equal(f.hostRevokedAt(), first.revokedAt)
   assert.equal(f.writes(), 2)
 })
 
@@ -51,6 +63,7 @@ for (const key of ['organizationId', 'teamId', 'serverOrigin'] as const) {
     f.mutate({ [key]: key === 'serverOrigin' ? 'https://another.example' : 'another-namespace' })
     await assert.rejects(disconnectExecutorPersonalProfile(f.prisma, config, input), /SCOPE_MISMATCH/u)
     assert.equal(f.writes(), 0)
+    assert.equal(f.hostRevokedAt(), null)
   })
 }
 

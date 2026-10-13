@@ -11,12 +11,20 @@ const workspace = `/home/${user}/work`
 const pairing = z.object({ status: z.literal('waiting'), code: z.string().regex(/^[0-9]{8}$/),
   fingerprint: z.string().regex(/^sha256:[a-f0-9]{64}$/) })
 
+/** Foreground operations publish initial status and final status after tree close. */
+export const installedConsoleStatus = (output: string) => {
+  const statuses = output.trim().split(/\r?\n/).map(line =>
+    PersonalChatgptConsoleStatusSchema.parse(JSON.parse(line)))
+  return statuses[statuses.length - 1]!
+}
+
 type InstalledChild = { processHandle: ChildProcessWithoutNullStreams; completion: Promise<void>;
   isClosed: () => boolean; status: () => { output: string; code: number | null } }
 
 /** Fixed installed CLI only; its key generation and all custody stay in the native fixture account. */
 export const createInstalledNativeController = (server: InstalledChatgptServer) => {
   let intent: PersonalChatgptConnectIntent | null = null
+  let selectedProfileId: string | undefined
   let actor: InstalledChild | null = null, daemon: InstalledChild | null = null
   const children = new Set<InstalledChild>()
   const child = (args: string[], operation?: unknown): InstalledChild => {
@@ -50,19 +58,25 @@ export const createInstalledNativeController = (server: InstalledChatgptServer) 
     if (result.code !== 0) throw new Error('Installed CLI refused operation')
     return result.output
   }
-  const control = async (operation: 'status' | 'disconnect') => {
+  const control = async (operation: 'status' | 'disconnect'):
+  Promise<z.infer<typeof PersonalChatgptConsoleStatusSchema>> => {
     if (!intent) throw new Error('Installed computer has not paired')
     const statusText = await one(['personal-chatgpt', '--operation-stdin', '--state-dir', state], {
-      operation: 'status', intent,
+      operation: 'status', intent: { ...intent, ...(selectedProfileId ? { profileId: selectedProfileId } : {}) },
     })
-    const status = PersonalChatgptConsoleStatusSchema.parse(JSON.parse(statusText))
+    const status = installedConsoleStatus(statusText)
     if (operation === 'status') return status
     if (status.profiles.length !== 1) throw new Error('Installed profile scope is ambiguous')
     const profile = status.profiles[0]!
-    return PersonalChatgptConsoleStatusSchema.parse(JSON.parse(await one(
+    const disconnected = installedConsoleStatus(await one(
       ['personal-chatgpt', '--operation-stdin', '--state-dir', state], {
         operation: 'disconnect', intent: { ...intent, profileId: profile.profileId },
-      })))
+      }))
+    if (disconnected.profiles.every(item => item.phase === 'disconnected')) return disconnected
+    return waitForInstalledFixture(async () => {
+      const current = await control('status')
+      return current.profiles.every(item => item.phase === 'disconnected') ? current : null
+    })
   }
   return {
     pair: async () => {
@@ -92,7 +106,7 @@ export const createInstalledNativeController = (server: InstalledChatgptServer) 
         operation: 'start', acknowledgeHostRestriction: true, intent,
       })
       const handle = actor
-      return waitForInstalledFixture(async () => {
+      const started = await waitForInstalledFixture(async () => {
         const output = handle.status().output
         const completeLines = output.split('\n')
         completeLines.pop()
@@ -101,6 +115,9 @@ export const createInstalledNativeController = (server: InstalledChatgptServer) 
         if (handle.isClosed()) throw new Error('Installed actor exited before public status')
         return null
       })
+      if (started.profiles.length !== 1) throw new Error('Installed actor scope is ambiguous')
+      selectedProfileId = started.profiles[0]!.profileId
+      return started
     },
     status: () => control('status'),
     disconnect: () => control('disconnect'),

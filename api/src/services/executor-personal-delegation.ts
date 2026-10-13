@@ -29,6 +29,11 @@ export const disconnectExecutorPersonalProfile = async (tx: Database, config: Ne
     await tx.executorPersonalInferenceDelegation.update({ where: { id: delegation.id }, data: {
       revokedAt: at, receiptOnlyAt: delegation.receiptOnlyAt ?? at,
     } })
+    await tx.localInferenceHost.updateMany({ where: {
+      executorId: input.executorId, personalProfileId: input.profileId,
+      organizationId: input.organizationId, personalTeamId: input.teamId,
+      personalDelegationId: delegation.id, role: 'chatgpt', revokedAt: null,
+    }, data: { revokedAt: at, lastSeenAt: null } })
   }
   return { disconnected: true }
 }

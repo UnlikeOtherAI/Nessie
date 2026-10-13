@@ -595,3 +595,9 @@ credential/key/outbox is positively absent and every credential process is stopp
 Pending historical outcomes still require their exact original server ACK and keep
 custody. Disconnected old profiles cannot start with their permanently retired key;
 a fresh scoped profile retains only the nonsecret issued registration mapping.
+
+Signed disconnect immediately revokes only the profile's exact delegated ChatGPT
+host and clears its live presence, so the account/model doorway cannot retain a
+ready-looking retired source. Historical receipt authorization still resolves that
+retained host without requiring live status or unrevoked membership; its original
+key, attempt, source and admission pins remain mandatory.
