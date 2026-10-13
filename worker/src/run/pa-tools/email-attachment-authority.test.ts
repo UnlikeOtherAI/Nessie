@@ -10,7 +10,9 @@ const file = { id: 'file', organizationId: 'org', uploaderId: null, messageId: n
   knowledgePageId: null, emailMessageId: null, commsMessageId: null, taskId: null,
   executorCommandId: null } as Attachment
 
-const fixture = (options: { receiptTeam?: string; toolImage?: boolean; emailAgent?: string; retired?: boolean } = {}) => {
+const fixture = (options: {
+  receiptTeam?: string; toolImage?: boolean; emailAgent?: string; retired?: boolean
+} = {}) => {
   const sources: unknown[] = []
   const context = {
     actorContext: { actor: { actorId: agent, actorType: 'agent' }, actionContext: {},
@@ -47,5 +49,6 @@ test('hosted mailbox files require the same agent and team and stamp their conve
   await admitAttachmentRead(own.context, attachment)
   assert.deepEqual(own.sources, [{ scopeType: 'email_conversation', scopeId: 'conversation' }])
   await assert.rejects(admitAttachmentRead(fixture({ emailAgent: 'other-agent' }).context, attachment), /not found/)
-  await assert.rejects(admitAttachmentRead(fixture({ emailAgent: agent, retired: true }).context, attachment), /not found/)
+  const retired = fixture({ emailAgent: agent, retired: true })
+  await assert.rejects(admitAttachmentRead(retired.context, attachment), /not found/)
 })
