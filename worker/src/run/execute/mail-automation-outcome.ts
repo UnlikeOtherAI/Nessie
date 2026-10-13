@@ -24,7 +24,6 @@ export const isUnattendedMailAutomation = async (
     return Boolean(conversation?.streams.length
       && conversation.streams.every((stream) => stream.stream.endpoint.provider === 'email'))
   }
-  if (context.agent.agentKind !== 'personal_assistant') return false
   const origin = context.run.continuationOfRunId ? await resolveRunTriggerDelivery(deps.prisma, {
     runId: context.run.id, agentId: context.agent.id, threadId: context.run.threadId,
     organizationId: context.channel.organizationId,
