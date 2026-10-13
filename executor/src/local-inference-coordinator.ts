@@ -361,11 +361,12 @@ export class LocalInferenceCoordinator {
     }
   }
 
-  /** Replay terminal confirmations before opening another slot after a restart. */
   /** Cloud receipt-origin GC requires actual slot and namespace absence. */
-  hasPendingTermination = (attemptId: string): Promise<boolean> => this.cloudReceipts
+  hasPendingTermination = (attemptId?: string): Promise<boolean> => this.cloudReceipts
     ? this.cloudReceipts.hasPendingAttempt(attemptId, name => this.read(name), slotIsValid)
     : Promise.reject(new Error('Historical receipt absence requires a cloud coordinator.'))
+
+  hasPendingCloudWork = (): Promise<boolean> => this.hasPendingTermination()
 
   async flushTerminations(submit: (termination: LocalInferenceTermination) => Promise<void>): Promise<void> {
     if (this.inferenceSource) {

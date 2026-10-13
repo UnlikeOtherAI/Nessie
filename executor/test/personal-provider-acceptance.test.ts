@@ -44,7 +44,7 @@ const fixture = async (accept: () => Promise<{ state: LocalInferenceAttemptContr
   api.claim = async () => ({ admission: { ...ADMISSION, inferenceSource: source }, attempt: request, dispatchFence: 1 })
   const keys = machineKeys(), journal = options.journal ?? receiptJournal().journal
   const loop = new LocalInferenceHostLoop({ backend, transport: api,
-    personalReceipts: { retainAttempt: async () => undefined,
+    personalReceipts: { retainAttempt: async () => undefined, prepareInvocation: async () => undefined,
       result: api.result, termination: api.terminate, ...receipts },
     identity: { hostId: HOST_ID, organizationId: ORG_ID, connectionEpoch: '1',
       executorConnectionEpoch: '1', machinePrivateKey: keys.privateKey },
@@ -175,4 +175,37 @@ test('near-full concurrent hosts refuse before accept and dispose without evicti
   await next.loop.pollOnce()
   assert.equal(nextAccepts, 1)
   assert.equal(next.posts, 1)
+})
+
+
+test('personal provider entry waits for durable invocation marker after acceptance', { timeout: 10_000 }, async t => {
+  let accepts = 0
+  let entered!: () => void, release!: () => void
+  const markerEntered = new Promise<void>(resolve => { entered = resolve })
+  const markerAck = new Promise<void>(resolve => { release = resolve })
+  const f = await fixture(async () => { accepts++; return { state: 'active' } }, {
+    prepareInvocation: async () => { entered(); await markerAck },
+  })
+  t.after(() => { release(); f.loop.stop() })
+  const completion = f.loop.pollOnce()
+  await Promise.race([markerEntered, completion.then(() => { throw new Error('Host skipped marker') })])
+  assert.equal(accepts, 1)
+  assert.equal(f.posts, 0)
+  assert.equal((await f.journal.pendingReservations()).length, 1)
+  release()
+  await completion
+  assert.equal(f.posts, 1)
+  assert.deepEqual(await f.journal.pendingReservations(), [])
+})
+
+
+test('failed invocation marker never enters the provider after durable acceptance', async () => {
+  let accepts = 0
+  const f = await fixture(async () => { accepts++; return { state: 'active' } }, {
+    prepareInvocation: async () => { throw new Error('Native marker outcome unknown') },
+  })
+  await f.loop.pollOnce()
+  assert.equal(accepts, 1)
+  assert.equal(f.posts, 0)
+  assert.deepEqual(f.calls.results[0]?.receipt.result.personalNonacceptance, { kind: 'not_sent' })
 })

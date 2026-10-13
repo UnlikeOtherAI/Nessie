@@ -128,6 +128,15 @@ export class EncryptedLocalInferenceReceiptJournal {
   private personalCapacity(): number { return this.options.personalCapacity ?? PERSONAL_INFERENCE_RECEIPT_CAPACITY }
 
   /** Pending outcome ownership is durable before acceptance and counts across concurrent slots. */
+  pendingReservations(): Promise<Array<{ attemptId: string; dispatchFence: number; inferenceSource: PersonalSource }>> {
+    return this.withLock(async () => {
+      await this.load()
+      return [...this.#records.values()].filter((entry): entry is StoredReservation => 'personalReservation' in entry)
+        .map(entry => ({ attemptId: entry.attemptId, dispatchFence: entry.dispatchFence,
+          inferenceSource: structuredClone(entry.personalReservation) }))
+    })
+  }
+
   reservePersonalAttempt(input: { attemptId: string; dispatchFence: number; inferenceSource: PersonalSource }) {
     return this.withLock(async () => {
       const source = ExecutorInferenceSourceSchema.options[1].parse(input.inferenceSource)
