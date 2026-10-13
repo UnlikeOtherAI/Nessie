@@ -21,6 +21,11 @@ by the [official SIWC cookbook](https://developers.openai.com/cookbook/articles/
 It carries no account or credential parameters and is available beside the
 selected personal model; the source's opaque profile namespace is never a
 human-facing model label.
+Private model catalogues, funding, availability and own-host lists are keyed by
+the admitted content generation. Account, API-origin, organisation and team
+transitions cannot reuse a previous source projection or picker placeholder,
+including the globally shared PA/Designer agent IDs. This is a presentation
+fence; every server action still performs its independent authority checks.
 
 ## Implemented contract checkpoint
 
