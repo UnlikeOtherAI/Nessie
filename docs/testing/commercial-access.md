@@ -281,6 +281,19 @@ provider paths retain their existing authority. The existing typed 402 failure,
 direct-provider refusal and local metering tests join this focused gate.
 These new seat and funding checks are pending execution at this checkpoint.
 
+Recipient-private payment notices are read and localized in the freshly
+authorized alert/PA feed. Search and conversation previews do not quote them
+as ordinary text; neither surface carries the required manager receipt and
+recovery action. Generic funding attention messages retain ordinary reach.
+A real-row regression exercises both sources and each local role, without
+claiming a local role grants hosted commercial authority.
+
+At `4a384894a`, all 40 affected typecheck tasks passed. The command stopped
+before the database gate because Windows' native argument quoting damaged
+the inline readiness script. The probe now runs from an isolated temporary
+file in the assigned verification worktree, with its connection string only
+in the process environment. No test or browser pass is claimed for that run.
+
 Run focused server checks through Turbo, with `DATABASE_URL` exported:
 
 ```sh

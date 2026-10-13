@@ -6,6 +6,7 @@ import {
 import {
   CONVERSATION_PREVIEW_MAX_CHARS, CONVERSATION_PROGRESS_LINE_MAX_CHARS,
   agentNoticePreservesContent, readAgentMessageNoticeForMessage, type AgentMessageNotice,
+  hasCommercialNoticeMetadata,
   parseAgentId, parseChannelId, parseRunId, parseThreadId, parseUserId,
   documentReviewThreadRefOf, ticketWorkThreadRefOf,
   type ActiveRunStatus, type AgentConversationRecord, type RunOutcome, type UoaSessionIdentity,
@@ -205,6 +206,9 @@ const loadLastMessagePreviews = async (
     : null
 
   for (const row of rows) {
+    // Payment notices belong to their recipient-private feed/alert renderer;
+    // a conversation preview cannot carry its manager receipt or typed recovery action.
+    if (hasCommercialNoticeMetadata(row.metadata)) continue
     const basis = basisByMessage.get(row.id)
     if (basis && !(viewer && viewerSatisfiesBasis(basis, viewer))) continue
     // One line, always: a row and a card each give this a single line, and a

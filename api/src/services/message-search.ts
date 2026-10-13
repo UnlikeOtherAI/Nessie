@@ -117,6 +117,9 @@ export const searchMessages = async (
     companyHistorySql(history, 'm.created_at'),
     Prisma.sql`m."deleted_at" IS NULL`,
     Prisma.sql`m."role" <> 'system'`,
+    // Recipient-private payment notices are rendered in their authorized feed,
+    // not quoted as ordinary chat text without the fresh manager boundary.
+    Prisma.sql`NOT COALESCE(m."metadata" ? 'commercialNotice', FALSE)`,
     Prisma.sql`t."channel_id" IN (${Prisma.join(
       channelIds.map((id) => Prisma.sql`${id}::uuid`),
     )})`,
