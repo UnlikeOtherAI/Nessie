@@ -33,7 +33,7 @@ export const RunRestart = ({
     <div className="mt-2">
       <button
         className={[
-          'inline-flex h-8 items-center justify-center rounded-md px-3',
+          'inline-flex h-11 items-center justify-center rounded-md px-3',
           'text-xs font-semibold',
           'bg-[var(--accent)] text-[var(--on-accent)]',
           'disabled:cursor-not-allowed disabled:opacity-50',
