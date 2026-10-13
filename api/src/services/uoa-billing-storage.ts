@@ -78,7 +78,8 @@ export const recoverUoaBillingStorage = async (prisma: BillingTeamPrisma, actor:
     return invalidUoaBillingResponse('an invalid storage recovery action')
   }
   const result = await client.post(action.path, action.body)
-  if (!validateRecovery(result) || result.product !== 'nessie' || result.organisation_id !== client.subject.organizationId
+  if (!validateRecovery(result) || result.product !== 'nessie'
+    || result.organisation_id !== client.subject.organizationId
     || result.expansion_id !== expansionId) return invalidUoaBillingResponse('an invalid storage recovery result')
   return result
 }

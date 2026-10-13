@@ -221,7 +221,9 @@ const loadLastMessagePreviews = async (
       content: agentNoticePreservesContent(notice) ? preview.slice(0, CONVERSATION_PREVIEW_MAX_CHARS) : '',
       createdAt, notice,
     })
-    else if (preview) previews.set(row.thread_id, { content: preview.slice(0, CONVERSATION_PREVIEW_MAX_CHARS), createdAt })
+    else if (preview) previews.set(row.thread_id, {
+      content: preview.slice(0, CONVERSATION_PREVIEW_MAX_CHARS), createdAt,
+    })
   }
   return previews
 }
