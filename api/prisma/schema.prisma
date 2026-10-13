@@ -10822,6 +10822,8 @@ model LocalInferenceAttempt {
   inferenceSource    Json?                      @map("inference_source")
   personalAuthority Json?                      @map("personal_authority")
   personalDelegationSnapshot Json?             @map("personal_delegation_snapshot")
+  /// Content-free source restrictions stamped by trusted dispatch before private prompt delivery.
+  personalInputAuthority Json?                  @map("personal_input_authority")
   /// Written before dispatch; late receipts settle only this original root reservation.
   rootReservationRunId String?                  @map("root_reservation_run_id") @db.Uuid
   rootReservationInvocationId String?           @unique @map("root_reservation_invocation_id")

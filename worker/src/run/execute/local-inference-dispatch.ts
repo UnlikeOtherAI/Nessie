@@ -1,3 +1,4 @@
+import { currentContextSourceReceipt } from './context-source-authority.js'
 import {
   personalInferenceRequestAuthority, reservePersonalInferenceAttempt, retainPersonalInferenceAttemptUnknown,
 } from './personal-inference-attempt.js'
@@ -21,7 +22,8 @@ import {
 import {
   resolveRunLocalInferenceBinding, type RunLocalInferenceBinding,
 } from './local-inference-binding.js'
-import { openProvenancedProviderInput, type ProviderInputFinalization } from './provenanced-provider-input.js'
+import { openProvenancedProviderInput, retainPersonalProviderInputAuthority,
+  type ProviderInputFinalization } from './provenanced-provider-input.js'
 import { authorizeLocalInferenceRecipient } from './local-inference-recipient.js'
 import { watchLocalInferenceAttempt, type LocalInferenceAttemptWatch } from './local-inference-attempt-watch.js'
 import type { ExecutionDependencies, RunContext } from './types.js'
@@ -188,6 +190,10 @@ export const dispatchLocalInference = async (input: {
   const request: LocalInferenceAttemptRequest = LocalInferenceAttemptRequestSchema.parse({
     ...requestIdentity, attemptId, deadlineAt: proposedDeadline.toISOString(), invocationId, runFence: input.runFence,
   })
+  const personalInputAuthority = personal && input.providerInput.kind === 'ready'
+    ? retainPersonalProviderInputAuthority(input.providerInput.providerInput, requestDigest, request.messages,
+      currentContextSourceReceipt(input.context)) : null
+  if (personal && !personalInputAuthority) throw new LocalInferenceDispatchError('unclassified_input')
   try {
     assertLocalInferenceSerializedSize(request, LOCAL_INFERENCE_MAX_REQUEST_BYTES)
   } catch {
@@ -227,6 +233,7 @@ export const dispatchLocalInference = async (input: {
       const created = await tx.localInferenceAttempt.create({
         data: {
           ...personalPublication,
+          ...(personalInputAuthority ? { personalInputAuthority } : {}),
           bindingId: input.binding.bindingId, deadlineAt: proposedDeadline, encryptedRequest: Uint8Array.from(
             sealLocalInferenceAttempt(atRestEncryptionKeyRing, request),
           ), hostEpoch: input.binding.hostEpoch, hostId: input.binding.hostId,

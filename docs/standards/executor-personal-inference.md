@@ -223,3 +223,12 @@ unused settlement. Actual database fixtures hold both lock orders.
 Runtime invocation/result provider types include the actual `executor/chatgpt`
 source. This structural result identifier does not register a deployment model
 connector and cannot turn a missing personal admission into a paid route.
+
+Queued personal attempts retain `personalInputAuthority`, a bounded, content-free
+projection issued from the sealed provider input and additive consumed-source
+sink. It binds the original request digest and each ordered wire component's
+digest/adapter/source receipts. Compaction retains inherited source receipts.
+The projection contains scope/author/version references and hashes, never prompt
+text, identity profiles or credentials. This retention alone grants no admission;
+queued poll and durable acceptance must independently revalidate it before
+opening request bytes. Historical settlement authority stays separate.
