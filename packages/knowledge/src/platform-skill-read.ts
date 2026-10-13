@@ -29,7 +29,10 @@ export const releaseDocuments = (value: unknown): Record<string, PlatformRelease
 
 export const platformSkillRecord = (row: PlatformSkill & { category: PlatformSkillCategory }) =>
   PlatformSkillSchema.parse({
-  ...row, category: row.category.name, source: platformSkillSource(row.source),
+  id: row.id, slug: row.slug, name: row.name, description: row.description,
+  categoryId: row.categoryId, category: row.category.name, source: platformSkillSource(row.source),
+  origin: row.origin, defaultLoadMode: row.defaultLoadMode, revision: row.revision,
+  publishedReleaseId: row.publishedReleaseId,
   currentDigest: null, latestReview: null,
   createdAt: row.createdAt.toISOString(), updatedAt: row.updatedAt.toISOString(),
 })
