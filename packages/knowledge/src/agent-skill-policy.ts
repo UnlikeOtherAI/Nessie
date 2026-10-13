@@ -15,7 +15,8 @@ type Selection = AgentSkillPolicyInput['selections'][number]
 /** Inheritance is visible even in selected-only; an explicit exclusion removes the default grant. */
 export const composeAgentSkillPolicy = (input: {
   mode: AgentSkillPolicyRecord['mode']; revision: number; selections: Selection[];
-  catalogue: PublishedSkillSummary[]; unavailable: { id: string; slug: string; name: string }[]; canEdit?: boolean;
+  catalogue: PublishedSkillSummary[]; unavailable: { id: string; slug: string; name: string;
+    defaultLoadMode?: 'available' | 'always' | null }[]; canEdit?: boolean;
   unavailableSelections?: AgentSkillPolicyInput['unavailableSelections'];
 }): AgentSkillPolicyRecord => {
   const choices = new Map(input.selections.map(row => [row.skillId, row.loadMode]))
@@ -25,11 +26,13 @@ export const composeAgentSkillPolicy = (input: {
     return [{ skillId: skill.id, name: skill.name, slug: skill.slug,
       loadMode: explicit ?? skill.defaultLoadMode ?? 'available', inherited: !explicit
         && Boolean(skill.defaultLoadMode),
-      available: true, releaseId: skill.releaseId, defaultLoadMode: skill.defaultLoadMode }]
+      available: true, releaseId: skill.releaseId, defaultLoadMode: skill.defaultLoadMode,
+      classification: skill.classification }]
   })
   for (const skill of input.unavailable) effective.push({ skillId: skill.id, name: skill.name, slug: skill.slug,
-    loadMode: choices.get(skill.id) ?? 'available', inherited: false, available: false, releaseId: null,
-      defaultLoadMode: null })
+    loadMode: choices.get(skill.id) ?? skill.defaultLoadMode ?? 'available',
+    inherited: !choices.has(skill.id) && Boolean(skill.defaultLoadMode), available: false, releaseId: null,
+    defaultLoadMode: skill.defaultLoadMode ?? null, classification: null })
   return AgentSkillPolicyRecordSchema.parse({ mode: input.mode, revision: input.revision,
     selections: input.selections, effective, canEdit: input.canEdit ?? false,
     unavailableSelections: input.unavailableSelections ?? [] })
@@ -40,7 +43,7 @@ export const resolveAgentSkillPolicy = async (prisma: PrismaClient,
   const [policy, selections] = await Promise.all([
     prisma.agentSkillPolicy.findUnique({ where: { agentId } }),
     prisma.agentSkillSelection.findMany({ where: { agentId }, include: { skill: { select: { id: true,
-      name: true, slug: true } } } }),
+      slug: true, releases: { orderBy: { createdAt: 'desc' }, take: 1, select: { name: true } } } } } }),
   ])
   const catalogue: PublishedSkillSummary[] = []
   let cursor: string | undefined
@@ -49,11 +52,22 @@ export const resolveAgentSkillPolicy = async (prisma: PrismaClient,
     catalogue.push(...page.data as PublishedSkillSummary[])
     cursor = page.meta.hasMore ? page.meta.nextCursor ?? undefined : undefined
   } while (cursor)
+  const defaults = await prisma.platformSkill.findMany({
+    where: { defaultLoadMode: { not: null }, releases: { some: {} } },
+    select: { id: true, slug: true, defaultLoadMode: true,
+      releases: { orderBy: { createdAt: 'desc' }, take: 1, select: { name: true } } } })
+  const unavailable = new Map(selections.filter(row => !catalogue.some(skill => skill.id === row.skillId))
+    .map(row => [row.skillId, { id: row.skill.id, slug: row.skill.slug,
+      name: row.skill.releases[0]?.name ?? row.skill.slug,
+      defaultLoadMode: null as 'always' | 'available' | null }]))
+  for (const skill of defaults) if (!catalogue.some(row => row.id === skill.id)) unavailable.set(skill.id,
+    { id: skill.id, slug: skill.slug, name: skill.releases[0]?.name ?? skill.slug,
+      defaultLoadMode: skill.defaultLoadMode as 'always' | 'available' | null })
   return composeAgentSkillPolicy({ mode: policy?.mode === 'selected_only' ? 'selected_only' : 'all_published',
     revision: policy?.revision ?? 0,
     selections: selections.map(row => ({ skillId: row.skillId, loadMode: row.loadMode as Selection['loadMode'] })),
     catalogue,
-    unavailable: selections.filter(row => !catalogue.some(skill => skill.id === row.skillId)).map(row => row.skill),
+    unavailable: [...unavailable.values()],
     unavailableSelections: UnavailableAgentSkillSelectionSchema.array().parse(policy?.unavailableSelections ?? []) })
 }
 
@@ -101,10 +115,14 @@ export const saveAgentSkillPolicy = async (
     }
     const existing = await tx.agentSkillSelection.findMany({ where: { agentId } })
     const skills = await tx.platformSkill.findMany({ where: { id: { in: input.selections.map(row => row.skillId) } },
-      select: { id: true, publishedReleaseId: true, defaultLoadMode: true } })
+      select: { id: true, publishedReleaseId: true, defaultLoadMode: true,
+        releases: { take: 1, select: { id: true } } } })
     for (const choice of input.selections) {
       const skill = skills.find(row => row.id === choice.skillId)
-      if (!skill || (!skill.publishedReleaseId && !existing.some(row => row.skillId === choice.skillId))) {
+      const excludeWithdrawnDefault = skill?.defaultLoadMode && skill.releases.length > 0
+        && choice.loadMode === 'excluded'
+      if (!skill || (!skill.publishedReleaseId && !excludeWithdrawnDefault
+        && !existing.some(row => row.skillId === choice.skillId))) {
         throw new PlatformSkillError(400, 'Choose a published skill')
       }
       if (choice.loadMode === 'excluded' && !skill.defaultLoadMode) {
@@ -164,7 +182,8 @@ export const listAgentPublishedSkills = async (
 }
 
 export const readAgentPublishedSkill = async (
-  prisma: PrismaClient, agentId: string, raw: { skillId: string; releaseId?: string }, admittedSkillIds?: readonly string[],
+  prisma: PrismaClient, agentId: string, raw: { skillId: string; releaseId?: string },
+  admittedSkillIds?: readonly string[],
   admittedSkillReleases?: Readonly<Record<string, string>>,
 ) => {
   await assertAgentSkillAllowed(prisma, agentId, raw.skillId, admittedSkillIds)
@@ -180,7 +199,7 @@ export const loadAgentAlwaysSkills = async (prisma: PrismaClient, agentId: strin
   admittedSkillIds?: readonly string[]; always?: { skillId: string; releaseId: string }[];
 }) => {
   const policy = await resolveAgentSkillPolicy(prisma, agentId)
-  if (policy.unavailableSelections.some(row => row.loadMode === 'always')) {
+  if (!frozen && policy.unavailableSelections.some(row => row.loadMode === 'always')) {
     throw new PlatformSkillError(409,
       'An always-loaded skill is no longer available. Repair this agent’s skill selection.')
   }

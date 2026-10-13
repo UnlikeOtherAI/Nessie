@@ -99,6 +99,9 @@ and restrictions take effect immediately. Always-loaded roots and their pinned
 local dependency graph load completely with ordinary version/hash receipts.
 Unavailable always-loaded choices or overflow block starting the task rather
 than silently dropping content. Skills never override the separate tool policy.
+Formerly published inherited defaults remain visible when withdrawn; an explicit
+exclusion lets the agent proceed. A draft default that has never had a release
+does not become a required instruction.
 Clones preserve configured choices. Portable Agent Store policies carry slugs;
 unresolved slugs stay visible as unavailable and never widen selected-only.
 Delegation intersects the recipient's policy with its parent's admitted skills.
@@ -133,6 +136,11 @@ provenance with their distribution commit. They never become agent instructions.
 The checked digest binds that retained metadata along with the complete bundle.
 Category aliases preserve old name-based links through renames and moves.
 Retired names remain reserved, so an old link cannot silently select a different category.
+Superusers may approve the current complete draft from its Details dialog.
+Approval stores the exact content digest privately and is shown only while that
+digest still matches. Changes to instructions, paths or covered metadata remove
+the approval from the new draft; prior published releases retain their own
+classification and matching review evidence.
 The `unslop` import has an inherited Always loaded default that becomes effective
 only when a checked release is published. An existing slug keeps its current
 content and settings during subsequent imports.

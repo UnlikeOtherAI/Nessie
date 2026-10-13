@@ -7,11 +7,13 @@ import { catalogContentDigest } from '@nessie/runtime'
 import {
   composeAgentSkillPolicy, resolveAgentSkillPolicy, assertAgentSkillAllowed, loadAgentAlwaysSkills,
   getAgentSkillPolicy, saveAgentSkillPolicy, readAgentPublishedSkill,
+  listAgentPublishedSkills,
 } from '../src/agent-skill-policy.js'
 import { readPortableAgentSkillPolicy, importPortableAgentSkillPolicy } from '../src/agent-skill-portable.js'
 import { draftPlatformSkillSnapshot } from '../src/platform-skill-review.js'
 import { getPlatformSkill } from '../src/platform-skill-library.js'
-import { createPlatformSkill, createPlatformSkillPage, publishPlatformSkill } from '../src/platform-skill-write.js'
+import { createPlatformSkill, createPlatformSkillPage, updatePlatformSkill, updatePlatformSkillPage,
+  publishPlatformSkill, unpublishPlatformSkill } from '../src/platform-skill-write.js'
 
 test('explicit selection and exclusion compose defaults without an allowlist exception or widening', () => {
   const categoryId = randomUUID()
@@ -70,6 +72,36 @@ dbTest('policy scopes, stale writes, direct references, continuation, restrictio
     assert.deepEqual(loaded.documents.map(row => row.path), ['SKILL.md', 'detail.md'])
     assert.equal(loaded.documents[1]!.body, 'Úplné pokyny')
     await assert.rejects(loadAgentAlwaysSkills(prisma, agentId, 2), /context limit/)
+    const frozenReleases = { [skills[0]!]: read.releaseId }
+    const root = await prisma.platformSkillPage.findFirstOrThrow({ where: { skillId: skills[0], path: 'SKILL.md' } })
+    await updatePlatformSkillPage(prisma, userId, skills[0]!, root.id,
+      { revision: root.revision, body: 'New instructions' })
+    await updatePlatformSkill(prisma, userId, skills[0]!, {
+      revision: (await getPlatformSkill(prisma, skills[0]!)).revision, name: 'New release name' })
+    const { snapshot } = await draftPlatformSkillSnapshot(prisma, skills[0]!)
+    await prisma.catalogContentReview.create({ data: { subjectId: skills[0]!, subjectKind: 'skill_bundle',
+      digest: catalogContentDigest(snapshot), snapshot, requestKey: randomUUID(), requestedBy: userId,
+      state: 'clean', model: 'synthetic-review', completedAt: new Date() } })
+    const nextRelease = await publishPlatformSkill(prisma, userId, skills[0]!,
+      (await getPlatformSkill(prisma, skills[0]!)).revision)
+    assert.equal((await readAgentPublishedSkill(prisma, agentId, { skillId: skills[0]! }, skills,
+      frozenReleases)).body, read.body)
+    await assert.rejects(readAgentPublishedSkill(prisma, agentId,
+      { skillId: skills[0]!, releaseId: nextRelease.releaseId }, skills, frozenReleases), /release was not admitted/)
+    assert.equal((await listAgentPublishedSkills(prisma, agentId, { limit: 20 }, skills,
+      frozenReleases)).data[0]!.name, 'Policy skill 0')
+    const resumed = await loadAgentAlwaysSkills(prisma, agentId, 1000,
+      { admittedSkillIds: skills, always: [{ skillId: skills[0]!, releaseId: read.releaseId }] })
+    assert.equal(resumed.documents[0]!.body, read.body)
+    await prisma.agentSkillSelection.create({ data: { agentId, skillId: skills[1]!, loadMode: 'always' } })
+    assert.equal((await loadAgentAlwaysSkills(prisma, agentId, 1000,
+      { admittedSkillIds: skills, always: [{ skillId: skills[0]!, releaseId: read.releaseId }] })).documents.length, 2)
+    await prisma.agentSkillSelection.delete({ where: { agentId_skillId: { agentId, skillId: skills[1]! } } })
+    const newDefault = await createPlatformSkill(prisma, userId, { slug: `unpublished-default-${randomUUID()}`,
+      name: 'Not yet published', description: 'Still awaiting checks', category: 'Policy test' })
+    skills.push(newDefault.id)
+    await prisma.platformSkill.update({ where: { id: newDefault.id }, data: { defaultLoadMode: 'always' } })
+    assert.equal((await loadAgentAlwaysSkills(prisma, agentId, 1000)).documents.length, 1)
     await saveAgentSkillPolicy(prisma, actor, agentId, { mode: 'selected_only', revision: 1, selections: [] })
     await assert.rejects(readAgentPublishedSkill(prisma, agentId,
       { skillId: skills[0]!, ...{ releaseId: read.releaseId, versionId: read.versionId, path: 'detail.md' } }), /cannot use/)
@@ -80,6 +112,19 @@ dbTest('policy scopes, stale writes, direct references, continuation, restrictio
     assert.equal(portable.mode, 'selected_only'); assert.equal(portable.selections[0]!.slug, 'missing-portable-skill')
     assert.equal((await resolveAgentSkillPolicy(prisma, agentId)).unavailableSelections.length, 1)
     await assert.rejects(loadAgentAlwaysSkills(prisma, agentId, 1000), /no longer available/)
+    // A formerly published inherited default cannot disappear from authority after withdrawal.
+    await prisma.agentSkillPolicy.update({ where: { agentId }, data: { mode: 'all_published', unavailableSelections: [] } })
+    await prisma.platformSkill.update({ where: { id: skills[0]! }, data: { defaultLoadMode: 'always' } })
+    await unpublishPlatformSkill(prisma, userId, skills[0]!, (await getPlatformSkill(prisma, skills[0]!)).revision)
+    const withdrawn = await resolveAgentSkillPolicy(prisma, agentId)
+    const defaultRow = withdrawn.effective.find(row => row.skillId === skills[0])!
+    assert.equal(defaultRow.available, false)
+    assert.equal(defaultRow.inherited, true)
+    assert.equal(defaultRow.loadMode, 'always')
+    await assert.rejects(loadAgentAlwaysSkills(prisma, agentId, 1000), /no longer available/)
+    await saveAgentSkillPolicy(prisma, actor, agentId, { mode: 'all_published', revision: withdrawn.revision,
+      selections: [{ skillId: skills[0], loadMode: 'excluded' }], unavailableSelections: [] })
+    assert.equal((await loadAgentAlwaysSkills(prisma, agentId, 1000)).documents.length, 0)
   } finally {
     await prisma.agent.deleteMany({ where: { id: { in: [agentId, otherAgentId] } } })
     await prisma.platformSkillAudit.deleteMany({ where: { skillId: { in: skills } } })
