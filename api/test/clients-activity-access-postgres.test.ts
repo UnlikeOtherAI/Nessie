@@ -27,7 +27,8 @@ databaseTest('Clients activity opens without joining and closes with the owning 
   assert.equal((await app.inject({ method: 'GET', url: `/api/channels/${room.id}/members` })).statusCode, 200)
   assert.equal(await prisma.channelMember.count({ where: { channelId: room.id } }), 0)
   const ordinary = await prisma.channel.create({ data: {
-    organizationId: org.id, teamId: team.id, projectId: room.projectId, name: 'General', visibility: 'public',
+    organizationId: org.id, teamId: team.id, projectId: room.projectId,
+    label: 'General', slug: 'general', visibility: 'public',
   } })
   assert.equal((await listChannelsForUser(prisma, user.id, org.id, { selectedTeamId: team.id }))
     .some((channel) => channel.id === ordinary.id), true, 'ordinary public channels still list')
