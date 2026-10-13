@@ -22,7 +22,7 @@ Triggers, Alerts, Policy rules, Task sets and items and document/prerequisite
 pickers, each Workflow column, Pricing, Feedback, Search tasks, Documents,
 Research, AI models, People, Invitations and targets, Contacts and lifecycle
 stages, Customer records, CRM directories/related-record lists/reference pickers,
-Agent to-dos and activity messages, Skills/categories/history, News, Tools,
+Audit log, Agent to-dos and activity messages, Skills/categories/history, News, Tools,
 Connections, Statuses, Teams, personal/organisation programs, Access keys,
 Security sessions, import receipts, merge suggestions and system tool feedback.
 Connected Mail's provider-cursor list, the owning Threads Inbox and HubSpot
@@ -45,7 +45,7 @@ NESSIE_PAGINATION_ARTIFACTS_DIR=/absolute/evidence/path \
 ```
 
 The harness starts hot-reload Vite on the worktree's resolved port and exercises
-the actual Agents, Computers and Teams surfaces over bounded fixture reads.
+the actual Agents, Computers, Teams, Threads Inbox and HubSpot review surfaces over bounded fixture reads.
 At 1280 and 390 px it proves 100 survives a reload and a fresh navigation,
 Computers retain an independent choice, client-side Teams retain their size,
 another viewer gets the default, and the first viewer's choice is restored.
