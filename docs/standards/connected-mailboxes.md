@@ -517,3 +517,76 @@ headers or logs. Native normalized mail persistence is a content-free replay
 receipt, and the migration removes former copied mail body/profile fields.
 
 See [configuration and tests](../testing/mail-arrival-events.md).
+
+### Human read state and compose cancellation
+
+A provider GET, automatic refresh, agent read or chat preview remains a PEEK.
+Opening a conversation in Mail explicitly posts its displayed message IDs to
+`POST /api/mail/accounts/:source/:accountId/threads/:threadId/read`. Gmail removes
+only their `UNREAD` labels (requiring the already granted `gmail.modify`
+capability); IMAP adds `\Seen` only after live thread membership, UIDVALIDITY and
+current mailbox entitlement checks. Messages arriving after the displayed
+selection remain unread. Failed writes restore the list and refetch provider
+truth; unread-only views optimistically remove the opened row.
+
+The canonical compose tool posts the existing AgentCard form directly. A mail
+form's Cancel uses a structural non-submitting action, claims the card once,
+closes it and publishes its updated state. It creates no response message,
+agent wake or inference continuation. Compose forms never park a waiting run.
+Send remains a human response and crosses the existing provider send and
+approval boundaries.
+
+Admin → Email addresses now joins the current viewer's personal mail accounts
+with the selected team's shared mailbox accounts from the existing account
+inventory. Google and Microsoft OAuth accounts remain personally owned and
+private; another person's OAuth account is never listed. Every row and the
+in-mail settings action open the same canonical account detail.
+
+### Folder action policy
+
+A connection stores content-free mail action settings per selected team. An
+unset policy inherits existing exact-account triggers. A folder's Inherit choice
+reads that team's whole-mailbox default. Provider Junk/Spam and Trash placement
+has a No action default; only an explicit authorized folder-agent choice admits
+it. For Gmail messages with several labels, an explicit No action wins. One
+explicit agent wins over inheritance; conflicting explicit agents fail closed.
+Routing consumes existing tool and mailbox grants and never creates permissions.
+A private mailbox's settings in one team do not overwrite another team's policy.
+
+## Unattended mail outcomes and read disposition
+
+The existing PA mail event and Clients email responder flows own unattended mail processing.
+Their durable delivery/conversation facts establish this scope; interactive requests and other
+trigger kinds continue to publish their normal replies. After a successful mail run, a structured
+model judgement chooses `notify` or `silent` from the standing instruction and completed outcome.
+The model judges meaning in every language; application code never matches prose or keywords.
+Ignored mail and a completed routine standing instruction default to silent. A useful draft,
+required decision, actionable finding, failed tool, approval or access notice stays visible.
+Malformed or unavailable judgement preserves notification.
+
+Silent completion uses the normal atomic run completion and durable follow-up, retaining run,
+invocation, tool and task audit without a message, notification, reaction or rolling status row.
+Unattended text is withheld from streaming until disposition. `mail_present` holds its authorized,
+content-free Mail doorway in the run instead of publishing an early “Open mail” card; a notify
+completion carries it on the single final message. Gmail drafts similarly defer the doorway;
+a prepared draft or an actual decision card requires attention. `mailbox_compose` posts the shared
+compose/reply card directly for mailbox or Gmail, with Send, Edit and Cancel. It uses no waiting
+run: Send wakes the existing approval path; Edit opens the canonical Mail surface and Cancel
+closes the card without waking a model. An unattended compose card is the delivered answer,
+so completion adds no duplicate prose bubble. Explicit interactive presentation
+continues to post immediately. No already-published record is deleted to manufacture silence.
+
+`mailbox_read` remains `BODY.PEEK`; agent inspection never changes a person's unread state.
+`mailbox_mark_read` is an independently granted connected-mail tool for an explicit standing
+instruction or interactive request. Input is `{ connectionId?, folder?, uidValidity, uids }`:
+folder defaults to INBOX and UIDs are 1–50 distinct positive unsigned 32-bit integers.
+Search/read return the selected folder's UIDVALIDITY. The tool selects that exact folder,
+requires matching UIDVALIDITY and verifies every UID still exists before one additive
+`UID STORE <exact-list> +FLAGS.SILENT (\Seen)`. It neither sends mail nor changes other flags.
+A missing message or changed UIDVALIDITY refuses the whole operation.
+
+Immediately before STORE, the mailbox connection row lock serializes against ownership transfer
+and grant changes. The live selector rechecks the explicit agent grant, private effective owner
+and grant issuer (including the owner PA), ownership revision, active status and selected-team
+boundary. The lock remains held through that bounded provider write. Credential failures use the
+existing reconnect remedy, while revoked or transferred access cannot execute the disposition.

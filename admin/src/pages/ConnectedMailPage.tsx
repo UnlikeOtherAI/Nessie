@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import type {
@@ -25,6 +25,7 @@ import type { PageHeaderAction } from '../components/shared/ResponsivePageHeader
 import { QueryState } from '../components/shared/QueryState'
 import { ScreenHeader } from '../components/shared/ScreenHeader'
 import { mailPath, type MailAddress, useConnectedMailAccounts, useConnectedMailConversation, useConnectedMailThreads } from '../facades/mail/hooks'
+import { useMarkConnectedMailRead } from '../facades/mail/read-state'
 import { useOpenMailSettings } from '../components/features/connected-mail/useOpenMailSettings'
 import { usePhoneNavigation } from '../layouts/admin-shell/PhoneNavigationProvider'
 import { useNavigationLayout } from '../navigation/mobile-shell'
@@ -149,6 +150,17 @@ export const ConnectedMailPage = () => {
     cursor, pageSize: PAGE_SIZE, query, unreadOnly: filter === 'unread',
   })
   const conversation = useConnectedMailConversation(entitledAddress, threadId ?? replyThreadId)
+  const markRead = useMarkConnectedMailRead()
+  const opened = useRef<string | null>(null)
+  useEffect(() => {
+    if (!entitledAddress || !threadId || isCompose || !conversation.data?.messages.length) return
+    const messageIds = conversation.data.messages.map((message) => message.id)
+    const identity = JSON.stringify([entitledAddress.source, entitledAddress.accountId, threadId, messageIds])
+    if (opened.current === identity) return
+    opened.current = identity
+    markRead.mutate({ address: entitledAddress, threadId, messageIds })
+  }, [conversation.data, entitledAddress, isCompose, markRead, threadId])
+
   const threads = threadQuery.data?.items ?? []
   const replyTo = conversation.data?.messages.find((message) => message.id === replyMessageId)
   // A read that fails because the sign-in expired marks the account on the

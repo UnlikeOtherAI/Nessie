@@ -1,5 +1,6 @@
 import { selectedTeamIdOf } from '@nessie/db'
 import {
+  ConnectedMailMarkReadInputSchema,
   ConnectedMailAccountIdSchema,
   ConnectedMailComposeInputSchema,
   ConnectedMailDraftCreateInputSchema,
@@ -10,6 +11,7 @@ import {
   ConnectedMailThreadsQuerySchema,
 } from '@nessie/schemas'
 import {
+  markConnectedMailConversationRead,
   composeDraftForUser,
   ConnectedMailError,
   GmailDraftError,
@@ -170,6 +172,19 @@ export const registerConnectedMailRoutes = (app: FastifyInstance, deps: RouteDep
     } catch (error) {
       return fail(reply, error)
     }
+  })
+
+  app.post('/api/mail/accounts/:source/:accountId/threads/:threadId/read', async (request, reply) => {
+    const resolved = actor(request, reply)
+    if (!resolved || !requireMailMutationRequest(request, reply, deps)) return reply
+    const params = parseInput(ConnectedMailConversationParamsSchema, request.params, reply, 'params')
+    const body = parseInput(ConnectedMailMarkReadInputSchema, request.body, reply)
+    if (!params || !body) return reply
+    noStore(reply)
+    try {
+      await markConnectedMailConversationRead(prisma, resolved.mailActor, { ...params, ...body }, serviceDeps)
+      return createApiResponse({ markedRead: true })
+    } catch (error) { return fail(reply, error) }
   })
 
   app.get('/api/mail/accounts/:source/:accountId/send-actions/:actionId', async (request, reply) => {
