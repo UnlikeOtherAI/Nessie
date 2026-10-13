@@ -3,8 +3,8 @@ import test from 'node:test'
 
 import { randomUUID } from 'node:crypto'
 
-import { PrismaClient } from '@prisma/client'
-import { listOwnedCommsConnections, selectUserGoogleConnection } from '@nessie/team-admin'
+import { Prisma, PrismaClient } from '@prisma/client'
+import { listOwnedCommsConnections, queueOwnedCommsConnectionSync, selectUserGoogleConnection } from '@nessie/team-admin'
 
 import { persistConnectedAccount } from '../src/routes/comms/persist.js'
 
@@ -88,6 +88,12 @@ dbTest('the same Google account connected in two teams stays two team rows', asy
     const startup = await prisma.commsSyncJob.findMany({ where: { connectionId: { in: [inA, inB] } } })
     assert.equal(startup.length, 2)
     assert.ok(startup.every((job) => job.phase === 'incremental'), 'native consent requests arrival monitoring')
+    const sync = await queueOwnedCommsConnectionSync(prisma, { connectionId: inA,
+      organizationId: organization.id, teamId: teamA, userId: person.id })
+    assert.equal(sync.phase, 'incremental', 'Sync now never turns an uninitialized native account into history')
+    const jobs = await prisma.$queryRaw<Array<{ topic: string }>>(Prisma.sql`SELECT topic FROM queue_jobs
+      WHERE payload->>'connectionId' = ${inA}`)
+    assert.deepEqual(jobs.map((job) => job.topic), ['comms.sync.incremental'])
     assert.notEqual(inA, inB, 'one row per team')
     await prisma.commsSyncJob.update({ where: { id: startup.find((job) => job.connectionId === inA)!.id },
       data: { status: 'completed', cursor: JSON.stringify({ historyId: '123' }) } })
@@ -111,6 +117,8 @@ dbTest('the same Google account connected in two teams stays two team rows', asy
     assert.equal((await select(teamB)).id, inB, 'a run in Team B uses Team B’s account, never Team A’s')
     await assert.rejects(select(teamC), /CONNECTION_NOT_FOUND|not found/i, 'Team C has none')
   } finally {
+    await prisma.$executeRaw(Prisma.sql`DELETE FROM queue_jobs WHERE payload->>'connectionId' IN
+      (SELECT id::text FROM comms_connections WHERE organization_id = ${organization.id}::uuid)`)
     await prisma.organization.delete({ where: { id: organization.id } }).catch(() => undefined)
     await prisma.user.delete({ where: { id: person.id } }).catch(() => undefined)
     await prisma.$disconnect()
