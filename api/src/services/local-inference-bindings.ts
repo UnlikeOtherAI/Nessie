@@ -3,7 +3,7 @@ import {
   resolveLiveEntitlementDecision,
   resolveScopedSetting,
 } from '@nessie/runtime'
-import { localInferenceOwnerUserId, ObservedLocalModelSchema } from '@nessie/schemas'
+import { isExecutorLocalWeightsSource, localInferenceOwnerUserId, ObservedLocalModelSchema } from '@nessie/schemas'
 import { LOCAL_INFERENCE_ENABLED_SETTING_KEY } from '@nessie/runtime'
 
 export class LocalInferenceBindingError extends Error {
@@ -52,6 +52,7 @@ const selectedObservedModel = (
   if (!parsed.success) return null
   return parsed.data.find((model) =>
     model.name === modelName
+    && isExecutorLocalWeightsSource(model)
     && model.manifestDigest === manifestDigest
     && model.remoteHost === null
     && model.remoteModel === null

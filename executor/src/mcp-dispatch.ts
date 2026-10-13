@@ -92,6 +92,12 @@ export const executeExecutorMcpCommand = async (
   const payload = bridge ? ExecutorMcpCallPayloadSchema.safeParse(bridge.payload) : undefined
   if (payload && !payload.success) return invalidArguments(operationKey, payload.error.issues)
   const owner = payload?.data.owner
+  const personalAuthority = payload?.data.personalAuthority
+  if (personalAuthority && (personalAuthority.runId !== payload?.data.runId
+    || personalAuthority.agent.id !== owner?.agentId
+    || personalAuthority.principal.ownerUserId !== owner?.actorUserId)) {
+    return { code: 'EXECUTOR_PERSONAL_AUTHORITY_INVALID', success: false }
+  }
   // `arguments` is passed through untouched: the tool's own grammar belongs to
   // the server, and validating it here would guarantee drift the first time
   // that server ships a new field. Who the call is for travels beside it, in
@@ -100,5 +106,6 @@ export const executeExecutorMcpCommand = async (
     commandId: bridge.commandId,
     ...(owner ? { owner } : {}),
   })
-  return sessions.callTool(parsed.data.server, parsed.data.tool, parsed.data.arguments, meta, images, signal)
+  const callMeta = personalAuthority ? { ...meta, 'nessie/personal-authority': personalAuthority } : meta
+  return sessions.callTool(parsed.data.server, parsed.data.tool, parsed.data.arguments, callMeta, images, signal)
 }

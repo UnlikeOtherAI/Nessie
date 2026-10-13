@@ -151,6 +151,7 @@ export const createClaudeDriver = (context: AgentDriverContext): AgentDriver => 
       await Promise.race([current.exited, delay(CLOSE_GRACE_MS)])
     }
     await context.control.killTree(identity, snapshot)
+    await current?.confirmHostExecutionStopped?.()
     agent = undefined
     // An interrupt the ended process never answered belongs to it, not to the next turn.
     interruptRequested = false

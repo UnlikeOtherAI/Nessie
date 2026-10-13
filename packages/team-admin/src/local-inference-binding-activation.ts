@@ -1,5 +1,5 @@
 import type { Prisma } from '@prisma/client'
-import { localInferenceOwnerUserId, ObservedLocalModelSchema } from '@nessie/schemas'
+import { isExecutorLocalWeightsSource, localInferenceOwnerUserId, ObservedLocalModelSchema } from '@nessie/schemas'
 import {
   LOCAL_INFERENCE_ENABLED_SETTING_KEY,
   resolveLiveEntitlementDecision,
@@ -20,6 +20,7 @@ const localModelIsStillEligible = (
   const models = ObservedLocalModelSchema.array().safeParse(inventory)
   return models.success && models.data.some((model) =>
     model.name === modelName
+    && isExecutorLocalWeightsSource(model)
     && model.manifestDigest === manifestDigest
     && model.remoteHost === null
     && model.remoteModel === null

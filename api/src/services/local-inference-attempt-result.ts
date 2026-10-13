@@ -7,6 +7,7 @@ import {
 } from '@nessie/runtime'
 import {
   LOCAL_INFERENCE_MAX_RESULT_BYTES, assertLocalInferenceSerializedSize, type LocalInferenceAttemptResultReceipt,
+  isExecutorLocalWeightsSource,
 } from '@nessie/schemas'
 
 export type LocalInferenceResultOutcome = 'accepted' | 'fenced' | 'remote' | 'too_large'
@@ -20,7 +21,8 @@ export const localInferenceResultDigest = (receipt: LocalInferenceAttemptResultR
 export const preflightLocalInferenceResult = (
   receipt: LocalInferenceAttemptResultReceipt,
 ): 'remote' | 'too_large' | null => {
-  if (receipt.result.remoteHost !== null || receipt.result.remoteModel !== null) return 'remote'
+  if (!isExecutorLocalWeightsSource(receipt.result)
+    || receipt.result.remoteHost !== null || receipt.result.remoteModel !== null) return 'remote'
   try {
     assertLocalInferenceSerializedSize(receipt.result, LOCAL_INFERENCE_MAX_RESULT_BYTES)
   } catch {

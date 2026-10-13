@@ -1,5 +1,5 @@
 import type { PrismaClient } from '@prisma/client'
-import { ObservedLocalModelSchema, type AgentModelOption } from '@nessie/schemas'
+import { isExecutorLocalWeightsSource, ObservedLocalModelSchema, type AgentModelOption } from '@nessie/schemas'
 import { LOCAL_INFERENCE_ENABLED_SETTING_KEY, resolveScopedSetting } from '@nessie/runtime'
 
 /**
@@ -36,7 +36,8 @@ export const listLocalInferenceModelOptions = async (
     const inventory = ObservedLocalModelSchema.array().safeParse(host.inventory)
     if (!inventory.success) return []
     return inventory.data.flatMap((model) => (
-      model.remoteHost === null
+      isExecutorLocalWeightsSource(model)
+      && model.remoteHost === null
       && model.remoteModel === null
       && model.capabilities.includes('text')
         ? [{

@@ -24,6 +24,7 @@ export const knownCapabilities = (model: ObservedOllamaModel): ObservedLocalMode
 }
 
 export const publishedModel = (model: ObservedOllamaModel, reportedAt: string): ObservedLocalModel => ({
+  ...(model.inferenceSource ? { inferenceSource: model.inferenceSource } : {}),
   capabilities: knownCapabilities(model),
   ...(model.identitySource ? { identitySource: model.identitySource } : {}),
   manifestDigest: model.manifestDigest,
@@ -45,7 +46,10 @@ export const matchesSelectedModel = (
   model: ObservedOllamaModel,
   attempt: LocalInferenceAttemptRequest,
 ): model is EligibleModel => (
-  isStructurallyLocalOllamaModel(model)
+  // The local host is not enabled for ChatGPT until its source-aware backend lands.
+  attempt.inferenceSource?.kind !== 'chatgpt'
+  && model.inferenceSource?.kind !== 'chatgpt'
+  && isStructurallyLocalOllamaModel(model)
   && model.name === attempt.modelName
   && model.manifestDigest === attempt.modelDigest
 )
@@ -88,6 +92,7 @@ export const errorResult = (
   model: EligibleModel,
   now: Date,
 ): LocalInferenceResult => ({
+  ...(attempt.inferenceSource ? { inferenceSource: attempt.inferenceSource } : {}),
   capability: capabilityFor(attempt, model, now),
   content: null,
   finishReason: 'error',
