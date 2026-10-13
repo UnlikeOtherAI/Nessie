@@ -55,6 +55,7 @@ try {
       await page.goto(`${ADMIN_URL}/e2e/agent-email/index.html?review`, { waitUntil: 'domcontentloaded' })
       const card = page.getByTestId('clients-mail-approval-form')
       await card.waitFor()
+      await page.getByText('The email is ready for review. Choose Send or Cancel.').waitFor()
       await card.getByRole('button', { name: 'Cancel', exact: true }).waitFor()
       if (action === 'unavailable') {
         await card.getByText('The complete email can no longer be read. It cannot be approved.').waitFor()
@@ -87,6 +88,12 @@ try {
       const send = action === 'Send' || action === 'attachments'
       await card.getByRole('button', { name: send ? 'Send' : 'Cancel', exact: true }).click()
       await card.waitFor({ state: 'detached' })
+      if (!send) {
+        await page.getByText('The email was cancelled. No message was sent.').waitFor()
+        await page.screenshot({ path: resolve(output, `hosted-review-cancelled-${action}-${width}.png`),
+          fullPage: true })
+      }
+      assert.ok(!(await page.locator('body').innerText()).includes('email_send'))
       assert.deepEqual(resolutions, [{ resolution: send ? 'approved' : 'rejected' }])
       assert.deepEqual(unexpected, [], 'Only draft reads and the existing resolution endpoint')
       assert.deepEqual(errors, [])

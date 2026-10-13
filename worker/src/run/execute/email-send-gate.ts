@@ -66,10 +66,7 @@ const gateReason = (decision: EmailSendGateDecision): string => {
     case 'rate_limited':
       return 'This mailbox has already sent its hourly allowance.'
     case 'external_disclosure':
-      return (
-        'This reply was built from material the recipient cannot reach: '
-        + decision.externalSources.map((scope) => `${scope.scopeType}:${scope.scopeId}`).join(', ')
-      )
+      return 'This reply uses information the recipient cannot access. Review it before sending.'
     default:
       return 'This message needs your approval before it leaves.'
   }
