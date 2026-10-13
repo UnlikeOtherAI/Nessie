@@ -62,7 +62,8 @@ export const runProfileChatgptHost = async (input: {
     }
     return { ...prior, revision: prior.revision + 1, phase: 'ready', reason: null, planEnabled: true }
   })
-  const auth = createProfileChatgptAuthProvider({ ...input, context: claimed })
+  const auth = createProfileChatgptAuthProvider({ ...input, context: claimed,
+    assertInvocationPrepared: attempt => custody.assertInvocationPrepared(attempt) })
   const session = startLocalInferenceHostSession({ apiBaseUrl: claimed.principal.serverOrigin,
     identity: { connectionEpoch: claim.connectionEpoch, executorConnectionEpoch: claimed.connectionEpoch,
       hostId: claimed.hostId, organizationId: claimed.principal.organizationId,

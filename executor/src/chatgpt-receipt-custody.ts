@@ -4,11 +4,12 @@ import { z } from 'zod'
 import { canonicalExecutorJson, ExecutorChatgptContextSchema, ExecutorInferenceSourceSchema,
   LocalInferenceResourceAdmissionSchema, LocalInferenceTerminationSchema,
   PersonalInferenceAuthoritySchema, personalInferenceAuthorityDecision,
-  type ExecutorChatgptContext } from '@nessie/schemas'
+  type ExecutorChatgptContext, type ExecutorInferenceSource } from '@nessie/schemas'
 import { signLocalInferenceEnvelope } from '@nessie/local-inference-host'
-import type { PersonalReceiptTransport } from './local-inference-host.js'
+import type { PersonalReceiptTransport, PersonalReceiptAttempt } from './local-inference-host.js'
 import type { LocalInferenceReceiptStorage } from './local-inference-receipts.js'
 import { createLocalInferenceDaemonApi } from './local-inference-api.js'
+import type { LocalInferenceResultReceipt } from './local-inference-api.js'
 import { acquireOwnerStateLock } from './personal-admission-lock.js'
 import { assertOwnerOnlyStatePath, type StateSecurityDeps } from './state-security.js'
 import type { PersonalStateMutation } from './personal-state-mutation.js'
@@ -32,9 +33,10 @@ const HostSchema = z.object({ hostId: z.string().uuid(), organizationId: z.strin
 const RecordSchema = z.object({ attempt: AttemptSchema, dispatchFence: positive, host: HostSchema,
   admission: LocalInferenceResourceAdmissionSchema,
   publicKeyFingerprint: z.string().regex(/^sha256:[a-f0-9]{64}$/u), resultKnownAck: z.boolean(),
+  invocationPrepared: z.boolean(), preProviderClosed: z.boolean(),
   resultAckDigest: z.string().regex(/^[a-f0-9]{64}$/u).nullable(),
   terminationDigest: z.string().regex(/^[a-f0-9]{64}$/u).nullable() }).strict()
-const StateSchema = z.object({ version: z.literal(1),
+const StateSchema = z.object({ version: z.literal(2),
   sequence: z.number().int().nonnegative().max(Number.MAX_SAFE_INTEGER),
   records: z.array(RecordSchema).max(1024) }).strict()
 type State = z.infer<typeof StateSchema>
@@ -45,7 +47,9 @@ const missing = (error: unknown): boolean => (error as NodeJS.ErrnoException).co
 export class ChatgptReceiptCustody {
   readonly directory: string
   readonly storage: LocalInferenceReceiptStorage
-  readonly transport: PersonalReceiptTransport
+  readonly transport: PersonalReceiptTransport & {
+    prepareInvocation: (input: { attemptId: string; dispatchFence: number }) => Promise<void>
+  }
   constructor(private readonly input: {
     mutation: PersonalStateMutation; context: ExecutorChatgptContext; key: ChatgptProfileKey
     accountGeneration: number; consentRevision: number
@@ -77,6 +81,14 @@ export class ChatgptReceiptCustody {
       }),
     }
     this.transport = {
+      prepareInvocation: async invocation => this.mutate(async () => {
+        const state = await this.state()
+        const original = state.records.find(record => record.attempt.attemptId === invocation.attemptId)
+        if (!original || original.dispatchFence !== invocation.dispatchFence || original.preProviderClosed
+          || original.resultAckDigest !== null || original.terminationDigest !== null) return fail()
+        await this.replace('origins.json', { ...state, records: state.records.map(record =>
+          record === original ? { ...record, invocationPrepared: true } : record) })
+      }),
       retainAttempt: async incoming => {
         // Journal persistence takes its serial lock before this directory
         // lock. Never invert that order by querying the journal while held.
@@ -84,7 +96,8 @@ export class ChatgptReceiptCustody {
         return this.mutate(async () => {
         const state = await this.state()
         const candidate = RecordSchema.parse({ ...incoming, publicKeyFingerprint: context.publicKeyFingerprint,
-          resultKnownAck: false, resultAckDigest: null, terminationDigest: null })
+          resultKnownAck: false, resultAckDigest: null, terminationDigest: null,
+          invocationPrepared: false, preProviderClosed: false })
         const source = candidate.attempt.inferenceSource
         if (source.kind !== 'chatgpt' || source.profileId !== context.profileId
           || source.accountGeneration !== input.accountGeneration || source.consentRevision !== input.consentRevision
@@ -102,7 +115,8 @@ export class ChatgptReceiptCustody {
         }
         const old = state.records.find(record => record.attempt.attemptId === candidate.attempt.attemptId)
         if (old) {
-          if (canonicalExecutorJson({ ...old, resultKnownAck: false, resultAckDigest: null, terminationDigest: null })
+          if (canonicalExecutorJson({ ...old, resultKnownAck: false, resultAckDigest: null, terminationDigest: null,
+            invocationPrepared: false, preProviderClosed: false })
             !== canonicalExecutorJson(candidate)) return fail()
           return
         }
@@ -136,7 +150,22 @@ export class ChatgptReceiptCustody {
         return acknowledged
       },
       termination: async value => {
-        const termination = LocalInferenceTerminationSchema.parse(value)
+        let termination = LocalInferenceTerminationSchema.parse(value)
+        await this.mutate(async () => {
+          const state = await this.state()
+          const original = state.records.find(record => record.attempt.attemptId === termination.attemptId)
+          if (!original || canonicalExecutorJson(original.admission) !== canonicalExecutorJson({
+            admissionId: termination.admissionId, resourceId: termination.resourceId,
+            fence: termination.fence, inferenceSource: termination.inferenceSource,
+          })) return fail()
+          if (!original.invocationPrepared) {
+            // Close the producer stage before claiming nondispatch. A live
+            // concurrent invocation cannot pass the same native CAS fence.
+            await this.replace('origins.json', { ...state, records: state.records.map(record =>
+              record === original ? { ...record, preProviderClosed: true } : record) })
+            termination = { ...termination, confirmed: true }
+          }
+        })
         const envelope = await this.envelope(termination.attemptId, 'termination', termination, record => {
           if (canonicalExecutorJson(record.admission) !== canonicalExecutorJson({ admissionId: termination.admissionId,
             resourceId: termination.resourceId, fence: termination.fence,
@@ -156,6 +185,47 @@ export class ChatgptReceiptCustody {
     await this.input.mutation.ensureDirectory(this.directory)
     await this.input.mutation.barrier(this.directory)
     await this.mutate(() => this.replace('context.json', this.input.context))
+  }
+  async assertInvocationPrepared(attempt: PersonalReceiptAttempt): Promise<void> {
+    const { attemptId, hostId, hostEpoch, runId, runFence, invocationId, bindingId, bindingRevision,
+      modelName, modelDigest, inferenceSource, personalAuthority } = attempt
+    await this.mutate(async () => {
+      const original = (await this.state()).records.find(record => record.attempt.attemptId === attemptId)
+      if (!original?.invocationPrepared || original.preProviderClosed || original.resultAckDigest
+        || original.terminationDigest || canonicalExecutorJson(original.attempt) !== canonicalExecutorJson({
+          attemptId, hostId, hostEpoch, runId, runFence, invocationId, bindingId, bindingRevision,
+          modelName, modelDigest, inferenceSource, personalAuthority,
+        })) return fail()
+    })
+  }
+  /** Positive actor stop/native admission precedes this reserved-outcome reconstruction. */
+  async recoveryReceipt(reservation: {
+    attemptId: string; dispatchFence: number; inferenceSource: ExecutorInferenceSource
+  }): Promise<LocalInferenceResultReceipt> {
+    return this.mutate(async () => {
+      const state = await this.state()
+      const original = state.records.find(record => record.attempt.attemptId === reservation.attemptId)
+      if (!original || original.dispatchFence !== reservation.dispatchFence
+        || canonicalExecutorJson(original.attempt.inferenceSource)
+          !== canonicalExecutorJson(reservation.inferenceSource)) return fail()
+      if (!original.invocationPrepared) {
+        await this.replace('origins.json', { ...state, records: state.records.map(record =>
+          record === original ? { ...record, preProviderClosed: true } : record) })
+      }
+      return { attemptId: reservation.attemptId, dispatchFence: reservation.dispatchFence, result: {
+        inferenceSource: original.attempt.inferenceSource, modelDigest: original.attempt.modelDigest,
+        content: null, finishReason: 'error', toolCalls: [], usage: { inputTokens: null, outputTokens: null },
+        remoteHost: null, remoteModel: null,
+        ...(!original.invocationPrepared ? { personalNonacceptance: { kind: 'not_sent' as const } } : {}),
+        capability: { discoveredAt: new Date().toISOString(), model: original.attempt.modelName,
+          provider: 'executor/chatgpt', source: 'manual', structuredOutputMode: 'text-only',
+          supportsChat: true, supportsEmbeddings: false, supportsModelDiscovery: false, supportsStreaming: false,
+          supportsVision: false, systemPromptMode: 'native', toolCallingMode: 'disabled',
+          toolResultMode: 'native-tool-message', usageReporting: { cachedInputTokens: false,
+            cachedOutputTokens: false, cacheReadTokens: false, cacheWriteTokens: false,
+            inputTokens: false, outputTokens: false, providerReportedCost: false } },
+      } }
+    })
   }
   /** Usage may remain unknown on the server; this only proves local outbox ACKs. */
   async settled(): Promise<boolean> {
@@ -215,7 +285,7 @@ export class ChatgptReceiptCustody {
   }
   private async state(): Promise<State> {
     const prior = await this.read('origins.json')
-    return prior ? StateSchema.parse(JSON.parse(prior.toString('utf8'))) : { version: 1, sequence: 0, records: [] }
+    return prior ? StateSchema.parse(JSON.parse(prior.toString('utf8'))) : { version: 2, sequence: 0, records: [] }
   }
   private async absentRecords(): Promise<Map<string, string>> {
     const absent = new Map<string, string>()

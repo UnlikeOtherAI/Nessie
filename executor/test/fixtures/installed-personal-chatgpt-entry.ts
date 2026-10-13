@@ -1,18 +1,20 @@
 /** Candidate-only entry. Never imported by the production CLI or selected by env/stdin. */
 import assert from 'node:assert/strict'
 import { createHash, generateKeyPairSync } from 'node:crypto'
-import { appendFile } from 'node:fs/promises'
+import { appendFile, readFile } from 'node:fs/promises'
 import { request } from 'node:http'
 import { userInfo } from 'node:os'
 import { join } from 'node:path'
 import { SignJWT } from 'jose'
+import { z } from 'zod'
 import type { PinnedFetch } from '@nessie/runtime'
 import { runChatgptCredentialRuntime } from '../../src/chatgpt-credential-runtime.js'
 import { CHATGPT_ISSUER, CHATGPT_RESOURCE, ChatgptOAuthProvider } from '../../src/chatgpt-oauth-provider.js'
 import { CHATGPT_MODELS_URL, CHATGPT_RESPONSES_URL, type ChatgptFetch } from '../../src/chatgpt-http.js'
-import { ChatgptProfileStore } from '../../src/chatgpt-profile-store.js'
-import { secureOwnerOnlyStateFile } from '../../src/state-security.js'
+import { ChatgptProfileStore, chatgptBytesDigest } from '../../src/chatgpt-profile-store.js'
+import { assertOwnerOnlyStatePath, secureOwnerOnlyStateFile } from '../../src/state-security.js'
 import { loadExecutorState } from '../../src/state-store.js'
+import { createPersonalStateMutation } from '../../src/personal-state-mutation.js'
 
 const CLIENT = 'oaiapp_installed_fixture_nessie'
 const SUBJECT = 'installed-fixture-openai-subject'
@@ -133,6 +135,24 @@ const actor = async (args: string[]): Promise<void> => {
     assert.equal(body.stream, true)
     assert.equal(body.model, 'gpt-6.1-sol')
     await trace('post')
+    const faultPath = join(directory, 'installed-fixture-fault.json')
+    const fault = await readFile(faultPath).catch((error: NodeJS.ErrnoException) => {
+      if (error.code !== 'ENOENT') throw error
+      return null
+    })
+    if (fault) {
+      await assertOwnerOnlyStatePath(faultPath, 'file')
+      assert.ok(fault.length < 2048)
+      z.object({ version: z.literal(1), operation: z.literal('crash_once_before_terminal') }).strict()
+        .parse(JSON.parse(fault.toString('utf8')))
+      const mutation = await createPersonalStateMutation()
+      await mutation.mutate(faultPath, { operation: 'delete', expectedDigest: chatgptBytesDigest(fault) })
+      await mutation.barrier(directory)
+      // Actual kernel process death, after native invocation reservation and
+      // mock POST but before output/usage publication. Restart must not replay.
+      process.kill(process.pid, 'SIGKILL')
+      await new Promise<never>(() => undefined)
+    }
     const answer = 'Installed fixture answer.'
     const messages = [{ type: 'response.output_text.delta', delta: answer },
       { type: 'response.completed', response: { id: 'installed-fixture-response', model: 'gpt-6.1-sol',
