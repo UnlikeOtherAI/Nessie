@@ -290,3 +290,15 @@ publication and refusal to reset missing guard state. API auth includes permanen
 profile work revocation and namespace substitution refusal. These fixtures do not
 claim native installation, browser login or real provider inference evidence; the
 installed Linux mock-provider foreground journey remains the next acceptance gate.
+
+The installed Linux candidate may select
+`executor/test/fixtures/installed-personal-chatgpt-entry.ts` as the runtime bundler
+entry. It is excluded from the ordinary production entry and accepts no production
+auth override. Run it only as a dedicated `nessie-chatgpt-fixture-*` OS user against
+an independently paired `http://127.0.0.1` fixture API/database. The actor uses the
+real native launch/inventory/state factories and real loopback PKCE/state/nonce/JWKS
+verification. Its code-only mock transport signs fixture RSA ID tokens, refuses a
+wrong-state callback before the real exchange, supplies the exact model catalogue
+and terminal SSE proof, and records public operation names only. Root-owned immutable
+candidate installation, the private-answer/restart/disconnect journey and process
+clearance must be executed separately; this entry file is not evidence of a pass.
