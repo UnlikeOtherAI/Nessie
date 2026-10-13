@@ -342,3 +342,5 @@ The current verified ChatGPT model supports low, medium, high, xhigh and max.
 An explicit none is refused before inference credentials or provider POST; it
 must not disappear into an omitted effort and a provider default. An operational
 caller with no explicit effort remains distinct from a user selecting none.
+
+Local unattended consent is advertised as `personalBackgroundConsentRevision` on the exact observed ChatGPT model/source. Absent or null denies unattended inference; a positive revision must equal that source consent revision. This observation alone never grants an automation: explicit durable owner authorization for that exact automation and source is also required.
