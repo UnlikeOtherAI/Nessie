@@ -13,6 +13,11 @@ those actions. The reader shows the exact sender address so that trust is a
 reviewable choice. Restoration explains the sender trust change and absence of a reply.
 Body search excludes Spam and opens the original conversation and message.
 
+The conversation list remembers its 10/25/50/100 display size independently
+under `agent-mailbox-conversations`, within the current server/account/team.
+The stable preference covers all folder filters and agents; the API remains
+bounded at 100 conversations per request.
+
 ## Local headless verification
 
 This suite never runs in CI. In the intended worktree, install dependencies and
