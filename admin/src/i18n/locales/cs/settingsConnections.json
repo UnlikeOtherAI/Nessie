@@ -478,6 +478,7 @@
     "statusAttention": "Vyžaduje pozornost",
     "statusNotFinished": "Nedokončeno",
     "statusOff": "Vypnuto",
+    "sharedMailboxSetup": "Nastavte přístup agentů a určete akce pro příchozí poštu",
     "noAgentMayUse": "Zatím to nemůže použít žádný agent",
     "oneAgentMayUse": "1 agent to může použít",
     "agentsMayUse": "Mohou použít {{count}} agenti",
