@@ -243,6 +243,9 @@ Warn at the original failure, three days later, and six days later (a final
 and include email delivery in the warning sequence. Record successful
 transport acceptance, retry failed deliveries, and do not release a number
 without the required warning stages, including email, having been sent.
+If the final warning arrives late, allow at least 24 hours after its accepted
+delivery as well as the original seven-day minimum. Sending three delayed
+warnings together must never permit immediate cancellation.
 
 At seven days, reread authoritative payment state immediately before
 cancellation/release. A successful payment retires pending reminders and
