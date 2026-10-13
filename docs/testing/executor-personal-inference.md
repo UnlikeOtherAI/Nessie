@@ -217,3 +217,15 @@ Shared-origin refusal uses an ordinary shared channel, live local fixture member
 and its own thread/message provenance; it does not weaken the private-home
 sole-owner database constraint. Global builtin rows use the current Prisma team
 visibility enum while their owner funding overlay stays private.
+
+The private creation fixture now also registers the actual HTTP agent routes and
+requires a successful POST/active binding/private home/canonical blank core while
+paid identity, subscription, avatar and style model dependencies throw on access.
+Only local file I/O is substituted; the database agent and core writers run.
+Nonempty private-core knowledge embedding isolation remains a separate open audit
+item and this fixture does not claim to cover that provider boundary.
+
+Exact receipt ACK compares the complete serialized result canonically, so schema
+parsing or restart key ordering does not change identity. Source/fences and all
+outcome, reasoning, continuation, tool and usage values remain in the comparison.
+The existing restarted/unknown-write fixtures retain liability until that ACK.
