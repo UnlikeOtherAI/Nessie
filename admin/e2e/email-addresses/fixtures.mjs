@@ -140,6 +140,18 @@ export const createEmailAddressFixtures = ({ admin = true, native = false } = {}
       if (scope === 'me' && native) return json({ accounts: nativeAccounts() })
       return json({ accounts: scope === `team:${ids.team}` && connected ? [mailboxAccount()] : [] })
     }
+    const nativeAccount = native ? nativeAccounts().find((account) => pathname.startsWith(`/api/accounts/${account.id}`)) : null
+    if (nativeAccount) {
+      if (pathname.endsWith('/mail-automation')) return json({ canManage: true,
+        defaultAction: 'inherit', folderActions: {}, agents: [],
+        folders: [{ id: 'INBOX', name: 'Inbox', excluded: false }, { id: 'Junk', name: 'Junk', excluded: true }],
+      })
+      if (pathname.endsWith('/mail-sync')) return json({ canManage: false,
+        defaultPollIntervalMinutes: 10, pollIntervalMinutes: null })
+      if (pathname.endsWith('/agents')) return json({ ...grants(), subjectId: nativeAccount.id })
+      return json({ account: nativeAccount,
+        usedIn: { agents: [], automations: [], browsers: [], hiddenCount: 0, projects: [] } })
+    }
     if (pathname === `/api/accounts/${accountId}` && method === 'GET') {
       return json({
         account: mailboxAccount(),
