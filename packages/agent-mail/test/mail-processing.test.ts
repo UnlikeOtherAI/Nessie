@@ -27,3 +27,8 @@ test('does not remove multilingual prose just because it resembles a reply separ
   const body = 'On Friday I wrote the full report.\nEl viernes escribí el informe.\nV pátek jsem napsal zprávu.'
   assert.equal(extractNewEmailText(body, []), body)
 })
+
+test('an intentionally quoted historical excerpt remains searchable without a reliable structural boundary', () => {
+  const body = 'Please consider this exact wording:\n> Earlier question'
+  assert.equal(extractNewEmailText(body, ['Earlier question']), body)
+})
