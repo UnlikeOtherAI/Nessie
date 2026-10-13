@@ -66,6 +66,7 @@ test('personal provider POST waits for successful durable acceptance ACK', { tim
   resolve({ state: 'active' })
   await completion
   assert.equal(f.posts, 1)
+  assert.equal(f.calls.results[0]?.receipt.result.capability.provider, 'executor/chatgpt')
 })
 
 for (const kind of ['failed', 'lost', 'fenced'] as const) test(`${kind} accept ACK prevents POST`, { timeout: 10_000 }, async () => {
