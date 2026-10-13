@@ -798,7 +798,7 @@
   },
   "mailAutomation": {
     "title": "Ordneraktionen",
-    "description": "Wählen Sie, was bei neuen E-Mails passiert. Übernehmen verwendet die Standardeinstellung des Postfachs.",
+    "description": "Wählen Sie den Agenten, der neue E-Mails liest. Übernehmen verwendet die Vorgabe des gesamten Postfachs. Bestehende Benachrichtigungen und Kundenantworten behalten ihre separaten Einstellungen.",
     "default": "Gesamtes Postfach",
     "inherit": "Übernehmen",
     "none": "Keine Aktion",

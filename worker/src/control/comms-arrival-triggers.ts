@@ -108,7 +108,7 @@ export const dispatchEmailArrivals = async (
 
   let dispatched = 0
   for (const event of arrivals) {
-    if (resolveMailAutomationAction(connection.mailAutomationSettings, connection.teamId ?? '',
+    if (event.automationExcluded && resolveMailAutomationAction(connection.mailAutomationSettings, connection.teamId ?? '',
       event.mailFolderIds ?? [], { automationExcluded: event.automationExcluded, excludedFolderIds: event.mailExcludedFolderIds }) === 'none') continue
     await enqueueQueueJob(prisma, {
       topic: TRIGGER_EVENT_DISPATCH_TOPIC,

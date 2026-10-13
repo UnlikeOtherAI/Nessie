@@ -47,8 +47,14 @@ runDatabaseTest('Spam cannot wake an assistant and moving an admitted arrival to
       defaultAction: 'none', folderActions: {}, routingTriggerIds: {},
     } } },
   } })
+  assert.equal(await revalidateMailArrivalRun(fixture.prisma, continued), 'admitted',
+    'No action leaves a separately authored notification trigger intact')
+  await fixture.prisma.agentTrigger.update({ where: { id: own.trigger.id }, data: { config: {
+    ...own.config, mailboxRouting: { accountId: fixture.connection.id, source: 'provider', teamId: fixture.team.id },
+  } } })
   assert.equal(await revalidateMailArrivalRun(fixture.prisma, continued), 'cancelled',
-    'a current No action setting fences an already queued continuation')
+    'a deselected dedicated generic reader cannot borrow notification authority')
+  await fixture.prisma.agentTrigger.update({ where: { id: own.trigger.id }, data: { config: own.config } })
   await fixture.prisma.commsConnection.update({ where: { id: fixture.connection.id },
     data: { mailAutomationSettings: {} } })
   await fixture.prisma.agentTrigger.update({ where: { id: own.trigger.id }, data: { enabled: false } })
