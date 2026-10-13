@@ -198,6 +198,7 @@ export const runEmailSendTool = async (
       mailboxId: mailbox.id,
       organizationId: context.channel.organizationId,
       runId: context.run.id,
+      uoaIdentity: context.actorContext.actionContext.uoaIdentity,
       // The tool call's own identity: a replayed run re-issues this same call,
       // and the write is keyed on it so the replay adopts the queued row rather
       // than minting a second message.

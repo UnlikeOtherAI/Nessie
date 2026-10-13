@@ -3,7 +3,7 @@ import test from 'node:test'
 import { randomUUID } from 'node:crypto'
 import { readFile } from 'node:fs/promises'
 import { PrismaClient } from '@prisma/client'
-import { canReadAgentMailbox } from '@nessie/runtime'
+import { canReadAgentMailbox, resolveDisclosureViewer, viewerSatisfiesBasis } from '@nessie/runtime'
 import { buildViewerThreadWhere } from '../src/agent-conversation-access.js'
 import { buildDisclosureReadableThreadWhere } from '../src/agent-record.js'
 import { createAgentMailbox, loadAgentMailbox, updateAgentMailbox, retireAgentMailbox,
@@ -165,9 +165,23 @@ dbTest('ordinary entitled nonmembers can read a private mailbox operations room 
       ...buildViewerThreadWhere(users[1].id, org.id, team.id) } }), 1)
     assert.equal(await prisma.thread.count({ where: { id: operations.id,
       ...buildDisclosureReadableThreadWhere({ userId: users[1].id, organizationId: org.id, teamId: team.id }) } }), 1)
+    const conversation = await prisma.emailConversation.create({ data: {
+      organizationId: org.id, mailboxId: mailbox.id, subject: 'Mail source',
+      threadId: operations.id, lastMessageAt: new Date(),
+    } })
+    const basis = [{ scopeType: 'email', scopeId: mailbox.id },
+      { scopeType: 'email_conversation', scopeId: conversation.id },
+      { scopeType: 'channel', scopeId: mailbox.channelId }]
+    const reader = () => resolveDisclosureViewer(prisma, org.id, users[1].id, {
+      teamId: team.id, requiredScopes: basis,
+    })
+    assert.equal(viewerSatisfiesBasis(basis, await reader()), true,
+      'an entitled nonmember can read operations reports based on their mailbox')
     await prisma.agentBinding.deleteMany({ where: { agentId: agent.id, channelId: room.id } })
     assert.equal(await prisma.thread.count({ where: { id: operations.id,
       ...buildViewerThreadWhere(users[1].id, org.id, team.id) } }), 0, 'loss of agent entitlement closes operations')
+    assert.equal(viewerSatisfiesBasis(basis, await reader()), false,
+      'loss of agent entitlement closes mail-derived message disclosure too')
   } finally {
     await prisma.agentMailbox.deleteMany({ where: { organizationId: org.id } })
     await prisma.organization.delete({ where: { id: org.id } })

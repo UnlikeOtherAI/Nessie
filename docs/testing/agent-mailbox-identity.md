@@ -61,3 +61,9 @@ Revoking receipt or sending, and retiring a mailbox, cancels its queued sends
 inside the same row-locked transaction. Re-enabling the capability never revives
 those rows; earlier autonomous decisions also require their current consent
 receipt at submission. An in-flight ambiguous delivery remains non-retryable.
+
+Mail-derived message disclosure resolves only the email, conversation and
+operations-channel scopes required by the current material. Those scopes use
+the same selected-team mailbox audience after fresh membership resolution; an
+ordinary entitled reader need not be an operations-channel member. Revoked
+agent visibility removes these scopes immediately.
