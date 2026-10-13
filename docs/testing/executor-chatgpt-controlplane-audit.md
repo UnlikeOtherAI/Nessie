@@ -1,0 +1,30 @@
+# Personal ChatGPT control-plane consumer audit
+
+Status: implementation in progress; no production activation. This ledger names
+each disclosure/accounting boundary and its required disposition. A completed
+row needs focused deployment-client spies or signed transport evidence.
+
+| Consumer | Required disposition | Evidence/status |
+| --- | --- | --- |
+| Model listing, prepare, Save | Private custom or sole-reader builtin overlay; fresh selected-team membership and exact source pins | Pending consumer implementation |
+| Resource attachment | Separate profile/generation/consent capacity; physical/Desktop remains weights-only | Source contract implemented; signed fixture pending |
+| Main/resumed model | Immutable run first, live authority each call, OpenAI cloud policy, no paid fallback | Pending |
+| Root admission | Unbounded ordinary output reservation; persist original root invocation before dispatch | Pending |
+| Receipt result/termination | Original signed attempt scope only; no epoch readmission/provider replay | Runtime auth and settlement pending |
+| Stop/Pause/interruption | Accepted provider request retains unknown; terminal usage settles original reservation only | Pending |
+| Billing/invocation attribution | Structural personal_plan, zero Nessie fee; no ledger/subscription fallback | Pending |
+| Conversation title | Omit optional deployment call before loading/sending private input | Pending |
+| One-on-one turn judge | Preserve structural reply/card routing; omit optional judge before window loading | Pending |
+| Memory extraction/capture/search | Inherit admitted source or omit optional calls before private inputs; essential capabilities refuse actionably | Pending |
+| Memory consolidation/embeddings/portrait | Source provenance and explicit admission; no raw deployment utility client | Pending |
+| PA provisioning/agent config | Same pinned utility boundary or actionable unsupported capability | Pending |
+| Reviews/notes/compaction | Source/provenance/cap admission; essential compaction refuses if unsupported | Pending |
+| Mandatory safety review | Human approval remains mandatory when reviewer unavailable | Pending |
+| Delegation/handoff/subtasks | Exact pinned source and owner-origin root; shared-origin work excluded | Pending |
+| Background/continuation | Revalidate durable owner authorization and local consent; no implicit adoption | Pending |
+| Legacy ownerless physical recovery | Independent typed inventory with launch barrier; preserve uncertain slots | Runtime producer pending; remains blocked |
+
+Portable checks run centrally on Maxis through focused Turbo tasks with an
+exclusive migrated database. No live provider calls or personal allowance is
+spent by fixtures. Static source contracts are not evidence of a running trusted
+producer, a successful socket flow or safe activation.

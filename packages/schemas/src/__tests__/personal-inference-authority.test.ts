@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict'
+import { WorkerModelSnapshotSchema } from '../generic-workers.js'
 import { test } from 'node:test'
 import { LocalInferenceAttemptRequestSchema, ObservedLocalModelSchema } from '../local-agent-inference.js'
 import {
-  isExecutorLocalWeightsSource, personalInferenceAuthorityDecision,
+  isExecutorLocalWeightsSource, personalInferenceAuthorityDecision, sameExecutorInferenceSource,
   type PersonalInferenceAuthority, type PersonalInferencePrincipal,
 } from '../personal-inference-authority.js'
 
@@ -95,4 +96,38 @@ test('cloud attempts retain signed private authority and provider capacities wit
     numCtx: 8192, maxOutputTokens: 1024 }).success, true)
   assert.equal(LocalInferenceAttemptRequestSchema.safeParse({ ...request, numCtx: 8192, maxOutputTokens: 1024,
     reasoningEffort: 'max' }).success, false)
+})
+
+
+test('source equality keeps physical capacity separate from every cloud generation', () => {
+  const source = { kind: 'chatgpt' as const, processing: 'openai_cloud' as const,
+    billingSource: 'personal_plan' as const, profileId: '00000000-0000-4000-8000-000000000001',
+    accountGeneration: 2, consentRevision: 3 }
+  assert.equal(sameExecutorInferenceSource(undefined, { kind: 'local_weights' }), true)
+  assert.equal(sameExecutorInferenceSource(source, undefined), false)
+  assert.equal(sameExecutorInferenceSource(source, { ...source }), true)
+  for (const other of [{ ...source, accountGeneration: 3 }, { ...source, consentRevision: 4 },
+    { ...source, profileId: '00000000-0000-4000-8000-000000000002' }]) {
+    assert.equal(sameExecutorInferenceSource(source, other), false)
+  }
+})
+
+
+test('personal worker assignment cannot shed authority or change a duplicated transport pin', () => {
+  const pin = { version: 1, inferenceSource: { kind: 'chatgpt', processing: 'openai_cloud',
+    billingSource: 'personal_plan', profileId: '00000000-0000-4000-8000-000000000001',
+    accountGeneration: 2, consentRevision: 3 }, personalAuthority: authority,
+  provider: 'executor/chatgpt', modelName: 'chatgpt:gpt-6.1-sol', providerModelId: 'gpt-6.1-sol',
+  modelDigest: 'a'.repeat(64), bindingId: '00000000-0000-4000-8000-000000000002', bindingRevision: 1,
+  hostId: '00000000-0000-4000-8000-000000000003', hostEpoch: 1,
+  contextWindowTokens: 1_050_000, naturalMaxOutputTokens: 128_000 }
+  const model = { version: 1, lane: 'local', provider: pin.provider, model: pin.modelName, effort: 'high',
+    personalInference: pin, localBindingId: pin.bindingId, localBindingRevision: pin.bindingRevision,
+    localHostId: pin.hostId, localHostEpoch: pin.hostEpoch, localManifestDigest: pin.modelDigest,
+    localContextWindowTokens: pin.contextWindowTokens }
+  assert.equal(WorkerModelSnapshotSchema.safeParse(JSON.parse(JSON.stringify(model))).success, true)
+  for (const override of [{ personalInference: undefined }, { localHostEpoch: 2 },
+    { provider: 'local/ollama' }, { model: 'changed' }, { lane: 'cloud' }]) {
+    assert.equal(WorkerModelSnapshotSchema.safeParse({ ...model, ...override }).success, false)
+  }
 })
