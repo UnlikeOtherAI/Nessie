@@ -8,7 +8,8 @@ import { createInterface } from 'node:readline'
 import { fileURLToPath } from 'node:url'
 import { test } from 'node:test'
 
-import { acquirePersonalAdmissionLock, type AdmissionProcessInspector } from '../src/personal-admission-lock.js'
+import { acquirePersonalAdmissionLock, acquireOwnerStateLock, acquirePhysicalInferenceStateLock,
+  type AdmissionProcessInspector } from '../src/personal-admission-lock.js'
 import { ensureOwnerOnlyStateDirectory, secureOwnerOnlyStateFile } from '../src/state-security.js'
 import { verifyInferenceTestState } from './fixtures/local-inference-security.js'
 
@@ -90,3 +91,52 @@ for (const boundary of ['before', 'after']) {
     } finally { child.kill(); await done; await clean() }
   })
 }
+
+
+test('historical raw PID recovery is physical-only and requires positive kernel absence', async () => {
+  const { directory, clean } = await fixture()
+  try {
+    const path = join(directory, 'mutation.lock')
+    await writeFile(path, '999999\n', { mode: 0o600 })
+    await secureOwnerOnlyStateFile(path, security)
+    for (const processes of [inspector('11', true), inspector(undefined, true), inspector('11', false)]) {
+      await assert.rejects(acquirePhysicalInferenceStateLock(directory, { security, processes }), /admission_busy/u)
+      assert.equal(await readFile(path, 'utf8'), '999999\n')
+    }
+    await assert.rejects(acquireOwnerStateLock(directory, 'mutation.lock', {
+      security, processes: inspector(),
+    }), /admission_invalid/u)
+    await (await acquirePhysicalInferenceStateLock(directory, { security, processes: inspector() })).release()
+  } finally { await clean() }
+})
+
+for (const bytes of ['', 'null', '[]', '1.5', '-1', '2147483648',
+  '{"legacy":"physical_pid","pid":999999,"token":"forged"}']) {
+  test(`physical recovery refuses malformed or ownerless claim ${JSON.stringify(bytes)}`, async () => {
+    const { directory, clean } = await fixture()
+    try {
+      await writeFile(join(directory, 'mutation.lock'), bytes, { mode: 0o600 })
+      await secureOwnerOnlyStateFile(join(directory, 'mutation.lock'), security)
+      await assert.rejects(acquirePhysicalInferenceStateLock(directory, {
+        security, processes: inspector(),
+      }), /admission_invalid/u)
+      assert.equal(await readFile(join(directory, 'mutation.lock'), 'utf8'), bytes)
+    } finally { await clean() }
+  })
+}
+
+test('legacy recovery preserves changed bytes during generation-locked reinspection', async () => {
+  const { directory, clean } = await fixture()
+  try {
+    const path = join(directory, 'mutation.lock')
+    await writeFile(path, '999999', { mode: 0o600 })
+    await secureOwnerOnlyStateFile(path, security)
+    let nextPid = 999998
+    await assert.rejects(acquirePhysicalInferenceStateLock(directory, {
+      security, processes: inspector(), afterRecoveryPublish: async () => {
+        await writeFile(path, String(nextPid--), { mode: 0o600 })
+      },
+    }), /admission_busy/u)
+    assert.equal(await readFile(path, 'utf8'), '999996')
+  } finally { await clean() }
+})

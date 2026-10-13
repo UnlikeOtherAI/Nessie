@@ -1,3 +1,4 @@
+import type { NessieConfig } from '@nessie/config'
 import type { AgentContextStrategy } from '@nessie/schemas'
 
 import { randomUUID } from 'node:crypto'
@@ -98,6 +99,7 @@ export const updateAgentRecord = async (
   agentId: string,
   actor: AgentEditActor,
   input: UpdateAgentRecordInput,
+  personalInferenceConfig?: NessieConfig,
 ): Promise<AgentRecord | null> => {
   const entitlements = await resolveLiveEntitlements(prisma, {
     organizationId: actor.organizationId,
@@ -214,7 +216,7 @@ export const updateAgentRecord = async (
           input.toolPolicy,
         )
 
-    let localBinding: { id: string; modelName: string } | null = null
+    let localBinding: { id: string; modelName: string; provider: 'local/ollama' | 'executor/chatgpt' } | null = null
     if (transfersLocalInferenceOwnership && input.localInferenceBindingId !== undefined) {
       throw new AgentManagementError(
         AGENT_MANAGEMENT_ERROR_CODES.LOCAL_BINDING_CONFLICT,
@@ -233,7 +235,7 @@ export const updateAgentRecord = async (
         agent: existing,
         bindingId: input.localInferenceBindingId,
         organizationId: input.organizationId,
-        scopeUserId: '',
+        scopeUserId: '', teamId: existing.teamId, config: personalInferenceConfig,
       })
     }
 
@@ -303,7 +305,7 @@ export const updateAgentRecord = async (
           : input.ownerUserId === undefined
             ? existing.ownerUserId
             : input.ownerUserId,
-        provider: localBinding ? 'local/ollama' : (transfersOwnership ? null : input.provider ?? existing.provider),
+        provider: localBinding ? localBinding.provider : (transfersOwnership ? null : input.provider ?? existing.provider),
         role: input.role ?? existing.role,
         contextStrategy: existing.systemManaged ? 'standard' : input.contextStrategy ?? existing.contextStrategy,
         runLimits: runLimitsWriteValue(input.runLimits),

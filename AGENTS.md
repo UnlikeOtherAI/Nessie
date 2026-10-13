@@ -247,6 +247,8 @@ Explicit goal ownership, root technical admission and criterion-linked completio
 
 ## Verification
 
+- Personal ChatGPT source pins, original-reservation receipt settlement and every auxiliary disclosure consumer follow [the control-plane audit](docs/testing/executor-chatgpt-controlplane-audit.md); incomplete rows block activation.
+
 - Executor ChatGPT public SIWC wire and capacity fixtures use `test:chatgpt-backend` through Turbo; see [backend verification](docs/testing/executor-chatgpt-backend.md).
 
 - **UI tests must never run in CI.** This includes React component-rendering

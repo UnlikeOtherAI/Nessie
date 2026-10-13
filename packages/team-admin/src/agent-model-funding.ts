@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto'
 import { suspendStandingPoliciesForAgentChangeInTransaction } from '@nessie/executor-manage'
 import { acquireAgentToolPolicyLock } from './agent-tool-policy-core.js'
 import type { PrismaClient } from '@prisma/client'
-import type { ModelConfig } from '@nessie/config'
+import type { ModelConfig, NessieConfig } from '@nessie/config'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import { resolveLiveEntitlementDecision } from '@nessie/runtime'
 import { selectedTeamIdOf } from '@nessie/db'
@@ -32,6 +32,7 @@ export const assignAgentModelFunding = async (prisma: PrismaClient, input: {
   expectedVersion: string | null
   selection: { subscriptionId?: string; localInferenceBindingId?: string; provider: string; model: string } | null
   config: Pick<ModelConfig, 'apiKey' | 'baseUrl'>
+  personalInferenceConfig?: NessieConfig
   ledgerPublicUrl?: string
   requestHeaders?: Record<string, string>
   subscriptionSecrets?: SubscriptionSecretStore | null
@@ -48,7 +49,8 @@ export const assignAgentModelFunding = async (prisma: PrismaClient, input: {
   if (live.status !== 'allowed') throw refused('Your current membership could not be verified.')
   const localBindingId = input.selection?.localInferenceBindingId ?? null
   const localSelection = localBindingId ? input.selection : null
-  if (localSelection && (localSelection.subscriptionId || localSelection.provider !== LOCAL_PROVIDER)) {
+  if (localSelection && (localSelection.subscriptionId
+    || ![LOCAL_PROVIDER, 'executor/chatgpt'].includes(localSelection.provider))) {
     throw refused('A model on your computer runs on its own approval, not on an AI plan.')
   }
   const ledgerSelection = input.selection && !input.selection.subscriptionId && !localSelection
@@ -124,10 +126,13 @@ export const assignAgentModelFunding = async (prisma: PrismaClient, input: {
         actor: { organizationId, userId: supplierUserId,
           ...(input.actor.actionContext.uoaIdentity ? { uoaIdentity: input.actor.actionContext.uoaIdentity } : {}) },
         agent, bindingId: localBindingId, organizationId,
-        scopeUserId: supplierUserId, teamId: input.teamId,
+        scopeUserId: supplierUserId, teamId: input.teamId, config: input.personalInferenceConfig,
       })
+      if (binding.provider !== localSelection.provider || binding.modelName !== localSelection.model) {
+        throw refused('The prepared inference source or model changed before Save.')
+      }
       const data = { ...key, subscriptionId: null, localInferenceBindingId: binding.id, supplierUserId,
-        provider: LOCAL_PROVIDER, model: binding.modelName, version }
+        provider: binding.provider, model: binding.modelName, version }
       await tx.modelSubscriptionAgentGrant.upsert({
         where: { organizationId_agentId_scopeUserId: key }, create: data, update: data,
       })

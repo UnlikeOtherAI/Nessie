@@ -1,9 +1,12 @@
 import type { PrismaClient } from '@prisma/client'
+import type { NessieConfig } from '@nessie/config'
+import { resolvePersonalInferenceHostPrincipal, personalInferenceCloudPolicyAllows } from '@nessie/team-admin'
 import {
   resolveLiveEntitlementDecision,
   resolveScopedSetting,
 } from '@nessie/runtime'
-import { isExecutorLocalWeightsSource, localInferenceOwnerUserId, ObservedLocalModelSchema } from '@nessie/schemas'
+import { isExecutorLocalWeightsSource, localInferenceOwnerUserId, ObservedLocalModelSchema,
+  type PersonalInferencePrincipal } from '@nessie/schemas'
 import { LOCAL_INFERENCE_ENABLED_SETTING_KEY } from '@nessie/runtime'
 
 export class LocalInferenceBindingError extends Error {
@@ -46,13 +49,15 @@ const selectedObservedModel = (
   modelName: string,
   manifestDigest: string,
   now: Date,
+  profileId: string | null = null,
 ) => {
   if (!freshInventory(inventoryObservedAt, now)) return null
   const parsed = ObservedLocalModelSchema.array().safeParse(inventory)
   if (!parsed.success) return null
   return parsed.data.find((model) =>
     model.name === modelName
-    && isExecutorLocalWeightsSource(model)
+    && (profileId ? model.inferenceSource?.kind === 'chatgpt' && model.inferenceSource.profileId === profileId
+      : isExecutorLocalWeightsSource(model))
     && model.manifestDigest === manifestDigest
     && model.remoteHost === null
     && model.remoteModel === null
@@ -71,6 +76,7 @@ export const prepareLocalInferenceBinding = async (
   prisma: PrismaClient,
   input: {
     agentId: string
+    config?: NessieConfig
     editorUoaIdentity?: { subject: string; tokenVersion: number | null }
     editorUserId: string
     manifestDigest: string
@@ -86,13 +92,14 @@ export const prepareLocalInferenceBinding = async (
     const [agent, host, editor] = await Promise.all([
       tx.agent.findFirst({
         where: { id: input.agentId, organizationId: input.organizationId, deletedAt: null },
-        select: { id: true, ownerUserId: true, systemManaged: true, teamId: true, updatedAt: true },
+        select: { id: true, ownerUserId: true, systemManaged: true, teamId: true, updatedAt: true, visibility: true },
       }),
       tx.localInferenceHost.findFirst({
         where: { id: input.hostId, organizationId: input.organizationId, revokedAt: null },
         select: {
           authorizationRevision: true, connectionEpoch: true, custodianUserId: true,
           id: true, inventory: true, inventoryObservedAt: true, pausedAt: true,
+          role: true, personalProfileId: true, personalTeamId: true,
         },
       }),
       tx.user.findUnique({
@@ -149,6 +156,23 @@ export const prepareLocalInferenceBinding = async (
       throw new LocalInferenceBindingError('OWNER_CUSTODIAN_MISMATCH',
         'Only the owner of this computer can choose a model on it, for their own agent.')
     }
+    let personalPrincipal: PersonalInferencePrincipal | undefined
+    if (host.role === 'chatgpt') {
+      if (!input.config || !input.selectedTeamId || host.personalTeamId !== input.selectedTeamId
+        || !host.personalProfileId || (!agent.systemManaged
+          && (agent.visibility !== 'private' || agent.teamId !== input.selectedTeamId))) {
+        throw new LocalInferenceBindingError('PRIVATE_OWNER_ONLY',
+          'ChatGPT is available only to your private agent in the selected team.')
+      }
+      try {
+        personalPrincipal = await resolvePersonalInferenceHostPrincipal(tx, { config: input.config,
+          hostId: host.id, organizationId: input.organizationId, teamId: input.selectedTeamId,
+          ownerUserId: editor.id })
+      } catch {
+        throw new LocalInferenceBindingError('ENTITLEMENT_UNAVAILABLE',
+          'Your ChatGPT connection or selected-team membership cannot be verified.')
+      }
+    }
     if (host.pausedAt) throw new LocalInferenceBindingError('HOST_PAUSED', 'This local host is paused.')
     const resolved = await resolveScopedSetting<boolean>(tx, {
       organizationId: input.organizationId,
@@ -175,19 +199,29 @@ export const prepareLocalInferenceBinding = async (
       input.modelName,
       input.manifestDigest,
       new Date(),
+      host.role === 'chatgpt' ? host.personalProfileId : null,
     )
     if (!model) {
       throw new LocalInferenceBindingError('MODEL_NOT_LOCAL',
         'That model is not currently verified as local on the selected computer.')
     }
+    if (model.inferenceSource?.kind === 'chatgpt' && (!input.selectedTeamId || !model.providerModelId
+      || !await personalInferenceCloudPolicyAllows(tx, { organizationId: input.organizationId,
+        teamId: input.selectedTeamId, modelName: model.name, providerModelId: model.providerModelId }))) {
+      throw new LocalInferenceBindingError('CLOUD_POLICY_DENIED', 'OpenAI cloud processing is not allowed for this team.')
+    }
     const version = await policyVersion(tx, input.organizationId)
     const binding = await tx.agentLocalInferenceBinding.create({
       data: {
+        ...(model.inferenceSource?.kind === 'chatgpt' && personalPrincipal ? {
+          inferenceSource: model.inferenceSource, personalPrincipal,
+        } : {}),
         agentEditRevision: agent.updatedAt,
         agentId: agent.id,
         capabilitySnapshot: {
           capabilities: model.capabilities,
           reportedAt: model.reportedAt,
+          ...(model.providerModelId ? { providerModelId: model.providerModelId } : {}),
           ...(model.maxOutputTokens ? { maxOutputTokens: model.maxOutputTokens } : {}),
           ...(model.identitySource ? { identitySource: model.identitySource, modelRevision: model.modelRevision } : {}),
         },
@@ -196,7 +230,8 @@ export const prepareLocalInferenceBinding = async (
         hostId: host.id,
         manifestDigest: model.manifestDigest,
         modelName: model.name,
-        numCtx: model.identitySource === 'owner_configuration'
+        numCtx: model.inferenceSource?.kind === 'chatgpt' ? model.numCtxCap!
+          : model.identitySource === 'owner_configuration'
           ? model.numCtxCap ?? 8_192 : Math.min(8_192, model.numCtxCap ?? 8_192),
         organizationId: input.organizationId,
         preparedEditorTokenVersion: editor.tokenVersion,
