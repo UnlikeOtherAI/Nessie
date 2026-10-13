@@ -2,10 +2,12 @@ import type { Pool } from 'pg'
 import { QUEUE_NOTIFY_CHANNEL } from '@nessie/db'
 
 import {
+  legacyNackArguments,
   LOCK_EXPIRED_AT_MAX_ATTEMPTS_REASON,
   type QueueHandler,
   type QueueJob,
   type QueueJobClaim,
+  type QueueNackDisposition,
   type QueueProvider,
   type QueueSubscribeOptions,
   type QueueSubscription,
@@ -108,11 +110,18 @@ export class PgQueueProvider implements QueueProvider {
   // A nack that puts the job back to `pending` announces its topic in the same
   // statement, so another process claims a job a drain released at once, and a
   // delayed retry re-arms every subscriber's due timer.
+  //
+  // A typed disposition is applied through its legacy equivalent
+  // (`legacyNackArguments`) until the queue gives `release` and `defer` their
+  // own semantics.
   async nack(
     claim: QueueJobClaim,
-    reason?: string,
-    options: { retryAfterMs?: number } = {},
+    disposition?: string | QueueNackDisposition,
+    legacyOptions: { retryAfterMs?: number } = {},
   ): Promise<boolean> {
+    const { options, reason } = typeof disposition === 'object'
+      ? legacyNackArguments(disposition)
+      : { options: legacyOptions, reason: disposition }
     const retryAfterMs = Math.max(0, Math.trunc(options.retryAfterMs ?? 0))
     const result = await this.pool.query(
       `

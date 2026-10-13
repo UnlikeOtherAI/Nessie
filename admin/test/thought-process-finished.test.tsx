@@ -198,3 +198,18 @@ test('a record the viewer may not read says so, and nothing else', async () => {
     await view.unmount()
   }
 })
+
+test('a fresh dialog reads the sent receipt without offering another send', async () => {
+  const view = await mount(async () => ({
+    ...LOG, steeringInputs: [{ ...dropped, sentMessageId: READ_MESSAGE, sentToChatAt: T }],
+  }))
+  try {
+    const dialog = view.dialog()
+    assert.ok(dialog)
+    assert.equal(dialog.querySelector('[data-testid="thought-steer-sent"]')?.textContent?.trim(), 'Sent to the chat')
+    assert.equal(dialog.querySelector('[data-testid="thought-steer-send-to-chat"]'), null)
+    assert.deepEqual(view.calls.posts, [], 'reading a receipt never sends a message')
+  } finally {
+    await view.unmount()
+  }
+})

@@ -8,6 +8,7 @@ import { LocalBackProvider } from '../../src/navigation/LocalBackContext'
 import { useTrackLocationKey } from '../../src/navigation/redirect'
 import { AuthSessionContext, type AuthSessionContextValue } from '../../src/providers/auth-session-context'
 import { ToastProvider } from '../../src/providers/ToastProvider'
+import { AgentIdentityProvider } from '../../src/providers/AgentIdentityProvider'
 import '../../src/styles.css'
 import { CASES, ME } from './fixture-data'
 import { Conversation } from './fixture-conversation'
@@ -70,7 +71,7 @@ createRoot(root).render(
   <AuthSessionContext.Provider value={session}>
     <QueryClientProvider client={queries}>
       <ApiClientProvider client={createApiClient({ baseUrl: '', token: TOKEN })}>
-        <RouterProvider router={router} />
+        <AgentIdentityProvider><RouterProvider router={router} /></AgentIdentityProvider>
       </ApiClientProvider>
     </QueryClientProvider>
   </AuthSessionContext.Provider>,
