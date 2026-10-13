@@ -197,6 +197,8 @@ Creating a record keeps schema administration on the directory's dropdown.
 Stage keys stay stable through renames. Removing an option archives it in
 DeepCRM or hides it in HubSpot; existing record values remain intact. Other
 provider option metadata and previously archived options are preserved.
+HubSpot's option permission is independent of its protected property definition;
+lifecycle writes send only options, and presentation-only changes need no CRM write.
 At least one stage remains and the lifecycle reader supports at most 30.
 Names and record assignments live only in the CRM. Nessie's existing
 `profileModel.optionStyles` stores only product presentation keyed by object,

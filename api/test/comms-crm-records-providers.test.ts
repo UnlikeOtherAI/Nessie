@@ -267,7 +267,7 @@ const property = (name: string, type = 'string', extra: Record<string, unknown> 
   hubspotDefined: false,
   ...extra,
 })
-const hubspot = (kind: 'contacts' | 'businesses') => {
+const hubspot = (kind: 'contacts' | 'businesses', lifecycleOptionsReadOnly = false) => {
   const calls: Array<{ url: string; method: string; body: Record<string, unknown> }> = []
   const provider = createHubSpotRecordProvider({
     objectId: kind === 'contacts' ? '0-1' : '0-2',
@@ -301,6 +301,9 @@ const hubspot = (kind: 'contacts' | 'businesses') => {
                     ],
                   }),
                   property('computed', 'number', { modificationMetadata: { readOnlyValue: true } }),
+                  property('lifecyclestage', 'enumeration', { hubspotDefined: true, fieldType: 'select',
+                    modificationMetadata: { readOnlyDefinition: true, readOnlyOptions: lifecycleOptionsReadOnly },
+                    options: [{ value: 'lead', label: 'Lead', displayOrder: 0 }] }),
                 ],
               }
             : object
@@ -351,6 +354,24 @@ test('HubSpot null clears just the changed property; multi-value presentations u
   await provider.defineField({ ...field, type: 'text', multiple: true })
   assert.equal(calls.at(-1)?.body.type, 'string')
   assert.equal(calls.at(-1)?.body.fieldType, 'text')
+})
+
+test('HubSpot lifecycle choices use option permission and never rewrite the protected definition', async () => {
+  const { provider, calls } = hubspot('contacts')
+  const current = await provider.schema()
+  assert.equal(current.fields.find((item) => item.key === 'lifecyclestage')?.config?.optionsEditable, true)
+  const next = { ...field, key: 'lifecyclestage', options: [
+    { value: 'lead', label: 'Qualified', icon: 'star' as const, color: '#123456' },
+  ] }
+  await provider.updateField(next)
+  assert.deepEqual(calls.at(-1)?.body, { options: [
+    { value: 'lead', label: 'Qualified', displayOrder: 0, hidden: false },
+  ] })
+  const writes = calls.length
+  await provider.updateField(next, false)
+  assert.equal(calls.length, writes, 'Presentation-only changes must not mutate the CRM property')
+  const readOnly = await hubspot('contacts', true).provider.schema()
+  assert.equal(readOnly.fields.find((item) => item.key === 'lifecyclestage')?.config?.optionsEditable, false)
 })
 
 
