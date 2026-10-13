@@ -14,7 +14,7 @@ const read = (key: string | null): string[] => {
 
 /** A browser preference, isolated by server, reader, organisation and selected team. */
 export const useMailboxOrder = () => {
-  const context = useSyncExternalStore(subscribeTeamContent, readTeamContentContext)
+  const context = useSyncExternalStore(subscribeTeamContent, readTeamContentContext, readTeamContentContext)
   const key = scopedContentStorageKey(MAILBOX_ORDER_STORAGE_KEY, context)
   const [held, setHeld] = useState(() => ({ ids: read(key), key }))
   useEffect(() => {
