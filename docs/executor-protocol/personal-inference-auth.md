@@ -89,3 +89,44 @@ schemas. OAuth fixtures generate signed test ID tokens and make no real provider
 request. Database migration/delegation races, real native custody, active-fetch
 fencing and end-to-end account lifecycle evidence remain pending. No live OAuth
 or personal quota smoke has been performed by these fixtures.
+
+
+## Native state mutation boundary
+
+`createPersonalStateMutation()` is the shared credential/outbox state adapter.
+Its contract is `mutate(path, {operation:'replace',bytes,expectedDigest|null})`
+or `mutate(path, {operation:'delete',expectedDigest})`, `ensureDirectory(path)`
+and `barrier(directory)`. The expected digest is SHA-256 of the complete prior
+bytes; null explicitly means absence. A conflicting state is never overwritten.
+Failure/timeout is not proof that a mutation did not occur: callers must retain
+their fence and reconcile actual state. No secret bytes enter arguments, helper
+responses or logs.
+
+Windows uses the packaged native helper, whose personal-state commands require
+its pinned release signature without a development-build exemption. The helper
+resolves `GetUserProfileDirectoryW` from its process token, refuses elevated and
+service identities, and accepts only that profile's `.nessie/personal-inference`
+subtree. It checks reparse points and hard links, verifies owner-only DACLs and
+holds ancestor directory handles without delete sharing. A kernel `LockFileEx`
+serializes mutations and barriers within each directory; process death releases
+the lock automatically. New bytes are written privately and flushed through a
+writable file handle before same-directory `MoveFileExW` replacement with
+`MOVEFILE_WRITE_THROUGH`. Deletion removes bytes rather than moving them to a
+tombstone. A later locked barrier removes abandoned drafts and reads/validates
+the committed namespace, including absence. This supplies **process-crash**
+publication and cleanup evidence. It does not claim directory fsync, privileged
+volume flush, or a tested physical power-loss guarantee. The relevant supported
+primitives are [MoveFileExW](https://learn.microsoft.com/en-us/windows/win32/api/winbase/nf-winbase-movefileexw),
+[FlushFileBuffers](https://learn.microsoft.com/en-us/windows/win32/api/fileapi/nf-fileapi-flushfilebuffers)
+and [LockFileEx](https://learn.microsoft.com/en-us/windows/win32/api/fileapi/nf-fileapi-lockfileex).
+
+POSIX uses a recoverable process-generation claim, file sync and directory sync
+under the same directory mutation barrier. Both platforms remain scoped to the
+user's protected tree; this adapter does not replace the mandatory runtime
+inventory or service-wide execution barrier and cannot itself enable sign-in.
+
+Native tests exercise actual filesystem CAS conflicts, concurrent writers,
+replacement/deletion and abandoned-draft cleanup. Those primitives can be tested
+in an isolated temporary namespace without allowing an unsigned helper to
+activate production OAuth. Interactive non-elevated release provenance and the
+service-wide barrier require separate platform evidence before activation.
