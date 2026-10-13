@@ -67,3 +67,5 @@ borrowing a project from the session.
 Ordinary admin navigation applies the shared `isProjectOwnedChannelRecord` type boundary before building project branches, starred channel links, search links, or channel mentions. Clients activity records stay on the account-owned doorway even when stale local records retain an old project binding.
 
 App access from an agent bound only to a Clients room can reach the owning team installation; it implies no project installation.
+
+Message indexing and delegated disclosure carry the room’s absent project as absent ownership, retaining all consumed project restrictions. Project-only document reviews and operator calls require a real project before writing work.
