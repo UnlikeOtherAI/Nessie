@@ -63,7 +63,10 @@ databaseTest('Clients retains its room and work without a project, with an entit
     const viewer = { organizationId: f.org.id, teamId: f.teamA.id, userId: f.me.id, isOrganizationAdmin: true }
     assert.equal((await listChannelsForUser(f.prisma, f.me.id, f.org.id, { selectedTeamId: f.teamA.id }, false, viewer))
       .some((item) => item.id === room.id), false)
-    assert.equal(await readChannelForViewer(f.prisma, viewer, room.id), null)
+    const roomRead = await readChannelForViewer(f.prisma, viewer, room.id)
+    assert.equal(roomRead?.access, 'full', 'the owning Clients audience reads without an ordinary Join')
+    assert.equal(roomRead?.access === 'full' && roomRead.channel.viewerCanPost, false,
+      'stale membership grants no permission to steer the responder')
     assert.deepEqual(await searchChannelsForViewer(f.prisma, viewer, { query: 'agent activity' }), [])
     assert.equal(await f.prisma.thread.count({ where: { id: thread.id, ...buildAccessibleThreadWhere({ ...viewer,
       includeAllOrgChannels: true }) } }), 0)
@@ -104,8 +107,7 @@ databaseTest('a UOA-bound Clients room requires current roles, never retained lo
     actor.actionContext.uoaTeamRoles = roles
     assert.ok(await loadCommsAccountActivity(f.prisma, actor, f.emailA.id))
     assert.ok(await findThreadForUser(f.prisma, thread.id, f.me.id, f.org.id, f.teamA.id, undefined, roles))
-    assert.equal(await findThreadForUser(f.prisma, thread.id, f.me.id, f.org.id, f.teamB.id,
-      { uoaTeamRoles: roles }), null)
+    assert.equal(await findThreadForUser(f.prisma, thread.id, f.me.id, f.org.id, f.teamB.id, undefined, roles), null)
     actor.actionContext.uoaTeamRoles = {}
     assert.equal(await loadCommsAccountActivity(f.prisma, actor, f.emailA.id), null)
   })
