@@ -51,6 +51,7 @@ export type QueueOutboundInput = {
   runId?: string | null
   sendContext?: Prisma.InputJsonValue
   approvalId?: string | null
+  beforePrepare?: () => Promise<void>
   /** Platform admission hook; consumes an exact approval and source fence in the send transaction. */
   prepare?: (tx: Prisma.TransactionClient) => Promise<void>
   onQueued?: (tx: Prisma.TransactionClient,
@@ -131,6 +132,7 @@ export const queueOutboundEmail = async (
   if (!mailbox) throw new Error('Mailbox not found.')
   await assertMailboxExecutionAuthority(deps.prisma, mailbox)
   const fromName = await resolveMailboxDisplayName(deps.prisma, { ...mailbox, uoaIdentity: input.uoaIdentity })
+  await input.beforePrepare?.()
 
   const rfcMessageId = `${randomUUID()}@${deps.config.domain}`
 
