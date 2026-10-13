@@ -15,6 +15,8 @@ type MailboxWorkspaceProps = {
   conversationList: ReactNode
   /** The shell owns this decision; the workspace never reads breakpoints itself. */
   layout: NavigationLayout
+  /** Paging controls need room for a readable thread row on a phone. */
+  hasListPagination?: boolean
 }
 
 const LIST_WIDTH_KEY = 'nessie.mail.listWidth'
@@ -60,6 +62,7 @@ export const MailboxWorkspace = ({
   conversation,
   conversationList,
   layout,
+  hasListPagination = false,
 }: MailboxWorkspaceProps) => {
   const { t } = useTranslation('mailConnections')
   const allocation = useOptionalColumnFit(0)
@@ -77,7 +80,9 @@ export const MailboxWorkspace = ({
       className={[
         'grid min-h-0 min-w-0 flex-1 [&>:first-child]:border-[color:var(--sep)]',
         layout === 'single'
-          ? 'grid-rows-[minmax(11rem,2fr)_minmax(0,3fr)] [&>:first-child]:border-b'
+          ? hasListPagination
+            ? 'grid-rows-[minmax(11rem,1fr)_minmax(0,1fr)] [&>:first-child]:border-b'
+            : 'grid-rows-[minmax(11rem,2fr)_minmax(0,3fr)] [&>:first-child]:border-b'
           // The reader owns the majority of a split viewport. The navigation rail
           // leaves roughly 400px at the narrowest split layout, so an 8rem list
           // floor preserves a useful 240px+ reader there; on a wide screen the
