@@ -336,3 +336,9 @@ HTTPS result/termination receipts when current live transport fails. The Loop's
 `reconcileReceipts()` is available while stopped or paused and never claims or
 replays provider work. Native custody/producer composition remains a separate
 activation requirement; availability of the callbacks is not readiness proof.
+
+Explicit effort is a constraint even when the thinking display is disabled.
+The current verified ChatGPT model supports low, medium, high, xhigh and max.
+An explicit none is refused before inference credentials or provider POST; it
+must not disappear into an omitted effort and a provider default. An operational
+caller with no explicit effort remains distinct from a user selecting none.

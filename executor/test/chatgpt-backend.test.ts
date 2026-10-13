@@ -275,6 +275,17 @@ test('explicit effort survives disabled thinking display; invalid efforts refuse
   assert.equal(f.posts, 1)
 })
 
+test('explicit none is refused before inference access and never becomes the provider default', async () => {
+  const f = fixture()
+  const input = await f.input()
+  input.attempt.thinking = false
+  Object.assign(input.attempt, { reasoningEffort: 'none' })
+  await assert.rejects(async () => { for await (const event of f.backend.stream(input)) void event },
+    { code: 'chatgpt_unsupported_capability', outcome: 'not_sent' })
+  assert.deepEqual(f.acquisitions, ['discovery'])
+  assert.equal(f.posts, 0)
+})
+
 test('two serialized tool turns preserve encrypted reasoning and ordered phases', async () => {
   const f = fixture()
   const input = await f.input()
