@@ -33,7 +33,10 @@ const seedOrg = async (prisma: PrismaClient) => {
       teamId: team.id,
     },
   })
-  return { agentId: agent.id, organizationId: org.id, teamId: team.id }
+  const user = await prisma.user.create({ data: {
+    displayName: 'Mailbox owner', email: `${randomUUID()}@test.local`,
+  } })
+  return { agentId: agent.id, organizationId: org.id, teamId: team.id, userId: user.id }
 }
 
 const cleanup = async (prisma: PrismaClient, organizationId: string) => {
@@ -57,7 +60,7 @@ runDatabaseTest('claiming an address creates the mailbox, its channel and its th
     const localPart = `support-${randomUUID().slice(0, 8)}`
     const mailbox = await createAgentMailbox(prisma, {
       agentId: seed.agentId,
-      createdByUserId: randomUUID(),
+      createdByUserId: seed.userId,
       defaultDomain: 'Nessie.Works',
       localPart,
       organizationId: seed.organizationId,
@@ -97,7 +100,7 @@ runDatabaseTest('a second claim on the same agent is refused in words', async ()
   try {
     await createAgentMailbox(prisma, {
       agentId: seed.agentId,
-      createdByUserId: randomUUID(),
+      createdByUserId: seed.userId,
       defaultDomain: 'nessie.works',
       localPart: `first-${randomUUID().slice(0, 8)}`,
       organizationId: seed.organizationId,
@@ -107,7 +110,7 @@ runDatabaseTest('a second claim on the same agent is refused in words', async ()
     await assert.rejects(
       createAgentMailbox(prisma, {
         agentId: seed.agentId,
-        createdByUserId: randomUUID(),
+        createdByUserId: seed.userId,
         defaultDomain: 'nessie.works',
         localPart: `second-${randomUUID().slice(0, 8)}`,
         organizationId: seed.organizationId,
@@ -130,7 +133,7 @@ runDatabaseTest('a retired address stays claimed, so it cannot be taken again', 
     const localPart = `shared-${randomUUID().slice(0, 8)}`
     const mailbox = await createAgentMailbox(prisma, {
       agentId: first.agentId,
-      createdByUserId: randomUUID(),
+      createdByUserId: first.userId,
       defaultDomain: 'nessie.works',
       localPart,
       organizationId: first.organizationId,
@@ -150,7 +153,7 @@ runDatabaseTest('a retired address stays claimed, so it cannot be taken again', 
     await assert.rejects(
       createAgentMailbox(prisma, {
         agentId: second.agentId,
-        createdByUserId: randomUUID(),
+        createdByUserId: second.userId,
         defaultDomain: 'nessie.works',
         localPart,
         organizationId: second.organizationId,
@@ -172,7 +175,7 @@ runDatabaseTest('a reserved local part is refused before anything is written', a
     await assert.rejects(
       createAgentMailbox(prisma, {
         agentId: seed.agentId,
-        createdByUserId: randomUUID(),
+        createdByUserId: seed.userId,
         defaultDomain: 'nessie.works',
         localPart: 'postmaster',
         organizationId: seed.organizationId,

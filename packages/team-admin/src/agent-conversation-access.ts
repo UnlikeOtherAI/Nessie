@@ -1,5 +1,5 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
-import { buildAccessibleChannelWhere } from './agent-record.js'
+import { buildAccessibleThreadWhere } from './agent-record.js'
 
 /** Both base and transaction clients enforce the same conversation predicates. */
 export type PrismaLike = PrismaClient | Prisma.TransactionClient
@@ -22,9 +22,7 @@ export const buildViewerThreadWhere = (
   organizationId: string,
   /** The selected team: a thread follows its room into that room's team. */
   teamId: string,
-): Prisma.ThreadWhereInput => ({
-  channel: buildAccessibleChannelWhere({ organizationId, teamId, userId }),
-})
+): Prisma.ThreadWhereInput => buildAccessibleThreadWhere({ organizationId, teamId, userId })
 
 /**
  * The threads that belong in agent X's list for viewer V.

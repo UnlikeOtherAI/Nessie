@@ -1,6 +1,6 @@
 import { Readable } from 'node:stream'
 import { Prisma, type PrismaClient } from '@prisma/client'
-import type { AgentMailConfig, ParsedEmail, SesInboundReceipt } from '@nessie/agent-mail'
+import { inboundSpamReason, type AgentMailConfig, type ParsedEmail, type SesInboundReceipt } from '@nessie/agent-mail'
 import type { FileService } from '@nessie/runtime'
 
 /**
@@ -19,6 +19,12 @@ export type ResolvedMailbox = {
   agentId: string
   channelId: string
   address: string
+  teamId: string | null
+  principalUserId: string | null
+  enabled: boolean
+  canSend: boolean
+  inferenceOrigin?: Prisma.JsonValue | null
+  createdByUserId?: string | null
   sendPolicy: string
 }
 
@@ -85,6 +91,8 @@ export const storeOversizeStub = async (
   sizeBytes: number,
 ): Promise<void> => {
   const subject = '(oversized message)'
+  const spamReason = inboundSpamReason(receipt.verdicts, false)
+  const spamAt = spamReason ? new Date() : null
   try {
     await deps.prisma.$transaction(async (tx) => {
       const thread = await tx.thread.create({
@@ -103,12 +111,14 @@ export const storeOversizeStub = async (
         },
         select: { id: true },
       })
-      await tx.emailMessage.create({
+      const message = await tx.emailMessage.create({
         data: {
           // Classified bulk so it can never wake a run.
           classification: 'bulk',
           conversationId: conversation.id,
           direction: 'inbound',
+          folder: spamReason ? 'spam' : 'inbox', spamReason, spamPlacedAt: spamAt,
+          spamExpiresAt: spamAt ? new Date(spamAt.getTime() + 7 * 24 * 60 * 60 * 1000) : null,
           envelopeRecipients: receipt.envelopeRecipients,
           fromAddress: receipt.envelopeFrom ?? 'unknown@invalid',
           mailboxId: mailbox.id,
@@ -125,6 +135,10 @@ export const storeOversizeStub = async (
           toAddresses: [mailbox.address],
         },
       })
+      if (!spamReason) await tx.emailMessageProcessing.create({ data: {
+        messageId: message.id, indexState: 'skipped', admissionState: 'skipped',
+        admissionDecision: { wake: false, reason: 'oversized_message_has_no_admitted_body' },
+      } })
     })
   } catch (error) {
     if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') return

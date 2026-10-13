@@ -8,6 +8,9 @@ import {
   type AgentMailTransport,
 } from '@nessie/agent-mail'
 import { loadConfig } from '@nessie/config'
+import { canReadAgentMailbox } from '@nessie/runtime'
+import { resolveMailboxDisplayName } from '@nessie/team-admin'
+import type { UoaSessionIdentity } from '@nessie/schemas'
 
 import type { BuiltinToolRuntimeContext } from '../tool-types.js'
 
@@ -25,6 +28,7 @@ export type RunMailbox = {
   displayName: string | null
   channelId: string
   sendPolicy: 'approval' | 'auto_reply' | 'auto'
+  canSend: boolean
   config: AgentMailConfig
   transport: AgentMailTransport
 }
@@ -46,7 +50,8 @@ const mailDeployment = (): { config: AgentMailConfig; transport: AgentMailTransp
 
 export const loadAgentMailboxForRun = async (
   prisma: PrismaClient,
-  input: { agentId: string; organizationId: string },
+  input: { agentId: string; organizationId: string; teamId: string | null; userId: string | null;
+    uoaIdentity?: UoaSessionIdentity },
 ): Promise<RunMailbox | null> => {
   const mailbox = await prisma.agentMailbox.findFirst({
     select: {
@@ -55,18 +60,31 @@ export const loadAgentMailboxForRun = async (
       displayName: true,
       id: true,
       sendPolicy: true,
+      canSend: true,
+      agentId: true,
+      principalUserId: true,
     },
     where: {
       agentId: input.agentId,
+      teamId: input.teamId ?? '00000000-0000-0000-0000-000000000000',
+      OR: [{ principalUserId: null }, { principalUserId: input.userId }],
       organizationId: input.organizationId,
+      enabled: true,
+      deletedAt: null,
       retiredAt: null,
       status: 'active',
     },
   })
   if (!mailbox) return null
+  if (!input.userId || !await canReadAgentMailbox(prisma, {
+    mailboxId: mailbox.id, organizationId: input.organizationId, teamId: input.teamId,
+    userId: input.userId, uoaIdentity: input.uoaIdentity,
+  })) return null
   const deployment = mailDeployment()
   return {
     ...mailbox,
+    displayName: await resolveMailboxDisplayName(prisma, { ...mailbox,
+      organizationId: input.organizationId, uoaIdentity: input.uoaIdentity }),
     config: deployment.config,
     sendPolicy: mailbox.sendPolicy as RunMailbox['sendPolicy'],
     transport: deployment.transport,
@@ -80,6 +98,7 @@ export type ResolvedRecipients = {
   subject: string
   conversationId: string | null
   isReply: boolean
+  source?: { id: string; subject: string; textBody: string; processingVersion: number }
 }
 
 const asAddressList = (value: unknown): string[] => {
@@ -99,9 +118,11 @@ const asAddressList = (value: unknown): string[] => {
  * own address is always removed — replying to yourself is a loop.
  */
 export const resolveOutboundRecipients = async (
-  context: BuiltinToolRuntimeContext,
+  context: Pick<BuiltinToolRuntimeContext, 'prisma' | 'runContext'>,
   mailbox: RunMailbox,
   args: Record<string, unknown>,
+  /** Server-pinned admitted receipt, never a model argument. */
+  replyMessageId?: string,
 ): Promise<ResolvedRecipients> => {
   const explicitTo = asAddressList(args.to)
   const explicitCc = asAddressList(args.cc)
@@ -138,12 +159,17 @@ export const resolveOutboundRecipients = async (
   const newest = await context.prisma.emailMessage.findFirst({
     orderBy: { occurredAt: 'desc' },
     select: {
+      id: true,
+      subject: true,
+      textBody: true,
+      processingVersion: true,
       ccAddresses: true,
       fromAddress: true,
       replyToAddress: true,
       toAddresses: true,
     },
-    where: { conversationId: conversation.id, direction: 'inbound' },
+    where: { conversationId: conversation.id, direction: 'inbound', folder: { not: 'spam' }, deletedAt: null,
+      ...(replyMessageId ? { id: replyMessageId } : {}) },
   })
   if (!newest) {
     throw new Error(
@@ -168,6 +194,7 @@ export const resolveOutboundRecipients = async (
     cc,
     conversationId: conversation.id,
     isReply: true,
+    source: newest,
     subject: subjectArg || replySubject(conversation.subject),
     to: [primary],
   }

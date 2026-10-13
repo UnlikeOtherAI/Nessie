@@ -113,8 +113,13 @@ const transport = {
 
 const seedMailbox = async (prisma: PrismaClient) => {
   const org = await prisma.organization.create({ data: { name: `out ${randomUUID()}` } })
+  const user = await prisma.user.create({ data: {
+    email: `${randomUUID()}@test.local`, displayName: 'Local mail manager' } })
+  await prisma.organizationMember.create({ data: { organizationId: org.id, userId: user.id, role: 'owner' } })
   const project = await prisma.project.create({ data: { name: 'p', organizationId: org.id } })
   const team = await prisma.team.create({ data: { name: 't', projectId: project.id } })
+  await prisma.teamMember.create({ data: { teamId: team.id, userId: user.id, role: 'owner' } })
+  await prisma.project.update({ where: { id: project.id }, data: { teamId: team.id } })
   const channel = await prisma.channel.create({
     data: {
       label: 'mail',
@@ -126,20 +131,22 @@ const seedMailbox = async (prisma: PrismaClient) => {
     },
   })
   const agent = await prisma.agent.create({
-    data: { name: 'Support', organizationId: org.id, role: 'assistant' },
+    data: { name: 'Support', organizationId: org.id, teamId: team.id, role: 'assistant' },
   })
   const mailbox = await prisma.agentMailbox.create({
     data: {
       address: `out-${randomUUID().slice(0, 8)}@nessie.works`,
       agentId: agent.id,
       channelId: channel.id,
-      organizationId: org.id,
+      organizationId: org.id, teamId: team.id, createdByUserId: user.id,
+      enabled: true, canSend: true, inferenceOrigin: { userId: user.id, consentId: randomUUID() },
     },
   })
   return { mailboxId: mailbox.id, organizationId: org.id }
 }
 
 const cleanup = async (prisma: PrismaClient, organizationId: string) => {
+  const managers = await prisma.organizationMember.findMany({ where: { organizationId }, select: { userId: true } })
   await prisma.queueJob.deleteMany({ where: { topic: 'agent-email.send', payload: { path: ['organizationId'], equals: organizationId } } })
   const mailboxes = await prisma.agentMailbox.findMany({
     select: { channelId: true, id: true },
@@ -150,6 +157,7 @@ const cleanup = async (prisma: PrismaClient, organizationId: string) => {
     await prisma.channel.delete({ where: { id: mailbox.channelId } }).catch(() => undefined)
   }
   await prisma.organization.delete({ where: { id: organizationId } }).catch(() => undefined)
+  await prisma.user.deleteMany({ where: { id: { in: managers.map((row) => row.userId) } } })
 }
 
 runDatabaseTest('a replayed tool call adopts its queued send instead of minting a second', async () => {
@@ -328,4 +336,39 @@ runDatabaseTest('a send still inside its claim window is left alone', async () =
     await cleanup(prisma, seed.organizationId)
     await prisma.$disconnect()
   }
+})
+
+runDatabaseTest('frozen replies keep their original RFC source when newer mail arrives', async () => {
+  const prisma = new PrismaClient()
+  const seed = await seedMailbox(prisma)
+  try {
+    const first = await queueOutboundEmail({ config, prisma, transport }, { ...seed,
+      sendKey: randomUUID(), to: ['petra@example.com'], text: 'Hello', subject: 'Original topic' })
+    const mailbox = await prisma.agentMailbox.findUniqueOrThrow({ where: { id: seed.mailboxId } })
+    const inbound = await prisma.emailMessage.create({ data: {
+      organizationId: seed.organizationId, mailboxId: seed.mailboxId, conversationId: first.conversationId,
+      direction: 'inbound', folder: 'inbox', fromAddress: 'petra@example.com', textBody: 'Original source',
+      snippet: 'Original source', subject: 'Original topic', rfcMessageId: 'original@example.com',
+      referencesIds: ['ancestor@example.com'],
+      occurredAt: new Date(Date.now() - 10_000),
+    } })
+    for (const folder of ['inbox', 'spam']) await prisma.emailMessage.create({ data: {
+      organizationId: seed.organizationId, mailboxId: seed.mailboxId, conversationId: first.conversationId,
+      direction: 'inbound', folder, fromAddress: 'other@example.com', textBody: 'Newer source',
+      snippet: 'Newer source', subject: 'Newer topic', rfcMessageId: `${folder}@example.com`, occurredAt: new Date(),
+    } })
+    const input = { ...seed, conversationId: first.conversationId, sendKey: randomUUID(),
+      to: ['petra@example.com'], text: 'Reply', sendContext: { frozenEmailSend: {
+        scope: 'agent_send', requireAdmission: false, version: 1, mailboxId: seed.mailboxId,
+        conversationId: first.conversationId, principalUserId: mailbox.createdByUserId!,
+        sourceMessageId: inbound.id, sources: [],
+      } } }
+    const queued = await queueOutboundEmail({ config, prisma, transport }, input)
+    const sent = await prisma.emailMessage.findUniqueOrThrow({ where: { id: queued.id } })
+    assert.equal(sent.inReplyTo, inbound.rfcMessageId)
+    assert.deepEqual(sent.referencesIds, ['ancestor@example.com', inbound.rfcMessageId])
+    await prisma.emailMessage.update({ where: { id: inbound.id }, data: { folder: 'spam' } })
+    await assert.rejects(queueOutboundEmail({ config, prisma, transport },
+      { ...input, sendKey: randomUUID() }), /Frozen email reply source is unavailable/)
+  } finally { await cleanup(prisma, seed.organizationId); await prisma.$disconnect() }
 })
