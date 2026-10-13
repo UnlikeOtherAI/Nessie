@@ -33,7 +33,9 @@ const fixtureMessage = (code: string) => {
   }
   return { content: code === 'authored' ? 'Original server message.' : code,
     metadata: code === 'authored' ? {} : { agentFailureNotice: { key: code === 'provider_details' ? 'provider_rejected' : code,
-      ...(code === 'provider_details' ? { provider: 'openrouter', model: 'example/model' } : {}) } } }
+      ...(code === 'provider_details' ? { provider: 'openrouter', model: 'example/model' } : {}) },
+      ...(code === 'provider_connection_unavailable'
+        ? { runRestart: { restartable: true, runId: 'service-recovery-run' } } : {}) } }
 }
 const Fixture = () => {
   useTranslation('channels')
