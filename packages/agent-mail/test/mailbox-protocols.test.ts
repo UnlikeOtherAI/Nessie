@@ -125,6 +125,11 @@ describe('SMTP client', () => {
     )
     await sendOverSmtp(session, {
       from: 'agent@example.com',
+      mime: 'Subject: Hi\r\n\r\nHello\r\n.\r\nnot the end\r\n',
+      recipients: ['someone@example.org'],
+    })
+    await sendOverSmtp(session, {
+      from: 'agent@example.com',
       mime: buildOutboundMime({ fromAddress: 'agent@example.com', to: ['someone@example.org'],
         messageId: 'wire@example.com', subject: 'Hi', text: 'Hello\r\n.\r\nnot the end\r\n',
         attachments: [{ filename: 'žluťoučký.pdf', contentType: 'application/pdf', content: Buffer.from([0, 255, 1]) }],
@@ -145,7 +150,7 @@ describe('SMTP client', () => {
     // early and the rest would be interpreted as SMTP commands.
     assert.ok(body.includes('..'), 'the lone dot was stuffed')
     assert.ok(body.includes('not the end'), 'the body continued past the stuffed dot')
-    const parsed = await parseInboundEmail(body.replace(/^\.\./gm, '.'))
+    const parsed = await parseInboundEmail(body.slice(body.indexOf('From: agent@example.com')))
     assert.equal(parsed.attachments[0]?.filename, 'žluťoučký.pdf')
     assert.equal(parsed.attachments[0]?.contentType, 'application/pdf')
     assert.deepEqual(parsed.attachments[0]?.content, Buffer.from([0, 255, 1]))
