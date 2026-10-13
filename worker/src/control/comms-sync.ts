@@ -205,7 +205,7 @@ const runSyncPhase = async (
       data: {
         lastSuccessfulSyncAt: new Date(),
         ...(payload.reconcile ? { lastMailReconciledAt: new Date() } : {}),
-        ...(!connection.initialSyncCompletedAt
+        ...((nativeMail || phase === 'history') && !connection.initialSyncCompletedAt
           ? { initialSyncCompletedAt: new Date() }
           : {}),
       },
