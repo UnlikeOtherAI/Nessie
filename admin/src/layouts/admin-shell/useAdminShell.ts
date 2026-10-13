@@ -229,7 +229,8 @@ export const useAdminShell = () => {
   const currentProjectId = useMemo(
     () =>
       currentChannelsProjectId
-      ?? standardChannels.find((channel) => channel.id === currentChannelId)?.projectId,
+      ?? standardChannels.find((channel) => channel.id === currentChannelId)?.projectId
+      ?? undefined,
     [currentChannelId, currentChannelsProjectId, standardChannels],
   );
 
