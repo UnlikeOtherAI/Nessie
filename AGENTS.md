@@ -627,7 +627,8 @@ when one changes, the same turn updates it, not this section.
 - **An agent's mailbox is its own store.** Hosted agent email keeps mail in its
   own tables with one backing channel per mailbox; routing, claiming, waking
   and the send gate are all structural.
-  Read [`docs/standards/agent-email.md`](docs/standards/agent-email.md)
+  Read [`docs/emails.md`](docs/emails.md) for identities, sending consent and Spam,
+  and [`docs/standards/agent-email.md`](docs/standards/agent-email.md)
   before writing code here.
 - **A connected mailbox is somebody else's store.** An agent working in a
   mailbox somebody connected over SMTP/IMAP reaches it only through two

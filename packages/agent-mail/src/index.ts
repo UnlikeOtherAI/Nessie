@@ -58,6 +58,8 @@ export {
   type SesNotification,
 } from './ses-events.js'
 
+export { confirmAgentMailSubscription } from './subscription.js'
+
 export {
   buildOutboundMime,
   parseInboundEmail,
