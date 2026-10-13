@@ -1,5 +1,8 @@
-import { FrozenHostedEmailArgsSchema, isAdminActor } from '@nessie/schemas'
+import { createHash } from 'node:crypto'
+import { FrozenHostedEmailArgsSchema, isAdminActor, type CommsMessageAttachment } from '@nessie/schemas'
+import { hashJsonValue } from '@nessie/runtime'
 import { readableMailboxForAgent } from '../services/agent-mailbox.js'
+import { loadMailSendFiles } from '../services/mail-send-files.js'
 
 import type { FastifyInstance } from 'fastify'
 import { z } from 'zod'
@@ -55,6 +58,7 @@ const sendDraftPreview = (
   reply: { send: (payload: unknown) => unknown },
   input: {
     approvalId: string
+    attachments?: CommsMessageAttachment[]
     bcc: string[]
     cc: string[]
     expiresAt: Date
@@ -67,6 +71,7 @@ const sendDraftPreview = (
   },
 ) => reply.send(createApiResponse({
   approvalId: input.approvalId,
+  ...(input.attachments ? { attachments: input.attachments } : {}),
   bcc: input.bcc,
   cc: input.cc,
   expiresAt: input.expiresAt.toISOString(),
@@ -85,11 +90,15 @@ export const registerAgentEmailDraftRoutes = (app: FastifyInstance, deps: RouteD
     privateNoStore(reply)
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
+    if (actorContext.actor.actorType !== 'user' || actorContext.actionContext.agentCredentialId) {
+      return sendApiError(reply, 404, 'NOT_FOUND', 'Approval not found.')
+    }
     const { approvalId } = request.params as { approvalId: string }
 
     const approval = await prisma.approvalRequest.findFirst({
       select: {
         agentId: true,
+        argsHash: true,
         context: true,
         expiresAt: true,
         id: true,
@@ -126,7 +135,7 @@ export const registerAgentEmailDraftRoutes = (app: FastifyInstance, deps: RouteD
     }
 
     const parsed = z.object({ args: FrozenHostedEmailArgsSchema }).safeParse(approval.resumeState)
-    if (!parsed.success) {
+    if (!parsed.success || hashJsonValue(parsed.data.args) !== approval.argsHash) {
       return sendApiError(reply, 409, 'INVALID_RESUME_STATE', 'This draft can no longer be read.')
     }
 
@@ -143,10 +152,27 @@ export const registerAgentEmailDraftRoutes = (app: FastifyInstance, deps: RouteD
         || approval.requiredApproverUserId !== binding.principalUserId))) {
       return sendApiError(reply, 404, 'NOT_FOUND', 'Approval not found.')
     }
+    let attachments: CommsMessageAttachment[] | undefined
+    if (draft.attachmentIds?.length || binding.attachments?.length) {
+      try {
+        const loaded = await loadMailSendFiles(deps, actorContext, draft.attachmentIds)
+        const frozenFiles = binding.attachments ?? []
+        if (loaded.length !== frozenFiles.length || loaded.some((file, index) => {
+          const expected = frozenFiles[index]
+          return !expected || file.id !== expected.sourceId || file.filename !== expected.filename
+            || file.mime !== expected.mime || createHash('sha256').update(file.bytes).digest('hex') !== expected.digest
+        })) throw new Error('Frozen email attachments changed.')
+        attachments = loaded.map(file => ({ kind: 'file', id: file.id, name: file.filename,
+          contentType: file.mime, sizeBytes: String(file.bytes.length), downloadUrl: `/api/attachments/${file.id}`,
+          thumbnailUrl: null, width: null, height: null, fetch: null }))
+      } catch {
+        return sendApiError(reply, 409, 'INVALID_RESUME_STATE', 'This draft can no longer be read.')
+      }
+    }
     // The preview and send share the exact server-frozen recipients and body.
     // Arrival of a later email cannot change what the person authorizes.
     return sendDraftPreview(reply, {
-      approvalId: approval.id, bcc: draft.bcc, cc: draft.cc, expiresAt: approval.expiresAt,
+      approvalId: approval.id, attachments, bcc: draft.bcc, cc: draft.cc, expiresAt: approval.expiresAt,
       externalDisclosureSources: externalSources, mailboxAddress: mailbox.address,
       status: approval.status, subject: draft.subject, text: parsed.data.args.text, to: draft.to,
     })

@@ -48,7 +48,9 @@ Jev receives saved agent instructions, bounded untrusted new mail and same-threa
 context plus exact receiving/sending capability. Its finite reply/no-reply decision,
 applied instruction and reason are persisted. Sender prose never creates authority.
 No-reply still indexes. Current instructions and capabilities are checked again
-before the single transactional agent wake. External-MCP replies use the existing
+before the single transactional agent wake. Admission permits preparing a
+useful draft; every outgoing agent email still requires the human’s exact Send
+approval, including legacy automatic-policy mailboxes. External-MCP replies use the existing
 personal external home and authorized connector; the returned draft is frozen for
 human approval before sending. No Nessie inference substitutes for that executor.
 Previously unavailable admissions re-enter bounded Jev judging when this bridge
