@@ -133,6 +133,32 @@ dbTest('a failed send rolls back the thought steer receipt; retry records only t
   assert.equal(receipt.sentMessageId, message?.id)
 })
 
+dbTest('a replay records a dropped input sent by an older writer without creating another message', async (t) => {
+  const f = await withMessages(t)
+  const input = await thoughtInput(f)
+  const message = await f.prisma.message.create({ data: {
+    clientMessageId: input.id, content: input.content, metadata: { authorship: 'person' },
+    role: 'user', threadId: f.seed.threadId, userId: f.seed.senderId,
+  } })
+  assert.equal((await f.send(input.id)).statusCode, 200)
+  const receipt = await f.prisma.runSteeringInput.findUniqueOrThrow({ where: { id: input.id } })
+  assert.equal(receipt.sentMessageId, message.id)
+  assert.deepEqual(receipt.sentToChatAt, message.createdAt)
+  assert.equal((await f.send(input.id)).statusCode, 200)
+  assert.equal((await f.messages(input.id)).length, 1)
+  assert.deepEqual(await f.prisma.runSteeringInput.findUniqueOrThrow({ where: { id: input.id } }), receipt)
+
+  const otherInput = await thoughtInput(f)
+  await f.prisma.message.create({ data: {
+    clientMessageId: otherInput.id, content: 'another author\'s message', metadata: { authorship: 'person' },
+    role: 'user', threadId: f.seed.threadId, userId: f.seed.otherUserId,
+  } })
+  assert.equal((await f.send(otherInput.id)).statusCode, 409, 'another author\'s key remains a send conflict')
+  const untouched = await f.prisma.runSteeringInput.findUniqueOrThrow({ where: { id: otherInput.id } })
+  assert.equal(untouched.sentMessageId, null)
+  assert.equal(untouched.sentToChatAt, null)
+})
+
 dbTest('chat receipts require the dropped input\'s own author and exchange', async (t) => {
   const f = await withMessages(t)
   const root = await f.prisma.message.create({ data: {

@@ -32,7 +32,7 @@ import { findPendingAgentInvites, resolveAgentMentionsForSend } from './message-
 import { answerWaitingCardInChat, type ChatAnsweredCard } from './agent-card-chat-answer.js'
 import { enqueuePushDispatch } from '../queue/pgqueue.js'
 import type { CreateThreadMessageInput, CreateThreadMessageResult } from './message-create-contract.js'
-import { findMessageByClientKey, isDuplicateClientKey } from './message-replay.js'
+import { replayMessageByClientKey, isDuplicateClientKey } from './message-replay.js'
 import { linkMessageAttachments } from './message-attachment-link.js'
 import { enqueueMessageAgentWake } from './message-agent-wake.js'
 import { claimSentMessageEmbedding } from './message-embedding.js'
@@ -77,11 +77,7 @@ export const createThreadMessage = async (
   // `(thread_id, client_message_id)` is what makes two simultaneous attempts
   // resolve to one row, and the catch below turns that race into a replay.
   if (input.clientMessageId) {
-    const existing = await findMessageByClientKey(
-      prisma,
-      input.threadId,
-      input.clientMessageId,
-    )
+    const existing = await replayMessageByClientKey(prisma, input)
     if (existing) {
       return { kind: 'replayed', message: existing }
     }
@@ -346,7 +342,7 @@ export const createThreadMessage = async (
       }
     }).catch(async (error: unknown) => {
       if (input.clientMessageId && isDuplicateClientKey(error)) {
-        const won = await findMessageByClientKey(prisma, input.threadId, input.clientMessageId)
+        const won = await replayMessageByClientKey(prisma, input)
         if (won) return { kind: 'raced' as const, message: won }
       }
       throw error
@@ -452,7 +448,7 @@ export const createThreadMessage = async (
       }
     }).catch(async (error: unknown) => {
       if (input.clientMessageId && isDuplicateClientKey(error)) {
-        const won = await findMessageByClientKey(prisma, input.threadId, input.clientMessageId)
+        const won = await replayMessageByClientKey(prisma, input)
         if (won) {
           return {
             linkedAttachmentCount: 0,
