@@ -44,6 +44,7 @@ export const registerAgentModelCatalogRoutes = (app: FastifyInstance, deps: Rout
         userId: effectiveUserId,
       }),
       listLocalInferenceModelOptions(prisma, {
+        config: deps.config, agentId: query.agentId,
         organizationId: actorContext.tenant.organizationId,
         teamId,
         userId: effectiveUserId,

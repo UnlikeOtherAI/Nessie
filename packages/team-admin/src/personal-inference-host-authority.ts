@@ -1,0 +1,32 @@
+import type { PrismaClient, Prisma } from '@prisma/client'
+import type { NessieConfig } from '@nessie/config'
+import { samePersonalInferenceCustodian, type PersonalInferencePrincipal } from '@nessie/schemas'
+import { resolveExecutorPersonalPrincipal } from './executor-personal-principal.js'
+
+/** Revalidate current delegated host custody through fresh identity/team authority. */
+export const resolvePersonalInferenceHostPrincipal = async (
+  prisma: PrismaClient | Prisma.TransactionClient,
+  input: { hostId: string; organizationId: string; teamId: string; ownerUserId: string; config: NessieConfig },
+): Promise<PersonalInferencePrincipal> => {
+  if (input.config.mode !== 'local' && !input.config.api.publicUrl) throw new Error('CHATGPT_ORIGIN_INVALID')
+  const host = await prisma.localInferenceHost.findFirst({ where: {
+    id: input.hostId, organizationId: input.organizationId, custodianUserId: input.ownerUserId,
+    role: 'chatgpt', transport: 'executor', personalTeamId: input.teamId, revokedAt: null,
+  }, select: { executorId: true, publicKeyFingerprint: true, personalProfileId: true, personalDelegation: true } })
+  const delegation = host?.personalDelegation
+  if (!host?.executorId || !delegation || delegation.revokedAt || delegation.receiptOnlyAt
+    || delegation.expiresAt <= new Date() || delegation.profileId !== host.personalProfileId
+    || delegation.publicKeyFingerprint !== host.publicKeyFingerprint) throw new Error('CHATGPT_HOST_UNAVAILABLE')
+  const principal = await resolveExecutorPersonalPrincipal(prisma, {
+    config: input.config, executorId: host.executorId,
+    connectionEpoch: delegation.parentConnectionEpoch.toString(), serverOrigin: delegation.serverOrigin,
+  })
+  if (!samePersonalInferenceCustodian(principal, delegation)
+    || principal.organizationId !== delegation.organizationId || principal.teamId !== delegation.teamId
+    || principal.organizationId !== input.organizationId || principal.teamId !== input.teamId
+    || principal.ownerUserId !== input.ownerUserId) throw new Error('CHATGPT_AUTHORITY_CHANGED')
+  if (input.config.api.publicUrl && new URL(input.config.api.publicUrl).origin !== principal.serverOrigin) {
+    throw new Error('CHATGPT_ORIGIN_INVALID')
+  }
+  return principal
+}

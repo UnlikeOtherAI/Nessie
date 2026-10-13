@@ -74,7 +74,7 @@ export const registerLocalInferenceBindingRoutes = (
     try {
       await assertMayChooseLocalModel(actor, agent)
       const prepared = await prepareLocalInferenceBinding(prisma, {
-        agentId: agent.id,
+        agentId: agent.id, config: deps.config,
         ...(actor.actionContext.uoaIdentity
           ? {
             editorUoaIdentity: {

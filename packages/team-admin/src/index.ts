@@ -531,3 +531,6 @@ export { mailAutomationAgentAuthorized } from './mail-automation-authority.js'
 
 export { encodeClientsReplyToken, decodeClientsReplyToken, clientsReplySendKey } from './comms-agent-reply-token.js'
 export type { ClientsReplyToken } from './comms-agent-reply-token.js'
+
+export { resolveExecutorPersonalPrincipal } from './executor-personal-principal.js'
+export { resolvePersonalInferenceHostPrincipal } from './personal-inference-host-authority.js'
