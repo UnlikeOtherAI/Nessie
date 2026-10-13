@@ -33,8 +33,10 @@ databaseTest('Clients preview pins the human, selected team, exact frozen call a
       organizationId, mode: 'draft', grantedByUserId: memberId } })
     const channel = await prisma.channel.create({ data: { organizationId, teamId: fixture.teamId,
       projectId: (await prisma.team.findUniqueOrThrow({ where: { id: fixture.teamId } })).projectId,
-      label: 'Review', slug: `clients-draft-review-${randomUUID()}`, type: 'standard', visibility: 'public' } })
+      label: 'Review', slug: `clients-draft-review-${randomUUID()}`, type: 'standard', visibility: 'private' } })
     const thread = await prisma.thread.create({ data: { channelId: channel.id } })
+    await prisma.commsConversation.update({ where: { id: conversationId }, data: { agentThreadId: thread.id } })
+    assert.equal(await prisma.channelMember.count({ where: { channelId: channel.id } }), 0)
     const approvalId = randomUUID()
     const expiresAt = new Date(Date.now() + 60_000)
     const run = await prisma.run.create({ data: { agentId: agent.id, threadId: thread.id, status: 'waiting_approval',
@@ -52,7 +54,13 @@ databaseTest('Clients preview pins the human, selected team, exact frozen call a
     let viewer = actor(organizationId, memberId)
     const app = Fastify()
     registerCustomerCommsReplyRoutes(app, { ...commsRouteDeps(fixture, memberId), requireActorContext: () => viewer })
-    const preview = () => app.inject({ method: 'GET', url: `/api/comms/approvals/${approval.id}/draft` })
+    const preview = async () => {
+      const response = await app.inject({ method: 'GET', url: `/api/comms/approvals/${approval.id}/draft` })
+      const inbox = await app.inject({ method: 'GET', url: `/api/comms/conversations/${conversationId}/draft-approval` })
+      assert.equal(inbox.statusCode, response.statusCode, inbox.body)
+      if (response.statusCode === 200) assert.deepEqual(inbox.json(), response.json())
+      return response
+    }
     try {
       const response = await preview()
       assert.equal(response.statusCode, 200, response.body)
@@ -62,6 +70,14 @@ databaseTest('Clients preview pins the human, selected team, exact frozen call a
         to: ['customer@example.test'], cc: [], bcc: [], subject: 'Printer support',
         text: 'The complete reviewed answer.', externalDisclosureSources: ['Support note'], status: 'pending',
         expiresAt: approval.expiresAt.toISOString() })
+      const other = await prisma.commsConversation.create({ data: { organizationId, agentThreadId: thread.id,
+        streams: { create: { streamId } } } })
+      assert.equal((await app.inject({ method: 'GET', url:
+        `/api/comms/conversations/${other.id}/draft-approval` })).statusCode, 404,
+      'a valid pinned draft cannot be projected into another conversation')
+      await prisma.commsConversation.delete({ where: { id: other.id } })
+      assert.equal(await prisma.channelMember.count({ where: { channelId: channel.id } }), 0,
+        'Inbox review never grants activity-room membership')
       viewer = actor(organizationId, fixture.outsiderId)
       assert.equal((await preview()).statusCode, 404, 'another org admin cannot disclose the pinned draft')
       viewer = { ...actor(organizationId, memberId), tenant: { organizationId, teamId: randomUUID() as never } }
