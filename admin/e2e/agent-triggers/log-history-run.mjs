@@ -32,10 +32,21 @@ try {
         await sizes.first().selectOption('10')
         await next.click()
         await marker(11).waitFor()
+        await page.reload()
+        await marker(1).waitFor()
+        await page.getByRole('combobox', { name: 'Items per page' }).first().waitFor()
+        assert.equal(await page.getByRole('combobox', { name: 'Items per page' }).first().inputValue(), '10',
+          `${kind}: a fresh mount restores the chosen size`)
+        await next.click()
+        await marker(11).waitFor()
+        const reads = await page.evaluate(() => window.__agentTriggersFixture.reads)
+        assert.ok(reads.filter(path => /\/(history|versions|memories)\?/.test(path))
+          .every(path => [10, 25, 50, 100].includes(Number(new URL(path, location.origin).searchParams.get('limit')))),
+        `${kind}: each list fetch carries a supported bounded size`)
         if (kind === 'trigger') assert.equal(await page.getByRole('table', { name: 'Recent deliveries' }).count(), 1)
         if (kind === 'memory') {
           assert.equal(await page.getByText('Learned memory 1', { exact: true }).count(), 1, 'saved page is independent of learned page')
-          await page.getByRole('tab', { name: 'Shared', exact: true }).click()
+          await page.getByRole('tab', { name: 'Shared with the team', exact: true }).click()
           await page.getByRole('button', { name: 'Next page', exact: true }).first().waitFor()
         }
         await assertNoSidewaysScroll(page, `${kind} ${name}`)
