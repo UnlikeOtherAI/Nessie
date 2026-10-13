@@ -6,6 +6,9 @@ import type {
 import { assertBundlePath, assertDocumentFilename, assertFolderHasNoContent } from './document-primitives.js'
 import { platformSkillReferences, validatePlatformSkillReferences } from './platform-skill-references.js'
 import { PlatformSkillError, platformPageRecord, platformSkillRecord } from './platform-skill-read.js'
+import { resolvePlatformSkillCategory } from './platform-skill-categories.js'
+import { draftPlatformSkillSnapshot } from './platform-skill-review.js'
+import { catalogContentDigest, requireCleanCatalogContentReview } from '@nessie/runtime'
 
 type Tx = Prisma.TransactionClient
 type SkillInput = ReturnType<typeof CreatePlatformSkillSchema.parse>
@@ -24,7 +27,7 @@ const assertOperator = async (tx: Tx, actorId: string) => {
 /** Serialize a whole bundle, so publication cannot interleave with saves or tree edits. */
 const lockSkill = async (tx: Tx, skillId: string) => {
   await tx.$queryRaw(Prisma.sql`SELECT id FROM platform_skills WHERE id = ${skillId}::uuid FOR UPDATE`)
-  const skill = await tx.platformSkill.findUnique({ where: { id: skillId } })
+  const skill = await tx.platformSkill.findUnique({ where: { id: skillId }, include: { category: true } })
   if (!skill) throw new PlatformSkillError(404, 'Skill not found')
   return skill
 }
@@ -50,7 +53,11 @@ const parentPath = async (tx: Tx, skillId: string, parentPageId?: string | null)
 export const createPlatformSkill = async (prisma: PrismaClient, actorId: string, input: SkillInput) =>
   prisma.$transaction(async (tx) => {
     await assertOperator(tx, actorId)
-    const skill = await tx.platformSkill.create({ data: input })
+    const category = await resolvePlatformSkillCategory(tx, input)
+    const skill = await tx.platformSkill.create({ data: { slug: input.slug, name: input.name,
+      description: input.description, categoryId: category.id, origin: input.origin,
+      ...(input.source !== undefined ? { source: input.source ?? Prisma.DbNull } : {}),
+    }, include: { category: true } })
     await audit(tx, actorId, skill.id, 'skill.created')
     return platformSkillRecord(skill)
   })
@@ -62,8 +69,11 @@ export const updatePlatformSkill = async (
   const skill = await lockSkill(tx, skillId)
   expectRevision(skill.revision, input.revision)
   const updated = await tx.platformSkill.update({ where: { id: skillId }, data: {
-    name: input.name, description: input.description, category: input.category, revision: { increment: 1 },
-  } })
+    name: input.name, description: input.description, origin: input.origin,
+    ...(input.source !== undefined ? { source: input.source ?? Prisma.DbNull } : {}),
+    ...(input.categoryId || input.category ? { categoryId: (await resolvePlatformSkillCategory(tx, input)).id } : {}),
+    revision: { increment: 1 },
+  }, include: { category: true } })
   await audit(tx, actorId, skillId, 'skill.updated')
   return platformSkillRecord(updated)
 })
@@ -75,7 +85,8 @@ export const createPlatformSkillPage = async (
   await lockSkill(tx, skillId)
   assertFolderHasNoContent(input.kind, input)
   assertDocumentFilename(input.title)
-  if (input.kind === 'document' && !input.title.endsWith('.md')) throw new PlatformSkillError(400, 'Skill documents use .md filenames')
+  if (input.kind === 'document' && !input.title.endsWith('.md')) throw new PlatformSkillError(400,
+    'Skill documents use .md filenames')
   if (await tx.platformSkillPage.count({ where: { skillId } }) >= 200) {
     throw new PlatformSkillError(409, 'A skill bundle supports at most 200 pages')
   }
@@ -99,7 +110,8 @@ const updatePageInTransaction = async (
   expectRevision(page.revision, input.revision)
   assertFolderHasNoContent(page.kind, input)
   const title = input.title ? assertDocumentFilename(input.title) : page.title
-  if (page.kind === 'document' && !title.endsWith('.md')) throw new PlatformSkillError(400, 'Skill documents use .md filenames')
+  if (page.kind === 'document' && !title.endsWith('.md')) throw new PlatformSkillError(400,
+    'Skill documents use .md filenames')
   const parentPageId = input.parentPageId === undefined ? page.parentPageId : input.parentPageId
   const path = assertBundlePath(`${await parentPath(tx, skillId, parentPageId)}${title}`)
   if (input.body !== undefined) platformSkillReferences({ path, body: input.body })
@@ -162,10 +174,14 @@ export const publishPlatformSkill = async (prisma: PrismaClient, actorId: string
       throw new PlatformSkillError(409, 'A skill requires a nonempty root SKILL.md before publication')
     }
     validatePlatformSkillReferences(pages.map((page) => ({ path: page.path, body: page.versions[0]!.body })))
+    const { snapshot } = await draftPlatformSkillSnapshot(tx, skillId)
+    const review = await requireCleanCatalogContentReview(tx, { subjectId: skillId, snapshot })
     const documents = Object.fromEntries(pages.map((page) => [page.path,
       { pageId: page.id, versionId: page.versions[0]!.id }]))
     const release = await tx.platformSkillRelease.create({ data: {
-      skillId, name: skill.name, description: skill.description, category: skill.category, documents,
+      skillId, name: skill.name, description: skill.description, category: skill.category.name, documents,
+      origin: skill.origin, source: skill.source ?? Prisma.DbNull, reviewId: review.id,
+      endorsed: skill.endorsedDigest === catalogContentDigest(snapshot),
     } })
     for (const page of pages) await tx.platformSkillPage.update({ where: { id: page.id }, data: {
       publishedVersionId: page.versions[0]!.id, status: 'published', revision: { increment: 1 },

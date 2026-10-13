@@ -14,6 +14,8 @@ import { DesignerAssistantPanelProvider } from '../designer/DesignerAssistantPan
 import { DesignerChat } from '../designer/DesignerChat'
 import { AgentAboutTab } from './AgentAboutTab'
 import { AgentAccessTab } from './AgentAccessTab'
+import { AgentSkillsTab } from './AgentSkillsTab'
+import { useAgentSkillForm } from '../../../../facades/platform-skills/agent-hooks'
 import { AgentActivityTab } from './AgentActivityTab'
 import { AgentInstructionsTab } from './AgentInstructionsTab'
 import { AgentLeaveGuard } from './AgentLeaveGuard'
@@ -53,6 +55,7 @@ const AgentPageReady = ({ agent, builtIn, canEdit, coreDocuments, documents, fun
   const [tab, selectTab] = useTabParam('tab', tabs, 'about')
   const modelOnly = builtIn || !canEdit
   const form = useAgentConfigForm({ agent, coreDocuments, modelOnly, funding })
+  const skills = useAgentSkillForm(agent.id)
   const assistant = useAgentDesignAssistant({
     agentId: agent.id,
     form,
@@ -77,6 +80,8 @@ const AgentPageReady = ({ agent, builtIn, canEdit, coreDocuments, documents, fun
         )
       case 'access':
         return <AgentAccessTab agent={agent} builtIn={builtIn} canEdit={canEdit} />
+      case 'skills':
+        return <AgentSkillsTab agentId={agent.id} form={skills} />
       case 'todos':
         return <AgentTodosTab agent={agent} />
       case 'sub-agents':
@@ -117,8 +122,10 @@ const AgentPageReady = ({ agent, builtIn, canEdit, coreDocuments, documents, fun
           }
         />
         <div className="flex min-h-0 flex-1 flex-col" data-testid={`agent-tab-${tab}`}>{body}</div>
-        {(manages && formTab) || (modelOnly && tab === 'settings') ? <AgentSaveBar form={form} onSave={() => void form.save()} /> : null}
-        <AgentLeaveGuard active={form.isDirty} onDiscard={form.discardDraft} />
+        {(manages && formTab) || (modelOnly && tab === 'settings')
+          ? <AgentSaveBar form={form} onSave={() => void form.save()} /> : null}
+        <AgentLeaveGuard active={form.isDirty || skills.dirty}
+          onDiscard={() => { form.discardDraft(); skills.discard() }} />
       </div>
       {manages ? (
         <DesignerAssistantDock onOpen={() => setDockOpen(true)} open={dockOpen}>

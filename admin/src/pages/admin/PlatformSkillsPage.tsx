@@ -21,6 +21,12 @@ import { KnowledgePane } from '../../components/features/knowledge/KnowledgePane
 import { DocumentBody } from '../../components/features/knowledge/DocumentBody'
 import { PageEditor } from '../../components/features/knowledge/PageEditor'
 import { SkillDetailsDialog, type SkillDetailsInput } from '../../components/features/platform-skills/SkillDetailsDialog'
+import { SkillCatalogue } from '../../components/features/platform-skills/SkillCatalogue'
+import { SkillCategoriesDialog } from '../../components/features/platform-skills/SkillCategoriesDialog'
+import { SkillImportDialog } from '../../components/features/platform-skills/SkillImportDialog'
+import { SkillSourceFooter } from '../../components/features/platform-skills/PublishedSkillReader'
+import { FormField } from '../../components/shared/FormField'
+import { Input, Select } from '../../components/shared/FormControls'
 import { SkillHistoryDialog } from '../../components/features/platform-skills/SkillHistoryDialog'
 import { referencePage, skillDocument, skillFolder } from '../../components/features/platform-skills/document-model'
 import { useLocalBack } from '../../navigation/LocalBackContext'
@@ -28,7 +34,7 @@ import { NestedStage, useNestedStageHosted } from '../../navigation/NestedStage'
 import {
   skillPath, usePlatformSkills, usePlatformSkill, usePlatformSkillPages,
   usePlatformSkillPage, usePlatformSkillMutation, usePlatformSkillCategories,
-  usePlatformSkillAccess, usePlatformSkillDenial,
+  usePlatformSkillAccess, usePlatformSkillDenial, usePlatformSkillReview,
 } from '../../facades/platform-skills/hooks'
 import { formErrorMessage } from '../../facades/forms/form-errors'
 import type { SavePageInput } from '../../facades/knowledge/hooks'
@@ -57,6 +63,10 @@ const PlatformSkillsWorkspace = () => {
   const pageId = route.pageId && parsed.success ? route.pageId : undefined
   const [params, setParams] = useSearchParams()
   const category = params.get('category')
+  const categoryId = params.get('categoryId')
+  const search = params.get('query') ?? '', status = params.get('status') ?? ''
+  const [categoriesOpen, setCategoriesOpen] = useState(false)
+  const [importOpen, setImportOpen] = useState(false)
   const [detailsOpen, setDetailsOpen] = useState(false)
   const [creatingFolder, setCreatingFolder] = useState(false)
   const [withdrawOpen, setWithdrawOpen] = useState(false)
@@ -67,11 +77,13 @@ const PlatformSkillsWorkspace = () => {
   const hosted = useNestedStageHosted()
   const access = usePlatformSkillAccess()
   const enabled = access
-  const library = usePlatformSkills(!skillId && Boolean(category) && enabled, category ?? undefined)
+  const library = usePlatformSkills(!skillId && enabled, category ?? undefined, search || undefined, status
+    || undefined, categoryId ?? undefined)
   const categoriesQuery = usePlatformSkillCategories(enabled)
   const skillQuery = usePlatformSkill(skillId, enabled)
   const pagesQuery = usePlatformSkillPages(skillId, enabled)
   const pageQuery = usePlatformSkillPage(skillId, pageId, enabled)
+  const reviewQuery = usePlatformSkillReview(skillId, enabled)
   const readErrors = [library.query.error, categoriesQuery.query.error,
     skillQuery.error, pagesQuery.error, pageQuery.error]
   usePlatformSkillDenial(readErrors.find(deniedError))
@@ -146,9 +158,12 @@ const PlatformSkillsWorkspace = () => {
     <div className="p-[var(--page-gutter)]"><FormError>{t('loadError')}</FormError></div></div>
 
   const publication = skill ? <div className="flex flex-wrap items-center gap-3">
-    <Pill tone={skill.publishedReleaseId ? 'success' : 'muted'}>{t(skill.publishedReleaseId ? 'published' : 'draft')}</Pill>
+    <Pill tone={skill.publishedReleaseId ? 'success' : 'muted'}>{t(skill.publishedReleaseId
+      ? 'published' : 'draft')}</Pill>
     <span className="text-sm text-[color:var(--tx2)]">
       {t(skill.publishedReleaseId ? 'publishedHelp' : 'draftHelp')}</span>
+    <span className="text-sm text-[color:var(--tx2)]" role="status">{t('checkStatus', {
+      status: t(`check.${reviewQuery.data?.review?.state ?? 'notChecked'}`) })}</span>
   </div> : null
   const actions: PageHeaderAction[] = skillId ? [
     { id: 'new-document', label: t('newDocument'), priority: 100, primary: true,
@@ -158,20 +173,26 @@ const PlatformSkillsWorkspace = () => {
       onSelect: () => navigate(`${skillHome}/pages/${folder.id}?edit=1`) },
     { id: 'archive-folder', label: t('archive'), priority: 10, onSelect: () => setArchiveOpen(true) }] : []),
     { id: 'details', label: t('details'), priority: 60, onSelect: () => setDetailsOpen(true), disabled: !skill },
-    { id: 'publish', label: t('publish'), priority: 80, disabled: !skill || mutation.isPending,
+    { id: 'check', label: t('checkContent'), priority: 85,
+      disabled: !skill || mutation.isPending || ['pending', 'checking'].includes(reviewQuery.data?.review?.state ?? ''),
+      onSelect: () => operate({ method: 'post', path: `${skillPath(skillId)}/check`,
+        body: { revision: skill!.revision }, result: 'check' }) },
+    { id: 'publish', label: t('publish'), priority: 80,
+      disabled: !skill || mutation.isPending || reviewQuery.data?.review?.state !== 'clean',
       onSelect: () => operate({ method: 'post', path: `${skillPath(skillId)}/publish`,
         body: { revision: skill!.revision }, result: 'publish' }, () => setNotice(t('publishedNotice'))) },
     ...(skill?.publishedReleaseId ? [{ id: 'unpublish', label: t('unpublish'), priority: 20,
       onSelect: () => setWithdrawOpen(true) }] : []),
-  ] : [{ id: 'new-skill', label: t('newSkill'), priority: 100, primary: true, onSelect: () => setDetailsOpen(true) }]
+  ] : [{ id: 'new-skill', label: t('newSkill'), priority: 100, primary: true, onSelect: () => setDetailsOpen(true) },
+    { id: 'import', label: t('importSkills'), priority: 50, onSelect: () => setImportOpen(true) },
+    { id: 'manage-categories', label: t('manageCategories'), priority: 40, onSelect: () => setCategoriesOpen(true) }]
   const categories = categoriesQuery.items
   const rows = skillId ? pages.filter((item) => item.parentPageId === (folder?.id ?? null)).map(skillDocument)
-    : category ? library.items.map((item) => skillFolder(item.id, item.name))
-      : categories.map((item) => skillFolder(item, item))
-  const folderQuery = skillId ? pagesQuery : category ? library.query : categoriesQuery.query
+    : library.items.map((item) => skillFolder(item.id, item.name))
+  const folderQuery = skillId ? pagesQuery : library.query
   const toolbar = <ScreenHeader actions={actions} leading={<Icon name="book" />} onBack={folder || category ? backFolder
     : () => navigate(skillId ? PLATFORM_SKILLS_HOME : '/admin')}
-    title={folder?.title ?? skill?.name ?? category ?? t('title')} />
+    title={folder?.title ?? skill?.name ?? t('title')} />
   const reader = page && skill ? <KnowledgePane screen leading={<Icon name="book" />}
     onBack={() => navigate(`${skillHome}${page.parentPageId ? `?folder=${page.parentPageId}` : ''}`)}
     title={page.title === 'SKILL.md' ? skill.name : page.title} bottomActions={[
@@ -191,15 +212,18 @@ const PlatformSkillsWorkspace = () => {
       {publication}
       <FormError>{error}</FormError>
       {notice ? <p className="my-4 text-sm text-[color:var(--success-text)]" role="status">{notice}</p> : null}
-      <div className="mt-6"><DocumentBody canWrite={false} page={skillDocument(page)} renderLink={({ children, href }) => {
+      <div className="mt-6"><DocumentBody canWrite={false} page={skillDocument(page)} renderLink={({ children,
+        href }) => {
         const target = referencePage(href, page, pages)
         return target ? <a href={`${skillHome}/pages/${target.id}`} onClick={(event) => {
           event.preventDefault(); navigate(`${skillHome}/pages/${target.id}`)
-        }}>{children}</a> : href && (/^[a-z][a-z0-9+.-]*:/iu.test(href) || href.startsWith('//') || href.startsWith('#'))
+        }}>{children}</a> : href && (/^[a-z][a-z0-9+.-]*:/iu.test(href) || href.startsWith('//')
+          || href.startsWith('#'))
           ? <a href={href} rel="noreferrer noopener" target={href.startsWith('#') ? undefined : '_blank'}>{children}</a>
           : <span>{children}</span>
       }} /></div>
     </article>
+    <div className="mx-auto w-full max-w-3xl px-4"><SkillSourceFooter source={skill.source ?? null} /></div>
     {history ? <SkillHistoryDialog error={error} onClose={() => go({ history: null })}
       page={page} pending={mutation.isPending}
       onRestore={(versionId) => operate({ method: 'post', path: `${skillPath(skillId!)}/pages/${page.id}/restore`,
@@ -218,7 +242,8 @@ const PlatformSkillsWorkspace = () => {
       <div className="grid gap-3 px-[var(--page-gutter)] py-3">
         {publication}
         <div className="flex items-center gap-3"><p className="flex-1 text-sm text-[color:var(--tx2)]">
-          {skill?.description ?? t('intro')}</p>{!help.open ? <HelpButton onClick={() => help.setOpen(true)} /> : null}</div>
+          {skill?.description ?? t('intro')}</p>{!help.open ? <HelpButton
+            onClick={() => help.setOpen(true)} /> : null}</div>
         <FormError>{error}</FormError>
         {notice ? <p className="text-sm text-[color:var(--success-text)]" role="status">{notice}</p> : null}
         {skillId ? <nav aria-label={t('location')} className="flex flex-wrap gap-2 text-sm text-[color:var(--tx3)]">
@@ -226,19 +251,40 @@ const PlatformSkillsWorkspace = () => {
           {pathPages.map((item) => <span key={item.id}> / <button
             onClick={() => go({ folder: item.id })} type="button">{item.title}</button></span>)}
         </nav> : null}
+        {!skillId ? <div className="grid gap-3 sm:grid-cols-3">
+          <FormField label={t('search')}><Input value={search} onChange={event =>
+            go({ query: event.target.value || null, cursor: null, trail: null, page: null })} /></FormField>
+          <FormField label={t('category')}><Select
+            value={categoryId ?? categories.find(row => row.name === category)?.id ?? ''}
+            onChange={event => go({ categoryId: event.target.value || null, category: null, cursor: null,
+              trail: null, page: null })}>
+            <option value="">{t('allCategories')}</option>{categories.map(row =>
+              <option key={row.id} value={row.id}>{row.name}</option>)}
+          </Select></FormField>
+          <FormField label={t('status')}><Select value={status} onChange={event =>
+            go({ status: event.target.value || null, cursor: null, trail: null, page: null })}>
+            <option value="">{t('allStatuses')}</option><option value="draft">{t('draft')}</option>
+            <option value="published">{t('published')}</option>
+          </Select></FormField>
+        </div> : null}
+        {skill && reviewQuery.data?.review && !['clean', 'pending', 'checking'].includes(reviewQuery.data.review.state)
+          ? <p className="text-sm text-[color:var(--tx2)]">{t(`checkHelp.${reviewQuery.data.review.state}`)}</p> : null}
       </div>
       <div className="min-h-0 flex-1 overflow-auto px-[var(--page-gutter)]">
         <QueryState errorLabel={t('loadError')} loadingLabel={t('loading')}
           query={skillId && skillQuery.isError ? skillQuery : folderQuery}>
-          {() => !skillId && rows.length === 0 && !(category ? library.meta?.hasMore : categoriesQuery.meta?.hasMore) ? <EmptyState title={t('emptyTitle')}
+          {() => !skillId ? library.items.length === 0 && !search && !category && !categoryId && !status
+            && !library.meta?.hasMore
+            ? <EmptyState title={t('emptyTitle')}
             action={<button className="admin-button admin-button-primary" onClick={() => setDetailsOpen(true)}
-              type="button">{t('newSkill')}</button>}>{t('empty')}</EmptyState> :
+              type="button">{t('newSkill')}</button>}>{t('empty')}</EmptyState>
+            : <SkillCatalogue rows={library.items} onOpen={item => navigate(`${PLATFORM_SKILLS_HOME}/${item.id}`)}
+              renderStatus={item => t(item.publishedReleaseId ? 'published' : 'draft')} /> :
             <FinderFolderColumn columnActive creatingFolder={creatingFolder} createFolderPending={mutation.isPending}
               emptyLabel={t('emptyFolder')} onCancelFolder={() => setCreatingFolder(false)}
               onOpen={(item) => skillId ? item.kind === 'folder' ? go({ folder: item.id })
                 : navigate(`${skillHome}/pages/${item.id}`)
-                : category ? navigate(`${PLATFORM_SKILLS_HOME}/${item.id}`)
-                  : go({ category: item.title, cursor: null, trail: null, page: null, scope: null })}
+                : navigate(`${PLATFORM_SKILLS_HOME}/${item.id}`)}
               onSelect={() => undefined}
               onSubmitFolder={(title) => operate({ method: 'post', path: `${skillPath(skillId!)}/pages`,
                 result: 'page', body: { kind: 'folder', title, parentPageId: folder?.id ?? null } },
@@ -246,7 +292,7 @@ const PlatformSkillsWorkspace = () => {
         </QueryState>
       </div>
       {!skillId ? <PageFooter><PaginationFooter maxPageSize={50}
-        {...(category ? library : categoriesQuery)} /></PageFooter> : null}
+        {...library} /></PageFooter> : null}
     </HelpRailLayout> : null}
     {pageId && (!editing || hosted) ? <QueryState errorLabel={t('loadError')} loadingLabel={t('loading')}
       query={pageQuery.isError || pageQuery.isLoading ? pageQuery : skillQuery}>{() => reader}</QueryState> : null}
@@ -269,6 +315,8 @@ const PlatformSkillsWorkspace = () => {
       onClose={() => setDetailsOpen(false)}
       onSave={saveDetails}
       pending={mutation.isPending} skill={skill} /> : null}
+    {categoriesOpen ? <SkillCategoriesDialog categories={categories} onClose={() => setCategoriesOpen(false)} /> : null}
+    {importOpen ? <SkillImportDialog onClose={() => setImportOpen(false)} /> : null}
     <ConfirmDialog cancelLabel={t('cancel')} confirmLabel={t('unpublish')}
       body={<><p>{t('withdrawWarning')}</p><FormError>{error}</FormError></>}
       onCancel={() => setWithdrawOpen(false)}
