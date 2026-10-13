@@ -24,6 +24,7 @@
     "@nessie/runtime": "workspace:*",
     "@nessie/schemas": "workspace:*",
     "mailparser": "^3.9.20",
+    "postcss": "8.5.26",
     "sanitize-html": "^2.17.7"
   },
   "devDependencies": {
