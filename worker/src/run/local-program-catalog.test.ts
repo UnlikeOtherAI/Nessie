@@ -5,7 +5,9 @@ import { setTimeout as delay } from 'node:timers/promises'
 import { runAgenticLoop } from './agentic-loop.js'
 import type { ExecutorMcpTool } from '@nessie/schemas'
 
-import { inspectLocalProgram, localProgramOperation, localProgramServers, localProgramTimingName } from './local-program-catalog.js'
+import { createLocalProgramRun, inspectLocalProgram, localProgramOperation, localProgramServers, localProgramTimingName } from './local-program-catalog.js'
+import type { LoopResumeState } from './loop-resume.js'
+import { RunInterruption } from './execute/run-control.js'
 import { executorToolTimeouts } from './executor-command-timing.js'
 import type { ExecutorToolset } from './executor-toolset.js'
 import { truncateToolResult } from './tool-util.js'
@@ -26,6 +28,30 @@ const fixture = (tools: readonly ExecutorMcpTool[]): ExecutorToolset => ({
   timeoutErrorFor: () => null,
   timeoutMsFor: () => 100,
 })
+
+for (const kind of ['stop', 'pause'] as const) {
+  for (const watchAborted of [true, false]) {
+  test(`a ${kind} during restored discovery reaches the loop lifecycle (watch aborted: ${watchAborted})`, async () => {
+    const controller = new AbortController()
+    const toolset = fixture([tool(schema)])
+    let reads = 0
+    toolset.mcpCatalog = async (_server, _callId, _executorId, signal) => {
+      assert.equal(signal, controller.signal)
+      reads += 1
+      const interruption = new RunInterruption(kind)
+      if (watchAborted) controller.abort(interruption)
+      throw interruption
+    }
+    const restored = await createLocalProgramRun({
+      catalog: new ToolCatalog([]), toolset, signal: controller.signal, selectedOperationIds: null,
+      resume: { localProgramSources: [{ server: 'kelpie' }, { server: 'kelpie' }] } as LoopResumeState,
+    })
+    assert.equal(reads, 1)
+    assert.deepEqual(restored.sources, [])
+    assert.equal(restored.calls.size, 0)
+  })
+  }
+}
 
 test('cold program search returns copyable IDs and never activates unrelated tools', async () => {
   const catalog = new ToolCatalog([])

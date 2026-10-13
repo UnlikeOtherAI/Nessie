@@ -8,6 +8,7 @@ export type ExecutorDaemonSignatureDomain =
   | 'browser_cookie_import.poll'
   | 'browser_cookie_import.upload'
   | 'claim'
+  | 'cancel'
   | 'heartbeat'
   | 'local_inference.host'
   | 'poll'

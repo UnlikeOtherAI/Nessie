@@ -74,9 +74,9 @@ export const combineExecutorToolsets = (machines: Machine[]): ExecutorToolset =>
       const toolset = select(executorId, callId)
       return toolset?.handledNames.has(name) ? toolset.dispatch(name, args, callId, options) : failure
     },
-    mcpCatalog: async (server, callId, executorId) => {
+    mcpCatalog: async (server, callId, executorId, signal) => {
       const toolset = select(executorId, callId)
-      return toolset ? toolset.mcpCatalog(server, callId) : { failure }
+      return toolset ? toolset.mcpCatalog(server, callId, undefined, signal) : { failure }
     },
     finishCatalogRead: async (recordId, success, executorId) => {
       const machine = machines.find((entry) => entry.executorId === executorId)?.toolset

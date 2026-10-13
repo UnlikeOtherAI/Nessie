@@ -319,7 +319,7 @@ export const executeToolBatch = async (input: {
     } catch (error) {
       // The person's Stop or Pause, whatever the call threw on its way out: an
       // answer that says so, never an error, a timeout or a breaker count.
-      const interruption = runInterruptionOf(input.runSignal)
+      const interruption = runInterruptionOf(input.runSignal, error)
       const idle = !interruption && error instanceof WorkIdleError
       const fatal = !interruption && isFatalToolExecutionError(error)
       const rootAllowanceExhausted = !interruption && isRootAllowanceExhausted(error)
