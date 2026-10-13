@@ -327,25 +327,45 @@ dbTest('publication binds complete review evidence; metadata edits and category 
     const pinned = await readPublishedPlatformSkill(prisma, { skillId })
     await updatePlatformSkillCategory(prisma, actorId, category.id, { revision: 0, name: `Renamed ${suffix}` })
     assert.equal((await getPlatformSkill(prisma, skillId)).category, `Renamed ${suffix}`)
-    assert.equal((await prisma.platformSkillRelease.findUniqueOrThrow({ where: { id: pinned.releaseId } })).category, category.name)
+    assert.equal((await listPlatformSkills(prisma, { limit: 20, category: category.name })).data[0]!.id, skillId)
+    await assert.rejects(createPlatformSkillCategory(prisma, actorId,
+      { name: category.name, position: 0 }), /already exists/)
+    await assert.rejects(updatePlatformSkillCategory(prisma, actorId, destination.id,
+      { revision: 0, name: category.name }), /historical category link/)
+    const releaseCategory = await prisma.platformSkillRelease.findUniqueOrThrow({ where: { id: pinned.releaseId } })
+    assert.equal(releaseCategory.category, category.name)
     assert.equal((await readPublishedPlatformSkill(prisma, { skillId, releaseId: pinned.releaseId })).body, pinned.body)
     await assert.rejects(updatePlatformSkillCategory(prisma, actorId, category.id,
       { revision: 1, archive: true }), /another category/)
     await updatePlatformSkillCategory(prisma, actorId, category.id,
       { revision: 1, archive: true, moveToCategoryId: destination.id })
     assert.equal((await getPlatformSkill(prisma, skillId)).categoryId, destination.id)
+    assert.equal((await listPlatformSkills(prisma, { limit: 20, category: category.name })).data[0]!.categoryId,
+      destination.id)
+    assert.equal((await listPlatformSkills(prisma, { limit: 20, category: `Renamed ${suffix}` })).data[0]!.categoryId,
+      destination.id)
     await assert.rejects(publishPlatformSkill(prisma, actorId, skillId,
       (await getPlatformSkill(prisma, skillId)).revision), /successful check/)
     await checkedPublish(prisma, actorId, skillId, (await getPlatformSkill(prisma, skillId)).revision)
+    const approved = await updatePlatformSkill(prisma, actorId, skillId,
+      { revision: (await getPlatformSkill(prisma, skillId)).revision, endorsed: true })
+    assert.equal(approved.endorsed, true)
+    assert.equal('endorsedDigest' in approved, false)
+    await checkedPublish(prisma, actorId, skillId, approved.revision)
+    assert.equal((await readPublishedPlatformSkill(prisma, { skillId })).classification, 'nessie_approved')
     const current = await getPlatformSkill(prisma, skillId)
-    await updatePlatformSkill(prisma, actorId, skillId, { revision: current.revision, description: 'A changed description' })
+    await updatePlatformSkill(prisma, actorId, skillId,
+      { revision: current.revision, description: 'A changed description' })
+    assert.equal((await getPlatformSkill(prisma, skillId)).endorsed, false)
     await assert.rejects(publishPlatformSkill(prisma, actorId, skillId,
       (await getPlatformSkill(prisma, skillId)).revision), /successful check/)
     // Exact prior evidence stays valid while a separate draft changes.
     assert.equal((await readPublishedPlatformSkill(prisma, { skillId, releaseId: pinned.releaseId })).body, pinned.body)
     const release = await prisma.platformSkillRelease.findUniqueOrThrow({ where: { id: pinned.releaseId } })
-    await prisma.catalogContentReview.update({ where: { id: release.reviewId! }, data: { state: 'blocked' } })
-    await assert.rejects(readPublishedPlatformSkill(prisma, { skillId, releaseId: pinned.releaseId }), /successful check/)
+    await prisma.catalogContentReview.update({ where: { id: release.reviewId! },
+      data: { state: 'blocked' } })
+    await assert.rejects(readPublishedPlatformSkill(prisma,
+      { skillId, releaseId: pinned.releaseId }), /successful check/)
   } finally {
     if (skillId) {
       await prisma.platformSkillAudit.deleteMany({ where: { skillId } })

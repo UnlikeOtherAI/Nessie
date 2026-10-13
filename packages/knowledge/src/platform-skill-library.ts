@@ -1,5 +1,5 @@
 import type { PrismaClient } from '@prisma/client'
-import { PlatformSkillError, platformPageRecord, platformSkillRecord,
+import { PlatformSkillError, platformPageRecord, platformSkillDetailRecord,
   platformVersionRecord } from './platform-skill-read.js'
 
 export { listPlatformSkillCategories } from './platform-skill-categories.js'
@@ -7,7 +7,7 @@ export { listPlatformSkillCategories } from './platform-skill-categories.js'
 export const getPlatformSkill = async (prisma: PrismaClient, skillId: string) => {
   const skill = await prisma.platformSkill.findUnique({ where: { id: skillId }, include: { category: true } })
   if (!skill) throw new PlatformSkillError(404, 'Skill not found')
-  return platformSkillRecord(skill)
+  return platformSkillDetailRecord(prisma, skill)
 }
 
 export const listPlatformSkillPages = async (

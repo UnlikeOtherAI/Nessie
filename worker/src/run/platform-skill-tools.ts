@@ -10,7 +10,8 @@ export const dispatchPlatformSkillTool = (
   if (toolName === 'skills_list') return wrapTool(inputSummary, async () => {
     const result = await listAgentPublishedSkills(context.prisma, context.agentId,
       PlatformSkillCatalogueQuerySchema.parse(args), context.admittedSkillIds, context.admittedSkillReleases)
-    const output = { ...result, data: result.data.map(({ source: _source, ...row }) => row) }
+    const output = { ...result,
+      data: result.data.map(({ source: _source, classification: _classification, ...row }) => row) }
     while (JSON.stringify(output).length > 28_000 && output.data.length > 1) {
       output.data.pop()
       output.meta.hasMore = true
@@ -24,7 +25,8 @@ export const dispatchPlatformSkillTool = (
     context.consumedSources?.recordAdmittedVersion?.({ kind: 'platform_skill_version',
       id: result.versionId, version: result.releaseId, hash: result.contentHash })
     const { body, ...receipt } = result
-    const header = { ...receipt, source: undefined, references: receipt.references.slice(0, 8),
+    const header = { ...receipt, source: undefined, classification: undefined,
+      references: receipt.references.slice(0, 8),
       referencesAvailable: receipt.references.length, referencesListed: Math.min(receipt.references.length, 8) }
     return { toolName, inputSummary, outputPreview: `${JSON.stringify(header)}\n\n${body}` }
   })

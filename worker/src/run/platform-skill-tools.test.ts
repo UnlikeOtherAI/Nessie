@@ -42,6 +42,7 @@ test('skill dispatch paginates summaries and stamps immutable public sources wit
   const row = { id: skillId, slug: 'example', publishedReleaseId: releaseId, categoryId: randomUUID(), defaultLoadMode: null }
   const prisma = {
     platformSkill: { findMany: async (input: { take: number; where: unknown }) => {
+      if ('defaultLoadMode' in (input.where as object)) return []
       assert.equal((input.where as { publishedReleaseId: { not: null } }).publishedReleaseId.not, null)
       catalogueLimit = input.take; return [row]
     }, findUnique: async (input: { where: unknown }) => {
@@ -65,7 +66,8 @@ test('skill dispatch paginates summaries and stamps immutable public sources wit
     agentSkillSelection: { findMany: async () => [], findUnique: async () => null },
     $transaction: async (operation: (tx: unknown) => Promise<unknown>) => operation(prisma),
   } as unknown as PrismaClient
-  const context = { prisma, agentId: randomUUID(), consumedSources: sources, admittedSkillIds: [skillId] } as BuiltinToolRuntimeContext
+  const context = { prisma, agentId: randomUUID(), consumedSources: sources,
+    admittedSkillIds: [skillId] } as BuiltinToolRuntimeContext
   const catalogue = await dispatchPlatformSkillTool('skills_list', {}, context, 'catalogue')!
   assert.equal(catalogueLimit, 11)
   assert.doesNotMatch(catalogue.output, /# Guide|references\/detail/)
@@ -100,8 +102,9 @@ test('catalogue byte budget resumes after the last returned skill without skippi
   const prisma = {
     agentSkillPolicy: { findUnique: async () => null },
     agentSkillSelection: { findMany: async () => [] },
-    platformSkill: { findMany: async (input: { take: number; where: { id?: { gt: string } } }) =>
-      rows.filter((row) => !input.where.id || row.id > input.where.id.gt).slice(0, input.take) },
+    platformSkill: { findMany: async (input: { take: number;
+      where: { id?: { gt: string }; defaultLoadMode?: unknown } }) => input.where.defaultLoadMode ? []
+      : rows.filter((row) => !input.where.id || row.id > input.where.id.gt).slice(0, input.take) },
     platformSkillRelease: { findFirst: async (input: { where: { id: string; skillId: string; revokedAt: null } }) => {
       const row = rows.find((candidate) => candidate.id === input.where.skillId
         && candidate.publishedReleaseId === input.where.id)

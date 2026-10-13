@@ -45,7 +45,7 @@ export const assertPlatformSkillReleaseReview = async (db: Db, slug: string, rel
 
 export const platformSkillSource = (source: unknown) => source == null ? null : CatalogSourceSchema.parse(source)
 
-export const getPlatformSkillReview = async (prisma: PrismaClient, skillId: string) => {
+export const getPlatformSkillReview = async (prisma: Db, skillId: string) => {
   const { snapshot } = await draftPlatformSkillSnapshot(prisma, skillId)
   const digest = catalogContentDigest(snapshot)
   const review = await prisma.catalogContentReview.findFirst({ where: { subjectId: skillId,

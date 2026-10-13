@@ -5,7 +5,8 @@ import type {
 } from '@nessie/schemas'
 import { assertBundlePath, assertDocumentFilename, assertFolderHasNoContent } from './document-primitives.js'
 import { platformSkillReferences, validatePlatformSkillReferences } from './platform-skill-references.js'
-import { PlatformSkillError, platformPageRecord, platformSkillRecord } from './platform-skill-read.js'
+import { PlatformSkillError, platformPageRecord, platformSkillRecord,
+  platformSkillDetailRecord } from './platform-skill-read.js'
 import { resolvePlatformSkillCategory } from './platform-skill-categories.js'
 import { draftPlatformSkillSnapshot } from './platform-skill-review.js'
 import { catalogContentDigest, requireCleanCatalogContentReview } from '@nessie/runtime'
@@ -74,8 +75,14 @@ export const updatePlatformSkill = async (
     ...(input.categoryId || input.category ? { categoryId: (await resolvePlatformSkillCategory(tx, input)).id } : {}),
     revision: { increment: 1 },
   }, include: { category: true } })
+  if (input.endorsed !== undefined) {
+    const digest = input.endorsed
+      ? catalogContentDigest((await draftPlatformSkillSnapshot(tx, skillId)).snapshot) : null
+    updated.endorsedDigest = digest
+    await tx.platformSkill.update({ where: { id: skillId }, data: { endorsedDigest: digest } })
+  }
   await audit(tx, actorId, skillId, 'skill.updated')
-  return platformSkillRecord(updated)
+  return platformSkillDetailRecord(tx, updated)
 })
 
 export const createPlatformSkillPage = async (
@@ -179,7 +186,8 @@ export const publishPlatformSkill = async (prisma: PrismaClient, actorId: string
     const documents = Object.fromEntries(pages.map((page) => [page.path,
       { pageId: page.id, versionId: page.versions[0]!.id }]))
     const release = await tx.platformSkillRelease.create({ data: {
-      skillId, name: skill.name, description: skill.description, category: String(snapshot.metadata.category), documents,
+      skillId, name: skill.name, description: skill.description,
+      category: String(snapshot.metadata.category), documents,
       origin: skill.origin, source: skill.source ?? Prisma.DbNull, reviewId: review.id,
       endorsed: skill.endorsedDigest === catalogContentDigest(snapshot),
     } })
