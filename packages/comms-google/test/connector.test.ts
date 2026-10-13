@@ -325,3 +325,50 @@ test('discoverResources turns labels into resources, SPAM/TRASH off', async () =
   assert.equal(byId.get('Label_1')?.resourceType, 'mailbox_label')
   assert.equal(byId.get('Label_1')?.visibility, 'private-mailbox')
 })
+
+
+test('bounded recovery retains list pagination on retry and then switches to history pagination', async () => {
+  const since = 1_700_000_000_000
+  let profiles = 0
+  let retry = true
+  const listTokens: Array<string | null> = []
+  const connector = createGoogleConnector(baseDeps(makeFetch((url) => {
+    const request = new URL(url)
+    if (url.endsWith('/profile')) { profiles += 1; return { status: 200, body: { historyId: '500' } } }
+    if (request.pathname.endsWith('/messages')) {
+      assert.equal(request.searchParams.get('q'), `after:${Math.floor(since / 1000) - 1}`)
+      const pageToken = request.searchParams.get('pageToken')
+      listTokens.push(pageToken)
+      if (pageToken === 'list-second' && retry) return { status: 503, body: {} }
+      return { status: 200, body: pageToken ? { messages: [{ id: 'second' }] }
+        : { messages: [{ id: 'first' }, { id: 'old' }, { id: 'missing-receipt-time' }], nextPageToken: 'list-second' } }
+    }
+    if (request.pathname.includes('/messages/')) {
+      const id = request.pathname.split('/').at(-1)!
+      return { status: 200, body: { id, threadId: id,
+        ...(id === 'missing-receipt-time' ? {} : { internalDate: String(id === 'old' ? since - 1 : since + 1) }),
+        payload: { headers: [{ name: 'Date', value: new Date(since + 86_400_000).toUTCString() }] } } }
+    }
+    assert.ok(request.pathname.endsWith('/history'))
+    assert.equal(request.searchParams.get('startHistoryId'), '500')
+    assert.equal(request.searchParams.has('pageToken'), false, 'list tokens never reach history.list')
+    return { status: 200, body: { historyId: '600', history: [] } }
+  })))
+  const start = { cursor: JSON.stringify({ kind: 'recovery', arrivalSince: new Date(since).toISOString() }) }
+  const first = await connector.runIncrementalSync(connection(), start)
+  assert.deepEqual(first.events.map((event) => event.messageId), ['first'])
+  const saved = JSON.parse(first.checkpoint.cursor!) as { kind: string; pageToken: string; historyId: string }
+  assert.equal(saved.kind, 'recovery')
+  assert.equal(saved.pageToken, 'list-second')
+  await assert.rejects(connector.runIncrementalSync(connection(), first.checkpoint), /503/)
+  retry = false
+  const second = await connector.runIncrementalSync(connection(), first.checkpoint)
+  assert.deepEqual(second.events.map((event) => event.messageId), ['second'])
+  assert.equal(second.hasMore, true, 'history closes arrivals during the scan')
+  assert.deepEqual(JSON.parse(second.checkpoint.cursor!), { historyId: '500' })
+  const final = await connector.runIncrementalSync(connection(), second.checkpoint)
+  assert.equal(final.hasMore, false)
+  assert.deepEqual(JSON.parse(final.checkpoint.cursor!), { historyId: '600' })
+  assert.deepEqual(listTokens, [null, 'list-second', 'list-second'])
+  assert.equal(profiles, 1, 'the recovery baseline survives a failed page')
+})

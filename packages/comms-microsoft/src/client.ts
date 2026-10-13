@@ -205,14 +205,15 @@ export class MicrosoftGraphClient {
 
   async getFolderDelta(
     accessToken: string,
-    input: { folderId?: string; pageUrl?: string; pageSize: number },
+    input: { folderId?: string; pageUrl?: string; pageSize: number; arrivalSince?: string },
   ): Promise<MicrosoftDeltaPage | null> {
     const url = input.pageUrl
       ? assertGraphPageUrl(input.pageUrl)
       : graphQuery(
           `${MICROSOFT_GRAPH_BASE}/me/mailFolders/${encodeURIComponent(input.folderId ?? '')}`
             + '/messages/delta',
-          { '$select': messageSelect, '$top': String(input.pageSize) },
+          { '$select': messageSelect, '$top': String(input.pageSize),
+            ...(input.arrivalSince ? { '$filter': `receivedDateTime ge ${input.arrivalSince}` } : {}) },
         )
     const { status, body } = await requestJson(
       this.fetchImpl,

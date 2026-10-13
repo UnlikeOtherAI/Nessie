@@ -58,6 +58,8 @@ export type HistoryCursor = {
  * mailbox history point; `pageToken` pages one `users.history.list` response.
  */
 export type IncrementalCursor = {
+  kind?: 'recovery'
+  arrivalSince?: string
   historyId?: string
   pageToken?: string
 }
@@ -97,6 +99,7 @@ export const decodeHistoryCursor = (raw: string | undefined): HistoryCursor => {
 export const decodeIncrementalCursor = (raw: string | undefined): IncrementalCursor => {
   const obj = parseCursor(raw)
   return {
+    ...(obj.kind === 'recovery' ? { kind: 'recovery' as const, arrivalSince: optString(obj.arrivalSince) } : {}),
     historyId: optString(obj.historyId),
     pageToken: optString(obj.pageToken),
   }

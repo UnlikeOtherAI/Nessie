@@ -323,6 +323,11 @@ then select **Transfer**. This directly changes the private connection's owner;
 the recipient does not receive an invitation or have to accept it. Shared team
 mailboxes and provider-native Gmail/Microsoft connections do not offer this action.
 
+In UOA-bound organisations, the picker reads profile fields from UOA's
+organisation directory and filters stable subjects against the live selected-team
+roster. The transfer rechecks that roster; cached display profiles cannot retain
+eligibility after team membership is removed. No email or agent is a recipient.
+
 The new owner can immediately open the mailbox. The former owner loses access,
 and every existing agent grant is removed. The new owner chooses their own
 agents from **Agents with access**. The encrypted mail credential stays with the
@@ -349,6 +354,14 @@ mailboxes retain their existing bounded operational history. Private arrival
 signals reach only their owner; shared signals reach only their own team. New
 UIDs can feed an explicitly configured notification trigger; a baseline,
 expunge, or UIDVALIDITY reset does not count as new mail.
+
+Native Gmail and Microsoft account setup and Sync now establish new-mail
+monitoring without importing an entire old mailbox. Existing implicit startup
+history jobs recover automatically with their row IDs intact. Gmail uses its
+watch/profile history checkpoint; Outlook retains a received-time cutoff in
+its delta cursor. Resource-scoped explicit imports remain historical and never
+wake arrival agents. See [arrival startup and recovery](testing/mail-arrival-events.md)
+for checkpoint-expiry limits and focused verification.
 
 Deployment prerequisites and focused verification are in
 [mail arrival events](testing/mail-arrival-events.md).

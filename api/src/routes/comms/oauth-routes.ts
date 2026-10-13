@@ -1,6 +1,7 @@
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
 import {
   COMMS_SYNC_INITIAL_TOPIC,
+  COMMS_SYNC_INCREMENTAL_TOPIC,
   CommsConnectionStartResponseSchema,
   CommsConnectionStartRequestSchema,
   CommsProviderSchema,
@@ -416,7 +417,7 @@ export const registerCommsOAuthRoutes = (
           requestedCapabilities: payload.capabilities ?? [],
         })
         await enqueueQueueJob(prisma, {
-          topic: COMMS_SYNC_INITIAL_TOPIC,
+          topic: provider === 'slack' ? COMMS_SYNC_INITIAL_TOPIC : COMMS_SYNC_INCREMENTAL_TOPIC,
           payload: { connectionId },
         })
         await writeAuditEntry(prisma, {

@@ -6,6 +6,8 @@ import { z } from 'zod'
 
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { listActiveUoaTeamMembers } from '../services/comms/access.js'
+import { uoaIdentityDirectory, type UoaIdentityDirectory } from '../services/uoa-identity-directory.js'
+import { UoaRosterIdentityError } from '../services/uoa-org-roster.js'
 import { listUoaUsersForOrganization, listUsersForOrganization, toMemberDirectoryView } from '../services/users.js'
 import { sendMemberManagementError } from './member-management-errors.js'
 import { requireMailMutationRequest } from './connected-mail.js'
@@ -14,8 +16,18 @@ import type { RouteDeps } from './types.js'
 
 const IdSchema = z.object({ id: z.string().uuid() }).strict()
 
+type RecipientDirectory = {
+  identities: UoaIdentityDirectory
+  teamMembers: typeof listActiveUoaTeamMembers
+}
+const recipientDirectory: RecipientDirectory = {
+  identities: uoaIdentityDirectory, teamMembers: listActiveUoaTeamMembers,
+}
+
 /** The transfer picker and mutation ask the same live selected-team directory. */
-export const privateMailboxRecipients = async (deps: RouteDeps, actor: AuthorizedActionContext) => {
+export const privateMailboxRecipients = async (
+  deps: RouteDeps, actor: AuthorizedActionContext, directory: RecipientDirectory = recipientDirectory,
+) => {
   const organizationId = actor.tenant.organizationId
   const teamId = selectedTeamIdOf(actor.tenant)
   if (!await isLiveCommsTeamMember(deps.prisma, {
@@ -31,10 +43,18 @@ export const privateMailboxRecipients = async (deps: RouteDeps, actor: Authorize
   if (!team || !organization) return []
   if (organization.externalOrgId) {
     if (team.externalOrgId !== organization.externalOrgId || !team.externalTeamId) return []
-    const members = await listActiveUoaTeamMembers({
+    const identity = actor.actionContext.uoaIdentity
+    if (!identity) throw new UoaRosterIdentityError('The current UOA session is required.')
+    const members = await directory.teamMembers({
       externalOrgId: organization.externalOrgId, externalTeamId: team.externalTeamId,
     }, actor)
-    return toMemberDirectoryView(await listUoaUsersForOrganization(deps.prisma, organizationId, members),
+    // Team membership carries subjects and team roles, not complete identities.
+    // Profiles come from UOA's existing organisation directory; the fresh team
+    // roster alone decides which subjects may be offered or transferred to.
+    const subjects = new Set(members.map((member) => member.uoaSub))
+    const profiles = (await directory.identities.list({ externalOrgId: organization.externalOrgId, identity }))
+      .filter((member) => subjects.has(member.uoaSub))
+    return toMemberDirectoryView(await listUoaUsersForOrganization(deps.prisma, organizationId, profiles),
       actor.actor.actorId).filter((person) => person.id !== actor.actor.actorId)
   }
   const members = await deps.prisma.teamMember.findMany({ where: { teamId }, select: { userId: true } })
@@ -43,7 +63,9 @@ export const privateMailboxRecipients = async (deps: RouteDeps, actor: Authorize
     .filter((person) => person.id !== actor.actor.actorId && ids.has(person.id))
 }
 
-export const registerPrivateMailboxTransferRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
+export const registerPrivateMailboxTransferRoutes = (
+  app: FastifyInstance, deps: RouteDeps, directory: RecipientDirectory = recipientDirectory,
+): void => {
   const ownerInput = (actor: AuthorizedActionContext, connectionId: string) => ({
     connectionId, organizationId: actor.tenant.organizationId, ownerUserId: actor.actor.actorId,
   })
@@ -57,7 +79,8 @@ export const registerPrivateMailboxTransferRoutes = (app: FastifyInstance, deps:
     if (!params) return reply
     try {
       await requirePrivateMailboxOwner(deps.prisma, ownerInput(actor, params.id))
-      return createApiResponse({ users: UserRecordSchema.array().parse(await privateMailboxRecipients(deps, actor)) })
+      const recipients = await privateMailboxRecipients(deps, actor, directory)
+      return createApiResponse({ users: UserRecordSchema.array().parse(recipients) })
     } catch (error) {
       if (sendMailboxConnectionRefusal(reply, error)) return reply
       if (sendMemberManagementError(request, reply, error, 'team')) return reply
@@ -79,7 +102,7 @@ export const registerPrivateMailboxTransferRoutes = (app: FastifyInstance, deps:
         ...ownerInput(actor, params.id), recipientUserId: body.recipientUserId,
         teamId: selectedTeamIdOf(actor.tenant), requestId: actor.actionContext.requestId,
       }, { authorizeRecipient: async () =>
-        (await privateMailboxRecipients(deps, actor)).some((person) => person.id === body.recipientUserId) })
+        (await privateMailboxRecipients(deps, actor, directory)).some((person) => person.id === body.recipientUserId) })
       return createApiResponse({ transferred: true })
     } catch (error) {
       if (sendMailboxConnectionRefusal(reply, error)) return reply
