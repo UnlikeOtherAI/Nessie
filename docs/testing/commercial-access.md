@@ -232,6 +232,9 @@ gate passed all 29 API, 18 runtime and nine worker cases with zero skips.
 The existing clock/history journey remained green. The new storage journey
 reached a React error boundary before consent rendered; its failure screenshot
 is retained, and console diagnostics are added for the targeted repair.
+Diagnostics identified a fixture-envelope error: the public recurring-addons
+example wraps its read projection in `recurring_addons`. The storage journey
+now supplies that exact projection rather than the complete example envelope.
 
 Run focused server checks through Turbo, with `DATABASE_URL` exported:
 

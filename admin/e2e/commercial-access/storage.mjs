@@ -6,7 +6,7 @@ import { createSidebarMenuFixtures, ids } from '../sidebar-menus/fixtures.mjs'
 
 const packageRoot = new URL('../../../packages/billing-statement-protocol/', import.meta.url)
 const credits = JSON.parse(await readFile(new URL('fixtures/billing-credits-v1.example.json', packageRoot), 'utf8'))
-const addons = JSON.parse(await readFile(new URL('fixtures/billing-recurring-addons-v1.example.json', packageRoot), 'utf8'))
+const addons = JSON.parse(await readFile(new URL('fixtures/billing-recurring-addons-v1.example.json', packageRoot), 'utf8')).recurring_addons
 const statement = JSON.parse(await readFile(new URL('fixtures/billing-statement-v2.example.json', packageRoot), 'utf8'))
 const consent = 'I authorize automatic purchases of whole 1 TB storage blocks at the displayed monthly unit price, including immediate prorated expansions. This authorization is separate from inference credit top-ups.'
 const subject = { product: 'nessie', organisation_id: ids.org, team_id: ids.team, user_id: ids.user }
@@ -32,8 +32,9 @@ const open = async (browser, width) => {
   const state = { kind: 'setup', manager: true, setupRequests: [], recoveryRequests: [], hold: false, release: null }
   const baseline = createSidebarMenuFixtures()
   const errors = []
+  const consoleErrors = []
   page.on('pageerror', error => errors.push(error.message))
-  page.on('console', message => { if (message.type() === 'error') errors.push(message.text()) })
+  page.on('console', message => { if (message.type() === 'error') consoleErrors.push(message.text()) })
   await context.route('**/api/**', async route => {
     const path = new URL(route.request().url()).pathname
     const json = data => route.fulfill({ json: { data } })
@@ -90,7 +91,7 @@ const open = async (browser, width) => {
   await context.route('https://*.stripe.com/**', route => route.fulfill({
     contentType: 'text/html', body: '<main>Synthetic storage handoff. No payment.</main>' }))
   await page.goto(`${ADMIN_URL}/admin/billing`, { waitUntil: 'domcontentloaded' })
-  return { context, page, state, errors }
+  return { context, page, state, errors, consoleErrors }
 }
 
 export const verifyStorageJourney = async (browser, output) => {
@@ -130,7 +131,7 @@ export const verifyStorageJourney = async (browser, output) => {
       assert.deepEqual(fixture.errors, [])
     } catch (error) {
       await page.screenshot({ path: resolve(output, `storage-failure-${width}.png`), fullPage: true })
-      console.error({ errors: fixture.errors, screen: await page.locator('body').innerText() })
+      console.error({ errors: fixture.errors, consoleErrors: fixture.consoleErrors, screen: await page.locator('body').innerText() })
       throw error
     } finally {
       state.release?.()
