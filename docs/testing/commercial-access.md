@@ -88,8 +88,9 @@ counter/delete/restore/transfer/rollback coverage. The new content fixture
 failed the existing standard-channel slug constraint before measuring content;
 the fixture now supplies its required slug. This is recorded separately from
 the earlier tunnel failure and is not a successful full meter gate.
-The current vendored protocol is UOA commit `b3c0141e`, package 5.9.1, with
-normalized LF text under the existing canonical digest workflow.
+The vendored protocol is now UOA commit `1d03cd4b`, package 5.10.2, with
+normalized LF text under the existing canonical digest workflow. The digest
+gate passed before the storage consumer was wired; no generated schema is edited locally.
 At `f5e88582e`, the same focused Turbo gate passed **12/12 with zero skips**
 on the upgraded checkpoint database. A separate fresh database then applied all
 551 migrations, including the preserved original and forward repair, and passed
@@ -176,6 +177,42 @@ Basis-free run reads now check the actual run and trigger message dates before
 their former early return. Delayed automatic naming cannot read an older source.
 The headless journey adds an already-open search and cached header/sidebar title
 assertion; these additions require a new run before being recorded as passing.
+
+At `9eef96fbf`, Maxis passed the updated headless journey, including the
+already-open search and cached header/sidebar assertions plus restoration.
+The affected typecheck passed 40 tasks and worker/client builds passed 35.
+The fresh dedicated Fedora database gate passed 18 runtime cases and one
+worker learned-source case, with zero skips. The added basis-free run case
+proved that a recent copy cannot lift an old trigger's restriction.
+
+## Company storage customer doorway
+
+Company storage lives in `/admin/billing`, beside the existing customer credits
+and recurring products. Chat and Documents' shared storage notice is its
+in-context doorway. The panel renders only a current manager projection;
+receipt expiry, a failed refresh or a confirmed role demotion removes retained
+financial data. The company byte count and saved-content measurement timestamp
+come from the functional product receipt. Prices, purchase counts, actual renewal
+date, invoices and deadlines come from UOA's strict storage read projection.
+All unresolved invoices are shown; a pending expansion is displayed separately.
+
+Separate storage consent shows UOA's exact unit price, monthly cadence, zero
+card-setup charge and full automatic-expansion terms before a required checkbox
+enables setup. The server re-fetches the projection and relays only its exact
+frozen catalog/consent action. Card setup does not itself buy a block or authorize
+inference top-ups. Terminal first-purchase recovery re-fetches the exact original
+expansion action; open invoices use only UOA-verified HTTPS Stripe invoice hosts.
+The published mutation schemas are scoped and validated. Browser redirects,
+pending retries and setup results never assign paid product access. Return/focus
+and explicit refresh re-read UOA and the bounded functional receipt.
+Minor-unit formatting uses exact integer arithmetic solely to present the
+UOA-authored amount; the product computes no billing rates or invoice totals.
+
+The focused API commercial task now includes storage binding/privacy/consent/
+recovery tests, related thought-log fixtures and actual agent-message pagination.
+The headless commercial journey adds desktop and phone storage consent, both
+unresolved invoices, the exact terminal retry and demotion. These new storage
+checks are implementation at this checkpoint and await an executed result.
 
 Run focused server checks through Turbo, with `DATABASE_URL` exported:
 

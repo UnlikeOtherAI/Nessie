@@ -15,6 +15,7 @@ const channelId = '00000000-0000-4000-8000-000000000003'
 const threadId = '00000000-0000-4000-8000-000000000004'
 const agentId = '00000000-0000-4000-8000-000000000005'
 const runId = '00000000-0000-4000-8000-000000000006'
+const runCreatedAt = new Date('2026-08-05T10:00:00.000Z')
 const rootMessageId = '00000000-0000-4000-8000-000000000007'
 
 const actorContext: AuthorizedActionContext = {
@@ -86,11 +87,13 @@ const makeApp = (input: {
               id: runId,
               replyRootMessageId: rootMessageId,
               status: 'running',
+              createdAt: runCreatedAt,
             },
       // The column is selected for every live run; most runs here take nothing.
-      findMany: async () => (input.runningRuns ?? []).map((run) => ({ steeringRequesterUserId: null, ...run })),
+      findMany: async () => (input.runningRuns ?? []).map((run) => ({ steeringRequesterUserId: null, createdAt: runCreatedAt, ...run })),
       // The disclosure gate resolves the run's channel to evaluate scope grants.
-      findUnique: async () => ({ agentId, thread: { channelId } }),
+      findUnique: async () => ({ agentId, createdAt: runCreatedAt, triggerMessage: null,
+        thread: { channelId, channel: { organizationId } } }),
     },
     runThinkingChunk: {
       findMany: async (args: { take: number }) => newestFirst(input.chunks ?? [], args.take),
@@ -181,6 +184,7 @@ test('the run log returns ordered entries with string ids and the resolved ancho
     const { data } = response.json()
     assert.deepEqual(data.run, {
       agentId,
+      createdAt: runCreatedAt.toISOString(),
       id: runId,
       rootMessageId,
       status: 'running',

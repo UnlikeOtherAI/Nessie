@@ -79,7 +79,8 @@ const makeApp = (viewerUserId: string) => {
 
     teamMember: { findMany: async () => [] },
     run: {
-      findUnique: async () => ({ agentId: AGENT_ID, thread: { channelId: CHANNEL_ID } }),
+      findUnique: async () => ({ agentId: AGENT_ID, createdAt: new Date(), triggerMessage: null,
+        thread: { channelId: CHANNEL_ID, channel: { organizationId: ORGANIZATION_ID } } }),
     },
     runBasisScope: {
       // Only the insider satisfies the run's user-private source scope.

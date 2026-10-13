@@ -55,16 +55,51 @@ export const commercialEventsV1JsonSchema = object({ schema_version: { const: 1 
 export const commercialAcknowledgementV1JsonSchema = object({ ...subject, event_id: id,
   recipient_user_id: id, channel: { enum: ['alert', 'personal_assistant'] }, receipt_id: id });
 export const phoneReleaseRequestV1JsonSchema = object({ ...subject, incident_id: id });
-export const phoneReleaseVerdictV1JsonSchema = object({ ...subject, schema_version: { const: 1 },
-  incident_id: id, authorized: boolean, resource_id: id,
-  account_sid: { anyOf: [{ type: 'string', pattern: '^AC[0-9a-fA-F]{32}$' }, { type: 'null' }] },
-  phone_number_sid: { anyOf: [{ type: 'string', pattern: '^PN[0-9a-fA-F]{32}$' }, { type: 'null' }] },
-  valid_until: timestamp });
+const releaseProperties = { ...subject, schema_version: { const: 1 }, incident_id: id, resource_id: id, valid_until: timestamp };
+export const phoneReleaseVerdictV1JsonSchema = { oneOf: [
+  object({ ...releaseProperties, authorized: { const: true },
+    account_sid: { type: 'string', pattern: '^AC[0-9a-fA-F]{32}$' },
+    phone_number_sid: { type: 'string', pattern: '^PN[0-9a-fA-F]{32}$' } }),
+  object({ ...releaseProperties, authorized: { const: false }, account_sid: { type: 'null' }, phone_number_sid: { type: 'null' } }),
+] } as const;
+const human = { ...subject, team_id: id, user_id: id };
+const setup = object({ unit_amount_minor: bytes, currency: { type: 'string', pattern: '^[A-Z]{3}$' },
+  block_bytes: { const: '1000000000000' }, cadence: { const: 'month' }, current_cycle_proration_minor: bytes,
+  consent_text: { type: 'string', minLength: 1, maxLength: 2000 }, consent_version: { const: 'company-storage-auto-expansion-v1' },
+  action: object({ method: { const: 'POST' }, path: { const: '/billing/v1/storage/mandate' },
+    body: object({ ...human, catalog_id: id, consent_version: { const: 'company-storage-auto-expansion-v1' }, accepted: { const: true } }) }) });
+const nullable = (schema: unknown) => ({ anyOf: [schema, { type: 'null' }] });
+export const storageReadV1JsonSchema = { oneOf: [
+  object({ ...subject, subject: object({ team_id: id, user_id: id }), schema_version: { const: 1 }, can_manage: { const: false }, setup: { type: 'null' } }),
+  object({ ...subject, subject: object({ team_id: id, user_id: id }), schema_version: { const: 1 }, can_manage: { const: true }, state: { enum: ['billing_region_required',
+    'catalog_required', 'cost_evidence_required', 'setup_available', 'ready', 'payment_pending', 'recovery_required'] },
+  setup: nullable(setup), mandate: nullable(object({ id, state: id })),
+  subscription: nullable(object({ purchased_blocks: { type: 'integer', minimum: 0 }, pending_blocks: { type: 'integer', minimum: 0 },
+    currency: { type: 'string', pattern: '^[A-Z]{3}$' }, unit_amount_minor: bytes, current_period_start: nullableDate, current_period_end: nullableDate })),
+  pending_expansion: nullable(object({ id, state: id, required_blocks: { type: 'integer', minimum: 1 },
+    invoice_id: nullable(id), invoice_url: nullable({ type: 'string', format: 'uri' }), invoice_amount_minor: nullableBytes,
+    invoice_currency: nullable({ type: 'string', pattern: '^[A-Z]{3}$' }),
+    grace_ends_at: nullableDate, recovery_action: nullable(object({ method: { const: 'POST' }, path: { const: '/billing/v1/storage/recover' },
+      body: object({ ...human, expansion_id: id }) })) })),
+  payment_recoveries: { type: 'array', items: object({ incident_id: id, invoice_id: id,
+    invoice_url: nullable({ type: 'string', format: 'uri' }), invoice_amount_minor: bytes,
+    invoice_currency: { type: 'string', pattern: '^[A-Z]{3}$' }, grace_ends_at: timestamp }) },
+  observed_at: timestamp, valid_until: timestamp }),
+] } as const;
+export const storageMandateResultV1JsonSchema = { oneOf: [
+  object({ ...subject, schema_version: { const: 1 }, mandate_id: id, state: { const: 'open' },
+    url: { type: 'string', format: 'uri', pattern: '^https://checkout\\.stripe\\.com/' }, expires_at: timestamp }),
+  object({ ...subject, schema_version: { const: 1 }, mandate_id: id,
+    state: { enum: ['accepted', 'processing', 'expired', 'revoked'] }, url: { type: 'null' }, expires_at: { type: 'null' } }),
+] } as const;
+export const storageRecoveryResultV1JsonSchema = object({ ...subject, schema_version: { const: 1 },
+  expansion_id: id, attempt_id: nullable(id), state: { enum: ['payment_pending', 'paid', 'reconciliation_required'] } });
 export const commercialProtocolV1JsonSchema = {
   $schema: 'https://json-schema.org/draft/2020-12/schema',
   $id: 'https://authentication.unlikeotherai.com/schemas/commercial-policy-v1.json',
   $defs: { entitlement: productEntitlementV1JsonSchema, ensure_request: storageEnsureRequestV1JsonSchema,
     ensure_response: storageEnsureV1JsonSchema, observation_request: storageObservationRequestV1JsonSchema,
-    events: commercialEventsV1JsonSchema, acknowledgement: commercialAcknowledgementV1JsonSchema,
-    phone_release_request: phoneReleaseRequestV1JsonSchema, phone_release_response: phoneReleaseVerdictV1JsonSchema },
+    events: commercialEventsV1JsonSchema, acknowledgement: commercialAcknowledgementV1JsonSchema, storage_read: storageReadV1JsonSchema,
+    phone_release_request: phoneReleaseRequestV1JsonSchema, phone_release_response: phoneReleaseVerdictV1JsonSchema,
+    storage_mandate_result: storageMandateResultV1JsonSchema, storage_recovery_result: storageRecoveryResultV1JsonSchema },
 } as const;

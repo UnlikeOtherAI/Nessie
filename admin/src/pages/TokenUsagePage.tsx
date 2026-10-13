@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { UoaBillingCreditsPanel } from '../components/features/billing/UoaBillingCreditsPanel'
 import { UoaBillingRecurringAddonsPanel } from '../components/features/billing/UoaBillingRecurringAddonsPanel'
+import { UoaCompanyStoragePanel } from '../components/features/billing/UoaCompanyStoragePanel'
 import {
   UoaBillingPlanSummary,
   UoaBillingStatementPanel,
@@ -139,6 +140,7 @@ const CreditsScreen = ({ eyebrowKey, titleKey, region = false }: {
                   <>
                     {canReadStatement && <UoaBillingPlanSummary />}
                     <UoaBillingRecurringAddonsPanel />
+                    <UoaCompanyStoragePanel />
                   </>
                 )}
                 onViewStatement={canReadStatement ? () => setView('statement') : undefined}

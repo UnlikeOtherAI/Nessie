@@ -41,6 +41,7 @@ const fakeStore = (
 ) => {
   const state = { title: initialTitle }
   const prisma = {
+    organization: { findUnique: async () => ({ externalOrgId: null }) },
     modelSubscriptionAgentGrant: {
       findUnique: async (args: { where: { organizationId_agentId_scopeUserId: {
         organizationId: string; agentId: string; scopeUserId: string } } }) => {

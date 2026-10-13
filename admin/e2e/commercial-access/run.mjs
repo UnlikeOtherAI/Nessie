@@ -7,6 +7,7 @@ import { launchBrowser } from '../navigation/lib/browser.mjs'
 import { ADMIN_URL } from '../navigation/lib/config.mjs'
 import { assertFreshServersAvailable, startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
 import { channels, conversationId, createSidebarMenuFixtures, ids } from '../sidebar-menus/fixtures.mjs'
+import { verifyStorageJourney } from './storage.mjs'
 
 const output = process.env.COMMERCIAL_ACCESS_E2E_ARTIFACTS_DIR
 if (!output) throw new Error('Set COMMERCIAL_ACCESS_E2E_ARTIFACTS_DIR to a durable evidence directory outside the worktree')
@@ -165,6 +166,7 @@ try {
     'a verified unbound local install never acquires hosted restrictions on refresh errors')
   for (const fixture of opened) assert.deepEqual(fixture.errors, [])
   console.log('Commercial access: clock expiry, failed refresh, same-row recovery, free storage, waiting recovery and local isolation passed.')
+  await verifyStorageJourney(browser, output)
 } finally {
   for (const fixture of opened) {
     fixture.state.release?.()
