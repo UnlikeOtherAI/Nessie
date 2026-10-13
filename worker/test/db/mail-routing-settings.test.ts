@@ -185,7 +185,7 @@ databaseTest('shared incoming actions wake their granted agent once and recheck 
   assert.equal((await dispatchMailTool('email_account_clients_access', { ...helperRef, allowed: false },
     context, 'legacy helper removal'))?.success, false, 'legacy helper removal cannot remove a responder')
   const otherResponder = await prisma.agent.create({ data: { organizationId: org.id, teamId: team.id,
-    name: 'Other named responder', visibility: 'team' } })
+    name: 'Other named responder', visibility: 'team', ownerUserId: user.id } })
   const conflict = await roles(otherResponder.id, 'auto', designerContext)
   assert.equal(conflict?.success, false, 'one primary responder is a shared UI/tool invariant')
   assert.match(conflict!.output, /Incoming reader already answers this channel/)
@@ -196,6 +196,8 @@ databaseTest('shared incoming actions wake their granted agent once and recheck 
   assert.equal(automatic?.success, true, automatic?.output)
   assert.equal(JSON.parse(automatic!.output).selectedAgent.mode, 'auto')
   assert.equal(JSON.parse(automatic!.output).automaticRepliesRequireCustomerWake, true)
+  assert.equal(JSON.parse(automatic!.output).automaticRepliesSubjectToDisclosureChecks, true)
+  assert.equal(JSON.parse(automatic!.output).automaticRepliesSubjectToReplyLimits, true)
   assert.equal(JSON.parse(automatic!.output).incomingMailActions.inboxEffectiveAction, agent.id,
     'automatic role reports the existing reader instead of silently changing its route')
   assert.deepEqual((await prisma.mailboxConnection.findUniqueOrThrow({ where: { id: mailbox.id } }))
@@ -208,7 +210,7 @@ databaseTest('shared incoming actions wake their granted agent once and recheck 
 
   const otherTeam = await prisma.team.create({ data: { projectId: project.id, name: 'Other team' } })
   const foreignAgent = await prisma.agent.create({ data: { organizationId: org.id, teamId: otherTeam.id,
-    name: 'Foreign team agent', visibility: 'team' } })
+    name: 'Foreign team agent', visibility: 'team', ownerUserId: user.id } })
   assert.equal((await roles(foreignAgent.id, 'auto'))?.success, false, 'another team’s agent cannot answer this mailbox')
   await prisma.mailboxConnection.update({ where: { id: mailbox.id }, data: { status: 'disabled' } })
   assert.equal((await roles(agent.id, 'auto'))?.success, false, 'disabled mailbox cannot acquire automatic reply roles')

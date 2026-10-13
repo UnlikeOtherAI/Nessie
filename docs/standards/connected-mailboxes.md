@@ -119,7 +119,7 @@ manager, active same-team mailbox, live selected-team entitlement, eligible
 same-team shared agent and endpoint fence. UOA authority is fetched before locks
 and its request subject/epoch/team proof is revalidated under the existing lock;
 local-only installations re-read local membership. A live PA or Designer
-requester is required. The tool cannot enroll an account or activate sending.
+requester is required. The tool does not enroll or activate a Clients account.
 `email_account_actions_read` returns this tool and the Clients
 doorway for enrolled accounts. Give the incoming agent
 `clients_list`, `clients_read`, and `clients_reply`; mailbox access alone does
@@ -138,7 +138,10 @@ a role never rewrites routing, clears another folder or replaces another agent.
 Selecting `auto` does not lend customer-wake authority to ticket, generic mail or
 other project runs: automatic sending still requires the exact `clients.reply`
 customer wake and signed receipt for that conversation, with existing disclosure
-and reply-limit checks. Reply-role configuration changes no automatic-send policy.
+and reply-limit checks. Reply-role configuration changes no automatic-send policy. After a colleague
+answers, private or project-channel sources outside the customer activity scope
+still require approval; the role result explicitly retains disclosure and
+reply-limit conditions, so the assistant cannot promise unchecked delivery.
 The regression follows this selected helper's actual incoming trigger, builtin
 read/reply dispatch, exact consumed approval and one SMTP send on replay while
 preserving the existing responder.

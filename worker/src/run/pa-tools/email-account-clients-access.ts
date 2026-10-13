@@ -68,10 +68,11 @@ export const runEmailAccountClientsAccessTool = async (
   const currentMailbox = await context.prisma.mailboxConnection.findFirst({ where: {
     id: accountId, organizationId: member.organizationId, teamId: member.teamId, ownerUserId: null,
   }, select: { mailAutomationSettings: true } })
-  const routing = mailAutomationTeamSettings(currentMailbox?.mailAutomationSettings, member.teamId)
+  if (!currentMailbox) throw new Error('That shared email account is no longer available in this team.')
+  const routing = mailAutomationTeamSettings(currentMailbox.mailAutomationSettings, member.teamId)
   const incomingMailActions = { defaultAction: routing?.defaultAction ?? 'none',
     inboxFolderAction: routing?.folderActions['INBOX'] ?? 'inherit',
-    inboxEffectiveAction: resolveMailAutomationAction(currentMailbox?.mailAutomationSettings, member.teamId, ['INBOX']),
+    inboxEffectiveAction: resolveMailAutomationAction(currentMailbox.mailAutomationSettings, member.teamId, ['INBOX']),
     settingsTool: 'email_account_actions_read', automaticRepliesUseClientsIncomingMail: true }
   const selectedAgent = access.agents.find((agent) => agent.agentId === args.agentId)
   return { toolName: 'email_account_clients_access', inputSummary: `accountId=${accountId}`,
@@ -79,6 +80,7 @@ export const runEmailAccountClientsAccessTool = async (
       settingsUrl: `/comms/accounts/${endpoint.id}`, agents: access.agents, candidates: candidates.agents,
       requiredTools: ['clients_list', 'clients_read', 'clients_reply'], replyTool: 'clients_reply',
       helperRepliesRequireHumanApproval: true, automaticRepliesRequireCustomerWake: true, incomingMailActions,
+      automaticRepliesSubjectToDisclosureChecks: true, automaticRepliesSubjectToReplyLimits: true,
       allowedModes: ['on_request', 'draft', 'auto'],
       ...(args.agentId ? { selectedAgent: selectedAgent ?? null } : {}) }) }
 }
