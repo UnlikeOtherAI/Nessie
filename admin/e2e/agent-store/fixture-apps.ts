@@ -77,19 +77,27 @@ productivity[0] = {
 
 const ALL: AppSummaryRecord[] = [...communication, ...development, ...productivity]
 const ORDER: AppCategory[] = ['communication', 'development', 'productivity']
+let recoveredAccount = false
+
+export const answerAppReconnect = (path: string) => {
+  if (path !== `/api/app-connections/${id(999)}/reconnect`) return null
+  recoveredAccount = true
+  return { status: 'connected', connectionId: id(999) }
+}
 
 /** Synthetic response states for the public-catalog journey; no production approval is asserted. */
 export const answerAppDetail = (slug: string): AppDetailRecord | null => {
   const found = ALL.find((entry) => entry.slug === slug || entry.id === slug)
   if (!found) return null
   const params = new URLSearchParams(location.search)
-  const returning = params.get('viewer') === 'returning'
+  const expiredAccount = params.get('viewer') === 'expired' && !recoveredAccount
+  const returning = params.get('viewer') === 'returning' || params.get('viewer') === 'expired'
   const expired = params.get('review') === 'expired'
   const withdrawn = params.get('review') === 'withdrawn'
   const approved = found.nessieApproved && !expired && !withdrawn
   return {
     ...found, connectionCount: returning ? 1 : 0,
-    state: returning ? 'connected' : withdrawn ? 'disabled' : 'available',
+    state: expiredAccount ? 'auth_expired' : returning ? 'connected' : withdrawn ? 'disabled' : 'available',
     nessieApproved: approved,
     nessieApproval: approved ? {
       testedAt: '2026-10-13T00:00:00.000Z', expiresAt: '2026-11-02T00:00:00.000Z',
@@ -99,7 +107,8 @@ export const answerAppDetail = (slug: string): AppDetailRecord | null => {
     availableForNewConnections: !withdrawn, agentsWithAccess: [], canEditTransport: false, canLock: false,
     capabilities: { tools: [] },
     connections: returning ? [{
-      id: id(999), displayName: 'My fixture account', scopeType: 'user', scopeId: id(998), status: 'connected',
+      id: id(999), displayName: 'My fixture account', scopeType: 'user', scopeId: id(998),
+      status: expiredAccount ? 'expired' : 'connected',
       lastConnectedAt: '2026-10-13T00:00:00.000Z', errorMessage: null,
       canDisconnect: true, canReconnect: true, canRefreshCapabilities: true,
     }] : [],

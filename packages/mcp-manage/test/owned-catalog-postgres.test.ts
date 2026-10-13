@@ -7,8 +7,8 @@ import { createPgPool } from '@nessie/runtime'
 
 import { syncOwnedCatalog } from '../src/owned-catalog/sync.js'
 import { catalogMaterialDigest } from '../src/owned-catalog/material.js'
-import { presentAppDetail } from '../src/apps/app-presenter.js'
-import { snapshotFixture } from './owned-catalog-fixture.js'
+import { presentAppDetail, presentAppSummary } from '../src/apps/app-presenter.js'
+import { catalogFixture, snapshotFixture } from './owned-catalog-fixture.js'
 
 const databaseTest = process.env.DATABASE_URL ? test : test.skip
 
@@ -32,6 +32,24 @@ databaseTest('public catalog projection is atomic, fenced and preserves explicit
     assert.equal(original.nessieApproved, false)
     assert.equal(original.madeByNessie, false)
 
+    // At the expiry boundary, one response must never pair a positive badge with no review.
+    const approval = { ...JSON.parse(catalogFixture('approval')) as Record<string, unknown>,
+      materialDigest: original.ownedCatalogMaterialDigest,
+      evidenceUrl: 'https://github.com/UnlikeOtherAI/nessie-mcp-catalog/blob/main/reviews/fixture.json',
+      decisionUrl: 'https://github.com/UnlikeOtherAI/nessie-mcp-catalog/pull/1',
+    }
+    const expiry = Date.parse(String(approval.expiresAt))
+    const originalClock = Date.now
+    let reads = 0
+    Date.now = () => reads++ === 0 ? expiry - 1 : expiry
+    try {
+      const summary = presentAppSummary({ ...original, integratedProducts: [], nessieApproved: true,
+        ownedCatalogEvidence: { trusted: true, approval, remoteId: 'primary', authDeclared: true },
+      }, { connectionStatuses: [], locks: [], serverUnreachable: false })
+      assert.equal(summary.nessieApproved, true)
+      assert.equal(summary.nessieApproved, Boolean(summary.nessieApproval))
+    } finally { Date.now = originalClock }
+
     const again = await syncOwnedCatalog(prisma, options)
     assert.equal(again.serversCreated, 0)
     assert.equal(again.serversUpdated, 0)
@@ -41,6 +59,7 @@ databaseTest('public catalog projection is atomic, fenced and preserves explicit
     // Explicitly empty copy is a decision, not an unset value. Material edits invalidate approval immediately.
     await prisma.mcpCatalogEntry.update({ where: { id: original.id }, data: {
       label: '', description: '', nessieApproved: true,
+      sourceUrl: 'https://local.example.com/about',
       defaultTransportConfig: { transport: 'http', url: 'https://local.example.com/mcp' },
     } })
     assert.equal((await prisma.mcpCatalogEntry.findUniqueOrThrow({ where: { id: original.id } })).nessieApproved,
@@ -48,6 +67,7 @@ databaseTest('public catalog projection is atomic, fenced and preserves explicit
     snapshot.manifest.sequence = 2
     snapshot.manifest.catalogSha256 = '2'.repeat(64)
     snapshot.entries[0]!.metadata.displayName = 'New upstream name'
+    snapshot.entries[0]!.metadata.documentationUrl = 'https://local.example.com/about'
     snapshot.entries[0]!.remotes[0]!.url = 'https://changed.example.com/mcp'
     snapshot.entries[0]!.materialDigest = catalogMaterialDigest(snapshot.entries[0]!)
     assert.equal((await syncOwnedCatalog(prisma, options)).outcome, 'complete')
@@ -68,6 +88,7 @@ databaseTest('public catalog projection is atomic, fenced and preserves explicit
     const peer = await pool.connect()
     await peer.query("SELECT pg_advisory_lock(hashtextextended('mcp-registry-sync',0))")
     snapshot.manifest.sequence = 3
+    snapshot.entries[0]!.metadata.documentationUrl = 'https://changed.example.com/about'
     try { assert.equal((await syncOwnedCatalog(prisma, options)).outcome, 'contended') }
     finally {
       await peer.query("SELECT pg_advisory_unlock(hashtextextended('mcp-registry-sync',0))")
@@ -88,6 +109,8 @@ databaseTest('public catalog projection is atomic, fenced and preserves explicit
     assert.equal((await prisma.mcpCatalogEntry.findUniqueOrThrow({ where: { id: original.id } })).ownedCatalogSequence,
       2n)
     assert.equal((await syncOwnedCatalog(prisma, options)).outcome, 'complete')
+    assert.equal((await prisma.mcpCatalogEntry.findUniqueOrThrow({ where: { id: original.id } })).sourceUrl,
+      'https://local.example.com/about')
     assert.equal((await prisma.mcpRegistrySyncRun.findUniqueOrThrow({ where: { id: runIds.at(-1)! } })).outcome,
       'complete')
 

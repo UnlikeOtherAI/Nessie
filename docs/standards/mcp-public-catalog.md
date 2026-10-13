@@ -124,6 +124,8 @@ account records to reconcile the catalog.
 The detail contract separately exposes availability for new connections, so
 returning users retain Accounts management without a misleading add-account
 button or a new-connection dialog from an old link.
+Reconnect and retry doorways open Accounts and recover the selected existing
+account, including an expired account on a withdrawn entry.
 
 ## Independent endorsement facts
 
@@ -136,6 +138,7 @@ identity/remote/package material; the chosen remote must additionally be in
 `testedRemoteIds`, with known auth. Local conflicting material cannot inherit it.
 Read-time expiry prevents a stale flag between refreshes: remote reviews last
 at most 30 days, package-only reviews at most 90 days.
+The badge and review object share one read-time result, including at expiry.
 
 Authorship must identify the precise component, repository revision and public
 review evidence. It does not imply approval, and approval does not imply

@@ -184,7 +184,7 @@ test('a built-in offers Open, not Connect — there is no account, only a surfac
   })
 })
 
-test('connecting is a button that opens the dialog on this page, never a navigation', () => {
+test('new connections open review; account recovery opens the existing accounts', () => {
   // Connect happens in the AppConnectDialog on /admin/apps, so the card action is a
   // button and never needs a second route.
   assert.deepEqual(appCardAction(app()), {
@@ -193,14 +193,16 @@ test('connecting is a button that opens the dialog on this page, never a navigat
     tone: 'primary',
   })
   assert.deepEqual(appCardAction(app({ state: 'auth_expired' })), {
-    kind: 'connect',
+    kind: 'link',
+    href: '/admin/apps/github?tab=accounts',
     label: 'Reconnect',
-    tone: 'primary',
+    tone: 'secondary',
   })
   assert.deepEqual(appCardAction(app({ state: 'error' })), {
-    kind: 'connect',
+    kind: 'link',
+    href: '/admin/apps/github?tab=accounts',
     label: 'Retry',
-    tone: 'primary',
+    tone: 'secondary',
   })
 })
 

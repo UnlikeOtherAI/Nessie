@@ -85,6 +85,17 @@ try {
     await page.goto(`${fixture}&at=/admin/apps/chatter-3%3Fconnect%3Dtrue&review=withdrawn&viewer=returning`)
     await page.getByTestId('app-detail-hero').waitFor()
     assert.equal(await page.getByRole('dialog').count(), 0)
+    await page.goto(`${fixture}&at=/admin/apps/chatter-3&review=withdrawn&viewer=expired`)
+    await page.getByTestId('app-detail-hero').waitFor()
+    await page.getByTestId('app-detail-cta').click()
+    await page.getByText('My fixture account', { exact: true }).waitFor()
+    assert.equal(await page.getByTestId('app-connect-another').count(), 0)
+    await page.screenshot({ path: resolve(directory, `catalog-${viewportName}-expired-account.png`), fullPage: true })
+    await page.getByTestId('app-reconnect-a0000000-0000-4000-8000-000000000999').click()
+    await page.getByRole('dialog').waitFor()
+    assert.deepEqual(await page.evaluate(() => window.__agentStore.calls), [{
+      body: {}, method: 'POST', path: '/api/app-connections/a0000000-0000-4000-8000-000000000999/reconnect',
+    }], 'Recovery uses the existing account endpoint, never new-account creation')
     assert.deepEqual(failures, [])
     await context.close()
   }
