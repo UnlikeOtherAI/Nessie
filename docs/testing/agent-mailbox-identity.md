@@ -81,3 +81,8 @@ The same exact required scopes are passed for message feeds, read cursors,
 conversation previews, unread/activity previews, history reads and disclosure
 grant authors. Activity follows use the thread audience, so an actual email
 conversation in a reused personal home does not inherit ordinary-chat access.
+
+The API identity task also covers generated clone names, clone privacy and
+funding isolation, mailbox-aware channel scopes and private attachment gates.
+Clone actions reserve generated (copy), (copy 2), etc. names through the same
+database uniqueness check; existing agent names are never rewritten.
