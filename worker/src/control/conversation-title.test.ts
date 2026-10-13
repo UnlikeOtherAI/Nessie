@@ -38,9 +38,11 @@ const fakeStore = (
   agent: FakeAgent = CLOUD_AGENT,
   /** A built-in's private model choice, keyed by the person it belongs to. */
   grants: Record<string, { localInferenceBindingId: string | null }> = {},
+  capturedPersonalRun = false,
 ) => {
   const state = { title: initialTitle }
   const prisma = {
+    run: { findFirst: async () => capturedPersonalRun ? { id: 'captured-private-run' } : null },
     modelSubscriptionAgentGrant: {
       findUnique: async (args: { where: { organizationId_agentId_scopeUserId: {
         organizationId: string; agentId: string; scopeUserId: string } } }) => {
@@ -229,4 +231,17 @@ test('a built-in whose local choice belongs to someone else is still titled for 
   await executeConversationTitleJob({ ...deps, realtime: recorder().realtime as never }, payload())
   assert.equal(model.calls.length, 1)
   assert.equal(state.title, 'March and April invoice review')
+})
+
+
+test('captured personal source omits deployment title after choice changes', async () => {
+  const { prisma, state } = fakeStore(INTERIM, CLOUD_AGENT, {}, true)
+  Object.assign(prisma.message, { findFirst: async () => {
+    throw new Error('Private title input must remain unread')
+  } })
+  const model = modelAnswering(() => { throw new Error('Deployment client must remain unused') })
+  await executeConversationTitleJob({ modelClient: model.modelClient as never, prisma,
+    realtime: recorder().realtime as never }, payload())
+  assert.equal(model.calls.length, 0)
+  assert.equal(state.title, INTERIM)
 })
