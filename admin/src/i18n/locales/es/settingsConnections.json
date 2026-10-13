@@ -798,7 +798,7 @@
   },
   "mailAutomation": {
     "title": "Acciones de carpetas",
-    "description": "Elige qué ocurre al recibir correo nuevo. Heredar usa la acción predeterminada del buzón.",
+    "description": "Elige qué agente lee el correo nuevo. Heredar usa el valor predeterminado del buzón. Las notificaciones existentes y las respuestas de Clientes conservan sus ajustes separados.",
     "default": "Todo el buzón",
     "inherit": "Heredar",
     "none": "Sin acción",

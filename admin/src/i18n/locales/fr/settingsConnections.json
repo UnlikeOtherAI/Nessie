@@ -798,7 +798,7 @@
   },
   "mailAutomation": {
     "title": "Actions des dossiers",
-    "description": "Choisissez ce qui se passe à la réception de nouveaux e-mails. Hériter utilise l’action par défaut de la boîte.",
+    "description": "Choisissez l’agent qui lit les nouveaux e-mails. Hériter utilise le réglage de toute la boîte. Les notifications existantes et les réponses Clients gardent leurs réglages séparés.",
     "default": "Toute la boîte",
     "inherit": "Hériter",
     "none": "Aucune action",

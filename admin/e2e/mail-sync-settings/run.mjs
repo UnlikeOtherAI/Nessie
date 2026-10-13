@@ -93,6 +93,8 @@ try {
     assert.equal(await whole.getAttribute('data-value'), fixture.ids.agentA)
     assert.equal(await page.getByLabel('Work', { exact: true }).getAttribute('data-value'), 'none')
     await page.screenshot({ animations: 'disabled', path: resolve(screenshots, `${width}-folder-actions.png`), fullPage: true })
+    await page.getByRole('link', { name: 'Manage Clients replies' }).scrollIntoViewIfNeeded()
+    await page.screenshot({ animations: 'disabled', path: resolve(screenshots, `${width}-clients-doorway.png`), fullPage: true })
     await input.fill('3')
     await save.click()
     await input.locator('xpath=ancestor::form').getByText('Saved.', { exact: true }).waitFor()
