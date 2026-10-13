@@ -57,7 +57,7 @@ export const CommsSenderComposer = ({ anchorId, detail, endpointId, draft, agent
       </div>
       {selectedMessages.length ? <div className="flex max-h-28 flex-wrap gap-1 overflow-y-auto px-3 pb-1">
         {selectedMessages.map((message) => <button className="comms-text-button flex min-h-11 max-w-full items-center gap-1"
-          disabled={frozen} key={message.id} onClick={() => onRemove(message.id)} type="button">
+          disabled={frozen} key={message.id} onClick={() => onRemove(message.id)} title={message.label} type="button">
           <span className="truncate">{message.label}</span><span aria-hidden="true">×</span>
           <span className="sr-only">{t('sender.clear')}</span>
         </button>)}

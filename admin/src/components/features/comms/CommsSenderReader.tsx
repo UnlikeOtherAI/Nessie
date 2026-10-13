@@ -107,7 +107,9 @@ export const CommsSenderReader = ({ anchorId, identityId, endpointId }: {
                     <input aria-label={t('sender.select', { subject: stream?.subject || source.topic })} 
                       checked={selected.includes(entry.id)}
                       disabled={Boolean(draft.draft.submitted)}
-                      onChange={() => toggle(entry.message, stream?.subject || source.topic, stream!.endpointId)}
+                      onChange={() => toggle(entry.message,
+                        `${fullDateLabel(entry.at, i18n.language)} · ${mailbox} · ${stream?.subject || source.topic}`,
+                        stream!.endpointId)}
                       type="checkbox" />
                     <span>{stream?.subject || source.topic}</span>
                   </label> : <span>{stream?.subject || source.topic}</span>}
