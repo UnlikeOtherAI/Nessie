@@ -57,6 +57,31 @@ export const verifyMailboxOrder = async ({ context, page, menu, shots, width }) 
   await page.keyboard.press('ArrowUp')
   await page.keyboard.press('Escape')
   await expectOrder(['All', 'Alex work', 'Operations inbox', 'Finance inbox'])
+  if (width === 390) {
+    const finance = group.getByRole('button', { name: 'Move Finance inbox', exact: true })
+    await finance.scrollIntoViewIfNeeded()
+    await source.scrollIntoViewIfNeeded()
+    const a = await finance.boundingBox()
+    const b = await source.boundingBox()
+    assert(a.width >= 44 && a.height >= 44, 'Phone drag grip is smaller than a touch target')
+    const cdp = await context.newCDPSession(page)
+    const x = a.x + a.width / 2
+    const y = a.y + a.height / 2
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] })
+    for (let step = 1; step <= 12; step += 1) {
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{
+        x, y: y + (b.y + b.height / 2 - y) * step / 12,
+      }] })
+    }
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+    await cdp.detach()
+    await expectOrder(['All', 'Alex work', 'Finance inbox', 'Operations inbox'])
+    await finance.focus()
+    await page.keyboard.press('Space')
+    await page.keyboard.press('ArrowDown')
+    await page.keyboard.press('Space')
+    await expectOrder(['All', 'Alex work', 'Operations inbox', 'Finance inbox'])
+  }
   // The same admitted ids in another team must not reuse this team's preference.
   me = { ...baseline.me, context: { ...baseline.me.context, teamId: '44444444-4444-4444-8444-444444444445' } }
   await page.reload({ waitUntil: 'domcontentloaded' })
