@@ -6,8 +6,10 @@ import { uoaIdentityDirectory } from './uoa-identity-directory.js'
 import { channelInTeamWhere } from '@nessie/db'
 
 /** Read mutable UOA labels/profile; retain only mail-routing assignment when allocated. */
+export type AgentMailboxAddressDeps = { resolveTeamAddress?: typeof resolveUoaTeamAddress }
 export const proposeAgentMailbox = async (
   prisma: PrismaClient, input: MailboxViewer & { baseDomain: string; localPart?: string },
+  deps: AgentMailboxAddressDeps = {},
 ) => {
   const authority = await resolveAgentMailboxAuthority(prisma, input)
   if (!authority.canRead || !input.teamId) return null
@@ -22,7 +24,8 @@ export const proposeAgentMailbox = async (
     reason: 'Connect this agent’s external account in this team before enabling its email.' }
   const team = await prisma.team.findFirst({ where: { id: input.teamId,
     project: { organizationId: input.organizationId } }, select: { externalTeamId: true } })
-  const labels = team?.externalTeamId ? await resolveUoaTeamAddress({ teamId: team.externalTeamId }) : null
+  const labels = team?.externalTeamId
+    ? await (deps.resolveTeamAddress ?? resolveUoaTeamAddress)({ teamId: team.externalTeamId }) : null
   if (!labels) return { ...authority, proposedAddress: null,
     reason: 'The team’s address labels are not available from UnlikeOtherAI.' }
   const domain = `${labels.teamSlug}.${labels.orgSlug}.${input.baseDomain}`.toLowerCase()
