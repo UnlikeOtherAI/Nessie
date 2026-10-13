@@ -21,7 +21,8 @@ const withDraft = async (run: (input: {
     occurredAt: new Date('2026-10-13T10:00:00Z'),
   } })
   const conversation = await prisma.commsConversation.findUniqueOrThrow({ where: { id: conversationId } })
-  const generate = (callback = async () => ({ body: 'Dobrý den, schůzka je v 15:00.' })) => prepareCommsEmailDraft({
+  const generate = (callback: (messages: ModelMessage[]) => Promise<unknown>
+    = async () => ({ body: 'Dobrý den, schůzka je v 15:00.' })) => prepareCommsEmailDraft({
     prisma, modelClient: { chatJson: callback } as unknown as ModelClient,
   }, actor(organizationId, memberId), conversationId, {
     streamId, inReplyToMessageId: inbound.id, expectedRevision: conversation.revision,
