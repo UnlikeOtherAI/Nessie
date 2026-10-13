@@ -3,7 +3,7 @@ import {
   resolveLiveEntitlementDecision,
   resolveScopedSetting,
 } from '@nessie/runtime'
-import { ObservedLocalModelSchema } from '@nessie/schemas'
+import { isExecutorLocalWeightsSource, ObservedLocalModelSchema } from '@nessie/schemas'
 import type { PrismaClient } from '@prisma/client'
 import { overlayPrivateBuiltInModelChoice, runLocalInferenceScope } from './private-builtin-choice.js'
 import type { ExecutionDependencies, RunContext } from './types.js'
@@ -44,6 +44,7 @@ const selectedLocalModelIsFresh = (input: {
   const models = ObservedLocalModelSchema.array().safeParse(input.inventory)
   return models.success && models.data.some((model) => (
     model.name === input.modelName
+    && isExecutorLocalWeightsSource(model)
     && model.manifestDigest === input.manifestDigest
     && model.remoteHost === null
     && model.remoteModel === null

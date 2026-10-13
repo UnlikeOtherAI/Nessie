@@ -1,0 +1,100 @@
+import { z } from 'zod'
+
+/** Processing location is independent of the authenticated executor transport. */
+export const ExecutorInferenceSourceSchema = z.discriminatedUnion('kind', [
+  z.object({ kind: z.literal('local_weights') }).strict(),
+  z.object({
+    kind: z.literal('chatgpt'),
+    processing: z.literal('openai_cloud'),
+    billingSource: z.literal('personal_plan'),
+    profileId: z.string().uuid(),
+    /** Account replacement/reconnection, never ordinary access-token rotation. */
+    accountGeneration: z.number().int().positive(),
+    consentRevision: z.number().int().positive(),
+  }).strict(),
+])
+export type ExecutorInferenceSource = z.infer<typeof ExecutorInferenceSourceSchema>
+
+/** Legacy source absence can only identify the existing local-weights contract. */
+export const isExecutorLocalWeightsSource = (value: { inferenceSource?: ExecutorInferenceSource }): boolean =>
+  value.inferenceSource === undefined || value.inferenceSource.kind === 'local_weights'
+
+export const EXECUTOR_CHATGPT_PROVIDER = 'executor/chatgpt'
+export const PERSONAL_INFERENCE_GUARD_VERSION = 1
+
+const identifier = z.string().min(1).max(200)
+
+/** A trusted admission projection, not a model-authored claim or a UOA profile. */
+export const PersonalInferencePrincipalSchema = z.object({
+  serverOrigin: z.string().url().max(512),
+  identityIssuer: z.string().url().max(512),
+  organizationId: identifier,
+  teamId: identifier,
+  ownerUserId: identifier,
+  ownerSubject: identifier,
+}).strict()
+export type PersonalInferencePrincipal = z.infer<typeof PersonalInferencePrincipalSchema>
+
+const AgentSchema = z.discriminatedUnion('kind', [
+  z.object({ kind: z.literal('private'), id: identifier, ownerUserId: identifier, teamId: identifier }).strict(),
+  z.object({
+    kind: z.literal('builtin_private_overlay'), id: identifier,
+    scopeUserId: identifier, soleReaderUserId: identifier, teamId: identifier,
+  }).strict(),
+])
+
+const OriginSchema = z.discriminatedUnion('kind', [
+  z.object({ kind: z.literal('interactive'), requestingUserId: identifier, rootRunId: identifier }).strict(),
+  z.object({
+    kind: z.literal('background'), authorizingUserId: identifier,
+    automationId: identifier, authorizationRevision: z.number().int().positive(),
+    rootRunId: identifier, backgroundConsentRevision: z.number().int().positive(),
+  }).strict(),
+])
+
+export const PersonalInferenceAuthoritySchema = z.object({
+  principal: PersonalInferencePrincipalSchema,
+  agent: AgentSchema,
+  origin: OriginSchema,
+  runId: identifier,
+  /** The admission follows this root through delegation, restart and continuation. */
+  rootRunId: identifier,
+  /** All recipients of the requesting conversation are this owner. */
+  soleReaderUserId: identifier,
+}).strict()
+export type PersonalInferenceAuthority = z.infer<typeof PersonalInferenceAuthoritySchema>
+
+export type PersonalInferenceAuthorityDecision =
+  | { allowed: true; authority: PersonalInferenceAuthority }
+  | { allowed: false; reason: 'unknown_authority' | 'owner_mismatch' | 'team_mismatch' | 'origin_mismatch'
+    | 'background_not_authorized' }
+
+/** Pure shared policy. Callers obtain its inputs from live, authenticated records. */
+export const personalInferenceAuthorityDecision = (
+  value: unknown,
+  expected: PersonalInferencePrincipal,
+  backgroundConsentRevision: number | null = null,
+): PersonalInferenceAuthorityDecision => {
+  const parsed = PersonalInferenceAuthoritySchema.safeParse(value)
+  if (!parsed.success) return { allowed: false, reason: 'unknown_authority' }
+  const authority = parsed.data
+  const { principal, agent, origin } = authority
+  if (principal.serverOrigin !== expected.serverOrigin || principal.identityIssuer !== expected.identityIssuer
+    || principal.ownerUserId !== expected.ownerUserId || principal.ownerSubject !== expected.ownerSubject
+    || authority.soleReaderUserId !== expected.ownerUserId
+    || (agent.kind === 'private' ? agent.ownerUserId !== expected.ownerUserId
+      : agent.scopeUserId !== expected.ownerUserId || agent.soleReaderUserId !== expected.ownerUserId)) {
+    return { allowed: false, reason: 'owner_mismatch' }
+  }
+  if (principal.organizationId !== expected.organizationId || principal.teamId !== expected.teamId
+    || agent.teamId !== expected.teamId) return { allowed: false, reason: 'team_mismatch' }
+  if (origin.rootRunId !== authority.rootRunId
+    || (origin.kind === 'interactive' ? origin.requestingUserId : origin.authorizingUserId) !== expected.ownerUserId) {
+    return { allowed: false, reason: 'origin_mismatch' }
+  }
+  if (origin.kind === 'background' && (backgroundConsentRevision === null
+    || origin.backgroundConsentRevision !== backgroundConsentRevision)) {
+    return { allowed: false, reason: 'background_not_authorized' }
+  }
+  return { allowed: true, authority }
+}

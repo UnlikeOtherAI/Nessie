@@ -1,3 +1,5 @@
+import type { PersonalInferenceAuthority } from '@nessie/schemas'
+
 /**
  * The shapes the coding-sessions bridge and its session hosts share on disk.
  *
@@ -39,6 +41,7 @@ export const codingSessionIsLive = (status: CodingSessionStatus): boolean => (
 
 /** Written once by the bridge; the owner and the reach of a session never change. */
 export type CodingSessionMeta = {
+  personalAuthority?: PersonalInferenceAuthority
   version: 1
   sessionId: string
   ownerKey: string

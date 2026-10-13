@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { ExecutorInferenceSourceSchema } from './personal-inference-authority.js'
 
 import { PaginationMetaSchema } from './api.js'
 import { LocalInferenceResourceAttachmentSchema, LocalInferenceResourceControlSchema } from './local-inference-resource.js'
@@ -113,6 +114,8 @@ const LocalSocketSchema = z.union([
 ])
 
 export const ObservedLocalModelSchema = z.object({
+  /** Absent belongs to an older local-weights host, never a ChatGPT source. */
+  inferenceSource: ExecutorInferenceSourceSchema.optional(),
   // `thinking` is Ollama's own advertised capability, read from `/api/show`;
   // it is the only per-model reasoning discovery any provider offers.
   capabilities: z.array(z.enum(['text', 'tools', 'json_schema', 'thinking'])).max(16),
@@ -121,13 +124,22 @@ export const ObservedLocalModelSchema = z.object({
   modelRevision: NonEmptyStringSchema.max(256).optional(),
   manifestDigest: z.string().regex(/^[a-f0-9]{64}$/),
   name: NonEmptyStringSchema.max(200),
-  numCtxCap: z.number().int().positive().max(1_000_000).nullable(),
-  maxOutputTokens: z.number().int().positive().max(100_000).optional(),
+  numCtxCap: z.number().int().positive().max(2_000_000).nullable(),
+  maxOutputTokens: z.number().int().positive().max(200_000).optional(),
   remoteHost: z.string().max(512).nullable(),
   remoteModel: z.string().max(512).nullable(),
   reportedAt: TimestampSchema,
   sizeBytes: z.number().int().nonnegative().nullable(),
 }).superRefine((model, ctx) => {
+  if (model.inferenceSource?.kind !== 'chatgpt'
+    && ((model.numCtxCap ?? 0) > 1_000_000 || (model.maxOutputTokens ?? 0) > 100_000)) {
+    ctx.addIssue({ code: z.ZodIssueCode.custom, message: 'Local model exceeds local capacity bounds' })
+  }
+  if (model.inferenceSource?.kind === 'chatgpt'
+    && (model.numCtxCap === null || model.maxOutputTokens === undefined
+      || model.remoteHost !== null || model.remoteModel !== null)) {
+    ctx.addIssue({ code: z.ZodIssueCode.custom, message: 'ChatGPT needs verified capacities and an explicit cloud source' })
+  }
   if (model.identitySource === 'owner_configuration'
     && (!model.modelRevision || model.numCtxCap === null || model.maxOutputTokens === undefined
       || model.maxOutputTokens >= model.numCtxCap)) {
@@ -163,6 +175,7 @@ export const LocalInferenceReasoningEffortSchema = z.enum(['low', 'medium', 'hig
 export type LocalInferenceReasoningEffort = z.infer<typeof LocalInferenceReasoningEffortSchema>
 
 export const LocalInferenceAttemptRequestSchema = z.object({
+  inferenceSource: ExecutorInferenceSourceSchema.optional(),
   attemptId: z.string().uuid(),
   bindingId: z.string().uuid(),
   bindingRevision: z.number().int().positive(),
@@ -203,6 +216,7 @@ export type LocalInferenceAttemptRequest = z.infer<typeof LocalInferenceAttemptR
 export const LOCAL_INFERENCE_MALFORMED_ARGUMENTS_KEY = '_malformedArguments'
 
 export const LocalInferenceResultSchema = z.object({
+  inferenceSource: ExecutorInferenceSourceSchema.optional(),
   capability: ModelCapabilitySnapshotSchema,
   content: z.string().max(512 * 1024).nullable(),
   finishReason: z.enum(['stop', 'length', 'tool-call', 'error', 'other']),

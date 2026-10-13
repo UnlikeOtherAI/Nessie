@@ -213,6 +213,7 @@ export { FINANCE_RESEARCH_REQUESTED_EVENT } from './internal-events/finance-rese
 export * from './internal-events/social-page-comment.js'
 export * from './trigger-configs.js'
 export * from './local-inference-resource.js'
+export * from './personal-inference-authority.js'
 export * from './agent-reaction.js'
 export * from './agent-specialists.js'
 export * from './outcome-jobs.js'

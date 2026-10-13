@@ -134,6 +134,20 @@ export const isBuiltinCodingSessionsServer = (server: ExecutorLocalMcpServer): b
     && typeof server.env?.[CODING_SESSIONS_CONFIG_DIGEST_ENV] === 'string'
 }
 
+/** Only this running, verified runtime's generated bridge is safe passive control code. */
+export const isTrustedCodingControlBridge = (
+  server: ExecutorLocalMcpServer, runtime?: ExecutorRuntime,
+): boolean => {
+  if (!isBuiltinCodingSessionsServer(server)) return false
+  let verifiedRuntime: ExecutorRuntime
+  try { verifiedRuntime = runtime ?? currentRuntime() } catch { return false }
+  const generated = codingSessionsServer(
+    server.command.at(-1)!, server.env![CODING_SESSIONS_CONFIG_DIGEST_ENV]!, verifiedRuntime,
+  )
+  return server.cwd === generated.cwd && server.command.length === generated.command.length
+    && server.command.every((argument, index) => argument === generated.command[index])
+}
+
 /** The configuration file the generated server reads, from its own argv. */
 export const codingSessionsServerConfigPath = (server: ExecutorLocalMcpServer): string | undefined => (
   isBuiltinCodingSessionsServer(server) ? server.command.at(-1) : undefined

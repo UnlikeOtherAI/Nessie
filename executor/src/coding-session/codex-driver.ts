@@ -126,6 +126,7 @@ export const createCodexDriver = (context: AgentDriverContext): AgentDriver => {
     current.reason = reason
     await context.control.killTree(current.agent.identity)
     await current.done
+    await current.agent.confirmHostExecutionStopped?.()
   }
 
   return {

@@ -1,4 +1,5 @@
 import { createWriteStream } from 'node:fs'
+import type { ChildProcess } from 'node:child_process'
 import { createInterface } from 'node:readline'
 
 import type { CodingAgentConfig } from './config.js'
@@ -6,6 +7,8 @@ import { codingProcessIsAlive, type CodingProcessControl } from './process-contr
 import type { Projector } from './projection.js'
 import { rotateLogIfLarge, type CodingSessionPaths } from './session-files.js'
 import type { CodingEventBody, CodingProcessIdentity, CodingSessionState } from './types.js'
+import { admitPersonalHostExecution } from '../personal-host-execution.js'
+import type { PersonalInferenceAuthority } from '@nessie/schemas'
 
 /**
  * What both agent drivers share: the context a host gives them, and one
@@ -28,6 +31,7 @@ export type AgentDriverContext = {
   update: (patch: Partial<CodingSessionState>) => void
   state: () => CodingSessionState
   log: (message: string) => void
+  personalAuthority?: PersonalInferenceAuthority
 }
 
 export type AgentDriver = {
@@ -49,6 +53,7 @@ export class AgentStartError extends Error {
 }
 
 export type AgentProcess = {
+  confirmHostExecutionStopped?: () => Promise<void>
   identity: CodingProcessIdentity
   write: (text: string) => void
   endInput: () => void
@@ -80,18 +85,24 @@ export const agentFailureReason = (lines: readonly string[]): string => {
 }
 
 export const startAgentProcess = async (
-  context: Pick<AgentDriverContext, 'control' | 'env' | 'folder' | 'paths' | 'log'>,
+  context: Pick<AgentDriverContext, 'control' | 'env' | 'folder' | 'paths' | 'log' | 'personalAuthority'>,
   argv: readonly string[],
   onLine: (line: string) => void,
 ): Promise<AgentProcess> => {
   if (context.control.refusal) throw new AgentStartError(context.control.refusal)
+  const protectionLease = await admitPersonalHostExecution('coding/terminal', context.personalAuthority)
   await rotateLogIfLarge(context.paths.agentStderr, STDERR_LOG_BYTES)
-  const child = context.control.spawnAgent(argv[0]!, argv.slice(1), { cwd: context.folder, env: context.env })
+  let child: ChildProcess
+  try { child = context.control.spawnAgent(argv[0]!, argv.slice(1), { cwd: context.folder, env: context.env }) }
+  catch (error) { await protectionLease?.release(); throw error }
   const spawned = await new Promise<boolean>((settle) => {
     child.once('spawn', () => settle(true))
     child.once('error', () => settle(false))
   })
-  if (!spawned || child.pid === undefined) throw new AgentStartError('agent_missing')
+  if (!spawned || child.pid === undefined) {
+    await protectionLease?.release()
+    throw new AgentStartError('agent_missing')
+  }
   let done = false
   // `close` means stdout has been read to the end, so the turn's last line is
   // parsed first. A descendant still holding the pipe would delay it forever,
@@ -132,6 +143,7 @@ export const startAgentProcess = async (
     const exitedOnItsOwn = done || !codingProcessIsAlive(child.pid)
     if (!done) child.kill('SIGKILL')
     await ended
+    // Unknown descendants keep their registration; never call release here.
     throw new AgentStartError(exitedOnItsOwn ? agentFailureReason(tail) : 'containment_failed')
   }
   // Through the agent guard the process this host started is the guard, not the
@@ -147,6 +159,7 @@ export const startAgentProcess = async (
     return result
   })
   return {
+    confirmHostExecutionStopped: async () => { await protectionLease?.release() },
     identity,
     write: (text) => {
       if (!done && child.stdin?.writable) child.stdin.write(text)

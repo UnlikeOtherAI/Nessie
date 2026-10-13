@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { ExecutorInferenceSourceSchema } from './personal-inference-authority.js'
 
 import { AuthorizedActionContextSchema } from './access-context.js'
 import { InferenceCredentialBindingIdSchema, InferenceRoutingProfileIdSchema } from './ids.js'
@@ -177,6 +178,7 @@ export type ModelCapabilityUsageReporting = z.infer<
 >
 
 export const ModelCapabilitySnapshotSchema = z.object({
+  inferenceSource: ExecutorInferenceSourceSchema.optional(),
   provider: NonEmptyStringSchema,
   model: NonEmptyStringSchema,
   displayName: NonEmptyStringSchema.optional(),
