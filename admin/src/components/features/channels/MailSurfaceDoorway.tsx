@@ -30,9 +30,11 @@ export const readMailSurfaceDoorway = (metadata: Record<string, unknown> | undef
 
 const doorwayPath = (doorway: MailSurfaceDoorway, replyMessageId?: string): string => {
   const root = mailPath({ accountId: doorway.accountId, source: doorway.source })
-  if (doorway.mode === 'thread' && doorway.threadId) return `${root}/threads/${encodeURIComponent(doorway.threadId)}`
-  if (doorway.mode !== 'compose') return root
+  const folderQuery = doorway.folder ? `?folder=${encodeURIComponent(doorway.folder)}` : ''
+  if (doorway.mode === 'thread' && doorway.threadId) return `${root}/threads/${encodeURIComponent(doorway.threadId)}${folderQuery}`
+  if (doorway.mode !== 'compose') return `${root}${folderQuery}`
   const params = new URLSearchParams()
+  if (doorway.folder) params.set('folder', doorway.folder)
   if (doorway.threadId) params.set('threadId', doorway.threadId)
   if (doorway.draftId) params.set('draftId', doorway.draftId)
   // `threadId` alone names the conversation to read; `reply` is what makes the
@@ -179,7 +181,7 @@ const MailSurfaceLauncher = ({ messageId, metadata }: {
   const ownsOverlayMarkerRef = useRef(false)
   const storageKey = useMemo(() => doorway ? `mail-doorway-offered:${messageId}` : null, [doorway, messageId])
   const conversation = useConnectedMailConversation(
-    doorway ? { accountId: doorway.accountId, source: doorway.source } : null,
+    doorway ? { accountId: doorway.accountId, source: doorway.source, folder: doorway.folder } : null,
     doorway?.threadId,
     open && Boolean(account),
   )
@@ -287,14 +289,14 @@ const MailSurfaceLauncher = ({ messageId, metadata }: {
       {doorway.mode === 'compose' && authorizedDoorwayAccount && account ? (
         <ConnectedMailComposeDialog
           account={authorizedDoorwayAccount}
-          address={{ accountId: authorizedDoorwayAccount.id, source: authorizedDoorwayAccount.source }}
+          address={{ accountId: authorizedDoorwayAccount.id, source: authorizedDoorwayAccount.source, folder: doorway?.folder }}
           gmailDraftId={doorway.draftId}
           onClose={close}
           onOpenSettings={() => openMailSettings(authorizedDoorwayAccount)}
           onSent={close}
           onStartNewEmail={(id) => {
             close()
-            navigate(`${mailPath({ accountId: authorizedDoorwayAccount.id, source: authorizedDoorwayAccount.source })}/compose?compose=${id}&new=1`)
+            navigate(`${mailPath({ accountId: authorizedDoorwayAccount.id, source: authorizedDoorwayAccount.source })}/compose?compose=${id}&new=1${doorway?.folder ? `&folder=${encodeURIComponent(doorway.folder)}` : ''}`)
           }}
           open={open}
           replyTo={replyTo}
@@ -307,7 +309,7 @@ const MailSurfaceLauncher = ({ messageId, metadata }: {
           title={title}
         >
           <div className="flex min-h-0 flex-1 flex-col overflow-y-auto" data-testid="mail-surface-doorway-content">
-            {doorway.mode === 'thread' && conversation.data ? <ConnectedMailConversationView conversation={conversation.data} onReply={(message) => { close(); navigate(`${mailPath({ accountId: doorway.accountId, source: doorway.source })}/compose?threadId=${encodeURIComponent(message.threadId)}&reply=${encodeURIComponent(message.id)}`) }} /> : null}
+            {doorway.mode === 'thread' && conversation.data ? <ConnectedMailConversationView conversation={conversation.data} onReply={(message) => { close(); navigate(`${mailPath({ accountId: doorway.accountId, source: doorway.source })}/compose?threadId=${encodeURIComponent(message.threadId)}&reply=${encodeURIComponent(message.id)}${doorway.folder ? `&folder=${encodeURIComponent(doorway.folder)}` : ''}`) }} /> : null}
             {doorway.mode === 'account' && account ? <MailSurfaceAccountPreview account={account} onSelect={(threadId) => { close(); navigate(`${mailPath({ accountId: account.id, source: account.source })}/threads/${encodeURIComponent(threadId)}`) }} /> : null}
             {conversation.isError ? <p aria-live="polite" className="text-sm text-[color:var(--danger)]">{t('child.mailDoorway.emailLoadError')}</p> : null}
             <button

@@ -526,8 +526,17 @@ The canonical compose tool posts the existing AgentCard form directly. A mail
 form's Cancel uses a structural non-submitting action, claims the card once,
 closes it and publishes its updated state. It creates no response message,
 agent wake or inference continuation. Compose forms never park a waiting run.
-Send remains a human response and crosses the existing provider send and
-approval boundaries.
+Send directly uses the existing human connected-mail send service. The server-only
+`AgentCard.mailCompose` record fixes the source, account, folder and reply references;
+generic `card_post` cannot attach it. Current human ownership/team entitlement is
+checked again. The first press freezes the exact submitted recipients, subject
+and body, and the card UUID identifies the durable provider send. Identical lost-response
+retries never dispatch again; altered retries and Cancel/Edit after a send starts
+are refused. Gmail retains its existing undo interval. No Send response wakes a
+model or creates a second approval prompt; ordinary agent send tools retain their
+approval gates. IMAP reply UIDs retain their folder and UIDVALIDITY through PEEK.
+Human folder reads, mark-read writes, compose replies and cache keys use that
+same structural folder reference.
 
 Admin → Email addresses now joins the current viewer's personal mail accounts
 with the selected team's shared mailbox accounts from the existing account

@@ -9,6 +9,7 @@ import {
   AgentCardResponseError,
   respondToAgentCard,
 } from "../services/agent-card-response.js";
+import { requireMailMutationRequest } from './connected-mail.js';
 import type { RouteDeps } from "./types.js";
 
 /**
@@ -70,6 +71,10 @@ export const registerAgentCardRoutes = (
     if (!card) {
       sendApiError(reply, 404, "CARD_NOT_FOUND", "Card not found");
       return reply;
+    }
+    if (card.mailCompose && body.actionKey === 'send') {
+      if (!deps.requireUserActor(actorContext, reply)
+        || !requireMailMutationRequest(request, reply, deps)) return reply;
     }
     try {
       const result = await respondToAgentCard(

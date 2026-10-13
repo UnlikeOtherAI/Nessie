@@ -1,3 +1,4 @@
+import { mailComposeSendFailure, sendMailComposeCard } from './mail-compose-card-send.js'
 import { cancelMailComposeCard, isMailComposeCancel } from './mail-compose-card-cancel.js'
 import { browserSignInProof } from './browser-sign-in-progress.js'
 import { isAdminActor } from '@nessie/schemas'
@@ -56,6 +57,7 @@ type ResponseDeps = Pick<
   | "prisma"
   | "realtimeHub"
 > & {
+  authSecret?: string;
   config?: RouteDeps['config'];
   subscriptionSecrets?: RouteDeps['subscriptionSecrets'];
   browserCloudClientFactory?: CloudBrowserConnectionProbeDeps["clientFactory"];
@@ -269,6 +271,14 @@ export const respondToAgentCard = async (
       throw new AgentCardResponseError(409, 'CARD_NOT_OPEN', 'This email form is no longer open.')
     }
     return { cardId: prepared.card.id, status: 'dismissed' }
+  }
+  if (prepared.card.mailCompose && prepared.actionKey === 'send') {
+    try { await sendMailComposeCard(deps, prepared.card, input.actorContext, prepared.values) } catch (error) {
+      const refused = mailComposeSendFailure(error)
+      if (refused) throw new AgentCardResponseError(409, refused.code, refused.message)
+      throw error
+    }
+    return { cardId: prepared.card.id, status: 'sent' }
   }
   // A review card is pressed, never answered: each press mints a token and
   // resolves nothing (agent-card-executor-review.ts).

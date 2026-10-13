@@ -14,7 +14,7 @@ export const useMarkConnectedMailRead = () => {
     mutationFn: async (input: { address: MailAddress; threadId: string; messageIds: string[] }) => {
       const { accountId, source } = input.address
       await client.post(`/api/mail/accounts/${source}/${encodeURIComponent(accountId)}`
-        + `/threads/${encodeURIComponent(input.threadId)}/read`, ConnectedMailMarkReadInputSchema.parse({ messageIds: input.messageIds }))
+        + `/threads/${encodeURIComponent(input.threadId)}/read`, ConnectedMailMarkReadInputSchema.parse({ messageIds: input.messageIds, folder: input.address.folder }))
     },
     onMutate: async ({ address, threadId }) => {
       const prefix = connectedMailKeys.threadLists(address)
@@ -22,7 +22,7 @@ export const useMarkConnectedMailRead = () => {
       const previous = cache.getQueriesData<ConnectedMailPage<ConnectedMailThreadSummary>>({ queryKey: prefix })
       for (const [key, page] of previous) {
         if (!page) continue
-        const unreadOnly = Boolean((key[4] as { unreadOnly?: boolean } | undefined)?.unreadOnly)
+        const unreadOnly = Boolean((key[5] as { unreadOnly?: boolean } | undefined)?.unreadOnly)
         cache.setQueryData(key, { ...page, items: page.items.flatMap((row) => row.id === threadId
           ? unreadOnly ? [] : [{ ...row, unread: false }] : [row]) })
       }

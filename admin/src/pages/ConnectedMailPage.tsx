@@ -24,7 +24,7 @@ import { MailProviderMark } from '../components/features/mailbox/MailProviderMar
 import type { PageHeaderAction } from '../components/shared/ResponsivePageHeader'
 import { QueryState } from '../components/shared/QueryState'
 import { ScreenHeader } from '../components/shared/ScreenHeader'
-import { mailPath, type MailAddress, useConnectedMailAccounts, useConnectedMailConversation, useConnectedMailThreads } from '../facades/mail/hooks'
+import { mailFolderSearch, mailPath, type MailAddress, useConnectedMailAccounts, useConnectedMailConversation, useConnectedMailThreads } from '../facades/mail/hooks'
 import { useMarkConnectedMailRead } from '../facades/mail/read-state'
 import { useOpenMailSettings } from '../components/features/connected-mail/useOpenMailSettings'
 import { usePhoneNavigation } from '../layouts/admin-shell/PhoneNavigationProvider'
@@ -95,7 +95,9 @@ export const ConnectedMailPage = () => {
   const routeLocation = useLocation()
   const layout = useNavigationLayout()
   const [searchParams, setSearchParams] = useSearchParams()
-  const address = accountAddress(source, accountId)
+  const baseAddress = accountAddress(source, accountId)
+  const folder = source === 'mailbox' ? searchParams.get('folder') ?? undefined : undefined
+  const address = baseAddress ? { ...baseAddress, ...(folder ? { folder } : {}) } : null
   const accounts = useConnectedMailAccounts()
   const account = accounts.data?.find((item) => item.source === source && item.id === accountId)
   const isCompose = Boolean(address && routeLocation.pathname.endsWith('/compose'))
@@ -106,7 +108,7 @@ export const ConnectedMailPage = () => {
   const agentCardId = isUuid(agentCardParam) ? agentCardParam : undefined
   const agentCard = useAgentCard(agentCardId)
   const cardCompose = readAgentCardComposeState(routeLocation.state)
-  const editDestination = address ? `${mailPath(address)}/compose` : undefined
+  const editDestination = address ? `${mailPath(address)}/compose${mailFolderSearch(address)}` : undefined
   const cardEditAction = agentCard.data?.actions.find((action) => action.key === 'edit')
   // The opaque card is an authorization-scoped recovery pointer. Both its
   // server-authored destination and current account must agree before either
@@ -122,14 +124,14 @@ export const ConnectedMailPage = () => {
   const composeId = searchParams.get('compose') ?? agentCardId ?? cardCompose.composeId
   const newCompose = searchParams.get('new') === '1'
   const gmailDraftId = searchParams.get('draftId') ?? undefined
-  const accountIdentity = `${source ?? ''}:${accountId ?? ''}`
+  const accountIdentity = `${source ?? ''}:${accountId ?? ''}:${folder ?? 'INBOX'}`
   const [searchState, setSearchState] = useState({ draft: '', identity: '', query: '' })
   // Search phrases are provider content, so they belong to this mounted mail
   // session only. The identity guard also ensures a prior account's phrase
   // cannot reach the next account during the route transition.
   const query = searchState.identity === accountIdentity ? searchState.query : ''
   const searchDraft = searchState.identity === accountIdentity ? searchState.draft : ''
-  const listIdentity = `${source ?? ''}:${accountId ?? ''}:${filter}:${query}`
+  const listIdentity = `${accountIdentity}:${filter}:${query}`
   const [cursorState, setCursorState] = useState<{ identity: string; values: string[] }>({ identity: '', values: [] })
   const cursors = cursorState.identity === listIdentity ? cursorState.values : []
   const cursor = cursors.at(-1)
@@ -156,7 +158,9 @@ export const ConnectedMailPage = () => {
     if (!entitledAddress || !threadId || isCompose || !conversation.data?.messages.length
       || conversation.data.id !== threadId) return
     const messageIds = conversation.data.messages.map((message) => message.id)
-    const identity = JSON.stringify([entitledAddress.source, entitledAddress.accountId, threadId, messageIds])
+    const identity = JSON.stringify([
+      entitledAddress.source, entitledAddress.accountId, entitledAddress.folder, threadId, messageIds,
+    ])
     if (opened.current === identity) return
     opened.current = identity
     markRead.mutate({ address: entitledAddress, threadId, messageIds })
@@ -216,7 +220,7 @@ export const ConnectedMailPage = () => {
       onNewComposeReady={completeNewCompose}
       onOpenSettings={() => openMailSettings(account)}
       onSent={closeCompose}
-      onStartNewEmail={(id) => navigate(`${mailPath(address)}/compose?compose=${id}&new=1`)}
+      onStartNewEmail={(id) => navigate(`${mailPath(address)}/compose?compose=${id}&new=1${address.folder ? `&folder=${encodeURIComponent(address.folder)}` : ''}`)}
       open
       replyTo={replyTo}
     />
@@ -235,7 +239,7 @@ export const ConnectedMailPage = () => {
         key={`${composeId ?? 'default'}:${gmailDraftId ?? replyMessageId ?? 'new'}`}
         onOpenSettings={() => openMailSettings(account)}
         onSent={closeCompose}
-        onStartNewEmail={(id) => navigate(`${mailPath(address)}/compose?compose=${id}&new=1`)}
+        onStartNewEmail={(id) => navigate(`${mailPath(address)}/compose?compose=${id}&new=1${address.folder ? `&folder=${encodeURIComponent(address.folder)}` : ''}`)}
         replyTo={replyTo}
       />
     </div>
@@ -257,7 +261,7 @@ export const ConnectedMailPage = () => {
       secondary={{ label: t('mail.checkMailboxSettings'), onPress: () => openMailSettings(account) }}
     />
   ) : null
-  const compose = account?.canCompose && !problemPanel ? () => navigate(`${mailPath(address)}/compose`) : undefined
+  const compose = account?.canCompose && !problemPanel ? () => navigate(`${mailPath(address)}/compose${mailFolderSearch(address)}`) : undefined
   const refresh = problem ? undefined : () => { void accounts.refetch(); void threadQuery.refetch() }
   // A phone's bar: the list's two actions, and none over an open email, whose
   // own Reply is the action there.
@@ -269,7 +273,7 @@ export const ConnectedMailPage = () => {
   ]
   const openThread = (id: string) => navigate(`${mailPath(address)}/threads/${encodeURIComponent(id)}${routeLocation.search}`)
   const reply = (message: ConnectedMailMessage) => navigate(
-    `${mailPath(address)}/compose?threadId=${encodeURIComponent(message.threadId)}&reply=${encodeURIComponent(message.id)}`,
+    `${mailPath(address)}/compose?threadId=${encodeURIComponent(message.threadId)}&reply=${encodeURIComponent(message.id)}${address.folder ? `&folder=${encodeURIComponent(address.folder)}` : ''}`,
   )
   const emptyLabel = query ? t('mail.emptySearch') : filter === 'unread' ? t('mail.emptyUnread') : t('mail.emptyAll')
   const list = account ? (
