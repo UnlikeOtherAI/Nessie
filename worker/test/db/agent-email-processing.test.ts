@@ -352,3 +352,33 @@ runDatabaseTest('manual restoration trusts an address while future spoofing and 
     }
   } finally { await cleanupProcessingSeed(prisma, seed); await prisma.$disconnect() }
 })
+
+runDatabaseTest('large mail resumes bounded embedding batches and its last text remains searchable', async () => {
+  const prisma = new PrismaClient()
+  await assertGlobalQueuesQuiet(prisma)
+  const seed = await seedProcessingMailbox(prisma)
+  try {
+    const body = `${'A complete useful paragraph about the proposal. '.repeat(4_000)}endmarkerzebra`
+    const deps = processingDeps(prisma, seed, body)
+    const batches: number[] = []
+    deps.modelClient.embedMany = async (inputs) => {
+      batches.push(inputs.length)
+      return inputs.map(() => Array(EMBEDDING_DIMENSIONS).fill(0.1) as number[])
+    }
+    await processInboundReceipt(deps, receipt(seed))
+    const source = await prisma.emailMessage.findFirstOrThrow({ where: { mailboxId: seed.mailbox.id } })
+    await sweepEmailProcessing(deps, 1)
+    const partial = await prisma.emailMessageProcessing.findUniqueOrThrow({ where: { messageId: source.id } })
+    assert.equal(partial.indexState, 'pending')
+    assert.equal(partial.indexCursor, 8)
+    await sweepEmailProcessing(deps, 20)
+    const completed = await prisma.emailMessageProcessing.findUniqueOrThrow({ where: { messageId: source.id } })
+    assert.equal(completed.indexState, 'indexed')
+    assert.ok(completed.indexCursor > 8)
+    assert.ok(batches.every((size) => size <= 8))
+    const matches = await searchAgentMailboxMessages(prisma, { mailboxId: seed.mailbox.id,
+      viewer: { organizationId: seed.org.id, teamId: seed.team.id, userId: seed.user.id }, query: 'endmarkerzebra' })
+    assert.equal(matches[0]?.messageId, source.id)
+    assert.match(matches[0]?.snippet ?? '', /endmarkerzebra/)
+  } finally { await cleanupProcessingSeed(prisma, seed); await prisma.$disconnect() }
+})
