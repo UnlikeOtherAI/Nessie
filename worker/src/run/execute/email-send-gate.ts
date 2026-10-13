@@ -19,7 +19,8 @@ import type { RunContext } from './types.js'
  * gate would therefore be absent in every organisation that never configured
  * one, which is the fail-open this whole feature cannot afford.
  *
- * Four independent reasons to require approval, in the order they are checked:
+ * Every send needs explicit human approval. More specific reasons remain
+ * visible when legacy mailbox policies encounter these boundaries:
  *
  *  1. the mailbox's own `sendPolicy` says so (the default);
  *  2. an unattended run is opening a *new* conversation — nobody asked for it
@@ -126,8 +127,8 @@ export const evaluateEmailSendGate = async (
     return { externalSources, reason: 'policy_approval', required: true }
   }
 
-  // An unattended run may reply under auto_reply/auto, but opening new
-  // correspondence with the outside world is never automatic.
+  // Legacy auto_reply/auto policies cannot authorize sending. Preserve the
+  // useful reason when an unattended run proposes new correspondence.
   if (!input.interactive && startsNewConversation) {
     return { externalSources, reason: 'unattended_new_conversation', required: true }
   }
@@ -148,7 +149,7 @@ export const evaluateEmailSendGate = async (
     return { externalSources, reason: 'rate_limited', required: true }
   }
 
-  return { externalSources, reason: null, required: false }
+  return { externalSources, reason: 'policy_approval', required: true }
 }
 
 const emailSendRateLimit = (): number => {

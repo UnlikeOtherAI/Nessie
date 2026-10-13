@@ -480,7 +480,7 @@
     "hasEmail": "Cet agent a une adresse e-mail",
     "canSend": "Peut envoyer des e-mails",
     "proposedAddress": "Adresse proposée : {{address}}",
-    "canSendHelp": "Suit les instructions de cet agent. Jev décide si un e-mail reçu mérite une réponse avant le démarrage de l’agent. Cette autorisation seule n’envoie aucun e-mail.",
+    "canSendHelp": "L’agent prépare des réponses utiles selon ses instructions. Vous vérifiez chaque e-mail et choisissez Envoyer ou Annuler. Cette autorisation n’envoie jamais d’e-mail automatiquement.",
     "disabledHelp": "L’e-mail est désactivé. La réception et l’envoi sont arrêtés ; l’adresse et l’historique sont conservés.",
     "readOnly": "Vous pouvez lire cette boîte. Son gestionnaire peut modifier les autorisations d’e-mail.",
     "chooseLabel": "Choisir un nom d’adresse",

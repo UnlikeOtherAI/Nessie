@@ -639,3 +639,7 @@ homes, cards, browser grants and Xero connection. See
 [global agents](../standards/global-agents.md#cfo).
 
 Finance core regression checks use `DATABASE_URL=… pnpm exec turbo run test:finance-core --concurrency=2`; see [finance verification](../plans/2026-10-05-finance-agent/waves-and-verification.md#integrated-core-regression-command).
+
+Hosted agent email’s canonical human Send/Cancel and failed-preview refusal use
+local headless `test:e2e:agent-email-review`; see
+[agent email UI](agent-email-ui.md). Its screenshots stay outside the worktree.

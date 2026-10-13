@@ -160,6 +160,39 @@ const cleanup = async (prisma: PrismaClient, organizationId: string) => {
   await prisma.user.deleteMany({ where: { id: { in: managers.map((row) => row.userId) } } })
 }
 
+for (const scope of ['agent_send', 'external_draft', 'legacy'] as const) {
+  runDatabaseTest(`SES refuses unreviewed ${scope} agent mail while a direct human send remains valid`, async () => {
+    const prisma = new PrismaClient(), seed = await seedMailbox(prisma)
+    let sends = 0
+    const sending = { ...transport, sendRaw: async () => {
+      sends += 1
+      return { sesMessageId: 'human-send' }
+    } }
+    try {
+      const mailbox = await prisma.agentMailbox.update({ where: { id: seed.mailboxId },
+        data: { sendPolicy: 'auto_reply' } })
+      const human = await queueOutboundEmail({ prisma, config, transport: sending }, {
+        ...seed, sendKey: randomUUID(), to: ['recipient@example.test'], subject: 'Human send', text: 'Reviewed by me.',
+      })
+      assert.equal((await dispatchQueuedEmail({ prisma, config, transport: sending }, human.id)).status, 'sent')
+      const unreviewed = await queueOutboundEmail({ prisma, config, transport: sending }, {
+        ...seed, conversationId: human.conversationId, sendKey: randomUUID(), runId: randomUUID(),
+        to: ['recipient@example.test'], subject: 'Agent reply', text: 'Not reviewed.',
+        ...(scope === 'legacy' ? {} : { sendContext: { frozenEmailSend: {
+          scope, version: 1, requireAdmission: false, mailboxId: seed.mailboxId,
+          conversationId: human.conversationId, principalUserId: mailbox.createdByUserId!,
+          sourceMessageId: null, sources: [],
+        } } }),
+      })
+      assert.equal((await dispatchQueuedEmail({ prisma, config, transport: sending }, unreviewed.id)).status,
+        'already_claimed')
+      assert.equal(sends, 1, 'only the direct human send reached SES')
+      assert.equal((await prisma.emailMessage.findUniqueOrThrow({ where: { id: unreviewed.id } })).deliveryState,
+        'cancelled')
+    } finally { await cleanup(prisma, seed.organizationId); await prisma.$disconnect() }
+  })
+}
+
 runDatabaseTest('a replayed tool call adopts its queued send instead of minting a second', async () => {
   const prisma = new PrismaClient()
   const seed = await seedMailbox(prisma)

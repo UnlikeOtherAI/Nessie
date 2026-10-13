@@ -481,7 +481,7 @@
     "hasEmail": "Tento agent má e-mail",
     "canSend": "Může posílat e-maily",
     "proposedAddress": "Navržená adresa: {{address}}",
-    "canSendHelp": "Řídí se pokyny tohoto agenta. Jev před spuštěním agenta posoudí, zda příchozí e-mail vyžaduje odpověď. Samotné oprávnění žádný e-mail neodešle.",
+    "canSendHelp": "Agent připravuje užitečné odpovědi podle svých pokynů. Každý e-mail zkontrolujete a zvolíte Odeslat nebo Zrušit. Toto oprávnění nikdy neodesílá poštu automaticky.",
     "disabledHelp": "E-mail je vypnutý. Příjem a odesílání jsou zastavené; adresa a historie zůstávají.",
     "readOnly": "Tuto schránku můžete číst. Oprávnění k e-mailu může měnit její správce.",
     "chooseLabel": "Zvolte název adresy",

@@ -34,6 +34,22 @@ const insertLaterSender = async (f: Fixture, folder: 'inbox' | 'spam') => {
   } })
 }
 
+runDatabaseTest('an admitted ordinary agent reply cannot queue without an exact human approval', async () => {
+  const restore = mailEnvironment(), f = await externalEmailFixture()
+  try {
+    await f.prisma.agentMailbox.update({ where: { id: f.seed.mailbox.id }, data: { sendPolicy: 'auto' } })
+    const capability = await resolveHostedEmailSend(f.prisma, f.context, f.payload.actorContext,
+      { text: 'A useful proposed reply.' }, 'unreviewed-email-call', f.payload.messageId)
+    const mailbox = await mailboxFor(f)
+    assert.ok(mailbox)
+    await assert.rejects(queueHostedEmailSend(f.prisma, { mailbox, capability,
+      organizationId: f.seed.org.id, runId: f.context.run.id }), /explicit human approval/)
+    assert.equal(await f.prisma.emailMessage.count({ where: {
+      mailboxId: mailbox.id, direction: 'outbound',
+    } }), 0)
+  } finally { await f.cleanup(); restore() }
+})
+
 runDatabaseTest('normal reviewed reply stays pinned to sender A after later clean and Spam sender B; retry adopts one send',
   async () => {
     const restore = mailEnvironment(), f = await externalEmailFixture()
