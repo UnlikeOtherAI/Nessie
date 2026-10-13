@@ -93,7 +93,7 @@ export const consumeExecutorPersonalChallenge = async (
   }, update: {} })
   if (host.revokedAt) return fail('CHATGPT_HOST_REVOKED')
   return ExecutorChatgptContextSchema.parse({ protocolVersion: 1, nonce: input.nonce, executorId: input.executorId,
-    hostId: host.id, delegationId: delegated.id, profileId: challenge.profileId, role: 'chatgpt',
+    hostId: host.id, hostConnectionEpoch: String(host.connectionEpoch), delegationId: delegated.id, profileId: challenge.profileId, role: 'chatgpt',
     publicKeyFingerprint: challenge.publicKeyFingerprint, connectionEpoch: input.connectionEpoch, principal,
     deployment: config.mode, observedAt: new Date().toISOString(), expiresAt: expiresAt.toISOString() })
 }

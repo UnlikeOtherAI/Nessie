@@ -35,6 +35,7 @@ export type ExecutorApiClient = {
   pairing: (
     baseUrl: string, action: 'start' | 'poll' | 'confirm' | 'cancel' | 'connection' | 'sign-off', input: unknown,
   ) => Promise<unknown>
+  personalChatgpt: (baseUrl: string, action: 'challenge' | 'delegate', input: unknown) => Promise<unknown>
   cancelPending: () => void
   claim: (baseUrl: string, input: { challenge: string; executorId: string; signature: string }) =>
     Promise<{ connectionEpoch: string; status: string }>
@@ -166,6 +167,9 @@ export const createExecutorApi = (options: {
   return {
     exchangeSessionViews: (baseUrl, input) => post(baseUrl, '/api/executor-daemon/session-views', input),
     pairing: (baseUrl, action, input) => post(baseUrl, `/api/executor-pairing/${action}`, input),
+    personalChatgpt: (baseUrl, action, input) => post(baseUrl,
+      action === 'challenge' ? '/api/local-inference/daemon/personal-challenge'
+        : '/api/local-inference/daemon/personal-delegation', input),
     cancelPending: () => {
       for (const controller of pending) controller.abort('cancelled')
     },
