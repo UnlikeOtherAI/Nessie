@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
+import { execFile } from 'node:child_process'
+import { promisify } from 'node:util'
 import { lstat, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
@@ -38,6 +40,12 @@ test('the shared preparation writes the exact runtime layout both supervisors ve
     const bundledExecutor = await readFile(prepared.executorBundlePath, 'utf8')
     assert.match(bundledExecutor, /nessie-executor/)
     assert.match(bundledExecutor, /deeptest-source/)
+    // A manifest can be valid while eager server/native dependencies make the
+    // CommonJS CLI unstartable. Execute the exact output, without network/auth.
+    const version = await promisify(execFile)(prepared.nodePath, [prepared.executorBundlePath, '--version'], {
+      env: { ...process.env, NESSIE_EXECUTOR_PACKAGED_CLI: '1' }, timeout: 15_000,
+    })
+    assert.equal(version.stdout, 'nessie-executor development\n')
 
     // The producer and the verifier agree by construction, not by two
     // constants happening to match: ownership is a packaged-install rule, so

@@ -20,6 +20,10 @@
       "types": "./src/model.ts",
       "default": "./dist/model.js"
     },
+    "./responses-input": {
+      "types": "./src/inference/responses-input.ts",
+      "default": "./dist/inference/responses-input.js"
+    },
     "./url-safety": {
       "types": "./src/url-safety.ts",
       "default": "./dist/url-safety.js"
