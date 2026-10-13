@@ -296,6 +296,10 @@ exact human approval, including mailboxes retaining older `auto_reply` or `auto`
 values. Jev admission authorizes useful draft preparation, never sending. Queueing
 and SES independently refuse agent sends without their consumed frozen approval.
 A genuine direct-human Send retains its existing path without a second approval.
+Connected Clients email follows the same human-only rule: every access mode,
+including legacy `auto`, requires a consumed exact approval at initial admission,
+replay and final SMTP dispatch. Named on-request agents retain their full review
+form for manually requested proposals; see [connected mailboxes](standards/connected-mailboxes.md).
 
 The headless desktop/phone journey, including all seven locales and recovery
 flows, passed on Minis. Focused integrated server/database checks and the
