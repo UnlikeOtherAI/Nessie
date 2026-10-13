@@ -631,7 +631,7 @@ useLatestPages(projectId?)                   // useInfiniteQuery over GET /lates
 useSharedWithMe()                            // useInfiniteQuery over GET /shared-with-me
 usePageInfo(pageId?) / useSpaceInfo(spaceId?)
 usePageShares(pageId?) / useSharePage() / useUpdateShare() / useUnsharePage()
-useEnsureProjectDocuments()                  // POST /projects/:id/documents
+useEnsureProjectDocumentsSpace(projectId?)    // POST /projects/:id/documents
 useReindexPage()
 useRenamePage()                              // PATCH with If-Match, optimistic
 useMovePages()                               // sequential in-space moves, optimistic
