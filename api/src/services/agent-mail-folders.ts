@@ -11,9 +11,13 @@ export const moveMailboxMessage = async (
   `)
   if (!rows.length) return false
   const message = await tx.emailMessage.findUniqueOrThrow({ where: { id: input.messageId } })
-  // Repeating a folder operation is an idempotent replay, not a new expiry or a second admission.
-  if (message.folder === input.folder) return true
   const sender = normalizeSender(message.fromAddress)
+  // Explicit Spam always revokes this sender, even if another restored message trusted them later.
+  if (input.folder === 'spam') {
+    await tx.emailTrustedSender.deleteMany({ where: { mailboxId: message.mailboxId, address: sender } })
+  }
+  // Repeating placement never extends expiry or creates another admission.
+  if (message.folder === input.folder) return true
   const now = new Date()
   await tx.emailMessage.update({ where: { id: message.id }, data: {
     folder: input.folder, processingVersion: { increment: 1 },
@@ -23,7 +27,6 @@ export const moveMailboxMessage = async (
   } })
   await tx.emailMessageProcessing.deleteMany({ where: { messageId: message.id } })
   if (input.folder === 'spam') {
-    await tx.emailTrustedSender.deleteMany({ where: { mailboxId: message.mailboxId, address: sender } })
     const references = await tx.message.findMany({ where: {
       metadata: { path: ['emailInbound', 'messageId'], equals: message.id },
     }, select: { id: true } })
