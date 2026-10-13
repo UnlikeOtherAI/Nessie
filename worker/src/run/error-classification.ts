@@ -14,8 +14,12 @@ import { EmptyProviderResponseError, ProviderOutputLimitError } from './output-f
 import { CompletionReviewFormatError } from './follow-up-review.js'
 import { RunAuthorityUnavailableError } from './run-live-authority.js'
 import { WorkIdleError } from './work-idle.js'
+import { RunSkillAdmissionError } from './execute/run-skill-error.js'
 
 export type FailoverReason =
+  | 'skill_unavailable'
+  | 'skill_context_limit'
+  | 'skill_parent_policy'
   | 'auth'
   | 'auth_permanent'
   | 'credentials_missing'
@@ -74,6 +78,7 @@ const isContextOverflowMessage = (message: string): boolean =>
   && (message.includes('length') || message.includes('overflow') || message.includes('too long') || message.includes('maximum'))
 
 export const classifyError = (error: unknown): FailoverReason => {
+  if (error instanceof RunSkillAdmissionError) return error.notice
   if (isRootAllowanceExhausted(error)) return 'root_allowance_exhausted'
   if (error instanceof WorkIdleError) return 'work_idle'
   // A local host's failure is never a provider's: a server that may just have
@@ -243,6 +248,9 @@ export const resolveRecovery = (
   attemptCount: number,
   retryBudget: RetryBudget,
 ): RecoveryStrategy => {
+  if (reason === 'skill_unavailable' || reason === 'skill_context_limit' || reason === 'skill_parent_policy') {
+    return { action: 'fail_run' }
+  }
   // Ledger's invocation refusal is the commercial-credit authority. It is
   // terminal on this call and must reach normal run failure handling instead
   // of becoming an assistant-shaped synthetic completion.
