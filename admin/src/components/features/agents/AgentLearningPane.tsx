@@ -260,7 +260,8 @@ export const AgentLearningPane = ({ agentId }: { agentId: string }) => {
         ) : null}
       </div>
       {settings.data ? <div className="shrink-0 px-4">
-        <PaginationFooter compact {...personal} label={`${t('memories.savedPreferences')} · ${personal.label}`} />
+        {scope === 'personal' ? <PaginationFooter compact {...personal}
+          label={`${t('memories.savedPreferences')} · ${personal.label}`} /> : null}
         {ready ? <PaginationFooter compact {...memories}
           label={`${t(scope === 'personal' ? 'memories.learned' : 'memories.keptForTeam')} · ${memories.label}`} /> : null}
       </div> : null}
