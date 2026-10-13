@@ -296,6 +296,13 @@ before naming its model. A shared channel uses the shared agent definition;
 its model chip and readiness never borrow the reader's private plan choice.
 Usage links point to ChatGPT's usage settings and display no estimated quota.
 
+Computer, catalogue, availability and private funding reads require an admitted
+team content generation. Retirement stops reads (including manual retries) and
+clears their presentation synchronously. Every result also checks the initiating
+generation before reaching cache, so a late response from a prior API origin,
+account, organisation or team cannot paint after a switch. Reauthentication of
+the same identity still gets a fresh generation. Server scope remains authority.
+
 Optional message embeddings retain server-derived per-message source admission.
 Send and completion producers stamp it under the same agent model Save lock;
 private PA/Designer choices resolve the channel's exact sole-reader grant before

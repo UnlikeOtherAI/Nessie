@@ -26,6 +26,7 @@ import { usePagedList } from '../pagination/usePagedList'
 import { agentKeys } from './keys'
 import { useApiClient } from '../../providers/ApiClientProvider'
 import { useTeamContentContext } from '../../providers/useTeamContentContext'
+import { runInAdmittedTeamContent } from '../../lib/team-content-context'
 
 export type AgentListScope = 'all' | 'visible'
 
@@ -119,22 +120,24 @@ export const usePausedPrivateAgentCount = (enabled: boolean) => {
 export const useAgentModelOptions = (agentId?: string, options?: { privateCreate?: boolean; enabled?: boolean }) => {
   const apiClient = useApiClient()
   const content = useTeamContentContext()
-  const scope = content.key === null ? null : content.generation
+  const scope = content.generation
   const privateCreate = !agentId && options?.privateCreate === true
   const catalogue = agentId ?? (privateCreate ? 'private-create' : 'create')
 
-  return useQuery<AgentModelOption[]>({
+  const query = useQuery<AgentModelOption[]>({
     queryKey: agentKeys.modelOptions(agentId, scope, privateCreate),
-    placeholderData: (previousData, previousQuery) => previousQuery !== undefined && previousQuery.queryKey.at(-1) === scope
+    placeholderData: (previousData, previousQuery) => previousQuery !== undefined
+      && previousQuery.queryKey.at(-1) === scope
       && previousQuery.queryKey[2] === catalogue ? previousData : undefined,
-    queryFn: () => apiClient.get(
+    queryFn: () => runInAdmittedTeamContent(content, () => apiClient.get<AgentModelOption[]>(
       agentId
         ? `/api/agents/models?agentId=${encodeURIComponent(agentId)}`
         : privateCreate ? '/api/agents/models?scope=private_create' : '/api/agents/models',
-    ),
-    enabled: options?.enabled ?? true,
+    )),
+    enabled: content.key !== null && (options?.enabled ?? true),
     staleTime: 60_000,
   })
+  return { ...query, data: content.key === null ? undefined : query.data }
 }
 
 /** Shared with `navigation/prewarm.ts`; see `fetchThreadMessages` for why. */
@@ -158,10 +161,10 @@ export const useAgentStatus = (agentId?: string) => {
 export const useAgentAvailability = (agentId?: string, enabled = true) => {
   const apiClient = useApiClient()
   const content = useTeamContentContext()
-  const scope = content.key === null ? null : content.generation
+  const scope = content.generation
 
-  return useQuery<AgentAvailabilityProjection>({
-    enabled: Boolean(agentId) && enabled,
+  const query = useQuery<AgentAvailabilityProjection>({
+    enabled: content.key !== null && Boolean(agentId) && enabled,
     // Availability may stay visible through a refetch for this same agent, but
     // must never flash one agent's host readiness on another agent's identity.
     placeholderData: (previousData, previousQuery) => (
@@ -169,12 +172,13 @@ export const useAgentAvailability = (agentId?: string, enabled = true) => {
         && previousQuery.queryKey.at(-1) === scope ? previousData : undefined
     ),
     queryKey: agentKeys.availability(agentId, scope),
-    queryFn: () => apiClient.get(
+    queryFn: () => runInAdmittedTeamContent(content, () => apiClient.get(
       `/api/agents/${agentId ?? ''}/availability`,
       AgentAvailabilityProjectionSchema,
-    ),
+    )),
     refetchInterval: 30_000,
   })
+  return { ...query, data: content.key === null ? undefined : query.data }
 }
 
 export const useAgentActivity = (agentId?: string) => {
