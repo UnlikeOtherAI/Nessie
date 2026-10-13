@@ -135,3 +135,4 @@ export * from './product-awareness.js'
 
 export { stableJsonStringify, hashJsonValue } from './json-fingerprint.js'
 export * from './email-attachments.js'
+export * from './catalog-content-review.js'
