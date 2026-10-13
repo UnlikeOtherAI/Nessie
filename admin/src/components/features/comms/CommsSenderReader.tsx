@@ -104,7 +104,7 @@ export const CommsSenderReader = ({ anchorId, identityId, endpointId }: {
               return <div data-email-message={entry.id} key={entry.id}>
                 <div className="mb-1 flex min-w-0 flex-wrap items-center gap-x-2 text-xs text-[color:var(--tx3)]">
                   {inbound ? <label className="flex min-h-11 cursor-pointer items-center gap-2">
-                    <input aria-label={t('sender.select', { subject: stream?.subject || source.topic })} 
+                    <input aria-label={t('sender.select', { subject: stream?.subject || source.topic })}
                       checked={selected.includes(entry.id)}
                       disabled={Boolean(draft.draft.submitted)}
                       onChange={() => toggle(entry.message,
@@ -120,7 +120,7 @@ export const CommsSenderReader = ({ anchorId, identityId, endpointId }: {
                 <CommsAttachmentActionsContext.Provider value={{ open: openAttachment,
                   retry: source.permissions.canManage ? (id) => retryFiles.mutate(id) : null,
                   retrying: retryFiles.isPending ? retryFiles.variables : null }}>
-                  <CommsMessageGroup conversation={source} messages={[entry.message]} 
+                  <CommsMessageGroup conversation={source} messages={[entry.message]}
                     onDisposition={() => undefined} readOnly />
                 </CommsAttachmentActionsContext.Provider>
               </div>

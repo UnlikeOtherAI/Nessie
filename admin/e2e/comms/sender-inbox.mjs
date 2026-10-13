@@ -42,7 +42,7 @@ const senderFixture = async () => {
   const requests = []
   const respond = async (route, request) => {
     const url = new URL(request.url())
-    if (url.pathname === '/api/auth/me') return json(route, { ...me, user: { ...me.user,
+    if (url.pathname === '/api/auth/me' || url.pathname === '/api/auth/me/preferences') return json(route, { ...me, user: { ...me.user,
       preferences: { ...me.user.preferences, pushEnabled: false } } })
     if (url.pathname.startsWith('/api/threads/') && url.pathname.endsWith('/stream')) threadStreams.push(url.pathname)
     if (url.pathname === '/api/comms/conversations') return json(route, { conversations: [{
@@ -93,16 +93,18 @@ const bottomDistance = (page) => page.getByTestId('sender-history').evaluate((el
 await mkdir(shots, { recursive: true })
 const server = await startAdmin()
 const browser = await chromium.launch({ headless: true, executablePath: process.env.CHROMIUM_PATH || undefined })
+let activePage
 try {
   await warmAdmin(browser, '/comms/inbox')
   for (const width of [1280, 390]) {
     const fixture = await senderFixture()
     const { context, page } = await createCommsPage(browser, fixture, width, 900)
+    activePage = page
     const errors = []
-    page.on('pageerror', (error) => errors.push(String(error)))
+    page.on('pageerror', (error) => { errors.push(String(error)); console.error(String(error)) })
     await page.goto(`${adminUrl}/comms/inbox`, { waitUntil: 'domcontentloaded' })
     const row = page.locator('.comms-queue-row')
-    await row.first().waitFor()
+    await row.first().waitFor({ timeout: 60_000 })
     assert.equal(await row.count(), 1, 'one sender row replaces repeated conversations')
     assert.match(await row.textContent(), /3 conversations/)
     await row.click()
@@ -181,6 +183,12 @@ try {
     await context.close()
     console.log(`PASS sender inbox ${width}px: grouping, chronological chat, bottom, all/selected requests, reload, original approval card`)
   }
+} catch (error) {
+  if (activePage && !activePage.isClosed()) {
+    await activePage.screenshot({ path: join(shots, 'sender-failure.png'), fullPage: true })
+    console.error((await activePage.locator('body').innerText()).slice(-6000))
+  }
+  throw error
 } finally {
   await browser.close()
   await server.stop()

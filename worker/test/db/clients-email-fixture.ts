@@ -22,7 +22,6 @@ export type MailFixture = ClientsFixture & {
     => ReturnType<typeof syncCommsMailboxEndpoint>
   activate: () => Promise<void>
 }
-
 export const withEmail = (run: (fixture: MailFixture) => Promise<void>) => withClients(async (base) => {
   const { prisma, organizationId, memberId, agentId } = base
   const { teamId } = await prisma.commsEndpoint.findUniqueOrThrow({ where: { id: base.facebookEndpointId } })
@@ -151,4 +150,3 @@ export const withSmtp = async (run: (send: NonNullable<ConnectedMailDeps['sendMa
     await new Promise<void>((resolve) => server.close(() => resolve()))
   }
 }
-
