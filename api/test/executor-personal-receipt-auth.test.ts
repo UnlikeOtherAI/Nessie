@@ -2,6 +2,8 @@ import assert from 'node:assert/strict'
 import { generateKeyPairSync } from 'node:crypto'
 import test from 'node:test'
 import type { PrismaClient, Prisma } from '@prisma/client'
+import type { LocalInferenceResult } from '@nessie/schemas'
+import { initialGoalBudget, rootInferenceInvocationId } from '@nessie/team-admin'
 import { loadConfig } from '@nessie/config'
 import { authorizeLocalInferenceDaemon, executorLocalInferenceDaemonStillAuthorized } from
   '../src/services/local-inference-daemon-auth.js'
@@ -27,7 +29,8 @@ const fixture = () => {
   const originalDelegation = { delegationId: id(9), executorId: id(2), parentConnectionEpoch: '1',
     publicKeyFingerprint: host.publicKeyFingerprint }
   const attempt = { id: id(10), hostId: id(1), organizationId: id(4), runId: id(8), hostEpoch: 3,
-    acceptedAt: new Date(0), deadlineAt: new Date(0), state: 'expired', encryptedRequest: null,
+    acceptedAt: new Date(0) as Date | null, terminalAt: new Date(0) as Date | null,
+    failureReason: null as string | null, deadlineAt: new Date(0), state: 'expired', encryptedRequest: null,
     rootReservationRunId: id(8), rootReservationInvocationId: 'original-root-invocation',
     personalAuthority: authority, inferenceSource: source, personalDelegationSnapshot: originalDelegation,
     dispatchFence: 1, bindingId: id(11), runFence: 'original-run-fence', invocationId: 'original-invocation',
@@ -40,6 +43,9 @@ const fixture = () => {
     resourceId: id(14), confirmed: false }
   const admission = { id: termination.admissionId, resourceId: termination.resourceId,
     fence: termination.fence, runId: attempt.runId, attemptId: attempt.id as string | null }
+  const rootRun = { id: id(8), organizationId: host.organizationId, goalBudgetState: initialGoalBudget() }
+  rootRun.goalBudgetState.reservations.push({ invocationId: attempt.rootReservationInvocationId,
+    state: 'reserved', calls: 1, tokens: 1, activeMs: 1, toolCalls: 0 })
   const storedRun = { id: attempt.runId, organizationId: host.organizationId, personalInferenceSnapshot: snapshot }
   const envelope = { hostId: id(1), organizationId: id(4), connectionEpoch: '3',
     executorConnectionEpoch: '1', purpose: 'termination' }
@@ -48,8 +54,12 @@ const fixture = () => {
     executorPersonalInferenceDelegation: { findFirst: async () => delegation },
     localInferenceAttempt: { findFirst: async ({ where }: { where: { id: string; hostId: string } }) =>
       where.id === attempt.id && where.hostId === attempt.hostId ? attempt : null },
-    run: { findFirst: async ({ where }: { where: { id: string; thread: { channel: { organizationId: string } } } }) =>
-      where.id === storedRun.id && where.thread.channel.organizationId === storedRun.organizationId ? storedRun : null },
+    run: { findFirst: async ({ where, select }: {
+      where: { id: string; thread: { channel: { organizationId: string } } }; select: { goalBudgetState?: boolean },
+    }) => select.goalBudgetState ? where.id === rootRun.id
+      && where.thread.channel.organizationId === rootRun.organizationId ? rootRun : null
+      : where.id === storedRun.id && where.thread.channel.organizationId === storedRun.organizationId
+        ? storedRun : null },
     inferenceResourceAdmission: { findFirst: async ({ where }: {
       where: { id: string; fence: string; resourceId: string; runId: string; attemptId?: string },
     }) => where.id === admission.id && where.fence === admission.fence && where.resourceId === admission.resourceId
@@ -59,7 +69,8 @@ const fixture = () => {
   } as unknown as PrismaClient
   const options = { config, receipt: { purpose: 'termination' as const, body: termination,
     encryptionKeyRing: 'fixture-only-no-provider-secret' } }
-  return { prisma, envelope, options, source, termination, attempt, authority, snapshot, host, admission, storedRun }
+  return { prisma, envelope, options, source, termination, attempt, authority, snapshot, host, admission,
+    storedRun, rootRun }
 }
 
 test('original accepted receipts authenticate after revoke/expiry/restart and prompt sweep', async () => {
@@ -67,6 +78,9 @@ test('original accepted receipts authenticate after revoke/expiry/restart and pr
   const authorized = await authorizeLocalInferenceDaemon(world.prisma, world.envelope, world.options)
   assert.equal(authorized?.personalAuthority?.kind, 'personal_receipt')
   assert.equal(authorized?.executorConnectionEpoch, '1')
+  if (authorized?.personalAuthority?.kind === 'personal_receipt') {
+    assert.equal(authorized.personalAuthority.scope.disposition, 'accepted')
+  }
   // Current host is never rewritten into the old connection.
   assert.equal(authorized?.host.connectionEpoch, 8)
   assert.ok(authorized)
@@ -135,4 +149,84 @@ test('a released admission still authenticates an exact original termination ret
     authorized, 'termination'), true)
   world.termination.fence = id(99)
   assert.equal(await authorizeLocalInferenceDaemon(world.prisma, world.envelope, world.options), null)
+})
+
+
+const closeNeverAccepted = (world: ReturnType<typeof fixture>): void => {
+  Object.assign(world.attempt, { acceptedAt: null, state: 'cancelled', failureReason: 'personal_not_accepted',
+    rootReservationInvocationId: rootInferenceInvocationId(world.attempt.runId, world.attempt.invocationId) })
+  Object.assign(world.rootRun.goalBudgetState.reservations[0]!, {
+    invocationId: world.attempt.rootReservationInvocationId, state: 'unused',
+    calls: 0, tokens: 0, activeMs: 0, toolCalls: 0,
+  })
+  world.termination.confirmed = true
+}
+
+test('an irreversibly unused never-accepted reservation authenticates only original nondispatch disposal', async () => {
+  const world = fixture()
+  closeNeverAccepted(world)
+  const authorized = await authorizeLocalInferenceDaemon(world.prisma, world.envelope, world.options)
+  assert.equal(authorized?.personalAuthority?.kind, 'personal_receipt')
+  if (authorized?.personalAuthority?.kind !== 'personal_receipt') assert.fail('Disposal proof missing')
+  assert.equal(authorized.personalAuthority.scope.disposition, 'never_accepted_closed')
+  assert.equal(await executorLocalInferenceDaemonStillAuthorized(world.prisma as unknown as Prisma.TransactionClient,
+    authorized, 'termination'), true)
+  assert.equal(await executorLocalInferenceDaemonStillAuthorized(world.prisma as unknown as Prisma.TransactionClient,
+    authorized, 'claim'), false)
+  const mutations: { name: string; mutate: (next: ReturnType<typeof fixture>) => void }[] = [
+    { name: 'unconfirmed disposal', mutate: (next) => { next.termination.confirmed = false } },
+    { name: 'not server fenced', mutate: (next) => { next.attempt.failureReason = 'transport_failed' } },
+    { name: 'active attempt', mutate: (next) => { next.attempt.state = 'claimed' } },
+    { name: 'missing terminal proof', mutate: (next) => { next.attempt.terminalAt = null } },
+    { name: 'unknown original reservation', mutate: (next) => {
+      next.rootRun.goalBudgetState.reservations[0]!.state = 'unknown'
+    } },
+    { name: 'duplicate original reservation', mutate: (next) => {
+      next.rootRun.goalBudgetState.reservations.push({ ...next.rootRun.goalBudgetState.reservations[0]! })
+    } },
+    { name: 'nonzero counters', mutate: (next) => { next.rootRun.goalBudgetState.reservations[0]!.tokens = 1 } },
+    { name: 'original invocation', mutate: (next) => {
+      next.attempt.rootReservationInvocationId = 'another-invocation'
+    } },
+    { name: 'original root namespace', mutate: (next) => { next.rootRun.organizationId = id(99) } },
+  ]
+  for (const { name, mutate } of mutations) {
+    const next = fixture()
+    closeNeverAccepted(next)
+    mutate(next)
+    assert.equal(await authorizeLocalInferenceDaemon(next.prisma, next.envelope, next.options), null, name)
+  }
+})
+
+
+test('never-accepted not_sent disposal requires no generated output or usage', async () => {
+  const world = fixture()
+  closeNeverAccepted(world)
+  const result: LocalInferenceResult = {
+    personalNonacceptance: { kind: 'not_sent' }, inferenceSource: { ...world.source, kind: 'chatgpt',
+      processing: 'openai_cloud', billingSource: 'personal_plan' },
+    capability: { provider: 'executor/chatgpt', model: 'gpt-6.1-sol', discoveredAt: new Date().toISOString(),
+      source: 'live', structuredOutputMode: 'text-only', supportsChat: true, supportsEmbeddings: false,
+      supportsModelDiscovery: true, supportsStreaming: true, supportsVision: false, systemPromptMode: 'native',
+      toolCallingMode: 'disabled', toolResultMode: 'native-tool-message', usageReporting: {
+        cachedInputTokens: false, cachedOutputTokens: false, cacheReadTokens: false, cacheWriteTokens: false,
+        inputTokens: true, outputTokens: true, providerReportedCost: false,
+      } },
+    finishReason: 'error', content: null, reasoning: null, remoteHost: null, remoteModel: null,
+    modelDigest: world.attempt.modelDigest, toolCalls: [], usage: { inputTokens: null, outputTokens: null },
+  }
+  const envelope = { ...world.envelope, purpose: 'result' }
+  const options = { ...world.options, receipt: { ...world.options.receipt, purpose: 'result' as const,
+    body: { attemptId: world.attempt.id, dispatchFence: world.attempt.dispatchFence, result } } }
+  const authorized = await authorizeLocalInferenceDaemon(world.prisma, envelope, options)
+  if (authorized?.personalAuthority?.kind !== 'personal_receipt') assert.fail('Disposal result proof missing')
+  assert.equal(authorized.personalAuthority.scope.disposition, 'never_accepted_closed')
+  for (const mutation of [
+    { content: 'generated output' }, { reasoning: 'generated reasoning' },
+    { usage: { inputTokens: 0, outputTokens: 0 } },
+    { personalNonacceptance: { kind: 'rejected', httpStatus: 401, structuredError: true } },
+  ]) {
+    assert.equal(await authorizeLocalInferenceDaemon(world.prisma, envelope, { ...options,
+      receipt: { ...options.receipt, body: { ...options.receipt.body, result: { ...result, ...mutation } } } }), null)
+  }
 })

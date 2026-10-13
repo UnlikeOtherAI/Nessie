@@ -249,7 +249,8 @@ test('a credential-bearing process cannot release its own claim or lift the last
     const credential = await guard.registerCredentialRuntime()
     await assert.rejects(credential.release(), /credential_process_live/u)
     let deleted = false
-    await assert.rejects(guard.deactivate(protection.profileId, async () => { deleted = true }), /credential_process_live/u)
+    await assert.rejects(guard.deactivate(protection.profileId, async () => { deleted = true }),
+      /credential_process_live/u)
     assert.equal(deleted, true, 'File deletion alone cannot erase process memory')
     await assert.rejects(guard.assertExecutionAuthority(authority), /host_isolation_required/u)
     observed = undefined

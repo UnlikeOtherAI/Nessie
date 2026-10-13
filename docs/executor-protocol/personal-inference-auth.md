@@ -345,3 +345,20 @@ on cancel or expiry. Its result stays in the credential runtime; it does not
 persist tokens, enable inference, or send credentials through a service pipe.
 Identity-only results are distinct from plan permission. Profile activation,
 independent inventory and service-wide custody proof remain prerequisites.
+
+
+A never-accepted attempt has a separate `never_accepted_closed` receipt disposition.
+The server must have irreversibly closed it with `personal_not_accepted`, a terminal
+time and a terminal state; its original deterministic root reservation must be
+exactly `unused` with zero counters. The retained original key/source/root/fence
+checks still apply. Only an empty, no-usage typed `not_sent` result or positively
+confirmed transport disposal can authenticate. Consumers record disposal digest or
+transport proof only, retaining that terminal closure for ACK-loss retries; they
+cannot settle usage, revive work, clear a newer slot or replay the provider call.
+
+POSIX credential directories and every descendant remain owner-only. Existing
+ancestors outside the protected subtree may be traversable, including a general
+`~/.nessie` directory with mode 755, but must be ordinary nonsymlink directories
+owned by the user or root and not writable by another user. These checks run before
+and after directory creation, and before mutation/barrier operations even when the
+leaf already exists. The adapter never chmods a person's general state directory.

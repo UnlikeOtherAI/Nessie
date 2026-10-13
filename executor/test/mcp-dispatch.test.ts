@@ -105,7 +105,8 @@ test('signed custom discovery and calls carry admission authority without a brid
       seen.push(authority)
       return { success: true }
     },
-    callTool: async (_server: string, _tool: string, _args?: Record<string, unknown>, meta?: Record<string, unknown>) => {
+    callTool: async (_server: string, _tool: string, _args?: Record<string, unknown>,
+      meta?: Record<string, unknown>) => {
       seen.push(meta?.['nessie/personal-authority'])
       return { success: true }
     },

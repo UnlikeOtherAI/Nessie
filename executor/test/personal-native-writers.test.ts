@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { EventEmitter, once } from 'node:events'
 import { createHash, randomUUID } from 'node:crypto'
 import { spawn } from 'node:child_process'
-import { lstat, mkdir, mkdtemp, readdir, rm, stat, writeFile } from 'node:fs/promises'
+import { chmod, lstat, mkdir, mkdtemp, readdir, rm, stat, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -127,4 +127,25 @@ test('POSIX barrier removes the private draft of a process killed before rename'
     const lock = await acquirePersonalAdmissionLock(lockDirectory)
     await lock.release()
   } finally { child.kill('SIGKILL'); await rm(directory, { recursive: true, force: true }) }
+})
+
+
+test('POSIX mutations reject permissive protected ancestors above an existing private destination', async () => {
+  if (process.platform === 'win32') {
+    await assert.rejects(createPersonalStateMutation(), /native_unavailable/u)
+    return
+  }
+  const adapter = await createPersonalStateMutation()
+  const directory = join(adapter.root, 'test-fixtures', randomUUID())
+  const descendant = join(directory, 'existing-private-child')
+  await adapter.ensureDirectory(descendant)
+  try {
+    await chmod(directory, 0o755) // Only this fixture's directory; generic ~/.nessie is never modified.
+    await assert.rejects(adapter.ensureDirectory(descendant), /accessible by other users|state_invalid/u)
+    await assert.rejects(adapter.barrier(descendant), /accessible by other users|state_invalid/u)
+    await assert.rejects(adapter.mutate(join(descendant, 'must-not-write.json'), {
+      operation: 'replace', expectedDigest: null, bytes: Buffer.from('fixture-only'),
+    }), /accessible by other users|state_invalid/u)
+    await assert.rejects(stat(join(descendant, 'must-not-write.json')), { code: 'ENOENT' })
+  } finally { await chmod(directory, 0o700); await rm(directory, { recursive: true, force: true }) }
 })
