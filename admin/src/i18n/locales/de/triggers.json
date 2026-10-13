@@ -213,7 +213,9 @@
     "pended": "Hat den Agenten in seinem Thread geweckt; er läuft nach dem Lauf, der dort bereits arbeitet.",
     "folded": "Zu einem bereits wartenden Wecken hinzugefügt.",
     "wakeLimit": "Für dieses Thema ({{subject}}) zu oft geweckt; das nächste Wecken nach Ablauf des Limits umfasst, was inzwischen eingegangen ist.",
-    "subject": "Thema"
+    "subject": "Thema",
+    "result": "Ergebnis",
+    "when": "Zeitpunkt"
   },
   "fields": {
     "scheduleMode": "Zeitplanmodus",

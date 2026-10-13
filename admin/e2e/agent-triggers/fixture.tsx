@@ -1,3 +1,4 @@
+import { LogHistoryScenario, logHistoryGet, logHistoryPage } from './log-histories'
 import { addPrivateHomeScenario } from './private-home'
 import { usePagedList } from '../../src/facades/pagination/usePagedList'
 import type { WorkflowRunRecord } from '../../src/lib/api-client'
@@ -13,7 +14,7 @@ import { BoardEpicsProvider } from '../../src/components/features/projects/kanba
 import { KanbanBoard } from '../../src/components/features/projects/kanban/KanbanBoard'
 import type { BoardColumnView } from '../../src/components/features/projects/kanban/kanban-config'
 import { TicketWorkChip } from '../../src/components/features/ticket-work/TicketWorkChip'
-import { TriggerDetail } from '../../src/components/features/triggers/TriggerDetail'
+import { TriggerDetailFixture as TriggerDetail } from './TriggerDetailFixture'
 import { TriggerEditorDialog } from '../../src/components/features/triggers/TriggerEditorDialog'
 import { WorkflowInstallationDetail } from '../../src/components/features/workflows/WorkflowInstallationDetail'
 import { initializeLocalization } from '../../src/i18n/i18n'
@@ -81,12 +82,15 @@ const TICKET_TRIGGER = '60000000-0000-4000-8000-000000000021'
 const T0 = '2026-09-23T09:00:00.000Z'
 
 try {
-  window.localStorage.clear()
-  window.sessionStorage.clear()
+  // Fresh browser contexts isolate these journeys; preserve display choices across reloads.
+  if (!scenario.startsWith('log-') && params.get('history') !== 'long') {
+    window.localStorage.clear()
+    window.sessionStorage.clear()
+  }
 } catch {
   // A draft left by a previous run would change what the dialog shows.
 }
-if (scenario === 'page' || scenario === 'agent' || scenario === 'pa') installTriggerPageSession(params.get('viewer') ?? 'owner')
+if (scenario === 'page' || scenario === 'agent' || scenario === 'pa' || scenario.startsWith('log-')) installTriggerPageSession(params.get('viewer') ?? 'owner')
 
 const agents = [
   {
@@ -263,6 +267,10 @@ const PICKUP_REFUSAL = 'column "Review" is already a start-work column of the en
 const get = async (path: string) => {
   const url = new URL(path, location.origin)
   const route = url.pathname
+  if (scenario.startsWith('log-')) {
+    const log = logHistoryGet(url)
+    if (log !== undefined) return log
+  }
   const access = machineAccessGet(url)
   if (access !== undefined) return access
   const documents = documentGet(url, fixture, AGENT_ID)
@@ -284,7 +292,9 @@ const get = async (path: string) => {
   if (route === `/api/triggers/${TICKET_TRIGGER}/history`) return history
   // The trigger's page: an owner reads the list, its author the one trigger.
   if (route === '/api/triggers') return [ticketTrigger]
-  if (route === `/api/triggers/${TICKET_TRIGGER}`) return ticketTrigger
+  if (route === `/api/triggers/${TICKET_TRIGGER}`) return params.get('history') === 'long'
+    ? { ...ticketTrigger, type: 'event', name: 'Business Gmail arrivals', description: 'Notify me about business mail.',
+      config: { events: ['comms.email.received'] } } : ticketTrigger
   return []
 }
 
@@ -304,7 +314,18 @@ const put = async (path: string, body: unknown) => {
 const client = {
   delete: async () => ({ ok: true }),
   get,
-  getPage: async (path: string) => ({ data: await get(path), meta: { hasMore: false } }),
+  getPage: async (path: string) => {
+    fixture.reads.push(path)
+    if (scenario.startsWith('log-') || params.get('history') === 'long') {
+      const rows = Array.from({ length: 63 }, (_, index) => ({ ...history[index % history.length]!,
+        id: `delivery-${index}`, errorMessage: null, payload: {}, status: 'delivered', source: 'event',
+        createdAt: new Date(Date.UTC(2026, 9, 13, 9, 0, index)).toISOString() }))
+      const log = logHistoryPage(new URL(path, location.origin), rows)
+      if (log !== undefined) return log
+    }
+    const data = await get(path)
+    return { data, meta: { hasMore: false, total: Array.isArray(data) ? data.length : undefined } }
+  },
   patch: async () => ({ ok: true }),
   post: async (path: string, body: { type: AgentTriggerRecord['type'] } & Record<string, unknown>) => {
     if (path === `/api/projects/${PROJECT}/boards/${BOARD}/project-manager`) {
@@ -373,7 +394,8 @@ const workflowInstallations = scenario.startsWith('workflow') ? [installation] a
 const workflowTemplates = scenario.startsWith('workflow') ? [{ id: 'tpl', name: 'Nightly digest' }] as never[] : []
 
 const WorkflowScenario = () => {
-  const runsList = usePagedList<WorkflowRunRecord>({ path: `/api/workflow-installations/${installation.id}/runs`,
+  const runsList = usePagedList<WorkflowRunRecord>({ preferenceKey: 'workflow-runs',
+    path: `/api/workflow-installations/${installation.id}/runs`,
     paramPrefix: 'runs-', queryKey: ['fixture-workflow-runs', installation.id] })
   return <div className="p-6"><WorkflowInstallationDetail runsList={runsList}
     installation={workflowInstallations[0]!} onSelectRun={() => {}}
@@ -382,6 +404,8 @@ const WorkflowScenario = () => {
 
 const Scenario = () => {
   const [open, setOpen] = useState(true)
+  if (scenario === 'log-memory' || scenario === 'log-dashboard') return <LogHistoryScenario
+    kind={scenario === 'log-memory' ? 'memory' : 'dashboard'} />
   if (scenario === 'board') return <BoardScenario />
   if (scenario === 'project-manager') return <div className="p-6">
     <BoardProjectManager projectId={PROJECT} boardId={BOARD} />

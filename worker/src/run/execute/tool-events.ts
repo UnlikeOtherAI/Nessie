@@ -10,6 +10,7 @@ import {
   redactDetectedSecrets,
   type AuthorizedActionContext,
 } from '@nessie/schemas'
+import type { Prisma, PrismaClient } from '@prisma/client'
 import { buildScopes } from './scopes.js'
 import type { ExecutionDependencies, RunContext } from './types.js'
 
@@ -24,30 +25,32 @@ const CONNECTOR_TYPE_BY_TOOL: Record<string, ConnectorType> = {
   http_fetch: 'http',
 }
 
-export const recordToolEnd = async (
-  deps: ExecutionDependencies,
+export const CORRECTABLE_TOOL_FAILURE_EVENT = 'run.tool_correctable_failure'
+export const CORRECTABLE_TOOL_FAILURE_REVOKED_EVENT = 'run.tool_correctable_failure_revoked'
+
+type ToolEndInput = {
+  durationMs: number
+  inputSummary: string
+  outputPreview: string
+  startedAt: Date
+  success: boolean
+  toolName: string
+  connectorUsage?: ConnectorUsage
+  toolCallRecordId?: string
+  correctable?: true
+}
+
+const persistToolOutcome = async (
+  database: PrismaClient | Prisma.TransactionClient,
   context: RunContext,
-  actorContext: AuthorizedActionContext,
-  input: {
-    durationMs: number
-    inputSummary: string
-    outputPreview: string
-    startedAt: Date
-    success: boolean
-    toolName: string
-    connectorUsage?: ConnectorUsage
-    toolCallRecordId?: string
-  },
+  input: ToolEndInput,
 ): Promise<string> => {
   const endedAt = new Date()
   const inputSummary = redactDetectedSecrets(input.inputSummary)
   const outputPreview = redactDetectedSecrets(input.outputPreview)
-  // The ToolCall this call is recorded as, returned so the thought log's line
-  // for it can name it.
   let toolCallId: string
-
   if (input.toolCallRecordId) {
-    const updated = await deps.prisma.toolCall.updateMany({
+    const updated = await database.toolCall.updateMany({
       where: {
         agentId: context.agent.id,
         id: input.toolCallRecordId,
@@ -66,7 +69,7 @@ export const recordToolEnd = async (
     }
     toolCallId = input.toolCallRecordId
   } else {
-    const created = await deps.prisma.toolCall.create({
+    const created = await database.toolCall.create({
       data: {
         agentId: context.agent.id,
         durationMs: input.durationMs,
@@ -82,6 +85,36 @@ export const recordToolEnd = async (
     })
     toolCallId = created.id
   }
+
+  if (context.mailAutomation && !input.success && input.correctable) {
+    // The failed ToolCall remains visible. Its structural correction receipt
+    // commits beside it, so a crash cannot turn a discovery correction into
+    // an unresolved mail action failure at completion.
+    await database.taskEvent.createMany({ data: [{ id: toolCallId, taskId: context.task.id,
+      eventType: CORRECTABLE_TOOL_FAILURE_EVENT,
+      payload: { runId: context.run.id, toolCallId },
+    }], skipDuplicates: true })
+  } else if (context.mailAutomation && !input.success && input.toolCallRecordId) {
+    // Executor status/error settlement can reuse its ToolCall. An older
+    // correction receipt must never hide that row's real failure. Append the
+    // revocation beside the update, preserving the original audit receipt.
+    await database.taskEvent.create({ data: { taskId: context.task.id,
+      eventType: CORRECTABLE_TOOL_FAILURE_REVOKED_EVENT,
+      payload: { runId: context.run.id, toolCallId },
+    } })
+  }
+  return toolCallId
+}
+
+export const recordToolEnd = async (
+  deps: ExecutionDependencies,
+  context: RunContext,
+  actorContext: AuthorizedActionContext,
+  input: ToolEndInput,
+): Promise<string> => {
+  const persist = (database: PrismaClient | Prisma.TransactionClient) => persistToolOutcome(database, context, input)
+  const toolCallId = context.mailAutomation && !input.success && (input.correctable || input.toolCallRecordId)
+    ? await deps.prisma.$transaction(persist) : await persist(deps.prisma)
 
   const connectorType =
     input.connectorUsage?.connectorType ?? CONNECTOR_TYPE_BY_TOOL[input.toolName]

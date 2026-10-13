@@ -38,7 +38,7 @@ export const useProjects = (enabled = true) => {
  * Every project in the organisation, shaped by role: a project the viewer is
  * not in carries only its name, description and members.
  */
-export const useProjectDirectory = () => usePagedList<ProjectDirectoryEntry>({
+export const useProjectDirectory = () => usePagedList<ProjectDirectoryEntry>({ preferenceKey: 'projects',
   queryKey: projectKeys.directory, path: '/api/projects/directory', schema: ProjectDirectoryEntrySchema.array(),
 })
 

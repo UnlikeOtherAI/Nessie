@@ -26,6 +26,11 @@ const parse = (value: string) => parseMailboxThreadToken(value, {
   accountId: ACCOUNT_ID, folder: FOLDER, secret: SECRET,
 })
 
+const relatedHeaders = async (uids: number[]) => uids.map((uid) => ({
+  uid, flags: [], bodyStructure: [], internalDate: null,
+  raw: Buffer.from(`Message-ID: <${uid}@example.test>\r\nReferences: <root@example.test>\r\n\r\n`),
+}))
+
 test('signed IMAP thread tokens bind their account, folder, UIDVALIDITY, root, and stable seed', () => {
   const value = token({
     rootMessageId: 'root@example.test', uid: 11, uidValidity: 10,
@@ -140,6 +145,7 @@ test('related-thread discovery caps a huge mailbox without an unbounded search r
       const upper = Number(String(criteria[0]).split(':').at(-1))
       return Array.from({ length: 100 }, (_, index) => upper - index)
     },
+    fetchMessages: relatedHeaders,
   } as unknown as ImapSession
   const discovered = await discoverRelatedThreadUids(session, 'root@example.test', 1_000_001)
   assert.equal(discovered.capped, true)
@@ -154,19 +160,60 @@ test('related-thread discovery includes an older root when the signed seed is it
   const session = {
     searchUids: async (criteria: ImapPart[]) => {
       requests.push(criteria)
-      // A root does not reference itself; this is the reply seed plus the
-      // older root that only HEADER MESSAGE-ID can discover.
-      return criteria.includes('OR HEADER MESSAGE-ID ') ? [900, 899] : [900]
+      return requests.length === 1 ? [900, 899] : []
     },
+    fetchMessages: async (uids: number[]) => uids.map((uid) => ({
+      uid, flags: [], bodyStructure: [], internalDate: null,
+      raw: Buffer.from(uid === 899 ? 'Message-ID: <root@example.test>\r\n\r\n'
+        : 'Message-ID: <reply@example.test>\r\nIn-Reply-To: <root@example.test>\r\n\r\n'),
+    })),
   } as unknown as ImapSession
   const discovered = await discoverRelatedThreadUids(session, 'root@example.test', 901)
 
   assert.deepEqual(discovered, { capped: false, uids: [900, 899] })
-  assert.deepEqual(requests[0], [
-    'UID 801:900', ' ', 'OR HEADER MESSAGE-ID ', { literal: 'root@example.test' },
-    ' OR HEADER REFERENCES ', { literal: 'root@example.test' },
-    ' HEADER IN-REPLY-TO ', { literal: 'root@example.test' },
-  ])
+  assert.deepEqual(requests[0], ['UID 801:900'])
+})
+
+test('unrelated discovery stops after 2,000 headers and filters malformed provider UID results', async () => {
+  let searches = 0
+  let fetched = 0
+  const session = {
+    searchUids: async (criteria: ImapPart[]) => {
+      searches += 1
+      const upper = Number(String(criteria[0]).split(':').at(-1))
+      return [0, upper + 1, ...Array.from({ length: 100 }, (_, index) => upper - index), upper]
+    },
+    fetchMessages: async (uids: number[]) => {
+      assert.ok(uids.length <= 20)
+      assert.equal(new Set(uids).size, uids.length)
+      fetched += uids.length
+      return uids.map((uid) => ({ uid, flags: [], bodyStructure: [], internalDate: null,
+        raw: Buffer.from(`Message-ID: <${uid}@example.test>\r\nSubject: root@example.test\r\n\r\n`) }))
+    },
+  } as unknown as ImapSession
+  assert.deepEqual(await discoverRelatedThreadUids(session, 'root@example.test', 1_000_001),
+    { capped: true, uids: [] })
+  assert.equal(searches, 20)
+  assert.equal(fetched, 2_000)
+})
+
+test('discovery caps a partial final window at exactly 500 newest matching UIDs', async () => {
+  let searches = 0
+  const session = {
+    searchUids: async (criteria: ImapPart[]) => {
+      searches += 1
+      const upper = Number(String(criteria[0]).split(':').at(-1))
+      return Array.from({ length: 100 }, (_, index) => upper - 99 + index)
+    },
+    fetchMessages: async (uids: number[]) => (await relatedHeaders(uids)).reverse().map((header) =>
+      header.uid === 101 ? { ...header, raw: Buffer.from('Message-ID: <foreign@example.test>\r\n\r\n') } : header),
+  } as unknown as ImapSession
+  const discovered = await discoverRelatedThreadUids(session, 'root@example.test', 601)
+  assert.equal(searches, 6, '499 matches precede the final 100-header window')
+  assert.equal(discovered.uids.length, 500)
+  assert.equal(discovered.uids[0], 600)
+  assert.equal(discovered.uids.at(-1), 100, 'partial discovery selects the newest member first')
+  assert.equal(discovered.capped, true, 'cutting the final physical window still discloses omitted mail')
 })
 
 test('native THREAD paging reserves one newest header for every group', () => {
@@ -211,12 +258,12 @@ test('BODYSTRUCTURE rejects excessive nesting and part counts', () => {
 
 test('related discovery rejects out-of-window provider UIDs and stops at the exact arrival allocation', async () => {
   const requests: ImapPart[][] = []
-  const session = { searchUids: async (criteria: ImapPart[]) => {
+  const session = { fetchMessages: relatedHeaders, searchUids: async (criteria: ImapPart[]) => {
     requests.push(criteria)
     return [0, 501, 599, 600, 601, 900]
   } } as unknown as ImapSession
   assert.deepEqual(await discoverRelatedThreadUids(session, 'root@example.test', 1001,
-    { uidFrom: 550, uidUntil: 601, uidValidity: 7 }), { capped: false, uids: [599, 600] })
+    { uidFrom: 550, uidUntil: 601, uidValidity: 7 }), { capped: false, uids: [600, 599] })
   assert.equal(requests.length, 1)
   assert.equal(requests[0]?.[0], 'UID 550:600')
 })

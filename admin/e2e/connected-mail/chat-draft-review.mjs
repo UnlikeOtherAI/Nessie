@@ -333,10 +333,12 @@ const agentCardMailCancel = async ({ adminUrl, assert, browser, expectNoErrors, 
   for (const width of [1280, 390]) {
     const target = await newPage(browser, fixture, { height: 800, name: width === 1280 ? 'desktop' : 'phone', width })
     try {
-      fixture.showMailboxComposeCard()
+      fixture.showMailboxComposeCard({ cc: '', bcc: '' })
       await target.page.goto(`${adminUrl}/channels/${fixture.ids.channel}`)
       const card = target.page.getByTestId('agent-card')
       await card.waitFor()
+      assert(await card.getByRole('textbox', { name: /^cc$/i }).count() === 0, 'mail card showed empty Cc')
+      assert(await card.getByRole('textbox', { name: /^bcc$/i }).count() === 0, 'mail card showed empty Bcc')
       const before = fixture.calls.length
       await shot(target.page, `${width}-canonical-mail-form`)
       await card.getByTestId('agent-card-action-cancel').click()
