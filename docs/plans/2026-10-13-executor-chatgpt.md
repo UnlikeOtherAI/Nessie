@@ -154,6 +154,57 @@ cancel and app shutdown close the loopback listener and expire pending state.
 Native bridges only operate on a validated, locally owned connection directory;
 no arbitrary path or URL supplied by hosted content is trusted.
 
+#### Windows service and interactive-user custody
+
+Astra approved this implementation refinement on 2026-10-13. Windows pairing
+state and the machine signing key belong to the SYSTEM service; ChatGPT tokens
+and inference belong to an interactive-user companion. Neither the machine
+private key nor provider tokens cross the service pipe. The companion uses the
+existing inference socket, attempt queue and durable receipt protocol, and is
+presented as another source on the same computer, not another pairing.
+
+The control plane issues a short-lived, single-use challenge binding its API
+origin, executor ID and current daemon epoch, explicit ChatGPT host role,
+delegated public-key fingerprint, stable owner subject and exact profile
+organisation/team scope. The service impersonates that exact pipe connection
+and requires the recorded pairing-owner SID; missing custody evidence or an
+administrator substitute is refused. It attests only the server-built challenge
+with its machine key, and the companion proves possession of its user key.
+The server independently verifies current pairing ownership and fresh UOA
+membership, then consumes the challenge and installs the scoped delegation in
+one transaction. Neither component signs arbitrary caller-supplied blobs.
+
+Preserve the physical local-weights host and its resource. Add an explicit
+role-scoped delegated-host association and authority constraint, with bounded
+key generation, parent epoch, scope, expiry and revocation. Do not label the
+companion as a direct Desktop host or fall back to machine authentication.
+Claim admission uses its separate cloud-profile resource and funding; it never
+borrows Ollama capacity or stop proof. Ordinary service restart reattests the
+retained user key without repeating OAuth registration or login. Re-pairing,
+revocation, expiry, key replacement and UOA access loss fence new and active
+work. User-owned durable receipts retain original attempt/source/root/fence
+provenance; an expired parent may authorize restricted reconciliation of an
+already-owned attempt, never new inference or a replay of the provider POST.
+
+Before token storage, a persistent service-wide custody barrier must prove
+incompatible SYSTEM host command, coding and custom stdio-MCP processes stopped
+across all service pairings. Such processes can read an interactive user's
+files despite user-only file protections. While protected profiles exist,
+arbitrary SYSTEM host execution is refused; eligible owner-private execution
+may run under the proven non-elevated user token and that user's guard.
+Non-host and proven isolated capabilities can remain available. One owner's
+private authority cannot authorize unrestricted SYSTEM access to another
+owner's protected files. The barrier survives service and companion crashes;
+removal requires proof of user credential deletion, not companion disappearance.
+This extends the existing product-granted execution boundary, not protection
+against an independently compromised administrator.
+
+The existing Connect ChatGPT action starts the companion under the current
+user. An absent companion directs the person to open Nessie on that computer;
+a signed-out Windows session makes the source unavailable and retains its
+selection. Background use stays explicitly authorized and user-session bounded.
+Before login, explain the concrete effect on privileged shared computer tools.
+
 Disconnect first fences new requests, withdraws discovery and immediately aborts
 or fences active provider calls. Retain unknown usage unless a trustworthy
 terminal receipt arrives; a local abort does not prove remote generation stopped.
@@ -439,6 +490,25 @@ A second Sol owns the independent legacy retirement/deployment cutover on
 work depends on them. Astra reviews implementation checkpoints and final evidence.
 Portable verification uses an isolated Maxis checkout and dedicated databases;
 native changes receive their platform-specific checks before final delivery.
+
+Existing UOA identity debt was identified during implementation:
+`User` still persists email, display name and avatar mirrors, and
+`uoa-profile-mirror.ts` produces them. Those copies are not approved authority
+for this feature. New login and delegation authorization must use the stable
+UOA subject/reference and fresh API-backed membership/entitlement, with a
+bounded revocation-aware cache and no mirror fallback. The proper removal and
+data migration remains required under the
+[UOA SSO gap analysis](2026-08-14-uoa-sso-gap-analysis.md), rather than adding
+another compatibility copy to the executor path.
+
+Checkpoint verification: Astra statically approved the repaired foundation and
+retirement at `ec59bb3a3c9217f5c64fe70fa008fdb364f646b1`. Linux deployment
+cutover tests passed six of six on Fedora at `3c80625bc` with real `flock`
+coverage. Initial Windows foundation coverage exposed a missing-command test
+that incorrectly assumed no process was spawned; the SDK starts a Windows
+shell wrapper, so its retained guard was correct. Repair `a9c538ade` preserves
+that fail-closed behavior. These checkpoints do not establish authentication
+activation, live provider, native bridge or full feature completion.
 
 ## Acceptance and verification
 
