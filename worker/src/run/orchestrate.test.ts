@@ -291,6 +291,7 @@ const decideFixture = (thread: { agentId: string | null; startedByUserId: string
         // consistency guard's other branch.
         findUnique: async () => ({
           id: MESSAGE_ID,
+          createdAt: new Date(),
           role: 'user',
           rootMessageId: null,
           thread,
@@ -339,6 +340,24 @@ test('a conversation turn never reaches the engagement model', async () => {
   assert.deepEqual(fixture.modelCalls, [])
   // Exactly one reply decision was acted on: the conversation's own agent.
   assert.equal(fixture.transactions.length, 1)
+})
+
+test('delayed old message content is not handed to an engagement model during authority outage', async () => {
+  let modelCalls = 0
+  let transactions = 0
+  await assert.rejects(executeOrchestrateDecideJob({
+    decisionClient: { evaluate: async () => { modelCalls += 1; return {} } },
+    prisma: {
+      channel: { findUnique: async () => ({ organizationId: 'company', type: 'standard' }) },
+      message: { findUnique: async () => ({ role: 'user', createdAt: new Date(Date.now() - 30 * 24 * 60 * 60_000) }) },
+      organization: { findUnique: async () => null },
+      $transaction: async () => { transactions += 1 },
+    },
+  } as never, { actorContext: { actor: { actorType: 'user' }, actionContext: {}, tenant: { organizationId: 'company' } },
+    channelAgents: [researcher], channelId: 'room', messageId: 'old', threadId: 'thread', role: 'user',
+    content: 'Unrevealed old source' } as never), { code: 'HISTORY_ACCESS_UNAVAILABLE' })
+  assert.equal(modelCalls, 0)
+  assert.equal(transactions, 0)
 })
 
 test('the same turn in a General thread does reach the engagement model', async () => {

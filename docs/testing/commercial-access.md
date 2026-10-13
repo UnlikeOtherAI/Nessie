@@ -401,6 +401,15 @@ remains readable, refuses an old image before card creation, and preserves
 both attachments. A delayed old orchestration trigger is checked before any
 decision or budget notice reads its queued content.
 
+At `d40fbb27e`, lint, translations and all 40 typecheck tasks passed. The
+worker gate passed 40 of 41 cases with zero skips, including prepared-card
+restoration and native attachment inventory. Its new image case failed before
+the boundary because the fixture omitted the required action style. That
+fixture is corrected; Turbo cancelled the concurrently running API task, so
+no completed API or worker build pass is claimed for that run. The next gate
+also includes the existing orchestration/one-on-one cases and a delayed old
+trigger outage case that proves no decision model or transaction runs.
+
 Run focused server checks through Turbo, with `DATABASE_URL` exported:
 
 ```sh

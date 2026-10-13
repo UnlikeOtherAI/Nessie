@@ -262,7 +262,7 @@ runDatabaseTest('attachment inventory and new card images withhold old chat-link
   assert.ok(!listed.outputPreview.includes(older.filename))
   await assert.rejects(runCardPostTool(tool, { card: { schemaVersion: 1, title: 'Old source',
     blocks: [{ type: 'image', attachmentId: older.id, alt: 'Retained image' }],
-    actions: [{ key: 'done', label: 'Done', submits: false }] } }), /not available to show/)
+    actions: [{ key: 'done', label: 'Done', style: 'primary', submits: false }] } }), /not available to show/)
   assert.equal(await prisma.attachment.count({ where: { id: { in: [older.id, current.id] } } }), 2)
 })
 
