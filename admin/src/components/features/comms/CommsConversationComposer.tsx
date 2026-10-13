@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react'
 import { BookText } from 'lucide-react'
 import { Link } from 'react-router-dom'
-import { CommsEmailDraftSchema, type CommsConversationDetail, type CommsEmailDraft, type CommsMessage } from '@nessie/schemas'
+import type { CommsConversationDetail, CommsEmailDraft, CommsMessage } from '@nessie/schemas'
 import { useTranslation } from 'react-i18next'
 import { TabBar } from '../../primitives/TabBar'
 import type { PopoverAnchorRect } from '../../overlays/placePopover'
@@ -33,6 +33,7 @@ import {
   replyRequest,
   resetRejectedReply,
   retryFailedReply,
+  reviveReplyDraft,
   settleReply,
   type ReplyDelivery,
   type ReplyDraft,
@@ -108,13 +109,7 @@ export const CommsConversationComposer = ({
     local: { debounceMs: 300 },
     isEmpty: (value) => value.body.trim().length === 0 && !value.submitted
       && !value.attachments?.length && !value.aiEmail,
-    revive: (value) => typeof value === 'object' && value !== null
-      && 'body' in value && typeof value.body === 'string'
-      && 'idempotencyKey' in value && typeof value.idempotencyKey === 'string'
-      && 'submitted' in value
-      ? { ...value as ReplyDraft, aiEmail: CommsEmailDraftSchema.safeParse(
-        'aiEmail' in value ? value.aiEmail : undefined,
-      ).success ? CommsEmailDraftSchema.parse((value as ReplyDraft).aiEmail) : undefined } : null,
+    revive: reviveReplyDraft,
   })
   const files = useCommsReplyFiles(replyDraft)
   const allEndpoints = endpoints.data?.endpoints ?? []
