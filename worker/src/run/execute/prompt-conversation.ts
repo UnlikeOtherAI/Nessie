@@ -17,7 +17,7 @@ import { ticketWorkConversationWhere } from './ticket-work-setup.js'
 import { threadLabelOf, withThreadLabel } from './thread-token.js'
 
 
-const emailRequestNote = (metadata: unknown, cardNote?: string) => {
+const emailRequestNote = (metadata: unknown, cardNote?: string | null) => {
   const request = ClientsEmailRequestSchema.safeParse(
     metadata && typeof metadata === 'object' && 'clientsEmailRequest' in metadata ? metadata.clientsEmailRequest : null,
   )
