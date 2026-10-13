@@ -402,3 +402,8 @@ Historical receipt scope is refused for claim/accept before source input reads.
 An accepted personal poll is never returned for execution again, including a
 freshly signed retry of its original poll ID. Lost acceptance ACK uses original
 signed nonacceptance/receipt reconciliation; it cannot readmit a provider POST.
+
+Control renewal has its own live admission purpose: an already accepted row may
+remain active while its exact source is still authorized, and becomes fenced on
+withdrawal. This does not relax claim/poll replay refusal. The source admission
+fixtures enter through signature, purpose and durable sequence verification.

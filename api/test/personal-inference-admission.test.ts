@@ -103,6 +103,8 @@ dbTest('accepted source loses future admission without converting original liabi
   assert.ok(data(await f.invoke('claim', { requestId: randomUUID(), inferenceSource: f.source })).attempt)
   assert.equal(data(await f.invoke('accept', { attemptId: f.attempt.id,
     dispatchFence: f.attempt.dispatchFence })).state, 'active')
+  assert.equal(data(await f.invoke('accept', { attemptId: f.attempt.id,
+    dispatchFence: f.attempt.dispatchFence })).state, 'active')
   await f.prisma.localInferenceResource.update({ where: { id: f.resource.id },
     data: { inferenceSource: { ...f.source, consentRevision: 2 } } })
   assert.equal(data(await f.invoke('accept', { attemptId: f.attempt.id,
