@@ -93,7 +93,8 @@ export const createInstalledNativeController = (server: InstalledChatgptServer) 
       intent = PersonalChatgptConnectIntentSchema.parse({ version: 1, kind: 'personal-chatgpt-connect',
         apiOrigin: server.publicScope.apiOrigin, executorId: claim.executorId,
         organizationId: server.publicScope.organizationId, teamId: server.publicScope.teamId })
-      await one(['connect', '--state-dir', state])
+      // serve owns both the executor claim and local host session. connect
+      // retains a live socket, so it is not a one-shot preparation command.
       daemon = child(['serve', '--state-dir', state])
       await waitForInstalledFixture(async () => {
         try { await one(['heartbeat', '--state-dir', state]); return true } catch { return null }
