@@ -15,7 +15,7 @@ and browser verification follow [specialist team diagrams](../testing/specialist
 
 
 - The admin is fully color-themed via CSS custom properties. **All color lives in
-  `admin/src/styles.css`** — the base `:root` is the default "nebula" theme, and
+  `admin/src/styles.css`** — the base `:root` is the Classic (`nebula`) theme, and
   each `[data-theme="<id>"]` block re-declares the same tokens. Components carry
   **no** raw hex or Tailwind named-color utilities; they reference tokens via
   `var(--x)` / `bg-[var(--x)]`.
@@ -49,6 +49,12 @@ and browser verification follow [specialist team diagrams](../testing/specialist
   visible against the white sidebar without an outline.
   The Agent Designer's black user-message bubble uses `--on-accent` for its
   foreground so the message remains legible.
+- **Classic (`nebula`) has a white page and panel surface**, dark content text
+  and purple actions. Its original dark purple palette is scoped to navigation
+  through the shared `--navigation-*` path. The Appearance swatch and hosted
+  sign-in use the same white content palette. System follows Midnight in dark
+  mode and Daylight in light mode, including first paint and hosted sign-in
+  counterparts for uploaded dark palettes.
 - **The default theme is `nessie`** (`DEFAULT_THEME`, `theme-resolution.ts`):
   the icon's navy (`#0b172a`) for the top bar and rail, a lighter violet-leaning
   navy (`#232646`) for the sidebars, and a white work surface. Contextual phone
