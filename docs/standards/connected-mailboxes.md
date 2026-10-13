@@ -510,3 +510,42 @@ headers or logs. Native normalized mail persistence is a content-free replay
 receipt, and the migration removes former copied mail body/profile fields.
 
 See [configuration and tests](../testing/mail-arrival-events.md).
+
+
+## Unattended mail outcomes and read disposition
+
+The existing PA mail event and Clients email responder flows own unattended mail processing.
+Their durable delivery/conversation facts establish this scope; interactive requests and other
+trigger kinds continue to publish their normal replies. After a successful mail run, a structured
+model judgement chooses `notify` or `silent` from the standing instruction and completed outcome.
+The model judges meaning in every language; application code never matches prose or keywords.
+Ignored mail and a completed routine standing instruction default to silent. A useful draft,
+required decision, actionable finding, failed tool, approval or access notice stays visible.
+Malformed or unavailable judgement preserves notification.
+
+Silent completion uses the normal atomic run completion and durable follow-up, retaining run,
+invocation, tool and task audit without a message, notification, reaction or rolling status row.
+Unattended text is withheld from streaming until disposition. `mail_present` holds its authorized,
+content-free Mail doorway in the run instead of publishing an early “Open mail” card; a notify
+completion carries it on the single final message. Gmail drafts similarly defer the doorway;
+a prepared draft or an actual decision card requires attention. `mailbox_compose` posts the shared
+compose/reply card directly for mailbox or Gmail, with Send, Edit and Cancel. It uses no waiting
+run: Send wakes the existing approval path; Edit opens the canonical Mail surface and Cancel
+closes the card without waking a model. An unattended compose card is the delivered answer,
+so completion adds no duplicate prose bubble. Explicit interactive presentation
+continues to post immediately. No already-published record is deleted to manufacture silence.
+
+`mailbox_read` remains `BODY.PEEK`; agent inspection never changes a person's unread state.
+`mailbox_mark_read` is an independently granted connected-mail tool for an explicit standing
+instruction or interactive request. Input is `{ connectionId?, folder?, uidValidity, uids }`:
+folder defaults to INBOX and UIDs are 1–50 distinct positive unsigned 32-bit integers.
+Search/read return the selected folder's UIDVALIDITY. The tool selects that exact folder,
+requires matching UIDVALIDITY and verifies every UID still exists before one additive
+`UID STORE <exact-list> +FLAGS.SILENT (\Seen)`. It neither sends mail nor changes other flags.
+A missing message or changed UIDVALIDITY refuses the whole operation.
+
+Immediately before STORE, the mailbox connection row lock serializes against ownership transfer
+and grant changes. The live selector rechecks the explicit agent grant, private effective owner
+and grant issuer (including the owner PA), ownership revision, active status and selected-team
+boundary. The lock remains held through that bounded provider write. Credential failures use the
+existing reconnect remedy, while revoked or transferred access cannot execute the disposition.

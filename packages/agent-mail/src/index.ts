@@ -177,3 +177,6 @@ export {
   providerForMx,
   type MailboxProviderRegistryEntry,
 } from './provider-registry.js'
+
+export { markMailboxMessagesRead, markSelectedMailboxMessagesRead, validateMailboxMarkReadInput,
+  type MailboxMarkReadInput } from './mailbox-disposition.js'

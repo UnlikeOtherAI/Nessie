@@ -2,10 +2,10 @@ import { Prisma } from '@prisma/client'
 import {
   MailPresentToolInputSchema,
   MailPresentToolOutputSchema,
-  type AgentCardSpec,
 } from '@nessie/schemas'
 import { resolveConnectedMailPresentationAccess } from '@nessie/team-admin'
-import { z } from 'zod'
+import { runCardPostTool } from './cards.js'
+import { buildMailComposeCard, MailComposeSchema } from './mail-compose-card.js'
 
 import { createAgentMessage } from '../execute/agent-message.js'
 import { applyRunReplyBookkeeping } from '../execute/lifecycle.js'
@@ -16,15 +16,6 @@ import {
   mailPresentationReference,
   reviewUrlForMailPresentation,
 } from './mail-presentation-reference.js'
-
-const MailboxComposeSchema = z.object({
-  bcc: z.array(z.string().trim().min(3).max(320)).max(50).optional(),
-  cc: z.array(z.string().trim().min(3).max(320)).max(50).optional(),
-  connectionId: z.string().uuid().optional(),
-  subject: z.string().max(500).refine((value) => !/[\r\n]/u.test(value), 'Mail headers cannot contain a line break.').optional(),
-  text: z.string().max(100_000).optional(),
-  to: z.array(z.string().trim().min(3).max(320)).max(50).optional(),
-}).strict()
 
 const accessFor = async (
   context: BuiltinToolRuntimeContext,
@@ -64,6 +55,18 @@ export const runMailPresentTool = async (
   // Stamp before the durable message write; otherwise an exception could leave
   // a pointer to somebody's mailbox unrestricted in a shared conversation.
   context.consumedSources?.add(access.basis)
+
+  if (runContext.mailAutomation) {
+    runContext.deferredMailDoorway = args
+    return {
+      inputSummary: `source=${args.source}; mode=${args.mode}; account=${args.accountId}`,
+      outputPreview: JSON.stringify({
+        delivery: 'deferred', mailPresentation: mailPresentationReference(args),
+        instruction: 'No message was posted. A useful notification may include this doorway at completion.',
+      }),
+      toolName: 'mail_present',
+    }
+  }
 
   const created = await createAgentMessage(context.prisma, runContext, {
     agentId: context.agentId,
@@ -108,62 +111,33 @@ export const runMailboxComposeTool = async (
   context: BuiltinToolRuntimeContext,
   input: Record<string, unknown>,
 ): Promise<ToolExecutionResult> => {
-  const args = MailboxComposeSchema.parse(input)
+  const args = MailComposeSchema.parse(input)
   const access = await accessFor(context, {
-    accountId: args.connectionId,
+    accountId: args.accountId ?? args.connectionId,
     mode: 'compose',
-    source: 'mailbox',
+    source: args.source,
   })
   context.consumedSources?.add(access.basis)
-
-  const card: AgentCardSpec = {
-    actions: [
-      { key: 'send', label: 'Send', style: 'primary', submits: true },
-      {
-        href: reviewUrlForMailPresentation({
-          accountId: access.accountId,
-          mode: 'compose',
-          source: 'mailbox',
-        }),
-        key: 'edit',
-        label: 'Edit',
-        collectsValues: true,
-        style: 'secondary',
-        submits: false,
-      },
-      { key: 'dismiss', label: 'Dismiss', style: 'secondary', submits: false },
-    ],
-    blocks: [
-      { type: 'input', key: 'to', label: 'To', input: 'text', default: args.to?.join(', ') ?? '', required: true },
-      { type: 'input', key: 'cc', label: 'Cc', input: 'text', default: args.cc?.join(', ') ?? '' },
-      { type: 'input', key: 'bcc', label: 'Bcc', input: 'text', default: args.bcc?.join(', ') ?? '' },
-      { type: 'input', key: 'subject', label: 'Subject', input: 'text', default: args.subject ?? '', required: true },
-      {
-        type: 'input',
-        key: 'body',
-        label: 'Message',
-        input: 'textarea',
-        maxLength: 100_000,
-        default: args.text ?? '',
-        required: true,
-      },
-    ],
-    schemaVersion: 1,
-    service: { key: 'mail', label: 'Mail' },
-    title: `Compose from ${access.accountId}`,
-  }
+  const pointer = { accountId: access.accountId, mode: 'compose' as const, source: args.source,
+    ...(args.threadId ? { threadId: args.threadId } : {}) }
+  const card = buildMailComposeCard(args, pointer)
+  const posted = await runCardPostTool(context, { card, wait: false })
+  if (context.runContext?.mailAutomation) context.runContext.mailDecisionCardDelivered = true
   return {
-    inputSummary: `connection=${access.accountId}`,
+    ...posted,
+    inputSummary: `source=${args.source}; account=${access.accountId}`,
     outputPreview: JSON.stringify({
-      card,
-      connectionId: access.accountId,
-      mailPresentation: mailPresentationReference({
-        accountId: access.accountId,
-        mode: 'compose',
-        source: 'mailbox',
-      }),
-      instruction:
-        'Post this with card_post. Send is only a response; use mailbox_send afterwards so approval is still required. Edit means the person is handling this draft in Mail: do not call mailbox_send from that response.',
+      ...JSON.parse(posted.outputPreview),
+      mailPresentation: mailPresentationReference(pointer),
+      ...(args.inReplyTo ? { inReplyTo: args.inReplyTo } : {}),
+      ...(args.inReplyToUid ? { inReplyToUid: args.inReplyToUid } : {}),
+      instruction: args.source === 'gmail'
+        ? 'The compose card is posted. Only a Send response permits creating and sending this Gmail draft; '
+          + 'use gmail_draft_create with this account and thread references, then gmail_draft_send through its approval gate. '
+          + 'Edit means the person handles it in Mail. Cancel ends it. No extra chat message is needed.'
+        : 'The compose card is posted. Only a Send response permits mailbox_send with this account and reply UID '
+          + 'through its normal approval gate. Edit means the person handles it in Mail. Cancel ends it. '
+          + 'No extra chat message is needed.',
     }),
     toolName: 'mailbox_compose',
   }

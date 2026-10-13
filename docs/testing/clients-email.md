@@ -60,3 +60,15 @@ structural replay references, with no sender, subject or body fields.
 journey through the production Account page at desktop and phone widths, using
 HTTP fixtures to save and revoke the existing Personal Assistant switch. It
 saves screenshots outside the checkout under `~/.nessie/testing/clients-email/`.
+
+
+The same focused gate covers quiet mail outcomes and connected-mail read disposition.
+Scripted model fixtures include Czech, French, slang and misspelled standing instructions;
+they prove that only the structured model outcome controls delivery, with malformed judgement
+preserving notification. Completion tests prove non-empty quiet status text writes no bubble,
+reaction or rolling row while retaining the durable completion and outcome audit. Presentation
+fixtures prove no early Mail doorway is published. Exact-UID IMAP socket tests prove additive
+Seen, UIDVALIDITY and existence checks, and no STORE after a denied admission. Worker admission
+fixtures enforce owner/grant/issuer/revision and selected-team predicates at the held row lock.
+These deterministic fixtures verify orchestration and protocol; live provider/model acceptance
+is recorded separately by the production test owner.

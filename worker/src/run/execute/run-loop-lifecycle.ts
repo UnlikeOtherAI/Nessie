@@ -185,6 +185,7 @@ export const createRunLoopLifecycle = (
         toolCallRecordId,
         providerCallId,
       ) => {
+        if (context.mailAutomation && !success) context.mailAutomationNeedsAttention = true
         // A read tool may have just added source provenance to the live sink.
         // Tool summaries and previews are durable, so record that provenance
         // before making either one observable through the activity APIs.
@@ -209,7 +210,7 @@ export const createRunLoopLifecycle = (
         })
       },
       onTextDelta: async (delta) => {
-        if (input.inference.consumeStreamedFlag()) {
+        if (input.inference.consumeStreamedFlag() || context.mailAutomation) {
           return
         }
         // Same gate as the streaming path in `run-inference.ts`: the live lane
