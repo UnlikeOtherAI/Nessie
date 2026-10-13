@@ -26,7 +26,8 @@ export const queueHostedEmailSend = async (prisma: PrismaClient, input: {
   if (mailbox.id !== binding.mailboxId || !mailbox.canSend) throw new Error('Mailbox sending was revoked.')
   const existing = await prisma.emailMessage.findUnique({ where: { sendKey }, select: { id: true,
     mailboxId: true, approvalId: true, conversationId: true, subject: true, textBody: true,
-    toAddresses: true, ccAddresses: true, bccAddresses: true, sendContext: true, outboundAttachments: true, deliveryState: true } })
+    toAddresses: true, ccAddresses: true, bccAddresses: true, sendContext: true,
+    outboundAttachments: true, deliveryState: true } })
   const same = (a: unknown, b: unknown) => hashJsonValue(a) === hashJsonValue(b)
   if (existing && (existing.mailboxId !== binding.mailboxId || existing.approvalId !== (approval?.id ?? null)
     || (binding.conversationId !== null && existing.conversationId !== binding.conversationId)

@@ -91,7 +91,8 @@ const recordReadFor = async (
   }
   if (attachment.emailMessageId) {
     const email = await context.prisma.emailMessage.findFirst({
-      where: { id: attachment.emailMessageId, folder: { not: 'spam' }, deletedAt: null },
+      where: { id: attachment.emailMessageId,
+        folder: { not: 'spam' }, deletedAt: null },
       select: { id: true, mailboxId: true, subject: true, textBody: true, processingVersion: true,
         conversationId: true },
     })
@@ -136,10 +137,13 @@ export const admitAttachmentRead = async (
   if (!resolveEffectiveUserId(context)) {
     if (attachment.emailMessageId && context.actorContext.actor.actorType === 'agent') {
       const teamId = resolveRunTeamId(context)
-      const email = await context.prisma.emailMessage.findFirst({ where: { id: attachment.emailMessageId, folder: { not: 'spam' }, deletedAt: null,
+      const email = await context.prisma.emailMessage.findFirst({ where: { id: attachment.emailMessageId,
+        folder: { not: 'spam' }, deletedAt: null,
         organizationId: attachment.organizationId,
-        mailbox: { retiredAt: null, principalUserId: null, enabled: true, deletedAt: null, agentId: context.actorContext.actor.actorId,
-          channel: teamId ? { teamId } : { id: context.channel.id } } }, select: { id: true, subject: true, textBody: true, processingVersion: true, conversationId: true } })
+        mailbox: { retiredAt: null, principalUserId: null, enabled: true, deletedAt: null,
+          agentId: context.actorContext.actor.actorId,
+          channel: teamId ? { teamId } : { id: context.channel.id } } }, select: { id: true, subject: true, textBody: true,
+          processingVersion: true, conversationId: true } })
       if (!email) throw new Error(NOT_FOUND)
       recordEmailSourceReceipt(context.consumedSources, email)
       context.consumedSources?.add(emailConversationScope(email.conversationId))

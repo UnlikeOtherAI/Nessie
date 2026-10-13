@@ -83,7 +83,8 @@ export const stageOutboundFiles = async (
   if (FilesSchema.parse(ready.outboundAttachments).some((file) => !file.snapshotId)) {
     throw new Error('Email attachments are still being prepared')
   }
-  await deps.prisma.emailMessage.updateMany({ where: { id: emailId, deliveryState: null, mailbox: { enabled: true, canSend: true, retiredAt: null,
+  await deps.prisma.emailMessage.updateMany({ where: { id: emailId, deliveryState: null,
+    mailbox: { enabled: true, canSend: true, retiredAt: null,
     deletedAt: null, status: 'active' } },
     data: { deliveryState: 'queued' } })
 }
