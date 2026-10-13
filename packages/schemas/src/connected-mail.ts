@@ -21,6 +21,8 @@ export const MailSurfaceDoorwayMetadataSchema = z
     source: ConnectedMailSourceSchema,
     accountId: z.string().min(1).max(200),
     mode: MailSurfaceDoorwayModeSchema,
+    /** IMAP UIDs and signed thread references are scoped to this exact folder. */
+    folder: z.string().trim().min(1).max(200).optional(),
     threadId: z.string().min(1).max(500).optional(),
     /** Bounded structural selection for a person to review in Mail. */
     threadIds: z.array(z.string().min(1).max(500)).min(1).max(10).optional(),
@@ -28,6 +30,9 @@ export const MailSurfaceDoorwayMetadataSchema = z
   })
   .strict()
   .superRefine((value, ctx) => {
+    if (value.folder && value.source !== 'mailbox') {
+      ctx.addIssue({ code: z.ZodIssueCode.custom, message: 'Only an IMAP doorway carries a folder.' })
+    }
     if (value.threadIds && new Set(value.threadIds).size !== value.threadIds.length) {
       ctx.addIssue({ code: z.ZodIssueCode.custom, message: 'A review selection cannot repeat a thread.' })
     }
@@ -62,12 +67,23 @@ export type MailSurfaceDoorwayMetadata = z.infer<typeof MailSurfaceDoorwayMetada
 export const MailPresentToolInputSchema = MailSurfaceDoorwayMetadataSchema
 export type MailPresentToolInput = z.infer<typeof MailPresentToolInputSchema>
 
-export const MailPresentToolOutputSchema = z
+const PostedMailPresentationSchema = z
   .object({
     messageId: z.string().uuid(),
     reviewUrl: z.string().min(1).max(2000),
   })
   .strict()
+const DeferredMailPresentationSchema = z
+  .object({
+    delivery: z.literal('deferred'),
+    reviewUrl: z.string().min(1).max(2000),
+  })
+  .strict()
+/** Unattended mail holds the doorway until its structured notification decision. */
+export const MailPresentToolOutputSchema = z.union([
+  PostedMailPresentationSchema,
+  DeferredMailPresentationSchema,
+])
 export type MailPresentToolOutput = z.infer<typeof MailPresentToolOutputSchema>
 
 export const ConnectedMailAccountRecordSchema = z.object({

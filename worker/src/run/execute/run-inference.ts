@@ -489,7 +489,7 @@ export const createRunInference = (
       return call(
         // Timing only: the prompt's size per source adapter, for run.stages.
         { invocationMetadata: () => ({ promptTokensByAdapter: estimatePromptTokensByAdapter(messages, tools) }) },
-        messages, tools, runModel, true, callOptions?.stream !== false,
+        messages, tools, runModel, true, callOptions?.stream !== false && !context.mailAutomation,
         callOptions?.maxOutputTokens, callOptions?.signal, callOptions?.prepareMessages,
       )
     },

@@ -8,6 +8,11 @@ Provider-labelled Spam/Junk is excluded before unattended agent work. Mail
 runs are quiet by default when nothing needs a decision or when they complete
 the user's standing instruction. For Ondrej, job offers are marked read with
 no further action or notification; their meaning is judged by the model.
+Folder action settings inherit the mailbox default, disable work, or choose an
+already authorized agent. Provider Spam/Junk defaults to no action. IMAP Inbox
+keeps IDLE; non-Inbox folders establish content-free baselines and reconcile at
+the account interval. Only new UID ranges in the same UIDVALIDITY are delivered;
+enabling a route or transferring ownership never replays old folder history.
 Live acceptance is recorded in the delivery evidence outside disposable
 worktrees. Follow
 [connected mailboxes](../connected-mailboxes.md) for the product contract.
