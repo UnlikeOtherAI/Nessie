@@ -104,7 +104,8 @@ exclusion lets the agent proceed. A draft default that has never had a release
 does not become a required instruction.
 Clones preserve configured choices. Portable Agent Store policies carry slugs;
 unresolved slugs stay visible as unavailable and never widen selected-only.
-Exclusions retain known skill bindings through withdrawal and republication.
+All choices retain known skill bindings through withdrawal and republication;
+current published-release eligibility is decided separately at every use.
 A negative unresolved slug also denies a later matching default; it never
 becomes an inherited grant. Saving its resolved policy binds the exclusion once.
 Delegation intersects the recipient's policy with its parent's admitted skills.
