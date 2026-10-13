@@ -34,7 +34,8 @@ reads emit a version 3 reply receipt, allowing a reviewed reply to an older emai
 `coveredMessageIds` may cover several emails from the same canonical sender on
 the same mailbox, across threads. One selected email supplies the RFC reply target.
 Separate mailboxes require separate proposals. Every proposed
-email uses the original approval card and frozen full-draft preview. Both initial
+email uses the shared `MailDraftForm` inside the original approval card, with
+its selected-email context and frozen full-draft preview. Both initial
 runs and instructions arriving during a run receive the references. Human-led
 requests require review even on an automatic responder channel.
 

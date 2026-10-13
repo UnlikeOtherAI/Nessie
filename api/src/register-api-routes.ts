@@ -77,6 +77,7 @@ import { registerCustomerCommsMessageRoutes } from './routes/customer-comms-mess
 import { registerAgentEmailDraftRoutes } from './routes/agent-email-draft.js'
 import { registerTicketPublicationPreviewRoutes } from './routes/ticket-publication-preview.js'
 import { registerAgentEmailInboundRoutes } from './routes/agent-email-inbound.js'
+import { registerAgentMailFolderRoutes } from './routes/agent-mail-folders.js'
 import { registerAgentMailboxRoutes } from './routes/agent-mailbox.js'
 import { registerMailboxConnectionRoutes } from './routes/mailbox-connections.js'
 import { registerAccountRoutes } from './routes/accounts.js'
@@ -263,6 +264,7 @@ export const registerApiRoutes = (
   registerAgentEmailDraftRoutes(app, deps)
   registerTicketPublicationPreviewRoutes(app, deps)
   registerAgentMailboxRoutes(app, deps)
+  registerAgentMailFolderRoutes(app, deps)
   registerMailboxConnectionRoutes(app, deps)
   registerAccountRoutes(app, deps)
   const resumeKelpie: KelpieTerminalHook = (tx, job) => resumeKelpieJobInTransaction(tx, job.id)
