@@ -46,6 +46,7 @@ const fixtureFor = (source) => {
   const base = createMailFixtures()
   let imageAvailable = false
   let readAttempts = 0
+  let listReads = 0
   const accountId = source === 'gmail' ? 'gmail-1' : 'mailbox-1'
   const message = (threadId) => ({
     attachments: files.map((file, index) => ({ filename: file.filename, contentType: file.contentType,
@@ -61,6 +62,10 @@ const fixtureFor = (source) => {
   return { ...base, accountId, readAttempts: () => readAttempts,
     recoverImageRead: () => { imageAvailable = true }, respond: async (route, request) => {
     const url = new URL(request.url())
+    if (request.method() === 'GET' && url.pathname.endsWith('/threads') && ++listReads === 1) {
+      // Direct opens can finish before the initial mailbox list arrives.
+      await new Promise((done) => setTimeout(done, 700))
+    }
     if (url.pathname.endsWith('/threads/thread-1/read')) {
       readAttempts += 1
       if (readAttempts === 1) return route.fulfill({ status: 502, contentType: 'application/json',
@@ -110,6 +115,7 @@ try {
       const frame = page.locator('.email-html-frame')
       const body = page.frameLocator('.email-html-frame').locator('#nessie-email-content')
       await body.getByRole('heading', { name: 'Launch plan' }).waitFor()
+      if (width === 1280) await page.locator('#mailbox-thread-thread-1').waitFor({ state: 'visible' })
       await page.waitForFunction(() => !document.querySelector('#mailbox-thread-thread-1')?.textContent.includes('Unread'))
       await readCompleted
       assert.equal(fixture.readAttempts(), 2, 'a temporary first-open failure required a second tap')
