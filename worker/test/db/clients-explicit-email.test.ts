@@ -19,12 +19,14 @@ databaseTest('reviewed older email replies keep exact RFC threading and settle o
     await fixture.activate()
     const emails = Array.from({ length: 4 }, (_, index) => message({
       receivedAt: new Date(Date.UTC(2026, 0, 1, 10, index)).toISOString(),
+      arrivedAt: new Date(Date.now() + 1000 + index * 1000).toISOString(),
+      body: `Incoming question ${index + 1}: Dobrý den, helo wher is my ordr??`,
     }))
     await fixture.sync(emails)
     const { prisma, agentId, organizationId } = fixture
     const conversation = await conversationOf(fixture)
     const inbound = await prisma.commsMessage.findMany({ where: { conversationId: conversation.id, kind: 'inbound' },
-      orderBy: { occurredAt: 'asc' } })
+      orderBy: [{ occurredAt: 'asc' }, { id: 'asc' }] })
     assert.equal(inbound.length, 4)
     const parked = await prisma.run.findFirstOrThrow({ where: { agentId } })
     const continued = await prisma.run.create({ data: { agentId, threadId: parked.threadId,
@@ -58,9 +60,10 @@ databaseTest('reviewed older email replies keep exact RFC threading and settle o
       assert.equal(received.length, 1, 'a replay cannot change reviewed coverage')
     })
     const answered = await prisma.commsMessage.findMany({ where: { id: { in: inbound.map((row) => row.id) } },
-      orderBy: { occurredAt: 'asc' } })
-    assert(answered.slice(0, 3).every((row) => row.repliedAt))
-    assert.equal(answered[3]?.repliedAt, null)
+      orderBy: [{ occurredAt: 'asc' }, { id: 'asc' }] })
+    const byId = new Map(answered.map((row) => [row.id, row]))
+    assert(inbound.slice(0, 3).every((row) => byId.get(row.id)?.repliedAt), 'only the exact selected IDs are settled')
+    assert.equal(byId.get(inbound[3]!.id)?.repliedAt, null)
   })
 })
 

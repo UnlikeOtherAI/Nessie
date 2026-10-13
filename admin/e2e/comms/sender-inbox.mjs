@@ -47,7 +47,7 @@ const senderFixture = async () => {
     if (url.pathname.startsWith('/api/threads/') && url.pathname.endsWith('/stream')) threadStreams.push(url.pathname)
     if (url.pathname === '/api/comms/conversations') return json(route, { conversations: [{
       ...source, senderIdentityId: ids.identity, conversationCount: 3, endpointCount: 1,
-      latestMessage: { kind: 'inbound', preview: messages.at(-1).body, occurredAt: messages.at(-1).occurredAt },
+      latestMessage: { kind: 'inbound', preview: messages.at(-1).body.slice(0, 120), occurredAt: messages.at(-1).occurredAt },
     }] })
     if (url.pathname === `/api/comms/conversations/${ids.conversation}/sender`) return json(route, {
       identityId: ids.identity, emailCount: messages.length, sources: [source],
@@ -67,6 +67,15 @@ const senderFixture = async () => {
       fixture.shell.showClientsApproval()
       if (loseResponse) { loseResponse = false; return route.abort('failed') }
       return json(route, { threadId, messageId: 'dddddddd-dddd-4ddd-8ddd-ddddddddddd1' })
+    }
+    if (url.pathname.startsWith('/api/comms/approvals/') && url.pathname.endsWith('/draft')) {
+      const draft = await capture(fixture.shell, url.pathname)
+      return json(route, { ...draft, mailboxAddress: 'support@example.com', to: ['casey@acme.example'], cc: [], bcc: [],
+        subject: 'Re: Launch questions', text: 'Here is the combined answer to your three questions.',
+        replyReference: { occurredAt: messages[0].occurredAt, coveredCount: 3 },
+        coveredEmails: messages.slice(0, 3).map((message, index) => ({ id: message.id,
+          conversationId: message.conversationId, subject: `Launch question ${index + 1}`,
+          occurredAt: message.occurredAt, replyTarget: index === 0 })) })
     }
     const activityId = threadIds.find((id) => url.pathname === `/api/threads/${id}/messages`)
     if (activityId) {
@@ -94,12 +103,18 @@ await mkdir(shots, { recursive: true })
 const server = await startAdmin()
 const browser = await chromium.launch({ headless: true, executablePath: process.env.CHROMIUM_PATH || undefined })
 let activePage
+let activeRequests
 try {
   await warmAdmin(browser, '/comms/inbox')
   for (const width of [1280, 390]) {
     const fixture = await senderFixture()
     const { context, page } = await createCommsPage(browser, fixture, width, 900)
     activePage = page
+    activeRequests = new Set()
+    page.on('request', (request) => activeRequests.add(request))
+    page.on('requestfinished', (request) => activeRequests.delete(request))
+    page.on('requestfailed', (request) => activeRequests.delete(request))
+    page.on('console', (message) => { if (message.type() === 'error') console.error(message.text()) })
     const errors = []
     page.on('pageerror', (error) => { errors.push(String(error)); console.error(String(error)) })
     await page.goto(`${adminUrl}/comms/inbox`, { waitUntil: 'domcontentloaded' })
@@ -148,6 +163,11 @@ try {
     assert.deepEqual(fixture.requests[1], fixture.requests[0], 'response recovery keeps the exact instruction and retry key')
     assert.deepEqual(fixture.requests[2], fixture.requests[0], 'retry rejection and reload preserve the original request')
     await page.getByTestId('clients-mail-approval-form').waitFor()
+    const proposal = page.getByTestId('clients-mail-approval-form')
+    await proposal.locator('summary').click()
+    assert.equal(await proposal.locator('li').count(), 3, 'review names every covered email')
+    assert.match(await proposal.locator('li').first().textContent(), /Reply target/)
+    await page.screenshot({ path: join(shots, `sender-proposal-${width}.png`), fullPage: true })
     assert.deepEqual(fixture.requests[0].selection, { kind: 'all' })
     fixture.addAgentReply()
     await page.getByText('Prepared answer after investigation.', { exact: true }).waitFor()
@@ -187,6 +207,7 @@ try {
   if (activePage && !activePage.isClosed()) {
     await activePage.screenshot({ path: join(shots, 'sender-failure.png'), fullPage: true })
     console.error((await activePage.locator('body').innerText()).slice(-6000))
+    console.error('Pending requests:', [...activeRequests].map((request) => new URL(request.url()).pathname).slice(-10))
   }
   throw error
 } finally {
