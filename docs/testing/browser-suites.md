@@ -29,6 +29,9 @@ They run locally on request, never in GitHub Actions; the rules are in
   superuser doorway, pagination, authoring, history and publication at desktop
   and phone sizes. Server authority is covered separately by the focused
   `test:platform-skills` gate with a dedicated migrated database.
+- **Remembered list sizes:** [pagination proof](list-pagination.md) uses
+  `test:e2e:pagination-preferences` to verify independent 100/50 display choices,
+  reloads, fresh visits and account isolation at desktop and phone widths.
 - **Clients SMS Admin review:** [journeys and acceptance cases](clients-sms-ui-evaluation.md)
   cover organisation businesses and numbers, team agent assignment and SMS in
   the existing Clients inbox. Start `pnpm --filter @nessie/admin dev:sms-review`

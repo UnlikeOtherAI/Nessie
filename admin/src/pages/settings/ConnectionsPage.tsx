@@ -103,8 +103,8 @@ const ConnectedAccounts = () => {
   const rangeEnd = Math.min((page + 1) * pageSize, rows.length)
 
   useEffect(() => {
-    accountsListStore.save({ page, pageSize })
-  }, [page, pageSize])
+    accountsListStore.save({ page })
+  }, [page])
 
   // Each lane brings its own ways in, so the header's actions are the ones
   // that belong to what is on screen rather than a row of every connect button.

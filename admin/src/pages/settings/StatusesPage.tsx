@@ -78,8 +78,8 @@ const StatusesList = ({ frame }: StatusesListProps) => {
   const rangeEnd = Math.min((page + 1) * pageSize, statusRows.length)
 
   useEffect(() => {
-    statusesListStore.save({ page, pageSize })
-  }, [page, pageSize])
+    statusesListStore.save({ page })
+  }, [page])
 
   const actions: PageHeaderAction[] = [
     {

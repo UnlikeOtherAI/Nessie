@@ -66,8 +66,8 @@ const OrganizationPairedAgentsBody = ({ host }: { host?: SettingsTabHostProps })
   const rangeEnd = Math.min((page + 1) * pageSize, rows.length)
 
   useEffect(() => {
-    orgPairedAgentsListStore.save({ page, pageSize })
-  }, [page, pageSize])
+    orgPairedAgentsListStore.save({ page })
+  }, [page])
 
   // Whether pairing is allowed at all is a standing rule, not an action you
   // fire, so it is a switch in the body above the list it governs — the
