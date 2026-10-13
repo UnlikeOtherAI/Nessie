@@ -185,6 +185,8 @@ for (const mode of ['failed', 'fenced'] as const) dbTest(`${mode} ACK disposes o
     }
     const journal = receiptJournal().journal
     const loop = new LocalInferenceHostLoop({ backend, coordinator, journal, transport, origin: 'unused',
+      personalReceipts: { retainAttempt: async () => undefined,
+        result: transport.result, termination: transport.terminate },
       isPaused: () => false, onFailure: () => undefined, identity: { hostId: host.id,
         organizationId: seed.organizationId,
         connectionEpoch: '1', executorConnectionEpoch: '1', machinePrivateKey: keys.privateKey } })
