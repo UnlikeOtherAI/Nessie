@@ -27,7 +27,8 @@ export const registerAgentMailboxRoutes = (app: FastifyInstance, deps: RouteDeps
   app.get('/api/agents/:agentId/mailbox', async (request, reply) => {
     const actor = requireActorContext(request, reply)
     if (!actor) return reply
-    const mailbox = await readableMailboxForAgent(prisma, viewer(actor, (request.params as { agentId: string }).agentId))
+    const { agentId } = request.params as { agentId: string }
+    const mailbox = await readableMailboxForAgent(prisma, viewer(actor, agentId))
     return mailbox ? reply.send(createApiResponse(presentMailbox(mailbox)))
       : sendApiError(reply, 404, 'NOT_FOUND', 'Mailbox not found.')
   })
@@ -92,7 +93,8 @@ export const registerAgentMailboxRoutes = (app: FastifyInstance, deps: RouteDeps
     if (!actor) return reply
     const body = parseInput(UpdateAgentMailboxBodySchema, request.body, reply)
     if (!body) return reply
-    const existing = await manageableMailboxForAgent(prisma, viewer(actor, (request.params as { agentId: string }).agentId))
+    const { agentId } = request.params as { agentId: string }
+    const existing = await manageableMailboxForAgent(prisma, viewer(actor, agentId))
     if (!existing) return sendApiError(reply, 404, 'NOT_FOUND', 'Mailbox not found.')
     try {
       const updated = await updateAgentMailbox(prisma, { ...body, mailboxId: existing.id,
@@ -110,7 +112,8 @@ export const registerAgentMailboxRoutes = (app: FastifyInstance, deps: RouteDeps
   app.delete('/api/agents/:agentId/mailbox', async (request, reply) => {
     const actor = requireActorContext(request, reply)
     if (!actor) return reply
-    const existing = await manageableMailboxForAgent(prisma, viewer(actor, (request.params as { agentId: string }).agentId))
+    const { agentId } = request.params as { agentId: string }
+    const existing = await manageableMailboxForAgent(prisma, viewer(actor, agentId))
     if (!existing) return sendApiError(reply, 404, 'NOT_FOUND', 'Mailbox not found.')
     await retireAgentMailbox(prisma, { mailboxId: existing.id, organizationId: actor.tenant.organizationId,
       teamId: actor.tenant.teamId ?? null })
@@ -121,7 +124,8 @@ export const registerAgentMailboxRoutes = (app: FastifyInstance, deps: RouteDeps
   app.get('/api/agents/:agentId/mailbox/conversations', async (request, reply) => {
     const actor = requireActorContext(request, reply)
     if (!actor) return reply
-    const readable = await readableMailboxForAgent(prisma, viewer(actor, (request.params as { agentId: string }).agentId))
+    const { agentId } = request.params as { agentId: string }
+    const readable = await readableMailboxForAgent(prisma, viewer(actor, agentId))
     if (!readable) return sendApiError(reply, 404, 'NOT_FOUND', 'Mailbox not found.')
     const query = request.query as { limit?: string; cursor?: string; filter?: string }
     const page = await listMailboxConversations(prisma, { mailboxId: readable.id, cursor: query.cursor,
