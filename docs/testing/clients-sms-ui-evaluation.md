@@ -844,6 +844,13 @@ ordinary Vite Admin against the actual API fixture started with
 
 ### Application draft recovery regression
 
+`admin/e2e/clients-sms/evaluation-feedback.mjs` reopens a draft with saved representative names and feedback from a
+missing identity document at 390 and 1280 pixels. Opening reads the existing provider evaluation once: its document
+attributes stay on the document requirement, never on the same-named business inputs. The values and corrected
+feedback survive reload. Changing submitted fields or selected evidence retires the old evaluation's feedback;
+contact-only and no-op saves retain it. The authenticated API regression also verifies that recovery makes no
+provider mutation and cannot restore an old evaluation after the local evidence changes.
+
 `admin/e2e/clients-sms/draft-hardening.mjs` runs in the existing SMS journey
 (including `--recovery-only`) at 390 and 1280 pixels. It holds an accepted
 autosave response across closing/reopening the form, edits again, then reloads

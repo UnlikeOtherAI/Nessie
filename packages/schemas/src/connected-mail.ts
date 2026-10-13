@@ -106,6 +106,8 @@ export const ConnectedMailAttachmentSchema = z.object({
   filename: z.string().min(1).max(500),
   contentType: z.string().min(1).max(200),
   sizeBytes: z.number().int().nonnegative(),
+  /** Entitlement-checked live provider read; never a credential or stored copy. */
+  downloadPath: z.string().startsWith('/api/mail/accounts/').max(3000).optional(),
 })
 export type ConnectedMailAttachment = z.infer<typeof ConnectedMailAttachmentSchema>
 

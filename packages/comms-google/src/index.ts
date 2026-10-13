@@ -100,3 +100,4 @@ export {
 
 export { markGmailMessagesRead } from './gmail/read-state.js'
 export { attachmentFingerprint, appendDraftAttachments } from './gmail/draft-attachments.js'
+export { readGmailMailAttachment } from './gmail/mail-attachment.js'

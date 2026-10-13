@@ -255,3 +255,18 @@ test('agent reads cannot invoke the human provider mark-read endpoint', async ()
   assert.equal(response.statusCode, 403)
   await app.close()
 })
+test('received files require a human, current account access and a valid attachment index', async () => {
+  const url = `/api/mail/accounts/mailbox/${ACCOUNT_ID}/threads/thread-1/messages/1/attachments/0`
+  for (const input of [{ authenticated: false }, { actorType: 'agent' as const }, {}]) {
+    const { app } = makeApp(input)
+    try {
+      const reply = await app.inject({ method: 'GET', url })
+      assert.equal(reply.statusCode, input.authenticated === false ? 401 : input.actorType === 'agent' ? 403 : 404)
+      if (reply.statusCode === 404) assert.equal(reply.headers['cache-control'], 'private, no-store')
+    } finally { await app.close() }
+  }
+  const { app } = makeApp()
+  try {
+    assert.equal((await app.inject({ method: 'GET', url: url.slice(0, -1) + '-1' })).statusCode, 400)
+  } finally { await app.close() }
+})
