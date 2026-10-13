@@ -24,6 +24,8 @@ type AgentPageHeaderProps = {
   canEdit: boolean
   onBack: () => void
   tabs?: ReactNode
+  /** Configuration that does not use activity, ownership or conversation actions. */
+  focused?: boolean
 }
 
 /**
@@ -39,6 +41,7 @@ export const AgentPageHeader = ({
   canEdit,
   onBack,
   tabs,
+  focused = false,
 }: AgentPageHeaderProps) => {
   const { t } = useTranslation('agentPage')
   const navigate = useNavigate()
@@ -113,11 +116,11 @@ export const AgentPageHeader = ({
 
   return (
     <ScreenHeader
-      actions={actions}
+      actions={focused ? [] : actions}
       backLabel={t('header.backToAgents')}
       leading={<AgentAvatarQuickEdit agent={agent} avatarContext={avatarContext} canEdit={canEdit} />}
       onBack={onBack}
-      subtitleContent={
+      subtitleContent={focused ? undefined :
         // The identity block the drawer renders too, with its heading withheld
         // because this header owns the screen's single `h1`.
         <AgentIdentityBlock agent={agent} avatar={false} canEditAvatar={canEdit} headingLevel="none">

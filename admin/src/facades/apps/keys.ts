@@ -7,6 +7,7 @@ const appsRoot = ['apps'] as const
 
 export const appKeys = {
   all: appsRoot,
+  curation: (id: string) => [...appsRoot, 'curation', id] as const,
   // "Show all" walks one shelf's own pages — a category, or the flat Installed
   // list, which has no category and keys on null. A different corpus from the
   // mixed catalogue slice `list` holds, under the same root, so a single

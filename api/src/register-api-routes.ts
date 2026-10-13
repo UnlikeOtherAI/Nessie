@@ -1,5 +1,8 @@
 import { registerGoalRoutes } from './routes/goals.js'
 import { registerPlatformSkillRoutes } from './routes/platform-skills.js'
+import { registerAgentSkillRoutes } from './routes/agent-skills.js'
+import { registerPlatformSkillImportRoutes } from './routes/platform-skill-import.js'
+import { registerAppCurationRoutes } from './routes/apps-curation.js'
 import { registerSystemToolFeedbackRoutes } from './routes/system-tool-feedback.js'
 import { registerKelpieRoutes } from './routes/kelpie.js'
 import { registerKelpieHousekeeping } from './services/kelpie-housekeeping.js'
@@ -67,6 +70,7 @@ import type { CommsSmsRuntime } from './routes/comms/sms-runtime.js'
 import { registerSmsAdministrationRoutes } from './routes/sms-administration.js'
 import { registerCommsSmsWebhookRoutes } from './routes/comms-sms-webhooks.js'
 import { registerCommsMetaWebhookRoutes } from './routes/comms-meta-webhooks.js'
+import { registerCustomerCommsSenderRoutes } from './routes/customer-comms-senders.js'
 import { registerCustomerCommsConversationRoutes } from './routes/customer-comms-conversations.js'
 import { registerCustomerCommsAutomationRoutes } from './routes/customer-comms-automation.js'
 import { registerCustomerCommsEndpointAgentRoutes } from './routes/customer-comms-endpoint-agents.js'
@@ -246,6 +250,7 @@ export const registerApiRoutes = (
   const commsLifecycle = commsLifecycleReaderFor(deps)
   registerCommsOverviewRoutes(app, deps, commsLifecycle)
   registerCustomerCommsEndpointLifecycleRoutes(app, deps, commsMeta)
+  registerCustomerCommsSenderRoutes(app, deps)
   registerCustomerCommsConversationRoutes(app, deps, commsMeta, { lifecycle: commsLifecycle })
   registerCustomerCommsAutomationRoutes(app, deps)
   registerCustomerCommsEndpointAgentRoutes(app, deps)
@@ -344,6 +349,9 @@ export const registerApiRoutes = (
   registerScopedSettingsRoutes(app, deps)
   registerModelTierRoutes(app, deps)
   registerPlatformSkillRoutes(app, deps)
+  registerAgentSkillRoutes(app, deps)
+  registerPlatformSkillImportRoutes(app, deps)
+  registerAppCurationRoutes(app, deps)
   registerCustomThemeRoutes(app, deps)
   registerLocalInferenceRoutes(app, deps)
   registerKnowledgeBaseRoutes(app, deps, spreadsheetContext)

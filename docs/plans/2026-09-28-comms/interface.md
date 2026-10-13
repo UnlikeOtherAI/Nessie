@@ -126,7 +126,7 @@ Do not merge unrelated matters by matching subject wording or by assuming one ac
 | Agent working indicator | See a currently running action, with a link to its visible activity |
 
 Default priority is the oldest outstanding customer reply obligation within the chosen queue; expose sort changes explicitly.
-The Inbox ([layout](inbox.md)) opens on open conversations and lists one row per conversation: the customer, the latest customer or staff message with its direction, the matter, the reply wait and the holder. Its order is one sort control — Waiting longest, Newest or Oldest — remembered per browser and starting on Waiting longest; its state, account, team, assignee and search narrowings stay in the URL, each shown as a removable chip.
+The Inbox ([layout](inbox.md)) opens on open conversations and groups email conversations into one row per sender and keeps non-email conversations separate: the customer, the latest customer or staff message with its direction, the matter, the reply wait and the holder. Its order is one sort control — Waiting longest, Newest or Oldest — remembered per browser and starting on Waiting longest; its state, account, team, assignee and search narrowings stay in the URL, each shown as a removable chip.
 Only display a response deadline when an actual service target or promised follow-up supplies it. Never manufacture an SLA to decorate the list.
 Reply-needed count opens that exact filtered queue. A count without a usable destination is removed.
 Use **New message** for deliberate outbound contact; keep recipient and account selection explicit, including unlinked contacts and provider limits.

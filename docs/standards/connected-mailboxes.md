@@ -68,6 +68,18 @@ mailbox grants it cannot use.
 
 ### Shared mailbox enrollment in Clients
 
+The mailbox's agent activity is reached from its Clients conversation. Activity
+rooms inherit the endpoint's live selected-team audience, without joining or
+copying team membership into channel membership. They do not appear in the
+ordinary Channels list. The channel, history, conversation and realtime reads
+share `resolveCommsActivityRoomAccess`; endpoint responders and managers may
+steer the agent, while other live team members may read its activity. The
+`test:clients-email` gate covers this access and its revocation. With an isolated
+migrated `DATABASE_URL`, run `pnpm --filter @nessie/admin test:e2e:clients-activity`
+locally and headless to walk the Clients activity link, reload, and room history
+at desktop and phone widths through the real API. Screenshots live outside the
+checkout under `~/.nessie/testing/clients-activity/screenshots` (or `COMMS_SHOTS_DIR`).
+
 An enrolled email channel offers the existing **Agents** control in
 **Clients → Channels → channel details**. A manager can give an eligible
 same-team shared agent **Helps when asked**, **Drafts for approval**, or
@@ -773,3 +785,12 @@ The focused headless `test:e2e:mail-reader` journey verifies CSS isolation, comp
 first-open read recovery, visible links, file previews and download bytes at desktop and phone widths. Release
 acceptance also opens existing emails in the UnlikeOtherAI team's live app and
 verifies real provider attachment downloads there.
+
+
+## Sender-grouped Clients inbox
+
+Email senders have one row in the Clients Inbox and a chronological reader with
+an Ask agent composer, explicit source-email selection and the shared reviewed
+email approval cards. Exact reply receipts cover only the selected obligations;
+individual conversation controls remain on their original surfaces. See
+[the sender inbox contract and verification](../testing/sender-inbox.md).

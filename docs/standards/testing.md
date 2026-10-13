@@ -34,6 +34,12 @@ automated policies do not expand an agent's local task scope.
 
 ## How tests are invoked
 
+Public catalog publication trust, atomic reconciliation and connection admission
+use the `test:owned-catalog` Turbo gate on runtime, mcp-manage, worker and API,
+with a dedicated migrated `DATABASE_URL`. The local headless
+`@nessie/admin test:e2e:owned-catalog` journey verifies the shared Apps cards and
+detail surface; see [public catalog](mcp-public-catalog.md#verification).
+
 Recurring conversation amendments, accurate local-inference expiry, and existing
 project creation grants have a focused gate: export `DATABASE_URL`, `TZ=UTC`
 and the hosted test encryption ring, then run `pnpm exec turbo run
