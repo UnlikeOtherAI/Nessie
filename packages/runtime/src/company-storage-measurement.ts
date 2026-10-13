@@ -46,6 +46,7 @@ export const measureDueCompanyStorage = async (
       WHERE (database_measure_version IS DISTINCT FROM ${COMPANY_CONTENT_MEASURE_VERSION}
         OR database_measured_at IS NULL OR database_measured_at <= NOW() - INTERVAL '1 day')
         AND (measurement_lease_until IS NULL OR measurement_lease_until <= NOW())
+        AND (measurement_retry_at IS NULL OR measurement_retry_at <= NOW())
       ORDER BY database_measured_at NULLS FIRST, organization_id
       FOR UPDATE SKIP LOCKED LIMIT ${limit}
     ) UPDATE organization_storage_usage u SET measurement_token = ${token}::uuid,
@@ -53,6 +54,7 @@ export const measureDueCompanyStorage = async (
     FROM due WHERE u.organization_id = due.organization_id RETURNING u.organization_id`
   const completed: string[] = []
   for (const row of claimed) {
+    try {
     const snapshot = await prisma.$transaction(async tx => {
       await tx.$executeRaw`SET LOCAL TIME ZONE 'UTC'`
       const clock = await tx.$queryRaw<Array<{ measured_at: Date }>>`SELECT NOW() AS measured_at`
@@ -67,11 +69,18 @@ export const measureDueCompanyStorage = async (
       database_bytes = ${snapshot.bytes}, database_measured_at = ${snapshot.measuredAt},
       database_measure_version = ${COMPANY_CONTENT_MEASURE_VERSION},
       measurement_token = NULL, measurement_lease_until = NULL,
+      measurement_retry_at = NULL,
       revision = revision + 1, updated_at = NOW()
       WHERE organization_id = ${row.organization_id}::uuid AND measurement_token = ${token}::uuid
         AND measurement_lease_until > NOW()
         AND (database_measured_at IS NULL OR database_measured_at < ${snapshot.measuredAt})`
     if (changed === 1) completed.push(row.organization_id)
+    } catch {
+      // Preserve the last complete snapshot and let other due companies progress.
+      await prisma.$executeRaw`UPDATE organization_storage_usage SET measurement_token = NULL,
+        measurement_lease_until = NULL, measurement_retry_at = NOW() + INTERVAL '5 minutes'
+        WHERE organization_id = ${row.organization_id}::uuid AND measurement_token = ${token}::uuid`
+    }
   }
   return completed
 }

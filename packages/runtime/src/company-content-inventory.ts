@@ -33,6 +33,7 @@ export const COMPANY_NON_CONTENT_MODELS = [
   'PushRegistrationGeneration', 'RefreshToken',
   'AuthSession', 'UoaSessionCredential',
   'UoaTeamSwitchIntent', 'OrganizationStorageUsage',
+  'CommercialWorkState', 'CommercialDeliveryReceipt', 'CommercialPhoneRelease',
   'IntegratedProduct', 'ProductAccountLink',
   'ProductTeamEnablement',
   'OrganizationMember', 'ResourceShare',

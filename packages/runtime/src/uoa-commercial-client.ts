@@ -5,9 +5,11 @@ import {
   BILLING_PRODUCT_BACKGROUND_PATH, BILLING_PRODUCT_ENTITLEMENT_PATH,
   BILLING_STORAGE_ENSURE_PATH, BILLING_STORAGE_OBSERVATION_PATH,
   BILLING_COMMERCIAL_EVENTS_PATH, BILLING_COMMERCIAL_ACK_PATH,
+  BILLING_PHONE_RELEASE_PATH, phoneReleaseVerdictV1JsonSchema,
   productEntitlementV1JsonSchema, storageEnsureV1JsonSchema, commercialEventsV1JsonSchema,
   type ProductEntitlementV1, type ProductEntitlementManagerV1,
   type StorageEnsureV1, type StorageObservationRequestV1, type CommercialEventsV1,
+  type CommercialAcknowledgementV1, type PhoneReleaseVerdictV1,
 } from '@unlikeotherai/billing-statement-protocol'
 import { safeFetch, type PinnedFetch, type ResolveHost } from './url-safety.js'
 import { signUoaProductActor, type UoaProductActorSubject } from './uoa-product-actor.js'
@@ -19,6 +21,7 @@ const entitlementValidator = ajv.compile<ProductEntitlementV1 | ProductEntitleme
 )
 const storageValidator = ajv.compile<StorageEnsureV1>(storageEnsureV1JsonSchema)
 const eventsValidator = ajv.compile<CommercialEventsV1>(commercialEventsV1JsonSchema)
+const phoneValidator = ajv.compile<PhoneReleaseVerdictV1>(phoneReleaseVerdictV1JsonSchema)
 
 export class CommercialAuthorityUnavailable extends Error {
   constructor() { super('Product access could not be checked. Please try again.'); this.name = 'CommercialAuthorityUnavailable' }
@@ -150,8 +153,14 @@ export const createCommercialClient = (deps: CommercialClientDeps = {}) => {
       }
       return payload
     },
-    observeStorage: (body: StorageObservationRequestV1): Promise<unknown> =>
-      request(BILLING_STORAGE_OBSERVATION_PATH, body),
+    observeStorage: async (body: StorageObservationRequestV1): Promise<void> => {
+      const value = await request(BILLING_STORAGE_OBSERVATION_PATH, body)
+      const payload = value as { accepted?: unknown; superseded?: unknown; revision?: unknown } | null
+      if (!payload || Object.keys(payload).length !== 3 || payload.accepted !== true
+        || typeof payload.superseded !== 'boolean' || typeof payload.revision !== 'string'
+        || !/^(0|[1-9][0-9]{0,18})$/.test(payload.revision)
+        || BigInt(payload.revision) < BigInt(body.revision)) throw new CommercialAuthorityUnavailable()
+    },
     events: async (organizationId: string): Promise<CommercialEventsV1> => {
       const payload = await request(BILLING_COMMERCIAL_EVENTS_PATH,
         { product: 'nessie', organisation_id: organizationId })
@@ -159,8 +168,23 @@ export const createCommercialClient = (deps: CommercialClientDeps = {}) => {
         || event.organisation_id !== organizationId)) throw new CommercialAuthorityUnavailable()
       return payload
     },
-    acknowledge: (body: Readonly<Record<string, unknown>>): Promise<unknown> =>
-      request(BILLING_COMMERCIAL_ACK_PATH, body),
+    acknowledge: async (body: CommercialAcknowledgementV1): Promise<void> => {
+      const value = await request(BILLING_COMMERCIAL_ACK_PATH, body)
+      if (!value || typeof value !== 'object' || Object.keys(value).length !== 1
+        || !('accepted' in value) || value.accepted !== true) throw new CommercialAuthorityUnavailable()
+    },
+    phoneRelease: async (organizationId: string, incidentId: string): Promise<PhoneReleaseVerdictV1> => {
+      const requestedAt = now()
+      const payload = await request(BILLING_PHONE_RELEASE_PATH,
+        { product: 'nessie', organisation_id: organizationId, incident_id: incidentId })
+      if (!phoneValidator(payload) || payload.product !== 'nessie'
+        || payload.organisation_id !== organizationId || payload.incident_id !== incidentId
+        || Date.parse(payload.valid_until) <= now() || Date.parse(payload.valid_until) > requestedAt + 10_000
+        || (payload.authorized && (!payload.account_sid || !payload.phone_number_sid))) {
+        throw new CommercialAuthorityUnavailable()
+      }
+      return payload
+    },
   }
 }
 

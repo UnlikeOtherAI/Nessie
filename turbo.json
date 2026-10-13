@@ -8,6 +8,13 @@
   // and would otherwise select nothing.
   "globalDependencies": ["tsconfig.base.json", "eslint.config.js"],
   "tasks": {
+    "test:commercial-recovery": {
+      "dependsOn": ["^build"],
+      "cache": false,
+      "outputs": [],
+      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/api/prisma/**"],
+      "env": ["DATABASE_URL", "TZ"]
+    },
     "test:commercial-access": {
       "dependsOn": ["^build"],
       "cache": false,

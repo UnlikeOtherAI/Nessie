@@ -1531,6 +1531,9 @@ model UoaTeamSwitchIntent {
 }
 
 model Organization {
+  commercialWorkState CommercialWorkState?
+  commercialDeliveryReceipts CommercialDeliveryReceipt[]
+  commercialPhoneReleases CommercialPhoneRelease[]
   storageUsage OrganizationStorageUsage?
   toolImageAttachments ToolImageAttachment[]
   kelpieJobs KelpieJob[]
@@ -1742,11 +1745,60 @@ model OrganizationStorageUsage {
   revision BigInt @default(0)
   measurementToken String? @map("measurement_token") @db.Uuid
   measurementLeaseUntil DateTime? @map("measurement_lease_until")
+  measurementRetryAt DateTime? @map("measurement_retry_at")
   updatedAt DateTime @default(now()) @map("updated_at")
   organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
 
   @@index([databaseMeasuredAt, measurementLeaseUntil], map: "organization_storage_usage_due_idx")
   @@map("organization_storage_usage")
+}
+
+/// Worker scheduling and monotonic storage synchronization; never commercial authority.
+model CommercialWorkState {
+  organizationId String @id @map("organization_id") @db.Uuid
+  nextPollAt DateTime @default(now()) @map("next_poll_at")
+  leaseToken String? @map("lease_token") @db.Uuid
+  leaseUntil DateTime? @map("lease_until")
+  synchronizedRevision BigInt? @map("synchronized_revision")
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  @@index([nextPollAt, leaseUntil], map: "commercial_work_due_idx")
+  @@map("commercial_work_state")
+}
+
+/// Actual local acceptance evidence, deduplicated across UOA event retries.
+model CommercialDeliveryReceipt {
+  organizationId String @map("organization_id") @db.Uuid
+  incidentId String @map("incident_id")
+  eventId String @map("event_id")
+  recipientSub String @map("recipient_sub")
+  stage String
+  channel String
+  receiptId String @map("receipt_id") @db.Uuid
+  acceptedAt DateTime @default(now()) @map("accepted_at")
+  acknowledgedAt DateTime? @map("acknowledged_at")
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  @@id([organizationId, incidentId, recipientSub, stage, channel])
+  @@map("commercial_delivery_receipts")
+}
+
+/// Exact provider operation evidence; ended does not mean paid.
+model CommercialPhoneRelease {
+  organizationId String @map("organization_id") @db.Uuid
+  incidentId String @map("incident_id")
+  resourceId String @unique @map("resource_id")
+  numberId String @map("number_id") @db.Uuid
+  accountSid String @map("account_sid")
+  phoneNumberSid String @map("phone_number_sid")
+  state String
+  dispatchedAt DateTime @default(now()) @map("dispatched_at")
+  providerReleasedAt DateTime? @map("provider_released_at")
+  endedAt DateTime? @map("ended_at")
+  leaseToken String? @map("lease_token") @db.Uuid
+  leaseUntil DateTime? @map("lease_until")
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  number SmsNumber @relation(fields: [numberId], references: [id], onDelete: Restrict)
+  @@id([organizationId, incidentId])
+  @@map("commercial_phone_releases")
 }
 
 model IntegratedProduct {
@@ -12236,6 +12288,7 @@ model SmsDocument {
 }
 
 model SmsNumber {
+  commercialPhoneReleases CommercialPhoneRelease[]
   id String @id @default(uuid()) @db.Uuid
   organizationId String @map("organization_id") @db.Uuid
   businessId String @map("business_id") @db.Uuid
