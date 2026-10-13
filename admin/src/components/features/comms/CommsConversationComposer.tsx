@@ -220,6 +220,7 @@ export const CommsConversationComposer = ({
 
   const submit = async (event?: FormEvent, aiEmail?: CommsEmailDraft) => {
     event?.preventDefault()
+    if (aiEmail && (!canReply || activeMode !== 'reply')) return
     setError(null)
     setNotice('')
     if (activeMode === 'note') {
@@ -430,7 +431,7 @@ export const CommsConversationComposer = ({
           </button>
         </div>
       </ComposerShell>
-      <Dialog open={emailOpen && Boolean(replyDraft.draft.aiEmail)} size="lg" title={t('composer.aiEmail')}
+      <Dialog open={emailOpen && canReply && Boolean(replyDraft.draft.aiEmail)} size="lg" title={t('composer.aiEmail')}
         onClose={() => setEmailOpen(false)}>
         <MailDraftForm
           draft={replyDraft.draft.aiEmail
