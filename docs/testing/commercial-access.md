@@ -63,7 +63,8 @@ also expire already cached paid rows if a refresh fails or never completes.
 | Message-linked downloads | Dashboard attachment ACL and autonomous worker admission | Exact direct download and expired link evaluations |
 | Model conversation windows | Initial prompt, arrivals, orchestrator, one-on-one and PA history/search | Original reply-root excerpts and recalled learned memories audit |
 | Retained context and compactions | Saved message source receipts reauthorized before provider use | Derived memory and export coverage audit |
-| Thought logs, exports and other derived records | Not yet complete | Copied chunks, disclosure grants and export sinks remain under audit |
+| Thought logs | Run/chunk/input dates and original copied message checked | Focused thought-steering regression pending |
+| Exports and other derived records | Not yet complete | Disclosure grants, learned memories and export sinks remain under audit |
 
 This inventory is a work checkpoint, not a claim that every sink has been covered.
 Storage observation/automatic expansion reconciliation, administrator event
@@ -88,6 +89,30 @@ the fixture now supplies its required slug. This is recorded separately from
 the earlier tunnel failure and is not a successful full meter gate.
 The current vendored protocol is UOA commit `b3c0141e`, package 5.9.1, with
 normalized LF text under the existing canonical digest workflow.
+At `f5e88582e`, the same focused Turbo gate passed **12/12 with zero skips**
+on the upgraded checkpoint database. A separate fresh database then applied all
+551 migrations, including the preserved original and forward repair, and passed
+the same **12/12 with zero skips**. Both ran on Maxis with PostgreSQL in the
+existing Fedora `liveness-pg` container. Each command held its own hidden,
+loopback-only trusted SSH tunnel until verification ended, then stopped it.
+These are focused runtime/real-meter passes; they do not certify the unfinished
+surfaces or replace forthcoming package typechecks and headless browser checks.
+
+The synthetic, headless customer journey runs through the real authenticated
+admin shell, conversation surface and cached chat hooks:
+
+```sh
+COMMERCIAL_ACCESS_E2E_ARTIFACTS_DIR=/durable/evidence/path \
+  pnpm --filter @nessie/admin test:e2e:commercial-access
+```
+
+It uses the worktree's normal port resolver and fresh Vite server, synthetic
+HTTP authority and a controlled browser clock. It checks paid receipt expiry
+while a refresh is unanswered, failed refresh and restoration of the same
+cached row, free storage notices on a phone, preserved seat waiting/recovery,
+and that a verified unbound local install keeps its ordinary history after an
+actual refresh failure. Screenshots are kept outside the worktree. The script
+is opt-in and is never included in CI or the admin's ordinary unit test task.
 
 Run focused server checks through Turbo, with `DATABASE_URL` exported:
 

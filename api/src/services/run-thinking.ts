@@ -1,5 +1,8 @@
 import type { PrismaClient } from '@prisma/client'
 import { parseAgentId, parseRunId, type AgentId, type UoaSessionIdentity } from '@nessie/schemas'
+import {
+  assertCompanyHistoryReadable, companyMessageHistoryWhere, resolveThreadHistoryPolicy, type CompanyHistoryPolicy,
+} from '@nessie/runtime'
 
 import type {
   RunSteeringInputView,
@@ -62,6 +65,7 @@ const loadSteeringAnnotations = async (
   prisma: PrismaClient,
   runs: Array<{ runId: string; rows: ChunkRow[] }>,
   viewerUserId: string,
+  history: CompanyHistoryPolicy,
 ): Promise<SteeringAnnotations> => {
   const annotations: SteeringAnnotations = { authors: new Map(), inputs: new Map() }
   if (runs.length === 0) return annotations
@@ -73,6 +77,7 @@ const loadSteeringAnnotations = async (
     prisma.runSteeringInput.findMany({
       where: {
         runId: { in: runs.map((run) => run.runId) },
+        ...(history.since ? { createdAt: { gte: history.since } } : {}),
         OR: [{ userId: viewerUserId }, ...(steerChunkIds.length > 0 ? [{ chunkId: { in: steerChunkIds } }] : [])],
       },
       orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
@@ -111,15 +116,24 @@ const loadTail = async (
   prisma: PrismaClient,
   runId: string,
   limit: number,
+  history: CompanyHistoryPolicy,
 ): Promise<{ rows: ChunkRow[]; truncated: boolean }> => {
   const rows = await prisma.runThinkingChunk.findMany({
-    where: { runId },
+    where: { runId, ...(history.since ? { createdAt: { gte: history.since } } : {}) },
     orderBy: { id: 'desc' },
     take: limit + 1,
     select: { id: true, kind: true, content: true, createdAt: true, toolCallId: true, messageId: true },
   })
+  // A copied chat chunk may have been written recently from an older source.
+  // Recheck its actual message, rather than trusting the copy's timestamp.
+  const copiedIds = rows.flatMap(row => row.messageId ? [row.messageId] : [])
+  const sources = copiedIds.length ? await prisma.message.findMany({ where: {
+    id: { in: copiedIds }, deletedAt: null, ...companyMessageHistoryWhere(history),
+  }, select: { id: true } }) : []
+  const sourceIds = new Set(sources.map(source => source.id))
+  const visible = rows.filter(row => !row.messageId || sourceIds.has(row.messageId))
   return {
-    rows: rows.slice(0, limit).reverse(),
+    rows: visible.slice(0, limit).reverse(),
     truncated: rows.length > limit,
   }
 }
@@ -140,11 +154,12 @@ export const loadRunThinkingLog = async (
 ): Promise<RunThinkingLog | null> => {
   const run = await prisma.run.findFirst({
     where: { id: input.runId, threadId: input.threadId },
-    select: { id: true, agentId: true, status: true, replyRootMessageId: true },
+    select: { id: true, agentId: true, status: true, replyRootMessageId: true, createdAt: true },
   })
   if (!run) return null
-
-  const { rows, truncated } = await loadTail(prisma, run.id, RUN_THINKING_LOG_LIMIT)
+  const history = await resolveThreadHistoryPolicy(prisma, input.threadId)
+  assertCompanyHistoryReadable(history, run.createdAt)
+  const { rows, truncated } = await loadTail(prisma, run.id, RUN_THINKING_LOG_LIMIT, history)
   const attachments = await loadToolCallAttachments(
     prisma,
     rows.flatMap((row) => (row.kind === 'tool' && row.toolCallId ? [{ id: row.toolCallId, runId: run.id }] : [])),
@@ -152,7 +167,7 @@ export const loadRunThinkingLog = async (
   )
   // The viewer's own thought steers come back for a finished run too, so a
   // dropped one and its offer survive a reload.
-  const annotations = await loadSteeringAnnotations(prisma, [{ runId: run.id, rows }], input.viewer.userId)
+  const annotations = await loadSteeringAnnotations(prisma, [{ runId: run.id, rows }], input.viewer.userId, history)
   const entries = rows.map((row) => {
     const images = row.toolCallId ? attachments.get(row.toolCallId) : undefined
     const entry = toEntry(row, annotations)
@@ -195,8 +210,9 @@ export const loadThreadThinking = async (
     userId: string
   },
 ): Promise<ThreadThinking> => {
+  const history = await resolveThreadHistoryPolicy(prisma, threadId)
   const runs = await prisma.run.findMany({
-    where: { threadId, status: 'running' },
+    where: { threadId, status: 'running', ...(history.since ? { createdAt: { gte: history.since } } : {}) },
     orderBy: { createdAt: 'asc' },
     take: THREAD_THINKING_RUN_LIMIT,
     select: { id: true, agentId: true, replyRootMessageId: true, startedAt: true, steeringRequesterUserId: true },
@@ -216,7 +232,7 @@ export const loadThreadThinking = async (
   const entries = await Promise.all(
     runs.map((run, index) =>
       readable[index]
-        ? loadTail(prisma, run.id, THREAD_THINKING_TAIL_LIMIT)
+        ? loadTail(prisma, run.id, THREAD_THINKING_TAIL_LIMIT, history)
         : Promise.resolve({ rows: [], truncated: false }),
     ),
   )
@@ -226,6 +242,7 @@ export const loadThreadThinking = async (
     prisma,
     runs.flatMap((run, index) => (readable[index] ? [{ runId: run.id, rows: entries[index]?.rows ?? [] }] : [])),
     viewer.userId,
+    history,
   )
 
   return {

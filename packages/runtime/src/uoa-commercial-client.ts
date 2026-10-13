@@ -94,6 +94,10 @@ export const createCommercialClient = (deps: CommercialClientDeps = {}) => {
   const readEntitlement = async (
     organizationId: string, subject?: UoaProductActorSubject,
   ): Promise<ProductEntitlementV1 | ProductEntitlementManagerV1> => {
+    if (subject && (subject.organizationId !== organizationId
+      || !Number.isSafeInteger(subject.tokenVersion) || subject.tokenVersion < 0)) {
+      throw new CommercialAuthorityUnavailable()
+    }
     const payload = await request(subject ? BILLING_PRODUCT_ENTITLEMENT_PATH : BILLING_PRODUCT_BACKGROUND_PATH, {
       product: 'nessie', organisation_id: organizationId,
       ...(subject ? { team_id: subject.teamId, user_id: subject.userId } : {}),
