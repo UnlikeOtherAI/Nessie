@@ -38,6 +38,9 @@ const fixture = () => {
     contextWindowTokens: 1_050_000, naturalMaxOutputTokens: 128_000 }
   const termination = { attemptId: id(10), inferenceSource: source, admissionId: id(12), fence: id(13),
     resourceId: id(14), confirmed: false }
+  const admission = { id: termination.admissionId, resourceId: termination.resourceId,
+    fence: termination.fence, runId: attempt.runId, attemptId: attempt.id as string | null }
+  const storedRun = { id: attempt.runId, organizationId: host.organizationId, personalInferenceSnapshot: snapshot }
   const envelope = { hostId: id(1), organizationId: id(4), connectionEpoch: '3',
     executorConnectionEpoch: '1', purpose: 'termination' }
   const prisma = {
@@ -45,14 +48,18 @@ const fixture = () => {
     executorPersonalInferenceDelegation: { findFirst: async () => delegation },
     localInferenceAttempt: { findFirst: async ({ where }: { where: { id: string; hostId: string } }) =>
       where.id === attempt.id && where.hostId === attempt.hostId ? attempt : null },
-    run: { findFirst: async () => ({ personalInferenceSnapshot: snapshot }) },
-    inferenceResourceAdmission: { findFirst: async ({ where }: { where: { id: string; fence: string } }) =>
-      where.id === termination.admissionId && where.fence === termination.fence ? { id: where.id } : null },
+    run: { findFirst: async ({ where }: { where: { id: string; thread: { channel: { organizationId: string } } } }) =>
+      where.id === storedRun.id && where.thread.channel.organizationId === storedRun.organizationId ? storedRun : null },
+    inferenceResourceAdmission: { findFirst: async ({ where }: {
+      where: { id: string; fence: string; resourceId: string; runId: string; attemptId?: string },
+    }) => where.id === admission.id && where.fence === admission.fence && where.resourceId === admission.resourceId
+      && where.runId === admission.runId && (where.attemptId === undefined || where.attemptId === admission.attemptId)
+      ? { id: admission.id } : null },
     executor: { findFirst: async () => { throw new Error('Receipt cannot authorize a new parent session') } },
   } as unknown as PrismaClient
   const options = { config, receipt: { purpose: 'termination' as const, body: termination,
     encryptionKeyRing: 'fixture-only-no-provider-secret' } }
-  return { prisma, envelope, options, source, termination, attempt, authority, snapshot, host }
+  return { prisma, envelope, options, source, termination, attempt, authority, snapshot, host, admission, storedRun }
 }
 
 test('original accepted receipts authenticate after revoke/expiry/restart and prompt sweep', async () => {
@@ -73,6 +80,8 @@ test('a later physical run projects only runId from the original immutable admis
   const world = fixture()
   world.snapshot.personalAuthority = { ...world.authority }
   world.attempt.runId = id(15)
+  world.storedRun.id = id(15)
+  world.admission.runId = id(15)
   world.authority.runId = id(15)
   const authorized = await authorizeLocalInferenceDaemon(world.prisma, world.envelope, world.options)
   assert.equal(authorized?.personalAuthority?.kind, 'personal_receipt')
@@ -84,21 +93,24 @@ test('a later physical run projects only runId from the original immutable admis
 })
 
 test('receipt authority rejects another source, root, epoch, attempt and admission fence', async () => {
-  const mutations = [
-    (world: ReturnType<typeof fixture>) => {
+  const mutations: { name: string; mutate: (world: ReturnType<typeof fixture>) => void }[] = [
+    { name: 'account generation', mutate: (world) => {
       world.termination.inferenceSource = { ...world.source, accountGeneration: 2 }
-    },
-    (world: ReturnType<typeof fixture>) => { world.authority.rootRunId = id(99) },
-    (world: ReturnType<typeof fixture>) => { world.envelope.executorConnectionEpoch = '2' },
-    (world: ReturnType<typeof fixture>) => { world.envelope.connectionEpoch = '8' },
-    (world: ReturnType<typeof fixture>) => { world.termination.attemptId = id(99) },
-    (world: ReturnType<typeof fixture>) => { world.termination.fence = id(99) },
-    (world: ReturnType<typeof fixture>) => { world.envelope.purpose = 'poll' },
+    } },
+    { name: 'root', mutate: (world) => { world.authority.rootRunId = id(99) } },
+    { name: 'parent epoch', mutate: (world) => { world.envelope.executorConnectionEpoch = '2' } },
+    { name: 'host epoch', mutate: (world) => { world.envelope.connectionEpoch = '8' } },
+    { name: 'attempt', mutate: (world) => { world.termination.attemptId = id(99) } },
+    { name: 'admission fence', mutate: (world) => { world.termination.fence = id(99) } },
+    { name: 'resource', mutate: (world) => { world.termination.resourceId = id(99) } },
+    { name: 'stored admission run', mutate: (world) => { world.admission.runId = id(99) } },
+    { name: 'stored run organization', mutate: (world) => { world.storedRun.organizationId = id(99) } },
+    { name: 'signed purpose', mutate: (world) => { world.envelope.purpose = 'poll' } },
   ]
-  for (const mutate of mutations) {
+  for (const { name, mutate } of mutations) {
     const world = fixture()
     mutate(world)
-    assert.equal(await authorizeLocalInferenceDaemon(world.prisma, world.envelope, world.options), null)
+    assert.equal(await authorizeLocalInferenceDaemon(world.prisma, world.envelope, world.options), null, name)
   }
 })
 
@@ -110,4 +122,17 @@ test('no acceptance proof or changed immutable snapshot cannot authorize late se
   Object.assign(neverAccepted.attempt, { acceptedAt: null })
   assert.equal(await authorizeLocalInferenceDaemon(neverAccepted.prisma, neverAccepted.envelope,
     neverAccepted.options), null)
+})
+
+
+test('a released admission still authenticates an exact original termination retry', async () => {
+  const world = fixture()
+  world.admission.attemptId = null
+  const authorized = await authorizeLocalInferenceDaemon(world.prisma, world.envelope, world.options)
+  assert.equal(authorized?.personalAuthority?.kind, 'personal_receipt')
+  assert.ok(authorized)
+  assert.equal(await executorLocalInferenceDaemonStillAuthorized(world.prisma as unknown as Prisma.TransactionClient,
+    authorized, 'termination'), true)
+  world.termination.fence = id(99)
+  assert.equal(await authorizeLocalInferenceDaemon(world.prisma, world.envelope, world.options), null)
 })
