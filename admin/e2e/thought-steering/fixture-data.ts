@@ -32,7 +32,7 @@ const room = (channelId: string, threadId: string, label: string, type: 'dm' | '
 }) as unknown as ChannelRecord
 
 export const maxis = {
-  channelIds: [id('4'), id('5')], id: AGENT_ID, name: 'Maxis', role: 'Bookkeeper', status: 'active',
+  channelIds: [id('4'), id('5')], id: AGENT_ID, name: 'Maxis', role: 'Bookkeeper', status: 'idle',
   systemManaged: false, visibility: 'team',
 } as unknown as AgentRecord
 

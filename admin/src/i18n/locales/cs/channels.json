@@ -1252,6 +1252,7 @@
       "sendToChatFailed": "Do chatu se to nepodařilo poslat.",
       "sendingToChat": "Odesílání…",
       "sentToChat": "Odesláno do chatu",
+      "agentAuthor": "Agent",
       "stopped": "Agent {{agent}} byl zastaven dřív, než si to přečetl",
       "suspended": "Agent {{agent}} čeká na schválení a tohle si nepřečetl"
     }

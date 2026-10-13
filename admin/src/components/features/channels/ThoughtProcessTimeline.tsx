@@ -45,9 +45,9 @@ export const ThoughtProcessTimeline = ({
     return <p className="text-sm text-[color:var(--tx3)]">{emptyLabel}</p>
   }
 
-  const sendToChat = (steer: { content: string; id: string }) => {
+  const sendToChat = (steer: { content: string; id: string; sentToChatAt: string | null }) => {
     const state = chat[steer.id]
-    if (state === 'sent') {
+    if (steer.sentToChatAt || state === 'sent') {
       return (
         <span className="flex items-center gap-1" data-testid="thought-steer-sent">
           <Check aria-hidden="true" className="h-3.5 w-3.5" />
@@ -93,6 +93,7 @@ export const ThoughtProcessTimeline = ({
                 </button>
               ) : undefined}
               authorUserId={item.authorUserId}
+              authorAgentId={item.authorAgentId}
               content={item.content}
               key={item.key}
               token={token}

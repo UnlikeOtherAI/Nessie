@@ -312,7 +312,9 @@ They run locally on request, never in GitHub Actions; the rules are in
   the line under it until 👀 lands, the bubble under it and its dialog row whose
   jump finds it; a steer the run ended before reading — its reason, "Send to
   the chat" posting once with the steer's key, the row still there after a
-  reload, reopened from the pause notice the run left; a finished run reopened
+  reload with "Sent to the chat" and no send button, reopened from the pause
+  notice the run left; an agent-authored context row with its own name and
+  picture; a finished run reopened
   from its reply through the message's "View Maxis's thought process" — only
   what a run posted carries it — with the person's row where it was read, the
   steer it never read and one "Send to the chat", no composer, and a jump back

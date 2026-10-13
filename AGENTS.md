@@ -915,3 +915,7 @@ homes, cards, browser grants and Xero connection. See
 [global agents](docs/standards/global-agents.md#cfo).
 
 Admitted working context, strategy settings, exact assignment protection and evidence follow [working context](docs/standards/working-context.md).
+
+Working-run steering records use the focused `test:thought-steering` Turbo gate
+with exported `DATABASE_URL` and the CI test encryption ring; see
+[working-run messages](docs/standards/working-run-messages.md).
