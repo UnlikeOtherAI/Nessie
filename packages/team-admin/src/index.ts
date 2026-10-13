@@ -435,6 +435,3 @@ export type { ClientsReplyToken } from './comms-agent-reply-token.js'
 export { readConnectedMailAttachment } from './connected-mail-attachments.js'
 
 export { mailAutomationSettings } from './mail-automation-settings.js'
-export { readMailAutomationFolders } from './mail-automation-folders.js'
-export { capturedMailAutomationMailboxWhere, prepareMailAutomationFolderBaselines } from './mail-automation-baselines.js'
-export { ensureMailRoutingTrigger } from './mail-automation-triggers.js'

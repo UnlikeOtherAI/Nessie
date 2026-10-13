@@ -76,7 +76,18 @@ still requires the separate channel activation and an active shared mailbox.
 The agent acts as itself, with no effective human identity: its delegation
 requires the granting manager and named monitor's current team entitlement.
 `clients_reply` uses the existing customer-wake, disclosure and reply-limit
-approval gate. Ordinary `mailbox_send` retains its existing approval gate.
+approval gate. On an enrolled connection, ordinary `mailbox_send` and the
+ordinary `/mail` composer cannot send: only Clients replies carry the durable
+stream claim and sender fence. A separately selected incoming-mail agent can
+keep **Helps when asked** access alongside the existing responder. Give it
+`clients_list`, `clients_read`, and `clients_reply`; mailbox access alone does
+not grant customer reply authority. It finds the customer conversation through
+Clients and uses the signed receipt from `clients_read`. Its generic incoming
+wake is not a customer reply wake, so `clients_reply` requires human approval;
+project-channel material also crosses the existing disclosure approval gate.
+The regression follows this selected helper's actual incoming trigger, builtin
+read/reply dispatch, exact consumed approval and one SMTP send on replay while
+preserving the existing responder.
 `clients_read` emits a versioned reply receipt with separated public UUIDs and
 revision fences, so the shared credential scanner preserves it in model context
 and durable evidence. Previously issued receipts remain valid across an approval
@@ -594,7 +605,10 @@ new UI and tool writes reject root inheritance. A folder's Inherit choice
 reads that team's whole-mailbox default. Provider Sent, Junk/Spam and Trash placement
 has a No action default. Sent is identified by IMAP `\Sent`, Gmail `SENT`, or
 Graph’s well-known `sentitems` identity, independent of the translated folder
-name. These are defaults: a person may explicitly choose an agent or Inherit
+name. An IMAP server advertising `SPECIAL-USE` receives `LIST RETURN (SPECIAL-USE)`
+so it must include its folder roles; ordinary LIST may omit them
+([RFC 6154](https://www.rfc-editor.org/rfc/rfc6154.html#section-2)).
+These are defaults: a person may explicitly choose an agent or Inherit
 for legitimate workflows. An explicit authorized folder-agent choice admits it;
 an explicitly saved Inherit on the excluded folder can use a named, currently
 authorized whole-mailbox default. Legacy whole-mailbox Inherit reads as No action.
@@ -670,7 +684,8 @@ existing reconnect remedy, while revoked or transferred access cannot execute th
 Folder actions share the canonical account detail page. Both Mailbox settings
 and Email addresses open it. Private IMAP routes use the same owner-private
 agent home as ordinary agent conversation delivery; Gmail offers only the
-Personal Assistant's existing identity delegation. Shared IMAP incoming actions use the same explicit mailbox-access and reading-tool
+Personal Assistant's existing identity delegation. Shared IMAP incoming actions
+use the same explicit mailbox-access and reading-tool
 grants as Check access, independently of Clients enrollment. A selected agent
 wakes in the configuring manager’s private conversation, with the manager’s live
 team authority, current ownership revision and mailbox grant checked before fan-out

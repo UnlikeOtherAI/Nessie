@@ -1,21 +1,24 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
-import { connect, createServer, type Socket } from 'node:net'
 import test from 'node:test'
 
 import {
-  buildOutboundMime, closeSmtpSession, parseInboundEmail, runSmtpHandshake, sendOverSmtp, SmtpError,
+  parseInboundEmail, SmtpError,
 } from '@nessie/agent-mail'
 import { AT_REST_SECRET_PURPOSE, sealSecret } from '@nessie/runtime'
 import {
   AuthorizedActionContextSchema, CLIENTS_REPLY_PURPOSE, RunExecuteJobPayloadSchema,
-  type ConnectedMailMessage, type CommsEndpointSyncJobPayload,
+  type ConnectedMailMessage, type CommsEndpointSyncJobPayload, TriggerEventDispatchJobPayloadSchema,
 } from '@nessie/schemas'
 import {
   authorizeCommsMailboxAgent, listCommsEndpointAgentCandidates, sendCommsMailboxReply, setCommsEndpointAgentAccess,
-  syncCommsMailboxEndpoint, type ConnectedMailDeps,
+  syncCommsMailboxEndpoint, mailAutomationSettings, findChannelResponder,
 } from '@nessie/team-admin'
 
+import { withSmtp } from './clients-email-smtp-fixture.js'
+import { dispatchMailTool } from '../../src/run/mail-tool-dispatch.js'
+import { dispatchMailboxArrival } from '../../src/control/mailbox-arrivals.js'
+import { dispatchEventTriggers } from '../../src/control/trigger-events.js'
 import { queueClientsReplyRun } from '../../src/control/clients-reply-run.js'
 import { syncEnrolledCommsEndpoint } from '../../src/control/comms-endpoint-sync.js'
 import { evaluateClientsSendGate } from '../../src/run/execute/clients-send-gate.js'
@@ -168,51 +171,6 @@ const replyToken = async (context: BuiltinToolRuntimeContext): Promise<string> =
   return token
 }
 
-/** Real SMTP framing on a socket; production still uses its vetted DNS/TLS dialer. */
-const withSmtp = async (run: (send: NonNullable<ConnectedMailDeps['sendMailbox']>, received: string[]) => Promise<void>) => {
-  const received: string[] = []
-  const sockets = new Set<Socket>()
-  const server = createServer((socket) => {
-    sockets.add(socket)
-    socket.on('close', () => sockets.delete(socket))
-    socket.on('error', () => undefined)
-    socket.write('220 mail.example.test ESMTP\r\n')
-    let buffer = ''
-    let data: string | null = null
-    socket.on('data', (chunk) => {
-      buffer += chunk.toString()
-      for (;;) {
-        const end = buffer.indexOf('\r\n')
-        if (end < 0) break
-        const line = buffer.slice(0, end)
-        buffer = buffer.slice(end + 2)
-        if (data !== null) {
-          if (line === '.') { received.push(data); data = null; socket.write('250 queued\r\n') }
-          else data += `${line}\r\n`
-        } else if (line.startsWith('EHLO')) socket.write('250-mail.example.test\r\n250 AUTH PLAIN\r\n')
-        else if (line.startsWith('AUTH')) socket.write('235 authenticated\r\n')
-        else if (line === 'DATA') { data = ''; socket.write('354 continue\r\n') }
-        else if (line === 'QUIT') socket.end('221 bye\r\n')
-        else socket.write('250 ok\r\n')
-      }
-    })
-  })
-  await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve))
-  const send: NonNullable<ConnectedMailDeps['sendMailbox']> = async (endpoints, mail) => {
-    const socket = connect({ host: '127.0.0.1', port: (server.address() as { port: number }).port })
-    const session = await runSmtpHandshake(socket, endpoints.smtp,
-      { username: endpoints.username, password: endpoints.password },
-      { timeoutMs: 2_000, clientName: 'nessie-email-test' })
-    try { await sendOverSmtp(session, { from: endpoints.address, recipients: mail.to,
-      mime: buildOutboundMime({ ...mail, fromAddress: endpoints.address }) }) }
-    finally { closeSmtpSession(session) }
-  }
-  try { await run(send, received) } finally {
-    for (const socket of sockets) socket.destroy()
-    await new Promise<void>((resolve) => server.close(() => resolve()))
-  }
-}
-
 databaseTest('draft arrivals wake the agent but an unapproved direct reply never reaches SMTP', async () => {
   await withEmail(async (fixture) => {
     await fixture.grant('draft', fixture.endpointId)
@@ -234,17 +192,46 @@ databaseTest('draft arrivals wake the agent but an unapproved direct reply never
   })
 })
 
-databaseTest('only the consumed exact human approval permits an explicit send of a reviewed draft', async () => {
+databaseTest('a selected generic mailbox agent replies through Clients helper authority and exact human approval', async () => {
   await withEmail(async (fixture) => {
     const { prisma, agentId, organizationId } = fixture
-    await fixture.grant('draft', fixture.endpointId)
+    const responder = await prisma.agent.create({ data: { name: 'Existing responder', organizationId,
+      teamId: fixture.teamId, ownerUserId: fixture.memberId, visibility: 'team' } })
+    await setCommsEndpointAgentAccess(prisma, { organizationId, endpointId: fixture.endpointId,
+      agentId: responder.id, actorUserId: fixture.memberId, mode: 'auto' })
+    await fixture.grant('on_request', fixture.endpointId)
+    await prisma.agent.update({ where: { id: agentId }, data: { toolPolicy: {
+      mailbox_read: true, mailbox_send: true, clients_list: true, clients_read: true, clients_reply: true } } })
+    await prisma.mailboxConnection.update({ where: { id: fixture.mailboxId },
+      data: { createdByUserId: fixture.memberId } })
+    await prisma.mailboxConnectionAgentAccess.create({ data: { connectionId: fixture.mailboxId, agentId,
+      organizationId, grantedByUserId: fixture.memberId } })
+    const actor = AuthorizedActionContextSchema.parse({ actor: { actorId: fixture.memberId,
+      actorType: 'user', roles: ['admin'] }, tenant: { organizationId, teamId: fixture.teamId },
+      actionContext: { requestId: randomUUID() } })
+    const saved = await mailAutomationSettings({ prisma, encryptionKeyRing: META_WORKER_ENCRYPTION },
+      { organizationId, teamId: fixture.teamId, userId: fixture.memberId, isManager: true }, actor,
+      { id: fixture.mailboxId, kind: 'mailbox' }, { defaultAction: 'none', folderActions: { INBOX: agentId } },
+      async () => [{ id: 'INBOX', name: 'Inbox', excluded: false }], async () => ({}))
+    assert.ok(saved && typeof saved === 'object')
     await fixture.activate()
     await fixture.sync([message()])
+    assert.equal(await prisma.run.count({ where: { agentId: { in: [agentId, responder.id] } } }), 0)
+    await prisma.$transaction((tx) => dispatchMailboxArrival(tx, { organizationId, accountId: fixture.mailboxId,
+      source: 'mailbox', userId: fixture.memberId, teamId: fixture.teamId, receiptId: randomUUID(),
+      uidFrom: 1, uidUntil: 2, uidValidity: 1 }))
+    const arrival = await prisma.queueJob.findFirstOrThrow({ where: { topic: 'trigger.event.dispatch',
+      payload: { path: ['payload', 'connectionId'], equals: fixture.mailboxId } } })
+    await dispatchEventTriggers(prisma, TriggerEventDispatchJobPayloadSchema.parse(arrival.payload))
     const conversation = await conversationOf(fixture)
     const parked = await prisma.run.findFirstOrThrow({ where: { agentId } })
     const continued = await prisma.run.create({ data: { agentId, threadId: parked.threadId,
       continuationOfRunId: parked.id, status: 'running' } })
-    const context = fixture.toolContext({ conversationId: conversation.id, runId: continued.id })
+    const context = fixture.toolContext({ conversationId: conversation.id, runId: continued.id, wake: false })
+    context.channel.teamId = fixture.teamId
+    const bypass = await dispatchMailTool('mailbox_send', { connectionId: fixture.mailboxId,
+      to: ['customer@example.test'], subject: 'Support request', text: 'Bypass' }, context, '{}')
+    assert.equal(bypass?.success, false, 'mailbox permission cannot bypass the enrolled sender fence')
     const receipt = await replyToken(context)
     const readCall = await prisma.toolCall.create({ data: { runId: parked.id, agentId,
       toolName: 'clients_read', inputSummary: '{}', outputPreview: `replyToken: ${receipt}`,
@@ -262,9 +249,18 @@ databaseTest('only the consumed exact human approval permits an explicit send of
       context.commsMailboxSend = send
       await assert.rejects(runClientsReplyTool(context, { ...args, text: 'Changed unreviewed words.' }), /could not be sent/)
       assert.equal(received.length, 0)
-      await runClientsReplyTool(context, args)
-      assert.equal(received.length, 1, 'an explicit human-approved send uses the ordinary durable transport')
+      const sent = await dispatchClientsTool('clients_reply', args, context, '{}')
+      assert.equal(sent?.success, true, sent?.output)
+      const replayed = await dispatchClientsTool('clients_reply', args, context, '{}')
+      assert.equal(replayed?.success, true, replayed?.output)
+      assert.equal(received.length, 1, 'the exact approved helper reply and replay dispatch SMTP once')
+      assert.ok(received[0]!.includes(`From: ${fixture.address}`))
     })
+    assert.equal((await findChannelResponder(prisma, fixture.endpointId))?.agentId, responder.id)
+    assert.equal((await prisma.commsMessage.findFirstOrThrow({ where: { conversationId: conversation.id,
+      kind: 'outbound' } })).authorAgentId, agentId)
+    await prisma.queueJob.deleteMany({ where: { payload: { path: ['actorContext', 'tenant', 'organizationId'],
+      equals: organizationId } } })
   })
 })
 
