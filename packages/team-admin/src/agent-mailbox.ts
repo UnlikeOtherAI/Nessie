@@ -191,9 +191,10 @@ export const updateAgentMailbox = async (
   prisma: PrismaClient, input: UpdateMailboxInput,
 ): Promise<MailboxRecord | null> => {
   if (!input.teamId) return null
+  const teamId = input.teamId
   return prisma.$transaction(async (tx) => {
     const where = { id: input.mailboxId, organizationId: input.organizationId,
-      teamId: input.teamId, retiredAt: null, deletedAt: null }
+      teamId, retiredAt: null, deletedAt: null }
     await tx.$queryRaw`SELECT id FROM agent_mailboxes WHERE id = ${input.mailboxId}::uuid
       AND organization_id = ${input.organizationId}::uuid AND team_id = ${input.teamId}::uuid FOR UPDATE`
     if (input.canSend === true && input.enabled !== true) {
@@ -223,11 +224,12 @@ export const retireAgentMailbox = async (
   prisma: PrismaClient, input: { mailboxId: string; organizationId: string; teamId: string | null },
 ): Promise<boolean> => {
   if (!input.teamId) return false
+  const teamId = input.teamId
   return prisma.$transaction(async (tx) => {
     await tx.$queryRaw`SELECT id FROM agent_mailboxes WHERE id = ${input.mailboxId}::uuid
       AND organization_id = ${input.organizationId}::uuid AND team_id = ${input.teamId}::uuid FOR UPDATE`
     const changed = await tx.agentMailbox.updateMany({
-      where: { id: input.mailboxId, organizationId: input.organizationId, teamId: input.teamId, retiredAt: null },
+      where: { id: input.mailboxId, organizationId: input.organizationId, teamId, retiredAt: null },
       data: { retiredAt: new Date(), enabled: false, canSend: false,
         status: 'suspended', statusReason: 'Mailbox retired.' },
     })
