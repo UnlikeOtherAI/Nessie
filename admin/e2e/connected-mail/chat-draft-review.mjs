@@ -375,21 +375,25 @@ const clientsEmailApproval = async ({ adminUrl, assert, browser, expectNoErrors,
 }
 
 const agentCardMailSend = async ({ adminUrl, assert, browser, expectNoErrors, fixture, newPage, shot }) => {
-  const target = await newPage(browser, fixture, { height: 800, name: 'desktop', width: 1280 })
-  const { page } = target
-  try {
-    fixture.showMailboxComposeCard()
-    await page.goto(`${adminUrl}/channels/${fixture.ids.channel}`)
-    const card = page.getByTestId('agent-card')
-    await card.waitFor()
-    await card.getByTestId('agent-card-action-send').click()
-    await page.getByText('Send by Alex Example').waitFor()
-    assert(fixture.calls.some((call) => call.method === 'POST' && call.pathname.endsWith('/respond') && call.postData?.includes('"actionKey":"send"')), 'Send did not record the fresh card response')
-    assert(!fixture.calls.some((call) => call.method === 'POST' && call.pathname.endsWith('/send')), 'card Send bypassed the mail approval and send flow')
-    await shot(page, 'agent-card-mail-draft-send')
-  } finally {
-    expectNoErrors(target.errors, fixture)
-    await target.close()
+  for (const width of [1280, 390]) {
+    const target = await newPage(browser, fixture, { height: 800, name: width === 1280 ? 'desktop' : 'phone', width })
+    const { page } = target
+    try {
+      fixture.showMailboxComposeCard()
+      await page.goto(`${adminUrl}/channels/${fixture.ids.channel}`)
+      const card = page.getByTestId('agent-card')
+      await card.waitFor()
+      await card.getByRole('textbox', { name: 'Message', exact: true }).fill('Human reviewed this exact message.')
+      const before = fixture.calls.length
+      await card.getByTestId('agent-card-action-send').click()
+      await page.getByText('Send by Alex Example').waitFor()
+      const writes = fixture.calls.slice(before).filter((call) => call.method === 'POST')
+      assert(writes.length === 1 && writes[0].pathname.endsWith('/respond'), 'Send required another action or model message')
+      const submitted = JSON.parse(writes[0].postData)
+      assert(submitted.actionKey === 'send' && submitted.values.body === 'Human reviewed this exact message.', 'Send changed the human-reviewed email')
+      assert(await page.getByTestId('approval-gate-details').count() === 0, 'Send required a second approval')
+      await shot(page, `${width}-canonical-mail-sent`)
+    } finally { expectNoErrors(target.errors, fixture); await target.close() }
   }
 }
 
