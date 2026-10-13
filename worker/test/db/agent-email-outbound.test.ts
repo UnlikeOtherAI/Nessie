@@ -265,3 +265,37 @@ runDatabaseTest('a send still inside its claim window is left alone', async () =
     await prisma.$disconnect()
   }
 })
+
+runDatabaseTest('frozen replies keep their original RFC source when newer mail arrives', async () => {
+  const prisma = new PrismaClient()
+  const seed = await seedMailbox(prisma)
+  try {
+    const first = await queueOutboundEmail({ config, prisma, transport }, { ...seed,
+      sendKey: randomUUID(), to: ['petra@example.com'], text: 'Hello', subject: 'Original topic' })
+    const mailbox = await prisma.agentMailbox.findUniqueOrThrow({ where: { id: seed.mailboxId } })
+    const inbound = await prisma.emailMessage.create({ data: {
+      organizationId: seed.organizationId, mailboxId: seed.mailboxId, conversationId: first.conversationId,
+      direction: 'inbound', folder: 'inbox', fromAddress: 'petra@example.com', textBody: 'Original source',
+      subject: 'Original topic', rfcMessageId: 'original@example.com', referencesIds: ['ancestor@example.com'],
+      occurredAt: new Date(Date.now() - 10_000),
+    } })
+    for (const folder of ['inbox', 'spam']) await prisma.emailMessage.create({ data: {
+      organizationId: seed.organizationId, mailboxId: seed.mailboxId, conversationId: first.conversationId,
+      direction: 'inbound', folder, fromAddress: 'other@example.com', textBody: 'Newer source',
+      subject: 'Newer topic', rfcMessageId: `${folder}@example.com`, occurredAt: new Date(),
+    } })
+    const input = { ...seed, conversationId: first.conversationId, sendKey: randomUUID(),
+      to: ['petra@example.com'], text: 'Reply', sendContext: { frozenEmailSend: {
+        scope: 'agent_send', requireAdmission: false, version: 1, mailboxId: seed.mailboxId,
+        conversationId: first.conversationId, principalUserId: mailbox.createdByUserId!,
+        sourceMessageId: inbound.id, sources: [],
+      } } }
+    const queued = await queueOutboundEmail({ config, prisma, transport }, input)
+    const sent = await prisma.emailMessage.findUniqueOrThrow({ where: { id: queued.id } })
+    assert.equal(sent.inReplyTo, inbound.rfcMessageId)
+    assert.deepEqual(sent.referencesIds, ['ancestor@example.com', inbound.rfcMessageId])
+    await prisma.emailMessage.update({ where: { id: inbound.id }, data: { folder: 'spam' } })
+    await assert.rejects(queueOutboundEmail({ config, prisma, transport },
+      { ...input, sendKey: randomUUID() }), /Frozen email reply source is unavailable/)
+  } finally { await cleanup(prisma, seed.organizationId); await prisma.$disconnect() }
+})
