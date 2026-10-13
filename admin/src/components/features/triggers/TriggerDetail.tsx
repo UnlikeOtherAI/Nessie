@@ -1,44 +1,21 @@
-import { useTriggerHistory } from '../../../facades/triggers/hooks'
 import { useTranslation } from 'react-i18next'
 import type { AgentTriggerRecord } from '../../../lib/api-client'
 import { getBaseUrl } from '../../../lib/api-client'
-import { deliverySourceWords, deliveryStatusSentence, runStatusSentence } from '../../../lib/status-sentences'
 import { CopyField } from '../../shared/CopyField'
-import { EmptyState } from '../../shared/EmptyState'
 import { KeyValueList } from '../../shared/KeyValueList'
-import { Row, RowList } from '../../shared/RowList'
-import { Pill } from '../../primitives/Pill'
 import { SectionLabel } from '../../primitives/SectionLabel'
 import {
-  formatTriggerDeliveryPayload,
   formatRelativeTime,
   formatTimestamp,
   formatTriggerTarget,
-  getDeliveryStatusColor,
   getRollingStatusLabel,
   getScheduleSummary,
   getTriggerEventNames,
   type TriggerRegistryMaps,
 } from './trigger-presentation'
 import { useDocumentTriggerFacts } from './document-trigger-facts'
-import { documentDeliveryLine } from './document-trigger-presentation'
 import { useInternalEventFacts } from './internal-event-facts'
-import { internalEventDeliveryLine } from './internal-event-presentation'
 import { useTicketTriggerFacts } from './ticket-trigger-facts'
-import { ticketDeliveryLine } from '../ticket-work/ticket-work-presentation'
-
-/**
- * What a ticket, document or internal event delivery decided and why, in
- * words, and which kind it is; null for every other trigger's payload.
- */
-const deliveryLine = (payload: unknown): { kind: 'ticket' | 'document' | 'internal-event'; text: string } | null => {
-  const ticket = ticketDeliveryLine(payload)
-  if (ticket) return { kind: 'ticket', text: ticket }
-  const document = documentDeliveryLine(payload)
-  if (document) return { kind: 'document', text: document }
-  const internalEvent = internalEventDeliveryLine(payload)
-  return internalEvent ? { kind: 'internal-event', text: internalEvent } : null
-}
 
 /**
  * What a trigger *is*, on its own screen: its description, one definition list
@@ -58,7 +35,6 @@ type TriggerDetailProps = {
 
 export const TriggerDetail = ({ registry, trigger }: TriggerDetailProps) => {
   const { t } = useTranslation('triggers')
-  const { data: history = [] } = useTriggerHistory(trigger.id, 8)
   const webhookBaseUrl = getBaseUrl() || window.location.origin.replace(/\/$/, '')
   const eventNames = getTriggerEventNames(trigger)
   const nextRunRelative = formatRelativeTime(trigger.nextRunAt)
@@ -127,77 +103,6 @@ export const TriggerDetail = ({ registry, trigger }: TriggerDetailProps) => {
         </section>
       ) : null}
 
-      <section>
-        <SectionLabel>{t('facts.recentDeliveries')}</SectionLabel>
-        {history.length === 0 ? (
-          <EmptyState className="mt-3">
-            {t('facts.noDeliveries')}
-          </EmptyState>
-        ) : (
-          <RowList className="mt-3" label={t('facts.recentDeliveries')}>
-            {history.map((delivery) => {
-              // A ticket or document delivery says what it decided and why, in
-              // words: a skip is exactly the answer to "I moved it (or saved
-              // it) and nothing happened".
-              const line = deliveryLine(delivery.payload)
-              return (
-                <Row
-                  key={delivery.id}
-                  leading={
-                    <span
-                      className="h-2 w-2 rounded-full"
-                      style={{ background: getDeliveryStatusColor(delivery.status) }}
-                    />
-                  }
-                  title={
-                    <span className="flex flex-wrap items-center gap-2">
-                      <span>{deliveryStatusSentence(delivery.status).label}</span>
-                      <span className="font-normal text-xs text-[color:var(--tx3)]">
-                        {deliverySourceWords(delivery.source)}
-                      </span>
-                      {/* The delivery reached a worker; whether the run then
-                          succeeded is a different question, and the one the
-                          owner is actually asking when a schedule looks broken. */}
-                      {delivery.runStatus && delivery.runStatus !== 'completed' ? (
-                        <Pill radius="chip" size="sm" tone={runStatusSentence(delivery.runStatus).tone} uppercase={false}>
-                          {runStatusSentence(delivery.runStatus).label}
-                        </Pill>
-                      ) : null}
-                    </span>
-                  }
-                  trailing={
-                    <span className="text-xs tabular-nums text-[color:var(--tx3)]">
-                      {formatTimestamp(delivery.createdAt)}
-                    </span>
-                  }
-                >
-                  {line ? (
-                    <div className="mt-1 text-xs text-[color:var(--tx2)]" data-testid={`${line.kind}-delivery-line`}>
-                      {line.text}
-                    </div>
-                  ) : null}
-                  {delivery.errorMessage && !(line && delivery.status === 'skipped') ? (
-                    <div className="mt-1 text-xs text-[var(--danger-text)]">
-                      {delivery.errorMessage}
-                    </div>
-                  ) : null}
-                  <details className="mt-2">
-                    <summary className="cursor-pointer select-none text-[11px] font-semibold uppercase tracking-[0.16em] text-[color:var(--tx3)] hover:text-[color:var(--tx2)]">
-                      {t('delivery.technicalDetails')}
-                    </summary>
-                    {delivery.runId ? (
-                      <p className="mt-1 font-mono text-xs text-[color:var(--tx3)]">{t('delivery.run', { id: delivery.runId })}</p>
-                    ) : null}
-                    <pre className="mt-1 max-h-48 overflow-auto whitespace-pre-wrap break-words font-mono text-xs leading-5 text-[color:var(--tx2)]">
-                      {formatTriggerDeliveryPayload(delivery.payload)}
-                    </pre>
-                  </details>
-                </Row>
-              )
-            })}
-          </RowList>
-        )}
-      </section>
     </div>
   )
 }

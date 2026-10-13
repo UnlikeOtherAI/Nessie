@@ -8,7 +8,7 @@ import { usePagedList } from '../pagination/usePagedList'
 import { executorKeys } from './keys'
 
 export const useExecutorHostSessions = (executorId?: string) => {
-  return usePagedList<z.infer<typeof ExecutorHostSessionListSchema>[number]>({
+  return usePagedList<z.infer<typeof ExecutorHostSessionListSchema>[number]>({ preferenceKey: 'computer-sessions',
     path: '/api/executor-sessions', params: { executorId },
     queryKey: executorKeys.hostSessions(executorId), schema: ExecutorHostSessionListSchema,
     scope: executorId ?? 'all-host-sessions', refetchInterval: 15_000, gcTime: 0,

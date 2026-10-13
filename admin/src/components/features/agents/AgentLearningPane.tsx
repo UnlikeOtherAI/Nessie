@@ -1,3 +1,5 @@
+import { PaginationFooter } from '../../shared/PaginationFooter'
+import { usePagedListReset } from '../../../facades/pagination/usePagedList'
 import { useEffect, useId, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
@@ -89,6 +91,9 @@ export const AgentLearningPane = ({ agentId }: { agentId: string }) => {
   const ready = Boolean(connection?.configured && connection.identityReady)
   const memories = useAgentMemories(agentId, scope, query, ready)
   const personal = useAgentMemories(agentId, scope, query, true, 'local')
+  const resetSaved = usePagedListReset('saved-')
+  const resetLearned = usePagedListReset('learned-')
+  const resetPages = () => { resetSaved(); resetLearned() }
   const detail = useAgentMemory(agentId, selected)
   const detailRef = useRef<HTMLDivElement>(null)
   const sideBySide = useViewport().atLeast.lg
@@ -104,21 +109,21 @@ export const AgentLearningPane = ({ agentId }: { agentId: string }) => {
     setSelection({ revisionId, scope })
   }
   const chooseScope = (next: AgentMemoryScope) => {
+    resetPages()
     setScope(next)
     setSearch('')
     setQuery('')
     setNotice(null)
   }
-  const pages = memories.data?.pages ?? []
-  const card = pages[0]?.card ?? null
-  const records = pages.flatMap((page) => page.records)
-  const saved = personal.data?.pages.flatMap(page => page.records) ?? []
-  const nothing = personal.isSuccess && (!ready || memories.isSuccess) && saved.length === 0
+  const card = memories.query.data?.data.card ?? null
+  const records = memories.items
+  const saved = personal.items
+  const nothing = personal.query.isSuccess && (!ready || memories.query.isSuccess) && saved.length === 0
     && records.length === 0 && !card?.slots.length && !card?.entries.length
 
   return (
-    <section aria-label={t('memories.title')} className="h-full overflow-y-auto p-4" data-testid="agent-memories">
-      <div className="grid gap-4">
+    <section aria-label={t('memories.title')} className="flex h-full min-h-0 flex-col" data-testid="agent-memories">
+      <div className="grid min-h-0 flex-1 gap-4 overflow-y-auto p-4">
         <p className="max-w-2xl text-sm text-[color:var(--tx3)]">{t('memories.description')}</p>
         {settings.data ? (
           <div className="grid gap-1">
@@ -175,6 +180,7 @@ export const AgentLearningPane = ({ agentId }: { agentId: string }) => {
               className="flex flex-wrap gap-2"
               onSubmit={(event) => {
                 event.preventDefault()
+                resetPages()
                 setQuery(search.trim())
               }}
               role="search"
@@ -187,11 +193,11 @@ export const AgentLearningPane = ({ agentId }: { agentId: string }) => {
                 placeholder={t('memories.search')}
                 value={search}
               />
-              <button className="admin-button admin-button-secondary" disabled={memories.isFetching} type="submit">
+              <button className="admin-button admin-button-secondary" disabled={memories.query.isFetching} type="submit">
                 {t('memories.searchButton')}
               </button>
               {query ? (
-                <button className="admin-button admin-button-secondary" onClick={() => { setSearch(''); setQuery('') }} type="button">
+                <button className="admin-button admin-button-secondary" onClick={() => { resetPages(); setSearch(''); setQuery('') }} type="button">
                   {t('memories.clearSearch')}
                 </button>
               ) : null}
@@ -199,20 +205,14 @@ export const AgentLearningPane = ({ agentId }: { agentId: string }) => {
             {notice === 'forgotten' ? <Notice role="status" size="sm" tone="success">{t('memories.forgotten')}</Notice> : null}
             <div className="grid gap-4 lg:grid-cols-[minmax(14rem,2fr)_minmax(0,3fr)]">
               <div className="grid content-start gap-4" data-testid="memory-list">
-                {personal.isPending ? <p role="status">{t('memories.loading')}</p> : null}
-                {personal.isError ? (
-                  <p className="text-sm text-[color:var(--danger-text)]" role="alert">{memoryErrorText(personal.error, t)}</p>
+                {personal.query.isPending ? <p role="status">{t('memories.loading')}</p> : null}
+                {personal.query.isError ? (
+                  <p className="text-sm text-[color:var(--danger-text)]" role="alert">{memoryErrorText(personal.query.error, t)}</p>
                 ) : null}
                 <RowGroup items={saved} label={t('memories.savedPreferences')} onSelect={select} selected={selected} />
-                {personal.hasNextPage ? (
-                  <button className="admin-button admin-button-secondary justify-self-start"
-                    disabled={personal.isFetchingNextPage} onClick={() => void personal.fetchNextPage()} type="button">
-                    {t('memories.loadMore')}
-                  </button>
-                ) : null}
-                {ready && memories.isPending ? <p role="status">{t('memories.loading')}</p> : null}
-                {ready && memories.isError ? (
-                  <p className="text-sm text-[color:var(--danger-text)]" role="alert">{memoryErrorText(memories.error, t)}</p>
+                {ready && memories.query.isPending ? <p role="status">{t('memories.loading')}</p> : null}
+                {ready && memories.query.isError ? (
+                  <p className="text-sm text-[color:var(--danger-text)]" role="alert">{memoryErrorText(memories.query.error, t)}</p>
                 ) : null}
                 {nothing ? <EmptyState>{t(query ? 'memories.emptySearch' : 'memories.empty')}</EmptyState> : null}
                 {card ? (
@@ -228,20 +228,10 @@ export const AgentLearningPane = ({ agentId }: { agentId: string }) => {
                   onSelect={select}
                   selected={selected}
                 />
-                {memories.hasNextPage ? (
-                  <button
-                    className="admin-button admin-button-secondary justify-self-start"
-                    disabled={memories.isFetchingNextPage}
-                    onClick={() => void memories.fetchNextPage()}
-                    type="button"
-                  >
-                    {t('memories.loadMore')}
-                  </button>
-                ) : null}
               </div>
               {/* Beside a long list the reading pane stays in view; under it, it is scrolled to. */}
               <div className="min-w-0 scroll-mt-4 lg:sticky lg:top-0 lg:self-start" ref={detailRef}>
-                {!selected && !nothing && personal.isSuccess ? (
+                {!selected && !nothing && personal.query.isSuccess ? (
                   <p className="text-sm text-[color:var(--tx3)]">{t('memories.select')}</p>
                 ) : null}
                 {selected && detail.isPending ? <p role="status">{t('memories.loading')}</p> : null}
@@ -269,6 +259,12 @@ export const AgentLearningPane = ({ agentId }: { agentId: string }) => {
           </>
         ) : null}
       </div>
+      {settings.data ? <div className="shrink-0 px-4">
+        {scope === 'personal' ? <PaginationFooter compact {...personal}
+          label={`${t('memories.savedPreferences')} · ${personal.label}`} /> : null}
+        {ready ? <PaginationFooter compact {...memories}
+          label={`${t(scope === 'personal' ? 'memories.learned' : 'memories.keptForTeam')} · ${memories.label}`} /> : null}
+      </div> : null}
     </section>
   )
 }

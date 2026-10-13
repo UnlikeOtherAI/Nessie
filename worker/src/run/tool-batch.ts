@@ -61,6 +61,7 @@ export type ToolBatchCallbacks = {
     connectorUsage: ConnectorUsage | undefined,
     toolCallRecordId: string | undefined,
     toolCallId: string,
+    outcome?: { correctable?: true },
   ) => Promise<void>
 }
 
@@ -314,6 +315,7 @@ export const executeToolBatch = async (input: {
         result.connectorUsage,
         result.toolCallRecordId,
         toolCall.toolCallId,
+        { ...(result.correctable ? { correctable: true } : {}) },
       )
       return { ...result, toolCallId: toolCall.toolCallId, toolName: toolCall.toolName }
     } catch (error) {

@@ -47,7 +47,7 @@ export const useCrmRelations = (
   history = false,
 ) => {
   const identity = useCrmIdentity()
-  return usePagedList({
+  return usePagedList({ preferenceKey: 'crm-related-records',
     backward: 'trail',
     enabled: Boolean(relationId),
     scope: `${objectId}:${recordId}:${relationId}:${direction}:${history}`,
