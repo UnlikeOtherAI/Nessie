@@ -207,6 +207,20 @@
     "usageTitle": "Utilisation"
   },
   "storage": {
+    "title": "Quotas de stockage",
+    "intro": "Les fichiers stockés ont une limite d’espace distincte. Les budgets de crédits ne la modifient pas.",
+    "loading": "Chargement des quotas de stockage…",
+    "loadError": "Les quotas de stockage sont indisponibles. Réessayez.",
+    "used": "{{used}} stockés sur {{limit}}",
+    "unlimited": "stockage illimité",
+    "scopeLabel": "Portée du stockage",
+    "selectScope": "Choisir une portée",
+    "limitLabel": "Limite en Go (laisser vide pour illimité)",
+    "saving": "Enregistrement…",
+    "save": "Enregistrer la limite de stockage",
+    "saveError": "Impossible d’enregistrer la limite de stockage. Réessayez."
+  },
+  "companyStorage": {
     "title": "Stockage de l’organisation",
     "refresh": "Actualiser",
     "loading": "Vérification du stockage de l’organisation…",

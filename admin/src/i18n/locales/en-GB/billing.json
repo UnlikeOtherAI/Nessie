@@ -207,6 +207,20 @@
     "usageTitle": "Usage"
   },
   "storage": {
+    "title": "Storage quotas",
+    "intro": "Stored files use a separate space limit. Credit budgets do not change it.",
+    "loading": "Loading storage quotas…",
+    "loadError": "Storage quotas are unavailable. Try again.",
+    "used": "{{used}} stored of {{limit}}",
+    "unlimited": "unlimited storage",
+    "scopeLabel": "Storage scope",
+    "selectScope": "Select a scope",
+    "limitLabel": "Limit in GB (leave blank for unlimited)",
+    "saving": "Saving…",
+    "save": "Save storage limit",
+    "saveError": "The storage limit could not be saved. Try again."
+  },
+  "companyStorage": {
     "title": "Company storage",
     "refresh": "Refresh",
     "loading": "Checking company storage…",

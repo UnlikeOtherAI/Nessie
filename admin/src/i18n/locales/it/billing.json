@@ -207,6 +207,20 @@
     "usageTitle": "Utilizzo"
   },
   "storage": {
+    "title": "Quote di archiviazione",
+    "intro": "I file salvati hanno un limite di spazio separato. I budget di crediti non lo modificano.",
+    "loading": "Caricamento delle quote di archiviazione…",
+    "loadError": "Le quote di archiviazione non sono disponibili. Riprova.",
+    "used": "{{used}} archiviati su {{limit}}",
+    "unlimited": "archiviazione illimitata",
+    "scopeLabel": "Ambito di archiviazione",
+    "selectScope": "Seleziona un ambito",
+    "limitLabel": "Limite in GB (vuoto per illimitato)",
+    "saving": "Salvataggio…",
+    "save": "Salva limite di archiviazione",
+    "saveError": "Impossibile salvare il limite di archiviazione. Riprova."
+  },
+  "companyStorage": {
     "title": "Spazio dell’organizzazione",
     "refresh": "Aggiorna",
     "loading": "Verifica dello spazio dell’organizzazione…",

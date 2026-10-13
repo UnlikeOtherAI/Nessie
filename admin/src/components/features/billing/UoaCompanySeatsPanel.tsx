@@ -22,7 +22,7 @@ export const UoaCompanySeatsPanel = () => {
     <div className="mb-3 flex items-center justify-between gap-3">
       <h2 className="admin-section-heading">{t('companySeats.title')}</h2>
       <button className="admin-button admin-button-secondary admin-button-compact" type="button"
-        disabled={seats.isFetching} onClick={() => void seats.refetch()}>{t('storage.refresh')}</button>
+        disabled={seats.isFetching} onClick={() => void seats.refetch()}>{t('companyStorage.refresh')}</button>
     </div>
     {!value ? <Notice tone="neutral" size="sm">{t(seats.isLoading ? 'companySeats.loading' : 'companySeats.unavailable')}</Notice>
       : <div className="space-y-4">
@@ -52,7 +52,7 @@ export const UoaCompanySeatsPanel = () => {
             {t('companySeats.endsAt', { date: date(agreement.ends_at) })}</p>}
         </div>)}
         {!value.offers.length && !value.agreements.length && <Notice tone="neutral" size="sm">
-          {t(value.state === 'billing_region_required' ? 'storage.regionRequired' : 'companySeats.preparing')}
+          {t(value.state === 'billing_region_required' ? 'companyStorage.regionRequired' : 'companySeats.preparing')}
         </Notice>}
         {value.usage.pending_effective_at && <p className="text-sm text-[color:var(--tx2)]">
           {t('companySeats.usageStarts', { date: date(value.usage.pending_effective_at), currency: value.usage.currency })}</p>}

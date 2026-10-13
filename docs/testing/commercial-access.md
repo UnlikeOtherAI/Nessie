@@ -334,6 +334,12 @@ gate before compilation. No complete Standard/storage browser pass is claimed
 for this run. Later source-expiry and attachment-outage additions also await
 their focused rerun.
 
+The full translation gate also found that customer storage labels had replaced
+the existing local storage-control section. The original seven locale sections
+are restored from the task base; customer storage uses `companyStorage` and
+Standard plans use `companySeats`. The owning components reference those
+separate namespaces. The translation gate and rendered flow are rerun together.
+
 The changed-source lint pass found eleven errors: line-length violations and
 two redundant hook dependencies. They are corrected before the next run.
 Receipt expiry still changes the effective policy consumed by both cached
