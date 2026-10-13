@@ -1,4 +1,5 @@
 import { isAdminActor } from '@nessie/schemas'
+import { readableMailboxForAgent } from '../services/agent-mailbox.js'
 
 import type { FastifyInstance } from 'fastify'
 import { z } from 'zod'
@@ -88,7 +89,7 @@ export const registerAgentEmailDraftRoutes = (app: FastifyInstance, deps: RouteD
 
     const approval = await prisma.approvalRequest.findFirst({
       select: {
-        agent: { select: { mailbox: { select: { address: true } }, name: true } },
+        agentId: true,
         context: true,
         expiresAt: true,
         id: true,
@@ -108,6 +109,12 @@ export const registerAgentEmailDraftRoutes = (app: FastifyInstance, deps: RouteD
     if (!approval) {
       return sendApiError(reply, 404, 'NOT_FOUND', 'Approval not found.')
     }
+    const mailbox = approval.agentId ? await readableMailboxForAgent(prisma, {
+      agentId: approval.agentId, organizationId: actorContext.tenant.organizationId,
+      teamId: actorContext.tenant.teamId ?? null, userId: actorContext.actor.actorId,
+      uoaIdentity: actorContext.actionContext.uoaIdentity,
+    }) : null
+    if (!mailbox) return sendApiError(reply, 404, 'NOT_FOUND', 'Approval not found.')
 
     const isOrganizationAdmin = isAdminActor(actorContext)
     const isPinnedApprover = approval.requiredApproverUserId === actorContext.actor.actorId
@@ -141,7 +148,7 @@ export const registerAgentEmailDraftRoutes = (app: FastifyInstance, deps: RouteD
 
     return sendDraftPreview(reply, {
       approvalId: approval.id, bcc: draft.bcc, cc: draft.cc, expiresAt: approval.expiresAt,
-      externalDisclosureSources: externalSources, mailboxAddress: approval.agent?.mailbox?.address ?? '',
+      externalDisclosureSources: externalSources, mailboxAddress: mailbox.address,
       status: approval.status, subject: draft.subject, text: parsed.data.args.text, to: draft.to,
     })
   })

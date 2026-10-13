@@ -10064,6 +10064,9 @@ model AgentMailbox {
   principalUserId String?                @map("principal_user_id") @db.Uuid
   enabled         Boolean                @default(false)
   canSend         Boolean                @default(false) @map("can_send")
+  /// Authorized enabling principal and existing UOA assertion references;
+  /// revalidated before provider work, never derived from a correspondent.
+  inferenceOrigin Json?                  @map("inference_origin")
   // Full, lowercased address. Unique per deployment — deleting a mailbox
   // retires the address permanently (retiredAt set, row kept read-only) so a
   // recycled local part can never inherit an old correspondent's trust.
