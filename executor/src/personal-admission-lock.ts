@@ -193,7 +193,8 @@ const acquireStateLock = async (
 }
 
 export const acquireOwnerStateLock = (
-  directory: string, lockName: 'admission.lock' | 'mutation.lock' | 'native-writer-admission.lock' | 'credential.lock', options: PersonalAdmissionLockOptions = {},
+  directory: string, lockName: 'admission.lock' | 'mutation.lock' | 'native-writer-admission.lock' | 'credential.lock',
+  options: PersonalAdmissionLockOptions = {},
 ): Promise<{ release: () => Promise<void> }> => acquireStateLock(directory, lockName, options)
 
 /** Only physical legacy mutation metadata may recover after positively proven absence. */
