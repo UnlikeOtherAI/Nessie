@@ -85,7 +85,12 @@ export const evaluateEmailSendGate = async (
     select: { id: true, sendPolicy: true },
     where: {
       agentId: context.agent.id,
+      teamId: context.channel.owningTeamId ?? context.channel.teamId,
+      OR: [{ principalUserId: null }, { principalUserId: context.run.principalUserId ?? context.soleReaderUserId ?? null }],
       organizationId: context.channel.organizationId,
+      enabled: true,
+      canSend: true,
+      deletedAt: null,
       retiredAt: null,
       status: 'active',
     },
@@ -187,7 +192,7 @@ export const buildEmailSendApprovalHook = (
       // owner role when the agent is unowned or its steward is deactivated.
       requiredApproverUserId: await liveApproverOrNull(prisma, {
         organizationId: context.channel.organizationId,
-        userId: context.agent.ownerUserId,
+        userId: context.run.principalUserId ?? context.agent.ownerUserId,
       }),
     }
   }
