@@ -182,7 +182,7 @@ export const registerAccountRoutes = (app: FastifyInstance, deps: RouteDeps): vo
       if (!target) return notFound(reply)
       const body = method === 'PUT' ? parseInput(SetMailSyncSettingsSchema, request.body, reply) : undefined
       if (method === 'PUT' && !body) return reply
-      const result = await mailSyncSettings(prisma, accountViewer(actor), target, body ?? undefined)
+      const result = await mailSyncSettings(prisma, accountViewer(actor), target, body ?? undefined, actor)
       if (result === 'forbidden') {
         sendApiError(reply, 403, 'ACCOUNT_NOT_MANAGEABLE', 'Only the account owner or team manager can change this setting.')
         return reply

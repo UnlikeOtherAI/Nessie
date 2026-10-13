@@ -1,14 +1,14 @@
 import { MailAutomationSettingsInputSchema, isAdminRole } from '@nessie/schemas'
 import { mailAutomationSettings } from '@nessie/team-admin'
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from '../tool-types.js'
-import { resolveActingMember } from './access.js'
+import { resolveLiveActingMember } from './access.js'
 import { resolveWorkerAtRestKeyRing } from '../../at-rest-key-ring.js'
 
 /** The requesting person's live authority and one shared UI/tool settings service. */
 export const runEmailAccountActionsTool = async (
   context: BuiltinToolRuntimeContext, args: Record<string, unknown>, write: boolean,
 ): Promise<ToolExecutionResult> => {
-  const member = await resolveActingMember(context)
+  const member = await resolveLiveActingMember(context)
   const kind = args.accountKind === 'mailbox' ? 'mailbox' : 'comms'
   const id = String(args.accountId)
   const result = await mailAutomationSettings({ prisma: context.prisma,
