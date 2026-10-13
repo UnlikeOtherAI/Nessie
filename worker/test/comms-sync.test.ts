@@ -415,22 +415,30 @@ test('legacy Graph expiry history retains a bounded missed-arrival recovery wind
 
 
 test('a completed Graph history checkpoint continues delta rather than discarding its missed-mail gap', async () => {
-  const state = makeState(new Date('2026-10-13T01:00:00Z'))
-  state.connection.provider = 'microsoft'
-  state.connection.grantedScopes = ['Mail.Read']
-  state.connection.initialSyncCompletedAt = new Date('2026-10-13T00:00:00Z')
-  state.job.phase = 'history'
-  state.job.status = 'completed'
-  const deltaLink = 'https://graph.microsoft.com/v1.0/me/mailFolders/inbox/messages/delta?$deltatoken=saved'
-  state.job.cursor = JSON.stringify({ kind: 'incremental', folderIndex: 0, folders: [{ id: 'inbox', deltaLink }] })
-  registerConnector('microsoft', () => ({ ...throwingConnector(new Error('history must stay inert')),
-    provider: 'microsoft', runIncrementalSync: async (_connection, checkpoint) => {
-      const cursor = JSON.parse(checkpoint.cursor!) as { folders: Array<{ deltaLink: string }>; arrivalSince: string }
-      assert.equal(cursor.folders[0]?.deltaLink, deltaLink)
-      assert.equal(cursor.arrivalSince, '2026-10-13T00:00:00.000Z')
-      return { events: [], hasMore: false, checkpoint }
-    } }))
-  await executeCommsIncrementalSyncJob({ prisma: makeFakePrisma(state), encryptionSecret: ENCRYPTION_SECRET },
-    { connectionId: CONNECTION_ID })
-  assert.equal(state.job.phase, 'incremental')
+  for (const completedConnection of [true, false]) {
+    const before = Date.now()
+    const state = makeState(new Date('2026-10-13T01:00:00Z'))
+    state.connection.provider = 'microsoft'
+    state.connection.grantedScopes = ['Mail.Read']
+    state.connection.initialSyncCompletedAt = new Date('2026-10-13T00:00:00Z')
+    if (!completedConnection) {
+      state.connection.initialSyncCompletedAt = null
+      state.connection.lastSuccessfulSyncAt = null
+    }
+    state.job.phase = 'history'
+    state.job.status = 'completed'
+    const deltaLink = 'https://graph.microsoft.com/v1.0/me/mailFolders/inbox/messages/delta?$deltatoken=saved'
+    state.job.cursor = JSON.stringify({ kind: 'incremental', folderIndex: 0, folders: [{ id: 'inbox', deltaLink }] })
+    registerConnector('microsoft', () => ({ ...throwingConnector(new Error('history must stay inert')),
+      provider: 'microsoft', runIncrementalSync: async (_connection, checkpoint) => {
+        const cursor = JSON.parse(checkpoint.cursor!) as { folders: Array<{ deltaLink: string }>; arrivalSince: string }
+        assert.equal(cursor.folders[0]?.deltaLink, deltaLink)
+        if (completedConnection) assert.equal(cursor.arrivalSince, '2026-10-13T00:00:00.000Z')
+        else assert.ok(Date.parse(cursor.arrivalSince) >= before && Date.parse(cursor.arrivalSince) <= Date.now())
+        return { events: [], hasMore: false, checkpoint }
+      } }))
+    await executeCommsIncrementalSyncJob({ prisma: makeFakePrisma(state), encryptionSecret: ENCRYPTION_SECRET },
+      { connectionId: CONNECTION_ID })
+    assert.equal(state.job.phase, 'incremental')
+  }
 })
