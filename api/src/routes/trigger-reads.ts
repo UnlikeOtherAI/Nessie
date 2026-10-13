@@ -1,13 +1,28 @@
 import type { FastifyInstance } from 'fastify'
-import { AgentTriggerDeliveryRecordSchema, PaginationParamsSchema } from '@nessie/schemas'
+import { AgentTriggerDeliveryRecordSchema, AgentTriggerRecordSchema, PaginationParamsSchema } from '@nessie/schemas'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { listTriggerDeliveryHistory } from '../services/trigger-history.js'
 import { createTriggerReader } from './trigger-readable.js'
 import type { RouteDeps } from './types.js'
 
 /** The owning history and bounded activity previews share the trigger's reader gate. */
-export const registerTriggerHistoryRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
+export const registerTriggerReadRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
   const readableTrigger = createTriggerReader(deps)
+  app.get('/api/triggers/:triggerId', async (request, reply) => {
+    const actorContext = deps.requireActorContext(request, reply)
+    if (!actorContext) {
+      return reply
+    }
+
+    const { triggerId } = request.params as { triggerId: string }
+    const readable = await readableTrigger(actorContext, triggerId)
+    if (!readable) {
+      sendApiError(reply, 404, 'TRIGGER_NOT_FOUND', 'Trigger not found')
+      return reply
+    }
+    return createApiResponse(AgentTriggerRecordSchema.parse(readable.record))
+  })
+
   app.get('/api/triggers/:triggerId/history', async (request, reply) => {
     const actor = deps.requireActorContext(request, reply)
     if (!actor) return reply

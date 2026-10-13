@@ -1,7 +1,6 @@
-import { registerTriggerHistoryRoutes } from './trigger-history.js'
+import { registerTriggerReadRoutes } from './trigger-reads.js'
 import { registerTriggerIndexRoutes } from './trigger-index.js'
 import type { FastifyInstance, FastifyReply } from 'fastify'
-import { selectedTeamIdOf } from '@nessie/db'
 import { AgentTriggerMachineAccessEffectSchema } from '@nessie/schemas'
 
 import {
@@ -20,11 +19,9 @@ import {
   dispatchAgentTrigger,
   getAgentTrigger,
   listAgentTriggerActivity,
-  listScheduledTriggers,
 } from '../services/triggers.js'
 import { registerTriggerIntakeRoutes } from './trigger-intake.js'
 import { registerTriggerLifecycleRoutes } from './trigger-lifecycle.js'
-import { createTriggerReader } from './trigger-readable.js'
 import type { RouteDeps } from './types.js'
 import { loadLedgerIdentitySettings } from '@nessie/runtime'
 import {
@@ -87,9 +84,7 @@ export const registerTriggerRoutes = (app: FastifyInstance, deps: RouteDeps): vo
     resolveAgentTriggerHolder,
   } = deps
 
-  /** An owner, or a ticket trigger's author who can still edit its board (`trigger-readable.ts`). */
-  const readableTrigger = createTriggerReader({ isTriggerAccessibleToActor, prisma })
-  registerTriggerHistoryRoutes(app, deps)
+  registerTriggerReadRoutes(app, deps)
 
   app.get('/api/agents/:agentId/triggers', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
@@ -325,21 +320,6 @@ export const registerTriggerRoutes = (app: FastifyInstance, deps: RouteDeps): vo
     })
   })
 
-  app.get('/api/triggers/:triggerId', async (request, reply) => {
-    const actorContext = requireActorContext(request, reply)
-    if (!actorContext) {
-      return reply
-    }
-
-    const { triggerId } = request.params as { triggerId: string }
-    const readable = await readableTrigger(actorContext, triggerId)
-    if (!readable) {
-      sendApiError(reply, 404, 'TRIGGER_NOT_FOUND', 'Trigger not found')
-      return reply
-    }
-    return createApiResponse(AgentTriggerRecordSchema.parse(readable.record))
-  })
-
   app.delete('/api/triggers/:triggerId', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) {
@@ -504,32 +484,6 @@ export const registerTriggerRoutes = (app: FastifyInstance, deps: RouteDeps): vo
         workflowRunId: dispatched.workflowRunId,
       }),
     )
-  })
-
-  app.get('/api/triggers/scheduled', async (request, reply) => {
-    const actorContext = requireActorContext(request, reply)
-    if (!actorContext) {
-      return reply
-    }
-
-    if (!requireOrgAdmin(actorContext, reply)) {
-      return reply
-    }
-
-    const rawLimit = (request.query as { limit?: string }).limit
-    const parsedLimit = rawLimit === undefined ? 50 : Number.parseInt(rawLimit, 10)
-    if (Number.isNaN(parsedLimit)) {
-      sendApiError(reply, 400, 'INVALID_LIMIT', 'limit must be an integer')
-      return reply
-    }
-
-    const triggers = await listScheduledTriggers(prisma, {
-      organizationId: actorContext.tenant.organizationId,
-      limit: Math.min(Math.max(parsedLimit, 1), 200),
-      teamId: selectedTeamIdOf(actorContext.tenant),
-      userId: actorContext.actor.actorId,
-    })
-    return createApiResponse(AgentTriggerRecordSchema.array().parse(triggers))
   })
 
   // Inbound intake (public webhook + authenticated event publish) is split into
