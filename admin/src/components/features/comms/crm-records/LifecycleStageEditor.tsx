@@ -73,12 +73,14 @@ export const LifecycleStageEditor = ({ schema, field, onClose }: {
     const definition = CrmFieldDefinitionSchema.safeParse({ key: field.key, label: field.label,
       description: field.description, type: 'select', multiple: field.multiple,
       options: options.map((option) => ({ ...option, label: option.label.trim() })) })
-    if (!definition.success || !options.length || options.length > 30 || options.some((option) => option.label.length > 120)) {
+    if (!definition.success || !options.length || options.length > 30
+      || options.some((option) => option.label.length > 120)) {
       setInvalid(true); return
     }
     setInvalid(false)
     void action.run({ method: 'put', path: `/fields/${encodeURIComponent(field.key)}`,
-      body: { authorityVersion: schema.authorityVersion, schemaVersion: schema.schemaVersion, field: definition.data } })
+      body: { authorityVersion: schema.authorityVersion, schemaVersion: schema.schemaVersion, field: definition.data },
+    })
   }
   return (
     <Dialog dismissDisabled={action.pending} onClose={onClose} open title={t('lifecycle.edit')}>
@@ -88,7 +90,8 @@ export const LifecycleStageEditor = ({ schema, field, onClose }: {
         {invalid ? <Notice role="alert" tone="danger">{t('lifecycle.invalid')}</Notice> : null}
         <div className="max-h-[55dvh] overflow-y-auto">
           {options.map((option, index) => <StageRow disabled={frozen} key={option.value} option={option}
-            onChange={(next) => setOptions((current) => current.map((item, position) => position === index ? next : item))}
+            onChange={(next) => setOptions((current) =>
+              current.map((item, position) => position === index ? next : item))}
             onRemove={() => setOptions((current) => current.filter((_, position) => position !== index))} />)}
         </div>
         <button className="admin-button admin-button-secondary justify-self-start" disabled={frozen || options.length >= 30}

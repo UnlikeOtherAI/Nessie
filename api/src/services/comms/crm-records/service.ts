@@ -58,6 +58,7 @@ const Pending = z.object({
   recordId: z.string().optional(),
   canonicalValues: z.record(z.unknown()).optional(),
   canonicalField: CrmFieldDefinitionSchema.optional(),
+  canonicalObject: z.object({ id: z.string(), type: z.string() }).optional(),
   fieldKeys: z.array(z.string()),
   tool: z.string(),
   args: z.record(z.unknown()),
@@ -101,7 +102,8 @@ export const createCrmRecordService = (deps: {
       fields: schema.fields.map((field) => ({ ...field, options: field.options.map((option) => {
         const style = styles.find((item) => item.objectId === schema.objectId
           && item.fieldKey === field.key && item.optionKey === option.value)
-        return { ...option, ...(style?.icon ? { icon: style.icon } : {}), ...(style?.color ? { color: style.color } : {}) }
+        return { ...option, ...(style?.icon ? { icon: style.icon } : {}),
+          ...(style?.color ? { color: style.color } : {}) }
       }) })),
     }
   }
@@ -116,6 +118,7 @@ export const createCrmRecordService = (deps: {
       recordId?: string
       canonicalValues?: Record<string, unknown>
       canonicalField?: CrmFieldDefinition
+      canonicalObject?: { id: string; type: string }
     },
     result: CrmProviderMutation,
   ): Promise<CrmMutationResult> => {
@@ -140,15 +143,18 @@ export const createCrmRecordService = (deps: {
       return { state: 'confirmation', message: result.message, continuation }
     }
     if (result.state === 'done') {
-      if (input.canonicalField) {
-        const schema = await (await providerFor(actor, scope, authority)).schema()
-        const mapping = readProfileMapping(authority) ?? { version: 1 as const, objects: {}, relations: {}, presentations: [] }
+      const existingMapping = readProfileMapping(authority)
+      if (input.canonicalField && input.canonicalObject &&
+        (input.canonicalField.options.some((option) => option.icon || option.color) || existingMapping?.optionStyles?.length)) {
+        const object = input.canonicalObject
+        const mapping = existingMapping ?? { version: 1 as const, objects: {}, relations: {}, presentations: [] }
         mapping.optionStyles = [
           ...(mapping.optionStyles ?? []).filter((item) =>
-            item.objectId !== schema.objectId || item.fieldKey !== input.canonicalField!.key),
+            item.objectId !== object.id || item.fieldKey !== input.canonicalField!.key),
           ...input.canonicalField.options.filter((option) => option.icon || option.color).map((option) => ({
-            objectId: schema.objectId, objectType: schema.objectType, fieldKey: input.canonicalField!.key,
-            optionKey: option.value, ...(option.icon ? { icon: option.icon } : {}), ...(option.color ? { color: option.color } : {}),
+            objectId: object.id, objectType: object.type, fieldKey: input.canonicalField!.key,
+            optionKey: option.value, ...(option.icon ? { icon: option.icon } : {}),
+            ...(option.color ? { color: option.color } : {}),
           })),
         ]
         await deps.prisma.commsCrmAuthority.update({ where: { id: authority.id },
@@ -339,7 +345,7 @@ export const createCrmRecordService = (deps: {
             ...('values' in input
               ? { canonicalValues: input.values }
               : 'field' in input
-                ? { canonicalField: input.field }
+                ? { canonicalField: input.field, canonicalObject: { id: schema.objectId, type: schema.objectType } }
                 : {}),
             ...('recordId' in input && input.recordId ? { recordId: input.recordId } : {}),
           },

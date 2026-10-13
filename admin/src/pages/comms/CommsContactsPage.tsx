@@ -220,7 +220,8 @@ export const CommsContactsPage = () => {
           {view === 'all' && stages ? <LifecycleStageSelect emptyLabel={t('lifecycle.all')} options={stages.stages.map((row) => ({
             ...row, value: row.key,
           }))} onChange={(value) => update({ stage: value || null, team: stages.teamId })}
-            schema={lifecycleSchema.data?.teamId === stages.teamId ? lifecycleSchema.data : undefined} value={stage} /> : null}
+            schema={lifecycleSchema.data?.teamId === stages.teamId ? lifecycleSchema.data : undefined}
+            value={stage} /> : null}
           {view === 'all' && !stage ? (
             <Select
               aria-label={t('contacts.sort.label')}
