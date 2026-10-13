@@ -64,6 +64,7 @@ export const CommsAccountSections = ({ connection }: { connection: CommsConnecti
 
   const calendarWriteAvailable = connection.status === 'active' && detail.data?.capabilities.some((capability) =>
     capability.id === 'calendar.write' && capability.granted && !capability.blocked) === true
+  const hasStandingGrant = sendGrants.data?.grants.some((grant) => grant.connectionId === connection.id) === true
 
   const signInAgain = async () => {
     setError(null)
@@ -177,9 +178,10 @@ export const CommsAccountSections = ({ connection }: { connection: CommsConnecti
               <ConnectionPermissions capabilities={detail.data.capabilities} connection={connection} />
             </Section>
           ) : null}
-          {calendarWriteAvailable ? <Section title={t('send.acting')}>
+          {calendarWriteAvailable || hasStandingGrant ? <Section title={t('send.acting')}>
             <SendAuthorizationSection connectionId={connection.id} />
-            <AddSendAuthorization connection={connection} existing={sendGrants.data?.grants ?? []} />
+            {calendarWriteAvailable ? <AddSendAuthorization
+              connection={connection} existing={sendGrants.data?.grants ?? []} /> : null}
           </Section> : null}
         </>
       ) : null}
