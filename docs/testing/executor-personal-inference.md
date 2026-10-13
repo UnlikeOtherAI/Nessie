@@ -22,6 +22,8 @@ live owner refusal, PID reuse, concurrent stale/recovery-owner reclamation,
 unknown process tables, surviving descendants, no-spawn lease cleanup, and natural
 coding exit retaining recoverable child evidence. Injected process observations
 and stop verdicts prove policy behavior; they are not native containment evidence.
+The SDK's missing-command fixture starts a `cmd.exe` wrapper on Windows and
+therefore retains admission there; on POSIX its direct ENOENT is proven no-spawn.
 
 The private-file helper fixture simulates its native wire verdict unless
 `NESSIE_TEST_NATIVE_SECURITY_HELPER` explicitly points to the verified Windows
