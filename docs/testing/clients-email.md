@@ -107,3 +107,9 @@ and captured private owner or selected-team identity; the continuation cannot be
 authority source or claim the receipt's unique dispatch slot. Missing, cyclic, oversized or
 changed-principal ancestry refuses that authority. These deterministic fixtures verify orchestration and protocol; live provider/model acceptance
 is recorded separately by the production test owner.
+
+Fixture channels use canonical private assistant DMs or isolated standard-channel slugs, and
+tool contexts carry the actual owning and selected team. Gmail compose includes an explicit
+other-team denial before card publication. Spam intake persists a deduplicated content-free
+receipt without queuing a wake; an eligible Inbox receipt separately verifies current-placement
+fan-out, retry after metadata outages, and continuation fences after route or owner changes.
