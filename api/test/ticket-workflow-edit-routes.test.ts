@@ -129,7 +129,8 @@ runDatabaseTest('workflow edits need no machine setup, and trigger reads retain 
   assert.equal((await read(`${trigger}/history`)).status, 200)
 
   // Saving one written workflow never asks for ticket-specific machine access.
-  type Saved = { data: { id: string; machineAccess?: unknown; name?: string; config: { instructions: { general: string }; onAssignment: boolean } } }
+  type Saved = { data: { id: string; machineAccess?: unknown; name?: string;
+    config: { instructions: { general: string }; onAssignment: boolean } } }
   const save = async (payload: object) => {
     const response = await app.inject({ method: 'PUT', payload, url: trigger })
     assert.equal(response.statusCode, 200, response.body)

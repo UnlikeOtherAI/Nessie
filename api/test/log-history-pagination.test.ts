@@ -33,8 +33,12 @@ dbTest('dashboard owning version history traverses more than fifty entries and r
     const first = await listDashboardVersions(context(team.id), dashboard.id, { limit: 25 })
     assert.equal(first.meta.total, 63)
     assert.deepEqual(first.data.map(row => row.id), ids.slice(0, 25))
-    const second = await listDashboardVersions(context(team.id), dashboard.id, { limit: 25, cursor: first.meta.nextCursor! })
-    const last = await listDashboardVersions(context(team.id), dashboard.id, { limit: 25, cursor: second.meta.nextCursor! })
+    const second = await listDashboardVersions(context(team.id), dashboard.id, {
+      limit: 25, cursor: first.meta.nextCursor!,
+    })
+    const last = await listDashboardVersions(context(team.id), dashboard.id, {
+      limit: 25, cursor: second.meta.nextCursor!,
+    })
     assert.deepEqual(last.data.map(row => row.id), ids.slice(50))
     assert.equal(last.meta.hasMore, false)
     const previous = await listDashboardVersions(context(team.id), dashboard.id, {
