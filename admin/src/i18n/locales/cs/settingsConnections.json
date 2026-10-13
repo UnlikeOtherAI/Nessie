@@ -802,6 +802,8 @@
     "default": "Celá schránka",
     "inherit": "Zdědit",
     "none": "Žádná akce",
-    "permissionHint": "K dispozici jsou pouze agenti se stávajícím přístupem. Oprávnění k odesílání a schvalování se nemění."
+    "permissionHint": "K dispozici jsou pouze agenti se stávajícím přístupem. Oprávnění k odesílání a schvalování se nemění.",
+    "clientsResponder": "Odpovědi v Klientech jsou samostatně nastavené pro {{name}}. Výběr příchozího agenta předá nové zprávy této složky tomuto agentovi. Žádná akce zachová nastavené odpovědi v Klientech.",
+    "manageClients": "Spravovat odpovědi v Klientech"
   }
 }

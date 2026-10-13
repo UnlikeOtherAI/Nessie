@@ -802,6 +802,8 @@
     "default": "Whole mailbox",
     "inherit": "Inherit",
     "none": "No action",
-    "permissionHint": "Only agents with existing access are available. Sending and approval permissions stay unchanged."
+    "permissionHint": "Only agents with existing access are available. Sending and approval permissions stay unchanged.",
+    "clientsResponder": "Clients replies are separately configured for {{name}}. Selecting an incoming agent sends that folder’s new mail to the agent instead. No action leaves the configured Clients replies in place.",
+    "manageClients": "Manage Clients replies"
   }
 }

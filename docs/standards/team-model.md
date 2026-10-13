@@ -66,14 +66,6 @@ Three facts, each load-bearing:
 
 ### Reading guide: the names are crossed
 
-Agent placement follows `channelInTeamWhere(agent.teamId)`, including ordinary
-rooms in a team's channel root. A channel's structural `Channel.teamId` is
-never a second authority for this boundary. Genuine cross-team, private-agent
-and read-only-channel refusals retain typed 403 responses; Details → Agents
-shows the corresponding localized next step. The focused
-`test:agent-email-identity` API gate covers canonical placement and refusal
-responses, and `test:e2e:channel-agent-controls` covers their rendered recovery.
-
 This is the part that trips everyone, so read it once and it will stop biting:
 
 - In **Nessie's** schema and routes, `Team`, `teamId`, `TeamMember` all mean
@@ -495,7 +487,7 @@ admin, a team owner or admin — renames, archives or learns anything about it (
 member-route refusal to an outsider is `channel_not_found`, never
 `dm_members_fixed`). Its members are a fixed pair the member routes refuse to
 change, and among its participants only a channel or team owner/admin role or an
-organisation owner/admin may rename or archive it. **Binding an agent** into a
+organisation owner/admin may rename or archive it. **[Binding an agent](agent-channel-binding.md)** into a
 channel, triggers and workflows are agent and organisation capabilities with
 their own gates, not project or channel settings.
 
