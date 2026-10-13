@@ -32,7 +32,11 @@ try {
     })
     await context.route('**/api/**', async (route, request) => {
       if (decodeURIComponent(new URL(request.url()).pathname).endsWith('/mail-automation')) {
-        if (request.method() === 'PUT') { actions = request.postDataJSON(); actionWrites.push(actions) }
+        if (request.method() === 'PUT') {
+          if (failWrite) return route.fulfill({ status: 500, contentType: 'application/json',
+            body: JSON.stringify({ error: { code: 'INTERNAL_ERROR', message: 'Controlled folder save failure' } }) })
+          actions = request.postDataJSON(); actionWrites.push(actions)
+        }
         return route.fulfill({ contentType: 'application/json', body: JSON.stringify({ data: {
           ...actions, canManage, folders: [{ id: 'INBOX', name: 'Inbox', excluded: false },
             { id: 'Junk', name: 'Junk', excluded: true }, { id: 'Work', name: 'Work', excluded: false }],
@@ -85,6 +89,12 @@ try {
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), true)
     await page.screenshot({ path: resolve(screenshots, `${width}-account.png`), fullPage: true })
     failWrite = true
+    const folderForm = whole.locator('xpath=ancestor::form')
+    await whole.selectOption('none')
+    await folderForm.getByRole('button', { name: 'Save', exact: true }).click()
+    await folderForm.getByRole('alert').getByText('Could not save. Try again.', { exact: true }).waitFor()
+    assert.equal(actionWrites.length, 1, 'a failed folder save preserves the saved actions')
+    await page.screenshot({ path: resolve(screenshots, `${width}-failed-folder-save.png`), fullPage: true })
     await input.fill('5')
     await save.click()
     await page.getByText('Could not save. Try again.', { exact: true }).waitFor()

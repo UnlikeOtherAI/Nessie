@@ -529,6 +529,10 @@ current mailbox entitlement checks. Messages arriving after the displayed
 selection remain unread. Explicitly opening a conversation preview marks its
 displayed selection too; automatic preview offers and background reads remain PEEK. Failed writes restore the list and refetch provider
 truth; unread-only views optimistically remove the opened row.
+The reader shows a localized inline error when its mark-read write fails. The
+message belongs to that account, folder and conversation; navigating elsewhere
+does not carry it into another email. Folder Save uses the shared form-error
+presentation for transport and authorization refusals.
 
 The canonical compose tool posts the existing AgentCard form directly. A mail
 form's Cancel uses a structural non-submitting action, claims the card once,
