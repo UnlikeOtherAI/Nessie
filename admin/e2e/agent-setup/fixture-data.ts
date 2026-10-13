@@ -1,4 +1,4 @@
-import { estimateModelTierYield, type ModelTier, type ModelTierTokenPrice } from '@nessie/schemas'
+import { AgentRecordSchema, estimateModelTierYield, type ModelTier, type ModelTierTokenPrice } from '@nessie/schemas'
 
 import type {
   EffectiveModelTiers,
@@ -161,7 +161,7 @@ export const tools = [
 ]
 
 /** An agent that exists, for its Settings tab: on Standard, or on a model that is no level. */
-export const agent = (current: string): AgentRecord => ({
+export const agent = (current: string): AgentRecord => AgentRecordSchema.parse({
   channelIds: [],
   createdAt: '2026-09-30T09:00:00.000Z',
   defaultRunCreditCap: null,
@@ -174,7 +174,7 @@ export const agent = (current: string): AgentRecord => ({
   ownerUserId: USER,
   provider: current === 'custom' ? kimi.provider : 'openai',
   role: 'Customer support',
-  status: 'active',
+  status: 'idle',
   systemManaged: false,
   systemPrompt: 'Answer customers\' questions about delivery times.',
   teamId: TEAM,

@@ -263,3 +263,11 @@ The nonempty atomic HTTP core fixture also switches the current agent to deploym
 Knowledge source stamping also compares the current private/core agent set after acquiring source locks. A changed page/core attachment scope yields no admission, so an old candidate set cannot authorize deployment embedding.
 
 Actual PostgreSQL knowledge fixtures hold both source-first and Save-first transactions, observe real blocking, and verify original personal versions remain omitted after Save while a deployment-owned private version still admits embeddings. No transcript/model client is part of source admission. Central execution is pending.
+
+Fedora native helper tests pass at `7f716e05c`: 29 passed, none ignored. This
+covers the installed-launch parser, release trust, machine barrier, child gate
+and kernel exit recovery, not an installed provider sign-in. The post-unlink
+receipt fixture permits initial key durability, then injects the intended fault
+and requires a fresh confirmed barrier before submission. The browser agent
+fixture uses the public record schema and valid status/identifiers; its private
+desktop/phone journey was rerun successfully.
