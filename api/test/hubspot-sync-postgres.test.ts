@@ -48,6 +48,26 @@ const apply = async (fixture: Parameters<Parameters<typeof withSyncFixture>[0]>[
   throw new Error('Transfer did not finish')
 }
 
+dbTest('review pages honor selected sizes with bounded, non-overlapping continuation', async () =>
+  withSyncFixture(async (f) => {
+    for (let index = 0; index < 131; index++) {
+      const id = String(1000 + index)
+      f.hubspot.table('companies').set(id, record('hubspot', id, { name: `Company ${index}` }))
+    }
+    const run = await startSyncRun(f.deps, f.scope)
+    await scan(f, run.id)
+    const defaultPage = await listSyncItems(f.deps, f.scope, run.id)
+    assert.equal(defaultPage.items.length, 10)
+    const fifty = await listSyncItems(f.deps, f.scope, run.id, undefined, 50)
+    assert.equal(fifty.items.length, 50)
+    assert.equal(fifty.nextCursor, fifty.items.at(-1)?.id)
+    const rest = await listSyncItems(f.deps, f.scope, run.id, fifty.nextCursor!, 100)
+    assert.equal(rest.items.length, 81)
+    assert.equal(rest.nextCursor, null)
+    assert.equal(new Set([...fifty.items, ...rest.items].map((item) => item.id)).size, 131)
+    assert.equal((await listSyncItems(f.deps, f.scope, run.id, undefined, 500)).items.length, 100)
+  }))
+
 dbTest('entitlement follows the selected team and denies members, other teams and paired agents', async () =>
   withSyncFixture(async (f) => {
     const settings = await syncSettings(f.deps, f.actor)
