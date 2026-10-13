@@ -555,7 +555,7 @@ A private mailbox's settings in one team do not overwrite another team's policy.
 
 ## Unattended mail outcomes and read disposition
 
-The existing PA mail event and Clients email responder flows own unattended mail processing.
+The existing private routed mail event and Clients email responder flows own unattended mail processing.
 Their durable delivery/conversation facts establish this scope; interactive requests and other
 trigger kinds continue to publish their normal replies. After a successful mail run, a structured
 model judgement chooses `notify` or `silent` from the standing instruction and completed outcome.
@@ -580,6 +580,12 @@ run: Send wakes the existing approval path; Edit opens the canonical Mail surfac
 closes the card without waking a model. An unattended compose card is the delivered answer,
 so completion adds no duplicate prose bubble; a later failed-tool notice still appears. Explicit interactive presentation
 continues to post immediately. No already-published record is deleted to manufacture silence.
+Crash-resumed mail runs restore those structural card/failure facts from their exact run-owned
+card and tool audit, checking the same agent, conversation and organisation before disposition.
+IMAP compose and send preserve `{folder, uidValidity, inReplyToUid}` from the actual read.
+Explicit non-INBOX UID replies require UIDVALIDITY; PEEK checks that epoch before fetching,
+and a changed epoch or missing referenced message refuses before SMTP. A folder-local UID is
+never interpreted as an INBOX UID. The canonical Mail doorway carries the structural folder.
 
 `mailbox_read` remains `BODY.PEEK`; agent inspection never changes a person's unread state.
 `mailbox_mark_read` is an independently granted connected-mail tool for an explicit standing

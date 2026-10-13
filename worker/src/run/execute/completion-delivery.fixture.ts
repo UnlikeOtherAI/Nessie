@@ -101,6 +101,7 @@ export const makeDeps = () => {
       ]
     },
     agent: { update: async () => ({}) },
+    agentCard: { findFirst: async () => null },
     agentTodo: { findFirst: async () => null },
     message: {
       create: async (args: MessageCreateArgs) => {
@@ -128,6 +129,7 @@ export const makeDeps = () => {
     runToolEffect: { deleteMany: async () => ({ count: 0 }) },
     task: { update: async () => ({}) },
     taskEvent: { create: async () => ({}) },
+    toolCall: { findFirst: async () => null },
   }
   const realtimeTransport = {
     publishSse: async (_threadId: string, event: string, data: Record<string, unknown>) => {

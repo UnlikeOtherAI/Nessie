@@ -253,6 +253,23 @@ test('mailbox_compose directly posts one canonical compose card and does not sen
   assert.equal((card as unknown as { title: string }).title, 'Compose email')
 })
 
+test('a non-INBOX compose keeps its exact folder and UID epoch in the canonical doorway and send reference', async () => {
+  const { cardCreates, context } = makeContext()
+  const result = await runMailboxComposeTool(context, {
+    connectionId: IDS.account, folder: 'Recruiting', inReplyToUid: 13, uidValidity: 7,
+    to: ['client@example.test'], subject: 'Re: Offer', text: 'Thanks.',
+  })
+  const output = JSON.parse(result.outputPreview)
+  assert.equal(output.mailPresentation.folder, 'Recruiting')
+  assert.equal(output.uidValidity, 7)
+  assert.equal(output.inReplyToUid, 13)
+  assert.equal(cardCreates[0]!.data.spec.actions.find(action => action.key === 'edit')?.href,
+    `/mail/mailbox/${IDS.account}/compose?folder=Recruiting`)
+  await assert.rejects(() => runMailboxComposeTool(context, {
+    connectionId: IDS.account, folder: 'Recruiting', inReplyToUid: 13,
+  }), /UIDVALIDITY/)
+})
+
 test('a Gmail draft doorway stamps its owner basis and never publishes draft copy', async () => {
   const { context, draftMessageUpdates, events, messageCreates } = makeContext()
   const draftId = '00000000-0000-4000-8000-000000000011'

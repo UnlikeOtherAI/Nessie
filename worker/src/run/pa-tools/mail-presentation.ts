@@ -118,6 +118,7 @@ export const runMailboxComposeTool = async (
   })
   context.consumedSources?.add(access.basis)
   const pointer = { accountId: access.accountId, mode: 'compose' as const, source: args.source,
+    ...(args.folder ? { folder: args.folder } : {}),
     ...(args.threadId ? { threadId: args.threadId } : {}) }
   const card = buildMailComposeCard(args, pointer)
   const posted = await runCardPostTool(context, { card, wait: false })
@@ -130,11 +131,13 @@ export const runMailboxComposeTool = async (
       mailPresentation: mailPresentationReference(pointer),
       ...(args.inReplyTo ? { inReplyTo: args.inReplyTo } : {}),
       ...(args.inReplyToUid ? { inReplyToUid: args.inReplyToUid } : {}),
+      ...(args.uidValidity ? { uidValidity: args.uidValidity } : {}),
       instruction: args.source === 'gmail'
         ? 'The compose card is posted. Only a Send response permits creating and sending this Gmail draft; '
           + 'use gmail_draft_create with this account and thread references, then gmail_draft_send through its approval gate. '
           + 'Edit means the person handles it in Mail. Cancel ends it. No extra chat message is needed.'
-        : 'The compose card is posted. Only a Send response permits mailbox_send with this account and reply UID '
+        : 'The compose card is posted. Only a Send response permits mailbox_send with this account, exact folder, '
+          + 'UIDVALIDITY and reply UID '
           + 'through its normal approval gate. Edit means the person handles it in Mail. Cancel ends it. '
           + 'No extra chat message is needed.',
     }),

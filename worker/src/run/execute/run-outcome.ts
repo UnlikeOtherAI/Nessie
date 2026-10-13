@@ -1,4 +1,4 @@
-import { judgeMailAutomationOutcome } from './mail-automation-outcome.js'
+import { judgeMailAutomationOutcome, restoreMailAutomationDeliveryState } from './mail-automation-outcome.js'
 import type { DeepWaterHandoffRunLocator, InvocationRecord } from '@nessie/runtime'
 import type { RunExecuteJobPayload } from '@nessie/schemas'
 import type { LoopResult } from '../agentic-loop.js'
@@ -241,6 +241,7 @@ export const handleRunLoopOutcome = async (
     return 'failed'
   }
 
+  await restoreMailAutomationDeliveryState(deps, context)
   const mailOutcome = context.mailAutomationNeedsAttention ? 'notify'
     : context.mailAutomation ? await judgeMailAutomationOutcome(input.inference.runUtility, {
     prompt: input.prompt, responseText, invocations: input.loopResult.invocations,
