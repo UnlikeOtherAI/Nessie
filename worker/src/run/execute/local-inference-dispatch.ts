@@ -1,21 +1,22 @@
+import { decodeReceipt } from './local-inference-dispatch-receipt.js'
+import { LocalInferenceDispatchError, localInferenceExpiryError } from './local-inference-dispatch-error.js'
+export { recoverCompletedLocalInferenceResult } from './local-inference-dispatch-receipt.js'
+export { LocalInferenceDispatchError, localInferenceExpiryError } from './local-inference-dispatch-error.js'
 import { createHash } from 'node:crypto'
 
 import {
   assertLocalInferenceSerializedSize,
   LOCAL_INFERENCE_MAX_REQUEST_BYTES,
-  LocalInferenceAttemptRequestSchema,
-  LocalInferenceResultSchema,
   type LocalInferenceAttemptRequest,
   type LocalInferenceReasoningEffort,
-  type AgentFailureNoticeKey,
 } from '@nessie/schemas'
 import {
-  inspectLocalInferenceAttemptLifecycle, lockLocalInferenceRun, notifyLocalInferenceAttempt, openLocalInferenceAttempt,
+  inspectLocalInferenceAttemptLifecycle, lockLocalInferenceRun, notifyLocalInferenceAttempt,
   sealLocalInferenceAttempt, type InferenceResult, type ToolSchemaDescriptor,
 } from '@nessie/runtime'
 
 import {
-  resolveLocalInferenceReceiptBinding, resolveRunLocalInferenceBinding, type RunLocalInferenceBinding,
+  resolveRunLocalInferenceBinding, type RunLocalInferenceBinding,
 } from './local-inference-binding.js'
 import { openProvenancedProviderInput, type ProviderInputFinalization } from './provenanced-provider-input.js'
 import { authorizeLocalInferenceRecipient } from './local-inference-recipient.js'
@@ -23,43 +24,6 @@ import { watchLocalInferenceAttempt, type LocalInferenceAttemptWatch } from './l
 import type { ExecutionDependencies, RunContext } from './types.js'
 import { RunDrainedError } from '../loop-resume.js'
 import { WorkIdleError } from '../work-idle.js'
-
-/** Closed host failures map to stable keys, never provider prose. */
-const HOST_FAILURE_NOTICES: Readonly<Record<string, { notice: AgentFailureNoticeKey; retryable: boolean }>> = {
-  endpoint_unavailable: { retryable: true, notice: 'local_endpoint_unavailable' },
-  endpoint_protocol_error: { retryable: false, notice: 'local_endpoint_protocol' },
-  endpoint_response_too_large: { retryable: false, notice: 'local_response_too_large' },
-  endpoint_model_changed: { retryable: false, notice: 'local_configuration' },
-  endpoint_configuration_missing: { retryable: false, notice: 'local_configuration' },
-  endpoint_configuration_invalid: { retryable: false, notice: 'local_configuration' },
-  endpoint_context_exceeds_served: { retryable: false, notice: 'local_configuration' },
-  model_missing: { retryable: false, notice: 'local_configuration' },
-  context_too_large: { retryable: false, notice: 'local_context_overflow' },
-  unsupported_capability: { retryable: false, notice: 'local_configuration' },
-  local_inference_delivery_failed: { retryable: true, notice: 'local_inference' },
-  local_inference_receipt_failed: { retryable: true, notice: 'local_inference' },
-  local_inference_host_failed: { retryable: true, notice: 'local_inference' },
-}
-
-/**
- * A local-lane failure the person can act on: `notice` is the stable key rendered
- * in the conversation, `retryable` whether another immediate attempt could
- * reasonably succeed (a server that was restarting) or only repeat the refusal.
- */
-export class LocalInferenceDispatchError extends Error {
-  override readonly name = 'LocalInferenceDispatchError'
-  readonly notice: AgentFailureNoticeKey
-  readonly retryable: boolean
-
-  constructor(message: string, options: {
-    notice?: AgentFailureNoticeKey; retryable?: boolean;
-  } = {}) {
-    super(message)
-    const known = HOST_FAILURE_NOTICES[message]
-    this.notice = options.notice ?? known?.notice ?? 'local_inference'
-    this.retryable = options.retryable ?? known?.retryable ?? false
-  }
-}
 
 /** How long a computer has to take a request up: past it nobody is there, which is not slowness. */
 export const LOCAL_PICKUP_DEADLINE_MS = 5 * 60_000
@@ -71,23 +35,6 @@ export const LOCAL_PICKUP_DEADLINE_MS = 5 * 60_000
  * itself, at pickup or at the idle limit (`WORK_IDLE_LIMIT_MS`).
  */
 export const LOCAL_ATTEMPT_BACKSTOP_MS = 24 * 60 * 60_000
-
-/** Capacity reservation is not acceptance; a delivery lease is not the model's deadline. */
-export const localInferenceExpiryError = (attempt: {
-  acceptedAt: Date | null; deadlineAt: Date; leaseExpiresAt: Date | null;
-  terminalAt: Date | null; failureReason: string | null;
-} | null): LocalInferenceDispatchError => {
-  // Older rows labelled both expiry causes deadline_exceeded. Their recorded
-  // terminal time still proves when only the delivery lease had expired.
-  const leaseExpired = attempt?.failureReason === 'lease_expired' || Boolean(attempt?.terminalAt
-    && attempt.leaseExpiresAt && attempt.leaseExpiresAt <= attempt.terminalAt
-    && attempt.terminalAt < attempt.deadlineAt)
-  const accepted = Boolean(attempt?.acceptedAt)
-  const notice: AgentFailureNoticeKey = leaseExpired
-    ? accepted ? 'local_connection_lost' : 'local_receipt_missing'
-    : accepted ? 'local_generation_deadline' : 'local_pickup_deadline'
-  return new LocalInferenceDispatchError('The local inference attempt timed out.', { notice })
-}
 
 const canonicalJson = (value: unknown): string => {
   if (value === null || typeof value !== 'object') return JSON.stringify(value)
@@ -143,67 +90,6 @@ export const localInferenceFrameEvent = (
     ...(reasoning ? { reasoning } : {}),
     ...(error ? { error } : {}),
   }
-}
-
-const decodeReceipt = (
-  keyRing: NonNullable<ExecutionDependencies['atRestEncryptionKeyRing']>,
-  binding: RunLocalInferenceBinding, invocationId: string, encryptedResult: Uint8Array,
-): InferenceResult => {
-  const result = LocalInferenceResultSchema.parse(openLocalInferenceAttempt(keyRing, encryptedResult))
-  if (result.remoteHost !== null || result.remoteModel !== null || result.modelDigest !== binding.manifestDigest) {
-    throw new LocalInferenceDispatchError('The local host reported an unpinned model.')
-  }
-  if (result.finishReason === 'error') throw new LocalInferenceDispatchError('The local inference host reported an error.')
-  return {
-    finishReason: result.finishReason,
-    invocations: [{
-      // The host's own model time; transport and queueing are the stage record's.
-      invocationId, latencyMs: result.generationMs ?? 0, model: binding.modelName, operationType: 'chat',
-      provider: 'openai-compatible', requestId: invocationId,
-      usage: {
-        ...(result.usage.inputTokens === null ? {} : { inputTokens: result.usage.inputTokens }),
-        ...(result.usage.outputTokens === null ? {} : { outputTokens: result.usage.outputTokens }),
-      },
-    }],
-    model: binding.modelName, outputText: result.content ?? '', provider: 'openai-compatible',
-    ...(result.reasoning ? { reasoningText: result.reasoning } : {}),
-    ...(result.responsesContinuation ? { responsesContinuation: result.responsesContinuation } : {}),
-    requestId: invocationId,
-    ...(result.generationMs === undefined ? {} : { metadata: { generationMs: result.generationMs } }),
-    toolCalls: result.toolCalls,
-  }
-}
-
-/** Recovery never creates a request, re-pins a host or relaxes recipient authority. */
-export const recoverCompletedLocalInferenceResult = async (input: {
-  binding: RunLocalInferenceBinding; deps: ExecutionDependencies; context: RunContext;
-}): Promise<InferenceResult | null> => {
-  const keyRing = input.deps.atRestEncryptionKeyRing
-  if (!keyRing) return null
-  const current = await resolveLocalInferenceReceiptBinding(input.deps, input.context)
-  if (current.kind !== 'local' || current.binding.bindingId !== input.binding.bindingId
-    || current.binding.hostId !== input.binding.hostId || current.binding.revision !== input.binding.revision
-    || current.binding.manifestDigest !== input.binding.manifestDigest
-    || current.binding.modelName !== input.binding.modelName || current.binding.numCtx !== input.binding.numCtx
-    || !await authorizeLocalInferenceRecipient(input.deps, input.context)) return null
-  const attempts = await input.deps.prisma.localInferenceAttempt.findMany({
-    where: { runId: input.context.run.id }, orderBy: [{ createdAt: 'asc' }, { id: 'asc' }], take: 33,
-  })
-  if (attempts.length === 0 || attempts.length > 32) return null
-  let final: InferenceResult | null = null
-  for (const attempt of attempts) {
-    if (final || attempt.state !== 'completed' || !attempt.encryptedRequest || !attempt.encryptedResult) return null
-    const request = LocalInferenceAttemptRequestSchema.parse(openLocalInferenceAttempt(
-      keyRing, attempt.encryptedRequest,
-    ))
-    if (request.runId !== input.context.run.id || request.bindingId !== input.binding.bindingId
-      || request.hostId !== input.binding.hostId || request.hostEpoch !== input.binding.hostEpoch
-      || request.bindingRevision !== input.binding.revision || request.modelDigest !== input.binding.manifestDigest
-      || request.modelName !== input.binding.modelName || request.numCtx !== input.binding.numCtx) return null
-    const result = decodeReceipt(keyRing, input.binding, attempt.invocationId, attempt.encryptedResult)
-    if (result.toolCalls.length === 0) final = result
-  }
-  return final
 }
 
 /**

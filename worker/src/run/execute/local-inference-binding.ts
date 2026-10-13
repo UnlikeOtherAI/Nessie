@@ -1,9 +1,6 @@
+import { publishPersonalInferenceRunSource } from '@nessie/db'
+import { localInferenceScopePolicyRefusal } from './local-inference-scope-policy.js'
 import { resolvePersonalInferenceBinding } from './personal-inference-binding.js'
-import {
-  LOCAL_INFERENCE_ENABLED_SETTING_KEY,
-  resolveLiveEntitlementDecision,
-  resolveScopedSetting,
-} from '@nessie/runtime'
 import { isExecutorLocalWeightsSource, ObservedLocalModelSchema,
   type PersonalInferenceRunSnapshot } from '@nessie/schemas'
 import { Prisma, type PrismaClient } from '@prisma/client'
@@ -143,33 +140,10 @@ const resolveLocalInferenceBinding = async (
       reason: 'The selected local model is no longer available',
     }
   }
-  const [policy, entitlement, version] = await Promise.all([
-    resolveScopedSetting<boolean>(deps.prisma, {
-      organizationId: context.channel.organizationId,
-      // A built-in has no team of its own; its person's setting is read in the run's team.
-      ...(context.agent.systemManaged && context.channel.owningTeamId
-        ? { teamId: context.channel.owningTeamId } : {}),
-      userId: ownerUserId,
-    }, LOCAL_INFERENCE_ENABLED_SETTING_KEY),
-    resolveLiveEntitlementDecision(deps.prisma, {
-      allowStoredIdentity: true,
-      organizationId: context.channel.organizationId,
-      userId: ownerUserId,
-    }),
-    deps.prisma.localInferencePolicyVersion.findUnique({
-      where: { organizationId: context.channel.organizationId },
-      select: { version: true },
-    }),
-  ])
-  if (entitlement.status === 'unavailable') {
-    return { kind: 'unavailable', reason: 'Local access cannot be verified right now' }
-  }
-  if (entitlement.status === 'denied' || policy.value !== true) {
-    return { kind: 'unavailable', reason: 'Local models are no longer enabled for this work' }
-  }
-  if ((version?.version ?? 0) !== binding.policyVersion) {
-    return { kind: 'unavailable', reason: 'Local model policy changed; select the model again' }
-  }
+  const policyRefusal = await localInferenceScopePolicyRefusal(deps, context, {
+    ownerUserId, policyVersion: binding.policyVersion,
+  })
+  if (policyRefusal) return policyRefusal
   return {
     binding: {
       bindingId: binding.id,
@@ -203,9 +177,15 @@ export const resolveLocalInferenceReceiptBinding = (
  * do not inherit a binding merely because one parent run happened to use it.
  */
 export const persistRunLocalInferenceBinding = async (
-  prisma: Pick<PrismaClient, 'run'>,
+  prisma: Pick<PrismaClient, 'run' | '$executeRaw'>,
   input: { binding: RunLocalInferenceBinding; runId: string },
 ): Promise<void> => {
+  if (input.binding.personalInference) {
+    if (!await publishPersonalInferenceRunSource(prisma, input.runId, input.binding.personalInference)) {
+      throw new Error('Personal inference run source changed or an opposite route already claimed it.')
+    }
+    return
+  }
   const existingOrExactPin = {
     OR: [
       {
@@ -225,14 +205,8 @@ export const persistRunLocalInferenceBinding = async (
     ],
   }
   const updated = await prisma.run.updateMany({
-    where: { id: input.runId, ...existingOrExactPin,
-      ...(input.binding.personalInference ? { AND: [{ OR: [
-        { personalInferenceSnapshot: { equals: Prisma.DbNull } },
-        { personalInferenceSnapshot: { equals: input.binding.personalInference } },
-      ] }] } : {}),
-    },
+    where: { id: input.runId, personalInferenceSnapshot: { equals: Prisma.DbNull }, ...existingOrExactPin },
     data: {
-      ...(input.binding.personalInference ? { personalInferenceSnapshot: input.binding.personalInference } : {}),
       localInferenceBindingId: input.binding.bindingId,
       localInferenceBindingRevision: input.binding.revision,
       localInferenceHostEpoch: input.binding.hostEpoch,

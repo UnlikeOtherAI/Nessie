@@ -13,7 +13,7 @@ row needs focused deployment-client spies or signed transport evidence.
 | Root admission | Unbounded ordinary output reservation; persist original root invocation before dispatch | Pending |
 | Receipt result/termination | Original signed attempt scope only; no epoch readmission/provider replay | Runtime auth and settlement pending |
 | Stop/Pause/interruption | Accepted provider request retains unknown; terminal usage settles original reservation only | Pending |
-| Billing/invocation attribution | Structural personal_plan, zero Nessie fee; no ledger/subscription fallback | Pending |
+| Billing/invocation attribution | Structural personal_plan, zero Nessie fee; no ledger/subscription fallback | Dedicated enum/run attribution and pricing/provider spy fixture implemented; late receipt sink pending |
 | Conversation title | Omit optional deployment call before loading/sending private input | Pending |
 | One-on-one turn judge | Preserve structural reply/card routing; omit optional judge before window loading | Pending |
 | Memory extraction/capture/search | Inherit admitted source or omit optional calls before private inputs; essential capabilities refuse actionably | Pending |

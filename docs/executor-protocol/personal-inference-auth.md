@@ -226,6 +226,9 @@ admission lock, then reconciles dead generation claims before considering live
 writers. An accumulated historical file count does not disable recovery. Unknown
 or foreign shapes remain fenced; the recovery fixture covers 300 abandoned
 metadata drafts without manual deletion.
+
+## Immutable run admission
+
 Run admission reads `personalInferenceSnapshot` before mutable provider routing.
 It rechecks the actual private agent or supported builtin overlay, current
 resource generation, retained principal, live membership and factual OpenAI
@@ -242,6 +245,18 @@ The delegated snapshot fingerprint uses the existing canonical tagged form
 `sha256:<64 lowercase hex characters>`, matching the challenge and retained
 companion key. No representation conversion silently changes receipt authority.
 
+
+`InferenceBillingSource.personal_plan` is structural and distinct from
+`local_device` and server subscriptions. Metering takes it only from the durable
+personal run snapshot. The token writer makes no price/provider catalogue lookup,
+drops reported monetary costs and records zero Nessie inference fee with the
+exact source tuple and custodian. A personal invocation without that funding pin
+is refused rather than priced. Existing organization-cost queries include only
+Ledger funding. Root-budget transaction exports reuse the ordinary allowance
+implementation so executor attempt publication can share the reservation commit;
+receipt-only settlement has a separate transaction entry point with no admission.
+
+## Original-attempt receipt authority
 
 Receipt projection accepts only result/termination bodies for an originally
 accepted attempt owned by the retained companion key. It independently reads the
@@ -265,3 +280,21 @@ fingerprint and parent epoch across its independent fresh read. A reconnect or
 reattest between those reads cannot replace the envelope's epoch with a newer
 one for the same person. Historical receipt authentication keeps its original
 immutable attempt epoch and does not use this live-work projection.
+
+## Source claim and policy fencing
+
+Source publication and every execution claim serialize on the same locked Run
+row. Initial personal publication requires `pending`, no executor token and no
+opposite source; a repeated publication must match the full immutable snapshot
+and transport pins. A personal claim requires that exact snapshot in the SQL
+compare-and-set; every nonpersonal claim requires SQL NULL. A stale Ledger
+resolver therefore cannot claim after personal publication, and personal
+publication cannot rewrite a route already claimed by Ledger. Database races
+hold the actual row lock and prove the competing operation waits before release.
+
+The personal resolver shares the existing selected-team executor-inference
+setting, fresh entitlement and binding policy-version reader with local weights.
+Disabling or revoking policy remains effective after Save. Same-principal PA
+and Designer helper admission resolves the owner's private overlay before
+comparing the inherited binding; it never compares a global definition's empty
+binding with the private choice.
