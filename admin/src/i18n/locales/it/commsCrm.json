@@ -106,7 +106,7 @@
     "openConversations": "{{count}} conversazioni aperte",
     "chips": {
       "team": "Team {{name}}",
-      "stage": "Fase: {{name}}",
+      "stage": "Fase del ciclo di vita: {{name}}",
       "endpoint": "Raggiunto tramite {{name}}",
       "unknownAccount": "un account che non vedi"
     },
@@ -819,5 +819,37 @@
     },
     "searchLocations": "Cerca sedi",
     "tableLabel": "Record"
+  },
+  "lifecycle": {
+    "label": "Fase del ciclo di vita",
+    "all": "Tutte le fasi del ciclo di vita",
+    "edit": "Modifica le fasi del ciclo di vita",
+    "editOption": "Modifica queste fasi del ciclo di vita",
+    "name": "Nome della fase",
+    "newName": "Nuova fase",
+    "iconFor": "Cambia icona di {{name}}",
+    "chooseIcon": "Scegli un’icona",
+    "remove": "Rimuovi {{name}}",
+    "help": "Tocca un nome per modificarlo o la sua icona per cambiare il simbolo. Le fasi rimosse restano nei record storici.",
+    "invalid": "Mantieni almeno una fase con nome. Puoi avere fino a 30 fasi.",
+    "add": "Aggiungi fase",
+    "icons": {
+      "signpost": "Segnavia predefinito",
+      "flag": "Bandiera",
+      "star": "Stella",
+      "user": "Persona",
+      "users": "Persone",
+      "handshake": "Stretta di mano",
+      "heart": "Cuore",
+      "check": "Spunta",
+      "circle-check": "Cerchio con spunta",
+      "bolt": "Fulmine",
+      "seedling": "Germoglio",
+      "trophy": "Trofeo",
+      "briefcase": "Valigetta",
+      "clock": "Orologio",
+      "archive": "Archivio",
+      "tag": "Etichetta"
+    }
   }
 }

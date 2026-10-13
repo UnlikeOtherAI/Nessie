@@ -181,3 +181,29 @@ JSON schema. Generic object definition retains native confirmation.
 Completed object definitions, model setup/mapping and relationship writes emit
 structural audit events without record values. Repeatable provider, PostgreSQL
 and browser coverage is in [the testing guide](../testing/clients-crm-records.md).
+
+## Lifecycle stages
+
+Contacts' Lifecycle stage dropdown filters the list and offers **Edit those
+lifecycle stages** to team CRM administrators. The same control is used for a
+record's lifecycle field. The shared dialog lists the live stages; pressing a
+name starts inline text editing, pressing its mark opens the Font Awesome
+icon choices (the existing signpost remains the default), and the colour
+control updates its colour. Save applies the draft; Cancel discards it.
+Creating a record keeps schema administration on the directory's dropdown.
+
+Stage keys stay stable through renames. Removing an option archives it in
+DeepCRM or hides it in HubSpot; existing record values remain intact. Other
+provider option metadata and previously archived options are preserved.
+At least one stage remains and the lifecycle reader supports at most 30.
+Names and record assignments live only in the CRM. Nessie's existing
+`profileModel.optionStyles` stores only product presentation keyed by object,
+field and option, with validated icon identifiers and hexadecimal colours.
+These styles reach the sidebar and Inbox pills through the lifecycle read;
+completed saves advance the authority revision across replicas and invalidate
+CRM, Contacts, lifecycle, conversation and stage-count reads in the browser.
+The normal team schema-administration and revision gates also cover this editor.
+
+Contacts → Records owns its lifecycle children directly, has the shared row's
+right-hand disclosure and starts collapsed. Its expansion choice is retained
+across reloads in the Records cookie. There is no nested Lifecycle subsection.

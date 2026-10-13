@@ -1,3 +1,5 @@
+import { LifecycleStageSelect } from '../../components/features/comms/crm-records/LifecycleStageSelect'
+import { useCrmRecordSchema } from '../../facades/comms-crm/records'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useSearchParams } from 'react-router-dom'
@@ -61,6 +63,9 @@ export const CommsContactsPage = () => {
   // does not count.
   const activeTeamId = me?.context.teamId ?? ''
   const activeTeam = authorities.data?.teams.find((team) => team.id === activeTeamId)
+  const activeAuthority = authorities.data?.authorities.find((row) => row.teamId === activeTeamId)
+  const lifecycleSchema = useCrmRecordSchema(view === 'all' && activeAuthority
+    ? { kind: 'contacts', provider: activeAuthority.provider, teamId: activeTeamId } : null)
   const hasCrm = recordTeams.some((team) => team.id === activeTeamId)
   const canConfigureActive = activeTeam?.canConfigure ?? false
   const [creating, setCreating] = useState(false)
@@ -83,7 +88,7 @@ export const CommsContactsPage = () => {
   const endpointId = view === 'all' ? (params.get('endpoint') ?? '') : ''
   const q = params.get('q') ?? ''
   const sort = params.get('sort') === 'name' ? 'name' : 'lastSeen'
-  const lifecycle = useCommsOverviewLifecycle(teamId, Boolean(stage))
+  const lifecycle = useCommsOverviewLifecycle(teamId || activeTeamId, view === 'all')
   const stages = lifecycle.data?.state === 'ready' ? lifecycle.data : null
   // A stage belongs to one team's CRM: the named team, else the one the read answered for.
   const stageTeam = teamId || stages?.teamId || ''
@@ -126,14 +131,6 @@ export const CommsContactsPage = () => {
     chips.push({
       key: 'team',
       label: t('contacts.chips.team', { name: teams.find((team) => team.id === teamId)?.name ?? '' }),
-    })
-  }
-  if (stage) {
-    chips.push({
-      key: 'stage',
-      label: t('contacts.chips.stage', {
-        name: stages?.stages.find((row) => row.key === stage)?.label ?? stage,
-      }),
     })
   }
   if (endpointId) {
@@ -220,6 +217,10 @@ export const CommsContactsPage = () => {
               ))}
             </Select>
           ) : null}
+          {view === 'all' && stages ? <LifecycleStageSelect emptyLabel={t('lifecycle.all')} options={stages.stages.map((row) => ({
+            ...row, value: row.key,
+          }))} onChange={(value) => update({ stage: value || null, team: stages.teamId })}
+            schema={lifecycleSchema.data?.teamId === stages.teamId ? lifecycleSchema.data : undefined} value={stage} /> : null}
           {view === 'all' && !stage ? (
             <Select
               aria-label={t('contacts.sort.label')}

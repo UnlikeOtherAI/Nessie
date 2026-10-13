@@ -312,7 +312,9 @@
     "stageCount_other": "{{count}} clients à cette étape",
     "stageCount": "{{count}} clients à cette étape",
     "expand": "Développer {{name}}",
-    "collapse": "Réduire {{name}}"
+    "collapse": "Réduire {{name}}",
+    "expandRecords": "Développer les enregistrements",
+    "collapseRecords": "Réduire les enregistrements"
   },
   "chips": {
     "label": "Filtres actifs",
@@ -326,7 +328,7 @@
     "search": "Recherche : {{query}}",
     "contact": "Contact : {{name}}",
     "contactUnknown": "Un contact",
-    "stage": "Étape : {{name}}",
+    "stage": "Étape du cycle de vie: {{name}}",
     "stageUnknown": "Une étape"
   },
   "dashboard": {

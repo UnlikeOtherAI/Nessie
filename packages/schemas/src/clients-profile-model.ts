@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { CrmOptionStyleSchema } from './crm-option-style.js'
 
 export const ClientProfileRoleSchema = z.enum([
   'person',
@@ -46,6 +47,9 @@ export const ClientProfileMappingSchema = z
     version: z.literal(1),
     objects: z.record(ClientProfileRoleSchema, z.string().min(1).max(200)),
     relations: z.record(ClientRelationRoleSchema, z.array(z.string().min(1).max(200)).min(1).max(20)),
+    optionStyles: z.array(CrmOptionStyleSchema.extend({
+      objectId: z.string(), objectType: z.string(), fieldKey: z.string(), optionKey: z.string(),
+    })).max(1000).optional(),
     presentations: z
       .array(
         z.object({

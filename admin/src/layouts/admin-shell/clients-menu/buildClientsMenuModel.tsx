@@ -1,10 +1,11 @@
+import { LifecycleStageMark } from '../../../components/features/comms/LifecycleStageMark'
+import type { CommsLifecycleStage } from '@nessie/schemas'
 import type { CommsContactCounts, CommsEndpoint, ConnectedMailAccountRecord } from '@nessie/schemas'
 import type { TFunction } from 'i18next'
 
 import { CommsProviderMark } from '../../../components/features/comms/CommsProviderMark'
 import { commsInboxPath, type CommsInboxCriteria } from '../../../components/features/comms/inbox-criteria'
 import { MailProviderMark } from '../../../components/features/mailbox/MailProviderMark'
-import { lifecycleStageTone } from '../../../components/features/comms/lifecycle-stage'
 import { Icon, type IconName } from '../../../components/primitives/icons'
 import {
   groupExpansionId,
@@ -39,7 +40,7 @@ export const CONTACTS_EXPANSION_ID = groupExpansionId('contacts')
 
 /** Businesses' section id, likewise. */
 export const BUSINESSES_EXPANSION_ID = groupExpansionId('businesses')
-export const LIFECYCLE_EXPANSION_ID = 'lifecycle'
+export const RECORDS_EXPANSION_ID = 'records'
 
 /** Mailboxes' section id, likewise. */
 export const MAILBOXES_EXPANSION_ID = groupExpansionId('mailboxes')
@@ -56,7 +57,7 @@ export type ClientsMenuMailbox = Pick<ConnectedMailAccountRecord, 'address' | 'i
 
 /** One team's lifecycle stages, in its CRM's order, with the customers in each. */
 export type ClientsMenuLifecycle = {
-  stages: ReadonlyArray<{ count: number; key: string; label: string }>
+  stages: ReadonlyArray<{ count: number } & CommsLifecycleStage>
   teamId: string
 }
 
@@ -65,15 +66,10 @@ export type ClientsMenuLifecycle = {
  * with the open conversations in it once that read has landed.
  */
 export type ClientsMenuInboxStages = {
-  stages: ReadonlyArray<{ count?: number | undefined; key: string; label: string }>
+  stages: ReadonlyArray<{ count?: number | undefined } & CommsLifecycleStage>
 }
 
-/** A stage's mark, in its stage's tone, wherever the menu lists stages. */
-const stageMark = (key: string) => (
-  <span className="clients-lifecycle-icon" data-stage-tone={lifecycleStageTone(key)}>
-    <Icon name="lifecycleStage" />
-  </span>
-)
+const stageMark = (stage: CommsLifecycleStage) => <LifecycleStageMark stage={stage} />
 
 export type ClientsMenuInput = {
   /** The accounts the reader may read, each a queue of its own. */
@@ -174,7 +170,7 @@ export const buildClientsMenuModel = ({
     ? [
         { id: 'inbox-lifecycle', kind: 'heading' as const, label: t.comms('navigation.lifecycle') },
         ...inboxStages.stages.map((stage) =>
-          queue(`inbox-stage:${stage.key}`, stage.label, stageMark(stage.key), { stage: stage.key, view: 'all' },
+          queue(`inbox-stage:${stage.key}`, stage.label, stageMark(stage), { stage: stage.key, view: 'all' },
             stage.count),
         ),
       ]
@@ -272,31 +268,17 @@ export const buildClientsMenuModel = ({
       { view: 'all' },
       { label: t.comms('menu.contactCount', { count: everyone }), value: everyone },
     ),
-    contacts('contacts:records', t.comms('navigation.crmRecords'), 'contacts', { view: 'records' }),
-    ...(lifecycle && lifecycle.stages.length > 0
-      ? [
-          {
-            id: LIFECYCLE_EXPANSION_ID,
-            kind: 'fold' as const,
-            indentChildren: true,
-            label: t.comms('navigation.lifecycle'),
-            startsOpen: true,
-            children: {
-              status: 'ready' as const,
-              items: lifecycle.stages.map((stage) => ({
-                ...contacts(
-                  `stage:${stage.key}`,
-                  stage.label,
-                  'lifecycleStage',
-                  { stage: stage.key, team: lifecycle.teamId, view: 'all' },
-                  { label: t.comms('menu.stageCount', { count: stage.count }), value: stage.count },
-                ),
-                leading: stageMark(stage.key),
-              })),
-            },
-          },
-        ]
-      : []),
+    {
+      ...contacts('contacts:records', t.comms('navigation.crmRecords'), 'contacts', { view: 'records' }),
+      expansion: { id: RECORDS_EXPANSION_ID, mode: 'toggle', startsExpanded: false,
+        labels: { expand: t.comms('menu.expandRecords'), collapse: t.comms('menu.collapseRecords') } },
+      children: { status: 'ready', items: (lifecycle?.stages ?? []).map((stage) => ({
+        ...contacts(`stage:${stage.key}`, stage.label, 'lifecycleStage',
+          { stage: stage.key, team: lifecycle!.teamId, view: 'all' },
+          { label: t.comms('menu.stageCount', { count: stage.count }), value: stage.count }),
+        leading: stageMark(stage),
+      })) },
+    },
     // News, not furniture: the row stands while there is a suggestion to
     // answer, and its count is the reason to open it.
     ...(suggested > 0

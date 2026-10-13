@@ -9,7 +9,7 @@ import type {
   AuditAction,
   ClientProfileRole,
 } from '@nessie/schemas'
-import { ClientRecordReferenceSchema, CrmFieldDefinitionSchema, TeamIdSchema } from '@nessie/schemas'
+import { ClientRecordReferenceSchema, CrmFieldDefinitionSchema, TeamIdSchema, isLifecycleField } from '@nessie/schemas'
 import { z } from 'zod'
 import { emitAuditEvent } from '../../audit.js'
 import { canConfigureTeamCrm } from '../../deepcrm-readiness.js'
@@ -91,17 +91,20 @@ export const createCrmRecordService = (deps: {
       secretResolver: deps.secretResolver,
       deepCrm: deps.deepCrm,
     })
-  const schemaFor = async (
-    actor: AuthorizedActionContext,
-    scope: CrmScope,
-    authority: CommsCrmAuthority,
-  ) => ({
-    ...(await (await providerFor(actor, scope, authority)).schema()),
-    ...scope,
-    authorityId: authority.id,
-    authorityVersion: authority.updatedAt.toISOString(),
-    canConfigure: canConfigureTeamCrm(actor, authority.externalTeamId),
-  })
+  const schemaFor = async (actor: AuthorizedActionContext, scope: CrmScope, authority: CommsCrmAuthority) => {
+    const schema = await (await providerFor(actor, scope, authority)).schema()
+    const styles = readProfileMapping(authority)?.optionStyles ?? []
+    return {
+      ...schema, ...scope, authorityId: authority.id,
+      authorityVersion: authority.updatedAt.toISOString(),
+      canConfigure: canConfigureTeamCrm(actor, authority.externalTeamId),
+      fields: schema.fields.map((field) => ({ ...field, options: field.options.map((option) => {
+        const style = styles.find((item) => item.objectId === schema.objectId
+          && item.fieldKey === field.key && item.optionKey === option.value)
+        return { ...option, ...(style?.icon ? { icon: style.icon } : {}), ...(style?.color ? { color: style.color } : {}) }
+      }) })),
+    }
+  }
   const finish = async (
     actor: AuthorizedActionContext,
     scope: CrmScope,
@@ -137,6 +140,20 @@ export const createCrmRecordService = (deps: {
       return { state: 'confirmation', message: result.message, continuation }
     }
     if (result.state === 'done') {
+      if (input.canonicalField) {
+        const schema = await (await providerFor(actor, scope, authority)).schema()
+        const mapping = readProfileMapping(authority) ?? { version: 1 as const, objects: {}, relations: {}, presentations: [] }
+        mapping.optionStyles = [
+          ...(mapping.optionStyles ?? []).filter((item) =>
+            item.objectId !== schema.objectId || item.fieldKey !== input.canonicalField!.key),
+          ...input.canonicalField.options.filter((option) => option.icon || option.color).map((option) => ({
+            objectId: schema.objectId, objectType: schema.objectType, fieldKey: input.canonicalField!.key,
+            optionKey: option.value, ...(option.icon ? { icon: option.icon } : {}), ...(option.color ? { color: option.color } : {}),
+          })),
+        ]
+        await deps.prisma.commsCrmAuthority.update({ where: { id: authority.id },
+          data: { profileModel: mapping as import('@prisma/client').Prisma.InputJsonValue } })
+      }
       // Every replica's contact summary cache keys include this revision.
       await deps.prisma.commsCrmAuthority.update({
         where: { id: authority.id },
@@ -294,7 +311,9 @@ export const createCrmRecordService = (deps: {
             }
             result = await provider.defineField(input.field)
           } else {
-            if (!existing?.custom || !existing.archivable)
+            const lifecycleEdit = input.operation === 'edit' && existing?.type === 'select'
+              && isLifecycleField(fieldKey) && existing.config?.optionsEditable !== false
+            if (!existing || (!lifecycleEdit && (!existing.custom || !existing.archivable)))
               throw new CrmRecordError(403, 'CRM_FIELD_PROTECTED')
             if (input.operation === 'edit') {
               if (input.field.type !== existing.type || input.field.multiple !== existing.multiple) {
@@ -302,7 +321,8 @@ export const createCrmRecordService = (deps: {
               }
               result = await provider.updateField(
                 input.field,
-                JSON.stringify(input.field.options) !== JSON.stringify(existing.options),
+                JSON.stringify(input.field.options.map(({ value, label }) => ({ value, label })))
+                  !== JSON.stringify(existing.options.map(({ value, label }) => ({ value, label }))),
               )
             } else result = await provider.archiveField(fieldKey)
           }

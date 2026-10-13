@@ -107,7 +107,7 @@ export const createHubSpotRecordProvider = (input: {
           property.hubspotDefined !== true &&
           property.modificationMetadata?.readOnlyDefinition !== true &&
           !PROTECTED.includes(property.name),
-        config: {},
+        config: { optionsEditable: property.modificationMetadata?.readOnlyDefinition !== true },
         options: property.options
           .filter((option) => !option.hidden)
           .map((option) => ({ value: option.value, label: option.label })),
@@ -351,12 +351,12 @@ export const createHubSpotRecordProvider = (input: {
         const options = property.options.map((option) => ({
           ...option,
           label: field.options.find((item) => item.value === option.value)?.label ?? option.label,
-          hidden: option.hidden === true,
+          hidden: option.hidden === true || !field.options.some((item) => item.value === option.value),
         }))
         shape.options = [
           ...options,
           ...field.options
-            .map((option, index) => ({ ...option, displayOrder: index, hidden: false }))
+            .map((option, index) => ({ value: option.value, label: option.label, displayOrder: index, hidden: false }))
             .filter((option) => !options.some((item) => item.value === option.value)),
         ]
       }

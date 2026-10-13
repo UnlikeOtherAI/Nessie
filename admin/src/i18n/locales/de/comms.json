@@ -312,7 +312,9 @@
     "stageCount_other": "{{count}} Kunden in dieser Phase",
     "stageCount": "{{count}} Kunden in dieser Phase",
     "expand": "{{name}} ausklappen",
-    "collapse": "{{name}} einklappen"
+    "collapse": "{{name}} einklappen",
+    "expandRecords": "Datensätze aufklappen",
+    "collapseRecords": "Datensätze zuklappen"
   },
   "chips": {
     "label": "Aktive Filter",
@@ -326,7 +328,7 @@
     "search": "Suche: {{query}}",
     "contact": "Kontakt: {{name}}",
     "contactUnknown": "Ein Kontakt",
-    "stage": "Phase: {{name}}",
+    "stage": "Lebenszyklusphase: {{name}}",
     "stageUnknown": "Eine Phase"
   },
   "dashboard": {

@@ -106,7 +106,7 @@
     "openConversations": "{{count}} conversations ouvertes",
     "chips": {
       "team": "Équipe {{name}}",
-      "stage": "Étape : {{name}}",
+      "stage": "Étape du cycle de vie: {{name}}",
       "endpoint": "Joint via {{name}}",
       "unknownAccount": "un compte que vous ne voyez pas"
     },
@@ -819,5 +819,37 @@
     },
     "searchLocations": "Rechercher des lieux",
     "tableLabel": "Enregistrements"
+  },
+  "lifecycle": {
+    "label": "Étape du cycle de vie",
+    "all": "Toutes les étapes du cycle de vie",
+    "edit": "Modifier les étapes du cycle de vie",
+    "editOption": "Modifier ces étapes du cycle de vie",
+    "name": "Nom de l’étape",
+    "newName": "Nouvelle étape",
+    "iconFor": "Changer l’icône de {{name}}",
+    "chooseIcon": "Choisir une icône",
+    "remove": "Supprimer {{name}}",
+    "help": "Touchez un nom pour le modifier ou son icône pour changer le symbole. Les étapes supprimées restent dans les anciens enregistrements.",
+    "invalid": "Conservez au moins une étape nommée. Vous pouvez avoir jusqu’à 30 étapes.",
+    "add": "Ajouter une étape",
+    "icons": {
+      "signpost": "Panneau par défaut",
+      "flag": "Drapeau",
+      "star": "Étoile",
+      "user": "Personne",
+      "users": "Personnes",
+      "handshake": "Poignée de main",
+      "heart": "Cœur",
+      "check": "Coche",
+      "circle-check": "Cercle coché",
+      "bolt": "Éclair",
+      "seedling": "Jeune pousse",
+      "trophy": "Trophée",
+      "briefcase": "Mallette",
+      "clock": "Horloge",
+      "archive": "Archive",
+      "tag": "Étiquette"
+    }
   }
 }
