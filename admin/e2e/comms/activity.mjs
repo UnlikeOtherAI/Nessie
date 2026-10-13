@@ -62,7 +62,7 @@ const run = async () => {
       })
       try {
         await h.goto(`/comms/conversations/${metaIds.dana}`)
-        await h.page.getByRole('link', { name: 'Open agent activity', exact: true }).click()
+        await h.page.getByRole('link', { name: 'Agent activity', exact: true }).click()
         await h.page.getByText(message.content, { exact: true }).waitFor()
         assert(h.page.url().includes(`/threads/${conversation.id}`), 'activity did not open its conversation')
         assert(await h.page.getByRole('button', { name: 'Join', exact: true }).count() === 0, 'activity requires Join')
