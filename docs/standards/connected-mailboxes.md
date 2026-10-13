@@ -529,7 +529,8 @@ Approval and automatic continuations retain the exact durable trigger/delivery i
 mail eligibility and live private-owner/team admission are rechecked on the continued run.
 Unattended text is withheld from streaming until disposition. `mail_present` holds its authorized,
 content-free Mail doorway in the run instead of publishing an early “Open mail” card; a notify
-completion carries it on the single final message. Gmail drafts similarly defer the doorway;
+completion carries it on the single final message. Its typed deferred output contains only
+`delivery: "deferred"` and `reviewUrl`, without a fabricated message reference. Gmail drafts similarly defer the doorway;
 a prepared draft or an actual decision card requires attention. `mailbox_compose` posts the shared
 compose/reply card directly for mailbox or Gmail, with Send, Edit and Cancel. It uses no waiting
 run: Send wakes the existing approval path; Edit opens the canonical Mail surface and Cancel
