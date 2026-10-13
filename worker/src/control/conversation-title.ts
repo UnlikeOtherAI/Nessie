@@ -62,6 +62,7 @@ export const executeConversationTitleJob = async (
   deps: ConversationTitleDeps,
   payload: ConversationTitleJobPayload,
 ): Promise<void> => {
+  if (payload.sourceAtSend !== 'deployment') return
   if (!deps.modelClient) return
   if (deps.ledgerSigningConfigured && !payload.origin) return
 
@@ -73,14 +74,15 @@ export const executeConversationTitleJob = async (
     },
     select: {
       agent: { select: { id: true, localInferenceBindingId: true, provider: true, systemManaged: true } },
-      title: true,
+      title: true, startedByUserId: true,
       channel: { select: { id: true, projectId: true, teamId: true, project: { select: { teamId: true } } } },
     },
   })
   // Renamed, or already given its short name by an earlier attempt.
   if (!thread?.agent || thread.title !== payload.interimTitle) return
   if (await agentAnswersOnLocalModel(deps.prisma, {
-    agent: thread.agent, organizationId: payload.organizationId, readerUserId: payload.origin?.userId ?? null,
+    agent: thread.agent, organizationId: payload.organizationId,
+    readerUserId: payload.requestingUserId ?? payload.origin?.userId ?? thread.startedByUserId ?? null,
   })) return
 
   // Captured personal work remains a cloud/funding boundary even after its mutable agent choice changes.

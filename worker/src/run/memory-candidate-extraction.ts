@@ -1,5 +1,5 @@
 import { loadConfig } from '@nessie/config'
-import type { PrismaClient } from '@prisma/client'
+import { Prisma, type PrismaClient } from '@prisma/client'
 import type {
   ConsolidationCandidateExtractor,
   ConsolidationExtractionInput,
@@ -158,6 +158,10 @@ export const createMemoryCandidateExtractor = (
   deps: ExtractionDeps,
   input: { origin: MemoryConsolidationInferenceOrigin; sourceRunId: string },
 ): ConsolidationCandidateExtractor => async (extraction) => {
+  const capturedPersonalHistory = await deps.prisma.run.findFirst({ where: { threadId: input.origin.threadId,
+    thread: { channel: { organizationId: input.origin.organizationId } },
+    personalInferenceSnapshot: { not: Prisma.DbNull } }, select: { personalInferenceSnapshot: true } })
+  if (capturedPersonalHistory) return { candidates: [] }
   const sourceRun = await deps.prisma.run.findFirst({ where: { id: input.sourceRunId,
     thread: { channel: { organizationId: input.origin.organizationId } } },
     select: { personalInferenceSnapshot: true } })

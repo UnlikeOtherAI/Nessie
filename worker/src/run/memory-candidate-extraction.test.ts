@@ -56,7 +56,8 @@ test('utility extraction is bounded, attributed, and metered before JSON is pars
   const order: string[] = []
   let signed = false
   let inferenceInput: Parameters<typeof runInferenceGraph>[1] | undefined
-  const prisma = { run: { findFirst: async () => ({ personalInferenceSnapshot: null }) } } as unknown as PrismaClient
+  const prisma = { run: { findFirst: async ({ where }: { where: { id?: string } }) =>
+      where.id ? { personalInferenceSnapshot: null } : null } } as unknown as PrismaClient
   const extractor = createMemoryCandidateExtractor({
     ledgerIdentity: {
       requestHeaders: async (attribution) => {
@@ -124,7 +125,8 @@ test('memory routing reads source before optional deployment inference and never
   let utilityProvider: string | null | undefined
   let inferenceInput: Parameters<typeof runInferenceGraph>[1] | undefined
   let sourcePinAccesses = 0
-  const sourcePrisma = { run: { findFirst: async () => ({ personalInferenceSnapshot: null }) } }
+  const sourcePrisma = { run: { findFirst: async ({ where }: { where: { id?: string } }) =>
+      where.id ? { personalInferenceSnapshot: null } : null } }
   const prisma = new Proxy(sourcePrisma as unknown as PrismaClient, {
     get(target, property, receiver) {
       if (property === 'run') sourcePinAccesses += 1
@@ -156,11 +158,12 @@ test('memory routing reads source before optional deployment inference and never
   assert.notEqual(utilityProvider, 'subscription/codex')
   assert.notEqual(inferenceInput?.agent.provider, 'subscription/codex')
   assert.equal(inferenceInput?.subscription, undefined)
-  assert.equal(sourcePinAccesses, 1, 'memory extraction reads source policy without changing its pin')
+  assert.equal(sourcePinAccesses, 2, 'memory extraction reads source policy without changing its pin')
 })
 
 test('malformed and provider failures propagate, with completed invocations still metered', async () => {
-  const prisma = { run: { findFirst: async () => ({ personalInferenceSnapshot: null }) } } as unknown as PrismaClient
+  const prisma = { run: { findFirst: async ({ where }: { where: { id?: string } }) =>
+      where.id ? { personalInferenceSnapshot: null } : null } } as unknown as PrismaClient
   let metered = 0
   const malformed = createMemoryCandidateExtractor({
     prisma,
@@ -192,7 +195,8 @@ test('malformed and provider failures propagate, with completed invocations stil
 test('a shared agent run is classified in the same one call; a private agent run is not', async () => {
   const prompts: string[] = []
   const extractor = createMemoryCandidateExtractor({
-    prisma: { run: { findFirst: async () => ({ personalInferenceSnapshot: null }) } } as unknown as PrismaClient,
+    prisma: { run: { findFirst: async ({ where }: { where: { id?: string } }) =>
+      where.id ? { personalInferenceSnapshot: null } : null } } as unknown as PrismaClient,
     recordUsage: (async () => undefined) as unknown as typeof import('@nessie/runtime').recordInferenceUsage,
     resolveUtility: (async () => ({ model: 'utility-model', provider: 'openai' })) as typeof resolveUtilityModel,
     runInference: (async (_prisma, input) => {
@@ -227,4 +231,24 @@ test('pinned personal memory extraction omits deployment utility before reading 
     throw new Error('Private messages must remain unread')
   } })
   assert.deepEqual(await extractor(privateInput), { candidates: [] })
+})
+
+
+test('paid current source cannot extract earlier personal history from the same actual thread', async () => {
+  const queries: unknown[] = []
+  const prisma = { run: { findFirst: async (query: { where: { id?: string; threadId?: string } }) => {
+    queries.push(query)
+    return query.where.id ? { personalInferenceSnapshot: null } : { personalInferenceSnapshot: { version: 1 } }
+  } } } as unknown as PrismaClient
+  const extractor = createMemoryCandidateExtractor({ prisma,
+    resolveUtility: async () => { throw new Error('Paid utility must remain unused') },
+    runInference: async () => { throw new Error('Paid private input client must remain unused') },
+  }, { origin, sourceRunId: origin.runId })
+  const privateInput = Object.create(extractionInput) as typeof extractionInput
+  Object.defineProperty(privateInput, 'messages', { get: () => {
+    throw new Error('Private history must remain unread')
+  } })
+  assert.deepEqual(await extractor(privateInput), { candidates: [] })
+  assert.equal(queries.length, 1)
+  assert.equal((queries[0] as { where: { threadId: string } }).where.threadId, origin.threadId)
 })
