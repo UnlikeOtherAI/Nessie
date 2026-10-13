@@ -4,7 +4,8 @@ import postcss from 'postcss'
 // declarations and embedded stylesheets; selectors live only in the mail iframe.
 const COLOR = /^(?:#[\da-f]{3,8}|[a-z]+|rgba?\([\d.,%\s]+\))$/i
 const LENGTH = /^(?:auto|none|0|\d{1,5}(?:\.\d+)?(?:px|pt|em|rem|%))$/
-const SPACING = /^(?:auto|0|\d{1,3}(?:\.\d+)?(?:px|pt|em|rem|%))(?:\s+(?:auto|0|\d{1,3}(?:\.\d+)?(?:px|pt|em|rem|%))){0,3}$/
+const SPACE_VALUE = String.raw`(?:auto|0|\d{1,3}(?:\.\d+)?(?:px|pt|em|rem|%))`
+const SPACING = new RegExp(`^${SPACE_VALUE}(?:\\s+${SPACE_VALUE}){0,3}$`)
 const BORDER = /^(?:0|none|\d{1,2}(?:px|pt)\s+(?:solid|dashed|dotted)\s+(?:#[\da-f]{3,8}|[a-z]+))$/i
 
 export const EMAIL_PRESENTATION_STYLES: Record<string, RegExp[]> = {
@@ -47,7 +48,8 @@ export const sanitizeEmailStylesheet = (input: string): string => {
       if (rule.selector.length > 1_000 || /[<@]/.test(rule.selector)) rule.remove()
     })
     root.walkDecls((declaration) => {
-      if (!EMAIL_PRESENTATION_STYLES[declaration.prop.toLowerCase()]?.some((pattern) => pattern.test(declaration.value))) {
+      const patterns = EMAIL_PRESENTATION_STYLES[declaration.prop.toLowerCase()]
+      if (!patterns?.some((pattern) => pattern.test(declaration.value))) {
         declaration.remove()
       }
     })

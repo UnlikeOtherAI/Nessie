@@ -162,7 +162,7 @@ export const ConnectedMailPage = () => {
   useEffect(() => {
     if (!entitledAddress || !threadId || isCompose || !conversation.data?.messages.length
       || conversation.data.id !== threadId) return
-    if (!conversation.data.messages.some((message) => message.unread)) return
+    if (threadQuery.data?.items.find((thread) => thread.id === threadId)?.unread === false) return
     const messageIds = conversation.data.messages.map((message) => message.id)
     const identity = JSON.stringify([
       entitledAddress.source, entitledAddress.accountId, entitledAddress.folder, threadId, messageIds,
@@ -170,7 +170,7 @@ export const ConnectedMailPage = () => {
     if (opened.current === identity) return
     opened.current = identity
     markRead.mutate({ address: entitledAddress, threadId, messageIds })
-  }, [conversation.data, entitledAddress, isCompose, markRead, threadId])
+  }, [conversation.data, entitledAddress, isCompose, markRead, threadId, threadQuery.data])
   const readError = markRead.isError && markRead.variables && markRead.variables.threadId === threadId
     && markRead.variables.address.source === address?.source
     && markRead.variables.address.accountId === address?.accountId
