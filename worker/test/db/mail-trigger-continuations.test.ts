@@ -70,6 +70,11 @@ for (const scope of ['private', 'team'] as const) for (const resume of ['approva
     assert.deepEqual(await resolveRunTriggerDelivery(prisma, {
       runId: continued.id, agentId: agent.id, threadId: thread.id, organizationId: organization.id,
     }), { triggerId: trigger.id, triggerDeliveryId: receipt.id, sourceRunId: source.id })
+    for (const denied of [{ agentId: randomUUID() }, { threadId: randomUUID() }, { organizationId: randomUUID() }]) {
+      assert.equal(await resolveRunTriggerDelivery(prisma, {
+        runId: continued.id, agentId: agent.id, threadId: thread.id, organizationId: organization.id, ...denied,
+      }), null, 'a different agent, conversation or tenant cannot inherit the receipt')
+    }
     assert.equal((await prisma.run.findUniqueOrThrow({ where: { id: source.id } })).triggerDeliveryId, receipt.id)
     assert.equal(continued.principalUserId, source.principalUserId)
     assert.equal(continued.threadId, thread.id)
