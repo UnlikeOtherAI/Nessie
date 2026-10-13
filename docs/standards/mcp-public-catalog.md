@@ -77,6 +77,13 @@ neither a connection test nor a security review.
 
 ## Reconciliation and recovery
 
+Migration `20261013190000_owned_mcp_catalog` is in the existing deploy drain
+manifest. A measured read using the previous generated Prisma client failed on
+the new `nessie_catalog` enum value, so old API and worker replicas must stop
+before migration and new ingestion. Additive columns do not make that reader
+compatible. Rollback retains a catalog-aware client and uses a new publication;
+an old binary cannot serve already adopted rows.
+
 The API, worker and CLI call `syncOwnedCatalog`. The worker attempts an initial
 due refresh at startup, then checks every 30 minutes (the existing
 `NESSIE_REGISTRY_SYNC_SWEEP_MS` controls that tick). A complete successful
