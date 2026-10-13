@@ -4,6 +4,7 @@ import { useMutation } from '../../providers/useContentMutation'
 import {
   CommsAssigneeListResponseSchema,
   CommsConversationDetailSchema,
+  EmailDraftPreviewSchema,
   CommsConversationListResponseSchema,
   CommsMessageListResponseSchema,
   CommsEndpointListResponseSchema,
@@ -206,5 +207,16 @@ export const useStartSmsConversation = () => {
     // The dialog says what was refused, in place; a toast would say it twice, and vaguer.
     onError: () => undefined,
     onSettled: async () => { await client.invalidateQueries({ queryKey: customerCommsKeys.all }) },
+  })
+}
+
+/** The exact pinned Inbox draft, without a channel-membership or cached-body fallback. */
+export const useCommsDraftApproval = (conversationId: string) => {
+  const api = useApiClient()
+  return useQuery({
+    queryKey: customerCommsKeys.draftApproval(conversationId),
+    queryFn: async () => EmailDraftPreviewSchema.parse(
+      await api.get(`/api/comms/conversations/${conversationId}/draft-approval`)),
+    placeholderData: undefined, gcTime: 0, staleTime: 0, retry: false,
   })
 }
