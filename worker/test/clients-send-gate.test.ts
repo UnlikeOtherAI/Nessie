@@ -59,7 +59,8 @@ const makePrisma = (fake: Fake = {}): PrismaClient => {
         id: CONVERSATION,
         assignedUserId: fake.assignedUserId ?? null,
         streams: [{ stream: { endpoint: {
-          id: ENDPOINT, organizationId: ORG, teamId: TEAM, label: 'Harbour Books', provider: fake.provider ?? 'facebook',
+          id: ENDPOINT, organizationId: ORG, teamId: TEAM,
+          label: 'Harbour Books', provider: fake.provider ?? 'facebook',
           monitorUserId: fake.monitorUserId === undefined ? MONITOR : fake.monitorUserId, roomChannelId: ROOM,
         } } }],
       }),
