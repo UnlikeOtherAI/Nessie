@@ -130,19 +130,21 @@ export const EMAIL_ACCOUNT_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
       + 'Only one draft/auto responder is allowed; a conflict names the existing responder and changes nobody. '
       + 'Changing an existing responder requires its exact agentId and explicit mode; never silently replace it. '
       + 'Legacy allowed:true adds only a helper and allowed:false removes only a helper, refusing responder changes. '
-      + 'Cannot enroll an account or activate sending. Mailbox/tool grants remain separate. '
+      + 'Does not enroll or activate a Clients account. Mailbox/tool grants remain separate. '
       + 'An enrolled incoming reader uses clients_list/read/reply and a signed clients_read receipt. '
       + 'Automatic replies use Clients incoming mail: Inbox must resolve to none here, including inherit '
       + 'with Whole mailbox none. A selected generic Inbox reader receives mail instead and suppresses the Clients wake. '
       + 'Readback reports saved/effective Inbox actions; use email_account_actions_read/set only for an explicit '
       + 'routing choice, preserving other folder settings. This role tool never clears an incoming reader. '
       + 'Automatic replies require an exact clients.reply customer wake and existing disclosure/limit checks. '
+      + 'Private or project-channel sources outside the customer activity scope still require human approval '
+      + 'after a colleague answers; auto never waives disclosure review. '
       + 'Generic mailbox, ticket or project-channel runs still need human approval even with auto; '
       + 'never use ordinary mailbox_send or mailbox_compose to bypass the Clients sender fence.',
     inputSchema: EmailAccountClientsAccessInputSchema,
     parameters: { type: 'object', required: ['accountId'], properties: {
       accountId: { type: 'string', description: 'The shared mailbox accountId, not the Clients endpoint ID.' },
-      agentId: { type: 'string', description: 'Eligible shared agent ID; required to change helper access.' },
+      agentId: { type: 'string', description: 'Eligible shared agent ID; required to change or remove any named role.' },
       allowed: { type: 'boolean', description: 'Legacy helper-only control; cannot be combined with mode.' },
       mode: { type: ['string', 'null'], enum: ['on_request', 'draft', 'auto', null],
         description: 'Explicit named-agent role, or null to remove it. No silent primary responder replacement.' },
