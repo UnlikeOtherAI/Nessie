@@ -242,7 +242,8 @@ runDatabaseTest('private IMAP arrivals notify only explicit owner watchers in th
   const job = TriggerEventDispatchJobPayloadSchema.parse(rows[0]!.payload)
   assert.equal(job.actorContext.tenant.teamId, fixture.team.id)
   assert.deepEqual(job.payload, { connectionId: mailbox.id, source: 'mailbox', receiptId: arrival.receiptId,
-    uidFrom: 15, uidUntil: 18, uidValidity: 1, ownershipRevision: 0 })
+    uidFrom: 15, uidUntil: 18, uidValidity: 1, ownershipRevision: 0,
+    folder: 'INBOX', folderIds: ['INBOX'], automationExcluded: false })
   await dispatchEventTriggers(fixture.prisma, job)
   const deliveries = await fixture.prisma.agentTriggerDelivery.findMany({
     where: { triggerId: { in: [own.trigger.id, foreign.trigger.id, shared.trigger.id] } },
