@@ -17,6 +17,7 @@ const fetcher = (input: unknown = manifest, mode = '100644', content = body) => 
     urls.push(String(url))
     const value = String(url).includes('/git/trees/') ? { truncated: false, tree: [
       { path: 'catalog.json', mode: '100644', type: 'blob' },
+      { path: 'LICENSE', mode: '100644', type: 'blob' },
       { path: 'skills/research/SKILL.md', mode, type: 'blob' },
     ] } : String(url).endsWith('/catalog.json') ? input : content
     return new Response(typeof value === 'string' ? value : JSON.stringify(value), { status: 200 })

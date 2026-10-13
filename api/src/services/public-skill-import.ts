@@ -62,7 +62,7 @@ const loadManifest = async (input: z.infer<typeof PublicSkillImportInputSchema>,
     `https://api.github.com/repos/${PUBLIC_SKILL_REPOSITORY}/git/trees/${input.commit}?recursive=1`, 2_000_000, fetcher)))
   if (tree.truncated) throw new PublicSkillImportError(400, 'The committed file inventory is incomplete')
   for (const path of [input.manifestPath, ...manifest.skills.flatMap((skill) =>
-    [...skill.documents.map((doc) => doc.file), ...(skill.source?.notices ?? [])])]) {
+    [...skill.documents.map((doc) => doc.file), ...(skill.source?.notices ?? ['LICENSE'])])]) {
     assertBundlePath(path)
     const file = tree.tree.find((item) => item.path === path)
     if (!file || file.type !== 'blob' || file.mode !== '100644') {
@@ -97,6 +97,7 @@ export const importPublicSkills = async (
     throw new PublicSkillImportError(400, 'A selected skill is absent from this committed catalogue')
   }
   const retained: string[] = [], imported: Array<{ slug: string; skillId: string }> = []
+  const noticeCache = new Map<string, Promise<{ path: string; body: string }>>()
   for (const entry of manifest.skills.filter((skill) => !chosen || chosen.has(skill.slug))) {
     if (catalogStructuralFindings({ format: 1, subjectKind: 'skill_bundle', metadata: entry,
       documents: [], dependenciesComplete: true }).some(finding => finding.criterion === 'secret.material')) {
@@ -123,7 +124,21 @@ export const importPublicSkills = async (
       throw new PublicSkillImportError(400, 'Each skill requires one nonempty SKILL.md and unique document paths')
     }
     validatePlatformSkillReferences(documents)
-    const source = resolvedManifestSource(entry, input.commit)
+    const provenance = resolvedManifestSource(entry, input.commit)
+    const licenseNotices = await Promise.all(provenance.notices.map(path => {
+      let notice = noticeCache.get(path)
+      if (!notice) {
+        notice = readPublicText(input.commit, path, 20_000, fetcher).then(body => ({ path, body }))
+        noticeCache.set(path, notice)
+      }
+      return notice
+    }))
+    const source = { ...provenance, licenseNotices,
+      distribution: { repository: `https://github.com/${PUBLIC_SKILL_REPOSITORY}`, commit: input.commit } }
+    if (catalogStructuralFindings({ format: 1, subjectKind: 'skill_bundle', metadata: { source },
+      documents: [], dependenciesComplete: true }).some(finding => finding.criterion === 'secret.material')) {
+      throw new PublicSkillImportError(400, 'The imported notices contain credential material')
+    }
     // Category names resolve against the existing taxonomy; imports never overwrite a current bundle.
     await ensureInitialPlatformSkills(prisma, [{ ...entry, source, documents,
       defaultLoadMode: entry.slug === 'unslop' ? 'always' : null }], { actorId })

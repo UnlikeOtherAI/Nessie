@@ -128,6 +128,9 @@ only missing slugs as unpublished bundles. It never executes repository code,
 updates from branch heads, overwrites a retained slug or publishes automatically.
 See the corpus README for source evidence and licensing. Public availability
 alone is not permission to copy another skill.
+Imports retain full licence and modification notices as human-readable
+provenance with their distribution commit. They never become agent instructions.
+The checked digest binds that retained metadata along with the complete bundle.
 Category aliases preserve old name-based links through renames and moves.
 Retired names remain reserved, so an old link cannot silently select a different category.
 The `unslop` import has an inherited Always loaded default that becomes effective
