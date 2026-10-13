@@ -11,6 +11,7 @@ type Store = {
   replace: (name: string, value: unknown) => Promise<void>
   remove: (name: string) => Promise<void>
   mutate: <T>(fn: () => Promise<T>) => Promise<T>
+  barrier: () => Promise<void>
 }
 export const sameCloudTerminationIdentity = (
   left: LocalInferenceTermination, right: LocalInferenceTermination,
@@ -80,6 +81,9 @@ export class CloudCapacityReceipts {
         // Includes a receipt published after an earlier global reconciliation.
         // Matching slot cleanup is durable before any ACK can remove this intent.
         await reconcileSlots()
+        // Absence may follow an unlink whose directory sync/ack failed. Retry
+        // the actual committed-namespace barrier even when no slot remains.
+        await this.store.barrier()
         const receipt = await this.read(name)
         return receipt ? { receipt, digest: await cloudCapacityFileDigest(join(this.directory, name)) } : null
       })

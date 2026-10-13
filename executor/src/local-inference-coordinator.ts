@@ -41,6 +41,7 @@ type CoordinatorOptions = {
   processes?: AdmissionProcessInspector; lock?: PersonalAdmissionLockOptions
   /** Windows production supplies only the verified native personal-state consumer. */
   cloudMutation?: CloudCapacityMutation
+  cloudBarrier?: (directory: string) => Promise<void>
 }
 
 type PollIntent = { hostId: string; pid: number; expiresAt: number }
@@ -116,10 +117,12 @@ export class LocalInferenceCoordinator {
     private readonly processes: AdmissionProcessInspector = createAdmissionProcessInspector(),
     private readonly lockOptions: PersonalAdmissionLockOptions = {},
     private readonly cloudMutation?: CloudCapacityMutation,
+    cloudBarrier?: (directory: string) => Promise<void>,
   ) {
     if (inferenceSource) this.cloudReceipts = new CloudCapacityReceipts(directory, inferenceSource, {
       read: (name) => this.read(name), replace: (name, value) => this.replace(name, value),
       remove: (name) => this.remove(name), mutate: (fn) => this.mutate(fn),
+      barrier: () => (cloudBarrier ?? syncCloudCapacityDirectory)(directory),
     })
   }
 
@@ -136,7 +139,7 @@ export class LocalInferenceCoordinator {
   ): Promise<LocalInferenceCoordinator> {
     const parsed = ExecutorInferenceSourceSchema.parse(source)
     if (parsed.kind !== 'chatgpt') throw new Error('ChatGPT resource requires an exact profile source.')
-    if (process.platform === 'win32' && !options.cloudMutation) {
+    if (process.platform === 'win32' && (!options.cloudMutation || !options.cloudBarrier)) {
       throw new Error('Cloud capacity requires the verified native state consumer.')
     }
     const directory = options.directory ?? join(homedir(), '.nessie', 'personal-inference', 'cloud-capacity',
@@ -156,7 +159,7 @@ export class LocalInferenceCoordinator {
     if (source && process.platform !== 'win32') await syncCloudCapacityDirectory(directory)
     const mutation = source ? options.cloudMutation ?? posixCloudCapacityMutation(security) : undefined
     const coordinator = new LocalInferenceCoordinator(directory, security, identity, options.now ?? Date.now, source,
-      options.processes, options.lock, mutation)
+      options.processes, options.lock, mutation, options.cloudBarrier)
     await coordinator.mutate(async () => {
       const storedSource = await coordinator.read('source.json')
       if (source) {

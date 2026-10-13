@@ -8,13 +8,14 @@ import { LocalInferenceCoordinator } from '../src/local-inference-coordinator.js
 import type { ChatgptInferenceSource } from '../src/chatgpt-auth-provider.js'
 import {
   cloudCapacityFileDigest, posixCloudCapacityMutation, type CloudCapacityMutation,
+  syncCloudCapacityDirectory,
 } from '../src/cloud-capacity-state.js'
 import type { AdmissionProcessInspector } from '../src/personal-admission-lock.js'
 
 const source: ChatgptInferenceSource = { kind: 'chatgpt', processing: 'openai_cloud', billingSource: 'personal_plan',
   profileId: '00000000-0000-4000-8000-000000000001', accountGeneration: 2, consentRevision: 3 }
 const fixture = async (t: test.TestContext, mutate?: (next: CloudCapacityMutation) => CloudCapacityMutation,
-  processes?: AdmissionProcessInspector) => {
+  processes?: AdmissionProcessInspector, barrier?: (directory: string) => Promise<void>) => {
   const root = await mkdtemp(join(tmpdir(), 'nessie-cloud-capacity-'))
   t.after(async () => { await rm(root, { recursive: true, force: true }) })
   const security = process.platform === 'win32' ? { helper: async () => undefined } : {}
@@ -30,7 +31,8 @@ const fixture = async (t: test.TestContext, mutate?: (next: CloudCapacityMutatio
     await rename(draft, path)
   }
   const base = process.platform === 'win32' ? nativeFixture : posixCloudCapacityMutation(security)
-  const options = { directory, security, cloudMutation: mutate?.(base) ?? base, processes }
+  const cloudBarrier = barrier ?? (process.platform === 'win32' ? async () => undefined : syncCloudCapacityDirectory)
+  const options = { directory, security, cloudMutation: mutate?.(base) ?? base, cloudBarrier, processes }
   return { cloud: await LocalInferenceCoordinator.openChatgpt(source, options), options,
     physical: await LocalInferenceCoordinator.open({ directory: join(root, 'physical'), security }) }
 }
@@ -149,4 +151,37 @@ test('cloud PID reuse releases only the abandoned transport; unreadable live ide
   const live = JSON.parse(await readFile(path, 'utf8')) as Record<string, unknown>
   await writeFile(path, JSON.stringify({ ...live, pid: 123456, processStartedAt: '10' }))
   assert.equal(await cloud.acquire(), null, 'missing readable identity does not establish absence')
+})
+
+test('post-unlink durability failure is retried before an absent slot can submit its receipt', async (t) => {
+  let failAfterUnlink = true
+  let barrierAvailable = false
+  let barriers = 0
+  let submissions = 0
+  const { cloud } = await fixture(t, (next) => async (path, input) => {
+    if (failAfterUnlink && input.operation === 'delete' && path.endsWith('slot-0.json')) {
+      failAfterUnlink = false
+      await unlink(path)
+      throw new Error('injected post-unlink directory failure')
+    }
+    await next(path, input)
+  }, undefined, async (directory) => {
+    barriers++
+    if (!barrierAvailable) throw new Error('namespace durability unconfirmed')
+    if (process.platform !== 'win32') await syncCloudCapacityDirectory(directory)
+  })
+  const lease = await cloud.acquire()
+  assert.ok(lease)
+  const identity = termination()
+  await lease.bind(identity)
+  await assert.rejects(lease.finish(true), /post-unlink directory/)
+  await assert.rejects(cloud.flushTerminations(async () => { submissions++ }), /durability unconfirmed/)
+  assert.equal(submissions, 0)
+  barrierAvailable = true
+  await cloud.flushTerminations(async (receipt) => {
+    assert.ok(barriers >= 2)
+    assert.deepEqual(receipt, { ...identity, confirmed: true })
+    submissions++
+  })
+  assert.equal(submissions, 1)
 })
