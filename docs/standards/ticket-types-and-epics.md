@@ -516,3 +516,10 @@ function").
     epic chip, an epic's progress and historical work chips;
   - `DATABASE_URL=… test:e2e:epics` (`admin/e2e/project-usability/epics.mjs`) —
     the real stack, on its own ports.
+  - `DATABASE_URL=… pnpm --filter @nessie/admin test:e2e:ticket-grouping` —
+    real board gestures and database reads: promotion, stable collapsed-epic
+    previews, drag-out above an epic, rejoining, cross-column membership and
+    stage changes, shared right-hand handles, sibling/header order and reloads.
+    Desktop and phone screenshots cover expanded and collapsed groups.
+    Set `NESSIE_TICKET_GROUPING_ARTIFACTS_DIR` to preserve screenshots outside
+    a disposable worktree.
