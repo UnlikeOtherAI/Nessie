@@ -134,6 +134,7 @@
     }
   },
   "mail": {
+    "resizeList": "Resize the email list",
     "back": "Back to Mailboxes",
     "compose": "Compose email",
     "draftUnavailable": "Drafting email is not available for this account.",

@@ -55,7 +55,7 @@ export const canGrantDisclosure = async (
     prisma,
     input.organizationId,
     input.userId,
-    { teamId: input.teamId, uoaIdentity: input.uoaIdentity },
+    { teamId: input.teamId, uoaIdentity: input.uoaIdentity, requiredScopes: input.basis },
   )
   return viewerSatisfiesBasis(input.basis, viewer)
 }

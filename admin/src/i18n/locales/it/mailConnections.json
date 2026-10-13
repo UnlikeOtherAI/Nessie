@@ -134,6 +134,7 @@
     }
   },
   "mail": {
+    "resizeList": "Ridimensiona l’elenco delle email",
     "back": "Torna a Caselle di posta",
     "compose": "Scrivi email",
     "draftUnavailable": "Non puoi scrivere email con questo account.",

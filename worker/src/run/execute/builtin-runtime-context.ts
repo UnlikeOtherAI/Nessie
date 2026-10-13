@@ -13,6 +13,7 @@ export type GmailSendAuthorization = {
   signal?: AbortSignal
   expiresBy?: Date
   disclosureShareAuthorized?: true
+  hostedEmailSend?: import('./hosted-email-send.js').HostedEmailSendCapability
   gmailDraftSendApproved?: true
   ticketPublicationReceipt?: import('@nessie/team-admin').TicketPublicationReceipt
   gmailDraftSendStandingAuthorized?: true
@@ -130,6 +131,7 @@ export const createBuiltinToolExecutor = ({
       execution?: { signal?: AbortSignal; expiresBy?: Date },
     ) =>
       execute(toolName, args, authorization.toolActorContext, toolCallId, {
+        hostedEmailSend: authorization.hostedEmailSend,
         gmailDraftSendApproved: authorization.gmailDraftSendApproved,
         ticketPublicationReceipt: authorization.ticketPublicationReceipt,
         gmailDraftSendStandingAuthorized: authorization.gmailDraftSendStandingAuthorized,
