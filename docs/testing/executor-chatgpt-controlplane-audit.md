@@ -6,8 +6,9 @@ row needs focused deployment-client spies or signed transport evidence.
 
 | Consumer | Required disposition | Evidence/status |
 | --- | --- | --- |
-| Model listing, prepare, Save | Private custom or sole-reader builtin overlay; fresh selected-team membership and exact source pins | Listing/preparation implemented; Save and signed-flow fixtures pending |
+| Model listing, prepare, Save | Private custom or sole-reader builtin overlay; fresh selected-team membership and exact source pins | Listing/preparation/Save implemented; signed full-flow fixtures pending |
 | Resource attachment | Separate profile/generation/consent capacity; physical/Desktop remains weights-only | Signed transaction fixture implemented; trusted producer/socket integration pending |
+| Actual cloud recipient policy | OpenAI hosting regions and exact executor/model policy at listing, prepare and Save | Focused policy fixture implemented; dispatch/provenance gate pending |
 | Main/resumed model | Immutable run first, live authority each call, OpenAI cloud policy, no paid fallback | Pending |
 | Root admission | Unbounded ordinary output reservation; persist original root invocation before dispatch | Pending |
 | Receipt result/termination | Original signed attempt scope only; no epoch readmission/provider replay | Runtime auth and settlement pending |

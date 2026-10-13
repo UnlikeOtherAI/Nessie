@@ -1,6 +1,6 @@
 import type { PrismaClient } from '@prisma/client'
 import type { NessieConfig } from '@nessie/config'
-import { resolvePersonalInferenceHostPrincipal } from '@nessie/team-admin'
+import { resolvePersonalInferenceHostPrincipal, personalInferenceCloudPolicyAllows } from '@nessie/team-admin'
 import {
   resolveLiveEntitlementDecision,
   resolveScopedSetting,
@@ -204,6 +204,11 @@ export const prepareLocalInferenceBinding = async (
     if (!model) {
       throw new LocalInferenceBindingError('MODEL_NOT_LOCAL',
         'That model is not currently verified as local on the selected computer.')
+    }
+    if (model.inferenceSource?.kind === 'chatgpt' && (!input.selectedTeamId || !model.providerModelId
+      || !await personalInferenceCloudPolicyAllows(tx, { organizationId: input.organizationId,
+        teamId: input.selectedTeamId, modelName: model.name, providerModelId: model.providerModelId }))) {
+      throw new LocalInferenceBindingError('CLOUD_POLICY_DENIED', 'OpenAI cloud processing is not allowed for this team.')
     }
     const version = await policyVersion(tx, input.organizationId)
     const binding = await tx.agentLocalInferenceBinding.create({

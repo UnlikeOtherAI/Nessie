@@ -167,3 +167,15 @@ labels OpenAI cloud processing and personal-plan funding independently of the
 executor transport. Preparing stores the exact source and principal references,
 provider slug and factual capacities; ordinary token refresh changes none of them.
 Save/dispatch/receipt consumers remain activation prerequisites.
+
+
+Save revalidates the prepared principal with the same live host reader, exact
+private ownership/team, source-bearing inventory and host generations. Builtin
+Save changes only that person's existing private grant; it cannot mutate the
+shared definition. The activated provider comes from the verified binding.
+A personal selection bypasses deployment catalogue discovery only after finding
+its exact prepared source/model, and is never normalized to a paid route.
+The cloud policy reader checks the factual OpenAI provider slug/hosting region
+and the selected executor/model pair separately at listing, preparation and Save.
+A new additive capacity migration admits factual ChatGPT context windows without
+widening ordinary Ollama or owner-configured endpoint limits.

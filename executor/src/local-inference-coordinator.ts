@@ -35,7 +35,6 @@ type Slot = {
   reservedAt?: number
   processStartedAt?: string
 }
-type CloudReceipt = { version: 1; revision: number; termination: LocalInferenceTermination }
 type CoordinatorOptions = {
   directory?: string; security?: StateSecurityDeps; now?: () => number
   processes?: AdmissionProcessInspector; lock?: PersonalAdmissionLockOptions

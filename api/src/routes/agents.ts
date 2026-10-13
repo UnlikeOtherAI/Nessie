@@ -386,6 +386,7 @@ export const registerAgentRoutes = (app: FastifyInstance, deps: RouteDeps): void
         const nextProvider = body.provider ?? existingAgent.provider
         const selection = await assertAgentModelSelection(prisma, {
           agentId: existingAgent.id,
+          localInferenceBindingId: body.localInferenceBindingId ?? existingAgent.localInferenceBindingId,
           subscriptionSecrets: deps.subscriptionSecrets,
           actingUserId: actorContext.actor.actorId,
           config: deps.config.model,
@@ -481,6 +482,7 @@ export const registerAgentRoutes = (app: FastifyInstance, deps: RouteDeps): void
           ...(modelSubscriptionId === undefined ? {} : { modelSubscriptionId }),
           organizationId: actorContext.tenant.organizationId,
         },
+        deps.config,
       )
     } catch (error) {
       if (sendAgentEditAuthorityError(reply, error)) return reply
