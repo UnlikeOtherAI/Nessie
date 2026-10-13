@@ -213,14 +213,17 @@ export class MicrosoftGraphClient {
     return id
   }
 
-  async isMailAutomationEligible(accessToken: string, id: string): Promise<boolean> {
+  async readMailAutomationPlacement(
+    accessToken: string, id: string,
+  ): Promise<import('@nessie/comms-connect').MailAutomationPlacement | null> {
     const { status, body } = await requestJson(this.fetchImpl, 'messages.placement',
       `${MICROSOFT_GRAPH_BASE}/me/messages/${encodeURIComponent(id)}?$select=id,parentFolderId`,
       { headers: bearer(accessToken), goneOk: true, notFoundOk: true })
-    if (status === 404 || status === 410) return false
+    if (status === 404 || status === 410) return null
     const message = body as MicrosoftMessage
-    if (message.id !== id || !message.parentFolderId) return false
-    return message.parentFolderId !== await this.junkFolderId(accessToken)
+    if (message.id !== id || !message.parentFolderId) return null
+    return { folderIds: [message.parentFolderId],
+      automationExcluded: message.parentFolderId === await this.junkFolderId(accessToken) }
   }
 
   async getFolderDelta(

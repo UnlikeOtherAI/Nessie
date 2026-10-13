@@ -57,7 +57,8 @@ databaseTest('an auto channel\'s customer message wakes its agent, as the agent,
       select: { agentId: true, startedByUserId: true, title: true, metadata: true,
         channel: { select: { systemChannelType: true } } },
     })
-    assert.deepEqual([thread.agentId, thread.startedByUserId, thread.title, thread.metadata, thread.channel.systemChannelType],
+    assert.deepEqual([thread.agentId, thread.startedByUserId, thread.title,
+      thread.metadata, thread.channel.systemChannelType],
       [fixture.agentId, null, 'Jana Nováková', { commsConversationId: conversationId }, 'client_channel'])
     const [kickoff] = await kickoffsIn(prisma, conversation.agentThreadId)
     assert.equal(kickoff!.content, [
@@ -135,7 +136,9 @@ databaseTest('every condition of the wake skips with its own reason, and wakes n
     await prisma.commsConversation.update({ where: { id: conversationId }, data: { state: 'needs_reply' } })
 
     assert.equal(await prisma.run.count({ where: { agentId: fixture.agentId } }), 0)
-    assert.equal(await prisma.commsConversation.count({ where: { id: conversationId, agentThreadId: { not: null } } }), 0)
+    assert.equal(await prisma.commsConversation.count({ where: {
+      id: conversationId, agentThreadId: { not: null },
+    } }), 0)
     assert.equal((await alertsFor(prisma, conversationId)).length, 0, 'none of these tells anybody')
     assert.deepEqual(await fixture.wake(conversationId), { kind: 'started' })
   })
@@ -224,7 +227,8 @@ databaseTest('a second message while the run works pends one kickoff, and a thir
     assert.equal(await prisma.run.count({ where: { threadId: agentThreadId! } }), 1, 'one run at a time')
     const pending = await prisma.runThreadPendingMessage.findMany({ where: { threadId: agentThreadId! } })
     assert.equal(pending.length, 1, 'one pending kickoff for the next run')
-    assert.equal(AuthorizedActionContextSchema.parse(pending[0]!.actorContext).actionContext.purpose, CLIENTS_REPLY_PURPOSE)
+    assert.equal(AuthorizedActionContextSchema.parse(pending[0]!.actorContext).actionContext.purpose,
+      CLIENTS_REPLY_PURPOSE)
     assert.equal((await kickoffsIn(prisma, agentThreadId!)).length, 2, 'the third wake added nothing')
     assert.deepEqual(await fixture.wake(conversationId), { kind: 'folded' })
   })
