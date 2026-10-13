@@ -1,5 +1,4 @@
 import type { AgentListingItemKind, AgentListingItemState, PrismaClient } from '@prisma/client'
-import { QueueRetryAfterError } from '@nessie/runtime'
 import { AgentStorePrepareJobPayloadSchema, type AgentStorePrepareJobPayload } from '@nessie/schemas'
 import {
   AGENT_STORE_SCANNER_VERSION,
@@ -48,9 +47,6 @@ import { createAgentStoreModelCall, type AgentStoreModelDeps } from './agent-sto
  * deciding anything and hands the job back; the last failed attempt leaves
  * what it held unprepared and fails a preparing version as `internal`.
  */
-
-/** A drained run hands its job back this soon, without spending one of its attempts. */
-const RESUME_AFTER_MS = 1_000
 
 export type AgentStorePrepareDeps = AgentStoreModelDeps & PrivateIdentifierInventoryDeps & {
   /** Reports what an operator must see: a capped inventory, a row the other side wrote wrongly. */
@@ -235,11 +231,12 @@ export const executeAgentStorePrepareJob = async (
     })
     await settleAgentStoreVersion(prisma, payload.versionId)
   } catch (error) {
+    // Interrupted: the queue's signal fired, so this worker is draining or has
+    // lost the claim. Nothing is decided and nothing abandoned; the item states
+    // are where the next run resumes. The queue releases a drained job without
+    // spending an attempt and counts a lost claim as the failure it is.
     if (error instanceof AgentStorePreparationInterrupted || options.signal?.aborted) {
-      throw new QueueRetryAfterError(
-        'Agent Store preparation was interrupted; it resumes from its items',
-        RESUME_AFTER_MS,
-      )
+      throw error
     }
     if (job.attempt >= job.maxAttempts) await abandonAgentStorePreparation(prisma, payload.versionId)
     throw error

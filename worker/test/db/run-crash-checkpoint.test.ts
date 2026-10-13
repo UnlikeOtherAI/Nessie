@@ -14,6 +14,8 @@ import {
 import { commitSuccessfulRun } from '../../src/run/execute/completion-commit.js'
 import {
   claimRunForExecution,
+  HAND_BACK_RETRY_DEADLINE_MS,
+  HAND_BACK_RETRY_REASON,
   handBackRunExecution,
   handBackRunExecutionForRetry,
   updateRunStatus,
@@ -360,6 +362,11 @@ runDatabaseTest('a failed hand-back requests one delayed queue redelivery', asyn
         (error: unknown) => {
           assert.ok(error instanceof QueueRetryAfterError)
           assert.ok(error.delayMs > 2 * 60 * 1_000)
+          // A named wait with a deadline beyond the delay (plan D4), so a
+          // hand-back that keeps failing ends instead of retrying for ever.
+          assert.equal(error.reason, HAND_BACK_RETRY_REASON)
+          assert.ok(error.expiresAt && error.expiresAt.getTime() - Date.now() > error.delayMs)
+          assert.ok(error.expiresAt.getTime() - Date.now() <= HAND_BACK_RETRY_DEADLINE_MS)
           return true
         },
       )

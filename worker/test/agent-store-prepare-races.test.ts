@@ -2,8 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 
 import { PrismaClient } from '@prisma/client'
-import { QueueRetryAfterError } from '@nessie/runtime'
-import { parseStoredFindings, preparedTextDigest } from '@nessie/team-admin'
+import { AgentStorePreparationInterrupted, parseStoredFindings, preparedTextDigest } from '@nessie/team-admin'
 
 import { executeAgentStorePrepareJob } from '../src/control/agent-store-prepare.js'
 import {
@@ -186,6 +185,9 @@ dbTest('the last attempt of a failing job leaves what it held unprepared and fai
   }
 })
 
+// The job hands the interruption to the queue as it is, never as a deferral:
+// the queue releases a drained job without spending an attempt, and a deadline
+// on that would dead-letter a preparation that deploys kept catching.
 dbTest('a drain stops the run without deciding anything and hands the job back', async () => {
   const seed = await seedVersion(prisma, { items: [{ kind: 'memory', sourceText: 'Lesson.', state: 'pending' }] })
   try {
@@ -196,7 +198,7 @@ dbTest('a drain stops the run without deciding anything and hands the job back',
     })
     await assert.rejects(
       executeAgentStorePrepareJob(model.deps(prisma), job(payloadOf(seed)), { signal: controller.signal }),
-      QueueRetryAfterError,
+      AgentStorePreparationInterrupted,
     )
     assert.deepEqual((await itemsOf(seed.versionId)).map((item) => item.state), ['checking', 'pending'])
     assert.equal((await prisma.agentListingVersion.findUniqueOrThrow({ where: { id: seed.versionId } })).status, 'preparing')

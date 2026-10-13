@@ -10,7 +10,11 @@ import {
 } from '@nessie/schemas'
 
 import { completeRunExecution } from '../../src/run/execute/completion.js'
-import { commitSuccessfulRun } from '../../src/run/execute/completion-commit.js'
+import {
+  commitSuccessfulRun,
+  UNCERTAIN_COMMIT_DEADLINE_MS,
+  UNCERTAIN_COMMIT_RETRY_REASON,
+} from '../../src/run/execute/completion-commit.js'
 import { executeRunCompletionFollowup } from '../../src/run/execute/completion-followup.js'
 import {
   claimRunForExecution,
@@ -450,6 +454,10 @@ runDatabaseTest('completion commit survives a follow-up fault and replays withou
         (error: unknown) => {
           assert.ok(error instanceof QueueRetryAfterError)
           assert.ok(error.delayMs > 0)
+          // A named wait with a deadline (plan D4): the read-back retries end.
+          assert.equal(error.reason, UNCERTAIN_COMMIT_RETRY_REASON)
+          assert.ok(error.expiresAt && error.expiresAt.getTime() > Date.now())
+          assert.ok(error.expiresAt.getTime() - Date.now() <= UNCERTAIN_COMMIT_DEADLINE_MS)
           return true
         },
       )

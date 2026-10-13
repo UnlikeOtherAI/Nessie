@@ -520,7 +520,9 @@ Run the focused connector and worker regression with `DATABASE_URL` exported:
     loop then throws `RunDrainedError`; the run keeps its `running` status, its
     executor token and heartbeat are cleared through the same fenced hand-back
     used by every intentional queue retry, so the next worker claims it on its
-    very next poll, and the job is nacked with reason `worker_drain`. Nothing is
+    very next poll, and the job is released with reason `worker_drain`, spending
+    none of its attempts however many deploys catch the run
+    ([work durability](horizontal-scaling/work-durability.md)). Nothing is
     announced in the thread: a drain is this worker stopping, not this run
     failing. A re-entered batch re-emits `agent.tool.start`/`end` and writes a
     second `ToolCall` telemetry row for a tool that did not re-run; the tool's
@@ -537,7 +539,8 @@ Run the focused connector and worker regression with `DATABASE_URL` exported:
     locks the run row and reads the follow-up in the same transaction, which
     waits for an in-flight COMMIT and cannot combine two snapshots. If that
     readback is unavailable, it hands the claim back and asks the queue for a
-    delayed retry without spending retry capacity. The
+    deferral without spending retry capacity, as the wait
+    `run_completion_commit_unverified` with a ten-minute deadline. The
     parent workflow's non-terminal continuation has its own stable queue key,
     so replay after finishing its step cannot schedule it twice. Mention alerts
     and interactive reply pushes use stable keys and retry transient persistence

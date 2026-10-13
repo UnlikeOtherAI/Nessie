@@ -70,6 +70,19 @@ const RETRY_MAX_MS = 60_000
 const retryDelayMs = (attempt: number): number =>
   Math.min(RETRY_BASE_MS * 2 ** Math.max(attempt - 1, 0), RETRY_MAX_MS)
 
+/** The job's wait while Ledger is unreachable: one wait, however many retries it takes. */
+export const DEEP_WATER_LEDGER_RETRY_REASON = 'deep_water_ledger_unavailable'
+
+/**
+ * The queue's deadline on that wait. The action's own window
+ * (`DEEP_WATER_ACTION_RETRY_WINDOW_MS` from `acceptedAt`) ends it first and
+ * says so — the claim after the window gives up as `unavailable` — so this one
+ * is a retry later, which also covers a worker clock behind the database's,
+ * and fires only if that give-up somehow never runs.
+ */
+const ledgerRetryDeadline = (payload: DeepWaterBriefActionJobPayload): Date =>
+  new Date(Date.parse(payload.acceptedAt) + DEEP_WATER_ACTION_RETRY_WINDOW_MS + RETRY_MAX_MS)
+
 const log = (run: DeepWaterBriefRun, payload: DeepWaterBriefActionJobPayload, what: string): void => {
   console.info(`[deep-water] brief action ${payload.action.kind} ${payload.actionId} on run ${run.id}: ${what}`)
 }
@@ -345,7 +358,10 @@ export const runDeepWaterBriefAction = async (
   if (transient) {
     const reason = answer.outcome === 'refused' ? answer.error.code : answer.reason
     log(run, payload, `Ledger unavailable (${reason}); retrying with the same call`)
-    throw new QueueRetryAfterError(`DeepWater brief action ${payload.actionId} will retry`, retryDelayMs(job.attempt))
+    throw new QueueRetryAfterError(`DeepWater brief action ${payload.actionId} will retry`, retryDelayMs(job.attempt), {
+      expiresAt: ledgerRetryDeadline(payload),
+      reason: DEEP_WATER_LEDGER_RETRY_REASON,
+    })
   }
   if (legacy) return finishLauncherCancel(deps, run, payload, deepWaterCancelOutcome(answer))
   await applyAnswerOf(deps, run, payload, answer)

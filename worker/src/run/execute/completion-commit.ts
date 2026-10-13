@@ -16,6 +16,24 @@ import { cleanupRunResumeState } from './terminal-cleanup.js'
  */
 const UNCERTAIN_COMMIT_RETRY_MS = 1_000
 
+/**
+ * The run job's wait when a completion COMMIT lost its acknowledgement and the
+ * read-back that would settle it could not run. Each redelivery claims the run
+ * afresh: a commit that landed left it `completed`, which the claim refuses and
+ * the job acks, and one that did not left it `running` for the claim to resume,
+ * so the wait ends as soon as Postgres answers.
+ */
+export const UNCERTAIN_COMMIT_RETRY_REASON = 'run_completion_commit_unverified'
+
+/**
+ * How long a job may keep redelivering on that wait before it is dead-lettered
+ * (and, once recovery is enabled, the run ends through it). Ten minutes of
+ * Postgres refusing a one-row read is an outage the job does not outlive. Set by
+ * the first deferral and never extended by the queue, so it is measured from
+ * the worker's clock: the read that would give the database's has just failed.
+ */
+export const UNCERTAIN_COMMIT_DEADLINE_MS = 10 * 60_000
+
 const verifySuccessfulCommit = async (
   prisma: PrismaClient,
   runId: string,
@@ -105,7 +123,11 @@ export const commitSuccessfulRun = async (
       throw new QueueRetryAfterError(
         `Run completion commit for ${input.runId} could not be verified`,
         UNCERTAIN_COMMIT_RETRY_MS,
-        { cause: new AggregateError([transactionError, readError]) },
+        {
+          cause: new AggregateError([transactionError, readError]),
+          expiresAt: new Date(Date.now() + UNCERTAIN_COMMIT_DEADLINE_MS),
+          reason: UNCERTAIN_COMMIT_RETRY_REASON,
+        },
       )
     }
     throw transactionError

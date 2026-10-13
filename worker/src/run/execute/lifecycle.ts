@@ -120,6 +120,18 @@ export const handBackRunExecution = async (
   return released === 1
 }
 
+/** The run job's wait when the hand-back failed: the claim it left behind must age past the takeover window. */
+export const HAND_BACK_RETRY_REASON = 'run_hand_back_failed'
+
+/**
+ * How long a job may keep deferring for failed hand-backs, from the first. One
+ * wait is the takeover window and a second claim; fifteen minutes allows a few
+ * more before the job is dead-lettered (and, once recovery is enabled, the run
+ * ends through it). Measured on the worker's clock: the statement that failed
+ * was the database's.
+ */
+export const HAND_BACK_RETRY_DEADLINE_MS = 15 * 60_000
+
 /**
  * Hand back a retrying run, deferring the queue claim past the lease takeover
  * window when the hand-back statement itself cannot reach Postgres. The queue
@@ -136,7 +148,11 @@ export const handBackRunExecutionForRetry = async (
     throw new QueueRetryAfterError(
       `run ${runId} claim hand-back failed; retry after takeover window`,
       EXECUTOR_TAKEOVER_MS + 1_000,
-      { cause: error },
+      {
+        cause: error,
+        expiresAt: new Date(Date.now() + HAND_BACK_RETRY_DEADLINE_MS),
+        reason: HAND_BACK_RETRY_REASON,
+      },
     )
   }
 }

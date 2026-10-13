@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 
-import { QueueRetryAfterError } from '@nessie/runtime'
+import { DEEP_WATER_ACTION_RETRY_WINDOW_MS, QueueRetryAfterError } from '@nessie/runtime'
 
+import { DEEP_WATER_LEDGER_RETRY_REASON } from '../../src/control/deepwater-brief-action.js'
 import { withActionFixture } from './deep-water-brief-action-fixture.js'
 import { researchId, wireScope } from './deep-water-watch-fixture.js'
 
@@ -138,8 +139,13 @@ withActionFixture('an unreachable Ledger is retried with the same call, for 30 m
   const { run } = await fixture.openBrief()
   const reply = await fixture.begin(run, { kind: 'reply', message: 'Are you there?' })
   fixture.ledger.answer('research_scope_reply', { error: 'upstream_unavailable', status_code: 503 }, false)
-  await assert.rejects(fixture.perform(reply), (error: unknown) => error instanceof QueueRetryAfterError)
-  await assert.rejects(fixture.perform(reply), (error: unknown) => error instanceof QueueRetryAfterError)
+  // One named wait whose queue deadline outlasts the action's own window by a
+  // retry, so the window's give-up below is always what ends it (plan D4).
+  const deadline = Date.parse(reply.acceptedAt) + DEEP_WATER_ACTION_RETRY_WINDOW_MS + 60_000
+  const retried = (error: unknown) => error instanceof QueueRetryAfterError
+    && error.reason === DEEP_WATER_LEDGER_RETRY_REASON && error.expiresAt?.getTime() === deadline
+  await assert.rejects(fixture.perform(reply), retried)
+  await assert.rejects(fixture.perform(reply), retried)
   const [first, second] = fixture.ledger.calls
   assert.equal(first?.toolCallId, second?.toolCallId, 'a retry replays the same call')
   assert.equal((await fixture.read(run.id)).scopeState?.pendingAction?.error, null, 'still in flight')
