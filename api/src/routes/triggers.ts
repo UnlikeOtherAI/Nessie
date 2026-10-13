@@ -1,3 +1,4 @@
+import { registerTriggerHistoryRoutes } from './trigger-history.js'
 import { registerTriggerIndexRoutes } from './trigger-index.js'
 import type { FastifyInstance, FastifyReply } from 'fastify'
 import { selectedTeamIdOf } from '@nessie/db'
@@ -19,7 +20,6 @@ import {
   dispatchAgentTrigger,
   getAgentTrigger,
   listAgentTriggerActivity,
-  listAgentTriggerDeliveries,
   listScheduledTriggers,
 } from '../services/triggers.js'
 import { registerTriggerIntakeRoutes } from './trigger-intake.js'
@@ -89,6 +89,7 @@ export const registerTriggerRoutes = (app: FastifyInstance, deps: RouteDeps): vo
 
   /** An owner, or a ticket trigger's author who can still edit its board (`trigger-readable.ts`). */
   const readableTrigger = createTriggerReader({ isTriggerAccessibleToActor, prisma })
+  registerTriggerHistoryRoutes(app, deps)
 
   app.get('/api/agents/:agentId/triggers', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
@@ -503,34 +504,6 @@ export const registerTriggerRoutes = (app: FastifyInstance, deps: RouteDeps): vo
         workflowRunId: dispatched.workflowRunId,
       }),
     )
-  })
-
-  // The same readers as the trigger's own page: an owner, or a ticket
-  // trigger's author.
-  app.get('/api/triggers/:triggerId/history', async (request, reply) => {
-    const actorContext = requireActorContext(request, reply)
-    if (!actorContext) {
-      return reply
-    }
-
-    const { triggerId } = request.params as { triggerId: string }
-    const readable = await readableTrigger(actorContext, triggerId)
-    if (!readable) {
-      sendApiError(reply, 404, 'TRIGGER_NOT_FOUND', 'Trigger not found')
-      return reply
-    }
-    const { scope } = readable
-
-    const rawLimit = (request.query as { limit?: string }).limit
-    const parsedLimit = rawLimit === undefined ? 20 : Number.parseInt(rawLimit, 10)
-    if (Number.isNaN(parsedLimit)) {
-      sendApiError(reply, 400, 'INVALID_LIMIT', 'limit must be an integer')
-      return reply
-    }
-    const limit = Math.min(Math.max(parsedLimit, 1), 100)
-
-    const deliveries = await listAgentTriggerDeliveries(prisma, scope, limit)
-    return createApiResponse(AgentTriggerDeliveryRecordSchema.array().parse(deliveries))
   })
 
   app.get('/api/triggers/scheduled', async (request, reply) => {

@@ -13,7 +13,7 @@ import { BoardEpicsProvider } from '../../src/components/features/projects/kanba
 import { KanbanBoard } from '../../src/components/features/projects/kanban/KanbanBoard'
 import type { BoardColumnView } from '../../src/components/features/projects/kanban/kanban-config'
 import { TicketWorkChip } from '../../src/components/features/ticket-work/TicketWorkChip'
-import { TriggerDetail } from '../../src/components/features/triggers/TriggerDetail'
+import { TriggerDetailFixture as TriggerDetail } from './TriggerDetailFixture'
 import { TriggerEditorDialog } from '../../src/components/features/triggers/TriggerEditorDialog'
 import { WorkflowInstallationDetail } from '../../src/components/features/workflows/WorkflowInstallationDetail'
 import { initializeLocalization } from '../../src/i18n/i18n'

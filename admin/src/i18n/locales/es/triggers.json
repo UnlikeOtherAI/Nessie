@@ -213,7 +213,9 @@
     "pended": "Despertó al agente en su hilo; se ejecuta después de la ejecución que ya trabaja allí.",
     "folded": "Añadido a una activación que ya esperaba.",
     "wakeLimit": "Despertado demasiadas veces para este asunto ({{subject}}); la próxima activación tras el límite cubre lo que llegó mientras tanto.",
-    "subject": "asunto"
+    "subject": "asunto",
+    "result": "Resultado",
+    "when": "Cuándo"
   },
   "fields": {
     "scheduleMode": "Modo de programación",

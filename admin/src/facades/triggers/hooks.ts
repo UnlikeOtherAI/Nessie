@@ -1,3 +1,4 @@
+import { usePagedList } from '../pagination/usePagedList'
 import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useMutation } from '../../providers/useContentMutation'
 import type { AgentTriggerMachineAccessEffect } from '@nessie/schemas'
@@ -95,6 +96,12 @@ export const useTriggerHistory = (triggerId?: string, limit = 10) => {
     enabled: Boolean(triggerId),
   })
 }
+
+/** The complete history belongs to the trigger page; small agent previews keep their bounded read. */
+export const useTriggerDeliveries = (triggerId?: string) => usePagedList<AgentTriggerDeliveryRecord>({
+  enabled: Boolean(triggerId), path: `/api/triggers/${triggerId}/history`,
+  queryKey: triggerKeys.history(triggerId, 0), scope: triggerId, preferenceKey: 'trigger-deliveries',
+})
 
 export const useCreateAgentTrigger = () => {
   const apiClient = useApiClient()
