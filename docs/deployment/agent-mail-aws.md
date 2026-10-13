@@ -166,6 +166,25 @@ never discard them to hide a broken consumer.
 
 ## Sending access and final verification
 
+### Sandbox identities
+
+On 2026-10-13, SES in `eu-west-1` confirmed `SUCCESS` and sending enabled for
+`nessie.works`, `unlikeotherai.com`, `deepwater.live`, `deeptest.live` and
+`salesnerd.live`. Domain verification covers the 17 connected UnlikeOtherAI
+mailboxes: `hello`, `sales` and `support` at each of those five domains, plus
+`ondrej@unlikeotherai.com` and `jakub@unlikeotherai.com`. The four additional
+domains use separate SES DKIM CNAME records in Cloudflare; their existing mail
+routing stays with their current providers.
+
+`ondrej.rafaj@gmail.com` is separately verified. Its AWS verification message
+was read through the owner's connected Gmail mailbox in Nessie and its
+Ireland-region confirmation link completed; SES then reported `SUCCESS`.
+These identities are eligible as both senders and recipients while sandboxed.
+This does not remove the account's sandbox quota or broaden the application's
+scoped runtime IAM principal beyond its agent-address policy.
+
+### Production access and delivery
+
 Production-access request submitted to SES on 2026-10-13. SES currently reports
 `DENIED`; support case `179189521500465` requested further information:
 AWS's automated response asks for volume, recipient sources and a sample before
