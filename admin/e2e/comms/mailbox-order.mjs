@@ -29,6 +29,21 @@ export const verifyMailboxOrder = async ({ context, page, menu, shots, width }) 
       'All must be fixed and every mailbox must be movable')
   }
   const originalUrl = page.url()
+  const pickUp = async (handle) => {
+    await handle.focus()
+    await page.keyboard.press('Space')
+    await group.locator('[data-dragging="true"]').waitFor()
+    // Keyboard coordinates read the measured rows after the pickup render.
+    await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))))
+  }
+  const moveKey = async (key) => {
+    await page.keyboard.press(key)
+    await page.waitForFunction(() => {
+      const row = document.querySelector('#sidebar-menu-clients-mailboxes [data-dragging="true"]')
+      const transform = row && getComputedStyle(row).transform
+      return transform && transform !== 'none' && new DOMMatrixReadOnly(transform).m42 !== 0
+    })
+  }
   await page.reload({ waitUntil: 'domcontentloaded' })
   await expectOrder(['All', 'Alex work', 'Finance inbox', 'Operations inbox'])
   const source = group.getByRole('button', { name: 'Move Operations inbox', exact: true })
@@ -47,14 +62,12 @@ export const verifyMailboxOrder = async ({ context, page, menu, shots, width }) 
   accounts.reverse()
   await page.reload({ waitUntil: 'domcontentloaded' })
   await expectOrder(['All', 'Operations inbox', 'Alex work', 'Finance inbox'])
-  await source.focus()
-  await page.keyboard.press('Space')
-  await page.keyboard.press('ArrowDown')
+  await pickUp(source)
+  await moveKey('ArrowDown')
   await page.keyboard.press('Space')
   await expectOrder(['All', 'Alex work', 'Operations inbox', 'Finance inbox'])
-  await group.getByRole('button', { name: 'Move Finance inbox', exact: true }).focus()
-  await page.keyboard.press('Space')
-  await page.keyboard.press('ArrowUp')
+  await pickUp(group.getByRole('button', { name: 'Move Finance inbox', exact: true }))
+  await moveKey('ArrowUp')
   await page.keyboard.press('Escape')
   await expectOrder(['All', 'Alex work', 'Operations inbox', 'Finance inbox'])
   if (width === 390) {
@@ -76,9 +89,8 @@ export const verifyMailboxOrder = async ({ context, page, menu, shots, width }) 
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
     await cdp.detach()
     await expectOrder(['All', 'Alex work', 'Finance inbox', 'Operations inbox'])
-    await finance.focus()
-    await page.keyboard.press('Space')
-    await page.keyboard.press('ArrowDown')
+    await pickUp(finance)
+    await moveKey('ArrowDown')
     await page.keyboard.press('Space')
     await expectOrder(['All', 'Alex work', 'Operations inbox', 'Finance inbox'])
   }
