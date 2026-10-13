@@ -612,3 +612,30 @@ test('a paused partial answer keeps its keyed notice in the durable completion d
   assert.deepEqual(messageCreates[0]?.data.metadata, { ...metadata, postedByRunId: RUN_ID })
   assert.deepEqual((queuedPayloads[0]?.delivery as Record<string, unknown>)?.metadata, metadata)
 })
+
+
+test('quiet unattended mail preserves completion audit and suppresses text, done reactions and watch rows', async () => {
+  const { deps, messageCreates, queuedPayloads, sse, ws } = makeDeps()
+  const events: unknown[] = []
+  deps.prisma.taskEvent.create = (async (input: unknown) => { events.push(input); return {} }) as never
+  await complete(deps, makeContext(ROOT_MESSAGE_ID), 'Hotovo, nabídku jsem označil jako přečtenou.', {
+    concludedQuietly: true, mailOutcome: 'silent', markedDone: true,
+    rollingWatch: { triggerId: PLAN_ID },
+  })
+  assert.equal(messageCreates.length, 0)
+  assert.deepEqual(queuedPayloads[0]?.delivery, { kind: 'silent' })
+  assert.deepEqual(ws, [])
+  assert.deepEqual(sse, [])
+  assert.ok(events.some(event => (event as { data: { eventType: string } }).data.eventType === 'run.mail_outcome'))
+})
+
+test('a meaningful unattended mail reply carries its deferred authorized doorway in the one final message', async () => {
+  const { deps, messageCreates, queuedPayloads } = makeDeps()
+  const doorway = { source: 'mailbox', mode: 'account', accountId: USER_ID }
+  await complete(deps, makeContext(), 'Please review this draft.', {
+    mailOutcome: 'notify', messageMetadata: { mailSurfaceDoorway: doorway },
+  })
+  assert.equal(messageCreates.length, 1)
+  assert.deepEqual(messageCreates[0]!.data.metadata, { mailSurfaceDoorway: doorway, postedByRunId: RUN_ID })
+  assert.equal((queuedPayloads[0]?.delivery as { kind: string }).kind, 'message')
+})

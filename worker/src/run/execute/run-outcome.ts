@@ -1,3 +1,4 @@
+import { judgeMailAutomationOutcome } from './mail-automation-outcome.js'
 import type { DeepWaterHandoffRunLocator, InvocationRecord } from '@nessie/runtime'
 import type { RunExecuteJobPayload } from '@nessie/schemas'
 import type { LoopResult } from '../agentic-loop.js'
@@ -240,6 +241,10 @@ export const handleRunLoopOutcome = async (
     return 'failed'
   }
 
+  const mailOutcome = context.mailAutomationNeedsAttention ? 'notify'
+    : context.mailAutomation ? await judgeMailAutomationOutcome(input.inference.runUtility, {
+    prompt: input.prompt, responseText, invocations: input.loopResult.invocations,
+  }) : undefined
   const rollingWatch = await resolveRollingWatch(deps, payload, context, {
     decide: input.inference.decide,
     responseText,
@@ -249,13 +254,16 @@ export const handleRunLoopOutcome = async (
   // A prepared call that ran on its own has nothing to say: its answer is marked done.
   const markedDone = (input.loopResult.preparedCompleted === true && !input.reacted)
     || isMarkedDone(context.oneOnOnePlan, input.reacted, responseText)
-  const concludedQuietly = !reactionWasTheAnswer && concludesQuietly(payload, responseText)
+  const concludedQuietly = mailOutcome === 'silent' || (!reactionWasTheAnswer && concludesQuietly(payload, responseText))
 
   await completeRunExecution(deps, payload, context, input.planContext, {
     invocations: input.loopResult.invocations,
     iterations: input.loopResult.iterations,
     memories: input.setup.memories,
-    responseText,
+    responseText: context.mailDecisionCardDelivered ? '' : responseText,
+    ...(mailOutcome ? { mailOutcome } : {}),
+    ...(mailOutcome === 'notify' && context.deferredMailDoorway
+      ? { messageMetadata: { mailSurfaceDoorway: context.deferredMailDoorway } } : {}),
     ...(rollingWatch ? { rollingWatch } : {}),
     ...(reactionWasTheAnswer ? { reactionWasTheAnswer: true } : {}),
     ...(markedDone ? { markedDone: true } : {}),
