@@ -695,6 +695,16 @@ A pager is drawn only when there is something to page. A list whose rows all
 fit on one page has no strip at all; it stays for a single page only while the
 page size is above the default of 25, so a widened list can be narrowed again.
 
+Each owning list remembers its chosen 10/25/50/100 display size across reloads
+and fresh visits, independently of other lists. `usePagedList` names a stable
+`preferenceKey`; client-side lists use the same `usePageSizePreference` hook.
+Preferences use the admitted server/account/organisation/team storage boundary,
+never an ambient global size. A valid URL size overrides the remembered default
+without rewriting it; choosing a size saves the preference and starts a fresh
+cursor walk. Narrower server contracts validate both restored and requested
+sizes against their supported maximum. Browser proof and the surface audit are
+in [list pagination](../testing/list-pagination.md).
+
 Feedback history is a bounded, personal organization history: it preserves
 records across selected-team switches. Attachment authorization still uses the
 selected team. Model pricing pages the active own and published catalogue in

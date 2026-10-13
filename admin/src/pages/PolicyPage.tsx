@@ -74,7 +74,7 @@ export const PolicyPage = () => {
   // this hook's own cache entry. See AuditLogPage's identical note.
   const cacheKey = [...policyKeys.rules, 'page']
 
-  const rows = usePagedList<PolicyRule>({
+  const rows = usePagedList<PolicyRule>({ preferenceKey: 'policy-rules',
     enabled: isOrganizationAdmin,
     path: '/api/policy/rules',
     queryKey: cacheKey,

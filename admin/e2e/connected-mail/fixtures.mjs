@@ -407,7 +407,11 @@ export const createMailFixtures = ({ superAdmin = false } = {}) => {
       mailboxComposeCardVisible = false
       doorway = { accountId: 'gmail-1', draftId: gmailDraftId, mode: 'compose', source: 'gmail' }
     },
-    showMailboxComposeCard: () => {
+    showMailboxComposeCard: ({ cc = 'team@acme.example', bcc = 'audit@acme.example' } = {}) => {
+      for (const block of mailboxComposeCard.blocks) {
+        if (block.type === 'input' && block.key === 'cc') block.default = cc
+        if (block.type === 'input' && block.key === 'bcc') block.default = bcc
+      }
       mailboxComposeCardResolution = null
       mailboxComposeCardVisible = true
       doorwayVisible = true

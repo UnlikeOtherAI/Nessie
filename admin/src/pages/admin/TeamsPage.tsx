@@ -1,10 +1,10 @@
+import { usePageSizePreference } from '../../facades/pagination/usePageSizePreference'
 import { useTranslation } from 'react-i18next'
 import { TeamAvatar } from '../../components/primitives/TeamAvatar'
 import { QueryState } from '../../components/shared/QueryState'
 import { DataTable } from '../../components/shared/DataTable'
 import { OrganizationWideMarker } from '../../components/shared/OrganizationWideMarker'
 import { PaginationFooter } from '../../components/shared/PaginationFooter'
-import { DEFAULT_PAGE_LIMIT } from '@nessie/schemas'
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { SettingsPanel } from '../../components/shared/SettingsPanel'
@@ -28,7 +28,7 @@ export const TeamsPage = () => {
   const teams = useTeams()
   const rows = (teams.data ?? []).filter((team) => canManage || team.id === me?.context.teamId)
   const navigate = useNavigate()
-  const [pageSize, setPageSize] = useState(DEFAULT_PAGE_LIMIT)
+  const [pageSize, setPageSize] = usePageSizePreference('teams')
   const [requestedPage, setPage] = useState(0)
   const pageCount = Math.max(1, Math.ceil(rows.length / pageSize))
   const page = Math.min(requestedPage, pageCount - 1)

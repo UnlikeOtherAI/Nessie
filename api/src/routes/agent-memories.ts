@@ -141,7 +141,19 @@ export const registerAgentMemoryRoutes = (app: FastifyInstance, deps: AgentMemor
     const scope = await withAgent(request, reply, agentParams)
     const query = scope ? parseInput(AgentMemoryListQuerySchema, request.query, reply, 'query') : null
     if (!scope || !query) return reply
-    try { return createApiResponse(await listAgentMemories(memories, scope.actor, scope.agentId, query)) }
+    let offset = query.offset
+    if (query.cursor) {
+      const value = Number(query.cursor.replace(/^memory-offset:/, ''))
+      if (!query.cursor.startsWith('memory-offset:') || !Number.isInteger(value) || value < 0 || value > 100_000) {
+        return sendApiError(reply, 400, 'VALIDATION_ERROR', 'Invalid memory cursor', 'query')
+      }
+      offset = value
+    }
+    try {
+      const page = await listAgentMemories(memories, scope.actor, scope.agentId, { ...query, offset })
+      return createApiResponse(page, { hasMore: page.nextOffset !== null,
+        nextCursor: page.nextOffset === null ? null : `memory-offset:${page.nextOffset}`, prevCursor: null })
+    }
     catch (failure) { return sendFailure(reply, failure) }
   })
 

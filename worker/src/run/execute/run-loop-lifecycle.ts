@@ -184,8 +184,9 @@ export const createRunLoopLifecycle = (
         connectorUsage,
         toolCallRecordId,
         providerCallId,
+        outcome,
       ) => {
-        if (context.mailAutomation && !success) {
+        if (context.mailAutomation && !success && !outcome?.correctable) {
           context.mailAutomationNeedsAttention = true
           context.mailAutomationToolFailed = true
         }
@@ -202,6 +203,7 @@ export const createRunLoopLifecycle = (
           toolName,
           connectorUsage,
           toolCallRecordId,
+          ...(outcome?.correctable ? { correctable: true } : {}),
         })
         // The thought log's line for this call names its ToolCall, which is
         // how the thought-process dialog finds the call's screenshots.

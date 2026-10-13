@@ -6,6 +6,7 @@ import { handleRunLoopOutcome } from './run-outcome.js'
 import type { RunContext } from './types.js'
 import type { RunInference } from './run-inference.js'
 import { createRunLoopLifecycle } from './run-loop-lifecycle.js'
+import { CORRECTABLE_TOOL_FAILURE_EVENT, CORRECTABLE_TOOL_FAILURE_REVOKED_EVENT } from './tool-events.js'
 
 test('unattended mail withholds text deltas while interactive chat keeps its normal stream', async () => {
   for (const mailAutomation of [true, false]) {
@@ -110,6 +111,39 @@ test('a tool failure after a posted compose decision still delivers its failure 
   const c = await finishMail(context, 'The mailbox disconnected before the remaining action could finish.', call)
   assert.equal(c.messageCreates.length, 1)
   assert.equal((c.queuedPayloads[0]?.delivery as { kind: string }).kind, 'message')
+})
+
+test('a persisted discovery correction does not add an acknowledgement behind a delivered mail form', async () => {
+  for (const unresolvedActionFailure of [false, true]) {
+    const context = { ...makeContext(), mailAutomation: true }
+    const call = (async () => { assert.fail('the durable form is already visible') }) as RunInference['runUtility']
+    const c = await finishMail(context, unresolvedActionFailure ? 'A later mail action failed.'
+      : 'The reply form is posted and waiting for you.', call, deps => {
+      deps.prisma.taskEvent.findMany = (async (query: unknown) => {
+        assert.deepEqual(query, { where: { taskId: context.task.id,
+          eventType: { in: [CORRECTABLE_TOOL_FAILURE_EVENT, CORRECTABLE_TOOL_FAILURE_REVOKED_EVENT] },
+          payload: { path: ['runId'], equals: context.run.id } }, select: { payload: true, eventType: true } })
+        return [{ eventType: CORRECTABLE_TOOL_FAILURE_EVENT,
+          payload: { runId: context.run.id, toolCallId: ROOT_MESSAGE_ID } }]
+      }) as never
+      deps.prisma.agentCard.findFirst = (async () => ({ id: ROOT_MESSAGE_ID })) as never
+      deps.prisma.toolCall.findFirst = (async (query: { where: { id: unknown } }) => {
+        assert.deepEqual(query.where.id, { notIn: [ROOT_MESSAGE_ID] })
+        return unresolvedActionFailure ? { id: PLAN_ID } : null
+      }) as never
+    })
+    assert.equal(c.messageCreates.length, unresolvedActionFailure ? 1 : 0)
+    assert.equal((c.queuedPayloads[0]?.delivery as { kind: string }).kind,
+      unresolvedActionFailure ? 'message' : 'silent')
+  }
+})
+
+test('interactive chat keeps its final answer after a card and never consults unattended-mail classification', async () => {
+  const call = (async () => { assert.fail('ordinary chat has no mail outcome judgement') }) as RunInference['runUtility']
+  const c = await finishMail(makeContext(), 'I prepared the requested reply.', call, deps => {
+    deps.prisma.taskEvent.findMany = (async () => { assert.fail('this is human chat') }) as never
+  })
+  assert.equal(c.messageCreates.length, 1)
 })
 
 test('a crash-resumed mail run restores its posted card and failed-tool notice from exact run-owned audit', async () => {
