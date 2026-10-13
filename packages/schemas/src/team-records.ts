@@ -56,6 +56,8 @@ export type PersonalAssistantPresenceParticipant = z.infer<
 export const ChannelRecordSchema = z.object({
   /** Integrated conversation: access and lifetime belong to this dashboard. */
   dashboardId: z.string().uuid().nullish(),
+  /** Clients owns navigation for this internal activity room. */
+  clientsEndpointId: z.string().uuid().optional(),
   decisionPolicy: ChannelDecisionPolicySchema.nullish(),
   adminOnlyPosting: z.boolean().optional(),
   mandatoryAnnouncements: z.boolean().optional(),
@@ -73,7 +75,7 @@ export const ChannelRecordSchema = z.object({
   isGroupDm: z.boolean().optional(),
   visibility: z.enum(['public', 'protected', 'private']),
   organizationId: OrganizationIdSchema,
-  // Standalone channels are organization-wide. Their hidden system container
+  // Standalone channels live in the selected team. Their hidden system container
   // exists only to preserve the channel/team relational model; it is never a
   // user-visible project.
   scope: z.enum(['project', 'standalone', 'clients']).optional(),
@@ -151,7 +153,10 @@ export const ChannelRecordSchema = z.object({
   personalAssistantPresences: PersonalAssistantPresenceParticipantSchema.array().optional(),
   createdAt: TimestampSchema,
   updatedAt: TimestampSchema,
-})
+}).refine((record) => record.systemChannelType === 'client_channel'
+  ? record.scope === 'clients' && record.projectId === null && record.projectName === null
+  : record.scope !== 'clients' && record.projectId !== null && record.projectName !== null,
+{ message: 'Only Clients activity rooms are project-free' })
 export type ChannelRecord = z.infer<typeof ChannelRecordSchema>
 
 /**

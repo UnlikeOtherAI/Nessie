@@ -1,6 +1,7 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useMutation } from '../../providers/useContentMutation'
 import {
+  CommsAccountActivitySchema,
   CommsAgentModeSchema,
   CommsEndpointAgentCandidatesSchema,
   CommsEndpointAgentsSchema,
@@ -74,5 +75,16 @@ export const useRemoveCommsEndpointAgent = (id: string) => {
     ),
     onSuccess: refresh,
     onError: refresh,
+  })
+}
+
+export const useCommsAccountActivity = (id: string | undefined, threadId: string | null) => {
+  const api = useApiClient()
+  return useQuery({
+    enabled: Boolean(id),
+    queryKey: ['customer-comms', 'account-activity', id, threadId],
+    queryFn: async () => CommsAccountActivitySchema.parse(await api.get(
+      `/api/comms/endpoints/${encodeURIComponent(id!)}/activity${threadId ? `?thread=${encodeURIComponent(threadId)}` : ''}`,
+    )),
   })
 }

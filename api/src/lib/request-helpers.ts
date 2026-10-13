@@ -329,7 +329,7 @@ export const createRequestHelpers = (prisma: PrismaClient) => {
     })
     // A soft-deleted channel is invisible to every reader, including the
     // realtime scope check (`filterAuthorizedScopes`) that asks this.
-    if (!channel || channel.deletedAt) return null
+    if (!channel || channel.deletedAt || channel.systemChannelType === 'client_channel') return null
     if (channel.organizationId !== organizationId) return null
     if (channel.dashboardId && !(await canReadDashboardConversation(prisma, {
       dashboardId: channel.dashboardId, userId, organizationId, teamId,

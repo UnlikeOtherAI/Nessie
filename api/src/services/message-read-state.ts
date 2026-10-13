@@ -7,7 +7,7 @@ import {
   viewerSatisfiesBasis,
 } from '@nessie/runtime'
 import type { UoaSessionIdentity } from '@nessie/schemas'
-import { buildViewerThreadWhere } from '@nessie/team-admin'
+import { buildViewerThreadWhere, isLiveCommsTeamMember } from '@nessie/team-admin'
 import { canReadDashboardConversation } from '@nessie/dashboard'
 
 /**
@@ -33,6 +33,8 @@ export const findThreadForUser = async (
   organizationId: string,
   /** The selected team: a thread of another team's room is not found. */
   teamId: string,
+  /** Clients activity is admitted only on explicitly read-only routes. */
+  clientsReader?: { uoaTeamRoles?: Record<string, string> },
 ): Promise<
   (Thread & {
     channel: {
@@ -53,7 +55,10 @@ export const findThreadForUser = async (
       id: threadId,
       OR: [buildViewerThreadWhere(userId, organizationId, teamId), {
         channel: { dashboardId: { not: null }, organizationId, deletedAt: null },
-      }],
+      }, ...(clientsReader ? [{ channel: { organizationId, teamId, deletedAt: null,
+        systemChannelType: 'client_channel' as const, projectId: null,
+        commsEndpointRoom: { is: { organizationId, teamId } },
+      } }] : [])],
     },
     include: {
       channel: {
@@ -68,6 +73,9 @@ export const findThreadForUser = async (
       },
     },
   })
+  if (thread?.channel.systemChannelType === 'client_channel' && (!clientsReader
+    || !await isLiveCommsTeamMember(prisma, { organizationId, teamId, userId,
+      uoaTeamRoles: clientsReader.uoaTeamRoles }))) return null
   if (thread?.channel.dashboardId && !(await canReadDashboardConversation(prisma, {
     dashboardId: thread.channel.dashboardId, userId, organizationId, teamId,
   }))) return null
