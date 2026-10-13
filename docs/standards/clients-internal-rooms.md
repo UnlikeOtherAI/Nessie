@@ -48,6 +48,7 @@ writer would otherwise violate the new CHECK.
 Focused verification uses `DATABASE_URL=… pnpm exec turbo run test:clients-ownership
 --filter=@nessie/api --filter=@nessie/admin --filter=@nessie/team-admin
 --filter=@nessie/runtime --filter=@nessie/memory --filter=@nessie/worker
+--filter=@nessie/mcp-manage
 --concurrency=1`. The database gate
 covers current team and revoked access, stale membership/favorites, per-viewer
 inbound news, foreign thread refusal and an isolated upgrade preserving room,
@@ -64,3 +65,5 @@ historical source fences. Project-only tools refuse an internal room rather than
 borrowing a project from the session.
 
 Ordinary admin navigation applies the shared `isProjectOwnedChannelRecord` type boundary before building project branches, starred channel links, search links, or channel mentions. Clients activity records stay on the account-owned doorway even when stale local records retain an old project binding.
+
+App access from an agent bound only to a Clients room can reach the owning team installation; it implies no project installation.
