@@ -27,7 +27,7 @@ export const resolveAgentMailboxAuthority = async (
     where: { id: input.agentId, organizationId: input.organizationId, deletedAt: null,
       AND: [agentWorkingInTeamWhere(input.teamId)] },
     select: { id: true, organizationId: true, ownerUserId: true, systemManaged: true,
-      agentKind: true, visibility: true, parentAgentId: true },
+      agentKind: true, visibility: true, parentAgentId: true, executionMode: true },
   })
   if (!agent || agent.parentAgentId) return denied
   const member = live.kind === 'local' ? await prisma.organizationMember.findUnique({
@@ -35,7 +35,7 @@ export const resolveAgentMailboxAuthority = async (
     select: { role: true },
   }) : null
   const isOrgAdmin = isAdminRole(live.kind === 'uoa' ? live.organizationRole : member?.role)
-  if (agent.agentKind === 'personal_assistant') {
+  if (agent.agentKind === 'personal_assistant' || agent.executionMode === 'external_mcp') {
     return { canRead: true, canManage: true, principalUserId: input.userId }
   }
   if (agent.systemManaged) {

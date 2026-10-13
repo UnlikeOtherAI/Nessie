@@ -8,6 +8,9 @@
   // and would otherwise select nothing.
   "globalDependencies": ["tsconfig.base.json", "eslint.config.js"],
   "tasks": {
+    "test:agent-email-identity": {
+      "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"]
+    },
     "test:executor-cancellation": {
       "dependsOn": ["^build", "@nessie/local-inference-host#build"],
       "cache": false,

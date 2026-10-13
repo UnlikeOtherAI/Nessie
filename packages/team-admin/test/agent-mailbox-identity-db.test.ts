@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { randomUUID } from 'node:crypto'
 import { PrismaClient } from '@prisma/client'
+import { canReadAgentMailbox } from '@nessie/runtime'
 import { createAgentMailbox, loadAgentMailbox, updateAgentMailbox,
   mailboxLabelFromName } from '../src/agent-mailbox.js'
 
@@ -25,6 +26,10 @@ dbTest('mailbox identities preserve PA collision reservations across teams and p
       await prisma.project.update({ where: { id: project.id }, data: { teamId: team.id } })
       return team
     }))
+    for (const user of users) {
+      await prisma.organizationMember.create({ data: { organizationId: org.id, userId: user.id, role: 'owner' } })
+      await prisma.teamMember.createMany({ data: teams.map((team) => ({ teamId: team.id, userId: user.id })) })
+    }
     const agent = await prisma.agent.create({ data: { name: 'Personal Assistant', role: 'assistant',
       organizationId: org.id, agentKind: 'personal_assistant', systemManaged: true,
       surfacePolicy: 'dm_only', delegationMode: 'act_as_requesting_user' } })
@@ -41,6 +46,12 @@ dbTest('mailbox identities preserve PA collision reservations across teams and p
     assert.equal(await loadAgentMailbox(prisma, { agentId: agent.id, organizationId: org.id,
       teamId: teams[0].id, principalUserId: randomUUID() }), null)
     const first = mailboxes[0]
+    const reader = { organizationId: org.id, teamId: teams[0].id, userId: users[0].id, mailboxId: first.id }
+    assert.equal(await canReadAgentMailbox(prisma, reader), true)
+    assert.equal(await canReadAgentMailbox(prisma, { ...reader, userId: users[1].id }), false,
+      'an organisation owner cannot read another person’s PA mailbox')
+    assert.equal(await canReadAgentMailbox(prisma, { ...reader, teamId: teams[1].id }), false,
+      'the same person cannot read a mailbox through another selected team')
     assert.equal(first.enabled, true)
     assert.equal(first.canSend, false)
     await updateAgentMailbox(prisma, { mailboxId: first.id, organizationId: org.id,
@@ -53,6 +64,17 @@ dbTest('mailbox identities preserve PA collision reservations across teams and p
       teamId: teams[0].id, enabled: true })
     assert.equal(resumed?.id, first.id)
     assert.equal(resumed?.canSend, false)
+    const privateAgent = await prisma.agent.create({ data: { name: 'Private Scout', organizationId: org.id,
+      teamId: teams[0].id, ownerUserId: users[0].id, visibility: 'private' } })
+    const privateMailbox = await createAgentMailbox(prisma, { agentId: privateAgent.id, organizationId: org.id,
+      teamId: teams[0].id, createdByUserId: users[0].id, principalUserId: users[0].id,
+      defaultDomain: 'team0.example.nessie.works', localPart: 'private-scout' })
+    assert.equal(await canReadAgentMailbox(prisma, { ...reader, mailboxId: privateMailbox.id }), true)
+    assert.equal(await canReadAgentMailbox(prisma, { ...reader, mailboxId: privateMailbox.id, userId: users[1].id }), false)
+    await prisma.organizationMember.update({ where: { organizationId_userId: {
+      organizationId: org.id, userId: users[0].id,
+    } }, data: { deactivatedAt: new Date() } })
+    assert.equal(await canReadAgentMailbox(prisma, reader), false, 'membership revocation closes personal mail reads')
   } finally {
     await prisma.agentMailbox.deleteMany({ where: { organizationId: org.id } })
     await prisma.personalAssistantMailAssignment.deleteMany({ where: { organizationId: org.id } })
