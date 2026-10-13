@@ -85,8 +85,8 @@ export const clientsConversationReview = async ({ adminUrl, assert, browser, sho
       await form.getByRole('button', { name: resolution === 'approved' ? 'Send email' : 'Cancel', exact: true }).click()
       if (resolution === 'approved') {
         await form.getByRole('alert').waitFor()
-        assert(await form.getByRole('alert').textContent() === 'Mailbox permissions could not be checked. Try again.',
-          'a refused Send hid its actual error')
+        assert(await form.getByRole('alert').textContent()
+          === 'The service is temporarily unavailable. Try again in a moment.', 'a refused Send hid its localized error')
         assert(writes.length === 1, 'a refused Send automatically retried')
         await shot(page, `${width}-clients-conversation-review-refused-send`)
         await form.getByRole('button', { name: 'Send email', exact: true }).click()
