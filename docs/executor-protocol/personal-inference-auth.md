@@ -564,3 +564,34 @@ Disconnect retries old outcomes without claims or provider replay. It clears
 resource/user keys only after exact ACKs and durable outbox absence; a separate
 public controller then proves credential process generations stopped before
 lifting the last host restriction. Nonsecret registration mappings remain.
+
+Origin format 2 requires a durable `invocationPrepared` marker after the accepted
+ACK and before backend entry; inference access independently checks the exact
+prepared origin. An absent marker is evidence only in that producer format, never
+an assumption about older state. Reserved-without-result entries are reconstructed
+only before session startup or after its scheduler drains. The original source and
+model produce an empty error with unknown usage; unprepared entries first commit
+`preProviderClosed` and may carry trusted `not_sent`. That fence prevents a later
+invocation and permits nondispatch transport disposal. Prepared entries retain
+unknown usage/termination, without replaying the provider. Reconstructed results
+are encrypted before submission and retire reservations only after exact original
+signed ACK. All-slot/all-termination namespace absence is required before resource
+key deletion, including a crash before receipt-directory creation.
+
+The public controller retains child ownership even when startup ACK exceeds its
+15-second bound. It drains late public ACK bytes and awaits actual managed tree
+close; timeout never detaches custody or fabricates process stop. Start handoff is
+serialized account-wide and reloads the selected scope, so concurrent consoles do
+not create duplicate OAuth attempts. Connection failures retry within the same
+registered actor. An uncertain refresh remains nonretryable; an explicit subsequent
+sign-in may CAS-delete its no-token spent marker before a new verified code grant.
+The issued client/account mapping remains unchanged. Real pairing-code raw public
+keys are normalized and matched to their local private key before preparing a
+canonical SPKI challenge.
+
+Remote parent/provider revocation is bounded best effort on disconnect. An
+unavailable or revoked parent cannot permanently block local tooling once every
+credential/key/outbox is positively absent and every credential process is stopped.
+Pending historical outcomes still require their exact original server ACK and keep
+custody. Disconnected old profiles cannot start with their permanently retired key;
+a fresh scoped profile retains only the nonsecret issued registration mapping.

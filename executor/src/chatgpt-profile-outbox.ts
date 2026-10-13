@@ -11,6 +11,25 @@ import type { ManagedChatgptCredentialRuntime } from './chatgpt-managed-runtime.
 
 const missing = (error: unknown): boolean => (error as NodeJS.ErrnoException).code === 'ENOENT'
 
+/** Only before session launch or after its scheduler drains; never while work can invoke. */
+export const reconcileStoppedChatgptReceipts = async (input: {
+  custody: ChatgptReceiptCustody; journal: EncryptedLocalInferenceReceiptJournal
+  coordinator: LocalInferenceCoordinator
+}): Promise<void> => {
+  const { custody, journal, coordinator } = input
+  for (const reservation of await journal.pendingReservations()) {
+    const result = await custody.recoveryReceipt(reservation)
+    // Convert the original reserved slot to an encrypted retained result first.
+    // API failure then retries these exact bytes, not a provider invocation.
+    await journal.record(result)
+  }
+  for (const receipt of await journal.pending()) {
+    await custody.transport.result(receipt)
+    await journal.acknowledge(receipt)
+  }
+  await coordinator.flushTerminations(value => custody.transport.termination(value).then(() => undefined))
+}
+
 /** Registered credential child only; no new claims, model discovery or provider POST. */
 export const clearChatgptOutboxKeys = async (input: {
   runtime: ManagedChatgptCredentialRuntime; profile: ChatgptProfileRecord; key: ChatgptProfileKey | null
@@ -36,11 +55,7 @@ export const clearChatgptOutboxKeys = async (input: {
       canForget: async id => !await journal.hasPendingAttempt(id) && !await coordinator.hasPendingTermination(id) })
     journal = new EncryptedLocalInferenceReceiptJournal(custody.storage, Buffer.from(input.key.receiptKey, 'base64url'),
       () => new Date(), { personalCapacity: 4 })
-    for (const receipt of await journal.pending()) {
-      await custody.transport.result(receipt)
-      await journal.acknowledge(receipt)
-    }
-    await coordinator.flushTerminations(value => custody.transport.termination(value).then(() => undefined))
+    await reconcileStoppedChatgptReceipts({ custody, journal, coordinator })
     if (!await custody.settled() || (await journal.pending()).length !== 0) return false
     await runtime.mutation.barrier(directory)
     // This key signs only the old cloud resource. No private resource draft
@@ -50,9 +65,11 @@ export const clearChatgptOutboxKeys = async (input: {
   // receipt origins it still needs an explicit empty-slot/termination proof.
   const capacityExists = await lstat(capacity).catch(error => { if (missing(error)) return null; throw error })
   if (capacityExists) {
-    // All origins must be settled; the coordinator's all-slot namespace
-    // proof is required even when a crash left no receipt directory.
-    if (!exists) return false
+    const coordinator = await LocalInferenceCoordinator.openChatgpt(chatgptProfileSource(profile), {
+      directory: capacity, cloudMutation: runtime.mutation.mutate, cloudBarrier: runtime.mutation.barrier })
+    // Includes unbound slots and every termination, even when a crash happened
+    // before the receipt directory/origin could be created.
+    if (await coordinator.hasPendingCloudWork()) return false
     const resourceKey = join(capacity, 'resource-key.json')
     const resourceBytes = await readFile(resourceKey).catch(error => { if (missing(error)) return null; throw error })
     if (resourceBytes) await runtime.mutation.mutate(resourceKey, {

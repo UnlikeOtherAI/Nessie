@@ -36,14 +36,27 @@ export const matchingChatgptPairing = async (
   stateDirectory: string, intent: PersonalChatgptConnectIntent,
 ): Promise<ExecutorLocalState> => validateChatgptPairingState(await loadExecutorState(stateDirectory), intent)
 
+/** Pairing-code state retains raw Ed25519 bytes; delegation always uses canonical SPKI. */
+export const chatgptPreparationPublicKey = (state: ExecutorLocalState): string => {
+  const privateKey = createPrivateKey({ format: 'der', type: 'pkcs8',
+    key: Buffer.from(state.machinePrivateKey, 'base64url') })
+  if (privateKey.asymmetricKeyType !== 'ed25519') return refuse()
+  const publicBytes = createPublicKey(privateKey).export({ format: 'der', type: 'spki' })
+  const supplied = Buffer.from(state.machinePublicKey, 'base64url')
+  if (supplied.toString('base64url') !== state.machinePublicKey
+    || !supplied.equals(publicBytes) && !supplied.equals(publicBytes.subarray(-32))) return refuse()
+  return publicBytes.toString('base64url')
+}
+
 /** A fresh server projection without creating any new private key or work delegation. */
 export const prepareChatgptProfilePrincipal = async (
   stateDirectory: string, profile: ChatgptProfileRecord, intent: PersonalChatgptConnectIntent,
 ) => {
   const state = await matchingChatgptPairing(stateDirectory, intent)
+  const publicKey = chatgptPreparationPublicKey(state)
   const request = { executorId: state.executorId, connectionEpoch: state.connectionEpoch!,
     observedAt: new Date().toISOString(), nonce: randomOAuthValue(), profileId: profile.profileId,
-    publicKey: state.machinePublicKey, serverOrigin: intent.apiOrigin }
+    publicKey, serverOrigin: intent.apiOrigin }
   const challenge = ExecutorChatgptDelegationChallengeSchema.parse(await executorApi.personalChatgpt(state.apiBaseUrl,
     'challenge', ExecutorChatgptDelegationChallengeRequestSchema.parse({ ...request,
       signature: signExecutorDaemonPayload(state.machinePrivateKey, 'chatgpt.challenge', request) })))
@@ -52,7 +65,7 @@ export const prepareChatgptProfilePrincipal = async (
     || challenge.connectionEpoch !== state.connectionEpoch || challenge.principal.serverOrigin !== intent.apiOrigin
     || challenge.principal.organizationId !== intent.organizationId || challenge.principal.teamId !== intent.teamId
     || challenge.publicKeyFingerprint !== `sha256:${createHash('sha256')
-      .update(Buffer.from(state.machinePublicKey, 'base64url')).digest('hex')}`
+      .update(Buffer.from(publicKey, 'base64url')).digest('hex')}`
     || Date.parse(challenge.expiresAt) <= Date.now() || Date.parse(challenge.expiresAt) > Date.now() + 60000
     || createHash('sha256').update(canonicalExecutorJson(authority)).digest('hex') !== digest) return refuse()
   const reread = await matchingChatgptPairing(stateDirectory, intent)

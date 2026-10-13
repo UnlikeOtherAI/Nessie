@@ -150,3 +150,21 @@ test('disconnect custody can delete bytes but cannot load, refresh or publish a 
     await assert.rejects(readFile(f.path), { code: 'ENOENT' })
   } finally { await f.clean() }
 })
+
+test('explicit new sign-in retires only a spent marker and never retries its predecessor grant', async () => {
+  const f = await fixture()
+  try {
+    await f.credentials().save(tokens())
+    assert.equal(await f.credentials().clearSpent(), false)
+    assert.equal((await f.credentials().load()).refreshToken, 'fixture-refresh-token')
+    let grants = 0
+    await assert.rejects(f.credentials().refresh(async () => {
+      grants += 1
+      throw new Error('fixture uncertain refresh')
+    }))
+    assert.equal(await f.credentials().clearSpent(), true)
+    await f.credentials().save({ ...tokens(), refreshToken: 'new-code-grant-refresh' })
+    assert.equal((await f.credentials().load()).refreshToken, 'new-code-grant-refresh')
+    assert.equal(grants, 1)
+  } finally { await f.clean() }
+})

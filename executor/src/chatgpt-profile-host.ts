@@ -14,6 +14,7 @@ import type { ChatgptProfileKey } from './chatgpt-profile-key.js'
 import type { ManagedChatgptCredentialRuntime } from './chatgpt-managed-runtime.js'
 import { PersonalInferenceProtectionError } from './personal-inference-paths.js'
 import type { ChatgptOAuthProvider } from './chatgpt-oauth-provider.js'
+import { reconcileStoppedChatgptReceipts } from './chatgpt-profile-outbox.js'
 
 const fail = (): never => { throw new PersonalInferenceProtectionError('chatgpt_host_authority_unavailable') }
 
@@ -53,6 +54,7 @@ export const runProfileChatgptHost = async (input: {
   await custody.open()
   journal = new EncryptedLocalInferenceReceiptJournal(custody.storage, Buffer.from(input.key.receiptKey, 'base64url'),
     () => new Date(), { personalCapacity: 4 })
+  await reconcileStoppedChatgptReceipts({ custody, journal, coordinator })
   const store = new ChatgptProfileStore()
   await input.runtime.authority.assertCurrent()
   await store.update(input.profile.profileId, prior => {
@@ -92,6 +94,7 @@ export const runProfileChatgptHost = async (input: {
         if (live.connectionEpoch !== claimed.connectionEpoch || live.hostConnectionEpoch !== claim.connectionEpoch
           || live.publicKeyFingerprint !== claimed.publicKeyFingerprint
           || canonicalExecutorJson(live.principal) !== canonicalExecutorJson(claimed.principal)) return fail()
+        if ((await store.read(input.profile.profileId))?.reason === 'refresh_uncertain') return fail()
         await session.loop.reconcileReceipts()
         await session.heartbeat()
       })().catch(rejectRuntime).finally(() => { working = undefined })
@@ -105,5 +108,6 @@ export const runProfileChatgptHost = async (input: {
     // Historic HTTPS settlement uses original authority even when live work
     // is fenced. Failure leaves native receipts; never replays provider POST.
     await session.loop.reconcileReceipts().catch(() => undefined)
+    await reconcileStoppedChatgptReceipts({ custody, journal, coordinator }).catch(() => undefined)
   }
 }

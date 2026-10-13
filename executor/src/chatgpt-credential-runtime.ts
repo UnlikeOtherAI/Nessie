@@ -1,4 +1,5 @@
 import { isAbsolute, resolve, join } from 'node:path'
+import { setTimeout as delay } from 'node:timers/promises'
 import { lstat } from 'node:fs/promises'
 import { watch, type FSWatcher } from 'node:fs'
 import { z } from 'zod'
@@ -104,7 +105,8 @@ export const runChatgptCredentialRuntime = async (args: string[], dependencies: 
     let tokens
     const hasCredentials = await lstat(join(store.profileDirectory(profileId), 'credentials.json'))
       .catch((error: NodeJS.ErrnoException) => { if (error.code !== 'ENOENT') throw error; return null })
-    if (profile.registration.clientId && hasCredentials) {
+    const spent = profile.registration.clientId && hasCredentials ? await credentials.clearSpent() : false
+    if (profile.registration.clientId && hasCredentials && !spent) {
       tokens = await credentials.load()
     } else {
       const login = await startChatgptLoopbackLogin({ hostId: profile.registration.extAgentHostId,
@@ -137,8 +139,24 @@ export const runChatgptCredentialRuntime = async (args: string[], dependencies: 
       })
     } else {
       if (!key) return refused()
-      await runProfileChatgptHost({ runtime, profile, key, renewAuthority: renew, signal: controller.signal,
-        oauth, backendOptions: dependencies.backendOptions })
+      while (!controller.signal.aborted) {
+        try {
+          await runProfileChatgptHost({ runtime, profile, key, renewAuthority: renew, signal: controller.signal,
+            oauth, backendOptions: dependencies.backendOptions })
+          break
+        } catch {
+          const current = await store.read(profileId)
+          if (controller.signal.aborted || current?.phase === 'disconnecting') break
+          // Requires an explicit new code grant, never a refresh retry.
+          if (current?.reason === 'refresh_uncertain') break
+          await store.update(profileId, prior => {
+            if (!prior || prior.operationId !== operationId || prior.phase === 'disconnecting') return refused()
+            return { ...prior, revision: prior.revision + 1, phase: 'reconnecting',
+              reason: 'connection_unavailable', planEnabled: false }
+          })
+          await delay(3000, undefined, { signal: controller.signal }).catch(() => undefined)
+        }
+      }
     }
     const current = await store.read(profileId)
     if (current?.phase === 'disconnecting') await clear()
