@@ -102,7 +102,6 @@ export const dispatchEmailArrivals = async (
     // Normalizers use the same vocabulary for mail and Slack. Only this
     // connection's new mail counts; tombstones, edits and own sends do not.
     .filter((event) => !event.isDeleted && event.eventType === 'message.created'
-      && !event.automationExcluded
       && event.provider === connection.provider
       && event.senderEmail?.toLowerCase() !== connection.externalUserId.toLowerCase())
 
