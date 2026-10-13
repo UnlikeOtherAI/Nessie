@@ -85,6 +85,16 @@ must use recorded cost evidence, not the standard retail rate or an invented
 zero. Missing cost evidence is an unresolved quote, not permission to charge
 the public tariff.
 
+Private storage uses an immutable company-specific record of the attributable
+provider cost, its coverage period and source evidence. Collect in the actual
+provider-evidence currency, shown and accepted in the storage mandate, even if
+the seat agreement uses another currency. Do not invent an exchange rate,
+allocate a shared hosting bill without evidence, or apply retail `.99` endings
+to at-cost amounts. Round once to the supported payment minor unit. Missing or
+expired evidence holds new charges and renewals for reconciliation; it is not
+a customer payment failure. End or explicitly replace an existing retail
+storage agreement before activating private storage pricing.
+
 Private tariffs are absent from public plan lists and customer-selectable
 upgrade actions. Relationships are never inferred from names or email domains.
 Granting one person private pricing must not silently grant an unrelated
