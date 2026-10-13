@@ -10,6 +10,7 @@ import {
   LOCK_RENEWAL_FAILED_REASON,
   PgQueueProvider,
   type QueueJobClaim,
+  type QueueNackDisposition,
   type QueueSubscription,
 } from '../src/queue.js'
 import type { PgListener } from '../src/pg-listener.js'
@@ -355,9 +356,9 @@ runIfDatabase('a handler completing as the deadline fires applies exactly one se
       await releaseAck.promise
       return realAcknowledge(claim)
     }
-    provider.nack = async (claim: QueueJobClaim, reason?: string): Promise<boolean> => {
+    provider.nack = async (claim: QueueJobClaim, disposition: QueueNackDisposition): Promise<boolean> => {
       applied.push('nack')
-      return realNack(claim, reason)
+      return realNack(claim, disposition)
     }
 
     const claimed = deferred()
@@ -417,9 +418,9 @@ runIfDatabase('a job abandoned on the deadline is nacked once and its straggler 
       applied.push('acknowledge')
       return realAcknowledge(claim)
     }
-    provider.nack = async (claim: QueueJobClaim, reason?: string): Promise<boolean> => {
+    provider.nack = async (claim: QueueJobClaim, disposition: QueueNackDisposition): Promise<boolean> => {
       applied.push('nack')
-      return realNack(claim, reason)
+      return realNack(claim, disposition)
     }
 
     const claimed = deferred()

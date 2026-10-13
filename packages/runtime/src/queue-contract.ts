@@ -35,7 +35,8 @@ export type QueueHandlerContext = {
   // differ:
   //
   // - **Drain begun.** A warning, not a verdict. A handler that ignores it runs
-  //   to completion and is acked exactly as before.
+  //   to completion and is acked exactly as before; one that stops and throws
+  //   has its job released, which costs it no attempt (`QueueNackDisposition`).
   // - **Lock lost.** The job is already gone. Two consecutive renewal failures
   //   abort the handler precisely because the claim is no longer ours, and the
   //   settle that follows is a nack, not an ack — so ignoring this one does not
@@ -59,39 +60,56 @@ export type QueueSubscription = {
 }
 
 /**
- * Why a handler gives a claimed job back, and what that costs it
- * (docs/plans/2026-10-12-run-liveness-and-ownership.md, D4):
+ * Why a claimed job goes back, and what that costs it
+ * (docs/plans/2026-10-12-run-liveness-and-ownership.md, D4). `attempt` is the
+ * claim fence under all three and only ever grows; what differs is whether the
+ * job's failure budget pays for the hand-back.
  *
- * - `failure`: the handler failed; the attempt counts against the job's
- *   failure budget, and the last one dead-letters it.
- * - `release`: a planned hand-back (a drain, `abandon()`): free, with no
- *   counter of its own.
- * - `defer`: the job waits for something with a deadline — contention, a commit
- *   to verify, a receipt. It is claimable again after `retryAfterMs`, and
- *   `expiresAt` is the absolute instant (`queue_jobs.defer_expires_at`, set on
- *   the first deferral and never extended by later ones of the same reason)
- *   past which it dead-letters instead of waiting again. A producer derives it
- *   from a database-clock reading wherever it has one.
+ * - `failure`: the handler failed, or the claim was lost. The attempt counts
+ *   against `max_attempts`, and the last one dead-letters the job. A worker
+ *   that dies with its lock is a failure too, through the claim's expired-lock
+ *   arm and `expireDeadQueueJobs`, without a nack.
+ * - `release`: a planned hand-back — the worker is draining (`stop()`, or the
+ *   subscription's own signal), or `abandon()` ran out its deadline. Free: the
+ *   job gains back the `max_attempts` slot its claim spent, has no release
+ *   counter, and is claimable again at once, so however many deploys catch a
+ *   long run it is never dead-lettered for them.
+ * - `defer`: the job waits for something with a deadline — a commit to verify,
+ *   a stale claim to age out, an unreachable service. It gains a slot like a
+ *   release, is claimable again after `retryAfterMs`, and records its wait in
+ *   `queue_jobs.defer_reason` and `defer_expires_at`. The deadline is set by the
+ *   first deferral for a reason and never moved by a later deferral for the
+ *   same reason, so a wait that keeps renewing itself still ends; a deferral for
+ *   a different reason starts a wait of its own. A deferral at or past its
+ *   deadline dead-letters the job instead, with `error_message`
+ *   `defer_expired: <reason>` (`deferExpiredMessage`).
  *
- * The provider currently maps each kind onto the legacy `nack(claim, reason,
- * { retryAfterMs })` behaviour unchanged: `defer` is a delayed retry that adds
- * an attempt slot (its deadline is not enforced yet), and `failure` and
- * `release` are an immediate retry that spends one. The queue tranche gives
- * `release` and `defer` their own semantics; `attempt` stays the monotonic
- * claim fence throughout.
+ * `max_attempts` grows by one for `release` and `defer` exactly as the delayed
+ * retry of the previous release did, so old and new workers sharing
+ * `queue_jobs` during a rollout agree on every row.
  */
 export type QueueNackDisposition =
   | { kind: 'failure'; reason: string }
   | { kind: 'release'; reason: string }
-  | { kind: 'defer'; reason: string; retryAfterMs: number; expiresAt: Date }
+  | {
+    kind: 'defer'
+    reason: string
+    retryAfterMs: number
+    /**
+     * Absolute, derived from a database-clock reading where the producer has
+     * one. Null only for a producer that has not named its deadline yet — the
+     * root-budget contention wait in `worker/src/run/execute/root-budget-retry.ts`,
+     * which the budget tranche owns — whose wait stays unbounded until it names
+     * one; then this becomes `Date`.
+     */
+    expiresAt: Date | null
+  }
 
-/** The legacy positional nack arguments a disposition stands for today. */
-export const legacyNackArguments = (
-  disposition: QueueNackDisposition,
-): { reason: string; options: { retryAfterMs?: number } } =>
-  disposition.kind === 'defer'
-    ? { reason: disposition.reason, options: { retryAfterMs: disposition.retryAfterMs } }
-    : { reason: disposition.reason, options: {} }
+/** The `error_message` class of a job dead-lettered because its wait outlived its deadline. */
+export const DEFER_EXPIRED_REASON = 'defer_expired'
+
+/** `error_message` of a job whose deferral for `reason` came at or past its deadline. */
+export const deferExpiredMessage = (reason: string): string => `${DEFER_EXPIRED_REASON}: ${reason}`
 
 export interface QueueProvider {
   // Both settles take the claim, never a bare job id, and both report whether
@@ -101,15 +119,10 @@ export interface QueueProvider {
   // overload: a caller that cannot name the attempt it claimed is not entitled
   // to settle the job.
   acknowledge(claim: QueueJobClaim): Promise<boolean>
-  // The second argument is a typed disposition (`QueueNackDisposition`), which
-  // carries its own delay, or — until every caller states one — the legacy
-  // reason string, with `options` beside it. `options` is read only with a
-  // string.
-  nack(
-    claim: QueueJobClaim,
-    disposition?: string | QueueNackDisposition,
-    options?: { retryAfterMs?: number },
-  ): Promise<boolean>
+  // Every nack names what the hand-back costs. There is no reason-only form: a
+  // nack that does not say whether it failed, released or waits is how a drain
+  // used to spend a failure attempt.
+  nack(claim: QueueJobClaim, disposition: QueueNackDisposition): Promise<boolean>
   subscribe(topic: string, handler: QueueHandler, options?: QueueSubscribeOptions): QueueSubscription
 }
 
@@ -132,22 +145,31 @@ export const DRAIN_STARTED_REASON = 'worker_drain_started'
 export type QueueRetryAfterOptions = ErrorOptions & {
   /**
    * The deadline past which the wait is no longer worth it
-   * (`QueueNackDisposition`'s `expiresAt`). Optional until every producer
-   * names its own; not enforced yet.
+   * (`QueueNackDisposition`'s `expiresAt`). Every producer names one except the
+   * root-budget contention wait, which the budget tranche gives one; then this
+   * becomes required.
    */
   expiresAt?: Date
-  /** The wait's stable reason, for the job's error and its dead-letter class. Defaults to the message. */
+  /**
+   * The wait's stable reason: what `queue_jobs.defer_reason` and the job's
+   * error record, and what decides whether a later deferral continues this
+   * wait (same reason, same deadline) or starts another. Defaults to the
+   * message, which a producer naming a deadline should not rely on — a message
+   * carrying an id makes every deferral a new wait.
+   */
   reason?: string
 }
 
 /**
  * Ask the queue to make this claim visible again after a durable delay without
- * consuming its retry budget. The attempt number still advances, preserving
- * the settle fence; the provider adds one matching max-attempt slot instead of
- * decrementing the claim version and creating an ABA race.
+ * consuming its retry budget: a `defer` disposition. The attempt number still
+ * advances, preserving the settle fence; the provider adds one matching
+ * max-attempt slot instead of decrementing the claim version and creating an
+ * ABA race. Past `expiresAt` (kept from the first deferral for the same
+ * `reason`) the job dead-letters instead of waiting again.
  *
- * `reason` and `expiresAt` turn it into a `defer` disposition with a deadline
- * once the queue tranche enforces one; today they are carried, not acted on.
+ * It stays a deferral during a drain: the wait it names (a stale claim to age
+ * out, say) is still owed whichever worker claims the job next.
  */
 export class QueueRetryAfterError extends Error {
   readonly delayMs: number

@@ -6903,13 +6903,19 @@ model QueueJob {
   /// The run a `run.execute` job executes, filled by the `queue_job_run_link`
   /// BEFORE INSERT trigger from `payload->>'runId'` so every writer (including a
   /// release that predates the column) links its jobs. Null for other topics and
-  /// for history rows not yet backfilled. Read through the partial
-  /// `queue_jobs_run_id_idx` (run_id) WHERE run_id IS NOT NULL, raw SQL only.
+  /// for history rows the `queue.run_job_link_backfill` job has not reached.
+  /// Read through the partial `queue_jobs_run_id_idx` (run_id) WHERE run_id IS
+  /// NOT NULL (raw SQL; Prisma cannot express it), and found by
+  /// `findRunExecuteJob` in `@nessie/db`.
   runId           String?          @map("run_id") @db.Uuid
   /// The absolute deadline of a deferred job (D4 of
-  /// docs/plans/2026-10-12-run-liveness-and-ownership.md): set on its first
-  /// deferral, never extended by later ones of the same reason.
+  /// docs/plans/2026-10-12-run-liveness-and-ownership.md): set by its first
+  /// deferral for `deferReason`, never extended by later ones for the same
+  /// reason. Written only by `PgQueueProvider.nack`.
   deferExpiresAt  DateTime?        @map("defer_expires_at") @db.Timestamptz(6)
+  /// The reason of the wait `deferExpiresAt` belongs to: a deferral for another
+  /// reason starts a wait (and a deadline) of its own.
+  deferReason     String?          @map("defer_reason")
   executorCommand ExecutorCommand?
 
   @@unique([idempotencyKey])

@@ -10,6 +10,7 @@ import {
   drainQueueSubscriptions,
   WORKER_DRAIN_TIMEOUT_REASON,
 } from '../../src/lifecycle.js'
+import { RunDrainedError, WORKER_DRAIN_NACK_REASON } from '../../src/run/loop-resume.js'
 
 // The worker's SIGTERM drain, driven through the real `PgQueueProvider` rather
 // than a fake subscription, because the two things it got wrong are both about
@@ -308,6 +309,47 @@ runDatabaseTest(
         successorRelease.resolve()
         await quiesce(successor)
         await quiesce(subscription)
+        await pool.query('DELETE FROM queue_jobs WHERE topic = $1', [topic])
+      }
+    })
+  },
+)
+
+// Plan R4/I5 (docs/plans/2026-10-12-run-liveness-and-ownership.md): a drain is
+// the worker stopping, not the run failing. The job sits at its only attempt,
+// so a hand-back that spent one would dead-letter it at the first deploy.
+runDatabaseTest(
+  'a run the drain winds down is released at no cost, however many deploys catch it',
+  async () => {
+    await withPool(async (pool, listener) => {
+      const topic = uniqueTopic()
+      const jobId = randomUUID()
+      await pool.query(
+        `INSERT INTO queue_jobs (id, topic, payload, status, attempt, max_attempts, enqueued_at)
+         VALUES ($1, $2, '{}'::jsonb, 'pending', 0, 1, now())`,
+        [jobId, topic],
+      )
+      try {
+        for (let deploy = 1; deploy <= 4; deploy += 1) {
+          // Each deploy's worker claims the run, hears the drain and stops at
+          // its checkpoint, the way the agentic loop throws `RunDrainedError`.
+          const provider = new PgQueueProvider(pool, { listener })
+          const claimed = deferred()
+          const subscription = provider.subscribe(topic, async (_job, { signal }) => {
+            claimed.resolve()
+            await aborted(signal)
+            throw new RunDrainedError(null)
+          })
+          await claimed.promise
+          const result = await drainQueueSubscriptions([subscription], { timeoutMs: 5_000 })
+          assert.equal(result.timedOut, false)
+          const row = await readJob(pool, jobId)
+          assert.equal(row.status, 'pending', `deploy ${deploy} dead-lettered the run`)
+          assert.equal(row.attempt, deploy)
+          assert.equal(row.error_message, WORKER_DRAIN_NACK_REASON)
+          assert.equal(row.locked_until, null)
+        }
+      } finally {
         await pool.query('DELETE FROM queue_jobs WHERE topic = $1', [topic])
       }
     })

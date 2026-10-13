@@ -2,7 +2,7 @@ import type { Pool } from 'pg'
 import { QUEUE_NOTIFY_CHANNEL } from '@nessie/db'
 
 import {
-  legacyNackArguments,
+  deferExpiredMessage,
   LOCK_EXPIRED_AT_MAX_ATTEMPTS_REASON,
   type QueueHandler,
   type QueueJob,
@@ -31,6 +31,21 @@ type RawQueueJobRow = {
 }
 
 const DEFAULT_LOCK_TTL_SECONDS = 5 * 60
+
+// `nack`'s deferral arithmetic, over its parameters ($3 the disposition kind,
+// $4 the reason, $6 the deadline this deferral names). Every reference reads
+// the row as it stood before the statement, so the deferral that replaces a
+// wait is never measured against the deadline it replaces.
+//
+// The deadline a deferral is held to: the open wait's own when it waits for
+// the same reason, else the one it names (null for a producer that names none).
+const DEFER_DEADLINE_SQL = `(CASE
+  WHEN defer_reason = $4::text AND defer_expires_at IS NOT NULL THEN defer_expires_at
+  ELSE $6::timestamptz
+END)`
+// A deferral at or past that deadline dead-letters. False rather than NULL for
+// a wait with no deadline, so `NOT` of it reads "still waiting".
+const DEFER_EXPIRED_SQL = `($3::text = 'defer' AND COALESCE(${DEFER_DEADLINE_SQL} <= now(), false))`
 
 const mapQueueJob = (row: RawQueueJobRow): QueueJob => ({
   attempt: row.attempt,
@@ -107,50 +122,58 @@ export class PgQueueProvider implements QueueProvider {
     return this.settled('acknowledge', claim, result.rowCount ?? 0)
   }
 
-  // A nack that puts the job back to `pending` announces its topic in the same
-  // statement, so another process claims a job a drain released at once, and a
-  // delayed retry re-arms every subscriber's due timer.
-  //
-  // A typed disposition is applied through its legacy equivalent
-  // (`legacyNackArguments`) until the queue gives `release` and `defer` their
-  // own semantics.
-  async nack(
-    claim: QueueJobClaim,
-    disposition?: string | QueueNackDisposition,
-    legacyOptions: { retryAfterMs?: number } = {},
-  ): Promise<boolean> {
-    const { options, reason } = typeof disposition === 'object'
-      ? legacyNackArguments(disposition)
-      : { options: legacyOptions, reason: disposition }
-    const retryAfterMs = Math.max(0, Math.trunc(options.retryAfterMs ?? 0))
-    const result = await this.pool.query(
+  // One statement applies every disposition (`QueueNackDisposition`), fenced on
+  // the claim like every settle. A nack that puts the job back to `pending` announces its
+  // topic in the same statement, so another process claims a job a drain
+  // released at once, and a deferral re-arms every subscriber's due timer.
+  async nack(claim: QueueJobClaim, disposition: QueueNackDisposition): Promise<boolean> {
+    const defer = disposition.kind === 'defer' ? disposition : null
+    const result = await this.pool.query<{ status: string }>(
       `
         UPDATE queue_jobs
         SET
           status = CASE
-            WHEN $4 > 0 THEN 'pending'
-            WHEN attempt >= max_attempts THEN 'dead'
+            WHEN $3 = 'failure' AND attempt >= max_attempts THEN 'dead'
+            WHEN ${DEFER_EXPIRED_SQL} THEN 'dead'
             ELSE 'pending'
           END,
           max_attempts = CASE
-            WHEN $4 > 0 THEN max_attempts + 1
+            WHEN $3 = 'release' OR ($3 = 'defer' AND NOT ${DEFER_EXPIRED_SQL}) THEN max_attempts + 1
             ELSE max_attempts
           END,
-          error_message = $3,
+          error_message = CASE WHEN ${DEFER_EXPIRED_SQL} THEN $7::text ELSE $4::text END,
           locked_until = NULL,
           enqueued_at = CASE
-            WHEN $4 > 0
-              THEN now() + ($4 * interval '1 millisecond')
+            WHEN $3 = 'defer' AND NOT ${DEFER_EXPIRED_SQL}
+              THEN now() + ($5::float8 * interval '1 millisecond')
             ELSE enqueued_at
-          END
+          END,
+          defer_reason = CASE WHEN $3 = 'defer' THEN $4 ELSE defer_reason END,
+          defer_expires_at = CASE WHEN $3 = 'defer' THEN ${DEFER_DEADLINE_SQL} ELSE defer_expires_at END
         WHERE id = $1
           AND attempt = $2
           AND status = 'processing'
-        RETURNING pg_notify($5, topic)
+        RETURNING status, pg_notify($8, topic)
       `,
-      [claim.id, claim.attempt, reason ?? null, retryAfterMs, QUEUE_NOTIFY_CHANNEL],
+      [
+        claim.id,
+        claim.attempt,
+        disposition.kind,
+        disposition.reason,
+        defer ? Math.max(0, Math.trunc(defer.retryAfterMs)) : 0,
+        defer?.expiresAt ?? null,
+        deferExpiredMessage(disposition.reason),
+        QUEUE_NOTIFY_CHANNEL,
+      ],
     )
 
+    const settled = result.rows[0]
+    if (defer && settled?.status === 'dead') {
+      logQueueError(
+        `Queue job ${claim.id} on topic "${claim.topic}" was dead-lettered: its wait for `
+        + `"${defer.reason}" reached its deadline.`,
+      )
+    }
     return this.settled('nack', claim, result.rowCount ?? 0)
   }
 
@@ -204,7 +227,7 @@ export class PgQueueProvider implements QueueProvider {
       statements: {
         acknowledge: (claim) => this.acknowledge(claim),
         claim: (claimTopic) => this.claimNextJob(claimTopic),
-        nack: (claim, reason, nackOptions) => this.nack(claim, reason, nackOptions),
+        nack: (claim, disposition) => this.nack(claim, disposition),
         nextDueInMs: (dueTopic) => this.nextDueInMs(dueTopic),
         renewLock: (claim, ttl) => this.renewLock(claim, ttl),
       },

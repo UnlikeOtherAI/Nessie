@@ -262,7 +262,7 @@ runIfDatabase('a refused settle reports itself, and the holder of the claim stil
       // "you lost the claim, and your work may be a duplicate", the same signal
       // `renewLock` gives a renewal that matched no row.
       const loser = new PgQueueProvider(pool, { listener })
-      assert.equal(await loser.nack(race.claimA, 'stale'), false)
+      assert.equal(await loser.nack(race.claimA, { kind: 'failure', reason: 'stale' }), false)
       assert.equal(await loser.acknowledge(race.claimA), false)
       // ...and the fence is not a blanket refusal: the instance that holds the
       // claim still settles it.

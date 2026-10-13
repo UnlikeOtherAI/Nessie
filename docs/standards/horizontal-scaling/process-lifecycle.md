@@ -166,9 +166,9 @@ handler that ignores it runs to completion and is acked exactly as before, and
 only the deadline's `abandon()` takes a job away. **And nothing a handler writes
 through may be closed while it is still writing.** `drainQueueSubscriptions`
 awaits every subscription's `done` under `NESSIE_WORKER_DRAIN_TIMEOUT_MS`,
-abandons what is left (which nacks every held job, and the nack announces its
-topic, so a successor re-claims at once rather than waiting out the five-minute
-lock), then waits a second, shorter window
+abandons what is left (which releases every held job — a nack that costs it no
+attempt — and the nack announces its topic, so a successor re-claims at once
+rather than waiting out the five-minute lock), then waits a second, shorter window
 (`DEFAULT_WORKER_ABANDON_SETTLE_MS`) for those handlers to fall out before
 `stop()` closes the local-inference channel, the `LISTEN` connection, the
 transport, the pool and the Prisma client. Returning at the
