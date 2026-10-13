@@ -80,7 +80,7 @@ export const canUserReadRunDerivedRecord = async (
           OR: [
             { visibility: 'public' },
             { members: { some: { userId: input.userId } } },
-            { agentMailbox: { isNot: null } },
+            { systemChannelType: 'agent_email', agentMailbox: { isNot: null } },
           ],
         },
       },
@@ -89,8 +89,8 @@ export const canUserReadRunDerivedRecord = async (
       agentId: true,
       id: true,
       thread: { select: { channelId: true, channel: { select: {
-        agentMailbox: { select: { id: true, teamId: true } },
-      } } } },
+        systemChannelType: true, agentMailbox: { select: { id: true, teamId: true } },
+      } }, emailConversation: { select: { id: true } } } },
       triggerMessage: {
         select: {
           basisScopes: { select: { scopeId: true, scopeType: true } },
@@ -101,8 +101,9 @@ export const canUserReadRunDerivedRecord = async (
     },
   })
   if (!run) return false
-  const mailbox = run.thread.channel.agentMailbox
-  if (mailbox && !await canReadAgentMailbox(prisma as PrismaClient, {
+  const mailbox = run.thread.channel?.agentMailbox
+  const mailThread = run.thread.channel?.systemChannelType === 'agent_email' || run.thread.emailConversation
+  if (mailbox && mailThread && !await canReadAgentMailbox(prisma as PrismaClient, {
     mailboxId: mailbox.id, teamId: mailbox.teamId, organizationId: input.organizationId,
     userId: input.userId, uoaIdentity: input.uoaIdentity,
   })) return false

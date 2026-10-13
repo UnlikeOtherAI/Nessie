@@ -91,7 +91,7 @@ export const canAccessMessageAttachment = async (
           OR: [
             { visibility: 'public' },
             { members: { some: { userId: input.userId } } },
-            { agentMailbox: { isNot: null } },
+            { systemChannelType: 'agent_email', agentMailbox: { isNot: null } },
           ],
         },
       },
@@ -100,11 +100,13 @@ export const canAccessMessageAttachment = async (
       basisScopes: { select: { scopeType: true, scopeId: true } },
       disclosureSources: { select: { sourceAuthorUserId: true, sourceChannelId: true } },
       thread: { select: { channel: { select: { id: true, dashboardId: true,
-        agentMailbox: { select: { id: true } } } } } } },
+        systemChannelType: true, agentMailbox: { select: { id: true } } } },
+      emailConversation: { select: { id: true } } } } },
   })
   if (!message) return false
   const mailbox = message.thread.channel.agentMailbox
-  if (mailbox && !await canReadAgentMailbox(prisma, { ...input, mailboxId: mailbox.id })) return false
+  const mailThread = message.thread.channel.systemChannelType === 'agent_email' || message.thread.emailConversation
+  if (mailbox && mailThread && !await canReadAgentMailbox(prisma, { ...input, mailboxId: mailbox.id })) return false
   if (message.basisScopes.length > 0 && !await canUserReadDisclosureBasis(prisma, {
     agentId: message.agentId, basis: message.basisScopes, channelId: message.thread.channel.id,
     disclosureSources: message.disclosureSources, messageId: message.id,

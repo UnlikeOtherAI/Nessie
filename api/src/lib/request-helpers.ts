@@ -335,9 +335,9 @@ export const createRequestHelpers = (prisma: PrismaClient) => {
     // Operations follow the mailbox's live agent entitlement, not stale room membership.
     const mailbox = await prisma.agentMailbox.findUnique({ where: { channelId },
       select: { id: true } })
-    if (mailbox && !await canReadAgentMailbox(prisma, { mailboxId: mailbox.id,
+    if (mailbox && channel.systemChannelType === 'agent_email' && !await canReadAgentMailbox(prisma, { mailboxId: mailbox.id,
       organizationId, teamId, userId })) return null
-    if (mailbox) return { type: channel.type, visibility: channel.visibility,
+    if (mailbox && channel.systemChannelType === 'agent_email') return { type: channel.type, visibility: channel.visibility,
       systemChannelType: channel.systemChannelType ?? undefined }
     if (channel.dashboardId && !(await canReadDashboardConversation(prisma, {
       dashboardId: channel.dashboardId, userId, organizationId, teamId,

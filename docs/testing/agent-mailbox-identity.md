@@ -12,7 +12,8 @@ The address options route reads UOA team/organisation labels and PA names
 through the existing UOA APIs. PA assignments persist only a stable subject,
 mail label and collision number. An organisation-scoped transaction lock and
 unique constraints reserve assignments and mailbox identities. Ordinary names
-use a team-scoped database expression index over trimmed, normalized, lowercase
+use a team-scoped database expression index over the single
+`nessie_agent_name_key` function (NFKC, Unicode whitespace trim, database lowercase)
 names, covering direct creation, Designer, Store installation and rename writes.
 The user approved historical remediation on 2026-10-13: retain the oldest row's
 name and give newer duplicates `(2)`, increasing only when that suffix is
@@ -35,7 +36,11 @@ ASCII normalization, concurrent PA assignment, the same person's number across
 teams, principal separation, pause/resume and concurrent Unicode agent names.
 Run `test:agent-email-identity --filter=@nessie/team-admin` through Turbo with an exclusive migrated `DATABASE_URL`, bounded
 concurrency and the workspace dependency builds. The integration run also needs
-the API mailbox and worker email gates plus the shared UI journey.
+the API mailbox and worker email gates plus the shared UI journey. Shared mailbox
+operations rooms remain private and use the same selected-team mailbox audience
+in SQL thread projections, followed by live runtime checks at interactive doors.
+Actual email threads in reused homes follow mailbox authority; retiring email
+does not hide a person's ordinary PA/private/external conversation or its files.
 
 ## Existing identity debt
 
