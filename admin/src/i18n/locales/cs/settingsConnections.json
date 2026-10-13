@@ -794,5 +794,13 @@
     "saved": "Uloženo.",
     "saveError": "Uložení se nezdařilo. Zkuste to znovu.",
     "everyMinutes": "Kontrola každých {{minutes}} minut."
+  },
+  "mailAutomation": {
+    "title": "Akce složek",
+    "description": "Vyberte, co se stane při příchodu nového e-mailu. Zdědit použije výchozí akci celé schránky.",
+    "default": "Celá schránka",
+    "inherit": "Zdědit",
+    "none": "Žádná akce",
+    "permissionHint": "K dispozici jsou pouze agenti se stávajícím přístupem. Oprávnění k odesílání a schvalování se nemění."
   }
 }

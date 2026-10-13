@@ -794,5 +794,13 @@
     "saved": "Enregistré.",
     "saveError": "Enregistrement impossible. Réessayez.",
     "everyMinutes": "Vérification toutes les {{minutes}} minutes."
+  },
+  "mailAutomation": {
+    "title": "Actions des dossiers",
+    "description": "Choisissez ce qui se passe à la réception de nouveaux e-mails. Hériter utilise l’action par défaut de la boîte.",
+    "default": "Toute la boîte",
+    "inherit": "Hériter",
+    "none": "Aucune action",
+    "permissionHint": "Seuls les agents ayant déjà accès sont disponibles. Les autorisations d’envoi et d’approbation restent inchangées."
   }
 }

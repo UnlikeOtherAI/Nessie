@@ -794,5 +794,13 @@
     "saved": "Guardado.",
     "saveError": "No se pudo guardar. Inténtalo de nuevo.",
     "everyMinutes": "Comprobación cada {{minutes}} minutos."
+  },
+  "mailAutomation": {
+    "title": "Acciones de carpetas",
+    "description": "Elige qué ocurre al recibir correo nuevo. Heredar usa la acción predeterminada del buzón.",
+    "default": "Todo el buzón",
+    "inherit": "Heredar",
+    "none": "Sin acción",
+    "permissionHint": "Solo están disponibles los agentes con acceso existente. Los permisos de envío y aprobación no cambian."
   }
 }
