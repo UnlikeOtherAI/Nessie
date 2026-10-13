@@ -39,7 +39,9 @@ Inbox/Sent/Spam, rolling expiry, restoration and sender trust, body search and
 original-message links, read-only inboxes, PA-owner management, unusable address
 labels, unavailable email, loading, failed reads with Retry, failed
 saves/restoration without a lost state, empty and refused inboxes, invalid
-address previews, pagination and reloads.
+address previews, pagination and reloads. At both widths it proves mailbox
+size 100 is sent to the bounded API, survives a fresh visit and reload, and
+stays independent of the real Agents list's saved size 50.
 It also captures the PA controls and Spam view in all seven locales at phone width.
 It rejects unexpected API requests, browser errors and horizontal page overflow.
 Both 1280 px desktop and 390 px phone screenshots go to

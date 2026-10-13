@@ -55,7 +55,7 @@ const open = async (browser, width, mode = 'new', locale = 'en-GB') => {
     const path = new URL(route.request().url()).pathname
     const params = new URL(route.request().url()).searchParams
     const method = route.request().method()
-    state.requests.push({ method, path, filter: params.get('filter') })
+    state.requests.push({ method, path, filter: params.get('filter'), limit: params.get('limit') })
     const respond = (data) => route.fulfill({ json: { data } })
     if (path.startsWith('/api/auth/')) return errorResponse(route, 401)
     if (path === '/api/agents') return respond([agent])
@@ -241,6 +241,33 @@ try {
         await run.page.getByRole('option', { name: /Workshop 26/ }).waitFor()
         await run.page.getByRole('button', { name: 'Previous page' }).click()
         await run.page.getByRole('option', { name: /Workshop 25/ }).waitFor()
+        const pageSize = run.page.getByLabel('Items per page', { exact: true })
+        await pageSize.selectOption('100')
+        await run.page.getByRole('option', { name: /Workshop 26/ }).waitFor()
+        assert.equal(await run.page.getByRole('listbox').getByRole('option').count(), 26)
+        assert.equal(run.state.requests.filter((row) => row.path === `${prefix}/conversations`).at(-1).limit, '100')
+        await run.page.reload()
+        await pageSize.waitFor()
+        assert.equal(await pageSize.inputValue(), '100')
+        await run.page.goto(accessUrl)
+        await run.page.getByRole('link', { name: 'Open inbox' }).click()
+        await pageSize.waitFor()
+        assert.equal(await pageSize.inputValue(), '100', 'a fresh visit restores mailbox sizing')
+        const agentsList = `${ADMIN_URL}/e2e/index-consistency/index.html?surface=agents`
+        await run.page.goto(agentsList)
+        await pageSize.waitFor()
+        assert.equal(await pageSize.inputValue(), '25', 'Agents does not inherit mailbox sizing')
+        await pageSize.selectOption('50')
+        await run.page.goto(mailUrl)
+        await pageSize.waitFor()
+        assert.equal(await pageSize.inputValue(), '100', 'Agents sizing does not replace mailbox sizing')
+        await run.page.goto(agentsList)
+        await pageSize.waitFor()
+        assert.equal(await pageSize.inputValue(), '50', 'the other list retains its independent choice')
+        await run.page.goto(mailUrl)
+        await pageSize.waitFor()
+        assert.equal(await pageSize.inputValue(), '100')
+        await screenshot(run.page, `mailbox-size-100-${width}`)
       } else if (mode === 'empty') await run.page.getByText('No conversations yet.').waitFor()
       else await run.page.getByRole('checkbox', { name: 'This agent has an email' }).waitFor()
       if (mode === 'reader') {
@@ -249,11 +276,7 @@ try {
         await run.page.getByRole('option', { name: /Workshop dates/ }).waitFor()
         assert.equal(await run.page.getByRole('button', { name: 'Mark as Spam' }).count(), 0)
       }
-      if (mode === 'pages') state.messages = Array.from({ length: 26 }, (_, index) => ({ ...normal,
-    id: `99999999-9999-4999-8999-${String(index).padStart(12, '0')}`,
-    conversationId: `11111111-1111-4111-8111-${String(index).padStart(12, '0')}`, subject: `Workshop ${index + 1}`,
-  }))
-  if (mode === 'pa') {
+      if (mode === 'pa') {
         await run.page.getByText('jane.smith.2.pa@design.acme.nessie.works', { exact: true }).waitFor()
         assert.equal(await run.page.getByRole('checkbox', { name: 'This agent has an email' }).isEnabled(), true)
       }
