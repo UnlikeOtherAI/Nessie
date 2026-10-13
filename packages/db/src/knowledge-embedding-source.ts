@@ -32,6 +32,10 @@ export const admitKnowledgeEmbeddingSourceInTransaction = async (
     FROM knowledge_pages p JOIN knowledge_spaces space ON space.id = p.space_id
     WHERE p.id = v.page_id AND v.id = ${input.versionId}::uuid
       AND p.organization_id = ${input.organizationId}::uuid
+      AND ARRAY(SELECT DISTINCT a.id::text FROM agents a
+        WHERE a.id = COALESCE(p.private_to_agent_id, space.private_to_agent_id)
+          OR EXISTS (SELECT 1 FROM agent_core_documents d WHERE d.page_id = p.id AND d.agent_id = a.id)
+        ORDER BY a.id::text) = ${agents.map(a => a.id)}::text[]
     RETURNING v.embedding_source AS source
   `)
   if (result[0]?.source === 'omitted_private_source') await tx.$executeRaw(Prisma.sql`
