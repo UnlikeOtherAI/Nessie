@@ -69,6 +69,7 @@ export default defineConfig(({ command, mode }) => {
   const includeAgentStoreFixture = env.NESSIE_AGENT_STORE_E2E_FIXTURE === '1'
   const includeToolFeedbackFixture = env.NESSIE_TOOL_FEEDBACK_E2E_FIXTURE === '1'
   const includeWorkflowDesignerFixture = env.NESSIE_WORKFLOW_DESIGNER_E2E_FIXTURE === '1'
+  const includeAgentEmailFixture = env.NESSIE_AGENT_EMAIL_E2E_FIXTURE === '1'
   const includePlatformSkillsFixture = env.NESSIE_PLATFORM_SKILLS_E2E_FIXTURE === '1'
 
   return {
@@ -81,6 +82,7 @@ export default defineConfig(({ command, mode }) => {
       },
     } : {}),
   plugins: [react(), tailwindcss()],
+  ...(includeAgentEmailFixture ? { optimizeDeps: { entries: ['e2e/agent-email/index.html'] } } : {}),
   // CI-only browser fixtures must be explicit preview inputs. Their flags keep
   // them out of ordinary production bundles.
   ...(includeMemberManagementFixture
@@ -104,6 +106,7 @@ export default defineConfig(({ command, mode }) => {
     || includeToolFeedbackFixture
     || includeWorkflowDesignerFixture
     || includePlatformSkillsFixture
+    || includeAgentEmailFixture
     || includeExecutorLocalMcpFixture
     || includeExecutorPairingFixture
     || includeExecutorDetailFixture
@@ -186,6 +189,9 @@ export default defineConfig(({ command, mode }) => {
           ...(includeWorkflowDesignerFixture ? {
             workflowDesigner: resolve(__dirname, 'e2e/workflow-designer/index.html'),
           } : {}),
+          ...(includeAgentEmailFixture ? {
+            agentEmail: resolve(__dirname, 'e2e/agent-email/index.html'),
+          } : {}),
           ...(includePlatformSkillsFixture ? {
             platformSkills: resolve(__dirname, 'e2e/platform-skills/index.html'),
           } : {}),
@@ -222,6 +228,13 @@ export default defineConfig(({ command, mode }) => {
     },
   } : {}),
   resolve: {
+    // The email fixture reads workspace sources so its dev preview never needs production builds.
+    ...(includeAgentEmailFixture ? { alias: {
+      '@nessie/client-core': resolve(__dirname, '../packages/client-core/src/index.ts'),
+      '@nessie/schemas': resolve(__dirname, '../packages/schemas/src/index.ts'),
+      '@unlikeotherai/billing-statement-protocol': resolve(__dirname, '../packages/billing-statement-protocol/src/index.ts'),
+      '@nessie/screen-bar': resolve(__dirname, '../packages/screen-bar/src/index.ts'),
+    } } : {}),
     dedupe: ['react', 'react-dom'],
   },
   server: {

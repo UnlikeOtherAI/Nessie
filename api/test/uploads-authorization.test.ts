@@ -59,6 +59,7 @@ const messageMatchesAccessWhere = (
         OR: Array<
           | { visibility: 'public' }
           | { members: { some: { userId: string } } }
+          | { systemChannelType: 'agent_email'; agentMailbox: { isNot: null } }
         >
       }
     }
@@ -76,7 +77,9 @@ const messageMatchesAccessWhere = (
   }
   return where.thread.channel.OR.some((clause) => {
     if ('visibility' in clause) return channel.visibility === clause.visibility
-    return channel.memberIds.includes(clause.members.some.userId)
+    if ('members' in clause) return channel.memberIds.includes(clause.members.some.userId)
+    // This fixture models ordinary private messages, never a mailbox room.
+    return false
   })
 }
 
@@ -157,7 +160,8 @@ const makeApp = (
           agentId: null,
           basisScopes: [],
           disclosureSources: [],
-          thread: { channel: { id: privateChannelId, dashboardId: null } },
+          thread: { emailConversation: null, channel: { id: privateChannelId,
+            dashboardId: null, systemChannelType: null, agentMailbox: null } },
         } : null,
     },
     connectorUsageEvent: {

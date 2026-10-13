@@ -2684,6 +2684,7 @@ html[data-desktop-platform='linux'] #root {
    written for the menus being replaced, so every property they set is set
    again here, at a higher specificity. */
 .sidebar-menu {
+  --menu-scrollbar-thumb: transparent;
   --menu-row: 32px;
   --menu-row-nested: 30px;
   --menu-lead: 20px;
@@ -2710,6 +2711,26 @@ html[data-desktop-platform='linux'] #root {
   color: var(--tx2);
   font-size: 14px;
   line-height: 1.25;
+  scrollbar-width: thin;
+  scrollbar-color: var(--menu-scrollbar-thumb) transparent;
+  transition: scrollbar-color var(--duration-fast) ease;
+}
+
+/* Keep the same gutter at rest: hiding a thumb must never move the menu rows.
+   The standard property covers Windows/Firefox; the pseudo-element covers
+   WebKit, including mobile WebViews. Hover alone does not keep it visible. */
+.sidebar-menu[data-scrollbar-visible='true'] {
+  --menu-scrollbar-thumb: var(--overlay-strong);
+}
+
+.sidebar-menu::-webkit-scrollbar-thumb {
+  background: var(--menu-scrollbar-thumb);
+}
+
+@media (forced-colors: active) {
+  .sidebar-menu[data-scrollbar-visible='true'] {
+    --menu-scrollbar-thumb: CanvasText;
+  }
 }
 
 /* The Documents tree stands inside its Finder pane, which is a panel of its
@@ -7602,31 +7623,7 @@ select.admin-input.admin-input-compact {
 .email-body a[href] { color: var(--lnk); text-decoration: underline; text-underline-offset: 3px; }
 .email-body a[href]:hover { text-decoration-thickness: 2px; }
 .email-body a[href]:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 2px; }
-.email-body :is(p, ul, ol, dl, pre, blockquote, table) { margin-block: 0 1em; }
-.email-body :is(h1, h2, h3, h4, h5, h6) { margin-block: 1.25em .5em; font-weight: 650; line-height: 1.3; }
-.email-body h1 { font-size: 1.8em; }
-.email-body h2 { font-size: 1.5em; }
-.email-body h3 { font-size: 1.25em; }
-.email-body :is(h4, h5, h6) { font-size: 1.05em; }
-.email-body > :first-child { margin-top: 0; }
-.email-body > :last-child { margin-bottom: 0; }
-.email-body ul { list-style: disc; padding-inline-start: 1.5em; }
-.email-body ol { list-style: decimal; padding-inline-start: 1.5em; }
-.email-body li { margin-block: .25em; }
-.email-body li > :is(ul, ol) { margin-block: .25em; }
-.email-body blockquote { border-inline-start: 3px solid var(--sep); padding-inline-start: 1em; color: var(--tx2); }
-.email-body dt { font-weight: 600; }
-.email-body dd { margin-inline-start: 1.5em; }
-.email-body pre { padding: 1em; background: var(--surface-2); border-radius: 6px; white-space: pre-wrap; }
-.email-body code { font-family: var(--font-family-mono, monospace); font-size: .9em; }
-.email-body :not(pre) > code { padding: .1em .3em; background: var(--surface-2); border-radius: 3px; }
-.email-body table { border-collapse: collapse; max-width: 100%; }
-.email-body :is(th, td) { border: 1px solid var(--sep); padding: .5em .75em; text-align: start; vertical-align: top; }
-.email-body th { font-weight: 600; background: var(--surface-2); }
-.email-body caption { margin-bottom: .5em; text-align: start; font-weight: 600; }
-.email-body hr { border: 0; border-top: 1px solid var(--sep); margin-block: 1.5em; }
-.email-body img { max-width: 100%; height: auto; }
-.email-body img[data-blocked-src] { display: none; }
+.email-html-frame { display: block; width: 100%; border: 0; background: white; }
 .email-remote-images { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem;
   margin-bottom: 1rem; padding: .5rem .75rem; background: var(--surface-2); color: var(--tx2); font-size: 12px; }
 .email-attachments { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1.25rem; list-style: none; }
