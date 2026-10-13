@@ -27,7 +27,8 @@ const fixture = (options: {
       emailMessage: { findFirst: async ({ where }: { where: {
         organizationId: string; mailbox: { agentId: string; channel: { teamId: string }; retiredAt: null }
       } }) => where.organizationId === 'org' && where.mailbox.agentId === options.emailAgent
-        && where.mailbox.channel.teamId === team && where.mailbox.retiredAt === null && !options.retired && !options.spam && !options.personal
+        && where.mailbox.channel.teamId === team && where.mailbox.retiredAt === null
+        && !options.retired && !options.spam && !options.personal
         ? { conversationId: 'conversation' } : null },
     },
   } as unknown as AttachmentReadContext
