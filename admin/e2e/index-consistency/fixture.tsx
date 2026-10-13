@@ -108,6 +108,9 @@ const page = (path: string) => {
 const client = {
   getPage: async (path: string) => page(path),
   get: async (path: string) => {
+    if (path.startsWith('/api/hubspot-sync/') && path.includes('/schema?')) return {
+      groups: [{ group: 'contacts', deepcrm: [], hubspot: [], errorCode: null }],
+    }
     if (path.startsWith('/api/threads/') && path.includes('/messages/')) return { message: {
       id: path.split('/').at(-1), role: 'user', authorId: id(900), content: 'A question for the team.',
       createdAt: stamp, threadId: path.split('/')[3],
