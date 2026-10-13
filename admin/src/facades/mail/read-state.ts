@@ -18,14 +18,14 @@ export const useMarkConnectedMailRead = () => {
       await client.post(`/api/mail/accounts/${source}/${encodeURIComponent(accountId)}`
         + `/threads/${encodeURIComponent(input.threadId)}/read`, ConnectedMailMarkReadInputSchema.parse({ messageIds: input.messageIds, folder: input.address.folder }))
     },
-    onMutate: async ({ address, threadId }) => {
+    onMutate: async ({ address, threadId, messageIds }) => {
       const prefix = connectedMailKeys.threadLists(address)
       await cache.cancelQueries({ queryKey: prefix })
       const previous = cache.getQueriesData<ConnectedMailPage<ConnectedMailThreadSummary>>({ queryKey: prefix })
       for (const [key, page] of previous) {
         if (!page) continue
         const unreadOnly = Boolean((key[5] as { unreadOnly?: boolean } | undefined)?.unreadOnly)
-        cache.setQueryData(key, { ...page, items: page.items.flatMap((row) => row.id === threadId
+        cache.setQueryData(key, { ...page, items: page.items.flatMap((row) => row.id === threadId && row.messageCount <= messageIds.length
           ? unreadOnly ? [] : [{ ...row, unread: false }] : [row]) })
       }
       return { prefix, previous }
