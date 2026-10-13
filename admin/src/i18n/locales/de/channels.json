@@ -1218,7 +1218,6 @@
     "cancelEmpty": "⚠️ Dieser Lauf wurde abgebrochen, bevor er eine Antwort erstellt hat. Senden Sie eine neue Nachricht, um es erneut zu versuchen.",
     "approvalTool": "⚠️ Bevor ich {{toolName}} ausführen kann, brauche ich eine Genehmigung.",
     "approvalEmail": "Die E-Mail ist zur Prüfung bereit. Wählen Sie Senden oder Abbrechen.",
-    "emailCancelled": "Die E-Mail wurde abgebrochen. Es wurde keine Nachricht gesendet.",
     "emailExpired": "Die E-Mail-Prüfung ist abgelaufen. Es wurde keine Nachricht gesendet.",
     "approvalReview": "Die automatische Prüfung verlangt eine Genehmigung vor der Ausführung von {{toolName}}: {{reason}}",
     "approvalTicket": "Bevor ich diesen Kommentar und seine Screenshots veröffentliche, brauche ich Ihre Genehmigung.",

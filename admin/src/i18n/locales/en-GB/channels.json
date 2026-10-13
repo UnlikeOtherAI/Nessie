@@ -1218,7 +1218,6 @@
     "cancelEmpty": "⚠️ This run was cancelled before it produced an answer. Send a new message to try again.",
     "approvalTool": "⚠️ I need approval before I can run {{toolName}}.",
     "approvalEmail": "The email is ready for review. Choose Send or Cancel.",
-    "emailCancelled": "The email was cancelled. No message was sent.",
     "emailExpired": "The email review expired. No message was sent.",
     "approvalReview": "Automated review asked for approval before {{toolName}}: {{reason}}",
     "approvalTicket": "I need your approval before posting this comment and its screenshots.",

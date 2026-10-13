@@ -89,7 +89,7 @@ try {
       await card.getByRole('button', { name: send ? 'Send' : 'Cancel', exact: true }).click()
       await card.waitFor({ state: 'detached' })
       if (!send) {
-        await page.getByText('The email was cancelled. No message was sent.').waitFor()
+        await page.getByTestId('hosted-review-notice').waitFor({ state: 'detached' })
         await page.screenshot({ path: resolve(output, `hosted-review-cancelled-${action}-${width}.png`),
           fullPage: true })
       }

@@ -1221,7 +1221,6 @@
     "cancelEmpty": "⚠️ Tento běh byl zrušen dříve, než vytvořil odpověď. Pošlete novou zprávu a zkusím to znovu.",
     "approvalTool": "⚠️ Než spustím {{toolName}}, potřebuji schválení.",
     "approvalEmail": "E-mail je připravený ke kontrole. Zvolte Odeslat nebo Zrušit.",
-    "emailCancelled": "E-mail byl zrušen. Žádná zpráva se neodeslala.",
     "emailExpired": "Platnost kontroly e-mailu vypršela. Žádná zpráva se neodeslala.",
     "approvalReview": "Automatická kontrola vyžaduje schválení před spuštěním {{toolName}}: {{reason}}",
     "approvalTicket": "Než zveřejním tento komentář a jeho snímky obrazovky, potřebuji vaše schválení.",
