@@ -87,6 +87,7 @@ export type AgenticToolResult = {
 }
 
 export type BuiltinToolRuntimeContext = {
+  admittedSkillIds?: readonly string[]
   /** Internal transport seam; owner, identity and fresh selected-team checks still run. */
   kelpieAccessDeps?: import('@nessie/runtime').ResolveLiveEntitlementsDeps
   signal?: AbortSignal

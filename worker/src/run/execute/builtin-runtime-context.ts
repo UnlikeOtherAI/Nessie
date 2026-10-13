@@ -43,6 +43,7 @@ export const createBuiltinToolExecutor = ({
     authorization: GmailSendAuthorization = {},
   ) => ({
     agentId: context.agent.id,
+    admittedSkillIds: context.admittedSkillIds,
     agentKind: context.agent.agentKind,
     resolvedBuiltinToolIds,
     atRestEncryptionKeyRing: deps.atRestEncryptionKeyRing,
