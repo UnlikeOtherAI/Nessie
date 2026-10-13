@@ -1,4 +1,6 @@
 import { z } from 'zod'
+import { CommsMessageAttachmentSchema } from './customer-comms.js'
+import { MESSAGE_ATTACHMENT_LIMIT } from './messaging.js'
 
 /**
  * Queue topics and API contracts for hosted agent mailboxes.
@@ -131,6 +133,8 @@ export const EmailDraftPreviewSchema = z.object({
   bcc: z.array(z.string()),
   subject: z.string(),
   text: z.string(),
+  /** Bounded authorized file descriptors; absent on older attachment-free previews. */
+  attachments: z.array(CommsMessageAttachmentSchema).max(MESSAGE_ATTACHMENT_LIMIT).optional(),
   /** Privileged sources the run consumed beyond its own mailbox and thread. */
   externalDisclosureSources: z.array(z.string()),
   status: z.enum(['pending', 'approved', 'rejected', 'expired', 'cancelled']),
