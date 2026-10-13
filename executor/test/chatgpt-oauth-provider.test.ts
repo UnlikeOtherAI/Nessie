@@ -95,3 +95,21 @@ test('refresh replaces credential fields together, retains absent scopes, and se
   assert.equal(body.get('resource'), CHATGPT_RESOURCE)
   assert.equal(await provider.revoke(clientId, current.refreshToken!, new AbortController().signal), true)
 })
+
+test('malformed HTTP 200 refresh never restores a spent predecessor or retries its grant', async () => {
+  const previous = { idToken: await identity(), issuer: CHATGPT_ISSUER, subject: 'workspace-subject',
+    accessToken: 'fixture-access-old', refreshToken: 'fixture-refresh-old', expiresAt: now,
+    scopes: ['resource.invoke', 'chatgpt.tokens.use.direct'] }
+  const complete = { access_token: 'fixture-access-new', refresh_token: 'fixture-refresh-new',
+    token_type: 'Bearer', expires_in: 3600 }
+  for (const value of [
+    { ...complete, refresh_token: undefined }, { ...complete, refresh_token: '' },
+    { ...complete, access_token: undefined }, { ...complete, access_token: '' },
+    { ...complete, token_type: 'Basic' }, { ...complete, expires_in: 0 },
+  ]) {
+    const { provider, requests } = fixture(value)
+    await assert.rejects(provider.refresh(clientId, previous, new AbortController().signal), /response_invalid/u)
+    assert.equal(requests.filter((request) => request.url.endsWith('oauth/token')).length, 1)
+    assert.equal(previous.refreshToken, 'fixture-refresh-old')
+  }
+})

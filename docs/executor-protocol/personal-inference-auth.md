@@ -47,8 +47,16 @@ A verified identity without plan-use scopes remains identity-only.
 HTTP responses are bounded, redirects are refused, endpoints stay on OpenAI's
 issuer, JWT verification uses the maintained `jose` library, and failures expose
 stable codes rather than provider text or credential bodies. Refresh sends the
-saved client/refresh grant with no scope override. Remote revocation is bounded
+saved client/refresh grant with no scope override. A successful refresh must
+return nonempty access and replacement refresh tokens; malformed HTTP 200 replies
+never restore or retry the spent predecessor. Remote revocation is bounded
 and reports confirmation separately from local deletion.
+
+The challenge origin comes from the shared public-origin resolver: configured
+`api.publicUrl` on self-hosted deployments, with trust-scoped request fallback
+only in local mode. Consumption rechecks that origin. A person carrying a UOA
+subject, or a UOA-bound team, cannot use locally mirrored membership merely
+because the provider or organization mapping is unavailable.
 
 ## Required activation work still pending
 
@@ -76,7 +84,7 @@ outbox cleanup evidence are part of that required transport checkpoint.
 ## Focused verification
 
 Export a dedicated `DATABASE_URL` and run `turbo run test:chatgpt-auth
---filter=@nessie/executor --concurrency=2`, alongside `test:personal-inference` for
+--filter=@nessie/executor --filter=@nessie/api --concurrency=2`, alongside `test:personal-inference` for
 schemas. OAuth fixtures generate signed test ID tokens and make no real provider
 request. Database migration/delegation races, real native custody, active-fetch
 fencing and end-to-end account lifecycle evidence remain pending. No live OAuth
