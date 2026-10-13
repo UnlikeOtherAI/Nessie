@@ -223,6 +223,10 @@ the thread `findUnique` selected by the shared history resolver. All four storag
 API cases and the real database agent pagination cases passed; none skipped.
 The fake now provides the actual thread ownership read. Browser verification
 did not run after this failure and remains pending.
+The next run at `9c94af954` reduced the API failures to one copied-message
+fixture: it returned no actual source row for the chunk it expected to show.
+The fake now returns precisely its declared stored source ids and dates,
+respecting the selected cutoff instead of weakening production source checks.
 
 Run focused server checks through Turbo, with `DATABASE_URL` exported:
 

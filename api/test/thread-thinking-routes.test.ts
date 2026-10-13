@@ -104,7 +104,10 @@ const makeApp = (input: {
     // Postgres suite `run-steering-routes.test.ts` pins both, these fixtures
     // only need the reads to answer.
     runSteeringInput: { findMany: async () => input.steeringInputs ?? [] },
-    message: { findMany: async () => [] },
+    message: { findMany: async ({ where }: { where: { id: { in: string[] }; createdAt?: { gte: Date } } }) =>
+      [...new Set((input.chunks ?? []).flatMap(row => row.messageId ? [row.messageId] : []))]
+        .filter(id => where.id.in.includes(id) && (!where.createdAt || runCreatedAt >= where.createdAt.gte))
+        .map(id => ({ id, createdAt: runCreatedAt, userId: null, agentId: null })) },
     runBasisScope: {
       findMany: async () => input.runBasis ?? [],
     },
