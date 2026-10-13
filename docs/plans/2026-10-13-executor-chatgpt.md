@@ -519,6 +519,9 @@ A second Sol owns the independent legacy retirement/deployment cutover on
 `codex/executor-chatgpt-login`; retirement changes must land before account-route
 work depends on them. The orchestrator reviews implementation and final evidence;
 Astra is excluded from all further work under the user's latest instruction.
+The user requested one subsequent scope assessment, which is complete. It
+changes no activation or verification requirements and authorizes no further
+Astra work; implementation and evidence review remain with the orchestrator.
 The orchestrator owns the shared admin picker, private funding surfaces,
 computer/account doorways, translations and their headless browser verification.
 Portable verification uses an isolated Maxis checkout and dedicated databases;
