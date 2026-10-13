@@ -28,7 +28,9 @@ Security sessions, import receipts, merge suggestions and system tool feedback.
 Connected Mail's provider-cursor list, the owning Threads Inbox and HubSpot
 sync review also use the shared footer and saved sizing. HubSpot review reads
 at most the selected page plus one continuation row, retaining its default of
-10 for new viewers and its viewer/team/run authorization.
+10 for new viewers and its viewer/team/run authorization. Its review rows scroll
+inside a bounded pane above the footer; names and company context identify
+counterparts without adding provider IDs to every row.
 
 Intentional exclusions are bounded Dashboard previews (five rows with View all),
 agent-authored ticket previews in chat (ten rows), catalogue shelves, Finder
