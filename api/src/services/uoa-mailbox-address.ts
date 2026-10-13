@@ -22,13 +22,15 @@ export const resolveUoaMailboxTeamAddress = async (
   deps: AddressDeps = {},
 ): Promise<{ teamSlug: string; orgSlug: string; teamName: string; orgName: string } | null> => {
   if (!input.organizationId || !input.identity || input.identity.organizationId !== input.organizationId) return null
+  const tokenVersion = input.identity.tokenVersion
+  if (tokenVersion === null) return null
   const settings = deps.settings === undefined ? loadUoaDelegatedIdentitySettings() : deps.settings
   if (!settings) return null
   let payload: unknown
   try {
     // The team id comes from the selected team's stable product reference.
     // UOA revalidates that exact team's ACTIVE membership and credential epoch.
-    payload = await readUoaOrgMe(settings, { ...input.identity, teamId: input.teamId }, deps)
+    payload = await readUoaOrgMe(settings, { ...input.identity, teamId: input.teamId, tokenVersion }, deps)
   } catch (error) {
     if (error instanceof UoaOrgRequestRejectedError) return null
     throw error
