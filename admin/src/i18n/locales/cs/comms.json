@@ -321,7 +321,9 @@
     "reorderMailbox": "Přesunout {{label}}",
     "reorderInstructions": "Stisknutím mezerníku vyberte schránku, šipkami ji přesuňte a mezerníkem ji umístěte. Klávesou Escape přesun zrušíte.",
     "reorderPosition": "{{label}}, pozice {{position}} z {{total}}.",
-    "reorderCancelled": "Přesun schránky {{label}} zrušen."
+    "reorderCancelled": "Přesun schránky {{label}} zrušen.",
+    "expandRecords": "Rozbalit záznamy",
+    "collapseRecords": "Sbalit záznamy"
   },
   "chips": {
     "label": "Aktivní filtry",

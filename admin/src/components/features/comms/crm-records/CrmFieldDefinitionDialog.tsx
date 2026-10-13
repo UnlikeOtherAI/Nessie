@@ -90,7 +90,7 @@ export const CrmFieldDefinitionDialog = ({
     setOptions((current) => {
       const taken = new Set(current.filter((_, position) => position !== index).map((item) => item.value))
       return current.map((item, position) => position !== index ? item : {
-        label: next,
+        ...item, label: next,
         value: fixedOption(item.value) ? item.value : choiceKey(next, taken, optionKeyLength),
       })
     })
