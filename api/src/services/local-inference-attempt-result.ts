@@ -1,3 +1,5 @@
+import { recordPersonalInferenceResult } from './personal-inference-attempt-result.js'
+import type { PersonalReceiptScope } from './executor-personal-receipt-auth.js'
 import crypto from 'node:crypto'
 
 import type { Prisma } from '@prisma/client'
@@ -7,7 +9,6 @@ import {
 } from '@nessie/runtime'
 import {
   LOCAL_INFERENCE_MAX_RESULT_BYTES, assertLocalInferenceSerializedSize, type LocalInferenceAttemptResultReceipt,
-  isExecutorLocalWeightsSource,
 } from '@nessie/schemas'
 
 export type LocalInferenceResultOutcome = 'accepted' | 'fenced' | 'remote' | 'too_large'
@@ -21,8 +22,7 @@ export const localInferenceResultDigest = (receipt: LocalInferenceAttemptResultR
 export const preflightLocalInferenceResult = (
   receipt: LocalInferenceAttemptResultReceipt,
 ): 'remote' | 'too_large' | null => {
-  if (!isExecutorLocalWeightsSource(receipt.result)
-    || receipt.result.remoteHost !== null || receipt.result.remoteModel !== null) return 'remote'
+  if (receipt.result.remoteHost !== null || receipt.result.remoteModel !== null) return 'remote'
   try {
     assertLocalInferenceSerializedSize(receipt.result, LOCAL_INFERENCE_MAX_RESULT_BYTES)
   } catch {
@@ -43,9 +43,15 @@ export const recordLocalInferenceResult = async (tx: Prisma.TransactionClient, i
   receipt: LocalInferenceAttemptResultReceipt
   resourceId: string | null
   stillAuthorized: () => Promise<boolean>
+  personalReceiptScope?: PersonalReceiptScope
 }): Promise<boolean> => {
   const { receipt } = input
   const digest = localInferenceResultDigest(receipt)
+  if (receipt.result.inferenceSource?.kind === 'chatgpt') {
+    return input.personalReceiptScope ? recordPersonalInferenceResult(tx, { scope: input.personalReceiptScope,
+      receipt, digest, encryptionKeyRing: input.encryptionKeyRing, stillAuthorized: input.stillAuthorized }) : false
+  }
+  if (input.personalReceiptScope) return false
   if (!await input.stillAuthorized()) return false
   const { state, attempt } = await inspectLocalInferenceAttemptLifecycle(tx, {
     attemptId: receipt.attemptId, hostId: input.hostId, dispatchFence: receipt.dispatchFence,

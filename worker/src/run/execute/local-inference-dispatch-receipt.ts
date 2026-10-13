@@ -1,4 +1,6 @@
-import { LocalInferenceAttemptRequestSchema, LocalInferenceResultSchema } from '@nessie/schemas'
+import {
+  LocalInferenceAttemptRequestSchema, LocalInferenceResultSchema, sameExecutorInferenceSource,
+} from '@nessie/schemas'
 import { openLocalInferenceAttempt, type InferenceResult } from '@nessie/runtime'
 import { LocalInferenceDispatchError } from './local-inference-dispatch-error.js'
 import { resolveLocalInferenceReceiptBinding, type RunLocalInferenceBinding } from './local-inference-binding.js'
@@ -10,22 +12,28 @@ export const decodeReceipt = (
   binding: RunLocalInferenceBinding, invocationId: string, encryptedResult: Uint8Array,
 ): InferenceResult => {
   const result = LocalInferenceResultSchema.parse(openLocalInferenceAttempt(keyRing, encryptedResult))
-  if (result.remoteHost !== null || result.remoteModel !== null || result.modelDigest !== binding.manifestDigest) {
+  if (result.remoteHost !== null || result.remoteModel !== null || result.modelDigest !== binding.manifestDigest
+    || !sameExecutorInferenceSource(result.inferenceSource, binding.personalInference?.inferenceSource)) {
     throw new LocalInferenceDispatchError('The local host reported an unpinned model.')
   }
-  if (result.finishReason === 'error') throw new LocalInferenceDispatchError('The local inference host reported an error.')
+  if (result.finishReason === 'error') {
+    throw new LocalInferenceDispatchError('The local inference host reported an error.')
+  }
   return {
     finishReason: result.finishReason,
     invocations: [{
       // The host's own model time; transport and queueing are the stage record's.
       invocationId, latencyMs: result.generationMs ?? 0, model: binding.modelName, operationType: 'chat',
-      provider: 'openai-compatible', requestId: invocationId,
+      provider: binding.personalInference ? 'executor/chatgpt' : 'openai-compatible', requestId: invocationId,
+      ...(binding.personalInference ? { metadata: { billingSource: 'personal_plan',
+        inferenceSource: binding.personalInference.inferenceSource } } : {}),
       usage: {
         ...(result.usage.inputTokens === null ? {} : { inputTokens: result.usage.inputTokens }),
         ...(result.usage.outputTokens === null ? {} : { outputTokens: result.usage.outputTokens }),
       },
     }],
-    model: binding.modelName, outputText: result.content ?? '', provider: 'openai-compatible',
+    model: binding.modelName, outputText: result.content ?? '',
+    provider: binding.personalInference ? 'executor/chatgpt' : 'openai-compatible',
     ...(result.reasoning ? { reasoningText: result.reasoning } : {}),
     ...(result.responsesContinuation ? { responsesContinuation: result.responsesContinuation } : {}),
     requestId: invocationId,

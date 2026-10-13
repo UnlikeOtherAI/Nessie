@@ -5,6 +5,7 @@ import type {
   ObservedLocalModel,
 } from '@nessie/schemas'
 
+import { chatgptNonacceptanceEvidence } from './chatgpt-errors.js'
 import { isStructurallyLocalOllamaModel, type ObservedOllamaModel } from './ollama-observed.js'
 
 /**
@@ -93,7 +94,10 @@ export const errorResult = (
   attempt: LocalInferenceAttemptRequest,
   model: EligibleModel,
   now: Date,
+  error?: unknown,
 ): LocalInferenceResult => ({
+  ...(attempt.inferenceSource?.kind === 'chatgpt' && chatgptNonacceptanceEvidence(error)
+    ? { personalNonacceptance: chatgptNonacceptanceEvidence(error) } : {}),
   ...(attempt.inferenceSource ? { inferenceSource: attempt.inferenceSource } : {}),
   capability: capabilityFor(attempt, model, now),
   content: null,
