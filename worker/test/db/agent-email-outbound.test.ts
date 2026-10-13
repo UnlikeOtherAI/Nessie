@@ -58,7 +58,9 @@ runDatabaseTest('hosted email resumes partial file preparation and dispatches it
     await files.delete(attachmentInputs[0]!.id, seeded.organizationId,
       { organizationId: seeded.organizationId, actorId: 'test', actorType: 'service', systemComponent: 'test' })
     assert.equal(await prisma.queueJob.count({ where: { idempotencyKey: `agent-email:send:${preparing.id}` } }), 1)
-    assert.equal((await dispatchQueuedEmail({ prisma, config, transport: sending, files }, preparing.id)).status, 'sent')
+    const recovered = await Promise.all([1, 2].map(() =>
+      dispatchQueuedEmail({ prisma, config, transport: sending, files }, preparing.id)))
+    assert.equal(recovered.filter((result) => result.status === 'sent').length, 1)
     const queued = await queueOutboundEmail({ prisma, config, transport: sending, files }, input)
     assert.equal(queued.id, preparing.id)
     const snapshots = await prisma.attachment.findMany({ where: { emailMessageId: queued.id } })

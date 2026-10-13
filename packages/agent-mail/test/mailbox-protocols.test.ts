@@ -7,6 +7,7 @@ import { MAX_MAILBOX_SEARCH_WINDOWS, searchMailboxUids } from '../src/mailbox-cl
 import { MailWire, MailWireError } from '../src/wire.js'
 import { closeSmtpSession, runSmtpHandshake, sendOverSmtp } from '../src/smtp.js'
 import { dialPlain, dialTls } from '../src/dial.js'
+import { buildOutboundMime, parseInboundEmail } from '../src/mime.js'
 import type { MailEndpoint } from '../src/dial.js'
 
 /**
@@ -81,7 +82,7 @@ describe('SMTP client', () => {
     )
   })
 
-  test('greets, authenticates and delivers a message', async () => {
+  test('greets, authenticates and delivers a message with binary files', async () => {
     const seen: string[] = []
     let body = ''
     let inData = false
@@ -124,7 +125,10 @@ describe('SMTP client', () => {
     )
     await sendOverSmtp(session, {
       from: 'agent@example.com',
-      mime: 'Subject: Hi\r\n\r\nHello\r\n.\r\nnot the end\r\n',
+      mime: buildOutboundMime({ fromAddress: 'agent@example.com', to: ['someone@example.org'],
+        messageId: 'wire@example.com', subject: 'Hi', text: 'Hello\r\n.\r\nnot the end\r\n',
+        attachments: [{ filename: 'žluťoučký.pdf', contentType: 'application/pdf', content: Buffer.from([0, 255, 1]) }],
+      }),
       recipients: ['someone@example.org'],
     })
     closeSmtpSession(session)
@@ -141,6 +145,10 @@ describe('SMTP client', () => {
     // early and the rest would be interpreted as SMTP commands.
     assert.ok(body.includes('..'), 'the lone dot was stuffed')
     assert.ok(body.includes('not the end'), 'the body continued past the stuffed dot')
+    const parsed = await parseInboundEmail(body.replace(/^\.\./gm, '.'))
+    assert.equal(parsed.attachments[0]?.filename, 'žluťoučký.pdf')
+    assert.equal(parsed.attachments[0]?.contentType, 'application/pdf')
+    assert.deepEqual(parsed.attachments[0]?.content, Buffer.from([0, 255, 1]))
   })
 
   test('refuses to authenticate over a STARTTLS server that does not offer it', async () => {
