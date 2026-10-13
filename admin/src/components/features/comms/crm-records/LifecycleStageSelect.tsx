@@ -25,7 +25,8 @@ export const LifecycleStageSelect = ({ value, onChange, options, emptyLabel, dis
         else onChange(event.target.value)
       }}>
         <option value="">{emptyLabel}</option>
-        {value && !options.some((option) => option.value === value) ? <option value={value}>{label(value)}</option> : null}
+        {value && !options.some((option) => option.value === value)
+          ? <option value={value}>{label(value)}</option> : null}
         {options.map((option) => <option key={option.value} value={option.value}>{label(option.label)}</option>)}
         {canEdit ? <option value="__edit_lifecycle__">{t('lifecycle.editOption')}</option> : null}
       </Select>
