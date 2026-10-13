@@ -7,7 +7,10 @@ import {
   buildOutboundMime, closeSmtpSession, parseInboundEmail, runSmtpHandshake, sendOverSmtp, SmtpError,
 } from '@nessie/agent-mail'
 import { AT_REST_SECRET_PURPOSE, sealSecret } from '@nessie/runtime'
-import { AuthorizedActionContextSchema, CLIENTS_REPLY_PURPOSE, type ConnectedMailMessage } from '@nessie/schemas'
+import {
+  AuthorizedActionContextSchema, CLIENTS_REPLY_PURPOSE, RunExecuteJobPayloadSchema,
+  type ConnectedMailMessage, type CommsEndpointSyncJobPayload,
+} from '@nessie/schemas'
 import {
   authorizeCommsMailboxAgent, listCommsEndpointAgentCandidates, sendCommsMailboxReply, setCommsEndpointAgentAccess,
   syncCommsMailboxEndpoint, type ConnectedMailDeps,
@@ -16,9 +19,11 @@ import {
 import { queueClientsReplyRun } from '../../src/control/clients-reply-run.js'
 import { syncEnrolledCommsEndpoint } from '../../src/control/comms-endpoint-sync.js'
 import { evaluateClientsSendGate } from '../../src/run/execute/clients-send-gate.js'
+import { revalidateClientsReplyRunAdmission } from '../../src/run/execute/clients-reply-admission.js'
 import type { RunContext } from '../../src/run/execute/types.js'
 import { runClientsReadTool, runClientsReplyTool } from '../../src/run/pa-tools/clients-tools.js'
 import type { BuiltinToolRuntimeContext } from '../../src/run/tool-types.js'
+import { hashJsonValue } from '../../src/run/tool-util.js'
 import { withClients, type ClientsFixture } from './clients-fixture.js'
 import { META_WORKER_ENCRYPTION } from './comms-meta-fixture.js'
 
@@ -26,7 +31,9 @@ const databaseTest = process.env.DATABASE_URL ? test : test.skip
 
 type MailFixture = ClientsFixture & {
   endpointId: string; mailboxId: string; teamId: string; address: string
-  sync: (messages: ConnectedMailMessage[], history?: boolean, endpointId?: string)
+  providerCalls: { list: number; body: number }
+  sync: (messages: ConnectedMailMessage[], history?: boolean, endpointId?: string,
+    scope?: Omit<CommsEndpointSyncJobPayload, 'endpointId'>)
     => ReturnType<typeof syncCommsMailboxEndpoint>
   activate: () => Promise<void>
 }
@@ -51,14 +58,27 @@ const withEmail = (run: (fixture: MailFixture) => Promise<void>) => withClients(
   } })
   const fixture: MailFixture = {
     ...base, endpointId: endpoint.id, mailboxId: mailbox.id, teamId, address: mailbox.address,
+    providerCalls: { list: 0, body: 0 },
     activate: async () => { await prisma.commsEndpoint.update({ where: { id: endpoint.id },
       data: { status: 'active', senderActivatedAt: new Date() } }) },
-    sync: async (messages, history = false, selectedEndpointId = endpoint.id) => {
+    sync: async (messages, history = false, selectedEndpointId = endpoint.id, scope) => {
       const provider = {
-        listThreads: async () => ({ items: messages.length ? [{ id: 'mail-thread', subject: 'Support request',
+        listThreads: async (_database: unknown, _actor: unknown, input: { folder?: string; uidRange?: unknown }) => {
+          fixture.providerCalls.list += 1
+          if (scope?.folder) {
+            assert.equal(input.folder, scope.folder)
+            assert.deepEqual(input.uidRange, { uidFrom: scope.uidFrom, uidUntil: scope.uidUntil,
+              uidValidity: scope.uidValidity })
+          }
+          return { items: messages.length ? [{ id: 'mail-thread', subject: 'Support request',
           participants: ['customer@example.test'], snippet: 'Hello', receivedAt: messages.at(-1)!.receivedAt,
-          unread: true, hasAttachments: false, messageCount: messages.length }] : [] }),
-        readThread: async () => ({ id: 'mail-thread', messages, earlierMessagesMayExist: false }),
+          unread: true, hasAttachments: false, messageCount: messages.length }] : [] }
+        },
+        readThread: async (_database: unknown, _actor: unknown, input: { folder?: string }) => {
+          fixture.providerCalls.body += 1
+          assert.equal(input.folder, scope?.folder)
+          return { id: 'mail-thread', messages, earlierMessagesMayExist: false }
+        },
       }
       if (history) return syncCommsMailboxEndpoint(prisma, {
         endpointId: selectedEndpointId, organizationId, actorUserId: memberId, history, monitorOnly: true,
@@ -70,13 +90,55 @@ const withEmail = (run: (fixture: MailFixture) => Promise<void>) => withClients(
           result = await syncCommsMailboxEndpoint(database, input, { ...deps, ...provider })
           return result
         },
-      }, { endpointId: selectedEndpointId })
+      }, { endpointId: selectedEndpointId, ...scope })
       assert.ok(result, 'the production worker must complete this authorized receive job')
       return result
     },
   }
   await run(fixture)
 })
+
+databaseTest('shared folder arrivals reuse the granted responder and current folder policy gates body reads and queued work',
+  async () => {
+    await withEmail(async (fixture) => {
+      await fixture.grant('draft', fixture.endpointId)
+      await fixture.activate()
+      const folder = 'Projects/Podpora'
+      const scope = { folder, uidFrom: 210, uidUntil: 211, uidValidity: 7, automationExcluded: true }
+      let providerCalls = 0
+      await syncEnrolledCommsEndpoint({ prisma: fixture.prisma, encryptionSecret: META_WORKER_ENCRYPTION,
+        syncMailbox: async () => { providerCalls += 1; throw new Error('Excluded folders must stop before body reads') },
+      }, { endpointId: fixture.endpointId, ...scope })
+      assert.equal(providerCalls, 0, 'provider structural Spam/Junk placement defaults to no action')
+      const settings = (action: string) => ({ version: 1, teams: { [fixture.teamId]: {
+        defaultAction: 'inherit', folderActions: { [folder]: action }, routingTriggerIds: {},
+      } } })
+      await fixture.prisma.mailboxConnection.update({ where: { id: fixture.mailboxId },
+        data: { mailAutomationSettings: settings(fixture.agentId) } })
+      await fixture.prisma.commsEndpoint.update({ where: { id: fixture.endpointId },
+        data: { liveCursor: 'inbox-cursor', historyCursor: 'manual-inbox-history' } })
+      await fixture.sync([message({ id: '210' })], false, fixture.endpointId, scope)
+      assert.equal(fixture.providerCalls.body, 1)
+      const endpoint = await fixture.prisma.commsEndpoint.findUniqueOrThrow({ where: { id: fixture.endpointId } })
+      assert.equal(endpoint.liveCursor, 'inbox-cursor')
+      assert.equal(endpoint.historyCursor, 'manual-inbox-history')
+      const conversation = await conversationOf(fixture)
+      const stream = await fixture.prisma.commsStream.findFirstOrThrow({ where: { endpointId: fixture.endpointId } })
+      assert.equal(stream.providerFolderId, folder)
+      assert.equal(stream.mailAutomationExcluded, true)
+      assert.equal(await fixture.prisma.run.count({ where: { agentId: fixture.agentId } }), 1)
+      const job = await fixture.prisma.queueJob.findFirstOrThrow({ where: { topic: 'run.execute',
+        payload: { path: ['agentId'], equals: fixture.agentId } } })
+      const payload = RunExecuteJobPayloadSchema.parse(job.payload)
+      const context = { agent: { id: fixture.agentId }, commsConversationId: conversation.id } as RunContext
+      assert.equal(await revalidateClientsReplyRunAdmission(fixture.prisma, context, payload), 'admitted')
+      for (const changed of ['none', randomUUID()]) {
+        await fixture.prisma.mailboxConnection.update({ where: { id: fixture.mailboxId },
+          data: { mailAutomationSettings: settings(changed) } })
+        assert.equal(await revalidateClientsReplyRunAdmission(fixture.prisma, context, payload), 'cancelled')
+      }
+    })
+  })
 
 const message = (input: Partial<ConnectedMailMessage> = {}): ConnectedMailMessage => ({
   id: randomUUID(), threadId: 'mail-thread', from: 'customer@example.test', to: ['support@example.test'], cc: [],
@@ -142,6 +204,81 @@ const withSmtp = async (run: (send: NonNullable<ConnectedMailDeps['sendMailbox']
     await new Promise<void>((resolve) => server.close(() => resolve()))
   }
 }
+
+databaseTest('draft arrivals wake the agent but an unapproved direct reply never reaches SMTP', async () => {
+  await withEmail(async (fixture) => {
+    await fixture.grant('draft', fixture.endpointId)
+    await fixture.activate()
+    await fixture.sync([message()])
+    const conversation = await conversationOf(fixture)
+    const run = await fixture.prisma.run.findFirstOrThrow({ where: { agentId: fixture.agentId } })
+    const job = await fixture.prisma.queueJob.findFirstOrThrow({ where: { idempotencyKey: `run:${run.id}` } })
+    const actor = AuthorizedActionContextSchema.parse((job.payload as { actorContext: unknown }).actorContext)
+    assert.deepEqual(actor.actionContext.billingOrigin, { userId: fixture.memberId })
+    assert.equal(actor.actionContext.effectiveUserId, undefined)
+    const context = fixture.toolContext({ conversationId: conversation.id, runId: run.id })
+    let smtp = 0
+    context.commsMailboxSend = async () => { smtp += 1 }
+    await assert.rejects(runClientsReplyTool(context, { replyToken: await replyToken(context), text: 'Navrhuji odpověď.' }),
+      /could not be sent/)
+    assert.equal(smtp, 0)
+    assert.equal(await fixture.prisma.commsMessage.count({ where: { conversationId: conversation.id, kind: 'outbound' } }), 0)
+  })
+})
+
+databaseTest('only the consumed exact human approval permits an explicit send of a reviewed draft', async () => {
+  await withEmail(async (fixture) => {
+    const { prisma, agentId, organizationId } = fixture
+    await fixture.grant('draft', fixture.endpointId)
+    await fixture.activate()
+    await fixture.sync([message()])
+    const conversation = await conversationOf(fixture)
+    const parked = await prisma.run.findFirstOrThrow({ where: { agentId } })
+    const continued = await prisma.run.create({ data: { agentId, threadId: parked.threadId,
+      continuationOfRunId: parked.id, status: 'running' } })
+    const context = fixture.toolContext({ conversationId: conversation.id, runId: continued.id })
+    const args = { replyToken: await replyToken(context), text: 'Here is the reviewed answer.' }
+    const approval = await prisma.approvalRequest.create({ data: { organizationId, agentId, runId: parked.id,
+      requesterId: agentId, action: 'tool.invoke', reason: 'Review this draft', status: 'approved',
+      resolverId: fixture.memberId, resolvedAt: new Date(), continuationToken: 'fixture-approval-proof',
+      expiresAt: new Date(Date.now() + 60_000), toolName: 'clients_reply', toolCallId: context.toolCallId,
+      argsHash: hashJsonValue(args), proofConsumedAt: new Date() } })
+    context.actorContext.approval = { approvalId: approval.id, approvalProof: approval.continuationToken }
+    await withSmtp(async (send, received) => {
+      context.commsMailboxSend = send
+      await assert.rejects(runClientsReplyTool(context, { ...args, text: 'Changed unreviewed words.' }), /could not be sent/)
+      assert.equal(received.length, 0)
+      await runClientsReplyTool(context, args)
+      assert.equal(received.length, 1, 'an explicit human-approved send uses the ordinary durable transport')
+    })
+  })
+})
+
+databaseTest('auto to draft revocation between reply claim and SMTP admission prevents dispatch', async () => {
+  await withEmail(async (fixture) => {
+    await fixture.grant('auto', fixture.endpointId)
+    await fixture.activate()
+    await fixture.sync([message()])
+    const conversation = await conversationOf(fixture)
+    const inbound = await fixture.prisma.commsMessage.findFirstOrThrow({ where: { conversationId: conversation.id,
+      kind: 'inbound' } })
+    let checks = 0
+    let smtp = 0
+    await assert.rejects(sendCommsMailboxReply(fixture.prisma, {
+      organizationId: fixture.organizationId, conversationId: conversation.id, streamId: inbound.streamId!,
+      inReplyToMessageId: inbound.id, idempotencyKey: randomUUID(), body: 'This was automatic.',
+      expectedRevision: conversation.revision, expectedSendFenceRevision: conversation.sendFenceRevision,
+      author: { kind: 'agent', agentId: fixture.agentId }, authorize: async () => {
+        checks += 1
+        if (checks === 2) await fixture.grant('draft', fixture.endpointId)
+        return true
+      },
+    }, { encryptionSecret: META_WORKER_ENCRYPTION, sendMailbox: async () => { smtp += 1 } }))
+    assert.equal(smtp, 0)
+    assert.equal((await fixture.prisma.commsMessage.findFirstOrThrow({ where: {
+      conversationId: conversation.id, kind: 'outbound' } })).deliveryState, 'failed')
+  })
+})
 
 databaseTest('new email intake commits an agent wake, reads a token, sends once over SMTP and settles the obligation', async () => {
   await withEmail(async (fixture) => {

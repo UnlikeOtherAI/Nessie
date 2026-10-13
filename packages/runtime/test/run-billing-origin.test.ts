@@ -36,12 +36,15 @@ databaseTest('run billing origin survives replay and binds each child to its adm
     const root = await prisma.run.create({ data: {
       agentId: agent.id, threadId: thread.id, status: 'completed', createdAt,
     } })
-    const enqueue = async (runId: string, subject = owner) => {
+    const enqueue = async (runId: string, subject = owner, agentOrigin = false) => {
       const job = await prisma.queueJob.create({ data: {
         topic: 'run.execute', status: 'done', payload: {
           runId, agentId: agent.id, threadId: thread.id,
           actorContext: { tenant: { organizationId: org.id, teamId: team.id },
-            actionContext: { uoaIdentity: {
+            actor: { actorType: 'agent', actorId: agent.id },
+            actionContext: agentOrigin ? { billingOrigin: { userId: randomUUID(), uoaIdentity: {
+              subject, organizationId: uoaOrgId, teamId: uoaTeamId, tokenVersion: 7,
+            } } } : { uoaIdentity: {
               subject, organizationId: uoaOrgId, teamId: uoaTeamId, tokenVersion: 7,
             } } },
         },
@@ -98,6 +101,14 @@ databaseTest('run billing origin survives replay and binds each child to its adm
       budget_run_id: root.id, budget_run_started_at: createdAt.toISOString(),
       budget_run_owner_sub: owner,
     })
+    const standingAgent = await prisma.run.create({ data: {
+      agentId: agent.id, threadId: thread.id, status: 'completed', createdAt: childAt,
+    } })
+    await enqueue(standingAgent.id, owner, true)
+    assert.deepEqual(await loadRunBillingOrigin(prisma, { ...attribution, runId: standingAgent.id }, owner), {
+      run_started_at: childAt.toISOString(), run_owner_sub: owner,
+      budget_run_id: standingAgent.id, budget_run_started_at: childAt.toISOString(), budget_run_owner_sub: owner,
+    }, 'an independently captured payer creates a genuine immutable financial origin')
     const historical = await prisma.run.create({ data: {
       agentId: agent.id, threadId: thread.id, status: 'completed',
     } })

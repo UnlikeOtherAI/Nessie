@@ -22,7 +22,8 @@ type Route = { status: number; body: unknown }
 type Handler = (url: string, init: { method?: string; headers?: Record<string, string>; body?: string }) => Route
 
 const makeFetch = (handler: Handler): FetchLike => async (url, init) => {
-  const result = handler(url, init ?? {})
+  const result = url.includes('/mailFolders/junkemail?')
+    ? { status: 200, body: { id: 'junk' } } : handler(url, init ?? {})
   return {
     ok: result.status >= 200 && result.status < 300,
     status: result.status,

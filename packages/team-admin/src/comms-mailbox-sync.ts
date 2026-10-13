@@ -15,6 +15,7 @@ import { isCommsMailboxForwardedCopy } from './comms-mailbox-routing.js'
 import type { CommsAgentArrival } from './comms-meta-intake.js'
 import { settleCommsReply } from './comms-reply-settlement.js'
 import { hasPendingCommsAttachment, queueCommsAttachmentSync } from './comms-attachment-queue.js'
+import { readCommsMailboxPages, type CommsMailboxSyncWindow } from './comms-mailbox-sync-window.js'
 
 export class CommsMailboxReadAuthorizationError extends Error {
   constructor() {
@@ -78,7 +79,7 @@ export const syncCommsMailboxEndpoint = async (
     history: boolean
     monitorOnly: boolean
     reconcile?: boolean
-  },
+  } & CommsMailboxSyncWindow,
   deps: MailDeps,
 ) => {
   const enrolled = await prisma.commsEndpoint.findFirst({
@@ -155,37 +156,8 @@ export const syncCommsMailboxEndpoint = async (
       throw new ConnectedMailError('NEEDS_REAUTHORIZATION')
     }
     await assertAuthorized()
-    const listThreads = deps.listThreads ?? listConnectedMailThreads
-    const page = await listThreads(prisma, actor, {
-      source: 'mailbox',
-      accountId,
-      pageSize: 25,
-      ...(input.history && endpoint.historyCursor ? { cursor: endpoint.historyCursor } : {}),
-    }, mailDeps)
-    const pages = [page]
-    let liveCursor: string | undefined
-    if (!input.history) {
-      let continuation = endpoint.liveCursor ?? page.nextCursor
-      if (continuation) {
-        await assertAuthorized()
-        try {
-          pages.push(await listThreads(prisma, actor, {
-            source: 'mailbox', accountId, pageSize: 25, cursor: continuation,
-          }, mailDeps))
-        } catch (error) {
-          if (!(error instanceof ConnectedMailError) || error.code !== 'STALE_CURSOR') throw error
-          // UIDVALIDITY changed. Start a new bounded cycle from today's head.
-          continuation = page.nextCursor
-          if (continuation) {
-            await assertAuthorized()
-            pages.push(await listThreads(prisma, actor, {
-              source: 'mailbox', accountId, pageSize: 25, cursor: continuation,
-            }, mailDeps))
-          }
-        }
-      }
-      liveCursor = pages.at(-1)?.nextCursor
-    }
+    const { page, pages, liveCursor } = await readCommsMailboxPages(prisma, actor,
+      { ...input, accountId }, endpoint, mailDeps, assertAuthorized)
     let importedMessages = 0
     let historyTruncated = endpoint.historyTruncated
     // Identities this sync created, for the provider evidence a caller with a
@@ -197,6 +169,7 @@ export const syncCommsMailboxEndpoint = async (
         source: 'mailbox',
         accountId,
         threadId: summary.id,
+        ...(input.folder ? { folder: input.folder, uidRange: input.uidRange } : {}),
       }, mailDeps)
       if (remote.earlierMessagesMayExist) historyTruncated = true
       await assertAuthorized()
@@ -250,6 +223,8 @@ export const syncCommsMailboxEndpoint = async (
             data: {
               endpointId: endpoint.id,
               externalStreamId: remote.id,
+              providerFolderId: input.folder ?? 'INBOX',
+              mailAutomationExcluded: input.automationExcluded ?? false,
               customerAddress,
               identityId: identity?.id ?? null,
               subject: remote.messages[0]?.subject ?? summary.subject,
@@ -425,15 +400,16 @@ export const syncCommsMailboxEndpoint = async (
       data: {
         syncClaimId: null,
         syncLeaseUntil: null,
-        ...(!input.history && !liveCursor ? { lastSyncedAt: new Date() } : {}),
+        ...(!input.folder && !input.history && !liveCursor ? { lastSyncedAt: new Date() } : {}),
         ...(healthOwner ? {
           lastSyncError: null,
           syncHealthCode: input.history ? endpoint.syncHealthCode
             : liveCursor ? 'catching_up' as const : 'healthy' as const,
         } : {}),
-        ...(!input.history ? { liveCursor: liveCursor ?? null } : {}),
-        historyTruncated,
-        ...(historyTruncated ? { historyCompleteAt: null } : complete ? { historyCompleteAt: new Date() } : {}),
+        ...(!input.folder && !input.history ? { liveCursor: liveCursor ?? null } : {}),
+        ...(!input.folder ? { historyTruncated,
+          ...(historyTruncated ? { historyCompleteAt: null } : complete ? { historyCompleteAt: new Date() } : {}),
+        } : {}),
         ...(input.history ? {
           historyCursor: page.nextCursor ?? null,
           historyCompleteAt: page.nextCursor || historyTruncated ? null : new Date(),

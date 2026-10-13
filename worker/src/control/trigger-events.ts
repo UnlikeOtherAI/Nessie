@@ -7,6 +7,7 @@ import { queueTriggerRun } from './trigger-run.js'
 import { queueWorkflowTriggerRun } from './workflow-trigger-run.js'
 import { EMAIL_RECEIVED_EVENT_TYPE } from './comms-arrival-triggers.js'
 import { canReceiveEmailArrival, loadEmailArrivalOwner } from './comms-arrival-access.js'
+import { isNativeMailArrivalEligible } from './comms-mail-automation.js'
 
 const matchesEventTriggerConfig = (
   config: unknown,
@@ -47,6 +48,7 @@ export const dispatchEventTriggers = async (
       ownerUserId: input.actorContext.actor.actorId,
     }) : null
   if (isMailArrival && !mail) return
+  if (isMailArrival && !await isNativeMailArrivalEligible(prisma, input.payload)) return
   // The event's team: the mail account's for an arrival, otherwise the team the
   // event was raised in. Only triggers whose room or installation is in it
   // match — an event of one team never wakes another's automation

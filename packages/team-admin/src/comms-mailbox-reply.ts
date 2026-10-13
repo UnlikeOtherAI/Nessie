@@ -30,6 +30,8 @@ export type CommsMailboxReplyInput = {
   expectedSendFenceRevision: number
   author: CommsReplyAuthor
   authorize: () => Promise<boolean>
+  /** Server-only receipt check for the explicit human approval of this exact call. */
+  authorizeDraftSend?: () => Promise<boolean>
   files?: readonly CommsReplyFile[]
 }
 
@@ -73,6 +75,7 @@ export const sendCommsMailboxReply = async (
       sending: true })) throw unavailable()
     const role = await findAgentChannelRole(prisma, { endpointId: endpoint.id, agentId: input.author.agentId })
     if (!role) throw unavailable()
+    if (role.mode !== 'auto' && !await input.authorizeDraftSend?.()) throw unavailable()
     // Durable transport ownership records the delegation's issuer; the run and message remain the agent's.
     ownerUserId = role.grantorUserId
   } else ownerUserId = input.author.userId
@@ -108,6 +111,7 @@ export const sendCommsMailboxReply = async (
         body: input.body, inReplyTo: replyingTo.rfcMessageId },
       commsDispatch: { conversationId: input.conversationId, streamId: input.streamId,
         sendFenceRevision: input.expectedSendFenceRevision, author: input.author,
+        authorizeDraftSend: input.authorizeDraftSend,
         authorizeCurrentActor: async () => await input.authorize() && (input.author.kind === 'person'
           || await authorizeCommsMailboxAgent(prisma, { endpointId: endpoint.id, agentId: input.author.agentId,
             sending: true })) },

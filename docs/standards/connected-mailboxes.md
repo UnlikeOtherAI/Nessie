@@ -300,6 +300,13 @@ the named monitor's unresolved authorization failure.
   attachments or non-plain MIME remain provider-owned, show their metadata, and
   offer Gmail rather than a lossy PATCH or local Send. Gmail MIME parsing validates provider structure without refusing valid headers,
   parts, nesting, attachments, filenames or decoded bodies for an effort budget.
+- **Draft grants cannot send autonomously.** A Clients email `draft` grant
+  wakes its agent for a proposal. Reply admission and the final locked SMTP
+  boundary both refuse an unapproved draft, including a grant changed from
+  `auto` while work waits. Only the server-verified consumed human approval of
+  the exact continued `clients_reply` call permits that reviewed send; a
+  supplied approval flag, changed words, another tool call or another run does
+  not. This never authorizes an agent to approve its own proposal.
 - **Exact mail approval is private and short-lived.** A pending
   `gmail_draft_send` or `mailbox_send` approval may fetch one frozen full
   envelope/body preview only for its pinned approver; public approval reads

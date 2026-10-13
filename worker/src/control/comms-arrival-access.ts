@@ -2,6 +2,7 @@ import type { PrismaClient } from '@prisma/client'
 import { channelRoomTeamId } from '@nessie/db'
 import { authorizeMailEvents, commsMailSyncEnabled } from '@nessie/team-admin'
 import { z } from 'zod'
+import { isNativeMailArrivalEligible } from './comms-mail-automation.js'
 import {
   extractTriggerEffectiveUserId,
   extractTriggerLaunchOrigin,
@@ -113,5 +114,6 @@ export const resolveEmailArrivalRunOwner = async (
     ownerUserId: mail.ownerUserId, organizationId: origin.organizationId,
     config: input.config, targetChannelId: input.targetChannelId, teamId: mail.teamId, workflow: false,
   }))) return null
+  if (!await isNativeMailArrivalEligible(prisma, input.payload)) return null
   return mail.ownerUserId
 }
