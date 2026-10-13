@@ -250,7 +250,7 @@ export const setChannelArchived = async (
   },
 ): Promise<ChannelRecord | null> => {
   const manage = await canModifyChannel(prisma, input)
-  if (!manage) {
+  if (!manage || !manage.channel.projectId) {
     return null
   }
 
