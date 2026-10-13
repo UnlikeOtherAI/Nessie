@@ -26,15 +26,21 @@ export const assertChatgptOutputCap = (attempt: LocalInferenceAttemptRequest, mo
   }
 }
 
+/** The current verified reference model does not offer an explicit `none` effort. */
+export const assertChatgptReasoningEffort = (attempt: LocalInferenceAttemptRequest): void => {
+  if (attempt.reasoningEffort !== undefined
+    && !['low', 'medium', 'high', 'xhigh', 'max'].includes(attempt.reasoningEffort)) {
+    throw new ChatgptError('chatgpt_unsupported_capability', 'not_sent')
+  }
+}
+
 /** SIWC owns a closed request shape; unsupported Responses fields are unrepresentable. */
 export const chatgptRequestBody = (
   attempt: LocalInferenceAttemptRequest, model: ChatgptModel,
 ): Record<string, unknown> => {
   assertChatgptOutputCap(attempt, model)
+  assertChatgptReasoningEffort(attempt)
   chatgptAuthorityRoot(attempt)
-  if (attempt.reasoningEffort && !['low', 'medium', 'high', 'xhigh', 'max'].includes(attempt.reasoningEffort)) {
-    throw new ChatgptError('chatgpt_unsupported_capability', 'not_sent')
-  }
   try {
     const pending = new Set<string>()
     for (const message of attempt.messages) {
