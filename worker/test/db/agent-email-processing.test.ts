@@ -7,7 +7,8 @@ import { createConsumedSourceSink } from '../../src/run/execute/disclosure-basis
 import { EMBEDDING_DIMENSIONS } from '@nessie/schemas'
 import { authorizeEmailSourceReceipt } from '../../src/run/execute/email-source-receipt.js'
 import { buildInboundEmailActorContext } from '../../src/control/agent-email/actor.js'
-import type { RunContext } from '../../src/run/execute/types.js'
+import { resolveExternalConversationTarget } from '../../src/run/external-conversation-target.js'
+import type { ExecutionDependencies, RunContext } from '../../src/run/execute/types.js'
 import type { RunExecuteJobPayload } from '@nessie/schemas'
 import { processInboundReceipt } from '../../src/control/agent-email/inbound.js'
 import { sweepEmailProcessing } from '../../src/control/agent-email/processing.js'
@@ -110,30 +111,48 @@ runDatabaseTest('Jev receives instructions and multilingual mail; no-reply index
   } finally { await cleanupProcessingSeed(prisma, seed); await prisma.$disconnect() }
 })
 
-runDatabaseTest('a positive receipt decision wakes once; disabled sending spends no Jev calls', async () => {
-  const prisma = new PrismaClient()
-  await assertGlobalQueuesQuiet(prisma)
-  const seed = await seedProcessingMailbox(prisma)
-  try {
-    const deps = processingDeps(prisma, seed)
-    let judged = 0
-    deps.decisionClient = { evaluate: async () => { judged++; return { response: {
-      type: 'choice', choice: 'reply', probabilities: { reply: 0.99, no_reply: 0.01 },
-    } } } }
-    const incoming = receipt(seed)
-    await processInboundReceipt(deps, incoming)
-    await sweepEmailProcessing(deps)
-    assert.equal(await prisma.run.count({ where: { agentId: seed.agent.id } }), 1)
-    await processInboundReceipt(deps, incoming)
-    await sweepEmailProcessing(deps)
-    assert.equal(await prisma.run.count({ where: { agentId: seed.agent.id } }), 1)
-    assert.equal(judged, 1)
-    await prisma.agentMailbox.update({ where: { id: seed.mailbox.id }, data: { canSend: false } })
-    await processInboundReceipt(deps, receipt(seed))
-    await sweepEmailProcessing(deps)
-    assert.equal(judged, 1)
-  } finally { await cleanupProcessingSeed(prisma, seed); await prisma.$disconnect() }
-})
+for (const executionMode of ['inference', 'external_mcp'] as const) {
+  runDatabaseTest(`a positive ${executionMode} receipt wakes once; disabled sending spends no Jev calls`, async () => {
+    const prisma = new PrismaClient()
+    await assertGlobalQueuesQuiet(prisma)
+    const seed = await seedProcessingMailbox(prisma, executionMode === 'external_mcp')
+    try {
+      const deps = processingDeps(prisma, seed)
+      let judged = 0
+      deps.decisionClient = { evaluate: async () => { judged++; return { response: {
+        type: 'choice', choice: 'reply', probabilities: { reply: 0.99, no_reply: 0.01 },
+      } } } }
+      const incoming = receipt(seed)
+      await processInboundReceipt(deps, incoming)
+      if (executionMode === 'external_mcp') {
+        await prisma.emailMessageProcessing.updateMany({ where: { message: { mailboxId: seed.mailbox.id } },
+          data: { admissionState: 'unavailable' } })
+      }
+      await sweepEmailProcessing(deps)
+      if (executionMode === 'external_mcp') {
+        const run = await prisma.run.findFirstOrThrow({ where: { agentId: seed.agent.id } })
+        const actorContext = buildInboundEmailActorContext({ agentId: seed.agent.id, channelId: seed.channel.id,
+          organizationId: seed.org.id, teamId: seed.team.id, principalUserId: seed.user.id,
+          authorizerUserId: seed.user.id, threadId: run.threadId })
+        const target = await resolveExternalConversationTarget({ prisma } as ExecutionDependencies,
+          { actorContext } as RunExecuteJobPayload, { channel: seed.channel, run } as unknown as RunContext,
+          { resolve: async () => null })
+        assert.equal(target?.kind, 'ready')
+        if (target?.kind === 'ready') assert.equal(target.target.instanceId, seed.externalInstance?.id)
+        assert.equal(run.principalUserId, seed.user.id)
+      }
+      assert.equal(await prisma.run.count({ where: { agentId: seed.agent.id } }), 1)
+      await processInboundReceipt(deps, incoming)
+      await sweepEmailProcessing(deps)
+      assert.equal(await prisma.run.count({ where: { agentId: seed.agent.id } }), 1)
+      assert.equal(judged, 1)
+      await prisma.agentMailbox.update({ where: { id: seed.mailbox.id }, data: { canSend: false } })
+      await processInboundReceipt(deps, receipt(seed))
+      await sweepEmailProcessing(deps)
+      assert.equal(judged, 1)
+    } finally { await cleanupProcessingSeed(prisma, seed); await prisma.$disconnect() }
+  })
+}
 
 runDatabaseTest('Spam cleanup preserves young mail and shared staging; a committed restore wins', async () => {
   const prisma = new PrismaClient()
