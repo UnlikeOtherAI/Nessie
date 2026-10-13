@@ -18,7 +18,11 @@ try {
     for (const view of ['columns', 'tree', 'list']) {
       await page.goto(`${ADMIN_URL}/e2e/project-docs/index.html?view=${view}`)
       const create = page.getByRole('button', { name: 'New', exact: true }).last()
-      await create.click()
+      await create.click().catch(async (error) => {
+        await page.screenshot({ path: resolve(output, `failed-${view}-${width}.png`) })
+        console.error(await page.locator('body').innerText())
+        throw error
+      })
       await page.getByRole('menuitem', { name: 'Document', exact: true }).waitFor()
       assert.equal(await page.getByRole('menuitem', { name: 'Space…', exact: true }).count(), 0)
       await page.screenshot({ path: resolve(output, `new-${view}-${width}.png`) })
