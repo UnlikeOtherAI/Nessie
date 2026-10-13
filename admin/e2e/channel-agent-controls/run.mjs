@@ -114,8 +114,13 @@ try {
     assert.equal(await bindingPage.getByRole('alert').count(), 0, 'successful retry clears the typed refusal')
     assert.equal(await add.count(), 0)
     assert.deepEqual(errors, [])
-    assert.ok(await bindingPage.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
     await bindingPage.screenshot({ fullPage: true, path: resolve(screenshots, `${width}-binding-saved.png`) })
+    const overflow = await bindingPage.evaluate(() => [...document.querySelectorAll('body *')]
+      .filter((element) => element.getBoundingClientRect().right > innerWidth)
+      .map((element) => ({ tag: element.tagName, class: element.className,
+        right: element.getBoundingClientRect().right })))
+    assert.ok(await bindingPage.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
+      JSON.stringify(overflow))
     await bindingContext.close()
   }
   console.log(
