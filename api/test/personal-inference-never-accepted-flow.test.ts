@@ -61,8 +61,14 @@ for (const mode of ['failed', 'fenced'] as const) dbTest(`${mode} ACK disposes o
     const principal = { organizationId: seed.organizationId, teamId: thread.channel.teamId!, ownerUserId: user.id,
       ownerSubject: `local:${user.id}`, serverOrigin: 'https://fixture.example',
       identityIssuer: 'https://identity.example' }
+    const parentKeys = machineKeys()
+    const executor = await prisma.executor.create({ data: { organizationId: seed.organizationId,
+      scopeKind: 'organization', pairingOwnerUserId: user.id, pairingTeamId: principal.teamId,
+      label: 'Receipt parent', status: 'online', activeConnectionEpoch: 1n, lastSeenAt: new Date(),
+      machinePublicKey: parentKeys.publicKey, machineKeyFingerprint: personalCompanionKeyFingerprint(parentKeys.publicKey),
+    } })
     const delegation = await prisma.executorPersonalInferenceDelegation.create({ data: { ...principal,
-      executorId: randomUUID(), profileId: source.profileId, publicKey: keys.publicKey,
+      executorId: executor.id, profileId: source.profileId, publicKey: keys.publicKey,
       publicKeyFingerprint: personalCompanionKeyFingerprint(keys.publicKey), parentConnectionEpoch: 1n,
       expiresAt: new Date(Date.now() + 600_000) } })
     const host = await prisma.localInferenceHost.create({ data: { organizationId: seed.organizationId,
@@ -83,6 +89,7 @@ for (const mode of ['failed', 'fenced'] as const) dbTest(`${mode} ACK disposes o
       })
       await prisma.localInferenceHost.delete({ where: { id: host.id } })
       await prisma.executorPersonalInferenceDelegation.delete({ where: { id: delegation.id } })
+      await prisma.executor.delete({ where: { id: executor.id } })
       await prisma.localInferenceResource.deleteMany({ where: { organizationId: seed.organizationId } })
       await seed.cleanup(); await prisma.user.delete({ where: { id: user.id } }); await prisma.$disconnect()
       await rm(directory, { recursive: true, force: true })
