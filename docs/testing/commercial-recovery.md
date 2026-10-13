@@ -56,7 +56,7 @@ no duplicate recovery management screen is introduced.
 Export an exclusive migrated `DATABASE_URL` and `TZ=UTC`, then run:
 
 ```sh
-pnpm exec turbo run test:commercial-recovery --filter=@nessie/worker --concurrency=1
+pnpm exec turbo run test:commercial-recovery --filter=@nessie/worker --filter=@nessie/team-admin --concurrency=1
 ```
 
 The gate refuses an absent database and uses fake UOA/provider transports.
@@ -66,3 +66,35 @@ stable block expansion and exact phone release recovery. It never mutates a
 live payment or provider number. Also run the runtime commercial-access gate
 and runtime/worker typecheck/build through Turbo. Actual host/results belong
 in the delivery record; an unexecuted test is not verified coverage.
+
+## Verified checkpoint — 2026-10-13
+
+Portable checks ran on **Maxis**, at concurrency one, against the exclusive
+Fedora `nessie_commercial_recovery_sol_20261013` PostgreSQL database through an
+owned loopback tunnel. All **554 migrations** applied, including the forward
+adoption of initial worker receipts into shared SMS operations and the machine
+principal constraint. Prisma generation and focused ESLint passed.
+
+At `ac93f2230`, the scoped runtime/worker/team-admin typecheck and build graph
+passed **66/66 tasks**. Runtime `test:commercial-access` passed **19 tests** and
+the existing manual SMS release lifecycle passed **4 tests**, with zero skips.
+At `a13e6a077`, the worker recovery gate passed **7 tests**, with zero skips,
+and its updated typecheck/build graph passed **66/66 tasks** (64 cached).
+The worker seed is transactional and the scheduler tests touch only their
+explicitly named fixture companies. Daily-measurement tests are likewise scoped.
+
+The worker cases prove concurrent incident/stage deduplication, three distinct
+phone warning stages and delayed final delivery, real private own-PA placement,
+lost UOA acknowledgement recovery, current-recipient revocation, retained daily
+bytes and monotonic observation revisions, stable whole-block requests,
+cross-company scheduler fairness and replica claims, exact provider release,
+pre-egress expiry/payment, definitive refusal, concurrent endpoint restrictions,
+and paid recovery while a provider response remains uncertain. Manual tests
+retain the same dispatch fence and exact absence reconciliation.
+
+Evidence is outside the disposable checkout at
+`C:/Users/ondre/.nessie/testing/pricing-recovery-sol-20261013` on Maxis. The
+owned tunnel stops in the verification command's `finally`. No live payment,
+phone purchase, email send or provider release was a verification action.
+Customer notice rendering and the producer's email/payment contract are part
+of the orchestrator's separate combined integration gate.
