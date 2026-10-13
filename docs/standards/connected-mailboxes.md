@@ -664,3 +664,9 @@ leave the inventory, and new folders receive a cutoff captured before discovery.
 Their historic mail cannot wake an agent; arrivals after that cutoff remain eligible
 across continuation pages and later deltas. Discovery never runs inside an unfinished
 page sequence, and an empty completed inventory still discovers new folders.
+
+Folder settings require the provider's actual, nonempty label/folder name. An
+incomplete provider response fails the read rather than displaying an opaque ID
+as a name or omitting a real routing row. Native account ownership uses the
+connection table's nonnullable personal owner; shared/private IMAP ownership uses
+its separate selected-team/person predicate and captured ownership revision.

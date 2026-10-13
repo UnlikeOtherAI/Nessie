@@ -36,7 +36,8 @@ export const sendMailComposeCard = async (
   transport: Pick<ConnectedMailDeps, 'fetchImpl' | 'sendMailbox'> = {},
 ): Promise<void> => {
   const record = MailComposeCardRecordSchema.safeParse(card.mailCompose)
-  if (!record.success || actorContext.actor.actorType !== 'user' || card.waitRunId) {
+  if (!record.success || actorContext.actor.actorType !== 'user'
+    || actorContext.actionContext.agentCredentialId || card.waitRunId) {
     throw new MailComposeCardSendError('MAIL_SEND_UNAVAILABLE')
   }
   const actor = { organizationId: actorContext.tenant.organizationId,

@@ -24,9 +24,14 @@ export const mailAutomationSettings = async (
   if (!account || account.purpose !== 'mail') return null
   const canManage = account.owner.kind === 'person' ? account.owner.isViewer : viewer.isManager
   if (write && !canManage) return 'forbidden'
-  const where = { id: target.id, organizationId: viewer.organizationId, ...(target.kind === 'comms'
-    ? { ownerUserId: viewer.userId, teamId: viewer.teamId }
-    : account.owner.kind === 'team' ? { ownerUserId: null, teamId: viewer.teamId } : { ownerUserId: viewer.userId, teamId: null }) }
+  const commsWhere: Prisma.CommsConnectionWhereInput = {
+    id: target.id, organizationId: viewer.organizationId, ownerUserId: viewer.userId, teamId: viewer.teamId,
+  }
+  const mailboxWhere: Prisma.MailboxConnectionWhereInput = {
+    id: target.id, organizationId: viewer.organizationId,
+    ...(account.owner.kind === 'team' ? { ownerUserId: null, teamId: viewer.teamId }
+      : { ownerUserId: viewer.userId, teamId: null }),
+  }
   const folders = await readFolders(deps, { id: target.id, kind: target.kind })
   const candidates = await deps.prisma.agent.findMany({ where: { AND: [
     { organizationId: viewer.organizationId, deletedAt: null }, { OR: [
@@ -52,7 +57,7 @@ export const mailAutomationSettings = async (
   if (write && capture?.kind !== 'captured') return 'forbidden'
   const shared = account.owner.kind === 'team'
   const capturedMailbox = write && target.kind === 'mailbox'
-    ? await deps.prisma.mailboxConnection.findFirst({ where }) : null
+    ? await deps.prisma.mailboxConnection.findFirst({ where: mailboxWhere }) : null
   if (write && target.kind === 'mailbox' && !capturedMailbox) return null
   const baselines = capturedMailbox ? await prepareBaselines(deps, capturedMailbox, folders) : {}
   return deps.prisma.$transaction(async (tx) => {
@@ -61,9 +66,9 @@ export const mailAutomationSettings = async (
     }
     else await tx.$queryRaw`SELECT id FROM mailbox_connections WHERE id = ${target.id}::uuid FOR UPDATE`
     const row = target.kind === 'comms'
-      ? await tx.commsConnection.findFirst({ where, select: { mailAutomationSettings: true } })
+      ? await tx.commsConnection.findFirst({ where: commsWhere, select: { mailAutomationSettings: true } })
       : await tx.mailboxConnection.findFirst({
-        where: capturedMailbox ? capturedMailAutomationMailboxWhere(capturedMailbox) : where,
+        where: capturedMailbox ? capturedMailAutomationMailboxWhere(capturedMailbox) : mailboxWhere,
         select: { mailAutomationSettings: true, mailFolderStatus: true, ownershipRevision: true } })
     if (!row) return null
     const current = mailAutomationTeamSettings(row.mailAutomationSettings, viewer.teamId)
