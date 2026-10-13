@@ -31,7 +31,7 @@ export const readMailArrivalRouting = async (
   // Standalone notifications are already explicit saved author-owned work,
   // independent of the generic reader default. Only the owner's currently
   // authorized PA may use this existing exact-account event path.
-  const ownerWatchers: MailArrivalRouting['ownerWatchers'] = row.ownerUserId && !placement.automationExcluded
+  const ownerWatchers: MailArrivalRouting['ownerWatchers'] = row.ownerUserId && action === 'none' && !placement.automationExcluded
     ? { accountId: id, agentIds: [], payload: input.payload } : undefined
   if (ownerWatchers) {
     const assistants = await prisma.agent.findMany({ where: { organizationId: input.organizationId,
@@ -58,7 +58,7 @@ export const mailArrivalRoutingAllowsTrigger = (
   if (dedicated) return route.triggerId === trigger.id && route.action === trigger.agentId
   const watchers = route.ownerWatchers
   const filter = isJsonRecord(config['filter']) ? config['filter'] : null
-  return Boolean(watchers && filter && watchers.agentIds.includes(trigger.agentId)
+  return Boolean(route.action === 'none' && !route.triggerId && watchers && filter && watchers.agentIds.includes(trigger.agentId)
     && Array.isArray(config['events']) && config['events'].includes('comms.email.received')
     && filter['connectionId'] === watchers.accountId
     && Object.entries(filter).every(([key, value]) => watchers.payload[key] === value))

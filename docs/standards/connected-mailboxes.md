@@ -714,9 +714,10 @@ to import its enrolled mailbox under its monitor authority; a dedicated incoming
 mail action does not also start a Clients responder run.
 Selecting an agent creates a server-owned exact-account event trigger for
 private delivery. Folder Inherit resolves the whole-mailbox choice; No action
-starts no generic reader run. Existing explicit owner-private PA notifications
-retain their own saved instructions and authorization; they do not become a
-second generic reader. Current settings, owner revision and grants are checked
+starts no generic reader run. With no generic reader selected, existing explicit
+owner-private PA notifications retain their saved instructions and authorization.
+A selected reader takes precedence over those watches, preserving one incoming
+reader wake. Current settings, owner revision and grants are checked
 again before queued inference.
 
 iCloud Mail is offered in the mailbox picker. Its existing address-first flow
