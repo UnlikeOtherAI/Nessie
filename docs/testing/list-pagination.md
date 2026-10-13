@@ -36,8 +36,9 @@ columns and continuous conversation/comment feeds. These retain their existing
 preview or continuous-scroll behavior rather than pretending to be full-page
 tables. Full activity/history lists have their own owning pagers.
 
-Run the focused pure preference regressions through the admin's ordinary Turbo
-unit task with `DATABASE_URL` exported. Run local-only headless browser proof:
+Run focused pure preference, cursor and read-projection regressions through
+`pnpm exec turbo run test:index-pagination --filter=@nessie/admin` with
+`DATABASE_URL` exported. The ordinary admin unit suite also includes them. Run local-only headless browser proof:
 
 ```sh
 NESSIE_PAGINATION_ARTIFACTS_DIR=/absolute/evidence/path \
@@ -49,6 +50,8 @@ the actual Agents, Computers, Teams, Threads Inbox and HubSpot review surfaces o
 At 1280 and 390 px it proves 100 survives a reload and a fresh navigation,
 Computers retain an independent choice, client-side Teams retain their size,
 another viewer gets the default, and the first viewer's choice is restored.
-Screenshots belong outside disposable worktrees. Provider mailbox and HubSpot
-browser journeys retain responsibility for their own operational actions.
+Screenshots belong outside disposable worktrees. The journey also opens the real Mail route over the existing provider fixture,
+proves a bounded request of 100 after selection and reload, and checks that its
+footer stays visible. Provider mailbox and HubSpot browser journeys retain
+responsibility for their own operational actions.
 Browser/component rendering tests remain local and outside CI.
