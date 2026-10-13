@@ -23,6 +23,24 @@ export class CloudCapacityReceipts {
   constructor(private readonly directory: string, private readonly source: ChatgptInferenceSource,
     private readonly store: Store) {}
 
+  /** Absence is consumed under the real mutation lock and committed namespace barrier. */
+  async hasPendingAttempt(attemptId: string, readSlot: (name: string) => Promise<unknown | null>,
+    validSlot: (value: unknown) => value is { termination: LocalInferenceTermination | null }): Promise<boolean> {
+    return this.store.mutate(async () => {
+      await this.store.barrier()
+      for (let index = 0; index < 16; index++) {
+        const slot = await readSlot(`slot-${index}.json`)
+        if (slot === null) continue
+        if (!validSlot(slot)) throw new Error('Cloud slot cannot prove receipt absence.')
+        if (slot.termination === null || slot.termination.attemptId === attemptId) return true
+      }
+      for (const name of await this.names()) {
+        if ((await this.read(name))?.termination.attemptId === attemptId) return true
+      }
+      return false
+    })
+  }
+
   async count(): Promise<number> { return (await this.names()).length }
 
   private async names(): Promise<string[]> {
