@@ -1,9 +1,9 @@
+import { createChannelViewerAccess } from '../services/channel-viewer-access.js'
 import { isAdminActor } from '@nessie/schemas'
 // Executor inventory scopes expose presence only after a per-machine delivery check.
-import type { ChannelSystemType, PrismaClient } from '@prisma/client'
+import type { PrismaClient } from '@prisma/client'
 import { channelInTeamWhere, selectedTeamIdOf } from '@nessie/db'
 import {
-  isDelegatedSystemDmChannelType,
   parseAgentId,
   parseChannelId,
   parseOrganizationId,
@@ -21,7 +21,6 @@ import { ThreadRecordSchema } from '../contracts/messaging.js'
 import {
   canModifyProject,
   ensureDefaultThread,
-  getChannelIfMember as getChannelIfMemberShared,
   isAgentAccessibleToActor as isAgentAccessibleToActorShared,
   isAgentTriggerAccessibleToActor,
   isAgentVisibleToUser as isAgentVisibleToUserShared,
@@ -33,9 +32,8 @@ import {
   resolveAgentTriggerHolder as resolveAgentTriggerHolderShared,
   type ProjectTaskVisibility,
 } from '@nessie/team-admin'
-import { canReadDashboardConversation } from '@nessie/dashboard'
 import { buildPersonalAssistantConfigSummary } from './personal-assistant-config-summary.js'
-import { withSessionTeamScope } from '../services/realtime-events.js'
+import { buildChannelRealtimeScopes, withSessionTeamScope } from '../services/realtime-events.js'
 
 /**
  * Request-scoped authorization + visibility helpers. These all close over the
@@ -47,22 +45,6 @@ export const createRequestHelpers = (prisma: PrismaClient) => {
   const isPersonalAssistantChannelType = (
     value: string | null | undefined,
   ): value is 'personal_assistant' => value === 'personal_assistant'
-
-  const buildChannelRealtimeScopes = (input: {
-    channelId: string
-    organizationId: string
-    systemChannelType?: string | null
-    visibility?: string
-  }): WsScope[] =>
-    input.visibility !== 'public' || isDelegatedSystemDmChannelType(input.systemChannelType)
-      ? [{ kind: 'channel', channelId: parseChannelId(input.channelId) }]
-      : [
-          {
-            kind: 'organization',
-            organizationId: parseOrganizationId(input.organizationId),
-          },
-          { kind: 'channel', channelId: parseChannelId(input.channelId) },
-        ]
 
   const loadPersonalAssistantState = async (
     actorContext: AuthorizedActionContext & {
@@ -304,62 +286,8 @@ export const createRequestHelpers = (prisma: PrismaClient) => {
   ): Promise<boolean> =>
     isAgentAccessibleToActorShared(prisma, actorContext, agentId)
 
-  // `teamId` (the selected team) is asked first: another team's channel is missing.
-  const getVisibleChannel = async (
-    userId: string,
-    organizationId: string,
-    channelId: string,
-    teamId: string,
-  ): Promise<{
-    systemChannelType?: ChannelSystemType
-    type: string
-    visibility: string
-  } | null> => {
-    const channel = await prisma.channel.findUnique({
-      where: { id: channelId, project: channelInTeamWhere(teamId).project },
-      select: {
-        deletedAt: true,
-        dashboardId: true,
-        systemChannelType: true,
-        type: true,
-        organizationId: true,
-        visibility: true,
-        members: { where: { userId }, select: { id: true }, take: 1 },
-      },
-    })
-    // A soft-deleted channel is invisible to every reader, including the
-    // realtime scope check (`filterAuthorizedScopes`) that asks this.
-    if (!channel || channel.deletedAt) return null
-    if (channel.organizationId !== organizationId) return null
-    if (channel.dashboardId && !(await canReadDashboardConversation(prisma, {
-      dashboardId: channel.dashboardId, userId, organizationId, teamId,
-    }))) return null
-    if (channel.dashboardId) return { type: channel.type, visibility: channel.visibility }
-    // DMs and system rooms are participant-only, regardless of their stored
-    // visibility. Keep this aligned with buildAccessibleChannelWhere/search.
-    if (channel.type === 'standard' && channel.systemChannelType === null && channel.visibility === 'public') {
-      return {
-        systemChannelType: channel.systemChannelType ?? undefined,
-        type: channel.type,
-        visibility: channel.visibility,
-      }
-    }
-    // Protected and private channels require membership
-    if (channel.members.length > 0) {
-      return {
-        systemChannelType: channel.systemChannelType ?? undefined,
-        type: channel.type,
-        visibility: channel.visibility,
-      }
-    }
-    return null
-  }
-
-  const isChannelMember = async (userId: string, channelId: string): Promise<boolean> =>
-    (await prisma.channelMember.count({ where: { userId, channelId } })) > 0
-
-  const getChannelIfMember = (userId: string, organizationId: string, channelId: string, teamId: string) =>
-    getChannelIfMemberShared(prisma, userId, organizationId, channelId, teamId)
+  const { getVisibleChannel, isChannelMember, getChannelIfMember,
+    canAccessChannelRealtimeEvent, canAccessDashboardRealtimeEvent } = createChannelViewerAccess(prisma)
 
   const isWorkflowInstallationAccessibleToActor = async (
     actorContext: AuthorizedActionContext,
@@ -431,25 +359,6 @@ export const createRequestHelpers = (prisma: PrismaClient) => {
     }
     return false
   }
-
-  // A connection carries its session's team, so a public channel's event on the
-  // organisation scope reaches only that channel's own team.
-  const canAccessChannelRealtimeEvent = async (input: {
-    channelId: string
-    organizationId: string
-    teamId?: string
-    userId: string
-  }): Promise<boolean> =>
-    (await getVisibleChannel(input.userId, input.organizationId, input.channelId, selectedTeamIdOf(input))) !== null
-
-  // Dashboard scopes are subscription-authorized and rechecked at delivery;
-  // an opaque id is never an entitlement and a revoked grant stops the stream.
-  const canAccessDashboardRealtimeEvent = async (input: {
-    dashboardId: string
-    organizationId: string
-    teamId?: string
-    userId: string
-  }): Promise<boolean> => canReadDashboardConversation(prisma, { ...input, teamId: selectedTeamIdOf(input) })
 
   const createAgentVisibilityScope = (actorContext: AuthorizedActionContext) => ({
     includeAllOrgChannels: isAdminActor(actorContext),
