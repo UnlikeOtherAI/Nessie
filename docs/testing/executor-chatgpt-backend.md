@@ -31,6 +31,24 @@ function identities fit the 64-character wire bound and map back to the original
 Nessie tool names. The shared exported Responses history mapper retains Grok's
 flat-tool wire behavior and supports the existing text/image schema.
 
+Stateless reasoning requests include `reasoning.encrypted_content`. A bounded
+`responsesContinuation` envelope retains the exact ordered provider output items,
+including encrypted reasoning, function calls and assistant messages, through
+result serialization and the protected worker transcript/checkpoint. Its root
+comes from signed private authority; source tuple and exact model are bound to it.
+The next request validates scope, assistant text/tool-call identity and complete
+tool-output continuity, then replays those items as provider input, never as a
+visible summary or `previous_response_id`. Cross-profile/generation/consent/model/
+root replay refuses before credential resolution. A redaction conflict refuses
+before transcript persistence; encrypted state is never rewritten or rendered.
+Other Responses consumers explicitly refuse this source-owned state.
+This follows the official [function-calling reasoning requirement](https://developers.openai.com/api/docs/guides/function-calling)
+and [encrypted reasoning item guidance](https://developers.openai.com/cookbook/examples/responses_api/reasoning_items).
+
+Explicit supported reasoning effort is retained even when visible thinking is
+disabled. Ambiguous HTTP 5xx/timeouts or invalid error envelopes retain unknown
+usage; only structured documented 400/401/403/429 rejections prove rejection.
+
 SSE decoding bounds each event, the whole stream, accumulated output/reasoning and
 tool arguments. Chunk boundaries, Unicode and CRLF are independent of JSON
 frames. Only `response.completed` with matching model/response/tool identities
@@ -53,6 +71,8 @@ This fixture gate covers model visibility/capacity/source, uncapped requests,
 hard-cap refusal, tool replay and fragmented arguments, byte-split Unicode,
 multiline SSE, bounded decoding, cancellation, refusals, invalid usage, missing
 terminal events, changed identities, revocation and independent discovery failure.
+It also runs an actual two-request tool fixture through serialized result/message
+schemas and rejects opaque continuation scope changes.
 It makes no live OpenAI call and does not prove OAuth activation, account
 eligibility, live Responses compatibility or server private admission. Those
 remain prerequisites for an authenticated private-run smoke before product

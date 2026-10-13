@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { ExecutorInferenceSourceSchema } from './personal-inference-authority.js'
+import { ResponsesContinuationSchema } from './responses-continuation.js'
 
 import { PaginationMetaSchema } from './api.js'
 import { LocalInferenceResourceAttachmentSchema, LocalInferenceResourceControlSchema } from './local-inference-resource.js'
@@ -219,6 +220,7 @@ export type LocalInferenceAttemptRequest = z.infer<typeof LocalInferenceAttemptR
 export const LOCAL_INFERENCE_MALFORMED_ARGUMENTS_KEY = '_malformedArguments'
 
 export const LocalInferenceResultSchema = z.object({
+  responsesContinuation: ResponsesContinuationSchema.optional(),
   inferenceSource: ExecutorInferenceSourceSchema.optional(),
   capability: ModelCapabilitySnapshotSchema,
   content: z.string().max(512 * 1024).nullable(),

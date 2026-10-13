@@ -1,4 +1,4 @@
-import type { AuthorizedActionContext, ProviderReasoningEffort } from '@nessie/schemas'
+import type { AuthorizedActionContext, ProviderReasoningEffort, ResponsesContinuation } from '@nessie/schemas'
 
 export type ModelProviderName =
   | 'openai'
@@ -91,6 +91,7 @@ export type ProviderMessage =
      * the transport boundary; see `reasoning-dialect.ts`.
      */
     reasoning?: string
+    responsesContinuation?: ResponsesContinuation
     /** A persisted visible Message, not a provider turn from this invocation.
      * DeepSeek thinking-mode tool requests must quote it as historical data
      * when its original reasoning is unavailable. Never sent as a wire field. */
@@ -188,6 +189,7 @@ export type ProviderInvocationRequest = {
 }
 
 export type ProviderInvocationResult = {
+  responsesContinuation?: ResponsesContinuation
   finishReason?: NormalizedFinishReason
   invocation: InvocationRecord
   outputText: string
@@ -309,6 +311,7 @@ export type InferenceRequest = {
 }
 
 export type InferenceResult = {
+  responsesContinuation?: ResponsesContinuation
   correlationId?: string
   finishReason?: NormalizedFinishReason
   invocations: InvocationRecord[]
