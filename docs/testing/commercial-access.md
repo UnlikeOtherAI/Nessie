@@ -56,21 +56,26 @@ also expire already cached paid rows if a refresh fails or never completes.
 
 | Reach | Current implementation | Remaining verification or work |
 | --- | --- | --- |
-| Thread feeds, direct messages and reply feeds | Shared predicate in message read model | API outage/restore and reply-root excerpt evaluations |
-| Text and vector search | Bound SQL predicate in message search | API search and cross-team restoration evaluations |
-| Agent message history and previews | Candidate SQL, rehydration and team-admin last-message query | Disclosure/forwarded-message and title-source audit |
-| Cached conversation suggestions | Source rows rechecked | Browser cache outage/restore evaluation |
-| Message-linked downloads | Dashboard attachment ACL and autonomous worker admission | Exact direct download and expired link evaluations |
-| Model conversation windows | Initial prompt, arrivals, orchestrator, one-on-one and PA history/search | Original reply-root excerpts and recalled learned memories audit |
-| Retained context and compactions | Saved message source receipts reauthorized before provider use | Export coverage audit |
-| Derived local and Remember recall | Original chat sources checked; unknown derived external text withheld while limited/unavailable; independent document sources retain ACL | Focused learned-recall regression pending |
-| Thought logs | Run/chunk/input dates and original copied message checked | Focused thought-steering regression pending |
-| Exports and other derived records | Not yet complete | Disclosure grants, learned memories and export sinks remain under audit |
+| Thread feeds, direct messages and reply feeds | Shared message read predicate; original reply roots cannot render older excerpts | Native limited/outage/restore and cached desktop/phone restore passed |
+| Text and vector search | Bound SQL predicate and source-dated client filtering | Native hybrid/cross-team restoration and already-open search expiry passed |
+| Agent history and previews | Candidate SQL, rehydration, last-message query and source-dated titles | Pagination/disclosure cases passed; cached title/header/sidebar expiry passed |
+| Cached conversation suggestions | Original source rows rechecked before deriving suggestions | Browser outage/restore passed |
+| Message-linked downloads | Ordinary attachment ACL first, shared source assertion, receipt/source-bounded signature, private cache revalidation | Direct old authorized outage503, stranger404 and recent proxy cases passed |
+| Model windows and delayed triggers | Initial prompt, arrivals, orchestrator, one-on-one, PA history/search; original reply-root and trigger dates checked | Retained source/learned, delayed-trigger and existing orchestration cases passed |
+| Retained context and compactions | Exact saved message receipts reauthorized at provider boundaries | Source-authority tests passed; no live model export evaluation claimed |
+| Derived local and Remember recall | Traceable original sources checked; untraceable chat-derived recall withheld when limited/unavailable; independent documents retain ACL | Focused learned-recall test passed; external provider transport remains synthetic |
+| Thought logs | Run/chunk/input dates and original copied message checked | HTTP route tests passed, including copied source, basis-free old run and no-content status |
+| Cards and attachment inventory | Original card source date gates read/press, waiting typed answer, prepared decision and copied image; list filenames share the predicate | New PostgreSQL cases and existing card-answer races passed |
+| Exports and fresh sharing | No standalone chat export endpoint found; clipboard/read/download reuse authorized product rows; fresh disclosure grants check original source | Saved context cannot supply withheld bytes to new model output. Legitimate room shares retain existing disclosure semantics; no retroactive tracking |
 
-This inventory is a work checkpoint, not a claim that every sink has been covered.
-Storage observation/automatic expansion reconciliation, administrator event
-delivery, provider release recovery and the customer storage mandate doorway
-remain to be wired against UOA's committed producer protocol.
+The storage and Standard consent/recovery doorways are wired and rendered on
+their owning company billing home. Storage observation/reconciliation,
+administrator delivery and provider release have a separate worker owner and
+verification report; the final integration must include its corrected freshness
+guard. Producer private agreement and invitation acceptance remain separate
+UOA verification prerequisites. The frozen goal source check follows existing
+live lineage admission; whether an accepted saved goal is an independent
+artifact for pricing still needs the specification owner's explicit review.
 
 ## Executed evidence
 
@@ -409,6 +414,28 @@ fixture is corrected; Turbo cancelled the concurrently running API task, so
 no completed API or worker build pass is claimed for that run. The next gate
 also includes the existing orchestration/one-on-one cases and a delayed old
 trigger outage case that proves no decision model or transaction runs.
+
+At `f7f6a9868`, changed-source ESLint, all seven translations and all 40
+affected typecheck tasks passed on Maxis. The dedicated Fedora PostgreSQL
+commercial gate passed 72 API, 31 runtime, 87 worker and two team-admin cases,
+with zero skips and all 39 Turbo tasks successful. The corrected native
+history/team fixture, waiting-card restoration, copied-image refusal and
+attachment inventory all passed. Existing card response races and one-on-one
+orchestration remained green; an old queued trigger with unavailable authority
+called neither a model nor a write transaction. The 35 worker/client build
+tasks also passed. No production UI changed after the fully rendered
+`573640d72` run, so its desktop/phone proof is retained without an unrelated
+browser rerun. The failure-handler unit fixtures still log best-effort cleanup
+warnings for omitted baseline delegates; their notice/classification assertions
+pass, and this run does not claim those fixtures prove durable cleanup.
+
+Durable reports are `verification-573640d72.txt` for rendered journeys and
+`verification-f7f6a9868.txt` for the final server source. Both live beside the
+screenshots in the evidence directory above, outside disposable worktrees.
+The final integration must combine this branch, the worker recovery branch
+and the frozen producer implementation before its required PR checks. These
+focused results do not claim live charges, warning-email delivery, provider
+release, or a connected UOA invitation/private-agreement journey.
 
 Run focused server checks through Turbo, with `DATABASE_URL` exported:
 
