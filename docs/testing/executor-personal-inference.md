@@ -16,8 +16,8 @@ the test proves they cannot cross that lock concurrently. Custom MCP discovery i
 refused before its fixture program can create a sentinel file.
 
 The gate also covers explicit same-custodian profiles in independent teams and
-retaining the fence when one profile disconnects, authorized private discovery
-and passive-probe refusal, real process crashes before/after atomic lock publication,
+retaining the fence when one profile disconnects, owner-private discovery/call
+refusal with credential canaries, cached-process refusal and passive-probe refusal, real process crashes before/after atomic lock publication,
 live owner refusal, PID reuse, concurrent stale/recovery-owner reclamation,
 unknown process tables, surviving descendants, no-spawn lease cleanup, and natural
 coding exit retaining recoverable child evidence. Injected process observations
@@ -38,3 +38,26 @@ executor host/terminal/MCP/workspace suites, and verify signed server projection
 from actual private and shared runs. Unknown process trees must remain blockers.
 Later OAuth, refresh, inference, billing, UI and native evidence belongs to the
 corresponding approved-plan tranches. This gate does not replace those checks.
+
+
+Guard version 2 also covers all existing private host leases blocking activation,
+terminal/coding refusal before spawn or output, live/unreadable credential-process
+claims, positive PID reuse, and an unknown native token writer blocking last-profile
+removal even after token-file deletion. Inactive process-tree/no-spawn tests still
+exercise actual child lifetimes; protected tests do not launch arbitrary canary
+readers. They prove refusal rather than credential-inaccessible isolation.
+
+The portable OAuth and retained receipt gates use:
+
+```text
+pnpm exec turbo run test:chatgpt-auth --filter=@nessie/executor --filter=@nessie/api --concurrency=2
+```
+
+The loopback fixture binds a real ephemeral `127.0.0.1` listener and deterministic
+provider adapter. It covers wrong/duplicate state, wrong Host/method, issued-client
+replacement, one-shot concurrent callbacks, expiry, and cancellation followed by a
+late successful exchange. It makes no real OAuth/provider call and writes no token.
+API fixtures independently persist admission proof, name every mutated receipt
+pin, retain ACK-loss authority after release, and stage live parent/delegation
+renewal between the initial signed read and fresh authority projection. Run package
+lint/build as well; transpiled fixture success is not compilation proof.
