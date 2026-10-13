@@ -533,6 +533,10 @@ The reader shows a localized inline error when its mark-read write fails. The
 message belongs to that account, folder and conversation; navigating elsewhere
 does not carry it into another email. Folder Save uses the shared form-error
 presentation for transport and authorization refusals.
+Mail Settings opens the canonical account detail directly: Company connections
+for shared mailboxes, Connected accounts for personal mail. The doorway carries
+no team override and needs no mailbox-list lookup; the selected team still
+governs server entitlement and separates cached folder policies.
 
 The canonical compose tool posts the existing AgentCard form directly. A mail
 form's Cancel uses a structural non-submitting action, claims the card once,
