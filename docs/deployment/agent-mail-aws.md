@@ -167,9 +167,12 @@ never discard them to hide a broken consumer.
 ## Sending access and final verification
 
 Production-access request submitted to SES on 2026-10-13. SES currently reports
-`DENIED`, while support case `179189521500465` is `pending-customer-action`:
+`DENIED`; support case `179189521500465` requested further information:
 AWS's automated response asks for volume, recipient sources and a sample before
-a final decision. The response draft awaits the owner's permission to send.
+a final decision. The owner-authorized reply was submitted on 2026-10-13 at 13:47 UTC,
+requesting 50,000 messages per month across agent correspondence and future
+registration/account-verification and user-requested reminder emails. AWS
+confirmed receipt and the case is `customer-action-completed`; approval is pending.
 Domain verification alone does not remove the sandbox. Inspect:
 
 ```sh
@@ -183,4 +186,3 @@ and attachments, extraction/indexing, Spam/no embedding, restore/trust/indexing,
 and an explicitly instructed outbound message. Use SES simulator destinations
 for transport-only sending tests while sandboxed. A live user journey and
 production access remain separate gates; provisioning success proves neither.
-

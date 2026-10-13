@@ -302,8 +302,9 @@ through Turbo with an exclusive migrated database; the browser journey is in
 
 The [AWS runbook](deployment/agent-mail-aws.md) records the provisioned SES/DNS
 resources and authenticated CLI profile on all three requested machines. AWS
-has requested further information for production access; sending remains in
-the sandbox. HTTPS subscription confirmation and a real application delivery
+received the owner-authorized request for 50,000 transactional messages per month,
+including future registration and reminder flows; sending remains in the sandbox
+pending AWS approval. HTTPS subscription confirmation and a real application delivery
 test follow the verified application deployment.
 
 Work is complete only after proving:
