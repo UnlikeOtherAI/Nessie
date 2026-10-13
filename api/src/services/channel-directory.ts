@@ -135,7 +135,7 @@ export const readChannelRoster = async (
   channelId: string,
 ): Promise<ProjectDirectoryMember[] | null> => {
   const channel = await prisma.channel.findUnique({
-    where: { id: channelId, project: channelInTeamWhere(viewer.teamId).project },
+    where: { id: channelId, ...channelInTeamWhere(viewer.teamId) },
     select: {
       deletedAt: true,
       dashboardId: true,
@@ -147,7 +147,8 @@ export const readChannelRoster = async (
       members: rosterInclude,
     },
   })
-  if (!channel || channel.deletedAt || channel.organizationId !== viewer.organizationId) {
+  if (!channel || !channel.project || channel.systemChannelType === 'client_channel'
+    || channel.deletedAt || channel.organizationId !== viewer.organizationId) {
     return null
   }
   const viewerIsMember = channel.members.some((member) => member.userId === viewer.userId)
@@ -178,10 +179,11 @@ export const readChannelForViewer = async (
   channelId: string,
 ): Promise<ChannelDirectoryEntry | null> => {
   const channel = await prisma.channel.findUnique({
-    where: { id: channelId, project: channelInTeamWhere(viewer.teamId).project },
+    where: { id: channelId, ...channelInTeamWhere(viewer.teamId) },
     include: { ...channelTeamInclude, members: rosterInclude },
   })
-  if (!channel || channel.deletedAt || channel.organizationId !== viewer.organizationId) {
+  if (!channel || !channel.project || channel.systemChannelType === 'client_channel'
+    || channel.deletedAt || channel.organizationId !== viewer.organizationId) {
     return null
   }
 
@@ -264,6 +266,7 @@ export const searchChannelsForViewer = async (
       organizationId: viewer.organizationId,
       AND: [
         channelInTeamWhere(viewer.teamId),
+        { OR: [{ systemChannelType: null }, { systemChannelType: { not: 'client_channel' } }] },
         {
           OR: [
             { label: { contains: query, mode: 'insensitive' } },

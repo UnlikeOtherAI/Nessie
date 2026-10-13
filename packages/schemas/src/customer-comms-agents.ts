@@ -1,6 +1,6 @@
 import { z } from 'zod'
 
-import { AgentVisibilitySchema } from './team-records.js'
+import { AgentVisibilitySchema, ChannelRecordSchema } from './team-records.js'
 
 /**
  * Agents on a Clients channel (docs/plans/2026-09-28-comms/meta-channel-agents.md).
@@ -67,3 +67,10 @@ export const CommsAutomationSchema = z.object({
   canResume: z.boolean(),
 })
 export type CommsAutomation = z.infer<typeof CommsAutomationSchema>
+
+/** The read-only internal activity surface belonging to one Clients account. */
+export const CommsAccountActivitySchema = z.object({
+  label: z.string(), channel: ChannelRecordSchema,
+  threadId: z.string().uuid(), agentId: z.string().uuid().nullable(),
+}).strict()
+export type CommsAccountActivity = z.infer<typeof CommsAccountActivitySchema>

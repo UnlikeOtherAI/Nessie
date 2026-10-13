@@ -31,6 +31,7 @@ import { hasChoiceAnswer, type AgentCardChoiceAnswer, type AgentCardChoiceBlock 
 import { AgentCardSignIn, signInDoorwayHere, signInPill, signInState } from './AgentCardSignIn'
 import { ChatCardShell } from './ChatCardShell'
 import { missingAgentCardFields, refusedAgentCardFields } from './agent-card-field-validation'
+import { visibleAgentCardMailFields } from './agent-card-mail-fields'
 
 const statusKey: Record<AgentCardPresenter['status'], string> = {
   cancelled: 'child.agentCard.cancelled',
@@ -142,12 +143,7 @@ export const AgentCardMessage = ({
   // Optional mail recipients need no empty rows. Keep an existing recipient
   // field visible while editing it; Edit opens Mail to add a new Cc or Bcc.
   const recipientValues = card.status === 'open' ? seedValues(card) : effectiveValues
-  const visibleBlocks = card.blocks.filter((block) => {
-    if (card.service?.key !== 'mail' || block.type !== 'input'
-      || !['cc', 'bcc'].includes(block.key) || block.required) return true
-    const value = recipientValues[block.key]
-    return value !== undefined && (typeof value !== 'string' || value.trim().length > 0)
-  })
+  const visibleBlocks = visibleAgentCardMailFields(card.blocks, card.service?.key, recipientValues)
   const effectiveOwnAnswers = card.status === 'open' ? ownAnswers : card.resolution?.ownAnswers ?? {}
   const canRespond = card.action === 'respond'
   const choices = card.blocks.filter((block): block is AgentCardChoiceBlock => block.type === 'choice')

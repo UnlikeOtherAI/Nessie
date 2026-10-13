@@ -312,7 +312,8 @@
     "stageCount_other": "{{count}} Kunden in dieser Phase",
     "stageCount": "{{count}} Kunden in dieser Phase",
     "expand": "{{name}} ausklappen",
-    "collapse": "{{name}} einklappen"
+    "collapse": "{{name}} einklappen",
+    "attentionCount": "Neue Gespräche, die Aufmerksamkeit benötigen: {{count}}"
   },
   "chips": {
     "label": "Aktive Filter",

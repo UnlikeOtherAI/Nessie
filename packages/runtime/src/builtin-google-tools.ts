@@ -117,7 +117,8 @@ export const GOOGLE_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
       + 'Mail doorway in the chat. The live Mail surface shows recipients, '
       + 'subject and body and can send only through its existing approval path. '
       + 'This creates a real Gmail draft; it does NOT send. For a reply, pass '
-      + 'both the Gmail thread id and RFC Message-ID from a Gmail read.',
+      + 'both the Gmail thread id and RFC Message-ID from a Gmail read. '
+      + 'For unattended mail arrivals, use mailbox_compose with source:"gmail" to suggest an unsent reply instead.',
     parameters: {
       type: 'object',
       properties: {
@@ -151,7 +152,8 @@ export const GOOGLE_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
     description:
       'Replace the contents of a draft you previously created. Any edit '
       + 'invalidates an approval already given for it, so the person is asked '
-      + 'again before it can be sent.',
+      + 'again before it can be sent. Unattended mail arrivals use mailbox_compose with source:"gmail" '
+      + 'for an unsent review form; they do not mutate provider drafts.',
     parameters: {
       type: 'object',
       properties: {

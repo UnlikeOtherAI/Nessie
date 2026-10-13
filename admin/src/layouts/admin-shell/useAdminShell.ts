@@ -247,6 +247,7 @@ export const useAdminShell = () => {
       expandChannels();
       return;
     }
+    if (!channel.projectId || channel.scope === 'clients') return;
     expandProjects();
     setRevealedChannel({ channelId: channel.id, projectId: channel.projectId });
   }, [expandChannels, expandProjects]);

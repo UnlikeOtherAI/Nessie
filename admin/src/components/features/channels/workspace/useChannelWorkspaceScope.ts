@@ -11,7 +11,9 @@ import type { PageHeaderAction } from '../../../shared/ResponsivePageHeader'
 export type ChannelWorkspaceScope = {
   channel: ChannelRecord
   threadId: string
-  agentId: string
+  agentId?: string
+  /** An owning activity surface intentionally has no generic agent conversation record. */
+  activityOnly?: boolean
   header: (actions: PageHeaderAction[]) => ReactNode
 }
 

@@ -42,6 +42,7 @@ export const buildUserChannelRealtimeScopes = (
   const scopes: WsScope[] = []
 
   for (const channel of channels) {
+    if (channel.systemChannelType === 'client_channel') continue
     for (const scope of buildChannelRealtimeScopes({
       channelId: channel.channelId,
       organizationId: channel.organizationId,

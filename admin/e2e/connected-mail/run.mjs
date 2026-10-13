@@ -13,9 +13,10 @@ import { chromium } from 'playwright-core'
 import { iCloudProvider } from './providers.mjs'
 import { attachmentSending } from './attachment-sending.mjs'
 import { readStateFailure } from './read-state.mjs'
+import { clientsConversationReview } from './clients-review.mjs'
 import { mailBackJourneys } from './navigation-back.mjs'
 import { createMailFixtures } from './fixtures.mjs'
-import { agentCardMailDraft, agentCardMailCancel, clientsEmailApproval, agentCardMailSend, chatDoorway, gmailPreviewDirectSend, gmailPreviewRevocation, narrowComposeDoorway } from './chat-draft-review.mjs'
+import { agentCardMailDraft, agentCardMailCancel, clientsEmailApproval, agentCardMailSend, agentCardMailAddRecipients, chatDoorway, gmailPreviewDirectSend, gmailPreviewRevocation, narrowComposeDoorway } from './chat-draft-review.mjs'
 import { adminUrl, startAdmin, warmAdmin } from './servers.mjs'
 
 const here = dirname(fileURLToPath(import.meta.url))
@@ -479,6 +480,10 @@ const main = async () => {
     await agentCardMailSend({
       adminUrl, assert, browser, expectNoErrors, fixture: createMailFixtures(), newPage, shot,
     })
+    await agentCardMailAddRecipients({
+      adminUrl, assert, browser, expectNoErrors, fixture: createMailFixtures(), newPage, shot,
+    })
+    await clientsConversationReview({ adminUrl, assert, browser, shot })
     await phoneDoorway({ browser, fixture })
   } finally {
     await browser.close()

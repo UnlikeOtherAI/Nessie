@@ -40,7 +40,8 @@ export const createRequestHelpers = (prisma: PrismaClient) => {
     systemChannelType?: string | null
     visibility?: string
   }): WsScope[] =>
-    input.visibility !== 'public' || isDelegatedSystemDmChannelType(input.systemChannelType)
+    input.visibility !== 'public' || input.systemChannelType === 'client_channel'
+      || isDelegatedSystemDmChannelType(input.systemChannelType)
       ? [{ kind: 'channel', channelId: parseChannelId(input.channelId) }]
       : [
           {
@@ -80,7 +81,7 @@ export const createRequestHelpers = (prisma: PrismaClient) => {
     visibility: string
   } | null> => {
     const channel = await prisma.channel.findUnique({
-      where: { id: channelId, project: channelInTeamWhere(teamId).project },
+      where: { id: channelId, ...channelInTeamWhere(teamId) },
       select: {
         deletedAt: true,
         dashboardId: true,
@@ -93,7 +94,7 @@ export const createRequestHelpers = (prisma: PrismaClient) => {
     })
     // A soft-deleted channel is invisible to every reader, including the
     // realtime scope check (`filterAuthorizedScopes`) that asks this.
-    if (!channel || channel.deletedAt) return null
+    if (!channel || channel.deletedAt || channel.systemChannelType === 'client_channel') return null
     if (channel.organizationId !== organizationId) return null
     // Operations follow the mailbox's live agent entitlement, not stale room membership.
     if (channel.systemChannelType === 'agent_email') {

@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { EmailDraftPreviewSchema } from '../agent-email.js'
 
 import {
   ConnectedMailComposeInputSchema,
@@ -86,4 +87,17 @@ test('connected mail messages retain a bounded normalized RFC Message-ID', () =>
   assert.equal(ConnectedMailMessageSchema.safeParse(message).success, true)
   assert.equal(ConnectedMailMessageSchema.safeParse({ ...message, messageId: 'x'.repeat(1001) }).success, false)
   assert.equal(ConnectedMailMessageSchema.safeParse({ ...message, body: 'x'.repeat(100_001) }).success, false)
+})
+
+test('frozen mail previews keep the older shape and bound authorized attachment descriptors', () => {
+  const draft = { approvalId: '11111111-1111-4111-8111-111111111111', mailboxAddress: 'support@example.test',
+    to: ['customer@example.test'], cc: [], bcc: [], subject: 'Proposal', text: 'Complete reply',
+    externalDisclosureSources: [], status: 'pending', expiresAt: '2099-10-13T12:00:00Z' }
+  assert.deepEqual(EmailDraftPreviewSchema.parse(draft), draft)
+  const file = { id: '22222222-2222-4222-8222-222222222222', kind: 'file', name: 'note.txt',
+    contentType: 'text/plain', sizeBytes: '30', downloadUrl: '/api/attachments/file',
+    thumbnailUrl: null, width: null, height: null, fetch: null }
+  assert.equal(EmailDraftPreviewSchema.parse({ ...draft, attachments: [file] }).attachments?.length, 1)
+  const oversized = { ...draft, attachments: Array.from({ length: 11 }, () => file) }
+  assert.equal(EmailDraftPreviewSchema.safeParse(oversized).success, false)
 })
