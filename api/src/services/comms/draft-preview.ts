@@ -76,8 +76,11 @@ export const readConversationClientsDraftPreview = async (
   if (actor.actor.actorType !== 'user' || actor.actionContext.agentCredentialId) return null
   const access = await loadCommsConversationAccess(prisma, actor, conversationId)
   if (!access?.permissions.canNote || !access.conversation.agentThreadId) return null
-  const run = await prisma.run.findFirst({ where: {
-    threadId: access.conversation.agentThreadId, status: 'waiting_approval', waitKind: 'approval',
-  }, orderBy: { createdAt: 'desc' }, select: { waitRef: true } })
-  return run?.waitRef ? readClientsDraftPreview(prisma, actor, run.waitRef, conversationId) : null
+  const approval = await prisma.approvalRequest.findFirst({ where: {
+    organizationId: actor.tenant.organizationId, status: 'pending', action: 'tool.invoke', toolName: 'clients_reply',
+    expiresAt: { gt: new Date() }, requiredApproverUserId: actor.actor.actorId,
+    AND: [approvalVisibilityWhere(actor)],
+    run: { threadId: access.conversation.agentThreadId, status: 'waiting_approval' },
+  }, orderBy: { createdAt: 'desc' }, select: { id: true } })
+  return approval ? readClientsDraftPreview(prisma, actor, approval.id, conversationId) : null
 }

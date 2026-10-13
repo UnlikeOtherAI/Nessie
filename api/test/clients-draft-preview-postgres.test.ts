@@ -40,7 +40,7 @@ databaseTest('Clients preview pins the human, selected team, exact frozen call a
     const approvalId = randomUUID()
     const expiresAt = new Date(Date.now() + 60_000)
     const run = await prisma.run.create({ data: { agentId: agent.id, threadId: thread.id, status: 'waiting_approval',
-      waitKind: 'approval', waitRef: approvalId, waitExpiresAt: expiresAt } })
+      waitKind: null, waitRef: null, waitExpiresAt: null } })
     const message = await prisma.commsMessage.create({ data: { conversationId, streamId, kind: 'inbound',
       body: 'potřebuju pomoct s tiskárnou pls', occurredAt: new Date(), rfcMessageId: '<controlled@example.test>' } })
     const args = { replyToken: encodeClientsReplyToken({ c: conversationId, s: streamId, m: message.id, r: 1, f: 1 }),
