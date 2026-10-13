@@ -1,5 +1,5 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
-import { authenticatedSender, normalizeSender, type ReceiptVerdicts } from '@nessie/agent-mail'
+import { normalizeSender } from '@nessie/agent-mail'
 
 /** The message lock serializes restoration with cleanup and every delayed projection write. */
 export const moveMailboxMessage = async (
@@ -37,12 +37,9 @@ export const moveMailboxMessage = async (
       await tx.message.updateMany({ where: { id: { in: ids } }, data: { deletedAt: now } })
     }
   } else {
-    // A forged From cannot gain an allowlist entry even when its visible mail is restored.
-    const verdicts = (message.authResults ?? {}) as ReceiptVerdicts
-    if (authenticatedSender(verdicts)) {
-      await tx.emailTrustedSender.upsert({ where: { mailboxId_address: { mailboxId: message.mailboxId, address: sender } },
-        create: { mailboxId: message.mailboxId, address: sender }, update: {} })
-    }
+    // This manager chooses an exact address. Future bypass still demands authenticated aligned From.
+    await tx.emailTrustedSender.upsert({ where: { mailboxId_address: { mailboxId: message.mailboxId, address: sender } },
+      create: { mailboxId: message.mailboxId, address: sender }, update: {} })
     // Restore is never an instruction to send: only the index is queued.
     await tx.emailMessageProcessing.create({ data: {
       messageId: message.id, version: message.processingVersion + 1, admissionState: 'skipped',

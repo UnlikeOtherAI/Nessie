@@ -325,3 +325,25 @@ runDatabaseTest('retained mail context is refused at the provider boundary after
     await assert.rejects(authorizeEmailSourceReceipt(prisma, payload, context, retained), /email source was revoked/)
   } finally { await cleanupProcessingSeed(prisma, seed); await prisma.$disconnect() }
 })
+
+runDatabaseTest('manual restoration trusts an address while future spoofing and malware still enter Spam', async () => {
+  const prisma = new PrismaClient()
+  await assertGlobalQueuesQuiet(prisma)
+  const seed = await seedProcessingMailbox(prisma)
+  try {
+    const deps = processingDeps(prisma, seed)
+    const uncertain = receipt(seed); uncertain.verdicts.dmarc = 'FAIL'
+    await processInboundReceipt(deps, uncertain)
+    const source = await prisma.emailMessage.findFirstOrThrow({ where: { mailboxId: seed.mailbox.id } })
+    await moveMailboxMessage(prisma, { mailboxId: seed.mailbox.id, messageId: source.id, folder: 'inbox' })
+    assert.equal(await prisma.emailTrustedSender.count({ where: { mailboxId: seed.mailbox.id, address: source.fromAddress } }), 1)
+    for (const type of ['authenticated', 'spoofed', 'malware'] as const) {
+      const next = receipt(seed); next.verdicts.spam = 'FAIL'
+      if (type === 'spoofed') next.verdicts.dmarc = 'FAIL'
+      if (type === 'malware') next.verdicts.virus = 'FAIL'
+      await processInboundReceipt(deps, next)
+      const stored = await prisma.emailMessage.findFirstOrThrow({ where: { receiptId: `${next.sesMessageId}:${seed.mailbox.id}` } })
+      assert.equal(stored.folder, type === 'authenticated' ? 'inbox' : 'spam')
+    }
+  } finally { await cleanupProcessingSeed(prisma, seed); await prisma.$disconnect() }
+})
