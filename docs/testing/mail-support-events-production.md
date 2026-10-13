@@ -27,7 +27,7 @@ worktrees. Follow
   address-and-app-password flow and their controlled setup messages were
   visible in the corresponding Nessie inboxes.
 - Support agent: `0147b9e3-99d8-40d8-94bd-5df8bdf3a778`, model
-  `deepseek-flash` (DeepSeek V4.1 Flash), shared with the team. Its tool
+  `deepseek-flash`, shared with the team. Its tool
   categories are restricted to Clients. All five responder grants use
   **Drafts for approval**. Its instructions require model judgement of the
   actual message, an unsent draft for substantive requests, and no automatic
