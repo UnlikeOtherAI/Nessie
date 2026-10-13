@@ -308,6 +308,14 @@ checks its own current slot fence before changing capacity. The signed envelope
 purpose must exactly match the receipt purpose and cannot be supplied by a
 consumer override.
 
+Historical HTTPS receipt delivery uses only the fixed
+`/api/local-inference/daemon/receipts/result` and `/termination` paths. The paired
+origin receives a fresh signature over the receipt body with the original host
+and parent connection epochs. The API independently loads accepted original
+attempt authority and denies every live-work purpose. No new socket, provider
+request, readmission or current-profile authority is acquired. Exact result digest
+replay is harmless; source/admission/fence mismatches refuse. Trusted host producer
+composition and signed end-to-end checkpoint verification remain required.
 
 Custom MCP discovery and calls validate the signed private authority's run ID
 without requiring the separate coding bridge's `owner` payload. When that
