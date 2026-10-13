@@ -38,7 +38,8 @@ export const moveMailboxMessage = async (
     }
   } else {
     // This manager chooses an exact address. Future bypass still demands authenticated aligned From.
-    await tx.emailTrustedSender.upsert({ where: { mailboxId_address: { mailboxId: message.mailboxId, address: sender } },
+    await tx.emailTrustedSender.upsert({
+      where: { mailboxId_address: { mailboxId: message.mailboxId, address: sender } },
       create: { mailboxId: message.mailboxId, address: sender }, update: {} })
     // Restore is never an instruction to send: only the index is queued.
     await tx.emailMessageProcessing.create({ data: {
