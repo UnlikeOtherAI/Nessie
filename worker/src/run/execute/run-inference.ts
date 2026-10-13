@@ -228,8 +228,8 @@ export const createRunInference = (
         thinking: !silent && reasoningEffort !== 'none',
         // The agent's effort rides along for a thinking turn, so an
         // owner-configured endpoint can keep a low-effort agent's thinking brief.
-        ...(reasoningEffort === 'none' ? {} : { reasoningEffort: personalInference
-          ? workerModelSnapshot.effort === 'none' ? undefined : workerModelSnapshot.effort : reasoningEffort }),
+        ...(personalInference ? { reasoningEffort: workerModelSnapshot.effort }
+          : reasoningEffort === 'none' ? {} : { reasoningEffort }),
         tools: tools.length > 0 ? tools : EMPTY_TOOL_CATALOG_SNAPSHOT.descriptors,
       })
       if (!allowEmptySuccess && !result.outputText && result.toolCalls.length === 0) {
