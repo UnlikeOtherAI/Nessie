@@ -1,10 +1,9 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
-import { AgentSkillModeSchema, UnavailableAgentSkillSelectionSchema } from '@nessie/schemas'
+import { PortableAgentSkillPolicySchema, UnavailableAgentSkillSelectionSchema } from '@nessie/schemas'
 import { z } from 'zod'
 
 type Db = PrismaClient | Prisma.TransactionClient
-const PortableSchema = z.object({ mode: AgentSkillModeSchema,
-  selections: UnavailableAgentSkillSelectionSchema.array().max(200) }).strict()
+const PortableSchema = PortableAgentSkillPolicySchema
 export type PortableAgentSkillPolicy = z.infer<typeof PortableSchema>
 
 export const readPortableAgentSkillPolicy = async (db: Db, agentId: string): Promise<PortableAgentSkillPolicy> => {

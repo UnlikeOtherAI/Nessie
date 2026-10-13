@@ -70,6 +70,10 @@ export const authorizeContextSources = async (
         const version = await deps.prisma.platformSkillVersion.findUnique({ where: { id: source.id },
           select: { page: { select: { skillId: true } } } })
         if (!version) throw new Error('A retained platform skill is unavailable')
+        if (context.admittedSkillReleases
+          && context.admittedSkillReleases[version.page.skillId] !== source.version) {
+          throw new Error('A retained platform skill was not admitted at this release')
+        }
         await assertAgentSkillAllowed(deps.prisma, context.agent.id, version.page.skillId, context.admittedSkillIds)
         continue
       }

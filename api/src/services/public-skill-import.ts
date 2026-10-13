@@ -119,7 +119,7 @@ export const importPublicSkills = async (
       notices: ['LICENSE'], changes: 'Original Nessie guidance imported from the named commit' }
     // Category names resolve against the existing taxonomy; imports never overwrite a current bundle.
     await ensureInitialPlatformSkills(prisma, [{ ...entry, source, documents, publish: false,
-      defaultLoadMode: null }], { actorId })
+      defaultLoadMode: entry.slug === 'unslop' ? 'always' : null }], { actorId })
     const skill = await prisma.platformSkill.findUniqueOrThrow({ where: { slug: entry.slug }, select: { id: true } })
     await prisma.catalogCurationAudit.create({ data: { subjectKind: 'skill_bundle', subjectId: skill.id,
       actorId, action: 'skill.imported', details: { repository: PUBLIC_SKILL_REPOSITORY, commit: input.commit,
