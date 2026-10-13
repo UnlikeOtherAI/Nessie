@@ -6,8 +6,7 @@ import { useTranslation } from 'react-i18next'
 import { TabBar } from '../../primitives/TabBar'
 import type { PopoverAnchorRect } from '../../overlays/placePopover'
 import { ComposerShell, useSendSlotWidth } from '../../shared/ComposerShell'
-import { Dialog } from '../../shared/Dialog'
-import { MailDraftForm } from '../channels/MailDraftForm'
+import { CommsEmailDraftDialog } from './CommsEmailDraftDialog'
 import { useCommsEmailDraft } from '../../../facades/comms/email-draft'
 import { useCommsEndpoints, useCommsMutation } from '../../../facades/comms/hooks'
 import { useCommsMetaStatus } from '../../../facades/comms/meta'
@@ -269,6 +268,7 @@ export const CommsConversationComposer = ({
         expectedRevision: conversation.revision, expectedSendFenceRevision: conversation.sendFenceRevision,
         streamId: selectedStream.id, inReplyToMessageId: replyTo.id })
       replyDraft.setDraft((current) => ({ ...current, aiEmail: prepared }))
+      void replyDraft.flush()
       setEmailOpen(true)
     } catch (cause) {
       const failure = classifyReplyFailure(cause)
@@ -431,22 +431,10 @@ export const CommsConversationComposer = ({
           </button>
         </div>
       </ComposerShell>
-      <Dialog open={emailOpen && canReply && Boolean(replyDraft.draft.aiEmail)} size="lg" title={t('composer.aiEmail')}
-        onClose={() => setEmailOpen(false)}>
-        <MailDraftForm
-          draft={replyDraft.draft.aiEmail
-            ? { ...replyDraft.draft.aiEmail, text: replyDraft.draft.aiEmail.body } : undefined}
-          attachments={sendsFiles ? <ComposerAttachments attachments={files} /> : null}
-          loading={false} failed={false} pending={mutation.reply.isPending || filesNotReady}
-          error={error?.message ?? null}
-          onBodyChange={(next) => replyDraft.setDraft((current) => ({ ...current,
-            aiEmail: current.aiEmail ? { ...current.aiEmail, body: next } : undefined }))}
-          onCancel={() => {
-            setEmailOpen(false)
-            replyDraft.setDraft((current) => ({ ...current, aiEmail: undefined }))
-          }}
-          onSend={() => void submit(undefined, replyDraft.draft.aiEmail)} />
-      </Dialog>
+      <CommsEmailDraftDialog draft={replyDraft} open={emailOpen && canReply}
+        pending={mutation.reply.isPending || filesNotReady} error={error?.message ?? null}
+        attachments={sendsFiles ? <ComposerAttachments attachments={files} /> : null}
+        onClose={() => setEmailOpen(false)} onSend={(email) => void submit(undefined, email)} />
       {savedReplies ? (
         <SavedReplyPicker
           anchorRect={picker === 'slash' ? slash?.rect ?? null : null}
