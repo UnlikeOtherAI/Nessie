@@ -45,6 +45,10 @@ export type QueueOutboundInput = {
   text: string
   runId?: string | null
   approvalId?: string | null
+  /** Platform admission hook; consumes an exact approval and source fence in the send transaction. */
+  prepare?: (tx: Prisma.TransactionClient) => Promise<void>
+  onQueued?: (tx: Prisma.TransactionClient,
+    queued: { id: string; conversationId: string; rfcMessageId: string }) => Promise<void>
 }
 
 export class SuppressedRecipientError extends Error {
@@ -135,6 +139,7 @@ export const queueOutboundEmail = async (
     // "29 sent" and both send.
     await assertRecipientsSendable(tx, [...input.to, ...(input.cc ?? []), ...(input.bcc ?? [])])
     await assertWithinSendRate(tx, mailbox.id, deps.config.maxSendsPerHour)
+    await input.prepare?.(tx)
 
     const { conversationId, subject, inReplyTo, references } = await resolveOutboundThread(
       tx,
@@ -175,7 +180,9 @@ export const queueOutboundEmail = async (
       where: { id: conversationId },
     })
 
-    return { conversationId, id: created.id, rfcMessageId }
+    const queued = { conversationId, id: created.id, rfcMessageId }
+    await input.onQueued?.(tx, queued)
+    return queued
   }).catch(async (error) => {
     // Two workers racing the same tool call: the unique index decides, and the
     // loser adopts the winner's row rather than minting a second message.
