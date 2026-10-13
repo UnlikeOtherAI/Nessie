@@ -395,9 +395,11 @@ const agentCardMailSend = async ({ adminUrl, assert, browser, expectNoErrors, fi
       const submitted = JSON.parse(writes[0].postData)
       assert(submitted.actionKey === 'send' && submitted.values.body === 'Human reviewed this exact message.', 'Send changed the human-reviewed email')
       assert(await page.getByTestId('approval-gate-details').count() === 0, 'Send required a second approval')
-      assert(await card.locator('dt').filter({ hasText: /^Cc$/ }).count() === (populated ? 1 : 0),
+      assert(await card.locator('.agent-card-value-row > span:first-child').filter({ hasText: /^Cc$/ }).count()
+        === (populated ? 1 : 0),
         'resolved mail Cc visibility does not match normalized recipients')
-      assert(await card.locator('dt').filter({ hasText: /^Bcc$/ }).count() === (populated ? 1 : 0),
+      assert(await card.locator('.agent-card-value-row > span:first-child').filter({ hasText: /^Bcc$/ }).count()
+        === (populated ? 1 : 0),
         'resolved mail Bcc visibility does not match normalized recipients')
       if (populated) {
         await card.getByText('team@acme.example', { exact: true }).waitFor()
@@ -405,7 +407,8 @@ const agentCardMailSend = async ({ adminUrl, assert, browser, expectNoErrors, fi
       }
       await page.reload()
       await page.getByText('Send by Alex Example').waitFor()
-      assert(await card.locator('dt').filter({ hasText: /^(Cc|Bcc)$/ }).count() === (populated ? 2 : 0),
+      assert(await card.locator('.agent-card-value-row > span:first-child').filter({ hasText: /^(Cc|Bcc)$/ }).count()
+        === (populated ? 2 : 0),
         'resolved recipient visibility changed after reload')
       await shot(page, `${width}-canonical-mail-sent-${populated ? 'populated' : 'empty'}`)
     } finally { expectNoErrors(target.errors, fixture); await target.close() }
