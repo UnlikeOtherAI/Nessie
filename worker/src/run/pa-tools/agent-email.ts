@@ -29,6 +29,9 @@ const requireMailbox = async (
   const mailbox = await loadAgentMailboxForRun(context.prisma, {
     agentId: context.agentId,
     organizationId: context.channel.organizationId,
+    teamId: context.channel.owningTeamId ?? context.actorContext.tenant.teamId ?? null,
+    userId: context.actorContext.actionContext.effectiveUserId
+      ?? (context.actorContext.actor.actorType === 'user' ? context.actorContext.actor.actorId : null),
   })
   if (!mailbox) {
     throw new Error(
@@ -56,7 +59,7 @@ export const runEmailListTool = async (
       subject: true,
     },
     take: limit,
-    where: { mailboxId: mailbox.id },
+    where: { mailboxId: mailbox.id, messages: { some: { folder: { not: 'spam' }, deletedAt: null } } },
   })
 
   // The listing itself is mailbox content entering the context: every
@@ -130,7 +133,7 @@ export const runEmailReadTool = async (
       toAddresses: true,
     },
     take: 50,
-    where: { conversationId: conversation.id },
+    where: { conversationId: conversation.id, folder: { not: 'spam' }, deletedAt: null },
   })
 
   // This conversation's own scope, never the mailbox's: a run answering
@@ -171,6 +174,7 @@ export const runEmailSendTool = async (
   args: Record<string, unknown>,
 ): Promise<ToolExecutionResult> => {
   const mailbox = await requireMailbox(context)
+  if (!mailbox.canSend) throw new Error('Sending email is disabled for this mailbox.')
 
   const resolved = await resolveOutboundRecipients(context, mailbox, args)
   const text = typeof args.text === 'string' ? args.text : ''
