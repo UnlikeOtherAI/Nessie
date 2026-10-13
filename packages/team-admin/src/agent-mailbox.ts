@@ -156,7 +156,7 @@ export const createAgentMailbox = async (
       }
       return mailboxRecord(await tx.agentMailbox.create({ data: {
         address, agentId: agent.id, teamId: input.teamId!, principalUserId: input.principalUserId ?? null,
-        channelId, enabled: true, canSend: false, createdByUserId: input.createdByUserId,
+        channelId, enabled: true, canSend: false, sendPolicy: 'auto_reply', createdByUserId: input.createdByUserId,
         inferenceOrigin: input.inferenceOrigin,
         // PA profile display names are resolved at read/send time; only routing identity is durable.
         displayName: agent.agentKind === 'personal_assistant' ? null : input.displayName ?? agent.name,
