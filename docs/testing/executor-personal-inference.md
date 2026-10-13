@@ -338,3 +338,10 @@ The opt-in installed Linux API/embedded-worker companion and code-held installed
 The original-epoch restart fixture explicitly prepares invocation before recording
 an unknown result and checks that its termination stays unconfirmed after restart.
 Retention or receipt acknowledgement alone cannot imply provider nondispatch.
+
+At `832e7b739`, the central gate passed136/137 tasks plus knowledge7/7. The two
+failing never-accepted flow cases used an older transport fixture missing the
+new required invocation preparation method; the host correctly refused its
+backend. The updated fixture verifies actual DB acceptance and exact dispatch
+fence before entry, and zero preparation for the refused original acceptance.
+This does not substitute for native stage CAS or the installed crash journey.
