@@ -191,4 +191,3 @@ test('a handshake that succeeds and then fails to list is initialized but has no
     assert.equal(calls.closed, 1, 'the open connection is always closed')
   }
 })
-
