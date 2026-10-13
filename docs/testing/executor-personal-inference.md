@@ -138,7 +138,7 @@ withdrawn generation and caller/team refusals. Its Fastify host-list fixture
 checks closed source roles and another team's cloud profile exclusion while
 preserving the owned physical host. Central execution remains pending.
 
-Admission fixtures retain workspace visibility on global system builtins; privacy
+Admission fixtures retain team visibility on global system builtins; privacy
 is supplied by the owner channel and funding overlay. Scoped settings retain the
 actual fixture owner as their required product audit author.
 
@@ -205,3 +205,8 @@ regressions. Host fixtures require origin custody before accept/POST and check
 stopped-host historical retry without provider replay. These transport callbacks
 are test doubles, not native key custody or signed activation evidence; the
 actual runtime producer and central verification are still required.
+
+Shared-origin refusal uses an ordinary shared channel, live local fixture members,
+and its own thread/message provenance; it does not weaken the private-home
+sole-owner database constraint. Global builtin rows use the current Prisma team
+visibility enum while their owner funding overlay stays private.
