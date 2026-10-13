@@ -48,6 +48,13 @@ try {
         return `#${channels.map((channel) => Number(channel).toString(16).padStart(2, '0')).join('')}`
       })
       assert.equal(await editor.locator('input[type=color]').first().inputValue(), initialColour)
+      const iconBox = await editor.getByRole('button', { name: 'Change icon for Lead', exact: true }).boundingBox()
+      const nameBox = await editor.getByRole('button', { name: 'Lead', exact: true }).boundingBox()
+      const swatchBox = await editor.locator('input[type=color]').first().boundingBox()
+      const hexBox = await editor.locator('input').nth(1).boundingBox()
+      assert(Math.abs(iconBox.x + iconBox.width / 2 - swatchBox.x - swatchBox.width / 2) < 1,
+        'The colour swatch is not directly underneath its icon')
+      assert(Math.abs(nameBox.x - hexBox.x) < 1, 'The colour value is not directly underneath the stage name')
       await page.screenshot({ path: join(shots, `${provider}-${width}-editor.png`), fullPage: true })
       await editor.getByRole('button', { name: 'Lead', exact: true }).click()
       await editor.getByLabel('Stage name', { exact: true }).fill('Trial')

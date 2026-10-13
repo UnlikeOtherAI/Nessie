@@ -46,8 +46,8 @@ const StageRow = ({ option, onChange, onRemove, disabled }: {
         className="admin-button admin-button-secondary h-11 w-11 p-0" disabled={disabled} onClick={onRemove} type="button">
         <Icon name="trash" />
       </button>
-      <div className="col-span-2 col-start-2">
-        {colour ? <ColourField disabled={disabled} label={option.label || t('lifecycle.name')}
+      <div className="col-span-3">
+        {colour ? <ColourField disabled={disabled} layout="aligned" label={option.label || t('lifecycle.name')}
           onChange={(color) => onChange({ ...option, color })}
           value={colour} /> : null}
       </div>
