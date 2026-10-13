@@ -19,6 +19,8 @@ try {
     const errors = []
     page.on('pageerror', (error) => errors.push(String(error)))
     const roomId = 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbab'
+    const canManageAgents = width === 1280
+    let agentReads = 0
     const threadId = 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbac'
     const message = { id: 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbad', threadId, role: 'assistant',
       content: 'The agent kept the customer reply ready for review in Inbox.', createdAt: '2026-10-13T10:00:00Z' }
@@ -32,7 +34,18 @@ try {
       },
     }, route.request()))
     await context.route(`**/api/comms/endpoints/${fixture.ids.endpoint}/agents`,
-      (route) => json(route, { agents: [], roomChannelId: roomId }))
+      (route) => { agentReads += 1; return json(route, { agents: [], roomChannelId: roomId }) })
+    await context.route(`**/api/comms/endpoints/${fixture.ids.endpoint}/agent-candidates`,
+      (route) => json(route, { agents: [] }))
+    await context.route('**/api/comms/endpoints', async (route) => fixture.respond({
+      fulfill: async (options) => {
+        const body = JSON.parse(options.body)
+        body.data.endpoints = body.data.endpoints.map((endpoint) => endpoint.id === fixture.ids.endpoint
+          ? { ...endpoint, canManageAgents, roomChannelId: roomId,
+            status: canManageAgents ? 'active' : 'disconnected' } : endpoint)
+        return route.fulfill({ ...options, body: JSON.stringify(body) })
+      },
+    }, route.request()))
     await context.route(`**/api/comms/endpoints/${fixture.ids.endpoint}/activity*`, (route) => json(route, {
       label: 'Support', threadId, agentId: null,
       channel: { ...fixture.shell.channel, id: roomId, defaultThreadId: threadId, label: 'Support · agent activity',
@@ -80,6 +93,13 @@ try {
       await menu.getByRole('link', { name: /Support.*New conversations needing attention: 2/ }).waitFor()
       await page.screenshot({ path: join(shots, `clients-accounts-news-${width}.png`), fullPage: true })
       await page.goto(`${adminUrl}/comms/accounts/${fixture.ids.endpoint}`, { waitUntil: 'domcontentloaded' })
+      await page.getByRole('link', { name: 'Open agent activity', exact: true }).waitFor()
+      if (!canManageAgents) {
+        assert(agentReads === 0, 'An activity reader queried the manager-only agent roster')
+        assert(await page.getByRole('link', { name: 'Create an agent', exact: true }).count() === 0,
+          'An activity reader sees agent management controls')
+      }
+      await page.screenshot({ path: join(shots, `clients-account-activity-doorway-${width}.png`), fullPage: true })
       await page.getByRole('link', { name: 'Open agent activity', exact: true }).click()
       await page.waitForURL(`**/comms/accounts/${fixture.ids.endpoint}/activity`)
       await page.getByRole('heading', { name: 'Agent activity', exact: true }).waitFor()
@@ -98,6 +118,11 @@ try {
       await page.screenshot({ path: join(shots, `clients-owned-replies-${width}.png`), fullPage: true })
       assert(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), 'Activity clips horizontally')
       assert(errors.length === 0, `Activity browser errors: ${errors.join('; ')}`)
+    } catch (error) {
+      await page.screenshot({ path: join(shots, `clients-activity-failed-${width}.png`), fullPage: true })
+      process.stderr.write(`Activity failed at ${width}px on ${page.url()}: ${errors.join('; ')}\n`)
+      process.stderr.write(`${(await page.locator('body').innerText()).slice(0, 4_000)}\n`)
+      throw error
     } finally { await context.close() }
   }
   process.stdout.write(`Clients activity and scoped folds passed. Screenshots: ${shots}\n`)
