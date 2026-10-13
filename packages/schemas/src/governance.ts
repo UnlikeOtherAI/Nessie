@@ -292,6 +292,11 @@ export const AuditActionSchema = z.enum([
   // being answered. `resourceId` is the card id; the values a person typed
   // never enter the metadata even through redaction.
   'agent_card.responded',
+  // Direct mail-form dismissal, exact human send reservation and settled send.
+  // Card references/source only; submitted recipients and content stay out of metadata.
+  'agent_card.dismissed',
+  'agent_card.email_send_requested',
+  'agent_card.email_sent',
   // Personal secret vault (org/team/project/personal scoped secrets stored
   // in the external Infisical vault). Reference and scope only — never the
   // plaintext value.

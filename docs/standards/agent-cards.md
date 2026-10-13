@@ -621,3 +621,16 @@ Cancel and non-submitting actions remain available. Server `CARD_INVALID_VALUES`
 field keys receive the same linked feedback, while the server retains all type,
 choice and authorization validation. Card reads never borrow another card's
 presenter while its own request is loading.
+
+## Direct mail-form audit
+
+Canonical mail compose cards use the direct human Send/Cancel contract in
+[connected mailboxes](connected-mailboxes.md). `agent_card.dismissed` records a
+successful Cancel claim in the same transaction, without an answer message or
+agent continuation. `agent_card.email_send_requested` records the transaction
+that freezes the exact human submission before provider I/O.
+`agent_card.email_sent` records the successful card settlement transaction;
+Gmail can still be inside its existing undo interval, and its durable provider
+send record owns final delivery. These actions identify the card and, for Send,
+the provider source. Recipients, subject, body, credentials and typed form values
+never enter their audit metadata.
