@@ -434,8 +434,11 @@ signed mirrors and a hosted public API are explicitly later work.
    Merge each authorized PR when its required checks are green, then clean up
    branches/worktrees after preserving durable reports outside them.
 
-Roll out public data and schemas first, additive Nessie migration second, and one
-coordinated importer/library switch third. Before adoption, make a sanitized
+Roll out public data and schemas first, drain pre-catalog API/worker replicas
+through the existing deployment manifest, apply the Nessie migration, and start
+the coordinated importer/library switch. The previous Prisma client was measured
+to reject the new source enum, so an old binary cannot serve adopted rows.
+Before adoption, make a sanitized
 dry-run identity/ownership/collision report against a dedicated fixture or
 authorized operational database; no customer data enters the public repo. Old and
 new importers must not compete during rolling deployment. The unchanged lock name
