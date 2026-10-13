@@ -186,6 +186,14 @@ export class MicrosoftGraphClient {
     return body as MicrosoftGraphUser
   }
 
+  async wellKnownFolderId(accessToken: string, name: 'junkemail' | 'deleteditems'): Promise<string> {
+    const { body } = await requestJson(this.fetchImpl, 'mailFolders.known',
+      `${MICROSOFT_GRAPH_BASE}/me/mailFolders/${name}?$select=id`, { headers: bearer(accessToken) })
+    const id = (body as MicrosoftMailFolder).id
+    if (!id) throw new Error('Graph returned no known folder identity')
+    return id
+  }
+
   async listMailFolders(
     accessToken: string,
     pageUrl?: string,
@@ -196,7 +204,7 @@ export class MicrosoftGraphClient {
       : graphQuery(parentFolderId
           ? `${MICROSOFT_GRAPH_BASE}/me/mailFolders/${encodeURIComponent(parentFolderId)}/childFolders`
           : `${MICROSOFT_GRAPH_BASE}/me/mailFolders`, {
-          '$select': 'id,displayName,wellKnownName,childFolderCount',
+          '$select': 'id,displayName,childFolderCount',
           '$top': '100',
           includeHiddenFolders: 'false',
         })

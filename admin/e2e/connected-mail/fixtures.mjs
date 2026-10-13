@@ -23,6 +23,7 @@ export const createMailFixtures = ({ superAdmin = false } = {}) => {
   let doorwayAllowed = true
   let doorwayVisible = false
   let gmailApprovalCardVisible = false
+  let clientsApproval = false
   let gmailDraftState = 'draft'
   let gmailSendAfter = null
   let loseNextGmailSendResponse = false
@@ -217,7 +218,12 @@ export const createMailFixtures = ({ superAdmin = false } = {}) => {
       }),
       contentType: 'application/json', status: 200,
     })
+    if (pathname === `/api/approvals/${gmailApprovalId}/resolve` && method === 'POST') {
+      gmailApproval.status = request.postDataJSON().resolution
+      return json(gmailApproval)
+    }
     if (pathname === `/api/approvals/${gmailApprovalId}`) return json(gmailApproval)
+    if (pathname === `/api/comms/approvals/${gmailApprovalId}/draft`) return json(gmailApprovalPreview)
     if (pathname === `/api/gmail/drafts/approvals/${gmailApprovalId}/draft`) {
       await new Promise((resolve) => { releaseGmailApprovalPreview = resolve })
       return json(gmailApprovalPreview)
@@ -338,7 +344,7 @@ export const createMailFixtures = ({ superAdmin = false } = {}) => {
               action: 'tool.invoke',
               approvalId: gmailApprovalId,
               status: 'pending',
-              toolName: 'gmail_draft_send',
+              toolName: clientsApproval ? 'clients_reply' : 'gmail_draft_send',
             },
           },
         }])
@@ -408,6 +414,14 @@ export const createMailFixtures = ({ superAdmin = false } = {}) => {
     },
     denyDoorway: () => { doorwayAllowed = false },
     loseNextGmailSendResponse: () => { loseNextGmailSendResponse = true },
+    showClientsApproval: () => {
+      clientsApproval = true
+      gmailApprovalCardVisible = true
+      gmailApprovalVisible = true
+      gmailApproval.status = 'pending'
+      gmailApproval.toolName = 'clients_reply'
+      doorwayVisible = true
+    },
     showPendingGmailApproval: () => {
       gmailApprovalVisible = true
       gmailApprovalCardVisible = true

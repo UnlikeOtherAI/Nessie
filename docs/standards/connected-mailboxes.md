@@ -617,3 +617,14 @@ configuration are checked before each metadata read and again under the save
 lock. Concurrent arrival cursors are preserved. A private mailbox transfer
 clears folder settings and baselines and disables the former owner's dedicated
 routing triggers in the same transaction as the ownership change.
+Clients draft-mode email replies render through the same canonical card block
+renderer as personal mail compose forms. The full frozen recipient, subject
+and body are fetched from an approver-authorized preview route. Send approves
+the original immutable `clients_reply` proposal; its existing consumed proof
+and live endpoint grant still control SMTP. Cancel rejects the original
+approval and closes the form. Editing a frozen approval requires a new proposal.
+
+Graph folder discovery follows provider child-folder identities and resolves
+Junk and Deleted items through their well-known resource addresses. The
+Graph v1 folder query does not request beta-only `wellKnownName` properties.
+See [Microsoft's folder resource contract](https://learn.microsoft.com/en-us/graph/api/resources/mailfolder?view=graph-rest-1.0).

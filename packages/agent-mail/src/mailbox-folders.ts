@@ -12,12 +12,10 @@ const decodeFolderName = (name: string): string => name.replace(/&([A-Za-z0-9+,]
   return bytes.toString('utf16le')
 })
 
-/** Provider LIST is authoritative. No synthetic Inbox/Spam rows or name guessing. */
-export const listMailboxFolders = async (
-  endpoints: MailboxEndpoints, options: MailboxClientOptions,
-): Promise<Array<{ id: string; name: string; excluded: boolean }>> => withImap(endpoints, options, async (session) => {
-  const result = await session.run(['LIST ', { literal: '' }, ' ', { literal: '*' }])
-  return result.untagged.flatMap((response) => {
+/** Provider LIST responses are structural folder identity and special-use flags. */
+export const mailboxFoldersFromList = (
+  responses: readonly { text: string; literals: readonly Buffer[] }[],
+): Array<{ id: string; name: string; excluded: boolean }> => responses.flatMap((response) => {
     const match = /^\* LIST \(([^)]*)\) (?:NIL|"(?:[^"\\]|\\.)*") (.*)$/iu.exec(response.text)
     if (!match || /(?:^|\s)\\Noselect(?:\s|$)/iu.test(match[1] ?? '')) return []
     const raw = response.literals[0]?.toString('utf8') ?? (match[2] ?? '')
@@ -25,4 +23,11 @@ export const listMailboxFolders = async (
     if (!id || id.length > 500) return []
     return [{ id, name: decodeFolderName(id), excluded: /(?:^|\s)\\(?:Junk|Trash)(?:\s|$)/iu.test(match[1] ?? '') }]
   })
+
+/** Provider LIST is authoritative. No synthetic Inbox/Spam rows or name guessing. */
+export const listMailboxFolders = async (
+  endpoints: MailboxEndpoints, options: MailboxClientOptions,
+): Promise<Array<{ id: string; name: string; excluded: boolean }>> => withImap(endpoints, options, async (session) => {
+  const result = await session.run(['LIST ', { literal: '' }, ' ', { literal: '*' }])
+  return mailboxFoldersFromList(result.untagged)
 })
