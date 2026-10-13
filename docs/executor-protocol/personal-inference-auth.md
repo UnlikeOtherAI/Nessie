@@ -486,3 +486,18 @@ automatic recovery even when numeric generations repeat. Readers retain version 
 claim semantics and physical-only raw-PID recovery. A format upgrade never treats a
 live historical process as absent. Credential rotation has its closed filename
 `credential.lock`, independently of physical coordinator mutation state.
+
+
+Local profile metadata stores only scoped opaque references, OpenAI-issued client
+registration/account mapping, stable external host ID, public status and process
+birth evidence. It is not Nessie/UOA membership authority. Public status deliberately
+projects only the shared console fields; status never opens credential files.
+Credential access requires an explicit current registered-runtime authority and the
+production durable state consumer. Profile refresh has its own cross-process
+`credential.lock`; it first publishes a no-token spent marker, then makes one grant
+request, and publishes validated replacements only under exact digest CAS and live
+account/generation/consent authority. Ambiguous/malformed/fenced refresh never restores
+or retries the predecessor. Ordinary refresh changes token revision only. Remote
+revocation failure still removes local tokens and confirms the native mutation
+barrier; final host-fence removal remains a separate public controller's process
+clearance operation. Deterministic transaction fixtures are not activation proof.
