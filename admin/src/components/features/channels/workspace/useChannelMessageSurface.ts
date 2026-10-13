@@ -246,7 +246,7 @@ export const useChannelMessageSurface = ({
       feedScroll.pinToBottom()
       channelLiveness.markSent()
     },
-    projectId: activeChannel?.projectId,
+    projectId: activeChannel?.projectId ?? undefined,
     threadId: activeThreadId,
   })
 
