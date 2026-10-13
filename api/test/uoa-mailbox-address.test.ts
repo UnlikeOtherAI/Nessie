@@ -56,6 +56,7 @@ test('absent ACTIVE team membership, wrong org and missing authoritative labels 
 test('no subject or mismatched organisation never issues a directory request', async () => {
   const deps = { settings, fetchImpl: (async () => { throw new Error('must not request') }) as never }
   assert.equal(await resolveUoaMailboxTeamAddress({ ...input, identity: undefined }, deps), null)
+  assert.equal(await resolveUoaMailboxTeamAddress({ ...input, identity: { ...identity, tokenVersion: null } }, deps), null)
   assert.equal(await resolveUoaMailboxTeamAddress({ ...input, organizationId: 'another-org' }, deps), null)
   assert.equal(await resolveUoaMailboxTeamAddress(input, { settings: null }), null)
 })
