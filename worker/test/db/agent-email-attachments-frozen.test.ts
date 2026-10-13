@@ -20,7 +20,7 @@ const fixture = async () => {
   const f = await externalEmailFixture()
   const directory = await mkdtemp(join(tmpdir(), 'nessie-frozen-email-'))
   const files = createFileService({ prisma: f.prisma,
-    storage: getStorage({ localRoot: directory, storageType: 'local' }), runtimeMode: 'local' })
+    storage: getStorage({ provider: 'filesystem', localPath: directory }), runtimeMode: 'local' })
   const attribution = { organizationId: f.seed.org.id, actorId: f.seed.user.id,
     actorType: 'user' as const, systemComponent: 'test.agent-email-attachments' }
   const bytes = Buffer.from('private reviewed attachment')
