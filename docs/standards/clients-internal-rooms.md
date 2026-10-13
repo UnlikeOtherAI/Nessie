@@ -47,7 +47,9 @@ covers current team and revoked access, stale membership/favorites, per-viewer
 inbound news, foreign thread refusal and an isolated upgrade preserving room,
 thread, run and approval references. The local headless `test:e2e:clients-menu`
 journey covers the small independent folds and visible news at desktop/phone
-widths; browser work stays outside CI.
+widths. `test:e2e:clients-activity` verifies the retained feed has no join, favorite
+or chat-composer affordance, and that changing selected team isolates the two
+fold preferences across reloads; browser work stays outside CI.
 
 A Clients room's disclosure and recall destination implies organization, team,
 channel and its bound agents, with no project audience. Retained message/source
