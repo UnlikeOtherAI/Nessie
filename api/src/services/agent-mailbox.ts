@@ -1,4 +1,4 @@
-import type { Prisma, PrismaClient } from '@prisma/client'
+import { Prisma, type PrismaClient } from '@prisma/client'
 import { buildPage, decodeKeysetCursor, encodeKeysetCursor, type AgentMailboxRecord,
   type EmailConversationRecord, type EmailMessageRecord, type PaginationMeta } from '@nessie/schemas'
 import { loadAgentMailbox, resolveMailboxDisplayName, type MailboxRecord } from '@nessie/team-admin'
@@ -37,6 +37,7 @@ type ConversationRow = {
   threadId: string
   lastMessageAt: Date
   messageCount: number
+  snippet: string
 }
 
 const asStringList = (value: unknown): string[] =>
@@ -59,45 +60,42 @@ export const listMailboxConversations = async (
     ...(input.filter === 'sent' ? { direction: 'outbound' } : {}),
   }
 
-  // Inbox / Sent narrow to conversations that contain at least one message in
-  // that direction — a reply thread legitimately appears under both.
+  // Each folder derives its summary and ordering from its own messages. Spam
+  // in a mixed conversation must not change the Inbox's subject or bump it.
   const where: Prisma.EmailConversationWhereInput = {
     mailboxId: input.mailboxId,
-    ...(cursor ? { lastMessageAt: { lt: cursor.createdAt } } : {}),
     messages: { some: messageWhere },
   }
-
-  const rows = await prisma.emailConversation.findMany({
-    orderBy: [{ lastMessageAt: 'desc' }, { id: 'desc' }],
-    select: {
-      createdAt: true,
-      id: true,
-      lastMessageAt: true,
-      messageCount: true,
-      _count: { select: { messages: { where: messageWhere } } },
-      participants: true,
-      subject: true,
-      threadId: true,
-    },
-    take: input.limit + 1,
-    where,
-  })
+  const folder = input.filter === 'spam' ? Prisma.sql`m.folder = 'spam'` : Prisma.sql`m.folder <> 'spam'`
+  const direction = input.filter === 'inbox' ? Prisma.sql`AND m.direction = 'inbound'`
+    : input.filter === 'sent' ? Prisma.sql`AND m.direction = 'outbound'` : Prisma.empty
+  const boundary = cursor ? Prisma.sql`AND (latest.occurred_at < ${cursor.createdAt}
+    OR (latest.occurred_at = ${cursor.createdAt} AND c.id::text < ${cursor.id}))` : Prisma.empty
+  const rows = await prisma.$queryRaw<ConversationRow[]>(Prisma.sql`
+    SELECT c.id, c.thread_id AS "threadId", latest.subject, latest.snippet,
+      latest.occurred_at AS "lastMessageAt", latest.occurred_at AS "createdAt",
+      latest.message_count::int AS "messageCount",
+      jsonb_build_array(latest.from_address) || latest.to_addresses || latest.cc_addresses AS participants
+    FROM email_conversations c
+    JOIN LATERAL (
+      SELECT m.subject, m.snippet, m.occurred_at, m.from_address, m.to_addresses, m.cc_addresses,
+        count(*) OVER () AS message_count
+      FROM email_messages m WHERE m.conversation_id = c.id AND m.deleted_at IS NULL AND ${folder} ${direction}
+      ORDER BY m.occurred_at DESC, m.id DESC LIMIT 1
+    ) latest ON true
+    WHERE c.mailbox_id = ${input.mailboxId}::uuid ${boundary}
+    ORDER BY latest.occurred_at DESC, c.id DESC LIMIT ${input.limit + 1}
+  `)
 
   const page = buildPage<ConversationRow & { createdAt: Date }>({
     hasCursor: Boolean(cursor),
     limit: input.limit,
-    rows: rows.map((row) => ({ ...row, messageCount: row._count.messages, createdAt: row.lastMessageAt })),
-    total: await prisma.emailConversation.count({ where: { ...where, lastMessageAt: undefined } }),
+    rows,
+    total: await prisma.emailConversation.count({ where }),
   })
 
   const conversationIds = page.data.map((row) => row.id)
-  const [snippets, bounced, pendingApprovals] = await Promise.all([
-    prisma.emailMessage.findMany({
-      distinct: ['conversationId'],
-      orderBy: { occurredAt: 'desc' },
-      select: { conversationId: true, snippet: true },
-      where: { ...messageWhere, conversationId: { in: conversationIds } },
-    }),
+  const [bounced, pendingApprovals] = await Promise.all([
     prisma.emailMessage.findMany({
       distinct: ['conversationId'],
       select: { conversationId: true },
@@ -118,9 +116,6 @@ export const listMailboxConversations = async (
     }),
   ])
 
-  const snippetByConversation = new Map(
-    snippets.map((row) => [row.conversationId, row.snippet]),
-  )
   const bouncedSet = new Set(bounced.map((row) => row.conversationId))
   const awaitingSet = new Set(
     pendingApprovals
@@ -135,8 +130,8 @@ export const listMailboxConversations = async (
       id: row.id,
       lastMessageAt: row.lastMessageAt.toISOString(),
       messageCount: row.messageCount,
-      participants: asStringList(row.participants),
-      snippet: snippetByConversation.get(row.id) ?? '',
+      participants: [...new Set(asStringList(row.participants))],
+      snippet: row.snippet,
       subject: row.subject,
       threadId: row.threadId,
     })),

@@ -633,7 +633,8 @@ when one changes, the same turn updates it, not this section.
   and the send gate are all structural.
   Read [`docs/emails.md`](docs/emails.md) for identities, sending consent and Spam,
   and [`docs/standards/agent-email.md`](docs/standards/agent-email.md)
-  before writing code here.
+  before writing code here. Focused server gates and the local headless inbox
+  journey are linked from [`docs/testing/agent-email-ui.md`](docs/testing/agent-email-ui.md).
 - **A connected mailbox is somebody else's store.** An agent working in a
   mailbox somebody connected over SMTP/IMAP reaches it only through two
   separate decisions — a per-`(connection, agent)` access row and, for a
