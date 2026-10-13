@@ -153,8 +153,10 @@ cancel and app shutdown close the loopback listener and expire pending state.
 Native bridges only operate on a validated, locally owned connection directory;
 no arbitrary path or URL supplied by hosted content is trusted.
 
-Disconnect first fences new requests and withdraws discovery, reconciles any
-in-flight refresh under the lifecycle lock, and revokes the latest renewable
+Disconnect first fences new requests, withdraws discovery and immediately aborts
+or fences active provider calls. Retain unknown usage unless a trustworthy
+terminal receipt arrives; a local abort does not prove remote generation stopped.
+Then reconcile any in-flight refresh under the lifecycle lock and revoke the latest renewable
 session through the discovery document's revocation endpoint. Bound transient
 retries, then clear all local access, refresh and ID tokens regardless of remote
 success. Retain only registration mapping and host identity. If revocation cannot
@@ -311,6 +313,9 @@ retirement. Use the existing incompatible-migration deployment seam:
 1. Register the immutable retirement migration in
    `api/prisma/deploy-incompatible-migrations.json`, with credential authority as
    the incompatibility reason. Serialize deployment and quiesce admission.
+   Before any retirement mutation, durably persist and enforce a compatibility
+   floor outside release files for automatic, manual and rollback promotion.
+   From this point, only verified builds with server Codex disabled may start.
 2. Disable automatic restart of the old generation, drain and stop every
    credential-capable API, embedded/dedicated worker and device/refresh poller.
    Extend `redeploy.sh`'s stop-proof to the actual runtime inventory, including
@@ -325,9 +330,8 @@ retirement. Use the existing incompatible-migration deployment seam:
    admission. Verify no active or pending server-Codex authority remains; retry
    durable cleanup failures without reviving grants. Already-admitted runs and
    continuations fail closed with a recorded reason, never Ledger fallback.
-5. Persist a deployment compatibility floor outside release files and enforce it
-   in automatic, manual and rollback promotion. Once retirement starts, allow
-   only compatible builds that categorically reject server Codex. Roll forward
+5. Verify the already-enforced compatibility floor before reopening admission.
+   Allow only compatible builds that categorically reject server Codex. Roll forward
    on failure or use a verified compatibility build; application rollback must
    not restore legacy credential state from a backup.
 
