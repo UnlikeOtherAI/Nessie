@@ -211,7 +211,7 @@ export const SyncReview = ({ viewer, team, runId, item, config }: Props) => {
         </p>
       ) : null}
       {item.errorCode || error ? <FormError>{t(syncFailureKey(error ?? item.errorCode))}</FormError> : null}
-      <FormActions>
+      <FormActions className="[&>div]:min-w-0 [&>div]:flex-wrap [&>div]:justify-end">
         <button
           className="admin-button admin-button-secondary"
           disabled={command.isPending}
