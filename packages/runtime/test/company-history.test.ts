@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { generateKeyPairSync, verify } from 'node:crypto'
 import type { PrismaClient } from '@prisma/client'
 import { productEntitlementMemberV1Fixture } from '@unlikeotherai/billing-statement-protocol'
 import {
@@ -95,5 +96,62 @@ test('expired, cross-company or internally inconsistent authority cannot unlock 
     { ...background(true), history_window_days: 14 }]) {
     const policy = await resolveCompanyHistoryPolicy(prisma(), 'local-company', transport(async () => response(value)))
     assert.equal(policy.kind, 'unavailable')
+  }
+})
+
+test('human assertions bind the exact endpoint, company, team, subject and epoch; receipts never cross subjects', async () => {
+  const keys = generateKeyPairSync('rsa', { modulusLength: 2048 })
+  const memberEnv = { ...env, NESSIE_API_PUBLIC_URL: 'https://product.example.test',
+    UOA_ENTITLEMENT_APP_KEY_NESSIE: 'uoa_app_synthetic_member_key_123456',
+    UOA_BILLING_ACTOR_PRIVATE_JWK_NESSIE: JSON.stringify({ ...keys.privateKey.export({ format: 'jwk' }), kid: 'test' }) }
+  const subject = { organizationId: 'synthetic-company', teamId: 'synthetic-team',
+    userId: 'synthetic-person', tokenVersion: 7 }
+  const claims: Array<Record<string, unknown>> = []
+  let manager = false
+  const client = createCommercialClient({ ...transport(async (url, init) => {
+    const headers = new Headers(init?.headers)
+    assert.equal(headers.get('X-UOA-App-Key'), memberEnv.UOA_ENTITLEMENT_APP_KEY_NESSIE)
+    const jwt = headers.get('X-UOA-Actor')!.split('.')
+    assert.ok(verify('RSA-SHA256', Buffer.from(`${jwt[0]}.${jwt[1]}`), keys.publicKey,
+      Buffer.from(jwt[2]!, 'base64url')))
+    const claim = JSON.parse(Buffer.from(jwt[1]!, 'base64url').toString()) as Record<string, unknown>
+    assert.equal(claim.aud, String(url))
+    assert.equal(claim.iss, memberEnv.NESSIE_API_PUBLIC_URL)
+    assert.equal(claim.organisation_id, subject.organizationId)
+    claims.push(claim)
+    return response({ ...(manager ? { ...background(true), viewer: 'manager' } : productEntitlementMemberV1Fixture),
+      subject: { team_id: claim.team_id, user_id: claim.sub } })
+  }), env: memberEnv })
+  assert.equal((await client.entitlement(subject.organizationId, subject)).viewer, 'member')
+  await client.entitlement(subject.organizationId, subject)
+  assert.equal(claims.length, 1)
+  manager = true
+  assert.equal((await client.entitlement(subject.organizationId, { ...subject, tokenVersion: 8 })).viewer, 'manager')
+  await client.entitlement(subject.organizationId, { ...subject, userId: 'second-person' })
+  await client.entitlement(subject.organizationId, { ...subject, teamId: 'second-team' })
+  assert.deepEqual(claims.map(claim => [claim.sub, claim.team_id, claim.tv]), [
+    ['synthetic-person', 'synthetic-team', 7], ['synthetic-person', 'synthetic-team', 8],
+    ['second-person', 'synthetic-team', 7], ['synthetic-person', 'second-team', 7],
+  ])
+  await assert.rejects(client.entitlement('other-company', subject))
+  assert.equal(claims.length, 4, 'Invalid subject binding is refused before transport.')
+})
+
+test('human receipt mismatch, background viewer, missing no-store and HTTP refusal never produce an entitlement', async () => {
+  const keys = generateKeyPairSync('rsa', { modulusLength: 2048 })
+  const subject = { organizationId: 'synthetic-company', teamId: 'synthetic-team',
+    userId: 'synthetic-person', tokenVersion: 1 }
+  const memberEnv = { ...env, UOA_ENTITLEMENT_APP_KEY_NESSIE: 'uoa_app_synthetic_member_key_123456',
+    UOA_BILLING_ACTOR_PRIVATE_JWK_NESSIE: JSON.stringify({ ...keys.privateKey.export({ format: 'jwk' }), kid: 'test' }) }
+  for (const rejected of [
+    response(background(true)), response({ ...productEntitlementMemberV1Fixture, subject: null }),
+    response({ ...productEntitlementMemberV1Fixture, subject: { team_id: 'wrong-team', user_id: subject.userId } }),
+    response({ ...productEntitlementMemberV1Fixture, subject: { team_id: subject.teamId, user_id: 'wrong-person' } }),
+    response({ ...productEntitlementMemberV1Fixture, valid_until: new Date(now).toISOString() }),
+    new Response(JSON.stringify(productEntitlementMemberV1Fixture)),
+    new Response('{}', { status: 403 }),
+  ]) {
+    const client = createCommercialClient({ ...transport(async () => rejected), env: memberEnv })
+    await assert.rejects(client.entitlement(subject.organizationId, subject))
   }
 })

@@ -28,7 +28,7 @@ export const useProductAccess = () => {
   const data = query.data
   const expired = data?.availability === 'available'
     && (!data.validUntil || Date.parse(data.validUntil) <= now)
-  return { ...query, data: data && (expired || query.isError) ? {
+  return { ...query, data: data && (expired || (query.isError && data.availability !== 'local')) ? {
     ...data, availability: 'unavailable' as const, validUntil: null, historyWindowDays: 14 as const,
     membership: 'unavailable' as const, uploads: 'unavailable' as const,
     storageCapacityBytes: null, storageUsedBytes: null,
