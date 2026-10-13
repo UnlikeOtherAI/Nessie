@@ -10,6 +10,7 @@ import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { MemoryRouter } from 'react-router-dom'
 
+import { MailApprovalForm } from '../src/components/features/channels/MailApprovalForm.js'
 import { AgentCardMessage } from '../src/components/features/channels/AgentCardMessage.js'
 import { agentCardKeys } from '../src/facades/agent-cards/keys.js'
 
@@ -62,7 +63,7 @@ const apiClient = {
 // real component draws for a given presenter, which is the only fact under
 // test here.
 const render = (card: AgentCardPresenter): string => {
-  const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+  const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: Infinity } } })
   queryClient.setQueryData(agentCardKeys.card(CARD_ID), card)
   return renderToStaticMarkup(
     createElement(
@@ -130,5 +131,22 @@ test('resolved email renders populated recipient arrays without empty Cc/Bcc row
     const doc = new JSDOM(`<body>${html}</body>`).window.document
     assert.deepEqual([...doc.querySelectorAll('dt')].map(node => node.textContent), populated ? ['Cc', 'Bcc'] : [])
     if (populated) assert.match(doc.body.textContent ?? '', /team@example.test/)
+  }
+})
+
+test('frozen Clients email form shares optional-recipient visibility', () => {
+  for (const populated of [false, true]) {
+    const html = renderToStaticMarkup(createElement(MailApprovalForm, {
+      draft: { approvalId: CARD_ID, mailboxAddress: 'support@example.test', to: ['customer@example.test'],
+        cc: populated ? ['team@example.test'] : [], bcc: populated ? ['audit@example.test'] : [],
+        subject: 'Proposal', text: 'Complete reply', status: 'pending', expiresAt: '2099-10-13T12:00:00Z',
+        externalDisclosureSources: [] }, loading: false, failed: false, pending: false, error: null,
+      onSend: () => undefined, onCancel: () => undefined,
+    }))
+    const doc = new JSDOM(`<body>${html}</body>`).window.document
+    assert.equal(doc.querySelectorAll('input[value="team@example.test"]').length, populated ? 1 : 0)
+    assert.equal(doc.querySelectorAll('input[value="audit@example.test"]').length, populated ? 1 : 0)
+    assert.equal([...doc.querySelectorAll('label')].filter(label => ['Cc', 'Bcc'].includes(label.textContent ?? '')).length,
+      populated ? 2 : 0)
   }
 })

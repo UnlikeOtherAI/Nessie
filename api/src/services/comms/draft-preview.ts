@@ -20,7 +20,7 @@ export class ClientsDraftPreviewError extends Error {
 /** A human reads exactly the frozen Clients call. Recipients and subject are
  * resolved from its current source stream, just as the final SMTP send does. */
 export const readClientsDraftPreview = async (
-  prisma: PrismaClient, actor: AuthorizedActionContext, approvalId: string,
+  prisma: PrismaClient, actor: AuthorizedActionContext, approvalId: string, expectedConversationId?: string,
 ) => {
   if (actor.actor.actorType !== 'user' || actor.actionContext.agentCredentialId) return null
   const approval = await prisma.approvalRequest.findFirst({ where: {
@@ -34,7 +34,7 @@ export const readClientsDraftPreview = async (
   const args = FrozenReplySchema.safeParse(original)
   if (!args.success || hashJsonValue(original) !== approval.argsHash) return null
   const token = decodeClientsReplyToken(args.data.replyToken)
-  if (!token) return null
+  if (!token || (expectedConversationId && token.c !== expectedConversationId)) return null
   const access = await loadCommsConversationAccess(prisma, actor, token.c)
   if (!access?.permissions.canNote) return null
   const stream = await prisma.commsStream.findFirst({ where: {
@@ -67,4 +67,17 @@ export const readClientsDraftPreview = async (
     text: args.data.text, externalDisclosureSources: Array.isArray(disclosure)
       ? disclosure.filter((entry): entry is string => typeof entry === 'string') : [],
     status: approval.status, expiresAt: approval.expiresAt.toISOString() })
+}
+
+/** The Inbox projects a pinned frozen proposal without exposing its activity channel. */
+export const readConversationClientsDraftPreview = async (
+  prisma: PrismaClient, actor: AuthorizedActionContext, conversationId: string,
+) => {
+  if (actor.actor.actorType !== 'user' || actor.actionContext.agentCredentialId) return null
+  const access = await loadCommsConversationAccess(prisma, actor, conversationId)
+  if (!access?.permissions.canNote || !access.conversation.agentThreadId) return null
+  const run = await prisma.run.findFirst({ where: {
+    threadId: access.conversation.agentThreadId, status: 'waiting_approval', waitKind: 'approval',
+  }, orderBy: { createdAt: 'desc' }, select: { waitRef: true } })
+  return run?.waitRef ? readClientsDraftPreview(prisma, actor, run.waitRef, conversationId) : null
 }

@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import type { EmailDraftPreview, PresentedAgentCardBlock } from '@nessie/schemas'
 import { AgentCardBlocks, type AgentCardFieldValue } from './AgentCardBlocks'
+import { visibleAgentCardMailFields } from './agent-card-mail-fields'
 import { ChatCardShell } from './ChatCardShell'
 import { FormError } from '../../shared/FormActions'
 
@@ -25,7 +26,7 @@ export const MailApprovalForm = ({ draft, loading, failed, pending, error, onSen
   return <ChatCardShell testId="clients-mail-approval-form" className="agent-card">
     <header className="agent-card-header"><h3 className="agent-card-title">{t('child.emailToSend')}</h3></header>
     <div className="agent-card-body">
-      {draft ? <AgentCardBlocks agentName="" blocks={blocks} disabled settled={false}
+      {draft ? <AgentCardBlocks agentName="" blocks={visibleAgentCardMailFields(blocks, 'mail', values)} disabled settled={false}
         values={values} ownAnswers={{}} secrets={{}} providedSecretKeys={[]} quickChoiceKey={null}
         onChoiceChange={() => undefined} onQuickAnswer={() => undefined} onValueChange={() => undefined}
         onSecretChange={() => undefined} /> : null}

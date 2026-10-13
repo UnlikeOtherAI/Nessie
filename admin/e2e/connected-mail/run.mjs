@@ -12,6 +12,7 @@ import { chromium } from 'playwright-core'
 
 import { iCloudProvider } from './providers.mjs'
 import { readStateFailure } from './read-state.mjs'
+import { clientsConversationReview } from './clients-review.mjs'
 import { mailBackJourneys } from './navigation-back.mjs'
 import { createMailFixtures } from './fixtures.mjs'
 import { agentCardMailDraft, agentCardMailCancel, clientsEmailApproval, agentCardMailSend, agentCardMailAddRecipients, chatDoorway, gmailPreviewDirectSend, gmailPreviewRevocation, narrowComposeDoorway } from './chat-draft-review.mjs'
@@ -480,6 +481,7 @@ const main = async () => {
     await agentCardMailAddRecipients({
       adminUrl, assert, browser, expectNoErrors, fixture: createMailFixtures(), newPage, shot,
     })
+    await clientsConversationReview({ adminUrl, assert, browser, shot })
     await phoneDoorway({ browser, fixture })
   } finally {
     await browser.close()
