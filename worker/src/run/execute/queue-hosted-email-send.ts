@@ -33,7 +33,11 @@ export const queueHostedEmailSend = async (prisma: PrismaClient, input: {
     payload: { emailMessageId: id, organizationId } })
   if (existing) {
     if (approval && !approval.consumed) throw new Error('The queued draft lacks a consumed approval.')
-    await enqueueQueueJob(prisma, job(existing.id))
+    const prepared = await prepareFrozenEmailAuthority(prisma, args)
+    await prisma.$transaction(async (tx) => {
+      await lockExternalEmailSources(tx, args, prepared)
+      await enqueueQueueJob(tx, job(existing.id))
+    })
     return existing
   }
   let prepared: Awaited<ReturnType<typeof prepareFrozenEmailAuthority>> | undefined
