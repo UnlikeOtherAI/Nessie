@@ -7,9 +7,11 @@ import {
   viewerSatisfiesBasis,
   commsActivityChannelWhere,
   resolveCommsActivityRoomAccess,
+  canReadAgentMailbox,
 } from '@nessie/runtime'
 import type { UoaSessionIdentity } from '@nessie/schemas'
 import { buildViewerThreadWhere } from '@nessie/team-admin'
+import { channelInTeamWhere } from '@nessie/db'
 import { canReadDashboardConversation } from '@nessie/dashboard'
 
 /**
@@ -58,6 +60,9 @@ export const findThreadForUser = async (
       OR: [buildViewerThreadWhere(userId, organizationId, teamId),
         { channel: commsActivityChannelWhere({ organizationId, teamId }) }, {
         channel: { dashboardId: { not: null }, organizationId, deletedAt: null },
+      }, {
+        channel: { organizationId, deletedAt: null, ...channelInTeamWhere(teamId),
+          systemChannelType: 'agent_email', agentMailbox: { isNot: null } },
       }],
     },
     include: {
@@ -69,13 +74,18 @@ export const findThreadForUser = async (
           type: true,
           visibility: true,
           systemChannelType: true,
+          agentMailbox: { select: { id: true } },
         },
       },
+      emailConversation: { select: { mailboxId: true } },
     },
   })
   if (thread?.channel.systemChannelType === 'client_channel' && !(await resolveCommsActivityRoomAccess(prisma, {
     channelId: thread.channel.id, organizationId, teamId, userId, uoaIdentity,
   }))) return null
+  const mailboxId = thread?.emailConversation?.mailboxId
+    ?? (thread?.channel.systemChannelType === 'agent_email' ? thread.channel.agentMailbox?.id : null)
+  if (mailboxId && !await canReadAgentMailbox(prisma, { mailboxId, organizationId, teamId, userId })) return null
   if (thread?.channel.dashboardId && !(await canReadDashboardConversation(prisma, {
     dashboardId: thread.channel.dashboardId, userId, organizationId, teamId,
   }))) return null
@@ -175,6 +185,7 @@ export const markThreadRead = async (
       || candidates.some((message) => message.basisScopes.length > 0)
     const viewer = disclosureMayApply
       ? await resolveDisclosureViewer(prisma, input.organizationId, input.userId, {
+        requiredScopes: [root, ...candidates].flatMap((message) => message.basisScopes),
         teamId: input.teamId ?? null,
         uoaIdentity: input.uoaIdentity,
       })

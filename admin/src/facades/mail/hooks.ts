@@ -22,6 +22,7 @@ import { useEventStream } from '../realtime/event-stream'
 import { gmailKeys } from '../gmail/keys'
 import type { GmailDraftActionStatus } from '../gmail/hooks'
 import { connectedMailKeys } from './keys'
+import { mailReadRetryDelay, retryMailRead } from './mail-retry'
 import i18n from '../../i18n/i18n'
 
 export type ConnectedMailPage<T> = {
@@ -71,6 +72,7 @@ export const useConnectedMailThreads = (
     void cache.invalidateQueries({ queryKey: connectedMailKeys.all })
   } })
   return useQuery<ConnectedMailPage<ConnectedMailThreadSummary>>({
+    retry: retryMailRead, retryDelay: mailReadRetryDelay,
     enabled: Boolean(address),
     queryKey: connectedMailKeys.threads(address ?? { accountId: '', source: 'gmail' }, input),
     queryFn: async () => {
@@ -94,6 +96,7 @@ export const useConnectedMailConversation = (
 ) => {
   const apiClient = useApiClient()
   return useQuery<ConnectedMailConversation>({
+    retry: retryMailRead, retryDelay: mailReadRetryDelay,
     enabled: Boolean(address && threadId && enabled),
     queryKey: connectedMailKeys.conversation(address ?? { accountId: '', source: 'gmail' }, threadId),
     queryFn: () => fetchConnectedMailConversation(apiClient, address, threadId),

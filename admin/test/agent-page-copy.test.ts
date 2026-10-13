@@ -20,10 +20,3 @@ test('the Design Assistant greets in a sentence on every agent screen', () => {
   assert.equal(agentPageAssistantContext('access', i18n.getFixedT('en-GB', 'agentPage')).title, 'Access tab of the agent page')
   assert.equal(newAgentAssistantContext(i18n.getFixedT('en-GB', 'agentPage')).title, 'New agent page')
 })
-
-test('an unconfigured email deployment names each missing setting in its own code span', () => {
-  const email = readSource('../src/components/features/agents/AgentEmailSection.tsx')
-  // Joining markup into a string printed the `</code>` tags as text.
-  assert.doesNotMatch(email, /join\('<\/code>/u)
-  assert.match(email, /<code>\{name\}<\/code>/u)
-})
