@@ -98,6 +98,7 @@ export type ResolvedRecipients = {
   subject: string
   conversationId: string | null
   isReply: boolean
+  source?: { id: string; subject: string; textBody: string; processingVersion: number }
 }
 
 const asAddressList = (value: unknown): string[] => {
@@ -117,7 +118,7 @@ const asAddressList = (value: unknown): string[] => {
  * own address is always removed — replying to yourself is a loop.
  */
 export const resolveOutboundRecipients = async (
-  context: BuiltinToolRuntimeContext,
+  context: Pick<BuiltinToolRuntimeContext, 'prisma' | 'runContext'>,
   mailbox: RunMailbox,
   args: Record<string, unknown>,
   /** Server-pinned admitted receipt, never a model argument. */
@@ -158,6 +159,10 @@ export const resolveOutboundRecipients = async (
   const newest = await context.prisma.emailMessage.findFirst({
     orderBy: { occurredAt: 'desc' },
     select: {
+      id: true,
+      subject: true,
+      textBody: true,
+      processingVersion: true,
       ccAddresses: true,
       fromAddress: true,
       replyToAddress: true,
@@ -189,6 +194,7 @@ export const resolveOutboundRecipients = async (
     cc,
     conversationId: conversation.id,
     isReply: true,
+    source: newest,
     subject: subjectArg || replySubject(conversation.subject),
     to: [primary],
   }
