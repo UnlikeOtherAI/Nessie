@@ -24,7 +24,13 @@ export const runEmailAccountActionsTool = async (
   }, select: { id: true } })
   const settingsUrl = `${shared && isAdminRole(member.role)
     ? '/admin/email-addresses' : '/settings/accounts'}/${kind}:${id}`
+  const endpoint = shared ? await context.prisma.commsEndpoint.findFirst({ where: {
+    mailboxConnectionId: id, organizationId: member.organizationId, teamId: member.teamId, provider: 'email',
+  }, select: { id: true } }) : null
+  const clients = endpoint ? { enrolled: true, endpointId: endpoint.id,
+    settingsUrl: `/comms/accounts/${endpoint.id}`, helperAccessTool: 'email_account_clients_access',
+    replyTool: 'clients_reply', ordinaryMailboxSendAllowed: false } : { enrolled: false }
   return { toolName: write ? 'email_account_actions_set' : 'email_account_actions_read',
     inputSummary: `accountKind=${String(args.accountKind)} accountId=${id}`,
-    outputPreview: JSON.stringify({ ...result, settingsUrl }) }
+    outputPreview: JSON.stringify({ ...result, settingsUrl, clients }) }
 }
