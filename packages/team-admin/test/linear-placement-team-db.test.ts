@@ -20,11 +20,17 @@ dbTest('source placement uses canonical ordinary team ownership among legacy and
   } })
   await s.prisma.project.update({ where: { id: s.project.id }, data: { teamId: null } })
   assert.equal(await projectOwningTeamId(s.prisma, s.project.id), s.team.id)
+  const aggregateProject = await s.prisma.project.create({ data: {
+    organizationId: s.org.id, teamId: s.team.id, name: 'Canonical team aggregate',
+  } })
+  await s.prisma.projectMember.create({ data: { projectId: aggregateProject.id, userId: s.user.id } })
+  await s.prisma.board.update({ where: { id: s.all.id }, data: { projectId: aggregateProject.id } })
   await s.mutate(s.config)
   const placements = await s.prisma.taskBoardPlacement.findMany({
     where: { taskId: s.task.id }, orderBy: { boardId: 'asc' },
   })
   assert.equal(placements.length, 2, 'canonical home and All remain writable with multiple legacy teams')
+  assert.equal((await s.prisma.task.findUniqueOrThrow({ where: { id: s.task.id } })).projectId, s.project.id)
 
   const foreignProject = await s.prisma.project.create({ data: {
     organizationId: s.org.id, teamId: hidden.id, name: 'Another owning team',
