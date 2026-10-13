@@ -243,7 +243,10 @@ export type LocalInferenceResult = z.infer<typeof LocalInferenceResultSchema>
 
 /** A host claims one attempt per request, under the poll token its local
  * coordinator reserved; the token is what makes a lost answer replayable. */
-export const LocalInferenceAttemptPollSchema = z.object({ requestId: z.string().uuid() }).strict()
+export const LocalInferenceAttemptPollSchema = z.object({
+  requestId: z.string().uuid(), inferenceSource: ExecutorInferenceSourceSchema.optional(),
+}).strict()
+export type LocalInferenceAttemptPoll = z.infer<typeof LocalInferenceAttemptPollSchema>
 
 /** Sent once as a host starts the model: it marks the attempt accepted and
  * answers its state. Cancel and fence afterwards are pushed as `control`. */
