@@ -105,7 +105,7 @@ test('Contacts has a separately actionable plus, including while the section is 
 test('Inbox holds the three views, teams and accounts', () => {
   const held = items(build(), 'inbox')
   const said = (item: SidebarMenuItem) =>
-    item.kind === 'heading' ? `— ${item.label}` : item.kind === 'row' && item.label
+    item.kind === 'heading' ? `— ${item.label}` : (item.kind === 'row' || item.kind === 'fold') && item.label
   assert.deepEqual(held.map(said), [
     'All',
     'Mine',
@@ -113,9 +113,7 @@ test('Inbox holds the three views, teams and accounts', () => {
     '— Teams',
     'Product',
     'Billing',
-    '— Accounts',
-    'Support',
-    'Sales line',
+    'Accounts',
   ])
   assert.deepEqual(
     rowsOf(held).map((row) => row.to),
@@ -278,9 +276,9 @@ const INBOX_STAGES = {
 test('the Inbox lists the team’s lifecycle stages as queues under its accounts', () => {
   const held = items(build({ inboxStages: INBOX_STAGES }), 'inbox')
   const said = (item: SidebarMenuItem) =>
-    item.kind === 'heading' ? `— ${item.label}` : item.kind === 'row' && item.label
+    item.kind === 'heading' ? `— ${item.label}` : (item.kind === 'row' || item.kind === 'fold') && item.label
   assert.deepEqual(held.map(said).slice(6), [
-    '— Accounts', 'Support', 'Sales line', '— Lifecycle', 'Lead', 'Customer', 'New trial',
+    'Accounts', 'Lifecycle',
   ], 'the stage queues close the Inbox section; Mailboxes is a section of its own')
   const stages = rowsOf(held).filter((row) => row.id.startsWith('inbox-stage:'))
   assert.deepEqual(stages.map((row) => [row.to, row.count]), [
@@ -359,4 +357,18 @@ test('Businesses is a section like Contacts: every business, then their location
   }
   assert.deepEqual(at('/comms/businesses'), [['All', '/comms/businesses', 'current'], ['Locations', '/comms/locations', undefined]])
   assert.deepEqual(at('/comms/locations'), [['All', '/comms/businesses', undefined], ['Locations', '/comms/locations', 'current']])
+})
+
+test('Accounts and Inbox Lifecycle use independent small folds and actionable news badges', () => {
+  const held = items(build({ inboxStages: INBOX_STAGES, accountAttention: { support: 3, sales: 0 } }), 'inbox')
+  const folds = held.filter((item) => item.kind === 'fold')
+  assert.deepEqual(folds.map((item) => [item.id, item.label, item.startsOpen, item.indentChildren]), [
+    ['inbox-accounts', 'Accounts', true, true], ['inbox-lifecycle', 'Lifecycle', true, true],
+  ])
+  const accounts = rowsOf(held).filter((row) => row.id.startsWith('account:'))
+  assert.deepEqual(accounts.map((row) => row.badge), [
+    { count: 3, label: 'New conversations needing attention: 3' }, undefined,
+  ])
+  assert.equal(accounts[0]?.to, '/comms/inbox?view=all&endpoint=support')
+  assert.ok(!accounts.some((row) => row.count), 'news is independent of the ordinary queue count')
 })

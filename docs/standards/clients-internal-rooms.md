@@ -40,3 +40,11 @@ The immutable migration manifest requires draining old API/worker replicas befor
 applying the ownership CHECK, then starting the release whose room writer uses
 `projectId: null`. Nullable-column compatibility alone is insufficient: an old
 writer would otherwise violate the new CHECK.
+
+Focused verification uses `DATABASE_URL=… pnpm exec turbo run test:clients-ownership
+--filter=@nessie/api --filter=@nessie/admin --concurrency=1`. The database gate
+covers current team and revoked access, stale membership/favorites, per-viewer
+inbound news, foreign thread refusal and an isolated upgrade preserving room,
+thread, run and approval references. The local headless `test:e2e:clients-menu`
+journey covers the small independent folds and visible news at desktop/phone
+widths; browser work stays outside CI.

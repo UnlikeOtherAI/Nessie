@@ -5,10 +5,11 @@ import { useTeamContentContext } from '../../../providers/useTeamContentContext'
 import { isCurrentTeamContent, scopedContentStorageKey } from '../../../lib/team-content-context'
 import { useCookieBackedSidebarSections } from '../useCookieBackedSidebarSections'
 import {
-  ACCOUNTS_EXPANSION_ID, INBOX_LIFECYCLE_EXPANSION_ID, BUSINESSES_EXPANSION_ID, CONTACTS_EXPANSION_ID, INBOX_EXPANSION_ID, LIFECYCLE_EXPANSION_ID, MAILBOXES_EXPANSION_ID,
+  ACCOUNTS_EXPANSION_ID, INBOX_LIFECYCLE_EXPANSION_ID, BUSINESSES_EXPANSION_ID,
+  CONTACTS_EXPANSION_ID, INBOX_EXPANSION_ID, LIFECYCLE_EXPANSION_ID, MAILBOXES_EXPANSION_ID,
 } from './buildClientsMenuModel'
 
-const IDS = [
+const IDS: readonly string[] = [
   ACCOUNTS_EXPANSION_ID, INBOX_LIFECYCLE_EXPANSION_ID,
   INBOX_EXPANSION_ID, CONTACTS_EXPANSION_ID, LIFECYCLE_EXPANSION_ID, BUSINESSES_EXPANSION_ID, MAILBOXES_EXPANSION_ID,
 ] as const
