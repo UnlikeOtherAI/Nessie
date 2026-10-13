@@ -93,7 +93,11 @@ test('definitive refusals, rate limits and redirects never replay the credential
     assert.equal(result.response.status, status)
     assert.equal(result.payload, undefined)
     assert.equal(calls, 1)
-    assert.deepEqual(await result.response.json(), { error: 'fixture-refusal' })
+    // safeFetch cancels redirect bodies when refusing a Location; ordinary
+    // error bodies remain available to the caller's definitive-error parser.
+    if (status >= 400) {
+      assert.deepEqual(await result.response.json(), { error: 'fixture-refusal' })
+    }
   }
 })
 
