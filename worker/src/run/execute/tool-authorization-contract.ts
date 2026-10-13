@@ -13,7 +13,8 @@ export type ToolAuthorizationDecision =
   | {
       decision: 'allow'
       executionArgs?: Record<string, unknown>
-      gmailDraftSendApproved?: true
+      hostedEmailSend?: import('./hosted-email-send.js').HostedEmailSendCapability
+  gmailDraftSendApproved?: true
       ticketPublicationReceipt?: TicketPublicationReceipt
       gmailDraftSendStandingAuthorized?: true
       disclosureShareAuthorized?: true

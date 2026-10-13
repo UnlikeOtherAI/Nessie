@@ -16,7 +16,7 @@ export const readStateFailure = async ({
           await page.locator('#mailbox-thread-thread-1').getByText('Unread', { exact: true }).waitFor()
         }
         assert(fixture.calls.filter((call) => call.method === 'POST' && call.pathname.endsWith('/read')).length === 1,
-          'a failed human read must not repeatedly issue mark-read writes')
+          'a permanent human read failure must not retry')
         await shot(page, `${width}-${source}-failed-read`)
         if (width === 1280) {
           fixture.failRead(false)

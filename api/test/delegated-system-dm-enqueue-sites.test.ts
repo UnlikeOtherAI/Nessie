@@ -47,7 +47,9 @@ const ENQUEUE_RUN_EXECUTION_SITES: Record<string, 'stamps' | 'inherits' | 'unatt
   'packages/db/src/thread-serialization.ts': 'inherits',
   'packages/team-admin/src/agent-todo-run.ts': 'unattended',
   'packages/team-admin/src/global-agent-brief.ts': 'stamps',
-  'worker/src/control/agent-email/inbound.ts': 'unattended',
+  // Jev-admitted mail remains noninteractive automation. Its scoped mailbox
+  // authorizer/principal is retained; the external sender never becomes a requester.
+  'worker/src/control/agent-email/admitted-wake.ts': 'unattended',
   'worker/src/control/mailbox.ts': 'unattended',
   // The one run-start: a trigger fire and a board watcher's wake both reach
   // the queue through it. Both are automation — the kickoff is a `system`
