@@ -16,6 +16,7 @@ import {
 import { mailPath } from '../../../facades/mail/hooks'
 import type { CommsConversationCounts } from '../../../facades/comms/overview'
 import type { CommsTeam } from '../../../facades/comms/teams'
+import { compareClientsNames, mailboxOrderId, orderMailboxes } from './mailbox-order'
 import {
   commsContactsPath,
   commsMenuSection,
@@ -94,6 +95,8 @@ export type ClientsMenuInput = {
   inboxStages?: ClientsMenuInboxStages | null
   /** Mailboxes connected as the reader; absent until the read lands. */
   mailboxes?: readonly ClientsMenuMailbox[] | undefined
+  mailboxOrder?: readonly string[]
+  onReorderMailboxes?: (ids: string[]) => void
   onConnectMailbox: () => void
   onCreateContact: () => void
   pathname: string
@@ -118,6 +121,8 @@ export const buildClientsMenuModel = ({
   inboxStages,
   lifecycle,
   mailboxes,
+  mailboxOrder,
+  onReorderMailboxes,
   onConnectMailbox,
   onCreateContact,
   pathname,
@@ -188,7 +193,7 @@ export const buildClientsMenuModel = ({
     ...(teams.length > 1
       ? [
           { id: 'teams', kind: 'heading' as const, label: t.comms('navigation.teams') },
-          ...teams.map((team) =>
+          ...[...teams].sort((a, b) => compareClientsNames(a.name, b.name) || a.id.localeCompare(b.id)).map((team) =>
             queue(
               `team:${team.id}`,
               team.name,
@@ -202,7 +207,7 @@ export const buildClientsMenuModel = ({
     ...(accounts.length > 0
       ? [
           { id: 'accounts', kind: 'heading' as const, label: t.comms('navigation.accounts') },
-          ...accounts.map((account) =>
+          ...[...accounts].sort((a, b) => compareClientsNames(a.label, b.label) || a.id.localeCompare(b.id)).map((account) =>
             queue(
               `account:${account.id}`,
               account.label,
@@ -226,10 +231,10 @@ export const buildClientsMenuModel = ({
   // Each mailbox is its own door, marked with its service. One that cannot be
   // read stays listed with the reason, so the way to fix it is not hidden.
   // All opens them side by side, with their states and Connect a mailbox.
-  const mailboxRows: SidebarMenuItem[] = (mailboxes ?? []).map((mailbox) => {
+  const mailboxRows: SidebarMenuRow[] = orderMailboxes(mailboxes ?? [], mailboxOrder).map((mailbox) => {
     const to = mailPath({ accountId: mailbox.id, source: mailbox.source })
     return {
-      id: `mailbox:${mailbox.source}:${mailbox.id}`,
+      id: mailboxOrderId(mailbox),
       kind: 'row',
       label: mailbox.label,
       leading: <MailProviderMark address={mailbox.address} labelled source={mailbox.source} />,
@@ -384,6 +389,15 @@ export const buildClientsMenuModel = ({
           },
           id: 'mailboxes',
           items: {
+            reorder: onReorderMailboxes && mailboxRows.length > 1 ? {
+              ids: mailboxRows.map((row) => row.id),
+              onReorder: onReorderMailboxes,
+              handleLabel: (label: string) => t.comms('menu.reorderMailbox', { label }),
+              instructions: t.comms('menu.reorderInstructions'),
+              announcement: (label: string, position: number, count: number) =>
+                t.comms('menu.reorderPosition', { label, position, total: count }),
+              cancelled: (label: string) => t.comms('menu.reorderCancelled', { label }),
+            } : undefined,
             items: [
               page('mailboxes:all', t.comms('navigation.mailboxesAll'), 'mailboxes', '/mail', pathname === '/mail'),
               ...mailboxRows,

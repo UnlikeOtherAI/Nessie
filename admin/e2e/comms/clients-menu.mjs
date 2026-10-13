@@ -7,6 +7,7 @@ import { chromium } from 'playwright-core'
 import { adminUrl, startAdmin, warmAdmin } from '../connected-mail/servers.mjs'
 import { createCommsPage } from './browser-context.mjs'
 import { createCommsFixtures } from './fixtures.mjs'
+import { verifyMailboxOrder } from './mailbox-order.mjs'
 
 const shots = process.env.COMMS_SHOTS_DIR || join(homedir(), '.nessie', 'testing', 'clients-menu', 'screenshots')
 const assert = (value, message) => { if (!value) throw new Error(message) }
@@ -87,7 +88,7 @@ try {
         rows.map((row) => row.dataset.menuLabel))
       // The reader's own mailboxes are the last section — All, then one row
       // each — after Businesses' All and Locations.
-      const mailboxes = ['All', 'Alex work', 'Operations inbox', 'Finance inbox']
+      const mailboxes = ['All', 'Alex work', 'Finance inbox', 'Operations inbox']
       assert(order.at(-5) === 'Locations' && order.at(-6) === 'All', 'Locations is not the last row under Businesses')
       assert(JSON.stringify(order.slice(-4)) === JSON.stringify(mailboxes),
         `Mailboxes does not list the reader's mailboxes last: ${JSON.stringify(order)}`)
@@ -100,6 +101,7 @@ try {
       await connect.waitFor()
       await page.keyboard.press('Escape')
       await connect.waitFor({ state: 'detached' })
+      await verifyMailboxOrder({ context, page, menu, shots, width })
       for (const name of ['Channels', 'Saved replies', 'Customer records']) {
         assert(await menu.getByRole('link', { name, exact: true }).count() === 0, `${name} still appears in Clients`)
       }
