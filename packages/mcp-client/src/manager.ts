@@ -109,6 +109,11 @@ export class McpClientManager {
     return this.requireConnection(id).listPrompts(opts)
   }
 
+  /** All resource-template metadata pages, bounded independently from ordinary count discovery. */
+  async listResourceTemplates(id: McpConnectionId, opts?: CallOptions): Promise<unknown[]> {
+    return this.requireConnection(id).listResourceTemplates(opts)
+  }
+
   /** Force a fresh `tools/list` round-trip, bypassing the discovery cache. */
   async refresh(
     id: McpConnectionId,

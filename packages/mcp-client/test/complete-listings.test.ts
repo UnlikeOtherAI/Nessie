@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import type { Client } from '@modelcontextprotocol/sdk/client/index.js'
-import { completeMcpMetadata } from '../src/listings.js'
+import { boundedResourceTemplates, completeMcpMetadata } from '../src/listings.js'
 
 const tool = (name: string) => ({ name, description: `${name} instructions`, inputSchema: { type: 'object' } })
 const fixture = (overrides: Record<string, unknown> = {}) => {
@@ -68,4 +68,18 @@ test('unadvertised resource and prompt collections never trigger unsupported req
   const result = await completeMcpMetadata(client, request)
   assert.equal(result.complete, true)
   assert.deepEqual(calls, [['tools', undefined], ['tools', 'second']])
+})
+
+test('ordinary template refresh follows every bounded page without fetching other metadata or private content', async () => {
+  const pages: unknown[] = []
+  const { client, calls } = fixture({ listResourceTemplates: async (input?: { cursor: string }) => {
+    pages.push(input?.cursor)
+    return input?.cursor ? { resourceTemplates: [{ uriTemplate: 'https://example.test/{second}',
+      description: 'Second instructions' }] } : { resourceTemplates: [{ uriTemplate: 'https://example.test/{first}',
+      description: 'First instructions' }], nextCursor: 'second' }
+  } })
+  assert.equal((await boundedResourceTemplates(client, request)).length, 2)
+  assert.deepEqual(pages, [undefined, 'second'])
+  assert.deepEqual(calls, [], 'tools, resources and prompts are outside this ordinary template refresh')
+  await assert.rejects(boundedResourceTemplates(client, request, { maxPages: 1 }), /budget/)
 })

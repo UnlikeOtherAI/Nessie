@@ -7,7 +7,7 @@ import {
 } from '@modelcontextprotocol/sdk/types.js'
 import { Backoff, sleep } from './backoff.js'
 import { DiscoveryCache, normaliseTools } from './discovery.js'
-import { collectionPage, completeMcpMetadata } from './listings.js'
+import { boundedResourceTemplates, collectionPage, completeMcpMetadata } from './listings.js'
 import {
   McpNotConnectedError,
   McpTimeoutError,
@@ -182,9 +182,7 @@ export class McpConnection {
    * Uncached on purpose: these are read once per capability discovery, so a
    * cache would only ever serve a stale count.
    */
-  async listResources(
-    opts: { timeoutMs?: number; abort?: AbortSignal } = {},
-  ): Promise<unknown[]> {
+  async listResources(opts: CallOptions = {}): Promise<unknown[]> {
     return collectionPage(await this.sendRequest(
       'resources/list',
       (client, signal, timeout) => client.listResources(undefined, { signal, timeout }),
@@ -193,14 +191,18 @@ export class McpConnection {
   }
 
   /** `prompts/list`, one page. See `listResources`. */
-  async listPrompts(
-    opts: { timeoutMs?: number; abort?: AbortSignal } = {},
-  ): Promise<unknown[]> {
+  async listPrompts(opts: CallOptions = {}): Promise<unknown[]> {
     return collectionPage(await this.sendRequest(
       'prompts/list',
       (client, signal, timeout) => client.listPrompts(undefined, { signal, timeout }),
       { ...opts, timeoutMs: opts.timeoutMs ?? DEFAULT_LIST_TIMEOUT_MS },
     ), 'prompts', 'prompts/list')
+  }
+
+  /** All resource-template metadata pages, never resource contents. */
+  async listResourceTemplates(opts: CallOptions = {}): Promise<unknown[]> {
+    return boundedResourceTemplates(this.requireClient(), (operation, send, timeout) =>
+      this.withTimeoutAndAbort((signal) => send(signal, timeout), timeout, opts.abort, operation), opts)
   }
 
   /** Explicit bounded whole-list metadata discovery, for exact content review only. */

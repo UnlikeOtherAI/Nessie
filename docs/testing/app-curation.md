@@ -16,6 +16,9 @@ The client gate exercises all-page metadata discovery, repeated cursors,
 duplicate identifiers, inconsistent counts, missing templates and bounded
 page/entry/byte/deadline failures. Normal account discovery keeps its existing
 single-page semantics; the complete metadata path is explicit and privileged.
+An existing reviewed resource-template collection also receives a bounded,
+metadata-only refresh. A same-count template instruction change revokes old
+evidence; account metadata is compared transiently and never copied globally.
 
 Run `pnpm --filter @nessie/admin test:e2e:app-curation` locally and headless.
 Use this worktree's `NESSIE_API_PORT` and `NESSIE_ADMIN_PORT`; the harness starts

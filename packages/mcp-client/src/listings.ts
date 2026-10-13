@@ -10,7 +10,9 @@ export const collectionPage = (raw: Record<string, unknown>, key: string, operat
 
 type Request = (operation: string, send: (signal: AbortSignal, timeout: number) => Promise<Record<string, unknown>>,
   timeout: number) => Promise<Record<string, unknown>>
-type Options = { timeoutMs?: number; maxPages?: number; maxEntries?: number; maxBytes?: number }
+type Options = {
+  timeoutMs?: number; maxPages?: number; maxEntries?: number; maxBytes?: number; resourceTemplatesOnly?: boolean
+}
 
 /** One deadline and finite evidence budget cover every page and every advertised collection. */
 export const completeMcpMetadata = async (client: Client, request: Request,
@@ -63,7 +65,7 @@ export const completeMcpMetadata = async (client: Client, request: Request,
   try {
     const advertised = client.getServerCapabilities()
     if (!advertised) throw new McpProtocolError('Server advertisement is unavailable')
-    if (advertised.tools !== undefined) {
+    if (!options.resourceTemplatesOnly && advertised.tools !== undefined) {
       const tools = await read('tools/list', 'tools', (cursor, signal, timeout) =>
         client.listTools(cursor ? { cursor } : undefined, { signal, timeout }), 'name')
       if (tools.some((tool) => !(tool as Record<string, unknown>).inputSchema)) {
@@ -72,14 +74,22 @@ export const completeMcpMetadata = async (client: Client, request: Request,
       result.tools = normaliseTools({ tools: tools as Record<string, unknown>[] })
     }
     if (advertised.resources !== undefined) {
-      result.resources = await read('resources/list', 'resources', (cursor, signal, timeout) =>
-        client.listResources(cursor ? { cursor } : undefined, { signal, timeout }), 'uri')
+      if (!options.resourceTemplatesOnly) result.resources = await read('resources/list', 'resources',
+        (cursor, signal, timeout) => client.listResources(cursor ? { cursor } : undefined, { signal, timeout }), 'uri')
       result.resourceTemplates = await read('resources/templates/list', 'resourceTemplates', (cursor, signal, timeout) =>
         client.listResourceTemplates(cursor ? { cursor } : undefined, { signal, timeout }), 'uriTemplate')
     }
-    if (advertised.prompts !== undefined) result.prompts = await read('prompts/list', 'prompts',
+    if (!options.resourceTemplatesOnly && advertised.prompts !== undefined) result.prompts = await read('prompts/list', 'prompts',
       (cursor, signal, timeout) => client.listPrompts(cursor ? { cursor } : undefined, { signal, timeout }), 'name')
     result.complete = true
   } catch (error) { result.error = error instanceof Error ? error.message : String(error) }
   return result
+}
+
+/** Account refreshes read only template metadata, with the same complete-list budgets as public review. */
+export const boundedResourceTemplates = async (client: Client, request: Request,
+  options: Options = {}): Promise<unknown[]> => {
+  const result = await completeMcpMetadata(client, request, { ...options, resourceTemplatesOnly: true })
+  if (!result.complete) throw new McpProtocolError(result.error ?? 'Resource templates are unavailable')
+  return result.resourceTemplates
 }
