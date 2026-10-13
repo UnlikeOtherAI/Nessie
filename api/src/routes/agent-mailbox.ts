@@ -51,7 +51,9 @@ export const registerAgentMailboxRoutes = (
     if (existing) return reply.send(createApiResponse({ available: true, canManage: existing.canManage,
       proposedAddress: existing.address }))
     const localPart = (request.query as { localPart?: string }).localPart
-    const proposal = await proposeAgentMailbox(prisma, { ...input, baseDomain: state.config.domain, localPart }, addressDeps)
+    const proposal = await proposeAgentMailbox(prisma, {
+      ...input, baseDomain: state.config.domain, localPart,
+    }, addressDeps)
     return reply.send(createApiResponse({ available: Boolean(proposal && 'domain' in proposal),
       canManage: authority.canManage, proposedAddress: proposal?.proposedAddress ?? null,
       ...('reason' in (proposal ?? {}) ? { reason: proposal!.reason } : {}) }))
