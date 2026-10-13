@@ -1,6 +1,8 @@
 import { randomUUID } from 'node:crypto'
 import { Prisma, type PrismaClient } from '@prisma/client'
-import { COMPANY_CONTENT_TABLES, type CompanyContentTable } from './company-content-inventory.js'
+import {
+  COMPANY_CONTENT_MEASURE_VERSION, COMPANY_CONTENT_TABLES, type CompanyContentTable,
+} from './company-content-inventory.js'
 
 const identifier = (value: string): string => {
   if (!/^[a-z][a-z0-9_]*$/.test(value)) throw new Error('INVALID_CONTENT_INVENTORY_IDENTIFIER')
@@ -41,7 +43,8 @@ export const measureDueCompanyStorage = async (
   const claimed = await prisma.$queryRaw<Array<{ organization_id: string }>>`
     WITH due AS (
       SELECT organization_id FROM organization_storage_usage
-      WHERE (database_measured_at IS NULL OR database_measured_at <= NOW() - INTERVAL '1 day')
+      WHERE (database_measure_version IS DISTINCT FROM ${COMPANY_CONTENT_MEASURE_VERSION}
+        OR database_measured_at IS NULL OR database_measured_at <= NOW() - INTERVAL '1 day')
         AND (measurement_lease_until IS NULL OR measurement_lease_until <= NOW())
       ORDER BY database_measured_at NULLS FIRST, organization_id
       FOR UPDATE SKIP LOCKED LIMIT ${limit}
@@ -62,6 +65,7 @@ export const measureDueCompanyStorage = async (
     // Update outside the long read snapshot: upload counters are never locked by a scan.
     const changed = await prisma.$executeRaw`UPDATE organization_storage_usage SET
       database_bytes = ${snapshot.bytes}, database_measured_at = ${snapshot.measuredAt},
+      database_measure_version = ${COMPANY_CONTENT_MEASURE_VERSION},
       measurement_token = NULL, measurement_lease_until = NULL,
       revision = revision + 1, updated_at = NOW()
       WHERE organization_id = ${row.organization_id}::uuid AND measurement_token = ${token}::uuid

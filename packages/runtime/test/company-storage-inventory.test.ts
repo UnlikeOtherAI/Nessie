@@ -45,3 +45,10 @@ test('measurement binds every company predicate and counts binary bytes outside 
   assert.ok(query.text.includes("to_jsonb(c) - 'screenshot'"))
   assert.ok(!query.text.includes('deleted_at IS NULL'), 'Hidden and retained deleted content still counts.')
 })
+
+test('saved settings, conversation outcomes, versions and generated results are customer content', () => {
+  const required = ['UserStatusRule', 'ScopedSetting', 'CommsConversation', 'ProductIntegrationRun',
+    'KnowledgePageVersion', 'RunDocumentChunk', 'TaskSetItemRevision', 'CommsMetaComment', 'ToolCall',
+    'RunWorkerContext', 'AgentBrowserTab', 'ExecutorCommand', 'InferenceRoutingProfileRevision']
+  for (const model of required) assert.ok(COMPANY_CONTENT_TABLES.some(entry => entry.model === model), model)
+})

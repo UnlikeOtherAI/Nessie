@@ -1738,6 +1738,7 @@ model OrganizationStorageUsage {
   blobBytes BigInt @default(0) @map("blob_bytes")
   databaseBytes BigInt? @map("database_bytes")
   databaseMeasuredAt DateTime? @map("database_measured_at")
+  databaseMeasureVersion Int? @map("database_measure_version")
   revision BigInt @default(0)
   measurementToken String? @map("measurement_token") @db.Uuid
   measurementLeaseUntil DateTime? @map("measurement_lease_until")
