@@ -1,0 +1,70 @@
+import assert from 'node:assert/strict'
+import { spawn } from 'node:child_process'
+import { randomUUID } from 'node:crypto'
+import { mkdir, mkdtemp, rm } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { test } from 'node:test'
+import type { PersonalInferenceAuthority } from '@nessie/schemas'
+import { startAgentProcess } from '../src/coding-session/agent-process.js'
+import { createCodingProcessControl, type CodingProcessControl } from '../src/coding-session/process-control.js'
+import { codingSessionPaths } from '../src/coding-session/session-files.js'
+import { PersonalInferenceGuard } from '../src/personal-inference-guard.js'
+import { stopExecutorMcpProcessTree } from '../src/mcp-command-process.js'
+import { verifyInferenceTestState } from './fixtures/local-inference-security.js'
+
+const principal = { serverOrigin: 'https://selfhost.example', identityIssuer: 'https://identity.example',
+  organizationId: 'org', teamId: 'team', ownerUserId: 'owner', ownerSubject: 'subject' }
+const authority: PersonalInferenceAuthority = { principal, agent: { kind: 'private', id: 'agent', ownerUserId: 'owner', teamId: 'team' },
+  origin: { kind: 'interactive', requestingUserId: 'owner', rootRunId: 'root' },
+  runId: 'run', rootRunId: 'root', soleReaderUserId: 'owner' }
+
+test('failed process tables and surviving descendants produce unknown, never a tree-stop proof', async () => {
+  const failed = createCodingProcessControl('darwin', { ps: async () => undefined, termGraceMs: 0 })
+  assert.equal(await failed.stopTree!({ pid: 999_999, startedAt: '100' }), 'unknown')
+  const start = 'Tue Sep 23 10:00:00 2026'
+  const rows = `999999 1 999999 ${start}\n999998 999999 999999 ${start}`
+  const survived = createCodingProcessControl('darwin', { ps: async () => rows, termGraceMs: 0, signal: () => undefined })
+  assert.equal(await survived.stopTree!({ pid: 999_999, startedAt: String(Date.UTC(2026, 8, 23, 10) / 1_000) }), 'unknown')
+  await assert.rejects(stopExecutorMcpProcessTree(undefined, failed), /could not be proved/u)
+  await assert.rejects(stopExecutorMcpProcessTree(undefined, failed, { pid: 999_999, startedAt: '100' }), /could not be proved/u)
+})
+
+test('natural coding exit retains child birth evidence and lease until positive tree-stop proof', async () => {
+  const directory = await mkdtemp(join(tmpdir(), 'nessie-process-proof-'))
+  const guard = PersonalInferenceGuard.open({ directory, security: { platform: 'win32', helper: verifyInferenceTestState },
+    processIdentity: async () => ({ pid: process.pid, startedAt: '200' }),
+    admissionLock: { processes: { identify: async (pid) => ({ pid, startedAt: '200' }), isAlive: () => true } },
+    verifyRuntimeInventory: async () => true,
+  })
+  const paths = codingSessionPaths(directory, randomUUID())
+  let verdict: 'stopped' | 'unknown' = 'unknown'
+  const control: CodingProcessControl = {
+    spawnAgent: (command, args, options) => spawn(command, args, { ...options, windowsHide: true, stdio: 'pipe' }),
+    identify: async (pid) => ({ pid, startedAt: '100' }),
+    descendants: async () => [], killTree: async () => undefined, killChildTree: async () => false,
+    stopTree: async () => verdict,
+  }
+  try {
+    await mkdir(paths.dir, { recursive: true })
+    await guard.activate({ profileId: 'profile', principal, backgroundConsentRevision: null }, async () => undefined)
+    const child = await startAgentProcess({ control, paths, folder: directory, env: process.env,
+      log: () => undefined, personalAuthority: authority, personalGuard: guard,
+    }, [process.execPath, '-e', 'setTimeout(() => process.exit(0), 50)'], () => undefined)
+    await child.exited
+    let registrations = (await guard.status()).registrations
+    assert.equal(registrations.length, 1)
+    assert.equal(registrations[0]!.execution!.identity.pid, child.identity.pid)
+    assert.equal(registrations[0]!.execution!.identity.startedAt, '100')
+    assert.equal(await child.confirmHostExecutionStopped!(), false)
+    verdict = 'stopped'
+    assert.equal(await child.confirmHostExecutionStopped!(), true)
+    registrations = (await guard.status()).registrations
+    assert.equal(registrations.length, 0)
+    await assert.rejects(startAgentProcess({ control: { ...control, spawnAgent: () => { throw new Error('no spawn') } },
+      paths, folder: directory, env: process.env, log: () => undefined,
+      personalAuthority: authority, personalGuard: guard,
+    }, ['missing'], () => undefined), /no spawn/u)
+    assert.equal((await guard.status()).registrations.length, 0)
+  } finally { await rm(directory, { recursive: true, force: true }) }
+})

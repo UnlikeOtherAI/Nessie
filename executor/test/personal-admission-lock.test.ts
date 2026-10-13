@@ -1,0 +1,91 @@
+import assert from 'node:assert/strict'
+import { createHash, randomUUID } from 'node:crypto'
+import { spawn } from 'node:child_process'
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { createInterface } from 'node:readline'
+import { fileURLToPath } from 'node:url'
+import { test } from 'node:test'
+
+import { acquirePersonalAdmissionLock, type AdmissionProcessInspector } from '../src/personal-admission-lock.js'
+import { ensureOwnerOnlyStateDirectory, secureOwnerOnlyStateFile } from '../src/state-security.js'
+import { verifyInferenceTestState } from './fixtures/local-inference-security.js'
+
+const security = { platform: 'win32' as const, helper: verifyInferenceTestState }
+const fixture = async () => {
+  const directory = await mkdtemp(join(tmpdir(), 'nessie-admission-'))
+  await ensureOwnerOnlyStateDirectory(directory, security)
+  return { directory, clean: () => rm(directory, { recursive: true, force: true }) }
+}
+const inspector = (other?: string, alive = false): AdmissionProcessInspector => ({
+  identify: async (pid) => pid === process.pid ? { pid, startedAt: '100' }
+    : other ? { pid, startedAt: other } : undefined,
+  isAlive: (pid) => pid === process.pid || alive,
+})
+const seed = async (directory: string, path = 'admission.lock', token = randomUUID()) => {
+  await writeFile(join(directory, path), JSON.stringify({ version: 1, pid: 999_999, startedAt: '10', token }), { mode: 0o600 })
+  await secureOwnerOnlyStateFile(join(directory, path), security)
+  return token
+}
+
+test('live generations and unreadable live owners cannot be stolen', async () => {
+  const { directory, clean } = await fixture()
+  try {
+    const token = await seed(directory)
+    for (const processes of [inspector('10', true), inspector(undefined, true)]) {
+      await assert.rejects(acquirePersonalAdmissionLock(directory, { security, processes }), /admission_busy/u)
+      assert.equal(JSON.parse(await readFile(join(directory, 'admission.lock'), 'utf8')).token, token)
+    }
+  } finally { await clean() }
+})
+
+test('PID reuse automatically reclaims the old generation without disturbing the new process', async () => {
+  const { directory, clean } = await fixture()
+  try {
+    const old = await seed(directory)
+    const lease = await acquirePersonalAdmissionLock(directory, { security, processes: inspector('11', true) })
+    assert.notEqual(JSON.parse(await readFile(join(directory, 'admission.lock'), 'utf8')).token, old)
+    await lease.release()
+  } finally { await clean() }
+})
+
+test('concurrent stale recovery grants at most one live claim and recovers a crashed recovery owner', async () => {
+  const { directory, clean } = await fixture()
+  try {
+    const token = await seed(directory)
+    const recovery = `admission-recovery-${createHash('sha256').update(token).digest('hex')}.lock`
+    await seed(directory, recovery)
+    const options = { security, processes: inspector() }
+    const outcomes = await Promise.allSettled(Array.from({ length: 8 }, () => acquirePersonalAdmissionLock(directory, options)))
+    const leases = outcomes.filter((item): item is PromiseFulfilledResult<{ release: () => Promise<void> }> =>
+      item.status === 'fulfilled')
+    assert.equal(leases.length, 1)
+    for (const item of outcomes) {
+      if (item.status === 'rejected') assert.match(String(item.reason), /admission_busy/u)
+    }
+    await leases[0]!.value.release()
+    await (await acquirePersonalAdmissionLock(directory, options)).release()
+  } finally { await clean() }
+})
+
+for (const boundary of ['before', 'after']) {
+  test(`a real process crash ${boundary} atomic owner publication recovers automatically`, { timeout: 60_000 }, async () => {
+    const { directory, clean } = await fixture()
+    const child = spawn(process.execPath, ['--import', 'tsx', fileURLToPath(new URL(
+      './fixtures/personal-admission-crash-child.mjs', import.meta.url)), directory, boundary], {
+      windowsHide: true, stdio: ['ignore', 'pipe', 'inherit'],
+    })
+    const done = new Promise<void>((resolve) => { child.once('exit', () => resolve()) })
+    try {
+      const lines = createInterface({ input: child.stdout })[Symbol.asyncIterator]()
+      assert.equal((await lines.next()).value, 'crash-boundary')
+      if (boundary === 'after') {
+        await assert.rejects(acquirePersonalAdmissionLock(directory, { security }), /admission_busy/u)
+      }
+      child.kill('SIGKILL')
+      await done
+      await (await acquirePersonalAdmissionLock(directory, { security })).release()
+    } finally { child.kill(); await done; await clean() }
+  })
+}
