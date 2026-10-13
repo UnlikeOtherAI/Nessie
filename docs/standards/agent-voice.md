@@ -34,6 +34,8 @@ channel policy work; its mark completes successfully without creating a message.
 The server checks the run's trigger provenance and non-interactive status, never
 searches the prose for phrases such as "no new mail". Written results and real
 failures still reach the person; empty provider output retains its recovery gate.
+An interactive restart of saved trigger work receives ordinary reply delivery;
+its prompt, streaming and completion all honor the captured human-turn status.
 
 All agents refer to resources by name and clickable link, withholding internal
 IDs/GUIDs unless asked. The shared presentation instruction in

@@ -135,6 +135,9 @@ test('saved watches receive a silent completion protocol without forcing routine
   assert.doesNotMatch(allSystem, /say so in a line/)
   assert.doesNotMatch(buildModelPrompt([], makeContext('Assistant'), 'any new mail?', null)
     .map(message => message.content).join('\n'), /This run is saved trigger work/)
+  const restarted = buildModelPrompt([], context, 'Try that saved check again.', null, { interactive: true })
+  assert.doesNotMatch(restarted.map(message => message.content).join('\n'), /This run is saved trigger work/,
+    'an interactive restart must not be told its completion mark will be suppressed')
 })
 
 // Where the setup prompt sent people before the admin moved: a personal
