@@ -13,8 +13,10 @@ const entry = { slug: 'research', name: 'Research', description: 'Answer a quest
 const manifest = { schemaVersion: 1, skills: [entry], apps: [] }
 const fetcher = (input: unknown = manifest, mode = '100644', content = body) => {
   const urls: string[] = []
-  const fetch: typeof pinnedFetch = async (url) => {
+  const accepts: Array<string | null> = []
+  const fetch: typeof pinnedFetch = async (url, init) => {
     urls.push(String(url))
+    accepts.push(new Headers(init?.headers).get('Accept'))
     const value = String(url).includes('/git/trees/') ? { truncated: false, tree: [
       { path: 'catalog.json', mode: '100644', type: 'blob' },
       { path: 'LICENSE', mode: '100644', type: 'blob' },
@@ -22,7 +24,7 @@ const fetcher = (input: unknown = manifest, mode = '100644', content = body) => 
     ] } : String(url).endsWith('/catalog.json') ? input : content
     return new Response(typeof value === 'string' ? value : JSON.stringify(value), { status: 200 })
   }
-  return { fetch, urls }
+  return { fetch, urls, accepts }
 }
 
 test('previews only the approved own repository at an exact commit without returning instruction bodies', async () => {
@@ -32,6 +34,7 @@ test('previews only the approved own repository at an exact commit without retur
   assert.equal('documents' in preview.skills[0]!, false)
   assert.equal(preview.skills[0]!.source.commit, commit)
   assert.equal(preview.skills[0]!.source.repository, 'https://github.com/UnlikeOtherAI/nessie-skills')
+  assert.deepEqual(source.accepts, ['text/plain', 'application/vnd.github+json'])
   assert.ok(source.urls.every((url) => url.includes('UnlikeOtherAI/nessie-skills') && url.includes(commit)))
   await assert.rejects(previewPublicSkillImport({ commit: 'main' }, source.fetch))
   await assert.rejects(previewPublicSkillImport({ commit, repository: 'https://unknown.test/repo' }, source.fetch))
