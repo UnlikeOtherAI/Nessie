@@ -213,7 +213,7 @@ export const runInlineWorkerLoop = async (ctx: DelegateExecuteContext, run: {
             output: typeof source === 'string' ? source : 'Local program discovery is unavailable.',
           }
           const answer = await ctx.localPrograms!.inspect(source, toolCallId,
-            Number(toolArgs.cursor) || 0, toolArgs.query)
+            Number(toolArgs.cursor) || 0, toolArgs.query, effectSignal)
           if (answer.toolCallRecordId) await ctx.executorToolset?.finishCatalogRead(
             answer.toolCallRecordId, answer.success, source.executorId,
           )
