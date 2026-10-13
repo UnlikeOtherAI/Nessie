@@ -1,6 +1,6 @@
 import { createCipheriv, createDecipheriv, randomBytes } from 'node:crypto'
 
-import { LocalInferenceResultSchema, type LocalInferenceResult } from '@nessie/schemas'
+import { canonicalExecutorJson, LocalInferenceResultSchema, type LocalInferenceResult } from '@nessie/schemas'
 
 const MAX_RECEIPTS = 8
 const MAX_PERSONAL_RECEIPTS = 1024
@@ -35,6 +35,9 @@ export class LocalInferenceReceiptError extends Error {
     super(code)
   }
 }
+
+const canonicalReceiptResult = (result: LocalInferenceResult): string =>
+  canonicalExecutorJson(JSON.parse(JSON.stringify(result)))
 
 const resultSize = (result: LocalInferenceResult): number => Buffer.byteLength(JSON.stringify(result), 'utf8')
 
@@ -129,7 +132,7 @@ export class EncryptedLocalInferenceReceiptJournal {
       const key = receiptKey(receipt)
       const existing = this.#records.get(key)
       if (existing) {
-        if (JSON.stringify(existing.result) === JSON.stringify(receipt.result)) return
+        if (canonicalReceiptResult(existing.result) === canonicalReceiptResult(receipt.result)) return
         throw new LocalInferenceReceiptError('receipt_conflict')
       }
       const personal = receipt.result.inferenceSource?.kind === 'chatgpt'
@@ -152,7 +155,7 @@ export class EncryptedLocalInferenceReceiptJournal {
     return this.withLock(async () => {
       await this.load()
       const key = receiptKey(receipt), existing = this.#records.get(key)
-      if (!existing || JSON.stringify(existing.result) !== JSON.stringify(receipt.result)) return false
+      if (!existing || canonicalReceiptResult(existing.result) !== canonicalReceiptResult(receipt.result)) return false
       const records = new Map(this.#records)
       records.delete(key)
       await this.persist(records)
@@ -192,7 +195,7 @@ export class EncryptedLocalInferenceReceiptJournal {
       try {
         for (const receipt of parseStoredReceipts(JSON.parse(bytes.toString('utf8')) as unknown)) {
           const key = receiptKey(receipt), existing = records.get(key)
-          if (existing && JSON.stringify(existing.result) !== JSON.stringify(receipt.result)) {
+          if (existing && canonicalReceiptResult(existing.result) !== canonicalReceiptResult(receipt.result)) {
             throw new LocalInferenceReceiptError('protected_storage_unavailable')
           }
           records.set(key, receipt)
