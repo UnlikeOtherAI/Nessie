@@ -6,6 +6,7 @@ import {
   type AgentMailConfig,
   type AgentMailTransport,
 } from '@nessie/agent-mail'
+import { assertMailboxExecutionAuthority } from './authority.js'
 import { recordConnectorUsage } from '@nessie/runtime'
 
 /**
@@ -115,14 +116,19 @@ export const queueOutboundEmail = async (
   if (existing) return existing
 
   const mailbox = await deps.prisma.agentMailbox.findFirst({
-    select: { address: true, channelId: true, displayName: true, id: true },
-    where: { id: input.mailboxId, organizationId: input.organizationId, retiredAt: null },
+    where: { id: input.mailboxId, organizationId: input.organizationId, retiredAt: null, enabled: true, canSend: true, status: 'active', deletedAt: null },
   })
   if (!mailbox) throw new Error('Mailbox not found.')
+  await assertMailboxExecutionAuthority(deps.prisma, mailbox)
 
   const rfcMessageId = `${randomUUID()}@${deps.config.domain}`
 
   return deps.prisma.$transaction(async (tx) => {
+    const current = await tx.$queryRaw<{ id: string }[]>(Prisma.sql`
+      SELECT id FROM agent_mailboxes WHERE id = ${mailbox.id}::uuid AND enabled = true AND can_send = true
+        AND status = 'active' AND retired_at IS NULL AND deleted_at IS NULL FOR UPDATE
+    `)
+    if (!current.length) throw new Error('Mailbox sending disabled.')
     // The refusals live INSIDE the write, not beside it. Exported helpers that
     // every caller must remember to call are helpers every caller can forget;
     // and counting outside the transaction let two concurrent runs both read
@@ -144,6 +150,7 @@ export const queueOutboundEmail = async (
         conversationId,
         deliveryState: 'queued',
         direction: 'outbound',
+        folder: 'sent',
         envelopeRecipients: [...input.to, ...(input.cc ?? []), ...(input.bcc ?? [])],
         fromAddress: mailbox.address,
         fromName: mailbox.displayName,
@@ -257,7 +264,8 @@ export const dispatchQueuedEmail = async (
 ): Promise<DispatchResult> => {
   const claimed = await deps.prisma.emailMessage.updateMany({
     data: { deliveryState: 'sending' },
-    where: { deliveryState: 'queued', id: emailMessageId },
+    where: { deliveryState: 'queued', id: emailMessageId, mailbox: { enabled: true, canSend: true,
+      status: 'active', retiredAt: null, deletedAt: null, agent: { deletedAt: null } } },
   })
   if (claimed.count === 0) return { status: 'already_claimed' }
 
@@ -269,7 +277,7 @@ export const dispatchQueuedEmail = async (
       fromAddress: true,
       fromName: true,
       inReplyTo: true,
-      mailbox: { select: { agentId: true, channelId: true, id: true } },
+      mailbox: true,
       organizationId: true,
       referencesIds: true,
       rfcMessageId: true,
@@ -301,7 +309,20 @@ export const dispatchQueuedEmail = async (
     to,
   })
 
+  let submitted = false
   try {
+    const current = await deps.prisma.agentMailbox.findFirst({ where: {
+      id: message.mailbox.id, enabled: true, canSend: true, status: 'active', retiredAt: null,
+      deletedAt: null, agent: { deletedAt: null },
+    }, select: { id: true } })
+    if (!current) {
+      await deps.prisma.emailMessage.updateMany({ where: { id: emailMessageId, deliveryState: 'sending' },
+        data: { deliveryState: 'cancelled' } })
+      return { status: 'already_claimed' }
+    }
+    await assertMailboxExecutionAuthority(deps.prisma, message.mailbox)
+    await assertRecipientsSendable(deps.prisma, [...to, ...cc, ...bcc])
+    submitted = true
     const { sesMessageId } = await deps.transport.sendRaw({
       destinations: [...to, ...cc, ...bcc],
       fromAddress: message.fromAddress,
@@ -332,6 +353,11 @@ export const dispatchQueuedEmail = async (
     })
     return { sesMessageId, status: 'sent' }
   } catch (error) {
+    if (!submitted) {
+      await deps.prisma.emailMessage.updateMany({ where: { id: emailMessageId, deliveryState: 'sending' },
+        data: { deliveryState: 'cancelled' } })
+      return { status: 'already_claimed' }
+    }
     // SES may or may not have accepted. Park it: a person can see the state and
     // decide, which is strictly better than silently sending twice.
     await deps.prisma.emailMessage.update({

@@ -5,9 +5,12 @@ import {
   parseChannelId,
   parseOrganizationId,
   parseTaskId,
+  parseTeamId,
+  parseUserId,
   parseThreadId,
   type AuthorizedActionContext,
   type WsScope,
+  type MessageEmbedOrigin,
 } from '@nessie/schemas'
 
 /**
@@ -25,11 +28,16 @@ export const buildInboundEmailActorContext = (input: {
   organizationId: string
   threadId: string
   taskId?: string
+  teamId?: string | null
+  principalUserId?: string | null
+  origin?: MessageEmbedOrigin | null
 }): AuthorizedActionContext => ({
   actionContext: {
     agentId: parseAgentId(input.agentId),
     channelId: parseChannelId(input.channelId),
     correlationId: undefined,
+    ...(input.origin ? { effectiveUserId: parseUserId(input.origin.userId), uoaIdentity: input.origin.uoaIdentity }
+      : input.principalUserId ? { effectiveUserId: parseUserId(input.principalUserId) } : {}),
     purpose: 'agent-email.inbound',
     requestId: randomUUID(),
     ...(input.taskId ? { taskId: parseTaskId(input.taskId) } : {}),
@@ -41,6 +49,7 @@ export const buildInboundEmailActorContext = (input: {
   },
   tenant: {
     organizationId: parseOrganizationId(input.organizationId),
+    ...(input.teamId ? { teamId: parseTeamId(input.teamId) } : {}),
   },
 })
 
