@@ -215,8 +215,7 @@ export const SURFACES: Surface[] = [
     identityOf: (match) => `channel:${match[1]}`,
     keyScope: () => 'channel',
     // A research brief opened from the reply thread (or its conversation) shows over it.
-    fillsViewport: true,
-    intent: { state: ['research', 'cursor', 'page', 'scope', 'trail', 'limit'] },
+    intent: { state: ['research'] },
     parentOf: (match) => ({
       label: 'Back to conversation',
       pathname: `/channels/${match[1]}`,
@@ -275,7 +274,8 @@ export const SURFACES: Surface[] = [
     // step in from the root — not tab roots of their own. The inbox shows a
     // research brief over itself (its cards and composers open one there).
     depth: 1,
-    intent: { state: ['research'] },
+    fillsViewport: true,
+    intent: { state: ['research', 'cursor', 'page', 'scope', 'trail', 'limit'] },
     parentOf: toChannels,
     pattern: /^\/threads$/,
     root: CHANNELS_ROOT,
