@@ -715,6 +715,9 @@
     "prepare": "Preparar respuesta",
     "noAgent": "Añade un agente de respuesta en la configuración de este canal de correo.",
     "select": "Seleccionar correo: {{subject}}",
-    "openConversation": "Abrir conversación"
+    "openConversation": "Abrir conversación",
+    "retry": "Reintentar instrucción",
+    "retryHelp": "Reintenta recuperar esta instrucción antes de editarla.",
+    "replyTarget": "Correo al que se responde"
   }
 }

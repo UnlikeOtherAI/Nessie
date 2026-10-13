@@ -2,12 +2,12 @@ import type { PrismaClient } from '@prisma/client'
 import { hashJsonValue, isJsonRecord } from '@nessie/runtime'
 import { EmailDraftPreviewSchema, type AuthorizedActionContext } from '@nessie/schemas'
 import { commsMailboxAgentAuthority, decodeClientsReplyToken, findAgentChannelRole,
-  isCommsResponderMode } from '@nessie/team-admin'
+  isCommsResponderMode, readCommsEmailCoverage } from '@nessie/team-admin'
 import { z } from 'zod'
 import { approvalVisibilityWhere } from '../approvals.js'
 import { loadCommsConversationAccess } from './access.js'
 
-const FrozenReplySchema = z.object({ replyToken: z.string().max(11_000),
+const FrozenReplySchema = z.object({ replyToken: z.string().max(32_768),
   text: z.string().trim().min(1).max(10_000) }).strict()
 
 export class ClientsDraftPreviewError extends Error {
@@ -63,7 +63,26 @@ export const readClientsDraftPreview = async (
     || conversation.assignedUserId || conversation.automationPausedAt) {
     throw new ClientsDraftPreviewError(409, 'DRAFT_CHANGED', 'The conversation changed. Ask for a new draft.')
   }
-  if (token.e) {
+  let coveredEmails
+  if (token.x && token.e) {
+    const resolved = await readCommsEmailCoverage(prisma, { organizationId: actor.tenant.organizationId,
+      endpointId: stream.endpointId, conversationId: token.c, streamId: token.s, messageId: token.m,
+      messageIds: token.e, expected: token.x })
+    if (!resolved || resolved.rows.some((row) => row.conversation.assignedUserId || row.conversation.automationPausedAt)) {
+      throw new ClientsDraftPreviewError(409, 'DRAFT_CHANGED', 'The selected emails changed.')
+    }
+    for (const id of [...new Set(resolved.coverage.sources.map((source) => source.c))]) {
+      if (!(await loadCommsConversationAccess(prisma, actor, id))?.permissions.canNote) return null
+    }
+    const streams = await prisma.commsStream.findMany({ where: { id: { in: token.x.map((source) => source.s) } },
+      select: { id: true, subject: true } })
+    coveredEmails = token.e.map((id) => {
+      const row = resolved.rows.find((row) => row.id === id)!
+      return { id, conversationId: row.conversationId, occurredAt: row.occurredAt.toISOString(),
+        subject: streams.find((source) => source.id === row.streamId)?.subject || row.conversation.topic,
+        replyTarget: id === token.m }
+    })
+  } else if (token.e) {
     const count = await prisma.commsMessage.count({ where: { conversationId: token.c, streamId: token.s,
       id: { in: token.e }, kind: 'inbound', providerDeletedAt: null } })
     if (count !== token.e.length)
@@ -75,6 +94,7 @@ export const readClientsDraftPreview = async (
     ...(token.e && latest ? { replyReference: {
       occurredAt: latest.occurredAt.toISOString(), coveredCount: token.e.length,
     } } : {}),
+    ...(coveredEmails ? { coveredEmails } : {}),
     text: args.data.text, externalDisclosureSources: Array.isArray(disclosure)
       ? disclosure.filter((entry): entry is string => typeof entry === 'string') : [],
     status: approval.status, expiresAt: approval.expiresAt.toISOString() })

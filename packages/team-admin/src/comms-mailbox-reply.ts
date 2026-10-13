@@ -1,5 +1,6 @@
 import type { PrismaClient } from '@prisma/client'
-import { CLIENTS_AGENT_REPLY_CAPS } from '@nessie/schemas'
+import { CLIENTS_AGENT_REPLY_CAPS, ClientsEmailReplyCoverageSchema, type ClientsEmailReplyCoverage } from '@nessie/schemas'
+import { readCommsEmailCoverage, commsEmailCoverageEqual } from './comms-email-coverage.js'
 
 import { authorizeCommsMailboxAgent } from './comms-mailbox-agent-authority.js'
 import { findAgentChannelRole } from './comms-channel-responder.js'
@@ -25,6 +26,7 @@ export type CommsMailboxReplyInput = {
   streamId: string
   inReplyToMessageId: string
   coveredMessageIds?: readonly string[]
+  replyCoverage?: ClientsEmailReplyCoverage
   idempotencyKey: string
   body: string
   expectedRevision: number
@@ -52,6 +54,7 @@ export const sendCommsMailboxReply = async (
       : previous.authorUserId === input.author.userId
     if (!sameAuthor || previous.conversationId !== input.conversationId || previous.streamId !== input.streamId
       || previous.body !== input.body || previous.replyToMessageId !== input.inReplyToMessageId
+      || !commsEmailCoverageEqual(previous.replyCoverage, input.replyCoverage)
       || !commsReplySentFiles(previous.attachmentSummary, files.map((file) => file.id))) {
       throw new CommsMailboxReplyError(409, 'SEND_KEY_REUSED', 'This send request changed')
     }
@@ -98,9 +101,17 @@ export const sendCommsMailboxReply = async (
   if (input.coveredMessageIds) {
     if (!input.coveredMessageIds.includes(replyingTo.id)
       || new Set(input.coveredMessageIds).size !== input.coveredMessageIds.length) throw changed()
-    const covered = await prisma.commsMessage.count({ where: { id: { in: [...input.coveredMessageIds] },
-      conversationId: input.conversationId, streamId: input.streamId, kind: 'inbound', providerDeletedAt: null } })
-    if (covered !== input.coveredMessageIds.length) throw changed()
+    if (input.replyCoverage) {
+      const valid = ClientsEmailReplyCoverageSchema.safeParse(input.replyCoverage)
+      if (!valid.success || JSON.stringify(input.replyCoverage.messageIds) !== JSON.stringify(input.coveredMessageIds)
+        || !await readCommsEmailCoverage(prisma, { organizationId: input.organizationId, endpointId: endpoint.id,
+          conversationId: input.conversationId, streamId: input.streamId, messageId: input.inReplyToMessageId,
+          messageIds: input.coveredMessageIds, expected: input.replyCoverage.sources })) throw changed()
+    } else {
+      const covered = await prisma.commsMessage.count({ where: { id: { in: [...input.coveredMessageIds] },
+        conversationId: input.conversationId, streamId: input.streamId, kind: 'inbound', providerDeletedAt: null } })
+      if (covered !== input.coveredMessageIds.length) throw changed()
+    }
     if (input.author.kind === 'agent' && !await input.authorizeDraftSend?.()) throw unavailable()
   }
   const claim = await claimCommsReply(prisma, { ...input, endpointId: endpoint.id,
@@ -121,6 +132,7 @@ export const sendCommsMailboxReply = async (
       mail: { idempotencyKey: input.idempotencyKey, to: [stream.customerAddress], subject: stream.subject || stream.conversations[0]?.conversation.topic || '',
         body: input.body, inReplyTo: replyingTo.rfcMessageId },
       commsDispatch: { conversationId: input.conversationId, streamId: input.streamId,
+        ...(input.replyCoverage ? { replyCoverage: input.replyCoverage } : {}),
         sendFenceRevision: input.expectedSendFenceRevision, author: input.author,
         authorizeDraftSend: input.authorizeDraftSend,
         authorizeCurrentActor: async () => await input.authorize() && (input.author.kind === 'person'

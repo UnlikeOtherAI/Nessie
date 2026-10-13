@@ -21,20 +21,25 @@ the chosen mailbox's oldest sender conversation as a stable activity thread. Req
 to 200 emails; larger histories require an explicit selection. Retries retain the
 same immutable references and request key. No SMTP action occurs when posting.
 
-Words, ordered selection and retry identity persist together across reloads. The
+Words, ordered selection and retry identity persist together across reloads. A
+submitted instruction stays frozen after a lost response; **Retry instruction**
+recovers its receipt using the same payload and request key before allowing edits. The
 reader pages and streams all original source activity threads and shares the
 existing attachment viewer and source-specific retry permissions.
 
 The agent reads those references with `clients_read(messageId)`. Explicit email
-reads emit a version 2 reply receipt, allowing a reviewed reply to an older email.
-`coveredMessageIds` may cover several emails in the same conversation and stream.
-Separate source threads or mailboxes require separate proposals. Every proposed
+reads emit a version 3 reply receipt, allowing a reviewed reply to an older email.
+`coveredMessageIds` may cover several emails from the same canonical sender on
+the same mailbox, across threads. One selected email supplies the RFC reply target.
+Separate mailboxes require separate proposals. Every proposed
 email uses the original approval card and frozen full-draft preview. Both initial
 runs and instructions arriving during a run receive the references. Human-led
 requests require review even on an automatic responder channel.
 
 Reply admission validates the target, coverage, live authority, revision and send
-fence. Only covered unanswered obligations are claimed and settled; a fourth
+fence on every source, including the final provider dispatch. The outbound row's
+server-owned `replyCoverage` stores the exact selected IDs and source fences for
+replay and crash recovery. Only covered unanswered obligations are claimed and settled; a fourth
 unselected message stays unanswered. Existing unattended latest-message receipts
 keep their previous behavior. SMTP uncertainty continues through the shared
 leased send and recovery path.

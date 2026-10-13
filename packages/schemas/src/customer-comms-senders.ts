@@ -32,3 +32,15 @@ export const ClientsEmailRequestSchema = z.object({
   identityId: z.string().uuid(), agentEndpointId: z.string().uuid(), selectionKind: z.enum(['all', 'selected']), references: z.array(ClientsEmailReferenceSchema).min(1).max(200),
 })
 export type ClientsEmailRequest = z.infer<typeof ClientsEmailRequestSchema>
+
+export const CLIENTS_REPLY_TOKEN_MAX = 32_768
+export const ClientsEmailReplySourceSchema = z.object({
+  c: z.string().uuid(), s: z.string().uuid(), r: z.number().int().positive(), f: z.number().int().positive(),
+}).strict()
+export const ClientsEmailReplyCoverageSchema = z.object({
+  messageIds: z.array(z.string().uuid()).min(1).max(200).refine((ids) => new Set(ids).size === ids.length),
+  sources: z.array(ClientsEmailReplySourceSchema).min(1).max(200)
+    .refine((sources) => new Set(sources.map((source) => `${source.c}:${source.s}`)).size === sources.length),
+}).strict()
+export type ClientsEmailReplyCoverage = z.infer<typeof ClientsEmailReplyCoverageSchema>
+export type ClientsEmailReplySource = z.infer<typeof ClientsEmailReplySourceSchema>

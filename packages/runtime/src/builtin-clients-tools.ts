@@ -71,7 +71,7 @@ export const CLIENTS_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
           type: 'string',
         },
         messageId: { description: 'An exact email to answer, including an older one. Returns a reviewed email reply token.', type: 'string' },
-        coveredMessageIds: { description: 'Emails in this same conversation and mailbox that a collective reply answers; include messageId.',
+        coveredMessageIds: { description: 'Emails from this same sender and mailbox, across threads, that a collective reply answers; include messageId.',
           items: { type: 'string' }, maxItems: 200, type: 'array' },
         limit: { description: 'How many of the latest messages (1–60, default 30).', type: 'number' },
       },

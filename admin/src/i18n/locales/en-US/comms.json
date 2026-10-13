@@ -715,6 +715,9 @@
     "prepare": "Prepare reply",
     "noAgent": "Add a replying agent in this email channel’s settings to prepare replies here.",
     "select": "Select email: {{subject}}",
-    "openConversation": "Open conversation"
+    "openConversation": "Open conversation",
+    "retry": "Retry instruction",
+    "retryHelp": "Retry to recover this instruction before editing it.",
+    "replyTarget": "Reply target"
   }
 }

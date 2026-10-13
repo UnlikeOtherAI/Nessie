@@ -724,6 +724,9 @@
     "prepare": "Připravit odpověď",
     "noAgent": "Pro přípravu odpovědí přidejte v nastavení e-mailového kanálu odpovídajícího agenta.",
     "select": "Vybrat e-mail: {{subject}}",
-    "openConversation": "Otevřít konverzaci"
+    "openConversation": "Otevřít konverzaci",
+    "retry": "Zkusit pokyn znovu",
+    "retryHelp": "Než pokyn upravíte, zkuste znovu ověřit jeho přijetí.",
+    "replyTarget": "Odpověď na tento e-mail"
   }
 }

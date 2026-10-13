@@ -1,5 +1,6 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
-import { commsAttachmentKindOfMime } from '@nessie/schemas'
+import { commsAttachmentKindOfMime, type ClientsEmailReplyCoverage } from '@nessie/schemas'
+import { readCommsEmailCoverage } from './comms-email-coverage.js'
 
 /** Who a Clients reply is sent as: a person, or an agent acting on its own. */
 export type CommsReplyAuthor =
@@ -15,6 +16,7 @@ export type CommsReplyClaimInput = {
   inReplyToMessageId: string | null
   /** In explicit email mode only these inbound obligations are covered. */
   coveredMessageIds?: readonly string[]
+  replyCoverage?: ClientsEmailReplyCoverage
   idempotencyKey: string
   body: string
   expectedRevision: number
@@ -125,13 +127,26 @@ export const claimCommsReply = async (
   input: CommsReplyClaimInput,
 ): Promise<'claimed' | 'changed' | 'limit'> => prisma.$transaction(async (tx) => {
   await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${input.endpointId}))`
-  await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${input.streamId}))`
+  const streams = [...new Set([input.streamId, ...input.replyCoverage?.sources.map((source) => source.s) ?? []])].sort()
+  for (const id of streams) await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${id}))`
+  const sources = input.replyCoverage?.sources ?? []
+  for (const id of [...new Set(sources.map((source) => source.c))].sort()) {
+    await tx.$queryRaw`SELECT id FROM comms_conversations WHERE id = ${id}::uuid FOR UPDATE`
+  }
   const stream = await tx.commsStream.findUnique({
     where: { id: input.streamId },
     select: { sendClaimId: true },
   })
   if (!stream || stream.sendClaimId) return 'changed'
-  if (input.coveredMessageIds) {
+  if (input.replyCoverage) {
+    const resolved = await readCommsEmailCoverage(tx, { organizationId: input.organizationId,
+      endpointId: input.endpointId, conversationId: input.conversationId, streamId: input.streamId,
+      messageId: input.inReplyToMessageId ?? '', messageIds: input.replyCoverage.messageIds, expected: sources })
+    if (!resolved || resolved.rows.some((row) => input.author.kind === 'agent'
+      && (row.conversation.assignedUserId || row.conversation.automationPausedAt))
+      || await tx.commsStream.count({ where: { id: { in: streams }, sendClaimId: { not: null } } }) > 0
+      || resolved.rows.some((row) => row.replyClaimId !== null)) return 'changed'
+  } else if (input.coveredMessageIds) {
     const ids = [...input.coveredMessageIds]
     if (!input.inReplyToMessageId || !ids.includes(input.inReplyToMessageId)
       || new Set(ids).size !== ids.length || ids.length > 200) return 'changed'
@@ -162,6 +177,9 @@ export const claimCommsReply = async (
     data: { revision: { increment: 1 } },
   })
   if (updated.count !== 1) return 'changed'
+  const otherConversations = [...new Set(sources.map((source) => source.c))].filter((id) => id !== input.conversationId)
+  if (otherConversations.length) await tx.commsConversation.updateMany({ where: { id: { in: otherConversations } },
+    data: { revision: { increment: 1 } } })
   await tx.commsStream.update({
     where: { id: input.streamId },
     data: {
@@ -170,6 +188,10 @@ export const claimCommsReply = async (
       sendClaimFenceRevision: input.expectedSendFenceRevision,
     },
   })
+  for (const id of streams.filter((id) => id !== input.streamId)) {
+    await tx.commsStream.update({ where: { id }, data: { sendClaimId: input.idempotencyKey,
+      sendClaimedAt: now, sendClaimFenceRevision: sources.find((source) => source.s === id)!.f } })
+  }
   const outbound = await tx.commsMessage.create({
     data: {
       conversationId: input.conversationId,
@@ -183,6 +205,7 @@ export const claimCommsReply = async (
         : { authorAgentId: input.author.agentId }),
       occurredAt: now,
       deliveryState: 'pending',
+      ...(input.replyCoverage ? { replyCoverage: input.replyCoverage } : {}),
       ...(input.attachments?.length ? {
         attachmentSummary: input.attachments.map((file) => ({
           kind: commsAttachmentKindOfMime(file.mime), attachmentId: file.id,
@@ -194,8 +217,8 @@ export const claimCommsReply = async (
   await linkReplyAttachments(tx, input, outbound.id)
   await tx.commsMessage.updateMany({
     where: {
-      conversationId: input.conversationId,
-      streamId: input.streamId,
+      ...(input.replyCoverage ? { id: { in: input.replyCoverage.messageIds } }
+        : { conversationId: input.conversationId, streamId: input.streamId }),
       kind: 'inbound',
       importedAt: null,
       repliedAt: null,
