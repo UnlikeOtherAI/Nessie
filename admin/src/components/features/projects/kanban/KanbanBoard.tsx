@@ -267,6 +267,8 @@ export const KanbanBoard = ({
         projectId={tasks[0]?.projectId ?? null} pulse={drag.pulseId === node.id}
         onPulseEnd={() => drag.setPulseId((current) => current === node.id ? null : current)}
         ready={drag.intent?.kind === 'group' && drag.intent.id === node.instanceId}
+        dropEdge={drag.intent?.kind === 'edge' && drag.intent.id === node.instanceId
+          ? drag.intent.after ? 'after' : 'before' : null}
       >
         {ids.map((id) => {
           const task = taskById.get(id)
@@ -364,6 +366,7 @@ export const KanbanBoard = ({
                       dense={view === 'lines'}
                       dot={column.dot}
                       droppable={!readOnly && !drag.busy}
+                      previewSorting={drag.intent?.kind === 'edge'}
                       headerBadge={pickups.length > 0 ? <ColumnStartsWorkBadge pickups={pickups} /> : undefined}
                       itemIds={ids}
                       label={column.name}

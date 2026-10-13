@@ -43,6 +43,16 @@ export const useKanbanDrag = ({ tasks, orderedTasks, containers, onMoveTask, onS
     const projection = parseGroupContainer(String(args.active.id))
     const scoped = projection ? { ...args, droppableContainers: args.droppableContainers.filter((container) =>
       container.id === projection.columnId || containers[projection.columnId]?.includes(String(container.id))) } : args
+    // The gap above an epic is a root insertion slot. Its header and body
+    // remain membership targets, including while a collapsed group opens.
+    const point = args.pointerCoordinates
+    const above = !projection && point ? args.droppableContainers.find((container) => {
+      if (!parseGroupContainer(String(container.id))) return false
+      const rect = args.droppableRects.get(container.id)
+      return rect && point.x >= rect.left && point.x <= rect.right
+        && point.y >= rect.top - 8 && point.y < rect.top
+    }) : null
+    if (above) return [{ id: above.id, data: { droppableContainer: above, value: 0 } }]
     const hits = pointerWithin(scoped).filter((hit) => {
       if (hit.id === args.active.id) return false
       const initial = args.active.rect.current.initial
@@ -76,10 +86,21 @@ export const useKanbanDrag = ({ tasks, orderedTasks, containers, onMoveTask, onS
     const target = tasks.get(id)
     const source = tasks.get(String(active.id))
     const point = pointer.current
+    const projected = parseGroupContainer(id)
+    if (projected && point && point.y < over.rect.top) {
+      clearPending()
+      select({ kind: 'edge', id, after: false })
+      return
+    }
     const center = point && point.y > over.rect.top + over.rect.height * .25
       && point.y < over.rect.bottom - over.rect.height * .25
     const canGroup = source?.type?.role !== 'epic' && !target?.parentTaskId
       && (target || id.startsWith('group:')) && target?.archivedAt == null
+    if (canGroup && projected) {
+      clearPending()
+      select({ kind: 'group', id })
+      return
+    }
     if (canGroup && (center || id.startsWith('group:'))) {
       const parentId = id
       if (pending.current?.id !== parentId) {
@@ -114,16 +135,16 @@ export const useKanbanDrag = ({ tasks, orderedTasks, containers, onMoveTask, onS
       } else if (!source) return
       else if (destination.kind === 'group') {
         const projected = parseGroupContainer(destination.id)
-        if (projected && source.parentTaskId === projected.epicId && source.columnId !== projected.columnId) {
+        await group.mutateAsync({ taskId: id, parentTaskId: projected?.epicId ?? destination.id })
+        if (projected && source.columnId !== projected.columnId) {
           const count = orderedTasks.filter((task) => task.columnId === projected.columnId).length
           await onMoveTask(id, projected.columnId, count)
-        } else {
-          await group.mutateAsync({ taskId: id, parentTaskId: projected?.epicId ?? destination.id })
         }
         setPulseId(projected?.epicId ?? destination.id)
       } else {
         const target = tasks.get(destination.id)
-        const container = containers[destination.id] ? destination.id
+        const targetGroup = parseGroupContainer(destination.id)
+        const container = targetGroup ? targetGroup.columnId : containers[destination.id] ? destination.id
           : Object.keys(containers).find((key) => containers[key]?.includes(destination.id))
         if (!container) return
         const siblings = (containers[container] ?? []).filter((sibling) => sibling !== id)
@@ -132,11 +153,13 @@ export const useKanbanDrag = ({ tasks, orderedTasks, containers, onMoveTask, onS
         const beforeTaskId = siblings[index] ?? null
         const projected = parseGroupContainer(container)
         if (projected) {
+          await group.mutateAsync({ taskId: id, parentTaskId: projected.epicId, beforeTaskId })
           if (source.columnId !== projected.columnId) {
             const count = orderedTasks.filter((task) => task.columnId === projected.columnId).length
             await onMoveTask(id, projected.columnId, count)
-          } else await group.mutateAsync({ taskId: id, parentTaskId: projected.epicId, beforeTaskId })
+          }
         } else {
+          if (source.parentTaskId) await group.mutateAsync({ taskId: id, parentTaskId: null })
           // Translate the visible slot into the full column's order, including filtered cards.
           const fullColumn = orderedTasks.filter((ticket) => ticket.columnId === container && ticket.id !== id)
           const beforeGroup = beforeTaskId ? parseGroupContainer(beforeTaskId) : null
