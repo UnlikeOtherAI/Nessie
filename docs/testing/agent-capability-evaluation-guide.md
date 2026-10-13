@@ -211,6 +211,38 @@ freeze a tool count or copy historical passes into a new run.
 - [ ] Missing apps and provider-side prerequisites are reported honestly.
 - [ ] Proposed external changes remain reviewable and respect the authorized read/write scope.
 
+## Connected-mail incoming journeys
+
+When requested, exercise both manual email-account setup and short ordinary
+requests to the Personal Assistant or Agent Designer. Let the agent ask for
+missing project, mailbox and document details. Separate spontaneous discovery,
+natural follow-up and manual configuration evidence.
+
+- [ ] Incoming mail reaches each selected registered mailbox on the provider.
+- [ ] Email account details expose mailbox access and Incoming mail actions;
+  the whole mailbox starts at No action, and Sent starts at editable No action.
+- [ ] A granted agent appears with its avatar in the folder action menu;
+  choosing it creates the actual wake, rather than only saving the dropdown.
+- [ ] An assistant can read and save the same folder policy with
+  `email_account_actions_read` and `email_account_actions_set`, preserving
+  unrelated folder choices and existing permission/approval boundaries.
+- [ ] A decision-capture agent reads the colleague thread, amends the existing
+  canonical project document, and incorporates a later correction without
+  inventing approvals or creating a duplicate document.
+- [ ] A support agent asks the appropriate project channel when it lacks an
+  answer, resumes after a colleague's reply and delivers one correctly threaded
+  email to the original sender through the approved sending path.
+- [ ] A PA instructed to reply only to one registered sender handles an allowed
+  request and ignores a matching request from another sender. No-reply-needed
+  mail stays quiet; self-contained email cards need no redundant written recap.
+- [ ] Project Docs exposes the same canonical documents as global Docs, and
+  creation, failure/retry and read-only controls work where the person stands.
+- [ ] After verified success, remove disposable agents, project and watches and
+  restore test mailbox settings; retain evidence outside removed worktrees.
+
+Routing and authority: [connected mailboxes](../standards/connected-mailboxes.md).
+Requested live run: [13 October 2026](email-journeys-20261013.md).
+
 ## Clients shared email responders
 
 When requested, connect an enrolled shared email channel to a same-team shared
