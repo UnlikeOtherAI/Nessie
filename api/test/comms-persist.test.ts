@@ -85,6 +85,9 @@ dbTest('the same Google account connected in two teams stays two team rows', asy
     })
     const inA = await connect(teamA)
     const inB = await connect(teamB)
+    const startup = await prisma.commsSyncJob.findMany({ where: { connectionId: { in: [inA, inB] } } })
+    assert.equal(startup.length, 2)
+    assert.ok(startup.every((job) => job.phase === 'incremental'), 'native consent requests arrival monitoring')
     assert.notEqual(inA, inB, 'one row per team')
     assert.equal(await connect(teamA), inA, 'reconnecting in a team updates its own row')
 

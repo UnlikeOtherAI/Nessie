@@ -5,6 +5,7 @@ import type { PgRealtimeTransport } from '@nessie/runtime'
 import { parseOrganizationId, parseUserId } from '@nessie/schemas'
 import type { PrismaClient } from '@prisma/client'
 import type { Prisma } from '@prisma/client'
+import { getOrCreateSyncJob, resetJobForResync, type SyncPhase } from './comms-sync-checkpoint.js'
 import { mailArrivalReceipt } from './comms-mail-receipt.js'
 import { dispatchEmailArrivals } from './comms-arrival-triggers.js'
 import {
@@ -48,102 +49,11 @@ const MAX_PAGES_PER_RUN = 100
 
 const DEFAULT_INCREMENTAL_SWEEP_LIMIT = 100
 
-/**
- * Overlap subtracted from `lastSuccessfulSyncAt` when seeding the bounded
- * re-sync window after a cursor expiry, so nothing near the boundary is missed.
- */
-const CURSOR_RESYNC_OVERLAP_MS = 24 * 60 * 60 * 1000
-
-type SyncPhase = 'history' | 'incremental'
-
-/**
- * Recover from an expired provider cursor: drop the dead cursor, move the job
- * back into a bounded `history` back-fill seeded from the last successful sync
- * (minus a 1-day overlap when known), and mark it `pending` so the next run
- * resumes it instead of retrying the stale token forever.
- */
-const resetJobForBoundedResync = async (
-  prisma: PrismaClient,
-  jobId: string,
-  lastSuccessfulSyncAt: Date | null,
-  error: SyncCursorExpiredError,
-): Promise<void> => {
-  const seededOldest = lastSuccessfulSyncAt
-    ? new Date(lastSuccessfulSyncAt.getTime() - CURSOR_RESYNC_OVERLAP_MS)
-    : null
-  await prisma.commsSyncJob.update({
-    where: { id: jobId },
-    data: {
-      phase: 'history',
-      cursor: null,
-      status: 'pending',
-      oldestImportedAt: seededOldest,
-      newestImportedAt: null,
-      lastError: error.message,
-    },
-  })
-}
-
 const loadConnection = (prisma: PrismaClient, connectionId: string) =>
   prisma.commsConnection.findUnique({
     where: { id: connectionId },
     include: { credential: true },
   })
-
-/**
- * Resume the newest non-terminal sync job for this (connection, resource,
- * phase), or start a fresh one. A completed history back-fill is left alone; an
- * incremental job always continues from the newest job's cursor.
- */
-const getOrCreateSyncJob = async (
-  prisma: PrismaClient,
-  params: { connectionId: string; resourceId?: string; phase: SyncPhase },
-): Promise<{ job: Prisma.CommsSyncJobGetPayload<object>; alreadyComplete: boolean }> => {
-  const latest = await prisma.commsSyncJob.findFirst({
-    where: {
-      connectionId: params.connectionId,
-      resourceId: params.resourceId ?? null,
-      phase: params.phase,
-    },
-    orderBy: { createdAt: 'desc' },
-  })
-
-  if (params.phase === 'history' && latest?.status === 'completed') {
-    return { job: latest, alreadyComplete: true }
-  }
-
-  if (latest && latest.status !== 'completed') {
-    const job = await prisma.commsSyncJob.update({
-      where: { id: latest.id },
-      data: { status: 'running' },
-    })
-    return { job, alreadyComplete: false }
-  }
-
-  const baseline = !latest && params.phase === 'incremental'
-    ? await prisma.commsSyncJob.findFirst({
-      where: { connectionId: params.connectionId, phase: 'history', status: 'completed' },
-      orderBy: { createdAt: 'desc' },
-    }) : null
-  const watchBaseline = !latest && !baseline && params.phase === 'incremental'
-    ? await prisma.commsSubscription.findFirst({
-      where: { connectionId: params.connectionId, provider: 'google', status: 'active' },
-      orderBy: { createdAt: 'asc' }, select: { clientState: true },
-    }) : null
-  const job = await prisma.commsSyncJob.create({
-    data: {
-      connectionId: params.connectionId,
-      resourceId: params.resourceId ?? null,
-      phase: params.phase,
-      status: 'running',
-      cursor: latest?.cursor ?? baseline?.cursor
-        ?? (watchBaseline?.clientState ? JSON.stringify({ historyId: watchBaseline.clientState }) : null),
-      oldestImportedAt: latest?.oldestImportedAt ?? null,
-      newestImportedAt: latest?.newestImportedAt ?? null,
-    },
-  })
-  return { job, alreadyComplete: false }
-}
 
 const checkpointFromJob = (
   job: Prisma.CommsSyncJobGetPayload<object>,
@@ -179,18 +89,15 @@ const runSyncPhase = async (
   const claimId = await claimCommsSync(prisma, connection.id)
   if (!claimId) throw new Error('Communications sync already in progress')
   try {
-  if (phase === 'incremental' && !connection.initialSyncCompletedAt
-    && (connection.provider === 'microsoft' || (connection.provider === 'google'
-      && !await prisma.commsSubscription.findFirst({
-        where: { connectionId: connection.id, provider: 'google', status: 'active' }, select: { id: true },
-      })))) phase = 'history'
-  if (phase === 'incremental' && await prisma.commsSyncJob.findFirst({
-    where: { connectionId: connection.id, phase: 'history', status: { not: 'completed' } },
-  })) phase = 'history'
+  // Connection-level native setup (including legacy initial queue jobs) is
+  // arrival monitoring. Only resource-scoped imports explicitly request history.
+  const nativeMail = connection.provider === 'google' || connection.provider === 'microsoft'
+  if (nativeMail && !payload.resourceId) phase = 'incremental'
   const { job, alreadyComplete } = await getOrCreateSyncJob(prisma, {
     connectionId: payload.connectionId,
     resourceId: payload.resourceId,
     phase,
+    provider: connection.provider,
   })
   if (alreadyComplete) {
     return
@@ -294,25 +201,20 @@ const runSyncPhase = async (
       data: {
         lastSuccessfulSyncAt: new Date(),
         ...(payload.reconcile ? { lastMailReconciledAt: new Date() } : {}),
-        ...(phase === 'history' && !connection.initialSyncCompletedAt
+        ...(!connection.initialSyncCompletedAt
           ? { initialSyncCompletedAt: new Date() }
           : {}),
       },
     })
   } catch (error) {
     // An expired provider cursor will never succeed on retry against the same
-    // stale token: reset the job to a bounded re-sync and stop (no rethrow, so
+    // stale token: reset the checkpoint and stop (no rethrow, so
     // the queue does not retry the dead cursor).
     if (error instanceof SyncCursorExpiredError) {
-      await resetJobForBoundedResync(
-        prisma,
-        job.id,
-        connection.lastSuccessfulSyncAt,
-        error,
-      )
+      await resetJobForResync(prisma, job, connection, error)
       console.warn(
         `[comms-sync] cursor expired for connection ${connection.id} — `
-          + `job ${job.id} reset for bounded re-sync`,
+          + `job ${job.id} reset for re-sync`,
       )
       return
     }

@@ -31,7 +31,18 @@ Watches initialize even before the first sync timestamp and renew automatically
 (Gmail daily, Graph before expiry). Graph clientState is checked against its
 retained subscription nonce. Lifecycle notifications request recovery; a lost
 create result can recover an existing subscription for the same receiver and
-resource. Expired cursors run an inert history baseline before new arrivals.
+resource. Native OAuth setup and Sync now establish arrival checkpoints, not a
+full mailbox import. Gmail uses the active watch historyId or the profile's
+current historyId without calling messages.list. Graph starts delta queries
+with a receivedDateTime cutoff captured before folder discovery, retains it
+across opaque continuations and excludes older read-state change records.
+Legacy pending/running/failed connection-level native history jobs recover in
+place with the same row IDs; Gmail retains a saved historyId but strips list
+pagination. Resource-scoped explicit historical imports and chat-provider
+history remain inert and keep their checkpoints. Expired native arrival cursors
+establish a fresh baseline without replaying older messages. Mail during an
+expired-cursor gap is not claimed as delivered; live acceptance must distinguish
+that recovery boundary from a continuous valid watch.
 UOA-owned connections require the existing stored subject/epoch and a live
 exact-team entitlement before new use and renewal; unavailable authority fails
 closed. IMAP sockets keep the existing TLS/address protections and expiring DB
@@ -58,7 +69,12 @@ DATABASE_URL=… pnpm exec turbo run test --filter=@nessie/agent-mail --filter=@
 The protocol tests use real loopback sockets only through the protocol handshake
 seam, never an address-validation bypass. JWT tests sign fixture RSA tokens and
 check unknown-key fetch bounds. Graph tests cover nonce checks, expiry, removed
-subscription recreation and ambiguous-create recovery.
+subscription recreation and ambiguous-create recovery. Startup regressions use
+real Postgres rows and provider-shaped HTTP responses to exercise first sync
+before watch, legacy queue handling, failed/running startup recovery, resource
+import isolation, retained job IDs, no messages.list backfill, new arrival
+receipts, replay dedupe and expired-cursor rebaselining. Graph checks prove a
+fresh received-time cutoff survives paging and admits mail during discovery.
 
 For the account UI, run the existing Vite dev loop with this worktree's ports,
 then the local-only headless journey:
@@ -98,4 +114,5 @@ tranche; integrated revision and live-provider acceptance remain separate.
 Sources: [IMAP IDLE](https://www.rfc-editor.org/rfc/rfc2177),
 [Gmail push](https://developers.google.com/workspace/gmail/api/guides/push),
 [authenticated Pub/Sub push](https://cloud.google.com/pubsub/docs/authenticate-push-subscriptions),
-[Graph lifecycle recovery](https://learn.microsoft.com/en-us/graph/change-notifications-lifecycle-events).
+[Graph lifecycle recovery](https://learn.microsoft.com/en-us/graph/change-notifications-lifecycle-events),
+[Graph message delta filters](https://learn.microsoft.com/en-us/graph/api/message-delta?view=graph-rest-1.0).

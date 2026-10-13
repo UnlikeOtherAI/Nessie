@@ -40,7 +40,8 @@ export type CommsProvider = z.infer<typeof CommsProviderSchema>
 /**
  * `comms.sync.initial` — import historical messages for a connection. When
  * `resourceId` is set the job back-fills a single resource; otherwise it drives
- * whole-connection discovery + history. Resumable: the worker keeps the
+ * whole-connection discovery + history for chat providers. Native mail without
+ * a resource is legacy automatic setup and establishes arrival monitoring. Resumable: the worker keeps the
  * provider cursor on the `CommsSyncJob` row so a retry continues instead of
  * restarting.
  */
