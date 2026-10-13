@@ -82,7 +82,7 @@ export const personalAdmissionFixture = async (t: TestContext, builtin?: 'person
     personalDelegationId: delegation.id, publicKey: companion.publicKey, publicKeyFingerprint: companion.fingerprint,
     inferenceResourceId: resource.id, inventory: [model], inventoryObservedAt: new Date(), lastSeenAt: new Date() } })
   await prisma.agent.update({ where: { id: seed.agentId }, data: { ownerUserId: builtin ? null : owner.id,
-    visibility: 'private', organizationId: builtin ? null : seed.organizationId,
+    visibility: builtin ? 'workspace' : 'private', organizationId: builtin ? null : seed.organizationId,
     teamId: builtin ? null : teamId, provider: builtin ? null : 'executor/chatgpt',
     model: builtin ? null : model.name, systemManaged: Boolean(builtin),
     agentKind: builtin === 'personal_assistant' ? 'personal_assistant' : 'shared',
@@ -99,7 +99,7 @@ export const personalAdmissionFixture = async (t: TestContext, builtin?: 'person
     model: model.name, localInferenceBindingId: binding.id } })
   else await prisma.agent.update({ where: { id: agent.id }, data: { localInferenceBindingId: binding.id } })
   await prisma.scopedSetting.create({ data: { organizationId: seed.organizationId, scope: 'organization',
-    key: LOCAL_INFERENCE_ENABLED_SETTING_KEY, value: true } })
+    key: LOCAL_INFERENCE_ENABLED_SETTING_KEY, value: true, updatedByUserId: owner.id } })
   await prisma.localInferencePolicyVersion.create({ data: { organizationId: seed.organizationId } })
   const runFence = randomUUID()
   const runId = await createRun(prisma, seed, { status: 'running', executorToken: runFence })
