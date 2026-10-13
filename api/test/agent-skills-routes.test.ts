@@ -22,7 +22,7 @@ dbTest('agent Skills routes enforce selected-team reads, live edit authority and
     await prisma.team.createMany({ data: [teamId, otherTeamId].map(id => ({ id, projectId, name: id })) })
     await prisma.agent.createMany({ data: [{ id: agentId, teamId, systemManaged: false },
       { id: foreignId, teamId: otherTeamId, systemManaged: false }, { id: systemId, teamId, systemManaged: true }]
-      .map(row => ({ ...row, organizationId, name: 'Agent', ownerUserId: userId })) })
+      .map(row => ({ ...row, organizationId, name: 'Agent', ownerUserId: row.systemManaged ? null : userId })) })
     const url = `/api/agents/${agentId}/skills`
     const read = await app.inject({ url }); assert.equal(read.statusCode, 200, read.body)
     assert.equal(read.json().data.canEdit, true); assert.equal(read.json().data.mode, 'all_published')
