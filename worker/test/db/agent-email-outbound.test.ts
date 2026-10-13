@@ -43,7 +43,8 @@ const transport = {
 
 const seedMailbox = async (prisma: PrismaClient) => {
   const org = await prisma.organization.create({ data: { name: `out ${randomUUID()}` } })
-  const user = await prisma.user.create({ data: { email: `${randomUUID()}@test.local`, displayName: 'Local mail manager' } })
+  const user = await prisma.user.create({ data: {
+    email: `${randomUUID()}@test.local`, displayName: 'Local mail manager' } })
   await prisma.organizationMember.create({ data: { organizationId: org.id, userId: user.id, role: 'owner' } })
   const project = await prisma.project.create({ data: { name: 'p', organizationId: org.id } })
   const team = await prisma.team.create({ data: { name: 't', projectId: project.id } })
@@ -276,7 +277,8 @@ runDatabaseTest('frozen replies keep their original RFC source when newer mail a
     const inbound = await prisma.emailMessage.create({ data: {
       organizationId: seed.organizationId, mailboxId: seed.mailboxId, conversationId: first.conversationId,
       direction: 'inbound', folder: 'inbox', fromAddress: 'petra@example.com', textBody: 'Original source',
-      snippet: 'Original source', subject: 'Original topic', rfcMessageId: 'original@example.com', referencesIds: ['ancestor@example.com'],
+      snippet: 'Original source', subject: 'Original topic', rfcMessageId: 'original@example.com',
+      referencesIds: ['ancestor@example.com'],
       occurredAt: new Date(Date.now() - 10_000),
     } })
     for (const folder of ['inbox', 'spam']) await prisma.emailMessage.create({ data: {

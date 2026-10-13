@@ -127,7 +127,8 @@ export const queueOutboundEmail = async (
   if (existing) return existing
 
   const mailbox = await deps.prisma.agentMailbox.findFirst({
-    where: { id: input.mailboxId, organizationId: input.organizationId, retiredAt: null, enabled: true, canSend: true, status: 'active', deletedAt: null },
+    where: { id: input.mailboxId, organizationId: input.organizationId, retiredAt: null,
+      enabled: true, canSend: true, status: 'active', deletedAt: null },
   })
   if (!mailbox) throw new Error('Mailbox not found.')
   await assertMailboxExecutionAuthority(deps.prisma, mailbox)
