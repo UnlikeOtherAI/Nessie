@@ -33,7 +33,9 @@ export const useInboxStateLabel = () => {
  * sort, beside an Unreplied switch. Search takes the first row while it is
  * open, and stays open while a search applies.
  */
-export const CommsQueueHeader = ({ actions, onSearch, onSort, onState, onUnreplied, search, sort, state, titleTag, unreplied, view }: {
+export const CommsQueueHeader = ({
+  actions, onSearch, onSort, onState, onUnreplied, search, sort, state, titleTag, unreplied, view,
+}: {
   /** What a person can start from the queue, beside search: a first text on SMS. */
   actions?: ReactNode
   onSearch: (value: string) => void

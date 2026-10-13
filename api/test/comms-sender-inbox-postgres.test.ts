@@ -6,9 +6,8 @@ import { claimCommsReply, settleCommsReply, readCommsEmailCoverage, recoverComms
 import { loadCommsSenderList } from '../src/services/comms/sender-list.js'
 import { readCommsSender } from '../src/services/comms/sender-reader.js'
 import { requestCommsSenderReply } from '../src/services/comms/sender-request.js'
-import { actor, enableCommsMonitor, withFixture } from './comms-fixture.js'
+import { actor, commsRouteDeps, enableCommsMonitor, withFixture } from './comms-fixture.js'
 import { registerCustomerCommsConversationRoutes } from '../src/routes/customer-comms-conversations.js'
-import type { RouteDeps } from '../src/routes/types.js'
 
 const databaseTest = process.env.DATABASE_URL ? test : test.skip
 
@@ -17,8 +16,9 @@ databaseTest('only unreplied is a positive filter before sender grouping and pre
     const { prisma, organizationId, teamId, endpointId, streamId, conversationId, memberId } = fixture
     await enableCommsMonitor(fixture)
     const at = new Date('2026-10-01T10:00:00Z')
+    const contact = await prisma.commsContact.create({ data: { organizationId, teamId } })
     const identity = await prisma.commsContactIdentity.create({ data: {
-      organizationId, teamId, provider: 'email', senderKey: 'mixed@example.test',
+      organizationId, teamId, contactId: contact.id, provider: 'email', senderKey: 'mixed@example.test',
       firstSeenAt: at, lastSeenAt: at,
     } })
     await prisma.commsStream.update({ where: { id: streamId }, data: { identityId: identity.id } })
@@ -36,6 +36,7 @@ databaseTest('only unreplied is a positive filter before sender grouping and pre
       } })
       const sender = index === 0 ? identity : await prisma.commsContactIdentity.create({ data: {
         organizationId, teamId, provider: 'email', senderKey: `filter-${index}@example.test`,
+        contact: { create: { organizationId, teamId } },
         firstSeenAt: at, lastSeenAt: at,
       } })
       await prisma.commsStream.create({ data: { endpointId, identityId: sender.id,
@@ -44,11 +45,7 @@ databaseTest('only unreplied is a positive filter before sender grouping and pre
       seeded.push(row.id)
     }
     const app = Fastify()
-    registerCustomerCommsConversationRoutes(app, {
-      prisma, requireActorContext: () => actor(organizationId, memberId), requireUserActor: () => true,
-      encryptionKeyRing: 'isolated-test-encryption-key',
-      config: { mode: 'local', integrations: { deepCrmMcpUrl: 'https://deepcrm.example.test/mcp' } },
-    } as unknown as RouteDeps)
+    registerCustomerCommsConversationRoutes(app, commsRouteDeps(fixture, memberId))
     try {
       const list = async (query: string) => {
         const response = await app.inject({ method: 'GET', url: `/api/comms/conversations?view=mine&${query}` })
