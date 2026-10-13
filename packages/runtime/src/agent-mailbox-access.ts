@@ -3,7 +3,7 @@ import { agentWorkingInTeamWhere } from '@nessie/db'
 import { isAdminRole, type UoaSessionIdentity } from '@nessie/schemas'
 import { isAgentVisibleToUser } from './agent-access.js'
 import { resolveAgentEditAuthority } from './agent-edit-authority.js'
-import { resolveLiveEntitlements } from './uoa-live-entitlements.js'
+import { resolveLiveEntitlements, type ResolveLiveEntitlementsDeps } from './uoa-live-entitlements.js'
 import { liveEntitlementsMatchReader } from './disclosure-viewer.js'
 
 export type MailboxViewer = {
@@ -15,10 +15,11 @@ export type MailboxViewer = {
 export const resolveAgentMailboxAuthority = async (
   prisma: PrismaClient,
   input: MailboxViewer,
+  deps: ResolveLiveEntitlementsDeps = {},
 ): Promise<{ canRead: boolean; canManage: boolean; principalUserId: string | null }> => {
   const denied = { canRead: false, canManage: false, principalUserId: null }
   if (!input.teamId) return denied
-  const live = await resolveLiveEntitlements(prisma, { ...input, allowStoredIdentity: true })
+  const live = await resolveLiveEntitlements(prisma, { ...input, allowStoredIdentity: true }, deps)
   if (!liveEntitlementsMatchReader(live, input.organizationId, input.userId, input.teamId)) return denied
   if (live.kind === 'local' && !await prisma.teamMember.count({
     where: { teamId: input.teamId, userId: input.userId },
@@ -52,6 +53,7 @@ export const resolveAgentMailboxAuthority = async (
 export const canReadAgentMailbox = async (
   prisma: PrismaClient,
   input: Omit<MailboxViewer, 'agentId'> & { mailboxId: string },
+  deps: ResolveLiveEntitlementsDeps = {},
 ): Promise<boolean> => {
   if (!input.teamId) return false
   const mailbox = await prisma.agentMailbox.findFirst({
@@ -60,6 +62,6 @@ export const canReadAgentMailbox = async (
     select: { agentId: true, principalUserId: true },
   })
   if (!mailbox) return false
-  const authority = await resolveAgentMailboxAuthority(prisma, { ...input, agentId: mailbox.agentId })
+  const authority = await resolveAgentMailboxAuthority(prisma, { ...input, agentId: mailbox.agentId }, deps)
   return authority.canRead && authority.principalUserId === mailbox.principalUserId
 }

@@ -240,3 +240,5 @@ export * from './sms.js'
 export * from './kelpie.js'
 export * from './system-tool-feedback.js'
 export * from './executor-cancellation.js'
+
+export * from './agent-email-send.js'
