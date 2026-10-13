@@ -79,7 +79,8 @@ export const registerPrivateMailboxTransferRoutes = (
     if (!params) return reply
     try {
       await requirePrivateMailboxOwner(deps.prisma, ownerInput(actor, params.id))
-      return createApiResponse({ users: UserRecordSchema.array().parse(await privateMailboxRecipients(deps, actor, directory)) })
+      const recipients = await privateMailboxRecipients(deps, actor, directory)
+      return createApiResponse({ users: UserRecordSchema.array().parse(recipients) })
     } catch (error) {
       if (sendMailboxConnectionRefusal(reply, error)) return reply
       if (sendMemberManagementError(request, reply, error, 'team')) return reply
