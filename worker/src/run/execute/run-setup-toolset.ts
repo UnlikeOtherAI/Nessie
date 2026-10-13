@@ -29,6 +29,7 @@ import { confinedInternalEventRun, internalEventEntryOfRun, runForeignToolsets }
 import type { ExecutionDependencies, RunContext } from './types.js'
 import { hasDocumentsPromptTools, resolveAgentDocumentsHome } from './agent-documents.js'
 import { loadExplicitGoalIntent } from './explicit-goal-intent.js'
+import { resolveRunMailboxTools } from './agent-mailbox-tools.js'
 
 /**
  * Awaits every one of `reads`, then fails with the earliest-listed failure.
@@ -81,7 +82,9 @@ export const admitRunToolset = async (
         }) : Promise.resolve(null),
   )
   const allowedToolIds = genericWorkerOperationIds(context.workerAssignment ?? null, admittedToolIds)
-  const toolPolicy = agentRecord?.toolPolicy as Record<string, boolean> | null ?? null
+  const mailboxTools = await resolveRunMailboxTools(deps.prisma, { context, payload,
+    policy: agentRecord?.toolPolicy as Record<string, boolean> | null ?? null, enabledToolIds: allowedToolIds })
+  const toolPolicy = mailboxTools.toolPolicy
   const ticketWorkRun = payload.actorContext.actionContext.purpose === TICKET_WORK_PURPOSE
   // A customer's wake holds only the Clients tools and knowledge reads, and no
   // agent is offered the Clients tools without a channel (`clients-reply-setup.ts`).
@@ -165,7 +168,7 @@ export const admitRunToolset = async (
         principalUserId: context.run.principalUserId,
         systemChannelType: context.channel.systemChannelType,
       }),
-      withheldToolIds: resolveWithheldRunToolIds({
+      withheldToolIds: new Set([...mailboxTools.withheldToolIds, ...resolveWithheldRunToolIds({
         isHandoffTurn: input.isHandoffTurn,
         outcomeDesign: designInvocation?.kind === 'design',
         todosEnabled: (agentRecord?.todosEnabled ?? false) && todoScope !== null,
@@ -177,7 +180,7 @@ export const admitRunToolset = async (
         internalEvent,
         socialReach,
         filesystemToolsWithoutRoots,
-      }),
+      })]),
     },
   )
 
