@@ -98,6 +98,7 @@
     "effort": "Bemühung",
     "effortHelp": "Wie intensiv das Modell denkt. Es schränkt nicht ein, was eine Aufgabe ausgeben darf.",
     "effortHints": {
+      "max": "maximaler Denkaufwand",
       "high": "gründliches Denken in mehreren Schritten",
       "low": "schnelles, oberflächliches Denken",
       "medium": "ausgewogen — Standard",
@@ -105,6 +106,7 @@
       "ultra": "tiefstes verfügbares Denken"
     },
     "efforts": {
+      "max": "Maximum",
       "high": "Hoch",
       "low": "Niedrig",
       "medium": "Mittel",

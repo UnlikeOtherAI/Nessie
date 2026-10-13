@@ -98,6 +98,7 @@
     "effort": "Effort",
     "effortHelp": "À quel point le modèle réfléchit. Cela ne limite pas ce qu'une tâche peut dépenser.",
     "effortHints": {
+      "max": "effort de raisonnement maximal",
       "high": "raisonnement approfondi en plusieurs étapes",
       "low": "raisonnement rapide et superficiel",
       "medium": "équilibré — valeur par défaut",
@@ -105,6 +106,7 @@
       "ultra": "raisonnement le plus poussé proposé par le modèle"
     },
     "efforts": {
+      "max": "Maximum",
       "high": "Élevé",
       "low": "Faible",
       "medium": "Moyen",
