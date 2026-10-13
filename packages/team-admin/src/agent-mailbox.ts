@@ -53,6 +53,25 @@ export const mailboxLabelFromName = (name: string, separator = '-'): string => n
 export const personalAssistantLocalPart = (baseLabel: string, collision: number): string =>
   `${baseLabel}${collision === 1 ? '' : `.${collision}`}.pa`
 
+const nextPersonalAssistantCollision = async (
+  prisma: Pick<PrismaClient, 'personalAssistantMailAssignment' | 'agentMailbox'>,
+  input: { organizationId: string; baseLabel: string },
+): Promise<number> => {
+  const [assignments, mailboxes] = await Promise.all([
+    prisma.personalAssistantMailAssignment.findMany({ where: { organizationId: input.organizationId },
+      select: { baseLabel: true, collision: true } }),
+    prisma.agentMailbox.findMany({ where: { organizationId: input.organizationId }, select: { address: true } }),
+  ])
+  const reserved = new Set([
+    ...assignments.map((row) => personalAssistantLocalPart(row.baseLabel, row.collision)),
+    ...mailboxes.map((row) => row.address.slice(0, row.address.lastIndexOf('@'))),
+  ])
+  let collision = Math.max(0, ...assignments.filter((row) => row.baseLabel === input.baseLabel)
+    .map((row) => row.collision)) + 1
+  while (reserved.has(personalAssistantLocalPart(input.baseLabel, collision))) collision += 1
+  return collision
+}
+
 export const previewPersonalAssistantLocalPart = async (
   prisma: PrismaClient,
   input: { organizationId: string; principalRef: string; baseLabel: string },
@@ -63,11 +82,7 @@ export const previewPersonalAssistantLocalPart = async (
     } },
   })
   if (existing) return personalAssistantLocalPart(existing.baseLabel, existing.collision)
-  const last = await prisma.personalAssistantMailAssignment.findFirst({
-    where: { organizationId: input.organizationId, baseLabel: input.baseLabel },
-    orderBy: { collision: 'desc' }, select: { collision: true },
-  })
-  return personalAssistantLocalPart(input.baseLabel, (last?.collision ?? 0) + 1)
+  return personalAssistantLocalPart(input.baseLabel, await nextPersonalAssistantCollision(prisma, input))
 }
 
 export const createAgentMailbox = async (
@@ -97,12 +112,10 @@ export const createAgentMailbox = async (
           where: { organizationId_principalRef: { organizationId: input.organizationId, principalRef } },
         })
         if (!assignment) {
-          const last = await tx.personalAssistantMailAssignment.findFirst({
-            where: { organizationId: input.organizationId, baseLabel }, orderBy: { collision: 'desc' },
-          })
+          const collision = await nextPersonalAssistantCollision(tx, { organizationId: input.organizationId, baseLabel })
           assignment = await tx.personalAssistantMailAssignment.create({
             data: { organizationId: input.organizationId, principalRef, baseLabel,
-              collision: (last?.collision ?? 0) + 1 },
+              collision },
           })
         }
         localPart = personalAssistantLocalPart(assignment.baseLabel, assignment.collision)

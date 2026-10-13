@@ -7,7 +7,7 @@ import { canReadAgentMailbox, resolveDisclosureViewer, viewerSatisfiesBasis } fr
 import { buildViewerThreadWhere } from '../src/agent-conversation-access.js'
 import { buildDisclosureReadableThreadWhere } from '../src/agent-record.js'
 import { createAgentMailbox, loadAgentMailbox, updateAgentMailbox, retireAgentMailbox,
-  mailboxLabelFromName } from '../src/agent-mailbox.js'
+  mailboxLabelFromName, previewPersonalAssistantLocalPart } from '../src/agent-mailbox.js'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
 test('address labels normalize accents and separators without inventing a non-ASCII name', () => {
@@ -36,6 +36,9 @@ dbTest('mailbox identities preserve PA collision reservations across teams and p
     const agent = await prisma.agent.create({ data: { name: 'Personal Assistant', role: 'assistant',
       organizationId: org.id, agentKind: 'personal_assistant', systemManaged: true,
       surfacePolicy: 'dm_only', delegationMode: 'act_as_requesting_user' } })
+    await prisma.personalAssistantMailAssignment.create({ data: {
+      organizationId: org.id, principalRef: `reserved-${randomUUID()}`, baseLabel: 'jane.smith.2', collision: 1,
+    } })
     const create = (user: number, team: number) => createAgentMailbox(prisma, {
       agentId: agent.id, organizationId: org.id, teamId: teams[team].id,
       createdByUserId: users[user].id, principalUserId: users[user].id,
@@ -44,6 +47,8 @@ dbTest('mailbox identities preserve PA collision reservations across teams and p
     })
     const mailboxes = await Promise.all([create(0, 0), create(1, 0)])
     assert.equal(new Set(mailboxes.map((row) => row.address.split('@')[0])).size, 2)
+    assert.deepEqual(new Set(mailboxes.map((row) => row.address.split('@')[0])),
+      new Set(['jane.smith.pa', 'jane.smith.3.pa']), 'a numeric base label reserves the rendered .2 suffix')
     const otherTeam = await create(0, 1)
     assert.equal(otherTeam.address.split('@')[0], mailboxes[0].address.split('@')[0])
     assert.equal(await loadAgentMailbox(prisma, { agentId: agent.id, organizationId: org.id,
@@ -92,6 +97,10 @@ dbTest('mailbox identities preserve PA collision reservations across teams and p
     await prisma.emailMessage.update({ where: { id: queued.id }, data: { deliveryState: 'queued' } })
     await retireAgentMailbox(prisma, { mailboxId: first.id, organizationId: org.id, teamId: teams[0].id })
     assert.equal((await prisma.emailMessage.findUniqueOrThrow({ where: { id: queued.id } })).deliveryState, 'cancelled')
+    const retiredLabel = first.address.slice(0, first.address.indexOf('@')).slice(0, -3)
+    assert.equal(await previewPersonalAssistantLocalPart(prisma, {
+      organizationId: org.id, principalRef: `new-${randomUUID()}`, baseLabel: retiredLabel,
+    }), `${retiredLabel}.2.pa`, 'a new base cannot reuse a retired final local part')
     const normalHomeThread = await prisma.thread.findFirstOrThrow({ where: { channelId: first.channelId,
       emailConversation: { is: null } } })
     assert.equal(await prisma.thread.count({ where: { id: normalHomeThread.id,
