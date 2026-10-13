@@ -305,7 +305,8 @@ export const updateAgentRecord = async (
           : input.ownerUserId === undefined
             ? existing.ownerUserId
             : input.ownerUserId,
-        provider: localBinding ? localBinding.provider : (transfersOwnership ? null : input.provider ?? existing.provider),
+        provider: localBinding ? localBinding.provider
+          : (transfersOwnership ? null : input.provider ?? existing.provider),
         role: input.role ?? existing.role,
         contextStrategy: existing.systemManaged ? 'standard' : input.contextStrategy ?? existing.contextStrategy,
         runLimits: runLimitsWriteValue(input.runLimits),

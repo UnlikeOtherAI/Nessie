@@ -9,7 +9,7 @@ row needs focused deployment-client spies or signed transport evidence.
 | Model listing, prepare, Save | Private custom or sole-reader builtin overlay; fresh selected-team membership and exact source pins | Listing/preparation/Save implemented; signed full-flow fixtures pending |
 | Resource attachment | Separate profile/generation/consent capacity; physical/Desktop remains weights-only | Signed transaction fixture implemented; trusted producer/socket integration pending |
 | Actual cloud recipient policy | OpenAI hosting regions and exact executor/model policy at listing, prepare and Save | Focused policy fixture implemented; dispatch/provenance gate pending |
-| Main/resumed model | Immutable run first, live authority each call, OpenAI cloud policy, no paid fallback | Pending |
+| Main/resumed model | Immutable run first, live authority each call, OpenAI cloud policy, no paid fallback | Admission reader and helper regressions implemented; actual dispatch/receipt integration pending |
 | Root admission | Unbounded ordinary output reservation; persist original root invocation before dispatch | Pending |
 | Receipt result/termination | Original signed attempt scope only; no epoch readmission/provider replay | Runtime auth and settlement pending |
 | Stop/Pause/interruption | Accepted provider request retains unknown; terminal usage settles original reservation only | Pending |
@@ -22,7 +22,7 @@ row needs focused deployment-client spies or signed transport evidence.
 | Reviews/notes/compaction | Source/provenance/cap admission; essential compaction refuses if unsupported | Pending |
 | Mandatory safety review | Human approval remains mandatory when reviewer unavailable | Pending |
 | Delegation/handoff/subtasks | Exact pinned source and owner-origin root; shared-origin work excluded | Pending |
-| Background/continuation | Revalidate durable owner authorization and local consent; no implicit adoption | Pending |
+| Background/continuation | Revalidate durable owner authorization and local consent; no implicit adoption | Continuation source inheritance implemented; background refuses until explicit durable authorization producer exists |
 | Legacy ownerless physical recovery | Independent typed inventory with launch barrier; preserve uncertain slots | Runtime producer pending; remains blocked |
 
 Portable checks run centrally on Maxis through focused Turbo tasks with an
