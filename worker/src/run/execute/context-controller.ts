@@ -129,6 +129,7 @@ export const createRunContextController = async (deps: ExecutionDependencies,
     const sourceReceipts = new Map<string, ContextSourceReceipt>()
     for (const group of groupMessages(messages)) {
       const adapter = providerInputAdapterOf(group[0]!)
+      const skillDocument = adapter === 'catalogue_skill'
       if (group.some(message => !providerInputAdapterOf(message))) throw new ContextDurabilityError('Unclassified context admission')
       const platform = group[0]!.role === 'system' && ['prompt_system', 'global_catalogue', 'wind_down',
         'loop_instruction']
@@ -150,9 +151,9 @@ export const createRunContextController = async (deps: ExecutionDependencies,
       const evidenceRef = await retainContextEvidence({ prisma: deps.prisma, runId: context.run.id, contextKey,
         payload: { id, messages: normalized }, sourceReceipts: groupReceipts })
       blocks.push(admitContextBlock({ id, messages: normalized, scope,
-        kind: platform ? adapter === 'global_catalogue' ? 'directory' : 'instructions' : protectedRequest ? (initial ? 'request' : 'amendment') : 'exchange',
-        trust: platform ? 'platform' : normalized[0]?.role === 'user' ? 'user' : 'derived',
-        retention: platform || protectedRequest ? 'protected' : 'editable', sources: groupReceipts.map(source => source.source), evidenceRef }))
+        kind: skillDocument ? 'instructions' : platform ? adapter === 'global_catalogue' ? 'directory' : 'instructions' : protectedRequest ? (initial ? 'request' : 'amendment') : 'exchange',
+        trust: skillDocument ? 'source' : platform ? 'platform' : normalized[0]?.role === 'user' ? 'user' : 'derived',
+        retention: skillDocument || platform || protectedRequest ? 'protected' : 'editable', sources: groupReceipts.map(source => source.source), evidenceRef }))
       offset += group.length
     }
     return { blocks, sourceReceipts: [...sourceReceipts.values()] }
