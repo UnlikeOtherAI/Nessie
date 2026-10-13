@@ -420,6 +420,17 @@ Neither contract carries OAuth URL/state/code, credentials or identity profiles.
 The CLI grammar is `personal-chatgpt status|start|cancel|disconnect`; implementation
 and fixed existing-console native bridge wiring remain part of this tranche.
 
+
+Managed Linux custody uses the native [creation and inventory contract](managed-runtime-custody.md).
+Its scope is installed immutable releases and actual kernel process generations;
+reading current files beside an already-running Node process is not launch proof.
+The native callback holds the machine and account admission locks through guard
+publication. A persistent public inventory-transition claim keeps later launches
+fenced after uncertain helper exit; normal supervisor tree clearance or a new
+kernel boot permits automatic recovery. These primitives do not enable a token
+store or OAuth consumer by themselves. Windows service and macOS managed runtime
+consumers remain separate required platform implementations.
+
 Live personal claim and durable acceptance now revalidate the original attempt's
 source before opening encrypted request bytes. The server locks original root,
 physical run, shared agent writer/policy, then resource/host before lifecycle's
