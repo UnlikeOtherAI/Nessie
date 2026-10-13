@@ -18,8 +18,8 @@ stays `navigation.customers` = "Contacts".
 ```
 👤 Contacts                        /comms/customers
       All                   1 393  /comms/customers?view=all
-      CRM records                  /comms/customers?view=records
-      ▸ Records           (collapsed initially; stage children when `ready`)
+      ▸ Records                    /comms/customers?view=records
+                            (collapsed initially; stage children when `ready`)
           New trial            12  /comms/customers?stage=<key>&team=<teamId>
           Onboarding            8  …
   Businesses                       /comms/businesses

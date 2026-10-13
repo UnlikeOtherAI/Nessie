@@ -146,6 +146,7 @@
     "test:e2e:personal-todos": "node e2e/personal-todos/run.mjs",
     "test:e2e:screen-bar": "node --import tsx e2e/screen-bar/run.mjs",
     "test:e2e:team-destinations": "node e2e/team-destinations/run.mjs",
+    "test:e2e:clients-lifecycle": "node e2e/crm-records/lifecycle-stages.mjs",
     "test:e2e:crm-records": "node e2e/crm-records/run.mjs",
     "test:e2e:comms-import": "node e2e/comms/run-client-import.mjs",
     "test:e2e:organization-admin": "node e2e/organization-admin/run.mjs",
