@@ -1,14 +1,32 @@
 import { authorizeExecutorDaemonControlCall } from '@nessie/executor-manage'
-import { ExecutorChatgptDelegationChallengeRequestSchema, ExecutorChatgptDelegationConfirmSchema } from '@nessie/schemas'
+import { ExecutorChatgptDelegationChallengeRequestSchema, ExecutorChatgptDelegationConfirmSchema,
+  ExecutorChatgptDisconnectSchema } from '@nessie/schemas'
 import type { FastifyInstance } from 'fastify'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
-import { consumeExecutorPersonalChallenge, issueExecutorPersonalChallenge } from '../services/executor-personal-delegation.js'
+import { consumeExecutorPersonalChallenge, disconnectExecutorPersonalProfile,
+  issueExecutorPersonalChallenge } from '../services/executor-personal-delegation.js'
 import { resolvePublicOrigin } from '../lib/public-origin.js'
 import { sendExecutorError } from './executor-route-errors.js'
 import type { RouteDeps } from './types.js'
 
 /** Machine attestation is limited to a server-built, one-use authority, followed by companion key proof. */
 export const registerExecutorPersonalDelegationRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
+  app.post('/api/local-inference/daemon/personal-disconnect', { config: { public: true } }, async (request, reply) => {
+    const body = parseInput(ExecutorChatgptDisconnectSchema, request.body, reply)
+    if (!body) return reply
+    const { signature, ...payload } = body
+    try {
+      const expectedServerOrigin = resolvePublicOrigin(request, deps.config)
+      const result = await authorizeExecutorDaemonControlCall(deps.prisma, { ...body, payload,
+        signature, type: 'chatgpt.disconnect' }, tx => disconnectExecutorPersonalProfile(tx, deps.config, {
+          ...body, expectedServerOrigin,
+        }))
+      return createApiResponse(result)
+    } catch (error) {
+      if (sendExecutorError(reply, error)) return reply
+      return sendApiError(reply, 403, 'CHATGPT_DISCONNECT_UNAVAILABLE', 'The local profile could not be disconnected.')
+    }
+  })
   app.post('/api/local-inference/daemon/personal-challenge', { config: { public: true } }, async (request, reply) => {
     const body = parseInput(ExecutorChatgptDelegationChallengeRequestSchema, request.body, reply)
     if (!body) return reply

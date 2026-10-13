@@ -41,3 +41,7 @@ export const ExecutorChatgptDelegationConfirmSchema = ExecutorChatgptContextRequ
   challengeId: z.string().uuid(), digest: z.string().regex(/^[a-f0-9]{64}$/u),
   companionSignature: z.string().min(32).max(1_024),
 })
+export const ExecutorChatgptDisconnectSchema = ExecutorChatgptContextRequestSchema.extend({
+  profileId: z.string().uuid(), serverOrigin: z.string().url().max(512),
+  organizationId: z.string().uuid(), teamId: z.string().uuid(),
+}).strict()

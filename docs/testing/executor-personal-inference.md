@@ -280,3 +280,13 @@ the exclusive migrated database. This includes the repaired HTTP nonempty-core
 case, real source/Save contention in both orders, receipt capacity, scoped
 admission and auxiliary omission. It does not establish native actor activation,
 an installed authentication-to-answer journey or live OpenAI account access.
+
+The operational actor checkpoint adds focused deterministic custody tests to
+`test:chatgpt-auth`: original host/parent epoch signing after restart, four-origin
+capacity without eviction, exact admission/source refusal, and failed delivery
+retaining clearance. Credential-store fixtures distinguish disconnect deletion
+authority from token grant authority. The guard gate checks canonical first-use
+publication and refusal to reset missing guard state. API auth includes permanent
+profile work revocation and namespace substitution refusal. These fixtures do not
+claim native installation, browser login or real provider inference evidence; the
+installed Linux mock-provider foreground journey remains the next acceptance gate.

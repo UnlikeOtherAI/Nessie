@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { mkdtemp, mkdir, readFile, rm, symlink, writeFile } from 'node:fs/promises'
+import { mkdtemp, mkdir, readFile, rm, symlink, unlink, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { spawn } from 'node:child_process'
@@ -44,6 +44,18 @@ const fixture = async (realAdmissionProcesses = false) => {
   })
   return { directory, guard, clean: () => rm(directory, { recursive: true, force: true }) }
 }
+
+test('first-use initialization precedes profile metadata and never resets a missing protected guard', async () => {
+  const { directory, guard, clean } = await fixture()
+  try {
+    await guard.initialize()
+    await mkdir(join(directory, 'profiles'))
+    assert.equal((await guard.status()).protection, null)
+    await unlink(join(directory, 'guard.json'))
+    await assert.rejects(guard.initialize(), /guard_missing/u)
+    await assert.rejects(readFile(join(directory, 'guard.json')), { code: 'ENOENT' })
+  } finally { await clean() }
+})
 
 test('unknown compatibility prevents any credential write; inactive access preserves behavior', async () => {
   const { directory, guard, clean } = await fixture()

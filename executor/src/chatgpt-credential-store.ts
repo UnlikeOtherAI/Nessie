@@ -12,7 +12,7 @@ import type { ChatgptTokens } from './chatgpt-oauth-provider.js'
 
 /** Constructed only inside a registered credential process after native custody admission. */
 export type ChatgptCredentialAuthority = {
-  assertCurrent: () => Promise<void>
+  assertCurrent: (purpose?: 'grant' | 'clear') => Promise<void>
 }
 const invalid: () => never = () => { throw new PersonalInferenceProtectionError('chatgpt_credential_fenced') }
 const bytes = (record: ChatgptTokenRecord): Buffer => Buffer.from(`${JSON.stringify(record)}\n`)
@@ -33,8 +33,8 @@ export class ChatgptCredentialStore {
     this.path = join(this.directory, 'credentials.json')
   }
 
-  private async read(): Promise<{ record: ChatgptTokenRecord; digest: string } | null> {
-    await this.input.authority.assertCurrent()
+  private async read(purpose: 'grant' | 'clear'): Promise<{ record: ChatgptTokenRecord; digest: string } | null> {
+    await this.input.authority.assertCurrent(purpose)
     try {
       await assertOwnerOnlyStatePath(this.path, 'file', this.input.security)
       const value = await readFile(this.path)
@@ -46,8 +46,8 @@ export class ChatgptCredentialStore {
     } catch (error) { if (missing(error)) return null; throw error }
   }
 
-  private async locked<T>(work: () => Promise<T>): Promise<T> {
-    await this.input.authority.assertCurrent()
+  private async locked<T>(purpose: 'grant' | 'clear', work: () => Promise<T>): Promise<T> {
+    await this.input.authority.assertCurrent(purpose)
     await this.input.mutation.ensureDirectory(this.directory)
     const lock = await acquireOwnerStateLock(this.directory, 'credential.lock', {
       ...this.input.lock, security: this.input.security,
@@ -57,21 +57,21 @@ export class ChatgptCredentialStore {
 
   /** A sign-in never silently overwrites another account/generation's live bytes. */
   save(tokens: ChatgptTokens): Promise<void> {
-    return this.locked(async () => {
-      const prior = await this.read()
+    return this.locked('grant', async () => {
+      const prior = await this.read('grant')
       if (prior !== null) invalid()
       const record = ChatgptTokenRecordSchema.parse({ format: 1, profileId: this.input.profileId,
         accountGeneration: this.input.accountGeneration, consentRevision: this.input.consentRevision,
         revision: 1, rotationId: null, tokens })
-      await this.input.authority.assertCurrent()
+      await this.input.authority.assertCurrent('grant')
       await this.input.mutation.mutate(this.path, { operation: 'replace', expectedDigest: null, bytes: bytes(record) })
     })
   }
 
   /** Only this credential process receives token objects; status reads public metadata. */
   load(): Promise<ChatgptTokens> {
-    return this.locked(async () => {
-      const value = await this.read()
+    return this.locked('grant', async () => {
+      const value = await this.read('grant')
       if (!value?.record.tokens || value.record.rotationId !== null) invalid()
       return value.record.tokens
     })
@@ -79,13 +79,13 @@ export class ChatgptCredentialStore {
 
   /** Persist nonretryability before POST; only an exact successful CAS publishes replacements. */
   refresh(exchange: (previous: ChatgptTokens) => Promise<ChatgptTokens>): Promise<ChatgptTokens> {
-    return this.locked(async () => {
-      const prior = await this.read()
+    return this.locked('grant', async () => {
+      const prior = await this.read('grant')
       if (!prior?.record.tokens || !prior.record.tokens.refreshToken || prior.record.rotationId !== null) invalid()
       const spent: ChatgptTokenRecord = { ...prior.record, revision: prior.record.revision + 1,
         rotationId: randomUUID(), tokens: null }
       const spentBytes = bytes(spent)
-      await this.input.authority.assertCurrent()
+      await this.input.authority.assertCurrent('grant')
       await this.input.mutation.mutate(this.path, {
         operation: 'replace', expectedDigest: prior.digest, bytes: spentBytes,
       })
@@ -97,7 +97,7 @@ export class ChatgptCredentialStore {
       }
       const next = ChatgptTokenRecordSchema.parse({ ...spent, revision: spent.revision + 1,
         rotationId: null, tokens: replacement })
-      await this.input.authority.assertCurrent()
+      await this.input.authority.assertCurrent('grant')
       await this.input.mutation.mutate(this.path, {
         operation: 'replace', expectedDigest: chatgptBytesDigest(spentBytes), bytes: bytes(next),
       })
@@ -107,13 +107,13 @@ export class ChatgptCredentialStore {
 
   /** Runs in a registered short-lived credential child, never the final public controller. */
   clear(revoke: (tokens: ChatgptTokens) => Promise<boolean>): Promise<{ remoteRevoked: boolean | null }> {
-    return this.locked(async () => {
-      const prior = await this.read()
+    return this.locked('clear', async () => {
+      const prior = await this.read('clear')
       let remoteRevoked: boolean | null = null
       if (prior?.record.tokens) {
         try { remoteRevoked = await revoke(prior.record.tokens) } catch { remoteRevoked = false }
       }
-      await this.input.authority.assertCurrent()
+      await this.input.authority.assertCurrent('clear')
       if (prior) await this.input.mutation.mutate(this.path, { operation: 'delete', expectedDigest: prior.digest })
       await this.input.mutation.barrier(this.directory)
       return { remoteRevoked }

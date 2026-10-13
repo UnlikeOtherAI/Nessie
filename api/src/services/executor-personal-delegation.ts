@@ -11,6 +11,28 @@ type Database = PrismaClient | Prisma.TransactionClient
 const fail = (code: string): never => { throw new Error(code) }
 const digest = (value: unknown): string => createHash('sha256').update(canonicalExecutorJson(value)).digest('hex')
 
+/** Permanent work revocation preserves the original key only for historical receipts. */
+export const disconnectExecutorPersonalProfile = async (tx: Database, config: NessieConfig, input: {
+  executorId: string; connectionEpoch: string; profileId: string; serverOrigin: string; expectedServerOrigin: string
+  organizationId: string; teamId: string
+}): Promise<{ disconnected: true }> => {
+  assertExecutorPersonalOrigin(config, input.serverOrigin, input.expectedServerOrigin)
+  const delegation = await tx.executorPersonalInferenceDelegation.findUnique({ where: {
+    executorId_profileId: { executorId: input.executorId, profileId: input.profileId },
+  } })
+  // The signed paired owner can revoke even after membership loss. It cannot
+  // create a delegation, choose another namespace, or resurrect the old key.
+  if (delegation && (delegation.organizationId !== input.organizationId || delegation.teamId !== input.teamId
+    || delegation.serverOrigin !== input.serverOrigin)) return fail('CHATGPT_PROFILE_SCOPE_MISMATCH')
+  if (delegation) {
+    const at = delegation.revokedAt ?? new Date()
+    await tx.executorPersonalInferenceDelegation.update({ where: { id: delegation.id }, data: {
+      revokedAt: at, receiptOnlyAt: delegation.receiptOnlyAt ?? at,
+    } })
+  }
+  return { disconnected: true }
+}
+
 export const issueExecutorPersonalChallenge = async (
   tx: Database, config: NessieConfig, input: { executorId: string; connectionEpoch: string; profileId: string
     publicKey: string; serverOrigin: string; expectedServerOrigin: string },
@@ -47,7 +69,9 @@ export const consumeExecutorPersonalChallenge = async (
     ...(challenge.authority as Record<string, unknown>), digest: challenge.authorityDigest,
   })
   assertExecutorPersonalOrigin(config, authority.principal.serverOrigin, input.expectedServerOrigin)
-  if (personalCompanionKeyFingerprint(challenge.publicKey) !== authority.publicKeyFingerprint) return fail('CHATGPT_KEY_INVALID')
+  if (personalCompanionKeyFingerprint(challenge.publicKey) !== authority.publicKeyFingerprint) {
+    return fail('CHATGPT_KEY_INVALID')
+  }
   const principal = await resolveExecutorPersonalPrincipal(tx, {
     executorId: input.executorId, connectionEpoch: input.connectionEpoch,
     serverOrigin: authority.principal.serverOrigin, config,
@@ -93,7 +117,8 @@ export const consumeExecutorPersonalChallenge = async (
   }, update: {} })
   if (host.revokedAt) return fail('CHATGPT_HOST_REVOKED')
   return ExecutorChatgptContextSchema.parse({ protocolVersion: 1, nonce: input.nonce, executorId: input.executorId,
-    hostId: host.id, hostConnectionEpoch: String(host.connectionEpoch), delegationId: delegated.id, profileId: challenge.profileId, role: 'chatgpt',
+    hostId: host.id, hostConnectionEpoch: String(host.connectionEpoch), delegationId: delegated.id,
+    profileId: challenge.profileId, role: 'chatgpt',
     publicKeyFingerprint: challenge.publicKeyFingerprint, connectionEpoch: input.connectionEpoch, principal,
     deployment: config.mode, observedAt: new Date().toISOString(), expiresAt: expiresAt.toISOString() })
 }

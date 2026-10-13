@@ -148,6 +148,13 @@ export class PersonalInferenceGuard {
     }
   }
 
+  /** Canonical first-use publication before any profile directory is created. */
+  async initialize(): Promise<void> {
+    // Publish the empty guard before first public profile metadata. Existing
+    // profile directories without a guard remain corruption, never a reset.
+    await this.mutate(async () => undefined)
+  }
+
   /** Read on every operation; no stale in-process allow survives sign-in or sign-out. */
   async assertExecutionAuthority(_authority: unknown): Promise<void> {
     const { protection } = await this.read()
