@@ -317,7 +317,11 @@
     "stageCount_other": "{{count}} zákazníků v této fázi",
     "stageCount": "{{count}} zákazníků v této fázi",
     "expand": "Rozbalit {{name}}",
-    "collapse": "Sbalit {{name}}"
+    "collapse": "Sbalit {{name}}",
+    "reorderMailbox": "Přesunout {{label}}",
+    "reorderInstructions": "Stisknutím mezerníku vyberte schránku, šipkami ji přesuňte a mezerníkem ji umístěte. Klávesou Escape přesun zrušíte.",
+    "reorderPosition": "{{label}}, pozice {{position}} z {{total}}.",
+    "reorderCancelled": "Přesun schránky {{label}} zrušen."
   },
   "chips": {
     "label": "Aktivní filtry",

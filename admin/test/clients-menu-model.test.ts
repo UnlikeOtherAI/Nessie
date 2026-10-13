@@ -111,11 +111,11 @@ test('Inbox holds the three views, teams and accounts', () => {
     'Mine',
     'Unassigned',
     '— Teams',
-    'Product',
     'Billing',
+    'Product',
     '— Accounts',
-    'Support',
     'Sales line',
+    'Support',
   ])
   assert.deepEqual(
     rowsOf(held).map((row) => row.to),
@@ -123,10 +123,10 @@ test('Inbox holds the three views, teams and accounts', () => {
       '/comms/inbox?view=all',
       '/comms/inbox?view=mine',
       '/comms/inbox?view=unassigned',
-      '/comms/inbox?view=all&team=product',
       '/comms/inbox?view=all&team=billing',
-      '/comms/inbox?view=all&endpoint=support',
+      '/comms/inbox?view=all&team=product',
       '/comms/inbox?view=all&endpoint=sales',
+      '/comms/inbox?view=all&endpoint=support',
     ],
   )
 })
@@ -134,7 +134,7 @@ test('Inbox holds the three views, teams and accounts', () => {
 test('Inbox destinations carry their own marks; each network picture names its provider', () => {
   const held = rows(build(), 'inbox')
   assert.deepEqual(
-    held.slice(0, 6).map((row) => row.leading),
+    held.filter((row) => !row.id.startsWith('account:') || row.id === 'account:support').map((row) => row.leading),
     [
       { icon: 'conversations' },
       { icon: 'person' },
@@ -280,7 +280,7 @@ test('the Inbox lists the team’s lifecycle stages as queues under its accounts
   const said = (item: SidebarMenuItem) =>
     item.kind === 'heading' ? `— ${item.label}` : item.kind === 'row' && item.label
   assert.deepEqual(held.map(said).slice(6), [
-    '— Accounts', 'Support', 'Sales line', '— Lifecycle', 'Lead', 'Customer', 'New trial',
+    '— Accounts', 'Sales line', 'Support', '— Lifecycle', 'Lead', 'Customer', 'New trial',
   ], 'the stage queues close the Inbox section; Mailboxes is a section of its own')
   const stages = rowsOf(held).filter((row) => row.id.startsWith('inbox-stage:'))
   assert.deepEqual(stages.map((row) => [row.to, row.count]), [

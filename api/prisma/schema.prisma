@@ -3964,7 +3964,7 @@ model Agent {
   modelSubscription              ModelSubscription?              @relation(fields: [modelSubscriptionId], references: [id], onDelete: SetNull)
 
   agentCards AgentCard[]
-  mailbox    AgentMailbox?
+  mailboxes  AgentMailbox[]
 
   cloudBrowserSessions        CloudBrowserSession[]
   agentBrowserTabs            AgentBrowserTab[]            @relation("AgentBrowserTabOwner")
@@ -10068,6 +10068,7 @@ enum EmailDeliveryState {
   delivery_unknown
   bounced
   complained
+  cancelled
 }
 
 enum EmailDomainStatus {
@@ -10080,7 +10081,14 @@ enum EmailDomainStatus {
 model AgentMailbox {
   id              String                 @id @default(uuid()) @db.Uuid
   organizationId  String                 @map("organization_id") @db.Uuid
-  agentId         String                 @unique @map("agent_id") @db.Uuid
+  agentId         String                 @map("agent_id") @db.Uuid
+  teamId          String                 @map("team_id") @db.Uuid
+  principalUserId String?                @map("principal_user_id") @db.Uuid
+  enabled         Boolean                @default(false)
+  canSend         Boolean                @default(false) @map("can_send")
+  /// Authorized enabling principal and existing UOA assertion references;
+  /// revalidated before provider work, never derived from a correspondent.
+  inferenceOrigin Json?                  @map("inference_origin")
   // Full, lowercased address. Unique per deployment — deleting a mailbox
   // retires the address permanently (retiredAt set, row kept read-only) so a
   // recycled local part can never inherit an old correspondent's trust.
@@ -10110,7 +10118,36 @@ model AgentMailbox {
   messages      EmailMessage[]
 
   @@index([organizationId, status])
+  @@index([agentId, teamId, principalUserId])
   @@map("agent_mailboxes")
+}
+
+/// Mail-routing assignment only: names and profile data remain UOA-owned.
+/// Retained forever so a departing person's collision number is never reused.
+model PersonalAssistantMailAssignment {
+  id             String @id @default(uuid()) @db.Uuid
+  organizationId String @map("organization_id") @db.Uuid
+  principalRef   String @map("principal_ref")
+  baseLabel      String @map("base_label")
+  collision      Int
+  createdAt      DateTime @default(now()) @map("created_at")
+
+  @@unique([organizationId, principalRef])
+  @@unique([organizationId, baseLabel, collision])
+  @@map("personal_assistant_mail_assignments")
+}
+
+/// Exact record of the user-approved historical agent-name remediation.
+model AgentNameRemediation {
+  id           String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  agentId      String @map("agent_id") @db.Uuid
+  oldName      String @map("old_name")
+  newName      String @map("new_name")
+  migrationKey String @map("migration_key")
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  @@unique([agentId, migrationKey])
+  @@map("agent_name_remediations")
 }
 
 /// Custom sending domains verified in the deployment's own SES account (P2,
@@ -10211,13 +10248,24 @@ model EmailMessage {
   // rendering only.
   sentByRunId        String?                    @map("sent_by_run_id") @db.Uuid
   approvalId         String?                    @map("approval_id") @db.Uuid
+  // Server-only frozen source/capability references for delivery-time revalidation.
+  sendContext        Json?                      @map("send_context")
   occurredAt         DateTime                   @map("occurred_at")
   createdAt          DateTime                   @default(now()) @map("created_at")
+
+  folder             String                     @default("inbox")
+  spamReason         String?                    @map("spam_reason")
+  spamPlacedAt       DateTime?                  @map("spam_placed_at")
+  spamExpiresAt      DateTime?                  @map("spam_expires_at")
+  processingVersion  Int                        @default(0) @map("processing_version")
+  deletedAt          DateTime?                  @map("deleted_at")
+  processing         EmailMessageProcessing?
 
   organization Organization      @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   mailbox      AgentMailbox      @relation(fields: [mailboxId], references: [id], onDelete: Cascade)
   conversation EmailConversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
 
+  @@index([folder, spamExpiresAt])
   @@index([conversationId, occurredAt])
   // Threading lookup (In-Reply-To / References resolution) — an index, never a
   // uniqueness claim: a forged or duplicated Message-ID must degrade to a new
@@ -13332,4 +13380,54 @@ model ToolImageAttachmentRun {
   @@id([attachmentId, runId])
   @@index([runId, toolCallId])
   @@map("tool_image_attachment_runs")
+}
+
+/// Durable projections/admission. Message folder/version is always the authority.
+model EmailMessageProcessing {
+  messageId String @id @map("message_id") @db.Uuid
+  message EmailMessage @relation(fields: [messageId], references: [id], onDelete: Cascade)
+  version Int @default(0)
+  extractedText String? @map("extracted_text")
+  extractionVersion String? @map("extraction_version")
+  sourceHash String? @map("source_hash")
+  embedding Unsupported("vector(1024)")?
+  embeddingModel String? @map("embedding_model")
+  indexCursor Int @default(0) @map("index_cursor")
+  chunks EmailMessageChunk[]
+  indexState String @default("pending") @map("index_state")
+  indexAttempts Int @default(0) @map("index_attempts")
+  admissionState String @default("pending") @map("admission_state")
+  admissionAttempts Int @default(0) @map("admission_attempts")
+  authorizationOrigin Json? @map("authorization_origin")
+  authorizationHash String? @map("authorization_hash")
+  admissionDecision Json? @map("admission_decision")
+  leaseToken String? @map("lease_token") @db.Uuid
+  leaseUntil DateTime? @map("lease_until")
+  nextAttemptAt DateTime @default(now()) @map("next_attempt_at")
+  lastError String? @map("last_error")
+  @@index([nextAttemptAt, leaseUntil])
+  @@map("email_message_processing")
+}
+
+/// Product-owned correspondence trust; no human identity/profile authority.
+model EmailTrustedSender {
+  mailboxId String @map("mailbox_id") @db.Uuid
+  address String
+  createdAt DateTime @default(now()) @map("created_at")
+  @@id([mailboxId, address])
+  @@map("email_trusted_senders")
+}
+
+/// Bounded tokenizer chunks, owned by the canonical message processing generation.
+model EmailMessageChunk {
+  messageId String @map("message_id") @db.Uuid
+  chunkIndex Int @map("chunk_index")
+  processing EmailMessageProcessing @relation(fields: [messageId], references: [messageId], onDelete: Cascade)
+  version Int
+  sourceHash String @map("source_hash")
+  content String
+  embedding Unsupported("vector(1024)")
+  embeddingModel String @map("embedding_model")
+  @@id([messageId, chunkIndex])
+  @@map("email_message_chunks")
 }
