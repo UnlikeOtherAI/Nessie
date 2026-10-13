@@ -75,11 +75,15 @@ databaseTest('Clients preview pins the human, selected team, exact frozen call a
         `/api/comms/conversations/${conversationId}/draft-approval` })).statusCode, 404,
       'a stale approval outside the waiting run is not projected')
       await prisma.run.update({ where: { id: run.id }, data: { status: 'waiting_approval' } })
-      const other = await prisma.commsConversation.create({ data: { organizationId, topic: 'Another customer conversation', agentThreadId: thread.id,
+      const otherThread = await prisma.thread.create({ data: { channelId: channel.id } })
+      const other = await prisma.commsConversation.create({ data: { organizationId,
+        topic: 'Another customer conversation', agentThreadId: otherThread.id,
         streams: { create: { streamId } } } })
+      await prisma.run.update({ where: { id: run.id }, data: { threadId: otherThread.id } })
       assert.equal((await app.inject({ method: 'GET', url:
         `/api/comms/conversations/${other.id}/draft-approval` })).statusCode, 404,
       'a valid pinned draft cannot be projected into another conversation')
+      await prisma.run.update({ where: { id: run.id }, data: { threadId: thread.id } })
       await prisma.commsConversation.delete({ where: { id: other.id } })
       assert.equal(await prisma.channelMember.count({ where: { channelId: channel.id } }), 0,
         'Inbox review never grants activity-room membership')
