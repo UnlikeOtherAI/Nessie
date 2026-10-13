@@ -23,9 +23,9 @@ const monitoringCursor = (connection: SyncConnection, raw: string | null): strin
       return JSON.stringify({ historyId: value.historyId })
     }
     if (connection.provider === 'microsoft' && value.kind === 'incremental' && Array.isArray(value.folders)) {
-      const origin = connection.initialSyncCompletedAt ?? connection.lastSuccessfulSyncAt
+      const origin = connection.initialSyncCompletedAt ?? connection.lastSuccessfulSyncAt ?? new Date()
       return JSON.stringify({ ...value,
-        ...(value.arrivalSince === undefined && origin ? { arrivalSince: origin.toISOString() } : {}),
+        ...(value.arrivalSince === undefined ? { arrivalSince: origin.toISOString() } : {}),
       })
     }
     return null
