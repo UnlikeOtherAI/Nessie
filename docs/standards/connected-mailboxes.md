@@ -678,3 +678,29 @@ incomplete provider response fails the read rather than displaying an opaque ID
 as a name or omitting a real routing row. Native account ownership uses the
 connection table's nonnullable personal owner; shared/private IMAP ownership uses
 its separate selected-team/person predicate and captured ownership revision.
+
+## Reading formatting and received files
+
+The shared `EmailMessageBody` preserves sanitized HTML structure with readable
+headings, paragraphs, lists, quotes and tables. A bounded inline-style allowlist
+retains safe typography, colors, alignment and cell spacing; CSS URLs and
+positioning are stripped. Links are colored and underlined;
+plain-text mail retains its whitespace and exposes explicit web and email
+addresses as safe anchors. Remote images require a per-message choice, including
+when the reader switches messages without unmounting.
+
+Received attachments have their names, sizes, preview and Download controls in
+both connected and hosted mailbox readers, including messages with no text body.
+Images, PDFs and text open the shared
+attachment viewer; other formats download. Connected files are read live through
+`/api/mail/accounts/:source/:accountId/threads/:threadId/messages/:messageId/attachments/:attachmentIndex`.
+The route rechecks the account entitlement, provider thread/message membership
+and IMAP UIDVALIDITY before returning at most 25 MiB, with private no-store and
+an attachment disposition. It creates no durable file or identity copy. Hosted
+files continue through FileService's existing attachment ACL. Previewed text is
+escaped, including HTML attachments; image SVG is download-only.
+
+The focused headless `test:e2e:mail-reader` journey verifies formatting, visible
+links, file previews and download bytes at desktop and phone widths. Release
+acceptance also opens existing emails in the UnlikeOtherAI team's live app and
+verifies real provider attachment downloads there.

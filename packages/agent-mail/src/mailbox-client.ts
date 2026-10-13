@@ -64,6 +64,8 @@ export type MailboxMailThreadPage = {
 
 export type MailboxMailConversation = {
   id: string
+  /** Pins a subsequent attachment read to the same provider UID epoch. */
+  uidValidity?: number
   messages: Array<{
     id: string
     threadId: string
