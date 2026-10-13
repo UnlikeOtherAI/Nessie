@@ -801,6 +801,8 @@
     "default": "Gesamtes Postfach",
     "inherit": "Übernehmen",
     "none": "Keine Aktion",
-    "permissionHint": "Nur Agenten mit bestehendem Zugriff sind verfügbar. Sende- und Genehmigungsrechte bleiben unverändert."
+    "permissionHint": "Nur Agenten mit bestehendem Zugriff sind verfügbar. Sende- und Genehmigungsrechte bleiben unverändert.",
+    "clientsResponder": "Antworten in Kunden sind separat für {{name}} eingerichtet. Die Auswahl eines Agenten für eingehende E-Mails leitet neue Nachrichten dieses Ordners an diesen Agenten weiter. Keine Aktion lässt die eingerichteten Kundenantworten bestehen.",
+    "manageClients": "Kundenantworten verwalten"
   }
 }

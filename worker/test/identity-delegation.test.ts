@@ -400,3 +400,21 @@ test('the Designer holds the full connector surface on its home DM', () => {
   assert.equal(authorize('connector_uninstall', 'shared').allowed, false)
   assert.equal(authorize('connector_uninstall', 'personal_assistant').allowed, true)
 })
+
+
+test('incoming-mail settings and Clients helper tools are callable only on the Designer requester surface', () => {
+  const tools = ['email_account_actions_read', 'email_account_actions_set', 'email_account_clients_access']
+  const delegated = resolveIdentityDelegatedToolIds(designerHome, USER)
+  const resolved = resolveAgentTools(enabled, BUILTIN_TOOL_DEFINITIONS, AGENT_DESIGNER_BLUEPRINT.toolPolicy,
+    null, 'shared', { identityToolIds: delegated, liveRequester: true })
+  for (const tool of tools) {
+    assert.equal(AGENT_DESIGNER_BLUEPRINT.toolPolicy[tool], true)
+    assert.ok(resolved.allowedIds.has(tool), `${tool} must be discoverable in the assembled toolset`)
+    assert.deepEqual(authorize(tool, 'shared', delegated, true), { allowed: true }, tool)
+    assert.deepEqual(authorize(tool, 'personal_assistant', undefined, true), { allowed: true }, tool)
+    assert.equal(authorize(tool, 'shared', resolveIdentityDelegatedToolIds(designerHome, null)).allowed, false,
+      `${tool} must be denied unattended`)
+    assert.equal(authorize(tool, 'shared', resolveIdentityDelegatedToolIds(
+      { ...designerHome, systemChannelType: null }, USER)).allowed, false, `${tool} must be denied outside its home`)
+  }
+})

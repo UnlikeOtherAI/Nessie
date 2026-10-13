@@ -3,6 +3,7 @@ import { buildVisibleAgentWhere, writeAuditEntryInTransaction } from '@nessie/db
 import { loadLedgerIdentitySettings } from '@nessie/runtime'
 import { MailAutomationStoredSettingsSchema, mailAutomationTeamSettings,
   type AuthorizedActionContext, type MailAutomationSettings, type MailAutomationAction } from '@nessie/schemas'
+import { findChannelResponder } from './comms-channel-responder.js'
 import { captureScheduledLaunchOrigin } from './trigger-launch-origin.js'
 import { mailAutomationAgentAuthorized } from './mail-automation-authority.js'
 import { mailboxPersonalAssistantWhere } from './mailbox-agent-access.js'
@@ -116,6 +117,16 @@ export const mailAutomationSettings = async (
         resourceType: `${target.kind}_connection`, resourceId: target.id, outcome: 'success',
         requestId: actor.actionContext.requestId, metadata: { folderCount: Object.keys(write.folderActions).length } })
     }
-    return { defaultAction: settings.defaultAction, folderActions: settings.folderActions, folders, agents, canManage }
+    const endpoint = shared ? await tx.commsEndpoint.findFirst({ where: { mailboxConnectionId: target.id,
+      organizationId: viewer.organizationId, teamId: viewer.teamId, provider: 'email', status: { not: 'disconnected' } },
+      select: { id: true } }) : null
+    const responder = endpoint ? await findChannelResponder(tx, endpoint.id) : null
+    const responderAgent = responder ? await tx.agent.findFirst({ where: { id: responder.agentId,
+      organizationId: viewer.organizationId, teamId: viewer.teamId }, select: { name: true } }) : null
+    const clientsResponder = endpoint && responder && responderAgent
+      ? { agentId: responder.agentId, name: responderAgent.name, mode: responder.mode as 'draft' | 'auto',
+        settingsUrl: `/comms/accounts/${endpoint.id}` } : undefined
+    return { defaultAction: settings.defaultAction, folderActions: settings.folderActions, folders, agents, canManage,
+      ...(clientsResponder ? { clientsResponder } : {}) }
   })
 }

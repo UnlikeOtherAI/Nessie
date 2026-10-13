@@ -41,6 +41,8 @@ try {
           ...actions, canManage, folders: [{ id: 'INBOX', name: 'Inbox', excluded: false },
             { id: 'Junk', name: 'Junk', excluded: true }, { id: 'Work', name: 'Work', excluded: false }, { id: 'SENT', name: 'Sent Items', excluded: true }],
           agents: [{ id: fixture.ids.agentA, name: 'Support Bot' }],
+          clientsResponder: { agentId: fixture.ids.agentA, name: 'Support Bot', mode: 'draft',
+            settingsUrl: `/comms/accounts/${fixture.ids.endpoint}` },
         } }) })
       }
       if (decodeURIComponent(new URL(request.url()).pathname).endsWith('/mail-sync')) {
@@ -62,6 +64,9 @@ try {
     const input = page.getByLabel('Check interval (minutes, optional)')
     const save = input.locator('xpath=ancestor::form').getByRole('button', { name: 'Save', exact: true })
     const whole = page.getByLabel('Whole mailbox', { exact: true })
+    await page.getByText('No action leaves the configured Clients replies in place.', { exact: false }).waitFor()
+    assert.equal(await page.getByRole('link', { name: 'Manage Clients replies' }).getAttribute('href'),
+      `/comms/accounts/${fixture.ids.endpoint}`)
     const choose = async (control, name) => {
       await control.click()
       await page.getByRole('menuitemradio', { name, exact: true }).click()
