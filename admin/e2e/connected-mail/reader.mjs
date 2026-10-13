@@ -42,6 +42,7 @@ const html = '<h2>Launch plan</h2><p>Hello <strong>Casey</strong>,</p>'
 
 const fixtureFor = (source) => {
   const base = createMailFixtures()
+  let firstImageRead = true
   const accountId = source === 'gmail' ? 'gmail-1' : 'mailbox-1'
   const message = (threadId) => ({
     attachments: files.map((file, index) => ({ filename: file.filename, contentType: file.contentType,
@@ -59,7 +60,12 @@ const fixtureFor = (source) => {
     const attachment = url.pathname.match(/\/messages\/message-1\/attachments\/(\d+)$/)
     if (attachment) {
       const file = files[Number(attachment[1])]
-      return route.fulfill({ body: file.bytes, contentType: file.contentType, headers: { 'cache-control': 'private, no-store' } })
+      if (Number(attachment[1]) === 0 && firstImageRead) {
+        firstImageRead = false
+        return route.fulfill({ status: 503, body: 'Temporary provider failure' })
+      }
+      return route.fulfill({ body: file.bytes, contentType: file.contentType,
+        headers: { 'cache-control': 'private, no-store' } })
     }
     const thread = url.pathname.match(/\/threads\/(thread-[12])$/)
     if (thread && request.method() === 'GET') return route.fulfill({ contentType: 'application/json',
@@ -101,10 +107,15 @@ try {
       assert.equal(formatting.list, 'disc')
       assert.ok(formatting.heading > formatting.text && formatting.paragraph > 0)
       assert.equal(await body.locator('img').getAttribute('src'), null, 'remote image fetched without the reader asking')
+      assert.equal(await body.locator('img').evaluate((element) => getComputedStyle(element).display), 'none')
+      const downloadButton = page.getByRole('button', { name: 'Download launch-photo.png', exact: true })
+      assert.ok(await downloadButton.evaluate((element) => element.getBoundingClientRect().height) >= 44)
       await page.screenshot({ path: resolve(artifacts, `${source}-${width}-html.png`), fullPage: true })
 
       await page.getByRole('button', { name: 'View launch-photo.png', exact: true }).click()
       const viewer = page.getByTestId('attachment-viewer')
+      await viewer.getByText('Preview unavailable.', { exact: false }).waitFor()
+      await viewer.getByRole('button', { name: 'Retry', exact: true }).click()
       await viewer.getByRole('img', { name: 'launch-photo.png' }).waitFor()
       await page.waitForFunction(() => document.querySelector('[data-testid="attachment-viewer"] img')?.naturalWidth === 480)
       await page.screenshot({ path: resolve(artifacts, `${source}-${width}-image.png`), fullPage: true })
