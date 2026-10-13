@@ -115,7 +115,8 @@ runDatabaseTest('attachment selection cannot change while consuming the frozen a
     const context = { ...t.f.context,
       run: await t.f.prisma.run.findUniqueOrThrow({ where: { id: t.input.runId } }) }
     await assert.rejects(resolveHostedEmailSend(t.f.prisma, context, actor,
-      { ...t.requested, attachmentIds: [] }, 'changed-files', t.f.payload.messageId, t.files), /different email arguments/)
+      { ...t.requested, attachmentIds: [] }, 'changed-files', t.f.payload.messageId, t.files),
+    /different email arguments/)
     assert.equal(t.sends, 0)
   } finally { await t.cleanup() }
 })
