@@ -1,20 +1,36 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
-import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
+import { mkdir, mkdtemp, open, readFile, rename, rm, unlink, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
 import { LocalInferenceCoordinator } from '../src/local-inference-coordinator.js'
 import type { ChatgptInferenceSource } from '../src/chatgpt-auth-provider.js'
+import {
+  cloudCapacityFileDigest, posixCloudCapacityMutation, type CloudCapacityMutation,
+} from '../src/cloud-capacity-state.js'
+import type { AdmissionProcessInspector } from '../src/personal-admission-lock.js'
 
 const source: ChatgptInferenceSource = { kind: 'chatgpt', processing: 'openai_cloud', billingSource: 'personal_plan',
   profileId: '00000000-0000-4000-8000-000000000001', accountGeneration: 2, consentRevision: 3 }
-const fixture = async (t: test.TestContext) => {
+const fixture = async (t: test.TestContext, mutate?: (next: CloudCapacityMutation) => CloudCapacityMutation,
+  processes?: AdmissionProcessInspector) => {
   const root = await mkdtemp(join(tmpdir(), 'nessie-cloud-capacity-'))
   t.after(async () => { await rm(root, { recursive: true, force: true }) })
   const security = process.platform === 'win32' ? { helper: async () => undefined } : {}
   const directory = join(root, 'cloud')
-  const options = { directory, security }
+  await mkdir(directory, { mode: 0o700 })
+  await mkdir(join(root, 'physical'), { mode: 0o700 })
+  const nativeFixture: CloudCapacityMutation = async (path, input) => {
+    assert.equal(await cloudCapacityFileDigest(path), input.expectedDigest)
+    if (input.operation === 'delete') { await unlink(path); return }
+    const draft = `${path}.fixture-new`
+    const handle = await open(draft, 'wx', 0o600)
+    try { await handle.writeFile(input.bytes); await handle.sync() } finally { await handle.close() }
+    await rename(draft, path)
+  }
+  const base = process.platform === 'win32' ? nativeFixture : posixCloudCapacityMutation(security)
+  const options = { directory, security, cloudMutation: mutate?.(base) ?? base, processes }
   return { cloud: await LocalInferenceCoordinator.openChatgpt(source, options), options,
     physical: await LocalInferenceCoordinator.open({ directory: join(root, 'physical'), security }) }
 }
@@ -50,7 +66,8 @@ test('cloud unknown releases local transport concurrency while retaining an unco
 test('exact source is bound to pool, control and admission; a cloud directory cannot become physical', async (t) => {
   const { cloud, options } = await fixture(t)
   await assert.rejects(LocalInferenceCoordinator.open(options), /cannot become physical/)
-  await assert.rejects(LocalInferenceCoordinator.openChatgpt({ ...source, accountGeneration: 3 }, options), /source needs repair/)
+  await assert.rejects(LocalInferenceCoordinator.openChatgpt({ ...source, accountGeneration: 3 }, options),
+    /source needs repair/)
   const control = { resourceId: randomUUID(), capacity: 1, controlRevision: 1, paused: false, healthReason: null }
   await assert.rejects(cloud.syncControl(control), /source does not match/)
   await cloud.syncControl({ ...control, inferenceSource: source })
@@ -60,7 +77,7 @@ test('exact source is bound to pool, control and admission; a cloud directory ca
   await lease.releaseIdle()
 })
 
-test('dead cloud transport produces unknown receipt; interrupted slot cleanup preserves already-known completion', async (t) => {
+test('dead cloud transport preserves unknown or already-recorded completion', async (t) => {
   const { cloud, options } = await fixture(t)
   const lease = await cloud.acquire()
   assert.ok(lease)
@@ -79,8 +96,57 @@ test('dead cloud transport produces unknown receipt; interrupted slot cleanup pr
   await next.bind(completed)
   const interrupted = JSON.parse(await readFile(slotPath, 'utf8')) as Record<string, unknown>
   await writeFile(join(options.directory, `termination-${next.requestId}.json`),
-    JSON.stringify({ ...completed, confirmed: true }), { mode: 0o600 })
+    JSON.stringify({ version: 1, revision: 1, termination: { ...completed, confirmed: true } }), { mode: 0o600 })
   await writeFile(slotPath, JSON.stringify({ ...interrupted, pid: 0 }))
   await cloud.flushTerminations(async (receipt) => { assert.deepEqual(receipt, { ...completed, confirmed: true }) })
   assert.ok(await cloud.acquire())
+})
+
+test('receipt publication survives live slot deletion failure and is cleaned before acknowledgement', async (t) => {
+  let failDelete = true
+  const { cloud, options } = await fixture(t, (next) => async (path, input) => {
+    if (input.operation === 'delete' && path.endsWith('slot-0.json') && failDelete) {
+      failDelete = false; throw new Error('injected slot deletion failure')
+    }
+    await next(path, input)
+  })
+  const lease = await cloud.acquire()
+  assert.ok(lease)
+  const identity = termination()
+  await lease.bind(identity)
+  await assert.rejects(lease.finish(true), /injected slot deletion/)
+  const pending = JSON.parse(await readFile(join(options.directory, `termination-${lease.requestId}.json`), 'utf8'))
+  assert.equal(pending.termination.confirmed, true)
+  await cloud.flushTerminations(async (receipt) => {
+    await assert.rejects(readFile(join(options.directory, 'slot-0.json')), { code: 'ENOENT' })
+    assert.deepEqual(receipt, { ...identity, confirmed: true })
+  })
+  await assert.rejects(lease.finish(false), { name: 'LocalInferenceSlotFencedError' })
+  const next = await cloud.acquire()
+  assert.ok(next)
+  await next.releaseIdle()
+  await cloud.flushTerminations(async () => { assert.fail('completed receipt must not become unknown later') })
+})
+
+test('cloud PID reuse releases only the abandoned transport; unreadable live identity remains occupied', async (t) => {
+  const inspector: AdmissionProcessInspector = {
+    identify: async (pid) => pid === process.pid ? { pid, startedAt: '100' } : undefined,
+    isAlive: () => true,
+  }
+  const { cloud, options } = await fixture(t, undefined, inspector)
+  const lease = await cloud.acquire()
+  assert.ok(lease)
+  await lease.bind(termination())
+  const path = join(options.directory, 'slot-0.json')
+  const slot = JSON.parse(await readFile(path, 'utf8')) as Record<string, unknown>
+  await writeFile(path, JSON.stringify({ ...slot, processStartedAt: '99' }))
+  const next = await cloud.acquire()
+  assert.ok(next, 'different kernel process generation releases old local ownership')
+  await next.releaseIdle()
+  const unknown = await cloud.acquire()
+  assert.ok(unknown)
+  await unknown.bind(termination())
+  const live = JSON.parse(await readFile(path, 'utf8')) as Record<string, unknown>
+  await writeFile(path, JSON.stringify({ ...live, pid: 123456, processStartedAt: '10' }))
+  assert.equal(await cloud.acquire(), null, 'missing readable identity does not establish absence')
 })

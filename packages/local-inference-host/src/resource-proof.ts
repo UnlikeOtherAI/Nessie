@@ -11,7 +11,8 @@ export type LocalInferenceResourceAttachment = {
 }
 
 const attachmentBytes = (input: LocalInferenceResourceAttachment): Buffer => {
-  const source = input.inferenceSource === undefined ? undefined : ExecutorInferenceSourceSchema.parse(input.inferenceSource)
+  const source = input.inferenceSource === undefined ? undefined
+    : ExecutorInferenceSourceSchema.parse(input.inferenceSource)
   const identity = [input.connectionEpoch, input.hostId, input.organizationId, input.publicKey]
   // Existing Desktop/default local proofs retain their byte contract. Cloud
   // attachment cannot reuse a physical proof or change any profile fence.
