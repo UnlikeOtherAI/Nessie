@@ -1,5 +1,5 @@
 import type { PrismaClient } from '@prisma/client'
-import type { UoaSessionIdentity } from '@nessie/schemas'
+import type { TeamMemberRecord, UoaSessionIdentity } from '@nessie/schemas'
 import { listOrganisationMembers, withUoaOrgRosterSubjectAssertion } from './uoa-org-members.js'
 
 /** Current sender display only; UOA profile values never become durable mailbox data. */
@@ -7,6 +7,9 @@ export const resolveMailboxDisplayName = async (
   prisma: PrismaClient,
   input: { agentId: string; organizationId: string; principalUserId: string | null;
     displayName: string | null; uoaIdentity?: UoaSessionIdentity },
+  deps: { readMembers?: (identity: UoaSessionIdentity, cursor?: string) => Promise<{
+    items: TeamMemberRecord[]; meta: { hasMore: boolean; nextCursor?: string | null }
+  }> } = {},
 ): Promise<string> => {
   const agent = await prisma.agent.findUniqueOrThrow({ where: { id: input.agentId },
     select: { agentKind: true, name: true } })
@@ -20,11 +23,13 @@ export const resolveMailboxDisplayName = async (
     select: { collision: true },
   })
   if (!assignment) throw new Error('The Personal Assistant’s mail assignment is unavailable.')
-  const deps = withUoaOrgRosterSubjectAssertion(identity.organizationId, identity)
+  const readMembers = deps.readMembers ?? ((current: UoaSessionIdentity, cursor?: string) =>
+    listOrganisationMembers(current.organizationId,
+      { limit: 100, status: 'ACTIVE', ...(cursor ? { cursor } : {}) },
+      withUoaOrgRosterSubjectAssertion(current.organizationId, current)))
   let cursor: string | undefined
   for (let page = 0; page < 50; page += 1) {
-    const people = await listOrganisationMembers(identity.organizationId,
-      { limit: 100, status: 'ACTIVE', ...(cursor ? { cursor } : {}) }, deps)
+    const people = await readMembers(identity, cursor)
     const person = people.items.find((row) => row.uoaSub === identity.subject)
     if (person?.displayName) {
       return `${person.displayName}.PA${assignment.collision > 1 ? ` (${assignment.collision})` : ''}`

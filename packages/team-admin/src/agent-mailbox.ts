@@ -1,5 +1,5 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
-import { agentWorkingInTeamWhere } from '@nessie/db'
+import { agentWorkingInTeamWhere, channelInTeamWhere } from '@nessie/db'
 import { buildAddress, normalizeDomain, validateLocalPart, localPartRejectionMessage } from '@nessie/agent-mail'
 import { ensureSharedChannelRootInTransaction } from './channel-create.js'
 import { ensurePersonalAssistantHomeInTransaction } from './personal-assistant-home.js'
@@ -80,6 +80,10 @@ export const createAgentMailbox = async (
   })
   if (!agent) throw new AgentMailboxError('agent_not_found', 'Agent not found.')
   assertMailboxEligible(agent)
+  if ((agent.agentKind === 'personal_assistant' || agent.executionMode === 'external_mcp')
+    && input.principalUserId !== input.createdByUserId) {
+    throw new AgentMailboxError('not_owner', 'A personal mailbox can only be enabled by its own person.')
+  }
   const domainName = normalizeDomain(input.defaultDomain)
   if (domainName.length > 253) throw new AgentMailboxError('invalid_local_part', 'The address domain is too long.')
   try {
@@ -115,7 +119,17 @@ export const createAgentMailbox = async (
         throw new AgentMailboxError('address_taken', 'This address is already reserved. Choose another address label.')
       }
       let channelId: string
-      if (agent.agentKind === 'personal_assistant') {
+      if (agent.executionMode === 'external_mcp') {
+        const home = input.principalUserId ? await tx.channel.findFirst({ where: {
+          organizationId: input.organizationId, deletedAt: null, archivedAt: null,
+          systemChannelType: 'external_agent', type: 'dm', visibility: 'private',
+          ...channelInTeamWhere(input.teamId!), members: { some: { userId: input.principalUserId } },
+          agentBindings: { some: { agentId: agent.id } },
+        }, select: { id: true } }) : null
+        if (!home) throw new AgentMailboxError('agent_ineligible_external',
+          'Connect this agent’s external account in this team before enabling its email.')
+        channelId = home.id
+      } else if (agent.agentKind === 'personal_assistant') {
         if (!input.principalUserId) throw new AgentMailboxError('not_owner', 'A Personal Assistant needs its person.')
         channelId = (await ensurePersonalAssistantHomeInTransaction(tx, {
           agentId: agent.id, organizationId: input.organizationId, teamId: input.teamId!, userId: input.principalUserId,
