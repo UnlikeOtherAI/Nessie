@@ -7,12 +7,14 @@ import { resolveAgentMailboxAuthority } from '@nessie/runtime'
 import { AgentMailboxError, createAgentMailbox, retireAgentMailbox, updateAgentMailbox } from '@nessie/team-admin'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { emitAuditEvent } from '../services/audit.js'
-import { proposeAgentMailbox } from '../services/agent-mailbox-address.js'
+import { proposeAgentMailbox, type AgentMailboxAddressDeps } from '../services/agent-mailbox-address.js'
 import { listMailboxConversations, listConversationMessages, presentMailbox,
   readableMailboxForAgent, manageableMailboxForAgent } from '../services/agent-mailbox.js'
 import type { RouteDeps } from './types.js'
 
-export const registerAgentMailboxRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
+export const registerAgentMailboxRoutes = (
+  app: FastifyInstance, deps: RouteDeps, addressDeps: AgentMailboxAddressDeps = {},
+): void => {
   const { prisma, requireActorContext } = deps
   const readiness = () => resolveAgentMailReadiness(deps.config.email)
   const viewer = (actor: NonNullable<ReturnType<typeof requireActorContext>>, agentId: string) => ({
@@ -49,7 +51,7 @@ export const registerAgentMailboxRoutes = (app: FastifyInstance, deps: RouteDeps
     if (existing) return reply.send(createApiResponse({ available: true, canManage: existing.canManage,
       proposedAddress: existing.address }))
     const localPart = (request.query as { localPart?: string }).localPart
-    const proposal = await proposeAgentMailbox(prisma, { ...input, baseDomain: state.config.domain, localPart })
+    const proposal = await proposeAgentMailbox(prisma, { ...input, baseDomain: state.config.domain, localPart }, addressDeps)
     return reply.send(createApiResponse({ available: Boolean(proposal && 'domain' in proposal),
       canManage: authority.canManage, proposedAddress: proposal?.proposedAddress ?? null,
       ...('reason' in (proposal ?? {}) ? { reason: proposal!.reason } : {}) }))
@@ -66,7 +68,7 @@ export const registerAgentMailboxRoutes = (app: FastifyInstance, deps: RouteDeps
     const body = parseInput(CreateAgentMailboxBodySchema, request.body ?? {}, reply)
     if (!body) return reply
     const proposal = await proposeAgentMailbox(prisma, { ...input, baseDomain: state.config.domain,
-      localPart: body.localPart })
+      localPart: body.localPart }, addressDeps)
     if (!proposal || !('domain' in proposal) || !proposal.domain) {
       return sendApiError(reply, 409, 'ADDRESS_UNAVAILABLE', proposal?.reason ?? 'No mailbox address is available.')
     }
