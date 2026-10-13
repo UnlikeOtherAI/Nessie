@@ -8,6 +8,9 @@ import {
   type AgentMailTransport,
 } from '@nessie/agent-mail'
 import { loadConfig } from '@nessie/config'
+import { canReadAgentMailbox } from '@nessie/runtime'
+import { resolveMailboxDisplayName } from '@nessie/team-admin'
+import type { UoaSessionIdentity } from '@nessie/schemas'
 
 import type { BuiltinToolRuntimeContext } from '../tool-types.js'
 
@@ -47,7 +50,8 @@ const mailDeployment = (): { config: AgentMailConfig; transport: AgentMailTransp
 
 export const loadAgentMailboxForRun = async (
   prisma: PrismaClient,
-  input: { agentId: string; organizationId: string; teamId: string | null; userId: string | null },
+  input: { agentId: string; organizationId: string; teamId: string | null; userId: string | null;
+    uoaIdentity?: UoaSessionIdentity },
 ): Promise<RunMailbox | null> => {
   const mailbox = await prisma.agentMailbox.findFirst({
     select: {
@@ -57,6 +61,8 @@ export const loadAgentMailboxForRun = async (
       id: true,
       sendPolicy: true,
       canSend: true,
+      agentId: true,
+      principalUserId: true,
     },
     where: {
       agentId: input.agentId,
@@ -70,9 +76,15 @@ export const loadAgentMailboxForRun = async (
     },
   })
   if (!mailbox) return null
+  if (!input.userId || !await canReadAgentMailbox(prisma, {
+    mailboxId: mailbox.id, organizationId: input.organizationId, teamId: input.teamId,
+    userId: input.userId, uoaIdentity: input.uoaIdentity,
+  })) return null
   const deployment = mailDeployment()
   return {
     ...mailbox,
+    displayName: await resolveMailboxDisplayName(prisma, { ...mailbox,
+      organizationId: input.organizationId, uoaIdentity: input.uoaIdentity }),
     config: deployment.config,
     sendPolicy: mailbox.sendPolicy as RunMailbox['sendPolicy'],
     transport: deployment.transport,
@@ -149,7 +161,7 @@ export const resolveOutboundRecipients = async (
       replyToAddress: true,
       toAddresses: true,
     },
-    where: { conversationId: conversation.id, direction: 'inbound' },
+    where: { conversationId: conversation.id, direction: 'inbound', folder: { not: 'spam' }, deletedAt: null },
   })
   if (!newest) {
     throw new Error(

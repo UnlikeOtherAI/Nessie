@@ -32,6 +32,7 @@ const requireMailbox = async (
     teamId: context.channel.owningTeamId ?? context.actorContext.tenant.teamId ?? null,
     userId: context.actorContext.actionContext.effectiveUserId
       ?? (context.actorContext.actor.actorType === 'user' ? context.actorContext.actor.actorId : null),
+    uoaIdentity: context.actorContext.actionContext.uoaIdentity,
   })
   if (!mailbox) {
     throw new Error(
