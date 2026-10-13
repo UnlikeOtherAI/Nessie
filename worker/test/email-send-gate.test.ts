@@ -16,7 +16,8 @@ import {
 import { runEmailListTool, runEmailReadTool } from '../src/run/pa-tools/agent-email.js'
 
 import { ORG, PROJECT, TEAM, CHANNEL, AGENT, MAILBOX, OWNER,
-  CONVERSATION, OTHER_CONVERSATION, makePrisma, toolContext, loadOwnConversation, scopeKeys, makeContext } from './email-send-gate-fixture.js'
+  CONVERSATION, OTHER_CONVERSATION, makePrisma, toolContext, loadOwnConversation, scopeKeys, makeContext,
+} from './email-send-gate-fixture.js'
 
 test('the default policy parks every send for a human', async () => {
   const decision = await evaluateEmailSendGate(makePrisma(), makeContext(), {
