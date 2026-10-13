@@ -428,4 +428,3 @@ const MailAccountMissing = () => {
     </section>
   )
 }
-
