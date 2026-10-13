@@ -785,3 +785,12 @@ The focused headless `test:e2e:mail-reader` journey verifies CSS isolation, comp
 first-open read recovery, visible links, file previews and download bytes at desktop and phone widths. Release
 acceptance also opens existing emails in the UnlikeOtherAI team's live app and
 verifies real provider attachment downloads there.
+
+
+## Sender-grouped Clients inbox
+
+Email senders have one row in the Clients Inbox and a chronological reader with
+an Ask agent composer, explicit source-email selection and the shared reviewed
+email approval cards. Exact reply receipts cover only the selected obligations;
+individual conversation controls remain on their original surfaces. See
+[the sender inbox contract and verification](../testing/sender-inbox.md).

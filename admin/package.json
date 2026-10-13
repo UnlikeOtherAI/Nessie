@@ -4,6 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "test:e2e:owned-catalog": "node e2e/agent-store/run-owned-catalog.mjs",
     "test:e2e:clients-activity": "node --import tsx e2e/comms/activity.mjs",
     "test:tenant-handoff": "node scripts/run-tests.mjs unit test/tenant-session-handoff.test.ts test/tenant-navigation.test.ts test/session-startup.test.ts",
     "test:e2e:tenant-handoff": "node e2e/tenant-handoff/run.mjs",
@@ -43,6 +44,7 @@
     "test:e2e:clients-menu": "node e2e/comms/clients-menu.mjs",
     "test:e2e:mobile-tabs": "node e2e/navigation/mobile-tabs.mjs",
     "test:e2e:native-swipe-race": "node e2e/navigation/native-swipe-race.mjs",
+    "test:e2e:comms-senders": "node e2e/comms/sender-inbox.mjs",
     "test:e2e:comms": "node e2e/comms/run.mjs",
     "test:e2e:comms-revoked": "node e2e/comms/revoked-customer.mjs",
     "test:e2e:comms-meta": "node e2e/comms/meta.mjs",
@@ -191,6 +193,7 @@
     "test:e2e:mailbox-assistant-grant": "node e2e/comms/mailbox-assistant-grant.mjs",
     "test:e2e:clients-email": "node e2e/comms/email-agents.mjs",
     "test:e2e:private-mailbox-transfer": "node e2e/private-mailbox-transfer/run.mjs",
+    "test:owned-catalog": "node scripts/run-tests.mjs unit test/apps-trust.test.ts test/apps-detail-view.test.ts test/apps-card-presentation.test.ts test/apps-connect-copy.test.ts",
     "test:e2e:ai-email": "node e2e/comms/ai-email.mjs"
   },
   "dependencies": {

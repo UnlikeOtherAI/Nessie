@@ -8,10 +8,11 @@ import { FormError } from '../../shared/FormActions'
 type Draft = { mailboxAddress: string; to: string[]; cc?: string[]; bcc?: string[]; subject: string; text: string }
 
 /** The chat email card's fields, shared by frozen approvals and editable Clients replies. */
-export const MailDraftForm = ({ draft, loading, failed, pending, error, onSend, onCancel, onBodyChange, attachments }: {
+export const MailDraftForm = ({ draft, loading, failed, pending, error, onSend, onCancel, onBodyChange,
+  attachments, replyContext }: {
   draft?: Draft; loading: boolean; failed: boolean; pending: boolean; error: string | null
   onSend: () => void; onCancel: () => void; onBodyChange?: (body: string) => void
-  attachments?: ReactNode
+  attachments?: ReactNode; replyContext?: ReactNode
 }) => {
   const { t } = useTranslation('channels')
   const { t: common } = useTranslation('common')
@@ -34,6 +35,7 @@ export const MailDraftForm = ({ draft, loading, failed, pending, error, onSend, 
   return <ChatCardShell testId="mail-draft-form" className="agent-card">
     <header className="agent-card-header"><h3 className="agent-card-title">{t('child.emailToSend')}</h3></header>
     <div className="agent-card-body">
+      {replyContext}
       {draft ? <>
         <AgentCardBlocks {...shared} blocks={headers} disabled onValueChange={() => undefined} />
         <AgentCardBlocks {...shared} blocks={body} disabled={pending || !onBodyChange}
