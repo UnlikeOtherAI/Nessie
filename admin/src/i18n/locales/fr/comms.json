@@ -312,7 +312,11 @@
     "stageCount_other": "{{count}} clients à cette étape",
     "stageCount": "{{count}} clients à cette étape",
     "expand": "Développer {{name}}",
-    "collapse": "Réduire {{name}}"
+    "collapse": "Réduire {{name}}",
+    "reorderMailbox": "Déplacer {{label}}",
+    "reorderInstructions": "Appuyez sur Espace pour sélectionner une boîte mail, déplacez-la avec les flèches, puis appuyez sur Espace pour la déposer. Échap annule le déplacement.",
+    "reorderPosition": "{{label}}, position {{position}} sur {{total}}.",
+    "reorderCancelled": "Déplacement de {{label}} annulé."
   },
   "chips": {
     "label": "Filtres actifs",
