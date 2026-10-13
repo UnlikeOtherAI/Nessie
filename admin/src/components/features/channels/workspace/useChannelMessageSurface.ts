@@ -109,7 +109,7 @@ export const useChannelMessageSurface = ({
     mentionUsers,
     personalAssistantPresences: activeChannel?.personalAssistantPresences,
   })
-  const replyThread = useReplyThread({ activeChannel, agents, channelUsers })
+  const replyThread = useReplyThread({ activeChannel, agents, channelUsers, scopedThreadId: activeThreadId })
   const browserThreadId = (routeTool === 'browser' ? searchParams.get('threadId') : null)
     ?? replyThread.activeThreadId
     ?? activeThreadId

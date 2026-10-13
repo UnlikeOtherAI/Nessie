@@ -193,7 +193,7 @@ export const ChannelAgentsSection = ({ endpoint }: { endpoint: CommsEndpoint }) 
         {roomChannelId ? (
           <Link
             className="text-sm text-[color:var(--lnk)] hover:underline"
-            to={`/channels/${encodeURIComponent(roomChannelId)}`}
+            to={`/comms/accounts/${encodeURIComponent(endpoint.id)}/activity`}
           >
             {t('agents.openActivity')}
           </Link>

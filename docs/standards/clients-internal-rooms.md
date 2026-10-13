@@ -25,3 +25,18 @@ attention in `needs_reply` or `needs_routing`, using the viewer's existing read
 marker. Replied, no-reply, deleted, imported and outbound messages do not count.
 Counts are aggregated in the database inside current selected-team entitlement;
 reading a conversation removes only that viewer's news.
+
+The retained work feed lives at `/comms/accounts/:id/activity`, opened from the
+account's Agents section and the conversation's Agent activity action. A `thread`
+query selects work belonging to that same account room; a foreign thread is
+refused. It reuses the shared conversation workspace as a read-only activity
+surface, without joining, favoriting or placing the room in Channels. Read-only
+thread/feed/stream routes verify live Clients membership; ordinary conversation
+mutation routes do not admit this audience. Reply review remains in the owning
+Inbox conversation dialog.
+
+This migration is deploy-incompatible with the previous Clients room writer.
+The immutable migration manifest requires draining old API/worker replicas before
+applying the ownership CHECK, then starting the release whose room writer uses
+`projectId: null`. Nullable-column compatibility alone is insufficient: an old
+writer would otherwise violate the new CHECK.

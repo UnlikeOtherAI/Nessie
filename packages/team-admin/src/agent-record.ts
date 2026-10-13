@@ -56,7 +56,9 @@ export const buildAccessibleChannelWhere = (
   // Integrated chats are opened through their owning resource's live access
   // resolver; stale participation must never widen their audience.
   dashboardId: null,
-  ...channelInTeamWhere(visibility.teamId),
+  AND: [channelInTeamWhere(visibility.teamId), { OR: [
+    { systemChannelType: null }, { systemChannelType: { not: 'client_channel' } },
+  ] }],
   ...(visibility.includeAllOrgChannels
     ? {}
     : {
