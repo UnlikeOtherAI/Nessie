@@ -14,6 +14,6 @@ export const ProjectedThreadMessage = ({ message }: { message: ThreadMessageReco
       isExternalAgentConversation={false} meUserId={me?.user.id ?? ''} message={message}
       onAddReaction={() => undefined} onCancelEdit={() => undefined} onChangeEditingContent={() => undefined}
       onConfirmDelete={() => undefined} onStartEdit={() => undefined} onSubmitEdit={() => undefined}
-      readOnly renderContent={(text) => text} resolveReactorName={() => null} token={token} updatePending={false} />
+      readOnly renderContent={(text) => text} resolveReactorName={() => ''} token={token} updatePending={false} />
   </article>
 }

@@ -79,7 +79,12 @@ export const CommsSenderReader = ({ anchorId, identityId, endpointId }: {
             })}
           </div>
         </div>
-        <CommsSenderComposer anchorId={anchorId} detail={detail} endpointId={endpointId} onClear={() => setSelected([])} selection={selected} />
+        <CommsSenderComposer anchorId={anchorId} detail={detail} endpointId={endpointId} onClear={() => setSelected([])} selection={selected} onRemove={(id) => setSelected((items) => items.filter((item) => item !== id))}
+          selectedMessages={selected.map((id) => {
+            const message = messages.find((item) => item.id === id)
+            const source = message ? sources.get(message.conversationId) : null
+            return { id, label: source?.streams.find((stream) => stream.id === message?.streamId)?.subject || source?.topic || '' }
+          })} />
       </> : null}
     </QueryState>
   </section>

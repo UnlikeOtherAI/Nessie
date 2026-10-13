@@ -1,3 +1,4 @@
+import { useTeamContentContext } from '../providers/useTeamContentContext'
 import { useState } from 'react'
 import { Link, useLocation, useParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
@@ -37,6 +38,7 @@ export const CommsPage = () => {
   const { pathname, search } = useLocation()
   const sender = new URLSearchParams(search).get('sender')
   const endpointId = new URLSearchParams(search).get('endpoint') ?? undefined
+  const teamContent = useTeamContentContext()
   const layout = useNavigationLayout()
   const navigation = usePhoneNavigation()
   const columnFit = useOptionalColumnFit(QUEUE_AND_READER_MIN)
@@ -95,7 +97,7 @@ export const CommsPage = () => {
         ) : null}
         {/* "Select a conversation" beside a queue that explains why it has
             none would contradict it, so the reader's lane stays blank then. */}
-        {id ? sender ? <CommsSenderReader anchorId={id} endpointId={endpointId} identityId={sender} key={sender} />
+        {id ? sender ? <CommsSenderReader anchorId={id} endpointId={endpointId} identityId={sender} key={`${teamContent.generation}:${sender}:${endpointId ?? ''}`} />
           : <CommsReader id={id} key={id} /> : adjacentReader && hasChannels ? (
           <div className="flex flex-1 items-center justify-center text-sm text-[color:var(--tx3)]">{t('queue.selectConversation')}</div>
         ) : adjacentReader ? <div className="flex-1" /> : null}

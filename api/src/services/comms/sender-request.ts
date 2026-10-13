@@ -2,7 +2,7 @@ import type { PrismaClient } from '@prisma/client'
 import { z } from 'zod'
 import { CommsSenderRequestSchema, ClientsEmailRequestSchema, PERSON_MESSAGE_AUTHORSHIP,
   detectSecrets, parseAgentId, type AuthorizedActionContext } from '@nessie/schemas'
-import { authorizeCommsMailboxAgent, ensureCommsConversationThread, findChannelResponder } from '@nessie/team-admin'
+import { authorizeCommsMailboxAgent, bindCommsRoomAgent, ensureCommsConversationThread, findChannelResponder } from '@nessie/team-admin'
 import { loadCommsSenderScope } from './sender-scope.js'
 import { loadCommsConversationAccess } from './access.js'
 import { createThreadMessage } from '../message-create.js'
@@ -65,8 +65,12 @@ export const requestCommsSenderReply = async (
   })
   const { threadId } = await prisma.$transaction(async (tx) => {
     await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${endpoint.id}))`
-    return ensureCommsConversationThread(tx, { conversation: anchor, endpoint, agentId,
+    const current = await findChannelResponder(tx, endpoint.id)
+    if (current?.agentId !== agentId) refuse('AGENT_CHANGED', 'The channel agent changed. Try again.')
+    const result = await ensureCommsConversationThread(tx, { conversation: anchor, endpoint, agentId,
       customerLabel: scope.identity.senderKey })
+    await bindCommsRoomAgent(tx, { channelId: result.room.id, agentId })
+    return result
   })
   const result = await createThreadMessage(prisma, { content: input.content, threadId,
     userId: actor.actor.actorId, actorContext: actor, authorship: PERSON_MESSAGE_AUTHORSHIP,
