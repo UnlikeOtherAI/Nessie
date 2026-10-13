@@ -78,3 +78,8 @@ product row is canceled/deleted to recover the fixture.
 This fixture is excluded from unattended CI and ordinary test commands. Central
 lint/typecheck and actual installed execution remain required; a source-only run is
 not evidence of native installation, real OpenAI OAuth or Windows/macOS support.
+
+Fixture backend configuration uses the real comma-separated environment contract:
+an empty value disables additional deployment backends. An invalid configuration
+closes the rejecting wire spy and restores fetch before reporting sanitized stack
+locations; initialization failure must not leave that test listener running.

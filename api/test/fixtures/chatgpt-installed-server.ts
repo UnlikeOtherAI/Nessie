@@ -37,7 +37,8 @@ export const openInstalledChatgptServer = async () => {
     NESSIE_API_PORT: '5864', NESSIE_API_PUBLIC_URL: INSTALLED_API_ORIGIN,
     NESSIE_MODEL_PROVIDER: 'openai', NESSIE_MODEL_BASE_URL: `${providerOrigin}/v1`,
     NESSIE_MODEL_API_KEY: 'installed-fixture-rejecting-provider', NESSIE_MODEL_NAME: 'forbidden-deployment-model',
-    NESSIE_MODEL_BACKENDS: '[]', NESSIE_EMBEDDING_PROVIDER: 'openai',
+    // This environment contract is comma-separated URLs; empty means no backends.
+    NESSIE_MODEL_BACKENDS: '', NESSIE_EMBEDDING_PROVIDER: 'openai',
     NESSIE_EMBEDDING_API_KEY: 'installed-fixture-rejecting-provider',
     NESSIE_EMBEDDING_BASE_URL: `${providerOrigin}/v1`, NESSIE_EMBEDDING_MODEL: 'forbidden-deployment-embedding',
     NESSIE_STORAGE_LOCAL_PATH: join(homedir(), '.nessie', 'testing', 'chatgpt-installed', fixtureId),
@@ -52,7 +53,13 @@ export const openInstalledChatgptServer = async () => {
     }
     return originalFetch(input, init)
   }
-  const context = createServerContext(), prisma = context.prisma
+  let context: ReturnType<typeof createServerContext>
+  try { context = createServerContext() } catch (error) {
+    globalThis.fetch = originalFetch
+    await new Promise<void>(resolve => spy.close(() => resolve()))
+    throw error
+  }
+  const prisma = context.prisma
   if (await prisma.organization.count() !== 0) throw new Error('Installed fixture database is not exclusive and empty')
   context.config.storage.localPath = join(homedir(), '.nessie', 'testing', 'chatgpt-installed', fixtureId)
   const organization = await prisma.organization.create({ data: { name: `Installed ChatGPT ${fixtureId}` } })

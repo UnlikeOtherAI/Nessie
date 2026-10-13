@@ -35,8 +35,10 @@ export const runInstalledChatgptJourney = async (): Promise<void> => {
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
-  runInstalledChatgptJourney().catch(() => {
+  runInstalledChatgptJourney().catch((error: unknown) => {
     process.stderr.write('Installed ChatGPT companion refused initialization.\n')
+    if (error instanceof Error) process.stderr.write(`${error.stack?.split('\n')
+      .filter(frame => frame.trim().startsWith('at ')).join('\n') ?? ''}\n`)
     process.exitCode = 1
   })
 }
