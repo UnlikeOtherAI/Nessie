@@ -136,6 +136,8 @@ export const applyInboundItemInTransaction = async (
   existing: LockedSourceLink | null,
   preparedAuthority?: LinearSourceAuthoritySnapshot,
   confirmedOutbound = false,
+  /** Managed outbound actor/target checks share this fresh owner boundary, before any write. */
+  beforeApply?: () => Promise<void>,
 ): Promise<ApplyOutcome> => {
   void prisma // Retained shared writer signature; authority preparation always happens before locks.
   if (!currentSource || currentSource.healthState === 'paused' || currentSource.board?.archivedAt) {
@@ -148,6 +150,7 @@ export const applyInboundItemInTransaction = async (
   if (config && item.externalProjectId === undefined) throw new Error('LINEAR_PROJECT_UNREADABLE')
   if (config && !preparedAuthority) throw new Error('LINEAR_SOURCE_CHANGED_RETRY')
   if (config && preparedAuthority) await assertLinearSourceAuthoritySnapshot(tx, currentSource, preparedAuthority)
+  await beforeApply?.()
   const authority = config ? preparedAuthority! : null
   if (authority && ((route && !await canModifyProject(tx, authority.viewer, route.projectId))
     || (existing?.task.projectId && !await canModifyProject(tx, authority.viewer, existing.task.projectId)))) {
