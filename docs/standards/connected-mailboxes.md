@@ -797,6 +797,8 @@ verifies real provider attachment downloads there.
 
 ### Clients draft review in the conversation
 
+Frozen review preserves the selected-email coverage and authorized attachments together. A failed full reread hides the retained reply context as well as the email body and attachments.
+
 The Inbox conversation's **Review** action opens the canonical frozen email
 form in the shared dialog, using its one heading. Reading that proposal does not require membership
 of the agent's activity room and never enrolls the reader there. The projection
@@ -827,3 +829,11 @@ attachments, refused Send, explicit retry and Cancel at desktop and phone widths
 For a focused repeat, pass `--review-only` to the same command; it runs those
 shared cases and saves separate `connected-mail-review` screenshots without
 replacing the completed provider, attachment-send and navigation evidence.
+
+## Sender-grouped Clients inbox
+
+Email senders have one row in the Clients Inbox and a chronological reader with
+an Ask agent composer, explicit source-email selection and the shared reviewed
+email approval cards. Exact reply receipts cover only the selected obligations;
+individual conversation controls remain on their original surfaces. See
+[the sender inbox contract and verification](../testing/sender-inbox.md).

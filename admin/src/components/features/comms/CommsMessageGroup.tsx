@@ -19,7 +19,8 @@ type Conversation = CommsConversationDetail['conversation']
  * from Meta's own apps says so, an agent's carries its pill, and a customer
  * Meta could not name reads as where they wrote from.
  */
-export const CommsMessageGroup = ({ conversation, messages, onDisposition }: {
+export const CommsMessageGroup = ({ conversation, messages, onDisposition, readOnly = false }: {
+  readOnly?: boolean
   conversation: Conversation
   messages: CommsMessage[]
   onDisposition: (message: CommsMessage) => void
@@ -39,7 +40,7 @@ export const CommsMessageGroup = ({ conversation, messages, onDisposition }: {
   const time = timeLabel(first.occurredAt, i18n.language)
   const bubbles = messages.map((message) => (
     <CommsMessageBubble
-      canUpdateState={conversation.permissions.canUpdateState}
+      canUpdateState={!readOnly && conversation.permissions.canUpdateState}
       key={message.id}
       message={message}
       onDisposition={onDisposition}

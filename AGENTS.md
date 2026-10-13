@@ -108,6 +108,10 @@ Hosted agent-mail Spam, chunked embeddings, Jev admission and seven-day retentio
 with an exclusive migrated `DATABASE_URL`.
 Attachment sending across Gmail, SMTP/IMAP and hosted agent mail uses `test:email-attachments` through Turbo with `DATABASE_URL` exported; see [attachment sending](docs/testing/email-attachments.md).
 
+Sender-grouped inbox history, selected-email instructions and reviewed exact replies follow
+[the sender inbox contract](docs/testing/sender-inbox.md); run the focused
+`test:clients-email` Turbo gate and local headless `test:e2e:comms-senders` journey.
+
 Clients' AI Email draft form and verbatim human reply actions follow [email reply verification](docs/testing/clients-ai-email.md).
 
 Shared email Clients responder intake, SMTP admission and loop protection use
