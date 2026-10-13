@@ -1,0 +1,147 @@
+// Actual customer surfaces and cached chat hooks, with synthetic HTTP authority.
+// No UOA, payment, email or phone provider receives a request.
+import assert from 'node:assert/strict'
+import { mkdir } from 'node:fs/promises'
+import { resolve } from 'node:path'
+import { launchBrowser } from '../navigation/lib/browser.mjs'
+import { ADMIN_URL } from '../navigation/lib/config.mjs'
+import { assertFreshServersAvailable, startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
+import { channels, conversationId, createSidebarMenuFixtures, ids } from '../sidebar-menus/fixtures.mjs'
+
+const output = process.env.COMMERCIAL_ACCESS_E2E_ARTIFACTS_DIR
+if (!output) throw new Error('Set COMMERCIAL_ACCESS_E2E_ARTIFACTS_DIR to a durable evidence directory outside the worktree')
+const start = new Date('2026-10-13T12:00:00.000Z')
+const threadId = conversationId(ids.cto, 0)
+const olderText = 'Saved older conversation retained for subscription restoration.'
+const recentText = 'Recent communication remains available.'
+const messages = [
+  { id: '33333333-3333-4333-8333-000000000991', threadId, role: 'user', userId: ids.user,
+    content: recentText, createdAt: '2026-10-13T11:00:00.000Z', attachmentCount: 0 },
+  { id: '33333333-3333-4333-8333-000000000992', threadId, role: 'user', userId: ids.user,
+    content: olderText, createdAt: '2026-08-01T11:00:00.000Z', attachmentCount: 0 },
+]
+const open = async (browser, { width = 1280, local = false, initial = 'full' } = {}) => {
+  const context = await browser.newContext({ locale: 'en-GB', viewport: { width, height: 900 } })
+  await context.addInitScript(() => {
+    localStorage.setItem('nessie.admin.token', 'synthetic-commercial-access')
+    localStorage.setItem('nessie.language', 'en-GB')
+  })
+  const baseline = createSidebarMenuFixtures({ session: me => ({ ...me,
+    auth: { ...me.auth, providerId: local ? 'local' : 'uoa', providerType: local ? 'local' : 'uoa' },
+    user: { ...me.user, roleIds: ['member'] },
+  }) })
+  const state = { kind: initial, fail: false, hold: false, requests: 0, release: null }
+  const page = await context.newPage()
+  const errors = []
+  page.on('pageerror', error => errors.push(error.message))
+  await page.clock.install({ time: start })
+  await context.route('**/api/**', async route => {
+    const path = new URL(route.request().url()).pathname
+    const json = data => route.fulfill({ json: { data } })
+    if (path === '/api/product-access') {
+      state.requests += 1
+      if (state.hold) await new Promise(done => { state.release = done })
+      if (state.fail) return route.fulfill({ status: 503, json: { error: { code: 'TEST_UNAVAILABLE' } } })
+      const now = await page.evaluate(() => Date.now())
+      return json({ availability: local ? 'local' : 'available',
+        validUntil: local ? null : new Date(now + 60_000).toISOString(),
+        historyWindowDays: local || state.kind === 'full' ? null : 14,
+        membership: state.kind === 'waiting' ? 'waiting' : 'admitted',
+        uploads: state.kind === 'restricted' ? 'restricted' : 'allowed',
+        storageCapacityBytes: '100000000', storageUsedBytes: state.kind === 'storage' ? '100000000' : '42000000',
+        storageExpansionSetupRequired: state.kind === 'storage', databaseMeasuredAt: start.toISOString() })
+    }
+    if (path === `/api/channels/${ids.ctoDm}`) {
+      return json({ access: 'full', channel: channels.find(channel => channel.id === ids.ctoDm) })
+    }
+    if (path === `/api/threads/${threadId}/messages`) {
+      return route.fulfill({ json: { data: messages, meta: { hasMore: false, nextCursor: null, prevCursor: null } } })
+    }
+    if (path.endsWith('/thinking')) return json({ runs: [] })
+    return baseline.respond(route)
+  })
+  await page.goto(`${ADMIN_URL}/channels/${ids.ctoDm}/threads/${threadId}`, {
+    waitUntil: 'domcontentloaded', timeout: 120_000,
+  })
+  if (initial === 'waiting') await page.getByTestId('seat-waiting-screen').waitFor()
+  else await page.getByText(recentText, { exact: true }).waitFor({ timeout: 30_000 })
+  await page.clock.pauseAt(await page.evaluate(() => Date.now() + 1000))
+  return { context, page, state, errors }
+}
+
+await mkdir(output, { recursive: true })
+let server
+let browser
+const opened = []
+try {
+  await assertFreshServersAvailable()
+  server = await startAdmin({ reuseExisting: false })
+  assert.match(await (await fetch(ADMIN_URL)).text(), /@vite\/client/)
+  browser = await launchBrowser()
+
+  const paid = await open(browser)
+  opened.push(paid)
+  await paid.page.getByText(olderText, { exact: true }).waitFor()
+  paid.state.hold = true
+  await paid.page.clock.runFor(60_001)
+  assert.equal(await paid.page.getByText(olderText, { exact: true }).count(), 0,
+    'the actual expiry timer hides already cached paid rows while refresh is unanswered')
+  await paid.page.getByTestId('product-history-notice').getByText(
+    'We can’t check access to older messages right now. Recent messages and chatting remain available.',
+    { exact: true }).waitFor()
+  await paid.page.getByText(recentText, { exact: true }).waitFor()
+  await paid.page.screenshot({ path: resolve(output, 'paid-expired-unanswered-desktop.png'), fullPage: true })
+  paid.state.fail = true
+  paid.state.hold = false
+  paid.state.release?.()
+  const retry = paid.page.getByTestId('product-history-notice').getByRole('button')
+  await retry.waitFor({ state: 'visible' })
+  await paid.page.waitForFunction(() => !document.querySelector('[data-testid="product-history-notice"] button')?.disabled)
+  assert.equal(await paid.page.getByText(olderText, { exact: true }).count(), 0)
+  paid.state.fail = false
+  await retry.click()
+  await paid.page.getByText(olderText, { exact: true }).waitFor()
+  assert.equal(await paid.page.getByTestId('product-history-notice').count(), 0,
+    'fresh paid authority restores the exact retained cached row')
+
+  const free = await open(browser, { width: 390, initial: 'storage' })
+  opened.push(free)
+  await free.page.getByTestId('product-history-notice').waitFor()
+  await free.page.getByTestId('product-storage-notice').waitFor()
+  assert.equal(await free.page.getByText(olderText, { exact: true }).count(), 0)
+  assert.equal(await free.page.getByRole('link', { name: 'Manage subscription' }).count(), 0,
+    'ordinary members receive functional context without administrator billing details')
+  await free.page.screenshot({ path: resolve(output, 'free-storage-phone.png'), fullPage: true })
+
+  const waiting = await open(browser, { width: 390, initial: 'waiting' })
+  opened.push(waiting)
+  await waiting.page.getByRole('heading', { name: 'Your team needs more seats before you can join' }).waitFor()
+  await waiting.page.screenshot({ path: resolve(output, 'seat-waiting-phone.png'), fullPage: true })
+  waiting.state.kind = 'full'
+  await waiting.page.getByRole('button', { name: 'Check again', exact: true }).click()
+  await waiting.page.getByText(recentText, { exact: true }).waitFor()
+  assert.equal(await waiting.page.getByTestId('seat-waiting-screen').count(), 0,
+    'capacity recovery opens the same team without deleting or reenrolling an invitation')
+
+  const local = await open(browser, { local: true })
+  opened.push(local)
+  await local.page.getByText(olderText, { exact: true }).waitFor()
+  local.state.fail = true
+  const beforeRefresh = local.state.requests
+  await local.page.clock.runFor(60_001)
+  await local.page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')))
+  await local.page.clock.runFor(500)
+  assert.ok(local.state.requests > beforeRefresh, 'the local case actually attempted an unavailable refresh')
+  await local.page.getByText(olderText, { exact: true }).waitFor()
+  assert.equal(await local.page.getByTestId('product-history-notice').count(), 0,
+    'a verified unbound local install never acquires hosted restrictions on refresh errors')
+  for (const fixture of opened) assert.deepEqual(fixture.errors, [])
+  console.log('Commercial access: clock expiry, failed refresh, same-row recovery, free storage, waiting recovery and local isolation passed.')
+} finally {
+  for (const fixture of opened) {
+    fixture.state.release?.()
+    await fixture.context.close()
+  }
+  await browser?.close()
+  if (server) await stopProcess(server)
+}

@@ -98,6 +98,22 @@ loopback-only trusted SSH tunnel until verification ended, then stopped it.
 These are focused runtime/real-meter passes; they do not certify the unfinished
 surfaces or replace forthcoming package typechecks and headless browser checks.
 
+The synthetic, headless customer journey runs through the real authenticated
+admin shell, conversation surface and cached chat hooks:
+
+```sh
+COMMERCIAL_ACCESS_E2E_ARTIFACTS_DIR=/durable/evidence/path \
+  pnpm --filter @nessie/admin test:e2e:commercial-access
+```
+
+It uses the worktree's normal port resolver and fresh Vite server, synthetic
+HTTP authority and a controlled browser clock. It checks paid receipt expiry
+while a refresh is unanswered, failed refresh and restoration of the same
+cached row, free storage notices on a phone, preserved seat waiting/recovery,
+and that a verified unbound local install keeps its ordinary history after an
+actual refresh failure. Screenshots are kept outside the worktree. The script
+is opt-in and is never included in CI or the admin's ordinary unit test task.
+
 Run focused server checks through Turbo, with `DATABASE_URL` exported:
 
 ```sh
