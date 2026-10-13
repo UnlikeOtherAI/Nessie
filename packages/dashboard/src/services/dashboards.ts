@@ -15,6 +15,7 @@ import { DASHBOARD_DESIGNER_BLUEPRINT, ensureGlobalAgent, projectInTeamWhere } f
 import { provisionDashboardConversation } from './dashboard-conversations.js'
 import { assertDashboardContentReadable } from './dashboard-source-access.js'
 import {
+  buildPage, decodeKeysetCursor, resolvePageLimit, type PaginationParams,
   DashboardLayoutSchema,
   DashboardPresentationSchema,
   DASHBOARD_GRID_COLUMNS,
@@ -193,11 +194,24 @@ export const getDashboardWithWidgets = async (context: DashboardContext, dashboa
 }
 
 /** The parent read checks current and retained source history together. */
-export const listDashboardVersions = async (context: DashboardContext, dashboardId: string) => {
+export const listDashboardVersions = async (
+  context: DashboardContext, dashboardId: string, query: PaginationParams = {},
+) => {
   await getDashboardWithWidgets(context, dashboardId)
-  return context.prisma.dashboardVersion.findMany({
-    where: { dashboardId, organizationId: context.actor.organizationId }, orderBy: { versionNumber: 'desc' }, take: 50,
-  })
+  const where = { dashboardId, organizationId: context.actor.organizationId }
+  const cursor = decodeKeysetCursor(query.cursor)
+  const backward = query.direction === 'backward'
+  const boundary: Prisma.DashboardVersionWhereInput = cursor ? { OR: [
+    { createdAt: backward ? { gt: cursor.createdAt } : { lt: cursor.createdAt } },
+    { createdAt: cursor.createdAt, id: backward ? { gt: cursor.id } : { lt: cursor.id } },
+  ] } : {}
+  const limit = resolvePageLimit(query.limit)
+  const [total, rows] = await Promise.all([
+    context.prisma.dashboardVersion.count({ where }),
+    context.prisma.dashboardVersion.findMany({ where: { AND: [where, boundary] }, take: limit + 1,
+      orderBy: [{ createdAt: backward ? 'asc' : 'desc' }, { id: backward ? 'asc' : 'desc' }] }),
+  ])
+  return buildPage({ rows, total, limit, direction: query.direction, hasCursor: Boolean(cursor) })
 }
 
 /**

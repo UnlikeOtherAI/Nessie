@@ -1,3 +1,7 @@
+import { PageBody, PageFooter } from '../components/shared/PageBody'
+import { PaginationFooter } from '../components/shared/PaginationFooter'
+import { TriggerDeliveryTable } from '../components/features/triggers/TriggerDeliveryTable'
+import { useTriggerDeliveries } from '../facades/triggers/hooks'
 
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -38,6 +42,7 @@ export const TriggerDetailPage = () => {
   const navigate = useNavigate()
   const { triggerId } = useParams<{ triggerId?: string }>()
   const isOrganizationAdmin = useIsOrganizationAdmin()
+  const history = useTriggerDeliveries(triggerId)
   const triggersQuery = useTriggers(isOrganizationAdmin)
   const triggerQuery = useTrigger(triggerId, !isOrganizationAdmin)
   const trigger = isOrganizationAdmin
@@ -220,7 +225,7 @@ export const TriggerDetailPage = () => {
         title={trigger.name ?? trigger.type}
       />
 
-      <div className="min-h-0 flex-1 overflow-y-auto px-[var(--page-gutter)] py-4">
+      <PageBody>
         <div className="grid gap-4">
           {!isOrganizationAdmin ? (
             <p className="max-w-3xl text-sm text-[color:var(--tx3)]" data-testid="trigger-read-only">
@@ -260,8 +265,10 @@ export const TriggerDetailPage = () => {
             </Notice>
           ) : null}
           <TriggerDetail registry={registry} trigger={trigger} />
+          <TriggerDeliveryTable history={history} />
         </div>
-      </div>
+      </PageBody>
+      <PageFooter><PaginationFooter {...history} /></PageFooter>
 
       {isOrganizationAdmin ? (
         <>
