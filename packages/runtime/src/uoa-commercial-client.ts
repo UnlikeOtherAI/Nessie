@@ -53,6 +53,7 @@ export const createCommercialClient = (deps: CommercialClientDeps = {}) => {
   const recent = new Map<string, ProductEntitlementV1 | ProductEntitlementManagerV1>()
   const pending = new Map<string, Promise<ProductEntitlementV1 | ProductEntitlementManagerV1>>()
   let credentials = ''
+  let receiptGeneration = 0
   const request = async (
     path: string, body: Readonly<Record<string, unknown>>, subject?: UoaProductActorSubject,
   ): Promise<unknown> => {
@@ -124,13 +125,14 @@ export const createCommercialClient = (deps: CommercialClientDeps = {}) => {
     ])).digest('hex')
     if (fingerprint !== credentials) { recent.clear(); pending.clear(); credentials = fingerprint }
     const key = JSON.stringify([organizationId, subject ?? null])
+    const generation = receiptGeneration
     for (const [cachedKey, value] of recent) if (Date.parse(value.valid_until) <= now()) recent.delete(cachedKey)
     const cached = recent.get(key)
     if (!options.fresh && cached) return Promise.resolve(cached)
     const inFlight = pending.get(key)
     if (inFlight) return inFlight
     const read = readEntitlement(organizationId, subject).then(value => {
-      if (credentials === fingerprint && Date.parse(value.valid_until) > now()) {
+      if (credentials === fingerprint && receiptGeneration === generation && Date.parse(value.valid_until) > now()) {
         if (recent.size >= 256) recent.delete(recent.keys().next().value ?? '')
         recent.set(key, value)
       }
@@ -141,6 +143,11 @@ export const createCommercialClient = (deps: CommercialClientDeps = {}) => {
   }
   return {
     entitlement,
+    invalidateOrganizationReceipts: (organizationId: string): void => {
+      receiptGeneration += 1
+      for (const key of recent.keys()) if ((JSON.parse(key) as [string])[0] === organizationId) recent.delete(key)
+      for (const key of pending.keys()) if ((JSON.parse(key) as [string])[0] === organizationId) pending.delete(key)
+    },
     ensureStorage: async (organizationId: string, operationId: string, minimum: bigint): Promise<StorageEnsureV1> => {
       const payload = await request(BILLING_STORAGE_ENSURE_PATH, {
         product: 'nessie', organisation_id: organizationId, operation_id: operationId,

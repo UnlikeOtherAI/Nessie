@@ -7,6 +7,7 @@ import { deliverCommercialNotice, resolveCommercialRecipient } from '../../src/c
 import { synchronizeCommercialStorage } from '../../src/control/commercial-storage-sync.js'
 import { sweepCommercialRecovery } from '../../src/control/commercial-recovery-sweep.js'
 import { recoverCommercialPhoneRelease, type CommercialPhoneDeps } from '../../src/control/commercial-phone-release.js'
+import { SmsProviderError } from '@nessie/team-admin'
 import type { createCommercialClient } from '@nessie/runtime'
 
 // This focused gate deliberately fails when the caller forgot its isolated database.
@@ -36,6 +37,7 @@ const fixture = async () => {
   return { prisma, org, user, team, agent, recipient, event, cleanup: async () => {
     await prisma.$executeRaw`DELETE FROM commercial_phone_releases WHERE organization_id = ${org.id}::uuid`
     await prisma.smsAllocation.deleteMany({ where: { number: { organizationId: org.id } } })
+    await prisma.commsEndpoint.deleteMany({ where: { organizationId: org.id } })
     await prisma.smsOperation.deleteMany({ where: { organizationId: org.id } })
     await prisma.smsNumber.deleteMany({ where: { organizationId: org.id } })
     await prisma.smsApplication.deleteMany({ where: { business: { organizationId: org.id } } })
@@ -144,9 +146,7 @@ test('lost acknowledgement resumes committed receipts and fresh revoked recipien
   } finally { await f.cleanup() }
 })
 
-test('phone release is exact, fresh, concurrent-safe and resumes lost provider success without another DELETE', async () => {
-  const f = await fixture()
-  try {
+const phoneFixture = async (f: Awaited<ReturnType<typeof fixture>>) => {
     const business = await f.prisma.smsBusiness.create({ data: { organizationId: f.org.id, details: {} } })
     const application = await f.prisma.smsApplication.create({ data: {
       businessId: business.id, country: 'GB', fields: {}, requirements: {}, issues: [],
@@ -159,6 +159,13 @@ test('phone release is exact, fresh, concurrent-safe and resumes lost provider s
       actorUserId: f.user.id, key: randomUUID(), kind: 'acquire', state: 'succeeded', numberId: number.id, input: {},
     } })
     f.event.category = 'phone'; f.event.stage = 'release_due'; f.event.resource_id = acquisition.id
+    return { number, accountSid, providerSid, acquisition }
+}
+
+test('phone release is exact, fresh, concurrent-safe and resumes lost provider success without another DELETE', async () => {
+  const f = await fixture()
+  try {
+    const { number, accountSid, providerSid, acquisition } = await phoneFixture(f)
     let authorized = false, present = true, calls = 0, ends = 0
     const deps: CommercialPhoneDeps = { prisma: f.prisma,
       provider: { config: { accountSid } } as CommercialPhoneDeps['provider'],
@@ -186,5 +193,53 @@ test('phone release is exact, fresh, concurrent-safe and resumes lost provider s
     } })
     assert.equal(receipt.state, 'succeeded')
     assert.equal(receipt.actorUserId, null)
+  } finally { await f.cleanup() }
+})
+
+test('pre-egress payment/expiry and definitive refusal restore the reversible hold, uncertainty never does', async () => {
+  const f = await fixture()
+  try {
+    const { number, accountSid, providerSid, acquisition } = await phoneFixture(f)
+    const initialStatus = number.status
+    const endpoint = await f.prisma.commsEndpoint.create({ data: { organizationId: f.org.id,
+      teamId: f.team.id, provider: 'sms', externalAccountId: number.id, address: number.number,
+      label: 'Exact phone', status: 'active',
+    } })
+    await f.prisma.smsAllocation.create({ data: { numberId: number.id, endpointId: endpoint.id } })
+    let reads = 0, mode = 'paid-before-egress', calls = 0, ended = 0, present = true
+    const deps: CommercialPhoneDeps = { prisma: f.prisma,
+      provider: { config: { accountSid } } as CommercialPhoneDeps['provider'],
+      authority: { phoneRelease: async () => {
+        reads++
+        const authorized = mode !== 'paid' && !(mode === 'paid-before-egress' && reads % 2 === 0)
+        return { schema_version: 1, product: 'nessie', organisation_id: f.org.externalOrgId!,
+          incident_id: f.event.incident_id, resource_id: acquisition.id, authorized,
+          account_sid: accountSid, phone_number_sid: providerSid,
+          valid_until: new Date(Date.now() + (mode === 'expired-before-egress' && reads % 2 === 0 ? -1 : 5000)).toISOString() }
+      } },
+      readNumber: async () => present ? { sid: providerSid, account_sid: accountSid, phone_number: number.number } : null,
+      releaseNumber: async () => { calls++
+        if (mode === 'definite') throw new SmsProviderError('TWILIO_21211', false)
+        throw new SmsProviderError('TRANSPORT_UNAVAILABLE', true)
+      }, endNumberBilling: async () => { ended++ },
+    }
+    for (const next of ['paid-before-egress', 'expired-before-egress', 'definite']) {
+      reads = 0; mode = next
+      await recoverCommercialPhoneRelease(deps, f.org.id, f.org.externalOrgId!, f.event)
+      assert.equal((await f.prisma.smsNumber.findUniqueOrThrow({ where: { id: number.id } })).status, initialStatus)
+      assert.equal((await f.prisma.commsEndpoint.findUniqueOrThrow({ where: { id: endpoint.id } })).status, 'active')
+    }
+    assert.equal(calls, 1, 'expiry/payment never sent DELETE')
+    mode = 'uncertain'; reads = 0
+    await recoverCommercialPhoneRelease(deps, f.org.id, f.org.externalOrgId!, f.event)
+    mode = 'paid'
+    await recoverCommercialPhoneRelease(deps, f.org.id, f.org.externalOrgId!, f.event)
+    assert.equal((await f.prisma.smsNumber.findUniqueOrThrow({ where: { id: number.id } })).status, 'suspended')
+    assert.equal(calls, 2, 'uncertainty never sends another DELETE, including after payment')
+    assert.equal(ended, 0)
+    present = false
+    await recoverCommercialPhoneRelease(deps, f.org.id, f.org.externalOrgId!, f.event)
+    assert.equal((await f.prisma.smsNumber.findUniqueOrThrow({ where: { id: number.id } })).status, 'released')
+    assert.equal(ended, 1)
   } finally { await f.cleanup() }
 })
