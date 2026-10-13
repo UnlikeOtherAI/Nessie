@@ -532,7 +532,16 @@
     "accessUnavailable": "No se pueden añadir agentes a este canal.",
     "changeError": "No se pudo guardar el cambio. Inténtalo de nuevo.",
     "openActivity": "Abrir la actividad de los agentes",
-    "anAgent": "El agente"
+    "anAgent": "El agente",
+    "emailIntro": "Los agentes preparan respuestas para {{label}}. Una persona debe pulsar Enviar para cada correo.",
+    "emailModes": {
+      "on_request": "Bajo petición",
+      "draft": "Borrador"
+    },
+    "emailModeHelp": {
+      "on_request": "Lee y prepara borradores cuando se le pide. Revisa el correo y pulsa Enviar tú mismo.",
+      "draft": "Prepara respuestas a mensajes nuevos. Revisa cada correo y pulsa Enviar tú mismo."
+    }
   },
   "agentLine": {
     "on": "Respuestas automáticas activadas · {{agent}}",
@@ -551,7 +560,17 @@
     "openChannel": "Abrir canal",
     "activity": "Actividad del agente",
     "noResponder": "Ya ningún agente responde en este canal, así que no se pueden reanudar las respuestas automáticas.",
-    "changed": "La conversación ha cambiado. Revisa el mensaje más reciente e inténtalo de nuevo."
+    "changed": "La conversación ha cambiado. Revisa el mensaje más reciente e inténtalo de nuevo.",
+    "emailOnRequest": "{{agent}} prepara borradores bajo petición · una persona pulsa Enviar",
+    "emailOnDraft": "{{agent}} prepara borradores · una persona pulsa Enviar",
+    "emailWorking": "{{agent}} está preparando un borrador de correo…",
+    "emailAwaitingApproval": "{{agent}} preparó un correo para que lo revises y envíes",
+    "emailPausedByPerson": "Preparación de borradores pausada",
+    "emailPausedLimit": "Preparación de borradores pausada",
+    "emailLimitDetail": "Al reanudar se preparan nuevos borradores. Una persona sigue pulsando Enviar para cada correo.",
+    "emailPausedAuthority": "Borradores pausados: ningún administrador de esta cuenta ha autorizado al agente",
+    "emailResume": "Reanudar borradores",
+    "emailNoResponder": "Ya no hay ningún agente que prepare borradores para esta cuenta, por lo que no se puede reanudar."
   },
   "attachments": {
     "image": "Foto",
@@ -593,7 +612,7 @@
       },
       "agents": {
         "title": "Agentes que responden",
-        "body": "Un agente lee los documentos y las respuestas guardadas de tu equipo y después ayuda cuando se le pide, redacta borradores para aprobar o responde por sí mismo. Tú decides por canal."
+        "body": "Los agentes usan los documentos y las respuestas guardadas de tu equipo para ayudar cuando se les pide o preparar respuestas. El correo siempre espera a que una persona pulse Enviar; en otros canales puedes permitir respuestas automáticas."
       },
       "records": {
         "title": "Con quién hablas",
@@ -615,7 +634,7 @@
       },
       "answer": {
         "title": "Decide quién responde",
-        "body": "Las personas del equipo responden desde la Bandeja. Un agente también puede ayudar: lee tus documentos y respuestas guardadas y después ayuda cuando se le pide, redacta borradores para aprobar o responde por sí mismo.",
+        "body": "Las personas responden desde la bandeja de entrada. Los agentes pueden preparar correos para que una persona los revise y envíe; en otros canales también puedes permitir respuestas automáticas.",
         "open": "Elegir quién responde en {{channel}}",
         "docs": "Escribir lo que los agentes deben saber",
         "replies": "Respuestas guardadas",

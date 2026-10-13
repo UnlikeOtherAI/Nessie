@@ -801,6 +801,6 @@
     "default": "Toute la boîte",
     "inherit": "Hériter",
     "none": "Aucune action",
-    "permissionHint": "Seuls les agents ayant déjà accès sont disponibles. Les autorisations d’envoi et d’approbation restent inchangées."
+    "permissionHint": "Seuls les agents ayant déjà accès sont disponibles. Une personne doit cliquer sur Envoyer pour chaque e-mail."
   }
 }

@@ -801,6 +801,6 @@
     "default": "Celá schránka",
     "inherit": "Zdědit",
     "none": "Žádná akce",
-    "permissionHint": "K dispozici jsou pouze agenti se stávajícím přístupem. Oprávnění k odesílání a schvalování se nemění."
+    "permissionHint": "K dispozici jsou pouze agenti se stávajícím přístupem. U každého e-mailu musí člověk stisknout Odeslat."
   }
 }
