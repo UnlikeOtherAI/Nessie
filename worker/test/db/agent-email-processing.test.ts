@@ -396,7 +396,9 @@ runDatabaseTest('mail attachment reads stamp exact sources and refuse Spam or re
     const context = { prisma, consumedSources: sink,
       channel: { id: seed.channel.id, organizationId: seed.org.id, owningTeamId: seed.team.id },
       actorContext: buildInboundEmailActorContext({ agentId: seed.agent.id, channelId: seed.channel.id,
-        organizationId: seed.org.id, teamId: seed.team.id, authorizerUserId: seed.user.id }),
+        organizationId: seed.org.id, teamId: seed.team.id, authorizerUserId: seed.user.id,
+        threadId: (await prisma.emailConversation.findUniqueOrThrow({
+          where: { id: source.conversationId } })).threadId }),
     } as unknown as AttachmentReadContext
     const attachment = { id: source.id, emailMessageId: source.id,
       organizationId: seed.org.id } as Attachment
