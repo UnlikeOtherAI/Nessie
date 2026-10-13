@@ -20,7 +20,7 @@ const fixture = async () => {
   const f = await externalEmailFixture()
   const directory = await mkdtemp(join(tmpdir(), 'nessie-frozen-email-'))
   const files = createFileService({ prisma: f.prisma,
-    storage: getStorage({ localRoot: directory, storageType: 'local' }), runtimeMode: 'local' })
+    storage: getStorage({ provider: 'filesystem', localPath: directory }), runtimeMode: 'local' })
   const attribution = { organizationId: f.seed.org.id, actorId: f.seed.user.id,
     actorType: 'user' as const, systemComponent: 'test.agent-email-attachments' }
   const bytes = Buffer.from('private reviewed attachment')
@@ -56,6 +56,11 @@ const fixture = async () => {
     sends++; raw = message.rawMessage; return { sesMessageId: 'frozen-attachment-send' }
   } }
   return { f, files, requested, capability, first, input, bytes,
+    async replay() {
+      const resumed = await resolveHostedEmailSend(f.prisma, context, actor, requested,
+        'continuation-call', f.payload.messageId, files)
+      return queueHostedEmailSend(f.prisma, { ...input, capability: resumed })
+    },
     get sends() { return sends }, get raw() { return raw },
     dispatch: (id: string) => dispatchQueuedEmail({ prisma: f.prisma, files,
       config: mailbox.config, transport }, id),
@@ -67,13 +72,13 @@ const fixture = async () => {
     } }
 }
 
-runDatabaseTest('reviewed hosted attachments retain their exact bytes, proof and once-only send across replay', async () => {
+runDatabaseTest('reviewed attachments retain exact bytes and proof across once-only replay', async () => {
   const t = await fixture()
   try {
     assert.deepEqual(t.capability.args.attachmentIds, t.requested.attachmentIds)
     assert.equal(t.first.args.frozenEmailSend.attachments?.[0]?.filename, 'review.txt')
     const queued = await queueHostedEmailSend(t.f.prisma, t.input)
-    assert.equal((await queueHostedEmailSend(t.f.prisma, t.input)).id, queued.id)
+    assert.equal((await t.replay()).id, queued.id)
     await t.dispatch(queued.id); await t.dispatch(queued.id)
     assert.equal(t.sends, 1)
     const parsed = await parseInboundEmail(Buffer.from(t.raw))
@@ -83,7 +88,7 @@ runDatabaseTest('reviewed hosted attachments retain their exact bytes, proof and
   } finally { await t.cleanup() }
 })
 
-runDatabaseTest('changing the queued attachment manifest or revoking its email source reaches no provider', async () => {
+runDatabaseTest('changed manifest or revoked email source reaches no provider', async () => {
   for (const change of ['manifest', 'spam'] as const) {
     const t = await fixture()
     try {
@@ -107,9 +112,11 @@ runDatabaseTest('attachment selection cannot change while consuming the frozen a
   const t = await fixture()
   try {
     const actor = t.input.attachmentContext.actorContext
-    const context = { ...t.f.context, run: await t.f.prisma.run.findUniqueOrThrow({ where: { id: t.input.runId } }) }
+    const context = { ...t.f.context,
+      run: await t.f.prisma.run.findUniqueOrThrow({ where: { id: t.input.runId } }) }
     await assert.rejects(resolveHostedEmailSend(t.f.prisma, context, actor,
-      { ...t.requested, attachmentIds: [] }, 'changed-files', t.f.payload.messageId, t.files), /different email arguments/)
+      { ...t.requested, attachmentIds: [] }, 'changed-files', t.f.payload.messageId, t.files),
+    /different email arguments/)
     assert.equal(t.sends, 0)
   } finally { await t.cleanup() }
 })
@@ -134,7 +141,8 @@ runDatabaseTest('turning sending off and on cannot revive a send held in attachm
       mailboxId: t.input.mailbox.id, organizationId: t.f.seed.org.id, teamId: t.f.seed.team.id, canSend,
     })
     held.release(); await outcome
-    assert.equal((await t.f.prisma.emailMessage.findUniqueOrThrow({ where: { id: row.id } })).deliveryState, 'cancelled')
+    assert.equal((await t.f.prisma.emailMessage.findUniqueOrThrow({
+      where: { id: row.id } })).deliveryState, 'cancelled')
     await t.dispatch(row.id); assert.equal(t.sends, 0)
   } finally { held.release(); await t.cleanup() }
 })
