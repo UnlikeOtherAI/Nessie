@@ -32,19 +32,23 @@ databaseTest('Clients preview pins the human, selected team, exact frozen call a
     await prisma.commsEndpointAgentAccess.create({ data: { endpointId, agentId: agent.id,
       organizationId, mode: 'draft', grantedByUserId: memberId } })
     const channel = await prisma.channel.create({ data: { organizationId, teamId: fixture.teamId,
-      projectId: (await prisma.team.findUniqueOrThrow({ where: { id: fixture.teamId } })).projectId!,
+      projectId: (await prisma.team.findUniqueOrThrow({ where: { id: fixture.teamId } })).projectId,
       label: 'Review', slug: `clients-draft-review-${randomUUID()}`, type: 'standard', visibility: 'public' } })
     const thread = await prisma.thread.create({ data: { channelId: channel.id } })
-    const run = await prisma.run.create({ data: { agentId: agent.id, threadId: thread.id, status: 'waiting_approval' } })
+    const approvalId = randomUUID()
+    const expiresAt = new Date(Date.now() + 60_000)
+    const run = await prisma.run.create({ data: { agentId: agent.id, threadId: thread.id, status: 'waiting_approval',
+      waitKind: 'approval', waitRef: approvalId, waitExpiresAt: expiresAt } })
     const message = await prisma.commsMessage.create({ data: { conversationId, streamId, kind: 'inbound',
       body: 'potřebuju pomoct s tiskárnou pls', occurredAt: new Date(), rfcMessageId: '<controlled@example.test>' } })
     const args = { replyToken: encodeClientsReplyToken({ c: conversationId, s: streamId, m: message.id, r: 1, f: 1 }),
       text: '  The complete reviewed answer.  ' }
-    const approval = await prisma.approvalRequest.create({ data: { organizationId, agentId: agent.id,
+    const approval = await prisma.approvalRequest.create({ data: { id: approvalId, organizationId,
+      teamId: fixture.teamId, projectId: channel.projectId, agentId: agent.id,
       channelId: channel.id, runId: run.id, requesterId: agent.id, requiredApproverUserId: memberId,
       action: 'tool.invoke', reason: 'Review the reply', toolName: 'clients_reply', toolCallId: randomUUID(),
       argsHash: hashJsonValue(args), resumeState: { args }, context: { externalDisclosureSources: ['Support note'] },
-      expiresAt: new Date(Date.now() + 60_000) } })
+      continuationToken: randomUUID(), expiresAt } })
     let viewer = actor(organizationId, memberId)
     const app = Fastify()
     registerCustomerCommsReplyRoutes(app, { ...commsRouteDeps(fixture, memberId), requireActorContext: () => viewer })
