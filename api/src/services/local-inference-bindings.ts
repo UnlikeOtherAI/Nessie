@@ -95,7 +95,8 @@ export const prepareLocalInferenceBinding = async (
         where: { id: input.agentId, deletedAt: null, OR: [{ organizationId: input.organizationId },
           { organizationId: null, systemManaged: true, OR: [{ agentKind: 'personal_assistant' },
             { agentKind: 'shared', systemSlug: 'agent-designer' }] }] },
-        select: { id: true, ownerUserId: true, systemManaged: true, teamId: true, updatedAt: true, visibility: true, agentKind: true, systemSlug: true },
+        select: { id: true, ownerUserId: true, systemManaged: true, teamId: true,
+          updatedAt: true, visibility: true, agentKind: true, systemSlug: true },
       }),
       tx.localInferenceHost.findFirst({
         where: { id: input.hostId, organizationId: input.organizationId, revokedAt: null },
@@ -215,7 +216,8 @@ export const prepareLocalInferenceBinding = async (
     if (model.inferenceSource?.kind === 'chatgpt' && (!input.selectedTeamId || !model.providerModelId
       || !await personalInferenceCloudPolicyAllows(tx, { organizationId: input.organizationId,
         teamId: input.selectedTeamId, modelName: model.name, providerModelId: model.providerModelId }))) {
-      throw new LocalInferenceBindingError('CLOUD_POLICY_DENIED', 'OpenAI cloud processing is not allowed for this team.')
+      throw new LocalInferenceBindingError('CLOUD_POLICY_DENIED',
+        'OpenAI cloud processing is not allowed for this team.')
     }
     const version = await policyVersion(tx, input.organizationId)
     const binding = await tx.agentLocalInferenceBinding.create({
