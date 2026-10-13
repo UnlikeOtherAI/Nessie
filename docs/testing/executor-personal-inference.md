@@ -272,4 +272,4 @@ and requires a fresh confirmed barrier before submission. The browser agent
 fixture uses the public record schema and valid status/identifiers; its private
 desktop/phone journey was rerun successfully.
 
-The actual HTTP nonempty-core fixture removes its owned document space before its agent in one cleanup transaction. Cleanup runs in a TestContext hook so it cannot replace the original HTTP/provider/source assertions with a finally error.
+The actual HTTP nonempty-core fixture removes its owned document space before its agent in one cleanup transaction. Cleanup completes before the fixture teardown hook; assertion and cleanup failures are preserved separately and reported together, so teardown cannot replace the original HTTP/provider/source assertion.
