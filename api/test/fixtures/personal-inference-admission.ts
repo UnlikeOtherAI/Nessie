@@ -14,7 +14,7 @@ import { sourceReceiptFromSink } from '../../../worker/src/run/execute/context-s
 import { coverProviderInputComponent, finalizeProvenancedProviderInput, retainPersonalProviderInputAuthority }
   from '../../../worker/src/run/execute/provenanced-provider-input.js'
 import { answerLocalInferenceDaemonRequest } from '../../src/services/local-inference-daemon-requests.js'
-import { authorizeLocalInferenceDaemon } from '../../src/services/local-inference-daemon-auth.js'
+import { authenticateLocalInferenceDaemonEnvelope } from '../../src/services/local-inference-daemon-intake.js'
 
 const key = () => {
   const pair = generateKeyPairSync('ed25519')
@@ -151,11 +151,14 @@ export const personalAdmissionFixture = async (t: TestContext, builtin?: 'person
   const config = loadConfig({ argv: [], env: { NESSIE_MODE: 'local' } })
   let sequence = 0
   const invoke = async (purpose: 'claim' | 'accept', body: unknown, tx?: Prisma.TransactionClient) => {
+    const wirePurpose = purpose === 'claim' ? 'poll' : 'control'
     const envelope = signLocalInferenceEnvelope({ body, machinePrivateKey: companion.privateKey,
-      header: { purpose, hostId: host.id, organizationId: seed.organizationId, connectionEpoch: '1',
+      header: { purpose: wirePurpose, hostId: host.id, organizationId: seed.organizationId, connectionEpoch: '1',
         executorConnectionEpoch: '1', protocolVersion: 1, sequence: ++sequence, sentAt: new Date().toISOString() } })
-    const authorization = await authorizeLocalInferenceDaemon(prisma, envelope, { config })
-    if (!authorization) return { code: 'LIVE_AUTH_REFUSED' }
+    const daemon = await authenticateLocalInferenceDaemonEnvelope(prisma, { config, envelope, body,
+      purpose: wirePurpose })
+    if (!daemon) return { code: 'LIVE_AUTH_REFUSED' }
+    const authorization = daemon.authorization
     const requestPrisma = tx ? new Proxy(prisma, { get(target, property) {
       if (property === '$transaction') return (run: (client: Prisma.TransactionClient) => Promise<unknown>) => run(tx)
       return Reflect.get(target, property)
