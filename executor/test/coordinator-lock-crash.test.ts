@@ -1,3 +1,4 @@
+import { verifyInferenceTestState } from './fixtures/local-inference-security.js'
 import assert from 'node:assert/strict'
 import { spawn } from 'node:child_process'
 import { randomUUID } from 'node:crypto'
@@ -27,7 +28,7 @@ for (const boundary of ['before', 'recovery']) {
       child.kill('SIGKILL')
       await ended
       const coordinator = await LocalInferenceCoordinator.open({ directory,
-        security: process.platform === 'win32' ? { helper: async () => undefined } : {} })
+        security: process.platform === 'win32' ? { helper: verifyInferenceTestState } : {} })
       assert.ok(await coordinator.acquire())
     } finally { child.kill(); await ended }
   })

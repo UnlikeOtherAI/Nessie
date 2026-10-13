@@ -1,3 +1,4 @@
+import { verifyInferenceTestState } from './fixtures/local-inference-security.js'
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import { mkdir, mkdtemp, open, readFile, rename, rm, unlink, writeFile } from 'node:fs/promises'
@@ -18,7 +19,7 @@ const fixture = async (t: test.TestContext, mutate?: (next: CloudCapacityMutatio
   processes?: AdmissionProcessInspector, barrier?: (directory: string) => Promise<void>) => {
   const root = await mkdtemp(join(tmpdir(), 'nessie-cloud-capacity-'))
   t.after(async () => { await rm(root, { recursive: true, force: true }) })
-  const security = process.platform === 'win32' ? { helper: async () => undefined } : {}
+  const security = process.platform === 'win32' ? { helper: verifyInferenceTestState } : {}
   const directory = join(root, 'cloud')
   await mkdir(directory, { mode: 0o700 })
   await mkdir(join(root, 'physical'), { mode: 0o700 })
