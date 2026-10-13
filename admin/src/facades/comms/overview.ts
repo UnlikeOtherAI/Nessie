@@ -26,6 +26,7 @@ import {
 
 import { useApiClient } from '../../providers/ApiClientProvider'
 import { customerCommsKeys } from './keys'
+import { useCrmIdentity } from '../comms-crm/records'
 
 export type {
   CommsConversationCounts,
@@ -138,10 +139,11 @@ export const useCommsOverviewTrend = (days: CommsOverviewTrendDays, timeZone: st
 
 export const useCommsOverviewLifecycle = (teamId: string, enabled = true) => {
   const api = useApiClient()
+  const identity = useCrmIdentity()
   return useQuery<CommsOverviewLifecycle>({
-    queryKey: customerCommsKeys.overviewLifecycle(teamId),
+    queryKey: customerCommsKeys.overviewLifecycle(teamId, identity),
     enabled,
-    placeholderData: keepPreviousData,
+    placeholderData: undefined,
     queryFn: async () => CommsOverviewLifecycleSchema.parse(await api.get(
       `/api/comms/overview/lifecycle?${withTeam({}, teamId)}`,
     )),
