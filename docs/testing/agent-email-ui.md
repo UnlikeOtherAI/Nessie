@@ -1,0 +1,41 @@
+# Agent email browser journey
+
+The agent Access tab uses `AgentEmailSection` for ordinary, private, built-in
+and Personal Assistant mailboxes. Its two independent checkboxes read the live
+mailbox/options management permission. The About tab links the allocated address
+to the mailbox. Turning email off keeps that address and the history doorway.
+
+`AgentMailboxPage` reuses `MailboxWorkspace`, `MailboxThreadList` and
+`MailConversation`. Inbox/Sent/Spam, pagination, search and the original message
+selection are URL state. Spam shows its rolling seven-day expiry. Managers can
+mark incoming mail as Spam or restore it; readers have the same content without
+those actions. Restoration explains the sender trust change and absence of a reply.
+Body search excludes Spam and opens the original conversation and message.
+
+## Local headless verification
+
+This suite never runs in CI. In the intended worktree, install dependencies and
+set its fixed `NESSIE_API_PORT` / `NESSIE_ADMIN_PORT` pair to available ports.
+Then run `pnpm --filter @nessie/admin test:e2e:agent-email` with `CHROMIUM_PATH`
+pointing to an existing browser if Playwright has none installed.
+
+The runner starts and verifies this worktree's Vite server, supplies deterministic
+API responses, runs headless and stops its server afterwards. The opt-in
+`NESSIE_AGENT_EMAIL_E2E_FIXTURE=1` preview entry is
+`/e2e/agent-email/index.html`; the runner also serves it at the production agent
+URLs so real navigation and reloads exercise the same URL state. Ordinary
+production builds omit the entry. Under the flag, the fixture reads its workspace
+client/schema/screen-bar/billing contract sources and needs no production bundle.
+
+The journey checks generation and enablement with both permissions initially off,
+independent sending changes, reload persistence, preserved disabled history,
+Inbox/Sent/Spam, rolling expiry, restoration and sender trust, body search and
+original-message links, read-only inboxes, PA-owner management, unusable address
+labels, unavailable email, loading, failed reads with Retry and empty inboxes.
+It rejects unexpected API requests, browser errors and horizontal page overflow.
+Both 1280 px desktop and 390 px phone screenshots go to
+`e2e/screenshots/agent-email`, or `AGENT_EMAIL_SCREENSHOT_DIR` when set.
+
+The API suites own authorization, real sender trust, receipt processing and
+embedding safety. This deterministic browser suite proves rendering and request
+wiring; it makes no provider calls and does not claim real SES delivery.
