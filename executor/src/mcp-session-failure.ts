@@ -16,6 +16,16 @@ export const unavailable = (message: string, reason?: ExecutorMcpUnavailableReas
   code: 'EXECUTOR_MCP_UNAVAILABLE', message, ...(reason === undefined ? {} : { reason }), success: false,
 })
 
+/** Structural process evidence selects the same category used by public diagnostics. */
+export const classifyStartFailure = (
+  spawnError: (Error & { code?: string }) | undefined,
+  exited: boolean,
+): ExecutorMcpUnavailableReason => {
+  if (spawnError?.code === 'ENOENT') return 'not_installed'
+  if (exited) return 'launch_failed'
+  return 'handshake_failed'
+}
+
 /** Safe, actionable diagnostics independent of the private program/argv/environment. */
 export const startFailureMessage = (server: string, reason: ExecutorMcpUnavailableReason): string => {
   if (reason === 'not_installed') return `The MCP server "${server}" is not installed — its program was not found.`

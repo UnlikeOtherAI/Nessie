@@ -6,7 +6,8 @@ import { stopExecutorMcpProcessTree } from './mcp-command-process.js'
 import { isBuiltinCodingSessionsServer, isTrustedCodingControlBridge } from './coding-sessions-policy.js'
 import { admitPersonalHostExecution } from './personal-host-execution.js'
 import { PersonalInferenceGuard, type PersonalHostExecutionLease } from './personal-inference-guard.js'
-import { denied, failure, unavailable, startFailureMessage, type ExecutorMcpFailure } from './mcp-session-failure.js'
+import { classifyStartFailure, denied, failure, unavailable,
+  startFailureMessage, type ExecutorMcpFailure } from './mcp-session-failure.js'
 export type { ExecutorMcpFailure } from './mcp-session-failure.js'
 
 import {
@@ -190,15 +191,6 @@ export const createExecutorMcpSessionManager = (
     session.idleTimer = setTimeout(() => {
       void closeSession(server, session).catch(() => log('MCP process termination could not be confirmed.', undefined))
     }, idleTimeoutMs)
-  }
-
-  const classifyStartFailure = (
-    spawnError: (Error & { code?: string }) | undefined,
-    exited: boolean,
-  ): ExecutorMcpUnavailableReason => {
-    if (spawnError?.code === 'ENOENT') return 'not_installed'
-    if (exited) return 'launch_failed'
-    return 'handshake_failed'
   }
 
   const noteStartFailure = (server: string): void => {
