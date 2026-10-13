@@ -113,9 +113,13 @@ const makeFakePrisma = (state: FakeState): PrismaClient =>
         Promise.resolve(state.ownerActive ? { id: 'member-1' } : null),
     },
     commsSyncJob: {
-      findFirst: ({ where }: { where: { phase?: string } }) => Promise.resolve(
-        !where.phase || where.phase === state.job.phase ? state.job : null,
-      ),
+      findFirst: ({ where }: { where: { phase?: string; status?: string | { not: string }; resourceId?: string | null } }) => {
+        const matches = (!where.phase || where.phase === state.job.phase)
+          && (where.status === undefined || (typeof where.status === 'string'
+            ? state.job.status === where.status : state.job.status !== where.status.not))
+          && (where.resourceId === undefined || where.resourceId === state.job.resourceId)
+        return Promise.resolve(matches ? state.job : null)
+      },
       create: ({ data }: { data: Partial<JobRow> }) => {
         Object.assign(state.job, data)
         return Promise.resolve(state.job)
@@ -407,4 +411,26 @@ test('legacy Graph expiry history retains a bounded missed-arrival recovery wind
   assert.equal(state.job.id, JOB_ID)
   assert.equal(state.job.phase, 'incremental')
   assert.equal(state.job.status, 'completed')
+})
+
+
+test('a completed Graph history checkpoint continues delta rather than discarding its missed-mail gap', async () => {
+  const state = makeState(new Date('2026-10-13T01:00:00Z'))
+  state.connection.provider = 'microsoft'
+  state.connection.grantedScopes = ['Mail.Read']
+  state.connection.initialSyncCompletedAt = new Date('2026-10-13T00:00:00Z')
+  state.job.phase = 'history'
+  state.job.status = 'completed'
+  const deltaLink = 'https://graph.microsoft.com/v1.0/me/mailFolders/inbox/messages/delta?$deltatoken=saved'
+  state.job.cursor = JSON.stringify({ kind: 'incremental', folderIndex: 0, folders: [{ id: 'inbox', deltaLink }] })
+  registerConnector('microsoft', () => ({ ...throwingConnector(new Error('history must stay inert')),
+    provider: 'microsoft', runIncrementalSync: async (_connection, checkpoint) => {
+      const cursor = JSON.parse(checkpoint.cursor!) as { folders: Array<{ deltaLink: string }>; arrivalSince: string }
+      assert.equal(cursor.folders[0]?.deltaLink, deltaLink)
+      assert.equal(cursor.arrivalSince, '2026-10-13T00:00:00.000Z')
+      return { events: [], hasMore: false, checkpoint }
+    } }))
+  await executeCommsIncrementalSyncJob({ prisma: makeFakePrisma(state), encryptionSecret: ENCRYPTION_SECRET },
+    { connectionId: CONNECTION_ID })
+  assert.equal(state.job.phase, 'incremental')
 })
