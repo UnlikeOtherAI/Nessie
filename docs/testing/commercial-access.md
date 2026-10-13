@@ -437,6 +437,16 @@ and the frozen producer implementation before its required PR checks. These
 focused results do not claim live charges, warning-email delivery, provider
 release, or a connected UOA invitation/private-agreement journey.
 
+The final saved-memory review found full-policy shortcuts that bypassed expiry
+after an external recall wait. Both local derived records and learned recall
+now normalize the same bounded receipt before their full-access shortcut.
+Expired full receipts withhold old or untraceable chat-derived text while
+independent documents retain their ordinary authority. Original-message
+disclosure and thought-log query cutoffs also use the owning predicate, rather
+than directly reading a receipt's stale `since` field. The existing memory
+regressions now cover expired-full restoration refusal. This correction awaits
+its focused rerun; the preceding `f7f6a9868` evidence remains separately valid.
+
 Run focused server checks through Turbo, with `DATABASE_URL` exported:
 
 ```sh

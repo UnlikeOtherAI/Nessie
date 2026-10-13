@@ -33,14 +33,16 @@ export const resolveCompanyHistoryPolicy = async (
 }
 
 /** A request may wait on database work after resolving its receipt. Never extend that receipt. */
-const effectiveHistoryPolicy = (policy: CompanyHistoryPolicy, now = Date.now()): CompanyHistoryPolicy =>
+export const effectiveCompanyHistoryPolicy = (
+  policy: CompanyHistoryPolicy, now = Date.now(),
+): CompanyHistoryPolicy =>
   policy.kind !== 'local' && policy.validUntil && policy.validUntil.getTime() <= now
     ? { kind: 'unavailable', since: new Date(now - 14 * 24 * 60 * 60_000) } : policy
 
 export const companyMessageHistoryWhere = (
   policy: CompanyHistoryPolicy, now = Date.now(),
 ): Prisma.MessageWhereInput => {
-  const effective = effectiveHistoryPolicy(policy, now)
+  const effective = effectiveCompanyHistoryPolicy(policy, now)
   return effective.since ? { createdAt: { gte: effective.since } } : {}
 }
 
@@ -50,12 +52,12 @@ export const companyHistorySql = (
   if (!/^[a-z][a-z0-9_]*\."?[a-z][a-z0-9_]*"?$/.test(qualifiedColumn)) {
     throw new Error('INVALID_HISTORY_COLUMN')
   }
-  const effective = effectiveHistoryPolicy(policy, now)
+  const effective = effectiveCompanyHistoryPolicy(policy, now)
   return effective.since ? Prisma.sql`${Prisma.raw(qualifiedColumn)} >= ${effective.since}` : Prisma.sql`TRUE`
 }
 
 export const companyCanReadHistory = (policy: CompanyHistoryPolicy, createdAt: Date, now = Date.now()): boolean => {
-  const effective = effectiveHistoryPolicy(policy, now)
+  const effective = effectiveCompanyHistoryPolicy(policy, now)
   return effective.since === null || createdAt >= effective.since
 }
 
@@ -71,7 +73,7 @@ export class CompanyHistoryReadError extends Error {
 }
 
 export const assertCompanyHistoryReadable = (policy: CompanyHistoryPolicy, createdAt: Date, now = Date.now()): void => {
-  const effective = effectiveHistoryPolicy(policy, now)
+  const effective = effectiveCompanyHistoryPolicy(policy, now)
   if (!companyCanReadHistory(effective, createdAt, now)) throw new CompanyHistoryReadError(effective)
 }
 

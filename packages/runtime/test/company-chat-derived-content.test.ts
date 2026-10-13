@@ -31,4 +31,7 @@ test('fresh copies and preferences inherit the actual source history window, ind
     { ...limited, kind: 'unavailable' })).map(row => row.id), visible.map(row => row.id))
   assert.deepEqual(await filterCompanyChatDerivedRecords(prisma, 'company', records,
     { kind: 'full', since: null }), records, 'Restoration returns the original retained records.')
+  assert.deepEqual((await filterCompanyChatDerivedRecords(prisma, 'company', records,
+    { kind: 'full', since: null, validUntil: new Date(Date.now() - 1) })).map(row => row.id),
+  visible.map(row => row.id), 'An expired full receipt cannot restore saved old chat copies.')
 })

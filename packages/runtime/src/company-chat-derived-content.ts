@@ -1,5 +1,6 @@
 import type { PrismaClient } from '@prisma/client'
-import { companyMessageHistoryWhere, type CompanyHistoryPolicy } from './company-history.js'
+import { companyMessageHistoryWhere, effectiveCompanyHistoryPolicy,
+  type CompanyHistoryPolicy } from './company-history.js'
 
 type ChatDerivedRecord = { metadata?: unknown }
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
@@ -27,6 +28,7 @@ const source = (record: ChatDerivedRecord): { ids: string[]; traceable: boolean 
 export const filterCompanyChatDerivedRecords = async <T extends ChatDerivedRecord>(
   prisma: Pick<PrismaClient, 'message'>, organizationId: string, records: readonly T[], history: CompanyHistoryPolicy,
 ): Promise<T[]> => {
+  history = effectiveCompanyHistoryPolicy(history)
   if (history.since === null) return [...records]
   const sources = records.map(source)
   const ids = [...new Set(sources.flatMap(item => item?.ids ?? []))]

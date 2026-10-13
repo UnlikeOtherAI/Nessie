@@ -1,6 +1,7 @@
 import type { PrismaClient } from '@prisma/client'
 import { thoughtOfRecord } from '@nessie/memory'
-import { filterCompanyChatDerivedRecords, type CompanyHistoryPolicy } from '@nessie/runtime'
+import { effectiveCompanyHistoryPolicy, filterCompanyChatDerivedRecords,
+  type CompanyHistoryPolicy } from '@nessie/runtime'
 import type { RememberCardEntry } from '@nessie/schemas'
 import type { LearnedRecall } from '../learned-memory.js'
 
@@ -9,6 +10,7 @@ import type { LearnedRecall } from '../learned-memory.js'
 export const filterCompanyLearnedRecall = async (
   prisma: PrismaClient, organizationId: string, recall: LearnedRecall, history: CompanyHistoryPolicy,
 ): Promise<LearnedRecall> => {
+  history = effectiveCompanyHistoryPolicy(history)
   if (history.since === null) return recall
   const thoughtIds = [...new Set([...recall.descriptors, ...recall.entries, ...recall.slots]
     .flatMap(item => thoughtOfRecord(item.recordId) ?? []))]

@@ -33,4 +33,7 @@ test('learned cards use original chat pointers; untraceable external recall wait
     { ...limited, kind: 'unavailable' })).entries, visible.entries)
   assert.equal(await filterCompanyLearnedRecall(prisma, 'company', recall, { kind: 'full', since: null }), recall,
     'Full access restores original entries without deleting memory authority records.')
+  assert.deepEqual((await filterCompanyLearnedRecall(prisma, 'company', recall,
+    { kind: 'full', since: null, validUntil: new Date(Date.now() - 1) })).entries, visible.entries,
+  'External recall arriving after receipt expiry cannot use the full-access shortcut.')
 })

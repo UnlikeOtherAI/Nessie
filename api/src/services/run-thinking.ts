@@ -79,7 +79,7 @@ const loadSteeringAnnotations = async (
     prisma.runSteeringInput.findMany({
       where: {
         runId: { in: runs.map((run) => run.runId) },
-        ...(history.since ? { createdAt: { gte: history.since } } : {}),
+        createdAt: companyMessageHistoryWhere(history).createdAt,
         OR: [{ userId: viewerUserId }, ...(steerChunkIds.length > 0 ? [{ chunkId: { in: steerChunkIds } }] : [])],
       },
       orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
@@ -125,7 +125,7 @@ const loadTail = async (
   history: CompanyHistoryPolicy,
 ): Promise<{ rows: ChunkRow[]; truncated: boolean }> => {
   const rows = await prisma.runThinkingChunk.findMany({
-    where: { runId, ...(history.since ? { createdAt: { gte: history.since } } : {}) },
+    where: { runId, createdAt: companyMessageHistoryWhere(history).createdAt },
     orderBy: { id: 'desc' },
     take: limit + 1,
     select: { id: true, kind: true, content: true, createdAt: true, toolCallId: true, messageId: true },
@@ -219,7 +219,7 @@ export const loadThreadThinking = async (
 ): Promise<ThreadThinking> => {
   const history = await resolveThreadHistoryPolicy(prisma, threadId)
   const runs = await prisma.run.findMany({
-    where: { threadId, status: 'running', ...(history.since ? { createdAt: { gte: history.since } } : {}) },
+    where: { threadId, status: 'running', createdAt: companyMessageHistoryWhere(history).createdAt },
     orderBy: { createdAt: 'asc' },
     take: THREAD_THINKING_RUN_LIMIT,
     select: { id: true, agentId: true, replyRootMessageId: true, startedAt: true, steeringRequesterUserId: true },

@@ -6,7 +6,7 @@ import {
   resolveDisclosureViewer,
   resolveGrantedScopeKeysForMessages,
   viewerSatisfiesBasis,
-  companyMessageHistoryWhere, resolveCompanyHistoryPolicy,
+  companyCanReadHistory, companyMessageHistoryWhere, resolveCompanyHistoryPolicy,
 } from '@nessie/runtime'
 import type { UoaSessionIdentity } from '@nessie/schemas'
 import type { AgentVisibilityScope } from '@nessie/team-admin'
@@ -72,7 +72,7 @@ export const canReadAgentMessage = async (
     select: { createdAt: true, thread: { select: { channel: { select: { organizationId: true } } } } } })
   if (!source || (visibility && source.thread.channel.organizationId !== visibility.organizationId)) return false
   const history = await resolveCompanyHistoryPolicy(prisma, source.thread.channel.organizationId)
-  if (history.since && source.createdAt < history.since) return false
+  if (!companyCanReadHistory(history, source.createdAt)) return false
   if (message.basisScopes.length === 0) return true
   if (!visibility) return false
 
