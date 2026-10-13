@@ -98,6 +98,6 @@ test('frozen mail previews keep the older shape and bound authorized attachment 
     contentType: 'text/plain', sizeBytes: '30', downloadUrl: '/api/attachments/file',
     thumbnailUrl: null, width: null, height: null, fetch: null }
   assert.equal(EmailDraftPreviewSchema.parse({ ...draft, attachments: [file] }).attachments?.length, 1)
-  assert.equal(EmailDraftPreviewSchema.safeParse({ ...draft, attachments: Array.from({ length: 21 }, () => file) }).success,
-    false)
+  const oversized = { ...draft, attachments: Array.from({ length: 11 }, () => file) }
+  assert.equal(EmailDraftPreviewSchema.safeParse(oversized).success, false)
 })
