@@ -28,6 +28,7 @@ import type {
 export type { ExecutorLeaseCarryOutcome, ExecutorLeaseRefusalReason } from '@nessie/executor-manage'
 
 export type ExecutionDependencies = {
+  personalInferenceConfig?: import('@nessie/config').NessieConfig
   /** Dedicated deployment ring for every durable secret a builtin reads or writes. */
   atRestEncryptionKeyRing?: EncryptionKeyRingInput
   /**
@@ -251,6 +252,8 @@ export type RunContext = {
    */
   ticketWorkScope?: import('./ticket-work-standing-gate.js').TicketWorkScope
   run: {
+    personalInferenceSnapshot?: unknown
+    triggerMessageId?: string | null
     id: string
     goalBudgetRootRunId?: string | null
     goalOwnerKind?: string | null
