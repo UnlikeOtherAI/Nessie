@@ -58,7 +58,8 @@ const finishMail = async (context: RunContext, finalText: string, runUtility: Ru
       loopResult: { finalText, invocations: [], iterations: 1, toolCallsUsed: 1, messages: [],
         cancelled: false, exhaustedBudget: null, woundDown: false, totalTokensUsed: 0,
         effectiveTokensUsed: 0, cacheReadTokens: 0, totalCostCents: 0, toolMs: 0, wallclockMs: 0 },
-      planContext: null as never, prompt: 'Nabídky práce přečti a nepiš nic dalšího.', reacted: false,
+      planContext: { planId: PLAN_ID, rootStepId: ROOT_MESSAGE_ID },
+      prompt: 'Nabídky práce přečti a nepiš nic dalšího.', reacted: false,
       setup: { memories: [] } as never, streamStarted: false,
     })
   })
