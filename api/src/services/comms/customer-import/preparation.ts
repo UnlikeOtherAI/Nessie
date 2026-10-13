@@ -6,8 +6,7 @@ import { loadVisibleCustomerAuthority } from '../customer-authority-access.js'
 import { emitAuditEvent } from '../../audit.js'
 import { CustomerImportError } from './errors.js'
 import { importNow, type CustomerImportDeps } from './deps.js'
-import { readCustomerImportSource } from './source.js'
-import { parseCustomerImportWorkbook } from './parser.js'
+import { stageImportSource } from './source-staging.js'
 import { openImportStaging, sealImportStaging, selectedImportRows, type CustomerImportStaging } from './staging.js'
 import { assertImportEditable, importAuditActor, loadCustomerImport, renewCustomerImportLease,
   requireImportHuman, saveCustomerImport, withCustomerImportLease } from './store.js'
@@ -28,14 +27,16 @@ export const createCustomerImport = async (
   requireImportHuman(actor)
   const authority = await loadVisibleCustomerAuthority(deps.prisma, actor, input.teamId)
   if (!authority) throw new CustomerImportError(404, 'CRM_SCOPE_NOT_FOUND', 'CRM scope not found.')
-  const source = await readCustomerImportSource(deps.source, actor, input)
-  const workbook = await parseCustomerImportWorkbook(source.bytes, source.source.filename)
+  const source = await stageImportSource(deps, actor, input)
   const id = randomUUID(), now = importNow(deps)
-  const stage: CustomerImportStaging = { workbook, selection: null, properties: [], mappings: [], schemaHash: null,
-    suggestion: { state: 'idle', code: null, message: null }, validation: null, propertyAttempts: [] }
+  const stage: CustomerImportStaging = { workbook: source.workbook, selection: null, properties: [], mappings: [],
+    schemaHash: null, suggestion: { state: 'idle', code: null, message: null }, validation: null, propertyAttempts: [],
+    remote: source.remote, included: null }
   await deps.prisma.commsCustomerImportBatch.create({ data: {
     id, organizationId: actor.tenant.organizationId, ownerSubject: actor.actor.actorId, teamId: input.teamId,
     authorityId: authority.id, authorityUpdatedAt: authority.updatedAt, provider: authority.provider,
+    // Another service still has pages to give: nothing else may start until the read ends.
+    state: source.remote?.cursor ? 'reading' : 'source',
     source: source.source, sourceHash: source.source.hash, sourceAttachmentId: source.attachmentId,
     sourceAttachmentFingerprint: source.attachmentFingerprint,
     stagingCiphertext: sealImportStaging(deps.encryption, id, stage),
@@ -53,6 +54,7 @@ export const previewCustomerImport = async (deps: CustomerImportDeps, actor: Aut
   await withCustomerImportLease(deps, actor, id, async ({ batch, authority, leaseToken }) => {
     assertImportEditable(batch)
     const stage = openImportStaging(deps.encryption, batch)
+    assertImportRead(stage)
     if (selection) stage.selection = selection
     if (!stage.selection) throw new CustomerImportError(400, 'IMPORT_SELECTION_REQUIRED', 'Choose a worksheet and header row.')
     const sheet = stage.workbook.find((sheet) => sheet.name === stage.selection?.sheet)
@@ -68,6 +70,8 @@ export const previewCustomerImport = async (deps: CustomerImportDeps, actor: Aut
       teamId: batch.teamId, rows, columns: Array.from({ length: sheet.columns }, (_, index) =>
         ({ index, header: String(header.values[index] ?? '') })), properties: live.properties })
     stage.mappings = proposed.mappings; stage.suggestion = proposed.suggestion; stage.validation = null
+    // A new table or mapping is a new set of people: the earlier choice of rows no longer names them.
+    stage.included = null
     // Source/mapping edits cannot erase a prior ambiguous property-write intent.
     await saveCustomerImport(deps, batch, leaseToken, stage, { state: 'mapping', totalRows: rows.length,
       mappingHash: null, schemaHash: live.schemaHash, noticeCode: null })
@@ -85,8 +89,8 @@ export const mapCustomerImport = async (deps: CustomerImportDeps, actor: Authori
     const live = await (await importProviderFor(deps, authority, actor)).properties()
     stage.properties = live.properties; stage.schemaHash = live.schemaHash
     checkImportMapping(mappings, live.properties, sheet.columns, batch.provider)
-    stage.mappings = mappings; stage.validation = null
-    await saveCustomerImport(deps, batch, leaseToken, stage, { state: 'mapping',
+    stage.mappings = mappings; stage.validation = null; stage.included = null
+    await saveCustomerImport(deps, batch, leaseToken, stage, { state: 'mapping', totalRows: selectedImportRows(stage).length,
       mappingHash: importMappingHash(mappings), schemaHash: live.schemaHash, noticeCode: null })
   })
   return readCustomerImport(deps, actor, id)
@@ -207,6 +211,13 @@ export const cancelCustomerImport = async (deps: CustomerImportDeps, actor: Auth
       resourceType: 'comms_customer_import', resourceId: id, outcome: 'success', metadata: { totalRows: batch.totalRows } })
   })
   return readCustomerImport(deps, actor, id)
+}
+
+/** Nothing reads a table another service is still filling. */
+export function assertImportRead(stage: CustomerImportStaging): void {
+  if (stage.remote?.cursor) {
+    throw new CustomerImportError(409, 'IMPORT_STILL_READING', 'The source is still being read. Continue reading first.')
+  }
 }
 
 export const importArgumentsHash = (values: Record<string, unknown>): string =>
