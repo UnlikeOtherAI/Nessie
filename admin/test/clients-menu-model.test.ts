@@ -111,8 +111,8 @@ test('Inbox holds the three views, teams and accounts', () => {
     'Mine',
     'Unassigned',
     '— Teams',
-    'Product',
     'Billing',
+    'Product',
     'Accounts',
   ])
   assert.deepEqual(
@@ -121,10 +121,10 @@ test('Inbox holds the three views, teams and accounts', () => {
       '/comms/inbox?view=all',
       '/comms/inbox?view=mine',
       '/comms/inbox?view=unassigned',
-      '/comms/inbox?view=all&team=product',
       '/comms/inbox?view=all&team=billing',
-      '/comms/inbox?view=all&endpoint=support',
+      '/comms/inbox?view=all&team=product',
       '/comms/inbox?view=all&endpoint=sales',
+      '/comms/inbox?view=all&endpoint=support',
     ],
   )
 })
@@ -132,7 +132,7 @@ test('Inbox holds the three views, teams and accounts', () => {
 test('Inbox destinations carry their own marks; each network picture names its provider', () => {
   const held = rows(build(), 'inbox')
   assert.deepEqual(
-    held.slice(0, 6).map((row) => row.leading),
+    held.filter((row) => !row.id.startsWith('account:') || row.id === 'account:support').map((row) => row.leading),
     [
       { icon: 'conversations' },
       { icon: 'person' },

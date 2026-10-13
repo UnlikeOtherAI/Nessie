@@ -313,7 +313,11 @@
     "stageCount": "{{count}} clientes en esta etapa",
     "expand": "Desplegar {{name}}",
     "collapse": "Plegar {{name}}",
-    "attentionCount": "Conversaciones nuevas que necesitan atención: {{count}}"
+    "attentionCount": "Conversaciones nuevas que necesitan atención: {{count}}",
+    "reorderMailbox": "Mover {{label}}",
+    "reorderInstructions": "Pulsa Espacio para seleccionar un buzón, usa las flechas para moverlo y pulsa Espacio para soltarlo. Pulsa Escape para cancelar.",
+    "reorderPosition": "{{label}}, posición {{position}} de {{total}}.",
+    "reorderCancelled": "Movimiento de {{label}} cancelado."
   },
   "chips": {
     "label": "Filtros activos",
