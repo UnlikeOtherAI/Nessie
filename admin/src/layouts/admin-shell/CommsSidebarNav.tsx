@@ -85,7 +85,8 @@ export const CommsSidebarNav = () => {
         })}
       />
       {creating ? <CreateCustomerDialog onClose={() => setCreating(false)} /> : null}
-      <NewListDialog onClose={() => setCreatingList(false)} onCreate={() => Promise.resolve('')} open={creatingList} />
+      <NewListDialog existingNames={[]} onClose={() => setCreatingList(false)} onCreate={() => Promise.resolve('')}
+        open={creatingList} />
       <ConnectMailboxDialog onClose={() => setConnectingMailbox(false)} open={connectingMailbox} />
     </>
   )

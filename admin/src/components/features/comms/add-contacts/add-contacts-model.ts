@@ -70,3 +70,9 @@ export const personDetails = (person: FoundPerson): string[] =>
 /** Whether the footer button has a choice it can act on: at least one person, and a new list has a name. */
 export const canAdd = (ticked: number, choice: ListChoice): boolean =>
   ticked > 0 && (choice.kind !== 'new' || choice.name.trim().length > 0)
+
+/** A new list's name clashes with one the person already has, letter case aside. */
+export const newListNameTaken = (lists: ReadonlyArray<Pick<ContactList, 'name'>>, name: string): boolean => {
+  const wanted = name.trim().toLocaleLowerCase()
+  return wanted.length > 0 && lists.some((list) => list.name.trim().toLocaleLowerCase() === wanted)
+}

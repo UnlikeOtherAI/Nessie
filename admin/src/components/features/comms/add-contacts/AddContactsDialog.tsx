@@ -1,16 +1,17 @@
-import { useState, type ReactNode } from 'react'
+import { useId, useRef, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { TabBar } from '../../../primitives/TabBar'
 import { Dialog } from '../../../shared/Dialog'
 import { FormActions, FormError } from '../../../shared/FormActions'
-import { Heading } from '../../executors/home/AddComputerConnectSteps'
 import {
-  ADD_WAYS, canAdd, initialUnticked, tickedPeople,
+  ADD_WAYS, canAdd, initialUnticked, newListNameTaken, tickedPeople,
   type AddProgress, type AddStep, type AddWay, type ContactList, type FoundPeople, type FoundPerson, type ListChoice,
 } from './add-contacts-model'
 import { AddingBody, DoneBody } from './AddingSteps'
-import { ImportSourcePanel, importChoiceReady, type ImportChoice, type ImportConnections } from './ImportSourcePanel'
+import {
+  ImportSourcePanel, importChoiceReady, importHasNoContinue, type ImportChoice, type ImportConnections,
+} from './ImportSourcePanel'
 import { ListChooser } from './ListChooser'
 import { PasteTextPanel } from './PasteTextPanel'
 import { ReviewPeopleStep } from './ReviewPeopleStep'
@@ -24,6 +25,9 @@ export type ReadRequest =
 
 /** How an add run ended: the counts, and the list the contacts went into, created if it was new. */
 export type AddOutcome = { list: ContactList | null; progress: AddProgress }
+
+/** What the By-hand form needs from its host: the id its buttons submit by, and where to say it is busy. */
+export type HostedForm = { id: string; onPendingChange: (pending: boolean) => void }
 
 export type AddContactsDialogProps = {
   connections: ImportConnections
@@ -52,7 +56,7 @@ export type AddContactsDialogProps = {
   onSeeFailed: () => void
   open: boolean
   /** The By-hand form — the CRM's own record form — given the list chooser to place before its buttons. */
-  renderForm: (listChooser: ReactNode) => ReactNode
+  renderForm: (listChooser: ReactNode, form: HostedForm) => ReactNode
 }
 
 const secondary = 'admin-button admin-button-secondary'
@@ -73,6 +77,8 @@ const AddContactsFlow = ({
 }: AddContactsDialogProps) => {
   const { t, i18n } = useTranslation('commsCrm')
   const number = (value: number) => new Intl.NumberFormat(i18n.language).format(value)
+  const formId = useId()
+  const bodyRef = useRef<HTMLDivElement | null>(null)
   // Deliberately NOT a `useTabParam` host (docs/navigation/overview.md §1, "Tab
   // hosts"): the way in is one answer of a dialog that is thrown away with it,
   // and a URL param would outlive the dialog and collide with the Contacts page's own.
@@ -81,18 +87,37 @@ const AddContactsFlow = ({
   const [importChoice, setImportChoice] = useState<ImportChoice>({
     app: '', file: initial?.file ?? null, source: initial?.source ?? 'file',
   })
+  const [failedFile, setFailedFile] = useState<File | null>(initial?.error && initial.file ? initial.file : null)
   const [text, setText] = useState('')
   const [found, setFound] = useState<FoundPeople | null>(initial?.found ?? null)
+  const [list, setList] = useState<ListChoice>(initial?.list ?? { kind: 'none' })
   const [unticked, setUnticked] = useState<Set<string>>(() => initialUnticked(initial?.found?.people ?? []))
   const [search, setSearch] = useState('')
-  const [list, setList] = useState<ListChoice>(initial?.list ?? { kind: 'none' })
+  const [onlyExisting, setOnlyExisting] = useState(false)
   const [progress, setProgress] = useState<AddProgress | null>(initial?.progress ?? initial?.outcome?.progress ?? null)
   const [outcome, setOutcome] = useState<AddOutcome | null>(initial?.outcome ?? null)
   const [connecting, setConnecting] = useState(initial?.connecting ?? false)
+  const [formPending, setFormPending] = useState(false)
   const [error, setError] = useState<string | null>(initial?.error ?? null)
   const busy = step === 'reading' || step === 'adding'
+  const listChosen = list.kind !== 'none'
+  const nameTaken = list.kind === 'new' && newListNameTaken(lists, list.name)
   const ticked = found ? tickedPeople(found.people, unticked) : []
+  const existingIds = (people: readonly FoundPerson[]) =>
+    people.filter((person) => person.existing).map((person) => person.id)
 
+  // Someone already a contact is never added twice: without a list they have
+  // nowhere to go, so they stay unticked; with one, the reader may tick them in.
+  const chooseList = (next: ListChoice) => {
+    setList(next)
+    if (next.kind === 'none' && found) setUnticked((previous) => new Set([...previous, ...existingIds(found.people)]))
+  }
+  const tickAll = (all: boolean) => {
+    if (!found) return
+    setUnticked(all
+      ? new Set(listChosen ? [] : existingIds(found.people))
+      : new Set(found.people.map((person) => person.id)))
+  }
   const read = async (request: ReadRequest) => {
     setError(null)
     setStep('reading')
@@ -101,8 +126,10 @@ const AddContactsFlow = ({
       setFound(next)
       setUnticked(initialUnticked(next.people))
       setSearch('')
+      setOnlyExisting(false)
       setStep('review')
     } catch {
+      if (request.kind === 'file') setFailedFile(request.file)
       setError(request.kind === 'text' ? 'add.errors.text' : request.kind === 'file' ? 'add.errors.file' : 'add.errors.app')
       setStep('choose')
     }
@@ -133,19 +160,39 @@ const AddContactsFlow = ({
     setConnecting(true)
     try { await onConnectMailchimp() } finally { setConnecting(false) }
   }
-  const readingKey = importChoice.source === 'file' || importChoice.source === 'linkedin' || way === 'paste'
-    ? (way === 'paste' ? 'add.reading.text' : 'add.reading.file') : `add.reading.${importChoice.source}`
-  const listName = outcome?.list?.name ?? (list.kind === 'existing' ? lists.find((row) => row.id === list.id)?.name ?? null : null)
+  const fileError = error === 'add.errors.file' ? t(error, { name: failedFile?.name ?? importChoice.file?.name ?? '' }) : undefined
+  const fileUnchanged = failedFile !== null && importChoice.file === failedFile
+  const readingKey = way === 'paste' ? 'add.reading.text'
+    : importChoice.source === 'file' || importChoice.source === 'linkedin' ? 'add.reading.file' : `add.reading.${importChoice.source}`
+  const chosenListName = outcome?.list?.name
+    ?? (list.kind === 'existing' ? lists.find((row) => row.id === list.id)?.name ?? null : list.kind === 'new' ? list.name.trim() : null)
+  const addLabel = ticked.length === 0 ? t('add.review.addNone')
+    : chosenListName ? t('add.review.addToList', { list: chosenListName, shown: number(ticked.length) })
+      : t('add.review.add', { count: ticked.length, shown: number(ticked.length) })
 
   const footer = (): ReactNode => {
-    if (step === 'choose' && way === 'hand') return undefined
+    if (step === 'choose' && way === 'hand') return (
+      <FormActions>
+        <button className={secondary} disabled={formPending} onClick={onClose} type="button">{t('add.cancel')}</button>
+        <button className={primary} disabled={formPending} form={formId} type="submit">
+          {t(formPending ? 'create.pending' : 'create.submit')}
+        </button>
+      </FormActions>
+    )
     if (step === 'choose') return (
       <FormActions>
         <button className={secondary} onClick={onClose} type="button">{t('add.cancel')}</button>
         {way === 'import' ? (
-          <button className={primary} disabled={!importChoiceReady(importChoice, connections)} onClick={readImport} type="button">
-            {t('add.continue')}
-          </button>
+          importHasNoContinue(importChoice, connections) ? null : (
+            <button
+              className={primary}
+              disabled={!importChoiceReady(importChoice, connections) || fileUnchanged}
+              onClick={readImport}
+              type="button"
+            >
+              {t('add.continue')}
+            </button>
+          )
         ) : (
           <button className={primary} disabled={text.trim().length === 0} onClick={() => void read({ kind: 'text', text })}
             type="button">
@@ -161,11 +208,11 @@ const AddContactsFlow = ({
     )
     if (step === 'review') return (
       <div className="grid gap-4 border-t border-[color:var(--sep)] pt-4">
-        <ListChooser lists={lists} onChange={setList} value={list} />
+        <ListChooser lists={lists} onChange={chooseList} value={list} />
         <FormActions>
           <button className={secondary} onClick={() => setStep('choose')} type="button">{t('add.review.back')}</button>
-          <button className={primary} disabled={!canAdd(ticked.length, list)} onClick={() => void add()} type="button">
-            {ticked.length > 0 ? t('add.review.add', { count: ticked.length, shown: number(ticked.length) }) : t('add.review.addNone')}
+          <button className={primary} disabled={!canAdd(ticked.length, list) || nameTaken} onClick={() => void add()} type="button">
+            {addLabel}
           </button>
         </FormActions>
       </div>
@@ -189,15 +236,18 @@ const AddContactsFlow = ({
 
   return (
     <Dialog
-      description={t('add.lead')}
+      description={step === 'choose' ? t('add.lead') : undefined}
       dismissDisabled={busy}
       footer={footer()}
+      initialFocusRef={bodyRef}
       onClose={onClose}
       open
       size="lg"
       title={t('add.title')}
     >
-      <div className="grid gap-5 pt-4">
+      {/* Focus lands on the body, not the close cross, so the first thing a
+          keyboard reads is the question and the cross does not light up. */}
+      <div className="grid gap-5 pt-4 outline-none" ref={bodyRef} tabIndex={-1}>
         {step === 'choose' ? (
           <TabBar
             ariaLabel={t('add.ways.label')}
@@ -207,10 +257,12 @@ const AddContactsFlow = ({
             value={way}
           />
         ) : null}
-        <FormError>{error ? t(error) : undefined}</FormError>
+        {error && error !== 'add.errors.file' ? <FormError>{t(error)}</FormError> : null}
         {step === 'choose' && way === 'hand' ? (
           <div id="add-contacts-tabpanel-hand" role="tabpanel">
-            {renderForm(<ListChooser lists={lists} onChange={setList} value={list} />)}
+            {renderForm(<ListChooser lists={lists} onChange={chooseList} value={list} />, {
+              id: formId, onPendingChange: setFormPending,
+            })}
           </div>
         ) : null}
         {step === 'choose' && way === 'import' ? (
@@ -219,7 +271,8 @@ const AddContactsFlow = ({
               choice={importChoice}
               connecting={connecting}
               connections={connections}
-              onChange={setImportChoice}
+              fileError={fileError}
+              onChange={(next) => { setImportChoice(next); if (next.file !== importChoice.file) setError(null) }}
               onConnectMailchimp={() => void connectMailchimp()}
             />
           </div>
@@ -231,14 +284,19 @@ const AddContactsFlow = ({
         ) : null}
         {step === 'reading' ? (
           <div className="grid gap-4">
-            <Heading text={t('add.reading.wait')} title={t(readingKey, { name: importChoice.file?.name ?? '' })} />
-            <progress aria-label={t('add.reading.wait')} className="h-2 w-full accent-[var(--accent)]" />
+            <h3 className="text-base font-semibold text-[color:var(--tx)]">
+              {t(readingKey, { name: importChoice.file?.name ?? '' })}
+            </h3>
+            <progress aria-label={t(readingKey, { name: importChoice.file?.name ?? '' })} className="h-2 w-full"
+              style={{ accentColor: 'var(--accent)' }} />
           </div>
         ) : null}
         {step === 'review' && found ? (
           <ReviewPeopleStep
             found={found}
+            listChosen={listChosen}
             onChangeColumns={found.columns ? onChangeColumns : undefined}
+            onOnlyExisting={setOnlyExisting}
             onSearch={setSearch}
             onTick={(id, isTicked) => setUnticked((previous) => {
               const next = new Set(previous)
@@ -246,13 +304,16 @@ const AddContactsFlow = ({
               else next.add(id)
               return next
             })}
-            onTickAll={(all) => setUnticked(all ? new Set() : new Set(found.people.map((person) => person.id)))}
+            onTickAll={tickAll}
+            onlyExisting={onlyExisting}
             search={search}
             unticked={unticked}
           />
         ) : null}
         {step === 'adding' && progress ? <AddingBody progress={progress} /> : null}
-        {step === 'done' && progress ? <DoneBody listName={listName} onSeeFailed={onSeeFailed} progress={progress} /> : null}
+        {step === 'done' && progress ? (
+          <DoneBody listName={chosenListName} onSeeFailed={onSeeFailed} progress={progress} />
+        ) : null}
       </div>
     </Dialog>
   )

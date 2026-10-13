@@ -24,19 +24,20 @@ const SCREENS = [
   { headline: 'By hand', name: 'add-by-hand', query: 'add=1&way=hand' },
   { headline: 'A CSV or Excel file', name: 'add-import-file', query: 'add=1&way=import&source=file' },
   { headline: 'connections.csv', name: 'add-import-file-chosen', query: 'add=1&way=import&source=file&file=1' },
-  { headline: 'could not be read', name: 'add-import-file-failed', query: 'add=1&way=import&source=file&file=1&fail=read' },
+  { headline: 'Could not read', name: 'add-import-file-failed', query: 'add=1&way=import&source=file&file=1&fail=read' },
   { headline: 'Your LinkedIn connections', name: 'add-import-linkedin', query: 'add=1&way=import&source=linkedin' },
   { headline: 'An audience from Mailchimp', name: 'add-import-mailchimp', query: 'add=1&way=import&source=mailchimp' },
   { headline: 'Connected as', name: 'add-import-mailchimp-connected', query: 'add=1&way=import&source=mailchimp&connected=1' },
   { headline: 'Contacts from HubSpot', name: 'add-import-hubspot', query: 'add=1&way=import&source=hubspot' },
-  { headline: 'connected once', name: 'add-import-hubspot-none', query: 'add=1&way=import&source=hubspot&hubspot=none' },
-  { headline: 'already live in HubSpot', name: 'add-import-hubspot-crm', query: 'add=1&way=import&source=hubspot&hubspot=crm' },
+  { headline: 'not connected', name: 'add-import-hubspot-none', query: 'add=1&way=import&source=hubspot&hubspot=none' },
+  { headline: 'already in Nessie', name: 'add-import-hubspot-crm', query: 'add=1&way=import&source=hubspot&hubspot=crm' },
   { headline: 'Text with people in it', name: 'add-paste', query: 'add=1&way=paste' },
   { headline: 'Reading connections.csv', name: 'add-reading', query: 'add=1&way=import&source=file&step=reading' },
   { headline: '48 people found', name: 'add-review-file', query: 'add=1&way=import&source=file&step=review' },
   { headline: '5,000 people found', name: 'add-review-5000', query: 'add=1&way=import&source=file&step=review&found=5000' },
   { headline: '4 people found', name: 'add-review-text', query: 'add=1&way=paste&step=review' },
   { headline: 'List name', name: 'add-review-new-list', query: 'add=1&way=paste&step=review&list=new' },
+  { headline: 'already have a list', name: 'add-review-list-taken', query: 'add=1&way=paste&step=review&list=taken' },
   { headline: 'Adding', name: 'add-adding', query: 'add=1&way=import&source=file&step=adding&list=existing' },
   { headline: 'contacts added', name: 'add-done', query: 'add=1&way=import&source=file&step=done&list=existing' },
   { headline: 'could not be added', name: 'add-done-some-failed', query: 'add=1&way=import&source=file&step=done&fail=some' },
@@ -86,7 +87,7 @@ try {
     await first.uncheck()
     await dialog.getByRole('combobox', { name: 'Add to list' }).selectOption('__new__')
     await dialog.getByRole('textbox', { name: 'List name' }).fill('Workshop guests')
-    await dialog.getByRole('button', { name: /^Add \d+ contacts$/ }).click()
+    await dialog.getByRole('button', { name: /^Add \d+ to Workshop guests$/ }).click()
     await dialog.getByText('contacts added', { exact: false }).waitFor({ timeout: 60_000 })
     await dialog.getByText('They are in Workshop guests.', { exact: true }).waitFor()
     await page.screenshot({ animations: 'disabled', path: resolve(output, `flow-done-${width}.png`) })

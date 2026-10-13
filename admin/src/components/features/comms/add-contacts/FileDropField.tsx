@@ -3,7 +3,8 @@ import { useTranslation } from 'react-i18next'
 
 import { Icon } from '../../../primitives/icons'
 
-const formatSize = (bytes: number, locale: string): string => {
+const formatSize = (bytes: number, locale: string): string | null => {
+  if (bytes < 1024) return null
   const units = bytes >= 1024 * 1024 ? ['megabyte', bytes / 1024 / 1024] as const : ['kilobyte', bytes / 1024] as const
   return new Intl.NumberFormat(locale, { maximumFractionDigits: 1, style: 'unit', unit: units[0] }).format(units[1])
 }
@@ -61,7 +62,9 @@ export const FileDropField = ({ accept, disabled = false, file, formats, label, 
           <span className="flex items-center justify-center gap-2 font-medium text-[color:var(--tx)]">
             <Icon className="text-[color:var(--tx3)]" name="fileSpreadsheet" size="sm" />
             <span className="min-w-0 truncate">{file.name}</span>
-            <span className="shrink-0 font-normal text-[color:var(--tx3)]">{formatSize(file.size, i18n.language)}</span>
+            <span className="shrink-0 font-normal text-[color:var(--tx3)]">
+              {formatSize(file.size, i18n.language) ?? t('add.file.tiny')}
+            </span>
           </span>
           <button
             className="justify-self-center text-[color:var(--lnk)] hover:underline"
@@ -75,7 +78,18 @@ export const FileDropField = ({ accept, disabled = false, file, formats, label, 
       ) : (
         <>
           <span className="justify-self-center text-[color:var(--tx3)]"><Icon name="cloudUpload" /></span>
-          <span className="text-[color:var(--tx2)]">
+          {/* A phone has nothing to drop from, so there the box is one button. */}
+          <span className="sm:hidden">
+            <button
+              className="admin-button admin-button-secondary"
+              disabled={disabled}
+              onClick={() => input.current?.click()}
+              type="button"
+            >
+              {t('add.file.chooseMobile')}
+            </button>
+          </span>
+          <span className="hidden text-[color:var(--tx2)] sm:inline">
             {t('add.file.drop')}{' '}
             <button
               className="font-medium text-[color:var(--lnk)] hover:underline"

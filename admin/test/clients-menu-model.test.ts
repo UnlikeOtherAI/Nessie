@@ -37,6 +37,9 @@ const build = (overrides: Partial<ClientsMenuInput> = {}): SidebarMenuModel =>
     mailboxes: [{ address: 'me@example.test', id: 'a1', label: 'Me', source: 'gmail' }],
     onConnectMailbox: () => undefined,
     onCreateContact: () => undefined,
+    onCreateList: () => undefined,
+    onDeleteList: () => undefined,
+    onRenameList: () => undefined,
     pathname: '/comms/inbox',
     search: '?view=mine',
     t: {
@@ -88,18 +91,41 @@ test('Clients keeps work destinations; configuration belongs to Admin', () => {
 })
 
 test('Contacts has a separately actionable plus, including while the section is closed', () => {
-  let presses = 0
+  // The plus offers the two things a person makes here, as a short menu.
+  const pressed: string[] = []
   const model = build({
-    onCreateContact: () => {
-      presses += 1
-    },
+    onCreateContact: () => { pressed.push('contact') },
+    onCreateList: () => { pressed.push('list') },
   })
-  const action = group(model, 'contacts').header?.action
-  assert.ok(action)
-  assert.equal(action.icon, 'plus')
-  assert.equal(action.label, 'Add contact')
-  action.onPress()
-  assert.equal(presses, 1)
+  const header = group(model, 'contacts').header
+  assert.ok(header?.menu)
+  assert.equal(header.action, undefined)
+  assert.equal(header.menu.label, 'Add to Contacts')
+  assert.deepEqual(header.menu.items.map((item) => [item.id, item.label]),
+    [['create-contact', 'Add contacts'], ['create-list', 'New list']])
+  for (const item of header.menu.items) item.onPress()
+  assert.deepEqual(pressed, ['contact', 'list'])
+})
+
+test('the reader’s lists stand under Records with their counts, each with its own menu', () => {
+  const model = build({
+    lists: [{ count: 48, id: 'l1', name: 'Spring newsletter' }, { count: 0, id: 'l2', name: 'Trade fair' }],
+    onDeleteList: () => undefined,
+    onRenameList: () => undefined,
+  })
+  const rows = items(model, 'contacts')
+  const heading = rows.findIndex((item) => item.kind === 'heading' && item.label === 'Lists')
+  assert.ok(heading > rows.findIndex((item) => item.id === 'contacts:records'))
+  const first = rows[heading + 1]
+  assert.ok(first && first.kind === 'row')
+  assert.equal(first.label, 'Spring newsletter')
+  assert.equal(first.to, '/comms/customers?view=all&list=l1')
+  assert.equal(first.count?.text, '48')
+  assert.deepEqual(first.menu?.items.map((item) => item.label), ['Rename', 'Delete list'])
+  const second = rows[heading + 2]
+  assert.ok(second && second.kind === 'row')
+  assert.equal(second.count, undefined, 'an empty list draws no count')
+  assert.equal(items(build(), 'contacts').some((item) => item.kind === 'heading' && item.label === 'Lists'), false)
 })
 
 test('Inbox holds the three views, teams and accounts', () => {
