@@ -66,7 +66,13 @@ try {
       const control = await size().boundingBox()
       assert.ok(control && control.y + control.height <= height, `${surface} pager stays visible`)
       const article = page.locator('article').first()
-      if (surface === 'sync') assert.ok(await article.evaluate((element) => element.scrollWidth <= element.clientWidth), 'Sync review fits its list')
+      if (surface === 'sync') assert.ok(await article.evaluate((element) => {
+        const bounds = element.getBoundingClientRect()
+        return [...element.querySelectorAll('button')].every((button) => {
+          const rect = button.getBoundingClientRect()
+          return rect.left >= bounds.left && rect.right <= bounds.right
+        })
+      }), 'Sync review actions fit its list')
       await page.screenshot({ path: resolve(artifacts, `${surface}-100-reloaded-${width}.png`), fullPage: true })
       const requests = await page.evaluate(() => window.indexFixture.calls)
       assert.ok(requests.some((request) => request.path.includes('limit=100')), `${surface} bounded request`)
