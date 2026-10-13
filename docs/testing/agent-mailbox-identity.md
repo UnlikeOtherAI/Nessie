@@ -22,7 +22,9 @@ remaining collision rather than silently changing it.
 
 New database capability defaults are off. Existing active mailboxes preserve
 their earlier explicit allocation and send-policy permissions during migration.
-Newly allocated mailboxes enable receipt but leave sending off. Enabling stores
+Newly allocated mailboxes enable receipt but leave sending off, and use
+`auto_reply` only behind current instructions, Jev and disclosure gates. Existing
+explicit send policies are preserved. Enabling stores
 the authorizing principal's existing inference origin and a fresh consent id;
 provider work must revalidate current membership, edit authority and credential
 epoch, never infer authority from the sender's headers. Pausing retains history

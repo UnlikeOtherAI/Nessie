@@ -54,6 +54,7 @@ dbTest('mailbox identities preserve PA collision reservations across teams and p
       'the same person cannot read a mailbox through another selected team')
     assert.equal(first.enabled, true)
     assert.equal(first.canSend, false)
+    assert.equal(first.sendPolicy, 'auto_reply')
     await updateAgentMailbox(prisma, { mailboxId: first.id, organizationId: org.id,
       teamId: teams[0].id, canSend: true })
     const paused = await updateAgentMailbox(prisma, { mailboxId: first.id, organizationId: org.id,
