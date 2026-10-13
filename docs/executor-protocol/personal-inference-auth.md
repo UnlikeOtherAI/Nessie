@@ -132,6 +132,55 @@ activate production OAuth. Interactive non-elevated release provenance and the
 service-wide barrier require separate platform evidence before activation.
 
 
+## Control-plane source and original-attempt pins
+
+The additive control-plane migration stores only stable authority references:
+`AgentLocalInferenceBinding.inferenceSource` and `personalPrincipal`,
+`LocalInferenceResource.inferenceSource`, and `Run.personalInferenceSnapshot`.
+A personal run snapshot carries exact source/profile/account-generation/consent,
+principal/private-agent/owner-origin/root, model slug/digest/capacities and
+binding/host generations. Worker assignments carry the same snapshot and refuse
+any differing duplicate binding field. No field is a provider credential or a
+second UOA identity/membership authority; live membership is always read anew.
+
+Each attempt stores the admitted source/authority, immutable
+`personalDelegationSnapshot` (delegation/executor/original parent epoch/key
+fingerprint), and `rootReservationRunId`/`rootReservationInvocationId` before
+provider dispatch. Companion reattestation may renew current delegation epochs,
+but never changes these original receipt pins. Receipt-only authentication
+cannot authorize claim, frames, admission or a provider replay.
+
+The existing physical host and resource remain intact. A delegated ChatGPT host
+has separate source-bound resources for every profile/account-generation/consent
+tuple; changing its current resource pointer never moves or releases outstanding
+old admissions. The attachment is independently signed by the resource key and
+must match the host role/profile. A direct Desktop host accepts local weights
+only. These contracts alone do not activate production composition.
+
+
+Model listing and inactive binding preparation share the fresh host-principal
+reader in `@nessie/team-admin`. The API wrapper re-exports the same implementation;
+worker admission and Save must use it too. Personal options require an explicit
+agent in the selected team and exact private ownership (or the owner's builtin
+choice), live delegated custody and a fresh source-bearing inventory. The option
+labels OpenAI cloud processing and personal-plan funding independently of the
+executor transport. Preparing stores the exact source and principal references,
+provider slug and factual capacities; ordinary token refresh changes none of them.
+Save/dispatch/receipt consumers remain activation prerequisites.
+
+
+Save revalidates the prepared principal with the same live host reader, exact
+private ownership/team, source-bearing inventory and host generations. Builtin
+Save changes only that person's existing private grant; it cannot mutate the
+shared definition. The activated provider comes from the verified binding.
+A personal selection bypasses deployment catalogue discovery only after finding
+its exact prepared source/model, and is never normalized to a paid route.
+The cloud policy reader checks the factual OpenAI provider slug/hosting region
+and the selected executor/model pair separately at listing, preparation and Save.
+A new additive capacity migration admits factual ChatGPT context windows without
+widening ordinary Ollama or owner-configured endpoint limits.
+## Native writer fencing and cleanup
+
 Each state-changing native invocation now waits for a complete length/digest
 stdin gate. Before sending that gate the parent publishes a shared child PID
 and kernel-start claim under `native-writer-admission.lock`. A timeout, output
