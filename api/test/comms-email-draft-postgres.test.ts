@@ -15,7 +15,7 @@ const withDraft = async (run: (input: {
   await enableCommsMonitor(fixture)
   await prisma.commsEndpoint.update({ where: { id: endpointId }, data: { status: 'active' } })
   await prisma.commsConversation.update({ where: { id: conversationId },
-    data: { assignedUserId: memberId, state: 'open' } })
+    data: { assignedUserId: memberId, state: 'needs_reply' } })
   const inbound = await prisma.commsMessage.create({ data: {
     conversationId, streamId, kind: 'inbound', body: 'Můžete mi poslat čas schůzky?',
     providerMessageId: 'draft-inbound', rfcMessageId: '<draft-inbound@example.test>',
