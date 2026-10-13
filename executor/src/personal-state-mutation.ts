@@ -88,12 +88,37 @@ const posixMutation = async (): Promise<PersonalStateMutation> => {
   const owner = process.getuid?.()
   if (owner === undefined || owner === 0) return fail('personal_state_context_rejected')
   const root = resolve(personalInferenceDirectory())
+  const protectedPath = (path: string): boolean => {
+    const tail = relative(root, path)
+    return !isAbsolute(tail) && tail !== '..' && !tail.startsWith('../')
+  }
+  const verifyAncestors = async (target: string): Promise<void> => {
+    let current = dirname(target)
+    while (true) {
+      const entry = await lstat(current).catch((error: unknown) => {
+        if (!missing(error)) throw error
+        return null
+      })
+      if (entry) {
+        if (protectedPath(current)) await assertOwnerOnlyStatePath(current, 'directory')
+        else if (!entry.isDirectory() || entry.isSymbolicLink()
+          || entry.uid !== owner && entry.uid !== 0 || (entry.mode & 0o022) !== 0) {
+          fail('personal_state_invalid')
+        }
+        if (await realpath(current) !== current) fail('personal_state_invalid')
+      }
+      const parent = dirname(current)
+      if (parent === current) break
+      current = parent
+    }
+  }
   const ensureDirectory = async (path: string): Promise<void> => {
     const target = scoped(root, path, true)
+    await verifyAncestors(target)
     const ensure = async (current: string): Promise<void> => {
       try {
         await lstat(current)
-        if (current === dirname(root) || current === root || relative(root, current).startsWith('..') === false) {
+        if (protectedPath(current)) {
           await assertOwnerOnlyStatePath(current, 'directory')
         }
       } catch (error) {
@@ -108,6 +133,7 @@ const posixMutation = async (): Promise<PersonalStateMutation> => {
       if (await realpath(current) !== current) fail('personal_state_invalid')
     }
     await ensure(target)
+    await verifyAncestors(target)
   }
   const directoryLock = async (parent: string) => {
     const lockDirectory = join(root, 'state-mutation-locks', digest(Buffer.from(parent)))
@@ -118,6 +144,7 @@ const posixMutation = async (): Promise<PersonalStateMutation> => {
     root, durability: 'process_crash', ensureDirectory,
     barrier: async (path) => {
       const directory = scoped(root, path, true)
+      await verifyAncestors(directory)
       await assertOwnerOnlyStatePath(directory, 'directory')
       if (await realpath(directory) !== directory) return fail('personal_state_invalid')
       const lock = await directoryLock(directory)
@@ -138,6 +165,7 @@ const posixMutation = async (): Promise<PersonalStateMutation> => {
       validateRequest(request)
       const target = scoped(root, path, false)
       const parent = dirname(target)
+      await verifyAncestors(parent)
       await assertOwnerOnlyStatePath(parent, 'directory')
       if (await realpath(parent) !== parent) return fail('personal_state_invalid')
       const lock = await directoryLock(parent)

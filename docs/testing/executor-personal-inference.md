@@ -26,8 +26,8 @@ The SDK's missing-command fixture starts a `cmd.exe` wrapper on Windows and
 therefore retains admission there; on POSIX its direct ENOENT is proven no-spawn.
 
 The private-file helper fixture simulates its native wire verdict unless
-`NESSIE_TEST_NATIVE_SECURITY_HELPER` explicitly points to the verified Windows
-helper. Simulation is portable policy coverage, not a native DACL proof. Do not
+`NESSIE_TEST_NATIVE_SECURITY_HELPER` explicitly points to a native Windows helper artifact. An explicit path does not
+prove that the artifact is signed or that a production factory was activated. Simulation is portable policy coverage, not a native DACL proof. Do not
 report a real Windows privacy check when that variable was absent. The independent
 runtime-inventory verifier is a test fixture here; no production implementation
 is supplied or claimed.
@@ -61,3 +61,11 @@ API fixtures independently persist admission proof, name every mutated receipt
 pin, retain ACK-loss authority after release, and stage live parent/delegation
 renewal between the initial signed read and fresh authority projection. Run package
 lint/build as well; transpiled fixture success is not compilation proof.
+
+
+Receipt-auth fixtures also cover server-closed never-accepted disposal, missing
+terminal proof, nonzero or unknown original reservations, cross-organisation roots,
+and generated output/usage refusing the disposal-only path. The accepted receipt
+path retains its original settlement rules. POSIX mutation fixtures reject a
+permissive protected ancestor above an already-existing private destination without
+changing generic user state; the Linux crash-before-rename case remains required.

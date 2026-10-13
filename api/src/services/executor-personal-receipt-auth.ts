@@ -1,4 +1,5 @@
 import type { PrismaClient, Prisma } from '@prisma/client'
+import { GoalBudgetStateSchema, rootInferenceInvocationId } from '@nessie/team-admin'
 import type { EncryptionKeyRingInput } from '@nessie/runtime'
 import {
   canonicalExecutorJson, ExecutorInferenceSourceSchema, LocalInferenceAttemptResultReceiptSchema,
@@ -16,6 +17,7 @@ export type PersonalReceiptInput = {
 }
 type ReceiptEnvelope = { connectionEpoch?: string; executorConnectionEpoch?: string; purpose?: string }
 export type PersonalReceiptScope = {
+  disposition: 'accepted' | 'never_accepted_closed'
   attemptId: string; hostId: string; hostEpoch: number; dispatchFence: number
   runId: string; rootRunId: string; runFence: string; invocationId: string
   bindingId: string; bindingRevision: number; modelDigest: string; requestDigest: string
@@ -31,7 +33,7 @@ export type ExecutorPersonalReceiptAuthority = {
 }
 type Database = PrismaClient | Prisma.TransactionClient
 
-/** Only original accepted work is authenticated; prompt retention and current entitlement are irrelevant. */
+/** Original receipts settle accepted work or dispose of server-closed nondispatch; never authorize new work. */
 export const authorizeExecutorPersonalReceipt = async (
   prisma: Database, host: ExecutorPersonalHost, envelope: ReceiptEnvelope, receipt: PersonalReceiptInput,
 ): Promise<ExecutorPersonalReceiptAuthority | null> => {
@@ -53,15 +55,40 @@ export const authorizeExecutorPersonalReceipt = async (
   const parsed = result?.success ? result.data : termination?.success ? termination.data : null
   if (!parsed) return null
   const attempt = await prisma.localInferenceAttempt.findFirst({ where: {
-    id: parsed.attemptId, hostId: host.id, organizationId: host.organizationId, acceptedAt: { not: null },
+    id: parsed.attemptId, hostId: host.id, organizationId: host.organizationId,
   }, select: {
-    id: true, acceptedAt: true, rootReservationRunId: true, rootReservationInvocationId: true,
+    id: true, acceptedAt: true, state: true, failureReason: true, terminalAt: true,
+    rootReservationRunId: true, rootReservationInvocationId: true,
     inferenceSource: true, personalAuthority: true, personalDelegationSnapshot: true,
     hostEpoch: true, runId: true, runFence: true, invocationId: true, bindingId: true,
     modelDigest: true, dispatchFence: true, requestDigest: true, resourceAdmissionId: true,
   } })
-  if (!attempt || !attempt.acceptedAt || !attempt.rootReservationRunId
+  if (!attempt || !attempt.rootReservationRunId
     || !attempt.rootReservationInvocationId) return null
+  const disposition: PersonalReceiptScope['disposition'] = attempt.acceptedAt ? 'accepted' : 'never_accepted_closed'
+  if (disposition === 'never_accepted_closed') {
+    // This is disposal of an irreversibly server-fenced reservation, not a
+    // provider settlement. A host's boolean or error cannot manufacture it.
+    if (!attempt.terminalAt || !['cancelled', 'expired', 'failed'].includes(attempt.state)
+      || attempt.failureReason !== 'personal_not_accepted'
+      || attempt.rootReservationInvocationId !== rootInferenceInvocationId(attempt.runId, attempt.invocationId)) {
+      return null
+    }
+    const root = await prisma.run.findFirst({ where: { id: attempt.rootReservationRunId,
+      thread: { channel: { organizationId: host.organizationId } } }, select: { goalBudgetState: true } })
+    const budget = GoalBudgetStateSchema.safeParse(root?.goalBudgetState)
+    const reservations = budget.success ? budget.data.reservations.filter((item) =>
+      item.invocationId === attempt.rootReservationInvocationId) : []
+    if (reservations.length !== 1 || reservations[0]!.state !== 'unused' || reservations[0]!.calls !== 0
+      || reservations[0]!.tokens !== 0 || reservations[0]!.toolCalls !== 0
+      || reservations[0]!.activeMs !== 0) return null
+    if (termination?.success && !termination.data.confirmed) return null
+    if (result?.success && (result.data.result.personalNonacceptance?.kind !== 'not_sent'
+      || result.data.result.finishReason !== 'error' || result.data.result.content !== null
+      || result.data.result.toolCalls.length !== 0 || result.data.result.usage.inputTokens !== null
+      || result.data.result.usage.outputTokens !== null || result.data.result.reasoning
+      || result.data.result.responsesContinuation !== undefined)) return null
+  }
   const source = ExecutorInferenceSourceSchema.safeParse(attempt.inferenceSource)
   const authority = PersonalInferenceAuthoritySchema.safeParse(attempt.personalAuthority)
   const delegation = PersonalInferenceDelegationSnapshotSchema.safeParse(attempt.personalDelegationSnapshot)
@@ -111,7 +138,7 @@ export const authorizeExecutorPersonalReceipt = async (
     if (!admission) return null
   }
   return { kind: 'personal_receipt', parentConnectionEpoch: delegation.data.parentConnectionEpoch,
-    receipt, envelope, scope: { attemptId: attempt.id, hostId: host.id, hostEpoch: attempt.hostEpoch,
+    receipt, envelope, scope: { disposition, attemptId: attempt.id, hostId: host.id, hostEpoch: attempt.hostEpoch,
       dispatchFence: attempt.dispatchFence, runId: attempt.runId, rootRunId: authority.data.rootRunId,
       runFence: attempt.runFence, invocationId: attempt.invocationId, bindingId: attempt.bindingId,
       bindingRevision: snapshot.data.bindingRevision, modelDigest: attempt.modelDigest,

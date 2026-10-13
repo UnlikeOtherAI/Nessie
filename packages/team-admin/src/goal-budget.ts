@@ -23,6 +23,7 @@ const Budget = z.object({
   limits: GoalLimitsSchema, createdAt: z.string().datetime(),
   reservations: z.array(Reservation),
 }).strict()
+export const GoalBudgetStateSchema = Budget
 export type GoalBudgetState = z.infer<typeof Budget>
 export const initialGoalBudget = (limits: GoalLimits = DEFAULT_GOAL_LIMITS): GoalBudgetState => ({
   limits: GoalLimitsSchema.parse(limits), createdAt: new Date().toISOString(), reservations: [],
