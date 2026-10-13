@@ -54,6 +54,7 @@ export const useAgentMailbox = (agentId: string | undefined) => {
 
 export const useMailboxConversations = (agentId: string | undefined, filter: 'inbox' | 'sent' | 'spam') =>
   usePagedList<EmailConversationRecord>({
+    preferenceKey: 'agent-mailbox-conversations',
     enabled: Boolean(agentId),
     path: `/api/agents/${agentId}/mailbox/conversations`,
     params: { filter },
