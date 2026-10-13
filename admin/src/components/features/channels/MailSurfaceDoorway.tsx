@@ -116,12 +116,13 @@ const asMailboxThread = (thread: ConnectedMailThreadSummary): MailboxThreadSumma
 })
 
 /** Account-wide navigation keeps using the canonical mailbox list. */
-const MailSurfaceAccountPreview = ({ account, onSelect }: {
+const MailSurfaceAccountPreview = ({ account, folder, onSelect }: {
   account: ConnectedMailAccountRecord
+  folder?: string
   onSelect: (threadId: string) => void
 }) => {
   const { t } = useTranslation('channels')
-  const threads = useConnectedMailThreads({ accountId: account.id, source: account.source }, {
+  const threads = useConnectedMailThreads({ accountId: account.id, source: account.source, folder }, {
     pageSize: 10, query: '', unreadOnly: false,
   })
   const items = threads.data?.items ?? []
@@ -327,7 +328,7 @@ const MailSurfaceLauncher = ({ messageId, metadata }: {
         >
           <div className="flex min-h-0 flex-1 flex-col overflow-y-auto" data-testid="mail-surface-doorway-content">
             {doorway.mode === 'thread' && conversation.data ? <ConnectedMailConversationView conversation={conversation.data} onReply={(message) => { close(); navigate(`${mailPath({ accountId: doorway.accountId, source: doorway.source })}/compose?threadId=${encodeURIComponent(message.threadId)}&reply=${encodeURIComponent(message.id)}${doorway.folder ? `&folder=${encodeURIComponent(doorway.folder)}` : ''}`) }} /> : null}
-            {doorway.mode === 'account' && account ? <MailSurfaceAccountPreview account={account} onSelect={(threadId) => { close(); navigate(`${mailPath({ accountId: account.id, source: account.source })}/threads/${encodeURIComponent(threadId)}`) }} /> : null}
+            {doorway.mode === 'account' && account ? <MailSurfaceAccountPreview account={account} folder={doorway.folder} onSelect={(threadId) => { close(); navigate(`${mailPath({ accountId: account.id, source: account.source })}/threads/${encodeURIComponent(threadId)}${doorway.folder ? `?folder=${encodeURIComponent(doorway.folder)}` : ''}`) }} /> : null}
             {conversation.isError ? <p aria-live="polite" className="text-sm text-[color:var(--danger)]">{t('child.mailDoorway.emailLoadError')}</p> : null}
             <button
               className="mt-3 admin-button admin-button-primary"
