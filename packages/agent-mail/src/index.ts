@@ -97,6 +97,7 @@ export { watchMailboxChanges, readMailboxStatus, type MailboxStatus } from './ma
 export { ImapError, ImapSession, parseThreadReferenceSets, type ImapPart } from './imap.js'
 export { readMailboxMessageParts, type MailboxMessagePart } from './mailbox-message-parts.js'
 export { parseMailboxThreadToken } from './mailbox-thread-token.js'
+export type { MailboxUidRange } from './mailbox-mail-window.js'
 
 export {
   SmtpError,

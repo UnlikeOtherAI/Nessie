@@ -21,6 +21,13 @@ classifier; relevance and proposed drafts remain model-judged. Provider contract
 [Gmail message labels](https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.messages)
 and [Graph well-known folders](https://learn.microsoft.com/en-us/graph/api/resources/mailfolder?view=graph-rest-1.0).
 
+Shared-folder arrival import uses a machine-only, exclusive UID allocation:
+`{folder, uidFrom, uidUntil, uidValidity}`. Listing and body reads clip every
+provider request to that allocation; continuation cursors bind the same folder
+and bounds. A changed UIDVALIDITY stops the old allocation rather than falling
+back to mailbox history. This is the transport seam for the existing mailbox
+folder settings and Clients responder, not a separate agent wake path.
+
 ## Deployment
 
 API and worker receive the same host-only environment through production
