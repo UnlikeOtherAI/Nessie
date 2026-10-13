@@ -1,4 +1,7 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
+import type { NessieConfig } from '@nessie/config'
+import { authorizeExecutorPersonalDaemon, executorPersonalDaemonStillAuthorized,
+  type ExecutorPersonalDaemonAuthority } from './executor-personal-daemon-auth.js'
 
 type LocalInferenceHostRecord = {
   connectionEpoch: number
@@ -7,6 +10,11 @@ type LocalInferenceHostRecord = {
   id: string
   organizationId: string
   publicKey: string | null
+  publicKeyFingerprint: string | null
+  role: string
+  personalDelegationId: string | null
+  personalProfileId: string | null
+  personalTeamId: string | null
   transport: 'desktop' | 'executor'
 }
 
@@ -14,6 +22,7 @@ export type LocalInferenceDaemonAuthorization = {
   executorConnectionEpoch: string | null
   host: LocalInferenceHostRecord
   machinePublicKey: string
+  personalAuthority?: ExecutorPersonalDaemonAuthority
 }
 
 type ExecutorConnection = {
@@ -22,7 +31,7 @@ type ExecutorConnection = {
   machinePublicKey: string
 }
 
-type LocalInferenceDatabase = Pick<PrismaClient, 'executor' | 'localInferenceHost'>
+type LocalInferenceDatabase = PrismaClient | Prisma.TransactionClient
 
 const currentExecutor = async (
   prisma: LocalInferenceDatabase,
@@ -54,6 +63,7 @@ export const authorizeLocalInferenceDaemon = async (
     hostId: string
     organizationId: string
   },
+  options?: { config: NessieConfig },
 ): Promise<LocalInferenceDaemonAuthorization | null> => {
   const host = await prisma.localInferenceHost.findFirst({
     where: { id: input.hostId, organizationId: input.organizationId, revokedAt: null },
@@ -64,10 +74,22 @@ export const authorizeLocalInferenceDaemon = async (
       id: true,
       organizationId: true,
       publicKey: true,
+      publicKeyFingerprint: true,
+      role: true,
+      personalDelegationId: true,
+      personalProfileId: true,
+      personalTeamId: true,
       transport: true,
     },
   })
   if (!host) return null
+  if (host.role === 'chatgpt') {
+    if (!options?.config || !host.publicKey) return null
+    const personalAuthority = await authorizeExecutorPersonalDaemon(prisma, host, input, options.config)
+    return personalAuthority ? { executorConnectionEpoch: personalAuthority.parentConnectionEpoch,
+      host, machinePublicKey: host.publicKey, personalAuthority } : null
+  }
+  if (host.role !== undefined && host.role !== 'local_weights') return null
   if (host.transport === 'desktop') {
     if (host.executorId !== null || !host.publicKey || input.executorConnectionEpoch !== undefined) return null
     return { executorConnectionEpoch: null, host, machinePublicKey: host.publicKey }
@@ -89,6 +111,9 @@ export const executorLocalInferenceDaemonStillAuthorized = async (
   tx: Prisma.TransactionClient,
   authorization: LocalInferenceDaemonAuthorization,
 ): Promise<boolean> => {
+  if (authorization.personalAuthority) {
+    return executorPersonalDaemonStillAuthorized(tx, authorization.host, authorization.personalAuthority)
+  }
   if (authorization.executorConnectionEpoch === null) return true
   const executor = await currentExecutor(tx, authorization.host)
   return executor !== null
