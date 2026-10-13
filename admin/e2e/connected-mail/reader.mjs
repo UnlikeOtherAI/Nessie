@@ -69,7 +69,9 @@ const fixtureFor = (source) => {
     }
     const thread = url.pathname.match(/\/threads\/(thread-[12])$/)
     if (thread && request.method() === 'GET') return route.fulfill({ contentType: 'application/json',
-      body: JSON.stringify({ data: { id: thread[1], earlierMessagesMayExist: false, messages: [message(thread[1])] } }) })
+      body: JSON.stringify({ data: {
+        id: thread[1], earlierMessagesMayExist: false, messages: [message(thread[1])],
+      } }) })
     return base.respond(route, request)
   } }
 }
