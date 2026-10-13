@@ -76,9 +76,9 @@ export const ChannelRecordSchema = z.object({
   // Standalone channels are organization-wide. Their hidden system container
   // exists only to preserve the channel/team relational model; it is never a
   // user-visible project.
-  scope: z.enum(['project', 'standalone']).optional(),
-  projectId: ProjectIdSchema,
-  projectName: NonEmptyStringSchema,
+  scope: z.enum(['project', 'standalone', 'clients']).optional(),
+  projectId: ProjectIdSchema.nullable(),
+  projectName: NonEmptyStringSchema.nullable(),
   teamId: TeamIdSchema,
   teamName: NonEmptyStringSchema,
   defaultThreadId: ThreadIdSchema,
