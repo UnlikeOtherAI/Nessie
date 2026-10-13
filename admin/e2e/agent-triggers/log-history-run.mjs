@@ -17,23 +17,21 @@ try {
     for (const [kind, scenario] of [['trigger', 'page&history=long'], ['dashboard', 'log-dashboard'], ['memory', 'log-memory']]) {
       const { context, errors, page } = await openPage(browser, options, scenario)
       try {
+        const marker = (number) => kind === 'trigger'
+          ? page.locator(`time[datetime="${new Date(Date.UTC(2026, 9, 13, 9, 0, number - 1)).toISOString()}"]:visible`)
+          : page.getByText(kind === 'dashboard' ? `Moved widget ${number}` : `Saved preference ${number}`, { exact: true })
         const next = page.getByRole('button', { name: 'Next page', exact: true }).first()
         await next.waitFor()
-        await page.getByText(kind === 'trigger' ? 'Delivery 1' : kind === 'dashboard' ? 'Moved widget 1' : 'Saved preference 1',
-          { exact: true }).waitFor()
+        await marker(1).waitFor()
         await next.click()
-        await page.getByText(kind === 'trigger' ? 'Delivery 26' : kind === 'dashboard' ? 'Moved widget 26' : 'Saved preference 26',
-          { exact: true }).waitFor()
-        assert.equal(await page.getByText(kind === 'trigger' ? 'Delivery 1' : kind === 'dashboard' ? 'Moved widget 1' : 'Saved preference 1',
-          { exact: true }).count(), 0)
+        await marker(26).waitFor()
+        assert.equal(await marker(1).count(), 0)
         await page.getByRole('button', { name: 'Previous page', exact: true }).first().click()
-        await page.getByText(kind === 'trigger' ? 'Delivery 1' : kind === 'dashboard' ? 'Moved widget 1' : 'Saved preference 1',
-          { exact: true }).waitFor()
+        await marker(1).waitFor()
         const sizes = page.getByRole('combobox', { name: 'Items per page' })
         await sizes.first().selectOption('10')
         await next.click()
-        await page.getByText(kind === 'trigger' ? 'Delivery 11' : kind === 'dashboard' ? 'Moved widget 11' : 'Saved preference 11',
-          { exact: true }).waitFor()
+        await marker(11).waitFor()
         if (kind === 'trigger') assert.equal(await page.getByRole('table', { name: 'Recent deliveries' }).count(), 1)
         if (kind === 'memory') {
           assert.equal(await page.getByText('Learned memory 1', { exact: true }).count(), 1, 'saved page is independent of learned page')
