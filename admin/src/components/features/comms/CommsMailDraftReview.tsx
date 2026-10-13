@@ -2,6 +2,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { useCommsDraftApproval } from '../../../facades/comms/hooks'
 import { useResolveApproval } from '../../../facades/approvals/hooks'
+import { formErrorMessage } from '../../../facades/forms/form-errors'
 import { customerCommsKeys } from '../../../facades/comms/keys'
 import { Dialog } from '../../shared/Dialog'
 import { MailApprovalForm } from '../channels/MailApprovalForm'
@@ -23,7 +24,7 @@ export const CommsMailDraftReview = ({ conversationId, onClose }: {
   }
   return <Dialog open onClose={onClose} title={t('child.emailToSend')} size="lg">
     <MailApprovalForm draft={draft.data} loading={draft.isLoading} failed={draft.isError}
-      pending={resolve.isPending} error={resolve.isError ? t('child.approvalGate.resolveError') : null}
+      pending={resolve.isPending} error={resolve.isError ? formErrorMessage(resolve.error, t('child.approvalGate.resolveError')) : null}
       onSend={() => decide('approved')} onCancel={() => decide('rejected')} />
   </Dialog>
 }
