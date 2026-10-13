@@ -491,6 +491,14 @@ work depends on them. Astra reviews implementation checkpoints and final evidenc
 Portable verification uses an isolated Maxis checkout and dedicated databases;
 native changes receive their platform-specific checks before final delivery.
 
+The legacy retirement tranche is integrated. Sol now owns two coherent areas:
+the runtime/account/native custody implementation on `codex/chatgpt-sol-runtime`,
+and control-plane admission, provenance, billing and auxiliary-call isolation on
+`codex/chatgpt-sol-controlplane`. The latter replaced the interrupted backend
+worker after its pushed transport/coordinator checkpoints were integrated; its
+uncommitted recovery draft is preserved outside the old read-only checkout and
+subsumed by the new implementation. The old worker does not remain a writer.
+
 Existing UOA identity debt was identified during implementation:
 `User` still persists email, display name and avatar mirrors, and
 `uoa-profile-mirror.ts` produces them. Those copies are not approved authority
@@ -509,6 +517,26 @@ that incorrectly assumed no process was spawned; the SDK starts a Windows
 shell wrapper, so its retained guard was correct. Repair `a9c538ade` preserves
 that fail-closed behavior. These checkpoints do not establish authentication
 activation, live provider, native bridge or full feature completion.
+
+At `e51cdbf00152cb8d64215ef2ed85f1068df46e8b`, the Maxis focused gate passed
+80 of 82 tasks. Executor backend (40), executor authority/process guard (26),
+executor OAuth (5), schema authority (5), API principal (4), worker continuation
+redaction (8) and runtime Responses mapping (16) cases all passed without skips.
+The only task failures were executor build/lint: an unused coordinator type and
+an ambient OAuth fetch seam. Both repairs are integrated for a subsequent gate.
+These deterministic fixtures establish their scoped contracts, not live account
+access or native custody. In particular, simulated Windows security helpers do
+not establish DACL, signed helper, interactive-user or service-barrier behavior.
+
+Astra statically approved the immutable control-plane/resource contracts and,
+at `ac613320d668cc62816bda97dc0dabda33496ae4`, the repaired private selection,
+Save/cloud policy and delegated-key authentication checkpoints. That review
+does not approve activation: trusted native inventory/barriers, credential
+lifecycle, signed admission/dispatch, original-reservation late settlement,
+auxiliary-call isolation and zero-fee attribution remain required. Native writer
+review found a closed-union compile defect and abandoned metadata recovery gap;
+their repairs and actual platform evidence remain pending. Production composition
+and hosted ChatGPT usage remain disabled.
 
 ## Acceptance and verification
 
