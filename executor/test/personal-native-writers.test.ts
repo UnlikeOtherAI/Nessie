@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { EventEmitter, once } from 'node:events'
 import { createHash, randomUUID } from 'node:crypto'
 import { spawn } from 'node:child_process'
-import { mkdtemp, readdir, rm, stat } from 'node:fs/promises'
+import { mkdtemp, readdir, rm, stat, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -75,6 +75,20 @@ test('a cancellation with an observed child close releases its claim, never on k
     await fixture.journal().execute(async () => undefined)
     const claims = await readdir(join(fixture.root, 'native-writers'))
     assert.equal(claims.filter((name) => name.endsWith('.json')).length, 0)
+  } finally { fixture.stop(); await rm(fixture.root, { recursive: true, force: true }) }
+})
+
+test('more than 256 abandoned metadata drafts recover before live-claim admission is bounded', async () => {
+  const fixture = await writerFixture()
+  try {
+    await fixture.journal().execute(async () => undefined)
+    const directory = join(fixture.root, 'native-writers')
+    for (let index = 0; index < 300; index += 1) {
+      await writeFile(join(directory, `${randomUUID()}.json.${process.pid}.${randomUUID()}.new`),
+        'unpublished-fixture-metadata', { mode: 0o600 })
+    }
+    await fixture.journal().execute(async () => undefined)
+    assert.deepEqual(await readdir(directory), [])
   } finally { fixture.stop(); await rm(fixture.root, { recursive: true, force: true }) }
 })
 
