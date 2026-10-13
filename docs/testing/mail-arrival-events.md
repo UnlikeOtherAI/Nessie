@@ -15,7 +15,9 @@ placement after checking the mailbox's owner and private destination authority;
 mail moved to Spam while queued cannot start inference or an agent read under
 the default policy. Temporary provider placement failures retain the durable
 wake for retry, and disabled triggers cannot start queued inference. Private
-IMAP arrivals watch only INBOX. Explicit user mailbox reads and searches keep
+IMAP arrivals use IDLE for INBOX and bounded reconciliation for other folders.
+Each folder establishes its own ownership- and UIDVALIDITY-scoped baseline;
+history before that baseline never becomes an arrival. Explicit user mailbox reads and searches keep
 their existing scope. This is provider metadata, not a meaning or marketing
 classifier; relevance and proposed drafts remain model-judged. Provider contracts:
 [Gmail message labels](https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.messages)
