@@ -133,7 +133,7 @@ test('persistent launcher waiting behind first cutover rechecks new floor before
   skip: !flockAvailable,
 }, async () => {
   const f = fixture();
-  const lock = path.join(f.dir, 'deployment.lock');
+  const lock = path.join(f.dir, 'deployment.lock').replaceAll('\\', '/');
   const locked = path.join(f.dir, 'locked');
   const attempted = path.join(f.dir, 'attempted');
   const release = path.join(f.dir, 'release');
@@ -174,7 +174,7 @@ test('persistent launcher waiting behind first cutover rechecks new floor before
 test('compatible launcher passes its held lock without a second-lock deadlock', { skip: !flockAvailable }, () => {
   const f = fixture();
   try {
-    const lock = path.join(f.dir, 'deployment.lock');
+    const lock = path.join(f.dir, 'deployment.lock').replaceAll('\\', '/');
     const launcher = path.join(f.dir, 'promote-compatible.sh');
     fs.writeFileSync(launcher, fs.readFileSync('infrastructure/compose/promote-compatible.sh', 'utf8')
       .replaceAll('/var/lib/nessie-deployment', f.state).replaceAll('/var/lock/nessie-redeploy.lock', lock));
