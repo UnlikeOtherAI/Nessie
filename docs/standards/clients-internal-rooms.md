@@ -82,3 +82,11 @@ Clients read and local deactivation checks share the canonical runtime membershi
 re-exported by team administration. Request admission roles and identity-backed
 delivery checks honor the same UOA team binding; local installs require active
 organisation membership. Internal activity events use only the room lane.
+
+Human memory capture also excludes Clients-owned rooms from arbitrary channel
+memory audiences, including organization owners and rooms with stale channel
+membership or legacy project bindings. Agent recall keeps its existing resolved,
+account-bound scope. The API `test:clients-ownership` gate includes the thought
+audience fixture, which evaluates nested selected-team and ordinary-room filters
+and covers sibling public/private rooms, nullable ordinary rooms, and Clients
+capture refusal.
