@@ -42,3 +42,11 @@ That conflicts with UOA's identity authority and must be replaced by bounded
 API-backed display reads, followed by a migration removing duplicate profile
 values from UOA-bound product rows. The mailbox writer does not extend that
 mirror or use it as a PA profile fallback.
+
+Mailbox capability is projected into the run's tool policy after a live exact
+team/principal read check. `canSend` grants `email_send` for that run without
+changing the agent blueprint. A saved explicit deny still wins. PA, private and
+external personal mail tools are withheld outside the mailbox's own home, even
+where the PA ordinarily holds every builtin. The schema and per-call gate use
+that same projection; handlers and submission recheck live mailbox capability.
+The focused worker `agent-mailbox-tools.test.ts` covers this projection.
