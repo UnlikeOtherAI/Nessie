@@ -64,4 +64,3 @@ export const preserveExternalEmailWait = async (deps: ExecutionDependencies, con
   releaseExecutorFence(context.run.id)
   return true
 }
-
