@@ -200,8 +200,8 @@ fi
 retirement_pending="$($COMPOSE exec -T nessie-postgres psql -U nessie -d nessie -tAc \
   "SELECT NOT EXISTS (SELECT 1 FROM _prisma_migrations WHERE migration_name = '20261013120000_retire_server_codex' AND finished_at IS NOT NULL AND rolled_back_at IS NULL);" \
   2>/dev/null | tr -d '[:space:]' || true)"
+bash "$COMPATIBILITY_GUARD" arm "$APP_IMAGE"
 if [ "$retirement_pending" != f ]; then
-  bash "$COMPATIBILITY_GUARD" arm "$APP_IMAGE"
   bash "$COMPATIBILITY_GUARD" stop-proof
   incompatible_pending=t
 fi

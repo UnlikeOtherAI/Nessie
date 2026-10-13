@@ -270,6 +270,7 @@ Explicit goal ownership, root technical admission and criterion-linked completio
 - Always run Playwright headless unless the user explicitly requests otherwise.
 - Clients creation and spreadsheet-import verification follow [the client import evaluation](docs/testing/client-import-e2e.md), using this worktree's ports and a dedicated migrated database for API tests.
 - Executor pairing, independent account/server connections on each platform, live presence on the computers lists, and their browser verification are documented in [docs/executor-pairing.md](docs/executor-pairing.md) and [docs/executor-protocol/management.md](docs/executor-protocol/management.md).
+  Executor ChatGPT source contracts and OS-user-wide credential/host admissions follow [personal executor inference](docs/standards/executor-personal-inference.md); account activation requires verified runtime compatibility and interactive-user context.
   The shared macOS/Windows console and machine-only, per-team resource permissions follow [local executor controls](docs/executor-local-controls.md).
   Shared browser requests and product-specific session operations follow [browser control](docs/standards/browser-control.md).
   The focused `test:executor-sessions` Turbo gate on API, worker and team-admin covers computer routes, team boundaries, local-app session flows and ticket policies; export `DATABASE_URL` for an exclusive migrated database.
