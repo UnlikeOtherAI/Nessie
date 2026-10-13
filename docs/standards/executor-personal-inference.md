@@ -178,3 +178,14 @@ or invoking deployment judge, utility, capture or embeddings clients. Extraction
 receives that original run ID separately from its synthetic accounting origin.
 Missing original source refuses optional extraction. Requested essential memory,
 compaction, utility and raw builtin clients remain separate admission work.
+
+Personal provider dispatch requires a durable successful server accept ACK first.
+A delayed ACK keeps POST blocked; a failed, fenced or lost ACK starts no POST and
+can produce signed pre-dispatch nonacceptance. The physical weights host retains
+its separate acceptance behavior. On worker interruption, original root/physical
+run/attempt locks serialize recovery with acceptance. Accepted attempts retain
+unknown liability. A never-accepted attempt first irreversibly closes its lease
+and dispatch authority under those locks, then releases only its original unused
+reservation and exact cloud transport slot. A concurrent accept therefore wins
+with unknown liability or loses to a closed attempt; it cannot submit after
+unused settlement. Actual database fixtures hold both lock orders.
