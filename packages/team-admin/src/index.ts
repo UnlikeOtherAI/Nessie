@@ -183,6 +183,7 @@ export * from './workflow-template-list.js'
 export * from './workflow-template-update.js'
 export * from './workflow-trigger-create.js'
 export * from "./workflow-concurrency.js"
+export * from './agent-mailbox-display.js'
 export {
   AgentMailboxError,
   assertMailboxEligible,

@@ -6,7 +6,7 @@ import { uoaIdentityDirectory } from './uoa-identity-directory.js'
 
 /** Read mutable UOA labels/profile; retain only mail-routing assignment when allocated. */
 export const proposeAgentMailbox = async (
-  prisma: PrismaClient, input: MailboxViewer & { baseDomain: string },
+  prisma: PrismaClient, input: MailboxViewer & { baseDomain: string; localPart?: string },
 ) => {
   const authority = await resolveAgentMailboxAuthority(prisma, input)
   if (!authority.canRead || !input.teamId) return null
@@ -30,13 +30,15 @@ export const proposeAgentMailbox = async (
       identity: input.uoaIdentity })
     const person = people.find((row) => row.uoaSub === input.uoaIdentity!.subject)
     if (!person?.displayName) return { ...authority, proposedAddress: null, reason: 'Your name is not available from UnlikeOtherAI.' }
-    personalAssignment = { principalRef: input.uoaIdentity.subject, baseLabel: mailboxLabelFromName(person.displayName, '.') }
-    if (!personalAssignment.baseLabel) return { ...authority, proposedAddress: null,
+    personalAssignment = { principalRef: input.uoaIdentity.subject,
+      baseLabel: mailboxLabelFromName(person.displayName, '.') || input.localPart?.trim().toLowerCase() || '' }
+    if (!personalAssignment.baseLabel) return { ...authority, proposedAddress: null, domain,
       reason: 'Your name needs a usable ASCII address label.' }
     localPart = await previewPersonalAssistantLocalPart(prisma, { ...personalAssignment, organizationId: input.organizationId })
     const number = /\.(\d+)\.pa$/.exec(localPart)?.[1]
     displayName = `${person.displayName}.PA${number ? ` (${number})` : ''}`
   }
+  if (!personalAssignment && input.localPart) localPart = input.localPart
   if (!validateLocalPart(localPart).ok) return { ...authority, proposedAddress: null, domain,
     reason: 'Choose an address label with letters and numbers.' }
   if (!personalAssignment) {

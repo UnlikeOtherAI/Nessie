@@ -47,7 +47,8 @@ export const registerAgentMailboxRoutes = (app: FastifyInstance, deps: RouteDeps
     const existing = await readableMailboxForAgent(prisma, input)
     if (existing) return reply.send(createApiResponse({ available: true, canManage: existing.canManage,
       proposedAddress: existing.address }))
-    const proposal = await proposeAgentMailbox(prisma, { ...input, baseDomain: state.config.domain })
+    const localPart = (request.query as { localPart?: string }).localPart
+    const proposal = await proposeAgentMailbox(prisma, { ...input, baseDomain: state.config.domain, localPart })
     return reply.send(createApiResponse({ available: Boolean(proposal && 'domain' in proposal),
       canManage: authority.canManage, proposedAddress: proposal?.proposedAddress ?? null,
       ...('reason' in (proposal ?? {}) ? { reason: proposal!.reason } : {}) }))
@@ -63,20 +64,22 @@ export const registerAgentMailboxRoutes = (app: FastifyInstance, deps: RouteDeps
     if (!state.ready) return sendApiError(reply, 409, 'AGENT_MAIL_UNCONFIGURED', 'Agent email is not available on this server.')
     const body = parseInput(CreateAgentMailboxBodySchema, request.body ?? {}, reply)
     if (!body) return reply
-    const proposal = await proposeAgentMailbox(prisma, { ...input, baseDomain: state.config.domain })
+    const proposal = await proposeAgentMailbox(prisma, { ...input, baseDomain: state.config.domain,
+      localPart: body.localPart })
     if (!proposal || !('domain' in proposal) || !proposal.domain) {
       return sendApiError(reply, 409, 'ADDRESS_UNAVAILABLE', proposal?.reason ?? 'No mailbox address is available.')
     }
     if (!body.localPart && !proposal.localPart) return sendApiError(reply, 409, 'INVALID_LOCAL_PART', 'Choose an address label.')
     try {
       const mailbox = await createAgentMailbox(prisma, { ...input, createdByUserId: input.userId,
-        defaultDomain: proposal.domain, localPart: body.localPart ?? proposal.localPart!,
+        defaultDomain: proposal.domain, localPart: proposal.localPart ?? body.localPart!,
         principalUserId: authority.principalUserId, displayName: proposal.displayName,
         inferenceOrigin: inferenceOrigin(actor),
         personalAssignment: proposal.personalAssignment })
       await emitAuditEvent(prisma, { action: 'email.mailbox.created', actorContext: actor,
         metadata: { address: mailbox.address, agentId }, outcome: 'success', resourceId: mailbox.id, resourceType: 'agent_mailbox' })
-      return reply.code(201).send(createApiResponse(presentMailbox({ ...mailbox, canManage: true })))
+      const readable = await readableMailboxForAgent(prisma, input)
+      return reply.code(201).send(createApiResponse(presentMailbox(readable ?? { ...mailbox, canManage: true })))
     } catch (error) {
       if (!(error instanceof AgentMailboxError)) throw error
       return sendApiError(reply, error.refusal === 'agent_not_found' ? 404 : 409,
