@@ -3,7 +3,7 @@ import { randomUUID } from 'node:crypto'
 import test from 'node:test'
 import { parseInboundEmail } from '@nessie/agent-mail'
 import { CLIENTS_REPLY_PURPOSE } from '@nessie/schemas'
-import { decodeClientsReplyToken } from '@nessie/team-admin'
+import { decodeClientsReplyToken, settleCommsReply } from '@nessie/team-admin'
 import { dispatchClientsTool } from '../../src/run/clients-tool-dispatch.js'
 import { runClientsReplyTool } from '../../src/run/pa-tools/clients-tools.js'
 import { hashJsonValue } from '../../src/run/tool-util.js'
@@ -61,5 +61,63 @@ databaseTest('reviewed older email replies keep exact RFC threading and settle o
       orderBy: { occurredAt: 'asc' } })
     assert(answered.slice(0, 3).every((row) => row.repliedAt))
     assert.equal(answered[3]?.repliedAt, null)
+  })
+})
+
+databaseTest('one reviewed reply covers three separate threads and late failure restores all three obligations', async () => {
+  await withEmail(async (fixture) => {
+    await fixture.grant('auto', fixture.endpointId)
+    await fixture.activate()
+    await fixture.sync([message()])
+    const { prisma, organizationId, agentId } = fixture
+    const anchor = await conversationOf(fixture)
+    const first = await prisma.commsMessage.findFirstOrThrow({ where: { conversationId: anchor.id, kind: 'inbound' } })
+    const origin = await prisma.commsStream.findUniqueOrThrow({ where: { id: first.streamId! } })
+    const emails = [first]
+    for (let index = 1; index < 3; index++) {
+      const conversation = await prisma.commsConversation.create({ data: { organizationId, topic: `Question ${index}`,
+        state: 'needs_reply', oldestNeedsReplyAt: new Date() } })
+      const stream = await prisma.commsStream.create({ data: { endpointId: fixture.endpointId,
+        identityId: origin.identityId, customerAddress: origin.customerAddress, externalStreamId: randomUUID(),
+        conversations: { create: { conversationId: conversation.id } } } })
+      emails.push(await prisma.commsMessage.create({ data: { conversationId: conversation.id, streamId: stream.id,
+        kind: 'inbound', body: `Separate email ${index}`, occurredAt: new Date(), rfcMessageId: `${randomUUID()}@example.test` } }))
+    }
+    const fourth = await prisma.commsMessage.create({ data: { conversationId: emails[2]!.conversationId,
+      streamId: emails[2]!.streamId, kind: 'inbound', body: 'A fourth unselected email', occurredAt: new Date() } })
+    const parked = await prisma.run.findFirstOrThrow({ where: { agentId } })
+    const continued = await prisma.run.create({ data: { agentId, threadId: parked.threadId,
+      continuationOfRunId: parked.id, status: 'running' } })
+    const context = fixture.toolContext({ conversationId: anchor.id, runId: continued.id, wake: false })
+    const read = await dispatchClientsTool('clients_read', { messageId: first.id,
+      coveredMessageIds: emails.map((row) => row.id), limit: 1 }, context, '{}')
+    assert(read?.success)
+    assert(read.output.includes('Separate email 2'))
+    const replyToken = /replyToken: (\S+)/.exec(read.output)![1]!
+    assert.equal(decodeClientsReplyToken(replyToken)?.x?.length, 3)
+    const args = { replyToken, text: 'The combined answer to all three questions.' }
+    const approval = await prisma.approvalRequest.create({ data: { organizationId, agentId, runId: parked.id,
+      requesterId: agentId, action: 'tool.invoke', reason: 'Review combined reply', status: 'approved',
+      requiredApproverUserId: fixture.memberId, resolverId: fixture.memberId, resolvedAt: new Date(),
+      continuationToken: randomUUID(), expiresAt: new Date(Date.now() + 60_000), toolName: 'clients_reply',
+      toolCallId: context.toolCallId, argsHash: hashJsonValue(args), proofConsumedAt: new Date() } })
+    context.actorContext.approval = { approvalId: approval.id, approvalProof: approval.continuationToken }
+    await withSmtp(async (send, received) => {
+      context.commsMailboxSend = send
+      await runClientsReplyTool(context, args)
+      await runClientsReplyTool(context, args)
+      assert.equal(received.length, 1)
+      assert(received[0]!.includes(`In-Reply-To: <${first.rfcMessageId}>`))
+    })
+    const rows = await prisma.commsMessage.findMany({ where: { id: { in: emails.map((row) => row.id) } } })
+    assert(rows.every((row) => row.repliedAt))
+    assert.equal((await prisma.commsMessage.findUniqueOrThrow({ where: { id: fourth.id } })).repliedAt, null)
+    const outbound = await prisma.commsMessage.findFirstOrThrow({ where: { conversationId: anchor.id, kind: 'outbound' } })
+    await prisma.$transaction((tx) => settleCommsReply(tx, { clientRequestId: outbound.clientRequestId!,
+      deliveryState: 'failed', confirmedDeliveryFailure: true }))
+    const restored = await prisma.commsMessage.findMany({ where: { id: { in: emails.map((row) => row.id) } } })
+    assert(restored.every((row) => row.repliedAt === null))
+    const conversations = await prisma.commsConversation.findMany({ where: { id: { in: emails.map((row) => row.conversationId) } } })
+    assert(conversations.every((row) => row.state === 'needs_reply'))
   })
 })

@@ -71,7 +71,7 @@ export const CommsSenderReader = ({ anchorId, identityId, endpointId }: {
   }
   const hasEarlier = query.hasNextPage || Object.values(activityPages).some((page) => page.hasEarlier)
   const loadingEarlier = query.isFetchingNextPage || Object.values(activityPages).some((page) => page.loading)
-  const agentEndpointId = draft.draft.selection[0]?.endpointId ?? endpointId
+  const agentEndpointId = draft.draft.submitted?.agentEndpointId ?? draft.draft.selection[0]?.endpointId ?? endpointId
     ?? detail?.replyTargets.find((target) => target.endpointId === detail.sources[0]?.endpointId)?.endpointId
     ?? detail?.replyTargets[0]?.endpointId
   const name = detail?.sources[0]?.streams[0]?.customerAddress ?? ''
@@ -106,6 +106,7 @@ export const CommsSenderReader = ({ anchorId, identityId, endpointId }: {
                   {inbound ? <label className="flex min-h-11 cursor-pointer items-center gap-2">
                     <input aria-label={t('sender.select', { subject: stream?.subject || source.topic })} 
                       checked={selected.includes(entry.id)}
+                      disabled={Boolean(draft.draft.submitted)}
                       onChange={() => toggle(entry.message, stream?.subject || source.topic, stream!.endpointId)}
                       type="checkbox" />
                     <span>{stream?.subject || source.topic}</span>

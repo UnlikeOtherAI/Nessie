@@ -2,6 +2,7 @@ import { z } from 'zod'
 import { draftKey, useDraft, type UseDraftResult } from '../../../navigation/useDraft'
 
 const DraftSchema = z.object({ content: z.string(), clientMessageId: z.string().uuid(),
+  submitted: z.object({ agentEndpointId: z.string().uuid() }).optional(),
   selection: z.array(z.object({ id: z.string().uuid(), label: z.string(), endpointId: z.string().uuid() })).max(200) })
 export type CommsSenderDraft = z.infer<typeof DraftSchema>
 export type CommsSenderDraftController = UseDraftResult<CommsSenderDraft>

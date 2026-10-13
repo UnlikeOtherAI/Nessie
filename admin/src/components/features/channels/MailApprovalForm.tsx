@@ -30,6 +30,15 @@ export const MailApprovalForm = ({ draft, loading, failed, pending, error, onSen
         {comms('sender.selected', { count: draft.replyReference.coveredCount })}
         {' · '}{new Date(draft.replyReference.occurredAt).toLocaleString(i18n.language)}
       </p> : null}
+      {draft?.coveredEmails ? <details className="mb-2 text-xs text-[color:var(--tx3)]">
+        <summary>{comms('sender.selected', { count: draft.coveredEmails.length })}</summary>
+        <ul className="mt-1 space-y-1">
+          {draft.coveredEmails.map((email) => <li key={email.id}>
+            {email.subject} · {new Date(email.occurredAt).toLocaleString(i18n.language)}
+            {email.replyTarget ? ` · ${comms('sender.replyTarget')}` : ''}
+          </li>)}
+        </ul>
+      </details> : null}
       {draft ? <AgentCardBlocks agentName="" blocks={blocks} disabled settled={false}
         values={values} ownAnswers={{}} secrets={{}} providedSecretKeys={[]} quickChoiceKey={null}
         onChoiceChange={() => undefined} onQuickAnswer={() => undefined} onValueChange={() => undefined}

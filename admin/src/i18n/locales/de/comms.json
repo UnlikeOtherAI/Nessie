@@ -715,6 +715,9 @@
     "prepare": "Antwort vorbereiten",
     "noAgent": "Fügen Sie in den Einstellungen dieses E-Mail-Kanals einen antwortenden Agenten hinzu.",
     "select": "E-Mail auswählen: {{subject}}",
-    "openConversation": "Unterhaltung öffnen"
+    "openConversation": "Unterhaltung öffnen",
+    "retry": "Anweisung erneut versuchen",
+    "retryHelp": "Versuchen Sie erneut, die Anweisung wiederherzustellen, bevor Sie sie bearbeiten.",
+    "replyTarget": "Antwort auf diese E-Mail"
   }
 }

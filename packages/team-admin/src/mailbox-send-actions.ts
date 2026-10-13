@@ -9,7 +9,8 @@ import {
   type OutboundAttachment,
 } from '@nessie/agent-mail'
 import { canonicalDraftFingerprintInput } from '@nessie/comms-google'
-import type { ConnectedMailboxSendInput } from '@nessie/schemas'
+import type { ConnectedMailboxSendInput, ClientsEmailReplyCoverage } from '@nessie/schemas'
+import { commsEmailCoverageEqual, readCommsEmailCoverage } from './comms-email-coverage.js'
 
 import {
   ConnectedMailError,
@@ -121,6 +122,7 @@ export type MailboxSendActionInput = {
     conversationId: string
     streamId: string
     sendFenceRevision: number
+    replyCoverage?: ClientsEmailReplyCoverage
     author?: CommsReplyAuthor
     /** Rechecks the requester's live UOA/team entitlement at dispatch. */
     authorizeCurrentActor: () => Promise<boolean>
@@ -161,7 +163,11 @@ const requireCommsDispatchClaim = async (
     // with admission, then update the durable stream claim in this transaction.
     await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${enrolled.id}))`
     await tx.$queryRaw`SELECT id FROM comms_endpoints WHERE id = ${enrolled.id}::uuid FOR UPDATE`
-    await tx.$queryRaw`SELECT id FROM comms_conversations WHERE id = ${claim.conversationId}::uuid FOR UPDATE`
+    const sourceIds = [...new Set([claim.conversationId,
+      ...claim.replyCoverage?.sources.map((source) => source.c) ?? []])].sort()
+    for (const id of sourceIds) {
+      await tx.$queryRaw`SELECT id FROM comms_conversations WHERE id = ${id}::uuid FOR UPDATE`
+    }
     const [endpoint, stream, conversation, grant] = await Promise.all([
       tx.commsEndpoint.findUnique({
         where: { id: enrolled.id }, select: { status: true, teamId: true, organizationId: true,
@@ -205,6 +211,27 @@ const requireCommsDispatchClaim = async (
       select: { id: true } })
       if (!agent || !role || role.grantorUserId !== input.ownerUserId || grant.role !== 'manager') return false
       if (role.mode !== 'auto' && !approvedDraft) return false
+    }
+    if (claim.replyCoverage) {
+      if (claim.author?.kind === 'agent' && !approvedDraft) return false
+      const outbound = await tx.commsMessage.findUnique({ where: { clientRequestId: input.clientRequestId },
+        select: { replyToMessageId: true, replyCoverage: true } })
+      if (!outbound?.replyToMessageId || !commsEmailCoverageEqual(outbound.replyCoverage, claim.replyCoverage)) return false
+      const resolved = await readCommsEmailCoverage(tx, { organizationId: input.organizationId, endpointId: enrolled.id,
+        conversationId: claim.conversationId, streamId: claim.streamId, messageId: outbound.replyToMessageId,
+        messageIds: claim.replyCoverage.messageIds })
+      if (!resolved || resolved.coverage.sources.length !== claim.replyCoverage.sources.length) return false
+      for (const source of claim.replyCoverage.sources) {
+        if (!resolved.coverage.sources.some((current) => current.c === source.c && current.s === source.s
+          && current.f === source.f)) return false
+        const available = await tx.commsConversation.count({ where: { id: source.c,
+          organizationId: input.organizationId, sendFenceRevision: source.f,
+          ...(claim.author?.kind === 'agent' ? { assignedUserId: null, automationPausedAt: null }
+            : { assignedUserId: input.ownerUserId }) } })
+        const held = await tx.commsStream.count({ where: { id: source.s, endpointId: enrolled.id,
+          sendClaimId: input.clientRequestId } })
+        if (!available || !held) return false
+      }
     }
     if (admitDispatch) {
       await tx.commsStream.update({

@@ -1,12 +1,13 @@
 import { randomBytes } from 'node:crypto'
 
 import type { PrismaClient } from '@prisma/client'
-import { CommsMessageAttachmentSchema, type CommsConversationState } from '@nessie/schemas'
+import { CommsMessageAttachmentSchema, type CommsConversationState, type ClientsEmailReplyCoverage } from '@nessie/schemas'
 import {
   COMMS_ATTACHMENT_LABELS,
   authorizeCommsMailboxAgent,
   commsReplyWindow,
   listAgentClientChannels,
+  readCommsEmailCoverage,
   type AgentClientChannel,
 } from '@nessie/team-admin'
 import { z } from 'zod'
@@ -148,7 +149,7 @@ const handledBy = async (
 }
 
 type Row = {
-  id: string; kind: 'inbound' | 'outbound' | 'note'; body: string; occurredAt: Date
+  id: string; conversationId: string; kind: 'inbound' | 'outbound' | 'note'; body: string; occurredAt: Date
   authorUserId: string | null; authorAgentId: string | null
   deliveryState: string | null; deliveredAt: Date | null; readAt: Date | null
   attachmentSummary: unknown; providerDeletedAt: Date | null
@@ -179,7 +180,8 @@ const renderMessage = (
     const body = row.providerDeletedAt
       ? '[unsent by the customer]'
       : [row.body, ...labels].filter((part) => part.length > 0).join('\n')
-    return `${time} · Customer · messageId: ${row.id}\n<<<${context.marker}\n${body}\n${context.marker}>>>`
+    return `${time} · Customer · conversationId: ${row.conversationId} · messageId: ${row.id}\n`
+      + `<<<${context.marker}\n${body}\n${context.marker}>>>`
   }
   const author = row.authorAgentId ? context.names.get(`agent:${row.authorAgentId}`) ?? 'An agent'
     : row.authorUserId ? context.names.get(`user:${row.authorUserId}`) ?? 'A person'
@@ -221,13 +223,14 @@ export const renderClientsConversation = async (
   }
   if (input.coveredMessageIds && !input.messageId) throw new Error('Choose the email reply target too.')
   const coverage = input.messageId ? input.coveredMessageIds ?? [input.messageId] : undefined
+  let explicitCoverage: ClientsEmailReplyCoverage | undefined
   const [rows, total, latestInbound, handler] = await Promise.all([
     prisma.commsMessage.findMany({
       where: { conversationId: conversation.id },
       orderBy: [{ occurredAt: 'desc' }, { id: 'desc' }],
       take: input.limit,
       select: {
-        id: true, kind: true, body: true, occurredAt: true, authorUserId: true, authorAgentId: true,
+        id: true, conversationId: true, kind: true, body: true, occurredAt: true, authorUserId: true, authorAgentId: true,
         deliveryState: true, deliveredAt: true, readAt: true, attachmentSummary: true, providerDeletedAt: true,
       },
     }),
@@ -244,17 +247,18 @@ export const renderClientsConversation = async (
   if (coverage) {
     if (!latestInbound?.streamId || !latestInbound.rfcMessageId || !coverage.includes(latestInbound.id)
       || new Set(coverage).size !== coverage.length) throw new Error('The selected email reply target is unavailable.')
-    const count = await prisma.commsMessage.count({ where: { conversationId: conversation.id,
-      streamId: latestInbound.streamId, id: { in: coverage }, kind: 'inbound', providerDeletedAt: null } })
-    if (count !== coverage.length) throw new Error('Collective coverage must name emails in this same conversation and mailbox.')
+    const resolved = await readCommsEmailCoverage(prisma, { organizationId: context.channel.organizationId,
+      endpointId: channel.endpointId, conversationId: conversation.id, streamId: latestInbound.streamId,
+      messageId: latestInbound.id, messageIds: coverage })
+    if (!resolved) throw new Error('Collective coverage must name emails from the same sender and mailbox.')
+    explicitCoverage = resolved.coverage
     // The selected email may be older than the latest-message window; always put it in the read.
     const missing = coverage.filter((id) => !rows.some((row) => row.id === id))
-    if (missing.length) rows.push(...await prisma.commsMessage.findMany({ where: { id: { in: missing },
-      conversationId: conversation.id }, select: { id: true, kind: true, body: true, occurredAt: true,
-      authorUserId: true, authorAgentId: true, deliveryState: true, deliveredAt: true, readAt: true,
-      attachmentSummary: true, providerDeletedAt: true } }))
+    rows.push(...resolved.rows.filter((row) => missing.includes(row.id)))
   }
   const ordered = [...rows].sort((a, b) => a.occurredAt.getTime() - b.occurredAt.getTime() || a.id.localeCompare(b.id))
+  const replySource = explicitCoverage?.sources.find((source) => source.c === conversation.id
+    && source.s === latestInbound?.streamId)
   const names = await authorNames(prisma, ordered)
   // A fresh marker per call: customer text cannot close a marker it cannot know.
   const marker = `customer-${randomBytes(4).toString('hex')}`
@@ -271,8 +275,8 @@ export const renderClientsConversation = async (
     latestInbound?.streamId
       ? `replyToken: ${encodeClientsReplyToken({
         c: conversation.id, s: latestInbound.streamId, m: latestInbound.id,
-        r: conversation.revision, f: conversation.sendFenceRevision,
-        ...(coverage ? { e: coverage } : {}),
+        r: replySource?.r ?? conversation.revision, f: replySource?.f ?? conversation.sendFenceRevision,
+        ...(explicitCoverage ? { e: explicitCoverage.messageIds, x: explicitCoverage.sources } : {}),
       })}`
       : 'replyToken: none — the customer has not written in this conversation.',
   ]

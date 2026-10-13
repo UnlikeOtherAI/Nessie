@@ -61,7 +61,7 @@ const ReadSchema = z.object({
 
 const ReplySchema = z.object({
   attachmentIds: EmailAttachmentIdsSchema.optional(),
-  replyToken: z.string().max(11_000),
+  replyToken: z.string().max(32_768),
   text: z.string().trim().min(1).max(10_000),
 }).strict()
 
@@ -236,6 +236,7 @@ export const runClientsReplyTool = async (
       expectedSendFenceRevision: token.f,
       inReplyToMessageId: token.m,
       ...(token.e ? { coveredMessageIds: token.e } : {}),
+      ...(token.x && token.e ? { replyCoverage: { messageIds: token.e, sources: token.x } } : {}),
       author: { kind: 'agent' as const, agentId: context.agentId },
       authorize: () => roleStillAuthorized(context, target.channel),
       authorizeDraftSend: () => hasDispatchedClientsDraftApproval(context, input),
