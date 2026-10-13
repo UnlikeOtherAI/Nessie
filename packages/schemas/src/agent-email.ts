@@ -91,6 +91,8 @@ export type EmailConversationRecord = z.infer<typeof EmailConversationRecordSche
 
 export const EmailMessageRecordSchema = z.object({
   id: z.string().uuid(),
+  folder: z.enum(['inbox', 'sent', 'spam']),
+  spamExpiresAt: z.string().nullable(),
   direction: z.enum(['inbound', 'outbound']),
   fromAddress: z.string(),
   fromName: z.string().nullable(),

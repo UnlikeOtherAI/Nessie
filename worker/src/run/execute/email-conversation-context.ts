@@ -50,7 +50,7 @@ export const loadEmailConversationContext = async (
     },
     where: {
       id: input.conversationId,
-      mailbox: { agentId: input.agentId, retiredAt: null },
+      mailbox: { agentId: input.agentId, retiredAt: null, deletedAt: null, enabled: true },
       mailboxId: input.mailboxId,
     },
   })
@@ -70,7 +70,7 @@ export const loadEmailConversationContext = async (
       toAddresses: true,
     },
     take: MAX_MESSAGES,
-    where: { conversationId: conversation.id },
+    where: { conversationId: conversation.id, folder: { not: 'spam' }, deletedAt: null },
   })
   if (messages.length === 0) return null
 

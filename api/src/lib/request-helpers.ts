@@ -1,4 +1,5 @@
 import { isAdminActor } from '@nessie/schemas'
+import { canReadAgentMailbox } from '@nessie/runtime'
 // Executor inventory scopes expose presence only after a per-machine delivery check.
 import type { ChannelSystemType, PrismaClient } from '@prisma/client'
 import { channelInTeamWhere, selectedTeamIdOf } from '@nessie/db'
@@ -331,6 +332,13 @@ export const createRequestHelpers = (prisma: PrismaClient) => {
     // realtime scope check (`filterAuthorizedScopes`) that asks this.
     if (!channel || channel.deletedAt) return null
     if (channel.organizationId !== organizationId) return null
+    // Operations follow the mailbox's live agent entitlement, not stale room membership.
+    const mailbox = await prisma.agentMailbox.findUnique({ where: { channelId },
+      select: { id: true } })
+    if (mailbox && !await canReadAgentMailbox(prisma, { mailboxId: mailbox.id,
+      organizationId, teamId, userId })) return null
+    if (mailbox) return { type: channel.type, visibility: channel.visibility,
+      systemChannelType: channel.systemChannelType ?? undefined }
     if (channel.dashboardId && !(await canReadDashboardConversation(prisma, {
       dashboardId: channel.dashboardId, userId, organizationId, teamId,
     }))) return null

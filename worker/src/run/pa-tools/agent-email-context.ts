@@ -25,6 +25,7 @@ export type RunMailbox = {
   displayName: string | null
   channelId: string
   sendPolicy: 'approval' | 'auto_reply' | 'auto'
+  canSend: boolean
   config: AgentMailConfig
   transport: AgentMailTransport
 }
@@ -46,7 +47,7 @@ const mailDeployment = (): { config: AgentMailConfig; transport: AgentMailTransp
 
 export const loadAgentMailboxForRun = async (
   prisma: PrismaClient,
-  input: { agentId: string; organizationId: string },
+  input: { agentId: string; organizationId: string; teamId: string | null; userId: string | null },
 ): Promise<RunMailbox | null> => {
   const mailbox = await prisma.agentMailbox.findFirst({
     select: {
@@ -55,10 +56,15 @@ export const loadAgentMailboxForRun = async (
       displayName: true,
       id: true,
       sendPolicy: true,
+      canSend: true,
     },
     where: {
       agentId: input.agentId,
+      teamId: input.teamId ?? '00000000-0000-0000-0000-000000000000',
+      OR: [{ principalUserId: null }, { principalUserId: input.userId }],
       organizationId: input.organizationId,
+      enabled: true,
+      deletedAt: null,
       retiredAt: null,
       status: 'active',
     },
