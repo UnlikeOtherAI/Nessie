@@ -4,17 +4,19 @@ import { resolve } from 'node:path'
 import { chromium } from 'playwright-core'
 
 import { createMailFixtures } from './fixtures.mjs'
-import { adminUrl, startAdmin, warmAdmin } from './servers.mjs'
+import { adminUrl as localUrl, startAdmin, warmAdmin } from './servers.mjs'
 
 const artifacts = resolve(process.env.NESSIE_MAIL_LAYOUT_ARTIFACTS_DIR || 'e2e/screenshots/mail-layout')
 await mkdir(artifacts, { recursive: true })
-const server = await startAdmin()
+const remoteUrl = process.env.NESSIE_MAIL_LAYOUT_REMOTE_URL
+const adminUrl = remoteUrl || localUrl
+const server = remoteUrl ? null : await startAdmin()
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined, headless: true })
 const widthOf = (list) => list.evaluate((node) => node.getBoundingClientRect().width)
 const closeTo = (actual, expected) => assert.ok(Math.abs(actual - expected) < 2, `${actual} should equal ${expected}`)
 
 try {
-  await warmAdmin(browser, '/mail')
+  if (!remoteUrl) await warmAdmin(browser, '/mail')
   for (const platform of ['desktop', 'android', 'ios']) {
     const touch = platform !== 'desktop'
     const context = await browser.newContext({
@@ -106,5 +108,5 @@ try {
   console.log(`Screenshots: ${artifacts}`)
 } finally {
   await browser.close()
-  await server.stop()
+  await server?.stop()
 }

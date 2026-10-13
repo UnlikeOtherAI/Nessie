@@ -73,40 +73,40 @@ export const MailboxWorkspace = ({
   const resizable = layout === 'split' && available > MIN_LIST_WIDTH + MIN_READER_WIDTH
 
   return (
-  <div
-    className={[
-      'grid min-h-0 min-w-0 flex-1 [&>:first-child]:border-[color:var(--sep)]',
-      layout === 'single'
-        ? 'grid-rows-[minmax(11rem,2fr)_minmax(0,3fr)] [&>:first-child]:border-b'
-        // The reader owns the majority of a split viewport. The navigation rail
-        // leaves roughly 400px at the narrowest split layout, so an 8rem list
-        // floor preserves a useful 240px+ reader there; on a wide screen the
-        // list stops at the Inbox queue's width rather than growing with it.
-        : 'grid-cols-[minmax(8rem,min(36%,21.25rem))_minmax(0,1fr)] [&>:first-child]:border-r',
-    ].join(' ')}
-    data-layout={layout}
-    data-testid="mailbox-workspace"
-    ref={allocation.ref}
-    style={layout === 'split' && available > 0 ? { gridTemplateColumns: `${width}px minmax(0, 1fr)` } : undefined}
-  >
-    <div className="relative flex min-h-0 min-w-0 flex-col">
-      {conversationList}
-      {resizable ? (
-        <ColumnEdgeResizer
-          edge="end"
-          label={t('mail.resizeList')}
-          max={max}
-          min={MIN_LIST_WIDTH}
-          onResize={(next, commit) => {
-            setPreferredWidth(next)
-            if (commit) setStoredJson(LIST_WIDTH_KEY, next)
-          }}
-          width={width}
-        />
-      ) : null}
+    <div
+      className={[
+        'grid min-h-0 min-w-0 flex-1 [&>:first-child]:border-[color:var(--sep)]',
+        layout === 'single'
+          ? 'grid-rows-[minmax(11rem,2fr)_minmax(0,3fr)] [&>:first-child]:border-b'
+          // The reader owns the majority of a split viewport. The navigation rail
+          // leaves roughly 400px at the narrowest split layout, so an 8rem list
+          // floor preserves a useful 240px+ reader there; on a wide screen the
+          // list stops at the Inbox queue's width rather than growing with it.
+          : 'grid-cols-[minmax(8rem,min(36%,21.25rem))_minmax(0,1fr)] [&>:first-child]:border-r',
+      ].join(' ')}
+      data-layout={layout}
+      data-testid="mailbox-workspace"
+      ref={allocation.ref}
+      style={layout === 'split' && available > 0 ? { gridTemplateColumns: `${width}px minmax(0, 1fr)` } : undefined}
+    >
+      <div className="relative flex min-h-0 min-w-0 flex-col">
+        {conversationList}
+        {resizable ? (
+          <ColumnEdgeResizer
+            edge="end"
+            label={t('mail.resizeList')}
+            max={max}
+            min={MIN_LIST_WIDTH}
+            onResize={(next, commit) => {
+              setPreferredWidth(next)
+              if (commit) setStoredJson(LIST_WIDTH_KEY, next)
+            }}
+            width={width}
+          />
+        ) : null}
+      </div>
+      {conversation}
     </div>
-    {conversation}
-  </div>
   )
 }
 
