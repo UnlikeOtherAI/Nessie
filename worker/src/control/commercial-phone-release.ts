@@ -54,7 +54,7 @@ export const recoverCommercialPhoneRelease = async (
     writeAuditEntryInTransaction(tx, { organizationId, actorType: 'service', actorId: 'commercial-worker',
       action: `sms.${action}`, resourceType: 'sms', resourceId: numberId,
       outcome: 'success', requestId: randomUUID() })
-  const core = { ...deps, audit }
+  const core = { ...deps, audit, billingResourceId: event.resource_id }
   if (previous && ['dispatching', 'uncertain', 'released_billing_pending', 'succeeded'].includes(previous.state)) {
     // A fresh paid answer or provider presence cannot disprove an in-flight DELETE.
     await reconcileSmsReleaseOperation(core, organizationId, previous.id)

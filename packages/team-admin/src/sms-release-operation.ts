@@ -9,6 +9,8 @@ export type SmsReleaseOperationDeps = {
   prisma: PrismaClient; provider: SmsProviderContext
   endNumberBilling?: (resourceId: string, reason: 'released' | 'acquisition_unavailable') => Promise<void>
   audit: (tx: Prisma.TransactionClient, action: string, numberId: string) => Promise<unknown>
+  /** Exact authority-bound resource for background release; never another acquisition on the same number. */
+  billingResourceId?: string
   readNumber?: typeof smsReadOwnedNumber; releaseNumber?: typeof smsReleaseNumber
   /** Failure here proves no provider egress. Never interpreted as an uncertain DELETE. */
   beforeDispatch?: () => Promise<void>
@@ -20,7 +22,7 @@ export const endReleasedSmsBilling = async (
 ): Promise<void> => {
   if (!deps.endNumberBilling) throw new SmsDomainError('BILLING_UNAVAILABLE', 503)
   const acquisition = await deps.prisma.smsOperation.findFirst({ where: {
-    numberId, kind: 'acquire', state: 'succeeded',
+    numberId, kind: 'acquire', state: 'succeeded', ...(deps.billingResourceId ? { id: deps.billingResourceId } : {}),
   } })
   if (!acquisition) throw new SmsDomainError('BILLING_RESOURCE_UNAVAILABLE', 503)
   await deps.endNumberBilling(acquisition.id, 'released')
