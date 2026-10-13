@@ -128,12 +128,16 @@ and browser verification follow [specialist team diagrams](../testing/specialist
   with or without headers and nesting — is
   `admin/src/components/shared/sidebar-menu`: a surface hands `SidebarMenu` a
   model of what its menu holds and a controller that says what is open, and
-  the component alone decides how a row is drawn. A surface writes no sidebar
-  class name and the component has no words of its own. Where a list's rows
-  scroll, the thumb appears on arrival or pointer, touch, keyboard and scroll
-  activity, then hides after 1.5 seconds idle, even while hovered. The shared
-  menu preserves its gutter and scroll memory across Windows, web and mobile
-  WebViews; fading the thumb never changes the row geometry.
+  the component alone decides how a row is drawn. A ready list may supply a
+  `reorder` descriptor naming its movable row IDs, callback and translated
+  drag/keyboard announcements. The shared menu owns the grip and sorting
+  gestures; fixed rows and headings cannot move. Clients uses this for its
+  locally remembered mailbox order.
+  A surface writes no sidebar class name and the component has no words of its
+  own. Where a list's rows scroll, the thumb appears on arrival or pointer,
+  touch, keyboard and scroll activity, then hides after 1.5 seconds idle, even
+  while hovered. The shared menu preserves its gutter and scroll memory across
+  Windows, web and mobile WebViews; fading the thumb never changes the row geometry.
   Where a list's rows carry a mark, a row with nothing under it draws its mark in the chevron's
   column, centred where a sibling's chevron stands, never after an empty
   one. A row with a mark keeps its chevron at the row's end; a row without one
@@ -581,13 +585,12 @@ and browser verification follow [specialist team diagrams](../testing/specialist
   Those sections are the landing's own and live in `web/`, set in the same
   tokens. The admin, whose body never scrolls, never sets `flow`.
 
-Clients' Lifecycle category uses the shared sidebar fold with indented children.
-An indented fold aligns its guide one pixel right of its own chevron centre,
-including the list's reserved disclosure column; its stage rows sit beyond that guide.
-Its CRM stage icons are a semantic-colour exception to neutral navigation marks:
-lead/prospect and unknown stages use `--info-text`, active `--warning-text`,
+Clients' Records row uses the shared sidebar row's right-hand disclosure, starts
+collapsed, and owns the lifecycle stage children directly. Default CRM stage
+colours use theme tokens: lead/prospect `--info-text`, active `--warning-text`,
 customer `--success-text`, partner `--thinking`, and former/other `--tx3`.
-Stage keys, never translated labels, select these styles in `styles.css`.
+Saved stage icon and hexadecimal colour choices override these defaults;
+`LifecycleStageMark` shares them across the sidebar, editor and Inbox pills.
 
 Ticket priorities share `TicketPriorityGlyph`: Low, Medium, High and Urgent
 show two, three, four and five ascending bars in the existing priority colours.

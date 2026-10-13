@@ -478,6 +478,7 @@
     "statusAttention": "Aktion erforderlich",
     "statusNotFinished": "Nicht abgeschlossen",
     "statusOff": "Deaktiviert",
+    "sharedMailboxSetup": "Richten Sie den Agentenzugriff ein und wählen Sie Aktionen für eingehende E-Mails",
     "noAgentMayUse": "Noch kein Agent kann dies verwenden",
     "oneAgentMayUse": "1 Agent kann dies verwenden",
     "agentsMayUse": "{{count}} Agents können dies verwenden",

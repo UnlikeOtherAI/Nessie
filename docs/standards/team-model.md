@@ -487,7 +487,7 @@ admin, a team owner or admin — renames, archives or learns anything about it (
 member-route refusal to an outsider is `channel_not_found`, never
 `dm_members_fixed`). Its members are a fixed pair the member routes refuse to
 change, and among its participants only a channel or team owner/admin role or an
-organisation owner/admin may rename or archive it. **Binding an agent** into a
+organisation owner/admin may rename or archive it. **[Binding an agent](agent-channel-binding.md)** into a
 channel, triggers and workflows are agent and organisation capabilities with
 their own gates, not project or channel settings.
 

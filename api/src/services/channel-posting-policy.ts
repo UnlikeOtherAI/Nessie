@@ -1,6 +1,8 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { isAdminActor, type AuthorizedActionContext } from '@nessie/schemas'
 import { isAnnouncementAdministrator } from '@nessie/team-admin'
+import { resolveCommsActivityRoomAccess } from '@nessie/runtime'
+import { selectedTeamIdOf } from '@nessie/db'
 
 export class ChannelPostForbiddenError extends Error {
   constructor(message = 'Only a channel administrator can post here') {
@@ -17,6 +19,22 @@ type PostingChannel = {
   systemChannelType: string | null
   organization: { externalOrgId: string | null }
   team: { externalTeamId: string | null }
+}
+
+/** Resource-owned activity accepts steering only from an endpoint responder. */
+export const assertCommsActivityPost = async (
+  prisma: PrismaClient,
+  channel: PostingChannel,
+  userId: string,
+  actor: AuthorizedActionContext | undefined,
+): Promise<void> => {
+  if (channel.systemChannelType !== 'client_channel') return
+  const access = actor?.actor.actorType === 'user' && actor.actor.actorId === userId
+    ? await resolveCommsActivityRoomAccess(prisma, {
+      channelId: channel.id, organizationId: actor.tenant.organizationId,
+      teamId: selectedTeamIdOf(actor.tenant), userId, uoaIdentity: actor.actionContext.uoaIdentity,
+    }) : null
+  if (!access?.canPost) throw new ChannelPostForbiddenError('Only a Clients responder or manager can post here')
 }
 
 /** Resolve authority once from this request's live UOA admission or local mode. */

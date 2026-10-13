@@ -52,3 +52,23 @@ export const personalAssistantPanel = async (browser, { name, options, assertTar
   assert.deepEqual(errors, [], `${name}: no page errors`)
   await context.close()
 }
+
+export const savedScheduleEdit = async (browser, { name, options }) => {
+  const width = options.viewport.width
+  const { context, errors, page } = await openPage(browser, options, 'pa-edit')
+  const dialog = page.getByRole('dialog', { name: 'Edit trigger', exact: true })
+  await dialog.waitFor()
+  await dialog.getByRole('switch', { name: 'Roll quiet runs into one status message' }).click()
+  await assertNoSidewaysScroll(page, `${name} saved schedule edit`)
+  await page.screenshot({ path: resolve(SHOTS, `pa-settings-only-edit-${width}.png`) })
+  await dialog.getByRole('button', { name: 'Save changes', exact: true }).click()
+  await dialog.waitFor({ state: 'detached' })
+  const [updated] = await posted(page)
+  assert.equal(updated.path, '/api/triggers/60000000-0000-4000-8000-000000000052')
+  const body = JSON.parse(JSON.stringify(updated.body))
+  assert.deepEqual(body.config, { rollingStatus: true })
+  assert.equal(Object.hasOwn(body, 'nextRunAt'), false)
+  assert.equal(Object.hasOwn(body, 'targetThreadId'), false)
+  assert.deepEqual(errors, [])
+  await context.close()
+}

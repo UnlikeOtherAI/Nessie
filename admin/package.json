@@ -4,6 +4,8 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "test:e2e:project-docs": "node e2e/project-docs/run.mjs",
+    "test:e2e:clients-activity": "node --import tsx e2e/comms/activity.mjs",
     "test:tenant-handoff": "node scripts/run-tests.mjs unit test/tenant-session-handoff.test.ts test/tenant-navigation.test.ts test/session-startup.test.ts",
     "test:e2e:tenant-handoff": "node e2e/tenant-handoff/run.mjs",
     "test:linear-managed": "node scripts/run-tests.mjs unit test/linear-board-draft.test.ts test/managed-board-moves.test.ts test/create-menu-ticket.test.ts",
@@ -129,6 +131,7 @@
     "verify:spreadsheet-lazy": "node e2e/spreadsheet-shell/lazy-chunk.mjs",
     "test:finance-browser": "node --test e2e/secure-entry/mock-model.test.mjs",
     "test:finance-core": "node --test --test-concurrency=1 --import tsx test/working-agent-composer.test.ts",
+    "test:clients-lifecycle": "node scripts/run-tests.mjs unit test/clients-menu-model.test.ts test/query-key-invariants.test.ts",
     "test": "node scripts/run-tests.mjs unit \"test/**/*.test.ts\" \"test/**/*.test.tsx\"",
     "test:deepwater-research": "node --test --experimental-test-isolation=none --import tsx test/deep-water-research-stages.test.tsx test/deep-water-research-render.test.tsx test/deep-water-production-stages.test.tsx test/deep-water-facades.test.ts test/knowledge-rich-text-table.test.ts test/todo-progress-card.test.ts test/todo-thread-link.test.tsx test/agent-todo-realtime.test.ts test/knowledge-document-arrival.test.tsx test/knowledge-page-deep-link.test.ts test/knowledge-document-path.test.ts test/deep-water-brief-sent-action.test.ts test/document-stream-restricted.test.ts test/document-stream-entries.test.ts",
     "test:ui": "node scripts/run-tests.mjs ui \"test/**/*.test.ts\" \"test/**/*.test.tsx\"",
@@ -146,6 +149,7 @@
     "test:e2e:personal-todos": "node e2e/personal-todos/run.mjs",
     "test:e2e:screen-bar": "node --import tsx e2e/screen-bar/run.mjs",
     "test:e2e:team-destinations": "node e2e/team-destinations/run.mjs",
+    "test:e2e:clients-lifecycle": "node e2e/crm-records/lifecycle-stages.mjs",
     "test:e2e:crm-records": "node e2e/crm-records/run.mjs",
     "test:e2e:comms-import": "node e2e/comms/run-client-import.mjs",
     "test:e2e:organization-admin": "node e2e/organization-admin/run.mjs",
@@ -185,7 +189,8 @@
     "test:e2e:mail-sync-settings": "node e2e/mail-sync-settings/run.mjs",
     "test:e2e:mailbox-assistant-grant": "node e2e/comms/mailbox-assistant-grant.mjs",
     "test:e2e:clients-email": "node e2e/comms/email-agents.mjs",
-    "test:e2e:private-mailbox-transfer": "node e2e/private-mailbox-transfer/run.mjs"
+    "test:e2e:private-mailbox-transfer": "node e2e/private-mailbox-transfer/run.mjs",
+    "test:e2e:ai-email": "node e2e/comms/ai-email.mjs"
   },
   "dependencies": {
     "@dnd-kit/core": "^6.3.1",
