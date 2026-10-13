@@ -236,7 +236,8 @@ test('consumer rejects a legacy payload before database or model access', async 
           },
           pool,
         },
-        prisma: { run: { findFirst: async () => ({ personalInferenceSnapshot: null }) } } as unknown as PrismaClient,
+        prisma: { run: { findFirst: async ({ where }: { where: { id?: string } }) =>
+      where.id ? { personalInferenceSnapshot: null } : null } } as unknown as PrismaClient,
       },
       {
         runId: SOURCE_RUN_ID,
@@ -288,7 +289,8 @@ test('consumer rejects forged system UUIDs before database or model access', asy
             },
             pool,
           },
-          prisma: { run: { findFirst: async () => ({ personalInferenceSnapshot: null }) } } as unknown as PrismaClient,
+          prisma: { run: { findFirst: async ({ where }: { where: { id?: string } }) =>
+      where.id ? { personalInferenceSnapshot: null } : null } } as unknown as PrismaClient,
         },
         forged,
       ),
@@ -415,7 +417,8 @@ test('consumer bills the launch team under the named system identities', async (
         },
         pool,
       },
-      prisma: { run: { findFirst: async () => ({ personalInferenceSnapshot: null }) } } as unknown as PrismaClient,
+      prisma: { run: { findFirst: async ({ where }: { where: { id?: string } }) =>
+      where.id ? { personalInferenceSnapshot: null } : null } } as unknown as PrismaClient,
     },
     payload,
   )
@@ -443,4 +446,22 @@ test('personal consolidation omits deployment consumers before transcript loadin
       modelClient: { embed: async () => { throw new Error('Deployment embeddings must remain unused') } } } as never,
     candidateExtractor: async () => { throw new Error('Deployment extraction must remain unused') },
   }, buildRunMemoryConsolidationJobPayload(sourcePayload))
+})
+
+
+test('paid current run omits consolidation before reading earlier personal thread history', async () => {
+  const payload = buildRunMemoryConsolidationJobPayload(sourcePayload)
+  const queried: unknown[] = []
+  const prisma = { run: { findFirst: async (query: { where: { id?: string; threadId?: string } }) => {
+    queried.push(query)
+    return query.where.id ? { personalInferenceSnapshot: null } : { personalInferenceSnapshot: { version: 1 } }
+  } } } as unknown as PrismaClient
+  await executeRunMemoryConsolidationJob({ prisma,
+    captureConfig: { pool: { query: async () => { throw new Error('Prior personal transcript must remain unread') } },
+      decisionClient: { judge: async () => { throw new Error('Paid judge must remain unused') } },
+      modelClient: { embed: async () => { throw new Error('Paid embeddings must remain unused') } } } as never,
+    candidateExtractor: async () => { throw new Error('Paid extraction must remain unused') },
+  }, payload)
+  assert.equal(queried.length, 1)
+  assert.equal((queried[0] as { where: { threadId: string } }).where.threadId, payload.source.threadId)
 })

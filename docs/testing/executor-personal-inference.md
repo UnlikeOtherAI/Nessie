@@ -69,3 +69,10 @@ and generated output/usage refusing the disposal-only path. The accepted receipt
 path retains its original settlement rules. POSIX mutation fixtures reject a
 permissive protected ancestor above an already-existing private destination without
 changing generic user state; the Linux crash-before-rename case remains required.
+
+Optional title producer fixtures cover first private PA/Designer sends without a
+UOA billing session and captured omission surviving a later selection. Worker
+fixtures assert that omitted/legacy jobs read neither thread nor message input,
+and that a paid current run in a thread with earlier personal history reaches no
+transcript, judge, extraction or embeddings client. These are focused source
+boundary fixtures, not installed runtime activation evidence.
