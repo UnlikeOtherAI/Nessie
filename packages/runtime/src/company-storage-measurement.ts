@@ -34,24 +34,28 @@ export const companyContentMeasurementSql = (organizationId: string): Prisma.Sql
 
 /** A durable claim survives restarts, expires on crash, and fences a late previous scan. */
 export const measureDueCompanyStorage = async (
-  prisma: PrismaClient, options: { limit?: number } = {},
+  prisma: PrismaClient, options: { limit?: number; organizationIds?: readonly string[] } = {},
 ): Promise<string[]> => {
-  await prisma.$executeRaw`INSERT INTO organization_storage_usage (organization_id)
-    SELECT id FROM organizations ON CONFLICT (organization_id) DO NOTHING`
+  if (options.organizationIds?.length === 0) return []
+  const ids = options.organizationIds?.map(id => Prisma.sql`${id}::uuid`)
+  await prisma.$executeRaw(Prisma.sql`INSERT INTO organization_storage_usage (organization_id)
+    SELECT id FROM organizations ${ids ? Prisma.sql`WHERE id IN (${Prisma.join(ids)})` : Prisma.empty}
+    ON CONFLICT (organization_id) DO NOTHING`)
   const token = randomUUID()
   const limit = Math.max(1, Math.min(options.limit ?? 1, 10))
-  const claimed = await prisma.$queryRaw<Array<{ organization_id: string }>>`
+  const claimed = await prisma.$queryRaw<Array<{ organization_id: string }>>(Prisma.sql`
     WITH due AS (
       SELECT organization_id FROM organization_storage_usage
       WHERE (database_measure_version IS DISTINCT FROM ${COMPANY_CONTENT_MEASURE_VERSION}
         OR database_measured_at IS NULL OR database_measured_at <= NOW() - INTERVAL '1 day')
         AND (measurement_lease_until IS NULL OR measurement_lease_until <= NOW())
         AND (measurement_retry_at IS NULL OR measurement_retry_at <= NOW())
+        ${ids ? Prisma.sql`AND organization_id IN (${Prisma.join(ids)})` : Prisma.empty}
       ORDER BY database_measured_at NULLS FIRST, organization_id
       FOR UPDATE SKIP LOCKED LIMIT ${limit}
     ) UPDATE organization_storage_usage u SET measurement_token = ${token}::uuid,
       measurement_lease_until = NOW() + INTERVAL '10 minutes'
-    FROM due WHERE u.organization_id = due.organization_id RETURNING u.organization_id`
+    FROM due WHERE u.organization_id = due.organization_id RETURNING u.organization_id`)
   const completed: string[] = []
   for (const row of claimed) {
     try {

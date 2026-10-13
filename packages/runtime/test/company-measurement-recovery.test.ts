@@ -24,7 +24,7 @@ databaseTest('failed daily scan keeps its complete snapshot and yields to anothe
       if (transactions === 1) return Promise.reject(new Error('database snapshot transport interrupted'))
       return (prisma.$transaction as (...input: unknown[]) => Promise<unknown>)(...args)
     } })
-    const completed = await measureDueCompanyStorage(measuring, { limit: 2 })
+    const completed = await measureDueCompanyStorage(measuring, { limit: 2, organizationIds: [failed.id, healthy.id] })
     assert.deepEqual(completed, [healthy.id])
     const retained = await prisma.organizationStorageUsage.findUniqueOrThrow({ where: { organizationId: failed.id } })
     assert.equal(retained.databaseBytes, 123n)
@@ -35,7 +35,9 @@ databaseTest('failed daily scan keeps its complete snapshot and yields to anothe
       .databaseMeasuredAt!.getTime() > old.getTime())
     await prisma.organizationStorageUsage.update({ where: { organizationId: failed.id },
       data: { measurementRetryAt: new Date(0) } })
-    assert.deepEqual(await measureDueCompanyStorage(prisma, { limit: 2 }), [failed.id])
+    assert.deepEqual(await measureDueCompanyStorage(prisma, {
+      limit: 2, organizationIds: [failed.id, healthy.id],
+    }), [failed.id])
   } finally {
     await prisma.organization.deleteMany({ where: { id: { in: [failed.id, healthy.id] } } })
     await prisma.$disconnect()
