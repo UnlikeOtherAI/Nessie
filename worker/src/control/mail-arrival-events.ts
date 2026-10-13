@@ -8,7 +8,7 @@ import {
   mailboxDialOptions, mailboxEndpointsFor, markMailboxNeedsReauthorization,
   type MailboxConnectionRow,
 } from '@nessie/team-admin'
-import type { PrismaClient } from '@prisma/client'
+import type { Prisma, PrismaClient } from '@prisma/client'
 import { reconcileMailboxFolderArrivals } from './mail-folder-arrivals.js'
 import type { MailFolderArrivalDependencies } from './mail-folder-arrivals.js'
 import type { PrivateMailboxArrival } from './private-mailbox-arrivals.js'
