@@ -1,5 +1,6 @@
 import { createMcpSecretResolver } from '@nessie/mcp-manage'
 import {
+  CommsAccountAttentionSchema,
   CommsConversationCountsQuerySchema,
   CommsConversationCountsSchema,
   CommsOverviewLifecycleQuerySchema,
@@ -13,6 +14,7 @@ import {
 } from '@nessie/schemas'
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
 
+import { countCommsAccountAttention } from '../../services/comms/account-attention.js'
 import { createApiResponse, parseInput, sendApiError } from '../../lib/api.js'
 import {
   countOpenCommsConversations,
@@ -42,8 +44,7 @@ export const commsLifecycleReaderFor = (deps: RouteDeps): CommsLifecycleReader =
 /**
  * The Clients menu counts and the Dashboard's four reads
  * (docs/plans/2026-09-28-comms/dashboard.md §5). Scope is always the caller's
- * entitlement — the teams and accounts they may read — never the session's
- * active team; a `teamId` outside it answers 404.
+ * current entitlement inside the selected team; a different `teamId` answers 404.
  */
 export const registerCommsOverviewRoutes = (
   app: FastifyInstance,
@@ -72,6 +73,12 @@ export const registerCommsOverviewRoutes = (
     if (!scope) sendApiError(reply, 404, 'NOT_FOUND', 'Team not found')
     return scope
   }
+
+  app.get('/api/comms/conversations/account-attention', async (request, reply) => {
+    const actor = actorFor(request, reply)
+    if (!actor) return reply
+    return createApiResponse(CommsAccountAttentionSchema.parse(await countCommsAccountAttention(prisma, actor)))
+  })
 
   app.get('/api/comms/conversations/counts', async (request, reply) => {
     const actor = actorFor(request, reply)

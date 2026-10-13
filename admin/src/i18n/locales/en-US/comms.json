@@ -312,7 +312,8 @@
     "stageCount_other": "{{count}} customers in this stage",
     "stageCount": "{{count}} customers in this stage",
     "expand": "Expand {{name}}",
-    "collapse": "Collapse {{name}}"
+    "collapse": "Collapse {{name}}",
+    "attentionCount": "New conversations needing attention: {{count}}"
   },
   "chips": {
     "label": "Active filters",
