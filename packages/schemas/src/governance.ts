@@ -418,6 +418,8 @@ export const AuditActionSchema = z.enum([
   'email.sent',
   'email.send_failed',
   'email.received',
+  'email.message.spam',
+  'email.message.restore',
   'email.bounced',
   'email.complained',
   'email.domain.created',
