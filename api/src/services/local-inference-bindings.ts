@@ -1,12 +1,13 @@
 import type { PrismaClient } from '@prisma/client'
 import type { NessieConfig } from '@nessie/config'
-import { resolvePersonalInferenceHostPrincipal, personalInferenceCloudPolicyAllows } from '@nessie/team-admin'
+import { resolvePersonalInferenceHostPrincipal, personalInferenceCloudPolicyAllows,
+  personalInferenceHostSourceIsCurrent } from '@nessie/team-admin'
 import {
   resolveLiveEntitlementDecision,
   resolveScopedSetting,
 } from '@nessie/runtime'
 import { isExecutorLocalWeightsSource, localInferenceOwnerUserId, ObservedLocalModelSchema,
-  type PersonalInferencePrincipal } from '@nessie/schemas'
+  type PersonalInferencePrincipal, isPersonalInferenceBuiltin } from '@nessie/schemas'
 import { LOCAL_INFERENCE_ENABLED_SETTING_KEY } from '@nessie/runtime'
 
 export class LocalInferenceBindingError extends Error {
@@ -91,8 +92,10 @@ export const prepareLocalInferenceBinding = async (
     await policyLock(tx, input.organizationId)
     const [agent, host, editor] = await Promise.all([
       tx.agent.findFirst({
-        where: { id: input.agentId, organizationId: input.organizationId, deletedAt: null },
-        select: { id: true, ownerUserId: true, systemManaged: true, teamId: true, updatedAt: true, visibility: true },
+        where: { id: input.agentId, deletedAt: null, OR: [{ organizationId: input.organizationId },
+          { organizationId: null, systemManaged: true, OR: [{ agentKind: 'personal_assistant' },
+            { agentKind: 'shared', systemSlug: 'agent-designer' }] }] },
+        select: { id: true, ownerUserId: true, systemManaged: true, teamId: true, updatedAt: true, visibility: true, agentKind: true, systemSlug: true },
       }),
       tx.localInferenceHost.findFirst({
         where: { id: input.hostId, organizationId: input.organizationId, revokedAt: null },
@@ -158,7 +161,8 @@ export const prepareLocalInferenceBinding = async (
     }
     let personalPrincipal: PersonalInferencePrincipal | undefined
     if (host.role === 'chatgpt') {
-      if (!input.config || !input.selectedTeamId || host.personalTeamId !== input.selectedTeamId
+      if (agent.systemManaged && !isPersonalInferenceBuiltin(agent)
+        || !input.config || !input.selectedTeamId || host.personalTeamId !== input.selectedTeamId
         || !host.personalProfileId || (!agent.systemManaged
           && (agent.visibility !== 'private' || agent.teamId !== input.selectedTeamId))) {
         throw new LocalInferenceBindingError('PRIVATE_OWNER_ONLY',
@@ -205,6 +209,9 @@ export const prepareLocalInferenceBinding = async (
       throw new LocalInferenceBindingError('MODEL_NOT_LOCAL',
         'That model is not currently verified as local on the selected computer.')
     }
+    if (model.inferenceSource?.kind === 'chatgpt' && !await personalInferenceHostSourceIsCurrent(tx, {
+      hostId: host.id, organizationId: input.organizationId, ownerUserId: editor.id, source: model.inferenceSource,
+    })) throw new LocalInferenceBindingError('SOURCE_CHANGED', 'The ChatGPT account changed; select it again.')
     if (model.inferenceSource?.kind === 'chatgpt' && (!input.selectedTeamId || !model.providerModelId
       || !await personalInferenceCloudPolicyAllows(tx, { organizationId: input.organizationId,
         teamId: input.selectedTeamId, modelName: model.name, providerModelId: model.providerModelId }))) {

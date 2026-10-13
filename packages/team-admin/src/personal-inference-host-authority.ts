@@ -1,6 +1,7 @@
 import type { PrismaClient, Prisma } from '@prisma/client'
 import type { NessieConfig } from '@nessie/config'
-import { samePersonalInferenceCustodian, type PersonalInferencePrincipal } from '@nessie/schemas'
+import { samePersonalInferenceCustodian, ExecutorInferenceSourceSchema, sameExecutorInferenceSource,
+  type ExecutorInferenceSource, type PersonalInferencePrincipal } from '@nessie/schemas'
 import { resolveExecutorPersonalPrincipal } from './executor-personal-principal.js'
 
 /** Revalidate current delegated host custody through fresh identity/team authority. */
@@ -29,4 +30,22 @@ export const resolvePersonalInferenceHostPrincipal = async (
     throw new Error('CHATGPT_ORIGIN_INVALID')
   }
   return principal
+}
+
+
+/** A fresh inventory cannot revive a source withdrawn by current resource publication. */
+export const personalInferenceHostSourceIsCurrent = async (
+  prisma: PrismaClient | Prisma.TransactionClient,
+  input: { hostId: string; organizationId: string; ownerUserId: string; source: ExecutorInferenceSource },
+): Promise<boolean> => {
+  if (input.source.kind !== 'chatgpt') return false
+  const host = await prisma.localInferenceHost.findFirst({ where: { id: input.hostId,
+    organizationId: input.organizationId, custodianUserId: input.ownerUserId,
+    role: 'chatgpt', personalProfileId: input.source.profileId, revokedAt: null,
+  }, select: { inferenceResourceId: true } })
+  const resource = host?.inferenceResourceId ? await prisma.localInferenceResource.findFirst({ where: {
+    id: host.inferenceResourceId, organizationId: input.organizationId, custodianUserId: input.ownerUserId,
+  }, select: { inferenceSource: true } }) : null
+  const source = ExecutorInferenceSourceSchema.safeParse(resource?.inferenceSource)
+  return source.success && sameExecutorInferenceSource(input.source, source.data)
 }

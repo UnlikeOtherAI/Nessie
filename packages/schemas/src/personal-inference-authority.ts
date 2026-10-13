@@ -114,3 +114,10 @@ export const personalInferenceAuthorityDecision = (
   }
   return { allowed: true, authority }
 }
+
+
+/** Only these established builtin private overlays may spend a personal ChatGPT plan. */
+export const isPersonalInferenceBuiltin = (agent: {
+  systemManaged?: boolean; agentKind?: string; systemSlug?: string | null;
+}): boolean => agent.systemManaged === true && (agent.agentKind === 'personal_assistant'
+  || agent.agentKind === 'shared' && agent.systemSlug === 'agent-designer')

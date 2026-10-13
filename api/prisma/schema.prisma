@@ -159,6 +159,7 @@ enum AgentEffort {
   medium
   high
   xhigh
+  max
 }
 
 // How an agent's turns are executed. `inference` (the default for every

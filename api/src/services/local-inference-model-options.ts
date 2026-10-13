@@ -1,6 +1,7 @@
 import type { PrismaClient } from '@prisma/client'
 import type { NessieConfig } from '@nessie/config'
-import { resolvePersonalInferenceHostPrincipal, personalInferenceCloudPolicyAllows } from '@nessie/team-admin'
+import { resolvePersonalInferenceHostPrincipal, personalInferenceCloudPolicyAllows,
+  personalInferenceHostSourceIsCurrent } from '@nessie/team-admin'
 import { isExecutorLocalWeightsSource, ObservedLocalModelSchema, type AgentModelOption } from '@nessie/schemas'
 import { LOCAL_INFERENCE_ENABLED_SETTING_KEY, resolveScopedSetting } from '@nessie/runtime'
 
@@ -38,7 +39,8 @@ export const listLocalInferenceModelOptions = async (
   const agent = input.agentId ? await prisma.agent.findFirst({ where: {
     id: input.agentId, deletedAt: null,
     OR: [{ organizationId: input.organizationId, ownerUserId: input.userId, visibility: 'private',
-      teamId: input.teamId ?? '' }, { systemManaged: true }],
+      teamId: input.teamId ?? '' }, { systemManaged: true, AND: [{ OR: [{ organizationId: input.organizationId }, { organizationId: null }] },
+        { OR: [{ agentKind: 'personal_assistant' }, { agentKind: 'shared', systemSlug: 'agent-designer' }] }] }],
   }, select: { id: true } }) : null
   const options = await Promise.all(hosts.map(async (host): Promise<AgentModelOption[]> => {
     if (host.role === 'chatgpt') {
@@ -50,7 +52,10 @@ export const listLocalInferenceModelOptions = async (
       const inventory = ObservedLocalModelSchema.array().safeParse(host.inventory)
       if (!inventory.success) return []
       const allowed = await Promise.all(inventory.data.map(async (model) => ({ model, allowed:
-        Boolean(model.providerModelId) && await personalInferenceCloudPolicyAllows(prisma, {
+        model.inferenceSource?.kind === 'chatgpt' && Boolean(model.providerModelId)
+        && await personalInferenceHostSourceIsCurrent(prisma, { hostId: host.id,
+          organizationId: input.organizationId, ownerUserId: input.userId, source: model.inferenceSource })
+        && await personalInferenceCloudPolicyAllows(prisma, {
           organizationId: input.organizationId, teamId: input.teamId!, modelName: model.name,
           providerModelId: model.providerModelId!,
         }) })))

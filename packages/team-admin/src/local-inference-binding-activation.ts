@@ -1,9 +1,10 @@
 import { personalInferenceCloudPolicyAllows } from './personal-inference-cloud-policy.js'
 import type { Prisma } from '@prisma/client'
 import type { NessieConfig } from '@nessie/config'
-import { resolvePersonalInferenceHostPrincipal } from './personal-inference-host-authority.js'
+import { resolvePersonalInferenceHostPrincipal, personalInferenceHostSourceIsCurrent } from './personal-inference-host-authority.js'
 import { isExecutorLocalWeightsSource, localInferenceOwnerUserId, ObservedLocalModelSchema,
-  ExecutorInferenceSourceSchema, PersonalInferencePrincipalSchema, sameExecutorInferenceSource } from '@nessie/schemas'
+  ExecutorInferenceSourceSchema, PersonalInferencePrincipalSchema, sameExecutorInferenceSource,
+  isPersonalInferenceBuiltin } from '@nessie/schemas'
 import {
   LOCAL_INFERENCE_ENABLED_SETTING_KEY,
   resolveLiveEntitlementDecision,
@@ -59,6 +60,8 @@ export const activateLocalInferenceBinding = async (
       updatedAt: Date
       visibility?: 'private' | 'team'
       teamId?: string | null
+      agentKind?: string
+      systemSlug?: string | null
     }
     bindingId: string
     organizationId: string
@@ -142,7 +145,8 @@ export const activateLocalInferenceBinding = async (
   const personal = source?.success && source.data.kind === 'chatgpt' ? source.data : null
   if (personal) {
     const prepared = PersonalInferencePrincipalSchema.safeParse(binding.personalPrincipal)
-    if (!input.config || !input.teamId || !prepared.success || !host || host.role !== 'chatgpt'
+    if (input.agent.systemManaged && !isPersonalInferenceBuiltin(input.agent)
+      || !input.config || !input.teamId || !prepared.success || !host || host.role !== 'chatgpt'
       || host.personalProfileId !== personal.profileId || !host.lastSeenAt || !host.inventoryObservedAt
       || host.lastSeenAt.getTime() + 60_000 <= Date.now() || host.inventoryObservedAt.getTime() + 60_000 <= Date.now()
       || (!input.agent.systemManaged
@@ -150,6 +154,10 @@ export const activateLocalInferenceBinding = async (
       throw new AgentManagementError(AGENT_MANAGEMENT_ERROR_CODES.LOCAL_BINDING_CONFLICT,
         'ChatGPT requires your private agent and a live connection in this team.')
     }
+    if (!await personalInferenceHostSourceIsCurrent(tx, { hostId: binding.hostId,
+      organizationId: input.organizationId, ownerUserId: input.actor.userId, source: personal,
+    })) throw new AgentManagementError(AGENT_MANAGEMENT_ERROR_CODES.LOCAL_BINDING_CONFLICT,
+      'The ChatGPT account changed before Save; select it again.')
     const providerModelId = (binding.capabilitySnapshot as { providerModelId?: unknown } | null)?.providerModelId
     if (typeof providerModelId !== 'string' || !await personalInferenceCloudPolicyAllows(tx, {
       organizationId: input.organizationId, teamId: input.teamId,
