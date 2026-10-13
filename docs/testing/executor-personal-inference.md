@@ -245,3 +245,5 @@ Knowledge version embedding admission is content-free and retained in migration1
 The personal sealed request preserves explicit reasoning effort `none`, including a silent turn; it cannot become an omitted field and provider default. Physical requests retain their existing low/medium/high constraint and omission behavior. A reference cloud model that does not support `none` must refuse before credential acquisition/provider POST.
 
 Schema coverage round-trips personal `none` through JSON with thinking disabled and verifies the physical request refuses it.
+
+Version source admission acquires the model Save advisory before chunk mutation. Both core migration transactions acquire that same advisory before the core migration lock or any core/agent row write. Retained omission remains terminal after transaction release and delayed queue delivery; remaining fixture contention execution is pending.
