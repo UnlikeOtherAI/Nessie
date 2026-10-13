@@ -93,6 +93,10 @@ const runSyncPhase = async (
   // arrival monitoring. Only resource-scoped imports explicitly request history.
   const nativeMail = connection.provider === 'google' || connection.provider === 'microsoft'
   if (nativeMail && !payload.resourceId) phase = 'incremental'
+  if (!nativeMail && phase === 'incremental' && await prisma.commsSyncJob.findFirst({
+    where: { connectionId: connection.id, resourceId: payload.resourceId ?? null,
+      phase: 'history', status: { not: 'completed' } },
+  })) phase = 'history'
   const { job, alreadyComplete } = await getOrCreateSyncJob(prisma, {
     connectionId: payload.connectionId,
     resourceId: payload.resourceId,
