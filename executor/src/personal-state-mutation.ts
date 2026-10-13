@@ -1,12 +1,13 @@
-import { spawn } from 'node:child_process'
 import { createHash } from 'node:crypto'
-import { lstat, mkdir, open, readFile, realpath, rename, unlink } from 'node:fs/promises'
+import { lstat, mkdir, open, readFile, readdir, realpath, rename, unlink } from 'node:fs/promises'
 import { dirname, isAbsolute, join, relative, resolve } from 'node:path'
 
+import { PersonalNativeWriters } from './personal-native-writers.js'
+import { runPersonalNativeState } from './personal-native-state-runner.js'
 import { acquirePersonalAdmissionLock } from './personal-admission-lock.js'
 import { personalInferenceDirectory, PersonalInferenceProtectionError } from './personal-inference-paths.js'
 import { collectExecutorRuntimeFacts, packagedRuntimeDirectory, verifyExecutorRuntime } from './runtime-integrity.js'
-import { assertOwnerOnlyStatePath, packagedNativeHelperPath } from './state-security.js'
+import { assertOwnerOnlyStatePath, ensureOwnerOnlyStateDirectory, packagedNativeHelperPath } from './state-security.js'
 
 export type PersonalStateMutationRequest =
   | { operation: 'replace'; bytes: Uint8Array; expectedDigest: string | null }
@@ -41,45 +42,6 @@ const scoped = (root: string, path: string, allowRoot: boolean): string => {
   return candidate
 }
 
-/** No secret bytes in argv, logs, stderr or helper responses. */
-const runNative = async (helper: string, args: string[], bytes?: Uint8Array): Promise<Record<string, unknown>> =>
-  new Promise((settle, reject) => {
-    const child = spawn(helper, args, { windowsHide: true, stdio: ['pipe', 'pipe', 'ignore'] })
-    let output = Buffer.alloc(0)
-    let settled = false
-    const finish = (error?: string, answer?: Record<string, unknown>): void => {
-      if (settled) return
-      settled = true
-      clearTimeout(timer)
-      if (error) reject(new PersonalInferenceProtectionError(error))
-      else settle(answer ?? {})
-    }
-    const timer = setTimeout(() => {
-      child.kill()
-      finish('personal_state_mutation_unknown')
-    }, 15_000)
-    child.once('error', () => finish('personal_state_native_unavailable'))
-    child.stdin.on('error', () => finish('personal_state_mutation_unknown'))
-    child.stdout.on('data', (chunk: Buffer) => {
-      output = Buffer.concat([output, chunk])
-      if (output.length > 8192) { child.kill(); finish('personal_state_mutation_unknown') }
-    })
-    child.once('close', (code) => {
-      if (settled) return
-      let answer: Record<string, unknown>
-      try { answer = JSON.parse(output.toString('utf8')) as Record<string, unknown> }
-      catch { finish('personal_state_mutation_unknown'); return }
-      if (!answer || typeof answer !== 'object' || code !== 0
-        || !['secured', 'verified'].includes(String(answer.status))) {
-        finish(answer?.code === 'EXECUTOR_PERSONAL_STATE_CONFLICT'
-          ? 'personal_state_conflict' : 'personal_state_native_rejected')
-        return
-      }
-      finish(undefined, answer)
-    })
-    child.stdin.end(bytes)
-  })
-
 const windowsMutation = async (): Promise<PersonalStateMutation> => {
   if (process.env.NESSIE_EXECUTOR_PACKAGED_CLI !== '1') return fail('personal_state_native_unavailable')
   const directory = packagedRuntimeDirectory()
@@ -91,26 +53,28 @@ const windowsMutation = async (): Promise<PersonalStateMutation> => {
   const helper = packagedNativeHelperPath()
   // Native context independently requires the pinned release signature and a
   // non-elevated regular-user token; SYSTEM/HOME cannot create another root.
-  const context = await runNative(helper, ['personal-state-context'])
+  const context = await runPersonalNativeState(helper, ['personal-state-context'])
   if (context.protocolVersion !== 1 || context.durability !== 'process_crash'
     || context.kernelLock !== true || context.digestCas !== true || typeof context.root !== 'string'
     || !isAbsolute(context.root)) return fail('personal_state_context_rejected')
   const root = resolve(context.root)
+  await ensureOwnerOnlyStateDirectory(root)
+  const writers = new PersonalNativeWriters(root)
   return {
     root,
     durability: 'process_crash',
     ensureDirectory: async (path) => {
-      await runNative(helper, ['personal-state-directory', scoped(root, path, true)])
+      await runPersonalNativeState(helper, ['personal-state-directory', scoped(root, path, true)], undefined, writers)
     },
     barrier: async (path) => {
-      await runNative(helper, ['personal-state-barrier', scoped(root, path, true)])
+      await runPersonalNativeState(helper, ['personal-state-barrier', scoped(root, path, true)], undefined, writers)
     },
     mutate: async (path, request) => {
       validateRequest(request)
-      await runNative(helper, [
+      await runPersonalNativeState(helper, [
         request.operation === 'replace' ? 'personal-state-replace' : 'personal-state-delete',
         scoped(root, path, false), request.expectedDigest ?? 'absent',
-      ], request.operation === 'replace' ? request.bytes : undefined)
+      ], request.operation === 'replace' ? request.bytes : undefined, writers)
     },
   }
 }
@@ -157,7 +121,18 @@ const posixMutation = async (): Promise<PersonalStateMutation> => {
       await assertOwnerOnlyStatePath(directory, 'directory')
       if (await realpath(directory) !== directory) return fail('personal_state_invalid')
       const lock = await directoryLock(directory)
-      try { await syncDirectory(directory) } finally { await lock.release() }
+      try {
+        for (const name of await readdir(directory)) {
+          if (!name.startsWith('.state-draft-')) continue
+          if (!/^\.state-draft-[a-f0-9]{64}$/u.test(name)) return fail('personal_state_invalid')
+          const orphan = join(directory, name)
+          await assertOwnerOnlyStatePath(orphan, 'file')
+          const entry = await lstat(orphan)
+          if (entry.nlink !== 1 || entry.size > MAX_BYTES) return fail('personal_state_invalid')
+          await unlink(orphan)
+        }
+        await syncDirectory(directory)
+      } finally { await lock.release() }
     },
     mutate: async (path, request) => {
       validateRequest(request)
