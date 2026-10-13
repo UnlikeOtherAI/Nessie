@@ -118,7 +118,11 @@ compares the exact receipt digest/revision. A stale unknown ACK cannot delete a
 new confirmed receipt. POSIX publication/deletion sync both file and directory;
 interrupted publication durability is retried before releasing ownership.
 Windows cloud pools require the verified native personal-state mutation consumer
-and remain unavailable without it. Portable Windows fixtures emulate file/CAS
+and its committed-namespace barrier, and remain unavailable without them.
+The barrier runs before every receipt submission, including when a prior slot
+unlink succeeded but directory sync/acknowledgement failed. Windows promises
+process-crash consistency through its native locked namespace; it does not claim
+POSIX directory fsync or power-loss persistence. Portable Windows fixtures emulate file/CAS
 semantics and prove no native ACL or durability claim.
 
 Server consumers must keep `LocalInferenceHost.resourceId` as the default
