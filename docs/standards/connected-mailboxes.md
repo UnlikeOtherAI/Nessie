@@ -542,7 +542,7 @@ continues to post immediately. No already-published record is deleted to manufac
 Crash-resumed mail runs restore those structural card/failure facts from their exact run-owned
 card and tool audit, checking the same agent, conversation and organisation before disposition.
 IMAP compose and send preserve `{folder, uidValidity, inReplyToUid}` from the actual read.
-Explicit non-INBOX UID replies require UIDVALIDITY; PEEK checks that epoch before fetching,
+Every UID reply requires UIDVALIDITY, including default and case-insensitive INBOX; PEEK checks that epoch before fetching,
 and a changed epoch or missing referenced message refuses before SMTP. A folder-local UID is
 never interpreted as an INBOX UID. The canonical Mail doorway carries the structural folder. Only the server's canonical compose tool
 persists an immutable `AgentCard.mailCompose` binding containing the entitled source/account and exact

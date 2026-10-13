@@ -148,7 +148,7 @@ export const MAILBOX_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
         cc: { items: { type: 'string' }, type: 'array' },
         connectionId: { type: 'string' },
         folder: { description: 'Exact IMAP folder for the reply UID; defaults to INBOX.', type: 'string' },
-        uidValidity: { description: 'Current folder UIDVALIDITY; required for non-INBOX UID replies.', type: 'number' },
+        uidValidity: { description: 'Current folder UIDVALIDITY; required for every UID reply, including INBOX.', type: 'number' },
         inReplyToUid: {
           description:
             'The UID of the message being replied to, so the recipient’s mail '
