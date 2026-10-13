@@ -1,9 +1,12 @@
-import type { ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { EmailConversationRecord } from '@nessie/schemas'
 
 import type { NavigationLayout } from '../../../navigation/layout'
+import { useOptionalColumnFit } from '../../../navigation/useOptionalColumnFit'
+import { getStoredJson, setStoredJson } from '../../../lib/storage'
 import { Icon } from '../../primitives/icons'
+import { ColumnEdgeResizer } from '../../shared/ColumnEdgeResizer'
 import { fullDateLabel, queueDateLabel } from '../comms/inbox-format'
 import { splitMailSender } from './mail-sender'
 
@@ -12,6 +15,15 @@ type MailboxWorkspaceProps = {
   conversationList: ReactNode
   /** The shell owns this decision; the workspace never reads breakpoints itself. */
   layout: NavigationLayout
+}
+
+const LIST_WIDTH_KEY = 'nessie.mail.listWidth'
+const MIN_LIST_WIDTH = 128
+const MIN_READER_WIDTH = 240
+
+const readListWidth = (): number | null => {
+  const value = getStoredJson(LIST_WIDTH_KEY)
+  return typeof value === 'number' && Number.isFinite(value) && value > 0 ? value : null
 }
 
 export type MailboxThreadSummary = Pick<
@@ -48,7 +60,19 @@ export const MailboxWorkspace = ({
   conversation,
   conversationList,
   layout,
-}: MailboxWorkspaceProps) => (
+}: MailboxWorkspaceProps) => {
+  const { t } = useTranslation('mailConnections')
+  const allocation = useOptionalColumnFit(0)
+  const [preferredWidth, setPreferredWidth] = useState(readListWidth)
+  const available = allocation.width ?? 0
+  const max = Math.max(MIN_LIST_WIDTH, Math.min(560, available - MIN_READER_WIDTH))
+  // A narrow allocation clamps the drawing only; the saved preference survives
+  // a phone visit, rotation or a temporarily wider navigation sidebar.
+  const width = Math.round(Math.min(max, Math.max(MIN_LIST_WIDTH,
+    preferredWidth ?? Math.min(340, available * 0.36))))
+  const resizable = layout === 'split' && available > MIN_LIST_WIDTH + MIN_READER_WIDTH
+
+  return (
   <div
     className={[
       'grid min-h-0 min-w-0 flex-1 [&>:first-child]:border-[color:var(--sep)]',
@@ -62,11 +86,29 @@ export const MailboxWorkspace = ({
     ].join(' ')}
     data-layout={layout}
     data-testid="mailbox-workspace"
+    ref={allocation.ref}
+    style={layout === 'split' && available > 0 ? { gridTemplateColumns: `${width}px minmax(0, 1fr)` } : undefined}
   >
-    {conversationList}
+    <div className="relative flex min-h-0 min-w-0 flex-col">
+      {conversationList}
+      {resizable ? (
+        <ColumnEdgeResizer
+          edge="end"
+          label={t('mail.resizeList')}
+          max={max}
+          min={MIN_LIST_WIDTH}
+          onResize={(next, commit) => {
+            setPreferredWidth(next)
+            if (commit) setStoredJson(LIST_WIDTH_KEY, next)
+          }}
+          width={width}
+        />
+      ) : null}
+    </div>
     {conversation}
   </div>
-)
+  )
+}
 
 /**
  * The listbox is one selectable mailbox thread list, not a row of lookalike

@@ -130,6 +130,11 @@ and browser verification follow [specialist team diagrams](../testing/specialist
   model of what its menu holds and a controller that says what is open, and
   the component alone decides how a row is drawn. A surface writes no sidebar
   class name and the component has no words of its own. Where a list's rows
+  scroll, the thumb appears on arrival or pointer, touch, keyboard and scroll
+  activity, then hides after 1.5 seconds idle, even while hovered. The shared
+  menu preserves its gutter and scroll memory across Windows, web and mobile
+  WebViews; fading the thumb never changes the row geometry.
+  Where a list's rows
   carry a mark, a row with nothing under it draws its mark in the chevron's
   column, centred where a sibling's chevron stands, never after an empty
   one. A row with a mark keeps its chevron at the row's end; a row without one
