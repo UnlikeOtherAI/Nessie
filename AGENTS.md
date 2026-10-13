@@ -108,6 +108,8 @@ Attachment sending across Gmail, SMTP/IMAP and hosted agent mail uses `test:emai
 Shared email Clients responder intake, SMTP admission and loop protection use
 `test:clients-email` through Turbo with `DATABASE_URL` exported; see
 [connected mailboxes](docs/standards/connected-mailboxes.md#shared-mailbox-enrollment-in-clients).
+The same gate covers Clients activity-room reach and live team-access revocation;
+its local headless doorway journey is `test:e2e:clients-activity` on `@nessie/admin`.
 
 Durable composer sends, transactional agent wakes and same-key retry follow
 [message recovery](docs/testing/message-recovery.md); run `test:context-integration`

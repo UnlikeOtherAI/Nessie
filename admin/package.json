@@ -4,6 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "test:e2e:clients-activity": "node --import tsx e2e/comms/activity.mjs",
     "test:tenant-handoff": "node scripts/run-tests.mjs unit test/tenant-session-handoff.test.ts test/tenant-navigation.test.ts test/session-startup.test.ts",
     "test:e2e:tenant-handoff": "node e2e/tenant-handoff/run.mjs",
     "test:linear-managed": "node scripts/run-tests.mjs unit test/linear-board-draft.test.ts test/managed-board-moves.test.ts test/create-menu-ticket.test.ts",
