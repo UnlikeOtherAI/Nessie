@@ -267,6 +267,7 @@ export const registerConnectedMailRoutes = (app: FastifyInstance, deps: RouteDep
       const action = await updateDraftForUser(prisma, {
         connectionId: params.accountId,
         draftActionId: params.draftId,
+        retainedAttachmentFingerprints: body.retainedAttachmentFingerprints,
         message: {
           attachments: (await loadMailSendFiles(deps, resolved.context, body.attachmentIds))
             .map((file) => ({ filename: file.filename, mimeType: file.mime, content: file.bytes })),

@@ -30,6 +30,7 @@ import { deriveMailSendOutcome } from './mail-send-outcome'
 
 import {
   emptyDraft,
+  providerDraftFiles,
   isFutureDate,
   recipients,
   reviveMailComposeDraft,
@@ -86,6 +87,7 @@ export const ConnectedMailCompose = ({
     revive: reviveMailComposeDraft,
   })
   const files = useDraftComposerAttachments(draft)
+  const restoreFiles = files.restoreStaged
   const createDraft = useConnectedMailDraft(address)
   const updateDraft = useUpdateConnectedMailDraft(address)
   const send = useConnectedMailSend(address)
@@ -197,11 +199,13 @@ export const ConnectedMailCompose = ({
       id: providerDraft.data.id,
     }
     setComposeDraft({
+      attachments: providerDraftFiles(providerDraft.data.attachments),
       bcc: providerDraft.data.bcc.join(', '), body: providerDraft.data.body,
       cc: providerDraft.data.cc.join(', '), subject: providerDraft.data.subject,
       to: providerDraft.data.to.join(', '),
     })
-  }, [activeGmailDraftId, draft.restored, providerDraft.data, setComposeDraft])
+    restoreFiles(providerDraftFiles(providerDraft.data.attachments))
+  }, [activeGmailDraftId, draft.restored, providerDraft.data, restoreFiles, setComposeDraft])
 
   const updateComposeDraft = (next: MailComposeDraft | ((current: MailComposeDraft) => MailComposeDraft)) => {
     editedProviderDraftRef.current = true
@@ -234,6 +238,8 @@ export const ConnectedMailCompose = ({
     const current = draft.draft
     const input = {
       attachmentIds: files.attachmentIds,
+      ...(address.source === 'gmail' ? { retainedAttachmentFingerprints: files.staged
+        .flatMap((file) => file.emailFileFingerprint ? [file.emailFileFingerprint] : []) } : {}),
       bcc: recipients(draft.draft.bcc), body: draft.draft.body, cc: recipients(draft.draft.cc),
       // The provider-facing reply header is its RFC Message-ID, not the
       // mailbox-local UID/Gmail message id used by this reader's route.
@@ -315,7 +321,9 @@ export const ConnectedMailCompose = ({
       }
       setSent({ ...result, id: result.id || result.actionId || gmailAction?.id || '' })
     } catch (cause) {
-      if (address.source === 'mailbox' && !(cause instanceof ApiClientError)) {
+      if (cause instanceof ApiClientError && ['ATTACHMENTS_UNAVAILABLE', 'ATTACHMENTS_TOO_LARGE'].includes(cause.code ?? '')) {
+        setError(t(cause.code === 'ATTACHMENTS_TOO_LARGE' ? 'reader.filesTooLarge' : 'reader.filesUnavailable', { ns: 'comms' }))
+      } else if (address.source === 'mailbox' && !(cause instanceof ApiClientError)) {
         setComposeDraft({ ...current, mailboxSendNeedsCheck: true, requestId })
         await draft.flush()
         setError(t('compose.unknownDelivery'))

@@ -3,13 +3,28 @@ import { MESSAGE_ATTACHMENT_LIMIT, MESSAGE_UPLOAD_MAX_BYTES } from '@nessie/sche
 import { parseInboundEmail } from '@nessie/agent-mail'
 
 import { GMAIL_API_BASE, requestJson, type FetchLike } from '../http.js'
-import { gmailMimeParts } from './mime-parts.js'
 import type { OutboundAttachment } from './mime-build.js'
 
 export type DraftAttachmentPart = {
   filename?: unknown; mimeType?: unknown
   body?: { data?: unknown; size?: unknown; attachmentId?: unknown }
   parts?: DraftAttachmentPart[]
+}
+
+/** An attached email is one file, not a second body or a second set of draft files. */
+export function* draftMimeParts(root: DraftAttachmentPart | undefined): Generator<DraftAttachmentPart> {
+  const pending = root ? [root] : []
+  const seen = new Set<DraftAttachmentPart>()
+  while (pending.length) {
+    const part = pending.pop()!
+    if (seen.has(part)) throw new Error('Gmail returned cyclic draft MIME')
+    seen.add(part)
+    yield part
+    if (typeof part.filename === 'string' && part.filename.length) continue
+    if (Array.isArray(part.parts)) {
+      for (let index = part.parts.length - 1; index >= 0; index -= 1) pending.push(part.parts[index]!)
+    }
+  }
 }
 
 export const attachmentFingerprint = (file: OutboundAttachment): string =>
@@ -23,7 +38,7 @@ export const captureDraftAttachments = async (
   draftId: string,
   root: DraftAttachmentPart | undefined,
 ): Promise<OutboundAttachment[]> => {
-  const parts = [...gmailMimeParts(root)].filter((part) => typeof part.filename === 'string' && part.filename.length > 0)
+  const parts = [...draftMimeParts(root)].filter((part) => typeof part.filename === 'string' && part.filename.length > 0)
   if (parts.length > MESSAGE_ATTACHMENT_LIMIT) throw new Error('Too many email attachments')
   if (parts.reduce((sum, part) => sum + (typeof part.body?.size === 'number' ? part.body.size : 0), 0)
     > MESSAGE_UPLOAD_MAX_BYTES) {

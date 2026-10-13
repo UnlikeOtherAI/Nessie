@@ -259,7 +259,11 @@ export const updateDraftForUser = async (
     if (!live.editable) {
       throw new GmailDraftError('DRAFT_NOT_SENDABLE', 'edit this draft in Gmail')
     }
-    update = prepareGmailDraftUpdate(input.message, live, existing.providerThreadId ?? undefined)
+    if (input.retainedAttachmentFingerprints && fingerprintOf(live) !== existing.contentFingerprint) {
+      throw new GmailDraftError('DRAFT_CHANGED')
+    }
+    update = prepareGmailDraftUpdate(input.message, live, existing.providerThreadId ?? undefined,
+      input.retainedAttachmentFingerprints)
   } catch (error) {
     // This was only a read/shape validation. No provider mutation has begun,
     // so an owned claim can safely be made editable again.

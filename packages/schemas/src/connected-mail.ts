@@ -213,6 +213,7 @@ const optionalRecipients = z.array(recipient).max(50).optional()
 /** `from` is intentionally absent: the server derives it from the account. */
 export const ConnectedMailComposeInputSchema = z.object({
   attachmentIds: EmailAttachmentIdsSchema.optional(),
+  retainedAttachmentFingerprints: z.array(z.string().min(1).max(1000)).max(10).optional(),
   to: recipients,
   cc: optionalRecipients,
   bcc: optionalRecipients,
