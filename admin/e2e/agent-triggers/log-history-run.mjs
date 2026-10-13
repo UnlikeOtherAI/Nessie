@@ -41,7 +41,7 @@ try {
         await marker(11).waitFor()
         const reads = await page.evaluate(() => window.__agentTriggersFixture.reads)
         assert.ok(reads.filter(path => /\/(history|versions|memories)\?/.test(path))
-          .every(path => [10, 25, 50, 100].includes(Number(new URL(path, location.origin).searchParams.get('limit')))),
+          .every(path => [10, 25, 50, 100].includes(Number(new URL(path, page.url()).searchParams.get('limit')))),
         `${kind}: each list fetch carries a supported bounded size`)
         if (kind === 'trigger') assert.equal(await page.getByRole('table', { name: 'Recent deliveries' }).count(), 1)
         if (kind === 'memory') {
