@@ -299,4 +299,6 @@ export const PlatformSkillsPage = lazy(() =>
   import('./pages/admin/PlatformSkillsPage').then((m) => ({ default: m.PlatformSkillsPage })),
 )
 
-export const CommsActivityPage = lazy(() => import('./pages/comms/CommsActivityPage').then((m) => ({ default: m.CommsActivityPage })))
+export const CommsActivityPage = lazy(() =>
+  import('./pages/comms/CommsActivityPage').then((m) => ({ default: m.CommsActivityPage })),
+)

@@ -27,7 +27,8 @@ export const loadCommsAccountActivity = async (
   const channel = await mapChannelRecord(prisma, room, actor.actor.actorId, { actorContext: actor })
   return {
     label: endpoint.label,
-    channel: { ...channel, clientsEndpointId: endpoint.id, viewerCanPost: false, viewerCanManage: false, viewerCanManageAgents: false,
+    channel: { ...channel, clientsEndpointId: endpoint.id, viewerCanPost: false, viewerCanManage: false,
+      viewerCanManageAgents: false,
       viewerCanConfigureAnnouncements: false, viewerIsMember: true },
     threadId: thread.id,
     agentId: thread.agentId,
