@@ -91,6 +91,7 @@ export const useCommsConversation = (id: string | undefined) => {
       const detail = CommsConversationDetailSchema.parse(await api.get(
         `/api/comms/conversations/${encodeURIComponent(id ?? '')}`,
       ))
+      void client.invalidateQueries({ queryKey: customerCommsKeys.accountAttention })
       client.setQueriesData<InfiniteData<CommsConversationListResponse>>(
         { queryKey: customerCommsKeys.conversationLists },
         (data) => withConversationUnread(data, detail.conversation.id, detail.conversation.unreadCount),
