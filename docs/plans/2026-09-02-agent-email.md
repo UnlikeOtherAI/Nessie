@@ -333,7 +333,7 @@ model AgentMailbox {                 // agent_mailboxes
   status         active | suspended          // suspended carries statusReason (remedy-naming)
   statusReason   String?
   retiredAt      DateTime?                   // set on delete; row kept read-only
-  sendPolicy     approval | auto_reply | auto   @default(approval)   // P1 ships the column, PATCH + UI; P2 unlocks the non-default values
+  sendPolicy     approval | auto_reply | auto   @default(approval)   // legacy values remain readable; every agent send requires human approval
   displayName    String?                     // From: display name; defaults to agent name
   createdByUserId, createdAt, updatedAt
 }

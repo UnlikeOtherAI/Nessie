@@ -296,8 +296,8 @@ test('the mailbox listing names every correspondent, so a reply after it asks', 
 
 test('a new conversation opened from inside one carries that one outward, so it asks', async () => {
   // A person in the operations thread asks the agent to mail somebody new.
-  // Under auto_reply they may, but Petra's correspondence is not the new
-  // recipient's to read, so a person decides whether it leaves.
+  // Petra's correspondence is not the new recipient's to read, so the human
+  // review names that disclosure even under a legacy auto_reply policy.
   const prisma = makePrisma({ sendPolicy: 'auto_reply' })
   const context = makeContext()
   await loadOwnConversation(prisma, context)
