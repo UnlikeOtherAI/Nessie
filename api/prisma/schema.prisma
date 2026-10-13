@@ -10191,10 +10191,19 @@ model EmailMessage {
   occurredAt         DateTime                   @map("occurred_at")
   createdAt          DateTime                   @default(now()) @map("created_at")
 
+  folder             String                     @default("inbox")
+  spamReason         String?                    @map("spam_reason")
+  spamPlacedAt       DateTime?                  @map("spam_placed_at")
+  spamExpiresAt      DateTime?                  @map("spam_expires_at")
+  processingVersion  Int                        @default(0) @map("processing_version")
+  deletedAt          DateTime?                  @map("deleted_at")
+  processing         EmailMessageProcessing?
+
   organization Organization      @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   mailbox      AgentMailbox      @relation(fields: [mailboxId], references: [id], onDelete: Cascade)
   conversation EmailConversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
 
+  @@index([folder, spamExpiresAt])
   @@index([conversationId, occurredAt])
   // Threading lookup (In-Reply-To / References resolution) — an index, never a
   // uniqueness claim: a forged or duplicated Message-ID must degrade to a new
@@ -13301,4 +13310,36 @@ model ToolImageAttachmentRun {
   @@id([attachmentId, runId])
   @@index([runId, toolCallId])
   @@map("tool_image_attachment_runs")
+}
+
+/// Durable projections/admission. Message folder/version is always the authority.
+model EmailMessageProcessing {
+  messageId String @id @map("message_id") @db.Uuid
+  message EmailMessage @relation(fields: [messageId], references: [id], onDelete: Cascade)
+  version Int @default(0)
+  extractedText String? @map("extracted_text")
+  extractionVersion String? @map("extraction_version")
+  sourceHash String? @map("source_hash")
+  embedding Unsupported("vector(1024)")?
+  embeddingModel String? @map("embedding_model")
+  indexState String @default("pending") @map("index_state")
+  indexAttempts Int @default(0) @map("index_attempts")
+  admissionState String @default("pending") @map("admission_state")
+  admissionAttempts Int @default(0) @map("admission_attempts")
+  admissionDecision Json? @map("admission_decision")
+  leaseToken String? @map("lease_token") @db.Uuid
+  leaseUntil DateTime? @map("lease_until")
+  nextAttemptAt DateTime @default(now()) @map("next_attempt_at")
+  lastError String? @map("last_error")
+  @@index([nextAttemptAt, leaseUntil])
+  @@map("email_message_processing")
+}
+
+/// Product-owned correspondence trust; no human identity/profile authority.
+model EmailTrustedSender {
+  mailboxId String @map("mailbox_id") @db.Uuid
+  address String
+  createdAt DateTime @default(now()) @map("created_at")
+  @@id([mailboxId, address])
+  @@map("email_trusted_senders")
 }
