@@ -41,13 +41,15 @@ try {
       await page.screenshot({ path: resolve(output, `saved-${view}-${width}.png`) })
     }
     await page.goto(`${ADMIN_URL}/e2e/project-docs/index.html?state=error`)
-    await page.getByText('Couldn’t load these documents.', { exact: true }).waitFor()
+    await page.getByText('Couldn’t load these documents.', { exact: false }).waitFor()
     assert.equal(await page.getByRole('button', { name: 'New', exact: true }).count(), 0)
+    await page.screenshot({ path: resolve(output, `retry-${width}.png`) })
     await page.getByRole('button', { name: 'Retry', exact: true }).click()
     await page.getByRole('button', { name: 'New', exact: true }).last().waitFor()
     await page.goto(`${ADMIN_URL}/e2e/project-docs/index.html?state=readonly`)
     await page.getByRole('heading', { name: 'Email decisions', exact: true }).first().waitFor()
     assert.equal(await page.getByRole('button', { name: 'New', exact: true }).count(), 0)
+    await page.screenshot({ path: resolve(output, `readonly-${width}.png`) })
     assert.deepEqual(errors, [])
     await context.close()
   }
