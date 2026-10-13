@@ -100,7 +100,7 @@ export const answerLocalInferenceDaemonRequest = async (
       stillAuthorized: () => stillAuthorized(tx), tx,
       requiresPersonalAuthority: authorization.host.role === 'chatgpt',
       authorizePersonalAttempt: () => authorizePersonalInferenceAttemptAdmission(tx, {
-        attemptId: control.data.attemptId, hostId, purpose: 'claim', config: context.config, prisma,
+        attemptId: control.data.attemptId, hostId, purpose: 'control', config: context.config, prisma,
       }),
     }))
     if (state !== 'active') context.untrack(control.data.attemptId)
