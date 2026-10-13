@@ -46,7 +46,8 @@ for (const revoked of ['setting', 'generation', 'policy_version', 'binding', 're
     if (revoked === 'binding') await f.prisma.agent.update({ where: { id: f.seed.agentId },
       data: { provider: 'openai', model: 'paid-model', localInferenceBindingId: null } })
     if (revoked === 'region') await f.prisma.scopedSetting.create({ data: { organizationId: f.seed.organizationId,
-      scope: 'team', teamId: f.teamId, key: MODEL_HOSTING_REGIONS_SETTING_KEY, value: ['eu'] } })
+      scope: 'team', teamId: f.teamId, key: MODEL_HOSTING_REGIONS_SETTING_KEY, value: ['eu'],
+      updatedByUserId: f.owner.id } })
     if (revoked === 'shared_origin') await f.prisma.channelMember.create({ data: { channelId: f.thread.channelId,
       userId: (await f.prisma.user.create({ data: { email: `${randomUUID()}@other-source-fixture.test`,
         displayName: 'Other local source fixture' } })).id } }).then(member => {
