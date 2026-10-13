@@ -22,6 +22,7 @@ export type ProviderInputSourceAdapter =
   | 'direct_prompt'
   | 'generated_utility'
   | 'global_catalogue'
+  | 'catalogue_skill'
   | 'loop_instruction'
   | 'memory'
   | 'managed_view'

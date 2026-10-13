@@ -113,6 +113,8 @@ Clients' AI Email draft form and verbatim human reply actions follow [email repl
 Shared email Clients responder intake, SMTP admission and loop protection use
 `test:clients-email` through Turbo with `DATABASE_URL` exported; see
 [connected mailboxes](docs/standards/connected-mailboxes.md#shared-mailbox-enrollment-in-clients).
+The same gate covers Clients activity-room reach and live team-access revocation;
+its local headless doorway journey is `test:e2e:clients-activity` on `@nessie/admin`.
 
 Durable composer sends, transactional agent wakes and same-key retry follow
 [message recovery](docs/testing/message-recovery.md); run `test:context-integration`
@@ -275,6 +277,7 @@ Explicit goal ownership, root technical admission and criterion-linked completio
 - Instance announcement dismissal and desktop title-bar hit targets follow [announcements](docs/announcements.md); the focused headless gate is `test:e2e:announcement-strip`.
 - Platform Skills uses the shared Documents browser/editor/history; its opt-in preview flag and headless journey follow [the platform Skills UI guide](docs/testing/platform-skills-ui.md).
 - Platform-owned skill documents, published agent reads and seed maintenance follow [platform skills](docs/standards/platform-skills.md); run `test:platform-skills` through Turbo with a dedicated `DATABASE_URL`.
+- App catalogue edits stay in the app detail's superuser dialog; exact-content checks and registry preservation follow [MCP connectors](docs/standards/mcp-connectors.md) and the focused `test:app-curation` Turbo gate.
 - Use Playwright (`mcp__plugin_playwright`, or a local Playwright script) to load `http://localhost:<admin port>/<path>` — 5455 unless this worktree set `NESSIE_ADMIN_PORT` — screenshot the affected page, and confirm the feature renders correctly.
 - Always run Playwright headless unless the user explicitly requests otherwise.
 - Clients creation and spreadsheet-import verification follow [the client import evaluation](docs/testing/client-import-e2e.md), using this worktree's ports and a dedicated migrated database for API tests.

@@ -1,6 +1,7 @@
 import type { PrismaClient } from '@prisma/client'
 import { canReadDashboardConversation } from '@nessie/dashboard'
 import { channelInTeamWhere } from '@nessie/db'
+import { resolveCommsActivityRoomAccess } from '@nessie/runtime'
 import {
   parseChannelId,
   parseUserId,
@@ -41,8 +42,9 @@ import {
  * for an organisation admin too (docs/standards/team-model.md → "The team is
  * the data boundary").
  *
- * Every arm below is gated on a STANDARD, non-system, non-group-DM channel
- * before any of this applies. A direct message and a system surface answer
+ * Clients activity and dashboard conversations inherit their owning resource's
+ * live audience. Every ordinary-directory arm is gated on a STANDARD,
+ * non-system, non-group-DM channel. A direct message and other system surfaces answer
  * `null` to everybody outside them, whatever their organisation role, so
  * neither can surface in a directory, a search result or a lock affordance.
  */
@@ -150,6 +152,12 @@ export const readChannelRoster = async (
   if (!channel || channel.deletedAt || channel.organizationId !== viewer.organizationId) {
     return null
   }
+  if (channel.systemChannelType === 'client_channel') {
+    const access = await resolveCommsActivityRoomAccess(prisma, {
+      ...viewer, channelId, uoaIdentity: viewer.actorContext?.actionContext.uoaIdentity,
+    })
+    return access ? await materialiseRoster(prisma, viewer.organizationId, channel.members) : null
+  }
   const viewerIsMember = channel.members.some((member) => member.userId === viewer.userId)
   if (channel.dashboardId && !(await canReadDashboardConversation(prisma, {
     ...viewer, dashboardId: channel.dashboardId,
@@ -191,6 +199,18 @@ export const readChannelForViewer = async (
     }))) return null
     return { access: 'full', channel: await mapChannelRecord(prisma, channel, viewer.userId, viewer),
       viewerIsMember: true }
+  }
+
+  if (channel.systemChannelType === 'client_channel') {
+    const access = await resolveCommsActivityRoomAccess(prisma, {
+      ...viewer, channelId, uoaIdentity: viewer.actorContext?.actionContext.uoaIdentity,
+    })
+    if (!access) return null
+    const record = await mapChannelRecord(prisma, channel, viewer.userId, viewer)
+    // Participation is inherited from Clients, like a dashboard conversation;
+    // no local channel membership is created and there is nothing to join.
+    return { access: 'full', viewerIsMember: true,
+      channel: { ...record, viewerIsMember: true, viewerCanPost: access.canPost } }
   }
 
   const viewerIsMember = channel.members.some((member) => member.userId === viewer.userId)
