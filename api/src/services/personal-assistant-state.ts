@@ -8,7 +8,7 @@ import { PersonalAssistantStateResponseSchema } from '../contracts/agents.js'
 import { ThreadRecordSchema } from '../contracts/messaging.js'
 import { buildPersonalAssistantConfigSummary } from '../lib/personal-assistant-config-summary.js'
 
-const isPersonalAssistantChannelType = (
+export const isPersonalAssistantChannelType = (
   value: string | null | undefined,
 ): value is 'personal_assistant' => value === 'personal_assistant'
 
