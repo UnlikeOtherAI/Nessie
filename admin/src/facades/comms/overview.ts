@@ -132,7 +132,7 @@ export const useCommsOverviewLifecycle = (teamId: string, enabled = true) => {
   const api = useApiClient()
   const identity = useCrmIdentity()
   return useQuery<CommsOverviewLifecycle>({
-    queryKey: [...customerCommsKeys.overviewLifecycle(teamId), identity],
+    queryKey: customerCommsKeys.overviewLifecycle(teamId, identity),
     enabled,
     placeholderData: undefined,
     queryFn: async () => CommsOverviewLifecycleSchema.parse(await api.get(
