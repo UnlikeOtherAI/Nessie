@@ -1,3 +1,4 @@
+import { verifyInferenceTestState } from './local-inference-security.ts'
 import { LocalInferenceCoordinator } from '../../src/local-inference-coordinator.ts'
 
 const hold = async () => {
@@ -6,6 +7,6 @@ const hold = async () => {
 }
 await LocalInferenceCoordinator.open({
   directory: process.argv[2],
-  security: process.platform === 'win32' ? { helper: async () => undefined } : {},
+  security: process.platform === 'win32' ? { helper: verifyInferenceTestState } : {},
   lock: process.argv[3] === 'before' ? { beforePublish: hold } : { afterRecoveryPublish: hold },
 })

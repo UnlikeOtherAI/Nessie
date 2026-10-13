@@ -8,7 +8,7 @@ import type { LocalInferenceResourceControl, LocalInferenceTermination } from '@
 import { ExecutorInferenceSourceSchema, LocalInferenceTerminationSchema } from '@nessie/schemas'
 import { sameChatgptSource, type ChatgptInferenceSource } from './chatgpt-auth-provider.js'
 import {
-  acquireOwnerStateLock, createAdmissionProcessInspector,
+  acquireOwnerStateLock, acquirePhysicalInferenceStateLock, createAdmissionProcessInspector,
   type AdmissionProcessInspector, type PersonalAdmissionLockOptions,
 } from './personal-admission-lock.js'
 import {
@@ -477,9 +477,11 @@ export class LocalInferenceCoordinator {
     for (let attempt = 0; attempt < 100; attempt++) {
       let lease
       try {
-        lease = await acquireOwnerStateLock(this.directory, 'mutation.lock', {
+        const options = {
           ...this.lockOptions, security: this.security, processes: this.processes,
-        })
+        }
+        lease = await (this.inferenceSource ? acquireOwnerStateLock(this.directory, 'mutation.lock', options)
+          : acquirePhysicalInferenceStateLock(this.directory, options))
       } catch (error) {
         if ((error as { code?: string }).code !== 'personal_inference_admission_busy') throw error
         await delay(10)

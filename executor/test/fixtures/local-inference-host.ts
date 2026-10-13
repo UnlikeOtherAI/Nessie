@@ -1,3 +1,4 @@
+import { verifyInferenceTestState } from './local-inference-security.js'
 import { generateKeyPairSync } from 'node:crypto'
 import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
@@ -22,7 +23,7 @@ export const ADMISSION = { admissionId: '77777777-7777-4777-8777-777777777777', 
 export const coordinatorFixture = async (t: import('node:test').TestContext) => {
   const directory = await mkdtemp(join(tmpdir(), 'nessie-host-coordinator-'))
   t.after(async () => { await rm(directory, { recursive: true, force: true }) })
-  return LocalInferenceCoordinator.open({ directory, security: process.platform === 'win32' ? { helper: async () => undefined } : {} })
+  return LocalInferenceCoordinator.open({ directory, security: process.platform === 'win32' ? { helper: verifyInferenceTestState } : {} })
 }
 
 export const machineKeys = (): { privateKey: string; publicKey: string } => {
