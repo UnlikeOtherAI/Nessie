@@ -152,11 +152,13 @@ Folder policy, private/team account admission and compose cancellation have a
 focused server gate: `DATABASE_URL=… pnpm exec turbo run test:mail-product
 --filter=@nessie/api --filter=@nessie/team-admin --concurrency=1`. The API gate
 uses a migrated exclusive database and checks that Cancel writes no response
-message or run. Provider protocol suites cover additive IMAP Seen and Gmail
+message or run, Send dispatches the exact human form once, identical retries
+reuse the durable action, changed retries fail and revoked accounts cannot send. Provider protocol suites cover additive IMAP Seen and Gmail
 UNREAD removal; ordinary agent read paths remain PEEK/GET.
 
 Run `@nessie/admin test:e2e:mail-sync-settings`, `test:e2e:connected-mail` and
 `test:e2e:email-addresses` locally and headless. The account journey checks
 folder-action defaults and persistence at 1280 and 390 pixels. The compose
-journey renders the same canonical mail form and verifies Cancel closes it
-without posting a message or creating a continuation.
+journey renders the same canonical mail form, verifies one explicit Send
+preserves the edited message without a second approval, and checks Cancel closes
+it without posting a message or creating a continuation.

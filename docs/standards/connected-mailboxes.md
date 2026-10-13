@@ -265,8 +265,8 @@ the named monitor's unresolved authorization failure.
   repeats live viewer
   authorization before it opens. Search/read and Gmail-draft tools return the
   same canonical review references. `mailbox_compose` uses the universal
-  AgentCard form: **Send** is
-  a user response, never send authority, while **Edit** claims and preserves
+  AgentCard form: **Send** is explicit human authority for the exact submitted
+  email through the current owner/team send service, while **Edit** claims and preserves
   the current non-secret draft fields without requiring an incomplete draft to
   pass send validation. It opens the canonical `/mail` composer through the
   shared router. Its opaque
@@ -274,8 +274,8 @@ the named monitor's unresolved authorization failure.
   account is authorized again before it renders. A Gmail draft doorway also
   renders its owner-authorized live preview in chat with direct **Send** and
   **Edit** actions; Send uses the same human Gmail draft route, while Edit
-  opens that same composer. The later agent send still crosses the existing
-  approval gate.
+  opens that same composer. Ordinary model send tools continue to cross their
+  existing approval gates.
 - **Complete Gmail reads and external side effects are replay-safe.**
   Agent message/thread/draft reads impose no cumulative HTTP/body-byte or MIME
   count/depth allowance. Iterative MIME traversal reads complete valid messages;
@@ -519,7 +519,8 @@ Opening a conversation in Mail explicitly posts its displayed message IDs to
 only their `UNREAD` labels (requiring the already granted `gmail.modify`
 capability); IMAP adds `\Seen` only after live thread membership, UIDVALIDITY and
 current mailbox entitlement checks. Messages arriving after the displayed
-selection remain unread. Failed writes restore the list and refetch provider
+selection remain unread. Explicitly opening a conversation preview marks its
+displayed selection too; automatic preview offers and background reads remain PEEK. Failed writes restore the list and refetch provider
 truth; unread-only views optimistically remove the opened row.
 
 The canonical compose tool posts the existing AgentCard form directly. A mail
