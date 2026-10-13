@@ -1178,7 +1178,7 @@
     "provider_rejected": "The model provider{{providerDetail}} rejected this request for the configured model{{modelDetail}}. Ask a team owner or admin to check the model configuration.",
     "image_rejected": "The model provider{{providerDetail}} rejected the images in this request for the configured model{{modelDetail}}. Ask a team owner or admin to check the model configuration.",
     "timeout": "The model provider is temporarily unavailable. Please try again shortly.",
-    "credits_exhausted": "Your team has no AI credits remaining. Ask a billing manager to add credits or update billing in Credits and billing (/admin/billing), then try again.",
+    "credits_exhausted": "Your organisation has run out of credits. Please top up so we can continue responding.",
     "root_allowance_exhausted": "This task's execution allowance is exhausted. I stopped before finishing; retrying will not increase the allowance.",
     "root_input_allowance": "The next request cannot fit within this task's remaining token allowance. I stopped before finishing. Retrying will not increase the allowance.",
     "local_inference": "The local model on your computer could not answer this request. Try again; if it keeps happening, open that computer under Computers and check the AI that runs on it.",

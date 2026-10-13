@@ -8,6 +8,7 @@ export const ProductAccessSchema = z.object({
   historyWindowDays: z.literal(14).nullable(),
   membership: z.enum(['admitted', 'waiting', 'unavailable']),
   uploads: z.enum(['allowed', 'restricted', 'unavailable']),
+  canReadCommercialNotices: z.boolean(),
   storageCapacityBytes: decimalBytes.nullable(),
   storageUsedBytes: decimalBytes.nullable(),
   storageExpansionSetupRequired: z.boolean(),

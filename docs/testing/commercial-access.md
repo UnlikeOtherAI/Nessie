@@ -126,6 +126,37 @@ At `820266473`, the changed admin/API/worker Turbo typecheck passed 40 tasks;
 the worker build passed 33 tasks. These compiler results precede the later
 derived-recall changes, which require another affected check.
 
+## Administrator notice boundary
+
+The recovery worker's persisted `commercialNotice` is a versioned notification
+receipt, not a commercial authorization record. A strict shared schema binds
+its category, stage, deadline and fixed `/admin/billing` doorway. Alert and PA
+reads recheck the current UOA organisation owner/admin role; past delivery and
+team-admin status alone grant nothing. The bell's list/count/read predicate
+withholds that envelope when current authority cannot prove the role, while
+ordinary credit attention and funding-request rows remain available. The PA
+mapper removes content and metadata under the same condition.
+The member-safe product receipt also carries the functional
+`canReadCommercialNotices` decision, so already cached notice rows expire with
+the receipt and are hidden after demotion or an unavailable refresh.
+
+The shared alert and message renderer localizes the typed receipt in all seven
+supported locales. A delayed phone final warning promises at least 24 hours
+after acceptance and names the earliest release time, rather than claiming
+that all safety checks will permit release at that time. Paid inference's typed
+exhaustion notice uses the required organisation-level wording; top-up remains
+on the existing manager-authorized billing surface. No optional checkout result
+changes company standing in these consumers.
+
+Run the learned-source worker fixture through the same focused Turbo task:
+
+```sh
+pnpm exec turbo run test:commercial-access --filter=@nessie/runtime --filter=@nessie/worker --concurrency=2
+```
+
+These latest notice and recall cases require the updated database gate and
+rendered proof; implementation alone is not recorded as a passing evaluation.
+
 Run focused server checks through Turbo, with `DATABASE_URL` exported:
 
 ```sh

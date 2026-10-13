@@ -376,7 +376,7 @@
     "expired": "Platnost vypršela"
   },
   "recovery": {
-    "creditsExhausted": "Na další odpověď není dost kreditů.",
+    "creditsExhausted": "Vaší organizaci došly kredity. Doplňte je prosím, abychom mohli dál odpovídat.",
     "manage": "Spravovat kredity",
     "viewUsage": "Zobrazit kredity",
     "member": "Kredity může doplnit správce fakturace.",
@@ -424,5 +424,20 @@
     "storageMeasured": "Obsah databáze změřen {{date}}",
     "storageCapacity": "Úložiště",
     "storageSetup": "Nastavit další úložiště"
+  },
+  "commercial": {
+    "category": {
+      "seat": "týmová místa",
+      "storage": "úložiště",
+      "phone": "telefonní číslo",
+      "addon": "doplněk"
+    },
+    "initial": "Platba za {{category}} vyžaduje pozornost. Vyřešte ji před {{deadline}}, aby zůstal zachován přístup.",
+    "reminder": "Platba za {{category}} stále vyžaduje pozornost. Vyřešte ji před {{deadline}}.",
+    "final_warning": "Platbu za {{category}} je potřeba vyřešit před {{deadline}}.",
+    "phoneFinal": "Vyřešte prosím platbu za telefonní číslo. Číslo nebude uvolněno před {{deadline}} a od tohoto upozornění máte nejméně 24 hodin.",
+    "restricted": "Platba za {{category}} stále není vyřešena. Otevřete fakturaci a obnovte přístup.",
+    "resolved": "Platba za {{category}} je potvrzena a přístup byl obnoven.",
+    "openBilling": "Otevřít fakturaci"
   }
 }

@@ -375,7 +375,7 @@
     "expired": "Expired"
   },
   "recovery": {
-    "creditsExhausted": "There aren’t enough credits for the next reply.",
+    "creditsExhausted": "Your organisation has run out of credits. Please top up so we can continue responding.",
     "manage": "Manage credits",
     "viewUsage": "View credits",
     "member": "A billing manager can add credits.",
@@ -423,5 +423,20 @@
     "storageMeasured": "Database content measured {{date}}",
     "storageCapacity": "Storage",
     "storageSetup": "Set up more storage"
+  },
+  "commercial": {
+    "category": {
+      "seat": "seat subscription",
+      "storage": "storage",
+      "phone": "phone number",
+      "addon": "add-on"
+    },
+    "initial": "The {{category}} payment needs attention. Please resolve it before {{deadline}} to keep access.",
+    "reminder": "The {{category}} payment still needs attention. Please resolve it before {{deadline}}.",
+    "final_warning": "The {{category}} payment needs attention before {{deadline}}.",
+    "phoneFinal": "Please resolve the phone number payment. The number will not be released before {{deadline}}, and you have at least 24 hours after this warning.",
+    "restricted": "The {{category}} payment remains unresolved. Open billing to restore access.",
+    "resolved": "The {{category}} payment is confirmed and access has been restored.",
+    "openBilling": "Open billing"
   }
 }

@@ -10,7 +10,9 @@ import {
   type PaginationMeta,
   ClientsAttentionSummarySchema,
   SmsApplicationDecisionSummarySchema,
+  readCommercialNotice,
 } from '@nessie/schemas'
+import { commercialNoticeMetadataWhere } from '@nessie/runtime'
 import { z } from 'zod'
 
 import {
@@ -184,7 +186,8 @@ const mapAlertRecord = (
     ? { deepCrmTeamName: alert.productTeamEnablement?.team.name ?? null }
     : {}),
   ...(alert.kind === 'billing_attention' || alert.kind === 'billing_funding_request'
-    ? { billingTeamId: alert.billingTeamId, billingAttention: billingAttentionKind(alert) }
+    ? { billingTeamId: alert.billingTeamId, billingAttention: billingAttentionKind(alert),
+        commercialNotice: readCommercialNotice(alert.metadata) }
     : {}),
   ...(alert.kind === 'agent_store' ? { agentStore: agentStoreSummary(alert) } : {}),
   // Which application, country and decision, as written when the decision was recorded.
@@ -205,10 +208,12 @@ const mapAlertRecord = (
 
 const unreadCount = (
   prisma: PrismaClient,
-  input: { organizationId: string; teamId: string; userId: string; currentTeamIds?: string[] },
+  input: { organizationId: string; teamId: string; userId: string; currentTeamIds?: string[];
+    canReadCommercialNotices?: boolean },
 ): Promise<number> =>
   prisma.userAlert.count({ where: { AND: [visibleUserAlertWhere(input),
-    announcementVisibilityWhere(input.currentTeamIds), { readAt: null }],
+    announcementVisibilityWhere(input.currentTeamIds), commercialNoticeMetadataWhere(input.canReadCommercialNotices),
+    { readAt: null }],
   } })
 
 // An announcement is the team's whose room it is in: a shared room's team is
@@ -229,6 +234,7 @@ export const listUserAlerts = async (
     direction?: PaginationDirection
     limit?: number
     unreadOnly?: boolean
+    canReadCommercialNotices?: boolean
     currentTeamIds?: string[]
     personNames?: (ids: readonly string[]) => Promise<ReadonlyMap<string, string>>
     /** The reader's selected team (`visibleUserAlertWhere`): the bell is that team's. */
@@ -248,6 +254,7 @@ export const listUserAlerts = async (
   const conditions: Prisma.UserAlertWhereInput[] = [
     visibleUserAlertWhere(input),
     announcementVisibilityWhere(input.currentTeamIds),
+    commercialNoticeMetadataWhere(input.canReadCommercialNotices),
     ...(input.unreadOnly ? [{ readAt: null }] : []),
   ]
 
@@ -324,7 +331,8 @@ const finalizeAttentionSummary = (
 
 export const getAttentionSummary = async (
   prisma: PrismaClient,
-  input: { organizationId: string; teamId: string; userId: string; currentTeamIds?: string[] },
+  input: { organizationId: string; teamId: string; userId: string; currentTeamIds?: string[];
+    canReadCommercialNotices?: boolean },
 ): Promise<{
   assignedWork: AttentionSummarySection
   knowledge: AttentionSummarySection
@@ -374,6 +382,7 @@ export const markUserAlertsRead = async (
     currentTeamIds?: string[]
     /** The reader's selected team (`visibleUserAlertWhere`): the bell is that team's. */
     teamId: string
+    canReadCommercialNotices?: boolean
   },
 ): Promise<MarkUserAlertsReadResult> => {
   const surfaceWhere: Prisma.UserAlertWhereInput | null = input.surface
@@ -386,6 +395,7 @@ export const markUserAlertsRead = async (
     AND: [
       visibleUserAlertWhere(input),
       announcementVisibilityWhere(input.currentTeamIds),
+      commercialNoticeMetadataWhere(input.canReadCommercialNotices),
       { readAt: null },
       ...(surfaceWhere ? [surfaceWhere] : input.all ? [] : [{ id: { in: input.ids ?? [] } }]),
     ],

@@ -375,7 +375,7 @@
     "expired": "Expirée"
   },
   "recovery": {
-    "creditsExhausted": "Il n’y a pas assez de crédits pour la prochaine réponse.",
+    "creditsExhausted": "Votre organisation n’a plus de crédits. Veuillez en ajouter pour que nous puissions continuer à répondre.",
     "manage": "Gérer les crédits",
     "viewUsage": "Voir les crédits",
     "member": "Un responsable de la facturation peut ajouter des crédits.",
@@ -423,5 +423,20 @@
     "storageMeasured": "Contenu de la base de données mesuré le {{date}}",
     "storageCapacity": "Stockage",
     "storageSetup": "Configurer plus de stockage"
+  },
+  "commercial": {
+    "category": {
+      "seat": "les places de l’équipe",
+      "storage": "le stockage",
+      "phone": "le numéro de téléphone",
+      "addon": "le complément"
+    },
+    "initial": "Le paiement pour {{category}} demande votre attention. Réglez-le avant {{deadline}} pour conserver l’accès.",
+    "reminder": "Le paiement pour {{category}} est toujours en attente. Réglez-le avant {{deadline}}.",
+    "final_warning": "Le paiement pour {{category}} doit être réglé avant {{deadline}}.",
+    "phoneFinal": "Veuillez régler le paiement du numéro de téléphone. Le numéro ne sera pas libéré avant {{deadline}} et vous disposez d’au moins 24 heures après cet avertissement.",
+    "restricted": "Le paiement pour {{category}} reste en attente. Ouvrez la facturation pour rétablir l’accès.",
+    "resolved": "Le paiement pour {{category}} est confirmé et l’accès a été rétabli.",
+    "openBilling": "Ouvrir la facturation"
   }
 }

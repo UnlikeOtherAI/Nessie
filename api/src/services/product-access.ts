@@ -10,6 +10,7 @@ export const readProductAccess = async (
   const unknown: ProductAccess = {
     availability: 'unavailable', validUntil: null,
     historyWindowDays: 14, membership: 'unavailable', uploads: 'unavailable',
+    canReadCommercialNotices: false,
     storageCapacityBytes: null, storageUsedBytes: null, databaseMeasuredAt: null,
     storageExpansionSetupRequired: false,
   }
@@ -29,6 +30,7 @@ export const readProductAccess = async (
       availability: 'available', validUntil: entitlement.valid_until, historyWindowDays: entitlement.history_window_days,
       membership: entitlement.seats.admitted ? 'admitted' : 'waiting',
       uploads: entitlement.storage.can_upload ? 'allowed' : 'restricted',
+      canReadCommercialNotices: entitlement.viewer === 'manager',
       storageCapacityBytes: entitlement.storage.capacity_bytes,
       storageExpansionSetupRequired: entitlement.storage.expansion_setup_required,
       storageUsedBytes: companyStorageMeasured(usage) ? (usage.blobBytes + usage.databaseBytes).toString() : null,

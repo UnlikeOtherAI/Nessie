@@ -5,6 +5,7 @@ import {
   resolveCompanyHistoryPolicy,
   resolveThreadHistoryPolicy,
   assertCompanyHistoryReadable,
+  canReadCommercialNotices,
   canUserReadDisclosureBasis,
   partitionByDisclosure,
   resolveDisclosureViewer,
@@ -18,6 +19,7 @@ import {
   parseThreadId,
   parseUserId,
   TicketWorkThreadEventSchema,
+  hasCommercialNoticeMetadata,
   type UoaSessionIdentity,
 } from '@nessie/schemas'
 import { loadUnreadReplyCounts, messageInclude, type MessageWithReactions } from '@nessie/team-admin'
@@ -213,6 +215,9 @@ export const mapMessageRecordWithAttachments = async (
   assertCompanyHistoryReadable(history, message.createdAt)
   const counts = await loadAttachmentCounts(prisma, [message.id])
   const count = counts.get(message.id) ?? 0
+  if (hasCommercialNoticeMetadata(message.metadata) && (!viewer || !await canReadCommercialNotices(prisma, {
+    organizationId: viewer.organizationId, userId: viewer.userId, uoaIdentity: viewer.uoaIdentity,
+  }))) return mapThreadMessageRecord(message, 0, true, false, false)
   if (!viewer || message.basisScopes.length === 0) {
     return mapThreadMessageRecord(message, count)
   }
@@ -458,6 +463,13 @@ export const listThreadMessages = async (
     })
     : new Map<string, Set<string>>()
   const withheldIds = new Set<string>()
+  const mayReadCommercialNotices = page.some(row => hasCommercialNoticeMetadata(row.metadata))
+    && options.organizationId && options.viewerUserId
+    ? await canReadCommercialNotices(prisma, { organizationId: options.organizationId,
+      userId: options.viewerUserId, uoaIdentity: options.uoaIdentity }) : false
+  if (!mayReadCommercialNotices) {
+    for (const row of page) if (hasCommercialNoticeMetadata(row.metadata)) withheldIds.add(row.id)
+  }
   // Everything the predicate admitted without consulting grants is read on the
   // caller's own entitlement, so it stays shareable.
   const grantOnlyIds = new Set<string>()

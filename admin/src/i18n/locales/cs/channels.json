@@ -1180,7 +1180,7 @@
     "provider_rejected": "Poskytovatel modelu{{providerDetail}} odmítl tento požadavek pro nastavený model{{modelDetail}}. Požádejte vlastníka nebo správce týmu, aby zkontroloval nastavení modelu.",
     "image_rejected": "Poskytovatel modelu{{providerDetail}} odmítl obrázky v tomto požadavku pro nastavený model{{modelDetail}}. Požádejte vlastníka nebo správce týmu, aby zkontroloval nastavení modelu.",
     "timeout": "Poskytovatel modelu je dočasně nedostupný. Zkuste to prosím za chvíli.",
-    "credits_exhausted": "Vašemu týmu nezbývají žádné kredity AI. Požádejte správce fakturace, aby přidal kredity nebo upravil fakturaci v sekci Kredity a fakturace (/admin/billing), a zkuste to znovu.",
+    "credits_exhausted": "Vaší organizaci došly kredity. Doplňte je prosím, abychom mohli dál odpovídat.",
     "root_allowance_exhausted": "Přidělené prostředky pro tento úkol jsou vyčerpané. Práci jsem zastavil před dokončením; opakování tento příděl nezvýší.",
     "root_input_allowance": "Další požadavek se nevejde do zbývajícího počtu tokenů pro tento úkol. Práci jsem zastavil před dokončením. Opakování tento příděl nezvýší.",
     "local_inference": "Místní model na vašem počítači nemohl odpovědět na tento požadavek. Zkuste to znovu. Pokud se problém opakuje, otevřete tento počítač v sekci Počítače a zkontrolujte AI, která na něm běží.",

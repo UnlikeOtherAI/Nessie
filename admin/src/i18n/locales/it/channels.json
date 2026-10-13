@@ -1178,7 +1178,7 @@
     "provider_rejected": "Il fornitore del modello{{providerDetail}} ha rifiutato questa richiesta per il modello configurato{{modelDetail}}. Chiedi a un proprietario o amministratore del team di controllare la configurazione del modello.",
     "image_rejected": "Il fornitore del modello{{providerDetail}} ha rifiutato le immagini di questa richiesta per il modello configurato{{modelDetail}}. Chiedi a un proprietario o amministratore del team di controllare la configurazione del modello.",
     "timeout": "Il fornitore del modello è temporaneamente indisponibile. Riprova tra poco.",
-    "credits_exhausted": "Il team ha esaurito i crediti per l’IA. Chiedi a un responsabile della fatturazione di aggiungere crediti o aggiornare la fatturazione in Crediti e fatturazione (/admin/billing), poi riprova.",
+    "credits_exhausted": "La vostra organizzazione ha esaurito i crediti. Ricaricateli per consentirci di continuare a rispondere.",
     "root_allowance_exhausted": "La quota di esecuzione di questa attività è esaurita. Mi sono fermato prima di completarla; riprovare non aumenterà la quota.",
     "root_input_allowance": "La prossima richiesta supera la quota di token rimasta per questa attività. Mi sono fermato prima di completarla. Riprovare non aumenterà la quota.",
     "local_inference": "Il modello locale sul computer non ha potuto rispondere a questa richiesta. Riprova. Se il problema persiste, apri questo computer nella sezione Computer e controlla l’IA in esecuzione.",

@@ -14,6 +14,7 @@
     }
   },
   "scripts": {
+    "test:commercial-access": "node --test --test-concurrency=1 --import tsx src/run/execute/learned-history.test.ts",
     "test:thought-steering": "node --test --test-concurrency=1 --import tsx src/run/execute/run-arrivals.test.ts src/run/execute/run-steering.test.ts test/db/run-conversation-arrivals.test.ts test/db/run-steering-thought.test.ts test/db/steering-input-cleanup.test.ts",
     "test:system-tool-feedback-pipeline": "node --test --test-concurrency=1 --import tsx test/db/generic-worker-pipeline.test.ts",
     "test:system-tool-feedback": "node --test --test-concurrency=1 --import tsx test/system-tool-feedback.test.ts src/run/capability-worker.test.ts src/run/execute/inline-workers.test.ts src/run/tool-catalog-adapter.test.ts src/run/execute/product-awareness.test.ts src/run/execute/social-comment-run-setup.test.ts test/clients-reply-toolset.test.ts src/run/execute/internal-event-run-setup.test.ts src/run/execute/prompt.test.ts src/run/history-lookup.test.ts src/run/delegate.test.ts",

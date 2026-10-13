@@ -1178,7 +1178,7 @@
     "provider_rejected": "El proveedor del modelo{{providerDetail}} ha rechazado esta solicitud para el modelo configurado{{modelDetail}}. Pide a un propietario o administrador del equipo que compruebe la configuración del modelo.",
     "image_rejected": "El proveedor del modelo{{providerDetail}} ha rechazado las imágenes de esta solicitud para el modelo configurado{{modelDetail}}. Pide a un propietario o administrador del equipo que compruebe la configuración del modelo.",
     "timeout": "El proveedor del modelo no está disponible temporalmente. Vuelve a intentarlo en unos instantes.",
-    "credits_exhausted": "Tu equipo no tiene créditos de IA disponibles. Pide a un responsable de facturación que añada créditos o actualice la facturación en Créditos y facturación (/admin/billing), e inténtalo de nuevo.",
+    "credits_exhausted": "Su organización se ha quedado sin créditos. Recárguelos para que podamos seguir respondiendo.",
     "root_allowance_exhausted": "Se ha agotado la cuota de ejecución de esta tarea. Me he detenido antes de terminar; volver a intentarlo no aumentará la cuota.",
     "root_input_allowance": "La próxima solicitud supera la cuota de tokens restante para esta tarea. Me he detenido antes de terminar. Volver a intentarlo no aumentará la cuota.",
     "local_inference": "El modelo local de tu ordenador no ha podido responder a esta solicitud. Inténtalo de nuevo. Si el problema persiste, abre este ordenador en Ordenadores y comprueba la IA que se ejecuta en él.",

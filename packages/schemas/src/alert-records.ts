@@ -2,6 +2,7 @@ import { z } from 'zod'
 
 import { CommsEndpointProviderSchema } from './customer-comms.js'
 import { TimestampSchema } from './schema-primitives.js'
+import { CommercialNoticeSchema } from './commercial-notice.js'
 
 /**
  * Persistent recipient-private attention. Every kind is revalidated against
@@ -221,6 +222,7 @@ export const UserAlertRecordSchema = z.object({
   deepCrmTeamName: z.string().nullable().optional(),
   billingTeamId: z.string().uuid().nullable().optional(),
   billingAttention: BillingAttentionKindSchema.nullable().optional(),
+  commercialNotice: CommercialNoticeSchema.nullable().optional(),
   // Present only on an `agent_store` row; optional so the previous build's
   // rows still parse.
   agentStore: AgentStoreAlertSummarySchema.nullable().optional(),

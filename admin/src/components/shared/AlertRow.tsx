@@ -3,6 +3,7 @@ import { teamInvitationLabel } from '../../lib/team-invitation-label'
 import { useTranslation } from 'react-i18next'
 import { formatRelativeTime } from '../../i18n/formatters'
 import { smsCountryName } from '../../facades/sms/display'
+import { commercialNoticeText } from '../../i18n/commercial-notice'
 
 // Shared inner content of one alert row (unread dot, mention text, relative
 // timestamp). The wrapping container differs per surface: the top-bar bell
@@ -30,6 +31,7 @@ const describeAlert = (
       : translate('alertRow.smsApplicationDecision.unknown')
   }
   if (alert.kind === 'billing_attention') {
+    if (alert.commercialNotice) return commercialNoticeText(alert.commercialNotice, translate, locale ?? 'en-GB')
     return translate(`alertRow.billingAttention.${alert.billingAttention ?? 'unknown'}`)
   }
   if (alert.kind === 'billing_funding_request') {
@@ -179,7 +181,7 @@ export const AlertRow = ({
   onAcceptInvitation,
   onOpen,
 }: AlertRowProps) => {
-  const { t, i18n } = useTranslation('inbox')
+  const { t, i18n } = useTranslation(['inbox', 'billing'])
   const unread = alert.readAt === null
   const invite = alert.kind === 'team_invitation' ? alert.metadata : null
   const description = describeAlert(alert, t, i18n.resolvedLanguage ?? i18n.language)

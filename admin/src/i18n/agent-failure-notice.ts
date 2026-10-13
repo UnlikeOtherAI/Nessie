@@ -1,10 +1,18 @@
-import { readAgentMessageNoticeForMessage, type AgentRunNotice } from '@nessie/schemas'
+import {
+  isPersonAuthoredMessageMetadata, readCommercialNotice, readAgentMessageNoticeForMessage, type AgentRunNotice,
+} from '@nessie/schemas'
 import i18n from './i18n'
+import { commercialNoticeText } from './commercial-notice'
 
 /** Authored/model text is data; only a structural server notice is translated. */
 export const agentMessageDisplayText = (message: {
   content: string; metadata?: unknown; role?: string;
 }): string => {
+  const commercial = (message.role ?? 'assistant') === 'assistant'
+    && !isPersonAuthoredMessageMetadata(message.metadata) ? readCommercialNotice(message.metadata) : null
+  if (commercial) return `${commercialNoticeText(commercial, i18n.t.bind(i18n),
+    i18n.resolvedLanguage ?? i18n.language)}\n\n[${i18n.t('commercial.openBilling', { ns: 'billing' })}]`
+    + `(${commercial.recoveryPath})`
   const notice = readAgentMessageNoticeForMessage({ ...message, role: message.role ?? 'assistant' })
   if (notice && 'version' in notice) {
     const text = runNoticeText(notice)

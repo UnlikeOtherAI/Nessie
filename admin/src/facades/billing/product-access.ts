@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { useEffect, useState } from 'react'
-import { ProductAccessSchema, type ProductAccess } from '@nessie/schemas'
+import { hasCommercialNoticeMetadata, ProductAccessSchema, type ProductAccess } from '@nessie/schemas'
 import { useOptionalAuthSession } from '../../providers/AuthSessionProvider'
 import { useApiClient } from '../../providers/ApiClientProvider'
 
@@ -31,6 +31,7 @@ export const useProductAccess = () => {
   return { ...query, data: data && (expired || (query.isError && data.availability !== 'local')) ? {
     ...data, availability: 'unavailable' as const, validUntil: null, historyWindowDays: 14 as const,
     membership: 'unavailable' as const, uploads: 'unavailable' as const,
+    canReadCommercialNotices: false,
     storageCapacityBytes: null, storageUsedBytes: null,
   } : data }
 }
@@ -41,3 +42,7 @@ export const productHistoryVisible = (
 ): boolean => (access?.historyWindowDays === null && (access.availability === 'local'
   || (access.availability === 'available' && access.validUntil !== null && Date.parse(access.validUntil) > now)))
   || Date.parse(createdAt) >= now - 14 * 24 * 60 * 60_000
+
+export const productMessageVisible = (access: ProductAccess | undefined,
+  message: { createdAt: string; metadata?: unknown }): boolean => productHistoryVisible(access, message.createdAt)
+  && (!hasCommercialNoticeMetadata(message.metadata) || access?.canReadCommercialNotices === true)

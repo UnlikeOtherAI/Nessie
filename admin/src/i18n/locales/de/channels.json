@@ -1178,7 +1178,7 @@
     "provider_rejected": "Der Modellanbieter{{providerDetail}} hat diese Anfrage für das eingestellte Modell{{modelDetail}} abgelehnt. Bitten Sie einen Teameigentümer oder Administrator, die Modelleinstellungen zu prüfen.",
     "image_rejected": "Der Modellanbieter{{providerDetail}} hat die Bilder in dieser Anfrage für das eingestellte Modell{{modelDetail}} abgelehnt. Bitten Sie einen Teameigentümer oder Administrator, die Modelleinstellungen zu prüfen.",
     "timeout": "Der Modellanbieter ist vorübergehend nicht verfügbar. Bitte versuchen Sie es in Kürze erneut.",
-    "credits_exhausted": "Ihr Team hat keine KI-Credits mehr. Bitten Sie eine für die Abrechnung zuständige Person, unter Credits und Abrechnung (/admin/billing) Credits hinzuzufügen oder die Abrechnung zu aktualisieren, und versuchen Sie es erneut.",
+    "credits_exhausted": "Ihrer Organisation sind die Guthaben ausgegangen. Bitte laden Sie Guthaben auf, damit wir weiter antworten können.",
     "root_allowance_exhausted": "Das Ausführungskontingent dieser Aufgabe ist aufgebraucht. Ich habe vor dem Abschluss angehalten; ein erneuter Versuch erhöht das Kontingent nicht.",
     "root_input_allowance": "Die nächste Anfrage passt nicht in das verbleibende Tokenkontingent dieser Aufgabe. Ich habe vor dem Abschluss angehalten. Ein erneuter Versuch erhöht das Kontingent nicht.",
     "local_inference": "Das lokale Modell auf Ihrem Computer konnte diese Anfrage nicht beantworten. Versuchen Sie es erneut. Falls das Problem weiterhin auftritt, öffnen Sie diesen Computer unter Computer und prüfen Sie die darauf laufende KI.",

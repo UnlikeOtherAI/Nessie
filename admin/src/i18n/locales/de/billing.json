@@ -375,7 +375,7 @@
     "expired": "Abgelaufen"
   },
   "recovery": {
-    "creditsExhausted": "Für die nächste Antwort reichen die Credits nicht aus.",
+    "creditsExhausted": "Ihrer Organisation sind die Guthaben ausgegangen. Bitte laden Sie Guthaben auf, damit wir weiter antworten können.",
     "manage": "Credits verwalten",
     "viewUsage": "Credits ansehen",
     "member": "Eine abrechnungsverantwortliche Person kann Credits hinzufügen.",
@@ -423,5 +423,20 @@
     "storageMeasured": "Datenbankinhalt gemessen am {{date}}",
     "storageCapacity": "Speicher",
     "storageSetup": "Mehr Speicher einrichten"
+  },
+  "commercial": {
+    "category": {
+      "seat": "Teamplätze",
+      "storage": "Speicher",
+      "phone": "die Telefonnummer",
+      "addon": "das Zusatzangebot"
+    },
+    "initial": "Die Zahlung für {{category}} erfordert Aufmerksamkeit. Klären Sie sie vor {{deadline}}, um den Zugang zu behalten.",
+    "reminder": "Die Zahlung für {{category}} ist noch offen. Bitte klären Sie sie vor {{deadline}}.",
+    "final_warning": "Die Zahlung für {{category}} muss vor {{deadline}} geklärt werden.",
+    "phoneFinal": "Bitte klären Sie die Zahlung für die Telefonnummer. Die Nummer wird nicht vor {{deadline}} freigegeben. Nach dieser Warnung haben Sie mindestens 24 Stunden Zeit.",
+    "restricted": "Die Zahlung für {{category}} ist weiterhin offen. Öffnen Sie die Abrechnung, um den Zugang wiederherzustellen.",
+    "resolved": "Die Zahlung für {{category}} ist bestätigt und der Zugang wurde wiederhergestellt.",
+    "openBilling": "Abrechnung öffnen"
   }
 }

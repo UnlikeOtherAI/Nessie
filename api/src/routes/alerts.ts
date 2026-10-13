@@ -1,5 +1,6 @@
 import type { FastifyInstance } from 'fastify'
 import { selectedTeamIdOf } from '@nessie/db'
+import { canReadCommercialNotices } from '@nessie/runtime'
 
 import { parseChannelId, parseUserId } from '@nessie/schemas'
 import {
@@ -49,6 +50,10 @@ export const registerAlertRoutes = (app: FastifyInstance, deps: RouteDeps): void
       throw error
     }
     const result = await listUserAlerts(prisma, {
+      canReadCommercialNotices: await canReadCommercialNotices(prisma, {
+        organizationId: actorContext.tenant.organizationId, userId: actorContext.actor.actorId,
+        uoaIdentity: actorContext.actionContext.uoaIdentity,
+      }),
       personNames: organizationPersonNames(prisma, {
         organizationId: actorContext.tenant.organizationId,
         uoaIdentity: actorContext.actionContext.uoaIdentity,
@@ -80,6 +85,10 @@ export const registerAlertRoutes = (app: FastifyInstance, deps: RouteDeps): void
       throw error
     }
     const summary = await getAttentionSummary(prisma, {
+      canReadCommercialNotices: await canReadCommercialNotices(prisma, {
+        organizationId: actorContext.tenant.organizationId, userId: actorContext.actor.actorId,
+        uoaIdentity: actorContext.actionContext.uoaIdentity,
+      }),
       currentTeamIds,
       organizationId: actorContext.tenant.organizationId,
       teamId: selectedTeamIdOf(actorContext.tenant),
@@ -111,6 +120,9 @@ export const registerAlertRoutes = (app: FastifyInstance, deps: RouteDeps): void
       throw error
     }
     const result = await markUserAlertsRead(prisma, {
+      canReadCommercialNotices: await canReadCommercialNotices(prisma, {
+        organizationId, userId, uoaIdentity: actorContext.actionContext.uoaIdentity,
+      }),
       currentTeamIds,
       organizationId,
       teamId: selectedTeamIdOf(actorContext.tenant),

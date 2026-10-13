@@ -56,6 +56,7 @@ const open = async (browser, { width = 1280, local = false, initial = 'full' } =
         historyWindowDays: local || state.kind === 'full' ? null : 14,
         membership: state.kind === 'waiting' ? 'waiting' : 'admitted',
         uploads: state.kind === 'restricted' ? 'restricted' : 'allowed',
+        canReadCommercialNotices: false,
         storageCapacityBytes: '100000000', storageUsedBytes: state.kind === 'storage' ? '100000000' : '42000000',
         storageExpansionSetupRequired: state.kind === 'storage', databaseMeasuredAt: start.toISOString() })
     }
@@ -143,8 +144,8 @@ try {
   local.state.fail = true
   const beforeRefresh = local.state.requests
   await local.page.clock.runFor(60_001)
-  await local.page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')))
-  await local.page.clock.runFor(500)
+  await local.page.evaluate(() => window.dispatchEvent(new Event('visibilitychange')))
+  await settleClock(local.page, async () => local.state.requests > beforeRefresh)
   assert.ok(local.state.requests > beforeRefresh, 'the local case actually attempted an unavailable refresh')
   await local.page.getByText(olderText, { exact: true }).waitFor()
   assert.equal(await local.page.getByTestId('product-history-notice').count(), 0,

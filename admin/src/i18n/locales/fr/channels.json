@@ -1178,7 +1178,7 @@
     "provider_rejected": "Le fournisseur du modèle{{providerDetail}} a refusé cette demande pour le modèle configuré{{modelDetail}}. Demandez à un propriétaire ou à un administrateur de l’équipe de vérifier la configuration du modèle.",
     "image_rejected": "Le fournisseur du modèle{{providerDetail}} a refusé les images de cette demande pour le modèle configuré{{modelDetail}}. Demandez à un propriétaire ou à un administrateur de l’équipe de vérifier la configuration du modèle.",
     "timeout": "Le fournisseur du modèle est temporairement indisponible. Veuillez réessayer dans un instant.",
-    "credits_exhausted": "Votre équipe n’a plus de crédits d’IA. Demandez à un responsable de la facturation d’ajouter des crédits ou de mettre à jour la facturation dans Crédits et facturation (/admin/billing), puis réessayez.",
+    "credits_exhausted": "Votre organisation n’a plus de crédits. Veuillez en ajouter pour que nous puissions continuer à répondre.",
     "root_allowance_exhausted": "Le quota d’exécution de cette tâche est épuisé. Je me suis arrêté avant de terminer ; réessayer n’augmentera pas ce quota.",
     "root_input_allowance": "La prochaine demande dépasse le quota de jetons restant pour cette tâche. Je me suis arrêté avant de terminer. Réessayer n’augmentera pas ce quota.",
     "local_inference": "Le modèle local de votre ordinateur n’a pas pu répondre à cette demande. Réessayez. Si le problème persiste, ouvrez cet ordinateur dans Ordinateurs et vérifiez l’IA qui y fonctionne.",

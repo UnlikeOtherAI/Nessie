@@ -217,6 +217,7 @@ export const getAlertLink = (
     return { to: '/admin/usage' }
   }
   if (alert.kind === 'billing_attention' || alert.kind === 'billing_funding_request') {
+    if (alert.commercialNotice) return { to: alert.commercialNotice.recoveryPath }
     // Customer billing is UOA-owned and the same shared screen selects the
     // manager or member projection for this recipient.
     return { to: '/settings/usage' }
