@@ -109,6 +109,8 @@ try {
       assert.ok(formatting.heading > formatting.text && formatting.paragraph > 0)
       assert.equal(await body.locator('img').getAttribute('src'), null, 'remote image fetched without the reader asking')
       assert.equal(await body.locator('img').evaluate((element) => getComputedStyle(element).display), 'none')
+      const loadImages = page.getByRole('button', { name: 'Load images', exact: true })
+      assert.ok(await loadImages.evaluate((element) => element.getBoundingClientRect().height) >= 44)
       const downloadButton = page.getByRole('button', { name: 'Download launch-photo.png', exact: true })
       assert.ok(await downloadButton.evaluate((element) => element.getBoundingClientRect().height) >= 44)
       await page.screenshot({ path: resolve(artifacts, `${source}-${width}-html.png`), fullPage: true })

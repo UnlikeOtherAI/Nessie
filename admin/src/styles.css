@@ -7584,6 +7584,7 @@ select.admin-input.admin-input-compact {
   white-space: nowrap; text-align: start; font-size: 14px; font-weight: 600; color: var(--tx); }
 button.email-attachment-name { min-height: 44px; color: var(--lnk); text-decoration: underline; text-underline-offset: 3px; }
 .email-attachment > .admin-button,
+.email-remote-images > .admin-button,
 .attachment-viewer-controls > .admin-button { min-height: 44px; }
 
 /* Clients — generated customer avatars (CustomerIdentityTile,
