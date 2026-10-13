@@ -121,4 +121,3 @@ export const ownChild = (child: ChildProcess, table: ProcessTable): CodingProces
   if (!started || child.exitCode !== null || child.signalCode !== null) return undefined
   return { pid: child.pid!, startedAt: started }
 }
-

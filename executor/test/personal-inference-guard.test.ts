@@ -213,7 +213,7 @@ test('protected custom MCP remains reachable for an explicit owner-private call'
   } finally { await sessions.stopAll(); await clean() }
 })
 
-test('a confirmed MCP no-spawn failure releases admission rather than leaving a login blocker', async () => {
+test('a missing MCP command releases only a proven no-spawn admission; a Windows shell wrapper retains it', async () => {
   const { guard, clean } = await fixture()
   const sessions = createExecutorMcpSessionManager([{ name: 'absent', command: ['nessie-test-missing-binary-68c7'] }],
     { maxResultBytes: 4096 }, { personalGuard: guard, log: () => undefined })
@@ -221,6 +221,8 @@ test('a confirmed MCP no-spawn failure releases admission rather than leaving a 
     await guard.activate(protection, async () => undefined)
     const result = await sessions.listTools('absent', undefined, undefined, authority)
     assert.equal(result.success, false)
-    assert.equal((await guard.status()).registrations.length, 0)
+    // cross-spawn (inside the SDK) starts cmd.exe on Windows for an unresolved
+    // command. A missing program therefore is not evidence that nothing ran.
+    assert.equal((await guard.status()).registrations.length, process.platform === 'win32' ? 1 : 0)
   } finally { await sessions.stopAll(); await clean() }
 })
