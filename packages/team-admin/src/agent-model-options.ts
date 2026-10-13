@@ -41,7 +41,7 @@ export type AgentModelOptionsResult = {
 export const listSubscriptionModelOptions = async (
   prisma: PrismaClient,
   input: { organizationId: string; userId: string | null | undefined;
-    subscriptionSecrets?: SubscriptionSecretStore | null },
+    subscriptionSecrets?: SubscriptionSecretStore | null; cachedOnly?: boolean },
 ): Promise<AgentModelOption[]> => {
   if (!input.userId) return []
   const subscriptions = await listUserSubscriptions(
@@ -60,6 +60,7 @@ export const listSubscriptionModelOptions = async (
     const showAccount = (perProviderCount.get(subscription.provider) ?? 0) > 1
     const catalog = await readSubscriptionModels({ prisma, secretStore: input.subscriptionSecrets ?? null }, {
       organizationId: input.organizationId, subscriptionId: subscription.id, expectedOwnerUserId: input.userId,
+      cacheOnly: input.cachedOnly,
     })
     for (const model of catalog.models.filter((row) => row.availability !== 'unavailable')) {
       options.push({

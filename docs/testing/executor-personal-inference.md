@@ -155,3 +155,9 @@ source catalogue and atomic private-home/binding activation, plus rollback after
 consent withdrawal. It runs in the focused API auth gate with a migrated database;
 central execution remains pending. The HTTP draft catalogue fixture rejects any
 paid identity or subscription client access. No provider or avatar generation is involved.
+
+Private-create also reads existing own subscription metadata through an explicit
+cache-only mode. The model-discovery focused gate covers cache misses, expiry,
+changed credential epochs and deactivated ownership without discovery or secrets.
+Ordinary subscription discovery behavior and deployment/default choices remain
+on the normal catalogue. New evidence is awaiting central execution.

@@ -263,6 +263,13 @@ prepares the current owned observation and activates it in the same transaction
 as the agent and private home. Failure publishes none of them. This path omits
 optional deployment avatar/style work and never queries the paid catalogue.
 `GET /api/agents/models?scope=private_create` reads only the actual human's
-selected-team executor observations before an agent exists; it needs no Ledger
+selected-team executor observations and already cached own subscription model
+metadata before an agent exists; it needs no Ledger
 catalogue or UOA billing session. Existing-agent and draft scopes are exclusive.
 The home remains the private agent chat and the doorway is its model chooser.
+
+The draft subscription arm only reads the existing bounded metadata cache after
+revalidating the linked account's current owner/status/credential epoch. Cache
+absence or expiry omits those rows without vault access or provider discovery.
+The ordinary model catalogue remains the existing route for deployment/default
+and uncached subscription choices; the free executor arm is independent of it.
