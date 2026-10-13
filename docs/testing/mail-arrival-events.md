@@ -126,6 +126,17 @@ checks, rebuilt the worker and passed strict lint over changed files. The local
 headless account journey passed at both widths. These checks cover the source
 tranche; integrated revision and live-provider acceptance remain separate.
 
+On 2026-10-13, startup recovery at code revision `2645c6b2a` passed Fedora's
+exclusive `nessie_mail_startup` database gate: API 6/6 and worker 34/34, with zero
+skips. Gmail passed 67/67 and Microsoft 17/17 provider checks, also with zero
+skips. Strict lint passed all changed TypeScript files; API and worker typecheck
+completed 36/36 Turbo tasks, and the worker build completed 33/33. The checks
+include same-row implicit history recovery, receipt-time bounded cursor recovery,
+list pagination retry, retained Graph delta checkpoints, and injected arrival
+enqueue failure that rolls back both receipt and cursor before one successful
+retry. No UI changed in this follow-up. These are source and provider-fixture
+results; deployment and controlled live arrival acceptance remain separate.
+
 Sources: [IMAP IDLE](https://www.rfc-editor.org/rfc/rfc2177),
 [Gmail push](https://developers.google.com/workspace/gmail/api/guides/push),
 [authenticated Pub/Sub push](https://cloud.google.com/pubsub/docs/authenticate-push-subscriptions),
