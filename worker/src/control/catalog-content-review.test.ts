@@ -2,9 +2,11 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { randomUUID } from 'node:crypto'
 import { PrismaClient } from '@prisma/client'
+import { loadConfig } from '@nessie/config'
 import { AuthorizedActionContextSchema } from '@nessie/schemas'
-import { catalogContentDigest, type DecisionModelClient, type QueueJob } from '@nessie/runtime'
+import { catalogContentDigest, type DecisionModelClient, type QueueHandler, type QueueJob } from '@nessie/runtime'
 import { executeCatalogContentReview } from './catalog-content-review.js'
+import { registerWorkerCatalogContentSubscriptions } from '../worker-subscriptions-catalog-content.js'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
 const fixture = async () => {
@@ -59,6 +61,37 @@ dbTest('unavailable service retries durably and preserves a retryable candidate 
     assert.equal(row.state, 'unavailable'); assert.equal(row.attempts, 3)
     assert.deepEqual(row.snapshot, f.row.snapshot)
     assert.ok(row.completedAt)
+  } finally { await f.dispose() }
+})
+
+dbTest('review subscription refuses bearer-only checks and requires linked UOA identity on signed calls', async () => {
+  const f = await fixture(), handlers: QueueHandler[] = []
+  try {
+    const config = loadConfig()
+    config.model.baseUrl = 'https://ledger.unlikeotherai.com/v1/openai'
+    config.model.apiKey = 'synthetic-test-key'
+    const deps = { config, prisma: f.prisma, ledgerIdentity: null, abortSignal: new AbortController().signal,
+      subscribe: (_topic: string, handler: QueueHandler) => {
+        handlers.push(handler)
+        return { stop() {}, async abandon() {}, done: Promise.resolve() }
+      } }
+    registerWorkerCatalogContentSubscriptions(deps, () => { throw new Error('Unsigned client was constructed') })
+    await assert.rejects(handlers[0]!(f.job, { signal: deps.abortSignal }), /will retry/)
+    assert.equal((await f.prisma.catalogContentReview.findUniqueOrThrow({ where: { id: f.row.id } })).state, 'pending')
+    let signed = false
+    registerWorkerCatalogContentSubscriptions({ ...deps, ledgerIdentity: { async requestHeaders(usage, options) {
+      assert.equal(usage.userId, f.userId)
+      assert.equal(options?.requireUoaIdentity, true)
+      signed = true
+      return { 'synthetic-identity': 'test' }
+    } } }, (options) => ({ ...f.clean, async classify() { throw new Error('Unexpected typed classification') },
+      async evaluate(input) {
+        await options.requestHeaders!(input.usage)
+        return f.clean.evaluate(input)
+      } }))
+    await handlers[1]!(f.job, { signal: deps.abortSignal })
+    assert.equal(signed, true)
+    assert.equal((await f.prisma.catalogContentReview.findUniqueOrThrow({ where: { id: f.row.id } })).state, 'clean')
   } finally { await f.dispose() }
 })
 

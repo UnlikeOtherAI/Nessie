@@ -153,3 +153,6 @@ described in [testing](testing.md). The gate covers role denial, revision
 continuation, publication, reference boundaries, withdrawal, seed preservation,
 tool summaries, catalogue discovery, dispatch and the compact prompt. UI journeys run locally and headlessly,
 never in CI. An API implementation alone does not complete the capability.
+The content-check subscription requires a configured Ledger credential and UOA
+identity signer. A bearer-only deployment cannot produce checked catalogue
+content; every model call requires the requesting operator's linked identity.

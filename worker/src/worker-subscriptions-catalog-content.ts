@@ -7,12 +7,12 @@ import type { WorkerCoreSubscriptionDeps } from './worker-runtime-types.js'
 
 export const registerWorkerCatalogContentSubscriptions = (
   deps: Pick<WorkerCoreSubscriptionDeps, 'abortSignal' | 'config' | 'ledgerIdentity' | 'prisma' | 'subscribe'>,
+  createClient: typeof createLedgerDecisionClient = createLedgerDecisionClient,
 ): void => {
   const { config, ledgerIdentity, prisma } = deps
-  const client = config.model.baseUrl && config.model.apiKey && isLedgerEndpoint(config.model.baseUrl)
-    ? createLedgerDecisionClient({ baseUrl: config.model.baseUrl, apiKey: config.model.apiKey,
-        requestHeaders: ledgerIdentity
-          ? (attribution) => ledgerIdentity.requestHeaders(attribution, { requireUoaIdentity: true }) : undefined,
+  const client = ledgerIdentity && config.model.baseUrl && config.model.apiKey && isLedgerEndpoint(config.model.baseUrl)
+    ? createClient({ baseUrl: config.model.baseUrl, apiKey: config.model.apiKey,
+        requestHeaders: (attribution) => ledgerIdentity.requestHeaders(attribution, { requireUoaIdentity: true }),
         recordUsage: (invocations, attribution) => recordInferenceUsage(prisma, { attribution, invocations }),
       }) : undefined
   deps.subscribe(CATALOG_CONTENT_REVIEW_TOPIC,
