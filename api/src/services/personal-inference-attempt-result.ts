@@ -21,18 +21,19 @@ export const recordPersonalInferenceResult = async (tx: Prisma.TransactionClient
   if (!attempt || receipt.attemptId !== attempt.id || receipt.dispatchFence !== attempt.dispatchFence
     || attempt.runId !== scope.runId || attempt.invocationId !== scope.invocationId
     || attempt.hostEpoch !== scope.hostEpoch || attempt.runFence !== scope.runFence
-    || attempt.bindingId !== scope.bindingId || attempt.bindingRevision !== scope.bindingRevision
+    || attempt.bindingId !== scope.bindingId
     || attempt.modelDigest !== scope.modelDigest || attempt.requestDigest !== scope.requestDigest
     || attempt.rootReservationRunId !== scope.rootReservationRunId
     || attempt.rootReservationInvocationId !== scope.rootReservationInvocationId
     || attempt.modelDigest !== receipt.result.modelDigest
     || !sameExecutorInferenceSource(scope.inferenceSource, receipt.result.inferenceSource)) return false
   if (attempt.resultDigest) return attempt.resultDigest === input.digest
-  const run = await tx.run.findFirst({ where: { id: attempt.runId, organizationId: attempt.organizationId },
+  const run = await tx.run.findFirst({ where: { id: attempt.runId,
+    thread: { channel: { organizationId: attempt.organizationId } } },
     select: { personalInferenceSnapshot: true, threadId: true } })
   const pin = PersonalInferenceRunSnapshotSchema.safeParse(run?.personalInferenceSnapshot)
   const authority = PersonalInferenceAuthoritySchema.safeParse(attempt.personalAuthority)
-  if (!run || !pin.success || !authority.success) return false
+  if (!run || !pin.success || !authority.success || pin.data.bindingRevision !== scope.bindingRevision) return false
   const updated = await tx.localInferenceAttempt.updateMany({ where: { id: attempt.id,
     dispatchFence: scope.dispatchFence, acceptedAt: { not: null }, resultDigest: null }, data: {
     encryptedResult: Uint8Array.from(sealLocalInferenceAttempt(input.encryptionKeyRing, receipt.result)),
