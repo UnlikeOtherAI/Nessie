@@ -131,3 +131,28 @@ dbTest('legacy polls keep their response shape and an undelivered cancelled comm
     assert.equal((await world.prisma.executorCommand.findUniqueOrThrow({ where: { id: started } })).state, 'started')
   })
 })
+
+for (const kind of ['stop', 'pause'] as const) {
+  dbTest(`a signed poll recovers a ${kind} whose worker did not persist its command cancellation`, async () => {
+    await withWorld(async (world, app) => {
+      const commandId = await world.createCommand('started')
+      const target = await targetOf(world, commandId)
+      const requestedAt = new Date()
+      await world.prisma.run.update({ where: { id: world.runId }, data: kind === 'stop'
+        ? { cancelRequestedAt: requestedAt } : { pauseRequestedAt: requestedAt } })
+      assert.equal((await world.prisma.executorCommand.findUniqueOrThrow({ where: { id: commandId } }))
+        .cancelRequestedAt, null)
+      const poll = () => app.inject({
+        method: 'POST', url: '/api/executor-daemon/commands/poll', payload: signed(world, target),
+      })
+      assert.equal((await poll()).json().data.cancellation.requestedAt, requestedAt.toISOString())
+      const recorded = await world.prisma.executorCommand.findUniqueOrThrow({ where: { id: commandId } })
+      assert.equal(recorded.cancelRequestedAt!.toISOString(), requestedAt.toISOString())
+      // Continue can clear the run flag; the recovered command request remains durable.
+      await world.prisma.run.update({ where: { id: world.runId }, data: {
+        cancelRequestedAt: null, pauseRequestedAt: null,
+      } })
+      assert.equal((await poll()).json().data.cancellation.requestedAt, requestedAt.toISOString())
+    })
+  })
+}
