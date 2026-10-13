@@ -4,7 +4,7 @@ import {
   resolveLiveEntitlementDecision,
   resolveScopedSetting,
 } from '@nessie/runtime'
-import { ObservedLocalModelSchema, type AgentAvailabilityProjection } from '@nessie/schemas'
+import { isExecutorLocalWeightsSource, ObservedLocalModelSchema, type AgentAvailabilityProjection } from '@nessie/schemas'
 
 const projection = (
   availability: AgentAvailabilityProjection['availability'],
@@ -70,6 +70,7 @@ export const projectAgentLocalInferenceAvailability = async (
   const match = models.success && models.data.some((model) =>
     model.name === binding.modelName
     && model.manifestDigest === binding.manifestDigest
+    && isExecutorLocalWeightsSource(model)
     && model.remoteHost === null
     && model.remoteModel === null,
   )

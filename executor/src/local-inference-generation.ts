@@ -116,6 +116,7 @@ export const runLocalInferenceGeneration = async (input: {
   await input.terminal()
   if (frames.failure) throw frames.failure.error
   return {
+    ...(input.attempt.inferenceSource ? { inferenceSource: input.attempt.inferenceSource } : {}),
     capability: input.capability(),
     content: content || null,
     finishReason,

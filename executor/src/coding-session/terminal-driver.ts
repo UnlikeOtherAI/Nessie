@@ -76,6 +76,7 @@ export const createTerminalDriver = (context: AgentDriverContext): AgentDriver =
       const descendants = await context.control.descendants(process.identity)
       await context.control.killTree(process.identity, descendants)
       await process.exited
+      await process.confirmHostExecutionStopped?.()
     }
     await writer.flush()
     context.update({ agentIdentity: undefined, turnStartedAt: undefined })
