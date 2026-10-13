@@ -178,3 +178,10 @@ browser journey also passed with separate ChatGPT computer controls and the
 effective private builtin source/usage/computer labels. Screenshots of the phone
 creation and its scroll end were inspected. This is frontend evidence only;
 the Maxis portable gate exposed additional compiler issues under repair.
+
+At `f30fe82e9`, Fedora's executor auth Turbo gate completed 5/5 tasks after
+Prisma generation and dedicated database migration, including the new profile
+CAS and paired authority fixtures. Windows native tests ran on this local
+Minis session because Maxis lacks MSVC: the actual compiled helper passed
+22 unit tests and 5 Job Object integration tests, with no ignored tests.
+Those are compiler/filesystem/process tests, not signed installed activation.
