@@ -26,7 +26,7 @@ const withFile = { ...frozen, attachmentIds: [ids.file], frozenEmailSend: { ...f
 
 const makeApp = (options: { args?: unknown; actorId?: string; active?: boolean;
   argsHash?: string; actorType?: 'agent' | 'user'; opened?: string[];
-  attachment?: 'valid' | 'missing' | 'removed' | 'wrong-team';
+  attachment?: 'valid' | 'missing' | 'removed' | 'wrong-team' | 'unreadable';
   requiredApproverUserId?: string | null; role?: 'owner' | 'admin' | 'member'; personal?: boolean } = {}) => {
   const prisma = {
     organization: { findUnique: async () => ({ externalOrgId: null }) },
@@ -72,7 +72,7 @@ const makeApp = (options: { args?: unknown; actorId?: string; active?: boolean;
   const app = Fastify()
   registerAgentEmailDraftRoutes(app, { prisma, fileService: { openStream: async (id: string) => {
     options.opened?.push(id)
-    return { stream: Readable.from(Buffer.from('reviewed')) }
+    return options.attachment === 'unreadable' ? null : { stream: Readable.from(Buffer.from('reviewed')) }
   } }, requireActorContext: () => ({
     actor: { actorId: options.actorId ?? ids.user, actorType: options.actorType ?? 'user',
       roles: [options.role ?? 'owner'] },
@@ -113,6 +113,7 @@ test('hosted attachment review refuses lost access, removed bytes and changed fr
     [{ attachment: 'missing' }, 409, 0],
     [{ attachment: 'removed' }, 409, 0],
     [{ attachment: 'wrong-team' }, 409, 0],
+    [{ attachment: 'unreadable' }, 409, 1],
     [{ argsHash: 'changed' }, 409, 0],
     [{ args: { ...withFile, frozenEmailSend: { ...withFile.frozenEmailSend,
       attachments: [{ ...frozenFile, digest: '0'.repeat(64) }] } } }, 409, 1],
