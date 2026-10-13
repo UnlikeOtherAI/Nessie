@@ -91,7 +91,8 @@ const recordReadFor = async (
   if (attachment.emailMessageId) {
     const email = await context.prisma.emailMessage.findFirst({
       where: { id: attachment.emailMessageId, folder: { not: 'spam' }, deletedAt: null },
-      select: { id: true, mailboxId: true, subject: true, textBody: true, processingVersion: true, conversationId: true },
+      select: { id: true, mailboxId: true, subject: true, textBody: true, processingVersion: true,
+        conversationId: true },
     })
     if (!email || !await readMailboxExecutionAuthority(context.prisma, { mailboxId: email.mailboxId,
       organizationId: member.organizationId, teamId: member.teamId, userId: member.userId,
