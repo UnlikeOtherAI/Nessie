@@ -42,6 +42,7 @@ import {
   runEmailSendTool,
 } from './pa-tools.js'
 import { wrapTool } from './tool-util.js'
+import { runEmailAccountClientsAccessTool } from './pa-tools/email-account-clients-access.js'
 import { runEmailAccountActionsTool } from './pa-tools/email-account-actions.js'
 
 // The connected-mail, Gmail and calendar families share a user-controlled
@@ -54,6 +55,8 @@ export const dispatchMailTool = (
   inputSummary: string,
 ): Promise<AgenticToolResult | null> => {
   switch (toolName) {
+    case 'email_account_clients_access':
+      return wrapTool(inputSummary, () => runEmailAccountClientsAccessTool(context, args))
     case 'email_account_actions_read':
       return wrapTool(inputSummary, () => runEmailAccountActionsTool(context, args, false))
     case 'email_account_actions_set':

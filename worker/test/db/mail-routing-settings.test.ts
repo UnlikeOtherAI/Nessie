@@ -110,4 +110,31 @@ databaseTest('shared incoming actions wake their granted agent once and recheck 
   const reread = await dispatchMailTool('email_account_actions_read', ref, context, 'read saved actions')
   assert.equal(JSON.parse(reread!.output).defaultAction, pa.id)
   assert.equal(JSON.parse(reread!.output).settingsUrl, `/settings/accounts/comms:${native.id}`)
+
+  const endpoint = await prisma.commsEndpoint.create({ data: { organizationId: org.id, teamId: team.id,
+    mailboxConnectionId: mailbox.id, externalAccountId: mailbox.id, provider: 'email', address: mailbox.address,
+    label: 'Support', status: 'active', monitorUserId: user.id,
+    grants: { create: { userId: user.id, role: 'manager', grantedByUserId: user.id } } } })
+  const helperRef = { accountId: mailbox.id, agentId: agent.id }
+  const helperRead = await dispatchMailTool('email_account_clients_access', helperRef, context, '{}')
+  assert.equal(helperRead?.success, true, helperRead?.output)
+  assert.equal(JSON.parse(helperRead!.output).settingsUrl, `/comms/accounts/${endpoint.id}`)
+  const helperGrant = await dispatchMailTool('email_account_clients_access',
+    { ...helperRef, allowed: true }, context, '{}')
+  assert.equal(helperGrant?.success, true, helperGrant?.output)
+  const otherTeam = await prisma.team.create({ data: { projectId: project.id, name: 'Other team' } })
+  const foreign = await dispatchMailTool('email_account_clients_access', { ...helperRef, allowed: false },
+    { ...context, channel: { ...context.channel, teamId: otherTeam.id } }, '{}')
+  assert.equal(foreign?.success, false, 'an organisation admin cannot use another selected team’s mailbox')
+  await prisma.commsEndpointGrant.delete({ where: { endpointId_userId: {
+    endpointId: endpoint.id, userId: user.id } } })
+  const revoked = await dispatchMailTool('email_account_clients_access', { ...helperRef, allowed: false }, context, '{}')
+  assert.equal(revoked?.success, false, 'revoked channel management cannot remove helper access')
+  const helperRole = await prisma.commsEndpointAgentAccess.findUniqueOrThrow({ where: {
+    endpointId_agentId: { endpointId: endpoint.id, agentId: agent.id } } })
+  assert.equal(helperRole.mode, 'on_request')
+  assert.equal(await prisma.mailboxConnectionAgentAccess.count({ where: {
+    connectionId: mailbox.id, agentId: agent.id } }), 0,
+    'Clients helper access does not recreate the revoked mailbox grant')
+
 })

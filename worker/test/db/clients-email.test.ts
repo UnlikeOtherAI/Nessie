@@ -199,7 +199,6 @@ databaseTest('a selected generic mailbox agent replies through Clients helper au
       teamId: fixture.teamId, ownerUserId: fixture.memberId, visibility: 'team' } })
     await setCommsEndpointAgentAccess(prisma, { organizationId, endpointId: fixture.endpointId,
       agentId: responder.id, actorUserId: fixture.memberId, mode: 'auto' })
-    await fixture.grant('on_request', fixture.endpointId)
     await prisma.agent.update({ where: { id: agentId }, data: { toolPolicy: {
       mailbox_read: true, mailbox_send: true, clients_list: true, clients_read: true, clients_reply: true } } })
     await prisma.mailboxConnection.update({ where: { id: fixture.mailboxId },
@@ -209,6 +208,17 @@ databaseTest('a selected generic mailbox agent replies through Clients helper au
     const actor = AuthorizedActionContextSchema.parse({ actor: { actorId: fixture.memberId,
       actorType: 'user', roles: ['admin'] }, tenant: { organizationId, teamId: fixture.teamId },
       actionContext: { requestId: randomUUID() } })
+    const adminContext = { prisma, actorContext: actor,
+      channel: { organizationId, teamId: fixture.teamId } } as BuiltinToolRuntimeContext
+    const helperRef = { accountId: fixture.mailboxId, agentId }
+    const inspected = await dispatchMailTool('email_account_clients_access', helperRef, adminContext, '{}')
+    assert.equal(inspected?.success, true, inspected?.output)
+    assert.ok(JSON.parse(inspected!.output).candidates.some((agent: { agentId: string }) => agent.agentId === agentId))
+    const granted = await dispatchMailTool('email_account_clients_access', { ...helperRef, allowed: true }, adminContext, '{}')
+    assert.equal(granted?.success, true, granted?.output)
+    const denied = await dispatchMailTool('email_account_clients_access', { ...helperRef,
+      agentId: responder.id, allowed: false }, adminContext, '{}')
+    assert.equal(denied?.success, false, 'helper tool cannot remove the existing responder')
     const saved = await mailAutomationSettings({ prisma, encryptionKeyRing: META_WORKER_ENCRYPTION },
       { organizationId, teamId: fixture.teamId, userId: fixture.memberId, isManager: true }, actor,
       { id: fixture.mailboxId, kind: 'mailbox' }, { defaultAction: 'none', folderActions: { INBOX: agentId } },
@@ -261,6 +271,9 @@ databaseTest('a selected generic mailbox agent replies through Clients helper au
       kind: 'outbound' } })).authorAgentId, agentId)
     await prisma.queueJob.deleteMany({ where: { payload: { path: ['actorContext', 'tenant', 'organizationId'],
       equals: organizationId } } })
+    const removed = await dispatchMailTool('email_account_clients_access', { ...helperRef, allowed: false }, adminContext, '{}')
+    assert.equal(removed?.success, true, removed?.output)
+    assert.equal((await findChannelResponder(prisma, fixture.endpointId))?.agentId, responder.id)
   })
 })
 

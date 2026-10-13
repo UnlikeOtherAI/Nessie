@@ -79,7 +79,15 @@ requires the granting manager and named monitor's current team entitlement.
 approval gate. On an enrolled connection, ordinary `mailbox_send` and the
 ordinary `/mail` composer cannot send: only Clients replies carry the durable
 stream claim and sender fence. A separately selected incoming-mail agent can
-keep **Helps when asked** access alongside the existing responder. Give it
+keep **Helps when asked** access alongside the existing responder. PA and
+Agent Designer use `email_account_clients_access` with the shared mailbox ID
+to read enrollment, current roles, eligible agents and the canonical Clients
+doorway. With `agentId`, `allowed: true` grants only Helps when asked;
+`allowed: false` removes only that helper role. The existing endpoint writer
+rechecks the manager, live team entitlement, candidate and endpoint fence.
+The tool refuses every responder-role change and cannot enroll an account or
+activate sending. `email_account_actions_read` returns this tool and the Clients
+doorway for enrolled accounts. Give the incoming agent
 `clients_list`, `clients_read`, and `clients_reply`; mailbox access alone does
 not grant customer reply authority. It finds the customer conversation through
 Clients and uses the signed receipt from `clients_read`. Its generic incoming

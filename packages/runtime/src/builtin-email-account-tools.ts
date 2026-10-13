@@ -10,6 +10,7 @@ export const EMAIL_ACCOUNT_DISCONNECT_TOOL_ID = 'email_account_disconnect'
 export const EMAIL_ACCOUNT_AGENT_ACCESS_TOOL_ID = 'email_account_agent_access'
 export const EMAIL_ACCOUNT_ACTIONS_READ_TOOL_ID = 'email_account_actions_read'
 export const EMAIL_ACCOUNT_ACTIONS_SET_TOOL_ID = 'email_account_actions_set'
+export const EMAIL_ACCOUNT_CLIENTS_ACCESS_TOOL_ID = 'email_account_clients_access'
 
 const AccountKindSchema = z.enum(['provider', 'mailbox'])
 
@@ -34,7 +35,15 @@ const EmailAccountActionsSetInputSchema = EmailAccountReferenceToolInputSchema.e
   settings: MailAutomationSettingsInputSchema,
 }).strict()
 
+const EmailAccountClientsAccessInputSchema = z.object({
+  accountId: z.string().uuid(),
+  agentId: z.string().uuid().optional(),
+  allowed: z.boolean().optional(),
+}).strict().refine((input) => input.allowed === undefined || input.agentId !== undefined,
+  'Changing helper access requires an agentId')
+
 const EMAIL_ACCOUNT_TOOL_INPUT_SCHEMAS = {
+  [EMAIL_ACCOUNT_CLIENTS_ACCESS_TOOL_ID]: EmailAccountClientsAccessInputSchema,
   [EMAIL_ACCOUNT_ACTIONS_READ_TOOL_ID]: EmailAccountReferenceToolInputSchema,
   [EMAIL_ACCOUNT_ACTIONS_SET_TOOL_ID]: EmailAccountActionsSetInputSchema,
   [EMAIL_ACCOUNT_LIST_TOOL_ID]: EmailAccountListToolInputSchema,
@@ -87,6 +96,24 @@ const ACCOUNT_REFERENCE_PROPERTIES = {
  */
 export const EMAIL_ACCOUNT_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
   {
+    id: EMAIL_ACCOUNT_CLIENTS_ACCESS_TOOL_ID, category: 'email-calendar', label: 'Manage Email Clients Helper Access',
+    summary: 'Read enrolled email channel access or grant Helps when asked without changing its responder.',
+    description: 'Read the Clients enrollment, current agent roles and eligible candidates for a shared mailbox '
+      + 'the requesting person manages. Use accountId from email_account_list. Omit allowed to inspect; '
+      + 'with agentId, allowed:true grants Helps when asked, allowed:false removes only that helper role. '
+      + 'This tool cannot replace, demote or remove a responder, enroll an account or activate sending. '
+      + 'An incoming-mail reader on an enrolled account needs this separate helper access and '
+      + 'clients_list/read/reply tool grants. It replies using the signed clients_read token and '
+      + 'human-approved clients_reply, never ordinary mailbox_send or mailbox_compose.',
+    inputSchema: EmailAccountClientsAccessInputSchema,
+    parameters: { type: 'object', required: ['accountId'], properties: {
+      accountId: { type: 'string', description: 'The shared mailbox accountId, not the Clients endpoint ID.' },
+      agentId: { type: 'string', description: 'Eligible shared agent ID; required to change helper access.' },
+      allowed: { type: 'boolean', description: 'Omit to read; true grants Helps when asked, false removes a helper.' },
+    } },
+    personalAssistantOnly: true, safe: false,
+  },
+  {
     id: EMAIL_ACCOUNT_ACTIONS_READ_TOOL_ID, category: 'email-calendar', label: 'Read Incoming Mail Actions',
     summary: 'Read folder actions, provider folder identities and eligible agents for one email account.',
     description: 'Read the same Incoming mail actions shown on the canonical email account detail. '
@@ -104,7 +131,9 @@ export const EMAIL_ACCOUNT_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
       + 'defaultAction is none or an eligible agent UUID; the root cannot inherit. '
       + 'folderActions maps exact provider folder IDs to none, inherit or an eligible agent UUID. '
       + 'Sent, Spam and Trash default to no action but can be explicitly configured. '
-      + 'Selecting an agent enables an incoming wake; it never grants mailbox access, tools or automatic sending.',
+      + 'Selecting an agent enables an incoming wake; it never grants mailbox access, tools or automatic sending. '
+      + 'For Clients-enrolled support, inspect email_account_clients_access, grant Helps when asked '
+      + 'and clients_list/read/reply tools; replies require signed clients_read receipts and clients_reply approval.',
     inputSchema: EmailAccountActionsSetInputSchema,
     parameters: { type: 'object', properties: { ...ACCOUNT_REFERENCE_PROPERTIES, settings: {
       type: 'object', additionalProperties: false, required: ['defaultAction', 'folderActions'], properties: {
@@ -195,7 +224,8 @@ export const EMAIL_ACCOUNT_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
     description:
       'Grant or revoke one agent’s access to a connected IMAP/SMTP mailbox. This is the '
       + 'resource-level permission only: the agent also needs its mailbox_search, '
-      + 'mailbox_read or mailbox_send tool grants for those actions.',
+      + 'mailbox_read or mailbox_send tool grants for those actions. Clients-enrolled accounts cannot use ordinary '
+      + 'mailbox_send: inspect email_account_clients_access for separate helper access and Clients reply tools.',
     id: EMAIL_ACCOUNT_AGENT_ACCESS_TOOL_ID,
     inputSchema: EmailAccountAgentAccessToolInputSchema,
     label: 'Manage Mailbox Agent Access',

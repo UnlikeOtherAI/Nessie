@@ -83,7 +83,9 @@ export const CLIENTS_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
     description:
       'Send a text reply to the customer, as the business, on the channel the conversation came in on. '
       + 'Needs the `replyToken` from your latest `clients_read`; a stale token is refused and you must '
-      + 'read again. Returns the delivery state. A person may be asked to approve the reply first.',
+      + 'read again. Returns the delivery state. A person may be asked to approve the reply first. '
+      + 'This is the reply path for Clients-enrolled email, including incoming-mail readers with Helps when asked '
+      + 'access. A generic incoming wake or project-channel material requires approval; mailbox_send cannot bypass it.',
     id: CLIENTS_REPLY_TOOL_ID,
     label: 'Reply To Client',
     parameters: {
