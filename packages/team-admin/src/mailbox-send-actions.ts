@@ -216,7 +216,8 @@ const requireCommsDispatchClaim = async (
       if (claim.author?.kind === 'agent' && !approvedDraft) return false
       const outbound = await tx.commsMessage.findUnique({ where: { clientRequestId: input.clientRequestId },
         select: { replyToMessageId: true, replyCoverage: true } })
-      if (!outbound?.replyToMessageId || !commsEmailCoverageEqual(outbound.replyCoverage, claim.replyCoverage)) return false
+      if (!outbound?.replyToMessageId
+        || !commsEmailCoverageEqual(outbound.replyCoverage, claim.replyCoverage)) return false
       const resolved = await readCommsEmailCoverage(tx, { organizationId: input.organizationId, endpointId: enrolled.id,
         conversationId: claim.conversationId, streamId: claim.streamId, messageId: outbound.replyToMessageId,
         messageIds: claim.replyCoverage.messageIds })

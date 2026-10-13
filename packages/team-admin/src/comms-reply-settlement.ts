@@ -37,7 +37,8 @@ export const settleCommsReply = async (
   await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${outbound.stream.endpointId}))`
   const parsed = ClientsEmailReplyCoverageSchema.safeParse(outbound.replyCoverage)
   if (outbound.replyCoverage != null && !parsed.success) throw new Error('INVALID_REPLY_COVERAGE')
-  const sources = parsed.success ? parsed.data.sources : [{ c: outbound.conversationId, s: outbound.streamId, f: undefined }]
+  const sources = parsed.success ? parsed.data.sources
+    : [{ c: outbound.conversationId, s: outbound.streamId, f: undefined }]
   for (const id of [...new Set(sources.map((source) => source.s))].sort()) {
     await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${id}))`
   }
