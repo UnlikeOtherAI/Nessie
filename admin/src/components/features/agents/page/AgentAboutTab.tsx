@@ -134,7 +134,8 @@ const AttentionItems = ({
       id: 'schedules',
       node: (
         <>
-          {t(stopped.length === 1 ? 'about.oneScheduleStopped' : 'about.schedulesStopped', { count: stopped.length })}{' '}
+          {t(stopped.length === 1 ? 'about.oneScheduleStopped' : 'about.schedulesStopped',
+            { count: stopped.length })}{' '}
           <TabButton onClick={() => onSelectTab('schedule')}>{t('about.openSchedule')}</TabButton>
         </>
       ),
@@ -233,6 +234,8 @@ export const AgentAboutTab = ({ agent, builtIn, canEdit, form, onSelectTab }: Ag
       )}
 
       <Section title={t('about.whatItMayUse')}>
+        <p className="mb-3 text-sm text-[color:var(--tx2)]">{t('about.skillAccessHelp')}{' '}
+          <TabButton onClick={() => onSelectTab('skills')}>{t('tabs.skills')}</TabButton></p>
         <div className="flex flex-wrap gap-2">
           <button className={chipClass} onClick={() => onSelectTab('access')} type="button">
             {t(enabledTools === 1 ? 'about.oneToolOn' : 'about.toolsOn', { count: enabledTools })}

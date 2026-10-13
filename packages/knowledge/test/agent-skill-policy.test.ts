@@ -1,0 +1,91 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+import { randomUUID } from 'node:crypto'
+import { PrismaClient } from '@prisma/client'
+import type { PublishedSkillSummary, AuthorizedActionContext } from '@nessie/schemas'
+import { catalogContentDigest } from '@nessie/runtime'
+import {
+  composeAgentSkillPolicy, resolveAgentSkillPolicy, assertAgentSkillAllowed, loadAgentAlwaysSkills,
+  getAgentSkillPolicy, saveAgentSkillPolicy, readAgentPublishedSkill,
+} from '../src/agent-skill-policy.js'
+import { readPortableAgentSkillPolicy, importPortableAgentSkillPolicy } from '../src/agent-skill-portable.js'
+import { draftPlatformSkillSnapshot } from '../src/platform-skill-review.js'
+import { getPlatformSkill } from '../src/platform-skill-library.js'
+import { createPlatformSkill, createPlatformSkillPage, publishPlatformSkill } from '../src/platform-skill-write.js'
+
+test('explicit selection and exclusion compose defaults without an allowlist exception or widening', () => {
+  const categoryId = randomUUID()
+  const [normal, inherited] = [null, 'always'].map((defaultLoadMode, index): PublishedSkillSummary => ({
+    id: randomUUID(), categoryId, slug: `test-${index}`, name: `Skill ${index}`, category: 'Test',
+    description: 'Useful instructions', classification: 'checked', source: null, releaseId: randomUUID(),
+    defaultLoadMode: defaultLoadMode as 'always' | null,
+  }))
+  const base = { mode: 'selected_only' as const, revision: 0, catalogue: [normal!, inherited!], unavailable: [] }
+  const empty = composeAgentSkillPolicy({ ...base, selections: [] })
+  assert.deepEqual(empty.effective.map(row => row.skillId), [inherited!.id])
+  assert.equal(empty.effective[0]!.inherited, true)
+  const excluded = composeAgentSkillPolicy({ ...base, selections: [{ skillId: inherited!.id, loadMode: 'excluded' }] })
+  assert.equal(excluded.effective[0]!.loadMode, 'excluded'); assert.equal(excluded.effective[0]!.inherited, false)
+  const selected = composeAgentSkillPolicy({ ...base, selections: [{ skillId: normal!.id, loadMode: 'available' }] })
+  assert.deepEqual(selected.effective.map(row => row.skillId), [normal!.id, inherited!.id])
+})
+
+const dbTest = process.env.DATABASE_URL ? test : test.skip
+dbTest('policy scopes, stale writes, direct references, continuation, restrictions, complete loading and portable choices', async () => {
+  const prisma = new PrismaClient(), userId = randomUUID(), organizationId = randomUUID()
+  const teamId = randomUUID(), otherTeamId = randomUUID(), agentId = randomUUID(), otherAgentId = randomUUID()
+  const projectId = randomUUID()
+  const skills: string[] = []
+  const actor = { actor: { actorId: userId, actorType: 'user', roles: ['owner'] },
+    tenant: { organizationId, teamId }, actionContext: { requestId: randomUUID() } } as AuthorizedActionContext
+  try {
+    await prisma.user.create({ data: { id: userId, email: `${userId}@skill.test`, displayName: 'Skill test', superAdmin: true } })
+    await prisma.organization.create({ data: { id: organizationId, name: 'Skill policy test' } })
+    await prisma.organizationMember.create({ data: { organizationId, userId, role: 'owner' } })
+    await prisma.project.create({ data: { id: projectId, organizationId, name: 'Skill project' } })
+    await prisma.team.createMany({ data: [teamId, otherTeamId].map(id => ({ id, projectId, name: id })) })
+    await prisma.agent.createMany({ data: [{ id: agentId, teamId }, { id: otherAgentId, teamId: otherTeamId }]
+      .map(row => ({ ...row, organizationId, name: 'Skill agent', role: 'assistant', ownerUserId: userId })) })
+    for (let index = 0; index < 2; index++) {
+      const skill = await createPlatformSkill(prisma, userId, { slug: `policy-${randomUUID()}`, name: `Policy skill ${index}`,
+        description: 'Instructions', category: 'Policy test' }); skills.push(skill.id)
+      await createPlatformSkillPage(prisma, userId, skill.id, { kind: 'document', title: 'SKILL.md', body: '[Detail](detail.md)' })
+      await createPlatformSkillPage(prisma, userId, skill.id, { kind: 'document', title: 'detail.md', body: 'Úplné pokyny' })
+      const { snapshot } = await draftPlatformSkillSnapshot(prisma, skill.id)
+      await prisma.catalogContentReview.create({ data: { subjectId: skill.id, subjectKind: 'skill_bundle',
+        digest: catalogContentDigest(snapshot), snapshot, requestKey: randomUUID(), requestedBy: userId,
+        state: 'clean', model: 'synthetic-review', completedAt: new Date() } })
+      await publishPlatformSkill(prisma, userId, skill.id, (await getPlatformSkill(prisma, skill.id)).revision)
+    }
+    assert.equal((await getAgentSkillPolicy(prisma, actor, agentId)).mode, 'all_published')
+    await assert.rejects(getAgentSkillPolicy(prisma, actor, otherAgentId), /Agent not found/)
+    const saved = await saveAgentSkillPolicy(prisma, actor, agentId, { mode: 'selected_only', revision: 0,
+      selections: [{ skillId: skills[0], loadMode: 'always' }] })
+    assert.equal(saved.revision, 1)
+    await assert.rejects(saveAgentSkillPolicy(prisma, actor, agentId, { mode: 'all_published', revision: 0, selections: [] }), /changed/)
+    await assert.rejects(readAgentPublishedSkill(prisma, agentId, { skillId: skills[1]! }), /cannot use/)
+    const read = await readAgentPublishedSkill(prisma, agentId, { skillId: skills[0]! })
+    await assert.rejects(readAgentPublishedSkill(prisma, agentId, { skillId: skills[0]! }, []), /not admitted/)
+    const loaded = await loadAgentAlwaysSkills(prisma, agentId, 1000)
+    assert.deepEqual(loaded.documents.map(row => row.path), ['SKILL.md', 'detail.md'])
+    assert.equal(loaded.documents[1]!.body, 'Úplné pokyny')
+    await assert.rejects(loadAgentAlwaysSkills(prisma, agentId, 2), /context limit/)
+    await saveAgentSkillPolicy(prisma, actor, agentId, { mode: 'selected_only', revision: 1, selections: [] })
+    await assert.rejects(readAgentPublishedSkill(prisma, agentId,
+      { skillId: skills[0]!, ...{ releaseId: read.releaseId, versionId: read.versionId, path: 'detail.md' } }), /cannot use/)
+    await assert.rejects(assertAgentSkillAllowed(prisma, agentId, skills[0]!, skills), /cannot use/)
+    await prisma.$transaction(tx => importPortableAgentSkillPolicy(tx, agentId, { mode: 'selected_only',
+      selections: [{ slug: 'missing-portable-skill', loadMode: 'always' }] }))
+    const portable = await readPortableAgentSkillPolicy(prisma, agentId)
+    assert.equal(portable.mode, 'selected_only'); assert.equal(portable.selections[0]!.slug, 'missing-portable-skill')
+    assert.equal((await resolveAgentSkillPolicy(prisma, agentId)).unavailableSelections.length, 1)
+    await assert.rejects(loadAgentAlwaysSkills(prisma, agentId, 1000), /no longer available/)
+  } finally {
+    await prisma.agent.deleteMany({ where: { id: { in: [agentId, otherAgentId] } } })
+    await prisma.platformSkillAudit.deleteMany({ where: { skillId: { in: skills } } })
+    await prisma.catalogContentReview.deleteMany({ where: { subjectId: { in: skills } } })
+    await prisma.platformSkill.deleteMany({ where: { id: { in: skills } } })
+    await prisma.organization.deleteMany({ where: { id: organizationId } })
+    await prisma.user.deleteMany({ where: { id: userId } }); await prisma.$disconnect()
+  }
+})

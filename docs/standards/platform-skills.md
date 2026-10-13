@@ -23,9 +23,12 @@ serve both surfaces without sharing their access rules.
 
 A category groups skill bundles. Each bundle has a root `SKILL.md`, ordinary
 folders and Markdown references. Metadata describes when to use the skill.
-Management category pages derive distinct names from the complete library;
-skill pages can filter by exact category. This keeps category navigation
-complete as the library grows past a single list page without storing a taxonomy.
+Categories have stable IDs and slugs, editable names, ordering and optimistic
+revisions. Existing category-name links still resolve by their exact label;
+new links use IDs. Rename changes current navigation and leaves release names
+unchanged. Archive requires an empty category or an explicit destination for
+every skill. The library composes search, category and publication filters,
+with URL cursors and a bounded shared catalogue table.
 Folders contain no document body. Optimistic revision checks reject stale
 edits, and a bundle lock prevents publication from interleaving with changes.
 Paths contain at most eight segments, including a document's filename.
@@ -34,7 +37,17 @@ moves or renames that folder.
 
 ## Publication and reads
 
-Saving creates a draft revision. Publishing snapshots the bundle's metadata
+Saving creates a draft revision. **Check content** queues an attributed durable
+review of every raw document and all discovery/source metadata. Publication
+requires the completed successful check for that exact digest in the same
+locked transaction. Metadata, path, reference and restored-version edits need
+another check. A pending or failed check never replaces published content.
+Existing legacy releases remain explicitly unchecked pending migration audit;
+their old IDs are not stamped clean. New seeds and imports create unpublished
+bundles. A checked release revalidates matching evidence on every read and at
+provider-call/resume boundaries. Human provenance is a separate source/license
+footer and never enters loaded Markdown or the worker's discovery receipts.
+Publishing snapshots the bundle's metadata
 and exact document versions. A running agent can continue reading that release
 after a newer one is published. Unpublishing revokes earlier releases too;
 republishing does not revive their IDs. Archived documents cannot be read from
@@ -69,10 +82,24 @@ at provider-call and resume boundaries. Instructions confer no tool, browser,
 identity, tenant-data or action permission and cannot override higher-priority
 instructions or the person's request.
 
-The main prompt carries only a compact discovery doorway, emitted when both
-readers survived the run's resolved tool policy. Skill bodies and catalogue
-contents stay on demand. In this implementation, the orchestrator alone edits
-that main prompt, as Ondrej requested.
+Every readable agent has a Skills tab beside Instructions and Access. It uses
+the same published catalogue and reader, while drafts, edit history and review
+details remain superuser-only. All published skills is the initial mode;
+Selected skills only is an explicit allowlist. Each selected skill is Available
+only or Always loaded. The effective Unslop default is visible in both modes
+and can be changed, excluded or restored with Use default. Built-in agents show
+effective choices read-only. Save changes uses optimistic revisions and the
+agent's existing leave guard; live team/read/edit authority is checked again
+inside each mutation transaction.
+
+One policy resolver governs listing, guessed IDs, references, continuation and
+retained receipts. Setup freezes available IDs; later grants wait for a new run
+and restrictions take effect immediately. Always-loaded roots and their pinned
+local dependency graph load completely with ordinary version/hash receipts.
+Unavailable always-loaded choices or overflow block starting the task rather
+than silently dropping content. Skills never override the separate tool policy.
+Clones preserve configured choices. Portable Agent Store policies carry slugs;
+unresolved slugs stay visible as unavailable and never widen selected-only.
 
 ## Shipped source material
 
@@ -85,6 +112,9 @@ The existing database reconciliation step provisions absent starter slugs.
 Repeated reconciliation never overwrites edits or republishes an unpublished
 skill. Later source changes therefore do not silently change an existing
 installation's library; platform superusers maintain its published guidance.
+Import previews an exact commit from `UnlikeOtherAI/nessie-skills`, then creates
+only missing slugs as unpublished bundles. It never executes repository code,
+updates from branch heads, overwrites a retained slug or publishes automatically.
 See the corpus README for source evidence and licensing. Public availability
 alone is not permission to copy another skill.
 
