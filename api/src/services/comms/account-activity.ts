@@ -13,10 +13,11 @@ export const loadCommsAccountActivity = async (
   const teamIds = await visibleCommsTeamIds(prisma, actor)
   const endpoint = await prisma.commsEndpoint.findFirst({
     where: { id: endpointId, organizationId: actor.tenant.organizationId, teamId: { in: teamIds } },
-    select: { id: true, label: true, roomChannel: true },
+    select: { id: true, teamId: true, label: true, roomChannel: true },
   })
   const room = endpoint?.roomChannel
-  if (!room || room.deletedAt || room.systemChannelType !== 'client_channel' || room.projectId !== null) return null
+  if (!room || room.organizationId !== actor.tenant.organizationId || room.teamId !== endpoint.teamId
+    || room.deletedAt || room.systemChannelType !== 'client_channel' || room.projectId !== null) return null
   const thread = await prisma.thread.findFirst({
     where: { channelId: room.id, ...(threadId ? { id: threadId } : {}) },
     orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
