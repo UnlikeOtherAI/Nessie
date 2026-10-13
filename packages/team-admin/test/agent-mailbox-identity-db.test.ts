@@ -56,8 +56,11 @@ dbTest('mailbox identities preserve PA collision reservations across teams and p
     assert.equal(first.enabled, true)
     assert.equal(first.canSend, false)
     assert.equal(first.sendPolicy, 'auto_reply')
+    const renewedOrigin = { userId: users[0].id, consentId: randomUUID() }
     await updateAgentMailbox(prisma, { mailboxId: first.id, organizationId: org.id,
-      teamId: teams[0].id, canSend: true })
+      teamId: teams[0].id, canSend: true, inferenceOrigin: renewedOrigin })
+    assert.deepEqual((await prisma.agentMailbox.findUniqueOrThrow({ where: { id: first.id },
+      select: { inferenceOrigin: true } })).inferenceOrigin, renewedOrigin)
     const paused = await updateAgentMailbox(prisma, { mailboxId: first.id, organizationId: org.id,
       teamId: teams[0].id, enabled: false })
     assert.equal(paused?.canSend, false)

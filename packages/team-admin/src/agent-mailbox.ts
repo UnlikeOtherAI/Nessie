@@ -198,7 +198,8 @@ export const updateAgentMailbox = async (
     if (!current?.enabled || input.enabled === false) throw new AgentMailboxError('not_owner', 'Enable email before allowing sends.')
   }
   const changed = await prisma.agentMailbox.updateMany({ where, data: {
-    ...(input.enabled === true && input.inferenceOrigin ? { inferenceOrigin: input.inferenceOrigin } : {}),
+    ...((input.enabled === true || input.canSend === true) && input.inferenceOrigin
+      ? { inferenceOrigin: input.inferenceOrigin } : {}),
     ...(input.enabled !== undefined ? { enabled: input.enabled } : {}),
     ...(input.enabled === false ? { canSend: false } : input.canSend !== undefined ? { canSend: input.canSend } : {}),
     ...(input.sendPolicy ? { sendPolicy: input.sendPolicy } : {}),
