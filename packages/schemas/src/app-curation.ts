@@ -20,10 +20,11 @@ export const AppCurationRevisionParamsSchema = z.object({
 }).strict()
 export const AppCurationRecordSchema = z.object({
   appId: z.string().uuid(), revision: z.number().int(), fields: AppCurationFieldsSchema,
-  classification: CatalogClassificationSchema, review: CatalogContentReviewSchema.nullable(),
+  classification: CatalogClassificationSchema, review: CatalogContentReviewSchema.nullable(), reviewCurrent: z.boolean(),
   candidate: z.object({
     id: z.string().uuid(), revision: z.number().int(), fields: AppCurationFieldsSchema,
     classification: CatalogClassificationSchema, review: CatalogContentReviewSchema.nullable(),
+    reviewCurrent: z.boolean(), canApply: z.boolean(),
   }).nullable(),
 })
 export type AppCurationFields = z.infer<typeof AppCurationFieldsSchema>

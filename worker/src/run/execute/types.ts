@@ -98,6 +98,7 @@ export type ExecutionDependencies = {
 }
 
 export type RunContext = {
+  admittedSkillIds?: readonly string[]
   /** Server-verified unattended mail dispatch; presentation is decided at completion. */
   mailAutomation?: boolean
   mailAutomationNeedsAttention?: boolean

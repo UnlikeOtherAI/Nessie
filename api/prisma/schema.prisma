@@ -6220,6 +6220,7 @@ model ToolRegistryEntry {
 }
 
 model McpCatalogEntry {
+  contentCapabilitySnapshot Json? @map("content_capability_snapshot")
   contentOrigin         String?  @map("content_origin")
   endorsedDigest        String?  @map("endorsed_digest")
   curatedFields         String[] @default([]) @map("curated_fields")
