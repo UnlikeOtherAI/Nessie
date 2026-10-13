@@ -3184,6 +3184,33 @@ html[data-desktop-platform='linux'] #root {
   cursor: not-allowed;
 }
 
+.sidebar-menu-sortable {
+  position: relative;
+}
+
+.sidebar-menu-sortable[data-dragging='true'] {
+  z-index: 1;
+  background: var(--sb);
+  opacity: 0.8;
+}
+
+.sidebar-menu-drag-handle {
+  min-width: 28px;
+  height: var(--menu-row);
+  cursor: grab;
+  touch-action: none;
+}
+
+.touch-sidebar .sidebar-menu-drag-handle {
+  width: 44px;
+  height: 44px;
+  flex-basis: 44px;
+}
+
+.sidebar-menu-drag-handle:active {
+  cursor: grabbing;
+}
+
 .sidebar-menu-star[aria-pressed='true'] {
   color: var(--warning-text);
 }

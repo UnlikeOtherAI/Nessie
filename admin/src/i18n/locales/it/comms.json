@@ -312,7 +312,11 @@
     "stageCount_other": "{{count}} clienti in questa fase",
     "stageCount": "{{count}} clienti in questa fase",
     "expand": "Espandi {{name}}",
-    "collapse": "Comprimi {{name}}"
+    "collapse": "Comprimi {{name}}",
+    "reorderMailbox": "Sposta {{label}}",
+    "reorderInstructions": "Premi Spazio per selezionare una casella, usa le frecce per spostarla e premi Spazio per rilasciarla. Premi Esc per annullare.",
+    "reorderPosition": "{{label}}, posizione {{position}} di {{total}}.",
+    "reorderCancelled": "Spostamento di {{label}} annullato."
   },
   "chips": {
     "label": "Filtri attivi",
