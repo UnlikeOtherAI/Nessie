@@ -315,3 +315,14 @@ fixture RPM was built with the real native helper and immutable payload producer
 It is not yet installed evidence. Reserved-only crash recovery and the actual
 API/worker conversation remain the next acceptance checks; live OpenAI login,
 Windows/macOS activation and background authorization are still unverified.
+
+Runtime custody fixtures now reconstruct both unprepared `not_sent` and prepared
+unknown outcomes from an actual encrypted reservation file loaded by new objects,
+require exact signed ACK before reservation retirement, and refuse invocation after
+the durable pre-provider close fence. They make no kernel-stop claim. The installed
+candidate can exercise actual credential Node death with owner-only profile file
+`installed-fixture-fault.json` containing
+`{"version":1,"operation":"crash_once_before_terminal"}`. The mock consumes this
+public flag through the real CAS/barrier and SIGKILLs itself after the mock POST,
+before terminal output/usage. Root's installed journey must prove restart settles
+unknown original liability without a second POST, then clears custody on disconnect.

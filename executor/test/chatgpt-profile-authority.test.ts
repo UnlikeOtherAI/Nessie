@@ -3,7 +3,7 @@ import { createHash, generateKeyPairSync, randomUUID, verify } from 'node:crypto
 import test from 'node:test'
 import { canonicalExecutorJson, canonicalExecutorPayload, type PersonalChatgptConnectIntent } from '@nessie/schemas'
 import { chatgptCompanionFingerprint, renewChatgptProfileAuthority,
-  validateChatgptPairingState } from '../src/chatgpt-profile-authority.js'
+  validateChatgptPairingState, chatgptPreparationPublicKey } from '../src/chatgpt-profile-authority.js'
 import { ChatgptProfileRecordSchema } from '../src/chatgpt-profile-records.js'
 import type { ExecutorLocalState } from '../src/state-store.js'
 
@@ -73,6 +73,15 @@ test('a public intent cannot authenticate another computer or paired server', ()
   assert.throws(() => validateChatgptPairingState(f.state, { ...f.intent, executorId: randomUUID() }))
   assert.throws(() => validateChatgptPairingState(f.state, { ...f.intent, apiOrigin: 'https://foreign.example' }))
   assert.throws(() => validateChatgptPairingState({ ...f.state, connectionEpoch: undefined }, f.intent))
+})
+
+test('first-use preparation canonicalizes real pairing-code raw keys without adopting another public key', () => {
+  const f = fixture()
+  const der = Buffer.from(f.state.machinePublicKey, 'base64url')
+  assert.equal(chatgptPreparationPublicKey({ ...f.state, machinePublicKey: der.subarray(-32).toString('base64url') }),
+    f.state.machinePublicKey)
+  assert.equal(chatgptPreparationPublicKey(f.state), f.state.machinePublicKey)
+  assert.throws(() => chatgptPreparationPublicKey({ ...f.state, machinePublicKey: 'a'.repeat(43) }), /unavailable/u)
 })
 
 for (const mutation of ['digest', 'team', 'owner', 'parent_epoch', 'key']) {

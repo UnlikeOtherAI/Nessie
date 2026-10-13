@@ -77,6 +77,18 @@ export class ChatgptCredentialStore {
     })
   }
 
+  /** Explicit fresh sign-in may retire a spent marker, never recover its predecessor grant. */
+  clearSpent(): Promise<boolean> {
+    return this.locked('grant', async () => {
+      const prior = await this.read('grant')
+      if (!prior || prior.record.rotationId === null || prior.record.tokens !== null) return false
+      await this.input.authority.assertCurrent('grant')
+      await this.input.mutation.mutate(this.path, { operation: 'delete', expectedDigest: prior.digest })
+      await this.input.mutation.barrier(this.directory)
+      return true
+    })
+  }
+
   /** Persist nonretryability before POST; only an exact successful CAS publishes replacements. */
   refresh(exchange: (previous: ChatgptTokens) => Promise<ChatgptTokens>): Promise<ChatgptTokens> {
     return this.locked('grant', async () => {
