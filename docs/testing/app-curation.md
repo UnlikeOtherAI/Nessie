@@ -5,13 +5,17 @@ The home is the existing `/admin/apps/:slug` page. Platform superusers open
 have no editing doorway. The dialog uses the shared navigation overlay and
 preserves saved candidates across closing, refresh and reopening.
 
-Run `test:app-curation` through Turbo for `@nessie/mcp-manage` and `@nessie/api`
+Run `test:app-curation` through Turbo for `@nessie/mcp-client`, `@nessie/mcp-manage` and `@nessie/api`
 with an exported, exclusive migrated `DATABASE_URL`. The package gate covers
 exact snapshot evidence, nested schema invalidation, credential omission,
 curated ownership, registry refresh and blocked moderation. The API gate covers
 live platform authority, foreign private rows, forged checked assertions,
 immutable drafts, revision conflicts and incomplete evidence refusal. Its clean
 review fixture represents a completed trusted scanner result, not an LLM call.
+The client gate exercises all-page metadata discovery, repeated cursors,
+duplicate identifiers, inconsistent counts, missing templates and bounded
+page/entry/byte/deadline failures. Normal account discovery keeps its existing
+single-page semantics; the complete metadata path is explicit and privileged.
 
 Run `pnpm --filter @nessie/admin test:e2e:app-curation` locally and headless.
 Use this worktree's `NESSIE_API_PORT` and `NESSIE_ADMIN_PORT`; the harness starts

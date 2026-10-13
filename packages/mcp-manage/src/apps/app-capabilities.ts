@@ -96,6 +96,8 @@ export const defaultCapabilityListing: CapabilityListingFactory = (
 }
 
 export type CapabilityDiscoveryOptions = {
+  /** Reserved for explicit platform content checks, not ordinary account discovery. */
+  completeMetadata?: boolean
   managerFactory?: ManagerFactory
   /**
    * Defaults to the real listing adapter, so no production caller can silently
@@ -127,6 +129,7 @@ export type AppCapabilityDiscovery = {
   /** Captured listings; counts alone cannot justify complete instruction review. */
   resources?: readonly unknown[] | null
   prompts?: readonly unknown[] | null
+  resourceTemplates?: readonly unknown[] | null
   /** All advertised collection pages were read, not merely the first page. */
   listingsComplete?: boolean
   error: string | null
@@ -238,6 +241,14 @@ export const discoverAppCapabilities = async (
   // `manager.open()` resolving means the MCP `initialize` handshake completed,
   // so everything below is a failure of a specific read, not of the connection.
   try {
+    if (options.completeMetadata) {
+      const all = await manager.discoverCompleteMetadata(connectionId)
+      return { reachable: true, initializationSuccessful: true, latencyMs: elapsed(),
+        descriptors: all.tools, resources: all.resources, resourceTemplates: all.resourceTemplates,
+        prompts: all.prompts,
+        toolCount: all.complete ? all.tools.length : null, resourceCount: all.complete ? all.resources.length : null,
+        promptCount: all.complete ? all.prompts.length : null, listingsComplete: all.complete, error: all.error }
+    }
     const descriptors = await manager.listTools(connectionId)
     if (!Array.isArray(descriptors)) {
       return failedAfterHandshake('tools/list response was not an array', elapsed())

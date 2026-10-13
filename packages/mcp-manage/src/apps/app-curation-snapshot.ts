@@ -1,7 +1,7 @@
 import type { McpCatalogEntry, Prisma } from '@prisma/client'
 import type { AppCurationFields, CatalogContentSnapshot, CatalogClassification } from '@nessie/schemas'
 import { CATALOG_CONTENT_RUBRIC_VERSION, CATALOG_CONTENT_SCANNER_VERSION } from '@nessie/schemas'
-import { catalogContentDigest } from '@nessie/runtime'
+import { catalogContentDigest, hashJsonValue } from '@nessie/runtime'
 import { firstPartyProviderOf, firstPartyToolDescriptors } from '../first-party-providers.js'
 import { toJsonRecord } from '../mcp-catalog-guards.js'
 
@@ -37,6 +37,7 @@ export const appConfigurationIdentity = (row: Pick<AppSnapshotRow,
     // Stdio packages are not editable in this surface. Their identity still invalidates old evidence.
     command: transport.command ?? null, package: transport.package ?? null, version: transport.version ?? null,
     transportShape: configurationShape(transport), authShape: configurationShape(row.authConfig),
+    configurationDigest: `nessie_${hashJsonValue({ transport: row.defaultTransportConfig, auth: row.authConfig })}`,
   }
 }
 

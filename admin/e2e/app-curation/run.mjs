@@ -24,6 +24,7 @@ try {
       if (response.status() >= 500) console.log('Failed module:', response.url())
     })
     const open = async () => {
+      await page.getByText('Public guide', { exact: true }).first().waitFor()
       const button = page.getByRole('button', { name: 'Edit', exact: true }).filter({ visible: true })
       if (!await button.last().click({ timeout: 1500 }).then(() => true).catch(() => false)) {
         await page.getByRole('button', { name: 'More page actions', exact: true }).filter({ visible: true }).first().click()
@@ -64,9 +65,11 @@ try {
     await page.getByTestId('app-curation-apply').click()
     await page.getByRole('dialog').waitFor({ state: 'hidden' })
     await page.reload()
-    await page.getByText('Clear instructions for project work.', { exact: true }).first().waitFor()
+    await page.getByText('Public guide', { exact: true }).first().waitFor()
     assert.equal(state.app.classification, 'checked')
     await open()
+    assert.equal(await page.getByLabel('Short description', { exact: true }).inputValue(),
+      'Clear instructions for project work.', 'applied text survives refresh')
     await page.getByLabel('Description', { exact: true }).fill('Unsaved instructions retained after a conflict.')
     state.failNext = 409
     await page.getByTestId('app-curation-save').click()
