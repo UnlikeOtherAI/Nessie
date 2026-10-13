@@ -20,7 +20,7 @@ import { WorkflowInstallationDetail } from '../../src/components/features/workfl
 import { initializeLocalization } from '../../src/i18n/i18n'
 import type { AgentRecord, AgentTriggerRecord, ChannelRecord } from '../../src/lib/api-client'
 import { LocalBackProvider } from '../../src/navigation/LocalBackContext'
-import { DocsScenario, DocumentDetailScenario, documentGet, refuseDocumentCreate } from './documents'
+import { DocsScenario, DocumentDetailScenario, documentGet, refuseDocumentCreate, spaces } from './documents'
 import { InternalEventDetailScenario, internalEventGet, refuseFinanceCreate, registerFinanceFixture } from './internal-events'
 import { machineAccessGet, machineAccessPost } from './machine-access'
 import { refuseCommentCreate, socialCommentGet } from './social-comments'
@@ -328,6 +328,7 @@ const client = {
   },
   patch: async () => ({ ok: true }),
   post: async (path: string, body: { type: AgentTriggerRecord['type'] } & Record<string, unknown>) => {
+    if (path === `/api/knowledge-base/projects/${PROJECT}/documents`) return spaces[0]
     if (path === `/api/projects/${PROJECT}/boards/${BOARD}/project-manager`) {
       fixture.posted.push({ body, path })
       return { agentId: AGENT_ID, channel: channels[0], threadId: TICKET_TRIGGER }

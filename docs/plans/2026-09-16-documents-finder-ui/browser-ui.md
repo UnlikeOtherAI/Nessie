@@ -639,6 +639,15 @@ useTransferPages()                           // POST /transfers (move | copy), n
 useTransferStatus(transferId?)               // GET /transfers/:id, refetchInterval 2s while queued|running
 ```
 
+The project Docs tab resolves its canonical Documents folder through
+`useEnsureProjectDocumentsSpace` on entry, using the existing idempotent
+`POST /knowledge-base/projects/:projectId/documents` route. The returned folder
+is included even when the paginated spaces list omits it, and is the default
+destination for New → Folder, Document, Spreadsheet and Upload. Explicit
+document links still select their own authorized space. A failed canonical
+read offers Retry; read-only folders have no creation menu. No ad-hoc space is
+created to compensate for a missing list result.
+
 Every mutation invalidates `knowledgeKeys.pages(spaceId)`, `knowledgeKeys.root`
 and, for shares, `knowledgeKeys.sharedWithMe` and `knowledgeKeys.pageInfo`.
 Query keys follow `src/lib/query-keys.ts` (family root prefix, no literals at
