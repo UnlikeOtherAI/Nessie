@@ -11,7 +11,7 @@ import { createThreadMessage } from '../message-create.js'
 export class CommsSenderRequestError extends Error {
   constructor(readonly status: number, readonly code: string, message: string) { super(message) }
 }
-const refuse = (code: string, message: string): never => { throw new CommsSenderRequestError(409, code, message) }
+function refuse(code: string, message: string): never { throw new CommsSenderRequestError(409, code, message) }
 
 /** Prepare replies through the ordinary human-message transaction and its durable wake. */
 export const requestCommsSenderReply = async (
@@ -34,6 +34,11 @@ export const requestCommsSenderReply = async (
       !== JSON.stringify(input.selection.messageIds)
     || input.agentEndpointId && stored.data.agentEndpointId !== input.agentEndpointId)) {
     refuse('SEND_KEY_REUSED', 'This request key belongs to another instruction.')
+  }
+  if (previous && stored.success) {
+    // Recover an already committed instruction even if the responder or selected email changed afterwards.
+    const thread = await prisma.thread.findUniqueOrThrow({ where: { id: previous.threadId }, include: { channel: true } })
+    return { result: { kind: 'replayed' as const }, thread, threadId: previous.threadId, messageId: previous.id }
   }
   const rows = await prisma.commsMessage.findMany({ where: {
     conversation: scope.where, kind: 'inbound', providerDeletedAt: null, streamId: { not: null },

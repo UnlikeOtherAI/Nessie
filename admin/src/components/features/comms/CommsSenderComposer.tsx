@@ -25,7 +25,7 @@ export const CommsSenderComposer = ({ anchorId, detail, endpointId, draft, agent
     selection: selectedMessages.filter((item) => item.id !== id) })
   const submit = async (event?: FormEvent) => {
     event?.preventDefault()
-    if (!target || !draft.draft.content.trim() || request.isPending) return
+    if ((!target && !draft.draft.submitted) || !draft.draft.content.trim() || request.isPending) return
     setError('')
     const submitted = { ...draft.draft,
       submitted: draft.draft.submitted ?? { agentEndpointId: agentEndpointId! } }
@@ -69,7 +69,8 @@ export const CommsSenderComposer = ({ anchorId, detail, endpointId, draft, agent
         }}
         placeholder={t('sender.placeholder')} rows={2} value={draft.draft.content} />
       <div className="admin-compose-send-slot" ref={sendSlot}>
-        <button className="admin-compose-send comms-compose-send" disabled={!target || !draft.draft.content.trim() || request.isPending}
+        <button className="admin-compose-send comms-compose-send"
+          disabled={(!target && !frozen) || !draft.draft.content.trim() || request.isPending}
           type="submit">
           {t(frozen ? 'sender.retry' : 'sender.prepare')}
         </button>
