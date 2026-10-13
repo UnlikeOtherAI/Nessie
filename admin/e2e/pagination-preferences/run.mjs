@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { mkdir } from 'node:fs/promises'
 import { resolve } from 'node:path'
+import { mailboxPagination } from './mailbox.mjs'
 import { launchBrowser } from '../navigation/lib/browser.mjs'
 import { ADMIN_URL } from '../navigation/lib/config.mjs'
 import { assertFreshServersAvailable, startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
@@ -72,6 +73,7 @@ try {
     assert.equal(await size().inputValue(), '100')
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), 'No horizontal overflow')
     await context.close()
+    await mailboxPagination(browser, artifacts, width, height)
   }
   assert.deepEqual(errors, [])
   console.log(`Pagination preferences passed at desktop and phone sizes. Artifacts: ${artifacts}`)
