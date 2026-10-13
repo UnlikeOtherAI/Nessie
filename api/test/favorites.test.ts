@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import type { PrismaClient } from '@prisma/client'
+import type { Prisma, PrismaClient } from '@prisma/client'
 
 import {
   FavoriteServiceError,
@@ -34,6 +34,10 @@ const matchesFavorite = (
 
 const makePrisma = (favorites: FavoriteRow[]): PrismaClient =>
   ({
+    $queryRaw: async (query: Prisma.Sql) => {
+      const [organizationId, userId] = query.values
+      return favorites.filter((row) => row.organizationId === organizationId && row.userId === userId)
+    },
     agent: {
       count: async () => 0,
     },

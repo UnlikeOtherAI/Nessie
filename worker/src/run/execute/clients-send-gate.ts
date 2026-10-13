@@ -111,7 +111,7 @@ const roomImpliedScopes = async (
     { scopeId: endpoint.organizationId, scopeType: 'organization' },
     { scopeId: endpoint.teamId, scopeType: 'team' },
     ...(room ? [
-      { scopeId: room.projectId, scopeType: 'project' },
+      ...(room.projectId ? [{ scopeId: room.projectId, scopeType: 'project' }] : []),
       { scopeId: room.teamId, scopeType: 'team' },
       { scopeId: room.id, scopeType: 'channel' },
       ...room.agentBindings.map((binding) => ({ scopeId: binding.agentId, scopeType: 'agent' })),

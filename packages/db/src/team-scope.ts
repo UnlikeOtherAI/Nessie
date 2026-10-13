@@ -29,12 +29,15 @@ export const projectInTeamWhere = (selectedTeamId: string): Prisma.ProjectWhereI
 }
 
 /**
- * A channel is in its project's team — shared rooms, direct messages and
- * system homes included: each team has its own channel root (`channelRoot`
- * project with `Project.teamId`).
+ * Ordinary rooms are in their project's team. Clients activity rooms have
+ * no project; their explicit team owns them. The nested conjunction lets a
+ * caller add its own audience OR without replacing this team boundary.
  */
 export const channelInTeamWhere = (teamId: string): Prisma.ChannelWhereInput => ({
-  project: { is: projectInTeamWhere(teamId) },
+  AND: [{ OR: [
+    { project: { is: projectInTeamWhere(teamId) } },
+    { systemChannelType: 'client_channel', projectId: null, teamId: teamId || NO_SELECTED_TEAM_ID },
+  ] }],
 })
 
 /**
@@ -159,9 +162,9 @@ export const projectOwningTeamId = async (
  * is a hidden system team.
  */
 export const channelRoomTeamId = (channel: {
-  project: { teamId: string | null }
+  project: { teamId: string | null } | null
   teamId: string
-}): string => channel.project.teamId ?? channel.teamId
+}): string => channel.project?.teamId ?? channel.teamId
 
 /**
  * The team a channel's work is in: its project's (`projectOwningTeamId`),
@@ -176,9 +179,11 @@ export const resolveChannelOwningTeamId = async (
 ): Promise<string | null> => {
   const channel = await prisma.channel.findFirst({
     where: { id: input.channelId, organizationId: input.organizationId },
-    select: { projectId: true },
+    select: { projectId: true, teamId: true, systemChannelType: true },
   })
-  return channel ? projectOwningTeamId(prisma, channel.projectId) : null
+  if (!channel) return null
+  return channel.systemChannelType === 'client_channel' && channel.projectId === null
+    ? channel.teamId : channel.projectId ? projectOwningTeamId(prisma, channel.projectId) : null
 }
 
 /**

@@ -546,7 +546,11 @@ current mailbox entitlement checks. Messages arriving after the displayed
 selection remain unread. Explicitly opening a conversation preview marks its
 displayed selection too; automatic preview offers and background reads remain PEEK. Failed writes restore the list and refetch provider
 truth; unread-only views optimistically remove the opened row.
-The reader shows a localized inline error when its mark-read write fails. The
+The unread indicator clears on the first human open. Idempotent mark-read writes and
+mailbox reads retry temporary provider failures at most twice; confirmed reads
+update the list without immediately refetching stale
+provider labels. An exhausted write restores only its own row and shows a
+localized inline error. Conversations known to be read in the list do not issue another write. The
 message belongs to that account, folder and conversation; navigating elsewhere
 does not carry it into another email. Folder Save uses the shared form-error
 presentation for transport and authorization refusals.
@@ -556,7 +560,9 @@ no team override and needs no mailbox-list lookup; the selected team still
 governs server entitlement and separates cached folder policies.
 
 The canonical compose tool posts the existing AgentCard form directly. Empty
-optional Cc and Bcc rows are omitted; existing recipients remain editable, and
+optional Cc and Bcc rows are omitted in both open and settled cards, including
+the normalized empty recipient arrays recorded by Send. Nonempty recipients
+remain visible; existing recipients remain editable in open forms, and
 Edit opens the full Mail composer to add recipients. A mail
 form's Cancel uses a structural non-submitting action, claims the card once,
 closes it and publishes its updated state. It creates no response message,
@@ -633,6 +639,13 @@ revocation prevents its old correction receipt from hiding the new failure.
 They do not force a duplicate completion acknowledgement after a successfully
 posted mail form. Action failures and unclassified older failures remain visible;
 human chat keeps its ordinary final answer.
+Unattended mail arrival runs propose Gmail replies through `mailbox_compose`
+without creating or updating a provider Gmail draft first. The dispatcher
+refuses `gmail_draft_create/update` in that typed scope before credential or
+provider access and returns a correctable route instruction. The same exact-call
+audit and crash recovery classify this correction; real provider, access and
+other action failures remain visible. Direct human Gmail draft tools and the
+human Mail editor retain their provider-backed workflow and send authorization.
 IMAP compose and send preserve `{folder, uidValidity, inReplyToUid}` from the actual read.
 Every UID reply requires UIDVALIDITY, including default and case-insensitive INBOX; PEEK checks that epoch before fetching,
 and a changed epoch or missing referenced message refuses before SMTP. A folder-local UID is
@@ -726,10 +739,28 @@ See [attachment sending verification](../testing/email-attachments.md).
 
 ## Reading formatting and received files
 
-The shared `EmailMessageBody` preserves sanitized HTML structure with readable
-headings, paragraphs, lists, quotes and tables. A bounded inline-style allowlist
-retains safe typography, colors, alignment and cell spacing; CSS URLs and
-positioning are stripped. Links are colored and underlined;
+Connected and hosted mail share `MailboxWorkspace`. In a split layout its
+email list has the shared `ColumnEdgeResizer` pill, supports pointer/touch drag
+and keyboard resizing, and remembers the committed width in device-local
+`localStorage` (`nessie.mail.listWidth`). No server preference or device sync
+is involved. A narrow allocation clamps the displayed width to preserve the
+reader without replacing the saved preference; phones retain their full-width
+list and route-based reader. The local headless
+`pnpm --filter @nessie/admin exec node e2e/connected-mail/layout.mjs` journey
+checks drag, keyboard, reload, mailbox changes, narrow allocation recovery and
+idle scrollbar hiding for every shared menu in desktop and mobile shell modes.
+
+The shared `EmailMessageBody` renders sanitized HTML in `EmailHtmlFrame`, a
+borderless, script-disabled iframe. Sender table layouts, presentation attributes,
+inline styles and filtered embedded stylesheets are isolated from the app CSS.
+Stored stylesheets have an inert type activated only inside the frame, so cached
+older readers cannot apply sender CSS to the application.
+No app borders or padding are applied to email tables. A parent-owned
+ResizeObserver measures the content after loads and width changes and grows
+the frame to its full height; only the conversation scrolls. Fixed-width mail
+scales to fit narrower readers. The shared PostCSS presentation grammar removes
+resource-loading CSS, positioning, imports and font downloads; iframe CSP also
+blocks scripts, forms and unsolicited resource loads. Links are colored and underlined;
 plain-text mail retains its whitespace and exposes explicit web and email
 addresses as safe anchors. Remote images require a per-message choice, including
 when the reader switches messages without unmounting.
@@ -745,7 +776,28 @@ an attachment disposition. It creates no durable file or identity copy. Hosted
 files continue through FileService's existing attachment ACL. Previewed text is
 escaped, including HTML attachments; image SVG is download-only.
 
-The focused headless `test:e2e:mail-reader` journey verifies formatting, visible
-links, file previews and download bytes at desktop and phone widths. Release
+The focused headless `test:e2e:mail-reader` journey verifies CSS isolation, complete frame height, delayed image resizing,
+first-open read recovery, visible links, file previews and download bytes at desktop and phone widths. Release
 acceptance also opens existing emails in the UnlikeOtherAI team's live app and
 verifies real provider attachment downloads there.
+
+### Clients draft review in the conversation
+
+The Inbox conversation's **Review** action opens the canonical frozen email
+form in the shared dialog. Reading that proposal does not require membership
+of the agent's activity room and never enrolls the reader there. The projection
+resolves only the current waiting run's approval, checks that its frozen
+Clients receipt belongs to this conversation, and applies the existing named
+approver, selected-team, conversation and mailbox authority checks. Send and
+Cancel still resolve the original approval; a missing or changed proposal
+shows an unavailable state instead of opening an unrelated draft.
+
+Clients frozen proposals accept the same bounded `attachmentIds` selection as
+the send tool. The full argument hash covers that selection. Preview reads
+check each stored file through the normal selected-team attachment ACL, verify
+its immutable bytes through the shared bounded mail file reader, and return
+only authorized name/type/size and ordinary authenticated download paths. A
+removed, unreadable, cross-team or missing file makes the proposal unavailable.
+The shared attachment cards and viewer show those files inside the review form;
+there is no separate upload or access grant. Attachment-free older preview
+responses retain their original shape.

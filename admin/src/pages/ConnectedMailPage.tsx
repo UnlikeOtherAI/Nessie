@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { ApiClientError } from '@nessie/client-core'
 import { useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import type {
   ConnectedMailConversation, ConnectedMailMessage, ConnectedMailSource, ConnectedMailThreadSummary,
@@ -161,6 +162,7 @@ export const ConnectedMailPage = () => {
   useEffect(() => {
     if (!entitledAddress || !threadId || isCompose || !conversation.data?.messages.length
       || conversation.data.id !== threadId) return
+    if (threadQuery.data?.items.find((thread) => thread.id === threadId)?.unread === false) return
     const messageIds = conversation.data.messages.map((message) => message.id)
     const identity = JSON.stringify([
       entitledAddress.source, entitledAddress.accountId, entitledAddress.folder, threadId, messageIds,
@@ -168,12 +170,13 @@ export const ConnectedMailPage = () => {
     if (opened.current === identity) return
     opened.current = identity
     markRead.mutate({ address: entitledAddress, threadId, messageIds })
-  }, [conversation.data, entitledAddress, isCompose, markRead, threadId])
+  }, [conversation.data, entitledAddress, isCompose, markRead, threadId, threadQuery.data])
   const readError = markRead.isError && markRead.variables && markRead.variables.threadId === threadId
     && markRead.variables.address.source === address?.source
     && markRead.variables.address.accountId === address?.accountId
     && markRead.variables.address.folder === address?.folder
-    ? formErrorMessage(markRead.error, t('mail.markReadError')) : undefined
+    ? markRead.error instanceof ApiClientError && markRead.error.code === 'PROVIDER_FAILED'
+      ? t('mail.markReadError') : formErrorMessage(markRead.error, t('mail.markReadError')) : undefined
 
   const threads = threadQuery.data?.items ?? []
   const replyTo = conversation.data?.messages.find((message) => message.id === replyMessageId)

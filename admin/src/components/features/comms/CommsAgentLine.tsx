@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next'
 import { ApiClientError } from '@nessie/client-core'
 import { CLIENTS_AGENT_REPLY_CAPS, type CommsAutomationState, type CommsConversationDetail } from '@nessie/schemas'
 import { useCommsMutation } from '../../../facades/comms/hooks'
+import { CommsMailDraftReview } from './CommsMailDraftReview'
 
 type Conversation = CommsConversationDetail['conversation']
 
@@ -22,8 +23,8 @@ export const agentLineOffersTakeOver = (conversation: Conversation): boolean =>
   TAKE_OVER_STATES.has(conversation.automation.state)
   && conversation.permissions.canClaim && !conversation.assignedUserId
 
-const activityPath = (activity: NonNullable<Conversation['automation']['activity']>): string =>
-  `/channels/${encodeURIComponent(activity.channelId)}/threads/${encodeURIComponent(activity.threadId)}`
+const activityPath = (endpointId: string, activity: NonNullable<Conversation['automation']['activity']>): string =>
+  `/comms/accounts/${encodeURIComponent(endpointId)}/activity?thread=${encodeURIComponent(activity.threadId)}`
 
 const buttonClass = 'admin-button admin-button-secondary admin-button-compact'
 
@@ -37,6 +38,7 @@ export const CommsAgentLine = ({ conversation }: { conversation: Conversation })
   const { t } = useTranslation('comms')
   const mutation = useCommsMutation(conversation.id)
   const [error, setError] = useState('')
+  const [reviewOpen, setReviewOpen] = useState(false)
   const { activity, agent, canResume, detail, mode, state } = conversation.automation
   if (state === 'off') return null
 
@@ -63,6 +65,7 @@ export const CommsAgentLine = ({ conversation }: { conversation: Conversation })
   const takeOver = agentLineOffersTakeOver(conversation)
   const resume = RESUME_STATES.has(state) && canResume
   const review = state === 'awaiting_approval' && activity
+  const emailReview = state === 'awaiting_approval' && conversation.provider === 'email'
 
   const run = async (action: () => Promise<unknown>, refusal: (cause: unknown) => string) => {
     setError('')
@@ -105,20 +108,24 @@ export const CommsAgentLine = ({ conversation }: { conversation: Conversation })
               {t('agentLine.resume')}
             </button>
           ) : null}
-          {review ? <Link className={buttonClass} to={activityPath(review)}>{t('agentLine.review')}</Link> : null}
+          {emailReview ? <button className={buttonClass} onClick={() => setReviewOpen(true)} type="button">
+            {t('agentLine.review')}</button>
+            : review ? <Link className={buttonClass} to={activityPath(conversation.endpointId, review)}>{t('agentLine.review')}</Link> : null}
           {state === 'paused_authority' ? (
             <Link className="text-[color:var(--lnk)] hover:underline" to={`/comms/accounts/${encodeURIComponent(conversation.endpointId)}`}>
               {t('agentLine.openChannel')}
             </Link>
           ) : null}
           {activity && !review ? (
-            <Link className="text-[color:var(--lnk)] hover:underline" to={activityPath(activity)}>
+            <Link className="text-[color:var(--lnk)] hover:underline" to={activityPath(conversation.endpointId, activity)}>
               {t('agentLine.activity')}
             </Link>
           ) : null}
         </span>
       </div>
       {error ? <p className="mt-1 text-[color:var(--danger-text)]" role="alert">{error}</p> : null}
+      {emailReview && reviewOpen ? <CommsMailDraftReview key={conversation.id}
+        conversationId={conversation.id} onClose={() => setReviewOpen(false)} /> : null}
     </div>
   )
 }
