@@ -15,7 +15,7 @@ import { appText } from '../../../i18n/apps'
  * library so the trust mapping can be asserted directly. `AppTrustBadge` owns
  * the glyph each id resolves to.
  */
-export type AppTrustIconId = 'shield' | 'verified' | 'community' | 'unknown' | 'blocked'
+export type AppTrustIconId = 'shield' | 'verified' | 'publisher' | 'community' | 'unknown' | 'blocked'
 
 export type AppTrustBadgeModel = {
   iconId: AppTrustIconId
@@ -34,10 +34,10 @@ const TRUST_BADGES: Record<AppTrustLevel, AppTrustBadgeModel> = {
     tone: 'accent',
   },
   verified: {
-    iconId: 'verified',
+    iconId: 'publisher',
     get label() { return appText('trust.verified') },
     get description() { return appText('trust.verifiedHelp') },
-    tone: 'success',
+    tone: 'info',
   },
   community: {
     iconId: 'community',
