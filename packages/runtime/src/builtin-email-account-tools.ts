@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { MailAutomationSettingsInputSchema, SetMailSyncSettingsSchema } from '@nessie/schemas'
+import { CommsAgentModeSchema, MailAutomationSettingsInputSchema, SetMailSyncSettingsSchema } from '@nessie/schemas'
 
 import type { BuiltinToolDefinition } from './builtin-tools-types.js'
 
@@ -44,8 +44,11 @@ const EmailAccountClientsAccessInputSchema = z.object({
   accountId: z.string().uuid(),
   agentId: z.string().uuid().optional(),
   allowed: z.boolean().optional(),
-}).strict().refine((input) => input.allowed === undefined || input.agentId !== undefined,
-  'Changing helper access requires an agentId')
+  mode: CommsAgentModeSchema.nullable().optional(),
+}).strict().refine((input) => input.allowed === undefined && input.mode === undefined || input.agentId !== undefined,
+  'Changing Clients access requires an agentId')
+  .refine((input) => input.allowed === undefined || input.mode === undefined,
+    'Choose either the legacy helper allowed control or an explicit named-agent mode')
 
 const EMAIL_ACCOUNT_TOOL_INPUT_SCHEMAS = {
   [EMAIL_ACCOUNT_SYNC_SETTINGS_TOOL_ID]: EmailAccountSyncSettingsInputSchema,
@@ -118,20 +121,31 @@ export const EMAIL_ACCOUNT_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
     personalAssistantOnly: true, requiresLiveRequester: true, safe: false,
   },
   {
-    id: EMAIL_ACCOUNT_CLIENTS_ACCESS_TOOL_ID, category: 'email-calendar', label: 'Manage Email Clients Helper Access',
-    summary: 'Read or grant email helper access without changing the channel responder.',
-    description: 'Read the Clients enrollment, current agent roles and eligible candidates for a shared mailbox '
-      + 'the requesting person manages. Use accountId from email_account_list. Omit allowed to inspect; '
-      + 'with agentId, allowed:true grants Helps when asked, allowed:false removes only that helper role. '
-      + 'This tool cannot replace, demote or remove a responder, enroll an account or activate sending. '
-      + 'An incoming-mail reader on an enrolled account needs this separate helper access and '
-      + 'clients_list/read/reply tool grants. It replies using the signed clients_read token and '
-      + 'human-approved clients_reply, never ordinary mailbox_send or mailbox_compose.',
+    id: EMAIL_ACCOUNT_CLIENTS_ACCESS_TOOL_ID, category: 'email-calendar', label: 'Manage Email Clients Agent Roles',
+    summary: 'Read or set a named agent’s existing Clients reply role.',
+    description: 'Read Clients enrollment, current named-agent roles and eligible candidates for a shared mailbox '
+      + 'the requesting person manages. Use accountId from email_account_list. Omit mode and allowed to inspect. '
+      + 'With agentId, mode:on_request means Helps when asked, draft means Drafts for approval, '
+      + 'auto means Replies automatically, and null removes that named agent. '
+      + 'Only one draft/auto responder is allowed; a conflict names the existing responder and changes nobody. '
+      + 'Changing an existing responder requires its exact agentId and explicit mode; never silently replace it. '
+      + 'Legacy allowed:true adds only a helper and allowed:false removes only a helper, refusing responder changes. '
+      + 'Cannot enroll an account or activate sending. Mailbox/tool grants remain separate. '
+      + 'An enrolled incoming reader uses clients_list/read/reply and a signed clients_read receipt. '
+      + 'Automatic replies use Clients incoming mail: Inbox must resolve to none here, including inherit '
+      + 'with Whole mailbox none. A selected generic Inbox reader receives mail instead and suppresses the Clients wake. '
+      + 'Readback reports saved/effective Inbox actions; use email_account_actions_read/set only for an explicit '
+      + 'routing choice, preserving other folder settings. This role tool never clears an incoming reader. '
+      + 'Automatic replies require an exact clients.reply customer wake and existing disclosure/limit checks. '
+      + 'Generic mailbox, ticket or project-channel runs still need human approval even with auto; '
+      + 'never use ordinary mailbox_send or mailbox_compose to bypass the Clients sender fence.',
     inputSchema: EmailAccountClientsAccessInputSchema,
     parameters: { type: 'object', required: ['accountId'], properties: {
       accountId: { type: 'string', description: 'The shared mailbox accountId, not the Clients endpoint ID.' },
       agentId: { type: 'string', description: 'Eligible shared agent ID; required to change helper access.' },
-      allowed: { type: 'boolean', description: 'Omit to read; true grants Helps when asked, false removes a helper.' },
+      allowed: { type: 'boolean', description: 'Legacy helper-only control; cannot be combined with mode.' },
+      mode: { type: ['string', 'null'], enum: ['on_request', 'draft', 'auto', null],
+        description: 'Explicit named-agent role, or null to remove it. No silent primary responder replacement.' },
     } },
     personalAssistantOnly: true, requiresLiveRequester: true, safe: false,
   },
