@@ -5,6 +5,8 @@ canonical email sender identity within the selected team, across accounts unless
 an account filter is selected. Grouping precedes pagination. Non-email and
 identity-less conversations retain their individual rows. Queue filters and order
 still apply to the sender projection; opening one reads its full email history.
+Lifecycle pills keep their shared mark bounded and their label on one line within
+the compact sender row.
 
 The sender reader uses the existing conversation doorway with a `sender` query
 parameter. It shows incoming emails, outbound replies and notes oldest first,

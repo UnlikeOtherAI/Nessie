@@ -112,12 +112,12 @@ export const CommsQueueRow = ({ conversation, now, queryString, selected }: {
         <span className="mt-1 flex h-[18px] min-w-0 items-center gap-2">
           {stage ? (
             <span
-              className="comms-stage-pill min-w-0 max-w-[55%] shrink-0 truncate"
+              className="comms-stage-pill inline-flex min-w-0 max-w-[55%] shrink-0 items-center gap-1"
               data-stage-tone={lifecycleStageTone(stage.key)}
               style={stage.color ? { color: stage.color, backgroundColor: `color-mix(in srgb, ${stage.color} 14%, transparent)` } : undefined}
               title={t('queue.stageTitle', { stage: stage.label })}
             >
-              <LifecycleStageMark stage={stage} /> {stage.label}
+              <LifecycleStageMark stage={stage} size={14} /> <span className="truncate">{stage.label}</span>
             </span>
           ) : null}
           {/* An email's subject says what the name does not; a chat's topic is its first words again. */}
