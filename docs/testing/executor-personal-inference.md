@@ -84,3 +84,7 @@ fixtures assert that omitted/legacy jobs read neither thread nor message input,
 and that a paid current run in a thread with earlier personal history reaches no
 transcript, judge, extraction or embeddings client. These are focused source
 boundary fixtures, not installed runtime activation evidence.
+
+Acceptance/interruption contention fixtures create a genuine parent Executor,
+independent Ed25519 companion delegation and exact cloud host relation before
+exercising both database lock orders. They preserve the registration constraints.
