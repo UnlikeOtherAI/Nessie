@@ -33,7 +33,9 @@ export const proposeAgentMailbox = async (
     personalAssignment = { principalRef: input.uoaIdentity.subject, baseLabel: mailboxLabelFromName(person.displayName, '.') }
     if (!personalAssignment.baseLabel) return { ...authority, proposedAddress: null,
       reason: 'Your name needs a usable ASCII address label.' }
-    localPart = await previewPersonalAssistantLocalPart(prisma, { ...personalAssignment, organizationId: input.organizationId })
+    localPart = await previewPersonalAssistantLocalPart(prisma, {
+      ...personalAssignment, organizationId: input.organizationId,
+    })
     const number = /\.(\d+)\.pa$/.exec(localPart)?.[1]
     displayName = `${person.displayName}.PA${number ? ` (${number})` : ''}`
   }
