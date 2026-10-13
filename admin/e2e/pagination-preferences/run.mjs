@@ -19,7 +19,13 @@ try {
     const open = async (surface, viewer = 'reader') => {
       await page.goto(`${ADMIN_URL}/e2e/index-consistency/index.html?surface=${surface}&viewer=${viewer}`,
         { waitUntil: 'domcontentloaded' })
-      await page.getByLabel('Items per page', { exact: true }).waitFor()
+      try {
+        await page.getByLabel('Items per page', { exact: true }).waitFor()
+      } catch (error) {
+        await page.screenshot({ path: resolve(artifacts, `failure-${surface}-${width}.png`), fullPage: true })
+        console.error('Fixture render:', page.url(), await page.locator('body').innerText())
+        throw error
+      }
       assert.deepEqual(errors, [], `Rendering ${surface}`)
     }
     const size = page.getByLabel('Items per page', { exact: true })
