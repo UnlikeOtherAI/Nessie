@@ -99,3 +99,5 @@ suite covers multilingual/inline extraction and authenticated trust facts.
 Use the mailbox headless UI journey for folder actions and search; browser suites
 remain outside CI. A scripted Jev test proves instruction/capability plumbing, not
 live-model language comprehension or SES provider delivery.
+
+Known-unsubmitted sends and queued inference source checks retain their durable work during a temporary UOA outage. They prepare live authority before locks, consume the short-lived opaque receipt, and raise a delayed queue retry on authority unavailability or expiry. A real denial still revokes admission. Frozen replies pin the original non-Spam message for RFC threading as well as recipients; newer mail cannot replace that source.
