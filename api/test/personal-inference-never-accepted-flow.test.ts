@@ -94,7 +94,7 @@ for (const mode of ['failed', 'fenced'] as const) dbTest(`${mode} ACK disposes o
       await seed.cleanup(); await prisma.user.delete({ where: { id: user.id } }); await prisma.$disconnect()
       await rm(directory, { recursive: true, force: true })
     })
-    let posts = 0, sequence = 0, firstAttemptId = ''
+    let posts = 0, preparations = 0, sequence = 0, firstAttemptId = ''
     const backend = createChatgptBackend({ listReadyProfiles: async () => [source], acquireAccess: async input => ({
       accessToken: 'test-only-provider-token', signal: input.signal, release: async () => undefined,
     }) }, { fetchImpl: async url => {
@@ -186,6 +186,14 @@ for (const mode of ['failed', 'fenced'] as const) dbTest(`${mode} ACK disposes o
     const journal = receiptJournal().journal
     const loop = new LocalInferenceHostLoop({ backend, coordinator, journal, transport, origin: 'unused',
       personalReceipts: { retainAttempt: async () => undefined,
+        // This intake fixture proves the DB acceptance gate. The original
+        // native stage CAS and restart outcomes have separate custody fixtures.
+        prepareInvocation: async input => {
+          const accepted = await prisma.localInferenceAttempt.findUniqueOrThrow({ where: { id: input.attemptId } })
+          assert.ok(accepted.acceptedAt)
+          assert.equal(accepted.dispatchFence, input.dispatchFence)
+          preparations++
+        },
         result: transport.result, termination: transport.terminate },
       isPaused: () => false, onFailure: () => undefined, identity: { hostId: host.id,
         organizationId: seed.organizationId,
@@ -194,10 +202,12 @@ for (const mode of ['failed', 'fenced'] as const) dbTest(`${mode} ACK disposes o
     const first = await createAttempt(); firstAttemptId = first.id
     await loop.pollOnce()
     assert.equal(posts, 0)
+    assert.equal(preparations, 0, 'a refused acceptance cannot prepare provider entry')
     await prisma.$transaction(tx => reconcilePersonalInferenceAttemptInterruption(tx, first.id))
     const next = await createAttempt()
     await loop.pollOnce()
     assert.equal(posts, 1, 'only the unrelated admitted root reached the provider')
+    assert.equal(preparations, 1)
     assert.deepEqual(await journal.pending(), [])
     assert.equal((await readdir(directory)).some(name => name.startsWith('termination-')), false)
     const closed = await prisma.localInferenceAttempt.findUniqueOrThrow({ where: { id: first.id } })
