@@ -5,6 +5,12 @@ so it is read when the work touches this area rather than loaded into every
 session. `AGENTS.md` carries the one-line invariant and points here; **this
 file is the rule**.
 
+The [pricing policy](../Pricing.md) is the source of truth for commercial
+terms, trials, storage allowances and payment-recovery behaviour. Keep it
+current alongside implementation changes. Nessie's product restrictions and
+usage measurement do not move UOA-owned commercial authority into Nessie;
+the policy's delivery table records which capabilities are still pending.
+
 - Customer tariffs, statements, credits, top-ups, subscriptions, adjustments,
   and Stripe
   lifecycle remain authoritative in UOA. Ledger's raw reporting endpoint is

@@ -4,6 +4,16 @@
 
 > **Voice layer note:** The brief references both Minimax (in the voice mode section) and OpenAI Realtime API (in the architecture section) — this contradiction reflects the exploratory state of the original brief. The shipping codebase uses OpenAI Realtime API in the legacy macOS client only; voice is not implemented in the `api/` server stack.
 
+## Pricing and company access direction (2026-10-13)
+
+[Pricing](Pricing.md) owns the agreed regional seat prices, private at-cost
+company tariffs, configurable trials, free-tier history visibility, company
+storage blocks and automatic expansion, and separate payment-recovery rules.
+UOA retains commercial and identity authority; Nessie applies product access,
+measures storage and delivers its customer notices. The pricing document
+distinguishes required policy from verified delivery and must change alongside
+the implementation.
+
 ## Personal Kelpie research direction (2026-10-11)
 
 Kelpie installations signed into the same UOA account should appear automatically

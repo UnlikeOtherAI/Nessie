@@ -228,6 +228,7 @@ The same task on `@nessie/runtime` and `@nessie/worker` verifies independent sta
 Every change must keep documentation and stated goals in sync with the code. This is part of the definition of done, not a follow-up.
 
 - When behaviour, architecture, or a public contract changes, update the affected `docs/` document(s) in the same turn.
+- Read [the pricing policy](docs/Pricing.md) before changing prices, tariffs, trials, seats, storage, payment recovery or their product restrictions, and keep it up to date in the same change; distinguish required policy from verified deployed behaviour.
 - When a change alters a project goal or scope, update the goal where it is stated (`docs/brief.md`, the relevant spec, and this file if the standard itself changes).
 - When a feature is removed or superseded, delete or move its doc to `docs/done/` — do not leave stale specs describing code that no longer exists.
 - A change that touches the MCP surface, ports, build steps, or workflow must update `AGENTS.md` accordingly.
