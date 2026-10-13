@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import { Readable } from 'node:stream'
-import type { FileService } from '@nessie/runtime'
+import type { FileService, ModelClient } from '@nessie/runtime'
 import type { RouteDeps } from '../src/routes/types.js'
 import { registerAgentRoutes } from '../src/routes/agents.js'
 import test from 'node:test'
@@ -12,6 +12,8 @@ import { CreateAgentBodySchema } from '../src/contracts/agents.js'
 import { AgentModelTeamQuerySchema } from '../src/routes/agent-model-team.js'
 import { createExecutorAgentRecord } from '../src/services/executor-agent-create.js'
 import { listLocalInferenceModelOptions } from '../src/services/local-inference-model-options.js'
+import { executeKnowledgeEmbedJob } from '../../worker/src/control/knowledge-embed.js'
+import { admitKnowledgeEmbeddingSourceInTransaction } from '@nessie/db'
 import { personalAdmissionFixture } from './fixtures/personal-inference-admission.js'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
@@ -167,6 +169,23 @@ dbTest('actual POST private executor creation reaches no paid catalogue, avatar 
     for (const document of core) {
       assert.ok(document.page.versions.length > 0)
       assert.ok(document.page.versions.every(version => version.embeddingSource === 'omitted_private_source'))
+    }
+    // Delayed jobs retain original source after the mutable agent returns to a paid choice.
+    await f.prisma.agent.update({ where: { id: created.id }, data: {
+      provider: 'openai', model: 'paid-model', localInferenceBindingId: null,
+    } })
+    const refusedClient = new Proxy({}, { get() { throw new Error('Delayed private core reached model client') } })
+    for (const document of core) for (const version of document.page.versions) {
+      await executeKnowledgeEmbedJob({ prisma: f.prisma, modelClient: refusedClient as ModelClient }, {
+        organizationId: f.seed.organizationId, pageId: document.page.id, versionId: version.id,
+        origin: { actorType: 'user', actorId: f.owner.id, userId: f.owner.id, teamId: f.teamId,
+          agentId: created.id, runId: f.pin.personalAuthority.runId, requestId: randomUUID() },
+      })
+      assert.equal(await f.prisma.$transaction(tx => admitKnowledgeEmbeddingSourceInTransaction(tx, {
+        versionId: version.id, organizationId: f.seed.organizationId,
+      })), false)
+      await assert.rejects(f.prisma.knowledgePageVersion.update({ where: { id: version.id },
+        data: { embeddingSource: 'deployment' } }))
     }
     assert.equal((await f.prisma.agentCoreDocumentMigration.findUniqueOrThrow({
       where: { agentId: created.id } })).documentCount, 2)
