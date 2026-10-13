@@ -18,6 +18,7 @@ import { useToasts } from '../../../providers/ToastProvider'
 import { TabBar } from '../../primitives/TabBar'
 import { Dialog } from '../../shared/Dialog'
 import { DeepCrmApprovalCard } from '../deep-crm/DeepCrmApprovalCard'
+import { MailApprovalForm } from './MailApprovalForm'
 import { MailboxSendApprovalPreview } from './MailboxSendApprovalPreview'
 import { TicketPublicationApprovalPreview } from './TicketPublicationApprovalPreview'
 import type { ApprovalGateMetadata } from '@nessie/schemas'
@@ -87,7 +88,7 @@ export const ApprovalGate = ({
   const gate = readApprovalGate(metadata)
   const approval = useApprovalRequest(gate?.approvalId)
   const active = gate?.status === 'pending' && approval.data?.status === 'pending'
-  const mailSendTool = gate?.toolName === 'mailbox_send' || gate?.toolName === 'gmail_draft_send'
+  const mailSendTool = gate?.toolName === 'mailbox_send' || gate?.toolName === 'gmail_draft_send' || gate?.toolName === 'clients_reply'
     ? gate.toolName : undefined
   const isMailSend = Boolean(mailSendTool)
   const isGmailSend = mailSendTool === 'gmail_draft_send'
@@ -182,6 +183,14 @@ export const ApprovalGate = ({
         },
       },
     )
+  }
+
+  if (mailSendTool === 'clients_reply') {
+    if (!active) return null
+    return <MailApprovalForm draft={mailDraft.data} loading={mailDraft.isLoading} failed={mailDraft.isError}
+      pending={resolve.isPending} error={resolve.isError ? t('child.approvalGate.resolveError') : null}
+      onSend={() => resolve.mutate({ id: gate.approvalId, resolution: 'approved' })}
+      onCancel={() => resolve.mutate({ id: gate.approvalId, resolution: 'rejected' })} />
   }
 
   return (

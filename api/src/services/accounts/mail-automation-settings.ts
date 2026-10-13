@@ -56,7 +56,9 @@ export const mailAutomationSettings = async (
   if (write && target.kind === 'mailbox' && !capturedMailbox) return null
   const baselines = capturedMailbox ? await prepareBaselines(deps, capturedMailbox, folders) : {}
   return deps.prisma.$transaction(async (tx) => {
-    if (target.kind === 'comms') await tx.$queryRaw`SELECT id FROM comms_connections WHERE id = ${target.id}::uuid FOR UPDATE`
+    if (target.kind === 'comms') {
+      await tx.$queryRaw`SELECT id FROM comms_connections WHERE id = ${target.id}::uuid FOR UPDATE`
+    }
     else await tx.$queryRaw`SELECT id FROM mailbox_connections WHERE id = ${target.id}::uuid FOR UPDATE`
     const row = target.kind === 'comms'
       ? await tx.commsConnection.findFirst({ where, select: { mailAutomationSettings: true } })
@@ -98,6 +100,6 @@ export const mailAutomationSettings = async (
         resourceType: `${target.kind}_connection`, resourceId: target.id, outcome: 'success',
         requestId: actor.actionContext.requestId, metadata: { folderCount: Object.keys(write.folderActions).length } })
     }
-    return { ...settings, folders, agents, canManage }
+    return { defaultAction: settings.defaultAction, folderActions: settings.folderActions, folders, agents, canManage }
   })
 }

@@ -9,7 +9,8 @@ export const readMailAutomationFolders = async (
 ): Promise<Array<{ id: string; name: string; excluded: boolean }>> => {
   if (target.kind === 'mailbox') {
     const connection = await deps.prisma.mailboxConnection.findUniqueOrThrow({ where: { id: target.id } })
-    return listMailboxFolders(await mailboxEndpointsFor(deps.prisma, connection, deps.encryptionKeyRing), mailboxDialOptions())
+    return listMailboxFolders(await mailboxEndpointsFor(deps.prisma, connection, deps.encryptionKeyRing),
+      mailboxDialOptions())
   }
   const context = await loadCommsSyncCredential(deps.prisma, {
     connectionId: target.id, encryptionSecret: deps.encryptionKeyRing,

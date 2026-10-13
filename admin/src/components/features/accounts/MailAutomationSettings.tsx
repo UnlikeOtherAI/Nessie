@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { MailAutomationAction, MailAutomationSettings as Settings } from '@nessie/schemas'
 import { useMailAutomationSettings, useSetMailAutomationSettings } from '../../../facades/accounts/hooks'
+import { useAuthSession } from '../../../providers/AuthSessionProvider'
 import { Section } from '../../shared/PageBody'
 import { QueryState } from '../../shared/QueryState'
 import { FormActions, FormError, FormSuccess } from '../../shared/FormActions'
@@ -47,10 +48,11 @@ const FolderActions = ({ accountId, initial }: { accountId: string; initial: Set
 /** One settings surface from the mailbox, personal accounts and Email addresses. */
 export const MailAutomationSettings = ({ accountId }: { accountId: string }) => {
   const { t } = useTranslation('settingsConnections')
+  const teamId = useAuthSession().me?.context.teamId
   const query = useMailAutomationSettings(accountId)
   return <Section title={t('mailAutomation.title')} description={t('mailAutomation.description')}>
     <QueryState query={query} loadingLabel={t('accountPage.loading')} errorLabel={t('accountPage.loadError')}>
-      {() => query.data ? <FolderActions key={accountId} accountId={accountId} initial={query.data} /> : null}
+      {() => query.data ? <FolderActions key={`${accountId}:${teamId}`} accountId={accountId} initial={query.data} /> : null}
     </QueryState>
   </Section>
 }

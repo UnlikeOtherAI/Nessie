@@ -349,6 +349,31 @@ const agentCardMailCancel = async ({ adminUrl, assert, browser, expectNoErrors, 
   }
 }
 
+const clientsEmailApproval = async ({ adminUrl, assert, browser, expectNoErrors, fixture, newPage, shot }) => {
+  for (const width of [1280, 390]) {
+    for (const resolution of ['approved', 'rejected']) {
+      const target = await newPage(browser, fixture, { height: 800, name: width === 1280 ? 'desktop' : 'phone', width })
+      try {
+        fixture.showClientsApproval()
+        await target.page.goto(`${adminUrl}/channels/${fixture.ids.channel}`)
+        const card = target.page.getByTestId('clients-mail-approval-form')
+        await card.getByRole('textbox', { name: 'Subject', exact: true }).waitFor()
+        assert(await card.getByRole('textbox', { name: 'Subject', exact: true }).inputValue() === 'Exact Gmail approval subject', 'frozen subject missing')
+        assert(await card.getByRole('textbox', { name: 'Message', exact: true }).inputValue() === 'Exact private Gmail body.', 'frozen email missing')
+        assert(await card.getByRole('textbox', { name: 'Message', exact: true }).isDisabled(), 'approval modified immutable proof input')
+        assert(await target.page.getByTestId('approval-gate-details').count() === 0, 'Clients email still rendered generic JSON tool panel')
+        await shot(target.page, `${width}-clients-email-${resolution}`)
+        const before = fixture.calls.length
+        await card.getByRole('button', { name: resolution === 'approved' ? 'Send email' : 'Cancel', exact: true }).click()
+        await card.waitFor({ state: 'detached' })
+        const writes = fixture.calls.slice(before).filter((call) => call.method === 'POST')
+        assert(writes.length === 1 && writes[0].pathname.endsWith('/resolve')
+          && JSON.parse(writes[0].postData).resolution === resolution, 'email form bypassed canonical approval resolution')
+      } finally { expectNoErrors(target.errors, fixture); await target.close() }
+    }
+  }
+}
+
 const agentCardMailSend = async ({ adminUrl, assert, browser, expectNoErrors, fixture, newPage, shot }) => {
   const target = await newPage(browser, fixture, { height: 800, name: 'desktop', width: 1280 })
   const { page } = target
@@ -371,6 +396,7 @@ const agentCardMailSend = async ({ adminUrl, assert, browser, expectNoErrors, fi
 export {
   agentCardMailDraft,
   agentCardMailCancel,
+  clientsEmailApproval,
   agentCardMailSend,
   chatDoorway,
   gmailPreviewDirectSend,
