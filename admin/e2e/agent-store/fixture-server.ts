@@ -8,7 +8,7 @@ import type {
   AgentStorePublication,
 } from '@nessie/schemas'
 
-import { answerApps, answerAppDetail } from './fixture-apps'
+import { answerApps, answerAppDetail, answerAppReconnect } from './fixture-apps'
 import { answerPublishGet, answerPublishWrite } from './fixture-publish'
 import { answerReviewGet, answerReviewWrite } from './fixture-review'
 import {
@@ -203,6 +203,10 @@ const get = async (path: string): Promise<unknown> => {
 
 const write = (method: string) => async (path: string, body?: unknown): Promise<unknown> => {
   fixtureState.calls.push({ body: body ?? null, method, path })
+  if (method === 'POST') {
+    const reconnected = answerAppReconnect(path)
+    if (reconnected) return reconnected
+  }
   if (method === 'POST' && path === `/api/agents/${AGENT_NEW}/store/load-learned`) {
     return addedAgentStore().origin
   }
