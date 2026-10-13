@@ -5,7 +5,7 @@
 
 export const agentMailboxKeys = {
   all: ['agent-email'] as const,
-  options: (agentId: string) => ['agent-email', 'options', agentId] as const,
+  options: (agentId: string, localPart?: string) => ['agent-email', 'options', agentId, localPart ?? null] as const,
   search: (agentId: string | undefined, query: string) => ['agent-email', 'search', agentId, query] as const,
   config: () => ['agent-email', 'config'] as const,
   conversation: (agentId: string | undefined, conversationId: string | undefined, filter: string = 'inbox') =>

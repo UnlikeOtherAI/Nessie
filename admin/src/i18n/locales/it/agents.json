@@ -474,10 +474,7 @@
   },
   "email": {
     "loading": "Caricamento e-mail…",
-    "unavailable": "La posta ospitata non è disponibile in questo deployment.",
-    "claimFailed": "Impossibile richiedere questo indirizzo.",
-    "addressPlaceholder": "supporto",
-    "availableSuggestions": "Disponibili: {{suggestions}}",
+    "unavailable": "L’email non è ancora disponibile qui.",
     "openMailbox": "Apri posta in arrivo",
     "sending": "Invio",
     "hasEmail": "Questo agente ha un indirizzo email",
@@ -490,7 +487,9 @@
     "chooseLabelHelp": "Questo nome richiede un’etichetta per l’indirizzo. Usa lettere, numeri, punti o trattini.",
     "loadFailed": "Impossibile caricare le impostazioni email.",
     "updateFailed": "Impossibile aggiornare le impostazioni email.",
-    "suspended": "L’email è temporaneamente sospesa. Contatta il tuo amministratore."
+    "suspended": "L’email è temporaneamente sospesa. Contatta il tuo amministratore.",
+    "previewAddress": "Anteprima dell’indirizzo",
+    "previewFailed": "Impossibile mostrare l’anteprima. Prova un altro nome."
   },
   "settings": {
     "userAgentsTitle": "Agenti"

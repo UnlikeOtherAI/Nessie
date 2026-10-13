@@ -474,10 +474,7 @@
   },
   "email": {
     "loading": "Chargement des e-mails…",
-    "unavailable": "La messagerie hébergée n’est pas disponible sur ce déploiement.",
-    "claimFailed": "Impossible de réserver cette adresse.",
-    "addressPlaceholder": "assistance",
-    "availableSuggestions": "Disponibles : {{suggestions}}",
+    "unavailable": "L’e-mail n’est pas encore disponible ici.",
     "openMailbox": "Ouvrir la boîte de réception",
     "sending": "Envoi",
     "hasEmail": "Cet agent a une adresse e-mail",
@@ -490,7 +487,9 @@
     "chooseLabelHelp": "Ce nom nécessite un libellé d’adresse. Utilisez des lettres, chiffres, points ou traits d’union.",
     "loadFailed": "Impossible de charger les paramètres d’e-mail.",
     "updateFailed": "Impossible de modifier les paramètres d’e-mail.",
-    "suspended": "L’e-mail est temporairement suspendu. Contactez votre administrateur."
+    "suspended": "L’e-mail est temporairement suspendu. Contactez votre administrateur.",
+    "previewAddress": "Aperçu de l’adresse",
+    "previewFailed": "Impossible d’afficher cette adresse. Essayez un autre nom."
   },
   "settings": {
     "userAgentsTitle": "Agents"

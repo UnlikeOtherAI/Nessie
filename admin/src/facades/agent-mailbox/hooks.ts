@@ -39,8 +39,6 @@ export const useAgentMailbox = (agentId: string | undefined) => {
   const apiClient = useApiClient()
   return useQuery<AgentMailboxRecord | null>({
     enabled: Boolean(agentId),
-    // Arriving with content: switching agents keeps the previous mailbox on
-    // screen instead of flashing an empty section.
     queryFn: async () => {
       try {
         return await apiClient.get<AgentMailboxRecord>(`/api/agents/${agentId}/mailbox`)
@@ -118,11 +116,14 @@ export type AgentMailboxOptions = {
   available: boolean; canManage: boolean; proposedAddress: string | null; reason?: string
 }
 
-export const useAgentMailboxOptions = (agentId: string) => {
+export const useAgentMailboxOptions = (agentId: string, localPart?: string, enabled = true) => {
   const apiClient = useApiClient()
   return useQuery<AgentMailboxOptions>({
-    queryFn: () => apiClient.get(`/api/agents/${agentId}/mailbox/options`),
-    queryKey: agentMailboxKeys.options(agentId),
+    enabled,
+    queryFn: () => apiClient.get(`/api/agents/${agentId}/mailbox/options${
+      localPart ? `?${new URLSearchParams({ localPart })}` : ''
+    }`),
+    queryKey: agentMailboxKeys.options(agentId, localPart),
   })
 }
 

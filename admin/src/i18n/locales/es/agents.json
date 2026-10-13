@@ -474,10 +474,7 @@
   },
   "email": {
     "loading": "Cargando correo…",
-    "unavailable": "El correo alojado no está disponible en este despliegue.",
-    "claimFailed": "No se pudo reservar esa dirección.",
-    "addressPlaceholder": "soporte",
-    "availableSuggestions": "Disponibles: {{suggestions}}",
+    "unavailable": "El correo aún no está disponible aquí.",
     "openMailbox": "Abrir bandeja de entrada",
     "sending": "Envío",
     "hasEmail": "Este agente tiene correo electrónico",
@@ -490,7 +487,9 @@
     "chooseLabelHelp": "Este nombre necesita una etiqueta de dirección. Usa letras, números, puntos o guiones.",
     "loadFailed": "No se pudo cargar la configuración de correo.",
     "updateFailed": "No se pudo actualizar la configuración de correo.",
-    "suspended": "El correo está suspendido temporalmente. Contacta con tu administrador."
+    "suspended": "El correo está suspendido temporalmente. Contacta con tu administrador.",
+    "previewAddress": "Vista previa de la dirección",
+    "previewFailed": "No se pudo obtener una vista previa. Prueba otro nombre."
   },
   "settings": {
     "userAgentsTitle": "Agentes"

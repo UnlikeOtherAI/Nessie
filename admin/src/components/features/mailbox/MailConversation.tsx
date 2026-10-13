@@ -36,12 +36,15 @@ export const MailMessage = ({ message, actions }: { message: EmailMessageRecord;
   return (
   <li className="border-b border-[var(--sep)] pb-4 last:border-b-0" id={`mail-message-${message.id}`}>
     <div className="mb-2 flex flex-wrap items-baseline gap-x-2 gap-y-1 text-sm">
-      <span className="font-medium text-[color:var(--tx)]">
+      <span className="max-w-full break-words font-medium text-[color:var(--tx)]">
         {message.direction === 'inbound'
           ? message.fromName ?? message.fromAddress
           : t('mail.youAddress', { address: message.fromAddress })}
       </span>
-      <span className="text-xs text-[color:var(--tx3)]">{t('mail.toAddresses', { addresses: message.toAddresses.join(', ') })}</span>
+      {message.direction === 'inbound' && message.fromName ? (
+        <span className="max-w-full break-all text-xs text-[color:var(--tx3)]">{message.fromAddress}</span>
+      ) : null}
+      <span className="max-w-full break-all text-xs text-[color:var(--tx3)]">{t('mail.toAddresses', { addresses: message.toAddresses.join(', ') })}</span>
       <span className="ml-auto text-xs text-[color:var(--tx3)]">
         {new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(message.occurredAt))}
       </span>

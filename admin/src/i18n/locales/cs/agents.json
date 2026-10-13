@@ -475,10 +475,7 @@
   },
   "email": {
     "loading": "Načítání e-mailu…",
-    "unavailable": "Hostovaný e-mail není v tomto nasazení dostupný.",
-    "claimFailed": "Tuto adresu se nepodařilo získat.",
-    "addressPlaceholder": "podpora",
-    "availableSuggestions": "Dostupné: {{suggestions}}",
+    "unavailable": "E-mail zde zatím není dostupný.",
     "openMailbox": "Otevřít doručenou poštu",
     "sending": "Odesílání",
     "hasEmail": "Tento agent má e-mail",
@@ -491,7 +488,9 @@
     "chooseLabelHelp": "Pro toto jméno je potřeba zvolit název adresy. Použijte písmena, číslice, tečky nebo pomlčky.",
     "loadFailed": "Nastavení e-mailu se nepodařilo načíst.",
     "updateFailed": "Nastavení e-mailu se nepodařilo změnit.",
-    "suspended": "E-mail je dočasně pozastavený. Obraťte se na správce."
+    "suspended": "E-mail je dočasně pozastavený. Obraťte se na správce.",
+    "previewAddress": "Zobrazit náhled adresy",
+    "previewFailed": "Náhled adresy se nepodařilo vytvořit. Zkuste jiný název."
   },
   "settings": {
     "userAgentsTitle": "Agenti"

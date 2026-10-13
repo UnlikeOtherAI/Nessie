@@ -20,7 +20,7 @@ import { useTabParam } from '../navigation/useTabParam'
 
 /** Email's home; Access and agent details are its contextual doorways. */
 export const AgentMailboxPage = () => {
-  const { t } = useTranslation('agents')
+  const { t, i18n } = useTranslation('agents')
   const { agentId } = useParams<{ agentId: string }>()
   const [params, setParams] = useSearchParams()
   const [filter, setFilter] = useTabParam('mailboxFilter', ['inbox', 'sent', 'spam'] as const, 'inbox', {
@@ -87,7 +87,8 @@ export const AgentMailboxPage = () => {
             {actionError ? <Notice tone="danger">{actionError}</Notice> : null}
             {actionNotice ? <p className="mt-1 text-sm text-[color:var(--tx2)]" role="status">{actionNotice}</p> : null}
           </div>
-          <MailboxWorkspace layout={layout} conversationList={(
+          <MailboxWorkspace hasListPagination={!searching && (list.pageCount > 1 || list.pageSize > 25)}
+            layout={layout} conversationList={(
             <aside className="flex min-h-0 flex-col overflow-hidden" data-testid="mailbox-conversation-list">
               <div className="shrink-0 border-b border-[color:var(--sep)] p-3">
                 <TabBar ariaLabel={t('mailbox.filter')} fullWidth items={[
@@ -140,7 +141,7 @@ export const AgentMailboxPage = () => {
                 messageActions={(message) => message.direction !== 'inbound' ? null : <>
                   {message.folder === 'spam' && message.spamExpiresAt ? (
                     <p className="text-xs text-[color:var(--tx3)]">{t('mailbox.spamExpires', {
-                      date: new Intl.DateTimeFormat(undefined, { dateStyle: 'medium' }).format(new Date(message.spamExpiresAt)),
+                      date: new Intl.DateTimeFormat(i18n.resolvedLanguage ?? i18n.language, { dateStyle: 'medium' }).format(new Date(message.spamExpiresAt)),
                     })}</p>
                   ) : null}
                   {mailbox.canManage ? <button className="admin-button admin-button-secondary"

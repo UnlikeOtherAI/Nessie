@@ -474,10 +474,7 @@
   },
   "email": {
     "loading": "Loading email…",
-    "unavailable": "Hosted email is not available on this deployment.",
-    "claimFailed": "That address could not be claimed.",
-    "addressPlaceholder": "support",
-    "availableSuggestions": "Available: {{suggestions}}",
+    "unavailable": "Email is not available here yet.",
     "openMailbox": "Open inbox",
     "sending": "Sending",
     "hasEmail": "This agent has an email",
@@ -490,7 +487,9 @@
     "chooseLabelHelp": "This name needs an address label. Use letters, numbers, dots or hyphens.",
     "loadFailed": "Could not load email settings.",
     "updateFailed": "Could not update email settings.",
-    "suspended": "Email is temporarily suspended. Contact your administrator."
+    "suspended": "Email is temporarily suspended. Contact your administrator.",
+    "previewAddress": "Preview address",
+    "previewFailed": "Could not preview this address. Try another label."
   },
   "settings": {
     "userAgentsTitle": "Agents"
