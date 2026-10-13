@@ -72,13 +72,14 @@ const finishMail = async (context: RunContext, finalText: string, runUtility: Ru
 test('mail loop success consumes the structured model decision and queues silent audited completion', async () => {
   const context = { ...makeContext(), mailAutomation: true }
   let judged = 0
-  const call = (async (messages) => {
+  const call: RunInference['runUtility'] = async (messages) => {
     const request = JSON.parse(messages[1]!.content as string)
     assert.equal(request.instruction, 'Nabídky práce přečti a nepiš nic dalšího.')
     assert.equal(request.finalAnswer, 'Označil jsem náborovou nabídku jako přečtenou. Žádná odpověď není potřeba.')
     judged += 1
-    return { outputText: '{"outcome":"silent"}', invocations: [] }
-  }) as RunInference['runUtility']
+    return { outputText: '{"outcome":"silent"}', invocations: [], model: 'fixture', provider: 'openai',
+      requestId: 'mail-outcome-judgement', toolCalls: [] }
+  }
   const c = await finishMail(context, 'Označil jsem náborovou nabídku jako přečtenou. Žádná odpověď není potřeba.', call)
   assert.equal(judged, 1)
   assert.equal(c.messageCreates.length, 0)
