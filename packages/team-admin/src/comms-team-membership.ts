@@ -38,6 +38,7 @@ export const isLiveCommsTeamMember = async (
       teamId: input.teamId,
       userId: input.userId,
       team: { project: { organizationId: input.organizationId } },
+      user: { organizationMembers: { some: { organizationId: input.organizationId, deactivatedAt: null } } },
     },
     select: { teamId: true },
   })

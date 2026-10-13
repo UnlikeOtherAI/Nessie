@@ -27,6 +27,9 @@ attention in `needs_reply` or `needs_routing`, using the viewer's existing read
 marker. Replied, no-reply, deleted, imported and outbound messages do not count.
 Counts are aggregated in the database inside current selected-team entitlement;
 reading a conversation removes only that viewer's news.
+An unbound local install requires both team membership and active organisation
+membership. Retained team rows cannot admit a deactivated person; UOA-bound
+installs continue to use the live upstream roles from request admission.
 
 The retained work feed lives at `/comms/accounts/:id/activity`, opened from the
 account's Agents section and the conversation's Agent activity action. The
