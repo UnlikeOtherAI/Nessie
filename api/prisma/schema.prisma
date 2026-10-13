@@ -5088,6 +5088,10 @@ model RunSteeringInput {
   chunkId    BigInt?                     @map("chunk_id")
   droppedAt  DateTime?                   @map("dropped_at")
   dropReason RunSteeringInputDropReason? @map("drop_reason")
+  /// Durable receipt for an unread input sent into its run's chat exchange.
+  sentToChatAt DateTime?                  @map("sent_to_chat_at")
+  /// App-enforced pointer: keep the receipt even if the chat message is deleted.
+  sentMessageId String?                   @map("sent_message_id") @db.Uuid
   run        Run                         @relation(fields: [runId], references: [id], onDelete: Cascade)
   user       User                        @relation(fields: [userId], references: [id], onDelete: Cascade)
 

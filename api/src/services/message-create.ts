@@ -36,6 +36,7 @@ import { findMessageByClientKey, isDuplicateClientKey } from './message-replay.j
 import { linkMessageAttachments } from './message-attachment-link.js'
 import { enqueueMessageAgentWake } from './message-agent-wake.js'
 import { claimSentMessageEmbedding } from './message-embedding.js'
+import { recordThoughtSteerChatSend } from './run-steering-inputs.js'
 export { messageEmbeddingForSender } from './message-embedding.js'
 export type { MessageEmbeddingRequest } from './message-embedding.js'
 export type { CreateThreadMessageResult } from './message-create-contract.js'
@@ -291,6 +292,7 @@ export const createThreadMessage = async (
         organizationId: thread.channel.organizationId, uploaderId: input.userId, messageId: created.id })
       await claimSentMessageEmbedding(tx, input.embedding, created, thread.channel.organizationId)
       await enqueueSteer(tx, created.id)
+      await recordThoughtSteerChatSend(tx, created)
       if (broadcast) {
         await claimSentMessageEmbedding(tx, input.embedding, broadcast, thread.channel.organizationId)
       }
@@ -390,6 +392,7 @@ export const createThreadMessage = async (
         organizationId: thread.channel.organizationId, uploaderId: input.userId, messageId: created.id })
       await claimSentMessageEmbedding(tx, input.embedding, created, thread.channel.organizationId)
       await enqueueSteer(tx, created.id)
+      await recordThoughtSteerChatSend(tx, created)
       await followReplyThread(tx, {
         rootMessageId: created.id,
         // A direct mention is an explicit invitation into this reply

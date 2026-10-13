@@ -64,8 +64,9 @@ drains into a run of its own, with a budget of its own.
 - **The conversation keeps arriving — extended, never replaced.** At the
   iteration top every run also reads every message that arrived in its
   container thread since it last read — any thread, any sender, not
-  `system`, not its own posts (its agent in its person slot, on which runs
-  serialise) — oldest first, and appends them to the transcript it is
+  `system`, not its own posts (the message's `metadata.postedByRunId` equals
+  this run's id, including a user-role post made as its delegating person) —
+  oldest first, and appends them to the transcript it is
   working from, each opening with its thread token; nothing restarts and the
   window it opened with is not rebuilt. Each passes the window's own
   admission (`admitConversationTurns`, `prompt-conversation.ts`): the
@@ -190,8 +191,10 @@ drains into a run of its own, with a budget of its own.
   always sees it. Both thinking reads return each person's own inputs as
   `steeringInputs` with `state` (`waiting`, `taken` with its `chunkId`,
   `dropped` with its `dropReason`) — the full log also for a finished run —
-  and every `message` entry names its `authorUserId`: the chat message's
-  sender, or the author of the input it was read from. A run whose thinking
+  and every `message` entry names its `authorUserId` and `authorAgentId`: the
+  chat message's sender, or the person who wrote the thought input. An
+  agent-authored context row uses that agent's name and shared identity tile.
+  A run whose thinking
   the viewer is withheld carries none of either.
 
 - **Two doorways, two kinds of message.** A *chat steer* is an ordinary
@@ -219,9 +222,23 @@ drains into a run of its own, with a budget of its own.
   to a chat message — where it was read; the viewer's unread thought steers
   wait at its foot, and one the run ended before reading keeps its reason
   (finished, stopped, paused, waiting for an approval) with one "Send to the
-  chat", which posts it with the steer's id as the message's key. In a room
+  chat", which posts it with the steer's id as the message's key. The accepted
+  message and the input's `sentToChatAt` / `sentMessageId` receipt commit
+  together, only for a dropped input of the same author in the run's own
+  exchange. Both thinking reads return the receipt; the dialog then says
+  "Sent to the chat", including after a reload. The immutable receipt migration
+  recovers earlier matching sends. The receipt remains even if the message
+  is deleted. In a room
   anyone else can open, the footer says the thought process is theirs to read
   too. The record stays readable after the run, from what it posted: the
   reply and any stop, pause or failure notice record the run
   (`metadata.postedByRunId`, [reply-threads.md](reply-threads.md)) and reopen
   its thought process, the people's rows and any unread steer included.
+
+Focused verification: export `DATABASE_URL`, `TZ=UTC` and the CI test encryption
+ring, then run `pnpm exec turbo run test:thought-steering --filter=@nessie/worker
+--concurrency=2`, followed by the same task for `@nessie/api` and `@nessie/admin`.
+The worker's global-poller suites require an exclusive migrated database; keep
+the API and worker runs sequential. The local headless
+`pnpm --filter @nessie/admin test:e2e:thought-steering` journey proves receipt
+reloads and agent-authored context at 1280 and 390 px.
