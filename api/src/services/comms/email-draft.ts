@@ -26,7 +26,12 @@ const loadContext = async (prisma: PrismaClient, actor: AuthorizedActionContext,
   if (conversation.revision !== input.expectedRevision
     || conversation.sendFenceRevision !== input.expectedSendFenceRevision
     || latest?.id !== input.inReplyToMessageId || !latest.rfcMessageId) throw changed()
-  return { conversation, stream }
+  const mailbox = await prisma.mailboxConnection.findFirst({ where: {
+    id: stream.endpoint.mailboxConnectionId, organizationId: actor.tenant.organizationId,
+    teamId: stream.endpoint.teamId, status: 'active',
+  }, select: { address: true } })
+  if (!mailbox) throw new CommsReplyFailure(409, 'REPLY_UNAVAILABLE', 'This channel cannot prepare an email reply')
+  return { conversation, stream, mailbox }
 }
 
 /** A bounded composition call has no tools and never queues or sends mail. */
@@ -68,9 +73,6 @@ export const prepareCommsEmailDraft = async ({ prisma, modelClient }: {
     throw new CommsReplyFailure(502, 'DRAFT_UNAVAILABLE', 'An email reply could not be prepared')
   }
   const current = await loadContext(prisma, actor, id, input)
-  const mailbox = await prisma.mailboxConnection.findUniqueOrThrow({
-    where: { id: current.stream.endpoint.mailboxConnectionId! }, select: { address: true },
-  })
-  return CommsEmailDraftSchema.parse({ ...input, body: generated.data.body, mailboxAddress: mailbox.address,
+  return CommsEmailDraftSchema.parse({ ...input, body: generated.data.body, mailboxAddress: current.mailbox.address,
     to: [current.stream.customerAddress], subject: current.stream.subject || current.conversation.topic || '' })
 }
