@@ -74,7 +74,9 @@ export const recoverUoaBillingStorage = async (prisma: BillingTeamPrisma, actor:
   if (!action) throw new UoaBillingError('UOA_BILLING_ACTION_UNAVAILABLE',
     'Storage recovery is unavailable. Please refresh.', 409)
   if (action.method !== 'POST' || action.path !== '/billing/v1/storage/recover'
-    || !hasExactUoaActionBody(action.body, { ...createUoaBillingSubjectBody(client.subject), expansion_id: expansionId })) {
+    || !hasExactUoaActionBody(action.body, {
+      ...createUoaBillingSubjectBody(client.subject), expansion_id: expansionId,
+    })) {
     return invalidUoaBillingResponse('an invalid storage recovery action')
   }
   const result = await client.post(action.path, action.body)
