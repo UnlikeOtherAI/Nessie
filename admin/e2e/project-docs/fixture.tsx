@@ -1,11 +1,14 @@
 import { ApiClientError, ApiClientProvider, type ApiClient } from '@nessie/client-core'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { createRoot } from 'react-dom/client'
-import { createMemoryRouter, RouterProvider } from 'react-router-dom'
+import { createMemoryRouter, RouterProvider, useLocation } from 'react-router-dom'
 import { ProjectDocsTab } from '../../src/pages/project/ProjectDocsTab'
 import { AuthSessionContext, type AuthSessionContextValue } from '../../src/providers/auth-session-context'
 import { ToastProvider } from '../../src/providers/ToastProvider'
 import { LocalBackProvider } from '../../src/navigation/LocalBackContext'
+import { useNavigationLayout } from '../../src/navigation/mobile-shell'
+import { PhoneNavigationProvider } from '../../src/layouts/admin-shell/PhoneNavigationProvider'
+import { PhoneNavigationViewport } from '../../src/layouts/admin-shell/PhoneNavigationViewport'
 import { initializeLocalization } from '../../src/i18n/i18n'
 import type { KnowledgePageRecord, KnowledgeSpaceRecord, SavePageInput } from '../../src/facades/knowledge/hooks'
 import '../../src/styles.css'
@@ -75,11 +78,20 @@ const client = {
 Object.assign(window, { __projectDocsFixture: { writes, pages, spaceId, projectId } })
 const queries = new QueryClient({ defaultOptions: { queries: { retry: false } } })
 const session = { token: 'isolated-project-docs', me: null } as AuthSessionContextValue
+const DocsSurface = () => {
+  const current = useLocation()
+  const layout = useNavigationLayout()
+  return <main className="flex h-screen min-w-0 overflow-clip">
+    <PhoneNavigationViewport layout={layout} pathname={current.pathname}>
+      <div className="flex h-full min-h-0 flex-col"><ProjectDocsTab projectId={projectId} /></div>
+    </PhoneNavigationViewport>
+  </main>
+}
 const router = createMemoryRouter([{
   path: '*',
-  element: <LocalBackProvider><ToastProvider><div className="flex h-screen min-h-0 flex-col">
-    <ProjectDocsTab projectId={projectId} />
-  </div></ToastProvider></LocalBackProvider>,
+  element: <LocalBackProvider><PhoneNavigationProvider><ToastProvider>
+    <DocsSurface />
+  </ToastProvider></PhoneNavigationProvider></LocalBackProvider>,
 }], { initialEntries: [
   `/projects/${projectId}/docs?view=${params.get('view') ?? 'columns'}&cursor=unrelated-list-page`,
 ] })
