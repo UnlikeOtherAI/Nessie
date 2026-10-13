@@ -525,6 +525,8 @@ Malformed or unavailable judgement preserves notification.
 
 Silent completion uses the normal atomic run completion and durable follow-up, retaining run,
 invocation, tool and task audit without a message, notification, reaction or rolling status row.
+Approval and automatic continuations retain the exact durable trigger/delivery identity, so
+mail eligibility and live private-owner/team admission are rechecked on the continued run.
 Unattended text is withheld from streaming until disposition. `mail_present` holds its authorized,
 content-free Mail doorway in the run instead of publishing an early “Open mail” card; a notify
 completion carries it on the single final message. Gmail drafts similarly defer the doorway;
