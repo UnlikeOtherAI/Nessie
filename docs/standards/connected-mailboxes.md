@@ -862,3 +862,13 @@ mailbox grant. Neither an unfiltered event trigger nor a generic reader whose
 dedicated trigger was deselected can use that path. Provider Sent/Spam/Trash
 remain excluded by default. There is no automatic trigger creation, policy
 backfill, grant copy or second notification transport.
+
+
+Shared generic reader choices saved before shared routing support may have no
+`routingTriggerIds`: the older writer created only private-account triggers.
+Re-save the intended choices through the account form or
+`email_account_actions_set` to capture the configuring manager's launch origin
+and create their canonical triggers. Do not infer that author from the mailbox
+creator or manufacture a grant/trigger backfill. Previously recorded arrivals
+are not replayed as new mail; verification uses a fresh arrival, or a person
+explicitly asks the agent to inspect an already received message in chat.
