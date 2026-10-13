@@ -132,6 +132,8 @@ export const buildClientsMenuModel = ({
   teams,
 }: ClientsMenuInput): SidebarMenuModel => {
   const section = commsMenuSection(pathname)
+  const sortedTeams = [...teams].sort((a, b) => compareClientsNames(a.name, b.name) || a.id.localeCompare(b.id))
+  const sortedAccounts = [...accounts].sort((a, b) => compareClientsNames(a.label, b.label) || a.id.localeCompare(b.id))
   const current = (criteria: CommsInboxCriteria): boolean => isCommsInboxRowActive(criteria, pathname, search)
 
   // A plain tally, said only when there is something to count.
@@ -193,7 +195,7 @@ export const buildClientsMenuModel = ({
     ...(teams.length > 1
       ? [
           { id: 'teams', kind: 'heading' as const, label: t.comms('navigation.teams') },
-          ...[...teams].sort((a, b) => compareClientsNames(a.name, b.name) || a.id.localeCompare(b.id)).map((team) =>
+          ...sortedTeams.map((team) =>
             queue(
               `team:${team.id}`,
               team.name,
@@ -207,7 +209,7 @@ export const buildClientsMenuModel = ({
     ...(accounts.length > 0
       ? [
           { id: 'accounts', kind: 'heading' as const, label: t.comms('navigation.accounts') },
-          ...[...accounts].sort((a, b) => compareClientsNames(a.label, b.label) || a.id.localeCompare(b.id)).map((account) =>
+          ...sortedAccounts.map((account) =>
             queue(
               `account:${account.id}`,
               account.label,
