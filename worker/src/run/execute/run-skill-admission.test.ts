@@ -6,6 +6,8 @@ import { buildRunSkillSnapshot } from './run-skill-admission.js'
 import { buildModelPrompt } from './prompt.js'
 import { makeContext, systemContent } from './prompt.fixture.js'
 import { finalizeProvenancedProviderInput, providerInputAdapterOf } from './provenanced-provider-input.js'
+import { RunSkillAdmissionError } from './run-skill-error.js'
+import { classifyError, failureNoticeKeyForReason, resolveRecovery } from '../error-classification.js'
 
 test('a delegate intersects its own grants and retains the parent’s admitted release', () => {
   const [allowed, childOnly, excluded] = [randomUUID(), randomUUID(), randomUUID()]
@@ -24,16 +26,24 @@ test('a delegate intersects its own grants and retains the parent’s admitted r
   assert.deepEqual(snapshot.always, [{ skillId: allowed, releaseId: earlierRelease }])
   assert.deepEqual(snapshot.releases, snapshot.always)
   assert.throws(() => buildRunSkillSnapshot(policy, { availableIds: [], releases: [], always: [] }),
-    /delegate must always load/)
+    error => error instanceof RunSkillAdmissionError && error.notice === 'skill_parent_policy')
   assert.deepEqual(buildRunSkillSnapshot({ ...policy, effective: [
     { ...effective[0]!, inherited: true },
   ] }, { availableIds: [], releases: [], always: [] }).availableIds, [])
   assert.throws(() => buildRunSkillSnapshot({ ...policy, effective: [
     { ...effective[0]!, available: false, releaseId: null },
-  ] }), /always-loaded skill is unavailable/)
+  ] }), error => error instanceof RunSkillAdmissionError && error.notice === 'skill_unavailable')
   assert.throws(() => buildRunSkillSnapshot({ ...policy, unavailableSelections: [
     { slug: 'missing-required-skill', loadMode: 'always' },
-  ] }), /always-loaded skill is unavailable/)
+  ] }), error => error instanceof RunSkillAdmissionError && error.notice === 'skill_unavailable')
+})
+
+test('required skill refusals persist typed notices and never retry as a model failure', () => {
+  for (const notice of ['skill_unavailable', 'skill_context_limit', 'skill_parent_policy'] as const) {
+    const reason = classifyError(new RunSkillAdmissionError(notice))
+    assert.equal(failureNoticeKeyForReason(reason), notice)
+    assert.deepEqual(resolveRecovery(reason, 0, { remaining: 6, total: 6 }), { action: 'fail_run' })
+  }
 })
 
 test('always-loaded multilingual instructions stay below platform and agent instructions, before the human request', () => {

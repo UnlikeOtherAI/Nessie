@@ -3,6 +3,7 @@ import { z } from 'zod'
 import { loadAgentAlwaysSkills, PlatformSkillError, resolveAgentSkillPolicy } from '@nessie/knowledge'
 import type { AgentSkillPolicyRecord } from '@nessie/schemas'
 import type { RunContext } from './types.js'
+import { RunSkillAdmissionError } from './run-skill-error.js'
 
 const ReleaseSchema = z.object({ skillId: z.string().uuid(), releaseId: z.string().uuid() }).strict()
 export const RunSkillPolicySnapshotSchema = z.object({
@@ -17,11 +18,11 @@ export const buildRunSkillSnapshot = (policy: AgentSkillPolicyRecord, parent?: S
   if (policy.unavailableSelections.some(row => row.loadMode === 'always')
     || policy.effective.some(row => row.loadMode === 'always' && (!row.available || !row.releaseId)
       && (!row.inherited || !parent || parent.availableIds.includes(row.skillId)))) {
-    throw new PlatformSkillError(409, 'An always-loaded skill is unavailable. Repair the agent’s skill selection.')
+    throw new RunSkillAdmissionError('skill_unavailable')
   }
   if (parent && policy.effective.some(row => row.loadMode === 'always' && !row.inherited
     && !parent.availableIds.includes(row.skillId))) {
-    throw new PlatformSkillError(409, 'The parent run does not allow a skill this delegate must always load.')
+    throw new RunSkillAdmissionError('skill_parent_policy')
   }
   const allowed = policy.effective.filter(row => row.available && row.loadMode !== 'excluded'
     && row.releaseId && (!parent || parent.availableIds.includes(row.skillId)))
@@ -66,7 +67,11 @@ export const loadRunAlwaysSkills = async (prisma: PrismaClient, context: RunCont
   const inputTokens = (context.run.modelContextWindowTokens ?? 32_000) - (context.run.modelMaxOutputTokens ?? 8_000)
   const maxCharacters = Math.max(0, Math.min(80_000, Math.floor(inputTokens)))
   const loaded = await loadAgentAlwaysSkills(prisma, context.agent.id, maxCharacters,
-    { admittedSkillIds: snapshot.availableIds, always: snapshot.always })
+    { admittedSkillIds: snapshot.availableIds, always: snapshot.always }).catch(error => {
+    if (!(error instanceof PlatformSkillError)) throw error
+    throw new RunSkillAdmissionError(error.code === 'always_skill_context_limit'
+      ? 'skill_context_limit' : 'skill_unavailable', { cause: error })
+  })
   context.alwaysSkillDocuments = loaded.documents
   for (const document of loaded.documents) context.consumedSources.recordAdmittedVersion?.({
     kind: 'platform_skill_version', id: document.versionId, version: document.releaseId, hash: document.contentHash,
