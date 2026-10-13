@@ -99,9 +99,12 @@ runDatabaseTest('workflow edits need no machine setup, and trigger reads retain 
     agentId: otherAgent.id, type: 'ticket_changed',
     config: { ...(original.config as Prisma.JsonObject), boardId: otherBoard.id },
   } })
-  await prisma.agentTriggerDelivery.create({ data: { triggerId: s.triggerId, payload: {}, source: 'ticket' } })
-  const cursor = (await read(`${trigger}/history?limit=1`)).body as { meta: { prevCursor: string | null } }
-  const historySuffix = `/history?limit=1&cursor=${encodeURIComponent(cursor.meta.prevCursor ?? '')}`
+  await prisma.agentTriggerDelivery.createMany({ data: Array.from({ length: 2 }, () => ({
+    triggerId: s.triggerId, payload: {}, source: 'ticket',
+  })) })
+  const cursor = (await read(`${trigger}/history?limit=1`)).body as { meta: { nextCursor: string } }
+  assert.ok(cursor.meta.nextCursor)
+  const historySuffix = `/history?limit=1&cursor=${encodeURIComponent(cursor.meta.nextCursor)}`
   const otherPath = `/api/triggers/${otherTrigger.id}`
   assert.equal((await read(otherPath)).status, 404)
   assert.equal((await read(`${otherPath}${historySuffix}`)).status, 404)
