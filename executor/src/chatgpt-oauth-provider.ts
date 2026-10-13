@@ -152,7 +152,8 @@ export class ChatgptOAuthProvider {
       : input.previous?.scopes ?? []
     const accessToken = typeof value.access_token === 'string' && value.access_token ? value.access_token : null
     const refreshToken = typeof value.refresh_token === 'string' && value.refresh_token
-      ? value.refresh_token : input.previous?.refreshToken ?? null
+      ? value.refresh_token : null
+    if (input.previous && (!accessToken || !refreshToken)) return refuse('oauth_response_invalid')
     const expiresIn = value.expires_in
     if (accessToken && (value.token_type !== 'Bearer' || !Number.isSafeInteger(expiresIn) || Number(expiresIn) < 1)) {
       return refuse('oauth_response_invalid')
