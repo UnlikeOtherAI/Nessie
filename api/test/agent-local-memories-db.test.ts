@@ -133,3 +133,23 @@ dbTest('saving agent is selected before pagination despite thirty newer personal
   assert.deepEqual((await d.call('GET', '?store=local&query=Other')).json().data.records, [])
   assert.equal((await d.call('GET', `/local.${foreign[0]!.id}`)).statusCode, 404)
 }))
+
+dbTest('saved preferences use bounded independent pages and recheck private ownership with a cursor', () => fixture(async (f, d) => {
+  for (let index = 0; index < 23; index++) await f.save(`Preference ${index}`)
+  const first = await d.call('GET', '?store=local&limit=10')
+  assert.equal(first.statusCode, 200, first.body)
+  assert.equal(first.json().data.records.length, 10)
+  assert.equal(first.json().meta.total, undefined)
+  const cursor = encodeURIComponent(first.json().meta.nextCursor)
+  const second = await d.call('GET', `?store=local&limit=10&cursor=${cursor}`)
+  assert.equal(second.json().data.records.length, 10)
+  assert.equal(new Set([...first.json().data.records, ...second.json().data.records]
+    .map((row: { revisionId: string }) => row.revisionId)).size, 20)
+  const last = await d.call('GET', `?store=local&limit=10&cursor=${encodeURIComponent(second.json().meta.nextCursor)}`)
+  assert.equal(last.json().data.records.length, 3)
+  assert.equal(last.json().meta.hasMore, false)
+  for (const [teamId, userId] of [[f.b.id, f.user.id], [f.a.id, f.other.id]]) {
+    d.select(teamId, userId)
+    assert.equal((await d.call('GET', `?store=local&limit=10&cursor=${cursor}`)).statusCode, 404)
+  }
+}))
