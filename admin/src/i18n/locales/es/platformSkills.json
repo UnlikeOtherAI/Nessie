@@ -57,7 +57,7 @@
   "archived": "Elemento archivado. Publica las instrucciones restantes cuando estén listas.",
   "noMatches": "Ninguna habilidad coincide con esta búsqueda.",
   "status": "Estado",
-  "loadMode": "Carga",
+  "loadMode": "Cuándo cargar",
   "search": "Buscar habilidades",
   "allCategories": "Todas las categorías",
   "allStatuses": "Todos los estados",
@@ -116,5 +116,16 @@
     "unavailable": "La comprobación no terminó. Vuelve a elegir Comprobar contenido.",
     "oversized": "Divide el contenido en habilidades independientes más pequeñas o acorta las instrucciones y comprueba de nuevo."
   },
-  "unsupportedSkills": "Esta conexión con un agente externo aún no admite habilidades. Configura sus instrucciones en la aplicación conectada."
+  "unsupportedSkills": "Esta conexión con un agente externo aún no admite habilidades. Configura sus instrucciones en la aplicación conectada.",
+  "clearSearch": "Borrar búsqueda",
+  "classification": {
+    "nessie_made": "Creado por Nessie",
+    "nessie_approved": "Aprobado por Nessie",
+    "checked": "Revisado",
+    "public_unverified": "Público, sin verificar"
+  },
+  "endorseSkill": "Aprobar esta versión para Nessie",
+  "endorsementHelp": "La aprobación se aplica a las instrucciones y los datos actuales. Si se modifican, hay que aprobar la nueva versión.",
+  "licenseNotices": "Licencia y avisos",
+  "distribution": "Versión distribuida"
 }

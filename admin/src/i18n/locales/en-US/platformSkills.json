@@ -57,7 +57,7 @@
   "archived": "Item archived. Publish the remaining guidance when ready.",
   "noMatches": "No skills match this search.",
   "status": "Status",
-  "loadMode": "Loading",
+  "loadMode": "When to load",
   "search": "Search skills",
   "allCategories": "All categories",
   "allStatuses": "All statuses",
@@ -116,5 +116,16 @@
     "unavailable": "The check could not finish. Try Check content again.",
     "oversized": "Split this into smaller independent skills or shorten its instructions, then check again."
   },
-  "unsupportedSkills": "Skills are not yet supported by this external agent connection. Configure its instructions in the connected app."
+  "unsupportedSkills": "Skills are not yet supported by this external agent connection. Configure its instructions in the connected app.",
+  "clearSearch": "Clear search",
+  "classification": {
+    "nessie_made": "Nessie made",
+    "nessie_approved": "Nessie approved",
+    "checked": "Checked",
+    "public_unverified": "Public, unverified"
+  },
+  "endorseSkill": "Approve this version for Nessie",
+  "endorsementHelp": "Approval applies to the current instructions and details. Editing them removes the approval until you approve the new version.",
+  "licenseNotices": "License and notices",
+  "distribution": "Distributed version"
 }

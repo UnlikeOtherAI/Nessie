@@ -9,6 +9,7 @@ import { useLocalBack } from '../../../../navigation/LocalBackContext'
 import { NestedStage } from '../../../../navigation/NestedStage'
 import { SkillCatalogue } from '../../platform-skills/SkillCatalogue'
 import { PublishedSkillReader } from '../../platform-skills/PublishedSkillReader'
+import { SkillClassification } from '../../platform-skills/SkillClassification'
 import { QueryState } from '../../../shared/QueryState'
 import { FormField } from '../../../shared/FormField'
 import { Input, Select } from '../../../shared/FormControls'
@@ -33,7 +34,8 @@ export const AgentSkillsTab = ({ agentId, form }: { agentId: string; form: Form 
   const choose = (skill: PublishedSkillSummary) => {
     const explicit = form.policy?.selections.find(row => row.skillId === skill.id)?.loadMode
     const load = explicit ?? skill.defaultLoadMode ?? (form.policy?.mode === 'all_published' ? 'available' : '')
-    return <Select aria-label={t('chooseLoadMode', { name: skill.name })} disabled={!form.saved?.canEdit}
+    return <Select aria-label={t('chooseLoadMode', { name: skill.name })}
+      disabled={!form.saved?.canEdit || form.mutation.isPending}
       onChange={event => form.choose(skill.id, event.target.value === '' || event.target.value === 'inherit'
         ? null : event.target.value as 'available' | 'always' | 'excluded')} value={load}>
       {skill.defaultLoadMode ? <><option value="inherit">{t('useDefault')}</option>
@@ -48,43 +50,46 @@ export const AgentSkillsTab = ({ agentId, form }: { agentId: string; form: Form 
   return <div className="relative flex min-h-0 flex-1 flex-col">
     <QueryState errorLabel={t('loadError')} loadingLabel={t('loading')} query={form.query}>{() => <>
       <PageBody>
-        <div className="grid gap-5">
-          <FormField label={t('catalogueMode')}><Select disabled={!form.saved?.canEdit}
+        <div className="grid gap-3">
+          <FormField label={t('catalogueMode')}><Select disabled={!form.saved?.canEdit || form.mutation.isPending}
             onChange={event => form.change({ mode: event.target.value as 'all_published' | 'selected_only' })}
             value={form.policy?.mode}>
             <option value="all_published">{t('allPublished')}</option><option
               value="selected_only">{t('selectedOnly')}</option>
           </Select></FormField>
-          <p className="text-sm text-[color:var(--tx2)]">{t('agentIntro')}</p>
-          <p className="text-sm text-[color:var(--tx2)]">{t('alwaysHelp')}</p>
+          <p className="text-sm text-[color:var(--tx2)]">{t('agentIntro')} {t('alwaysHelp')}</p>
           {form.saved?.effective.filter(row => row.defaultLoadMode || !row.available).map(row => {
             const explicit = form.policy?.selections.find(choice => choice.skillId === row.skillId)?.loadMode
-            return <div className="flex flex-wrap items-center gap-3 border-b border-[color:var(--sep)] py-3" key={row.skillId}>
+            return <div className="flex flex-wrap items-center gap-3 border-b border-[color:var(--sep)] py-2" key={row.skillId}>
               <div className="min-w-0 flex-1"><span className="font-medium">{row.name}</span>
+                {row.classification ? <span className="ml-2"><SkillClassification value={row.classification} /></span> : null}
                 <span className="block text-sm text-[color:var(--tx2)]">
                   {t(row.available ? 'defaultSkill' : 'unavailableSkill')}</span></div>
-              <Select aria-label={t('chooseLoadMode', { name: row.name })} disabled={!form.saved?.canEdit}
-                value={explicit ?? 'inherit'} onChange={event => form.choose(row.skillId,
+              <div className="w-full sm:w-56"><Select aria-label={t('chooseLoadMode', { name: row.name })}
+                disabled={!form.saved?.canEdit || form.mutation.isPending}
+                value={explicit ?? (row.defaultLoadMode ? 'inherit' : row.loadMode)} onChange={event => form.choose(row.skillId,
                   event.target.value === 'inherit' || event.target.value === 'remove' ? null
                     : event.target.value as 'available' | 'always' | 'excluded')}>
-                {row.available ? <><option value="inherit">{t('defaultAlways')}</option>
+                {row.defaultLoadMode ? <><option value="inherit">{t(row.defaultLoadMode === 'always'
+                  ? 'defaultAlways' : 'useDefault')}</option>
                   <option value="available">{t('availableOnly')}</option><option
                     value="always">{t('alwaysLoaded')}</option>
                   <option value="excluded">{t('excluded')}</option></>
                   : <><option value={row.loadMode}>{t(row.loadMode === 'always'
                     ? 'alwaysLoaded' : 'availableOnly')}</option>
                     <option value="remove">{t('removeSelection')}</option></>}
-              </Select>
+              </Select></div>
             </div>
           })}
           {form.policy?.unavailableSelections.map(row => <div className="flex flex-wrap items-center gap-3 py-3" key={row.slug}>
             <span className="flex-1">{row.slug} · {t('unavailableSkill')}</span>
-            <button className="admin-button admin-button-secondary" disabled={!form.saved?.canEdit} type="button"
+            <button className="admin-button admin-button-secondary"
+              disabled={!form.saved?.canEdit || form.mutation.isPending} type="button"
               onClick={() => form.change({ unavailableSelections:
                 form.policy!.unavailableSelections.filter(choice => choice.slug !== row.slug) })}>
               {t('removeSelection')}</button>
           </div>)}
-          <div className="grid gap-3 sm:grid-cols-2">
+          <div className="grid grid-cols-2 gap-3">
             <FormField label={t('search')}><Input value={search} onChange={event =>
               go({ skillQuery: event.target.value || null, skillscursor: null, skillstrail: null,
                 skillspage: null })} /></FormField>
@@ -100,6 +105,7 @@ export const AgentSkillsTab = ({ agentId, form }: { agentId: string; form: Form 
             ? <p role="status" className="text-sm text-[color:var(--tx2)]">{t('noSelection')}</p> : null}
           <QueryState errorLabel={t('loadError')} loadingLabel={t('loading')} query={catalogue.query}>{() =>
             <SkillCatalogue rows={catalogue.items} onOpen={skill => go({ skill: skill.id, skillPath: null }, false)}
+              onClear={search || categoryId ? () => go({ skillQuery: null, skillCategory: null }) : undefined}
               renderControl={choose} />}</QueryState>
         </div>
       </PageBody>

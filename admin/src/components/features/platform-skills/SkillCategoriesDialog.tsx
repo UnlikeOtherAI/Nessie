@@ -16,7 +16,7 @@ const CategoryRow = ({ category, categories }: {
     path: `/api/platform-skills/categories/${category.id}`, result: 'category',
     body: { name, revision: category.revision, archive, ...(moveToCategoryId ? { moveToCategoryId } : {}) },
   }).catch(() => undefined)
-  return <div className="grid gap-3 border-b border-[color:var(--sep)] py-4">
+  return <fieldset aria-label={category.name} className="grid gap-3 border-b border-[color:var(--sep)] py-4">
     <FormField label={t('name')}><Input maxLength={120} value={name}
       onChange={event => setName(event.target.value)} /></FormField>
     <FormField label={t('moveBeforeArchive')}><Select value={moveToCategoryId}
@@ -33,7 +33,7 @@ const CategoryRow = ({ category, categories }: {
         || name === category.name}
         onClick={() => save(false)} type="button">{t('saveDetails')}</button>
     </div>
-  </div>
+  </fieldset>
 }
 
 export const SkillCategoriesDialog = ({ categories,

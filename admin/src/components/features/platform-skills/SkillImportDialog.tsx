@@ -10,6 +10,7 @@ import { Input } from '../../shared/FormControls'
 import { FormError } from '../../shared/FormActions'
 import { SkillCatalogue } from './SkillCatalogue'
 import { SkillSourceFooter } from './PublishedSkillReader'
+import { platformSkillKeys } from '../../../facades/platform-skills/keys'
 
 const Preview = z.object({ commit: z.string(), appsCount: z.number(), skills: z.array(z.object({ slug: z.string(),
   name: z.string(), description: z.string(), category: z.string(), origin: z.enum(['nessie', 'community']),
@@ -33,7 +34,7 @@ export const SkillImportDialog = ({ onClose }: { onClose: () => void }) => {
     setPending(true); setError('')
     try {
       await api.post('/api/platform-skills/import', { commit: preview.commit, slugs: selected })
-      await queries.invalidateQueries({ queryKey: ['platform-skills'] }); onClose()
+      await queries.invalidateQueries({ queryKey: platformSkillKeys.all }); onClose()
     } catch { setError(t('importError')) } finally { setPending(false) }
   }
   return <Dialog onClose={onClose} open title={t('importSkills')}>

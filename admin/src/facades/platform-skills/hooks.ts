@@ -63,7 +63,7 @@ export const usePlatformSkill = (id: string | undefined, enabled: boolean) => {
 
 export const usePlatformSkillReview = (id: string | undefined, enabled: boolean) => {
   const api = useApiClient()
-  return useQuery({ queryKey: [...platformSkillKeys.skill(id), 'check'], enabled: enabled && Boolean(id), gcTime: 0,
+  return useQuery({ queryKey: platformSkillKeys.review(id), enabled: enabled && Boolean(id), gcTime: 0,
     refetchInterval: query => ['pending', 'checking'].includes(query.state.data?.review?.state ?? '') ? 2000 : false,
     queryFn: () => api.get(`${skillPath(id!)}/check`, z.object({ digest: z.string(),
       review: CatalogContentReviewSchema.nullable() })) })
