@@ -1,10 +1,12 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { ProviderMessageSchema } from '@nessie/schemas'
+import type { ProviderMessage } from '@nessie/runtime'
 import { redactMessageContent } from './message-redaction.js'
 import { encodeCrashState } from './execute/crash-state-codec.js'
 
-const message = () => ProviderMessageSchema.parse({ role: 'assistant', content: 'Safe answer', toolCalls: [],
+const message = (): Extract<ProviderMessage, { role: 'assistant' }> => {
+  const parsed = ProviderMessageSchema.parse({ role: 'assistant', content: 'Safe answer', toolCalls: [],
   responsesContinuation: { version: 1,
     inferenceSource: { kind: 'chatgpt', processing: 'openai_cloud', billingSource: 'personal_plan',
       profileId: '00000000-0000-4000-8000-000000000001', accountGeneration: 1, consentRevision: 1 },
@@ -13,6 +15,11 @@ const message = () => ProviderMessageSchema.parse({ role: 'assistant', content: 
       { id: 'answer', type: 'message', role: 'assistant', content: [{ type: 'output_text', text: 'Safe answer' }] },
     ]),
   } })
+  if (parsed.role !== 'assistant' || parsed.content !== null && typeof parsed.content !== 'string') {
+    throw new Error('Fixture requires an assistant text message.')
+  }
+  return { ...parsed, content: parsed.content }
+}
 
 test('opaque provider state survives protected checkpoint serialization without becoming visible reasoning', async () => {
   const original = message()

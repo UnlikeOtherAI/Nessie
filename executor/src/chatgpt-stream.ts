@@ -102,7 +102,8 @@ export const streamChatgptResponse = async function* (input: LocalInferenceStrea
   try {
     response = await (input.fetchImpl ?? chatgptFetch)(CHATGPT_RESPONSES_URL, {
       method: 'POST', redirect: 'error', signal, body: JSON.stringify(request),
-      headers: { Authorization: `Bearer ${lease.accessToken}`, 'Content-Type': 'application/json', Accept: 'text/event-stream' },
+      headers: { Authorization: `Bearer ${lease.accessToken}`,
+        'Content-Type': 'application/json', Accept: 'text/event-stream' },
     })
   } catch { throw new ChatgptError(signal.aborted ? 'chatgpt_cancelled' : 'chatgpt_usage_unknown', 'unknown') }
   if (!response.ok) throw chatgptProviderFailure(await readChatgptJson(response), response.status)
@@ -143,7 +144,8 @@ export const streamChatgptResponse = async function* (input: LocalInferenceStrea
     } else if (event.type === 'response.output_text.delta' || event.type === 'response.refusal.delta') {
       output = boundedAppend(output, event.delta, MAX_OUTPUT_BYTES)
       yield { done: false, text: event.delta as string }
-    } else if (event.type === 'response.reasoning_summary_text.delta' || event.type === 'response.reasoning_text.delta') {
+    } else if (event.type === 'response.reasoning_summary_text.delta'
+      || event.type === 'response.reasoning_text.delta') {
       reasoning = boundedAppend(reasoning, event.delta, MAX_OUTPUT_BYTES)
       if (input.think) yield { done: false, thinking: event.delta as string }
     } else if (event.type === 'response.completed') {

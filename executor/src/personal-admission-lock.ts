@@ -21,6 +21,7 @@ export type PersonalAdmissionLockOptions = {
   /** Deterministic crash boundaries for tests; production provides neither. */
   beforePublish?: () => Promise<void>
   afterPublish?: () => Promise<void>
+  afterRecoveryPublish?: () => Promise<void>
 }
 
 const TOKEN = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/u
@@ -28,7 +29,7 @@ const START = /^[0-9]+$/u
 const fail = (code: string): never => { throw new PersonalInferenceProtectionError(code) }
 const missing = (error: unknown): boolean => (error as NodeJS.ErrnoException).code === 'ENOENT'
 
-const processInspector = (): AdmissionProcessInspector => {
+export const createAdmissionProcessInspector = (): AdmissionProcessInspector => {
   const control = createCodingProcessControl()
   return {
     identify: async (pid) => {
@@ -51,12 +52,12 @@ const sameObservation = (left: Observation, right: Observation): boolean =>
  * A crash during writing/security/sync leaves only an unreferenced unique draft;
  * no competitor can observe an ownerless canonical admission lock.
  */
-export const acquirePersonalAdmissionLock = async (
-  directory: string, options: PersonalAdmissionLockOptions = {},
+export const acquireOwnerStateLock = async (
+  directory: string, lockName: 'admission.lock' | 'mutation.lock', options: PersonalAdmissionLockOptions = {},
 ): Promise<{ release: () => Promise<void> }> => {
   await assertOwnerOnlyStatePath(directory, 'directory', options.security)
   const canonicalDirectory = await realpath(directory)
-  const processes = options.processes ?? processInspector()
+  const processes = options.processes ?? createAdmissionProcessInspector()
   const owner = await processes.identify(process.pid)
   if (!owner || owner.pid !== process.pid || !START.test(owner.startedAt)) {
     return fail('personal_inference_runtime_unverified')
@@ -133,6 +134,7 @@ export const acquirePersonalAdmissionLock = async (
         }.lock`)
         const recovery = await acquire(recoveryPath, nextLineage)
         try {
+          await options.afterRecoveryPublish?.()
           const current = await observe(path)
           if (current && sameObservation(previous, current) && await deadGeneration(current.claim)) {
             // No other reclaimer of this generation can replace the canonical
@@ -147,6 +149,11 @@ export const acquirePersonalAdmissionLock = async (
       await unlink(draft).catch((error: unknown) => { if (!missing(error)) throw error })
     }
   }
-  const acquired = await acquire(join(canonicalDirectory, 'admission.lock'))
+  const acquired = await acquire(join(canonicalDirectory, lockName))
   return { release: acquired.release }
 }
+
+/** The protection guard owns its canonical admission filename. */
+export const acquirePersonalAdmissionLock = (
+  directory: string, options: PersonalAdmissionLockOptions = {},
+): Promise<{ release: () => Promise<void> }> => acquireOwnerStateLock(directory, 'admission.lock', options)
