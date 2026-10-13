@@ -240,7 +240,7 @@ databaseTest('only the consumed exact human approval permits an explicit send of
     const args = { replyToken: await replyToken(context), text: 'Here is the reviewed answer.' }
     const approval = await prisma.approvalRequest.create({ data: { organizationId, agentId, runId: parked.id,
       requesterId: agentId, action: 'tool.invoke', reason: 'Review this draft', status: 'approved',
-      resolverId: fixture.memberId, resolvedAt: new Date(), continuationToken: 'fixture-approval-proof',
+      requiredApproverUserId: fixture.memberId, resolverId: fixture.memberId, resolvedAt: new Date(), continuationToken: 'fixture-approval-proof',
       expiresAt: new Date(Date.now() + 60_000), toolName: 'clients_reply', toolCallId: context.toolCallId,
       argsHash: hashJsonValue(args), proofConsumedAt: new Date() } })
     context.actorContext.approval = { approvalId: approval.id, approvalProof: approval.continuationToken }

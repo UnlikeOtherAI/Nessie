@@ -1,0 +1,70 @@
+import type { PrismaClient } from '@prisma/client'
+import { hashJsonValue, isJsonRecord } from '@nessie/runtime'
+import { EmailDraftPreviewSchema, type AuthorizedActionContext } from '@nessie/schemas'
+import { commsMailboxAgentAuthority, decodeClientsReplyToken, findAgentChannelRole,
+  isCommsResponderMode } from '@nessie/team-admin'
+import { z } from 'zod'
+import { approvalVisibilityWhere } from '../approvals.js'
+import { loadCommsConversationAccess } from './access.js'
+
+const FrozenReplySchema = z.object({ replyToken: z.string().max(1_000),
+  text: z.string().trim().min(1).max(10_000) }).strict()
+
+export class ClientsDraftPreviewError extends Error {
+  constructor(readonly status: number, readonly code: string, message: string) {
+    super(message)
+    this.name = 'ClientsDraftPreviewError'
+  }
+}
+
+/** A human reads exactly the frozen Clients call. Recipients and subject are
+ * resolved from its current source stream, just as the final SMTP send does. */
+export const readClientsDraftPreview = async (
+  prisma: PrismaClient, actor: AuthorizedActionContext, approvalId: string,
+) => {
+  if (actor.actor.actorType !== 'user' || actor.actionContext.agentCredentialId) return null
+  const approval = await prisma.approvalRequest.findFirst({ where: {
+    id: approvalId, organizationId: actor.tenant.organizationId, status: 'pending',
+    expiresAt: { gt: new Date() }, action: 'tool.invoke', toolName: 'clients_reply',
+    requiredApproverUserId: actor.actor.actorId, AND: [approvalVisibilityWhere(actor)],
+  }, select: { id: true, agentId: true, argsHash: true, resumeState: true, context: true,
+    status: true, expiresAt: true, toolCallId: true, runId: true } })
+  if (!approval?.runId || !approval.toolCallId || !isJsonRecord(approval.resumeState)) return null
+  const original = approval.resumeState['args']
+  const args = FrozenReplySchema.safeParse(original)
+  if (!args.success || hashJsonValue(original) !== approval.argsHash) return null
+  const token = decodeClientsReplyToken(args.data.replyToken)
+  if (!token) return null
+  const access = await loadCommsConversationAccess(prisma, actor, token.c)
+  if (!access?.permissions.canNote) return null
+  const stream = await prisma.commsStream.findFirst({ where: {
+    id: token.s, conversations: { some: { conversationId: token.c } },
+    endpoint: { organizationId: actor.tenant.organizationId, provider: 'email', status: 'active' },
+  }, include: { endpoint: { include: { mailboxConnection: true } } } })
+  const connection = stream?.endpoint.mailboxConnection
+  if (!stream || !connection || connection.status !== 'active'
+    || connection.teamId !== stream.endpoint.teamId) return null
+  const role = await findAgentChannelRole(prisma, { endpointId: stream.endpointId, agentId: approval.agentId })
+  if (!isCommsResponderMode(role?.mode)) return null
+  const authority = await commsMailboxAgentAuthority(prisma, {
+    endpointId: stream.endpointId, agentId: approval.agentId, sending: true,
+  })
+  if (authority === 'unavailable') throw new ClientsDraftPreviewError(503, 'AUTHORITY_UNAVAILABLE',
+    'Mailbox permissions could not be checked. Try again.')
+  if (authority !== 'allowed') return null
+  const latest = await prisma.commsMessage.findFirst({ where: {
+    conversationId: token.c, kind: 'inbound', noReplyNeededAt: null, importedAt: null,
+  }, orderBy: [{ occurredAt: 'desc' }, { id: 'desc' }], select: { id: true, streamId: true, rfcMessageId: true } })
+  const conversation = access.conversation
+  if (conversation.revision !== token.r || conversation.sendFenceRevision !== token.f
+    || latest?.id !== token.m || latest.streamId !== token.s || !latest.rfcMessageId
+    || conversation.assignedUserId || conversation.automationPausedAt) {
+    throw new ClientsDraftPreviewError(409, 'DRAFT_CHANGED', 'The conversation changed. Ask for a new draft.')
+  }
+  const disclosure = isJsonRecord(approval.context) ? approval.context['externalDisclosureSources'] : undefined
+  return EmailDraftPreviewSchema.parse({ approvalId: approval.id, mailboxAddress: connection.address,
+    to: [stream.customerAddress], cc: [], bcc: [], subject: stream.subject || conversation.topic || '',
+    text: args.data.text, externalDisclosureSources: Array.isArray(disclosure)
+      ? disclosure.filter((entry): entry is string => typeof entry === 'string') : [],
+    status: approval.status, expiresAt: approval.expiresAt.toISOString() })
+}

@@ -528,3 +528,6 @@ export { sendCommsMailboxReply, CommsMailboxReplyError, type CommsMailboxReplyIn
 
 export { markConnectedMailConversationRead } from './connected-mail-read-state.js'
 export { mailAutomationAgentAuthorized } from './mail-automation-authority.js'
+
+export { encodeClientsReplyToken, decodeClientsReplyToken, clientsReplySendKey } from './comms-agent-reply-token.js'
+export type { ClientsReplyToken } from './comms-agent-reply-token.js'

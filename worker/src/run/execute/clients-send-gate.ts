@@ -3,7 +3,7 @@ import { CLIENTS_REPLY_TOOL_ID } from '@nessie/runtime'
 import { CLIENTS_AGENT_REPLY_CAPS, CLIENTS_REPLY_PURPOSE } from '@nessie/schemas'
 import { authorizeCommsMailboxAgent, commsAgentRoleAuthorized, findAgentChannelRole } from '@nessie/team-admin'
 
-import { decodeClientsReplyToken } from '../pa-tools/clients-reply-token.js'
+import { decodeClientsReplyToken } from '@nessie/team-admin'
 import { liveApproverOrNull } from './approver.js'
 import { subtractImpliedScopes, type BasisScope } from './disclosure-basis.js'
 import type { RunContext } from './types.js'
