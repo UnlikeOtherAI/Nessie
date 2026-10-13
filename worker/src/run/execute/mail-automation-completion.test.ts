@@ -146,6 +146,33 @@ test('interactive chat keeps its final answer after a card and never consults un
   assert.equal(c.messageCreates.length, 1)
 })
 
+test('a scheduled watch concludes silently without a routine status row, while written blockers remain visible', async () => {
+  const context = makeContext()
+  context.run.triggerId = PLAN_ID
+  const call = (async () => { assert.fail('quiet completion needs no extra output classification') }) as RunInference['runUtility']
+  const quiet = await finishMail(context, '✅', call)
+  assert.equal(quiet.messageCreates.length, 0)
+  assert.deepEqual(quiet.queuedPayloads[0]?.delivery, { kind: 'silent' })
+  assert.deepEqual(quiet.sse, [])
+  const blocked = await finishMail(context, 'Nemám přístup k dokumentu, prosím sdílej ho.', call)
+  assert.equal(blocked.messageCreates.length, 1)
+  assert.equal((blocked.queuedPayloads[0]?.delivery as { kind: string }).kind, 'message')
+})
+
+test('saved unattended watches withhold provisional output until the final delivery decision', async () => {
+  const { deps, sse } = makeDeps()
+  const context = makeContext()
+  context.run.triggerId = PLAN_ID
+  const lifecycle = createRunLoopLifecycle(deps, makePayload(), context, {
+    conversation: { reader: {} as never, watermark: null }, crashCheckpoint: {} as never,
+    describeTool: {} as never, invocationSink: [], normalizeToolName: name => name,
+    inference: { consumeStreamedFlag: () => false } as RunInference,
+    steeringRequesterUserId: null, thinkingRecorder: {} as never,
+  })
+  await lifecycle.callbacks?.onTextDelta?.('✅')
+  assert.deepEqual(sse, [])
+})
+
 test('a crash-resumed mail run restores its posted card and failed-tool notice from exact run-owned audit', async () => {
   for (const failed of [false, true]) {
     const context = { ...makeContext(), mailAutomation: true }
