@@ -340,6 +340,14 @@ are restored from the task base; customer storage uses `companyStorage` and
 Standard plans use `companySeats`. The owning components reference those
 separate namespaces. The translation gate and rendered flow are rerun together.
 
+The focused API gate adds a real-row company-history evaluation for feeds,
+direct reads and hybrid search. Its only substituted seam is the synthetic
+UOA transport; the real strict company receipt validator and policy execute.
+The fixture follows one persisted old row through limited access, outage and
+full restoration, checks its bytes/date/deletion marker, and verifies a public
+channel in another selected team remains absent even under full company access.
+This new evaluation awaits execution.
+
 The changed-source lint pass found eleven errors: line-length violations and
 two redundant hook dependencies. They are corrected before the next run.
 Receipt expiry still changes the effective policy consumed by both cached
