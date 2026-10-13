@@ -33,3 +33,13 @@ rollback. Central execution of these new DB fixtures is still pending. The actua
 creation form passed at 1280/390 with keyboard selection and audience switching;
 its final request contains only private observed-source selection fields. Core
 document embedding must also be fenced before production activation.
+rollback. These new fixtures are awaiting the central gate.
+
+
+Message send/completion, `message.embed`, embedding sweep and backfill now use
+monotonic message source admission before text loading. Actual database fixtures
+cover first-use private custom/PA/Designer choices without a Run pin or billing
+session, later paid-choice mutation, historical personal threads, both model
+Save/source-stamp lock orders, and preserved private Chinese/deployment routes.
+Content-read and embedding spies require zero private input/client calls. The
+new 186000 migration and fixtures await central generation/migration/testing.

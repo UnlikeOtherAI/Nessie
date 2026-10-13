@@ -218,3 +218,6 @@ export { agentRealtimeScopes, teamOrOrganizationScope } from './team-scope.js'
 export { agentBoundProjectWhere } from './agent-binding-access.js'
 
 export { publishPersonalInferenceRunSource } from './run-personal-source.js'
+
+export { admitMessageEmbeddingSourceInTransaction, privateMessageEmbeddingSourcePredicate }
+  from './message-embedding-source.js'

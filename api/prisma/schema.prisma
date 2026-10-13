@@ -3503,7 +3503,14 @@ model UserStatusRule {
   @@map("user_status_rules")
 }
 
+enum MessageEmbeddingSource {
+  deployment
+  omitted_private_source
+}
+
 model Message {
+  /// Server-derived optional embedding provenance; omission never downgrades.
+  embeddingSource MessageEmbeddingSource? @map("embedding_source")
   // One validated channel-classification outcome, reused on queue redelivery.
   channelDecision Json? @map("channel_decision") @db.JsonB
   id                          String                         @id @default(uuid()) @db.Uuid
