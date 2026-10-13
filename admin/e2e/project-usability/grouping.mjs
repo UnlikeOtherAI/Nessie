@@ -25,7 +25,22 @@ const eventually = async (read, matches, message) => {
   }
   throw new Error(message)
 }
-const dragFrom = async (page, handle, target, { center = false, after = false, above = false, preview } = {}) => {
+const movingTicket = async (page, source, pointer) => {
+  const preview = page.locator('[data-kanban-drag-preview]')
+  await preview.waitFor({ timeout: 5000 })
+  const rect = await preview.boundingBox()
+  assert.ok(rect && Math.abs(rect.width - source.rect.width) < 2 && Math.abs(rect.height - source.rect.height) < 2,
+    'the moving ticket keeps its actual card or row dimensions')
+  assert.equal((await preview.innerText()).replace(/\s+/g, ' ').trim(), source.text,
+    'the moving ticket retains its title, metadata and visible content')
+  const grip = await preview.locator('[data-kanban-drag-grip]').first().boundingBox()
+  assert.ok(grip && Math.abs(grip.x + grip.width / 2 - pointer.x) < 2
+    && Math.abs(grip.y + grip.height / 2 - pointer.y) < 2,
+  `the grabbed handle follows the cursor (${JSON.stringify({ grip, pointer })})`)
+  assert.equal(await preview.evaluate((node) => Boolean(node.closest('.admin-overlay-root'))), true,
+    'the preview paints outside the clipped board layers')
+}
+const dragFrom = async (page, handle, target, { center = false, after = false, above = false, preview, moving } = {}) => {
   await page.locator('[data-kanban-board-viewport][aria-busy="false"]').waitFor()
   await handle.waitFor()
   await page.waitForFunction(() => document.getAnimations().every((animation) => animation.playState !== 'running'))
@@ -33,9 +48,20 @@ const dragFrom = async (page, handle, target, { center = false, after = false, a
   const from = await handle.boundingBox()
   const to = await target.boundingBox()
   assert.ok(from && to, 'drag targets visible')
+  const source = await handle.evaluate((node) => {
+    const ticket = node.closest('[data-kanban-card], [data-kanban-group]')
+    return { rect: ticket.getBoundingClientRect().toJSON(), text: ticket.innerText.replace(/\s+/g, ' ').trim() }
+  })
   await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2)
   await page.mouse.down()
   await page.mouse.move(from.x + from.width / 2 + 12, from.y + from.height / 2, { steps: 3 })
+  await movingTicket(page, source, { x: from.x + from.width / 2 + 12, y: from.y + from.height / 2 })
+  if (moving) {
+    const point = { x: from.x + from.width / 2 - 64, y: from.y + from.height / 2 + 16 }
+    await page.mouse.move(point.x, point.y, { steps: 5 })
+    await movingTicket(page, source, point)
+    await screenshot(page, moving)
+  }
   const targetY = to.y + (above ? -4 : center ? to.height / 2 : after ? to.height - 3 : 3)
   await page.mouse.move(to.x + to.width / 2, targetY, { steps: 20 })
   if (center) {
@@ -50,8 +76,10 @@ const dragFrom = async (page, handle, target, { center = false, after = false, a
         { cause })
     }
   }
+  await movingTicket(page, source, { x: to.x + to.width / 2, y: targetY })
   await preview?.(to)
   await page.mouse.up()
+  await page.locator('[data-kanban-drag-preview]').waitFor({ state: 'detached' })
 }
 const drag = (page, source, target, options) => dragFrom(
   page, page.locator(`[data-kanban-card="${source}"] [data-kanban-drag-handle]`), target, options,
@@ -73,7 +101,9 @@ const main = async () => {
     const doing = board.columns.find((column) => column.category === 'in_progress')
     assert.ok(todo && doing)
     const create = async (title) => {
-      const task = await call('/api/tasks', { token, method: 'POST', body: { title, projectId: project.id, boardId: board.id } })
+      const task = await call('/api/tasks', { token, method: 'POST', body: {
+        title, purpose: 'Keep this ticket description visible while dragging.', projectId: project.id, boardId: board.id,
+      } })
       await call(`/api/tasks/${task.id}/move`, { token, method: 'POST', body: { columnId: todo.id } })
       return task
     }
@@ -94,8 +124,10 @@ const main = async () => {
     const url = `${ADMIN_URL}/projects/${project.id}/board?board=${board.id}&view=cards`
     await page.goto(url, { waitUntil: 'domcontentloaded' })
     await page.locator(`[data-kanban-card="${parent.id}"]`).waitFor({ timeout: 60000 })
+    await mkdir(shots, { recursive: true })
     await drag(page, first.id, page.locator(`[data-kanban-card="${parent.id}"]`), {
       center: true,
+      moving: 'desktop-card-moving',
       preview: async (target) => {
         assert.ok(Math.abs((await page.locator(`[data-kanban-card="${parent.id}"]`).boundingBox()).height - target.height) < 2,
           'grouping highlight does not change the ticket collision area')
@@ -153,6 +185,7 @@ const main = async () => {
     }
     await drag(page, second.id, page.locator(`[data-kanban-card="${loose.id}"]`), {
       after: true,
+      moving: 'desktop-child-moving',
       preview: async (target) => {
         await rootPreview(todo.id, 'desktop-detach-below')
         const marker = await page.locator(`[data-kanban-root-drop="${todo.id}"]`).boundingBox()
@@ -219,7 +252,7 @@ const main = async () => {
     const roots = rootIds
     await group(todo.id).getByRole('button', { name: /^Collapse/ }).click()
     await dragFrom(page, group(todo.id).locator('[data-kanban-group-drag-handle]'),
-      page.locator(`[data-kanban-card="${loose.id}"]`), { after: true })
+      page.locator(`[data-kanban-card="${loose.id}"]`), { after: true, moving: 'desktop-epic-moving' })
     await eventually(roots, (ids) => ids.indexOf(parent.id) > ids.indexOf(loose.id), 'collapsed group moved below loose ticket')
     await page.reload({ waitUntil: 'domcontentloaded' })
     await group(todo.id).waitFor()
@@ -249,7 +282,7 @@ const main = async () => {
     assert.equal(await mobile.page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, 'phone page fits')
     assert.deepEqual(mobile.errors, [])
     await phone.close()
-    process.stdout.write('Ticket grouping: promotion, stable collapsed preview, visible outside drop slots, detach/rejoin, cross-column drops, shared handles, order, reload and phone passed.\n')
+    process.stdout.write('Ticket grouping: full card/child/epic cursor previews, promotion, stable collapsed preview, visible outside drop slots, detach/rejoin, cross-column drops, shared handles, order, reload and phone passed.\n')
   } finally {
     await browser?.close()
     await Promise.all([stopProcess(apiServer), stopProcess(adminServer)])
