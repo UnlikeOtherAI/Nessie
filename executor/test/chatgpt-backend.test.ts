@@ -8,11 +8,20 @@ import { chatgptFunctionName, chatgptRequestBody } from '../src/chatgpt-request.
 import { chatgptSseData } from '../src/chatgpt-sse.js'
 import { composeInferenceBackends, type LocalInferenceBackend } from '../src/local-inference-backend.js'
 import { publishedModel } from '../src/local-inference-host-model.js'
-import { LocalInferenceAttemptRequestSchema, ObservedLocalModelSchema } from '@nessie/schemas'
-import { attempt } from './fixtures/local-inference-host.js'
+import { LocalInferenceAttemptRequestSchema, LocalInferenceResultSchema, ObservedLocalModelSchema, ProviderMessageSchema,
+  type ResponsesContinuation } from '@nessie/schemas'
+import { attempt, localResult } from './fixtures/local-inference-host.js'
+import { runLocalInferenceGeneration } from '../src/local-inference-generation.js'
 
 const source: ChatgptInferenceSource = { kind: 'chatgpt', processing: 'openai_cloud', billingSource: 'personal_plan',
   profileId: '00000000-0000-4000-8000-000000000001', accountGeneration: 2, consentRevision: 3 }
+const authority = (runId: string) => ({
+  principal: { serverOrigin: 'https://nessie.example', identityIssuer: 'https://uoa.example',
+    organizationId: 'org', teamId: 'team', ownerUserId: 'owner', ownerSubject: 'subject' },
+  agent: { kind: 'private' as const, id: 'agent', ownerUserId: 'owner', teamId: 'team' },
+  origin: { kind: 'interactive' as const, requestingUserId: 'owner', rootRunId: runId },
+  runId, rootRunId: runId, soleReaderUserId: 'owner',
+})
 const catalogue = () => Response.json({ models: [
   { slug: 'hidden-model', visibility: 'hide' },
   { slug: 'gpt-6.1-sol', display_name: 'GPT-6.1 Sol', visibility: 'list' },
@@ -60,8 +69,12 @@ const fixture = () => {
     const model = (await backend.observe())[0]!
     const call = attempt()
     delete call.maxOutputTokens
-    Object.assign(call, { inferenceSource: source, modelName: model.name, modelDigest: model.manifestDigest, numCtx: 1_000_000 })
-    return { attempt: LocalInferenceAttemptRequestSchema.parse(call), origin: 'http://127.0.0.1:11434',
+    Object.assign(call, { inferenceSource: source, modelName: model.name,
+      modelDigest: model.manifestDigest, numCtx: 1_000_000 })
+    return { attempt: Object.assign(LocalInferenceAttemptRequestSchema.parse({
+      ...call, personalAuthority: authority(call.runId),
+    }),
+      { personalAuthority: authority(call.runId) }), origin: 'http://127.0.0.1:11434',
       signal: new AbortController().signal, think: true }
   }
   return { backend, input, acquisitions, get released() { return released }, get posts() { return posts },
@@ -119,7 +132,10 @@ test('namespaced tool definition, fragmented arguments and history replay retain
   input.attempt.tools = [{ toolName, description: 'Read a customer', inputSchema: { type: 'object' } }]
   input.attempt.messages.unshift({ role: 'system', content: 'Private approved policy' })
   input.attempt.messages.push({ role: 'assistant', content: null,
-    toolCalls: [{ toolName, toolCallId: 'prior-call', arguments: { id: 2 } }] },
+    toolCalls: [{ toolName, toolCallId: 'prior-call', arguments: { id: 2 } }],
+    responsesContinuation: { version: 1, inferenceSource: source, providerModelId: 'gpt-6.1-sol',
+      rootRunId: input.attempt.runId, outputItemsJson: JSON.stringify([{ id: 'prior-function', type: 'function_call',
+        call_id: 'prior-call', name: chatgptFunctionName(toolName), namespace: 'nessie', arguments: '{"id":2}' }]) } },
   { role: 'tool', toolCallId: 'prior-call', content: 'prior result' })
   const item = { id: 'function-1', type: 'function_call', call_id: 'call-1', namespace: 'nessie',
     name: chatgptFunctionName(toolName), arguments: '' }
@@ -250,4 +266,42 @@ test('explicit effort survives disabled thinking display; invalid efforts refuse
   await assert.rejects(async () => { for await (const event of f.backend.stream(input)) void event },
     { code: 'chatgpt_unsupported_capability', outcome: 'not_sent' })
   assert.equal(f.posts, 1)
+})
+
+test('two serialized tool turns preserve exact encrypted reasoning and ordered provider items without exposing it as text', async () => {
+  const f = fixture()
+  const input = await f.input()
+  input.attempt.tools = [{ toolName: 'read', description: 'Read', inputSchema: { type: 'object' } }]
+  const items = [{ id: 'reasoning-1', type: 'reasoning', encrypted_content: 'opaque-test-ciphertext', summary: [] },
+    { id: 'function-1', type: 'function_call', call_id: 'call-1', namespace: 'nessie',
+      name: chatgptFunctionName('read'), arguments: '{"id":42}' }]
+  f.setEvents([terminal(items)])
+  const generated = await runLocalInferenceGeneration({ ...input, stream: f.backend.stream,
+    capability: () => localResult().capability, publish: () => undefined, terminal: async () => undefined })
+  const serialized = LocalInferenceResultSchema.parse(JSON.parse(JSON.stringify(generated)))
+  assert.equal(serialized.reasoning, null)
+  assert.equal(serialized.content, null)
+  assert.deepEqual(JSON.parse(serialized.responsesContinuation!.outputItemsJson), items)
+  const message = ProviderMessageSchema.parse(JSON.parse(JSON.stringify({ role: 'assistant', content: serialized.content,
+    toolCalls: serialized.toolCalls, responsesContinuation: serialized.responsesContinuation })))
+  input.attempt.messages.push(message, { role: 'tool', toolCallId: 'call-1', content: 'Tool returned 42' })
+  f.setEvents([terminal()])
+  for await (const event of f.backend.stream(input)) void event
+  assert.equal(f.posts, 2)
+  assert.deepEqual((f.posted?.input as unknown[]).slice(1, 3), items)
+  assert.deepEqual((f.posted?.input as unknown[])[3], { type: 'function_call_output', call_id: 'call-1', output: 'Tool returned 42' })
+  assert.deepEqual(f.posted?.include, ['reasoning.encrypted_content'])
+  assert.equal(Object.hasOwn(f.posted!, 'previous_response_id'), false)
+  for (const override of [
+    { inferenceSource: { ...source, profileId: '00000000-0000-4000-8000-000000000002' } },
+    { inferenceSource: { ...source, accountGeneration: 3 } },
+    { inferenceSource: { ...source, consentRevision: 4 } },
+    { providerModelId: 'other-model' }, { rootRunId: 'other-root' },
+  ]) {
+    if (message.role !== 'assistant') return assert.fail('assistant message required')
+    message.responsesContinuation = { ...serialized.responsesContinuation!, ...override } as ResponsesContinuation
+    await assert.rejects(async () => { for await (const event of f.backend.stream(input)) void event },
+      { code: 'chatgpt_protocol_error', outcome: 'not_sent' })
+  }
+  assert.equal(f.posts, 2)
 })

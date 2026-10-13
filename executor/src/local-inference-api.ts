@@ -1,5 +1,6 @@
 import type {
   LocalInferenceAttemptControlState,
+  LocalInferenceAttemptPoll,
   LocalInferenceAttemptRequest,
   LocalInferenceResult,
   LocalInferenceSignedEnvelope,
@@ -47,7 +48,7 @@ export type LocalInferenceAttemptControl = {
 export type LocalInferenceHostTransport = {
   attachResource: (resource: LocalInferenceResourceSync) => Promise<LocalInferenceResourceControl>
   accept: (control: LocalInferenceAttemptControl) => Promise<{ state: LocalInferenceAttemptControlState }>
-  claim: (poll: { requestId: string }) => Promise<LocalInferenceAttemptLease>
+  claim: (poll: LocalInferenceAttemptPoll) => Promise<LocalInferenceAttemptLease>
   frame: (frame: LocalInferenceFrame) => void
   heartbeat: (heartbeat: { inventory: ObservedLocalModel[]; paused: boolean }) => Promise<{ serverTime: string }>
   result: (receipt: LocalInferenceResultReceipt) => Promise<{ acknowledged: true }>

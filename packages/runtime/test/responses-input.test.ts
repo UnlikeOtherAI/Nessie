@@ -21,3 +21,11 @@ test('shared Responses mapping retains schema images, developer order and namesp
   assert.throws(() => mapMessagesToResponses([{ role: 'user', content: [{ type: 'image', imageUrl: 'https://image' }] }],
     { vision: false }))
 })
+
+test('ordinary Responses consumers refuse source-owned continuation instead of dropping it', () => {
+  assert.throws(() => mapMessagesToResponses([{ role: 'assistant', content: null, responsesContinuation: {
+    version: 1, inferenceSource: { kind: 'chatgpt', processing: 'openai_cloud', billingSource: 'personal_plan',
+      profileId: '00000000-0000-4000-8000-000000000001', accountGeneration: 1, consentRevision: 1 },
+    providerModelId: 'gpt-6.1-sol', rootRunId: 'root', outputItemsJson: '[]',
+  } }], { vision: true }), /cannot replay Responses continuation/)
+})
