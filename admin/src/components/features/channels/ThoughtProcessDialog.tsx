@@ -101,7 +101,7 @@ export const ThoughtProcessDialog = ({
   // "Send to the chat" posts into the run's own exchange, which the log names
   // for a run that has no live entry.
   const { chat, local, sendToChat, steers } = useThoughtSteers(
-    threadId, logQuery.data?.run.rootMessageId ?? entry.rootMessageId,
+    threadId, logQuery.data?.run.rootMessageId ?? entry.rootMessageId, entry.runId,
   )
   const items = useMemo(() => toThoughtTimeline({
     blocks: toThinkingBlocks(mergeThinkingEntries(entry.thinking, toThinkingEntries(logQuery.data?.entries))),

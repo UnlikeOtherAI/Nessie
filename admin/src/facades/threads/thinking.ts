@@ -50,6 +50,7 @@ export type ThinkingLogEntry = {
   // A `message` entry's author: the chat message's, or the run's requester for
   // a thought steer. Absent from a server that predates the field.
   authorUserId?: string | null
+  authorAgentId?: string | null
   content: string
   createdAt: string
   id: string

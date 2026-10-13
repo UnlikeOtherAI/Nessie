@@ -152,6 +152,7 @@ runDatabaseTest('steer: the requester\'s input waits, and a repeat of its id is 
   assert.equal(first.status, 201)
   assert.deepEqual({ ...first.body.data, createdAt: undefined }, {
     chunkId: null, content: nudge, createdAt: undefined, dropReason: null, id, runId: run.id, state: 'waiting',
+    sentToChatAt: null, sentMessageId: null,
   })
   const stored = await prisma.runSteeringInput.findUniqueOrThrow({ where: { id } })
   assert.equal(stored.userId, world.requesterId)
@@ -316,6 +317,9 @@ runDatabaseTest('thinking reads: every message entry names who wrote it', async 
       content: 'The figure is 4 120 Kč, not 4 210.', role: 'user', threadId: world.threadId, userId: world.colleagueId,
     },
   })
+  const agentChat = await prisma.message.create({
+    data: { agentId: world.agentId, content: 'Za březen máme 12 400 Kč.', role: 'assistant', threadId: world.threadId },
+  })
   await prisma.runThinkingChunk.create({
     data: { content: 'Going through receipts.', kind: 'reasoning', runId: run.id },
   })
@@ -323,23 +327,29 @@ runDatabaseTest('thinking reads: every message entry names who wrote it', async 
     data: { content: chat.content, kind: 'message', messageId: chat.id, runId: run.id },
   })
   await takenInput(prisma, world, run.id, 'Nech vrtačku mimo.')
+  await prisma.runThinkingChunk.create({
+    data: { content: agentChat.content, kind: 'message', messageId: agentChat.id, runId: run.id },
+  })
   // A chat message removed since the run read it: the copy stays, its author is unknown.
   await prisma.runThinkingChunk.create({
     data: { content: 'Ignore that', kind: 'message', messageId: randomUUID(), runId: run.id },
   })
 
   const expected = [
-    ['reasoning', undefined],
-    ['message', world.colleagueId],
-    ['message', world.requesterId],
-    ['message', null],
+    ['reasoning', undefined, undefined],
+    ['message', world.colleagueId, null],
+    ['message', world.requesterId, null],
+    ['message', null, world.agentId],
+    ['message', null, null],
   ]
-  const authors = (entries: Array<Record<string, unknown>>) => entries.map((entry) => [entry.kind, entry.authorUserId])
+  const authors = (entries: Array<Record<string, unknown>>) =>
+    entries.map((entry) => [entry.kind, entry.authorUserId, entry.authorAgentId])
   // Whoever reads the log sees the same authors — the viewer decides nothing here.
   const log = await fullLog(prisma, world, run.id, world.colleagueId)
   assert.equal(log.status, 200)
   assert.deepEqual(authors(log.body.data.entries), expected)
   assert.equal('authorUserId' in log.body.data.entries[0], false, 'only a message entry has an author')
+  assert.equal('authorAgentId' in log.body.data.entries[0], false)
   const live = await bootstrap(prisma, world, world.requesterId)
   assert.deepEqual(authors(live.body.data.runs[0].entries), expected)
 })

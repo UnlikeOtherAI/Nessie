@@ -21,6 +21,7 @@ type KanbanColumnProps = {
    * place a ticket in — so it reads as a column and refuses the drop.
    */
   droppable?: boolean
+  previewSorting?: boolean
 }
 
 export const KanbanColumn = ({
@@ -34,6 +35,7 @@ export const KanbanColumn = ({
   itemIds,
   dense = false,
   droppable = true,
+  previewSorting = true,
 }: KanbanColumnProps) => {
   // The column is itself a drop target so cards can be dropped into an empty
   // column or below the last card. It is also the scroll container for its own
@@ -74,7 +76,7 @@ export const KanbanColumn = ({
         {/* At the head of the track rather than above it, so a column with the
             badge starts its track on the same line as its neighbours. */}
         {headerBadge ? <div className="shrink-0">{headerBadge}</div> : null}
-        <SortableContext items={itemIds} strategy={verticalListSortingStrategy}>
+        <SortableContext items={itemIds} strategy={previewSorting ? verticalListSortingStrategy : () => null}>
           {children}
         </SortableContext>
       </div>

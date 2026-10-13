@@ -214,7 +214,17 @@ executing.
 **Corollary, as built.** `runs.executor_token` is set by
 `claimRunForExecution` in a conditional `UPDATE` (pending, or a stale
 heartbeat) and carried on every terminal write, so a stale executor's write
-matches no row. Beside it:
+matches no row. The claim is a true compare-and-set (`claimRunExecution` in
+`@nessie/db`, `run-claim.ts`): its CTE locks the run row `FOR UPDATE` and its
+conditions are on `runs.*`, so a claim that waited on the row lock decides on
+the row the other writer committed. The statement it replaced decided on a
+pre-wait snapshot and re-claimed a run cancelled or claimed meanwhile. A
+claimable run whose Stop was already requested is refused with
+`cancel_requested` and ended without executing (`cancelRunAtClaim`), except for
+a task set, which admits it and settles its attempt as paused. The claim's
+predicates and the takeover window (`EXECUTOR_TAKEOVER_MS`) live in
+`@nessie/db`'s `run-recovery.ts` with the rest of the run-liveness state table
+([plan](../../plans/2026-10-12-run-liveness-and-ownership.md)). Beside it:
 
 - **The crash checkpoint** (`worker/src/run/execute/crash-checkpoint.ts`) is
   written at every loop-iteration boundary, immediately before each tool batch,

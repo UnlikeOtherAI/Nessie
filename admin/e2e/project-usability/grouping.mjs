@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Real API/database + headless board gestures. No mocked writes: reloads and
-// API reads prove promotion, sibling order and preserved epic membership.
+// API reads prove promotion, sibling order and membership at each drop target.
 import assert from 'node:assert/strict'
 import { mkdir } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
@@ -9,7 +9,8 @@ import { ADMIN_URL, databaseUrl } from '../navigation/lib/config.mjs'
 import { call, seedTeam } from '../navigation/lib/seed.mjs'
 import { assertFreshServersAvailable, startAdmin, startApi, stopProcess } from '../navigation/lib/servers.mjs'
 
-const shots = fileURLToPath(new URL('../../../e2e/screenshots/ticket-grouping/', import.meta.url))
+const shots = process.env.NESSIE_TICKET_GROUPING_ARTIFACTS_DIR
+  ?? fileURLToPath(new URL('../../../e2e/screenshots/ticket-grouping/', import.meta.url))
 const runId = Date.now().toString(36)
 const screenshot = async (page, name) => {
   await page.waitForFunction(() => document.getAnimations().every((animation) => animation.playState !== 'running'))
@@ -24,7 +25,9 @@ const eventually = async (read, matches, message) => {
   }
   throw new Error(message)
 }
-const dragFrom = async (page, handle, target, { center = false, after = false } = {}) => {
+const dragFrom = async (page, handle, target, { center = false, after = false, above = false, preview } = {}) => {
+  await page.locator('[data-kanban-board-viewport][aria-busy="false"]').waitFor()
+  await handle.waitFor()
   await handle.scrollIntoViewIfNeeded()
   const from = await handle.boundingBox()
   const to = await target.boundingBox()
@@ -32,8 +35,21 @@ const dragFrom = async (page, handle, target, { center = false, after = false } 
   await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2)
   await page.mouse.down()
   await page.mouse.move(from.x + from.width / 2 + 12, from.y + from.height / 2, { steps: 3 })
-  await page.mouse.move(to.x + to.width / 2, to.y + (center ? to.height / 2 : after ? to.height - 3 : 3), { steps: 20 })
-  if (center) await page.locator('[data-kanban-group-ready="true"]').waitFor({ timeout: 5000 })
+  const targetY = to.y + (above ? -4 : center ? to.height / 2 : after ? to.height - 3 : 3)
+  await page.mouse.move(to.x + to.width / 2, targetY, { steps: 20 })
+  if (center) {
+    try { await page.locator('[data-kanban-group-ready="true"]').waitFor({ timeout: 5000 }) } catch (cause) {
+      await page.screenshot({ path: `${shots}/drag-failure.png` })
+      const hit = await page.evaluate(({ x, y }) => {
+        const node = document.elementFromPoint(x, y)
+        return { hit: node?.closest('[data-kanban-card], [data-kanban-group], [data-kanban-dropzone]')?.dataset,
+          dragging: document.querySelector('[data-kanban-board-viewport]')?.getAttribute('data-kanban-dragging') }
+      }, { x: to.x + to.width / 2, y: targetY })
+      throw new Error(`Grouping preview failed: ${JSON.stringify({ from, to, current: await target.boundingBox(), hit })}`,
+        { cause })
+    }
+  }
+  await preview?.(to)
   await page.mouse.up()
 }
 const drag = (page, source, target, options) => dragFrom(
@@ -65,6 +81,10 @@ const main = async () => {
       ['Release', 'Build interface', 'Check permissions', 'Write guide', 'Independent ticket']
         .map((name) => create(`${name} ${runId}`)),
     )
+    // Keep the visual starting order deterministic after exercising concurrent writes.
+    for (const task of [loose, third, second, first, parent]) {
+      await call(`/api/tasks/${task.id}/move`, { token, method: 'POST', body: { columnId: todo.id, position: 0 } })
+    }
     const read = (id) => call(`/api/tasks/${id}`, { token })
     const search = () => call(`/api/tasks/search?parentTaskId=${parent.id}&includeArchived=true`, { token })
     browser = await launchBrowser()
@@ -78,11 +98,43 @@ const main = async () => {
     assert.equal((await read(parent.id)).type.role, 'epic')
     const group = (columnId) => page.locator(`[data-kanban-column="${columnId}"] [data-kanban-epic="${parent.id}"]`)
     await group(todo.id).waitFor()
+    const rootIds = () => page.locator(`[data-kanban-column="${todo.id}"]`)
+      .locator('[data-kanban-epic], [data-kanban-card]:not([data-kanban-child])')
+      .evaluateAll((rows) => rows.map((row) => row.dataset.kanbanEpic ?? row.dataset.kanbanCard))
+    await mkdir(shots, { recursive: true })
     for (const task of [second, third]) {
-      await drag(page, task.id, group(todo.id).locator('[data-kanban-group-open]'), { center: true })
+      await group(todo.id).getByRole('button', { name: /^Collapse/ }).click()
+      const groupTop = (await group(todo.id).boundingBox()).y
+      await drag(page, task.id, group(todo.id).locator('[data-kanban-group-open]'), {
+        center: true,
+        preview: async () => {
+          const previewTop = (await group(todo.id).boundingBox()).y
+          assert.ok(Math.abs(previewTop - groupTop) < 2,
+            `hovering the epic opens its children without sorting it away (${groupTop} → ${previewTop})`)
+          await group(todo.id).locator('[data-kanban-child]').first().waitFor()
+          await screenshot(page, 'desktop-drop-preview')
+        },
+      })
       await eventually(() => read(task.id), (row) => row.parentTaskId === parent.id, 'added child persisted')
+      await group(todo.id).getByRole('button', { name: /^Expand/ }).click()
       await group(todo.id).locator(`[data-kanban-card="${task.id}"]`).waitFor()
     }
+    const epicHandle = await group(todo.id).locator('[data-kanban-group-drag-handle]').boundingBox()
+    const childHandle = await group(todo.id).locator('[data-kanban-drag-handle]').first().boundingBox()
+    assert.ok(epicHandle && childHandle && Math.abs(epicHandle.x - childHandle.x) < 10,
+      'epic and ticket handles align on the right')
+    assert.equal(await group(todo.id).locator('[data-kanban-group-drag-handle] svg').getAttribute('data-icon'),
+      await group(todo.id).locator('[data-kanban-drag-handle] svg').first().getAttribute('data-icon'),
+      'epic and tickets share the grip glyph')
+
+    await drag(page, second.id, group(todo.id), { above: true })
+    await eventually(() => read(second.id), (row) => row.parentTaskId === null, 'drag above epic detached child')
+    await eventually(rootIds, (ids) => ids.indexOf(second.id) < ids.indexOf(parent.id), 'detached child sorted above epic')
+    await page.reload({ waitUntil: 'domcontentloaded' })
+    await page.locator(`[data-kanban-card="${second.id}"]:not([data-kanban-child])`).waitFor()
+    await drag(page, second.id, group(todo.id).locator('[data-kanban-group-open]'), { center: true })
+    await eventually(() => read(second.id), (row) => row.parentTaskId === parent.id, 'detached child rejoined epic')
+    await group(todo.id).locator(`[data-kanban-child="${second.id}"]`).waitFor()
     await drag(page, third.id, group(todo.id).locator(`[data-kanban-card="${first.id}"]`))
     await eventually(search, (rows) => rows[0]?.id === third.id, 'sibling order persisted')
     await page.reload({ waitUntil: 'domcontentloaded' })
@@ -98,16 +150,21 @@ const main = async () => {
     const siblingStage = (await read(second.id)).status
     const destination = page.locator(`[data-kanban-dropzone="${doing.id}"]`)
     await drag(page, first.id, destination)
-    await eventually(() => read(first.id), (row) => row.status === 'in_progress' && row.parentTaskId === parent.id,
-      'stage move preserved epic')
+    await eventually(() => read(first.id), (row) => row.status === 'in_progress' && row.parentTaskId === null,
+      'drop in another column root changed stage and detached child')
+    await page.locator(`[data-kanban-card="${first.id}"]:not([data-kanban-child])`).waitFor()
+    await drag(page, first.id, group(todo.id).locator('[data-kanban-group-open]'), { center: true })
+    await eventually(() => read(first.id), (row) => row.status === siblingStage && row.parentTaskId === parent.id,
+      'cross-column epic drop changed stage and attached child')
+    // The ordinary API stage move still retains membership and projects the epic.
+    await call(`/api/tasks/${first.id}/move`, { token, method: 'POST', body: { columnId: doing.id } })
+    await page.reload({ waitUntil: 'domcontentloaded' })
     await group(doing.id).locator(`[data-kanban-child="${first.id}"]`).waitFor()
     assert.equal(await group(todo.id).locator('[data-kanban-child]').count(), 2)
     assert.equal((await read(second.id)).status, siblingStage, 'sibling stayed in its stage')
     const boardRead = () => call(`/api/projects/${project.id}/boards/${board.id}/tasks`, { token })
     const childStagePosition = (await boardRead()).tasks.find((task) => task.id === first.id).position
-    const roots = () => page.locator(`[data-kanban-column="${todo.id}"]`)
-      .locator('[data-kanban-epic], [data-kanban-card]:not([data-kanban-child])')
-      .evaluateAll((rows) => rows.map((row) => row.dataset.kanbanEpic ?? row.dataset.kanbanCard))
+    const roots = rootIds
     await group(todo.id).getByRole('button', { name: /^Collapse/ }).click()
     await dragFrom(page, group(todo.id).locator('[data-kanban-group-drag-handle]'),
       page.locator(`[data-kanban-card="${loose.id}"]`), { after: true })
@@ -122,7 +179,6 @@ const main = async () => {
     await eventually(roots, (ids) => ids[0] === parent.id, 'group moved above loose ticket')
     assert.equal((await read(second.id)).status, siblingStage, 'group order keeps child status')
     await group(todo.id).getByRole('button', { name: /^Expand/ }).click()
-    await mkdir(shots, { recursive: true })
     await screenshot(page, 'desktop-expanded')
     await group(todo.id).getByRole('button', { name: /^Collapse/ }).click()
     await screenshot(page, 'desktop-collapsed')
@@ -141,7 +197,7 @@ const main = async () => {
     assert.equal(await mobile.page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, 'phone page fits')
     assert.deepEqual(mobile.errors, [])
     await phone.close()
-    process.stdout.write('Ticket grouping: concurrent moves, promotion, children and group order, reload, collapse, stages and phone passed.\n')
+    process.stdout.write('Ticket grouping: promotion, stable collapsed preview, detach/rejoin, cross-column drops, shared handles, order, reload and phone passed.\n')
   } finally {
     await browser?.close()
     await Promise.all([stopProcess(apiServer), stopProcess(adminServer)])
