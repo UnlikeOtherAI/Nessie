@@ -23,7 +23,7 @@ try {
       assert.equal(await page.getByRole('menuitem', { name: 'Space…', exact: true }).count(), 0)
       await page.screenshot({ path: resolve(output, `new-${view}-${width}.png`) })
       await page.getByRole('menuitem', { name: 'Document', exact: true }).click()
-      await page.getByLabel('Title', { exact: true }).fill('Email approval decisions')
+      await page.getByLabel('Document title', { exact: true }).fill('Email approval decisions')
       await page.screenshot({ path: resolve(output, `editor-${view}-${width}.png`) })
       await page.getByRole('button', { name: 'Save as draft', exact: true }).click()
       await page.getByRole('heading', { name: 'Email approval decisions', exact: true }).last().waitFor()
@@ -37,7 +37,7 @@ try {
       await page.screenshot({ path: resolve(output, `saved-${view}-${width}.png`) })
     }
     await page.goto(`${ADMIN_URL}/e2e/project-docs/index.html?state=error`)
-    await page.getByText('Could not load these documents', { exact: true }).waitFor()
+    await page.getByText('Couldn’t load these documents.', { exact: true }).waitFor()
     assert.equal(await page.getByRole('button', { name: 'New', exact: true }).count(), 0)
     await page.getByRole('button', { name: 'Retry', exact: true }).click()
     await page.getByRole('button', { name: 'New', exact: true }).last().waitFor()
