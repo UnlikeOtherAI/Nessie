@@ -47,15 +47,15 @@ export const indexVersionChunks = async (
   // This written gate is shared by create/update/restore and publish. A
   // repeated publish of an already-indexed version must not rewrite chunks or
   // links that already reflect the version's body.
+  const deploymentEmbedding = await admitKnowledgeEmbeddingSourceInTransaction(tx, {
+    versionId: version.id, organizationId: page.organizationId,
+  })
   const written = await replaceKnowledgePageVersionChunks(tx, { page, version })
   if (!written) return
   await replaceKnowledgePageLinks(tx, {
     organizationId: page.organizationId,
     sourcePageId: page.id,
     bodyHtml: version.body,
-  })
-  const deploymentEmbedding = await admitKnowledgeEmbeddingSourceInTransaction(tx, {
-    versionId: version.id, organizationId: page.organizationId,
   })
   if (deploymentEmbedding && options.onVersionChunksReplaced) {
     await options.onVersionChunksReplaced(tx, {
