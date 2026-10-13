@@ -13,10 +13,8 @@ type CacheEntry = {
 }
 
 // Read-through only, bounded by size and TTL; never used as search authority.
-// eslint-disable-next-line no-restricted-syntax
 const cache = new Map<string, CacheEntry>()
 // Request coalescing only, bounded by MAX_CACHE_ENTRIES and model-call lifetime.
-// eslint-disable-next-line no-restricted-syntax
 const inFlight = new Map<string, Promise<number[] | null>>()
 
 const cacheKey = (model: string, query: string): string =>
