@@ -42,9 +42,8 @@ const dragFrom = async (page, handle, target, { center = false, after = false, a
       await page.screenshot({ path: `${shots}/drag-failure.png` })
       const hit = await page.evaluate(({ x, y }) => {
         const node = document.elementFromPoint(x, y)
-        return { hit: node?.closest('[data-kanban-card], [data-kanban-group], [data-kanban-dropzone]')?.getAttributeNames()
-          .filter((name) => name.startsWith('data-kanban')).map((name) => [name, node.closest(`[${name}]`)?.getAttribute(name)]),
-        dragging: document.querySelector('[data-kanban-board-viewport]')?.getAttribute('data-kanban-dragging') }
+        return { hit: node?.closest('[data-kanban-card], [data-kanban-group], [data-kanban-dropzone]')?.dataset,
+          dragging: document.querySelector('[data-kanban-board-viewport]')?.getAttribute('data-kanban-dragging') }
       }, { x: to.x + to.width / 2, y: targetY })
       throw new Error(`Grouping preview failed: ${JSON.stringify({ from, to, current: await target.boundingBox(), hit })}`,
         { cause })
@@ -155,7 +154,7 @@ const main = async () => {
       'drop in another column root changed stage and detached child')
     await page.locator(`[data-kanban-card="${first.id}"]:not([data-kanban-child])`).waitFor()
     await drag(page, first.id, group(todo.id).locator('[data-kanban-group-open]'), { center: true })
-    await eventually(() => read(first.id), (row) => row.status === 'todo' && row.parentTaskId === parent.id,
+    await eventually(() => read(first.id), (row) => row.status === siblingStage && row.parentTaskId === parent.id,
       'cross-column epic drop changed stage and attached child')
     // The ordinary API stage move still retains membership and projects the epic.
     await call(`/api/tasks/${first.id}/move`, { token, method: 'POST', body: { columnId: doing.id } })
