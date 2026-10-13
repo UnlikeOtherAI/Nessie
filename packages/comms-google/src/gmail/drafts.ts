@@ -253,7 +253,7 @@ export const getGmailDraft = async (
   collectBodyAndAttachments(payload, collected)
   const inReplyTo = splitMessageIds(headerValue(headers, 'In-Reply-To'), true)
   const references = splitMessageIds(headerValue(headers, 'References'))
-  const attachmentContents = await captureDraftAttachments(fetchImpl, accessToken, draft.message.id, payload)
+  const attachmentContents = await captureDraftAttachments(fetchImpl, accessToken, draft.message.id, draft.id, payload)
 
   return {
     id: draft.id,

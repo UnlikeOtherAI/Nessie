@@ -1,3 +1,4 @@
+import { fileContentDisposition } from '@nessie/runtime'
 /**
  * Outbound RFC 5322 message construction.
  *
@@ -170,7 +171,7 @@ export const buildRawMessage = (message: OutboundMessage): string => {
             parts.push(
               `--${boundary}`,
               `Content-Type: ${attachment.mimeType}`,
-              `Content-Disposition: attachment; filename*=UTF-8''${encodeURIComponent(attachment.filename)}`,
+              `Content-Disposition: ${fileContentDisposition('attachment', attachment.filename)}`,
               'Content-Transfer-Encoding: base64',
               '',
               foldBase64(attachment.content.toString('base64')),

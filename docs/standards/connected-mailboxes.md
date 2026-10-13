@@ -298,7 +298,7 @@ the named monitor's unresolved authorization failure.
   expired `sending`, `updating`, `update_unknown`, and unknown delivery never
   expose a resend. A live SMTP replay reports `dispatching` without another
   dial; only its stale-claim sweep may mark it unknown. Gmail drafts containing
-  non-plain MIME remains provider-owned, shows its metadata, and
+  non-plain MIME remain provider-owned, show their metadata, and
   offer Gmail rather than a lossy PATCH or local Send. Gmail MIME parsing validates provider structure without refusing valid headers,
   parts, nesting, attachments, filenames or decoded bodies for an effort budget.
 - **Draft grants cannot send autonomously.** A Clients email `draft` grant

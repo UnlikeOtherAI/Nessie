@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto'
 import { MESSAGE_ATTACHMENT_LIMIT, MESSAGE_UPLOAD_MAX_BYTES } from '@nessie/schemas'
+import { parseInboundEmail } from '@nessie/agent-mail'
 
 import { GMAIL_API_BASE, requestJson, type FetchLike } from '../http.js'
 import { gmailMimeParts } from './mime-parts.js'
@@ -19,6 +20,7 @@ export const captureDraftAttachments = async (
   fetchImpl: FetchLike,
   accessToken: string,
   messageId: string,
+  draftId: string,
   root: DraftAttachmentPart | undefined,
 ): Promise<OutboundAttachment[]> => {
   const parts = [...gmailMimeParts(root)].filter((part) => typeof part.filename === 'string' && part.filename.length > 0)
@@ -28,15 +30,34 @@ export const captureDraftAttachments = async (
     throw new Error('Email attachments are too large')
   }
   const files: OutboundAttachment[] = []
+  // messages.attachments.get excludes gmail.compose. A raw draft is available
+  // under the existing compose grant and captures all parts in one response.
+  if (parts.some((part) => typeof part.body?.data !== 'string')) {
+    const response = await requestJson(fetchImpl, 'drafts.raw',
+      `${GMAIL_API_BASE}/drafts/${encodeURIComponent(draftId)}?format=raw`,
+      { headers: { authorization: `Bearer ${accessToken}` } })
+    const captured = response.body as { message?: { id?: string; raw?: string } }
+    if (captured.message?.id !== messageId || typeof captured.message.raw !== 'string') {
+      throw new Error('Gmail draft changed during attachment capture')
+    }
+    if (captured.message.raw.length > 48 * 1024 * 1024) throw new Error('Email attachments are too large')
+    const parsed = await parseInboundEmail(Buffer.from(captured.message.raw, 'base64url'))
+    if (parsed.attachments.length !== parts.length) throw new Error('Email attachment is incomplete')
+    for (let index = 0; index < parts.length; index += 1) {
+      const part = parts[index]!
+      const file = parsed.attachments[index]!
+      if (file.filename !== part.filename || file.content.length !== part.body?.size
+        || file.contentType !== part.mimeType) throw new Error('Email attachment is incomplete')
+      files.push({ filename: file.filename, mimeType: file.contentType, content: file.content })
+    }
+    if (files.reduce((sum, file) => sum + file.content.length, 0) > MESSAGE_UPLOAD_MAX_BYTES) {
+      throw new Error('Email attachments are too large')
+    }
+    return files
+  }
   let total = 0
   for (const part of parts) {
-    let data = part.body?.data
-    if (typeof data !== 'string' && typeof part.body?.attachmentId === 'string') {
-      const response = await requestJson(fetchImpl, 'drafts.attachment',
-        `${GMAIL_API_BASE}/messages/${encodeURIComponent(messageId)}/attachments/${encodeURIComponent(part.body.attachmentId)}`,
-        { headers: { authorization: `Bearer ${accessToken}` } })
-      data = (response.body as { data?: string }).data
-    }
+    const data = part.body?.data
     if (typeof data !== 'string') throw new Error('Email attachment is unavailable')
     const content = Buffer.from(data, 'base64url')
     total += content.length

@@ -118,6 +118,7 @@ const makePrisma = (fake: Fake = {}): PrismaClient =>
           : []
       },
     },
+    attachment: { findMany: async () => [] },
     organizationMember: { count: async () => (fake.liveOwner === false ? 0 : 1) },
   }) as unknown as PrismaClient
 

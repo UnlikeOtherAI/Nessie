@@ -114,7 +114,10 @@ file is the rule**.
 ### Outbound files
 
 Gmail draft tools and Mail compose accept stored attachment IDs. Draft reads
-capture provider attachment bytes without storing a mailbox copy, under the
+capture provider attachment bytes through `drafts.get?format=raw`, which
+works with the existing compose grant (the message attachment endpoint requires
+a read grant). The full and raw captures must have the same provider message ID.
+No mailbox copy is stored; capture stays under the
 10-file / 25 MiB outbound limit. Plain-text drafts containing files can be
 edited and sent. Edits retain existing files and append new distinct files.
 The content fingerprint includes filename, MIME type, byte length and SHA-256,
