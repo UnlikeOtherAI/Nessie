@@ -25,7 +25,8 @@ export const useMarkConnectedMailRead = () => {
       for (const [key, page] of previous) {
         if (!page) continue
         const unreadOnly = Boolean((key[5] as { unreadOnly?: boolean } | undefined)?.unreadOnly)
-        cache.setQueryData(key, { ...page, items: page.items.flatMap((row) => row.id === threadId && row.messageCount <= messageIds.length
+        cache.setQueryData(key, { ...page, items: page.items.flatMap((row) => row.id === threadId
+          && row.messageCount <= messageIds.length
           ? unreadOnly ? [] : [{ ...row, unread: false }] : [row]) })
       }
       return { prefix, previous }
@@ -35,7 +36,8 @@ export const useMarkConnectedMailRead = () => {
       // A list read started before Gmail acknowledged the write must not put
       // UNREAD back. Future focus/arrival reads still fetch provider truth.
       await cache.cancelQueries({ queryKey: state.prefix })
-      for (const [key, page] of cache.getQueriesData<ConnectedMailPage<ConnectedMailThreadSummary>>({ queryKey: state.prefix })) {
+      const pages = cache.getQueriesData<ConnectedMailPage<ConnectedMailThreadSummary>>({ queryKey: state.prefix })
+      for (const [key, page] of pages) {
         if (!page) continue
         const unreadOnly = Boolean((key[5] as { unreadOnly?: boolean } | undefined)?.unreadOnly)
         cache.setQueryData(key, { ...page, items: page.items.flatMap((row) => row.id === threadId
@@ -51,7 +53,8 @@ export const useMarkConnectedMailRead = () => {
         cache.setQueryData<ConnectedMailPage<ConnectedMailThreadSummary>>(key, (page) => {
           if (!page) return page
           const hasRow = page.items.some((item) => item.id === threadId)
-          return { ...page, items: hasRow ? page.items.map((item) => item.id === threadId ? { ...item, unread: row.unread } : item)
+          return { ...page, items: hasRow ? page.items.map((item) => item.id === threadId
+            ? { ...item, unread: row.unread } : item)
             : [...page.items, row].sort((a, b) => (b.receivedAt ?? '').localeCompare(a.receivedAt ?? '')) }
         })
       }

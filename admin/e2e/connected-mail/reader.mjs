@@ -58,7 +58,8 @@ const fixtureFor = (source) => {
     id: 'message-1', inReplyTo: null, messageId: null, receivedAt: '2026-10-13T09:00:00Z',
     subject: threadId === 'thread-1' ? 'Launch checklist' : 'Budget', threadId, to: ['alex@example.com'],
   })
-  return { ...base, accountId, readAttempts: () => readAttempts, recoverImageRead: () => { imageAvailable = true }, respond: async (route, request) => {
+  return { ...base, accountId, readAttempts: () => readAttempts,
+    recoverImageRead: () => { imageAvailable = true }, respond: async (route, request) => {
     const url = new URL(request.url())
     if (url.pathname.endsWith('/threads/thread-1/read')) {
       readAttempts += 1
