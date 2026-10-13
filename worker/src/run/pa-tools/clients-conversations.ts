@@ -172,7 +172,7 @@ const renderMessage = (
     const body = row.providerDeletedAt
       ? '[unsent by the customer]'
       : [row.body, ...labels].filter((part) => part.length > 0).join('\n')
-    return `${time} · Customer\n<<<${context.marker}\n${body}\n${context.marker}>>>`
+    return `${time} · Customer · messageId: ${row.id}\n<<<${context.marker}\n${body}\n${context.marker}>>>`
   }
   const author = row.authorAgentId ? context.names.get(`agent:${row.authorAgentId}`) ?? 'An agent'
     : row.authorUserId ? context.names.get(`user:${row.authorUserId}`) ?? 'A person'
@@ -205,10 +205,15 @@ const authorNames = async (prisma: PrismaClient, rows: readonly Row[]): Promise<
 export const renderClientsConversation = async (
   context: BuiltinToolRuntimeContext,
   target: AgentConversation,
-  input: { limit: number; now: Date },
+  input: { limit: number; now: Date; messageId?: string; coveredMessageIds?: string[] },
 ): Promise<string> => {
   const { prisma } = context
   const { conversation, channel, stream } = target
+  if ((input.messageId || input.coveredMessageIds) && channel.provider !== 'email') {
+    throw new Error('Explicit message selection is available for email only.')
+  }
+  if (input.coveredMessageIds && !input.messageId) throw new Error('Choose the email reply target too.')
+  const coverage = input.messageId ? input.coveredMessageIds ?? [input.messageId] : undefined
   const [rows, total, latestInbound, handler] = await Promise.all([
     prisma.commsMessage.findMany({
       where: { conversationId: conversation.id },
@@ -222,13 +227,27 @@ export const renderClientsConversation = async (
     prisma.commsMessage.count({ where: { conversationId: conversation.id } }),
     prisma.commsMessage.findFirst({
       where: { conversationId: conversation.id, kind: 'inbound',
-        ...(channel.provider === 'email' ? { noReplyNeededAt: null, importedAt: null } : {}) },
+        ...(input.messageId ? { id: input.messageId, providerDeletedAt: null }
+          : channel.provider === 'email' ? { noReplyNeededAt: null, importedAt: null } : {}) },
       orderBy: [{ occurredAt: 'desc' }, { id: 'desc' }],
-      select: { id: true, streamId: true, occurredAt: true },
+      select: { id: true, streamId: true, occurredAt: true, rfcMessageId: true },
     }),
     handledBy(prisma, conversation),
   ])
-  const ordered = [...rows].reverse()
+  if (coverage) {
+    if (!latestInbound?.streamId || !latestInbound.rfcMessageId || !coverage.includes(latestInbound.id)
+      || new Set(coverage).size !== coverage.length) throw new Error('The selected email reply target is unavailable.')
+    const count = await prisma.commsMessage.count({ where: { conversationId: conversation.id,
+      streamId: latestInbound.streamId, id: { in: coverage }, kind: 'inbound', providerDeletedAt: null } })
+    if (count !== coverage.length) throw new Error('Collective coverage must name emails in this same conversation and mailbox.')
+    // The selected email may be older than the latest-message window; always put it in the read.
+    const missing = coverage.filter((id) => !rows.some((row) => row.id === id))
+    if (missing.length) rows.push(...await prisma.commsMessage.findMany({ where: { id: { in: missing },
+      conversationId: conversation.id }, select: { id: true, kind: true, body: true, occurredAt: true,
+      authorUserId: true, authorAgentId: true, deliveryState: true, deliveredAt: true, readAt: true,
+      attachmentSummary: true, providerDeletedAt: true } }))
+  }
+  const ordered = [...rows].sort((a, b) => a.occurredAt.getTime() - b.occurredAt.getTime() || a.id.localeCompare(b.id))
   const names = await authorNames(prisma, ordered)
   // A fresh marker per call: customer text cannot close a marker it cannot know.
   const marker = `customer-${randomBytes(4).toString('hex')}`
@@ -246,6 +265,7 @@ export const renderClientsConversation = async (
       ? `replyToken: ${encodeClientsReplyToken({
         c: conversation.id, s: latestInbound.streamId, m: latestInbound.id,
         r: conversation.revision, f: conversation.sendFenceRevision,
+        ...(coverage ? { e: coverage } : {}),
       })}`
       : 'replyToken: none — the customer has not written in this conversation.',
   ]

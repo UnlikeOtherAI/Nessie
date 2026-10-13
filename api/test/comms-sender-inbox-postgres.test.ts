@@ -1,0 +1,99 @@
+import assert from 'node:assert/strict'
+import { randomUUID } from 'node:crypto'
+import test from 'node:test'
+import { claimCommsReply, settleCommsReply } from '@nessie/team-admin'
+import { loadCommsSenderList } from '../src/services/comms/sender-list.js'
+import { readCommsSender } from '../src/services/comms/sender-reader.js'
+import { requestCommsSenderReply } from '../src/services/comms/sender-request.js'
+import { actor, enableCommsMonitor, withFixture } from './comms-fixture.js'
+
+const databaseTest = process.env.DATABASE_URL ? test : test.skip
+
+databaseTest('sender projection groups before pagination and keeps its chronological history in the selected team', async () => {
+  await withFixture(async (fixture) => {
+    const { prisma, organizationId, teamId, endpointId, conversationId, streamId, memberId } = fixture
+    await enableCommsMonitor(fixture)
+    const contact = await prisma.commsContact.create({ data: { organizationId, teamId, displayName: 'Customer' } })
+    const identity = await prisma.commsContactIdentity.create({ data: {
+      organizationId, teamId, contactId: contact.id, provider: 'email', providerScope: '', senderKey: 'customer@example.test',
+    } })
+    await prisma.commsStream.update({ where: { id: streamId }, data: { identityId: identity.id } })
+    const earliest = new Date('2026-01-01T00:00:00Z')
+    await prisma.commsConversation.update({ where: { id: conversationId }, data: { createdAt: earliest } })
+    for (let index = 0; index < 55; index++) {
+      const at = new Date(earliest.getTime() + index * 60_000)
+      const conversation = await prisma.commsConversation.create({ data: { organizationId,
+        topic: `Question ${index}`, state: 'needs_reply', latestMessageAt: at, oldestNeedsReplyAt: at } })
+      const stream = await prisma.commsStream.create({ data: { endpointId, identityId: identity.id,
+        externalStreamId: randomUUID(), customerAddress: identity.senderKey,
+        conversations: { create: { conversationId: conversation.id } } } })
+      await prisma.commsMessage.create({ data: { conversationId: conversation.id, streamId: stream.id,
+        kind: 'inbound', body: `Email ${index}`, occurredAt: at, rfcMessageId: `<${index}@example.test>` } })
+    }
+    const page = await loadCommsSenderList(prisma, { organizationId }, 'waiting')
+    assert.equal(page.groups.length, 1)
+    assert.equal(page.groups[0]?.conversationIds.length, 56, 'the 51st conversation must not become another sender row')
+    const viewer = actor(organizationId, memberId)
+    const detail = await readCommsSender(prisma, viewer, { anchorId: conversationId, identityId: identity.id })
+    assert(detail)
+    assert.equal(detail.emailCount, 55)
+    assert.equal(detail.messages.length, 55)
+    assert.equal(detail.messages[0]?.body, 'Email 0')
+    assert.equal(detail.messages.at(-1)?.body, 'Email 54')
+    assert.equal(await readCommsSender(prisma, actor(organizationId, fixture.outsiderId), {
+      anchorId: conversationId, identityId: identity.id,
+    }), null, 'another org administrator cannot bypass selected-team membership')
+    assert.equal(await readCommsSender(prisma, actor(organizationId, memberId, randomUUID()), {
+      anchorId: conversationId, identityId: identity.id,
+    }), null)
+    const agent = await prisma.agent.create({ data: { organizationId, teamId, name: 'Support',
+      visibility: 'team', agentKind: 'shared' } })
+    await prisma.commsEndpointAgentAccess.create({ data: { organizationId, endpointId, agentId: agent.id,
+      mode: 'draft', grantedByUserId: memberId } })
+    await prisma.commsEndpoint.update({ where: { id: endpointId }, data: { status: 'active' } })
+    const selected = [detail.messages[2]!.id, detail.messages[0]!.id]
+    const input = { content: 'tyhle dva maily pls odpověz každý zvlášť', clientMessageId: randomUUID(),
+      selection: { kind: 'selected' as const, messageIds: selected } }
+    const result = await requestCommsSenderReply(prisma, viewer, detail.messages[2]!.conversationId, identity.id, input)
+    assert(result)
+    const posted = await prisma.message.findUniqueOrThrow({ where: { id: result.messageId } })
+    const metadata = posted.metadata as { clientsEmailRequest: { references: Array<{ messageId: string }> } }
+    assert.deepEqual(metadata.clientsEmailRequest.references.map((reference) => reference.messageId), selected)
+    const replay = await requestCommsSenderReply(prisma, viewer, conversationId, identity.id, input)
+    assert.equal(replay?.messageId, result.messageId, 'different sender doorways share the stable request thread')
+    assert.equal(await prisma.message.count({ where: { threadId: result.threadId, clientMessageId: input.clientMessageId } }), 1)
+    const all = await requestCommsSenderReply(prisma, viewer, conversationId, identity.id, {
+      content: 'Look into all their emails and prepare replies.', clientMessageId: randomUUID(), selection: { kind: 'all' },
+    })
+    assert(all)
+    const allPost = await prisma.message.findUniqueOrThrow({ where: { id: all.messageId } })
+    assert.equal((allPost.metadata as typeof metadata).clientsEmailRequest.references.length, 55)
+    await prisma.commsEndpointAgentAccess.delete({ where: { endpointId_agentId: { endpointId, agentId: agent.id } } })
+    await assert.rejects(requestCommsSenderReply(prisma, viewer, conversationId, identity.id, {
+      ...input, clientMessageId: randomUUID(),
+    }))
+    assert.equal(await prisma.mailboxSendAction.count({ where: { connectionId: fixture.mailboxId } }), 0)
+  })
+})
+
+databaseTest('an explicit reply settles its selected older emails and leaves the fourth obligation open', async () => {
+  await withFixture(async (fixture) => {
+    const { prisma, organizationId, conversationId, streamId, endpointId, memberId } = fixture
+    const messages = []
+    for (let index = 0; index < 4; index++) messages.push(await prisma.commsMessage.create({ data: {
+      conversationId, streamId, kind: 'inbound', body: `Email ${index}`, occurredAt: new Date(1_800_000_000_000 + index * 1000),
+    } }))
+    const idempotencyKey = randomUUID()
+    const result = await claimCommsReply(prisma, { organizationId, conversationId, streamId, endpointId,
+      inReplyToMessageId: messages[0]!.id, coveredMessageIds: messages.slice(0, 3).map((message) => message.id),
+      idempotencyKey, body: 'The combined answer', expectedRevision: 1, expectedSendFenceRevision: 1,
+      author: { kind: 'person', userId: memberId } })
+    assert.equal(result, 'claimed')
+    await prisma.$transaction((tx) => settleCommsReply(tx, { clientRequestId: idempotencyKey, deliveryState: 'sent' }))
+    const rows = await prisma.commsMessage.findMany({ where: { id: { in: messages.map((message) => message.id) } },
+      orderBy: { occurredAt: 'asc' } })
+    assert(rows.slice(0, 3).every((row) => row.repliedAt))
+    assert.equal(rows[3]?.repliedAt, null)
+    assert.equal((await prisma.commsConversation.findUniqueOrThrow({ where: { id: conversationId } })).state, 'needs_reply')
+  })
+})

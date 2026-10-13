@@ -34,3 +34,14 @@ test('versioned receipts reject malformed fields, extra data and noncanonical re
     encodeClientsReplyToken(fields).replace(':v1:', ':v2:'), '••••••••••••',
   ]) assert.equal(decodeClientsReplyToken(value), null)
 })
+
+
+test('explicit email receipts bind an older target and exactly the covered messages', () => {
+  const fields = receipt()
+  const explicit = { ...fields, e: [fields.m, randomUUID(), randomUUID()] }
+  const token = encodeClientsReplyToken(explicit)
+  assert.deepEqual(decodeClientsReplyToken(redactDetectedSecrets(token)), explicit)
+  assert.equal(decodeClientsReplyToken(token + ':' + fields.m), null, 'duplicate coverage is invalid')
+  assert.equal(decodeClientsReplyToken(token.replace(':' + fields.m + ':', ':' + randomUUID() + ':')), null,
+    'coverage must include the threaded target')
+})

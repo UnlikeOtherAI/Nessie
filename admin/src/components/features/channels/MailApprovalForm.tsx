@@ -11,6 +11,7 @@ export const MailApprovalForm = ({ draft, loading, failed, pending, error, onSen
 }) => {
   const { t } = useTranslation('channels')
   const { t: common } = useTranslation('common')
+  const { t: comms, i18n } = useTranslation('comms')
   const { t: mail } = useTranslation('mailConnections')
   const values: Record<string, AgentCardFieldValue> = draft ? { from: draft.mailboxAddress, to: draft.to.join(', '), cc: draft.cc.join(', '),
     bcc: draft.bcc.join(', '), subject: draft.subject, body: draft.text } : {}
@@ -25,6 +26,10 @@ export const MailApprovalForm = ({ draft, loading, failed, pending, error, onSen
   return <ChatCardShell testId="clients-mail-approval-form" className="agent-card">
     <header className="agent-card-header"><h3 className="agent-card-title">{t('child.emailToSend')}</h3></header>
     <div className="agent-card-body">
+      {draft?.replyReference ? <p className="mb-2 text-xs text-[color:var(--tx3)]">
+        {comms('sender.selected', { count: draft.replyReference.coveredCount })}
+        {' · '}{new Date(draft.replyReference.occurredAt).toLocaleString(i18n.language)}
+      </p> : null}
       {draft ? <AgentCardBlocks agentName="" blocks={blocks} disabled settled={false}
         values={values} ownAnswers={{}} secrets={{}} providedSecretKeys={[]} quickChoiceKey={null}
         onChoiceChange={() => undefined} onQuickAnswer={() => undefined} onValueChange={() => undefined}

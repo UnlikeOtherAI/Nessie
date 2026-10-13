@@ -703,5 +703,18 @@
     "billingUnavailable": "Prepaid texts aren’t set up on this Nessie server, so nothing was sent.",
     "unavailable": "This number can’t send to that destination right now, so nothing was sent.",
     "failed": "The text couldn’t be sent. Try again."
+  },
+  "sender": {
+    "conversations": "{{count}} conversations",
+    "askAgent": "Ask {{agent}}",
+    "selected": "{{count}} selected emails",
+    "all": "All {{count}} emails",
+    "clear": "Clear selection",
+    "instructions": "Instructions for the agent",
+    "placeholder": "Tell the agent what to check and how to reply to these emails…",
+    "prepare": "Prepare reply",
+    "noAgent": "Add a replying agent in this email channel’s settings to prepare replies here.",
+    "select": "Select email: {{subject}}",
+    "openConversation": "Open conversation"
   }
 }

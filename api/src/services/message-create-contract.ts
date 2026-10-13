@@ -57,6 +57,9 @@ export type CreateThreadMessageResult =
     }
 
 export type CreateThreadMessageInput = {
+  /** Validated by the Clients request route; never accepted as arbitrary chat metadata. */
+  clientsEmailRequest?: import('@nessie/schemas').ClientsEmailRequest
+
   content: string
   attachmentIds?: string[]
   threadId: string
