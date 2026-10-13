@@ -10,7 +10,9 @@ type Props = Pick<ReturnType<typeof useSortable>, 'attributes' | 'listeners' | '
 }
 
 /** Tickets and epic headers share the same right-hand drag control. */
-export const KanbanDragHandle = ({ attributes, listeners, setActivatorNodeRef, label, title, centered, epic }: Props) => (
+export const KanbanDragHandle = ({
+  attributes, listeners, setActivatorNodeRef, label, title, centered, epic,
+}: Props) => (
   <button
     {...attributes} {...listeners}
     aria-label={label}
