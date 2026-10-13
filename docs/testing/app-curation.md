@@ -10,7 +10,11 @@ with an exported, exclusive migrated `DATABASE_URL`. The package gate covers
 exact snapshot evidence, nested schema invalidation, credential omission,
 curated ownership, registry refresh and blocked moderation. The API gate covers
 live platform authority, foreign private rows, forged checked assertions,
-immutable drafts, revision conflicts and incomplete evidence refusal. Its clean
+immutable drafts, revision conflicts and incomplete evidence refusal. An
+existing complete advertisement followed by a failed same-configuration
+discovery must leave the new saved candidate incomplete and unable to apply,
+even if its review state is forged clean. Successful public discovery supplies
+fresh complete metadata. Its clean
 review fixture represents a completed trusted scanner result, not an LLM call.
 The client gate exercises all-page metadata discovery, repeated cursors,
 duplicate identifiers, inconsistent counts, missing templates and bounded
