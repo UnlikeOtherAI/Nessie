@@ -201,6 +201,8 @@ export const RunThinkingEntrySchema = z.object({
   // A `message` entry's chat message, when it was one; absent for every other
   // kind and for a thought steer, which lives only in the thought log.
   messageId: z.string().uuid().nullish(),
+  /** Original copied chat/steer date, not the date its chunk was appended. */
+  sourceCreatedAt: TimestampSchema.nullish(),
   // Who wrote a `message` entry: the chat message's author, or for a thought
   // steer the author of the input it was read from. Present (null when the
   // person is gone or only an agent wrote it) on every `message` entry,
@@ -252,6 +254,7 @@ export const RunThinkingLogSchema = z.object({
     status: RunStatusSchema,
     // Resolved reply anchor: null when the reply lands top-level.
     rootMessageId: z.string().uuid().nullable(),
+    createdAt: TimestampSchema.optional(),
   }),
   entries: RunThinkingEntrySchema.array(),
   // True when older entries were elided from the head of the log.

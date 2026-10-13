@@ -14,6 +14,7 @@ const start = new Date('2026-10-13T12:00:00.000Z')
 const threadId = conversationId(ids.cto, 0)
 const olderText = 'Saved older conversation retained for subscription restoration.'
 const recentText = 'Recent communication remains available.'
+const archivedSearchText = 'Archived search excerpt from the retained older message.'
 const messages = [
   { id: '33333333-3333-4333-8333-000000000991', threadId, role: 'user', userId: ids.user,
     content: recentText, createdAt: '2026-10-13T11:00:00.000Z', attachmentCount: 0 },
@@ -66,6 +67,10 @@ const open = async (browser, { width = 1280, local = false, initial = 'full' } =
     if (path === `/api/threads/${threadId}/messages`) {
       return route.fulfill({ json: { data: messages, meta: { hasMore: false, nextCursor: null, prevCursor: null } } })
     }
+    if (path === `/api/channels/${ids.ctoDm}/messages/search`) return json([
+      { id: messages[1].id, threadId, channelId: ids.ctoDm, channelLabel: 'CTO',
+        snippet: archivedSearchText, createdAt: messages[1].createdAt, authorName: 'Alex Example' },
+    ])
     if (path.endsWith('/thinking')) return json({ runs: [] })
     return baseline.respond(route)
   })
@@ -97,10 +102,17 @@ try {
   const paid = await open(browser)
   opened.push(paid)
   await paid.page.getByText(olderText, { exact: true }).waitFor()
+  await paid.page.getByRole('button', { name: 'Search messages', exact: true }).click()
+  await paid.page.getByPlaceholder('Search messages in this channel').fill('retained')
+  await settleClock(paid.page, () => paid.page.getByText(archivedSearchText, { exact: true }).isVisible())
   paid.state.hold = true
   await paid.page.clock.runFor(60_001)
   assert.equal(await paid.page.getByText(olderText, { exact: true }).count(), 0,
     'the actual expiry timer hides already cached paid rows while refresh is unanswered')
+  assert.equal(await paid.page.getByText(archivedSearchText, { exact: true }).count(), 0,
+    'an already-open search result expires without waiting for its own HTTP refresh')
+  assert.equal(await paid.page.getByText('March invoice review', { exact: true }).count(), 0,
+    'old conversation titles disappear from both cached header and sidebar')
   await paid.page.getByTestId('product-history-notice').getByText(
     'We can’t check access to older messages right now. Recent messages and chatting remain available.',
     { exact: true }).waitFor()
@@ -116,6 +128,7 @@ try {
   paid.state.fail = false
   await retry.click()
   await settleClock(paid.page, () => paid.page.getByText(olderText, { exact: true }).isVisible())
+  await settleClock(paid.page, () => paid.page.getByText(archivedSearchText, { exact: true }).isVisible())
   assert.equal(await paid.page.getByTestId('product-history-notice').count(), 0,
     'fresh paid authority restores the exact retained cached row')
 

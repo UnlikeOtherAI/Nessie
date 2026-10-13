@@ -8,6 +8,12 @@
  * UOA capability scope that has to be part of cache identity — one team's
  * manager projection must never be reused after an active-team switch.
  */
+export const productAccessKeys = {
+  all: ['product-access'] as const,
+  scope: (userId?: string, organizationId?: string, teamId?: string, sessionId?: string) =>
+    [...productAccessKeys.all, userId, organizationId, teamId, sessionId] as const,
+}
+
 export const billingKeys = {
   capability: ['uoa-billing-capability'] as const,
   credits: ['uoa-billing-credits'] as const,

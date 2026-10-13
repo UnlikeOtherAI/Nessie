@@ -25,6 +25,8 @@ import type { AgentRecord, ApiClient } from '../../lib/api-client'
 import { usePagedList } from '../pagination/usePagedList'
 import { agentKeys } from './keys'
 import { useApiClient } from '../../providers/ApiClientProvider'
+import { useProductAccess } from '../billing/product-access'
+import { productConversationVisible, productHasFullHistory } from '../billing/product-derived-content'
 
 export type AgentListScope = 'all' | 'visible'
 
@@ -310,6 +312,7 @@ export const useAgentConversations = (
   } = {},
 ) => {
   const apiClient = useApiClient()
+  const access = useProductAccess().data
   const { refetchInterval } = options
   const room = options.room ?? null
 
@@ -333,8 +336,8 @@ export const useAgentConversations = (
         }),
   })
   const conversations = useMemo(
-    () => flattenAgentConversationPages(query.data),
-    [query.data],
+    () => flattenAgentConversationPages(query.data).map(row => productConversationVisible(access, row)),
+    [access, query.data],
   )
   return { ...query, data: conversations }
 }
@@ -390,6 +393,7 @@ export const useRunToolCalls = (agentId?: string, runId?: string) => {
 /** Opening the home rechecks source access; inference cadence belongs to the server. */
 export const useAgentConversationSuggestions = (agentId: string, channelId: string) => {
   const apiClient = useApiClient()
+  const access = useProductAccess().data
   return useQuery({
     queryKey: agentKeys.suggestions(agentId, channelId),
     // Private questions from the previous DM must never paint under another agent.
@@ -403,6 +407,7 @@ export const useAgentConversationSuggestions = (agentId: string, channelId: stri
     retry: false,
     refetchOnMount: 'always',
     refetchInterval: 60_000,
+    select: value => productHasFullHistory(access) ? value : { ...value, questions: [] },
   })
 }
 

@@ -111,6 +111,8 @@ export const AgentConversationRecordSchema = z.object({
    * reveal that something newer exists.
    */
   lastMessagePreview: z.string().nullable(),
+  /** Original preview source, independent of later conversation activity. */
+  lastMessageCreatedAt: TimestampSchema.nullish(),
   lastMessageNotice: AgentMessageNoticeSchema.optional(),
   unreadCount: z.number().int().nonnegative(),
   activeRun: AgentConversationActiveRunSchema.nullable(),

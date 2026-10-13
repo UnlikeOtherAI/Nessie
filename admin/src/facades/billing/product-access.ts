@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react'
 import { hasCommercialNoticeMetadata, ProductAccessSchema, type ProductAccess } from '@nessie/schemas'
 import { useOptionalAuthSession } from '../../providers/AuthSessionProvider'
 import { useApiClient } from '../../providers/ApiClientProvider'
+import { productAccessKeys } from './keys'
 
 export const useProductAccess = () => {
   const api = useApiClient()
@@ -10,7 +11,7 @@ export const useProductAccess = () => {
   const me = session?.me
   const [now, setNow] = useState(Date.now)
   const query = useQuery<ProductAccess>({
-    queryKey: ['product-access', me?.user.id, me?.context.organizationId, me?.context.teamId, me?.session.sessionId],
+    queryKey: productAccessKeys.scope(me?.user.id, me?.context.organizationId, me?.context.teamId, me?.session.sessionId),
     queryFn: async () => ProductAccessSchema.parse(await api.get('/api/product-access')),
     enabled: Boolean(me), staleTime: 30_000, retry: false,
     refetchInterval: me?.auth.providerType === 'uoa' ? 60_000 : false,

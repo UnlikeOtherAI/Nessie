@@ -2,6 +2,7 @@ import type { PrismaClient } from '@prisma/client'
 import type { LiveEntitlements } from './uoa-live-entitlements.js'
 import { liveEntitlementsMatchReader } from './disclosure-viewer.js'
 import type { UoaSessionIdentity } from '@nessie/schemas'
+import { companyCanReadHistory, resolveCompanyHistoryPolicy } from './company-history.js'
 
 import {
   canUserReadDisclosureBasis,
@@ -28,16 +29,19 @@ export const canUserReadRunBasis = async (
     where: { runId: input.runId },
     select: { scopeType: true, scopeId: true },
   })
-  if (basis.length === 0) return true
-
   // A run has no reply relation to join. Its destination channel is therefore
   // the only valid standing-grant destination, and a per-message grant cannot
   // release the reasoning for every run in that channel.
   const run = await prisma.run.findUnique({
     where: { id: input.runId },
-    select: { agentId: true, thread: { select: { channelId: true } } },
+    select: { agentId: true, createdAt: true, triggerMessage: { select: { createdAt: true } },
+      thread: { select: { channelId: true, channel: { select: { organizationId: true } } } } },
   })
-  if (!run?.thread) return false
+  if (!run?.thread || run.thread.channel.organizationId !== input.organizationId) return false
+  const history = await resolveCompanyHistoryPolicy(prisma, input.organizationId)
+  if (!companyCanReadHistory(history, run.createdAt)
+    || (run.triggerMessage && !companyCanReadHistory(history, run.triggerMessage.createdAt))) return false
+  if (basis.length === 0) return true
 
   return canUserReadDisclosureBasis(prisma, {
     agentId: run.agentId,

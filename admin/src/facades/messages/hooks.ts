@@ -9,6 +9,7 @@ import { threadKeys } from '../threads/keys'
 import { useApiClient } from '../../providers/ApiClientProvider'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
 import { cacheSentThreadMessage } from './sent-message-cache'
+import { productHistoryVisible, useProductAccess } from '../billing/product-access'
 
 /** An agent @mentioned in a message that is not a member of the channel. */
 export interface PendingAgentInvite {
@@ -185,6 +186,7 @@ export const useAddMessageReaction = (threadId?: string) => {
 
 export const useMessageSearch = (channelId: string | undefined, query: string) => {
   const apiClient = useApiClient()
+  const access = useProductAccess().data
   const trimmed = query.trim()
 
   return useQuery<MessageSearchResult[]>({
@@ -195,6 +197,7 @@ export const useMessageSearch = (channelId: string | undefined, query: string) =
         `/api/channels/${channelId}/messages/search?query=${encodeURIComponent(trimmed)}`,
       ),
     enabled: Boolean(channelId) && trimmed.length > 0,
+    select: rows => rows.filter(row => productHistoryVisible(access, row.createdAt)),
   })
 }
 

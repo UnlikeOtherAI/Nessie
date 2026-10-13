@@ -157,6 +157,26 @@ pnpm exec turbo run test:commercial-access --filter=@nessie/runtime --filter=@ne
 These latest notice and recall cases require the updated database gate and
 rendered proof; implementation alone is not recorded as a passing evaluation.
 
+At `a1105f1c9`, the dedicated migrated Fedora database gate run from Maxis
+passed 17 runtime cases and one worker learned-source case with zero skips.
+The changed API/admin/worker typecheck passed 40 Turbo tasks; the worker and
+client prerequisite build passed 35. The headless Chrome journey passed receipt
+expiry while HTTP was held, failed refresh, exact retained-row restoration,
+free-storage phone context, waiting recovery and local outage isolation.
+Desktop and phone screenshots were saved outside the worktree and inspected.
+
+The subsequent cache boundary change attaches the preview's original message
+date and a copied thought chunk's original chat/steer date. Search, conversation
+headers/lists, previews and the full thought dialog apply the current receipt
+on every expiry render, independently of their own network refresh. Missing
+source dates withhold cached derived text while limited/unavailable. Older
+ordinary conversation titles are replaced with the existing translated default;
+room names and independent document/ticket titles remain governed by their ACLs.
+Basis-free run reads now check the actual run and trigger message dates before
+their former early return. Delayed automatic naming cannot read an older source.
+The headless journey adds an already-open search and cached header/sidebar title
+assertion; these additions require a new run before being recorded as passing.
+
 Run focused server checks through Turbo, with `DATABASE_URL` exported:
 
 ```sh

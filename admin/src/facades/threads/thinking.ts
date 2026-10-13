@@ -46,6 +46,7 @@ export type PendingStreamMessage = {
 }
 
 export type ThinkingLogEntry = {
+  sourceCreatedAt?: string | null
   attachments?: ToolCallAttachment[]
   // A `message` entry's author: the chat message's, or the run's requester for
   // a thought steer. Absent from a server that predates the field.
@@ -81,6 +82,7 @@ export type ThreadThinking = {
 export type RunThinkingLog = {
   entries: ThinkingLogEntry[]
   run: {
+    createdAt?: string
     agentId: string
     id: string
     rootMessageId: string | null

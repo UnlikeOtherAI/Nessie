@@ -2,6 +2,8 @@ import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import type { AgentConversationRecord } from '@nessie/schemas'
 import { useApiClient } from '../../providers/ApiClientProvider'
 import { threadKeys } from './keys'
+import { useProductAccess } from '../billing/product-access'
+import { productConversationVisible } from '../billing/product-derived-content'
 
 // Kept apart from `hooks.ts`, which owns the SSE stream and reads
 // `import.meta.env` at module scope: a conversation list asks for the record
@@ -33,6 +35,7 @@ export const useConversation = (
   } = {},
 ) => {
   const apiClient = useApiClient()
+  const access = useProductAccess().data
   const { refetchInterval } = options
 
   return useQuery<AgentConversationRecord>({
@@ -41,6 +44,7 @@ export const useConversation = (
     queryKey: threadKeys.conversation(threadId),
     queryFn: () =>
       apiClient.get(`/api/threads/${encodeURIComponent(threadId ?? '')}/conversation`),
+    select: row => productConversationVisible(access, row),
     ...(refetchInterval === undefined
       ? {}
       : {

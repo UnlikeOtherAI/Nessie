@@ -9,6 +9,7 @@ import {
 import { channelRoomTeamId } from '@nessie/db'
 import { z } from 'zod'
 import { agentAnswersOnLocalModel } from '../run/execute/private-builtin-choice.js'
+import { companyMessageHistoryWhere, resolveCompanyHistoryPolicy } from '@nessie/runtime'
 
 /**
  * A conversation's short title (docs/standards/reply-threads.md → "Titles").
@@ -84,7 +85,8 @@ export const executeConversationTitleJob = async (
   })) return
 
   const message = await deps.prisma.message.findFirst({
-    where: { id: payload.messageId, threadId: payload.threadId, deletedAt: null },
+    where: { id: payload.messageId, threadId: payload.threadId, deletedAt: null,
+      ...companyMessageHistoryWhere(await resolveCompanyHistoryPolicy(deps.prisma, payload.organizationId)) },
     select: { content: true },
   })
   const source = message?.content.trim().slice(0, TITLE_SOURCE_MAX_CHARS)

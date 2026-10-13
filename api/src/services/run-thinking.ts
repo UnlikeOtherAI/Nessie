@@ -33,6 +33,7 @@ type ChunkRow = {
 }
 
 type SteeringAnnotations = {
+  sourceDates: Map<string, string>
   // Keyed by chunk id: who wrote each `message` entry.
   authors: Map<string, { userId: string | null; agentId: AgentId | null }>
   // Keyed by run id: the viewer's own thought steers, oldest first.
@@ -48,6 +49,7 @@ const toEntry = (row: ChunkRow, annotations: SteeringAnnotations): RunThinkingEn
   kind: row.kind,
   content: row.content,
   createdAt: row.createdAt.toISOString(),
+  ...(row.kind === 'message' ? { sourceCreatedAt: annotations.sourceDates.get(row.id.toString()) ?? null } : {}),
   ...(row.messageId ? { messageId: row.messageId } : {}),
   ...(row.kind === 'message' ? {
     authorUserId: annotations.authors.get(row.id.toString())?.userId ?? null,
@@ -67,7 +69,7 @@ const loadSteeringAnnotations = async (
   viewerUserId: string,
   history: CompanyHistoryPolicy,
 ): Promise<SteeringAnnotations> => {
-  const annotations: SteeringAnnotations = { authors: new Map(), inputs: new Map() }
+  const annotations: SteeringAnnotations = { authors: new Map(), inputs: new Map(), sourceDates: new Map() }
   if (runs.length === 0) return annotations
   const messageRows = runs.flatMap((run) => run.rows.filter((row) => row.kind === 'message'))
   const chatMessageIds = [...new Set(messageRows.flatMap((row) => (row.messageId ? [row.messageId] : [])))]
@@ -85,17 +87,19 @@ const loadSteeringAnnotations = async (
     }),
     chatMessageIds.length > 0
       ? prisma.message.findMany({
-        where: { id: { in: chatMessageIds } }, select: { id: true, userId: true, agentId: true },
+        where: { id: { in: chatMessageIds } }, select: { id: true, userId: true, agentId: true, createdAt: true },
       })
-      : Promise.resolve<Array<{ id: string; userId: string | null; agentId: string | null }>>([]),
+      : Promise.resolve<Array<{ id: string; userId: string | null; agentId: string | null; createdAt: Date }>>([]),
   ])
 
   const senders = new Map(messages.map((message) => [message.id, message]))
   const steerers = new Map<string, string>()
   for (const input of inputs) if (input.chunkId !== null) steerers.set(input.chunkId.toString(), input.userId)
+  for (const input of inputs) if (input.chunkId !== null) annotations.sourceDates.set(input.chunkId.toString(), input.createdAt.toISOString())
   for (const row of messageRows) {
     const chunkId = row.id.toString()
     const sender = row.messageId ? senders.get(row.messageId) : null
+    if (sender) annotations.sourceDates.set(chunkId, sender.createdAt.toISOString())
     annotations.authors.set(chunkId, {
       userId: row.messageId ? sender?.userId ?? null : steerers.get(chunkId) ?? null,
       agentId: sender?.agentId ? parseAgentId(sender.agentId) : null,
@@ -179,6 +183,7 @@ export const loadRunThinkingLog = async (
       agentId: parseAgentId(run.agentId),
       status: run.status,
       rootMessageId: run.replyRootMessageId,
+      createdAt: run.createdAt.toISOString(),
     },
     entries,
     truncated,

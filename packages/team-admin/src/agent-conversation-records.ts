@@ -1,12 +1,13 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
 import {
   canUserReadRunBasis, resolveDisclosureViewer, viewerSatisfiesBasis, type BasisScopeRow,
-  companyHistorySql, resolveCompanyHistoryPolicy,
+  companyHistorySql, resolveCompanyHistoryPolicy, companyCanReadHistory,
 } from '@nessie/runtime'
 import {
   CONVERSATION_PREVIEW_MAX_CHARS, CONVERSATION_PROGRESS_LINE_MAX_CHARS,
   agentNoticePreservesContent, readAgentMessageNoticeForMessage, type AgentMessageNotice,
   parseAgentId, parseChannelId, parseRunId, parseThreadId, parseUserId,
+  documentReviewThreadRefOf, ticketWorkThreadRefOf,
   type ActiveRunStatus, type AgentConversationRecord, type RunOutcome, type UoaSessionIdentity,
 } from '@nessie/schemas'
 import { loadLastMessageAtByThread, loadUnreadCountsByThread } from './channel-records.js'
@@ -41,6 +42,7 @@ export const conversationThreadSelect = {
   id: true,
   agentId: true,
   title: true,
+  metadata: true,
   startedByUserId: true,
   createdAt: true,
   channel: {
@@ -128,7 +130,7 @@ const scopeTuples = (scopes: ConversationScope[]): Prisma.Sql =>
     scopes.map((scope) => Prisma.sql`(${scope.threadId}::uuid, ${scope.agentId}::uuid)`),
   )
 
-type PreviewRow = { thread_id: string; id: string; content: string; metadata: unknown; role: string }
+type PreviewRow = { thread_id: string; id: string; content: string; metadata: unknown; role: string; created_at: Date }
 
 /**
  * The newest message a viewer may read, at most
@@ -162,8 +164,8 @@ const loadLastMessagePreviews = async (
     uoaIdentity: UoaSessionIdentity | undefined
     userId: string
   },
-): Promise<Map<string, { content: string; notice?: AgentMessageNotice }>> => {
-  const previews = new Map<string, { content: string; notice?: AgentMessageNotice }>()
+): Promise<Map<string, { content: string; createdAt: string; notice?: AgentMessageNotice }>> => {
+  const previews = new Map<string, { content: string; createdAt: string; notice?: AgentMessageNotice }>()
   if (input.threadIds.length === 0) return previews
   const history = await resolveCompanyHistoryPolicy(prisma, input.organizationId)
 
@@ -173,7 +175,8 @@ const loadLastMessagePreviews = async (
       m.id AS id,
       m.content AS content,
       m.metadata AS metadata,
-      m.role AS role
+      m.role AS role,
+      m.created_at AS created_at
     FROM "messages" m
     WHERE m.thread_id IN (${uuidList(input.threadIds)})
       AND ${companyHistorySql(history, 'm.created_at')}
@@ -209,8 +212,9 @@ const loadLastMessagePreviews = async (
     // by CSS or push the row's height around.
     const preview = row.content.replace(/\s+/g, ' ').trim()
     const notice = readAgentMessageNoticeForMessage(row)
-    if (notice) previews.set(row.thread_id, { content: agentNoticePreservesContent(notice) ? preview.slice(0, CONVERSATION_PREVIEW_MAX_CHARS) : '', notice })
-    else if (preview) previews.set(row.thread_id, { content: preview.slice(0, CONVERSATION_PREVIEW_MAX_CHARS) })
+    const createdAt = row.created_at.toISOString()
+    if (notice) previews.set(row.thread_id, { content: agentNoticePreservesContent(notice) ? preview.slice(0, CONVERSATION_PREVIEW_MAX_CHARS) : '', createdAt, notice })
+    else if (preview) previews.set(row.thread_id, { content: preview.slice(0, CONVERSATION_PREVIEW_MAX_CHARS), createdAt })
   }
   return previews
 }
@@ -353,9 +357,12 @@ export const buildConversationRecords = async (
   ])
 
   const records: AgentConversationRecord[] = []
+  const history = await resolveCompanyHistoryPolicy(prisma, input.organizationId)
   for (const { agentId, row } of scoped) {
     const isGeneral = row.agentId === null
     const project = row.channel.team.project
+    const titleReadable = Boolean(documentReviewThreadRefOf(row.metadata) || ticketWorkThreadRefOf(row.metadata))
+      || companyCanReadHistory(history, row.createdAt)
     records.push({
       id: parseThreadId(row.id),
       agentId: parseAgentId(agentId),
@@ -363,8 +370,8 @@ export const buildConversationRecords = async (
       // opened with neither a title nor an opening line falls back in words.
       title: isGeneral
         ? row.channel.label
-        : row.title?.trim() || DEFAULT_CONVERSATION_TITLE,
-      titleIsDefault: !isGeneral && !row.title?.trim(),
+        : titleReadable && row.title?.trim() || DEFAULT_CONVERSATION_TITLE,
+      titleIsDefault: !isGeneral && (!titleReadable || !row.title?.trim()),
       isGeneral,
       channel: {
         id: parseChannelId(row.channel.id),
@@ -376,6 +383,7 @@ export const buildConversationRecords = async (
       startedByUserId: row.startedByUserId ? parseUserId(row.startedByUserId) : null,
       lastActivityAt: lastActivity.get(row.id) ?? null,
       lastMessagePreview: previews.get(row.id)?.content ?? null,
+      lastMessageCreatedAt: previews.get(row.id)?.createdAt ?? null,
       ...(previews.get(row.id)?.notice ? { lastMessageNotice: previews.get(row.id)!.notice } : {}),
       unreadCount: unread.get(row.id) ?? 0,
       activeRun: activeRuns.get(row.id) ?? null,
