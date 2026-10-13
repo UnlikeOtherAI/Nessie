@@ -133,3 +133,13 @@ and admission, and never choose another pool on a miss. An unknown cloud
 termination releases server concurrency only; durable accepted-attempt no-replay
 and root unknown liability remain. Resource projection and the verified auth
 consumer must both be integrated before production discovery/claims are enabled.
+
+
+Historical raw positive PID `mutation.lock` claims are recoverable only for the
+physical coordinator, after positive kernel absence and unchanged device,
+inode and exact bytes under a generation-published recovery lock. PID reuse,
+live or unreadable processes remain blocked. Personal/cloud admission and
+recovery claims still require published process-generation JSON; caller-supplied
+legacy-shaped JSON is refused. Empty legacy mutation claims and ownerless old
+recovery locks remain unavailable until a real independent runtime inventory
+and managed launch barrier can prove quiescence; age is not evidence.
