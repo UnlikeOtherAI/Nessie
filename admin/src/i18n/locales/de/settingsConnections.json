@@ -769,5 +769,30 @@
       "notNow": "Nicht jetzt",
       "addToClients": "Zu Kunden hinzufügen"
     }
+  },
+  "mailboxTransfer": {
+    "open": "Postfach übertragen",
+    "title": "{{address}} übertragen",
+    "description": "Wählen Sie eine Person aus diesem Team als Eigentümer des privaten Postfachs.",
+    "loading": "Personen werden geladen…",
+    "rosterError": "Das Teamverzeichnis konnte nicht geladen werden. Versuchen Sie es erneut.",
+    "empty": "Es gibt kein anderes Teammitglied, dem dieses Postfach übertragen werden kann.",
+    "to": "An",
+    "search": "Personen suchen",
+    "consequence": "{{name}} wird sofort Eigentümer des Postfachs. Sie verlieren den Zugriff und die aktuellen Agentenberechtigungen werden entfernt.",
+    "cancel": "Abbrechen",
+    "transfer": "Übertragen",
+    "transferring": "Wird übertragen…",
+    "failed": "Das Postfach konnte nicht übertragen werden. Prüfen Sie die Teammitgliedschaft und versuchen Sie es erneut."
+  },
+  "mailSync": {
+    "title": "E-Mail-Aktualisierungen",
+    "description": "Sofortige Aktualisierungen, sofern der Anbieter sie unterstützt, mit regelmäßiger Prüfung auf übersehene E-Mails.",
+    "interval": "Prüfintervall (Minuten, optional)",
+    "defaultHint": "Leer lassen, um alle 10 Minuten zu prüfen. Wählen Sie 1–1440 Minuten.",
+    "save": "Speichern",
+    "saved": "Gespeichert.",
+    "saveError": "Speichern fehlgeschlagen. Erneut versuchen.",
+    "everyMinutes": "Prüfung alle {{minutes}} Minuten."
   }
 }

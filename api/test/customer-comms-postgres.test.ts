@@ -173,7 +173,7 @@ databaseTest('enrolled mail rejects legacy send and stale stream fences before S
   })
 })
 
-databaseTest('mail refresh dedupes replay and keeps original obligation across out-of-order pages', async () => {
+databaseTest('history refresh dedupes replay and keeps out-of-order mail imported without reply obligations', async () => {
   await withFixture(async (fixture) => {
     await enableCommsMonitor(fixture)
     const { prisma, organizationId, memberId, endpointId } = fixture
@@ -228,11 +228,14 @@ databaseTest('mail refresh dedupes replay and keeps original obligation across o
     const conversation = await prisma.commsConversation.findUniqueOrThrow({
       where: { id: fixture.conversationId },
     })
-    assert.equal(conversation.oldestNeedsReplyAt?.getTime(), earlier.getTime())
+    assert.equal(conversation.oldestNeedsReplyAt, null)
     assert.equal(conversation.latestMessageAt?.getTime(), later.getTime())
     assert.equal(await prisma.commsMessage.count({
       where: { conversationId: fixture.conversationId },
     }), 2)
+    assert.equal(await prisma.commsMessage.count({ where: {
+      conversationId: fixture.conversationId, importedAt: { not: null },
+    } }), 2, 'explicit history does not create fresh reply obligations')
     const endpoint = await prisma.commsEndpoint.findUniqueOrThrow({
       where: { id: endpointId },
     })

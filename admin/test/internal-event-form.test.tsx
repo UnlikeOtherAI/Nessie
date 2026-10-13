@@ -122,7 +122,7 @@ test('the form posts exactly the arm the server parses, create and edit alike', 
   assert.deepEqual('payload' in resaved ? resaved.payload.config : null, record.config)
   // Open events keep their names and filter.
   const open = buildSubmitPayload(eventForm({ eventNames: 'task.state_changed', internalEvent: { event: 'open', values: {} } }), 'create')
-  assert.deepEqual('payload' in open ? open.payload.config : null, { events: ['task.state_changed'] })
+  assert.deepEqual('payload' in open ? open.payload.config : null, { events: ['task.state_changed'], prompt: '' })
   assert.deepEqual(internalEventStateFromConfig({ events: ['x'] }), { event: 'open', values: {} })
 })
 

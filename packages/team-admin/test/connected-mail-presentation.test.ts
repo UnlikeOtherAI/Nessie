@@ -39,6 +39,7 @@ const mailboxPrisma = (options: {
   visibleTeamIds?: string[]
 } = {}) =>
   ({
+    agent: { findFirst: async () => ({ systemManaged: false }) },
     mailboxConnection: {
       findMany: async () => options.access === false ? [] : options.connections ?? [sharedConnection],
     },
@@ -122,6 +123,7 @@ test('mail presentation ambiguity does not disclose inaccessible shared mailboxe
 
 test('mail presentation refuses a personal mailbox after its owner loses live membership', async () => {
   const prisma = {
+    agent: { findFirst: async () => ({ systemManaged: false }) },
     mailboxConnection: {
       findMany: async () => [{
         ...sharedConnection,

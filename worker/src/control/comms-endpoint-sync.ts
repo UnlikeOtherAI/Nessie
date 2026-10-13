@@ -11,6 +11,8 @@ import {
 } from '@nessie/schemas'
 import {
   authorizeCommsEndpointMonitor,
+  commsMailboxAgentAuthority,
+  findChannelResponder,
   CommsMailboxReadAuthorizationError,
   CommsMailboxReadUnavailableError,
   CommsMailboxSyncClaimLostError,
@@ -18,6 +20,8 @@ import {
   ConnectedMailError,
   syncCommsMailboxEndpoint,
 } from '@nessie/team-admin'
+
+import { queueClientsReplyRun } from './clients-reply-run.js'
 
 type SyncDeps = {
   prisma: PrismaClient
@@ -45,13 +49,15 @@ export const sweepCommsEndpoints = async (
     },
     orderBy: { id: 'asc' },
     take: limit + 1,
-    select: { id: true },
+    select: { id: true, lastReconciledAt: true, mailboxConnection: { select: { pollIntervalMinutes: true } } },
   })
   const endpoints = candidates.slice(0, limit)
   for (const endpoint of endpoints) {
+    const intervalMs = (endpoint.mailboxConnection?.pollIntervalMinutes ?? 10) * 60_000
+    if (endpoint.lastReconciledAt && Date.now() - endpoint.lastReconciledAt.getTime() < intervalMs) continue
     await enqueueQueueJob(prisma, {
       topic: COMMS_ENDPOINT_SYNC_TOPIC,
-      payload: { endpointId: endpoint.id },
+      payload: { endpointId: endpoint.id, reconcile: true },
       idempotencyKey: `comms-endpoint-sync:${endpoint.id}:${payload.bucket}`,
     })
   }
@@ -79,6 +85,7 @@ export const syncEnrolledCommsEndpoint = async (
   if (!endpoint || !['active', 'read_only'].includes(endpoint.status)) return
   const monitorUserId = endpoint.monitorUserId
   if (!monitorUserId) return
+  let authorizedResponder: { agentId: string; grantorUserId: string } | null = null
   try {
     const result = await (deps.syncMailbox ?? syncCommsMailboxEndpoint)(deps.prisma, {
       endpointId: endpoint.id,
@@ -86,12 +93,28 @@ export const syncEnrolledCommsEndpoint = async (
       actorUserId: monitorUserId,
       history: false,
       monitorOnly: true,
+      reconcile: payload.reconcile,
     }, {
+      onEligibleInbound: async (tx, arrival) => {
+        const current = await findChannelResponder(tx, endpoint.id)
+        if (current && authorizedResponder && current.agentId === authorizedResponder.agentId
+          && current.grantorUserId === authorizedResponder.grantorUserId) await queueClientsReplyRun(tx, arrival)
+      },
       encryptionSecret: deps.encryptionSecret,
       threadTokenSecret: deps.threadTokenSecret,
-      authorizeRead: () => authorizeCommsEndpointMonitor(
-        deps.prisma, endpoint.id, monitorUserId, deps.resolveEntitlements,
-      ),
+      authorizeRead: async () => {
+        const monitor = await authorizeCommsEndpointMonitor(
+          deps.prisma, endpoint.id, monitorUserId, deps.resolveEntitlements,
+        )
+        if (monitor !== 'allowed') return monitor
+        const responder = await findChannelResponder(deps.prisma, endpoint.id)
+        const authority = responder ? await commsMailboxAgentAuthority(deps.prisma, {
+          endpointId: endpoint.id, agentId: responder.agentId, sending: true,
+        }) : 'denied'
+        authorizedResponder = authority === 'allowed' ? responder : null
+        // Keep the receipt job retryable if the delegation authority could not be read.
+        return authority === 'unavailable' ? 'unavailable' : 'allowed'
+      },
     })
     if (result.continuationNeeded && result.nextCursor) {
       const cursorDigest = createHash('sha256').update(result.nextCursor).digest('hex')
@@ -104,8 +127,8 @@ export const syncEnrolledCommsEndpoint = async (
   } catch (error) {
     if (error instanceof CommsMailboxReadAuthorizationError) return
     if (error instanceof CommsMailboxReadUnavailableError) throw error
-    if (error instanceof CommsMailboxSyncClaimLostError
-      || error instanceof CommsMailboxSyncInProgressError) return
+    if (error instanceof CommsMailboxSyncInProgressError) throw error
+    if (error instanceof CommsMailboxSyncClaimLostError) return
     if (error instanceof ConnectedMailError && error.code === 'NEEDS_REAUTHORIZATION') return
     if (error instanceof Error && error.message === 'COMMS_ENDPOINT_NOT_AVAILABLE') return
     throw error

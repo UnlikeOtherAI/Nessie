@@ -237,22 +237,26 @@ export {
 export {
   MailboxConnectionError,
   createMailboxConnection,
-  deleteMailboxConnection,
-  isCredentialRejection,
   listMailboxConnectionsForUser,
-  listManageableMailboxConnectionsForUser,
-  loadManageableMailboxConnection,
   mailboxConnectionFailureMessage,
   mailboxConnectionTestFailure,
   mailboxResolutionRefusal,
   presentMailboxConnection,
-  setMailboxAgentAccess,
-  verifyMailboxConnection,
   type ActingMember as MailboxActingMember,
   type CreateMailboxConnectionInput,
   type MailboxConnectionRefusal,
   type MailboxConnectionTestFailure,
 } from './mailbox-connections.js'
+
+export {
+  deleteMailboxConnection,
+  isCredentialRejection,
+  listManageableMailboxConnectionsForUser,
+  loadManageableMailboxConnection,
+  verifyMailboxConnection,
+} from './mailbox-connection-management.js'
+
+export { mailboxPersonalAssistantWhere, setMailboxAgentAccess } from './mailbox-agent-access.js'
 
 export {
   MailboxCredentialMissingError,
@@ -511,3 +515,9 @@ export * from './sms-provider-lookup.js'
 export * from './sms-financial-recovery.js'
 export * from './sms-prepaid-retirement.js'
 export * from './sms-agent-prepaid.js'
+
+export * from './private-mailbox-transfer.js'
+
+export { authorizeMailEvents } from './mail-event-authority.js'
+export { authorizeCommsMailboxAgent, commsMailboxAgentAuthority } from './comms-mailbox-agent-authority.js'
+export { sendCommsMailboxReply, CommsMailboxReplyError, type CommsMailboxReplyInput } from './comms-mailbox-reply.js'

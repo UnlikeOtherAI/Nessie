@@ -19,10 +19,18 @@ After a team administrator enrolls the mailbox, the named manager monitor's
 current team access is checked on each automatic receive-only refresh. The
 Clients Channels account card shows whether the mailbox or monitor needs
 reconnection; its mailbox settings link opens the existing shared-account
-controls. The queue checks enrolled mail about once a minute. A manager can
+controls. IMAP IDLE wakes enrolled mail immediately when the server supports it.
+A separate recovery check runs every ten minutes by default. A manager can
 also refresh immediately using their own mailbox access; that action does not
 clear a separate warning about the configured automatic monitor. This receive
-path does not activate Clients sending.
+path does not activate Clients sending. In **Clients → Channels → channel
+details**, a manager can assign an agent using the shared **Agents** control.
+Choose **Replies automatically** and activate the channel to answer newly
+arriving customer mail. **Drafts for approval** keeps a person in the send
+flow. The manager and named monitor must retain access to that team. Old
+mail, own sends and RFC automatic/bulk/delivery-status mail do not wake the
+agent; automatic replies carry loop-protection headers. Ordinary agent
+`mailbox_send` requests retain their approval flow.
 When a large mailbox needs several provider pages, the account shows
 **Catching up** until the receive cycle finishes; the last completed refresh
 time does not advance on a partial page.
@@ -198,6 +206,13 @@ Two separate switches, and an agent needs both:
    Each agent's row there shows its mailbox tools as they stand, so the two
    switches are read side by side and neither turns the other on.
 
+For your own private mailbox, **Agents with access** also lists your **Personal
+Assistant**. Turn its switch on to let it use that account while acting as you.
+Its mailbox tools are already enabled. The account grant is still explicit;
+it grants no other person's private mail and no team mailbox to the assistant.
+You can turn it off on this same page. Its ordinary send requests still ask
+for approval.
+
 The second exists because the first cannot name a mailbox — tool permissions are
 per tool, so without a per-mailbox decision, connecting a second shared mailbox
 would silently hand it to every agent that already had the tools.
@@ -299,3 +314,41 @@ raw socket to an address somebody typed:
 
 Structured email cards (inline expansion, fixed selections, desktop reader and
 mobile page) follow [connected mailboxes](standards/connected-mailboxes.md).
+
+## Transfer a private mailbox
+
+Open **Your settings → Connected accounts → the mailbox → Transfer mailbox**.
+Choose another current member of the selected team in the shared people picker,
+then select **Transfer**. This directly changes the private connection's owner;
+the recipient does not receive an invitation or have to accept it. Shared team
+mailboxes and provider-native Gmail/Microsoft connections do not offer this action.
+
+The new owner can immediately open the mailbox. The former owner loses access,
+and every existing agent grant is removed. The new owner chooses their own
+agents from **Agents with access**. The encrypted mail credential stays with the
+connection. This transfers Nessie's access; it does not change the mail provider's
+account or password. An SMTP request already admitted before transfer can still
+finish; its existing receipt keeps the original sender attribution.
+
+## Receiving updates
+
+Mail uses provider events where available: authenticated IMAP IDLE for connected
+mailboxes (including Stalwart), Gmail watch through authenticated Pub/Sub, and
+Microsoft Graph change/lifecycle subscriptions. Reconnects and expiring native
+subscriptions recover automatically. A separate reconciliation check runs every
+**10 minutes**, even while events are arriving; servers without events use that
+check alone. An email account's existing settings page has **Mail updates**:
+leave the optional interval blank for ten minutes, or choose 1–1440 minutes.
+Only the personal owner or the selected team's managers may change it.
+
+Ordinary IMAP listeners store selected-folder counters only. Native mail sync
+stores content-free replay receipts and provider cursors; mail bodies, subjects,
+attachments and sender profiles stay with the provider. Old native mail copies
+are scrubbed by the arrival-events migration. Only explicitly enrolled Clients
+mailboxes retain their existing bounded operational history. Private arrival
+signals reach only their owner; shared signals reach only their own team. New
+UIDs can feed an explicitly configured notification trigger; a baseline,
+expunge, or UIDVALIDITY reset does not count as new mail.
+
+Deployment prerequisites and focused verification are in
+[mail arrival events](testing/mail-arrival-events.md).

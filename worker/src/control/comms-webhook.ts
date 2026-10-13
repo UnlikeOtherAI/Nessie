@@ -6,9 +6,12 @@ import {
   type WebhookRequest,
 } from '@nessie/comms-connect'
 import type { CommsWebhookProcessJobPayload } from '@nessie/schemas'
+import { decodePubSubNotification } from '@nessie/comms-google'
+import { decodeMicrosoftMailNotifications, microsoftClientStateMatches } from '@nessie/comms-providers'
+import { createHash } from 'node:crypto'
 
 import { persistNormalizedEvents } from './comms-persistence.js'
-import { enqueueCommsIncrementalSync } from '../queue.js'
+import { enqueueCommsIncrementalSync, enqueueCommsSubscriptionsRenew } from '../queue.js'
 
 /**
  * Worker side of the Individual Communications Connector webhook path. The
@@ -61,6 +64,47 @@ export const processCommsWebhookJob = async (
   payload: CommsWebhookProcessJobPayload,
 ): Promise<void> => {
   const { prisma } = deps
+  const request: WebhookRequest = {
+    headers: payload.headers, query: payload.query,
+    body: parseBody(payload.rawBody), rawBody: payload.rawBody,
+  }
+  if (payload.provider === 'google') {
+    // This queue entry is created only after the API verifies Pub/Sub's signed
+    // identity. Its historyId is a wake hint, never a checkpoint overwrite.
+    let signal
+    try { signal = decodePubSubNotification(request) } catch { return }
+    const connections = await prisma.commsConnection.findMany({
+      where: { provider: 'google', externalUserId: signal.emailAddress, status: 'active' },
+      select: { id: true },
+    })
+    for (const connection of connections) await enqueueCommsIncrementalSync(prisma,
+      { connectionId: connection.id },
+      `gmail-push:${connection.id}:${signal.messageId ?? signal.historyId}`)
+    return
+  }
+  if (payload.provider === 'microsoft') {
+    let notifications
+    try { notifications = decodeMicrosoftMailNotifications(request) } catch { return }
+    const digest = createHash('sha256').update(payload.rawBody).digest('hex')
+    for (const notification of notifications) {
+      const subscriptions = await prisma.commsSubscription.findMany({
+        where: { provider: 'microsoft', externalSubscriptionId: notification.subscriptionId,
+          status: 'active', connection: { status: 'active' } },
+        select: { id: true, connectionId: true, clientState: true },
+      })
+      for (const subscription of subscriptions) {
+        if (!microsoftClientStateMatches(subscription.clientState, notification.clientState)) continue
+        await enqueueCommsIncrementalSync(prisma, { connectionId: subscription.connectionId },
+          `graph-push:${subscription.connectionId}:${digest}`)
+        if (notification.lifecycleEvent) {
+          await prisma.commsSubscription.update({ where: { id: subscription.id },
+            data: { expiresAt: new Date(0) } })
+          await enqueueCommsSubscriptionsRenew(prisma, {}, `graph-lifecycle:${subscription.id}:${digest}`)
+        }
+      }
+    }
+    return
+  }
 
   let connector
   try {
@@ -71,13 +115,6 @@ export const processCommsWebhookJob = async (
       return
     }
     throw error
-  }
-
-  const request: WebhookRequest = {
-    headers: payload.headers,
-    query: payload.query,
-    body: parseBody(payload.rawBody),
-    rawBody: payload.rawBody,
   }
 
   let events: NormalizedEvent[]

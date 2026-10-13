@@ -171,7 +171,11 @@
     "test:e2e:clients-sms-providers": "node e2e/clients-sms/regression.mjs",
     "test:e2e:platform-skills": "node e2e/platform-skills/app.mjs",
     "test:e2e:conversation-actions": "node e2e/conversation-actions/run.mjs",
-    "test:e2e:platform-skills:preview": "node e2e/platform-skills/run.mjs"
+    "test:e2e:platform-skills:preview": "node e2e/platform-skills/run.mjs",
+    "test:e2e:mail-sync-settings": "node e2e/mail-sync-settings/run.mjs",
+    "test:e2e:mailbox-assistant-grant": "node e2e/comms/mailbox-assistant-grant.mjs",
+    "test:e2e:clients-email": "node e2e/comms/email-agents.mjs",
+    "test:e2e:private-mailbox-transfer": "node e2e/private-mailbox-transfer/run.mjs"
   },
   "dependencies": {
     "@dnd-kit/core": "^6.3.1",

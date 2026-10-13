@@ -87,14 +87,14 @@ export class MailWire {
     notify?.()
   }
 
-  private async waitForData(): Promise<void> {
+  private async waitForData(timeoutMs = this.options.timeoutMs): Promise<void> {
     if (this.failure) throw this.failure
     if (this.ended) throw new MailWireError('The mail server closed the connection.')
     await new Promise<void>((resolve, reject) => {
       const timer = setTimeout(() => {
         this.notify = null
         reject(new MailWireError('The mail server did not respond in time.'))
-      }, this.options.timeoutMs)
+      }, timeoutMs)
       this.notify = () => {
         clearTimeout(timer)
         resolve()
@@ -104,7 +104,7 @@ export class MailWire {
   }
 
   /** One CRLF-terminated line, without its terminator. */
-  async readLine(): Promise<string> {
+  async readLine(timeoutMs = this.options.timeoutMs): Promise<string> {
     for (;;) {
       const index = this.buffered.indexOf('\r\n')
       if (index >= 0) {
@@ -112,7 +112,7 @@ export class MailWire {
         this.buffered = this.buffered.subarray(index + 2)
         return line
       }
-      await this.waitForData()
+      await this.waitForData(timeoutMs)
     }
   }
 

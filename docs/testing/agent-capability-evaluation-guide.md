@@ -201,6 +201,19 @@ freeze a tool count or copy historical passes into a new run.
 - [ ] Missing apps and provider-side prerequisites are reported honestly.
 - [ ] Proposed external changes remain reviewable and respect the authorized read/write scope.
 
+## Clients shared email responders
+
+When requested, connect an enrolled shared email channel to a same-team shared
+agent through Clients → Channels → channel details → Agents. Keep provider
+delivery evidence separate from the controlled [email responder gate](clients-email.md).
+
+- [ ] The existing channel controls assign an agent and switch between drafts and automatic replies.
+- [ ] A fresh customer email wakes the assigned responder and receives one correctly threaded reply.
+- [ ] The reply uses the addressed mailbox and remains attributed to the agent in Nessie.
+- [ ] Existing history, own sends, automatic responses and duplicate forwarded copies do not wake replies.
+- [ ] Revoked manager/monitor access, human takeover and uncertain SMTP delivery stop another send.
+- [ ] Ordinary personal mailbox sends retain their approval flow.
+
 ## To-dos, progress, templates and reminders
 
 - [ ] A substantial ordinary request leads to an appropriate persistent checklist without naming the tool.
@@ -287,6 +300,7 @@ Select only relevant families; add new families as the product grows.
 
 - [ ] Projects, boards, tickets and clients: entitled discovery, useful reads, test-owned writes and reopen/update.
 - [ ] Mail, calendar and communications: correct account, private scope, drafts and review before authorized sends.
+- [ ] Mail arrivals: provider events, duplicate suppression, live owner/team revocation, and an independent recovery poll; see [focused verification](mail-arrival-events.md).
 - [ ] Computers/browser: approved machine or session, permitted operations and usable saved output.
 - [ ] Agent Store: discover, prepare, install and reach an agent with the intended settings and access.
 - [ ] Workflows: reachable configuration, correct branching, progress, result and failure/cancel controls.

@@ -6,6 +6,7 @@ import type { MailboxConnectionRecord } from '../../../lib/api-client'
 import { useDisconnectMailbox, useTestMailboxConnection } from '../../../facades/mailbox-connections/hooks'
 import { ConfirmDialog } from '../../shared/ConfirmDialog'
 import { FormError } from '../../shared/FormActions'
+import { PrivateMailboxTransfer } from './PrivateMailboxTransfer'
 
 /**
  * A connected mailbox's own controls, on its account page: open it, test both
@@ -49,6 +50,10 @@ export const MailboxAccountControls = ({
         ) : null}
         {canManage ? (
           <>
+            {connection.scope === 'user' ? (
+              <PrivateMailboxTransfer address={connection.address} connectionId={connection.id}
+                onTransferred={onDisconnected} />
+            ) : null}
             <button
               className="admin-button admin-button-secondary admin-button-compact"
               disabled={test.isPending}

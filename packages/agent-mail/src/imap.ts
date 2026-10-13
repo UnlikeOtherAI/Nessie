@@ -305,14 +305,20 @@ export class ImapSession {
   /** Fetch headers and MIME metadata only; message bodies use bounded sections. */
   async fetchMessages(
     uids: number[],
-  ): Promise<{ uid: number; raw: Buffer; flags: string[]; bodyStructure: ImapBodyPart[] }[]> {
+  ): Promise<Array<{
+    uid: number; raw: Buffer; flags: string[]; bodyStructure: ImapBodyPart[]; internalDate: string | null
+  }>> {
     if (uids.length === 0) return []
-    const item = 'BODY.PEEK[HEADER.FIELDS (FROM TO CC SUBJECT DATE MESSAGE-ID IN-REPLY-TO REFERENCES)] BODYSTRUCTURE'
+    const headers = 'FROM TO CC SUBJECT DATE MESSAGE-ID IN-REPLY-TO REFERENCES AUTO-SUBMITTED PRECEDENCE '
+      + 'LIST-ID LIST-UNSUBSCRIBE RETURN-PATH CONTENT-TYPE X-AUTO-RESPONSE-SUPPRESS X-AUTOREPLY X-AUTORESPOND'
+    const item = `BODY.PEEK[HEADER.FIELDS (${headers})] BODYSTRUCTURE`
     // UIDs are integers we produced from SEARCH output, never model text.
     const set = uids.join(',')
-    const result = await this.run([`UID FETCH ${set} (UID FLAGS ${item})`])
+    const result = await this.run([`UID FETCH ${set} (UID FLAGS INTERNALDATE ${item})`])
 
-    const messages: { uid: number; raw: Buffer; flags: string[]; bodyStructure: ImapBodyPart[] }[] = []
+    const messages: Array<{
+      uid: number; raw: Buffer; flags: string[]; bodyStructure: ImapBodyPart[]; internalDate: string | null
+    }> = []
     for (const response of result.untagged) {
       if (!/\bFETCH\b/i.test(response.text)) continue
       const uidMatch = /\bUID\s+(\d+)/i.exec(response.text)
@@ -320,7 +326,10 @@ export class ImapSession {
       if (!uidMatch || !raw) continue
       const flags = /\bFLAGS\s*\(([^)]*)\)/i.exec(response.text)?.[1]
         ?.split(/\s+/).filter(Boolean) ?? []
+      const internal = /\bINTERNALDATE\s+"([^"]+)"/i.exec(response.text)?.[1]
+      const date = internal ? new Date(internal) : null
       messages.push({
+        internalDate: date && Number.isFinite(date.getTime()) ? date.toISOString() : null,
         bodyStructure: parseImapBodyStructure(response.text),
         flags,
         raw,
@@ -362,6 +371,53 @@ export class ImapSession {
       throw new ImapError('The mail server returned more than the requested section.', 'protocol')
     }
     return payload
+  }
+
+  /** RFC 2177: IDLE is entered only when advertised, and DONE ends its ownership. */
+  async idle(input: { signal: AbortSignal; durationMs: number; onChange: () => Promise<void> }): Promise<void> {
+    this.tagCounter += 1
+    const tag = `n${this.tagCounter}`
+    await this.write(tag, ['IDLE'])
+    const continuation = await this.wire.readLine()
+    if (!continuation.startsWith('+')) throw new ImapError('The mail server refused IDLE.', 'protocol')
+    let done = false
+    let closeTimer: ReturnType<typeof setTimeout> | undefined
+    const finish = () => {
+      if (done) return
+      done = true
+      closeTimer = setTimeout(() => this.wire.close(), 10_000)
+      try { this.wire.write('DONE\r\n') } catch { /* Socket failure is surfaced by the reader. */ }
+    }
+    const timer = setTimeout(finish, input.durationMs)
+    input.signal.addEventListener('abort', finish, { once: true })
+    if (input.signal.aborted) finish()
+    try {
+      let bytes = 0
+      let changed = false
+      for (;;) {
+        const line = await this.wire.readLine(input.durationMs + 10_000)
+        bytes += line.length
+        if (bytes > MAX_COMMAND_RESPONSE_BYTES || LITERAL_HEADER.test(line)) {
+          throw new ImapError('The mail server sent an invalid IDLE response.', 'protocol')
+        }
+        if (line.startsWith(`${tag} `)) {
+          if (!/^OK\b/i.test(line.slice(tag.length + 1))) {
+            throw new ImapError('The mail server stopped IDLE.', 'protocol')
+          }
+          break
+        }
+        if (/^\*\s+BYE\b/i.test(line)) throw new ImapError('The mail server closed IDLE.', 'protocol')
+        if (/^\*\s+\d+\s+(?:EXISTS|EXPUNGE|FETCH)\b/i.test(line)) {
+          changed = true
+          finish()
+        }
+      }
+      if (changed && !input.signal.aborted) await input.onChange()
+    } finally {
+      clearTimeout(timer)
+      clearTimeout(closeTimer)
+      input.signal.removeEventListener('abort', finish)
+    }
   }
 
   close(): void {
