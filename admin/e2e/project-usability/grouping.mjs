@@ -29,6 +29,7 @@ const dragFrom = async (page, handle, target, { center = false, after = false, a
   await page.locator('[data-kanban-board-viewport][aria-busy="false"]').waitFor()
   await handle.waitFor()
   await handle.scrollIntoViewIfNeeded()
+  await page.waitForFunction(() => document.getAnimations().every((animation) => animation.playState !== 'running'))
   const from = await handle.boundingBox()
   const to = await target.boundingBox()
   assert.ok(from && to, 'drag targets visible')

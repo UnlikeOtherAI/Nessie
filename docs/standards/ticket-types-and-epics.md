@@ -411,7 +411,8 @@ an epic's tickets. Readability is always the caller's callback — the API's
   collision area; releasing promotes that target
   and attaches the source in one transaction. An existing epic header accepts
   children immediately, opening a collapsed group during the preview without
-  moving the epic out of the way. Only the gap above an epic is a root insertion
+  moving the epic out of the way. An expanded group's highlight preserves its
+  height, so dragging past it does not displace the next root ticket. Only the gap above an epic is a root insertion
   slot; child-row edges reorder inside it. Grouping preserves
   each child's stage; dropping into a different column changes its stage.
 - **Atomic write.** `POST /api/tasks/:taskId/group` takes `parentTaskId` and an
