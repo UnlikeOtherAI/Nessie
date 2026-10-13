@@ -8133,6 +8133,7 @@ button.email-attachment-name { min-height: 44px; color: var(--lnk); text-decorat
 
 .comms-compose-email .comms-compose-ai-email,
 .comms-compose-email .admin-compose-send.comms-compose-send {
+  height: 32px;
   padding-inline: 10px;
   font-size: 12px;
 }

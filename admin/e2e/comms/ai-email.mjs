@@ -1,4 +1,5 @@
 import { mkdir } from 'node:fs/promises'
+import { readFileSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
 import { chromium } from 'playwright-core'
@@ -82,4 +83,20 @@ try {
     await context.close()
     process.stdout.write(`${width}px AI Email and direct send passed\n`)
   }
+  for (const locale of ['cs', 'de', 'en-GB', 'en-US', 'es', 'fr', 'it']) {
+    const words = JSON.parse(readFileSync(new URL(`../../src/i18n/locales/${locale}/comms.json`, import.meta.url)))
+    const fixture = createCommsFixtures()
+    const { context, page } = await createCommsPage(browser, fixture, 320, 844)
+    await context.addInitScript((language) => localStorage.setItem('nessie.language', language), locale)
+    await page.goto(`${adminUrl}/comms/conversations/${fixture.ids.conversation}`, { waitUntil: 'domcontentloaded' })
+    const ai = page.getByRole('button', { name: words.composer.aiEmail, exact: true })
+    const direct = page.getByRole('button', { name: words.composer.sendAsIs, exact: true })
+    await ai.waitFor()
+    const aiBox = await ai.boundingBox(), sendBox = await direct.boundingBox()
+    assert(aiBox.x < sendBox.x && Math.abs(aiBox.y - sendBox.y) < 2, `${locale}: email actions do not share a row`)
+    assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${locale}: overflow`)
+    if (locale === 'de') await page.screenshot({ path: join(shots, '320-german-actions.png'), fullPage: true })
+    await context.close()
+  }
+  process.stdout.write('Email action layout passed in all seven locales\n')
 } finally { await browser.close(); await admin.stop() }
