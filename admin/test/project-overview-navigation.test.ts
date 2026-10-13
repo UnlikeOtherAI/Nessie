@@ -187,7 +187,7 @@ test('the navigational palette is scoped with the chrome it borrows', () => {
 
   // In the default theme the navy palette exists only on the chrome, so the
   // page has to be listed with the topbar and the sidebars to reach it.
-  const navigationStart = styles.indexOf(':where([data-theme="nessie"], [data-theme^="custom:"])')
+  const navigationStart = styles.indexOf(':where([data-theme="nessie"], [data-theme="nebula"], [data-theme^="custom:"])')
   assert.notEqual(navigationStart, -1)
   const navigationScope = styles.slice(navigationStart, styles.indexOf(' {', navigationStart))
   assert.match(navigationScope, /\.admin-nav-surface/)

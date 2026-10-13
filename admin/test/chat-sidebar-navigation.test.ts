@@ -115,7 +115,7 @@ test('the Documents tree is the one sidebar menu, standing in the Finder’s own
   const panelRuleStart = styles.indexOf('.knowledge-sidebar-tree-panel {')
   const panelRule = styles.slice(panelRuleStart, styles.indexOf('}', panelRuleStart))
   assert.doesNotMatch(panelRule, /#[0-9a-fA-F]{3,8}/)
-  const navigationStart = styles.indexOf(':where([data-theme="nessie"], [data-theme^="custom:"])')
+  const navigationStart = styles.indexOf(':where([data-theme="nessie"], [data-theme="nebula"], [data-theme^="custom:"])')
   const navigationScope = styles.slice(navigationStart, styles.indexOf(' {', navigationStart))
   assert.match(navigationScope, /\.knowledge-sidebar-tree-panel/)
   assert.match(navigationScope, /\.focus-mode, \.focus-mode \*, \.overlays-focus-mode, \.overlays-focus-mode \*/)
