@@ -61,7 +61,7 @@ Run `pnpm --filter @nessie/admin test:e2e:agent-email-review` headless locally.
 The render-free approval wiring and seven-locale notice regressions run through
 `pnpm exec turbo run test:agent-email --filter=@nessie/admin`.
 Run the local-only retained-data failure rendering regression with
-`pnpm --filter @nessie/admin test:ui test/mail-approval-failed-read.test.tsx`.
+`node scripts/run-tests.mjs ui test/mail-approval-failed-read.test.tsx` from `admin/`.
 The frozen-draft API regression refuses wrong-team or unpinned readers, missing
 or removed files, mismatched approval hashes and changed frozen file hashes.
 An unsuccessful full-draft reread hides retained fields and attachments and
