@@ -65,6 +65,11 @@ changed, so native builds were outside the local verification scope.
 A populated pre-change database upgraded through the additive migrations,
 preserving category bytes, release pointers and instructions without inventing
 check evidence.
+The category-column contract is registered in the deploy-incompatible migration
+manifest. Deployment must drain previous API/worker replicas before migration;
+the existing deploy workflow supplies the deliberate maintenance gap. The
+staging-table cleanup completes within that same window. Immutable migration
+files were retained, rather than rewriting an already applied migration.
 
 Headless Chrome journeys exercise the actual router, shared navigation,
 Documents reader and authenticated shell with isolated API transports. Skills
