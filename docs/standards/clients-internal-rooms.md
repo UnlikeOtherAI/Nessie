@@ -75,3 +75,11 @@ Ordinary admin navigation applies the shared `isProjectOwnedChannelRecord` type 
 App access from an agent bound only to a Clients room can reach the owning team installation; it implies no project installation.
 
 Message indexing and delegated disclosure carry the room’s absent project as absent ownership, retaining all consumed project restrictions. Project-only document reviews and operator calls require a real project before writing work.
+
+Human memory capture also excludes Clients-owned rooms from arbitrary channel
+memory audiences, including organization owners and rooms with stale channel
+membership or legacy project bindings. Agent recall keeps its existing resolved,
+account-bound scope. The API `test:clients-ownership` gate includes the thought
+audience fixture, which evaluates nested selected-team and ordinary-room filters
+and covers sibling public/private rooms, nullable ordinary rooms, and Clients
+capture refusal.
