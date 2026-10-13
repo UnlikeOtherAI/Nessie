@@ -9,6 +9,7 @@ export const MailComposeSchema = z.object({
   bcc: z.array(z.string().trim().min(3).max(320)).max(50).optional(),
   cc: z.array(z.string().trim().min(3).max(320)).max(50).optional(),
   connectionId: z.string().uuid().optional(),
+  folder: z.string().trim().min(1).max(200).optional(),
   inReplyTo: HeaderSchema.optional(),
   inReplyToUid: z.number().int().min(1).max(0xffffffff).optional(),
   source: z.enum(['gmail', 'mailbox']).default('mailbox'),
@@ -16,12 +17,16 @@ export const MailComposeSchema = z.object({
   text: z.string().max(100_000).optional(),
   threadId: z.string().min(1).max(1000).optional(),
   to: z.array(z.string().trim().min(3).max(320)).max(50).optional(),
+  uidValidity: z.number().int().min(1).max(0xffffffff).optional(),
 }).strict().superRefine((input, context) => {
   if (input.accountId && input.connectionId && input.accountId !== input.connectionId) {
     context.addIssue({ code: 'custom', message: 'Choose one matching account reference.' })
   }
-  if (input.source === 'gmail' && (input.connectionId || input.inReplyToUid)) {
+  if (input.source === 'gmail' && (input.connectionId || input.inReplyToUid || input.folder || input.uidValidity)) {
     context.addIssue({ code: 'custom', message: 'Gmail uses accountId and provider thread references.' })
+  }
+  if (input.inReplyToUid && input.folder && input.folder.toUpperCase() !== 'INBOX' && !input.uidValidity) {
+    context.addIssue({ code: 'custom', message: 'A folder-local reply UID needs its current UIDVALIDITY.' })
   }
 })
 

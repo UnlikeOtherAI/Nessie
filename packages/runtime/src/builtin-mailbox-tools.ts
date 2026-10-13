@@ -40,6 +40,8 @@ export const MAILBOX_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
         threadId: { description: 'Provider/UI thread reference for a reply.', type: 'string' },
         inReplyTo: { description: 'RFC Message-ID being replied to.', type: 'string' },
         inReplyToUid: { description: 'Connected IMAP reply UID; Gmail uses threadId instead.', type: 'number' },
+        folder: { description: 'Exact IMAP folder for reply UIDs; defaults to INBOX.', type: 'string' },
+        uidValidity: { description: 'IMAP UIDVALIDITY returned by read/search for this reply.', type: 'number' },
         connectionId: {
           description: 'Which connected mailbox to compose from when more than one is available.',
           type: 'string',
@@ -145,6 +147,8 @@ export const MAILBOX_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
         bcc: { items: { type: 'string' }, type: 'array' },
         cc: { items: { type: 'string' }, type: 'array' },
         connectionId: { type: 'string' },
+        folder: { description: 'Exact IMAP folder for the reply UID; defaults to INBOX.', type: 'string' },
+        uidValidity: { description: 'Current folder UIDVALIDITY; required for non-INBOX UID replies.', type: 'number' },
         inReplyToUid: {
           description:
             'The UID of the message being replied to, so the recipient’s mail '
