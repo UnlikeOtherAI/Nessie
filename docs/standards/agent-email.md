@@ -57,9 +57,13 @@ file is the rule**.
   and they ask too ([disclosure-boundaries.md](disclosure-boundaries.md) →
   "Organisation-wide reads"). The mailbox's own backing room is private and
   remains exempt as the room above must be; the lane is not persisted, so a
-  checkpoint continuation does not inherit it. No agent path reads an
-  email attachment yet (`email_read` renders text bodies; `email_send` takes
-  no attachments); the first to do so stamps its message's conversation scope.
+  checkpoint continuation does not inherit it. `email_send` accepts stored
+  `attachmentIds` (10 files, 25 MiB total). File admission stamps provenance before
+  the send gate; pending exports may be read only by their generating agent in
+  the receipt's team. `email_read` lists admitted message files. Outbound files
+  are frozen with the exact draft and copied through FileService into accounted,
+  email-owned snapshots before the message is queued. Interrupted preparation
+  resumes missing copies without making the email dispatchable early.
   A send is `queued` → conditional `sending` → `sent`, with an
   ambiguous outcome parked at `delivery_unknown` and **never retried** — a retry
   is a duplicate in someone's inbox, and a sweep resolves a claim whose worker
@@ -136,3 +140,5 @@ pinned steward alone can read them, or an unpinned request falls back to a live
 selected-team organisation owner/admin with mailbox access. The binding's
 requester identifies source authority and need not be the reviewer. External
 product drafts remain pinned to the exact personal mailbox principal.
+
+Attachment selection is frozen in the same server-only draft as recipients and body. Approval and replay compare exact IDs, filenames, MIME types and SHA-256 digests; SES checks the durable manifest and the accounted snapshot bytes. The original email source generations and current mailbox grant are checked before preparation and again immediately before sending. Disable or retirement also cancels known-unsubmitted preparation rows, so re-enabling cannot revive them. Snapshot storage interruptions retry the durable job without duplicating copies, proofs, or sends.

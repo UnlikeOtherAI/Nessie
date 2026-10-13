@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import test from 'node:test'
+import { storableComposerAttachments } from '../src/components/features/channels/composer-draft'
+import type { StagedAttachment } from '../src/components/features/channels/useComposerAttachments'
 
 const read = (relativePath: string): string =>
   readFileSync(new URL(`../src/${relativePath}`, import.meta.url), 'utf8')
@@ -102,9 +104,17 @@ test('the channel composer keys its draft per channel and the reply panel per ro
   assert.match(replyPanel, /draftKey: replyComposerDraftKey\(openRootMessageId\)/)
 })
 
-test('only finished uploads reach the stored draft — never file bytes', () => {
+test('only finished file references reach the stored draft — never file bytes', () => {
+  const uploaded: StagedAttachment = { attachmentId: 'stored-upload', clientId: 'upload', filename: 'report.pdf',
+    sizeBytes: 4, pct: 100, status: 'done' }
+  const provider: StagedAttachment = { clientId: 'provider', filename: 'existing.pdf', sizeBytes: 4,
+    pct: 100, status: 'done', emailFileFingerprint: 'a'.repeat(64) }
+  const unreferenced: StagedAttachment = { clientId: 'unreferenced', filename: 'missing.pdf', sizeBytes: 4,
+    pct: 100, status: 'done' }
+  assert.deepEqual(storableComposerAttachments([
+    { ...uploaded, status: 'uploading' }, { ...uploaded, status: 'error' }, unreferenced, uploaded, provider,
+  ]), [uploaded, provider])
   const source = read('components/features/channels/composer-draft.ts')
-  assert.match(source, /entry\.status === 'done' && Boolean\(entry\.attachmentId\)/)
   assert.doesNotMatch(source, /\bFile\b/)
   assert.doesNotMatch(source, /dataBase64|ArrayBuffer|Blob/)
 })

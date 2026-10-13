@@ -49,6 +49,7 @@ export const makePrisma = (fake: Fake = {}): PrismaClient =>
       lastMessageAt: new Date('2026-09-29T09:00:00.000Z'), createdAt: new Date('2026-09-29T09:00:00.000Z'),
       messageCount: 1, sourceMessageId: id, sourceVersion: 0, sourceText: mail.text,
     })),
+    attachment: { findMany: async () => [] },
     agentMailbox: {
       findFirst: async () =>
         fake.mailbox === false

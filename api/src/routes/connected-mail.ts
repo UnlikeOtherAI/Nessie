@@ -26,11 +26,12 @@ import {
 } from '@nessie/team-admin'
 import type { FastifyInstance, FastifyRequest } from 'fastify'
 import { z } from 'zod'
-import { fileContentDisposition } from '@nessie/runtime'
+import { EmailAttachmentError, fileContentDisposition } from '@nessie/runtime'
 
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { isOriginAllowed } from '../lib/server-origin-policy.js'
 import { emitAuditEvent } from '../services/audit.js'
+import { loadMailSendFiles } from '../services/mail-send-files.js'
 import type { RouteDeps } from './types.js'
 
 const AccountParamsSchema = z.object({
@@ -116,6 +117,10 @@ export const registerConnectedMailRoutes = (app: FastifyInstance, deps: RouteDep
     }
   }
   const fail = (reply: Parameters<typeof sendApiError>[0], error: unknown) => {
+    if (error instanceof EmailAttachmentError) {
+      sendApiError(reply, 400, error.code, 'Email attachments are unavailable or too large')
+      return reply
+    }
     if (error instanceof ConnectedMailError) {
       sendApiError(
         reply, connectedMailStatus(error), error.code, 'Mail account is unavailable', undefined,
@@ -246,6 +251,8 @@ export const registerConnectedMailRoutes = (app: FastifyInstance, deps: RouteDep
       const action = await composeDraftForUser(prisma, {
         connectionId: params.accountId,
         message: {
+          attachments: (await loadMailSendFiles(deps, resolved.context, body.attachmentIds))
+            .map((file) => ({ filename: file.filename, mimeType: file.mime, content: file.bytes })),
           bcc: body.bcc,
           body: body.body,
           cc: body.cc,
@@ -283,7 +290,10 @@ export const registerConnectedMailRoutes = (app: FastifyInstance, deps: RouteDep
       const action = await updateDraftForUser(prisma, {
         connectionId: params.accountId,
         draftActionId: params.draftId,
+        retainedAttachmentFingerprints: body.retainedAttachmentFingerprints,
         message: {
+          attachments: (await loadMailSendFiles(deps, resolved.context, body.attachmentIds))
+            .map((file) => ({ filename: file.filename, mimeType: file.mime, content: file.bytes })),
           bcc: body.bcc,
           body: body.body,
           cc: body.cc,
@@ -338,6 +348,8 @@ export const registerConnectedMailRoutes = (app: FastifyInstance, deps: RouteDep
       if (!body) return reply
       const result = await sendConnectedMailboxMail(
         prisma, resolved.mailActor, params.accountId, body, serviceDeps,
+        undefined, (await loadMailSendFiles(deps, resolved.context, body.attachmentIds))
+          .map((file) => ({ filename: file.filename, contentType: file.mime, content: file.bytes })),
       )
       if (result.status === 'sent') await emitAuditEvent(prisma, {
         action: 'email.sent', actorContext: resolved.context, outcome: 'success',

@@ -1,6 +1,6 @@
-import { gmailMimeParts } from './mime-parts.js'
+import { attachmentFingerprint, captureDraftAttachments, draftMimeParts } from './draft-attachments.js'
 import { requestJson, GMAIL_API_BASE, type FetchLike } from '../http.js'
-import { buildRawMessage, type OutboundMessage } from './mime-build.js'
+import { buildRawMessage, type OutboundAttachment, type OutboundMessage } from './mime-build.js'
 import {
   decodeGmailBody,
   GmailReadLimitError,
@@ -145,7 +145,9 @@ export type GmailDraftContent = {
   unsupportedReason: 'attachments' | 'non_plain_content' | null
   inReplyTo?: string
   references: string[]
-  attachments: { filename: string; mimeType: string; sizeBytes: number }[]
+  attachments: { filename: string; mimeType: string; sizeBytes: number; fingerprint?: string }[]
+  /** Internal send snapshot. API presenters never serialize these bytes. */
+  attachmentContents?: OutboundAttachment[]
 }
 
 const headerValue = (
@@ -192,7 +194,7 @@ const collectBodyAndAttachments = (
     hasUnsupportedContent: boolean
   },
 ): void => {
-  for (const part of gmailMimeParts(root)) {
+  for (const part of draftMimeParts(root)) {
     const filename = typeof part.filename === 'string' ? part.filename : ''
     const mimeType = typeof part.mimeType === 'string' ? part.mimeType : ''
     if (filename.length > 0) {
@@ -250,6 +252,7 @@ export const getGmailDraft = async (
   collectBodyAndAttachments(payload, collected)
   const inReplyTo = splitMessageIds(headerValue(headers, 'In-Reply-To'), true)
   const references = splitMessageIds(headerValue(headers, 'References'))
+  const attachmentContents = await captureDraftAttachments(fetchImpl, accessToken, draft.message.id, draft.id, payload)
 
   return {
     id: draft.id,
@@ -263,13 +266,13 @@ export const getGmailDraft = async (
     subject: headerValue(headers, 'Subject'),
     body: collected.body,
     hasPlainTextBody: collected.hasPlainTextBody,
-    editable: collected.attachments.length === 0 && collected.hasPlainTextBody && !collected.hasUnsupportedContent,
-    unsupportedReason: collected.attachments.length > 0
-      ? 'attachments'
-      : collected.hasPlainTextBody && !collected.hasUnsupportedContent ? null : 'non_plain_content',
+    editable: collected.hasPlainTextBody && !collected.hasUnsupportedContent,
+    unsupportedReason: collected.hasPlainTextBody && !collected.hasUnsupportedContent ? null : 'non_plain_content',
     ...(inReplyTo[0] ? { inReplyTo: inReplyTo[0] } : {}),
     references,
-    attachments: collected.attachments,
+    attachments: attachmentContents.map((file) => ({ filename: file.filename, mimeType: file.mimeType,
+      sizeBytes: file.content.length, fingerprint: attachmentFingerprint(file) })),
+    attachmentContents,
   }
 }
 

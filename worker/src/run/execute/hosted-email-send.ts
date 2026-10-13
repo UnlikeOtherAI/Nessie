@@ -1,3 +1,6 @@
+import { loadRunEmailAttachments } from '../pa-tools/email-attachments.js'
+import { outboundFileManifest } from '../../control/agent-email/outbound-attachments.js'
+import type { FileService } from '@nessie/runtime'
 import { liveApproverOrNull } from './approver.js'
 import { lockExternalEmailSources, prepareFrozenEmailAuthority } from '../../control/agent-email/external-reply.js'
 import type { PrismaClient } from '@prisma/client'
@@ -27,7 +30,7 @@ export const isHostedEmailSendCapability =
 /** A private runtime capability, never a model-authored argument or a new mailbox authority. */
 export const resolveHostedEmailSend = async (prisma: PrismaClient, context: RunContext,
   actor: AuthorizedActionContext, requested: Record<string, unknown>, toolCallId: string,
-  messageId?: string): Promise<HostedEmailSendCapability> => {
+  messageId?: string, files?: FileService): Promise<HostedEmailSendCapability> => {
   const originalArgs = RequestedHostedEmailArgsSchema.parse(requested)
   const userId = actor.actionContext.effectiveUserId
     ?? (actor.actor.actorType === 'user' ? actor.actor.actorId : null)
@@ -69,15 +72,20 @@ export const resolveHostedEmailSend = async (prisma: PrismaClient, context: RunC
   const replyMessageId = reference.success ? reference.data.emailInbound.messageId : undefined
   const recipients = await resolveOutboundRecipients({ prisma, runContext: context }, mailbox,
     originalArgs, replyMessageId)
+  const attachments = await loadRunEmailAttachments({ prisma, channel: context.channel,
+    actorContext: actor, consumedSources: context.consumedSources }, originalArgs.attachmentIds, files)
   if (recipients.source) recordEmailSourceReceipt(context.consumedSources, recipients.source)
   const sources = (context.consumedSources.admittedVersions?.() ?? []).filter((entry) => entry.kind === 'email_message')
     .map(({ id, version, hash }) => ({ id, version, hash }))
   return capability({ sendKey: `${context.run.id}:${toolCallId}`, args: FrozenHostedEmailArgsSchema.parse({
     to: recipients.to, cc: recipients.cc, bcc: recipients.bcc, subject: recipients.subject, text: originalArgs.text,
+    ...(originalArgs.attachmentIds ? { attachmentIds: originalArgs.attachmentIds } : {}),
     frozenEmailSend: { version: 1, scope: 'agent_send', originalArgs, mailboxId: mailbox.id,
       conversationId: recipients.conversationId, principalUserId: userId,
       sourceMessageId: replyMessageId ?? recipients.source?.id ?? null,
-        requireAdmission: Boolean(replyMessageId), sources },
+        requireAdmission: Boolean(replyMessageId), sources,
+        ...(attachments.length ? { attachments: outboundFileManifest(attachments).map(
+          ({ snapshotId: _snapshotId, ...entry }) => entry) } : {}) },
   }) })
 }
 
