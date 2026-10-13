@@ -95,6 +95,7 @@ try {
         .screenshot({ path: resolve(directory, `${locale}-${width}-provider.png`) })
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth))
       const serviceFailure = page.locator('[data-message-id="provider_connection_unavailable"]')
+      assert.ok((await serviceFailure.getByTestId('run-restart').boundingBox()).height >= 44)
       await serviceFailure.screenshot({ path: resolve(directory, `${locale}-${width}-service-recovery.png`) })
       await serviceFailure.getByTestId('run-restart').click()
       await page.getByText(catalog.run.restartedTitle, { exact: true }).waitFor()
