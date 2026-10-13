@@ -584,6 +584,11 @@ customer `--success-text`, partner `--thinking`, and former/other `--tx3`.
 Saved stage icon and hexadecimal colour choices override these defaults;
 `LifecycleStageMark` shares them across the sidebar, editor and Inbox pills.
 
+Ticket priorities share `TicketPriorityGlyph`: Low, Medium, High and Urgent
+show two, three, four and five ascending bars in the existing priority colours.
+Optional board and column emoji controls share `EmojiField` and the framework
+Popover with the existing emoji picker.
+
 ### One control system
 
 The last block of `admin/src/styles.css` ("One control system") is the single

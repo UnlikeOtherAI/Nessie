@@ -146,7 +146,8 @@ export const createCrmRecordService = (deps: {
     if (result.state === 'done') {
       const existingMapping = readProfileMapping(authority)
       if (input.canonicalField && input.canonicalObject && (
-        input.canonicalField.options.some((option) => option.icon || option.color) || existingMapping?.optionStyles?.length
+        input.canonicalField.options.some((option) => option.icon || option.color)
+        || existingMapping?.optionStyles?.length
       )) {
         const object = input.canonicalObject
         const mapping = existingMapping ?? { version: 1 as const, objects: {}, relations: {}, presentations: [] }
