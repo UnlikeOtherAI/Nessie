@@ -1,5 +1,10 @@
 # Hosted email processing
 
+Inbox summaries and `email_list` share the folder-filtered conversation query.
+Subjects, correspondents, counts and ordering never come from a mixed-folder
+conversation's unfiltered aggregate. Agent listings stamp the exact message
+generation used for each summary so moving it to Spam revokes retained context.
+
 The product contract is [emails.md](../emails.md). The owning view is the existing
 agent mailbox; its folder and search routes use the same live mailbox predicate
 as list/detail. Search returns canonical conversation links scoped to one exact
