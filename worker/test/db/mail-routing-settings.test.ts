@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { randomUUID } from 'node:crypto'
 import { Prisma, PrismaClient } from '@prisma/client'
-import { mailAutomationSettings } from '@nessie/team-admin'
+import { mailAutomationSettings, mailSyncSettings } from '@nessie/team-admin'
 import { AuthorizedActionContextSchema, TriggerEventDispatchJobPayloadSchema } from '@nessie/schemas'
 import { dispatchMailboxArrival } from '../../src/control/mailbox-arrivals.js'
 import { dispatchEventTriggers } from '../../src/control/trigger-events.js'
@@ -111,6 +111,36 @@ databaseTest('shared incoming actions wake their granted agent once and recheck 
   assert.equal(JSON.parse(reread!.output).defaultAction, pa.id)
   assert.equal(JSON.parse(reread!.output).settingsUrl, `/settings/accounts/comms:${native.id}`)
 
+  const sync = (target: Record<string, unknown>, minutes?: number | null, callContext = context) =>
+    dispatchMailTool('email_account_sync_settings', { ...target,
+      ...(minutes !== undefined ? { pollIntervalMinutes: minutes } : {}) }, callContext, 'recovery cadence')
+  assert.equal(JSON.parse((await sync(ref))!.output).effectivePollIntervalMinutes, 10)
+  assert.equal(JSON.parse((await sync(ref, 1))!.output).pollIntervalMinutes, 1)
+  assert.equal(JSON.parse((await sync(ref))!.output).effectivePollIntervalMinutes, 1)
+  assert.equal(JSON.parse((await sync(ref, null))!.output).effectivePollIntervalMinutes, 10)
+  const beforeSync = await prisma.mailboxConnection.findUniqueOrThrow({ where: { id: mailbox.id } })
+  const sharedRef = { accountId: mailbox.id, accountKind: 'mailbox' }
+  const sharedSync = await sync(sharedRef, 1)
+  assert.equal(sharedSync?.success, true, sharedSync?.output)
+  assert.equal(JSON.parse(sharedSync!.output).settingsUrl, `/admin/email-addresses/mailbox:${mailbox.id}`)
+  const afterSync = await prisma.mailboxConnection.findUniqueOrThrow({ where: { id: mailbox.id } })
+  assert.deepEqual({ ...afterSync, pollIntervalMinutes: beforeSync.pollIntervalMinutes,
+    updatedAt: beforeSync.updatedAt }, beforeSync, 'cadence must not change policy, cursor, endpoints or ownership')
+  assert.equal(await prisma.auditLog.count({ where: { organizationId: org.id,
+    resourceId: mailbox.id, action: 'mail.sync.settings.updated' } }), 1)
+  await prisma.organizationMember.update({ where: { organizationId_userId: {
+    organizationId: org.id, userId: user.id } }, data: { role: 'member' } })
+  const readable = await sync(sharedRef)
+  assert.equal(readable?.success, true, readable?.output)
+  assert.equal(JSON.parse(readable!.output).canManage, false)
+  assert.equal((await sync(sharedRef, 2))?.success, false, 'shared reader cannot configure cadence')
+  assert.equal((await sync(ref, 2))?.success, true, 'current private provider owner can configure cadence')
+  assert.equal(await mailSyncSettings(prisma, { organizationId: org.id, teamId: team.id,
+    userId: user.id, isManager: true }, { id: mailbox.id, kind: 'mailbox' }, { pollIntervalMinutes: 2 }, actor),
+  'forbidden', 'a stale manager projection must not grant the shared writer')
+  await prisma.organizationMember.update({ where: { organizationId_userId: {
+    organizationId: org.id, userId: user.id } }, data: { role: 'admin' } })
+
   const endpoint = await prisma.commsEndpoint.create({ data: { organizationId: org.id, teamId: team.id,
     mailboxConnectionId: mailbox.id, externalAccountId: mailbox.id, provider: 'email', address: mailbox.address,
     label: 'Support', status: 'active', monitorUserId: user.id,
@@ -127,6 +157,10 @@ databaseTest('shared incoming actions wake their granted agent once and recheck 
     { ...context, actorContext: AuthorizedActionContextSchema.parse({ ...actor,
       tenant: { ...actor.tenant, teamId: otherTeam.id } }) }, '{}')
   assert.equal(foreign?.success, false, 'an organisation admin cannot use another selected team’s mailbox')
+  assert.equal((await sync(sharedRef, 2, { ...context, actorContext: AuthorizedActionContextSchema.parse({ ...actor,
+    tenant: { ...actor.tenant, teamId: otherTeam.id } }) }))?.success, false,
+  'an organisation admin cannot configure another selected team’s recovery cadence')
+
   await prisma.commsEndpointGrant.delete({ where: { endpointId_userId: {
     endpointId: endpoint.id, userId: user.id } } })
   const revoked = await dispatchMailTool('email_account_clients_access', { ...helperRef, allowed: false }, context, '{}')

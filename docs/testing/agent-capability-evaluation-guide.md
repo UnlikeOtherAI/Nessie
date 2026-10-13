@@ -226,6 +226,12 @@ natural follow-up and manual configuration evidence.
 - [ ] An assistant can read and save the same folder policy with
   `email_account_actions_read` and `email_account_actions_set`, preserving
   unrelated folder choices and existing permission/approval boundaries.
+- [ ] A live PA or Designer can inspect, set and reset recovery cadence through
+  `email_account_sync_settings`; saved and effective intervals agree with the
+  same account UI, without changing credentials, cursors or incoming policy.
+- [ ] New mail controls use fresh selected-team UOA authority; revoked roles
+  fail closed, and unattended PA/Designer turns cannot change actions, helper
+  access or recovery cadence.
 - [ ] A decision-capture agent reads the colleague thread, amends the existing
   canonical project document, and incorporates a later correction without
   inventing approvals or creating a duplicate document.
@@ -241,6 +247,8 @@ natural follow-up and manual configuration evidence.
   creation, failure/retry and read-only controls work where the person stands.
 - [ ] After verified success, remove disposable agents, project and watches and
   restore test mailbox settings; retain evidence outside removed worktrees.
+  Verify `project_delete` can perform the same authorized cleanup through PA or
+  Designer, while unattended runs and protected structural projects are refused.
 
 Routing and authority: [connected mailboxes](../standards/connected-mailboxes.md).
 Requested live run: [13 October 2026](email-journeys-20261013.md).

@@ -959,7 +959,9 @@ with exported `DATABASE_URL` and the CI test encryption ring; see
 
 Incoming mailbox actions share the account-detail UI and callable
 `email_account_actions_read` / `email_account_actions_set` tools for the PA and
-Agent Designer. `email_account_clients_access` adds only Clients helper access
+Agent Designer. `email_account_sync_settings` mirrors recovery cadence read/set/reset;
+mutating mail controls require a live requester and fresh UOA authority.
+`email_account_clients_access` adds only Clients helper access
 for enrolled support mailboxes while preserving the responder. Whole mailbox
 defaults to No action and cannot inherit; Sent folders default to No action but
 accept explicit choices. See

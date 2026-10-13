@@ -4,13 +4,13 @@ import {
   listCommsEndpointAgents, setCommsEndpointAgentAccess,
 } from '@nessie/team-admin'
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from '../tool-types.js'
-import { resolveActingMember } from './access.js'
+import { resolveLiveActingMember } from './access.js'
 
 /** Only the existing Helps when asked role; responder decisions stay on the canonical Clients surface. */
 export const runEmailAccountClientsAccessTool = async (
   context: BuiltinToolRuntimeContext, args: Record<string, unknown>,
 ): Promise<ToolExecutionResult> => {
-  const member = await resolveActingMember(context)
+  const member = await resolveLiveActingMember(context)
   const accountId = String(args.accountId)
   if (!isAdminRole(member.role)) throw new Error('Only an account manager can configure Clients helper access.')
   const mailbox = await context.prisma.mailboxConnection.findFirst({ where: {
