@@ -228,7 +228,9 @@ drains into a run of its own, with a budget of its own.
   exchange. Both thinking reads return the receipt; the dialog then says
   "Sent to the chat", including after a reload. The immutable receipt migration
   recovers earlier matching sends. The receipt remains even if the message
-  is deleted. In a room
+  is deleted. A same-key replay also records a missing receipt from a send
+  an older API writer accepted after the backfill, without posting again;
+  replaying another author's key never records it. In a room
   anyone else can open, the footer says the thought process is theirs to read
   too. The record stays readable after the run, from what it posted: the
   reply and any stop, pause or failure notice record the run
