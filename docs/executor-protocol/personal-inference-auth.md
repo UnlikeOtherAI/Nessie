@@ -179,3 +179,15 @@ The cloud policy reader checks the factual OpenAI provider slug/hosting region
 and the selected executor/model pair separately at listing, preparation and Save.
 A new additive capacity migration admits factual ChatGPT context windows without
 widening ordinary Ollama or owner-configured endpoint limits.
+
+
+Only the structurally identified Personal Assistant and `agent-designer` global
+or tenant builtin definitions have the private-overlay exception. Other shared
+builtin definitions remain unavailable for personal ChatGPT. Global lookup is
+permitted only for those exact definitions; the prepared binding and private
+grant still belong to the selected organisation/team and owner.
+Listing, preparation and Save compare the entire observed source against the
+host's current attached resource. A recent old inventory cannot restore a
+withdrawn account generation or consent revision. The agent and worker effort
+contracts preserve `max`; the source backend must still validate the exact
+live model's supported reasoning effort.
