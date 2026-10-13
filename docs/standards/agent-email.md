@@ -100,3 +100,23 @@ interface — is deliberately not built.
 
 Hosted mail extraction, consent renewal, folder fences and rolling retention
 follow [the processing contract](agent-email-processing.md).
+
+## Frozen sends and external agents
+
+The server freezes exact recipients, subject, body, mailbox, conversation and
+clean source versions before reviewing `email_send`. Public model arguments
+cannot construct that binding. Approved continuations must present the original
+arguments and exact proof; the send row, proof consumption and idempotent send
+job commit together. `sendContext` stores only source/capability references.
+
+Admitted external-agent mail uses the existing exact personal MCP connection
+and bounded untrusted email context. The product returns a proposed reply.
+Nessie parks a frozen `email_send` draft for its personal owner's review; Jev
+admission never authorizes disclosure of private product data. Approval resumes
+that exact send without redispatching remote chat or entering Nessie inference.
+Setup, authentication and failure notices remain in the operations conversation.
+
+Source versions, Spam, admission and current selected-team/mailbox authority
+are fenced at drafting, queueing and before SES. Opaque UOA reads are prepared
+before row locks; consuming them rechecks local revocation without HTTP under
+locks. Temporary identity-service unavailability remains retryable.
