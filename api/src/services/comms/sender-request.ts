@@ -37,7 +37,8 @@ export const requestCommsSenderReply = async (
   }
   if (previous && stored.success) {
     // Recover an already committed instruction even if the responder or selected email changed afterwards.
-    const thread = await prisma.thread.findUniqueOrThrow({ where: { id: previous.threadId }, include: { channel: true } })
+    const thread = await prisma.thread.findUniqueOrThrow({ where: { id: previous.threadId },
+      include: { channel: true } })
     return { result: { kind: 'replayed' as const }, thread, threadId: previous.threadId, messageId: previous.id }
   }
   const rows = await prisma.commsMessage.findMany({ where: {
