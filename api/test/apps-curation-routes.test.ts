@@ -98,6 +98,30 @@ dbTest('app curation uses live platform authority, immutable candidates and exac
     assert.equal(refreshed.classification, 'public_unverified', 'changed schema cannot reuse endorsement')
     assert.equal(refreshed.reviewCurrent, false)
 
+    // Same configuration, but public discovery fails: old complete metadata must not feed a new candidate.
+    assert.equal(appContentSnapshot(row).dependenciesComplete, true)
+    const failedCapture = await request({ ...refreshed.fields, revision: row.curationRevision,
+      shortDescription: 'Retained edits after unavailable discovery', classification: 'checked' }, '/check')
+    assert.equal(failedCapture.statusCode, 200, failedCapture.body)
+    const failedCandidate = failedCapture.json().data.candidate
+    reviewIds.push(failedCandidate.review.id)
+    row = await created()
+    assert.equal(row.contentCapabilitySnapshot, null, 'failed refresh removes the old complete capture')
+    assert.equal(row.activeContentReviewId, null)
+    assert.equal(row.endorsedDigest, null)
+    assert.equal(row.shortDescription, 'New description', 'failed checks preserve live text')
+    assert.equal(failedCandidate.fields.shortDescription, 'Retained edits after unavailable discovery')
+    const failedReview = await prisma.catalogContentReview.findUniqueOrThrow({
+      where: { id: failedCandidate.review.id } })
+    const failedSnapshot = failedReview.snapshot as {
+      dependenciesComplete: boolean; metadata: { capabilities: unknown } }
+    assert.equal(failedSnapshot.dependenciesComplete, false)
+    assert.deepEqual(failedSnapshot.metadata.capabilities, {}, 'new evidence never includes the stale advertisement')
+    await prisma.catalogContentReview.update({ where: { id: failedReview.id }, data: { state: 'clean' } })
+    assert.equal((await app.inject({ url: base })).json().data.candidate.canApply, false)
+    assert.equal((await request({ revision: failedCandidate.revision }, `/${failedCandidate.id}/apply`)).statusCode, 409,
+      'even a forged clean state cannot apply a candidate whose discovery was unavailable')
+
     // An authenticated app has no public complete metadata capture. A forged clean result still cannot apply it.
     row = await prisma.mcpCatalogEntry.update({ where: { id: appId }, data: {
       authMethod: 'bearer', authConfig: { token: 'synthetic-credential-never-review' }, contentCapabilitySnapshot: Prisma.DbNull,

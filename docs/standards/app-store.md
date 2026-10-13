@@ -59,6 +59,9 @@ file is the rule**.
   curation revision. Reviewed resource-template metadata is refreshed with
   bounded pagination, including changes that leave capability counts unchanged.
   Account metadata may revoke evidence but never replace global review content.
+  A failed explicit public discovery clears the old complete advertisement and
+  check/endorsement evidence before creating the saved candidate; retained
+  edits cannot be checked or applied against stale advertised content.
   The UI and focused gates are described in
   [app curation verification](../testing/app-curation.md).
 - **App Store connect orchestrates the existing OAuth/instance machinery; it is

@@ -92,7 +92,8 @@ export const saveAppCuration = async (
   await requireOperator(prisma, actor)
   const before = await loadApp(prisma, id)
   requireRevision(before, input.revision)
-  const captured = check || input.classification === 'checked'
+  const requestedCheck = check || input.classification === 'checked'
+  const captured = requestedCheck
     ? await capturePublicAppContent(prisma, actor, before) : null
   return prisma.$transaction(async (tx) => {
     await lockApp(tx, id)
@@ -102,8 +103,10 @@ export const saveAppCuration = async (
     // Discovery happened outside the transaction; refuse applying its evidence after concurrent configuration edits.
     if (captured && !sameCapturedContent(appContentSnapshot(before).metadata.configuration,
       appContentSnapshot(row).metadata.configuration)) throw new AppCurationError(409, 'App configuration changed. Reload it.')
-    if (captured) row = await tx.mcpCatalogEntry.update({ where: { id }, data: {
-      contentCapabilitySnapshot: captured as Prisma.InputJsonValue,
+    // A failed explicit refresh must never check new edits against an older complete advertisement.
+    if (requestedCheck) row = await tx.mcpCatalogEntry.update({ where: { id }, data: {
+      contentCapabilitySnapshot: captured ? captured as Prisma.InputJsonValue : Prisma.DbNull,
+      ...(!captured ? { activeContentReviewId: null, endorsedDigest: null } : {}),
     } })
     const fields = AppCurationFieldsSchema.strip().parse(input)
     const snapshot = appContentSnapshot(row, fields)
@@ -111,7 +114,7 @@ export const saveAppCuration = async (
       throw new AppCurationError(400, 'Remove credential contents before saving these changes.')
     }
     const digest = catalogContentDigest(snapshot)
-    const review = check || input.classification === 'checked'
+    const review = requestedCheck
       ? await requestCatalogContentReview(tx, actor, { subjectId: id, snapshot }) : null
     await tx.mcpAppCurationRevision.updateMany({ where: { appId: id, state: 'draft' }, data: { state: 'superseded' } })
     const candidate = await tx.mcpAppCurationRevision.create({ data: {
