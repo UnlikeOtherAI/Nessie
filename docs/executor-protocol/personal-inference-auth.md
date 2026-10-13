@@ -362,3 +362,13 @@ ancestors outside the protected subtree may be traversable, including a general
 owned by the user or root and not writable by another user. These checks run before
 and after directory creation, and before mutation/barrier operations even when the
 leaf already exists. The adapter never chmods a person's general state directory.
+
+
+New Linux credential/runtime registrations retain the kernel boot ID as well as
+PID/start jiffies. A different, independently read boot positively clears the old
+credential process generation even when the new boot repeats its numeric PID and
+start tick. An unreadable boot keeps protection. Historical registrations lacking
+a boot ID retain the previous conservative PID/start interpretation; no format
+change declares a legacy physical coordinator alive or dead. Production profile
+composition must require boot-born native proof; earlier inactive primitives did
+not enable authentication and are not a migration authority for credentials.
