@@ -59,7 +59,7 @@ test('cloud capacities are separate from local weight bounds and need explicit s
     remoteHost: null, remoteModel: null, reportedAt: '2026-10-13T12:00:00.000Z',
   }
   assert.equal(ObservedLocalModelSchema.safeParse(model).success, false)
-  const cloud = { ...model, inferenceSource: {
+  const cloud = { ...model, providerModelId: 'gpt-6.1-sol', inferenceSource: {
     kind: 'chatgpt', processing: 'openai_cloud', billingSource: 'personal_plan',
     profileId: '00000000-0000-4000-8000-000000000001', accountGeneration: 3, consentRevision: 2,
   } }

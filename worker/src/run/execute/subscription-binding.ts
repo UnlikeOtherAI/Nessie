@@ -1,8 +1,10 @@
 import {
   assertAgentModelFunding,
+  assertServerSubscriptionProvider,
   type AgentFundingPin,
   ModelSubscriptionError,
   SUBSCRIPTION_ERROR_CODES,
+  SUBSCRIPTION_PROVIDER_PREFIX,
   loadSpendableSubscription,
   looksLikeSubscriptionProviderColumn,
   parseSubscriptionProviderColumn,
@@ -80,6 +82,14 @@ export const resolveRunSubscriptionBinding = async (
     ? { kind: 'unavailable', reason: 'This run’s personal model assignment was replaced or revoked' }
     : { kind: 'ledger' }
   const subscriptionId = context.agent.modelSubscriptionId ?? null
+  // Retired selections intentionally have no spendable adapter. Resolve their
+  // repair action before the active-adapter parser classifies them as unknown,
+  // including when a legacy grant/pointer was already removed.
+  try { assertServerSubscriptionProvider(provider!.trim().slice(SUBSCRIPTION_PROVIDER_PREFIX.length)) }
+  catch (error) {
+    if (!(error instanceof ModelSubscriptionError)) throw error
+    return { kind: 'unavailable', reason: error.message.replace(/\.$/, ''), remedy: 'computer' }
+  }
   const providerKey = parseSubscriptionProviderColumn(provider)
   if (!grant || !subscriptionId || !providerKey) return {
     kind: 'unavailable', reason: 'This agent’s personal model assignment is no longer available',
