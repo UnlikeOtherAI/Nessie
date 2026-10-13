@@ -34,9 +34,9 @@ databaseTest('only unreplied is a positive filter before sender grouping and pre
         latestMessageAt: new Date(at.getTime() + (index + 1) * 60_000),
         oldestNeedsReplyAt: unanswered ? at : null,
       } })
+      const senderContact = index === 0 ? contact : await prisma.commsContact.create({ data: { organizationId, teamId } })
       const sender = index === 0 ? identity : await prisma.commsContactIdentity.create({ data: {
-        organizationId, teamId, provider: 'email', senderKey: `filter-${index}@example.test`,
-        contact: { create: { organizationId, teamId } },
+        organizationId, teamId, contactId: senderContact.id, provider: 'email', senderKey: `filter-${index}@example.test`,
         firstSeenAt: at, lastSeenAt: at,
       } })
       await prisma.commsStream.create({ data: { endpointId, identityId: sender.id,
