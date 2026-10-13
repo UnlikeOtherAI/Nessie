@@ -4,7 +4,7 @@ import { smsEvaluationIssues } from '../src/sms-evaluation-issues.js'
 
 test('document name failures stay on the identity requirement, not the saved representative inputs', () => {
   assert.deepEqual(smsEvaluationIssues([
-    { object_type: 'business', passed: true, invalid: [] },
+    { object_type: 'business', passed: true, error_code: null, invalid: [] },
     { object_type: 'government_issued_document', requirement_name: 'name_of_auth_rep_info', passed: false,
       error_code: 22216, failure_reason: 'Add the identity document.', invalid: [
         { object_field: 'first_name', failure_reason: 'The document first name must match the business information.' },
