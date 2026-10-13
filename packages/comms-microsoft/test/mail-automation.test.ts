@@ -14,11 +14,13 @@ test('Graph current folder IDs exclude localized Junk mail and moved or missing 
       json: async () => junk ? { id: 'localized-junk-id' } : { id: 'message', parentFolderId: parent },
       text: async () => '' }
   } })
-  assert.equal(await client.isMailAutomationEligible('synthetic-token', 'message'), true)
+  assert.deepEqual(await client.readMailAutomationPlacement('synthetic-token', 'message'),
+    { folderIds: ['inbox-id'], automationExcluded: false })
   parent = 'localized-junk-id'
-  assert.equal(await client.isMailAutomationEligible('synthetic-token', 'message'), false)
+  assert.deepEqual(await client.readMailAutomationPlacement('synthetic-token', 'message'),
+    { folderIds: ['localized-junk-id'], automationExcluded: true })
   status = 404
-  assert.equal(await client.isMailAutomationEligible('synthetic-token', 'message'), false)
+  assert.equal(await client.readMailAutomationPlacement('synthetic-token', 'message'), null)
 })
 
 test('legacy Graph delta folders never announce Junk as an unattended arrival', async () => {
@@ -35,4 +37,5 @@ test('legacy Graph delta folders never announce Junk as an unattended arrival', 
       folders: [{ id: 'junk-id', deltaLink: 'https://graph.microsoft.com/v1.0/me/messages/delta?token=old' }] }) })
   assert.equal(result.events.length, 1)
   assert.equal(result.events[0]!.automationExcluded, true)
+  assert.deepEqual(result.events[0]!.mailFolderIds, ['junk-id'])
 })

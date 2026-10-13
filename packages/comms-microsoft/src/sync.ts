@@ -112,6 +112,7 @@ const eventsFromPage = (
       : []
   }
   return [{ ...normalizeMicrosoftMessage(tenantId, message),
+    mailFolderIds: [message.parentFolderId ?? currentFolderId],
     automationExcluded: (message.parentFolderId ?? currentFolderId) === junkFolderId }]
 })
 

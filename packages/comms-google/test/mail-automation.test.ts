@@ -12,11 +12,13 @@ test('current Gmail placement excludes Spam, Trash and missing mail using no bod
     return { ok: status === 200, status, json: async () => ({ id: 'message', labelIds: labels }),
       text: async () => '' }
   } })
-  assert.equal(await client.isMailAutomationEligible('synthetic-token', 'message'), true)
+  assert.deepEqual(await client.readMailAutomationPlacement('synthetic-token', 'message'),
+    { folderIds: ['INBOX'], automationExcluded: false })
   for (const placement of [['SPAM'], ['INBOX', 'SPAM'], ['TRASH']]) {
     labels = placement
-    assert.equal(await client.isMailAutomationEligible('synthetic-token', 'message'), false)
+    assert.deepEqual(await client.readMailAutomationPlacement('synthetic-token', 'message'),
+      { folderIds: placement, automationExcluded: true })
   }
   status = 404
-  assert.equal(await client.isMailAutomationEligible('synthetic-token', 'message'), false)
+  assert.equal(await client.readMailAutomationPlacement('synthetic-token', 'message'), null)
 })

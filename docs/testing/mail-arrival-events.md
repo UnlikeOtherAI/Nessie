@@ -7,10 +7,14 @@ and selected-team managers can edit it. No new agent access is implied.
 
 Unattended automation excludes Gmail's SPAM/TRASH labels and Graph's Junk folder
 ID, resolved through its well-known `junkemail` endpoint rather than a localized
-folder name. The transient placement flag never copies content into receipts.
+folder name. Connector placement reads return real provider folder IDs and a
+default exclusion flag, without message content. Intake folder IDs remain
+transient rather than being copied into receipts; routing uses this same seam.
 Fan-out, delivery retry and queued run admission re-read current provider
 placement after checking the mailbox's owner and private destination authority;
-mail moved to Spam while queued cannot start inference or an agent read. Private
+mail moved to Spam while queued cannot start inference or an agent read under
+the default policy. Temporary provider placement failures retain the durable
+wake for retry, and disabled triggers cannot start queued inference. Private
 IMAP arrivals watch only INBOX. Explicit user mailbox reads and searches keep
 their existing scope. This is provider metadata, not a meaning or marketing
 classifier; relevance and proposed drafts remain model-judged. Provider contracts:

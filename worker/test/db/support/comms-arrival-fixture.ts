@@ -117,6 +117,7 @@ export const seedCommsArrival = async (t: TestContext) => {
     },
   })
   let automationEligible = true
+  let placementFailure: Error | undefined
   let events = [mail('historic', 'Older mail')]
   const connector: CommunicationsConnector = {
     provider: 'google',
@@ -126,7 +127,10 @@ export const seedCommsArrival = async (t: TestContext) => {
     runInitialSync: async () => ({ events, hasMore: false, checkpoint: { cursor: 'history' } }),
     runIncrementalSync: async () => ({ events, hasMore: false, checkpoint: { cursor: 'incremental' } }),
     processWebhook: async () => [],
-    isMailAutomationEligible: async () => automationEligible,
+    readMailAutomationPlacement: async () => {
+      if (placementFailure) throw placementFailure
+      return { folderIds: [automationEligible ? 'INBOX' : 'SPAM'], automationExcluded: !automationEligible }
+    },
     renewSubscriptions: async () => [],
     disconnect: async () => undefined,
   }
@@ -142,6 +146,7 @@ export const seedCommsArrival = async (t: TestContext) => {
     },
     incremental: () => executeCommsIncrementalSyncJob(deps, { connectionId: connection.id }),
     setAutomationEligibility: (eligible: boolean) => { automationEligible = eligible },
+    setPlacementFailure: (failure: Error | undefined) => { placementFailure = failure },
     setEvents: (next: typeof events) => { events = next },
   }
 }
