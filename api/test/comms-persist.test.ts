@@ -89,7 +89,11 @@ dbTest('the same Google account connected in two teams stays two team rows', asy
     assert.equal(startup.length, 2)
     assert.ok(startup.every((job) => job.phase === 'incremental'), 'native consent requests arrival monitoring')
     assert.notEqual(inA, inB, 'one row per team')
+    await prisma.commsSyncJob.update({ where: { id: startup.find((job) => job.connectionId === inA)!.id },
+      data: { status: 'completed', cursor: JSON.stringify({ historyId: '123' }) } })
     assert.equal(await connect(teamA), inA, 'reconnecting in a team updates its own row')
+    assert.equal(await prisma.commsSyncJob.count({ where: { connectionId: inA } }), 1,
+      'reconnecting retains the last checkpoint rather than seeding a blank newer job')
 
     const listed = async (teamId: string) => (await listOwnedCommsConnections(prisma, {
       organizationId: organization.id, teamId, userId: person.id,
