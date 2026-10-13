@@ -103,7 +103,7 @@ const eventsFromPage = (
   tenantId: string,
   messages: readonly Parameters<typeof normalizeMicrosoftMessage>[1][],
   now: string,
-  junkFolderId: string,
+  excludedFolderIds: readonly string[],
   currentFolderId: string,
 ): NormalizedEvent[] => messages.flatMap((message) => {
   if (message['@removed']) {
@@ -113,8 +113,8 @@ const eventsFromPage = (
   }
   return [{ ...normalizeMicrosoftMessage(tenantId, message),
     mailFolderIds: [message.parentFolderId ?? currentFolderId],
-    automationExcluded: (message.parentFolderId ?? currentFolderId) === junkFolderId,
-    mailExcludedFolderIds: (message.parentFolderId ?? currentFolderId) === junkFolderId ? [junkFolderId] : [] }]
+    automationExcluded: excludedFolderIds.includes(message.parentFolderId ?? currentFolderId),
+    mailExcludedFolderIds: excludedFolderIds.includes(message.parentFolderId ?? currentFolderId) ? [message.parentFolderId ?? currentFolderId] : [] }]
 })
 
 const nextPage = async (
@@ -140,7 +140,7 @@ const nextPage = async (
     (page.value ?? []).filter((message) => !cursor.arrivalSince || message['@removed']
       || (message.receivedDateTime && Date.parse(message.receivedDateTime) >= Date.parse(cursor.arrivalSince))),
     new Date(nowMs(deps)).toISOString(),
-    await client.junkFolderId(connection.credential.accessToken),
+    await client.excludedMailFolderIds(connection.credential.accessToken),
     current.id,
   )
   const folders = cursor.folders.map((folder) => ({ ...folder }))

@@ -3,15 +3,17 @@ import test from 'node:test'
 import { MicrosoftGraphClient } from '../src/client.js'
 import { runMicrosoftIncrementalSync } from '../src/sync.js'
 
-test('Graph current folder IDs exclude localized Junk mail and moved or missing messages', async () => {
+test('Graph current folder IDs exclude localized Junk and Deleted mail and moved or missing messages', async () => {
   let parent = 'inbox-id'
   let status = 200
   const client = new MicrosoftGraphClient({ clientId: 'fixture', fetch: async (url) => {
     const junk = url.includes('/mailFolders/junkemail?')
-    assert.ok(junk || new URL(url).searchParams.get('$select') === 'id,parentFolderId')
-    const current = junk ? 200 : status
+    const deleted = url.includes('/mailFolders/deleteditems?')
+    assert.ok(junk || deleted || new URL(url).searchParams.get('$select') === 'id,parentFolderId')
+    const current = junk || deleted ? 200 : status
     return { ok: current === 200, status: current,
-      json: async () => junk ? { id: 'localized-junk-id' } : { id: 'message', parentFolderId: parent },
+      json: async () => junk ? { id: 'localized-junk-id' } : deleted
+        ? { id: 'localized-deleted-id' } : { id: 'message', parentFolderId: parent },
       text: async () => '' }
   } })
   assert.deepEqual(await client.readMailAutomationPlacement('synthetic-token', 'message'),
@@ -19,13 +21,17 @@ test('Graph current folder IDs exclude localized Junk mail and moved or missing 
   parent = 'localized-junk-id'
   assert.deepEqual(await client.readMailAutomationPlacement('synthetic-token', 'message'),
     { folderIds: ['localized-junk-id'], automationExcluded: true, excludedFolderIds: ['localized-junk-id'] })
+  parent = 'localized-deleted-id'
+  assert.deepEqual(await client.readMailAutomationPlacement('synthetic-token', 'message'),
+    { folderIds: [parent], automationExcluded: true, excludedFolderIds: [parent] })
   status = 404
   assert.equal(await client.readMailAutomationPlacement('synthetic-token', 'message'), null)
 })
 
 test('legacy Graph delta folders never announce Junk as an unattended arrival', async () => {
   const fetch = async (url: string) => ({ ok: true, status: 200, json: async () =>
-    url.includes('/mailFolders/junkemail?') ? { id: 'junk-id' } : {
+    url.includes('/mailFolders/junkemail?') ? { id: 'junk-id' }
+      : url.includes('/mailFolders/deleteditems?') ? { id: 'deleted-id' } : {
       value: [{ id: 'spam', parentFolderId: 'junk-id', receivedDateTime: '2026-10-13T07:00:00Z' }],
       '@odata.deltaLink': 'https://graph.microsoft.com/v1.0/me/mailFolders/junk-id/messages/delta?token=new',
     }, text: async () => '' })
