@@ -2,6 +2,8 @@ import { constants } from 'node:fs'
 import { lstat, open, realpath } from 'node:fs/promises'
 import { isAbsolute, resolve } from 'node:path'
 import { spawn } from 'node:child_process'
+import { createCodingProcessControl } from './coding-session/process-control.js'
+import { EXECUTOR_COMMAND_CANCELLED_RESULT } from '@nessie/schemas'
 
 import type { SandboxFolderManifest } from './sandbox-workspace.js'
 
@@ -70,6 +72,7 @@ export const applyNativePromotion = async (input: {
   helperPath: string | undefined
   request: NativePromotionRequest
   workspaceRoot: string
+  signal?: AbortSignal
 }): Promise<Record<string, unknown>> => {
   if (!input.helperPath) return nativeFailure('EXECUTOR_NATIVE_HELPER_UNAVAILABLE')
   let helperPath: string
@@ -84,6 +87,7 @@ export const applyNativePromotion = async (input: {
   ])
   try {
     return await new Promise<Record<string, unknown>>((resolvePromise) => {
+      input.signal?.throwIfAborted()
       const child = spawn(helperPath, ['workspace-apply'], {
         stdio: ['pipe', 'pipe', 'ignore', root.fd, draft.fd],
         windowsHide: true,
@@ -98,10 +102,23 @@ export const applyNativePromotion = async (input: {
       let output = Buffer.alloc(0)
       let settled = false
       let timeout: NodeJS.Timeout | undefined
+      let cancelling = false
+      const cancel = (): void => {
+        if (settled || cancelling) return
+        cancelling = true
+        void createCodingProcessControl().killChildTree(child).then((killed) => {
+          if (!killed) child.kill('SIGKILL')
+          finish(EXECUTOR_COMMAND_CANCELLED_RESULT)
+        }).catch(() => {
+          child.kill('SIGKILL')
+          finish(EXECUTOR_COMMAND_CANCELLED_RESULT)
+        })
+      }
       const finish = (result: Record<string, unknown>) => {
         if (settled) return
         settled = true
         if (timeout) clearTimeout(timeout)
+        input.signal?.removeEventListener('abort', cancel)
         resolvePromise(result)
       }
       timeout = setTimeout(() => {
@@ -117,7 +134,7 @@ export const applyNativePromotion = async (input: {
         }
       })
       child.once('close', () => {
-        if (settled) return
+        if (settled || cancelling) return
         let parsed: NativePromotionResult
         try {
           parsed = JSON.parse(output.toString('utf8')) as NativePromotionResult
@@ -140,6 +157,8 @@ export const applyNativePromotion = async (input: {
           success: true,
         })
       })
+      input.signal?.addEventListener('abort', cancel, { once: true })
+      if (input.signal?.aborted) cancel()
       stdin.end(JSON.stringify(input.request))
     })
   } finally {

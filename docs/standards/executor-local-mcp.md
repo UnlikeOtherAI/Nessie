@@ -362,9 +362,12 @@ worker creates it; the worker runs four `executor.command` subscriptions so one
 machine's slow call never holds up another's. A person's **Stop** (on the
 thinking bubble or the agent page) is read before each of those calls is sent,
 and every call still waiting answers "Not run: the person stopped this run"
-instead. A call already sent runs to its end on the machine, so the control
-reads "Stopping…" for at most that one call — its TTL plus margin, 130 s for
-`mcp.call` — rather than for every call queued behind it.
+instead. The run-scoped abort releases a call already sent within about a
+second, without waiting for the machine. New daemons collect a durable signed
+cancellation and terminate that local MCP server's process tree; older daemons
+keep running to the command's TTL. Program-catalog walks and coding-session
+reads carry the same signal. See
+[command cancellation](../executor-protocol/command-cancellation.md).
 The full rule is in
 [tech-and-run-budgets.md](tech-and-run-budgets.md).
 

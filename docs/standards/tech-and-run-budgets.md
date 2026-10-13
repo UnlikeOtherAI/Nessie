@@ -627,9 +627,13 @@ Run the focused connector and worker regression with `DATABASE_URL` exported:
   take, never a failure. The far side is told where it can be: an MCP request's
   abort sends the protocol's `notifications/cancelled`, a local attempt is
   withdrawn (`cancelled`, so the host stops generating), a sub-agent stops at
-  its next boundary. The executor protocol has no cancel for a dispatched
-  command, so an executor command runs on to its TTL on the machine while the
-  run is already free; a DeepCRM, DeepWater or first-party (Xero) request is
+  its next boundary. An executor call records cancellation of its exact
+  dispatched command, including an abort during creation. New daemons collect
+  it through a signed one-second control check beside execution, terminate the
+  command's process tree and report a journaled cancelled result; older daemons
+  continue to the command's TTL. A late result never re-enters the stopped run.
+  See [command cancellation](../executor-protocol/command-cancellation.md).
+  A DeepCRM, DeepWater or first-party (Xero) request is
   left to its own request timeout the same way. Nothing waits for the far side
   to acknowledge. A Goal's own pause or amendment raises the same flag, so it
   ends the old turn's call in flight too. An

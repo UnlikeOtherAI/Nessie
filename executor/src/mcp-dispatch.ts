@@ -79,12 +79,13 @@ export const executeExecutorMcpCommand = async (
     payload: unknown
   },
   images?: ExecutorMcpImageSink,
+  signal?: AbortSignal,
 ): Promise<Record<string, unknown>> => {
   if (!sessions) return { code: 'EXECUTOR_MCP_UNAVAILABLE', success: false }
   if (operationKey === 'mcp.tools') {
     const parsed = ExecutorMcpToolsArgumentsSchema.safeParse(args)
     if (!parsed.success) return invalidArguments(operationKey, parsed.error.issues)
-    return sessions.listTools(parsed.data.server, parsed.data.cursor)
+    return sessions.listTools(parsed.data.server, parsed.data.cursor, signal)
   }
   const parsed = ExecutorMcpCallArgumentsSchema.safeParse(args)
   if (!parsed.success) return invalidArguments(operationKey, parsed.error.issues)
@@ -99,5 +100,5 @@ export const executeExecutorMcpCommand = async (
     commandId: bridge.commandId,
     ...(owner ? { owner } : {}),
   })
-  return sessions.callTool(parsed.data.server, parsed.data.tool, parsed.data.arguments, meta, images)
+  return sessions.callTool(parsed.data.server, parsed.data.tool, parsed.data.arguments, meta, images, signal)
 }
