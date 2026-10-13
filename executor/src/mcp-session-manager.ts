@@ -272,8 +272,11 @@ export const createExecutorMcpSessionManager = (
       // only the client leaks the pipe — which keeps the daemon's event loop
       // alive forever after a server that will not start.
       // ENOENT with no pid is positive no-spawn evidence, unlike natural EOF.
-      if (protectionLease && (spawnError?.code === 'ENOENT' || (error as NodeJS.ErrnoException).code === 'ENOENT')
-        && transport.pid === undefined && transport.processIdentity === undefined) {
+      // The SDK exposes an absent POSIX child as null. On Windows an already
+      // exited shell wrapper can also lose its pid; that is not no-spawn proof.
+      if (protectionLease && process.platform !== 'win32'
+        && (spawnError?.code === 'ENOENT' || (error as NodeJS.ErrnoException).code === 'ENOENT')
+        && (transport.pid === undefined || transport.pid === null) && transport.processIdentity === undefined) {
         await protectionLease.release()
       } else if (protectionLease) {
         try {

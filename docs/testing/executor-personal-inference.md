@@ -345,3 +345,9 @@ new required invocation preparation method; the host correctly refused its
 backend. The updated fixture verifies actual DB acceptance and exact dispatch
 fence before entry, and zero preparation for the refused original acceptance.
 This does not substitute for native stage CAS or the installed crash journey.
+
+The repaired central auth/lint gate at `54bbebc6d` passed74/74 tasks. The Linux
+gate found a real no-spawn cleanup bug: the MCP SDK returns `null` for an absent
+POSIX child, while cleanup recognized only `undefined`. Cleanup now accepts both
+only with ENOENT and no process identity on POSIX. Windows retains the admission
+because an exited command shell is not positive evidence that nothing ran.
