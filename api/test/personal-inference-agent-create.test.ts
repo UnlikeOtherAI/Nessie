@@ -148,7 +148,8 @@ dbTest('actual POST private executor creation reaches no paid catalogue, avatar 
   try {
     registerAgentRoutes(app, strictDeps)
     const response = await app.inject({ method: 'POST', url: '/api/agents', payload: {
-      name: 'Atomic private executor', visibility: 'private', executorModelSelection: {
+      name: 'Atomic private executor', visibility: 'private', systemPrompt: 'Private core instruction.',
+      speakingStyle: 'Private style instruction.', executorModelSelection: {
         hostId: f.host.id, modelName: f.pin.modelName, manifestDigest: f.pin.modelDigest,
       },
     } })
@@ -160,6 +161,13 @@ dbTest('actual POST private executor creation reaches no paid catalogue, avatar 
     assert.ok(created.localInferenceBindingId)
     assert.equal((await f.prisma.agentLocalInferenceBinding.findUniqueOrThrow({
       where: { id: created.localInferenceBindingId } })).status, 'active')
+    const core = await f.prisma.agentCoreDocument.findMany({ where: { agentId: created.id },
+      include: { page: { include: { versions: true } } } })
+    assert.equal(core.length, 2)
+    for (const document of core) {
+      assert.ok(document.page.versions.length > 0)
+      assert.ok(document.page.versions.every(version => version.embeddingSource === 'omitted_private_source'))
+    }
     assert.equal((await f.prisma.agentCoreDocumentMigration.findUniqueOrThrow({
       where: { agentId: created.id } })).documentCount, 2)
   } finally {
