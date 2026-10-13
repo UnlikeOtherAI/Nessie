@@ -140,3 +140,40 @@ test('legacy recovery preserves changed bytes during generation-locked reinspect
     assert.equal(await readFile(path, 'utf8'), '999996')
   } finally { await clean() }
 })
+
+
+const OLD_BOOT = '11111111-1111-4111-8111-111111111111'
+const NEXT_BOOT = '22222222-2222-4222-8222-222222222222'
+test('boot-born locks recover after reboot even when PID and start ticks repeat', async () => {
+  const { directory, clean } = await fixture()
+  try {
+    const path = join(directory, 'credential.lock')
+    await writeFile(path, JSON.stringify({ version: 2, bootId: OLD_BOOT, pid: 999999,
+      startedAt: '10', token: randomUUID() }), { mode: 0o600 })
+    await secureOwnerOnlyStateFile(path, security)
+    const lease = await acquireOwnerStateLock(directory, 'credential.lock', {
+      security, processes: inspector('10', true), kernelBootId: async () => NEXT_BOOT,
+    })
+    const replacement = JSON.parse(await readFile(path, 'utf8'))
+    assert.equal(replacement.version, 2)
+    assert.equal(replacement.bootId, NEXT_BOOT)
+    await lease.release()
+  } finally { await clean() }
+})
+test('same-boot and unreadable boot evidence cannot steal a live credential claim', async () => {
+  const { directory, clean } = await fixture()
+  try {
+    const path = join(directory, 'credential.lock')
+    const token = randomUUID()
+    await writeFile(path, JSON.stringify({ version: 2, bootId: OLD_BOOT, pid: 999999,
+      startedAt: '10', token }), { mode: 0o600 })
+    await secureOwnerOnlyStateFile(path, security)
+    let reads = 0
+    for (const kernelBootId of [async () => OLD_BOOT, async () => ++reads === 1 ? OLD_BOOT : undefined]) {
+      await assert.rejects(acquireOwnerStateLock(directory, 'credential.lock', {
+        security, processes: inspector('10', true), kernelBootId,
+      }), /admission_busy/u)
+      assert.equal(JSON.parse(await readFile(path, 'utf8')).token, token)
+    }
+  } finally { await clean() }
+})

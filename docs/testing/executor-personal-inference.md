@@ -137,3 +137,10 @@ owner overlays to check source-correct availability, owned computer metadata,
 withdrawn generation and caller/team refusals. Its Fastify host-list fixture
 checks closed source roles and another team's cloud profile exclusion while
 preserving the owned physical host. Central execution remains pending.
+
+On Windows, a concurrent native observer can encounter EPERM/EACCES/EBUSY while
+NTFS completes another claimant's deletion. Admission translates that observation
+to typed busy and preserves the claim; it never treats denied access as absence.
+The concurrent stale-recovery fixture using an explicit native helper exercises
+this delete/inspection race. The next acquire can independently re-inspect after
+the kernel has finished, without a timed lease steal or manual lock deletion.
