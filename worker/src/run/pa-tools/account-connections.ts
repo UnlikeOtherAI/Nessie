@@ -44,7 +44,8 @@ export const runAccountConnectionsListTool = async (
     : plans.value === null ? [] : plans.value.length === 0
       ? ['No personal model subscription is linked in this organisation.']
       : await Promise.all(plans.value.map(async (row) => {
-          const displayName = subscriptionProviderDisplayName(row.provider) ?? requireSubscriptionAdapter(row.provider).displayName
+          const displayName = subscriptionProviderDisplayName(row.provider)
+      ?? requireSubscriptionAdapter(row.provider).displayName
           const catalog = row.status === 'active' ? await readSubscriptionModels({
             prisma: context.prisma, secretStore: context.subscriptionSecrets ?? null,
           }, { subscriptionId: row.id, organizationId: member.organizationId,
