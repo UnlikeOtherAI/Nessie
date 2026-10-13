@@ -334,3 +334,7 @@ refresh endpoint, producing a public `refresh` event without sleeps or credentia
 file edits. Returning tokens last an hour; restart must not repeat code exchange.
 
 The opt-in installed Linux API/embedded-worker companion and code-held installed CLI control are documented in [installed Linux journey](executor-chatgpt-installed-linux.md). It uses an exclusive chatgpt_installed database, actual inventory/creation/send/SSE/accounting and rejecting deployment-wire clients. Source and contract tests are not a completed installed journey; root drives the exact RPM and credential actor recovery.
+
+The original-epoch restart fixture explicitly prepares invocation before recording
+an unknown result and checks that its termination stays unconfirmed after restart.
+Retention or receipt acknowledgement alone cannot imply provider nondispatch.
