@@ -34,7 +34,7 @@ import {
   stampClientsRead,
   type AgentConversation,
 } from './clients-conversations.js'
-import { clientsReplySendKey, decodeClientsReplyToken } from './clients-reply-token.js'
+import { clientsReplySendKey, decodeClientsReplyToken } from '@nessie/team-admin'
 import { hasDispatchedClientsDraftApproval } from './clients-draft-approval.js'
 
 /*

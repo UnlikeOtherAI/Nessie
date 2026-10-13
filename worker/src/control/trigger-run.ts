@@ -271,6 +271,7 @@ export const queueTriggerRun = async (
     try {
       mailOwner = await resolveEmailArrivalRunOwner(prisma, {
         payload: input.payload, config: input.trigger.config, targetChannelId: input.trigger.targetChannelId,
+        triggerId: input.trigger.id, agentId: input.trigger.agentId,
       })
     } catch (error) {
       if (!input.retry?.reuseDeliveryId) throw error
