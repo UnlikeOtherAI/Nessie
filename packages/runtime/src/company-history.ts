@@ -42,8 +42,16 @@ export const effectiveCompanyHistoryPolicy = (
 export const companyMessageHistoryWhere = (
   policy: CompanyHistoryPolicy, now = Date.now(),
 ): Prisma.MessageWhereInput => {
+  const createdAt = companyHistoryCreatedAtWhere(policy, now)
+  return createdAt ? { createdAt } : {}
+}
+
+/** Model-neutral date filter for stored chunks and steering inputs as well as messages. */
+export const companyHistoryCreatedAtWhere = (
+  policy: CompanyHistoryPolicy, now = Date.now(),
+): { gte: Date } | undefined => {
   const effective = effectiveCompanyHistoryPolicy(policy, now)
-  return effective.since ? { createdAt: { gte: effective.since } } : {}
+  return effective.since ? { gte: effective.since } : undefined
 }
 
 export const companyHistorySql = (

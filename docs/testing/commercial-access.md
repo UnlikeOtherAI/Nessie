@@ -447,6 +447,12 @@ than directly reading a receipt's stale `since` field. The existing memory
 regressions now cover expired-full restoration refusal. This correction awaits
 its focused rerun; the preceding `f7f6a9868` evidence remains separately valid.
 
+The first expiry-correction run at `4295d7b42` passed lint and translations,
+but failed the API typecheck because Prisma's date filters carry a model
+parameter. The shared predicate now exports its concrete model-neutral
+`{ gte: Date }` filter for message/chunk/steer/run callers, without a cast or
+a second policy implementation. No server test pass is claimed for that run.
+
 Run focused server checks through Turbo, with `DATABASE_URL` exported:
 
 ```sh

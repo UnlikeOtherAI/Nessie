@@ -1,7 +1,8 @@
 import type { PrismaClient } from '@prisma/client'
 import { parseAgentId, parseRunId, type AgentId, type UoaSessionIdentity } from '@nessie/schemas'
 import {
-  assertCompanyHistoryReadable, companyMessageHistoryWhere, resolveThreadHistoryPolicy, type CompanyHistoryPolicy,
+  assertCompanyHistoryReadable, companyHistoryCreatedAtWhere, companyMessageHistoryWhere,
+  resolveThreadHistoryPolicy, type CompanyHistoryPolicy,
 } from '@nessie/runtime'
 
 import type {
@@ -79,7 +80,7 @@ const loadSteeringAnnotations = async (
     prisma.runSteeringInput.findMany({
       where: {
         runId: { in: runs.map((run) => run.runId) },
-        createdAt: companyMessageHistoryWhere(history).createdAt,
+        createdAt: companyHistoryCreatedAtWhere(history),
         OR: [{ userId: viewerUserId }, ...(steerChunkIds.length > 0 ? [{ chunkId: { in: steerChunkIds } }] : [])],
       },
       orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
@@ -125,7 +126,7 @@ const loadTail = async (
   history: CompanyHistoryPolicy,
 ): Promise<{ rows: ChunkRow[]; truncated: boolean }> => {
   const rows = await prisma.runThinkingChunk.findMany({
-    where: { runId, createdAt: companyMessageHistoryWhere(history).createdAt },
+    where: { runId, createdAt: companyHistoryCreatedAtWhere(history) },
     orderBy: { id: 'desc' },
     take: limit + 1,
     select: { id: true, kind: true, content: true, createdAt: true, toolCallId: true, messageId: true },
@@ -219,7 +220,7 @@ export const loadThreadThinking = async (
 ): Promise<ThreadThinking> => {
   const history = await resolveThreadHistoryPolicy(prisma, threadId)
   const runs = await prisma.run.findMany({
-    where: { threadId, status: 'running', createdAt: companyMessageHistoryWhere(history).createdAt },
+    where: { threadId, status: 'running', createdAt: companyHistoryCreatedAtWhere(history) },
     orderBy: { createdAt: 'asc' },
     take: THREAD_THINKING_RUN_LIMIT,
     select: { id: true, agentId: true, replyRootMessageId: true, startedAt: true, steeringRequesterUserId: true },
