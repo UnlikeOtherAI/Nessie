@@ -186,7 +186,8 @@ work. User-owned durable receipts retain original attempt/source/root/fence
 provenance; an expired parent may authorize restricted reconciliation of an
 already-owned attempt, never new inference or a replay of the provider POST.
 
-Before token storage, a persistent service-wide custody barrier must prove
+Before the first OAuth token-returning exchange, a persistent service-wide
+custody barrier must prove
 incompatible SYSTEM host command, coding and custom stdio-MCP processes stopped
 across all service pairings. Such processes can read an interactive user's
 files despite user-only file protections. While protected profiles exist,
@@ -237,7 +238,11 @@ same barrier across every pairing. Profiles
 for different quota custodians may not be concurrently active under this same
 OS identity. Separate OS users/computers remain the way to host those concurrently.
 
-Sign-in acquires that admission lock before activating or storing tokens. It
+Sign-in publishes durable protection and registers the credential-owning process
+under that admission lock before the first token-returning OAuth exchange,
+including an exchange whose response is not saved. Protection covers in-memory
+tokens, refresh, callback and CAS-reader processes until positive process
+clearance. It
 refuses activation while any unisolated arbitrary host session exists, any participating
 runtime is too old, or runtime/session ownership cannot be verified. Show the
 actual sessions/computers requiring closure or an update; never silently kill
@@ -260,7 +265,8 @@ the previous private-owner exception allowed a supported same-user shell or MCP
 program to read local tokens and return them through ordinary server-bound output.
 The initial release uses refusal until actual credential-inaccessible isolation
 is proven. Canary-secret journeys must establish refusal or isolation through
-terminal, coding and custom MCP output paths before token storage is reachable.
+terminal, coding and custom MCP output paths before any token-returning exchange
+or credential storage is reachable.
 
 This guard controls admissions by cooperating Nessie runtimes; it is not a sandbox
 for previously compromised host processes. Existing unmanaged/unverifiable host
@@ -431,8 +437,10 @@ First use: explain personal-only usage, OpenAI cloud processing, computer
 availability and no Nessie inference fee once. The action is **Continue with
 ChatGPT**. Before opening OAuth, report incompatible host sessions or folder
 grants and offer their existing management doorway. Explain the persistent
-consequence plainly: while connected, full computer tools are available only to
-the account owner's private agents; isolated shared commands may still work.
+consequence plainly: while connected, unisolated terminal, coding and custom MCP
+tools are unavailable, including for the account owner's private agents. Only
+narrowly trusted operations or proven credential-inaccessible isolated tools can
+remain available.
 Do not surprise an existing team user with a silent tool failure after sign-in.
 
 After local sign-in, show the account locally and **Choose a model in Nessie**,
@@ -558,7 +566,7 @@ and hosted ChatGPT usage remain disabled.
 | --- | --- |
 | OAuth | Callback forgery/replay, mismatched client/account/nonce, absent plan scope, provider denial, cancel/timeout, successful local callback |
 | Credential lifecycle | Two-process refresh race, logout during refresh/login, refresh ambiguity, profile switch, restart, owner-only files, no secrets in API/browser/log output |
-| Host boundary | Owner-team/global execution and another user's second pairing cannot start/resume host terminal/coding/MCP while connected; incompatible live sessions prevent token storage; concurrent sign-in/session admission cannot both succeed; HOME grants, symlinks and guest exports exclude credentials; unknown/old runtime refuses activation |
+| Host boundary | All unisolated arbitrary terminal/coding/custom MCP execution, including owner-private and another pairing, refuses while protected; all existing unisolated leases block the first token-returning exchange; canary-secret terminal/coding/MCP output journeys prove refusal or isolation; concurrent sign-in/session admission cannot both succeed; memory/refresh/CAS-reader processes retain custody until positive clearance; HOME grants, symlinks and guest exports exclude credentials; unknown/old runtime refuses activation |
 | Authority | Own private custom agent and private built-in succeed; owned team agent, other owner/team, shared invocation, admin override, clone/share/transfer, forged automation lineage and revoked background consent fail before provider request |
 | Disclosure | Complete source coverage and actual OpenAI cloud/region policy; no local-only claim or cloud-policy bypass |
 | Transport | Local and ChatGPT models coexist; selected source pinned; tools/stream/error/EOF/cancel/duplicate delivery and restart receipts; no automatic retry of unknown accepted requests |
