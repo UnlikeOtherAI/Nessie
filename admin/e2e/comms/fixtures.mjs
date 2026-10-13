@@ -267,6 +267,7 @@ export const createCommsFixtures = ({ meta: withMeta = false } = {}) => {
       return json(route, { activated: true })
     }
     // The Clients menu counts and the Dashboard's four reads.
+    if (pathname === '/api/comms/conversations/account-attention') return json(route, [{ endpointId: ids.endpoint, count: 2 }])
     if (pathname === '/api/comms/conversations/counts') {
       return json(route, { all: 3, mine: 1, assigned: 1, unassigned: 2 })
     }

@@ -432,3 +432,10 @@ test('a run with no team resolves no scope at all', async () => {
   }, pool)
   assert.deepEqual(scopes, { audienceTypes: [], audienceIds: [], channelIds: [] })
 })
+
+test('Clients project-free containment admits no project memory or phantom null scope', () => {
+  const scopes = scopesOf([['organization', ORG], ['team', 'team-1'], ['channel', 'channel-1'],
+    ['project', 'project-1'], ['project', 'null']])
+  assert.deepEqual(pairsOf(constrainScopesToDestination(scopes, { ...DESTINATION, projectId: null })),
+    [['organization', ORG], ['team', 'team-1'], ['channel', 'channel-1']])
+})

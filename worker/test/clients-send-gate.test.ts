@@ -21,7 +21,6 @@ import { encodeClientsReplyToken } from '@nessie/team-admin'
  */
 
 const ORG = '00000000-0000-4000-8000-000000000001'
-const PROJECT = '00000000-0000-4000-8000-000000000002'
 const TEAM = '00000000-0000-4000-8000-000000000003'
 const ROOM = '00000000-0000-4000-8000-000000000004'
 const AGENT = '00000000-0000-4000-8000-000000000005'
@@ -68,7 +67,7 @@ const makePrisma = (fake: Fake = {}): PrismaClient => {
       findUnique: async () => ({ mode: fake.mode ?? 'auto', grantedByUserId: GRANTOR }),
     },
     channel: {
-      findUnique: async () => ({ id: ROOM, projectId: PROJECT, teamId: TEAM, agentBindings: [{ agentId: AGENT }] }),
+      findUnique: async () => ({ id: ROOM, projectId: null, teamId: TEAM, agentBindings: [{ agentId: AGENT }] }),
     },
     commsEndpointGrant: {
       findUnique: async ({ where }: { where: { endpointId_userId: { userId: string } } }) => {
@@ -95,7 +94,7 @@ const makeContext = (overrides: Partial<RunContext> = {}): RunContext => {
   return {
     agent: { agentKind: 'shared', id: AGENT, name: 'Juno', ownerUserId: null, parentAgentId: null },
     boundAgentIds: [AGENT],
-    channel: { id: ROOM, organizationId: ORG, projectId: PROJECT, teamId: TEAM, systemChannelType: 'client_channel' },
+    channel: { id: ROOM, organizationId: ORG, projectId: null, teamId: TEAM, systemChannelType: 'client_channel' },
     commsConversationId: CONVERSATION,
     consumedSources,
     run: { id: 'run-1', threadId: 'thread-1' },

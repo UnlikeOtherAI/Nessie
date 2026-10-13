@@ -35,6 +35,7 @@
     "test:ticket-publication": "node --test --test-concurrency=1 --import tsx test/ticket-publication-content.test.ts test/ticket-publication-stage-db.test.ts test/ticket-publication-binding-db.test.ts test/ticket-publication-races-db.test.ts test/ticket-publication-receipt-db.test.ts test/ticket-publication-publish-db.test.ts test/ticket-publication-settlement-db.test.ts",
     "test:mail-events": "node --test --test-concurrency=1 --import tsx test/mail-event-authority.test.ts",
     "test:clients-email": "node --test --test-concurrency=1 --import tsx test/comms-agent-reply-token.test.ts test/gmail-draft-create-replay.test.ts test/gmail-drafts.test.ts test/comms-endpoint-agents-db.test.ts test/connected-mail-presentation.test.ts test/run-trigger-lineage.test.ts",
+    "test:clients-ownership": "node --test --test-concurrency=1 --import tsx test/comms-endpoint-agents-db.test.ts",
     "test:private-mailboxes": "node --test --test-concurrency=1 --import tsx test/private-mailbox-transfer-db.test.ts test/connected-mail.test.ts test/mailbox-connection-diagnostics.test.ts",
     "test:mail-product": "node --test --test-concurrency=1 --import tsx test/mail-automation-authority.test.ts test/connected-mail.test.ts test/connected-mail-read-state.test.ts test/mailbox-folder-baselines.test.ts",
     "test:email-attachments": "node --test --test-concurrency=1 --import tsx test/gmail-draft-validation.test.ts test/gmail-drafts.test.ts test/gmail-draft-create-replay.test.ts test/connected-mail.test.ts"

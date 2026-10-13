@@ -29,7 +29,7 @@ export const resolveChatReminderMachines = async (
   const message = run.triggerMessage
   const channel = run.thread.channel
   if (!message || message.role !== 'system' || message.userId || message.deletedAt
-    || channel.type !== 'dm' || channel.members.length !== 1) return null
+    || !channel.projectId || channel.type !== 'dm' || channel.members.length !== 1) return null
   const metadata = message.metadata as { agentReminder?: { reminderId?: unknown } } | null
   const reminderId = metadata?.agentReminder?.reminderId
   if (typeof reminderId !== 'string') return null

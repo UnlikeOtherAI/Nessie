@@ -218,7 +218,9 @@ export const buildVisibleChannelWhere = (
 ): Prisma.ChannelWhereInput => ({
   organizationId,
   deletedAt: null,
-  ...channelInTeamWhere(teamId),
+  AND: [channelInTeamWhere(teamId), { OR: [
+    { systemChannelType: null }, { systemChannelType: { not: 'client_channel' } },
+  ] }],
   OR: [{ visibility: 'public' }, { members: { some: { userId } } }],
 })
 
@@ -283,7 +285,9 @@ export const resolveAccessibleChannelIds = async (
   // The memory scopes span every team the person or agent reaches; search stays
   // inside the run's own team (docs/standards/team-model.md).
   const inTeam = await context.prisma.channel.findMany({
-    where: { id: { in: scopes.channelIds }, ...channelInTeamWhere(resolveRunTeamId(context)) },
+    where: { id: { in: scopes.channelIds }, AND: [channelInTeamWhere(resolveRunTeamId(context)), { OR: [
+      { systemChannelType: null }, { systemChannelType: { not: 'client_channel' } },
+    ] }] },
     select: { id: true },
   })
   return inTeam.map((channel) => channel.id)

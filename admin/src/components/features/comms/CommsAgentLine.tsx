@@ -23,8 +23,8 @@ export const agentLineOffersTakeOver = (conversation: Conversation): boolean =>
   TAKE_OVER_STATES.has(conversation.automation.state)
   && conversation.permissions.canClaim && !conversation.assignedUserId
 
-const activityPath = (activity: NonNullable<Conversation['automation']['activity']>): string =>
-  `/channels/${encodeURIComponent(activity.channelId)}/threads/${encodeURIComponent(activity.threadId)}`
+const activityPath = (endpointId: string, activity: NonNullable<Conversation['automation']['activity']>): string =>
+  `/comms/accounts/${encodeURIComponent(endpointId)}/activity?thread=${encodeURIComponent(activity.threadId)}`
 
 const buttonClass = 'admin-button admin-button-secondary admin-button-compact'
 
@@ -110,14 +110,14 @@ export const CommsAgentLine = ({ conversation }: { conversation: Conversation })
           ) : null}
           {emailReview ? <button className={buttonClass} onClick={() => setReviewOpen(true)} type="button">
             {t('agentLine.review')}</button>
-            : review ? <Link className={buttonClass} to={activityPath(review)}>{t('agentLine.review')}</Link> : null}
+            : review ? <Link className={buttonClass} to={activityPath(conversation.endpointId, review)}>{t('agentLine.review')}</Link> : null}
           {state === 'paused_authority' ? (
             <Link className="text-[color:var(--lnk)] hover:underline" to={`/comms/accounts/${encodeURIComponent(conversation.endpointId)}`}>
               {t('agentLine.openChannel')}
             </Link>
           ) : null}
           {activity && !review ? (
-            <Link className="text-[color:var(--lnk)] hover:underline" to={activityPath(activity)}>
+            <Link className="text-[color:var(--lnk)] hover:underline" to={activityPath(conversation.endpointId, activity)}>
               {t('agentLine.activity')}
             </Link>
           ) : null}

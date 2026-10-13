@@ -89,7 +89,9 @@ export const searchMessages = async (
       organizationId: input.organizationId,
       deletedAt: null,
       ...(input.channelId ? {} : { dashboardId: null }),
-      ...channelInTeamWhere(input.teamId),
+      AND: [channelInTeamWhere(input.teamId), { OR: [
+        { systemChannelType: null }, { systemChannelType: { not: 'client_channel' } },
+      ] }],
       OR: [
         { type: 'standard', systemChannelType: null, visibility: 'public' },
         { members: { some: { userId: input.userId } } },

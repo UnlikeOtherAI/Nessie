@@ -14,6 +14,7 @@ export const customerCommsKeys = {
   endpointAgentCandidates: (id: string) => ['customer-comms', 'endpoint-agent-candidates', id] as const,
   metaStatus: () => ['customer-comms', 'meta', 'status'] as const,
   metaConnectSession: (id: string) => ['customer-comms', 'meta', 'connect', id] as const,
+  accountAttention: ['customer-comms', 'counts', 'account-attention'] as const,
   countsRoot: ['customer-comms', 'counts'] as const,
   counts: (teamId: string) => ['customer-comms', 'counts', teamId] as const,
   stageCounts: (teamId: string) => ['customer-comms', 'counts', 'stages', teamId] as const,
