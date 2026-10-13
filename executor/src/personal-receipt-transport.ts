@@ -32,10 +32,10 @@ export const retainPersonalReceiptAttempt = async (input: {
     modelName, modelDigest, inferenceSource, personalAuthority } = attempt
   const { hostId: originalHostId, organizationId, connectionEpoch, executorConnectionEpoch } = input.host
   try {
-    await journal.reservePersonalAttempt({ attemptId, dispatchFence, inferenceSource: attempt.inferenceSource })
     await transport.retainAttempt({ dispatchFence, admission: structuredClone(input.admission),
       host: { hostId: originalHostId, organizationId, connectionEpoch, executorConnectionEpoch },
       attempt: { attemptId, hostId, hostEpoch, runId, runFence, invocationId, bindingId, bindingRevision,
         modelName, modelDigest, inferenceSource, personalAuthority } })
+    await journal.reservePersonalAttempt({ attemptId, dispatchFence, inferenceSource: attempt.inferenceSource })
   } catch { throw new ChatgptError('chatgpt_unavailable', 'not_sent') }
 }
