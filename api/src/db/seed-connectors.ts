@@ -172,6 +172,10 @@ export const seedPublicConnectors = async (
   let seeded = 0
 
   for (const connector of SEED_CONNECTORS) {
+    const projected = await prisma.mcpCatalogEntry.findUnique({
+      where: { id: connector.id }, select: { ownedCatalogId: true },
+    })
+    if (projected?.ownedCatalogId) continue
     const url = connector.id === DEEPCRM_CATALOG_ID ? deepCrmMcpUrl : connector.url
     // The upsert's `update` rewrites an existing row too, so a deployment's
     // next seed run carries the flag onto the production DeepCRM entry.

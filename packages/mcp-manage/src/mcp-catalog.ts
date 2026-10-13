@@ -48,6 +48,15 @@ export { isUniqueViolation }
  */
 
 export type McpCatalogEntryRow = {
+  ownedCatalogId?: string | null
+  ownedCatalogLifecycle?: string | null
+  ownedCatalogSequence?: bigint | null
+  ownedCatalogMaterialDigest?: string | null
+  ownedCatalogEvidence?: unknown
+  nessieApproved?: boolean
+  madeByNessie?: boolean
+  trustLevel?: string
+  moderationState?: string
   id: string
   organizationId: string | null
   name: string

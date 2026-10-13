@@ -32,7 +32,8 @@ export const AppCapabilityList = ({ app }: AppCapabilityListProps) => {
 
       {app.capabilities.tools.length === 0 ? (
         <EmptyState>
-          {appText('detail.emptyCapabilityList')}
+          {appText(app.availableForNewConnections
+            ? 'detail.emptyCapabilityList' : 'catalog.capabilitiesUnavailable')}
         </EmptyState>
       ) : (
         <ul className="grid gap-2">

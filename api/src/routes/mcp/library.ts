@@ -4,6 +4,7 @@ import {
   approveSubmission,
   createCatalogEntry,
   discoverMcpEndpoint,
+  storeCatalogWhere,
   searchMcpLibrary,
   submitForReview,
   type CreateCatalogEntryInput,
@@ -14,14 +15,14 @@ import { z } from 'zod'
 import { createApiResponse, parseInput, sendApiError } from '../../lib/api.js'
 
 import { sendMcpError, type McpSubRegistrarContext } from './shared.js'
+import { presentCatalogEntry } from './catalog-response.js'
 
 /**
  * Library + discovery sub-registrar.
  *
- * `GET /api/mcp/library` searches the public MCP server library (curated list
- * + the official registry at registry.modelcontextprotocol.io), remote
- * HTTP/SSE servers only. `POST /api/mcp/library/import` turns a library entry
- * (or a discovery proposal) into an org catalog entry ready to install.
+ * `GET /api/mcp/library` searches the authorized Nessie catalog projection,
+ * remote HTTP/SSE servers only. `POST /api/mcp/library/import` selects its
+ * stable operational entry, or creates a private custom discovery proposal.
  * `POST /api/mcp/discover` probes a pasted link for an MCP endpoint and
  * reports transport + auth requirements — the "I only have a URL" path for
  * non-technical users and the personal assistant.
@@ -36,7 +37,7 @@ const LibraryQuerySchema = z.object({
   curatedOnly: z.enum(['true', 'false']).optional(),
 })
 
-const ImportBodySchema = z.object({
+const CustomImportBodySchema = z.object({
   entry: z.object({
     name: z
       .string()
@@ -52,12 +53,16 @@ const ImportBodySchema = z.object({
     sourceUrl: z.string().url().nullable().optional(),
     apiKeyHeaderName: z.string().min(1).max(100).optional(),
     apiKeyValuePrefix: z.string().max(100).optional(),
-  }),
+  }).strict(),
   /** Self-publish the (private) entry so it is immediately installable. */
   publish: z.boolean().optional(),
   /** Owner only: publish into the org-wide public store. */
   shareToOrg: z.boolean().optional(),
-})
+}).strict()
+const ImportBodySchema = z.union([
+  z.object({ catalogEntryId: z.string().uuid() }).strict(),
+  CustomImportBodySchema,
+])
 
 const DiscoverBodySchema = z.object({
   url: z.string().min(3).max(2000),
@@ -75,7 +80,7 @@ export const registerMcpLibraryRoutes = (
     const query = parseInput(LibraryQuerySchema, request.query ?? {}, reply)
     if (!query) return reply
 
-    const result = await searchMcpLibrary(query.search ?? '', {
+    const result = await searchMcpLibrary(prisma, actorContext, query.search ?? '', {
       curatedOnly: query.curatedOnly === 'true',
     })
     return createApiResponse(result)
@@ -86,6 +91,17 @@ export const registerMcpLibraryRoutes = (
     if (!actorContext) return reply
     const body = parseInput(ImportBodySchema, request.body, reply)
     if (!body) return reply
+
+    if ('catalogEntryId' in body) {
+      const entry = await prisma.mcpCatalogEntry.findFirst({ where: {
+        AND: [storeCatalogWhere(actorContext), { id: body.catalogEntryId }],
+      } })
+      if (!entry || !entry.ownedCatalogId || entry.ownedCatalogLifecycle !== 'active') {
+        sendApiError(reply, 404, 'NOT_FOUND', 'Catalog entry is unavailable')
+        return reply
+      }
+      return createApiResponse(await presentCatalogEntry(prisma, entry, actorContext.tenant.organizationId))
+    }
 
     if (body.shareToOrg && !isAdminActor(actorContext)) {
       sendApiError(
