@@ -180,7 +180,7 @@ runIfDatabase('a job one process releases is claimed by another at once', async 
 })
 
 runIfDatabase('the enqueue door announces its topic when the transaction commits, and only then', async () => {
-  await withQueue(async ({ listener, pool, topic }) => {
+  await withQueue(async ({ listener, topic }) => {
     const prisma = new PrismaClient()
     const heard: number[] = []
     listener.subscribe('nessie_queue', (payload) => { if (payload === topic) heard.push(performance.now()) })
