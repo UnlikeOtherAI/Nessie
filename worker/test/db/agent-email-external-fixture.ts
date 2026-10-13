@@ -1,4 +1,4 @@
-import { PrismaClient } from '@prisma/client'
+import { Prisma, PrismaClient } from '@prisma/client'
 import type { RunExecuteJobPayload } from '@nessie/schemas'
 import type { ExecutionDependencies, RunContext } from '../../src/run/execute/types.js'
 import { createConsumedSourceSink } from '../../src/run/execute/disclosure-basis.js'
@@ -20,7 +20,11 @@ export const externalEmailFixture = async (external = false) => {
   const source = await prisma.emailMessage.findFirstOrThrow({ where: { mailboxId: seed.mailbox.id } })
   await prisma.emailMessageProcessing.upsert({ where: { messageId: source.id }, create: {
     messageId: source.id, admissionState: 'admitted', indexState: 'ready',
-  }, update: { admissionState: 'admitted', indexState: 'ready' } })
+    authorizationOrigin: seed.mailbox.inferenceOrigin as Prisma.InputJsonValue,
+    admissionDecision: { instruction: seed.agent.systemPrompt, wake: true, choice: 'reply' },
+  }, update: { admissionState: 'admitted', indexState: 'ready',
+    authorizationOrigin: seed.mailbox.inferenceOrigin as Prisma.InputJsonValue,
+    admissionDecision: { instruction: seed.agent.systemPrompt, wake: true, choice: 'reply' } } })
   const conversation = await prisma.emailConversation.findUniqueOrThrow({ where: { id: source.conversationId } })
   const trigger = await prisma.message.create({ data: { threadId: conversation.threadId, role: 'system',
     content: 'Email reference', metadata: { emailInbound: {
