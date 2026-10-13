@@ -71,6 +71,8 @@ databaseTest('sender projection groups before pagination and keeps its chronolog
     const allPost = await prisma.message.findUniqueOrThrow({ where: { id: all.messageId } })
     assert.equal((allPost.metadata as typeof metadata).clientsEmailRequest.references.length, 55)
     await prisma.commsEndpointAgentAccess.delete({ where: { endpointId_agentId: { endpointId, agentId: agent.id } } })
+    assert.equal((await requestCommsSenderReply(prisma, viewer, conversationId, identity.id, input))?.messageId,
+      result.messageId, 'a lost response is recoverable after the agent grant changed')
     await assert.rejects(requestCommsSenderReply(prisma, viewer, conversationId, identity.id, {
       ...input, clientMessageId: randomUUID(),
     }))
@@ -111,7 +113,9 @@ databaseTest('a changed secondary thread refuses the whole claim and recovery re
     assert.equal(await claimCommsReply(prisma, { ...input, replyCoverage: current.coverage }), 'claimed')
     const recovered = await recoverCommsReply(prisma, input.idempotencyKey, new Date(Date.now() + 180_000))
     assert.equal(recovered, 'failed', 'an un-dispatched lost process expires through normal recovery')
-    const held = await prisma.commsStream.count({ where: { id: { in: [streamId, stream.id] }, sendClaimId: { not: null } } })
+    const held = await prisma.commsStream.count({
+      where: { id: { in: [streamId, stream.id] }, sendClaimId: { not: null } },
+    })
     assert.equal(held, 0)
     assert.equal(await prisma.commsMessage.count({ where: { id: { in: messages.map((message) => message.id) },
       OR: [{ repliedAt: { not: null } }, { replyClaimId: { not: null } }] } }), 0)
