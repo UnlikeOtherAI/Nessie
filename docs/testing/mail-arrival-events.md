@@ -31,7 +31,30 @@ Watches initialize even before the first sync timestamp and renew automatically
 (Gmail daily, Graph before expiry). Graph clientState is checked against its
 retained subscription nonce. Lifecycle notifications request recovery; a lost
 create result can recover an existing subscription for the same receiver and
-resource. Expired cursors run an inert history baseline before new arrivals.
+resource. Native OAuth setup and Sync now establish arrival checkpoints, not a
+full mailbox import. Gmail uses the active watch historyId or the profile's
+current historyId without calling messages.list. Graph starts delta queries
+with a receivedDateTime cutoff captured before folder discovery, retains it
+across opaque continuations and excludes older read-state change records.
+Legacy pending/running/failed connection-level native history jobs recover in
+place with the same row IDs; Gmail retains a saved historyId but strips list
+pagination. Completed Graph delta checkpoints continue from their opaque links
+with the original monitoring cutoff, rather than discarding the catch-up gap.
+If a legacy final page committed before connection completion, its delta link
+is retained with a current cutoff so old read-state records cannot become arrivals.
+Resource-scoped explicit historical imports and chat-provider
+history remain inert and keep their checkpoints. Expired native arrival cursors
+recover only the received-time gap from the last successful sync, with a
+24-hour overlap clipped to the original monitoring baseline. Gmail retains a
+separate recovery cursor while paging a bounded after: query, then pulls history
+from the checkpoint captured before that scan. Graph uses the bounded receipt
+time in its delta cutoff. Existing receipt IDs suppress duplicate arrivals.
+An account with no successful baseline establishes its first current baseline;
+mail before that baseline is not claimed as delivered. Each native page commits
+its content-free receipts, durable arrival queue items and checkpoint together.
+Enqueue failure rolls back the page for retry; UI invalidation occurs afterward
+and cannot consume an arrival. A database fault-injection test covers queue
+failure, unchanged cursor, receipt rollback, retry, realtime outage and dedupe.
 UOA-owned connections require the existing stored subject/epoch and a live
 exact-team entitlement before new use and renewal; unavailable authority fails
 closed. IMAP sockets keep the existing TLS/address protections and expiring DB
@@ -58,7 +81,15 @@ DATABASE_URL=… pnpm exec turbo run test --filter=@nessie/agent-mail --filter=@
 The protocol tests use real loopback sockets only through the protocol handshake
 seam, never an address-validation bypass. JWT tests sign fixture RSA tokens and
 check unknown-key fetch bounds. Graph tests cover nonce checks, expiry, removed
-subscription recreation and ambiguous-create recovery.
+subscription recreation and ambiguous-create recovery. Startup regressions use
+real Postgres rows and provider-shaped HTTP responses to exercise first sync
+before watch, legacy queue handling, failed/running startup recovery, resource
+import isolation, retained job IDs, no messages.list backfill, new arrival
+receipts, replay dedupe and bounded expired-cursor gap recovery (including an
+arrival during the recovery scan and exclusion of mail before monitoring).
+Gmail multi-page recovery preserves its baseline and list token through retry,
+then switches to history pagination; RFC Date never admits a recovery arrival. Graph checks prove a
+fresh received-time cutoff survives paging and admits mail during discovery.
 
 For the account UI, run the existing Vite dev loop with this worktree's ports,
 then the local-only headless journey:
@@ -95,7 +126,19 @@ checks, rebuilt the worker and passed strict lint over changed files. The local
 headless account journey passed at both widths. These checks cover the source
 tranche; integrated revision and live-provider acceptance remain separate.
 
+On 2026-10-13, startup recovery at code revision `2645c6b2a` passed Fedora's
+exclusive `nessie_mail_startup` database gate: API 6/6 and worker 34/34, with zero
+skips. Gmail passed 67/67 and Microsoft 17/17 provider checks, also with zero
+skips. Strict lint passed all changed TypeScript files; API and worker typecheck
+completed 36/36 Turbo tasks, and the worker build completed 33/33. The checks
+include same-row implicit history recovery, receipt-time bounded cursor recovery,
+list pagination retry, retained Graph delta checkpoints, and injected arrival
+enqueue failure that rolls back both receipt and cursor before one successful
+retry. No UI changed in this follow-up. These are source and provider-fixture
+results; deployment and controlled live arrival acceptance remain separate.
+
 Sources: [IMAP IDLE](https://www.rfc-editor.org/rfc/rfc2177),
 [Gmail push](https://developers.google.com/workspace/gmail/api/guides/push),
 [authenticated Pub/Sub push](https://cloud.google.com/pubsub/docs/authenticate-push-subscriptions),
-[Graph lifecycle recovery](https://learn.microsoft.com/en-us/graph/change-notifications-lifecycle-events).
+[Graph lifecycle recovery](https://learn.microsoft.com/en-us/graph/change-notifications-lifecycle-events),
+[Graph message delta filters](https://learn.microsoft.com/en-us/graph/api/message-delta?view=graph-rest-1.0).

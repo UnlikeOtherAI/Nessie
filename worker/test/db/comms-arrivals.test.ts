@@ -3,7 +3,7 @@ import { randomUUID } from 'node:crypto'
 import type { TestContext } from 'node:test'
 import { Prisma, PrismaClient } from '@prisma/client'
 import { clearConnectors, registerConnector, sealSecret, type CommunicationsConnector } from '@nessie/comms-connect'
-import { normalizeGmailMessage } from '@nessie/comms-google'
+import { createGoogleConnector, normalizeGmailMessage } from '@nessie/comms-google'
 import { TriggerEventDispatchJobPayloadSchema } from '@nessie/schemas'
 import { executeCommsIncrementalSyncJob, executeCommsInitialSyncJob } from '../../src/control/comms-sync.js'
 import { dispatchEventTriggers } from '../../src/control/trigger-events.js'
@@ -122,7 +122,12 @@ const seed = async (t: TestContext) => {
   const deps = { prisma, encryptionSecret: SECRET }
   return {
     prisma, org, team, owner, colleague, connection, createTrigger, jobs, mail,
-    initial: () => executeCommsInitialSyncJob(deps, { connectionId: connection.id }),
+    initial: async () => {
+      const resource = await prisma.commsResource.create({ data: {
+        connectionId: connection.id, resourceType: 'label', externalId: 'INBOX',
+      } })
+      return executeCommsInitialSyncJob(deps, { connectionId: connection.id, resourceId: resource.id })
+    },
     incremental: () => executeCommsIncrementalSyncJob(deps, { connectionId: connection.id }),
     setEvents: (next: typeof events) => { events = next },
   }
@@ -152,6 +157,179 @@ runDatabaseTest('Gmail sync announces only newly inserted incremental mail', asy
   fixture.setEvents([fixture.mail('new', 'Updated content')])
   await fixture.incremental()
   assert.equal((await fixture.jobs()).length, 1, 'a new stored version is not a new arrival')
+})
+
+runDatabaseTest('native setup before watch establishes a baseline without enumerating old Gmail', async (t) => {
+  const fixture = await seed(t)
+  await fixture.prisma.commsConnection.update({ where: { id: fixture.connection.id },
+    data: { initialSyncCompletedAt: null } })
+  let changed = false
+  let profileCalls = 0
+  let historyCalls = 0
+  registerConnector('google', () => createGoogleConnector({
+    clientId: 'fixture', pubsubTopic: '', fetch: async (url) => {
+      let body: unknown
+      if (url.endsWith('/profile')) { profileCalls += 1; body = { historyId: '100' } }
+      else if (url.includes('/history?')) {
+        historyCalls += 1
+        assert.equal(new URL(url).searchParams.get('startHistoryId'), changed ? '110' : '100')
+        body = changed ? { historyId: '110', history: [] } : {
+          historyId: '110', history: [{ messagesAdded: [{ message: { id: 'new', threadId: 'thread-new' } }] }],
+        }
+      } else if (url.endsWith('/messages/new?format=full')) body = {
+        id: 'new', threadId: 'thread-new', internalDate: String(Date.now()),
+        payload: { headers: [], mimeType: 'text/plain', body: { data: 'bmV3' } },
+      }
+      else throw new Error(`Unexpected provider operation: ${new URL(url).pathname}`)
+      return { ok: true, status: 200, json: async () => body, text: async () => JSON.stringify(body) }
+    },
+  }))
+  // Legacy initial queue jobs and the first reconciliation use this same path.
+  await executeCommsInitialSyncJob({ prisma: fixture.prisma, encryptionSecret: SECRET },
+    { connectionId: fixture.connection.id })
+  assert.equal(profileCalls, 1)
+  assert.equal(historyCalls, 0)
+  assert.deepEqual(await fixture.jobs(), [])
+  assert.equal(await fixture.prisma.commsEvent.count({ where: { connectionId: fixture.connection.id } }), 0)
+  assert.ok((await fixture.prisma.commsConnection.findUniqueOrThrow({ where: { id: fixture.connection.id } }))
+    .initialSyncCompletedAt)
+  await fixture.incremental()
+  assert.equal((await fixture.jobs()).length, 1, 'new mail after the baseline is announced')
+  changed = true
+  await fixture.incremental()
+  assert.equal((await fixture.jobs()).length, 1)
+})
+
+for (const status of ['pending', 'running', 'failed'] as const) {
+  runDatabaseTest(`implicit ${status} Gmail history recovers the same row using a watch or saved history baseline`, async (t) => {
+    const fixture = await seed(t)
+    await fixture.prisma.commsConnection.update({ where: { id: fixture.connection.id },
+      data: { initialSyncCompletedAt: null } })
+    const savedCursor = status === 'running' ? JSON.stringify({ historyId: '100', pageToken: 'old-list-page' }) : null
+    const existing = await fixture.prisma.commsSyncJob.create({ data: {
+      connectionId: fixture.connection.id, phase: 'history', status, cursor: savedCursor,
+      retryCount: 3, lastError: 'users.messages.list failed with status403 (Quota exceeded)',
+    } })
+    const explicit = await fixture.prisma.commsResource.create({ data: {
+      connectionId: fixture.connection.id, resourceType: 'label', externalId: 'resource-import',
+    } })
+    const history = await fixture.prisma.commsSyncJob.create({ data: {
+      connectionId: fixture.connection.id, resourceId: explicit.id, phase: 'history', status: 'pending',
+    } })
+    await fixture.prisma.commsSubscription.create({ data: {
+      connectionId: fixture.connection.id, provider: 'google', externalSubscriptionId: `watch-${fixture.connection.id}`,
+      clientState: '100', status: 'active', expiresAt: new Date(Date.now() + 86_400_000),
+    } })
+    registerConnector('google', () => createGoogleConnector({
+      clientId: 'fixture', pubsubTopic: '', fetch: async (url) => {
+        assert.equal(new URL(url).pathname.endsWith('/history'), true, 'no profile/list/content backfill')
+        assert.equal(new URL(url).searchParams.get('startHistoryId'), '100')
+        assert.equal(new URL(url).searchParams.has('pageToken'), false, 'list pagination is not history pagination')
+        const body = { historyId: '110', history: [] }
+        return { ok: true, status: 200, json: async () => body, text: async () => JSON.stringify(body) }
+      },
+    }))
+    await executeCommsIncrementalSyncJob({ prisma: fixture.prisma, encryptionSecret: SECRET },
+      { connectionId: fixture.connection.id, reconcile: true })
+    const recovered = await fixture.prisma.commsSyncJob.findUniqueOrThrow({ where: { id: existing.id } })
+    assert.equal(recovered.phase, 'incremental')
+    assert.equal(recovered.status, 'completed')
+    assert.equal(recovered.lastError, null)
+    assert.equal(recovered.retryCount, 3)
+    assert.equal(JSON.parse(recovered.cursor!).historyId, '110')
+    assert.deepEqual(await fixture.prisma.commsSyncJob.findUnique({ where: { id: history.id } }), history,
+      'a resource-scoped explicit import is unchanged')
+    assert.deepEqual(await fixture.jobs(), [])
+    const connection = await fixture.prisma.commsConnection.findUniqueOrThrow({ where: { id: fixture.connection.id } })
+    assert.ok(connection.initialSyncCompletedAt)
+    assert.ok(connection.lastMailReconciledAt)
+  })
+}
+
+runDatabaseTest('expired native Gmail cursor rebaselines the same job without an old-mail import', async (t) => {
+  const fixture = await seed(t)
+  const job = await fixture.prisma.commsSyncJob.create({ data: {
+    connectionId: fixture.connection.id, phase: 'incremental', cursor: JSON.stringify({ historyId: '1' }),
+  } })
+  let profileCalls = 0
+  registerConnector('google', () => createGoogleConnector({
+    clientId: 'fixture', pubsubTopic: '', fetch: async (url) => {
+      const expired = url.includes('/history?')
+      if (!expired) {
+        assert.ok(url.endsWith('/profile'))
+        profileCalls += 1
+      }
+      const body = expired ? {} : { historyId: '500' }
+      return { ok: !expired, status: expired ? 404 : 200, json: async () => body,
+        text: async () => JSON.stringify(body) }
+    },
+  }))
+  await fixture.incremental()
+  const reset = await fixture.prisma.commsSyncJob.findUniqueOrThrow({ where: { id: job.id } })
+  assert.equal(reset.phase, 'incremental')
+  assert.equal(reset.status, 'pending')
+  assert.equal(reset.cursor, null)
+  await fixture.incremental()
+  const complete = await fixture.prisma.commsSyncJob.findUniqueOrThrow({ where: { id: job.id } })
+  assert.equal(complete.status, 'completed')
+  assert.equal(JSON.parse(complete.cursor!).historyId, '500')
+  assert.equal(profileCalls, 1)
+  assert.deepEqual(await fixture.jobs(), [])
+})
+
+runDatabaseTest('Gmail expiry recovers missed arrivals once through a bounded window and resumes history', async (t) => {
+  const fixture = await seed(t)
+  const lastSync = Date.now() - 60_000
+  const baseline = lastSync - 3_600_000
+  fixture.setEvents([{ ...fixture.mail('overlap', 'Previously received'), occurredAt: new Date(lastSync - 1).toISOString() }])
+  await fixture.incremental()
+  await fixture.prisma.commsConnection.update({ where: { id: fixture.connection.id }, data: {
+    lastSuccessfulSyncAt: new Date(lastSync), initialSyncCompletedAt: new Date(baseline),
+  } })
+  const job = await fixture.prisma.commsSyncJob.create({ data: {
+    connectionId: fixture.connection.id, phase: 'incremental', cursor: JSON.stringify({ historyId: '1' }),
+  } })
+  let listCalls = 0
+  let caughtUp = false
+  registerConnector('google', () => createGoogleConnector({
+    clientId: 'fixture', pubsubTopic: '', fetch: async (url) => {
+      const request = new URL(url)
+      let body: unknown
+      if (url.includes('/history?') && request.searchParams.get('startHistoryId') === '1') {
+        return { ok: false, status: 404, json: async () => ({}), text: async () => '{}' }
+      }
+      if (url.endsWith('/profile')) body = { historyId: '500' }
+      else if (request.pathname.endsWith('/messages')) {
+        listCalls += 1
+        assert.equal(request.searchParams.get('q'), `after:${Math.floor(baseline / 1000) - 1}`)
+        body = { messages: [{ id: 'overlap' }, { id: 'missed' }, { id: 'before-monitoring' }] }
+      } else if (url.includes('/history?')) {
+        assert.equal(request.searchParams.get('startHistoryId'), caughtUp ? '600' : '500')
+        body = { historyId: '600', history: [{ messagesAdded: [{ message: { id: 'during-scan' } }] }] }
+        caughtUp = true
+      } else if (request.pathname.includes('/messages/')) {
+        const id = request.pathname.split('/').at(-1)!
+        const received = id === 'before-monitoring' ? baseline - 1 : id === 'overlap' ? lastSync - 1 : lastSync + 1
+        body = { id, threadId: `thread-${id}`, internalDate: String(received), payload: { headers: [] } }
+      } else throw new Error(`Unexpected provider operation: ${request.pathname}`)
+      return { ok: true, status: 200, json: async () => body, text: async () => JSON.stringify(body) }
+    },
+  }))
+  await fixture.incremental()
+  const reset = await fixture.prisma.commsSyncJob.findUniqueOrThrow({ where: { id: job.id } })
+  assert.equal(JSON.parse(reset.cursor!).kind, 'recovery')
+  await fixture.incremental()
+  assert.equal(listCalls, 1)
+  assert.equal((await fixture.jobs()).length, 3, 'previous + missed + mail arriving during recovery')
+  assert.equal(await fixture.prisma.commsEvent.count({ where: {
+    connectionId: fixture.connection.id, messageId: 'before-monitoring',
+  } }), 0, 'old provider records cannot be announced even if returned outside the query')
+  const complete = await fixture.prisma.commsSyncJob.findUniqueOrThrow({ where: { id: job.id } })
+  assert.equal(complete.status, 'completed')
+  assert.deepEqual(JSON.parse(complete.cursor!), { historyId: '600' })
+  await fixture.incremental()
+  assert.equal(listCalls, 1, 'ordinary sync now uses history instead of repeating the recovery scan')
+  assert.equal((await fixture.jobs()).length, 3)
 })
 
 runDatabaseTest('private IMAP arrivals notify only explicit owner watchers in their captured team', async (t) => {
@@ -284,4 +462,30 @@ runDatabaseTest('arrival delivery stays in its owner home and carries user prove
   await dispatchEventTriggers(fixture.prisma, { ...job, dedupeKey: 'deactivated-owner' })
   assert.equal(await fixture.prisma.agentTriggerDelivery.count({ where: { triggerId: own.trigger.id } }), 1,
     'queued arrivals recheck owner deactivation')
+})
+
+
+runDatabaseTest('arrival enqueue failure rolls back receipt and cursor; realtime failure cannot lose the wake', async (t) => {
+  const fixture = await seed(t)
+  fixture.setEvents([fixture.mail('retry-arrival', 'Receive once')])
+  const job = await fixture.prisma.commsSyncJob.create({ data: {
+    connectionId: fixture.connection.id, phase: 'incremental', cursor: 'previous-checkpoint',
+  } })
+  const faulty = fixture.prisma.$extends({ query: { $executeRaw: ({ args, query }) => {
+    if ('values' in args && Array.isArray(args.values) && args.values.includes('trigger.event.dispatch')) throw new Error('injected enqueue failure')
+    return query(args)
+  } } })
+  await assert.rejects(executeCommsIncrementalSyncJob({ prisma: faulty as unknown as PrismaClient,
+    encryptionSecret: SECRET }, { connectionId: fixture.connection.id }), /injected enqueue failure/)
+  assert.equal(await fixture.prisma.commsEvent.count({ where: { connectionId: fixture.connection.id } }), 0)
+  assert.equal((await fixture.prisma.commsSyncJob.findUniqueOrThrow({ where: { id: job.id } })).cursor,
+    'previous-checkpoint')
+  assert.deepEqual(await fixture.jobs(), [])
+  await executeCommsIncrementalSyncJob({ prisma: fixture.prisma, encryptionSecret: SECRET,
+    realtimeTransport: { publishWs: async () => { throw new Error('injected websocket failure') } } },
+  { connectionId: fixture.connection.id })
+  assert.equal((await fixture.jobs()).length, 1)
+  assert.equal((await fixture.prisma.commsSyncJob.findUniqueOrThrow({ where: { id: job.id } })).status, 'completed')
+  await fixture.incremental()
+  assert.equal((await fixture.jobs()).length, 1, 'receipt replay cannot enqueue another wake')
 })

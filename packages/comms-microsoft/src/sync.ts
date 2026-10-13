@@ -18,6 +18,7 @@ type DeltaCursor = {
   kind: 'initial' | 'incremental'
   folderIndex: number
   folders: FolderCursor[]
+  arrivalSince?: string
 }
 
 const minIso = (left: string | undefined, right: string): string =>
@@ -62,7 +63,10 @@ const parseCursor = (raw: string | undefined): DeltaCursor | undefined => {
       }]
     })
     if (folders.length !== candidate.folders.length) return undefined
-    return { kind: candidate.kind, folderIndex: candidate.folderIndex as number, folders }
+    if (candidate.arrivalSince !== undefined && (typeof candidate.arrivalSince !== 'string'
+      || !Number.isFinite(Date.parse(candidate.arrivalSince)))) return undefined
+    return { kind: candidate.kind, folderIndex: candidate.folderIndex as number, folders,
+      ...(typeof candidate.arrivalSince === 'string' ? { arrivalSince: candidate.arrivalSince } : {}) }
   } catch {
     return undefined
   }
@@ -121,11 +125,15 @@ const nextPage = async (
     folderId: current.id,
     pageUrl: current.pageLink ?? current.deltaLink,
     pageSize: resolvePageSize(deps),
+    arrivalSince: cursor.arrivalSince,
   })
   if (!page) throw new MicrosoftDeltaCursorExpiredError()
   const events = eventsFromPage(
     connection.externalTenantId,
-    page.value ?? [],
+    // Graph can include read-state changes outside its receivedDateTime filter.
+    // Provider receipt time, never sent time, admits a new-mail record.
+    (page.value ?? []).filter((message) => !cursor.arrivalSince || message['@removed']
+      || (message.receivedDateTime && Date.parse(message.receivedDateTime) >= Date.parse(cursor.arrivalSince))),
     new Date(nowMs(deps)).toISOString(),
   )
   const folders = cursor.folders.map((folder) => ({ ...folder }))
@@ -161,7 +169,7 @@ const nextPage = async (
     events,
     checkpoint: {
       ...checkpoint,
-      cursor: encodeCursor({ kind: 'incremental', folders, folderIndex: 0 }),
+      cursor: encodeCursor({ ...cursor, kind: 'incremental', folders, folderIndex: 0 }),
       ...bounds(events, checkpoint),
     },
     hasMore: false,
@@ -202,12 +210,16 @@ export const runMicrosoftIncrementalSync = async (
   connection: ConnectorConnectionContext,
   checkpoint: SyncCheckpoint,
 ): Promise<SyncResult> => {
-  // History and incremental worker jobs persist independent checkpoints. The
-  // first incremental job therefore starts empty even after history completed;
-  // establish a new delta baseline instead of treating it as a stale cursor.
-  // Any overlap is collapsed by CommsEvent's canonical idempotency layer.
+  // Native setup starts at a durable received-time cutoff, not a full mailbox
+  // import. Graph embeds this filter in opaque continuation links. Capture it
+  // before folder discovery so arrivals while that request runs are included.
   if (!checkpoint.cursor) {
-    return runMicrosoftInitialSync(client, deps, connection, checkpoint)
+    const arrivalSince = checkpoint.oldestImportedAt ?? new Date(nowMs(deps)).toISOString()
+    const initial: DeltaCursor = { kind: 'initial', folderIndex: 0, arrivalSince,
+      folders: await loadFolders(client, connection.credential.accessToken) }
+    if (!initial.folders.length) return { events: [], hasMore: false,
+      checkpoint: { ...checkpoint, cursor: encodeCursor({ ...initial, kind: 'incremental' }) } }
+    return nextPage(client, deps, connection, initial, checkpoint)
   }
   const cursor = parseCursor(checkpoint.cursor)
   // An empty incremental job bootstraps through the same folder delta walk as

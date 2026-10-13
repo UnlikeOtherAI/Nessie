@@ -101,7 +101,7 @@ export const queueOwnedCommsConnectionSync = async (
   if (connection.status === 'disconnected') {
     throw new CommsConnectionManagementError('CONNECTION_DISCONNECTED')
   }
-  const phase = connection.initialSyncCompletedAt ? 'incremental' : 'initial'
+  const phase = connection.provider !== 'slack' || connection.initialSyncCompletedAt ? 'incremental' : 'initial'
   const topic = phase === 'incremental'
     ? COMMS_SYNC_INCREMENTAL_TOPIC
     : COMMS_SYNC_INITIAL_TOPIC
