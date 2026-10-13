@@ -205,6 +205,9 @@ const terminalNotice = (
   outcome: TerminalApprovalOutcome,
   reason?: 'team_off',
 ): string => {
+  if (approval.toolName === 'email_send') return outcome === 'rejected'
+    ? 'The email was cancelled. No message was sent.'
+    : 'The email review expired. No message was sent.'
   if (approval.action === APPROVAL_ACTIONS.deepCrmToolContinue) {
     const card = ApprovalContextSchema.safeParse(approval.context)
     const deepCrm = card.success ? card.data.deepCrm : undefined
@@ -275,6 +278,9 @@ export const terminalizeWaitingApprovalRunInTransaction = async (
         runId: approval.runId,
         status: outcome,
         toolName: approval.toolName,
+        ...(approval.toolName === 'email_send' ? { notice: {
+          version: 1, key: 'email_review_closed', partial: false, outcome,
+        } } : {}),
       },
     } as Prisma.InputJsonValue,
     onBehalfOfUserId: run.principalUserId,
