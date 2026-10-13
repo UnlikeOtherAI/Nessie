@@ -254,3 +254,15 @@ resource, model, principal and cloud policy. Optional `inference` detail exposes
 source/provider/model and the owned executor computer doorway only to its exact
 custodian. Availability is an eligibility projection, never a substitute for the
 queued admission or independent native runtime activation proof.
+
+
+Private custom creation uses `POST /api/agents` with `visibility: private` and
+`executorModelSelection: {hostId, modelName, manifestDigest}`. Provider, model
+and non-null subscription fields cannot accompany that selection. The API
+prepares the current owned observation and activates it in the same transaction
+as the agent and private home. Failure publishes none of them. This path omits
+optional deployment avatar/style work and never queries the paid catalogue.
+`GET /api/agents/models?scope=private_create` reads only the actual human's
+selected-team executor observations before an agent exists; it needs no Ledger
+catalogue or UOA billing session. Existing-agent and draft scopes are exclusive.
+The home remains the private agent chat and the doorway is its model chooser.

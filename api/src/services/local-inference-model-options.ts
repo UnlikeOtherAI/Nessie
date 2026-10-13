@@ -12,7 +12,8 @@ import { LOCAL_INFERENCE_ENABLED_SETTING_KEY, resolveScopedSetting } from '@ness
  */
 export const listLocalInferenceModelOptions = async (
   prisma: PrismaClient,
-  input: { organizationId: string; teamId?: string | null; userId: string; config?: NessieConfig; agentId?: string },
+  input: { organizationId: string; teamId?: string | null; userId: string; config?: NessieConfig; agentId?: string;
+    privateCreate?: boolean },
 ): Promise<AgentModelOption[]> => {
   const enabled = await resolveScopedSetting<boolean>(prisma, {
     organizationId: input.organizationId,
@@ -39,12 +40,14 @@ export const listLocalInferenceModelOptions = async (
   const agent = input.agentId ? await prisma.agent.findFirst({ where: {
     id: input.agentId, deletedAt: null,
     OR: [{ organizationId: input.organizationId, ownerUserId: input.userId, visibility: 'private',
-      teamId: input.teamId ?? '' }, { systemManaged: true, AND: [{ OR: [{ organizationId: input.organizationId }, { organizationId: null }] },
+      teamId: input.teamId ?? '' }, { systemManaged: true, AND: [
+        { OR: [{ organizationId: input.organizationId }, { organizationId: null }] },
         { OR: [{ agentKind: 'personal_assistant' }, { agentKind: 'shared', systemSlug: 'agent-designer' }] }] }],
   }, select: { id: true } }) : null
   const options = await Promise.all(hosts.map(async (host): Promise<AgentModelOption[]> => {
     if (host.role === 'chatgpt') {
-      if (!input.config || !input.teamId || !agent || host.personalTeamId !== input.teamId) return []
+      if (!input.config || !input.teamId || (!agent && !input.privateCreate)
+        || host.personalTeamId !== input.teamId) return []
       try {
         await resolvePersonalInferenceHostPrincipal(prisma, { config: input.config, hostId: host.id,
           organizationId: input.organizationId, teamId: input.teamId, ownerUserId: input.userId })
