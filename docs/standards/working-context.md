@@ -49,6 +49,12 @@ versions, conversation snapshots and room-share grants are rechecked. A revoked
 required source parks/fails the run; deleting it from a summary is not permission
 to continue. Derived notes and exact spans retain server-assigned dependencies.
 Evidence retrieval checks its own source lineage before decompression.
+Knowledge-version rechecks use the same canonical principal as the original KB
+read: the authorized effective person from the run's actor context when present,
+otherwise the autonomous agent. The source receipt grants nothing; current UOA
+membership, selected team, document entitlement, exact version/hash and retained
+basis must still pass. A person's permitted private document must not be
+misreported as revoked merely because the bot does not own that space.
 
 Final provider serialization records a content-free receipt in the existing
 invocation/usage metadata: exact serialized payload hash/UTF-8 size, actual message
