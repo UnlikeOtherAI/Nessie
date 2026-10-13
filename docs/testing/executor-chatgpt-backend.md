@@ -46,7 +46,7 @@ Export the dedicated migrated `DATABASE_URL` as required by the testing standard
 then run:
 
 ```sh
-pnpm exec turbo run test:chatgpt-backend --filter=@nessie/executor --filter=@nessie/runtime --concurrency=2
+pnpm exec turbo run test:chatgpt-backend --filter=@nessie/executor --filter=@nessie/runtime --filter=@nessie/local-inference-host --concurrency=2
 ```
 
 This fixture gate covers model visibility/capacity/source, uncapped requests,
@@ -58,3 +58,30 @@ eligibility, live Responses compatibility or server private admission. Those
 remain prerequisites for an authenticated private-run smoke before product
 activation. Portable compilation and tests run on Maxis under the repository
 resource policy.
+
+## Source-aware resource consumer contract
+
+Claim polls, resource attachment/control/admission and termination carry optional
+`inferenceSource`. Absence or explicit `local_weights` belongs only to the default
+physical pool. The cloud resource signature uses a separate domain and binds
+profile, generation and consent, so a physical proof cannot authorize a cloud
+resource or be downgraded after signing.
+
+`LocalInferenceCoordinator.openChatgpt` uses the canonical protected
+`personal-inference/cloud-capacity/<profile>/<generation>/<consent>` directory.
+It shares the same slot/control mechanism without sharing physical Ollama slots
+or keys. Cloud completion or interruption durably queues its confirmed/unknown
+termination before releasing local transport capacity. A transport crash produces
+an unknown receipt, never a provider-stop claim. Failed submission preserves the
+receipt; interrupted local cleanup preserves the already-recorded outcome.
+`confirmStopped` is unavailable for a cloud pool. Existing physical uncertain
+slots retain their nonexpiring confirmation behavior.
+
+Server consumers must keep `LocalInferenceHost.resourceId` as the default
+physical pointer and register cloud resources separately by delegated host and
+exact profile/generation/consent under the selected owner/team. They must validate
+host role and source before attachment or claim, return matching source in control
+and admission, and never choose another pool on a miss. An unknown cloud
+termination releases server concurrency only; durable accepted-attempt no-replay
+and root unknown liability remain. Resource projection and the verified auth
+consumer must both be integrated before production discovery/claims are enabled.
