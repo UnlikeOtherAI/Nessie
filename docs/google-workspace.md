@@ -61,8 +61,10 @@ derive a capability from a raw scope string at a call site. Plan and phasing:
 - **A composed email is a durable row whose CONTENT an approval binds.**
   Rule and rationale: [standards/google-workspace.md](standards/google-workspace.md) → "An approval over provider content binds
   the content". Facts not restated there: `sendDraftForUser` holds a direct human
-  send for `NESSIE_GMAIL_UNDO_WINDOW_MS` (default 15s) so the card can offer
-  Undo, and a worker sweep dispatches it when the window elapses — without the
+  send for an optional caller-selected `holdMs` undo window so the card can offer
+  Undo. The human Mail form selects that window with
+  `NESSIE_GMAIL_UNDO_WINDOW_MS` (default 15s); the low-level service also accepts
+  an explicit `holdMs`. A worker sweep dispatches it when the window elapses — without the
   sweep a held send would sit in `sending` forever. A provider failure returns
   the row to `draft` so the person keeps an affordance.
 - **The draft card carries identifiers only.** Message metadata is readable by
