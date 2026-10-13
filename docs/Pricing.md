@@ -62,6 +62,9 @@ also update this document.
 Use new immutable UOA tariff versions and Stripe Prices when amounts change.
 Do not rewrite an existing invoice, silently migrate an accepted subscription,
 or change credit denominations/top-up consent to achieve a retail price ending.
+Seats retain UOA's membership-interval rating and amount-based invoice lines;
+they do not require a second licensed Stripe seat item. Storage uses its own
+licensed monthly Stripe Prices with the purchased block quantity.
 
 ## Private friends-and-family tariff
 
@@ -265,11 +268,20 @@ Inspection on 2026-10-13 found:
 | --- | --- | --- |
 | Seats | UOA supports per-seat prices, automatic/fixed quantities and proration; Nessie renders them | Configure the regional catalogue and explicit product standing |
 | Live Nessie tariff | UOA admin showed “At cost (no payment)”, zero monthly fee, no assignments and zero subscriptions listed | Do not mistake that default for collecting seat or usage payments |
+| Stripe mode/catalogue | UOA's configured credential resolves to the Mac CLI's account in **test mode**; the three specified storage Prices were created and read back in that test account | Bind the tested catalogue through UOA; live collection needs a deliberate rollout, not a global mode change during product development |
 | Trials | Existing Stripe `trialing` projection starts billable seat evidence; blanket free rating waives usage | Explicit configurable fee waiver, expiry and cost-preserving trial contract |
 | History/admission | Team and invitation authority is already UOA-backed | Shared server history boundary, recoverable seat waiting flow and visible notices |
 | Storage | File byte ledger and hard quotas exist | Immediate counters plus daily complete DB measurement, block commerce/mandate and automatic expansion |
 | Recovery | Credit refusal notices and per-caller billing attention exist | Durable admin-wide notifications/PA, weekday grace and phone warnings/email/release |
 | Private pricing | UOA has at-cost tariffs | Verify every paid service, particularly phone pricing, honours the private company assignment |
+
+Test storage catalogue: account `acct_1Sn2VfGY1l8e0vu2`, product
+`prod_VQw4xRwxEY9C2r`; monthly licensed Prices are
+`price_1UQ4CeGY1l8e0vu2SbC1rJQo` (EUR 999 minor units),
+`price_1UQ4CgGY1l8e0vu2uKPS2yzh` (GBP 849), and
+`price_1UQ4CiGY1l8e0vu2dDg7U3Ld` (USD 1099). Their lookup keys are
+`uoa_nessie_storage_{eur,gbp,usd}_tb_month_v1`. These are test resources only;
+creating them did not subscribe or charge any customer or enable collection.
 
 Before marking complete, verify seat deduplication, trial boundaries, private
 tariff invisibility, zero-markup provider quotes, immediate upload concurrency,
