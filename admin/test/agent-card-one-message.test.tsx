@@ -64,7 +64,9 @@ const apiClient = {
 // real component draws for a given presenter, which is the only fact under
 // test here.
 const render = (card: AgentCardPresenter): string => {
-  const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: Infinity }, mutations: { gcTime: Infinity } } })
+  const queryClient = new QueryClient({ defaultOptions: {
+    queries: { retry: false, gcTime: Infinity }, mutations: { gcTime: Infinity },
+  } })
   queryClient.setQueryData(agentCardKeys.card(CARD_ID), card)
   return renderToStaticMarkup(
     createElement(
