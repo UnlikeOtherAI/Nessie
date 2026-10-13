@@ -48,11 +48,25 @@ for (const revoked of ['setting', 'generation', 'policy_version', 'binding', 're
     if (revoked === 'region') await f.prisma.scopedSetting.create({ data: { organizationId: f.seed.organizationId,
       scope: 'team', teamId: f.teamId, key: MODEL_HOSTING_REGIONS_SETTING_KEY, value: ['eu'],
       updatedByUserId: f.owner.id } })
-    if (revoked === 'shared_origin') await f.prisma.channelMember.create({ data: { channelId: f.thread.channelId,
-      userId: (await f.prisma.user.create({ data: { email: `${randomUUID()}@other-source-fixture.test`,
-        displayName: 'Other local source fixture' } })).id } }).then(member => {
-      f.extraUserIds.push(member.userId!)
-    })
+    if (revoked === 'shared_origin') {
+      const other = await f.prisma.user.create({ data: { email: `${randomUUID()}@other-source-fixture.test`,
+        displayName: 'Other local source fixture' } })
+      f.extraUserIds.push(other.id)
+      await f.prisma.organizationMember.create({ data: { organizationId: f.seed.organizationId, userId: other.id } })
+      await f.prisma.teamMember.create({ data: { teamId: f.teamId, userId: other.id } })
+      const shared = await f.prisma.channel.create({ data: { organizationId: f.seed.organizationId,
+        projectId: f.thread.channel.projectId, teamId: f.teamId, label: 'Shared attempted origin',
+        slug: `shared-attempt-${randomUUID()}`, type: 'channel', visibility: 'public' } })
+      f.extraChannelIds.push(shared.id)
+      await f.prisma.channelMember.createMany({ data: [f.owner.id, other.id].map(userId => ({
+        channelId: shared.id, userId })) })
+      const thread = await f.prisma.thread.create({ data: { channelId: shared.id } })
+      f.extraThreadIds.push(thread.id)
+      const origin = await f.prisma.message.create({ data: { threadId: thread.id, userId: f.owner.id,
+        role: 'user', content: 'Shared attempted source fixture.' } })
+      await f.prisma.run.update({ where: { id: f.pin.personalAuthority.runId },
+        data: { threadId: thread.id, triggerMessageId: origin.id } })
+    }
     if (revoked === 'missing_proof') await f.prisma.localInferenceAttempt.update({ where: { id: f.attempt.id },
       data: { personalInputAuthority: Prisma.DbNull } })
     if (revoked === 'changed_source') await f.prisma.message.update({ where: { id: f.origin.id },

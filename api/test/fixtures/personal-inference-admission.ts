@@ -27,7 +27,7 @@ const key = () => {
 /** Actual DB authority and signed daemon requests; no provider call or readiness assertion. */
 export const personalAdmissionFixture = async (t: TestContext, builtin?: 'personal_assistant' | 'agent-designer') => {
   const prisma = barrierClient(), seed = await seedLiveness(prisma)
-  const extraUserIds: string[] = []
+  const extraUserIds: string[] = [], extraThreadIds: string[] = [], extraChannelIds: string[] = []
   const ownerId = randomUUID(), hostId = randomUUID(), executorId = randomUUID(), bindingId = randomUUID()
   t.after(async () => {
     await prisma.localInferenceAttempt.deleteMany({ where: { organizationId: seed.organizationId } })
@@ -41,6 +41,9 @@ export const personalAdmissionFixture = async (t: TestContext, builtin?: 'person
     await prisma.executor.deleteMany({ where: { id: executorId } })
     await prisma.scopedSetting.deleteMany({ where: { organizationId: seed.organizationId } })
     await prisma.localInferencePolicyVersion.deleteMany({ where: { organizationId: seed.organizationId } })
+    await prisma.run.deleteMany({ where: { threadId: { in: extraThreadIds } } })
+    await prisma.thread.deleteMany({ where: { id: { in: extraThreadIds } } })
+    await prisma.channel.deleteMany({ where: { id: { in: extraChannelIds } } })
     await seed.cleanup()
     await prisma.user.deleteMany({ where: { id: { in: [ownerId, ...extraUserIds] } } })
     await prisma.$disconnect()
@@ -82,7 +85,7 @@ export const personalAdmissionFixture = async (t: TestContext, builtin?: 'person
     personalDelegationId: delegation.id, publicKey: companion.publicKey, publicKeyFingerprint: companion.fingerprint,
     inferenceResourceId: resource.id, inventory: [model], inventoryObservedAt: new Date(), lastSeenAt: new Date() } })
   await prisma.agent.update({ where: { id: seed.agentId }, data: { ownerUserId: builtin ? null : owner.id,
-    visibility: builtin ? 'workspace' : 'private', organizationId: builtin ? null : seed.organizationId,
+    visibility: builtin ? 'team' : 'private', organizationId: builtin ? null : seed.organizationId,
     teamId: builtin ? null : teamId, provider: builtin ? null : 'executor/chatgpt',
     model: builtin ? null : model.name, systemManaged: Boolean(builtin),
     agentKind: builtin === 'personal_assistant' ? 'personal_assistant' : 'shared',
@@ -169,5 +172,5 @@ export const personalAdmissionFixture = async (t: TestContext, builtin?: 'person
     }, purpose, body, sequence)
   }
   return { prisma, seed, owner, host, binding, resource, attempt, source, pin, invoke, config,
-    ring, origin, teamId, executorId, delegation, thread, companion, extraUserIds }
+    ring, origin, teamId, executorId, delegation, thread, companion, extraUserIds, extraThreadIds, extraChannelIds }
 }
