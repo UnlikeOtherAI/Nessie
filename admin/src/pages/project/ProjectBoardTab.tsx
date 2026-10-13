@@ -174,6 +174,7 @@ export const ProjectBoardTab = ({ board, onAddToEpic, onOpenTask, projectId }: P
         ) : (
           <KanbanBoard
             boardId={board.id}
+            managedSourceId={board.managedSourceId}
             filterKey={filterKey}
             columns={columns}
             key={board.id}

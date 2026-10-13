@@ -98,15 +98,18 @@ export const setRefreshCookie = (
   rawToken: string,
   config: NessieConfig,
   maxAgeSeconds: number,
+  slot: RefreshCookieSlot = readAccountSlot(reply.request),
 ): void => {
-  reply.setCookie(refreshCookieName(readAccountSlot(reply.request)), rawToken, {
+  reply.setCookie(refreshCookieName(slot), rawToken, {
     ...cookieOptions(config.mode),
     maxAge: maxAgeSeconds,
   })
 }
 
-export const clearRefreshCookie = (reply: FastifyReply, config: NessieConfig): void => {
-  reply.clearCookie(refreshCookieName(readAccountSlot(reply.request)), cookieOptions(config.mode))
+export const clearRefreshCookie = (
+  reply: FastifyReply, config: NessieConfig, slot: RefreshCookieSlot = readAccountSlot(reply.request),
+): void => {
+  reply.clearCookie(refreshCookieName(slot), cookieOptions(config.mode))
 }
 
 /**
@@ -122,8 +125,9 @@ export const clearAccountSlotCookie = (
   reply.clearCookie(refreshCookieName(slot), cookieOptions(mode))
 }
 
-export const readRefreshCookie = (request: FastifyRequest): string | null =>
-  request.cookies?.[refreshCookieName(readAccountSlot(request))] ?? null
+export const readRefreshCookie = (
+  request: FastifyRequest, slot: RefreshCookieSlot = readAccountSlot(request),
+): string | null => request.cookies?.[refreshCookieName(slot)] ?? null
 
 /**
  * Every sign-in this browser presented: the original cookie first, then each
