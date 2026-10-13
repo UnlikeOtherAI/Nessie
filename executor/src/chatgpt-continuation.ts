@@ -1,6 +1,7 @@
 import { isDeepStrictEqual } from 'node:util'
 import {
   PersonalInferenceAuthoritySchema, ResponsesContinuationSchema, ResponsesReplayItemsSchema,
+  decodeProviderToolArguments,
   type LocalInferenceAttemptRequest, type ProviderMessage, type ResponsesContinuation, type ResponsesReplayItem,
 } from '@nessie/schemas'
 import { sameChatgptSource } from './chatgpt-auth-provider.js'
@@ -37,8 +38,7 @@ export const replayChatgptContinuation = (
   const calls = message.toolCalls ?? []
   if (calls.length !== functions.length || functions.some((item, index) => {
     const call = calls[index]!
-    let args: unknown
-    try { args = JSON.parse(item.arguments) as unknown } catch { args = { _malformedArguments: item.arguments } }
+    const args = decodeProviderToolArguments(item.arguments)
     return item.namespace !== 'nessie' || item.name !== functionName(call.toolName)
       || item.call_id !== call.toolCallId || !isDeepStrictEqual(args, call.arguments)
   })) return refuse()
