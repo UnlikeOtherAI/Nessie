@@ -124,7 +124,8 @@ databaseTest('shared incoming actions wake their granted agent once and recheck 
   assert.equal(helperGrant?.success, true, helperGrant?.output)
   const otherTeam = await prisma.team.create({ data: { projectId: project.id, name: 'Other team' } })
   const foreign = await dispatchMailTool('email_account_clients_access', { ...helperRef, allowed: false },
-    { ...context, channel: { ...context.channel, teamId: otherTeam.id } }, '{}')
+    { ...context, actorContext: AuthorizedActionContextSchema.parse({ ...actor,
+      tenant: { ...actor.tenant, teamId: otherTeam.id } }) }, '{}')
   assert.equal(foreign?.success, false, 'an organisation admin cannot use another selected team’s mailbox')
   await prisma.commsEndpointGrant.delete({ where: { endpointId_userId: {
     endpointId: endpoint.id, userId: user.id } } })
