@@ -21,9 +21,11 @@ import { syncEnrolledCommsEndpoint } from '../../src/control/comms-endpoint-sync
 import { evaluateClientsSendGate } from '../../src/run/execute/clients-send-gate.js'
 import { revalidateClientsReplyRunAdmission } from '../../src/run/execute/clients-reply-admission.js'
 import type { RunContext } from '../../src/run/execute/types.js'
-import { runClientsReadTool, runClientsReplyTool } from '../../src/run/pa-tools/clients-tools.js'
+import { runClientsReplyTool } from '../../src/run/pa-tools/clients-tools.js'
+import { dispatchClientsTool } from '../../src/run/clients-tool-dispatch.js'
 import type { BuiltinToolRuntimeContext } from '../../src/run/tool-types.js'
-import { hashJsonValue } from '../../src/run/tool-util.js'
+import { hashJsonValue, truncateToolResult } from '../../src/run/tool-util.js'
+import { redactToolOriginalOutput } from '../../src/run/tool-original-output.js'
 import { withClients, type ClientsFixture } from './clients-fixture.js'
 import { META_WORKER_ENCRYPTION } from './comms-meta-fixture.js'
 
@@ -153,10 +155,14 @@ const conversationOf = async (fixture: MailFixture) => fixture.prisma.commsConve
 })
 
 const replyToken = async (context: BuiltinToolRuntimeContext): Promise<string> => {
-  const read = await runClientsReadTool(context, {})
-  const token = /replyToken: (\S+)/.exec(read.outputPreview)?.[1]
-  assert.ok(token, read.outputPreview)
-  assert.match(read.outputPreview, /no provider reply deadline/)
+  const read = await dispatchClientsTool('clients_read', {}, context, '{}')
+  assert.ok(read?.success, 'the actual dispatcher must successfully read the conversation')
+  // The loop and durable evidence writer scan again after builtin dispatch.
+  const output = redactToolOriginalOutput(truncateToolResult(read.output))
+  assert.equal(output, read.output, 'the receipt must survive every credential-redaction boundary')
+  const token = /replyToken: (\S+)/.exec(output)?.[1]
+  assert.ok(token, 'clients_read must expose a complete reply receipt to the model')
+  assert.match(output, /no provider reply deadline/)
   return token
 }
 
@@ -237,7 +243,13 @@ databaseTest('only the consumed exact human approval permits an explicit send of
     const continued = await prisma.run.create({ data: { agentId, threadId: parked.threadId,
       continuationOfRunId: parked.id, status: 'running' } })
     const context = fixture.toolContext({ conversationId: conversation.id, runId: continued.id })
-    const args = { replyToken: await replyToken(context), text: 'Here is the reviewed answer.' }
+    const receipt = await replyToken(context)
+    const readCall = await prisma.toolCall.create({ data: { runId: parked.id, agentId,
+      toolName: 'clients_read', inputSummary: '{}', outputPreview: `replyToken: ${receipt}`,
+      success: true, startedAt: new Date(), endedAt: new Date() } })
+    const durableRead = await prisma.toolCall.findUniqueOrThrow({ where: { id: readCall.id } })
+    const args = { replyToken: /replyToken: (\S+)/.exec(durableRead.outputPreview!)![1]!,
+      text: 'Here is the reviewed answer.' }
     const approval = await prisma.approvalRequest.create({ data: { organizationId, agentId, runId: parked.id,
       requesterId: agentId, action: 'tool.invoke', reason: 'Review this draft', status: 'approved',
       requiredApproverUserId: fixture.memberId, resolverId: fixture.memberId, resolvedAt: new Date(), continuationToken: 'fixture-approval-proof',
