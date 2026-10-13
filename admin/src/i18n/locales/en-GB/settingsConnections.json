@@ -801,6 +801,6 @@
     "default": "Whole mailbox",
     "inherit": "Inherit",
     "none": "No action",
-    "permissionHint": "Only agents with existing access are available. Sending and approval permissions stay unchanged."
+    "permissionHint": "Only agents with existing access are available. A person must press Send for every email."
   }
 }

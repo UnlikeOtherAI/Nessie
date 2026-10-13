@@ -801,6 +801,6 @@
     "default": "Todo el buzón",
     "inherit": "Heredar",
     "none": "Sin acción",
-    "permissionHint": "Solo están disponibles los agentes con acceso existente. Los permisos de envío y aprobación no cambian."
+    "permissionHint": "Solo están disponibles los agentes con acceso existente. Una persona debe pulsar Enviar en cada correo."
   }
 }

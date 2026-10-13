@@ -801,6 +801,6 @@
     "default": "Gesamtes Postfach",
     "inherit": "Übernehmen",
     "none": "Keine Aktion",
-    "permissionHint": "Nur Agenten mit bestehendem Zugriff sind verfügbar. Sende- und Genehmigungsrechte bleiben unverändert."
+    "permissionHint": "Nur Agenten mit bestehendem Zugriff sind verfügbar. Jede E-Mail muss ein Mensch mit Senden abschicken."
   }
 }

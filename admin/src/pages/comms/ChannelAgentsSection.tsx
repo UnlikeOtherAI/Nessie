@@ -2,7 +2,8 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { ApiClientError } from '@nessie/client-core'
-import { CommsAgentModeSchema, type CommsAgentMode, type CommsEndpoint, type CommsEndpointAgent } from '@nessie/schemas'
+import type { CommsAgentMode, CommsEndpoint, CommsEndpointAgent } from '@nessie/schemas'
+import { commsAgentModeOptions, presentedCommsAgentMode } from '../../components/features/comms/agent-mode-policy'
 import { AgentVisibilityPill, agentSelectionLabel } from '../../components/shared/AgentVisibilityPill'
 import { QueryState } from '../../components/shared/QueryState'
 import {
@@ -11,8 +12,6 @@ import {
   useRemoveCommsEndpointAgent,
   useSetCommsEndpointAgent,
 } from '../../facades/comms/agents'
-
-const MODES = CommsAgentModeSchema.options
 
 /** A refusal in words, placed under the control that caused it. */
 const useAgentRefusal = () => {
@@ -31,10 +30,11 @@ const useAgentRefusal = () => {
   }
 }
 
-const RoleSelect = ({ disabled, label, onChange, value }: {
+const RoleSelect = ({ disabled, label, onChange, provider, value }: {
   disabled?: boolean
   label: string
   onChange: (mode: CommsAgentMode) => void
+  provider: CommsEndpoint['provider']
   value: CommsAgentMode
 }) => {
   const { t } = useTranslation('comms')
@@ -44,14 +44,20 @@ const RoleSelect = ({ disabled, label, onChange, value }: {
       className="admin-input"
       disabled={disabled}
       onChange={(event) => onChange(event.target.value as CommsAgentMode)}
-      value={value}
+      value={presentedCommsAgentMode(provider, value)}
     >
-      {MODES.map((mode) => <option key={mode} value={mode}>{t(`agents.modes.${mode}`)}</option>)}
+      {commsAgentModeOptions(provider).map((mode) => <option key={mode} value={mode}>
+        {provider === 'email'
+          ? mode === 'on_request' ? t('agents.emailModes.on_request') : t('agents.emailModes.draft')
+          : t(`agents.modes.${mode}`)}
+      </option>)}
     </select>
   )
 }
 
-const AgentRow = ({ agent, endpointId }: { agent: CommsEndpointAgent; endpointId: string }) => {
+const AgentRow = ({ agent, endpointId, provider }: {
+  agent: CommsEndpointAgent; endpointId: string; provider: CommsEndpoint['provider']
+}) => {
   const { t } = useTranslation('comms')
   const setAgent = useSetCommsEndpointAgent(endpointId)
   const remove = useRemoveCommsEndpointAgent(endpointId)
@@ -62,7 +68,10 @@ const AgentRow = ({ agent, endpointId }: { agent: CommsEndpointAgent; endpointId
     setError('')
     try { await action() } catch (cause) { setError(refusal(cause)) }
   }
-  const choose = (mode: CommsAgentMode) => void run(() => setAgent.mutateAsync({ agentId: agent.agentId, mode }))
+  const mode = presentedCommsAgentMode(provider, agent.mode)
+  const choose = (choice: CommsAgentMode) => void run(() => setAgent.mutateAsync({
+    agentId: agent.agentId, mode: presentedCommsAgentMode(provider, choice),
+  }))
   return (
     <li className="space-y-1 py-3" data-agent-id={agent.agentId}>
       <div className="flex flex-wrap items-center gap-2">
@@ -79,7 +88,8 @@ const AgentRow = ({ agent, endpointId }: { agent: CommsEndpointAgent; endpointId
               disabled={busy}
               label={t('agents.roleFor', { agent: agent.name })}
               onChange={choose}
-              value={agent.mode}
+              provider={provider}
+              value={mode}
             />
           </div>
           <button
@@ -92,14 +102,18 @@ const AgentRow = ({ agent, endpointId }: { agent: CommsEndpointAgent; endpointId
           </button>
         </div>
       </div>
-      <p className="text-xs text-[color:var(--tx3)]">{t(`agents.modeHelp.${agent.mode}`)}</p>
+      <p className="text-xs text-[color:var(--tx3)]">
+        {provider === 'email'
+          ? mode === 'on_request' ? t('agents.emailModeHelp.on_request') : t('agents.emailModeHelp.draft')
+          : t(`agents.modeHelp.${mode}`)}
+      </p>
       {agent.authorized ? null : (
         <div className="flex flex-wrap items-center gap-2 text-xs text-[color:var(--warning-text)]">
           <span>{t('agents.unauthorized')}</span>
           <button
             className="admin-button admin-button-secondary admin-button-compact"
             disabled={busy}
-            onClick={() => choose(agent.mode)}
+            onClick={() => choose(mode)}
             type="button"
           >
             {t('agents.reauthorize')}
@@ -111,7 +125,7 @@ const AgentRow = ({ agent, endpointId }: { agent: CommsEndpointAgent; endpointId
   )
 }
 
-const AddAgent = ({ endpointId }: { endpointId: string }) => {
+const AddAgent = ({ endpointId, provider }: { endpointId: string; provider: CommsEndpoint['provider'] }) => {
   const { t } = useTranslation('comms')
   const candidates = useCommsEndpointAgentCandidates(endpointId, true)
   const setAgent = useSetCommsEndpointAgent(endpointId)
@@ -124,7 +138,7 @@ const AddAgent = ({ endpointId }: { endpointId: string }) => {
     if (!agentId) return
     setError('')
     try {
-      await setAgent.mutateAsync({ agentId, mode })
+      await setAgent.mutateAsync({ agentId, mode: presentedCommsAgentMode(provider, mode) })
       setAgentId('')
       setMode('on_request')
     } catch (cause) { setError(refusal(cause)) }
@@ -161,7 +175,7 @@ const AddAgent = ({ endpointId }: { endpointId: string }) => {
           </select>
         </div>
         <div className="min-w-0 flex-[1_1_10rem] sm:flex-none">
-          <RoleSelect label={t('agents.newRole')} onChange={setMode} value={mode} />
+          <RoleSelect label={t('agents.newRole')} onChange={setMode} provider={provider} value={mode} />
         </div>
         <button
           className="admin-button admin-button-secondary admin-button-compact"
@@ -172,7 +186,11 @@ const AddAgent = ({ endpointId }: { endpointId: string }) => {
           {t('agents.add')}
         </button>
       </div>
-      <p className="text-xs text-[color:var(--tx3)]">{t(`agents.modeHelp.${mode}`)}</p>
+      <p className="text-xs text-[color:var(--tx3)]">
+        {provider === 'email'
+          ? mode === 'on_request' ? t('agents.emailModeHelp.on_request') : t('agents.emailModeHelp.draft')
+          : t(`agents.modeHelp.${mode}`)}
+      </p>
       {error ? <p className="text-xs text-[color:var(--danger-text)]" role="alert">{error}</p> : null}
     </div>
   )
@@ -202,7 +220,10 @@ export const ChannelAgentsSection = ({ endpoint }: { endpoint: CommsEndpoint }) 
         ) : null}
       </div>
       {endpoint.canManageAgents ? <>
-        <p className="text-sm text-[color:var(--tx3)]">{t('agents.intro', { label: endpoint.label })}</p>
+        <p className="text-sm text-[color:var(--tx3)]">
+          {endpoint.provider === 'email'
+            ? t('agents.emailIntro', { label: endpoint.label }) : t('agents.intro', { label: endpoint.label })}
+        </p>
         <QueryState errorLabel={t('agents.error')} loadingLabel={t('agents.loading')} query={agents}>
           {() => (
             <>
@@ -211,11 +232,11 @@ export const ChannelAgentsSection = ({ endpoint }: { endpoint: CommsEndpoint }) 
               ) : (
                 <ul className="divide-y divide-[color:var(--sep)]" aria-label={t('agents.title')}>
                   {(agents.data?.agents ?? []).map((agent) => (
-                    <AgentRow agent={agent} endpointId={endpoint.id} key={agent.agentId} />
+                    <AgentRow agent={agent} endpointId={endpoint.id} key={agent.agentId} provider={endpoint.provider} />
                   ))}
                 </ul>
               )}
-              <AddAgent endpointId={endpoint.id} />
+              <AddAgent endpointId={endpoint.id} provider={endpoint.provider} />
             </>
           )}
         </QueryState>

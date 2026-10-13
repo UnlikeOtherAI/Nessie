@@ -330,6 +330,10 @@ the named monitor's unresolved authorization failure.
   not. This never authorizes an agent to approve its own proposal.
   A named `on_request` agent retains the same pinned full preview and reviewed
   Send for a manually requested proposal; this does not make arrivals wake it.
+  The account's Agents section offers **On request** and **Draft**. Retained
+  `auto` rows display as Draft without a read-time write; explicit reauthorization
+  updates only the chosen row. Email status and Folder actions help state the
+  same human Send requirement. Other providers retain their existing controls.
 - **Exact mail approval is private and short-lived.** A pending
   `gmail_draft_send` or `mailbox_send` approval may fetch one frozen full
   envelope/body preview only for its pinned approver; public approval reads
