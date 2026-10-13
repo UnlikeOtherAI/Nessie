@@ -251,25 +251,28 @@ export const CommsConversationComposer = ({
     }
   }
 
-  const prepareEmail = async () => {
+  const prepareEmail = () => {
     if (!selectedStream || selectedStream.provider !== 'email' || !replyTo || submitted
       || emailDraft.isPending || mutation.reply.isPending || filesNotReady) return
     setError(null)
     setNotice('')
     closePicker()
     if (replyDraft.draft.aiEmail) { setEmailOpen(true); return }
-    try {
-      const prepared = await emailDraft.mutateAsync({ body: replyDraft.draft.body,
-        expectedRevision: conversation.revision, expectedSendFenceRevision: conversation.sendFenceRevision,
-        streamId: selectedStream.id, inReplyToMessageId: replyTo.id })
-      replyDraft.setDraft((current) => ({ ...current, aiEmail: prepared }))
-      void replyDraft.flush()
-      setEmailOpen(true)
-    } catch (cause) {
-      const failure = classifyReplyFailure(cause)
-      setError({ message: failure.message === 'deliveryUnknown' || failure.message === 'replyError' ? t('composer.aiEmailError')
-        : t(`reader.${failure.message}`), endpointId: null, billingRecovery: failure.billingRecovery })
-    }
+    emailDraft.mutate({ body: replyDraft.draft.body,
+      expectedRevision: conversation.revision, expectedSendFenceRevision: conversation.sendFenceRevision,
+      streamId: selectedStream.id, inReplyToMessageId: replyTo.id }, {
+      onSuccess: (prepared) => {
+        replyDraft.setDraft((current) => ({ ...current, aiEmail: prepared }))
+        void replyDraft.flush()
+        setEmailOpen(true)
+      },
+      onError: (cause) => {
+        const failure = classifyReplyFailure(cause)
+        const message = failure.message === 'deliveryUnknown' || failure.message === 'replyError'
+          ? t('composer.aiEmailError') : t(`reader.${failure.message}`)
+        setError({ message, endpointId: null, billingRecovery: failure.billingRecovery })
+      },
+    })
   }
 
   const checkDelivery = async () => {
