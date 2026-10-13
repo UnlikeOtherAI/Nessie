@@ -1,7 +1,7 @@
 # Agent email
 
-Product contract agreed on 2026-10-13. The delivery status at the end records
-implementation, verification and external rollout dependencies separately.
+Product contract agreed on 2026-10-13. The final section records the implementation,
+verification requirements and external rollout dependencies separately.
 The transport and disclosure rules in [the email standard](standards/agent-email.md)
 still apply. Deployment instructions live in [agent-email.md](agent-email.md).
 
@@ -284,7 +284,7 @@ approval. Runtime credentials are scoped and stored outside Git and logs.
 
 ## Delivery status and acceptance
 
-The integration branch contains team/principal mailbox identity, PA collision
+The implementation includes team/principal mailbox identity, PA collision
 assignments, live access gates, independent receiving/sending controls, the shared
 Inbox/Sent/Spam surface, extraction and chunk embeddings, entitled search and
 `email_search`, durable Jev admission, sender trust and seven-day retention.
@@ -294,9 +294,8 @@ capability and instruction admission; existing explicit send policies remain.
 
 The headless desktop/phone journey, including all seven locales and recovery
 flows, passed on Minis. Focused integrated server/database checks and the
-external-agent send bridge passed on Maxis. Broader CI and live application
-delivery remain release gates; this document does not claim deployment or live
-delivery before they complete. Focused gates are `test:agent-email-identity`,
+external-agent send bridge passed on Maxis. Required CI and authorised live
+application delivery are additional release gates. Focused gates are `test:agent-email-identity`,
 `test:agent-email-processing`, `test:agent-email-external` and `test:agent-email`
 through Turbo with exclusive migrated databases; the browser journey is in
 [the UI verification guide](testing/agent-email-ui.md).
