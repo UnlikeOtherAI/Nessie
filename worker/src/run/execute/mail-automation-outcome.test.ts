@@ -6,6 +6,7 @@ import type { RunExecuteJobPayload } from '@nessie/schemas'
 import { isUnattendedMailAutomation, judgeMailAutomationOutcome } from './mail-automation-outcome.js'
 import type { RunInference } from './run-inference.js'
 import type { ExecutionDependencies, RunContext } from './types.js'
+import { InferenceAbortedError } from '../inference-abort.js'
 
 const context = { agent: { agentKind: 'personal_assistant' }, channel: { organizationId: 'org' },
   run: { triggerId: 'trigger', triggerDeliveryId: 'delivery' } } as RunContext
@@ -87,4 +88,11 @@ test('malformed or failed judgement preserves visible notification', async () =>
   }
   const call = (async () => { throw new Error('provider unavailable') }) as RunInference['runUtility']
   assert.equal(await judgeMailAutomationOutcome(call, { prompt: '', responseText: 'Problem', invocations: [] }), 'notify')
+})
+
+test('a person stopping the mail judgement remains cancellation rather than a notification', async () => {
+  const call = (async () => { throw new InferenceAbortedError() }) as RunInference['runUtility']
+  await assert.rejects(() => judgeMailAutomationOutcome(call, {
+    prompt: 'Read and leave it.', responseText: 'Done.', invocations: [],
+  }), InferenceAbortedError)
 })
