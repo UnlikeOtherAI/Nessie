@@ -1,10 +1,8 @@
+import { assertServerSubscriptionProvider } from './retirement.js'
 import { createHash } from 'node:crypto'
 import { safeFetch, fetchKimiModelList, fetchProviderModelList } from '@nessie/runtime'
 import {
-  createCodexDeviceFlow,
   createGrokDeviceFlow,
-  OPENAI_AUTH_BASE_URL,
-  OPENAI_CODEX_CLIENT_ID,
   readIdTokenIdentity,
   XAI_OAUTH_CLIENT_ID,
   XAI_OAUTH_ISSUER,
@@ -253,6 +251,7 @@ export const findSubscriptionAdapter = (
 export const requireSubscriptionAdapter = (
   key: string,
 ): SubscriptionProviderAdapter => {
+  assertServerSubscriptionProvider(key)
   const adapter = findSubscriptionAdapter(key)
   if (!adapter) {
     throw new ModelSubscriptionError(
@@ -348,73 +347,6 @@ const refreshOAuthGrant = async (input: {
 }
 
 /**
- * OpenAI Codex on a ChatGPT plan. Nessie runs its own device-code grant against
- * OpenAI's public Codex client and identifies itself with `originator=nessie` —
- * it never reads the Codex CLI's stored credentials, because two apps sharing
- * one grant rotate each other out.
- */
-const codexAdapter: SubscriptionProviderAdapter = {
-  authStrategy: 'oauth_device',
-  classifyFailure: classifyOpenAiShapedFailure,
-  displayName: 'ChatGPT Codex',
-  key: 'openai_codex',
-  discoverModels: async (bundle) => fetchProviderModelList({
-    url: 'https://chatgpt.com/backend-api/codex/models?client_version=0.0.0', format: 'codex',
-    headers: { Authorization: `Bearer ${bundle.accessToken}`, ...codexAdapter.transportHeaders!(bundle) },
-    provider: 'codex-subscription',
-  }),
-  refresh: async (bundle) =>
-    refreshOAuthGrant({
-      bundle,
-      clientId: OPENAI_CODEX_CLIENT_ID,
-      displayName: 'OpenAI',
-      extraHeaders: { originator: 'nessie' },
-      tokenEndpoint: `${OPENAI_AUTH_BASE_URL}/oauth/token`,
-    }),
-  termsNote:
-    'Signs in to your own ChatGPT account and runs against your plan’s limits, not your organisation’s credits. Nessie keeps its own sign-in, separate from the Codex CLI, so the two never sign each other out. Check that your plan permits use from other tools.',
-  transport: {
-    baseUrl: 'https://chatgpt.com/backend-api/codex',
-    runtimeProvider: 'codex-subscription',
-  },
-  transportHeaders: (bundle) => {
-    const accountId = bundle.idToken
-      ? readChatgptAccountId(bundle.idToken)
-      : undefined
-    return {
-      'OpenAI-Beta': 'responses=experimental',
-      originator: 'nessie',
-      ...(accountId ? { 'chatgpt-account-id': accountId } : {}),
-    }
-  },
-  // The device flow already proved the account through the id_token; a second
-  // probe would spend a generation to learn nothing new.
-  verify: async (bundle) =>
-    bundle.idToken
-      ? readIdTokenIdentity(bundle.idToken, {
-        audience: OPENAI_CODEX_CLIENT_ID,
-        issuer: OPENAI_AUTH_BASE_URL,
-      })
-      : { providerAccountId: fingerprintApiKey(bundle.refreshToken ?? bundle.accessToken) },
-}
-
-/** ChatGPT routes Codex requests per team account, named in the id_token. */
-const readChatgptAccountId = (idToken: string): string | undefined => {
-  const payloadPart = idToken.split('.')[1]
-  if (!payloadPart) return undefined
-  try {
-    const claims = JSON.parse(
-      Buffer.from(payloadPart, 'base64url').toString('utf8'),
-    ) as Record<string, unknown>
-    const auth = (claims['https://api.openai.com/auth'] ?? {}) as Record<string, unknown>
-    const id = auth.chatgpt_account_id
-    return typeof id === 'string' && id.trim().length > 0 ? id : undefined
-  } catch {
-    return undefined
-  }
-}
-
-/**
  * xAI Grok on a SuperGrok plan. Standard OIDC discovery plus RFC 8628 device
  * code — no loopback listener anywhere. xAI's consent screen may name "Grok
  * Build", because this is xAI's shared public client; the linking copy says so.
@@ -456,7 +388,7 @@ const grokAdapter: SubscriptionProviderAdapter = {
 export const deviceFlowForAdapter = (
   key: SubscriptionProviderKey,
 ): DeviceAuthorizationFlow | null => {
-  if (key === 'openai_codex') return createCodexDeviceFlow()
+  assertServerSubscriptionProvider(key)
   if (key === 'grok') return createGrokDeviceFlow()
   return null
 }
@@ -471,5 +403,4 @@ const ADAPTERS: Partial<Record<SubscriptionProviderKey, SubscriptionProviderAdap
   glm: glmAdapter,
   grok: grokAdapter,
   kimi: kimiAdapter,
-  openai_codex: codexAdapter,
 }

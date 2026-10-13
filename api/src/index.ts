@@ -1,4 +1,4 @@
-import { createSubscriptionSecretStoreFromEnv } from '@nessie/model-subscriptions'
+import { createSubscriptionSecretStoreFromEnv, reconcileRetiredServerCodex } from '@nessie/model-subscriptions'
 import { existsSync, readFileSync } from 'node:fs'
 import { pathToFileURL } from 'node:url'
 import { resolve } from 'node:path'
@@ -447,6 +447,10 @@ export const startApiServer = async () => {
     throw error
   }
   const { config, logBootstrapUrl, prisma, resolveBootstrapState } = serverContext
+
+  // Cleanup failure must keep every mode closed, including direct self-host
+  // starts that skipped the deploy reconciliation job. Never revive a grant.
+  await reconcileRetiredServerCodex({ prisma, secretStore: createSubscriptionSecretStoreFromEnv() })
 
   const { app, lifecycle, localInferenceFrames, realtimeHub } = await buildApp({ serverContext })
   const initialBootstrapState = await resolveBootstrapState()
