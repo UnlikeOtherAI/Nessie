@@ -5,14 +5,13 @@ import type { ChannelSystemType, PrismaClient } from '@prisma/client'
 import { channelInTeamWhere, selectedTeamIdOf } from '@nessie/db'
 import {
   isDelegatedSystemDmChannelType,
-  isPersonalAssistantChannelType,
   parseChannelId,
   parseOrganizationId,
   parseUserId,
   type AuthorizedActionContext,
   type WsScope,
 } from '@nessie/schemas'
-import { loadPersonalAssistantStateRecord } from '../services/personal-assistant-state.js'
+import { isPersonalAssistantChannelType, loadPersonalAssistantStateRecord } from '../services/personal-assistant-state.js'
 import {
   canModifyProject,
   getChannelIfMember as getChannelIfMemberShared,
