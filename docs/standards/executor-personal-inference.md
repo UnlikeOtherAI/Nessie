@@ -150,3 +150,12 @@ A purpose-bound authenticated accepted receipt may settle its original reservati
 after cancellation or connection renewal, without reviving a run, admitting new
 work or replaying a provider request. This sink does not grant claim/frame authority.
 Caller wiring and signed integration remain required before activation.
+
+Cloud termination receipts record two distinct monotonic timestamps on the
+original attempt: transport release and positively confirmed provider termination.
+A false receipt releases cloud transport capacity while provider usage stays
+unknown. A later true receipt adds provider proof only to that original attempt;
+it cannot release a newer call using the same task admission. Neither timestamp
+invents token usage or settles a root reservation. Physical false receipts still
+retain uncertain slots. Poll and admission projections carry exact cloud source
+generation/consent; a weights-only poll cannot claim cloud work.
