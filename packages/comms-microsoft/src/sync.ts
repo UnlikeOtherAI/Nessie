@@ -214,7 +214,7 @@ export const runMicrosoftIncrementalSync = async (
   // import. Graph embeds this filter in opaque continuation links. Capture it
   // before folder discovery so arrivals while that request runs are included.
   if (!checkpoint.cursor) {
-    const arrivalSince = new Date(nowMs(deps)).toISOString()
+    const arrivalSince = checkpoint.oldestImportedAt ?? new Date(nowMs(deps)).toISOString()
     const initial: DeltaCursor = { kind: 'initial', folderIndex: 0, arrivalSince,
       folders: await loadFolders(client, connection.credential.accessToken) }
     if (!initial.folders.length) return { events: [], hasMore: false,

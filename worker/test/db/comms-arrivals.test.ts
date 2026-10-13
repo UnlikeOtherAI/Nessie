@@ -277,6 +277,61 @@ runDatabaseTest('expired native Gmail cursor rebaselines the same job without an
   assert.deepEqual(await fixture.jobs(), [])
 })
 
+runDatabaseTest('Gmail expiry recovers missed arrivals once through a bounded window and resumes history', async (t) => {
+  const fixture = await seed(t)
+  const lastSync = Date.now() - 60_000
+  const baseline = lastSync - 3_600_000
+  fixture.setEvents([{ ...fixture.mail('overlap', 'Previously received'), occurredAt: new Date(lastSync - 1).toISOString() }])
+  await fixture.incremental()
+  await fixture.prisma.commsConnection.update({ where: { id: fixture.connection.id }, data: {
+    lastSuccessfulSyncAt: new Date(lastSync), initialSyncCompletedAt: new Date(baseline),
+  } })
+  const job = await fixture.prisma.commsSyncJob.create({ data: {
+    connectionId: fixture.connection.id, phase: 'incremental', cursor: JSON.stringify({ historyId: '1' }),
+  } })
+  let listCalls = 0
+  let caughtUp = false
+  registerConnector('google', () => createGoogleConnector({
+    clientId: 'fixture', pubsubTopic: '', fetch: async (url) => {
+      const request = new URL(url)
+      let body: unknown
+      if (url.includes('/history?') && request.searchParams.get('startHistoryId') === '1') {
+        return { ok: false, status: 404, json: async () => ({}), text: async () => '{}' }
+      }
+      if (url.endsWith('/profile')) body = { historyId: '500' }
+      else if (request.pathname.endsWith('/messages')) {
+        listCalls += 1
+        assert.equal(request.searchParams.get('q'), `after:${Math.floor(baseline / 1000) - 1}`)
+        body = { messages: [{ id: 'overlap' }, { id: 'missed' }, { id: 'before-monitoring' }] }
+      } else if (url.includes('/history?')) {
+        assert.equal(request.searchParams.get('startHistoryId'), caughtUp ? '600' : '500')
+        body = { historyId: '600', history: [{ messagesAdded: [{ message: { id: 'during-scan' } }] }] }
+        caughtUp = true
+      } else if (request.pathname.includes('/messages/')) {
+        const id = request.pathname.split('/').at(-1)!
+        const received = id === 'before-monitoring' ? baseline - 1 : id === 'overlap' ? lastSync - 1 : lastSync + 1
+        body = { id, threadId: `thread-${id}`, internalDate: String(received), payload: { headers: [] } }
+      } else throw new Error(`Unexpected provider operation: ${request.pathname}`)
+      return { ok: true, status: 200, json: async () => body, text: async () => JSON.stringify(body) }
+    },
+  }))
+  await fixture.incremental()
+  const reset = await fixture.prisma.commsSyncJob.findUniqueOrThrow({ where: { id: job.id } })
+  assert.equal(JSON.parse(reset.cursor!).kind, 'recovery')
+  await fixture.incremental()
+  assert.equal(listCalls, 1)
+  assert.equal((await fixture.jobs()).length, 3, 'previous + missed + mail arriving during recovery')
+  assert.equal(await fixture.prisma.commsEvent.count({ where: {
+    connectionId: fixture.connection.id, messageId: 'before-monitoring',
+  } }), 0, 'old provider records cannot be announced even if returned outside the query')
+  const complete = await fixture.prisma.commsSyncJob.findUniqueOrThrow({ where: { id: job.id } })
+  assert.equal(complete.status, 'completed')
+  assert.deepEqual(JSON.parse(complete.cursor!), { historyId: '600' })
+  await fixture.incremental()
+  assert.equal(listCalls, 1, 'ordinary sync now uses history instead of repeating the recovery scan')
+  assert.equal((await fixture.jobs()).length, 3)
+})
+
 runDatabaseTest('private IMAP arrivals notify only explicit owner watchers in their captured team', async (t) => {
   const fixture = await seed(t)
   const own = await fixture.createTrigger(fixture.owner.id)

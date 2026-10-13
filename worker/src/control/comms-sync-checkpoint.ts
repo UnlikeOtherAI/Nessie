@@ -21,19 +21,27 @@ const monitoringCursor = (provider: CommsProvider, raw: string | null): string |
   } catch { return null }
 }
 
-/** Expired mail cursors establish a fresh arrival baseline, never an automatic
- * full-mailbox history import. Explicit resource imports keep their own phase. */
+/** Expired mail cursors recover the bounded gap after a successful sync; a
+ * never-initialized account establishes its first baseline. No full-mailbox
+ * import is implicit. Explicit resource imports keep their own phase. */
 export const resetJobForResync = async (
   prisma: PrismaClient,
   job: SyncJob,
-  connection: { provider: CommsProvider; lastSuccessfulSyncAt: Date | null },
+  connection: { provider: CommsProvider; lastSuccessfulSyncAt: Date | null; initialSyncCompletedAt: Date | null },
   error: SyncCursorExpiredError,
 ): Promise<void> => {
   const monitor = nativeMail(connection.provider) && !job.resourceId
-  const oldest = !monitor && connection.lastSuccessfulSyncAt
+  let oldest = connection.lastSuccessfulSyncAt
     ? new Date(connection.lastSuccessfulSyncAt.getTime() - 24 * 60 * 60 * 1000) : null
+  // The overlap cannot admit mail from before monitoring was established.
+  if (monitor && oldest && connection.initialSyncCompletedAt && connection.initialSyncCompletedAt > oldest) {
+    oldest = connection.initialSyncCompletedAt
+  }
   await prisma.commsSyncJob.update({ where: { id: job.id }, data: {
-    phase: monitor ? 'incremental' : 'history', cursor: null, status: 'pending',
+    phase: monitor ? 'incremental' : 'history',
+    cursor: monitor && oldest && connection.provider === 'google'
+      ? JSON.stringify({ kind: 'recovery', arrivalSince: oldest.toISOString() }) : null,
+    status: 'pending',
     oldestImportedAt: oldest, newestImportedAt: null, lastError: error.message,
   } })
 }

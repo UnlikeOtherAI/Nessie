@@ -450,7 +450,7 @@ Normalize new, edited or deleted messages
 
 Gmail watches must be renewed. Store watch expiration and schedule renewal before it lapses.
 
-If the stored historyId expires, native arrival monitoring establishes a fresh baseline without replaying old messages. Delivery during the expired-cursor gap is not guaranteed; see the recovery limits in the mail arrival guide.
+If the stored historyId expires, native arrival monitoring recovers the bounded received-time gap after its last successful sync, with receipt dedupe and a new historyId captured before the scan. A never-initialized account establishes its first current baseline; see the mail arrival guide.
 
 ⸻
 
