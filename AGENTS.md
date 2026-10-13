@@ -168,6 +168,7 @@ The same task on `@nessie/runtime` and `@nessie/worker` verifies independent sta
 
 - Executor CLI packages, Homebrew app casks and WinGet manifests follow [package distribution](docs/releasing-executor-packages.md), including container checkout trust; build candidates separately from publication.
 - Installed SIWC verification uses the separate mock-provider Linux candidate in [package distribution](docs/releasing-executor-packages.md#build-candidates-without-publishing), never a runtime authentication override or a published release.
+- The opt-in `dev:chatgpt-installed-fixture` companion runs the real API/worker and installed CLI through private pipes; its isolated database/account and public controls are in [the installed Linux journey](docs/testing/executor-chatgpt-installed-linux.md).
 - Managed Linux launch creation, immutable releases and persistent machine custody barriers follow [runtime custody](docs/executor-protocol/managed-runtime-custody.md); compilation alone does not establish installed personal-login eligibility.
 
 

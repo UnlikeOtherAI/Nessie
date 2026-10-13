@@ -34,6 +34,13 @@ candidate entry point supplies the code-only OpenAI mock; ordinary production
 entry has no override. Without that exact installed fixture candidate, this is
 not a login test and must not be launched against live provider credentials.
 
+Foreground console output can contain initial and final status lines; every line
+is validated and the completed status is used. The controller scopes later status
+and disconnect reads to the actor's returned profile, while a subsequent fresh
+connect can create a new profile using the retained registration. Disconnect waits
+both local completion and immediate server host revocation; original historical
+receipts remain admissible after revocation.
+
 Operations are closed JSON objects (all IDs UUIDs):
 
 - `claim`: `code`, `fingerprint`. Feed the installed CLI pairing-start result

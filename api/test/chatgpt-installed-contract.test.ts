@@ -3,6 +3,16 @@ import test from 'node:test'
 import { randomUUID } from 'node:crypto'
 import { InstalledJourneyOperationSchema } from './fixtures/chatgpt-installed-operations.js'
 import { assertInstalledFixtureDatabase } from './fixtures/chatgpt-installed-server.js'
+import { installedConsoleStatus } from './fixtures/chatgpt-installed-native.js'
+
+test('foreground console validates both status publications and consumes the completed status', () => {
+  const final = { version: 1, profiles: [], reason: null,
+    restriction: 'unisolated_terminal_coding_and_custom_stdio_blocked' }
+  const initial = { ...final, reason: 'connection_unavailable' }
+  assert.deepEqual(installedConsoleStatus(`${JSON.stringify(initial)}\n${JSON.stringify(final)}\n`), final)
+  assert.throws(() => installedConsoleStatus(`${JSON.stringify(initial)}\nunknown output\n`))
+  assert.throws(() => installedConsoleStatus(''))
+})
 
 test('installed companion refuses ordinary databases and arbitrary native/auth control input', () => {
   assert.throws(() => assertInstalledFixtureDatabase(undefined))
