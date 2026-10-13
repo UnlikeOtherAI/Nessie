@@ -67,3 +67,7 @@ operations-channel scopes required by the current material. Those scopes use
 the same selected-team mailbox audience after fresh membership resolution; an
 ordinary entitled reader need not be an operations-channel member. Revoked
 agent visibility removes these scopes immediately.
+
+Run the runtime projection gate through the same Turbo task with
+`--filter=@nessie/worker`; it exercises offered tools and call authorization.
+
