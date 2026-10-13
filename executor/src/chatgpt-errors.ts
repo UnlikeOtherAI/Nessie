@@ -22,5 +22,10 @@ export const chatgptProviderFailure = (body: unknown, status?: number): ChatgptE
     : status === 401 || code === 'invalid_token' ? 'chatgpt_needs_sign_in'
     : status === 403 || code === 'subscription_sharing_user_not_eligible' ? 'chatgpt_policy_denied'
     : 'chatgpt_unavailable'
-  return new ChatgptError(failure, status === undefined ? 'unknown' : 'rejected', status)
+  // A server timeout/5xx or an invalid error envelope cannot prove that an
+  // already-sent generation was rejected. Only documented structured rejections
+  // own that outcome; stream failures always retain unknown liability.
+  const rejection = status !== undefined && [400, 401, 403, 429].includes(status)
+    && typeof code === 'string' && code.length > 0 && code.length <= 200
+  return new ChatgptError(failure, rejection ? 'rejected' : 'unknown', status)
 }

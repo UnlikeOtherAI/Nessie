@@ -38,6 +38,7 @@ const fixture = () => {
   let events: unknown[] = [{ type: 'response.output_text.delta', delta: 'Hello ' },
     { type: 'response.output_text.delta', delta: '👋' }, terminal()]
   let posted: Record<string, unknown> | undefined
+  let postResponse: (() => Response) | undefined
   const auth: ChatgptAuthProvider = {
     listReadyProfiles: async () => ready ? [source] : [],
     acquireAccess: async (input) => {
@@ -53,7 +54,7 @@ const fixture = () => {
     if (url === CHATGPT_MODELS_URL) return catalogue()
     assert.equal(url, CHATGPT_RESPONSES_URL)
     posts++; posted = JSON.parse(String(init.body)) as Record<string, unknown>
-    return sse(events)
+    return postResponse?.() ?? sse(events)
   } })
   const input = async () => {
     const model = (await backend.observe())[0]!
@@ -64,7 +65,8 @@ const fixture = () => {
       signal: new AbortController().signal, think: true }
   }
   return { backend, input, acquisitions, get released() { return released }, get posts() { return posts },
-    get posted() { return posted }, setEvents: (value: unknown[]) => { events = value }, disable: () => { ready = false } }
+    get posted() { return posted }, setEvents: (value: unknown[]) => { events = value }, disable: () => { ready = false },
+    setPostResponse: (value: () => Response) => { postResponse = value } }
 }
 
 test('account-visible catalogue preserves display metadata, exact capacity and source; unverified slugs do not become models', async () => {
@@ -221,4 +223,31 @@ test('completed refusal settles actual usage; conflicting streamed tool identity
   f.setEvents([{ type: 'response.output_item.added', item }, terminal([{ ...item, id: 'different-id' }])])
   await assert.rejects(async () => { for await (const event of f.backend.stream(input)) void event },
     { code: 'chatgpt_protocol_error', outcome: 'unknown' })
+})
+
+for (const [label, response] of [
+  ['server error after POST', () => Response.json({ error: { code: 'server_error', message: 'private diagnostic' } }, { status: 500 })],
+  ['timeout after POST', () => Response.json({ error: { code: 'timeout' } }, { status: 408 })],
+  ['malformed rejection envelope', () => new Response('private diagnostic', { status: 400 })],
+  ['oversized rejection envelope', () => new Response('x'.repeat(1024 * 1024 + 1), { status: 429 })],
+] as const) test(`${label} retains unknown liability with no replay`, async () => {
+  const f = fixture()
+  f.setPostResponse(response)
+  await assert.rejects(async () => { for await (const event of f.backend.stream(await f.input())) void event },
+    (error: unknown) => error instanceof ChatgptError && error.outcome === 'unknown' && !error.message.includes('private'))
+  assert.equal(f.posts, 1)
+  assert.equal(f.released, 2)
+})
+
+test('explicit effort survives disabled thinking display; invalid efforts refuse before inference auth', async () => {
+  const f = fixture()
+  const input = await f.input()
+  input.attempt.thinking = false
+  input.attempt.reasoningEffort = 'high'
+  for await (const event of f.backend.stream(input)) void event
+  assert.deepEqual(f.posted?.reasoning, { effort: 'high' })
+  Object.assign(input.attempt, { reasoningEffort: 'ultra' })
+  await assert.rejects(async () => { for await (const event of f.backend.stream(input)) void event },
+    { code: 'chatgpt_unsupported_capability', outcome: 'not_sent' })
+  assert.equal(f.posts, 1)
 })

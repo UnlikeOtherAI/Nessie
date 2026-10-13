@@ -41,8 +41,10 @@ export const chatgptRequestBody = (attempt: LocalInferenceAttemptRequest, model:
       ...(mapped.instructions ? { instructions: mapped.instructions } : {}),
       ...(definitions ? { tools: [{ type: 'namespace', name: CHATGPT_TOOL_NAMESPACE,
         description: 'Nessie tools authorized for this request.', tools: definitions }] } : {}),
-      ...(attempt.thinking ? { reasoning: { ...(attempt.reasoningEffort ? { effort: attempt.reasoningEffort } : {}),
-        summary: 'auto' } } : {}),
+      ...(attempt.thinking || attempt.reasoningEffort ? { reasoning: {
+        ...(attempt.reasoningEffort ? { effort: attempt.reasoningEffort } : {}),
+        ...(attempt.thinking ? { summary: 'auto' } : {}),
+      } } : {}),
     }
     if (Buffer.byteLength(JSON.stringify(body), 'utf8') > 16 * 1024 * 1024) {
       throw new ChatgptError('chatgpt_unsupported_capability', 'not_sent')
