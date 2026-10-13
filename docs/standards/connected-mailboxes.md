@@ -77,6 +77,13 @@ The agent acts as itself, with no effective human identity: its delegation
 requires the granting manager and named monitor's current team entitlement.
 `clients_reply` uses the existing customer-wake, disclosure and reply-limit
 approval gate. Ordinary `mailbox_send` retains its existing approval gate.
+`clients_read` emits a versioned reply receipt with separated public UUIDs and
+revision fences, so the shared credential scanner preserves it in model context
+and durable evidence. Previously issued receipts remain valid across an approval
+wait or crash recovery; every reply still rechecks current channel authority and
+conversation state. The focused email regression goes through builtin dispatch
+and repeated evidence redaction before using the receipt, including a persisted
+read and the exact consumed human approval before SMTP.
 
 A new eligible incoming message and its Clients responder wake commit in one
 transaction. Eligibility uses the provider's IMAP `INTERNALDATE`, never the
@@ -319,6 +326,15 @@ the named monitor's unresolved authorization failure.
   mailbox-wide `SEARCH`; when it has not filled the requested result limit by
   then, the tool says that older matches may exist. Connection verification
   reads the selected mailbox's scalar `EXISTS` status instead of a UID list.
+  The conversation reader discovers related messages through those same bounded
+  UID windows and header PEEKs, comparing exact Message-ID, In-Reply-To and
+  References relationships. It does not rely on a provider's header-search index
+  or optional THREAD grouping: either can omit live replies that the list shows.
+  Discovery inspects at most 2,000 headers in batches of twenty and retains at
+  most 500 candidate UIDs; signed seed/root validation still authorizes the
+  bounded body selection. A capped scan or unavailable text is disclosed as an
+  incomplete conversation. Discovery never marks mail read; only rendered
+  message IDs may enter the separate human mark-read action.
 - **Account lifecycle is available from the Personal Assistant without making
   chat a credential surface.** `email_account_list` returns the exact kind and
   id for every Google/Microsoft account the person owns and every SMTP/IMAP
@@ -539,7 +555,9 @@ for shared mailboxes, Connected accounts for personal mail. The doorway carries
 no team override and needs no mailbox-list lookup; the selected team still
 governs server entitlement and separates cached folder policies.
 
-The canonical compose tool posts the existing AgentCard form directly. A mail
+The canonical compose tool posts the existing AgentCard form directly. Empty
+optional Cc and Bcc rows are omitted; existing recipients remain editable, and
+Edit opens the full Mail composer to add recipients. A mail
 form's Cancel uses a structural non-submitting action, claims the card once,
 closes it and publishes its updated state. It creates no response message,
 agent wake or inference continuation. Compose forms never park a waiting run.
@@ -608,6 +626,13 @@ so completion adds no duplicate prose bubble; a later failed-tool notice still a
 continues to post immediately. No already-published record is deleted to manufacture silence.
 Crash-resumed mail runs restore those structural card/failure facts from their exact run-owned
 card and tool audit, checking the same agent, conversation and organisation before disposition.
+Correctable catalogue/argument corrections keep their failed ToolCall
+history and a typed, exact-call TaskEvent receipt committed in the same transaction.
+If later settlement updates that same call to a real failure, an atomic append-only
+revocation prevents its old correction receipt from hiding the new failure.
+They do not force a duplicate completion acknowledgement after a successfully
+posted mail form. Action failures and unclassified older failures remain visible;
+human chat keeps its ordinary final answer.
 IMAP compose and send preserve `{folder, uidValidity, inReplyToUid}` from the actual read.
 Every UID reply requires UIDVALIDITY, including default and case-insensitive INBOX; PEEK checks that epoch before fetching,
 and a changed epoch or missing referenced message refuses before SMTP. A folder-local UID is

@@ -131,7 +131,7 @@ export const useKnowledgeSpaces = (
   enabled = true,
   includePersonal = false,
 ) => {
-  return usePagedList<KnowledgeSpaceRecord>({
+  return usePagedList<KnowledgeSpaceRecord>({ preferenceKey: 'documents',
     enabled,
     queryKey: knowledgeKeys.scopedSpaces(projectId),
     path: '/api/knowledge-base/spaces',

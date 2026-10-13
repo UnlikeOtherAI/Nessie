@@ -70,7 +70,7 @@ export const useDeploymentModelCatalog = (
   filters: DeploymentModelCatalogFilters = {},
   teamId?: string,
 ) =>
-  usePagedList<DeploymentModelRecord>({
+  usePagedList<DeploymentModelRecord>({ preferenceKey: 'models',
     enabled,
     path: teamId
       ? `/api/teams/${encodeURIComponent(teamId)}/inference/model-catalog`
