@@ -187,7 +187,11 @@ incompatible_migrations="$(
 )"
 
 incompatible_pending="f"
-if [ -n "$incompatible_migrations" ]; then
+migration_history_exists="$(
+  $COMPOSE exec -T nessie-postgres psql -U nessie -d nessie -tAc \
+    "SELECT to_regclass('_prisma_migrations') IS NOT NULL;" | tr -d '[:space:]'
+)"
+if [ -n "$incompatible_migrations" ] && [ "$migration_history_exists" = t ]; then
   # Same pending semantics as the original single-migration gate, widened to a
   # list: a migration is pending unless _prisma_migrations records it finished
   # and not rolled back, and a database too fresh to have the table at all has
@@ -204,9 +208,12 @@ fi
 # This release permanently retires credential authority even on a pristine
 # database. Floor first, complete stop proof second, migration third. Subsequent
 # compatible releases also stop legacy containers whenever retirement is pending.
-retirement_pending="$($COMPOSE exec -T nessie-postgres psql -U nessie -d nessie -tAc \
-  "SELECT NOT EXISTS (SELECT 1 FROM _prisma_migrations WHERE migration_name = '20261013120000_retire_server_codex' AND finished_at IS NOT NULL AND rolled_back_at IS NULL);" \
-  2>/dev/null | tr -d '[:space:]' || true)"
+retirement_pending=t
+if [ "$migration_history_exists" = t ]; then
+  retirement_pending="$($COMPOSE exec -T nessie-postgres psql -U nessie -d nessie -tAc \
+    "SELECT NOT EXISTS (SELECT 1 FROM _prisma_migrations WHERE migration_name = '20261013120000_retire_server_codex' AND finished_at IS NOT NULL AND rolled_back_at IS NULL);" \
+    | tr -d '[:space:]')"
+fi
 bash "$COMPATIBILITY_GUARD" arm "$APP_IMAGE"
 if [ "$retirement_pending" != f ]; then
   bash "$COMPATIBILITY_GUARD" stop-proof
