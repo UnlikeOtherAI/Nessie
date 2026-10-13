@@ -83,7 +83,7 @@ export const channelsMenuRows = (input: ChannelsMenuInput) => {
     /** What the row is called, where that is not the agent's name. */
     label?: string
     labelNode?: ReactNode
-    localInference?: Pick<AgentRecord, 'provider' | 'localInferenceBindingId'>
+    localInference?: Pick<AgentRecord, 'provider' | 'localInferenceBindingId' | 'systemManaged'>
     leading: SidebarMenuRow['leading']
     name: string
     onSelect: () => void

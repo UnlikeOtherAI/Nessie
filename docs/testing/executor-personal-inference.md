@@ -169,3 +169,12 @@ creation request with the exact observed source and no paid model fields.
 The canonical reducer's draft-restore/save-settles UI cases accompany the
 state/catalogue dependency refactor. Execution evidence is recorded after the
 checks run; these fixtures do not claim an installed native sign-in passed.
+
+On Windows Minis, the canonical form's restore/save tests and shared host
+controls completed 9/9 without skips. The headless private creation journey
+passed at 1280 and 390 px after building its missing billing protocol dependency;
+the earlier cold dependency failure is not counted as a pass. The local inference
+browser journey also passed with separate ChatGPT computer controls and the
+effective private builtin source/usage/computer labels. Screenshots of the phone
+creation and its scroll end were inspected. This is frontend evidence only;
+the Maxis portable gate exposed additional compiler issues under repair.

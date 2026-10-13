@@ -473,6 +473,22 @@
     },
     "binding": {
       "modelUnavailable": "Ce modèle local n’est plus disponible. Actualisez Comptes connectés, puis choisissez-le de nouveau."
+    },
+    "chatgpt": {
+      "setup": "Connectez-vous à ChatGPT localement sur un ordinateur connecté compatible, puis choisissez-le pour vos agents privés.",
+      "openComputer": "Ouvrir l’ordinateur",
+      "terminationUncertain": "La requête précédente est peut-être encore en cours chez OpenAI. Vérifiez-la sur cet ordinateur avant de reprendre.",
+      "actionFailed": "Impossible de modifier votre connexion ChatGPT. Réessayez.",
+      "loadFailed": "Impossible de charger vos ordinateurs avec ChatGPT.",
+      "loading": "Chargement des ordinateurs avec ChatGPT…",
+      "parallelRequests": "Requêtes simultanées",
+      "capacityFailed": "Impossible de modifier les requêtes simultanées. Réessayez.",
+      "resume": "Reprendre ChatGPT",
+      "pause": "Suspendre ChatGPT",
+      "disconnect": "Déconnecter ChatGPT de Nessie",
+      "disconnectBody": "Vos agents privés cesseront d’utiliser cette connexion. Déconnectez-vous sur l’ordinateur pour supprimer sa connexion locale à ChatGPT.",
+      "disconnectTitle": "Déconnecter ChatGPT de Nessie ?",
+      "title": "ChatGPT"
     }
   },
   "accountsPresentation": {

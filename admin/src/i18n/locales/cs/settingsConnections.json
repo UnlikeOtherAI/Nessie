@@ -473,6 +473,22 @@
     },
     "binding": {
       "modelUnavailable": "Tento místní model už není dostupný. Obnovte Připojené účty a vyberte ho znovu."
+    },
+    "chatgpt": {
+      "setup": "Přihlaste se k ChatGPT místně na podporovaném připojeném počítači a pak jej vyberte pro své soukromé agenty.",
+      "openComputer": "Otevřít počítač",
+      "terminationUncertain": "Předchozí požadavek může u OpenAI stále běžet. Před obnovením jej zkontrolujte na tomto počítači.",
+      "actionFailed": "Připojení ChatGPT se nepodařilo změnit. Zkuste to znovu.",
+      "loadFailed": "Počítače s ChatGPT se nepodařilo načíst.",
+      "loading": "Načítání počítačů s ChatGPT…",
+      "parallelRequests": "Souběžné požadavky",
+      "capacityFailed": "Souběžné požadavky se nepodařilo změnit. Zkuste to znovu.",
+      "resume": "Obnovit ChatGPT",
+      "pause": "Pozastavit ChatGPT",
+      "disconnect": "Odpojit ChatGPT od Nessie",
+      "disconnectBody": "Vaši soukromí agenti přestanou toto připojení používat. Místní přihlášení k ChatGPT odstraníte odhlášením na počítači.",
+      "disconnectTitle": "Odpojit ChatGPT od Nessie?",
+      "title": "ChatGPT"
     }
   },
   "accountsPresentation": {

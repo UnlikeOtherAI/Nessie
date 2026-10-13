@@ -281,3 +281,17 @@ returning to private preserves the explicit model selection in the draft.
 Create sends the observed host/model/digest selection directly, with no
 preliminary Ledger selection or separate activation request. A connected plan
 is never automatically selected as the default.
+
+ChatGPT connections live in Connected accounts → Your AI plans, with an
+in-context computer doorway beside the model choice and private conversation
+composer. Computer → AI models reuses the same host status and repair controls,
+parameterized by the explicit source role. Cloud controls name ChatGPT and
+the actual computer; Ollama controls retain their local-only words. A control
+plane disconnect withdraws agent access and directs the owner to sign out on
+the computer to remove local provider credentials. It does not claim a browser
+request erased local credentials.
+
+The private PA/Designer drawer reads the owner's current funding projection
+before naming its model. A shared channel uses the shared agent definition;
+its model chip and readiness never borrow the reader's private plan choice.
+Usage links point to ChatGPT's usage settings and display no estimated quota.

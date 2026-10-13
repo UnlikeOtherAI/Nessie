@@ -29,6 +29,7 @@ import {
 } from './connections/connection-tabs'
 import { LocalOllamaSection } from './connections/LocalOllamaSection'
 import { ModelSubscriptionSection } from './connections/ModelSubscriptionSection'
+import { PersonalChatgptSection } from './connections/PersonalChatgptSection'
 import { ProjectToolConnections } from './connections/ProjectToolConnections'
 import { useConnectionLanding } from './connections/useConnectionLanding'
 
@@ -213,6 +214,7 @@ const ConnectedAccounts = () => {
         {tab === 'ai' ? (
           <>
             <ModelSubscriptionSection accounts={rows} loading={accounts.isLoading} />
+            <PersonalChatgptSection />
             <LocalOllamaSection />
           </>
         ) : null}
