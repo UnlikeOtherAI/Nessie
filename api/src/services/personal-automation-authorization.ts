@@ -34,7 +34,8 @@ export const setPersonalAutomationAuthorization = async (prisma: PrismaClient, i
   const current = await tx.agentTrigger.findUniqueOrThrow({ where: { id: trigger.id },
     include: { agent: true, targetChannel: { include: { members: { select: { userId: true }, take: 2 } } },
       targetThread: { include: { channel: { include: { members: { select: { userId: true }, take: 2 } } } } } } })
-  if (current.agentId !== agent.id) refuse()
+  if (current.agentId !== agent.id || (current.targetChannelId && current.targetThread
+    && current.targetChannelId !== current.targetThread.channelId)) refuse()
   agent = current.agent
   channel = current.targetThread?.channel ?? current.targetChannel
   if (!agent || !channel || current.type !== 'scheduled'
