@@ -68,6 +68,18 @@ mailbox grants it cannot use.
 
 ### Shared mailbox enrollment in Clients
 
+Whole-mailbox No action means no generic mailbox-reader wake. An activated
+Clients channel retains its own explicit Drafts for approval or Replies
+automatically choice for ordinary Inbox intake, including accounts with absent
+settings or a legacy root Inherit. No mailbox-policy backfill or new grant is
+needed: the canonical Clients role remains its sole authority. Selecting an
+incoming mailbox agent gives that receipt to its dedicated reader trigger and
+suppresses the duplicate Clients responder wake; removing that reader leaves the
+configured Clients Inbox behavior in place. Sent and other excluded folders do
+not become automatic customer intake. Account Folder actions shows the current
+Clients responder and links directly to the existing channel details where a
+manager changes or removes that reply behavior.
+
 An enrolled email channel offers the existing **Agents** control in
 **Clients → Channels → channel details**. A manager can give an eligible
 same-team shared agent **Helps when asked**, **Drafts for approval**, or
@@ -823,6 +835,12 @@ revoked tools or resource grants, root inheritance and foreign-team accounts
 are refused. The tool never writes mailbox grants, tool policy or Clients roles.
 Mail content and credentials are absent from both tool arguments and results.
 
+
+The focused gate also assembles and authorizes the actual Designer toolset on its
+live requester home DM, denying these verbs unattended and outside that home.
+The Designer blueprint derives the same non-explicit-grant act-as-user tools from
+the builtin definitions; dispatch uses the same live requesting-member handlers
+as the PA, with each account's existing authorization.
 
 The focused regression is `DATABASE_URL=… pnpm exec turbo run test:mail-product`
 for schemas, runtime, agent-mail, team-admin, worker and API (an exclusive migrated

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { MailAutomationSettingsInputSchema, mailAutomationTeamSettings, resolveMailAutomationAction } from '../mail-automation-settings.js'
+import { MailAutomationSettingsInputSchema, mailAutomationTeamSettings, resolveMailAutomationAction, clientsResponderOwnsMailArrival } from '../mail-automation-settings.js'
 const team = 'd81f20db-90db-477b-96bb-f11d757d49cb'
 const agent = 'ca961019-27ad-4ef3-9cb9-0b6838a8a881'
 const other = 'cc83d707-1869-44b4-be87-2e0873278e61'
@@ -49,4 +49,19 @@ test('Sent defaults to no action even with a whole-mailbox agent, and remains ex
   assert.equal(resolveMailAutomationAction(settings({}, agent), team, ['sent-provider-id'], placement), 'none')
   assert.equal(resolveMailAutomationAction(settings({ 'sent-provider-id': 'inherit' }, agent), team, ['sent-provider-id'], placement), agent)
   assert.equal(resolveMailAutomationAction(settings({ 'sent-provider-id': other }, agent), team, ['sent-provider-id'], placement), other)
+})
+
+
+test('Clients keeps its independently configured Inbox responder while a selected reader prevents duplicate wakes', () => {
+  for (const stored of [{}, settings(), settings({}, 'none')]) {
+    assert.equal(resolveMailAutomationAction(stored, team, ['INBOX']), 'none')
+    assert.equal(clientsResponderOwnsMailArrival(stored, team, 'INBOX', agent), true)
+    assert.equal(clientsResponderOwnsMailArrival(stored, team, 'Sent', agent, true), false)
+    assert.equal(clientsResponderOwnsMailArrival(stored, team, 'Requests', agent), false)
+  }
+  assert.equal(clientsResponderOwnsMailArrival(settings({ INBOX: other }), team, 'INBOX', agent), false)
+  assert.equal(clientsResponderOwnsMailArrival(settings({ INBOX: agent }), team, 'INBOX', agent), true)
+  const dedicated = { version: 1, teams: { [team]: { defaultAction: 'none', folderActions: { INBOX: agent },
+    routingTriggerIds: { [agent]: other } } } }
+  assert.equal(clientsResponderOwnsMailArrival(dedicated, team, 'INBOX', agent), false)
 })

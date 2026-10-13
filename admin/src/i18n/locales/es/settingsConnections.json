@@ -802,6 +802,8 @@
     "default": "Todo el buzón",
     "inherit": "Heredar",
     "none": "Sin acción",
-    "permissionHint": "Solo están disponibles los agentes con acceso existente. Los permisos de envío y aprobación no cambian."
+    "permissionHint": "Solo están disponibles los agentes con acceso existente. Los permisos de envío y aprobación no cambian.",
+    "clientsResponder": "Las respuestas de Clientes se configuran por separado para {{name}}. Elegir un agente para el correo entrante le asigna los mensajes nuevos de esa carpeta. Sin acción conserva las respuestas de Clientes configuradas.",
+    "manageClients": "Gestionar respuestas de Clientes"
   }
 }

@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { MailAutomationSettings as Settings } from '@nessie/schemas'
@@ -31,6 +32,12 @@ const FolderActions = ({ accountId, initial }: { accountId: string; initial: Set
       </label>)}
     </div>
     <p className="text-sm text-[color:var(--tx2)]">{t('mailAutomation.permissionHint')}</p>
+    {initial.clientsResponder ? <p className="text-sm text-[color:var(--tx2)]">
+      {t('mailAutomation.clientsResponder', { name: initial.clientsResponder.name })}{' '}
+      <Link className="text-[color:var(--lnk)] hover:underline" to={initial.clientsResponder.settingsUrl}>
+        {t('mailAutomation.manageClients')}
+      </Link>
+    </p> : null}
     {initial.canManage ? <FormActions>
       <button className="admin-button admin-button-primary min-h-11!" disabled={write.isPending} type="submit">
         {t('mailSync.save')}

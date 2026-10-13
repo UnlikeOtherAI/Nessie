@@ -90,8 +90,8 @@ const Fixture = () => {
   const colleague = user('44444444-4444-4444-8444-444444444444', 'Colleague')
   const channelUsers = isMember ? [user(VIEWER, 'Viewer'), colleague] : [colleague]
   return (
-    <main className="grid gap-6 p-4" style={{ background: 'var(--main)', minHeight: '100vh' }}>
-      <section aria-label="People" className="grid gap-3">
+    <main className="grid grid-cols-1 gap-6 p-4" style={{ background: 'var(--main)', minHeight: '100vh' }}>
+      <section aria-label="People" className="grid min-w-0 grid-cols-1 gap-3">
         <div className="flex items-center justify-between">
           <h2 className="text-sm font-semibold text-[color:var(--tx)]">People</h2>
           {/* The header's Add people action, which the panel offers exactly when this does. */}
@@ -101,7 +101,7 @@ const Fixture = () => {
         </div>
         <DetailsPeople channel={channel} channelUsers={channelUsers} currentUserId={VIEWER} />
       </section>
-      <section aria-label="Agents" className="grid gap-3">
+      <section aria-label="Agents" className="grid min-w-0 grid-cols-1 gap-3">
         <h2 className="text-sm font-semibold text-[color:var(--tx)]">Agents</h2>
         <DetailsAgents
           agents={[BOUND, AVAILABLE]}
