@@ -36,4 +36,3 @@ export const isNativeMailArrivalEligible = async (prisma: PrismaClient, payload:
   const placement = await readNativeMailArrivalPlacement(prisma, payload)
   return placement !== null && !placement.automationExcluded
 }
-

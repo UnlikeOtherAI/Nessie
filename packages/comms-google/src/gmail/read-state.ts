@@ -14,4 +14,3 @@ export const markGmailMessagesRead = async (
   // Gmail batchModify succeeds with an empty response, including HTTP 204.
   if (!response.ok) await requestJson(async () => response, 'messages.batchModify', url)
 }
-

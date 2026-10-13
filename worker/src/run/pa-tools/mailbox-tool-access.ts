@@ -53,4 +53,3 @@ export const runAgainstMailbox = async <T>(
     throw error
   }
 }
-
