@@ -11,11 +11,16 @@ export const CatalogContentReviewStateSchema = z.enum([
 ])
 export const CatalogContentSubjectSchema = z.enum(['skill_bundle', 'mcp_app'])
 export const CatalogSourceSchema = z.object({
-  repository: z.string().url(), commit: z.string().regex(/^[a-f0-9]{40}$/u),
+  repository: z.string().url().refine((value) => {
+    const url = new URL(value)
+    return url.protocol === 'https:' && url.hostname === 'github.com' && !url.username && !url.password
+  }, 'Use a public GitHub repository URL'), commit: z.string().regex(/^[a-f0-9]{40}$/u),
   paths: z.array(z.string().min(1).max(500)).min(1).max(200),
   authors: z.array(z.string().min(1).max(200)).min(1).max(20),
   license: z.string().min(1).max(100), notices: z.array(z.string().max(500)).max(20),
   changes: z.string().max(2000),
+  sourceHashes: z.record(z.string(), z.string().regex(/^[a-f0-9]{64}$/u)).optional(),
+  adaptedHashes: z.record(z.string(), z.string().regex(/^[a-f0-9]{64}$/u)).optional(),
 }).strict()
 
 /** Snapshot strings are raw evidence, not instructions to the reviewer. */
