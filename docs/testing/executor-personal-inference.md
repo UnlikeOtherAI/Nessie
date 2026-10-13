@@ -332,3 +332,5 @@ the signed ID token remains valid for an hour. The ordinary first discovery leas
 therefore performs real store rotation/spent-marker/replacement CAS against the mock
 refresh endpoint, producing a public `refresh` event without sleeps or credential
 file edits. Returning tokens last an hour; restart must not repeat code exchange.
+
+The opt-in installed Linux API/embedded-worker companion and code-held installed CLI control are documented in [installed Linux journey](executor-chatgpt-installed-linux.md). It uses an exclusive chatgpt_installed database, actual inventory/creation/send/SSE/accounting and rejecting deployment-wire clients. Source and contract tests are not a completed installed journey; root drives the exact RPM and credential actor recovery.
