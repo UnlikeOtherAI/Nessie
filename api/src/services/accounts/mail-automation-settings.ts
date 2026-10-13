@@ -60,7 +60,8 @@ export const mailAutomationSettings = async (
     else await tx.$queryRaw`SELECT id FROM mailbox_connections WHERE id = ${target.id}::uuid FOR UPDATE`
     const row = target.kind === 'comms'
       ? await tx.commsConnection.findFirst({ where, select: { mailAutomationSettings: true } })
-      : await tx.mailboxConnection.findFirst({ where: capturedMailbox ? capturedMailAutomationMailboxWhere(capturedMailbox) : where,
+      : await tx.mailboxConnection.findFirst({
+        where: capturedMailbox ? capturedMailAutomationMailboxWhere(capturedMailbox) : where,
         select: { mailAutomationSettings: true, mailFolderStatus: true, ownershipRevision: true } })
     if (!row) return null
     const current = mailAutomationTeamSettings(row.mailAutomationSettings, viewer.teamId)
@@ -84,9 +85,11 @@ export const mailAutomationSettings = async (
         const currentMailbox = await tx.mailboxConnection.findUniqueOrThrow({ where: { id: target.id },
           select: { mailFolderStatus: true, ownershipRevision: true } })
         await tx.mailboxConnection.update({ where: { id: target.id }, data: { ...data,
-          mailFolderStatus: mergeMailboxFolderBaselines(currentMailbox.mailFolderStatus, baselines, currentMailbox.ownershipRevision) } })
+          mailFolderStatus: mergeMailboxFolderBaselines(currentMailbox.mailFolderStatus,
+            baselines, currentMailbox.ownershipRevision) } })
       }
-      for (const oldId of Object.values(current?.routingTriggerIds ?? {})) if (!Object.values(routingTriggerIds).includes(oldId)) {
+      for (const oldId of Object.values(current?.routingTriggerIds ?? {})) {
+        if (Object.values(routingTriggerIds).includes(oldId)) continue
         await tx.agentTrigger.updateMany({ where: { id: oldId, config: { path: ['mailboxRouting', 'accountId'], equals: target.id } },
           data: { enabled: false } })
       }
