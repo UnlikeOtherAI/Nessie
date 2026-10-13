@@ -57,7 +57,15 @@ and owner reference. Each explicitly connected profile retains its own organisat
 team and background consent; one team's profile never automatically authorizes
 another team. `deactivate(profileId, clearCredentials)` clears that profile's
 credentials before removing its fence. Other connected profiles retain protection;
-failed deletion retains it. A missing guard beside a profiles directory fails closed.
+failed deletion retains it. Guard version 2 records the activating process's
+PID/kernel generation before its callback can obtain or read credentials.
+Restarted credential runtimes register before reading tokens. Removing the last
+profile also requires positive absence or PID reuse for every recorded credential
+runtime; unreadable/live owners retain the fence. A process cannot release its own
+live credential claim. The final controller must never parse credential bytes:
+POSIX credential CAS reads prior bytes in JS and therefore runs only inside a
+registered process whose exit is independently proven. Unlinking files or aborting
+fetch cannot erase strings retained in a live heap. A missing guard beside a profiles directory fails closed.
 
 Admission publishes a fully written, synced, secured process-generation claim
 through an atomic hard link. A crash before publication leaves a nonblocking draft;
@@ -85,14 +93,16 @@ POSIX cgroup/native lifetime reconciliation and custom SDK-stdio birth containme
 remain prerequisites for releasing those uncertain registrations. This foundation
 does not present an observed stop as a complete containment proof.
 
-Custom MCP catalogue discovery executes host code and therefore requires private
-owner-run authority while protected. `mcp.tools` binds the signed run/agent/owner
-envelope and passes that authority into discovery; the passive reporter has no
-such authority. A cached MCP process receives the same check
-on every call. Only the exact control bridge generated for this running executor's
-runtime bypasses that discovery restriction; its execution and existing-session
-Queue/Push/Steer paths still check the private authority. A similarly named custom
-program receives no exemption.
+While any profile is protected, every unisolated arbitrary terminal, coding
+agent and custom stdio program is refused, including owner-private work and
+cached catalogue/call sessions. Private run authority permits inference; it is
+not credential-inaccessible host isolation. A Windows Job proves lifetime only.
+Activation refuses all outstanding arbitrary host leases instead of terminating
+sessions silently. The exact compiled control bridge can expose passive controls,
+but its launch/resume/Queue/Push/Steer paths encounter the same refusal. A similarly
+named custom program receives no exemption. Unrestricted host execution returns
+only after the last profile's credentials and every credential-bearing process
+are positively cleared. Proven isolated execution is a later capability.
 
 Unpackaged development/test runtimes retain inactive behavior and are not eligible
 credential holders. Independent activation verification must reject such a live

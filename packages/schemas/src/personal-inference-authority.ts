@@ -32,7 +32,7 @@ export const sameExecutorInferenceSource = (
 }
 
 export const EXECUTOR_CHATGPT_PROVIDER = 'executor/chatgpt'
-export const PERSONAL_INFERENCE_GUARD_VERSION = 1
+export const PERSONAL_INFERENCE_GUARD_VERSION = 2
 
 const identifier = z.string().min(1).max(200)
 

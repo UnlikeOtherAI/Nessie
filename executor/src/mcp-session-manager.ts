@@ -94,6 +94,7 @@ export type ExecutorMcpSessionManager = {
 }
 
 type ActiveSession = {
+  trustedCodingBridge: boolean
   protectionLease?: PersonalHostExecutionLease | null
   catalog?: SessionCatalog
   client: Client
@@ -244,6 +245,7 @@ export const createExecutorMcpSessionManager = (
       exited = true
     }
     const session: ActiveSession = {
+      trustedCodingBridge: isTrustedCodingControlBridge(spec),
       protectionLease,
       client,
       commandsWaiting: 0,
@@ -392,13 +394,17 @@ export const createExecutorMcpSessionManager = (
       return executorMcpCatalogPage(catalog, cursor, maxResultBytes)
     }, { signal, authority }),
     callTool: (server, tool, args, meta, images, signal) => withSession(server, async (session) => {
+      // Custody metadata is consumed by admission. Custom programs receive
+      // their tool arguments, not the owner's private run/identity projection.
+      const requestMeta = meta === undefined ? undefined : { ...meta }
+      if (requestMeta && !session.trustedCodingBridge) delete requestMeta['nessie/personal-authority']
       let result
       try {
         result = await session.client.callTool(
           {
             name: tool,
             ...(args === undefined ? {} : { arguments: args }),
-            ...(meta === undefined ? {} : { _meta: meta }),
+            ...(requestMeta === undefined ? {} : { _meta: requestMeta }),
           },
           undefined,
           // Cancellation tears down the process tree before closing the

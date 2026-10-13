@@ -307,3 +307,33 @@ admission's mutable current attempt pointer after release. Settlement still
 checks its own current slot fence before changing capacity. The signed envelope
 purpose must exactly match the receipt purpose and cannot be supplied by a
 consumer override.
+
+
+Custom MCP discovery and calls validate the signed private authority's run ID
+without requiring the separate coding bridge's `owner` payload. When that
+bridge owner exists its agent/person pins must still match. The session manager
+uses the authority for host admission and strips it before sending a custom
+program its MCP request. Only the compiled trusted coding bridge receives it
+for its subsequent host dispatch checks. Actual paired-origin validation remains
+mandatory before either operation reaches this dispatcher.
+
+
+Guard version 2 refuses all unisolated terminal/coding/custom stdio execution
+while any personal profile is protected, even with valid private-owner authority.
+Existing leases prevent activation; they are never silently stopped to sign in.
+The fence and activating credential-process generation are published before the
+credential callback. Restarts register before token reads. Last-profile removal
+requires token deletion and positive clearance of every credential-runtime
+process; unknown/live processes keep the fence. The separate final controller
+handles only public metadata and process proof. POSIX CAS reads token bytes in
+JS, so it must execute in a registered short-lived credential process, not that
+controller. Provider usage uncertainty and receipt outboxes survive local process
+termination independently.
+
+The one-shot OAuth listener binds only `127.0.0.1` on an ephemeral port before
+authorization. It validates exact Host/path, unique state, selected issued client,
+nonce and PKCE, consumes at most one callback, and fences late successful exchange
+on cancel or expiry. Its result stays in the credential runtime; it does not
+persist tokens, enable inference, or send credentials through a service pipe.
+Identity-only results are distinct from plan permission. Profile activation,
+independent inventory and service-wide custody proof remain prerequisites.

@@ -45,9 +45,10 @@ test('natural coding exit retains child birth evidence and lease until positive 
     descendants: async () => [], killTree: async () => undefined, killChildTree: async () => false,
     stopTree: async () => verdict,
   }
+  const packaged = process.env.NESSIE_EXECUTOR_PACKAGED_CLI
+  process.env.NESSIE_EXECUTOR_PACKAGED_CLI = '1'
   try {
     await mkdir(paths.dir, { recursive: true })
-    await guard.activate({ profileId: 'profile', principal, backgroundConsentRevision: null }, async () => undefined)
     const child = await startAgentProcess({ control, paths, folder: directory, env: process.env,
       log: () => undefined, personalAuthority: authority, personalGuard: guard,
     }, [process.execPath, '-e', 'setTimeout(() => process.exit(0), 50)'], () => undefined)
@@ -66,5 +67,9 @@ test('natural coding exit retains child birth evidence and lease until positive 
       personalAuthority: authority, personalGuard: guard,
     }, ['missing'], () => undefined), /no spawn/u)
     assert.equal((await guard.status()).registrations.length, 0)
-  } finally { await rm(directory, { recursive: true, force: true }) }
+  } finally {
+    if (packaged === undefined) delete process.env.NESSIE_EXECUTOR_PACKAGED_CLI
+    else process.env.NESSIE_EXECUTOR_PACKAGED_CLI = packaged
+    await rm(directory, { recursive: true, force: true })
+  }
 })
