@@ -77,6 +77,7 @@ export type DelegateExecuteContext = {
   executeExecutorTool?: (
     name: string, args: Record<string, unknown>, id: string, actor: ToolActorContext,
     signal?: AbortSignal, expiresBy?: Date,
+    hostedEmailSend?: import('./execute/hosted-email-send.js').HostedEmailSendCapability,
   ) => Promise<AgenticToolResult>
   /** Bound to call runInferenceGraph with sub-agent-specific tools each turn. */
   runInference: DelegateRunner
@@ -272,7 +273,7 @@ export const runInlineWorkerLoop = async (ctx: DelegateExecuteContext, run: {
           authorization.toolActorContext,
           authorization.gmailDraftSendApproved,
           authorization.gmailDraftSendStandingAuthorized,
-          effectSignal, expiresBy,
+          effectSignal, expiresBy, authorization.hostedEmailSend,
         )
         return dispatch()
       }
