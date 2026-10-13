@@ -28,6 +28,7 @@ try {
       assert.equal(await page.getByRole('menuitem', { name: 'Space…', exact: true }).count(), 0)
       await page.screenshot({ path: resolve(output, `new-${view}-${width}.png`) })
       await page.getByRole('menuitem', { name: 'Document', exact: true }).click()
+      await page.evaluate(() => window.__projectDocsFixture.settled())
       await page.getByLabel('Document title', { exact: true }).fill('Email approval decisions')
       await page.screenshot({ path: resolve(output, `editor-${view}-${width}.png`) })
       await page.getByRole('button', { name: 'Save as draft', exact: true }).click()

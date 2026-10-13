@@ -9,6 +9,7 @@ import { LocalBackProvider } from '../../src/navigation/LocalBackContext'
 import { useNavigationLayout } from '../../src/navigation/mobile-shell'
 import { PhoneNavigationProvider } from '../../src/layouts/admin-shell/PhoneNavigationProvider'
 import { PhoneNavigationViewport } from '../../src/layouts/admin-shell/PhoneNavigationViewport'
+import { whenStackSettled } from '../../src/navigation/transition-state'
 import { initializeLocalization } from '../../src/i18n/i18n'
 import type { KnowledgePageRecord, KnowledgeSpaceRecord, SavePageInput } from '../../src/facades/knowledge/hooks'
 import '../../src/styles.css'
@@ -75,7 +76,7 @@ const client = {
   },
   delete: unexpected, patch: unexpected, put: unexpected,
 } as unknown as ApiClient
-Object.assign(window, { __projectDocsFixture: { writes, pages, spaceId, projectId } })
+Object.assign(window, { __projectDocsFixture: { writes, pages, spaceId, projectId, settled: whenStackSettled } })
 const queries = new QueryClient({ defaultOptions: { queries: { retry: false } } })
 const session = { token: 'isolated-project-docs', me: null } as AuthSessionContextValue
 const DocsSurface = () => {
