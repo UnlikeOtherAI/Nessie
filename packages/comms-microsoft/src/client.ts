@@ -217,12 +217,9 @@ export class MicrosoftGraphClient {
     return body as MicrosoftFoldersPage
   }
 
-  async junkFolderId(accessToken: string): Promise<string> {
-    const { body } = await requestJson(this.fetchImpl, 'mailFolders.junk',
-      `${MICROSOFT_GRAPH_BASE}/me/mailFolders/junkemail?$select=id`, { headers: bearer(accessToken) })
-    const id = (body as MicrosoftMailFolder).id
-    if (!id) throw new Error('[comms-microsoft] missing Junk folder identity')
-    return id
+  async excludedMailFolderIds(accessToken: string): Promise<string[]> {
+    return Promise.all(['junkemail', 'deleteditems'].map((name) =>
+      this.wellKnownFolderId(accessToken, name as 'junkemail' | 'deleteditems')))
   }
 
   async readMailAutomationPlacement(
@@ -234,7 +231,7 @@ export class MicrosoftGraphClient {
     if (status === 404 || status === 410) return null
     const message = body as MicrosoftMessage
     if (message.id !== id || !message.parentFolderId) return null
-    const automationExcluded = message.parentFolderId === await this.junkFolderId(accessToken)
+    const automationExcluded = (await this.excludedMailFolderIds(accessToken)).includes(message.parentFolderId)
     return { folderIds: [message.parentFolderId], automationExcluded,
       excludedFolderIds: automationExcluded ? [message.parentFolderId] : [] }
   }
