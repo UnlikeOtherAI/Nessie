@@ -551,6 +551,8 @@ mailbox reads retry temporary provider failures at most twice; confirmed reads
 update the list without immediately refetching stale
 provider labels. An exhausted write restores only its own row and shows a
 localized inline error. Conversations known to be read in the list do not issue another write. The
+initial mailbox list continues loading beside a direct conversation open; if it
+has not arrived when the read is confirmed, it resumes from provider truth.
 message belongs to that account, folder and conversation; navigating elsewhere
 does not carry it into another email. Folder Save uses the shared form-error
 presentation for transport and authorization refusals.
