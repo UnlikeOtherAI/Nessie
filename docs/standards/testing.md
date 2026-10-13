@@ -34,6 +34,13 @@ automated policies do not expand an agent's local task scope.
 
 ## How tests are invoked
 
+Server-Codex retirement uses `test:server-codex-retirement` through Turbo with
+filters for API, runtime and model-subscriptions. Export a dedicated migrated
+`DATABASE_URL` whose database name includes `chatgpt_retirement`, `TZ=UTC` and
+the hosted test encryption ring. This covers the retired transport/account
+boundary and immutable credential-retirement migration; deployment process and
+compatibility-floor checks run separately through the root script tests.
+
 Recurring conversation amendments, accurate local-inference expiry, and existing
 project creation grants have a focused gate: export `DATABASE_URL`, `TZ=UTC`
 and the hosted test encryption ring, then run `pnpm exec turbo run
