@@ -2,6 +2,7 @@ import { Prisma } from '@prisma/client'
 
 import type { AdmissionPrismaClient } from './admission-lock.js'
 import type { LedgerAttribution } from './ledger.js'
+import { readCompanyStorageUsage } from './company-storage.js'
 
 export type StorageUsageScope = {
   organizationId: string
@@ -117,6 +118,9 @@ export const currentStorageUsageBytes = async (
   prisma: AdmissionPrismaClient,
   scope: StorageUsageScope,
 ): Promise<bigint> => {
+  if (!scope.projectId && !scope.teamId && !scope.spaceId && !scope.uploaderId) {
+    return (await readCompanyStorageUsage(prisma, scope.organizationId))?.blobBytes ?? 0n
+  }
   const where: Prisma.StorageUsageEventWhereInput = {
     organizationId: scope.organizationId,
   }

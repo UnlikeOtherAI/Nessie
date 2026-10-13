@@ -1,5 +1,5 @@
 import { Prisma } from '@prisma/client'
-import { canUserReadDisclosureBasis } from '@nessie/runtime'
+import { canUserReadDisclosureBasis, companyHistorySql, resolveCompanyHistoryPolicy } from '@nessie/runtime'
 import { CHAT_MESSAGE_MAX_CHARS } from '@nessie/schemas'
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from '../tool-types.js'
 import { resolveAccessibleChannelIds, resolveEffectiveUserId } from './access.js'
@@ -50,6 +50,7 @@ export const runMessageSearchTool = async (
   }
 
   const take = clampLimit(input.limit, MAX_SEARCH_RESULTS)
+  const history = await resolveCompanyHistoryPolicy(context.prisma, context.channel.organizationId)
   let channelIds = await resolveAccessibleChannelIds(context)
   if (input.channelId) {
     channelIds = channelIds.filter((id) => id === input.channelId)
@@ -90,6 +91,7 @@ export const runMessageSearchTool = async (
     LEFT JOIN "users" u ON u."id" = m."user_id"
     LEFT JOIN "agents" a ON a."id" = m."agent_id"
     WHERE m."deleted_at" IS NULL
+      AND ${companyHistorySql(history, 'm.created_at')}
       AND t."channel_id" IN (${Prisma.join(
         // `threads.channel_id` is `uuid`; Prisma sends a bare string parameter
         // as `text`, and Postgres has no `uuid = text` operator, so an uncast

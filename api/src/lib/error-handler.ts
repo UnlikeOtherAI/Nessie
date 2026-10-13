@@ -1,6 +1,7 @@
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
 import { Prisma } from '@prisma/client'
 import { ZodError } from 'zod'
+import { CompanyHistoryReadError, CommercialAuthorityUnavailable, CommercialAuthorityRefused } from '@nessie/runtime'
 
 import { sendApiError } from './api.js'
 
@@ -32,6 +33,15 @@ const isClientFastifyError = (
  */
 export const registerApiErrorHandler = (app: FastifyInstance): void => {
   app.setErrorHandler((error: unknown, request: FastifyRequest, reply: FastifyReply) => {
+    if (error instanceof CompanyHistoryReadError) {
+      sendApiError(reply, error.statusCode, error.code, error.message)
+      return
+    }
+    if (error instanceof CommercialAuthorityUnavailable || error instanceof CommercialAuthorityRefused) {
+      sendApiError(reply, error instanceof CommercialAuthorityRefused ? error.status : 503,
+        'PRODUCT_ACCESS_UNAVAILABLE', error.message)
+      return
+    }
     if (error instanceof ZodError) {
       sendApiError(
         reply,

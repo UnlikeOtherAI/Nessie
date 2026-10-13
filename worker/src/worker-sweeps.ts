@@ -1,4 +1,5 @@
 import { startMailArrivalEvents } from './control/mail-arrival-events.js'
+import { measureDueCompanyStorage } from '@nessie/runtime'
 import { dispatchPrivateMailboxArrival } from './control/private-mailbox-arrivals.js'
 import { startExecutorStatusSweep } from './control/executor-status-sweep.js'
 import { withSweepLock } from '@nessie/db'
@@ -538,6 +539,16 @@ const searchEmbeddingSweepInterval = setInterval(() => {
   })
 }, 60_000)
 
+// Only claims due companies; the durable lease and token fence recovery across replicas.
+let companyStorageMeasurementInFlight = false
+const companyStorageMeasurementInterval = setInterval(() => {
+  if (abortSignal.aborted || companyStorageMeasurementInFlight) return
+  companyStorageMeasurementInFlight = true
+  void measureDueCompanyStorage(prisma)
+    .catch((error: unknown) => { console.error('[worker.company-storage-measurement] failed', error) })
+    .finally(() => { companyStorageMeasurementInFlight = false })
+}, 60_000)
+
 // Executor conversation leases past their idle or absolute window. Carry and
 // dispatch already refuse them lazily; this pass records the end, with its
 // audit row, for the leases nobody tried to use again, and tells each holder.
@@ -581,6 +592,7 @@ const executorLeaseExpiryInterval = setInterval(() => {
       clearInterval(commsEndpointSweepInterval)
       clearInterval(registrySyncSweepInterval)
       clearInterval(searchEmbeddingSweepInterval)
+      clearInterval(companyStorageMeasurementInterval)
       clearInterval(executorLeaseExpiryInterval)
     },
   }

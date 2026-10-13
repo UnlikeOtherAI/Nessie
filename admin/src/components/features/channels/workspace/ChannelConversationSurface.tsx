@@ -11,6 +11,8 @@ import type {
 } from '../../../../lib/api-client'
 import { CallBanner } from '../../../shared/CallBanner'
 import { AgentPreviewBanner } from '../../agents/setup/AgentPreviewBanner'
+import { ProductHistoryNotice } from '../../billing/ProductHistoryNotice'
+import { ProductStorageNotice } from '../../billing/ProductStorageNotice'
 import { DropZoneOverlay } from '../../../shared/DropZoneOverlay'
 import { ChannelComposer } from '../ChannelComposer'
 import { channelRoomControls } from '../channel-room-controls'
@@ -265,6 +267,8 @@ export const ChannelConversationSurface = (props: ChannelConversationSurfaceProp
       {...chatDrop.dropHandlers}
     >
       {header ?? <ConversationSurfaceHeader surface={props} />}
+      <ProductHistoryNotice />
+      <ProductStorageNotice />
 
 
       {search.searchOpen ? (

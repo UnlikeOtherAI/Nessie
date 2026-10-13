@@ -26,6 +26,7 @@
     }
   },
   "scripts": {
+    "test:commercial-access": "node --test --test-concurrency=1 --import tsx test/company-*.test.ts",
     "test:product-awareness": "node --test --import tsx test/product-awareness-wire.test.ts",
     "test:platform-skills": "node --test --test-concurrency=1 --import tsx test/builtin-tool-summaries.test.ts test/tool-catalog.test.ts test/tool-catalog-dynamic.test.ts test/tool-catalog-search.test.ts",
     "test:conversation-actions": "node --test --test-concurrency=1 --import tsx test/run-decisions.test.ts test/builtin-tool-summaries.test.ts",
@@ -55,7 +56,10 @@
     "@nessie/db": "workspace:*",
     "@nessie/schemas": "workspace:*",
     "@prisma/client": "^6.17.1",
+    "@unlikeotherai/billing-statement-protocol": "workspace:*",
     "@unlikeotherai/kelpie-shared": "0.1.7",
+    "ajv": "8.18.0",
+    "ajv-formats": "3.0.1",
     "cron-parser": "^5.5.0",
     "markdown-it": "^14.2.0",
     "pg": "^8.16.3",

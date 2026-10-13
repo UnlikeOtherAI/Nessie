@@ -15,6 +15,7 @@ import { createGlobalRateLimitCheck } from '../routes/auth-rate-limit.js'
 import { sendApiError } from './api.js'
 import { resolvePublicOrigin } from './public-origin.js'
 import type { ServerContext } from './server-context.js'
+import { readProductAccess } from '../services/product-access.js'
 
 type GlobalAuthHookDeps = Pick<
   ServerContext,
@@ -166,6 +167,17 @@ export const registerGlobalAuthHook = (
     // returned above and never reach this line.
     if (await authenticateRequest(request, reply)) {
       request.authenticatedWith = 'session'
+      const actor = request.actorContext
+      const route = request.routeOptions.url
+      // UOA owns admission. The product gate also refuses a waiting principal's direct API access.
+      // Account and payment recovery remain reachable; unavailable authority is not a new revocation.
+      if (actor?.actionContext.uoaIdentity && route !== '/api/product-access'
+        && !route.startsWith('/api/auth/') && !route.startsWith('/api/billing/')) {
+        const access = await readProductAccess(prisma, actor, { fresh: false })
+        if (access.membership === 'waiting') {
+          sendApiError(reply, 403, 'TEAM_SEATS_REQUIRED', 'Your team needs more seats before you can join.')
+        }
+      }
     }
   })
 }

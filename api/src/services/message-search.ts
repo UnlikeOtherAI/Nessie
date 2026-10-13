@@ -3,7 +3,7 @@ import { channelInTeamWhere } from '@nessie/db'
 import type { PrismaClient } from '@prisma/client'
 import { canReadDashboardConversation } from '@nessie/dashboard'
 import { toVectorLiteral } from '@nessie/retrieval'
-import { buildPrefixTsQuery } from '@nessie/runtime'
+import { buildPrefixTsQuery, companyHistorySql, resolveCompanyHistoryPolicy } from '@nessie/runtime'
 import {
   EMBEDDING_DIMENSIONS,
   agentNoticePreservesContent,
@@ -72,6 +72,7 @@ export const searchMessages = async (
   },
 ): Promise<MessageSearchResult[]> => {
   const limit = Math.min(input.limit ?? 25, 100)
+  const history = await resolveCompanyHistoryPolicy(prisma, input.organizationId)
 
   // Search reach is the same for every role, organisation and team owners and
   // admins included: inside the selected team, public standard channels, plus
@@ -113,6 +114,7 @@ export const searchMessages = async (
   }
 
   const eligibility: Prisma.Sql[] = [
+    companyHistorySql(history, 'm.created_at'),
     Prisma.sql`m."deleted_at" IS NULL`,
     Prisma.sql`m."role" <> 'system'`,
     Prisma.sql`t."channel_id" IN (${Prisma.join(

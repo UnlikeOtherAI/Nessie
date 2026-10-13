@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto'
 import type { Prisma, PrismaClient } from '@prisma/client'
 import type { LedgerAttribution, ModelClient } from '@nessie/runtime'
+import { companyMessageHistoryWhere, resolveCompanyHistoryPolicy } from '@nessie/runtime'
 import { detectSecrets, type AgentConversationSuggestions } from '@nessie/schemas'
 import { buildAgentConversationWhere } from '@nessie/team-admin'
 import { z } from 'zod'
@@ -62,8 +63,10 @@ const sourcesStillReadable = async (
   sources: z.infer<typeof SourceSchema>[],
 ): Promise<boolean> => {
   if (!sources.length || !(await canReadSuggestionHome(prisma, input))) return false
+  const history = await resolveCompanyHistoryPolicy(prisma, input.organizationId)
   const messages = await prisma.message.findMany({
-    where: { ...historyWhere(input), id: { in: sources.map((source) => source.id) } },
+    where: { ...historyWhere(input), ...companyMessageHistoryWhere(history),
+      id: { in: sources.map((source) => source.id) } },
     select: messageSelect,
   })
   const hashes = new Map(messages.map((message) => [message.id, hash(message)]))
@@ -91,9 +94,10 @@ export const loadAgentConversationSuggestions = async (
     && now.getTime() - previous.attemptedAt.getTime() < SUGGESTION_COOLDOWN_MS)) return cached
 
   const threadWhere = { AND: [buildAgentConversationWhere(input), { channelId: input.channelId }] }
+  const policy = await resolveCompanyHistoryPolicy(prisma, input.organizationId)
   const [messages, threads, activeRun, lastFinishedRun] = await Promise.all([
     prisma.message.findMany({
-      where: historyWhere(input), select: messageSelect,
+      where: { ...historyWhere(input), ...companyMessageHistoryWhere(policy) }, select: messageSelect,
       orderBy: [{ createdAt: 'desc' }, { id: 'desc' }], take: 30,
     }),
     prisma.thread.findMany({

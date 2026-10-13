@@ -1,6 +1,7 @@
 import {
   partitionByDisclosure, resolveDisclosureViewer, selectFollowingAgentIds,
   originalHumanAuthorId,
+  companyMessageHistoryWhere, resolveCompanyHistoryPolicy,
 } from '@nessie/runtime'
 import type { OrchestrateDecideJobPayload } from '@nessie/schemas'
 import type { PrismaClient } from '@prisma/client'
@@ -64,10 +65,12 @@ export const loadOrchestrationContext = async (
   triggerCreatedAt?: Date,
 ) => {
   const { actorContext, channelAgents, content, messageId, role, threadId } = payload
+  const history = await resolveCompanyHistoryPolicy(deps.prisma, channel.organizationId)
   // Exclude the trigger by identity: another turn can arrive before this job runs.
   const recentDbMessages = await deps.prisma.message.findMany({
     where: {
       threadId, role: { not: 'system' },
+      AND: [companyMessageHistoryWhere(history)],
       ...(triggerCreatedAt ? { createdAt: { lte: triggerCreatedAt } } : {}),
     },
     orderBy: { createdAt: 'desc' },

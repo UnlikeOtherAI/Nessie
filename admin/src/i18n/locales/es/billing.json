@@ -409,5 +409,19 @@
     "BILLING_REGION_IMMUTABLE": "La región de facturación ya está establecida y no se puede cambiar.",
     "BILLING_ORG_MANAGER_REQUIRED": "Solo un propietario o administrador de la organización puede elegir la región de facturación.",
     "BILLING_CREDIT_FX_RATE_UNAVAILABLE": "Ahora no se puede consultar el tipo de cambio de hoy, así que esta recarga no puede empezar. Inténtelo de nuevo en unos minutos."
+  },
+  "productAccess": {
+    "historyLimited": "Solo se muestran los últimos 14 días. Los mensajes antiguos se conservan y volverán a estar disponibles cuando tu organización se suscriba.",
+    "historyUnavailable": "Ahora no podemos comprobar el acceso a los mensajes antiguos. Los mensajes recientes y el chat siguen disponibles.",
+    "manageSubscription": "Gestionar suscripción",
+    "waitingTitle": "Tu equipo necesita más plazas para que puedas unirte",
+    "waitingBody": "Tu invitación sigue siendo válida. Un administrador puede añadir plazas; después podrás comprobar el acceso de nuevo.",
+    "checkSeats": "Comprobar de nuevo",
+    "storageFull": "Tu organización se ha quedado sin espacio de almacenamiento. La lectura y el chat de texto siguen disponibles.",
+    "storageRestricted": "Tu organización no puede subir archivos en este momento. Contacta con un administrador.",
+    "storagePending": "Estamos comprobando el acceso al almacenamiento. Inténtalo de nuevo en unos momentos.",
+    "storageMeasured": "Contenido de la base de datos medido el {{date}}",
+    "storageCapacity": "Almacenamiento",
+    "storageSetup": "Configurar más almacenamiento"
   }
 }

@@ -410,5 +410,19 @@
     "BILLING_REGION_IMMUTABLE": "Fakturační region je už nastavený a nelze ho změnit.",
     "BILLING_ORG_MANAGER_REQUIRED": "Fakturační region může vybrat jen vlastník nebo správce organizace.",
     "BILLING_CREDIT_FX_RATE_UNAVAILABLE": "Dnešní směnný kurz teď nelze načíst, proto tuto platbu nelze zahájit. Zkuste to za pár minut znovu."
+  },
+  "productAccess": {
+    "historyLimited": "Zobrazují se jen poslední 14 dní. Starší zprávy zůstávají uložené a po aktivaci předplatného vaší organizace se znovu zpřístupní.",
+    "historyUnavailable": "Přístup ke starším zprávám teď nelze ověřit. Nedávné zprávy i psaní jsou stále dostupné.",
+    "manageSubscription": "Spravovat předplatné",
+    "waitingTitle": "Než se budete moci připojit, potřebuje váš tým další místa",
+    "waitingBody": "Vaše pozvánka stále platí. Správce může přidat místa a potom můžete přístup znovu ověřit.",
+    "checkSeats": "Znovu ověřit",
+    "storageFull": "Vaší organizaci došlo místo v úložišti. Čtení a textový chat jsou stále dostupné.",
+    "storageRestricted": "Vaše organizace teď nemůže nahrávat soubory. Kontaktujte správce.",
+    "storagePending": "Přístup k úložišti se ověřuje. Zkuste to prosím za chvíli.",
+    "storageMeasured": "Obsah databáze změřen {{date}}",
+    "storageCapacity": "Úložiště",
+    "storageSetup": "Nastavit další úložiště"
   }
 }

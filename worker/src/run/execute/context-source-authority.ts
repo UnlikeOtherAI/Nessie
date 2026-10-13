@@ -1,6 +1,7 @@
 import { hashJsonValue } from '@deep/agent'
 import { channelInTeamWhere } from '@nessie/db'
-import { resolveRoomSharedMessages, viewerSatisfiesBasis, partitionByDisclosure } from '@nessie/runtime'
+import { resolveRoomSharedMessages, viewerSatisfiesBasis, partitionByDisclosure,
+  companyMessageHistoryWhere, resolveCompanyHistoryPolicy } from '@nessie/runtime'
 import { canReadKnowledgePageVersion, canReadSpace, createNativeKnowledgeProvider, loadSpaceViewer } from '@nessie/knowledge'
 import { authorizePublishedPlatformSkillVersion } from '@nessie/knowledge'
 import { BasisScopeSchema, PrivateConversationSourceSchema } from './disclosure-basis.js'
@@ -20,6 +21,7 @@ export const authorizeContextSources = async (
   deps: ExecutionDependencies, payload: RunExecuteJobPayload, context: RunContext,
   receipts: readonly ContextSourceReceipt[],
 ): Promise<void> => {
+  const history = await resolveCompanyHistoryPolicy(deps.prisma, context.channel.organizationId)
   const effectiveUserId = payload.actorContext.actionContext.effectiveUserId
     ?? (payload.actorContext.actor.actorType === 'user' ? payload.actorContext.actor.actorId : undefined)
   const liveEntitlements = effectiveUserId ? await resolveRunLiveEntitlements(deps.prisma, {
@@ -42,6 +44,7 @@ export const authorizeContextSources = async (
     const privateSources = PrivateConversationSourceSchema.array().parse(receipt.privateSources)
     const shared = receipt.versions.filter(source => source.sharedIntoChannelId)
     const sharedMessages = shared.length ? await deps.prisma.message.findMany({ where: {
+      ...companyMessageHistoryWhere(history),
       id: { in: shared.map(source => source.id) }, thread: { channelId: context.channel.id },
     }, include: { basisScopes: true, disclosureSources: true } }) : []
     const grants = shared.length ? await resolveRoomSharedMessages(deps.prisma, {
@@ -70,6 +73,7 @@ export const authorizeContextSources = async (
       }
       if (source.kind === 'message' && !source.sharedIntoChannelId) {
         const message = await deps.prisma.message.findFirst({ where: { id: source.id, deletedAt: null,
+          ...companyMessageHistoryWhere(history),
           thread: { channel: { organizationId: context.channel.organizationId,
             ...channelInTeamWhere(context.channel.owningTeamId ?? context.channel.teamId) } } },
         include: { basisScopes: true, disclosureSources: true } })

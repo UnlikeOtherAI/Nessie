@@ -1,4 +1,5 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
+import { companyHistorySql, companyMessageHistoryWhere, resolveCompanyHistoryPolicy } from '@nessie/runtime'
 import { readAgentMessageNoticeForMessage, parseThreadId, type AgentMessagePage } from '@nessie/schemas'
 import { isSystemManagedAgent } from '@nessie/team-admin'
 
@@ -85,6 +86,7 @@ export const loadAgentMessages = async (
   })
   if (!agent) return emptyResult()
   if (!input.includeSystemManaged && isSystemManagedAgent(agent)) return emptyResult()
+  const history = await resolveCompanyHistoryPolicy(prisma, input.visibility.organizationId)
 
   const direction = input.direction === 'backward' && input.cursor ? 'backward' : 'forward'
   const cursor = input.cursor
@@ -122,6 +124,7 @@ export const loadAgentMessages = async (
     : undefined
   const directWhere: Prisma.MessageWhereInput = {
     agentId,
+    ...companyMessageHistoryWhere(history),
     role: { not: 'system' },
   }
   const scanLimit = Math.min(
@@ -159,6 +162,7 @@ export const loadAgentMessages = async (
             SELECT m.id, m.created_at
             FROM messages AS m
             WHERE m.thread_id = run_threads.thread_id AND m.role <> 'system' ${keyset} ${snapshotKeyset}
+              AND ${companyHistorySql(history, 'm.created_at')}
             ORDER BY m.created_at DESC, m.id DESC
             LIMIT ${scanLimit + 1}
           ) AS candidate
@@ -180,6 +184,7 @@ export const loadAgentMessages = async (
             SELECT m.id, m.created_at
             FROM messages AS m
             WHERE m.thread_id = run_threads.thread_id AND m.role <> 'system' ${keyset} ${snapshotKeyset}
+              AND ${companyHistorySql(history, 'm.created_at')}
             ORDER BY m.created_at ASC, m.id ASC
             LIMIT ${scanLimit + 1}
           ) AS candidate

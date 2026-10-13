@@ -409,5 +409,19 @@
     "BILLING_REGION_IMMUTABLE": "Die Abrechnungsregion ist bereits festgelegt und kann nicht geändert werden.",
     "BILLING_ORG_MANAGER_REQUIRED": "Nur Inhaber oder Administratoren der Organisation können die Abrechnungsregion wählen.",
     "BILLING_CREDIT_FX_RATE_UNAVAILABLE": "Der heutige Wechselkurs lässt sich gerade nicht abrufen, daher kann diese Aufladung nicht starten. Versuchen Sie es in ein paar Minuten erneut."
+  },
+  "productAccess": {
+    "historyLimited": "Es werden nur die letzten 14 Tage angezeigt. Ältere Nachrichten bleiben gespeichert und sind wieder verfügbar, wenn Ihre Organisation ein Abonnement abschließt.",
+    "historyUnavailable": "Der Zugriff auf ältere Nachrichten kann gerade nicht geprüft werden. Aktuelle Nachrichten und der Chat bleiben verfügbar.",
+    "manageSubscription": "Abonnement verwalten",
+    "waitingTitle": "Ihr Team benötigt weitere Plätze, bevor Sie beitreten können",
+    "waitingBody": "Ihre Einladung bleibt gültig. Ein Administrator kann Plätze hinzufügen. Prüfen Sie danach den Zugriff erneut.",
+    "checkSeats": "Erneut prüfen",
+    "storageFull": "Der Speicher Ihrer Organisation ist voll. Lesen und Textchat bleiben verfügbar.",
+    "storageRestricted": "Ihre Organisation kann gerade keine Dateien hochladen. Wenden Sie sich an einen Administrator.",
+    "storagePending": "Der Speicherzugriff wird geprüft. Versuchen Sie es bitte in Kürze erneut.",
+    "storageMeasured": "Datenbankinhalt gemessen am {{date}}",
+    "storageCapacity": "Speicher",
+    "storageSetup": "Mehr Speicher einrichten"
   }
 }

@@ -409,5 +409,19 @@
     "BILLING_REGION_IMMUTABLE": "The billing region is already set and can’t be changed.",
     "BILLING_ORG_MANAGER_REQUIRED": "Only an organization owner or admin can choose the billing region.",
     "BILLING_CREDIT_FX_RATE_UNAVAILABLE": "Today’s exchange rate can’t be read right now, so this top-up can’t start. Try again in a few minutes."
+  },
+  "productAccess": {
+    "historyLimited": "Only the last 14 days are shown. Older messages are kept and return when your organization subscribes.",
+    "historyUnavailable": "We can’t check access to older messages right now. Recent messages and chatting remain available.",
+    "manageSubscription": "Manage subscription",
+    "waitingTitle": "Your team needs more seats before you can join",
+    "waitingBody": "Your invitation is still valid. An administrator can add seats, then you can check again.",
+    "checkSeats": "Check again",
+    "storageFull": "Your organization is out of storage. Reading and text chat remain available.",
+    "storageRestricted": "Your organization cannot upload files right now. Contact an administrator.",
+    "storagePending": "Storage access is being checked. Please try again shortly.",
+    "storageMeasured": "Database content measured {{date}}",
+    "storageCapacity": "Storage",
+    "storageSetup": "Set up more storage"
   }
 }

@@ -1,6 +1,10 @@
 import { Prisma } from '@prisma/client'
 import type { PrismaClient } from '@prisma/client'
 import {
+  companyMessageHistoryWhere,
+  resolveCompanyHistoryPolicy,
+  resolveThreadHistoryPolicy,
+  assertCompanyHistoryReadable,
   canUserReadDisclosureBasis,
   partitionByDisclosure,
   resolveDisclosureViewer,
@@ -204,6 +208,9 @@ export const mapMessageRecordWithAttachments = async (
     userId: string
   },
 ): Promise<ThreadMessageRecord> => {
+  const history = viewer ? await resolveCompanyHistoryPolicy(prisma, viewer.organizationId)
+    : await resolveThreadHistoryPolicy(prisma, message.threadId)
+  assertCompanyHistoryReadable(history, message.createdAt)
   const counts = await loadAttachmentCounts(prisma, [message.id])
   const count = counts.get(message.id) ?? 0
   if (!viewer || message.basisScopes.length === 0) {
@@ -325,6 +332,9 @@ export const listThreadMessages = async (
   } = {},
 ): Promise<ListThreadMessagesPage> => {
   const limit = Math.min(options.limit ?? DEFAULT_MESSAGE_PAGE_SIZE, MAX_MESSAGE_PAGE_SIZE)
+  const history = options.organizationId
+    ? await resolveCompanyHistoryPolicy(prisma, options.organizationId)
+    : await resolveThreadHistoryPolicy(prisma, threadId)
 
   // Internal `system`-role messages (e.g. the personal assistant's scheduled
   // kickoff prompt) drive a run but are never rendered in the thread feed —
@@ -336,7 +346,7 @@ export const listThreadMessages = async (
     OR: [{ role: { not: 'system' } }, TICKET_WORK_EVENT_ROWS],
     rootMessageId: options.rootMessageId ?? null,
   }
-  const andClauses: Prisma.MessageWhereInput[] = []
+  const andClauses: Prisma.MessageWhereInput[] = [companyMessageHistoryWhere(history)]
 
   if (options.before) {
     const parsed = parseMessageCursor(options.before)

@@ -1,5 +1,5 @@
 import { Prisma } from '@prisma/client'
-import { buildPrefixTsQuery } from '@nessie/runtime'
+import { buildPrefixTsQuery, companyHistorySql, resolveCompanyHistoryPolicy } from '@nessie/runtime'
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from '../tool-types.js'
 import {
   buildVisibleChannelWhere,
@@ -44,6 +44,7 @@ const searchMessageIdsByContent = async (
 ): Promise<string[]> => {
   const prefixQuery = buildPrefixTsQuery(input.query)
   if (!prefixQuery) return []
+  const history = await resolveCompanyHistoryPolicy(context.prisma, context.channel.organizationId)
 
   // The visible-channel form is a Prisma predicate, so resolve it to ids first
   // and keep one SQL shape for both callers.
@@ -62,7 +63,7 @@ const searchMessageIdsByContent = async (
     SELECT m."id"
       FROM "messages" m
       JOIN "threads" t ON t."id" = m."thread_id"
-     WHERE t."channel_id" IN (${Prisma.join(
+     WHERE ${companyHistorySql(history, 'm.created_at')} AND t."channel_id" IN (${Prisma.join(
        channelIds.map((id) => Prisma.sql`${id}::uuid`),
      )})
        AND m."deleted_at" IS NULL

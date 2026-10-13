@@ -67,6 +67,7 @@ import { useFocusMode } from '../providers/FocusModeProvider';
 import { AnnouncementStrip } from '../components/features/announcements/AnnouncementStrip';
 import { NewsNotificationBridge } from '../components/features/announcements/NewsNotificationBridge';
 import { BillingAttentionRefresh } from '../components/features/billing/BillingAttentionRefresh';
+import { ProductAdmissionGate } from '../components/features/billing/ProductAdmissionGate';
 
 import { teamsFromMe } from '../lib/teams';
 import { buildShellItems } from './admin-shell/shell-items';
@@ -351,6 +352,7 @@ const AuthenticatedAdminShellLayout = () => {
     .join(' ');
 
   return (
+    <ProductAdmissionGate>
     <DashboardRealtimeProvider>
     <AgentIdentityProvider>
     <PresenceProvider>
@@ -445,5 +447,6 @@ const AuthenticatedAdminShellLayout = () => {
     </PresenceProvider>
     </AgentIdentityProvider>
     </DashboardRealtimeProvider>
+    </ProductAdmissionGate>
   );
 };
