@@ -142,7 +142,8 @@ export const admitAttachmentRead = async (
         organizationId: attachment.organizationId,
         mailbox: { retiredAt: null, principalUserId: null, enabled: true, deletedAt: null,
           agentId: context.actorContext.actor.actorId,
-          channel: teamId ? { teamId } : { id: context.channel.id } } }, select: { id: true, subject: true, textBody: true,
+          channel: teamId ? { teamId } : { id: context.channel.id } } },
+        select: { id: true, subject: true, textBody: true,
           processingVersion: true, conversationId: true } })
       if (!email) throw new Error(NOT_FOUND)
       recordEmailSourceReceipt(context.consumedSources, email)

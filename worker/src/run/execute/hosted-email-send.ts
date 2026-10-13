@@ -5,7 +5,7 @@ import { liveApproverOrNull } from './approver.js'
 import { lockExternalEmailSources, prepareFrozenEmailAuthority } from '../../control/agent-email/external-reply.js'
 import type { PrismaClient } from '@prisma/client'
 import { z } from 'zod'
-import type { AuthorizedActionContext } from '@nessie/schemas'
+import { parseOrganizationId, type AuthorizedActionContext } from '@nessie/schemas'
 import { verifyToolApprovalProof } from '@nessie/team-admin'
 import { FrozenHostedEmailArgsSchema, RequestedHostedEmailArgsSchema,
   type FrozenHostedEmailArgs } from '../../control/agent-email/external-reply.js'
@@ -72,8 +72,8 @@ export const resolveHostedEmailSend = async (prisma: PrismaClient, context: RunC
   const replyMessageId = reference.success ? reference.data.emailInbound.messageId : undefined
   const recipients = await resolveOutboundRecipients({ prisma, runContext: context }, mailbox,
     originalArgs, replyMessageId)
-  const attachments = await loadRunEmailAttachments({ prisma, channel: context.channel,
-    actorContext: actor, consumedSources: context.consumedSources }, originalArgs.attachmentIds, files)
+  const attachments = await loadRunEmailAttachments({ prisma, channel: { ...context.channel,
+    organizationId: parseOrganizationId(context.channel.organizationId) }, actorContext: actor, consumedSources: context.consumedSources }, originalArgs.attachmentIds, files)
   if (recipients.source) recordEmailSourceReceipt(context.consumedSources, recipients.source)
   const sources = (context.consumedSources.admittedVersions?.() ?? []).filter((entry) => entry.kind === 'email_message')
     .map(({ id, version, hash }) => ({ id, version, hash }))
