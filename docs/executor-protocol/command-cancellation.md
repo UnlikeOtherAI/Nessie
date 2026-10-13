@@ -47,6 +47,10 @@ the current connection epoch under the same executor advisory lock as normal
 command delivery, then compares every reference field against the stored
 command and its owning executor. It never dispatches new work in this mode.
 It does not require the stopped run's binding to remain eligible for new work.
+If the worker exited or lost its cancellation write after seeing the run's
+durable Stop/Pause flag, this authenticated check recovers and persists the
+request for the exact command. Clearing a run's flag for Continue cannot clear
+an already recorded command cancellation.
 
 The response is `{command: null, cancellation: null}` until a request is
 recorded, then `cancellation` holds the exact reference plus `requestedAt`.
