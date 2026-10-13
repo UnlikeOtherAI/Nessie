@@ -121,7 +121,7 @@ databaseTest('only the consumed exact human approval permits an explicit send of
   })
 })
 
-databaseTest('approval revoked between reply claim and SMTP admission prevents dispatch even in legacy auto mode', async () => {
+databaseTest('revoking human approval after the claim prevents SMTP even in legacy auto mode', async () => {
   await withEmail(async (fixture) => {
     await fixture.grant('auto', fixture.endpointId)
     await fixture.activate()
@@ -148,7 +148,7 @@ databaseTest('approval revoked between reply claim and SMTP admission prevents d
   })
 })
 
-databaseTest('an on-request agent can propose a manually requested email and send only its reviewed continuation', async () => {
+databaseTest('on-request agents send manually proposed email only through reviewed continuations', async () => {
   await withEmail(async (fixture) => {
     await fixture.grant('draft', fixture.endpointId)
     await fixture.activate()
@@ -169,7 +169,7 @@ databaseTest('an on-request agent can propose a manually requested email and sen
   })
 })
 
-databaseTest('legacy auto email intake requires review, then a human-approved send settles once over SMTP', async () => {
+databaseTest('legacy auto email wakes require review and human-approved SMTP sends settle once', async () => {
   await withEmail(async (fixture) => {
     const { prisma, organizationId, endpointId, agentId } = fixture
     await fixture.grant('auto', endpointId)
