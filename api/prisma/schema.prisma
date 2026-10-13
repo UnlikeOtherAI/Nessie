@@ -8369,6 +8369,7 @@ model KnowledgePageVersion {
   pageId            String                  @map("page_id") @db.Uuid
   versionNumber     Int                     @map("version_number")
   body              String?                 @db.Text
+  embeddingSource   MessageEmbeddingSource? @map("embedding_source")
   bodyRef           String?                 @map("body_ref")
   // For file nodes (KnowledgePage.kind = file): the stored object backing this
   // version. App-enforced (no FK relation), mirroring Attachment's other links.
