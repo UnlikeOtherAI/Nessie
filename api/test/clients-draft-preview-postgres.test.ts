@@ -33,7 +33,7 @@ databaseTest('Clients preview pins the human, selected team, exact frozen call a
       organizationId, mode: 'draft', grantedByUserId: memberId } })
     const channel = await prisma.channel.create({ data: { organizationId, teamId: fixture.teamId,
       projectId: (await prisma.team.findUniqueOrThrow({ where: { id: fixture.teamId } })).projectId!,
-      label: 'Review', type: 'standard', visibility: 'public' } })
+      label: 'Review', slug: `clients-draft-review-${randomUUID()}`, type: 'standard', visibility: 'public' } })
     const thread = await prisma.thread.create({ data: { channelId: channel.id } })
     const run = await prisma.run.create({ data: { agentId: agent.id, threadId: thread.id, status: 'waiting_approval' } })
     const message = await prisma.commsMessage.create({ data: { conversationId, streamId, kind: 'inbound',
