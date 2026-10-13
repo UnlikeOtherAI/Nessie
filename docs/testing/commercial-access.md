@@ -213,6 +213,10 @@ recovery tests, related thought-log fixtures and actual agent-message pagination
 The headless commercial journey adds desktop and phone storage consent, both
 unresolved invoices, the exact terminal retry and demotion. These new storage
 checks are implementation at this checkpoint and await an executed result.
+The first storage compiler run at `178378a77` stopped at the admin error
+renderer: the existing translator helper accepts one argument. Thirty-three
+tasks completed before that failure; database and browser steps did not start.
+The call is corrected and the full focused pipeline must be rerun.
 
 Run focused server checks through Turbo, with `DATABASE_URL` exported:
 

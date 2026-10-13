@@ -89,6 +89,6 @@ export const UoaCompanyStoragePanel = () => {
             type="button" disabled={pending} onClick={() => invoice.mutate(item.invoice_url!)}>{t('storage.payInvoice')}</button>}
         </Notice>)}
       </div>}
-    {error && <Notice className="mt-3" tone="danger" size="sm" role="alert">{billingActionErrorMessage(error, t)}</Notice>}
+    {error && <Notice className="mt-3" tone="danger" size="sm" role="alert">{billingActionErrorMessage(error)}</Notice>}
   </section>
 }
