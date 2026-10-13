@@ -453,6 +453,17 @@ parameter. The shared predicate now exports its concrete model-neutral
 `{ gte: Date }` filter for message/chunk/steer/run callers, without a cast or
 a second policy implementation. No server test pass is claimed for that run.
 
+The corrected source at `aca641d66` passed changed-source ESLint, all seven
+locale checks and all 40 affected typecheck tasks on Maxis. Its complete
+commercial gate passed 72 API, 31 runtime, 87 worker and two team-admin tests,
+zero skipped, with all 39 Turbo tasks successful. Both saved-memory tests now
+include refusal of an expired full receipt; independent document content and
+retained authority rows remain intact. All 35 worker/client prerequisite build
+tasks also passed. The latest durable server report is
+`verification-aca641d66.txt`; the earlier failed source revision and preceding
+green `f7f6a9868` report remain distinct. Rendered UI evidence remains the
+unchanged, fully verified `573640d72` desktop/phone journeys.
+
 Run focused server checks through Turbo, with `DATABASE_URL` exported:
 
 ```sh
