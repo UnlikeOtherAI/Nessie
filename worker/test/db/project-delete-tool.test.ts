@@ -78,6 +78,7 @@ runDatabaseTest('project deletion dispatch shares the canonical soft delete and 
   await assert.rejects(runProjectDeleteTool(context, { projectId: elsewhere.id }), /Project not found/)
 
   for (const rejected of [{ ...context, run: { ...context.run, interactive: false } },
+    { ...context, channel: { ...context.channel, systemChannelType: null } },
     { ...context, agentKind: 'shared', channel: { ...context.channel, systemChannelType: null } },
     { ...context, actorContext: { ...context.actorContext, actionContext: {
       ...context.actorContext.actionContext, effectiveUserId: randomUUID() } } }]) {
