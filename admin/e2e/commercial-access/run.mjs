@@ -20,6 +20,14 @@ const messages = [
   { id: '33333333-3333-4333-8333-000000000992', threadId, role: 'user', userId: ids.user,
     content: olderText, createdAt: '2026-08-01T11:00:00.000Z', attachmentCount: 0 },
 ]
+const settleClock = async (page, read) => {
+  const deadline = Date.now() + 10_000
+  while (!await read() && Date.now() < deadline) {
+    await page.clock.runFor(50)
+    await new Promise(done => setTimeout(done, 20))
+  }
+  assert.ok(await read(), 'The controlled-clock UI did not settle after its HTTP response.')
+}
 const open = async (browser, { width = 1280, local = false, initial = 'full' } = {}) => {
   const context = await browser.newContext({ locale: 'en-GB', viewport: { width, height: 900 } })
   await context.addInitScript(() => {
@@ -102,11 +110,11 @@ try {
   paid.state.release?.()
   const retry = paid.page.getByTestId('product-history-notice').getByRole('button')
   await retry.waitFor({ state: 'visible' })
-  await paid.page.waitForFunction(() => !document.querySelector('[data-testid="product-history-notice"] button')?.disabled)
+  await settleClock(paid.page, async () => !await retry.isDisabled())
   assert.equal(await paid.page.getByText(olderText, { exact: true }).count(), 0)
   paid.state.fail = false
   await retry.click()
-  await paid.page.getByText(olderText, { exact: true }).waitFor()
+  await settleClock(paid.page, () => paid.page.getByText(olderText, { exact: true }).isVisible())
   assert.equal(await paid.page.getByTestId('product-history-notice').count(), 0,
     'fresh paid authority restores the exact retained cached row')
 
@@ -125,7 +133,7 @@ try {
   await waiting.page.screenshot({ path: resolve(output, 'seat-waiting-phone.png'), fullPage: true })
   waiting.state.kind = 'full'
   await waiting.page.getByRole('button', { name: 'Check again', exact: true }).click()
-  await waiting.page.getByText(recentText, { exact: true }).waitFor()
+  await settleClock(waiting.page, () => waiting.page.getByText(recentText, { exact: true }).isVisible())
   assert.equal(await waiting.page.getByTestId('seat-waiting-screen').count(), 0,
     'capacity recovery opens the same team without deleting or reenrolling an invitation')
 
