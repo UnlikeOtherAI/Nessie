@@ -1,7 +1,7 @@
 import { ChatgptError } from './chatgpt-errors.js'
 import {
   LocalInferenceResourceAdmissionSchema,
-  LocalInferenceResourceControlSchema,
+  LocalInferenceResourceControlSchema, sameExecutorInferenceSource,
   type LocalInferenceAttemptControlState,
   type LocalInferenceAttemptRequest,
   type LocalInferenceResult,
@@ -38,6 +38,11 @@ import {
  * admitted nothing under this token. Only a lost or timed-out answer leaves
  * an admission the same token must go back for.
  */
+class DeferredPersonalReceiptError extends Error {
+  override readonly name = 'DeferredPersonalReceiptError'
+  constructor() { super('personal_receipt_delivery_deferred') }
+}
+
 const definitivePollRefusal = (error: unknown): boolean => error instanceof LocalInferenceApiError
   && error.status !== undefined && error.status >= 400 && error.status < 500
 
@@ -128,8 +133,13 @@ export class LocalInferenceHostLoop {
         if (error instanceof LocalInferenceReceiptError) return { kind: 'refused', reason: 'protected_storage_unavailable' }
         throw error
       }
-      for (const receipt of pending) await this.submitReceipt(receipt)
-      if (pending[0]) return { attemptId: pending[0].attemptId, kind: 'completed' }
+      for (const receipt of pending) {
+        try { await this.submitReceipt(receipt) }
+        catch (error) { if (!(error instanceof DeferredPersonalReceiptError)) throw error }
+      }
+      if (pending[0] && !this.dependencies.coordinator.inferenceSource) {
+        return { attemptId: pending[0].attemptId, kind: 'completed' }
+      }
       await this.flushTerminations()
       slot = this.#pendingPoll ?? await this.dependencies.coordinator.acquire(this.dependencies.identity.hostId)
       if (!slot) return { kind: 'busy' }
@@ -339,12 +349,16 @@ export class LocalInferenceHostLoop {
   }
 
   private async submitReceipt(receipt: JournalResultReceipt): Promise<void> {
+    if (!sameExecutorInferenceSource(receipt.result.inferenceSource, this.dependencies.coordinator.inferenceSource)) {
+      throw new LocalInferenceReceiptError('receipt_conflict')
+    }
     const apiReceipt: ApiResultReceipt = receipt
     try {
       await this.dependencies.transport.result(apiReceipt)
     } catch (error) {
       // A current signed host may learn that an expired/fenced result can no
       // longer be accepted; discard that receipt without re-running its model.
+      if (receipt.result.inferenceSource?.kind === 'chatgpt') throw new DeferredPersonalReceiptError()
       if (!(error instanceof LocalInferenceApiError) || error.code !== 'LOCAL_ATTEMPT_FENCED') throw error
     }
     await this.dependencies.journal.acknowledge(receipt)
@@ -371,9 +385,19 @@ export class LocalInferenceHostLoop {
   }
 
   private async flushTerminations(): Promise<void> {
-    await this.dependencies.coordinator.flushTerminations(async (termination) => {
-      await this.dependencies.transport.terminate(termination)
-    })
+    try {
+      await this.dependencies.coordinator.flushTerminations(async (termination) => {
+        try { await this.dependencies.transport.terminate(termination) }
+        catch (error) {
+          if (termination.inferenceSource?.kind === 'chatgpt') throw new DeferredPersonalReceiptError()
+          throw error
+        }
+      })
+    } catch (error) {
+      // Cloud transport capacity is separate from pending receipt delivery. Native mutation/barrier
+      // failures still propagate; only a failed receipt submission can defer without deleting intent.
+      if (!(error instanceof DeferredPersonalReceiptError)) throw error
+    }
   }
 
   private async selectedModel(attempt: LocalInferenceAttemptRequest): Promise<EligibleModel | undefined> {

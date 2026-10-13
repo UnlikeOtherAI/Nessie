@@ -362,3 +362,20 @@ ancestors outside the protected subtree may be traversable, including a general
 owned by the user or root and not writable by another user. These checks run before
 and after directory creation, and before mutation/barrier operations even when the
 leaf already exists. The adapter never chmods a person's general state directory.
+
+A `never_accepted_closed` receipt scope grants disposal only. Its result sink
+CAS-records the exact empty typed `not_sent` result digest while preserving server
+terminal state, reason and time, so lost-ACK retry remains provable. Its termination
+sink acknowledges only the exact retained original source/resource/admission/run/
+fence and marks transport release; it never asserts provider termination, creates
+Ledger events, settles usage or clears a newer slot. The original root reservation
+must already be canonical unused. Cloud delivery failures preserve both encrypted
+result and versioned termination outboxes while unrelated roots may claim; native
+mutation/barrier errors still propagate. Physical receipt behavior remains separate.
+
+The focused `personal-inference-never-accepted-flow` database fixture joins the
+actual coordinator, queue admission, signed HTTPS intake and receipt sinks: failed
+or fenced accept sends no provider POST; automatic server closure makes original
+outboxes disposable; a different admitted root completes with one mock POST and
+zero Nessie fee. Its file mutation/namespace adapter is a test fixture, not installed
+native factory compatibility or activation evidence. Central verification is pending.
