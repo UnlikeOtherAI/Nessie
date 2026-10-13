@@ -18,7 +18,8 @@ export const CommsEmailDraftDialog = ({ draft, open, pending, error, attachments
     <MailDraftForm draft={email ? { ...email, text: email.body } : undefined}
       attachments={attachments} loading={false} failed={false} pending={pending} error={error}
       onBodyChange={(body) => {
-        draft.setDraft((current) => ({ ...current, aiEmail: current.aiEmail ? { ...current.aiEmail, body } : undefined }))
+        draft.setDraft((current) => ({ ...current,
+          aiEmail: current.aiEmail ? { ...current.aiEmail, body } : undefined }))
         void draft.flush()
       }}
       onCancel={() => {
