@@ -123,7 +123,7 @@ const SCENARIOS = [
       await tile(page, 'Design').click()
       // Wherever the pick leaves for, it leaves at once: name the place it
       // went rather than wait out a navigation that is not coming.
-      await page.waitForURL((url) => url.host !== `${HOST}:${ADMIN_PORT}`, { timeout: 30_000 })
+      await page.waitForURL((url) => url.host !== `${HOST}:${ADMIN_PORT}` && !url.hash, { timeout: 30_000 })
       assert.equal(
         page.url(),
         `${DESIGN_ORIGIN}/channels`,
@@ -277,6 +277,10 @@ const openWorld = (scenario) => {
     const request = route.request()
     const url = new URL(request.url())
     const path = url.pathname
+    if (path === '/api/auth/tenant-handoff') return json(route, { proof: 'tenant-org-address-handoff-fixture' })
+    if (path === '/api/auth/refresh' && request.postDataJSON()?.handoff) {
+      return json(route, { me: signedIn(account), token: 'tenant-org-address-handoff-session', accountSlot: null })
+    }
     if (scenario.name === 'portal-no-address' && path === '/api/auth/providers') {
       return json(route, [{ providerId: 'uoa', type: 'uoa', label: 'UnlikeOtherAI',
         enabled: true, autoRedirect: false }])
