@@ -227,3 +227,21 @@ admission lock, then reconciles dead generation claims before considering live
 writers. An accumulated historical file count does not disable recovery. Unknown
 or foreign shapes remain fenced; the recovery fixture covers 300 abandoned
 metadata drafts without manual deletion.
+
+## Immutable run admission
+
+Run admission reads `personalInferenceSnapshot` before mutable provider routing.
+It rechecks the actual private agent or supported builtin overlay, current
+resource generation, retained principal, live membership and factual OpenAI
+policy. A structured owner-authored message in the root's sole-reader private
+conversation proves interactive lineage; shared origins are refused even when
+the executing agent is private. Background requests currently refuse until a
+trusted durable per-automation owner authorization producer exists; creator
+identity or a global background checkbox is not substituted for that evidence.
+Continuations retain the complete source snapshot. Attempt authority derives the
+current physical run ID while retaining its admitted root; it cannot change the
+account, owner, selected team, model or binding.
+
+The delegated snapshot fingerprint uses the existing canonical tagged form
+`sha256:<64 lowercase hex characters>`, matching the challenge and retained
+companion key. No representation conversion silently changes receipt authority.

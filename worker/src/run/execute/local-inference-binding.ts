@@ -1,14 +1,17 @@
+import { resolvePersonalInferenceBinding } from './personal-inference-binding.js'
 import {
   LOCAL_INFERENCE_ENABLED_SETTING_KEY,
   resolveLiveEntitlementDecision,
   resolveScopedSetting,
 } from '@nessie/runtime'
-import { isExecutorLocalWeightsSource, ObservedLocalModelSchema } from '@nessie/schemas'
-import type { PrismaClient } from '@prisma/client'
+import { isExecutorLocalWeightsSource, ObservedLocalModelSchema,
+  type PersonalInferenceRunSnapshot } from '@nessie/schemas'
+import { Prisma, type PrismaClient } from '@prisma/client'
 import { overlayPrivateBuiltInModelChoice, runLocalInferenceScope } from './private-builtin-choice.js'
 import type { ExecutionDependencies, RunContext } from './types.js'
 
 export type RunLocalInferenceBinding = {
+  personalInference?: PersonalInferenceRunSnapshot
   bindingId: string
   hostEpoch: number
   hostId: string
@@ -66,6 +69,8 @@ const resolveLocalInferenceBinding = async (
   // built-in waits for it, so any other agent's binding read still starts at
   // once beside the dispatch's recipient read.
   if (context.agent.systemManaged) await overlayPrivateBuiltInModelChoice(deps, context)
+  const personal = await resolvePersonalInferenceBinding(deps, context)
+  if (personal) return personal
   const { ownerUserId, scopeUserId } = runLocalInferenceScope(context)
   const bindingId = context.agent.localInferenceBindingId ?? null
   if (!bindingId && context.agent.provider !== 'local/ollama') {
@@ -220,8 +225,14 @@ export const persistRunLocalInferenceBinding = async (
     ],
   }
   const updated = await prisma.run.updateMany({
-    where: { id: input.runId, ...existingOrExactPin },
+    where: { id: input.runId, ...existingOrExactPin,
+      ...(input.binding.personalInference ? { AND: [{ OR: [
+        { personalInferenceSnapshot: { equals: Prisma.DbNull } },
+        { personalInferenceSnapshot: { equals: input.binding.personalInference } },
+      ] }] } : {}),
+    },
     data: {
+      ...(input.binding.personalInference ? { personalInferenceSnapshot: input.binding.personalInference } : {}),
       localInferenceBindingId: input.binding.bindingId,
       localInferenceBindingRevision: input.binding.revision,
       localInferenceHostEpoch: input.binding.hostEpoch,
