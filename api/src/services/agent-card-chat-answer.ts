@@ -1,5 +1,6 @@
-import { Prisma } from '@prisma/client'
-import { isOneOnOneAgentRoom } from '@nessie/runtime'
+import { Prisma, type PrismaClient } from '@prisma/client'
+import { companyMessageHistoryWhere, isOneOnOneAgentRoom,
+  resolveCompanyHistoryPolicy, type CompanyHistoryPolicy } from '@nessie/runtime'
 import { AgentCardSpecSchema, type AgentCardSpec } from '@nessie/schemas'
 import { findTicketWorkThread } from '@nessie/team-admin'
 
@@ -40,6 +41,30 @@ const wordsCanAnswer = (card: WaitingCard, spec: AgentCardSpec): boolean =>
   && card.executorWorkspacePromotionId === null
   && !spec.blocks.some((block) => block.type === 'secret')
 
+type CardRoom = {
+  members: readonly unknown[]
+  organizationId: string
+  systemChannelType: string | null
+  type: string
+}
+
+/** Resolve old-card authority before the send transaction; recent text needs no paid proof. */
+export const prepareChatCardHistory = async (
+  prisma: PrismaClient, channel: CardRoom, agents: readonly { id: string }[], threadId: string,
+): Promise<CompanyHistoryPolicy> => {
+  const since = new Date(Date.now() - 14 * 24 * 60 * 60_000)
+  const recent: CompanyHistoryPolicy = { kind: 'unavailable', since }
+  if (!isOneOnOneAgentRoom({ memberCount: channel.members.length,
+    systemChannelType: channel.systemChannelType, type: channel.type }, agents)) return recent
+  const waiting = await prisma.agentCard.findFirst({
+    where: { agentId: agents[0].id, organizationId: channel.organizationId, threadId,
+      status: 'open', waitRun: { is: { status: 'waiting_input' } } },
+    orderBy: { createdAt: 'desc' }, select: { message: { select: { createdAt: true } } },
+  })
+  return waiting && waiting.message.createdAt < since
+    ? resolveCompanyHistoryPolicy(prisma, channel.organizationId) : recent
+}
+
 /**
  * Inside the send's own transaction, after the message row is written: claim
  * the room agent's waiting card with that message as its answer and resume the
@@ -51,13 +76,9 @@ const wordsCanAnswer = (card: WaitingCard, spec: AgentCardSpec): boolean =>
 export const answerWaitingCardInChat = async (
   tx: Prisma.TransactionClient,
   input: {
-    channel: {
-      members: readonly unknown[]
-      organizationId: string
-      systemChannelType: string | null
-      type: string
-    }
+    channel: CardRoom
     channelAgents: readonly { id: string }[]
+    historyPolicy: CompanyHistoryPolicy
     messageId: string
     threadId: string
     userId: string
@@ -75,6 +96,7 @@ export const answerWaitingCardInChat = async (
     where: {
       agentId: agent.id,
       organizationId: input.channel.organizationId,
+      message: { is: companyMessageHistoryWhere(input.historyPolicy) },
       OR: [{ expiresAt: null }, { expiresAt: { gt: now } }],
       status: 'open',
       threadId: input.threadId,

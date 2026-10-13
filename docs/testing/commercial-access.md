@@ -279,7 +279,7 @@ paid invocation with a setup notice. It is distinct from actual Ledger credit
 exhaustion and never changes company standing; independently funded/local
 provider paths retain their existing authority. The existing typed 402 failure,
 direct-provider refusal and local metering tests join this focused gate.
-These new seat and funding checks are pending execution at this checkpoint.
+The seat and funding checks passed in the `573640d72` rerun recorded below.
 
 Recipient-private payment notices are read and localized in the freshly
 authorized alert/PA feed. Search and conversation previews do not quote them
@@ -346,7 +346,11 @@ UOA transport; the real strict company receipt validator and policy execute.
 The fixture follows one persisted old row through limited access, outage and
 full restoration, checks its bytes/date/deletion marker, and verifies a public
 channel in another selected team remains absent even under full company access.
-This new evaluation awaits execution.
+Its first run at `0bf0d1c07` failed the cross-team assertion because the fixture
+anchored both teams to one project. Channels belong to the project's team,
+so the fixture now uses a separate owning project. That failed run passed
+lint, translations, all 40 typecheck tasks and the other 59 API cases; no
+passing native history result is claimed until the corrected rerun.
 
 A last complete database measurement remains counted after a failed scan, with
 its original timestamp. New paid expansion waits once that measurement is due
@@ -361,6 +365,30 @@ The changed-source lint pass found eleven errors: line-length violations and
 two redundant hook dependencies. They are corrected before the next run.
 Receipt expiry still changes the effective policy consumed by both cached
 message filters; the clock-driven browser regression is rerun for that edit.
+
+At `573640d72`, changed-source ESLint, the seven-locale translation gate,
+40 typecheck tasks and 35 worker/client prerequisite build tasks passed on
+Maxis. The dedicated PostgreSQL gate passed 59 API, 30 runtime, 36 worker
+and two team-admin cases with zero skips. Both headless screen sizes passed
+history, Standard seat consent/agreement refresh and storage consent/recovery.
+The timer-driven outage hid already cached old rows, open search results and
+conversation titles; restoration showed the same saved rows. Verified local
+mode retained its access during refresh failure. The credit exhaustion notice
+did not narrow paid history. A failed optional credit read did not block the
+storage doorway. Expired or demoted manager receipts hid financial panels.
+Screenshots and failed earlier run diagnostics are retained outside Git in
+`C:/Users/ondre/.nessie/testing/pricing-product-sol-20261013`.
+
+The remaining card boundary uses the original card message's creation date.
+Direct reads and presses retain ordinary team/disclosure authorization before
+the history assertion. Typed replies to a waiting card prepare old-source
+authority outside the send transaction, then use its bounded predicate inside
+the transaction; recent text remains sendable when the old card is withheld.
+Prepared-card agent decisions use the same window policy as the one-on-one
+context. Old cards and parked runs remain stored for restoration. Focused
+real-row tests cover limited/outage/full read and resume, plus prepared-card
+context and existing chat-answer/claim races. These additions await the next
+scoped database and worker build gate.
 
 Run focused server checks through Turbo, with `DATABASE_URL` exported:
 

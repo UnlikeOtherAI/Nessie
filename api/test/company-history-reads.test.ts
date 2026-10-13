@@ -22,6 +22,9 @@ export async function resolve(specifier, context, nextResolve) {
 const { searchMessages } = await import('../src/services/message-search.js')
 const { listThreadMessages, mapMessageRecordWithAttachments, messageInclude } =
   await import('../src/services/message-read-model.js')
+const { loadReadableCard } = await import('../src/services/agent-cards.js')
+const { prepareChatCardHistory, answerWaitingCardInChat } = await import('../src/services/agent-card-chat-answer.js')
+const { seedWaitingCard, cleanupWaitingCard } = await import('./agent-card-waiting-fixture.js')
 
 const databaseTest = process.env.DATABASE_URL ? test : test.skip
 databaseTest('real feeds, direct reads and hybrid search preserve old rows across limited, outage and paid restoration', async t => {
@@ -60,9 +63,11 @@ databaseTest('real feeds, direct reads and hybrid search preserve old rows acros
     role: 'user', content: `Retained original ${canary}`, createdAt: new Date(Date.now() - 30 * 24 * 60 * 60_000) } })
   const recent = await prisma.message.create({ data: { threadId: s.threadId, userId: s.insiderId,
     role: 'user', content: `Current communication ${canary}` } })
-  const sibling = await prisma.team.create({ data: { name: 'Isolated team', projectId: s.projectId } })
+  const otherProject = await prisma.project.create({ data: { name: 'Isolated project', organizationId: s.organizationId } })
+  const sibling = await prisma.team.create({ data: { name: 'Isolated team', projectId: otherProject.id } })
+  await prisma.project.update({ where: { id: otherProject.id }, data: { teamId: sibling.id } })
   const foreignChannel = await prisma.channel.create({ data: { organizationId: s.organizationId,
-    projectId: s.projectId, teamId: sibling.id, type: 'standard', visibility: 'public',
+    projectId: otherProject.id, teamId: sibling.id, type: 'standard', visibility: 'public',
     slug: `other-${suffix}`, label: 'Other team' } })
   const foreignThread = await prisma.thread.create({ data: { channelId: foreignChannel.id } })
   const foreign = await prisma.message.create({ data: { threadId: foreignThread.id,
@@ -95,5 +100,43 @@ databaseTest('real feeds, direct reads and hybrid search preserve old rows acros
     assert.equal(retained.content, old.content)
     assert.equal(retained.createdAt.toISOString(), old.createdAt.toISOString())
     assert.equal(retained.deletedAt, null)
+  }
+})
+
+databaseTest('old waiting cards remain stored and parked until source history is restored', async t => {
+  const prisma = new PrismaClient()
+  const s = await seedWaitingCard(prisma)
+  t.after(async () => {
+    delete (globalThis as unknown as Record<string, unknown>).__commercialHistoryRead
+    await cleanupWaitingCard(prisma, s)
+    await prisma.$disconnect()
+  })
+  const oldAt = new Date(Date.now() - 30 * 24 * 60 * 60_000)
+  await prisma.message.update({ where: { id: s.cardMessage.id }, data: { createdAt: oldAt } })
+  const words = await prisma.message.create({ data: { threadId: s.thread.id, role: 'user',
+    userId: s.user.id, content: 'jo, pojďme pokračovat' } })
+  const channel = { ...s.channel, members: [{}] }
+  const reader = { cardId: s.card.id, organizationId: s.organization.id, teamId: s.team.id, userId: s.user.id }
+  for (const kind of ['limited', 'unavailable', 'full'] as const) {
+    const policy = kind === 'full' ? { kind, since: null, validUntil: new Date(Date.now() + 60_000) }
+      : { kind, since: new Date(Date.now() - 14 * 24 * 60 * 60_000) }
+    ;(globalThis as unknown as Record<string, unknown>).__commercialHistoryRead = async () => policy
+    if (kind === 'full') assert.deepEqual((await loadReadableCard(prisma, reader))?.spec, s.card.spec)
+    else await assert.rejects(loadReadableCard(prisma, reader), {
+      code: kind === 'unavailable' ? 'HISTORY_ACCESS_UNAVAILABLE' : 'HISTORY_NOT_AVAILABLE',
+    })
+    const historyPolicy = await prepareChatCardHistory(prisma, channel, [s.agent], s.thread.id)
+    const answered = await prisma.$transaction(tx => answerWaitingCardInChat(tx, {
+      channel, channelAgents: [s.agent], historyPolicy, messageId: words.id,
+      threadId: s.thread.id, userId: s.user.id,
+    }))
+    assert.equal(Boolean(answered), kind === 'full')
+    const stored = await prisma.agentCard.findUniqueOrThrow({ where: { id: s.card.id } })
+    assert.equal(stored.status, kind === 'full' ? 'resolved' : 'open')
+    assert.deepEqual(stored.spec, s.card.spec)
+    assert.equal((await prisma.message.findUniqueOrThrow({ where: { id: s.cardMessage.id } })).createdAt.getTime(),
+      oldAt.getTime())
+    assert.equal((await prisma.run.findUniqueOrThrow({ where: { id: s.run.id } })).status,
+      kind === 'full' ? 'completed' : 'waiting_input')
   }
 })

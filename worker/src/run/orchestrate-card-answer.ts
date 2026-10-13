@@ -1,5 +1,6 @@
 import type { PrismaClient } from '@prisma/client'
-import type { OneOnOneOffer, PgRealtimeTransport } from '@nessie/runtime'
+import { companyMessageHistoryWhere, type CompanyHistoryPolicy,
+  type OneOnOneOffer, type PgRealtimeTransport } from '@nessie/runtime'
 import {
   AgentCardSpecSchema,
   PreparedCardActionsSchema,
@@ -36,6 +37,7 @@ export const loadAnswerableCard = async (
   input: {
     agentId: string
     threadId: string
+    historyPolicy: CompanyHistoryPolicy
     trigger: { createdAt: Date; id: string; rootMessageId: string | null; userId?: string | null }
   },
 ): Promise<AnswerableCard | null> => {
@@ -43,6 +45,7 @@ export const loadAnswerableCard = async (
   if (trigger.rootMessageId !== null || !trigger.userId) return null
   const previous = await prisma.message.findFirst({
     where: {
+      AND: [companyMessageHistoryWhere(input.historyPolicy)],
       createdAt: { lte: trigger.createdAt },
       deletedAt: null,
       id: { not: trigger.id },

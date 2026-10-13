@@ -132,6 +132,7 @@ const loadOneOnOneWindow = async (
     basisScopes: uniqueByValue(lineage.flatMap((entry) => entry.basisScopes)),
     content: annotate(payload.content, trigger.id),
     disclosureSources: uniqueByValue(lineage.flatMap((entry) => entry.disclosureSources)),
+    historyPolicy: history,
     earlierMessages,
     recentMessages: visible.slice(-CONTEXT_TURNS).map((message) => ({
       role: message.role,
@@ -210,7 +211,7 @@ export const decideOneOnOneTurn = async (
 
   const window = await loadOneOnOneWindow(deps.prisma, input)
   const card = await loadAnswerableCard(deps.prisma, {
-    agentId: agent.id, threadId: payload.threadId, trigger,
+    agentId: agent.id, threadId: payload.threadId, trigger, historyPolicy: window.historyPolicy,
   })
   let judged: Awaited<ReturnType<typeof judgeOneOnOneTurn>>
   try {

@@ -1,7 +1,8 @@
 import { isPrivateBrowserHome } from '@nessie/browser-cloud'
 import { browserSignInProgress } from './browser-sign-in-progress.js'
 import { type Prisma, type PrismaClient } from '@prisma/client'
-import { applyReplyBookkeeping, canUserReadDisclosureBasis } from '@nessie/runtime'
+import { applyReplyBookkeeping, canUserReadDisclosureBasis,
+  assertCompanyHistoryReadable, resolveCompanyHistoryPolicy } from '@nessie/runtime'
 import { z } from 'zod'
 import {
   AgentCardResponseMetadataSchema,
@@ -78,6 +79,7 @@ export const loadReadableCard = async (
           basisScopes: { select: { scopeId: true, scopeType: true } },
           disclosureSources: { select: { sourceAuthorUserId: true, sourceChannelId: true } },
           id: true,
+          createdAt: true,
           rootMessageId: true,
         },
       },
@@ -126,7 +128,9 @@ export const loadReadableCard = async (
     if (!readable) return null
   }
 
-  return card
+  const historyPolicy = await resolveCompanyHistoryPolicy(prisma, input.organizationId)
+  assertCompanyHistoryReadable(historyPolicy, card.message.createdAt)
+  return { ...card, historyPolicy }
 }
 
 /** The browser session an agent's sign-in card names, when it is one. */

@@ -12,7 +12,7 @@ import {
   AgentCardSpecSchema,
   detectSecrets,
 } from '@nessie/schemas'
-import type { ReplyRootMetadata } from "@nessie/runtime";
+import { assertCompanyHistoryReadable, type ReplyRootMetadata } from "@nessie/runtime";
 import {
   AgentToolPolicyError,
   AgentModelSelectionError,
@@ -241,6 +241,7 @@ export const respondToAgentCard = async (
   },
 ): Promise<AgentCardRespondResult> => {
   const userId = input.actorContext.actor.actorId;
+  assertCompanyHistoryReadable(input.card.historyPolicy, input.card.message.createdAt);
   // A ticket's work thread is steered only by its board's editors, through
   // their own messages. An answer here would resume the work, or start an
   // ordinary run in its thread, on anyone's say who reads the channel — so
@@ -296,6 +297,7 @@ export const respondToAgentCard = async (
   };
   try {
     outcome = await deps.prisma.$transaction(async (tx) => {
+      assertCompanyHistoryReadable(prepared.card.historyPolicy, prepared.card.message.createdAt);
       const claimed = await claimOpenAgentCard(tx, prepared.card, {
         ...(Object.keys(prepared.ownAnswers).length > 0
           ? { resolutionOwnAnswers: toInputJson(prepared.ownAnswers) }

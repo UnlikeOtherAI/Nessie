@@ -183,6 +183,7 @@ runDatabaseTest('a typed answer right under the card claims it as a press would'
   const posted = await postCard(prisma, s)
   const words = await personSays(prisma, s, 'pátek se hodí')
   const card = await loadAnswerableCard(prisma, {
+    historyPolicy: { kind: 'local', since: null },
     agentId: s.agentId, threadId: s.threadId, trigger: { ...words, userId: s.ownerId },
   })
   assert.ok(card, 'the card right above the words is answerable')
@@ -214,8 +215,26 @@ runDatabaseTest('a typed answer right under the card claims it as a press would'
   await personSays(prisma, s, 'hmm')
   const later = await personSays(prisma, s, 'pátek')
   assert.equal(await loadAnswerableCard(prisma, {
+    historyPolicy: { kind: 'local', since: null },
     agentId: s.agentId, threadId: s.threadId, trigger: { ...later, userId: s.ownerId },
   }), null)
+})
+
+runDatabaseTest('prepared answers do not copy an older card into fresh agent context', async t => {
+  const prisma = new PrismaClient()
+  const s = await seed(prisma)
+  t.after(() => cleanup(prisma, s).then(() => prisma.$disconnect()))
+  const posted = await postCard(prisma, s)
+  await prisma.message.update({ where: { id: posted.messageId },
+    data: { createdAt: new Date(Date.now() - 30 * 24 * 60 * 60_000) } })
+  const words = await personSays(prisma, s, 'pátek se hodí')
+  const input = { agentId: s.agentId, threadId: s.threadId, trigger: { ...words, userId: s.ownerId } }
+  for (const kind of ['limited', 'unavailable'] as const) {
+    assert.equal(await loadAnswerableCard(prisma, { ...input,
+      historyPolicy: { kind, since: new Date(Date.now() - 14 * 24 * 60 * 60_000) } }), null)
+  }
+  assert.ok(await loadAnswerableCard(prisma, { ...input, historyPolicy: { kind: 'full', since: null } }))
+  assert.equal((await prisma.agentCard.findUniqueOrThrow({ where: { id: posted.cardId } })).status, 'open')
 })
 
 runDatabaseTest('an approved continuation takes over the suspended run\u2019s claim, through Postgres JSON equality', async (t) => {

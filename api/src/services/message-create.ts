@@ -29,7 +29,7 @@ import {
   persistAnnouncementAudience,
 } from './announcement-audience.js'
 import { findPendingAgentInvites, resolveAgentMentionsForSend } from './message-agent-mentions.js'
-import { answerWaitingCardInChat, type ChatAnsweredCard } from './agent-card-chat-answer.js'
+import { answerWaitingCardInChat, prepareChatCardHistory, type ChatAnsweredCard } from './agent-card-chat-answer.js'
 import { enqueuePushDispatch } from '../queue/pgqueue.js'
 import type { CreateThreadMessageInput, CreateThreadMessageResult } from './message-create-contract.js'
 import { replayMessageByClientKey, isDuplicateClientKey } from './message-replay.js'
@@ -161,6 +161,7 @@ export const createThreadMessage = async (
   if (resolvedAgentMentions.kind === 'invalid') return { kind: 'invalid_agent_mention' }
   const { agentMentions, channelAgents: resolvedChannelAgents,
     mentionedAgentIds } = resolvedAgentMentions
+  const cardHistory = await prepareChatCardHistory(prisma, thread.channel, resolvedChannelAgents, input.threadId)
 
   // Resolve human + broadcast mentions on the inbound content. Agent mentions
   // are resolved below for engagement; here we record every mention class on
@@ -434,6 +435,7 @@ export const createThreadMessage = async (
       })
       const answered = await answerWaitingCardInChat(tx, {
         channel: thread.channel, channelAgents: resolvedChannelAgents,
+        historyPolicy: cardHistory,
         messageId: created.id, threadId: input.threadId, userId: input.userId,
       })
       await enqueueMessageAgentWake(tx, { input, message: created, channelAgents: resolvedChannelAgents,
