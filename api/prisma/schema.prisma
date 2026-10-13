@@ -10225,6 +10225,8 @@ model EmailMessage {
   // rendering only.
   sentByRunId        String?                    @map("sent_by_run_id") @db.Uuid
   approvalId         String?                    @map("approval_id") @db.Uuid
+  // Server-only frozen source/capability references for delivery-time revalidation.
+  sendContext        Json?                      @map("send_context")
   occurredAt         DateTime                   @map("occurred_at")
   createdAt          DateTime                   @default(now()) @map("created_at")
 
