@@ -29,7 +29,8 @@ export const revalidateMailArrivalRun = async (
         enabled: true, status: true } } } })
   if (!delivery || delivery.triggerId !== source.triggerId) return 'cancelled'
   if (!isJsonRecord(delivery.payload) || delivery.payload['eventType'] !== 'comms.email.received') return 'admitted'
-  if (!delivery.trigger.enabled || delivery.trigger.status !== 'active') return 'cancelled'
+  if (!delivery.trigger.agentId || delivery.trigger.agentId !== input.agentId
+    || !delivery.trigger.enabled || delivery.trigger.status !== 'active') return 'cancelled'
   return await resolveEmailArrivalRunOwner(prisma, { payload: delivery.payload,
     triggerId: delivery.trigger.id, agentId: delivery.trigger.agentId,
     config: delivery.trigger.config, targetChannelId: delivery.trigger.targetChannelId }) ? 'admitted' : 'cancelled'
