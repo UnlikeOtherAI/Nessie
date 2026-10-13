@@ -190,9 +190,13 @@ export const dispatchLocalInference = async (input: {
   const request: LocalInferenceAttemptRequest = LocalInferenceAttemptRequestSchema.parse({
     ...requestIdentity, attemptId, deadlineAt: proposedDeadline.toISOString(), invocationId, runFence: input.runFence,
   })
+  if (personal && !input.context.captureContextSourceReceipts) {
+    throw new LocalInferenceDispatchError('This personal source requires a complete retained context authority.')
+  }
+  const contextReceipts = personal ? await input.context.captureContextSourceReceipts!() : []
   const personalInputAuthority = personal && input.providerInput.kind === 'ready'
     ? retainPersonalProviderInputAuthority(input.providerInput.providerInput, requestDigest, request.messages,
-      currentContextSourceReceipt(input.context)) : null
+      currentContextSourceReceipt(input.context), contextReceipts) : null
   if (personal && !personalInputAuthority) throw new LocalInferenceDispatchError('unclassified_input')
   try {
     assertLocalInferenceSerializedSize(request, LOCAL_INFERENCE_MAX_REQUEST_BYTES)

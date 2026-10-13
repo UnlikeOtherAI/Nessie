@@ -412,3 +412,26 @@ plan permission, host restriction and pending operation ID, plus opaque scope.
 Neither contract carries OAuth URL/state/code, credentials or identity profiles.
 The CLI grammar is `personal-chatgpt status|start|cancel|disconnect`; implementation
 and fixed existing-console native bridge wiring remain part of this tranche.
+
+Live personal claim and durable acceptance now revalidate the original attempt's
+source before opening encrypted request bytes. The server locks original root,
+physical run, shared agent writer/policy, then resource/host before lifecycle's
+attempt lock. This serializes unused interruption and source publication without
+inverting transport settlement's resource/attempt order. The exact immutable Run,
+binding/revision/model/capacities, delegation epochs/key, attached profile/generation/
+consent resource, private custom or supported builtin owner grant, sole reader,
+original private human message, and fresh selected-team/UOA policy must all agree.
+
+Retained `personalInputAuthority` includes the controller's complete source
+receipts, including inherited context and exact Goal archives, in addition to
+ordered component digests and the additive consumed-source receipt. Mandatory
+capture fails actionably when the source controller is unavailable. Before
+request decryption, the recipient gate checks fresh owner reach, exact private
+authors, live message/document/skill versions and Goal lineage for OpenAI cloud.
+After authorized decryption the ordered wire component digests must match before
+any response returns the request. Missing/invalid proof never grants a new lease.
+Historical receipt scope is refused for claim/accept before source input reads.
+
+An accepted personal poll is never returned for execution again, including a
+freshly signed retry of its original poll ID. Lost acceptance ACK uses original
+signed nonacceptance/receipt reconciliation; it cannot readmit a provider POST.
