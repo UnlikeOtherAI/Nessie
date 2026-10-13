@@ -384,6 +384,7 @@ export const ConnectedMailCompose = ({
       // existing-draft composer on its pre-Undo content.
       const refreshed = await providerDraft.refetch()
       if (!refreshed.data) throw new Error(t('compose.draftReloadFailed'))
+      clearFileDraft()
       hydratedDraftRef.current = refreshed.data.id
       providerDraftRef.current = {
         contentFingerprint: refreshed.data.contentFingerprint,

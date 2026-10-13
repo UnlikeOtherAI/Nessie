@@ -80,6 +80,20 @@ export const attachmentSending = async ({
       const input = JSON.parse(update?.postData ?? '{}')
       assert(input.attachmentIds?.length === 1 && input.retainedAttachmentFingerprints?.length === 0,
         'existing draft did not send precisely the reloaded file selection')
+      fixture.setGmailDraftAttachments([{ filename: 'extra.pdf', sizeBytes: 3, fingerprint: 'b'.repeat(64) }])
+      await page.getByRole('button', { name: 'Undo send' }).click()
+      await page.getByRole('textbox', { name: 'Message', exact: true }).waitFor()
+      await page.waitForFunction(() => Object.values(localStorage).some((value) => value.includes('"uploads":[]')
+        && value.includes('b'.repeat(64))))
+      assert(await page.getByTestId('composer-attachment-chip').count() === 1, 'Undo duplicated a provider-owned file')
+      await page.getByRole('button', { name: /Remove.*extra.pdf/ }).click()
+      assert(await page.getByTestId('composer-attachment-chip').count() === 0, 'Undo retained an invisible staged upload')
+      await page.getByRole('button', { name: 'Send email' }).click()
+      await page.getByTestId('connected-mail-sent').waitFor()
+      const resend = fixture.calls.filter((call) => call.method === 'PATCH' && call.pathname.includes('/drafts/')).at(-1)
+      const resendInput = JSON.parse(resend?.postData ?? '{}')
+      assert(resendInput.attachmentIds?.length === 0 && resendInput.retainedAttachmentFingerprints?.length === 0,
+        'a file removed after Undo returned in the next send')
     } finally {
       expectNoErrors(target.errors, fixture)
       await target.close()
