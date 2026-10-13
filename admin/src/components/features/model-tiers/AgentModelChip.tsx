@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { useEffectiveModelTiers } from '../../../facades/inference-models/model-tiers'
 import { CostMeter } from './CostMeter'
 import { findTier, tierName } from './tier-copy'
+import { PersonalPlanUsage } from '../local-inference/PersonalPlanUsage'
 
 const chipClass = 'rounded bg-[var(--accent-soft)] px-1.5 py-0.5 text-[var(--thinking)]'
 
@@ -20,6 +21,7 @@ export const AgentModelChip = ({ agentId, model, provider }: {
 }) => {
   const { t } = useTranslation('modelTiers')
   const tiers = useEffectiveModelTiers(agentId)
+  if (provider === 'executor/chatgpt') return <PersonalPlanUsage />
   const providerModel = [provider, model].filter(Boolean).join(' / ')
   if (!providerModel) return null
   const tier = tiers.data?.enabled && model && provider
