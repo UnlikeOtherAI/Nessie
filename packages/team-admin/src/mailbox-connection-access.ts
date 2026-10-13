@@ -60,7 +60,7 @@ export type ReachableMailbox = {
  */
 export const listReachableMailboxes = async (
   prisma: PrismaClient | Prisma.TransactionClient,
-  input: { organizationId: string; agentId: string; effectiveUserId: string | null },
+  input: { organizationId: string; agentId: string; effectiveUserId: string | null; teamId?: string | null },
 ): Promise<ReachableMailbox[]> => {
   const agent = await prisma.agent.findFirst({
     where: { id: input.agentId, organizationId: input.organizationId, deletedAt: null,
@@ -94,7 +94,7 @@ export const listReachableMailboxes = async (
       })
       continue
     }
-    if (!connection.teamId) continue
+    if (!connection.teamId || (input.teamId !== undefined && connection.teamId !== input.teamId)) continue
     reachable.push({
       basis: { scopeId: connection.teamId, scopeType: 'team' },
       connection,
@@ -118,6 +118,7 @@ export const resolveMailboxForToolCall = async (
     agentId: string
     effectiveUserId: string | null
     connectionId?: string | null
+    teamId?: string | null
   },
 ): Promise<ReachableMailbox> => {
   const reachable = await listReachableMailboxes(prisma, input)
