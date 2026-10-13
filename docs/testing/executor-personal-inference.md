@@ -69,3 +69,12 @@ and generated output/usage refusing the disposal-only path. The accepted receipt
 path retains its original settlement rules. POSIX mutation fixtures reject a
 permissive protected ancestor above an already-existing private destination without
 changing generic user state; the Linux crash-before-rename case remains required.
+
+
+With an explicit native security helper, every owned temporary guard root is
+secured before any guard read or child launch; inherited temporary-directory DACLs
+are not taken as private. Unknown-writer recovery fixtures change the independent
+kernel observation without emitting an old transport close, so the new adapter
+must reconcile the dead claim itself. The observed-close fixture instead awaits
+the original runner's rejection and lock release before journal access. Cleanup
+awaits journal reconciliation before removing only the owned fixture directory.

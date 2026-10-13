@@ -11,6 +11,7 @@ import { createCodingProcessControl, type CodingProcessControl } from '../src/co
 import { codingSessionPaths } from '../src/coding-session/session-files.js'
 import { PersonalInferenceGuard } from '../src/personal-inference-guard.js'
 import { stopExecutorMcpProcessTree } from '../src/mcp-command-process.js'
+import { ensureOwnerOnlyStateDirectory } from '../src/state-security.js'
 import { verifyInferenceTestState } from './fixtures/local-inference-security.js'
 
 const principal = { serverOrigin: 'https://selfhost.example', identityIssuer: 'https://identity.example',
@@ -32,7 +33,9 @@ test('failed process tables and surviving descendants produce unknown, never a t
 
 test('natural coding exit retains child birth evidence and lease until positive tree-stop proof', async () => {
   const directory = await mkdtemp(join(tmpdir(), 'nessie-process-proof-'))
-  const guard = PersonalInferenceGuard.open({ directory, security: { platform: 'win32', helper: verifyInferenceTestState },
+  const security = { platform: 'win32' as const, helper: verifyInferenceTestState }
+  await ensureOwnerOnlyStateDirectory(directory, security)
+  const guard = PersonalInferenceGuard.open({ directory, security,
     processIdentity: async () => ({ pid: process.pid, startedAt: '200' }),
     admissionLock: { processes: { identify: async (pid) => ({ pid, startedAt: '200' }), isAlive: () => true } },
     verifyRuntimeInventory: async () => true,

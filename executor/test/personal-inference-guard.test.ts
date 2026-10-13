@@ -16,6 +16,7 @@ import { startAgentProcess } from '../src/coding-session/agent-process.js'
 import { executeExecutorMcpCommand } from '../src/mcp-dispatch.js'
 import type { CodingProcessControl } from '../src/coding-session/process-control.js'
 import { codingSessionPaths } from '../src/coding-session/session-files.js'
+import { ensureOwnerOnlyStateDirectory } from '../src/state-security.js'
 import { verifyInferenceTestState } from './fixtures/local-inference-security.js'
 
 const principal: PersonalInferencePrincipal = {
@@ -32,6 +33,7 @@ const security = { platform: 'win32' as const, helper: verifyInferenceTestState 
 
 const fixture = async () => {
   const directory = await mkdtemp(join(tmpdir(), 'nessie-personal-guard-'))
+  await ensureOwnerOnlyStateDirectory(directory, security)
   const guard = PersonalInferenceGuard.open({ directory, security,
     processIdentity: async () => ({ pid: 2_000_000_000, startedAt: '1' }),
     admissionLock: { processes: {

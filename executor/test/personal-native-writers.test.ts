@@ -32,8 +32,16 @@ const writerFixture = async () => {
   }
   const security = { platform: 'win32' as const, helper }
   const journal = () => new PersonalNativeWriters(root, security, processes)
-  const stop = () => { alive = false; child.emit('close', 1) }
-  return { root, child, journal, stop }
+  // A separate adapter observes kernel death without the old transport ever
+  // reporting close. Its journal must perform recovery, not race old cleanup.
+  const stop = () => { alive = false }
+  const close = () => { alive = false; child.emit('close', 1) }
+  const clean = async () => {
+    stop()
+    await journal().execute(async () => undefined)
+    await rm(root, { recursive: true, force: true })
+  }
+  return { root, child, journal, stop, close, clean }
 }
 
 test('a delayed pre-lock writer with unknown kill remains fenced across a new adapter', async () => {
@@ -54,7 +62,7 @@ test('a delayed pre-lock writer with unknown kill remains fenced across a new ad
     fixture.stop()
     await fixture.journal().execute(async () => { laterBarrierRan = true })
     assert.equal(laterBarrierRan, true)
-  } finally { fixture.stop(); await rm(fixture.root, { recursive: true, force: true }) }
+  } finally { await fixture.clean() }
 })
 
 test('stdin failure requests stop and keeps a claim when actual child exit is unknown', async () => {
@@ -70,12 +78,12 @@ test('stdin failure requests stop and keeps a claim when actual child exit is un
     await assert.rejects(mutation, /writer_unknown/u)
     assert.equal(stops, 1)
     await assert.rejects(fixture.journal().execute(async () => undefined), /writer_unknown/u)
-  } finally { fixture.stop(); await rm(fixture.root, { recursive: true, force: true }) }
+  } finally { await fixture.clean() }
 })
 
 test('a cancellation with an observed child close releases its claim, never on kill request alone', async () => {
   const fixture = await writerFixture()
-  fixture.child.kill = () => { queueMicrotask(fixture.stop); return true }
+  fixture.child.kill = () => { queueMicrotask(fixture.close); return true }
   try {
     const mutation = runPersonalNativeState('fixture', ['replace'], Buffer.from('fixture-bytes'), fixture.journal(),
       { spawn: () => fixture.child, timeoutMs: 2_000, stopWaitMs: 50 })
@@ -83,7 +91,7 @@ test('a cancellation with an observed child close releases its claim, never on k
     await fixture.journal().execute(async () => undefined)
     const claims = await readdir(join(fixture.root, 'native-writers'))
     assert.equal(claims.filter((name) => name.endsWith('.json')).length, 0)
-  } finally { fixture.stop(); await rm(fixture.root, { recursive: true, force: true }) }
+  } finally { await fixture.clean() }
 })
 
 test('more than 256 abandoned metadata drafts recover before live-claim admission is bounded', async () => {
@@ -97,7 +105,7 @@ test('more than 256 abandoned metadata drafts recover before live-claim admissio
     }
     await fixture.journal().execute(async () => undefined)
     assert.deepEqual(await readdir(directory), [])
-  } finally { fixture.stop(); await rm(fixture.root, { recursive: true, force: true }) }
+  } finally { await fixture.clean() }
 })
 
 test('POSIX barrier removes the private draft of a process killed before rename', async () => {
