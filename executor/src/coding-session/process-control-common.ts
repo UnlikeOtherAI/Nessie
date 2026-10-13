@@ -50,7 +50,9 @@ export const startTimeOfLive = async (
   return undefined
 }
 
-export const recorded = (identity: CodingProcessIdentity): identity is CodingProcessIdentity & { startedAt: string } => (
+export const recorded = (
+  identity: CodingProcessIdentity,
+): identity is CodingProcessIdentity & { startedAt: string } => (
   typeof identity.startedAt === 'string' && /^\d+$/u.test(identity.startedAt)
 )
 
@@ -71,7 +73,9 @@ export const notEarlier = (started: string | undefined, than: string): started i
  * root is still the recorded process: the children of whoever inherited its
  * pid are nobody this host started.
  */
-export const treeOf = (identity: CodingProcessIdentity, table: ProcessTable, withGroup: boolean): CodingProcessIdentity[] => {
+export const treeOf = (
+  identity: CodingProcessIdentity, table: ProcessTable, withGroup: boolean,
+): CodingProcessIdentity[] => {
   if (!isStill(table, identity) || !recorded(identity)) return []
   const byParent = new Map<number, number[]>()
   for (const [pid, row] of table) byParent.set(row.ppid, [...byParent.get(row.ppid) ?? [], pid])

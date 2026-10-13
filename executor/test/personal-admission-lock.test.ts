@@ -57,7 +57,8 @@ test('concurrent stale recovery grants at most one live claim and recovers a cra
     const recovery = `admission-recovery-${createHash('sha256').update(token).digest('hex')}.lock`
     await seed(directory, recovery)
     const options = { security, processes: inspector() }
-    const outcomes = await Promise.allSettled(Array.from({ length: 8 }, () => acquirePersonalAdmissionLock(directory, options)))
+    const outcomes = await Promise.allSettled(Array.from({ length: 8 }, () =>
+      acquirePersonalAdmissionLock(directory, options)))
     const leases = outcomes.filter((item): item is PromiseFulfilledResult<{ release: () => Promise<void> }> =>
       item.status === 'fulfilled')
     assert.equal(leases.length, 1)
