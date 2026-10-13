@@ -192,3 +192,8 @@ first-use omission, sweep/backfill/delayed-job refusal, immutable omission after
 model changes, historical personal provenance and both Save/send lock orders.
 The same private channel's new Chinese/deployment message still reaches the
 ordinary embedding spy. This checkpoint has not yet passed a central gate.
+
+The embedding grant fixture also covers a shared channel with one human: that
+channel keeps its paid route despite the human's separate private builtin grant.
+Private source spies refuse even deployment-client property access before source
+admission. Activation's public export remains on the shared agent writer module.

@@ -113,12 +113,11 @@ export const executeMessageEmbedJob = async (
   deps: MessageEmbedDeps,
   payload: MessageEmbedJobPayload,
 ): Promise<void> => {
-  if (payload.embeddingModel !== deps.modelClient.embeddingModel) return
-
   const message = await deps.prisma.$transaction(async tx => {
     if (!await admitMessageEmbeddingSourceInTransaction(tx, {
       id: payload.messageId, organizationId: payload.organizationId,
     })) return null
+    if (payload.embeddingModel !== deps.modelClient.embeddingModel) return null
     return tx.message.findFirst({
       where: {
         deletedAt: null, embeddingSource: 'deployment',

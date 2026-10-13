@@ -541,4 +541,3 @@ export { settlePersonalInferenceAttemptUsage } from './personal-inference-usage.
 
 export { personalInferenceScopePolicyRefusal } from './personal-inference-scope-policy.js'
 
-export { activateLocalInferenceBinding } from './local-inference-binding-activation.js'

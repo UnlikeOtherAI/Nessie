@@ -36,6 +36,7 @@ import {
 } from './agent-tool-policy-core.js'
 import { AGENT_OWNER_MEMBERSHIP_SELECT, mapAgentRecord } from './agent-record.js'
 import { activateLocalInferenceBinding } from './local-inference-binding-activation.js'
+export { activateLocalInferenceBinding }
 
 /**
  * Rewriting an agent, under the acting person's live authority.
