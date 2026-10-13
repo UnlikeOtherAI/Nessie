@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import test from 'node:test'
-import { claimCommsReply, settleCommsReply } from '@nessie/team-admin'
+import { claimCommsReply, settleCommsReply, readCommsEmailCoverage, recoverCommsReply } from '@nessie/team-admin'
 import { loadCommsSenderList } from '../src/services/comms/sender-list.js'
 import { readCommsSender } from '../src/services/comms/sender-reader.js'
 import { requestCommsSenderReply } from '../src/services/comms/sender-request.js'
@@ -75,6 +75,46 @@ databaseTest('sender projection groups before pagination and keeps its chronolog
       ...input, clientMessageId: randomUUID(),
     }))
     assert.equal(await prisma.mailboxSendAction.count({ where: { connectionId: fixture.mailboxId } }), 0)
+  })
+})
+
+databaseTest('a changed secondary thread refuses the whole claim and recovery releases every covered stream', async () => {
+  await withFixture(async (fixture) => {
+    const { prisma, organizationId, teamId, endpointId, streamId, conversationId, memberId } = fixture
+    const contact = await prisma.commsContact.create({ data: { organizationId, teamId } })
+    const identity = await prisma.commsContactIdentity.create({ data: { organizationId, teamId, contactId: contact.id,
+      provider: 'email', senderKey: 'customer@example.test', firstSeenAt: new Date(), lastSeenAt: new Date() } })
+    await prisma.commsStream.update({ where: { id: streamId }, data: { identityId: identity.id } })
+    const second = await prisma.commsConversation.create({ data: { organizationId, topic: 'Second question', state: 'needs_reply' } })
+    const stream = await prisma.commsStream.create({ data: { endpointId, identityId: identity.id,
+      customerAddress: identity.senderKey, externalStreamId: randomUUID(),
+      conversations: { create: { conversationId: second.id } } } })
+    const messages = []
+    for (const source of [{ conversationId, streamId }, { conversationId: second.id, streamId: stream.id }]) {
+      messages.push(await prisma.commsMessage.create({ data: { ...source, kind: 'inbound', body: 'Please answer',
+        occurredAt: new Date(), rfcMessageId: `${randomUUID()}@example.test` } }))
+    }
+    const read = () => readCommsEmailCoverage(prisma, { organizationId, endpointId, conversationId, streamId,
+      messageId: messages[0]!.id, messageIds: messages.map((message) => message.id) })
+    const original = await read()
+    assert(original)
+    const input = { organizationId, endpointId, conversationId, streamId, inReplyToMessageId: messages[0]!.id,
+      idempotencyKey: randomUUID(), body: 'The combined answer', expectedRevision: 1, expectedSendFenceRevision: 1,
+      author: { kind: 'person' as const, userId: memberId },
+      coveredMessageIds: original.coverage.messageIds, replyCoverage: original.coverage }
+    await prisma.commsConversation.update({ where: { id: second.id }, data: { revision: 2 } })
+    assert.equal(await claimCommsReply(prisma, input), 'changed')
+    assert.equal((await prisma.commsConversation.findUniqueOrThrow({ where: { id: conversationId } })).revision, 1)
+    assert.equal(await prisma.commsMessage.count({ where: { clientRequestId: input.idempotencyKey } }), 0)
+    const current = await read()
+    assert(current)
+    assert.equal(await claimCommsReply(prisma, { ...input, replyCoverage: current.coverage }), 'claimed')
+    const recovered = await recoverCommsReply(prisma, input.idempotencyKey, new Date(Date.now() + 180_000))
+    assert.equal(recovered, 'failed', 'an un-dispatched lost process expires through normal recovery')
+    const held = await prisma.commsStream.count({ where: { id: { in: [streamId, stream.id] }, sendClaimId: { not: null } } })
+    assert.equal(held, 0)
+    assert.equal(await prisma.commsMessage.count({ where: { id: { in: messages.map((message) => message.id) },
+      OR: [{ repliedAt: { not: null } }, { replyClaimId: { not: null } }] } }), 0)
   })
 })
 
