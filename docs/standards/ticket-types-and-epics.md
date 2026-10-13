@@ -398,7 +398,10 @@ an epic's tickets. Readability is always the caller's callback — the API's
   column reindex writes from deadlocking on each other's placement rows. Ordinary
   moves also keep projections contiguous using the existing parent order.
 - **Drop location decides membership.** Dropping a child into a column's root
-  track or between its root cards removes it from its epic. Dropping into an
+  track or between its root cards removes it from its epic. Dragging toward an
+  outside slot shows an accent insertion marker at the destination; an empty
+  column shows a dashed ticket slot. These previews stay outside the epic and
+  do not move the targets while the pointer hovers. Dropping into an
   epic's header/body or between its children attaches it there. A cross-column
   drop also runs the existing column-move writer: status, pickup and provider
   write-back retain their rules. Other children keep their stages. The dialog's
