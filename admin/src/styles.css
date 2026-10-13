@@ -3211,6 +3211,14 @@ html[data-desktop-platform='linux'] #root {
   cursor: grabbing;
 }
 
+@media (pointer: coarse) {
+  .sidebar-menu-drag-handle {
+    width: 44px;
+    height: 44px;
+    flex-basis: 44px;
+  }
+}
+
 .sidebar-menu-star[aria-pressed='true'] {
   color: var(--warning-text);
 }
