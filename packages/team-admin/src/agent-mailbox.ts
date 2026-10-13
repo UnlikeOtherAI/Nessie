@@ -112,7 +112,9 @@ export const createAgentMailbox = async (
           where: { organizationId_principalRef: { organizationId: input.organizationId, principalRef } },
         })
         if (!assignment) {
-          const collision = await nextPersonalAssistantCollision(tx, { organizationId: input.organizationId, baseLabel })
+          const collision = await nextPersonalAssistantCollision(tx, {
+            organizationId: input.organizationId, baseLabel,
+          })
           assignment = await tx.personalAssistantMailAssignment.create({
             data: { organizationId: input.organizationId, principalRef, baseLabel,
               collision },
