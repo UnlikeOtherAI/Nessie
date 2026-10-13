@@ -29,7 +29,7 @@ import {
 } from './phone-navigation-stack'
 import { NAV_MOTION, runStackTransition, type StackTransitionRun } from '../../navigation/motion'
 import { publishCurrentLayerKey, publishScreenTransition } from '../../navigation/screen-bar'
-import { beginStackTransition } from '../../navigation/transition-state'
+import { useStackTransitionGuard } from '../../navigation/useStackSettled'
 import { useReducedMotion } from '../../navigation/reduced-motion'
 import type { NavigationLayout } from '../../navigation/layout'
 import { NestedStageHostContext, type NestedStageHost } from '../../navigation/NestedStage'
@@ -118,6 +118,7 @@ export const PhoneNavigationViewport = ({
   const [stack, setStack] = useState<Stack>(initialStack.current)
   const stackRef = useRef(stack)
   const [transition, setTransition] = useState<ActiveTransition | null>(null)
+  useStackTransitionGuard(transition !== null)
   const transitionRef = useRef<ActiveTransition | null>(null)
   const transitionId = useRef(0)
   // A committed interactive swipe has already animated one exact target into
@@ -369,9 +370,6 @@ export const PhoneNavigationViewport = ({
       if (document.visibilityState === 'hidden') finishTransition(id)
     }
     document.addEventListener('visibilitychange', onVisibilityChange)
-    // Anything that must not run mid-slide (a data-arrival redirect, focus
-    // after settle) waits on this signal; it ends with the transition.
-    const endTransition = beginStackTransition()
     let closed = false
     void run.finished.then(() => {
       if (!closed) finishTransition(id)
@@ -385,7 +383,6 @@ export const PhoneNavigationViewport = ({
       document.removeEventListener('visibilitychange', onVisibilityChange)
       window.clearTimeout(timer)
       run.cancel()
-      endTransition()
     }
   }, [finishTransition, reducedMotion, transition])
 
