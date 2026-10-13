@@ -22,7 +22,7 @@ export const CommsMailDraftReview = ({ conversationId, onClose }: {
   })
   const resolve = useResolveApproval()
   const decide = (resolution: 'approved' | 'rejected') => {
-    if (!draft.data) return
+    if (!draft.data) { if (resolution === 'rejected') onClose(); return }
     resolve.mutate({ id: draft.data.approvalId, resolution }, { onSuccess: () => {
       void client.invalidateQueries({ queryKey: customerCommsKeys.all })
       onClose()
