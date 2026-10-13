@@ -450,7 +450,11 @@
     "windowClosed": "Meta umožňuje odpovědět jen do 24 hodin od poslední zprávy zákazníka. Odpovědět můžete, až {{customer}} znovu napíše.",
     "windowClosedExtended": "Meta umožňuje odpovědět jen do 7 dnů od poslední zprávy zákazníka. Odpovědět můžete, až {{customer}} znovu napíše.",
     "counter": "{{used}} / {{max}}",
-    "attachFiles": "Přiložit soubory"
+    "attachFiles": "Přiložit soubory",
+    "sendAsIs": "Odeslat beze změn",
+    "aiEmail": "AI e-mail",
+    "aiEmailPreparing": "Připravuji…",
+    "aiEmailError": "E-mailovou odpověď se nepodařilo připravit. Zkuste to znovu."
   },
   "connect": {
     "title": "Připojit Facebook a Instagram",

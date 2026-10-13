@@ -1,11 +1,14 @@
 import { useEffect, useLayoutEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react'
 import { BookText } from 'lucide-react'
 import { Link } from 'react-router-dom'
-import type { CommsConversationDetail, CommsMessage } from '@nessie/schemas'
+import { CommsEmailDraftSchema, type CommsConversationDetail, type CommsEmailDraft, type CommsMessage } from '@nessie/schemas'
 import { useTranslation } from 'react-i18next'
 import { TabBar } from '../../primitives/TabBar'
 import type { PopoverAnchorRect } from '../../overlays/placePopover'
 import { ComposerShell, useSendSlotWidth } from '../../shared/ComposerShell'
+import { Dialog } from '../../shared/Dialog'
+import { MailDraftForm } from '../channels/MailDraftForm'
+import { useCommsEmailDraft } from '../../../facades/comms/email-draft'
 import { useCommsEndpoints, useCommsMutation } from '../../../facades/comms/hooks'
 import { useCommsMetaStatus } from '../../../facades/comms/meta'
 import { textareaCaretRect } from '../../../lib/textarea-caret'
@@ -75,6 +78,7 @@ export const CommsConversationComposer = ({
 }) => {
   const { t, i18n } = useTranslation('comms')
   const mutation = useCommsMutation(conversation.id)
+  const emailDraft = useCommsEmailDraft(conversation.id)
   const endpoints = useCommsEndpoints()
   const now = useNow(WINDOW_TICK_MS)
   const hasMetaStream = conversation.streams.some((stream) => isMetaProvider(stream.provider))
@@ -85,6 +89,7 @@ export const CommsConversationComposer = ({
   const [streamChoice, setStreamChoice] = useState('')
   const [error, setError] = useState<ComposerError | null>(null)
   const [notice, setNotice] = useState('')
+  const [emailOpen, setEmailOpen] = useState(false)
   const editor = useRef<HTMLTextAreaElement | null>(null)
   const pickerButton = useRef<HTMLButtonElement | null>(null)
   const pickerKeys = useRef<SavedReplyKeyboard | null>(null)
@@ -102,12 +107,14 @@ export const CommsConversationComposer = ({
   const replyDraft = useDraft(draftKey('comms-reply', `${conversation.id}:${conversation.endpointId}`), {
     initial: initialReply,
     local: { debounceMs: 300 },
-    isEmpty: (value) => value.body.trim().length === 0 && !value.submitted && !value.attachments?.length,
+    isEmpty: (value) => value.body.trim().length === 0 && !value.submitted && !value.attachments?.length && !value.aiEmail,
     revive: (value) => typeof value === 'object' && value !== null
       && 'body' in value && typeof value.body === 'string'
       && 'idempotencyKey' in value && typeof value.idempotencyKey === 'string'
       && 'submitted' in value
-      ? value as ReplyDraft : null,
+      ? { ...value as ReplyDraft, aiEmail: CommsEmailDraftSchema.safeParse(
+        'aiEmail' in value ? value.aiEmail : undefined,
+      ).success ? CommsEmailDraftSchema.parse((value as ReplyDraft).aiEmail) : undefined } : null,
   })
   const files = useCommsReplyFiles(replyDraft)
   const allEndpoints = endpoints.data?.endpoints ?? []
@@ -210,7 +217,7 @@ export const CommsConversationComposer = ({
     }
   }
 
-  const submit = async (event?: FormEvent) => {
+  const submit = async (event?: FormEvent, aiEmail?: CommsEmailDraft) => {
     event?.preventDefault()
     setError(null)
     setNotice('')
@@ -223,18 +230,19 @@ export const CommsConversationComposer = ({
       } catch { setError({ message: t('reader.actionError'), endpointId: null }) }
       return
     }
-    const reply = replyDraft.draft.body.trim()
-    if ((!reply && replyFiles.length === 0) || filesNotReady) return
+    const reply = aiEmail?.body ?? replyDraft.draft.body
+    if ((!reply.trim() && replyFiles.length === 0) || filesNotReady || emailDraft.isPending) return
     if (!selectedStream || !replyTo || replyDraft.draft.submitted || usage?.over) return
-    const started = beginReply(replyDraft.draft, {
+    const started = beginReply({ ...replyDraft.draft, body: reply, aiEmail: undefined }, {
       body: reply,
       attachmentIds: replyFiles,
-      expectedRevision: conversation.revision,
-      expectedSendFenceRevision: conversation.sendFenceRevision,
-      streamId: selectedStream.id,
-      inReplyToMessageId: replyTo.id,
+      expectedRevision: aiEmail?.expectedRevision ?? conversation.revision,
+      expectedSendFenceRevision: aiEmail?.expectedSendFenceRevision ?? conversation.sendFenceRevision,
+      streamId: aiEmail?.streamId ?? selectedStream.id,
+      inReplyToMessageId: aiEmail?.inReplyToMessageId ?? replyTo.id,
     })
     replyDraft.setDraft(started)
+    setEmailOpen(false)
     typing.stop()
     try {
       replyOutcome(await mutation.reply.mutateAsync(replyRequest(started.submitted!)))
@@ -244,6 +252,26 @@ export const CommsConversationComposer = ({
       const failure = classifyReplyFailure(cause)
       replyDraft.setDraft(failure.draft === 'reset' ? resetRejectedReply(started) : settleReply(started, failure.draft))
       fail(failure)
+    }
+  }
+
+  const prepareEmail = async () => {
+    if (!selectedStream || selectedStream.provider !== 'email' || !replyTo || submitted
+      || emailDraft.isPending || mutation.reply.isPending || filesNotReady) return
+    setError(null)
+    setNotice('')
+    closePicker()
+    if (replyDraft.draft.aiEmail) { setEmailOpen(true); return }
+    try {
+      const prepared = await emailDraft.mutateAsync({ body: replyDraft.draft.body,
+        expectedRevision: conversation.revision, expectedSendFenceRevision: conversation.sendFenceRevision,
+        streamId: selectedStream.id, inReplyToMessageId: replyTo.id })
+      replyDraft.setDraft((current) => ({ ...current, aiEmail: prepared }))
+      setEmailOpen(true)
+    } catch (cause) {
+      const failure = classifyReplyFailure(cause)
+      setError({ message: failure.message === 'deliveryUnknown' || failure.message === 'replyError' ? t('composer.aiEmailError')
+        : t(`reader.${failure.message}`), endpointId: null, billingRecovery: failure.billingRecovery })
     }
   }
 
@@ -283,6 +311,7 @@ export const CommsConversationComposer = ({
   const sendDisabled = activeMode === 'reply'
     ? (!replyDraft.draft.body.trim() && replyFiles.length === 0) || filesNotReady
       || !replyTo || mutation.reply.isPending || submitted || Boolean(usage?.over)
+      || emailDraft.isPending
     : !noteDraft.draft.trim() || mutation.note.isPending
   return (
     <div className="shrink-0 bg-[color:var(--main)] px-[var(--page-gutter)] pb-3 pt-2">
@@ -296,7 +325,7 @@ export const CommsConversationComposer = ({
       {activeMode === 'reply' && displayStream?.provider === 'sms' ? <SmsSegmentEstimate body={body} /> : null}
       {!canReply && canNote && conversation.streams.some((stream) => stream.provider === 'sms')
         ? <SmsReplyUnavailable /> : null}
-      <ComposerShell className="comms-compose"
+      <ComposerShell className={`comms-compose${activeMode === 'reply' && selectedStream?.provider === 'email' ? ' comms-compose-email' : ''}`}
         expandedByContent={Boolean(body.trim()) || picker !== null || (sendsFiles && files.staged.length > 0)}
         onSubmit={(event) => void submit(event)} sendWidth={sendWidth} tone={activeMode === 'note' ? 'note' : undefined}>
         <div className="comms-compose-head">
@@ -316,8 +345,8 @@ export const CommsConversationComposer = ({
             <CommsComposerSender
               displayStream={displayStream}
               endpoints={allEndpoints}
-              locked={submitted}
-              onChoose={setStreamChoice}
+              locked={submitted || emailDraft.isPending}
+              onChoose={(next) => { setStreamChoice(next); replyDraft.setDraft((current) => ({ ...current, aiEmail: undefined })) }}
               selectedStream={selectedStream}
               streams={replyStreams}
               topic={conversation.topic}
@@ -327,11 +356,11 @@ export const CommsConversationComposer = ({
         <textarea
           aria-label={activeMode === 'reply' ? t('reader.reply') : t('reader.internalNote')}
           className="comms-compose-editor"
-          disabled={activeMode === 'reply' && submitted}
+          disabled={activeMode === 'reply' && (submitted || emailDraft.isPending)}
           onChange={(event) => {
             setNotice('')
             if (activeMode === 'reply') {
-              replyDraft.setDraft({ ...replyDraft.draft, body: event.target.value })
+              replyDraft.setDraft({ ...replyDraft.draft, body: event.target.value, aiEmail: undefined })
               typing.edited(event.target.value)
             } else noteDraft.setDraft(event.target.value)
             readSlash(event.target)
@@ -384,11 +413,27 @@ export const CommsConversationComposer = ({
           ) : null}
         </div>
         <div className="admin-compose-send-slot" ref={sendSlot}>
+          {activeMode === 'reply' && selectedStream?.provider === 'email' ? (
+            <button className="admin-button admin-button-secondary admin-button-compact comms-compose-ai-email"
+              disabled={submitted || emailDraft.isPending || mutation.reply.isPending || !replyTo || filesNotReady}
+              onClick={() => void prepareEmail()} type="button">
+              {emailDraft.isPending ? t('composer.aiEmailPreparing') : t('composer.aiEmail')}
+            </button>
+          ) : null}
           <button className="admin-compose-send comms-compose-send" disabled={sendDisabled} type="submit">
-            {activeMode === 'reply' ? t('composer.send') : t('reader.addNote')}
+            {activeMode === 'reply' ? t(selectedStream?.provider === 'email' ? 'composer.sendAsIs' : 'composer.send') : t('reader.addNote')}
           </button>
         </div>
       </ComposerShell>
+      <Dialog open={emailOpen && Boolean(replyDraft.draft.aiEmail)} size="lg" title={t('composer.aiEmail')}
+        onClose={() => setEmailOpen(false)}>
+        <MailDraftForm draft={replyDraft.draft.aiEmail ? { ...replyDraft.draft.aiEmail, text: replyDraft.draft.aiEmail.body } : undefined}
+          loading={false} failed={false} pending={mutation.reply.isPending || filesNotReady} error={error?.message ?? null}
+          onBodyChange={(next) => replyDraft.setDraft((current) => ({ ...current,
+            aiEmail: current.aiEmail ? { ...current.aiEmail, body: next } : undefined }))}
+          onCancel={() => { setEmailOpen(false); replyDraft.setDraft((current) => ({ ...current, aiEmail: undefined })) }}
+          onSend={() => void submit(undefined, replyDraft.draft.aiEmail)} />
+      </Dialog>
       {savedReplies ? (
         <SavedReplyPicker
           anchorRect={picker === 'slash' ? slash?.rect ?? null : null}

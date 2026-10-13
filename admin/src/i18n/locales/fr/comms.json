@@ -443,7 +443,11 @@
     "windowClosed": "Meta n’autorise une réponse que dans les 24 heures suivant le dernier message du client. Vous pourrez répondre quand {{customer}} écrira de nouveau.",
     "windowClosedExtended": "Meta n’autorise une réponse que dans les 7 jours suivant le dernier message du client. Vous pourrez répondre quand {{customer}} écrira de nouveau.",
     "counter": "{{used}} / {{max}}",
-    "attachFiles": "Joindre des fichiers"
+    "attachFiles": "Joindre des fichiers",
+    "sendAsIs": "Envoyer tel quel",
+    "aiEmail": "E-mail IA",
+    "aiEmailPreparing": "Préparation…",
+    "aiEmailError": "Impossible de préparer la réponse par e-mail. Réessayez."
   },
   "connect": {
     "title": "Connecter Facebook et Instagram",
