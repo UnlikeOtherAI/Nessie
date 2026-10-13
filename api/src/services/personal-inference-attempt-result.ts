@@ -16,7 +16,8 @@ export const recordPersonalInferenceResult = async (tx: Prisma.TransactionClient
   await tx.$queryRaw`SELECT id FROM local_inference_attempts WHERE id = ${scope.attemptId}::uuid FOR UPDATE`
   if (!await input.stillAuthorized()) return false
   const attempt = await tx.localInferenceAttempt.findFirst({ where: { id: scope.attemptId,
-    hostId: scope.hostId, dispatchFence: scope.dispatchFence, acceptedAt: { not: null },
+    hostId: scope.hostId, dispatchFence: scope.dispatchFence,
+    acceptedAt: scope.disposition === 'never_accepted_closed' ? null : { not: null },
   } })
   if (!attempt || receipt.attemptId !== attempt.id || receipt.dispatchFence !== attempt.dispatchFence
     || attempt.runId !== scope.runId || attempt.invocationId !== scope.invocationId
@@ -28,6 +29,19 @@ export const recordPersonalInferenceResult = async (tx: Prisma.TransactionClient
     || attempt.modelDigest !== receipt.result.modelDigest
     || !sameExecutorInferenceSource(scope.inferenceSource, receipt.result.inferenceSource)) return false
   if (attempt.resultDigest) return attempt.resultDigest === input.digest
+  if (scope.disposition === 'never_accepted_closed') {
+    const result = receipt.result
+    if (!attempt.terminalAt || attempt.failureReason !== 'personal_not_accepted'
+      || !['cancelled', 'expired', 'failed'].includes(attempt.state)) return false
+    if (result.personalNonacceptance?.kind !== 'not_sent' || result.finishReason !== 'error'
+      || result.content !== null || result.toolCalls.length !== 0 || result.usage.inputTokens !== null
+      || result.usage.outputTokens !== null || result.reasoning || result.responsesContinuation) return false
+    // Disposal ACK only. Keep the server's terminal fence so an ACK-loss retry is still authenticated.
+    const disposed = await tx.localInferenceAttempt.updateMany({ where: { id: attempt.id, acceptedAt: null,
+      resultDigest: null, failureReason: 'personal_not_accepted', dispatchFence: scope.dispatchFence },
+      data: { resultDigest: input.digest } })
+    return disposed.count === 1
+  }
   const run = await tx.run.findFirst({ where: { id: attempt.runId,
     thread: { channel: { organizationId: attempt.organizationId } } },
     select: { personalInferenceSnapshot: true, threadId: true } })

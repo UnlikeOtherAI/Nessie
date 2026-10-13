@@ -98,6 +98,7 @@
     "effort": "Úsilí",
     "effortHelp": "Jak tvrdě modelka přemýšlí. Neomezuje to, co může úkol utratit.",
     "effortHints": {
+      "max": "maximální úroveň uvažování",
       "high": "důkladné vícekrokové uvažování",
       "low": "rychlé, povrchní uvažování",
       "medium": "vyvážené — výchozí",
@@ -105,6 +106,7 @@
       "ultra": "nejhlubší uvažování, které model nabízí"
     },
     "efforts": {
+      "max": "Maximum",
       "high": "Vysoká",
       "low": "Nízká",
       "medium": "Střední",

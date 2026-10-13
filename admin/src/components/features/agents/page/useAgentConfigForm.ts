@@ -12,7 +12,9 @@ import type { AgentModelFundingSchema } from '@nessie/schemas'
 import { useAssignAgentModelFunding } from '../../../../facades/agents/model-funding'
 import { usePrepareLocalInferenceBinding } from '../../../../facades/local-inference/hooks'
 import type { AgentModelOption, AgentRecord } from '../../../../lib/api-client'
-import { findModelOption, modelOptionSource, modelSelectionUpdate } from '../designer/model-options'
+import {
+  findModelOption, modelOptionSource, modelOptionUsesExecutor, modelSelectionUpdate,
+} from '../designer/model-options'
 import { isSharedDefaultChoice, modelFundingOptions } from '../designer/model-funding-options'
 import { choosableModelOptions } from '../designer/model-picker-rows'
 import { capabilityOptions } from '../setup/capability-options'
@@ -90,7 +92,7 @@ export const useAgentConfigForm = ({
       ? modelFundingOptions(allModelOptions ?? [], agent, funding)
       : isEdit
       ? allModelOptions ?? []
-      : (allModelOptions ?? []).filter((option) => modelOptionSource(option) !== 'local')),
+      : (allModelOptions ?? []).filter((option) => !modelOptionUsesExecutor(option))),
     [allModelOptions, isEdit, modelOnly, agent, funding],
   )
   // The organisation's simple choices, when they are on. They only shape what
@@ -149,7 +151,7 @@ export const useAgentConfigForm = ({
   // A newly selected local model has none until Save prepares one.
   const [localBindingId, setLocalBindingId] = useState<string | null>(
     modelOnly ? funding?.currentLocalBindingId ?? null
-      : agent?.provider === 'local/ollama' ? agent.localInferenceBindingId ?? null : null,
+      : agent?.localInferenceBindingId ?? null,
   )
   const [saveError, setSaveError] = useState<string | null>(null)
 
@@ -164,7 +166,6 @@ export const useAgentConfigForm = ({
   const { setModelSelection, setVisibility, dispatch } = actions
   const leadingModel = capabilityChoices[0]?.option
     ?? choosableModels.find((option) => modelOptionSource(option) === 'ledger')
-    ?? choosableModels[0]
   const tiersSettled = !tiersQuery.isLoading
   useEffect(() => {
     if (isEdit || state.model || state.provider || !leadingModel || !tiersSettled) return
@@ -198,7 +199,7 @@ export const useAgentConfigForm = ({
     state.localInferenceHostId,
     state.localManifestDigest,
   )
-  const localSelection = selectedModel?.source === 'local'
+  const localSelection = Boolean(selectedModel && modelOptionUsesExecutor(selectedModel))
   const blocker = localSelection && !agent
     ? i18n.t('localInference.binding.createWithHostedModel', { ns: 'settingsConnections' })
     : saveBlockedReason({

@@ -1,3 +1,4 @@
+import { authorizePersonalInferenceAttemptAdmission } from './personal-inference-attempt-admission.js'
 import type { PrismaClient } from '@prisma/client'
 import type { NessieConfig } from '@nessie/config'
 import type { EncryptionKeyRingInput } from '@nessie/runtime'
@@ -53,6 +54,8 @@ export const answerLocalInferenceDaemonRequest = async (
 ): Promise<LocalInferenceDaemonAnswer> => {
   let authorization = context.authorization
   const { prisma } = context
+  if (authorization.personalAuthority?.kind === 'personal_receipt'
+    && kind !== 'result' && kind !== 'termination') return FENCED
   if (authorization.host.role === 'chatgpt' && (kind === 'result' || kind === 'termination')) {
     if (!context.config || !context.envelope) return FENCED
     const original = await authorizeLocalInferenceDaemon(prisma, context.envelope, { config: context.config,
@@ -73,6 +76,9 @@ export const answerLocalInferenceDaemonRequest = async (
       return pollLocalInferenceAttempt(tx, {
         encryptionKeyRing: context.encryptionKeyRing, hostId, requestId: poll.data.requestId,
         inferenceSource: poll.data.inferenceSource,
+        authorizePersonalAttempt: attemptId => authorizePersonalInferenceAttemptAdmission(tx, {
+          attemptId, hostId, purpose: 'claim', config: context.config, prisma,
+        }),
       })
     })
     const request = attempt?.request as { attemptId?: unknown; deadlineAt?: unknown } | undefined
@@ -92,6 +98,10 @@ export const answerLocalInferenceDaemonRequest = async (
     const state = await prisma.$transaction((tx) => controlLocalInferenceAttempt({
       attemptId: control.data.attemptId, dispatchFence: control.data.dispatchFence, hostId,
       stillAuthorized: () => stillAuthorized(tx), tx,
+      requiresPersonalAuthority: authorization.host.role === 'chatgpt',
+      authorizePersonalAttempt: () => authorizePersonalInferenceAttemptAdmission(tx, {
+        attemptId: control.data.attemptId, hostId, purpose: 'control', config: context.config, prisma,
+      }),
     }))
     if (state !== 'active') context.untrack(control.data.attemptId)
     return { data: { state } }

@@ -107,8 +107,7 @@ export const channelsMenuRows = (input: ChannelsMenuInput) => {
       kind: 'row',
       label: options.label ?? name,
       labelNode: options.labelNode,
-      labelSuffix: agentId && options.localInference && (options.localInference.provider === 'local/ollama'
-        || options.localInference.localInferenceBindingId) ? <AgentAvailability
+      labelSuffix: agentId && options.localInference ? <AgentAvailability
         agentId={agentId} canRepair={false} compact
         provider={options.localInference.provider} localBindingId={options.localInference.localInferenceBindingId}
       /> : undefined,

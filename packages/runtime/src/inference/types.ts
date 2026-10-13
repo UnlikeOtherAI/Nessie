@@ -5,6 +5,8 @@ export type ModelProviderName =
   | 'kimi'
   | 'deepseek'
   | 'openai-compatible'
+  /** Signed personal executor cloud results; never a deployment connector or Ledger fallback. */
+  | 'executor/chatgpt'
   /**
    * ChatGPT's Codex backend, reached with a person's own subscription grant.
    * It speaks the Responses API rather than chat/completions, which is why it

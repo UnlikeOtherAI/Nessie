@@ -494,7 +494,7 @@ do not fork a second account management screen per platform.
    local console, Windows/macOS trusted bridge, translations and browser/native
    verification. It starts after its CLI and source contracts are integrated.
 6. Orchestrator integrates and reviews each tranche in its own branch, checks
-   the complete brief, obtains Astra review of final evidence, then opens one
+   the complete brief and verification evidence, then opens one
    PR. Merge only after required checks are green and local rendered journeys
    pass. Push every scoped commit and safely remove only this run's worktrees
    and merged branches at delivery.
@@ -509,7 +509,10 @@ on `codex/chatgpt-sol-runtime`, then the dependent runtime and user-facing work.
 A second Sol owns the independent legacy retirement/deployment cutover on
 `codex/chatgpt-sol-retirement`. The orchestrator reviews and integrates both into
 `codex/executor-chatgpt-login`; retirement changes must land before account-route
-work depends on them. Astra reviews implementation checkpoints and final evidence.
+work depends on them. The orchestrator reviews implementation and final evidence;
+further Astra involvement requires an explicit user request.
+The orchestrator owns the shared admin picker, private funding surfaces,
+computer/account doorways, translations and their headless browser verification.
 Portable verification uses an isolated Maxis checkout and dedicated databases;
 native changes receive their platform-specific checks before final delivery.
 
@@ -520,6 +523,11 @@ and control-plane admission, provenance, billing and auxiliary-call isolation on
 worker after its pushed transport/coordinator checkpoints were integrated; its
 uncommitted recovery draft is preserved outside the old read-only checkout and
 subsumed by the new implementation. The old worker does not remain a writer.
+
+The user's 2026-10-13 direction ends recurring Astra implementation reviews.
+The orchestrator owns further code review and verification while implementation
+continues. Involve Astra again only upon an explicit new user request; the initial
+plan approval and completed checkpoint reviews remain historical evidence.
 
 Existing UOA identity debt was identified during implementation:
 `User` still persists email, display name and avatar mirrors, and
@@ -557,8 +565,22 @@ does not approve activation: trusted native inventory/barriers, credential
 lifecycle, signed admission/dispatch, original-reservation late settlement,
 auxiliary-call isolation and zero-fee attribution remain required. Native writer
 review found a closed-union compile defect and abandoned metadata recovery gap;
-their repairs and actual platform evidence remain pending. Production composition
-and hosted ChatGPT usage remain disabled.
+both repairs are integrated. Actual Windows native tests at `628d8f187` passed
+21 unit and five Job Object integration cases locally on Minis using its existing
+MSVC toolchain; Maxis has no MSVC linker. These tests cover native file protection,
+kernel-lock recovery and contained process lifetime, not signed installed-service
+activation. Production composition and hosted ChatGPT usage remain disabled.
+
+Astra approved guard version 2 and the one-shot callback at `572749d50` as inactive
+primitives. The eventual listener/profile consumer must run inside a registered
+credential process; independent installed/live inventory and the native launch
+barrier still gate activation. Receipt review found two recovery defects: personal
+provider dispatch did not await durable acceptance, and never-accepted queued work
+became unreconcilable unknown usage. Repair `171cdb509`, integrated at `0f1a894f6`,
+orders acceptance before submission and transactionally fences never-accepted
+work before releasing its original reservation. Static re-review and central
+checks remain pending. Mixed-history and first-message optional consumers remain
+under review; current model choice alone is not disclosure provenance.
 
 ## Acceptance and verification
 

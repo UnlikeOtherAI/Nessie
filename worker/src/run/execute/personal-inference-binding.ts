@@ -127,7 +127,7 @@ export const resolvePersonalInferenceBinding = async (
     }
     return { kind: 'local', binding: { bindingId: binding.id, revision: binding.revision, hostId: host.id,
       hostEpoch: host.connectionEpoch, modelName: model.name, manifestDigest: model.manifestDigest,
-      numCtx: binding.numCtx, personalInference: pin ?? snapshot } }
+      numCtx: binding.numCtx, maxOutputTokens: model.maxOutputTokens, personalInference: pin ?? snapshot } }
   } catch {
     return unavailable('Your ChatGPT connection or current selected-team access cannot be verified')
   }

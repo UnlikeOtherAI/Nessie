@@ -64,7 +64,8 @@ export const runLocalInferenceScope = (context: RunContext): { ownerUserId: stri
  * Whether this agent answers `readerUserId` on a model on somebody's own
  * computer: its own pin or, on a built-in, that person's private choice. Work
  * around such a conversation never goes to a cloud model — the conversation is
- * meant to stay on that computer, and it costs no credits.
+ * meant to keep its admitted source and funding. Personal ChatGPT still processes
+ * at OpenAI; optional deployment decoration must not spend a different source.
  */
 export const agentAnswersOnLocalModel = async (
   prisma: Pick<PrismaClient, 'modelSubscriptionAgentGrant'>,
@@ -75,7 +76,8 @@ export const agentAnswersOnLocalModel = async (
   },
 ): Promise<boolean> => {
   const { agent } = input
-  if (agent.provider === 'local/ollama' || agent.localInferenceBindingId) return true
+  if (agent.provider === 'local/ollama' || agent.provider === 'executor/chatgpt'
+    || agent.localInferenceBindingId) return true
   if (!agent.systemManaged || !input.readerUserId) return false
   const grant = await prisma.modelSubscriptionAgentGrant.findUnique({
     select: { localInferenceBindingId: true },
