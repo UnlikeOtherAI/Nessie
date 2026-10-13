@@ -12,7 +12,8 @@ test('a delegate intersects its own grants and retains the parent’s admitted r
   const earlierRelease = randomUUID()
   const effective = [allowed!, childOnly!, excluded!].map((skillId, index) => ({
     skillId, slug: `test-${index}`, name: 'Workflow', releaseId: randomUUID(), available: true,
-    inherited: false, defaultLoadMode: null, loadMode: index === 2 ? 'excluded' as const : 'always' as const,
+    inherited: false, defaultLoadMode: null, classification: null,
+    loadMode: index === 2 ? 'excluded' as const : index === 1 ? 'available' as const : 'always' as const,
   }))
   const policy: AgentSkillPolicyRecord = { mode: 'selected_only', revision: 2, selections: [],
     effective, canEdit: false, supported: true, unavailableSelections: [] }
@@ -22,7 +23,17 @@ test('a delegate intersects its own grants and retains the parent’s admitted r
   assert.deepEqual(snapshot.availableIds, [allowed])
   assert.deepEqual(snapshot.always, [{ skillId: allowed, releaseId: earlierRelease }])
   assert.deepEqual(snapshot.releases, snapshot.always)
-  assert.deepEqual(buildRunSkillSnapshot(policy, { availableIds: [], releases: [], always: [] }).availableIds, [])
+  assert.throws(() => buildRunSkillSnapshot(policy, { availableIds: [], releases: [], always: [] }),
+    /delegate must always load/)
+  assert.deepEqual(buildRunSkillSnapshot({ ...policy, effective: [
+    { ...effective[0]!, inherited: true },
+  ] }, { availableIds: [], releases: [], always: [] }).availableIds, [])
+  assert.throws(() => buildRunSkillSnapshot({ ...policy, effective: [
+    { ...effective[0]!, available: false, releaseId: null },
+  ] }), /always-loaded skill is unavailable/)
+  assert.throws(() => buildRunSkillSnapshot({ ...policy, unavailableSelections: [
+    { slug: 'missing-required-skill', loadMode: 'always' },
+  ] }), /always-loaded skill is unavailable/)
 })
 
 test('always-loaded multilingual instructions stay below platform and agent instructions, before the human request', () => {

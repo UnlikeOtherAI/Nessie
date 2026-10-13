@@ -29,6 +29,8 @@ test('previews only the approved own repository at an exact commit without retur
   const preview = await previewPublicSkillImport({ commit }, source.fetch)
   assert.equal(preview.skills.length, 1)
   assert.equal('documents' in preview.skills[0]!, false)
+  assert.equal(preview.skills[0]!.source.commit, commit)
+  assert.equal(preview.skills[0]!.source.repository, 'https://github.com/UnlikeOtherAI/nessie-skills')
   assert.ok(source.urls.every((url) => url.includes('UnlikeOtherAI/nessie-skills') && url.includes(commit)))
   await assert.rejects(previewPublicSkillImport({ commit: 'main' }, source.fetch))
   await assert.rejects(previewPublicSkillImport({ commit, repository: 'https://unknown.test/repo' }, source.fetch))

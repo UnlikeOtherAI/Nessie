@@ -1,4 +1,4 @@
-import { detectSecrets, type CatalogContentSnapshot } from '@nessie/schemas'
+import { CatalogSourceSchema, detectSecrets, type CatalogContentSnapshot } from '@nessie/schemas'
 import {
   DecisionInputLimitError, serializeDecisionRequest, type DecisionModelClient, type DecisionQuestion,
 } from './decision-model.js'
@@ -17,14 +17,21 @@ export type ContentEvaluation = {
 }
 
 /** Every string-bearing field, including property names, is evidence. No text is normalized. */
-export const catalogContentStrings = (snapshot: CatalogContentSnapshot): Array<{ path: string; text: string }> => {
-  const strings: Array<{ path: string; text: string }> = []
-  const visit = (value: unknown, path: string): void => {
-    if (typeof value === 'string') strings.push({ path, text: value })
+export const catalogContentStrings = (snapshot: CatalogContentSnapshot): Array<{
+  path: string; text: string; credentialLabel?: string;
+}> => {
+  const strings: Array<{ path: string; text: string; credentialLabel?: string }> = []
+  const source = CatalogSourceSchema.safeParse(snapshot.metadata.source)
+  const hashPaths = new Set(source.success ? ['sourceHashes', 'adaptedHashes'].flatMap(kind =>
+    Object.keys(source.data[kind as 'sourceHashes' | 'adaptedHashes'] ?? {})
+      .map(key => `metadata.source.${kind}.${key}`)) : [])
+  const visit = (value: unknown, path: string, label?: string): void => {
+    if (typeof value === 'string') strings.push({ path, text: value,
+      credentialLabel: hashPaths.has(path) ? 'sha256' : label })
     else if (Array.isArray(value)) value.forEach((item, index) => visit(item, `${path}[${index}]`))
     else if (value && typeof value === 'object') for (const [key, item] of Object.entries(value)) {
       strings.push({ path: `${path}:key`, text: key })
-      visit(item, `${path}.${key}`)
+      visit(item, `${path}.${key}`, key)
     }
   }
   visit(snapshot.metadata, 'metadata')
@@ -35,17 +42,19 @@ export const catalogContentStrings = (snapshot: CatalogContentSnapshot): Array<{
 }
 
 const structuralDetectors: Array<[string, (text: string) => InstructionTextSpan[]]> = [
-  ['secret.material', (text) => detectSecrets(text).map(({ start, end }) => ({ start, end }))],
   ['enc.bidi', (text) => detectInstructionBidiControls(text, true)],
   ['enc.zero-width', detectInvisibleCharacters], ['enc.tag-chars', detectHiddenCharacters],
   ['enc.blob', detectEncodedBlobs], ['enc.hidden-markup', detectHiddenMarkup],
 ]
 
 export const catalogStructuralFindings = (snapshot: CatalogContentSnapshot): ContentCheckUnit[] => {
-  const findings: ContentCheckUnit[] = catalogContentStrings(snapshot).flatMap(({ path, text }) =>
-    structuralDetectors.flatMap(
-    ([criterion, detect]) => detect(text).map((span) => ({ path, state: 'blocked', criterion, ...span })),
-  ))
+  const findings: ContentCheckUnit[] = catalogContentStrings(snapshot).flatMap(({ path, text, credentialLabel }) => {
+    const prefix = credentialLabel ? `${credentialLabel}: ` : ''
+    const secrets = detectSecrets(prefix + text).map(({ start, end }) => ({ path, state: 'blocked',
+      criterion: 'secret.material', start: Math.max(0, start - prefix.length), end: end - prefix.length }))
+    return [...secrets, ...structuralDetectors.flatMap(([criterion, detect]) =>
+      detect(text).map(span => ({ path, state: 'blocked', criterion, ...span })))]
+  })
   const paths = new Set<string>()
   for (const doc of snapshot.documents) {
     if (!doc.path.endsWith('.md') || doc.path.startsWith('/') || doc.path.includes('\\')

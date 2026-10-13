@@ -105,7 +105,16 @@ model PlatformSkillCategory {
   createdAt  DateTime @default(now()) @map("created_at")
   updatedAt  DateTime @updatedAt @map("updated_at")
   skills     PlatformSkill[]
+  aliases    PlatformSkillCategoryAlias[]
   @@map("platform_skill_categories")
+}
+
+model PlatformSkillCategoryAlias {
+  name       String @id
+  categoryId String @map("category_id") @db.Uuid
+  category   PlatformSkillCategory @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  @@index([categoryId])
+  @@map("platform_skill_category_aliases")
 }
 
 model AgentSkillPolicy {

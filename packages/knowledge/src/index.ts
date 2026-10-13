@@ -1,6 +1,7 @@
 export {
   ensureInitialPlatformSkills, type InitialPlatformSkill,
 } from './platform-skill-seed.js'
+export { validatePlatformSkillReferences } from './platform-skill-references.js'
 export {
   createPlatformSkillCategory, updatePlatformSkillCategory, resolvePlatformSkillCategory,
 } from './platform-skill-categories.js'
