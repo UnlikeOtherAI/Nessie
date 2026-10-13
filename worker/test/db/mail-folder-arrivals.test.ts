@@ -75,7 +75,8 @@ databaseTest('folder arrival baselines, ranges and queued work share an ownershi
   const job = await prisma.queueJob.findFirstOrThrow({ where: {
     idempotencyKey: { startsWith: `mail-folder-arrival:${mailbox.id}:` },
   } })
-  assert.deepEqual(job.payload, { endpointId: endpoint.id, folder: 'Requests', uidFrom: 31, uidUntil: 33, uidValidity: 12 })
+  assert.deepEqual(job.payload, { endpointId: endpoint.id, folder: 'Requests', uidFrom: 31,
+    uidUntil: 33, uidValidity: 12, automationExcluded: false })
   const junk = { id: 'ProviderJunk', name: 'Unwanted mail', excluded: true }
   await sharedRecord(junk)
   await sharedRecord(junk, next)
