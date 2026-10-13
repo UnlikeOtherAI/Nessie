@@ -200,8 +200,14 @@ source, including when their current run is deployment funded, then recheck the
 original source run before reading transcript
 or invoking deployment judge, utility, capture or embeddings clients. Extraction
 receives that original run ID separately from its synthetic accounting origin.
-Missing original source refuses optional extraction. Requested essential memory,
-compaction, utility and raw builtin clients remain separate admission work.
+Missing original source refuses optional extraction. Admitted personal builtin
+contexts expose neither deployment model clients nor memory capture clients.
+Automatic recall and reply embedding enqueue omit personal runs; requested
+memory save/search and portrait generation refuse actionably before raw client
+access. Unsupported mandatory reviewers retain the human approval gate. The
+shared sweep/backfill embedding pipeline remains separate source admission work;
+this omission boundary does not establish its safety or enable activation.
+Compaction and other requested capabilities still require source-aware support.
 
 Personal provider dispatch requires a durable successful server accept ACK first.
 A delayed ACK keeps POST blocked; a failed, fenced or lost ACK starts no POST and
