@@ -819,5 +819,148 @@
     },
     "searchLocations": "Search locations",
     "tableLabel": "Records"
+  },
+  "add": {
+    "title": "Add contacts",
+    "lead": "People who write to a connected channel become contacts by themselves. Add the rest here.",
+    "ways": {
+      "label": "How",
+      "hand": "By hand",
+      "import": "Import",
+      "paste": "Paste text"
+    },
+    "list": {
+      "label": "Add to list",
+      "none": "No list",
+      "new": "New list…",
+      "name": "List name",
+      "namePlaceholder": "Spring newsletter"
+    },
+    "sources": {
+      "label": "Where from",
+      "file": "File",
+      "linkedin": "LinkedIn",
+      "mailchimp": "Mailchimp",
+      "hubspot": "HubSpot"
+    },
+    "countedChoice": "{{name}} · {{count}}",
+    "file": {
+      "title": "A CSV or Excel file",
+      "text": "One row per person, with a header row naming the columns. Up to {{rows}} rows.",
+      "label": "File",
+      "drop": "Drop a file here, or",
+      "choose": "choose one",
+      "formats": "CSV, XLSX, XLS or ODS",
+      "another": "Choose another file"
+    },
+    "linkedin": {
+      "title": "Your LinkedIn connections",
+      "text": "LinkedIn does not let apps read your connections, so they come through the file LinkedIn gives you.",
+      "steps": {
+        "open": "On LinkedIn, open <strong>Settings & Privacy › Data privacy › Get a copy of your data</strong>.",
+        "request": "Tick <strong>Connections</strong> and press <strong>Request archive</strong>. LinkedIn emails you when the file is ready, usually within minutes.",
+        "drop": "Drop that file here: Connections.csv, or the ZIP it came in."
+      },
+      "formats": "Connections.csv or the ZIP from LinkedIn"
+    },
+    "mailchimp": {
+      "title": "An audience from Mailchimp",
+      "text": "Connect your Mailchimp account once. After that you pick an audience here.",
+      "connect": "Connect Mailchimp",
+      "connecting": "Opening Mailchimp…",
+      "connectedAs": "Connected as {{account}}.",
+      "audience": "Audience",
+      "chooseAudience": "Choose an audience"
+    },
+    "hubspot": {
+      "title": "Contacts from HubSpot",
+      "connectedAs": "Your team’s HubSpot ({{account}}) is connected.",
+      "notConnected": "HubSpot is connected once for the whole team, in Clients › Settings.",
+      "connect": "Connect HubSpot",
+      "which": "Which contacts",
+      "all": "All contacts",
+      "sameCrm": "Your team’s records already live in HubSpot, so there is nothing to bring over from it."
+    },
+    "paste": {
+      "label": "Text with people in it",
+      "placeholder": "An email signature, a list from a document, notes from a meeting…",
+      "text": "Nessie reads the text and picks out names, emails, phone numbers and companies. You check them before anything is added.",
+      "find": "Find contacts"
+    },
+    "reading": {
+      "file": "Reading {{name}}…",
+      "text": "Reading the text…",
+      "mailchimp": "Reading the audience…",
+      "hubspot": "Reading HubSpot…",
+      "wait": "This takes a moment."
+    },
+    "review": {
+      "title_one": "{{shown}} person found in {{source}}",
+      "title_other": "{{shown}} people found in {{source}}",
+      "title": "{{shown}} people found in {{source}}",
+      "text": "Untick anyone you do not want. Nobody is added until you press the button.",
+      "dropped_one": "{{shown}} row had no name, email or phone and was left out.",
+      "dropped_other": "{{shown}} rows had no name, email or phone and were left out.",
+      "dropped": "{{shown}} rows had no name, email or phone and were left out.",
+      "columns": "Read as:",
+      "columnFrom": "{{field}} from “{{header}}”",
+      "columnsChange": "Change columns",
+      "search": "Find in these people",
+      "ticked": "{{ticked}} of {{total}} ticked",
+      "tickAll": "Tick all",
+      "untickAll": "Untick all",
+      "existing": "Already a contact",
+      "noMatch": "Nobody matches.",
+      "listLabel": "People found",
+      "back": "Back",
+      "add_one": "Add {{shown}} contact",
+      "add_other": "Add {{shown}} contacts",
+      "add": "Add {{shown}} contacts",
+      "addNone": "Add contacts"
+    },
+    "adding": {
+      "title_one": "Adding {{shown}} contact…",
+      "title_other": "Adding {{shown}} contacts…",
+      "title": "Adding {{shown}} contacts…",
+      "progress": "{{added}} of {{total}} done",
+      "text": "Closing this pauses adding; you can carry on later from Contacts.",
+      "cancel": "Stop adding"
+    },
+    "done": {
+      "title_one": "{{shown}} contact added",
+      "title_other": "{{shown}} contacts added",
+      "title": "{{shown}} contacts added",
+      "inList": "They are in {{list}}.",
+      "inContacts": "They are in your contacts.",
+      "failed_one": "{{shown}} could not be added.",
+      "failed_other": "{{shown}} could not be added.",
+      "failed": "{{shown}} could not be added.",
+      "seeFailed": "See which",
+      "openList": "Open {{list}}",
+      "close": "Done"
+    },
+    "errors": {
+      "file": "This file could not be read. Check that it opens as a spreadsheet and try again.",
+      "text": "The text could not be read just now. Try again.",
+      "app": "Nothing could be read from there just now. Try again.",
+      "add": "Adding stopped before it finished. The ticked people were not all added; try again."
+    },
+    "continue": "Continue",
+    "cancel": "Cancel",
+    "theText": "the text"
+  },
+  "lists": {
+    "new": {
+      "title": "New list",
+      "lead": "Your own set of contacts for one purpose: a mailing, a campaign, a call sheet. A contact can be in several lists.",
+      "name": "Name",
+      "placeholder": "Spring newsletter",
+      "create": "Create list",
+      "creating": "Creating…",
+      "cancel": "Cancel",
+      "failed": "The list could not be created. Try again."
+    },
+    "empty": "Nobody in this list yet.",
+    "addContacts": "Add contacts"
   }
 }

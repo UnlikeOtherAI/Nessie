@@ -204,6 +204,11 @@ export type SidebarMenuGroup = {
     collapsible?: boolean
     icon?: IconName
     label: string
+    /**
+     * The header's "+" opens a short menu instead of doing one thing:
+     * Contacts' Add contacts / New list. One of `action` and `menu`.
+     */
+    menu?: { items: SidebarMenuAction[]; label: string }
     startsCollapsed?: boolean
   }
   id: string
