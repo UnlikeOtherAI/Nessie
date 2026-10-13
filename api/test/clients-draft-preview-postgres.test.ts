@@ -75,7 +75,7 @@ databaseTest('Clients preview pins the human, selected team, exact frozen call a
         `/api/comms/conversations/${conversationId}/draft-approval` })).statusCode, 404,
       'a stale approval outside the waiting run is not projected')
       await prisma.run.update({ where: { id: run.id }, data: { status: 'waiting_approval' } })
-      const other = await prisma.commsConversation.create({ data: { organizationId, agentThreadId: thread.id,
+      const other = await prisma.commsConversation.create({ data: { organizationId, topic: 'Another customer conversation', agentThreadId: thread.id,
         streams: { create: { streamId } } } })
       assert.equal((await app.inject({ method: 'GET', url:
         `/api/comms/conversations/${other.id}/draft-approval` })).statusCode, 404,
