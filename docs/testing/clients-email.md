@@ -73,7 +73,9 @@ and a delivered compose decision adds no duplicate completion text. Canonical co
 server tool stores the content-free account/reply binding; generic card input cannot forge direct-send authority.
 Shared compose doorways stay in the selected team even for a member of both teams; owner-private mail retains
 its user scope. The API Mail form Send/Cancel journey verifies direct human send separately. Exact-UID IMAP socket tests prove additive
-Seen, UIDVALIDITY and existence checks, and no STORE after a denied admission. Worker admission
+Seen, UIDVALIDITY and existence checks, and no STORE after a denied admission. Reply schemas reject missing
+UIDVALIDITY for default INBOX, explicit INBOX and case-insensitive INBOX; changed epochs refuse before FETCH
+in each folder, while RFC-only composition remains valid. Worker admission
 fixtures enforce owner/grant/issuer/revision and selected-team predicates at the held row lock.
 Database fixtures verify approval and automatic continuations resolve their exact initial trigger/delivery
 and captured private owner or selected-team identity; the continuation cannot become a fresh

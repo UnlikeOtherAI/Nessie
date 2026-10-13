@@ -87,12 +87,13 @@ test('a reply reference reads its exact non-INBOX folder and UIDVALIDITY using P
   } finally { f.close() }
 })
 
-test('changed reply UIDVALIDITY is refused before any FETCH in that folder', async () => {
+for (const folder of [undefined, 'INBOX', 'inbox', 'Recruiting'])
+  test(`changed reply UIDVALIDITY is refused before FETCH in ${folder ?? 'default INBOX'}`, async () => {
   const f = await fixture(8)
   try {
-    await assert.rejects(readSelectedMailboxMessage(f.session, { folder: 'Recruiting', uid: 13, uidValidity: 7 }),
+    await assert.rejects(readSelectedMailboxMessage(f.session, { folder, uid: 13, uidValidity: 7 }),
       /UIDVALIDITY changed/)
-    assert.ok(f.seen.includes('literal:Recruiting'))
+    assert.ok(f.seen.includes(`literal:${folder ?? 'INBOX'}`))
     assert.equal(f.seen.some(line => line.includes(' UID FETCH ')), false)
   } finally { f.close() }
 })

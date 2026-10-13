@@ -13,8 +13,8 @@ export const MailComposeCardRecordSchema = z.object({
   if (value.source === 'gmail' && (value.folder || value.inReplyToUid || value.uidValidity)) {
     ctx.addIssue({ code: z.ZodIssueCode.custom, message: 'Gmail replies do not use IMAP references.' })
   }
-  if (value.inReplyToUid && value.folder && value.folder !== 'INBOX' && !value.uidValidity) {
-    ctx.addIssue({ code: z.ZodIssueCode.custom, message: 'Folder replies require UIDVALIDITY.' })
+  if (value.inReplyToUid && !value.uidValidity) {
+    ctx.addIssue({ code: z.ZodIssueCode.custom, message: 'UID replies require UIDVALIDITY.' })
   }
 })
 export type MailComposeCardRecord = z.infer<typeof MailComposeCardRecordSchema>
