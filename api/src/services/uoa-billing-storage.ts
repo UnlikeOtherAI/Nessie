@@ -8,6 +8,7 @@ import { createUoaBillingClient, createUoaBillingSubjectBody, invalidUoaBillingR
   UoaBillingError, type UoaBillingClient, type UoaBillingClientDeps } from './uoa-billing-client.js'
 import { hasExactUoaActionBody } from './uoa-billing-action.js'
 import { assertStripeRedirectUrl } from './uoa-billing-redirect.js'
+import { loadUoaCompanyBillingRead } from './uoa-company-billing-read.js'
 
 const ajv = new Ajv2020.default({ allErrors: true, strict: true })
 addFormats.default(ajv)
@@ -28,18 +29,8 @@ const assertInvoiceUrl = (value: string | null): void => {
 }
 
 export const loadUoaBillingStorage = async (client: UoaBillingClient, now = Date.now): Promise<StorageReadV1> => {
-  const value = await client.post('/billing/v1/storage', createUoaBillingSubjectBody(client.subject))
-  if (!validate(value) || value.product !== 'nessie' || value.organisation_id !== client.subject.organizationId
-    || value.subject.team_id !== client.subject.teamId || value.subject.user_id !== client.subject.userId) {
-    return invalidUoaBillingResponse('an invalid storage projection')
-  }
+  const value = await loadUoaCompanyBillingRead(client, '/billing/v1/storage', validate, now)
   if (value.can_manage) {
-    const receivedAt = now()
-    const observed = Date.parse(value.observed_at)
-    const expires = Date.parse(value.valid_until)
-    if (observed > receivedAt || expires <= receivedAt || expires - receivedAt > 60_000 || expires <= observed) {
-      return invalidUoaBillingResponse('an expired storage projection')
-    }
     assertInvoiceUrl(value.pending_expansion?.invoice_url ?? null)
     for (const recovery of value.payment_recoveries) assertInvoiceUrl(recovery.invoice_url)
   }

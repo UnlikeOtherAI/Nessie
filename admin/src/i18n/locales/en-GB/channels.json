@@ -1152,6 +1152,7 @@
     "retry": "Retry"
   },
   "agentFailure": {
+    "usage_funding_required": "Paid AI responses are not yet enabled for your organisation. Ask an organisation administrator to review the plan and inference terms in Credits and billing.",
     "credentials_missing": "No API key is configured for the model provider. Ask a team owner or admin to add the provider credential, then try again.",
     "credentials_scope": "The team AI service credential is not permitted to use the configured model. Ask a team owner or admin to update its allowed model scope, then try again.",
     "auth_permanent": "The model provider rejected its API key. Ask a team owner or admin to update the provider credential, then try again.",

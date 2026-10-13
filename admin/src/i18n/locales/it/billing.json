@@ -1,4 +1,19 @@
 {
+  "seats": {
+    "title": "Piano aziendale",
+    "loading": "Verifica dei piani disponibili…",
+    "unavailable": "I piani sono temporaneamente indisponibili. Riprova.",
+    "unit": "{{price}} per persona / mese",
+    "humans_one": "{{count}} persona in questa azienda",
+    "humans_other": "{{count}} persone in questa azienda",
+    "accept": "Accetto queste condizioni del piano Standard.",
+    "subscribe": "Continua con Standard",
+    "activeFrom": "Il piano entra in vigore il {{date}}.",
+    "endsAt": "Il piano termina il {{date}}.",
+    "preparing": "I piani sono in preparazione. Riprova.",
+    "usageStarts": "Le condizioni di inferenza a pagamento in {{currency}} entrano in vigore il {{date}}.",
+    "inferenceSeparate": "I crediti di inferenza e i servizi di terzi sono finanziati separatamente."
+  },
   "title": "Crediti e fatturazione",
   "signInRequired": "Accedi per vedere i crediti del team",
   "checkout": {

@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { UoaBillingCreditsPanel } from '../components/features/billing/UoaBillingCreditsPanel'
 import { UoaBillingRecurringAddonsPanel } from '../components/features/billing/UoaBillingRecurringAddonsPanel'
 import { UoaCompanyStoragePanel } from '../components/features/billing/UoaCompanyStoragePanel'
+import { UoaCompanySeatsPanel } from '../components/features/billing/UoaCompanySeatsPanel'
 import {
   UoaBillingPlanSummary,
   UoaBillingStatementPanel,
@@ -135,6 +136,7 @@ const CreditsScreen = ({ eyebrowKey, titleKey, region = false }: {
               {regionFirst && regionSection}
               {/* The prototype's order: balance, then the plan and what is
                   subscribed, then where the credits went, then the paperwork. */}
+              <UoaCompanySeatsPanel />
               <UoaBillingCreditsPanel
                 afterBalance={(
                   <>

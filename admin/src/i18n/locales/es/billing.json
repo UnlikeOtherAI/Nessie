@@ -1,4 +1,19 @@
 {
+  "seats": {
+    "title": "Plan de la empresa",
+    "loading": "Comprobando los planes disponibles…",
+    "unavailable": "Los planes no están disponibles temporalmente. Inténtalo de nuevo.",
+    "unit": "{{price}} por persona / mes",
+    "humans_one": "{{count}} persona en esta empresa",
+    "humans_other": "{{count}} personas en esta empresa",
+    "accept": "Acepto estas condiciones del plan Standard.",
+    "subscribe": "Continuar con Standard",
+    "activeFrom": "El plan entra en vigor el {{date}}.",
+    "endsAt": "El plan termina el {{date}}.",
+    "preparing": "Los planes se están preparando. Inténtalo de nuevo.",
+    "usageStarts": "Las condiciones de inferencia de pago en {{currency}} entran en vigor el {{date}}.",
+    "inferenceSeparate": "Los créditos de inferencia y los servicios de terceros se pagan por separado."
+  },
   "title": "Créditos y facturación",
   "signInRequired": "Inicia sesión para ver los créditos del equipo",
   "checkout": {

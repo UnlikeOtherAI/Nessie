@@ -1,4 +1,19 @@
 {
+  "seats": {
+    "title": "Company plan",
+    "loading": "Checking available plans…",
+    "unavailable": "Plans are temporarily unavailable. Please retry.",
+    "unit": "{{price}} per person / month",
+    "humans_one": "{{count}} person in this company",
+    "humans_other": "{{count}} people in this company",
+    "accept": "I accept these Standard plan terms.",
+    "subscribe": "Continue with Standard",
+    "activeFrom": "Plan takes effect on {{date}}.",
+    "endsAt": "Plan ends on {{date}}.",
+    "preparing": "Plans are being prepared. Please retry.",
+    "usageStarts": "Paid inference terms in {{currency}} take effect on {{date}}.",
+    "inferenceSeparate": "Inference credits and third-party services are funded separately."
+  },
   "title": "Credits & billing",
   "signInRequired": "Sign in to view team credits",
   "checkout": {

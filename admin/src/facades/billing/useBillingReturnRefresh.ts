@@ -15,7 +15,7 @@ import {
 } from './hooks'
 import { billingApiUrl, useBillingLocale } from './presentation'
 import { readBillingPurchaseId } from '../../lib/billing-return-state'
-import { companyStorageKeys, productAccessKeys } from './keys'
+import { companyStorageKeys, companySeatsKeys, productAccessKeys } from './keys'
 
 // A finite return check tolerates delayed webhooks; a URL never proves payment.
 const CHECK_DELAYS_MS = [0, 1500, 3000, 6000, 12000] as const
@@ -114,7 +114,7 @@ export const useBillingReturnRefresh = (checkoutSerial: number | null) => {
     const keys = [billingCreditsKey(scope, locale), billingRecurringAddonsKey(scope, locale),
       ...(canReadStatement ? [billingStatementKey(scope, locale)] : [])]
     const refreshFunding = async () => {
-      await Promise.all([companyStorageKeys.all, productAccessKeys.all].map(queryKey =>
+      await Promise.all([companyStorageKeys.all, companySeatsKeys.all, productAccessKeys.all].map(queryKey =>
         queryClient.refetchQueries({ queryKey, type: 'active' }, { throwOnError: true })))
       await Promise.all(keys.map((queryKey) => queryClient.refetchQueries(
         { exact: true, queryKey, type: 'all' }, { throwOnError: true },

@@ -1,4 +1,19 @@
 {
+  "seats": {
+    "title": "Forfait de l’entreprise",
+    "loading": "Vérification des forfaits disponibles…",
+    "unavailable": "Les forfaits sont temporairement indisponibles. Réessayez.",
+    "unit": "{{price}} par personne / mois",
+    "humans_one": "{{count}} personne dans cette entreprise",
+    "humans_other": "{{count}} personnes dans cette entreprise",
+    "accept": "J’accepte ces conditions du forfait Standard.",
+    "subscribe": "Continuer avec Standard",
+    "activeFrom": "Le forfait prend effet le {{date}}.",
+    "endsAt": "Le forfait se termine le {{date}}.",
+    "preparing": "Les forfaits sont en préparation. Réessayez.",
+    "usageStarts": "Les conditions d’inférence payante en {{currency}} prennent effet le {{date}}.",
+    "inferenceSeparate": "Les crédits d’inférence et les services tiers sont financés séparément."
+  },
   "title": "Crédits et facturation",
   "signInRequired": "Connectez-vous pour voir les crédits de l’équipe",
   "checkout": {

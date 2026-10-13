@@ -16,6 +16,7 @@ const threadId = conversationId(ids.cto, 0)
 const olderText = 'Saved older conversation retained for subscription restoration.'
 const recentText = 'Recent communication remains available.'
 const archivedSearchText = 'Archived search excerpt from the retained older message.'
+const exhaustedText = 'Your organisation has run out of credits. Please top up so we can continue responding.'
 const messages = [
   { id: '33333333-3333-4333-8333-000000000991', threadId, role: 'user', userId: ids.user,
     content: recentText, createdAt: '2026-10-13T11:00:00.000Z', attachmentCount: 0 },
@@ -30,7 +31,7 @@ const settleClock = async (page, read) => {
   }
   assert.ok(await read(), 'The controlled-clock UI did not settle after its HTTP response.')
 }
-const open = async (browser, { width = 1280, local = false, initial = 'full' } = {}) => {
+const open = async (browser, { width = 1280, local = false, initial = 'full', exhausted = false } = {}) => {
   const context = await browser.newContext({ locale: 'en-GB', viewport: { width, height: 900 } })
   await context.addInitScript(() => {
     localStorage.setItem('nessie.admin.token', 'synthetic-commercial-access')
@@ -66,7 +67,11 @@ const open = async (browser, { width = 1280, local = false, initial = 'full' } =
       return json({ access: 'full', channel: channels.find(channel => channel.id === ids.ctoDm) })
     }
     if (path === `/api/threads/${threadId}/messages`) {
-      return route.fulfill({ json: { data: messages, meta: { hasMore: false, nextCursor: null, prevCursor: null } } })
+      return route.fulfill({ json: { data: [...messages, ...(exhausted ? [{
+        id: '33333333-3333-4333-8333-000000000993', threadId, role: 'assistant', agentId: ids.cto,
+        content: 'credits_exhausted', metadata: { agentFailureNotice: { key: 'credits_exhausted' } },
+        createdAt: '2026-10-13T11:01:00.000Z', attachmentCount: 0,
+      }] : [])], meta: { hasMore: false, nextCursor: null, prevCursor: null } } })
     }
     if (path === `/api/channels/${ids.ctoDm}/messages/search`) return json([
       { id: messages[1].id, threadId, channelId: ids.ctoDm, channelLabel: 'CTO',
@@ -100,9 +105,12 @@ try {
   assert.match(await (await fetch(ADMIN_URL)).text(), /@vite\/client/)
   browser = await launchBrowser()
 
-  const paid = await open(browser)
+  const paid = await open(browser, { exhausted: true })
   opened.push(paid)
   await paid.page.getByText(olderText, { exact: true }).waitFor()
+  await paid.page.getByText(exhaustedText, { exact: true }).waitFor()
+  assert.equal(await paid.page.getByRole('link', { name: 'Manage subscription' }).count(), 0,
+    'paid inference exhaustion does not change history or expose manager-only payment actions')
   await paid.page.getByRole('button', { name: 'Search messages', exact: true }).click()
   await paid.page.getByPlaceholder('Search messages in this channel').fill('retained')
   await settleClock(paid.page, () => paid.page.getByText(archivedSearchText, { exact: true }).isVisible())

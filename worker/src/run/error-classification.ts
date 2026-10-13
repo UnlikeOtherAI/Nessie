@@ -22,6 +22,7 @@ export type FailoverReason =
   | 'credentials_scope'
   | 'rate_limit'
   | 'credits_exhausted'
+  | 'usage_funding_required'
   | 'root_allowance_exhausted'
   | 'root_usage_unknown'
   | 'requester_identity'
@@ -100,6 +101,10 @@ export const classifyError = (error: unknown): FailoverReason => {
 
   const message = error.message.toLowerCase()
   const providerFailure = providerFailureDetails(error)
+  if (providerFailure?.statusCode === 409
+    && providerFailure.providerCode === 'BILLING_PRODUCT_USAGE_FUNDING_NOT_ACCEPTED') {
+    return 'usage_funding_required'
+  }
   // Both spellings: a provider that says "status: 403", and this codebase's own
   // connector format, `<provider> <operation> request failed with HTTP <code>`
   // (connector-invocations.ts). The pattern only understood the first, so an
@@ -260,7 +265,8 @@ export const resolveRecovery = (
   if (reason === 'identity_authority_unavailable') {
     return { action: 'fail_run' }
   }
-  if (reason === 'billing_configuration' || reason === 'provider_connection_unavailable') {
+  if (reason === 'billing_configuration' || reason === 'provider_connection_unavailable'
+    || reason === 'usage_funding_required') {
     return { action: 'fail_run' }
   }
   // Thirty silent minutes are not a blip another attempt would ride out.

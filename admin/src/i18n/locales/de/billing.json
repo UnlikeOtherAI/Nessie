@@ -1,4 +1,19 @@
 {
+  "seats": {
+    "title": "Unternehmenstarif",
+    "loading": "Verfügbare Tarife werden geprüft…",
+    "unavailable": "Tarife sind vorübergehend nicht verfügbar. Bitte erneut versuchen.",
+    "unit": "{{price}} pro Person / Monat",
+    "humans_one": "{{count}} Person im Unternehmen",
+    "humans_other": "{{count}} Personen im Unternehmen",
+    "accept": "Ich akzeptiere diese Bedingungen für den Standard-Tarif.",
+    "subscribe": "Mit Standard fortfahren",
+    "activeFrom": "Der Tarif gilt ab {{date}}.",
+    "endsAt": "Der Tarif endet am {{date}}.",
+    "preparing": "Tarife werden vorbereitet. Bitte erneut versuchen.",
+    "usageStarts": "Die Bedingungen für bezahlte Inferenz in {{currency}} gelten ab {{date}}.",
+    "inferenceSeparate": "Inferenzguthaben und Dienste Dritter werden separat bezahlt."
+  },
   "title": "Guthaben & Abrechnung",
   "signInRequired": "Melden Sie sich an, um das Teamguthaben zu sehen",
   "checkout": {

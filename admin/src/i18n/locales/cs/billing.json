@@ -1,4 +1,20 @@
 {
+  "seats": {
+    "title": "Firemní tarif",
+    "loading": "Ověřujeme dostupné tarify…",
+    "unavailable": "Tarify jsou dočasně nedostupné. Zkuste to znovu.",
+    "unit": "{{price}} za osobu / měsíc",
+    "humans_one": "{{count}} osoba ve firmě",
+    "humans_few": "{{count}} osoby ve firmě",
+    "humans_other": "{{count}} osob ve firmě",
+    "accept": "Souhlasím s těmito podmínkami tarifu Standard.",
+    "subscribe": "Pokračovat s tarifem Standard",
+    "activeFrom": "Tarif začíná platit {{date}}.",
+    "endsAt": "Tarif končí {{date}}.",
+    "preparing": "Tarify se připravují. Zkuste to znovu.",
+    "usageStarts": "Podmínky placené inference v {{currency}} začínají platit {{date}}.",
+    "inferenceSeparate": "Kredity pro inferenci a služby třetích stran se hradí samostatně."
+  },
   "title": "Kredity a fakturace",
   "signInRequired": "Přihlaste se, abyste viděli týmové kredity",
   "checkout": {

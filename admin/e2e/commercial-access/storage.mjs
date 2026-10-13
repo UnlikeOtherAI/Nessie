@@ -6,13 +6,17 @@ import { createSidebarMenuFixtures, ids } from '../sidebar-menus/fixtures.mjs'
 
 const packageRoot = new URL('../../../packages/billing-statement-protocol/', import.meta.url)
 const credits = JSON.parse(await readFile(new URL('fixtures/billing-credits-v1.example.json', packageRoot), 'utf8'))
+credits.credit_balance = { ...credits.credit_balance, credits: '0', display: '0 credits',
+  state: 'exhausted', description: 'No available paid inference credits.',
+  usd_equivalent: { amount: '0', currency: 'USD', display: 'US$0.00' } }
 const addons = JSON.parse(await readFile(new URL('fixtures/billing-recurring-addons-v1.example.json', packageRoot), 'utf8')).recurring_addons
 const statement = JSON.parse(await readFile(new URL('fixtures/billing-statement-v2.example.json', packageRoot), 'utf8'))
 const consent = 'I authorize automatic purchases of whole 1 TB storage blocks at the displayed monthly unit price, including immediate prorated expansions. This authorization is separate from inference credit top-ups.'
+const seatConsent = 'Standard charges €2.99 per human each month, with automatic prorated seats. Inference uses separate prepaid USD credits with a 30% markup, effective next month. Storage and third-party services are separate.'
 const subject = { product: 'nessie', organisation_id: ids.org, team_id: ids.team, user_id: ids.user }
 
 const open = async (browser, width) => {
-  const context = await browser.newContext({ locale: 'en-GB', viewport: { width, height: 900 } })
+  const context = await browser.newContext({ locale: 'en-GB', timezoneId: 'Europe/London', viewport: { width, height: 900 } })
   await context.addInitScript(() => {
     localStorage.setItem('nessie.admin.token', 'synthetic-company-storage')
     localStorage.setItem('nessie.language', 'en-GB')
@@ -30,7 +34,7 @@ const open = async (browser, width) => {
   const page = await context.newPage()
   await page.clock.install({ time: new Date('2026-10-13T12:00:00.000Z') })
   const state = { kind: 'setup', manager: true, creditsFailure: width === 390,
-    setupRequests: [], recoveryRequests: [], hold: false, release: null }
+    setupRequests: [], recoveryRequests: [], seatRequests: [], seatPaid: false, hold: false, release: null }
   const baseline = createSidebarMenuFixtures()
   const errors = []
   const consoleErrors = []
@@ -49,10 +53,34 @@ const open = async (browser, width) => {
       suggested_region: null, suggested_currency: null, suggested_from: null, can_set: false })
     if (path === '/api/product-access') {
       const now = await page.evaluate(() => Date.now())
-      return json({ availability: 'available', validUntil: new Date(now + 60_000).toISOString(), historyWindowDays: null,
+      return json({ availability: 'available', validUntil: new Date(now + 60_000).toISOString(),
+        historyWindowDays: state.seatPaid ? null : 14,
         membership: 'admitted', uploads: 'allowed', canReadCommercialNotices: state.manager,
         storageCapacityBytes: '100000000', storageUsedBytes: '99999999', storageExpansionSetupRequired: true,
         databaseMeasuredAt: '2026-10-13T00:00:00.000Z' })
+    }
+    if (path === '/api/billing/seats') {
+      const now = await page.evaluate(() => Date.now())
+      if (!state.manager) return json({ schema_version: 1, product: 'nessie', organisation_id: ids.org,
+        subject: { team_id: ids.team, user_id: ids.user }, can_manage: false })
+      return json({ schema_version: 1, product: 'nessie', organisation_id: ids.org,
+        subject: { team_id: ids.team, user_id: ids.user }, can_manage: true,
+        state: state.seatPaid ? 'agreement_exists' : 'available', current_human_count: 3,
+        agreements: state.seatPaid ? [{ id: 'agreement', policy: 'automatic', capacity: null,
+          unit_amount_minor: '299', currency: 'EUR', effective_at: '2026-10-13T12:00:00.000Z', ends_at: null }] : [],
+        usage: { currency: 'USD', payment_mode: 'prepaid', terms_collectible: false,
+          effective_at: null, pending_effective_at: state.seatPaid ? '2026-11-01T00:00:00.000Z' : null },
+        offers: state.seatPaid ? [] : [{ id: 'standard', name: 'Standard', unit_amount_minor: '299', currency: 'EUR',
+          cadence: 'month', charge_basis: 'per_human', policy: 'automatic', timing: 'prorated', usage_currency: 'USD',
+          usage_payment_mode: 'prepaid', usage_markup_bps: 3000, terms_version: 'company-standard-seat-v1',
+          consent_text: seatConsent, action: { method: 'POST', path: '/billing/v1/seats/checkout',
+            body: { ...subject, offer_id: 'standard', terms_version: 'company-standard-seat-v1', accepted: true } } }],
+        observed_at: new Date(now).toISOString(), valid_until: new Date(now + 60_000).toISOString() })
+    }
+    if (path === '/api/billing/seats/checkout') {
+      state.seatRequests.push(route.request().postDataJSON())
+      return json({ schema_version: 1, product: 'nessie', organisation_id: ids.org, checkout_id: 'seat-checkout',
+        state: 'open', url: 'https://checkout.stripe.com/c/pay/synthetic-standard', expires_at: '2026-10-14T12:00:00.000Z' })
     }
     if (path === '/api/billing/storage') {
       if (state.hold) await new Promise(done => { state.release = done })
@@ -101,6 +129,25 @@ export const verifyStorageJourney = async (browser, output) => {
     const fixture = await open(browser, width)
     const { page, state } = fixture
     try {
+      const seats = page.getByTestId('uoa-company-seats')
+      if (width === 1280) await page.getByRole('button', { name: 'Buy credits', exact: true }).waitFor()
+      await seats.getByText(seatConsent, { exact: true }).waitFor()
+      await seats.getByText('Standard · €2.99 per person / month', { exact: true }).waitFor()
+      const subscribe = seats.getByRole('button', { name: 'Continue with Standard', exact: true })
+      assert.equal(await subscribe.isDisabled(), true)
+      assert.equal(state.seatRequests.length, 0)
+      await seats.getByRole('checkbox').check()
+      await page.screenshot({ path: resolve(output, `standard-consent-${width}.png`), fullPage: true })
+      await subscribe.click()
+      await page.waitForFunction(() => window.__storageOpened.length === 1)
+      assert.deepEqual(state.seatRequests, [{ offerId: 'standard', termsVersion: 'company-standard-seat-v1', accepted: true }])
+      assert.equal(state.seatPaid, false, 'a hosted checkout URL is not confirmed payment')
+      await seats.getByText(seatConsent, { exact: true }).waitFor()
+      state.seatPaid = true
+      await seats.getByRole('button', { name: 'Refresh', exact: true }).click()
+      await seats.getByText('Plan takes effect on 13 Oct 2026, BST.', { exact: true }).waitFor()
+      await seats.getByText('Paid inference terms in USD take effect on 1 Nov 2026, GMT.', { exact: true }).waitFor()
+      await page.screenshot({ path: resolve(output, `standard-confirmed-${width}.png`), fullPage: true })
       const panel = page.getByTestId('uoa-company-storage')
       await panel.getByText(consent, { exact: true }).waitFor()
       await panel.getByText('€9.99 per TB / month', { exact: true }).waitFor()
@@ -110,7 +157,7 @@ export const verifyStorageJourney = async (browser, output) => {
       await panel.getByRole('checkbox').check()
       await page.screenshot({ path: resolve(output, `storage-consent-${width}.png`), fullPage: true })
       await setup.click()
-      await page.waitForFunction(() => window.__storageOpened.length === 1)
+      await page.waitForFunction(() => window.__storageOpened.length === 2)
       assert.deepEqual(state.setupRequests, [{ catalogId: 'synthetic-catalog', consentVersion: 'company-storage-auto-expansion-v1', accepted: true }])
       await panel.getByText('Storage payment is ready. Whole TB blocks are purchased automatically when needed.', { exact: true }).waitFor()
       state.kind = 'recovery'
@@ -124,12 +171,13 @@ export const verifyStorageJourney = async (browser, output) => {
       await recovered
       assert.deepEqual(state.recoveryRequests, [{ expansionId: 'expansion' }])
       await panel.getByRole('button', { name: 'Continue invoice payment', exact: true }).first().click()
-      await page.waitForFunction(() => window.__storageOpened.length === 2)
+      await page.waitForFunction(() => window.__storageOpened.length === 3)
       assert.ok(await panel.getByText('Current invoice: €6.49', { exact: true }).isVisible(),
         'opening payment or accepting a pending retry never fabricates restored access')
       state.manager = false
       await page.clock.runFor(60_001)
       await page.getByTestId('uoa-company-storage').waitFor({ state: 'hidden' })
+      await page.getByTestId('uoa-company-seats').waitFor({ state: 'hidden' })
       assert.deepEqual(fixture.errors, [])
     } catch (error) {
       await page.screenshot({ path: resolve(output, `storage-failure-${width}.png`), fullPage: true })
@@ -140,5 +188,5 @@ export const verifyStorageJourney = async (browser, output) => {
       await fixture.context.close()
     }
   }
-  console.log('Company storage: explicit separate consent, source price, both invoices, exact terminal retry and manager privacy passed on desktop and phone.')
+  console.log('Company seats and storage: exact consent, source price, confirmed seat reread, both invoices, terminal retry and manager privacy passed on desktop and phone.')
 }

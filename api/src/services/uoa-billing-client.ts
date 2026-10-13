@@ -244,7 +244,8 @@ const billingUrl = (settings: BillingSettings, path: string): URL => {
 }
 
 const ORGANISATION_LIFECYCLE_PATHS: readonly string[] = ['/billing/v1/organisation-billing', BILLING_ORG_REGION_PATH,
-  '/billing/v1/storage', '/billing/v1/storage/mandate', '/billing/v1/storage/recover']
+  '/billing/v1/storage', '/billing/v1/storage/mandate', '/billing/v1/storage/recover',
+  '/billing/v1/seats', '/billing/v1/seats/checkout']
 /** The organisation-billing read and the region set negotiate the region protocol (1.1.0 adds `suggested_from`). */
 const REGION_PROTOCOL_PATHS: ReadonlySet<string> = new Set(['/billing/v1/organisation-billing', BILLING_ORG_REGION_PATH])
 /**
@@ -337,9 +338,10 @@ const requestBilling = async (
     )
   }
   if (!response.ok) throw await uoaBillingRefusal(response, path)
-  if (path === '/billing/v1/storage' || path.startsWith('/billing/v1/storage/')) {
+  if (path === '/billing/v1/storage' || path.startsWith('/billing/v1/storage/')
+    || path === '/billing/v1/seats' || path.startsWith('/billing/v1/seats/')) {
     const directives = response.headers.get('cache-control')?.toLowerCase().split(',').map(value => value.trim()) ?? []
-    if (!directives.includes('no-store')) invalidUoaBillingResponse('a cacheable storage response')
+    if (!directives.includes('no-store')) invalidUoaBillingResponse('a cacheable company billing response')
   }
   return response
 }

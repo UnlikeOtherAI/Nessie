@@ -1154,6 +1154,7 @@
     "retry": "Zkusit znovu"
   },
   "agentFailure": {
+    "usage_funding_required": "Placené odpovědi AI zatím nejsou pro vaši organizaci povolené. Požádejte správce organizace o kontrolu tarifu a podmínek inference v Kreditech a fakturaci.",
     "credentials_missing": "Pro poskytovatele modelu není nastavený klíč API. Požádejte vlastníka nebo správce týmu, aby přidal přihlašovací údaje poskytovatele, a zkuste to znovu.",
     "credentials_scope": "Přihlašovací údaje týmové služby AI neumožňují používat nastavený model. Požádejte vlastníka nebo správce týmu, aby upravil povolené modely, a zkuste to znovu.",
     "auth_permanent": "Poskytovatel modelu odmítl svůj klíč API. Požádejte vlastníka nebo správce týmu, aby aktualizoval přihlašovací údaje poskytovatele, a zkuste to znovu.",

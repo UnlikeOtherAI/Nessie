@@ -152,12 +152,23 @@ test('a typed Ledger 402 is exhausted credits, never a generic billing error', (
   assert.equal(classifyError(error), 'credits_exhausted')
   assert.equal(
     userMessageForFailureReason(classifyError(error)),
-    'Your team has no AI credits remaining. Ask a billing manager to add credits or update billing in Credits and billing (/admin/billing), then try again.',
+    'Your organisation has run out of credits. Please top up so we can continue responding.',
   )
   assert.deepEqual(
     resolveRecovery(classifyError(error), 0, { remaining: 0, total: 6 }),
     { action: 'fail_run' },
   )
+})
+
+test('UOA funding activation is distinct from exhaustion and cannot be repaired by model retries', () => {
+  const error = new ProviderInvocationError('synthetic funding activation hold', {
+    finishReason: 'error', invocationId: 'funding-hold', latencyMs: 1, model: 'ledger-model',
+    operationType: 'chat', provider: 'openai-compatible', requestId: 'funding-hold', usage: {},
+  }, undefined, { statusCode: 409, providerCode: 'BILLING_PRODUCT_USAGE_FUNDING_NOT_ACCEPTED' })
+  assert.equal(classifyError(error), 'usage_funding_required')
+  assert.deepEqual(resolveRecovery(classifyError(error), 0, { remaining: 6, total: 6 }), { action: 'fail_run' })
+  assert.match(userMessageForFailureReason(classifyError(error)), /not yet enabled/)
+  assert.doesNotMatch(userMessageForFailureReason(classifyError(error)), /run out|payment failed/)
 })
 
 test('a direct provider 402 remains a provider billing error', () => {

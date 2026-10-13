@@ -1152,6 +1152,7 @@
     "retry": "Réessayer"
   },
   "agentFailure": {
+    "usage_funding_required": "Les réponses IA payantes ne sont pas encore activées pour votre organisation. Demandez à un administrateur de vérifier le forfait et les conditions d’inférence dans Crédits et facturation.",
     "credentials_missing": "Aucune clé API n’est configurée pour le fournisseur du modèle. Demandez à un propriétaire ou à un administrateur de l’équipe d’ajouter les identifiants du fournisseur, puis réessayez.",
     "credentials_scope": "Les identifiants du service d’IA de l’équipe n’autorisent pas l’utilisation du modèle configuré. Demandez à un propriétaire ou à un administrateur de l’équipe de modifier les modèles autorisés, puis réessayez.",
     "auth_permanent": "Le fournisseur du modèle a refusé sa clé API. Demandez à un propriétaire ou à un administrateur de l’équipe de mettre à jour les identifiants du fournisseur, puis réessayez.",

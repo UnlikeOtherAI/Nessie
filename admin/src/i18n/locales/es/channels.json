@@ -1152,6 +1152,7 @@
     "retry": "Reintentar"
   },
   "agentFailure": {
+    "usage_funding_required": "Las respuestas de IA de pago aún no están activadas para tu organización. Pide a un administrador que revise el plan y las condiciones de inferencia en Créditos y facturación.",
     "credentials_missing": "No hay ninguna clave API configurada para el proveedor del modelo. Pide a un propietario o administrador del equipo que añada las credenciales del proveedor e inténtalo de nuevo.",
     "credentials_scope": "Las credenciales del servicio de IA del equipo no permiten usar el modelo configurado. Pide a un propietario o administrador del equipo que actualice los modelos permitidos e inténtalo de nuevo.",
     "auth_permanent": "El proveedor del modelo ha rechazado su clave API. Pide a un propietario o administrador del equipo que actualice las credenciales del proveedor e inténtalo de nuevo.",

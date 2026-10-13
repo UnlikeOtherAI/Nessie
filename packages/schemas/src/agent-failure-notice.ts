@@ -29,6 +29,7 @@ export const AgentFailureNoticeKeySchema = z.enum([
   'image_rejected',
   'timeout',
   'credits_exhausted',
+  'usage_funding_required',
   'root_allowance_exhausted',
   'root_input_allowance',
   'local_inference',

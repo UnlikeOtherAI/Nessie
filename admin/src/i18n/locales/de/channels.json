@@ -1152,6 +1152,7 @@
     "retry": "Erneut versuchen"
   },
   "agentFailure": {
+    "usage_funding_required": "Bezahlte KI-Antworten sind für Ihre Organisation noch nicht aktiviert. Bitten Sie einen Organisationsadministrator, den Tarif und die Inferenzbedingungen unter Guthaben und Abrechnung zu prüfen.",
     "credentials_missing": "Für den Modellanbieter ist kein API-Schlüssel eingerichtet. Bitten Sie einen Teameigentümer oder Administrator, die Zugangsdaten des Anbieters hinzuzufügen, und versuchen Sie es erneut.",
     "credentials_scope": "Die Zugangsdaten des KI-Dienstes Ihres Teams berechtigen nicht zur Nutzung des eingestellten Modells. Bitten Sie einen Teameigentümer oder Administrator, die zugelassenen Modelle anzupassen, und versuchen Sie es erneut.",
     "auth_permanent": "Der Modellanbieter hat seinen API-Schlüssel abgelehnt. Bitten Sie einen Teameigentümer oder Administrator, die Zugangsdaten des Anbieters zu aktualisieren, und versuchen Sie es erneut.",

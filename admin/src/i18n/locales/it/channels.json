@@ -1152,6 +1152,7 @@
     "retry": "Riprova"
   },
   "agentFailure": {
+    "usage_funding_required": "Le risposte IA a pagamento non sono ancora abilitate per la tua organizzazione. Chiedi a un amministratore di verificare il piano e le condizioni di inferenza in Crediti e fatturazione.",
     "credentials_missing": "Non è stata configurata una chiave API per il fornitore del modello. Chiedi a un proprietario o amministratore del team di aggiungere le credenziali del fornitore, poi riprova.",
     "credentials_scope": "Le credenziali del servizio di IA del team non consentono di usare il modello configurato. Chiedi a un proprietario o amministratore del team di aggiornare i modelli consentiti, poi riprova.",
     "auth_permanent": "Il fornitore del modello ha rifiutato la propria chiave API. Chiedi a un proprietario o amministratore del team di aggiornare le credenziali del fornitore, poi riprova.",

@@ -19,6 +19,11 @@ export const companyStorageKeys = {
   scope: (scope: string, locale: string) => [...companyStorageKeys.all, scope, locale] as const,
 }
 
+export const companySeatsKeys = {
+  all: ['uoa-company-seats'] as const,
+  scope: (scope: string, locale: string) => [...companySeatsKeys.all, scope, locale] as const,
+}
+
 export const billingKeys = {
   capability: ['uoa-billing-capability'] as const,
   credits: ['uoa-billing-credits'] as const,

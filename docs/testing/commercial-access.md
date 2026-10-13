@@ -252,6 +252,35 @@ These additions await a new focused run. Legitimately shared content is not
 retroactively tracked by these changes; they check the original source before
 a new read or grant, under the existing disclosure rules.
 
+At `12ec99f3e`, the affected typecheck passed all 40 tasks. The focused API
+run passed 37 of 38 cases with zero skips: its first pagination fixture failed
+to connect to the newly opened tunnel; subsequent database fixtures passed.
+The command stopped before browser verification. The rerun now uses an actual
+`SELECT 1` readiness check rather than treating a listening tunnel as a ready
+database. This failure is retained separately from the rerun evidence.
+
+## Standard plan doorway and inference funding
+
+The company plan lives on `/admin/billing`, reached from the shared history and
+seat waiting notices. It renders UOA's published Standard price, unique human
+count and verbatim consent. A checked acceptance relays only the freshly
+revalidated immutable offer action. Checkout opening never assigns product
+access: return/focus refreshes the bounded receipt and the published agreement.
+The usage terms' pending activation date is presented separately from seat
+access. Members receive no financial offers; expired or demoted manager
+projections disappear with the same shared timer as company storage.
+
+The scoped protocol package is pinned to UOA's committed public 5.11.0 source.
+Read scope/expiry and checkout host/action tests join the commercial API task.
+The browser journey adds Standard consent and verified agreement reread on both
+screen sizes, alongside zero available inference credits and storage recovery
+when optional credit reads fail. UOA's typed funding-not-accepted 409 stops that
+paid invocation with a setup notice. It is distinct from actual Ledger credit
+exhaustion and never changes company standing; independently funded/local
+provider paths retain their existing authority. The existing typed 402 failure,
+direct-provider refusal and local metering tests join this focused gate.
+These new seat and funding checks are pending execution at this checkpoint.
+
 Run focused server checks through Turbo, with `DATABASE_URL` exported:
 
 ```sh

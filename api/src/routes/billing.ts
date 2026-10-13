@@ -38,6 +38,7 @@ import { registerBillingCycleRoutes } from './billing-cycles.js'
 import { registerBillingInvoiceRoutes } from './billing-invoices.js'
 import { registerBillingRegionRoutes } from './billing-region.js'
 import { registerBillingStorageRoutes } from './billing-storage.js'
+import { registerBillingSeatRoutes } from './billing-seats.js'
 
 const EmptyBodySchema = z.object({}).strict()
 const FixedSeatCheckoutBodySchema = z.object({
@@ -76,6 +77,7 @@ export const registerBillingRoutes = (
   registerBillingCycleRoutes(app, deps)
   registerBillingRegionRoutes(app, deps)
   registerBillingStorageRoutes(app, deps)
+  registerBillingSeatRoutes(app, deps)
   const { prisma, requireActorContext } = deps
   app.get('/api/billing/capability', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
