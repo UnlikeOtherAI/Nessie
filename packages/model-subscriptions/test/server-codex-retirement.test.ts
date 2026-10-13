@@ -62,6 +62,7 @@ test('cleanup failure stays durable and blocks admission; retry deletes without 
   fail = false
   assert.deepEqual(await reconcileRetiredServerCodex(deps), { deleted: 1 })
   assert.deepEqual(await reconcileRetiredServerCodex(deps), { deleted: 0 })
+  assert.deepEqual(await reconcileRetiredServerCodex({ ...deps, secretStore: null }), { deleted: 0 })
   row.status = 'active'
   await assert.rejects(reconcileRetiredServerCodex(deps), /retirement is incomplete/)
 })
