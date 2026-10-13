@@ -47,6 +47,7 @@ try {
         if (kind === 'memory') {
           assert.equal(await page.getByText('Learned memory 1', { exact: true }).count(), 1, 'saved page is independent of learned page')
           await page.getByRole('tab', { name: 'Shared with the team', exact: true }).click()
+          await page.waitForFunction(() => document.querySelectorAll('button[aria-label="Next page"]').length === 1)
           await page.getByRole('button', { name: 'Next page', exact: true }).first().waitFor()
         }
         await assertNoSidewaysScroll(page, `${kind} ${name}`)

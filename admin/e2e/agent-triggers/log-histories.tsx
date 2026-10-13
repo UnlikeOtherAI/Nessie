@@ -36,7 +36,8 @@ export const logHistoryPage = (url: URL, deliveries: unknown[]) => {
   if (url.pathname === `/api/dashboards/${dashboardId}/versions`) return slice(versions)
   if (url.pathname === `/api/agents/${agentId}/memories`) {
     const store = url.searchParams.get('store')
-    const page = slice(records.map((row, index) => ({ ...row, scope: url.searchParams.get('scope'),
+    const scope = url.searchParams.get('scope')
+    const page = slice(store === 'local' && scope === 'shared' ? [] : records.map((row, index) => ({ ...row, scope,
       text: `${store === 'local' ? 'Saved preference' : 'Learned memory'} ${index + 1}` })))
     return { data: { card: null, nextOffset: page.meta.hasMore ? start + limit : null,
       records: page.data, retrieval: 'list', scope: url.searchParams.get('scope') },
