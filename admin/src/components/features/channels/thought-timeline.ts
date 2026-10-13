@@ -14,14 +14,17 @@ export type LocalSteer = { content: string; createdAt: string; id: string; refus
  */
 export type SteerOutcome = 'waiting' | RunSteeringDropReason | 'not_steerable'
 
-type UnreadSteer = { content: string; createdAt: string; id: string; outcome: SteerOutcome }
+type UnreadSteer = {
+  content: string; createdAt: string; id: string; outcome: SteerOutcome; sentToChatAt: string | null
+}
 
 export type ThoughtTimelineItem =
   | { block: ThinkingBlock; kind: 'thought'; key: string }
   // A message the run read, where it read it: a chat message (`messageId`) or
   // a thought steer. `content` is null until the full log has been read.
-  | { authorUserId: string | null; content: string | null; key: string; kind: 'read'; messageId: string | null }
-  | { content: string; id: string; key: string; kind: 'steer'; outcome: SteerOutcome }
+  | { authorAgentId: string | null; authorUserId: string | null; content: string | null; key: string
+      kind: 'read'; messageId: string | null }
+  | { content: string; id: string; key: string; kind: 'steer'; outcome: SteerOutcome; sentToChatAt: string | null }
 
 /**
  * The blocks in order, each `message` block as the person's row it stands for
@@ -42,6 +45,7 @@ export const toThoughtTimeline = (input: {
     const entry = block.chunkId ? read.get(block.chunkId) : undefined
     return {
       authorUserId: entry?.authorUserId ?? null,
+      authorAgentId: entry?.authorAgentId ?? null,
       content: entry?.content ?? null,
       key: block.key,
       kind: 'read',
@@ -55,18 +59,21 @@ export const toThoughtTimeline = (input: {
       createdAt: steer.createdAt,
       id: steer.id,
       outcome: steer.state === 'waiting' ? 'waiting' : steer.dropReason ?? 'finished',
+      sentToChatAt: steer.sentToChatAt ?? null,
     }]),
     ...input.local.flatMap((steer): UnreadSteer[] => listed.has(steer.id) ? [] : [{
       content: steer.content,
       createdAt: steer.createdAt,
       id: steer.id,
       outcome: steer.refused ? 'not_steerable' : 'waiting',
+      sentToChatAt: null,
     }]),
   ].sort((left, right) => left.createdAt.localeCompare(right.createdAt))
   return [
     ...timeline,
     ...unread.map((steer): ThoughtTimelineItem => ({
       content: steer.content, id: steer.id, key: `steer-${steer.id}`, kind: 'steer', outcome: steer.outcome,
+      sentToChatAt: steer.sentToChatAt,
     })),
   ]
 }

@@ -96,7 +96,7 @@ const harness = (store: ReturnType<typeof conversation>, input: {
     agentId: ACTING_AGENT_ID,
     consumedSources: context.consumedSources,
     organizationId: 'o',
-    principalUserId: null,
+    runId: context.run.id,
     threadId: 't',
     viewer: { kind: 'autonomous' },
   }
@@ -159,7 +159,8 @@ test('a reply in another thread is in the next inference, labelled, after the tu
     // Bob answers four messages up, in the thread under the other question;
     // the run's own card lands too, and a post nobody here may read.
     store.rows.push(windowTurn({ at: 5, content: BOB, id: BOB_REPLY, rootMessageId: ROOT_B }))
-    store.rows.push(windowTurn({ agentId: ACTING_AGENT_ID, at: 6, content: 'Pracuju na tom…', id: OWN_POST }))
+    store.rows.push(windowTurn({ agentId: ACTING_AGENT_ID, at: 6, content: 'Pracuju na tom…', id: OWN_POST,
+      metadata: { postedByRunId: h.context.run.id } }))
     store.rows.push(windowTurn({
       at: 7, basisScopes: [{ scopeId: 'payroll', scopeType: 'channel' }], content: 'Mzdy za Q3.', id: SECRET,
     }))
@@ -204,6 +205,22 @@ test('a resumed run reads nothing its checkpoint already holds', async () => {
   assert.deepEqual(h.chunks, [])
   assert.deepEqual(h.written, [], 'nothing arrived, so nothing was claimed or framed')
   assert.ok(store.reads.length >= 2, 'yet every iteration top looked')
+})
+
+test('only this run\'s stamped posts are excluded, including a post as its delegating user', async () => {
+  const store = conversation([])
+  const h = harness(store, { watermark: null })
+  store.rows.push(
+    windowTurn({ at: 1, content: 'moje zprava jako clovek', id: OWN_POST,
+      metadata: { postedByRunId: h.context.run.id } }),
+    windowTurn({ agentId: ACTING_AGENT_ID, at: 2, content: 'another run in the same slot', id: ROOT_A,
+      metadata: { postedByRunId: 'another-run' } }),
+    windowTurn({ agentId: ACTING_AGENT_ID, at: 3, content: 'unstamped post by the same agent', id: ROOT_B }),
+  )
+  const seen = await loop(h.arrivals, () => undefined, 2)
+  assert.ok(seen.every((request) => !request.some((turn) => turn.content?.includes('moje zprava jako clovek'))))
+  assert.deepEqual(h.chunks.map((chunk) => chunk.messageId), [ROOT_A, ROOT_B])
+  assert.ok(h.arrivals.watermark()?.read.some((entry) => entry.id === OWN_POST), 'even excluded posts move the mark')
 })
 
 test('a thought steer and a context message come in one arrival order under the update\'s framing', async () => {
