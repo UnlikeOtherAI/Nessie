@@ -686,6 +686,7 @@ The Mail composer keeps finished uploads through reload. Existing Gmail drafts
 persist only uploaded file references and opaque file-selection fingerprints;
 provider message content stays live. File controls lock while sending or waiting
 for an unresolved send action, so the visible selection matches the send attempt.
+Undo restores the provider's file selection without duplicating uploaded references.
 
 Mail compose/reply for Gmail and SMTP/IMAP uses the shared upload picker;
 finished uploads survive draft reloads, and Send waits for successful uploads.

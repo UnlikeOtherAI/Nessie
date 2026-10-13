@@ -16,4 +16,5 @@ Run the existing headless `@nessie/admin test:e2e:connected-mail` journey for th
 Mail picker on desktop and phone, upload completion, removal, draft reload,
 pending-send locks and attachment IDs on Gmail and SMTP requests. Existing Gmail
 drafts also retain uploaded files and provider-file removal across reload without
-copying provider message content into local storage. Its provider requests are intercepted.
+copying provider message content into local storage. Undo must restore each file
+once and respect its removal on the next send. Its provider requests are intercepted.
