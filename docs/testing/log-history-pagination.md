@@ -7,6 +7,8 @@ through `GET /api/triggers/:id/history` with the shared pagination contract:
 Ordering uses creation time and id so tied timestamps do not lose deliveries.
 The trigger reader gate runs before both the count and bounded delivery query;
 private Personal Assistant schedules remain their author's in their selected team.
+Ticket-trigger authors also need current board entitlement inside the selected
+team; entitlement to a second team's board never permits reading its deliveries.
 The agent panel remains a deliberately bounded three-delivery activity preview.
 
 Dashboard History, opened from a dashboard's header action, pages its versions

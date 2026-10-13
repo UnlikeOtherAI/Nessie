@@ -82,8 +82,11 @@ const TICKET_TRIGGER = '60000000-0000-4000-8000-000000000021'
 const T0 = '2026-09-23T09:00:00.000Z'
 
 try {
-  window.localStorage.clear()
-  window.sessionStorage.clear()
+  // Fresh browser contexts isolate these journeys; preserve display choices across reloads.
+  if (!scenario.startsWith('log-') && params.get('history') !== 'long') {
+    window.localStorage.clear()
+    window.sessionStorage.clear()
+  }
 } catch {
   // A draft left by a previous run would change what the dialog shows.
 }
