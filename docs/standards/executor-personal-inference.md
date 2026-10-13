@@ -186,11 +186,18 @@ unused; this releases liability rather than estimating tokens. Invalid envelopes
 termination timestamp alone never releases unknown token liability.
 
 Optional deployment consumers have separate omission boundaries. Conversation
-titles check both the selected private model and captured personal runs before
-reading title input. One-on-one judgement checks captured source and the owner's
+titles capture source omission inside the send transaction, using the stable
+sender reference independently of an optional UOA billing session. Custom agent
+and existing private builtin grant row locks fence that capture against Save.
+Missing sender or builtin grant defers optional title work; legacy jobs without
+captured source also omit it. A later model selection cannot remove captured
+omission. Eligible jobs still check the current private model and captured
+personal runs before reading title input. One-on-one judgement checks captured source and the owner's
 private model before loading a private window; structural reply/card routing
 continues. Completion memory extraction is omitted for personal runs, and queued
-consolidation/extraction recheck the original source run before reading transcript
+consolidation/extraction first check the actual thread for any captured personal
+source, including when their current run is deployment funded, then recheck the
+original source run before reading transcript
 or invoking deployment judge, utility, capture or embeddings clients. Extraction
 receives that original run ID separately from its synthetic accounting origin.
 Missing original source refuses optional extraction. Requested essential memory,
