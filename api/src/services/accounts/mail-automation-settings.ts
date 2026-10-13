@@ -85,6 +85,6 @@ export const mailAutomationSettings = async (
         resourceType: `${target.kind}_connection`, resourceId: target.id, outcome: 'success',
         requestId: actor.actionContext.requestId, metadata: { folderCount: Object.keys(write.folderActions).length } })
     }
-    return { ...settings, folders, agents, canManage }
+    return { defaultAction: settings.defaultAction, folderActions: settings.folderActions, folders, agents, canManage }
   })
 }

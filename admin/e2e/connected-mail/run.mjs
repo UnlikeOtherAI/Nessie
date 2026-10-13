@@ -12,7 +12,7 @@ import { chromium } from 'playwright-core'
 
 import { mailBackJourneys } from './navigation-back.mjs'
 import { createMailFixtures } from './fixtures.mjs'
-import { agentCardMailDraft, agentCardMailCancel, agentCardMailSend, chatDoorway, gmailPreviewDirectSend, gmailPreviewRevocation, narrowComposeDoorway } from './chat-draft-review.mjs'
+import { agentCardMailDraft, agentCardMailCancel, clientsEmailApproval, agentCardMailSend, chatDoorway, gmailPreviewDirectSend, gmailPreviewRevocation, narrowComposeDoorway } from './chat-draft-review.mjs'
 import { adminUrl, startAdmin, warmAdmin } from './servers.mjs'
 
 const here = dirname(fileURLToPath(import.meta.url))
@@ -450,6 +450,7 @@ const main = async () => {
     })
     await gmailPreviewRevocation({ adminUrl, assert, browser, expectNoErrors, fixture, newPage, shot })
     await agentCardMailDraft({ adminUrl, assert, browser, expectNoErrors, fixture, newPage, shot })
+    await clientsEmailApproval({ adminUrl, assert, browser, expectNoErrors, fixture: createMailFixtures(), newPage, shot })
     await agentCardMailCancel({ adminUrl, assert, browser, expectNoErrors, fixture: createMailFixtures(), newPage, shot })
   await agentCardMailSend({ adminUrl, assert, browser, expectNoErrors, fixture: createMailFixtures(), newPage, shot })
     await phoneDoorway({ browser, fixture })

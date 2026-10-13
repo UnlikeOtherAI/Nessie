@@ -92,6 +92,7 @@ export const useResolveApproval = () => {
       void queryClient.invalidateQueries({ queryKey: approvalKeys.all })
       queryClient.removeQueries({ queryKey: approvalKeys.mailSendDraft('mailbox_send', input.id) })
       queryClient.removeQueries({ queryKey: approvalKeys.mailSendDraft('gmail_draft_send', input.id) })
+      queryClient.removeQueries({ queryKey: approvalKeys.mailSendDraft('clients_reply', input.id) })
     },
   })
 }
