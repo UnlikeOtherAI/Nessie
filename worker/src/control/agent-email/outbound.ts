@@ -1,3 +1,4 @@
+import { assertExternalReplyDelivery } from './external-reply.js'
 import { assertQueuedEmailReceiptAdmission } from './send-admission.js'
 import { randomUUID } from 'node:crypto'
 import { Prisma, type PrismaClient } from '@prisma/client'
@@ -45,6 +46,7 @@ export type QueueOutboundInput = {
   subject?: string | null
   text: string
   runId?: string | null
+  sendContext?: Prisma.InputJsonValue
   approvalId?: string | null
   /** Platform admission hook; consumes an exact approval and source fence in the send transaction. */
   prepare?: (tx: Prisma.TransactionClient) => Promise<void>
@@ -151,6 +153,7 @@ export const queueOutboundEmail = async (
     const created = await tx.emailMessage.create({
       data: {
         approvalId: input.approvalId ?? null,
+        sendContext: input.sendContext ?? Prisma.DbNull,
         bccAddresses: input.bcc ?? [],
         ccAddresses: input.cc ?? [],
         conversationId,
@@ -282,6 +285,7 @@ export const dispatchQueuedEmail = async (
       id: true,
       mailboxId: true,
       approvalId: true,
+      sendContext: true,
       bccAddresses: true,
       ccAddresses: true,
       conversationId: true,
@@ -334,6 +338,7 @@ export const dispatchQueuedEmail = async (
     await assertMailboxExecutionAuthority(deps.prisma, message.mailbox)
     await assertQueuedEmailReceiptAdmission(deps.prisma, message)
     await assertRecipientsSendable(deps.prisma, [...to, ...cc, ...bcc])
+    await assertExternalReplyDelivery(deps.prisma, message)
     submitted = true
     const { sesMessageId } = await deps.transport.sendRaw({
       destinations: [...to, ...cc, ...bcc],
