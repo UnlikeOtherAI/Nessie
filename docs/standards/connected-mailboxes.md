@@ -325,6 +325,15 @@ the named monitor's unresolved authorization failure.
   mailbox-wide `SEARCH`; when it has not filled the requested result limit by
   then, the tool says that older matches may exist. Connection verification
   reads the selected mailbox's scalar `EXISTS` status instead of a UID list.
+  The conversation reader discovers related messages through those same bounded
+  UID windows and header PEEKs, comparing exact Message-ID, In-Reply-To and
+  References relationships. It does not rely on a provider's header-search index
+  or optional THREAD grouping: either can omit live replies that the list shows.
+  Discovery inspects at most 2,000 headers in batches of twenty and retains at
+  most 500 candidate UIDs; signed seed/root validation still authorizes the
+  bounded body selection. A capped scan or unavailable text is disclosed as an
+  incomplete conversation. Discovery never marks mail read; only rendered
+  message IDs may enter the separate human mark-read action.
 - **Account lifecycle is available from the Personal Assistant without making
   chat a credential surface.** `email_account_list` returns the exact kind and
   id for every Google/Microsoft account the person owns and every SMTP/IMAP
