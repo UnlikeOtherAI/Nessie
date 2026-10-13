@@ -273,3 +273,20 @@ settlement consumers must preserve those distinctions.
 Continuation receipts compare the original admission authority after projecting
 only its `runId` to the stored physical attempt's run. Principal, agent, origin,
 root and sole-reader pins remain exact; a later run cannot adopt another origin.
+## Source claim and policy fencing
+
+Source publication and every execution claim serialize on the same locked Run
+row. Initial personal publication requires `pending`, no executor token and no
+opposite source; a repeated publication must match the full immutable snapshot
+and transport pins. A personal claim requires that exact snapshot in the SQL
+compare-and-set; every nonpersonal claim requires SQL NULL. A stale Ledger
+resolver therefore cannot claim after personal publication, and personal
+publication cannot rewrite a route already claimed by Ledger. Database races
+hold the actual row lock and prove the competing operation waits before release.
+
+The personal resolver shares the existing selected-team executor-inference
+setting, fresh entitlement and binding policy-version reader with local weights.
+Disabling or revoking policy remains effective after Save. Same-principal PA
+and Designer helper admission resolves the owner's private overlay before
+comparing the inherited binding; it never compares a global definition's empty
+binding with the private choice.
