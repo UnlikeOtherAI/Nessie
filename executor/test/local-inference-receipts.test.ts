@@ -63,7 +63,10 @@ test('personal results survive TTL, physical cache capacity and process reload u
   const cloud = Array.from({ length: 9 }, () => ({ ...receipt('provider result'), attemptId: randomUUID(),
     result: { ...receipt('provider result').result, inferenceSource: source,
       capability: { ...receipt('provider result').result.capability, provider: 'executor/chatgpt' as const } } }))
-  for (const value of cloud) await store.record(value)
+  for (const value of cloud) {
+    await store.reservePersonalAttempt({ ...value, inferenceSource: source })
+    await store.record(value)
+  }
   now = new Date('2026-09-30T10:00:00.000Z')
   const restarted = new EncryptedLocalInferenceReceiptJournal(storage, key, () => now)
   assert.equal((await restarted.pending()).length, 9)
@@ -106,4 +109,27 @@ test('unknown publication outcome reloads the exact committed result before anot
   assert.equal((await store.pending())[0]?.result.content, original.result.content)
   await assert.rejects(store.record(receipt('Replacement error')), error => error instanceof LocalInferenceReceiptError)
   assert.equal(await store.acknowledge(original), true)
+})
+
+
+test('concurrent personal reservations preserve capacity across restart before provider outcomes', async () => {
+  let encrypted: { ciphertext: string; iv: string; tag: string; version: 1 } | undefined
+  const storage = { read: async () => encrypted, write: async (value: NonNullable<typeof encrypted>) => {
+    encrypted = value
+  }, remove: async () => { encrypted = undefined } }
+  const key = new Uint8Array(32).fill(1)
+  const store = new EncryptedLocalInferenceReceiptJournal(storage, key, () => new Date(), { personalCapacity: 4 })
+  const source = { kind: 'chatgpt' as const, processing: 'openai_cloud' as const,
+    billingSource: 'personal_plan' as const, profileId: randomUUID(), accountGeneration: 1, consentRevision: 1 }
+  const ids = Array.from({ length: 5 }, () => randomUUID())
+  const reserve = (attemptId: string) => store.reservePersonalAttempt({ attemptId, dispatchFence: 1,
+    inferenceSource: source })
+  for (const id of ids.slice(0, 3)) await reserve(id)
+  const outcomes = await Promise.allSettled(ids.slice(3).map(reserve))
+  assert.equal(outcomes.filter(value => value.status === 'fulfilled').length, 1)
+  const restart = new EncryptedLocalInferenceReceiptJournal(storage, key, () => new Date(), { personalCapacity: 4 })
+  for (const id of ids.slice(0, 3)) assert.equal(await restart.hasPendingAttempt(id), true)
+  assert.deepEqual(await restart.pending(), [])
+  await assert.rejects(restart.reservePersonalAttempt({ attemptId: randomUUID(), dispatchFence: 1,
+    inferenceSource: source }))
 })

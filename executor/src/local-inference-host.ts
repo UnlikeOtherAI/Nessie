@@ -1,10 +1,12 @@
+import { retainPersonalReceiptAttempt, type PersonalReceiptTransport } from './personal-receipt-transport.js'
+export type { PersonalReceiptAttempt, PersonalReceiptTransport } from './personal-receipt-transport.js'
 import { ChatgptError } from './chatgpt-errors.js'
 import {
   LocalInferenceResourceAdmissionSchema,
   LocalInferenceResourceControlSchema, sameExecutorInferenceSource,
   type LocalInferenceAttemptControlState,
   type LocalInferenceAttemptRequest,
-  type LocalInferenceResult, type LocalInferenceTermination,
+  type LocalInferenceResult, type LocalInferenceResourceAdmission,
 } from '@nessie/schemas'
 import { signLocalInferenceResourceAttachment } from '@nessie/local-inference-host'
 
@@ -54,16 +56,6 @@ export type LocalInferenceHostIdentity = {
   organizationId: string
 }
 
-/** Protected original-attempt custody, without prompt or token bytes. */
-export type PersonalReceiptAttempt = Pick<LocalInferenceAttemptRequest,
-  'attemptId' | 'hostId' | 'hostEpoch' | 'runId' | 'runFence' | 'invocationId' | 'bindingId'
-  | 'bindingRevision' | 'modelName' | 'modelDigest' | 'inferenceSource' | 'personalAuthority'>
-export type PersonalReceiptTransport = {
-  retainAttempt: (input: { attempt: PersonalReceiptAttempt; dispatchFence: number;
-    host: Omit<LocalInferenceHostIdentity, 'machinePrivateKey'> }) => Promise<void>
-  result: (receipt: ApiResultReceipt) => Promise<{ acknowledged: true }>
-  termination: (termination: LocalInferenceTermination) => Promise<{ acknowledged: true }>
-}
 
 export type LocalInferencePollOutcome =
   | { kind: 'idle' }
@@ -219,7 +211,7 @@ export class LocalInferenceHostLoop {
       const { attempt, dispatchFence } = { attempt: lease.attempt, dispatchFence: lease.dispatchFence }
       const bodySlot = slot
       const completion = (async () => {
-        try { return await this.run(attempt, dispatchFence, bodySlot) }
+        try { return await this.run(attempt, dispatchFence, bodySlot, admission) }
         finally { await this.flushTerminations() }
       })()
       return { attemptId: attempt.attemptId, completion, kind: 'started' }
@@ -255,6 +247,7 @@ export class LocalInferenceHostLoop {
 
   private async run(
     attempt: LocalInferenceAttemptRequest, dispatchFence: number, slot: LocalInferenceCoordinatorLease,
+    admission: LocalInferenceResourceAdmission,
   ): Promise<LocalInferencePollOutcome> {
     let invoked = false
     let confirmed = false
@@ -277,16 +270,9 @@ export class LocalInferenceHostLoop {
       }
 
       if (attempt.inferenceSource?.kind === 'chatgpt') {
-        if (!this.dependencies.personalReceipts) throw new ChatgptError('chatgpt_unavailable', 'not_sent')
-        const { attemptId, hostId, hostEpoch, runId, runFence, invocationId, bindingId, bindingRevision,
-          modelName, modelDigest, inferenceSource, personalAuthority } = attempt
-        const { hostId: originalHostId, organizationId, connectionEpoch, executorConnectionEpoch }
-          = this.dependencies.identity
-        const host = { hostId: originalHostId, organizationId, connectionEpoch, executorConnectionEpoch }
-        await this.dependencies.personalReceipts.retainAttempt({ dispatchFence, host,
-          attempt: { attemptId, hostId, hostEpoch, runId, runFence, invocationId, bindingId, bindingRevision,
-            modelName, modelDigest, inferenceSource, personalAuthority } })
-          .catch(() => { throw new ChatgptError('chatgpt_unavailable', 'not_sent') })
+        await retainPersonalReceiptAttempt({ attempt, dispatchFence, admission,
+          host: this.dependencies.identity, journal: this.dependencies.journal,
+          transport: this.dependencies.personalReceipts })
         // Durable server acceptance owns provider dispatch. Lost/failed ACK never starts a POST.
         let answer: { state: LocalInferenceAttemptControlState }
         try { answer = await this.dependencies.transport.accept({ attemptId: attempt.attemptId, dispatchFence }) }
