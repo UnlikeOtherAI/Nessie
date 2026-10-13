@@ -56,7 +56,9 @@ const dragFrom = async (page, handle, target, {
   })
   await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2)
   await page.mouse.down()
-  await page.mouse.move(from.x + from.width / 2 + 12, from.y + from.height / 2, { steps: 3 })
+  // The distance sensor consumes the event that crosses its 8 px threshold.
+  // A fourth step gives it the first active move before measuring the copy.
+  await page.mouse.move(from.x + from.width / 2 + 12, from.y + from.height / 2, { steps: 4 })
   await movingTicket(page, source, { x: from.x + from.width / 2 + 12, y: from.y + from.height / 2 })
   if (moving) {
     const point = { x: from.x + from.width / 2 - 64, y: from.y + from.height / 2 + 16 }
