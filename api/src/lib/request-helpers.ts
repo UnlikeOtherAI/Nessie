@@ -40,7 +40,8 @@ export const createRequestHelpers = (prisma: PrismaClient) => {
     systemChannelType?: string | null
     visibility?: string
   }): WsScope[] =>
-    input.visibility !== 'public' || isDelegatedSystemDmChannelType(input.systemChannelType)
+    input.visibility !== 'public' || input.systemChannelType === 'client_channel'
+      || isDelegatedSystemDmChannelType(input.systemChannelType)
       ? [{ kind: 'channel', channelId: parseChannelId(input.channelId) }]
       : [
           {
