@@ -9,6 +9,7 @@ export type InitialPlatformSkill = {
   documents: { path: string; body: string }[];
   origin?: 'nessie' | 'community'; source?: ReturnType<typeof CatalogSourceSchema.parse>;
   defaultLoadMode?: 'available' | 'always' | null;
+  publish?: false;
 }
 
 /** Explicit API bootstrap. A retained slug, including unpublished bundles, is never changed. */
