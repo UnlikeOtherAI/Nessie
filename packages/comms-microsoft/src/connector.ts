@@ -135,7 +135,7 @@ export const createMicrosoftConnector = (
       return [{
         resourceType: MAIL_FOLDER_RESOURCE,
         externalId: folder.id,
-        name: folder.displayName ?? folder.id,
+        name: folder.displayName,
         visibility: MICROSOFT_MAIL_VISIBILITY,
         userHasAccess: true,
         syncEnabled: !excludedIds.has(folder.id) && !DEFAULT_OFF_FOLDERS.has(known ?? ''),
