@@ -2,9 +2,10 @@ import { Prisma, type PrismaClient } from '@prisma/client'
 import { channelInTeamWhere } from '@nessie/db'
 import { z } from 'zod'
 import { originalHumanAuthorId } from './private-conversation-lineage.js'
+import { companyMessageHistoryWhere, resolveCompanyHistoryPolicy } from './company-history.js'
 
 /** Current source authority for explicitly saved personal preferences, shared by review and recall. */
-export type PersonalThoughtReader = Pick<PrismaClient, 'thought' | 'run' | 'message' | 'channel' | '$queryRaw'>
+export type PersonalThoughtReader = Pick<PrismaClient, 'thought' | 'run' | 'message' | 'channel' | 'organization' | '$queryRaw'>
 export type PersonalThoughtScope = {
   organizationId: string
   teamId: string
@@ -69,12 +70,14 @@ export const resolveExplicitPersonalThoughtAuthority = async (db: PersonalThough
   if (thought.channelId !== origin.source_channel_id || thought.threadId !== origin.source_thread_id
     || !scope.readableScopeKeys.has(`channel:${origin.source_channel_id}`)
     || thought.projectId && !scope.readableScopeKeys.has(`project:${thought.projectId}`)) return null
+  const history = await resolveCompanyHistoryPolicy(db, scope.organizationId)
   const [run, message, channel] = await Promise.all([
     db.run.findFirst({ where: { id: origin.source_run_id, agentId: scope.agentId,
       threadId: origin.source_thread_id, thread: { channel: { id: origin.source_channel_id,
         organizationId: scope.organizationId, deletedAt: null, ...channelInTeamWhere(scope.teamId) } } },
     select: { basisScopes: { select: { scopeType: true, scopeId: true } } } }),
     db.message.findFirst({ where: { id: origin.source_message_id, threadId: origin.source_thread_id,
+      ...companyMessageHistoryWhere(history),
       userId: scope.userId, role: 'user', deletedAt: null },
     select: { agentId: true, onBehalfOfUserId: true, role: true, userId: true, metadata: true,
       basisScopes: { select: { scopeType: true, scopeId: true } } } }),

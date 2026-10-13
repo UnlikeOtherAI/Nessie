@@ -12,7 +12,7 @@ import {
   type ThoughtDisclosureLineage,
 } from '@nessie/memory'
 import type { RunExecuteJobPayload } from '@nessie/schemas'
-import { type LiveEntitlements } from '@nessie/runtime'
+import { filterCompanyChatDerivedRecords, resolveCompanyHistoryPolicy, type LiveEntitlements } from '@nessie/runtime'
 import { resolveRunLiveEntitlements } from '../run-live-authority.js'
 import {
   agentActsAsRequestingPerson,
@@ -305,8 +305,10 @@ export const recallMemories = async (
     // recalled, an organisation- or person-wide audience included.
     const inTeam = await thoughtIdsInTeam(db, found.map((result) => result.id),
       resolveRunTeamId({ actorContext: payload.actorContext, channel: context.channel }))
-    const retained = found.filter((result) => inTeam.has(result.id)
-      && !personalIds.has(result.id) && !isSuppressedMemory(result.metadata))
+    const history = await resolveCompanyHistoryPolicy(deps.prisma, context.channel.organizationId)
+    const retained = await filterCompanyChatDerivedRecords(deps.prisma, context.channel.organizationId,
+      found.filter(result => inTeam.has(result.id)
+        && !personalIds.has(result.id) && !isSuppressedMemory(result.metadata)), history)
     if (retained.length === 0) return retained
     const loaded = await loadThoughtDisclosureLineage(db, retained.map((result) => result.id))
     const lineages = loaded.filter((lineage) => thoughtWithinReach(lineage, reachableScopes)

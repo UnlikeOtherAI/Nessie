@@ -62,7 +62,8 @@ also expire already cached paid rows if a refresh fails or never completes.
 | Cached conversation suggestions | Source rows rechecked | Browser cache outage/restore evaluation |
 | Message-linked downloads | Dashboard attachment ACL and autonomous worker admission | Exact direct download and expired link evaluations |
 | Model conversation windows | Initial prompt, arrivals, orchestrator, one-on-one and PA history/search | Original reply-root excerpts and recalled learned memories audit |
-| Retained context and compactions | Saved message source receipts reauthorized before provider use | Derived memory and export coverage audit |
+| Retained context and compactions | Saved message source receipts reauthorized before provider use | Export coverage audit |
+| Derived local and Remember recall | Original chat sources checked; unknown derived external text withheld while limited/unavailable; independent document sources retain ACL | Focused learned-recall regression pending |
 | Thought logs | Run/chunk/input dates and original copied message checked | Focused thought-steering regression pending |
 | Exports and other derived records | Not yet complete | Disclosure grants, learned memories and export sinks remain under audit |
 
@@ -113,6 +114,17 @@ cached row, free storage notices on a phone, preserved seat waiting/recovery,
 and that a verified unbound local install keeps its ordinary history after an
 actual refresh failure. Screenshots are kept outside the worktree. The script
 is opt-in and is never included in CI or the admin's ordinary unit test task.
+The first two browser starts did not mount the fixture because the fresh Maxis
+checkout lacked the compiled `@nessie/client-core` entry. The failure screenshot
+records Vite's entry-resolution error. Building the admin's prerequisites fixed
+startup; the subsequent run reached and passed paid expiry while refresh was
+held, then exposed a paused-clock evaluation wait. The runner now advances its
+controlled timers while HTTP state settles. Full rendered-flow success is still
+pending; these failures are not counted as product-flow passes.
+
+At `820266473`, the changed admin/API/worker Turbo typecheck passed 40 tasks;
+the worker build passed 33 tasks. These compiler results precede the later
+derived-recall changes, which require another affected check.
 
 Run focused server checks through Turbo, with `DATABASE_URL` exported:
 

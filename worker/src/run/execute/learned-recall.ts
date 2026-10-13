@@ -7,6 +7,8 @@ import {
 } from '@nessie/memory'
 import type { RememberDescriptor, RunExecuteJobPayload } from '@nessie/schemas'
 import type { PrismaClient } from '@prisma/client'
+import { resolveCompanyHistoryPolicy } from '@nessie/runtime'
+import { filterCompanyLearnedRecall } from './learned-history.js'
 
 import {
   agentMemoryEnabled,
@@ -134,9 +136,11 @@ export const learnedRecallFor = async (
       embeddingModel: deps.searchConfig.modelClient.embeddingModel, messageId: payload.messageId,
     }).catch(() => null),
   ])
-  const recall = await recallLearnedMemories(service, person, {
+  const unfiltered = await recallLearnedMemories(service, person, {
     limit: input.limit, query: input.query, queryVector, scopeKeys,
   })
+  const history = await resolveCompanyHistoryPolicy(deps.prisma, context.channel.organizationId)
+  const recall = await filterCompanyLearnedRecall(deps.prisma, context.channel.organizationId, unfiltered, history)
   const placed = await placeDescriptors(deps.searchConfig.pool, recall.descriptors, {
     admit: input.admit,
     agentId: context.agent.id,
