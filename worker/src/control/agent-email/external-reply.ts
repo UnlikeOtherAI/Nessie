@@ -1,36 +1,56 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
-import { z } from 'zod'
-import { agentMailSourceHash, canReadAgentMailbox } from '@nessie/runtime'
+import { agentMailSourceHash, canReadAgentMailbox, prepareUoaEntitlementRead,
+  PreparedUoaReadExpired, type PreparedUoaEntitlementRead } from '@nessie/runtime'
 
-export const RequestedHostedEmailArgsSchema = z.object({
-  to: z.array(z.string()).optional(), cc: z.array(z.string()).optional(), bcc: z.array(z.string()).optional(),
-  subject: z.string().optional(), text: z.string().min(1).max(100_000),
-}).strict()
+export class FrozenEmailAuthorityUnavailableError extends Error {}
 
-/** Never accepted from model arguments; only the authorizer or external bridge constructs this binding. */
-export const FrozenHostedEmailBindingSchema = z.object({
-    scope: z.enum(['agent_send', 'external_draft']), requireAdmission: z.boolean(),
-    originalArgs: RequestedHostedEmailArgsSchema,
-    version: z.literal(1), mailboxId: z.string().uuid(), conversationId: z.string().uuid().nullable(),
-    principalUserId: z.string().uuid(), sourceMessageId: z.string().uuid().nullable(),
-    sources: z.array(z.object({ id: z.string().uuid(), version: z.string(), hash: z.string() }).strict()).max(200),
-}).strict()
+import { FrozenHostedEmailArgsSchema, HostedEmailSourceBindingSchema,
+  type FrozenHostedEmailArgs } from '@nessie/schemas'
+export { FrozenHostedEmailArgsSchema, FrozenHostedEmailBindingSchema, HostedEmailSourceBindingSchema,
+  RequestedHostedEmailArgsSchema, type FrozenHostedEmailArgs } from '@nessie/schemas'
 
-export const FrozenHostedEmailArgsSchema = z.object({
-  to: z.array(z.string().email()).min(1), cc: z.array(z.string().email()), bcc: z.array(z.string().email()),
-  subject: z.string().min(1), text: z.string().min(1).max(100_000),
-  frozenEmailSend: FrozenHostedEmailBindingSchema,
-}).strict()
-export type FrozenHostedEmailArgs = z.infer<typeof FrozenHostedEmailArgsSchema>
+export const hostedEmailSendContext = (args: FrozenHostedEmailArgs) => ({
+  frozenEmailSend: HostedEmailSourceBindingSchema.strip().parse(args.frozenEmailSend),
+})
+export const prepareFrozenEmailAuthority = async (prisma: PrismaClient, args: FrozenHostedEmailArgs)
+  : Promise<PreparedUoaEntitlementRead | null> => {
+  const mailbox = await prisma.agentMailbox.findUnique({ where: { id: args.frozenEmailSend.mailboxId },
+    select: { organizationId: true } })
+  if (!mailbox) throw new Error('Mailbox permission was revoked.')
+  try {
+    return await prepareUoaEntitlementRead(prisma, { organizationId: mailbox.organizationId,
+      userId: args.frozenEmailSend.principalUserId, allowStoredIdentity: true })
+  } catch (error) {
+    if (error instanceof Error && error.message === 'UOA_AUTHORIZATION_UNAVAILABLE') {
+      throw new FrozenEmailAuthorityUnavailableError('Email identity authority is unavailable.', { cause: error })
+    }
+    throw error
+  }
+}
 
 /** Lock the exact source versions through a draft/queue commit. Spam/restore and edited mail cannot race this fence. */
-export const lockExternalEmailSources = async (tx: Prisma.TransactionClient, args: FrozenHostedEmailArgs): Promise<void> => {
+export const lockExternalEmailSources = async (tx: Prisma.TransactionClient, args: FrozenHostedEmailArgs,
+  preparedUoaRead: PreparedUoaEntitlementRead | null): Promise<void> => {
   const binding = args.frozenEmailSend
+  await tx.$queryRaw(Prisma.sql`
+    SELECT id FROM agent_mailboxes WHERE id = ${binding.mailboxId}::uuid FOR UPDATE
+  `)
   const mailbox = await tx.agentMailbox.findFirst({ where: { id: binding.mailboxId,
     OR: [{ principalUserId: null }, { principalUserId: binding.principalUserId }],
     enabled: true, canSend: true, status: 'active', retiredAt: null, deletedAt: null }, select: { id: true, organizationId: true, teamId: true } })
   if (!mailbox) throw new Error('Mailbox permission was revoked.')
-  for (const source of binding.sources) {
+  const readable = async (mailboxId: string) => {
+    try {
+      return await canReadAgentMailbox(tx as unknown as PrismaClient, { mailboxId,
+        organizationId: mailbox.organizationId, teamId: mailbox.teamId, userId: binding.principalUserId }, { preparedUoaRead })
+    } catch (error) {
+      if (error instanceof PreparedUoaReadExpired) throw new FrozenEmailAuthorityUnavailableError(
+        'Email authority must be refreshed.', { cause: error })
+      throw error
+    }
+  }
+  if (!await readable(mailbox.id)) throw new Error('Mailbox access was revoked.')
+  for (const source of [...binding.sources].sort((a, b) => a.id.localeCompare(b.id))) {
     const locked = await tx.$queryRaw<Array<{ id: string }>>(Prisma.sql`
       SELECT id FROM email_messages WHERE id = ${source.id}::uuid
         AND folder <> 'spam' AND deleted_at IS NULL FOR UPDATE
@@ -39,8 +59,7 @@ export const lockExternalEmailSources = async (tx: Prisma.TransactionClient, arg
       select: { mailboxId: true, subject: true, textBody: true, processingVersion: true } }) : null
     if (!current || String(current.processingVersion) !== source.version
       || agentMailSourceHash(current.subject, current.textBody) !== source.hash) throw new Error('Email source changed.')
-    if (!await canReadAgentMailbox(tx as unknown as PrismaClient, { mailboxId: current.mailboxId,
-      organizationId: mailbox.organizationId, teamId: mailbox.teamId, userId: binding.principalUserId })) throw new Error('Email source access revoked.')
+    if (!await readable(current.mailboxId)) throw new Error('Email source access revoked.')
   }
   if (binding.requireAdmission && !await tx.emailMessage.count({ where: { id: binding.sourceMessageId, mailboxId: binding.mailboxId,
     folder: 'inbox', deletedAt: null,
@@ -56,34 +75,46 @@ export const assertExternalReplyDelivery = async (prisma: PrismaClient, message:
     && 'frozenEmailSend' in message.sendContext ? message.sendContext.frozenEmailSend : undefined
   if (!message.approvalId) {
     if (!durable) return
-    const binding = FrozenHostedEmailBindingSchema.parse(durable)
+    const binding = HostedEmailSourceBindingSchema.parse(durable)
     if (binding.scope === 'external_draft') throw new Error('An external email reply requires approval.')
     if (message.mailboxId !== binding.mailboxId
       || (binding.conversationId && message.conversationId !== binding.conversationId)) throw new Error('Wrong email binding.')
-    await prisma.$transaction((tx) => lockExternalEmailSources(tx, { to: [], cc: [], bcc: [], subject: message.subject,
-      text: message.textBody, frozenEmailSend: binding }))
+    const args = { to: [], cc: [], bcc: [], subject: message.subject, text: message.textBody,
+      frozenEmailSend: { ...binding, originalArgs: { text: message.textBody } } }
+    const prepared = await prepareFrozenEmailAuthority(prisma, args)
+    await prisma.$transaction((tx) => lockExternalEmailSources(tx, args, prepared))
     return
   }
   const approval = await prisma.approvalRequest.findUnique({ where: { id: message.approvalId }, select: {
     resumeState: true, status: true, proofConsumedAt: true, runId: true, requiredApproverUserId: true, resolverId: true,
   } })
   const resume = approval?.resumeState
-  if (!resume || typeof resume !== 'object' || Array.isArray(resume)) return
+  if (!resume || typeof resume !== 'object' || Array.isArray(resume)) {
+    if (durable) throw new Error('Frozen email approval is missing.')
+    return
+  }
   const rawArgs = resume.args
-  if (!rawArgs || typeof rawArgs !== 'object' || Array.isArray(rawArgs) || !('frozenEmailSend' in rawArgs)) return
+  if (!rawArgs || typeof rawArgs !== 'object' || Array.isArray(rawArgs) || !('frozenEmailSend' in rawArgs)) {
+    if (durable) throw new Error('Frozen email approval is missing.')
+    return
+  }
   const args = FrozenHostedEmailArgsSchema.parse(rawArgs)
   const binding = args.frozenEmailSend
   const run = message.sentByRunId ? await prisma.run.findUnique({ where: { id: message.sentByRunId },
     select: { continuationOfRunId: true, principalUserId: true } }) : null
   const jsonEqual = (left: unknown, right: unknown) => JSON.stringify(left) === JSON.stringify(right)
   if (!approval || approval.status !== 'approved' || !approval.proofConsumedAt
-    || approval.requiredApproverUserId !== binding.principalUserId || approval.resolverId !== binding.principalUserId
+    || (binding.scope === 'external_draft' && (approval.requiredApproverUserId !== binding.principalUserId
+      || approval.resolverId !== binding.principalUserId))
+    || (approval.requiredApproverUserId !== null && approval.resolverId !== approval.requiredApproverUserId)
     || run?.continuationOfRunId !== approval.runId
     || (binding.scope === 'external_draft' && run?.principalUserId !== binding.principalUserId)
     || message.mailboxId !== binding.mailboxId || (binding.conversationId !== null && message.conversationId !== binding.conversationId)
     || message.subject !== args.subject || message.textBody !== args.text
     || !jsonEqual(message.toAddresses, args.to) || !jsonEqual(message.ccAddresses, args.cc)
     || !jsonEqual(message.bccAddresses, args.bcc)) throw new Error('External email draft approval changed.')
-  if (durable && JSON.stringify(durable) !== JSON.stringify(binding)) throw new Error('Email send binding changed.')
-  await prisma.$transaction((tx) => lockExternalEmailSources(tx, args))
+  if (!durable || !jsonEqual(HostedEmailSourceBindingSchema.parse(durable),
+    HostedEmailSourceBindingSchema.strip().parse(binding))) throw new Error('Email send binding changed.')
+  const prepared = await prepareFrozenEmailAuthority(prisma, args)
+  await prisma.$transaction((tx) => lockExternalEmailSources(tx, args, prepared))
 }
