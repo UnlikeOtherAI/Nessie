@@ -117,3 +117,18 @@ test('a card without a message renders unchanged', () => {
   assert.equal(card.querySelector('.agent-card-prose'), null)
   assert.equal(card.children[0]?.className.split(' ')[0], 'agent-card-header')
 })
+
+test('resolved email renders populated recipient arrays without empty Cc/Bcc rows', () => {
+  for (const populated of [false, true]) {
+    const html = render({ ...baseCard, action: 'none', status: 'resolved', service: { key: 'mail', label: 'Mail' },
+      blocks: [{ type: 'input', input: 'text', key: 'cc', label: 'Cc' },
+        { type: 'input', input: 'text', key: 'bcc', label: 'Bcc' }],
+      resolution: { actionKey: 'send', actionLabel: 'Send', at: '2026-10-13T12:00:00Z',
+        byUserId: null, byName: null, secrets: {},
+        values: { cc: populated ? ['team@example.test'] : [], bcc: populated ? ['audit@example.test'] : [] } },
+    })
+    const doc = new JSDOM(`<body>${html}</body>`).window.document
+    assert.deepEqual([...doc.querySelectorAll('dt')].map(node => node.textContent), populated ? ['Cc', 'Bcc'] : [])
+    if (populated) assert.match(doc.body.textContent ?? '', /team@example.test/)
+  }
+})

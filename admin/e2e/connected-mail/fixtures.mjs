@@ -290,7 +290,11 @@ export const createMailFixtures = ({ superAdmin = false } = {}) => {
         at: now,
         byName: 'Alex Example',
         byUserId: ids.user,
-        values: body.values ?? {},
+        secrets: {},
+        values: body.actionKey === 'send' ? { ...body.values,
+          cc: String(body.values?.cc ?? '').split(',').map(value => value.trim()).filter(Boolean),
+          bcc: String(body.values?.bcc ?? '').split(',').map(value => value.trim()).filter(Boolean),
+        } : body.values ?? {},
       }
       if (body.actionKey === 'cancel') return json({ cardId: mailboxComposeCardId, status: 'dismissed' })
       if (body.actionKey === 'send') return json({ cardId: mailboxComposeCardId, status: 'sent' })
