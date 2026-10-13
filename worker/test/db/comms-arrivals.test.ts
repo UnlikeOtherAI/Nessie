@@ -463,3 +463,29 @@ runDatabaseTest('arrival delivery stays in its owner home and carries user prove
   assert.equal(await fixture.prisma.agentTriggerDelivery.count({ where: { triggerId: own.trigger.id } }), 1,
     'queued arrivals recheck owner deactivation')
 })
+
+
+runDatabaseTest('arrival enqueue failure rolls back receipt and cursor; realtime failure cannot lose the wake', async (t) => {
+  const fixture = await seed(t)
+  fixture.setEvents([fixture.mail('retry-arrival', 'Receive once')])
+  const job = await fixture.prisma.commsSyncJob.create({ data: {
+    connectionId: fixture.connection.id, phase: 'incremental', cursor: 'previous-checkpoint',
+  } })
+  const faulty = fixture.prisma.$extends({ query: { $executeRaw: ({ args, query }) => {
+    if ('values' in args && Array.isArray(args.values) && args.values.includes('trigger.event.dispatch')) throw new Error('injected enqueue failure')
+    return query(args)
+  } } })
+  await assert.rejects(executeCommsIncrementalSyncJob({ prisma: faulty as unknown as PrismaClient,
+    encryptionSecret: SECRET }, { connectionId: fixture.connection.id }), /injected enqueue failure/)
+  assert.equal(await fixture.prisma.commsEvent.count({ where: { connectionId: fixture.connection.id } }), 0)
+  assert.equal((await fixture.prisma.commsSyncJob.findUniqueOrThrow({ where: { id: job.id } })).cursor,
+    'previous-checkpoint')
+  assert.deepEqual(await fixture.jobs(), [])
+  await executeCommsIncrementalSyncJob({ prisma: fixture.prisma, encryptionSecret: SECRET,
+    realtimeTransport: { publishWs: async () => { throw new Error('injected websocket failure') } } },
+  { connectionId: fixture.connection.id })
+  assert.equal((await fixture.jobs()).length, 1)
+  assert.equal((await fixture.prisma.commsSyncJob.findUniqueOrThrow({ where: { id: job.id } })).status, 'completed')
+  await fixture.incremental()
+  assert.equal((await fixture.jobs()).length, 1, 'receipt replay cannot enqueue another wake')
+})

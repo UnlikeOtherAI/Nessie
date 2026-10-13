@@ -6,8 +6,7 @@ import { parseOrganizationId, parseUserId } from '@nessie/schemas'
 import type { PrismaClient } from '@prisma/client'
 import type { Prisma } from '@prisma/client'
 import { getOrCreateSyncJob, resetJobForResync, type SyncPhase } from './comms-sync-checkpoint.js'
-import { mailArrivalReceipt } from './comms-mail-receipt.js'
-import { dispatchEmailArrivals } from './comms-arrival-triggers.js'
+import { persistCommsSyncPage } from './comms-sync-page.js'
 import {
   ConnectorNotRegisteredError,
   needsReauthorization,
@@ -23,10 +22,6 @@ import type {
   CommsSyncInitialJobPayload,
 } from '@nessie/schemas'
 import { enqueueQueueJob } from '@nessie/db'
-import {
-  persistNormalizedEvents,
-  recordSubscriptions,
-} from './comms-persistence.js'
 
 /**
  * The Individual Communications Connector sync worker. Providers plug into the
@@ -137,52 +132,21 @@ const runSyncPhase = async (
 
       await renewCommsSyncClaim(prisma, connection.id, claimId)
       if (!await authorizeCurrentCommsSync(deps, connection)) throw new Error('Communications owner access ended')
-      const persisted = await persistNormalizedEvents(
-        prisma,
-        { connectionId: connection.id, organizationId: connection.organizationId },
-        connection.provider === 'google' || connection.provider === 'microsoft'
-          ? result.events.map(mailArrivalReceipt) : result.events,
-      )
-      // Only the incremental path fires arrival triggers. The history back-fill
-      // inserts a whole mailbox, and a trigger per historical email would be a
-      // thousand runs for an automation somebody set up expecting one.
-      if (phase !== 'history' && result.events.length > 0 && deps.realtimeTransport
-        && (connection.provider === 'google' || connection.provider === 'microsoft')) {
-        await deps.realtimeTransport.publishWs([{ kind: 'user',
-          organizationId: parseOrganizationId(connection.organizationId),
-          userId: parseUserId(connection.ownerUserId),
-        }], { event: 'mail.changed', data: {
-          accountId: connection.id, source: connection.provider === 'google' ? 'gmail' : 'microsoft',
-        } })
-      }
-      if (phase !== 'history' && persisted.inserted > 0) {
-        const originals = new Map(result.events.map((event) => [event.canonicalMessageId, event]))
-        await dispatchEmailArrivals(prisma, connection, persisted.insertedEvents
-          .flatMap((receipt) => {
-            const original = originals.get(receipt.canonicalMessageId)
-            return original ? [original] : []
-          }))
-      }
-      if (result.subscriptions?.length) {
-        await recordSubscriptions(prisma, connection, result.subscriptions)
-      }
-
+      await persistCommsSyncPage(prisma, connection, job.id, phase, result)
       checkpoint = result.checkpoint
-      // Advance the resumable checkpoint after every page so a failure resumes
-      // instead of restarting.
-      await prisma.commsSyncJob.update({
-        where: { id: job.id },
-        data: {
-          cursor: checkpoint.cursor ?? null,
-          oldestImportedAt: checkpoint.oldestImportedAt
-            ? new Date(checkpoint.oldestImportedAt)
-            : null,
-          newestImportedAt: checkpoint.newestImportedAt
-            ? new Date(checkpoint.newestImportedAt)
-            : null,
-          status: 'running',
-        },
-      })
+      // UI invalidation is non-authoritative and happens after the durable page.
+      if (nativeMail && phase !== 'history' && result.events.length > 0 && deps.realtimeTransport) {
+        try {
+          await deps.realtimeTransport.publishWs([{ kind: 'user',
+            organizationId: parseOrganizationId(connection.organizationId),
+            userId: parseUserId(connection.ownerUserId),
+          }], { event: 'mail.changed', data: {
+            accountId: connection.id, source: connection.provider === 'google' ? 'gmail' : 'microsoft',
+          } })
+        } catch {
+          console.warn(`[comms-sync] UI invalidation unavailable for connection ${connection.id}`)
+        }
+      }
 
       if (!result.hasMore) {
         completed = true

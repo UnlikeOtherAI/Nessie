@@ -83,11 +83,11 @@ const arrivalActorContext = (
 /**
  * Fan newly-arrived messages out to matching event triggers.
  *
- * Best-effort by construction: a failure to enqueue must not fail the sync that
- * imported the mail — the mail is the durable part, the notification is not.
+ * The caller commits this queue write with the content-free receipt and page
+ * checkpoint. Enqueue failures must propagate so the entire page can retry.
  */
 export const dispatchEmailArrivals = async (
-  prisma: PrismaClient,
+  prisma: Pick<PrismaClient, '$executeRaw'>,
   connection: ArrivalConnection,
   events: readonly NormalizedEvent[],
 ): Promise<number> => {
@@ -102,27 +102,17 @@ export const dispatchEmailArrivals = async (
 
   let dispatched = 0
   for (const event of arrivals) {
-    try {
-      await enqueueQueueJob(prisma, {
-        topic: TRIGGER_EVENT_DISPATCH_TOPIC,
-        payload: {
-          actorContext,
-          // At-least-once delivery plus a re-synced page means the same message
-          // can be seen twice; the canonical id makes the second one a no-op.
-          dedupeKey: `email-arrival:${connection.id}:${event.canonicalMessageId}`,
-          eventType: EMAIL_RECEIVED_EVENT_TYPE,
-          payload: arrivalPayload(connection, event),
-          source: 'comms.sync',
-        },
-      })
-      dispatched += 1
-    } catch (error) {
-      console.error(
-        '[worker.email-arrival] could not dispatch arrival trigger',
-        connection.id,
-        error,
-      )
-    }
+    await enqueueQueueJob(prisma, {
+      topic: TRIGGER_EVENT_DISPATCH_TOPIC,
+      payload: {
+        actorContext,
+        dedupeKey: `email-arrival:${connection.id}:${event.canonicalMessageId}`,
+        eventType: EMAIL_RECEIVED_EVENT_TYPE,
+        payload: arrivalPayload(connection, event),
+        source: 'comms.sync',
+      },
+    })
+    dispatched += 1
   }
   return dispatched
 }
