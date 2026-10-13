@@ -42,6 +42,9 @@ export type AgentMailboxSendPolicy = z.infer<typeof AgentMailboxSendPolicySchema
 export const AgentMailboxRecordSchema = z.object({
   id: z.string().uuid(),
   agentId: z.string().uuid(),
+  enabled: z.boolean(),
+  canSend: z.boolean(),
+  canManage: z.boolean(),
   address: z.string(),
   domain: z.string(),
   channelId: z.string().uuid(),
@@ -54,7 +57,7 @@ export const AgentMailboxRecordSchema = z.object({
 export type AgentMailboxRecord = z.infer<typeof AgentMailboxRecordSchema>
 
 export const CreateAgentMailboxBodySchema = z.object({
-  localPart: z.string().min(1).max(64),
+  localPart: z.string().min(1).max(64).optional(),
   domainId: z.string().uuid().nullish(),
   displayName: z.string().min(1).max(120).nullish(),
 })
@@ -62,6 +65,8 @@ export type CreateAgentMailboxBody = z.infer<typeof CreateAgentMailboxBodySchema
 
 export const UpdateAgentMailboxBodySchema = z
   .object({
+    enabled: z.boolean().optional(),
+    canSend: z.boolean().optional(),
     sendPolicy: AgentMailboxSendPolicySchema.optional(),
     displayName: z.string().min(1).max(120).nullable().optional(),
   })

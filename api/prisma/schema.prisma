@@ -3963,7 +3963,7 @@ model Agent {
   modelSubscription              ModelSubscription?              @relation(fields: [modelSubscriptionId], references: [id], onDelete: SetNull)
 
   agentCards AgentCard[]
-  mailbox    AgentMailbox?
+  mailboxes  AgentMailbox[]
 
   cloudBrowserSessions        CloudBrowserSession[]
   agentBrowserTabs            AgentBrowserTab[]            @relation("AgentBrowserTabOwner")
@@ -10059,7 +10059,11 @@ enum EmailDomainStatus {
 model AgentMailbox {
   id              String                 @id @default(uuid()) @db.Uuid
   organizationId  String                 @map("organization_id") @db.Uuid
-  agentId         String                 @unique @map("agent_id") @db.Uuid
+  agentId         String                 @map("agent_id") @db.Uuid
+  teamId          String                 @map("team_id") @db.Uuid
+  principalUserId String?                @map("principal_user_id") @db.Uuid
+  enabled         Boolean                @default(false)
+  canSend         Boolean                @default(false) @map("can_send")
   // Full, lowercased address. Unique per deployment — deleting a mailbox
   // retires the address permanently (retiredAt set, row kept read-only) so a
   // recycled local part can never inherit an old correspondent's trust.
@@ -10089,7 +10093,23 @@ model AgentMailbox {
   messages      EmailMessage[]
 
   @@index([organizationId, status])
+  @@index([agentId, teamId, principalUserId])
   @@map("agent_mailboxes")
+}
+
+/// Mail-routing assignment only: names and profile data remain UOA-owned.
+/// Retained forever so a departing person's collision number is never reused.
+model PersonalAssistantMailAssignment {
+  id             String @id @default(uuid()) @db.Uuid
+  organizationId String @map("organization_id") @db.Uuid
+  principalRef   String @map("principal_ref")
+  baseLabel      String @map("base_label")
+  collision      Int
+  createdAt      DateTime @default(now()) @map("created_at")
+
+  @@unique([organizationId, principalRef])
+  @@unique([organizationId, baseLabel, collision])
+  @@map("personal_assistant_mail_assignments")
 }
 
 /// Custom sending domains verified in the deployment's own SES account (P2,
