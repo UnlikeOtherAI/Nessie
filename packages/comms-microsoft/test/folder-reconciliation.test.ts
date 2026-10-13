@@ -94,3 +94,21 @@ test('an empty incremental folder inventory discovers and baselines newly create
   assert.deepEqual(result.events.map((event) => event.messageId), ['new-mail'])
   assert.equal(decodeMicrosoftDeltaCursor(result.checkpoint.cursor)?.folders[0]?.arrivalSince, iso())
 })
+
+test('an in-flight incremental page stays on its exact cursor before any discovery', async () => {
+  const pageLink = `${base}/inbox/messages/delta?skip=in-flight`
+  const deltaLink = `${base}/inbox/messages/delta?token=completed`
+  const calls: string[] = []
+  const fixtureMail = fixture((url) => {
+    calls.push(url)
+    assert.equal(url, pageLink, 'do not discover or rewind an unfinished folder page')
+    return { value: [{ id: 'historic', receivedDateTime: iso(-1) },
+      { id: 'arrived', receivedDateTime: iso(1) }], '@odata.deltaLink': deltaLink }
+  })
+  const result = await fixtureMail.run({ cursor: JSON.stringify({ kind: 'incremental', folderIndex: 0,
+    folders: [{ id: 'inbox', pageLink, arrivalSince: iso() }] }) })
+  assert.deepEqual(calls, [pageLink])
+  assert.deepEqual(result.events.map((event) => event.messageId), ['arrived'])
+  assert.equal(decodeMicrosoftDeltaCursor(result.checkpoint.cursor)?.folders[0]?.arrivalSince, iso())
+  assert.equal(decodeMicrosoftDeltaCursor(result.checkpoint.cursor)?.folders[0]?.deltaLink, deltaLink)
+})
