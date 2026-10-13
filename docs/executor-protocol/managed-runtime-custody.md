@@ -69,3 +69,12 @@ never adopts that process. An updated Desktop launch consumer must join this sam
 native gate before that installed context can be eligible; merely closing its UI
 is insufficient. This conservative limitation is surfaced before OAuth, while
 ordinary disconnected Desktop/local-weight execution keeps its existing behavior.
+
+The profile access adapter returns a process-local bearer lease only after a fresh
+server-derived delegation matches the retained profile, parent and host epochs,
+principal and key fingerprint. Inference additionally requires the signed private
+run authority and exact source generation/consent. Local concurrent calls share
+one rotating refresh grant; cancelling one call does not retry that grant. A
+disconnect fence cannot be overwritten by a failed refresh. This adapter is not
+an activation bypass: its production stores require the registered native
+credential runtime, and no unsupported platform factory is enabled by it.
