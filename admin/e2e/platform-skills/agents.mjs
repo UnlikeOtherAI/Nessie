@@ -15,6 +15,7 @@ try {
   for (const locale of process.env.PLATFORM_SKILLS_LOCALES?.split(',') ?? ['en-GB', 'en-US', 'cs', 'de', 'fr', 'it', 'es']) {
     const copy = JSON.parse(await readFile(resolve(`src/i18n/locales/${locale}/platformSkills.json`), 'utf8'))
     const agentCopy = JSON.parse(await readFile(resolve(`src/i18n/locales/${locale}/agentPage.json`), 'utf8'))
+    const shellCopy = JSON.parse(await readFile(resolve(`src/i18n/locales/${locale}/shell.json`), 'utf8'))
     for (const width of process.env.PLATFORM_SKILLS_VIEWPORTS?.split(',').map(Number) ?? [1280, 390]) {
       const context = await browser.newContext({ viewport: { width, height: 900 }, hasTouch: width === 390,
         locale, reducedMotion: 'reduce' })
@@ -75,7 +76,7 @@ try {
         await page.getByRole('button', { name: copy.saveChanges, exact: true }).filter({ visible: true }).first().click()
         assert(!state.policy.selections.some(row => row.loadMode === 'excluded'))
         await mode.selectOption('all_published')
-        await page.getByRole('button', { name: agentCopy.header.backToAgents, exact: true })
+        await page.getByRole('button', { name: shellCopy.navigation.parents.backAgents, exact: true })
           .filter({ visible: true }).first().click()
         const leave = page.getByRole('dialog', { name: agentCopy.save.leaveTitle, exact: true })
         await leave.getByRole('button', { name: agentCopy.save.stay, exact: true }).click()
