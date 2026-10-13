@@ -1,5 +1,9 @@
+import { personalInferenceCloudPolicyAllows } from './personal-inference-cloud-policy.js'
 import type { Prisma } from '@prisma/client'
-import { isExecutorLocalWeightsSource, localInferenceOwnerUserId, ObservedLocalModelSchema } from '@nessie/schemas'
+import type { NessieConfig } from '@nessie/config'
+import { resolvePersonalInferenceHostPrincipal } from './personal-inference-host-authority.js'
+import { isExecutorLocalWeightsSource, localInferenceOwnerUserId, ObservedLocalModelSchema,
+  ExecutorInferenceSourceSchema, PersonalInferencePrincipalSchema, sameExecutorInferenceSource } from '@nessie/schemas'
 import {
   LOCAL_INFERENCE_ENABLED_SETTING_KEY,
   resolveLiveEntitlementDecision,
@@ -16,11 +20,15 @@ const localModelIsStillEligible = (
   inventory: unknown,
   modelName: string,
   manifestDigest: string,
+  inferenceSource: unknown,
 ): boolean => {
   const models = ObservedLocalModelSchema.array().safeParse(inventory)
   return models.success && models.data.some((model) =>
     model.name === modelName
-    && isExecutorLocalWeightsSource(model)
+    && (inferenceSource ? (() => {
+      const source = ExecutorInferenceSourceSchema.safeParse(inferenceSource)
+      return source.success && sameExecutorInferenceSource(source.data, model.inferenceSource)
+    })() : isExecutorLocalWeightsSource(model))
     && model.manifestDigest === manifestDigest
     && model.remoteHost === null
     && model.remoteModel === null
@@ -43,11 +51,14 @@ export const activateLocalInferenceBinding = async (
   tx: Prisma.TransactionClient,
   input: {
     actor: AgentEditActor
+    config?: NessieConfig
     agent: {
       id: string
       ownerUserId: string | null
       systemManaged: boolean
       updatedAt: Date
+      visibility?: 'private' | 'team'
+      teamId?: string | null
     }
     bindingId: string
     organizationId: string
@@ -56,7 +67,7 @@ export const activateLocalInferenceBinding = async (
     /** The team the local-model setting is read for when the agent has none of its own. */
     teamId?: string | null
   },
-): Promise<{ id: string; modelName: string }> => {
+): Promise<{ id: string; modelName: string; provider: 'local/ollama' | 'executor/chatgpt' }> => {
   const ownerUserId = localInferenceOwnerUserId(input.agent, input.scopeUserId)
   await tx.$executeRaw`
     SELECT pg_advisory_xact_lock(
@@ -72,7 +83,7 @@ export const activateLocalInferenceBinding = async (
       status: 'pending',
     },
     select: {
-      agentEditRevision: true,
+      agentEditRevision: true, inferenceSource: true, personalPrincipal: true, capabilitySnapshot: true,
       hostAuthorizationRevision: true,
       hostConnectionEpoch: true,
       hostId: true,
@@ -111,7 +122,7 @@ export const activateLocalInferenceBinding = async (
         authorizationRevision: true,
         connectionEpoch: true,
         custodianUserId: true,
-        inventory: true,
+        inventory: true, inventoryObservedAt: true, lastSeenAt: true, role: true, personalProfileId: true,
       },
     }),
     tx.localInferencePolicyVersion.upsert({
@@ -125,6 +136,36 @@ export const activateLocalInferenceBinding = async (
       select: { tokenVersion: true },
     }),
   ])
+  const source = binding.inferenceSource ? ExecutorInferenceSourceSchema.safeParse(binding.inferenceSource) : null
+  if (source && !source.success) throw new AgentManagementError(
+    AGENT_MANAGEMENT_ERROR_CODES.LOCAL_BINDING_CONFLICT, 'The inference source needs to be selected again.')
+  const personal = source?.success && source.data.kind === 'chatgpt' ? source.data : null
+  if (personal) {
+    const prepared = PersonalInferencePrincipalSchema.safeParse(binding.personalPrincipal)
+    if (!input.config || !input.teamId || !prepared.success || !host || host.role !== 'chatgpt'
+      || host.personalProfileId !== personal.profileId || !host.lastSeenAt || !host.inventoryObservedAt
+      || host.lastSeenAt.getTime() + 60_000 <= Date.now() || host.inventoryObservedAt.getTime() + 60_000 <= Date.now()
+      || (!input.agent.systemManaged
+        && (input.agent.visibility !== 'private' || input.agent.teamId !== input.teamId))) {
+      throw new AgentManagementError(AGENT_MANAGEMENT_ERROR_CODES.LOCAL_BINDING_CONFLICT,
+        'ChatGPT requires your private agent and a live connection in this team.')
+    }
+    const providerModelId = (binding.capabilitySnapshot as { providerModelId?: unknown } | null)?.providerModelId
+    if (typeof providerModelId !== 'string' || !await personalInferenceCloudPolicyAllows(tx, {
+      organizationId: input.organizationId, teamId: input.teamId,
+      modelName: binding.modelName, providerModelId,
+    })) throw new AgentManagementError(AGENT_MANAGEMENT_ERROR_CODES.LOCAL_BINDING_CONFLICT,
+      'OpenAI cloud processing is not allowed for this team.')
+    const live = await resolvePersonalInferenceHostPrincipal(tx, { config: input.config, hostId: binding.hostId,
+      organizationId: input.organizationId, teamId: input.teamId, ownerUserId: input.actor.userId })
+    for (const key of Object.keys(live) as Array<keyof typeof live>) {
+      if (live[key] !== prepared.data[key]) throw new AgentManagementError(
+        AGENT_MANAGEMENT_ERROR_CODES.LOCAL_BINDING_CONFLICT, 'The personal account authority changed before Save.')
+    }
+  } else if (host?.role === 'chatgpt') {
+    throw new AgentManagementError(AGENT_MANAGEMENT_ERROR_CODES.LOCAL_BINDING_CONFLICT,
+      'A cloud connection cannot activate a physical local model binding.')
+  }
   const uoaIdentityMatches = binding.preparedEditorUoaSubject === null
     && binding.preparedEditorUoaTokenVersion === null
     ? input.actor.uoaIdentity === undefined
@@ -173,7 +214,7 @@ export const activateLocalInferenceBinding = async (
     || policy.version !== binding.policyVersion
     || setting?.value !== true
     || entitlement.status !== 'allowed'
-    || !localModelIsStillEligible(host.inventory, binding.modelName, binding.manifestDigest)
+    || !localModelIsStillEligible(host.inventory, binding.modelName, binding.manifestDigest, binding.inferenceSource)
   ) {
     throw new AgentManagementError(
       AGENT_MANAGEMENT_ERROR_CODES.LOCAL_BINDING_CONFLICT,
@@ -189,5 +230,5 @@ export const activateLocalInferenceBinding = async (
     where: { id: binding.id },
     data: { reason: null, status: 'active' },
   })
-  return { id: binding.id, modelName: binding.modelName }
+  return { id: binding.id, modelName: binding.modelName, provider: personal ? 'executor/chatgpt' : 'local/ollama' }
 }
