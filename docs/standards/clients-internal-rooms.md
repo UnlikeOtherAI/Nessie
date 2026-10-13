@@ -14,6 +14,8 @@ their explicit team. Project-based channel authority retains the project's team.
 Clients room reads still require the account's current entitlement. Ordinary
 channel directories, project menus, search, favorites and recents exclude this
 structural room type; account and conversation activity are reached in Clients.
+Activity events publish only to the room's lane; ordinary organisation/agent
+discovery broadcasts and stale channel subscriptions cannot carry this feed.
 
 Clients' Inbox Accounts and Lifecycle groups are independent small folds using
 the shared SidebarMenu disclosure. Each choice is remembered for the admitted
