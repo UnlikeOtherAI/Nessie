@@ -120,8 +120,8 @@ try {
 
   const free = await open(browser, { width: 390, initial: 'storage' })
   opened.push(free)
-  await free.page.getByTestId('product-history-notice').waitFor()
-  await free.page.getByTestId('product-storage-notice').waitFor()
+  await free.page.getByTestId('product-history-notice').filter({ visible: true }).waitFor()
+  await free.page.getByTestId('product-storage-notice').filter({ visible: true }).waitFor()
   assert.equal(await free.page.getByText(olderText, { exact: true }).count(), 0)
   assert.equal(await free.page.getByRole('link', { name: 'Manage subscription' }).count(), 0,
     'ordinary members receive functional context without administrator billing details')
