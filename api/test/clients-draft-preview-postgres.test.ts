@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import test from 'node:test'
+import { Readable } from 'node:stream'
 import Fastify from 'fastify'
-import { hashJsonValue } from '@nessie/runtime'
+import { hashJsonValue, type FileService } from '@nessie/runtime'
 import { encodeClientsReplyToken } from '@nessie/team-admin'
 import { registerCustomerCommsReplyRoutes } from '../src/routes/customer-comms-replies.js'
 import { createActorContextFromClaims } from '../src/services/auth.js'
@@ -53,7 +54,15 @@ databaseTest('Clients preview pins the human, selected team, exact frozen call a
       continuationToken: randomUUID(), expiresAt } })
     let viewer = actor(organizationId, memberId)
     const app = Fastify()
-    registerCustomerCommsReplyRoutes(app, { ...commsRouteDeps(fixture, memberId), requireActorContext: () => viewer })
+    let bytesMissing = false
+    let opened = 0
+    const bytes = Buffer.from('Controlled approval attachment')
+    const fileService = { openStream: async () => {
+      opened += 1
+      return bytesMissing ? null : { stream: Readable.from([bytes]) }
+    } } as unknown as FileService
+    registerCustomerCommsReplyRoutes(app, { ...commsRouteDeps(fixture, memberId), fileService,
+      requireActorContext: () => viewer })
     const preview = async () => {
       const response = await app.inject({ method: 'GET', url: `/api/comms/approvals/${approval.id}/draft` })
       const inbox = await app.inject({ method: 'GET', url: `/api/comms/conversations/${conversationId}/draft-approval` })
@@ -70,16 +79,58 @@ databaseTest('Clients preview pins the human, selected team, exact frozen call a
         to: ['customer@example.test'], cc: [], bcc: [], subject: 'Printer support',
         text: 'The complete reviewed answer.', externalDisclosureSources: ['Support note'], status: 'pending',
         expiresAt: approval.expiresAt.toISOString() })
+      const file = await prisma.attachment.create({ data: { organizationId, commsMessageId: message.id,
+        filename: 'support-note.txt', mime: 'text/plain', kind: 'file', sizeBytes: BigInt(bytes.length),
+        storageKey: `clients-approval-${randomUUID()}` } })
+      const withFile = { ...args, attachmentIds: [file.id] }
+      await prisma.approvalRequest.update({ where: { id: approval.id }, data: { resumeState: { args: withFile } } })
+      assert.equal((await preview()).statusCode, 404, 'frozen hash includes the entire attachment selection')
+      await prisma.approvalRequest.update({ where: { id: approval.id }, data: { argsHash: hashJsonValue(withFile) } })
+      const filePreview = await preview()
+      assert.equal(filePreview.statusCode, 200, filePreview.body)
+      assert.deepEqual(filePreview.json().data.attachments, [{ kind: 'file', id: file.id, name: file.filename,
+        contentType: file.mime, sizeBytes: String(bytes.length), downloadUrl: `/api/attachments/${file.id}`,
+        thumbnailUrl: null, width: null, height: null, fetch: null }])
+      const beforeRemoved = opened
+      await prisma.attachment.update({ where: { id: file.id }, data: { removedAt: new Date() } })
+      assert.equal((await preview()).statusCode, 404, 'removed files fail the entire proposal closed')
+      assert.equal(opened, beforeRemoved, 'removed file bytes are never opened')
+      await prisma.attachment.update({ where: { id: file.id }, data: { removedAt: null } })
+      bytesMissing = true
+      assert.equal((await preview()).statusCode, 404, 'missing immutable bytes fail the proposal closed')
+      bytesMissing = false
+      const hiddenMessage = await prisma.message.create({ data: { threadId: thread.id,
+        role: 'assistant', content: 'An inaccessible activity-room file' } })
+      await prisma.attachment.update({ where: { id: file.id }, data: {
+        commsMessageId: null, messageId: hiddenMessage.id } })
+      const beforeUnreadable = opened
+      assert.equal((await preview()).statusCode, 404, 'an unreadable private-channel file cannot be projected')
+      assert.equal(opened, beforeUnreadable, 'access is checked before opening any file bytes')
+      const foreignProject = await prisma.project.create({ data: { organizationId, name: 'Another team' } })
+      const foreignTeam = await prisma.team.create({ data: { projectId: foreignProject.id, name: 'Another team' } })
+      const foreignChannel = await prisma.channel.create({ data: { organizationId, projectId: foreignProject.id,
+        teamId: foreignTeam.id, label: 'Public elsewhere', slug: `elsewhere-${randomUUID()}`,
+        type: 'standard', visibility: 'public' } })
+      const foreignThread = await prisma.thread.create({ data: { channelId: foreignChannel.id } })
+      await prisma.message.update({ where: { id: hiddenMessage.id }, data: { threadId: foreignThread.id } })
+      assert.equal((await preview()).statusCode, 404, 'public files in another team cannot be projected')
+      await prisma.attachment.update({ where: { id: file.id }, data: { messageId: null, commsMessageId: message.id } })
+      await prisma.approvalRequest.update({ where: { id: approval.id }, data: {
+        resumeState: { args }, argsHash: hashJsonValue(args) } })
       await prisma.run.update({ where: { id: run.id }, data: { status: 'completed' } })
       assert.equal((await app.inject({ method: 'GET', url:
         `/api/comms/conversations/${conversationId}/draft-approval` })).statusCode, 404,
       'a stale approval outside the waiting run is not projected')
       await prisma.run.update({ where: { id: run.id }, data: { status: 'waiting_approval' } })
-      const other = await prisma.commsConversation.create({ data: { organizationId, topic: 'Another customer conversation', agentThreadId: thread.id,
+      const otherThread = await prisma.thread.create({ data: { channelId: channel.id } })
+      const other = await prisma.commsConversation.create({ data: { organizationId,
+        topic: 'Another customer conversation', agentThreadId: otherThread.id,
         streams: { create: { streamId } } } })
+      await prisma.run.update({ where: { id: run.id }, data: { threadId: otherThread.id } })
       assert.equal((await app.inject({ method: 'GET', url:
         `/api/comms/conversations/${other.id}/draft-approval` })).statusCode, 404,
       'a valid pinned draft cannot be projected into another conversation')
+      await prisma.run.update({ where: { id: run.id }, data: { threadId: thread.id } })
       await prisma.commsConversation.delete({ where: { id: other.id } })
       assert.equal(await prisma.channelMember.count({ where: { channelId: channel.id } }), 0,
         'Inbox review never grants activity-room membership')

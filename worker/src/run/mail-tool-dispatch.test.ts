@@ -5,8 +5,7 @@ import type { BuiltinToolRuntimeContext } from './tool-types.js'
 
 test('unattended Gmail suggestions correct provider draft detours before any side effect', async () => {
   const context = { runContext: { mailAutomation: true },
-    get prisma() { assert.fail('a route correction must not touch credentials, records or providers') } }
-    as unknown as BuiltinToolRuntimeContext
+    get prisma() { assert.fail('a route correction must not touch credentials, records or providers') } } as unknown as BuiltinToolRuntimeContext
   for (const tool of ['gmail_draft_create', 'gmail_draft_update']) {
     const result = await dispatchMailTool(tool, { body: 'Pojďme to domluvit pls' }, context, 'draft proposal')
     assert.equal(result?.success, false)
