@@ -25,11 +25,14 @@ export const requestCommsSenderReply = async (
   const threads = await prisma.commsConversation.findMany({ where: scope.where, select: { agentThreadId: true } })
   const previous = await prisma.message.findFirst({ where: { clientMessageId: input.clientMessageId,
     threadId: { in: threads.flatMap((row) => row.agentThreadId ? [row.agentThreadId] : []) } } })
-  const stored = ClientsEmailRequestSchema.safeParse((previous?.metadata as Record<string, unknown> | null)?.clientsEmailRequest)
+  const stored = ClientsEmailRequestSchema.safeParse(
+    (previous?.metadata as Record<string, unknown> | null)?.clientsEmailRequest,
+  )
   if (previous && (previous.userId !== actor.actor.actorId || previous.content !== input.content || !stored.success
     || stored.data.identityId !== identityId || stored.data.selectionKind !== input.selection.kind
     || input.selection.kind === 'selected' && JSON.stringify(stored.data.references.map((item) => item.messageId))
-      !== JSON.stringify(input.selection.messageIds) || input.agentEndpointId && stored.data.agentEndpointId !== input.agentEndpointId)) {
+      !== JSON.stringify(input.selection.messageIds)
+    || input.agentEndpointId && stored.data.agentEndpointId !== input.agentEndpointId)) {
     refuse('SEND_KEY_REUSED', 'This request key belongs to another instruction.')
   }
   const rows = await prisma.commsMessage.findMany({ where: {
@@ -50,8 +53,10 @@ export const requestCommsSenderReply = async (
     .map((id) => loadCommsConversationAccess(prisma, actor, id)))
   if (sources.some((source) => !source?.permissions.canNote)) return null
   const endpointIds = [...new Set(rows.map((row) => row.stream!.endpointId))]
-  const workingEndpointId = input.agentEndpointId ?? (stored.success ? stored.data.agentEndpointId : ordered[0]!.stream!.endpointId)
-  if (!endpointIds.includes(workingEndpointId)) refuse('AGENT_SOURCE_UNAVAILABLE', 'Choose an agent on a selected mailbox.')
+  const workingEndpointId = input.agentEndpointId
+    ?? (stored.success ? stored.data.agentEndpointId : ordered[0]!.stream!.endpointId)
+  if (!endpointIds.includes(workingEndpointId))
+    refuse('AGENT_SOURCE_UNAVAILABLE', 'Choose an agent on a selected mailbox.')
   const responder = await findChannelResponder(prisma, workingEndpointId)
   if (!responder) refuse('NO_RESPONDER', 'Choose an agent on this email channel first.')
   const agentId = responder!.agentId
@@ -63,15 +68,22 @@ export const requestCommsSenderReply = async (
   orderBy: [{ createdAt: 'asc' }, { id: 'asc' }], select: { id: true } })
   const owner = await loadCommsConversationAccess(prisma, actor, oldest.id)
   if (!owner?.permissions.canNote) return null
-  const endpoint = owner.conversation.streams.find(({ stream }) => stream.endpointId === workingEndpointId)!.stream.endpoint
-  const clientsEmailRequest = ClientsEmailRequestSchema.parse({ identityId, agentEndpointId: workingEndpointId, selectionKind: input.selection.kind,
-    references: ordered.map((row) => ({ conversationId: row.conversationId, streamId: row.streamId, messageId: row.id })),
+  const endpoint = owner.conversation.streams
+    .find(({ stream }) => stream.endpointId === workingEndpointId)!.stream.endpoint
+  const clientsEmailRequest = ClientsEmailRequestSchema.parse({ identityId, agentEndpointId: workingEndpointId, 
+    selectionKind: input.selection.kind,
+    references: ordered.map((row) => ({
+      conversationId: row.conversationId, streamId: row.streamId, messageId: row.id,
+    })),
   })
   const { threadId } = await prisma.$transaction(async (tx) => {
     await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${endpoint.id}))`
-    if ((await findChannelResponder(tx, endpoint.id))?.agentId !== agentId) refuse('AGENT_CHANGED', 'The channel agent changed.')
+    if ((await findChannelResponder(tx, endpoint.id))?.agentId !== agentId)
+      refuse('AGENT_CHANGED', 'The channel agent changed.')
     const current = await tx.commsConversation.findUniqueOrThrow({ where: { id: oldest.id } })
-    if (current.agentThreadId && (await tx.thread.findUnique({ where: { id: current.agentThreadId } }))?.agentId !== agentId) {
+    const threadAgent = current.agentThreadId
+      ? await tx.thread.findUnique({ where: { id: current.agentThreadId }, select: { agentId: true } }) : null
+    if (threadAgent && threadAgent.agentId !== agentId) {
       refuse('AGENT_CHANGED', 'The agent on this conversation changed. Open its activity to continue.')
     }
     const result = await ensureCommsConversationThread(tx, { conversation: current, endpoint, agentId,
@@ -84,7 +96,8 @@ export const requestCommsSenderReply = async (
     clientMessageId: input.clientMessageId, clientsEmailRequest,
     agentMentions: [{ agentId: parseAgentId(agentId), type: 'agent' }],
   })
-  if (result.kind !== 'created' && result.kind !== 'replayed') refuse('REQUEST_UNAVAILABLE', 'The request could not be posted.')
+  if (result.kind !== 'created' && result.kind !== 'replayed')
+    refuse('REQUEST_UNAVAILABLE', 'The request could not be posted.')
   const thread = await prisma.thread.findUniqueOrThrow({ where: { id: threadId }, include: { channel: true } })
   return { result, thread, threadId, messageId: result.message.id }
 }

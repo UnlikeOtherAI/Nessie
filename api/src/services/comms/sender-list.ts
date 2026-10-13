@@ -30,7 +30,9 @@ export const groupCommsSenders = (rows: readonly Projection[], sort: CommsConver
       groups.set(id, group)
     }
     group.conversationIds.push(row.id)
-    for (const { stream } of row.streams) if (!group.endpointIds.includes(stream.endpointId)) group.endpointIds.push(stream.endpointId)
+    for (const { stream } of row.streams) {
+      if (!group.endpointIds.includes(stream.endpointId)) group.endpointIds.push(stream.endpointId)
+    }
     if (row.oldestNeedsReplyAt && (!group.oldestNeedsReplyAt || row.oldestNeedsReplyAt < group.oldestNeedsReplyAt)) {
       group.oldestNeedsReplyAt = row.oldestNeedsReplyAt
     }
@@ -64,5 +66,6 @@ export const loadCommsSenderList = async (
   const groups = groupCommsSenders(rows, sort).filter((row) => !parsed || after(row, parsed))
   const page = groups.slice(0, 50)
   const last = page.at(-1)
-  return { groups: page, ...(groups.length > 50 && last ? { nextCursor: encodeCommsConversationCursor(sort, last) } : {}) }
+  return { groups: page,
+    ...(groups.length > 50 && last ? { nextCursor: encodeCommsConversationCursor(sort, last) } : {}) }
 }

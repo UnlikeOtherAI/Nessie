@@ -120,10 +120,12 @@ export const runClientsReadTool = async (
 ): Promise<ClientsToolResult> => {
   const args = ReadSchema.parse(input)
   const channels = await agentClientChannels(context)
-  const target = await agentConversation(context, channels, args.conversationId ?? runConversationId(context))
+  const target = await agentConversation(context, channels, args.conversationId ?? runConversationId(context),
+    { messageId: args.messageId })
   // Before a byte of the conversation is read: a throw after this point still
   // leaves the run knowing it consumed the channel's team.
-  stampClientsRead(context, [target.channel])
+  stampClientsRead(context, channels.filter((channel) =>
+    target.conversation.streams.some(({ stream }) => stream.endpointId === channel.endpointId)))
   return {
     outputPreview: await renderClientsConversation(context, target, { limit: args.limit ?? 30, now: new Date(),
       ...(args.messageId ? { messageId: args.messageId } : {}),
@@ -155,7 +157,7 @@ const tokenStillCurrent = async (
   token: NonNullable<ReturnType<typeof decodeClientsReplyToken>>,
 ): Promise<boolean> => {
   const latest = await context.prisma.commsMessage.findFirst({
-    where: { conversationId: target.conversation.id, ...(token.e ? { id: token.m, streamId: token.s } : {}), kind: 'inbound',
+    where: { conversationId: target.conversation.id, ...(token.e ? { id: token.m, streamId: token.s } : {}), kind: 'inbound', providerDeletedAt: null,
       ...(target.channel.provider === 'email' && !token.e ? { noReplyNeededAt: null, importedAt: null } : {}) },
     orderBy: [{ occurredAt: 'desc' }, { id: 'desc' }],
     select: { id: true, streamId: true },
@@ -208,7 +210,7 @@ export const runClientsReplyTool = async (
   const token = decodeClientsReplyToken(args.replyToken)
   if (!token) throw new Error(CLIENTS_TOKEN_INVALID)
   const channels = await agentClientChannels(context)
-  const target = await agentConversation(context, channels, token.c)
+  const target = await agentConversation(context, channels, token.c, { streamId: token.s })
   if (!target.conversation.streams.some(({ stream }) => stream.id === token.s)) throw new Error(CLIENTS_NOT_FOUND)
   if (!context.toolCallId) throw new Error(CLIENTS_NOT_SENT)
   const idempotencyKey = clientsReplySendKey(context.run.id, context.toolCallId)
