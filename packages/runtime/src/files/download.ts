@@ -103,20 +103,21 @@ export type AttachmentDownload =
 export const resolveAttachmentDownload = async (
   storage: Storage,
   attachment: Attachment,
-  options: { minBytes: number },
+  options: { minBytes: number; expiresInSeconds?: number },
 ): Promise<AttachmentDownload | null> => {
   const sign = storage.signedDownloadUrl?.bind(storage)
-  if (sign && attachment.sizeBytes >= BigInt(options.minBytes)) {
+  const expiresInSeconds = Math.min(SIGNED_DOWNLOAD_EXPIRY_SECONDS, Math.floor(options.expiresInSeconds ?? SIGNED_DOWNLOAD_EXPIRY_SECONDS))
+  if (sign && expiresInSeconds > 0 && attachment.sizeBytes >= BigInt(options.minBytes)) {
     try {
       const url = await sign(attachment.storageKey, {
         disposition: attachmentDisposition(attachment.mime),
-        expiresInSeconds: SIGNED_DOWNLOAD_EXPIRY_SECONDS,
+        expiresInSeconds,
         filename: attachment.filename,
         mime: attachment.mime,
       })
       return {
         attachment,
-        expiresInSeconds: SIGNED_DOWNLOAD_EXPIRY_SECONDS,
+        expiresInSeconds,
         kind: 'redirect',
         url,
       }

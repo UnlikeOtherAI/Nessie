@@ -67,7 +67,8 @@ export const UoaCompanyStoragePanel = () => {
             onClick={() => value.setup && setup.mutate({ catalogId: value.setup.action.body.catalog_id,
               consentVersion: value.setup.consent_version, accepted: true })}>{t('storage.setup')}</button>
         </div>}
-        {!value.setup && !value.subscription && <p className="text-sm text-[color:var(--tx2)]">
+        {!value.setup && !value.subscription && !value.pending_expansion && !value.payment_recoveries.length
+          && <p className="text-sm text-[color:var(--tx2)]">
           {t(value.state === 'billing_region_required' ? 'storage.regionRequired'
             : value.state === 'ready' ? 'storage.ready' : 'storage.preparing')}</p>}
         {value.pending_expansion && <Notice tone="warning" size="sm">

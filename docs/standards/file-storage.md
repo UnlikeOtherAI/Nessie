@@ -1,5 +1,14 @@
 # File storage & accounting — single chokepoint
 
+Chat-linked downloads and thumbnails revalidate their source history on every
+request and use `private, no-cache`, including a conditional 304. Their signed
+URL lifetime is bounded by both the current UOA receipt and the original
+message's fourteen-day edge, with a maximum of 60 seconds. When a recent source
+remains readable during an authority outage, the API streams it rather than
+minting an unbounded capability. Independent documents retain their own ACL and
+immutable-byte caching. The public `FileService` types live in `files/contracts.ts`;
+the implementation and every byte operation remain at the same chokepoint.
+
 Authoritative standard. `AGENTS.md` → "File storage & accounting" carries the
 one-line summary and points here; **this file is the rule.**
 

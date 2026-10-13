@@ -2,10 +2,10 @@ import { Prisma, type PrismaClient } from '@prisma/client'
 import { commercialClientFor, createCommercialClient, type CommercialClientDeps } from './uoa-commercial-client.js'
 import { isUoaDeploymentConfigured } from './uoa-live-entitlements.js'
 
-export type CompanyHistoryPolicy =
+export type CompanyHistoryPolicy = (
   | { kind: 'local' | 'full'; since: null }
   | { kind: 'limited'; since: Date }
-  | { kind: 'unavailable'; since: Date }
+  | { kind: 'unavailable'; since: Date }) & { validUntil?: Date }
 
 /** One product history decision; every consumer still applies its own team and disclosure ACL. */
 export const resolveCompanyHistoryPolicy = async (
@@ -23,7 +23,8 @@ export const resolveCompanyHistoryPolicy = async (
   try {
     const client = Object.keys(deps).length ? createCommercialClient(deps) : commercialClientFor(prisma)
     const entitlement = await client.entitlement(organization.externalOrgId)
-    return entitlement.full_access ? { kind: 'full', since: null } : { kind: 'limited', since: recent }
+    const validUntil = new Date(entitlement.valid_until)
+    return entitlement.full_access ? { kind: 'full', since: null, validUntil } : { kind: 'limited', since: recent, validUntil }
   } catch {
     // No unknown response is interpreted as paid access. Recent text remains available;
     // the distinct unavailable state is not a free assignment or a deletion policy.

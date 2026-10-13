@@ -140,11 +140,11 @@ const CreditsScreen = ({ eyebrowKey, titleKey, region = false }: {
                   <>
                     {canReadStatement && <UoaBillingPlanSummary />}
                     <UoaBillingRecurringAddonsPanel />
-                    <UoaCompanyStoragePanel />
                   </>
                 )}
                 onViewStatement={canReadStatement ? () => setView('statement') : undefined}
               />
+              <UoaCompanyStoragePanel />
               {!regionFirst && regionSection}
               {canReadStatement && (
                 <SettingsGroup title={t('invoices.title')}>

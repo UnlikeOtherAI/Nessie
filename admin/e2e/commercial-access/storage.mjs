@@ -29,7 +29,8 @@ const open = async (browser, width) => {
   })
   const page = await context.newPage()
   await page.clock.install({ time: new Date('2026-10-13T12:00:00.000Z') })
-  const state = { kind: 'setup', manager: true, setupRequests: [], recoveryRequests: [], hold: false, release: null }
+  const state = { kind: 'setup', manager: true, creditsFailure: width === 390,
+    setupRequests: [], recoveryRequests: [], hold: false, release: null }
   const baseline = createSidebarMenuFixtures()
   const errors = []
   const consoleErrors = []
@@ -40,7 +41,8 @@ const open = async (browser, width) => {
     const json = data => route.fulfill({ json: { data } })
     if (path === '/api/billing/capability') return json({ canManageBilling: state.manager,
       canReadStatement: state.manager, scope: { organisationId: ids.org, teamId: ids.team, userId: ids.user, tokenVersion: 7 } })
-    if (path === '/api/billing/credits') return json(credits)
+    if (path === '/api/billing/credits') return state.creditsFailure
+      ? route.fulfill({ status: 503, json: { error: { code: 'UOA_BILLING_UPSTREAM_REJECTED' } } }) : json(credits)
     if (path === '/api/billing/recurring-addons') return json(addons)
     if (path === '/api/billing/statement') return json(statement)
     if (path === '/api/billing/region') return json({ region: 'EUROPE', currency: 'EUR',

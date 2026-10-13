@@ -236,6 +236,22 @@ Diagnostics identified a fixture-envelope error: the public recurring-addons
 example wraps its read projection in `recurring_addons`. The storage journey
 now supplies that exact projection rather than the complete example envelope.
 
+At `6e76fff02`, the complete headless history and storage journeys passed at
+1280 and 390 pixels. The consent and recovery screenshots were inspected:
+the UOA-authored price and consent, required checkbox, exact retry and every
+unresolved invoice action remained readable and reachable. Synthetic activity
+WebSocket handshake errors were recorded separately; no page errors occurred.
+
+The next source-boundary checkpoint adds fresh disclosure and frozen goal
+source checks, bounded attachment signatures, and revalidation of chat-linked
+download/thumbnail caches. It adds actual signature/proxy route tests and the
+goal lifecycle database evaluation to the focused commercial task. Storage
+recovery is independently mounted on its billing home even when the optional
+credit balance fails; the phone browser fixture exercises that condition.
+These additions await a new focused run. Legitimately shared content is not
+retroactively tracked by these changes; they check the original source before
+a new read or grant, under the existing disclosure rules.
+
 Run focused server checks through Turbo, with `DATABASE_URL` exported:
 
 ```sh

@@ -47,3 +47,23 @@ test('renewing a one-message grant records the current approving author', async 
   assert.equal(update?.grantedByUserId, 'author-b')
   assert.equal(update?.revokedAt, null)
 })
+
+test('a fresh disclosure cannot grant old source bytes while commercial authority is unavailable', async () => {
+  let grants = 0
+  const old = new Date(Date.now() - 30 * 24 * 60 * 60_000)
+  const prisma = {
+    organization: { findUnique: async () => ({ externalOrgId: 'synthetic-unavailable-company' }) },
+    message: { findFirst: async (input: { where: { createdAt?: { gte: Date } } }) => {
+      assert(input.where.createdAt?.gte, 'the original source needs the shared recent window')
+      return old < input.where.createdAt.gte ? null : { id: 'old-source', content: 'hidden history' }
+    } },
+    disclosureGrant: { upsert: async () => { grants += 1 } },
+    $executeRaw: async () => 0,
+    $transaction: async (work: (tx: unknown) => Promise<unknown>) => work(prisma),
+  }
+  await assert.rejects(grantMessageDisclosure(prisma as never, {
+    organizationId: 'company', userId: 'reader', messageId: 'old-source',
+    audienceId: 'room', expectedContent: 'hidden history',
+  }), { code: 'MESSAGE_NOT_FOUND' })
+  assert.equal(grants, 0)
+})

@@ -6,6 +6,7 @@ import {
   resolveDisclosureViewer,
 } from './disclosure-access.js'
 import { viewerSatisfiesBasis, type DisclosureViewer } from './disclosure-predicate.js'
+import { companyMessageHistoryWhere, resolveCompanyHistoryPolicy, type CompanyHistoryPolicy } from './company-history.js'
 
 /**
  * Grants lift a restriction. Two kinds, both evaluated at read time:
@@ -135,6 +136,7 @@ type GrantableMessage = {
 const loadGrantableMessage = async (
   prisma: DisclosureGrantPrisma,
   input: { organizationId: string; uoaIdentity?: UoaSessionIdentity; userId: string; messageId: string },
+  historyPolicy?: CompanyHistoryPolicy,
 ): Promise<GrantableMessage> => {
   // Organisation scope alone is not enough to be *in the room*. Satisfying a
   // message's basis (a team scope, say) does not imply membership of the
@@ -144,6 +146,7 @@ const loadGrantableMessage = async (
   const message = await prisma.message.findFirst({
     where: {
       id: input.messageId,
+      ...companyMessageHistoryWhere(historyPolicy ?? await resolveCompanyHistoryPolicy(prisma, input.organizationId)),
       thread: {
         channel: {
           organizationId: input.organizationId,
@@ -259,6 +262,7 @@ export const grantMessageDisclosure = async (
   prisma: PrismaClient,
   input: GrantMessageDisclosureInput,
 ): Promise<{ id: string }> => {
+  const historyPolicy = await resolveCompanyHistoryPolicy(prisma, input.organizationId)
   return prisma.$transaction(async (tx) => {
     // The content-change trigger takes this exact lock before it revokes
     // grants. Take it before reading, validating or upserting, so a grant can
@@ -267,7 +271,7 @@ export const grantMessageDisclosure = async (
       hashtextextended(${`disclosure-message:${input.messageId}`}::text, 0)
     )`
 
-    const message = await loadGrantableMessage(tx, input)
+    const message = await loadGrantableMessage(tx, input, historyPolicy)
     if (message.content !== input.expectedContent) {
       throw new DisclosureGrantError(
         'DISCLOSURE_CONTENT_CHANGED',

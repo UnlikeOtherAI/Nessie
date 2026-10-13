@@ -97,6 +97,23 @@ test('an object at or past the threshold is answered with a signed URL', async (
   assert.equal(storage.signed.length, 1)
 })
 
+test('a short authority window bounds the signature, and zero uses the stream without signing', async () => {
+  for (const seconds of [12, 0]) {
+    const storage = fakeStorage('signs')
+    const download = await resolveAttachmentDownload(storage, attachmentRow({ sizeBytes: 1024n }),
+      { minBytes: 1024, expiresInSeconds: seconds })
+    if (seconds) {
+      assert.equal(download?.kind, 'redirect')
+      assert.equal(storage.signed[0]?.expiresInSeconds, seconds)
+      assert.equal(storage.streamed.length, 0)
+    } else {
+      assert.equal(download?.kind, 'stream')
+      assert.equal(storage.signed.length, 0)
+      assert.equal(storage.streamed.length, 1)
+    }
+  }
+})
+
 test('an object under the threshold is still proxied', async () => {
   const storage = fakeStorage('signs')
 

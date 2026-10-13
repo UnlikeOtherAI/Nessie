@@ -33,6 +33,7 @@ import { registerUploadRoutes } from '../src/routes/uploads.js'
 
 const organizationId = '00000000-0000-4000-8000-0000000005a0'
 const projectId = '00000000-0000-4000-8000-0000000005a1'
+const teamId = '00000000-0000-4000-8000-0000000005a2'
 const channelId = '00000000-0000-4000-8000-0000000005b1'
 const memberId = '00000000-0000-4000-8000-0000000005aa'
 const outsiderId = '00000000-0000-4000-8000-0000000005ab'
@@ -44,7 +45,7 @@ const BODY = 'proxied bytes'
 
 const actorContextFor = (userId: string): AuthorizedActionContext => ({
   actor: { actorType: 'user', actorId: userId, roles: ['member'] },
-  tenant: { organizationId, projectId },
+  tenant: { organizationId, projectId, teamId },
   actionContext: { requestId: `req-signed-${userId}` },
 })
 
@@ -110,6 +111,7 @@ const makeApp = (options: {
   // fails `canAccessMessageAttachment` exactly the way a stranger does in
   // production.
   const prisma = {
+    organization: { findUnique: async () => ({ externalOrgId: null }) },
     dashboardDataset: { findMany: async () => [] },
     dashboardSourceMaterial: { findMany: async () => [] },
     // No Clients customer picture is any of these files.
@@ -144,15 +146,18 @@ const makeApp = (options: {
       }: {
         where: {
           id: string
-          thread: { channel: { OR: Array<{ members?: { some: { userId: string } } }> } }
+          thread: { channel: { organizationId?: string; OR?: Array<{ members?: { some: { userId: string } } }> } }
         }
       }) => {
         if (where.id !== messageId) return null
+        if (!where.thread.channel.OR) return where.thread.channel.organizationId === organizationId
+          ? { createdAt: new Date() } : null
         const asks = where.thread.channel.OR.some(
           (clause) => clause.members?.some.userId === memberId,
         )
         return asks ? {
           id: messageId,
+          createdAt: new Date(),
           agentId: null,
           basisScopes: [],
           disclosureSources: [],
@@ -247,6 +252,7 @@ test('a download under the threshold is still proxied, with its metering labelle
 
     assert.equal(response.statusCode, 200)
     assert.equal(response.body, BODY)
+    assert.equal(response.headers['cache-control'], 'private, no-cache')
     assert.deepEqual(storage.signed, [])
     const usage = usageEvents[0] as { metadata: Record<string, unknown> }
     assert.equal(usage.metadata.delivery, 'proxy')

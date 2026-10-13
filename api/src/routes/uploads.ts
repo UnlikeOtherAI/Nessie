@@ -11,6 +11,7 @@ import {
   type LedgerAttribution,
   QuotaExceededError,
   recordStorageTransferUsage,
+  resolveCompanyMessageDownloadLifetime,
 } from '@nessie/runtime'
 
 import { createApiResponse, sendApiError } from '../lib/api.js'
@@ -58,6 +59,7 @@ export type AttachmentTransferUsage = {
   startedAt: number
   // Route identifier recorded on the usage event (e.g. `api.attachments`).
   source: string
+  historyBound?: boolean
 }
 
 // Answer one attachment download. Shared by every download route so the
@@ -74,6 +76,7 @@ export const sendAttachmentDownload = (
   usage: AttachmentTransferUsage,
 ): FastifyReply => {
   const { attachment } = download
+  const cacheControl = usage.historyBound ? 'private, no-cache' : ATTACHMENT_CACHE_CONTROL
   const etag = attachmentETag(attachment)
   reply.header('etag', etag)
   reply.header('last-modified', attachment.createdAt.toUTCString())
@@ -81,7 +84,7 @@ export const sendAttachmentDownload = (
     if (download.kind === 'stream') {
       download.stream.destroy()
     }
-    reply.header('cache-control', ATTACHMENT_CACHE_CONTROL)
+    reply.header('cache-control', cacheControl)
     return reply.code(304).send()
   }
   // Metered on both arms and for the same bytes: a redirected transfer is still
@@ -108,7 +111,7 @@ export const sendAttachmentDownload = (
     reply.header('referrer-policy', 'no-referrer')
     return reply.redirect(download.url, 302)
   }
-  reply.header('cache-control', ATTACHMENT_CACHE_CONTROL)
+  reply.header('cache-control', cacheControl)
   reply.header('content-type', attachment.mime)
   reply.header('content-length', attachment.sizeBytes.toString())
   // Never let the browser sniff a download into active content.
@@ -267,7 +270,14 @@ export const registerUploadRoutes = (app: FastifyInstance, deps: RouteDeps): voi
 
     // Only now, past the ACL above, does the FileService decide how the bytes
     // travel — and only then can a signed URL exist for them.
-    const download = await fileService.openDownload(id, actorContext.tenant.organizationId)
+    const expiresInSeconds = attachment.messageId ? await resolveCompanyMessageDownloadLifetime(
+      prisma, actorContext.tenant.organizationId, attachment.messageId) : undefined
+    if (expiresInSeconds === null) {
+      sendApiError(reply, 404, 'ATTACHMENT_NOT_FOUND', 'Attachment not found')
+      return reply
+    }
+    const download = await fileService.openDownload(id, actorContext.tenant.organizationId,
+      expiresInSeconds === undefined ? undefined : { expiresInSeconds })
     if (!download) {
       sendApiError(reply, 404, 'ATTACHMENT_BYTES_MISSING', 'Attachment bytes not found')
       return reply
@@ -277,6 +287,7 @@ export const registerUploadRoutes = (app: FastifyInstance, deps: RouteDeps): voi
       attribution: attributionFromActorContext(actorContext),
       prisma,
       source: 'api.attachments',
+      historyBound: Boolean(attachment.messageId),
       startedAt,
     })
   })
@@ -327,6 +338,7 @@ export const registerUploadRoutes = (app: FastifyInstance, deps: RouteDeps): voi
       attribution: attributionFromActorContext(actorContext),
       prisma,
       source: 'api.attachments.thumbnail',
+      historyBound: Boolean(attachment.messageId),
       startedAt,
     })
   })

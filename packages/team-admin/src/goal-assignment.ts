@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto'
 import type { PrismaClient } from '@prisma/client'
-import { canUserReadDisclosureBasis, canUserReadRunDerivedRecord } from '@nessie/runtime'
+import { canUserReadDisclosureBasis, canUserReadRunDerivedRecord,
+  companyMessageHistoryWhere, resolveCompanyHistoryPolicy } from '@nessie/runtime'
 import { AuthorizedActionContextSchema, type AuthorizedActionContext, type GoalOwner, GoalRevisionSchema, isAdminActor,
   redactDetectedSecrets, GoalSpecSchema, RunExecuteJobPayloadSchema } from '@nessie/schemas'
 import { requireOutcomeJob, OutcomeJobError } from './outcome-job-authority.js'
@@ -77,7 +78,8 @@ export const loadGoalAssignment = async (prisma: PrismaClient, context: Authoriz
       continue // Historical bytes remain durable; retrieval must revalidate their own source grants.
     }
     const sourceMessage = await prisma.message.findFirst({ where: { id: lineage.sourceMessageId,
-      deletedAt: null }, select: { id: true } })
+      deletedAt: null, thread: { channel: { organizationId: row.organizationId } },
+      ...companyMessageHistoryWhere(await resolveCompanyHistoryPolicy(prisma, row.organizationId)) }, select: { id: true } })
     if (!sourceMessage) {
       throw new OutcomeJobError('GOAL_SOURCE_REVOKED', 'The assignment source message is unavailable', 403)
     }
