@@ -59,7 +59,10 @@ not claim to sandbox the host administrator.
    `nessie-*.service` unit names in the protected
    `/var/lib/nessie-deployment/credential-runtime-units` inventory. The guard
    masks/stops each before migration. A surviving unit or unmanaged Nessie
-   API/worker/poller Node process prevents the proof. Migrate such a runtime to
+   API/worker/poller Node process prevents the proof. Host-process inventory also
+   checks Nessie vault configuration without emitting environment contents, so
+   a poller outside a Nessie-named checkout cannot escape the stop proof.
+   Migrate such a runtime to
    a verified compatible generation before deliberately unmasking its unit.
    Do not hand-launch untracked pollers or alternate container images: give
    supported containers the explicit credential-runtime label.

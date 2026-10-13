@@ -13,7 +13,12 @@ function fixture() {
   const dir = fs.mkdtempSync(path.join(root, '.credential-cutover-test-'));
   const state = path.join(dir, 'state');
   const bin = path.join(dir, 'bin');
-  fs.mkdirSync(state); fs.mkdirSync(bin);
+  const proc = path.join(dir, 'proc');
+  fs.mkdirSync(state); fs.mkdirSync(bin); fs.mkdirSync(proc);
+  const isolatedGuard = path.join(dir, 'credential-authority-guard.sh');
+  // The unit fixture controls its own process inventory, never host dev loops.
+  fs.writeFileSync(isolatedGuard, fs.readFileSync(guard, 'utf8')
+    .replace('/proc/[0-9]*', `"${proc.replaceAll('\\', '/')}"/[0-9]*`));
   // Paused old refresh and pending-confirm holders are inert until stopped.
   // A separately launched poller uses a vault config, not a Compose label.
   for (const id of ['refresh', 'confirm', 'poller']) {
@@ -46,10 +51,10 @@ esac
 `, { mode: 0o700 });
   const env = { ...process.env, PATH: `${bin}${path.delimiter}${process.env.PATH}`,
     NESSIE_DEPLOYMENT_STATE_DIR: state, TEST_STATE: state };
-  const run = (args, options = {}) => spawnSync(bash, [guard, ...args], {
+  const run = (args, options = {}) => spawnSync(bash, [isolatedGuard, ...args], {
     encoding: 'utf8', env: { ...env, ...options.env }, input: options.input, windowsHide: true,
   });
-  return { dir, bin, env, state, run, close: () => fs.rmSync(dir, { recursive: true, force: true }) };
+  return { dir, bin, env, state, proc, run, close: () => fs.rmSync(dir, { recursive: true, force: true }) };
 }
 
 test('paused refresh/confirm and separately launched poller stop before retirement; floor survives failed release', () => {
@@ -78,6 +83,22 @@ test('a surviving poller prevents migration even after all ordinary API containe
     const result = f.run(['stop-proof'], { env: { TEST_SURVIVOR: '1' } });
     assert.equal(result.status, 1);
     assert.match(result.stderr, /survived stop/);
+    assert.equal(fs.readFileSync(path.join(f.state, 'compatibility-floor'), 'utf8'), '1\n');
+  } finally { f.close(); }
+});
+
+test('a standalone token-capable host poller prevents stop proof even outside a Nessie-named checkout', () => {
+  const f = fixture();
+  try {
+    const processDir = path.join(f.proc, '100');
+    fs.mkdirSync(processDir);
+    fs.writeFileSync(path.join(processDir, 'comm'), 'node\n');
+    fs.writeFileSync(path.join(processDir, 'cmdline'), 'node\0custom-poller.js\0');
+    fs.writeFileSync(path.join(processDir, 'environ'), 'NESSIE_SUBSCRIPTION_VAULT_PROJECT_ID=test-only\0');
+    assert.equal(f.run(['arm', 'verified-image']).status, 0);
+    const result = f.run(['stop-proof']);
+    assert.equal(result.status, 1);
+    assert.match(result.stderr, /Unmanaged Nessie credential runtime/);
     assert.equal(fs.readFileSync(path.join(f.state, 'compatibility-floor'), 'utf8'), '1\n');
   } finally { f.close(); }
 });
@@ -162,7 +183,9 @@ test('compatible launcher passes its held lock without a second-lock deadlock', 
     fs.mkdirSync(source, { recursive: true });
     fs.writeFileSync(path.join(source, 'deployment-compatibility'), '1\n');
     fs.writeFileSync(path.join(source, 'deployment-lock-protocol'), '1\n');
-    fs.writeFileSync(path.join(source, 'redeploy.sh'), '#!/usr/bin/env bash\n[ "$_NESSIE_DEPLOY_LOCK_INHERITED" = 1 ] && /usr/bin/flock -n 9\n');
+    const redeploy = fs.readFileSync('infrastructure/compose/redeploy.sh', 'utf8');
+    fs.writeFileSync(path.join(source, 'redeploy.sh'), redeploy.slice(0, redeploy.indexOf('# Protected host authority'))
+      .replaceAll('/var/lock/nessie-redeploy.lock', lock));
     const result = spawnSync(bash, [launcher, path.join(f.dir, 'compatible-source')], {
       env: f.env, encoding: 'utf8', windowsHide: true, timeout: 10_000,
     });
