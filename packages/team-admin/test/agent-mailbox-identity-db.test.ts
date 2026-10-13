@@ -4,6 +4,8 @@ import { randomUUID } from 'node:crypto'
 import { readFile } from 'node:fs/promises'
 import { PrismaClient } from '@prisma/client'
 import { canReadAgentMailbox } from '@nessie/runtime'
+import { buildViewerThreadWhere } from '../src/agent-conversation-access.js'
+import { buildDisclosureReadableThreadWhere } from '../src/agent-record.js'
 import { createAgentMailbox, loadAgentMailbox, updateAgentMailbox,
   mailboxLabelFromName } from '../src/agent-mailbox.js'
 
@@ -56,8 +58,12 @@ dbTest('mailbox identities preserve PA collision reservations across teams and p
     assert.equal(first.enabled, true)
     assert.equal(first.canSend, false)
     assert.equal(first.sendPolicy, 'auto_reply')
+    const renewedOrigin = { userId: users[0].id, consentId: randomUUID() }
     await updateAgentMailbox(prisma, { mailboxId: first.id, organizationId: org.id,
-      teamId: teams[0].id, canSend: true })
+      teamId: teams[0].id, canSend: true, inferenceOrigin: renewedOrigin })
+    const renewed = await prisma.agentMailbox.findUniqueOrThrow({ where: { id: first.id },
+      select: { inferenceOrigin: true } })
+    assert.deepEqual(renewed.inferenceOrigin, renewedOrigin)
     const paused = await updateAgentMailbox(prisma, { mailboxId: first.id, organizationId: org.id,
       teamId: teams[0].id, enabled: false })
     assert.equal(paused?.canSend, false)
@@ -66,6 +72,12 @@ dbTest('mailbox identities preserve PA collision reservations across teams and p
       teamId: teams[0].id, enabled: true })
     assert.equal(resumed?.id, first.id)
     assert.equal(resumed?.canSend, false)
+    await prisma.agentMailbox.update({ where: { id: first.id }, data: { retiredAt: new Date() } })
+    const normalHomeThread = await prisma.thread.findFirstOrThrow({ where: { channelId: first.channelId,
+      emailConversation: { is: null } } })
+    assert.equal(await prisma.thread.count({ where: { id: normalHomeThread.id,
+      ...buildViewerThreadWhere(users[0].id, org.id, teams[0].id) } }), 1,
+    'retiring email cannot hide the person’s ordinary PA conversation')
     const privateAgent = await prisma.agent.create({ data: { name: 'Private Scout', organizationId: org.id,
       teamId: teams[0].id, ownerUserId: users[0].id, visibility: 'private' } })
     const privateMailbox = await createAgentMailbox(prisma, { agentId: privateAgent.id, organizationId: org.id,
@@ -76,7 +88,8 @@ dbTest('mailbox identities preserve PA collision reservations across teams and p
     await prisma.organizationMember.update({ where: { organizationId_userId: {
       organizationId: org.id, userId: users[0].id,
     } }, data: { deactivatedAt: new Date() } })
-    assert.equal(await canReadAgentMailbox(prisma, reader), false, 'membership revocation closes personal mail reads')
+    assert.equal(await canReadAgentMailbox(prisma, { ...reader, mailboxId: privateMailbox.id }), false,
+      'membership revocation closes personal mail reads')
   } finally {
     await prisma.agentMailbox.deleteMany({ where: { organizationId: org.id } })
     await prisma.personalAssistantMailAssignment.deleteMany({ where: { organizationId: org.id } })
@@ -92,7 +105,7 @@ dbTest('ordinary agent names are atomically unique within a team across Unicode/
   try {
     const project = await prisma.project.create({ data: { name: 'Names', organizationId: org.id } })
     const team = await prisma.team.create({ data: { name: 'Names', projectId: project.id } })
-    const outcomes = await Promise.allSettled([' René ', 'RENE\u0301'].map((name) => prisma.agent.create({
+    const outcomes = await Promise.allSettled(['\u00a0René\t', 'RENE\u0301'].map((name) => prisma.agent.create({
       data: { name, organizationId: org.id, teamId: team.id, role: 'assistant' },
     })))
     assert.equal(outcomes.filter((row) => row.status === 'fulfilled').length, 1)
@@ -100,6 +113,44 @@ dbTest('ordinary agent names are atomically unique within a team across Unicode/
     assert.equal(loser.reason.code, 'P2002')
   } finally {
     await prisma.organization.delete({ where: { id: org.id } })
+    await prisma.$disconnect()
+  }
+})
+
+dbTest('ordinary entitled nonmembers can read a private mailbox operations room within the selected team', async () => {
+  const prisma = new PrismaClient()
+  const org = await prisma.organization.create({ data: { name: `mail-operations-${randomUUID()}` } })
+  const users = await Promise.all([0, 1].map(async () => prisma.user.create({ data: {
+    email: `${randomUUID()}@test.local`, displayName: 'Operations test',
+  } })))
+  try {
+    const project = await prisma.project.create({ data: { name: 'Operations', organizationId: org.id } })
+    const team = await prisma.team.create({ data: { name: 'Operations', projectId: project.id } })
+    await prisma.project.update({ where: { id: project.id }, data: { teamId: team.id } })
+    for (const user of users) {
+      await prisma.organizationMember.create({ data: { organizationId: org.id, userId: user.id, role: 'member' } })
+      await prisma.teamMember.create({ data: { teamId: team.id, userId: user.id } })
+    }
+    const agent = await prisma.agent.create({ data: { name: 'Shared Research', organizationId: org.id,
+      teamId: team.id, ownerUserId: users[0].id } })
+    const room = await prisma.channel.create({ data: { organizationId: org.id, projectId: project.id,
+      teamId: team.id, label: 'Research', slug: 'research', visibility: 'public' } })
+    await prisma.agentBinding.create({ data: { agentId: agent.id, channelId: room.id } })
+    const mailbox = await createAgentMailbox(prisma, { agentId: agent.id, organizationId: org.id,
+      teamId: team.id, createdByUserId: users[0].id, defaultDomain: 'team.org.nessie.works', localPart: 'research' })
+    assert.equal(await prisma.channelMember.count({ where: { channelId: mailbox.channelId, userId: users[1].id } }), 0)
+    const operations = await prisma.thread.findFirstOrThrow({ where: { channelId: mailbox.channelId } })
+    assert.equal(await prisma.thread.count({ where: { id: operations.id,
+      ...buildViewerThreadWhere(users[1].id, org.id, team.id) } }), 1)
+    assert.equal(await prisma.thread.count({ where: { id: operations.id,
+      ...buildDisclosureReadableThreadWhere({ userId: users[1].id, organizationId: org.id, teamId: team.id }) } }), 1)
+    await prisma.agentBinding.deleteMany({ where: { agentId: agent.id, channelId: room.id } })
+    assert.equal(await prisma.thread.count({ where: { id: operations.id,
+      ...buildViewerThreadWhere(users[1].id, org.id, team.id) } }), 0, 'loss of agent entitlement closes operations')
+  } finally {
+    await prisma.agentMailbox.deleteMany({ where: { organizationId: org.id } })
+    await prisma.organization.delete({ where: { id: org.id } })
+    await prisma.user.deleteMany({ where: { id: { in: users.map((row) => row.id) } } })
     await prisma.$disconnect()
   }
 })

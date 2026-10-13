@@ -1,4 +1,5 @@
 import { type Prisma, PrismaClient } from '@prisma/client'
+export * from './agent-mailbox-scope.js'
 
 export {
   buildCanonicalAuditPayload,
