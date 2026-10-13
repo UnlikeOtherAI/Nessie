@@ -1,7 +1,7 @@
 # Agent email
 
-Product contract agreed on 2026-10-13. This describes the requested behaviour;
-the delivery status at the end distinguishes it from the existing implementation.
+Product contract agreed on 2026-10-13. The delivery status at the end records
+implementation, verification and external rollout dependencies separately.
 The transport and disclosure rules in [the email standard](standards/agent-email.md)
 still apply. Deployment instructions live in [agent-email.md](agent-email.md).
 
@@ -65,8 +65,10 @@ case differences, leading/trailing whitespace or Unicode normalization differenc
 Enforce this atomically for creation, rename, Designer tools, imports and Store
 installation. A preflight check alone is insufficient when two creates race.
 Do not reveal the owner or name of an inaccessible private agent in a collision
-error. Existing duplicate names require an explicit migration/remediation report;
-do not silently rename people’s agents.
+error. Existing duplicate names require explicit remediation. On 2026-10-13 the
+owner approved keeping each oldest row and adding `(2)` to the newer duplicate,
+increasing the suffix only when already reserved. The migration records every
+old/new name in `agent_name_remediations`; it does not reuse a retired address.
 
 An agent’s address local part is generated from its name, with a reviewable
 preview before enablement. Normalize accents and separators for interoperable
@@ -282,11 +284,27 @@ approval. Runtime credentials are scoped and stored outside Git and logs.
 
 ## Delivery status and acceptance
 
-The existing implementation has hosted mail storage, MIME parsing, an inbox,
-SES transport, disclosure approvals and send deduplication. It currently excludes
-PAs/private/built-in agents, claims one deployment-wide address per agent, wakes
-eligible incoming mail directly and has no dedicated Spam/embedding workflow.
-Those restrictions do not meet this contract and must be replaced together.
+The integration branch contains team/principal mailbox identity, PA collision
+assignments, live access gates, independent receiving/sending controls, the shared
+Inbox/Sent/Spam surface, extraction and chunk embeddings, entitled search and
+`email_search`, durable Jev admission, sender trust and seven-day retention.
+Provider outages retry automatically; Spam restoration indexes without waking
+a reply. New mailbox creation uses `auto_reply` only behind the separate sending
+capability and instruction admission; existing explicit send policies remain.
+
+The headless desktop/phone journey, including all seven locales and recovery
+flows, passed on Minis. Integrated server/database checks and the external-agent
+send bridge are still under verification; this document does not claim live
+delivery before those checks and deployment complete. Focused gates are
+`test:agent-email-identity`, `test:agent-email-processing` and `test:agent-email`
+through Turbo with an exclusive migrated database; the browser journey is in
+[the UI verification guide](testing/agent-email-ui.md).
+
+The [AWS runbook](deployment/agent-mail-aws.md) records the provisioned SES/DNS
+resources and authenticated CLI profile on all three requested machines. AWS
+has requested further information for production access; sending remains in
+the sandbox. HTTPS subscription confirmation and a real application delivery
+test follow the verified application deployment.
 
 Work is complete only after proving:
 

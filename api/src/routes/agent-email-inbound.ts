@@ -80,7 +80,7 @@ export const registerAgentEmailInboundRoutes = (
       }
 
       const rawBody = readRawBody(request)
-      if (rawBody.length > MAX_BODY_BYTES) {
+      if (Buffer.byteLength(rawBody, 'utf8') > MAX_BODY_BYTES) {
         sendApiError(
           reply,
           413,

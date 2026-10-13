@@ -3,7 +3,7 @@
 The expanded product contract for every persistent agent, PA address naming,
 separate receiving/sending controls, Jev reply admission, searchable mail and
 seven-day Spam retention is [emails.md](../emails.md). Its delivery section
-distinguishes the requested change from the current implementation below.
+records the current verification and rollout status.
 
 Authoritative standard, moved verbatim out of [`AGENTS.md`](../../AGENTS.md)
 so it is read when the work touches this area rather than loaded into every
@@ -11,10 +11,10 @@ session. `AGENTS.md` carries the one-line invariant and points here; **this
 file is the rule**.
 
 - **An agent's mailbox is its own store, and everything about it is
-  structural.** Hosted agent email (`support@nessie.works`, Amazon SES
+  structural.** Hosted agent email (`support@team.org.nessie.works`, Amazon SES
   integrated directly, off unless four `NESSIE_EMAIL_*` variables are set) keeps
-  mail in `email_messages` rather than `Message` rows, with one backing
-  `agent_email` channel per mailbox and one thread per conversation as the
+  mail in `email_messages` rather than `Message` rows, with a private backing
+  channel per mailbox and one thread per conversation as the
   operations room. Four invariants carry it, each closing a fail-open: inbound
   **routes on the SES receipt envelope**, never the sender-written MIME headers,
   which omit Bcc and can name another tenant; delivery is **claimed once on the
@@ -55,8 +55,8 @@ file is the rule**.
   nothing in the room, so they carry no basis scope; the sink records them
   apart as organisation-wide reads, the gate reads that lane beside the basis,
   and they ask too ([disclosure-boundaries.md](disclosure-boundaries.md) →
-  "Organisation-wide reads"). The mailbox's own backing room is stored public
-  and is exempt, as the room above must be; the lane is not persisted, so a
+  "Organisation-wide reads"). The mailbox's own backing room is private and
+  remains exempt as the room above must be; the lane is not persisted, so a
   checkpoint continuation does not inherit it. No agent path reads an
   email attachment yet (`email_read` renders text bodies; `email_send` takes
   no attachments); the first to do so stamps its message's conversation scope.
@@ -80,13 +80,15 @@ file is the rule**.
 Moved verbatim out of the former `AGENTS.md` → "Agent email — an agent's own mailbox".
 
 
-Every agent can hold its own address (`support@nessie.works`): people CC it into
-a thread and it replies. **Amazon SES is integrated directly** — the
+Every persistent agent can opt into its own address
+(`support@team.org.nessie.works`). People can include it in a thread; replies
+require sending permission and current authorized instructions. **Amazon SES is integrated directly** — the
 deployment's own account sends and receives, an address is unique per
 deployment, and the feature is OFF unless four `NESSIE_EMAIL_*` variables are
 set (partial configuration is *named*, never degraded). Mail is **its own
-store**, not `Message` rows; each mailbox owns one backing channel
-(`ChannelSystemType.agent_email`) with one `Thread` per `EmailConversation` —
+store**, not `Message` rows; shared agents get a private operations channel,
+while PA/private/external inboxes reuse their existing personal home. Each
+mailbox uses one `Thread` per `EmailConversation` —
 the *operations room* for run reports and approval gates, while
 `/admin/agents/:agentId/mailbox` is the mail itself. Invariants:
 above (the plan's single `email:{mailboxId}` read scope is superseded by the

@@ -159,8 +159,11 @@ never discard them to hide a broken consumer.
 
 ## Sending access and final verification
 
-Production-access request submitted to SES on 2026-10-13; AWS review is
-`PENDING`. Domain verification alone does not remove the sandbox. Inspect:
+Production-access request submitted to SES on 2026-10-13. SES currently reports
+`DENIED`, while support case `179189521500465` is `pending-customer-action`:
+AWS's automated response asks for volume, recipient sources and a sample before
+a final decision. The response draft awaits the owner's permission to send.
+Domain verification alone does not remove the sandbox. Inspect:
 
 ```sh
 aws sesv2 get-account --profile nessie-mail --region eu-west-1 \

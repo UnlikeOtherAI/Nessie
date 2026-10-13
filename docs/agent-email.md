@@ -163,8 +163,8 @@ curl -s -o /dev/null -w '%{http_code}\n' -X POST \
   https://api.nessie.works/api/integrations/email/inbound -d '{}'
 ```
 
-Then give an agent an address from its page's **Access** tab (**Email address**,
-an organisation owner's to change), send it a message from a
+Then give an agent an address from its page's **Access** tab (**This agent has
+an email**, governed by its existing edit authority), send it a message from a
 real mailbox, and watch the conversation appear at
 `/admin/agents/:agentId/mailbox`. Worker logs `[worker.agent-email] disabled` when the
 configuration is incomplete.
@@ -182,8 +182,9 @@ configuration is incomplete.
 * **Deleting a mailbox retires its address permanently.** The row is kept and
   the unique index keeps the local part off the market, so a recycled name can
   never inherit an old correspondent's trust.
-* **What an agent may send is three gates, not one**: the `email_send` tool must
-  be granted to that agent on its page's Access tab, the mailbox's send policy decides
+* **Sending requires current authorization**: **Can send emails** is a separate
+  mailbox permission, authorized instructions govern whether it should send,
+  and inbound replies pass Jev before waking the agent. The mailbox's send policy decides
   whether a person approves each message, and a run that read anything its
   recipient cannot reach always parks an approval naming those sources. That
   includes another correspondent's conversation in the same mailbox, the
@@ -191,4 +192,11 @@ configuration is incomplete.
   spaces and connectors, and any public room other than the mailbox's own,
   even in the agent's own team; what the agent may say on its own belongs in
   its own documents.
+
+The [product contract](emails.md) describes naming, privacy and Spam behavior.
+Run `test:agent-email` through Turbo for transport, folder-list and send-gate
+regressions, plus the identity and processing gates linked there. Inbox list
+ordering, subjects, participants, snippets and counts derive only from messages
+in the selected folder; a newer Spam message cannot bump or relabel an Inbox
+conversation. Equal timestamps retain the id tie-breaker across pages.
 
