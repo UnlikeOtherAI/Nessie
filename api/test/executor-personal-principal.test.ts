@@ -1,12 +1,12 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import type { PrismaClient } from '@prisma/client'
-import { NessieConfigSchema } from '@nessie/config'
+import { loadConfig } from '@nessie/config'
 import { resolvePublicOrigin } from '../src/lib/public-origin.js'
 import { assertExecutorPersonalOrigin } from '../src/services/executor-personal-origin.js'
 import { resolveExecutorPersonalPrincipal } from '../src/services/executor-personal-principal.js'
 
-const config = NessieConfigSchema.parse({ mode: 'local' })
+const config = loadConfig({ argv: [], env: {} })
 const executorId = '00000000-0000-4000-8000-000000000001'
 const teamId = '00000000-0000-4000-8000-000000000002'
 const userId = '00000000-0000-4000-8000-000000000003'
