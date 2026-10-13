@@ -293,11 +293,12 @@ a reply. New mailbox creation uses `auto_reply` only behind the separate sending
 capability and instruction admission; existing explicit send policies remain.
 
 The headless desktop/phone journey, including all seven locales and recovery
-flows, passed on Minis. Integrated server/database checks and the external-agent
-send bridge are still under verification; this document does not claim live
-delivery before those checks and deployment complete. Focused gates are
-`test:agent-email-identity`, `test:agent-email-processing` and `test:agent-email`
-through Turbo with an exclusive migrated database; the browser journey is in
+flows, passed on Minis. Focused integrated server/database checks and the
+external-agent send bridge passed on Maxis. Broader CI and live application
+delivery remain release gates; this document does not claim deployment or live
+delivery before they complete. Focused gates are `test:agent-email-identity`,
+`test:agent-email-processing`, `test:agent-email-external` and `test:agent-email`
+through Turbo with exclusive migrated databases; the browser journey is in
 [the UI verification guide](testing/agent-email-ui.md).
 
 The [AWS runbook](deployment/agent-mail-aws.md) records the provisioned SES/DNS
