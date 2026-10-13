@@ -281,7 +281,7 @@ Inspection on 2026-10-13 found:
 
 | Area | Verified baseline | Outstanding delivery |
 | --- | --- | --- |
-| Seats | UOA supports per-seat prices, automatic/fixed quantities and proration; Nessie renders them | Configure the regional catalogue and explicit product standing |
+| Seats | UOA supports per-seat prices, automatic/fixed quantities and proration; Nessie renders them. The three standard regional tariff versions below were created and read back in UOA | Connect explicit product standing and customer subscription setup |
 | Live Nessie tariff | UOA admin showed “At cost (no payment)”, zero monthly fee, no assignments and zero subscriptions listed | Do not mistake that default for collecting seat or usage payments |
 | Stripe mode/catalogue | UOA's configured credential resolves to the Mac CLI's account in **test mode**; the three specified storage Prices were created and read back in that test account | Bind the tested catalogue through UOA; live collection needs a deliberate rollout, not a global mode change during product development |
 | Trials | Existing Stripe `trialing` projection starts billable seat evidence; blanket free rating waives usage | Explicit configurable fee waiver, expiry and cost-preserving trial contract |
@@ -297,6 +297,14 @@ Test storage catalogue: account `acct_1Sn2VfGY1l8e0vu2`, product
 `price_1UQ4CiGY1l8e0vu2dDg7U3Ld` (USD 1099). Their lookup keys are
 `uoa_nessie_storage_{eur,gbp,usd}_tb_month_v1`. These are test resources only;
 creating them did not subscribe or charge any customer or enable collection.
+
+UOA standard seat tariffs created on 2026-10-13: `standard-eur` v1
+(`cmv6n8owh0fr9s601vg5u5wth`), `standard-gbp` v1
+(`cmv6n999w0frys601fpi9qqwu`), and `standard-usd` v1
+(`cmv6n9spc0fs8s601mc8y1qg4`). Each uses the seat price above, automatic
+active-seat quantity, proration, Stripe collection and prepaid usage with
+the existing 30% standard markup. They remain unassigned; the service default
+was not changed. Creating tariff terms does not activate a customer payment.
 
 Before marking complete, verify seat deduplication, trial boundaries, private
 tariff invisibility, zero-markup provider quotes, immediate upload concurrency,
