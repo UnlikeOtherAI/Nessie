@@ -31,7 +31,7 @@ and address identity; resuming does not automatically restore sending.
 Focused coverage is `packages/team-admin/test/agent-mailbox-identity-db.test.ts`:
 ASCII normalization, concurrent PA assignment, the same person's number across
 teams, principal separation, pause/resume and concurrent Unicode agent names.
-Run through Turbo with an exclusive migrated `DATABASE_URL`, bounded
+Run `test:agent-email-identity --filter=@nessie/team-admin` through Turbo with an exclusive migrated `DATABASE_URL`, bounded
 concurrency and the workspace dependency builds. The integration run also needs
 the API mailbox and worker email gates plus the shared UI journey.
 
