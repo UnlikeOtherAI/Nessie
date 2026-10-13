@@ -206,6 +206,11 @@ holiday calendar. Cover daylight-saving transitions and weekend-start failures.
 
 Payment retries, page refreshes and repeated webhooks do not restart grace.
 Several unresolved qualifying failures cannot extend an earlier deadline.
+An automatic payment that needs additional card authentication also needs
+administrator recovery and starts the same grace policy. A later decline for
+that invoice must not restart its clock. An attributable final seat invoice
+after subscription cancellation remains a seat debt, even when Stripe calls
+it a standalone invoice. Inference-only invoices retain their separate policy.
 During grace retain the relevant product access and pending capacity. After
 expiry restrict new admissions/uploads, preserve data and current memberships,
 and continue text communication with the free history window.
