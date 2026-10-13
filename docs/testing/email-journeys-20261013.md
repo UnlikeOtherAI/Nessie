@@ -14,6 +14,7 @@ Other capability-guide sections are out of scope.
 - Model route selected and verified in UI: DeepSeek Flash through Direct DeepSeek.
 - Test data: fictional Paper Kite launch date and support question.
 - Screenshots: [evidence directory](evidence/email-journeys-20261013/).
+- Mailbox-by-mailbox receipt observations: [transport receipts](evidence/email-journeys-20261013/transport-receipts.json).
 - Times below are Europe/London; mail provider timestamps may show UTC.
 
 ## Pre-deploy live results
@@ -53,6 +54,17 @@ The repeated PA error at 21:11 was message
 `7d57b9eb-66c8-4bca-afdb-60a2198cd202`; the recovery investigation tied it to
 `An admitted document version was revoked`. This is separate from the earlier
 unusable OpenRouter connection and must not be reported as fixed by a model change.
+
+The restored signed-in session again showed the Scribe's persisted Direct
+DeepSeek Flash selection. The watcher remained active at Every 1 min. Its
+existing Edit control saved Roll quiet runs into one status message; this is
+configuration evidence, not proof of quiet agent behavior. A settings-only edit
+also exposed next-fire phase loss, repaired in the shared timing contract and
+covered by service and rendered phone/desktop tests.
+
+The source review separately flagged the existing durable UOA profile mirror.
+It is outside these email repairs; the API-backed refactor and data migration
+remain in Phase 3 of the [SSO gap plan](../plans/2026-08-14-uoa-sso-gap-analysis.md).
 
 ## Verification boundary
 
