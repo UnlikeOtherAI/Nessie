@@ -137,6 +137,17 @@ dbTest('policy scopes, stale writes, direct references, continuation, restrictio
     assert.equal((await resolveAgentSkillPolicy(prisma, otherAgentId)).effective
       .find(row => row.skillId === skills[0])!.loadMode, 'excluded')
     assert.equal((await loadAgentAlwaysSkills(prisma, otherAgentId, 1000)).documents.length, 0)
+    const withdrawnSlug = (await getPlatformSkill(prisma, skills[0]!)).slug
+    await prisma.$transaction(tx => importPortableAgentSkillPolicy(tx, otherAgentId, { mode: 'all_published',
+      selections: [{ slug: withdrawnSlug, loadMode: 'available' }] }))
+    assert.equal((await resolveAgentSkillPolicy(prisma, otherAgentId)).effective
+      .find(row => row.skillId === skills[0])!.loadMode, 'available')
+    assert.equal((await loadAgentAlwaysSkills(prisma, otherAgentId, 1000)).documents.length, 0)
+    await assert.rejects(readAgentPublishedSkill(prisma, otherAgentId, { skillId: skills[0]! }), /cannot use/)
+    await prisma.$transaction(tx => importPortableAgentSkillPolicy(tx, otherAgentId, { mode: 'all_published',
+      selections: [{ slug: withdrawnSlug, loadMode: 'always' }] }))
+    await assert.rejects(loadAgentAlwaysSkills(prisma, otherAgentId, 1000), /no longer available/)
+    await prisma.$transaction(tx => importPortableAgentSkillPolicy(tx, otherAgentId, excludedPortable))
     const republishedSnapshot = (await draftPlatformSkillSnapshot(prisma, skills[0]!)).snapshot
     await prisma.catalogContentReview.create({ data: { subjectId: skills[0]!, subjectKind: 'skill_bundle',
       digest: catalogContentDigest(republishedSnapshot), snapshot: republishedSnapshot, requestKey: randomUUID(),
