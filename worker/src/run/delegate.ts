@@ -77,7 +77,6 @@ export type DelegateExecuteContext = {
   executeExecutorTool?: (
     name: string, args: Record<string, unknown>, id: string, actor: ToolActorContext,
     signal?: AbortSignal, expiresBy?: Date,
-    hostedEmailSend?: import('./execute/hosted-email-send.js').HostedEmailSendCapability,
   ) => Promise<AgenticToolResult>
   /** Bound to call runInferenceGraph with sub-agent-specific tools each turn. */
   runInference: DelegateRunner
@@ -99,6 +98,7 @@ export type DelegateExecuteContext = {
     gmailDraftSendApproved?: true,
     gmailDraftSendStandingAuthorized?: true,
     signal?: AbortSignal, expiresBy?: Date,
+    hostedEmailSend?: import('./execute/hosted-email-send.js').HostedEmailSendCapability,
   ) => Promise<AgenticToolResult>
   builtinNames: ReadonlySet<string>
   recordMcpGuidePage?: (output: string) => Promise<void>

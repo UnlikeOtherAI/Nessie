@@ -1,3 +1,4 @@
+import type { ToolDispatchResult } from './tool-dispatch.js'
 import {
   applyMcpRequestIdentity, failedCard, mapChatResultToUiCards, needsSetupCard,
   mcpTransportAudience, parseChatToolResult,
