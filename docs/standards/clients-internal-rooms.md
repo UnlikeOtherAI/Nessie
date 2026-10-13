@@ -41,6 +41,9 @@ surface, without joining, favoriting or placing the room in Channels. Read-only
 thread/feed/stream routes verify live Clients membership; ordinary conversation
 mutation routes do not admit this audience. Reply review remains in the owning
 Inbox conversation dialog.
+The account activity doorway remains visible to entitled readers who cannot
+manage agents, and on disconnected accounts with retained work. Agent roster
+queries and editing controls still require the account's management capability.
 
 This migration is deploy-incompatible with the previous Clients room writer.
 The immutable migration manifest requires draining old API/worker replicas before

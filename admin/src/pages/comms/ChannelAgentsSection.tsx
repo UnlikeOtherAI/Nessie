@@ -184,12 +184,14 @@ const AddAgent = ({ endpointId }: { endpointId: string }) => {
  */
 export const ChannelAgentsSection = ({ endpoint }: { endpoint: CommsEndpoint }) => {
   const { t } = useTranslation('comms')
-  const agents = useCommsEndpointAgents(endpoint.id, true)
+  const agents = useCommsEndpointAgents(endpoint.id, endpoint.canManageAgents)
   const roomChannelId = agents.data?.roomChannelId ?? endpoint.roomChannelId
   return (
     <section aria-labelledby="comms-channel-agents" className="space-y-2 border-t border-[color:var(--sep)] py-4">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h3 className="text-sm font-semibold text-[color:var(--tx)]" id="comms-channel-agents">{t('agents.title')}</h3>
+        <h3 className="text-sm font-semibold text-[color:var(--tx)]" id="comms-channel-agents">
+          {t(endpoint.canManageAgents ? 'agents.title' : 'agents.activity')}
+        </h3>
         {roomChannelId ? (
           <Link
             className="text-sm text-[color:var(--lnk)] hover:underline"
@@ -199,23 +201,25 @@ export const ChannelAgentsSection = ({ endpoint }: { endpoint: CommsEndpoint }) 
           </Link>
         ) : null}
       </div>
-      <p className="text-sm text-[color:var(--tx3)]">{t('agents.intro', { label: endpoint.label })}</p>
-      <QueryState errorLabel={t('agents.error')} loadingLabel={t('agents.loading')} query={agents}>
-        {() => (
-          <>
-            {(agents.data?.agents ?? []).length === 0 ? (
-              <p className="text-sm text-[color:var(--tx3)]">{t('agents.empty')}</p>
-            ) : (
-              <ul className="divide-y divide-[color:var(--sep)]" aria-label={t('agents.title')}>
-                {(agents.data?.agents ?? []).map((agent) => (
-                  <AgentRow agent={agent} endpointId={endpoint.id} key={agent.agentId} />
-                ))}
-              </ul>
-            )}
-            <AddAgent endpointId={endpoint.id} />
-          </>
-        )}
-      </QueryState>
+      {endpoint.canManageAgents ? <>
+        <p className="text-sm text-[color:var(--tx3)]">{t('agents.intro', { label: endpoint.label })}</p>
+        <QueryState errorLabel={t('agents.error')} loadingLabel={t('agents.loading')} query={agents}>
+          {() => (
+            <>
+              {(agents.data?.agents ?? []).length === 0 ? (
+                <p className="text-sm text-[color:var(--tx3)]">{t('agents.empty')}</p>
+              ) : (
+                <ul className="divide-y divide-[color:var(--sep)]" aria-label={t('agents.title')}>
+                  {(agents.data?.agents ?? []).map((agent) => (
+                    <AgentRow agent={agent} endpointId={endpoint.id} key={agent.agentId} />
+                  ))}
+                </ul>
+              )}
+              <AddAgent endpointId={endpoint.id} />
+            </>
+          )}
+        </QueryState>
+      </> : null}
     </section>
   )
 }
