@@ -154,7 +154,11 @@ rows without a frozen reviewed draft cannot reach the provider. Genuine direct
 human sends retain their existing provenance and need no second approval.
 
 The in-thread hosted draft reuses `MailApprovalForm` and its entitlement-scoped
-preview endpoint. Cancellation uses the existing terminal tool-approval rejection
+preview endpoint. Its bounded attachment selection is read through the ordinary
+selected-team file ACL and compared against frozen names, types and byte hashes.
+A missing, removed, unreadable or changed file makes the complete preview
+unavailable; the form cannot approve an incomplete email. Preview and Download
+reuse the existing authorized attachment viewer. Cancellation uses the existing terminal tool-approval rejection
 path, with no continuation or fresh inference. Focused processing/external gates
 cover legacy-policy approval, zero unapproved outbound rows, provider refusal and
 reviewed replay. The local-only agent-email browser journey covers the canonical
