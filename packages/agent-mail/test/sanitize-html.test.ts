@@ -72,7 +72,7 @@ test('isolated email CSS retains layouts and responsive typography without resou
     + 'background-image:url(https://tracker.test/pixel)}'
     + '@media screen and (max-width:500px){.brand{width:100%;padding:10px}}</style>'
     + '</head><table class="brand" width="600" border="0" cellpadding="0"><tr><td>Body</td></tr></table>')
-  assert.match(html, /<style>/)
+  assert.match(html, /<style type="text\/x-nessie-email">/)
   assert.match(html, /\.brand/)
   assert.match(html, /@media screen and \(max-width:500px\)/)
   assert.match(html, /width:600px/)

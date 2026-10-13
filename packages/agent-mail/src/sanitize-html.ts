@@ -81,12 +81,18 @@ export const sanitizeEmailHtml = (input: string | null | undefined): SanitizeRes
   if (!input) return { blockedRemoteContent: false, html: '' }
 
   let blockedRemoteContent = false
+  const stylesheets: string[] = []
 
   const html = sanitizeHtml(input, {
     allowedTags: ALLOWED_TAGS,
     // Embedded styles are parsed against the same presentation-only grammar.
     allowVulnerableTags: true,
-    textFilter: (text, tagName) => tagName === 'style' ? sanitizeEmailStylesheet(text) : text,
+    exclusiveFilter: (frame) => {
+      if (frame.tag !== 'style') return false
+      const css = sanitizeEmailStylesheet(frame.text)
+      if (css) stylesheets.push(css)
+      return true
+    },
     nonTextTags: NON_TEXT_TAGS,
     allowedAttributes: {
       a: ['href', 'title', 'rel', 'target'],
@@ -146,7 +152,10 @@ export const sanitizeEmailHtml = (input: string | null | undefined): SanitizeRes
     },
   })
 
-  return { blockedRemoteContent, html }
+  // Inert outside EmailHtmlFrame: older readers must never apply sender CSS
+  // to their own application. Only the isolated document activates this type.
+  const styles = stylesheets.length ? `<style type="text/x-nessie-email">${stylesheets.join('\n')}</style>` : ''
+  return { blockedRemoteContent, html: styles + html }
 }
 
 /** Plain-text fallback used for the snippet when a message carries only HTML. */
