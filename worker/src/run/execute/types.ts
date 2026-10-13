@@ -166,8 +166,8 @@ export type RunContext = {
     organizationId: string
     // The destination's own scope chain, used to contain memory recall to what
     // this room already implies (packages/memory `constrainScopesToDestination`).
-    // Non-nullable on `Channel`, so always populated for a real destination.
-    projectId: string
+    // Clients activity rooms are team-owned and deliberately have no project.
+    projectId: string | null
     teamId: string
     /**
      * The team the run acts in: the channel's project's team (`Project.teamId`,

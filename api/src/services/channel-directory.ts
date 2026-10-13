@@ -135,7 +135,7 @@ export const readChannelRoster = async (
   channelId: string,
 ): Promise<ProjectDirectoryMember[] | null> => {
   const channel = await prisma.channel.findUnique({
-    where: { id: channelId, project: channelInTeamWhere(viewer.teamId).project },
+    where: { id: channelId, ...channelInTeamWhere(viewer.teamId) },
     select: {
       deletedAt: true,
       dashboardId: true,
@@ -178,7 +178,7 @@ export const readChannelForViewer = async (
   channelId: string,
 ): Promise<ChannelDirectoryEntry | null> => {
   const channel = await prisma.channel.findUnique({
-    where: { id: channelId, project: channelInTeamWhere(viewer.teamId).project },
+    where: { id: channelId, ...channelInTeamWhere(viewer.teamId) },
     include: { ...channelTeamInclude, members: rosterInclude },
   })
   if (!channel || channel.deletedAt || channel.organizationId !== viewer.organizationId) {
