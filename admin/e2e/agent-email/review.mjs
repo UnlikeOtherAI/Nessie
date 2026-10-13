@@ -19,7 +19,7 @@ try {
   browser = await launchBrowser()
   for (const width of [1280, 390]) {
     for (const action of ['Send', 'Cancel', 'unavailable', 'attachments']) {
-      const context = await browser.newContext({ viewport: { width, height: 844 } })
+      const context = await browser.newContext({ locale: 'en-GB', viewport: { width, height: 844 } })
       const page = await context.newPage(), errors = [], unexpected = [], resolutions = []
       let status = 'pending'
       page.on('pageerror', error => errors.push(String(error)))
@@ -60,7 +60,7 @@ try {
       await card.getByRole('button', { name: 'Cancel', exact: true }).waitFor()
       if (action === 'unavailable') {
         await card.getByText('The complete email can no longer be read. It cannot be approved.').waitFor()
-        assert.equal(await card.getByRole('button', { name: 'Send', exact: true }).isDisabled(), true)
+        assert.equal(await card.getByRole('button', { name: 'Send email', exact: true }).isDisabled(), true)
       } else {
         await card.getByRole('textbox', { name: 'Subject', exact: true }).waitFor()
         assert.equal(await card.getByRole('textbox', { name: 'Subject', exact: true }).inputValue(), 'Workshop dates')
@@ -87,7 +87,7 @@ try {
       }
       await page.screenshot({ path: resolve(output, `hosted-review-${action.toLowerCase()}-${width}.png`), fullPage: true })
       const send = action === 'Send' || action === 'attachments'
-      await card.getByRole('button', { name: send ? 'Send' : 'Cancel', exact: true }).click()
+      await card.getByRole('button', { name: send ? 'Send email' : 'Cancel', exact: true }).click()
       await card.waitFor({ state: 'detached' })
       if (!send) {
         await page.getByTestId('hosted-review-notice').waitFor({ state: 'detached' })

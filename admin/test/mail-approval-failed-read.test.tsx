@@ -5,6 +5,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { JSDOM } from 'jsdom'
 import { MailApprovalForm } from '../src/components/features/channels/MailApprovalForm.js'
 import { AuthSessionContext, type AuthSessionContextValue } from '../src/providers/auth-session-context.js'
+import i18n from '../src/i18n/i18n.js'
 
 test('a failed full-draft reread hides retained content and refuses Send while Cancel stays available', () => {
   const html = renderToStaticMarkup(createElement(AuthSessionContext.Provider,
@@ -20,8 +21,12 @@ test('a failed full-draft reread hides retained content and refuses Send while C
     })))
   const document = new JSDOM(`<body>${html}</body>`).window.document
   const button = (label: string) => [...document.querySelectorAll('button')].find(node => node.textContent === label)
-  assert.equal(button('Send')?.disabled, true)
-  assert.equal(button('Cancel')?.disabled, false)
+  const send = button(i18n.t('compose.send', { ns: 'mailConnections' }))
+  const cancel = button(i18n.t('cancel', { ns: 'common' }))
+  assert.ok(send, 'The real localized Send control exists')
+  assert.ok(cancel, 'The real localized Cancel control exists')
+  assert.equal(send.disabled, true)
+  assert.equal(cancel.disabled, false)
   assert.match(document.body.textContent ?? '', /The complete email can no longer be read/)
   assert.doesNotMatch(html, /Retained private|retained-private|customer@example/)
   assert.equal(document.querySelector('[data-testid="comms-attachment-file"]'), null)
