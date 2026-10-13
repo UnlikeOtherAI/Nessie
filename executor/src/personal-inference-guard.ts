@@ -1,14 +1,17 @@
 import { randomUUID } from 'node:crypto'
-import { lstat, open, readFile, unlink } from 'node:fs/promises'
+import { lstat, readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 
 import {
   PERSONAL_INFERENCE_GUARD_VERSION, PersonalInferenceAuthoritySchema, PersonalInferencePrincipalSchema,
-  personalInferenceAuthorityDecision, type PersonalInferenceAuthority, type PersonalInferencePrincipal,
+  personalInferenceAuthorityDecision, samePersonalInferenceCustodian,
+  type PersonalInferenceAuthority, type PersonalInferencePrincipal,
 } from '@nessie/schemas'
 
 import { replaceOwnerOnlyJson } from './owner-only-json.js'
+import { acquirePersonalAdmissionLock, type PersonalAdmissionLockOptions } from './personal-admission-lock.js'
 import { createCodingProcessControl } from './coding-session/process-control.js'
+import type { CodingProcessIdentity } from './coding-session/types.js'
 import { personalInferenceDirectory, PersonalInferenceProtectionError } from './personal-inference-paths.js'
 import {
   assertOwnerOnlyStatePath, ensureOwnerOnlyStateDirectory, type StateSecurityDeps,
@@ -17,17 +20,20 @@ import {
 export type PersonalHostRegistration = {
   id: string; pid: number; startedAt: string; label: string; guardVersion: number
   kind: 'runtime' | 'host_execution'; authority: PersonalInferenceAuthority | null
+  execution?: { identity: CodingProcessIdentity; descendants: CodingProcessIdentity[] }
 }
 export type PersonalInferenceProtection = {
-  principal: PersonalInferencePrincipal; backgroundConsentRevision: number | null
+  profileId: string; principal: PersonalInferencePrincipal; backgroundConsentRevision: number | null
 }
 export type PersonalInferenceGuardState = {
-  version: 1; revision: number; protection: PersonalInferenceProtection | null
+  version: 1; revision: number; protection: { profiles: PersonalInferenceProtection[] } | null
   registrations: PersonalHostRegistration[]
 }
 
 export type PersonalHostExecutionLease = {
   id: string
+  /** Persist birth evidence before the process handle can be lost. */
+  bindExecution: (identity: CodingProcessIdentity, descendants?: CodingProcessIdentity[]) => Promise<void>
   /** Only after the admitted process tree is proven stopped, not on transport abort. */
   release: () => Promise<void>
 }
@@ -36,9 +42,26 @@ export type PersonalInferenceGuardOptions = {
   directory?: string
   security?: StateSecurityDeps
   processIdentity?: () => Promise<{ pid: number; startedAt: string }>
+  admissionLock?: PersonalAdmissionLockOptions
   /** Must enumerate independent/live runtimes, not merely echo this guard's cooperative registry. */
   verifyRuntimeInventory?: (registered: readonly PersonalHostRegistration[]) => Promise<boolean>
 }
+
+const validProtection = (profile: PersonalInferenceProtection): boolean => !!profile
+  && typeof profile.profileId === 'string' && profile.profileId.length > 0 && profile.profileId.length <= 200
+  && PersonalInferencePrincipalSchema.safeParse(profile.principal).success
+  && (profile.backgroundConsentRevision === null || Number.isSafeInteger(profile.backgroundConsentRevision)
+    && profile.backgroundConsentRevision > 0)
+
+const allowsHost = (profiles: readonly PersonalInferenceProtection[], authority: unknown): boolean =>
+  profiles.some((profile) => personalInferenceAuthorityDecision(
+    authority, profile.principal, profile.backgroundConsentRevision,
+  ).allowed)
+
+const validExecutionIdentity = (identity: CodingProcessIdentity): boolean => !!identity
+  && Number.isSafeInteger(identity.pid) && identity.pid > 0
+  && (identity.startedAt === undefined || typeof identity.startedAt === 'string' && /^\d+$/u.test(identity.startedAt))
+  && (identity.containment === undefined || ['windows_job', 'posix_group'].includes(identity.containment))
 
 const initial = (): PersonalInferenceGuardState => ({ version: 1, revision: 0, protection: null, registrations: [] })
 const protectionError = (code: string): never => { throw new PersonalInferenceProtectionError(code) }
@@ -72,11 +95,13 @@ export class PersonalInferenceGuard {
       catch { return protectionError('personal_inference_guard_invalid') }
       if (state.version !== 1 || !Number.isSafeInteger(state.revision) || state.revision < 0
         || !Array.isArray(state.registrations) || state.registrations.length > 4096
-        || state.protection !== null && (
-          !PersonalInferencePrincipalSchema.safeParse(state.protection.principal).success
-          || state.protection.backgroundConsentRevision !== null
-          && (!Number.isSafeInteger(state.protection.backgroundConsentRevision)
-            || state.protection.backgroundConsentRevision < 1))) {
+        || state.protection !== null && (!Array.isArray(state.protection.profiles)
+          || state.protection.profiles.length === 0 || state.protection.profiles.length > 256
+          || state.protection.profiles.some((profile) => !validProtection(profile))
+          || new Set(state.protection.profiles.map((profile) => profile.profileId)).size
+            !== state.protection.profiles.length
+          || state.protection.profiles.some((profile) => !samePersonalInferenceCustodian(
+            profile.principal, state.protection!.profiles[0]!.principal)))) {
         return protectionError('personal_inference_guard_invalid')
       }
       const ids = new Set<string>()
@@ -84,7 +109,10 @@ export class PersonalInferenceGuard {
         if (!item || typeof item.id !== 'string' || ids.has(item.id) || !Number.isSafeInteger(item.pid) || item.pid < 1
           || typeof item.startedAt !== 'string' || !item.startedAt || typeof item.label !== 'string'
           || !['runtime', 'host_execution'].includes(item.kind) || !Number.isSafeInteger(item.guardVersion)
-          || item.authority !== null && typeof item.authority !== 'object') {
+          || item.authority !== null && typeof item.authority !== 'object'
+          || item.execution !== undefined && (!validExecutionIdentity(item.execution.identity)
+            || !Array.isArray(item.execution.descendants) || item.execution.descendants.length > 4096
+            || !item.execution.descendants.every(validExecutionIdentity))) {
           return protectionError('personal_inference_guard_invalid')
         }
         ids.add(item.id)
@@ -105,15 +133,9 @@ export class PersonalInferenceGuard {
 
   private async mutate<T>(change: (state: PersonalInferenceGuardState) => Promise<T>): Promise<T> {
     await ensureOwnerOnlyStateDirectory(this.directory, this.options.security)
-    const path = join(this.directory, 'admission.lock')
-    let file: Awaited<ReturnType<typeof open>>
-    try { file = await open(path, 'wx', 0o600) }
-    catch (error) {
-      if ((error as NodeJS.ErrnoException).code === 'EEXIST') {
-        return protectionError('personal_inference_admission_busy')
-      }
-      throw error
-    }
+    const lock = await acquirePersonalAdmissionLock(this.directory, {
+      ...this.options.admissionLock, security: this.options.security,
+    })
     try {
       const state = await this.read()
       const result = await change(state)
@@ -121,16 +143,14 @@ export class PersonalInferenceGuard {
       await replaceOwnerOnlyJson(join(this.directory, 'guard.json'), state, this.options.security)
       return result
     } finally {
-      await file.close()
-      await unlink(path)
+      await lock.release()
     }
   }
 
   /** Read on every operation; no stale in-process allow survives sign-in or sign-out. */
   async assertExecutionAuthority(authority: unknown): Promise<void> {
     const { protection } = await this.read()
-    if (protection && !personalInferenceAuthorityDecision(authority, protection.principal,
-      protection.backgroundConsentRevision).allowed) protectionError('personal_inference_host_authority_required')
+    if (protection && !allowsHost(protection.profiles, authority)) protectionError('personal_inference_host_authority_required')
   }
 
   private async register(
@@ -142,21 +162,25 @@ export class PersonalInferenceGuard {
     }
     const id = randomUUID()
     await this.mutate(async (state) => {
-      const decision = state.protection
-        ? personalInferenceAuthorityDecision(
-          authority, state.protection.principal, state.protection.backgroundConsentRevision,
-        )
-        : null
-      if (kind === 'host_execution' && decision && !decision.allowed) {
+      if (kind === 'host_execution' && state.protection && !allowsHost(state.protection.profiles, authority)) {
         protectionError('personal_inference_host_authority_required')
       }
       const parsed = PersonalInferenceAuthoritySchema.safeParse(authority)
       state.registrations.push({ id, ...identity, label: label.slice(0, 200), kind,
         guardVersion: PERSONAL_INFERENCE_GUARD_VERSION,
-        authority: decision?.allowed ? decision.authority : parsed.success ? parsed.data : null })
+        authority: parsed.success ? parsed.data : null })
     })
     return { id, release: async () => {
       await this.mutate(async (state) => { state.registrations = state.registrations.filter((item) => item.id !== id) })
+    }, bindExecution: async (identity, descendants = []) => {
+      if (!validExecutionIdentity(identity) || descendants.length > 4096 || !descendants.every(validExecutionIdentity)) {
+        return protectionError('personal_inference_runtime_unverified')
+      }
+      await this.mutate(async (state) => {
+        const registration = state.registrations.find((item) => item.id === id)
+        if (!registration || registration.kind !== 'host_execution') return protectionError('personal_inference_admission_fenced')
+        registration.execution = { identity, descendants }
+      })
     } }
   }
 
@@ -167,27 +191,24 @@ export class PersonalInferenceGuard {
 
   /** All credential writes occur INSIDE the same admission lock, after compatibility proof. */
   async activate(input: PersonalInferenceProtection, saveCredentials: () => Promise<void>): Promise<void> {
-    const principal = PersonalInferencePrincipalSchema.safeParse(input.principal)
-    if (!principal.success || input.backgroundConsentRevision !== null
-      && (!Number.isSafeInteger(input.backgroundConsentRevision) || input.backgroundConsentRevision < 1)) {
-      return protectionError('personal_inference_guard_invalid')
-    }
-    input = { ...input, principal: principal.data }
+    if (!validProtection(input)) return protectionError('personal_inference_guard_invalid')
+    input = { ...input, principal: PersonalInferencePrincipalSchema.parse(input.principal) }
     await this.mutate(async (state) => {
       if (!this.options.verifyRuntimeInventory || !await this.options.verifyRuntimeInventory(state.registrations)) {
         protectionError('personal_inference_runtime_unverified')
       }
-      if (state.protection && JSON.stringify(state.protection.principal) !== JSON.stringify(input.principal)) {
+      if (state.protection && !samePersonalInferenceCustodian(state.protection.profiles[0]!.principal, input.principal)) {
         protectionError('personal_inference_other_custodian_active')
       }
+      const profiles = [...(state.protection?.profiles ?? []).filter((profile) => profile.profileId !== input.profileId), input]
+      if (profiles.length > 256) protectionError('personal_inference_guard_invalid')
       if (state.registrations.some((item) => item.guardVersion !== PERSONAL_INFERENCE_GUARD_VERSION
-        || item.kind === 'host_execution' && !personalInferenceAuthorityDecision(item.authority,
-          input.principal, input.backgroundConsentRevision).allowed)) {
+        || item.kind === 'host_execution' && !allowsHost(profiles, item.authority))) {
         protectionError('personal_inference_incompatible_sessions')
       }
       // Publish the fence BEFORE writing any token. Failed/ambiguous credential writes
       // keep protection in place; they never restore unrestricted host execution.
-      state.protection = input
+      state.protection = { profiles }
       state.revision += 1
       await replaceOwnerOnlyJson(join(this.directory, 'guard.json'), state, this.options.security)
       await saveCredentials()
@@ -195,8 +216,12 @@ export class PersonalInferenceGuard {
   }
 
   /** Revocation/token deletion must finish before unrestricted host authority returns. */
-  async deactivate(clearCredentials: () => Promise<void>): Promise<void> {
-    await this.mutate(async (state) => { await clearCredentials(); state.protection = null })
+  async deactivate(profileId: string, clearCredentials: () => Promise<void>): Promise<void> {
+    await this.mutate(async (state) => {
+      await clearCredentials()
+      const profiles = state.protection?.profiles.filter((profile) => profile.profileId !== profileId) ?? []
+      state.protection = profiles.length > 0 ? { profiles } : null
+    })
   }
 
   async status(): Promise<Readonly<PersonalInferenceGuardState>> { return this.read() }

@@ -78,7 +78,7 @@ export type CodingSessionResult = {
  * never signalled. `startedAt` is a decimal start time in the OS's own unit;
  * an identity without one is unknown, and nothing ever signals it.
  */
-export type CodingProcessIdentity = { pid: number; startedAt?: string }
+export type CodingProcessIdentity = { pid: number; startedAt?: string; containment?: 'windows_job' | 'posix_group' }
 
 /** Host-written, debounced; never carries raw agent output. */
 export type CodingSessionState = {

@@ -15,6 +15,14 @@ holds credential activation at a barrier while another process tries host admiss
 the test proves they cannot cross that lock concurrently. Custom MCP discovery is
 refused before its fixture program can create a sentinel file.
 
+The gate also covers explicit same-custodian profiles in independent teams and
+retaining the fence when one profile disconnects, authorized private discovery
+and passive-probe refusal, real process crashes before/after atomic lock publication,
+live owner refusal, PID reuse, concurrent stale/recovery-owner reclamation,
+unknown process tables, surviving descendants, no-spawn lease cleanup, and natural
+coding exit retaining recoverable child evidence. Injected process observations
+and stop verdicts prove policy behavior; they are not native containment evidence.
+
 The private-file helper fixture simulates its native wire verdict unless
 `NESSIE_TEST_NATIVE_SECURITY_HELPER` explicitly points to the verified Windows
 helper. Simulation is portable policy coverage, not a native DACL proof. Do not

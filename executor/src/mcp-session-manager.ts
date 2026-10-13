@@ -1,8 +1,9 @@
 import { Client } from '@modelcontextprotocol/sdk/client/index.js'
-import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js'
+import type { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js'
+import { GuardedStdioTransport } from './mcp-host-execution.js'
 import { createCodingProcessControl } from './coding-session/process-control.js'
 import { stopExecutorMcpProcessTree } from './mcp-command-process.js'
-import { isTrustedCodingControlBridge } from './coding-sessions-policy.js'
+import { isBuiltinCodingSessionsServer, isTrustedCodingControlBridge } from './coding-sessions-policy.js'
 import { admitPersonalHostExecution } from './personal-host-execution.js'
 import { PersonalInferenceGuard, type PersonalHostExecutionLease } from './personal-inference-guard.js'
 import { denied, failure, unavailable, startFailureMessage, type ExecutorMcpFailure } from './mcp-session-failure.js'
@@ -72,7 +73,7 @@ export type ExecutorMcpProbeOutcome =
   }
 
 export type ExecutorMcpSessionManager = {
-  listTools: (server: string, cursor?: string, signal?: AbortSignal) => Promise<Record<string, unknown>>
+  listTools: (server: string, cursor?: string, signal?: AbortSignal, authority?: unknown) => Promise<Record<string, unknown>>
   /**
    * `meta` becomes the request's `_meta`. Only the daemon sets it, and only
    * with the reserved keys a built-in bridge reads; a model never reaches it.
@@ -167,13 +168,13 @@ export const createExecutorMcpSessionManager = (
 
   const closeSession = async (server: string, session: ActiveSession): Promise<void> => {
     if (sessions.get(server) !== session) return Promise.resolve()
-    const transport = transports.get(server)
+    const transport = transports.get(server) as GuardedStdioTransport | undefined
     sessions.delete(server)
     transports.delete(server)
     clearTimeout(session.idleTimer)
     session.dead = true
     try {
-      if (session.protectionLease) await stopExecutorMcpProcessTree(transport, processControl)
+      if (session.protectionLease) await stopExecutorMcpProcessTree(transport, processControl, transport?.processIdentity)
     } finally { await session.client.close().catch(() => undefined) }
     await session.protectionLease?.release()
   }
@@ -220,7 +221,7 @@ export const createExecutorMcpSessionManager = (
       { name: 'nessie-executor', version: '1' },
       { capabilities: {} },
     )
-    const transport = new StdioClientTransport({
+    const transport = new GuardedStdioTransport({
       args: spec.command.slice(1),
       command: spec.command[0] ?? '',
       ...(spec.cwd === undefined ? {} : { cwd: spec.cwd }),
@@ -228,7 +229,7 @@ export const createExecutorMcpSessionManager = (
       // so a server gets only the environment the policy spells out.
       ...(spec.env === undefined ? {} : { env: spec.env }),
       stderr: 'inherit',
-    })
+    }, processControl, protectionLease)
     transports.set(spec.name, transport)
     let spawnError: (Error & { code?: string }) | undefined
     let exited = false
@@ -264,6 +265,16 @@ export const createExecutorMcpSessionManager = (
       // completed leaves the client with no transport to close, so closing
       // only the client leaks the pipe — which keeps the daemon's event loop
       // alive forever after a server that will not start.
+      // ENOENT with no pid is positive no-spawn evidence, unlike natural EOF.
+      if (protectionLease && (spawnError?.code === 'ENOENT' || (error as NodeJS.ErrnoException).code === 'ENOENT')
+        && transport.pid === undefined && transport.processIdentity === undefined) {
+        await protectionLease.release()
+      } else if (protectionLease) {
+        try {
+          await stopExecutorMcpProcessTree(transport, processControl, transport.processIdentity)
+          await protectionLease.release()
+        } catch { /* Persist the admission when termination is unknown. */ }
+      }
       await Promise.allSettled([client.close(), transport.close()])
       if (transports.get(spec.name) === transport) transports.delete(spec.name)
       return reason
@@ -369,13 +380,13 @@ export const createExecutorMcpSessionManager = (
 
 
   return {
-    listTools: (server, cursor, signal) => withSession(server, async (session) => {
+    listTools: (server, cursor, signal, authority) => withSession(server, async (session) => {
       const catalog = await loadExecutorMcpCatalog(session, server, callTimeoutMs, log)
       // Unreachable: only a probe passes the signal that yields.
       if (catalog === PROBE_YIELDED) return failure('EXECUTOR_MCP_UNAVAILABLE', 'The catalog read was interrupted.')
       if ('code' in catalog) return catalog
       return executorMcpCatalogPage(catalog, cursor, maxResultBytes)
-    }, { signal }),
+    }, { signal, authority }),
     callTool: (server, tool, args, meta, images, signal) => withSession(server, async (session) => {
       let result
       try {
