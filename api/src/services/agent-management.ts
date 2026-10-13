@@ -135,7 +135,7 @@ export const cloneAgentRecord = async (
         name: `${source.name} (copy${copy === 1 ? '' : ` ${copy}`})` })
     } catch (error) {
       if (!(error instanceof AgentManagementError)
-        || error.code !== AGENT_MANAGEMENT_ERROR_CODES.NAME_CONFLICT) throw error
+        || error.code !== AGENT_MANAGEMENT_ERROR_CODES.NAME_CONFLICT || copy >= 100) throw error
     }
   }
 }
