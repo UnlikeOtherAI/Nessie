@@ -302,6 +302,14 @@ Inspection on 2026-10-13 found:
 | Recovery | Credit refusal notices and per-caller billing attention exist | Durable admin-wide notifications/PA, weekday grace and phone warnings/email/release |
 | Private pricing | UOA has at-cost tariffs | Verify every paid service, particularly phone pricing, honours the private company assignment |
 
+An unreleased Nessie implementation checkpoint at `f5e88582e` has passed the
+focused commercial-access Turbo gate on Maxis against PostgreSQL in Fedora:
+12 tests passed, none skipped, both after upgrading the checkpoint database
+and after applying all 551 migrations to a fresh dedicated database. This
+covers the implemented meter and initial history/receipt tests, not every
+end-to-end policy above. Remaining flows, package checks and headless browser
+verification are tracked in [commercial access verification](testing/commercial-access.md).
+
 Test storage catalogue: account `acct_1Sn2VfGY1l8e0vu2`, product
 `prod_VQw4xRwxEY9C2r`; monthly licensed Prices are
 `price_1UQ4CeGY1l8e0vu2SbC1rJQo` (EUR 999 minor units),
