@@ -632,6 +632,8 @@ Run the focused connector and worker regression with `DATABASE_URL` exported:
   it through a signed one-second control check beside execution, terminate the
   command's process tree and report a journaled cancelled result; older daemons
   continue to the command's TTL. A late result never re-enters the stopped run.
+  A catalog read while restoring a resumed run also cancels its command and
+  proceeds to the loop's Stop/Pause boundary, never the run-failure path.
   See [command cancellation](../executor-protocol/command-cancellation.md).
   A DeepCRM, DeepWater or first-party (Xero) request is
   left to its own request timeout the same way. Nothing waits for the far side
