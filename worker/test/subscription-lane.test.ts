@@ -323,6 +323,10 @@ test('admitted, continued and restarted legacy Codex selections fail closed with
     assert.equal(resolution.kind, 'unavailable', 'retired selection must never become the Ledger lane')
     if (resolution.kind !== 'unavailable') return
     assert.match(resolution.reason, /Connect ChatGPT on your computer/)
+    assert.equal(resolution.remedy, 'computer')
+    const notice = subscriptionUnavailableNotice({ reason: resolution.reason, isOwnerViewing: true,
+      remedy: resolution.remedy })
+    assert.doesNotMatch(notice, /Reconnect/)
     assert.equal(context.run.modelSubscriptionId, id)
     assert.equal(context.run.modelSubscriptionEpoch, 7)
     // Already-pinned inference stages also reject before any deployment route.
