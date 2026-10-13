@@ -89,3 +89,21 @@ test('unknown usage reconciles only the original reservation after parent cancel
     ...pin.inferenceSource, accountGeneration: 5 } }), /original reservation/)
   assert.equal(root.goalBudgetState.reservations.length, 1)
 })
+
+
+test('verified provider nonacceptance releases original liability without inventing usage', async () => {
+  const { pin, request, tx, root } = fixture()
+  const publication = await reservePersonalInferenceAttempt(tx, request, pin)
+  const attempt = { ...publication, runId: request.runId, invocationId: request.invocationId,
+    acceptedAt: new Date(), modelDigest: pin.modelDigest }
+  const result = { inferenceSource: pin.inferenceSource, modelDigest: pin.modelDigest,
+    personalNonacceptance: { kind: 'rejected', httpStatus: 429, structuredError: true },
+    finishReason: 'error', content: null, toolCalls: [],
+    usage: { inputTokens: null, outputTokens: null } }
+  await settlePersonalInferenceAttemptUsage(tx,
+    attempt as Parameters<typeof settlePersonalInferenceAttemptUsage>[1],
+    result as Parameters<typeof settlePersonalInferenceAttemptUsage>[2])
+  assert.equal(root.goalBudgetState.reservations[0]?.state, 'unused')
+  assert.equal(root.goalBudgetState.reservations[0]?.tokens, 0)
+  assert.equal(root.goalBudgetState.reservations[0]?.calls, 0)
+})

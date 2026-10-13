@@ -159,3 +159,11 @@ it cannot release a newer call using the same task admission. Neither timestamp
 invents token usage or settles a root reservation. Physical false receipts still
 retain uncertain slots. Poll and admission projections carry exact cloud source
 generation/consent; a weights-only poll cannot claim cloud work.
+
+Verified nonacceptance is separate from local `acceptedAt`: that local timestamp
+precedes provider submission. The trusted backend emits closed evidence only for
+a typed pre-POST refusal or a structured HTTP 400/401/403/429 rejection. The signed
+error receipt has no generated output or usage. Its original reservation becomes
+unused; this releases liability rather than estimating tokens. Invalid envelopes,
+5xx/timeouts, incomplete streams and cancellation remain unknown. A provider
+termination timestamp alone never releases unknown token liability.

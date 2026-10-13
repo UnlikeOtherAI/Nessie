@@ -62,12 +62,19 @@ export const createChatgptBackend = (auth: ChatgptAuthProvider, options: {
         throw new ChatgptError('chatgpt_needs_sign_in', 'not_sent')
       }
       const lease = await auth.acquireAccess({ purpose: 'inference', source, signal: input.signal, attempt: input.attempt })
+      let generationStarted = false
       try {
         const inventory = await readChatgptModels(source, lease, options.fetchImpl)
         const live = inventory.models.find((candidate) => candidate.manifestDigest === model.manifestDigest
           && candidate.providerModelId === model.providerModelId && candidate.name === model.name)
         if (!live) throw new ChatgptError('chatgpt_model_missing', 'not_sent')
+        generationStarted = true
         yield* streamChatgptResponse({ ...input, model: live, lease, fetchImpl: options.fetchImpl })
+      } catch (error) {
+        if (!generationStarted) {
+          throw new ChatgptError(error instanceof ChatgptError ? error.code : 'chatgpt_unavailable', 'not_sent')
+        }
+        throw error
       } finally { await lease.release() }
     },
   }

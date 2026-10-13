@@ -2,12 +2,12 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import type { ChatgptAuthProvider, ChatgptInferenceSource } from '../src/chatgpt-auth-provider.js'
 import { createChatgptBackend } from '../src/chatgpt-backend.js'
-import { ChatgptError } from '../src/chatgpt-errors.js'
+import { ChatgptError, chatgptNonacceptanceEvidence } from '../src/chatgpt-errors.js'
 import { CHATGPT_MODELS_URL, CHATGPT_RESPONSES_URL } from '../src/chatgpt-http.js'
 import { chatgptFunctionName, chatgptRequestBody } from '../src/chatgpt-request.js'
 import { chatgptSseData } from '../src/chatgpt-sse.js'
 import { composeInferenceBackends, type LocalInferenceBackend } from '../src/local-inference-backend.js'
-import { publishedModel } from '../src/local-inference-host-model.js'
+import { errorResult, publishedModel } from '../src/local-inference-host-model.js'
 import {
   LocalInferenceAttemptRequestSchema, LocalInferenceResultSchema, ObservedLocalModelSchema, ProviderMessageSchema,
   type ResponsesContinuation } from '@nessie/schemas'
@@ -350,3 +350,23 @@ for (const raw of ['[1]', 'null', '1', '"string"', '{bad-json']) {
     assert.equal(String(replay?.arguments).includes('_malformedArguments'), false)
   })
 }
+
+
+for (const status of [401, 403, 429] as const) test(`HTTP ${status} produces scoped nonacceptance, no usage`, async () => {
+  const f = fixture()
+  const input = await f.input()
+  const model = (await f.backend.observe())[0]!
+  f.setPostResponse(() => Response.json({ error: { code: 'invalid_token' } }, { status }))
+  let failure: unknown
+  try { for await (const event of f.backend.stream(input)) void event } catch (error) { failure = error }
+  assert.deepEqual(chatgptNonacceptanceEvidence(failure), {
+    kind: 'rejected', httpStatus: status, structuredError: true })
+  const receipt = LocalInferenceResultSchema.parse(JSON.parse(JSON.stringify(errorResult(
+    input.attempt, model, new Date(), failure,
+  ))))
+  assert.deepEqual(receipt.personalNonacceptance, { kind: 'rejected', httpStatus: status, structuredError: true })
+  assert.deepEqual(receipt.usage, { inputTokens: null, outputTokens: null })
+  assert.equal(f.posts, 1)
+  assert.equal(chatgptNonacceptanceEvidence(new Error('invalid_token')), undefined)
+  assert.equal(chatgptNonacceptanceEvidence(new ChatgptError('chatgpt_usage_unknown', 'unknown', 500)), undefined)
+})
