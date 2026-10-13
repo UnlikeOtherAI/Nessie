@@ -1418,6 +1418,9 @@ importers:
       '@prisma/client':
         specifier: ^6.17.1
         version: 6.19.3(prisma@6.19.3(typescript@5.9.3))(typescript@5.9.3)
+      '@unlikeotherai/billing-statement-protocol':
+        specifier: workspace:*
+        version: link:../packages/billing-statement-protocol
       '@unlikeotherai/kelpie-shared':
         specifier: 0.1.7
         version: 0.1.7

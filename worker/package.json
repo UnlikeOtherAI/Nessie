@@ -75,6 +75,7 @@
     "test:private-mailboxes": "node --test --test-concurrency=1 --import tsx test/db/private-mailbox-transfer-events.test.ts"
   },
   "dependencies": {
+    "@unlikeotherai/billing-statement-protocol": "workspace:*",
     "@deep/agent": "github:UnlikeOtherAI/deep.agent#b5b73fecf604efd369b47aa9aa3a40cd74085958&path:packages/agent",
     "@nessie/agent-mail": "workspace:*",
     "@nessie/board-source-providers": "workspace:*",
