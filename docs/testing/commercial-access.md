@@ -79,6 +79,13 @@ session's tunnel had ended. Those failures are retained as evidence; the
 classification fixture and tunnel lifetime have since been corrected. A green
 database rerun and rendered browser evidence are still pending at this checkpoint.
 Scoped runtime ESLint and the canonical upstream vendor digest check passed.
+The next Maxis run at `e18f482f5` successfully applied the forward repair to
+the existing checkpoint database without changing migration metadata. Eleven
+of twelve tests passed with none skipped, including real concurrent blob
+counter/delete/restore/transfer/rollback coverage. The new content fixture
+failed the existing standard-channel slug constraint before measuring content;
+the fixture now supplies its required slug. This is recorded separately from
+the earlier tunnel failure and is not a successful full meter gate.
 The current vendored protocol is UOA commit `b3c0141e`, package 5.9.1, with
 normalized LF text under the existing canonical digest workflow.
 

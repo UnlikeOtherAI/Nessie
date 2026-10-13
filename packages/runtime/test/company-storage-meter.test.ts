@@ -20,7 +20,7 @@ databaseTest('company meter counts Unicode content and binary ownership without 
       const project = await prisma.project.create({ data: { organizationId: id, name: 'Owned project' } })
       const team = await prisma.team.create({ data: { projectId: project.id, name: 'Owned team' } })
       const channel = await prisma.channel.create({ data: {
-        organizationId: id, projectId: project.id, teamId: team.id, label: 'Owned chat',
+        organizationId: id, projectId: project.id, teamId: team.id, label: 'Owned chat', slug: 'owned-chat',
       } })
       const thread = await prisma.thread.create({ data: { channelId: channel.id } })
       const space = await prisma.knowledgeSpace.create({ data: {
@@ -32,7 +32,8 @@ databaseTest('company meter counts Unicode content and binary ownership without 
       } })
       return { thread, page }
     }
-    const [own, other] = await Promise.all([setup(organizationId), setup(otherId)])
+    const own = await setup(organizationId)
+    const other = await setup(otherId)
     const baseline = await prisma.$queryRaw<Array<{ bytes: bigint }>>(companyContentMeasurementSql(organizationId))
     const old = new Date('2020-01-01T00:00:00Z')
     await prisma.message.createMany({ data: [
