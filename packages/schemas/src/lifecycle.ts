@@ -50,7 +50,7 @@ export type ProviderReasoningEffort = 'none' | 'low' | 'medium' | 'high'
 
 export const reasoningEffortForAgentEffort = (
   effort: AgentEffort,
-): ProviderReasoningEffort => (effort === 'xhigh' ? 'high' : effort)
+): ProviderReasoningEffort => (effort === 'xhigh' || effort === 'max' ? 'high' : effort)
 
 // Optional explicit per-run caps stored in `Agent.runLimits`. Every key is
 // optional; an absent key means that dimension is governed only by the
