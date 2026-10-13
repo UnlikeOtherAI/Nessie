@@ -35,6 +35,15 @@ const buildApp = async () => {
     return { ok: true }
   })
   app.get('/api/auth/presented', async (request) => readPresentedRefreshCookies(request))
+  app.post('/api/auth/handed', async (request, reply) => {
+    const selected = readRefreshCookie(request, SLOT)
+    setRefreshCookie(reply, 'handed-successor', config, 60, SLOT)
+    return { selected }
+  })
+  app.post('/api/auth/handed-clear', async (_request, reply) => {
+    clearRefreshCookie(reply, config, SLOT)
+    return { ok: true }
+  })
   await app.ready()
   return app
 }
@@ -80,6 +89,21 @@ test('a slot with no cookie yet reads as signed out, never as the original cooki
   })
   assert.deepEqual(read.json(), { token: null })
   await app.close()
+})
+
+test('a verified handoff selects and writes its own slot independently of another header slot', async () => {
+  const app = await buildApp()
+  const other = 'fedcba9876543210'
+  const headers = { cookie: `nessie_refresh_${SLOT}=selected; nessie_refresh_${other}=unrelated`,
+    'x-nessie-account-slot': other }
+  try {
+    const handed = await app.inject({ method: 'POST', url: '/api/auth/handed', headers })
+    assert.deepEqual(handed.json(), { selected: 'selected' })
+    assert.match(firstSetCookie(handed.headers['set-cookie']), new RegExp(`^nessie_refresh_${SLOT}=handed-successor;`))
+    assert.ok(!firstSetCookie(handed.headers['set-cookie']).includes(other))
+    const cleared = await app.inject({ method: 'POST', url: '/api/auth/handed-clear', headers })
+    assert.match(firstSetCookie(cleared.headers['set-cookie']), new RegExp(`^nessie_refresh_${SLOT}=;`))
+  } finally { await app.close() }
 })
 
 test('a malformed slot header is refused before any route runs', async () => {

@@ -20,7 +20,7 @@ import { ThemeProvider } from './ThemeProvider'
 export const AppProvider = () => (
   <ShellEnvironmentProvider>
     <QueryProvider>
-      <AuthSessionProvider>
+      <AuthSessionProvider onHandoffConsumed={consumeTenantHandoff}>
         <ExternalAuthProvider>
           <ApiClientProvider>
             <ThemeProvider>
@@ -43,3 +43,5 @@ export const AppProvider = () => (
     </QueryProvider>
   </ShellEnvironmentProvider>
 )
+
+const consumeTenantHandoff = (path: string): Promise<void> => router.navigate(path, { replace: true })
