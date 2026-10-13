@@ -4,6 +4,8 @@ import { createRoot } from 'react-dom/client'
 import { BrowserRouter, Route, Routes } from 'react-router-dom'
 import { AgentEmailSection } from '../../src/components/features/agents/AgentEmailSection'
 import { ApprovalGate } from '../../src/components/features/channels/ApprovalGate'
+import { useApprovalRequest } from '../../src/facades/approvals/hooks'
+import { agentMessageDisplayText } from '../../src/i18n/agent-failure-notice'
 import { ToastProvider } from '../../src/providers/ToastProvider'
 import { PageBody, Section } from '../../src/components/shared/PageBody'
 import { ScreenHeader } from '../../src/components/shared/ScreenHeader'
@@ -21,13 +23,22 @@ const Access = () => <div className="flex h-full flex-col">
   <ScreenHeader title="Research — Access" />
   <PageBody><Section title="Email"><AgentEmailSection agentId={agentId} /></Section></PageBody>
 </div>
-const Review = () => <ToastProvider><div className="flex h-full flex-col">
+const Review = () => {
+  const id = '55555555-5555-4555-8555-555555555555'
+  const approval = useApprovalRequest(id)
+  const notice = approval.data?.status === 'rejected'
+    ? { version: 1, key: 'email_review_closed', partial: false, outcome: 'rejected' }
+    : { version: 1, key: 'approval_tool', partial: false, toolName: 'email_send' }
+  return <ToastProvider><div className="flex h-full flex-col">
   <ScreenHeader title="Email review" />
-  <PageBody><ApprovalGate metadata={{ approvalGate: {
-    action: 'tool.invoke', approvalId: '55555555-5555-4555-8555-555555555555',
+  <PageBody>{approval.data?.status !== 'approved' ? <p data-testid="hosted-review-notice">
+    {agentMessageDisplayText({ content: '', metadata: { approvalGate: { notice } } })}
+  </p> : null}<ApprovalGate metadata={{ approvalGate: {
+    action: 'tool.invoke', approvalId: id,
     status: 'pending', toolName: 'email_send',
   } }} /></PageBody>
 </div></ToastProvider>
+}
 await initializeLocalization()
 // Match the existing pagination fixture's admitted presentation namespace.
 activateTeamContent({ apiOrigin: location.origin, userId: 'fixture-reader',
