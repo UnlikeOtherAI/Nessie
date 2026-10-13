@@ -312,7 +312,11 @@
     "stageCount_other": "{{count}} customers in this stage",
     "stageCount": "{{count}} customers in this stage",
     "expand": "Expand {{name}}",
-    "collapse": "Collapse {{name}}"
+    "collapse": "Collapse {{name}}",
+    "reorderMailbox": "Move {{label}}",
+    "reorderInstructions": "Press Space to pick up a mailbox, use the arrow keys to move it, then press Space to drop it. Press Escape to cancel.",
+    "reorderPosition": "{{label}}, position {{position}} of {{total}}.",
+    "reorderCancelled": "Moving {{label}} cancelled."
   },
   "chips": {
     "label": "Active filters",
