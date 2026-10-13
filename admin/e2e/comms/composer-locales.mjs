@@ -42,7 +42,8 @@ const readBottomLine = (page) => page.evaluate(() => {
     // At rest the editor is the line beside Send; open, the toolbar is.
     editorBeside: editor.getBoundingClientRect().bottom > sendBox.top,
     editorEnd: end(editor),
-    barEnd: bar.getBoundingClientRect().height > 0 && bar.getBoundingClientRect().bottom > sendBox.top ? end(bar) : null,
+    barEnd: bar.getBoundingClientRect().height > 0
+      && bar.getBoundingClientRect().bottom > sendBox.top ? end(bar) : null,
     ellipsis: getComputedStyle(editor, '::placeholder').textOverflow === 'ellipsis',
   }
 })
