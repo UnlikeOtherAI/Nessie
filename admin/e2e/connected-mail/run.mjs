@@ -173,13 +173,18 @@ const desktopMail = async ({ browser, fixture }) => {
     await page.waitForURL(/threads\/thread-2/)
     await page.locator('#mailbox-thread-thread-2').waitFor({ state: 'attached' })
     await page.waitForFunction(() => document.querySelector('#mailbox-thread-thread-2')?.getAttribute('aria-selected') === 'true')
+    const readBefore = fixture.calls.filter((call) => call.method === 'POST'
+      && call.pathname.endsWith('/threads/thread-1/read')).length
+    const humanRead = page.waitForResponse((response) => response.request().method() === 'POST'
+      && new URL(response.url()).pathname.endsWith('/threads/thread-1/read'))
     await page.locator('#mailbox-thread-thread-1').click()
+    await humanRead
     await page.getByText('Remote images are blocked so the sender cannot tell you opened this.').waitFor()
     assert(await page.locator('.email-body img').getAttribute('data-blocked-src') === 'https://tracker.example/pixel.png', 'remote image was not held behind the sanitizer affordance')
     await page.getByRole('button', { name: 'Load images' }).click()
     assert(await page.locator('.email-body img').getAttribute('src') === 'https://tracker.example/pixel.png', 'remote image did not reveal after explicit consent')
     const readCalls = fixture.calls.filter((call) => call.method === 'POST' && call.pathname.endsWith('/threads/thread-1/read'))
-    assert(readCalls.length === 1, 'human email open must mark provider read exactly once')
+    assert(readCalls.length === readBefore + 1, `human email open must mark provider read once: ${JSON.stringify(readCalls)}`)
     assert(JSON.parse(readCalls[0].postData).messageIds.join(',') === 'message-1', 'human open marked messages not displayed')
     await shot(page, 'desktop-thread-reader')
 

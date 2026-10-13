@@ -85,7 +85,8 @@ export const sendMailComposeCard = async (
         { uid: record.data.inReplyToUid, folder: record.data.folder, uidValidity: record.data.uidValidity },
         mailboxDialOptions(deps.authSecret),
       )
-      if (!original?.messageId || (mail.inReplyTo && normalizeMessageId(original.messageId) !== normalizeMessageId(mail.inReplyTo))) {
+      if (!original?.messageId || (mail.inReplyTo
+        && normalizeMessageId(original.messageId) !== normalizeMessageId(mail.inReplyTo))) {
         throw new MailComposeCardSendError('MAIL_SEND_UNAVAILABLE')
       }
       mail.inReplyTo = original.messageId
