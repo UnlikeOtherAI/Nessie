@@ -29,7 +29,7 @@ export const readClientsDraftPreview = async (
     requiredApproverUserId: actor.actor.actorId, AND: [approvalVisibilityWhere(actor)],
   }, select: { id: true, agentId: true, argsHash: true, resumeState: true, context: true,
     status: true, expiresAt: true, toolCallId: true, runId: true } })
-  if (!approval?.runId || !approval.toolCallId || !isJsonRecord(approval.resumeState)) return null
+  if (!approval?.agentId || !approval.runId || !approval.toolCallId || !isJsonRecord(approval.resumeState)) return null
   const original = approval.resumeState['args']
   const args = FrozenReplySchema.safeParse(original)
   if (!args.success || hashJsonValue(original) !== approval.argsHash) return null
