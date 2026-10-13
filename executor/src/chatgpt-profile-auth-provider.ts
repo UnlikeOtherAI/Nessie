@@ -1,6 +1,6 @@
 import {
   canonicalExecutorJson, LocalInferenceAttemptRequestSchema, personalInferenceAuthorityDecision,
-  type ExecutorChatgptContext,
+  type ExecutorChatgptContext, type LocalInferenceAttemptRequest,
 } from '@nessie/schemas'
 import { sameChatgptSource, type ChatgptAuthProvider, type ChatgptInferenceSource } from './chatgpt-auth-provider.js'
 import { ChatgptCredentialStore } from './chatgpt-credential-store.js'
@@ -21,6 +21,8 @@ export const createProfileChatgptAuthProvider = (input: {
   context: ExecutorChatgptContext
   renewAuthority: () => Promise<ExecutorChatgptContext>
   signal: AbortSignal
+  /** Native original-origin stage must commit after durable accept and before access is leased. */
+  assertInvocationPrepared?: (attempt: LocalInferenceAttemptRequest) => Promise<void>
   oauth?: Pick<ChatgptOAuthProvider, 'refresh'>
   /** Deterministic fixtures only; production constructs the protected stores below. */
   stores?: { profiles: Pick<ChatgptProfileStore, 'read' | 'update'>
@@ -68,6 +70,8 @@ export const createProfileChatgptAuthProvider = (input: {
           || attempt.inferenceSource?.kind !== 'chatgpt' || !sameChatgptSource(source, attempt.inferenceSource)) {
           throw new ChatgptError('chatgpt_policy_denied', 'not_sent')
         }
+        if (input.assertInvocationPrepared) await input.assertInvocationPrepared(attempt)
+        else if (!input.stores) throw new ChatgptError('chatgpt_unavailable', 'not_sent')
       }
       const leaseController = new AbortController()
       const signal = AbortSignal.any([request.signal, input.signal, leaseController.signal])

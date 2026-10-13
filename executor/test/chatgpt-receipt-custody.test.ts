@@ -15,6 +15,8 @@ import { verifyInferenceTestState } from './fixtures/local-inference-security.js
 import { localResult } from './fixtures/local-inference-host.js'
 import type { PersonalReceiptTransport } from '../src/personal-receipt-transport.js'
 import type { PersonalStateMutation } from '../src/personal-state-mutation.js'
+import { EncryptedLocalInferenceReceiptJournal } from '../src/local-inference-receipts.js'
+import { LocalInferenceResultSchema } from '@nessie/schemas'
 
 const security = { platform: 'win32' as const, helper: verifyInferenceTestState }
 const fixture = async () => {
@@ -50,6 +52,7 @@ const fixture = async () => {
   let allowForget = false
   let failDelivery = false
   const envelopes: LocalInferenceSignedEnvelope[] = []
+  const confirmations: boolean[] = []
   const delivered = async (envelope: LocalInferenceSignedEnvelope, body: unknown) => {
     assert.equal(verifyLocalInferenceEnvelope({ envelope, body, machinePublicKey: key.publicKey }).ok, true)
     if (failDelivery) throw new Error('fixture remote offline')
@@ -59,7 +62,10 @@ const fixture = async () => {
   const create = (current = context) => new ChatgptReceiptCustody({ mutation, context: current, key,
     accountGeneration: 1, consentRevision: 1, security, canForget: async () => allowForget,
     api: { resultReceipt: input => delivered(input.envelope, input.receipt),
-      terminationReceipt: input => delivered(input.envelope, input.termination) } })
+      terminationReceipt: input => {
+        confirmations.push(input.termination.confirmed)
+        return delivered(input.envelope, input.termination)
+      } } })
   const custody = create()
   await custody.open()
   const incoming = (): Parameters<PersonalReceiptTransport['retainAttempt']>[0] => {
@@ -80,7 +86,9 @@ const fixture = async () => {
     dispatchFence: origin.dispatchFence, result: { ...localResult(), inferenceSource: source,
       capability: { ...localResult().capability, model: origin.attempt.modelName, provider: 'executor/chatgpt' },
       modelDigest: origin.attempt.modelDigest, usage: { inputTokens: null, outputTokens: null } } })
-  return { root, custody, create, context, source, incoming, receipt, envelopes,
+  return { root, custody, create, context, source, incoming, receipt, envelopes, confirmations,
+    journal: (owner = custody) => new EncryptedLocalInferenceReceiptJournal(owner.storage,
+      Buffer.from(key.receiptKey, 'base64url'), () => new Date(), { personalCapacity: 4 }),
     forget: () => { allowForget = true }, offline: () => { failDelivery = true },
     clean: () => rm(root, { recursive: true, force: true }) }
 }
@@ -107,6 +115,48 @@ test('original host epochs survive restart and receipts are freshly signed for t
     assert.equal(metadata.includes('messages'), false)
   } finally { await f.clean() }
 })
+
+for (const prepared of [false, true]) {
+  test(`encrypted reserved-only restart reconstructs ${prepared ? 'unknown' : 'not_sent'} without provider replay`,
+    async () => {
+      const f = await fixture()
+      try {
+        const origin = f.incoming()
+        await f.custody.transport.retainAttempt(origin)
+        const first = f.journal()
+        await first.reservePersonalAttempt({ attemptId: origin.attempt.attemptId,
+          dispatchFence: origin.dispatchFence, inferenceSource: f.source })
+        if (prepared) await f.custody.transport.prepareInvocation({ attemptId: origin.attempt.attemptId,
+          dispatchFence: origin.dispatchFence })
+        // New objects have no prior cached journal state; ciphertext and origin
+        // CAS are real fixture files. Kernel actor clearance is tested by the
+        // separately installed SIGKILL journey, not asserted by this fixture.
+        const restarted = f.create({ ...f.context, hostConnectionEpoch: '9', connectionEpoch: '8' })
+        const journal = f.journal(restarted)
+        assert.equal((await journal.pending()).length, 0, 'reservation alone is not a completed result')
+        assert.equal(await journal.hasPendingAttempt(origin.attempt.attemptId), true)
+        const reservations = await journal.pendingReservations()
+        assert.equal(reservations.length, 1)
+        const recovered = await restarted.recoveryReceipt(reservations[0]!)
+        LocalInferenceResultSchema.parse(recovered.result)
+        assert.equal(recovered.result.personalNonacceptance?.kind, prepared ? undefined : 'not_sent')
+        assert.deepEqual(recovered.result.usage, { inputTokens: null, outputTokens: null })
+        assert.equal(recovered.result.content, null)
+        await journal.record(recovered)
+        await restarted.transport.result(recovered)
+        await journal.acknowledge(recovered)
+        await restarted.transport.termination({ ...origin.admission, attemptId: origin.attempt.attemptId,
+          confirmed: false })
+        assert.equal(f.confirmations[0], !prepared)
+        assert.equal(await journal.hasPendingAttempt(origin.attempt.attemptId), false)
+        if (!prepared) await assert.rejects(restarted.transport.prepareInvocation({
+          attemptId: origin.attempt.attemptId, dispatchFence: origin.dispatchFence,
+        }), /receipt_custody_unavailable/u)
+        f.forget()
+        assert.equal(await restarted.settled(), true)
+      } finally { await f.clean() }
+    })
+}
 
 test('four unresolved origins reserve outcome capacity, and the fifth is refused without eviction', async () => {
   const f = await fixture()

@@ -35,7 +35,10 @@ export const finalizeChatgptDisconnect = async (
   stateDirectory: string, profile: ChatgptProfileRecord,
 ): Promise<void> => {
   if (profile.phase !== 'disconnecting') throw new PersonalInferenceProtectionError('chatgpt_disconnect_fenced')
-  await disconnectChatgptDelegation(stateDirectory, profile)
+  // A revoked parent or unavailable server cannot preserve local credential
+  // authority after every secret/outbox/process is positively gone. Historical
+  // liabilities are still checked below and must have their original ACKs.
+  await disconnectChatgptDelegation(stateDirectory, profile).catch(() => undefined)
   const store = new ChatgptProfileStore()
   const mutation = await createPersonalStateMutation()
   const directory = store.profileDirectory(profile.profileId)
