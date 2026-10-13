@@ -31,6 +31,8 @@ live content, durable reopening, clean-check Apply, conflict recovery with an
 unsaved copy, permission denial and ordinary-user absence. Screenshots capture
 the detail, editor, pending, checked, conflict and denied states. Backend tests
 separately verify the corresponding server boundaries and durable database rows.
+All seven UI locales also open the phone editor, select the checked option and
+expand More details; their footer must stay reachable without horizontal overflow.
 
 Captured catalogue text and public advertised schemas are the evidence boundary.
 An unauthenticated public HTTP/SSE server can be explicitly discovered by a

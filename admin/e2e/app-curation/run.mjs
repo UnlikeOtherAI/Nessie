@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { mkdir } from 'node:fs/promises'
+import { mkdir, readFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { launchBrowser } from '../navigation/lib/browser.mjs'
 import { ADMIN_URL } from '../navigation/lib/config.mjs'
@@ -90,6 +90,27 @@ try {
     await page.getByText('Public guide', { exact: true }).first().waitFor()
     assert.equal(await page.getByRole('button', { name: 'Edit', exact: true }).count(), 0)
     assert.deepEqual(errors, [])
+    await context.close()
+  }
+  for (const locale of ['en-GB', 'en-US', 'cs', 'de', 'fr', 'it', 'es']) {
+    const copy = JSON.parse(await readFile(resolve(`src/i18n/locales/${locale}/apps.json`), 'utf8')).curation
+    const context = await browser.newContext({ hasTouch: true, viewport: { height: 900, width: 390 } })
+    await context.addInitScript((language) => localStorage.setItem('nessie.language', language), locale)
+    await installTransport(context)
+    const page = await context.newPage()
+    await page.goto(`${ADMIN_URL}/admin/apps/public-guide`)
+    await page.getByText('Public guide', { exact: true }).first().waitFor()
+    await page.getByRole('button', { name: copy.edit, exact: true }).filter({ visible: true }).first().click()
+    const dialog = page.getByRole('dialog')
+    await dialog.getByLabel(copy.classificationLabel, { exact: true }).waitFor()
+    await dialog.getByLabel(copy.classificationLabel, { exact: true }).selectOption('checked')
+    await dialog.getByText(copy.moreDetails, { exact: true }).click()
+    const footer = await dialog.getByTestId('app-curation-save').boundingBox()
+    assert.ok(footer && footer.y >= 0 && footer.y + footer.height <= 900, `${locale} footer stays reachable`)
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true)
+    await page.screenshot({ animations: 'disabled', path: resolve(output, `locale-${locale}-390.png`) })
+    await page.keyboard.press('Escape')
+    await dialog.waitFor({ state: 'hidden' })
     await context.close()
   }
   console.log(`App curation real-route journeys passed: ${output}`)
