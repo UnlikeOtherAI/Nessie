@@ -2,7 +2,7 @@ import type { Prisma, PrismaClient } from '@prisma/client'
 import { buildPage, decodeKeysetCursor, encodeKeysetCursor, type AgentMailboxRecord,
   type EmailConversationRecord, type EmailMessageRecord, type PaginationMeta } from '@nessie/schemas'
 import { loadAgentMailbox, resolveMailboxDisplayName, type MailboxRecord } from '@nessie/team-admin'
-import { resolveAgentMailboxAuthority, type MailboxViewer } from '@nessie/runtime'
+import { queryAgentMailConversations, resolveAgentMailboxAuthority, type MailboxViewer } from '@nessie/runtime'
 
 export const presentMailbox = (mailbox: MailboxRecord): AgentMailboxRecord => ({
   address: mailbox.address, agentId: mailbox.agentId, channelId: mailbox.channelId,
@@ -60,33 +60,18 @@ export const listMailboxConversations = async (
   }
 
   // Inbox / Sent narrow to conversations that contain at least one message in
-  // that direction — a reply thread legitimately appears under both.
+  // that direction â€” a reply thread legitimately appears under both.
   const where: Prisma.EmailConversationWhereInput = {
     mailboxId: input.mailboxId,
     ...(cursor ? { lastMessageAt: { lt: cursor.createdAt } } : {}),
     messages: { some: messageWhere },
   }
-
-  const rows = await prisma.emailConversation.findMany({
-    orderBy: [{ lastMessageAt: 'desc' }, { id: 'desc' }],
-    select: {
-      createdAt: true,
-      id: true,
-      lastMessageAt: true,
-      messageCount: true,
-      _count: { select: { messages: { where: messageWhere } } },
-      participants: true,
-      subject: true,
-      threadId: true,
-    },
-    take: input.limit + 1,
-    where,
-  })
+  const rows = await queryAgentMailConversations(prisma, { ...input, limit: input.limit + 1 })
 
   const page = buildPage<ConversationRow & { createdAt: Date }>({
     hasCursor: Boolean(cursor),
     limit: input.limit,
-    rows: rows.map((row) => ({ ...row, messageCount: row._count.messages, createdAt: row.lastMessageAt })),
+    rows: rows.map((row) => ({ ...row, messageCount: row.messageCount, createdAt: row.lastMessageAt })),
     total: await prisma.emailConversation.count({ where: { ...where, lastMessageAt: undefined } }),
   })
 
@@ -107,7 +92,7 @@ export const listMailboxConversations = async (
         deliveryState: { in: ['bounced', 'complained', 'delivery_unknown'] },
       },
     }),
-    // Chips are DERIVED from live rows — never a second mutable copy of the
+    // Chips are DERIVED from live rows â€” never a second mutable copy of the
     // approval's own state on the conversation.
     prisma.approvalRequest.findMany({
       select: { run: { select: { thread: { select: { emailConversation: { select: { id: true } } } } } } },
