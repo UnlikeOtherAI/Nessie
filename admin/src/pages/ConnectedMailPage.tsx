@@ -32,9 +32,9 @@ import { useOpenMailSettings } from '../components/features/connected-mail/useOp
 import { usePhoneNavigation } from '../layouts/admin-shell/PhoneNavigationProvider'
 import { useNavigationLayout } from '../navigation/mobile-shell'
 import { useTabParam } from '../navigation/useTabParam'
+import { usePageSizePreference } from '../facades/pagination/usePageSizePreference'
+import { PaginationFooter } from '../components/shared/PaginationFooter'
 
-// One page of a mailbox. The provider pages behind it; a person never has to.
-const PAGE_SIZE = 25
 const MAIL_FILTERS = ['all', 'unread'] as const
 
 const sourceOf = (value: string | undefined): ConnectedMailSource | null =>
@@ -87,6 +87,8 @@ const readAgentCardComposeState = (state: unknown): { composeId?: string; initia
 
 export const ConnectedMailPage = () => {
   const { t } = useTranslation('mailConnections')
+  const { t: commonT } = useTranslation('common')
+  const [pageSize, setPageSize] = usePageSizePreference('connected-mail')
   const { accountId, source: rawSource, threadId } = useParams<{
     accountId: string; source: string; threadId: string
   }>()
@@ -133,7 +135,7 @@ export const ConnectedMailPage = () => {
   // cannot reach the next account during the route transition.
   const query = searchState.identity === accountIdentity ? searchState.query : ''
   const searchDraft = searchState.identity === accountIdentity ? searchState.draft : ''
-  const listIdentity = `${accountIdentity}:${filter}:${query}`
+  const listIdentity = `${accountIdentity}:${filter}:${query}:${pageSize}`
   const [cursorState, setCursorState] = useState<{ identity: string; values: string[] }>({ identity: '', values: [] })
   const cursors = cursorState.identity === listIdentity ? cursorState.values : []
   const cursor = cursors.at(-1)
@@ -151,7 +153,7 @@ export const ConnectedMailPage = () => {
   }, [setSearchParams])
   const entitledAddress = account?.canRead ? address : null
   const threadQuery = useConnectedMailThreads(entitledAddress, {
-    cursor, pageSize: PAGE_SIZE, query, unreadOnly: filter === 'unread',
+    cursor, pageSize, query, unreadOnly: filter === 'unread',
   })
   const conversation = useConnectedMailConversation(entitledAddress, threadId ?? replyThreadId)
   const markRead = useMarkConnectedMailRead()
@@ -317,17 +319,20 @@ export const ConnectedMailPage = () => {
           )}
         </QueryState>
       )}
-      {!problemPanel && (cursors.length > 0 || threadQuery.data?.nextCursor) ? (
-        <MailPaging
+      {!problemPanel ? <div className="shrink-0 px-3"><PaginationFooter compact
+          canNext={Boolean(threadQuery.data?.nextCursor) && !threadQuery.isFetching}
           canPrevious={cursors.length > 0}
-          next={() => {
+          label={commonT('pagination.onPage', { count: threads.length })}
+          onPageChange={(nextPage) => {
+            if (nextPage < cursors.length) { setCursors((current) => current.slice(0, -1)); return }
             const next = threadQuery.data?.nextCursor
             if (next) setCursors((current) => [...current, next])
           }}
-          page={threadQuery.data}
-          previous={() => setCursors((current) => current.slice(0, -1))}
-        />
-      ) : null}
+          onPageSizeChange={setPageSize}
+          page={cursors.length}
+          pageCount={cursors.length + (threadQuery.data?.nextCursor ? 2 : 1)}
+          pageSize={pageSize}
+        /></div> : null}
     </aside>
   ) : null
   // "Select an email" only beside a list that has one to select.
@@ -424,24 +429,3 @@ const MailAccountMissing = () => {
   )
 }
 
-/** Shown only while there is another page to move to. */
-const MailPaging = ({ canPrevious, next, page, previous }: {
-  canPrevious: boolean
-  next: () => void
-  page: { nextCursor?: string } | undefined
-  previous: () => void
-}) => {
-  const { t } = useTranslation('mailConnections')
-  return (
-    <div className="flex shrink-0 justify-end border-t border-[color:var(--sep)] px-3 py-2">
-      <span className="flex gap-2">
-        <button className="admin-button admin-button-secondary admin-button-compact" disabled={!canPrevious} onClick={previous} type="button">
-          {t('mail.previous')}
-        </button>
-        <button className="admin-button admin-button-secondary admin-button-compact" disabled={!page?.nextCursor} onClick={next} type="button">
-          {t('mail.next')}
-        </button>
-      </span>
-    </div>
-  )
-}

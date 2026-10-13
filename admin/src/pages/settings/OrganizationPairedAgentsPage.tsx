@@ -1,3 +1,4 @@
+import { usePageSizePreference } from '../../facades/pagination/usePageSizePreference'
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
@@ -55,7 +56,7 @@ const OrganizationPairedAgentsBody = ({ host }: { host?: SettingsTabHostProps })
   const rows = credentials.data?.credentials ?? []
 
   const [initialState] = useState(orgPairedAgentsListStore.load)
-  const [pageSize, setPageSize] = useState(initialState.pageSize)
+  const [pageSize, setPageSize] = usePageSizePreference('organisation-programs')
   const [requestedPage, setRequestedPage] = useState(initialState.page)
 
   const totalPages = Math.max(1, Math.ceil(rows.length / pageSize))
