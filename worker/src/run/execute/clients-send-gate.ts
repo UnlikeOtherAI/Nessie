@@ -150,7 +150,7 @@ const assess = async (
     organizationId: target.endpoint.organizationId,
   }))
   if (!authorized) return ask('role_needs_approval')
-  if (input.purpose !== CLIENTS_REPLY_PURPOSE || context.commsConversationId !== token.c) {
+  if (token.e || input.purpose !== CLIENTS_REPLY_PURPOSE || context.commsConversationId !== token.c) {
     return ask('not_this_conversations_wake')
   }
   if (externalSources.length > 0) return ask('external_disclosure')

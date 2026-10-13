@@ -1,10 +1,11 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { z } from 'zod'
 import { commsAutomationOff, CommsSenderDetailSchema, type AuthorizedActionContext } from '@nessie/schemas'
-import { commsReplyLimit, commsReplyWindow, findChannelResponder } from '@nessie/team-admin'
+import { commsReplyLimit, commsReplyWindow } from '@nessie/team-admin'
 import { loadCommsSenderScope } from './sender-scope.js'
 import { loadCommsConversationAccess } from './access.js'
 import { serializeCommsMessageRows } from './message-page.js'
+import { readCommsSenderActivity } from './sender-activity.js'
 import { commsConversationSummary } from './conversation-summary.js'
 
 const CursorSchema = z.object({ identityId: z.string().uuid(), endpointId: z.string().uuid().optional(),
@@ -25,12 +26,12 @@ export const readCommsSender = async (
     cursor = parsed.data
   }
   const where = { conversation: scope.where }
-  const [rows, emailCount, responder] = await Promise.all([
+  const [rows, emailCount, activity] = await Promise.all([
     prisma.commsMessage.findMany({ where: { ...where, ...(cursor ? { OR: [
       { occurredAt: { lt: new Date(cursor.at) } }, { occurredAt: new Date(cursor.at), id: { lt: cursor.id } },
     ] } : {}) }, orderBy: [{ occurredAt: 'desc' }, { id: 'desc' }], take: 201 }),
     prisma.commsMessage.count({ where: { ...where, kind: 'inbound', providerDeletedAt: null } }),
-    findChannelResponder(prisma, scope.anchor.conversation.streams[0]!.stream.endpointId),
+    readCommsSenderActivity(prisma, actor, scope.where),
   ])
   const page = rows.slice(0, 200).reverse()
   const ids = [...new Set([input.anchorId, ...page.map((row) => row.conversationId)])]
@@ -58,13 +59,10 @@ export const readCommsSender = async (
     ON CONFLICT (conversation_id, user_id) DO UPDATE
     SET last_read_at = greatest(comms_conversation_reads.last_read_at, excluded.last_read_at)
   `)
-  const agent = responder ? await prisma.agent.findUnique({ where: { id: responder.agentId }, select: { id: true, name: true } }) : null
-  const anchor = scope.anchor.conversation
   const oldest = page[0]
   return CommsSenderDetailSchema.parse({ identityId: input.identityId, emailCount, sources,
     messages: serialized.map((message, index) => ({ ...message, conversationId: page[index]!.conversationId })),
-    agent, activity: anchor.agentThreadId && anchor.streams[0]?.stream.endpoint.roomChannelId
-      ? { threadId: anchor.agentThreadId, channelId: anchor.streams[0].stream.endpoint.roomChannelId } : null,
+    ...activity,
     ...(rows.length > 200 && oldest ? { nextCursor: Buffer.from(JSON.stringify({ identityId: input.identityId,
       ...(input.endpointId ? { endpointId: input.endpointId } : {}), at: oldest.occurredAt.toISOString(), id: oldest.id,
     })).toString('base64url') } : {}),
