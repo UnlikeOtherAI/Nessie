@@ -46,7 +46,11 @@ separate recovery cursor while paging a bounded after: query, then pulls history
 from the checkpoint captured before that scan. Graph uses the bounded receipt
 time in its delta cutoff. Existing receipt IDs suppress duplicate arrivals.
 An account with no successful baseline establishes its first current baseline;
-mail before that baseline is not claimed as delivered.
+mail before that baseline is not claimed as delivered. Each native page commits
+its content-free receipts, durable arrival queue items and checkpoint together.
+Enqueue failure rolls back the page for retry; UI invalidation occurs afterward
+and cannot consume an arrival. A database fault-injection test covers queue
+failure, unchanged cursor, receipt rollback, retry, realtime outage and dedupe.
 UOA-owned connections require the existing stored subject/epoch and a live
 exact-team entitlement before new use and renewal; unavailable authority fails
 closed. IMAP sockets keep the existing TLS/address protections and expiring DB

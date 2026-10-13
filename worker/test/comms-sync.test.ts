@@ -95,6 +95,7 @@ const makeState = (lastSyncAt: Date | null): FakeState => ({
 
 const makeFakePrisma = (state: FakeState): PrismaClient =>
   ({
+    $transaction: (write: (client: PrismaClient) => Promise<void>) => write(makeFakePrisma(state)),
     commsConnection: {
       updateMany: ({ data }: { data: Partial<ConnectionRow> }) => {
         Object.assign(state.connection, data)
