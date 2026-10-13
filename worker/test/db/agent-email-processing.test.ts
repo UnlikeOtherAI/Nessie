@@ -39,19 +39,22 @@ runDatabaseTest('Spam skips provider costs; restore indexes and trusts this send
     await sweepEmailProcessing(deps)
     assert.equal(embeds, 1)
     assert.equal(decisions, 0)
-    assert.equal(await prisma.emailTrustedSender.count({ where: { mailboxId: seed.mailbox.id, address: 'sender@example.com' } }), 1)
+    assert.equal(await prisma.emailTrustedSender.count({
+      where: { mailboxId: seed.mailbox.id, address: 'sender@example.com' } }), 1)
     const stored = await prisma.emailMessage.findUniqueOrThrow({ where: { id: message.id } })
     assert.equal(stored.textBody, message.textBody)
     assert.equal(stored.spamExpiresAt, null)
     const future = receipt(seed)
     future.verdicts.spam = 'FAIL'
     await processInboundReceipt(deps, future)
-    const admitted = await prisma.emailMessage.findFirstOrThrow({ where: { receiptId: `${future.sesMessageId}:${seed.mailbox.id}` } })
+    const admitted = await prisma.emailMessage.findFirstOrThrow({
+      where: { receiptId: `${future.sesMessageId}:${seed.mailbox.id}` } })
     assert.equal(admitted.folder, 'inbox')
     const forged = receipt(seed)
     forged.verdicts.spam = 'FAIL'; forged.verdicts.dmarc = 'FAIL'
     await processInboundReceipt(deps, forged)
-    const rejected = await prisma.emailMessage.findFirstOrThrow({ where: { receiptId: `${forged.sesMessageId}:${seed.mailbox.id}` } })
+    const rejected = await prisma.emailMessage.findFirstOrThrow({
+      where: { receiptId: `${forged.sesMessageId}:${seed.mailbox.id}` } })
     assert.equal(rejected.folder, 'spam')
     await moveMailboxMessage(prisma, { mailboxId: seed.mailbox.id, messageId: admitted.id, folder: 'spam' })
     assert.equal(await prisma.emailTrustedSender.count({ where: { mailboxId: seed.mailbox.id } }), 0)
@@ -156,7 +159,8 @@ runDatabaseTest('Spam cleanup preserves young mail and shared staging; a committ
     assert.equal(purgedFiles, 1)
     const restoredReceipt = receipt(seed); restoredReceipt.verdicts.spam = 'FAIL'
     await processInboundReceipt(deps, restoredReceipt)
-    const restored = await prisma.emailMessage.findFirstOrThrow({ where: { receiptId: `${restoredReceipt.sesMessageId}:${seed.mailbox.id}` } })
+    const restored = await prisma.emailMessage.findFirstOrThrow({
+      where: { receiptId: `${restoredReceipt.sesMessageId}:${seed.mailbox.id}` } })
     await prisma.emailMessage.update({ where: { id: restored.id }, 
       data: { spamExpiresAt: new Date(Date.now() - 1_000) } })
     await moveMailboxMessage(prisma, { mailboxId: seed.mailbox.id, messageId: restored.id, folder: 'inbox' })
@@ -166,7 +170,8 @@ runDatabaseTest('Spam cleanup preserves young mail and shared staging; a committ
     const recentReceipt = receipt(seed); recentReceipt.verdicts.spam = 'FAIL'; recentReceipt.verdicts.dmarc = 'FAIL'
     await processInboundReceipt(deps, recentReceipt)
     await sweepSpamRetention(deps)
-    assert.equal(await prisma.emailMessage.count({ where: { receiptId: `${recentReceipt.sesMessageId}:${seed.mailbox.id}` } }), 1)
+    assert.equal(await prisma.emailMessage.count({
+      where: { receiptId: `${recentReceipt.sesMessageId}:${seed.mailbox.id}` } }), 1)
   } finally { await cleanupProcessingSeed(prisma, seed); await prisma.$disconnect() }
 })
 
@@ -304,7 +309,8 @@ runDatabaseTest('semantic mail retrieval keeps identical vectors inside the live
       query: 'proposal', embeddingModel: 'test-mail-embedding',
       queryEmbedding: Array(EMBEDDING_DIMENSIONS).fill(0.1) as number[] }), [])
     await prisma.teamMember.delete({ where: { teamId_userId: { teamId: first.team.id, userId: first.user.id } } })
-    assert.deepEqual(await searchAgentMailboxMessages(prisma, { mailboxId: first.mailbox.id, viewer, query: 'proposal' }), [])
+    assert.deepEqual(await searchAgentMailboxMessages(prisma, { mailboxId: first.mailbox.id, viewer,
+      query: 'proposal' }), [])
   } finally {
     await cleanupProcessingSeed(prisma, first); await cleanupProcessingSeed(prisma, second); await prisma.$disconnect()
   }
@@ -344,13 +350,15 @@ runDatabaseTest('manual restoration trusts an address while future spoofing and 
     await processInboundReceipt(deps, uncertain)
     const source = await prisma.emailMessage.findFirstOrThrow({ where: { mailboxId: seed.mailbox.id } })
     await moveMailboxMessage(prisma, { mailboxId: seed.mailbox.id, messageId: source.id, folder: 'inbox' })
-    assert.equal(await prisma.emailTrustedSender.count({ where: { mailboxId: seed.mailbox.id, address: source.fromAddress } }), 1)
+    assert.equal(await prisma.emailTrustedSender.count({
+      where: { mailboxId: seed.mailbox.id, address: source.fromAddress } }), 1)
     for (const type of ['authenticated', 'spoofed', 'malware'] as const) {
       const next = receipt(seed); next.verdicts.spam = 'FAIL'
       if (type === 'spoofed') next.verdicts.dmarc = 'FAIL'
       if (type === 'malware') next.verdicts.virus = 'FAIL'
       await processInboundReceipt(deps, next)
-      const stored = await prisma.emailMessage.findFirstOrThrow({ where: { receiptId: `${next.sesMessageId}:${seed.mailbox.id}` } })
+      const stored = await prisma.emailMessage.findFirstOrThrow({
+        where: { receiptId: `${next.sesMessageId}:${seed.mailbox.id}` } })
       assert.equal(stored.folder, type === 'authenticated' ? 'inbox' : 'spam')
     }
   } finally { await cleanupProcessingSeed(prisma, seed); await prisma.$disconnect() }
