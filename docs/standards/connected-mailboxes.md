@@ -556,7 +556,9 @@ no team override and needs no mailbox-list lookup; the selected team still
 governs server entitlement and separates cached folder policies.
 
 The canonical compose tool posts the existing AgentCard form directly. Empty
-optional Cc and Bcc rows are omitted; existing recipients remain editable, and
+optional Cc and Bcc rows are omitted in both open and settled cards, including
+the normalized empty recipient arrays recorded by Send. Nonempty recipients
+remain visible; existing recipients remain editable in open forms, and
 Edit opens the full Mail composer to add recipients. A mail
 form's Cancel uses a structural non-submitting action, claims the card once,
 closes it and publishes its updated state. It creates no response message,
@@ -633,6 +635,13 @@ revocation prevents its old correction receipt from hiding the new failure.
 They do not force a duplicate completion acknowledgement after a successfully
 posted mail form. Action failures and unclassified older failures remain visible;
 human chat keeps its ordinary final answer.
+Unattended mail arrival runs propose Gmail replies through `mailbox_compose`
+without creating or updating a provider Gmail draft first. The dispatcher
+refuses `gmail_draft_create/update` in that typed scope before credential or
+provider access and returns a correctable route instruction. The same exact-call
+audit and crash recovery classify this correction; real provider, access and
+other action failures remain visible. Direct human Gmail draft tools and the
+human Mail editor retain their provider-backed workflow and send authorization.
 IMAP compose and send preserve `{folder, uidValidity, inReplyToUid}` from the actual read.
 Every UID reply requires UIDVALIDITY, including default and case-insensitive INBOX; PEEK checks that epoch before fetching,
 and a changed epoch or missing referenced message refuses before SMTP. A folder-local UID is
@@ -749,3 +758,14 @@ The focused headless `test:e2e:mail-reader` journey verifies formatting, visible
 links, file previews and download bytes at desktop and phone widths. Release
 acceptance also opens existing emails in the UnlikeOtherAI team's live app and
 verifies real provider attachment downloads there.
+
+### Clients draft review in the conversation
+
+The Inbox conversation's **Review** action opens the canonical frozen email
+form in the shared dialog. Reading that proposal does not require membership
+of the agent's activity room and never enrolls the reader there. The projection
+resolves only the current waiting run's approval, checks that its frozen
+Clients receipt belongs to this conversation, and applies the existing named
+approver, selected-team, conversation and mailbox authority checks. Send and
+Cancel still resolve the original approval; a missing or changed proposal
+shows an unavailable state instead of opening an unrelated draft.
