@@ -55,7 +55,6 @@ const sameObservation = (left: Observation, right: Observation): boolean =>
 const acquireStateLock = async (
   directory: string, lockName: 'admission.lock' | 'mutation.lock' | 'native-writer-admission.lock',
   options: PersonalAdmissionLockOptions = {}, legacyPhysical = false,
-
 ): Promise<{ release: () => Promise<void> }> => {
   await assertOwnerOnlyStatePath(directory, 'directory', options.security)
   const canonicalDirectory = await realpath(directory)
