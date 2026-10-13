@@ -51,8 +51,14 @@ databaseTest('Clients retains its room and work without a project, with an entit
     assert.equal(await loadCommsAccountActivity(f.prisma, overviewActor(f.org.id, f.gone.id), f.emailA.id), null,
       'a retained team membership cannot admit a deactivated local organisation member')
     assert.equal(await findThreadForUser(f.prisma, thread.id, f.gone.id, f.org.id, f.teamA.id), null)
-    await assert.rejects(assertCommsActivityPost(f.prisma, { ...room,
-      organization: { externalOrgId: null }, team: { externalTeamId: null } }, f.me.id, actor),
+    const postingRoom = await f.prisma.channel.findUniqueOrThrow({
+      where: { id: room.id },
+      include: {
+        organization: { select: { externalOrgId: true } },
+        team: { select: { externalTeamId: true } },
+      },
+    })
+    await assert.rejects(assertCommsActivityPost(f.prisma, postingRoom, f.me.id, actor),
     /Only a Clients responder or manager/, 'read authority does not grant permission to steer the agent')
     assert.equal(await loadCommsAccountActivity(f.prisma, overviewActor(f.org.id, f.outsider.id), f.emailA.id), null)
     assert.equal(await findThreadForUser(f.prisma, thread.id, f.me.id, f.org.id, f.teamB.id), null)
