@@ -40,7 +40,7 @@ const FALLBACKS: Record<FontCategory, string> = {
   display: 'Impact, "Arial Black", sans-serif',
   handwriting: '"Brush Script MT", "Segoe Script", cursive',
   monospace: 'Menlo, Consolas, "Courier New", monospace',
-  'sans-serif': '-apple-system, "Segoe UI", Helvetica, Arial, sans-serif',
+  'sans-serif': 'Helvetica, Arial, "Segoe UI", sans-serif',
   serif: 'Georgia, "Times New Roman", serif',
 }
 

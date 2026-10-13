@@ -109,6 +109,7 @@ export const BlockSettings = ({ block, folder, onBack, onChange, onUpload, pictu
               <button className="admin-button admin-button-secondary admin-button-compact justify-self-start" onClick={() => setPicking(true)} type="button">
                 {t(picture ? 'builder.settings.changePicture' : 'builder.settings.choosePicture')}
               </button>
+              {folder ? <p className="text-xs text-[color:var(--tx3)]">{t('builder.settings.pictureFolder', { path: folder.path })}</p> : null}
             </div>
             <FormField help={t('builder.settings.altHelp')} label={t('builder.settings.alt')}>
               <Input maxLength={200} onChange={(event) => onChange({ alt: event.target.value })} value={block.alt} />

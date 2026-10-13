@@ -15,7 +15,8 @@
     "scheduledFor": "Goes out {{when}}",
     "sending": "Sending",
     "sent": "Sent",
-    "sentOn": "Sent {{when}}"
+    "sentOn": "Sent {{when}}",
+    "editedOn": "Edited {{when}}"
   },
   "outcomes": {
     "opened": "Opened",
@@ -80,7 +81,6 @@
     "lead": "One email, sent once to one list. You can change everything on the next screen.",
     "name": "Name",
     "nameHelp": "For your team only. Recipients see the subject line, which you write next.",
-    "namePlaceholder": "November news",
     "list": "Send to",
     "listHelp": "Lists are made under Contacts.",
     "listLater": "Choose later",
@@ -90,14 +90,16 @@
     "startFrom": "Start from",
     "blank": "Blank",
     "yourTemplates": "Your templates",
-    "create": "Create campaign"
+    "create": "Create campaign",
+    "pastCampaign": "A past campaign",
+    "pastCampaignPick": "Which campaign"
   },
   "setup": {
-    "title": "Before it goes",
+    "title": "Check before sending",
     "scheduledLine": "{{when}}",
-    "scheduledNotice": "Goes to {{count, number}} people on {{list}} at the time set. Unschedule to change anything.",
-    "scheduledNotice_one": "Goes to {{count, number}} person on {{list}} at the time set. Unschedule to change anything.",
-    "scheduledNotice_other": "Goes to {{count, number}} people on {{list}} at the time set. Unschedule to change anything.",
+    "scheduledNotice": "Goes out {{when}} to {{count, number}} people on {{list}}. To change anything, unschedule it; it goes back to a draft.",
+    "scheduledNotice_one": "Goes out {{when}} to {{count, number}} person on {{list}}. To change anything, unschedule it; it goes back to a draft.",
+    "scheduledNotice_other": "Goes out {{when}} to {{count, number}} people on {{list}}. To change anything, unschedule it; it goes back to a draft.",
     "unschedule": "Unschedule",
     "isResend": "A resend: it goes only to people the original missed.",
     "recipients": "Recipients",
@@ -117,14 +119,11 @@
     "previewTextHelp": "Shown after the subject in most inboxes, instead of the first words of the email.",
     "content": "Email",
     "contentEmpty": "Nothing written yet.",
-    "contentBlocks": "{{count, number}} blocks · edited {{when}}",
-    "contentBlocks_one": "{{count, number}} block · edited {{when}}",
-    "contentBlocks_other": "{{count, number}} blocks · edited {{when}}",
     "writeEmail": "Write the email",
     "editEmail": "Edit the email",
     "followUp": {
       "title": "Who follows up",
-      "help": "The agent that watches who opens, clicks or leaves, and acts on it.",
+      "help": "The agent that sees who opened, clicked or left, and follows up as its instructions say. Any email it wants to send waits for your approval.",
       "fromList": "{{name}}, the list’s agent",
       "fromDefault": "{{name}}, your usual agent",
       "nobody": "Nobody"
@@ -141,11 +140,14 @@
       "subject": "a subject",
       "content": "the email"
     },
-    "sendTest": "Send me a test",
+    "sendTest": "Send a test to my inbox",
     "schedule": "Schedule…",
     "sendTo": "Send to {{count, number}} people",
     "send": "Send",
-    "sendNow": "Send now"
+    "sendNow": "Send now",
+    "contentEdited": "Last edited {{when}}",
+    "sendTo_one": "Send to {{count, number}} person",
+    "sendTo_other": "Send to {{count, number}} people"
   },
   "send": {
     "title": "Send now?",
@@ -153,21 +155,24 @@
     "body_one": "“{{subject}}” goes to {{count, number}} person on {{list}}.",
     "body_other": "“{{subject}}” goes to {{count, number}} people on {{list}}.",
     "irreversible": "A sent email cannot be taken back.",
-    "confirm": "Send to {{count, number}} people"
+    "confirm": "Send to {{count, number}} people",
+    "confirm_one": "Send to {{count, number}} person",
+    "confirm_other": "Send to {{count, number}} people"
   },
   "schedule": {
     "title": "Schedule",
     "when": "When",
-    "help": "In your own time zone.",
+    "help": "Times are in {{zone}}.",
     "past": "Choose a time in the future.",
     "summary": "Goes to {{count, number}} people on {{list}} {{when}}.",
     "summary_one": "Goes to {{count, number}} person on {{list}} {{when}}.",
     "summary_other": "Goes to {{count, number}} people on {{list}} {{when}}.",
-    "confirm": "Schedule"
+    "confirm": "Schedule",
+    "usual": "Your past newsletters went out at {{time}}."
   },
   "resend": {
     "title": "Resend",
-    "lead": "The same email again, only to people it missed. Nobody gets it twice.",
+    "lead": "The same email again, to the people who missed it. Nobody who opened it gets it again.",
     "newPeople": "{{count, number}} people who joined {{list}} since it was sent",
     "newPeople_one": "{{count, number}} person who joined {{list}} since it was sent",
     "newPeople_other": "{{count, number}} people who joined {{list}} since it was sent",
@@ -178,7 +183,10 @@
     "unopenedHelp": "Opens are not always counted, so a few of them may have read it.",
     "subject": "Subject",
     "subjectHelp": "A different line often opens better the second time: “In case you missed it: …”",
-    "confirm": "Resend to {{count, number}} people"
+    "confirm": "Resend to {{count, number}} people",
+    "subjectPrefill": "In case you missed it: {{subject}}",
+    "confirm_one": "Resend to {{count, number}} person",
+    "confirm_other": "Resend to {{count, number}} people"
   },
   "duplicate": {
     "title": "Duplicate",
@@ -228,20 +236,15 @@
     "deliveredValue": "{{count, number}} of {{total, number}}",
     "deliveredValue_one": "{{count, number}} of {{total, number}}",
     "deliveredValue_other": "{{count, number}} of {{total, number}}",
-    "totalOpens": "Opens in total",
-    "totalClicks": "Clicks in total",
-    "lastOpened": "Last opened",
-    "lastClicked": "Last clicked",
     "complaints": "Marked as spam",
     "firstDay": "The first 24 hours",
-    "firstDayHelp": "When people read it. The peak says when the next one should go out.",
+    "firstDayHelp": "When people opened it, counted from the moment it went out.",
     "hourTick": "+{{count, number}} h",
     "hourTick_one": "+{{count, number}} h",
     "hourTick_other": "+{{count, number}} h",
     "hourAfter": "{{count, number}} hours after sending",
     "hourAfter_one": "{{count, number}} hour after sending",
     "hourAfter_other": "{{count, number}} hours after sending",
-    "hourTooltip": "{{opens}} opens · {{clicks}} clicks",
     "opens": "Opens",
     "clicks": "Clicks",
     "links": "Links clicked",
@@ -251,14 +254,21 @@
     "reasons": "Why people left",
     "reasonsHelp": "What they chose on the unsubscribe page. Too many emails is a reason to send less often.",
     "followUp": "Follow-up",
-    "followUpHelp": "The agent sees who opened, clicked or left, and acts on it — a reply to a click, a quieter list for someone who left.",
+    "followUpHelp": "The agent sees who opened, clicked or left, and follows up as its instructions say. Any email it wants to send waits for your approval.",
     "followUpLine": "{{name}} is following up on this campaign.",
     "openConversation": "Open your conversation with {{name}}",
     "noFollowUp": "No agent follows up on this campaign. Choose one under Settings, or on the next campaign before sending.",
     "resends": "Resent",
     "resendRow": "{{when}} to {{count, number}} people",
     "resendRow_one": "{{when}} to {{count, number}} person",
-    "resendRow_other": "{{when}} to {{count, number}} people"
+    "resendRow_other": "{{when}} to {{count, number}} people",
+    "justSent": "Sent a few minutes ago. Opens and clicks come in over the next day.",
+    "opensCount": "{{count, number}} opens",
+    "opensCount_one": "{{count, number}} open",
+    "opensCount_other": "{{count, number}} opens",
+    "clicksCount": "{{count, number}} clicks",
+    "clicksCount_one": "{{count, number}} click",
+    "clicksCount_other": "{{count, number}} clicks"
   },
   "recipients": {
     "label": "Recipients",
@@ -289,7 +299,8 @@
       "hard": "Address does not exist",
       "soft": "Mailbox full or away"
     },
-    "openContact": "Open {{name}}"
+    "openContact": "Open {{name}}",
+    "showing": "Showing {{shown, number}} of {{total, number}} — search to find anyone"
   },
   "performance": {
     "rangeLabel": "Period",
@@ -308,11 +319,7 @@
     "ofDelivered_one": "of {{count, number}} email delivered",
     "ofDelivered_other": "of {{count, number}} emails delivered",
     "unsubscribed": "Unsubscribed",
-    "listSize": "People on your lists",
-    "listsCount": "on {{count, number}} lists",
-    "listsCount_one": "on {{count, number}} list",
-    "listsCount_other": "on {{count, number}} lists",
-    "standsOut": "Most opened: {{best}} ({{bestRate}}). Most clicked: {{clicked}} ({{clickedRate}}). Most people left after {{left}} ({{leftCount}}).",
+    "standsOut": "Most unsubscribes: “{{left}}” ({{count, number}} people).",
     "trend": "Over time",
     "trendHelp": "Each point is one campaign. A falling line means people are tiring of the emails.",
     "opened": "Opened",
@@ -321,12 +328,15 @@
     "rankedHelp": "Ranked by how many opened. The top ones are the subjects to copy.",
     "tooltip": "{{opened}} opened · {{clicked}} clicked",
     "above": "Above average",
-    "below": "Below average"
+    "below": "Below average",
+    "standsOut_one": "Most unsubscribes: “{{left}}” ({{count, number}} person).",
+    "standsOut_other": "Most unsubscribes: “{{left}}” ({{count, number}} people).",
+    "unsubscribedDetail": "{{rate}} of emails delivered"
   },
   "settings": {
     "followUp": {
       "title": "Who follows up",
-      "help": "The agent that sees who opened, clicked or left each campaign, and acts on it. A campaign can choose another before sending.",
+      "help": "The agent that sees who opened, clicked or left each campaign, and follows up as its instructions say. Any email it wants to send waits for your approval. A campaign can choose another before sending.",
       "default": "For every newsletter",
       "defaultHelp": "Unless a list or a campaign chooses otherwise.",
       "nobody": "Nobody",
@@ -350,10 +360,7 @@
       "from": "Addresses to send from",
       "address": "Postal address",
       "addressHelp": "Printed in the footer of every email."
-    },
-    "listsHint": "{{count, number}} lists. Lists are made under Contacts.",
-    "listsHint_one": "{{count, number}} list. Lists are made under Contacts.",
-    "listsHint_other": "{{count, number}} lists. Lists are made under Contacts."
+    }
   },
   "help": {
     "what": {
@@ -510,7 +517,8 @@
       "urlHelp": "The web address the button opens. Clicks on it are counted in the report.",
       "columnsHelp": "Drag blocks into either column. A column can hold anything but another Two columns.",
       "dividerHelp": "A divider has nothing to set.",
-      "height": "Height"
+      "height": "Height",
+      "pictureFolder": "From Documents › {{path}}"
     },
     "style": {
       "title": "Email style",
@@ -522,8 +530,7 @@
         "handwriting": "Handwriting",
         "monospace": "Monospace"
       },
-      "fontFallback": "Google Fonts. Mail apps that do not load fonts, Gmail and Outlook among them, show {{fallback}} instead.",
-      "fontSample": "The quick brown fox jumps over the lazy dog.",
+      "fontFallback": "Shows in Apple Mail and on most phones. Gmail and Outlook show {{fallback}} instead.",
       "textColor": "Text",
       "accentColor": "Buttons and links",
       "backgroundColor": "Background"
@@ -547,15 +554,19 @@
     "designer": {
       "name": "Newsletter designer",
       "title": "the email for “{{name}}”",
-      "description": "Blocks on the left, the email in the middle. Everything you can press, I can change.",
+      "description": "Tell me what to change, like “shorter heading” or “use our green”, and I do it in the email.",
       "actions": {
         "blocks": "adding, moving and removing blocks",
         "words": "writing or rewriting the text",
         "style": "fonts and colours",
         "template": "saving this as a template"
       },
-      "mockReply": "In the real builder I would make that change now, through the same functions your buttons call. This preview only shows where I sit."
-    }
+      "mockReply": "In the real builder I would make that change now, through the same functions your buttons call. This preview only shows where I sit.",
+      "placeholder": "Ask for a change: “make the heading shorter”, “add a button to the shop”…",
+      "ask": "Ask",
+      "open": "Open Newsletter designer"
+    },
+    "emptyCanvasNarrow": "Nothing here yet. Press Add block below."
   },
   "templates": {
     "names": {
@@ -598,15 +609,15 @@
   },
   "public": {
     "ask": {
-      "lead": "This is about {{email}}.",
+      "lead": "Unsubscribing {{email}}.",
       "what": "What would you like to stop?",
-      "list": "Just {{list}}",
+      "list": "Only “{{list}}” from {{team}}",
       "listHelp": "Other mail from {{team}} still arrives.",
       "all": "All mail from {{team}}",
       "allHelp": "Nothing more from us, on any list.",
       "why": "Tell us why, if you like",
       "confirm": "Unsubscribe",
-      "footnote": "It takes effect at once. Replies to emails already sent still reach us."
+      "footnote": "It takes effect at once."
     },
     "done": {
       "list": "Done. You will not get {{list}} any more.",
@@ -615,11 +626,11 @@
       "resubscribe": "Subscribe again"
     },
     "already": {
-      "lead": "{{email}} is already off {{list}}."
+      "lead": "{{email}} no longer gets “{{list}}” from {{team}}."
     },
     "expired": {
       "lead": "This link has expired.",
-      "help": "Open a newer email from {{team}} and use the link at its bottom, or reply to it and ask to be removed."
+      "help": "Open a newer email from {{team}} and use the link at its bottom, or write to {{email}} and we will take you off."
     },
     "resubscribed": {
       "lead": "Welcome back. You are on {{list}} again."

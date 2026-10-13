@@ -26,7 +26,7 @@ const SCREENS = [
   { headline: 'Opened on average', name: 'home-performance', query: page('/comms/newsletter?tab=performance') },
   { headline: 'Who follows up', name: 'home-settings', query: page('/comms/newsletter?tab=settings') },
   { dialog: 'New campaign', name: 'dialog-new-campaign', open: 'New campaign', query: page('/comms/newsletter') },
-  { headline: 'Before it goes', name: 'draft-ready', query: page('/comms/newsletter/campaigns/c-draft-1') },
+  { headline: 'Check before sending', name: 'draft-ready', query: page('/comms/newsletter/campaigns/c-draft-1') },
   { headline: 'Still needed', name: 'draft-incomplete', query: page('/comms/newsletter/campaigns/c-draft-2') },
   { headline: 'Unschedule', name: 'scheduled', query: page('/comms/newsletter/campaigns/c-sched-1') },
   { dialog: 'Send now?', name: 'dialog-send', open: /^Send to /, query: page('/comms/newsletter/campaigns/c-draft-1') },
@@ -34,15 +34,15 @@ const SCREENS = [
   { dialog: 'Preview', name: 'dialog-preview', open: 'Preview', query: page('/comms/newsletter/campaigns/c-draft-1') },
   { headline: 'The first 24 hours', name: 'report-overview', query: page('/comms/newsletter/campaigns/c-10') },
   { headline: 'A resend of', name: 'report-resend', query: page('/comms/newsletter/campaigns/c-09b') },
-  { headline: 'What they did', name: 'report-recipients', query: page('/comms/newsletter/campaigns/c-10?tab=recipients') },
+  { headline: 'Did not open', name: 'report-recipients', query: page('/comms/newsletter/campaigns/c-10?tab=recipients') },
   { headline: 'Stopped all mail', name: 'report-recipients-unsubscribed', query: page('/comms/newsletter/campaigns/c-10?tab=recipients&show=unsubscribed') },
   { dialog: 'Resend', name: 'dialog-resend', open: 'Resend…', query: page('/comms/newsletter/campaigns/c-10') },
   { dialog: 'Duplicate', name: 'dialog-duplicate', open: 'Duplicate', query: page('/comms/newsletter/campaigns/c-10') },
-  { headline: 'Team logo', name: 'builder', query: `${page('/comms/newsletter/campaigns/c-draft-1/content')}&designer=1` },
-  { headline: 'Team logo', name: 'builder-no-designer', query: `${page('/comms/newsletter/campaigns/c-draft-1/content')}&designer=0` },
-  { headline: 'Drag a block here', name: 'builder-empty', query: `${page('/comms/newsletter/campaigns/c-draft-2/content')}&designer=0` },
-  { headline: 'This is about', name: 'public-unsubscribe', query: page('/newsletter/unsubscribe/t1') },
-  { headline: 'already off', name: 'public-already', query: page('/newsletter/unsubscribe/already') },
+  { headline: 'Gift boxes are back', name: 'builder', query: `${page('/comms/newsletter/campaigns/c-draft-1/content')}&designer=1` },
+  { headline: 'Gift boxes are back', name: 'builder-no-designer', query: `${page('/comms/newsletter/campaigns/c-draft-1/content')}&designer=0` },
+  { headline: 'joined the newsletter', name: 'builder-empty', query: `${page('/comms/newsletter/campaigns/c-draft-2/content')}&designer=0` },
+  { headline: 'Unsubscribing', name: 'public-unsubscribe', query: page('/newsletter/unsubscribe/t1') },
+  { headline: 'no longer gets', name: 'public-already', query: page('/newsletter/unsubscribe/already') },
   { headline: 'has expired', name: 'public-expired', query: page('/newsletter/unsubscribe/expired') },
 ]
 
@@ -50,13 +50,15 @@ const SCREENS = [
 const only = process.env.NEWSLETTER_ONLY?.split(',').map((name) => name.trim()).filter(Boolean) ?? []
 const screens = only.length > 0 ? SCREENS.filter((screen) => only.includes(screen.name)) : SCREENS
 const flow = process.env.NEWSLETTER_FLOW !== '0'
+// NEWSLETTER_WIDTHS=390 reruns one width while its pictures are being fixed.
+const widths = (process.env.NEWSLETTER_WIDTHS ?? '1280,390').split(',').map(Number)
 await assertFreshServersAvailable()
 const admin = await startAdmin({ reuseExisting: false })
 const browser = await launchBrowser()
 const shoot = (target, name, options = {}) => target.screenshot({ animations: 'disabled', path: resolve(output, name), ...options })
 try {
   await mkdir(output, { recursive: true })
-  for (const width of [1280, 390]) {
+  for (const width of widths) {
     const context = await browser.newContext({ hasTouch: width === 390, locale: 'en-GB', viewport: { height: 900, width } })
     const tab = await context.newPage()
     const errors = []
@@ -90,21 +92,24 @@ try {
       await tab.locator('main').getByRole('button', { name: 'New campaign' }).first().click()
       const dialog = tab.getByRole('dialog')
       await dialog.getByRole('textbox', { name: 'Name' }).fill('Flow test')
-      await dialog.getByRole('radio', { name: 'Announcement' }).check()
+      // The template cards are labels over hidden radios, so the card is what a person presses.
+      await dialog.getByText('Announcement', { exact: true }).click()
       await dialog.getByRole('button', { name: 'Create campaign' }).click()
-      await tab.locator('main').getByText('Before it goes').waitFor({ timeout: 60_000 })
+      await tab.locator('main').getByText('Check before sending').waitFor({ timeout: 60_000 })
       await tab.getByRole('textbox', { name: 'Subject line' }).fill('Flow test subject')
       await tab.getByRole('button', { name: 'Edit the email' }).click()
-      await tab.locator('main').getByText('Team logo').first().waitFor({ timeout: 60_000 })
+      await tab.locator('main').getByText('Something new').first().waitFor({ timeout: 60_000 })
       if (width >= 1024) {
-        await tab.getByRole('button', { name: 'Text', exact: true }).click()
-        await tab.getByRole('button', { name: /Remove Text/ }).first().waitFor()
+        // The palette's buttons share their names with the canvas's blocks; the panel scopes the press.
+        const panel = tab.getByRole('complementary', { name: 'Blocks and settings' })
+        await panel.getByRole('button', { name: 'Space', exact: true }).click()
+        await tab.getByRole('button', { name: /Remove Space/ }).first().waitFor()
       }
       await tab.getByRole('button', { name: 'Done', exact: true }).click()
-      await tab.locator('main').getByText('Before it goes').waitFor({ timeout: 60_000 })
+      await tab.locator('main').getByText('Check before sending').waitFor({ timeout: 60_000 })
       await tab.getByRole('button', { name: /^Send to / }).click()
       await tab.getByRole('dialog').getByRole('button', { name: /^Send to / }).click()
-      await tab.locator('main').getByText('The first 24 hours').waitFor({ timeout: 60_000 })
+      await tab.locator('main').getByText('Sent a few minutes ago').waitFor({ timeout: 60_000 })
       await shoot(tab, `flow-sent-${width}.png`)
 
       // A resend to the people who did not open the October letter.

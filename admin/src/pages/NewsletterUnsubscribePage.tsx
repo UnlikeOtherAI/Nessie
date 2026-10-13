@@ -16,6 +16,7 @@ export const NewsletterUnsubscribePage = () => {
   )
   return (
     <UnsubscribePage
+      contactEmail="hello@acmecoffee.cz"
       email="jana.novakova@example.cz"
       listName="Newsletter"
       onResubscribe={() => setState('resubscribed')}

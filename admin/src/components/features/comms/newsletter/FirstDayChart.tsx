@@ -14,7 +14,7 @@ const HourTooltip = ({ active, payload }: { active?: boolean; payload?: Array<{ 
   return (
     <div className="rounded border border-[color:var(--sep)] bg-[color:var(--panel)] px-2 py-1.5 text-xs text-[color:var(--tx)] shadow">
       <div className="text-[color:var(--tx3)]">{t('report.hourAfter', { count: point.hour })}</div>
-      <div>{t('report.hourTooltip', { clicks: point.clicks, opens: point.opens })}</div>
+      <div>{t('report.opensCount', { count: point.opens })} · {t('report.clicksCount', { count: point.clicks })}</div>
     </div>
   )
 }

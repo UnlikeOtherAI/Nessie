@@ -9,6 +9,8 @@ import { BlockContent, EmailFooter, EmailFrame, type SlotRenderer } from './Emai
 type CanvasProps = {
   document: EmailDocument
   listName: string
+  /** No palette beside the canvas: the empty email points at the Add block button instead. */
+  narrow?: boolean
   onDropNew: (type: BlockType, target: DropTarget) => void
   onDuplicate: (id: string) => void
   onMove: (id: string, target: DropTarget) => void
@@ -58,7 +60,7 @@ const DropZone = ({ dragging, onDrop, target }: {
  * settings panel edits the selected block.
  */
 export const EmailCanvas = ({
-  document, listName, onDropNew, onDuplicate, onMove, onNudge, onRemove, onSelect, selectedId, width,
+  document, listName, narrow = false, onDropNew, onDuplicate, onMove, onNudge, onRemove, onSelect, selectedId, width,
 }: CanvasProps) => {
   const { t } = useTranslation('commsNewsletter')
   const [dragging, setDragging] = useState<BlockType | null>(null)
@@ -151,7 +153,7 @@ export const EmailCanvas = ({
           <div className="grid gap-2">
             <DropZone dragging={dragging} onDrop={drop} target={{ index: 0, slot: { container: 'root' } }} />
             <div className="rounded border-2 border-dashed border-[color:var(--border-strong)] px-4 py-12 text-center text-sm text-[color:var(--tx3)]">
-              {t('builder.emptyCanvas')}
+              {t(narrow ? 'builder.emptyCanvasNarrow' : 'builder.emptyCanvas')}
             </div>
           </div>
         ) : renderSlot({ container: 'root' }, document.blocks)}

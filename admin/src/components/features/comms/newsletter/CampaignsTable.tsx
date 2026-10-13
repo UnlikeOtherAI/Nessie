@@ -72,9 +72,14 @@ export const CampaignsTable = ({ campaigns, lists, onDelete, onDuplicate, onOpen
   const { i18n, t } = useTranslation('commsNewsletter')
   const locale = i18n.language
   const listName = (id: string | null) => lists.find((list) => list.id === id)?.name ?? t('table.noList')
-  const rates = (campaign: Campaign) => campaign.stats
-    ? t('table.ratesLine', { clicked: formatPercent(clickRate(campaign.stats), locale), opened: formatPercent(openRate(campaign.stats), locale) })
-    : null
+  // A campaign still going out has no rates yet; its zeros would read as a disaster.
+  const settled = (campaign: Campaign) => (campaign.status === 'sent' ? campaign.stats : null)
+  const rates = (campaign: Campaign) => {
+    const stats = settled(campaign)
+    return stats
+      ? t('table.ratesLine', { clicked: formatPercent(clickRate(stats), locale), opened: formatPercent(openRate(stats), locale) })
+      : null
+  }
   return (
     <DataTable
       columns={[
@@ -128,22 +133,24 @@ export const CampaignsTable = ({ campaigns, lists, onDelete, onDuplicate, onOpen
           header: t('table.opened'),
           hideWhenNarrow: true,
           key: 'opened',
-          render: (campaign) => campaign.stats ? formatPercent(openRate(campaign.stats), locale) : '—',
+          render: (campaign) => { const stats = settled(campaign); return stats ? formatPercent(openRate(stats), locale) : '—' },
         },
         {
           align: 'right',
           header: t('table.clicked'),
           hideWhenNarrow: true,
           key: 'clicked',
-          render: (campaign) => campaign.stats ? formatPercent(clickRate(campaign.stats), locale) : '—',
+          render: (campaign) => { const stats = settled(campaign); return stats ? formatPercent(clickRate(stats), locale) : '—' },
         },
         {
           align: 'right',
           header: t('table.left'),
           hideWhenNarrow: true,
           key: 'left',
-          render: (campaign) => campaign.stats
-            ? formatCount(campaign.stats.unsubscribed.all + campaign.stats.unsubscribed.list, locale) : '—',
+          render: (campaign) => {
+            const stats = settled(campaign)
+            return stats ? formatCount(stats.unsubscribed.all + stats.unsubscribed.list, locale) : '—'
+          },
         },
         {
           compact: true,

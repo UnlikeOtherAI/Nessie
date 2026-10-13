@@ -7,7 +7,6 @@ import { FormActions } from '../../../shared/FormActions'
 import { Input, Select } from '../../../shared/FormControls'
 import { SettingsGroup, SettingsLinkRow, SettingsRow } from '../../../shared/SettingsRows'
 import { ChoiceGroup } from '../../../shared/ChoiceGroup'
-import { formatCount } from './newsletter-format'
 import type { ContactList, FollowUpAgent, NewsletterSettings, PicturesFolder } from './newsletter-model'
 
 const NONE = ''
@@ -44,7 +43,7 @@ export const NewsletterSettingsTab = ({
   onChangeFollowUp: (scope: { listId: string | null }, agentId: string | null) => void
   settings: NewsletterSettings
 }) => {
-  const { i18n, t } = useTranslation('commsNewsletter')
+  const { t } = useTranslation('commsNewsletter')
   const [choosingFolder, setChoosingFolder] = useState(false)
   const [folderDraft, setFolderDraft] = useState(settings.picturesFolder?.id ?? '')
   const [address, setAddress] = useState(settings.postalAddress)
@@ -121,7 +120,6 @@ export const NewsletterSettingsTab = ({
           </FormActions>
         </div>
       </Dialog>
-      <p className="text-xs text-[color:var(--tx3)]">{t('settings.listsHint', { count: formatCount(lists.length, i18n.language) })}</p>
     </div>
   )
 }

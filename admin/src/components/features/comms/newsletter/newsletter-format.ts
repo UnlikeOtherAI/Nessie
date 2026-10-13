@@ -21,12 +21,30 @@ export const formatHour = (iso: string, locale: string): string =>
 /** The status word and its moment in one phrase: "Sent 1 Oct 2026, 09:30", "Scheduled for …". */
 export const statusSentence = (campaign: Campaign, t: TFunction<'commsNewsletter'>, locale: string): string => {
   switch (campaign.status) {
-    case 'draft': return t('status.draft')
+    case 'draft': return t('status.editedOn', { when: formatMoment(campaign.updatedAt, locale) })
     case 'scheduled': return t('status.scheduledFor', { when: formatMoment(campaign.scheduledFor ?? campaign.updatedAt, locale) })
     case 'sending': return t('status.sending')
     case 'sent': return t('status.sentOn', { when: formatMoment(campaign.sentAt ?? campaign.updatedAt, locale) })
   }
 }
+
+/** The hour most past campaigns went out at, as "08:30", or nothing before the first send. */
+export const usualSendHour = (campaigns: readonly Campaign[]): string | null => {
+  const hours = campaigns.flatMap((campaign) => (campaign.sentAt ? [new Date(campaign.sentAt)] : []))
+  if (hours.length === 0) return null
+  const tally = new Map<string, number>()
+  for (const date of hours) {
+    const key = `${date.getHours()}:${date.getMinutes()}`
+    tally.set(key, (tally.get(key) ?? 0) + 1)
+  }
+  const [best] = [...tally.entries()].sort((a, b) => b[1] - a[1])[0] ?? []
+  if (!best) return null
+  const [hour, minute] = best.split(':').map(Number)
+  return `${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}`
+}
+
+/** The browser's own zone, named the way a person reads it: "Europe/Prague". */
+export const localTimeZone = (): string => Intl.DateTimeFormat().resolvedOptions().timeZone
 
 /** A datetime-local input's value, in the browser's own zone. */
 export const toLocalInput = (iso: string): string => {

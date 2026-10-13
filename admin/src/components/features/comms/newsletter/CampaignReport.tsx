@@ -20,8 +20,10 @@ import { RecipientsTable } from './RecipientsTable'
 import { formatCount, formatMoment, formatPercent } from './newsletter-format'
 import {
   RECIPIENT_FILTERS, UNSUBSCRIBE_REASONS, averageRates, bounceRate, clickRate, compareToAverage, effectiveAgent,
-  matchesRecipientFilter, openRate, recipientCounts, resendAudience, type Campaign, type RecipientFilter,
+  matchesRecipientFilter, openRate, recipientCounts, recipientCountsFromStats, resendAudience, type Campaign,
+  type RecipientFilter,
 } from './newsletter-model'
+import { Notice } from '../../../primitives/Notice'
 import { newsletterActions, recipientsOf, useNewsletterState } from './newsletter-store'
 
 const TABS = ['overview', 'recipients'] as const
@@ -51,10 +53,12 @@ export const CampaignReport = ({ campaign, onDuplicated, onOpenCampaign, onOpenC
   const [dialog, setDialog] = useState<'duplicate' | 'preview' | 'resend' | null>(null)
   const stats = campaign.stats
   const list = state.lists.find((row) => row.id === campaign.listId) ?? null
-  const average = averageRates(state.campaigns.filter((row) => row.id !== campaign.id))
+  const average = averageRates(state.campaigns)
   const audience = resendAudience(campaign, list)
   const rows = recipientsOf(campaign)
-  const counts = recipientCounts(rows)
+  // The strip counts the whole send; the table holds the page of people the read returned.
+  const counts = stats ? recipientCountsFromStats(stats) : recipientCounts(rows)
+  const justSent = campaign.status === 'sending'
   const shown = rows.filter((row) => matchesRecipientFilter(row, show)
     && (!query.trim() || `${row.name} ${row.email}`.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase())))
   const agentChoice = effectiveAgent(campaign, state.settings.followUp)
@@ -99,7 +103,9 @@ export const CampaignReport = ({ campaign, onDuplicated, onOpenCampaign, onOpenC
           onChange={setTab}
           value={tab}
         />
-        {tab === 'overview' && stats ? (
+        {tab === 'overview' && justSent ? (
+          <Notice role="status" tone="info">{t('report.justSent')}</Notice>
+        ) : tab === 'overview' && stats ? (
           <>
             <StatGrid className="lg:grid-cols-4">
               <StatTile detail={comparison(openRate(stats), average.open)} label={t('outcomes.opened')} value={formatPercent(openRate(stats), locale)} />
@@ -115,13 +121,10 @@ export const CampaignReport = ({ campaign, onDuplicated, onOpenCampaign, onOpenC
               <StatTile detail={t('report.bouncedDetail', { rate: formatPercent(bounceRate(stats), locale) })} label={t('outcomes.bounced')}
                 tone={bounceRate(stats) > 0.02 ? 'danger' : 'default'} value={formatCount(stats.bounced, locale)} />
             </StatGrid>
+            {/* Totals of opens and clicks are not decisions; delivery and spam marks are, so only those stay. */}
             <KeyValueList
               items={[
                 { label: t('report.delivered'), value: t('report.deliveredValue', { count: stats.delivered, total: stats.recipients }) },
-                { label: t('report.totalOpens'), value: formatCount(stats.opensTotal, locale) },
-                { label: t('report.totalClicks'), value: formatCount(stats.clicksTotal, locale) },
-                { label: t('report.lastOpened'), value: stats.lastOpenedAt ? formatMoment(stats.lastOpenedAt, locale) : '—' },
-                { label: t('report.lastClicked'), value: stats.lastClickedAt ? formatMoment(stats.lastClickedAt, locale) : '—' },
                 ...(stats.complaints > 0 ? [{ label: t('report.complaints'), value: formatCount(stats.complaints, locale) }] : []),
               ]}
               layout="grid"
@@ -187,7 +190,9 @@ export const CampaignReport = ({ campaign, onDuplicated, onOpenCampaign, onOpenC
         ) : tab === 'recipients' ? (
           <>
             <ListToolbar
-              count={t('recipients.count', { count: shown.length })}
+              count={stats && shown.length < counts[show]
+                ? t('recipients.showing', { shown: shown.length, total: counts[show] })
+                : t('recipients.count', { count: shown.length })}
               search={{
                 label: t('recipients.search'),
                 onChange: (value) => setParams((previous) => {

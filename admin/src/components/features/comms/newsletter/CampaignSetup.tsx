@@ -15,7 +15,7 @@ import { DuplicateCampaignDialog, RenameCampaignDialog, ScheduleDialog, SendConf
 import { EmailPreviewDialog } from './email-builder/EmailPreviewDialog'
 import { EmailThumbnail } from './email-builder/EmailThumbnail'
 import { allBlocks } from './email-blocks'
-import { formatCount, formatMoment } from './newsletter-format'
+import { formatMoment, usualSendHour } from './newsletter-format'
 import { effectiveAgent, isReadyToSend, missingSteps, type Campaign } from './newsletter-model'
 import { newsletterActions, useNewsletterState } from './newsletter-store'
 
@@ -77,7 +77,11 @@ export const CampaignSetup = ({ campaign, now, onDeleted, onDuplicated, onEditCo
         {scheduled ? (
           <Notice role="status" tone="info">
             <span className="flex flex-wrap items-center justify-between gap-3">
-              <span>{t('setup.scheduledNotice', { count: list?.count ?? 0, list: list?.name ?? '' })}</span>
+              <span>
+                {t('setup.scheduledNotice', {
+                  count: list?.count ?? 0, list: list?.name ?? '', when: formatMoment(campaign.scheduledFor ?? '', locale),
+                })}
+              </span>
               <button className="admin-button admin-button-secondary admin-button-compact" onClick={() => newsletterActions.unschedule(campaign.id)}
                 type="button">{t('setup.unschedule')}</button>
             </span>
@@ -86,22 +90,22 @@ export const CampaignSetup = ({ campaign, now, onDeleted, onDuplicated, onEditCo
         {campaign.resend ? <p className="text-sm text-[color:var(--tx2)]">{t('setup.isResend')}</p> : null}
         <SettingsGroup title={t('setup.title')}>
           <SettingsRow description={list ? t('setup.recipientsCount', { count: list.count }) : t('setup.recipientsHelp')}
-            title={t('setup.recipients')}>
-            <Select aria-label={t('setup.recipients')} disabled={scheduled} onChange={(event) => update({ listId: event.target.value || null })}
-              size="compact" value={campaign.listId ?? NONE}>
+            layout="stacked" title={t('setup.recipients')}>
+            <Select aria-label={t('setup.recipients')} className="max-w-md" disabled={scheduled}
+              onChange={(event) => update({ listId: event.target.value || null })} value={campaign.listId ?? NONE}>
               <option value={NONE}>{t('setup.chooseList')}</option>
               {state.lists.map((row) => (
                 <option key={row.id} value={row.id}>{t('new.listOption', { count: row.count, name: row.name })}</option>
               ))}
             </Select>
           </SettingsRow>
-          <SettingsRow description={t('setup.senderHelp')} title={t('setup.sender')}>
-            <Select aria-label={t('setup.sender')} disabled={scheduled}
+          <SettingsRow description={t('setup.senderHelp')} layout="stacked" title={t('setup.sender')}>
+            <Select aria-label={t('setup.sender')} className="max-w-md" disabled={scheduled}
               onChange={(event) => {
                 const sender = state.settings.senders.find((row) => row.email === event.target.value)
                 update({ fromEmail: sender?.email ?? '', fromName: sender?.name ?? '' })
               }}
-              size="compact" value={campaign.fromEmail}>
+              value={campaign.fromEmail}>
               <option value={NONE}>{t('setup.chooseSender')}</option>
               {state.settings.senders.map((sender) => (
                 <option key={sender.email} value={sender.email}>{sender.name} ‹{sender.email}›</option>
@@ -121,7 +125,7 @@ export const CampaignSetup = ({ campaign, now, onDeleted, onDuplicated, onEditCo
             </div>
           </SettingsRow>
           <SettingsRow
-            description={blocks === 0 ? t('setup.contentEmpty') : t('setup.contentBlocks', { count: blocks, when: formatMoment(campaign.updatedAt, locale) })}
+            description={blocks === 0 ? t('setup.contentEmpty') : t('setup.contentEdited', { when: formatMoment(campaign.updatedAt, locale) })}
             layout="stacked"
             title={t('setup.content')}
           >
@@ -136,9 +140,9 @@ export const CampaignSetup = ({ campaign, now, onDeleted, onDuplicated, onEditCo
               </button>
             </div>
           </SettingsRow>
-          <SettingsRow description={t('setup.followUp.help')} title={t('setup.followUp.title')}>
-            <Select aria-label={t('setup.followUp.title')} disabled={scheduled} onChange={(event) => update({ agentId: event.target.value || null })}
-              size="compact" value={campaign.agentId ?? NONE}>
+          <SettingsRow description={t('setup.followUp.help')} layout="stacked" title={t('setup.followUp.title')}>
+            <Select aria-label={t('setup.followUp.title')} className="max-w-md" disabled={scheduled}
+              onChange={(event) => update({ agentId: event.target.value || null })} value={campaign.agentId ?? NONE}>
               <option value={NONE}>{inheritLabel}</option>
               {state.agents.map((agent) => (
                 <option key={agent.id} value={agent.id}>{agentSelectionLabel(agent.name, agent.visibility)}</option>
@@ -158,10 +162,14 @@ export const CampaignSetup = ({ campaign, now, onDeleted, onDuplicated, onEditCo
           <div className="flex flex-wrap items-center gap-2">
             {scheduled ? (
               <>
+                <button className="admin-button admin-button-secondary" onClick={() => setTestSentTo('you@acmecoffee.cz')} type="button">
+                  {t('setup.sendTest')}
+                </button>
+                {/* Neither is the thing this screen exists for: the send is already agreed, so nothing is filled. */}
+                <button className="admin-button admin-button-secondary" onClick={() => setDialog('send')} type="button">{t('setup.sendNow')}</button>
                 <button className="admin-button admin-button-secondary" onClick={() => newsletterActions.unschedule(campaign.id)} type="button">
                   {t('setup.unschedule')}
                 </button>
-                <button className="admin-button admin-button-primary" onClick={() => setDialog('send')} type="button">{t('setup.sendNow')}</button>
               </>
             ) : (
               <>
@@ -171,7 +179,7 @@ export const CampaignSetup = ({ campaign, now, onDeleted, onDuplicated, onEditCo
                   {t('setup.schedule')}
                 </button>
                 <button className="admin-button admin-button-primary" disabled={!ready} onClick={() => setDialog('send')} type="button">
-                  {list ? t('setup.sendTo', { count: formatCount(list.count, locale) }) : t('setup.send')}
+                  {list ? t('setup.sendTo', { count: list.count }) : t('setup.send')}
                 </button>
               </>
             )}
@@ -181,7 +189,8 @@ export const CampaignSetup = ({ campaign, now, onDeleted, onDuplicated, onEditCo
       <SendConfirmDialog campaign={campaign} list={list} onClose={() => setDialog(null)}
         onSend={() => { newsletterActions.send(campaign.id); setDialog(null) }} open={dialog === 'send'} />
       <ScheduleDialog list={list} now={now} onClose={() => setDialog(null)}
-        onSchedule={(iso) => { newsletterActions.schedule(campaign.id, iso); setDialog(null) }} open={dialog === 'schedule'} />
+        onSchedule={(iso) => { newsletterActions.schedule(campaign.id, iso); setDialog(null) }} open={dialog === 'schedule'}
+        usualHour={usualSendHour(state.campaigns)} />
       <RenameCampaignDialog campaign={campaign} onClose={() => setDialog(null)}
         onRename={(name) => { update({ name }); setDialog(null) }} open={dialog === 'rename'} />
       <DuplicateCampaignDialog campaign={dialog === 'duplicate' ? campaign : null} onClose={() => setDialog(null)}

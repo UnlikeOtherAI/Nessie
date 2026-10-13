@@ -54,6 +54,7 @@ const Comparison = ({ value, average }: { average: number; value: number }) => {
  * delivered emails; the range is the person's, kept in the address.
  */
 export const PerformanceTab = ({ campaigns, lists, now, onOpen }: {
+  /** Named for the ranked rows: the list each campaign went to. */
   campaigns: readonly Campaign[]
   lists: readonly ContactList[]
   now: number
@@ -63,7 +64,8 @@ export const PerformanceTab = ({ campaigns, lists, now, onOpen }: {
   const locale = i18n.language
   const [range, setRange] = useTabParam<Range>('range', RANGES, '12m')
   const sent = campaigns
-    .filter((campaign) => campaign.stats && campaign.sentAt && new Date(campaign.sentAt).getTime() >= since(range, now))
+    .filter((campaign) => campaign.status === 'sent' && campaign.stats && campaign.sentAt
+      && new Date(campaign.sentAt).getTime() >= since(range, now))
     .sort((a, b) => (a.sentAt ?? '').localeCompare(b.sentAt ?? ''))
   const average = averageRates(sent)
   const ranked = [...sent].sort((a, b) => openRate(b.stats!) - openRate(a.stats!))
@@ -74,8 +76,6 @@ export const PerformanceTab = ({ campaigns, lists, now, onOpen }: {
   const left = (campaign: Campaign) => campaign.stats!.unsubscribed.all + campaign.stats!.unsubscribed.list
   const unsubscribed = sent.reduce((sum, campaign) => sum + left(campaign), 0)
   const delivered = sent.reduce((sum, campaign) => sum + campaign.stats!.delivered, 0)
-  const best = ranked[0]
-  const mostClicked = [...sent].sort((a, b) => clickRate(b.stats!) - clickRate(a.stats!))[0]
   const mostLeft = [...sent].sort((a, b) => left(b) - left(a))[0]
 
   return (
@@ -92,23 +92,22 @@ export const PerformanceTab = ({ campaigns, lists, now, onOpen }: {
         <EmptyState>{t('performance.empty')}</EmptyState>
       ) : (
         <>
-          <StatGrid className="lg:grid-cols-4">
+          <StatGrid className="lg:grid-cols-3">
             <StatTile detail={t('performance.sentCount', { count: sent.length })} label={t('performance.avgOpened')}
               value={formatPercent(average.open, locale)} />
             <StatTile detail={t('performance.ofDelivered', { count: delivered })} label={t('performance.avgClicked')}
               value={formatPercent(average.click, locale)} />
-            <StatTile detail={formatPercent(average.unsubscribe, locale)} label={t('performance.unsubscribed')}
-              tone={unsubscribed > 0 ? 'warning' : 'default'} value={formatCount(unsubscribed, locale)} />
-            <StatTile detail={t('performance.listsCount', { count: lists.length })} label={t('performance.listSize')}
-              value={formatCount(lists.reduce((sum, list) => sum + list.count, 0), locale)} />
+            <StatTile
+              detail={t('performance.unsubscribedDetail', { rate: formatPercent(average.unsubscribe, locale) })}
+              label={t('performance.unsubscribed')}
+              tone={unsubscribed > 0 ? 'warning' : 'default'}
+              value={formatCount(unsubscribed, locale)}
+            />
           </StatGrid>
-          {best && mostClicked && mostLeft ? (
+          {/* The ranked table names the best; the one fact it cannot show is which letter cost the most people. */}
+          {mostLeft && left(mostLeft) > 0 ? (
             <p className="text-sm text-[color:var(--tx2)]">
-              {t('performance.standsOut', {
-                best: best.name, bestRate: formatPercent(openRate(best.stats!), locale),
-                clicked: mostClicked.name, clickedRate: formatPercent(clickRate(mostClicked.stats!), locale),
-                left: mostLeft.name, leftCount: left(mostLeft),
-              })}
+              {t('performance.standsOut', { count: left(mostLeft), left: mostLeft.name })}
             </p>
           ) : null}
           <Section description={t('performance.trendHelp')} title={t('performance.trend')}>

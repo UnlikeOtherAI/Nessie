@@ -174,6 +174,7 @@ export const CAMPAIGNS: Campaign[] = [
     id: 'c-sched-1', name: 'Autumn blend launch', status: 'scheduled', subject: 'The autumn blend is here',
     content: letter('The autumn blend is here', 'Hazelnut, dark chocolate and a long finish. Roasted this week.', 'Order the autumn blend', 'p1'),
     scheduledFor: '2026-10-15T07:30:00.000Z', createdAt: '2026-10-11T10:00:00.000Z', previewText: 'Roasted this week.',
+    updatedAt: '2026-10-12T16:40:00.000Z',
   }),
   sent('c-10', 'October hours', 'New opening hours from 1 October', '2026-10-01T07:30:00.000Z', 1812, 0.47, 0.061, { all: 2, list: 3 }),
   sent('c-09b', 'September news: resend', 'In case you missed it: the roastery door is open', '2026-09-18T07:30:00.000Z', 1011, 0.21, 0.026,
@@ -256,6 +257,11 @@ export const recipientsFor = (campaign: Campaign, count = 60): RecipientActivity
   })
 }
 
-/** The stats a mock send produces: a typical campaign for this list, seeded by the campaign. */
-export const mockStatsForSend = (campaign: Campaign, list: ContactList, sentAt: string): CampaignStats =>
-  stats(hash(campaign.id) + 5, list.count, 0.42, 0.055, { all: 1, list: 2 }, sentAt)
+/** The report a send starts with: everyone it went to, and nothing happened yet. */
+export const freshStats = (recipients: number): CampaignStats => ({
+  bounced: 0, clickedUnique: 0, clicksTotal: 0, complaints: 0, delivered: recipients,
+  firstDay: Array.from({ length: 24 }, (_, hour) => ({ clicks: 0, hour, opens: 0 })),
+  lastClickedAt: null, lastOpenedAt: null, links: [], openedUnique: 0, opensTotal: 0, recipients,
+  unsubscribeReasons: { neverSignedUp: 0, notInterested: 0, notRelevant: 0, other: 0, tooMany: 0, unspecified: 0 },
+  unsubscribed: { all: 0, list: 0 },
+})

@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from 'react'
 
 import { cloneDocument, emptyDocument, type EmailDocument } from './email-blocks'
-import { AGENTS, CAMPAIGNS, FOLDERS, LISTS, PICTURES, SETTINGS, mockStatsForSend, recipientsFor, type Picture } from './newsletter-mock-data'
+import { AGENTS, CAMPAIGNS, FOLDERS, LISTS, PICTURES, SETTINGS, freshStats, recipientsFor, type Picture } from './newsletter-mock-data'
 import {
   resendAudience,
   resendCount,
@@ -82,14 +82,17 @@ const patchCampaign = (id: string, change: (campaign: Campaign) => Campaign) =>
   }))
 
 export const newsletterActions = {
-  /** A fresh draft from a template or from nothing, named and aimed at a list. */
-  createCampaign: (input: { listId: string | null; name: string; templateId: string | null }): Campaign => {
+  /** A fresh draft from a template, a past campaign's email, or nothing, named and aimed at a list. */
+  createCampaign: (input: {
+    fromCampaignId?: string | null; listId: string | null; name: string; templateId: string | null
+  }): Campaign => {
     const state = store.get()
     const template = input.templateId ? state.templates.find((row) => row.id === input.templateId) ?? null : null
+    const past = input.fromCampaignId ? state.campaigns.find((row) => row.id === input.fromCampaignId) ?? null : null
     const sender = state.settings.senders[0]
     const campaign: Campaign = {
       agentId: null,
-      content: template ? cloneDocument(template.content) : emptyDocument(),
+      content: template ? cloneDocument(template.content) : past ? cloneDocument(past.content) : emptyDocument(),
       createdAt: now(),
       fromEmail: sender?.email ?? '',
       fromName: sender?.name ?? '',
@@ -150,8 +153,8 @@ export const newsletterActions = {
       resend: { ...choice, of: id },
       scheduledFor: null,
       sentAt,
-      stats: list ? mockStatsForSend({ ...source, id: `${id}-resend` }, { ...list, count: recipients }, sentAt) : null,
-      status: 'sent',
+      stats: freshStats(recipients),
+      status: 'sending',
       subject,
       updatedAt: sentAt,
     }
@@ -173,7 +176,7 @@ export const newsletterActions = {
   schedule: (id: string, at: string): void =>
     patchCampaign(id, (campaign) => ({ ...campaign, scheduledFor: at, status: 'scheduled', updatedAt: now() })),
 
-  /** Sends now. The mock settles the report at once; the real one shows Sending until the last email is out. */
+  /** Sends now: the campaign is going out, and its report fills over the next day. The mock stays at that moment. */
   send: (id: string): void => {
     const state = store.get()
     const campaign = state.campaigns.find((row) => row.id === id)
@@ -181,7 +184,7 @@ export const newsletterActions = {
     if (!campaign || !list) return
     const sentAt = now()
     patchCampaign(id, (current) => ({
-      ...current, scheduledFor: null, sentAt, stats: mockStatsForSend(current, list, sentAt), status: 'sent', updatedAt: sentAt,
+      ...current, scheduledFor: null, sentAt, stats: freshStats(list.count), status: 'sending', updatedAt: sentAt,
     }))
   },
 

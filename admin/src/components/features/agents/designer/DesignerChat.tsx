@@ -22,7 +22,7 @@ type DesignerChatProps = {
    * Which designer this is. Absent, the Agent Designer; the newsletter builder
    * names its own, so the one panel serves every designer rather than a copy per screen.
    */
-  identity?: { agent: AgentIdentity | null; name: string }
+  identity?: { agent: AgentIdentity | null; name: string; placeholder: string; send: string }
   messages: ChatMessage[]
   /**
    * Moves this conversation into the person's own Agent Designer DM, carrying
@@ -275,7 +275,7 @@ export const DesignerChat = ({
             disabled={streaming}
             onKeyDown={handleKeyDown}
             onChange={(e) => onInputChange(e.target.value)}
-            placeholder={t('designer.chat.placeholder')}
+            placeholder={identity?.placeholder ?? t('designer.chat.placeholder')}
             rows={1}
             value={input}
           />
@@ -298,7 +298,7 @@ export const DesignerChat = ({
                 disabled={!input.trim() || voiceDictationBlocksSubmit(voiceState)}
                 type="submit"
               >
-                {t('designer.chat.send')}
+                {identity?.send ?? t('designer.chat.send')}
               </button>
             </>
           )}

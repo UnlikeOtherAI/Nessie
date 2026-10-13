@@ -120,6 +120,35 @@ button, and "It takes effect at once." Done offers *Subscribe again*,
 because a slip of a finger should not cost a subscriber. An expired link
 says how to get a fresh one.
 
+## The journeys a small business needs, and where each one is
+
+| A person wants to… | Where | Status |
+| --- | --- | --- |
+| Send a first newsletter without reading a manual | Campaigns, first time: one sentence and *New campaign*; a preset; the five rows; *Send to 1,840 people* | Drawn |
+| Start from last month's letter | *Duplicate* on any campaign; the row's "⋯" | Drawn |
+| Start from a design the team keeps | *Save as template…* in the builder; *Your templates* under New campaign | Drawn |
+| Put the logo in without finding the file | the *Team logo* block, in every preset | Drawn |
+| Use a brand font and colours | *Email style* under the blocks: Google Fonts, three colours | Drawn |
+| Add a picture already used before | *Picture* block › Choose a picture: the Documents folder | Drawn |
+| See it as a phone shows it | *Phone* on the canvas; *Preview* › Phone | Drawn |
+| Check it in their own inbox first | *Send me a test* | Drawn (mock notice) |
+| Send at a better time | *Schedule…*, then *Unschedule* to change anything | Drawn |
+| Stop a scheduled send | *Unschedule* in the notice and the footer | Drawn |
+| Know whether a campaign did well | the four tiles, each against the team's average | Drawn |
+| Know when people read, to pick the next send time | *The first 24 hours* | Drawn |
+| See what people wanted | *Links clicked* | Drawn |
+| See who clicked, and talk to them | *Recipients* › Clicked; a row opens the contact | Drawn |
+| Reach the people the email missed | *Resend…*: joined since, did not open | Drawn |
+| Understand why people leave | *Why people left*; *Recipients* › Unsubscribed | Drawn |
+| Know which subjects to copy | *Performance* › Best to worst | Drawn |
+| Notice fatigue before it costs the list | *Performance* › Over time, and the unsubscribed tile | Drawn |
+| Hand the follow-up to an agent | *Who follows up* on a campaign, a list, or everything | Drawn |
+| Let a recipient leave cleanly, and come back | the unsubscribe page: scope, reason, *Subscribe again* | Drawn |
+| Have an agent write and send the whole thing | the same functions as MCP tools | Documented, not built |
+| Segment a list (only customers in Prague) | — | Not in this pass: a list is the segment; make a second list under Contacts |
+| A/B test two subjects | — | Not in this pass; *Resend…* with a new subject is the manual form |
+| Automate a welcome email to new subscribers | — | Not in this pass: an automation, not a campaign |
+
 ## The data
 
 `newsletter-model.ts` is the shape the API will answer with:
@@ -171,6 +200,52 @@ conversation is where "Open your conversation with Scout" leads. The
 newsletter designer beside the canvas is the Agent Designer's chat panel
 (`DesignerChat`, given an identity) over the same block functions.
 
+## The naive-user review (2026-10-13)
+
+An Opus reviewer briefed as a roastery owner who had used Mailchimp once
+went through every desktop and phone picture. Adopted: the Send button's
+"NaN" (a formatted string fed to a number format); recipient strip counts
+from the whole send rather than the page of rows, with "Showing 60 of
+1,812"; one average on every screen; the Resend dialog's lead ("Nobody who
+opened it gets it again"), both audiences ticked, and "In case you missed
+it:" prefilled; "When people opened it, counted from the moment it went
+out"; the designer's button says *Ask*, the dock says *Open Newsletter
+designer*, and its intro says what to type; the font line leads with where
+the font shows; the draft's rows stack their control under the words on a
+phone; a scheduled campaign's notice says it goes back to a draft, *Send
+now* is no longer the filled button, and *Send a test to my inbox* stays
+offered; a just-sent campaign says "Sent a few minutes ago. Opens and
+clicks come in over the next day." instead of a full report; "Edited 12
+Oct" instead of "Draft Draft"; "Last edited …" instead of a block count;
+"Check before sending"; what the agent does and that its emails wait for
+approval; "Most unsubscribes: “May: too many emails” (15 people)"; "0.4% of
+emails delivered"; the unsubscribe page's "Unsubscribing jana@…", "Only
+“Newsletter” from Acme Coffee", "no longer gets", and an expired link that
+names the address to write to; the schedule dialog names the time zone and
+the hour past letters went out; *A past campaign* as a starting point under
+New campaign; the Picture block says which folder; totals and last-opened
+lines cut from the report; the font sample cut; the "People on your lists"
+tile and the "Most opened / most clicked" sentence cut; "Lists are made
+under Contacts" said once; the preview and the canvas open on the phone's
+width on a phone; a one-click plural for "1 click".
+
+Not adopted, and why:
+
+- A pressable logo box that uploads a logo: the Team logo block is the
+  team's own picture (Admin › Team), so every email follows one change; the
+  block's settings say so.
+- Colour fields without hex: the swatch is first and is the picker; the code
+  stays for a brand colour typed from a style guide.
+- Closing the help rail after the first visit and one rail per page: the
+  rail follows the shared rule (open on a wide screen until closed, one per
+  section).
+- "Open conversation" on each recipient row: the row opens the contact,
+  whose page holds the conversations.
+- A reasons line on the Unsubscribed tile: *Why people left* is the section
+  under it.
+- Unsubscribe links that never expire: a server decision, and the right one
+  (an expired link makes people mark spam); noted under Open.
+
 ## Decisions taken, and ones Ondrej should make
 
 Taken:
@@ -207,6 +282,9 @@ Open:
 5. **Resend window.** Mailchimp waits 24 hours before a resend to
    non-openers is offered; the design offers it at once and leaves the
    wait to the person.
+6. **Unsubscribe links should not expire.** The page has an expired state
+   because a signed token can; the reviewer's point stands that a reader
+   who cannot unsubscribe marks spam, so the token should be long-lived.
 
 ## What is still mocked
 

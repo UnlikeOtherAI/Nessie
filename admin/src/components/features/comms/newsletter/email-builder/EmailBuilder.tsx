@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { useViewport } from '../../../../../hooks/useViewport'
@@ -46,13 +46,26 @@ export const EmailBuilder = ({ campaign, initialDesignerOpen, onDone }: {
   const wide = viewport.atLeast.lg
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const [sheetOpen, setSheetOpen] = useState(false)
-  const [designerOpen, setDesignerOpen] = useState(initialDesignerOpen ?? viewport.atLeast.xl)
-  const [width, setWidth] = useState<Width>('desktop')
+  // Open from the start only where three columns have room; narrower screens get the Open button.
+  const [designerOpen, setDesignerOpen] = useState(initialDesignerOpen ?? viewport.atLeast['2xl'])
+  // A phone opens on the phone's width: that is what its owner's readers see too.
+  const [width, setWidth] = useState<Width>(viewport.atLeast.md ? 'desktop' : 'phone')
   const [dialog, setDialog] = useState<'preview' | 'template' | null>(null)
   const document = campaign.content
   const listName = state.lists.find((list) => list.id === campaign.listId)?.name ?? t('builder.footer.genericList')
   const placeholders = { button: t('builder.placeholders.button'), heading: t('builder.placeholders.heading'), text: t('builder.placeholders.text') }
   const selected = selectedId ? findBlock(document, selectedId) : null
+  const canvasArea = useRef<HTMLDivElement | null>(null)
+  const [areaWidth, setAreaWidth] = useState<number | null>(null)
+  useEffect(() => {
+    const element = canvasArea.current
+    if (!element || typeof ResizeObserver === 'undefined') return undefined
+    const observer = new ResizeObserver(([entry]) => { if (entry) setAreaWidth(entry.contentRect.width) })
+    observer.observe(element)
+    return () => observer.disconnect()
+  }, [])
+  const emailWidth = width === 'phone' ? PHONE_WIDTH : EMAIL_WIDTH
+  const scale = areaWidth === null ? 1 : Math.min(1, areaWidth / (emailWidth + 8))
   const setDocument = (next: EmailDocument) => {
     if (next !== document) newsletterActions.updateCampaign(campaign.id, { content: next })
   }
@@ -116,10 +129,14 @@ export const EmailBuilder = ({ campaign, initialDesignerOpen, onDone }: {
             <TabBar ariaLabel={t('preview.widthLabel')} items={WIDTHS.map((value) => ({ label: t(`preview.width.${value}`), value }))}
               onChange={setWidth} role="radiogroup" size="sm" value={width} />
           </div>
-          <div className="min-h-0 flex-1 overflow-auto bg-[color:var(--bg)] p-4 sm:p-6">
+          <div className="min-h-0 flex-1 overflow-auto bg-[color:var(--bg)] p-4 sm:p-6" ref={canvasArea}>
+            {/* Beside the panel and the designer the area can be narrower than the email; it is then
+                shown smaller rather than cut off, since a cropped email cannot be laid out. */}
+            <div style={{ zoom: scale }}>
             <EmailCanvas
               document={document}
               listName={listName}
+              narrow={!wide}
               onDropNew={(type, target) => {
                 const block = newBlock(type, placeholders)
                 setDocument(insertBlock(document, block, target))
@@ -137,6 +154,7 @@ export const EmailBuilder = ({ campaign, initialDesignerOpen, onDone }: {
               selectedId={selectedId}
               width={width === 'phone' ? PHONE_WIDTH : EMAIL_WIDTH}
             />
+            </div>
           </div>
           {wide ? null : (
             <div className="flex items-center gap-2 border-t border-[color:var(--sep)] p-3">
@@ -151,7 +169,7 @@ export const EmailBuilder = ({ campaign, initialDesignerOpen, onDone }: {
             </div>
           )}
         </div>
-        <DesignerAssistantDock onOpen={() => setDesignerOpen(true)} open={designerOpen}>
+        <DesignerAssistantDock onOpen={() => setDesignerOpen(true)} open={designerOpen} openLabel={t('builder.designer.open')}>
           <NewsletterDesignerChat campaignName={campaign.name} onClose={() => setDesignerOpen(false)} />
         </DesignerAssistantDock>
       </div>

@@ -6,7 +6,7 @@ import { Dialog } from '../../../shared/Dialog'
 import { FormActions } from '../../../shared/FormActions'
 import { Input } from '../../../shared/FormControls'
 import { FormField } from '../../../shared/FormField'
-import { formatCount, formatMoment, fromLocalInput, toLocalInput } from './newsletter-format'
+import { formatMoment, fromLocalInput, localTimeZone, toLocalInput } from './newsletter-format'
 import { resendAudience, resendCount, type Campaign, type ContactList } from './newsletter-model'
 
 /** The small dialogs a campaign's buttons open: each asks one question and says exactly what will happen. */
@@ -31,7 +31,7 @@ export const SendConfirmDialog = ({ campaign, list, onClose, onSend, open }: {
   onSend: () => void
   open: boolean
 }) => {
-  const { i18n, t } = useTranslation('commsNewsletter')
+  const { t } = useTranslation('commsNewsletter')
   const count = list?.count ?? 0
   return (
     <Dialog onClose={onClose} open={open} title={t('send.title')}>
@@ -40,28 +40,36 @@ export const SendConfirmDialog = ({ campaign, list, onClose, onSend, open }: {
           {t('send.body', { count, list: list?.name ?? '', subject: campaign.subject })}
         </p>
         <p className="text-sm text-[color:var(--tx2)]">{t('send.irreversible')}</p>
-        <Buttons disabled={count === 0} label={t('send.confirm', { count: formatCount(count, i18n.language) })} onClose={onClose} />
+        <Buttons disabled={count === 0} label={t('send.confirm', { count })} onClose={onClose} />
       </form>
     </Dialog>
   )
 }
 
-/** Schedule: one moment, in the person's own time zone, said back before it is set. */
-export const ScheduleDialog = ({ list, now, onClose, onSchedule, open }: {
+/**
+ * Schedule: one moment, in the person's own time zone (named, since a team
+ * can span two), with the hour their past letters went out as a hint, said
+ * back before it is set.
+ */
+export const ScheduleDialog = ({ list, now, onClose, onSchedule, open, usualHour }: {
   list: ContactList | null
   now: number
   onClose: () => void
   onSchedule: (iso: string) => void
   open: boolean
+  /** "08:30": when most past campaigns went out; nothing before the first. */
+  usualHour: string | null
 }) => {
   const { i18n, t } = useTranslation('commsNewsletter')
   const [value, setValue] = useState(() => toLocalInput(new Date(now + 86_400_000).toISOString()))
   const iso = fromLocalInput(value)
   const inFuture = iso !== null && new Date(iso).getTime() > now
+  const help = [t('schedule.help', { zone: localTimeZone() }), usualHour ? t('schedule.usual', { time: usualHour }) : '']
+    .filter(Boolean).join(' ')
   return (
     <Dialog onClose={onClose} open={open} title={t('schedule.title')}>
       <form className="grid gap-4 pt-3" onSubmit={(event) => { event.preventDefault(); if (iso && inFuture) onSchedule(iso) }}>
-        <FormField error={value && !inFuture ? t('schedule.past') : undefined} help={t('schedule.help')} label={t('schedule.when')}>
+        <FormField error={value && !inFuture ? t('schedule.past') : undefined} help={help} label={t('schedule.when')}>
           <Input onChange={(event) => setValue(event.target.value)} type="datetime-local" value={value} />
         </FormField>
         {iso && inFuture ? (
@@ -77,8 +85,10 @@ export const ScheduleDialog = ({ list, now, onClose, onSchedule, open }: {
 
 /**
  * Resend: to the people who joined the list after the send and never got
- * it, to the people who got it and did not open, or both. The subject may
- * change, since "In case you missed it" opens better than the same line twice.
+ * it, and to the people who got it and did not open — both ticked, since
+ * both missed it, and nobody who opened it is ever in it. The subject is
+ * prefilled as "In case you missed it: …", which opens better than the same
+ * line twice.
  */
 export const ResendDialog = ({ campaign, list, onClose, onResend, open }: {
   campaign: Campaign
@@ -87,10 +97,10 @@ export const ResendDialog = ({ campaign, list, onClose, onResend, open }: {
   onResend: (choice: { newPeople: boolean; unopened: boolean }, subject: string) => void
   open: boolean
 }) => {
-  const { i18n, t } = useTranslation('commsNewsletter')
+  const { t } = useTranslation('commsNewsletter')
   const audience = resendAudience(campaign, list)
-  const [choice, setChoice] = useState({ newPeople: audience.newPeople > 0, unopened: false })
-  const [subject, setSubject] = useState(campaign.subject)
+  const [choice, setChoice] = useState({ newPeople: audience.newPeople > 0, unopened: audience.unopened > 0 })
+  const [subject, setSubject] = useState(() => t('resend.subjectPrefill', { subject: campaign.subject }))
   const count = resendCount(audience, choice)
   return (
     <Dialog description={t('resend.lead')} onClose={onClose} open={open} size="lg" title={t('resend.title')}>
@@ -116,7 +126,7 @@ export const ResendDialog = ({ campaign, list, onClose, onResend, open }: {
         <FormField help={t('resend.subjectHelp')} label={t('resend.subject')}>
           <Input maxLength={200} onChange={(event) => setSubject(event.target.value)} value={subject} />
         </FormField>
-        <Buttons disabled={count === 0} label={t('resend.confirm', { count: formatCount(count, i18n.language) })} onClose={onClose} />
+        <Buttons disabled={count === 0} label={t('resend.confirm', { count })} onClose={onClose} />
       </form>
     </Dialog>
   )

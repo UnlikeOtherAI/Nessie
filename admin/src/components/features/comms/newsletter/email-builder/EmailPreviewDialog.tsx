@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import { useViewport } from '../../../../../hooks/useViewport'
 import { TabBar } from '../../../../primitives/TabBar'
 import { Dialog } from '../../../../shared/Dialog'
 import type { Campaign } from '../newsletter-model'
@@ -22,7 +23,7 @@ export const EmailPreviewDialog = ({ campaign, onClose, open }: {
 }) => {
   const { t } = useTranslation('commsNewsletter')
   const { lists } = useNewsletterState()
-  const [width, setWidth] = useState<Width>('desktop')
+  const [width, setWidth] = useState<Width>(useViewport().atLeast.md ? 'desktop' : 'phone')
   const listName = lists.find((list) => list.id === campaign.listId)?.name ?? t('builder.footer.genericList')
   return (
     <Dialog onClose={onClose} open={open} size="xl" title={t('preview.title')}>

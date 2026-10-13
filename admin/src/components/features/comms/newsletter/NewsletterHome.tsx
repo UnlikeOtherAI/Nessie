@@ -144,6 +144,7 @@ export const NewsletterHome = ({ initialHelpOpen, now, onOpenCampaign }: {
             onOpenCampaign(campaign.id)
           }}
           open
+          pastCampaigns={campaigns.filter((campaign) => campaign.content.blocks.length > 0)}
           templates={state.templates}
         />
       ) : null}

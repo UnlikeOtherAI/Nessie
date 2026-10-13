@@ -31,7 +31,11 @@ export const NewsletterDesignerChat = ({ campaignName, onClose }: { campaignName
   return (
     <DesignerChat
       error={null}
-      identity={{ agent: DESIGNER, name: t('builder.designer.name') }}
+      identity={{
+        agent: DESIGNER, name: t('builder.designer.name'), placeholder: t('builder.designer.placeholder'),
+        // Not "Send": on this screen that word belongs to the newsletter.
+        send: t('builder.designer.ask'),
+      }}
       input={input}
       messages={messages}
       onClose={onClose}

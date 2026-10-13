@@ -202,9 +202,20 @@ export const recipientCounts = (rows: readonly RecipientActivity[]): Record<Reci
   unsubscribed: rows.filter((row) => row.outcome === 'unsubscribed').length,
 })
 
-/** The sent campaigns' average, the baseline a single campaign is judged against. */
+/** The whole send's counts per outcome, which the report's strip shows even when the table holds one page. */
+export const recipientCountsFromStats = (stats: CampaignStats): Record<RecipientFilter, number> => ({
+  all: stats.recipients,
+  bounced: stats.bounced,
+  clicked: stats.clickedUnique,
+  opened: stats.openedUnique,
+  unopened: unopenedCount(stats),
+  unsubscribed: stats.unsubscribed.all + stats.unsubscribed.list,
+})
+
+/** The sent campaigns' average, the baseline a single campaign is judged against. One number, on every screen. */
 export const averageRates = (campaigns: readonly Campaign[]): { click: number; open: number; unsubscribe: number } => {
-  const sent = campaigns.flatMap((campaign) => campaign.stats && campaign.stats.delivered > 0 ? [campaign.stats] : [])
+  const sent = campaigns.flatMap((campaign) =>
+    campaign.status === 'sent' && campaign.stats && campaign.stats.delivered > 0 ? [campaign.stats] : [])
   const mean = (pick: (stats: CampaignStats) => number) =>
     sent.length ? sent.reduce((sum, stats) => sum + pick(stats), 0) / sent.length : 0
   return { click: mean(clickRate), open: mean(openRate), unsubscribe: mean(unsubscribeRate) }

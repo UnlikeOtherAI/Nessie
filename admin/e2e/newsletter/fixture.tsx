@@ -76,7 +76,8 @@ const PublicScreen = () => {
   const { token = '' } = useParams()
   const [state, setState] = useState<UnsubscribeState>(token === 'expired' ? 'expired' : token === 'already' ? 'already' : 'ask')
   return (
-    <UnsubscribePage email="jana.novakova@example.cz" listName="Newsletter" onResubscribe={() => setState('resubscribed')}
+    <UnsubscribePage contactEmail="hello@acmecoffee.cz" email="jana.novakova@example.cz" listName="Newsletter"
+      onResubscribe={() => setState('resubscribed')}
       onUnsubscribe={() => setState('done')} state={state} teamName={TEAM.name} />
   )
 }

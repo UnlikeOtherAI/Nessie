@@ -12,7 +12,9 @@ export type UnsubscribeState = 'already' | 'ask' | 'done' | 'expired' | 'resubsc
  * optional and feeds the report. Done offers the way back, because a slip
  * of the finger should not cost a subscriber.
  */
-export const UnsubscribePage = ({ email, listName, onResubscribe, onUnsubscribe, state, teamName }: {
+export const UnsubscribePage = ({ contactEmail, email, listName, onResubscribe, onUnsubscribe, state, teamName }: {
+  /** The sender's address, the way out when the link itself has stopped working. */
+  contactEmail: string
   email: string
   listName: string
   onResubscribe: () => void
@@ -42,7 +44,8 @@ export const UnsubscribePage = ({ email, listName, onResubscribe, onUnsubscribe,
             <p className="text-sm text-[color:var(--tx2)]">{t('public.ask.lead', { email })}</p>
             <fieldset className="grid gap-2">
               <legend className="mb-2 text-sm font-medium">{t('public.ask.what')}</legend>
-              {radio('scope', scope === 'list', t('public.ask.list', { list: listName }), () => setScope('list'), t('public.ask.listHelp', { team: teamName }))}
+              {radio('scope', scope === 'list', t('public.ask.list', { list: listName, team: teamName }), () => setScope('list'),
+                t('public.ask.listHelp', { team: teamName }))}
               {radio('scope', scope === 'all', t('public.ask.all', { team: teamName }), () => setScope('all'), t('public.ask.allHelp'))}
             </fieldset>
             <fieldset className="grid gap-2">
@@ -62,7 +65,7 @@ export const UnsubscribePage = ({ email, listName, onResubscribe, onUnsubscribe,
           </div>
         ) : state === 'already' ? (
           <div className="grid gap-3">
-            <p className="text-sm">{t('public.already.lead', { email, list: listName })}</p>
+            <p className="text-sm">{t('public.already.lead', { email, list: listName, team: teamName })}</p>
             <button className="admin-button admin-button-secondary justify-self-start" onClick={onResubscribe} type="button">
               {t('public.done.resubscribe')}
             </button>
@@ -72,7 +75,7 @@ export const UnsubscribePage = ({ email, listName, onResubscribe, onUnsubscribe,
         ) : (
           <div className="grid gap-3">
             <p className="text-sm">{t('public.expired.lead')}</p>
-            <p className="text-sm text-[color:var(--tx2)]">{t('public.expired.help', { team: teamName })}</p>
+            <p className="text-sm text-[color:var(--tx2)]">{t('public.expired.help', { email: contactEmail, team: teamName })}</p>
           </div>
         )}
       </div>

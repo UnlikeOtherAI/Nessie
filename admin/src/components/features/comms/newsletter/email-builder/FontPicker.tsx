@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next'
 
 import { Select } from '../../../../shared/FormControls'
 import { FormField } from '../../../../shared/FormField'
-import { GOOGLE_FONTS, fallbackName, fontStack, type FontCategory } from '../email-fonts'
+import { GOOGLE_FONTS, fallbackName, type FontCategory } from '../email-fonts'
 import { useGoogleFont } from './EmailRender'
 
 const CATEGORIES: FontCategory[] = ['sans-serif', 'serif', 'display', 'handwriting', 'monospace']
@@ -28,9 +28,6 @@ export const FontPicker = ({ onChange, value }: { onChange: (family: string) => 
           ))}
         </Select>
       </FormField>
-      <p className="rounded border border-[color:var(--sep)] px-3 py-2 text-base" style={{ fontFamily: fontStack(value) }}>
-        {t('builder.style.fontSample')}
-      </p>
     </div>
   )
 }
