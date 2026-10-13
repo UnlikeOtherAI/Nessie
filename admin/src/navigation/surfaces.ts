@@ -215,7 +215,8 @@ export const SURFACES: Surface[] = [
     identityOf: (match) => `channel:${match[1]}`,
     keyScope: () => 'channel',
     // A research brief opened from the reply thread (or its conversation) shows over it.
-    intent: { state: ['research'] },
+    fillsViewport: true,
+    intent: { state: ['research', 'cursor', 'page', 'scope', 'trail', 'limit'] },
     parentOf: (match) => ({
       label: 'Back to conversation',
       pathname: `/channels/${match[1]}`,
