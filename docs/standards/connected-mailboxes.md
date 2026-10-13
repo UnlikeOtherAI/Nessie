@@ -534,3 +534,14 @@ with the selected team's shared mailbox accounts from the existing account
 inventory. Google and Microsoft OAuth accounts remain personally owned and
 private; another person's OAuth account is never listed. Every row and the
 in-mail settings action open the same canonical account detail.
+
+### Folder action policy
+
+A connection stores content-free mail action settings per selected team. An
+unset policy inherits existing exact-account triggers. A folder's Inherit choice
+reads that team's whole-mailbox default. Provider Junk/Spam and Trash placement
+has a No action default; only an explicit authorized folder-agent choice admits
+it. For Gmail messages with several labels, an explicit No action wins. One
+explicit agent wins over inheritance; conflicting explicit agents fail closed.
+Routing consumes existing tool and mailbox grants and never creates permissions.
+A private mailbox's settings in one team do not overwrite another team's policy.

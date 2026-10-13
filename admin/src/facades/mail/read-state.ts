@@ -3,7 +3,6 @@ import { ConnectedMailMarkReadInputSchema } from '@nessie/schemas'
 import type { ConnectedMailThreadSummary } from '@nessie/schemas'
 import { useMutation } from '../../providers/useContentMutation'
 import { useApiClient } from '../../providers/ApiClientProvider'
-import { connectedMailKeys } from './keys'
 import type { ConnectedMailPage, MailAddress } from './hooks'
 
 /** Human opens mark only displayed messages. Cached/background readers never call this. */
@@ -26,11 +25,10 @@ export const useMarkConnectedMailRead = () => {
         cache.setQueryData(key, { ...page, items: page.items.flatMap((row) => row.id === threadId
           ? unreadOnly ? [] : [{ ...row, unread: false }] : [row]) })
       }
-      return { prefix, previous }
+      return { prefix }
     },
-    onError: (_error, _input, state) => {
-      for (const [key, page] of state?.previous ?? []) cache.setQueryData(key, page)
-    },
+    // Refetch provider truth on failure; restoring a whole cached page would
+    // overwrite optimistic reads made concurrently for another thread.
     onSettled: (_result, _error, _input, state) => {
       if (state) void cache.invalidateQueries({ queryKey: state.prefix })
     },
