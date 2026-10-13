@@ -232,7 +232,7 @@ test('discovers Graph folders and classifies auth and policy failures structural
   const rejected = createMicrosoftConnector(deps(makeFetch(() => ({
     status: 401,
     body: { error: { code: 'InvalidAuthenticationToken', message: 'not retained' } },
-  }, false))))
+  }))))
   await assert.rejects(rejected.discoverResources(connection()), (error: unknown) => {
     assert.ok(error instanceof MicrosoftApiError)
     assert.equal(error.needsReauthorization, true)
@@ -243,7 +243,7 @@ test('discovers Graph folders and classifies auth and policy failures structural
   const blocked = createMicrosoftConnector(deps(makeFetch(() => ({
     status: 403,
     body: { error: { code: 'Authorization_RequestDenied', message: 'not retained' } },
-  }, false))))
+  }))))
   await assert.rejects(blocked.discoverResources(connection()), (error: unknown) => {
     assert.ok(error instanceof MicrosoftApiError)
     assert.equal(error.authorizationBlocked, true)
