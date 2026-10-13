@@ -34,12 +34,15 @@ export const seedProcessingMailbox = async (prisma: PrismaClient, external = fal
     principalUserId: external ? user.id : null,
     inferenceOrigin: { consentId: randomUUID(), userId: user.id }, enabled: true, canSend: true,
   } })
-  const externalInstance = external ? await prisma.mcpServerInstance.create({ data: {
+  const externalCatalog = external ? await prisma.mcpCatalogEntry.create({ data: {
+    organizationId: org.id, name: productSlug, label: 'Mail bridge test',
+    description: 'Isolated external email fixture', protocol: 'http', authMethod: 'none',
+    defaultTransportConfig: { transport: 'http', url: 'https://mail-bridge.example.test/mcp' },
+    status: 'published', visibility: 'public', createdBy: user.id,
+  } }) : null
+  const externalInstance = externalCatalog ? await prisma.mcpServerInstance.create({ data: {
     organizationId: org.id, scopeType: 'user', scopeId: user.id, installedBy: user.id, lifecycleState: 'active',
-    catalogEntry: { create: { organizationId: org.id, name: productSlug, label: 'Mail bridge test',
-      description: 'Isolated external email fixture', protocol: 'http', authMethod: 'none',
-      defaultTransportConfig: { transport: 'http', url: 'https://mail-bridge.example.test/mcp' },
-      status: 'published', visibility: 'public', createdBy: user.id } },
+    catalogEntryId: externalCatalog.id,
   } }) : null
   return { org, user, project, team, channel, agent, mailbox, externalInstance }
 }
