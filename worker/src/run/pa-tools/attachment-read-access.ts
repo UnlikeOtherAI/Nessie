@@ -142,7 +142,8 @@ export const admitAttachmentRead = async (
     if (!attachment.messageId && !attachment.knowledgePageId && !attachment.emailMessageId
       && !attachment.commsMessageId && !attachment.taskId && !attachment.executorCommandId
       && attachment.uploaderId === null && context.actorContext.actor.actorType === 'agent') {
-      if (!await isRelinkableAttachment(context.prisma, attachment) || await isDashboardSource(context, attachment.id)) {
+      if (!await isRelinkableAttachment(context.prisma, attachment)
+        || await isDashboardSource(context, attachment.id)) {
         throw new Error(NOT_FOUND)
       }
       const receipt = await context.prisma.storageUsageEvent.findFirst({ where: {

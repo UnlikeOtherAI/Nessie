@@ -28,7 +28,8 @@ export function* draftMimeParts(root: DraftAttachmentPart | undefined): Generato
 }
 
 export const attachmentFingerprint = (file: OutboundAttachment): string =>
-  `${file.filename}:${file.content.length}:${file.mimeType}:${createHash('sha256').update(file.content).digest('hex')}`
+  createHash('sha256').update(JSON.stringify([file.filename, file.mimeType, file.content.length]))
+    .update('\0').update(file.content).digest('hex')
 
 /** Capture the complete file bytes so approval and dispatch judge the same immutable content. */
 export const captureDraftAttachments = async (

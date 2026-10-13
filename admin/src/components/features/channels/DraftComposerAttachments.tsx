@@ -13,7 +13,7 @@ import type { StagedAttachment } from './useComposerAttachments'
  */
 export const useDraftComposerAttachments = <T extends { attachments?: StagedAttachment[] }>(draft: {
   draft: T
-  revision: number
+  revision: number | string
   setDraft: (update: (current: T) => T) => void
 }): ComposerAttachments => {
   const files = useComposerAttachments()
@@ -49,7 +49,7 @@ export const ComposerAttachButton = ({ disabled, files, testId = 'comms-reply-fi
     <>
       <button
         aria-label={t('composer.attachFiles')}
-        className="comms-icon-button"
+        className="comms-icon-button composer-file-control"
         disabled={disabled}
         onClick={() => input.current?.click()}
         title={t('composer.attachFiles')}

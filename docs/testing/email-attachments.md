@@ -13,5 +13,7 @@ fixtures prove Gmail and SMTP MIME contains the selected file bytes and preserve
 approval and ambiguous-delivery rules. No real recipient is contacted.
 
 Run the existing headless `@nessie/admin test:e2e:connected-mail` journey for the
-Mail picker on desktop and phone, upload completion, removal, draft reload and
-attachment IDs on Gmail and SMTP requests. Its provider requests are intercepted.
+Mail picker on desktop and phone, upload completion, removal, draft reload,
+pending-send locks and attachment IDs on Gmail and SMTP requests. Existing Gmail
+drafts also retain uploaded files and provider-file removal across reload without
+copying provider message content into local storage. Its provider requests are intercepted.

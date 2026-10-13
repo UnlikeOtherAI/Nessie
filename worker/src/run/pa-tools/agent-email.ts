@@ -159,7 +159,8 @@ export const runEmailReadTool = async (
     })
     .join('\n\n')
   const files = await context.prisma.attachment.findMany({ where: {
-    organizationId: context.channel.organizationId, emailMessageId: { in: messages.map((message) => message.id) }, removedAt: null,
+    organizationId: context.channel.organizationId,
+    emailMessageId: { in: messages.map((message) => message.id) }, removedAt: null,
   }, select: { id: true, filename: true, mime: true, sizeBytes: true } })
 
   return {

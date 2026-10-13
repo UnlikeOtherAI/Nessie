@@ -91,7 +91,7 @@ test('Gmail captures inline and provider attachment bytes in editable plain-text
   assert.equal(result.editable, true)
   assert.equal(result.unsupportedReason, null)
   assert.deepEqual(result.attachmentContents?.map((file) => file.content), [binary, Buffer.from('a,b')])
-  assert.match(result.attachments[0]!.fingerprint!, /report\.pdf:4:application\/pdf:[a-f0-9]{64}/)
+  assert.match(result.attachments[0]!.fingerprint!, /^[a-f0-9]{64}$/)
 })
 
 test('Gmail never captures an incomplete provider attachment', async () => {

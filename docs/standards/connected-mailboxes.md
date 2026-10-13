@@ -682,6 +682,11 @@ its separate selected-team/person predicate and captured ownership revision.
 
 ## Sending attachments
 
+The Mail composer keeps finished uploads through reload. Existing Gmail drafts
+persist only uploaded file references and opaque file-selection fingerprints;
+provider message content stays live. File controls lock while sending or waiting
+for an unresolved send action, so the visible selection matches the send attempt.
+
 Mail compose/reply for Gmail and SMTP/IMAP uses the shared upload picker;
 finished uploads survive draft reloads, and Send waits for successful uploads.
 `mailbox_send`, `gmail_draft_create` and `gmail_draft_update` accept stored
