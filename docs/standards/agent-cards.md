@@ -625,7 +625,9 @@ presenter while its own request is loading.
 ## Direct mail-form audit
 
 Canonical mail compose cards use the direct human Send/Cancel contract in
-[connected mailboxes](connected-mailboxes.md). `agent_card.dismissed` records a
+[connected mailboxes](connected-mailboxes.md). Send rejects agent actors and
+paired/delegated agent credentials at the service boundary, even when the actor
+claims to be a user, before reserving a card or contacting a provider. `agent_card.dismissed` records a
 successful Cancel claim in the same transaction, without an answer message or
 agent continuation. `agent_card.email_send_requested` records the transaction
 that freezes the exact human submission before provider I/O.

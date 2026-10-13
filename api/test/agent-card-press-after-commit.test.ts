@@ -261,6 +261,20 @@ runDatabaseTest('canonical Send dispatches the exact human email once and cannot
       assert.equal(mail.text, 'Human edited text')
     } }
     const before = await prisma.message.count({ where: { threadId: card.threadId } })
+    const cardBefore = await prisma.agentCard.findUniqueOrThrow({ where: { id: card.id } })
+    const auditsBefore = await prisma.auditLog.count({ where: { resourceId: card.id } })
+    for (const delegated of [
+      { ...actorContext, actor: { ...actorContext.actor, actorType: 'agent' as const } },
+      { ...actorContext, actionContext: { ...actorContext.actionContext, agentCredentialId: 'paired-agent-fixture' } },
+    ]) {
+      await assert.rejects(sendMailComposeCard(deps, card, delegated, values, transport), MailComposeCardSendError)
+      assert.equal(sends, 0, 'an agent credential cannot dispatch through human Send')
+      assert.deepEqual(await prisma.agentCard.findUniqueOrThrow({ where: { id: card.id } }), cardBefore)
+      assert.equal(await prisma.auditLog.count({ where: { resourceId: card.id } }), auditsBefore)
+      assert.equal(await prisma.mailboxSendAction.count({ where: { connectionId: mailbox.id } }), 0)
+      assert.equal(await prisma.message.count({ where: { threadId: card.threadId } }), before)
+      assert.equal(await prisma.queueJob.count({ where: { idempotencyKey: `orchestrate:card:${card.id}` } }), 0)
+    }
     await sendMailComposeCard(deps, card, actorContext, values, transport)
     await sendMailComposeCard(deps, card, actorContext, values, transport)
     assert.equal(sends, 1)
