@@ -22,7 +22,7 @@ export const importPortableAgentSkillPolicy = async (tx: Prisma.TransactionClien
   const portable = PortableSchema.parse(raw)
   const skills = await tx.platformSkill.findMany({ where: { slug: { in: portable.selections.map(row => row.slug) },
     publishedReleaseId: { not: null } }, include: { releases: { where: { revokedAt: null } } } })
-  const eligible = []
+  const eligible: typeof skills = []
   for (const skill of skills) {
     const release = skill.releases.find(row => row.id === skill.publishedReleaseId)
     if (!release) continue

@@ -115,5 +115,6 @@
     "uncertain": "La comprobación completa falló. Revisa las instrucciones y comprueba de nuevo.",
     "unavailable": "La comprobación no terminó. Vuelve a elegir Comprobar contenido.",
     "oversized": "Divide el contenido en habilidades independientes más pequeñas o acorta las instrucciones y comprueba de nuevo."
-  }
+  },
+  "unsupportedSkills": "Esta conexión con un agente externo aún no admite habilidades. Configura sus instrucciones en la aplicación conectada."
 }

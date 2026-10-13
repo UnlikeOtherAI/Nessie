@@ -115,5 +115,6 @@
     "uncertain": "Úplná kontrola neprošla. Projděte pokyny a zopakujte kontrolu.",
     "unavailable": "Kontrolu nelze dokončit. Zkuste znovu Zkontrolovat obsah.",
     "oversized": "Rozdělte obsah do menších samostatných dovedností nebo zkraťte pokyny a zopakujte kontrolu."
-  }
+  },
+  "unsupportedSkills": "Toto připojení externího agenta zatím nepodporuje dovednosti. Pokyny nastavte v připojené aplikaci."
 }

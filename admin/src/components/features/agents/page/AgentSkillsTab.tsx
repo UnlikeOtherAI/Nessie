@@ -23,11 +23,11 @@ export const AgentSkillsTab = ({ agentId, form }: { agentId: string; form: Form 
   const skillId = params.get('skill') ?? undefined, path = params.get('skillPath') ?? 'SKILL.md'
   const catalogue = useAgentSkillCatalogue(agentId, search || undefined, categoryId || undefined)
   const categories = useAgentSkillCategories(agentId), document = useAgentSkillDocument(agentId, skillId, path)
-  const go = (patch: Record<string, string | null>) => setParams(current => {
+  const go = (patch: Record<string, string | null>, replace = true) => setParams(current => {
     const next = new URLSearchParams(current)
     for (const [key, value] of Object.entries(patch)) value === null ? next.delete(key) : next.set(key, value)
     return next
-  })
+  }, { replace })
   const close = () => go({ skill: null, skillPath: null })
   useLocalBack({ active: Boolean(skillId), id: 'agent-skills-reader', label: t('back'), onBack: close, priority: 45 })
   const choose = (skill: PublishedSkillSummary) => {
@@ -42,6 +42,9 @@ export const AgentSkillsTab = ({ agentId, form }: { agentId: string; form: Form 
       <option value="available">{t('availableOnly')}</option><option value="always">{t('alwaysLoaded')}</option>
     </Select>
   }
+  if (form.saved?.supported === false) return <PageBody>
+    <p className="text-sm text-[color:var(--tx2)]">{t('unsupportedSkills')}</p>
+  </PageBody>
   return <div className="relative flex min-h-0 flex-1 flex-col">
     <QueryState errorLabel={t('loadError')} loadingLabel={t('loading')} query={form.query}>{() => <>
       <PageBody>
@@ -96,7 +99,7 @@ export const AgentSkillsTab = ({ agentId, form }: { agentId: string; form: Form 
           {form.policy?.mode === 'selected_only' && form.policy.selections.length === 0
             ? <p role="status" className="text-sm text-[color:var(--tx2)]">{t('noSelection')}</p> : null}
           <QueryState errorLabel={t('loadError')} loadingLabel={t('loading')} query={catalogue.query}>{() =>
-            <SkillCatalogue rows={catalogue.items} onOpen={skill => go({ skill: skill.id, skillPath: null })}
+            <SkillCatalogue rows={catalogue.items} onOpen={skill => go({ skill: skill.id, skillPath: null }, false)}
               renderControl={choose} />}</QueryState>
         </div>
       </PageBody>

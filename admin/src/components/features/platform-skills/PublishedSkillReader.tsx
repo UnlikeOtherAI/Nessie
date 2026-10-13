@@ -27,7 +27,17 @@ export const PublishedSkillReader = ({ document, onBack, onReference }: { docume
     bottomActions={superuser ? [{ id: 'edit-skills', label: t('editInSkills'), priority: 100,
       onSelect: () => navigate(`/admin/advanced/skills/${document.skillId}`) }] : []}>
     <article className="kb-reader mx-auto w-full max-w-3xl px-4 py-8 sm:px-8">
-      <MessageMarkdown allowRemoteImages={false} renderInlineText={text => text}>{document.body}</MessageMarkdown>
+      <MessageMarkdown allowRemoteImages={false} renderInlineText={text => text} renderLink={({ href, children }) => {
+        if (!href) return <span>{children}</span>
+        if (/^(https?:|mailto:|#)/iu.test(href)) return <a href={href} rel="noreferrer noopener"
+          target={href.startsWith('#') ? undefined : '_blank'}>{children}</a>
+        let decoded: string
+        try { decoded = decodeURIComponent(href.split('#')[0]!) } catch { return <span>{children}</span> }
+        const prefix = document.path.includes('/') ? document.path.slice(0, document.path.lastIndexOf('/') + 1) : ''
+        const target = `${prefix}${decoded}`
+        return document.references.includes(target) ? <a href={`?skillPath=${encodeURIComponent(target)}`}
+          onClick={event => { event.preventDefault(); onReference(target) }}>{children}</a> : <span>{children}</span>
+      }}>{document.body}</MessageMarkdown>
       {document.references.length ? <nav aria-label={t('references')} className="mt-6 grid gap-2">
         {document.references.map(path => <button className="min-h-11 text-left text-[color:var(--lnk)]"
           key={path} onClick={() => onReference(path)} type="button">{path}</button>)}

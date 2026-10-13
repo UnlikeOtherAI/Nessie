@@ -115,5 +115,6 @@
     "uncertain": "A complete check could not pass. Review the instructions and check again.",
     "unavailable": "The check could not finish. Try Check content again.",
     "oversized": "Split this into smaller independent skills or shorten its instructions, then check again."
-  }
+  },
+  "unsupportedSkills": "Skills are not yet supported by this external agent connection. Configure its instructions in the connected app."
 }
