@@ -1,6 +1,23 @@
 export {
   ensureInitialPlatformSkills, type InitialPlatformSkill,
 } from './platform-skill-seed.js'
+export { validatePlatformSkillReferences } from './platform-skill-references.js'
+export {
+  createPlatformSkillCategory, updatePlatformSkillCategory, resolvePlatformSkillCategory,
+} from './platform-skill-categories.js'
+export {
+  platformSkillSnapshot, draftPlatformSkillSnapshot, publishedPlatformSkillSnapshot,
+  assertPlatformSkillReleaseReview, getPlatformSkillReview, checkPlatformSkill,
+} from './platform-skill-review.js'
+export {
+  composeAgentSkillPolicy, resolveAgentSkillPolicy, authorizeAgentSkillPolicy, getAgentSkillPolicy,
+  saveAgentSkillPolicy, assertAgentSkillAllowed, listAgentPublishedSkills, readAgentPublishedSkill,
+  loadAgentAlwaysSkills,
+} from './agent-skill-policy.js'
+export {
+  readPortableAgentSkillPolicy, importPortableAgentSkillPolicy, copyAgentSkillPolicy,
+  type PortableAgentSkillPolicy,
+} from './agent-skill-portable.js'
 export {
   PlatformSkillError, listPlatformSkills, readPublishedPlatformSkill, authorizePublishedPlatformSkillVersion,
 } from './platform-skill-read.js'
