@@ -130,7 +130,9 @@
     "closeNamedPreview": "Fermer l’aperçu de {{name}}",
     "downloading": "Téléchargement…",
     "download": "Télécharger",
-    "closePreview": "Fermer l’aperçu"
+    "closePreview": "Fermer l’aperçu",
+    "downloadNamed": "Télécharger {{name}}",
+    "downloadFailed": "Impossible de télécharger ce fichier. Réessayez."
   },
   "open": "Ouvrir",
   "visibility": {

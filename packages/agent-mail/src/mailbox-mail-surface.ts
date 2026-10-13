@@ -401,6 +401,7 @@ export const readMailboxMailConversation = async (
     earlierMessagesMayExist: discovered.capped || validatedMembers.length > messages.length
       || remainingBody === 0 || responseBounded,
     id: input.threadId,
+    uidValidity: selected.uidValidity ?? undefined,
     messages: messages.sort((left, right) => (left.receivedAt ?? '').localeCompare(right.receivedAt ?? '')),
   }
 })
