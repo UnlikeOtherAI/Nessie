@@ -68,6 +68,9 @@ const makePrisma = (fake: Fake = {}): PrismaClient =>
             channelId: CHANNEL,
             displayName: 'Support',
             id: MAILBOX,
+            agentId: AGENT,
+            principalUserId: null,
+            canSend: true,
             sendPolicy: fake.sendPolicy ?? 'approval',
           },
     },
@@ -118,7 +121,19 @@ const makePrisma = (fake: Fake = {}): PrismaClient =>
           : []
       },
     },
-    organizationMember: { count: async () => (fake.liveOwner === false ? 0 : 1) },
+    organization: { findUnique: async () => ({ externalOrgId: null }) },
+    organizationMember: {
+      count: async () => (fake.liveOwner === false ? 0 : 1),
+      findFirst: async () => fake.liveOwner === false ? null : { id: OWNER },
+      findUnique: async () => fake.liveOwner === false ? null : { role: 'owner', deactivatedAt: null },
+    },
+    teamMember: { count: async () => 1 },
+    agent: {
+      findFirst: async () => ({ id: AGENT, organizationId: ORG, ownerUserId: OWNER,
+        systemManaged: false, agentKind: 'shared', visibility: 'team', parentAgentId: null }),
+      findUniqueOrThrow: async () => ({ agentKind: 'shared', name: 'Support' }),
+      count: async () => 1,
+    },
   }) as unknown as PrismaClient
 
 /**
@@ -137,7 +152,9 @@ for (const [key, value] of Object.entries(MAIL_ENV)) process.env[key] ??= value
 const toolContext = (context: RunContext, prisma: PrismaClient): BuiltinToolRuntimeContext =>
   ({
     agentId: AGENT,
-    channel: { id: CHANNEL, organizationId: ORG },
+    channel: { id: CHANNEL, organizationId: ORG, owningTeamId: TEAM },
+    actorContext: { actor: { actorType: 'user', actorId: OWNER },
+      tenant: { organizationId: ORG, teamId: TEAM }, actionContext: {} },
     consumedSources: context.consumedSources,
     prisma,
     runContext: context,
@@ -147,6 +164,9 @@ const toolContext = (context: RunContext, prisma: PrismaClient): BuiltinToolRunt
 const loadOwnConversation = async (prisma: PrismaClient, context: RunContext) => {
   const loaded = await loadEmailConversationContext(prisma, {
     agentId: AGENT,
+    organizationId: ORG,
+    teamId: TEAM,
+    userId: OWNER,
     consumedSources: context.consumedSources,
     conversationId: CONVERSATION,
     mailboxId: MAILBOX,

@@ -1,7 +1,7 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
 import { buildPage, decodeKeysetCursor, encodeKeysetCursor, type AgentMailboxRecord,
   type EmailConversationRecord, type EmailMessageRecord, type PaginationMeta } from '@nessie/schemas'
-import { loadAgentMailbox, type MailboxRecord } from '@nessie/team-admin'
+import { loadAgentMailbox, resolveMailboxDisplayName, type MailboxRecord } from '@nessie/team-admin'
 import { resolveAgentMailboxAuthority, type MailboxViewer } from '@nessie/runtime'
 
 export const presentMailbox = (mailbox: MailboxRecord): AgentMailboxRecord => ({
@@ -18,7 +18,9 @@ export const readableMailboxForAgent = async (
   const authority = await resolveAgentMailboxAuthority(prisma, input)
   if (!authority.canRead) return null
   const mailbox = await loadAgentMailbox(prisma, { ...input, principalUserId: authority.principalUserId })
-  return mailbox ? { ...mailbox, canManage: authority.canManage } : null
+  return mailbox ? { ...mailbox, canManage: authority.canManage,
+    displayName: await resolveMailboxDisplayName(prisma, { ...mailbox,
+      organizationId: input.organizationId, uoaIdentity: input.uoaIdentity }) } : null
 }
 export const manageableMailboxForAgent = async (
   prisma: PrismaClient, input: MailboxViewer,
