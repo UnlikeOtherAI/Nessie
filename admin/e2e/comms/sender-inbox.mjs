@@ -21,6 +21,7 @@ const senderFixture = async () => {
   const fixture = createCommsFixtures()
   const { ids } = fixture
   const original = await capture(fixture, `/api/comms/conversations/${ids.conversation}`)
+  const me = await capture(fixture, '/api/auth/me')
   const source = original.conversation
   const messages = Array.from({ length: 12 }, (_, index) => ({
     ...original.messages.at(-1), id: `bbbbbbbb-bbbb-4bbb-8bbb-${String(index + 1).padStart(12, '0')}`,
@@ -28,6 +29,11 @@ const senderFixture = async () => {
     body: `Email ${index + 1}: Please look into our launch questions.\n` + 'Here are the details of this request.\n'.repeat(6),
   }))
   const threadId = fixture.shell.ids.thread
+  const threadIds = [threadId, ...Array.from({ length: 14 }, (_, index) =>
+    `eeeeeeee-eeee-4eee-8eee-${String(index + 1).padStart(12, '0')}`)]
+  const readThreads = new Set()
+  const threadStreams = []
+  let agentReply = false
   let activity = false
   let liveMessages = messages.slice(2)
   let arrival = 0
@@ -36,6 +42,9 @@ const senderFixture = async () => {
   const requests = []
   const respond = async (route, request) => {
     const url = new URL(request.url())
+    if (url.pathname === '/api/auth/me') return json(route, { ...me, user: { ...me.user,
+      preferences: { ...me.user.preferences, pushEnabled: false } } })
+    if (url.pathname.startsWith('/api/threads/') && url.pathname.endsWith('/stream')) threadStreams.push(url.pathname)
     if (url.pathname === '/api/comms/conversations') return json(route, { conversations: [{
       ...source, senderIdentityId: ids.identity, conversationCount: 3, endpointCount: 1,
       latestMessage: { kind: 'inbound', preview: messages.at(-1).body, occurredAt: messages.at(-1).occurredAt },
@@ -45,7 +54,7 @@ const senderFixture = async () => {
       messages: url.searchParams.has('before') ? messages.slice(0, 2) : liveMessages,
       ...(url.searchParams.has('before') ? {} : { nextCursor: 'earlier-emails' }),
       replyTargets: [{ endpointId: ids.endpoint, agent: { id: '77777777-7777-4777-8777-777777777777', name: 'Support' } }],
-      activities: activity ? [{ threadId, channelId: fixture.shell.ids.channel }] : [],
+      activities: activity ? threadIds.map((id) => ({ threadId: id, channelId: fixture.shell.ids.channel })) : [],
     })
     if (url.pathname.endsWith('/sender/request') && request.method() === 'POST') {
       requests.push(JSON.parse(request.postData()))
@@ -59,13 +68,19 @@ const senderFixture = async () => {
       if (loseResponse) { loseResponse = false; return route.abort('failed') }
       return json(route, { threadId, messageId: 'dddddddd-dddd-4ddd-8ddd-ddddddddddd1' })
     }
-    if (url.pathname === `/api/threads/${threadId}/messages`) {
-      const rows = await capture(fixture, url.pathname)
-      return json(route, rows.map((row) => ({ ...row, createdAt: '2026-10-10T13:00:00.000Z' })))
+    const activityId = threadIds.find((id) => url.pathname === `/api/threads/${id}/messages`)
+    if (activityId) {
+      readThreads.add(activityId)
+      if (activityId !== threadId) return json(route, [])
+      const rows = (await capture(fixture, url.pathname)).map((row) => ({ ...row, createdAt: '2026-10-10T13:00:00.000Z' }))
+      if (agentReply) rows.push({ ...rows.at(-1), id: 'dddddddd-dddd-4ddd-8ddd-ddddddddddd9', metadata: {},
+        content: 'Prepared answer after investigation.', role: 'assistant', createdAt: '2026-10-10T13:01:00.000Z' })
+      return json(route, rows)
     }
     return fixture.respond(route, request)
   }
-  return { ...fixture, respond, messages, requests, loseNextReplyResponse: () => { loseResponse = true },
+  return { ...fixture, respond, messages, requests, readThreads, threadStreams,
+    addAgentReply: () => { agentReply = true }, loseNextReplyResponse: () => { loseResponse = true },
     rejectNextRecovery: () => { rejectRetry = true },
     addMessage: () => { arrival++; liveMessages = [...liveMessages, {
     ...messages.at(-1), id: `bbbbbbbb-bbbb-4bbb-8bbb-${String(900 + arrival).padStart(12, '0')}`,
@@ -132,6 +147,10 @@ try {
     assert.deepEqual(fixture.requests[2], fixture.requests[0], 'retry rejection and reload preserve the original request')
     await page.getByTestId('clients-mail-approval-form').waitFor()
     assert.deepEqual(fixture.requests[0].selection, { kind: 'all' })
+    fixture.addAgentReply()
+    await page.getByText('Prepared answer after investigation.', { exact: true }).waitFor()
+    assert.equal(fixture.readThreads.size, 15, 'all original activity histories load without starving ordinary requests')
+    assert.deepEqual(fixture.threadStreams, [], 'fifteen email threads do not open fifteen persistent connections')
     await page.getByRole('button', { name: 'Earlier messages', exact: true }).scrollIntoViewIfNeeded()
     const retained = page.locator(`[data-email-message="${fixture.messages[2].id}"]`)
     const beforePrepend = await retained.evaluate((element) => element.getBoundingClientRect().top)

@@ -24,7 +24,9 @@ same immutable references and request key. No SMTP action occurs when posting.
 Words, ordered selection and retry identity persist together across reloads. A
 submitted instruction stays frozen after a lost response; **Retry instruction**
 recovers its receipt using the same payload and request key before allowing edits. The
-reader pages and streams all original source activity threads and shares the
+reader pages all original source activity threads and refreshes their durable
+messages every ten seconds while foregrounded, without opening a persistent
+connection per email thread. It shares the
 existing attachment viewer and source-specific retry permissions.
 
 The agent reads those references with `clients_read(messageId)`. Explicit email
