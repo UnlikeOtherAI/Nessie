@@ -6,14 +6,13 @@ import { LANGUAGES } from '../src/i18n/languages.js'
 
 await initializeLocalization()
 
-test('hosted pending and closed reviews use human mail language in every supported locale', async () => {
+test('hosted pending and expired reviews use human mail language in every supported locale', async () => {
   const previous = i18n.resolvedLanguage ?? i18n.language
   try {
     for (const { code } of LANGUAGES) {
       await i18n.changeLanguage(code)
       for (const [notice, key] of [
         [{ version: 1, key: 'approval_tool', partial: false, toolName: 'email_send' }, 'approvalEmail'],
-        [{ version: 1, key: 'email_review_closed', partial: false, outcome: 'rejected' }, 'emailCancelled'],
         [{ version: 1, key: 'email_review_closed', partial: false, outcome: 'expired' }, 'emailExpired'],
       ]) {
         const text = agentMessageDisplayText({ content: 'Legacy tool email_send text', role: 'assistant',

@@ -26,12 +26,10 @@ const Access = () => <div className="flex h-full flex-col">
 const Review = () => {
   const id = '55555555-5555-4555-8555-555555555555'
   const approval = useApprovalRequest(id)
-  const notice = approval.data?.status === 'rejected'
-    ? { version: 1, key: 'email_review_closed', partial: false, outcome: 'rejected' }
-    : { version: 1, key: 'approval_tool', partial: false, toolName: 'email_send' }
+  const notice = { version: 1, key: 'approval_tool', partial: false, toolName: 'email_send' }
   return <ToastProvider><div className="flex h-full flex-col">
   <ScreenHeader title="Email review" />
-  <PageBody>{approval.data?.status !== 'approved' ? <p data-testid="hosted-review-notice">
+  <PageBody>{!approval.data || approval.data.status === 'pending' ? <p data-testid="hosted-review-notice">
     {agentMessageDisplayText({ content: '', metadata: { approvalGate: { notice } } })}
   </p> : null}<ApprovalGate metadata={{ approvalGate: {
     action: 'tool.invoke', approvalId: id,

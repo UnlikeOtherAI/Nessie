@@ -1218,7 +1218,6 @@
     "cancelEmpty": "⚠️ Esta ejecución se canceló antes de producir una respuesta. Envía un nuevo mensaje para intentarlo de nuevo.",
     "approvalTool": "⚠️ Necesito aprobación antes de poder ejecutar {{toolName}}.",
     "approvalEmail": "El correo está listo para revisar. Elige Enviar o Cancelar.",
-    "emailCancelled": "El correo se canceló. No se envió ningún mensaje.",
     "emailExpired": "La revisión del correo caducó. No se envió ningún mensaje.",
     "approvalReview": "La revisión automática solicitó aprobación antes de ejecutar {{toolName}}: {{reason}}",
     "approvalTicket": "Necesito tu aprobación antes de publicar este comentario y sus capturas de pantalla.",
