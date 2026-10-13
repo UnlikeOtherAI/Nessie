@@ -439,8 +439,8 @@ test('consumer bills the launch team under the named system identities', async (
 
 test('personal consolidation omits deployment consumers before transcript loading', async () => {
   await executeRunMemoryConsolidationJob({
-    prisma: ({ run: { findFirst: async () => ({ personalInferenceSnapshot: { version: 1 } }) } }
-      as unknown as PrismaClient),
+    prisma: { run: { findFirst: async () => ({ personalInferenceSnapshot: { version: 1 } }) }
+    } as unknown as PrismaClient,
     captureConfig: { pool: { query: async () => { throw new Error('Private transcript must remain unread') } },
       decisionClient: { judge: async () => { throw new Error('Deployment judge must remain unused') } },
       modelClient: { embed: async () => { throw new Error('Deployment embeddings must remain unused') } } } as never,
