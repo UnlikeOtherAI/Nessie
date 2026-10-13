@@ -262,7 +262,6 @@ export const KanbanCard = ({
         {view === 'lines' || nested ? <KanbanLineContent task={task} work={work} /> : (
           <KanbanCardContent projectName={projectName} showProject={showProject} task={task} work={work} />
         )}
-      {groupReady ? <span className="text-xs text-[color:var(--accent)]">{t('ticketGrouping.ready')}</span> : null}
     </div>
   )
 }
