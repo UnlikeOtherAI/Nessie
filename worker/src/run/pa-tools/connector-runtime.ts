@@ -37,7 +37,7 @@ export const buildConnectorContext = async (
 }
 
 export const describeAuth = (authMethod: string, authHint: string | null): string => {
-  if (authMethod === 'none') return 'no credential needed'
+  if (authMethod === 'none') return authHint ?? 'no credential needed'
   const hint = authHint ? ` — ${authHint}` : ''
   if (authMethod === 'oauth2') {
     return `sign-in based (OAuth)${hint}`

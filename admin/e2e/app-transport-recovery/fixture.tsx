@@ -14,8 +14,9 @@ const calls: Array<{ path: string; body: unknown }> = []
 const saved = (): 'http' | 'sse' => sessionStorage.getItem(storageKey) === 'http' ? 'http' : 'sse'
 
 const app: AppDetailRecord = {
+  nessieApproved: false, madeByNessie: false, nessieApproval: null,
   agentsWithAccess: [], aliases: [], appSource: 'nessie', authMethod: 'oauth2',
-  canEditTransport: true, canLock: false, capabilities: { tools: [] }, categories: ['development'],
+  availableForNewConnections: true, canEditTransport: true, canLock: false, capabilities: { tools: [] }, categories: ['development'],
   connectionCount: 1, connections: [{
     canDisconnect: true, canReconnect: true, canRefreshCapabilities: true,
     displayName: 'Fixture owner', errorMessage: null, id: '22222222-2222-4222-8222-222222222222',

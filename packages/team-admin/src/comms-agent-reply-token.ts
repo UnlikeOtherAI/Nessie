@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto'
 
 import { z } from 'zod'
+import { CLIENTS_REPLY_TOKEN_MAX, ClientsEmailReplySourceSchema } from '@nessie/schemas'
 
 /*
  * What pins a Clients reply to what the agent read
@@ -18,6 +19,9 @@ const ReplyTokenSchema = z.object({
   m: z.string().uuid(),
   r: z.number().int().positive(),
   f: z.number().int().positive(),
+  /** Explicit reviewed email coverage; absent on unattended/latest-message receipts. */
+  e: z.array(z.string().uuid()).min(1).max(200).optional(),
+  x: z.array(ClientsEmailReplySourceSchema).min(1).max(200).optional(),
 }).strict()
 
 export type ClientsReplyToken = z.infer<typeof ReplyTokenSchema>
@@ -25,16 +29,39 @@ export type ClientsReplyToken = z.infer<typeof ReplyTokenSchema>
 const REPLY_TOKEN_PREFIX = 'clients-reply:v1:'
 
 export const encodeClientsReplyToken = (token: ClientsReplyToken): string => {
-  const { c, s, m, r, f } = ReplyTokenSchema.parse(token)
+  const { c, s, m, r, f, e, x } = ReplyTokenSchema.parse(token)
   // Keep public UUIDs separated: an opaque base64 blob is correctly masked by
   // the shared credential scanner before tool output enters model context.
-  return `${REPLY_TOKEN_PREFIX}${c}:${s}:${m}:${r}:${f}`
+  return e && x ? `clients-reply:v3:${c}:${s}:${m}:${r}:${f}:${e.length}:${e.join(':')}:`
+    + x.map((source) => `${source.c}:${source.s}:${source.r}:${source.f}`).join(':')
+    : e ? `clients-reply:v2:${c}:${s}:${m}:${r}:${f}:${e.join(':')}`
+    : `${REPLY_TOKEN_PREFIX}${c}:${s}:${m}:${r}:${f}`
 }
 
 /** The token's fields, or null for anything that is not a token this worker wrote. */
 export const decodeClientsReplyToken = (value: unknown): ClientsReplyToken | null => {
-  if (typeof value !== 'string' || value.length === 0 || value.length > 1_000) return null
+  if (typeof value !== 'string' || value.length === 0 || value.length > CLIENTS_REPLY_TOKEN_MAX) return null
   try {
+    if (value.startsWith('clients-reply:v3:')) {
+      const [c, s, m, r, f, length, ...parts] = value.slice('clients-reply:v3:'.length).split(':')
+      const count = Number(length)
+      if (!Number.isInteger(count) || count < 1 || count > 200 || (parts.length - count) % 4) return null
+      const e = parts.slice(0, count)
+      const x = []
+      for (let index = count; index < parts.length; index += 4) x.push({ c: parts[index], s: parts[index + 1],
+        r: Number(parts[index + 2]), f: Number(parts[index + 3]) })
+      const parsed = ReplyTokenSchema.safeParse({ c, s, m, r: Number(r), f: Number(f), e, x })
+      return parsed.success && e.includes(m ?? '') && new Set(e).size === e.length
+        && new Set(x.map((source) => `${source.c}:${source.s}`)).size === x.length
+        && x.some((source) => source.c === c && source.s === s && source.r === Number(r) && source.f === Number(f))
+        && encodeClientsReplyToken(parsed.data) === value ? parsed.data : null
+    }
+    if (value.startsWith('clients-reply:v2:')) {
+      const [c, s, m, r, f, ...e] = value.slice('clients-reply:v2:'.length).split(':')
+      const parsed = ReplyTokenSchema.safeParse({ c, s, m, r: Number(r), f: Number(f), e })
+      return parsed.success && e.includes(m ?? '') && new Set(e).size === e.length
+        && encodeClientsReplyToken(parsed.data) === value ? parsed.data : null
+    }
     if (value.startsWith(REPLY_TOKEN_PREFIX)) {
       const parts = value.slice(REPLY_TOKEN_PREFIX.length).split(':')
       if (parts.length !== 5) return null

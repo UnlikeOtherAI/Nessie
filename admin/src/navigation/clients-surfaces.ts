@@ -134,7 +134,7 @@ export const createClientsSurfaces = (commsRoot: string, adminRoot: string): Sur
   {
     depth: 3,
     identityOf: (match) => `comms-client:${match[1]}`,
-    intent: { state: ['view', 'state', 'endpoint', 'team', 'assignee', 'contact', 'search', 'review', 'link'] },
+    intent: { state: ['view', 'state', 'endpoint', 'team', 'assignee', 'contact', 'search', 'review', 'link', 'sender'] },
     keyScope: () => 'comms-client',
     parentOf: (match) => ({ label: 'Back to Conversation', pathname: `/comms/conversations/${match[1]}` }),
     pattern: /^\/comms\/conversations\/([^/]+)\/client$/,
@@ -187,7 +187,7 @@ export const createClientsSurfaces = (commsRoot: string, adminRoot: string): Sur
     // which live in its URL — and to the Inbox on a cold link.
     depth: 2,
     identityOf: (match) => `comms-conversation:${match[1]}`,
-    intent: { state: ['view', 'state', 'endpoint', 'team', 'assignee', 'contact', 'search', 'review', 'link'] },
+    intent: { state: ['view', 'state', 'endpoint', 'team', 'assignee', 'contact', 'search', 'review', 'link', 'sender'] },
     keyScope: () => 'comms-conversation',
     parent: 'origin',
     parentOf: () => ({ label: 'Back to Inbox', pathname: '/comms/inbox' }),

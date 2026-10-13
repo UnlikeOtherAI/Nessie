@@ -1133,6 +1133,7 @@ enum McpAppModerationState {
 enum McpAppSource {
   nessie
   mcp_registry
+  nessie_catalog
   custom
 }
 
@@ -6324,6 +6325,16 @@ model McpCatalogEntry {
   registryVersion   String?                  @map("registry_version")
   upstream          Json                     @default("{}")
   upstreamUpdatedAt DateTime?                @map("upstream_updated_at")
+  /// The public catalog is discovery/curation authority; this row is its operational projection.
+  ownedCatalogId             String?   @unique @map("owned_catalog_id")
+  ownedCatalogRevision       String?   @map("owned_catalog_revision")
+  ownedCatalogSequence       BigInt?   @map("owned_catalog_sequence")
+  ownedCatalogMaterialDigest String?   @map("owned_catalog_material_digest")
+  ownedCatalogLifecycle      String?   @map("owned_catalog_lifecycle")
+  nessieApproved             Boolean   @default(false) @map("nessie_approved")
+  madeByNessie               Boolean   @default(false) @map("made_by_nessie")
+  ownedCatalogEvidence       Json      @default("{}") @map("owned_catalog_evidence")
+  catalogFieldOwnership      Json      @default("{}") @map("catalog_field_ownership")
   /// Cached capability counts, so a card can say "42 capabilities" without a
   /// probe. Refreshed on install, reconnect, and registry sync.
   toolCount         Int?                     @map("tool_count")
@@ -6410,9 +6421,16 @@ model McpRegistrySyncRun {
   /// Per-record failures, capped, so one poison record is identifiable
   /// without trawling logs.
   failures       Json      @default("[]")
+  /// Only a complete owned-catalog application advances the freshness watermark.
+  outcome        String    @default("legacy")
+  feedRevision   String?   @map("feed_revision")
+  feedSequence   BigInt?   @map("feed_sequence")
+  feedDigest     String?   @map("feed_digest")
+  successfulAt   DateTime? @map("successful_at")
 
   @@index([startedAt])
   @@index([completedAt])
+  @@index([source, successfulAt])
   @@map("mcp_registry_sync_runs")
 }
 
@@ -12627,6 +12645,8 @@ model CommsMessage {
   replyClaimId       String?           @map("reply_claim_id") @db.Uuid
   /// Durable receipt attribution after the transient send claim is released.
   replySettlementId  String?           @map("reply_settlement_id") @db.Uuid
+  /// Server-owned exact email coverage and source fences for reviewed sends and recovery.
+  replyCoverage      Json?             @map("reply_coverage") @db.JsonB
   kind               CommsMessageKind
   body               String
   authorUserId       String?           @map("author_user_id") @db.Uuid
