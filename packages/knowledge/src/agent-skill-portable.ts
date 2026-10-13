@@ -26,7 +26,10 @@ export const importPortableAgentSkillPolicy = async (tx: Prisma.TransactionClien
   for (const skill of skills) {
     const release = skill.releases.find(row => row.id === skill.publishedReleaseId)
     if (!release) continue
-    try { await assertPlatformSkillReleaseReview(tx, skill.slug, release); eligible.push(skill) } catch { /* Unavailable. */ }
+    try {
+      await assertPlatformSkillReleaseReview(tx, skill.slug, release)
+      eligible.push(skill)
+    } catch { /* Unavailable. */ }
   }
   const unavailableSelections = portable.selections.filter(row => !eligible.some(skill => skill.slug === row.slug))
   await tx.agentSkillPolicy.upsert({ where: { agentId }, create: { agentId, mode: portable.mode,
