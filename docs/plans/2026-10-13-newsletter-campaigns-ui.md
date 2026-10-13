@@ -286,6 +286,20 @@ Open:
    because a signed token can; the reviewer's point stands that a reader
    who cannot unsubscribe marks spam, so the token should be long-lived.
 
+## Meeting the contact-lists branch
+
+Contact lists land through UnlikeOtherAI/Nessie#1315 (`CommsContactList`,
+`CommsContactListMember`, `GET /api/comms/contact-lists`, members through
+`GET /api/comms/contacts?listId=<id>`; rules in
+[comms contact lists](../standards/comms-contact-lists.md)). When this
+branch meets it: the mock `ContactList` rows become that endpoint's; the
+list page's header actions in `CommsContactsPage.tsx` (built while
+`openList` is set) take "Send a newsletter to this list", a link to
+`/comms/newsletter?new=1&list=<id>`; and
+`buildClientsMenuModel.tsx` conflicts on its inputs (their `lists`, Lists
+heading and Contacts `header.menu`; this branch's Newsletter group) as does
+`CommsSidebarNav.tsx`.
+
 ## What is still mocked
 
 `newsletter-store.ts` holds the data in memory and every page reads it:
