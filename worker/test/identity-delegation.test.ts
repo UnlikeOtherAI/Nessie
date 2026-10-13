@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 
 import { globalAgentHomeKey } from '@nessie/schemas'
-import { BUILTIN_TOOL_DEFINITIONS } from '@nessie/runtime'
+import { BUILTIN_TOOL_DEFINITIONS, parseEmailAccountToolArgs } from '@nessie/runtime'
 import {
   AGENT_DESIGNER_BLUEPRINT,
   AGENT_DESIGNER_SLUG,
@@ -408,6 +408,10 @@ test('incoming-mail settings and Clients helper tools are callable only on the D
   const resolved = resolveAgentTools(enabled, BUILTIN_TOOL_DEFINITIONS, AGENT_DESIGNER_BLUEPRINT.toolPolicy,
     null, 'shared', { identityToolIds: delegated, liveRequester: true })
   for (const tool of tools) {
+    if (tool === 'email_account_clients_access') for (const mode of ['on_request', 'draft', 'auto', null]) {
+      const input = { accountId: ORG, agentId: USER, mode }
+      assert.deepEqual(parseEmailAccountToolArgs(tool, input), input, 'the delegated tool exposes all explicit UI roles')
+    }
     assert.equal(AGENT_DESIGNER_BLUEPRINT.toolPolicy[tool], true)
     assert.ok(resolved.allowedIds.has(tool), `${tool} must be discoverable in the assembled toolset`)
     assert.deepEqual(authorize(tool, 'shared', delegated, true), { allowed: true }, tool)

@@ -106,17 +106,39 @@ stream claim and sender fence. A separately selected incoming-mail agent can
 keep **Helps when asked** access alongside the existing responder. PA and
 Agent Designer use `email_account_clients_access` with the shared mailbox ID
 to read enrollment, current roles, eligible agents and the canonical Clients
-doorway. With `agentId`, `allowed: true` grants only Helps when asked;
-`allowed: false` removes only that helper role. The existing endpoint writer
-rechecks the manager, live team entitlement, candidate and endpoint fence.
-The tool refuses every responder-role change and cannot enroll an account or
-activate sending. `email_account_actions_read` returns this tool and the Clients
+doorway. With `agentId`, explicit `mode: on_request`, `draft` or `auto` mirrors
+Helps when asked, Drafts for approval or Replies automatically; `mode: null`
+removes that named agent. Read output includes the selected agent's current role.
+There is one primary responder: requesting another returns the existing
+`RESPONDER_EXISTS` refusal and changes nobody. Changing a primary requires its
+exact agent ID and an explicit separate role decision; the tool never silently
+replaces another agent. Legacy `allowed: true` still grants only Helps when asked,
+and `allowed: false` removes only a helper, refusing any responder change; these
+arguments cannot be combined with `mode`. The same endpoint writer rechecks the
+manager, active same-team mailbox, live selected-team entitlement, eligible
+same-team shared agent and endpoint fence. UOA authority is fetched before locks
+and its request subject/epoch/team proof is revalidated under the existing lock;
+local-only installations re-read local membership. A live PA or Designer
+requester is required. The tool cannot enroll an account or activate sending.
+`email_account_actions_read` returns this tool and the Clients
 doorway for enrolled accounts. Give the incoming agent
 `clients_list`, `clients_read`, and `clients_reply`; mailbox access alone does
 not grant customer reply authority. It finds the customer conversation through
 Clients and uses the signed receipt from `clients_read`. Its generic incoming
 wake is not a customer reply wake, so `clients_reply` requires human approval;
 project-channel material also crosses the existing disclosure approval gate.
+For automatic customer replies through Clients, Inbox must resolve to No action
+in Incoming mail actions: choose Inbox No action, or Inbox Inherit with Whole
+mailbox No action. A selected incoming reader takes that arrival and suppresses
+the Clients wake, so giving that reader an automatic reply role alone is not an
+automatic customer-reply setup. Role read/set returns saved root, Inbox and
+effective Inbox action. A PA or Designer must inspect the routing and obtain the
+person's explicit choice through the existing incoming-action control; changing
+a role never rewrites routing, clears another folder or replaces another agent.
+Selecting `auto` does not lend customer-wake authority to ticket, generic mail or
+other project runs: automatic sending still requires the exact `clients.reply`
+customer wake and signed receipt for that conversation, with existing disclosure
+and reply-limit checks. Reply-role configuration changes no automatic-send policy.
 The regression follows this selected helper's actual incoming trigger, builtin
 read/reply dispatch, exact consumed approval and one SMTP send on replay while
 preserving the existing responder.

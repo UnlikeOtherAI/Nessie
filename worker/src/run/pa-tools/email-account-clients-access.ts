@@ -1,4 +1,5 @@
-import { isAdminRole } from '@nessie/schemas'
+import { prepareUoaEntitlementRead, resolveLiveEntitlementDecision } from '@nessie/runtime'
+import { CommsAgentModeSchema, isAdminRole, mailAutomationTeamSettings, resolveMailAutomationAction } from '@nessie/schemas'
 import {
   authorizeCommsEndpointReader, findAgentChannelRole, listCommsEndpointAgentCandidates,
   listCommsEndpointAgents, setCommsEndpointAgentAccess,
@@ -6,13 +7,15 @@ import {
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from '../tool-types.js'
 import { resolveLiveActingMember } from './access.js'
 
-/** Only the existing Helps when asked role; responder decisions stay on the canonical Clients surface. */
+/** One named-agent role control over the canonical Clients writer, preserving legacy helper semantics. */
 export const runEmailAccountClientsAccessTool = async (
   context: BuiltinToolRuntimeContext, args: Record<string, unknown>,
 ): Promise<ToolExecutionResult> => {
   const member = await resolveLiveActingMember(context)
   const accountId = String(args.accountId)
-  if (!isAdminRole(member.role)) throw new Error('Only an account manager can configure Clients helper access.')
+  const legacyHelper = args.allowed !== undefined
+  const changing = legacyHelper || args.mode !== undefined
+  if (!isAdminRole(member.role)) throw new Error('Only an account manager can configure Clients agent roles.')
   const mailbox = await context.prisma.mailboxConnection.findFirst({ where: {
     id: accountId, organizationId: member.organizationId, teamId: member.teamId, ownerUserId: null,
   }, select: { id: true } })
@@ -21,18 +24,23 @@ export const runEmailAccountClientsAccessTool = async (
     mailboxConnectionId: accountId, organizationId: member.organizationId, teamId: member.teamId, provider: 'email',
   }, select: { id: true, status: true } })
   if (!endpoint) {
-    if (args.allowed !== undefined) throw new Error('This mailbox is not enrolled in Clients. No helper access was changed.')
+    if (changing) throw new Error('This mailbox is not enrolled in Clients. No agent role was changed.')
     return { toolName: 'email_account_clients_access', inputSummary: `accountId=${accountId}`,
       outputPreview: JSON.stringify({ enrolled: false, accountId }) }
   }
-  if (await authorizeCommsEndpointReader(context.prisma, endpoint.id, member.userId) !== 'allowed') {
+  const principal = { organizationId: member.organizationId, userId: member.userId,
+    uoaIdentity: member.actorContext.actionContext.uoaIdentity }
+  const preparedUoaRead = await prepareUoaEntitlementRead(context.prisma, principal)
+  const authorize = (client: typeof context.prisma) => authorizeCommsEndpointReader(client, endpoint.id,
+    member.userId, (readPrisma) => resolveLiveEntitlementDecision(readPrisma, principal, { preparedUoaRead }))
+  if (await authorize(context.prisma) !== 'allowed') {
     throw new Error('That Clients channel is not available to manage in this team.')
   }
-  if (args.allowed !== undefined) {
+  if (changing) {
     const agentId = String(args.agentId)
     const current = await findAgentChannelRole(context.prisma, { endpointId: endpoint.id, agentId })
-    if (current && current.mode !== 'on_request') {
-      throw new Error('This agent is the responder. Review responder changes in Clients; helper access cannot change it.')
+    if (legacyHelper && current && current.mode !== 'on_request') {
+      throw new Error('This agent is a responder. Use explicit mode with its exact agentId to change its role.')
     }
     const candidates = await listCommsEndpointAgentCandidates(context.prisma, {
       organizationId: member.organizationId, endpointId: endpoint.id,
@@ -41,14 +49,14 @@ export const runEmailAccountClientsAccessTool = async (
     if (!current && !candidates.agents.some((agent) => agent.agentId === agentId)) {
       throw new Error('Choose an eligible shared agent from this Clients channel’s candidates.')
     }
+    const mode = legacyHelper ? args.allowed ? 'on_request' : null : CommsAgentModeSchema.nullable().parse(args.mode)
     await setCommsEndpointAgentAccess(context.prisma, { organizationId: member.organizationId,
-      endpointId: endpoint.id, agentId, actorUserId: member.userId, mode: args.allowed ? 'on_request' : null,
+      endpointId: endpoint.id, agentId, actorUserId: member.userId, mode,
       authorize: async (tx, locked) => {
         if (locked.teamId !== member.teamId) return false
         const role = await findAgentChannelRole(tx, { endpointId: endpoint.id, agentId })
-        return (!role || role.mode === 'on_request')
-          && await authorizeCommsEndpointReader(tx as unknown as typeof context.prisma,
-            endpoint.id, member.userId) === 'allowed'
+        return (!legacyHelper || !role || role.mode === 'on_request')
+          && await authorize(tx as unknown as typeof context.prisma) === 'allowed'
       },
     })
   }
@@ -57,9 +65,20 @@ export const runEmailAccountClientsAccessTool = async (
     listCommsEndpointAgentCandidates(context.prisma, { organizationId: member.organizationId, endpointId: endpoint.id,
       teamId: member.teamId, viewerUserId: member.userId }),
   ])
+  const currentMailbox = await context.prisma.mailboxConnection.findFirst({ where: {
+    id: accountId, organizationId: member.organizationId, teamId: member.teamId, ownerUserId: null,
+  }, select: { mailAutomationSettings: true } })
+  const routing = mailAutomationTeamSettings(currentMailbox?.mailAutomationSettings, member.teamId)
+  const incomingMailActions = { defaultAction: routing?.defaultAction ?? 'none',
+    inboxFolderAction: routing?.folderActions['INBOX'] ?? 'inherit',
+    inboxEffectiveAction: resolveMailAutomationAction(currentMailbox?.mailAutomationSettings, member.teamId, ['INBOX']),
+    settingsTool: 'email_account_actions_read', automaticRepliesUseClientsIncomingMail: true }
+  const selectedAgent = access.agents.find((agent) => agent.agentId === args.agentId)
   return { toolName: 'email_account_clients_access', inputSummary: `accountId=${accountId}`,
     outputPreview: JSON.stringify({ enrolled: true, accountId, endpointId: endpoint.id, status: endpoint.status,
       settingsUrl: `/comms/accounts/${endpoint.id}`, agents: access.agents, candidates: candidates.agents,
       requiredTools: ['clients_list', 'clients_read', 'clients_reply'], replyTool: 'clients_reply',
-      helperRepliesRequireHumanApproval: true }) }
+      helperRepliesRequireHumanApproval: true, automaticRepliesRequireCustomerWake: true, incomingMailActions,
+      allowedModes: ['on_request', 'draft', 'auto'],
+      ...(args.agentId ? { selectedAgent: selectedAgent ?? null } : {}) }) }
 }
