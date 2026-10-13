@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { ConnectedMailMessage, EmailMessageRecord } from '@nessie/schemas'
 import { emailTextParts } from './email-text-links'
+import { EmailHtmlFrame } from './EmailHtmlFrame'
 
 /**
  * One email's body.
@@ -37,6 +38,7 @@ export const EmailMessageBody = ({ message, preview = false }: {
     let text = body.text
     if (body.html) {
       const document = new DOMParser().parseFromString(body.html, 'text/html')
+      document.querySelectorAll('style').forEach((element) => element.remove())
       document.querySelectorAll('br, p, div, li, tr, h1, h2, h3, blockquote').forEach((element) => element.append('\n'))
       text = document.body.textContent ?? ''
     }
@@ -82,15 +84,7 @@ export const EmailMessageBody = ({ message, preview = false }: {
           </button>
         </div>
       )}
-      <div
-        className="email-body"
-        dir="auto"
-        // Sanitized at ingest by the parser-based allowlist in
-        // @nessie/agent-mail (sanitize-html/htmlparser2), with scripts,
-        // handlers and unsafe URL schemes removed; this renders the stored
-        // safe form.
-        dangerouslySetInnerHTML={{ __html: html }}
-      />
+      <EmailHtmlFrame html={html} imagesLoaded={imagesLoaded} title={message.subject || t('compose.conversation')} />
     </div>
   )
 }
