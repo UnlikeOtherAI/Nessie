@@ -64,8 +64,8 @@ const SendSchema = CommonSchema.extend({
   to: z.array(z.string()).min(1).max(50),
   uidValidity: z.number().int().min(1).max(0xffffffff).optional(),
 }).strict().superRefine((input, context) => {
-  if (input.inReplyToUid && input.folder && input.folder.toUpperCase() !== 'INBOX' && !input.uidValidity) {
-    context.addIssue({ code: 'custom', message: 'A folder-local reply UID needs its current UIDVALIDITY.' })
+  if (input.inReplyToUid && !input.uidValidity) {
+    context.addIssue({ code: 'custom', message: 'A reply UID needs its current UIDVALIDITY.' })
   }
 })
 
