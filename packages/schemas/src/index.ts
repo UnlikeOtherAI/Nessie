@@ -240,3 +240,5 @@ export * from './kelpie.js'
 export * from './system-tool-feedback.js'
 
 export * from './mail-automation-settings.js'
+
+export * from './mail-compose-card.js'
