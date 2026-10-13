@@ -348,6 +348,15 @@ full restoration, checks its bytes/date/deletion marker, and verifies a public
 channel in another selected team remains absent even under full company access.
 This new evaluation awaits execution.
 
+A last complete database measurement remains counted after a failed scan, with
+its original timestamp. New paid expansion waits once that measurement is due
+under the existing daily cadence; it returns temporary measurement pending,
+never a payment failure or company downgrade. Admission within the existing
+authoritative purchased headroom retains the locked byte-counter recheck.
+The runtime exports the same freshness guard for the background storage owner
+to apply before automatic expansion. Its focused boundary test preserves the
+previous complete reading and covers due/missing/future/version-invalid scans.
+
 The changed-source lint pass found eleven errors: line-length violations and
 two redundant hook dependencies. They are corrected before the next run.
 Receipt expiry still changes the effective policy consumed by both cached

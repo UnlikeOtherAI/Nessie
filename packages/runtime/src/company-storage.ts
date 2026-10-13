@@ -36,3 +36,10 @@ export const companyStorageMeasured = (
   && usage.databaseMeasuredAt.getTime() <= now
   && usage.databaseMeasureVersion === COMPANY_CONTENT_MEASURE_VERSION
 
+/** New paid allocation waits for the daily database scan when it is due.
+ * A failed scan never turns the last complete meter into zero or a billing downgrade. */
+export const companyStorageExpansionMeasured = (
+  usage: CompanyStorageUsage | null, now = Date.now(),
+): boolean => companyStorageMeasured(usage, now)
+  && usage.databaseMeasuredAt.getTime() > now - 24 * 60 * 60_000
+
