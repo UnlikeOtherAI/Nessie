@@ -8,6 +8,7 @@ import { ChatgptError, chatgptProtocolError, chatgptProviderFailure, isRecord } 
 import { CHATGPT_RESPONSES_URL, chatgptFetch, readChatgptJson, type ChatgptFetch } from './chatgpt-http.js'
 import { CHATGPT_TOOL_NAMESPACE, chatgptRequestBody, chatgptToolNames } from './chatgpt-request.js'
 import { chatgptSseData } from './chatgpt-sse.js'
+import { chatgptContinuation } from './chatgpt-continuation.js'
 
 const MAX_OUTPUT_BYTES = 512 * 1024
 const MAX_TOOL_BYTES = 16 * 1024
@@ -150,6 +151,7 @@ export const streamChatgptResponse = async function* (input: LocalInferenceStrea
       }
       const remaining = terminal.output.slice(output.length)
       yield { done: true, finishReason: terminal.calls.length ? 'tool-call' : 'stop',
+        responsesContinuation: chatgptContinuation((event.response as Record<string, unknown>).output, attempt, model),
         inputTokens: terminal.inputTokens, outputTokens: terminal.outputTokens,
         ...(remaining ? { text: remaining } : {}), ...(terminal.calls.length ? { toolCalls: terminal.calls } : {}) }
       return
