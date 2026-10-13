@@ -521,3 +521,5 @@ export * from './private-mailbox-transfer.js'
 export { authorizeMailEvents } from './mail-event-authority.js'
 export { authorizeCommsMailboxAgent, commsMailboxAgentAuthority } from './comms-mailbox-agent-authority.js'
 export { sendCommsMailboxReply, CommsMailboxReplyError, type CommsMailboxReplyInput } from './comms-mailbox-reply.js'
+
+export { markConnectedMailConversationRead } from './connected-mail-read-state.js'
