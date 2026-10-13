@@ -1,3 +1,4 @@
+import { LogHistoryScenario, logHistoryGet, logHistoryPage } from './log-histories'
 import { addPrivateHomeScenario } from './private-home'
 import { usePagedList } from '../../src/facades/pagination/usePagedList'
 import type { WorkflowRunRecord } from '../../src/lib/api-client'
@@ -86,7 +87,7 @@ try {
 } catch {
   // A draft left by a previous run would change what the dialog shows.
 }
-if (scenario === 'page' || scenario === 'agent' || scenario === 'pa') installTriggerPageSession(params.get('viewer') ?? 'owner')
+if (scenario === 'page' || scenario === 'agent' || scenario === 'pa' || scenario.startsWith('log-')) installTriggerPageSession(params.get('viewer') ?? 'owner')
 
 const agents = [
   {
@@ -263,6 +264,10 @@ const PICKUP_REFUSAL = 'column "Review" is already a start-work column of the en
 const get = async (path: string) => {
   const url = new URL(path, location.origin)
   const route = url.pathname
+  if (scenario.startsWith('log-')) {
+    const log = logHistoryGet(url)
+    if (log !== undefined) return log
+  }
   const access = machineAccessGet(url)
   if (access !== undefined) return access
   const documents = documentGet(url, fixture, AGENT_ID)
@@ -304,7 +309,17 @@ const put = async (path: string, body: unknown) => {
 const client = {
   delete: async () => ({ ok: true }),
   get,
-  getPage: async (path: string) => ({ data: await get(path), meta: { hasMore: false } }),
+  getPage: async (path: string) => {
+    fixture.reads.push(path)
+    if (scenario.startsWith('log-') || params.get('history') === 'long') {
+      const rows = Array.from({ length: 63 }, (_, index) => ({ ...history[index % history.length]!,
+        id: `delivery-${index}`, errorMessage: `Delivery ${index + 1}` }))
+      const log = logHistoryPage(new URL(path, location.origin), rows)
+      if (log !== undefined) return log
+    }
+    const data = await get(path)
+    return { data, meta: { hasMore: false, total: Array.isArray(data) ? data.length : undefined } }
+  },
   patch: async () => ({ ok: true }),
   post: async (path: string, body: { type: AgentTriggerRecord['type'] } & Record<string, unknown>) => {
     if (path === `/api/projects/${PROJECT}/boards/${BOARD}/project-manager`) {
@@ -382,6 +397,8 @@ const WorkflowScenario = () => {
 
 const Scenario = () => {
   const [open, setOpen] = useState(true)
+  if (scenario === 'log-memory' || scenario === 'log-dashboard') return <LogHistoryScenario
+    kind={scenario === 'log-memory' ? 'memory' : 'dashboard'} />
   if (scenario === 'board') return <BoardScenario />
   if (scenario === 'project-manager') return <div className="p-6">
     <BoardProjectManager projectId={PROJECT} boardId={BOARD} />
