@@ -6,6 +6,7 @@ import type { SmsActor, SmsDomainDeps } from './sms-domain.js'
 import { smsRegulations } from './sms-provider-regulatory.js'
 import { smsApplicationFields, smsRegulatoryRequirements, smsValidateApplicationEvidence } from './sms-regulatory-requirements.js'
 import { smsApplicant } from './sms-applicant-fields.js'
+import { stableStringify } from '@nessie/db'
 
 const Create = z.object({ country: SmsCountryCode, businessId: z.string().uuid().nullable(),
   business: z.record(z.string()).optional(), newBusiness: z.literal(true).optional() }).strict()
@@ -97,6 +98,11 @@ export const saveSmsApplicationDraft = async (
     if (docs.length !== new Set(input.documentIds).size) throw new SmsDomainError('DOCUMENT_UNAVAILABLE')
     const updated = await tx.smsApplication.update({ where: { id: application.id }, data: {
       fields: input.fields, documentIds: [...new Set(input.documentIds)], revision: { increment: 1 },
+      // An evaluation describes its submitted evidence, never a newer draft. A no-op/contact save keeps it.
+      ...(stableStringify(application.fields) !== stableStringify(input.fields)
+        || stableStringify([...application.documentIds].sort())
+          !== stableStringify([...new Set(input.documentIds)].sort())
+        ? { issues: [] } : {}),
       ...(input.contactEmail !== undefined ? { contactEmail: input.contactEmail } : {}),
     } })
     // Business facts accumulate across its countries' applications, which is what later applications prefill from.
