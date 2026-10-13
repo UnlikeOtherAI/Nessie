@@ -107,6 +107,7 @@ test('every rule that re-scopes chrome tokens also reaches the native palette el
     .find((selectors) => selectors.includes('.admin-frame > .admin-topbar'))
   assert.ok(nessieChrome, 'the shared navigation chrome rule was not found')
   assert.match(nessieChrome, /\[data-theme="nessie"\]/)
+  assert.match(nessieChrome, /\[data-theme="nebula"\]/)
   assert.match(nessieChrome, /\[data-theme\^="custom:"\]/)
   assert.match(nessieChrome, /\.admin-frame > \.native-chrome-palette/)
   assert.match(nessieChrome, /\.phone-contextual-root/)

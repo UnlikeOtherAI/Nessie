@@ -52,7 +52,7 @@ test('choosing the organisation theme is a choice like any other', () => {
 test('System stays the OS pair, and never substitutes the brand palette', () => {
   assert.deepEqual(
     resolve({ organizationHasTheme: true, serverChoice: 'system', systemDark: true }),
-    { applied: 'nebula', choice: 'system' },
+    { applied: 'midnight', choice: 'system' },
   )
   assert.deepEqual(
     resolve({ organizationHasTheme: true, serverChoice: 'system', systemDark: false }),
