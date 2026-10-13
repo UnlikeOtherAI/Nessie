@@ -110,6 +110,7 @@ export const createCommercialClient = (deps: CommercialClientDeps = {}) => {
       || payload.organisation_id !== organizationId
       || (subject ? payload.viewer === 'background' || payload.subject?.team_id !== subject.teamId
         || payload.subject?.user_id !== subject.userId : payload.viewer !== 'background' || payload.subject !== null)
+      || (!subject && payload.seats.admitted)
       || Date.parse(payload.observed_at) > now() + 1000 || Date.parse(payload.valid_until) <= now()
       || Date.parse(payload.valid_until) - Date.parse(payload.observed_at) > 60_000
       || payload.full_access !== (payload.history_window_days === null)

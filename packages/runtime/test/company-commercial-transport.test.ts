@@ -42,6 +42,7 @@ test('ack and observation accept exact durable producer response shapes only', a
 
 test('trial and grace receipts never pass a known future commercial boundary', async () => {
   const background = { ...productEntitlementMemberV1Fixture, organisation_id: org,
+    seats: { ...productEntitlementMemberV1Fixture.seats, admitted: false },
     viewer: 'background', subject: null, standing: 'trial', platform_fees_waived: true,
     third_party_costs_payable: true, dunning: null,
     observed_at: new Date(now).toISOString(), valid_until: new Date(now + 60_000).toISOString(),
@@ -59,6 +60,7 @@ test('trial and grace receipts never pass a known future commercial boundary', a
 
 test('organization invalidation fences a late pending read without clearing other completed companies', async () => {
   const background = (organizationId: string, full = false) => ({ ...productEntitlementMemberV1Fixture,
+    seats: { ...productEntitlementMemberV1Fixture.seats, admitted: false },
     organisation_id: organizationId, viewer: 'background', subject: null,
     standing: full ? 'subscribed' : 'free', platform_fees_waived: false, third_party_costs_payable: true,
     dunning: null, access: full ? 'full' : 'limited', full_access: full, history_window_days: full ? null : 14,

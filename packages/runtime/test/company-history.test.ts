@@ -17,6 +17,7 @@ const prisma = (externalOrgId: string | null = 'synthetic-company') => ({
 }) as unknown as Pick<PrismaClient, 'organization'>
 const background = (full = false) => ({
   ...productEntitlementMemberV1Fixture, viewer: 'background', subject: null,
+  seats: { ...productEntitlementMemberV1Fixture.seats, admitted: false },
   access: full ? 'full' : 'limited', full_access: full, history_window_days: full ? null : 14,
   standing: full ? 'private_at_cost' : 'free', platform_fees_waived: full, third_party_costs_payable: true,
   dunning: null,
