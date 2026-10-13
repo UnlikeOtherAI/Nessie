@@ -1,3 +1,4 @@
+import { authorizeEmailSourceReceipt } from './email-source-receipt.js'
 import { hashJsonValue } from '@deep/agent'
 import { channelInTeamWhere } from '@nessie/db'
 import { resolveRoomSharedMessages, viewerSatisfiesBasis, partitionByDisclosure } from '@nessie/runtime'
@@ -65,6 +66,10 @@ export const authorizeContextSources = async (
       throw new Error('A retained context source was revoked or cannot be traced')
     }
     for (const source of receipt.versions ?? []) {
+      if (source.kind === 'email_message') {
+        await authorizeEmailSourceReceipt(deps.prisma, payload, context, source)
+        continue
+      }
       if (source.kind === 'platform_skill_version') {
         await authorizePublishedPlatformSkillVersion(deps.prisma, source)
         const version = await deps.prisma.platformSkillVersion.findUnique({ where: { id: source.id },

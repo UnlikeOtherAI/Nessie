@@ -5,7 +5,9 @@ import {
   InboundObjectTooLargeError,
   parseInboundEmail,
   resolveInboundThreading,
-  shouldWakeAgent,
+  authenticatedSender,
+  inboundSpamReason,
+  normalizeSender,
   type AgentMailConfig,
   type AgentMailTransport,
   type ParsedEmail,
@@ -14,11 +16,8 @@ import {
 import type { FileService, PgRealtimeTransport } from '@nessie/runtime'
 import { recordConnectorUsage } from '@nessie/runtime'
 import { resolveMailboxByAddress } from '@nessie/team-admin'
-import { parseAgentId, parseRunId, parseTaskId, parseThreadId } from '@nessie/schemas'
 
-import { enqueueRunExecution } from '../../queue.js'
-import { claimThreadRunOrPend } from '../../run/thread-serialization.js'
-import { buildEmailScopes, buildInboundEmailActorContext } from './actor.js'
+import { buildEmailScopes } from './actor.js'
 import {
   inboundClaimKey,
   storeInboundAttachments,
@@ -39,8 +38,8 @@ import {
  *     is a conditional insert on the receipt id, and the wake happens in the
  *     same transaction — persist-and-wake is one decision, so a retry can
  *     never produce a second run for one message.
- *  3. **Waking the agent is structural.** Bulk, delivery reports, and mail
- *     whose SES verdicts failed are stored and readable but spend nothing.
+ *  3. Spam is placed before provider work; admitted mail queues durable indexing
+ *     and Jev evaluation, never a direct main-agent wake.
  */
 
 export type InboundEmailDeps = {
@@ -132,10 +131,14 @@ const deliverToMailbox = async (
   parsed: ParsedEmail,
   mailbox: ResolvedMailbox,
 ): Promise<InboundOutcome> => {
-  const wake = shouldWakeAgent({
-    classification: parsed.classification,
-    verdicts: receipt.verdicts,
-  })
+  const sender = normalizeSender(parsed.fromAddress ?? 'unknown@invalid')
+  const trusted = authenticatedSender(receipt.verdicts) && Boolean(
+    await deps.prisma.emailTrustedSender.findUnique({
+      where: { mailboxId_address: { mailboxId: mailbox.id, address: sender } },
+    }),
+  )
+  const spamReason = inboundSpamReason(receipt.verdicts, trusted)
+  const spamAt = spamReason ? new Date() : null
 
   const occurredAt = resolveOccurredAt(parsed.date, receipt.receivedAt)
   const conversationId = await resolveConversation(deps.prisma, mailbox, parsed, receipt)
@@ -155,8 +158,12 @@ const deliverToMailbox = async (
           classification: parsed.classification,
           conversationId: conversation.id,
           direction: 'inbound',
+          folder: spamReason ? 'spam' : 'inbox',
+          spamReason,
+          spamPlacedAt: spamAt,
+          spamExpiresAt: spamAt ? new Date(spamAt.getTime() + 7 * 24 * 60 * 60 * 1000) : null,
           envelopeRecipients: receipt.envelopeRecipients,
-          fromAddress: parsed.fromAddress ?? 'unknown@invalid',
+          fromAddress: sender,
           fromName: parsed.fromName,
           htmlBody: parsed.htmlBody,
           inReplyTo: parsed.inReplyTo,
@@ -184,9 +191,16 @@ const deliverToMailbox = async (
         where: { id: conversation.id },
       })
 
-      const runId = wake
-        ? await postReferenceAndWake(tx, deps, mailbox, conversation, parsed)
-        : null
+      if (!spamReason) {
+        await tx.emailMessageProcessing.create({
+          data: {
+            messageId: emailMessage.id,
+            admissionState: parsed.classification === 'normal' && mailbox.enabled && mailbox.canSend
+              ? 'pending' : 'skipped',
+          },
+        })
+      }
+      const runId = null
 
       return { emailMessageId: emailMessage.id, runId, threadId: conversation.threadId }
     })
@@ -215,7 +229,7 @@ const deliverToMailbox = async (
     event: {
       calls: 1,
       connectorType: 'email',
-      metadata: { classification: parsed.classification, woke: wake },
+      metadata: { classification: parsed.classification, woke: false },
       operation: 'receive',
       success: true,
       target: mailbox.address,
@@ -224,7 +238,7 @@ const deliverToMailbox = async (
     },
   })
 
-  if (created.runId) {
+  if (!spamReason) {
     await deps.realtimeTransport.publishWs(
       buildEmailScopes({
         agentId: mailbox.agentId,
@@ -245,7 +259,7 @@ const deliverToMailbox = async (
     )
   }
 
-  return { emailMessageId: created.emailMessageId, status: 'delivered', woke: wake }
+  return { emailMessageId: created.emailMessageId, status: 'delivered', woke: false }
 }
 
 /**
@@ -321,108 +335,6 @@ const upsertConversation = async (
     },
     select: { id: true, threadId: true },
   })
-}
-
-/**
- * The compact, server-authored reference message plus the run claim.
- *
- * The reference message is what makes the correspondence visible in chat and
- * gives the run something to answer; the email itself is loaded into the run's
- * context from the store, never from this message.
- */
-const postReferenceAndWake = async (
-  tx: Prisma.TransactionClient,
-  deps: InboundEmailDeps,
-  mailbox: ResolvedMailbox,
-  conversation: { id: string; threadId: string },
-  parsed: ParsedEmail,
-): Promise<string | null> => {
-  const sender = parsed.fromName
-    ? `${parsed.fromName} <${parsed.fromAddress ?? 'unknown'}>`
-    : parsed.fromAddress ?? 'unknown sender'
-  const content = `📧 New email from ${sender}\nSubject: ${parsed.subject}`
-
-  const promptMessage = await tx.message.create({
-    data: {
-      content,
-      metadata: {
-        emailInbound: {
-          conversationId: conversation.id,
-          mailboxId: mailbox.id,
-        },
-      } as Prisma.InputJsonValue,
-      role: 'user',
-      threadId: conversation.threadId,
-    },
-    select: { id: true },
-  })
-
-  const baseActorContext = buildInboundEmailActorContext({
-    agentId: mailbox.agentId,
-    channelId: mailbox.channelId,
-    organizationId: mailbox.organizationId,
-    threadId: conversation.threadId,
-  })
-
-  // The same per-(agent, thread) claim chat replies and trigger fires use: a
-  // second email arriving mid-run pends for the batched follow-up instead of
-  // starting a concurrent run in the same conversation.
-  const claim = await claimThreadRunOrPend(tx, {
-    agentId: mailbox.agentId,
-    pending: {
-      actorContext: baseActorContext,
-      channelId: mailbox.channelId,
-      // Never a live human turn: nobody is watching, so the run's unattended
-      // floors apply and it may not open new outbound correspondence.
-      interactive: false,
-      messageId: promptMessage.id,
-    },
-    threadId: conversation.threadId,
-  })
-  if (claim !== 'claimed') return null
-
-  const run = await tx.run.create({
-    data: {
-      agentId: mailbox.agentId,
-      status: 'pending',
-      threadId: conversation.threadId,
-      triggerMessageId: promptMessage.id,
-    },
-    select: { id: true },
-  })
-  const task = await tx.task.create({
-    data: {
-      agentId: mailbox.agentId,
-      organizationId: mailbox.organizationId,
-      purpose: `Email: ${parsed.subject}`.slice(0, 200),
-      runId: run.id,
-      status: 'inbox',
-    },
-    select: { id: true },
-  })
-
-  await enqueueRunExecution(
-    tx,
-    {
-      actorContext: buildInboundEmailActorContext({
-        agentId: mailbox.agentId,
-        channelId: mailbox.channelId,
-        organizationId: mailbox.organizationId,
-        taskId: task.id,
-        threadId: conversation.threadId,
-      }),
-      agentId: parseAgentId(mailbox.agentId),
-      interactive: false,
-      messageId: promptMessage.id,
-      promptOverride: content,
-      runId: parseRunId(run.id),
-      taskId: parseTaskId(task.id),
-      threadId: parseThreadId(conversation.threadId),
-    },
-    `agent-email:${conversation.id}:${promptMessage.id}`,
-  )
-  void deps
-  return run.id
 }
 
 export { InboundObjectTooLargeError }

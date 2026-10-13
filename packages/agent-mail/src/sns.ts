@@ -16,10 +16,9 @@ import { createVerify } from 'node:crypto'
  *     AWS customer can obtain a genuinely Amazon-signed message from their own
  *     topic, so signature validity alone proves nothing about who sent it.
  *
- * `SubscriptionConfirmation` is deliberately **not** handled here. The API
- * subscribes itself to the configured topic at startup, so a confirmation
- * arriving at the public route is either unnecessary or someone else's topic
- * probing for a live endpoint; the route rejects it outright.
+ * Subscription confirmations pass the same checks as notifications, including
+ * the configured topic and the signed token. The caller confirms through the
+ * AWS SDK; it must never fetch the envelope's SubscribeURL.
  */
 
 export type SnsMessageType = 'Notification' | 'SubscriptionConfirmation' | 'UnsubscribeConfirmation'
@@ -95,6 +94,7 @@ export const isAllowedSigningCertUrl = (raw: string | undefined): boolean => {
   }
   if (url.protocol !== 'https:') return false
   if (!CERT_HOST.test(url.hostname)) return false
+  if (url.username || url.password || url.port || url.search || url.hash) return false
   return url.pathname.endsWith('.pem')
 }
 
@@ -110,7 +110,8 @@ const buildCanonicalString = (envelope: SnsEnvelope): string | null => {
       if (field === 'Subject') continue
       return null
     }
-    parts.push(field, String(value))
+    if (typeof value !== 'string' || !value) return null
+    parts.push(field, value)
   }
   return `${parts.join('\n')}\n`
 }
@@ -146,9 +147,7 @@ export const verifySnsMessage = async (input: {
   const envelope = parseSnsEnvelope(input.rawBody)
   if (!envelope) return { ok: false, reason: 'malformed' }
 
-  // The API self-subscribes; a confirmation on the public route is never ours
-  // to act on, and acting on one is a live-endpoint oracle for any stranger.
-  if (envelope.Type !== 'Notification') {
+  if (envelope.Type !== 'Notification' && envelope.Type !== 'SubscriptionConfirmation') {
     return { ok: false, reason: 'unsupported_type' }
   }
   if (envelope.SignatureVersion !== '1' && envelope.SignatureVersion !== '2') {

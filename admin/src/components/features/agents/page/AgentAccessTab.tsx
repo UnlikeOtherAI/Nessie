@@ -1,7 +1,6 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
-import { useIsOrganizationAdmin } from '../../../../facades/auth/hooks'
 import { useAccessCheckCapability } from '../../../../facades/accounts/hooks'
 import {
   CRM_SETTINGS_PATH,
@@ -117,9 +116,6 @@ type AgentAccessTabProps = {
  */
 export const AgentAccessTab = ({ agent, builtIn, canEdit }: AgentAccessTabProps) => {
   const { t } = useTranslation('agentPage')
-  // Claiming, changing and deleting an agent's address are the organisation
-  // owner's (the mailbox routes' `requireOrgAdmin`), whoever else may edit it.
-  const isOrganizationAdmin = useIsOrganizationAdmin()
   const diagnosticCapability = useAccessCheckCapability()
   const canCheckAccess = diagnosticCapability.data?.allowed === true && !diagnosticCapability.isError
   const [checkOpen, setCheckOpen] = useState(false)
@@ -163,11 +159,9 @@ export const AgentAccessTab = ({ agent, builtIn, canEdit }: AgentAccessTabProps)
         </Section>
       )}
 
-      {builtIn ? null : (
-        <Section title={t('access.emailAddress')}>
-          <AgentEmailSection agentId={agent.id} canManage={isOrganizationAdmin} />
-        </Section>
-      )}
+      <Section title={t('access.emailAddress')}>
+        <AgentEmailSection agentId={agent.id} key={agent.id} />
+      </Section>
 
       {!hasCapabilityGrants ? null : (
         <Section title={t('access.computersAppsResearch')}>
