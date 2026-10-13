@@ -8,6 +8,9 @@
   // and would otherwise select nothing.
   "globalDependencies": ["tsconfig.base.json", "eslint.config.js"],
   "tasks": {
+    "test:personal-inference": {
+      "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ", "NESSIE_TEST_NATIVE_SECURITY_HELPER"]
+    },
     "test:auth-refresh": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
     "@nessie/runtime#test:queue-notify": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
     "test:mail-product": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },

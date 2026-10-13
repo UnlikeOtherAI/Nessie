@@ -1,8 +1,9 @@
-import type { LocalInferenceAttemptRequest } from '@nessie/schemas'
+import type { ExecutorInferenceSource, LocalInferenceAttemptRequest } from '@nessie/schemas'
 import type { OllamaChatEvent } from './ollama-chat.js'
 
 /** Provider-independent observation consumed by the one signed host loop. */
 export type ObservedInferenceModel = {
+  inferenceSource?: ExecutorInferenceSource
   capabilities: string[]
   identitySource?: 'owner_configuration'
   manifestDigest: string
