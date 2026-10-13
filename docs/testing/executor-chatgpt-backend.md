@@ -44,6 +44,11 @@ before transcript persistence; encrypted state is never rewritten or rendered.
 Other Responses consumers explicitly refuse this source-owned state.
 This follows the official [function-calling reasoning requirement](https://developers.openai.com/api/docs/guides/function-calling)
 and [encrypted reasoning item guidance](https://developers.openai.com/cookbook/examples/responses_api/reasoning_items).
+Assistant `phase` (`commentary` / `final_answer`, including null) is retained.
+One object-only argument decoder supplies the same correctable sentinel for
+malformed JSON and valid non-object JSON. Opaque replay preserves the original
+raw provider arguments, never that sentinel. Fixtures cover both successive
+requests and the worker's existing corrective tool gate.
 
 Explicit supported reasoning effort is retained even when visible thinking is
 disabled. Ambiguous HTTP 5xx/timeouts or invalid error envelopes retain unknown
