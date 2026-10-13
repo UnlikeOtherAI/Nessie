@@ -22,3 +22,21 @@ for (const kind of ['agent', 'agent_credential'] as const) {
     } finally { await app.close() }
   })
 }
+
+test('the Mail account Gmail Send route also refuses agent-credential authority', async () => {
+  const { registerConnectedMailRoutes } = await import('../src/routes/connected-mail.js')
+  const app = Fastify()
+  registerConnectedMailRoutes(app, {
+    prisma: {}, requireActorContext: () => ({ actor: { actorType: 'user', actorId: 'owner' },
+      tenant: { organizationId: 'org', teamId: 'team' }, actionContext: { agentCredentialId: 'credential' } }),
+    requireUserActor: () => true, config: { mode: 'hosted' },
+    allowedCorsOrigins: ['https://app.example.test'], parseHeaderValue: (value: string) => value,
+    isJsonContentType: () => true,
+  } as never)
+  try {
+    const response = await app.inject({ method: 'POST', headers: { origin: 'https://app.example.test' },
+      url: '/api/mail/accounts/gmail/22222222-2222-4222-8222-222222222222/send',
+      payload: { draftId: '33333333-3333-4333-8333-333333333333', expectedFingerprint: 'fingerprint' } })
+    assert.equal(response.statusCode, 403, response.body)
+  } finally { await app.close() }
+})
