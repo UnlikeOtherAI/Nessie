@@ -1,6 +1,8 @@
 import type { PrismaClient, RunReplyPlacement } from '@prisma/client'
 import { canReadDashboardConversation } from '@nessie/dashboard'
-import { agentWorkingInTeamWhere, channelInTeamWhere, NO_SELECTED_TEAM_ID, resolveChannelOwningTeamId } from '@nessie/db'
+import {
+  agentWorkingInTeamWhere, channelInTeamWhere, NO_SELECTED_TEAM_ID, resolveChannelOwningTeamId,
+} from '@nessie/db'
 import type { RunStatus } from '@nessie/schemas'
 import { buildAgentVisibilityWhere } from '@nessie/team-admin'
 
