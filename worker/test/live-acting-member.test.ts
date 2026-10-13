@@ -24,8 +24,8 @@ const fixture = (local = false, deactivated = false): Context => ({
   prisma: {
     organization: { findUnique: async () => ({ externalOrgId: local ? null : 'uoa-org' }) },
     productAccountLink: { findUnique: async () => ({ status: 'linked', uoaSub: 'subject', uoaTokenVersion: 4 }) },
-    team: { findMany: async ({ where }: { where: { externalTeamId: { in: string[] } } }) =>
-      where.externalTeamId.in.includes('uoa-team') ? [{ id: teamId }] : [] },
+    team: { findMany: async ({ where }: { where: { OR: { externalTeamId?: { in: string[] } }[] } }) =>
+      where.OR.some((arm) => arm.externalTeamId?.in.includes('uoa-team')) ? [{ id: teamId }] : [] },
     organizationMember: {
       findFirst: async () => {
         assert.equal(local, true, 'bound authority never reads the local membership mirror')
