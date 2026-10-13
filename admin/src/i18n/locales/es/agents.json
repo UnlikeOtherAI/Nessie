@@ -480,7 +480,7 @@
     "hasEmail": "Este agente tiene correo electrónico",
     "canSend": "Puede enviar correos",
     "proposedAddress": "Dirección propuesta: {{address}}",
-    "canSendHelp": "Sigue las instrucciones de este agente. Jev decide si un correo entrante merece una respuesta antes de que se ejecute el agente. Este permiso por sí solo no envía correos.",
+    "canSendHelp": "El agente prepara respuestas útiles según sus instrucciones. Revisas cada correo y eliges Enviar o Cancelar. Este permiso nunca envía correos automáticamente.",
     "disabledHelp": "El correo está desactivado. Se detienen la recepción y el envío; se conservan la dirección y el historial.",
     "readOnly": "Puedes leer este buzón. Su responsable puede cambiar los permisos de correo.",
     "chooseLabel": "Elige un nombre para la dirección",

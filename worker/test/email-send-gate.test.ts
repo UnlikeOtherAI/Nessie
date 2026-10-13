@@ -28,7 +28,7 @@ test('the default policy parks every send for a human', async () => {
   assert.equal(decision.reason, 'policy_approval')
 })
 
-test('under auto_reply a reply that read only the conversation it answers sends without asking', async () => {
+test('a legacy auto_reply mailbox still parks an admitted reply for a human', async () => {
   const prisma = makePrisma({ sendPolicy: 'auto_reply' })
   const context = makeContext()
   // Exactly what an email run legitimately consumes: its own correspondence,
@@ -41,11 +41,9 @@ test('under auto_reply a reply that read only the conversation it answers sends 
     args: { text: 'on it' },
     interactive: false,
   })
-  assert.equal(
-    decision.required,
-    false,
-    'the answered conversation is implied here — otherwise every reply would deadlock behind approval',
-  )
+  assert.equal(decision.required, true)
+  assert.equal(decision.reason, 'policy_approval')
+  assert.deepEqual(decision.externalSources, [])
 })
 
 test('an unattended run may never open a new conversation unasked', async () => {
@@ -58,7 +56,7 @@ test('an unattended run may never open a new conversation unasked', async () => 
   assert.equal(decision.reason, 'unattended_new_conversation')
 })
 
-test('an interactive person can start a new conversation under auto_reply', async () => {
+test('an interactive request under auto_reply still needs its exact send approved', async () => {
   // Asked from an ordinary room: no conversation is being answered, and the
   // run has read no mail.
   const context = makeContext({ emailConversationId: null, emailMailboxId: null })
@@ -67,7 +65,8 @@ test('an interactive person can start a new conversation under auto_reply', asyn
     context,
     { args: { subject: 'Hello', text: 'hi', to: ['petra@example.com'] }, interactive: true },
   )
-  assert.equal(decision.required, false)
+  assert.equal(decision.required, true)
+  assert.equal(decision.reason, 'policy_approval')
 })
 
 test('a privileged source read beyond the conversation forces approval even under auto', async () => {
@@ -100,7 +99,9 @@ test('its own room and its own documents are never an external disclosure', asyn
     args: { text: 'ok' },
     interactive: false,
   })
-  assert.equal(decision.required, false)
+  assert.equal(decision.required, true)
+  assert.equal(decision.reason, 'policy_approval')
+  assert.deepEqual(decision.externalSources, [])
 })
 
 // The mailbox's room sits in the agent's own team and project, so all three
@@ -159,9 +160,9 @@ test('an unattended reply built from an organisation connector still asks', asyn
   assert.deepEqual(decision.externalSources, [{ scopeId: ORG, scopeType: 'organization' }])
 })
 
-test('the mailbox’s own public room never asks', async () => {
+test('the mailbox’s own room adds no disclosure but the send still asks', async () => {
   // The backing room is stored public. Reading its own history — the run
-  // reports and earlier approvals — must not park every reply.
+  // reports and earlier approvals — adds no external disclosure.
   const context = makeContext()
   context.consumedSources.add(emailConversationScope(CONVERSATION))
   recordMessageChannelRead({ channel: room, consumedSources: context.consumedSources }, [
@@ -171,7 +172,9 @@ test('the mailbox’s own public room never asks', async () => {
     args: { text: 'on it' },
     interactive: false,
   })
-  assert.equal(decision.required, false)
+  assert.equal(decision.required, true)
+  assert.equal(decision.reason, 'policy_approval')
+  assert.deepEqual(decision.externalSources, [])
 })
 
 test('another agent in the room is not the mailbox’s own agent', async () => {
@@ -216,7 +219,7 @@ test('the hook ignores every tool but email_send', async () => {
   assert.equal(owned?.escalate, true)
 })
 
-test('a send that needs no approval is owned but not escalated', async () => {
+test('a legacy auto_reply send cannot bypass the approval hook', async () => {
   const context = makeContext()
   context.consumedSources.add(emailConversationScope(CONVERSATION))
   const hook = buildEmailSendApprovalHook(
@@ -225,11 +228,8 @@ test('a send that needs no approval is owned but not escalated', async () => {
     false,
   )
   const decision = await hook({ args: { text: 'on it' }, toolName: 'email_send' })
-  assert.deepEqual(
-    decision,
-    { escalate: false },
-    'owning the decision is what keeps email_send off the send-as-you consent path',
-  )
+  assert.equal(decision?.escalate, true)
+  assert.equal(decision?.requiredApproverUserId, OWNER)
 })
 
 test('the approval pins the agent’s live steward and records why it asked', async () => {
@@ -263,7 +263,7 @@ test('the approval context carries no addresses — only the conversation and sc
 })
 
 test('a reply woken by one correspondent cannot carry another conversation out unasked', async () => {
-  // Petra wrote in; under auto_reply her answer may leave without a person.
+  // Petra wrote in; only her exact reviewed reply may leave.
   // The agent looks up Jan's conversation in the same mailbox while answering.
   const prisma = makePrisma({ sendPolicy: 'auto_reply' })
   const context = makeContext()
@@ -296,8 +296,8 @@ test('the mailbox listing names every correspondent, so a reply after it asks', 
 
 test('a new conversation opened from inside one carries that one outward, so it asks', async () => {
   // A person in the operations thread asks the agent to mail somebody new.
-  // Under auto_reply they may, but Petra's correspondence is not the new
-  // recipient's to read, so a person decides whether it leaves.
+  // Petra's correspondence is not the new recipient's to read, so the human
+  // review names that disclosure even under a legacy auto_reply policy.
   const prisma = makePrisma({ sendPolicy: 'auto_reply' })
   const context = makeContext()
   await loadOwnConversation(prisma, context)
