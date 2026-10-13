@@ -122,6 +122,8 @@ export const AgentAccessTab = ({ agent, builtIn, canEdit }: AgentAccessTabProps)
   const hasCapabilityGrants = !builtIn || agent.systemSlug === 'dashboard-designer' || agent.systemSlug === 'cfo'
   return (
     <PageBody>
+      <p className="text-sm text-[color:var(--tx2)]">{t('about.skillAccessHelp')}{' '}
+        <Link className={linkClass} to={`/admin/agents/${agent.id}?tab=skills`}>{t('tabs.skills')}</Link></p>
       {builtIn && !hasCapabilityGrants ? <BuiltInAgentNote /> : null}
       <Section
         actions={canCheckAccess ? (

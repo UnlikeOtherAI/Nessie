@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { CatalogClassificationSchema } from './catalog-content-review.js'
 
 import { McpServerScopeTypeSchema } from './mcp.js'
 import { NonEmptyStringSchema, TimestampSchema } from './schema-primitives.js'
@@ -190,6 +191,7 @@ export const AppSummaryRecordSchema = z.object({
    */
   aliases: z.array(z.string()),
   trustLevel: AppTrustLevelSchema,
+  classification: CatalogClassificationSchema.optional(),
   distribution: AppDistributionSchema,
   /**
    * How connecting will authenticate, so the Connect dialog can say "this opens
@@ -312,6 +314,7 @@ export const AppAgentAccessRecordSchema = z.object({
 export type AppAgentAccessRecord = z.infer<typeof AppAgentAccessRecordSchema>
 
 export const AppDetailRecordSchema = AppSummaryRecordSchema.extend({
+  canCurate: z.boolean().optional(),
   /** Owner/admin decision only; the member app record never carries an endpoint. */
   canEditTransport: z.boolean(),
   longDescription: z.string().nullable(),

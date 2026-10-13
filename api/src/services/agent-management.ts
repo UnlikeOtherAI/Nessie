@@ -1,4 +1,5 @@
 import type { PrismaClient } from '@prisma/client'
+import { readPortableAgentSkillPolicy } from '@nessie/knowledge'
 import {
   AGENT_EDIT_AUTHORITY_ERROR_CODES,
   AGENT_MANAGEMENT_ERROR_CODES,
@@ -109,6 +110,7 @@ export const cloneAgentRecord = async (
   // The creation chokepoint keeps a private clone private and provisions its
   // owner-only home atomically instead of silently widening its visibility.
   const cloneInput: Parameters<typeof createAgentRecord>[1] = {
+    skillPolicy: await readPortableAgentSkillPolicy(prisma, sourceAgentId),
     effort: source.effort,
     contextStrategy: source.contextStrategy === 'agent_managed' ? 'agent_managed' : 'standard',
     model: clonesSubscription || clonesLocalInference ? undefined : source.model ?? undefined,

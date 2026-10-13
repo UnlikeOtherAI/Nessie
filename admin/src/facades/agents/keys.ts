@@ -39,6 +39,11 @@ export const agentKeys = {
   suggestions: (agentId: string, channelId: string) =>
     ['agents', agentId, 'conversations', 'suggestions', channelId] as const,
   documents: (agentId?: string) => ['agents', agentId, 'documents'] as const,
+  skills: (agentId: string) => ['agents', agentId, 'skills'] as const,
+  skillCatalogue: (agentId: string) => ['agents', agentId, 'skills', 'catalogue'] as const,
+  skillCategories: (agentId: string) => ['agents', agentId, 'skills', 'categories'] as const,
+  skillDocument: (agentId: string, skillId: string | undefined, path: string) =>
+    ['agents', agentId, 'skills', 'reader', skillId, path] as const,
   messages: (agentId: string) => ['agents', agentId, 'messages'] as const,
   funding: (agentId: string, teamId?: string) => ['agents', agentId, 'model-funding', teamId ?? null] as const,
   models: ['agents', 'models'] as const,

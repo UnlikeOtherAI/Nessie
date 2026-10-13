@@ -2,8 +2,9 @@ import { authorizeEmailSourceReceipt } from './email-source-receipt.js'
 import { hashJsonValue } from '@deep/agent'
 import { channelInTeamWhere } from '@nessie/db'
 import { resolveRoomSharedMessages, viewerSatisfiesBasis, partitionByDisclosure } from '@nessie/runtime'
-import { canReadKnowledgePageVersion, canReadSpace, createNativeKnowledgeProvider, loadSpaceViewer } from '@nessie/knowledge'
-import { authorizePublishedPlatformSkillVersion } from '@nessie/knowledge'
+import { canReadKnowledgePageVersion, canReadSpace, createNativeKnowledgeProvider,
+  loadSpaceViewer } from '@nessie/knowledge'
+import { authorizePublishedPlatformSkillVersion, assertAgentSkillAllowed } from '@nessie/knowledge'
 import { BasisScopeSchema, PrivateConversationSourceSchema } from './disclosure-basis.js'
 import { resolveDisclosureViewer } from './disclosure-viewer.js'
 import type { ContextSourceReceipt } from './context-state-store.js'
@@ -71,6 +72,14 @@ export const authorizeContextSources = async (
       }
       if (source.kind === 'platform_skill_version') {
         await authorizePublishedPlatformSkillVersion(deps.prisma, source)
+        const version = await deps.prisma.platformSkillVersion.findUnique({ where: { id: source.id },
+          select: { page: { select: { skillId: true } } } })
+        if (!version) throw new Error('A retained platform skill is unavailable')
+        if (context.admittedSkillReleases
+          && context.admittedSkillReleases[version.page.skillId] !== source.version) {
+          throw new Error('A retained platform skill was not admitted at this release')
+        }
+        await assertAgentSkillAllowed(deps.prisma, context.agent.id, version.page.skillId, context.admittedSkillIds)
         continue
       }
       if (source.kind === 'message' && !source.sharedIntoChannelId) {
