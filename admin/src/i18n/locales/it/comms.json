@@ -312,7 +312,8 @@
     "stageCount_other": "{{count}} clienti in questa fase",
     "stageCount": "{{count}} clienti in questa fase",
     "expand": "Espandi {{name}}",
-    "collapse": "Comprimi {{name}}"
+    "collapse": "Comprimi {{name}}",
+    "attentionCount": "Nuove conversazioni che richiedono attenzione: {{count}}"
   },
   "chips": {
     "label": "Filtri attivi",

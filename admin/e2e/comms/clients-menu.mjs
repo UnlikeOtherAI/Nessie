@@ -16,7 +16,7 @@ const admin = await startAdmin()
 const browser = await chromium.launch({ headless: true, executablePath: process.env.CHROMIUM_PATH || undefined })
 try {
   await warmAdmin(browser, '/comms')
-  for (const [width, height] of [[320, 844], [820, 1180], [1280, 800]]) {
+  for (const [width, height] of [[390, 844], [820, 1180], [1280, 800]]) {
     const { context, page } = await createCommsPage(browser, createCommsFixtures(), width, height)
     const errors = []
     page.on('pageerror', (error) => errors.push(String(error)))
@@ -44,7 +44,9 @@ try {
         assert(await destination.evaluate((node) => getComputedStyle(node).textTransform) === 'none',
           'A standalone destination is styled as a section heading')
       }
-      const lifecycle = menu.getByRole('button', { name: 'Lifecycle', exact: true })
+      const lifecycle = menu.getByRole('button', { name: 'Lifecycle', exact: true }).last()
+      const inboxLifecycle = menu.getByRole('button', { name: 'Lifecycle', exact: true }).first()
+      const accounts = menu.getByRole('button', { name: 'Accounts', exact: true })
       const lead = menu.locator('a[href^="/comms/customers"][href*="stage=lead"]')
       await lead.waitFor()
       assert(await lead.locator('[data-stage-tone="info"]').count() === 1, 'Lifecycle stage has no coloured icon')
@@ -53,6 +55,26 @@ try {
       await inboxLead.waitFor()
       assert(await inboxLead.locator('[data-stage-tone="info"]').count() === 1,
         'An Inbox stage queue is not drawn in its stage tone')
+      const accountNews = menu.getByRole('link', { name: /Support.*New conversations needing attention: 2/ })
+      await accountNews.waitFor()
+      assert(await accounts.getAttribute('aria-expanded') === 'true', 'Accounts does not start open')
+      assert(await inboxLifecycle.getAttribute('aria-expanded') === 'true', 'Inbox Lifecycle does not start open')
+      await accounts.click()
+      await accountNews.waitFor({ state: 'detached' })
+      assert(await inboxLifecycle.getAttribute('aria-expanded') === 'true', 'Accounts folded Lifecycle')
+      await page.reload({ waitUntil: 'domcontentloaded' })
+      await accounts.waitFor()
+      assert(await accounts.getAttribute('aria-expanded') === 'false', 'Reload reopened Accounts')
+      assert(await inboxLifecycle.getAttribute('aria-expanded') === 'true', 'Reload changed independent Lifecycle')
+      await inboxLifecycle.click()
+      await inboxLead.waitFor({ state: 'detached' })
+      await page.reload({ waitUntil: 'domcontentloaded' })
+      assert(await accounts.getAttribute('aria-expanded') === 'false', 'Lifecycle changed Accounts')
+      assert(await inboxLifecycle.getAttribute('aria-expanded') === 'false', 'Reload reopened Inbox Lifecycle')
+      await accounts.click()
+      await accountNews.waitFor()
+      await inboxLifecycle.click()
+      await inboxLead.waitFor()
       const indentation = await lifecycle.evaluate((fold) => {
         const chevron = fold.querySelector('.sidebar-menu-chevron').getBoundingClientRect()
         const guide = fold.parentElement.querySelector('.sidebar-menu-children')

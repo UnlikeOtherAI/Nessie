@@ -16,6 +16,7 @@
   "scripts": {
     "test:agent-email-identity": "node --test --test-concurrency=1 --import tsx src/run/execute/agent-mailbox-tools.test.ts",
     "test:agent-email": "node --test --test-timeout=180000 --test-concurrency=1 --import tsx test/email-send-gate.test.ts test/db/agent-mailbox-create.test.ts",
+    "test:clients-ownership": "node --test --test-concurrency=1 --import tsx test/clients-send-gate.test.ts test/db/clients-reply-wake.test.ts",
     "test:executor-cancellation": "node --test --test-concurrency=1 --import tsx test/executor-command-cancellation.test.ts src/control/executor-command-key-ring.test.ts src/run/executor-mcp-catalog.test.ts src/run/executor-machine-toolset.test.ts src/run/local-program-catalog.test.ts src/run/executor-coding-sessions.test.ts src/run/executor-toolset.test.ts src/run/executor-toolset-coding.test.ts src/run/tool-call-guard.test.ts src/run/tool-batch-interruption.test.ts src/run/agentic-loop-interruption.test.ts test/db/root-tool-admission.test.ts src/run/execute/run-control.test.ts src/run/execute/tool-executor-dispatch.test.ts",
     "test:thought-steering": "node --test --test-concurrency=1 --import tsx src/run/execute/run-arrivals.test.ts src/run/execute/run-steering.test.ts test/db/run-conversation-arrivals.test.ts test/db/run-steering-thought.test.ts test/db/steering-input-cleanup.test.ts",
     "test:system-tool-feedback-pipeline": "node --test --test-concurrency=1 --import tsx test/db/generic-worker-pipeline.test.ts",

@@ -394,7 +394,7 @@ const loadAgentViewer = async (
   for (const binding of agent.bindings) {
     channelIds.add(binding.channelId)
     teamIds.add(binding.channel.teamId)
-    projectIds.add(binding.channel.projectId)
+    if (binding.channel.projectId) projectIds.add(binding.channel.projectId)
   }
   return {
     team,

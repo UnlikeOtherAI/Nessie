@@ -7,7 +7,7 @@ import { mailboxProblem, mailboxProblemStatus } from '../../components/features/
 import { SidebarMenu } from '../../components/shared/sidebar-menu'
 import { useContactCounts } from '../../facades/comms-contacts/hooks'
 import {
-  useCommsCounts, useCommsOverviewLifecycle, useCommsStageCounts, useCommsTeamOpenCounts,
+  useCommsAccountAttention, useCommsCounts, useCommsOverviewLifecycle, useCommsStageCounts, useCommsTeamOpenCounts,
 } from '../../facades/comms/overview'
 import { useCommsTeams } from '../../facades/comms/teams'
 import { useConnectedMailAccounts } from '../../facades/mail/hooks'
@@ -42,6 +42,7 @@ export const CommsSidebarNav = () => {
   // the Inbox is open and has an account to hold conversations; their counts
   // only once there are stages to count.
   const accounts = endpoints.filter((endpoint) => endpoint.canRead)
+  const attention = useCommsAccountAttention(accounts.length > 0)
   const stagesListed = inboxExpanded && accounts.length > 0
   const inboxLifecycle = useCommsOverviewLifecycle('', stagesListed)
   const inboxStageList = stagesListed && inboxLifecycle.data?.state === 'ready' ? inboxLifecycle.data.stages : null
@@ -57,6 +58,7 @@ export const CommsSidebarNav = () => {
         expansion={controller}
         model={buildClientsMenuModel({
           accounts,
+          accountAttention: Object.fromEntries((attention.data ?? []).map((row) => [row.endpointId, row.count])),
           contactCounts: contactCounts.data,
           counts: counts.data,
           inboxStages: inboxStageList
