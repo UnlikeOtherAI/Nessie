@@ -345,7 +345,10 @@ export const joinPublicChannel = async (
 ): Promise<ChannelRecord | null> => {
   const channel = await prisma.channel.findUnique({
     where: { id: input.channelId, AND: [channelInTeamWhere(input.teamId)] },
-    select: { dashboardId: true, systemChannelType: true, organizationId: true, visibility: true, archivedAt: true, deletedAt: true },
+    select: {
+      dashboardId: true, systemChannelType: true, organizationId: true,
+      visibility: true, archivedAt: true, deletedAt: true,
+    },
   })
   if (!channel || channel.organizationId !== input.organizationId || channel.deletedAt) {
     return null
