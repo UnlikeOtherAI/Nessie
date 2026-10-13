@@ -71,6 +71,21 @@ databaseTest('sender projection groups before pagination and keeps its chronolog
     const allPost = await prisma.message.findUniqueOrThrow({ where: { id: all.messageId } })
     assert.equal((allPost.metadata as typeof metadata).clientsEmailRequest.references.length, 55)
     await prisma.commsEndpointAgentAccess.delete({ where: { endpointId_agentId: { endpointId, agentId: agent.id } } })
+    const nextAgent = await prisma.agent.create({ data: { organizationId, teamId, name: 'New Support',
+      visibility: 'team', agentKind: 'shared' } })
+    await prisma.commsEndpointAgentAccess.create({ data: { organizationId, endpointId, agentId: nextAgent.id,
+      mode: 'draft', grantedByUserId: memberId } })
+    const freshInput = { ...input, clientMessageId: randomUUID() }
+    const fresh = await requestCommsSenderReply(prisma, viewer, conversationId, identity.id, freshInput)
+    assert.equal(fresh?.threadId, result.threadId, 'a changed responder reuses the original activity thread')
+    assert.equal((await prisma.thread.findUniqueOrThrow({ where: { id: result.threadId } })).agentId, nextAgent.id)
+    assert.equal((await requestCommsSenderReply(prisma, viewer, conversationId, identity.id, freshInput))?.messageId,
+      fresh?.messageId)
+    assert.equal(await prisma.queueJob.count({ where: { idempotencyKey: `orchestrate:${fresh!.messageId}` } }), 1,
+      'the new responder receives one durable wake, including after a retried instruction')
+    await prisma.commsEndpointAgentAccess.delete({ where: {
+      endpointId_agentId: { endpointId, agentId: nextAgent.id },
+    } })
     assert.equal((await requestCommsSenderReply(prisma, viewer, conversationId, identity.id, input))?.messageId,
       result.messageId, 'a lost response is recoverable after the agent grant changed')
     await assert.rejects(requestCommsSenderReply(prisma, viewer, conversationId, identity.id, {

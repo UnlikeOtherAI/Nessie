@@ -50,7 +50,7 @@ Run the `test:clients-email` Turbo gate on API, worker and team-admin with an
 exclusive migrated `DATABASE_URL`, following [the testing standard](../standards/testing.md).
 `comms-sender-inbox-postgres.test.ts` covers grouping beyond 50 conversations,
 chronological reading, selected-team refusal, ordered selection, stable-thread
-idempotency, all-email snapshots, revoked grants and exact three-of-four
+idempotency, responder changes with one durable wake, all-email snapshots, revoked grants and exact three-of-four
 settlement. The local headless `test:e2e:comms-senders` journey verifies desktop
 and phone layouts, selection, chronological history, bottom following and draft
 persistence. Browser suites stay outside CI.
