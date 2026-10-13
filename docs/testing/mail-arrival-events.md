@@ -121,6 +121,14 @@ Gmail multi-page recovery preserves its baseline and list token through retry,
 then switches to history pagination; RFC Date never admits a recovery arrival. Graph checks prove a
 fresh received-time cutoff survives paging and admits mail during discovery.
 
+Gmail messages can be deleted after a list/history reference was issued but
+before its body is read. A message-read 404 advances that same page: incremental
+history emits one tombstone per missing message, while historical and bounded
+recovery lists skip it. Authentication, rate limits, transport failures and an
+expired history cursor retain their normal failure/recovery behavior. This lets
+a blocked sync job resume from its saved checkpoint without deleting the job or
+discarding later arrivals. Connector regressions exercise all three page paths.
+
 For the account UI, run the existing Vite dev loop with this worktree's ports,
 then the local-only headless journey:
 
