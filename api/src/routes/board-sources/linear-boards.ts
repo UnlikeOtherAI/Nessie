@@ -1,7 +1,7 @@
 import type { FastifyInstance, FastifyReply } from 'fastify'
 import { z } from 'zod'
 import { resolveBoardSourceAdapter } from '@nessie/board-sources'
-import { selectedTeamIdOf } from '@nessie/db'
+import { projectInTeamWhere, selectedTeamIdOf } from '@nessie/db'
 import { LinearBoardConfigSchema, LinearBoardSetupRecordSchema, PutLinearBoardConfigBodySchema,
   parseLinearBoardConfig, type AuthorizedActionContext } from '@nessie/schemas'
 import { isBoardSourceCredentialError, loadBoardSourceConnectionContext,
@@ -71,6 +71,7 @@ export const registerLinearBoardRoutes = (app: FastifyInstance, deps: RouteDeps)
         ...configuration.projectRoutes.map(row => ({ id: row.boardId, projectId: row.projectId }))] : []
       const boards = destinations.length ? await deps.prisma.board.findMany({ where: {
         OR: destinations, organizationId: actor.tenant.organizationId, managedSourceId: sourceId,
+        project: { is: projectInTeamWhere(selectedTeamIdOf(actor.tenant)) },
       }, select: { id: true, projectId: true, name: true }, orderBy: { id: 'asc' } }) : []
       if (boards.length !== destinations.length) throw new Error('LINEAR_DESTINATION_CHANGED')
       return createApiResponse(LinearBoardSetupRecordSchema.parse({ sourceId,
