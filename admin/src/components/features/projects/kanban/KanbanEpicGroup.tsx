@@ -35,7 +35,8 @@ export const KanbanEpicGroup = ({
   return (
     <div
       className={`admin-card relative grid gap-1 p-2 transition-all ${ready ? 'ring-2 ring-[color:var(--accent)]' : ''} ${pulse ? 'admin-attention-pulse' : ''} ${dropEdge === 'before' ? 'border-t-2 border-t-[color:var(--accent)]' : ''} ${dropEdge === 'after' ? 'border-b-2 border-b-[color:var(--accent)]' : ''}`}
-      style={{ transform: CSS.Transform.toString(transform), transition, opacity: isDragging ? .45 : undefined }}
+      style={{ transform: CSS.Transform.toString(transform), transition: ready ? 'none' : transition,
+        opacity: isDragging ? .45 : undefined }}
       onAnimationEnd={(event) => { if (event.target === event.currentTarget) onPulseEnd?.() }}
       data-kanban-epic={epic.id} data-kanban-group={instanceId}
       data-kanban-group-ready={ready ? 'true' : undefined} ref={setNodeRef}

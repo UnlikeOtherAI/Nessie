@@ -26,6 +26,8 @@ const eventually = async (read, matches, message) => {
   throw new Error(message)
 }
 const dragFrom = async (page, handle, target, { center = false, after = false, above = false, preview } = {}) => {
+  await page.locator('[data-kanban-board-viewport][aria-busy="false"]').waitFor()
+  await handle.waitFor()
   await handle.scrollIntoViewIfNeeded()
   const from = await handle.boundingBox()
   const to = await target.boundingBox()
@@ -68,6 +70,10 @@ const main = async () => {
       ['Release', 'Build interface', 'Check permissions', 'Write guide', 'Independent ticket']
         .map((name) => create(`${name} ${runId}`)),
     )
+    // Keep the visual starting order deterministic after exercising concurrent writes.
+    for (const task of [loose, third, second, first, parent]) {
+      await call(`/api/tasks/${task.id}/move`, { token, method: 'POST', body: { columnId: todo.id, position: 0 } })
+    }
     const read = (id) => call(`/api/tasks/${id}`, { token })
     const search = () => call(`/api/tasks/search?parentTaskId=${parent.id}&includeArchived=true`, { token })
     browser = await launchBrowser()
@@ -92,10 +98,10 @@ const main = async () => {
         center: true,
         preview: async () => {
           const previewTop = (await group(todo.id).boundingBox()).y
-          await page.screenshot({ path: `${shots}/desktop-drop-preview.png` })
           assert.ok(Math.abs(previewTop - groupTop) < 2,
             `hovering the epic opens its children without sorting it away (${groupTop} → ${previewTop})`)
           await group(todo.id).locator('[data-kanban-child]').first().waitFor()
+          await screenshot(page, 'desktop-drop-preview')
         },
       })
       await eventually(() => read(task.id), (row) => row.parentTaskId === parent.id, 'added child persisted')

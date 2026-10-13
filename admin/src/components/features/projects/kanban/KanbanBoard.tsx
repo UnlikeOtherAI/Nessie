@@ -325,6 +325,7 @@ export const KanbanBoard = ({
             ref={viewportRef}
             className="flex min-h-0 flex-1 snap-x snap-mandatory overflow-x-auto overflow-y-hidden overscroll-x-contain [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
             data-kanban-board-viewport
+            aria-busy={drag.busy}
             data-kanban-dragging={isDraggingCard ? 'true' : undefined}
             onScroll={handleScroll}
             style={{ scrollSnapType: isDraggingCard ? 'none' : undefined }}
