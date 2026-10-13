@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { ExecutorInferenceSourceSchema, PersonalInferenceAuthoritySchema } from './personal-inference-authority.js'
+import { ResponsesContinuationSchema } from './responses-continuation.js'
 
 import { PaginationMetaSchema } from './api.js'
 import { LocalInferenceResourceAttachmentSchema, LocalInferenceResourceControlSchema } from './local-inference-resource.js'
@@ -116,6 +117,9 @@ const LocalSocketSchema = z.union([
 export const ObservedLocalModelSchema = z.object({
   /** Absent belongs to an older local-weights host, never a ChatGPT source. */
   inferenceSource: ExecutorInferenceSourceSchema.optional(),
+  displayName: NonEmptyStringSchema.max(200).optional(),
+  /** Exact provider slug, separate from the collision-free executor model id. */
+  providerModelId: NonEmptyStringSchema.max(200).optional(),
   // `thinking` is Ollama's own advertised capability, read from `/api/show`;
   // it is the only per-model reasoning discovery any provider offers.
   capabilities: z.array(z.enum(['text', 'tools', 'json_schema', 'thinking'])).max(16),
@@ -137,7 +141,7 @@ export const ObservedLocalModelSchema = z.object({
   }
   if (model.inferenceSource?.kind === 'chatgpt'
     && (model.numCtxCap === null || model.maxOutputTokens === undefined
-      || model.remoteHost !== null || model.remoteModel !== null)) {
+      || model.providerModelId === undefined || model.remoteHost !== null || model.remoteModel !== null)) {
     ctx.addIssue({ code: z.ZodIssueCode.custom, message: 'ChatGPT needs verified capacities and an explicit cloud source' })
   }
   if (model.identitySource === 'owner_configuration'
@@ -225,9 +229,10 @@ export type LocalInferenceAttemptRequest = z.infer<typeof LocalInferenceAttemptR
  * one key, so the worker's tool gate answers the slip with a correctable tool
  * result the model can read, instead of the host failing the whole attempt.
  */
-export const LOCAL_INFERENCE_MALFORMED_ARGUMENTS_KEY = '_malformedArguments'
+export { LOCAL_INFERENCE_MALFORMED_ARGUMENTS_KEY } from './provider-tool-arguments.js'
 
 export const LocalInferenceResultSchema = z.object({
+  responsesContinuation: ResponsesContinuationSchema.optional(),
   inferenceSource: ExecutorInferenceSourceSchema.optional(),
   capability: ModelCapabilitySnapshotSchema,
   content: z.string().max(512 * 1024).nullable(),
@@ -252,7 +257,10 @@ export type LocalInferenceResult = z.infer<typeof LocalInferenceResultSchema>
 
 /** A host claims one attempt per request, under the poll token its local
  * coordinator reserved; the token is what makes a lost answer replayable. */
-export const LocalInferenceAttemptPollSchema = z.object({ requestId: z.string().uuid() }).strict()
+export const LocalInferenceAttemptPollSchema = z.object({
+  requestId: z.string().uuid(), inferenceSource: ExecutorInferenceSourceSchema.optional(),
+}).strict()
+export type LocalInferenceAttemptPoll = z.infer<typeof LocalInferenceAttemptPollSchema>
 
 /** Sent once as a host starts the model: it marks the attempt accepted and
  * answers its state. Cancel and fence afterwards are pushed as `control`. */
