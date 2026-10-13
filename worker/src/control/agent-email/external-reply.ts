@@ -64,7 +64,8 @@ export const lockExternalEmailSources = async (tx: Prisma.TransactionClient, arg
         current.textBody) !== source.hash) throw new Error('Email source changed.')
     if (!await readable(current.mailboxId)) throw new Error('Email source access revoked.')
   }
-  if (binding.requireAdmission && !await tx.emailMessage.count({ where: { id: binding.sourceMessageId,
+  if (binding.requireAdmission && !binding.sourceMessageId) throw new Error('Missing email admission receipt.')
+  if (binding.requireAdmission && binding.sourceMessageId && !await tx.emailMessage.count({ where: { id: binding.sourceMessageId,
     mailboxId: binding.mailboxId,
     folder: 'inbox', deletedAt: null,
     processing: { admissionState: 'admitted' } } })) throw new Error('Email reply admission was revoked.')
