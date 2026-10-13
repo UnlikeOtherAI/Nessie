@@ -201,6 +201,7 @@ export class McpConnection {
 
   /** All resource-template metadata pages, never resource contents. */
   async listResourceTemplates(opts: CallOptions = {}): Promise<unknown[]> {
+    if (opts.abort?.aborted) throw classifyError(opts.abort.reason ?? new Error('aborted'))
     return boundedResourceTemplates(this.requireClient(), (operation, send, timeout) =>
       this.withTimeoutAndAbort((signal) => send(signal, timeout), timeout, opts.abort, operation), opts)
   }
