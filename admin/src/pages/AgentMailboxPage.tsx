@@ -14,6 +14,7 @@ import {
 import { useAgents } from '../facades/agents/queries'
 import { useNavigationLayout } from '../navigation/mobile-shell'
 import { useTabParam } from '../navigation/useTabParam'
+import { useAuthSession } from '../providers/AuthSessionProvider'
 
 type MailboxFilter = 'all' | 'inbox' | 'sent'
 
@@ -28,6 +29,7 @@ type MailboxFilter = 'all' | 'inbox' | 'sent'
  */
 export const AgentMailboxPage = () => {
   const { t } = useTranslation('agents')
+  const { token } = useAuthSession()
   const { agentId } = useParams<{ agentId: string }>()
   const [searchParams, setSearchParams] = useSearchParams()
   // In the URL, not component state: a filtered mailbox is a place, so it
@@ -139,7 +141,7 @@ export const AgentMailboxPage = () => {
               loadingLabel={t('mailbox.loadingMessages')}
               query={messagesQuery}
             >
-              {() => <MailConversation messages={messagesQuery.data ?? []} thread={selected} />}
+              {() => <MailConversation messages={messagesQuery.data ?? []} thread={selected} token={token} />}
             </QueryState>
           )}
         />

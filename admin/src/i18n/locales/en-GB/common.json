@@ -130,7 +130,9 @@
     "closeNamedPreview": "Close {{name}} preview",
     "downloading": "Downloading…",
     "download": "Download",
-    "closePreview": "Close preview"
+    "closePreview": "Close preview",
+    "downloadNamed": "Download {{name}}",
+    "downloadFailed": "Could not download this file. Try again."
   },
   "open": "Open",
   "visibility": {

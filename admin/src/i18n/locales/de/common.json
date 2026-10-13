@@ -130,7 +130,9 @@
     "closeNamedPreview": "Vorschau für {{name}} schließen",
     "downloading": "Wird heruntergeladen…",
     "download": "Herunterladen",
-    "closePreview": "Vorschau schließen"
+    "closePreview": "Vorschau schließen",
+    "downloadNamed": "{{name}} herunterladen",
+    "downloadFailed": "Die Datei konnte nicht heruntergeladen werden. Versuchen Sie es erneut."
   },
   "open": "Öffnen",
   "visibility": {
