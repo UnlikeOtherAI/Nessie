@@ -366,9 +366,10 @@ test('Accounts and Inbox Lifecycle use independent small folds and actionable ne
     ['inbox-accounts', 'Accounts', true, true], ['inbox-lifecycle', 'Lifecycle', true, true],
   ])
   const accounts = rowsOf(held).filter((row) => row.id.startsWith('account:'))
-  assert.deepEqual(accounts.map((row) => row.badge), [
-    { count: 3, label: 'New conversations needing attention: 3' }, undefined,
+  assert.deepEqual(accounts.map((row) => [row.id, row.badge]), [
+    ['account:sales', undefined],
+    ['account:support', { count: 3, label: 'New conversations needing attention: 3' }],
   ])
-  assert.equal(accounts[0]?.to, '/comms/inbox?view=all&endpoint=support')
+  assert.equal(accounts.find((row) => row.id === 'account:support')?.to, '/comms/inbox?view=all&endpoint=support')
   assert.ok(!accounts.some((row) => row.count), 'news is independent of the ordinary queue count')
 })
