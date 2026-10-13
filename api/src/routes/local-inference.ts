@@ -6,6 +6,7 @@ import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { registerLocalInferenceDaemonClaimRoutes } from './local-inference-daemon-claim.js'
 import { registerLocalInferenceBindingRoutes } from './local-inference-binding-routes.js'
 import { registerLocalInferenceExecutorHostRoute } from './local-inference-executor-host.js'
+import { registerExecutorPersonalDelegationRoutes } from './executor-personal-delegation.js'
 import { registerLocalInferenceDesktopEnrollmentRoute } from './local-inference-desktop-enrollment.js'
 import { registerLocalInferenceAttemptRoutes } from './local-inference-attempt-routes.js'
 import { registerLocalInferenceResourceRoutes } from './local-inference-resource-routes.js'
@@ -21,6 +22,7 @@ export const registerLocalInferenceRoutes = (app: FastifyInstance, deps: RouteDe
   const { prisma, requireActorContext, requireUserActor } = deps
   registerLocalInferenceDaemonClaimRoutes(app, deps)
   registerLocalInferenceExecutorHostRoute(app, deps)
+  registerExecutorPersonalDelegationRoutes(app, deps)
   registerLocalInferenceBindingRoutes(app, deps)
   registerLocalInferenceDesktopEnrollmentRoute(app, deps)
   registerLocalInferenceAttemptRoutes(app, deps)

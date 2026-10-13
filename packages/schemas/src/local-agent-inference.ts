@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { ExecutorInferenceSourceSchema } from './personal-inference-authority.js'
+import { ExecutorInferenceSourceSchema, PersonalInferenceAuthoritySchema } from './personal-inference-authority.js'
 
 import { PaginationMetaSchema } from './api.js'
 import { LocalInferenceResourceAttachmentSchema, LocalInferenceResourceControlSchema } from './local-inference-resource.js'
@@ -171,11 +171,12 @@ export const LocalInferenceHostListSchema = z.object({
 export const LocalInferenceMessageSchema = ProviderMessageSchema
 
 /** The effort vocabulary OpenAI-compatible servers accept for `reasoning_effort`. */
-export const LocalInferenceReasoningEffortSchema = z.enum(['low', 'medium', 'high'])
+export const LocalInferenceReasoningEffortSchema = z.enum(['low', 'medium', 'high', 'xhigh', 'max'])
 export type LocalInferenceReasoningEffort = z.infer<typeof LocalInferenceReasoningEffortSchema>
 
 export const LocalInferenceAttemptRequestSchema = z.object({
   inferenceSource: ExecutorInferenceSourceSchema.optional(),
+  personalAuthority: PersonalInferenceAuthoritySchema.optional(),
   attemptId: z.string().uuid(),
   bindingId: z.string().uuid(),
   bindingRevision: z.number().int().positive(),
@@ -185,11 +186,11 @@ export const LocalInferenceAttemptRequestSchema = z.object({
   invocationId: NonEmptyStringSchema.max(160),
   // Main conversational inference omits an application output ceiling. A
   // bounded operational caller may still supply one explicitly.
-  maxOutputTokens: z.number().int().positive().max(100_000).optional(),
+  maxOutputTokens: z.number().int().positive().max(200_000).optional(),
   messages: z.array(LocalInferenceMessageSchema).max(1_000),
   modelDigest: z.string().regex(/^[a-f0-9]{64}$/),
   modelName: NonEmptyStringSchema.max(200),
-  numCtx: z.number().int().positive().max(1_000_000),
+  numCtx: z.number().int().positive().max(2_000_000),
   protocolVersion: z.literal(1),
   runId: z.string().uuid(),
   runFence: NonEmptyStringSchema.max(160),
@@ -205,6 +206,17 @@ export const LocalInferenceAttemptRequestSchema = z.object({
   // levels and ignores it. Optional so an older worker's request still parses.
   reasoningEffort: LocalInferenceReasoningEffortSchema.optional(),
   tools: z.array(ToolSchemaDescriptorSchema).max(128),
+}).superRefine((attempt, context) => {
+  if (attempt.inferenceSource?.kind === 'chatgpt') {
+    if (!attempt.personalAuthority || attempt.personalAuthority.runId !== attempt.runId) {
+      context.addIssue({ code: z.ZodIssueCode.custom,
+        message: 'ChatGPT inference requires its signed private run authority.' })
+    }
+  } else if (attempt.numCtx > 1_000_000 || (attempt.maxOutputTokens ?? 0) > 100_000
+    || attempt.reasoningEffort !== undefined && !['low', 'medium', 'high'].includes(attempt.reasoningEffort)) {
+    context.addIssue({ code: z.ZodIssueCode.custom,
+      message: 'The existing local-weight attempt capacity is unchanged.' })
+  }
 })
 export type LocalInferenceAttemptRequest = z.infer<typeof LocalInferenceAttemptRequestSchema>
 

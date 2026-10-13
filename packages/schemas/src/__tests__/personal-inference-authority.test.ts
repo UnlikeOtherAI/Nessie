@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { ObservedLocalModelSchema } from '../local-agent-inference.js'
+import { LocalInferenceAttemptRequestSchema, ObservedLocalModelSchema } from '../local-agent-inference.js'
 import {
   isExecutorLocalWeightsSource, personalInferenceAuthorityDecision,
   type PersonalInferenceAuthority, type PersonalInferencePrincipal,
@@ -71,4 +71,28 @@ test('cloud capacities are separate from local weight bounds and need explicit s
     ...cloud.inferenceSource, processing: 'local_weights',
   } }).success, false)
   assert.equal(ObservedLocalModelSchema.safeParse({ ...model, numCtxCap: 8192, maxOutputTokens: 1024 }).success, true)
+})
+
+test('cloud attempts retain signed private authority and provider capacities without widening local attempts', () => {
+  const id = '00000000-0000-4000-8000-000000000001'
+  const request = { attemptId: id, bindingId: id, bindingRevision: 1, deadlineAt: '2026-10-13T12:00:00.000Z',
+    hostEpoch: 1, hostId: id, invocationId: 'invocation', messages: [], modelDigest: 'a'.repeat(64),
+    modelName: 'gpt-6.1-sol', numCtx: 1_050_000, maxOutputTokens: 128_000,
+    protocolVersion: 1, runId: id, runFence: 'fence', tools: [],
+  }
+  const cloud = { ...request, inferenceSource: { kind: 'chatgpt', processing: 'openai_cloud',
+    billingSource: 'personal_plan', profileId: id, accountGeneration: 1, consentRevision: 1 },
+    personalAuthority: { ...authority, runId: id },
+  }
+  assert.equal(LocalInferenceAttemptRequestSchema.safeParse(request).success, false)
+  assert.equal(LocalInferenceAttemptRequestSchema.safeParse({ ...cloud, personalAuthority: undefined }).success, false)
+  assert.equal(LocalInferenceAttemptRequestSchema.safeParse({ ...cloud, personalAuthority: authority }).success, false)
+  assert.equal(LocalInferenceAttemptRequestSchema.safeParse(cloud).success, true)
+  assert.equal(LocalInferenceAttemptRequestSchema.safeParse({ ...cloud, reasoningEffort: 'max' }).success, true)
+  assert.equal(LocalInferenceAttemptRequestSchema.safeParse({ ...cloud, reasoningEffort: 'xhigh' }).success, true)
+  assert.deepEqual(LocalInferenceAttemptRequestSchema.parse(cloud).personalAuthority, cloud.personalAuthority)
+  assert.equal(LocalInferenceAttemptRequestSchema.safeParse({ ...request,
+    numCtx: 8192, maxOutputTokens: 1024 }).success, true)
+  assert.equal(LocalInferenceAttemptRequestSchema.safeParse({ ...request, numCtx: 8192, maxOutputTokens: 1024,
+    reasoningEffort: 'max' }).success, false)
 })
