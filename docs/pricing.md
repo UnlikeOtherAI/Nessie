@@ -74,6 +74,14 @@ This does not change existing balances, top-up offers or accepted terms.
 An uncovered cross-currency usage liability needs reconciliation, not an
 invented exchange rate. New terms must record both currencies explicitly.
 
+Selecting a published standard seat plan accepts a prospective company seat
+agreement; it does not rewrite previous usage terms or receipts. A company's
+first funded usage agreement can begin on acceptance when there is no accepted
+or metered prior liability. Existing usage changes retain their evidenced next
+UTC-month boundary. Show the actual usage activation date and funding
+eligibility; an interim uncollected default must not grant free inference.
+Independently valid paid or at-cost funding retains its own eligibility.
+
 ## Private friends-and-family tariff
 
 An operator may explicitly assign a private at-cost agreement to selected
