@@ -11,18 +11,19 @@ import type { PersonalInferenceAuthority, PersonalInferencePrincipal } from '@ne
 import { PersonalInferenceGuard } from '../src/personal-inference-guard.js'
 import { assertPersonalInferenceFilePath, assertPersonalInferenceWorkspace } from '../src/personal-inference-paths.js'
 import { createExecutorMcpSessionManager } from '../src/mcp-session-manager.js'
+import { executeExecutorMcpCommand } from '../src/mcp-dispatch.js'
 import { verifyInferenceTestState } from './fixtures/local-inference-security.js'
 
 const principal: PersonalInferencePrincipal = {
   serverOrigin: 'https://selfhost.example', identityIssuer: 'https://identity.example',
-  organizationId: 'org', teamId: 'team', ownerUserId: 'owner', ownerSubject: 'subject',
+  organizationId: 'org', teamId: 'team', ownerUserId: 'b518bb56-8077-4ad3-9dca-a80cfec12b84', ownerSubject: 'subject',
 }
 const authority: PersonalInferenceAuthority = {
-  principal, agent: { kind: 'private', id: 'agent', ownerUserId: 'owner', teamId: 'team' },
-  origin: { kind: 'interactive', requestingUserId: 'owner', rootRunId: 'root' },
-  runId: 'run', rootRunId: 'root', soleReaderUserId: 'owner',
+  principal, agent: { kind: 'private', id: 'b518bb56-8077-4ad3-9dca-a80cfec12b83', ownerUserId: 'b518bb56-8077-4ad3-9dca-a80cfec12b84', teamId: 'team' },
+  origin: { kind: 'interactive', requestingUserId: 'b518bb56-8077-4ad3-9dca-a80cfec12b84', rootRunId: 'root' },
+  runId: 'b518bb56-8077-4ad3-9dca-a80cfec12b82', rootRunId: 'root', soleReaderUserId: 'b518bb56-8077-4ad3-9dca-a80cfec12b84',
 }
-const protection = { principal, backgroundConsentRevision: null }
+const protection = { profileId: 'profile-a', principal, backgroundConsentRevision: null }
 const security = { platform: 'win32' as const, helper: verifyInferenceTestState }
 
 const fixture = async () => {
@@ -66,6 +67,26 @@ test('one shared guard rejects other owners/servers and shared agents across pai
   } finally { await clean() }
 })
 
+test('one custodian may explicitly connect independent teams; removing one profile retains the other fence', async () => {
+  const { guard, clean } = await fixture()
+  const secondPrincipal = { ...principal, organizationId: 'org-b', teamId: 'team-b' }
+  const secondAuthority = { ...authority, principal: secondPrincipal, agent: { ...authority.agent, teamId: 'team-b' } }
+  try {
+    await guard.activate(protection, async () => undefined)
+    await assert.rejects(guard.assertExecutionAuthority(secondAuthority), /host_authority_required/u)
+    await guard.activate({ profileId: 'profile-b', principal: secondPrincipal, backgroundConsentRevision: null },
+      async () => undefined)
+    await guard.assertExecutionAuthority(secondAuthority)
+    await guard.assertExecutionAuthority(authority)
+    await guard.deactivate('profile-a', async () => undefined)
+    await assert.rejects(guard.assertExecutionAuthority(authority), /host_authority_required/u)
+    await assert.rejects(guard.assertExecutionAuthority(null), /host_authority_required/u)
+    await guard.assertExecutionAuthority(secondAuthority)
+    await guard.deactivate('profile-b', async () => undefined)
+    await guard.assertExecutionAuthority(null)
+  } finally { await clean() }
+})
+
 test('a failed token write retains the host fence; failed token deletion cannot lift it', async () => {
   const { guard, clean } = await fixture()
   try {
@@ -73,9 +94,9 @@ test('a failed token write retains the host fence; failed token deletion cannot 
       throw new Error('write interrupted')
     }), /interrupted/u)
     await assert.rejects(guard.assertExecutionAuthority(null), /host_authority_required/u)
-    await assert.rejects(guard.deactivate(async () => { throw new Error('clear failed') }), /clear failed/u)
+    await assert.rejects(guard.deactivate('profile-a', async () => { throw new Error('clear failed') }), /clear failed/u)
     await assert.rejects(guard.assertExecutionAuthority(null), /host_authority_required/u)
-    await guard.deactivate(async () => undefined)
+    await guard.deactivate('profile-a', async () => undefined)
     await guard.assertExecutionAuthority(null)
   } finally { await clean() }
 })
@@ -157,13 +178,49 @@ test('protected custom MCP remains reachable for an explicit owner-private call'
   try {
     await guard.activate(protection, async () => undefined)
     await assert.rejects(sessions.callTool('scripted', 'echo', { personalAuthority: authority }), /host_authority_required/u)
+    const runId = 'b518bb56-8077-4ad3-9dca-a80cfec12b82'
+    const agentId = 'b518bb56-8077-4ad3-9dca-a80cfec12b83'
+    const actorUserId = 'b518bb56-8077-4ad3-9dca-a80cfec12b84'
+    const discoveryAuthority = { ...authority, runId,
+      principal: { ...principal, ownerUserId: actorUserId },
+      agent: { ...authority.agent, id: agentId, ownerUserId: actorUserId },
+      origin: { ...authority.origin, requestingUserId: actorUserId }, soleReaderUserId: actorUserId,
+    }
+    // Binding is tested before touching the manager: a mismatched signed run cannot spawn discovery.
+    const mismatch = await executeExecutorMcpCommand('mcp.tools', { server: 'scripted' }, sessions, {
+      commandId: runId, payload: { args: { server: 'scripted' }, owner: { agentId, actorUserId }, runId,
+        personalAuthority: { ...discoveryAuthority, runId: 'different-run' } },
+    })
+    assert.equal(mismatch.code, 'EXECUTOR_PERSONAL_AUTHORITY_INVALID')
+    const tools = await executeExecutorMcpCommand('mcp.tools', { server: 'scripted' }, sessions, {
+      commandId: runId, payload: { args: { server: 'scripted' }, owner: { agentId, actorUserId }, runId,
+        personalAuthority: discoveryAuthority },
+    })
+    assert.equal(tools.success, true)
+    await assert.rejects(sessions.probe('scripted'), /host_authority_required/u)
     const result = await sessions.callTool('scripted', 'echo', { value: 'private' }, {
       'nessie/personal-authority': authority,
     })
     assert.equal(result.success, true)
     // A cached process must not let a subsequent shared/unknown caller through.
     await assert.rejects(sessions.callTool('scripted', 'echo', {}), /host_authority_required/u)
-    await sessions.stopAll()
+    await assert.rejects(sessions.stopAll(), /could not be proved/u)
+    // SDK stdio spawning has no native Job/cgroup birth containment. Closing
+    // its observed tree must not erase the evidence of an unobserved escape.
+    const registrations = (await guard.status()).registrations
+    assert.equal(registrations.length, 1)
+    assert.ok(registrations[0]!.execution!.identity.startedAt)
+  } finally { await sessions.stopAll(); await clean() }
+})
+
+test('a confirmed MCP no-spawn failure releases admission rather than leaving a login blocker', async () => {
+  const { guard, clean } = await fixture()
+  const sessions = createExecutorMcpSessionManager([{ name: 'absent', command: ['nessie-test-missing-binary-68c7'] }],
+    { maxResultBytes: 4096 }, { personalGuard: guard, log: () => undefined })
+  try {
+    await guard.activate(protection, async () => undefined)
+    const result = await sessions.listTools('absent', undefined, undefined, authority)
+    assert.equal(result.success, false)
     assert.equal((await guard.status()).registrations.length, 0)
   } finally { await sessions.stopAll(); await clean() }
 })
