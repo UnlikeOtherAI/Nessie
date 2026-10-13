@@ -6,9 +6,13 @@ export const AgentSkillLoadModeSchema = z.enum(['available', 'always', 'excluded
 export const AgentSkillSelectionSchema = z.object({
   skillId: z.string().uuid(), loadMode: AgentSkillLoadModeSchema,
 }).strict()
+export const UnavailableAgentSkillSelectionSchema = z.object({
+  slug: z.string().regex(/^[a-z][a-z0-9-]{0,79}$/u), loadMode: AgentSkillLoadModeSchema,
+}).strict()
 export const AgentSkillPolicyWriteSchema = z.object({
   mode: AgentSkillModeSchema, revision: z.number().int().min(0),
   selections: z.array(AgentSkillSelectionSchema).max(200),
+  unavailableSelections: z.array(UnavailableAgentSkillSelectionSchema).max(200).default([]),
 }).strict().refine((input) => new Set(input.selections.map((row) => row.skillId)).size === input.selections.length,
   { message: 'Choose each skill once' })
 export const PublishedSkillSummarySchema = z.object({
@@ -21,11 +25,13 @@ export const AgentSkillEffectiveRowSchema = z.object({
   skillId: z.string().uuid(), name: z.string(), slug: z.string(),
   loadMode: AgentSkillLoadModeSchema, inherited: z.boolean(), available: z.boolean(),
   releaseId: z.string().uuid().nullable(),
+  defaultLoadMode: z.enum(['available', 'always']).nullable().default(null),
 })
 export const AgentSkillPolicyRecordSchema = z.object({
   mode: AgentSkillModeSchema, revision: z.number().int(),
   selections: z.array(AgentSkillSelectionSchema), effective: z.array(AgentSkillEffectiveRowSchema),
   canEdit: z.boolean(),
+  unavailableSelections: z.array(UnavailableAgentSkillSelectionSchema).default([]),
 })
 export type AgentSkillPolicyInput = z.infer<typeof AgentSkillPolicyWriteSchema>
 export type AgentSkillPolicyRecord = z.infer<typeof AgentSkillPolicyRecordSchema>

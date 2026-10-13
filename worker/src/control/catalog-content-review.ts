@@ -49,8 +49,8 @@ export const executeCatalogContentReview = async (
     if (!deps.client) throw new Error('The content check service is unavailable')
     const snapshot = CatalogContentSnapshotSchema.parse(row.snapshot)
     if (catalogContentDigest(snapshot) !== row.digest) throw new Error('The content check snapshot changed')
-    const usage = attributionFromActorContext(actor, { systemComponent: 'catalog-content-review',
-      requestId: `catalog-content-review:${row.id}:${row.attempts + 1}` })
+    const usage = attributionFromActorContext({ ...actor, actionContext: { ...actor.actionContext,
+      requestId: `catalog-content-review:${row.id}:${row.attempts + 1}` } }, { systemComponent: 'catalog-content-review' })
     const previous = Array.isArray(row.units) ? row.units as ContentCheckUnit[] : []
     const result = await evaluateCatalogContent(snapshot, deps.client, usage, { signal, previous,
       onUnit: async (units) => write({ units: units as Prisma.InputJsonValue,
