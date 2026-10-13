@@ -13,6 +13,7 @@ import { listFavorites, setFavorite } from '../src/services/favorites.js'
 import { addMemberToChannel, removeMemberFromChannel } from '../src/services/channel-members.js'
 import { resolveChannelMentionAudience } from '../src/services/channel-mention-audience.js'
 import { resolveUserChannelRealtimeScopes } from '../src/services/realtime-events.js'
+import { createRequestHelpers } from '../src/lib/request-helpers.js'
 import { createOverviewFixture, overviewActor, type OverviewFixture } from './comms-overview-fixture.js'
 
 const databaseTest = process.env.DATABASE_URL ? test : test.skip
@@ -70,6 +71,9 @@ databaseTest('Clients retains its room and work without a project, with an entit
       buildChannelRealtimeScopes: ({ channelId }) => [{ kind: 'channel', channelId }] })
     assert.equal(realtime.some((scope) => scope.kind === 'channel' && scope.channelId === room.id), false,
       'stale channel membership cannot subscribe Clients work through normal channel discovery')
+    assert.deepEqual(createRequestHelpers(f.prisma).buildChannelRealtimeScopes({ channelId: room.id,
+      organizationId: f.org.id, systemChannelType: 'client_channel', visibility: 'public' }),
+    [{ kind: 'channel', channelId: room.id }], 'Clients activity is not broadcast organization-wide')
     assert.equal(await f.prisma.favorite.count({ where: { targetId: room.id } }), 1, 'stored history is preserved')
   })
 })
