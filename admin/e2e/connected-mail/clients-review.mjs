@@ -26,6 +26,11 @@ export const clientsConversationReview = async ({ adminUrl, assert, browser, sho
           approvalId, mailboxAddress: 'support@example.com', to: ['casey@acme.example'], cc: [], bcc: [],
           subject: 'Review this exact proposal', text: 'The complete Support reply.', status: 'pending',
           expiresAt: '2099-10-13T12:00:00Z', externalDisclosureSources: [],
+          replyReference: { occurredAt: '2026-10-13T12:00:00Z', coveredCount: 2 },
+          coveredEmails: [{ id: 'a6666666-6666-4666-8666-666666666666', conversationId: fixture.ids.conversation,
+            subject: 'Printer support', occurredAt: '2026-10-13T12:00:00Z', replyTarget: true },
+          { id: 'a7777777-7777-4777-8777-777777777777', conversationId: 'a8888888-8888-4888-8888-888888888888',
+            subject: 'Follow-up subject', occurredAt: '2026-10-13T11:00:00Z', replyTarget: false }],
           attachments: [{ kind: 'file', id: fileId, name: 'support-note.txt', contentType: 'text/plain',
             sizeBytes: '30', downloadUrl: `/api/attachments/${fileId}`, thumbnailUrl: null,
             width: null, height: null, fetch: null }],
@@ -56,6 +61,7 @@ export const clientsConversationReview = async ({ adminUrl, assert, browser, sho
       if (resolution === 'unavailable') {
         await form.getByRole('alert').waitFor()
         assert(await form.getByRole('button', { name: 'Send email', exact: true }).isDisabled(), 'missing draft enabled Send')
+        assert(await form.locator('details').count() === 0, 'unavailable preview disclosed selected-email context')
         await shot(page, `${width}-clients-conversation-review-unavailable`)
         await form.getByRole('button', { name: 'Cancel', exact: true }).click()
         await form.waitFor({ state: 'detached' })
@@ -68,6 +74,10 @@ export const clientsConversationReview = async ({ adminUrl, assert, browser, sho
       assert(await form.getByRole('textbox', { name: 'Message', exact: true }).isDisabled(), 'frozen draft became mutable')
       assert(await form.getByRole('textbox', { name: /^(Cc|Bcc)$/ }).count() === 0, 'empty recipients rendered')
       assert(new URL(page.url()).pathname.startsWith('/comms/conversations/'), 'review left Clients')
+      await form.locator('details summary').click()
+      const selected = await form.locator('details li').allTextContents()
+      assert(selected.length === 2 && selected[0].includes('Printer support') && selected[1].includes('Follow-up subject'),
+        'the complete frozen preview lost selected source subjects or order')
       await form.getByTestId('comms-attachment-file').getByRole('button', { name: 'support-note.txt', exact: true }).click()
       const viewer = page.getByTestId('attachment-viewer')
       await viewer.getByText('Controlled approval attachment', { exact: true }).waitFor()

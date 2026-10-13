@@ -829,6 +829,10 @@ attachments, refused Send, explicit retry and Cancel at desktop and phone widths
 For a focused repeat, pass `--review-only` to the same command; it runs those
 shared cases and saves separate `connected-mail-review` screenshots without
 replacing the completed provider, attachment-send and navigation evidence.
+The frozen preview regression combines selected-email coverage with authorized
+attachments. A failed full reread hides retained source subjects and counts as
+well as recipients, body and attachments; Send stays disabled while Cancel
+remains available.
 
 ## Sender-grouped Clients inbox
 

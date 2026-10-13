@@ -98,6 +98,13 @@ test('frozen mail previews keep the older shape and bound authorized attachment 
     contentType: 'text/plain', sizeBytes: '30', downloadUrl: '/api/attachments/file',
     thumbnailUrl: null, width: null, height: null, fetch: null }
   assert.equal(EmailDraftPreviewSchema.parse({ ...draft, attachments: [file] }).attachments?.length, 1)
+  const complete = { ...draft, attachments: [file],
+    replyReference: { occurredAt: '2026-10-13T12:00:00Z', coveredCount: 1 },
+    coveredEmails: [{ id: '33333333-3333-4333-8333-333333333333',
+      conversationId: '44444444-4444-4444-8444-444444444444', subject: 'Covered source subject',
+      occurredAt: '2026-10-13T12:00:00Z', replyTarget: true }] }
+  assert.deepEqual(EmailDraftPreviewSchema.parse(complete), complete,
+    'The complete preview retains coverage context and bounded file descriptors together')
   const oversized = { ...draft, attachments: Array.from({ length: 11 }, () => file) }
   assert.equal(EmailDraftPreviewSchema.safeParse(oversized).success, false)
 })
