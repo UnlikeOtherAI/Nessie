@@ -60,8 +60,14 @@ const items = (model: SidebarMenuModel, id: string): SidebarMenuItem[] => {
   return held.items
 }
 const rowsOf = (held: SidebarMenuItem[]): SidebarMenuRow[] =>
-  held.flatMap((item): SidebarMenuRow[] => item.kind === 'row' ? [item]
-    : item.kind === 'fold' && item.children.status === 'ready' ? rowsOf(item.children.items) : [])
+  held.flatMap((item): SidebarMenuRow[] => {
+    if (item.kind === 'row') {
+      const children = item.children
+      return [item, ...(children && !isSidebarBranch(children) && children.status === 'ready'
+        ? rowsOf(children.items) : [])]
+    }
+    return item.kind === 'fold' && item.children.status === 'ready' ? rowsOf(item.children.items) : []
+  })
 const rows = (model: SidebarMenuModel, id: string): SidebarMenuRow[] => rowsOf(items(model, id))
 const named = (held: SidebarMenuRow[], id: string): SidebarMenuRow => {
   const found = held.find((candidate) => candidate.id === id)
