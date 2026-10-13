@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { authenticatedSender, extractNewEmailText, inboundSpamReason } from '../src/mail-processing.js'
+import { authenticatedSender, extractNewEmailText, inboundSpamReason, isOversizeEmailStub } from '../src/mail-processing.js'
 
 const pass = { spam: 'PASS', virus: 'PASS', spf: 'PASS', dkim: 'PASS', dmarc: 'PASS' }
 test('mailbox trust bypasses only a spam verdict with authenticated aligned From', () => {
@@ -31,4 +31,12 @@ test('does not remove multilingual prose just because it resembles a reply separ
 test('an intentionally quoted historical excerpt remains searchable without a reliable structural boundary', () => {
   const body = 'Please consider this exact wording:\n> Earlier question'
   assert.equal(extractNewEmailText(body, ['Earlier question']), body)
+})
+
+test('oversize placeholders are identified by their exact platform receipt binding', () => {
+  const stub = { mailboxId: 'mailbox-one', receiptId: 'receipt-one:mailbox-one',
+    rfcMessageId: 'oversize-receipt-one@invalid' }
+  assert.equal(isOversizeEmailStub(stub), true)
+  assert.equal(isOversizeEmailStub({ ...stub, receiptId: 'receipt-two:mailbox-one' }), false)
+  assert.equal(isOversizeEmailStub({ ...stub, mailboxId: 'mailbox-two' }), false)
 })
