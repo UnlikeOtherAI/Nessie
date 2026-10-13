@@ -1531,6 +1531,7 @@ model UoaTeamSwitchIntent {
 }
 
 model Organization {
+  storageUsage OrganizationStorageUsage?
   toolImageAttachments ToolImageAttachment[]
   kelpieJobs KelpieJob[]
   smsBusinesses SmsBusiness[]
@@ -1729,6 +1730,22 @@ model Organization {
 
   @@unique([id, externalOrgId])
   @@map("organizations")
+}
+
+/// Nessie's product byte meter; no UOA commercial decision is persisted here.
+model OrganizationStorageUsage {
+  organizationId String @id @map("organization_id") @db.Uuid
+  blobBytes BigInt @default(0) @map("blob_bytes")
+  databaseBytes BigInt? @map("database_bytes")
+  databaseMeasuredAt DateTime? @map("database_measured_at")
+  revision BigInt @default(0)
+  measurementToken String? @map("measurement_token") @db.Uuid
+  measurementLeaseUntil DateTime? @map("measurement_lease_until")
+  updatedAt DateTime @default(now()) @map("updated_at")
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@index([databaseMeasuredAt, measurementLeaseUntil], map: "organization_storage_usage_due_idx")
+  @@map("organization_storage_usage")
 }
 
 model IntegratedProduct {
