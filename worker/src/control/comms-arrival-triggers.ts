@@ -59,6 +59,7 @@ const arrivalPayload = (
   receivedAt: event.occurredAt,
   folderIds: event.mailFolderIds ?? [],
   automationExcluded: event.automationExcluded ?? false,
+  excludedFolderIds: event.mailExcludedFolderIds ?? [],
   hasAttachments: (event.attachments ?? []).length > 0,
 })
 
@@ -108,7 +109,7 @@ export const dispatchEmailArrivals = async (
   let dispatched = 0
   for (const event of arrivals) {
     if (resolveMailAutomationAction(connection.mailAutomationSettings, connection.teamId ?? '',
-      event.mailFolderIds ?? [], { automationExcluded: event.automationExcluded }) === 'none') continue
+      event.mailFolderIds ?? [], { automationExcluded: event.automationExcluded, excludedFolderIds: event.mailExcludedFolderIds }) === 'none') continue
     await enqueueQueueJob(prisma, {
       topic: TRIGGER_EVENT_DISPATCH_TOPIC,
       payload: {
