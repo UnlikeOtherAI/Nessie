@@ -183,7 +183,12 @@ const resourceManifest = async (directory) => {
   }
 }
 
-export const stageLinuxPayload = async (stagingDirectory, version) => {
+// Entry selection is a build-time dependency. The production builders always
+// use the ordinary CLI; an installed-test candidate binds its separate entry
+// into its own immutable release rather than adding a runtime auth override.
+export const stageLinuxPayload = async (stagingDirectory, version, {
+  entryPoint = join(executorDirectory, 'src/index.ts'),
+} = {}) => {
   if (process.platform !== 'linux' || process.arch !== 'x64') throw new Error('Build Linux packages on a Linux x86_64 host.')
   const expectedStaging = resolve(executorDirectory, '../dist/executor-cli/linux-payload')
   if (resolve(stagingDirectory) !== expectedStaging) throw new Error('The Linux payload uses its dedicated build directory.')
@@ -208,7 +213,7 @@ export const stageLinuxPayload = async (stagingDirectory, version) => {
 
   const releaseStaging = join(stagingDirectory, INSTALL_PREFIX, '.release-staging')
   const prepared = await prepareExecutorRuntime({
-    entryPoint: join(executorDirectory, 'src/index.ts'),
+    entryPoint,
     executorVersion: version,
     nativeHelperPath: process.env.NESSIE_EXECUTOR_NATIVE_HELPER_PATH
       ?? join(executorDirectory, 'native/target/release/nessie-executor-native'),
