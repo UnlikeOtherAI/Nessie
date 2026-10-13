@@ -532,7 +532,16 @@
     "accessUnavailable": "Non si possono aggiungere agenti a questo canale.",
     "changeError": "Impossibile salvare la modifica. Riprova.",
     "openActivity": "Apri l'attività degli agenti",
-    "anAgent": "L'agente"
+    "anAgent": "L'agente",
+    "emailIntro": "Gli agenti preparano risposte per {{label}}. Per ogni email una persona deve premere Invia.",
+    "emailModes": {
+      "on_request": "Su richiesta",
+      "draft": "Bozza"
+    },
+    "emailModeHelp": {
+      "on_request": "Legge e prepara bozze su richiesta. Controlla l’email e premi personalmente Invia.",
+      "draft": "Prepara risposte ai nuovi messaggi. Controlla ogni email e premi personalmente Invia."
+    }
   },
   "agentLine": {
     "on": "Risposte automatiche attive · {{agent}}",
@@ -551,7 +560,17 @@
     "openChannel": "Apri il canale",
     "activity": "Attività dell'agente",
     "noResponder": "Nessun agente risponde più su questo canale, quindi le risposte automatiche non possono riprendere.",
-    "changed": "La conversazione è cambiata. Controlla l'ultimo messaggio e riprova."
+    "changed": "La conversazione è cambiata. Controlla l'ultimo messaggio e riprova.",
+    "emailOnRequest": "{{agent}} prepara bozze su richiesta · una persona preme Invia",
+    "emailOnDraft": "{{agent}} prepara bozze · una persona preme Invia",
+    "emailWorking": "{{agent}} sta preparando una bozza di email…",
+    "emailAwaitingApproval": "{{agent}} ha preparato un’email da controllare e inviare",
+    "emailPausedByPerson": "Preparazione delle bozze in pausa",
+    "emailPausedLimit": "Preparazione delle bozze in pausa",
+    "emailLimitDetail": "La ripresa prepara nuove bozze. Per ogni email una persona deve comunque premere Invia.",
+    "emailPausedAuthority": "Bozze in pausa: nessun gestore di questo account ha autorizzato l’agente",
+    "emailResume": "Riprendi le bozze",
+    "emailNoResponder": "Nessun agente prepara più bozze per questo account, quindi non è possibile riprendere."
   },
   "attachments": {
     "image": "Foto",
@@ -593,7 +612,7 @@
       },
       "agents": {
         "title": "Agenti che rispondono",
-        "body": "Un agente legge i documenti e le risposte salvate del tuo team, poi aiuta su richiesta, prepara bozze da approvare o risponde da solo. Decidi tu per ogni canale."
+        "body": "Gli agenti usano i documenti e le risposte salvate del team per aiutare su richiesta o preparare risposte. Le email attendono sempre che una persona prema Invia; sugli altri canali puoi consentire risposte automatiche."
       },
       "records": {
         "title": "Con chi stai parlando",
@@ -615,7 +634,7 @@
       },
       "answer": {
         "title": "Decidi chi risponde",
-        "body": "Le persone del team rispondono dalla Posta. Può aiutare anche un agente: legge i tuoi documenti e le risposte salvate, poi aiuta su richiesta, prepara bozze da approvare o risponde da solo.",
+        "body": "Le persone rispondono dalla posta in arrivo. Gli agenti possono preparare email che una persona controlla e invia; sugli altri canali puoi anche consentire risposte automatiche.",
         "open": "Scegli chi risponde su {{channel}}",
         "docs": "Scrivi cosa devono sapere gli agenti",
         "replies": "Risposte salvate",

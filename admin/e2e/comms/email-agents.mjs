@@ -1,64 +1,137 @@
 #!/usr/bin/env node
-// Shared email reuses the same Clients channel agent controls, reached from Channels.
+// The existing Clients controls must tell the truth about each provider's sending policy.
 import { mkdir } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
 import { chromium } from 'playwright-core'
-
 import { startAdmin } from '../connected-mail/servers.mjs'
 import { createHarness, assert } from './meta-harness.mjs'
 import { metaIds } from './meta-fixtures.mjs'
 
 const shots = process.env.COMMS_SHOTS_DIR || join(homedir(), '.nessie', 'testing', 'clients-email', 'screenshots')
-const run = async () => {
-  await mkdir(shots, { recursive: true })
-  const admin = await startAdmin()
-  const browser = await chromium.launch({ headless: true, executablePath: process.env.CHROMIUM_PATH || undefined })
-  try {
-    for (const [viewport, width, height] of [['desktop', 1280, 800], ['phone', 390, 844]]) {
-      const h = await createHarness(browser, { viewport, width, height, shots })
-      const { page, fixture } = h
-      const email = fixture.ids.endpoint
-      let agents = []
-      const candidates = [{ agentId: metaIds.juno, name: 'Support', visibility: 'team' }]
-      // Same server contract as the enrolled email route; no provider calls.
-      await h.context.route(`**/api/comms/endpoints/${email}/**`, (route, request) => {
-        const url = new URL(request.url())
-        const rest = url.pathname.split(`${email}/`)[1]
-        const json = (data) => route.fulfill({ contentType: 'application/json', body: JSON.stringify({ data }) })
-        if (rest === 'agents') return json({ agents, roomChannelId: null })
-        if (rest === 'agent-candidates') return json({ agents: candidates.filter((candidate) =>
-          !agents.some((agent) => agent.agentId === candidate.agentId)) })
-        if (rest?.startsWith('agents/') && request.method() === 'PUT') {
-          const { mode } = JSON.parse(request.postData())
-          agents = [{ ...candidates[0], mode, authorized: true }]
-          return json({ agentId: metaIds.juno, mode })
-        }
-        return fixture.respond(route, request)
-      })
-      fixture.setEmailAgentManagement(true)
-      await h.goto('/comms/accounts')
-      try { await page.getByText('support@example.com', { exact: true }).click() }
-      catch (error) {
-        await page.screenshot({ path: join(shots, `${viewport}-failure.png`), fullPage: true })
-        throw new Error(`${error.message}\n${(await page.locator('body').innerText()).slice(0, 1600)}\n`
-          + JSON.stringify(h.errors))
-      }
-      await page.waitForURL(`**/comms/accounts/${email}`)
-      const section = page.getByRole('region', { name: 'Agents', exact: true })
-      await section.getByRole('combobox', { name: 'Choose an agent' }).selectOption(metaIds.juno)
-      await section.getByRole('combobox', { name: 'Role for the new agent' }).selectOption('auto')
-      await section.getByRole('button', { name: 'Add agent' }).click()
-      await section.getByRole('link', { name: 'Support', exact: true }).waitFor()
-      assert(await section.getByRole('combobox', { name: 'Role for Support' }).inputValue() === 'auto',
-        'the existing email channel section did not save automatic responder mode')
-      await h.shot('email-channel', 'automatic-support', { scrollTo: section })
-      await section.getByRole('combobox', { name: 'Role for Support' }).selectOption('draft')
-      await section.getByText('Drafts a reply to every new message. A person approves each one.').first().waitFor()
-      assert(agents[0]?.mode === 'draft', 'email role edit did not use the same endpoint route')
-      await h.close()
-      process.stdout.write(`${viewport} enrolled-email agent flow passed\n`)
+const values = (picker) => picker.locator('option').evaluateAll((options) => options.map((option) => option.value))
+const same = (actual, expected, message) => assert(JSON.stringify(actual) === JSON.stringify(expected), message)
+
+const checkPolicy = async (h) => {
+  const { page, fixture, context } = h
+  const endpointId = fixture.ids.endpoint
+  const candidates = [{ agentId: metaIds.juno, name: 'Support', visibility: 'team' }]
+  let agents = []
+  let provider = 'email'
+  const writes = []
+  const json = (route, data) => route.fulfill({ contentType: 'application/json', body: JSON.stringify({ data }) })
+  await context.route('**/api/comms/endpoints', (route, request) => fixture.respond({
+    fulfill: (options) => {
+      const body = JSON.parse(options.body)
+      body.data.endpoints = body.data.endpoints.map((endpoint) => endpoint.id === endpointId
+        ? { ...endpoint, provider, address: provider === 'sms' ? '+420720123456' : endpoint.address } : endpoint)
+      return route.fulfill({ ...options, body: JSON.stringify(body) })
+    },
+  }, request))
+  await context.route(`**/api/comms/endpoints/${endpointId}/**`, (route, request) => {
+    const rest = new URL(request.url()).pathname.split(`${endpointId}/`)[1]
+    if (rest === 'agents') return json(route, { agents, roomChannelId: null })
+    if (rest === 'agent-candidates') return json(route, { agents: candidates.filter((candidate) =>
+      !agents.some((agent) => agent.agentId === candidate.agentId)) })
+    if (rest?.startsWith('agents/') && request.method() === 'PUT') {
+      const agentId = rest.split('/')[1]
+      const { mode } = request.postDataJSON()
+      writes.push({ agentId, mode, provider })
+      const held = agents.find((agent) => agent.agentId === agentId)
+        ?? candidates.find((agent) => agent.agentId === agentId)
+      assert(held, 'the selected agent must exist')
+      agents = [...agents.filter((agent) => agent.agentId !== agentId), { ...held, mode, authorized: true }]
+      return json(route, { agentId, mode })
     }
-  } finally { await browser.close(); await admin.stop() }
+    return fixture.respond(route, request)
+  })
+  fixture.setEmailAgentManagement(true)
+  await h.goto('/comms/accounts')
+  await page.getByText('support@example.com', { exact: true }).click()
+  await page.waitForURL(`**/comms/accounts/${endpointId}`)
+  const section = page.getByRole('region', { name: 'Agents', exact: true })
+  const addMode = section.getByRole('combobox', { name: 'Role for the new agent' })
+  await addMode.waitFor()
+  same(await values(addMode), ['on_request', 'draft'], 'email offered autonomous sending')
+  await section.getByText('Agents prepare replies for Support. A person must press Send for every email.').waitFor()
+  await section.getByRole('combobox', { name: 'Choose an agent' }).selectOption(metaIds.juno)
+  await addMode.selectOption('draft')
+  await section.getByRole('button', { name: 'Add agent' }).click()
+  const supportMode = section.getByRole('combobox', { name: 'Role for Support' })
+  await supportMode.waitFor()
+  same(writes, [{ agentId: metaIds.juno, mode: 'draft', provider: 'email' }], 'email enrollment did not save Draft')
+  await h.shot('email-policy', 'new-draft', { scrollTo: section })
+
+  const other = { agentId: metaIds.mira, name: 'Helper', visibility: 'team', mode: 'on_request', authorized: true }
+  agents = [{ ...candidates[0], mode: 'auto', authorized: false }, other]
+  const before = writes.length
+  await h.reload()
+  await supportMode.waitFor()
+  assert(await supportMode.inputValue() === 'draft', 'legacy automatic email role is not presented as Draft')
+  same(await values(supportMode), ['on_request', 'draft'], 'legacy email role restored the Auto option')
+  assert(writes.length === before && agents.find((agent) => agent.agentId === metaIds.juno).mode === 'auto',
+    'reading the legacy role silently saved a new configuration')
+  await section.getByText('Prepares replies to new messages. Review each email and press Send yourself.').waitFor()
+  await h.shot('email-policy', 'legacy-draft', { scrollTo: section })
+  await section.getByRole('button', { name: 'Turn back on', exact: true }).click()
+  await section.getByRole('button', { name: 'Turn back on', exact: true }).waitFor({ state: 'detached' })
+  same(writes.at(-1), { agentId: metaIds.juno, mode: 'draft', provider: 'email' }, 'reauthorization posted legacy Auto')
+  same(agents.find((agent) => agent.agentId === metaIds.mira), other, 'reauthorizing one agent amended another')
+  await supportMode.selectOption('on_request')
+  await section.locator(`li[data-agent-id="${metaIds.juno}"]`)
+    .getByText('Reads and drafts when asked. Review the email and press Send yourself.').waitFor()
+  same(writes.at(-1), { agentId: metaIds.juno, mode: 'on_request', provider: 'email' }, 'On request did not save')
+  await h.shot('email-policy', 'on-request', { scrollTo: section })
+
+  // The same existing control keeps automatic choices for non-email providers.
+  for (provider of ['facebook', 'sms']) {
+    agents = [{ ...candidates[0], mode: 'draft', authorized: true }]
+    await h.reload()
+    await supportMode.waitFor()
+    same(await values(supportMode), ['on_request', 'draft', 'auto'], `${provider} lost automatic mode`)
+    await supportMode.selectOption('auto')
+    await section.getByText("Answers new messages on its own. It hands over when it can't help.").waitFor()
+    same(writes.at(-1), { agentId: metaIds.juno, mode: 'auto', provider }, `${provider} Auto was rewritten`)
+    await h.shot('agent-policy', `${provider}-automatic`, { scrollTo: section })
+  }
+
+  provider = 'email'
+  const automation = { state: 'on', mode: 'auto', agent: { id: metaIds.juno, name: 'Support' },
+    detail: null, activity: null, canResume: true }
+  const states = [
+    ['on', 'Support prepares drafts · a person presses Send'],
+    ['working', 'Support is preparing an email draft…'],
+    ['paused_by_person', 'Drafting paused'],
+    ['awaiting_approval', 'Support prepared an email for you to review and send'],
+  ]
+  for (const [state, text] of states) {
+    fixture.setConversationAutomation({ ...automation, state })
+    await h.goto(`/comms/conversations/${fixture.ids.conversation}`)
+    const line = page.getByTestId('agent-line')
+    await line.getByText(text, { exact: true }).waitFor()
+    assert(!(await line.innerText()).includes('Auto replies'), 'email status promises automatic sending')
+    if (state === 'paused_by_person') await line.getByRole('button', { name: 'Resume drafting', exact: true }).waitFor()
+    if (state === 'awaiting_approval') await line.getByRole('button', { name: 'Review', exact: true }).waitFor()
+    await h.shot('email-policy', `status-${state}`)
+  }
+  fixture.meta.setAutomation(metaIds.dana, 'paused_by_person')
+  await h.goto(`/comms/conversations/${metaIds.dana}`)
+  await page.getByTestId('agent-line').getByRole('button', { name: 'Resume auto replies', exact: true }).waitFor()
 }
-run().catch((error) => { process.stderr.write(`${error.stack || error}\n`); process.exitCode = 1 })
+
+await mkdir(shots, { recursive: true })
+const admin = await startAdmin()
+const browser = await chromium.launch({ headless: true, executablePath: process.env.CHROMIUM_PATH || undefined })
+try {
+  for (const [viewport, width, height] of [['desktop', 1280, 800], ['phone', 390, 844]]) {
+    const h = await createHarness(browser, { viewport, width, height, shots })
+    try { await checkPolicy(h); await h.close() }
+    catch (error) {
+      await h.page.screenshot({ path: join(shots, `${viewport}-email-policy-failed.png`), fullPage: true })
+      process.stderr.write(`${h.page.url()}\n${h.errors.join('\n')}\n`
+        + `${(await h.page.locator('body').innerText()).slice(0, 4000)}\n`)
+      throw error
+    }
+    process.stdout.write(`${viewport} email policy and non-email mode preservation passed\n`)
+  }
+} finally { await browser.close(); await admin.stop() }

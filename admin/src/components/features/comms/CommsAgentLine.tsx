@@ -7,6 +7,7 @@ import { ApiClientError } from '@nessie/client-core'
 import { CLIENTS_AGENT_REPLY_CAPS, type CommsAutomationState, type CommsConversationDetail } from '@nessie/schemas'
 import { useCommsMutation } from '../../../facades/comms/hooks'
 import { CommsMailDraftReview } from './CommsMailDraftReview'
+import { presentedCommsAgentMode } from './agent-mode-policy'
 
 type Conversation = CommsConversationDetail['conversation']
 
@@ -42,22 +43,29 @@ export const CommsAgentLine = ({ conversation }: { conversation: Conversation })
   const { activity, agent, canResume, detail, mode, state } = conversation.automation
   if (state === 'off') return null
 
+  const email = conversation.provider === 'email'
+  const presentedMode = mode === null ? null : presentedCommsAgentMode(conversation.provider, mode)
   const name = agent?.name ?? t('agents.anAgent')
   const sentence = (() => {
     switch (state) {
-      case 'on': return mode === 'draft' ? t('agentLine.onDraft', { agent: name }) : t('agentLine.on', { agent: name })
-      case 'working': return t('agentLine.working', { agent: name })
-      case 'awaiting_approval': return t('agentLine.awaitingApproval', { agent: name })
-      case 'paused_by_person': return t('agentLine.pausedByPerson')
+      case 'on': return email
+        ? presentedMode === 'on_request' ? t('agentLine.emailOnRequest', { agent: name })
+          : t('agentLine.emailOnDraft', { agent: name })
+        : presentedMode === 'draft' ? t('agentLine.onDraft', { agent: name }) : t('agentLine.on', { agent: name })
+      case 'working': return email
+        ? t('agentLine.emailWorking', { agent: name }) : t('agentLine.working', { agent: name })
+      case 'awaiting_approval': return email
+        ? t('agentLine.emailAwaitingApproval', { agent: name }) : t('agentLine.awaitingApproval', { agent: name })
+      case 'paused_by_person': return email ? t('agentLine.emailPausedByPerson') : t('agentLine.pausedByPerson')
       case 'paused_by_agent': return detail
         ? t('agentLine.pausedByAgent', { agent: name, detail })
         : t('agentLine.pausedByAgentNoDetail', { agent: name })
-      case 'paused_limit': return t('agentLine.pausedLimit')
-      default: return t('agentLine.pausedAuthority')
+      case 'paused_limit': return email ? t('agentLine.emailPausedLimit') : t('agentLine.pausedLimit')
+      default: return email ? t('agentLine.emailPausedAuthority') : t('agentLine.pausedAuthority')
     }
   })()
   const sentenceTitle = state === 'paused_limit'
-    ? t('agentLine.limitDetail', {
+    ? email ? t('agentLine.emailLimitDetail') : t('agentLine.limitDetail', {
       perDay: CLIENTS_AGENT_REPLY_CAPS.perConversationPerDay,
       perHour: CLIENTS_AGENT_REPLY_CAPS.perConversationPerHour,
     })
@@ -72,7 +80,9 @@ export const CommsAgentLine = ({ conversation }: { conversation: Conversation })
     try { await action() } catch (cause) { setError(refusal(cause)) }
   }
   const resumeRefusal = (cause: unknown) => {
-    if (cause instanceof ApiClientError && cause.code === 'NO_RESPONDER') return t('agentLine.noResponder')
+    if (cause instanceof ApiClientError && cause.code === 'NO_RESPONDER') {
+      return email ? t('agentLine.emailNoResponder') : t('agentLine.noResponder')
+    }
     if (cause instanceof ApiClientError && cause.status === 409) return t('agentLine.changed')
     return t('reader.actionError')
   }
@@ -105,7 +115,7 @@ export const CommsAgentLine = ({ conversation }: { conversation: Conversation })
               onClick={() => void run(() => mutation.resume.mutateAsync(conversation.revision), resumeRefusal)}
               type="button"
             >
-              {t('agentLine.resume')}
+              {email ? t('agentLine.emailResume') : t('agentLine.resume')}
             </button>
           ) : null}
           {emailReview ? <button className={buttonClass} onClick={() => setReviewOpen(true)} type="button">
