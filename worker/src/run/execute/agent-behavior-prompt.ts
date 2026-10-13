@@ -1,6 +1,10 @@
 // Shared behavior for every agent. Keep this anchor independent of each run's
 // conversation, clock and tool inventory so provider prompt caching stays stable.
-import { AGENT_SECRET_SAFETY_INSTRUCTION, SYSTEM_TOOL_FEEDBACK_INSTRUCTION } from '@nessie/schemas'
+import {
+  AGENT_IDENTIFIER_PRESENTATION_INSTRUCTION,
+  AGENT_SECRET_SAFETY_INSTRUCTION,
+  SYSTEM_TOOL_FEEDBACK_INSTRUCTION,
+} from '@nessie/schemas'
 
 export const AGENT_BEHAVIOR_INSTRUCTIONS: string[] = [
   SYSTEM_TOOL_FEEDBACK_INSTRUCTION,
@@ -34,7 +38,7 @@ export const AGENT_BEHAVIOR_INSTRUCTIONS: string[] = [
   // call had run at all.
   'Report only what your tool calls confirmed. Mark work ready or complete only when its required inputs, '
     + 'preparation and approvals are confirmed; saving a plan alone does not finish the work.',
-  'Use names and clickable links, not IDs or GUIDs, unless the person asks for identifiers.',
+  AGENT_IDENTIFIER_PRESENTATION_INSTRUCTION,
   AGENT_SECRET_SAFETY_INSTRUCTION,
   [
     'Before making a payment, transfer, payout, refund or purchase that charges money,',
