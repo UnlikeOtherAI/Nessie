@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next'
 import type { AgentModelOption } from '../../../lib/api-client'
 import { useLocalInferenceHosts } from '../../../facades/local-inference/hooks'
 import { Notice } from '../../primitives/Notice'
+import { PersonalPlanUsage } from './PersonalPlanUsage'
 
 type LocalModelNoticeProps = {
   agentId: string | undefined
@@ -19,7 +20,10 @@ export const LocalModelNotice = ({ agentId, option }: LocalModelNoticeProps) => 
   const hosts = useLocalInferenceHosts()
   const personalPlan = option.source === 'personal_plan'
   const disclosure = personalPlan
-    ? <Notice tone="neutral">{t('localInference.personalPlanDisclosure')}</Notice> : null
+    ? <div className="grid gap-1.5">
+      <Notice tone="neutral">{t('localInference.personalPlanDisclosure')}</Notice>
+      <PersonalPlanUsage />
+    </div> : null
   if (!agentId) {
     return <Notice tone="neutral">{t('localInference.binding.createWithHostedModel')}</Notice>
   }

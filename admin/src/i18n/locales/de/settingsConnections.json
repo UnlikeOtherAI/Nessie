@@ -414,6 +414,8 @@
     "privateAgents": "{{count}} weitere Agents sind nur für ihre Inhaber sichtbar und werden hier nicht aufgeführt."
   },
   "localInference": {
+    "usingChatgptPlan": "Nutzt dein ChatGPT-Abo",
+    "manageChatgptUsage": "Nutzung verwalten",
     "personalPlanDisclosure": "OpenAI verarbeitet diese Anfragen mit Ihrem ChatGPT-Tarif. Nessie berechnet keine zusätzliche Inferenzgebühr. Nur Ihre privaten Agenten können ihn nutzen.",
     "personalPlanUnavailable": "Ihr ChatGPT-Computer oder Konto ist nicht verfügbar. Öffnen Sie Nessie auf diesem Computer, um das Konto erneut zu verbinden.",
     "policy": {

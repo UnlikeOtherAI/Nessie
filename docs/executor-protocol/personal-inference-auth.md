@@ -16,6 +16,11 @@ at 1280 and 390 pixels. These consumers do not activate authentication or
 advertise an unavailable native connection flow.
 The effort form uses the shared `AgentEffort` contract, including the personal
 source's `max` choice; provider output limits remain a separate capability.
+The shared usage doorway opens `https://chatgpt.com/settings/usage`, as linked
+by the [official SIWC cookbook](https://developers.openai.com/cookbook/articles/sign-in-with-chatgpt).
+It carries no account or credential parameters and is available beside the
+selected personal model; the source's opaque profile namespace is never a
+human-facing model label.
 
 ## Implemented contract checkpoint
 

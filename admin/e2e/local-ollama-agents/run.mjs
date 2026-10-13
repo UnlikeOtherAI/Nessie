@@ -90,6 +90,9 @@ try {
   await page.getByText('Your AI plans', { exact: true }).waitFor()
   await page.getByRole('option', { name: /GPT-6.1 Sol/ }).click()
   await designer.getByText('OpenAI processes these requests using your ChatGPT plan.', { exact: false }).waitFor()
+  await designer.getByText('Using ChatGPT plan', { exact: true }).waitFor()
+  assert.equal(await designer.getByRole('link', { name: 'Manage usage', exact: true }).getAttribute('href'),
+    'https://chatgpt.com/settings/usage')
   assert.equal(await designer.getByText(/opaque-profile|Ollama|local models never/i).count(), 0)
   assert.equal(await designer.getByRole('combobox').inputValue(), 'GPT-6.1 Sol')
   await save.click()
@@ -170,6 +173,8 @@ try {
   assert.equal(await page.getByRole('listbox').evaluate((panel) => getComputedStyle(panel).opacity), '1')
   await page.screenshot({ fullPage: true, path: resolve(screenshots, 'chatgpt-computer-picker-phone.png') })
   await designer.getByRole('combobox').press('Escape')
+  await designer.getByRole('link', { name: 'Manage usage', exact: true }).focus()
+  assert.equal(await page.evaluate(() => document.activeElement?.textContent?.trim()), 'Manage usage')
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false)
   await page.screenshot({ fullPage: true, path: resolve(screenshots, 'phone-doorways-and-policy.png') })
   assert.deepEqual(errors, [], errors.join(' | '))

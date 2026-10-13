@@ -1,5 +1,8 @@
 import { z } from 'zod'
 
+/** The SIWC cookbook's ChatGPT Settings → Usage doorway. No credentials travel in this URL. */
+export const CHATGPT_MANAGE_USAGE_URL = 'https://chatgpt.com/settings/usage'
+
 const ApiOrigin = z.string().url().max(2048).superRefine((value, context) => {
   try {
     const url = new URL(value)
