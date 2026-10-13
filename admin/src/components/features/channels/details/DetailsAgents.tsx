@@ -59,7 +59,7 @@ export const DetailsAgents = ({
   const refusalKey = agentBindingRefusalKey(refusal)
 
   return (
-    <div className="grid gap-3">
+    <div className="grid min-w-0 grid-cols-1 gap-3">
       {!canPlace ? (
         <p className="text-sm text-[color:var(--tx3)]">
           {t('overhaul.agentManagePermission')}
@@ -74,7 +74,7 @@ export const DetailsAgents = ({
       <FormError>{refusalKey ? t(refusalKey)
         : refusal ? formErrorMessage(refusal, t('overhaul.agentChangeFailed')) : undefined}</FormError>
 
-      <div className="grid gap-0.5">
+      <div className="grid min-w-0 grid-cols-1 gap-0.5">
         <div className={sectionHeadingClass}>{t('overhaul.inChannel')}</div>
         {placed.map((agent) => (
           <CurrentAgentRow
@@ -97,7 +97,7 @@ export const DetailsAgents = ({
       </div>
 
       {available.length > 0 ? (
-        <div className="grid gap-0.5 border-t border-[color:var(--sep)] pt-3">
+        <div className="grid min-w-0 grid-cols-1 gap-0.5 border-t border-[color:var(--sep)] pt-3">
           <div className={sectionHeadingClass}>{t('overhaul.addToChannel')}</div>
           {available.map((agent) => (
             <AvailableAgentRow

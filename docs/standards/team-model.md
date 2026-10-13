@@ -73,6 +73,8 @@ and read-only-channel refusals retain typed 403 responses; Details → Agents
 shows the corresponding localized next step. The focused
 `test:agent-email-identity` API gate covers canonical placement and refusal
 responses, and `test:e2e:channel-agent-controls` covers their rendered recovery.
+The shared Agents section constrains its grid to the available width so placed
+agents, removal controls and refusal messages remain reachable on phones.
 
 This is the part that trips everyone, so read it once and it will stop biting:
 
