@@ -37,12 +37,16 @@ const effectiveHistoryPolicy = (policy: CompanyHistoryPolicy, now = Date.now()):
   policy.kind !== 'local' && policy.validUntil && policy.validUntil.getTime() <= now
     ? { kind: 'unavailable', since: new Date(now - 14 * 24 * 60 * 60_000) } : policy
 
-export const companyMessageHistoryWhere = (policy: CompanyHistoryPolicy, now = Date.now()): Prisma.MessageWhereInput => {
+export const companyMessageHistoryWhere = (
+  policy: CompanyHistoryPolicy, now = Date.now(),
+): Prisma.MessageWhereInput => {
   const effective = effectiveHistoryPolicy(policy, now)
   return effective.since ? { createdAt: { gte: effective.since } } : {}
 }
 
-export const companyHistorySql = (policy: CompanyHistoryPolicy, qualifiedColumn: string, now = Date.now()): Prisma.Sql => {
+export const companyHistorySql = (
+  policy: CompanyHistoryPolicy, qualifiedColumn: string, now = Date.now(),
+): Prisma.Sql => {
   if (!/^[a-z][a-z0-9_]*\."?[a-z][a-z0-9_]*"?$/.test(qualifiedColumn)) {
     throw new Error('INVALID_HISTORY_COLUMN')
   }
