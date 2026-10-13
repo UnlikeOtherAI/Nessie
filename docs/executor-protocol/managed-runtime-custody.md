@@ -59,3 +59,13 @@ must be stated in the local preflight. This boundary does not defend deliberate 
 administrator compromise. Windows requires its actual signed service-wide launch
 barrier and interactive-user companion; macOS requires its managed immutable native
 creation path. Neither platform inherits Linux eligibility from these primitives.
+
+
+Installed-entrypoint checks are distinct from live probes. The personal CLI currently
+requires the exact root-owned package launcher for its immutable release and refuses
+known Desktop/AppImage desktop registrations, old unversioned package runtimes and
+alternate installed CLI entrypoints. A newer file beside a previously loaded process
+never adopts that process. An updated Desktop launch consumer must join this same
+native gate before that installed context can be eligible; merely closing its UI
+is insufficient. This conservative limitation is surfaced before OAuth, while
+ordinary disconnected Desktop/local-weight execution keeps its existing behavior.

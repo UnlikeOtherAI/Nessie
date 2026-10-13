@@ -53,6 +53,7 @@ fn processes() -> Result<Vec<Process>, NativeError> {
         if metadata.uid() == 0
             && command != "node"
             && command != "nodejs"
+            && !["nessie", "Nessie", "nessie-desktop"].contains(&command)
             && !command.starts_with("nessie-executor")
         {
             continue;
@@ -82,6 +83,9 @@ fn processes() -> Result<Vec<Process>, NativeError> {
             "nodejs",
             "nessie-executor-runtime",
             "nessie-executor-native",
+            "nessie",
+            "Nessie",
+            "nessie-desktop",
         ]
         .contains(&name)
             || name.starts_with("nessie-executor")
@@ -193,6 +197,7 @@ pub fn barrier(nonce: &str) -> Result<(), NativeError> {
     managed_runtime_context::require_custody_context()?;
     let barrier = managed_runtime_context::Barrier::acquire()?;
     barrier.check_protection()?;
+    crate::managed_installed::verify(&release)?;
     let own = unsafe { libc::getpid() };
     let native_digest = loaded_digest(own)?;
     // Root launch journals contain public process-generation metadata only.

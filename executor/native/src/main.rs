@@ -11,6 +11,8 @@ mod managed_inventory;
 mod managed_machine_barrier;
 #[cfg(target_os = "linux")]
 mod managed_transition;
+#[cfg(target_os = "linux")]
+mod managed_installed;
 mod personal_state;
 mod personal_state_context;
 mod job_run;
