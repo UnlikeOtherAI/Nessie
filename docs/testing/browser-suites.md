@@ -15,6 +15,14 @@ They run locally on request, never in GitHub Actions; the rules are in
 - **Project usability browser coverage:** run
   `DATABASE_URL=… pnpm --filter @nessie/admin test:e2e:project-usability`.
   This is a manual local suite using its fixed-port lifecycle harness.
+- **Project Docs creation:** run `pnpm --filter @nessie/admin test:e2e:project-docs`.
+  The real shared provider, Finder, editor and nested navigation run over an
+  isolated API fixture whose paginated spaces list omits the canonical folder.
+  At 1280 and 390 px it checks Columns, Tree and List creation, the exact
+  canonical-space write, failed-read Retry and read-only permissions. Set
+  `PROJECT_DOCS_SCREENSHOT_DIRECTORY` outside the worktree to preserve evidence.
+  This checks the UI contract; existing API knowledge tests own server access
+  and canonical provisioning.
 - **Mailbox onboarding browser coverage:** run
   `pnpm --filter @nessie/admin test:e2e:mailbox-onboarding` manually. It uses
   the managed admin lifecycle. It walks the connect ladder — password, one mail server, the one
