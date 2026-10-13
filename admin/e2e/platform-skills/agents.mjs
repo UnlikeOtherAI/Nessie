@@ -108,7 +108,8 @@ try {
         await shoot('built-in')
       } catch (error) {
         await page.screenshot({ path: resolve(output, `skills-failure-${locale}-${width}.png`), fullPage: true })
-        console.log('Skill journey failure', page.url(), errors, await page.locator('body').innerText())
+        console.log('Skill journey failure', locale, width, page.url(), errors, state.policy,
+          state.calls.slice(-6), await page.locator('body').innerText())
         throw error
       } finally { await context.close() }
     }
