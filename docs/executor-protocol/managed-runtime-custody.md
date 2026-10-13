@@ -1,0 +1,61 @@
+# Managed runtime custody
+
+Personal credential activation requires creation proof for every supported local
+runtime, plus independent live inventory. The Linux package supplies one fixed
+native launch path; development Node, old packages and untracked processes do not
+become trusted by reporting a version or hashing their current working files.
+
+The package installs a root-owned readonly release under
+`/usr/lib/nessie-executor/releases/<manifest-sha256>`. The manifest binds Node, the
+bundled executor, the static native helper and sandbox resource manifest. The
+native helper checks its actual kernel executable, opens and retains the immutable
+release files, scrubs Node/dynamic-loader/helper overrides, derives HOME from the
+OS account, and executes the verified Node descriptor with the fixed bundled entry.
+The child cannot execute before durable creation metadata is published. The native
+parent retains its process generation, release and probe endpoint for the whole
+child lifetime. Coding host and compiled control bridge children use this same
+entrypoint; existing arbitrary agent/terminal helpers remain activation blockers.
+
+Every managed launch joins the fixed root-owned machine lock and its owner-account
+kernel lock. An activation inventory holds both locks through the controller's
+durable protection publication. The native probe independently enumerates actual
+same-user processes, elevated Node/product runtimes and descendants. It retains
+kernel process handles and authenticates each creation supervisor through a fresh
+nonce, Unix peer credentials, boot ID, PID/start generation and loaded executable
+digest. Unknown processes, inaccessible observations, unsupported generations or
+unproven descendants refuse activation. Journals and sockets are evidence inputs,
+never the inventory itself.
+
+Before publishing the callback frame, the probe writes a public-only transition
+claim naming the controller's retained creation record. If the probe dies, new
+launches remain fenced while that controller can still write. Recovery requires a
+different kernel boot or positive controller/supervisor generation absence together
+with removal of its original creation journal. Normal journal removal occurs only
+after the supervisor has reaped its complete adopted tree. A same-boot orphan with
+an uncertain descendant remains blocked. Incomplete pre-publication drafts recover
+under the same kernel locks; transport abort is never tree-stop proof.
+
+The root installer creates `/var/lib/nessie-executor/custody-admission.lock` once.
+It validates ownership, ordinary-file/link shape, mode and protocol marker; it
+never replaces the inode on upgrade or uninstall. Elevated managed execution uses
+public root-owned process journals and reads only public protection metadata. It
+checks all authoritative account homes while holding the machine lock. Any
+protected profile, unresolved transition or credential-bearing process refuses
+root host execution. Conversely, any live elevated product runtime blocks personal
+activation for its entire lifetime. The root controller never reads provider
+credentials or supplies tokens to another process.
+
+This is creation/lifetime custody, not a sandbox. While a personal profile is
+protected, all arbitrary terminal, coding and custom stdio execution is refused,
+including private-owner work. Existing host leases block activation; they are not
+silently terminated. Trusted control/inference code still rechecks its guard.
+Clearing the last fence requires credential deletion and positive credential-process
+clearance, independently of provider usage or pending receipt settlement.
+
+Linux personal auth requires a native non-elevated OS context. WSL, containers and
+unknown contexts refuse it; disconnected local-weight execution keeps its existing
+availability. Installation/update/restart and closing an elevated or old runtime
+must be stated in the local preflight. This boundary does not defend deliberate OS
+administrator compromise. Windows requires its actual signed service-wide launch
+barrier and interactive-user companion; macOS requires its managed immutable native
+creation path. Neither platform inherits Linux eligibility from these primitives.
