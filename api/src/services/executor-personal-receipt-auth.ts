@@ -92,7 +92,8 @@ export const authorizeExecutorPersonalReceipt = async (
   if (!snapshot.success || !sameExecutorInferenceSource(source.data, snapshot.data.inferenceSource)
     || snapshot.data.hostId !== host.id || snapshot.data.hostEpoch !== attempt.hostEpoch
     || snapshot.data.bindingId !== attempt.bindingId || snapshot.data.modelDigest !== attempt.modelDigest
-    || canonicalExecutorJson(snapshot.data.personalAuthority) !== canonicalExecutorJson(authority.data)) return null
+    || canonicalExecutorJson({ ...snapshot.data.personalAuthority, runId: attempt.runId })
+      !== canonicalExecutorJson(authority.data)) return null
   if (result?.success && (result.data.dispatchFence !== attempt.dispatchFence
     || result.data.result.modelDigest !== attempt.modelDigest
     || !sameExecutorInferenceSource(source.data, result.data.result.inferenceSource))) return null
