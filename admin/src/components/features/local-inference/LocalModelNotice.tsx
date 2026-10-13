@@ -19,16 +19,20 @@ export const LocalModelNotice = ({ agentId, option }: LocalModelNoticeProps) => 
   const { t } = useTranslation('settingsConnections')
   const hosts = useLocalInferenceHosts()
   const personalPlan = option.source === 'personal_plan'
+  const host = hosts.data?.hosts.find((candidate) => candidate.id === option.localInferenceHostId
+    && candidate.role === (personalPlan ? 'chatgpt' : 'local_weights'))
   const disclosure = personalPlan
     ? <div className="grid gap-1.5">
       <Notice tone="neutral">{t('localInference.personalPlanDisclosure')}</Notice>
-      <PersonalPlanUsage />
+      <PersonalPlanUsage {...(host?.executorId ? {
+        computer: { id: host.executorId, label: host.displayLabel },
+      } : {})} />
     </div> : null
   if (!agentId) {
     return <Notice tone="neutral">{t('localInference.binding.createWithHostedModel')}</Notice>
   }
   const reported = Boolean(option.localInferenceHostId && option.localManifestDigest)
-    && Boolean(hosts.data?.hosts.some((host) => host.id === option.localInferenceHostId))
+    && Boolean(host)
   if (hosts.isLoading || reported) return disclosure
   return <div className="grid gap-3">
     {disclosure}

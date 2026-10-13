@@ -5,6 +5,10 @@ import { localInferenceKeys } from './keys'
 import { useTeamContentContext } from '../../providers/useTeamContentContext'
 
 export type LocalInferenceHost = {
+  role: 'local_weights' | 'chatgpt'
+  displayLabel: string
+  personalProfileId: string | null
+  personalTeamId: string | null
   availability: 'online' | 'offline' | 'unknown'
   executorId: string | null
   id: string
