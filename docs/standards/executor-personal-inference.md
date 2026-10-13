@@ -124,5 +124,13 @@ projections, scoped profile lifecycle and source-aware backend before any creden
 write becomes reachable. Cloud disclosure/region policy, billing and unknown-usage
 settlement remain separate required consumers of the source contract.
 
-Focused regression invocation and the limits of its evidence are in
+The standalone executor ChatGPT backend uses only the documented public SIWC
+catalogue and Responses endpoints through a mandatory scoped auth consumer.
+Its composed backend keeps local and cloud discovery independent and dispatches
+only to the explicit source. Production composition remains local-only until
+the verified auth consumer and source-aware server resource admission are wired.
+Provider wire details and fixture evidence are in
+[ChatGPT backend verification](../testing/executor-chatgpt-backend.md).
+
+Focused authority regression invocation and the limits of its evidence are in
 [personal inference tests](../testing/executor-personal-inference.md).

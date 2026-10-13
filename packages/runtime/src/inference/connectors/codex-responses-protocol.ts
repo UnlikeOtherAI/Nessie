@@ -1,10 +1,9 @@
+import type { ResponsesInputItem } from '../responses-input.js'
 import type {
   InvocationUsage,
   NormalizedFinishReason,
-  ProviderMessage,
   ProviderStreamEvent,
   ProviderToolCall,
-  ToolSchemaDescriptor,
 } from '../types.js'
 import {
   registerStreamReaderCleanup,
@@ -12,8 +11,8 @@ import {
 } from './stream-readers.js'
 
 /**
- * Shared wire mapping for the Codex and Grok subscription backends, which
- * speak the **Responses** API rather than chat/completions.
+ * Grok subscription Responses stream parser, retaining historical parser names.
+ * Shared request mapping lives in the exported responses-input boundary.
  *
  * It is a separate protocol module for the same reason the Anthropic mapping is:
  * the message shape, the streaming event names, and the tool-call envelope all
@@ -23,16 +22,8 @@ import {
  * what they see from every other connector.
  */
 
-export const DEFAULT_CODEX_MODEL = 'gpt-5-codex'
-
-/** A Responses `input` item. Tool results are their own item type here. */
-type CodexInputItem =
-  | { role: 'user' | 'assistant' | 'developer'; content: Array<Record<string, unknown>> }
-  | { type: 'function_call'; call_id: string; name: string; arguments: string }
-  | { type: 'function_call_output'; call_id: string; output: string }
-
 export type CodexRequestBody = {
-  input: CodexInputItem[]
+  input: ResponsesInputItem[]
   instructions?: string
   model: string
   store: false
@@ -44,85 +35,6 @@ export type CodexRequestBody = {
   // Responses API emits no reasoning text at all.
   reasoning?: { effort?: string; summary?: 'auto' }
 }
-
-/**
- * Fold Nessie's provider messages into a Responses request.
- *
- * Leading system turns become `instructions`; later application corrections
- * stay in place as developer input. An assistant turn carrying tool calls
- * expands into one `function_call` item per call — the shape the backend
- * echoes back, so a replayed transcript round-trips.
- */
-export const mapMessagesToCodex = (
-  messages: ProviderMessage[],
-  options: { vision: boolean },
-): { input: CodexInputItem[]; instructions?: string } => {
-  const instructions: string[] = []
-  const input: CodexInputItem[] = []
-
-  for (const message of messages) {
-    if (message.role === 'system') {
-      if (input.length === 0) instructions.push(message.content)
-      else input.push({ role: 'developer', content: [{ type: 'input_text', text: message.content }] })
-      continue
-    }
-    if (message.role === 'tool') {
-      input.push({
-        call_id: message.toolCallId,
-        output: message.content,
-        type: 'function_call_output',
-      })
-      continue
-    }
-    if (message.role === 'assistant') {
-      if (message.content) {
-        input.push({
-          content: [{ text: message.content, type: 'output_text' }],
-          role: 'assistant',
-        })
-      }
-      for (const call of message.toolCalls ?? []) {
-        input.push({
-          arguments: JSON.stringify(call.arguments ?? {}),
-          call_id: call.toolCallId,
-          name: call.toolName,
-          type: 'function_call',
-        })
-      }
-      continue
-    }
-    const parts: Array<Record<string, unknown>> = [
-      { text: message.content, type: 'input_text' },
-    ]
-    if (options.vision) {
-      for (const image of message.images ?? []) {
-        parts.push({
-          image_url: `data:${image.mime};base64,${image.dataBase64}`,
-          type: 'input_image',
-        })
-      }
-    }
-    input.push({ content: parts, role: 'user' })
-  }
-
-  return {
-    input,
-    ...(instructions.length > 0 ? { instructions: instructions.join('\n\n') } : {}),
-  }
-}
-
-/** Responses tools are flat, not nested under a `function` key. */
-export const mapToolsToCodex = (
-  tools: ToolSchemaDescriptor[] | undefined,
-): Array<Record<string, unknown>> | undefined =>
-  tools && tools.length > 0
-    ? tools.map((tool) => ({
-      description: tool.description,
-      name: tool.toolName,
-      parameters: tool.inputSchema,
-      type: 'function',
-    }))
-    : undefined
 
 export const usageFromCodex = (usage: unknown): InvocationUsage => {
   const record = (usage ?? {}) as Record<string, unknown>
