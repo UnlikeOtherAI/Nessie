@@ -383,7 +383,7 @@ const agentCardMailSend = async ({ adminUrl, assert, browser, expectNoErrors, fi
       await page.goto(`${adminUrl}/channels/${fixture.ids.channel}`)
       const card = page.getByTestId('agent-card')
       await card.waitFor()
-      await card.getByRole('textbox', { name: 'Message', exact: true }).fill('Human reviewed this exact message.')
+      await card.getByRole('textbox', { name: /^Message(?: \*)?$/ }).fill('Human reviewed this exact message.')
       const before = fixture.calls.length
       await card.getByTestId('agent-card-action-send').click()
       await page.getByText('Send by Alex Example').waitFor()

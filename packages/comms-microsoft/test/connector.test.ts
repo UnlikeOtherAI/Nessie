@@ -218,7 +218,7 @@ test('discovers Graph folders and classifies auth and policy failures structural
       }
     }
     throw new Error(`unexpected ${url}`)
-  }), false))
+  }, false)))
   const resources = await connector.discoverResources(connection())
   assert.deepEqual(resources[0], {
     resourceType: 'mail_folder',
@@ -232,7 +232,7 @@ test('discovers Graph folders and classifies auth and policy failures structural
   const rejected = createMicrosoftConnector(deps(makeFetch(() => ({
     status: 401,
     body: { error: { code: 'InvalidAuthenticationToken', message: 'not retained' } },
-  }), false)))
+  }))))
   await assert.rejects(rejected.discoverResources(connection()), (error: unknown) => {
     assert.ok(error instanceof MicrosoftApiError)
     assert.equal(error.needsReauthorization, true)
@@ -243,7 +243,7 @@ test('discovers Graph folders and classifies auth and policy failures structural
   const blocked = createMicrosoftConnector(deps(makeFetch(() => ({
     status: 403,
     body: { error: { code: 'Authorization_RequestDenied', message: 'not retained' } },
-  }), false)))
+  }))))
   await assert.rejects(blocked.discoverResources(connection()), (error: unknown) => {
     assert.ok(error instanceof MicrosoftApiError)
     assert.equal(error.authorizationBlocked, true)
@@ -265,7 +265,6 @@ test('uses per-folder Graph delta pages, persists opaque links and imports text 
         body: {
           value: [
             { id: 'inbox', displayName: 'Inbox', wellKnownName: 'inbox' },
-            { id: 'junk', displayName: 'Junk', wellKnownName: 'junkemail' },
           ],
         },
       }
@@ -457,7 +456,7 @@ test('folder discovery follows real nested provider folders and keeps paging bou
       { id: 'child', displayName: 'Customer archive', childFolderCount: 0 },
     ] } }
     return { status: 200, body: { value: [{ id: 'parent', displayName: 'Customers', childFolderCount: 1 }] } }
-  }), false))
+  }, false)))
   const resources = await connector.discoverResources(connection())
   assert.deepEqual(resources.map((row) => row.externalId), ['parent', 'child'])
   assert.equal(calls.length, 4)
@@ -474,7 +473,7 @@ test('Graph v1 folder discovery excludes provider Junk/Trash identities without 
       { id: 'opaque-trash', displayName: 'Deleted (provider locale)' },
       { id: 'work', displayName: 'Junk projects' },
     ] } }
-  }), false))
+  }, false)))
   const resources = await connector.discoverResources(connection())
   assert.deepEqual(resources.map((row) => row.syncEnabled), [false, false, true])
 })
