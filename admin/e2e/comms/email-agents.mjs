@@ -99,20 +99,25 @@ const checkPolicy = async (h) => {
   const automation = { state: 'on', mode: 'auto', agent: { id: metaIds.juno, name: 'Support' },
     detail: null, activity: null, canResume: true }
   const states = [
-    ['on', 'Support prepares drafts · a person presses Send'],
-    ['working', 'Support is preparing an email draft…'],
-    ['paused_by_person', 'Drafting paused'],
-    ['awaiting_approval', 'Support prepared an email for you to review and send'],
+    ['on', 'auto', 'Support prepares drafts · a person presses Send'],
+    ['on', 'on_request', 'Support drafts when asked · a person presses Send'],
+    ['working', 'auto', 'Support is preparing an email draft…'],
+    ['paused_by_person', 'auto', 'Drafting paused'],
+    ['paused_limit', 'auto', 'Drafting paused'],
+    ['paused_authority', 'auto', 'Drafting paused: nobody who manages this account has authorized the agent'],
+    ['awaiting_approval', 'auto', 'Support prepared an email for you to review and send'],
   ]
-  for (const [state, text] of states) {
-    fixture.setConversationAutomation({ ...automation, state })
+  for (const [state, mode, text] of states) {
+    fixture.setConversationAutomation({ ...automation, state, mode, canResume: state !== 'paused_authority' })
     await h.goto(`/comms/conversations/${fixture.ids.conversation}`)
     const line = page.getByTestId('agent-line')
     await line.getByText(text, { exact: true }).waitFor()
     assert(!(await line.innerText()).includes('Auto replies'), 'email status promises automatic sending')
-    if (state === 'paused_by_person') await line.getByRole('button', { name: 'Resume drafting', exact: true }).waitFor()
+    if (state === 'paused_by_person' || state === 'paused_limit') {
+      await line.getByRole('button', { name: 'Resume drafting', exact: true }).waitFor()
+    }
     if (state === 'awaiting_approval') await line.getByRole('button', { name: 'Review', exact: true }).waitFor()
-    await h.shot('email-policy', `status-${state}`)
+    await h.shot('email-policy', `status-${state}-${mode}`)
   }
   fixture.meta.setAutomation(metaIds.dana, 'paused_by_person')
   await h.goto(`/comms/conversations/${metaIds.dana}`)
