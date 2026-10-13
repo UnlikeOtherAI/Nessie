@@ -69,7 +69,7 @@ The suite does not run in CI. Unknown notice keys show a localized generic failu
 remains untouched. No generated conversation text is interpreted to select a notice.
 
 Run failures persist keys and structured metadata, including on `stream.done`.
-Model-service connection and billing-configuration failures on interactive,
+Model-service connection, provider billing and billing-configuration failures on interactive,
 non-goal runs include the existing Restart control. After service repair it
 replays the original request through the authorized run lifecycle; it never
 silently changes the model or funding lane. The browser journey presses this
