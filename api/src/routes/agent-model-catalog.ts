@@ -1,6 +1,7 @@
 import type { FastifyInstance } from 'fastify'
 import { AgentModelOptionSchema } from '@nessie/schemas'
-import { listAgentModelOptionsForUser, ledgerAgentModelCatalogRequestHeaders } from '@nessie/team-admin'
+import { listAgentModelOptionsForUser, listSubscriptionModelOptions,
+  ledgerAgentModelCatalogRequestHeaders } from '@nessie/team-admin'
 import { createApiResponse, parseInput } from '../lib/api.js'
 import { readAgentModelFunding } from '../services/agent-funding-presentation.js'
 import { listLocalInferenceModelOptions } from '../services/local-inference-model-options.js'
@@ -30,10 +31,13 @@ export const registerAgentModelCatalogRoutes = (
       if (actorContext.actor.actorType !== 'user' || !teamId) return reply.code(403).send({
         error: { code: 'PRIVATE_OWNER_REQUIRED', message: 'Choose a team to create your private agent.' },
       })
-      const available = await listLocalInferenceModelOptions(prisma, {
-        config: deps.config, privateCreate: true,
-        organizationId: actorContext.tenant.organizationId, teamId, userId: actorContext.actor.actorId,
-      })
+      const [executor, subscriptions] = await Promise.all([
+        listLocalInferenceModelOptions(prisma, { config: deps.config, privateCreate: true,
+          organizationId: actorContext.tenant.organizationId, teamId, userId: actorContext.actor.actorId }),
+        listSubscriptionModelOptions(prisma, { cachedOnly: true,
+          organizationId: actorContext.tenant.organizationId, userId: actorContext.actor.actorId }),
+      ])
+      const available = [...executor, ...subscriptions]
       return createApiResponse(AgentModelOptionSchema.array().parse(available))
     }
 
