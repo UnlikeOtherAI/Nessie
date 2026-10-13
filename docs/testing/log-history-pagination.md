@@ -31,6 +31,10 @@ platform skill versions, import receipts and communication histories already use
 bounded pagination. Conversation transcripts use incremental older-message reads
 and are not administrative history tables. Dashboard's five-row summary and the
 agent trigger panel are intentionally bounded in-context previews.
+`ThoughtProcessTimeline` and `AgentActivityTimeline` display one run/message's
+chronological account inside its conversation; they are detail transcripts,
+not an owning history across runs. Finder columns, catalogue shelves and the
+sidebar conversation tree remain their existing incremental navigation surfaces.
 
 The contact History tab currently reconstructs at most ten merge operations and
 its current CRM link from the contact record; it does not own a durable combined
