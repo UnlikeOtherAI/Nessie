@@ -18,12 +18,16 @@ export type ChatgptAccessLease = {
  */
 export type ChatgptAuthProvider = {
   listReadyProfiles: () => Promise<ChatgptInferenceSource[]>
-  acquireAccess: (input: {
+  acquireAccess: (input: ({
+    purpose: 'discovery'
+  } | {
+    purpose: 'inference'
+    /** Mandatory inference context; missing fresh signed private authority
+     * must be refused by the auth consumer before releasing a credential. */
+    attempt: LocalInferenceAttemptRequest
+  }) & {
     source: ChatgptInferenceSource
     signal: AbortSignal
-    /** Absent only for owner-local model metadata discovery. Dispatch must
-     * recheck the signed private/request-origin authority carried by this call. */
-    attempt?: LocalInferenceAttemptRequest
   }) => Promise<ChatgptAccessLease>
 }
 
