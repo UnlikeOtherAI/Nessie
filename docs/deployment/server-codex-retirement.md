@@ -1,5 +1,9 @@
 # Server Codex credential-authority retirement
 
+Legacy worker selections preserve the computer connection repair action before
+active-adapter lookup, including after their grant or pointer is removed. Original
+continuation/restart funding pins remain intact; retirement never chooses Ledger.
+
 `20261013120000_retire_server_codex` is an incompatible credential-authority
 migration, even though it preserves the account and selection schema. It must
 never run with a legacy token holder alive. An old refresh writes its vault
