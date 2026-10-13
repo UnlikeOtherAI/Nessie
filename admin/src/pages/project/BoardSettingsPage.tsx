@@ -115,7 +115,7 @@ const BoardGeneralSettings = ({
           </FormField>
           {board.isDefault ? (
             <p className="text-sm text-[color:var(--tx2)]">{t('boardSettings.isDefault')}</p>
-          ) : (
+          ) : !board.managedSourceId ? (
             <div>
               <button
                 className="admin-button"
@@ -126,7 +126,7 @@ const BoardGeneralSettings = ({
                 {t('boardSettings.makeDefault')}
               </button>
             </div>
-          )}
+          ) : null}
         </div>
       </Section>
       <BoardProjectManager projectId={projectId} boardId={board.id} />
@@ -248,7 +248,7 @@ export const BoardSettingsPage = () => {
                 projectId={projectId}
               />
             ) : null}
-            {canAdminister && tab === 'columns' ? (
+            {canAdminister && !board.managedSourceId && tab === 'columns' ? (
               <QueryState
                 errorLabel={t('boardSettings.sourcesError')}
                 loadingLabel={t('boardSettings.sourcesLoading')}
@@ -321,8 +321,9 @@ export const BoardSettingsPage = () => {
                 </dl>
               </Section>
             ) : null}
-            {!canAdminister && tab === 'columns' ? (
-              <Section description={t('boardSettings.columnsMemberDescription')} title={t('boardSettings.columns')}>
+            {(!canAdminister || board.managedSourceId) && tab === 'columns' ? (
+              <Section description={board.managedSourceId ? t('linearBoards.automaticStates')
+                : t('boardSettings.columnsMemberDescription')} title={t('boardSettings.columns')}>
                 <ul className="grid gap-1 text-sm text-[color:var(--tx2)]">
                   {[...board.columns]
                     .sort((left, right) => left.position - right.position)
