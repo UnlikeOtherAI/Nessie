@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import type { EmailDraftPreview, PresentedAgentCardBlock } from '@nessie/schemas'
-import { AgentCardBlocks } from './AgentCardBlocks'
+import { AgentCardBlocks, type AgentCardFieldValue } from './AgentCardBlocks'
 import { ChatCardShell } from './ChatCardShell'
 import { FormError } from '../../shared/FormActions'
 
@@ -12,7 +12,7 @@ export const MailApprovalForm = ({ draft, loading, failed, pending, error, onSen
   const { t } = useTranslation('channels')
   const { t: common } = useTranslation('common')
   const { t: mail } = useTranslation('mailConnections')
-  const values = draft ? { from: draft.mailboxAddress, to: draft.to.join(', '), cc: draft.cc.join(', '),
+  const values: Record<string, AgentCardFieldValue> = draft ? { from: draft.mailboxAddress, to: draft.to.join(', '), cc: draft.cc.join(', '),
     bcc: draft.bcc.join(', '), subject: draft.subject, body: draft.text } : {}
   const blocks: PresentedAgentCardBlock[] = [
     { type: 'input', input: 'text', key: 'from', label: t('child.from') },

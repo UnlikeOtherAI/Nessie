@@ -561,3 +561,10 @@ uses Apple app-specific passwords and automatic secure IMAP/SMTP discovery;
 it does not offer an Apple OAuth flow. Provider setup references are
 [Apple's server settings](https://support.apple.com/en-ie/102525) and
 [app-specific passwords](https://support.apple.com/en-us/102654).
+
+Clients draft-mode email replies render through the same canonical card block
+renderer as personal mail compose forms. The full frozen recipient, subject
+and body are fetched from an approver-authorized preview route. Send approves
+the original immutable `clients_reply` proposal; its existing consumed proof
+and live endpoint grant still control SMTP. Cancel rejects the original
+approval and closes the form. Editing a frozen approval requires a new proposal.
