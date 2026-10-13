@@ -12,7 +12,8 @@ const fileId = '66666666-6666-4666-8666-666666666666'
 const output = process.env.AGENT_EMAIL_SCREENSHOT_DIR ?? resolve(homedir(), '.nessie/testing/agent-email-finish')
 await mkdir(output, { recursive: true })
 await assertFreshServersAvailable()
-const admin = await startAdmin()
+const admin = await startAdmin({ reuseExisting: false })
+assert.ok((await fetch(ADMIN_URL).then(response => response.text())).includes('@vite/client'))
 const browser = await launchBrowser()
 try {
   for (const width of [1280, 390]) {
