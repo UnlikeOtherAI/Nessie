@@ -9484,6 +9484,8 @@ model GmailDraftAction {
   messageId          String?               @map("message_id") @db.Uuid
   /// Set when a send is held for the undo window; the job fires at this time.
   sendAfter          DateTime?             @map("send_after")
+  /// Exact content confirmed by a direct human Send before publishing an undo hold.
+  heldHumanSendFingerprint String? @map("held_human_send_fingerprint")
   /// Set when a dispatcher claims the row (`sending → dispatching`). Cleared
   /// on every terminal transition. A stale dispatch becomes
   /// `delivery_unknown`, never a second provider call.
