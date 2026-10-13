@@ -37,7 +37,19 @@ const dragFrom = async (page, handle, target, { center = false, after = false, a
   await page.mouse.move(from.x + from.width / 2 + 12, from.y + from.height / 2, { steps: 3 })
   const targetY = to.y + (above ? -4 : center ? to.height / 2 : after ? to.height - 3 : 3)
   await page.mouse.move(to.x + to.width / 2, targetY, { steps: 20 })
-  if (center) await page.locator('[data-kanban-group-ready="true"]').waitFor({ timeout: 5000 })
+  if (center) {
+    try { await page.locator('[data-kanban-group-ready="true"]').waitFor({ timeout: 5000 }) } catch (cause) {
+      await page.screenshot({ path: `${shots}/drag-failure.png` })
+      const hit = await page.evaluate(({ x, y }) => {
+        const node = document.elementFromPoint(x, y)
+        return { hit: node?.closest('[data-kanban-card], [data-kanban-group], [data-kanban-dropzone]')?.getAttributeNames()
+          .filter((name) => name.startsWith('data-kanban')).map((name) => [name, node.closest(`[${name}]`)?.getAttribute(name)]),
+        dragging: document.querySelector('[data-kanban-board-viewport]')?.getAttribute('data-kanban-dragging') }
+      }, { x: to.x + to.width / 2, y: targetY })
+      throw new Error(`Grouping preview failed: ${JSON.stringify({ from, to, current: await target.boundingBox(), hit })}`,
+        { cause })
+    }
+  }
   await preview?.(to)
   await page.mouse.up()
 }
