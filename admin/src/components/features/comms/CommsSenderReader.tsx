@@ -27,10 +27,12 @@ export const CommsSenderReader = ({ anchorId, identityId, endpointId }: {
   const draft = useCommsSenderDraft(identityId, endpointId)
   const selected = draft.draft.selection.map((item) => item.id)
   const [activityPages, setActivityPages] = useState<Record<string, SenderActivityPage>>({})
-  const reportActivity = useCallback((threadId: string, page: SenderActivityPage | null) => setActivityPages((previous) => {
-    if (page) return { ...previous, [threadId]: page }
-    const next = { ...previous }; delete next[threadId]; return next
-  }), [])
+  const reportActivity = useCallback((threadId: string, page: SenderActivityPage | null) => {
+    setActivityPages((previous) => {
+      if (page) return { ...previous, [threadId]: page }
+      const next = { ...previous }; delete next[threadId]; return next
+    })
+  }, [])
   const { token } = useAuthSession()
   const { attachmentViewer, openAttachment } = useAttachmentViewer(token)
   const retryFiles = useRetryCommsFiles()
@@ -49,7 +51,7 @@ export const CommsSenderReader = ({ anchorId, identityId, endpointId }: {
     ...Object.values(activityPages).flatMap((page) => page.messages).filter((message) => message.role !== 'system')
       .map((message) => ({ kind: 'agent' as const, id: message.id, at: message.createdAt, message })),
   ].sort((a, b) => a.at.localeCompare(b.at) || a.id.localeCompare(b.id)), [messages, activityPages])
-  const { scroller, content, previousHeight, prependPending, onScroll, scrollToBottom }
+  const { scroller, content, startPrepend, finishPrepend, onScroll, scrollToBottom }
     = useCommsChatScroll(identityId, entries)
   const toggle = (message: CommsSenderMessage, label: string, sourceEndpointId: string) => draft.setDraft({
     ...draft.draft,
@@ -57,8 +59,7 @@ export const CommsSenderReader = ({ anchorId, identityId, endpointId }: {
       : [...draft.draft.selection, { id: message.id, label, endpointId: sourceEndpointId }],
   })
   const loadEarlier = async () => {
-    if (scroller.current) previousHeight.current = scroller.current.scrollHeight
-    prependPending.current = true
+    startPrepend()
     try {
       await Promise.all([
         ...(query.hasNextPage ? [query.fetchNextPage({ throwOnError: true })] : []),
@@ -66,7 +67,7 @@ export const CommsSenderReader = ({ anchorId, identityId, endpointId }: {
       ])
       setHistoryError(false)
     } catch { setHistoryError(true) }
-    finally { prependPending.current = false; previousHeight.current = null }
+    finally { finishPrepend() }
   }
   const hasEarlier = query.hasNextPage || Object.values(activityPages).some((page) => page.hasEarlier)
   const loadingEarlier = query.isFetchingNextPage || Object.values(activityPages).some((page) => page.loading)

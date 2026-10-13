@@ -227,7 +227,9 @@ test('a token the worker did not write is the tool\'s to refuse, not a person\'s
 
 test('explicit selected-email coverage requires review even for an automatic customer wake', async () => {
   const decision = await evaluateClientsSendGate(makePrisma(), makeContext(), {
-    args: { ...args(), replyToken: encodeClientsReplyToken({ c: CONVERSATION, s: STREAM, m: MESSAGE, r: 4, f: 3, e: [MESSAGE] }) },
+    args: { ...args(), replyToken: encodeClientsReplyToken({
+      c: CONVERSATION, s: STREAM, m: MESSAGE, r: 4, f: 3, e: [MESSAGE],
+    }) },
     purpose: CLIENTS_REPLY_PURPOSE,
   })
   assert.equal(decision.required, true)

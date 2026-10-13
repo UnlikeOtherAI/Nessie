@@ -11,12 +11,12 @@ export type SenderActivityPage = {
 export const CommsSenderActivity = ({ threadId, report }: {
   threadId: string; report: (threadId: string, page: SenderActivityPage | null) => void
 }) => {
-  const query = useThreadMessages(threadId)
+  const { data, hasNextPage, isFetchingNextPage, isError, fetchNextPage } = useThreadMessages(threadId)
   useThreadStream(threadId)
-  const snapshot = useMemo(() => ({ messages: query.data, hasEarlier: Boolean(query.hasNextPage),
-    loading: query.isFetchingNextPage, error: query.isError,
-    loadEarlier: () => query.fetchNextPage({ throwOnError: true }),
-  }), [query.data, query.hasNextPage, query.isFetchingNextPage, query.isError, query.fetchNextPage])
+  const snapshot = useMemo(() => ({ messages: data, hasEarlier: Boolean(hasNextPage),
+    loading: isFetchingNextPage, error: isError,
+    loadEarlier: () => fetchNextPage({ throwOnError: true }),
+  }), [data, hasNextPage, isFetchingNextPage, isError, fetchNextPage])
   useEffect(() => { report(threadId, snapshot) }, [report, snapshot, threadId])
   useEffect(() => () => report(threadId, null), [report, threadId])
   return null

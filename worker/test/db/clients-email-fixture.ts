@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import { connect, createServer, type Socket } from 'node:net'
-import { buildOutboundMime, closeSmtpSession, runSmtpHandshake, sendOverSmtp, SmtpError } from '@nessie/agent-mail'
+import { buildOutboundMime, closeSmtpSession, runSmtpHandshake, sendOverSmtp } from '@nessie/agent-mail'
 import { AT_REST_SECRET_PURPOSE, sealSecret } from '@nessie/runtime'
 import type { ConnectedMailMessage, CommsEndpointSyncJobPayload } from '@nessie/schemas'
 import { syncCommsMailboxEndpoint, type ConnectedMailDeps } from '@nessie/team-admin'

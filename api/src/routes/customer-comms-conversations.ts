@@ -115,7 +115,8 @@ export const registerCustomerCommsConversationRoutes = (
     const senderPage = query.groupBy ? await loadCommsSenderList(prisma, where, sort, query.cursor) : null
     const senderIds = senderPage?.groups.map((group) => group.anchorId)
     const rows = await prisma.commsConversation.findMany({
-      where: senderIds ? { AND: [where, { id: { in: senderIds } }] } : cursor ? { AND: [where, commsConversationsAfter(cursor)] } : where,
+      where: senderIds ? { AND: [where, { id: { in: senderIds } }] }
+        : cursor ? { AND: [where, commsConversationsAfter(cursor)] } : where,
       include: { streams: { include: { stream: { include: {
         endpoint: { select: {
           provider: true, roomChannelId: true,

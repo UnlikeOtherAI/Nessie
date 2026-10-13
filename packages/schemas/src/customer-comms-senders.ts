@@ -8,7 +8,8 @@ export const CommsSenderDetailSchema = z.object({
   sources: z.array(CommsConversationDetailSchema.shape.conversation),
   messages: z.array(CommsSenderMessageSchema),
   nextCursor: z.string().optional(),
-  replyTargets: z.array(z.object({ endpointId: z.string().uuid(), agent: z.object({ id: z.string().uuid(), name: z.string() }) })),
+  replyTargets: z.array(z.object({ endpointId: z.string().uuid(),
+    agent: z.object({ id: z.string().uuid(), name: z.string() }) })),
   activities: z.array(z.object({ threadId: z.string().uuid(), channelId: z.string().uuid() })),
 })
 export type CommsSenderDetail = z.infer<typeof CommsSenderDetailSchema>
