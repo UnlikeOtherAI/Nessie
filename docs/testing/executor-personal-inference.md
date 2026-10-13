@@ -78,3 +78,9 @@ kernel observation without emitting an old transport close, so the new adapter
 must reconcile the dead claim itself. The observed-close fixture instead awaits
 the original runner's rejection and lock release before journal access. Cleanup
 awaits journal reconciliation before removing only the owned fixture directory.
+Optional title producer fixtures cover first private PA/Designer sends without a
+UOA billing session and captured omission surviving a later selection. Worker
+fixtures assert that omitted/legacy jobs read neither thread nor message input,
+and that a paid current run in a thread with earlier personal history reaches no
+transcript, judge, extraction or embeddings client. These are focused source
+boundary fixtures, not installed runtime activation evidence.

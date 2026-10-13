@@ -1,4 +1,4 @@
-import type { PrismaClient } from '@prisma/client'
+import { Prisma, type PrismaClient } from '@prisma/client'
 import {
   type AgentPreferenceWrite,
   consolidateRunMemories,
@@ -100,6 +100,10 @@ export const executeRunMemoryConsolidationJob = async (
   payload: unknown,
 ): Promise<void> => {
   const parsed = parseAndVerifyMemoryConsolidationJobPayload(payload)
+  const capturedPersonalHistory = await deps.prisma.run.findFirst({ where: { threadId: parsed.source.threadId,
+    thread: { channel: { organizationId: parsed.source.organizationId } },
+    personalInferenceSnapshot: { not: Prisma.DbNull } }, select: { personalInferenceSnapshot: true } })
+  if (capturedPersonalHistory) return
   const sourceRun = await deps.prisma.run.findFirst({ where: { id: parsed.runId,
     thread: { channel: { organizationId: parsed.source.organizationId } } },
     select: { personalInferenceSnapshot: true } })
