@@ -245,3 +245,14 @@ account, owner, selected team, model or binding.
 The delegated snapshot fingerprint uses the existing canonical tagged form
 `sha256:<64 lowercase hex characters>`, matching the challenge and retained
 companion key. No representation conversion silently changes receipt authority.
+
+
+`InferenceBillingSource.personal_plan` is structural and distinct from
+`local_device` and server subscriptions. Metering takes it only from the durable
+personal run snapshot. The token writer makes no price/provider catalogue lookup,
+drops reported monetary costs and records zero Nessie inference fee with the
+exact source tuple and custodian. A personal invocation without that funding pin
+is refused rather than priced. Existing organization-cost queries include only
+Ledger funding. Root-budget transaction exports reuse the ordinary allowance
+implementation so executor attempt publication can share the reservation commit;
+receipt-only settlement has a separate transaction entry point with no admission.
