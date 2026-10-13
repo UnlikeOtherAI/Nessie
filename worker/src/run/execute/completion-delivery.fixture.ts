@@ -128,7 +128,7 @@ export const makeDeps = () => {
     runBasisScope: { createMany: async () => ({ count: 1 }) },
     runToolEffect: { deleteMany: async () => ({ count: 0 }) },
     task: { update: async () => ({}) },
-    taskEvent: { create: async () => ({}) },
+    taskEvent: { create: async () => ({}), findMany: async () => [] },
     toolCall: { findFirst: async () => null },
   }
   const realtimeTransport = {
