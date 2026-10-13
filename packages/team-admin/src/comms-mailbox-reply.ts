@@ -24,6 +24,7 @@ export type CommsMailboxReplyInput = {
   conversationId: string
   streamId: string
   inReplyToMessageId: string
+  coveredMessageIds?: readonly string[]
   idempotencyKey: string
   body: string
   expectedRevision: number
@@ -50,11 +51,12 @@ export const sendCommsMailboxReply = async (
     const sameAuthor = input.author.kind === 'agent' ? previous.authorAgentId === input.author.agentId
       : previous.authorUserId === input.author.userId
     if (!sameAuthor || previous.conversationId !== input.conversationId || previous.streamId !== input.streamId
-      || previous.body !== input.body
+      || previous.body !== input.body || previous.replyToMessageId !== input.inReplyToMessageId
       || !commsReplySentFiles(previous.attachmentSummary, files.map((file) => file.id))) {
       throw new CommsMailboxReplyError(409, 'SEND_KEY_REUSED', 'This send request changed')
     }
-    if (!await input.authorize()) throw unavailable()
+    if (!await input.authorize() || (input.coveredMessageIds && input.author.kind === 'agent'
+      && !await input.authorizeDraftSend?.())) throw unavailable()
     return { messageId: previous.id, deliveryState: await recoverCommsReply(prisma, input.idempotencyKey)
       ?? previous.deliveryState }
   }
@@ -80,18 +82,25 @@ export const sendCommsMailboxReply = async (
     ownerUserId = role.grantorUserId
   } else ownerUserId = input.author.userId
   const replyingTo = await prisma.commsMessage.findFirst({ where: {
-    id: input.inReplyToMessageId, conversationId: input.conversationId, streamId: input.streamId, kind: 'inbound',
-    ...(input.author.kind === 'agent' ? { noReplyNeededAt: null, importedAt: null } : {}),
+    id: input.inReplyToMessageId, conversationId: input.conversationId, streamId: input.streamId, kind: 'inbound', providerDeletedAt: null,
+    ...(input.author.kind === 'agent' && !input.coveredMessageIds ? { noReplyNeededAt: null, importedAt: null } : {}),
   } })
   if (!replyingTo) throw changed()
   if (!replyingTo.rfcMessageId) throw new CommsMailboxReplyError(409, 'EMAIL_THREADING_UNAVAILABLE',
     'The source message has no reply reference')
-  const latest = await prisma.commsMessage.findFirst({
+  const latest = input.coveredMessageIds ? null : await prisma.commsMessage.findFirst({
     where: { conversationId: input.conversationId, streamId: input.streamId, kind: 'inbound',
       ...(input.author.kind === 'agent' ? { noReplyNeededAt: null, importedAt: null } : {}) },
     orderBy: [{ occurredAt: 'desc' }, { id: 'desc' }], select: { id: true },
   })
-  if (latest?.id !== replyingTo.id) throw changed()
+  if (!input.coveredMessageIds && latest?.id !== replyingTo.id) throw changed()
+  if (input.coveredMessageIds) {
+    if (!input.coveredMessageIds.includes(replyingTo.id) || new Set(input.coveredMessageIds).size !== input.coveredMessageIds.length) throw changed()
+    const covered = await prisma.commsMessage.count({ where: { id: { in: [...input.coveredMessageIds] },
+      conversationId: input.conversationId, streamId: input.streamId, kind: 'inbound', providerDeletedAt: null } })
+    if (covered !== input.coveredMessageIds.length) throw changed()
+    if (input.author.kind === 'agent' && !await input.authorizeDraftSend?.()) throw unavailable()
+  }
   const claim = await claimCommsReply(prisma, { ...input, endpointId: endpoint.id,
     ...(input.author.kind === 'agent' ? { limits: { perHour: CLIENTS_AGENT_REPLY_CAPS.perConversationPerHour,
       perDay: CLIENTS_AGENT_REPLY_CAPS.perConversationPerDay } } : {}),

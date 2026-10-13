@@ -703,5 +703,18 @@
     "billingUnavailable": "Los SMS prepago no están configurados en este servidor de Nessie, así que no se envió nada.",
     "unavailable": "Este número no puede enviar a ese destino ahora mismo, así que no se envió nada.",
     "failed": "No se pudo enviar el SMS. Vuelve a intentarlo."
+  },
+  "sender": {
+    "conversations": "{{count}} conversaciones",
+    "askAgent": "Pedir a {{agent}}",
+    "selected": "{{count}} correos seleccionados",
+    "all": "Los {{count}} correos",
+    "clear": "Quitar selección",
+    "instructions": "Instrucciones para el agente",
+    "placeholder": "Dile al agente qué revisar y cómo responder a estos correos…",
+    "prepare": "Preparar respuesta",
+    "noAgent": "Añade un agente de respuesta en la configuración de este canal de correo.",
+    "select": "Seleccionar correo: {{subject}}",
+    "openConversation": "Abrir conversación"
   }
 }

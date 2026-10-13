@@ -124,6 +124,7 @@ export const EmailDraftPreviewSchema = z.object({
   bcc: z.array(z.string()),
   subject: z.string(),
   text: z.string(),
+  replyReference: z.object({ occurredAt: z.string().datetime(), coveredCount: z.number().int().positive() }).optional(),
   /** Privileged sources the run consumed beyond its own mailbox and thread. */
   externalDisclosureSources: z.array(z.string()),
   status: z.enum(['pending', 'approved', 'rejected', 'expired', 'cancelled']),

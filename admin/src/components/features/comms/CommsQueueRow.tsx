@@ -41,7 +41,10 @@ export const CommsQueueRow = ({ conversation, now, queryString, selected }: {
   const inbound = latest?.kind === 'inbound'
   const unread = conversation.unreadCount > 0
   const stage = conversation.lifecycle
-  const target = `/comms/conversations/${encodeURIComponent(conversation.id)}${queryString ? `?${queryString}` : ''}`
+  const params = new URLSearchParams(queryString)
+  if (conversation.senderIdentityId) params.set('sender', conversation.senderIdentityId)
+  else params.delete('sender')
+  const target = `/comms/conversations/${encodeURIComponent(conversation.id)}${params.size ? `?${params}` : ''}`
   const latestAt = conversation.latestMessageAt
   return (
     <Link
@@ -117,7 +120,8 @@ export const CommsQueueRow = ({ conversation, now, queryString, selected }: {
           ) : null}
           {/* An email's subject says what the name does not; a chat's topic is its first words again. */}
           {conversation.provider === 'email' ? (
-            <span className="comms-topic-pill min-w-0 truncate">{conversation.topic}</span>
+            <span className="comms-topic-pill min-w-0 truncate">{conversation.conversationCount && conversation.conversationCount > 1
+                ? t('sender.conversations', { count: conversation.conversationCount }) : conversation.topic}</span>
           ) : null}
           {conversation.oldestNeedsReplyAt ? (
             <span

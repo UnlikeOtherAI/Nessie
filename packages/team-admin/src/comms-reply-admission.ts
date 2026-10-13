@@ -13,6 +13,8 @@ export type CommsReplyClaimInput = {
   endpointId: string
   /** The customer message answered; null for a first message that starts the conversation. */
   inReplyToMessageId: string | null
+  /** In explicit email mode only these inbound obligations are covered. */
+  coveredMessageIds?: readonly string[]
   idempotencyKey: string
   body: string
   expectedRevision: number
@@ -129,6 +131,14 @@ export const claimCommsReply = async (
     select: { sendClaimId: true },
   })
   if (!stream || stream.sendClaimId) return 'changed'
+  if (input.coveredMessageIds) {
+    const ids = [...input.coveredMessageIds]
+    if (!input.inReplyToMessageId || !ids.includes(input.inReplyToMessageId)
+      || new Set(ids).size !== ids.length || ids.length > 200) return 'changed'
+    const count = await tx.commsMessage.count({ where: { id: { in: ids }, kind: 'inbound',
+      conversationId: input.conversationId, streamId: input.streamId, providerDeletedAt: null } })
+    if (count !== ids.length) return 'changed'
+  }
   const now = input.now ?? new Date()
   if (input.author.kind === 'agent' && input.limits) {
     const agentReplies = (since: number) => tx.commsMessage.count({
@@ -191,6 +201,7 @@ export const claimCommsReply = async (
       repliedAt: null,
       noReplyNeededAt: null,
       replyClaimId: null,
+      ...(input.coveredMessageIds ? { id: { in: [...input.coveredMessageIds] } } : {}),
     },
     data: { replyClaimId: input.idempotencyKey },
   })

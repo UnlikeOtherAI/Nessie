@@ -703,5 +703,18 @@
     "billingUnavailable": "Prepaid-SMS sind auf diesem Nessie-Server nicht eingerichtet, daher wurde nichts gesendet.",
     "unavailable": "Diese Nummer kann gerade nicht an dieses Ziel senden, daher wurde nichts gesendet.",
     "failed": "Die SMS konnte nicht gesendet werden. Versuchen Sie es erneut."
+  },
+  "sender": {
+    "conversations": "{{count}} Unterhaltungen",
+    "askAgent": "{{agent}} fragen",
+    "selected": "{{count}} ausgewählte E-Mails",
+    "all": "Alle {{count}} E-Mails",
+    "clear": "Auswahl aufheben",
+    "instructions": "Anweisungen für den Agenten",
+    "placeholder": "Sagen Sie dem Agenten, was er prüfen und wie er auf diese E-Mails antworten soll…",
+    "prepare": "Antwort vorbereiten",
+    "noAgent": "Fügen Sie in den Einstellungen dieses E-Mail-Kanals einen antwortenden Agenten hinzu.",
+    "select": "E-Mail auswählen: {{subject}}",
+    "openConversation": "Unterhaltung öffnen"
   }
 }

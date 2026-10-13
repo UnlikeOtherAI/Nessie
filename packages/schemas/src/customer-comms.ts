@@ -178,6 +178,10 @@ export type CommsLifecycleStage = z.infer<typeof CommsLifecycleStageSchema>
 export const CommsConversationSummarySchema = z.object({
   id: z.string().uuid(),
   topic: z.string(),
+  /** Inbox sender projection; source conversations retain their own identities. */
+  senderIdentityId: z.string().uuid().nullable().optional(),
+  conversationCount: z.number().int().positive().optional(),
+  endpointCount: z.number().int().positive().optional(),
   state: CommsConversationStateSchema,
   endpointId: z.string().uuid(),
   /** The network of the conversation's first stream's account. */
@@ -311,6 +315,7 @@ export const CommsConversationListQuerySchema = z.object({
   /** Only conversations whose contact is in this lifecycle stage of the selected team's CRM. */
   stage: z.string().min(1).max(100).optional(),
   cursor: z.string().min(1).max(500).optional(),
+  groupBy: z.literal('sender').optional(),
 }).strict()
 
 export type CommsConversationListQuery = z.infer<typeof CommsConversationListQuerySchema>
