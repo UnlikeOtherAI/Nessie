@@ -75,3 +75,16 @@ test('standalone channels do not displace channels from their projects', () => {
     [['Selkie', ['general']], ['Other project', ['planning']]],
   )
 })
+
+
+test('Clients rooms cannot become project branches or ordinary starred lookup entries', () => {
+  const ordinary = channel('ordinary', IDS.selkieProject, IDS.selkieTeam, 'general')
+  const client = { ...ordinary, id: 'clients', projectId: null, projectName: null,
+    scope: 'clients', systemChannelType: 'client_channel' } as ChannelRecord
+  const retainedLegacy = { ...ordinary, id: 'retained-client', systemChannelType: 'client_channel' } as ChannelRecord
+  const tree = buildSidebarTree({ channels: [ordinary, client, retainedLegacy], projects: [],
+    starredChannelIds: new Set(), starredProjectIds: new Set(), teams: [] })
+  assert.deepEqual(tree.standardChannels.map((entry) => entry.id), ['ordinary'])
+  assert.deepEqual([...tree.channelById.keys()], ['ordinary'])
+  assert.deepEqual(tree.sidebarProjects.map((entry) => entry.id), [IDS.selkieProject])
+})

@@ -159,6 +159,12 @@ export const ChannelRecordSchema = z.object({
 { message: 'Only Clients activity rooms are project-free' })
 export type ChannelRecord = z.infer<typeof ChannelRecordSchema>
 
+/** Ordinary channel navigation requires the real project owner. */
+export type ProjectOwnedChannelRecord = ChannelRecord & { projectId: string; projectName: string }
+export const isProjectOwnedChannelRecord = (channel: ChannelRecord): channel is ProjectOwnedChannelRecord =>
+  channel.systemChannelType !== 'client_channel' && channel.scope !== 'clients'
+  && channel.projectId !== null && channel.projectName !== null
+
 /**
  * A project and a team, produced by `@nessie/team-admin` for both
  * `POST /api/projects` / `POST /api/teams` and the Agent Designer's

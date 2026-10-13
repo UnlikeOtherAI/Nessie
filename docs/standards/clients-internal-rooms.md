@@ -62,3 +62,5 @@ channel and its bound agents, with no project audience. Retained message/source
 bases keep their original restrictions; detaching ownership does not remove
 historical source fences. Project-only tools refuse an internal room rather than
 borrowing a project from the session.
+
+Ordinary admin navigation applies the shared `isProjectOwnedChannelRecord` type boundary before building project branches, starred channel links, search links, or channel mentions. Clients activity records stay on the account-owned doorway even when stale local records retain an old project binding.
