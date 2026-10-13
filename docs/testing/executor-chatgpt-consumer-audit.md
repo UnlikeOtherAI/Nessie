@@ -19,7 +19,9 @@ compatibility remain required.
 | Message embedding sweep/backfill | Remaining work: isolate private source before content read/transmission | Not complete |
 | Background automation | Remaining work: explicit durable owner authorization and local consent revocation | Currently refused without an authorized producer |
 | Host/availability public reads | Exact role and selected-team cloud hosts; own private builtin source and computer doorway | Actual DB/public route read fixtures |
-| Atomic new private custom agent | Remaining work: personal selection in create transaction | No Ledger-first creation allowed |
+| Atomic new private custom agent | Exact observed selection, private home and binding in one transaction; private draft catalogue independent of Ledger | DB activation/rollback and actual form keyboard journey with paid catalogue unavailable |
+| Agent core knowledge embedding | Remaining work: content-free admission before instructions/style indexing | Actual POST client-spy fixture in progress |
+| Private source presentation | Source-specific shared host repairs and effective PA/Designer funding before model labels | Headless 1280/390 creation, picker, computer and private source fixtures; nine focused UI regressions |
 
 
 Private custom creation now uses an atomic observed-source preparation/activation
@@ -27,4 +29,7 @@ transaction, before any agent can be published on a default paid lane. Its API
 branch omits optional deployment avatar/style work. The private-create HTTP
 catalogue fixture throws if paid identity/subscription clients are reached; the
 DB fixtures check active exact-source binding/home publication and withdrawal
-rollback. These new fixtures are awaiting the central gate.
+rollback. Central execution of these new DB fixtures is still pending. The actual
+creation form passed at 1280/390 with keyboard selection and audience switching;
+its final request contains only private observed-source selection fields. Core
+document embedding must also be fenced before production activation.

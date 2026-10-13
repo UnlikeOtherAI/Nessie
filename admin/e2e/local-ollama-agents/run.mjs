@@ -109,6 +109,25 @@ try {
     { localInferenceBindingId: 'binding-chatgpt' })
   await page.screenshot({ fullPage: true, path: resolve(screenshots, 'chatgpt-computer-binding-desktop.png') })
 
+  const personalComputer = page.getByTestId('personal-computer')
+  await personalComputer.getByText('Study computer · Online', { exact: true }).waitFor()
+  assert.equal(await personalComputer.getByRole('button', { name: 'Pause ChatGPT', exact: true }).count(), 1)
+  await personalComputer.getByText('ChatGPT ready', { exact: true }).waitFor()
+  await personalComputer.getByRole('button', { name: 'Pause ChatGPT', exact: true }).click()
+  await personalComputer.getByRole('button', { name: 'Resume ChatGPT', exact: true }).waitFor()
+  await personalComputer.getByRole('button', { name: 'Resume ChatGPT', exact: true }).click()
+  await personalComputer.getByRole('button', { name: 'Pause ChatGPT', exact: true }).waitFor()
+  const cloudActions = await page.evaluate(() => window.localOllamaFixtureCalls.filter(call =>
+    /hosts\/00000000-0000-4000-8000-0000000000f2\/(pause|resume)$/.test(call.path)))
+  assert.deepEqual(cloudActions.map(call => call.path.split('/').at(-1)), ['pause', 'resume'])
+  assert.equal(await personalComputer.getByText(/Ollama|local model/i).count(), 0)
+  const conversationSource = page.getByTestId('private-conversation-source')
+  await conversationSource.getByText('Using ChatGPT plan', { exact: true }).first().waitFor()
+  assert.equal(await conversationSource.getByText('Using ChatGPT plan', { exact: true }).count(), 2)
+  assert.equal(await conversationSource.getByText(/shared-paid-model|openrouter|opaque-profile/).count(), 0)
+  assert.equal(await conversationSource.getByRole('link', { name: 'Study computer', exact: true }).count(), 2)
+  await page.screenshot({ fullPage: true, path: resolve(screenshots, 'chatgpt-source-controls-desktop.png') })
+
   // Availability is server-derived, distinct from human presence, and uses
   // the same component in the list and the agent detail.
   await page.getByTestId('agent-list').getByText('Local model online').waitFor()

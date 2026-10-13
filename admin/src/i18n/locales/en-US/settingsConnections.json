@@ -473,6 +473,22 @@
     },
     "binding": {
       "modelUnavailable": "This local model is no longer available. Refresh Connected accounts and choose it again."
+    },
+    "chatgpt": {
+      "setup": "Sign in to ChatGPT locally on a supported paired computer, then choose it for your private agents.",
+      "openComputer": "Open computer",
+      "terminationUncertain": "The previous request may still be running at OpenAI. Check it on this computer before resuming.",
+      "actionFailed": "Could not update your ChatGPT connection. Try again.",
+      "loadFailed": "Could not load your ChatGPT computers.",
+      "loading": "Loading ChatGPT computers…",
+      "parallelRequests": "Requests at once",
+      "capacityFailed": "Could not update concurrent requests. Try again.",
+      "resume": "Resume ChatGPT",
+      "pause": "Pause ChatGPT",
+      "disconnect": "Disconnect ChatGPT from Nessie",
+      "disconnectBody": "Your private agents will stop using this connection. Sign out on the computer to remove its local ChatGPT sign-in.",
+      "disconnectTitle": "Disconnect ChatGPT from Nessie?",
+      "title": "ChatGPT"
     }
   },
   "accountsPresentation": {

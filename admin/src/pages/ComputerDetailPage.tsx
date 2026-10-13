@@ -15,6 +15,7 @@ import type { ComputerPageActions } from '../components/features/executors/home/
 import { accessErrorKey } from '../components/features/executors/home/computer-page-data'
 import { useComputerPageData } from '../components/features/executors/home/useComputerPageData'
 import { LocalInferenceHostStatus } from '../components/features/local-inference/LocalInferenceHostStatus'
+import { PersonalChatgptSection } from './settings/connections/PersonalChatgptSection'
 import { Dialog } from '../components/shared/Dialog'
 import { PageFooter } from '../components/shared/PageBody'
 import { PaginationFooter } from '../components/shared/PaginationFooter'
@@ -150,6 +151,7 @@ export const ComputerDetailContent = ({ teamId, teamName, viewerUserId }: Comput
       />
       {panel === 'models' ? <Dialog onClose={() => setPanel(null)} open title={t('modelsDialog')}>
         <LocalInferenceHostStatus confirmInDialog empty={<p>{t('modelsNone')}</p>} executorId={executorId} />
+        <PersonalChatgptSection executorId={executorId} inDialog />
       </Dialog> : null}
       {panel === 'device' ? <Dialog onClose={() => setPanel(null)} open size="lg" title={t('deviceDialog')}>
         <ExecutorDesktopCompanionPanel executorId={executorId} />

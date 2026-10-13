@@ -473,6 +473,22 @@
     },
     "binding": {
       "modelUnavailable": "Dieses lokale Modell ist nicht mehr verfügbar. Aktualisieren Sie „Verbundene Konten“ und wählen Sie es erneut aus."
+    },
+    "chatgpt": {
+      "setup": "Melden Sie sich lokal auf einem unterstützten verbundenen Computer bei ChatGPT an und wählen Sie es dann für Ihre privaten Agenten.",
+      "openComputer": "Computer öffnen",
+      "terminationUncertain": "Die vorherige Anfrage läuft möglicherweise noch bei OpenAI. Prüfen Sie sie auf diesem Computer, bevor Sie fortfahren.",
+      "actionFailed": "Ihre ChatGPT-Verbindung konnte nicht geändert werden. Versuchen Sie es erneut.",
+      "loadFailed": "Ihre ChatGPT-Computer konnten nicht geladen werden.",
+      "loading": "ChatGPT-Computer werden geladen…",
+      "parallelRequests": "Gleichzeitige Anfragen",
+      "capacityFailed": "Gleichzeitige Anfragen konnten nicht geändert werden. Versuchen Sie es erneut.",
+      "resume": "ChatGPT fortsetzen",
+      "pause": "ChatGPT pausieren",
+      "disconnect": "ChatGPT von Nessie trennen",
+      "disconnectBody": "Ihre privaten Agenten verwenden diese Verbindung nicht mehr. Melden Sie sich auf dem Computer ab, um die lokale ChatGPT-Anmeldung zu entfernen.",
+      "disconnectTitle": "ChatGPT von Nessie trennen?",
+      "title": "ChatGPT"
     }
   },
   "accountsPresentation": {

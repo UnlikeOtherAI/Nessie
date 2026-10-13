@@ -15,6 +15,9 @@ import { AgentModelField } from '../../src/components/features/agents/designer/A
 import { LocalInferenceEnablement } from '../../src/components/features/local-inference/LocalInferenceEnablement'
 import { LocalInferenceHostStatus } from '../../src/components/features/local-inference/LocalInferenceHostStatus'
 import { LocalOllamaSection } from '../../src/pages/settings/connections/LocalOllamaSection'
+import { PersonalChatgptSection } from '../../src/pages/settings/connections/PersonalChatgptSection'
+import { AgentPersonalPlanUsage } from '../../src/components/features/local-inference/AgentPersonalPlanUsage'
+import { AgentModelChip } from '../../src/components/features/model-tiers/AgentModelChip'
 import { usePrepareLocalInferenceBinding, type LocalInferenceHost } from '../../src/facades/local-inference/hooks'
 import type { AgentModelOption } from '../../src/lib/api-client'
 import '../../src/styles.css'
@@ -53,7 +56,8 @@ const hosts: Host[] = [
   {
     role: 'chatgpt', displayLabel: 'Study computer', personalProfileId: '11111111-1111-4111-8111-111111111111',
     personalTeamId: 'team-design', availability: 'online', executorId: 'executor-chatgpt', id: HOST_CHATGPT,
-    lastSeenAt: new Date().toISOString(), models: [], paused: false, status: 'active', transport: 'executor',
+    lastSeenAt: new Date().toISOString(), models: [{ name: 'chatgpt:opaque-profile:gpt-6.1-sol',
+      manifestDigest: 'd'.repeat(64) }], paused: false, status: 'active', transport: 'executor',
   },
 ]
 
@@ -109,7 +113,12 @@ const client = {
   delete: async (path: string) => { calls.push({ method: 'DELETE', path }) },
   get: async (path: string) => {
     calls.push({ method: 'GET', path })
-    if (path === '/api/local-inference/hosts') return { hosts, meta: { total: hosts.length } }
+    if (path === '/api/local-inference/hosts') return {
+      hosts: hosts.map(host => ({ ...host, models: [...host.models] })), meta: { total: hosts.length },
+    }
+    if (path.startsWith('/api/inference/model-tiers')) return { enabled: false, tiers: [], ladder: [] }
+    if (path.includes('/model-funding')) return { current: personalOption, sharedDefault: null,
+      currentLocalBindingId: 'binding-chatgpt', options: [], canRevoke: true, version: null }
     if (path.includes('/availability')) {
       if (availabilityMode === 'unavailable') throw new Error('Fixture authority unavailable')
       return availability(path.split('/')[3] ?? '')
@@ -133,7 +142,12 @@ const client = {
         : model === openAiOption.model ? 'binding-openai' : 'binding-exact' }
     }
     const host = hosts.find((candidate) => path.includes(candidate.id))
-    if (host && /\/(pause|resume|revoke)$/.test(path)) return undefined
+    if (host && /\/(pause|resume|revoke)$/.test(path)) {
+      if (path.endsWith('/pause')) host.paused = true
+      if (path.endsWith('/resume')) host.paused = false
+      if (path.endsWith('/revoke')) host.status = 'revoked'
+      return undefined
+    }
     throw new Error(`Unexpected POST ${path}`)
   },
   put: async (path: string, body: unknown) => {
@@ -251,6 +265,14 @@ const Fixture = () => (
       <LocalInferenceHostStatus executorId="executor-ollama" empty={<p>No local Ollama host.</p>} />
     </section>
     <Designer />
+    <section className="grid gap-3 rounded-xl border border-[color:var(--sep)] p-4" data-testid="personal-computer">
+      <PersonalChatgptSection executorId="executor-chatgpt" />
+    </section>
+    <section className="grid gap-3" data-testid="private-conversation-source">
+      <AgentPersonalPlanUsage agentId={AGENT_BUILTIN} />
+      <AgentModelChip agentId={AGENT_BUILTIN} model="shared-paid-model" provider="openrouter"
+        privateConversation systemManaged />
+    </section>
     <Presence />
     <AvailabilitySurfaces />
     <section className="grid gap-5 rounded-xl border border-[color:var(--sep)] p-4" data-testid="policy">

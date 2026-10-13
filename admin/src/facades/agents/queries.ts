@@ -125,7 +125,7 @@ export const useAgentModelOptions = (agentId?: string, options?: { privateCreate
 
   return useQuery<AgentModelOption[]>({
     queryKey: agentKeys.modelOptions(agentId, scope, privateCreate),
-    placeholderData: (previousData, previousQuery) => previousQuery?.queryKey.at(-1) === scope
+    placeholderData: (previousData, previousQuery) => previousQuery !== undefined && previousQuery.queryKey.at(-1) === scope
       && previousQuery.queryKey[2] === catalogue ? previousData : undefined,
     queryFn: () => apiClient.get(
       agentId
@@ -165,7 +165,8 @@ export const useAgentAvailability = (agentId?: string, enabled = true) => {
     // Availability may stay visible through a refetch for this same agent, but
     // must never flash one agent's host readiness on another agent's identity.
     placeholderData: (previousData, previousQuery) => (
-      previousQuery?.queryKey[1] === agentId && previousQuery.queryKey.at(-1) === scope ? previousData : undefined
+      previousQuery !== undefined && previousQuery.queryKey[1] === agentId
+        && previousQuery.queryKey.at(-1) === scope ? previousData : undefined
     ),
     queryKey: agentKeys.availability(agentId, scope),
     queryFn: () => apiClient.get(
