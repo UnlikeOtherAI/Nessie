@@ -31,7 +31,8 @@ test('Graph current folder IDs exclude localized Junk and Deleted mail and moved
 test('legacy Graph delta folders never announce Junk as an unattended arrival', async () => {
   const fetch = async (url: string) => ({ ok: true, status: 200, json: async () =>
     url.includes('/mailFolders/junkemail?') ? { id: 'junk-id' }
-      : url.includes('/mailFolders/deleteditems?') ? { id: 'deleted-id' } : {
+      : url.includes('/mailFolders/deleteditems?') ? { id: 'deleted-id' }
+        : url.includes('/mailFolders?') ? { value: [{ id: 'junk-id' }] } : {
       value: [{ id: 'spam', parentFolderId: 'junk-id', receivedDateTime: '2026-10-13T07:00:00Z' }],
       '@odata.deltaLink': 'https://graph.microsoft.com/v1.0/me/mailFolders/junk-id/messages/delta?token=new',
     }, text: async () => '' })

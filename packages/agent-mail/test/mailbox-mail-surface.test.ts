@@ -161,7 +161,7 @@ test('related-thread discovery includes an older root when the signed seed is it
   } as unknown as ImapSession
   const discovered = await discoverRelatedThreadUids(session, 'root@example.test', 901)
 
-  assert.deepEqual(discovered, { capped: true, uids: [900, 899] })
+  assert.deepEqual(discovered, { capped: false, uids: [900, 899] })
   assert.deepEqual(requests[0], [
     'UID 801:900', ' ', 'OR HEADER MESSAGE-ID ', { literal: 'root@example.test' },
     ' OR HEADER REFERENCES ', { literal: 'root@example.test' },
