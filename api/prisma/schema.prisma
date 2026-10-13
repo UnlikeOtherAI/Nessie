@@ -109,6 +109,7 @@ model PlatformSkillCategory {
 }
 
 model AgentSkillPolicy {
+  unavailableSelections Json @default("[]") @map("unavailable_selections")
   agentId   String   @id @map("agent_id") @db.Uuid
   mode      String   @default("all_published")
   revision  Int      @default(0)

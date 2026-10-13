@@ -42,7 +42,7 @@ const structuralDetectors: Array<[string, (text: string) => InstructionTextSpan[
 ]
 
 export const catalogStructuralFindings = (snapshot: CatalogContentSnapshot): ContentCheckUnit[] => {
-  const findings = catalogContentStrings(snapshot).flatMap(({ path, text }) => structuralDetectors.flatMap(
+  const findings: ContentCheckUnit[] = catalogContentStrings(snapshot).flatMap(({ path, text }) => structuralDetectors.flatMap(
     ([criterion, detect]) => detect(text).map((span) => ({ path, state: 'blocked', criterion, ...span })),
   ))
   const paths = new Set<string>()
