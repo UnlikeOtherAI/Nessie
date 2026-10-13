@@ -26,8 +26,9 @@ file is the rule**.
   current authorized instructions before any main-agent run; and **sending is gated structurally in
   `email-send-gate.ts` through `forceApproval`**, not in `PolicyRule` rows,
   because `evaluateToolInvokePolicy` defaults to allow and seeds no send rule —
-  a policy-only gate would be absent wherever nobody configured one. That gate
-  additionally forces an approval, naming the sources, whenever a run consumed
+  a policy-only gate would be absent wherever nobody configured one. Every
+  agent-authored email needs a human Send decision, including legacy automatic
+  policies. The gate also names the sources whenever a run consumed
   anything beyond the conversation it is replying in, the room it runs in and
   the agent itself — measured against the recipient, never the room. The
   room's organisation, project and team imply the room's readers, not somebody
