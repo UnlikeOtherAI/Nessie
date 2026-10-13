@@ -43,7 +43,8 @@ export const installTransport = async (context) => {
           candidate: null, revision: state.curation.revision + 1 })
         return send(state.curation)
       }
-      const { revision: ignored, classification, ...next } = body
+      const { classification, ...next } = body
+      delete next.revision
       const check = path.endsWith('/check') || classification === 'checked'
       const review = check ? { id: id(200 + state.curation.revision), subjectId: state.app.id,
         subjectKind: 'mcp_app', digest: 'a'.repeat(64), scannerVersion: 1, rubricVersion: 1, state: 'pending',
