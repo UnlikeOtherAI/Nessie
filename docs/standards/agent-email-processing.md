@@ -29,9 +29,9 @@ renewed consent permits an earlier retry. A recovered provider therefore resumes
 without a manual item edit. Mail remains readable through provider errors.
 
 Embeddings use the existing configured `ModelClient`, its `embeddingModel`, and
-`EMBEDDING_DIMENSIONS`. Extraction strips only a trailing quoted history proven
-to repeat this conversation's earlier text and the exact structural signature
-separator. Unique quoted excerpts, inline replies and ambiguous/only bodies stay.
+`EMBEDDING_DIMENSIONS`. Extraction strips a trailing quoted history only when it is proven
+to repeat this conversation’s earlier text below an exact structural signature
+boundary. Without that reliable boundary, historical citations remain searchable. Unique quoted excerpts, inline replies and ambiguous/only bodies stay.
 Rows pin extraction version and canonical source hash. The shared knowledge
 tokenizer splits the complete usable text; each lease embeds at most eight chunks
 and persists its cursor, so large messages never become one oversized request.
