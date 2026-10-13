@@ -78,7 +78,9 @@ real Postgres rows and provider-shaped HTTP responses to exercise first sync
 before watch, legacy queue handling, failed/running startup recovery, resource
 import isolation, retained job IDs, no messages.list backfill, new arrival
 receipts, replay dedupe and bounded expired-cursor gap recovery (including an
-arrival during the recovery scan and exclusion of mail before monitoring). Graph checks prove a
+arrival during the recovery scan and exclusion of mail before monitoring).
+Gmail multi-page recovery preserves its baseline and list token through retry,
+then switches to history pagination; RFC Date never admits a recovery arrival. Graph checks prove a
 fresh received-time cutoff survives paging and admits mail during discovery.
 
 For the account UI, run the existing Vite dev loop with this worktree's ports,

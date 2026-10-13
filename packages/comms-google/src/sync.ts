@@ -145,8 +145,11 @@ const runGmailArrivalRecovery = async (
   })
   const events: NormalizedEvent[] = []
   for (const ref of list.messages ?? []) {
-    const event = normalizeGmailMessage(connection.externalTenantId, await client.getMessage(access, ref.id))
-    if (Date.parse(event.occurredAt) >= sinceMs) events.push(event)
+    const message = await client.getMessage(access, ref.id)
+    const receivedAt = message.internalDate ? Number(message.internalDate) : NaN
+    if (Number.isFinite(receivedAt) && receivedAt >= sinceMs) {
+      events.push(normalizeGmailMessage(connection.externalTenantId, message))
+    }
   }
   const next: IncrementalCursor = list.nextPageToken
     ? { ...cursor, historyId, pageToken: list.nextPageToken } : { historyId }
