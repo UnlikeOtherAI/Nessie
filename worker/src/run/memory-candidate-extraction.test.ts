@@ -56,7 +56,7 @@ test('utility extraction is bounded, attributed, and metered before JSON is pars
   const order: string[] = []
   let signed = false
   let inferenceInput: Parameters<typeof runInferenceGraph>[1] | undefined
-  const prisma = {} as PrismaClient
+  const prisma = { run: { findFirst: async () => ({ personalInferenceSnapshot: null }) } } as unknown as PrismaClient
   const extractor = createMemoryCandidateExtractor({
     ledgerIdentity: {
       requestHeaders: async (attribution) => {
@@ -101,7 +101,7 @@ test('utility extraction is bounded, attributed, and metered before JSON is pars
         toolExecutionOwner: null,
       }
     }) as typeof runInferenceGraph,
-  }, { origin })
+  }, { origin, sourceRunId: origin.runId })
 
   const raw = await extractor(extractionInput)
   assert.deepEqual(order, ['infer', 'meter'])
@@ -120,11 +120,12 @@ test('utility extraction is bounded, attributed, and metered before JSON is pars
   assert.deepEqual(raw, JSON.parse(JSON.stringify(raw)))
 })
 
-test('memory routing is deployment-billed and never reads or mutates a source-run pin', async () => {
+test('memory routing reads source before optional deployment inference and never mutates it', async () => {
   let utilityProvider: string | null | undefined
   let inferenceInput: Parameters<typeof runInferenceGraph>[1] | undefined
   let sourcePinAccesses = 0
-  const prisma = new Proxy({} as PrismaClient, {
+  const sourcePrisma = { run: { findFirst: async () => ({ personalInferenceSnapshot: null }) } }
+  const prisma = new Proxy(sourcePrisma as unknown as PrismaClient, {
     get(target, property, receiver) {
       if (property === 'run') sourcePinAccesses += 1
       return Reflect.get(target, property, receiver)
@@ -149,17 +150,17 @@ test('memory routing is deployment-billed and never reads or mutates a source-ru
         toolExecutionOwner: null,
       }
     }) as typeof runInferenceGraph,
-  }, { origin })
+  }, { origin, sourceRunId: origin.runId })
 
   await extractor(extractionInput)
   assert.notEqual(utilityProvider, 'subscription/codex')
   assert.notEqual(inferenceInput?.agent.provider, 'subscription/codex')
   assert.equal(inferenceInput?.subscription, undefined)
-  assert.equal(sourcePinAccesses, 0, 'memory extraction never reads or changes the source run pin')
+  assert.equal(sourcePinAccesses, 1, 'memory extraction reads source policy without changing its pin')
 })
 
 test('malformed and provider failures propagate, with completed invocations still metered', async () => {
-  const prisma = {} as PrismaClient
+  const prisma = { run: { findFirst: async () => ({ personalInferenceSnapshot: null }) } } as unknown as PrismaClient
   let metered = 0
   const malformed = createMemoryCandidateExtractor({
     prisma,
@@ -174,7 +175,7 @@ test('malformed and provider failures propagate, with completed invocations stil
       toolCalls: [],
       toolExecutionOwner: null,
     })) as typeof runInferenceGraph,
-  }, { origin })
+  }, { origin, sourceRunId: origin.runId })
   await assert.rejects(malformed(extractionInput), SyntaxError)
   assert.equal(metered, 1)
 
@@ -183,7 +184,7 @@ test('malformed and provider failures propagate, with completed invocations stil
     recordUsage: (async () => { metered += 1 }) as typeof import('@nessie/runtime').recordInferenceUsage,
     resolveUtility: (async () => null) as typeof resolveUtilityModel,
     runInference: (async () => { throw new Error('provider unavailable') }) as typeof runInferenceGraph,
-  }, { origin })
+  }, { origin, sourceRunId: origin.runId })
   await assert.rejects(providerFailure(extractionInput), /provider unavailable/)
   assert.equal(metered, 1)
 })
@@ -191,7 +192,7 @@ test('malformed and provider failures propagate, with completed invocations stil
 test('a shared agent run is classified in the same one call; a private agent run is not', async () => {
   const prompts: string[] = []
   const extractor = createMemoryCandidateExtractor({
-    prisma: {} as PrismaClient,
+    prisma: { run: { findFirst: async () => ({ personalInferenceSnapshot: null }) } } as unknown as PrismaClient,
     recordUsage: (async () => undefined) as unknown as typeof import('@nessie/runtime').recordInferenceUsage,
     resolveUtility: (async () => ({ model: 'utility-model', provider: 'openai' })) as typeof resolveUtilityModel,
     runInference: (async (_prisma, input) => {
@@ -201,7 +202,7 @@ test('a shared agent run is classified in the same one call; a private agent run
         requestId: origin.requestId, status: 'completed', toolCalls: [], toolExecutionOwner: null,
       }
     }) as typeof runInferenceGraph,
-  }, { origin })
+  }, { origin, sourceRunId: origin.runId })
 
   await extractor({ ...extractionInput, classify: true })
   await extractor({ ...extractionInput, classify: true })
@@ -211,4 +212,19 @@ test('a shared agent run is classified in the same one call; a private agent run
   assert.match(prompts[0] ?? '', /usableInFrontOfOthers/)
   assert.match(prompts[0] ?? '', /generalised/)
   assert.doesNotMatch(prompts[2] ?? '', /usableInFrontOfOthers|generalised|namesPrivate/)
+})
+
+
+test('pinned personal memory extraction omits deployment utility before reading messages', async () => {
+  const prisma = { run: { findFirst: async () => ({ personalInferenceSnapshot: { version: 1 } }) } }
+  const database = prisma as unknown as PrismaClient
+  const extractor = createMemoryCandidateExtractor({ prisma: database,
+    resolveUtility: async () => { throw new Error('Deployment utility must remain unused') },
+    runInference: async () => { throw new Error('Deployment inference must remain unused') },
+  }, { origin, sourceRunId: origin.runId })
+  const privateInput = Object.create(extractionInput) as typeof extractionInput
+  Object.defineProperty(privateInput, 'messages', { get: () => {
+    throw new Error('Private messages must remain unread')
+  } })
+  assert.deepEqual(await extractor(privateInput), { candidates: [] })
 })

@@ -1,4 +1,4 @@
-import type { PrismaClient } from '@prisma/client'
+import { Prisma, type PrismaClient } from '@prisma/client'
 import type { LedgerAttribution, ModelClient, PgRealtimeTransport } from '@nessie/runtime'
 import { detectSecrets, type ConversationTitleJobPayload } from '@nessie/schemas'
 import {
@@ -82,6 +82,12 @@ export const executeConversationTitleJob = async (
   if (await agentAnswersOnLocalModel(deps.prisma, {
     agent: thread.agent, organizationId: payload.organizationId, readerUserId: payload.origin?.userId ?? null,
   })) return
+
+  // Captured personal work remains a cloud/funding boundary even after its mutable agent choice changes.
+  const personalRun = await deps.prisma.run.findFirst({ where: { threadId: payload.threadId,
+    thread: { channel: { organizationId: payload.organizationId } },
+    personalInferenceSnapshot: { not: Prisma.DbNull } }, select: { id: true } })
+  if (personalRun) return
 
   const message = await deps.prisma.message.findFirst({
     where: { id: payload.messageId, threadId: payload.threadId, deletedAt: null },
