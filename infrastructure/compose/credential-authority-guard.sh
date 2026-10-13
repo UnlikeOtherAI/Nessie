@@ -40,7 +40,7 @@ runtime_containers() {
 # in the external inventory. Unmanaged Nessie node processes fail stop proof.
 # The host grants admission exclusively through this launcher/Compose path.
 prove_host_stopped() {
-  local unit pid cwd command
+  local unit pid cwd command vault
   if [ -f "$STATE_DIR/credential-runtime-units" ]; then
     while IFS= read -r unit; do
       [ -n "$unit" ] || continue
@@ -54,8 +54,10 @@ prove_host_stopped() {
     [[ "$(cat "$pid/comm" 2>/dev/null || true)" = node* ]] || continue
     cwd="$(readlink "$pid/cwd" 2>/dev/null || true)"
     command="$(tr '\0' ' ' < "$pid/cmdline" 2>/dev/null || true)"
+    vault="$(tr '\0' '\n' < "$pid/environ" 2>/dev/null | grep -c '^NESSIE_SUBSCRIPTION_VAULT_' || true)"
     # Containers have their own /app cwd; their liveness is proved separately.
-    if [[ "${cwd,,}" = *nessie* ]] && [[ "$command" = *api/* || "$command" = *worker/* || "$command" = *model-subscription* ]]; then
+    if [ "${vault:-0}" -gt 0 ] \
+      || { [[ "${cwd,,}" = *nessie* ]] && [[ "$command" = *api/* || "$command" = *worker/* || "$command" = *model-subscription* ]]; }; then
       die 'Unmanaged Nessie credential runtime remains on host; keep admission closed'
     fi
   done
