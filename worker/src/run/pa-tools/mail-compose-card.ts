@@ -25,8 +25,8 @@ export const MailComposeSchema = z.object({
   if (input.source === 'gmail' && (input.connectionId || input.inReplyToUid || input.folder || input.uidValidity)) {
     context.addIssue({ code: 'custom', message: 'Gmail uses accountId and provider thread references.' })
   }
-  if (input.inReplyToUid && input.folder && input.folder.toUpperCase() !== 'INBOX' && !input.uidValidity) {
-    context.addIssue({ code: 'custom', message: 'A folder-local reply UID needs its current UIDVALIDITY.' })
+  if (input.inReplyToUid && !input.uidValidity) {
+    context.addIssue({ code: 'custom', message: 'A reply UID needs its current UIDVALIDITY.' })
   }
 })
 

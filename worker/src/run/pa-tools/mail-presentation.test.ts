@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 
 import type { PrismaClient } from '@prisma/client'
-import { getGoogleCapability } from '@nessie/schemas'
+import { getGoogleCapability, MailComposeCardRecordSchema } from '@nessie/schemas'
 
 import { createConsumedSourceSink } from '../execute/disclosure-basis.js'
 import { postGmailDraftDoorway } from './gmail-tools.js'
@@ -14,6 +14,7 @@ import {
 import type { BuiltinToolRuntimeContext } from '../tool-types.js'
 import { createMailboxReachDelegates } from './mailbox-reach.fixture.js'
 import { runCardPostTool } from './cards.js'
+import { runMailboxSendTool } from './mailbox-tools.js'
 
 const IDS = {
   account: '00000000-0000-4000-8000-000000000001',
@@ -293,6 +294,31 @@ test('a Gmail compose binds only the entitled account and exact thread, without 
   await assert.rejects(() => runMailboxComposeTool(context, {
     source: 'gmail', accountId: IDS.account, folder: 'INBOX', inReplyToUid: 13, uidValidity: 7,
   }), /Gmail uses accountId/)
+})
+
+test('every UID reply requires its epoch, including default and case-insensitive INBOX', async () => {
+  for (const folder of [undefined, 'INBOX', 'inbox', 'Recruiting']) {
+    const { cardCreates, context, messageCreates } = makeContext()
+    const reply = { connectionId: IDS.account, folder, inReplyToUid: 13,
+      to: ['client@example.test'], subject: 'Plan', text: 'Thanks.' }
+    await assert.rejects(() => runMailboxComposeTool(context, reply), /UIDVALIDITY/)
+    await assert.rejects(() => runMailboxSendTool(context, reply), /UIDVALIDITY/)
+    assert.equal(MailComposeCardRecordSchema.safeParse({ source: 'mailbox', accountId: IDS.account,
+      folder, inReplyToUid: 13 }).success, false)
+    assert.equal(messageCreates.length, 0, 'missing epoch must refuse before publishing a proposed reply')
+    await runMailboxComposeTool(context, { ...reply, uidValidity: 7 })
+    assert.deepEqual(cardCreates[0]!.data.mailCompose, { source: 'mailbox', accountId: IDS.account,
+      ...(folder ? { folder } : {}), inReplyToUid: 13, uidValidity: 7 })
+  }
+})
+
+test('RFC-only composition retains its exact header without requiring an IMAP UID epoch', async () => {
+  const { cardCreates, context } = makeContext()
+  await runMailboxComposeTool(context, { connectionId: IDS.account, inReplyTo: '<original@example.test>',
+    to: ['client@example.test'], subject: 'Plan', text: 'Thanks.' })
+  assert.deepEqual(cardCreates[0]!.data.mailCompose, {
+    source: 'mailbox', accountId: IDS.account, inReplyTo: '<original@example.test>',
+  })
 })
 
 test('generic model cards cannot acquire canonical mail send authority from tool input', async () => {
