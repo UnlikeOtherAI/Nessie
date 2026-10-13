@@ -33,9 +33,9 @@ export const readMailArrivalRouting = async (
 }
 
 export const mailArrivalRoutingAllowsTrigger = (
-  route: { action: string; triggerId?: string }, trigger: { id: string; agentId: string; config: unknown },
+  route: { action: string; triggerId?: string }, trigger: { id: string; agentId: string | null; config: unknown },
 ): boolean => {
-  if (route.action === 'none') return false
+  if (!trigger.agentId || route.action === 'none') return false
   const dedicated = isJsonRecord(trigger.config) && isJsonRecord(trigger.config['mailboxRouting'])
   return route.action === 'inherit' ? !dedicated : route.triggerId === trigger.id && route.action === trigger.agentId && dedicated
 }
