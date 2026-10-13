@@ -132,6 +132,8 @@ export const verifyStorageJourney = async (browser, output) => {
       const seats = page.getByTestId('uoa-company-seats')
       if (width === 1280) await page.getByRole('button', { name: 'Buy credits', exact: true }).waitFor()
       await seats.getByText(seatConsent, { exact: true }).waitFor()
+      assert.equal(await page.getByTestId('uoa-billing-plan-summary').count(), 0,
+        'the company plan has one doorway, without a second legacy team upgrade beside it')
       await seats.getByText('Standard · €2.99 per person / month', { exact: true }).waitFor()
       const subscribe = seats.getByRole('button', { name: 'Continue with Standard', exact: true })
       assert.equal(await subscribe.isDisabled(), true)

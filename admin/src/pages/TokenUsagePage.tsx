@@ -5,10 +5,7 @@ import { UoaBillingCreditsPanel } from '../components/features/billing/UoaBillin
 import { UoaBillingRecurringAddonsPanel } from '../components/features/billing/UoaBillingRecurringAddonsPanel'
 import { UoaCompanyStoragePanel } from '../components/features/billing/UoaCompanyStoragePanel'
 import { UoaCompanySeatsPanel } from '../components/features/billing/UoaCompanySeatsPanel'
-import {
-  UoaBillingPlanSummary,
-  UoaBillingStatementPanel,
-} from '../components/features/billing/UoaBillingStatementPanel'
+import { UoaBillingStatementPanel } from '../components/features/billing/UoaBillingStatementPanel'
 import { Notice } from '../components/primitives/Notice'
 import { billingActionErrorMessage } from '../facades/billing/action-errors'
 import { ScreenHeader } from '../components/shared/ScreenHeader'
@@ -134,13 +131,11 @@ const CreditsScreen = ({ eyebrowKey, titleKey, region = false }: {
           {view === 'usage' ? (
             <>
               {regionFirst && regionSection}
-              {/* The prototype's order: balance, then the plan and what is
-                  subscribed, then where the credits went, then the paperwork. */}
+              {/* Company product terms precede independently funded inference and add-ons. */}
               <UoaCompanySeatsPanel />
               <UoaBillingCreditsPanel
                 afterBalance={(
                   <>
-                    {canReadStatement && <UoaBillingPlanSummary />}
                     <UoaBillingRecurringAddonsPanel />
                   </>
                 )}

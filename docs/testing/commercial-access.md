@@ -309,6 +309,12 @@ recent reads remain allowed. SQL, Prisma and explicit assertion paths share
 this normalization, with a focused clock-boundary regression. It requires no
 network operation while a lock is held.
 
+The company seat projection is the sole plan doorway on the usage view.
+The older generic statement upgrade summary is no longer mounted beside it;
+statement details and existing cancellation controls retain their own surface.
+The authoritative unique human count appears for an offer or current agreement,
+without calculating an invoice total from that count.
+
 The shared attachment predicate now distinguishes an authorized older-source
 outage from a missing source. It resolves channel/team/disclosure/dashboard
 reach before asserting history, so a stranger retains a 404 and receives no

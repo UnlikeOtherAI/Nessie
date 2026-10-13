@@ -26,12 +26,13 @@ export const UoaCompanySeatsPanel = () => {
     </div>
     {!value ? <Notice tone="neutral" size="sm">{t(seats.isLoading ? 'seats.loading' : 'seats.unavailable')}</Notice>
       : <div className="space-y-4">
+        {(value.offers.length > 0 || value.agreements.length > 0)
+          && <p className="text-sm text-[color:var(--tx2)]">{t('seats.humans', { count: value.current_human_count })}</p>}
         {value.offers.map(offer => {
           const key = JSON.stringify(offer.action)
           return <div key={offer.id} className="record-list-frame space-y-3 px-5 py-4">
             <p className="font-medium">{offer.name} · {t('seats.unit', {
               price: money(offer.unit_amount_minor, offer.currency) })}</p>
-            <p className="text-sm text-[color:var(--tx2)]">{t('seats.humans', { count: value.current_human_count })}</p>
             <p className="whitespace-pre-wrap text-sm">{offer.consent_text}</p>
             <label className="flex items-start gap-2 text-sm">
               <input type="checkbox" checked={acceptedAction === key} disabled={checkout.isPending}
