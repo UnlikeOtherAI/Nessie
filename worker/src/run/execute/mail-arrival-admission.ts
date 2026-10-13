@@ -12,7 +12,8 @@ export const revalidateMailArrivalRun = async (
   const delivery = await prisma.agentTriggerDelivery.findUnique({ where: { id: input.triggerDeliveryId },
     select: { payload: true,
       trigger: { select: { config: true, targetChannelId: true, enabled: true, status: true } } } })
-  if (!isJsonRecord(delivery?.payload) || delivery.payload['eventType'] !== 'comms.email.received') return 'admitted'
+  if (!delivery) return 'cancelled'
+  if (!isJsonRecord(delivery.payload) || delivery.payload['eventType'] !== 'comms.email.received') return 'admitted'
   if (!delivery.trigger.enabled || delivery.trigger.status !== 'active') return 'cancelled'
   return await resolveEmailArrivalRunOwner(prisma, { payload: delivery.payload,
     config: delivery.trigger.config, targetChannelId: delivery.trigger.targetChannelId }) ? 'admitted' : 'cancelled'

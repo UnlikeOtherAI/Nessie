@@ -40,4 +40,7 @@ runDatabaseTest('Spam is inert at intake and a genuine arrival moved to Spam can
   await fixture.prisma.commsConnection.update({ where: { id: fixture.connection.id }, data: { status: 'disconnected' } })
   assert.equal(await revalidateMailArrivalRun(fixture.prisma, queued), 'cancelled',
     'current owner authority is checked before opening provider credentials')
+  await fixture.prisma.agentTriggerDelivery.delete({ where: { id: delivery.id } })
+  assert.equal(await revalidateMailArrivalRun(fixture.prisma, queued), 'cancelled',
+    'a removed durable delivery cannot become an ordinary run')
 })
