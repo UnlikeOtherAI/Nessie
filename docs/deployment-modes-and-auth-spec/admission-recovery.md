@@ -52,6 +52,12 @@ session coordinator.
   a renewal that fails transiently leave the session untouched; restoration
   keeps its bounded retry. An unrelated `403` (`ORIGIN_FORBIDDEN`, a route's
   own refusal) never reaches recovery.
+  UOA's `/org/me` `400` is an integration failure, including a failed fetch of
+  Nessie's signed configuration; `408` and `429` are timeout/rate-limit
+  failures. Admission answers these with `503`, even when UOA's production
+  response omits its diagnostic code. They never count as revoked membership.
+  The same configuration failure during token renewal retains the refresh
+  family; explicit `INVALID_REFRESH_TOKEN` and `401`/`403` remain definitive.
 
 ## Verification
 
