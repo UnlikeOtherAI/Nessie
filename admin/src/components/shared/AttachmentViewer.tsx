@@ -135,7 +135,7 @@ const AttachmentViewerDialog = ({
             >
               {attachment.filename}
             </h2>
-            <div className="flex shrink-0 items-center gap-1">
+            <div className="attachment-viewer-controls flex shrink-0 items-center gap-1">
               <button
                 className="admin-button admin-button-secondary"
                 disabled={downloading}
@@ -147,7 +147,7 @@ const AttachmentViewerDialog = ({
               <button
                 aria-label={t('attachment.closePreview')}
                 className={[
-                  'flex h-8 w-8 items-center justify-center rounded text-[var(--tx3)]',
+                  'flex h-11 w-11 items-center justify-center rounded text-[var(--tx3)]',
                   'hover:bg-[var(--overlay)] hover:text-[var(--tx)]',
                 ].join(' ')}
                 onClick={close}
