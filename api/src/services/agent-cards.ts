@@ -110,6 +110,7 @@ export const loadReadableCard = async (
     input.userId,
     input.organizationId,
     input.teamId,
+    input.uoaIdentity,
   )
   if (!thread) return null
 
