@@ -18,7 +18,8 @@ export const LifecycleStageSelect = ({ value, onChange, options, emptyLabel, dis
   const canEdit = !overlayOwner && schema?.canConfigure && field && field.config?.optionsEditable !== false
   return (
     <>
-      <Select aria-label={t('lifecycle.label')} disabled={disabled} size={variant === 'filter' ? 'compact' : 'default'}
+      <Select aria-label={t('lifecycle.label')} disabled={disabled}
+        size={variant === 'filter' ? 'compact' : 'default'}
         value={value} onChange={(event) => {
         if (event.target.value === '__edit_lifecycle__') setEditing(true)
         else onChange(event.target.value)
