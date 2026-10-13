@@ -8,6 +8,14 @@ several public sources, automatic refresh, and two independent boolean flags:
 curator screen and 20–33-day sequence. The other improvement tracks remain
 proposals. This document itself changes no runtime or public data.
 
+The implementation's current operating contract is
+[public catalog](../../standards/mcp-public-catalog.md). The public source
+[implementation PR](https://github.com/UnlikeOtherAI/nessie-mcp-catalog/pull/1)
+is merged. The first full walk measured 43,035 Registry records and the resulting
+artifact has 43,042 canonical components (51,470,635 bytes). The bounds below
+were increased after the original capped walk correctly refused to publish a
+partial catalog. All imported approval/authorship flags initially remain false.
+
 **Checked:** 13 October 2026. Nessie implementation inspected at product base
 `fb6054de995d28ada3bb2265acb3961d95315cd0`; planning branch base `0437a486f`.
 GitHub source metadata and pinned files below were read afresh through GitHub's
@@ -125,7 +133,7 @@ type CatalogEntry = {
   remotes: RemoteVariant[]         // no credentials or executable install commands
   packages: PackageReference[]    // discovery only
   lifecycle: 'active' | 'deprecated' | 'withdrawn'
-  materialDigest: string           // identity + selected distribution/configuration
+  materialDigest: string           // identity + all remotes/packages; testedRemoteIds scopes approval
   nessieApproved: boolean
   madeByNessie: boolean
   approval: ApprovalEvidence | null
@@ -246,9 +254,11 @@ retain a raw-byte digest only when publication of that digest is itself safe.
 
 Initial hard bounds: 20-second request timeout, three bounded retries respecting
 429/Retry-After, 8 MiB per Registry page/Markdown response, **16 MiB for TensorBlock
-JSON** (the pinned file is 10,816,451 bytes), 64 KiB per normalized observation, 200 Registry
-pages/20,000 observations per source traversal, 64 MiB total downloaded data per
-run, 10-minute job timeout. Artifact cap: 32 MiB and 20,000 canonical entries.
+JSON** (the pinned file is 10,816,451 bytes), 64 KiB per normalized observation,
+1,000 Registry pages/100,000 observations per source traversal, 128 MiB total
+downloaded data per run, 25-minute refresh job timeout. Artifact cap: 80 MiB and
+100,000 canonical entries. These measured bounds replace the original 20,000-entry
+proposal; the complete Registry alone exceeded it.
 These are ceilings, not permission to truncate. Hitting a cap, malformed records,
 repeating cursors, broken references or parser drift produces a failed/partial
 attempt and no complete source watermark. Increase a proven-needed cap in a
@@ -311,7 +321,7 @@ and catalog race. A future release asset/CDN is unnecessary for v1.
 | [Registry directory](../../../packages/mcp-manage/src/registry/) | Add cohesive `owned-catalog-{schema,client,mapper,import,merge}.ts` modules. Keep source aggregation outside Nessie. Reuse factored bounded-body/safe-fetch and mapping/projection code rather than running two importers. Old official transport can remain as test/reference code only where still used. |
 | [Prisma catalog and runs](../../../api/prisma/schema.prisma) | Add immutable nullable unique `ownedCatalogId`; `ownedCatalogRevision`, `ownedCatalogSequence`, `ownedCatalogMaterialDigest`, `ownedCatalogLifecycle`; booleans `nessieApproved` and `madeByNessie` default false; bounded `ownedCatalogEvidence` and explicit `catalogFieldOwnership` JSON. Extend existing `McpRegistrySyncRun` with feed revision/sequence, outcome, completed success watermark and bounded progress/error codes. Add `nessie_catalog` to `McpAppSource` and its shared schema/presentation mapping, rather than calling the aggregate the official Registry. Use one additive immutable migration; keep existing registry identity and all account FKs. |
 | [Merge](../../../packages/mcp-manage/src/registry/registry-merge.ts), [seeds](../../../api/src/db/seed-apps.ts) and [connector seeds](../../../api/src/db/seed-connectors.ts) | Public curation is shared authority; protect existing deliberate instance/local editorial overrides, even empty values. Record importer-owned last mapped values and explicit ownership on future edits. Conservatively mark uncertain legacy populated copy as locally owned at adoption. Seeds must not reapply stale external descriptions/endpoints over adopted catalog records. Built-in implementation seeds remain code-owned. |
-| [Sweep](../../../worker/src/control/registry-sync-sweep.ts), [API](../../../api/src/routes/apps-registry.ts), [CLI](../../../api/src/db/sync-registry-cli.ts) | Extract one shared coordinator in `@nessie/mcp-manage`, using existing `@nessie/db` session `withSweepLock`. Preserve lock name `mcp-registry-sync` through rolling deploy. API, CLI and scheduled worker all acquire it before due-state decisions/writes; remove route's process-local exclusivity as authority. Only platform super-admin may trigger/view instance-global sync. Reuse current cadence/status/doorway; no new worker platform or user automation. |
+| [Sweep](../../../worker/src/control/registry-sync-sweep.ts), [API](../../../api/src/routes/apps-registry.ts), [CLI](../../../api/src/db/sync-registry-cli.ts) | One shared coordinator in `@nessie/mcp-manage` owns the `mcp-registry-sync` lock and watermark. The delivered implementation applies all writes through the same transaction client under the stable advisory key; lock loss/deadline rolls back the projection itself. Only platform super-admin may trigger/view global sync. Keep the cadence and machine controls; no new worker platform. |
 | [Library](../../../packages/mcp-manage/src/library.ts), [routes](../../../api/src/routes/mcp/library.ts), [assistant tools](../../../worker/src/run/pa-tools/connectors.ts) | Refactor library search into a selected-team-authorized projection query; pass Prisma/actor context in API and worker. Remove direct Registry network calls and duplicated curated remote array after migrating editorial data. Catalog selection/import re-resolves a stable ID server-side, rejects withdrawn/stale choices, and cannot accept client-forged endorsement flags. Existing explicit pasted-URL custom discovery remains its separate authorized action. |
 | [Schemas](../../../packages/schemas/src/apps.ts), [presenter](../../../packages/mcp-manage/src/apps/app-presenter.ts) and catalog response/connection gates | Add both booleans and sanitized nullable approval summary/provenance link. Derive effective approval at read time from validity + material match + live local configuration, not a stale stored true. Do not expose transport/auth/secrets through member summaries. Apply owned lifecycle at server-side new-connection and import gates, not only hide a button. |
 | [AppCard](../../../admin/src/components/features/apps/AppCard.tsx), [AppDetailHero](../../../admin/src/components/features/apps/AppDetailHero.tsx), [AppTrustBadge](../../../admin/src/components/features/apps/AppTrustBadge.tsx), [app-trust](../../../admin/src/components/features/apps/app-trust.ts) | One shared badge/presentation contract exposes independent approval and authorship with meaningful accessible labels and consistent tooltips. Card keeps the current compact badge slot; combine the two Nessie facts into one presentation when both apply instead of adding rows of chips. Detail shows approved date/scope/expiry and a sanitized public evidence link. False means no positive claim, not a red failure. Preserve publisher-confirmation distinction. |
@@ -336,16 +346,12 @@ revision; reject lower sequence or same sequence with different digest. A normal
 new publication can have the same data digest for a reviewed policy/lifecycle
 change only if the envelope and sequence contract remain consistent.
 
-Validate the entire artifact before database writes. Apply each record's material,
-flags and metadata atomically, chunking idempotent upserts if necessary; a crash
-may leave complete newer individual records but never a mixed approval/config row.
-Retry the same revision normally. Perform absence retirement and advance the
-global watermark only after every required row applies successfully. On failure
-retain existing rows and the last complete watermark, with an explicit partial
-outcome. Never interpret partial application as a complete empty catalog.
-Abort on loss of the lock connection, and compare the applied sequence inside
-each record write and final watermark transaction: a superseded/lower sequence
-cannot overwrite newer data even if its old process is still finishing a call.
+Validate the entire artifact before projection writes. The delivered implementation
+uses one transaction client for projection, absence reconciliation and the successful
+watermark, batching new inserts in groups of 250. A crash, lost backend or transaction
+deadline rolls back the whole application. Retry the same revision normally, preserve
+local edits, and reject lower sequences or same-sequence/different-digest artifacts.
+The stable key also excludes old session-lock workers through rolling deployment.
 
 Adopt existing global rows by exact Registry namespace/name first, then explicit
 curated mappings to known seed identities. Remove endpoint-only adoption from

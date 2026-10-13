@@ -1,7 +1,7 @@
 # Repository improvement proposals
 
 Prepared 13 October 2026. **Status: four investigations completed; public catalog
-implementation authorized.** Retrieval, workflow/evaluation and memory/model
+implementation verified, preparing protected merge.** Retrieval, workflow/evaluation and memory/model
 changes remain proposals awaiting a product decision. The research itself ran
 no provider evaluation. The existing registry scheduler described in the source
 trace below predates these investigations.
@@ -11,6 +11,12 @@ repository and requested an extra-high Astra implementation plan followed by
 implementation of that catalog. Its source aggregation, curation and Nessie
 consumption are the authorized implementation scope; the other three tracks
 are not expanded into implementation by that request.
+
+The public [source repository](https://github.com/UnlikeOtherAI/nessie-mcp-catalog)
+and its complete publications are merged. Automated publication 3 recovered
+the original blocked refresh PR through its actual required GitHub check. The Nessie consumer's operating
+contract is [public catalog](../../standards/mcp-public-catalog.md), including
+the measured limits and atomic application decision that refine the plan.
 
 ## Decision
 
@@ -31,6 +37,7 @@ recommendations for the other tracks.
 | Proposal | Question it answers |
 | --- | --- |
 | [MCP catalog](mcp-catalog.md) | How should the existing catalog reconcile several sources and record Nessie's testing and approval? |
+| [Public catalog implementation](public-catalog-implementation.md) | The subsequently authorized public repository, source selection, wire contract and Nessie implementation gates. |
 | [Retrieval and citations](retrieval-and-citations.md) | Which gaps affect search and evidence, and how should quality be measured? |
 | [Reliable workflows and evaluation](reliable-workflows-and-evaluation.md) | Which reliability seams remain, and which existing evaluation machinery should the other tracks share? |
 | [Memory, context and models](memory-context-and-models.md) | What should improve within current memory, context and inference boundaries? |

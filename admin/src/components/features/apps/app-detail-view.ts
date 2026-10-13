@@ -85,7 +85,7 @@ export const appDetailTabs = (
   const tabs: AppDetailTabModel[] = [
     { count: null, id: 'about', label: APP_DETAIL_TAB_LABELS.about },
   ]
-  if (!managedDeepCrm) {
+  if (!managedDeepCrm && app.availableForNewConnections !== false) {
     tabs.push({ count: null, id: 'connect', label: APP_DETAIL_TAB_LABELS.connect })
   }
   if (appIsConnected(app) && !managedDeepCrm) {
@@ -226,6 +226,7 @@ export const agentsAccessEmptyMessage = (app: AppDetailRecord): AppEmptyMessage 
  * two lists a person is looking at.
  */
 export const capabilitiesNote = (app: AppDetailRecord): string | null => {
+  if (app.availableForNewConnections === false) return null
   if (app.capabilities.tools.length === 0) {
     return appText('detail.noCapabilities')
   }

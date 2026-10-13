@@ -296,7 +296,7 @@ const APP_LISTINGS: AppListing[] = [
   },
 ]
 
-type CatalogEntryRef = { id: string; slug: string | null }
+type CatalogEntryRef = { id: string; slug: string | null; ownedCatalogId?: string | null }
 
 /**
  * The first-party migrations key their upsert on `(name, visibility='public')`
@@ -325,7 +325,7 @@ const resolveCatalogEntry = async (
 ): Promise<CatalogEntryRef | null> => {
   const byId = await prisma.mcpCatalogEntry.findUnique({
     where: { id: listing.id },
-    select: { id: true, slug: true },
+    select: { id: true, slug: true, ownedCatalogId: true },
   })
   if (byId) {
     return byId
@@ -341,7 +341,7 @@ const resolveCatalogEntry = async (
         : {}),
     },
     orderBy: { createdAt: 'asc' },
-    select: { id: true, slug: true },
+    select: { id: true, slug: true, ownedCatalogId: true },
   })
 }
 
@@ -357,6 +357,7 @@ export const seedAppStoreListings = async (
       missing.push(listing.name)
       continue
     }
+    if (entry.ownedCatalogId) continue
 
     await prisma.mcpCatalogEntry.update({
       where: { id: entry.id },

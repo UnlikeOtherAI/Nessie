@@ -185,8 +185,9 @@ export const AppCard = ({ app, layout = 'grid', provenance = null, query = '' }:
                 {kindPill.label}
               </Pill>
             ) : null}
-            {showsTrustBadgeOnCard(app.trustLevel) ? (
-              <AppTrustBadge iconOnly trustLevel={app.trustLevel} />
+            {app.nessieApproved || app.madeByNessie || showsTrustBadgeOnCard(app.trustLevel) ? (
+              <AppTrustBadge iconOnly trustLevel={app.trustLevel}
+                nessieApproved={app.nessieApproved} madeByNessie={app.madeByNessie} />
             ) : null}
           </div>
         </div>

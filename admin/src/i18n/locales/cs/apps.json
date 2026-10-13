@@ -1,4 +1,15 @@
 {
+  "catalog": {
+    "approved": "Schváleno týmem Nessie",
+    "approvedHelp": "Nessie ověřila uvedenou konfiguraci připojení v době platnosti kontroly.",
+    "madeByNessie": "Vytvořeno týmem Nessie",
+    "madeByNessieHelp": "Autorem je Nessie. Autorství samo o sobě neznamená ověřenou kompatibilitu ani bezpečnost.",
+    "notApproved": "Nessie tuto aplikaci aktuálně neschválila.",
+    "reviewDates": "Ověřeno {{tested}} · schválení platí do {{expires}}",
+    "reviewEvidence": "Zobrazit posouzení",
+    "unavailableForNewConnections": "Tuto aplikaci nelze nově připojit. Stávající účty můžete dál spravovat.",
+    "capabilitiesUnavailable": "Možnosti této aplikace nejsou dostupné."
+  },
   "category": {
     "communication": "Komunikace",
     "development": "Vývoj",
@@ -253,9 +264,9 @@
   },
   "trust": {
     "nessie": "Nessie",
-    "nessieHelp": "Vytvořila a prověřila Nessie.",
-    "verified": "Ověřeno",
-    "verifiedHelp": "Nessie aplikaci prověřila a potvrdila s jejím vydavatelem.",
+    "nessieHelp": "Publikováno Nessie. Aktuální schválení po kontrole se zobrazuje samostatně.",
+    "verified": "Vydavatel potvrzen",
+    "verifiedHelp": "Potvrzeno vydavatelem. Aktuální schválení po kontrole Nessie se zobrazuje samostatně.",
     "community": "Komunitní",
     "communityHelp": "Vydal člen komunity; Nessie aplikaci neprověřila.",
     "unknown": "Neznámý",

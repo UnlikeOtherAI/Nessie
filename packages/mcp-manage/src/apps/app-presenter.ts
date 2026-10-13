@@ -19,6 +19,7 @@ import type {
 } from '@nessie/schemas'
 
 import { isManagedIntegrationCatalogRecord } from '../managed-products.js'
+import { effectiveNessieApproval, effectiveNessieAuthorship } from '../owned-catalog/material.js'
 import type { CatalogLock, CatalogLockScope } from '../mcp-catalog-effective-lock.js'
 import { deriveAppCardState } from './app-card-state.js'
 import { appIconIsResolvable } from './app-icon-resolve.js'
@@ -71,6 +72,12 @@ export const STORE_CATALOG_SELECT = {
   tags: true,
   aliases: true,
   trustLevel: true,
+  nessieApproved: true,
+  madeByNessie: true,
+  ownedCatalogId: true,
+  ownedCatalogMaterialDigest: true,
+  ownedCatalogEvidence: true,
+  ownedCatalogLifecycle: true,
   distribution: true,
   // The auth METHOD only — never `authConfig`, which holds the client id and
   // any static secret. A person deserves to know "this will open a sign-in"
@@ -119,6 +126,12 @@ export type StoreCatalogRow = {
   tags: string[]
   aliases: string[]
   trustLevel: AppTrustLevel
+  nessieApproved?: boolean
+  madeByNessie?: boolean
+  ownedCatalogId?: string | null
+  ownedCatalogMaterialDigest?: string | null
+  ownedCatalogEvidence?: unknown
+  ownedCatalogLifecycle?: string | null
   distribution: AppDistribution
   authMethod: AppAuthMethod
   appSource: AppSource
@@ -176,6 +189,9 @@ export const presentAppSummary = (
   tags: row.tags,
   aliases: row.aliases,
   trustLevel: row.trustLevel,
+  nessieApproved: Boolean(effectiveNessieApproval(row)),
+  madeByNessie: effectiveNessieAuthorship(row),
+  nessieApproval: effectiveNessieApproval(row),
   distribution: row.distribution,
   authMethod: row.authMethod,
   appSource: row.appSource,
@@ -193,7 +209,8 @@ export const presentAppSummary = (
   state: deriveAppCardState(
     {
       blocked: row.trustLevel === 'blocked',
-      deprecated: row.status === 'deprecated',
+      deprecated: row.status === 'deprecated'
+        || Boolean(row.ownedCatalogId && row.ownedCatalogLifecycle !== 'active'),
       locked: context.locks.length > 0,
       serverUnreachable: context.serverUnreachable,
     },
@@ -293,6 +310,8 @@ export const presentAppDetail = (
   context: AppDetailContext,
 ): AppDetailRecord => ({
   ...presentAppSummary(row, context),
+  availableForNewConnections: row.status !== 'deprecated' && row.trustLevel !== 'blocked'
+    && (!row.ownedCatalogId || row.ownedCatalogLifecycle === 'active'),
   canEditTransport: context.canEditTransport,
   longDescription: row.longDescription,
   websiteUrl: sanitizeHttpUrl(row.websiteUrl),
