@@ -181,9 +181,9 @@ export const GOOGLE_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
     requiresApproval: true,
     safe: false,
     description:
-      'Send a draft you created, as the requesting person. The person is asked '
-      + 'to approve before anything leaves, unless they have already granted '
-      + 'you standing permission to send on their behalf.',
+      'Send a draft you created, as the requesting person. Every send requires '
+      + 'the person to review this exact draft and press Send. Standing permissions '
+      + 'never waive email review.',
     parameters: {
       type: 'object',
       properties: {
