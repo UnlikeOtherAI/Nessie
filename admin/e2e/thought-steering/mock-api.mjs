@@ -8,6 +8,8 @@ const id = (tail) => `70000000-0000-4000-8000-${String(tail).padStart(12, '0')}`
 
 export const ids = {
   agent: id(3),
+  fin: id(31),
+  finAvatar: id(32),
   anna: id(23),
   annaAsk: id(111),
   annaReply: id(113),
@@ -64,6 +66,11 @@ const message = ({
 const user = (person, channelId) => ({
   channelIds: [channelId], createdAt: at(0), displayName: person.displayName,
   email: `${person.displayName.split(' ')[0].toLowerCase()}@example.test`, id: person.id, role: 'member', updatedAt: at(0),
+})
+
+const agent = (agentId, name, role, extra = {}) => ({
+  channelIds: [id(4), id(5)], createdAt: at(0), id: agentId, lastActivityAt: at(0), name, role,
+  status: 'idle', todosEnabled: false, updatedAt: at(0), visibility: 'team', ...extra,
 })
 
 const thinkingEntries = (count) => [
@@ -145,6 +152,7 @@ export const createMockApi = () => {
   const view = (input) => ({
     chunkId: input.chunkId ?? null, content: input.content, createdAt: input.createdAt,
     dropReason: input.dropReason ?? null, id: input.id, runId: input.runId, state: input.state,
+    sentToChatAt: input.sentToChatAt ?? null, sentMessageId: input.sentMessageId ?? null,
   })
 
   const json = (route, data, status = 200) => route.fulfill({ json: { data }, status })
@@ -162,6 +170,17 @@ export const createMockApi = () => {
     }
     if (method === 'GET' && path === '/api/users') {
       return json(route, [user(people[ids.me], id(5)), user(people[ids.anna], id(5))])
+    }
+    if (method === 'GET' && path === '/api/agents') {
+      return json(route, [
+        agent(ids.agent, 'Maxis', 'Bookkeeper'),
+        agent(ids.fin, 'Fin', 'Researcher', { avatarAttachmentId: ids.finAvatar }),
+      ])
+    }
+    if (method === 'GET' && path === '/api/personal-assistant') return json(route, null)
+    if (method === 'GET' && path === `/api/attachments/${ids.finAvatar}`) {
+      return route.fulfill({ contentType: 'image/svg+xml', body:
+        '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24"><rect width="24" height="24" fill="#2563eb"/><text x="6" y="18" fill="white">F</text></svg>' })
     }
     // Pictures nobody uploaded: the tiles draw initials.
     if (method === 'GET' && /^\/api\/(users|agents)\/[^/]+\/avatar$/.test(path)) return refuse(route, 404, 'NOT_FOUND')
@@ -189,6 +208,12 @@ export const createMockApi = () => {
       }
       if (body.rootMessageId) (replies[body.rootMessageId] ??= []).push(created)
       else (main[match[1]] ??= []).push(created)
+      for (const target of Object.values(runs)) {
+        const input = target.inputs.find((entry) => entry.id === body.clientMessageId && entry.state === 'dropped')
+        if (input && target.threadId === match[1] && target.run.rootMessageId === (body.rootMessageId ?? null)) {
+          Object.assign(input, { sentToChatAt: created.createdAt, sentMessageId: created.id })
+        }
+      }
       return json(route, { message: created, pendingAgentInvites: [] }, 201)
     }
     match = path.match(/^\/api\/threads\/[^/]+\/runs\/([^/]+)\/thinking$/)
@@ -248,6 +273,14 @@ export const createMockApi = () => {
     },
     think: (runId, chunkId, content) => {
       runs[runId].entries.push({ content, createdAt: at(59), id: chunkId, kind: 'reasoning' })
+    },
+    readAgentMessage: (runId, chunkId, content) => {
+      const posted = { ...message({ content, createdAt: at(58), messageId: id(302), threadId: runs[runId].threadId }),
+        agentId: ids.fin }
+      main[runs[runId].threadId].push(posted)
+      runs[runId].entries.push({ authorAgentId: ids.fin, authorUserId: null, content, createdAt: at(58), id: chunkId,
+        kind: 'message', messageId: posted.id })
+      return posted.id
     },
     // The run ends with steers unread: the cleanup records why. A paused run
     // leaves its notice where it answers, recording the run that posted it.

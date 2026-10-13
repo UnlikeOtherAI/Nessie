@@ -8,6 +8,7 @@ import { createThreadMessage } from '../src/services/message-create.js'
 import { registerApiErrorHandler } from '../src/lib/error-handler.js'
 import { registerCreateThreadMessageRoute } from '../src/routes/thread-message-create.js'
 import { actorContextFor, cleanup, seedTeam } from './message-attachment-harness.js'
+import { loadRunThinkingLog, loadThreadThinking } from '../src/services/run-thinking.js'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
 
@@ -21,7 +22,9 @@ const withMessages = async (t: test.TestContext, options: {
     name: 'Message recovery', organizationId: seed.organizationId, projectId: seed.projectId, teamId: seed.teamId,
   } })
   await prisma.agentBinding.create({ data: { agentId: agent.id, channelId: seed.channelId } })
-  if (options.goalConversation) await prisma.thread.update({ where: { id: seed.threadId }, data: { agentId: agent.id } })
+  if (options.goalConversation) {
+    await prisma.thread.update({ where: { id: seed.threadId }, data: { agentId: agent.id } })
+  }
   let queueFailures = 0
   const sendingPrisma = options.failQueue ? prisma.$extends({ query: {
     async $executeRaw({ args, query }) {
@@ -50,6 +53,7 @@ const withMessages = async (t: test.TestContext, options: {
     await prisma.queueJob.deleteMany({ where: {
       payload: { path: ['actorContext', 'tenant', 'organizationId'], equals: seed.organizationId },
     } })
+    await prisma.run.deleteMany({ where: { threadId: seed.threadId } })
     await cleanup(prisma, seed)
     await prisma.$disconnect()
   })
@@ -69,8 +73,117 @@ const withMessages = async (t: test.TestContext, options: {
       ...(executorCommandId ? { contentDigest: `sha256:${'a'.repeat(64)}`, contentByteLength: 1 } : {}),
       kind: 'text', mime: 'text/plain', filename: 'recovery.txt', sizeBytes: 1n, storageKey: randomUUID(),
     } })
-  return { prisma, seed, published, send, messages, wakes, attachment }
+  return { agentId: agent.id, prisma, seed, published, send, messages, wakes, attachment }
 }
+
+const thoughtInput = async (f: Awaited<ReturnType<typeof withMessages>>, options: {
+  rootMessageId?: string; userId?: string; waiting?: boolean
+} = {}) => {
+  const run = await f.prisma.run.create({ data: {
+    agentId: f.agentId, threadId: f.seed.threadId, status: 'running',
+    replyRootMessageId: options.rootMessageId ?? null,
+  } })
+  return f.prisma.runSteeringInput.create({ data: {
+    id: randomUUID(), content: 'hej, mrkni prosím na ten přehled', runId: run.id,
+    userId: options.userId ?? f.seed.senderId,
+    ...(options.waiting ? {} : { droppedAt: new Date(), dropReason: 'finished' }),
+  } })
+}
+
+dbTest('a thought steer sent to its chat exchange keeps its receipt through replay and both thinking reads', async (t) => {
+  const f = await withMessages(t)
+  const root = await f.prisma.message.create({ data: {
+    content: 'the earlier exchange', role: 'user', threadId: f.seed.threadId, userId: f.seed.senderId,
+  } })
+  for (const rootMessageId of [undefined, root.id]) {
+    const input = await thoughtInput(f, { rootMessageId })
+    const extras = rootMessageId ? { rootMessageId } : {}
+    assert.equal((await f.send(input.id, extras)).statusCode, 201)
+    const [message] = await f.messages(input.id)
+    assert.ok(message)
+    const receipt = await f.prisma.runSteeringInput.findUniqueOrThrow({ where: { id: input.id } })
+    assert.equal(receipt.sentMessageId, message.id)
+    assert.deepEqual(receipt.sentToChatAt, message.createdAt)
+    assert.equal((await f.send(input.id, extras)).statusCode, 200)
+    assert.equal((await f.messages(input.id)).length, 1)
+    assert.deepEqual(await f.prisma.runSteeringInput.findUniqueOrThrow({ where: { id: input.id } }), receipt)
+
+    const viewer = { organizationId: f.seed.organizationId, teamId: f.seed.teamId,
+      userId: f.seed.senderId, uoaIdentity: undefined }
+    const live = await loadThreadThinking(f.prisma, f.seed.threadId, viewer)
+    const liveInput = live.runs.find((run) => run.runId === input.runId)?.steeringInputs[0]
+    assert.equal(liveInput?.sentMessageId, message.id)
+    assert.equal(liveInput?.sentToChatAt, message.createdAt.toISOString())
+    await f.prisma.run.update({ where: { id: input.runId }, data: { status: 'completed', finishedAt: new Date() } })
+    const log = await loadRunThinkingLog(f.prisma, { runId: input.runId, threadId: f.seed.threadId, viewer })
+    assert.deepEqual(log?.steeringInputs, [liveInput], 'the receipt survives the run ending and a fresh full read')
+  }
+})
+
+dbTest('a failed send rolls back the thought steer receipt; retry records only the committed message', async (t) => {
+  const f = await withMessages(t, { failQueue: true })
+  const input = await thoughtInput(f)
+  assert.equal((await f.send(input.id)).statusCode, 500)
+  const afterFailure = await f.prisma.runSteeringInput.findUniqueOrThrow({ where: { id: input.id } })
+  assert.equal(afterFailure.sentToChatAt, null)
+  assert.equal(afterFailure.sentMessageId, null)
+  assert.equal((await f.send(input.id)).statusCode, 201)
+  const [message] = await f.messages(input.id)
+  const receipt = await f.prisma.runSteeringInput.findUniqueOrThrow({ where: { id: input.id } })
+  assert.equal(receipt.sentMessageId, message?.id)
+})
+
+dbTest('a replay records a dropped input sent by an older writer without creating another message', async (t) => {
+  const f = await withMessages(t)
+  const input = await thoughtInput(f)
+  const message = await f.prisma.message.create({ data: {
+    clientMessageId: input.id, content: input.content, metadata: { authorship: 'person' },
+    role: 'user', threadId: f.seed.threadId, userId: f.seed.senderId,
+  } })
+  assert.equal((await f.send(input.id)).statusCode, 200)
+  const receipt = await f.prisma.runSteeringInput.findUniqueOrThrow({ where: { id: input.id } })
+  assert.equal(receipt.sentMessageId, message.id)
+  assert.deepEqual(receipt.sentToChatAt, message.createdAt)
+  assert.equal((await f.send(input.id)).statusCode, 200)
+  assert.equal((await f.messages(input.id)).length, 1)
+  assert.deepEqual(await f.prisma.runSteeringInput.findUniqueOrThrow({ where: { id: input.id } }), receipt)
+
+  const otherInput = await thoughtInput(f)
+  await f.prisma.message.create({ data: {
+    clientMessageId: otherInput.id, content: 'another author\'s message', metadata: { authorship: 'person' },
+    role: 'user', threadId: f.seed.threadId, userId: f.seed.otherUserId,
+  } })
+  assert.equal((await f.send(otherInput.id)).statusCode, 409, 'another author\'s key remains a send conflict')
+  const untouched = await f.prisma.runSteeringInput.findUniqueOrThrow({ where: { id: otherInput.id } })
+  assert.equal(untouched.sentMessageId, null)
+  assert.equal(untouched.sentToChatAt, null)
+})
+
+dbTest('chat receipts require the dropped input\'s own author and exchange', async (t) => {
+  const f = await withMessages(t)
+  const root = await f.prisma.message.create({ data: {
+    content: 'another exchange', role: 'user', threadId: f.seed.threadId, userId: f.seed.senderId,
+  } })
+  const otherThread = await f.prisma.thread.create({ data: { channelId: f.seed.channelId } })
+  const inputs = [
+    await thoughtInput(f, { userId: f.seed.otherUserId }),
+    await thoughtInput(f, { waiting: true }),
+    await thoughtInput(f, { rootMessageId: root.id }),
+    await thoughtInput(f),
+  ]
+  for (const input of inputs.slice(0, 3)) assert.equal((await f.send(input.id)).statusCode, 201)
+  const elsewhere = await createThreadMessage(f.prisma, {
+    actorContext: actorContextFor(f.seed, f.seed.senderId), clientMessageId: inputs[3]!.id,
+    content: 'elsewhere', threadId: otherThread.id, userId: f.seed.senderId,
+  })
+  assert.equal(elsewhere.kind, 'created')
+  await f.prisma.message.deleteMany({ where: { threadId: otherThread.id } })
+  for (const input of inputs) {
+    const row = await f.prisma.runSteeringInput.findUniqueOrThrow({ where: { id: input.id } })
+    assert.equal(row.sentMessageId, null)
+    assert.equal(row.sentToChatAt, null)
+  }
+})
 
 dbTest('Set goal send keeps its exact human marker through replay and refuses intent replacement', async (t) => {
   const f = await withMessages(t, { goalConversation: true })

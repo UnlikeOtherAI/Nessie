@@ -1,16 +1,25 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { messageInclude, type MessageWithReactions } from './message-read-model.js'
+import type { CreateThreadMessageInput } from './message-create-contract.js'
+import { recordThoughtSteerChatSend } from './run-steering-inputs.js'
 
-// The message a previous attempt with this idempotency key created, if any.
-export const findMessageByClientKey = async (
+// Replay the canonical message and recover its thought-steer receipt if an
+// older writer accepted it after the migration's backfill. The message already
+// committed; its receipt is one guarded, atomic update and creates no new post.
+export const replayMessageByClientKey = async (
   prisma: PrismaClient,
-  threadId: string,
-  clientMessageId: string,
-): Promise<MessageWithReactions | null> =>
-  prisma.message.findFirst({
-    where: { threadId, clientMessageId },
+  input: Pick<CreateThreadMessageInput, 'threadId' | 'clientMessageId' | 'userId'>,
+): Promise<MessageWithReactions | null> => {
+  if (!input.clientMessageId) return null
+  const message = await prisma.message.findFirst({
+    where: { threadId: input.threadId, clientMessageId: input.clientMessageId },
     include: messageInclude,
   })
+  if (message?.userId === input.userId && message.role === 'user') {
+    await recordThoughtSteerChatSend(prisma, message)
+  }
+  return message
+}
 
 // Two attempts of the same send can race past the pre-check; the unique index
 // `(thread_id, client_message_id)` then rejects the loser, and the losing
