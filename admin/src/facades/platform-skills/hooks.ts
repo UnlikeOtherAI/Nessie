@@ -28,12 +28,14 @@ export const usePlatformSkillDenial = (error: unknown) => {
 export const skillPath = (id: string) => `/api/platform-skills/${encodeURIComponent(id)}`
 
 export const usePlatformSkills = (enabled: boolean, category?: string) => usePagedList<PlatformSkill>({
+    preferenceKey: 'platform-skills',
   backward: 'trail', enabled, gcTime: 0, limit: 25, maxPageSize: 50, path: '/api/platform-skills',
   params: { category }, scope: category,
   queryKey: platformSkillKeys.all, schema: PlatformSkillSchema.array(),
 })
 
 export const usePlatformSkillCategories = (enabled: boolean) => usePagedList<string>({
+    preferenceKey: 'platform-skill-categories',
   backward: 'trail', enabled, gcTime: 0, limit: 25, maxPageSize: 50, path: '/api/platform-skills/categories',
   queryKey: platformSkillKeys.categories, schema: z.string().array(),
 })
@@ -77,7 +79,8 @@ export const usePlatformSkillPage = (id: string | undefined, pageId: string | un
 }
 
 export const usePlatformSkillVersions = (id: string, pageId: string, enabled: boolean) =>
-  usePagedList<PlatformSkillVersion>({ backward: 'trail', enabled, gcTime: 0, limit: 25, maxPageSize: 50,
+  usePagedList<PlatformSkillVersion>({
+    preferenceKey: 'platform-skill-history', backward: 'trail', enabled, gcTime: 0, limit: 25, maxPageSize: 50,
     paramPrefix: 'history', scope: `${id}:${pageId}`, path: `${skillPath(id)}/pages/${pageId}/versions`,
     queryKey: platformSkillKeys.versions(id, pageId), schema: PlatformSkillVersionSchema.array(),
   })

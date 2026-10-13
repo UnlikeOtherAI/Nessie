@@ -394,7 +394,8 @@ const workflowInstallations = scenario.startsWith('workflow') ? [installation] a
 const workflowTemplates = scenario.startsWith('workflow') ? [{ id: 'tpl', name: 'Nightly digest' }] as never[] : []
 
 const WorkflowScenario = () => {
-  const runsList = usePagedList<WorkflowRunRecord>({ path: `/api/workflow-installations/${installation.id}/runs`,
+  const runsList = usePagedList<WorkflowRunRecord>({ preferenceKey: 'workflow-runs',
+    path: `/api/workflow-installations/${installation.id}/runs`,
     paramPrefix: 'runs-', queryKey: ['fixture-workflow-runs', installation.id] })
   return <div className="p-6"><WorkflowInstallationDetail runsList={runsList}
     installation={workflowInstallations[0]!} onSelectRun={() => {}}

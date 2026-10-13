@@ -76,7 +76,7 @@ type UsePagedListOptions<TData, TItem> = {
   /** A narrower server contract also bounds restored URL page sizes. */
   maxPageSize?: number
   /** Stable owning list name; separate lists never inherit one another's display choice. */
-  preferenceKey?: string
+  preferenceKey: string
   /**
    * Filters, search and sort, already resolved by the caller. Changing any of
    * them returns to the first page — a cursor names a row in the previous
