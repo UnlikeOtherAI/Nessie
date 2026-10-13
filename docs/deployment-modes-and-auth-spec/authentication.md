@@ -320,17 +320,7 @@ Claims:
   second UOA call. Transient UOA/network failures preserve the family and return
   `503`; a changed subject, a regressed epoch, or a malformed family proof
   returns `401` and erases it. Legacy UOA families without encrypted proof
-  reauthenticate.
-- **Upstream response recovery:** UOA refresh exchanges allow 60 seconds per
-  attempt for cold starts and immediately retry once with the exact same
-  credential on a network/body-read failure or `5xx`. This recovers a committed
-  deterministic successor inside UOA's two-minute replay window before the
-  next scheduled renewal can present a stale token. Definitive refusals,
-  rate limits and redirects are not retried; subject, epoch, team-switch and
-  token-reuse checks remain enforced. On 2026-10-13, 17- and 28-second UOA cold
-  starts exceeded Nessie's former ten-second timeout, advanced two desktop
-  families upstream without local adoption, and caused reauthentication on
-  their next renewal.
+  reauthenticate; [response recovery](../testing/uoa-session-refresh-recovery.md) covers cold starts.
 - **Team drift on renewal is adopted, not refused** (estate-wide rule;
   water, DeepSignal and DeepTest behave the same way). When the successor
   proves the **same subject** and a **non-regressed epoch** but carries a
