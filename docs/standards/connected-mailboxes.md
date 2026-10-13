@@ -714,8 +714,10 @@ to import its enrolled mailbox under its monitor authority; a dedicated incoming
 mail action does not also start a Clients responder run.
 Selecting an agent creates a server-owned exact-account event trigger for
 private delivery. Folder Inherit resolves the whole-mailbox choice; No action
-starts no run. A selected agent excludes other exact-account watches. Current
-settings, owner revision and grants are checked again before queued inference.
+starts no generic reader run. Existing explicit owner-private PA notifications
+retain their own saved instructions and authorization; they do not become a
+second generic reader. Current settings, owner revision and grants are checked
+again before queued inference.
 
 iCloud Mail is offered in the mailbox picker. Its existing address-first flow
 uses Apple app-specific passwords and automatic secure IMAP/SMTP discovery;
@@ -849,3 +851,14 @@ database for the worker leg). The local headless `@nessie/admin`
 Inherit, provider Sent defaults with explicit edits, agent avatars at desktop
 and phone widths, save/reload, failed saves and read-only controls. Browser
 coverage stays out of CI.
+
+
+Whole-mailbox No action also leaves independently configured PA notification
+triggers intact. An existing `event` trigger for `comms.email.received` must
+name the exact connection in its filter, retain its captured author/selected
+team and target that owner's private PA home. The same event dispatcher and
+retry admission recheck the active owner, account, team, PA reading tools and
+mailbox grant. Neither an unfiltered event trigger nor a generic reader whose
+dedicated trigger was deselected can use that path. Provider Sent/Spam/Trash
+remain excluded by default. There is no automatic trigger creation, policy
+backfill, grant copy or second notification transport.

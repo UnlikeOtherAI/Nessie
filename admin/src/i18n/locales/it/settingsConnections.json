@@ -797,7 +797,7 @@
   },
   "mailAutomation": {
     "title": "Azioni delle cartelle",
-    "description": "Scegli cosa accade quando arriva una nuova email. Eredita usa l’azione predefinita della casella.",
+    "description": "Scegli l’agente che legge le nuove email. Eredita usa il valore predefinito della casella. Le notifiche esistenti e le risposte Clienti mantengono le impostazioni separate.",
     "default": "Intera casella",
     "inherit": "Eredita",
     "none": "Nessuna azione",
