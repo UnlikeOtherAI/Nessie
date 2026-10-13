@@ -98,6 +98,8 @@ test('original host epochs survive restart and receipts are freshly signed for t
   try {
     const origin = f.incoming()
     await f.custody.transport.retainAttempt(origin)
+    await f.custody.transport.prepareInvocation({ attemptId: origin.attempt.attemptId,
+      dispatchFence: origin.dispatchFence })
     const restarted = f.create({ ...f.context, connectionEpoch: '8', hostConnectionEpoch: '9' })
     await restarted.transport.result(f.receipt(origin))
     await restarted.transport.termination({ ...origin.admission,
@@ -105,6 +107,7 @@ test('original host epochs survive restart and receipts are freshly signed for t
     assert.deepEqual(f.envelopes.map(value => [value.purpose, value.connectionEpoch, value.executorConnectionEpoch]),
       [['result', '3', '2'], ['termination', '3', '2']])
     assert.equal(f.envelopes[1]!.sequence, f.envelopes[0]!.sequence + 1)
+    assert.deepEqual(f.confirmations, [false], 'prepared work retains unknown provider termination')
     assert.equal(await restarted.settled(), false, 'ACK does not replace native outbox absence')
     f.forget()
     assert.equal(await restarted.settled(), true)
