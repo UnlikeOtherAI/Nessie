@@ -40,12 +40,14 @@ const EpicContents = ({ header, toggle, grip, count, open, children }: {
 }
 
 /** A moving epic keeps its header and visible children, without sortable registrations. */
-export const KanbanEpicPreview = ({ epic, count, open, children }: {
-  epic: EpicSummary; count: number; open: boolean; children: ReactNode
+export const KanbanEpicPreview = ({ epic, count, open, children, headerAsButton }: {
+  epic: EpicSummary; count: number; open: boolean; children: ReactNode; headerAsButton: boolean
 }) => (
   <div aria-hidden inert className="admin-card relative grid gap-1 p-2 shadow-lg" data-kanban-drag-preview={epic.id}>
     <EpicContents count={count} open={open}
-      header={<span className={HEADER_CLASS}><EpicHeading epic={epic} /></span>}
+      header={headerAsButton
+        ? <button className={HEADER_CLASS} tabIndex={-1} type="button"><EpicHeading epic={epic} /></button>
+        : <span className={HEADER_CLASS}><EpicHeading epic={epic} /></span>}
       toggle={<span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-md">
         <span className={open ? 'rotate-90' : ''}><Icon name="chevronRight" size="sm" /></span>
       </span>}

@@ -17,7 +17,9 @@ export const KanbanDragPreview = ({ task, group, expanded, appearance }: {
   <OverlayPortal>
     <DragOverlay dropAnimation={null} style={{ pointerEvents: 'none' }} zIndex={OVERLAY_LAYER.card}>
       {group?.epic ? (
-        <KanbanEpicPreview epic={group.epic} count={group.children.length} open={expanded}>
+        <KanbanEpicPreview
+          epic={group.epic} count={group.children.length} open={expanded} headerAsButton={group.row.kind === 'ticket'}
+        >
           {group.children.map((child) => child.row.kind === 'ticket'
             ? <KanbanCardPreview key={child.id} {...appearance(child.row.task)} nested floating={false} /> : null)}
         </KanbanEpicPreview>

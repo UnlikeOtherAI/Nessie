@@ -15,7 +15,9 @@ const gripClass = (centered?: boolean) =>
 
 /** The moving copy keeps the grip under the pointer without a second activator. */
 export const KanbanDragGrip = ({ centered }: { centered?: boolean }) => (
-  <span aria-hidden className={gripClass(centered)} data-kanban-drag-grip><FontAwesomeIcon icon={faGripVertical} /></span>
+  <span aria-hidden className={gripClass(centered)} data-kanban-drag-grip>
+    <FontAwesomeIcon icon={faGripVertical} />
+  </span>
 )
 
 export const KanbanDragHandle = ({
