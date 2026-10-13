@@ -86,3 +86,7 @@ The API identity task also covers generated clone names, clone privacy and
 funding isolation, mailbox-aware channel scopes and private attachment gates.
 Clone actions reserve generated (copy), (copy 2), etc. names through the same
 database uniqueness check; existing agent names are never rewritten.
+
+Dedicated email operations rooms without a live readable mailbox refuse both
+thread and realtime reach, even for channel participants. Ordinary personal
+homes continue to use their own conversation audience.
