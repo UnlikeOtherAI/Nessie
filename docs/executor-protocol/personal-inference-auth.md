@@ -398,3 +398,17 @@ a boot ID retain the previous conservative PID/start interpretation; no format
 change declares a legacy physical coordinator alive or dead. Production profile
 composition must require boot-born native proof; earlier inactive primitives did
 not enable authentication and are not a migration authority for credentials.
+
+
+The public local-console boundary is `PersonalChatgptConnectIntentSchema` and
+`PersonalChatgptConsoleOperationSchema`: status/start carry exact API origin,
+executor, organisation and team, with an optional retained opaque profile ID;
+cancel carries only the local operation ID; disconnect requires a profile ID.
+An intent is a doorway, never membership, custody or inference authority. The
+owning native process independently reloads the exact local pairing and fresh
+server eligibility/principal. It cannot sign in another computer merely because a
+web caller nominated that executor ID. Status is limited to typed phase/reason,
+plan permission, host restriction and pending operation ID, plus opaque scope.
+Neither contract carries OAuth URL/state/code, credentials or identity profiles.
+The CLI grammar is `personal-chatgpt status|start|cancel|disconnect`; implementation
+and fixed existing-console native bridge wiring remain part of this tranche.
