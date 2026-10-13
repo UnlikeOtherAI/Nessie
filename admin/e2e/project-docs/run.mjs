@@ -28,8 +28,12 @@ try {
       assert.equal(await page.getByRole('menuitem', { name: 'Space…', exact: true }).count(), 0)
       await page.screenshot({ path: resolve(output, `new-${view}-${width}.png`) })
       await page.getByRole('menuitem', { name: 'Document', exact: true }).click()
+      const title = page.getByLabel('Document title', { exact: true })
+      await title.waitFor()
       await page.evaluate(() => window.__projectDocsFixture.settled())
-      await page.getByLabel('Document title', { exact: true }).fill('Email approval decisions')
+      assert.equal(await title.evaluate((element) => element.closest('[inert]') === null), true,
+        'settlement releases the editor only after its incoming layer becomes interactive')
+      await title.fill('Email approval decisions')
       await page.screenshot({ path: resolve(output, `editor-${view}-${width}.png`) })
       await page.getByRole('button', { name: 'Save as draft', exact: true }).click()
       await page.getByRole('heading', { name: 'Email approval decisions', exact: true }).last().waitFor()
