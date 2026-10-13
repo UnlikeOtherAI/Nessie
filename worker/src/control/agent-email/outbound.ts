@@ -118,7 +118,8 @@ export const queueOutboundEmail = async (
     where: { sendKey: input.sendKey },
   })
   if (existing) {
-    if (input.attachments?.length || (Array.isArray(existing.outboundAttachments) && existing.outboundAttachments.length)) {
+    const hasStoredFiles = Array.isArray(existing.outboundAttachments) && existing.outboundAttachments.length > 0
+    if (input.attachments?.length || hasStoredFiles) {
       await stageOutboundFiles(deps, existing.id, input.attachments ?? [])
     }
     return existing

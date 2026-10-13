@@ -24,9 +24,18 @@ export const attachmentSending = async ({
         await page.getByTestId('composer-attachment-chip').filter({ hasText: 'report.pdf' }).waitFor()
         assert(await page.getByTestId('composer-attachment-chip').count() === 1, 'removed file returned after reload')
         await shot(page, `${viewport.name}-${source}-outgoing-attachment`)
-        await page.getByRole('button', { name: 'Send email' }).click()
-        await page.getByTestId('connected-mail-sent').waitFor()
         const suffix = source === 'gmail' ? '/drafts' : '/send'
+        let releaseSend
+        const pending = new Promise((resolve) => { releaseSend = resolve })
+        await page.route(`**/api/mail/accounts/${source}/${source}-1${suffix}`, async (route) => {
+          await pending
+          await route.fallback()
+        })
+        await page.getByRole('button', { name: 'Send email' }).click()
+        await page.waitForFunction(() => document.querySelector('[data-testid="composer-attachment-chip"] button')?.disabled)
+        assert(await page.getByRole('button', { name: /Remove.*report.pdf/ }).isDisabled(), 'pending send allowed file removal')
+        releaseSend()
+        await page.getByTestId('connected-mail-sent').waitFor()
         const request = fixture.calls.find((call) => call.method === 'POST'
           && call.pathname.endsWith(`/${source}/${source}-1${suffix}`))
         assert(JSON.parse(request?.postData ?? '{}').attachmentIds?.length === 1,
@@ -37,6 +46,43 @@ export const attachmentSending = async ({
         expectNoErrors(target.errors, fixture)
         await target.close()
       }
+    }
+    const fixture = createMailFixtures()
+    const fingerprint = 'a'.repeat(64)
+    fixture.setGmailDraftAttachments([{ filename: 'provider.csv', sizeBytes: 3, fingerprint }])
+    const target = await newPage(browser, fixture, viewport)
+    const { page } = target
+    try {
+      await page.goto(`${adminUrl}/mail/gmail/gmail-1/compose?draftId=${fixture.ids.gmailDraft}`)
+      await page.getByTestId('composer-attachment-chip').filter({ hasText: 'provider.csv' }).waitFor()
+      await page.getByRole('button', { name: /Remove.*provider.csv/ }).click()
+      await page.getByTestId('mail-compose-file-input').setInputFiles({
+        name: 'extra.pdf', mimeType: 'application/pdf', buffer: Buffer.from([0, 255, 1]),
+      })
+      await page.waitForFunction(() => Object.values(localStorage).some((value) => value.includes('extra.pdf')
+        && value.includes('attachmentId') && value.includes('"retained":[]')))
+      await page.reload()
+      await page.getByTestId('composer-attachment-chip').filter({ hasText: 'extra.pdf' }).waitFor()
+      assert(await page.getByTestId('composer-attachment-chip').count() === 1, 'provider removal did not survive reload')
+      const stored = await page.evaluate(() => Object.values(localStorage).join('\n'))
+      assert(!stored.includes('casey@acme.example') && !stored.includes('Thanks — I will'),
+        'file selection persisted provider message content')
+      const remove = page.getByRole('button', { name: /Remove.*extra.pdf/ })
+      const attach = page.getByRole('button', { name: 'Attach files' })
+      for (const button of [remove, attach]) {
+        const bounds = await button.boundingBox()
+        assert(bounds?.width >= 44 && bounds?.height >= 44, 'file control has a small touch target')
+      }
+      await shot(page, `${viewport.name}-gmail-existing-draft-attachment`)
+      await page.getByRole('button', { name: 'Send email' }).click()
+      await page.getByTestId('connected-mail-sent').waitFor()
+      const update = fixture.calls.find((call) => call.method === 'PATCH' && call.pathname.includes('/drafts/'))
+      const input = JSON.parse(update?.postData ?? '{}')
+      assert(input.attachmentIds?.length === 1 && input.retainedAttachmentFingerprints?.length === 0,
+        'existing draft did not send precisely the reloaded file selection')
+    } finally {
+      expectNoErrors(target.errors, fixture)
+      await target.close()
     }
   }
 }

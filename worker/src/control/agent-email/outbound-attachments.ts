@@ -109,5 +109,6 @@ export const resumeOutboundFiles = async (
     || file.filename !== manifest[index]?.filename || file.mime !== manifest[index]?.mime)) {
     throw new Error('Email attachments changed during preparation')
   }
-  await stageOutboundFiles(deps, email.id, files.map((file, index) => ({ ...file, id: manifest[index]!.sourceId })), true)
+  const sources = files.map((file, index) => ({ ...file, id: manifest[index]!.sourceId }))
+  await stageOutboundFiles(deps, email.id, sources, true)
 }
