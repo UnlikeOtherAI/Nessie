@@ -217,6 +217,30 @@ export class MicrosoftGraphClient {
     return body as MicrosoftFoldersPage
   }
 
+  /** Shared bounded discovery for settings and native delta reconciliation. */
+  async listAllMailFolders(accessToken: string): Promise<MicrosoftMailFolder[]> {
+    const folders: MicrosoftMailFolder[] = []
+    const parents: Array<string | undefined> = [undefined]
+    const seen = new Set<string>()
+    for (let parentIndex = 0; parentIndex < parents.length; parentIndex += 1) {
+      let pageUrl: string | undefined
+      for (let pageCount = 0; pageCount < 20; pageCount += 1) {
+        const page = await this.listMailFolders(accessToken, pageUrl, parents[parentIndex])
+        for (const folder of page.value ?? []) {
+          if (!folder.id || seen.has(folder.id)) continue
+          seen.add(folder.id)
+          if (seen.size > 2000) throw new Error('[comms-microsoft] Too many mail folders')
+          folders.push(folder)
+          if ((folder.childFolderCount ?? 0) > 0) parents.push(folder.id)
+        }
+        pageUrl = page['@odata.nextLink']
+        if (!pageUrl) break
+      }
+      if (pageUrl) throw new Error('[comms-microsoft] Graph returned too many mail-folder pages')
+    }
+    return folders
+  }
+
   async excludedMailFolderIds(accessToken: string): Promise<string[]> {
     return Promise.all(['junkemail', 'deleteditems'].map((name) =>
       this.wellKnownFolderId(accessToken, name as 'junkemail' | 'deleteditems')))

@@ -265,7 +265,6 @@ test('uses per-folder Graph delta pages, persists opaque links and imports text 
         body: {
           value: [
             { id: 'inbox', displayName: 'Inbox', wellKnownName: 'inbox' },
-            { id: 'junk', displayName: 'Junk', wellKnownName: 'junkemail' },
           ],
         },
       }

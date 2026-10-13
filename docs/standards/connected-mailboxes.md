@@ -656,3 +656,11 @@ Graph folder discovery follows provider child-folder identities and resolves
 Junk and Deleted items through their well-known resource addresses. The
 Graph v1 folder query does not request beta-only `wellKnownName` properties.
 See [Microsoft's folder resource contract](https://learn.microsoft.com/en-us/graph/api/resources/mailfolder?view=graph-rest-1.0).
+
+Microsoft settings and delta sync share one bounded recursive folder discovery
+(up to 2,000 folders, 20 pages per parent). At a completed incremental-cycle
+boundary, current folders retain their exact opaque delta cursors, deleted folders
+leave the inventory, and new folders receive a cutoff captured before discovery.
+Their historic mail cannot wake an agent; arrivals after that cutoff remain eligible
+across continuation pages and later deltas. Discovery never runs inside an unfinished
+page sequence, and an empty completed inventory still discovers new folders.
