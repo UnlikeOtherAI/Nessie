@@ -1,3 +1,4 @@
+import { usePageSizePreference } from '../facades/pagination/usePageSizePreference'
 import { useEffect, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useLocation, useSearchParams } from 'react-router-dom'
@@ -238,7 +239,7 @@ export const AnnouncementsPage = () => {
   const [savedMessage, setSavedMessage] = useState<string | null>(null)
   const articles = query.data?.articles ?? []
   const [initialPage] = useState(newsListStore.load)
-  const [pageSize, setPageSize] = useState(initialPage.pageSize)
+  const [pageSize, setPageSize] = usePageSizePreference('news')
   const [requestedPage, setRequestedPage] = useState(initialPage.page)
   const pageCount = Math.max(1, Math.ceil(articles.length / pageSize))
   const page = Math.min(requestedPage, pageCount - 1)

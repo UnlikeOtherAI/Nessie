@@ -407,6 +407,7 @@ export const useAgentConversationSuggestions = (agentId: string, channelId: stri
 }
 
 export const useAgentList = (tab: 'mine' | 'shared' | 'built-in') => usePagedList<AgentRecord>({
+    preferenceKey: 'agents',
   path: '/api/agents', queryKey: agentKeys.all, schema: AgentRecordSchema.array(),
   params: { scope: 'all', listTab: tab }, scope: tab,
 })

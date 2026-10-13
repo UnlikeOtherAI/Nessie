@@ -92,14 +92,14 @@ export const WorkflowsPage = ({ host }: { host?: SettingsTabHostProps }) => {
   // W19: template authoring stays admin-gated; the member-facing read surface
   // is the installations list (entitlement-scoped server-side) plus the
   // failed-runs triage view.
-  const templatesList = usePagedList<WorkflowTemplateRecord>({
+  const templatesList = usePagedList<WorkflowTemplateRecord>({ preferenceKey: 'workflow-templates',
     enabled: isWorkflowAdmin,
     paramPrefix: 'templates-',
     path: '/api/workflows',
     queryKey: workflowKeys.templates,
   })
   const templates = templatesList.items
-  const failedRunsList = usePagedList<WorkflowRunRecord>({
+  const failedRunsList = usePagedList<WorkflowRunRecord>({ preferenceKey: 'workflow-failed-runs',
     params: { status: 'failed' },
     paramPrefix: 'failed-runs-',
     path: '/api/workflow-runs',
@@ -114,7 +114,7 @@ export const WorkflowsPage = ({ host }: { host?: SettingsTabHostProps }) => {
   // serve both this pane and the per-row counts; the counts now come from the
   // template record's server-side aggregate, so nothing needs the cross-
   // template set and this asks a question the size of the answer.
-  const installationsList = usePagedList<WorkflowInstallationRecord>({
+  const installationsList = usePagedList<WorkflowInstallationRecord>({ preferenceKey: 'workflow-installations',
     enabled: Boolean(selectedTemplateId),
     params: { workflowTemplateId: selectedTemplateId },
     paramPrefix: 'installations-',
@@ -161,7 +161,7 @@ export const WorkflowsPage = ({ host }: { host?: SettingsTabHostProps }) => {
     [effectiveTemplateId, sortedTemplates],
   )
 
-  const installationRuns = usePagedList<WorkflowRunRecord>({
+  const installationRuns = usePagedList<WorkflowRunRecord>({ preferenceKey: 'workflow-runs',
     enabled: Boolean(selectedInstallationId),
     path: `/api/workflow-installations/${selectedInstallationId ?? ''}/runs`,
     paramPrefix: 'runs-',

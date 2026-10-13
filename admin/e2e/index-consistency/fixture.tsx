@@ -16,6 +16,7 @@ import { AuthSessionContext } from '../../src/providers/auth-session-context'
 import { ShakeFeedbackProvider } from '../../src/providers/ShakeFeedbackContext'
 import { LocalBackProvider } from '../../src/navigation/LocalBackContext'
 import { initializeLocalization } from '../../src/i18n/i18n'
+import { activateTeamContent } from '../../src/lib/team-content-context'
 import '../../src/styles.css'
 
 await initializeLocalization()
@@ -24,6 +25,8 @@ const surface = params.get('surface') ?? 'feedback'
 const state = params.get('state') ?? 'many'
 const count = state === 'empty' ? 0 : state === 'short' ? 1 : 31
 const stamp = '2026-10-02T10:00:00.000Z'
+activateTeamContent({ apiOrigin: location.origin, userId: params.get('viewer') ?? 'fixture-reader',
+  organizationId: 'fixture-org', teamId: 'fixture-team' })
 const id = (index: number) => `00000000-0000-4000-8000-${String(index + 1).padStart(12, '0')}`
 let feedback = Array.from({ length: count }, (_, index) => ({
   id: id(index), title: `Feedback ${index + 1}`, body: 'An actionable report with enough detail to reproduce the issue.',

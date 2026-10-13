@@ -1,3 +1,4 @@
+import { usePageSizePreference } from '../../facades/pagination/usePageSizePreference'
 import { usePersonalSettingsPath } from '../../navigation/usePersonalSettingsPath'
 import { readIntentValues } from '../../navigation/intent'
 import { RedirectRoute } from '../../navigation/RedirectRoute'
@@ -93,7 +94,7 @@ const ConnectedAccounts = () => {
   }
 
   const [initialState] = useState(accountsListStore.load)
-  const [pageSize, setPageSize] = useState(initialState.pageSize)
+  const [pageSize, setPageSize] = usePageSizePreference('connections')
   const [requestedPage, setRequestedPage] = useState(initialState.page)
   const totalPages = Math.max(1, Math.ceil(rows.length / pageSize))
   const page = Math.min(requestedPage, totalPages - 1)

@@ -1,0 +1,57 @@
+import assert from 'node:assert/strict'
+import { mkdir } from 'node:fs/promises'
+import { resolve } from 'node:path'
+import { launchBrowser } from '../navigation/lib/browser.mjs'
+import { ADMIN_URL } from '../navigation/lib/config.mjs'
+import { assertFreshServersAvailable, startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
+
+await assertFreshServersAvailable()
+const admin = await startAdmin()
+const browser = await launchBrowser()
+const artifacts = process.env.NESSIE_PAGINATION_ARTIFACTS_DIR ?? resolve('e2e/screenshots/pagination-preferences')
+await mkdir(artifacts, { recursive: true })
+const errors = []
+try {
+  for (const [width, height] of [[1280, 900], [390, 844]]) {
+    const context = await browser.newContext({ viewport: { width, height } })
+    const page = await context.newPage()
+    page.on('pageerror', (error) => errors.push(String(error)))
+    const open = async (surface, viewer = 'reader') => {
+      await page.goto(`${ADMIN_URL}/e2e/index-consistency/index.html?surface=${surface}&viewer=${viewer}`)
+      await page.getByRole('heading', { level: 1 }).waitFor()
+    }
+    const size = page.getByLabel('Items per page', { exact: true })
+    await open('agents')
+    assert.equal(await size.inputValue(), '25')
+    await size.selectOption('100')
+    await page.reload()
+    assert.equal(await size.inputValue(), '100')
+    await page.screenshot({ path: resolve(artifacts, `agents-100-reloaded-${width}.png`), fullPage: true })
+    await open('computers')
+    assert.equal(await size.inputValue(), '25')
+    await size.selectOption('50')
+    await open('agents')
+    assert.equal(await size.inputValue(), '100')
+    await open('computers')
+    assert.equal(await size.inputValue(), '50')
+    await page.reload()
+    assert.equal(await size.inputValue(), '50')
+    await page.screenshot({ path: resolve(artifacts, `computers-50-reloaded-${width}.png`), fullPage: true })
+    await open('teams')
+    assert.equal(await size.inputValue(), '25')
+    await size.selectOption('100')
+    await page.reload()
+    assert.equal(await size.inputValue(), '100')
+    await open('agents', 'other-reader')
+    assert.equal(await size.inputValue(), '25')
+    await open('agents')
+    assert.equal(await size.inputValue(), '100')
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), 'No horizontal overflow')
+    await context.close()
+  }
+  assert.deepEqual(errors, [])
+  console.log(`Pagination preferences passed at desktop and phone sizes. Artifacts: ${artifacts}`)
+} finally {
+  await browser.close()
+  await stopProcess(admin)
+}

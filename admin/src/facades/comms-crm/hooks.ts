@@ -85,7 +85,7 @@ export const useCreateCustomer = () => {
 /** Every entitled CRM on page one; continuing requires an explicit team. */
 export const useCustomerDirectory = (teamId: string, query: string) => {
   const identity = useCrmIdentity()
-  return usePagedList<CustomerSummary, CustomerPage>({
+  return usePagedList<CustomerSummary, CustomerPage>({ preferenceKey: 'customer-records',
     backward: 'trail',
     items: (data) => data.records,
     meta: (data) => ({

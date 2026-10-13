@@ -37,7 +37,7 @@ export const TaskSetDetailPage = () => {
   const [params, setParams] = useSearchParams()
   const [adding, setAdding] = useState(false)
   const itemId = params.get('item') ?? undefined
-  const rows = usePagedList<TaskSetItemRecord>({
+  const rows = usePagedList<TaskSetItemRecord>({ preferenceKey: 'task-set-items',
     enabled: Boolean(query.data), path: `/api/task-sets/${taskSetId}/items`,
     queryKey: taskSetKeys.items(taskSetId), scope: taskSetId,
   })
