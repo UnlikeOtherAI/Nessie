@@ -95,6 +95,53 @@ wakes only this process's own subscriptions, so it needs no claim of its own.
 sweep** — a minute, not a second — so it calls `notifyQueueTopic` on the
 client that wrote the row.
 
+**Every nack says what the hand-back costs.** `PgQueueProvider.nack(claim,
+disposition)` takes a `QueueNackDisposition`
+(`packages/runtime/src/queue-contract.ts`; plan D4 of
+[run liveness](../../plans/2026-10-12-run-liveness-and-ownership.md)), and
+`attempt` stays the claim fence under all three:
+
+- **`failure`** spends an attempt, and the last one dead-letters the job. A
+  handler that throws outside a drain fails; so does a lost claim
+  (`lock_renewal_failed`), and so does a worker that dies holding its lock,
+  through the claim's expired-lock arm and `expireDeadQueueJobs`.
+- **`release`** is free: the job is claimable at once and regains the
+  `max_attempts` slot its claim spent, with no release counter. A handler that
+  throws once the drain began (`stop()` or the subscription's own signal) is
+  released — the run job's `RunDrainedError`, an interrupted Agent Store
+  preparation, an abort the drain caused — and so is every job `abandon()`
+  takes at the drain deadline. Before this a drain spent one of a job's three
+  attempts, so the third deploy to catch a long run dead-lettered it.
+- **`defer`** is a `QueueRetryAfterError`: claimable again after its delay, a
+  slot regained like a release, and a wait recorded in
+  `queue_jobs.defer_reason` and `defer_expires_at`. The deadline is set by the
+  first deferral for a reason and never moved by a later one for the same
+  reason — a drain or a failure in between does not reset it — so a wait that
+  keeps renewing itself still ends; a deferral for another reason starts a wait
+  of its own. A deferral at or past its deadline dead-letters the job with
+  `error_message` `defer_expired: <reason>`. It stays a deferral during a
+  drain, because the wait it names is owed to whichever worker claims next.
+  Every producer names its reason and deadline (the completion read-back, the
+  failed hand-back, DeepWater's Ledger retry) except the root-budget contention
+  wait, which the budget tranche gives one; until then its wait is unbounded.
+
+`release` and `defer` add a slot exactly as the delayed retry of the release
+before them did, so an old and a new worker sharing `queue_jobs` during a
+rollout agree on every row.
+
+**A run's job is found through its typed link, never its payload.**
+`queue_jobs.run_id` links each `run.execute` job to its run — filled by the
+`queue_job_run_link` insert trigger, so whichever release enqueues is linked —
+and read through the partial `queue_jobs_run_id_idx`. The held-run list joins on
+it; the held-run retry, the credit-budget preparation and goal admission find
+the job with `findRunExecuteJob` (`@nessie/db`), which for one release falls
+back to `payload.runId` for a history row written before the link. The keyed
+`queue.run_job_link_backfill` job (`worker/src/control/run-job-link-backfill.ts`)
+links those rows in one walk of the table, a bounded page per statement with its
+cursor in its own payload, and every worker re-schedules it at boot (a finished
+walk stays finished; a dead one resumes). Once it is `done` in production, the
+fallback and the backfill are removed together.
+
 **A subscription holds up to `concurrency` jobs.** Each held job keeps its own
 lock renewal, drain signal and single settle, and the loop claims only while a
 slot is free; a slot freeing after a full claim claims again at once.
@@ -441,7 +488,8 @@ predicates and the takeover window (`EXECUTOR_TAKEOVER_MS`) live in
   `RunDrainedError`. The run stays `running`, its token and heartbeat are
   cleared so the next worker claims it at once — the nack announces the topic —
   rather than waiting out
-  the takeover window, and the job is nacked with reason `worker_drain`.
+  the takeover window, and the job is released with reason `worker_drain`,
+  which costs it no attempt however many deploys catch it.
 - **An intentional retry hands the run claim back before it nacks the job.** A
   non-final `FatalToolExecutionError` keeps the run `running`, along with its
   crash checkpoint and tool-effect rows, but stops the heartbeat and clears the
@@ -449,9 +497,11 @@ predicates and the takeover window (`EXECUTOR_TAKEOVER_MS`) live in
   fenced on the current token, so a superseded executor cannot release its
   successor. The next queue attempt can therefore claim the same run immediately
   instead of acknowledging a retry against the previous attempt's fresh heartbeat.
-  If the hand-back UPDATE itself fails, `QueueRetryAfterError` leaves that one
-  attempt pending until just after the two-minute takeover window. The provider
-  advances the attempt only on a real claim, so waiting cannot exhaust retries;
+  If the hand-back UPDATE itself fails, `QueueRetryAfterError` defers that one
+  attempt until just after the two-minute takeover window, as the wait
+  `run_hand_back_failed` with a deadline fifteen minutes from its first
+  deferral. The provider advances the attempt only on a real claim, so waiting
+  cannot exhaust retries, and the deadline is what stops it waiting for ever;
   the successor then either takes the stale run or observes a live newer holder
   without releasing or failing it.
 - **Success is one terminal commit plus replayable follow-up.** The answer (or
@@ -466,8 +516,9 @@ predicates and the takeover window (`EXECUTOR_TAKEOVER_MS`) live in
   notifies an existing event again, and an older follow-up never writes an
   agent idle after a newer run has started. An ambiguous COMMIT acknowledgement
   is resolved by reading back both the completed run and its keyed follow-up
-  before any failure message; an unavailable readback is a delayed retry that
-  preserves retry capacity. A parent workflow continuation uses
+  before any failure message; an unavailable readback is a deferral that
+  preserves retry capacity — the wait `run_completion_commit_unverified`, with a
+  deadline ten minutes from its first deferral. A parent workflow continuation uses
   its stable workflow/step queue key, so a retry can reapply the non-terminal
   transition without scheduling the continuation twice. Mention alerts and
   interactive reply pushes use stable keys and propagate transient enqueue or
@@ -529,16 +580,14 @@ predicates and the takeover window (`EXECUTOR_TAKEOVER_MS`) live in
   the popup's row, and repairing *that* is a product decision about what the
   document window should say, not an engineering one.
 
-What this finding still owes, proved by the two-instance chaos smoke:
+What this finding owed, proved by the two-instance chaos smoke — resolved:
 
-- **The handler is signalled at the drain deadline, not at its start.**
-  `drainQueueSubscriptions` (`worker/src/lifecycle.ts`) stops the subscriptions
-  and waits; the per-job `AbortSignal` fires only when the deadline passes and
-  `subscription.abandon` runs, and `stop()` then closes the pool without waiting
-  for the abandoned handler to unwind. So the loop reaches its checkpoint path
-  with the process already exiting, and `handBackRunExecution` never lands: the
-  successor claims the released job, finds the run still carrying a fresh
-  heartbeat, and skips it. The chaos smoke's check (b) fails on exactly this,
-  and did before this phase too. The fix is a second `AbortController` for
-  in-flight handlers, aborted at the *start* of the drain, with the drain
-  awaiting `subscription.done` after abandoning — invariant 6's territory.
+- **The handler was signalled at the drain deadline, not at its start.**
+  Resolved: `stop()` now aborts every in-flight job's own `AbortController` the
+  moment the drain begins (`forwardDrain` in
+  `packages/runtime/src/queue-subscription.ts`, reason `worker_drain_started`),
+  and `drainQueueSubscriptions` (`worker/src/lifecycle.ts`) awaits each
+  subscription's `done` after abandoning, inside a bounded settle window, before
+  anything closes. The loop therefore reaches its checkpoint path, and
+  `handBackRunExecution` lands, while the process still has its pool
+  (`worker/test/db/worker-drain.test.ts`).

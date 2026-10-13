@@ -42,6 +42,7 @@ import { startWorkerSweeps } from './worker-sweeps.js'
 import { startClientsSweeps } from './worker-sweeps-clients.js'
 import { startDeepWaterWorker } from './control/deepwater-worker.js'
 import { startDeepCrmToolsSweep } from './control/deepcrm-tools-sweep.js'
+import { startRunJobLinkBackfill } from './control/run-job-link-backfill.js'
 import type { DeepCrmConnection } from './run/deepcrm-transport.js'
 
 const config = loadConfig()
@@ -286,6 +287,8 @@ export const startWorker = async (
   registerWorkerAgentStoreSubscriptions({
     abortSignal: abortController.signal, config, ledgerIdentity, prisma, subscribe,
   })
+  // One release only: links the run-job history rows that predate the typed link.
+  startRunJobLinkBackfill({ abortSignal: abortController.signal, prisma, subscribe })
   const clientsSweeps = startClientsSweeps({
     abortSignal: abortController.signal,
     metaConfigured: clients.metaConfigured,

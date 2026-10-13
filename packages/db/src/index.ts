@@ -21,6 +21,16 @@ export {
   QUEUE_NOTIFY_CHANNEL,
 } from './queue.js'
 export {
+  findRunExecuteJob,
+  linkRunJobHistoryPage,
+  RUN_EXECUTE_TOPIC,
+  RUN_JOB_LINK_BACKFILL_PAGE_SIZE,
+  RUN_JOB_LINK_BACKFILL_TOPIC,
+  runJobLinkBackfillCursor,
+  scheduleRunJobLinkBackfill,
+  type RunJobLinkPage,
+} from './run-job-link.js'
+export {
   loadMailboxDeliveryStep,
   mailboxDeliveryRunSource,
   recordMailboxDeliveryRun,

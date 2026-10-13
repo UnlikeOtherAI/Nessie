@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto'
 import type { PrismaClient } from '@prisma/client'
+import { findRunExecuteJob } from '@nessie/db'
 import { canUserReadDisclosureBasis, canUserReadRunDerivedRecord } from '@nessie/runtime'
 import { AuthorizedActionContextSchema, type AuthorizedActionContext, type GoalOwner, GoalRevisionSchema, isAdminActor,
   redactDetectedSecrets, GoalSpecSchema, RunExecuteJobPayloadSchema } from '@nessie/schemas'
@@ -149,8 +150,8 @@ export const admitGoalRevision = async (prisma: PrismaClient, context: Authorize
 
 /** Freeze the already-authorized run admission while its queue delivery exists. */
 export const captureGoalAdmission = async (prisma: PrismaClient, rootRunId: string) => {
-  const delivery = await prisma.queueJob.findFirst({ where: { topic: 'run.execute',
-    payload: { path: ['runId'], equals: rootRunId } }, orderBy: { enqueuedAt: 'desc' } })
+  const delivery = await findRunExecuteJob(rootRunId, (where) =>
+    prisma.queueJob.findFirst({ where, orderBy: { enqueuedAt: 'desc' } }))
   if (!delivery) throw new OutcomeJobError('GOAL_ADMISSION_UNAVAILABLE',
     'Start an admitted work turn before creating a goal', 409)
   return RunExecuteJobPayloadSchema.parse(delivery.payload)

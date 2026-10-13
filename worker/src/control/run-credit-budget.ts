@@ -1,4 +1,5 @@
 import type { PrismaClient } from '@prisma/client'
+import { findRunExecuteJob } from '@nessie/db'
 import {
   RunCreditBudgetPrepareJobPayloadSchema,
   RunExecuteJobPayloadSchema,
@@ -76,10 +77,8 @@ export async function prepareRunCreditBudget(
   } = {},
 ): Promise<void> {
   const { runId, authorizerActorContext } = RunCreditBudgetPrepareJobPayloadSchema.parse(rawPayload)
-  const held = await prisma.queueJob.findFirst({
-    where: { topic: 'run.execute', payload: { path: ['runId'], equals: runId } },
-    select: { id: true, payload: true, status: true },
-  })
+  const held = await findRunExecuteJob(runId, (where) =>
+    prisma.queueJob.findFirst({ where, select: { id: true, payload: true, status: true } }))
   if (!held) throw new Error('The admitted run budget has no execution job.')
   if (held.status !== 'budget_held') {
     if (['pending', 'processing', 'done'].includes(held.status)) return

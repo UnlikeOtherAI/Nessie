@@ -1,5 +1,5 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
-import { selectedTeamIdOf } from '@nessie/db'
+import { findRunExecuteJob, selectedTeamIdOf } from '@nessie/db'
 import { RUN_CREDIT_BUDGET_PREPARE_TOPIC } from '@nessie/schemas'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 
@@ -46,7 +46,8 @@ export async function listHeldRunCreditBudgets(
       channel.id::text AS channel_id, channel.label AS channel_label
     FROM queue_jobs AS held
     JOIN run_billing_origins AS origin
-      ON origin.run_id::text = held.payload ->> 'runId'
+      -- A held job is live, and every live run job carries the typed link (D1).
+      ON origin.run_id = held.run_id
     LEFT JOIN queue_jobs AS prep
       ON prep.idempotency_key = 'run-credit-budget:' || origin.run_id::text
     LEFT JOIN runs AS run ON run.id = origin.run_id
@@ -105,9 +106,8 @@ export async function retryHeldRunCreditBudget(
       throw new UoaBillingError('UOA_BILLING_CONTEXT_MISMATCH',
         'This run is outside the current billing team.', 403)
     }
-    const held = await tx.queueJob.findFirst({ where: {
-      topic: 'run.execute', payload: { path: ['runId'], equals: runId },
-    }, select: { status: true } })
+    const held = await findRunExecuteJob(runId, (where) =>
+      tx.queueJob.findFirst({ where, select: { status: true } }))
     if (!held) {
       throw new UoaBillingError('UOA_BILLING_RUN_NOT_FOUND',
         'This run has no budget admission.', 404)
