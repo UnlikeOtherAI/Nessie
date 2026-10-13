@@ -46,4 +46,3 @@ export const withSmtp = async (run: (send: NonNullable<ConnectedMailDeps['sendMa
     await new Promise<void>((resolve) => server.close(() => resolve()))
   }
 }
-
