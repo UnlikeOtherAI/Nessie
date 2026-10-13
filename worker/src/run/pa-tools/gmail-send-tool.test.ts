@@ -14,9 +14,10 @@ const ENCRYPTION_KEY_RING = {
   keys: { test: 'gmail-send-tool-encryption-root' },
 } as const
 
-test('a raw resumed payload proof cannot authorize a Gmail send handler', async () => {
+test('an execution flag and raw resumed proof cannot authorize a Gmail send handler', async () => {
   const context = {
     agentId: 'agent-1',
+    gmailDraftSendApproved: true as const,
     actorContext: {
       actor: { actorId: USER, actorType: 'user', roles: [] },
       approval: { approvalId: 'approval-1', approvalProof: 'untrusted-raw-token' },
@@ -26,6 +27,7 @@ test('a raw resumed payload proof cannot authorize a Gmail send handler', async 
     channel: { id: 'channel-1', organizationId: parseOrganizationId(ORGANIZATION) },
     prisma: {
       commsConnection: { findFirst: async () => null },
+      approvalRequest: { findFirst: async () => null },
       gmailDraftAction: {
         findFirst: async () => ({
           connectionId: CONNECTION,
