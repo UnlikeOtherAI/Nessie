@@ -7,6 +7,15 @@ complete instructions before replacing them. These operations retain the
 selected-team, caller, destination and authorizer boundaries described in
 [personal assistant tools](../standards/personal-assistant-tools.md).
 
+The generic trigger editor submits only timing fields the person changed.
+Saving a name, description or quiet-status preference keeps the exact next-fire
+timestamp, including seconds, and preserves the saved prompt, handled state,
+destination thread and captured authorizer. The shared update service recomputes
+the clock only when timing configuration or an explicit next-fire value changes.
+The focused API gate includes these patch/identity regressions. The local
+headless `test:e2e:agent-triggers` suite includes a settings-only saved PA watch
+edit at phone and desktop widths; `--timing-only` selects just that rendered case.
+
 ## Focused regression
 
 Export `DATABASE_URL`, `TZ=UTC` and the hosted test encryption ring described in
