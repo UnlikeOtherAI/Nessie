@@ -105,7 +105,7 @@ responses or logs.
 Windows uses the packaged native helper, whose personal-state commands require
 its pinned release signature without a development-build exemption. The helper
 resolves `GetUserProfileDirectoryW` from its process token, refuses elevated and
-service identities, and accepts only that profile's `.nessie/personal-inference`
+service identities and session-zero tokens, and accepts only that profile's `.nessie/personal-inference`
 subtree. It checks reparse points and hard links, verifies owner-only DACLs and
 holds ancestor directory handles without delete sharing. A kernel `LockFileEx`
 serializes mutations and barriers within each directory; process death releases
@@ -130,3 +130,22 @@ replacement/deletion and abandoned-draft cleanup. Those primitives can be tested
 in an isolated temporary namespace without allowing an unsigned helper to
 activate production OAuth. Interactive non-elevated release provenance and the
 service-wide barrier require separate platform evidence before activation.
+
+
+Each state-changing native invocation now waits for a complete length/digest
+stdin gate. Before sending that gate the parent publishes a shared child PID
+and kernel-start claim under `native-writer-admission.lock`. A timeout, output
+overflow or stdin error requests termination and waits for the actual child close.
+If exit remains unknown, the durable claim remains; later processes must prove
+that exact child generation gone before any mutation or cleanup barrier runs.
+Neither a transport abort nor `kill()` returning true clears it. A parent crash
+before the complete gate cannot release a writer. POSIX barriers remove validated
+private single-link `.state-draft-*` orphans under their directory lock and then
+sync the directory. Focused fixtures cover delayed writers, failed termination,
+stdin failure, positively observed close, and an actual process killed after
+its private draft was flushed but before rename.
+
+
+OAuth discovery, JWKS, code exchange, rotation and revocation all use the shared
+IP-pinned egress transport. The bounded OpenAI-owned HTTPS origin and redirect
+checks remain mandatory; no ambient global-fetch path is admitted.

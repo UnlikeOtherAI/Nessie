@@ -7,8 +7,9 @@ pub fn protected_root() -> Result<PathBuf, NativeError> {
     use std::os::windows::ffi::OsStringExt;
     use windows_sys::Win32::Foundation::{CloseHandle, HANDLE};
     use windows_sys::Win32::Security::{
-        GetTokenInformation, IsWellKnownSid, TokenElevation, TokenUser, WinLocalServiceSid,
-        WinLocalSystemSid, WinNetworkServiceSid, TOKEN_ELEVATION, TOKEN_QUERY, TOKEN_USER,
+        GetTokenInformation, IsWellKnownSid, TokenElevation, TokenSessionId, TokenUser,
+        WinLocalServiceSid, WinLocalSystemSid, WinNetworkServiceSid, TOKEN_ELEVATION, TOKEN_QUERY,
+        TOKEN_USER,
     };
     use windows_sys::Win32::System::Threading::{GetCurrentProcess, OpenProcessToken};
     #[link(name = "userenv")]
@@ -36,6 +37,22 @@ pub fn protected_root() -> Result<PathBuf, NativeError> {
         {
             return Err(refused());
         }
+        unsafe { GetTokenInformation(token, TokenUser, std::ptr::null_mut(), 0, &mut size) };
+        let mut session = 0_u32;
+        if unsafe {
+            GetTokenInformation(
+                token,
+                TokenSessionId,
+                (&mut session as *mut u32).cast(),
+                std::mem::size_of::<u32>() as u32,
+                &mut size,
+            )
+        } == 0
+            || session == 0
+        {
+            return Err(refused());
+        }
+        // Query TokenUser's buffer size again after reading the session id.
         unsafe { GetTokenInformation(token, TokenUser, std::ptr::null_mut(), 0, &mut size) };
         let mut user = vec![0_u8; size as usize];
         if user.is_empty()
