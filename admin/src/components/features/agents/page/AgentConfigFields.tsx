@@ -122,6 +122,8 @@ export const AgentModelFields = ({ agentId, form, includeModel = true, readOnly 
     { hint: t('config.effortHints.medium'), label: t('config.efforts.medium'), value: 'medium' },
     { hint: t('config.effortHints.high'), label: t('config.efforts.high'), value: 'high' },
     { hint: t('config.effortHints.ultra'), label: t('config.efforts.ultra'), value: 'xhigh' },
+    ...(form.selectedModel?.source === 'personal_plan' || form.state.effort === 'max'
+      ? [{ hint: t('config.effortHints.max'), label: t('config.efforts.max'), value: 'max' as const }] : []),
   ]
   return (
   <div className="grid gap-5">
