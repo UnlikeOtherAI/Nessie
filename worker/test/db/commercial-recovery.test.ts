@@ -119,9 +119,9 @@ test('storage synchronizes retained daily bytes, monotonic revisions and stable 
     await f.prisma.$executeRaw`INSERT INTO commercial_work_state (organization_id) VALUES (${f.org.id}::uuid)`
     await f.prisma.$executeRaw`INSERT INTO organization_storage_usage
       (organization_id, blob_bytes, database_bytes, database_measured_at, database_measure_version, revision)
-      VALUES (${f.org.id}::uuid, 100, 100000001, NOW() - INTERVAL '2 days', 1, 7)
+      VALUES (${f.org.id}::uuid, 100, 100000001, NOW(), 1, 7)
       ON CONFLICT (organization_id) DO UPDATE SET blob_bytes = 100, database_bytes = 100000001,
-        database_measured_at = NOW() - INTERVAL '2 days', database_measure_version = 1, revision = 7`
+        database_measured_at = NOW(), database_measure_version = 1, revision = 7`
     const observed: unknown[] = [], ensured: Array<{ id: string; bytes: bigint }> = []
     const authority = { observeStorage: async (body: unknown) => { observed.push(body) },
       entitlement: async () => entitlement(f.org.externalOrgId!),
@@ -143,6 +143,46 @@ test('storage synchronizes retained daily bytes, monotonic revisions and stable 
     assert.equal((observed[1] as { revision: string }).revision, '8')
     assert.equal((observed[1] as { database_bytes: string }).database_bytes, '100000001')
     assert.deepEqual(ensured[2], ensured[0], 'same whole block has same logical operation and request')
+  } finally { await f.cleanup() }
+})
+
+test('due daily measurement preserves observations and purchased headroom, then resumes expansion after scan recovery', async () => {
+  const f = await fixture()
+  try {
+    await f.prisma.$executeRaw`INSERT INTO commercial_work_state (organization_id) VALUES (${f.org.id}::uuid)`
+    await f.prisma.$executeRaw`INSERT INTO organization_storage_usage
+      (organization_id, blob_bytes, database_bytes, database_measured_at, database_measure_version, revision)
+      VALUES (${f.org.id}::uuid, 100, 100000001, NOW() - INTERVAL '2 days', 1, 7)
+      ON CONFLICT (organization_id) DO UPDATE SET blob_bytes = 100, database_bytes = 100000001,
+        database_measured_at = NOW() - INTERVAL '2 days', database_measure_version = 1, revision = 7`
+    const observed: Array<{ database_bytes: string; observed_at: string; revision: string }> = []
+    const ensured: Array<{ id: string; bytes: bigint }> = []
+    let capacity = '100000000', reads = 0
+    const authority = {
+      observeStorage: async (body: { database_bytes: string; observed_at: string; revision: string }) => { observed.push(body) },
+      entitlement: async () => { reads++; return entitlement(f.org.externalOrgId!, capacity) },
+      ensureStorage: async (_org: string, id: string, bytes: bigint) => { ensured.push({ id, bytes })
+        return { schema_version: 1 as const, product: 'nessie', organisation_id: f.org.externalOrgId!,
+          operation_id: id, state: 'setup_required' as const, capacity_bytes: capacity,
+          required_blocks: 1, grace_ends_at: null } },
+    }
+    await synchronizeCommercialStorage(f.prisma, authority, f.org.id, f.org.externalOrgId!)
+    await synchronizeCommercialStorage(f.prisma, authority, f.org.id, f.org.externalOrgId!)
+    assert.equal(ensured.length, 0, 'a due or failed daily scan never purchases capacity from its retained snapshot')
+    assert.equal(observed.length, 1, 'the last complete snapshot remains observable without redundant revisions')
+    assert.equal(observed[0]!.database_bytes, '100000001', 'failed measurement is never reported as zero')
+    assert.ok(Date.parse(observed[0]!.observed_at) < Date.now() - 86400_000)
+    capacity = '1000000000000'
+    await synchronizeCommercialStorage(f.prisma, authority, f.org.id, f.org.externalOrgId!)
+    assert.equal(reads, 3, 'authoritative purchased headroom is still read during the measurement hold')
+    assert.equal(ensured.length, 0)
+    capacity = '100000000'
+    await f.prisma.$executeRaw`UPDATE organization_storage_usage SET database_measured_at = NOW(),
+      revision = revision + 1 WHERE organization_id = ${f.org.id}::uuid`
+    await synchronizeCommercialStorage(f.prisma, authority, f.org.id, f.org.externalOrgId!)
+    assert.equal(observed.length, 2)
+    assert.equal(observed[1]!.revision, '8')
+    assert.deepEqual(ensured, [{ id: `nessie-storage-capacity:${f.org.externalOrgId}:1`, bytes: 1_000_000_000_000n }])
   } finally { await f.cleanup() }
 })
 

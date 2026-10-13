@@ -1,6 +1,6 @@
 import type { PrismaClient } from '@prisma/client'
 import {
-  companyStorageMeasured, readCompanyStorageUsage,
+  companyStorageMeasured, companyStorageExpansionMeasured, readCompanyStorageUsage,
   type createCommercialClient,
 } from '@nessie/runtime'
 
@@ -33,6 +33,9 @@ export const synchronizeCommercialStorage = async (
     // A stable company+required-capacity operation survives repeat jobs and changed observations.
     // UOA alone checks the separate storage mandate and serializes its logical subscription purchase.
     const requiredBlocks = (total + 999_999_999_999n) / 1_000_000_000_000n
+    // Recheck at egress: observation/entitlement transport may have crossed the daily scan deadline.
+    // The retained observation and purchased headroom remain usable while measurement recovers.
+    if (!companyStorageExpansionMeasured(usage)) return
     await authority.ensureStorage(externalOrgId,
       `nessie-storage-capacity:${externalOrgId}:${requiredBlocks}`, requiredBlocks * 1_000_000_000_000n)
     // Pending collection can recover without a new observation or resetting its original incident.

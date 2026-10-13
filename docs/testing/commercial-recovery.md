@@ -17,7 +17,12 @@ complete logical DB snapshot, with its version, time and monotonic revision.
 UOA rejects stale revisions. Lost observation acknowledgements resend the same
 observation ID. Required whole-block capacity uses a stable company/block
 operation ID and identical minimum-capacity body. Every poll can resume setup
-or pending payment without another scan, using the separate UOA storage mandate.
+or pending payment while the latest daily scan is current, using the separate
+UOA storage mandate. Immediately before new capacity requests, the shared
+daily-measurement freshness guard pauses expansion if a scan is due. A failed
+scan retains its complete bytes and timestamp; observations, authoritative
+purchased headroom and existing reads/text remain available. A completed scan
+automatically lifts that temporary measurement hold without a billing downgrade.
 
 Each event recipient is revalidated through the existing live `/org/me`
 delivery entitlement reader, using only stable linked subject/epoch references
