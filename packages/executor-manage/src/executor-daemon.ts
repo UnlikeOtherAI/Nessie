@@ -62,6 +62,8 @@ export type ExecutorDaemonControlType =
   | 'browser_cookie_import.poll'
   | 'browser_cookie_import.upload'
   | 'local_inference.host'
+  | 'chatgpt.challenge'
+  | 'chatgpt.delegate'
   | 'poll'
   | 'cancel'
   | 'receipt'

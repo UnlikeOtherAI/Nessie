@@ -126,3 +126,6 @@ settlement remain separate required consumers of the source contract.
 
 Focused regression invocation and the limits of its evidence are in
 [personal inference tests](../testing/executor-personal-inference.md).
+The staged OAuth and explicit companion host-delegation contract is documented
+in [personal inference auth](../executor-protocol/personal-inference-auth.md);
+its pending activation prerequisites remain mandatory.
