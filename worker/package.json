@@ -74,7 +74,7 @@
     "test:mail-events": "node --test --test-concurrency=1 --import tsx test/comms-sync.test.ts test/comms-arrival-triggers.test.ts test/comms-sync-authority.test.ts test/db/mail-arrival-events.test.ts test/db/comms-endpoint-sync.test.ts test/db/comms-arrivals.test.ts",
     "test:clients-email": "node --test --test-concurrency=1 --import tsx test/db/clients-email.test.ts test/db/clients-reply-wake.test.ts test/db/clients-tools.test.ts test/db/comms-endpoint-sync.test.ts test/clients-send-gate.test.ts test/db/mailbox-connection-access.test.ts test/mailbox-send-gate.test.ts test/mailbox-send-durability.test.ts src/run/execute/native-app-reach.test.ts src/run/pa-tools/mail-presentation.test.ts test/comms-arrival-triggers.test.ts",
     "test:private-mailboxes": "node --test --test-concurrency=1 --import tsx test/db/private-mailbox-transfer-events.test.ts",
-    "test:agent-email-processing": "node --test --test-timeout=180000 --test-concurrency=1 --import tsx test/db/agent-email-processing.test.ts test/db/agent-email-inbound.test.ts test/db/agent-email-outbound.test.ts"
+    "test:agent-email-processing": "node --test --test-timeout=180000 --test-concurrency=1 --import tsx test/db/agent-email-processing.test.ts test/db/agent-email-inbound.test.ts test/db/agent-email-outbound.test.ts test/email-send-gate.test.ts"
   },
   "dependencies": {
     "@deep/agent": "github:UnlikeOtherAI/deep.agent#b5b73fecf604efd369b47aa9aa3a40cd74085958&path:packages/agent",
