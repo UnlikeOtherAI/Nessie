@@ -116,20 +116,23 @@ export const usePausedPrivateAgentCount = (enabled: boolean) => {
   })
 }
 
-export const useAgentModelOptions = (agentId?: string) => {
+export const useAgentModelOptions = (agentId?: string, options?: { privateCreate?: boolean; enabled?: boolean }) => {
   const apiClient = useApiClient()
   const content = useTeamContentContext()
   const scope = content.key === null ? null : content.generation
+  const privateCreate = !agentId && options?.privateCreate === true
+  const catalogue = agentId ?? (privateCreate ? 'private-create' : 'create')
 
   return useQuery<AgentModelOption[]>({
-    queryKey: agentKeys.modelOptions(agentId, scope),
+    queryKey: agentKeys.modelOptions(agentId, scope, privateCreate),
     placeholderData: (previousData, previousQuery) => previousQuery?.queryKey.at(-1) === scope
-      && previousQuery.queryKey[2] === (agentId ?? 'create') ? previousData : undefined,
+      && previousQuery.queryKey[2] === catalogue ? previousData : undefined,
     queryFn: () => apiClient.get(
       agentId
         ? `/api/agents/models?agentId=${encodeURIComponent(agentId)}`
-        : '/api/agents/models',
+        : privateCreate ? '/api/agents/models?scope=private_create' : '/api/agents/models',
     ),
+    enabled: options?.enabled ?? true,
     staleTime: 60_000,
   })
 }

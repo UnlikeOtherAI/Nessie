@@ -472,7 +472,6 @@
       "disconnectTitle": "Disconnect local models?"
     },
     "binding": {
-      "createWithHostedModel": "Create this agent with a hosted model first. Then reopen its Model section to choose a model on your own computer.",
       "modelUnavailable": "This local model is no longer available. Refresh Connected accounts and choose it again."
     }
   },

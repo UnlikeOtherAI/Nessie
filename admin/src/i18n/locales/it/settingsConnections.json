@@ -472,7 +472,6 @@
       "disconnectTitle": "Disconnettere i modelli locali?"
     },
     "binding": {
-      "createWithHostedModel": "Crea prima questo agente con un modello ospitato. Poi riapri la sezione Modello per scegliere un modello sul tuo computer.",
       "modelUnavailable": "Questo modello locale non è più disponibile. Aggiorna Account collegati e selezionalo di nuovo."
     }
   },

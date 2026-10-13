@@ -5,17 +5,15 @@ import { Notice } from '../../primitives/Notice'
 import { PersonalPlanUsage } from './PersonalPlanUsage'
 
 type LocalModelNoticeProps = {
-  agentId: string | undefined
   option: AgentModelOption
 }
 
 /**
  * What stands between a selected model on the person's own computer and Save,
- * when anything does: a new agent has no id to bind yet, and a model the
- * computer no longer reports cannot be chosen. Otherwise Save pins the model
- * by itself; there is no step on the computer.
+ * when anything does: a model the computer no longer reports cannot be chosen.
+ * Save pins the model, including when it creates the private agent.
  */
-export const LocalModelNotice = ({ agentId, option }: LocalModelNoticeProps) => {
+export const LocalModelNotice = ({ option }: LocalModelNoticeProps) => {
   const { t } = useTranslation('settingsConnections')
   const hosts = useLocalInferenceHosts()
   const personalPlan = option.source === 'personal_plan'
@@ -28,9 +26,6 @@ export const LocalModelNotice = ({ agentId, option }: LocalModelNoticeProps) => 
         computer: { id: host.executorId, label: host.displayLabel },
       } : {})} />
     </div> : null
-  if (!agentId) {
-    return <Notice tone="neutral">{t('localInference.binding.createWithHostedModel')}</Notice>
-  }
   const reported = Boolean(option.localInferenceHostId && option.localManifestDigest)
     && Boolean(host)
   if (hosts.isLoading || reported) return disclosure

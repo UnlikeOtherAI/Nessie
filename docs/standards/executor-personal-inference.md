@@ -273,3 +273,11 @@ revalidating the linked account's current owner/status/credential epoch. Cache
 absence or expiry omits those rows without vault access or provider discovery.
 The ordinary model catalogue remains the existing route for deployment/default
 and uncached subscription choices; the free executor arm is independent of it.
+
+The existing New agent form chooses this draft scope from its one reducer and
+offers the private catalogue as soon as it arrives, even if the ordinary
+catalogue fails. Changing the audience to the team removes executor choices;
+returning to private preserves the explicit model selection in the draft.
+Create sends the observed host/model/digest selection directly, with no
+preliminary Ledger selection or separate activation request. A connected plan
+is never automatically selected as the default.
