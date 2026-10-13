@@ -84,13 +84,19 @@ below passed, with zero skips:
 | MCP app capture, invalidation and registry ownership | 46 |
 | Portable Agent Store skill policy | 6 |
 | Worker checks, admission, prompt and catalogue tools | 56 |
-| API Skills, policy, import, clone authority and boot | 25 |
+| API Skills, policy, import, clone authority and boot | 39 |
 | API app curation and failed-discovery regression | 1 |
 | Existing Agent Store regression after detector extraction | 200 |
 
 The worker build and integrated admin typecheck also passed. The populated
 upgrade and real 56-bundle HTTPS import were additional integration probes.
 The public repository's 29 validator tests passed in its own green CI run.
+The complete admin unit suite passed 2,556 tests with no skips; rendering and
+browser suites remain separate local checks.
+The focused API gate includes the existing generic-policy clone regression;
+its in-memory route fixture models the new default policy persistence. Agent
+page unit expectations include the Skills doorway for built-in and ordinary
+agents, retaining their existing to-do and specialist visibility rules.
 
 Headless Chrome journeys exercise the actual router, shared navigation,
 Documents reader and authenticated shell with isolated API transports. Skills
