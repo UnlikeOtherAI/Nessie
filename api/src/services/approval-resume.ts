@@ -4,6 +4,7 @@ import {
   APPROVAL_ACTIONS,
   ApprovalContextSchema,
   ApprovalResumeStateSchema,
+  CommsEndpointSchema,
   type ApprovalResumeState,
   type RunExecuteJobPayload,
   type UoaSessionIdentity,
@@ -262,7 +263,12 @@ export const terminalizeWaitingApprovalRunInTransaction = async (
   })
 
   // Cancel closes the existing frozen mail card; it does not add an acknowledgement.
-  if (approval.toolName !== 'email_send' || outcome !== 'rejected') {
+  const context = ApprovalContextSchema.safeParse(approval.context)
+  const endpoint = CommsEndpointSchema.shape.id.safeParse(context.success ? context.data['commsEndpointId'] : null)
+  const mail = ['email_send', 'gmail_draft_send', 'mailbox_send'].includes(approval.toolName)
+    || (approval.toolName === 'clients_reply' && endpoint.success && await tx.commsEndpoint.count({
+      where: { id: endpoint.data, organizationId: approval.organizationId, provider: 'email' } }) > 0)
+  if (!mail || outcome !== 'rejected') {
     const content = terminalNotice({ ...approval, toolName: approval.toolName }, outcome, reason)
     // Follower decision: nobody new. The notice answers a gate the run's own
     // participants are already waiting on, and the server is not a participant
