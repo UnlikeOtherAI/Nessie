@@ -17,7 +17,8 @@ try {
     const page = await context.newPage()
     page.on('pageerror', (error) => errors.push(String(error)))
     const open = async (surface, viewer = 'reader') => {
-      await page.goto(`${ADMIN_URL}/e2e/index-consistency/index.html?surface=${surface}&viewer=${viewer}`)
+      await page.goto(`${ADMIN_URL}/e2e/index-consistency/index.html?surface=${surface}&viewer=${viewer}`,
+        { waitUntil: 'domcontentloaded' })
       await page.getByLabel('Items per page', { exact: true }).waitFor()
       assert.deepEqual(errors, [], `Rendering ${surface}`)
     }
@@ -52,6 +53,9 @@ try {
   }
   assert.deepEqual(errors, [])
   console.log(`Pagination preferences passed at desktop and phone sizes. Artifacts: ${artifacts}`)
+} catch (error) {
+  console.error('Browser errors:', errors)
+  throw error
 } finally {
   await browser.close()
   await stopProcess(admin)
