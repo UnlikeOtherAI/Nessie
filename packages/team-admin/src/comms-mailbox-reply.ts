@@ -82,7 +82,8 @@ export const sendCommsMailboxReply = async (
     ownerUserId = role.grantorUserId
   } else ownerUserId = input.author.userId
   const replyingTo = await prisma.commsMessage.findFirst({ where: {
-    id: input.inReplyToMessageId, conversationId: input.conversationId, streamId: input.streamId, kind: 'inbound', providerDeletedAt: null,
+    id: input.inReplyToMessageId, conversationId: input.conversationId, streamId: input.streamId, kind: 'inbound',
+    providerDeletedAt: null,
     ...(input.author.kind === 'agent' && !input.coveredMessageIds ? { noReplyNeededAt: null, importedAt: null } : {}),
   } })
   if (!replyingTo) throw changed()
@@ -95,7 +96,8 @@ export const sendCommsMailboxReply = async (
   })
   if (!input.coveredMessageIds && latest?.id !== replyingTo.id) throw changed()
   if (input.coveredMessageIds) {
-    if (!input.coveredMessageIds.includes(replyingTo.id) || new Set(input.coveredMessageIds).size !== input.coveredMessageIds.length) throw changed()
+    if (!input.coveredMessageIds.includes(replyingTo.id)
+      || new Set(input.coveredMessageIds).size !== input.coveredMessageIds.length) throw changed()
     const covered = await prisma.commsMessage.count({ where: { id: { in: [...input.coveredMessageIds] },
       conversationId: input.conversationId, streamId: input.streamId, kind: 'inbound', providerDeletedAt: null } })
     if (covered !== input.coveredMessageIds.length) throw changed()

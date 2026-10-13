@@ -53,8 +53,10 @@ export const readClientsDraftPreview = async (
     'Mailbox permissions could not be checked. Try again.')
   if (authority !== 'allowed') return null
   const latest = await prisma.commsMessage.findFirst({ where: {
-    conversationId: token.c, ...(token.e ? { id: token.m, streamId: token.s } : {}), kind: 'inbound', ...(token.e ? { providerDeletedAt: null } : { noReplyNeededAt: null, importedAt: null }),
-  }, orderBy: [{ occurredAt: 'desc' }, { id: 'desc' }], select: { id: true, streamId: true, rfcMessageId: true, occurredAt: true } })
+    conversationId: token.c, ...(token.e ? { id: token.m, streamId: token.s } : {}), kind: 'inbound',
+    ...(token.e ? { providerDeletedAt: null } : { noReplyNeededAt: null, importedAt: null }),
+  }, orderBy: [{ occurredAt: 'desc' }, { id: 'desc' }], 
+    select: { id: true, streamId: true, rfcMessageId: true, occurredAt: true } })
   const conversation = access.conversation
   if (conversation.revision !== token.r || conversation.sendFenceRevision !== token.f
     || latest?.id !== token.m || latest.streamId !== token.s || !latest.rfcMessageId
@@ -64,12 +66,15 @@ export const readClientsDraftPreview = async (
   if (token.e) {
     const count = await prisma.commsMessage.count({ where: { conversationId: token.c, streamId: token.s,
       id: { in: token.e }, kind: 'inbound', providerDeletedAt: null } })
-    if (count !== token.e.length) throw new ClientsDraftPreviewError(409, 'DRAFT_CHANGED', 'The selected emails changed.')
+    if (count !== token.e.length)
+      throw new ClientsDraftPreviewError(409, 'DRAFT_CHANGED', 'The selected emails changed.')
   }
   const disclosure = isJsonRecord(approval.context) ? approval.context['externalDisclosureSources'] : undefined
   return EmailDraftPreviewSchema.parse({ approvalId: approval.id, mailboxAddress: connection.address,
     to: [stream.customerAddress], cc: [], bcc: [], subject: stream.subject || conversation.topic || '',
-    ...(token.e && latest ? { replyReference: { occurredAt: latest.occurredAt.toISOString(), coveredCount: token.e.length } } : {}),
+    ...(token.e && latest ? { replyReference: {
+      occurredAt: latest.occurredAt.toISOString(), coveredCount: token.e.length,
+    } } : {}),
     text: args.data.text, externalDisclosureSources: Array.isArray(disclosure)
       ? disclosure.filter((entry): entry is string => typeof entry === 'string') : [],
     status: approval.status, expiresAt: approval.expiresAt.toISOString() })

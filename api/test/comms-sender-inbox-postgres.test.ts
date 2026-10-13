@@ -97,3 +97,40 @@ databaseTest('an explicit reply settles its selected older emails and leaves the
     assert.equal((await prisma.commsConversation.findUniqueOrThrow({ where: { id: conversationId } })).state, 'needs_reply')
   })
 })
+
+databaseTest('an unrelated historical mailbox cannot block a selected authorized email', async () => {
+  await withFixture(async (fixture) => {
+    const { prisma, organizationId, teamId, memberId } = fixture
+    const contact = await prisma.commsContact.create({ data: { organizationId, teamId } })
+    const identity = await prisma.commsContactIdentity.create({ data: { organizationId, teamId, contactId: contact.id,
+      provider: 'email', senderKey: 'customer@example.test', firstSeenAt: new Date(), lastSeenAt: new Date() } })
+    await prisma.commsStream.update({ where: { id: fixture.streamId }, data: { identityId: identity.id } })
+    const mailbox = await prisma.mailboxConnection.create({ data: { organizationId, teamId, label: 'Current support',
+      address: `current-${randomUUID()}@example.test`, username: 'current', imapHost: 'mail.example.test', imapPort: 993,
+      smtpHost: 'mail.example.test', smtpPort: 465, status: 'active' } })
+    const endpoint = await prisma.commsEndpoint.create({ data: { organizationId, teamId, provider: 'email',
+      externalAccountId: mailbox.id, mailboxConnectionId: mailbox.id, label: 'Current support', address: mailbox.address,
+      status: 'active', monitorUserId: memberId,
+      grants: { create: { userId: memberId, role: 'manager', grantedByUserId: memberId } } } })
+    const agent = await prisma.agent.create({ data: { organizationId, teamId, visibility: 'team',
+      agentKind: 'shared', name: 'Current Support' } })
+    await prisma.commsEndpointAgentAccess.create({ data: { organizationId, endpointId: endpoint.id,
+      agentId: agent.id, mode: 'draft', grantedByUserId: memberId } })
+    const conversation = await prisma.commsConversation.create({ data: { organizationId, topic: 'Current question' } })
+    const stream = await prisma.commsStream.create({ data: { endpointId: endpoint.id, identityId: identity.id,
+      customerAddress: identity.senderKey, externalStreamId: randomUUID(),
+      conversations: { create: { conversationId: conversation.id } } } })
+    const email = await prisma.commsMessage.create({ data: { conversationId: conversation.id, streamId: stream.id,
+      kind: 'inbound', body: 'Please reply to this email', occurredAt: new Date() } })
+    const viewer = actor(organizationId, memberId)
+    const history = await readCommsSender(prisma, viewer, { anchorId: fixture.conversationId, identityId: identity.id })
+    assert.equal(history?.replyTargets[0]?.endpointId, endpoint.id)
+    const request = await requestCommsSenderReply(prisma, viewer, fixture.conversationId, identity.id, {
+      content: 'Prepare a reply to this one.', clientMessageId: randomUUID(), agentEndpointId: endpoint.id,
+      selection: { kind: 'selected', messageIds: [email.id] },
+    })
+    assert(request, 'the historical mailbox has no handling grant or agent, but selected current mail does')
+    assert.equal((await prisma.commsConversation.findUniqueOrThrow({ where: { id: fixture.conversationId } })).agentThreadId, null)
+    assert.equal((await prisma.commsConversation.findUniqueOrThrow({ where: { id: conversation.id } })).agentThreadId, request.threadId)
+  })
+})

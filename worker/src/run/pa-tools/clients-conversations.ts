@@ -83,6 +83,7 @@ export const agentConversation = async (
   context: BuiltinToolRuntimeContext,
   channels: readonly AgentClientChannel[],
   conversationId: string | null | undefined,
+  selection?: { streamId?: string | undefined; messageId?: string | undefined },
 ) => {
   if (!conversationId || !UUID.safeParse(conversationId).success) throw new Error(CLIENTS_NOT_FOUND)
   const conversation = await context.prisma.commsConversation.findFirst({
@@ -97,7 +98,13 @@ export const agentConversation = async (
     },
   })
   const byEndpoint = new Map(channels.map((channel) => [channel.endpointId, channel]))
-  const first = conversation?.streams[0]?.stream
+  const message = selection?.messageId ? await context.prisma.commsMessage.findFirst({
+    where: { id: selection.messageId, conversationId: conversationId, kind: 'inbound', providerDeletedAt: null },
+    select: { streamId: true },
+  }) : null
+  const selectedStreamId = selection?.streamId ?? message?.streamId
+  const first = selectedStreamId ? conversation?.streams.find(({ stream }) => stream.id === selectedStreamId)?.stream
+    : selection?.messageId ? null : conversation?.streams[0]?.stream
   if (!conversation || !first
     || conversation.streams.some(({ stream }) => !byEndpoint.has(stream.endpointId))) {
     throw new Error(CLIENTS_NOT_FOUND)

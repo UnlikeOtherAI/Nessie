@@ -81,6 +81,16 @@ databaseTest('Clients preview pins the human, selected team, exact frozen call a
         assert(result && 'error' in result && result.error === 'APPROVER_REQUIRED')
         assert.equal((await prisma.approvalRequest.findUniqueOrThrow({ where: { id: approval.id } })).status, 'pending')
       }
+      await prisma.commsMessage.create({ data: { conversationId, streamId, kind: 'inbound',
+        body: 'Another email', occurredAt: new Date(Date.now() + 1000), rfcMessageId: '<newer@example.test>' } })
+      assert.equal((await preview()).statusCode, 409, 'unattended receipts still target the latest incoming message')
+      const explicit = { ...args, replyToken: encodeClientsReplyToken({ c: conversationId, s: streamId,
+        m: message.id, r: 1, f: 1, e: [message.id] }) }
+      await prisma.approvalRequest.update({ where: { id: approval.id },
+        data: { resumeState: { args: explicit }, argsHash: hashJsonValue(explicit) } })
+      const oldPreview = await preview()
+      assert.equal(oldPreview.statusCode, 200, oldPreview.body)
+      assert.deepEqual(oldPreview.json().data.replyReference, { occurredAt: message.occurredAt.toISOString(), coveredCount: 1 })
       await prisma.commsEndpointAgentAccess.delete({ where: { endpointId_agentId: { endpointId, agentId: agent.id } } })
       assert.equal((await preview()).statusCode, 404, 'revoking the agent grant removes the preview')
       assert.equal(await prisma.mailboxSendAction.count({ where: { connectionId: fixture.mailboxId } }), 0,
