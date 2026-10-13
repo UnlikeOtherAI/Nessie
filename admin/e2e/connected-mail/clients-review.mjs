@@ -3,7 +3,7 @@ import { createCommsPage } from '../comms/page.mjs'
 
 /** Review the exact proposal in Clients while its private activity room stays unreadable. */
 export const clientsConversationReview = async ({ adminUrl, assert, browser, shot }) => {
-  for (const width of [1280, 390]) for (const resolution of ['approved', 'rejected']) {
+  for (const width of [1280, 390]) for (const resolution of ['approved', 'rejected', 'unavailable']) {
     const fixture = createCommsFixtures()
     const activity = { channelId: 'a1111111-1111-4111-8111-111111111111',
       threadId: 'a2222222-2222-4222-8222-222222222222' }
@@ -17,6 +17,8 @@ export const clientsConversationReview = async ({ adminUrl, assert, browser, sho
     fixture.respond = async (route, request) => {
       const path = new URL(request.url()).pathname
       if (path === `/api/comms/conversations/${fixture.ids.conversation}/draft-approval`) {
+        if (resolution === 'unavailable') return route.fulfill({ status: 404, contentType: 'application/json',
+          body: JSON.stringify({ error: { code: 'NOT_FOUND', message: 'Draft not found' } }) })
         return route.fulfill({ contentType: 'application/json', body: JSON.stringify({ data: {
           approvalId, mailboxAddress: 'support@example.com', to: ['casey@acme.example'], cc: [], bcc: [],
           subject: 'Review this exact proposal', text: 'The complete Support reply.', status: 'pending',
@@ -42,6 +44,15 @@ export const clientsConversationReview = async ({ adminUrl, assert, browser, sho
       const review = page.getByTestId('agent-line').getByRole('button', { name: 'Review', exact: true })
       await review.click()
       const form = page.getByTestId('clients-mail-approval-form')
+      if (resolution === 'unavailable') {
+        await form.getByRole('alert').waitFor()
+        assert(await form.getByRole('button', { name: 'Send email', exact: true }).isDisabled(), 'missing draft enabled Send')
+        await shot(page, `${width}-clients-conversation-review-unavailable`)
+        await form.getByRole('button', { name: 'Cancel', exact: true }).click()
+        await form.waitFor({ state: 'detached' })
+        assert(writes.length === 0 && activityReads.length === 0, 'unavailable Cancel wrote or read activity')
+        continue
+      }
       await form.getByRole('textbox', { name: 'Subject', exact: true }).waitFor()
       assert(await form.getByRole('textbox', { name: 'Message', exact: true }).inputValue() === 'The complete Support reply.',
         'Inbox review did not render the frozen body')

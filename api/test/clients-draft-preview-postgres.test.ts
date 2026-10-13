@@ -70,6 +70,11 @@ databaseTest('Clients preview pins the human, selected team, exact frozen call a
         to: ['customer@example.test'], cc: [], bcc: [], subject: 'Printer support',
         text: 'The complete reviewed answer.', externalDisclosureSources: ['Support note'], status: 'pending',
         expiresAt: approval.expiresAt.toISOString() })
+      await prisma.run.update({ where: { id: run.id }, data: { status: 'completed' } })
+      assert.equal((await app.inject({ method: 'GET', url:
+        `/api/comms/conversations/${conversationId}/draft-approval` })).statusCode, 404,
+      'a stale approval outside the waiting run is not projected')
+      await prisma.run.update({ where: { id: run.id }, data: { status: 'waiting_approval' } })
       const other = await prisma.commsConversation.create({ data: { organizationId, agentThreadId: thread.id,
         streams: { create: { streamId } } } })
       assert.equal((await app.inject({ method: 'GET', url:
