@@ -16,9 +16,10 @@ export const installTransport = async (context) => {
     connections: [], agentsWithAccess: [] }
   state.curation = { appId: state.app.id, revision: 0, fields, classification: 'public_unverified',
     review: null, reviewCurrent: false, candidate: null }
-  state.finishCheck = (result = 'clean') => {
+  state.finishCheck = (result = 'clean', units = []) => {
     state.curation.candidate.review.state = result
     state.curation.candidate.review.completedAt = date
+    state.curation.candidate.review.units = units
     state.curation.candidate.reviewCurrent = true
     state.curation.candidate.canApply = result === 'clean'
   }

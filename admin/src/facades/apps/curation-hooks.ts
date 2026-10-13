@@ -6,7 +6,7 @@ import { appKeys } from './keys'
 
 export const useAppCuration = (appId: string, enabled: boolean) => {
   const client = useApiClient()
-  return useQuery({ queryKey: appKeys.curation(appId), enabled, gcTime: 0,
+  return useQuery({ queryKey: appKeys.curation(appId), enabled, gcTime: 0, staleTime: 0,
     queryFn: () => client.get(`/api/apps/${appId}/curation`, AppCurationRecordSchema),
     refetchInterval: (query) => ['pending', 'checking'].includes(query.state.data?.candidate?.review?.state ?? '')
       ? 2_000 : false,

@@ -70,6 +70,46 @@ try {
     await open()
     assert.equal(await page.getByLabel('Short description', { exact: true }).inputValue(),
       'Clear instructions for project work.', 'applied text survives refresh')
+    await page.getByLabel('Description', { exact: true }).fill('Instructions awaiting correction.')
+    await page.getByTestId('app-curation-save').click()
+    await page.getByTestId('app-curation-check-status').filter({ hasText: 'Check: Checking…' }).waitFor()
+    state.finishCheck('blocked', [
+      { path: 'metadata.fields.longDescription', state: 'blocked', criterion: 'override' },
+      { path: 'metadata.capabilities.tools[0].inputSchema', state: 'blocked', criterion: 'enc.blob' },
+      { path: 'metadata.fields.description', state: 'uncertain', criterion: 'UNTRUSTED MODEL PROSE' },
+    ])
+    await page.getByTestId('app-curation-check-status').filter({ hasText: 'Check: Needs changes' }).waitFor()
+    await page.getByTestId('catalogue-check-details').getByText('Check details', { exact: true }).click()
+    const details = await page.getByTestId('catalogue-check-details').innerText()
+    assert.ok(details.includes('metadata.fields.longDescription'))
+    assert.ok(details.includes('Remove instructions that override'))
+    assert.ok(details.includes('Replace encoded blobs'))
+    assert.ok(details.includes('Could not confirm this content'))
+    assert.equal(details.includes('UNTRUSTED MODEL PROSE'), false)
+    assert.equal(await page.getByTestId('app-curation-apply').count(), 0)
+    await shoot('blocked')
+    await page.keyboard.press('Escape')
+    await page.getByRole('dialog').waitFor({ state: 'hidden' })
+    state.finishCheck('blocked', [{ path: 'bundle', state: 'blocked', criterion: 'integrity.dependencies' }])
+    await open()
+    await page.getByTestId('app-curation-evidence-help').waitFor()
+    assert.ok((await page.getByTestId('app-curation-evidence-help').innerText()).includes('public tool and resource metadata'))
+    await shoot('incomplete')
+    await page.keyboard.press('Escape')
+    await page.getByRole('dialog').waitFor({ state: 'hidden' })
+    state.finishCheck('unavailable')
+    await open()
+    await page.getByTestId('app-curation-check-status').filter({ hasText: 'Check: Unavailable' }).waitFor()
+    assert.ok((await page.getByTestId('app-curation-evidence-help').innerText()).includes('Restore the public metadata endpoint'))
+    await shoot('unavailable')
+    await page.keyboard.press('Escape')
+    state.app.authMethod = 'bearer'
+    await page.reload()
+    await open()
+    await page.getByTestId('app-curation-evidence-help').filter({ hasText: 'without account access' }).waitFor()
+    assert.equal(await page.getByLabel('Description', { exact: true }).inputValue(),
+      'Instructions awaiting correction.', 'unavailable checks retain saved content')
+    await shoot('authenticated')
     await page.getByLabel('Description', { exact: true }).fill('Unsaved instructions retained after a conflict.')
     state.failNext = 409
     await page.getByTestId('app-curation-save').click()
@@ -96,7 +136,8 @@ try {
     const copy = JSON.parse(await readFile(resolve(`src/i18n/locales/${locale}/apps.json`), 'utf8')).curation
     const context = await browser.newContext({ hasTouch: true, viewport: { height: 900, width: 390 } })
     await context.addInitScript((language) => localStorage.setItem('nessie.language', language), locale)
-    await installTransport(context)
+    const state = await installTransport(context)
+    state.app.authMethod = 'bearer'
     const page = await context.newPage()
     await page.goto(`${ADMIN_URL}/admin/apps/public-guide`)
     await page.getByText('Public guide', { exact: true }).first().waitFor()
@@ -104,6 +145,7 @@ try {
     const dialog = page.getByRole('dialog')
     await dialog.getByLabel(copy.classificationLabel, { exact: true }).waitFor()
     await dialog.getByLabel(copy.classificationLabel, { exact: true }).selectOption('checked')
+    await dialog.getByTestId('app-curation-evidence-help').waitFor()
     await dialog.getByText(copy.moreDetails, { exact: true }).click()
     const footer = await dialog.getByTestId('app-curation-save').boundingBox()
     assert.ok(footer && footer.y >= 0 && footer.y + footer.height <= 900, `${locale} footer stays reachable`)

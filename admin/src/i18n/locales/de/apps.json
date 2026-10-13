@@ -543,6 +543,8 @@
       "nessie_approved": "Nessie empfiehlt diese Katalogversion.",
       "checked": "Diese Katalogversion hat eine vollständige Inhaltsprüfung auf Prompt Injection bestanden.",
       "public_unverified": "Für diese Katalogversion liegt keine aktuelle erfolgreiche Inhaltsprüfung vor."
-    }
+    },
+    "incompleteHelp": "Dieser Editor benötigt vollständige öffentliche Werkzeug- und Ressourcenmetadaten ohne Kontozugriff oder ungelöste Prompt-Vorlagen. Bitten Sie den Anbieter um einen unterstützten öffentlichen Endpunkt in den Transporteinstellungen und prüfen Sie erneut. Gespeicherte Änderungen bleiben verfügbar; bei unverändertem Text kann die Einstufung geändert werden.",
+    "unavailableHelp": "Die Prüfung konnte nicht ausgeführt werden. Stellen Sie den öffentlichen Metadatenendpunkt oder den Prüfdienst wieder her und speichern und prüfen Sie erneut. Gespeicherte Änderungen bleiben verfügbar."
   }
 }
