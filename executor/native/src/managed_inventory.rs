@@ -9,7 +9,6 @@ use std::fs::{self, File, OpenOptions};
 use std::io::{Read, Write};
 use std::os::fd::{AsRawFd, FromRawFd};
 use std::os::unix::fs::{MetadataExt, OpenOptionsExt};
-use std::os::unix::net::UnixStream;
 use std::path::Path;
 use std::time::Duration;
 
@@ -114,11 +113,11 @@ fn processes() -> Result<Vec<Process>, NativeError> {
 }
 
 fn probe(root: &Path, native_pid: i32, birth: &str, nonce: &str) -> Result<Record, NativeError> {
-    let socket = root.join("managed-runtimes").join(format!(
+    let socket_name = format!(
         "{}_{native_pid}-{birth}.sock",
         &managed_runtime_context::boot_id()?[..8]
-    ));
-    let mut stream = UnixStream::connect(socket).map_err(|_| refused())?;
+    );
+    let mut stream = crate::managed_socket::connect(&root.join("managed-runtimes"), &socket_name)?;
     stream
         .set_read_timeout(Some(Duration::from_millis(500)))
         .map_err(|_| refused())?;

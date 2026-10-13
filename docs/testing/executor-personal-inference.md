@@ -351,3 +351,12 @@ gate found a real no-spawn cleanup bug: the MCP SDK returns `null` for an absent
 POSIX child, while cleanup recognized only `undefined`. Cleanup now accepts both
 only with ENOENT and no process identity on POSIX. Windows retains the admission
 because an exited command shell is not positive evidence that nothing ran.
+
+The first installed Linux fixture refused before Node launch. Its canonical home
+produces a 108-byte supervisor socket path with a six-digit PID and nine-digit
+start tick, exceeding Linux's 107-byte pathname limit. Native socket fixtures now
+bind/connect through a retained verified
+directory descriptor and check the actual socket inode in a directory whose full
+path exceeds that limit, with byte exchange and mutable/symlink/traversal refusal.
+These source fixtures require Linux execution; a rebuilt installed candidate
+must still prove native launch and the provider journey independently.

@@ -8,7 +8,7 @@ use std::io::{Read, Write};
 use std::os::fd::AsRawFd;
 use std::os::unix::ffi::OsStrExt;
 use std::os::unix::fs::{OpenOptionsExt, PermissionsExt};
-use std::os::unix::net::{UnixListener, UnixStream};
+use std::os::unix::net::UnixStream;
 use std::path::Path;
 use std::sync::atomic::{AtomicI32, Ordering};
 use std::time::Duration;
@@ -186,9 +186,10 @@ pub fn run(arguments: &[String]) -> Result<i32, NativeError> {
     let directory = barrier.root.join("managed-runtimes");
     let boot = managed_runtime_context::boot_id()?;
     let stem = format!("{}_{supervisor}-{started}", &boot[..8]);
-    let socket = directory.join(format!("{stem}.sock"));
+    let socket_name = format!("{stem}.sock");
+    let socket = directory.join(&socket_name);
     let journal = directory.join(format!("{stem}.json"));
-    let listener = UnixListener::bind(&socket).map_err(|_| refused())?;
+    let listener = crate::managed_socket::bind(&directory, &socket_name)?;
     listener.set_nonblocking(true).map_err(|_| refused())?;
     let (pid, gate) = gated_child(&release, &managed_runtime_context::home()?, arguments)?;
     let creation = (|| {
