@@ -5,6 +5,7 @@ export const useCommsChatScroll = (identity: string, contentVersion: unknown) =>
   const scroller = useRef<HTMLDivElement | null>(null)
   const content = useRef<HTMLDivElement | null>(null)
   const previousHeight = useRef<number | null>(null)
+  const prependPending = useRef(false)
   const rendered = useRef<string | null>(null)
   const nearBottom = useRef(true)
   useLayoutEffect(() => {
@@ -17,7 +18,7 @@ export const useCommsChatScroll = (identity: string, contentVersion: unknown) =>
       element.scrollTop = element.scrollHeight
     } else if (previousHeight.current !== null) {
       element.scrollTop += element.scrollHeight - previousHeight.current
-      previousHeight.current = null
+      previousHeight.current = prependPending.current ? element.scrollHeight : null
     } else if (nearBottom.current) element.scrollTop = element.scrollHeight
   }, [identity, contentVersion])
   useLayoutEffect(() => {
@@ -30,7 +31,7 @@ export const useCommsChatScroll = (identity: string, contentVersion: unknown) =>
     if (content.current) observer.observe(content.current)
     return () => observer.disconnect()
   }, [identity, contentVersion])
-  return { scroller, content, previousHeight, onScroll: () => {
+  return { scroller, content, previousHeight, prependPending, onScroll: () => {
     const element = scroller.current
     if (element) nearBottom.current = element.scrollHeight - element.scrollTop - element.clientHeight < 72
   } }

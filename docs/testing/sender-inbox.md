@@ -17,9 +17,13 @@ The bottom **Ask agent** composer posts a normal durable human instruction. With
 no selection it snapshots all available incoming emails; checkboxes select exact
 emails in click order. The server validates the person's and agent's current
 mailbox access and persists source conversation, stream and message IDs. It uses
-the sender's oldest conversation as a stable activity thread. Requests accept up
+the chosen mailbox's oldest sender conversation as a stable activity thread. Requests accept up
 to 200 emails; larger histories require an explicit selection. Retries retain the
 same immutable references and request key. No SMTP action occurs when posting.
+
+Words, ordered selection and retry identity persist together across reloads. The
+reader pages and streams all original source activity threads and shares the
+existing attachment viewer and source-specific retry permissions.
 
 The agent reads those references with `clients_read(messageId)`. Explicit email
 reads emit a version 2 reply receipt, allowing a reviewed reply to an older email.

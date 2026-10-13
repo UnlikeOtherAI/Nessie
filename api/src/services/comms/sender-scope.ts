@@ -17,9 +17,5 @@ export const loadCommsSenderScope = async (
   if (!identity || endpointId && !scope.endpoints.some((endpoint) => endpoint.id === endpointId)) return null
   const where = { AND: [commsConversationWhere(scope, { ...(endpointId ? { endpointId } : {}) }),
     { streams: { some: { stream: { identityId } }, every: { stream: { identityId } } } }] }
-  const oldest = await prisma.commsConversation.findFirst({ where,
-    orderBy: [{ createdAt: 'asc' }, { id: 'asc' }], select: { id: true } })
-  if (!oldest) return null
-  const owner = oldest.id === anchorId ? anchor : await loadCommsConversationAccess(prisma, actor, oldest.id)
-  return owner ? { anchor: owner, identity, where } : null
+  return { anchor, identity, where }
 }

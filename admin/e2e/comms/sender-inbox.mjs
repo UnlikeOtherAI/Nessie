@@ -41,8 +41,8 @@ const senderFixture = async () => {
       identityId: ids.identity, emailCount: messages.length, sources: [source],
       messages: url.searchParams.has('before') ? messages.slice(0, 2) : liveMessages,
       ...(url.searchParams.has('before') ? {} : { nextCursor: 'earlier-emails' }),
-      agent: { id: '77777777-7777-4777-8777-777777777777', name: 'Support' },
-      activity: activity ? { threadId, channelId: fixture.shell.ids.channel } : null,
+      replyTargets: [{ endpointId: ids.endpoint, agent: { id: '77777777-7777-4777-8777-777777777777', name: 'Support' } }],
+      activities: activity ? [{ threadId, channelId: fixture.shell.ids.channel }] : [],
     })
     if (url.pathname.endsWith('/sender/request') && request.method() === 'POST') {
       requests.push(JSON.parse(request.postData()))
@@ -100,6 +100,10 @@ try {
     await checks.nth(1).check()
     await checks.nth(0).check()
     await page.getByRole('textbox', { name: 'Instructions for the agent' }).fill('Reply to the second email first, then the first, pls.')
+    await page.waitForTimeout(400)
+    await page.reload({ waitUntil: 'domcontentloaded' })
+    await page.getByTestId('sender-history').waitFor()
+    assert.match(await page.locator('.comms-compose-head').textContent(), /2 selected emails/)
     await page.getByRole('button', { name: 'Prepare reply', exact: true }).click()
     await page.waitForFunction(() => document.querySelector('textarea')?.value === '')
     assert.deepEqual(fixture.requests[1].selection, { kind: 'selected',

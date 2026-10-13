@@ -8,8 +8,8 @@ export const CommsSenderDetailSchema = z.object({
   sources: z.array(CommsConversationDetailSchema.shape.conversation),
   messages: z.array(CommsSenderMessageSchema),
   nextCursor: z.string().optional(),
-  agent: z.object({ id: z.string().uuid(), name: z.string() }).nullable(),
-  activity: z.object({ threadId: z.string().uuid(), channelId: z.string().uuid() }).nullable(),
+  replyTargets: z.array(z.object({ endpointId: z.string().uuid(), agent: z.object({ id: z.string().uuid(), name: z.string() }) })),
+  activities: z.array(z.object({ threadId: z.string().uuid(), channelId: z.string().uuid() })),
 })
 export type CommsSenderDetail = z.infer<typeof CommsSenderDetailSchema>
 export type CommsSenderMessage = z.infer<typeof CommsSenderMessageSchema>
@@ -22,11 +22,12 @@ export const CommsSenderRequestSchema = z.object({
       .refine((ids) => new Set(ids).size === ids.length) }).strict(),
   ]),
   endpointId: z.string().uuid().optional(),
+  agentEndpointId: z.string().uuid().optional(),
 }).strict()
 export const ClientsEmailReferenceSchema = z.object({
   conversationId: z.string().uuid(), streamId: z.string().uuid(), messageId: z.string().uuid(),
 })
 export const ClientsEmailRequestSchema = z.object({
-  identityId: z.string().uuid(), references: z.array(ClientsEmailReferenceSchema).min(1).max(200),
+  identityId: z.string().uuid(), agentEndpointId: z.string().uuid(), references: z.array(ClientsEmailReferenceSchema).min(1).max(200),
 })
 export type ClientsEmailRequest = z.infer<typeof ClientsEmailRequestSchema>

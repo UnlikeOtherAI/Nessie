@@ -24,7 +24,7 @@ export const useRequestCommsSender = (anchorId: string, identityId: string) => {
   const api = useApiClient()
   const client = useQueryClient()
   return useMutation({
-    mutationFn: (input: { content: string; clientMessageId: string; endpointId?: string;
+    mutationFn: (input: { content: string; clientMessageId: string; endpointId?: string; agentEndpointId?: string;
       selection: { kind: 'all' } | { kind: 'selected'; messageIds: string[] } }) => api.post<{ threadId: string; messageId: string }>(
       `/api/comms/conversations/${encodeURIComponent(anchorId)}/sender/request?${new URLSearchParams({ identityId })}`, input,
     ),
