@@ -51,7 +51,12 @@ try {
       })
       try {
         await page.goto(`${adminUrl}/channels`)
-        await page.waitForFunction(() => typeof window.__nessieSelectTab === 'function')
+        await page.waitForFunction(() => typeof window.__nessieSelectTab === 'function').catch(async error => {
+          await page.screenshot({ path: join(output, `${engine.name()}-startup-failed.png`) })
+          console.error({ engine: engine.name(), errors, unhandled: clients.shell.unhandled,
+            text: await page.locator('body').innerText(), url: page.url() })
+          throw error
+        })
         await page.evaluate(() => window.__nessieNavigate('/channels/11111111-1111-4111-8111-111111111111'))
         await page.waitForURL('**/channels/11111111-1111-4111-8111-111111111111')
         await settle()
