@@ -132,6 +132,7 @@ export const createMailFixtures = ({ superAdmin = false } = {}) => {
         href: '/mail/mailbox/mailbox-1/compose',
         key: 'edit', label: 'Edit', style: 'secondary', submits: false,
       },
+      { key: 'cancel', label: 'Cancel', style: 'secondary', submits: false },
     ],
     agentId: 'cccccccc-cccc-4ccc-8ccc-cccccccccccc',
     agentName: 'Mail assistant',
@@ -146,10 +147,10 @@ export const createMailFixtures = ({ superAdmin = false } = {}) => {
     expiresAt: null,
     messageId: doorwayMessage.id,
     resolution: null,
-    service: null,
+    service: { key: 'mail', label: 'Email', domain: 'nessie.local' },
     status: 'open',
     threadId: ids.thread,
-    title: 'Draft email ready',
+    title: 'Compose email',
     waitingFor: [],
   }
 
@@ -258,6 +259,7 @@ export const createMailFixtures = ({ superAdmin = false } = {}) => {
     if (pathname.startsWith('/api/mail/accounts/') && pathname.endsWith('/read') && method === 'POST') {
       const body = request.postDataJSON()
       if (!Array.isArray(body?.messageIds) || !body.messageIds.length) throw new Error('Human open must name displayed mail')
+      for (const row of threads.items) if (row.id === pathname.split('/').at(-2)) row.unread = false
       return json({ markedRead: true })
     }
     if (pathname.endsWith('/threads/thread-1') && pathname.startsWith('/api/mail/accounts/')) return json(conversation)
@@ -269,7 +271,7 @@ export const createMailFixtures = ({ superAdmin = false } = {}) => {
       ...mailboxComposeCard,
       action: mailboxComposeCardResolution ? 'none' : 'respond',
       resolution: mailboxComposeCardResolution,
-      status: mailboxComposeCardResolution ? 'resolved' : 'open',
+      status: mailboxComposeCardResolution?.actionKey === 'cancel' ? 'cancelled' : mailboxComposeCardResolution ? 'resolved' : 'open',
     })
     if (pathname === `/api/agent-cards/${mailboxComposeCardId}/respond` && method === 'POST') {
       const body = JSON.parse(request.postData() ?? '{}')
@@ -281,6 +283,7 @@ export const createMailFixtures = ({ superAdmin = false } = {}) => {
         byUserId: ids.user,
         values: body.values ?? {},
       }
+      if (body.actionKey === 'cancel') return json({ cardId: mailboxComposeCardId, status: 'dismissed' })
       return json({ cardId: mailboxComposeCardId, responseMessageId: 'dddddddd-dddd-4ddd-8ddd-dddddddddddd', status: 'resolved' })
     }
     if (pathname === `/api/gmail/drafts/${gmailDraftId}` && method === 'GET') return json({

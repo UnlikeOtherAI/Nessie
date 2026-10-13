@@ -128,15 +128,23 @@ export const createMicrosoftConnector = (
     connection: ConnectorConnectionContext,
   ): Promise<Resource[]> => {
     const folders: MicrosoftMailFolder[] = []
-    let pageUrl: string | undefined
-    for (let pageCount = 0; pageCount < 20; pageCount += 1) {
-      const page = await client.listMailFolders(connection.credential.accessToken, pageUrl)
-      folders.push(...(page.value ?? []))
-      pageUrl = page['@odata.nextLink']
-      if (!pageUrl) break
-    }
-    if (pageUrl) {
-      throw new Error('[comms-microsoft] Graph returned too many mail-folder pages')
+    const parents: Array<string | undefined> = [undefined]
+    const seen = new Set<string>()
+    for (let parentIndex = 0; parentIndex < parents.length; parentIndex += 1) {
+      if (parents.length > 2000) throw new Error('[comms-microsoft] Too many mail folders')
+      let pageUrl: string | undefined
+      for (let pageCount = 0; pageCount < 20; pageCount += 1) {
+        const page = await client.listMailFolders(connection.credential.accessToken, pageUrl, parents[parentIndex])
+        for (const folder of page.value ?? []) {
+          if (!folder.id || seen.has(folder.id)) continue
+          seen.add(folder.id)
+          folders.push(folder)
+          if ((folder.childFolderCount ?? 0) > 0) parents.push(folder.id)
+        }
+        pageUrl = page['@odata.nextLink']
+        if (!pageUrl) break
+      }
+      if (pageUrl) throw new Error('[comms-microsoft] Graph returned too many mail-folder pages')
     }
     return folders.flatMap((folder) => {
       if (typeof folder.id !== 'string' || folder.id.length === 0) return []

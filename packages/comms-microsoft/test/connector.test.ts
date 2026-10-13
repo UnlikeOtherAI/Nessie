@@ -441,3 +441,18 @@ test('Graph cursor recovery uses the successful-sync window and includes mail fr
   assert.deepEqual(recovered.events.map((event) => event.messageId), ['missed-during-expiry'])
   assert.equal(decodeMicrosoftDeltaCursor(recovered.checkpoint.cursor)?.arrivalSince, cutoff)
 })
+
+test('folder discovery follows real nested provider folders and keeps paging bound to Graph', async () => {
+  const calls: string[] = []
+  const connector = createMicrosoftConnector(deps(makeFetch((url) => {
+    calls.push(url)
+    if (url.includes('/mailFolders/parent/childFolders')) return { status: 200, body: { value: [
+      { id: 'child', displayName: 'Customer archive', childFolderCount: 0 },
+    ] } }
+    return { status: 200, body: { value: [{ id: 'parent', displayName: 'Customers', childFolderCount: 1 }] } }
+  })))
+  const resources = await connector.discoverResources(connection())
+  assert.deepEqual(resources.map((row) => row.externalId), ['parent', 'child'])
+  assert.equal(calls.length, 2)
+  assert.ok(calls.every((url) => url.startsWith('https://graph.microsoft.com/')))
+})

@@ -2,6 +2,7 @@ import type { Prisma, PrismaClient } from '@prisma/client'
 import {
   createAgentTrigger, ensurePersonalAssistantHomeInTransaction, resolveAgentConversation,
 } from '@nessie/team-admin'
+import { isJsonRecord } from '@nessie/runtime'
 import type { ScheduledTriggerLaunchOrigin } from '@nessie/schemas'
 
 /** Create only the canonical author-owned wake; no mailbox/tool grant is changed. */
@@ -13,8 +14,15 @@ export const ensureMailRoutingTrigger = async (
   const origin = input.launchOrigin
   if (input.existingId) {
     const existing = await tx.agentTrigger.findFirst({ where: { id: input.existingId, agentId: input.agentId,
-      config: { path: ['mailboxRouting', 'accountId'], equals: input.accountId } }, select: { id: true } })
-    if (existing) { await tx.agentTrigger.update({ where: { id: existing.id }, data: { enabled: true, status: 'active' } }); return existing.id }
+      AND: [{ config: { path: ['mailboxRouting', 'accountId'], equals: input.accountId } },
+        { config: { path: ['createdByUserId'], equals: origin.userId } },
+        { config: { path: ['mailboxRouting', 'teamId'], equals: origin.teamId } }] }, select: { id: true, config: true } })
+    if (existing) {
+      await tx.agentTrigger.update({ where: { id: existing.id }, data: { enabled: true, status: 'active',
+        config: { ...(isJsonRecord(existing.config) ? existing.config : {}),
+          launchOrigin: origin as unknown as Prisma.InputJsonValue } } })
+      return existing.id
+    }
   }
   const agent = await tx.agent.findUniqueOrThrow({ where: { id: input.agentId }, select: { agentKind: true } })
   const target = agent.agentKind === 'personal_assistant'

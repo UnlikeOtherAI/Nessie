@@ -232,6 +232,6 @@ export type ConnectedMailGmailDraftSendInput = z.infer<typeof ConnectedMailGmail
 
 /** An explicit human-open write, separate from provider PEEK reads. */
 export const ConnectedMailMarkReadInputSchema = z.object({
-  messageIds: z.array(z.string().min(1).max(500)).min(1).max(50)
+  messageIds: z.array(z.string().min(1).max(500)).min(1).max(200)
     .refine((ids) => new Set(ids).size === ids.length, 'Messages must be unique'),
 }).strict()
