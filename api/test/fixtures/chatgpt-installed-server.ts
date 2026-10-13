@@ -60,61 +60,75 @@ export const openInstalledChatgptServer = async () => {
     throw error
   }
   const prisma = context.prisma
-  if (await prisma.organization.count() !== 0) throw new Error('Installed fixture database is not exclusive and empty')
-  context.config.storage.localPath = join(homedir(), '.nessie', 'testing', 'chatgpt-installed', fixtureId)
-  const organization = await prisma.organization.create({ data: { name: `Installed ChatGPT ${fixtureId}` } })
-  const project = await prisma.project.create({ data: { organizationId: organization.id, name: 'Private journey' } })
-  const team = await prisma.team.create({ data: { projectId: project.id, name: 'Installed fixture owner' } })
-  // This is an unbound local installation, not an SSO identity/profile mirror.
-  const owner = await prisma.user.create({ data: { email: `installed-${fixtureId}@fixture.invalid`,
-    displayName: 'Installed fixture local owner' } })
-  await prisma.organizationMember.create({ data: { organizationId: organization.id, userId: owner.id, role: 'owner' } })
-  await prisma.teamMember.create({ data: { teamId: team.id, userId: owner.id, role: 'admin' } })
-  await prisma.scopedSetting.create({ data: { organizationId: organization.id, scope: 'organization',
-    key: LOCAL_INFERENCE_ENABLED_SETTING_KEY, value: true, updatedByUserId: owner.id } })
-  const session = await context.buildSessionForUser({ userId: owner.id, organizationId: organization.id,
-    projectId: project.id, teamId: team.id, providerId: 'local', providerType: 'local-bootstrap', roles: ['owner'] })
-  await issueRefreshToken(prisma, { userId: owner.id, organizationId: organization.id, sessionId: session.sessionId,
-    providerId: 'local', providerType: 'local-bootstrap', ttlSeconds: 3600 })
-  const built = await buildApp({ serverContext: context })
-  const registeredThreads = new Set<string>()
-  const register = built.realtimeHub.addSseConnection.bind(built.realtimeHub)
-  built.realtimeHub.addSseConnection = async (...args: Parameters<typeof register>) => {
-    const connection = await register(...args)
-    if (args[0].kind === 'thread') registeredThreads.add(args[0].threadId)
-    return connection
+  let built: Awaited<ReturnType<typeof buildApp>> | undefined
+  const close = async () => {
+    try { await built?.app.close() } finally {
+      try {
+        const results = await Promise.allSettled([prisma.$disconnect(),
+          new Promise<void>((resolve, reject) => spy.close(error => error ? reject(error) : resolve()))])
+        const failures = results.flatMap(result => result.status === 'rejected' ? [result.reason as unknown] : [])
+        if (failures.length) throw new AggregateError(failures, 'Installed fixture cleanup failed')
+      } finally { globalThis.fetch = originalFetch }
+    }
+    // Preserve DB/source/accounting evidence; no live rows are canceled, patched or deleted.
   }
-  const { startWorker } = await import('@nessie/worker')
-  const worker = await startWorker({ localInferenceFrames: built.localInferenceFrames })
-  built.app.addHook('onClose', async () => { await worker.stop() })
-  await built.app.listen({ host: '127.0.0.1', port: 5864 })
-  const health = await originalFetch(`${INSTALLED_API_ORIGIN}/health`)
-  if (!health.ok) throw new Error('Installed fixture API failed health verification')
-  const ownerRequest = async (input: { method: 'GET' | 'POST'; url: string; payload?: Record<string, unknown> }) => {
-    const response = await built.app.inject({ ...input, headers: { authorization: `Bearer ${session.token}`,
-      origin: INSTALLED_API_ORIGIN } })
-    if (response.statusCode >= 400) throw new Error(`Owner API refused ${response.statusCode}`)
-    return response.json().data as unknown
-  }
-  const ownerStream = async (threadId: string, signal: AbortSignal) => {
-    const response = await originalFetch(`${INSTALLED_API_ORIGIN}/api/threads/${threadId}/stream`,
-      { headers: { authorization: `Bearer ${session.token}`, origin: INSTALLED_API_ORIGIN }, signal })
-    if (!response.ok || !response.body) throw new Error('Owner SSE admission refused')
-    await waitForInstalledFixture(async () => registeredThreads.has(threadId) ? true : null)
-    return response.body
-  }
-  return { fixtureId, prisma, ownerRequest, ownerStream,
-    publicScope: { apiOrigin: INSTALLED_API_ORIGIN, organizationId: organization.id, teamId: team.id,
-      ownerUserId: owner.id },
-    assertNoDeploymentCalls: () => { if (deploymentCalls !== 0) throw new Error('Deployment provider was reached') },
-    deploymentCalls: () => deploymentCalls,
-    close: async () => {
-      await built.app.close()
-      await new Promise<void>((resolve, reject) => spy.close(error => error ? reject(error) : resolve()))
-      await prisma.$disconnect()
-      globalThis.fetch = originalFetch
-      // Preserve DB/source/accounting evidence; no live rows are canceled, patched or deleted.
-    },
+  try {
+    if (await prisma.organization.count() !== 0) throw new Error('Installed fixture database is not exclusive and empty')
+    context.config.storage.localPath = join(homedir(), '.nessie', 'testing', 'chatgpt-installed', fixtureId)
+    const organization = await prisma.organization.create({ data: { name: `Installed ChatGPT ${fixtureId}` } })
+    const project = await prisma.project.create({ data: { organizationId: organization.id, name: 'Private journey' } })
+    const team = await prisma.team.create({ data: { projectId: project.id, name: 'Installed fixture owner' } })
+    // This is an unbound local installation, not an SSO identity/profile mirror.
+    const owner = await prisma.user.create({ data: { email: `installed-${fixtureId}@fixture.invalid`,
+      displayName: 'Installed fixture local owner' } })
+    await prisma.organizationMember.create({ data: { organizationId: organization.id, userId: owner.id, role: 'owner' } })
+    await prisma.teamMember.create({ data: { teamId: team.id, userId: owner.id, role: 'admin' } })
+    await prisma.scopedSetting.create({ data: { organizationId: organization.id, scope: 'organization',
+      key: LOCAL_INFERENCE_ENABLED_SETTING_KEY, value: true, updatedByUserId: owner.id } })
+    const session = await context.buildSessionForUser({ userId: owner.id, organizationId: organization.id,
+      projectId: project.id, teamId: team.id, providerId: 'local', providerType: 'local-bootstrap', roles: ['owner'] })
+    await issueRefreshToken(prisma, { userId: owner.id, organizationId: organization.id, sessionId: session.sessionId,
+      providerId: 'local', providerType: 'local-bootstrap', ttlSeconds: 3600 })
+    built = await buildApp({ serverContext: context })
+    const running = built
+    const registeredThreads = new Set<string>()
+    const register = running.realtimeHub.addSseConnection.bind(running.realtimeHub)
+    running.realtimeHub.addSseConnection = async (...args: Parameters<typeof register>) => {
+      const connection = await register(...args)
+      if (args[0].kind === 'thread') registeredThreads.add(args[0].threadId)
+      return connection
+    }
+    const { startWorker } = await import('@nessie/worker')
+    const worker = await startWorker({ localInferenceFrames: running.localInferenceFrames })
+    running.app.addHook('onClose', async () => { await worker.stop() })
+    await running.app.listen({ host: '127.0.0.1', port: 5864 })
+    const health = await originalFetch(`${INSTALLED_API_ORIGIN}/api/health`)
+    if (!health.ok) throw new Error('Installed fixture API failed health verification')
+    const ownerRequest = async (input: { method: 'GET' | 'POST'; url: string; payload?: Record<string, unknown> }) => {
+      const response = await running.app.inject({ ...input, headers: { authorization: `Bearer ${session.token}`,
+        origin: INSTALLED_API_ORIGIN } })
+      if (response.statusCode >= 400) throw new Error(`Owner API refused ${response.statusCode}`)
+      return response.json().data as unknown
+    }
+    const ownerStream = async (threadId: string, signal: AbortSignal) => {
+      const response = await originalFetch(`${INSTALLED_API_ORIGIN}/api/threads/${threadId}/stream`,
+        { headers: { authorization: `Bearer ${session.token}`, origin: INSTALLED_API_ORIGIN }, signal })
+      if (!response.ok || !response.body) throw new Error('Owner SSE admission refused')
+      await waitForInstalledFixture(async () => registeredThreads.has(threadId) ? true : null)
+      return response.body
+    }
+    return { fixtureId, prisma, ownerRequest, ownerStream,
+      publicScope: { apiOrigin: INSTALLED_API_ORIGIN, organizationId: organization.id, teamId: team.id,
+        ownerUserId: owner.id },
+      assertNoDeploymentCalls: () => { if (deploymentCalls !== 0) throw new Error('Deployment provider was reached') },
+      deploymentCalls: () => deploymentCalls,
+      close,
+    }
+  } catch (error) {
+    try { await close() } catch (cleanupError) {
+      throw new AggregateError([error, cleanupError], 'Installed fixture initialization and cleanup failed')
+    }
+    throw error
   }
 }
 export type InstalledChatgptServer = Awaited<ReturnType<typeof openInstalledChatgptServer>>

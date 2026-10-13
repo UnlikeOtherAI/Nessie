@@ -83,3 +83,8 @@ Fixture backend configuration uses the real comma-separated environment contract
 an empty value disables additional deployment backends. An invalid configuration
 closes the rejecting wire spy and restores fetch before reporting sanitized stack
 locations; initialization failure must not leave that test listener running.
+
+The startup probe uses the API's public `/api/health` route. Every later startup
+failure closes the API, embedded worker, database client and rejecting wire spy,
+and restores fetch. Failed fixture databases remain intact as evidence; a new
+journey uses another exclusive empty database rather than resetting those rows.
