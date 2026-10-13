@@ -2,11 +2,13 @@ import type { FastifyInstance } from 'fastify'
 import {
   CommsMarkSeenInputSchema, CommsMarkSeenResponseSchema, CommsReplyInputSchema, CommsTypingInputSchema,
   SmsConversationStartInputSchema, SmsConversationStartResultSchema,
+  CommsEmailDraftInputSchema,
 } from '@nessie/schemas'
 import { z } from 'zod'
 
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { ClientsDraftPreviewError, readClientsDraftPreview } from '../services/comms/draft-preview.js'
+import { prepareCommsEmailDraft } from '../services/comms/email-draft.js'
 import { loadCommsConversationAccess } from '../services/comms/access.js'
 import { authorizeReplier, CommsReplyFailure, sendHumanCommsReply } from '../services/comms/reply.js'
 import { sendCommsTypingSignal } from '../services/comms/typing.js'
@@ -26,6 +28,23 @@ export const registerCustomerCommsReplyRoutes = (
 ): void => {
   const metaReplies = meta
     ? { client: meta.client, humanAgentTag: meta.config.humanAgentTag } : null
+  app.post('/api/comms/conversations/:id/email-draft', async (request, reply) => {
+    reply.header('Cache-Control', 'private, no-store')
+    const actor = deps.requireActorContext(request, reply)
+    if (!actor || !deps.requireUserActor(actor, reply)) return reply
+    if (!requireMailMutationRequest(request, reply, deps)) return reply
+    const params = parseInput(IdParamsSchema, request.params, reply, 'params')
+    const input = parseInput(CommsEmailDraftInputSchema, request.body, reply)
+    if (!params || !input) return reply
+    try {
+      return createApiResponse(await prepareCommsEmailDraft({
+        prisma: deps.prisma, modelClient: deps.sharedModelClient,
+      }, actor, params.id, input))
+    } catch (error) {
+      if (error instanceof CommsReplyFailure) return sendApiError(reply, error.status, error.code, error.message)
+      throw error
+    }
+  })
   app.get('/api/comms/approvals/:approvalId/draft', async (request, reply) => {
     reply.header('Cache-Control', 'private, no-store')
     const actor = deps.requireActorContext(request, reply)

@@ -8111,6 +8111,33 @@ button.email-attachment-name { min-height: 44px; color: var(--lnk); text-decorat
   opacity: 0.5;
 }
 
+/* Two email actions stay below the editor, including on phones and with longer translations. */
+.comms-compose-email .admin-compose-send-slot {
+  position: static;
+  height: auto;
+  min-height: var(--compose-line);
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  border-top: 1px solid var(--border-strong);
+  padding: 6px 12px;
+}
+
+.admin-compose.comms-compose-email .comms-compose-editor {
+  padding-right: 16px;
+}
+
+.comms-compose-email .admin-compose-bar {
+  border-top-width: 0;
+  padding-right: 12px;
+}
+
+@media (any-pointer: coarse) {
+  .comms-compose-email .comms-compose-ai-email,
+  .comms-compose-email .admin-compose-send.comms-compose-send {
+    min-height: 44px;
+  }
+}
+
 /* Touch keeps the taller send target the shared composer gives it. */
 @media (any-pointer: coarse) {
   .admin-compose-send.comms-compose-send {

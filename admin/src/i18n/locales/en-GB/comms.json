@@ -443,7 +443,11 @@
     "windowClosed": "Meta only allows a reply within 24 hours of the customer's last message. You can answer when {{customer}} writes again.",
     "windowClosedExtended": "Meta only allows a reply within 7 days of the customer's last message. You can answer when {{customer}} writes again.",
     "counter": "{{used}} / {{max}}",
-    "attachFiles": "Attach files"
+    "attachFiles": "Attach files",
+    "sendAsIs": "Send as it is",
+    "aiEmail": "AI Email",
+    "aiEmailPreparing": "Preparing…",
+    "aiEmailError": "Could not prepare an email reply. Try again."
   },
   "connect": {
     "title": "Connect Facebook & Instagram",

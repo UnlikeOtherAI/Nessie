@@ -1,5 +1,6 @@
 import type { CommsReplyInput } from '../../../facades/comms/hooks'
 import type { StagedAttachment } from '../channels/useComposerAttachments'
+import type { CommsEmailDraft } from '@nessie/schemas'
 
 export type ReplyDelivery = 'pending' | 'dispatching' | 'sent' | 'delivery_unknown' | 'failed'
 export type ReplyDraft = {
@@ -8,6 +9,7 @@ export type ReplyDraft = {
   submitted: (CommsReplyInput & { deliveryState: ReplyDelivery | null }) | null
   /** Finished uploads staged for the reply; absent on a draft saved before files could be sent. */
   attachments?: StagedAttachment[]
+  aiEmail?: CommsEmailDraft
 }
 
 export const emptyReplyDraft = (): ReplyDraft => ({
