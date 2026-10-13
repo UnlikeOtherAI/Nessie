@@ -131,3 +131,11 @@ revocation preserves accepted unknown liability and never estimates tokens. The
 older coordinator-disposal and interruption primitives retain explicit fixture
 source authorization to isolate their lifetime races; they do not substitute for
 this independent admission suite. Central execution of the new suite is pending.
+
+
+On Windows, a concurrent native observer can encounter EPERM/EACCES/EBUSY while
+NTFS completes another claimant's deletion. Admission translates that observation
+to typed busy and preserves the claim; it never treats denied access as absence.
+The concurrent stale-recovery fixture using an explicit native helper exercises
+this delete/inspection race. The next acquire can independently re-inspect after
+the kernel has finished, without a timed lease steal or manual lock deletion.

@@ -112,6 +112,12 @@ const acquireStateLock = async (
       return { claim, ino: after.ino, dev: after.dev, digest }
     } catch (error) {
       if (missing(error)) return null
+      if (['EPERM', 'EACCES', 'EBUSY'].includes((error as NodeJS.ErrnoException).code ?? '')) {
+        // NTFS may deny reopening an observed name while another claimant's
+        // deletion is pending. This is unknown/busy, never positive absence
+        // and never permission to reclaim an unreadable live generation.
+        return fail('personal_inference_admission_busy')
+      }
       throw error
     }
   }
