@@ -23,8 +23,16 @@ export const revalidateEmailRunAdmission = async (
       teamId: payload.actorContext.tenant.teamId ?? '', enabled: true, canSend: true,
       status: 'active', retiredAt: null, deletedAt: null },
     processing: { admissionState: 'admitted' },
-  }, select: { mailboxId: true } })
-  if (!source) return 'cancelled'
+  }, select: { mailboxId: true,
+    processing: { select: { admissionDecision: true, authorizationOrigin: true } },
+    mailbox: { select: { inferenceOrigin: true, agent: { select: { systemPrompt: true } } } },
+  } })
+  const decision = source?.processing?.admissionDecision
+  if (!source || !decision || typeof decision !== 'object' || Array.isArray(decision)
+    || decision.instruction !== (source.mailbox.agent.systemPrompt ?? '')
+    || JSON.stringify(source.processing?.authorizationOrigin) !== JSON.stringify(source.mailbox.inferenceOrigin)) {
+    return 'cancelled'
+  }
   const userId = payload.actorContext.actionContext.effectiveUserId
   if (!userId) return 'cancelled'
   return await canReadAgentMailbox(prisma, { mailboxId: source.mailboxId,
