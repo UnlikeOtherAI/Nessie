@@ -13346,6 +13346,8 @@ model EmailMessageProcessing {
   sourceHash String? @map("source_hash")
   embedding Unsupported("vector(1024)")?
   embeddingModel String? @map("embedding_model")
+  indexCursor Int @default(0) @map("index_cursor")
+  chunks EmailMessageChunk[]
   indexState String @default("pending") @map("index_state")
   indexAttempts Int @default(0) @map("index_attempts")
   admissionState String @default("pending") @map("admission_state")
@@ -13368,4 +13370,18 @@ model EmailTrustedSender {
   createdAt DateTime @default(now()) @map("created_at")
   @@id([mailboxId, address])
   @@map("email_trusted_senders")
+}
+
+/// Bounded tokenizer chunks, owned by the canonical message processing generation.
+model EmailMessageChunk {
+  messageId String @map("message_id") @db.Uuid
+  chunkIndex Int @map("chunk_index")
+  processing EmailMessageProcessing @relation(fields: [messageId], references: [messageId], onDelete: Cascade)
+  version Int
+  sourceHash String @map("source_hash")
+  content String
+  embedding Unsupported("vector(1024)")
+  embeddingModel String @map("embedding_model")
+  @@id([messageId, chunkIndex])
+  @@map("email_message_chunks")
 }
