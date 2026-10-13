@@ -2,7 +2,7 @@ import type { PrismaClient } from '@prisma/client'
 import { channelRoomTeamId } from '@nessie/db'
 import { authorizeMailEvents, commsMailSyncEnabled } from '@nessie/team-admin'
 import { z } from 'zod'
-import { isNativeMailArrivalEligible } from './comms-mail-automation.js'
+import { mailArrivalRoutingAllowsTrigger, readMailArrivalRouting } from './mail-automation-routing.js'
 import {
   extractTriggerEffectiveUserId,
   extractTriggerLaunchOrigin,
@@ -101,7 +101,8 @@ export const canReceiveEmailArrival = async (
 /** The same owner and private-home checks apply to a queued delivery retry. */
 export const resolveEmailArrivalRunOwner = async (
   prisma: PrismaClient,
-  input: { payload: Record<string, unknown>; config: unknown; targetChannelId: string | null },
+  input: { payload: Record<string, unknown>; config: unknown; targetChannelId: string | null;
+    triggerId: string; agentId: string },
 ): Promise<string | null> => {
   const origin = extractTriggerLaunchOrigin(input.config)
   if (!origin) return null
@@ -114,6 +115,9 @@ export const resolveEmailArrivalRunOwner = async (
     ownerUserId: mail.ownerUserId, organizationId: origin.organizationId,
     config: input.config, targetChannelId: input.targetChannelId, teamId: mail.teamId, workflow: false,
   }))) return null
-  if (!await isNativeMailArrivalEligible(prisma, input.payload)) return null
+  const route = await readMailArrivalRouting(prisma, { organizationId: origin.organizationId,
+    ownerUserId: mail.ownerUserId, teamId: mail.teamId, payload: input.payload })
+  if (!mailArrivalRoutingAllowsTrigger(route, { id: input.triggerId, agentId: input.agentId,
+    config: input.config })) return null
   return mail.ownerUserId
 }
