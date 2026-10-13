@@ -6,7 +6,8 @@ import {
   type AgentMailConfig,
   type AgentMailTransport,
 } from '@nessie/agent-mail'
-import { recordConnectorUsage } from '@nessie/runtime'
+import { recordConnectorUsage, type EmailAttachment, type FileService } from '@nessie/runtime'
+import { outboundFileManifest, readOutboundFiles, stageOutboundFiles } from './outbound-attachments.js'
 
 /**
  * Outbound send — crash-safe by construction.
@@ -25,6 +26,7 @@ export type OutboundDeps = {
   prisma: PrismaClient
   transport: AgentMailTransport
   config: AgentMailConfig
+  files?: FileService
 }
 
 export type QueueOutboundInput = {
@@ -44,6 +46,7 @@ export type QueueOutboundInput = {
   text: string
   runId?: string | null
   approvalId?: string | null
+  attachments?: EmailAttachment[]
 }
 
 export class SuppressedRecipientError extends Error {
@@ -112,7 +115,10 @@ export const queueOutboundEmail = async (
     select: { conversationId: true, id: true, rfcMessageId: true },
     where: { sendKey: input.sendKey },
   })
-  if (existing) return existing
+  if (existing) {
+    if (input.attachments?.length) await stageOutboundFiles(deps, existing.id, input.attachments)
+    return existing
+  }
 
   const mailbox = await deps.prisma.agentMailbox.findFirst({
     select: { address: true, channelId: true, displayName: true, id: true },
@@ -122,7 +128,7 @@ export const queueOutboundEmail = async (
 
   const rfcMessageId = `${randomUUID()}@${deps.config.domain}`
 
-  return deps.prisma.$transaction(async (tx) => {
+  const queued = await deps.prisma.$transaction(async (tx) => {
     // The refusals live INSIDE the write, not beside it. Exported helpers that
     // every caller must remember to call are helpers every caller can forget;
     // and counting outside the transaction let two concurrent runs both read
@@ -142,7 +148,8 @@ export const queueOutboundEmail = async (
         bccAddresses: input.bcc ?? [],
         ccAddresses: input.cc ?? [],
         conversationId,
-        deliveryState: 'queued',
+        deliveryState: input.attachments?.length ? null : 'queued',
+        outboundAttachments: outboundFileManifest(input.attachments),
         direction: 'outbound',
         envelopeRecipients: [...input.to, ...(input.cc ?? []), ...(input.bcc ?? [])],
         fromAddress: mailbox.address,
@@ -181,6 +188,8 @@ export const queueOutboundEmail = async (
     }
     throw error
   })
+  if (input.attachments?.length) await stageOutboundFiles(deps, queued.id, input.attachments)
+  return queued
 }
 
 const resolveOutboundThread = async (
@@ -271,6 +280,8 @@ export const dispatchQueuedEmail = async (
       inReplyTo: true,
       mailbox: { select: { agentId: true, channelId: true, id: true } },
       organizationId: true,
+      id: true,
+      outboundAttachments: true,
       referencesIds: true,
       rfcMessageId: true,
       sentByRunId: true,
@@ -288,7 +299,9 @@ export const dispatchQueuedEmail = async (
   const cc = asList(message.ccAddresses)
   const bcc = asList(message.bccAddresses)
 
+  try {
   const raw = buildOutboundMime({
+    attachments: await readOutboundFiles(deps, message),
     bcc,
     cc,
     fromAddress: message.fromAddress,
@@ -301,7 +314,6 @@ export const dispatchQueuedEmail = async (
     to,
   })
 
-  try {
     const { sesMessageId } = await deps.transport.sendRaw({
       destinations: [...to, ...cc, ...bcc],
       fromAddress: message.fromAddress,

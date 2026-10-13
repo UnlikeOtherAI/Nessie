@@ -1,6 +1,7 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
 import { NO_SELECTED_TEAM_ID } from '@nessie/db'
 import {
+  appendDraftAttachments,
   createPreparedGmailDraft,
   getGmailDraft,
   type GmailDraftContent,
@@ -261,6 +262,7 @@ export const updateDraftForUser = async (
     }
     const message = {
       ...input.message,
+      attachments: appendDraftAttachments(live.attachmentContents ?? [], input.message.attachments),
       ...(live.inReplyTo ? { inReplyTo: live.inReplyTo } : {}),
       ...(live.references.length > 0 ? { references: live.references } : {}),
     }

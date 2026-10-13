@@ -277,8 +277,9 @@ the named monitor's unresolved authorization failure.
   opens that same composer. Canonical form Send does not wake a model or ask for a second approval;
   an ordinary agent send outside this form still crosses its existing approval gate.
 - **Complete Gmail reads and external side effects are replay-safe.**
-  Agent message/thread/draft reads impose no cumulative HTTP/body-byte or MIME
-  count/depth allowance. Iterative MIME traversal reads complete valid messages;
+  Agent message/thread reads impose no cumulative HTTP/body-byte or MIME
+  count/depth allowance. Outbound draft files are captured under the send limit
+  of 10 files and 25 MiB total; their digests bind approval to the bytes. Iterative MIME traversal reads complete valid messages;
   human cards keep bounded previews. Metadata fan-out retains a concurrency ceiling. Gmail draft create and SMTP send
   actions use durable user or run/tool-call identities. Changed content cannot
   reuse an earlier Gmail create action, and an ambiguous Gmail or SMTP outcome
@@ -297,7 +298,7 @@ the named monitor's unresolved authorization failure.
   expired `sending`, `updating`, `update_unknown`, and unknown delivery never
   expose a resend. A live SMTP replay reports `dispatching` without another
   dial; only its stale-claim sweep may mark it unknown. Gmail drafts containing
-  attachments or non-plain MIME remain provider-owned, show their metadata, and
+  non-plain MIME remains provider-owned, shows its metadata, and
   offer Gmail rather than a lossy PATCH or local Send. Gmail MIME parsing validates provider structure without refusing valid headers,
   parts, nesting, attachments, filenames or decoded bodies for an effort budget.
 - **Draft grants cannot send autonomously.** A Clients email `draft` grant
@@ -678,3 +679,16 @@ incomplete provider response fails the read rather than displaying an opaque ID
 as a name or omitting a real routing row. Native account ownership uses the
 connection table's nonnullable personal owner; shared/private IMAP ownership uses
 its separate selected-team/person predicate and captured ownership revision.
+
+## Sending attachments
+
+Mail compose/reply for Gmail and SMTP/IMAP uses the shared upload picker;
+finished uploads survive draft reloads, and Send waits for successful uploads.
+`mailbox_send`, `gmail_draft_create` and `gmail_draft_update` accept stored
+`attachmentIds`, with live file ACL checks before the provider call. Clients
+human and agent email replies share their existing sender claim and SMTP
+transport. Agent file sends retain the source holder rather than broadening
+file access to a Clients conversation. All paths accept up to ten files and
+25 MiB combined bytes. Gmail edits retain provider files and append distinct
+selected files; approval and dispatch bind each file's SHA-256 digest.
+No incoming attachment viewer is added. See [attachment sending verification](../testing/email-attachments.md).

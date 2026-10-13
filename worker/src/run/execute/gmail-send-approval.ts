@@ -75,11 +75,12 @@ export const freezeGmailSendApproval = async (
     organizationId: context.channel.organizationId,
     userId,
   }, { encryptionSecret: resolveWorkerAtRestKeyRing() })
-  if (!draft.editable || draft.attachments.length > 0 || !draft.hasPlainTextBody) {
+  if (!draft.editable || !draft.hasPlainTextBody) {
     throw new GmailDraftError('DRAFT_NOT_SENDABLE', 'edit this draft in Gmail')
   }
   const liveFingerprint = fingerprintDraft({
-    attachmentIds: draft.attachments.map((attachment) => `${attachment.filename}:${attachment.sizeBytes}`),
+    attachmentIds: draft.attachments.map((attachment) => attachment.fingerprint
+      ?? `${attachment.filename}:${attachment.sizeBytes}`),
     bcc: draft.bcc,
     body: draft.body,
     cc: draft.cc,

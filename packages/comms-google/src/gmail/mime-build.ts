@@ -169,8 +169,8 @@ export const buildRawMessage = (message: OutboundMessage): string => {
             assertHeaderSafe('Attachment type', attachment.mimeType)
             parts.push(
               `--${boundary}`,
-              `Content-Type: ${attachment.mimeType}; name="${encodeHeaderValue(attachment.filename)}"`,
-              `Content-Disposition: attachment; filename="${encodeHeaderValue(attachment.filename)}"`,
+              `Content-Type: ${attachment.mimeType}`,
+              `Content-Disposition: attachment; filename*=UTF-8''${encodeURIComponent(attachment.filename)}`, 
               'Content-Transfer-Encoding: base64',
               '',
               foldBase64(attachment.content.toString('base64')),

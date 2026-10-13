@@ -70,3 +70,24 @@ test('created Gmail replies bind the provider thread and RFC reply chain', async
   assert.match(raw, /In-Reply-To: <parent@example\.test>/)
   assert.match(raw, /References: <parent@example\.test>/)
 })
+test('Gmail captures inline and provider attachment bytes in editable plain-text drafts', async () => {
+  const binary = Buffer.from([0, 255, 1, 254])
+  const result = await getGmailDraft(async (url) => response(url.includes('/attachments/')
+    ? { data: binary.toString('base64url'), size: binary.length }
+    : draft({ mimeType: 'multipart/mixed', parts: [
+      { mimeType: 'text/plain', body: { data: b64('Files attached') } },
+      { filename: 'report.pdf', mimeType: 'application/pdf', body: { attachmentId: 'part-1', size: binary.length } },
+      { filename: 'data.csv', mimeType: 'text/csv', body: { data: b64('a,b'), size: 3 } },
+    ] })), 'token', 'draft-1')
+  assert.equal(result.editable, true)
+  assert.equal(result.unsupportedReason, null)
+  assert.deepEqual(result.attachmentContents?.map((file) => file.content), [binary, Buffer.from('a,b')])
+  assert.match(result.attachments[0]!.fingerprint!, /report\.pdf:4:application\/pdf:[a-f0-9]{64}/)
+})
+
+test('Gmail never captures an incomplete provider attachment', async () => {
+  await assert.rejects(getGmailDraft(async () => response(draft({ mimeType: 'multipart/mixed', parts: [
+    { mimeType: 'text/plain', body: { data: b64('hello') } },
+    { filename: 'report.pdf', mimeType: 'application/pdf', body: { data: b64('bad'), size: 4 } },
+  ] })), 'token', 'draft-1'), /incomplete/)
+})

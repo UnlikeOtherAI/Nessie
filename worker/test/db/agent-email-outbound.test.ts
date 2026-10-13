@@ -1,5 +1,10 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
+import { mkdtemp, rm } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { createFileService, getStorage } from '@nessie/runtime'
+import { parseInboundEmail } from '@nessie/agent-mail'
 
 import { PrismaClient } from '@prisma/client'
 import type { AgentMailConfig, AgentMailTransport } from '@nessie/agent-mail'
@@ -9,8 +14,57 @@ import {
   SendRateLimitedError,
   SuppressedRecipientError,
   queueOutboundEmail,
+  dispatchQueuedEmail,
 } from '../../src/control/agent-email/outbound.js'
 import { runDatabaseTest } from './support.js'
+
+runDatabaseTest('hosted email resumes partial file preparation and dispatches its accounted snapshots once', async () => {
+  const prisma = new PrismaClient()
+  const directory = await mkdtemp(join(tmpdir(), 'nessie-outbound-files-'))
+  const seeded = await seedMailbox(prisma)
+  const files = createFileService({ prisma, storage: getStorage({ provider: 'filesystem', localPath: directory }),
+    maxUploadBytes: 25 * 1024 * 1024 })
+  const attachmentInputs = [
+    { id: randomUUID(), filename: 'žluťoučký.pdf', mime: 'application/pdf', bytes: Buffer.from([0, 255, 1, 254]) },
+    { id: randomUUID(), filename: 'data.csv', mime: 'text/csv', bytes: Buffer.from('a,b\n1,2') },
+  ]
+  let failSecond = true
+  const flakyFiles = { ...files, store: async (input: Parameters<typeof files.store>[0]) => {
+    if (input.filename === 'data.csv' && failSecond) { failSecond = false; throw new Error('storage interrupted') }
+    return files.store(input)
+  } }
+  const input = { ...seeded, sendKey: `snapshot:${randomUUID()}`, to: ['recipient@example.test'], text: 'Files attached',
+    subject: 'Exports', attachments: attachmentInputs }
+  let raw = ''
+  let sends = 0
+  const sending = { ...transport, sendRaw: async (send: { rawMessage: string }) => {
+    sends += 1; raw = send.rawMessage; return { sesMessageId: 'snapshot-send' }
+  } }
+  try {
+    await assert.rejects(queueOutboundEmail({ prisma, config, transport: sending, files: flakyFiles }, input), /interrupted/)
+    const preparing = await prisma.emailMessage.findUniqueOrThrow({ where: { sendKey: input.sendKey } })
+    assert.equal(preparing.deliveryState, null)
+    assert.deepEqual(await dispatchQueuedEmail({ prisma, config, transport: sending, files }, preparing.id),
+      { status: 'already_claimed' })
+    const queued = await queueOutboundEmail({ prisma, config, transport: sending, files }, input)
+    assert.equal(queued.id, preparing.id)
+    const snapshots = await prisma.attachment.findMany({ where: { emailMessageId: queued.id } })
+    assert.equal(snapshots.length, 2)
+    assert.equal(await prisma.storageUsageEvent.count({ where: { organizationId: seeded.organizationId, operation: 'store' } }), 2)
+    assert.equal((await dispatchQueuedEmail({ prisma, config, transport: sending, files }, queued.id)).status, 'sent')
+    await dispatchQueuedEmail({ prisma, config, transport: sending, files }, queued.id)
+    assert.equal(sends, 1)
+    const parsed = await parseInboundEmail(Buffer.from(raw))
+    assert.deepEqual(parsed.attachments.map((file) => file.content), attachmentInputs.map((file) => file.bytes))
+    assert.deepEqual(parsed.attachments.map((file) => file.filename), attachmentInputs.map((file) => file.filename))
+    for (const snapshot of snapshots) await files.delete(snapshot.id, seeded.organizationId,
+      { organizationId: seeded.organizationId, actorId: 'test', actorType: 'service', systemComponent: 'test' })
+  } finally {
+    await cleanup(prisma, seeded.organizationId)
+    await prisma.$disconnect()
+    await rm(directory, { recursive: true, force: true })
+  }
+})
 
 /**
  * Outbound sending against the real database.
