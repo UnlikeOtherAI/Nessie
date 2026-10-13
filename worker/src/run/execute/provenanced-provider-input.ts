@@ -82,11 +82,12 @@ export class ProvenancedProviderInput {
   }
 
   inputAuthority(issuer: symbol, requestDigest: string, wireMessages: readonly unknown[],
-    consumedReceipt: ContextSourceReceipt): PersonalInferenceInputAuthority | null {
+    consumedReceipt: ContextSourceReceipt, contextReceipts: readonly ContextSourceReceipt[],
+  ): PersonalInferenceInputAuthority | null {
     if (issuer !== providerInputIssuer || wireMessages.length !== this.#sourceComponents.length) return null
     const proof = PersonalInferenceInputAuthoritySchema.parse({ version: 1, recipient: 'openai_cloud', requestDigest,
       components: this.#sourceComponents.map((component, index) => ({ ...component,
-        digest: hashJsonValue(wireMessages[index]) })), consumedReceipt })
+        digest: hashJsonValue(wireMessages[index]) })), consumedReceipt, contextReceipts })
     if (Buffer.byteLength(JSON.stringify(proof), 'utf8') > 512 * 1024) {
       throw new Error('This personal source cannot admit the required context authority within its supported limit.')
     }
@@ -210,5 +211,6 @@ export const openProvenancedProviderInput = (
 /** Trusted dispatch can retain content-free restrictions without retaining/opening prompt text later. */
 export const retainPersonalProviderInputAuthority = (input: ProvenancedProviderInput,
   requestDigest: string, wireMessages: readonly unknown[], consumedReceipt: ContextSourceReceipt,
+  contextReceipts: readonly ContextSourceReceipt[] = [],
 ): PersonalInferenceInputAuthority | null => input instanceof ProvenancedProviderInput
-  ? input.inputAuthority(providerInputIssuer, requestDigest, wireMessages, consumedReceipt) : null
+  ? input.inputAuthority(providerInputIssuer, requestDigest, wireMessages, consumedReceipt, contextReceipts) : null

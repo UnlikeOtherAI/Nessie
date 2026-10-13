@@ -88,3 +88,13 @@ boundary fixtures, not installed runtime activation evidence.
 Acceptance/interruption contention fixtures create a genuine parent Executor,
 independent Ed25519 companion delegation and exact cloud host relation before
 exercising both database lock orders. They preserve the registration constraints.
+
+The API `test:chatgpt-auth` task includes actual migrated database and signed
+daemon claim/accept fixtures for custom private agents and global PA/Designer
+owner overlays. They exercise enabled admission, setting/policy/region/source/
+binding/claim-fence/private-origin/proof refusal before ciphertext opening, local
+team revocation, and both resource-publication/acceptance wait orders. A later
+revocation preserves accepted unknown liability and never estimates tokens. The
+older coordinator-disposal and interruption primitives retain explicit fixture
+source authorization to isolate their lifetime races; they do not substitute for
+this independent admission suite. Central execution of the new suite is pending.
