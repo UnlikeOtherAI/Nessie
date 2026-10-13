@@ -316,7 +316,9 @@
     "reorderMailbox": "Move {{label}}",
     "reorderInstructions": "Press Space to pick up a mailbox, use the arrow keys to move it, then press Space to drop it. Press Escape to cancel.",
     "reorderPosition": "{{label}}, position {{position}} of {{total}}.",
-    "reorderCancelled": "Moving {{label}} cancelled."
+    "reorderCancelled": "Moving {{label}} cancelled.",
+    "expandRecords": "Expand records",
+    "collapseRecords": "Collapse records"
   },
   "chips": {
     "label": "Active filters",
@@ -447,7 +449,11 @@
     "windowClosed": "Meta only allows a reply within 24 hours of the customer's last message. You can answer when {{customer}} writes again.",
     "windowClosedExtended": "Meta only allows a reply within 7 days of the customer's last message. You can answer when {{customer}} writes again.",
     "counter": "{{used}} / {{max}}",
-    "attachFiles": "Attach files"
+    "attachFiles": "Attach files",
+    "sendAsIs": "Send as it is",
+    "aiEmail": "AI Email",
+    "aiEmailPreparing": "Preparing…",
+    "aiEmailError": "Could not prepare an email reply. Try again."
   },
   "connect": {
     "title": "Connect Facebook & Instagram",

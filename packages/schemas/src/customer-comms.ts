@@ -1,3 +1,4 @@
+import { CrmOptionStyleSchema } from './crm-option-style.js'
 import { z } from 'zod'
 
 import { CommsContactSummarySchema } from './comms-contacts.js'
@@ -169,7 +170,7 @@ export const CommsLatestMessageSchema = z.object({
 export type CommsLatestMessage = z.infer<typeof CommsLatestMessageSchema>
 
 /** A contact's lifecycle stage, as its team's CRM keys and names it. */
-export const CommsLifecycleStageSchema = z.object({
+export const CommsLifecycleStageSchema = CrmOptionStyleSchema.extend({
   key: z.string().min(1),
   label: z.string().min(1),
 }).strict()
@@ -357,11 +358,11 @@ export const CommsReplyInputSchema = z.object({
   streamId: z.string().uuid(),
   inReplyToMessageId: z.string().uuid(),
   idempotencyKey: z.string().uuid(),
-  body: z.string().trim().max(100_000),
+  body: z.string().max(100_000),
   /** The sender's own finished uploads (`POST /api/uploads`), sent with the words. */
   attachmentIds: z.array(z.string().uuid()).max(COMMS_REPLY_ATTACHMENT_LIMIT).default([]),
 }).strict().refine(
-  (value) => value.body.length > 0 || value.attachmentIds.length > 0,
+  (value) => value.body.trim().length > 0 || value.attachmentIds.length > 0,
   { message: 'A reply needs words or a file', path: ['body'] },
 ).refine(
   (value) => new Set(value.attachmentIds).size === value.attachmentIds.length,
