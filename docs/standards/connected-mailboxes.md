@@ -68,6 +68,18 @@ mailbox grants it cannot use.
 
 ### Shared mailbox enrollment in Clients
 
+The mailbox's agent activity is reached from its Clients conversation. Activity
+rooms inherit the endpoint's live selected-team audience, without joining or
+copying team membership into channel membership. They do not appear in the
+ordinary Channels list. The channel, history, conversation and realtime reads
+share `resolveCommsActivityRoomAccess`; endpoint responders and managers may
+steer the agent, while other live team members may read its activity. The
+`test:clients-email` gate covers this access and its revocation. With an isolated
+migrated `DATABASE_URL`, run `pnpm --filter @nessie/admin test:e2e:clients-activity`
+locally and headless to walk the Clients activity link, reload, and room history
+at desktop and phone widths through the real API. Screenshots live outside the
+checkout under `~/.nessie/testing/clients-activity/screenshots` (or `COMMS_SHOTS_DIR`).
+
 An enrolled email channel offers the existing **Agents** control in
 **Clients → Channels → channel details**. A manager can give an eligible
 same-team shared agent **Helps when asked**, **Drafts for approval**, or
