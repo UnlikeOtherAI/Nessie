@@ -1193,7 +1193,10 @@
     "local_generation_deadline": "Das lokale Modell auf Ihrem Computer hat diese Anfrage nicht innerhalb der vorgesehenen Zeit abgeschlossen. Versuchen Sie eine kürzere Anfrage oder reduzieren Sie den Denkaufwand dieses Agenten.",
     "work_idle": "{{agent}} wartet nicht mehr: {{subject}} hat kein Lebenszeichen gegeben.",
     "work_idle_one": "{{agent}} wartet nicht mehr: {{subject}} hat {{count}} Minute lang kein Lebenszeichen gegeben.",
-    "work_idle_other": "{{agent}} wartet nicht mehr: {{subject}} hat {{count}} Minuten lang kein Lebenszeichen gegeben."
+    "work_idle_other": "{{agent}} wartet nicht mehr: {{subject}} hat {{count}} Minuten lang kein Lebenszeichen gegeben.",
+    "skill_unavailable": "Eine erforderliche Fähigkeit ist nicht verfügbar oder wurde zurückgezogen. Korrigieren Sie die Auswahl unter Fähigkeiten dieses Agenten und versuchen Sie es erneut.",
+    "skill_context_limit": "Immer geladene Fähigkeiten überschreiten das Kontextlimit dieser Aufgabe. Wählen Sie unter Fähigkeiten dieses Agenten weniger aus und versuchen Sie es erneut.",
+    "skill_parent_policy": "Der delegierte Agent benötigt eine Fähigkeit, die der übergeordnete Lauf nicht erlaubt. Prüfen Sie vor einem weiteren Versuch die Auswahl beider Agenten."
   },
   "runNotice": {
     "budgetPartial": "⚠️ Ich habe hier angehalten, weil dieser Lauf {{limit}} erreicht hat. Die obige Antwort ist möglicherweise unvollständig. {{continuation}}",

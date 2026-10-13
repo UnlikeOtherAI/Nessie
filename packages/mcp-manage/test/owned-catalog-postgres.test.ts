@@ -31,6 +31,11 @@ databaseTest('public catalog projection is atomic, fenced and preserves explicit
     const original = await prisma.mcpCatalogEntry.findUniqueOrThrow({ where: { ownedCatalogId: ownedId } })
     assert.equal(original.nessieApproved, false)
     assert.equal(original.madeByNessie, false)
+    const locallyClassified = presentAppSummary({ ...original, integratedProducts: [] }, {
+      classification: 'nessie_approved', connectionStatuses: [], locks: [], serverUnreachable: false,
+    })
+    assert.equal(locallyClassified.classification, 'nessie_approved')
+    assert.equal(locallyClassified.nessieApproved, false)
 
     // At the expiry boundary, one response must never pair a positive badge with no review.
     const approval = { ...JSON.parse(catalogFixture('approval')) as Record<string, unknown>,
@@ -60,6 +65,7 @@ databaseTest('public catalog projection is atomic, fenced and preserves explicit
     await prisma.mcpCatalogEntry.update({ where: { id: original.id }, data: {
       label: '', description: '', nessieApproved: true,
       sourceUrl: 'https://local.example.com/about',
+      curatedFields: ['displayName'], endorsedDigest: 'a'.repeat(64),
       defaultTransportConfig: { transport: 'http', url: 'https://local.example.com/mcp' },
     } })
     assert.equal((await prisma.mcpCatalogEntry.findUniqueOrThrow({ where: { id: original.id } })).nessieApproved,
@@ -74,6 +80,9 @@ databaseTest('public catalog projection is atomic, fenced and preserves explicit
     const updated = await prisma.mcpCatalogEntry.findUniqueOrThrow({ where: { id: original.id } })
     assert.equal(updated.label, '')
     assert.equal(updated.description, '')
+    assert.equal(updated.displayName, original.displayName, 'Explicit same-value curation remains local')
+    assert.equal(updated.endorsedDigest, null, 'Changed catalog text revokes the old local endorsement')
+    assert.equal(updated.curationRevision, original.curationRevision + 1)
     assert.deepEqual(updated.defaultTransportConfig, { transport: 'http', url: 'https://local.example.com/mcp' })
     assert.equal(updated.slug, original.slug)
 

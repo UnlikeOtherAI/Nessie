@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { CatalogClassificationSchema } from './catalog-content-review.js'
 
 import { McpServerScopeTypeSchema } from './mcp.js'
 import { NonEmptyStringSchema, TimestampSchema } from './schema-primitives.js'
@@ -202,6 +203,7 @@ export const AppSummaryRecordSchema = z.object({
   nessieApproved: z.boolean().default(false),
   madeByNessie: z.boolean().default(false),
   nessieApproval: AppNessieApprovalSchema.nullable().default(null),
+  classification: CatalogClassificationSchema.optional(),
   distribution: AppDistributionSchema,
   /**
    * How connecting will authenticate, so the Connect dialog can say "this opens
@@ -326,6 +328,7 @@ export type AppAgentAccessRecord = z.infer<typeof AppAgentAccessRecordSchema>
 export const AppDetailRecordSchema = AppSummaryRecordSchema.extend({
   /** Catalog admission for new accounts; existing accounts remain manageable. */
   availableForNewConnections: z.boolean().default(true),
+  canCurate: z.boolean().optional(),
   /** Owner/admin decision only; the member app record never carries an endpoint. */
   canEditTransport: z.boolean(),
   longDescription: z.string().nullable(),

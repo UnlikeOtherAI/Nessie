@@ -140,6 +140,13 @@ Read-time expiry prevents a stale flag between refreshes: remote reviews last
 at most 30 days, package-only reviews at most 90 days.
 The badge and review object share one read-time result, including at expiry.
 
+Instance-local app curation remains available through its existing Edit dialog.
+Its classification is separate from public repository evidence: it cannot set
+the public approval/authorship flags or substitute for their badges. The owned
+importer respects the local curated-field mask, including same-value saves,
+and changed projected content revokes local review/endorsement evidence and
+increments the curation revision to fence saved candidates.
+
 Authorship must identify the precise component, repository revision and public
 review evidence. It does not imply approval, and approval does not imply
 authorship. Public refresh automation cannot edit curation or review policy.

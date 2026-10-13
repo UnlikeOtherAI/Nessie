@@ -62,7 +62,7 @@ communication[0] = {
   ...communication[0]!, featured: true, featuredOrder: 1, trustLevel: 'nessie',
   madeByNessie: true, appSource: 'nessie_catalog',
 }
-communication[1] = { ...communication[1]!, appSource: 'nessie_catalog' }
+communication[1] = { ...communication[1]!, appSource: 'nessie_catalog', classification: 'nessie_approved' }
 communication[2] = { ...communication[2]!, nessieApproved: true, appSource: 'nessie_catalog' }
 communication[3] = { ...communication[3]!, nessieApproved: true, madeByNessie: true, appSource: 'nessie_catalog' }
 communication[4] = { ...communication[4]!, trustLevel: 'verified', appSource: 'nessie_catalog' }

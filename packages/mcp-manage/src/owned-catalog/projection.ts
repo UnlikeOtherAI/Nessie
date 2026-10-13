@@ -94,7 +94,11 @@ export const applyOwnedCatalog = async (
       }
       const result = await tx.mcpCatalogEntry.updateMany({
         where: { id: existing.id, ownedCatalogSequence: existing.ownedCatalogSequence, updatedAt: existing.updatedAt },
-        data: { ...merged?.update, ...provenance },
+        data: { ...merged?.update, ...provenance,
+          ...(merged && Object.keys(merged.update).length > 0 ? {
+            activeContentReviewId: null, endorsedDigest: null, curationRevision: { increment: 1 },
+          } : {}),
+        },
       })
       if (result.count !== 1) throw new Error('Catalog projection changed during reconciliation')
       counts.updated += 1

@@ -8,8 +8,8 @@ import {
   type IconDefinition,
 } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
-import type { AppTrustLevel } from '@nessie/schemas'
-import { appTrustBadge, type AppTrustIconId } from './app-trust'
+import type { AppTrustLevel, CatalogClassification } from '@nessie/schemas'
+import { appClassificationBadge, type AppTrustIconId } from './app-trust'
 import { AppIconBadge } from './AppIconBadge'
 import { Pill } from '../../primitives/Pill'
 import { appText } from '../../../i18n/apps'
@@ -29,12 +29,13 @@ type AppTrustBadgeProps = {
   trustLevel: AppTrustLevel
   nessieApproved?: boolean
   madeByNessie?: boolean
+  classification?: CatalogClassification
 }
 
 // Who published this. The detail hero keeps the named chip; a card uses the
 // same model as an icon-only badge so its compactness never erases the meaning.
 export const AppTrustBadge = ({
-  iconOnly = false, trustLevel, nessieApproved = false, madeByNessie = false,
+  iconOnly = false, trustLevel, classification, nessieApproved = false, madeByNessie = false,
 }: AppTrustBadgeProps) => {
   const badge = nessieApproved || madeByNessie ? {
     iconId: nessieApproved ? 'verified' as const : 'shield' as const,
@@ -44,7 +45,7 @@ export const AppTrustBadge = ({
       madeByNessie ? appText('catalog.madeByNessieHelp') : null,
     ].filter(Boolean).join(' '),
     tone: nessieApproved ? 'success' as const : 'accent' as const,
-  } : appTrustBadge(trustLevel)
+  } : appClassificationBadge(trustLevel, classification)
 
   if (iconOnly) {
     return (
