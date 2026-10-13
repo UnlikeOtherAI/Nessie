@@ -85,10 +85,12 @@ export const personalAdmissionFixture = async (t: TestContext, builtin?: 'person
     personalDelegationId: delegation.id, publicKey: companion.publicKey, publicKeyFingerprint: companion.fingerprint,
     inferenceResourceId: resource.id, inventory: [model], inventoryObservedAt: new Date(), lastSeenAt: new Date() } })
   await prisma.agent.update({ where: { id: seed.agentId }, data: { ownerUserId: builtin ? null : owner.id,
-    visibility: builtin ? 'team' : 'private', organizationId: builtin ? null : seed.organizationId,
+    visibility: builtin ? 'team' : 'private', organizationId: seed.organizationId,
     teamId: builtin ? null : teamId, provider: builtin ? null : 'executor/chatgpt',
     model: builtin ? null : model.name, systemManaged: Boolean(builtin),
     agentKind: builtin === 'personal_assistant' ? 'personal_assistant' : 'shared',
+    surfacePolicy: builtin === 'personal_assistant' ? 'dm_only' : 'shared',
+    delegationMode: builtin ? 'act_as_requesting_user' : 'none',
     systemSlug: builtin === 'agent-designer' ? 'agent-designer' : null } })
   const agent = await prisma.agent.findUniqueOrThrow({ where: { id: seed.agentId } })
   const binding = await prisma.agentLocalInferenceBinding.create({ data: { id: bindingId,
