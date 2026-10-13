@@ -167,7 +167,7 @@ The same task on `@nessie/runtime` and `@nessie/worker` verifies independent sta
 ## Build (production / CI)
 
 - Executor CLI packages, Homebrew app casks and WinGet manifests follow [package distribution](docs/releasing-executor-packages.md), including container checkout trust; build candidates separately from publication.
-- Installed SIWC verification uses the separate mock-provider Linux candidate in [package distribution](docs/releasing-executor-packages.md#one-time-release-configuration), never a runtime authentication override or a published release.
+- Installed SIWC verification uses the separate mock-provider Linux candidate in [package distribution](docs/releasing-executor-packages.md#build-candidates-without-publishing), never a runtime authentication override or a published release.
 - Managed Linux launch creation, immutable releases and persistent machine custody barriers follow [runtime custody](docs/executor-protocol/managed-runtime-custody.md); compilation alone does not establish installed personal-login eligibility.
 
 
