@@ -8,7 +8,8 @@ import { FormError } from '../../shared/FormActions'
 type Draft = { mailboxAddress: string; to: string[]; cc?: string[]; bcc?: string[]; subject: string; text: string }
 
 /** The chat email card's fields, shared by frozen approvals and editable Clients replies. */
-export const MailDraftForm = ({ draft, loading, failed, pending, error, onSend, onCancel, onBodyChange, attachments, replyContext }: {
+export const MailDraftForm = ({ draft, loading, failed, pending, error, onSend, onCancel, onBodyChange,
+  attachments, replyContext }: {
   draft?: Draft; loading: boolean; failed: boolean; pending: boolean; error: string | null
   onSend: () => void; onCancel: () => void; onBodyChange?: (body: string) => void
   attachments?: ReactNode; replyContext?: ReactNode
