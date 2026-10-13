@@ -23,7 +23,9 @@ export const isExecutorLocalWeightsSource = (value: { inferenceSource?: Executor
 export const sameExecutorInferenceSource = (
   left: ExecutorInferenceSource | undefined, right: ExecutorInferenceSource | undefined,
 ): boolean => {
-  if (isExecutorLocalWeightsSource({ inferenceSource: left })) return isExecutorLocalWeightsSource({ inferenceSource: right })
+  if (isExecutorLocalWeightsSource({ inferenceSource: left })) {
+    return isExecutorLocalWeightsSource({ inferenceSource: right })
+  }
   return left?.kind === 'chatgpt' && right?.kind === 'chatgpt'
     && left.profileId === right.profileId && left.accountGeneration === right.accountGeneration
     && left.consentRevision === right.consentRevision
@@ -114,3 +116,10 @@ export const personalInferenceAuthorityDecision = (
   }
   return { allowed: true, authority }
 }
+
+
+/** Only these established builtin private overlays may spend a personal ChatGPT plan. */
+export const isPersonalInferenceBuiltin = (agent: {
+  systemManaged?: boolean; agentKind?: string; systemSlug?: string | null;
+}): boolean => agent.systemManaged === true && (agent.agentKind === 'personal_assistant'
+  || agent.agentKind === 'shared' && agent.systemSlug === 'agent-designer')
