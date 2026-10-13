@@ -29,7 +29,9 @@ databaseTest('Clients retains its room and work without a project, with an entit
     const actor = overviewActor(f.org.id, f.me.id)
     const room = await f.prisma.$transaction((tx) => ensureCommsEndpointRoom(tx, f.emailA))
     assert.equal(room.projectId, null)
-    const again = await f.prisma.$transaction((tx) => ensureCommsEndpointRoom(tx, { ...f.emailA, roomChannelId: room.id }))
+    const again = await f.prisma.$transaction((tx) => ensureCommsEndpointRoom(tx, {
+      ...f.emailA, roomChannelId: room.id,
+    }))
     assert.equal(again.id, room.id, 'the same durable room is reused')
     const thread = await f.prisma.thread.findFirstOrThrow({ where: { channelId: room.id } })
     const historical = await f.prisma.message.create({ data: { threadId: thread.id, role: 'assistant', content: 'Retained work' } })
@@ -119,7 +121,8 @@ databaseTest('Clients unread badges count new actionable inbound conversations o
     const streamFor = (conversationId: string, endpointId = f.emailA.id) => f.prisma.commsStream.findFirstOrThrow({
       where: { endpointId, conversations: { some: { conversationId } } }, select: { id: true },
     })
-    const inbound = async (conversationId: string, extra = {}, endpointId = f.emailA.id) => f.prisma.commsMessage.create({
+    const inbound = async (conversationId: string, extra = {}, endpointId = f.emailA.id) =>
+      f.prisma.commsMessage.create({
       data: { conversationId, streamId: (await streamFor(conversationId, endpointId)).id,
         kind: 'inbound', body: 'A new question', occurredAt: now, createdAt: now, ...extra },
     })
