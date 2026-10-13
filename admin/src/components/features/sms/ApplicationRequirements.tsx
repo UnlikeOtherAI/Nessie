@@ -29,8 +29,9 @@ export const ApplicationRequirements = ({ application, business, draft, onSaved,
     if (feedbackChecked.current || application.status !== 'draft' || !application.issues.length) return
     feedbackChecked.current = true
     // Read the saved provider evaluation once on opening, so existing drafts recover its document scope.
-    feedback.mutate({ path: 'applications/' + application.id + '/refresh' })
-  }, [application.id, application.status, application.issues.length, feedback])
+    void draft.run(async (row) => feedback.mutateAsync({ path: 'applications/' + row.id + '/refresh' }))
+      .catch(() => undefined)
+  }, [application.id, application.status, application.issues.length, feedback, draft])
   const directory = useSmsDirectory()
   const formId = useId()
   const registeredCountry = draft.registeredCountry ?? business.country
