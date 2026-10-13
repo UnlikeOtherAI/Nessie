@@ -10,6 +10,8 @@ import { useDebouncedValue } from '../../hooks/useDebouncedValue'
 import { usePhoneNavigation } from '../../layouts/admin-shell/PhoneNavigationProvider'
 
 import { systemToolFeedbackKeys } from '../../facades/system-tool-feedback/keys'
+import { usePageSizePreference } from '../../facades/pagination/usePageSizePreference'
+import { validPageSize } from '../../facades/pagination/page-size-preference'
 
 const PATH = '/admin/advanced/tool-feedback'
 
@@ -25,7 +27,9 @@ export const ToolFeedbackPage = () => {
   const { reportId } = useParams<{ reportId: string }>()
   const [params, setParams] = useSearchParams()
   const parsed = SystemToolFeedbackQuerySchema.safeParse(Object.fromEntries(params))
-  const query = parsed.success ? parsed.data : SystemToolFeedbackQuerySchema.parse({})
+  const [preferredLimit, saveLimit] = usePageSizePreference('system-tool-feedback')
+  const query = { ...(parsed.success ? parsed.data : SystemToolFeedbackQuerySchema.parse({})),
+    limit: validPageSize(params.get('limit')) ?? preferredLimit }
   const filters: FeedbackFilters = { query: query.query ?? '', tool: query.tool ?? '', status: query.status,
     sort: query.sort, page: query.page, limit: query.limit }
   const search = useDebouncedValue(query.query, 300)
@@ -45,6 +49,7 @@ export const ToolFeedbackPage = () => {
     queryFn: () => api.get(`/api/ops/tool-feedback/${encodeURIComponent(anchorId ?? '')}`),
   })
   const change = (next: Partial<FeedbackFilters>) => {
+    if (next.limit !== undefined) saveLimit(next.limit)
     setParams((current) => {
       const updated = new URLSearchParams(current)
       for (const [key, value] of Object.entries(next)) {

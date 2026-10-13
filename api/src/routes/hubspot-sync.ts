@@ -35,7 +35,9 @@ const Team = z.object({ teamId: z.string().uuid() }).strict()
 const Run = Team.extend({ runId: z.string().uuid() })
 const Item = Run.extend({ itemId: z.string().uuid() })
 const Empty = z.object({}).strict()
-const ItemsQuery = z.object({ cursor: z.string().uuid().optional() }).strict()
+const ItemsQuery = z.object({ cursor: z.string().uuid().optional(),
+  limit: z.coerce.number().int().min(10).max(100).default(10),
+  direction: z.literal('forward').optional() }).strict()
 const GroupQuery = z.object({ group: HubSpotSyncGroupSchema }).strict()
 const Prepare = GroupQuery.extend({ direction: HubSpotSyncDirectionSchema })
 const Action = z.object({ action: z.enum(['apply', 'stop', 'resume', 'adopt']) }).strict()
@@ -218,6 +220,7 @@ export const registerHubSpotSyncRoutes = (
           await resolveSyncScope(deps.prisma, actor, params.teamId),
           params.runId,
           query.cursor,
+          query.limit,
         ),
       )
     } catch (error) {
