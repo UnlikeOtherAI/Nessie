@@ -14,6 +14,16 @@ plan to move into `docs/done/`.
 
 ## Use and record a run
 
+### External-agent product awareness
+
+When requested, use an external agent DM to ask about a project, documents,
+Clients, computers and app setup. Confirm it knows the Nessie concepts, names
+its private/shared agent ownership separately from conversation privacy, and
+distinguishes unavailable Nessie operations from its own product capabilities.
+Repeat in another team/conversation. Confirm the original user message is
+unchanged in history. A product without host-context v1 support must report that
+it needs an update. See [agent voice](../standards/agent-voice.md).
+
 ### System tool procedure discovery
 
 When this section is requested, use an ordinary agent, a specialist and a
