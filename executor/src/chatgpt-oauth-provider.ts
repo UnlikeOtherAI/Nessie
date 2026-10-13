@@ -1,5 +1,6 @@
 import { createHash, randomBytes, timingSafeEqual } from 'node:crypto'
 import { importJWK, jwtVerify, type JWK } from 'jose'
+import { safeFetch, type PinnedFetch } from '@nessie/runtime'
 
 export const CHATGPT_ISSUER = 'https://auth.openai.com'
 export const CHATGPT_RESOURCE = 'https://api.openai.com/v1'
@@ -33,14 +34,18 @@ export type ChatgptOAuthRequest = {
 export class ChatgptOAuthProvider {
   private configuration?: { expires: number; value: Discovery }
   private keys?: { expires: number; value: JWK[] }
-  constructor(private readonly fetcher: typeof fetch = fetch, private readonly now: () => number = Date.now) {}
+  constructor(
+    private readonly fetcher: PinnedFetch = (url, init) =>
+      safeFetch(url.toString(), init, { credentialsPresent: true, maxRedirects: 0 }),
+    private readonly now: () => number = Date.now,
+  ) {}
 
   private async request(url: string, init: RequestInit = {}): Promise<Record<string, unknown>> {
     const parsed = new URL(url)
     if (parsed.origin !== CHATGPT_ISSUER || parsed.username || parsed.password || parsed.hash) {
       return refuse('oauth_endpoint_invalid')
     }
-    const response = await this.fetcher(url, { ...init, redirect: 'error',
+    const response = await this.fetcher(parsed, { ...init, redirect: 'error',
       signal: init.signal ? AbortSignal.any([init.signal, AbortSignal.timeout(15_000)]) : AbortSignal.timeout(15_000) })
     const chunks: Uint8Array[] = []
     const reader = response.body?.getReader()
@@ -188,7 +193,7 @@ export class ChatgptOAuthProvider {
   async revoke(clientId: string, refreshToken: string, signal: AbortSignal): Promise<boolean> {
     try {
       const discovery = await this.discovery(signal)
-      const response = await this.fetcher(discovery.revocation_endpoint, { method: 'POST', redirect: 'error',
+      const response = await this.fetcher(new URL(discovery.revocation_endpoint), { method: 'POST', redirect: 'error',
         signal: AbortSignal.any([signal, AbortSignal.timeout(3_000)]),
         headers: { 'content-type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({
           token: refreshToken, token_type_hint: 'refresh_token', client_id: clientId,

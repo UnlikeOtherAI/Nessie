@@ -91,12 +91,14 @@ fn run(command: &Command) -> Result<(), NativeError> {
         }
         Command::PersonalStateBarrier(path) => {
             personal_state_context::require_release()?;
+            personal_state::read_gate()?;
             personal_state::barrier(path)?;
             respond_state_security(&StateSecurityResponse { code: None, status: StateSecurityStatus::Verified });
             Ok(())
         }
         Command::PersonalStateDirectory(path) => {
             personal_state_context::require_release()?;
+            personal_state::read_gate()?;
             personal_state::ensure_directory(path)?;
             respond_state_security(&StateSecurityResponse { code: None, status: StateSecurityStatus::Secured });
             Ok(())
@@ -109,6 +111,7 @@ fn run(command: &Command) -> Result<(), NativeError> {
         }
         Command::PersonalStateDelete(path, expected) => {
             personal_state_context::require_release()?;
+            personal_state::read_gate()?;
             personal_state::mutate(path, Some(expected), None)?;
             respond_state_security(&StateSecurityResponse { code: None, status: StateSecurityStatus::Secured });
             Ok(())

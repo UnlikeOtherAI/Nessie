@@ -25,17 +25,48 @@ pub fn expected(value: &str) -> Result<Option<String>, NativeError> {
     Err(NativeError::new(REJECTED))
 }
 
+#[derive(serde::Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Gate {
+    version: u8,
+    length: usize,
+    digest: String,
+}
+
 pub fn read_bytes() -> Result<Vec<u8>, NativeError> {
     use std::io::Read;
-    let mut bytes = Vec::new();
+    let mut input = Vec::new();
     std::io::stdin()
-        .take(MAX_BYTES + 1)
-        .read_to_end(&mut bytes)
+        .take(MAX_BYTES + 512)
+        .read_to_end(&mut input)
         .map_err(|_| NativeError::new(IO))?;
-    if bytes.len() as u64 > MAX_BYTES {
+    decode_frame(&input)
+}
+
+fn decode_frame(input: &[u8]) -> Result<Vec<u8>, NativeError> {
+    let newline = input
+        .iter()
+        .position(|byte| *byte == b'\n')
+        .filter(|position| *position <= 256)
+        .ok_or_else(|| NativeError::new(REJECTED))?;
+    let gate: Gate =
+        serde_json::from_slice(&input[..newline]).map_err(|_| NativeError::new(REJECTED))?;
+    let bytes = &input[newline + 1..];
+    if gate.version != 1
+        || gate.length as u64 > MAX_BYTES
+        || gate.length != bytes.len()
+        || gate.digest != digest(bytes)
+    {
         return Err(NativeError::new(REJECTED));
     }
-    Ok(bytes)
+    Ok(bytes.to_vec())
+}
+
+pub fn read_gate() -> Result<(), NativeError> {
+    if !read_bytes()?.is_empty() {
+        return Err(NativeError::new(REJECTED));
+    }
+    Ok(())
 }
 
 #[cfg(windows)]
@@ -61,6 +92,25 @@ pub use imp::{barrier, ensure_directory, mutate};
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn only_a_complete_gated_frame_can_release_a_writer() {
+        let bytes = b"fixture-state";
+        let header = format!(
+            "{{\"version\":1,\"length\":{},\"digest\":\"{}\"}}\n",
+            bytes.len(),
+            digest(bytes)
+        );
+        let mut complete = header.as_bytes().to_vec();
+        complete.extend(bytes);
+        assert_eq!(decode_frame(&complete).unwrap(), bytes);
+        for length in 0..complete.len() {
+            assert!(decode_frame(&complete[..length]).is_err());
+        }
+        assert!(decode_frame(b"raw-state-without-gate").is_err());
+        *complete.last_mut().unwrap() ^= 1;
+        assert!(decode_frame(&complete).is_err());
+    }
+
     #[test]
     fn expected_digest_is_exact_and_absence_is_explicit() {
         assert_eq!(expected("absent").unwrap(), None);
