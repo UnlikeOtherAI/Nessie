@@ -162,6 +162,7 @@ export const dispatchClaimedDraft = async (
       bcc: captured.bcc,
       subject: captured.subject,
       body: captured.body,
+      attachments: captured.attachmentContents,
       ...(captured.inReplyTo ? { inReplyTo: captured.inReplyTo } : {}),
       ...(captured.references.length > 0 ? { references: captured.references } : {}),
     }, captured.threadId ?? row.providerThreadId ?? undefined)

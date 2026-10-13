@@ -56,7 +56,14 @@ const linkReplyAttachments = async (
 ): Promise<void> => {
   const files = input.attachments ?? []
   if (files.length === 0) return
-  if (input.author.kind !== 'person') throw new CommsReplyAttachmentsError()
+  if (input.author.kind === 'agent') {
+    // Agent callers supplied ACL-admitted bytes before their disclosure gate.
+    // Keep the original holder: recording a send must not broaden file access.
+    const available = await tx.attachment.count({ where: { id: { in: files.map((file) => file.id) },
+      organizationId: input.organizationId, removedAt: null } })
+    if (available !== files.length) throw new CommsReplyAttachmentsError()
+    return
+  }
   const ids = files.map((file) => file.id)
   const held = await tx.attachment.findMany({
     where: { id: { in: ids }, commsMessageId: { not: null } }, select: { commsMessageId: true },

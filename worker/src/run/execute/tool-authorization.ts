@@ -6,6 +6,7 @@ import {
   parseEmailAccountToolArgs,
 } from '@nessie/runtime'
 import { admitRunAttachmentRead } from '../first-party-attachments.js'
+import { EmailAttachmentIdsSchema } from '@nessie/schemas'
 import { applyToolStandingConsent } from './tool-standing-consent.js'
 import { maybeAuthorizeDisclosureShare } from './disclosure-share-authorization.js'
 import { runBrowserWriteTarget } from '../browser-cloud/browser-session-target.js'
@@ -162,6 +163,18 @@ export const authorizeToolExecution = async (
   // Receipt metadata is admitted before the existing external-content gate;
   // opening bytes only at dispatch would stamp private provenance too late.
   const fileTool = auth.mcpEntries?.find((entry) => entry.exposedName === toolName)
+  if (['email_send', 'mailbox_send', 'gmail_draft_create', 'gmail_draft_update', 'clients_reply'].includes(toolName)) {
+    for (const id of EmailAttachmentIdsSchema.parse(args.attachmentIds ?? [])) {
+      const file = await admitRunAttachmentRead(prisma, {
+        organizationId: context.channel.organizationId, channelId: context.channel.id,
+        owningTeamId: context.channel.owningTeamId ?? null, actorContext: toolActorContext,
+        consumedSources: context.consumedSources,
+      }, id)
+      if (!file) return { decision: 'deny', result: toolDeniedResult(toolName, args, {
+        message: 'An attachment is unavailable. Nothing was sent.', reason: 'attachment_unavailable',
+      }) }
+    }
+  }
   if (fileTool?.originalToolName === 'bill_attach' && typeof args.attachmentId === 'string') {
     await admitRunAttachmentRead(prisma, {
       organizationId: context.channel.organizationId, channelId: context.channel.id,

@@ -18,7 +18,7 @@ import { gmailFetch } from './gmail-draft-transport.js'
 
 export { gmailFetch } from './gmail-draft-transport.js'
 import { fingerprintMessage, fingerprintOf } from './gmail-draft-fingerprint.js'
-import { preflightGmailDraft } from './gmail-draft-preflight.js'
+import { preflightGmailDraft, prepareGmailDraftUpdate } from './gmail-draft-preflight.js'
 import {
   toRecord,
   type ComposeDraftInput,
@@ -259,15 +259,11 @@ export const updateDraftForUser = async (
     if (!live.editable) {
       throw new GmailDraftError('DRAFT_NOT_SENDABLE', 'edit this draft in Gmail')
     }
-    const message = {
-      ...input.message,
-      ...(live.inReplyTo ? { inReplyTo: live.inReplyTo } : {}),
-      ...(live.references.length > 0 ? { references: live.references } : {}),
+    if (input.retainedAttachmentFingerprints && fingerprintOf(live) !== existing.contentFingerprint) {
+      throw new GmailDraftError('DRAFT_CHANGED')
     }
-    update = {
-      message,
-      prepared: preflightGmailDraft(message, existing.providerThreadId ?? undefined),
-    }
+    update = prepareGmailDraftUpdate(input.message, live, existing.providerThreadId ?? undefined,
+      input.retainedAttachmentFingerprints)
   } catch (error) {
     // This was only a read/shape validation. No provider mutation has begun,
     // so an owned claim can safely be made editable again.

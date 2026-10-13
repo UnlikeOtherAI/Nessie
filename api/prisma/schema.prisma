@@ -10179,6 +10179,8 @@ model EmailMessage {
   envelopeRecipients Json                       @default("[]") @map("envelope_recipients")
   subject            String
   textBody           String                     @map("text_body")
+  // Source fingerprints and accounted snapshots, prepared before this row is queued.
+  outboundAttachments Json                      @default("[]") @map("outbound_attachments")
   // Stored already sanitized at ingest (allowlist; remote images neutralized).
   htmlBody           String?                    @map("html_body")
   snippet            String

@@ -134,3 +134,4 @@ export * from './builtin-system-tool-feedback.js'
 export * from './product-awareness.js'
 
 export { stableJsonStringify, hashJsonValue } from './json-fingerprint.js'
+export * from './email-attachments.js'
