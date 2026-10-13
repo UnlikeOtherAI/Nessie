@@ -212,3 +212,11 @@ test('SMTP action status is user-entitled and explicitly private no-store', asyn
     await app.close()
   }
 })
+
+test('agent reads cannot invoke the human provider mark-read endpoint', async () => {
+  const { app } = makeApp({ actorType: 'agent' })
+  const response = await app.inject({ method: 'POST',
+    url: `/api/mail/accounts/gmail/${ACCOUNT_ID}/threads/thread/read`, payload: { messageIds: ['message'] } })
+  assert.equal(response.statusCode, 403)
+  await app.close()
+})

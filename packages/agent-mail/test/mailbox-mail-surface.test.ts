@@ -137,7 +137,8 @@ test('related-thread discovery caps a huge mailbox without an unbounded search r
   const session = {
     searchUids: async (criteria: ImapPart[]) => {
       requests.push(criteria)
-      return Array.from({ length: 100 }, (_, index) => 1_000_000 - requests.length * 100 - index)
+      const upper = Number(String(criteria[0]).split(':').at(-1))
+      return Array.from({ length: 100 }, (_, index) => upper - index)
     },
   } as unknown as ImapSession
   const discovered = await discoverRelatedThreadUids(session, 'root@example.test', 1_000_001)
@@ -158,11 +159,11 @@ test('related-thread discovery includes an older root when the signed seed is it
       return criteria.includes('OR HEADER MESSAGE-ID ') ? [900, 899] : [900]
     },
   } as unknown as ImapSession
-  const discovered = await discoverRelatedThreadUids(session, 'root@example.test', 10_001)
+  const discovered = await discoverRelatedThreadUids(session, 'root@example.test', 901)
 
-  assert.deepEqual(discovered, { capped: true, uids: [900, 899] })
+  assert.deepEqual(discovered, { capped: false, uids: [900, 899] })
   assert.deepEqual(requests[0], [
-    'UID 9901:10000', ' ', 'OR HEADER MESSAGE-ID ', { literal: 'root@example.test' },
+    'UID 801:900', ' ', 'OR HEADER MESSAGE-ID ', { literal: 'root@example.test' },
     ' OR HEADER REFERENCES ', { literal: 'root@example.test' },
     ' HEADER IN-REPLY-TO ', { literal: 'root@example.test' },
   ])
@@ -205,4 +206,17 @@ test('BODYSTRUCTURE rejects excessive nesting and part counts', () => {
   const many = `(${Array.from({ length: 101 }, () => leaf).join(' ')} "MIXED")`
   assert.deepEqual(parseImapBodyStructure(`* 1 FETCH (UID 1 BODYSTRUCTURE ${nested})`), [])
   assert.deepEqual(parseImapBodyStructure(`* 1 FETCH (UID 1 BODYSTRUCTURE ${many})`), [])
+})
+
+
+test('related discovery rejects out-of-window provider UIDs and stops at the exact arrival allocation', async () => {
+  const requests: ImapPart[][] = []
+  const session = { searchUids: async (criteria: ImapPart[]) => {
+    requests.push(criteria)
+    return [0, 501, 599, 600, 601, 900]
+  } } as unknown as ImapSession
+  assert.deepEqual(await discoverRelatedThreadUids(session, 'root@example.test', 1001,
+    { uidFrom: 550, uidUntil: 601, uidValidity: 7 }), { capped: false, uids: [599, 600] })
+  assert.equal(requests.length, 1)
+  assert.equal(requests[0]?.[0], 'UID 550:600')
 })

@@ -265,8 +265,8 @@ the named monitor's unresolved authorization failure.
   repeats live viewer
   authorization before it opens. Search/read and Gmail-draft tools return the
   same canonical review references. `mailbox_compose` uses the universal
-  AgentCard form: **Send** is
-  a user response, never send authority, while **Edit** claims and preserves
+  AgentCard form: **Send** is explicit human authority for the exact submitted
+  email through the current owner/team send service, while **Edit** claims and preserves
   the current non-secret draft fields without requiring an incomplete draft to
   pass send validation. It opens the canonical `/mail` composer through the
   shared router. Its opaque
@@ -274,8 +274,8 @@ the named monitor's unresolved authorization failure.
   account is authorized again before it renders. A Gmail draft doorway also
   renders its owner-authorized live preview in chat with direct **Send** and
   **Edit** actions; Send uses the same human Gmail draft route, while Edit
-  opens that same composer. The later agent send still crosses the existing
-  approval gate.
+  opens that same composer. Canonical form Send does not wake a model or ask for a second approval;
+  an ordinary agent send outside this form still crosses its existing approval gate.
 - **Complete Gmail reads and external side effects are replay-safe.**
   Agent message/thread/draft reads impose no cumulative HTTP/body-byte or MIME
   count/depth allowance. Iterative MIME traversal reads complete valid messages;
@@ -300,6 +300,13 @@ the named monitor's unresolved authorization failure.
   attachments or non-plain MIME remain provider-owned, show their metadata, and
   offer Gmail rather than a lossy PATCH or local Send. Gmail MIME parsing validates provider structure without refusing valid headers,
   parts, nesting, attachments, filenames or decoded bodies for an effort budget.
+- **Draft grants cannot send autonomously.** A Clients email `draft` grant
+  wakes its agent for a proposal. Reply admission and the final locked SMTP
+  boundary both refuse an unapproved draft, including a grant changed from
+  `auto` while work waits. Only the server-verified consumed human approval of
+  the exact continued `clients_reply` call permits that reviewed send; a
+  supplied approval flag, changed words, another tool call or another run does
+  not. This never authorizes an agent to approve its own proposal.
 - **Exact mail approval is private and short-lived.** A pending
   `gmail_draft_send` or `mailbox_send` approval may fetch one frozen full
   envelope/body preview only for its pinned approver; public approval reads
@@ -510,3 +517,164 @@ headers or logs. Native normalized mail persistence is a content-free replay
 receipt, and the migration removes former copied mail body/profile fields.
 
 See [configuration and tests](../testing/mail-arrival-events.md).
+
+### Human read state and compose cancellation
+
+A provider GET, automatic refresh, agent read or chat preview remains a PEEK.
+Opening a conversation in Mail explicitly posts its displayed message IDs to
+`POST /api/mail/accounts/:source/:accountId/threads/:threadId/read`. Gmail removes
+only their `UNREAD` labels (requiring the already granted `gmail.modify`
+capability); IMAP adds `\Seen` only after live thread membership, UIDVALIDITY and
+current mailbox entitlement checks. Messages arriving after the displayed
+selection remain unread. Explicitly opening a conversation preview marks its
+displayed selection too; automatic preview offers and background reads remain PEEK. Failed writes restore the list and refetch provider
+truth; unread-only views optimistically remove the opened row.
+The reader shows a localized inline error when its mark-read write fails. The
+message belongs to that account, folder and conversation; navigating elsewhere
+does not carry it into another email. Folder Save uses the shared form-error
+presentation for transport and authorization refusals.
+Mail Settings opens the canonical account detail directly: Company connections
+for shared mailboxes, Connected accounts for personal mail. The doorway carries
+no team override and needs no mailbox-list lookup; the selected team still
+governs server entitlement and separates cached folder policies.
+
+The canonical compose tool posts the existing AgentCard form directly. A mail
+form's Cancel uses a structural non-submitting action, claims the card once,
+closes it and publishes its updated state. It creates no response message,
+agent wake or inference continuation. Compose forms never park a waiting run.
+Send directly uses the existing human connected-mail send service. The server-only
+`AgentCard.mailCompose` record fixes the source, account, folder and reply references;
+generic `card_post` cannot attach it. Current human ownership/team entitlement is
+checked again. The first press freezes the exact submitted recipients, subject
+and body, and the card UUID identifies the durable provider send. Identical lost-response
+retries never dispatch again; altered retries and Cancel/Edit after a send starts
+are refused. Gmail retains its existing undo interval. No Send response wakes a
+model or creates a second approval prompt; ordinary agent send tools retain their
+approval gates. IMAP reply UIDs retain their folder and UIDVALIDITY through PEEK.
+Human folder reads, mark-read writes, compose replies and cache keys use that
+same structural folder reference.
+
+Admin → Email addresses now joins the current viewer's personal mail accounts
+with the selected team's shared mailbox accounts from the existing account
+inventory. Google and Microsoft OAuth accounts remain personally owned and
+private; another person's OAuth account is never listed. Every row and the
+in-mail settings action open the same canonical account detail.
+
+### Folder action policy
+
+A connection stores content-free mail action settings per selected team. An
+unset policy inherits existing exact-account triggers. A folder's Inherit choice
+reads that team's whole-mailbox default. Provider Junk/Spam and Trash placement
+has a No action default. An explicit authorized folder-agent choice admits it;
+an explicitly saved Inherit on the excluded folder can use a named, currently
+authorized whole-mailbox default. Legacy whole-mailbox Inherit remains excluded.
+Google Spam/Trash and Microsoft Junk/Deleted IDs come from provider metadata.
+Each actual excluded label needs its own explicit choice: an Inbox override cannot
+admit Spam, and ambiguous excluded multi-label placement fails closed. For Gmail messages with several labels, an explicit No action wins. One
+explicit agent wins over inheritance; conflicting explicit agents fail closed.
+Routing consumes existing tool and mailbox grants and never creates permissions.
+A private mailbox's settings in one team do not overwrite another team's policy.
+
+## Unattended mail outcomes and read disposition
+
+The existing private routed mail event and Clients email responder flows own unattended mail processing.
+Their durable delivery/conversation facts establish this scope; interactive requests and other
+trigger kinds continue to publish their normal replies. After a successful mail run, a structured
+model judgement chooses `notify` or `silent` from the standing instruction and completed outcome.
+The model judges meaning in every language; application code never matches prose or keywords.
+Ignored mail and a completed routine standing instruction default to silent. A useful draft,
+required decision, actionable finding, failed tool, approval or access notice stays visible.
+Malformed or unavailable judgement preserves notification.
+
+Silent completion uses the normal atomic run completion and durable follow-up, retaining run,
+invocation, tool and task audit without a message, notification, reaction or rolling status row.
+Approval and automatic continuations retain the trigger and resolve the exact initial delivery
+through bounded, same-agent/thread/organisation and unchanged-principal run ancestry. The initial
+receipt keeps its unique dispatch run; a continuation never claims a second delivery slot. Mail
+eligibility and live private-owner/team admission are rechecked on the continued run.
+The current folder routing policy and actual native provider placement are authoritative
+at retry and queued admission too; inherited Spam exclusion cannot defeat an explicit
+authorized folder override.
+Unattended text is withheld from streaming until disposition. `mail_present` holds its authorized,
+content-free Mail doorway in the run instead of publishing an early “Open mail” card; a notify
+completion carries it on the single final message. Its typed deferred output contains only
+`delivery: "deferred"` and `reviewUrl`, without a fabricated message reference. Gmail drafts similarly defer the doorway;
+a prepared draft or an actual decision card requires attention. `mailbox_compose` posts the shared
+compose/reply card directly for mailbox or Gmail, with Send, Edit and Cancel. It uses no waiting
+run: Send directly uses the human Mail route; Edit opens the canonical Mail surface and Cancel
+closes the card without waking a model. An unattended compose card is the delivered answer,
+so completion adds no duplicate prose bubble; a later failed-tool notice still appears. Explicit interactive presentation
+continues to post immediately. No already-published record is deleted to manufacture silence.
+Crash-resumed mail runs restore those structural card/failure facts from their exact run-owned
+card and tool audit, checking the same agent, conversation and organisation before disposition.
+IMAP compose and send preserve `{folder, uidValidity, inReplyToUid}` from the actual read.
+Every UID reply requires UIDVALIDITY, including default and case-insensitive INBOX; PEEK checks that epoch before fetching,
+and a changed epoch or missing referenced message refuses before SMTP. A folder-local UID is
+never interpreted as an INBOX UID. The canonical Mail doorway carries the structural folder. Only the server's canonical compose tool
+persists an immutable `AgentCard.mailCompose` binding containing the entitled source/account and exact
+reply references. Generic `card_post` cannot supply it. The human Send route rechecks current viewer
+and selected-team entitlement, derives From from the account, validates editable fields, and uses
+card-scoped durable idempotency. No subject, recipients, body or credential enters this binding.
+
+`mailbox_read` remains `BODY.PEEK`; agent inspection never changes a person's unread state.
+`mailbox_mark_read` is an independently granted connected-mail tool for an explicit standing
+instruction or interactive request. Input is `{ connectionId?, folder?, uidValidity, uids }`:
+folder defaults to INBOX and UIDs are 1–50 distinct positive unsigned 32-bit integers.
+Search/read return the selected folder's UIDVALIDITY. The tool selects that exact folder,
+requires matching UIDVALIDITY and verifies every UID still exists before one additive
+`UID STORE <exact-list> +FLAGS.SILENT (\Seen)`. It neither sends mail nor changes other flags.
+A missing message or changed UIDVALIDITY refuses the whole operation.
+
+Immediately before STORE, the mailbox connection row lock serializes against ownership transfer
+and grant changes. The live selector rechecks the explicit agent grant, private effective owner
+and grant issuer (including the owner PA), ownership revision, active status and selected-team
+boundary. The lock remains held through that bounded provider write. Credential failures use the
+existing reconnect remedy, while revoked or transferred access cannot execute the disposition.
+Folder actions share the canonical account detail page. Both Mailbox settings
+and Email addresses open it. Private IMAP routes use the same owner-private
+agent home as ordinary agent conversation delivery; Gmail offers only the
+Personal Assistant's existing identity delegation. Shared Clients mail uses
+its existing endpoint responder and monitor authority, without a second wake.
+Selecting an agent creates a server-owned exact-account event trigger for
+private delivery. Inherit excludes these routing triggers and keeps legacy
+exact-account watches; an explicit agent excludes legacy watches. Current
+settings, owner revision and grants are checked again before queued inference.
+
+iCloud Mail is offered in the mailbox picker. Its existing address-first flow
+uses Apple app-specific passwords and automatic secure IMAP/SMTP discovery;
+it does not offer an Apple OAuth flow. Provider setup references are
+[Apple's server settings](https://support.apple.com/en-ie/102525) and
+[app-specific passwords](https://support.apple.com/en-us/102654).
+
+Saving IMAP folder actions establishes any missing non-Inbox provider STATUS
+baseline before the settings transaction. The owner revision and connection
+configuration are checked before each metadata read and again under the save
+lock. Concurrent arrival cursors are preserved. A private mailbox transfer
+clears folder settings and baselines and disables the former owner's dedicated
+routing triggers in the same transaction as the ownership change.
+
+Clients draft-mode email replies render through the same canonical card block
+renderer as personal mail compose forms. The full frozen recipient, subject
+and body are fetched from an approver-authorized preview route. Send approves
+the original immutable `clients_reply` proposal; its existing consumed proof
+and live endpoint grant still control SMTP. Cancel rejects the original
+approval and closes the form. Editing a frozen approval requires a new proposal.
+
+Graph folder discovery follows provider child-folder identities and resolves
+Junk and Deleted items through their well-known resource addresses. The
+Graph v1 folder query does not request beta-only `wellKnownName` properties.
+See [Microsoft's folder resource contract](https://learn.microsoft.com/en-us/graph/api/resources/mailfolder?view=graph-rest-1.0).
+
+Microsoft settings and delta sync share one bounded recursive folder discovery
+(up to 2,000 folders, 20 pages per parent). At a completed incremental-cycle
+boundary, current folders retain their exact opaque delta cursors, deleted folders
+leave the inventory, and new folders receive a cutoff captured before discovery.
+Their historic mail cannot wake an agent; arrivals after that cutoff remain eligible
+across continuation pages and later deltas. Discovery never runs inside an unfinished
+page sequence, and an empty completed inventory still discovers new folders.
+
+Folder settings require the provider's actual, nonempty label/folder name. An
+incomplete provider response fails the read rather than displaying an opaque ID
+as a name or omitting a real routing row. Native account ownership uses the
+connection table's nonnullable personal owner; shared/private IMAP ownership uses
+its separate selected-team/person predicate and captured ownership revision.

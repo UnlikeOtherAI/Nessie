@@ -88,6 +88,7 @@ export const requestJson = async (
     headers?: Record<string, string>
     body?: string
     goneOk?: boolean
+    notFoundOk?: boolean
   } = {},
 ): Promise<{ status: number; body: unknown }> => {
   const response = await fetchImpl(input, {
@@ -98,7 +99,7 @@ export const requestJson = async (
   if (response.ok) {
     return { status: response.status, body: await response.json() }
   }
-  if (init.goneOk && response.status === 410) {
+  if ((init.goneOk && response.status === 410) || (init.notFoundOk && response.status === 404)) {
     return { status: response.status, body: undefined }
   }
   let code: string | undefined

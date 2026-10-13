@@ -151,6 +151,7 @@
     "conversations": "Conversaciones de correo",
     "selectConversation": "Selecciona un correo para leerlo.",
     "loadConversationError": "No se pudo cargar esta conversación.",
+    "markReadError": "No se pudo marcar este correo como leído.",
     "loadingConversation": "Cargando conversación…",
     "loadingAccounts": "Cargando cuentas conectadas…",
     "accountsError": "No se pudieron cargar tus cuentas conectadas.",

@@ -35,7 +35,14 @@ export const EmailAddressesPage = () => {
   const teams = useTeams()
   const teamName = teams.data?.find((team) => team.id === teamId)?.name
   const accounts = useAccounts(teamId ? teamScopeValue(teamId) : '', canManage && Boolean(teamId))
-  const addresses = (accounts.data?.accounts ?? []).filter((account) => account.kind === 'mailbox')
+  const personal = useAccounts('me', canManage && Boolean(teamId))
+  const addresses = [...(accounts.data?.accounts ?? []), ...(personal.data?.accounts ?? [])]
+    .filter((account) => account.purpose === 'mail' && (account.kind === 'mailbox' || account.kind === 'comms'))
+  const inventory = {
+    isError: accounts.isError || personal.isError,
+    isLoading: accounts.isLoading || personal.isLoading,
+    refetch: () => Promise.all([accounts.refetch(), personal.refetch()]),
+  }
   const rail = useHelpRail('email-addresses')
   const ready = canManage && Boolean(teamId)
 
@@ -72,7 +79,7 @@ export const EmailAddressesPage = () => {
             <QueryState
               errorLabel={t('emailAddresses.loadError')}
               loadingLabel={t('emailAddresses.loading')}
-              query={accounts}
+              query={inventory}
             >
               {() => (
                 <AccountsList

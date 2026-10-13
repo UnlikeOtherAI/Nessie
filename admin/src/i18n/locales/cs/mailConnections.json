@@ -151,6 +151,7 @@
     "conversations": "Poštovní konverzace",
     "selectConversation": "Vyberte e-mail, který chcete číst.",
     "loadConversationError": "Konverzaci se nepodařilo načíst.",
+    "markReadError": "Tento e-mail se nepodařilo označit jako přečtený.",
     "loadingConversation": "Načítání konverzace…",
     "loadingAccounts": "Načítání připojených účtů…",
     "accountsError": "Připojené účty se nepodařilo načíst.",

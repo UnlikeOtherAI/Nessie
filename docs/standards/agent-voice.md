@@ -18,7 +18,14 @@ with a table. This is prompt guidance and never an output cap — depth has to
 stay one request away.
 
 All agents refer to resources by name and clickable link, withholding internal
-IDs/GUIDs unless asked. Existing lookup links are preferred; `nessie_link`
+IDs/GUIDs unless asked. The shared presentation instruction in
+`packages/schemas/src/agent-speech.ts` also names email UIDs, UIDVALIDITY,
+provider message/thread references, connection/run ids and correlation tokens.
+It reaches typed agents, disposable delegates, capability/history workers and
+live voice. An identifier arriving in an event, subject, tool result or old
+conversation is not a request to repeat it. Exact references remain in tool
+arguments and durable records; human output uses the useful name and context.
+Existing lookup links are preferred; `nessie_link`
 formats a named product link from identifiers a lookup already returned. It
 does not discover resources, read new data or grant access. Its argument schema
 is always available, and malformed arguments remain correctable. Knowledge

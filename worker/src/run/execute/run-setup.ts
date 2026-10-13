@@ -1,3 +1,4 @@
+import { isUnattendedMailAutomation } from './mail-automation-outcome.js'
 import { prepareContinuationBrowserSessions } from '../browser-cloud/continuation-sessions.js'
 import { privateTodoRecallScopeForTools } from './agent-todo-disclosure.js'
 import type { RunExecutionSetup } from './run-setup-contract.js'
@@ -88,6 +89,7 @@ export const prepareRunExecution = async (
     trigger: { id: string; rootMessageId: string | null }
   },
 ): Promise<RunExecutionSetup> => {
+  context.mailAutomation = await isUnattendedMailAutomation(deps, payload, context)
   await prepareContinuationBrowserSessions(deps.cloudBrowser, context.run.continuationOfRunId)
   // The reader needs nothing tool admission decides, and tool admission never
   // reads the sink the reader's window is checked against, so the UOA read
@@ -270,10 +272,12 @@ export const prepareRunExecution = async (
         isHandoffTurn: input.isHandoffTurn,
       },
       mailbox: {
+        hasComposeTool: resolvedToolIds.has('mailbox_compose'),
         hasGoogleMailTools: resolvedToolIds.has('gmail_search')
           || resolvedToolIds.has('gmail_draft_create'),
         hasConnectedMailboxTools: resolvedToolIds.has('mailbox_search')
-          || resolvedToolIds.has('mailbox_send'),
+          || resolvedToolIds.has('mailbox_send') || resolvedToolIds.has('mailbox_read')
+          || resolvedToolIds.has('mailbox_mark_read'),
         hasCalendarTools: resolvedToolIds.has('calendar_events_list')
           || resolvedToolIds.has('calendar_event_create'),
         hasDelegate: resolvedToolIds.has('delegate'),

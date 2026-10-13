@@ -39,6 +39,7 @@ export const completeRunExecution = async (
     markedDone?: boolean
     /** Configured policy work answered with a bare mark: nothing to report. */
     concludedQuietly?: boolean
+    mailOutcome?: import("./mail-automation-outcome.js").MailAutomationOutcome
     toolCallsUsed: number
   },
 ): Promise<void> => {
@@ -64,8 +65,14 @@ export const completeRunExecution = async (
       taskId: context.task.id,
     },
     async (tx) => {
+      if (input.mailOutcome) await tx.taskEvent.create({ data: {
+        taskId: context.task.id, eventType: 'run.mail_outcome',
+        payload: { outcome: input.mailOutcome, runId: context.run.id },
+      } })
       let delivery: RunCompletionFollowupJobPayload['delivery']
       if (await recordDelegationCompletion(tx, context, input.responseText)) {
+        delivery = { kind: 'silent' }
+      } else if (input.concludedQuietly) {
         delivery = { kind: 'silent' }
       } else if (input.reactionWasTheAnswer) {
         delivery = { kind: 'reaction', sourceMessageId: payload.messageId }
