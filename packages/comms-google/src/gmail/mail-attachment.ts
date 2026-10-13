@@ -19,7 +19,8 @@ export const readGmailMailAttachment = async (
 ): Promise<{ content: Buffer; filename: string; contentType: string } | null> => {
   const { body } = await requestJson(fetch, 'messages.get',
     `${GMAIL_API_BASE}/messages/${encodeURIComponent(input.messageId)}?format=full`,
-    { headers: { authorization: `Bearer ${accessToken}` } })
+    { headers: { authorization: `Bearer ${accessToken}` },
+      maxResponseBytes: Math.ceil(input.maxBytes / 3) * 4 + 1024 * 1024 })
   const message = body as { id?: string; threadId?: string; payload?: Part }
   if (message.id !== input.messageId || message.threadId !== input.threadId) return null
   const files = [...gmailMimeParts(message.payload)].filter((part) => part.filename

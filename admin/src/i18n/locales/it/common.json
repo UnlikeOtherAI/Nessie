@@ -130,7 +130,9 @@
     "closeNamedPreview": "Chiudi l’anteprima di {{name}}",
     "downloading": "Download in corso…",
     "download": "Scarica",
-    "closePreview": "Chiudi anteprima"
+    "closePreview": "Chiudi anteprima",
+    "downloadNamed": "Scarica {{name}}",
+    "downloadFailed": "Impossibile scaricare il file. Riprova."
   },
   "open": "Apri",
   "visibility": {
