@@ -390,6 +390,17 @@ real-row tests cover limited/outage/full read and resume, plus prepared-card
 context and existing chat-answer/claim races. These additions await the next
 scoped database and worker build gate.
 
+The `d109eb425` run passed source ESLint and translations, then stopped with
+one TypeScript error: the structural room helper did not narrow the first
+agent's optional array element. The preflight now explicitly binds and checks
+that agent. No database or build pass is claimed for the failed run.
+The source audit additionally applies the shared predicate to attachment
+inventory filenames and images copied onto new cards. A real-row worker case
+substitutes only unavailable authority discovery, proves recent inventory
+remains readable, refuses an old image before card creation, and preserves
+both attachments. A delayed old orchestration trigger is checked before any
+decision or budget notice reads its queued content.
+
 Run focused server checks through Turbo, with `DATABASE_URL` exported:
 
 ```sh

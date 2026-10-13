@@ -241,7 +241,6 @@ export const respondToAgentCard = async (
   },
 ): Promise<AgentCardRespondResult> => {
   const userId = input.actorContext.actor.actorId;
-  assertCompanyHistoryReadable(input.card.historyPolicy, input.card.message.createdAt);
   // A ticket's work thread is steered only by its board's editors, through
   // their own messages. An answer here would resume the work, or start an
   // ordinary run in its thread, on anyone's say who reads the channel — so
@@ -254,6 +253,7 @@ export const respondToAgentCard = async (
       "Cards are not answered in a ticket's work thread. Comment on the ticket to give the agent more information.",
     );
   }
+  assertCompanyHistoryReadable(input.card.historyPolicy, input.card.message.createdAt);
   const prepared = await prepareResponse(deps, {
     actionKey: input.actionKey,
     card: input.card,

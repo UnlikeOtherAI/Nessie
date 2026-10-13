@@ -11,6 +11,8 @@ import type { RunContext } from '../../src/run/execute/types.js'
 import { loadMessageCardNotes } from '../../src/run/message-cards.js'
 import { claimCardWithTypedAnswer, loadAnswerableCard } from '../../src/run/orchestrate-card-answer.js'
 import { postAgentCard } from '../../src/run/pa-tools/agent-card-post.js'
+import { runAttachmentListTool } from '../../src/run/pa-tools/attachments.js'
+import { runCardPostTool } from '../../src/run/pa-tools/cards.js'
 import type { BuiltinToolRuntimeContext } from '../../src/run/tool-types.js'
 import { runDatabaseTest } from './support.js'
 
@@ -235,6 +237,33 @@ runDatabaseTest('prepared answers do not copy an older card into fresh agent con
   }
   assert.ok(await loadAnswerableCard(prisma, { ...input, historyPolicy: { kind: 'full', since: null } }))
   assert.equal((await prisma.agentCard.findUniqueOrThrow({ where: { id: posted.cardId } })).status, 'open')
+})
+
+runDatabaseTest('attachment inventory and new card images withhold old chat-linked sources during authority outage', async t => {
+  const prisma = new PrismaClient()
+  const s = await seed(prisma)
+  t.after(() => cleanup(prisma, s).then(() => prisma.$disconnect()))
+  const old = await personSays(prisma, s, 'old image source')
+  await prisma.message.update({ where: { id: old.id }, data: { createdAt: new Date(Date.now() - 30 * 24 * 60 * 60_000) } })
+  const recent = await personSays(prisma, s, 'recent image source')
+  const attach = (messageId: string, filename: string) => prisma.attachment.create({ data: {
+    organizationId: s.organizationId, uploaderId: s.ownerId, messageId, filename,
+    kind: 'image', mime: 'image/png', sizeBytes: 20n, storageKey: `synthetic/${randomUUID()}`,
+  } })
+  const older = await attach(old.id, 'old-source-canary.png')
+  const current = await attach(recent.id, 'recent-source-canary.png')
+  const tool = context(prisma, s)
+  // Replace only organization authority discovery; content queries remain real PostgreSQL reads.
+  tool.prisma = new Proxy(prisma, { get(target, key) {
+    return key === 'organization' ? { findUnique: async () => null } : Reflect.get(target, key)
+  } })
+  const listed = await runAttachmentListTool(tool, { threadId: s.threadId })
+  assert.ok(listed.outputPreview.includes(current.filename))
+  assert.ok(!listed.outputPreview.includes(older.filename))
+  await assert.rejects(runCardPostTool(tool, { card: { schemaVersion: 1, title: 'Old source',
+    blocks: [{ type: 'image', attachmentId: older.id, alt: 'Retained image' }],
+    actions: [{ key: 'done', label: 'Done', submits: false }] } }), /not available to show/)
+  assert.equal(await prisma.attachment.count({ where: { id: { in: [older.id, current.id] } } }), 2)
 })
 
 runDatabaseTest('an approved continuation takes over the suspended run\u2019s claim, through Postgres JSON equality', async (t) => {

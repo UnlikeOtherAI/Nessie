@@ -1,7 +1,8 @@
 import { Readable } from 'node:stream'
 
 import { classifyUpload } from '@nessie/knowledge'
-import { attributionFromActorContext, collectStream } from '@nessie/runtime'
+import { attributionFromActorContext, collectStream,
+  companyMessageHistoryWhere, resolveCompanyHistoryPolicy } from '@nessie/runtime'
 import { KNOWLEDGE_EXTRACT_MAX_ATTACHMENT_BYTES } from '@nessie/schemas'
 import { fileServiceFor } from '../file-service.js'
 import { markUnknownPrivateConversationChannels } from '../execute/private-conversation-lineage.js'
@@ -102,8 +103,9 @@ export const runAttachmentListTool = async (
     ? { thread: { channelId: input.channelId, channel: visibleChannel } }
     : { thread: { id: threadId, channel: visibleChannel } }
 
+  const history = await resolveCompanyHistoryPolicy(context.prisma, organizationId)
   const messages = await context.prisma.message.findMany({
-    where: messageWhere,
+    where: { AND: [messageWhere, companyMessageHistoryWhere(history)], deletedAt: null },
     select: {
       id: true,
       basisScopes: { select: { scopeId: true, scopeType: true } },

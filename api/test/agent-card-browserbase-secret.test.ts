@@ -268,10 +268,11 @@ test('a losing card claim cannot persist a Browserbase key that already probed',
     }),
   }
   const card = {
+    historyPolicy: { kind: 'local', since: null },
     browserLogin: null,
     expiresAt: null,
     id: 'card-id',
-    message: { basisScopes: [], rootMessageId: null },
+    message: { basisScopes: [], rootMessageId: null, createdAt: new Date() },
     messageId: 'message-id',
     organizationId: ORGANIZATION_ID,
     respondentUserIds: [],

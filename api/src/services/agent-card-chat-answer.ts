@@ -54,10 +54,11 @@ export const prepareChatCardHistory = async (
 ): Promise<CompanyHistoryPolicy> => {
   const since = new Date(Date.now() - 14 * 24 * 60 * 60_000)
   const recent: CompanyHistoryPolicy = { kind: 'unavailable', since }
-  if (!isOneOnOneAgentRoom({ memberCount: channel.members.length,
+  const agent = agents[0]
+  if (!agent || !isOneOnOneAgentRoom({ memberCount: channel.members.length,
     systemChannelType: channel.systemChannelType, type: channel.type }, agents)) return recent
   const waiting = await prisma.agentCard.findFirst({
-    where: { agentId: agents[0].id, organizationId: channel.organizationId, threadId,
+    where: { agentId: agent.id, organizationId: channel.organizationId, threadId,
       status: 'open', waitRun: { is: { status: 'waiting_input' } } },
     orderBy: { createdAt: 'desc' }, select: { message: { select: { createdAt: true } } },
   })

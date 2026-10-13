@@ -4,6 +4,7 @@ import {
   type AgentCardSpec,
   type CardPostToolInput,
 } from '@nessie/schemas'
+import { companyMessageHistoryWhere, resolveCompanyHistoryPolicy } from '@nessie/runtime'
 
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from '../tool-types.js'
 import { postAgentCard } from './agent-card-post.js'
@@ -34,6 +35,7 @@ const assertReachableImages = async (
     block.type === 'image' ? [block.attachmentId] : [],
   )
   if (attachmentIds.length === 0) return
+  const history = await resolveCompanyHistoryPolicy(context.prisma, context.channel.organizationId)
 
   const readerId =
     context.actorContext.actor.actorType === 'user'
@@ -58,6 +60,7 @@ const assertReachableImages = async (
     const visibleMessage = await context.prisma.message.findFirst({
       select: { id: true },
       where: {
+        ...companyMessageHistoryWhere(history), deletedAt: null,
         id: attachment.messageId,
         thread: {
           channel: readerId

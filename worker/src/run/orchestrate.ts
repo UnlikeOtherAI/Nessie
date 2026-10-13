@@ -1,5 +1,6 @@
 import {
   attributionFromActorContext,
+  assertCompanyHistoryReadable,
   CREDITS_EXHAUSTED_USER_MESSAGE,
   checkBudget,
   decideAgentEngagement,
@@ -8,6 +9,7 @@ import {
   isSinglePersonRoom,
   DecisionInputLimitError,
   resolveMentionedAgentDecisions,
+  resolveCompanyHistoryPolicy,
   type OrchestratorDecision,
   type PgRealtimeTransport,
   type ModelClient,
@@ -261,6 +263,10 @@ export const executeOrchestrateDecideJob = async (
     },
   })
   if ((triggerMessage?.role ?? role) !== 'user') return
+  if (triggerMessage && triggerMessage.createdAt.getTime() < Date.now() - 14 * 24 * 60 * 60_000) {
+    assertCompanyHistoryReadable(await resolveCompanyHistoryPolicy(deps.prisma, channel.organizationId),
+      triggerMessage.createdAt)
+  }
   const parsedPolicy = ChannelDecisionPolicySchema.safeParse(channel.decisionPolicy)
   const policy = parsedPolicy.success ? parsedPolicy.data : DEFAULT_CHANNEL_DECISION_POLICY
   const usePolicy = channel.type === 'standard'
