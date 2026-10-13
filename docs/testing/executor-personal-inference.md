@@ -104,3 +104,7 @@ owner overlays to check source-correct availability, owned computer metadata,
 withdrawn generation and caller/team refusals. Its Fastify host-list fixture
 checks closed source roles and another team's cloud profile exclusion while
 preserving the owned physical host. Central execution remains pending.
+
+Admission fixtures retain workspace visibility on global system builtins; privacy
+is supplied by the owner channel and funding overlay. Scoped settings retain the
+actual fixture owner as their required product audit author.
