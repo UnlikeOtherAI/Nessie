@@ -306,7 +306,14 @@ spending the session.
   page with a role — Helps when asked, Drafts for approval, Replies
   automatically — and at most one agent drafts or replies on a channel. Each
   channel has an activity room (a `client_channel` system channel) where its
-  agent's threads live. The record this is kept in moves onto the
+  agent's threads live. Activity is reached through the conversation's **Agent
+  activity** link, not the ordinary Channels list. Its channel, thread,
+  roster and live-event reads inherit the owning endpoint's live membership in
+  the selected team; no `ChannelMember` row or Join is needed. Stale channel
+  membership cannot preserve access after team revocation. Endpoint responders
+  and managers may post there; other team readers may read the activity.
+  The shared resolver is `resolveCommsActivityRoomAccess` in `@nessie/runtime`.
+  The record this is kept in moves onto the
   `clients.customer_message` internal event
   ([internal-events.md](internal-events.md); the plan is
   [event-triggers.md](../plans/2026-09-28-comms/event-triggers.md) §7).

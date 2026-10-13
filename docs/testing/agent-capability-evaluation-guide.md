@@ -247,6 +247,9 @@ Requested live run: [13 October 2026](email-journeys-20261013.md).
 
 ## Clients shared email responders
 
+The human reply composer's AI Email draft/edit/send flow and verbatim Send as
+it is action follow [Clients email reply verification](clients-ai-email.md).
+
 When requested, connect an enrolled shared email channel to a same-team shared
 agent through Clients → Channels → channel details → Agents. Keep provider
 delivery evidence separate from the controlled [email responder gate](clients-email.md).
