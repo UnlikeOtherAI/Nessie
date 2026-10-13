@@ -185,7 +185,8 @@
     "test:e2e:mail-sync-settings": "node e2e/mail-sync-settings/run.mjs",
     "test:e2e:mailbox-assistant-grant": "node e2e/comms/mailbox-assistant-grant.mjs",
     "test:e2e:clients-email": "node e2e/comms/email-agents.mjs",
-    "test:e2e:private-mailbox-transfer": "node e2e/private-mailbox-transfer/run.mjs"
+    "test:e2e:private-mailbox-transfer": "node e2e/private-mailbox-transfer/run.mjs",
+    "test:e2e:ai-email": "node e2e/comms/ai-email.mjs"
   },
   "dependencies": {
     "@dnd-kit/core": "^6.3.1",

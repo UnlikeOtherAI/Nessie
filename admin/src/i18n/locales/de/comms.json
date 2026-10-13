@@ -447,7 +447,11 @@
     "windowClosed": "Meta erlaubt eine Antwort nur innerhalb von 24 Stunden nach der letzten Nachricht des Kunden. Sie können antworten, sobald {{customer}} wieder schreibt.",
     "windowClosedExtended": "Meta erlaubt eine Antwort nur innerhalb von 7 Tagen nach der letzten Nachricht des Kunden. Sie können antworten, sobald {{customer}} wieder schreibt.",
     "counter": "{{used}} / {{max}}",
-    "attachFiles": "Dateien anhängen"
+    "attachFiles": "Dateien anhängen",
+    "sendAsIs": "Unverändert senden",
+    "aiEmail": "KI-E-Mail",
+    "aiEmailPreparing": "Wird vorbereitet…",
+    "aiEmailError": "Die E-Mail-Antwort konnte nicht erstellt werden. Bitte versuche es erneut."
   },
   "connect": {
     "title": "Facebook und Instagram verbinden",

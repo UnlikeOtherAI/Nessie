@@ -134,7 +134,8 @@ export const CommsReader = ({ id }: { id: string }) => {
               latestMessages={detail.data?.messages ?? []}
               nextMessagesCursor={detail.data?.nextMessagesCursor}
             />
-            <CommsConversationComposer conversation={conversation} messages={detail.data?.messages ?? []} />
+            <CommsConversationComposer key={conversation.id}
+              conversation={conversation} messages={detail.data?.messages ?? []} />
           </>
         ) : null}
       </QueryState>
