@@ -68,7 +68,7 @@ export const capabilityFor = (
   ...((model.maxOutputTokens ?? attempt.maxOutputTokens) === undefined ? {}
     : { maxOutputTokens: model.maxOutputTokens ?? attempt.maxOutputTokens }),
   model: attempt.modelName,
-  provider: 'local_device',
+  provider: attempt.inferenceSource?.kind === 'chatgpt' ? 'executor/chatgpt' : 'local_device',
   source: model.identitySource === 'owner_configuration' ? 'manual' as const : 'live' as const,
   structuredOutputMode: knownCapabilities(model).includes('json_schema') ? 'native-json' as const : 'text-only' as const,
   supportsChat: true,

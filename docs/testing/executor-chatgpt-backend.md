@@ -149,3 +149,5 @@ matching cloud coordinator source. The direct Ollama matcher remains physical.
 An accept-entry wait races actual host completion so a fenced/missing model
 fails with its outcome instead of waiting indefinitely. Production composition
 is still unavailable pending independent runtime and full source admission proof.
+Cloud host result capabilities identify `executor/chatgpt`; they never claim
+`local_device` processing merely because the signed host transport is local.
