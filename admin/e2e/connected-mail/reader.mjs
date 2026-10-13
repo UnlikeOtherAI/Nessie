@@ -33,7 +33,9 @@ const files = [
   { filename: 'notes.html', contentType: 'text/html', bytes: textFile },
 ]
 
-const html = '<h2>Launch plan</h2><p>Hello <strong>Casey</strong>,</p>'
+const html = '<style>.sender-brand{background-color:#24385f;color:white;padding:20px} '
+  + '@media screen and (max-width:500px){.sender-brand{padding:10px}}</style>'
+  + '<h2 class="sender-brand">Launch plan</h2><p>Hello <strong>Casey</strong>,</p>'
   + '<p>Here is the <a href="https://example.test/launch" target="_blank" rel="noopener noreferrer nofollow">launch document</a>.</p>'
   + '<ul><li>Review the proposal</li><li>Choose a launch date</li></ul>'
   + '<table><thead><tr><th>Item</th><th>Owner</th></tr></thead><tbody><tr><td>Design</td><td>Casey</td></tr></tbody></table>'
@@ -43,6 +45,8 @@ const html = '<h2>Launch plan</h2><p>Hello <strong>Casey</strong>,</p>'
 const fixtureFor = (source) => {
   const base = createMailFixtures()
   let imageAvailable = false
+  let readAttempts = 0
+  let readCompleted = false
   const accountId = source === 'gmail' ? 'gmail-1' : 'mailbox-1'
   const message = (threadId) => ({
     attachments: files.map((file, index) => ({ filename: file.filename, contentType: file.contentType,
@@ -53,10 +57,18 @@ const fixtureFor = (source) => {
       : 'Hi Casey,\n\nPlease review https://example.test/launch_(final).\nEmail hello@example.test with questions.\n\n  Thank you,\n  Alex',
     bodyFormat: threadId === 'thread-1' ? 'html' : 'text', cc: [], from: 'Casey <casey@acme.example>',
     id: 'message-1', inReplyTo: null, messageId: null, receivedAt: '2026-10-13T09:00:00Z',
+    unread: threadId === 'thread-1' && !readCompleted,
     subject: threadId === 'thread-1' ? 'Launch checklist' : 'Budget', threadId, to: ['alex@example.com'],
   })
-  return { ...base, accountId, recoverImageRead: () => { imageAvailable = true }, respond: async (route, request) => {
+  return { ...base, accountId, readAttempts: () => readAttempts, recoverImageRead: () => { imageAvailable = true }, respond: async (route, request) => {
     const url = new URL(request.url())
+    if (url.pathname.endsWith('/threads/thread-1/read')) {
+      readAttempts += 1
+      if (readAttempts === 1) return route.fulfill({ status: 502, contentType: 'application/json',
+        body: JSON.stringify({ error: { code: 'PROVIDER_FAILED', message: 'Unavailable' } }) })
+      readCompleted = true
+      return base.respond(route, request)
+    }
     const attachment = url.pathname.match(/\/messages\/message-1\/attachments\/(\d+)$/)
     if (attachment) {
       const file = files[Number(attachment[1])]
@@ -95,8 +107,14 @@ try {
     page.on('pageerror', (error) => errors.push(String(error)))
     try {
       await page.goto(`${adminUrl}/mail/${source}/${fixture.accountId}/threads/thread-1`, { waitUntil: 'domcontentloaded' })
-      const body = page.locator('.email-body').last()
+      const frame = page.locator('.email-html-frame')
+      const body = page.frameLocator('.email-html-frame').locator('#nessie-email-content')
       await body.getByRole('heading', { name: 'Launch plan' }).waitFor()
+      await page.waitForFunction(() => !document.querySelector('#mailbox-thread-thread-1')?.textContent.includes('Unread'))
+      await page.waitForResponse((response) => response.request().method() === 'POST'
+        && new URL(response.url()).pathname.endsWith('/read') && response.status() === 200)
+      assert.equal(fixture.readAttempts(), 2, 'a temporary first-open failure required a second tap')
+      assert.equal(await page.getByRole('alert').count(), 0)
       const formatting = await body.evaluate((element) => ({
         link: getComputedStyle(element.querySelector('a')).textDecorationLine,
         list: getComputedStyle(element.querySelector('ul')).listStyleType,
@@ -107,6 +125,14 @@ try {
       assert.equal(formatting.link, 'underline')
       assert.equal(formatting.list, 'disc')
       assert.ok(formatting.heading > formatting.text && formatting.paragraph > 0)
+      assert.equal(await body.locator('td').first().evaluate((element) => getComputedStyle(element).borderTopWidth), '0px')
+      assert.equal(await body.locator('h2').evaluate((element) => getComputedStyle(element).backgroundColor), 'rgb(36, 56, 95)')
+      assert.equal(await frame.getAttribute('sandbox'), 'allow-same-origin allow-popups allow-popups-to-escape-sandbox')
+      const imageRequests = []
+      await context.route('https://tracker.example/**', async (route) => {
+        imageRequests.push(route.request().url())
+        await route.fulfill({ body: picture, contentType: 'image/png' })
+      })
       assert.equal(await body.locator('img').getAttribute('src'), null, 'remote image fetched without the reader asking')
       assert.equal(await body.locator('img').evaluate((element) => getComputedStyle(element).display), 'none')
       const loadImages = page.getByRole('button', { name: 'Load images', exact: true })
@@ -114,6 +140,20 @@ try {
       const downloadButton = page.getByRole('button', { name: 'Download launch-photo.png', exact: true })
       assert.ok(await downloadButton.evaluate((element) => element.getBoundingClientRect().height) >= 44)
       await page.screenshot({ path: resolve(artifacts, `${source}-${width}-html.png`), fullPage: true })
+      assert.equal(imageRequests.length, 0)
+      const beforeImageHeight = await frame.evaluate((element) => element.clientHeight)
+      await loadImages.click()
+      await body.locator('img').evaluate((image) => new Promise((resolve) => {
+        if (image.complete) resolve()
+        else image.addEventListener('load', resolve, { once: true })
+      }))
+      await page.waitForFunction((before) => document.querySelector('.email-html-frame').clientHeight > before, beforeImageHeight)
+      assert.equal(imageRequests.length, 1)
+      assert.equal(await body.evaluate((element) => getComputedStyle(element.ownerDocument.documentElement).overflowY), 'hidden')
+      assert.equal(await frame.evaluate((element) => {
+        const content = element.contentDocument.getElementById('nessie-email-content')
+        return content.getBoundingClientRect().bottom <= element.clientHeight + 1
+      }), true, 'email content was clipped by its frame')
 
       await page.getByRole('button', { name: 'View launch-photo.png', exact: true }).click()
       const viewer = page.getByTestId('attachment-viewer')
