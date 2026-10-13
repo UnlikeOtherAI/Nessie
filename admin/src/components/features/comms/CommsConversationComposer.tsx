@@ -107,7 +107,8 @@ export const CommsConversationComposer = ({
   const replyDraft = useDraft(draftKey('comms-reply', `${conversation.id}:${conversation.endpointId}`), {
     initial: initialReply,
     local: { debounceMs: 300 },
-    isEmpty: (value) => value.body.trim().length === 0 && !value.submitted && !value.attachments?.length && !value.aiEmail,
+    isEmpty: (value) => value.body.trim().length === 0 && !value.submitted
+      && !value.attachments?.length && !value.aiEmail,
     revive: (value) => typeof value === 'object' && value !== null
       && 'body' in value && typeof value.body === 'string'
       && 'idempotencyKey' in value && typeof value.idempotencyKey === 'string'
@@ -346,7 +347,10 @@ export const CommsConversationComposer = ({
               displayStream={displayStream}
               endpoints={allEndpoints}
               locked={submitted || emailDraft.isPending}
-              onChoose={(next) => { setStreamChoice(next); replyDraft.setDraft((current) => ({ ...current, aiEmail: undefined })) }}
+              onChoose={(next) => {
+                setStreamChoice(next)
+                replyDraft.setDraft((current) => ({ ...current, aiEmail: undefined }))
+              }}
               selectedStream={selectedStream}
               streams={replyStreams}
               topic={conversation.topic}
@@ -421,17 +425,25 @@ export const CommsConversationComposer = ({
             </button>
           ) : null}
           <button className="admin-compose-send comms-compose-send" disabled={sendDisabled} type="submit">
-            {activeMode === 'reply' ? t(selectedStream?.provider === 'email' ? 'composer.sendAsIs' : 'composer.send') : t('reader.addNote')}
+            {activeMode === 'reply'
+              ? t(selectedStream?.provider === 'email' ? 'composer.sendAsIs' : 'composer.send') : t('reader.addNote')}
           </button>
         </div>
       </ComposerShell>
       <Dialog open={emailOpen && Boolean(replyDraft.draft.aiEmail)} size="lg" title={t('composer.aiEmail')}
         onClose={() => setEmailOpen(false)}>
-        <MailDraftForm draft={replyDraft.draft.aiEmail ? { ...replyDraft.draft.aiEmail, text: replyDraft.draft.aiEmail.body } : undefined}
-          loading={false} failed={false} pending={mutation.reply.isPending || filesNotReady} error={error?.message ?? null}
+        <MailDraftForm
+          draft={replyDraft.draft.aiEmail
+            ? { ...replyDraft.draft.aiEmail, text: replyDraft.draft.aiEmail.body } : undefined}
+          attachments={sendsFiles ? <ComposerAttachments attachments={files} /> : null}
+          loading={false} failed={false} pending={mutation.reply.isPending || filesNotReady}
+          error={error?.message ?? null}
           onBodyChange={(next) => replyDraft.setDraft((current) => ({ ...current,
             aiEmail: current.aiEmail ? { ...current.aiEmail, body: next } : undefined }))}
-          onCancel={() => { setEmailOpen(false); replyDraft.setDraft((current) => ({ ...current, aiEmail: undefined })) }}
+          onCancel={() => {
+            setEmailOpen(false)
+            replyDraft.setDraft((current) => ({ ...current, aiEmail: undefined }))
+          }}
           onSend={() => void submit(undefined, replyDraft.draft.aiEmail)} />
       </Dialog>
       {savedReplies ? (

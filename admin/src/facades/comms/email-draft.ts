@@ -1,4 +1,4 @@
-import { useMutation } from '@tanstack/react-query'
+import { useMutation } from '../../providers/useContentMutation'
 import { CommsEmailDraftSchema, type CommsEmailDraftInput } from '@nessie/schemas'
 import { useApiClient } from '../../providers/ApiClientProvider'
 
