@@ -38,7 +38,7 @@ import '../../src/styles.css'
  *   file=1                  a file already chosen
  *   step=choose|reading|review|adding|done
  *   found=N                 how many people the reading found (48 for a file, 4 for text unless said)
- *   list=none|existing|new  what the list chooser holds
+ *   list=none|existing|new|taken  what the list chooser holds; taken names a list that already exists
  *   fail=read|add|some      a reading that failed, an add that failed, or three people who could not be added
  *   theme=<id>              a built-in theme; the product default, nessie, when absent
  */
@@ -156,11 +156,12 @@ const Fixture = () => {
     return foundPeople(count, 'HubSpot')
   }
   const step = (['reading', 'review', 'adding', 'done'] as const).find((value) => value === params.get('step'))
-  const file = params.get('file') === '1' || step ? new File([''], 'connections.csv') : null
+  const file = params.get('file') === '1' || step ? new File(['a'.repeat(6 * 1024)], 'connections.csv') : null
   const initialFound = step && step !== 'reading'
-    ? found(way === 'paste' ? { kind: 'text', text: '' } : { file: file ?? new File([''], 'connections.csv'), kind: 'file', source: 'file' })
+    ? found(way === 'paste' ? { kind: 'text', text: '' } : { file: file ?? new File(['a'.repeat(6 * 1024)], 'connections.csv'), kind: 'file', source: 'file' })
     : undefined
-  const listChoice: ListChoice = params.get('list') === 'new' ? { kind: 'new', name: 'Spring newsletter' }
+  const listChoice: ListChoice = params.get('list') === 'new' ? { kind: 'new', name: 'Workshop guests' }
+    : params.get('list') === 'taken' ? { kind: 'new', name: 'Spring newsletter' }
     : params.get('list') === 'existing' ? { kind: 'existing', id: 'l1' } : openedList
       ? { kind: 'existing', id: openedList } : { kind: 'none' }
   const total = initialFound ? initialFound.people.filter((person) => !person.existing).length : 0
@@ -215,8 +216,9 @@ const Fixture = () => {
       return found(request)
     },
     onSeeFailed: () => undefined,
-    renderForm: (listChooser: ReactNode) => (
-      <CrmRecordForm beforeActions={listChooser} onCancel={() => setAdding(false)} schema={SCHEMA} />
+    renderForm: (listChooser: ReactNode, form) => (
+      <CrmRecordForm beforeActions={listChooser} formId={form.id} onPendingChange={form.onPendingChange}
+        schema={SCHEMA} />
     ),
   }
 
@@ -236,8 +238,10 @@ const Fixture = () => {
         <SidebarMenu expansion={controller} model={menu} />
       </div>
       <main className="flex min-h-screen min-w-0 flex-1 flex-col">
+        {/* An empty list has one thing to do, and the empty state says it; a second button would say it twice. */}
         <ScreenHeader
-          actions={[{ id: 'add', label: t('add.title'), onSelect: () => setAdding(true), primary: true, priority: 100 }]}
+          actions={rows.length > 0
+            ? [{ id: 'add', label: t('add.title'), onSelect: () => setAdding(true), primary: true, priority: 100 }] : []}
           onBack={list ? () => setOpenedList(null) : undefined}
           title={list ? list.name : t('contacts.title')}
         />
@@ -250,7 +254,7 @@ const Fixture = () => {
             empty={(
               <EmptyState action={(
                 <button className="admin-button admin-button-primary admin-button-compact" onClick={() => setAdding(true)}
-                  type="button">{t('lists.addContacts')}</button>
+                  type="button">{list ? t('lists.addTo', { list: list.name }) : t('lists.addContacts')}</button>
               )}>{t('lists.empty')}</EmptyState>
             )}
             loading={false}
@@ -260,6 +264,7 @@ const Fixture = () => {
         </PageBody>
         <AddContactsDialog {...dialogProps} onClose={() => setAdding(false)} open={adding} />
         <NewListDialog
+          existingNames={lists.map((row) => row.name)}
           onClose={() => setCreatingList(false)}
           onCreate={async (name) => {
             await wait(400)

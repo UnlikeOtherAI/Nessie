@@ -14,8 +14,9 @@ export const AddingBody = ({ progress }: { progress: AddProgress }) => {
       <Heading text={t('add.adding.text')} title={t('add.adding.title', { count: progress.total, shown: number(progress.total) })} />
       <progress
         aria-label={t('add.adding.title', { count: progress.total, shown: number(progress.total) })}
-        className="h-2 w-full accent-[var(--accent)]"
+        className="h-2 w-full"
         max={Math.max(1, progress.total)}
+        style={{ accentColor: 'var(--accent)' }}
         value={done}
       />
       <p className="text-sm text-[color:var(--tx3)]" role="status">

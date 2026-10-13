@@ -822,7 +822,7 @@
   },
   "add": {
     "title": "Add contacts",
-    "lead": "People who write to a connected channel become contacts by themselves. Add the rest here.",
+    "lead": "People who message you are added by themselves. Add the rest here.",
     "ways": {
       "label": "How",
       "hand": "By hand",
@@ -834,7 +834,8 @@
       "none": "No list",
       "new": "New list…",
       "name": "List name",
-      "namePlaceholder": "Spring newsletter"
+      "namePlaceholder": "e.g. Workshop guests",
+      "taken": "You already have a list called {{name}}. Choose it above."
     },
     "sources": {
       "label": "Where from",
@@ -851,17 +852,20 @@
       "drop": "Drop a file here, or",
       "choose": "choose one",
       "formats": "CSV, XLSX, XLS or ODS",
-      "another": "Choose another file"
+      "another": "Choose another file",
+      "chooseMobile": "Choose a file",
+      "tiny": "under 1 kB"
     },
     "linkedin": {
       "title": "Your LinkedIn connections",
-      "text": "LinkedIn does not let apps read your connections, so they come through the file LinkedIn gives you.",
+      "text": "Get the file from LinkedIn:",
       "steps": {
-        "open": "On LinkedIn, open <strong>Settings & Privacy › Data privacy › Get a copy of your data</strong>.",
+        "open": "Open <link>LinkedIn’s download page</link> (Settings & Privacy › Data privacy › Get a copy of your data).",
         "request": "Tick <strong>Connections</strong> and press <strong>Request archive</strong>. LinkedIn emails you when the file is ready, usually within minutes.",
-        "drop": "Drop that file here: Connections.csv, or the ZIP it came in."
+        "drop": "Choose that file below: Connections.csv, or the ZIP it came in."
       },
-      "formats": "Connections.csv or the ZIP from LinkedIn"
+      "formats": "Connections.csv or the ZIP from LinkedIn",
+      "emails": "LinkedIn includes an email only for people who allow it, so most rows have none."
     },
     "mailchimp": {
       "title": "An audience from Mailchimp",
@@ -870,16 +874,18 @@
       "connecting": "Opening Mailchimp…",
       "connectedAs": "Connected as {{account}}.",
       "audience": "Audience",
-      "chooseAudience": "Choose an audience"
+      "chooseAudience": "Choose an audience",
+      "readOnly": "Nessie only reads your audiences. Nothing changes in Mailchimp."
     },
     "hubspot": {
       "title": "Contacts from HubSpot",
       "connectedAs": "Your team’s HubSpot ({{account}}) is connected.",
-      "notConnected": "HubSpot is connected once for the whole team, in Clients › Settings.",
-      "connect": "Connect HubSpot",
+      "notConnected": "HubSpot is not connected for your team yet.",
+      "connect": "Connect HubSpot in Settings",
       "which": "Which contacts",
       "all": "All contacts",
-      "sameCrm": "Your team’s records already live in HubSpot, so there is nothing to bring over from it."
+      "sameCrm": "Your HubSpot contacts are already in Nessie, under Records. There is nothing to import.",
+      "openRecords": "Open Records"
     },
     "paste": {
       "label": "Text with people in it",
@@ -891,18 +897,17 @@
       "file": "Reading {{name}}…",
       "text": "Reading the text…",
       "mailchimp": "Reading the audience…",
-      "hubspot": "Reading HubSpot…",
-      "wait": "This takes a moment."
+      "hubspot": "Reading HubSpot…"
     },
     "review": {
       "title_one": "{{shown}} person found in {{source}}",
       "title_other": "{{shown}} people found in {{source}}",
       "title": "{{shown}} people found in {{source}}",
-      "text": "Untick anyone you do not want. Nobody is added until you press the button.",
+      "text": "Untick anyone you do not want. Nothing is sent to anyone.",
       "dropped_one": "{{shown}} row had no name, email or phone and was left out.",
       "dropped_other": "{{shown}} rows had no name, email or phone and were left out.",
       "dropped": "{{shown}} rows had no name, email or phone and were left out.",
-      "columns": "Read as:",
+      "columns": "Columns used:",
       "columnFrom": "{{field}} from “{{header}}”",
       "columnsChange": "Change columns",
       "search": "Find in these people",
@@ -916,14 +921,25 @@
       "add_one": "Add {{shown}} contact",
       "add_other": "Add {{shown}} contacts",
       "add": "Add {{shown}} contacts",
-      "addNone": "Add contacts"
+      "addNone": "Add contacts",
+      "columnsWrong": "Wrong?",
+      "existingList": "Already a contact · list only",
+      "existingCountNone_one": "{{shown}} is already a contact and will not be added again.",
+      "existingCountNone_other": "{{shown}} are already contacts and will not be added again.",
+      "existingCountNone": "{{shown}} are already contacts and will not be added again.",
+      "existingCountList_one": "{{shown}} is already a contact: tick them to put them in the list too.",
+      "existingCountList_other": "{{shown}} are already contacts: tick them to put them in the list too.",
+      "existingCountList": "{{shown}} are already contacts: tick them to put them in the list too.",
+      "showOnlyExisting": "Show only them",
+      "showEveryone": "Show everyone",
+      "addToList": "Add {{shown}} to {{list}}"
     },
     "adding": {
       "title_one": "Adding {{shown}} contact…",
       "title_other": "Adding {{shown}} contacts…",
       "title": "Adding {{shown}} contacts…",
       "progress": "{{added}} of {{total}} done",
-      "text": "Closing this pauses adding; you can carry on later from Contacts.",
+      "text": "The ones already added stay. Closing this pauses adding; open Add contacts again to finish.",
       "cancel": "Stop adding"
     },
     "done": {
@@ -940,7 +956,7 @@
       "close": "Done"
     },
     "errors": {
-      "file": "This file could not be read. Check that it opens as a spreadsheet and try again.",
+      "file": "Could not read {{name}}. Open it in Excel and save it again as CSV or XLSX.",
       "text": "The text could not be read just now. Try again.",
       "app": "Nothing could be read from there just now. Try again.",
       "add": "Adding stopped before it finished. The ticked people were not all added; try again."
@@ -952,15 +968,17 @@
   "lists": {
     "new": {
       "title": "New list",
-      "lead": "Your own set of contacts for one purpose: a mailing, a campaign, a call sheet. A contact can be in several lists.",
+      "lead": "A named group of contacts, like a mailing or a call sheet. A contact can be in several lists. Only you see it.",
       "name": "Name",
-      "placeholder": "Spring newsletter",
+      "placeholder": "e.g. Workshop guests",
       "create": "Create list",
       "creating": "Creating…",
       "cancel": "Cancel",
-      "failed": "The list could not be created. Try again."
+      "failed": "The list could not be created. Try again.",
+      "taken": "You already have a list called {{name}}."
     },
     "empty": "Nobody in this list yet.",
-    "addContacts": "Add contacts"
+    "addContacts": "Add contacts",
+    "addTo": "Add people to {{list}}"
   }
 }
