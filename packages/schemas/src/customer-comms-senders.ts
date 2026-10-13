@@ -28,6 +28,6 @@ export const ClientsEmailReferenceSchema = z.object({
   conversationId: z.string().uuid(), streamId: z.string().uuid(), messageId: z.string().uuid(),
 })
 export const ClientsEmailRequestSchema = z.object({
-  identityId: z.string().uuid(), agentEndpointId: z.string().uuid(), references: z.array(ClientsEmailReferenceSchema).min(1).max(200),
+  identityId: z.string().uuid(), agentEndpointId: z.string().uuid(), selectionKind: z.enum(['all', 'selected']), references: z.array(ClientsEmailReferenceSchema).min(1).max(200),
 })
 export type ClientsEmailRequest = z.infer<typeof ClientsEmailRequestSchema>
