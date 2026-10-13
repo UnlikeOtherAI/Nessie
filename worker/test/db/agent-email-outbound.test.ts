@@ -276,13 +276,13 @@ runDatabaseTest('frozen replies keep their original RFC source when newer mail a
     const inbound = await prisma.emailMessage.create({ data: {
       organizationId: seed.organizationId, mailboxId: seed.mailboxId, conversationId: first.conversationId,
       direction: 'inbound', folder: 'inbox', fromAddress: 'petra@example.com', textBody: 'Original source',
-      subject: 'Original topic', rfcMessageId: 'original@example.com', referencesIds: ['ancestor@example.com'],
+      snippet: 'Original source', subject: 'Original topic', rfcMessageId: 'original@example.com', referencesIds: ['ancestor@example.com'],
       occurredAt: new Date(Date.now() - 10_000),
     } })
     for (const folder of ['inbox', 'spam']) await prisma.emailMessage.create({ data: {
       organizationId: seed.organizationId, mailboxId: seed.mailboxId, conversationId: first.conversationId,
       direction: 'inbound', folder, fromAddress: 'other@example.com', textBody: 'Newer source',
-      subject: 'Newer topic', rfcMessageId: `${folder}@example.com`, occurredAt: new Date(),
+      snippet: 'Newer source', subject: 'Newer topic', rfcMessageId: `${folder}@example.com`, occurredAt: new Date(),
     } })
     const input = { ...seed, conversationId: first.conversationId, sendKey: randomUUID(),
       to: ['petra@example.com'], text: 'Reply', sendContext: { frozenEmailSend: {

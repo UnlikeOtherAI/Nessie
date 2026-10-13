@@ -52,7 +52,7 @@ export const assertMailboxExecutionAuthority = async (
     throw new Error('Mailbox grant revoked')
   }
   const current = await prisma.agentMailbox.findFirst({ where: {
-    id: mailbox.id, retiredAt: null, deletedAt: null, status: 'active',
+    id: mailbox.id, enabled: true, retiredAt: null, deletedAt: null, status: 'active',
     // Exact consent changes fence a call that loaded an older grant.
     ...(mailbox.inferenceOrigin ? { inferenceOrigin: { equals: mailbox.inferenceOrigin } } : {}),
   }, select: { id: true } })
