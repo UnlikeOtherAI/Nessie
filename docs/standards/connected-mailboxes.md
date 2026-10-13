@@ -614,6 +614,11 @@ so completion adds no duplicate prose bubble; a later failed-tool notice still a
 continues to post immediately. No already-published record is deleted to manufacture silence.
 Crash-resumed mail runs restore those structural card/failure facts from their exact run-owned
 card and tool audit, checking the same agent, conversation and organisation before disposition.
+Correctable catalogue/argument corrections keep their failed ToolCall
+history and a typed, exact-call TaskEvent receipt committed in the same transaction.
+They do not force a duplicate completion acknowledgement after a successfully
+posted mail form. Action failures and unclassified older failures remain visible;
+human chat keeps its ordinary final answer.
 IMAP compose and send preserve `{folder, uidValidity, inReplyToUid}` from the actual read.
 Every UID reply requires UIDVALIDITY, including default and case-insensitive INBOX; PEEK checks that epoch before fetching,
 and a changed epoch or missing referenced message refuses before SMTP. A folder-local UID is

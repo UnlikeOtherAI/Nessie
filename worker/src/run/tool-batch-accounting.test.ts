@@ -78,6 +78,16 @@ test('correctable failures reach the model and never trip the breaker', async ()
   assert.deepEqual(breaker.snapshot(), {})
 })
 
+test('the lifecycle receives the same structural correction classification as the breaker', async () => {
+  const outcomes: unknown[] = []
+  await executeToolBatch({
+    callbacks: { ...noopCallbacks, onToolCallEnd: async (...args) => { outcomes.push(args[10]) } },
+    circuitBreaker: new ToolCircuitBreaker(), executeTool: async () => correctable,
+    signatureCounts: new Map(), toolCalls: [mcpCall('kelpie', 'navigate')],
+  })
+  assert.deepEqual(outcomes, [{ correctable: true }])
+})
+
 test('a correctable failure neither counts nor clears the real failures around it', async () => {
   const breaker = new ToolCircuitBreaker()
   const key = circuitBreakerKey('executor_mcp_call', { server: 'kelpie', tool: 'navigate' })
