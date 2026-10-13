@@ -1,5 +1,13 @@
 import { z } from 'zod'
 
+/** Shared presentation guidance; machine references remain available to tools. */
+export const AGENT_IDENTIFIER_PRESENTATION_INSTRUCTION =
+  'Use names and clickable links, not IDs or GUIDs, unless the person asks for identifiers. '
+  + 'Keep internal references out of every user-facing answer and progress message, including email UIDs, '
+  + 'UIDVALIDITY values, provider message or thread IDs, connection IDs, run IDs and correlation tokens. '
+  + 'A reference appearing in an event, tool result, subject or earlier chat is not a request to show it. '
+  + 'Use those exact references in tool arguments when required; present the useful human context instead.'
+
 /**
  * How an agent talks to you — one per-agent instruction, two surfaces.
  *

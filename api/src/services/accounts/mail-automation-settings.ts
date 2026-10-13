@@ -3,18 +3,21 @@ import { buildVisibleAgentWhere, writeAuditEntryInTransaction } from '@nessie/db
 import { loadLedgerIdentitySettings } from '@nessie/runtime'
 import { MailAutomationStoredSettingsSchema, mailAutomationTeamSettings,
   type AuthorizedActionContext, type MailAutomationSettings, type MailAutomationAction } from '@nessie/schemas'
-import { captureScheduledLaunchOrigin, mailAutomationAgentAuthorized, mailboxPersonalAssistantWhere } from '@nessie/team-admin'
+import { captureScheduledLaunchOrigin, mailAutomationAgentAuthorized, mailboxPersonalAssistantWhere,
+  mergeMailboxFolderBaselines } from '@nessie/team-admin'
 import type { RouteDeps } from '../../routes/types.js'
 import { loadAccount } from './account-reads.js'
 import type { AccountViewer } from './account-sources.js'
 import { readMailAutomationFolders } from './mail-automation-folders.js'
 import { ensureMailRoutingTrigger } from './mail-automation-triggers.js'
+import { capturedMailAutomationMailboxWhere, prepareMailAutomationFolderBaselines } from './mail-automation-baselines.js'
 
 export const mailAutomationSettings = async (
   deps: RouteDeps, viewer: AccountViewer, actor: AuthorizedActionContext,
   target: { id: string; kind: string },
   write?: { defaultAction: MailAutomationAction; folderActions: Record<string, MailAutomationAction> },
   readFolders: typeof readMailAutomationFolders = readMailAutomationFolders,
+  prepareBaselines: typeof prepareMailAutomationFolderBaselines = prepareMailAutomationFolderBaselines,
 ): Promise<MailAutomationSettings | 'forbidden' | 'invalid' | null> => {
   if (target.kind !== 'mailbox' && target.kind !== 'comms') return null
   const account = await loadAccount(deps.prisma, viewer, { id: target.id, kind: target.kind })
@@ -48,6 +51,10 @@ export const mailAutomationSettings = async (
     ledgerSigningConfigured: loadLedgerIdentitySettings() !== null }) : null
   if (write && capture?.kind !== 'captured') return 'forbidden'
   const shared = account.owner.kind === 'team'
+  const capturedMailbox = write && target.kind === 'mailbox'
+    ? await deps.prisma.mailboxConnection.findFirst({ where }) : null
+  if (write && target.kind === 'mailbox' && !capturedMailbox) return null
+  const baselines = capturedMailbox ? await prepareBaselines(deps, capturedMailbox, folders) : {}
   return deps.prisma.$transaction(async (tx) => {
     if (target.kind === 'comms') {
       await tx.$queryRaw`SELECT id FROM comms_connections WHERE id = ${target.id}::uuid FOR UPDATE`
@@ -55,7 +62,9 @@ export const mailAutomationSettings = async (
     else await tx.$queryRaw`SELECT id FROM mailbox_connections WHERE id = ${target.id}::uuid FOR UPDATE`
     const row = target.kind === 'comms'
       ? await tx.commsConnection.findFirst({ where, select: { mailAutomationSettings: true } })
-      : await tx.mailboxConnection.findFirst({ where, select: { mailAutomationSettings: true } })
+      : await tx.mailboxConnection.findFirst({
+        where: capturedMailbox ? capturedMailAutomationMailboxWhere(capturedMailbox) : where,
+        select: { mailAutomationSettings: true, mailFolderStatus: true, ownershipRevision: true } })
     if (!row) return null
     const current = mailAutomationTeamSettings(row.mailAutomationSettings, viewer.teamId)
     const settings = write ?? current ?? { defaultAction: 'inherit' as const, folderActions: {} }
@@ -74,7 +83,13 @@ export const mailAutomationSettings = async (
         [viewer.teamId]: { ...write, routingTriggerIds } } }
       const data = { mailAutomationSettings: stored as unknown as Prisma.InputJsonValue }
       if (target.kind === 'comms') await tx.commsConnection.update({ where: { id: target.id }, data })
-      else await tx.mailboxConnection.update({ where: { id: target.id }, data })
+      else {
+        const currentMailbox = await tx.mailboxConnection.findUniqueOrThrow({ where: { id: target.id },
+          select: { mailFolderStatus: true, ownershipRevision: true } })
+        await tx.mailboxConnection.update({ where: { id: target.id }, data: { ...data,
+          mailFolderStatus: mergeMailboxFolderBaselines(currentMailbox.mailFolderStatus,
+            baselines, currentMailbox.ownershipRevision) } })
+      }
       for (const oldId of Object.values(current?.routingTriggerIds ?? {})) {
         if (Object.values(routingTriggerIds).includes(oldId)) continue
         await tx.agentTrigger.updateMany({ where: { id: oldId, config: { path: ['mailboxRouting', 'accountId'], equals: target.id } },

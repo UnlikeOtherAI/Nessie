@@ -182,6 +182,8 @@ export const createMicrosoftConnector = (
       decodeMicrosoftMailNotifications(request)
       return Promise.resolve([])
     },
+    readMailAutomationPlacement: (connection, messageId) =>
+      client.readMailAutomationPlacement(connection.credential.accessToken, messageId),
     renewSubscriptions: (connection: ConnectorConnectionContext): Promise<SubscriptionDescriptor[]> =>
       renewMicrosoftMailSubscriptions(deps.fetch, connection, deps.notificationUrl, nowMs(deps)),
     // Microsoft v2 does not expose a delegated OAuth revocation endpoint. The

@@ -51,6 +51,7 @@ export type MicrosoftMessage = {
   sentDateTime?: string
   lastModifiedDateTime?: string
   internetMessageId?: string
+  parentFolderId?: string
   '@removed'?: { reason?: string }
 }
 
@@ -88,6 +89,7 @@ const messageSelect = [
   'sentDateTime',
   'lastModifiedDateTime',
   'internetMessageId',
+  'parentFolderId',
 ].join(',')
 
 /** Fixed-host OAuth/Graph client. It shapes requests but never logs payloads. */
@@ -213,6 +215,27 @@ export class MicrosoftGraphClient {
       { headers: bearer(accessToken) },
     )
     return body as MicrosoftFoldersPage
+  }
+
+  async junkFolderId(accessToken: string): Promise<string> {
+    const { body } = await requestJson(this.fetchImpl, 'mailFolders.junk',
+      `${MICROSOFT_GRAPH_BASE}/me/mailFolders/junkemail?$select=id`, { headers: bearer(accessToken) })
+    const id = (body as MicrosoftMailFolder).id
+    if (!id) throw new Error('[comms-microsoft] missing Junk folder identity')
+    return id
+  }
+
+  async readMailAutomationPlacement(
+    accessToken: string, id: string,
+  ): Promise<import('@nessie/comms-connect').MailAutomationPlacement | null> {
+    const { status, body } = await requestJson(this.fetchImpl, 'messages.placement',
+      `${MICROSOFT_GRAPH_BASE}/me/messages/${encodeURIComponent(id)}?$select=id,parentFolderId`,
+      { headers: bearer(accessToken), goneOk: true, notFoundOk: true })
+    if (status === 404 || status === 410) return null
+    const message = body as MicrosoftMessage
+    if (message.id !== id || !message.parentFolderId) return null
+    return { folderIds: [message.parentFolderId],
+      automationExcluded: message.parentFolderId === await this.junkFolderId(accessToken) }
   }
 
   async getFolderDelta(

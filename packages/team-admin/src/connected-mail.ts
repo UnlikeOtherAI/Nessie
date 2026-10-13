@@ -246,6 +246,8 @@ export const listConnectedMailThreads = async (
   input: {
     source: ConnectedMailSource
     accountId: string
+    folder?: string
+    uidRange?: import('@nessie/agent-mail').MailboxUidRange
     cursor?: string
     pageSize: number
     query?: string
@@ -296,7 +298,8 @@ export const listConnectedMailThreads = async (
 export const readConnectedMailConversation = async (
   prisma: PrismaClient,
   actor: Actor,
-  input: { source: ConnectedMailSource; accountId: string; threadId: string },
+  input: { source: ConnectedMailSource; accountId: string; threadId: string; folder?: string;
+    uidRange?: import('@nessie/agent-mail').MailboxUidRange },
   deps: ConnectedMailDeps,
 ): Promise<ConnectedMailConversation> => {
   if (input.source === 'gmail') {

@@ -1,3 +1,4 @@
+import { runMailboxMarkReadTool } from './pa-tools/mailbox-mark-read.js'
 import type { AgenticToolResult, BuiltinToolRuntimeContext } from './tool-types.js'
 import { runGmailDraftSendTool } from './pa-tools/gmail-send-tool.js'
 import {
@@ -105,6 +106,8 @@ export const dispatchMailTool = (
       return wrapTool(inputSummary, () => runContactsSearchTool(context, args))
     case 'mailbox_search':
       return wrapTool(inputSummary, () => runMailboxSearchTool(context, args))
+    case 'mailbox_mark_read':
+      return wrapTool(inputSummary, () => runMailboxMarkReadTool(context, args))
     case 'mailbox_read':
       return wrapTool(inputSummary, () => runMailboxReadTool(context, args))
     case 'mailbox_compose':

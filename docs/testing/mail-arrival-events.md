@@ -5,6 +5,29 @@ account also retains a separate reconciliation poll, default ten minutes. Its
 existing account page owns the optional 1–1440 minute interval; personal owners
 and selected-team managers can edit it. No new agent access is implied.
 
+Unattended automation excludes Gmail's SPAM/TRASH labels and Graph's Junk folder
+ID, resolved through its well-known `junkemail` endpoint rather than a localized
+folder name. Connector placement reads return real provider folder IDs and a
+default exclusion flag, without message content. Intake folder IDs remain
+transient rather than being copied into receipts; routing uses this same seam.
+Fan-out, delivery retry and queued run admission re-read current provider
+placement after checking the mailbox's owner and private destination authority;
+mail moved to Spam while queued cannot start inference or an agent read under
+the default policy. Temporary provider placement failures retain the durable
+wake for retry, and disabled triggers cannot start queued inference. Private
+IMAP arrivals watch only INBOX. Explicit user mailbox reads and searches keep
+their existing scope. This is provider metadata, not a meaning or marketing
+classifier; relevance and proposed drafts remain model-judged. Provider contracts:
+[Gmail message labels](https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.messages)
+and [Graph well-known folders](https://learn.microsoft.com/en-us/graph/api/resources/mailfolder?view=graph-rest-1.0).
+
+Shared-folder arrival import uses a machine-only, exclusive UID allocation:
+`{folder, uidFrom, uidUntil, uidValidity}`. Listing and body reads clip every
+provider request to that allocation; continuation cursors bind the same folder
+and bounds. A changed UIDVALIDITY stops the old allocation rather than falling
+back to mailbox history. This is the transport seam for the existing mailbox
+folder settings and Clients responder, not a separate agent wake path.
+
 ## Deployment
 
 API and worker receive the same host-only environment through production

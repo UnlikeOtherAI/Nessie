@@ -44,11 +44,19 @@ export const UoaSessionIdentitySchema = z.object({
 })
 export type UoaSessionIdentity = z.infer<typeof UoaSessionIdentitySchema>
 
+/** Server-captured paid-work origin. It never lends the payer's tool identity. */
+export const RunBillingOriginContextSchema = z.object({
+  userId: UserIdSchema,
+  uoaIdentity: UoaSessionIdentitySchema.optional(),
+})
+export type RunBillingOriginContext = z.infer<typeof RunBillingOriginContextSchema>
+
 export const ActionContextSchema = z.object({
   teamId: TeamIdSchema.optional(),
   channelId: ChannelIdSchema.optional(),
   agentId: AgentIdSchema.optional(),
   effectiveUserId: UserIdSchema.optional(),
+  billingOrigin: RunBillingOriginContextSchema.optional(),
   toolId: NonEmptyStringSchema.optional(),
   taskId: TaskIdSchema.optional(),
   sessionId: NonEmptyStringSchema.optional(),
