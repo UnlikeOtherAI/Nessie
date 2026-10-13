@@ -10,6 +10,7 @@ import { findThreadForUser } from '../src/services/message-read-state.js'
 import { listChannelsForUser } from '../src/services/channels.js'
 import { readChannelForViewer, searchChannelsForViewer } from '../src/services/channel-directory.js'
 import { listFavorites, setFavorite } from '../src/services/favorites.js'
+import { addMemberToChannel, removeMemberFromChannel } from '../src/services/channel-members.js'
 import { createOverviewFixture, overviewActor, type OverviewFixture } from './comms-overview-fixture.js'
 
 const databaseTest = process.env.DATABASE_URL ? test : test.skip
@@ -55,6 +56,12 @@ databaseTest('Clients retains its room and work without a project, with an entit
     assert.deepEqual(await listFavorites(f.prisma, viewer), [])
     await assert.rejects(setFavorite(f.prisma, { ...viewer, targetType: 'channel', targetId: room.id }),
       { code: 'FAVORITE_TARGET_NOT_FOUND' })
+    assert.deepEqual(await addMemberToChannel(f.prisma, actor, { channelId: room.id, userId: f.mate.id }),
+      { kind: 'channel_not_found' })
+    assert.deepEqual(await removeMemberFromChannel(f.prisma, actor, { channelId: room.id, userId: f.me.id }),
+      { kind: 'channel_not_found' })
+    assert.equal(await f.prisma.channelMember.count({ where: { channelId: room.id, userId: f.me.id } }), 1,
+      'ordinary membership writes do not mutate retained Clients membership')
     assert.equal(await f.prisma.favorite.count({ where: { targetId: room.id } }), 1, 'stored history is preserved')
   })
 })
