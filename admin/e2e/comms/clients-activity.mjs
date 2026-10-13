@@ -95,6 +95,9 @@ try {
       await page.goto(`${adminUrl}/comms/accounts/${fixture.ids.endpoint}`, { waitUntil: 'domcontentloaded' })
       await page.getByRole('link', { name: 'Open agent activity', exact: true }).waitFor()
       if (!canManageAgents) {
+        await page.getByRole('heading', { name: 'Agent activity', exact: true }).waitFor()
+        assert(!(await page.locator('body').innerText()).includes('agents.activity'),
+          'The activity doorway shows an untranslated heading')
         assert(agentReads === 0, 'An activity reader queried the manager-only agent roster')
         assert(await page.getByRole('link', { name: 'Create an agent', exact: true }).count() === 0,
           'An activity reader sees agent management controls')
