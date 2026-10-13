@@ -28,7 +28,7 @@ dbTest('managed setup reuses the saved connection and gates discovery and route 
   const project = await db.project.create({ data: { organizationId: org.id, name: 'General' } })
   const team = await db.team.create({ data: { name: 'Selected team', projectId: project.id } })
   await db.project.update({ where: { id: project.id }, data: { teamId: team.id } })
-  await db.organizationMember.create({ data: { organizationId: org.id, userId: owner.id } })
+  await db.organizationMember.create({ data: { organizationId: org.id, userId: owner.id, role: 'owner' } })
   await db.teamMember.create({ data: { teamId: team.id, userId: owner.id } })
   await db.projectMember.create({ data: { projectId: project.id, userId: owner.id } })
   const aggregateProject = await db.project.create({ data: { organizationId: org.id, teamId: team.id,
@@ -60,7 +60,12 @@ dbTest('managed setup reuses the saved connection and gates discovery and route 
   let actorId = owner.id
   let selectedTeam = team.id
   let actorType = 'user'
-  registerLinearBoardRoutes(app, { prisma: db, encryptionKeyRing: keyRing,
+  let onDestinationRead: (() => Promise<void>) | null = null
+  const observed = db.$extends({ query: { board: { async findMany({ args, query }) {
+    if (args.where?.managedSourceId === source.id && args.select?.name) await onDestinationRead?.()
+    return query(args)
+  } } } }) as unknown as PrismaClient
+  registerLinearBoardRoutes(app, { prisma: observed, encryptionKeyRing: keyRing,
     requireActorContext: () => ({ actor: { actorId, actorType, roles: ['owner'] },
       tenant: { organizationId: org.id, teamId: selectedTeam }, actionContext: {} }),
     isProjectAccessibleToActor: async () => true,
@@ -112,6 +117,19 @@ dbTest('managed setup reuses the saved connection and gates discovery and route 
   assert.deepEqual(destinations.get(config.aggregateBoardId), { projectId: aggregateProject.id, name: 'All delivery work' })
   assert.deepEqual(destinations.get(config.fallback.boardId), { projectId: project.id, name: 'General delivery work' })
   assert.equal((await db.board.findUniqueOrThrow({ where: { id: nativeDefault.id } })).managedSourceId, null)
+  const otherProject = await db.project.create({ data: { organizationId: org.id, name: 'Other team project' } })
+  const otherTeam = await db.team.create({ data: { projectId: otherProject.id, name: 'Other team' } })
+  await db.project.update({ where: { id: otherProject.id }, data: { teamId: otherTeam.id } })
+  onDestinationRead = async () => {
+    await db.board.update({ where: { id: config.aggregateBoardId }, data: { projectId: otherProject.id } })
+  }
+  const rehomedAfterAuthority = await app.inject({ method: 'GET', url })
+  assert.equal(rehomedAfterAuthority.statusCode, 409, rehomedAfterAuthority.body)
+  assert.equal(rehomedAfterAuthority.json().error.code, 'LINEAR_DESTINATION_CHANGED')
+  assert.equal(rehomedAfterAuthority.body.includes('All delivery work'), false,
+    'even an organisation owner cannot read a destination rehomed outside the selected team')
+  onDestinationRead = null
+  await db.board.update({ where: { id: config.aggregateBoardId }, data: { projectId: aggregateProject.id } })
   const adopted = await app.inject({ method: 'PUT', url, payload: { ...body,
     aggregate: { ...body.aggregate, projectId: project.id, boardId: nativeDefault.id } } })
   assert.equal(adopted.statusCode, 409, adopted.body)
