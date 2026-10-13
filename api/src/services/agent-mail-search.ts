@@ -11,7 +11,8 @@ export const searchMailboxMessages = async (
     viewer: { organizationId: input.actor.tenant.organizationId, teamId: input.actor.tenant.teamId ?? null,
       userId: input.actor.actor.actorId, uoaIdentity: input.actor.actionContext.uoaIdentity },
     embeddingModel: model?.embeddingModel,
-    queryEmbedding: input.query.trim() ? await getQueryEmbedding(model, redactDetectedSecrets(input.query.slice(0, 500)),
+    queryEmbedding: input.query.trim() ? await getQueryEmbedding(
+      model, redactDetectedSecrets(input.query.slice(0, 500)),
       attributionFromActorContext(input.actor, { systemComponent: 'agent-email.search' })) : null,
   })
   return results.map((row) => ({ messageId: row.messageId, conversationId: row.conversationId,
