@@ -1,7 +1,6 @@
 import { spawn, type ChildProcess } from 'node:child_process'
 import { lstatSync } from 'node:fs'
 import { readdir, readFile } from 'node:fs/promises'
-import { join } from 'node:path'
 
 import { packagedNativeHelperPath } from '../state-security.js'
 import type { CodingProcessIdentity } from './types.js'

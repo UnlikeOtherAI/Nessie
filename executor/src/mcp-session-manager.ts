@@ -73,7 +73,9 @@ export type ExecutorMcpProbeOutcome =
   }
 
 export type ExecutorMcpSessionManager = {
-  listTools: (server: string, cursor?: string, signal?: AbortSignal, authority?: unknown) => Promise<Record<string, unknown>>
+  listTools: (
+    server: string, cursor?: string, signal?: AbortSignal, authority?: unknown,
+  ) => Promise<Record<string, unknown>>
   /**
    * `meta` becomes the request's `_meta`. Only the daemon sets it, and only
    * with the reserved keys a built-in bridge reads; a model never reaches it.
@@ -174,7 +176,9 @@ export const createExecutorMcpSessionManager = (
     clearTimeout(session.idleTimer)
     session.dead = true
     try {
-      if (session.protectionLease) await stopExecutorMcpProcessTree(transport, processControl, transport?.processIdentity)
+      if (session.protectionLease) {
+        await stopExecutorMcpProcessTree(transport, processControl, transport?.processIdentity)
+      }
     } finally { await session.client.close().catch(() => undefined) }
     await session.protectionLease?.release()
   }

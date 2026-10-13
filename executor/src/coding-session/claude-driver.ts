@@ -117,7 +117,8 @@ export const createClaudeDriver = (context: AgentDriverContext): AgentDriver => 
       if (ending || context.state().status === 'closed') return
       context.log(`claude exited with code ${code}`)
       const busy = current.busy()
-      context.update({ ...(!spawned.confirmHostExecutionStopped ? { agentIdentity: undefined } : {}), backgroundTasks: undefined })
+      context.update({ ...(!spawned.confirmHostExecutionStopped ? { agentIdentity: undefined } : {}),
+        backgroundTasks: undefined })
       if (busy || context.state().status === 'working' || context.state().status === 'starting') {
         context.emit({ kind: 'system', subtype: 'agent_exited', reason })
         context.update({ status: 'interrupted', reason, turnStartedAt: undefined })
