@@ -114,6 +114,13 @@ export const createCommercialClient = (deps: CommercialClientDeps = {}) => {
       || Date.parse(payload.valid_until) - Date.parse(payload.observed_at) > 60_000
       || payload.full_access !== (payload.history_window_days === null)
       || payload.access !== (payload.full_access ? 'full' : 'limited')) throw new CommercialAuthorityUnavailable()
+    const trialEnd = payload.trial_ends_at ? Date.parse(payload.trial_ends_at) : null
+    const graceEnd = 'standing' in payload && payload.standing === 'grace' && payload.dunning
+      ? Date.parse(payload.dunning.grace_ends_at) : null
+    if ((trialEnd !== null && trialEnd > now() && Date.parse(payload.valid_until) > trialEnd)
+      || (graceEnd !== null && graceEnd > now() && Date.parse(payload.valid_until) > graceEnd)) {
+      throw new CommercialAuthorityUnavailable()
+    }
     return payload
   }
   const entitlement = (

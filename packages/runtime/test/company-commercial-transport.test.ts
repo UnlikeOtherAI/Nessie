@@ -40,6 +40,23 @@ test('ack and observation accept exact durable producer response shapes only', a
     CommercialAuthorityUnavailable)
 })
 
+test('trial and grace receipts never pass a known future commercial boundary', async () => {
+  const background = { ...productEntitlementMemberV1Fixture, organisation_id: org,
+    viewer: 'background', subject: null, standing: 'trial', platform_fees_waived: true,
+    third_party_costs_payable: true, dunning: null,
+    observed_at: new Date(now).toISOString(), valid_until: new Date(now + 60_000).toISOString(),
+    trial_ends_at: new Date(now + 10_000).toISOString(),
+  }
+  await assert.rejects(client(background).entitlement(org), CommercialAuthorityUnavailable)
+  const dunning = { incident_id: 'incident', category: 'storage', failed_at: new Date(now - 86400_000).toISOString(),
+    grace_ends_at: new Date(now + 10_000).toISOString(), billing_timezone: 'UTC' }
+  await assert.rejects(client({ ...background, trial_ends_at: null, standing: 'grace', dunning }).entitlement(org),
+    CommercialAuthorityUnavailable)
+  assert.equal((await client({ ...background, trial_ends_at: null, standing: 'restricted',
+    dunning: { ...dunning, grace_ends_at: new Date(now - 1).toISOString() },
+  }).entitlement(org)).viewer, 'background', 'historical expired incident dates do not invalidate restricted reads')
+})
+
 test('organization invalidation fences a late pending read without clearing other completed companies', async () => {
   const background = (organizationId: string, full = false) => ({ ...productEntitlementMemberV1Fixture,
     organisation_id: organizationId, viewer: 'background', subject: null,
