@@ -12624,6 +12624,8 @@ model CommsMessage {
   replyClaimId       String?           @map("reply_claim_id") @db.Uuid
   /// Durable receipt attribution after the transient send claim is released.
   replySettlementId  String?           @map("reply_settlement_id") @db.Uuid
+  /// Server-owned exact email coverage and source fences for reviewed sends and recovery.
+  replyCoverage      Json?             @map("reply_coverage") @db.JsonB
   kind               CommsMessageKind
   body               String
   authorUserId       String?           @map("author_user_id") @db.Uuid

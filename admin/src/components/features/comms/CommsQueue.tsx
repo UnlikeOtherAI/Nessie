@@ -48,7 +48,7 @@ export const CommsQueue = ({ resize, selectedId }: { resize?: ColumnEdgeResize; 
   const view = readInboxView(criteria.view)
   const state = readInboxState(criteria.state)
   const [sort, setSort] = useState<CommsConversationSort>(loadInboxSort)
-  const filters = useMemo(() => commsInboxListFilters(commsInboxCriteria(queryString), sort), [queryString, sort])
+  const filters = useMemo(() => ({ ...commsInboxListFilters(commsInboxCriteria(queryString), sort), groupBy: 'sender' }), [queryString, sort])
   const conversations = useCommsConversations(filters)
   const rows = conversations.data?.pages.flatMap((page) => page.conversations) ?? []
   const endpoints = useCommsEndpoints()
@@ -162,7 +162,8 @@ export const CommsQueue = ({ resize, selectedId }: { resize?: ColumnEdgeResize; 
                 key={conversation.id}
                 now={now}
                 queryString={queryString}
-                selected={selectedId === conversation.id}
+                selected={selectedId === conversation.id || Boolean(conversation.senderIdentityId
+                  && params.get('sender') === conversation.senderIdentityId)}
               />
             ))}
             {conversations.hasNextPage ? (

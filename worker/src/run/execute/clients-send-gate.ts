@@ -14,7 +14,8 @@ import type { RunContext } from './types.js'
  * requirement is structural, stated here rather than in `PolicyRule` rows,
  * because the policy evaluator defaults to allow and seeds no rule for it.
  *
- * Approval is not required only when all four hold, checked in this order:
+ * Explicit selected-email receipts always require review. Otherwise approval
+ * is not required only when all four hold, checked in this order:
  *
  *  1. the agent's role on the channel is `auto`, and whoever set it still
  *     manages the channel and is an active member;
@@ -76,12 +77,13 @@ const loadTarget = async (
   prisma: PrismaClient,
   context: RunContext,
   conversationId: string,
+  streamId: string,
 ): Promise<ClientsSendTarget | null> => {
   const conversation = await prisma.commsConversation.findFirst({
     where: { id: conversationId, organizationId: context.channel.organizationId },
     select: {
       id: true, assignedUserId: true,
-      streams: { orderBy: { streamId: 'asc' }, take: 1, select: { stream: { select: { endpoint: { select: {
+      streams: { where: { streamId }, take: 1, select: { stream: { select: { endpoint: { select: {
         id: true, organizationId: true, teamId: true, label: true, provider: true,
         monitorUserId: true, roomChannelId: true,
       } } } } } },
@@ -132,7 +134,7 @@ const assess = async (
   const token = decodeClientsReplyToken(input.args.replyToken)
   // A token this worker did not write, or a conversation off the agent's
   // channels: the tool refuses it, so there is nothing to approve.
-  const target = token ? await loadTarget(prisma, context, token.c) : null
+  const target = token ? await loadTarget(prisma, context, token.c, token.s) : null
   if (!token || !target) return { decision: { externalSources: [], reason: null, required: false }, target }
   const externalSources = subtractImpliedScopes(
     context.consumedSources.list(),
@@ -150,7 +152,7 @@ const assess = async (
     organizationId: target.endpoint.organizationId,
   }))
   if (!authorized) return ask('role_needs_approval')
-  if (input.purpose !== CLIENTS_REPLY_PURPOSE || context.commsConversationId !== token.c) {
+  if (token.e || input.purpose !== CLIENTS_REPLY_PURPOSE || context.commsConversationId !== token.c) {
     return ask('not_this_conversations_wake')
   }
   if (externalSources.length > 0) return ask('external_disclosure')
