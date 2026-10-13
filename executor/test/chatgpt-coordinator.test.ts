@@ -156,7 +156,7 @@ test('cloud PID reuse releases only the abandoned transport; unreadable live ide
 
 test('post-unlink durability failure is retried before an absent slot can submit its receipt', async (t) => {
   let failAfterUnlink = true
-  let barrierAvailable = false
+  let barrierAvailable = true
   let barriers = 0
   let submissions = 0
   const { cloud } = await fixture(t, (next) => async (path, input) => {
@@ -175,12 +175,14 @@ test('post-unlink durability failure is retried before an absent slot can submit
   assert.ok(lease)
   const identity = termination()
   await lease.bind(identity)
+  barrierAvailable = false
   await assert.rejects(lease.finish(true), /post-unlink directory/)
   await assert.rejects(cloud.flushTerminations(async () => { submissions++ }), /durability unconfirmed/)
   assert.equal(submissions, 0)
+  const barriersBeforeRetry = barriers
   barrierAvailable = true
   await cloud.flushTerminations(async (receipt) => {
-    assert.ok(barriers >= 2)
+    assert.ok(barriers > barriersBeforeRetry, 'receipt submission follows a fresh confirmed namespace barrier')
     assert.deepEqual(receipt, { ...identity, confirmed: true })
     submissions++
   })
