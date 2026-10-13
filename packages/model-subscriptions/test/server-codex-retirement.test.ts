@@ -68,3 +68,34 @@ test('cleanup failure stays durable and blocks admission; retry deletes without 
   row.status = 'active'
   await assert.rejects(reconcileRetiredServerCodex(deps), /retirement is incomplete/)
 })
+
+test('custom pending-only pointer survives failed cleanup even without an account row', async () => {
+  const tombstone = { id: 'pending-custom', vaultSecretName: 'custom-secret', deletedAt: null as Date | null,
+    lastError: 'server_codex_retirement: pending deletion' }
+  const prisma = {
+    modelSubscription: { findMany: async () => [] },
+    modelSubscriptionAuthState: { findMany: async () => [{ token: 'pending-only', consumedAt: new Date(),
+      payload: { retired: true } }] },
+    modelSubscriptionCredential: { count: async () => 0 },
+    modelSubscriptionVaultTombstone: {
+      findMany: async ({ where }: { where: { OR: Array<{
+        vaultSecretName?: { in: string[] }; lastError?: { startsWith: string }; deletedAt?: null
+      }> } }) => where.OR.some((rule) => rule.vaultSecretName?.in.includes(tombstone.vaultSecretName)
+        || (rule.lastError && tombstone.lastError.startsWith(rule.lastError.startsWith)
+          && tombstone.deletedAt === null)) ? [tombstone] : [],
+      update: async ({ data }: { data: { lastError: string; deletedAt?: Date } }) => {
+        tombstone.lastError = data.lastError
+        if (data.deletedAt) tombstone.deletedAt = data.deletedAt
+      },
+    },
+  } as unknown as PrismaClient
+  let fail = true
+  const removed: string[] = []
+  const deps = { prisma, secretStore: { read: async () => ({ accessToken: 'unused' }), write: async () => undefined,
+    remove: async (name: string) => { if (fail) throw new Error('vault unavailable'); removed.push(name) } } }
+  await assert.rejects(reconcileRetiredServerCodex(deps), /keep admission closed/)
+  assert.ok(tombstone.lastError.startsWith('server_codex_retirement:'))
+  fail = false
+  assert.deepEqual(await reconcileRetiredServerCodex(deps), { deleted: 1 })
+  assert.deepEqual(removed, ['custom-secret'])
+})

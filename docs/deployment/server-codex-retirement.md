@@ -16,8 +16,16 @@ promotion uses `/var/lib/nessie-deployment/promote-compatible.sh /srv/nessie`
 with `NESSIE_IMAGE_TAG` and `NESSIE_IMAGE_REPO` set to the verified candidate.
 The launcher checks the release marker and the actual image label before
 calling that release's own script, so an old script cannot bypass the floor.
+The persistent launcher holds `/var/lock/nessie-redeploy.lock` across those
+checks and dispatch. A candidate queued before first cutover rechecks after
+the floor is armed. Compatible release scripts advertise
+`deployment-lock-protocol=1`, verify the inherited fd/lock and retain it;
+older scripts lacking that protocol are never dispatched by the protected
+launcher, avoiding nested-lock deadlock and stale pre-lock decisions.
 
-On the first compatible deploy, `redeploy.sh` installs the guard and launcher
+The current Deploy workflow installs the guard and launcher from its own
+trusted workflow revision before syncing a candidate. For a first manual
+compatible deploy, `redeploy.sh` installs them
 in `/var/lib/nessie-deployment`, outside rsync and release backup trees, mode
 0700. It never overwrites an existing guard. The host-owned
 `compatibility-floor` file is atomically written and fsynced before the first
@@ -103,14 +111,19 @@ guard against a deterministic Docker fixture, covering paused refresh/confirm
 holders, a separate poller, restart disabling, surviving-poller refusal, durable
 floor and historical-source/image rollback refusal. It is an inventory/control
 test, not a claim that a real old provider refresh was run.
+The two launcher/lock tests require Linux `flock`; Windows Git Bash reports
+them as explicit skips. They run in the Linux root CI regression gate and must
+be run on a suitable Linux verification host before delivery.
 
 Export a migrated disposable `DATABASE_URL`, then run
 `pnpm exec turbo run test:server-codex-retirement
 --filter=@nessie/model-subscriptions --filter=@nessie/runtime --filter=@nessie/api
+--filter=@nessie/worker
 --concurrency=2`. The PostgreSQL fixture clones table shapes in a transaction,
 seeds active and pending legacy states, runs the exact immutable SQL, verifies
 tombstones/epoch/selection preservation and resumed old database writes failing,
 and rolls the fixture back. Unit gates cover pre-vault/pre-network retirement,
 readable legacy metadata, cleanup failure/retry and working provider adapters.
-Grok wire tests remain on the shared Responses transport. The ordinary upgrade
+Grok wire tests remain on the shared Responses transport. Worker fixtures cover
+admitted, continued and restarted legacy pins refusing without Ledger fallback. The ordinary upgrade
 job also asserts no active/pending server-Codex authority after migration.
