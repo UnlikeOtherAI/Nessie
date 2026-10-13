@@ -54,6 +54,7 @@ export type McpCatalogEntryRow = {
   label: string
   description: string
   purposeDescriptor?: unknown
+  contentCapabilitySnapshot?: unknown
   protocol: McpCatalogProtocol
   authMethod: McpCatalogAuthMethod
   authConfig: unknown

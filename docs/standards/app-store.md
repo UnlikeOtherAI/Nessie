@@ -56,7 +56,10 @@ file is the rule**.
   Registry sync respects the explicit curated-field mask, including intentional
   clears and text saved equal to upstream. Metadata/configuration/capability
   changes revoke old review evidence and fence stale candidates through the
-  curation revision. The UI and focused gates are described in
+  curation revision. Reviewed resource-template metadata is refreshed with
+  bounded pagination, including changes that leave capability counts unchanged.
+  Account metadata may revoke evidence but never replace global review content.
+  The UI and focused gates are described in
   [app curation verification](../testing/app-curation.md).
 - **App Store connect orchestrates the existing OAuth/instance machinery; it is
   never a second stack.** `POST /api/apps/:slug/connect` sequences

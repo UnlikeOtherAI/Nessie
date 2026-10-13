@@ -14,6 +14,7 @@ import type { McpInstanceRow } from '../mcp-instances.js'
 import { assertMcpTransportSafe } from '../mcp-security.js'
 import type { SecretResolver } from '../secret-resolver.js'
 import { firstPartyToolDescriptors } from '../first-party-providers.js'
+import { toJsonRecord } from '../mcp-catalog-guards.js'
 
 import { recordAppHealth } from './app-health.js'
 import { invalidateChangedAppCapabilities } from './app-curation-invalidation.js'
@@ -66,6 +67,7 @@ export type McpCapabilityListing = {
   advertised: AdvertisedCapabilities
   listResources: () => Promise<readonly unknown[]>
   listPrompts: () => Promise<readonly unknown[]>
+  listResourceTemplates?: () => Promise<readonly unknown[]>
 }
 
 /** Built per connection, from the connection's own two handles. */
@@ -92,12 +94,15 @@ export const defaultCapabilityListing: CapabilityListingFactory = (
     advertised: { resources: advertised.resources, prompts: advertised.prompts },
     listResources: () => manager.listResources(connectionId),
     listPrompts: () => manager.listPrompts(connectionId),
+    listResourceTemplates: () => manager.listResourceTemplates(connectionId),
   }
 }
 
 export type CapabilityDiscoveryOptions = {
   /** Reserved for explicit platform content checks, not ordinary account discovery. */
   completeMetadata?: boolean
+  /** Only an existing reviewed template collection needs this bounded ordinary-account metadata refresh. */
+  refreshResourceTemplates?: boolean
   managerFactory?: ManagerFactory
   /**
    * Defaults to the real listing adapter, so no production caller can silently
@@ -255,12 +260,14 @@ export const discoverAppCapabilities = async (
     }
     const buildListing = options.capabilityListing ?? defaultCapabilityListing
     const listing = buildListing(manager, connectionId)
-    const [resources, prompts] = listing
+    const [resources, prompts, resourceTemplates] = listing
       ? await Promise.all([
         readAdvertisedListing(listing.advertised.resources, () => listing.listResources()),
         readAdvertisedListing(listing.advertised.prompts, () => listing.listPrompts()),
+        options.refreshResourceTemplates && listing.listResourceTemplates
+          ? readAdvertisedListing(listing.advertised.resources, listing.listResourceTemplates) : Promise.resolve(null),
       ])
-      : [null, null]
+      : [null, null, null]
     return {
       reachable: true,
       initializationSuccessful: true,
@@ -268,7 +275,7 @@ export const discoverAppCapabilities = async (
       toolCount: descriptors.length,
       resourceCount: resources?.length ?? null,
       promptCount: prompts?.length ?? null,
-      resources, prompts,
+      resources, prompts, ...(options.refreshResourceTemplates ? { resourceTemplates } : {}),
       descriptors,
       error: null,
     }
@@ -369,6 +376,7 @@ export const captureConnectionCapabilities = async (
     )
     const discovery = await discoverAppCapabilities(transport, {
       managerFactory: ctx.managerFactory,
+      refreshResourceTemplates: Array.isArray(toJsonRecord(entry.contentCapabilitySnapshot).resourceTemplates),
     })
     await persistAppCapabilities(ctx.prisma, instance.catalogEntryId, discovery)
     return discovery

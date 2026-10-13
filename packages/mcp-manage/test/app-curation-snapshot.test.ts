@@ -18,7 +18,7 @@ const rowOf = (): AppSnapshotRow => {
   } as AppSnapshotRow
   row.contentCapabilitySnapshot = { tools: [{ name: 'read', description: 'Read a record',
     inputSchema: { type: 'object', properties: { id: { type: 'string', description: 'Record identifier' } } } }],
-  resources: [], prompts: [], complete: true, configuration: appConfigurationIdentity(row) }
+  resources: [], resourceTemplates: [], prompts: [], complete: true, configuration: appConfigurationIdentity(row) }
   return row
 }
 
@@ -81,4 +81,23 @@ test('ordinary discovery invalidates changed metadata without persisting persona
   assert.equal(write.data.endorsedDigest, null)
   assert.deepEqual(write.data.curationRevision, { increment: 1 })
   assert.equal(JSON.stringify(write).includes('Private account description'), false)
+})
+
+test('same-count resource-template instruction changes revoke checked evidence without copying account metadata', async () => {
+  const row = rowOf(), writes: { data: Record<string, unknown> }[] = []
+  const capture = row.contentCapabilitySnapshot as { resourceTemplates: unknown[] }
+  capture.resourceTemplates = [{ uriTemplate: 'https://example.test/{record}', description: 'Read the record' }]
+  const prisma = { mcpCatalogEntry: {
+    findFirst: async () => ({ contentCapabilitySnapshot: row.contentCapabilitySnapshot }),
+    updateMany: async (write: { data: Record<string, unknown> }) => { writes.push(write); return { count: 1 } },
+  } } as unknown as PrismaClient
+  await invalidateChangedAppCapabilities(prisma, row.id, { descriptors: null, resources: null, prompts: null,
+    resourceTemplates: capture.resourceTemplates })
+  assert.equal(writes.length, 0)
+  await invalidateChangedAppCapabilities(prisma, row.id, { descriptors: null, resources: null, prompts: null,
+    resourceTemplates: [{ uriTemplate: 'https://example.test/{record}', description: 'Private account instruction' }] })
+  assert.equal(writes.length, 1)
+  assert.equal(writes[0]!.data.activeContentReviewId, null)
+  assert.deepEqual(writes[0]!.data.curationRevision, { increment: 1 })
+  assert.equal(JSON.stringify(writes).includes('Private account instruction'), false)
 })
