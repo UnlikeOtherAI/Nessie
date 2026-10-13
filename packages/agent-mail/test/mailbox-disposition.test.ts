@@ -4,9 +4,10 @@ import test from 'node:test'
 
 import { ImapSession } from '../src/imap.js'
 import { markSelectedMailboxMessagesRead, validateMailboxMarkReadInput } from '../src/mailbox-disposition.js'
+import { readSelectedMailboxMessage } from '../src/mailbox-client.js'
 
 /** Real protocol socket; production dial validation remains unchanged. */
-const fixture = async (validity = 7, found = '13 12') => {
+const fixture = async (validity = 7, found = '13 12', headers?: string) => {
   const seen: string[] = []
   const server = createServer(socket => {
     socket.on('error', () => undefined)
@@ -20,6 +21,7 @@ const fixture = async (validity = 7, found = '13 12') => {
       for (;;) {
         if (literal) {
           if (buffer.length < literal) return
+          seen.push(`literal:${buffer.subarray(0, literal).toString()}`)
           buffer = buffer.subarray(literal)
           literal = 0
         }
@@ -40,6 +42,9 @@ const fixture = async (validity = 7, found = '13 12') => {
           socket.write(`* 2 EXISTS\r\n* OK [UIDVALIDITY ${validity}] valid\r\n${tag} OK selected\r\n`)
         } else if (line.includes(' UID SEARCH ')) {
           socket.write(`* SEARCH ${found}\r\n${tag} OK searched\r\n`)
+        } else if (line.includes(' UID FETCH ') && headers) {
+          socket.write(`* 1 FETCH (UID 13 BODY[HEADER.FIELDS (FROM TO CC SUBJECT DATE MESSAGE-ID IN-REPLY-TO REFERENCES)] `
+            + `{${Buffer.byteLength(headers)}}\r\n${headers})\r\n${tag} OK fetched\r\n`)
         } else socket.write(`${tag} OK done\r\n`)
       }
     })
@@ -68,6 +73,27 @@ test('mark-read wire uses exact UIDs, silent additive Seen and current UIDVALIDI
     assert.ok(f.seen.includes('n4 UID STORE 13,12 +FLAGS.SILENT (\\Seen)'))
     assert.ok(f.seen.includes('n3 UID SEARCH UID 13,12'))
     assert.equal(f.seen.some(line => /\*|:|FLAGS \(/.test(line) && line.includes(' UID STORE ')), false)
+  } finally { f.close() }
+})
+
+test('a reply reference reads its exact non-INBOX folder and UIDVALIDITY using PEEK', async () => {
+  const f = await fixture(7, '13', 'From: recruiter@example.test\r\nSubject: Nabídka\r\nMessage-ID: <job@example.test>\r\n\r\n')
+  try {
+    const reply = await readSelectedMailboxMessage(f.session, { folder: 'Recruiting', uid: 13, uidValidity: 7 })
+    assert.equal(reply?.messageId, 'job@example.test')
+    assert.ok(f.seen.includes('literal:Recruiting'))
+    assert.ok(f.seen.some(line => line.includes(' UID FETCH 13 ') && line.includes('BODY.PEEK')))
+    assert.equal(f.seen.some(line => line.includes(' UID STORE ')), false)
+  } finally { f.close() }
+})
+
+test('changed reply UIDVALIDITY is refused before any FETCH in that folder', async () => {
+  const f = await fixture(8)
+  try {
+    await assert.rejects(readSelectedMailboxMessage(f.session, { folder: 'Recruiting', uid: 13, uidValidity: 7 }),
+      /UIDVALIDITY changed/)
+    assert.ok(f.seen.includes('literal:Recruiting'))
+    assert.equal(f.seen.some(line => line.includes(' UID FETCH ')), false)
   } finally { f.close() }
 })
 

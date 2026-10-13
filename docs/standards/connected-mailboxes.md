@@ -541,6 +541,10 @@ so completion adds no duplicate prose bubble; a later failed-tool notice still a
 continues to post immediately. No already-published record is deleted to manufacture silence.
 Crash-resumed mail runs restore those structural card/failure facts from their exact run-owned
 card and tool audit, checking the same agent, conversation and organisation before disposition.
+IMAP compose and send preserve `{folder, uidValidity, inReplyToUid}` from the actual read.
+Explicit non-INBOX UID replies require UIDVALIDITY; PEEK checks that epoch before fetching,
+and a changed epoch or missing referenced message refuses before SMTP. A folder-local UID is
+never interpreted as an INBOX UID. The canonical Mail doorway carries the structural folder.
 
 `mailbox_read` remains `BODY.PEEK`; agent inspection never changes a person's unread state.
 `mailbox_mark_read` is an independently granted connected-mail tool for an explicit standing

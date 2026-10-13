@@ -57,11 +57,17 @@ const ReadSchema = CommonSchema.extend({
 const SendSchema = CommonSchema.extend({
   bcc: z.array(z.string()).max(50).optional(),
   cc: z.array(z.string()).max(50).optional(),
+  folder: z.string().trim().min(1).max(200).optional(),
   inReplyToUid: z.number().int().positive().optional(),
   subject: z.string().max(500),
   text: z.string().max(100_000),
   to: z.array(z.string()).min(1).max(50),
-}).strict()
+  uidValidity: z.number().int().min(1).max(0xffffffff).optional(),
+}).strict().superRefine((input, context) => {
+  if (input.inReplyToUid && input.folder && input.folder.toUpperCase() !== 'INBOX' && !input.uidValidity) {
+    context.addIssue({ code: 'custom', message: 'A folder-local reply UID needs its current UIDVALIDITY.' })
+  }
+})
 
 const encryptionSecret = () => resolveWorkerAtRestKeyRing()
 
@@ -203,13 +209,14 @@ export const runMailboxSendTool = async (
   // stamps the same scope: a send is also a read of who the mailbox is.
   const mailbox = await useMailbox(context, args.connectionId)
 
-  const inReplyTo = args.inReplyToUid
+  const reply = args.inReplyToUid
     ? (await runAgainstMailbox(context, mailbox, async () =>
         readMailboxMessage(
           await openMailboxEndpoints(context.prisma, mailbox, encryptionSecret()),
-          { uid: args.inReplyToUid as number }, mailboxDialOptions())))
-      ?.messageId ?? null
+          { uid: args.inReplyToUid as number, folder: args.folder, uidValidity: args.uidValidity }, mailboxDialOptions())))
     : null
+  if (args.inReplyToUid && !reply) throw new Error('That reply message no longer exists. Nothing was sent.')
+  const inReplyTo = reply?.messageId ?? null
 
   const actionOwnerUserId = mailbox.connection.ownerUserId
     ?? mailbox.connection.createdByUserId

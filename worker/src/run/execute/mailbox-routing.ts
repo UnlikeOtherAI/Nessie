@@ -33,7 +33,8 @@ const GOOGLE_COMPOSE_LINE =
   + ' Edit lets the person finish it in Mail. Cancel closes it without a model wake or send.'
 
 const CONNECTED_COMPOSE_LINE =
-  '- To propose a connected-mailbox reply, call mailbox_compose with source:"mailbox", connectionId and reply UID.'
+  '- To propose a connected-mailbox reply, call mailbox_compose with source:"mailbox", connectionId, exact folder,'
+  + ' UIDVALIDITY and reply UID from its read. UIDs from another folder must never be reinterpreted as INBOX.'
   + ' It posts the email form with Send, Edit and Cancel. Do not replace it with prose or a raw tool-approval panel.'
   + ' Only a Send response allows mailbox_send through its existing approval gate.'
   + ' Edit lets the person finish it in Mail. Cancel closes it without a model wake or send.'
