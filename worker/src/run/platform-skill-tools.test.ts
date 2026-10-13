@@ -6,7 +6,6 @@ import type { PrismaClient } from '@prisma/client'
 import { dispatchPlatformSkillTool } from './platform-skill-tools.js'
 import { resolveAgentTools } from './tool-policy.js'
 import { createRunToolCatalog } from './tool-catalog-adapter.js'
-import type { BuiltinToolRuntimeContext } from './tool-types.js'
 import { createConsumedSourceSink } from './execute/disclosure-basis.js'
 
 test('ordinary agents receive policy-aware instructional reads without extra management capabilities', () => {
@@ -67,7 +66,7 @@ test('skill dispatch paginates summaries and stamps immutable public sources wit
     $transaction: async (operation: (tx: unknown) => Promise<unknown>) => operation(prisma),
   } as unknown as PrismaClient
   const context = { prisma, agentId: randomUUID(), consumedSources: sources,
-    admittedSkillIds: [skillId] } as BuiltinToolRuntimeContext
+    admittedSkillIds: [skillId] }
   const catalogue = await dispatchPlatformSkillTool('skills_list', {}, context, 'catalogue')!
   assert.equal(catalogueLimit, 11)
   assert.doesNotMatch(catalogue.output, /# Guide|references\/detail/)
@@ -112,7 +111,7 @@ test('catalogue byte budget resumes after the last returned skill without skippi
       return row && { id: row.publishedReleaseId, name: row.slug, category: 'Browser', description: '\u0000'.repeat(600) }
     } },
   } as unknown as PrismaClient
-  const context = { prisma } as BuiltinToolRuntimeContext
+  const context = { prisma, agentId: randomUUID() }
   const seen: string[] = []
   let cursor: string | undefined
   do {
