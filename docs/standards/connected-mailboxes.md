@@ -514,7 +514,7 @@ See [configuration and tests](../testing/mail-arrival-events.md).
 
 ## Unattended mail outcomes and read disposition
 
-The existing PA mail event and Clients email responder flows own unattended mail processing.
+The existing private routed mail event and Clients email responder flows own unattended mail processing.
 Their durable delivery/conversation facts establish this scope; interactive requests and other
 trigger kinds continue to publish their normal replies. After a successful mail run, a structured
 model judgement chooses `notify` or `silent` from the standing instruction and completed outcome.
