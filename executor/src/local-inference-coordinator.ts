@@ -154,9 +154,9 @@ export class LocalInferenceCoordinator {
     const directory = await ensureOwnerOnlyStateDirectory(
       options.directory ?? join(homedir(), '.nessie', 'local-inference'), security,
     )
-    const identity = await openInferenceResourceIdentity(directory, security)
-    if (source && process.platform !== 'win32') await syncCloudCapacityDirectory(directory)
     const mutation = source ? options.cloudMutation ?? posixCloudCapacityMutation(security) : undefined
+    const identity = await openInferenceResourceIdentity(directory, security, mutation ? { mutate: mutation,
+      barrier: options.cloudBarrier ?? syncCloudCapacityDirectory } : undefined)
     const coordinator = new LocalInferenceCoordinator(directory, security, identity, options.now ?? Date.now, source,
       options.processes, options.lock, mutation, options.cloudBarrier)
     await coordinator.mutate(async () => {
