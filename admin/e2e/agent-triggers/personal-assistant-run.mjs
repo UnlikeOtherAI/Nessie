@@ -1,0 +1,54 @@
+import assert from 'node:assert/strict'
+import { resolve } from 'node:path'
+import { SHOTS, assertNoSidewaysScroll, openPage, posted, settled } from './helpers.mjs'
+
+const PA_ID = '60000000-0000-4000-8000-000000000050'
+const PA_DM = '60000000-0000-4000-8000-000000000051'
+const WORKFLOW_TYPES = ['manual', 'scheduled', 'interval', 'webhook', 'event']
+const AGENT_ONLY = /ticket_changed|document_changed|Ticket change|Document change/
+const radioValues = (dialog) => dialog.getByRole('group', { name: 'Trigger type' })
+  .locator('input[type="radio"]').evaluateAll((nodes) => nodes.map((node) => node.value))
+const optionValues = (select) => select.locator('option').evaluateAll((nodes) => nodes.map((node) => node.value))
+
+/** Saved email tasks stay reachable in the owner's PA conversation at both widths. */
+export const personalAssistantPanel = async (browser, { name, options, assertTargetLocked }) => {
+  const width = options.viewport.width
+  const { context, errors, page } = await openPage(browser, options, 'pa')
+  const panel = page.getByTestId('agent-trigger-panel')
+  await panel.getByText('Only you see these: each one runs as you and answers in this conversation.', {
+    exact: false,
+  }).waitFor()
+  await page.screenshot({ path: resolve(SHOTS, `pa-panel-${width}.png`) })
+  await page.getByTestId('agent-trigger-create').click()
+  const dialog = page.getByRole('dialog', { name: 'Create a trigger' })
+  await dialog.waitFor()
+  await settled(page)
+  await dialog.getByText('Choose what wakes up Personal Assistant and how it should run.').waitFor()
+  await assertTargetLocked(dialog, `${name} PA panel`)
+  assert.deepEqual(await radioValues(dialog), WORKFLOW_TYPES, `${name}: the PA holds no ticket or document trigger`)
+  assert.doesNotMatch(await dialog.evaluate((node) => node.outerHTML), AGENT_ONLY, `${name}: neither is named`)
+  const channel = dialog.locator('#trigger-channel')
+  assert.deepEqual(await optionValues(channel), [PA_DM], `${name}: only the reader's own PA conversation`)
+  assert.equal(await channel.inputValue(), PA_DM)
+  await assertNoSidewaysScroll(page, `${name} PA panel`)
+  await page.screenshot({ path: resolve(SHOTS, `pa-panel-create-${width}.png`) })
+  {
+    await dialog.getByText('Event', { exact: true }).click()
+    await dialog.getByLabel('Trigger name').fill('Inbound mail')
+    await dialog.getByLabel('Instructions', { exact: true })
+      .fill('Read each new business email and tell me what needs attention.')
+    await dialog.getByLabel('Event names', { exact: true }).fill('comms.email.received')
+    await dialog.getByLabel('Event filter JSON', { exact: true }).fill('{"connectionId":"business-mail"}')
+    await page.screenshot({ path: resolve(SHOTS, `pa-mail-instructions-${width}.png`) })
+    await dialog.getByRole('button', { name: 'Create trigger', exact: true }).click()
+    await dialog.waitFor({ state: 'detached' })
+    const [created] = await posted(page)
+    assert.equal(created.path, `/api/agents/${PA_ID}/triggers`)
+    assert.equal(created.body.type, 'event')
+    assert.equal(created.body.targetChannelId, PA_DM)
+    assert.deepEqual(created.body.config, { events: ['comms.email.received'], filter: { connectionId: 'business-mail' },
+      prompt: 'Read each new business email and tell me what needs attention.' })
+  }
+  assert.deepEqual(errors, [], `${name}: no page errors`)
+  await context.close()
+}

@@ -1,6 +1,7 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useMutation } from '../../providers/useContentMutation'
 import {
+  MailSyncSettingsSchema,
   AccessCheckResultSchema,
   AccountAgentGrantSchema,
   AccountAgentGrantsSchema,
@@ -128,5 +129,24 @@ export const useAccessCheck = (accountId: string, agentId: string | null, contex
     ),
     queryKey: accountKeys.check(accountId, agentId ?? 'none', context),
     retry: false,
+  })
+}
+
+export const useMailSyncSettings = (accountId: string) => {
+  const client = useApiClient()
+  return useQuery({
+    queryKey: accountKeys.mailSync(accountId), placeholderData: undefined,
+    queryFn: () => client.get(`${path(accountId)}/mail-sync`, MailSyncSettingsSchema),
+  })
+}
+
+export const useSetMailSyncSettings = (accountId: string) => {
+  const client = useApiClient()
+  const cache = useQueryClient()
+  return useMutation({
+    mutationFn: (pollIntervalMinutes: number | null) => client.put(
+      `${path(accountId)}/mail-sync`, { pollIntervalMinutes }, undefined, MailSyncSettingsSchema,
+    ),
+    onSuccess: (settings) => cache.setQueryData(accountKeys.mailSync(accountId), settings),
   })
 }

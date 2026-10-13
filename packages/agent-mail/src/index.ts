@@ -92,6 +92,7 @@ export {
 } from './dial.js'
 
 export { MailWire, MailWireError, type MailWireOptions } from './wire.js'
+export { watchMailboxChanges, readMailboxStatus, type MailboxStatus } from './mailbox-events.js'
 
 export { ImapError, ImapSession, parseThreadReferenceSets, type ImapPart } from './imap.js'
 export { readMailboxMessageParts, type MailboxMessagePart } from './mailbox-message-parts.js'

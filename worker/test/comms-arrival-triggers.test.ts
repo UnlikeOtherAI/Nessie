@@ -6,6 +6,7 @@ import { TriggerEventDispatchJobPayloadSchema } from '@nessie/schemas'
 import { dispatchEmailArrivals } from '../src/control/comms-arrival-triggers.js'
 import { loadEmailArrivalOwner } from '../src/control/comms-arrival-access.js'
 import { queueWorkflowTriggerRun } from '../src/control/workflow-trigger-run.js'
+import { mailArrivalReceipt } from '../src/control/comms-mail-receipt.js'
 
 const connection = {
   id: '11111111-1111-4111-8111-111111111111',
@@ -15,7 +16,7 @@ const connection = {
   externalUserId: 'owner@example.test',
 }
 
-const gmail = (id: string, from = 'customer@example.test') => normalizeGmailMessage(
+const gmail = (id: string, from = 'Customer Name <customer@example.test>') => normalizeGmailMessage(
   connection.externalUserId,
   {
     id,
@@ -43,18 +44,41 @@ const queueRecorder = () => {
   return { prisma, payloads }
 }
 
-test('real Gmail normalized arrivals enqueue owner-attributed events without message bodies', async () => {
+test('real Gmail arrivals enqueue only structural owner-attributed references without sender or content', async () => {
   const { prisma, payloads } = queueRecorder()
   const event = gmail('message-1')
   assert.equal(await dispatchEmailArrivals(prisma, connection, [event]), 1)
   const job = TriggerEventDispatchJobPayloadSchema.parse(payloads[0])
   assert.equal(job.eventType, 'comms.email.received')
   assert.equal(job.actorContext.actor.actorId, connection.ownerUserId)
-  assert.equal(job.payload['connectionId'], connection.id)
-  assert.equal(job.payload['messageId'], event.messageId)
-  assert.equal(job.payload['subject'], 'Printer question')
-  assert.equal(JSON.stringify(job).includes('Private customer message'), false)
+  assert.deepEqual(job.payload, {
+    connectionId: connection.id, provider: 'google', threadId: 'thread-1', messageId: event.messageId,
+    receivedAt: event.occurredAt, hasAttachments: false,
+  })
+  for (const content of ['Customer Name', 'customer@example.test', 'Printer question', 'Private customer message']) {
+    assert.equal(JSON.stringify(job).includes(content), false, 'durable jobs contain no sender or message content')
+  }
   assert.equal(job.dedupeKey, `email-arrival:${connection.id}:${event.canonicalMessageId}`)
+})
+
+test('native mail receipts retain replay identifiers and exclude all sender, subject and body data', () => {
+  const event = { ...gmail('message-1'), contentHtml: '<p>Private customer HTML</p>',
+    attachments: [{ name: 'Private customer attachment.pdf', mimeType: 'application/pdf' }] }
+  assert.equal(event.senderDisplayName, 'Customer Name')
+  assert.equal(event.senderEmail, 'customer@example.test')
+  assert.equal(event.subject, 'Printer question')
+  assert.equal(event.contentText, 'Private customer message')
+  const receipt = mailArrivalReceipt(event)
+  assert.deepEqual(receipt, {
+    canonicalMessageId: event.canonicalMessageId, version: event.version, isDeleted: event.isDeleted,
+    provider: event.provider, externalTenantId: event.externalTenantId, conversationId: event.conversationId,
+    messageId: event.messageId, threadId: event.threadId, eventType: event.eventType,
+    occurredAt: event.occurredAt, visibility: event.visibility,
+    participants: [], attachments: [], mentions: [], reactions: [],
+  })
+  for (const key of ['senderExternalId', 'senderDisplayName', 'senderEmail', 'subject', 'contentText', 'contentHtml']) {
+    assert.equal(key in receipt, false)
+  }
 })
 
 test('edits, tombstones, own sends and another provider are not mail arrivals', async () => {

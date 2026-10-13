@@ -2,6 +2,8 @@ import { isAdminActor } from '@nessie/schemas'
 import type { FastifyInstance, FastifyReply } from 'fastify'
 import { buildVisibleAgentWhere, selectedTeamIdOf } from '@nessie/db'
 import {
+  MailSyncSettingsSchema,
+  SetMailSyncSettingsSchema,
   AccountAgentGrantsSchema,
   AccountDetailSchema,
   AccountListResponseSchema,
@@ -19,6 +21,7 @@ import { mailboxToolsState, readAccountAgentGrants } from '../services/accounts/
 import { listAccounts, loadAccount, viewerTeamIds } from '../services/accounts/account-reads.js'
 import { readMailboxAccounts, type AccountViewer } from '../services/accounts/account-sources.js'
 import { readAccountUsedIn } from '../services/accounts/account-used-in.js'
+import { mailSyncSettings } from '../services/accounts/mail-sync-settings.js'
 import { writeAccountAgentAccess } from './account-grant-write.js'
 import type { RouteDeps } from './types.js'
 
@@ -164,6 +167,26 @@ export const registerAccountRoutes = (app: FastifyInstance, deps: RouteDeps): vo
     )
     return createApiResponse(AccountDetailSchema.parse({ account, usedIn }))
   })
+
+  for (const method of ['GET', 'PUT'] as const) {
+    app.route({ method, url: '/api/accounts/:accountId/mail-sync', handler: async (request, reply) => {
+      const actor = requirePerson(request, reply)
+      if (!actor) return reply
+      const params = parseInput(z.object({ accountId: z.string().max(100) }).strict(), request.params, reply, 'params')
+      if (!params) return reply
+      const target = parseListedAccountId(params.accountId)
+      if (!target) return notFound(reply)
+      const body = method === 'PUT' ? parseInput(SetMailSyncSettingsSchema, request.body, reply) : undefined
+      if (method === 'PUT' && !body) return reply
+      const result = await mailSyncSettings(prisma, accountViewer(actor), target, body ?? undefined)
+      if (result === 'forbidden') {
+        sendApiError(reply, 403, 'ACCOUNT_NOT_MANAGEABLE', 'Only the account owner or team manager can change this setting.')
+        return reply
+      }
+      if (!result) return notFound(reply)
+      return createApiResponse(MailSyncSettingsSchema.parse(result))
+    } })
+  }
 
   app.get('/api/accounts/:accountId/agents', async (request, reply) => {
     const actor = requirePerson(request, reply)

@@ -44,7 +44,63 @@ Plan and as-built deltas:
 
 ## As built
 
+### A private owner's Personal Assistant grant
+
+The existing account page's **Agents with access** includes the organisation's
+system Personal Assistant only for the private mailbox's owner. That row starts
+disallowed and changes the same per-mailbox access table as ordinary agent grants.
+Only a system-managed `personal_assistant` with `act_as_requesting_user`
+delegation is eligible. Other system agents, another person's owned assistant
+and shared-team mailboxes are excluded. Discovery requires the current effective
+user to own the private connection and to have issued that exact access row;
+the resulting read basis is that person's private scope. A stale grant issued
+by another person cannot make the assistant's row allowed or grant runtime access.
+The account’s **Used in** names that eligible assistant after the grant.
+Grant writes lock the mailbox row and reread its owner, serializing with ownership
+transfer. The assistant's intrinsic builtins remain a separate decision, and
+ordinary `mailbox_send` still needs approval.
+
+Worker capability guidance uses the same explicit-grant selector and disclosure
+basis as mail tools. An entitled private mailbox with `teamId: null` counts as
+native mail access only for its current effective owner; shared mailbox access
+counts only in the selected team. A narrowed tool catalogue never inspects
+mailbox grants it cannot use.
+
 ### Shared mailbox enrollment in Clients
+
+An enrolled email channel offers the existing **Agents** control in
+**Clients → Channels → channel details**. A manager can give an eligible
+same-team shared agent **Helps when asked**, **Drafts for approval**, or
+**Replies automatically**. One agent may be the responder. Email sending
+still requires the separate channel activation and an active shared mailbox.
+The agent acts as itself, with no effective human identity: its delegation
+requires the granting manager and named monitor's current team entitlement.
+`clients_reply` uses the existing customer-wake, disclosure and reply-limit
+approval gate. Ordinary `mailbox_send` retains its existing approval gate.
+
+A new eligible incoming message and its Clients responder wake commit in one
+transaction. Eligibility uses the provider's IMAP `INTERNALDATE`, never the
+sender-controlled RFC Date, and begins after enrollment, sender activation
+and the responder grant. Explicit history import, duplicate messages, the
+mailbox's own outgoing mail and structural automatic/bulk/delivery-status
+messages cannot wake the responder. Automatic replies carry
+`Auto-Submitted: auto-replied`; suppressed incoming messages remain visible
+and require no automatic reply. A forwarded copy also requires no reply when
+its To/Cc names another enrolled email channel of the same responder in the
+same team, and this receiving channel is absent from To/Cc. The explicitly
+addressed channel sends the reply from its own mailbox, independent of sync
+order; Bcc/alias mail remains eligible when no other channel of that responder
+is explicitly addressed. Missing trusted arrival time or RFC reply
+reference cannot trigger an automatic send. A completed live scan also marks
+the history baseline complete for an empty or short mailbox; reaching the
+last page never replays already stored history.
+
+Human and agent Clients email replies share `sendCommsMailboxReply`, the
+durable stream claim and SMTP dispatch admission. Dispatch rechecks the
+current agent role, same team, manager grant, live monitor, paused/taken-over
+conversation and send fence. Ambiguous SMTP delivery retains its claim and
+is never automatically retried.
+
 
 An administrator who belongs to the mailbox's team may enroll a team-owned
 `MailboxConnection` as a `CommsEndpoint`. Enrollment starts read-only and stores
@@ -390,3 +446,67 @@ the authenticated account/organization resets
 the open form. No destination falls back to the first accessible team, and a
 missing team cannot submit a shared-mailbox connection. The Company connections
 scope switch remains an intentional cross-team administration control.
+
+### Direct private mailbox transfer
+
+`transferPrivateMailbox` is the single ownership-change service for SMTP/IMAP
+connections. Only the current private owner may initiate it. The selected team's
+live UOA roster supplies recipients and is re-read for mutation; an unbound
+installation checks its active local roster. Organisation administration standing
+never grants another person's private mailbox. Profile and membership information
+from UOA stays display-only, joined through stable subject references.
+
+The service locks the mailbox row, compares its captured owner and
+`ownershipRevision`, changes the owner, increments the revision, clears all agent
+grants, revokes its event lease, clears its arrival baseline and appends a
+structural audit entry in the same transaction. The new listener establishes an
+inert baseline, so transferring does not replay old mail. The sealed
+credential and historical send receipts are preserved. There is no invitation,
+recipient acceptance or shared-mail conversion. The home and doorway are the
+existing private AccountPage's **Transfer mailbox** control and its standard Dialog
+with the shared RecipientBar, offering humans from the selected team only.
+
+Final private SMTP admission takes the same row lock and checks current owner,
+status and ownership revision. A request admitted before transfer may finish;
+a prepared request cannot be admitted afterward. Provider-live human and agent
+reads check the captured ownership again before returning mail. A transfer away
+and back cannot revive stale work because the revision never goes backward.
+Retest and disconnect use the same captured tenant, owner, team and revision.
+Disconnect deletes through an atomic comparison; an old owner cannot delete the
+recipient's connection. Retest checks before dialing and conditionally records
+its verdict after provider work, refusing late results and status changes when
+ownership has moved. Already admitted provider tests may finish. A fresh current
+owner can still retest a connection needing reauthorization. Shared management
+keeps its existing selected-team owner/admin gates.
+
+Focused boundaries and the desktop/phone journey are in
+[private mailbox transfer verification](../testing/private-mailbox-transfer.md).
+
+## Arrival events and recovery cadence
+
+The worker owns authenticated IMAP IDLE sockets through expiring database
+claims. Current ownership, credential endpoints and live UOA subject/epoch/team
+entitlement are rechecked before dial/read and each lease renewal. Shared
+listeners use the connecting manager's authority; unavailable UOA checks fail
+closed and retry. Native watch renewal and sync use the same live-authority
+helper. A revoked owner or local Gmail read block stops further mail use.
+
+IMAP observations compare UIDVALIDITY, UIDNEXT and visible count through a
+transactional fingerprint CAS. Only an established UIDNEXT increase with the
+same UIDVALIDITY is an arrival trigger; changed status still invalidates the
+provider-live UI and wakes explicitly enrolled Clients endpoints. The optional
+arrival hook runs inside the CAS transaction, so a caller can enqueue a durable,
+content-free notification under captured owner/team authority. Initial baseline
+and history imports never trigger replies. Concurrent sync jobs retry behind
+leases; expired leases and provider cursors recover without manual row edits.
+
+Reconciliation timestamps are independent of event/status timestamps. Every
+account retains a ten-minute recovery poll; the account settings page's optional
+1–1440 minute interval is owner/team-manager managed and audited. Gmail watch
+renews daily; Graph renews before expiry and handles lifecycle recovery. Google
+push requires a signed exact audience and push service-account identity; Graph
+requires its retained constant-time clientState check. Tokens never enter queue
+headers or logs. Native normalized mail persistence is a content-free replay
+receipt, and the migration removes former copied mail body/profile fields.
+
+See [configuration and tests](../testing/mail-arrival-events.md).

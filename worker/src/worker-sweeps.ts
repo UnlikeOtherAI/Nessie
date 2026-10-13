@@ -1,3 +1,5 @@
+import { startMailArrivalEvents } from './control/mail-arrival-events.js'
+import { dispatchPrivateMailboxArrival } from './control/private-mailbox-arrivals.js'
 import { startExecutorStatusSweep } from './control/executor-status-sweep.js'
 import { withSweepLock } from '@nessie/db'
 import { expireExecutorConversationLeases, publishExecutorLeaseChanges } from '@nessie/executor-manage'
@@ -64,6 +66,7 @@ import { startSmsApplicationReviewSweep } from './control/sms-application-review
 export const startWorkerSweeps = (
   deps: WorkerSweepDeps,
 ): { stop: () => void } => {
+  const mailArrivalEvents = startMailArrivalEvents({ ...deps, onArrival: dispatchPrivateMailboxArrival })
   const stopExecutorStatusSweep = startExecutorStatusSweep(deps)
   const stopTaskSetSweep = startTaskSetSweep(deps)
   const stopTicketWorkSweep = startTicketWorkSweep(deps)
@@ -457,15 +460,15 @@ const commsRenewInterval = setInterval(async () => {
   }
 }, COMMS_RENEW_INTERVAL_MS)
 
-// Explicit connector opt-in keeps webhook-backed providers out of this
-// reconciliation path; distinct per-provider buckets honour their cadence.
+// Both push-backed mail providers opt in; each connection retains its own
+// independent recovery cadence, checked by this bounded minute sweep.
 const COMMS_INCREMENTAL_SWEEP_INTERVAL_MS = 60 * 1000
 const commsIncrementalSweepInterval = setInterval(async () => {
   if (abortSignal.aborted) return
   try {
     const now = Date.now()
     for (const polling of listIncrementalPollingConnectors()) {
-      const bucket = Math.floor(now / polling.intervalMs)
+      const bucket = Math.floor(now / COMMS_INCREMENTAL_SWEEP_INTERVAL_MS)
       await enqueueCommsIncrementalSweep(
         prisma,
         { provider: polling.provider, bucket },
@@ -567,6 +570,7 @@ const executorLeaseExpiryInterval = setInterval(() => {
       clearInterval(documentSessionReapInterval)
       clearInterval(cloudBrowserReapInterval)
       clearInterval(deliveryRetryInterval)
+      mailArrivalEvents.stop()
       clearInterval(mailboxSweepInterval)
       clearInterval(runnerHeartbeatInterval)
       clearInterval(executionLeaseSweepInterval)

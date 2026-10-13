@@ -217,7 +217,7 @@ export const runEmailAccountDisconnectTool = async (
     connectionId: ref.accountId,
     organizationId: member.organizationId,
   })
-  await deleteMailboxConnection(context.prisma, connection.id)
+  await deleteMailboxConnection(context.prisma, connection)
   await audit(context, member, {
     action: 'mailbox.connection.deleted',
     metadata: { address: connection.address },

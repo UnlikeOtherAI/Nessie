@@ -4,15 +4,12 @@ import type { FileService } from '@nessie/runtime'
 import { CommsReplyInputSchema } from '@nessie/schemas'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import {
-  claimCommsReply,
   commsReplySentFiles,
-  CommsReplyAttachmentsError,
   CommsMetaReplyError,
-  ConnectedMailError,
   recoverCommsReply,
   sendCommsMetaReply,
-  sendConnectedMailboxMail,
-  settleCommsReply,
+  sendCommsMailboxReply,
+  CommsMailboxReplyError,
   sendCommsSmsReply, smsReplyDependencies, SmsDomainError,
 } from '@nessie/team-admin'
 import type { CommsReplyFile, ConnectedMailDeps } from '@nessie/team-admin'
@@ -216,97 +213,14 @@ export const sendHumanCommsReply = async (
     || !endpoint.mailboxConnectionId || endpoint.grants.length === 0) {
     throw new CommsReplyFailure(409, 'REPLY_UNAVAILABLE', 'This stream has no email sender')
   }
-  const replyingTo = await findReplyTarget(prisma, conversationId, input)
-  if (!replyingTo.rfcMessageId) {
-    throw new CommsReplyFailure(409, 'EMAIL_THREADING_UNAVAILABLE', 'The source message has no reply reference')
-  }
-  await requireLatestInbound(prisma, conversationId, input, replyingTo.id)
-  const claimed = await claimCommsReply(prisma, {
-    organizationId: actor.tenant.organizationId,
-    conversationId,
-    streamId: input.streamId,
-    endpointId: endpoint.id,
-    inReplyToMessageId: input.inReplyToMessageId,
-    idempotencyKey: input.idempotencyKey,
-    body: input.body,
-    expectedRevision: input.expectedRevision,
-    expectedSendFenceRevision: input.expectedSendFenceRevision,
-    author: { kind: 'person', userId: actor.actor.actorId },
-    attachments: files.map((file) => ({ id: file.id, mime: file.mime })),
-  }).catch((error: unknown) => {
-    if (error instanceof CommsReplyAttachmentsError) throw filesUnavailable()
-    throw error
-  }) === 'claimed'
-  if (!claimed) {
-    throw new CommsReplyFailure(409, 'CONVERSATION_CHANGED', 'A new message or send changed this conversation')
-  }
-
-  let result
   try {
-    result = await sendConnectedMailboxMail(
-      prisma,
-      { organizationId: actor.tenant.organizationId, teamId: endpoint.teamId, userId: actor.actor.actorId },
-      endpoint.mailboxConnectionId,
-      {
-        idempotencyKey: input.idempotencyKey,
-        to: [link.stream.customerAddress],
-        subject: link.stream.subject || access.conversation.topic,
-        body: input.body,
-        ...(replyingTo.rfcMessageId ? { inReplyTo: replyingTo.rfcMessageId } : {}),
-      },
-      {
-        encryptionSecret: deps.encryptionSecret,
-        threadTokenSecret: deps.threadTokenSecret,
-      },
-      {
-        conversationId: conversationId,
-        streamId: input.streamId,
-        sendFenceRevision: input.expectedSendFenceRevision,
-        authorizeCurrentActor: authorizeReplier(prisma, actor, conversationId, endpoint.teamId),
-      },
-      files.map((file) => ({ filename: file.filename, contentType: file.mime, content: Buffer.from(file.bytes) })),
-    )
+    return await sendCommsMailboxReply(prisma, {
+      ...input, organizationId: actor.tenant.organizationId, conversationId,
+      author: { kind: 'person', userId: actor.actor.actorId },
+      authorize: authorizeReplier(prisma, actor, conversationId, endpoint.teamId), files,
+    }, { encryptionSecret: deps.encryptionSecret, threadTokenSecret: deps.threadTokenSecret })
   } catch (error) {
-    const action = error instanceof ConnectedMailError && error.actionId
-      ? await prisma.mailboxSendAction.findUnique({
-        where: { id: error.actionId },
-        select: { id: true, messageId: true, state: true },
-      })
-      : await prisma.mailboxSendAction.findUnique({
-        where: { connectionId_clientRequestId: {
-          connectionId: endpoint.mailboxConnectionId,
-          clientRequestId: input.idempotencyKey,
-        } },
-        select: { id: true, messageId: true, state: true },
-      })
-    const uncertain = action?.state === 'delivery_unknown'
-      || action?.state === 'dispatching'
-      || (error instanceof ConnectedMailError && error.code === 'DELIVERY_UNKNOWN')
-    await prisma.$transaction((tx) => settleCommsReply(tx, {
-      clientRequestId: input.idempotencyKey,
-      deliveryState: uncertain ? 'delivery_unknown' : 'failed',
-      sendActionId: action?.id ?? null,
-      rfcMessageId: action?.messageId ?? null,
-    }))
-    const code = error instanceof ConnectedMailError ? error.code
-      : uncertain ? 'DELIVERY_UNKNOWN' : 'PROVIDER_FAILED'
-    throw new CommsReplyFailure(
-      uncertain ? 409 : 422, code,
-      uncertain ? 'Delivery is uncertain; check the message before sending again'
-        : 'The reply could not be sent',
-    )
+    if (error instanceof CommsMailboxReplyError) throw new CommsReplyFailure(error.status, error.code, error.message)
+    throw error
   }
-
-  await prisma.$transaction((tx) => settleCommsReply(tx, {
-    clientRequestId: input.idempotencyKey,
-    deliveryState: result.status === 'sent' ? 'sent' : 'dispatching',
-    sendActionId: result.actionId,
-    providerMessageId: result.messageId,
-    rfcMessageId: result.messageId,
-  }))
-  const message = await prisma.commsMessage.findUniqueOrThrow({
-    where: { clientRequestId: input.idempotencyKey },
-    select: { id: true, deliveryState: true },
-  })
-  return { messageId: message.id, deliveryState: message.deliveryState }
 }

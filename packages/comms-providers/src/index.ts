@@ -88,6 +88,8 @@ export const registerCommsConnectorsFromEnv = (
       fetch,
       clientId: microsoftClientId,
       clientSecret: env[MICROSOFT_CLIENT_SECRET_ENV],
+      ...(env.NESSIE_API_PUBLIC_URL?.startsWith('https://')
+        ? { notificationUrl: `${env.NESSIE_API_PUBLIC_URL.replace(/\/$/, '')}/api/comms/webhooks/microsoft` } : {}),
     })
     registerConnector('microsoft', () => microsoft)
     registered.push('microsoft')
@@ -95,3 +97,5 @@ export const registerCommsConnectorsFromEnv = (
 
   return registered
 }
+
+export { decodeMicrosoftMailNotifications, microsoftClientStateMatches } from '@nessie/comms-microsoft'

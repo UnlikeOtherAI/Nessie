@@ -27,6 +27,7 @@ import {
   type InternalEventFormState,
 } from './internal-event-form'
 import { triggerText } from '../../../lib/trigger-text'
+import { buildOpenEventConfig, toEventFilterValue, toEventNamesValue } from './open-event-config'
 
 export type TriggerTargetKind = 'agent' | 'workflow'
 export type ScheduleMode = 'cron' | 'once'
@@ -36,6 +37,7 @@ export type TriggerFormState = {
   enabled: boolean
   eventFilter: string
   eventNames: string
+  prompt?: string
   intervalMinutes: string
   name: string
   nextRunAt: string
@@ -185,24 +187,6 @@ const toIsoString = (value: string): string | undefined => {
   return Number.isNaN(parsed.getTime()) ? undefined : parsed.toISOString()
 }
 
-const toEventNamesValue = (config: Record<string, unknown>): string => {
-  if (!Array.isArray(config.events)) {
-    return ''
-  }
-
-  return config.events
-    .filter((value): value is string => typeof value === 'string' && value.trim().length > 0)
-    .join('\n')
-}
-
-const toEventFilterValue = (config: Record<string, unknown>): string => {
-  if (!config.filter || typeof config.filter !== 'object' || Array.isArray(config.filter)) {
-    return ''
-  }
-
-  return JSON.stringify(config.filter, null, 2)
-}
-
 export const getDefaultCreateState = (
   agents: AgentRecord[],
   channels: ChannelRecord[],
@@ -234,6 +218,7 @@ export const getDefaultCreateState = (
   return {
     name: prefill?.name ?? '',
     description: '',
+    prompt: '',
     enabled: true,
     targetKind: defaultTargetKind,
     agentId,
@@ -272,6 +257,7 @@ export const getEditState = (
   return {
     name: trigger.name ?? '',
     description: trigger.description ?? '',
+    prompt: typeof config.prompt === 'string' ? config.prompt : '',
     enabled: trigger.enabled,
     targetKind: trigger.agentId ? 'agent' : 'workflow',
     agentId: trigger.agentId ?? '',
@@ -493,37 +479,15 @@ export const buildSubmitPayload = (
     }
   }
 
-  const events = form.eventNames
-    .split('\n')
-    .map((value) => value.trim())
-    .filter(Boolean)
-  if (events.length === 0) {
-    return { error: 'Add at least one event name under Advanced.' }
-  }
-
-  let filter: Record<string, unknown> | undefined
-  const trimmedFilter = form.eventFilter.trim()
-  if (trimmedFilter) {
-    try {
-      const parsed = JSON.parse(trimmedFilter) as unknown
-      if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
-        return { error: 'The event filter under Advanced must be a JSON object.' }
-      }
-      filter = parsed as Record<string, unknown>
-    } catch {
-      return { error: 'The event filter under Advanced must be valid JSON.' }
-    }
-  }
+  const built = buildOpenEventConfig(form)
+  if ('error' in built) return built
 
   return {
     payload: {
       name,
       description: description || undefined,
       enabled: form.enabled,
-      config: {
-        events,
-        ...(filter ? { filter } : {}),
-      },
+      config: built.config,
     },
   }
 }

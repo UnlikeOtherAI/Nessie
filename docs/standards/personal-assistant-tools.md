@@ -67,7 +67,8 @@ file is the rule**.
   explicit-grant builtin still waits for an explicit per-agent allow there
   (`isWithheldFromPersonalAssistantPresence`) — a sub-agent's limits, and the
   second decision a resource keeps for itself (a connected mailbox's access
-  row, which `setMailboxAgentAccess` refuses a system agent). To-dos are enabled in the requester's exact private home. Instances,
+  row, explicitly granted by the private owner to their Personal Assistant;
+  other system agents and shared-team mailbox grants remain excluded). To-dos are enabled in the requester's exact private home. Instances,
   templates, prompt facts and realtime delivery carry that trusted principal;
   another member or administrator cannot read or mutate them. Shared-room PA
   presence receives no private to-do tools. Task-owned Checklist follows ticket access. Personal templates save active without
@@ -511,6 +512,45 @@ them from there:
 `schedule_task` still writes the same rows from chat, for any member, and
 they appear on their author's Triggers tab. `agent_trigger_*` still refuse
 the PA: they act on another agent.
+
+### Private mail arrival notifications
+
+Mail notifications belong to the person's own Personal Assistant conversation.
+Configure them as an **Event** trigger on that assistant in **Admin → Automations**,
+with `events: ["comms.email.received"]` and an explicit `filter.connectionId`
+from Connected accounts. The existing automation list and assistant trigger
+controls provide the home and doorways; pause or edit the same saved trigger
+to change notifications. Its **Instructions** field saves the agent's task in
+`config.prompt`, reads it back on edit, and shows it on every wake. The event
+names and account filter remain under Advanced; notes remain descriptive only.
+Clearing Instructions saves an explicit empty prompt. Every admitted mail wake
+appends bounded, structural account and message/UID references to its task,
+including when a saved prompt replaces the default trigger description.
+
+For a private SMTP/IMAP account, also filter `source: "mailbox"`. An established
+IMAP UIDNEXT increase queues a content-free arrival receipt transactionally,
+including `uidFrom` (inclusive), `uidUntil` (exclusive) and `uidValidity` so the
+assistant can read every newly arrived message without replaying the inbox;
+connecting the account, importing history, expunging mail or resetting
+UIDVALIDITY does not notify. Each opted-in trigger supplies its captured team;
+private accounts acquire no ambient team or shared audience. Gmail and Outlook
+reuse their native arrival path. Dispatch and delivery retries recheck current
+owner access, live UOA team authority and the owner's private destination.
+Private arrivals also capture the ownership revision; transferring an account
+away and back cannot revive a previous owner's queued notification or retry.
+An existing failed delivery whose owner or private destination is no longer
+authorized keeps its failure history and stops retrying. Temporary authority
+unavailability remains retryable.
+Shared mailbox listeners never infer a Personal Assistant subscription.
+Native provider arrival queues likewise contain only account/message/thread
+identifiers, time and structural attachment presence. Sender names, addresses,
+subjects and message content are read from the provider under the owner's
+authorization, rather than retained in queued wakes or trigger deliveries.
+
+Notifications do not grant mailbox tools or sending authority. A notification
+can name its configured account and link to the person's live Mail surface
+without reading or copying its mail. The assistant reads or sends only through
+the existing connected-account access and approval rules.
 
 ## Saved browser accounts and model plans
 

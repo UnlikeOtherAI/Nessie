@@ -9215,6 +9215,11 @@ model CommsConnection {
   providerAccountId      String?               @map("provider_account_id")
   initialSyncCompletedAt DateTime?             @map("initial_sync_completed_at")
   lastSuccessfulSyncAt   DateTime?             @map("last_successful_sync_at")
+  /// Optional reconciliation cadence. Events still wake immediately.
+  pollIntervalMinutes    Int?                  @map("poll_interval_minutes")
+  lastMailReconciledAt    DateTime?             @map("last_mail_reconciled_at")
+  syncClaimId            String?               @map("sync_claim_id") @db.Uuid
+  syncLeaseUntil         DateTime?             @map("sync_lease_until")
   createdAt              DateTime              @default(now()) @map("created_at")
   updatedAt              DateTime              @updatedAt @map("updated_at")
 
@@ -11245,6 +11250,8 @@ model MailboxConnection {
   organizationId  String                   @map("organization_id") @db.Uuid
   /// Exactly one of these is set; the CHECK constraint is the scope.
   ownerUserId     String?                  @map("owner_user_id") @db.Uuid
+  /// Incremented on owner transfer to fence captured provider work and event leases.
+  ownershipRevision Int                     @default(0) @map("ownership_revision")
   teamId          String?                  @map("team_id") @db.Uuid
   label           String
   /// The mailbox's own address, lowercased. Also the SMTP envelope sender: an
@@ -11262,6 +11269,15 @@ model MailboxConnection {
   /// rejection names the remedy; it is never a silent retry-forever.
   statusReason    String?                  @map("status_reason")
   lastVerifiedAt  DateTime?                @map("last_verified_at")
+  /// Transport metadata only; ordinary connected mail is never copied here.
+  pollIntervalMinutes Int?                @map("poll_interval_minutes")
+  eventClaimId     String?                 @map("event_claim_id") @db.Uuid
+  eventLeaseUntil  DateTime?               @map("event_lease_until")
+  eventRetryAt     DateTime?               @map("event_retry_at")
+  eventMode        String?                 @map("event_mode")
+  lastMailCheckAt  DateTime?               @map("last_mail_check_at")
+  lastMailReconciledAt DateTime?           @map("last_mail_reconciled_at")
+  mailStatus      String?                 @map("mail_status")
   createdByUserId String?                  @map("created_by_user_id") @db.Uuid
   createdAt       DateTime                 @default(now()) @map("created_at")
   updatedAt       DateTime                 @updatedAt @map("updated_at")
@@ -11280,6 +11296,7 @@ model MailboxConnection {
   @@index([organizationId, status])
   @@index([organizationId, ownerUserId])
   @@index([teamId])
+  @@index([status, eventRetryAt], map: "mailbox_event_retry_idx")
   @@map("mailbox_connections")
 }
 
@@ -12005,6 +12022,7 @@ model CommsEndpoint {
   lastSyncError       String?             @map("last_sync_error")
   syncHealthCode      CommsEndpointSyncHealth @default(not_synced) @map("sync_health_code")
   lastSyncAttemptAt   DateTime?           @map("last_sync_attempt_at")
+  lastReconciledAt DateTime? @map("last_reconciled_at")
   syncClaimId         String?             @map("sync_claim_id") @db.Uuid
   syncLeaseUntil      DateTime?           @map("sync_lease_until")
   priorSenderStoppedAt DateTime?          @map("prior_sender_stopped_at")

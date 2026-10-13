@@ -769,5 +769,30 @@
       "notNow": "Teď ne",
       "addToClients": "Přidat do Klientů"
     }
+  },
+  "mailboxTransfer": {
+    "open": "Převést schránku",
+    "title": "Převést {{address}}",
+    "description": "Vyberte člověka z tohoto týmu, který bude vlastníkem soukromé schránky.",
+    "loading": "Načítání lidí…",
+    "rosterError": "Adresář týmu se nepodařilo načíst. Zkuste to znovu.",
+    "empty": "V týmu není jiný člen, kterému lze schránku převést.",
+    "to": "Komu",
+    "search": "Hledat lidi",
+    "consequence": "{{name}} bude ihned vlastníkem schránky. Ztratíte přístup a současná oprávnění agentů budou odebrána.",
+    "cancel": "Zrušit",
+    "transfer": "Převést",
+    "transferring": "Převádění…",
+    "failed": "Schránku se nepodařilo převést. Ověřte, že tento člověk stále patří do týmu, a zkuste to znovu."
+  },
+  "mailSync": {
+    "title": "Aktualizace pošty",
+    "description": "Pokud je poskytovatel podporuje, přijímejte okamžité aktualizace a pravidelně kontrolujte zmeškanou poštu.",
+    "interval": "Interval kontroly (minuty, volitelné)",
+    "defaultHint": "Prázdné pole znamená kontrolu každých 10 minut. Zvolte 1–1440 minut.",
+    "save": "Uložit",
+    "saved": "Uloženo.",
+    "saveError": "Uložení se nezdařilo. Zkuste to znovu.",
+    "everyMinutes": "Kontrola každých {{minutes}} minut."
   }
 }
