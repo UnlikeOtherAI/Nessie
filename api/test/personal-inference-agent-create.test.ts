@@ -1,5 +1,9 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
+import { Readable } from 'node:stream'
+import type { FileService } from '@nessie/runtime'
+import type { RouteDeps } from '../src/routes/types.js'
+import { registerAgentRoutes } from '../src/routes/agents.js'
 import test from 'node:test'
 import Fastify from 'fastify'
 import { AuthorizedActionContextSchema, AgentModelOptionSchema } from '@nessie/schemas'
@@ -90,4 +94,83 @@ dbTest('private draft HTTP catalogue never touches paid identity or subscription
     assert.equal(models.some(model => model.source === 'personal_plan'), true)
     assert.equal(models.some(model => model.source === 'ledger'), false)
   } finally { await app.close() }
+})
+
+
+dbTest('actual POST private executor creation reaches no paid catalogue, avatar or style model clients', async t => {
+  const f = await personalAdmissionFixture(t), app = Fastify(), bytes = new Map<string, Buffer>()
+  let createdId: string | undefined
+  const actor = AuthorizedActionContextSchema.parse({ actor: { actorType: 'user', actorId: f.owner.id },
+    tenant: { organizationId: f.seed.organizationId, teamId: f.teamId, projectId: f.thread.channel.projectId },
+    actionContext: { requestId: randomUUID() } })
+  // Only local file I/O is substituted. Agent/home/binding and canonical core writers use the real DB.
+  const files: Pick<FileService, 'store' | 'openStream' | 'delete'> = {
+    store: async input => {
+      const chunks: Buffer[] = []
+      for await (const chunk of input.body) chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk))
+      const value = Buffer.concat(chunks)
+      const attachment = await f.prisma.attachment.create({ data: { organizationId: input.organizationId,
+        uploaderId: input.uploaderId, filename: input.filename, mime: input.mime, kind: 'text',
+        sizeBytes: value.byteLength, storageKey: randomUUID() } })
+      bytes.set(attachment.id, value)
+      return { attachment, bytesWritten: value.byteLength }
+    },
+    openStream: async (id, organizationId) => {
+      const attachment = await f.prisma.attachment.findFirst({ where: { id, organizationId } })
+      return attachment ? { attachment, stream: Readable.from([bytes.get(id) ?? Buffer.alloc(0)]) } : null
+    },
+    delete: async (id, organizationId) => {
+      bytes.delete(id)
+      return (await f.prisma.attachment.deleteMany({ where: { id, organizationId } })).count === 1
+    },
+  }
+  const strictFiles = new Proxy(files, { get(target, property) {
+    if (!Reflect.has(target, property)) throw new Error(`Unexpected file operation: ${String(property)}`)
+    return Reflect.get(target, property)
+  } }) as FileService
+  const deps = { prisma: f.prisma, config: f.config, fileService: strictFiles,
+    requireActorContext: () => actor, requireUserActor: () => true, requireOrgAdmin: () => false,
+    createAgentVisibilityScope: () => ({ organizationId: f.seed.organizationId, userId: f.owner.id }),
+    isAgentAccessibleToActor: async () => false,
+    get ledgerIdentity() { throw new Error('Paid Ledger identity reached from private executor POST') },
+    get subscriptionSecrets() { throw new Error('Paid subscription credential reached from private executor POST') },
+    get sharedModelClient() { throw new Error('Avatar/style deployment model reached from private executor POST') },
+  }
+  // Other registered routes are not exercised; unsupported dependency access is refused explicitly.
+  const strictDeps = new Proxy(deps, { get(target, property) {
+    const optional = ['realtimeHub', 'knowledgeProvider', 'resolveLiveEntitlements', 'resolveDisclosureViewer']
+    if (optional.includes(String(property))) {
+      return undefined
+    }
+    if (!Reflect.has(target, property)) throw new Error(`Unexpected route dependency: ${String(property)}`)
+    return Reflect.get(target, property)
+  } }) as RouteDeps
+  try {
+    registerAgentRoutes(app, strictDeps)
+    const response = await app.inject({ method: 'POST', url: '/api/agents', payload: {
+      name: 'Atomic private executor', visibility: 'private', executorModelSelection: {
+        hostId: f.host.id, modelName: f.pin.modelName, manifestDigest: f.pin.modelDigest,
+      },
+    } })
+    assert.equal(response.statusCode, 201, response.body)
+    const created = response.json().data
+    createdId = created.id
+    assert.equal(created.provider, 'executor/chatgpt')
+    assert.ok(created.homeChannelId)
+    assert.ok(created.localInferenceBindingId)
+    assert.equal((await f.prisma.agentLocalInferenceBinding.findUniqueOrThrow({
+      where: { id: created.localInferenceBindingId } })).status, 'active')
+    assert.equal((await f.prisma.agentCoreDocumentMigration.findUniqueOrThrow({
+      where: { agentId: created.id } })).documentCount, 2)
+  } finally {
+    await app.close()
+    if (createdId) {
+      await f.prisma.agent.update({ where: { id: createdId }, data: { localInferenceBindingId: null } })
+      await f.prisma.agentLocalInferenceBinding.deleteMany({ where: { agentId: createdId } })
+      await f.prisma.channel.deleteMany({ where: { organizationId: f.seed.organizationId,
+        dmKey: { contains: createdId } } })
+      await f.prisma.agent.delete({ where: { id: createdId } })
+    }
+    await f.prisma.attachment.deleteMany({ where: { id: { in: [...bytes.keys()] } } })
+  }
 })
