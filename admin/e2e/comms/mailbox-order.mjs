@@ -36,13 +36,10 @@ export const verifyMailboxOrder = async ({ context, page, menu, shots, width }) 
     // Keyboard coordinates read the measured rows after the pickup render.
     await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))))
   }
-  const moveKey = async (key) => {
+  const moveKey = async (key, label, position) => {
     await page.keyboard.press(key)
-    await page.waitForFunction(() => {
-      const row = document.querySelector('#sidebar-menu-clients-mailboxes [data-dragging="true"]')
-      const transform = row && getComputedStyle(row).transform
-      return transform && transform !== 'none' && new DOMMatrixReadOnly(transform).m42 !== 0
-    })
+    // Drop only once the drag controller has accepted and announced the target.
+    await page.getByRole('status').filter({ hasText: `${label}, position ${position} of 3.` }).waitFor()
   }
   await page.reload({ waitUntil: 'domcontentloaded' })
   await expectOrder(['All', 'Alex work', 'Finance inbox', 'Operations inbox'])
@@ -63,11 +60,11 @@ export const verifyMailboxOrder = async ({ context, page, menu, shots, width }) 
   await page.reload({ waitUntil: 'domcontentloaded' })
   await expectOrder(['All', 'Operations inbox', 'Alex work', 'Finance inbox'])
   await pickUp(source)
-  await moveKey('ArrowDown')
+  await moveKey('ArrowDown', 'Operations inbox', 2)
   await page.keyboard.press('Space')
   await expectOrder(['All', 'Alex work', 'Operations inbox', 'Finance inbox'])
   await pickUp(group.getByRole('button', { name: 'Move Finance inbox', exact: true }))
-  await moveKey('ArrowUp')
+  await moveKey('ArrowUp', 'Finance inbox', 2)
   await page.keyboard.press('Escape')
   await expectOrder(['All', 'Alex work', 'Operations inbox', 'Finance inbox'])
   if (width === 390) {
@@ -90,7 +87,7 @@ export const verifyMailboxOrder = async ({ context, page, menu, shots, width }) 
     await cdp.detach()
     await expectOrder(['All', 'Alex work', 'Finance inbox', 'Operations inbox'])
     await pickUp(finance)
-    await moveKey('ArrowDown')
+    await moveKey('ArrowDown', 'Finance inbox', 3)
     await page.keyboard.press('Space')
     await expectOrder(['All', 'Alex work', 'Operations inbox', 'Finance inbox'])
   }
