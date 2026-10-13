@@ -7,7 +7,9 @@ import {
   type AgentMailTransport,
 } from '@nessie/agent-mail'
 import { recordConnectorUsage, type EmailAttachment, type FileService } from '@nessie/runtime'
-import { outboundFileManifest, readOutboundFiles, stageOutboundFiles } from './outbound-attachments.js'
+import { outboundFileManifest, readOutboundFiles, resumeOutboundFiles, stageOutboundFiles } from './outbound-attachments.js'
+import { enqueueQueueJob } from '../../queue.js'
+import { AGENT_EMAIL_SEND_TOPIC } from '@nessie/schemas'
 
 /**
  * Outbound send — crash-safe by construction.
@@ -112,11 +114,13 @@ export const queueOutboundEmail = async (
   // An already-queued send for this exact tool call is the send, not a second
   // one. Checked before the transaction so a replay costs one indexed read.
   const existing = await deps.prisma.emailMessage.findUnique({
-    select: { conversationId: true, id: true, rfcMessageId: true },
+    select: { conversationId: true, id: true, rfcMessageId: true, outboundAttachments: true },
     where: { sendKey: input.sendKey },
   })
   if (existing) {
-    if (input.attachments?.length) await stageOutboundFiles(deps, existing.id, input.attachments)
+    if (input.attachments?.length || (Array.isArray(existing.outboundAttachments) && existing.outboundAttachments.length)) {
+      await stageOutboundFiles(deps, existing.id, input.attachments ?? [])
+    }
     return existing
   }
 
@@ -174,6 +178,8 @@ export const queueOutboundEmail = async (
       data: { lastMessageAt: new Date(), messageCount: { increment: 1 } },
       where: { id: conversationId },
     })
+    await enqueueQueueJob(tx, { idempotencyKey: `agent-email:send:${created.id}`,
+      payload: { emailMessageId: created.id, organizationId: input.organizationId }, topic: AGENT_EMAIL_SEND_TOPIC })
 
     return { conversationId, id: created.id, rfcMessageId }
   }).catch(async (error) => {
@@ -264,6 +270,9 @@ export const dispatchQueuedEmail = async (
   deps: OutboundDeps,
   emailMessageId: string,
 ): Promise<DispatchResult> => {
+  const preparing = await deps.prisma.emailMessage.findFirst({ where: { id: emailMessageId,
+    direction: 'outbound', deliveryState: null }, select: { id: true, organizationId: true, outboundAttachments: true } })
+  if (preparing) await resumeOutboundFiles(deps, preparing)
   const claimed = await deps.prisma.emailMessage.updateMany({
     data: { deliveryState: 'sending' },
     where: { deliveryState: 'queued', id: emailMessageId },

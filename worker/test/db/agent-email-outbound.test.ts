@@ -3,6 +3,7 @@ import { randomUUID } from 'node:crypto'
 import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { Readable } from 'node:stream'
 import { createFileService, getStorage } from '@nessie/runtime'
 import { parseInboundEmail } from '@nessie/agent-mail'
 
@@ -41,23 +42,32 @@ runDatabaseTest('hosted email resumes partial file preparation and dispatches it
     sends += 1; raw = send.rawMessage; return { sesMessageId: 'snapshot-send' }
   } }
   try {
+    for (const file of attachmentInputs) {
+      const stored = await files.store({ organizationId: seeded.organizationId, uploaderId: null,
+        filename: file.filename, mime: file.mime, body: Readable.from(file.bytes), attribution: {
+          organizationId: seeded.organizationId, actorId: 'test', actorType: 'service', systemComponent: 'test',
+        } })
+      file.id = stored.attachment.id
+    }
     await assert.rejects(queueOutboundEmail({ prisma, config, transport: sending, files: flakyFiles }, input), /interrupted/)
     const preparing = await prisma.emailMessage.findUniqueOrThrow({ where: { sendKey: input.sendKey } })
     assert.equal(preparing.deliveryState, null)
-    assert.deepEqual(await dispatchQueuedEmail({ prisma, config, transport: sending, files }, preparing.id),
-      { status: 'already_claimed' })
+    assert.equal(sends, 0)
+    assert.equal(await prisma.queueJob.count({ where: { idempotencyKey: `agent-email:send:${preparing.id}` } }), 1)
+    assert.equal((await dispatchQueuedEmail({ prisma, config, transport: sending, files }, preparing.id)).status, 'sent')
     const queued = await queueOutboundEmail({ prisma, config, transport: sending, files }, input)
     assert.equal(queued.id, preparing.id)
     const snapshots = await prisma.attachment.findMany({ where: { emailMessageId: queued.id } })
     assert.equal(snapshots.length, 2)
-    assert.equal(await prisma.storageUsageEvent.count({ where: { organizationId: seeded.organizationId, operation: 'store' } }), 2)
-    assert.equal((await dispatchQueuedEmail({ prisma, config, transport: sending, files }, queued.id)).status, 'sent')
+    assert.equal(await prisma.storageUsageEvent.count({ where: { organizationId: seeded.organizationId, operation: 'store' } }), 4)
     await dispatchQueuedEmail({ prisma, config, transport: sending, files }, queued.id)
     assert.equal(sends, 1)
     const parsed = await parseInboundEmail(Buffer.from(raw))
     assert.deepEqual(parsed.attachments.map((file) => file.content), attachmentInputs.map((file) => file.bytes))
     assert.deepEqual(parsed.attachments.map((file) => file.filename), attachmentInputs.map((file) => file.filename))
     for (const snapshot of snapshots) await files.delete(snapshot.id, seeded.organizationId,
+      { organizationId: seeded.organizationId, actorId: 'test', actorType: 'service', systemComponent: 'test' })
+    for (const file of attachmentInputs) await files.delete(file.id, seeded.organizationId,
       { organizationId: seeded.organizationId, actorId: 'test', actorType: 'service', systemComponent: 'test' })
   } finally {
     await cleanup(prisma, seeded.organizationId)
@@ -124,6 +134,7 @@ const seedMailbox = async (prisma: PrismaClient) => {
 }
 
 const cleanup = async (prisma: PrismaClient, organizationId: string) => {
+  await prisma.queueJob.deleteMany({ where: { topic: 'agent-email.send', payload: { path: ['organizationId'], equals: organizationId } } })
   const mailboxes = await prisma.agentMailbox.findMany({
     select: { channelId: true, id: true },
     where: { organizationId },
