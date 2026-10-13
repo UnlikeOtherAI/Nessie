@@ -1,4 +1,6 @@
-import { ChannelDecisionPolicySchema, ChannelIdSchema, isProjectOwnedChannelRecord, type ChannelRecord } from '@nessie/schemas'
+import {
+  ChannelDecisionPolicySchema, ChannelIdSchema, isProjectOwnedChannelRecord, type ChannelRecord,
+} from '@nessie/schemas'
 import {
   ChannelDecisionPolicyError,
   ChannelSlugConflictError,
