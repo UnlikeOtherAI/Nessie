@@ -3,7 +3,7 @@ import { WorkerModelSnapshotSchema } from '../generic-workers.js'
 import { test } from 'node:test'
 import { LocalInferenceAttemptRequestSchema, ObservedLocalModelSchema } from '../local-agent-inference.js'
 import {
-  isExecutorLocalWeightsSource, personalInferenceAuthorityDecision, sameExecutorInferenceSource,
+  isExecutorLocalWeightsSource, personalInferenceAuthorityDecision, sameExecutorInferenceSource, isPersonalInferenceBuiltin,
   type PersonalInferenceAuthority, type PersonalInferencePrincipal,
 } from '../personal-inference-authority.js'
 
@@ -121,7 +121,7 @@ test('personal worker assignment cannot shed authority or change a duplicated tr
   modelDigest: 'a'.repeat(64), bindingId: '00000000-0000-4000-8000-000000000002', bindingRevision: 1,
   hostId: '00000000-0000-4000-8000-000000000003', hostEpoch: 1,
   contextWindowTokens: 1_050_000, naturalMaxOutputTokens: 128_000 }
-  const model = { version: 1, lane: 'local', provider: pin.provider, model: pin.modelName, effort: 'high',
+  const model = { version: 1, lane: 'local', provider: pin.provider, model: pin.modelName, effort: 'max',
     personalInference: pin, localBindingId: pin.bindingId, localBindingRevision: pin.bindingRevision,
     localHostId: pin.hostId, localHostEpoch: pin.hostEpoch, localManifestDigest: pin.modelDigest,
     localContextWindowTokens: pin.contextWindowTokens }
@@ -129,5 +129,18 @@ test('personal worker assignment cannot shed authority or change a duplicated tr
   for (const override of [{ personalInference: undefined }, { localHostEpoch: 2 },
     { provider: 'local/ollama' }, { model: 'changed' }, { lane: 'cloud' }]) {
     assert.equal(WorkerModelSnapshotSchema.safeParse({ ...model, ...override }).success, false)
+  }
+})
+
+
+test('only established personal assistant and agent designer builtin overlays are eligible', () => {
+  assert.equal(isPersonalInferenceBuiltin({ systemManaged: true, agentKind: 'personal_assistant' }), true)
+  assert.equal(isPersonalInferenceBuiltin({ systemManaged: true, agentKind: 'shared',
+    systemSlug: 'agent-designer' }), true)
+  for (const agent of [{ systemManaged: true, agentKind: 'shared', systemSlug: 'cfo' },
+    { systemManaged: true, agentKind: 'shared', systemSlug: null },
+    { systemManaged: false, agentKind: 'personal_assistant' },
+    { systemManaged: true, agentKind: 'personal_assistant_fake' }]) {
+    assert.equal(isPersonalInferenceBuiltin(agent), false)
   }
 })
