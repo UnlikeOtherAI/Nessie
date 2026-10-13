@@ -143,3 +143,11 @@ recovery claims still require published process-generation JSON; caller-supplied
 legacy-shaped JSON is refused. Empty legacy mutation claims and ownerless old
 recovery locks remain unavailable until a real independent runtime inventory
 and managed launch barrier can prove quiescence; age is not evidence.
+
+Host acceptance fixtures use an explicitly injected cloud backend and an exact
+matching cloud coordinator source. The direct Ollama matcher remains physical.
+An accept-entry wait races actual host completion so a fenced/missing model
+fails with its outcome instead of waiting indefinitely. Production composition
+is still unavailable pending independent runtime and full source admission proof.
+Cloud host result capabilities identify `executor/chatgpt`; they never claim
+`local_device` processing merely because the signed host transport is local.
