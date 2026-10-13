@@ -170,8 +170,8 @@ export const ToolsPage = () => {
   const rangeEnd = Math.min((page + 1) * pageSize, filteredTools.length)
 
   useEffect(() => {
-    toolsListStore.save({ page, pageSize })
-  }, [page, pageSize])
+    toolsListStore.save({ page })
+  }, [page])
 
   const scroll = useScrollMemory('tools:list')
 

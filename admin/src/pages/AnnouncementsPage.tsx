@@ -244,7 +244,7 @@ export const AnnouncementsPage = () => {
   const pageCount = Math.max(1, Math.ceil(articles.length / pageSize))
   const page = Math.min(requestedPage, pageCount - 1)
   const pageArticles = articles.slice(page * pageSize, (page + 1) * pageSize)
-  useEffect(() => { newsListStore.save({ page, pageSize }) }, [page, pageSize])
+  useEffect(() => { newsListStore.save({ page }) }, [page])
   const selected = articles.find((article) => article.id === selectedId) ?? null
   const tabs = (
     <TabBar<AnnouncementsTab> ariaLabel={t('tabLabel')} items={[

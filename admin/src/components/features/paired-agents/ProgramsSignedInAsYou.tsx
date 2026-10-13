@@ -76,8 +76,8 @@ export const ProgramsSignedInAsYou = ({ host, actions, linked, onLinkedOffered }
   const rangeEnd = Math.min((page + 1) * pageSize, rows.length)
 
   useEffect(() => {
-    pairedAgentsListStore.save({ page, pageSize })
-  }, [page, pageSize])
+    pairedAgentsListStore.save({ page })
+  }, [page])
 
   return (
     <SettingsPanel
