@@ -213,7 +213,9 @@
     "pended": "Woke the agent in its thread; it runs after the run already working there.",
     "folded": "Added to a wake already waiting.",
     "wakeLimit": "Woken too often for this {{subject}}; the next wake after the limit covers what arrived meanwhile.",
-    "subject": "subject"
+    "subject": "subject",
+    "result": "Result",
+    "when": "When"
   },
   "fields": {
     "scheduleMode": "Schedule mode",

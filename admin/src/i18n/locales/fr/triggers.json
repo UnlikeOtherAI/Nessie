@@ -213,7 +213,9 @@
     "pended": "A réveillé l’agent dans son fil ; il s’exécute après l’exécution qui y travaille déjà.",
     "folded": "Ajouté à un réveil déjà en attente.",
     "wakeLimit": "Réveillé trop souvent pour ce sujet ({{subject}}) ; le prochain réveil après la limite couvre ce qui est arrivé entre-temps.",
-    "subject": "sujet"
+    "subject": "sujet",
+    "result": "Résultat",
+    "when": "Date"
   },
   "fields": {
     "scheduleMode": "Mode de planification",

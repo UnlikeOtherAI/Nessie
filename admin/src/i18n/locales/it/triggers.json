@@ -213,7 +213,9 @@
     "pended": "Ha risvegliato l’agente nel suo thread; partirà dopo l’esecuzione che vi sta già lavorando.",
     "folded": "Aggiunto a un risveglio già in attesa.",
     "wakeLimit": "Risvegliato troppo spesso per questo argomento ({{subject}}); il prossimo risveglio dopo il limite copre ciò che è arrivato nel frattempo.",
-    "subject": "argomento"
+    "subject": "argomento",
+    "result": "Risultato",
+    "when": "Data"
   },
   "fields": {
     "scheduleMode": "Modalità di pianificazione",
