@@ -146,6 +146,10 @@ export const createMicrosoftConnector = (
       }
       if (pageUrl) throw new Error('[comms-microsoft] Graph returned too many mail-folder pages')
     }
+    const excludedIds = new Set(await Promise.all([
+      client.wellKnownFolderId(connection.credential.accessToken, 'junkemail'),
+      client.wellKnownFolderId(connection.credential.accessToken, 'deleteditems'),
+    ]))
     return folders.flatMap((folder) => {
       if (typeof folder.id !== 'string' || folder.id.length === 0) return []
       const known = folder.wellKnownName?.toLowerCase()
@@ -155,7 +159,7 @@ export const createMicrosoftConnector = (
         name: folder.displayName ?? folder.id,
         visibility: MICROSOFT_MAIL_VISIBILITY,
         userHasAccess: true,
-        syncEnabled: !DEFAULT_OFF_FOLDERS.has(known ?? ''),
+        syncEnabled: !excludedIds.has(folder.id) && !DEFAULT_OFF_FOLDERS.has(known ?? ''),
       }]
     })
   }

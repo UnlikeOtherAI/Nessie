@@ -20,7 +20,7 @@ export const MailApprovalForm = ({ draft, loading, failed, pending, error, onSen
     { type: 'input', input: 'text', key: 'cc', label: t('child.cc') },
     { type: 'input', input: 'text', key: 'bcc', label: t('child.bcc') },
     { type: 'input', input: 'text', key: 'subject', label: t('child.subject') },
-    { type: 'input', input: 'textarea', key: 'body', label: mail('mail.message') },
+    { type: 'input', input: 'textarea', key: 'body', label: mail('compose.message') },
   ]
   return <ChatCardShell testId="clients-mail-approval-form" className="agent-card">
     <header className="agent-card-header"><h3 className="agent-card-title">{t('child.emailToSend')}</h3></header>
@@ -35,7 +35,7 @@ export const MailApprovalForm = ({ draft, loading, failed, pending, error, onSen
     </div>
     <footer className="agent-card-footer">
       <button className="admin-button admin-button-primary admin-button-compact" type="button"
-        disabled={!draft || pending} onClick={onSend}>{mail('mail.send')}</button>
+        disabled={!draft || pending} onClick={onSend}>{mail('compose.send')}</button>
       <button className="admin-button admin-button-secondary admin-button-compact" type="button"
         disabled={pending} onClick={onCancel}>{common('cancel')}</button>
     </footer>
