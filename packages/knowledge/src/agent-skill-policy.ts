@@ -7,6 +7,7 @@ import {
 import { assertAgentEditAuthority, isAgentAccessibleToActor, resolveAgentEditAuthority,
   resolveLiveEntitlements } from '@nessie/runtime'
 import { PlatformSkillError, listPlatformSkills, readPublishedPlatformSkill } from './platform-skill-read.js'
+import { assertPlatformSkillReleaseReview } from './platform-skill-review.js'
 
 type Db = PrismaClient | Prisma.TransactionClient
 type Selection = AgentSkillPolicyInput['selections'][number]
@@ -72,12 +73,19 @@ export const authorizeAgentSkillPolicy = async (db: Db, actor: AuthorizedActionC
   const editor = { organizationId: actor.tenant.organizationId, teamId: actor.tenant.teamId,
     userId: actor.actor.actorId, uoaIdentity: actor.actionContext.uoaIdentity }
   if (write) await assertAgentEditAuthority(db, editor, agent, live)
-  return { agent, canEdit: (await resolveAgentEditAuthority(db, editor, agent, live)).canEdit }
+  if (write && agent.executionMode === 'external_mcp') {
+    throw new PlatformSkillError(409, 'Skills are not yet supported by this external agent connection')
+  }
+  return { agent, canEdit: agent.executionMode !== 'external_mcp'
+    && (await resolveAgentEditAuthority(db, editor, agent, live)).canEdit }
 }
 
 export const getAgentSkillPolicy = async (prisma: PrismaClient, actor: AuthorizedActionContext, agentId: string) => {
-  const { canEdit } = await authorizeAgentSkillPolicy(prisma, actor, agentId)
-  return { ...await resolveAgentSkillPolicy(prisma, agentId), canEdit }
+  const { canEdit, agent } = await authorizeAgentSkillPolicy(prisma, actor, agentId)
+  const policy = await resolveAgentSkillPolicy(prisma, agentId)
+  const effective = policy.mode === 'all_published' ? policy.effective.filter(row => row.defaultLoadMode
+    || policy.selections.some(choice => choice.skillId === row.skillId)) : policy.effective
+  return { ...policy, effective, canEdit, supported: agent.executionMode !== 'external_mcp' }
 }
 
 export const saveAgentSkillPolicy = async (
@@ -128,31 +136,49 @@ export const assertAgentSkillAllowed = async (
 ) => {
   if (admittedSkillIds && !admittedSkillIds.includes(skillId)) throw new PlatformSkillError(403,
     'Skill was not admitted to this run')
-  const policy = await resolveAgentSkillPolicy(prisma, agentId)
-  if (!policy.effective.some(row => row.skillId === skillId && row.available && row.loadMode !== 'excluded')) {
+  const [policy, selection, skill] = await Promise.all([
+    prisma.agentSkillPolicy.findUnique({ where: { agentId } }),
+    prisma.agentSkillSelection.findUnique({ where: { agentId_skillId: { agentId, skillId } } }),
+    prisma.platformSkill.findUnique({ where: { id: skillId } }),
+  ])
+  const allowed = selection ? selection.loadMode !== 'excluded' : Boolean(skill?.defaultLoadMode)
+    || policy?.mode !== 'selected_only'
+  if (!allowed || !skill?.publishedReleaseId) {
     throw new PlatformSkillError(403, 'This agent cannot use this skill')
   }
+  const release = await prisma.platformSkillRelease.findFirst({ where: { id: skill.publishedReleaseId,
+    skillId, revokedAt: null } })
+  if (!release) throw new PlatformSkillError(403, 'This agent cannot use this skill')
+  await assertPlatformSkillReleaseReview(prisma, skill.slug, release)
 }
 
 export const listAgentPublishedSkills = async (
   prisma: PrismaClient, agentId: string, query: Parameters<typeof listPlatformSkills>[1],
     admittedSkillIds?: readonly string[],
+  admittedSkillReleases?: Readonly<Record<string, string>>,
 ) => {
   const policy = await resolveAgentSkillPolicy(prisma, agentId)
   const ids = policy.effective.filter(row => row.available && row.loadMode !== 'excluded'
     && (!admittedSkillIds || admittedSkillIds.includes(row.skillId))).map(row => row.skillId)
-  return listPlatformSkills(prisma, { ...query, allowedIds: ids }, true)
+  return listPlatformSkills(prisma, { ...query, allowedIds: ids, releasesBySkill: admittedSkillReleases }, true)
 }
 
 export const readAgentPublishedSkill = async (
-  prisma: PrismaClient, agentId: string, raw: { skillId: string }, admittedSkillIds?: readonly string[],
+  prisma: PrismaClient, agentId: string, raw: { skillId: string; releaseId?: string }, admittedSkillIds?: readonly string[],
+  admittedSkillReleases?: Readonly<Record<string, string>>,
 ) => {
   await assertAgentSkillAllowed(prisma, agentId, raw.skillId, admittedSkillIds)
-  return readPublishedPlatformSkill(prisma, raw)
+  const frozen = admittedSkillReleases?.[raw.skillId]
+  if (admittedSkillReleases && (!frozen || (raw.releaseId && raw.releaseId !== frozen))) {
+    throw new PlatformSkillError(403, 'This skill release was not admitted to the run')
+  }
+  return readPublishedPlatformSkill(prisma, { ...raw, ...(frozen ? { releaseId: frozen } : {}) })
 }
 
 /** Whole root plus its local dependency graph is admitted. Overflow never silently drops a selected skill. */
-export const loadAgentAlwaysSkills = async (prisma: PrismaClient, agentId: string, maxCharacters: number) => {
+export const loadAgentAlwaysSkills = async (prisma: PrismaClient, agentId: string, maxCharacters: number, frozen?: {
+  admittedSkillIds?: readonly string[]; always?: { skillId: string; releaseId: string }[];
+}) => {
   const policy = await resolveAgentSkillPolicy(prisma, agentId)
   if (policy.unavailableSelections.some(row => row.loadMode === 'always')) {
     throw new PlatformSkillError(409,
@@ -160,7 +186,15 @@ export const loadAgentAlwaysSkills = async (prisma: PrismaClient, agentId: strin
   }
   const documents: Awaited<ReturnType<typeof readPublishedPlatformSkill>>[] = []
   let total = 0
-  for (const skill of policy.effective.filter(row => row.loadMode === 'always')) {
+  const required = frozen?.always ? frozen.always.map(receipt => {
+    const effective = policy.effective.find(row => row.skillId === receipt.skillId)
+    if (!effective || effective.loadMode === 'excluded' || !effective.available) {
+      throw new PlatformSkillError(409, 'An always-loaded skill is no longer allowed for this agent')
+    }
+    return { ...effective, releaseId: receipt.releaseId }
+  }) : policy.effective.filter(row => row.loadMode === 'always')
+  for (const skill of required) {
+    await assertAgentSkillAllowed(prisma, agentId, skill.skillId, frozen?.admittedSkillIds)
     if (!skill.available) throw new PlatformSkillError(409,
       `Always-loaded skill “${skill.name}” is no longer available`)
     const queue = ['SKILL.md'], visited = new Set<string>()

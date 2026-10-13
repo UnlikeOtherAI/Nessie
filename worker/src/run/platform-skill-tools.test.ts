@@ -62,7 +62,7 @@ test('skill dispatch paginates summaries and stamps immutable public sources wit
       assert.deepEqual(input.where, { id: versionId, pageId }); return { id: versionId, versionNumber: 1, body }
     } },
     agentSkillPolicy: { findUnique: async () => null },
-    agentSkillSelection: { findMany: async () => [] },
+    agentSkillSelection: { findMany: async () => [], findUnique: async () => null },
     $transaction: async (operation: (tx: unknown) => Promise<unknown>) => operation(prisma),
   } as unknown as PrismaClient
   const context = { prisma, agentId: randomUUID(), consumedSources: sources, admittedSkillIds: [skillId] } as BuiltinToolRuntimeContext

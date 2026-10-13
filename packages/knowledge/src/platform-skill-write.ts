@@ -179,7 +179,7 @@ export const publishPlatformSkill = async (prisma: PrismaClient, actorId: string
     const documents = Object.fromEntries(pages.map((page) => [page.path,
       { pageId: page.id, versionId: page.versions[0]!.id }]))
     const release = await tx.platformSkillRelease.create({ data: {
-      skillId, name: skill.name, description: skill.description, category: skill.category.name, documents,
+      skillId, name: skill.name, description: skill.description, category: String(snapshot.metadata.category), documents,
       origin: skill.origin, source: skill.source ?? Prisma.DbNull, reviewId: review.id,
       endorsed: skill.endorsedDigest === catalogContentDigest(snapshot),
     } })

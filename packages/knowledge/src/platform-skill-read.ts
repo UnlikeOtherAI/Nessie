@@ -45,7 +45,8 @@ export const platformPageRecord = (row: PlatformSkillPage & { versions: Platform
 
 export const listPlatformSkills = async (
   prisma: PrismaClient, input: { cursor?: string; limit: number; category?: string; categoryId?: string;
-    query?: string; status?: 'draft' | 'published'; allowedIds?: readonly string[] }, publishedOnly = false,
+    query?: string; status?: 'draft' | 'published'; allowedIds?: readonly string[];
+    releasesBySkill?: Readonly<Record<string, string>> }, publishedOnly = false,
 ) => {
   const rows = await prisma.platformSkill.findMany({
     where: { ...(input.cursor ? { id: { gt: input.cursor } } : {}),
@@ -54,16 +55,21 @@ export const listPlatformSkills = async (
       ...(input.categoryId ? { categoryId: input.categoryId } : input.category
         ? { category: { name: input.category } } : {}),
       ...(input.allowedIds ? { AND: [{ id: { in: [...input.allowedIds] } }] } : {}),
-      ...(input.query ? { OR: [{ name: { contains: input.query, mode: 'insensitive' } },
+      ...(input.query ? publishedOnly ? { releases: { some: { revokedAt: null, OR: [
+        { name: { contains: input.query, mode: 'insensitive' } },
+        { description: { contains: input.query, mode: 'insensitive' } },
+      ] } } } : { OR: [{ name: { contains: input.query, mode: 'insensitive' } },
         { description: { contains: input.query, mode: 'insensitive' } }] } : {}),
     }, include: { category: true }, orderBy: { id: 'asc' }, take: input.limit + 1,
   })
   const page = rows.slice(0, input.limit)
   const data = publishedOnly ? (await Promise.all(page.map(async (skill) => {
     const release = await prisma.platformSkillRelease.findFirst({
-      where: { id: skill.publishedReleaseId!, skillId: skill.id, revokedAt: null },
+      where: { id: input.releasesBySkill?.[skill.id] ?? skill.publishedReleaseId!, skillId: skill.id, revokedAt: null },
     })
     if (!release) return null
+    if (input.query && !`${release.name}\n${release.description}`.toLocaleLowerCase()
+      .includes(input.query.toLocaleLowerCase())) return null
     try { await assertPlatformSkillReleaseReview(prisma, skill.slug, release) } catch { return null }
     return { id: skill.id, slug: skill.slug, name: release.name,
       description: release.description, categoryId: skill.categoryId, category: release.category, releaseId: release.id,
