@@ -598,3 +598,10 @@ uses Apple app-specific passwords and automatic secure IMAP/SMTP discovery;
 it does not offer an Apple OAuth flow. Provider setup references are
 [Apple's server settings](https://support.apple.com/en-ie/102525) and
 [app-specific passwords](https://support.apple.com/en-us/102654).
+
+Saving IMAP folder actions establishes any missing non-Inbox provider STATUS
+baseline before the settings transaction. The owner revision and connection
+configuration are checked before each metadata read and again under the save
+lock. Concurrent arrival cursors are preserved. A private mailbox transfer
+clears folder settings and baselines and disables the former owner's dedicated
+routing triggers in the same transaction as the ownership change.

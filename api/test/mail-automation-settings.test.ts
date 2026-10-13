@@ -26,12 +26,15 @@ databaseTest('folder settings preserve another team and refuse foreign accounts,
   const deps = { prisma } as RouteDeps
   const target = { kind: 'mailbox', id: h.ids.mailboxPersonal }
   const folders = async () => [{ id: 'INBOX', name: 'Inbox', excluded: false }, { id: 'Junk', name: 'Junk', excluded: true }]
+  const baselines = async () => ({ Junk: { messagesVisible: 48, uidNext: 49, uidValidity: 11 } })
   const result = await mailAutomationSettings(deps, viewer, actor, target,
-    { defaultAction: 'none', folderActions: { INBOX: 'inherit' } }, folders)
+    { defaultAction: 'none', folderActions: { INBOX: 'inherit' } }, folders, baselines)
   assert.equal(typeof result, 'object')
   assert.equal(result && typeof result === 'object' ? result.defaultAction : null, 'none')
   const stored = (await prisma.mailboxConnection.findUniqueOrThrow({ where: { id: target.id } })).mailAutomationSettings
   assert.equal((stored as { teams: Record<string, { defaultAction: string }> }).teams[otherTeam]?.defaultAction, 'none')
+  assert.deepEqual((await prisma.mailboxConnection.findUniqueOrThrow({ where: { id: target.id } })).mailFolderStatus,
+    { Junk: { ownershipRevision: 0, status: { messagesVisible: 48, uidNext: 49, uidValidity: 11 } } })
   assert.equal(await mailAutomationSettings(deps, viewer, actor, target,
     { defaultAction: 'inherit', folderActions: { fabricated: 'none' } }, folders), 'invalid')
   assert.equal(await mailAutomationSettings(deps, viewer, actor, target,

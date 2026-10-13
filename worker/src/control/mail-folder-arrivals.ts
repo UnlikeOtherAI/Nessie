@@ -6,17 +6,11 @@ import { enqueueQueueJob } from '@nessie/db'
 import type { PgRealtimeTransport } from '@nessie/runtime'
 import { COMMS_ENDPOINT_SYNC_TOPIC, parseOrganizationId, parseTeamId, parseUserId,
   resolveMailAutomationAction } from '@nessie/schemas'
-import { mailboxDialOptions, type MailboxConnectionRow } from '@nessie/team-admin'
-import { z } from 'zod'
+import { mailboxDialOptions, MailboxFolderBaselinesSchema, MailboxFolderStatusSchema,
+  type MailboxConnectionRow } from '@nessie/team-admin'
 
 import type { PrivateMailboxArrival } from './private-mailbox-arrivals.js'
 
-const UidSchema = z.number().int().min(1).max(0xffffffff).nullable()
-const StatusSchema = z.object({ messagesVisible: z.number().int().nonnegative(),
-  uidNext: UidSchema, uidValidity: UidSchema }).strict()
-const StoredStatusSchema = z.object({ ownershipRevision: z.number().int().nonnegative(),
-  status: StatusSchema }).strict()
-const FolderStatusesSchema = z.record(StoredStatusSchema)
 type Folder = { id: string; name: string; excluded: boolean }
 
 export type MailFolderArrivalDependencies = {
@@ -43,12 +37,12 @@ export const recordMailboxFolderStatus = async (
   input: { connection: MailboxConnectionRow; claimId: string; folder: Folder; status: MailboxStatus },
 ): Promise<void> => {
   if (input.folder.id.toUpperCase() === 'INBOX') return
-  const status = StatusSchema.parse(input.status)
+  const status = MailboxFolderStatusSchema.parse(input.status)
   const current = await deps.prisma.mailboxConnection.findFirst({
     where: capturedMailboxWhere(input.connection, input.claimId),
   })
   if (!current || await deps.authorize(current) !== 'allowed') return
-  const parsed = FolderStatusesSchema.safeParse(current.mailFolderStatus)
+  const parsed = MailboxFolderBaselinesSchema.safeParse(current.mailFolderStatus)
   const stored = parsed.success ? parsed.data : {}
   const previous = stored[input.folder.id]
   const next = { ownershipRevision: current.ownershipRevision, status }
@@ -82,7 +76,7 @@ export const recordMailboxFolderStatus = async (
       if (endpoint) await enqueueQueueJob(tx, {
         topic: COMMS_ENDPOINT_SYNC_TOPIC,
         payload: { endpointId: endpoint.id, folder: input.folder.id, uidFrom: prior.uidNext,
-          uidUntil: status.uidNext, uidValidity: status.uidValidity },
+          uidUntil: status.uidNext, uidValidity: status.uidValidity, automationExcluded: input.folder.excluded },
         idempotencyKey: `mail-folder-arrival:${current.id}:${receiptId}`,
       })
     }

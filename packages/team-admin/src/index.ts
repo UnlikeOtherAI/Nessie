@@ -258,6 +258,9 @@ export {
 
 export { mailboxPersonalAssistantWhere, setMailboxAgentAccess } from './mailbox-agent-access.js'
 
+export { MailboxFolderBaselinesSchema, MailboxFolderStatusSchema, mergeMailboxFolderBaselines,
+  type MailboxFolderBaselines } from './mailbox-folder-baselines.js'
+
 export {
   MailboxCredentialMissingError,
   mailboxDialOptions,
