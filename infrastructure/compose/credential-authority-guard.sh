@@ -2,7 +2,7 @@
 # Installed once OUTSIDE the release tree. Never replace it through rsync or
 # rollback. All supported promotion paths consult it before syncing/starting.
 set -euo pipefail
-STATE_DIR="${NESSIE_DEPLOYMENT_STATE_DIR:-/var/lib/nessie-deployment}"
+STATE_DIR=/var/lib/nessie-deployment
 FLOOR="$STATE_DIR/compatibility-floor"
 die() { echo "$*" >&2; exit 1; }
 floor=0
