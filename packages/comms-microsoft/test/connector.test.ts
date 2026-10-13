@@ -473,5 +473,6 @@ test('Graph v1 folder discovery excludes provider Junk/Trash identities without 
       { id: 'work', displayName: 'Junk projects' },
     ] } }
   })))
-  assert.deepEqual((await connector.discoverResources(connection())).map((row) => row.syncEnabled), [false, false, true])
+  const resources = await connector.discoverResources(connection())
+  assert.deepEqual(resources.map((row) => row.syncEnabled), [false, false, true])
 })
