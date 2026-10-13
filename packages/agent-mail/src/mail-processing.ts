@@ -48,3 +48,13 @@ export const extractNewEmailText = (body: string, earlierBodies: string[]): stri
 }
 
 export const emailSourceHash = agentMailSourceHash
+
+/** Platform-created oversize marker binds the generated RFC id to its exact SES receipt and mailbox. */
+export const isOversizeEmailStub = (message: {
+  mailboxId: string; receiptId: string | null; rfcMessageId: string;
+}): boolean => {
+  const suffix = `:${message.mailboxId}`
+  const receipt = message.receiptId
+  return Boolean(receipt?.endsWith(suffix)
+    && message.rfcMessageId === `oversize-${receipt.slice(0, -suffix.length)}@invalid`)
+}

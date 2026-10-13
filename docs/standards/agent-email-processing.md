@@ -101,3 +101,5 @@ remain outside CI. A scripted Jev test proves instruction/capability plumbing, n
 live-model language comprehension or SES provider delivery.
 
 Known-unsubmitted sends and queued inference source checks retain their durable work during a temporary UOA outage. They prepare live authority before locks, consume the short-lived opaque receipt, and raise a delayed queue retry on authority unavailability or expiry. A real denial still revokes admission. Frozen replies pin the original non-Spam message for RFC threading as well as recipients; newer mail cannot replace that source.
+
+Retention tombstones immediately refuse attachment downloads. Agent attachment reads additionally refuse Spam and capture the canonical message version/hash for the next provider boundary. Oversize display stubs carry a platform-created RFC identifier bound to the exact SES receipt and mailbox; restoration and processing recognize this structural marker and never embed its placeholder text.

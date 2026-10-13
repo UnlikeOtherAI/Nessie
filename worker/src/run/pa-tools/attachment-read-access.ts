@@ -1,5 +1,7 @@
 import type { Attachment, Prisma } from '@prisma/client'
 import { canAccessAttachment } from '@nessie/dashboard'
+import { readMailboxExecutionAuthority } from '../../control/agent-email/authority.js'
+import { recordEmailSourceReceipt } from '../execute/email-source-receipt.js'
 
 import { emailConversationScope, recordOrganizationWideRead } from '../execute/disclosure-basis.js'
 import { markUnknownPrivateConversationChannels } from '../execute/private-conversation-lineage.js'
@@ -87,11 +89,14 @@ const recordReadFor = async (
     return
   }
   if (attachment.emailMessageId) {
-    const email = await context.prisma.emailMessage.findUnique({
-      where: { id: attachment.emailMessageId },
-      select: { conversationId: true },
+    const email = await context.prisma.emailMessage.findFirst({
+      where: { id: attachment.emailMessageId, folder: { not: 'spam' }, deletedAt: null },
+      select: { id: true, mailboxId: true, subject: true, textBody: true, processingVersion: true, conversationId: true },
     })
-    if (!email) throw new Error(NOT_FOUND)
+    if (!email || !await readMailboxExecutionAuthority(context.prisma, { mailboxId: email.mailboxId,
+      organizationId: member.organizationId, teamId: member.teamId, userId: member.userId,
+      uoaIdentity: context.actorContext.actionContext.uoaIdentity })) throw new Error(NOT_FOUND)
+    recordEmailSourceReceipt(context.consumedSources, email)
     // The conversation's own scope, as `email_read` stamps it.
     context.consumedSources?.add(emailConversationScope(email.conversationId))
     return
