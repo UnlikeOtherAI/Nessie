@@ -48,7 +48,8 @@
     "test:browser-control": "node --test --import tsx test/browser-control-tool.test.ts test/builtin-tool-summaries.test.ts",
     "test:clients-email": "node --test --test-concurrency=1 --import tsx test/ledger-identity.test.ts test/model-ledger-attribution.test.ts test/run-billing-origin.test.ts test/standing-agent-attribution.test.ts",
     "test:queue-notify": "node --test --test-concurrency=1 --import tsx test/queue-notify.test.ts test/queue-wake.test.ts test/queue-concurrent-claim.test.ts test/queue-drain.test.ts test/queue-disposition.test.ts test/queue-settle-fence.test.ts",
-    "test:email-attachments": "node --test --import tsx test/email-attachments.test.ts"
+    "test:email-attachments": "node --test --import tsx test/email-attachments.test.ts",
+    "test:mail-product": "node --test --test-concurrency=1 --import tsx test/builtin-email-account-tools.test.ts"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1124.0",

@@ -1,15 +1,15 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { resolveMailAutomationAction } from '../mail-automation-settings.js'
+import { MailAutomationSettingsInputSchema, mailAutomationTeamSettings, resolveMailAutomationAction } from '../mail-automation-settings.js'
 const team = 'd81f20db-90db-477b-96bb-f11d757d49cb'
 const agent = 'ca961019-27ad-4ef3-9cb9-0b6838a8a881'
 const other = 'cc83d707-1869-44b4-be87-2e0873278e61'
 const settings = (folderActions: Record<string, string> = {}, defaultAction = 'inherit') =>
   ({ version: 1, teams: { [team]: { defaultAction, folderActions, routingTriggerIds: {} } } })
-test('inherit uses selected-team whole-mailbox default and preserves legacy routing', () => {
-  assert.equal(resolveMailAutomationAction({}, team, ['INBOX']), 'inherit')
+test('whole-mailbox defaults to no action and folder inheritance reads only its selected team', () => {
+  assert.equal(resolveMailAutomationAction({}, team, ['INBOX']), 'none')
   assert.equal(resolveMailAutomationAction(settings({ INBOX: 'inherit' }, agent), team, ['INBOX']), agent)
-  assert.equal(resolveMailAutomationAction(settings({}, agent), other, ['INBOX']), 'inherit')
+  assert.equal(resolveMailAutomationAction(settings({}, agent), other, ['INBOX']), 'none')
 })
 test('excluded provider folders inherit only an explicitly named whole-mailbox default', () => {
   assert.equal(resolveMailAutomationAction(settings({}, agent), team, ['Junk'], { automationExcluded: true }), 'none')
@@ -34,4 +34,19 @@ test('only the actual excluded Gmail labels can admit their provider placement',
     { automationExcluded: true }), 'none', 'ambiguous excluded placement fails closed')
   assert.equal(resolveMailAutomationAction(settings({ SPAM: agent }), team, ['SPAM', 'TRASH'],
     { automationExcluded: true, excludedFolderIds: ['SPAM', 'TRASH'] }), 'none')
+})
+
+
+test('root inheritance is read as no action and is never accepted as a write', () => {
+  assert.equal(mailAutomationTeamSettings(settings({}, 'inherit'), team)?.defaultAction, 'none')
+  assert.equal(resolveMailAutomationAction(settings({ INBOX: 'inherit' }), team, ['INBOX']), 'none')
+  assert.equal(MailAutomationSettingsInputSchema.safeParse({ defaultAction: 'inherit', folderActions: {} }).success, false)
+  assert.equal(MailAutomationSettingsInputSchema.safeParse({ defaultAction: 'none', folderActions: { INBOX: 'inherit' } }).success, true)
+})
+
+test('Sent defaults to no action even with a whole-mailbox agent, and remains explicitly editable', () => {
+  const placement = { automationExcluded: true }
+  assert.equal(resolveMailAutomationAction(settings({}, agent), team, ['sent-provider-id'], placement), 'none')
+  assert.equal(resolveMailAutomationAction(settings({ 'sent-provider-id': 'inherit' }, agent), team, ['sent-provider-id'], placement), agent)
+  assert.equal(resolveMailAutomationAction(settings({ 'sent-provider-id': other }, agent), team, ['sent-provider-id'], placement), other)
 })

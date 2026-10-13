@@ -143,7 +143,7 @@ export const createEmailAddressFixtures = ({ admin = true, native = false } = {}
     const nativeAccount = native ? nativeAccounts().find((account) => pathname.startsWith(`/api/accounts/${account.id}`)) : null
     if (nativeAccount) {
       if (pathname.endsWith('/mail-automation')) return json({ canManage: true,
-        defaultAction: 'inherit', folderActions: {}, agents: [],
+        defaultAction: 'none', folderActions: {}, agents: [],
         folders: [{ id: 'INBOX', name: 'Inbox', excluded: false }, { id: 'Junk', name: 'Junk', excluded: true }],
       })
       if (pathname.endsWith('/mail-sync')) return json({ canManage: false,
@@ -159,7 +159,7 @@ export const createEmailAddressFixtures = ({ admin = true, native = false } = {}
       })
     }
     if (pathname === `/api/accounts/${accountId}/mail-automation`) return json({
-      canManage: admin, defaultAction: 'inherit', folderActions: {},
+      canManage: admin, defaultAction: 'none', folderActions: {},
       folders: [{ id: 'INBOX', name: 'Inbox', excluded: false }, { id: 'Junk', name: 'Junk', excluded: true }],
       agents: [{ id: ids.agentA, name: 'Support Bot' }],
     })

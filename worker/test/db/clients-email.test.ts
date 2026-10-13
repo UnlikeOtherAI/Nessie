@@ -46,6 +46,8 @@ const withEmail = (run: (fixture: MailFixture) => Promise<void>) => withClients(
   await prisma.agent.update({ where: { id: agentId }, data: { teamId } })
   await prisma.teamMember.create({ data: { teamId, userId: memberId } })
   const mailbox = await prisma.mailboxConnection.create({ data: {
+    mailAutomationSettings: { version: 1, teams: { [teamId]: { defaultAction: agentId,
+      folderActions: {}, routingTriggerIds: {} } } },
     organizationId, teamId, label: 'Support', address: `support-${randomUUID()}@example.test`,
     username: 'support@example.test', imapHost: 'mail.example.test', imapPort: 993,
     smtpHost: 'mail.example.test', smtpPort: 465, smtpSecurity: 'tls', status: 'active',

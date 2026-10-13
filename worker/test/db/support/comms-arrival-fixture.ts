@@ -71,6 +71,10 @@ export const seedCommsArrival = async (t: TestContext) => {
       surfacePolicy: 'dm_only',
     },
   })
+  await prisma.commsConnection.update({ where: { id: connection.id }, data: {
+    mailAutomationSettings: { version: 1, teams: { [team.id]: { defaultAction: agent.id, folderActions: {},
+      routingTriggerIds: {} } } },
+  } })
   const createTrigger = async (userId: string, shared = false) => {
     const channel = await prisma.channel.create({
       data: {
@@ -91,10 +95,15 @@ export const seedCommsArrival = async (t: TestContext) => {
       createdByUserId: userId,
       launchOrigin: { organizationId: org.id, projectId: project.id, teamId: team.id, userId },
       events: ['comms.email.received'],
+      mailboxRouting: { accountId: connection.id, source: 'provider', teamId: team.id },
     }
     const trigger = await prisma.agentTrigger.create({
       data: { agentId: agent.id, targetChannelId: channel.id, targetThreadId: thread.id, type: 'event', config },
     })
+    if (userId === owner.id && !shared) await prisma.commsConnection.update({ where: { id: connection.id }, data: {
+      mailAutomationSettings: { version: 1, teams: { [team.id]: { defaultAction: agent.id, folderActions: {},
+        routingTriggerIds: { [agent.id]: trigger.id } } } },
+    } })
     return { trigger, agent, config, thread, channel }
   }
   const jobs = async () => {

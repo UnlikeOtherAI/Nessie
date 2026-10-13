@@ -42,6 +42,7 @@ import {
   runEmailSendTool,
 } from './pa-tools.js'
 import { wrapTool } from './tool-util.js'
+import { runEmailAccountActionsTool } from './pa-tools/email-account-actions.js'
 
 // The connected-mail, Gmail and calendar families share a user-controlled
 // account boundary. Keep their dispatch together so the generic run dispatcher
@@ -53,6 +54,10 @@ export const dispatchMailTool = (
   inputSummary: string,
 ): Promise<AgenticToolResult | null> => {
   switch (toolName) {
+    case 'email_account_actions_read':
+      return wrapTool(inputSummary, () => runEmailAccountActionsTool(context, args, false))
+    case 'email_account_actions_set':
+      return wrapTool(inputSummary, () => runEmailAccountActionsTool(context, args, true))
     case 'email_search':
       return wrapTool(inputSummary, () => runEmailSearchTool(context, args))
     case 'email_list':

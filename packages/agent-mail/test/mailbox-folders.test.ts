@@ -6,11 +6,12 @@ test('LIST keeps real selectable folder identities and special-use exclusion fla
   assert.deepEqual(mailboxFoldersFromList([
     row('* LIST (\\Noselect) "/" "Parent"'), row('* LIST (\\HasNoChildren) "/" "INBOX"'),
     row('* LIST (\\Junk) "/" "Unwanted mail"'), row('* LIST (\\Trash) "/" "Deleted"'),
-    row('* LIST () NIL "Junk projects"'),
+    row('* LIST (\\Sent) "/" "Odeslaná pošta"'), row('* LIST () NIL "Junk projects"'),
   ]), [
     { id: 'INBOX', name: 'INBOX', excluded: false },
     { id: 'Unwanted mail', name: 'Unwanted mail', excluded: true },
     { id: 'Deleted', name: 'Deleted', excluded: true },
+    { id: 'Odeslaná pošta', name: 'Odeslaná pošta', excluded: true },
     { id: 'Junk projects', name: 'Junk projects', excluded: false },
   ])
 })

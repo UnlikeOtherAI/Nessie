@@ -6,7 +6,6 @@ import { resolveLiveEntitlementDecision } from '@nessie/runtime'
 import {
   COMMS_ENDPOINT_SWEEP_TOPIC,
   COMMS_ENDPOINT_SYNC_TOPIC,
-  resolveMailAutomationAction,
   type CommsEndpointSweepJobPayload,
   type CommsEndpointSyncJobPayload,
 } from '@nessie/schemas'
@@ -87,10 +86,6 @@ export const syncEnrolledCommsEndpoint = async (
   if (!endpoint || !['active', 'read_only'].includes(endpoint.status)) return
   const monitorUserId = endpoint.monitorUserId
   if (!monitorUserId) return
-  const responder = await findChannelResponder(deps.prisma, endpoint.id)
-  const action = resolveMailAutomationAction(endpoint.mailboxConnection?.mailAutomationSettings,
-    endpoint.teamId, [payload.folder ?? 'INBOX'], { automationExcluded: payload.automationExcluded })
-  if (action === 'none' || (action !== 'inherit' && action !== responder?.agentId)) return
   let authorizedResponder: { agentId: string; grantorUserId: string } | null = null
   try {
     const result = await (deps.syncMailbox ?? syncCommsMailboxEndpoint)(deps.prisma, {
