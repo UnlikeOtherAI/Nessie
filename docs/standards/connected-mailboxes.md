@@ -77,6 +77,13 @@ The agent acts as itself, with no effective human identity: its delegation
 requires the granting manager and named monitor's current team entitlement.
 `clients_reply` uses the existing customer-wake, disclosure and reply-limit
 approval gate. Ordinary `mailbox_send` retains its existing approval gate.
+`clients_read` emits a versioned reply receipt with separated public UUIDs and
+revision fences, so the shared credential scanner preserves it in model context
+and durable evidence. Previously issued receipts remain valid across an approval
+wait or crash recovery; every reply still rechecks current channel authority and
+conversation state. The focused email regression goes through builtin dispatch
+and repeated evidence redaction before using the receipt, including a persisted
+read and the exact consumed human approval before SMTP.
 
 A new eligible incoming message and its Clients responder wake commit in one
 transaction. Eligibility uses the provider's IMAP `INTERNALDATE`, never the
