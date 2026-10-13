@@ -32,6 +32,10 @@ try {
         await sizes.first().selectOption('10')
         await next.click()
         await marker(11).waitFor()
+        await page.getByRole('button', { name: 'Previous page', exact: true }).first().click()
+        await marker(1).waitFor()
+        await next.click()
+        await marker(11).waitFor()
         await page.reload()
         await marker(1).waitFor()
         await page.getByRole('combobox', { name: 'Items per page' }).first().waitFor()
@@ -46,6 +50,7 @@ try {
         if (kind === 'trigger') assert.equal(await page.getByRole('table', { name: 'Recent deliveries' }).count(), 1)
         if (kind === 'memory') {
           assert.equal(await page.getByText('Learned memory 1', { exact: true }).count(), 1, 'saved page is independent of learned page')
+          await page.screenshot({ path: resolve(output, `memory-personal-${name}.png`) })
           await page.getByRole('tab', { name: 'Shared with the team', exact: true }).click()
           await page.waitForFunction(() => document.querySelectorAll('button[aria-label="Next page"]').length === 1)
           await page.getByRole('button', { name: 'Next page', exact: true }).first().waitFor()
