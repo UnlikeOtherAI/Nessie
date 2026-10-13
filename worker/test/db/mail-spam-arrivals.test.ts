@@ -48,7 +48,8 @@ runDatabaseTest('Spam cannot wake an assistant and moving an admitted arrival to
   } })
   assert.equal(await revalidateMailArrivalRun(fixture.prisma, continued), 'cancelled',
     'a current No action setting fences an already queued continuation')
-  await fixture.prisma.commsConnection.update({ where: { id: fixture.connection.id }, data: { mailAutomationSettings: {} } })
+  await fixture.prisma.commsConnection.update({ where: { id: fixture.connection.id },
+    data: { mailAutomationSettings: {} } })
   await fixture.prisma.agentTrigger.update({ where: { id: own.trigger.id }, data: { enabled: false } })
   assert.equal(await revalidateMailArrivalRun(fixture.prisma, queued), 'cancelled', 'paused triggers cannot start')
   await fixture.prisma.agentTrigger.update({ where: { id: own.trigger.id }, data: { enabled: true } })
