@@ -5,6 +5,17 @@ so it is read when the work touches this area rather than loaded into every
 session. `AGENTS.md` carries the one-line invariant and points here; **this
 file is the rule**.
 
+Standing Clients arrivals keep `actorType=agent` and no effective user. Their
+server-authored `actionContext.billingOrigin` captures the actual channel grant
+issuer and, for UOA, that issuer's subject and credential epoch in the exact
+selected team. It supplies paid attribution only and lends no human tool
+identity. Queue admission rechecks the current issuer, manager and mail monitor;
+Ledger's online delegation validates the captured subject/team/epoch at paid
+dispatch. New queue admissions capture the immutable run financial origin
+transactionally. Historical origins and terminal failed jobs are never rewritten
+or assigned invented payers. A fresh arrival or the existing conversation Resume
+action can start newly authorized owed work while retaining the earlier failure.
+
 - Customer tariffs, statements, credits, top-ups, subscriptions, adjustments,
   and Stripe
   lifecycle remain authoritative in UOA. Ledger's raw reporting endpoint is

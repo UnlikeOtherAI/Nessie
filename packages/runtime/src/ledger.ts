@@ -179,36 +179,42 @@ export const attributionFromActorContext = (
     runId?: string | null
     systemComponent?: string | null
   } = {},
-): LedgerAttribution => ({
-  organizationId: actorContext.tenant.organizationId,
-  userId:
-    actorContext.actionContext.effectiveUserId
-    ?? (actorContext.actor.actorType === 'user' ? actorContext.actor.actorId : null),
-  projectId: actorContext.tenant.projectId ?? null,
-  teamId:
-    actorContext.tenant.teamId
-    ?? actorContext.actionContext.teamId
-    ?? null,
-  channelId: actorContext.actionContext.channelId ?? null,
-  threadId: actorContext.actionContext.threadId ?? null,
-  sessionId: actorContext.actionContext.sessionId ?? null,
-  taskId: actorContext.actionContext.taskId ?? null,
-  runId: extra.runId ?? null,
-  // Only named system work may clear the authenticated action-context agent.
-  agentId:
-    extra.agentId === null && extra.systemComponent?.trim()
-      ? null
-      : extra.agentId ?? actorContext.actionContext.agentId ?? null,
-  agentKind: extra.agentKind ?? null,
-  systemComponent: extra.systemComponent ?? null,
-  actorId: actorContext.actor.actorId,
-  actorType: actorContext.actor.actorType,
-  requestId: actorContext.actionContext.requestId,
-  correlationId: actorContext.actionContext.correlationId ?? null,
-  ...(actorContext.actionContext.uoaIdentity
-    ? { uoaIdentity: actorContext.actionContext.uoaIdentity }
-    : {}),
-})
+): LedgerAttribution => {
+  const origin = actorContext.actionContext.billingOrigin
+  if (origin && (actorContext.actor.actorType !== 'agent' || actorContext.actionContext.effectiveUserId)) {
+    throw new Error('An independent billing origin requires an agent acting without an effective user.')
+  }
+  return {
+    organizationId: actorContext.tenant.organizationId,
+    userId:
+      origin?.userId ?? actorContext.actionContext.effectiveUserId
+      ?? (actorContext.actor.actorType === 'user' ? actorContext.actor.actorId : null),
+    projectId: actorContext.tenant.projectId ?? null,
+    teamId:
+      actorContext.tenant.teamId
+      ?? actorContext.actionContext.teamId
+      ?? null,
+    channelId: actorContext.actionContext.channelId ?? null,
+    threadId: actorContext.actionContext.threadId ?? null,
+    sessionId: actorContext.actionContext.sessionId ?? null,
+    taskId: actorContext.actionContext.taskId ?? null,
+    runId: extra.runId ?? null,
+    // Only named system work may clear the authenticated action-context agent.
+    agentId:
+      extra.agentId === null && extra.systemComponent?.trim()
+        ? null
+        : extra.agentId ?? actorContext.actionContext.agentId ?? null,
+    agentKind: extra.agentKind ?? null,
+    systemComponent: extra.systemComponent ?? null,
+    actorId: actorContext.actor.actorId,
+    actorType: actorContext.actor.actorType,
+    requestId: actorContext.actionContext.requestId,
+    correlationId: actorContext.actionContext.correlationId ?? null,
+    ...(origin?.uoaIdentity ?? actorContext.actionContext.uoaIdentity
+      ? { uoaIdentity: origin?.uoaIdentity ?? actorContext.actionContext.uoaIdentity }
+      : {}),
+  }
+}
 
 /**
  * Record one token_ledger_events row per inference invocation, with pricing and

@@ -124,6 +124,7 @@ export type MailboxSendActionInput = {
     author?: CommsReplyAuthor
     /** Rechecks the requester's live UOA/team entitlement at dispatch. */
     authorizeCurrentActor: () => Promise<boolean>
+    authorizeDraftSend?: () => Promise<boolean>
   }
 }
 
@@ -153,6 +154,7 @@ const requireCommsDispatchClaim = async (
   if (!claim.authorizeCurrentActor || !await claim.authorizeCurrentActor()) {
     throw new ConnectedMailError('CAPABILITY_UNSUPPORTED')
   }
+  const approvedDraft = claim.author?.kind === 'agent' && await claim.authorizeDraftSend?.() === true
   const admitted = await prisma.$transaction(async (tx) => {
     // Grant changes and ingestion use this endpoint lock. Lock the rows used
     // for the final decision so owner takeover and account disable serialize
@@ -202,6 +204,7 @@ const requireCommsDispatchClaim = async (
         agentKind: 'shared', systemManaged: false, deletedAt: null, executionMode: { not: 'external_mcp' } },
       select: { id: true } })
       if (!agent || !role || role.grantorUserId !== input.ownerUserId || grant.role !== 'manager') return false
+      if (role.mode !== 'auto' && !approvedDraft) return false
     }
     if (admitDispatch) {
       await tx.commsStream.update({

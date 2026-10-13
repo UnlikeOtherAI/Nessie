@@ -97,6 +97,19 @@ test('edits, tombstones, own sends and another provider are not mail arrivals', 
   assert.deepEqual(payloads, [])
 })
 
+test('Gmail Spam and Trash placement excludes automation without changing explicit normalization or reads', async () => {
+  const { prisma, payloads } = queueRecorder()
+  for (const label of ['SPAM', 'TRASH']) {
+    const event = normalizeGmailMessage(connection.externalUserId, { id: label, threadId: 'thread-1',
+      labelIds: [label], payload: { headers: [{ name: 'Subject', value: 'User may inspect this mail' }] } })
+    assert.equal(event.subject, 'User may inspect this mail')
+    assert.equal(event.automationExcluded, true)
+    assert.equal(await dispatchEmailArrivals(prisma, connection, [event]), 0)
+  }
+  assert.equal(await dispatchEmailArrivals(prisma, connection, [gmail('genuine')]), 1)
+  assert.equal(payloads.length, 1)
+})
+
 test('every new arrival in a bounded provider page is dispatched', async () => {
   const { prisma, payloads } = queueRecorder()
   const events = Array.from({ length: 40 }, (_, index) => gmail(`message-${index}`))

@@ -103,13 +103,16 @@ const eventsFromPage = (
   tenantId: string,
   messages: readonly Parameters<typeof normalizeMicrosoftMessage>[1][],
   now: string,
+  junkFolderId: string,
+  currentFolderId: string,
 ): NormalizedEvent[] => messages.flatMap((message) => {
   if (message['@removed']) {
     return typeof message.id === 'string'
       ? [normalizeMicrosoftDeletion(tenantId, message.id, now)]
       : []
   }
-  return [normalizeMicrosoftMessage(tenantId, message)]
+  return [{ ...normalizeMicrosoftMessage(tenantId, message),
+    automationExcluded: (message.parentFolderId ?? currentFolderId) === junkFolderId }]
 })
 
 const nextPage = async (
@@ -135,6 +138,8 @@ const nextPage = async (
     (page.value ?? []).filter((message) => !cursor.arrivalSince || message['@removed']
       || (message.receivedDateTime && Date.parse(message.receivedDateTime) >= Date.parse(cursor.arrivalSince))),
     new Date(nowMs(deps)).toISOString(),
+    await client.junkFolderId(connection.credential.accessToken),
+    current.id,
   )
   const folders = cursor.folders.map((folder) => ({ ...folder }))
   if (page['@odata.nextLink']) {

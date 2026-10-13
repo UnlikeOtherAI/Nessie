@@ -3,6 +3,7 @@ import {
   AuthorizedActionContextSchema,
   CLIENTS_AGENT_REPLY_CAPS,
   CLIENTS_REPLY_PURPOSE,
+  withActionContext,
   type CommsAgentWakeJobPayload,
 } from '@nessie/schemas'
 import {
@@ -24,6 +25,7 @@ import {
   renderClientsReplyKickoff,
 } from './clients-reply-kickoff.js'
 import { claimThreadRunOrPend, lockThreadRunSlot } from '../run/thread-serialization.js'
+import { captureClientsReplyBillingOrigin } from './clients-reply-billing.js'
 
 /**
  * `queueClientsReplyRun`: a customer's new message wakes the channel's
@@ -149,6 +151,10 @@ export const queueClientsReplyRun = async (
     await pauseCommsConversationForAgent(tx, { ...pause, reason: 'authority' })
     return skipped('authority_lost')
   }
+  const billingOrigin = await captureClientsReplyBillingOrigin(tx, {
+    organizationId: endpoint.organizationId, teamId: endpoint.teamId, grantorUserId: responder.grantorUserId,
+  })
+  if (!billingOrigin) return skipped('authority_lost')
   if (await atReplyLimit(tx, conversation.id, now)) {
     await pauseCommsConversationForAgent(tx, { ...pause, reason: 'limit' })
     return skipped('limit_reached')
@@ -180,7 +186,7 @@ export const queueClientsReplyRun = async (
   })
   // As the agent, and never as a person: nobody's identity stands behind a
   // stranger's message.
-  const actorContext = buildAgentActorContext({
+  const actorContext = withActionContext(buildAgentActorContext({
     agentId: responder.agentId,
     channelId: room.id,
     effectiveUserId: null,
@@ -189,7 +195,7 @@ export const queueClientsReplyRun = async (
     source: CLIENTS_REPLY_PURPOSE,
     teamId: room.teamId,
     threadId,
-  })
+  }), { billingOrigin })
   const claim = await claimThreadRunOrPend(tx, {
     agentId: responder.agentId,
     threadId,

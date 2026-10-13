@@ -5,6 +5,18 @@ account also retains a separate reconciliation poll, default ten minutes. Its
 existing account page owns the optional 1–1440 minute interval; personal owners
 and selected-team managers can edit it. No new agent access is implied.
 
+Unattended automation excludes Gmail's SPAM/TRASH labels and Graph's Junk folder
+ID, resolved through its well-known `junkemail` endpoint rather than a localized
+folder name. The transient placement flag never copies content into receipts.
+Fan-out, delivery retry and queued run admission re-read current provider
+placement after checking the mailbox's owner and private destination authority;
+mail moved to Spam while queued cannot start inference or an agent read. Private
+IMAP arrivals watch only INBOX. Explicit user mailbox reads and searches keep
+their existing scope. This is provider metadata, not a meaning or marketing
+classifier; relevance and proposed drafts remain model-judged. Provider contracts:
+[Gmail message labels](https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.messages)
+and [Graph well-known folders](https://learn.microsoft.com/en-us/graph/api/resources/mailfolder?view=graph-rest-1.0).
+
 ## Deployment
 
 API and worker receive the same host-only environment through production

@@ -111,6 +111,9 @@ export interface CommunicationsConnector {
   /** Turn a raw webhook delivery into normalized events (idempotent). */
   processWebhook(request: WebhookRequest): Promise<NormalizedEvent[]>
 
+  /** Current structural Spam/Junk placement. No message body is fetched. */
+  isMailAutomationEligible?(connection: ConnectorConnectionContext, messageId: string): Promise<boolean>
+
   /** Renew this connection's watch subscriptions before they expire. */
   renewSubscriptions(
     connection: ConnectorConnectionContext,

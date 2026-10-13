@@ -78,6 +78,8 @@ databaseTest('an auto channel\'s customer message wakes its agent, as the agent,
     assert.equal(actor.actor.actorId, fixture.agentId)
     assert.equal(actor.actionContext.purpose, CLIENTS_REPLY_PURPOSE)
     assert.equal(actor.actionContext.effectiveUserId, undefined, 'no person stands behind a stranger\'s message')
+    assert.deepEqual(actor.actionContext.billingOrigin, { userId: fixture.memberId })
+    assert.equal(actor.actionContext.uoaIdentity, undefined, 'financial origin lends no tool identity')
     assert.equal((job.payload as { interactive?: boolean }).interactive, undefined)
   })
 })
@@ -240,15 +242,44 @@ databaseTest('Resume auto replies\' wake starts a run when a customer is owed an
   })
 })
 
+databaseTest('a supported draft wake starts newly attributed owed work and preserves the old terminal failure', async () => {
+  await withClients(async (fixture) => {
+    const { prisma } = fixture
+    await fixture.grant('auto')
+    const { conversationId } = await fixture.customerWrites(CUSTOMER_TEXT.misspelled)
+    const failed = await prisma.run.findFirstOrThrow({ where: { agentId: fixture.agentId } })
+    await prisma.run.update({ where: { id: failed.id }, data: { status: 'failed' } })
+    const oldJob = await prisma.queueJob.findFirstOrThrow({ where: { idempotencyKey: `run:${failed.id}` } })
+    await fixture.grant('draft')
+    assert.deepEqual(await wakeClientsConversation(prisma, { conversationId }), { kind: 'started' })
+    assert.equal((await prisma.run.findUniqueOrThrow({ where: { id: failed.id } })).status, 'failed')
+    assert.deepEqual(await prisma.queueJob.findUniqueOrThrow({ where: { id: oldJob.id } }), oldJob,
+      'normal recovery neither rewrites nor replays the preserved failed job')
+    const next = await prisma.run.findFirstOrThrow({ where: { agentId: fixture.agentId, id: { not: failed.id } } })
+    const job = await prisma.queueJob.findFirstOrThrow({ where: { idempotencyKey: `run:${next.id}` } })
+    const actor = AuthorizedActionContextSchema.parse((job.payload as { actorContext: unknown }).actorContext)
+    assert.deepEqual(actor.actionContext.billingOrigin, { userId: fixture.memberId })
+    assert.equal(actor.actor.actorType, 'agent')
+    assert.equal(actor.actionContext.effectiveUserId, undefined)
+  })
+})
+
 databaseTest('a run woken for a conversation that needs nothing any more ends before the model is asked', async () => {
   await withClients(async (fixture: ClientsFixture) => {
     const { prisma } = fixture
     await fixture.grant('auto')
     const { conversationId } = await fixture.customerWrites(CUSTOMER_TEXT.czech)
     const context = { agent: { id: fixture.agentId }, commsConversationId: conversationId } as unknown as RunContext
-    const wake = { actorContext: { actionContext: { purpose: CLIENTS_REPLY_PURPOSE } } } as never
+    const job = await prisma.queueJob.findFirstOrThrow({ where: { topic: 'run.execute',
+      idempotencyKey: `run:${(await prisma.run.findFirstOrThrow({ where: { agentId: fixture.agentId } })).id}` } })
+    const wake = { actorContext: AuthorizedActionContextSchema.parse(
+      (job.payload as { actorContext: unknown }).actorContext) }
     const admission = () => revalidateClientsReplyRunAdmission(prisma, context, wake)
     assert.equal(await admission(), 'admitted')
+    assert.equal(await revalidateClientsReplyRunAdmission(prisma, context, { actorContext: {
+      ...wake.actorContext, actionContext: { ...wake.actorContext.actionContext,
+        billingOrigin: { userId: randomUUID() } },
+    } } as never), 'cancelled', 'a queued run cannot substitute a different payer for the standing grant')
     assert.equal(await revalidateClientsReplyRunAdmission(prisma, context,
       { actorContext: { actionContext: { purpose: 'agent.reminder' } } } as never), 'admitted', 'not a wake: not mine')
 
