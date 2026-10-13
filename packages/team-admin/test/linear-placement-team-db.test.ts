@@ -48,7 +48,12 @@ dbTest('source placement uses canonical ordinary team ownership among legacy and
     await tx.boardSource.update({ where: { id: s.source.id }, data: { linearBoardConfig: config } })
     await reconcileLinearTaskPlacements(tx, { taskId: s.task.id, sourceId: s.source.id, config,
       externalProjectId: null, stateId: 'todo' })
-  }), /Source placement does not match the canonical ticket and configured destination/)
+  }), (error: unknown) => {
+    assert.ok(error instanceof Error)
+    assert.match(error.message, /Source placement does not match the canonical ticket and configured destination/)
+    assert.match(error.message, /23514/, 'foreign ownership is refused by the database constraint')
+    return true
+  })
   assert.deepEqual(await s.prisma.taskBoardPlacement.findMany({
     where: { taskId: s.task.id }, orderBy: { boardId: 'asc' },
   }), placements, 'a foreign team refusal rolls back every placement change')
