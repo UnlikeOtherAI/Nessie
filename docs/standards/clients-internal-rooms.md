@@ -29,7 +29,9 @@ Counts are aggregated in the database inside current selected-team entitlement;
 reading a conversation removes only that viewer's news.
 
 The retained work feed lives at `/comms/accounts/:id/activity`, opened from the
-account's Agents section and the conversation's Agent activity action. A `thread`
+account's Agents section and the conversation's Agent activity action. The
+account doorway opens the newest retained work thread through one bounded,
+deterministic read. A `thread`
 query selects work belonging to that same account room; a foreign thread is
 refused. It reuses the shared conversation workspace as a read-only activity
 surface, without joining, favoriting or placing the room in Channels. Read-only

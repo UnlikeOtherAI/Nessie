@@ -37,6 +37,12 @@ databaseTest('Clients retains its room and work without a project, with an entit
     assert.equal(activity?.channel.scope, 'clients')
     assert.equal(activity?.threadId, thread.id)
     assert.equal(activity?.channel.viewerCanPost, false)
+    const newest = await f.prisma.thread.create({ data: { channelId: room.id, title: 'Recent customer work',
+      createdAt: new Date(thread.createdAt.getTime() + 1000) } })
+    assert.equal((await loadCommsAccountActivity(f.prisma, actor, f.emailA.id))?.threadId, newest.id,
+      'the account doorway opens current work instead of the empty bootstrap thread')
+    assert.equal((await loadCommsAccountActivity(f.prisma, actor, f.emailA.id, thread.id))?.threadId, thread.id,
+      'an exact conversation doorway retains its original thread')
     assert.equal(await f.prisma.message.count({ where: { id: historical.id, threadId: thread.id } }), 1)
     assert.ok(await findThreadForUser(f.prisma, thread.id, f.me.id, f.org.id, f.teamA.id, {}))
     assert.equal(await findThreadForUser(f.prisma, thread.id, f.me.id, f.org.id, f.teamA.id), null,
