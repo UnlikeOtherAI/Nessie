@@ -64,6 +64,8 @@ const makeApp = (input: {
     // masking the disclosure decision.
     channel: { findFirst: async () => null, findMany: async () => [] },
     thread: {
+      findUnique: async ({ where }: { where: { id: string } }) => input.threadVisible === false || where.id !== threadId
+        ? null : { channel: { organizationId } },
       findFirst: async () =>
         input.threadVisible === false
           ? null

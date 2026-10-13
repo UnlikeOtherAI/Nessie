@@ -217,6 +217,12 @@ The first storage compiler run at `178378a77` stopped at the admin error
 renderer: the existing translator helper accepts one argument. Thirty-three
 tasks completed before that failure; database and browser steps did not start.
 The call is corrected and the full focused pipeline must be rerun.
+At `97f1f45d1`, the affected typecheck passed 40 tasks. The API gate ran 29
+cases: 17 passed and 12 thought-log cases failed because their Prisma fake lacked
+the thread `findUnique` selected by the shared history resolver. All four storage
+API cases and the real database agent pagination cases passed; none skipped.
+The fake now provides the actual thread ownership read. Browser verification
+did not run after this failure and remains pending.
 
 Run focused server checks through Turbo, with `DATABASE_URL` exported:
 

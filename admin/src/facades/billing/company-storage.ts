@@ -29,7 +29,8 @@ export const useUoaCompanyStorage = () => {
     const timer = window.setTimeout(() => setNow(Date.now()), Math.max(0, Date.parse(expires) - Date.now()))
     return () => window.clearTimeout(timer)
   }, [expires, query.dataUpdatedAt])
-  return { ...query, manager, data: manager && !query.isError && query.data?.can_manage
+  return { ...query, manager: manager && query.data?.can_manage !== false,
+    data: manager && !query.isError && query.data?.can_manage
     && Date.parse(query.data.valid_until) > now ? query.data : undefined }
 }
 
