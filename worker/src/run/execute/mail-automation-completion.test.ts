@@ -6,7 +6,7 @@ import { handleRunLoopOutcome } from './run-outcome.js'
 import type { RunContext } from './types.js'
 import type { RunInference } from './run-inference.js'
 import { createRunLoopLifecycle } from './run-loop-lifecycle.js'
-import { CORRECTABLE_TOOL_FAILURE_EVENT } from './tool-events.js'
+import { CORRECTABLE_TOOL_FAILURE_EVENT, CORRECTABLE_TOOL_FAILURE_REVOKED_EVENT } from './tool-events.js'
 
 test('unattended mail withholds text deltas while interactive chat keeps its normal stream', async () => {
   for (const mailAutomation of [true, false]) {
@@ -120,9 +120,11 @@ test('a persisted discovery correction does not add an acknowledgement behind a 
     const c = await finishMail(context, unresolvedActionFailure ? 'A later mail action failed.'
       : 'The reply form is posted and waiting for you.', call, deps => {
       deps.prisma.taskEvent.findMany = (async (query: unknown) => {
-        assert.deepEqual(query, { where: { taskId: context.task.id, eventType: CORRECTABLE_TOOL_FAILURE_EVENT,
-          payload: { path: ['runId'], equals: context.run.id } }, select: { payload: true } })
-        return [{ payload: { runId: context.run.id, toolCallId: ROOT_MESSAGE_ID } }]
+        assert.deepEqual(query, { where: { taskId: context.task.id,
+          eventType: { in: [CORRECTABLE_TOOL_FAILURE_EVENT, CORRECTABLE_TOOL_FAILURE_REVOKED_EVENT] },
+          payload: { path: ['runId'], equals: context.run.id } }, select: { payload: true, eventType: true } })
+        return [{ eventType: CORRECTABLE_TOOL_FAILURE_EVENT,
+          payload: { runId: context.run.id, toolCallId: ROOT_MESSAGE_ID } }]
       }) as never
       deps.prisma.agentCard.findFirst = (async () => ({ id: ROOT_MESSAGE_ID })) as never
       deps.prisma.toolCall.findFirst = (async (query: { where: { id: unknown } }) => {
