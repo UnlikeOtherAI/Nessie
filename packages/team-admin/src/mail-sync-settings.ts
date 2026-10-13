@@ -39,7 +39,8 @@ export const mailSyncSettings = async (
     if (live.kind === 'uoa' && !canReadTeam) return null
     const commsWhere: Prisma.CommsConnectionWhereInput = { id: target.id, organizationId: viewer.organizationId,
       ownerUserId: viewer.userId, teamId: viewer.teamId, provider: { in: ['google', 'microsoft'] } }
-    const mailboxWhere: Prisma.MailboxConnectionWhereInput = { id: target.id, organizationId: viewer.organizationId, OR: [
+    const mailboxWhere: Prisma.MailboxConnectionWhereInput = {
+      id: target.id, organizationId: viewer.organizationId, OR: [
       { ownerUserId: viewer.userId, teamId: null },
       ...(canReadTeam ? [{ ownerUserId: null, teamId: viewer.teamId }] : []),
     ] }
