@@ -130,7 +130,7 @@ export const persistConnectedAccount = async (
         connectionId: connection.id,
         resourceId: null,
         phase,
-        status: { in: ['pending', 'running'] },
+        ...(input.provider === 'slack' ? { status: { in: ['pending', 'running'] as const } } : {}),
       },
       select: { id: true },
     })
