@@ -478,6 +478,7 @@
     "statusAttention": "Richiede attenzione",
     "statusNotFinished": "Non completato",
     "statusOff": "Disattivato",
+    "sharedMailboxSetup": "Configura l’accesso degli agenti e scegli le azioni per le email in arrivo",
     "noAgentMayUse": "Nessun agente può ancora usarlo",
     "oneAgentMayUse": "1 agente può usarlo",
     "agentsMayUse": "{{count}} agenti possono usarlo",
