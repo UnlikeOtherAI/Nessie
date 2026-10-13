@@ -39,7 +39,8 @@ dbTest('source placement uses canonical ordinary team ownership among legacy and
     organizationId: s.org.id, projectId: foreignProject.id, managedSourceId: s.source.id,
     name: 'Foreign All', position: 0,
   } })
-  await s.prisma.boardColumn.create({ data: { boardId: foreignBoard.id, name: 'Todo', position: 0,
+  await s.prisma.boardColumn.create({ data: {
+    boardId: foreignBoard.id, organizationId: s.org.id, name: 'Todo', category: 'todo', position: 0,
     stateBindings: [{ sourceId: s.source.id, externalStateId: 'todo' }],
   } })
   const config = { ...s.config, aggregateBoardId: foreignBoard.id }
