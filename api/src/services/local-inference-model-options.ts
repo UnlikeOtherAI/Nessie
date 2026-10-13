@@ -1,6 +1,6 @@
 import type { PrismaClient } from '@prisma/client'
 import type { NessieConfig } from '@nessie/config'
-import { resolvePersonalInferenceHostPrincipal } from '@nessie/team-admin'
+import { resolvePersonalInferenceHostPrincipal, personalInferenceCloudPolicyAllows } from '@nessie/team-admin'
 import { isExecutorLocalWeightsSource, ObservedLocalModelSchema, type AgentModelOption } from '@nessie/schemas'
 import { LOCAL_INFERENCE_ENABLED_SETTING_KEY, resolveScopedSetting } from '@nessie/runtime'
 
@@ -49,7 +49,12 @@ export const listLocalInferenceModelOptions = async (
       } catch { return [] }
       const inventory = ObservedLocalModelSchema.array().safeParse(host.inventory)
       if (!inventory.success) return []
-      return inventory.data.flatMap((model) => model.inferenceSource?.kind === 'chatgpt'
+      const allowed = await Promise.all(inventory.data.map(async (model) => ({ model, allowed:
+        Boolean(model.providerModelId) && await personalInferenceCloudPolicyAllows(prisma, {
+          organizationId: input.organizationId, teamId: input.teamId!, modelName: model.name,
+          providerModelId: model.providerModelId!,
+        }) })))
+      return allowed.flatMap(({ model, allowed }) => allowed && model.inferenceSource?.kind === 'chatgpt'
         && model.inferenceSource.profileId === host.personalProfileId && model.capabilities.includes('text')
         ? [{ description: 'Processed by OpenAI using your ChatGPT plan. Nessie adds no inference fee.',
           displayName: model.displayName ?? model.name, localInferenceHostId: host.id,
