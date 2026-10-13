@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto'
-import { mapMessagesToResponses, mapToolsToResponses } from '@nessie/runtime'
+import { mapMessagesToResponses, mapToolsToResponses } from '@nessie/runtime/responses-input'
 import type { LocalInferenceAttemptRequest, ToolSchemaDescriptor } from '@nessie/schemas'
 import type { ChatgptModel } from './chatgpt-models.js'
 import { ChatgptError } from './chatgpt-errors.js'

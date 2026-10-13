@@ -88,3 +88,9 @@ The startup probe uses the API's public `/api/health` route. Every later startup
 failure closes the API, embedded worker, database client and rejecting wire spy,
 and restores fetch. Failed fixture databases remain intact as evidence; a new
 journey uses another exclusive empty database rather than resetting those rows.
+
+Executor HTTP callers use `@nessie/runtime/url-safety`; the ChatGPT adapter uses
+the pure `@nessie/runtime/responses-input` mapping entry point. The packaged CLI
+must not eagerly load the server runtime's image/database dependency graph.
+Runtime preparation tests execute the produced CommonJS CLI's version command,
+in addition to checking manifest bytes.

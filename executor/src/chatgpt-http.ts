@@ -1,4 +1,4 @@
-import { safeFetch } from '@nessie/runtime'
+import { safeFetch } from '@nessie/runtime/url-safety'
 import { ChatgptError } from './chatgpt-errors.js'
 
 export type ChatgptFetch = (url: string, init: RequestInit) => Promise<Response>
