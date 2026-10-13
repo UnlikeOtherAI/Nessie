@@ -5,6 +5,7 @@ import {
   createExecutorCommand,
   EXECUTOR_ERROR_CODES,
   ExecutorError,
+  requestExecutorCommandCancellation,
   waitForExecutorCommandResult,
   type ExecutorCommandBindingFacts,
 } from '@nessie/executor-manage'
@@ -16,6 +17,8 @@ import { isCorrectableExecutorFailure } from './executor-correctable-failures.js
 import { HOST_OUTPUT_OPERATION_KEYS } from './executor-host-output.js'
 import { summarizeToolInput } from './tool-util.js'
 import type { AgenticToolResult } from './tools.js'
+import { runInterruptionOf } from './execute/run-control.js'
+import { INTERRUPTED_CALL_OUTPUT } from './tool-call-guard.js'
 
 /**
  * One executor command, from the binding check to its result: the ToolCall
@@ -76,6 +79,7 @@ const executorCommandPayload = (
 }
 
 export type ExecutorCommandDispatchOptions = {
+  signal?: AbortSignal
   /** A deadline the command must expire by, when the caller's is shorter than its TTL. */
   expiresBy?: Date
   /**
@@ -108,6 +112,7 @@ export const createExecutorCommandDispatch = (input: {
   runId: string
 }): ExecutorCommandDispatch => async (target, toolName, args, providerToolCallId, options = {}) => {
   const { encryptionSecret, prisma } = input
+  options.signal?.throwIfAborted()
   // Before the command exists: whatever the program answers, a failure
   // included, is its output, and a catalog page is as much a read as a call.
   if (HOST_OUTPUT_OPERATION_KEYS.has(target.operationKey)) input.recordHostOutput()
@@ -241,7 +246,34 @@ export const createExecutorCommandDispatch = (input: {
       },
     }
   }
-  const result = await waitForExecutorCommandResult(prisma, encryptionSecret, commandId, created.expiresAt)
+  // The tool guard already freed the run when it aborts this signal. Persist
+  // the request independently; neither Stop nor Pause waits for a receipt.
+  let cancellation: Promise<void> | undefined
+  const cancel = (): void => {
+    cancellation ??= requestExecutorCommandCancellation(prisma, commandId).catch((error: unknown) => {
+      console.error('Executor command cancellation could not be recorded:', commandId, error)
+    })
+  }
+  options.signal?.addEventListener('abort', cancel, { once: true })
+  let result: Record<string, unknown> | null
+  try {
+    // Abort may have happened while the creation transaction was committing.
+    if (options.signal?.aborted) cancel()
+    result = await waitForExecutorCommandResult(prisma, encryptionSecret, commandId, created.expiresAt, options.signal)
+  } finally {
+    options.signal?.removeEventListener('abort', cancel)
+    await cancellation
+    const interruption = runInterruptionOf(options.signal)
+    if (interruption) {
+      // A nested catalog page or wait read has its own ToolCall, which the
+      // enclosing tool's guard cannot see. End every dispatched row once.
+      await prisma.toolCall.updateMany({
+        where: { id: created.toolCallId, runId: input.runId, endedAt: null },
+        data: { durationMs: Date.now() - startedAt.getTime(), endedAt: new Date(),
+          outputPreview: INTERRUPTED_CALL_OUTPUT[interruption.kind], success: false },
+      })
+    }
+  }
   if (!result) return { capped: created.capped, kind: 'expired', toolCallRecordId: created.toolCallId }
   return {
     kind: 'result',

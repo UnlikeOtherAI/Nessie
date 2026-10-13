@@ -4,6 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "test:executor-cancellation": "node --test --test-concurrency=1 --import tsx test/executor-command-cancellation.test.ts test/executor-daemon-auth.test.ts test/executor-command-attachment-daemon.test.ts",
     "test:clients-email": "node --test --test-concurrency=1 --import tsx test/customer-comms-postgres.test.ts test/comms-endpoint-agents-postgres.test.ts test/comms-sync-claim-postgres.test.ts test/comms-contact-identities-db.test.ts test/comms-reply-recovery-postgres.test.ts test/mailbox-send-approval-draft.test.ts test/personal-assistant-mailbox-grants.test.ts",
     "test:product-awareness": "node --test --test-concurrency=1 --import tsx test/voice-agent-settings.test.ts test/voice-tool-catalog.test.ts test/voice-call-record.test.ts",
     "test:system-tool-feedback": "node --test --test-concurrency=1 --import tsx test/system-tool-feedback.test.ts test/voice-tool-catalog.test.ts test/voice-call-record.test.ts",

@@ -1,6 +1,7 @@
 import type {
   ExecutorCommandAttachment,
-  ExecutorCommandEnvelope,
+  ExecutorDaemonCommandPollRequest,
+  ExecutorDaemonCommandPollResponse,
   ExecutorCommandReceipt,
   ExecutorDaemonCommandAttachmentResponse,
   ExecutorSessionViewExchange,
@@ -45,8 +46,8 @@ export type ExecutorApiClient = {
   }>
   pollCommand: (
     baseUrl: string,
-    input: { connectionEpoch: string; executorId: string; observedAt: string; signature: string },
-  ) => Promise<{ command: ExecutorCommandEnvelope | null }>
+    input: Omit<ExecutorDaemonCommandPollRequest, 'executorId'> & { executorId: string },
+  ) => Promise<ExecutorDaemonCommandPollResponse>
   recordCommandReceipt: (
     baseUrl: string,
     input: {

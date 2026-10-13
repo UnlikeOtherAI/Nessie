@@ -248,6 +248,10 @@ Ordinary long work and an explicitly activated Goal are separate scenarios.
 - [ ] Resume retains the original root, authority and usage accounting without resetting usage.
 - [ ] Amending a Goal preserves earlier revisions and enforces the new requirements.
 - [ ] Pause, Resume and Stop behave correctly for the actual admission/usage state.
+- [ ] Stop/Pause during an executor command releases the run without waiting for
+      acknowledgement; a current daemon terminates the command's process tree,
+      while a legacy daemon retains its TTL behavior. See
+      [command cancellation](../executor-protocol/command-cancellation.md).
 - [ ] Required missing input or approval prevents a false completion claim.
 - [ ] Every completed criterion has inspectable evidence.
 - [ ] Useful workers are chosen naturally and receive clear, scoped assignments.

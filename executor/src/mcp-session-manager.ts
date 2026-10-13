@@ -1,18 +1,15 @@
-import { createHash } from 'node:crypto'
-
 import { Client } from '@modelcontextprotocol/sdk/client/index.js'
 import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js'
+import { createCodingProcessControl } from './coding-session/process-control.js'
+import { stopExecutorMcpProcessTree } from './mcp-command-process.js'
 
 import {
-  canonicalExecutorJson,
   EXECUTOR_MCP_CALL_TIMEOUT_MS,
   EXECUTOR_MCP_START_TIMEOUT_MS,
-  EXECUTOR_MCP_TOOL_MAXIMUM,
-  type ExecutorMcpTool,
-  type ExecutorMcpToolCatalog,
   type ExecutorMcpUnavailableReason,
 } from '@nessie/schemas'
 
+import { loadExecutorMcpCatalog, executorMcpCatalogPage, PROBE_YIELDED, type SessionCatalog } from './mcp-session-catalog.js'
 import { settleExecutorMcpImages, type ExecutorMcpImageSink } from './mcp-images.js'
 import {
   ExecutorMcpServerError,
@@ -55,8 +52,6 @@ const MCP_RESULT_MAX_BYTES = 65_536
 // How many times one probe steps back for a command before it waits its turn.
 const MCP_PROBE_MAX_YIELDS = 10
 
-// A probe that stepped back for a command, and will queue again behind it.
-const PROBE_YIELDED = Symbol('probe yielded')
 
 export type ExecutorMcpFailure = {
   code: string
@@ -85,7 +80,7 @@ export type ExecutorMcpProbeOutcome =
   }
 
 export type ExecutorMcpSessionManager = {
-  listTools: (server: string, cursor?: string) => Promise<Record<string, unknown>>
+  listTools: (server: string, cursor?: string, signal?: AbortSignal) => Promise<Record<string, unknown>>
   /**
    * `meta` becomes the request's `_meta`. Only the daemon sets it, and only
    * with the reserved keys a built-in bridge reads; a model never reaches it.
@@ -97,14 +92,10 @@ export type ExecutorMcpSessionManager = {
     args?: Record<string, unknown>,
     meta?: Record<string, unknown>,
     images?: ExecutorMcpImageSink,
+    signal?: AbortSignal,
   ) => Promise<Record<string, unknown>>
   probe: (server: string) => Promise<ExecutorMcpProbeOutcome>
   stopAll: () => Promise<void>
-}
-
-type SessionCatalog = {
-  content: { server: string; serverVersion?: string; tools: ExecutorMcpTool[] }
-  digest: string
 }
 
 type ActiveSession = {
@@ -198,6 +189,8 @@ export const createExecutorMcpSessionManager = (
   })
   const maxResultBytes = Math.min(limits.maxResultBytes, MCP_RESULT_MAX_BYTES)
   const sessions = new Map<string, ActiveSession>()
+  const transports = new Map<string, StdioClientTransport>()
+  const processControl = createCodingProcessControl()
   // The one start in flight per server, which every caller that finds no
   // session shares (`sessionFor`).
   const starting = new Map<string, Promise<ActiveSession | ExecutorMcpUnavailableReason>>()
@@ -210,6 +203,7 @@ export const createExecutorMcpSessionManager = (
   const closeSession = (server: string, session: ActiveSession): void => {
     if (sessions.get(server) !== session) return
     sessions.delete(server)
+    transports.delete(server)
     clearTimeout(session.idleTimer)
     session.dead = true
     void session.client.close().catch(() => undefined)
@@ -261,6 +255,7 @@ export const createExecutorMcpSessionManager = (
       ...(spec.env === undefined ? {} : { env: spec.env }),
       stderr: 'inherit',
     })
+    transports.set(spec.name, transport)
     let spawnError: (Error & { code?: string }) | undefined
     let exited = false
     transport.onerror = (error: Error) => {
@@ -293,6 +288,7 @@ export const createExecutorMcpSessionManager = (
       // only the client leaks the pipe — which keeps the daemon's event loop
       // alive forever after a server that will not start.
       await Promise.allSettled([client.close(), transport.close()])
+      if (transports.get(spec.name) === transport) transports.delete(spec.name)
       return reason
     }
     startFailures.delete(spec.name)
@@ -332,7 +328,7 @@ export const createExecutorMcpSessionManager = (
   const withSession = async <T>(
     server: string,
     work: (session: ActiveSession) => Promise<T>,
-    options: { probe?: boolean } = {},
+    options: { probe?: boolean; signal?: AbortSignal } = {},
   ): Promise<T | ExecutorMcpFailure> => {
     let spec: ExecutorLocalMcpServer
     try {
@@ -341,136 +337,61 @@ export const createExecutorMcpSessionManager = (
       return denied(error as ExecutorMcpServerError)
     }
     if (stopping > 0) return unavailable(`The MCP server "${server}" is not started: the executor is stopping.`, 'not_probed')
-    const active = await sessionFor(spec)
-    if (typeof active === 'string') return unavailable(startFailureMessage(server, active), active)
-    clearTimeout(active.idleTimer)
-    active.pending += 1
-    const command = options.probe !== true
-    if (command) {
-      active.commandsWaiting += 1
-      active.probeInFlight?.abort()
+    options.signal?.throwIfAborted()
+    let teardown: Promise<void> | undefined
+    const cancel = (): void => {
+      teardown ??= Promise.resolve().then(async () => {
+        const transport = transports.get(server)
+        await stopExecutorMcpProcessTree(transport, processControl)
+        const current = sessions.get(server)
+        if (current && transports.get(server) === transport) closeSession(server, current)
+        await transport?.close()
+      })
+      void teardown.catch(() => undefined)
     }
-    const run = active.queue.then(() => {
-      if (command) active.commandsWaiting -= 1
-      return work(active)
-    })
-    active.queue = run.then(() => undefined, () => undefined)
+    options.signal?.addEventListener('abort', cancel, { once: true })
     try {
-      return await run
-    } finally {
-      active.pending -= 1
-      armIdleTimer(server, active)
-    }
-  }
-
-  const loadCatalog = async (
-    session: ActiveSession,
-    server: string,
-    yieldTo?: AbortSignal,
-  ): Promise<SessionCatalog | ExecutorMcpFailure | typeof PROBE_YIELDED> => {
-    if (session.catalog) return session.catalog
-    const tools: ExecutorMcpTool[] = []
-    let cursor: string | undefined
-    // The daemon walks the server's own pagination so the digest below covers
-    // the whole catalog and stays identical across the pages it then serves.
-    // The walk has one deadline, not one per page: the command's expiry holds
-    // one call's worth of time for it (`@nessie/schemas` executor-timing.ts),
-    // and a server that split its catalog into many slow pages used to spend
-    // a call timeout on each and outlive the command.
-    const deadline = Date.now() + callTimeoutMs
-    do {
-      const remaining = deadline - Date.now()
-      if (remaining <= 0) {
-        return unavailable(`The MCP server "${server}" did not finish tools/list in time.`)
+      const active = await sessionFor(spec)
+      if (options.signal?.aborted) {
+        cancel()
+        options.signal.throwIfAborted()
       }
-      let page
+      if (typeof active === 'string') return unavailable(startFailureMessage(server, active), active)
+      clearTimeout(active.idleTimer)
+      active.pending += 1
+      const command = options.probe !== true
+      if (command) {
+        active.commandsWaiting += 1
+        active.probeInFlight?.abort()
+      }
+      const run = active.queue.then(() => {
+        if (command) active.commandsWaiting -= 1
+        options.signal?.throwIfAborted()
+        return work(active)
+      })
+      active.queue = run.then(() => undefined, () => undefined)
       try {
-        page = await session.client.listTools(
-          cursor === undefined ? undefined : { cursor },
-          { timeout: remaining, ...(yieldTo === undefined ? {} : { signal: yieldTo }) },
-        )
-      } catch (error) {
-        if (yieldTo?.aborted) return PROBE_YIELDED
-        log(`local MCP server "${server}" refused tools/list`, error)
-        return unavailable(`The MCP server "${server}" did not answer tools/list.`)
+        return await run
+      } finally {
+        active.pending -= 1
+        armIdleTimer(server, active)
       }
-      for (const tool of page.tools) {
-        tools.push({
-          name: tool.name,
-          ...(tool.description === undefined ? {} : { description: tool.description }),
-          inputSchema: tool.inputSchema as Record<string, unknown>,
-        })
-      }
-      if (tools.length > EXECUTOR_MCP_TOOL_MAXIMUM) {
-        return failure(
-          'EXECUTOR_MCP_CATALOG_TOO_LARGE',
-          `The MCP server "${server}" offers more than ${EXECUTOR_MCP_TOOL_MAXIMUM} tools.`,
-        )
-      }
-      cursor = typeof page.nextCursor === 'string' && page.nextCursor ? page.nextCursor : undefined
-    } while (cursor !== undefined)
-    const serverVersion = session.client.getServerVersion()?.version
-    const content: SessionCatalog['content'] = {
-      server,
-      ...(serverVersion === undefined ? {} : { serverVersion }),
-      tools,
+    } finally {
+      options.signal?.removeEventListener('abort', cancel)
+      await teardown
     }
-    const catalog: SessionCatalog = {
-      content,
-      digest: `sha256:${createHash('sha256').update(canonicalExecutorJson(content)).digest('hex')}`,
-    }
-    session.catalog = catalog
-    return catalog
   }
 
-  /**
-   * One page of the full catalog, sized so the result document fits the
-   * terminal-result budget; `cursor` is the opaque offset a previous page
-   * returned. The digest never changes between pages of one catalog.
-   */
-  const catalogPage = (
-    catalog: SessionCatalog,
-    cursor: string | undefined,
-  ): Record<string, unknown> => {
-    const offset = cursor === undefined ? 0 : Number.parseInt(cursor, 10)
-    if (!Number.isSafeInteger(offset) || offset < 0 || offset > catalog.content.tools.length) {
-      return failure('EXECUTOR_MCP_CURSOR_INVALID', 'The catalog cursor does not name a page.')
-    }
-    // The 1 KiB reserve covers the success flag, the catalog envelope and the
-    // cursor inside the terminal-result budget.
-    const budget = Math.max(1_024, maxResultBytes - 1_024)
-    const fixed = Buffer.byteLength(JSON.stringify({
-      server: catalog.content.server,
-      serverVersion: catalog.content.serverVersion,
-      digest: catalog.digest,
-    }))
-    let used = fixed
-    const tools: ExecutorMcpTool[] = []
-    for (const tool of catalog.content.tools.slice(offset)) {
-      const size = Buffer.byteLength(JSON.stringify(tool)) + 1
-      if (tools.length > 0 && used + size > budget) break
-      used += size
-      tools.push(tool)
-    }
-    const nextOffset = offset + tools.length
-    const document: ExecutorMcpToolCatalog = {
-      ...catalog.content,
-      tools,
-      digest: catalog.digest,
-      ...(nextOffset < catalog.content.tools.length ? { nextCursor: String(nextOffset) } : {}),
-    }
-    return { catalog: document, success: true }
-  }
 
   return {
-    listTools: (server, cursor) => withSession(server, async (session) => {
-      const catalog = await loadCatalog(session, server)
+    listTools: (server, cursor, signal) => withSession(server, async (session) => {
+      const catalog = await loadExecutorMcpCatalog(session, server, callTimeoutMs, log)
       // Unreachable: only a probe passes the signal that yields.
       if (catalog === PROBE_YIELDED) return failure('EXECUTOR_MCP_UNAVAILABLE', 'The catalog read was interrupted.')
       if ('code' in catalog) return catalog
-      return catalogPage(catalog, cursor)
-    }),
-    callTool: (server, tool, args, meta, images) => withSession(server, async (session) => {
+      return executorMcpCatalogPage(catalog, cursor, maxResultBytes)
+    }, { signal }),
+    callTool: (server, tool, args, meta, images, signal) => withSession(server, async (session) => {
       let result
       try {
         result = await session.client.callTool(
@@ -480,6 +401,9 @@ export const createExecutorMcpSessionManager = (
             ...(meta === undefined ? {} : { _meta: meta }),
           },
           undefined,
+          // Cancellation tears down the process tree before closing the
+          // transport; sending an MCP abort first could let its root exit
+          // and hide descendants before their identities were captured.
           { timeout: callTimeoutMs },
         )
       } catch (error) {
@@ -513,7 +437,7 @@ export const createExecutorMcpSessionManager = (
         }
       }
       return document
-    }),
+    }, { signal }),
     probe: async (server) => {
       // A probe goes behind every command that is waiting or arrives while it
       // reads the catalog, a bounded number of times; a catalog already read
@@ -527,7 +451,9 @@ export const createExecutorMcpSessionManager = (
           const controller = new AbortController()
           session.probeInFlight = controller
           try {
-            return await loadCatalog(session, server, mayYield ? controller.signal : undefined)
+            return await loadExecutorMcpCatalog(
+              session, server, callTimeoutMs, log, mayYield ? controller.signal : undefined,
+            )
           } finally {
             session.probeInFlight = undefined
           }
