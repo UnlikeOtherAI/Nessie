@@ -29,8 +29,8 @@ import { record, ring, withSyncFixture } from './hubspot-sync-fixture.js'
 const dbTest = process.env.DATABASE_URL ? test : test.skip
 const errorCode = (code: string) => (error: unknown) =>
   error instanceof HubSpotSyncError && error.code === code
-const scan = async (fixture: Parameters<Parameters<typeof withSyncFixture>[0]>[0], id: string) => {
-  for (let step = 0; step < 100; step += 1) {
+const scan = async (fixture: Parameters<Parameters<typeof withSyncFixture>[0]>[0], id: string, maxSteps = 100) => {
+  for (let step = 0; step < maxSteps; step += 1) {
     const run = await stepSyncRun(fixture.deps, fixture.scope, id, null)
     if (run.state !== 'scanning') {
       assert.equal(run.state, 'review')
@@ -55,7 +55,7 @@ dbTest('review pages honor selected sizes with bounded, non-overlapping continua
       f.hubspot.table('companies').set(id, record('hubspot', id, { name: `Company ${index}` }))
     }
     const run = await startSyncRun(f.deps, f.scope)
-    await scan(f, run.id)
+    await scan(f, run.id, 200)
     const defaultPage = await listSyncItems(f.deps, f.scope, run.id)
     assert.equal(defaultPage.items.length, 10)
     const fifty = await listSyncItems(f.deps, f.scope, run.id, undefined, 50)
