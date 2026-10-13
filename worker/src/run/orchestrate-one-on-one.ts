@@ -1,8 +1,10 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
 import {
   attributionFromActorContext,
+  companyMessageHistoryWhere,
   judgeOneOnOneTurn,
   partitionByDisclosure,
+  resolveCompanyHistoryPolicy,
   type DecisionModelClient,
   type OneOnOneEarlierMessage,
   type OneOnOneJudgement,
@@ -87,8 +89,10 @@ const loadOneOnOneWindow = async (
   },
 ) => {
   const { channel, payload, trigger } = input
+  const history = await resolveCompanyHistoryPolicy(prisma, channel.organizationId)
   const rows = await prisma.message.findMany({
     where: {
+      AND: [companyMessageHistoryWhere(history)],
       threadId: payload.threadId,
       id: { not: trigger.id },
       role: { in: ['user', 'assistant'] },

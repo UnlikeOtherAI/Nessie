@@ -1,6 +1,6 @@
 # Commercial access verification
 
-The product policy is [Pricing](../Pricing.md). UOA owns all commercial facts;
+The product policy is [pricing](../pricing.md). UOA owns all commercial facts;
 the Nessie company meter contains only its byte counts, revision and measurement
 timestamps. No price, subscription, trial, payment or credit balance is copied.
 
@@ -38,6 +38,49 @@ zero or overwrite a successful measurement. A failed scan leaves the previous
 complete snapshot available with its actual measurement timestamp. The effective
 company total is that snapshot plus the current immediate blob counter.
 Missing initial measurement is unknown, not a fabricated zero database total.
+The stored measurement version identifies this method as `nessie-logical-content-v1`.
+The forward counter repair locks ledger writes with a bounded lock timeout while
+it replaces the trigger and recounts existing events in one transaction. The
+original committed migration is preserved; upgrade fixtures retain their real
+migration history. Each worker has only one measurement sweep in flight.
+
+## History reach inventory
+
+All listed checks preserve the existing selected-team and disclosure ACLs.
+The shared runtime company policy has three hosted outcomes: full, confirmed
+limited, and temporarily unavailable. The latter permits recent communication
+but returns `HISTORY_ACCESS_UNAVAILABLE` for an explicit older read.
+Bounded memory receipts expire at UOA's `valid_until`; there is no durable copy.
+The member API exposes only functional decisions and that expiry. Client timers
+also expire already cached paid rows if a refresh fails or never completes.
+
+| Reach | Current implementation | Remaining verification or work |
+| --- | --- | --- |
+| Thread feeds, direct messages and reply feeds | Shared predicate in message read model | API outage/restore and reply-root excerpt evaluations |
+| Text and vector search | Bound SQL predicate in message search | API search and cross-team restoration evaluations |
+| Agent message history and previews | Candidate SQL, rehydration and team-admin last-message query | Disclosure/forwarded-message and title-source audit |
+| Cached conversation suggestions | Source rows rechecked | Browser cache outage/restore evaluation |
+| Message-linked downloads | Dashboard attachment ACL and autonomous worker admission | Exact direct download and expired link evaluations |
+| Model conversation windows | Initial prompt, arrivals, orchestrator, one-on-one and PA history/search | Original reply-root excerpts and recalled learned memories audit |
+| Retained context and compactions | Saved message source receipts reauthorized before provider use | Derived memory and export coverage audit |
+| Thought logs, exports and other derived records | Not yet complete | Copied chunks, disclosure grants and export sinks remain under audit |
+
+This inventory is a work checkpoint, not a claim that every sink has been covered.
+Storage observation/automatic expansion reconciliation, administrator event
+delivery, provider release recovery and the customer storage mandate doorway
+remain to be wired against UOA's committed producer protocol.
+
+## Executed evidence
+
+On Maxis, the first focused Turbo run at `4ff95a631` ran six tests: three passed,
+three failed, and none skipped. The inventory test exposed nine missing schema
+classifications. The two PostgreSQL tests failed because the preceding SSH
+session's tunnel had ended. Those failures are retained as evidence; the
+classification fixture and tunnel lifetime have since been corrected. A green
+database rerun and rendered browser evidence are still pending at this checkpoint.
+Scoped runtime ESLint and the canonical upstream vendor digest check passed.
+The current vendored protocol is UOA commit `b3c0141e`, package 5.9.1, with
+normalized LF text under the existing canonical digest workflow.
 
 Run focused server checks through Turbo, with `DATABASE_URL` exported:
 

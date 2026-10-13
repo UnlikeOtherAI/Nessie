@@ -9,9 +9,11 @@ import { threadKeys } from './keys'
 import { useApiClient } from '../../providers/ApiClientProvider'
 import { fetchThreadMessage, flattenThreadMessagePages, threadMessagesInfiniteQueryOptions } from './queries'
 import { markThreadActivityReadInCache, type ThreadActivityResponse } from './activity-hooks'
+import { productHistoryVisible, useProductAccess } from '../billing/product-access'
 
 export const useThreadMessages = (threadId?: string) => {
   const apiClient = useApiClient()
+  const access = useProductAccess()
 
   const query = useInfiniteQuery({
     ...threadMessagesInfiniteQueryOptions(apiClient, threadId ?? ''),
@@ -19,7 +21,9 @@ export const useThreadMessages = (threadId?: string) => {
     placeholderData: undefined,
     enabled: Boolean(threadId),
   })
-  const messages = useMemo(() => flattenThreadMessagePages(query.data), [query.data])
+  const messages = useMemo(() => flattenThreadMessagePages(query.data)
+    .filter(message => productHistoryVisible(access.data, message.createdAt)),
+  [access.data, access.dataUpdatedAt, query.data])
   return {
     ...query,
     data: messages,
@@ -30,6 +34,7 @@ export const useThreadMessages = (threadId?: string) => {
 // Replies of one root message within a thread (#233 reply threads).
 export const useThreadReplies = (threadId?: string, rootMessageId?: string) => {
   const apiClient = useApiClient()
+  const access = useProductAccess()
 
   const query = useInfiniteQuery({
     ...threadMessagesInfiniteQueryOptions(
@@ -41,7 +46,9 @@ export const useThreadReplies = (threadId?: string, rootMessageId?: string) => {
     placeholderData: undefined,
     enabled: Boolean(threadId) && Boolean(rootMessageId),
   })
-  const messages = useMemo(() => flattenThreadMessagePages(query.data), [query.data])
+  const messages = useMemo(() => flattenThreadMessagePages(query.data)
+    .filter(message => productHistoryVisible(access.data, message.createdAt)),
+  [access.data, access.dataUpdatedAt, query.data])
   return {
     ...query,
     data: messages,
@@ -57,12 +64,17 @@ export type ThreadMessageDetail = {
 // deep-links.
 export const useThreadMessage = (threadId?: string, messageId?: string) => {
   const apiClient = useApiClient()
+  const access = useProductAccess()
 
   return useQuery<ThreadMessageDetail>({
     // Root identity changes must never borrow another reply thread's message.
     placeholderData: undefined,
     queryKey: threadKeys.message(threadId, messageId),
     queryFn: () => fetchThreadMessage(apiClient, threadId ?? '', messageId ?? ''),
+    select: value => {
+      if (!productHistoryVisible(access.data, value.message.createdAt)) throw new Error('HISTORY_NOT_AVAILABLE')
+      return value
+    },
     enabled: Boolean(threadId) && Boolean(messageId),
   })
 }

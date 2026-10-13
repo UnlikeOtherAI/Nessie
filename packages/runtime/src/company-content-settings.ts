@@ -3,6 +3,14 @@ import type { CompanyContentTable } from './company-content-inventory.js'
 /** Product settings and retained presentation/context records are customer content too. */
 export const SETTINGS_CONTENT_TABLES: readonly CompanyContentTable[] = [
   {
+    model: 'ToolRegistryEntry', table: 'tool_registry_entries',
+    path: [{ column: 'organization_id' }], binary: [],
+  },
+  {
+    model: 'McpCatalogEntry', table: 'mcp_catalog_entries',
+    path: [{ column: 'organization_id' }], binary: [],
+  },
+  {
     model: 'ProductIntegrationRun', table: 'product_integration_runs',
     path: [
       { column: 'organization_id' },

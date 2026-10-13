@@ -135,7 +135,9 @@ const isForeignKeyViolation = (error: unknown): boolean =>
 // Map FileService errors to HTTP. Returns true when it handled the error.
 export const sendFileServiceError = (reply: FastifyReply, error: unknown): boolean => {
   if (error instanceof QuotaExceededError) {
-    sendApiError(reply, 507, 'STORAGE_QUOTA_EXCEEDED', error.message)
+    const unavailable = error.quotaCode === 'STORAGE_ACCESS_UNAVAILABLE'
+      || error.quotaCode === 'STORAGE_MEASUREMENT_PENDING' || error.quotaCode === 'STORAGE_EXPANSION_PENDING'
+    sendApiError(reply, unavailable ? 503 : 507, error.quotaCode ?? 'STORAGE_QUOTA_EXCEEDED', error.message)
     return true
   }
   if (error instanceof FileTooLargeError) {

@@ -1,6 +1,7 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
 import { hashJsonValue } from '@deep/agent'
 import { partitionByDisclosure, resolveRoomSharedMessages, WITHHELD_MESSAGE_PLACEHOLDER,
+  companyMessageHistoryWhere, resolveThreadHistoryPolicy,
   type DisclosureViewer, type FileService, type ProviderImage, type ProviderMessage } from '@nessie/runtime'
 import { createConsumedSourceSink, type BasisScope, type ConsumedSourceSink } from './disclosure-basis.js'
 import { sourceReceiptFromSink } from './context-source-receipt.js'
@@ -300,7 +301,11 @@ const readConversationWindows = async (
   prisma: PrismaClient,
   input: ConversationScope & { exchangeRootMessageId?: string | undefined },
 ): Promise<ConversationTurnRow[]> => {
-  const room = roomConversationWhere(input)
+  const history = await resolveThreadHistoryPolicy(prisma, input.threadId)
+  const room = { ...roomConversationWhere(input), AND: [
+    ...(input.ticketWorkAgentId ? [ticketWorkConversationWhere(input.ticketWorkAgentId)] : []),
+    companyMessageHistoryWhere(history),
+  ] }
   const readWindow = async (where: Prisma.MessageWhereInput) => {
     const total = await prisma.message.count({ where })
     const newestFirst = await prisma.message.findMany({

@@ -3,6 +3,10 @@ import type { PrismaClient } from '@prisma/client'
 import { acquireAdmissionLock, type AdmissionPrismaClient } from './admission-lock.js'
 import type { BudgetScope, BudgetScopeType } from './budget.js'
 import { currentStorageUsageBytes } from './ledger.js'
+import {
+  checkCompanyStorageReceipt, CompanyStorageReceiptChanged, prepareCompanyStorageAdmission,
+} from './company-storage-admission.js'
+import { randomUUID } from 'node:crypto'
 
 // A per-scope hard cap on bytes AT REST (Budget.storageLimitBytes). Resolved
 // most-specific-first like the spend budget, but independent of BudgetMode: any
@@ -26,7 +30,7 @@ import { currentStorageUsageBytes } from './ledger.js'
 
 export type StorageQuotaDecision =
   | { allowed: true; usedBytes: bigint; limitBytes: bigint | null }
-  | { allowed: false; usedBytes: bigint; limitBytes: bigint; reason: string }
+  | { allowed: false; usedBytes: bigint; limitBytes: bigint; reason: string; code?: string }
 
 export type StorageQuotaDenial = Extract<StorageQuotaDecision, { allowed: false }>
 
@@ -118,12 +122,28 @@ export const withStorageAdmission = async <T>(
   scope: BudgetScope,
   addBytes: number | bigint,
   store: (tx: AdmissionPrismaClient) => Promise<T>,
-): Promise<StorageAdmission<T>> =>
-  prisma.$transaction(async (tx) => {
-    await acquireAdmissionLock(tx, `storage:organization:${scope.organizationId}`)
-    const decision = await checkStorageQuota(tx, scope, addBytes)
-    if (!decision.allowed) {
-      return { admitted: false, decision }
+): Promise<StorageAdmission<T>> => {
+  const add = typeof addBytes === 'bigint' ? addBytes : BigInt(Math.max(0, Math.trunc(addBytes)))
+  const operationId = randomUUID()
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    // Refuse a known product quota before requesting any commercial expansion.
+    // The locked check below still decides admission if another upload races this read.
+    const preflight = await checkStorageQuota(prisma, scope, add)
+    if (!preflight.allowed) return { admitted: false, decision: preflight }
+    const prepared = await prepareCompanyStorageAdmission(prisma, scope.organizationId, add, operationId)
+    if ('denied' in prepared) return { admitted: false, decision: prepared.denied }
+    try {
+      return await prisma.$transaction(async (tx) => {
+        await acquireAdmissionLock(tx, `storage:organization:${scope.organizationId}`)
+        await checkCompanyStorageReceipt(tx, prepared.receipt, scope.organizationId, add)
+        const decision = await checkStorageQuota(tx, scope, add)
+        if (!decision.allowed) return { admitted: false, decision }
+        return { admitted: true, value: await store(tx) }
+      })
+    } catch (error) {
+      if (!(error instanceof CompanyStorageReceiptChanged)) throw error
     }
-    return { admitted: true, value: await store(tx) }
-  })
+  }
+  return { admitted: false, decision: { allowed: false, usedBytes: 0n, limitBytes: 0n,
+    code: 'STORAGE_ACCESS_UNAVAILABLE', reason: 'Storage changed while uploading. Please try again.' } }
+}

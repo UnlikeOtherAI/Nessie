@@ -1,5 +1,6 @@
 import type { PrismaClient } from '@prisma/client'
 import { canUserReadDisclosureBasis, canUserReadRunDerivedRecord, liveEntitlementsMatchReader,
+  companyMessageHistoryWhere, resolveCompanyHistoryPolicy,
   type LiveEntitlements } from '@nessie/runtime'
 import { isAdminRole, type UoaSessionIdentity } from '@nessie/schemas'
 import {
@@ -81,9 +82,11 @@ export const canAccessMessageAttachment = async (
 ): Promise<boolean> => {
   if (input.liveEntitlements && !liveEntitlementsMatchReader(input.liveEntitlements,
     input.organizationId, input.userId, input.teamId)) return false
+  const history = await resolveCompanyHistoryPolicy(prisma, input.organizationId)
   const message = await prisma.message.findFirst({
     where: {
       id: input.messageId,
+      ...companyMessageHistoryWhere(history),
       thread: {
         channel: {
           organizationId: input.organizationId,

@@ -12,6 +12,7 @@ import { useNavigationLayout } from '../../../../navigation/mobile-shell'
 import { useTabParam } from '../../../../navigation/useTabParam'
 import { ColumnBrowserColumn } from '../../../shared/column-browser/ColumnBrowserColumn'
 import { ScreenHeader } from '../../../shared/ScreenHeader'
+import { ProductStorageNotice } from '../../billing/ProductStorageNotice'
 import { ColumnBrowserViewport } from '../../../shared/column-browser/ColumnBrowserViewport'
 import { useKnowledge } from '../KnowledgeProvider'
 import { useOpenDocument } from '../useOpenDocument'
@@ -512,6 +513,7 @@ export const DocumentsFinder = ({
 
   return (
     <div className="relative flex h-full min-h-0 flex-col bg-[color:var(--main)] text-[color:var(--tx)]">
+      <ProductStorageNotice />
       {treeView ? null : toolbar}
       <div className="flex min-h-0 flex-1">
         {scopeReadFailed ? (

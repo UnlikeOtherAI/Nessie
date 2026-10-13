@@ -1,4 +1,5 @@
 import { Prisma } from '@prisma/client'
+import { companyHistorySql, resolveCompanyHistoryPolicy } from '@nessie/runtime'
 
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from '../tool-types.js'
 import { buildViewerThreadWhere, canReadCommunicationAgent } from '@nessie/team-admin'
@@ -98,6 +99,7 @@ export const runMessageHistoryTool = async (
     channelId = thread.channelId
   }
   const take = resolveLimit(input.limit)
+  const history = await resolveCompanyHistoryPolicy(context.prisma, context.channel.organizationId)
   const cursor = input.before?.trim() ? parseHistoryCursor(input.before) : null
   const inputSummary = [
     `channelId=${channelId}`,
@@ -141,6 +143,7 @@ export const runMessageHistoryTool = async (
     LEFT JOIN "users" u ON u."id" = m."user_id"
     LEFT JOIN "agents" a ON a."id" = m."agent_id"
     WHERE m."deleted_at" IS NULL
+      AND ${companyHistorySql(history, 'm.created_at')}
       AND t."channel_id" = ${channelId}::uuid
       ${threadId ? Prisma.sql`AND t."id" = ${threadId}::uuid` : Prisma.empty}
       AND ${UNRESTRICTED_MESSAGES_ONLY}

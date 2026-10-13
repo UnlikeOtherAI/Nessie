@@ -540,11 +540,13 @@ const searchEmbeddingSweepInterval = setInterval(() => {
 }, 60_000)
 
 // Only claims due companies; the durable lease and token fence recovery across replicas.
+let companyStorageMeasurementInFlight = false
 const companyStorageMeasurementInterval = setInterval(() => {
-  if (abortSignal.aborted) return
-  void measureDueCompanyStorage(prisma).catch((error: unknown) => {
-    console.error('[worker.company-storage-measurement] failed', error)
-  })
+  if (abortSignal.aborted || companyStorageMeasurementInFlight) return
+  companyStorageMeasurementInFlight = true
+  void measureDueCompanyStorage(prisma)
+    .catch((error: unknown) => { console.error('[worker.company-storage-measurement] failed', error) })
+    .finally(() => { companyStorageMeasurementInFlight = false })
 }, 60_000)
 
 // Executor conversation leases past their idle or absolute window. Carry and

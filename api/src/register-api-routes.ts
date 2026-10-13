@@ -35,6 +35,7 @@ import { registerApprovalRoutes } from './routes/approvals.js'
 import { registerAuditLogRoutes } from './routes/audit-log.js'
 import { registerAuthRoutes } from './routes/auth.js'
 import { registerBillingRoutes } from './routes/billing.js'
+import { registerProductAccessRoutes } from './routes/product-access.js'
 import { registerBoardRoutes } from './routes/boards.js'
 import { registerBoardWatcherRoutes } from './routes/board-watchers.js'
 import { registerTaskFieldRoutes } from './routes/task-fields.js'
@@ -363,6 +364,7 @@ export const registerApiRoutes = (
   registerTaskChecklistRoutes(app, deps)
   registerTicketWorkRoutes(app, deps)
   registerBillingRoutes(app, deps)
+  registerProductAccessRoutes(app, deps)
   registerLedgerRoutes(app, deps)
   registerVoiceRoutes(app, deps)
 }

@@ -1,5 +1,6 @@
 import type { PrismaClient } from '@prisma/client'
 import type { ProviderMessage } from '@nessie/runtime'
+import { companyMessageHistoryWhere, resolveThreadHistoryPolicy } from '@nessie/runtime'
 import { readPostedByRunId } from '@nessie/schemas'
 
 import { redactMessageContent } from '../message-redaction.js'
@@ -65,8 +66,11 @@ export const readArrivedRows = async (
   reader: ConversationReader,
   watermark: ConversationWatermark | null,
 ): Promise<{ rows: ConversationTurnRow[]; watermark: ConversationWatermark | null }> => {
+  const history = await resolveThreadHistoryPolicy(prisma, reader.threadId)
   const rows = await prisma.message.findMany({
-    where: { ...roomConversationWhere(reader), ...arrivedAfter(watermark) },
+    where: { ...roomConversationWhere(reader), AND: [
+      ...(roomConversationWhere(reader).AND ?? []), companyMessageHistoryWhere(history), arrivedAfter(watermark),
+    ] },
     orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
     select: CONVERSATION_TURN_SELECT,
   })

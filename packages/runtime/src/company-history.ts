@@ -1,0 +1,69 @@
+import { Prisma, type PrismaClient } from '@prisma/client'
+import { commercialClientFor, createCommercialClient, type CommercialClientDeps } from './uoa-commercial-client.js'
+import { isUoaDeploymentConfigured } from './uoa-live-entitlements.js'
+
+export type CompanyHistoryPolicy =
+  | { kind: 'local' | 'full'; since: null }
+  | { kind: 'limited'; since: Date }
+  | { kind: 'unavailable'; since: Date }
+
+/** One product history decision; every consumer still applies its own team and disclosure ACL. */
+export const resolveCompanyHistoryPolicy = async (
+  prisma: Pick<PrismaClient, 'organization'>, organizationId: string,
+  deps: CommercialClientDeps = {},
+): Promise<CompanyHistoryPolicy> => {
+  const now = deps.now?.() ?? Date.now()
+  const recent = new Date(now - 14 * 24 * 60 * 60_000)
+  const organization = await prisma.organization.findUnique({
+    where: { id: organizationId }, select: { externalOrgId: true },
+  })
+  if (!organization) return { kind: 'unavailable', since: recent }
+  if (!organization.externalOrgId && !isUoaDeploymentConfigured(deps.env)) return { kind: 'local', since: null }
+  if (!organization.externalOrgId) return { kind: 'unavailable', since: recent }
+  try {
+    const client = Object.keys(deps).length ? createCommercialClient(deps) : commercialClientFor(prisma)
+    const entitlement = await client.entitlement(organization.externalOrgId)
+    return entitlement.full_access ? { kind: 'full', since: null } : { kind: 'limited', since: recent }
+  } catch {
+    // No unknown response is interpreted as paid access. Recent text remains available;
+    // the distinct unavailable state is not a free assignment or a deletion policy.
+    return { kind: 'unavailable', since: recent }
+  }
+}
+
+export const companyMessageHistoryWhere = (policy: CompanyHistoryPolicy): Prisma.MessageWhereInput =>
+  policy.since ? { createdAt: { gte: policy.since } } : {}
+
+export const companyHistorySql = (policy: CompanyHistoryPolicy, qualifiedColumn: string): Prisma.Sql => {
+  if (!/^[a-z][a-z0-9_]*\."?[a-z][a-z0-9_]*"?$/.test(qualifiedColumn)) {
+    throw new Error('INVALID_HISTORY_COLUMN')
+  }
+  return policy.since ? Prisma.sql`${Prisma.raw(qualifiedColumn)} >= ${policy.since}` : Prisma.sql`TRUE`
+}
+
+export const companyCanReadHistory = (policy: CompanyHistoryPolicy, createdAt: Date): boolean =>
+  policy.since === null || createdAt >= policy.since
+
+export class CompanyHistoryReadError extends Error {
+  readonly statusCode: number
+  readonly code: string
+  constructor(policy: CompanyHistoryPolicy) {
+    super(policy.kind === 'unavailable' ? 'Older history access could not be checked. Please try again.'
+      : 'Older history is available when your organisation subscribes.')
+    this.statusCode = policy.kind === 'unavailable' ? 503 : 404
+    this.code = policy.kind === 'unavailable' ? 'HISTORY_ACCESS_UNAVAILABLE' : 'HISTORY_NOT_AVAILABLE'
+  }
+}
+
+export const assertCompanyHistoryReadable = (policy: CompanyHistoryPolicy, createdAt: Date): void => {
+  if (!companyCanReadHistory(policy, createdAt)) throw new CompanyHistoryReadError(policy)
+}
+
+export const resolveThreadHistoryPolicy = async (
+  prisma: PrismaClient, threadId: string,
+): Promise<CompanyHistoryPolicy> => {
+  const thread = await prisma.thread.findUnique({ where: { id: threadId },
+    select: { channel: { select: { organizationId: true } } } })
+  return thread ? resolveCompanyHistoryPolicy(prisma, thread.channel.organizationId)
+    : { kind: 'unavailable', since: new Date() }
+}

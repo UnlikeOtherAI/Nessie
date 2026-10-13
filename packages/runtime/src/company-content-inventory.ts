@@ -23,6 +23,8 @@ export const COMPANY_CONTENT_TABLES: readonly CompanyContentTable[] = [
  * inference indexes/catalogues and platform-global records are not customer content.
  * Their attachment bytes still count at the FileService chokepoint. */
 export const COMPANY_NON_CONTENT_MODELS = [
+  'ExecutionLease', 'ExecutionRunner', 'ExecutionUsageLedger',
+  'McpCatalogOrganizationLock', 'McpRegistrySyncRun', 'McpServerHealth', 'ResourceLock',
   'PlatformSkill', 'PlatformSkillPage',
   'PlatformSkillVersion', 'PlatformSkillRelease',
   'PlatformSkillAudit', 'User',

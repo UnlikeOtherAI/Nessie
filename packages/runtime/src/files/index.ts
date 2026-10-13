@@ -4,6 +4,7 @@ import type { Readable } from 'node:stream'
 import type { Attachment, PrismaClient } from '@prisma/client'
 
 import type { BudgetScope } from '../budget.js'
+import { prepareCompanyStorageAdmission } from '../company-storage-admission.js'
 import {
   currentStorageUsageBytes,
   type LedgerAttribution,
@@ -64,6 +65,7 @@ export class QuotaExceededError extends Error {
     message: string,
     readonly usedBytes: bigint,
     readonly limitBytes: bigint | null,
+    readonly quotaCode?: string,
   ) {
     super(message)
     this.name = 'QuotaExceededError'
@@ -282,6 +284,9 @@ export const createFileService = (deps: {
     if (!pre.allowed) {
       throw new QuotaExceededError(pre.reason, pre.usedBytes, pre.limitBytes)
     }
+    const company = await prepareCompanyStorageAdmission(prisma, input.organizationId, 0n)
+    if ('denied' in company) throw new QuotaExceededError(company.denied.reason,
+      company.denied.usedBytes, company.denied.limitBytes, company.denied.code)
 
     // Privacy: strip EXIF/GPS metadata from JPEG/PNG/WebP uploads (applying
     // EXIF orientation first) unless the org opted out. Accounting below
@@ -425,6 +430,7 @@ export const createFileService = (deps: {
         admission.decision.reason,
         admission.decision.usedBytes,
         admission.decision.limitBytes,
+        admission.decision.code,
       )
     }
 

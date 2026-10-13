@@ -1,6 +1,7 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
 import {
   canUserReadRunBasis, resolveDisclosureViewer, viewerSatisfiesBasis, type BasisScopeRow,
+  companyHistorySql, resolveCompanyHistoryPolicy,
 } from '@nessie/runtime'
 import {
   CONVERSATION_PREVIEW_MAX_CHARS, CONVERSATION_PROGRESS_LINE_MAX_CHARS,
@@ -164,6 +165,7 @@ const loadLastMessagePreviews = async (
 ): Promise<Map<string, { content: string; notice?: AgentMessageNotice }>> => {
   const previews = new Map<string, { content: string; notice?: AgentMessageNotice }>()
   if (input.threadIds.length === 0) return previews
+  const history = await resolveCompanyHistoryPolicy(prisma, input.organizationId)
 
   const rows = await prisma.$queryRaw<PreviewRow[]>(Prisma.sql`
     SELECT DISTINCT ON (m.thread_id)
@@ -174,6 +176,7 @@ const loadLastMessagePreviews = async (
       m.role AS role
     FROM "messages" m
     WHERE m.thread_id IN (${uuidList(input.threadIds)})
+      AND ${companyHistorySql(history, 'm.created_at')}
       AND m.deleted_at IS NULL
       AND m.role::text <> 'system'
     ORDER BY m.thread_id, m.created_at DESC, m.id DESC

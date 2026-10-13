@@ -1,5 +1,6 @@
 import type { Attachment, Prisma } from '@prisma/client'
 import { canAccessAttachment } from '@nessie/dashboard'
+import { companyMessageHistoryWhere, resolveCompanyHistoryPolicy } from '@nessie/runtime'
 
 import { emailConversationScope, recordOrganizationWideRead } from '../execute/disclosure-basis.js'
 import { markUnknownPrivateConversationChannels } from '../execute/private-conversation-lineage.js'
@@ -35,8 +36,9 @@ const recordMessageRead = async (
   context: AttachmentReadContext,
   messageWhere: Prisma.MessageWhereInput,
 ): Promise<boolean> => {
+  const history = await resolveCompanyHistoryPolicy(context.prisma, context.channel.organizationId)
   const message = await context.prisma.message.findFirst({
-    where: messageWhere,
+    where: { AND: [messageWhere, companyMessageHistoryWhere(history)] },
     select: {
       basisScopes: { select: { scopeId: true, scopeType: true } },
       thread: { select: { channel: { select: { id: true, visibility: true } } } },
