@@ -41,7 +41,7 @@ export const recoverEmailProcessing = async (prisma: PrismaClient, embeddingMode
       if (!renewed && !modelChanged && !providerRecovery) return
       await tx.emailMessageProcessing.update({ where: { messageId: source.id }, data: {
         ...(modelChanged || (renewed || providerRecovery) && state.indexState === 'failed'
-          ? { indexState: 'pending', indexAttempts: 0 } : {}),
+          ? { indexState: 'pending', indexAttempts: 0, ...(modelChanged ? { indexCursor: 0 } : {}) } : {}),
         ...((renewed || providerRecovery) && state.admissionState === 'failed' ? { admissionState: 'pending', admissionAttempts: 0 } : {}),
         authorizationHash: hash, authorizationOrigin: source.mailbox.inferenceOrigin ?? Prisma.DbNull, nextAttemptAt: new Date(), leaseUntil: null, leaseToken: null,
       } })

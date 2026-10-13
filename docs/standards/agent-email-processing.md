@@ -19,13 +19,19 @@ transaction. Inbound delivery never wakes the main agent directly. The worker's
 15-second bounded loop claims disjoint work with row locks and two-minute leases.
 Indexing and Jev each have five durable attempts with capped exponential retry.
 A dead worker's lease expires without manually deleting the item. Exhausted
-attempts persist an honest failure. Mail remains readable through provider errors.
+attempts persist a failure and wait six hours before another bounded retry cycle;
+renewed consent permits an earlier retry. A recovered provider therefore resumes
+without a manual item edit. Mail remains readable through provider errors.
 
 Embeddings use the existing configured `ModelClient`, its `embeddingModel`, and
 `EMBEDDING_DIMENSIONS`. Extraction strips only a trailing quoted history proven
 to repeat this conversation's earlier text and the exact structural signature
 separator. Unique quoted excerpts, inline replies and ambiguous/only bodies stay.
-Rows pin extraction version and canonical source hash. Detected secrets are
+Rows pin extraction version and canonical source hash. The shared knowledge
+tokenizer splits the complete usable text; each lease embeds at most eight chunks
+and persists its cursor, so large messages never become one oversized request.
+Both the UI and the `email_search` agent tool reuse the runtime hybrid query and
+its live viewer gate; each tool match stamps its conversation disclosure scope. Detected secrets are
 redacted before embeddings. Every provider admission and result write checks the
 live message folder/generation, and result writes lock the same source row used
 by folder actions. Already submitted provider requests cannot be unspent.
