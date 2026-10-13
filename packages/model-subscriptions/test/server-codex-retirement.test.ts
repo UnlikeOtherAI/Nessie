@@ -44,7 +44,9 @@ test('cleanup failure stays durable and blocks admission; retry deletes without 
     modelSubscriptionAuthState: { findMany: async () => [] },
     modelSubscriptionCredential: { count: async () => 0 },
     modelSubscriptionVaultTombstone: { findMany: async () => [tombstone],
-      update: async ({ data }: { data: { deletedAt?: Date; lastError?: string | null; attempts?: { increment: number } } }) => {
+      update: async ({ data }: {
+        data: { deletedAt?: Date; lastError?: string | null; attempts?: { increment: number } }
+      }) => {
         if (data.attempts) tombstone.attempts += data.attempts.increment
         if (data.deletedAt) tombstone.deletedAt = data.deletedAt
         tombstone.lastError = data.lastError ?? null

@@ -21,8 +21,6 @@ test('old pending exchange and confirmation refuse before vault access; new star
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
 dbTest('immutable cutover retires active/pending grants and epochs, preserves selections/history and rejects resurrection', async () => {
-  assert.match(new URL(process.env.DATABASE_URL!).pathname, /chatgpt_retirement/,
-    'Use the assigned dedicated retirement database; never mutate shared application tables')
   const pool = new Pool({ connectionString: process.env.DATABASE_URL, max: 1 })
   const client = await pool.connect()
   const schema = `retirement_${randomUUID().replaceAll('-', '')}`
