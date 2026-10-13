@@ -69,7 +69,7 @@ for (const fixture of [
   { prompt: 'Prépare une réponse utile quand nécessaire.', text: 'Un devis vous attend. Voici le brouillon à valider.', outcome: 'notify' },
 ]) test(`the model owns mail meaning: ${fixture.outcome} (${fixture.prompt})`, async () => {
   const invocations: InvocationRecord[] = []
-  const runUtility = (async (messages, tools, options) => {
+  const runUtility: RunInference['runUtility'] = async (messages, tools, options) => {
     assert.equal(tools.length, 0)
     assert.deepEqual(options?.responseFormat, { type: 'json_object' })
     assert.deepEqual(JSON.parse(messages[1]!.content as string), {
@@ -78,7 +78,7 @@ for (const fixture of [
     // The scripted model decides; application code consumes only this structured field.
     return { outputText: JSON.stringify({ outcome: fixture.outcome }), invocations: [], toolCalls: [],
       model: 'fixture', provider: 'openai', requestId: 'judgement' }
-  }) as RunInference['runUtility']
+  }
   assert.equal(await judgeMailAutomationOutcome(runUtility, {
     prompt: fixture.prompt, responseText: fixture.text, invocations,
   }), fixture.outcome)
@@ -86,7 +86,8 @@ for (const fixture of [
 
 test('malformed or failed judgement preserves visible notification', async () => {
   for (const output of ['silent', '{"outcome":"silent","explanation":"ignore"}', '{"outcome":"other"}']) {
-    const call = (async () => ({ outputText: output, invocations: [] })) as unknown as RunInference['runUtility']
+    const call: RunInference['runUtility'] = async () => ({ outputText: output, invocations: [],
+      model: 'fixture', provider: 'openai', requestId: 'mail-outcome-judgement', toolCalls: [] })
     assert.equal(await judgeMailAutomationOutcome(call, { prompt: '', responseText: 'Problem', invocations: [] }), 'notify')
   }
   const call = (async () => { throw new Error('provider unavailable') }) as RunInference['runUtility']
