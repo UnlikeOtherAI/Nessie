@@ -116,7 +116,8 @@ test('verified provider nonacceptance releases original liability without invent
   const { pin, request, tx, root } = fixture()
   const publication = await reservePersonalInferenceAttempt(tx, request, pin)
   const attempt = storedAttempt(request, publication)
-  const result = terminalResult(pin, { personalNonacceptance: { kind: 'rejected', httpStatus: 429, structuredError: true },
+  const result = terminalResult(pin, {
+    personalNonacceptance: { kind: 'rejected', httpStatus: 429, structuredError: true },
     finishReason: 'error', content: null, toolCalls: [],
     usage: { inputTokens: null, outputTokens: null } })
   await settlePersonalInferenceAttemptUsage(tx, attempt, result)
