@@ -119,10 +119,12 @@ databaseTest('Clients unread badges count new actionable inbound conversations o
 databaseTest('the ownership migration preserves references and enforces both room variants', async () => {
   const prisma = new PrismaClient()
   try {
-    const sql = await readFile(new URL('../prisma/migrations/20261013230000_clients_project_free_rooms/migration.sql', import.meta.url), 'utf8')
+    const sql = (await Promise.all(['20261013230000_clients_project_free_rooms',
+      '20261013231000_clients_project_ownership_fence'].map((name) => readFile(
+      new URL(`../prisma/migrations/${name}/migration.sql`, import.meta.url), 'utf8')))).join('\n')
     await prisma.$transaction(async (tx) => {
       await tx.$executeRawUnsafe('CREATE TEMP TABLE clients_room_upgrade (id text PRIMARY KEY, project_id text NOT NULL, system_channel_type text) ON COMMIT DROP')
-      await tx.$executeRawUnsafe("INSERT INTO clients_room_upgrade VALUES ('client','real-project','client_channel'), ('ordinary','real-project',NULL), ('hosted','real-project','agent_mailbox')")
+      await tx.$executeRawUnsafe("INSERT INTO clients_room_upgrade VALUES ('client','real-project','client_channel'), ('ordinary','real-project',NULL), ('hosted','real-project','agent_email')")
       await tx.$executeRawUnsafe('CREATE TEMP TABLE clients_work_upgrade (room_id text REFERENCES clients_room_upgrade(id), thread_id text, run_id text, approval_id text) ON COMMIT DROP')
       await tx.$executeRawUnsafe("INSERT INTO clients_work_upgrade VALUES ('client','same-thread','same-run','same-approval')")
       for (const statement of sql.replaceAll(/\bchannels\b/g, 'clients_room_upgrade').split(';').filter((part) => part.trim())) {
