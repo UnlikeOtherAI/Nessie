@@ -27,6 +27,11 @@ Compose's existing `.env` `env_file`:
   lifecycle challenges. Existing delegated Mail.Read/ReadWrite consent is
   required; watch setup requests no broader scope.
 
+Gmail push decodes decimal string history IDs and the safe JSON integers seen in
+real deliveries, normalizing both to strings. Large string IDs retain their
+precision; fractional, unsafe numeric and malformed IDs are rejected. A push
+history ID remains a wake hint and never replaces the saved sync checkpoint.
+
 Watches initialize even before the first sync timestamp and renew automatically
 (Gmail daily, Graph before expiry). Graph clientState is checked against its
 retained subscription nonce. Lifecycle notifications request recovery; a lost
