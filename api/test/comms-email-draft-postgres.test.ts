@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { randomUUID } from 'node:crypto'
 import type { ModelClient, ModelMessage } from '@nessie/runtime'
 import { prepareCommsEmailDraft } from '../src/services/comms/email-draft.js'
 import { CommsReplyFailure } from '../src/services/comms/reply.js'
@@ -79,5 +80,30 @@ databaseTest('AI Email rejects invalid model output without sending', async () =
   await withDraft(async ({ generate }) => {
     await assert.rejects(generate(async () => ({ body: '   ' })),
       (error) => error instanceof CommsReplyFailure && error.code === 'DRAFT_UNAVAILABLE')
+  })
+})
+
+databaseTest('AI Email refuses a sibling selected team before inference', async () => {
+  await withDraft(async ({ fixture: { prisma, organizationId, memberId, conversationId, streamId } }) => {
+    let called = false
+    const latest = await prisma.commsMessage.findFirstOrThrow({ where: { conversationId, kind: 'inbound' } })
+    const context = await prisma.commsConversation.findUniqueOrThrow({ where: { id: conversationId } })
+    await assert.rejects(prepareCommsEmailDraft({ prisma,
+      modelClient: { chatJson: async () => { called = true; return { body: 'Forbidden' } } } as unknown as ModelClient,
+    }, actor(organizationId, memberId, randomUUID()), conversationId, {
+      streamId, inReplyToMessageId: latest.id, expectedRevision: context.revision,
+      expectedSendFenceRevision: context.sendFenceRevision, body: '',
+    }), (error) => error instanceof CommsReplyFailure && error.status === 404)
+    assert.equal(called, false)
+  })
+})
+
+databaseTest('AI Email requires the current assignee before inference', async () => {
+  await withDraft(async ({ generate, fixture: { prisma, conversationId, outsiderId } }) => {
+    await prisma.commsConversation.update({ where: { id: conversationId }, data: { assignedUserId: outsiderId } })
+    let called = false
+    await assert.rejects(generate(async () => { called = true; return { body: 'Forbidden' } }),
+      (error) => error instanceof CommsReplyFailure && error.status === 404)
+    assert.equal(called, false)
   })
 })
