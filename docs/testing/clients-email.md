@@ -3,15 +3,21 @@
 The owning surface is **Clients → Channels → email channel → Agents**.
 The Channels row and the connected mailbox's Clients enrollment doorway both
 reach the same channel details. Configure a same-team shared agent, choose
-**Replies automatically**, keep a live manager monitor and activate replies.
+**Drafts replies**, keep a live manager monitor and activate the channel.
 Ordinary personal mail and `mailbox_send` keep their existing consent flow.
+
+The focused task on `@nessie/runtime` verifies the standing issuer's Ledger
+attribution and transactional financial origin. Worker regressions cover draft
+wakes, a preserved terminal failure on a normal new wake, zero SMTP for an
+unapproved draft, an exact consumed human approval, and auto-to-draft revocation
+at final dispatch. Approvals and messages in these checks are synthetic.
 
 Run the focused database and protocol gate through Turbo, with a migrated
 exclusive database and the hosted test encryption ring exported:
 
 ```sh
 pnpm exec turbo run test:clients-email --filter=@nessie/worker \
-  --filter=@nessie/api --filter=@nessie/team-admin --filter=@nessie/agent-mail --concurrency=2
+  --filter=@nessie/api --filter=@nessie/runtime --filter=@nessie/team-admin --filter=@nessie/agent-mail --concurrency=2
 ```
 
 `worker/test/db/clients-email.test.ts` exercises trusted fresh arrival through

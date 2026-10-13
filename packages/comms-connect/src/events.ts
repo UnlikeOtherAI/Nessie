@@ -63,4 +63,6 @@ export type NormalizedEvent = {
   visibility: string
   sourceUrl?: string
   rawPayloadRef?: string
+  /** Transient provider Spam/Junk placement, used only for unattended arrival wakes. */
+  automationExcluded?: boolean
 }

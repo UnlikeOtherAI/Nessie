@@ -147,6 +147,7 @@ export const normalizeGmailMessage = (
     mentions: [],
     reactions: [],
     visibility: GMAIL_VISIBILITY,
+    automationExcluded: message.labelIds?.some((label) => label === 'SPAM' || label === 'TRASH') ?? false,
   }
 }
 

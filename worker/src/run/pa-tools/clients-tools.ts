@@ -35,6 +35,7 @@ import {
   type AgentConversation,
 } from './clients-conversations.js'
 import { clientsReplySendKey, decodeClientsReplyToken } from './clients-reply-token.js'
+import { hasDispatchedClientsDraftApproval } from './clients-draft-approval.js'
 
 /*
  * The four Clients tools (docs/plans/2026-09-28-comms/meta-channel-agents.md
@@ -222,6 +223,7 @@ export const runClientsReplyTool = async (
       inReplyToMessageId: token.m,
       author: { kind: 'agent' as const, agentId: context.agentId },
       authorize: () => roleStillAuthorized(context, target.channel),
+      authorizeDraftSend: () => hasDispatchedClientsDraftApproval(context, input),
       // Every agent-written send is bounded, whatever the role: counted in the claim.
       limits: {
         perHour: CLIENTS_AGENT_REPLY_CAPS.perConversationPerHour,
