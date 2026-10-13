@@ -58,7 +58,9 @@ Focused verification uses `DATABASE_URL=… pnpm exec turbo run test:clients-own
 --concurrency=1`. The database gate
 covers current team and revoked access, stale membership/favorites, per-viewer
 inbound news, foreign thread refusal and an isolated upgrade preserving room,
-thread, run and approval references. The local headless `test:e2e:clients-menu`
+thread, run and approval references. The admin portion also holds the shared
+query-key identity, translated account/activity Back destinations in all seven
+locales, and lazy route coverage across the declared router modules. The local headless `test:e2e:clients-menu`
 journey covers the small independent folds and visible news at desktop/phone
 widths. `test:e2e:clients-activity` verifies the retained feed has no join, favorite
 or chat-composer affordance, and that changing selected team isolates the two
