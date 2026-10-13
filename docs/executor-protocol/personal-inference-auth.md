@@ -601,3 +601,10 @@ host and clears its live presence, so the account/model doorway cannot retain a
 ready-looking retired source. Historical receipt authorization still resolves that
 retained host without requiring live status or unrevoked membership; its original
 key, attempt, source and admission pins remain mandatory.
+
+Linux native supervisor probes use a retained directory descriptor to bind and
+connect to the private filesystem socket. This bounds the kernel socket address
+independently of the canonical OS home length; the inode still lives in the
+verified `managed-runtimes` directory. The native peer UID/PID, nonce, birth,
+loaded release and independent inventory checks remain required. Descriptor
+lookup is socket addressing only, never substituted for loaded-code evidence.

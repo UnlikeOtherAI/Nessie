@@ -13,6 +13,8 @@ mod managed_machine_barrier;
 mod managed_transition;
 #[cfg(target_os = "linux")]
 mod managed_installed;
+#[cfg(target_os = "linux")]
+mod managed_socket;
 mod personal_state;
 mod personal_state_context;
 mod job_run;
