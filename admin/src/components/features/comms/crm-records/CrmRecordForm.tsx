@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from 'react'
+import { useEffect, useState, type FormEvent, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   clientFieldValueEditable,
@@ -24,6 +24,7 @@ import { fieldRequired, recordFormLayout, WIDE_TYPES } from './record-form-layou
 export const CrmRecordForm = ({
   schema,
   record,
+  beforeActions,
   onCancel,
   onCreated,
   onPendingChange,
@@ -34,6 +35,8 @@ export const CrmRecordForm = ({
 }: {
   schema: CrmObject
   record?: CrmRecord
+  /** What the host asks after the record's own fields and before the buttons: which list a new contact joins. */
+  beforeActions?: ReactNode
   initialValues?: Record<string, unknown>
   draftContext?: string
   onCancel?: () => void
@@ -164,6 +167,7 @@ export const CrmRecordForm = ({
           ))}
         </details>
       ) : null}
+      {beforeActions}
       <div className="flex justify-end gap-2">
         {onCancel ? (
           <button className="admin-button admin-button-secondary" disabled={action.pending} onClick={onCancel} type="button">

@@ -54,6 +54,9 @@ export type ClientsMenuMailbox = Pick<ConnectedMailAccountRecord, 'address' | 'i
   problem?: string
 }
 
+/** One of the reader's own lists: a named set of contacts for one purpose. */
+export type ClientsMenuList = { count: number; id: string; name: string }
+
 /** One team's lifecycle stages, in its CRM's order, with the customers in each. */
 export type ClientsMenuLifecycle = {
   stages: ReadonlyArray<{ count: number; key: string; label: string }>
@@ -94,8 +97,13 @@ export type ClientsMenuInput = {
   inboxStages?: ClientsMenuInboxStages | null
   /** Mailboxes connected as the reader; absent until the read lands. */
   mailboxes?: readonly ClientsMenuMailbox[] | undefined
+  /** The reader's own lists, in the order they keep them; absent until the read lands. */
+  lists?: readonly ClientsMenuList[] | undefined
   onConnectMailbox: () => void
   onCreateContact: () => void
+  onCreateList: () => void
+  onDeleteList: (id: string) => void
+  onRenameList: (id: string) => void
   pathname: string
   search: string
   t: { comms: TFunction<'comms'> }
@@ -117,9 +125,13 @@ export const buildClientsMenuModel = ({
   counts,
   inboxStages,
   lifecycle,
+  lists,
   mailboxes,
   onConnectMailbox,
   onCreateContact,
+  onCreateList,
+  onDeleteList,
+  onRenameList,
   pathname,
   search,
   t,
@@ -273,6 +285,35 @@ export const buildClientsMenuModel = ({
       { label: t.comms('menu.contactCount', { count: everyone }), value: everyone },
     ),
     contacts('contacts:records', t.comms('navigation.crmRecords'), 'contacts', { view: 'records' }),
+    // The reader's lists, each a door onto its members. Renaming and deleting
+    // are the row's own "⋯", so a list with nothing in it is still one row.
+    ...(lists && lists.length > 0
+      ? [
+          { id: 'lists', kind: 'heading' as const, label: t.comms('navigation.lists') },
+          ...lists.map((list): SidebarMenuRow => ({
+            ...contacts(
+              `list:${list.id}`,
+              list.name,
+              'list',
+              { list: list.id, view: 'all' },
+              { label: t.comms('menu.listCount', { count: list.count }), value: list.count },
+            ),
+            menu: {
+              items: [
+                { icon: 'pencil', id: `rename:${list.id}`, label: t.comms('menu.renameList'), onPress: () => onRenameList(list.id) },
+                {
+                  icon: 'trash',
+                  id: `delete:${list.id}`,
+                  label: t.comms('menu.deleteList'),
+                  onPress: () => onDeleteList(list.id),
+                  tone: 'danger' as const,
+                },
+              ],
+              label: t.comms('menu.listMenu', { name: list.name }),
+            },
+          })),
+        ]
+      : []),
     ...(lifecycle && lifecycle.stages.length > 0
       ? [
           {
@@ -332,14 +373,17 @@ export const buildClientsMenuModel = ({
       items: { items: underInbox, status: 'ready' },
     },
     {
+      // The "+" offers the two things a person makes here: contacts, and a
+      // list to keep some of them in.
       header: {
-        action: {
-          icon: 'plus',
-          id: 'create-contact',
-          label: t.comms('menu.addContact'),
-          onPress: onCreateContact,
-        },
         label: t.comms('navigation.contacts'),
+        menu: {
+          items: [
+            { icon: 'users', id: 'create-contact', label: t.comms('menu.addContacts'), onPress: onCreateContact },
+            { icon: 'list', id: 'create-list', label: t.comms('menu.newList'), onPress: onCreateList },
+          ],
+          label: t.comms('menu.contactsMenu'),
+        },
       },
       id: 'contacts',
       items: { items: underContacts, status: 'ready' },

@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useLocation } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { CreateCustomerDialog } from '../../components/features/comms/CreateCustomerDialog'
+import { NewListDialog } from '../../components/features/comms/contacts/NewListDialog'
 import { ConnectMailboxDialog } from '../../components/features/connected-mail/ConnectMailboxDialog'
 import { mailboxProblem, mailboxProblemStatus } from '../../components/features/connected-mail/mailbox-problem'
 import { SidebarMenu } from '../../components/shared/sidebar-menu'
@@ -23,6 +24,7 @@ import { useClientsMenuExpansion } from './clients-menu/useClientsMenuExpansion'
 export const CommsSidebarNav = () => {
   const { pathname, search } = useLocation()
   const [creating, setCreating] = useState(false)
+  const [creatingList, setCreatingList] = useState(false)
   const [connectingMailbox, setConnectingMailbox] = useState(false)
   const { t: comms } = useTranslation('comms')
   const { t: mail } = useTranslation('mailConnections')
@@ -70,6 +72,11 @@ export const CommsSidebarNav = () => {
           }),
           onConnectMailbox: () => setConnectingMailbox(true),
           onCreateContact: () => setCreating(true),
+          onCreateList: () => setCreatingList(true),
+          // Lists are drawn once the server keeps them; until then no row
+          // exists for these to act on.
+          onDeleteList: () => undefined,
+          onRenameList: () => undefined,
           pathname,
           search,
           t: { comms },
@@ -78,6 +85,7 @@ export const CommsSidebarNav = () => {
         })}
       />
       {creating ? <CreateCustomerDialog onClose={() => setCreating(false)} /> : null}
+      <NewListDialog onClose={() => setCreatingList(false)} onCreate={() => Promise.resolve('')} open={creatingList} />
       <ConnectMailboxDialog onClose={() => setConnectingMailbox(false)} open={connectingMailbox} />
     </>
   )
