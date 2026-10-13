@@ -52,5 +52,10 @@ runDatabaseTest('correctable tool outcomes commit beside their exact failed call
     assert.equal(failed.mailAutomationToolFailed, true,
       'a foreign-run correction cannot suppress an actual action failure')
     assert.equal(failed.mailAutomationNeedsAttention, true)
+    const callsBefore = await prisma.toolCall.count({ where: { runId: run.id } })
+    await assert.rejects(recordToolEnd(deps, { ...context, task: { id: randomUUID() } },
+      fixture.toolContext().actorContext, input))
+    assert.equal(await prisma.toolCall.count({ where: { runId: run.id } }), callsBefore,
+      'a classification write failure rolls back its ToolCall instead of leaving an unclassified correction')
   })
 })
