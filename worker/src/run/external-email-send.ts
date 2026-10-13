@@ -30,7 +30,8 @@ export const resumeExternalEmailReply = async (
   const args = FrozenHostedEmailArgsSchema.parse(frozen.args)
   const binding = args.frozenEmailSend
   const run = await deps.prisma.run.findUnique({ where: { id: context.run.id }, select: { continuationOfRunId: true } })
-  if (binding.scope !== 'external_draft' || run?.continuationOfRunId !== approval.runId || frozen.messageId !== payload.messageId
+  if (binding.scope !== 'external_draft' || run?.continuationOfRunId !== approval.runId ||
+    frozen.messageId !== payload.messageId
     || binding.mailboxId !== context.emailMailboxId || binding.conversationId !== context.emailConversationId
     || binding.principalUserId !== context.run.principalUserId
     || approval.requiredApproverUserId !== binding.principalUserId || approval.resolverId !== binding.principalUserId
@@ -54,7 +55,8 @@ export const resumeExternalEmailReply = async (
     approvalId: true, mailboxId: true, conversationId: true, subject: true, textBody: true,
     toAddresses: true, ccAddresses: true, bccAddresses: true } })
   if (existing && (existing.approvalId !== proof.approvalId || existing.mailboxId !== binding.mailboxId
-    || existing.conversationId !== binding.conversationId || existing.subject !== args.subject || existing.textBody !== args.text
+    || existing.conversationId !== binding.conversationId || existing.subject !== args.subject ||
+      existing.textBody !== args.text
     || !sameJson(existing.toAddresses, args.to) || !sameJson(existing.ccAddresses, args.cc)
     || !sameJson(existing.bccAddresses, args.bcc))) throw new Error('The queued email differs from its approval.')
   const approvalInput = { approvalId: proof.approvalId, proof: proof.approvalProof,
@@ -63,12 +65,15 @@ export const resumeExternalEmailReply = async (
   if (!existing) {
     const policy = await evaluateToolInvokePolicy(deps.prisma, payload.actorContext, context, 'email_send', args)
     if (!policy.allowed || policy.verifiedApprovalId !== proof.approvalId
-      || !await verifyToolApprovalProof(deps.prisma, approvalInput)) throw new Error('Email send policy or approval was revoked.')
+      || !await verifyToolApprovalProof(deps.prisma,
+        approvalInput)) throw new Error('Email send policy or approval was revoked.')
   } else if (!approval.proofConsumedAt) throw new Error('The queued email has no consumed approval proof.')
   try {
     await queueHostedEmailSend(deps.prisma, { mailbox, organizationId: context.channel.organizationId,
-      runId: context.run.id, uoaIdentity: payload.actorContext.actionContext.uoaIdentity, capability: { args, sendKey, approval: { id: proof.approvalId,
-        proof: proof.approvalProof, continuationRunId: context.run.id, consumed: Boolean(approval.proofConsumedAt) } } })
+      runId: context.run.id, uoaIdentity: payload.actorContext.actionContext.uoaIdentity,
+        capability: { args, sendKey, approval: { id: proof.approvalId,
+        proof: proof.approvalProof, continuationRunId: context.run.id,
+          consumed: Boolean(approval.proofConsumedAt) } } })
   } catch (error) {
     throw new QueueRetryAfterError('The approved email could not be queued yet.', 10_000, { cause: error })
   }
