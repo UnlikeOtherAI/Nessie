@@ -523,3 +523,4 @@ export { authorizeCommsMailboxAgent, commsMailboxAgentAuthority } from './comms-
 export { sendCommsMailboxReply, CommsMailboxReplyError, type CommsMailboxReplyInput } from './comms-mailbox-reply.js'
 
 export { markConnectedMailConversationRead } from './connected-mail-read-state.js'
+export { mailAutomationAgentAuthorized } from './mail-automation-authority.js'
