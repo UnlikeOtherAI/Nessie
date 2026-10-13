@@ -128,11 +128,13 @@ and browser verification follow [specialist team diagrams](../testing/specialist
   with or without headers and nesting — is
   `admin/src/components/shared/sidebar-menu`: a surface hands `SidebarMenu` a
   model of what its menu holds and a controller that says what is open, and
-  the component alone decides how a row is drawn. A ready list may supply a `reorder` descriptor naming its movable
+  the component alone decides how a row is drawn. A ready list may supply a
+  `reorder` descriptor naming its movable
   row IDs, callback and translated drag/keyboard announcements. The shared menu
   owns the grip and sorting gestures; fixed rows and headings cannot move.
   Clients uses this for its locally remembered mailbox order.
-  A surface writes no sidebar class name and the component has no words of its own. Where a list's rows
+  A surface writes no sidebar class name and the component has no words of its
+  own. Where a list's rows
   carry a mark, a row with nothing under it draws its mark in the chevron's
   column, centred where a sibling's chevron stands, never after an empty
   one. A row with a mark keeps its chevron at the row's end; a row without one
