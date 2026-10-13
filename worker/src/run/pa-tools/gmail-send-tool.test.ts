@@ -59,8 +59,8 @@ test('a legacy standing decision cannot authorize Gmail send', async () => {
     gmailDraftSendStandingAuthorized: true as const,
     prisma: {
       gmailDraftAction: {
-        // A state error from the durable sender proves this handler crossed the
-        // standing gate without calling the old always-only grant lookup.
+        // Even a legacy execution flag cannot reach the durable sender without
+        // the consumed exact human receipt.
         findFirst: async () => ({
           connectionId: CONNECTION,
           contentFingerprint: 'fingerprint',
