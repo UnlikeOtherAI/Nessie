@@ -7,3 +7,7 @@ test('DeepSeek uses its Ledger service id and default chat model', () => {
   assert.equal(resolveRuntimeProvider('DeepSeek'), 'deepseek')
   assert.equal(resolveModelName('deepseek'), 'deepseek-v4-flash')
 })
+
+test('the personal executor source cannot resolve to a deployment provider', () => {
+  assert.equal(resolveRuntimeProvider('executor/chatgpt'), null)
+})

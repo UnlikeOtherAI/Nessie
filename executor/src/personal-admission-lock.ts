@@ -2,6 +2,7 @@ import { createHash, randomUUID } from 'node:crypto'
 import { link, lstat, open, readFile, realpath, unlink } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 
+import { currentKernelBootId } from './kernel-boot.js'
 import { createCodingProcessControl } from './coding-session/process-control.js'
 import { PersonalInferenceProtectionError } from './personal-inference-paths.js'
 import { assertOwnerOnlyStatePath, secureOwnerOnlyStateFile, type StateSecurityDeps } from './state-security.js'
@@ -12,13 +13,16 @@ export type AdmissionProcessInspector = {
   /** Undefined identity can also mean I/O failure; only confirmed absence permits recovery. */
   isAlive: (pid: number) => boolean
 }
-type Claim = AdmissionProcessIdentity & { version: 1; token: string }
+type Claim = AdmissionProcessIdentity & ({ version: 1; token: string }
+  | { version: 2; token: string; bootId: string })
 type LegacyPidClaim = { legacy: 'physical_pid'; pid: number; token: string }
 type Observation = { claim: Claim | LegacyPidClaim; ino: number; dev: number; digest: string }
 
 export type PersonalAdmissionLockOptions = {
   security?: StateSecurityDeps
   processes?: AdmissionProcessInspector
+  /** A fresh actual boot read, never an age-based lease expiry. */
+  kernelBootId?: () => Promise<string | undefined>
   /** Deterministic crash boundaries for tests; production provides neither. */
   beforePublish?: () => Promise<void>
   afterPublish?: () => Promise<void>
@@ -27,6 +31,7 @@ export type PersonalAdmissionLockOptions = {
 
 const TOKEN = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/u
 const START = /^[0-9]+$/u
+const BOOT = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/u
 const fail = (code: string): never => { throw new PersonalInferenceProtectionError(code) }
 const missing = (error: unknown): boolean => (error as NodeJS.ErrnoException).code === 'ENOENT'
 
@@ -53,12 +58,17 @@ const sameObservation = (left: Observation, right: Observation): boolean =>
  * no competitor can observe an ownerless canonical admission lock.
  */
 const acquireStateLock = async (
-  directory: string, lockName: 'admission.lock' | 'mutation.lock' | 'native-writer-admission.lock',
+  directory: string, lockName: 'admission.lock' | 'mutation.lock' | 'native-writer-admission.lock' | 'credential.lock',
   options: PersonalAdmissionLockOptions = {}, legacyPhysical = false,
 ): Promise<{ release: () => Promise<void> }> => {
   await assertOwnerOnlyStatePath(directory, 'directory', options.security)
   const canonicalDirectory = await realpath(directory)
   const processes = options.processes ?? createAdmissionProcessInspector()
+  const bootReader = options.kernelBootId ?? currentKernelBootId
+  const bootId = await bootReader()
+  if (bootId !== undefined && !BOOT.test(bootId) || process.platform === 'linux' && bootId === undefined) {
+    return fail('personal_inference_runtime_unverified')
+  }
   const owner = await processes.identify(process.pid)
   if (!owner || owner.pid !== process.pid || !START.test(owner.startedAt)) {
     return fail('personal_inference_runtime_unverified')
@@ -86,8 +96,11 @@ const acquireStateLock = async (
           return fail('personal_inference_admission_invalid')
         }
         const candidate = parsed as Partial<Claim>
-        if (Object.keys(candidate).sort().join(',') !== 'pid,startedAt,token,version'
-          || candidate.version !== 1 || !Number.isSafeInteger(candidate.pid) || (candidate.pid ?? 0) < 1
+        if ((candidate.version === 1
+          ? Object.keys(candidate).sort().join(',') !== 'pid,startedAt,token,version'
+          : candidate.version !== 2 || Object.keys(candidate).sort().join(',') !== 'bootId,pid,startedAt,token,version'
+            || typeof candidate.bootId !== 'string' || !BOOT.test(candidate.bootId))
+          || !Number.isSafeInteger(candidate.pid) || (candidate.pid ?? 0) < 1
           || typeof candidate.startedAt !== 'string' || !START.test(candidate.startedAt)
           || typeof candidate.token !== 'string' || !TOKEN.test(candidate.token)) {
           return fail('personal_inference_admission_invalid')
@@ -99,6 +112,12 @@ const acquireStateLock = async (
       return { claim, ino: after.ino, dev: after.dev, digest }
     } catch (error) {
       if (missing(error)) return null
+      if (['EPERM', 'EACCES', 'EBUSY'].includes((error as NodeJS.ErrnoException).code ?? '')) {
+        // NTFS may deny reopening an observed name while another claimant's
+        // deletion is pending. This is unknown/busy, never positive absence
+        // and never permission to reclaim an unreadable live generation.
+        return fail('personal_inference_admission_busy')
+      }
       throw error
     }
   }
@@ -106,6 +125,11 @@ const acquireStateLock = async (
   const deadGeneration = async (claim: Claim | LegacyPidClaim): Promise<boolean> => {
     // A different kernel start identity proves PID reuse. Missing identity
     // alone proves nothing: an inaccessible/live process is never stolen.
+    if (!('legacy' in claim) && claim.version === 2) {
+      const currentBoot = await bootReader()
+      if (!currentBoot || !BOOT.test(currentBoot)) return false
+      if (claim.bootId !== currentBoot) return true
+    }
     const current = await processes.identify(claim.pid)
     if ('legacy' in claim) return current === undefined && !processes.isAlive(claim.pid)
     return current ? current.startedAt !== claim.startedAt : !processes.isAlive(claim.pid)
@@ -114,7 +138,9 @@ const acquireStateLock = async (
   const acquire = async (path: string, lineage = new Set<string>()): Promise<{
     observation: Observation; release: () => Promise<void>
   }> => {
-    const claim: Claim = { ...owner, version: 1, token: randomUUID() }
+    const claim: Claim = bootId
+      ? { ...owner, version: 2, bootId, token: randomUUID() }
+      : { ...owner, version: 1, token: randomUUID() }
     const draft = join(canonicalDirectory, `admission-claim-${claim.token}.json`)
     const file = await open(draft, 'wx', 0o600)
     try {
@@ -173,7 +199,8 @@ const acquireStateLock = async (
 }
 
 export const acquireOwnerStateLock = (
-  directory: string, lockName: 'admission.lock' | 'mutation.lock' | 'native-writer-admission.lock', options: PersonalAdmissionLockOptions = {},
+  directory: string, lockName: 'admission.lock' | 'mutation.lock' | 'native-writer-admission.lock' | 'credential.lock',
+  options: PersonalAdmissionLockOptions = {},
 ): Promise<{ release: () => Promise<void> }> => acquireStateLock(directory, lockName, options)
 
 /** Only physical legacy mutation metadata may recover after positively proven absence. */

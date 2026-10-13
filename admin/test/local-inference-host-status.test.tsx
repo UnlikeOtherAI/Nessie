@@ -35,6 +35,7 @@ const apiClient = {
 } as ApiClient
 
 const host = (overrides: Partial<LocalInferenceHost>): LocalInferenceHost => ({
+  role: 'local_weights', displayLabel: 'Fixture computer', personalProfileId: null, personalTeamId: null,
   availability: 'online',
   executorId: 'executor-a',
   id: 'host-a',

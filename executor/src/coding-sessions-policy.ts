@@ -1,3 +1,4 @@
+import { executorChildCommand } from './executor-child-command.js'
 import { dirname, join, resolve } from 'node:path'
 
 import {
@@ -114,9 +115,7 @@ export const codingSessionsServer = (
   configPath: string, configDigest: string, runtime: ExecutorRuntime = currentRuntime(),
 ): ExecutorLocalMcpServer => ({
   name: EXECUTOR_CODING_SESSIONS_MCP_SERVER_NAME,
-  command: [
-    runtime.execPath, ...runtime.execArgv, runtime.entry, 'serve-coding-session-mcp', '--config', configPath,
-  ],
+  command: executorChildCommand(runtime, ['serve-coding-session-mcp', '--config', configPath]),
   cwd: dirname(runtime.entry),
   env: {
     [CODING_SESSIONS_CONFIG_DIGEST_ENV]: configDigest,
@@ -141,11 +140,13 @@ export const isTrustedCodingControlBridge = (
   if (!isBuiltinCodingSessionsServer(server)) return false
   let verifiedRuntime: ExecutorRuntime
   try { verifiedRuntime = runtime ?? currentRuntime() } catch { return false }
-  const generated = codingSessionsServer(
-    server.command.at(-1)!, server.env![CODING_SESSIONS_CONFIG_DIGEST_ENV]!, verifiedRuntime,
-  )
-  return server.cwd === generated.cwd && server.command.length === generated.command.length
-    && server.command.every((argument, index) => argument === generated.command[index])
+  try {
+    const generated = codingSessionsServer(
+      server.command.at(-1)!, server.env![CODING_SESSIONS_CONFIG_DIGEST_ENV]!, verifiedRuntime,
+    )
+    return server.cwd === generated.cwd && server.command.length === generated.command.length
+      && server.command.every((argument, index) => argument === generated.command[index])
+  } catch { return false }
 }
 
 /** The configuration file the generated server reads, from its own argv. */

@@ -10,7 +10,8 @@ export const agentKeys = {
   // both live under the family root so one invalidation covers them.
   allScopes: ['agents', 'all'] as const,
   activity: (agentId?: string) => ['agents', agentId, 'activity'] as const,
-  availability: (agentId?: string) => ['agents', agentId, 'availability'] as const,
+  availability: (agentId?: string, contentScope: string | null = null) =>
+    ['agents', agentId, 'availability', contentScope] as const,
   children: (agentId?: string) => ['agents', agentId, 'children'] as const,
   // Every conversation with this agent the caller is privy to
   // (docs/plans/2026-09-08-agent-conversations.md). Keyed on the agent because
@@ -40,10 +41,11 @@ export const agentKeys = {
     ['agents', agentId, 'conversations', 'suggestions', channelId] as const,
   documents: (agentId?: string) => ['agents', agentId, 'documents'] as const,
   messages: (agentId: string) => ['agents', agentId, 'messages'] as const,
-  funding: (agentId: string, teamId?: string) => ['agents', agentId, 'model-funding', teamId ?? null] as const,
+  funding: (agentId: string, teamId?: string, contentScope: string | null = null) =>
+    ['agents', agentId, 'model-funding', teamId ?? null, contentScope] as const,
   models: ['agents', 'models'] as const,
-  modelOptions: (agentId?: string) =>
-    ['agents', 'models', agentId ?? 'create'] as const,
+  modelOptions: (agentId?: string, contentScope: string | null = null) =>
+    ['agents', 'models', agentId ?? 'create', contentScope] as const,
   runFailures: (agentId?: string) => ['agents', agentId, 'run-failures'] as const,
   runTools: (agentId?: string, runId?: string) =>
     ['agents', agentId, 'runs', runId, 'tools'] as const,

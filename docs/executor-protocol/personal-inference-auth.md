@@ -5,6 +5,32 @@ protocol. Its eventual human doorway is the selected connection's AI accounts
 section in the existing local Computer console. Server challenges and public key
 delegation do not enable local OAuth or quota use by themselves.
 
+The shared agent model picker groups `personal_plan` choices under Your AI
+plans and binds their exact computer/model manifest on Save, including private
+built-in funding choices. It discloses OpenAI cloud processing and zero Nessie
+inference fee; the chat and list availability labels name ChatGPT separately
+from local weights. The admin `test:personal-inference` Turbo gate covers binding
+selection and funding separation. The existing headless
+`test:e2e:local-ollama-agents` journey also exercises this picker and disclosure
+at 1280 and 390 pixels. These consumers do not activate authentication or
+advertise an unavailable native connection flow.
+The effort form uses the shared `AgentEffort` contract, including the personal
+source's `max` choice; provider output limits remain a separate capability.
+The shared usage doorway opens `https://chatgpt.com/settings/usage`, as linked
+by the [official SIWC cookbook](https://developers.openai.com/cookbook/articles/sign-in-with-chatgpt).
+It carries no account or credential parameters and is available beside the
+selected personal model; the source's opaque profile namespace is never a
+human-facing model label.
+Private model catalogues, funding, availability and own-host lists are keyed by
+the admitted content generation. Account, API-origin, organisation and team
+transitions cannot reuse a previous source projection or picker placeholder,
+including the globally shared PA/Designer agent IDs. This is a presentation
+fence; every server action still performs its independent authority checks.
+The local-Ollama controls filter explicit `local_weights` hosts. A ChatGPT model's
+disclosure uses its separate host and owned computer doorway, and built-in
+availability reads the caller's effective private source instead of the shared
+agent row's provider. Host presence is never reinterpreted as local processing.
+
 ## Implemented contract checkpoint
 
 `personal-challenge` and `personal-delegation` are signed daemon operations.
@@ -380,6 +406,40 @@ outboxes disposable; a different admitted root completes with one mock POST and
 zero Nessie fee. Its file mutation/namespace adapter is a test fixture, not installed
 native factory compatibility or activation evidence. Central verification is pending.
 
+New Linux credential/runtime registrations retain the kernel boot ID as well as
+PID/start jiffies. A different, independently read boot positively clears the old
+credential process generation even when the new boot repeats its numeric PID and
+start tick. An unreadable boot keeps protection. Historical registrations lacking
+a boot ID retain the previous conservative PID/start interpretation; no format
+change declares a legacy physical coordinator alive or dead. Production profile
+composition must require boot-born native proof; earlier inactive primitives did
+not enable authentication and are not a migration authority for credentials.
+
+
+The public local-console boundary is `PersonalChatgptConnectIntentSchema` and
+`PersonalChatgptConsoleOperationSchema`: status/start carry exact API origin,
+executor, organisation and team, with an optional retained opaque profile ID;
+cancel carries only the local operation ID; disconnect requires a profile ID.
+An intent is a doorway, never membership, custody or inference authority. The
+owning native process independently reloads the exact local pairing and fresh
+server eligibility/principal. It cannot sign in another computer merely because a
+web caller nominated that executor ID. Status is limited to typed phase/reason,
+plan permission, host restriction and pending operation ID, plus opaque scope.
+Neither contract carries OAuth URL/state/code, credentials or identity profiles.
+The CLI grammar is `personal-chatgpt status|start|cancel|disconnect`; implementation
+and fixed existing-console native bridge wiring remain part of this tranche.
+
+
+Managed Linux custody uses the native [creation and inventory contract](managed-runtime-custody.md).
+Its scope is installed immutable releases and actual kernel process generations;
+reading current files beside an already-running Node process is not launch proof.
+The native callback holds the machine and account admission locks through guard
+publication. A persistent public inventory-transition claim keeps later launches
+fenced after uncertain helper exit; normal supervisor tree clearance or a new
+kernel boot permits automatic recovery. These primitives do not enable a token
+store or OAuth consumer by themselves. Windows service and macOS managed runtime
+consumers remain separate required platform implementations.
+
 Live personal claim and durable acceptance now revalidate the original attempt's
 source before opening encrypted request bytes. The server locks original root,
 physical run, shared agent writer/policy, then resource/host before lifecycle's
@@ -417,3 +477,12 @@ source and host profile; a mixed inventory cannot expose another team's profile.
 Owned agent availability may add `inference` with source/provider/model and
 `hostId`, `executorId`, `computerLabel`. It is caller/team scoped and contains no
 credential, email, account display name or provider account identifier.
+
+
+New Linux state-lock publications use claim version 2 with the actual kernel boot
+ID plus PID/start generation, including credential refresh locks. Same-boot live
+and unreadable owners remain protected; a different positively read boot permits
+automatic recovery even when numeric generations repeat. Readers retain version 1
+claim semantics and physical-only raw-PID recovery. A format upgrade never treats a
+live historical process as absent. Credential rotation has its closed filename
+`credential.lock`, independently of physical coordinator mutation state.

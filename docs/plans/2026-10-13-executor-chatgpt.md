@@ -494,7 +494,7 @@ do not fork a second account management screen per platform.
    local console, Windows/macOS trusted bridge, translations and browser/native
    verification. It starts after its CLI and source contracts are integrated.
 6. Orchestrator integrates and reviews each tranche in its own branch, checks
-   the complete brief, obtains Astra review of final evidence, then opens one
+   the complete brief and verification evidence, then opens one
    PR. Merge only after required checks are green and local rendered journeys
    pass. Push every scoped commit and safely remove only this run's worktrees
    and merged branches at delivery.
@@ -509,7 +509,10 @@ on `codex/chatgpt-sol-runtime`, then the dependent runtime and user-facing work.
 A second Sol owns the independent legacy retirement/deployment cutover on
 `codex/chatgpt-sol-retirement`. The orchestrator reviews and integrates both into
 `codex/executor-chatgpt-login`; retirement changes must land before account-route
-work depends on them. Astra reviews implementation checkpoints and final evidence.
+work depends on them. The orchestrator reviews implementation and final evidence;
+Astra is excluded from all further work under the user's latest instruction.
+The orchestrator owns the shared admin picker, private funding surfaces,
+computer/account doorways, translations and their headless browser verification.
 Portable verification uses an isolated Maxis checkout and dedicated databases;
 native changes receive their platform-specific checks before final delivery.
 
@@ -520,6 +523,11 @@ and control-plane admission, provenance, billing and auxiliary-call isolation on
 worker after its pushed transport/coordinator checkpoints were integrated; its
 uncommitted recovery draft is preserved outside the old read-only checkout and
 subsumed by the new implementation. The old worker does not remain a writer.
+
+The user's 2026-10-13 direction ends recurring Astra implementation reviews.
+The orchestrator owns further code review and verification while implementation
+continues. The user's subsequent instruction prohibits all further Astra use; the initial
+plan approval and completed checkpoint reviews remain historical evidence.
 
 Existing UOA identity debt was identified during implementation:
 `User` still persists email, display name and avatar mirrors, and
