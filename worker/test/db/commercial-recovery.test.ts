@@ -146,6 +146,31 @@ test('lost acknowledgement resumes committed receipts and fresh revoked recipien
   } finally { await f.cleanup() }
 })
 
+test('durable tenant scheduling gives a failed company no starvation or duplicate concurrent claim', async () => {
+  const failed = await fixture(), healthy = await fixture()
+  try {
+    await failed.prisma.$executeRaw`INSERT INTO commercial_work_state (organization_id, next_poll_at)
+      VALUES (${failed.org.id}::uuid, NOW() - INTERVAL '2 days'),
+        (${healthy.org.id}::uuid, NOW() - INTERVAL '1 day')`
+    const polled: string[] = []
+    const authority = { events: async (organizationId: string) => {
+      polled.push(organizationId)
+      if (organizationId === failed.org.externalOrgId) throw new Error('isolated company authority outage')
+      return { schema_version: 1, events: [] }
+    } } as unknown as ReturnType<typeof createCommercialClient>
+    const deps = { prisma: failed.prisma, authority }
+    assert.equal(await sweepCommercialRecovery(deps, { limit: 1 }), 1)
+    assert.equal(await sweepCommercialRecovery(deps, { limit: 1 }), 1)
+    assert.deepEqual(polled, [failed.org.externalOrgId, healthy.org.externalOrgId])
+    polled.length = 0
+    await failed.prisma.$executeRaw`UPDATE commercial_work_state SET next_poll_at = NOW()
+      WHERE organization_id IN (${failed.org.id}::uuid, ${healthy.org.id}::uuid)`
+    await Promise.all([sweepCommercialRecovery(deps, { limit: 1 }), sweepCommercialRecovery(deps, { limit: 1 })])
+    assert.equal(polled.length, 2)
+    assert.equal(new Set(polled).size, 2, 'replicas cannot both claim the same due company')
+  } finally { await failed.cleanup(); await healthy.cleanup() }
+})
+
 const phoneFixture = async (f: Awaited<ReturnType<typeof fixture>>) => {
     const business = await f.prisma.smsBusiness.create({ data: { organizationId: f.org.id, details: {} } })
     const application = await f.prisma.smsApplication.create({ data: {
