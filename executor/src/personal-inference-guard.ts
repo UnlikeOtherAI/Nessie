@@ -173,7 +173,8 @@ export class PersonalInferenceGuard {
     return { id, release: async () => {
       await this.mutate(async (state) => { state.registrations = state.registrations.filter((item) => item.id !== id) })
     }, bindExecution: async (identity, descendants = []) => {
-      if (!validExecutionIdentity(identity) || descendants.length > 4096 || !descendants.every(validExecutionIdentity)) {
+      if (!validExecutionIdentity(identity) || descendants.length > 4096
+        || !descendants.every(validExecutionIdentity)) {
         return protectionError('personal_inference_runtime_unverified')
       }
       await this.mutate(async (state) => {
@@ -197,10 +198,13 @@ export class PersonalInferenceGuard {
       if (!this.options.verifyRuntimeInventory || !await this.options.verifyRuntimeInventory(state.registrations)) {
         protectionError('personal_inference_runtime_unverified')
       }
-      if (state.protection && !samePersonalInferenceCustodian(state.protection.profiles[0]!.principal, input.principal)) {
+      if (state.protection
+        && !samePersonalInferenceCustodian(state.protection.profiles[0]!.principal, input.principal)) {
         protectionError('personal_inference_other_custodian_active')
       }
-      const profiles = [...(state.protection?.profiles ?? []).filter((profile) => profile.profileId !== input.profileId), input]
+      const profiles = [
+        ...(state.protection?.profiles ?? []).filter((profile) => profile.profileId !== input.profileId), input,
+      ]
       if (profiles.length > 256) protectionError('personal_inference_guard_invalid')
       if (state.registrations.some((item) => item.guardVersion !== PERSONAL_INFERENCE_GUARD_VERSION
         || item.kind === 'host_execution' && !allowsHost(profiles, item.authority))) {

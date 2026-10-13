@@ -14,11 +14,13 @@ export class GuardedStdioTransport extends StdioClientTransport {
 
   override async start(): Promise<void> {
     await super.start()
-    if (!this.lease || this.pid === undefined) return
+    const pid = this.pid
+    if (!this.lease || pid === null || pid === undefined) return
     // Keep pid-only evidence if the process exits before its generation can be read.
-    this.processIdentity = { pid: this.pid }
-    await this.lease.bindExecution(this.processIdentity)
-    const identified = await this.control.identify(this.pid)
+    const pendingIdentity = { pid }
+    this.processIdentity = pendingIdentity
+    await this.lease.bindExecution(pendingIdentity)
+    const identified = await this.control.identify(pid)
     if (identified) {
       this.processIdentity = identified
       await this.lease.bindExecution(identified)
