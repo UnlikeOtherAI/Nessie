@@ -72,7 +72,8 @@ fixtures prove no early Mail doorway is published, compose posts one actual cano
 and a delivered compose decision adds no duplicate completion text. Exact-UID IMAP socket tests prove additive
 Seen, UIDVALIDITY and existence checks, and no STORE after a denied admission. Worker admission
 fixtures enforce owner/grant/issuer/revision and selected-team predicates at the held row lock.
-Database fixtures verify approval and automatic continuations retain their exact trigger/delivery
+Database fixtures verify approval and automatic continuations resolve their exact initial trigger/delivery
 and captured private owner or selected-team identity; the continuation cannot become a fresh
-authority source. These deterministic fixtures verify orchestration and protocol; live provider/model acceptance
+authority source or claim the receipt's unique dispatch slot. Missing, cyclic, oversized or
+changed-principal ancestry refuses that authority. These deterministic fixtures verify orchestration and protocol; live provider/model acceptance
 is recorded separately by the production test owner.

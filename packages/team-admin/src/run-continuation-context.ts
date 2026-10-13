@@ -5,7 +5,6 @@ export const runContinuationContextSelect = {
   goalBudgetRootRunId: true,
   ticketWorkId: true,
   triggerId: true,
-  triggerDeliveryId: true,
   delegationRootRunId: true,
   contextStrategy: true,
   contextPolicyRevision: true,
@@ -31,7 +30,6 @@ type Snapshot = Prisma.RunGetPayload<{ select: typeof runContinuationContextSele
 export const inheritRunContextFields = (run: Snapshot, sourceRunId: string) => ({
   ...(run.ticketWorkId ? { ticketWorkId: run.ticketWorkId } : {}),
   ...(run.triggerId ? { triggerId: run.triggerId } : {}),
-  ...(run.triggerDeliveryId ? { triggerDeliveryId: run.triggerDeliveryId } : {}),
   goalBudgetRootRunId: run.goalBudgetRootRunId ?? run.delegationRootRunId ?? sourceRunId,
   contextStrategy: run.contextStrategy,
   contextPolicyRevision: run.contextPolicyRevision,

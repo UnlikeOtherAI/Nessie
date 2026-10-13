@@ -1,5 +1,6 @@
 import type { InvocationRecord } from '@nessie/runtime'
 import type { RunExecuteJobPayload } from '@nessie/schemas'
+import { resolveRunTriggerDelivery } from '@nessie/team-admin'
 import { z } from 'zod'
 
 import { InferenceAbortedError } from '../inference-abort.js'
@@ -22,9 +23,14 @@ export const isUnattendedMailAutomation = async (
     return Boolean(conversation?.streams.length
       && conversation.streams.every((stream) => stream.stream.endpoint.provider === 'email'))
   }
-  if (context.agent.agentKind !== 'personal_assistant' || !context.run.triggerDeliveryId) return false
+  if (context.agent.agentKind !== 'personal_assistant') return false
+  const origin = context.run.continuationOfRunId ? await resolveRunTriggerDelivery(deps.prisma, {
+    runId: context.run.id, agentId: context.agent.id, threadId: context.run.threadId,
+    organizationId: context.channel.organizationId,
+  }) : context.run
+  if (!origin?.triggerDeliveryId) return false
   const delivery = await deps.prisma.agentTriggerDelivery.findFirst({
-    where: { id: context.run.triggerDeliveryId, ...(context.run.triggerId ? { triggerId: context.run.triggerId } : {}) },
+    where: { id: origin.triggerDeliveryId, ...(origin.triggerId ? { triggerId: origin.triggerId } : {}) },
     select: { payload: true },
   })
   const receipt = delivery?.payload
