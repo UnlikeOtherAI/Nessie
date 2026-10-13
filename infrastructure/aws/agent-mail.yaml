@@ -192,4 +192,3 @@ Outputs:
     Value: !Ref ConfigurationSet
   RuntimeUser:
     Value: !Ref RuntimeUser
-

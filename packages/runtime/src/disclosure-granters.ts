@@ -29,4 +29,3 @@ export const resolveGranterViewers = async (
   )
   return new Map(resolved)
 }
-

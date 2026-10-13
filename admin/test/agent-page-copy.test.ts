@@ -20,4 +20,3 @@ test('the Design Assistant greets in a sentence on every agent screen', () => {
   assert.equal(agentPageAssistantContext('access', i18n.getFixedT('en-GB', 'agentPage')).title, 'Access tab of the agent page')
   assert.equal(newAgentAssistantContext(i18n.getFixedT('en-GB', 'agentPage')).title, 'New agent page')
 })
-

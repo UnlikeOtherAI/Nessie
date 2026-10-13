@@ -238,4 +238,3 @@ export const loadPersonalAssistantStateRecord = async (
     ...(agent ? { configSummary: buildPersonalAssistantConfigSummary(agent) } : {}),
   })
 }
-
