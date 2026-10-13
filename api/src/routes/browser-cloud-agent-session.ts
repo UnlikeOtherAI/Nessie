@@ -60,6 +60,7 @@ app.get('/api/threads/:threadId/agents/:agentId/browser/tabs', async (request, r
   const { threadId, agentId } = request.params as { threadId: string; agentId: string }
   const organizationId = actorContext.tenant.organizationId
   const reach = await agentInThread(prisma, {
+    uoaIdentity: actorContext.actionContext.uoaIdentity,
     organizationId,
     teamId: selectedTeamIdOf(actorContext.tenant),
     threadId,
@@ -76,6 +77,7 @@ app.get('/api/threads/:threadId/agents/:agentId/browser/tabs', async (request, r
     return reply
   }
   const startPage = await operations.homepageFor({
+    uoaIdentity: actorContext.actionContext.uoaIdentity,
     organizationId,
     teamId: selectedTeamIdOf(actorContext.tenant),
     threadId,
@@ -149,6 +151,7 @@ app.post(
     };
     const organizationId = actorContext.tenant.organizationId;
     const reach = await agentInThread(prisma, {
+      uoaIdentity: actorContext.actionContext.uoaIdentity,
       organizationId,
       teamId: selectedTeamIdOf(actorContext.tenant),
       threadId,
@@ -239,6 +242,7 @@ app.post(
           // time; it lands on the home page in force for this person here
           // rather than on a blank page nobody can do anything with.
           homepage: await operations.homepageFor({
+            uoaIdentity: actorContext.actionContext.uoaIdentity,
             organizationId,
             teamId: selectedTeamIdOf(actorContext.tenant),
             threadId,
