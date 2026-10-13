@@ -467,7 +467,7 @@ export const runLoop = async (input: {
       conversation: {
         reader: {
           agentId: AGENT_ID, consumedSources: context.consumedSources, organizationId: ORG_ID,
-          principalUserId: null, threadId: context.run.threadId, viewer: { kind: 'autonomous' },
+          runId: context.run.id, threadId: context.run.threadId, viewer: { kind: 'autonomous' },
         },
         watermark: null,
       },

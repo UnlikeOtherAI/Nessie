@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { randomUUID } from 'node:crypto'
 
 import type { PrismaClient } from '@prisma/client'
 
@@ -38,6 +39,37 @@ const working = (prisma: PrismaClient, room: OneOnOneRoom, messageId: string) =>
   prisma.messageReaction.count({ where: { agentId: room.agentId, emoji: '👀', messageId } })
 
 const occurrences = (haystack: string, needle: string): number => haystack.split(needle).length - 1
+
+runDatabaseTest('the working run skips its stamped user-role post and reads another run of the same agent', async (t) => {
+  const h = await useHarness()
+  const room = await h.seedRoom(t)
+  const started = await h.startRun(room, 'Projdeme náklady za březen?')
+  const own = 'moje odeslana zprava jako zadavajici clovek'
+  const other = 'Ověřil jsem fakturu, je to 12 400 Kč.'
+  let otherId = ''
+  // The mock indexes by assistant turns in the transcript: the context post
+  // occupies position 1, so the run's next inference receives position 2.
+  h.script([catalogTurn('Procházím náklady.', 'own-post-catalog'),
+    { text: 'Reserved for the arrived assistant context.' }, { text: 'Náklady jsou ověřené.' }],
+    async (_body, index) => {
+      if (index !== 0) return
+      await h.prisma.message.create({ data: {
+        content: own, metadata: { postedByRunId: started.runId }, role: 'user',
+        threadId: room.threadId, userId: room.people[0],
+      } })
+      const posted = await h.prisma.message.create({ data: {
+        agentId: room.agentId, content: other, metadata: { postedByRunId: randomUUID() }, role: 'assistant',
+        threadId: room.threadId,
+      } })
+      otherId = posted.id
+    })
+  await h.executeRunJob(h.pipeline.deps, started.payload, { attempt: 1, maxAttempts: 3 })
+  assert.equal(h.requests.length, 2)
+  assert.ok(!h.requests[1]!.includes(own), 'a user-role post of this run is not read back')
+  assert.equal(occurrences(h.requests[1]!, other), 1, 'another run\'s same-agent post is context')
+  assert.deepEqual((await messageChunks(h.prisma, started.runId)).map((chunk) => chunk.messageId), [otherId])
+  await h.deliver(started.runId)
+})
 
 runDatabaseTest('a reply in another thread reaches the working run as labelled context it does not answer', async (t) => {
   const h = await useHarness()

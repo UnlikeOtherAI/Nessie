@@ -23,6 +23,7 @@ import {
  */
 
 export type ExternalChatResult = {
+  hostContextVersion?: 1
   reply: string
   conversationId: string | null
   userTurnId: string | null
@@ -101,6 +102,7 @@ export const parseChatToolResult = (output: string): ExternalChatResult => {
     }
   }
   return {
+    ...(payload.hostContextVersion === 1 ? { hostContextVersion: 1 as const } : {}),
     reply: firstString(payload, ['reply', 'message', 'text', 'output']) ?? '',
     conversationId: firstString(payload, ['conversationId', 'conversation_id']),
     userTurnId: firstString(payload, ['userTurnId', 'user_turn_id']),

@@ -2,7 +2,7 @@ import { useMemo, useRef, type KeyboardEvent, type PointerEvent as ReactPointerE
 import { useTranslation } from 'react-i18next'
 import { useSortable } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
-import { faComment, faGripVertical, faPaperclip } from '@fortawesome/free-solid-svg-icons'
+import { faComment, faPaperclip } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import type { TicketWorkCardRecord, DelegatedTicketCard } from '@nessie/schemas'
 import type { TaskRecord } from '../../../../facades/tasks/hooks'
@@ -18,6 +18,7 @@ import { statusLabel } from './kanban-config'
 import { TicketAssigneePill, TicketDuePill, TicketPriorityGlyph } from './ticket-meta'
 import { EpicChip, EpicProgressCount, useBoardEpic } from './board-epics'
 import { markdownToPlainText } from './markdown-excerpt'
+import { KanbanDragHandle } from './KanbanDragHandle'
 
 type KanbanCardProps = {
   nested?: boolean
@@ -254,19 +255,12 @@ export const KanbanCard = ({
           full-card activator prevented both horizontal board paging and the
           column's vertical native scroll before dnd-kit could even decide
           whether a long press was a drag. */}
-      {!readOnly ? <button
-        aria-label={t('board.reorderNamed', { name: taskLabel })}
-        className={`absolute right-1 ${view === 'lines' || nested ? 'top-1/2 -translate-y-1/2' : 'top-1'} flex h-11 w-11 cursor-grab touch-none items-center justify-center rounded-md text-[color:var(--tx3)] hover:bg-[color:var(--overlay)] hover:text-[color:var(--tx)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--accent)] active:cursor-grabbing`}
-        data-kanban-drag-handle
-        onClick={(event) => event.stopPropagation()}
-        ref={setActivatorNodeRef}
+      {!readOnly ? <KanbanDragHandle
+        attributes={attributes} listeners={listeners} setActivatorNodeRef={setActivatorNodeRef}
+        label={t('board.reorderNamed', { name: taskLabel })}
+        centered={view === 'lines' || nested}
         title={t('board.dragTask')}
-        type="button"
-        {...attributes}
-        {...listeners}
-      >
-        <FontAwesomeIcon icon={faGripVertical} />
-      </button> : null}
+      /> : null}
         {view === 'lines' || nested ? <KanbanLineContent task={task} work={work} /> : (
           <KanbanCardContent projectName={projectName} showProject={showProject} task={task} work={work} />
         )}
