@@ -525,8 +525,10 @@ Malformed or unavailable judgement preserves notification.
 
 Silent completion uses the normal atomic run completion and durable follow-up, retaining run,
 invocation, tool and task audit without a message, notification, reaction or rolling status row.
-Approval and automatic continuations retain the exact durable trigger/delivery identity, so
-mail eligibility and live private-owner/team admission are rechecked on the continued run.
+Approval and automatic continuations retain the trigger and resolve the exact initial delivery
+through bounded, same-agent/thread/organisation and unchanged-principal run ancestry. The initial
+receipt keeps its unique dispatch run; a continuation never claims a second delivery slot. Mail
+eligibility and live private-owner/team admission are rechecked on the continued run.
 Unattended text is withheld from streaming until disposition. `mail_present` holds its authorized,
 content-free Mail doorway in the run instead of publishing an early “Open mail” card; a notify
 completion carries it on the single final message. Its typed deferred output contains only

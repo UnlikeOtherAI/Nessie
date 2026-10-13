@@ -123,7 +123,6 @@ export const resumeSuspendedRun = async (
       agentId: true,
       ticketWorkId: true,
       triggerId: true,
-      triggerDeliveryId: true,
       contextStrategy: true,
       contextPolicyRevision: true,
       delegationRootRunId: true,

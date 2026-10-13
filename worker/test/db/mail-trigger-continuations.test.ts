@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import { PrismaClient } from '@prisma/client'
-import { resumeSuspendedRun } from '@nessie/team-admin'
+import { resolveRunTriggerDelivery, resumeSuspendedRun } from '@nessie/team-admin'
 import type { RunAutoContinuationJobPayload, RunExecuteJobPayload } from '@nessie/schemas'
 
 import { startAutoContinuation } from '../../src/run/execute/continuation.js'
@@ -66,7 +66,11 @@ for (const scope of ['private', 'team'] as const) for (const resume of ['approva
     continuedIds.push(continuedId)
     const continued = await prisma.run.findUniqueOrThrow({ where: { id: continuedId } })
     assert.equal(continued.triggerId, trigger.id)
-    assert.equal(continued.triggerDeliveryId, receipt.id)
+    assert.equal(continued.triggerDeliveryId, null, 'the unique receipt still belongs to its initial run')
+    assert.deepEqual(await resolveRunTriggerDelivery(prisma, {
+      runId: continued.id, agentId: agent.id, threadId: thread.id, organizationId: organization.id,
+    }), { triggerId: trigger.id, triggerDeliveryId: receipt.id, sourceRunId: source.id })
+    assert.equal((await prisma.run.findUniqueOrThrow({ where: { id: source.id } })).triggerDeliveryId, receipt.id)
     assert.equal(continued.principalUserId, source.principalUserId)
     assert.equal(continued.threadId, thread.id)
     assert.equal(continued.continuationOfRunId, source.id)
