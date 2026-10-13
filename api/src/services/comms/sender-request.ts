@@ -87,11 +87,6 @@ export const requestCommsSenderReply = async (
     if ((await findChannelResponder(tx, endpoint.id))?.agentId !== agentId)
       refuse('AGENT_CHANGED', 'The channel agent changed.')
     const current = await tx.commsConversation.findUniqueOrThrow({ where: { id: oldest.id } })
-    const threadAgent = current.agentThreadId
-      ? await tx.thread.findUnique({ where: { id: current.agentThreadId }, select: { agentId: true } }) : null
-    if (threadAgent && threadAgent.agentId !== agentId) {
-      refuse('AGENT_CHANGED', 'The agent on this conversation changed. Open its activity to continue.')
-    }
     const result = await ensureCommsConversationThread(tx, { conversation: current, endpoint, agentId,
       customerLabel: scope.identity.senderKey })
     await bindCommsRoomAgent(tx, { channelId: result.room.id, agentId })
