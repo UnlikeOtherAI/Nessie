@@ -235,6 +235,8 @@ natural follow-up and manual configuration evidence.
 - [ ] A PA instructed to reply only to one registered sender handles an allowed
   request and ignores a matching request from another sender. No-reply-needed
   mail stays quiet; self-contained email cards need no redundant written recap.
+- [ ] A saved quiet watch completes a no-result check without posting a chat
+  row or flashing its internal completion mark. Genuine blockers remain visible.
 - [ ] Project Docs exposes the same canonical documents as global Docs, and
   creation, failure/retry and read-only controls work where the person stands.
 - [ ] After verified success, remove disposable agents, project and watches and
