@@ -8,12 +8,14 @@ export const emailAuthorizationHash = (origin: Prisma.JsonValue | null): string 
 export const recoverEmailProcessing = async (prisma: PrismaClient, embeddingModel: string): Promise<void> => {
   const ids = await prisma.$queryRaw<{ id: string }[]>(Prisma.sql`
     SELECT m.id FROM email_messages m JOIN agent_mailboxes b ON b.id = m.mailbox_id
+      JOIN agents a ON a.id = b.agent_id
       LEFT JOIN email_message_processing p ON p.message_id = m.id
     WHERE m.direction = 'inbound' AND m.folder = 'inbox' AND m.deleted_at IS NULL
       AND (p.message_id IS NULL
         OR (p.index_state = 'failed' OR p.admission_state = 'failed')
           AND (p.authorization_origin IS DISTINCT FROM b.inference_origin OR p.next_attempt_at <= now())
-        OR p.index_state = 'indexed' AND p.embedding_model IS DISTINCT FROM ${embeddingModel})
+        OR p.index_state = 'indexed' AND p.embedding_model IS DISTINCT FROM ${embeddingModel}
+        OR p.admission_state = 'unavailable' AND a.execution_mode IN ('inference', 'external_mcp'))
     ORDER BY m.created_at, m.id LIMIT 20
   `)
   const candidates = await prisma.emailMessage.findMany({ where: { id: { in: ids.map((row) => row.id) } },
@@ -38,11 +40,12 @@ export const recoverEmailProcessing = async (prisma: PrismaClient, embeddingMode
       const renewed = state.authorizationHash !== hash
       const modelChanged = state.indexState === 'indexed' && state.embeddingModel !== embeddingModel
       const providerRecovery = state.nextAttemptAt.getTime() <= Date.now()
-      if (!renewed && !modelChanged && !providerRecovery) return
+      const bridgeReady = state.admissionState === 'unavailable'
+      if (!renewed && !modelChanged && !providerRecovery && !bridgeReady) return
       await tx.emailMessageProcessing.update({ where: { messageId: source.id }, data: {
         ...(modelChanged || (renewed || providerRecovery) && state.indexState === 'failed'
           ? { indexState: 'pending', indexAttempts: 0, ...(modelChanged ? { indexCursor: 0 } : {}) } : {}),
-        ...((renewed || providerRecovery) && state.admissionState === 'failed'
+        ...(bridgeReady || (renewed || providerRecovery) && state.admissionState === 'failed'
           ? { admissionState: 'pending', admissionAttempts: 0 } : {}),
         authorizationHash: hash, authorizationOrigin: source.mailbox.inferenceOrigin ?? Prisma.DbNull,
         nextAttemptAt: new Date(), leaseUntil: null, leaseToken: null,
