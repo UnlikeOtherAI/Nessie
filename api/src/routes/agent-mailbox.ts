@@ -54,9 +54,9 @@ export const registerAgentMailboxRoutes = (
     const proposal = await proposeAgentMailbox(prisma, {
       ...input, baseDomain: state.config.domain, localPart,
     }, addressDeps)
-    return reply.send(createApiResponse({ available: Boolean(proposal && 'domain' in proposal),
+    return reply.send(createApiResponse({ available: Boolean(proposal?.domain),
       canManage: authority.canManage, proposedAddress: proposal?.proposedAddress ?? null,
-      ...('reason' in (proposal ?? {}) ? { reason: proposal!.reason } : {}) }))
+      ...(proposal?.kind === 'unavailable' ? { reason: proposal.reason } : {}) }))
   })
   app.post('/api/agents/:agentId/mailbox', async (request, reply) => {
     const actor = requireActorContext(request, reply)
@@ -71,13 +71,12 @@ export const registerAgentMailboxRoutes = (
     if (!body) return reply
     const proposal = await proposeAgentMailbox(prisma, { ...input, baseDomain: state.config.domain,
       localPart: body.localPart }, addressDeps)
-    if (!proposal || !('domain' in proposal) || !proposal.domain) {
+    if (!proposal || proposal.kind !== 'ready') {
       return sendApiError(reply, 409, 'ADDRESS_UNAVAILABLE', proposal?.reason ?? 'No mailbox address is available.')
     }
-    if (!body.localPart && !proposal.localPart) return sendApiError(reply, 409, 'INVALID_LOCAL_PART', 'Choose an address label.')
     try {
       const mailbox = await createAgentMailbox(prisma, { ...input, createdByUserId: input.userId,
-        defaultDomain: proposal.domain, localPart: proposal.localPart ?? body.localPart!,
+        defaultDomain: proposal.domain, localPart: proposal.localPart,
         principalUserId: authority.principalUserId, displayName: proposal.displayName,
         inferenceOrigin: inferenceOrigin(actor),
         personalAssignment: proposal.personalAssignment })
