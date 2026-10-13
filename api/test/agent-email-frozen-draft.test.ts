@@ -18,23 +18,26 @@ const frozen = {
   },
 }
 
-const makeApp = (options: { args?: unknown; actorId?: string; active?: boolean } = {}) => {
+const makeApp = (options: { args?: unknown; actorId?: string; active?: boolean;
+  requiredApproverUserId?: string | null; role?: 'owner' | 'admin' | 'member'; personal?: boolean } = {}) => {
   const prisma = {
     organization: { findUnique: async () => ({ externalOrgId: null }) },
     organizationMember: {
       findFirst: async () => options.active === false ? null : { id: ids.user },
-      findUnique: async () => options.active === false ? null : { role: 'owner', deactivatedAt: null },
+      findUnique: async () => options.active === false ? null : { role: options.role ?? 'owner', deactivatedAt: null },
     },
     teamMember: { count: async () => 1 },
     agent: {
       findFirst: async () => ({ id: ids.agent, organizationId: ids.org, ownerUserId: null,
-        systemManaged: true, agentKind: 'shared', visibility: 'team', parentAgentId: null }),
+        systemManaged: true, agentKind: 'shared', visibility: 'team', parentAgentId: null,
+        executionMode: options.personal ? 'external_mcp' : 'inference' }),
       findUniqueOrThrow: async () => ({ agentKind: 'shared', name: 'Research' }),
     },
     agentMailbox: { findFirst: async () => ({ id: ids.mailbox, agentId: ids.agent, teamId: ids.team,
-      principalUserId: null, address: 'research@team.org.nessie.works', displayName: 'Research' }) },
+      principalUserId: options.personal ? ids.user : null, address: 'research@team.org.nessie.works', displayName: 'Research' }) },
     approvalRequest: { findFirst: async () => ({ id: ids.approval, agentId: ids.agent,
-      requiredApproverUserId: ids.user, context: { emailConversationId: ids.conversation },
+      requiredApproverUserId: options.requiredApproverUserId === undefined ? ids.user : options.requiredApproverUserId,
+      context: { emailConversationId: ids.conversation },
       resumeState: { args: options.args ?? frozen }, status: 'pending', expiresAt: new Date('2036-01-01') }) },
     // A later normal or spam message must never be consulted while reviewing a frozen draft.
     emailMessage: { findFirst: async () => { throw new Error('Preview consulted a newer email') } },
@@ -42,7 +45,7 @@ const makeApp = (options: { args?: unknown; actorId?: string; active?: boolean }
   } as unknown as PrismaClient
   const app = Fastify()
   registerAgentEmailDraftRoutes(app, { prisma, requireActorContext: () => ({
-    actor: { actorId: options.actorId ?? ids.user, actorType: 'user', roles: ['owner'] },
+    actor: { actorId: options.actorId ?? ids.user, actorType: 'user', roles: [options.role ?? 'owner'] },
     tenant: { organizationId: ids.org, teamId: ids.team }, actionContext: {},
   }) as AuthorizedActionContext } as never)
   return app
@@ -65,6 +68,45 @@ test('hosted preview refuses unbound drafts, a different mailbox and a different
     [{ args: { ...frozen, frozenEmailSend: { ...frozen.frozenEmailSend, mailboxId: randomUUID() } } }, 404],
     [{ actorId: randomUUID() }, 404],
     [{ active: false }, 404],
+  ] as const) {
+    const app = makeApp(options)
+    try {
+      const response = await app.inject(`/api/agent-email/approvals/${ids.approval}/draft`)
+      assert.equal(response.statusCode, expected, response.body)
+      assert.equal(response.headers['cache-control'], 'private, no-store')
+    } finally { await app.close() }
+  }
+})
+
+test('ordinary frozen drafts preserve owner/admin fallback and a pinned steward distinct from the requester', async () => {
+  const otherSteward = randomUUID()
+  for (const options of [
+    { requiredApproverUserId: null, role: 'owner' as const },
+    { requiredApproverUserId: null, role: 'admin' as const, actorId: randomUUID() },
+    { requiredApproverUserId: otherSteward, actorId: otherSteward },
+  ]) {
+    const app = makeApp(options)
+    try {
+      const response = await app.inject(`/api/agent-email/approvals/${ids.approval}/draft`)
+      assert.equal(response.statusCode, 200, response.body)
+      assert.deepEqual(response.json().data.to, frozen.to)
+    } finally { await app.close() }
+  }
+  const member = makeApp({ requiredApproverUserId: null, role: 'member' })
+  try { assert.equal((await member.inject(`/api/agent-email/approvals/${ids.approval}/draft`)).statusCode, 404) }
+  finally { await member.close() }
+})
+
+test('external frozen drafts always require the exact personal owner even for organization admins', async () => {
+  const args = { ...frozen, frozenEmailSend: { ...frozen.frozenEmailSend, scope: 'external_draft' } }
+  for (const [options, expected] of [
+    [{ personal: true, args, role: 'member' as const }, 200],
+    [{ personal: true, args, requiredApproverUserId: null }, 404],
+    [{ personal: true, args, actorId: randomUUID() }, 404],
+    [{ args }, 404],
+    [{ personal: true, args: { ...args, frozenEmailSend: {
+      ...args.frozenEmailSend, principalUserId: randomUUID(),
+    } } }, 404],
   ] as const) {
     const app = makeApp(options)
     try {

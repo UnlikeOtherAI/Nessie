@@ -128,3 +128,9 @@ forged model bindings, exact proof consumption, one-row/one-job retries, source
 revocation before queue and SES, and external owner approval without inference.
 The existing external-chat suite checks its unchanged personal connection and
 provider-error boundaries. No browser suite is added to CI.
+
+Frozen ordinary-agent draft previews preserve the existing approver gate: a
+pinned steward alone can read them, or an unpinned request falls back to a live
+selected-team organisation owner/admin with mailbox access. The binding's
+requester identifies source authority and need not be the reviewer. External
+product drafts remain pinned to the exact personal mailbox principal.
