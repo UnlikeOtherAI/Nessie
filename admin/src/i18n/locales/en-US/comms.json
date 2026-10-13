@@ -718,6 +718,6 @@
     "openConversation": "Open conversation",
     "retry": "Retry instruction",
     "retryHelp": "Retry to recover this instruction before editing it.",
-    "replyTarget": "Reply target"
+    "replyTarget": "Replying to this email"
   }
 }
