@@ -3,7 +3,8 @@ import { WorkerModelSnapshotSchema } from '../generic-workers.js'
 import { test } from 'node:test'
 import { LocalInferenceAttemptRequestSchema, ObservedLocalModelSchema } from '../local-agent-inference.js'
 import {
-  isExecutorLocalWeightsSource, personalInferenceAuthorityDecision, sameExecutorInferenceSource, isPersonalInferenceBuiltin,
+  isExecutorLocalWeightsSource, personalInferenceAuthorityDecision,
+  sameExecutorInferenceSource, isPersonalInferenceBuiltin,
   type PersonalInferenceAuthority, type PersonalInferencePrincipal,
 } from '../personal-inference-authority.js'
 
