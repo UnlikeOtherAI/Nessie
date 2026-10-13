@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto'
 import { Prisma, type PrismaClient } from '@prisma/client'
-import { EMAIL_EXTRACTION_VERSION, emailSourceHash, extractNewEmailText, type ParsedEmail } from '@nessie/agent-mail'
+import { EMAIL_EXTRACTION_VERSION, emailSourceHash, extractNewEmailText, isOversizeEmailStub, type ParsedEmail } from '@nessie/agent-mail'
 import { chunkPlainText } from '@nessie/knowledge'
 import type { DecisionModelClient, ModelClient } from '@nessie/runtime'
 import { EMBEDDING_DIMENSIONS, redactDetectedSecrets } from '@nessie/schemas'
@@ -56,6 +56,13 @@ export const processEmailClaim = async (deps: EmailProcessingDeps, claim: Claim)
     include: { processing: true, conversation: true, mailbox: { include: { agent: true } } },
   })
   if (!source?.processing || source.processing.leaseToken !== claim.leaseToken) return
+  if (isOversizeEmailStub(source)) {
+    await withLiveEmailClaim(deps.prisma, claim, tx => tx.emailMessageProcessing.update({
+      where: { messageId: source.id }, data: { indexState: 'skipped', admissionState: 'skipped',
+        leaseToken: null, leaseUntil: null },
+    }))
+    return
+  }
   const mailbox = source.mailbox
   const { origin, authorizerId } = mailboxExecutionOrigin(mailbox)
   const authority = () => assertMailboxExecutionAuthority(deps.prisma, mailbox)

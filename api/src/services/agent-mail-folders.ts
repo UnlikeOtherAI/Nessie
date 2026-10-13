@@ -1,5 +1,5 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
-import { normalizeSender } from '@nessie/agent-mail'
+import { normalizeSender, isOversizeEmailStub } from '@nessie/agent-mail'
 
 /** The message lock serializes restoration with cleanup and every delayed projection write. */
 export const moveMailboxMessage = async (
@@ -44,6 +44,7 @@ export const moveMailboxMessage = async (
     // Restore is never an instruction to send: only the index is queued.
     await tx.emailMessageProcessing.create({ data: {
       messageId: message.id, version: message.processingVersion + 1, admissionState: 'skipped',
+      indexState: isOversizeEmailStub(message) ? 'skipped' : 'pending',
       admissionDecision: { wake: false, reason: 'restoration_is_not_send_authority' },
     } })
   }
