@@ -107,6 +107,8 @@ const makePrisma = (fake: Fake = {}): PrismaClient =>
         const mail = MAIL[where.conversationId]
         return mail
           ? [{
+            id: where.conversationId,
+            processingVersion: 0,
             ccAddresses: [],
             classification: null,
             deliveryState: null,

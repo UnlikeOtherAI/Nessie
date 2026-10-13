@@ -1,4 +1,4 @@
-import { createHash } from 'node:crypto'
+import { agentMailSourceHash } from '@nessie/runtime'
 import { verdictsBlockAutonomy, type ReceiptVerdicts } from './classification.js'
 
 export const EMAIL_EXTRACTION_VERSION = 'quoted-tail-v1'
@@ -44,5 +44,4 @@ export const extractNewEmailText = (body: string, earlierBodies: string[]): stri
   return text || original
 }
 
-export const emailSourceHash = (subject: string, text: string): string =>
-  createHash('sha256').update(JSON.stringify([subject, text])).digest('hex')
+export const emailSourceHash = agentMailSourceHash
