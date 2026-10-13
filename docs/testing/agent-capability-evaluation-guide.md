@@ -226,6 +226,12 @@ natural follow-up and manual configuration evidence.
 - [ ] An assistant can read and save the same folder policy with
   `email_account_actions_read` and `email_account_actions_set`, preserving
   unrelated folder choices and existing permission/approval boundaries.
+- [ ] A live PA or Designer can inspect, set and reset recovery cadence through
+  `email_account_sync_settings`; saved and effective intervals agree with the
+  same account UI, without changing credentials, cursors or incoming policy.
+- [ ] New mail controls use fresh selected-team UOA authority; revoked roles
+  fail closed, and unattended PA/Designer turns cannot change actions, helper
+  access or recovery cadence.
 - [ ] A decision-capture agent reads the colleague thread, amends the existing
   canonical project document, and incorporates a later correction without
   inventing approvals or creating a duplicate document.
