@@ -16,8 +16,8 @@ import { encodeClientsReplyToken } from '@nessie/team-admin'
 
 /*
  * The send gate (docs/plans/2026-09-28-comms/meta-channel-agents.md §5): a
- * reply goes out without a person only when all four conditions hold. Each
- * test below breaks exactly one; the first proves the all-clear.
+ * Email always needs a human. Other providers may reply without a person
+ * only when all four conditions hold; the first proves that all-clear.
  */
 
 const ORG = '00000000-0000-4000-8000-000000000001'
@@ -36,6 +36,7 @@ const MONITOR = '00000000-0000-4000-8000-00000000000e'
 const MANAGER = '00000000-0000-4000-8000-00000000000f'
 
 type Fake = {
+  provider?: 'facebook' | 'email'
   mode?: 'on_request' | 'draft' | 'auto'
   grants?: Record<string, 'manager' | 'responder'>
   live?: readonly string[]
@@ -58,7 +59,7 @@ const makePrisma = (fake: Fake = {}): PrismaClient => {
         id: CONVERSATION,
         assignedUserId: fake.assignedUserId ?? null,
         streams: [{ stream: { endpoint: {
-          id: ENDPOINT, organizationId: ORG, teamId: TEAM, label: 'Harbour Books', provider: 'facebook',
+          id: ENDPOINT, organizationId: ORG, teamId: TEAM, label: 'Harbour Books', provider: fake.provider ?? 'facebook',
           monitorUserId: fake.monitorUserId === undefined ? MONITOR : fake.monitorUserId, roomChannelId: ROOM,
         } } }],
       }),
@@ -116,7 +117,7 @@ const evaluate = (prisma: PrismaClient, context = makeContext(), input: {
     purpose: 'purpose' in input ? input.purpose : CLIENTS_REPLY_PURPOSE,
   })
 
-test('all four conditions hold: the reply goes out without a person', async () => {
+test('all four conditions hold for a non-email provider: the reply goes out without a person', async () => {
   const decision = await evaluate(makePrisma())
   assert.deepEqual(decision, { externalSources: [], reason: null, required: false })
   const hook = buildClientsReplyApprovalHook(makePrisma(), makeContext(), {
@@ -125,6 +126,21 @@ test('all four conditions hold: the reply goes out without a person', async () =
   // Owned, not null: the reply never falls through to standing consent.
   assert.deepEqual(await hook({ toolName: 'clients_reply', args: args() }), { escalate: false })
   assert.equal(await hook({ toolName: 'mailbox_send', args: {} }), null, 'every other tool is not its to decide')
+})
+
+test('every email mode requires a human even for its own automatic customer wake', async () => {
+  for (const mode of ['auto', 'draft', 'on_request'] as const) {
+    const prisma = makePrisma({ provider: 'email', mode })
+    assert.deepEqual(await evaluate(prisma), {
+      externalSources: [], reason: 'role_needs_approval', required: true,
+    }, mode)
+    const hook = buildClientsReplyApprovalHook(prisma, makeContext(), {
+      purpose: CLIENTS_REPLY_PURPOSE, requesterUserId: null,
+    })
+    const result = await hook({ toolName: 'clients_reply', args: args() })
+    assert.ok(result?.escalate, mode)
+    assert.equal(result.requiredApproverUserId, MONITOR, mode)
+  }
 })
 
 test('a role that is not auto forces approval', async () => {
