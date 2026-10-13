@@ -25,6 +25,8 @@
     "knowledgeRail": "Docs",
     "parents": {
       "back": "Retour",
+      "backAgentActivity": "Retour à l’activité des agents",
+      "backAccount": "Retour au compte",
       "backChannels": "Retour aux canaux",
       "backProjects": "Retour aux projets",
       "backKnowledge": "Retour à la base de connaissances",

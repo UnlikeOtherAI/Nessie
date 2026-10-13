@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 
 import { routeBackLabelKey } from '../src/navigation/route-back-labels'
@@ -42,5 +43,19 @@ test('client settings belong to Admin on reload, while client work stays in Clie
   }
   for (const path of ['/comms/businesses', '/comms/locations', '/comms/customers']) {
     assert.equal(matchSurface(path)?.surface.section, 'comms', path)
+  }
+})
+
+test('Clients activity parent labels resolve in every supported locale', () => {
+  const labels = ['Back to Agent Activity', 'Back to Account']
+  for (const locale of ['en-GB', 'en-US', 'cs', 'de', 'es', 'fr', 'it']) {
+    const shell = JSON.parse(readFileSync(new URL(`../src/i18n/locales/${locale}/shell.json`, import.meta.url), 'utf8'))
+    for (const label of labels) {
+      const key = routeBackLabelKey(label)
+      assert.ok(key, label)
+      const value = shell.navigation.parents[key.slice('navigation.parents.'.length)]
+      assert.equal(typeof value, 'string', `${locale}: ${key}`)
+      assert.ok(value.trim().length > 0 && value !== key, `${locale}: untranslated ${key}`)
+    }
   }
 })

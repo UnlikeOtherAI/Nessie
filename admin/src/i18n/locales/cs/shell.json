@@ -25,6 +25,8 @@
     "knowledgeRail": "Dok.",
     "parents": {
       "back": "Zpět",
+      "backAgentActivity": "Zpět k aktivitě agentů",
+      "backAccount": "Zpět k účtu",
       "backChannels": "Zpět na kanály",
       "backProjects": "Zpět na projekty",
       "backKnowledge": "Zpět do znalostní báze",

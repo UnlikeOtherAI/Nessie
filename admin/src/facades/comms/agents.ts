@@ -82,7 +82,7 @@ export const useCommsAccountActivity = (id: string | undefined, threadId: string
   const api = useApiClient()
   return useQuery({
     enabled: Boolean(id),
-    queryKey: ['customer-comms', 'account-activity', id, threadId],
+    queryKey: customerCommsKeys.accountActivity(id, threadId),
     queryFn: async () => {
       const query = threadId ? `?thread=${encodeURIComponent(threadId)}` : ''
       return CommsAccountActivitySchema.parse(await api.get(`/api/comms/endpoints/${encodeURIComponent(id!)}/activity${query}`))
