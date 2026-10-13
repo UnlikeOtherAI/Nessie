@@ -93,6 +93,34 @@ databaseTest('Clients preview pins the human, selected team, exact frozen call a
       assert.deepEqual(oldPreview.json().data.replyReference, {
         occurredAt: message.occurredAt.toISOString(), coveredCount: 1,
       })
+      const contact = await prisma.commsContact.create({ data: { organizationId, teamId: fixture.teamId } })
+      const identity = await prisma.commsContactIdentity.create({ data: { organizationId, teamId: fixture.teamId,
+        contactId: contact.id, provider: 'email', senderKey: 'customer@example.test',
+        firstSeenAt: new Date(), lastSeenAt: new Date() } })
+      await prisma.commsStream.update({ where: { id: streamId }, data: { identityId: identity.id } })
+      const second = await prisma.commsConversation.create({ data: { organizationId, topic: 'Follow-up question' } })
+      const secondStream = await prisma.commsStream.create({ data: { endpointId, identityId: identity.id,
+        customerAddress: identity.senderKey, externalStreamId: randomUUID(), subject: 'Follow-up subject',
+        conversations: { create: { conversationId: second.id } } } })
+      const secondEmail = await prisma.commsMessage.create({ data: { conversationId: second.id,
+        streamId: secondStream.id, kind: 'inbound', body: 'A separate question', occurredAt: new Date() } })
+      const combined = { ...args, replyToken: encodeClientsReplyToken({ c: conversationId, s: streamId,
+        m: message.id, r: 1, f: 1, e: [secondEmail.id, message.id], x: [
+          { c: conversationId, s: streamId, r: 1, f: 1 }, { c: second.id, s: secondStream.id, r: 1, f: 1 },
+        ] }) }
+      await prisma.approvalRequest.update({ where: { id: approval.id },
+        data: { resumeState: { args: combined }, argsHash: hashJsonValue(combined) } })
+      const combinedPreview = await preview()
+      assert.equal(combinedPreview.statusCode, 200, combinedPreview.body)
+      assert.deepEqual(combinedPreview.json().data.coveredEmails, [
+        { id: secondEmail.id, conversationId: second.id, subject: secondStream.subject,
+          occurredAt: secondEmail.occurredAt.toISOString(), replyTarget: false },
+        { id: message.id, conversationId, subject: 'Printer support',
+          occurredAt: message.occurredAt.toISOString(), replyTarget: true },
+      ], 'review keeps selected order, source subjects and exactly one RFC target')
+      await prisma.commsConversation.update({ where: { id: second.id }, data: { revision: 2 } })
+      assert.equal((await preview()).statusCode, 409, 'a changed secondary email thread refuses the whole preview')
+      await prisma.commsConversation.update({ where: { id: second.id }, data: { revision: 1 } })
       await prisma.commsEndpointAgentAccess.delete({ where: { endpointId_agentId: { endpointId, agentId: agent.id } } })
       assert.equal((await preview()).statusCode, 404, 'revoking the agent grant removes the preview')
       assert.equal(await prisma.mailboxSendAction.count({ where: { connectionId: fixture.mailboxId } }), 0,
