@@ -801,6 +801,6 @@
     "default": "Intera casella",
     "inherit": "Eredita",
     "none": "Nessuna azione",
-    "permissionHint": "Sono disponibili solo gli agenti con accesso esistente. I permessi di invio e approvazione restano invariati."
+    "permissionHint": "Sono disponibili solo gli agenti con accesso esistente. Una persona deve premere Invia per ogni email."
   }
 }
