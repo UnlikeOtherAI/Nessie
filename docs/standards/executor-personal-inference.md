@@ -137,3 +137,10 @@ Focused authority regression invocation and the limits of its evidence are in
 The staged OAuth and explicit companion host-delegation contract is documented
 in [personal inference auth](../executor-protocol/personal-inference-auth.md);
 its pending activation prerequisites remain mandatory.
+
+
+A signed private-authority projection is also bound to the daemon's actual
+locally paired API origin before command dispatch. Another pairing cannot
+nominate the protected origin merely by signing matching owner/subject fields.
+Missing legacy metadata still follows the guard's inactive/protected decision;
+malformed or foreign authority is rejected whenever it is supplied.

@@ -21,6 +21,7 @@ const fixture = () => {
   let parentEpoch = 1n
   let member = true
   let revoked = false
+  let renewAfterDelegationRead = false
   const host = { id: hostId, connectionEpoch: 1, executorId, organizationId, custodianUserId: ownerId,
     publicKey: key, publicKeyFingerprint: personalCompanionKeyFingerprint(key), transport: 'executor', role: 'chatgpt',
     personalProfileId: profileId, personalDelegationId: delegationId, personalTeamId: teamId }
@@ -34,7 +35,14 @@ const fixture = () => {
       where: { parentConnectionEpoch: bigint; publicKey: string; publicKeyFingerprint: string; profileId: string },
     }) => !revoked && where.parentConnectionEpoch === delegation.parentConnectionEpoch
       && where.publicKey === delegation.publicKey && where.publicKeyFingerprint === delegation.publicKeyFingerprint
-      && where.profileId === delegation.profileId ? delegation : null },
+      && where.profileId === delegation.profileId ? (() => {
+        const captured = { ...delegation }
+        if (renewAfterDelegationRead) {
+          parentEpoch = 2n
+          delegation.parentConnectionEpoch = 2n
+        }
+        return captured
+      })() : null },
     executor: { findFirst: async () => ({ activeConnectionEpoch: parentEpoch, organizationId,
       pairingOwnerUserId: ownerId, pairingTeamId: teamId }) },
     organization: { findUnique: async () => ({ externalOrgId: null }) },
@@ -43,7 +51,8 @@ const fixture = () => {
     teamMember: { findFirst: async () => member ? { userId: ownerId } : null },
   } as unknown as PrismaClient
   return { prisma, setEpoch: (epoch: bigint) => { parentEpoch = epoch },
-    revokeMember: () => { member = false }, revokeHost: () => { revoked = true } }
+    revokeMember: () => { member = false }, revokeHost: () => { revoked = true },
+    renewDuringProjection: () => { renewAfterDelegationRead = true } }
 }
 
 const input = { hostId, organizationId, executorConnectionEpoch: '1' }
@@ -71,4 +80,14 @@ test('renewed parent, owner membership loss and hosted mode fence delegated work
   assert.equal(await authorizeLocalInferenceDaemon(host.prisma, input, { config }), null)
   assert.equal(await authorizeLocalInferenceDaemon(fixture().prisma, input,
     { config: { ...config, mode: 'hosted' } }), null)
+})
+
+
+test('a reconnect between the signed delegation read and fresh host projection cannot authorize the old epoch', async () => {
+  const world = fixture()
+  world.renewDuringProjection()
+  assert.equal(await authorizeLocalInferenceDaemon(world.prisma, input, { config }), null)
+  // The newly attested epoch is usable only under its own signed envelope.
+  assert.equal((await authorizeLocalInferenceDaemon(world.prisma, { ...input, executorConnectionEpoch: '2' },
+    { config }))?.personalAuthority?.parentConnectionEpoch, '2')
 })

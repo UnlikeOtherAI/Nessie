@@ -7,17 +7,33 @@ import { resolveExecutorPersonalPrincipal } from './executor-personal-principal.
 /** Revalidate current delegated host custody through fresh identity/team authority. */
 export const resolvePersonalInferenceHostPrincipal = async (
   prisma: PrismaClient | Prisma.TransactionClient,
-  input: { hostId: string; organizationId: string; teamId: string; ownerUserId: string; config: NessieConfig },
+  input: {
+    hostId: string; organizationId: string; teamId: string; ownerUserId: string; config: NessieConfig
+    expectedAuthority?: {
+      executorId: string; delegationId: string; publicKey: string; publicKeyFingerprint: string
+      parentConnectionEpoch: string
+    }
+  },
 ): Promise<PersonalInferencePrincipal> => {
   if (input.config.mode !== 'local' && !input.config.api.publicUrl) throw new Error('CHATGPT_ORIGIN_INVALID')
   const host = await prisma.localInferenceHost.findFirst({ where: {
     id: input.hostId, organizationId: input.organizationId, custodianUserId: input.ownerUserId,
     role: 'chatgpt', transport: 'executor', personalTeamId: input.teamId, revokedAt: null,
-  }, select: { executorId: true, publicKeyFingerprint: true, personalProfileId: true, personalDelegation: true } })
+  }, select: { executorId: true, publicKey: true, publicKeyFingerprint: true,
+    personalProfileId: true, personalDelegation: true } })
   const delegation = host?.personalDelegation
   if (!host?.executorId || !delegation || delegation.revokedAt || delegation.receiptOnlyAt
     || delegation.expiresAt <= new Date() || delegation.profileId !== host.personalProfileId
     || delegation.publicKeyFingerprint !== host.publicKeyFingerprint) throw new Error('CHATGPT_HOST_UNAVAILABLE')
+  // A fresh read must not silently replace the signed envelope's custody epoch
+  // or key with a newer reattestation that happens to name the same person.
+  const expected = input.expectedAuthority
+  if (expected && (host.executorId !== expected.executorId || delegation.executorId !== expected.executorId
+    || delegation.id !== expected.delegationId
+    || delegation.parentConnectionEpoch.toString() !== expected.parentConnectionEpoch
+    || host.publicKey !== expected.publicKey || delegation.publicKey !== expected.publicKey
+    || host.publicKeyFingerprint !== expected.publicKeyFingerprint
+    || delegation.publicKeyFingerprint !== expected.publicKeyFingerprint)) throw new Error('CHATGPT_AUTHORITY_CHANGED')
   const principal = await resolveExecutorPersonalPrincipal(prisma, {
     config: input.config, executorId: host.executorId,
     connectionEpoch: delegation.parentConnectionEpoch.toString(), serverOrigin: delegation.serverOrigin,

@@ -273,6 +273,14 @@ settlement consumers must preserve those distinctions.
 Continuation receipts compare the original admission authority after projecting
 only its `runId` to the stored physical attempt's run. Principal, agent, origin,
 root and sole-reader pins remain exact; a later run cannot adopt another origin.
+
+
+Live host projection pins the initial signed executor, delegation, public key,
+fingerprint and parent epoch across its independent fresh read. A reconnect or
+reattest between those reads cannot replace the envelope's epoch with a newer
+one for the same person. Historical receipt authentication keeps its original
+immutable attempt epoch and does not use this live-work projection.
+
 ## Source claim and policy fencing
 
 Source publication and every execution claim serialize on the same locked Run
@@ -290,3 +298,12 @@ Disabling or revoking policy remains effective after Save. Same-principal PA
 and Designer helper admission resolves the owner's private overlay before
 comparing the inherited binding; it never compares a global definition's empty
 binding with the private choice.
+
+
+Historical receipt reads scope the physical run through its thread's channel
+organisation. Termination retry authority uses the original attempt's retained
+admission ID and exact resource, fence and run pins; it does not require the
+admission's mutable current attempt pointer after release. Settlement still
+checks its own current slot fence before changing capacity. The signed envelope
+purpose must exactly match the receipt purpose and cannot be supplied by a
+consumer override.

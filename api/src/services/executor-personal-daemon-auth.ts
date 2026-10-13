@@ -51,6 +51,9 @@ export const authorizeExecutorPersonalDaemon = async (
     const principal = await resolvePersonalInferenceHostPrincipal(prisma, {
       hostId: host.id, organizationId: host.organizationId,
       ownerUserId: host.custodianUserId, teamId: host.personalTeamId, config,
+      expectedAuthority: { executorId: host.executorId, delegationId: host.personalDelegationId,
+        publicKey: host.publicKey, publicKeyFingerprint: host.publicKeyFingerprint,
+        parentConnectionEpoch: input.executorConnectionEpoch },
     })
     const retained: PersonalInferencePrincipal = {
       serverOrigin: delegation.serverOrigin, identityIssuer: delegation.identityIssuer,
