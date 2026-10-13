@@ -127,7 +127,8 @@ dbTest('approved name remediation retains the oldest, avoids reserved suffixes a
         (${newer}::uuid, ${team}::uuid, 'sCoUt', '2026-01-02'),
         (${randomUUID()}::uuid, ${team}::uuid, 'Scout (2)', '2026-01-01')`
       const start = migration.indexOf('DO $$')
-      for (const statement of migration.slice(0, start).split(';').filter((part) => part.trim())) {
+      const setup = migration.slice(0, start).replace(/^--.*$/gm, '')
+      for (const statement of setup.split(';').filter((part) => part.trim())) {
         await tx.$executeRawUnsafe(statement)
       }
       await tx.$executeRawUnsafe(migration.slice(start))
