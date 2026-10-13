@@ -3,6 +3,7 @@ import { resolveAgentMailboxAuthority, type MailboxViewer } from '@nessie/runtim
 import { resolveUoaTeamAddress, mailboxLabelFromName, previewPersonalAssistantLocalPart } from '@nessie/team-admin'
 import { validateLocalPart, buildAddress } from '@nessie/agent-mail'
 import { uoaIdentityDirectory } from './uoa-identity-directory.js'
+import { channelInTeamWhere } from '@nessie/db'
 
 /** Read mutable UOA labels/profile; retain only mail-routing assignment when allocated. */
 export const proposeAgentMailbox = async (
@@ -11,7 +12,14 @@ export const proposeAgentMailbox = async (
   const authority = await resolveAgentMailboxAuthority(prisma, input)
   if (!authority.canRead || !input.teamId) return null
   const agent = await prisma.agent.findUniqueOrThrow({ where: { id: input.agentId },
-    select: { name: true, agentKind: true } })
+    select: { name: true, agentKind: true, executionMode: true } })
+  if (agent.executionMode === 'external_mcp' && !await prisma.channel.count({ where: {
+    organizationId: input.organizationId, deletedAt: null, archivedAt: null,
+    systemChannelType: 'external_agent', type: 'dm', visibility: 'private',
+    ...channelInTeamWhere(input.teamId), members: { some: { userId: input.userId } },
+    agentBindings: { some: { agentId: input.agentId } },
+  } })) return { ...authority, proposedAddress: null,
+    reason: 'Connect this agent’s external account in this team before enabling its email.' }
   const team = await prisma.team.findFirst({ where: { id: input.teamId,
     project: { organizationId: input.organizationId } }, select: { externalTeamId: true } })
   const labels = team?.externalTeamId ? await resolveUoaTeamAddress({ teamId: team.externalTeamId }) : null
