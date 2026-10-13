@@ -1,8 +1,10 @@
 import { z } from 'zod'
 
+const EmailTextSchema = z.string().min(1).max(100_000).refine(value => value.trim().length > 0)
+
 export const RequestedHostedEmailArgsSchema = z.object({
   to: z.array(z.string()).optional(), cc: z.array(z.string()).optional(), bcc: z.array(z.string()).optional(),
-  subject: z.string().optional(), text: z.string().min(1).max(100_000),
+  subject: z.string().optional(), text: EmailTextSchema,
 }).strict()
 
 /** Never accepted from model arguments; only the authorizer or external bridge constructs this binding. */
@@ -18,7 +20,7 @@ export const FrozenHostedEmailBindingSchema = HostedEmailSourceBindingSchema.ext
 }).strict()
 export const FrozenHostedEmailArgsSchema = z.object({
   to: z.array(z.string().email()).min(1), cc: z.array(z.string().email()), bcc: z.array(z.string().email()),
-  subject: z.string().min(1), text: z.string().min(1).max(100_000),
+  subject: z.string().min(1), text: EmailTextSchema,
   frozenEmailSend: FrozenHostedEmailBindingSchema,
 }).strict()
 export type FrozenHostedEmailArgs = z.infer<typeof FrozenHostedEmailArgsSchema>
