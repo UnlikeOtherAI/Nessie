@@ -151,6 +151,42 @@ with a successful switch and no `/api/hosts/address` request in the API's log.
 Make the client after the switch (`createApiClient(readCurrentToken())`), as
 `useTeamSwitchNavigation` does.
 
+### The selected sign-in follows a browser across origins
+
+Browser storage belongs to an origin. Modern sign-ins select a named API
+refresh cookie through a bearer-bound account-slot value in `localStorage`;
+a fresh tenant origin has neither value. Navigating there with only a URL
+therefore tries the legacy cookie and can return to Sign in even after a
+successful team switch. Signing in on the canonical origin and returning
+without a handoff repeats that loop.
+
+Before a browser changes documents, `prepareTenantDocumentNavigation` requests
+`POST /api/auth/tenant-handoff` with the current bearer and selected slot.
+The route requires a human, a matching live cookie session/provider, and a
+permitted origin. Tenant targets use the existing UOA host resolver and bounded
+membership directory gate from `/api/hosts/team`; no hierarchy or identity is
+copied. It returns a purpose-separated signed proof lasting 60 seconds, bound
+to the exact origin, account slot, user, session, refresh family and revocation
+generation. The proof contains no access or refresh token.
+
+The shared document-navigation helper places the proof in a fragment,
+preserving the original path, query and anchor. Fragments are absent from
+server request URLs and referrers. Startup removes it through the existing
+router, then redeems it through the session coordinator as explicit sign-in.
+`POST /api/auth/refresh` verifies the exact request Origin and current family,
+cookie possession, user generation and session revocation before using its
+ordinary UOA renewal and completion path. Only the signed slot is read or
+written. A refused proof fences ambient restoration rather than trying another
+saved account; transport failures, 429s and server outages retry the same
+attempt. No account is guessed from the cookie directory.
+
+`TenantHostGate` still owns live UOA team admission and holds all tenant
+content until the session and address agree. The handoff changes no access
+grant. Native shells retain their existing canonical-origin navigation and
+account persistence; they do not mint this browser cookie handoff. The
+[focused verification guide](../testing/tenant-session-handoff.md) covers the
+fresh-origin boundary and rejected-account isolation.
+
 **No tenant host keeps a team that is not its own.** A team address serves the
 app, so staying there once looked like the cheap answer, and it was the defect:
 switching teams on `general.kilomayo.nessie.works` left that URL over another

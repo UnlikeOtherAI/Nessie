@@ -6,7 +6,10 @@ import {
   type AgentMailConfig,
   type AgentMailTransport,
 } from '@nessie/agent-mail'
-import { recordConnectorUsage } from '@nessie/runtime'
+import { recordConnectorUsage, type EmailAttachment, type FileService } from '@nessie/runtime'
+import { outboundFileManifest, readOutboundFiles, resumeOutboundFiles, stageOutboundFiles } from './outbound-attachments.js'
+import { enqueueQueueJob } from '../../queue.js'
+import { AGENT_EMAIL_SEND_TOPIC } from '@nessie/schemas'
 
 /**
  * Outbound send — crash-safe by construction.
@@ -25,6 +28,7 @@ export type OutboundDeps = {
   prisma: PrismaClient
   transport: AgentMailTransport
   config: AgentMailConfig
+  files?: FileService
 }
 
 export type QueueOutboundInput = {
@@ -44,6 +48,7 @@ export type QueueOutboundInput = {
   text: string
   runId?: string | null
   approvalId?: string | null
+  attachments?: EmailAttachment[]
 }
 
 export class SuppressedRecipientError extends Error {
@@ -109,10 +114,16 @@ export const queueOutboundEmail = async (
   // An already-queued send for this exact tool call is the send, not a second
   // one. Checked before the transaction so a replay costs one indexed read.
   const existing = await deps.prisma.emailMessage.findUnique({
-    select: { conversationId: true, id: true, rfcMessageId: true },
+    select: { conversationId: true, id: true, rfcMessageId: true, outboundAttachments: true },
     where: { sendKey: input.sendKey },
   })
-  if (existing) return existing
+  if (existing) {
+    const hasStoredFiles = Array.isArray(existing.outboundAttachments) && existing.outboundAttachments.length > 0
+    if (input.attachments?.length || hasStoredFiles) {
+      await stageOutboundFiles(deps, existing.id, input.attachments ?? [])
+    }
+    return existing
+  }
 
   const mailbox = await deps.prisma.agentMailbox.findFirst({
     select: { address: true, channelId: true, displayName: true, id: true },
@@ -122,7 +133,7 @@ export const queueOutboundEmail = async (
 
   const rfcMessageId = `${randomUUID()}@${deps.config.domain}`
 
-  return deps.prisma.$transaction(async (tx) => {
+  const queued = await deps.prisma.$transaction(async (tx) => {
     // The refusals live INSIDE the write, not beside it. Exported helpers that
     // every caller must remember to call are helpers every caller can forget;
     // and counting outside the transaction let two concurrent runs both read
@@ -142,7 +153,8 @@ export const queueOutboundEmail = async (
         bccAddresses: input.bcc ?? [],
         ccAddresses: input.cc ?? [],
         conversationId,
-        deliveryState: 'queued',
+        deliveryState: input.attachments?.length ? null : 'queued',
+        outboundAttachments: outboundFileManifest(input.attachments),
         direction: 'outbound',
         envelopeRecipients: [...input.to, ...(input.cc ?? []), ...(input.bcc ?? [])],
         fromAddress: mailbox.address,
@@ -167,6 +179,8 @@ export const queueOutboundEmail = async (
       data: { lastMessageAt: new Date(), messageCount: { increment: 1 } },
       where: { id: conversationId },
     })
+    await enqueueQueueJob(tx, { idempotencyKey: `agent-email:send:${created.id}`,
+      payload: { emailMessageId: created.id, organizationId: input.organizationId }, topic: AGENT_EMAIL_SEND_TOPIC })
 
     return { conversationId, id: created.id, rfcMessageId }
   }).catch(async (error) => {
@@ -181,6 +195,8 @@ export const queueOutboundEmail = async (
     }
     throw error
   })
+  if (input.attachments?.length) await stageOutboundFiles(deps, queued.id, input.attachments)
+  return queued
 }
 
 const resolveOutboundThread = async (
@@ -255,6 +271,9 @@ export const dispatchQueuedEmail = async (
   deps: OutboundDeps,
   emailMessageId: string,
 ): Promise<DispatchResult> => {
+  const preparing = await deps.prisma.emailMessage.findFirst({ where: { id: emailMessageId,
+    direction: 'outbound', deliveryState: null }, select: { id: true, organizationId: true, outboundAttachments: true } })
+  if (preparing) await resumeOutboundFiles(deps, preparing)
   const claimed = await deps.prisma.emailMessage.updateMany({
     data: { deliveryState: 'sending' },
     where: { deliveryState: 'queued', id: emailMessageId },
@@ -271,6 +290,8 @@ export const dispatchQueuedEmail = async (
       inReplyTo: true,
       mailbox: { select: { agentId: true, channelId: true, id: true } },
       organizationId: true,
+      id: true,
+      outboundAttachments: true,
       referencesIds: true,
       rfcMessageId: true,
       sentByRunId: true,
@@ -288,7 +309,9 @@ export const dispatchQueuedEmail = async (
   const cc = asList(message.ccAddresses)
   const bcc = asList(message.bccAddresses)
 
+  try {
   const raw = buildOutboundMime({
+    attachments: await readOutboundFiles(deps, message),
     bcc,
     cc,
     fromAddress: message.fromAddress,
@@ -301,7 +324,6 @@ export const dispatchQueuedEmail = async (
     to,
   })
 
-  try {
     const { sesMessageId } = await deps.transport.sendRaw({
       destinations: [...to, ...cc, ...bcc],
       fromAddress: message.fromAddress,

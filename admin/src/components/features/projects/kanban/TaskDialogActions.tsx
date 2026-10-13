@@ -6,6 +6,7 @@ import { statusLabel } from './kanban-config'
 type TaskDialogActionsProps = {
   archived: boolean
   canSubmit: boolean
+  canChangeStatus?: boolean
   onCancel: () => void
   onClose: () => void
   onRestore: () => void
@@ -17,6 +18,7 @@ type TaskDialogActionsProps = {
 export const TaskDialogActions = ({
   archived,
   canSubmit,
+  canChangeStatus = true,
   onCancel,
   onClose,
   onRestore,
@@ -36,7 +38,7 @@ export const TaskDialogActions = ({
           >
             {t('taskDialog.unarchive')}
           </button>
-        ) : archived ? (
+        ) : !canChangeStatus ? null : archived ? (
           <button
             className="text-xs font-semibold text-[color:var(--tx3)] hover:text-[color:var(--tx)]"
             onClick={onRestore}
