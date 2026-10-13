@@ -142,7 +142,7 @@ dbTest('a private builtin grant never changes paid embedding on a shared channel
     data: { personalInferenceSnapshot: Prisma.DbNull } })
   await f.prisma.thread.update({ where: { id: f.thread.id }, data: { agentId: f.seed.agentId } })
   await f.prisma.channel.update({ where: { id: f.thread.channelId }, data: {
-    type: 'channel', visibility: 'public', dmKey: null } })
+    type: 'standard', visibility: 'public', dmKey: null } })
   const deps = spy(f.prisma)
   deps.allowModelAccess()
   await executeMessageEmbedJob(deps, { messageId: f.origin.id, organizationId: f.seed.organizationId,

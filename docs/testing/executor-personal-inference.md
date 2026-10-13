@@ -229,3 +229,5 @@ Exact receipt ACK compares the complete serialized result canonically, so schema
 parsing or restart key ordering does not change identity. Source/fences and all
 outcome, reasoning, continuation, tool and usage values remain in the comparison.
 The existing restarted/unknown-write fixtures retain liability until that ACK.
+
+The signed admission and embedding fixtures use organisation-scoped builtin rows with the production surface/delegation tuples. Shared-origin refusal uses an ordinary `standard` channel; no database invariant is relaxed for fixture setup.

@@ -56,7 +56,7 @@ for (const revoked of ['setting', 'generation', 'policy_version', 'binding', 're
       await f.prisma.teamMember.create({ data: { teamId: f.teamId, userId: other.id } })
       const shared = await f.prisma.channel.create({ data: { organizationId: f.seed.organizationId,
         projectId: f.thread.channel.projectId, teamId: f.teamId, label: 'Shared attempted origin',
-        slug: `shared-attempt-${randomUUID()}`, type: 'channel', visibility: 'public' } })
+        slug: `shared-attempt-${randomUUID()}`, type: 'standard', visibility: 'public' } })
       f.extraChannelIds.push(shared.id)
       await f.prisma.channelMember.createMany({ data: [f.owner.id, other.id].map(userId => ({
         channelId: shared.id, userId })) })
