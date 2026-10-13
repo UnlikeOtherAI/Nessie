@@ -39,11 +39,12 @@ runDatabaseTest('start, wait, review and close drive a real bridge, and a wait g
   const userId = randomUUID()
   const agentId = randomUUID()
   const executorId = randomUUID()
+  const teamId = randomUUID()
   const ids: { channelId?: string; projectId?: string; runId?: string; teamId?: string; threadId?: string } = {}
   let harness: CodingHarness | undefined
   let daemon: ReturnType<typeof startStandInDaemon> | undefined
   const actor = AuthorizedActionContextSchema.parse({
-    actor: { actorType: 'user', actorId: userId }, tenant: { organizationId },
+    actor: { actorType: 'user', actorId: userId }, tenant: { organizationId, teamId },
     actionContext: { requestId: randomUUID() },
   })
   try {
@@ -63,13 +64,13 @@ runDatabaseTest('start, wait, review and close drive a real bridge, and a wait g
     await prisma.organizationMember.create({ data: { organizationId, userId, role: 'member' } })
     const toolPolicy = await localAppsToolPolicy(prisma, organizationId)
     await prisma.agent.create({ data: { id: agentId, name: 'CTO', organizationId, toolPolicy } })
+    const project = await prisma.project.create({ data: { name: 'p', organizationId } })
+    ids.projectId = project.id
+    const team = await prisma.team.create({ data: { id: teamId, name: 't', projectId: project.id } })
+    ids.teamId = team.id
     await seedLocalAppsExecutor(prisma, actor, {
       agentId, codingSessions: facts, executorId, mcpServers: ['coding-sessions', 'kelpie'], organizationId, userId,
     })
-    const project = await prisma.project.create({ data: { name: 'p', organizationId } })
-    ids.projectId = project.id
-    const team = await prisma.team.create({ data: { name: 't', projectId: project.id } })
-    ids.teamId = team.id
     const channel = await prisma.channel.create({ data: {
       label: 'c', slug: `c-${randomUUID()}`, organizationId, projectId: project.id, teamId: team.id,
     } })

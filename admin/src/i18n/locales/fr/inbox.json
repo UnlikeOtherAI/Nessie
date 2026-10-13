@@ -35,6 +35,12 @@
   },
   "alertRow": {
     "someone": "Quelqu’un",
+    "smsApplicationDecision": {
+      "approved": "Votre demande de numéro SMS ({{country}}) a été approuvée — choisissez un numéro",
+      "rejected": "Votre demande de numéro SMS ({{country}}) a été refusée — voir pourquoi",
+      "expired": "Votre demande de numéro SMS ({{country}}) a expiré",
+      "unknown": "Une demande de numéro SMS a reçu une décision"
+    },
     "teamInvitation": "Vous avez été invité à rejoindre une équipe",
     "invitedBy": "{{name}} vous a invité à rejoindre {{target}}",
     "invitedTo": "Vous êtes invité à rejoindre {{target}}",

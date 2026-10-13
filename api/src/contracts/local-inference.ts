@@ -6,7 +6,6 @@ import {
   LocalInferenceExecutorHostRequestSchema,
   LocalInferenceExecutorHostSchema,
   LocalInferenceHostListSchema,
-  LocalInferenceBindingStatusSchema,
   LocalInferenceGoodbyeSchema,
   ObservedLocalModelSchema,
 } from '@nessie/schemas'
@@ -14,7 +13,6 @@ import { z } from 'zod'
 
 export {
   AgentAvailabilityProjectionSchema,
-  LocalInferenceBindingStatusSchema,
   LocalInferenceHostListSchema,
 }
 export { LocalInferenceDaemonChallengeSchema, LocalInferenceDaemonConnectionSchema }
@@ -42,19 +40,6 @@ export const PrepareLocalInferenceBindingBodySchema = z.object({
   modelName: z.string().trim().min(1).max(200),
 }).strict()
 
-/** The daemon only confirms an already-prepared exact binding. */
-export const ConfirmLocalInferenceBindingBodySchema = z.object({
-  challengeId: z.string().uuid(),
-  signature: z.string().min(16).max(16_384),
-}).strict()
-
-/** The browser checks this server-derived transition before Designer Save can
- * select a local lane. A local UI acknowledgement is never sufficient. */
-export const LocalInferenceBindingStatusResponseSchema = z.object({
-  bindingId: z.string().uuid(),
-  status: LocalInferenceBindingStatusSchema,
-}).strict()
-
 export const LocalInferenceHeartbeatSchema = z.object({
   inventory: z.array(ObservedLocalModelSchema).max(100),
   paused: z.boolean(),
@@ -63,11 +48,4 @@ export const LocalInferenceHeartbeatSchema = z.object({
 export const LocalInferenceGoodbyeRequestSchema = z.object({
   envelope: LocalInferenceSignedEnvelopeSchema,
   goodbye: LocalInferenceGoodbyeSchema,
-}).strict()
-
-/** A machine-signed capability fetch for the native confirmation dialog.
- * Labels are server-derived; no browser-provided text reaches the dialog. */
-export const LocalInferenceConsentDisplayRequestSchema = z.object({
-  challengeId: z.string().uuid(),
-  envelope: LocalInferenceSignedEnvelopeSchema,
 }).strict()

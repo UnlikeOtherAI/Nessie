@@ -146,7 +146,9 @@
     "namedThinking": "{{name}} is thinking…",
     "thinkingPlaceholder": "… thinking …",
     "messageFrom": "Message from {{name}}",
-    "openAuthor": "Open {{name}}"
+    "openAuthor": "Open {{name}}",
+    "showAll": "Show all",
+    "showLess": "Show less"
   },
   "header": {
     "personalAssistant": "Personal Assistant",
@@ -268,6 +270,7 @@
       "continuing": "Continuing the requested work…"
     },
     "loading": "Thinking…",
+    "readingMessages": "Reading new messages…",
     "viewProcess": "View {{name}}’s thought process"
   },
   "todo": {
@@ -822,8 +825,12 @@
       "closeThought": "Close thought process",
       "truncated": "Earlier thinking was trimmed from this log.",
       "stillThinking": "Still thinking — this updates live.",
-      "replyPosted": "Reply posted. This is the complete record for that run.",
-      "noThought": "No thought process recorded yet."
+      "complete": "{{agent}} is no longer working on this — this is the complete record.",
+      "noThought": "No thought process recorded yet.",
+      "noThoughtEnded": "No thought process was recorded.",
+      "loading": "Loading the thought process…",
+      "loadFailed": "Could not load the thought process.",
+      "withheld": "This thought process isn’t available to you."
     },
     "voice": {
       "statusConnecting": "Connecting…",
@@ -1183,7 +1190,10 @@
     "local_receipt_missing": "Your computer did not confirm receipt of this local model request. Check that Nessie Computer is running and connected, then try again.",
     "local_connection_lost": "Your computer stopped confirming this local model request. Check that Nessie Computer is running and connected, then try again.",
     "local_pickup_deadline": "Your computer did not pick up this request before its deadline. Check that Nessie Computer is running there and that its AI shows as online under Computers, then try again.",
-    "local_generation_deadline": "The local model on your computer did not finish before this request’s deadline. Try a shorter request, or lower this agent’s effort."
+    "local_generation_deadline": "The local model on your computer did not finish before this request’s deadline. Try a shorter request, or lower this agent’s effort.",
+    "work_idle": "{{agent}} stopped waiting: {{subject}} showed no sign of life.",
+    "work_idle_one": "{{agent}} stopped waiting: {{subject}} showed no sign of life for {{count}} minute.",
+    "work_idle_other": "{{agent}} stopped waiting: {{subject}} showed no sign of life for {{count}} minutes."
   },
   "runNotice": {
     "budgetPartial": "⚠️ I stopped here because this run reached {{limit}}. The answer above may be incomplete. {{continuation}}",
@@ -1214,5 +1224,33 @@
     "deepcrmConfirm": "⚠️ DeepCRM needs the person who requested this to confirm {{toolName}} before I can continue.",
     "approvalReviewUnavailable": "The automated reviewer was unavailable. I need your approval before I can run {{toolName}}.",
     "approvalReviewUnreliable": "The automated reviewer could not produce a reliable decision. I need your approval before I can run {{toolName}}."
+  },
+  "steering": {
+    "readsAtNextStep": "{{agent}} reads this at its next step",
+    "seesAfterFinish": "{{agent}} will see this after it finishes",
+    "composer": {
+      "afterFinish": "Message {{agent}} — it will see this after it finishes",
+      "inThread": "{{agent}} is answering in a thread. Reply there to change what it is doing",
+      "openThread": "Reply in {{agent}}’s thread",
+      "thought": "Steer {{agent}} — it reads this at its next step"
+    },
+    "reply": {
+      "message": "Message {{agent}}",
+      "thread": "Reply to {{agent}}’s thread"
+    },
+    "thought": {
+      "audience": "Everyone who can open {{agent}}’s thought process can read this",
+      "finished": "{{agent}} finished before reading this",
+      "jump": "Jump to message",
+      "noFiles": "A thought process takes words only. Send files in the chat.",
+      "notSteerable": "{{agent}} has stopped; send this to the chat instead",
+      "paused": "{{agent}} was paused before reading this",
+      "sendToChat": "Send to the chat",
+      "sendToChatFailed": "Couldn’t send it to the chat.",
+      "sendingToChat": "Sending…",
+      "sentToChat": "Sent to the chat",
+      "stopped": "{{agent}} was stopped before reading this",
+      "suspended": "{{agent}} is waiting for an approval and did not read this"
+    }
   }
 }

@@ -172,7 +172,8 @@ const soleReaderChannelSelect = {
 
 /**
  * Whether this viewer is a room's whole audience — their own Personal
- * Assistant DM, or a global agent's home (`soleReaderOfChannel`). A reply they
+ * Assistant DM, a global or private agent's home, or their DM with a shared
+ * agent (`soleReaderOfChannel`). A reply they
  * read there has reached everyone who can read the room, so the card saying
  * its sources "aren't available to everyone who can read this channel" would
  * be false, and its Share button would reach nobody.
@@ -278,7 +279,8 @@ const TICKET_WORK_EVENT_ROWS: Prisma.MessageWhereInput = {
   })),
 }
 
-const DEFAULT_MESSAGE_PAGE_SIZE = 50
+// What a conversation opens with; the feed reads older pages as a person scrolls up.
+const DEFAULT_MESSAGE_PAGE_SIZE = 40
 const MAX_MESSAGE_PAGE_SIZE = 200
 
 const parseMessageCursor = (

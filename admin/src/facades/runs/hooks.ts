@@ -2,6 +2,9 @@ import { useQueryClient } from '@tanstack/react-query'
 import { useMutation } from '../../providers/useContentMutation'
 import { runKeys } from './keys'
 import { useApiClient } from '../../providers/ApiClientProvider'
+import { threadKeys } from '../threads/keys'
+import type { RunThinkingLog } from '../threads/thinking'
+import { withSteeringInput, type RunSteeringInputView } from './steering'
 
 // Cancel/continue invalidate the active-run list so a run's state refreshes
 // wherever it is shown (the document-stream cancel control, budget-stop
@@ -56,6 +59,24 @@ export const useRestartRun = () => {
     mutationFn: (runId) => apiClient.post(`/api/runs/${runId}/restart`),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: runKeys.active })
+    },
+  })
+}
+
+// A thought steer: written into a working run's thought process, addressed to
+// that run and kept only in its thought log. `id` is the client's retry key — a
+// repeat answers with the same row — and the answer joins the open dialog's
+// log at once, so its waiting row is the server's before the next read.
+export const useSteerRun = (threadId: string | undefined) => {
+  const apiClient = useApiClient()
+  const queryClient = useQueryClient()
+  return useMutation<RunSteeringInputView, Error, { content: string; id: string; runId: string }>({
+    mutationFn: ({ runId, ...body }) => apiClient.post(`/api/runs/${runId}/steer`, body),
+    onSuccess: (input) => {
+      queryClient.setQueryData<RunThinkingLog>(
+        threadKeys.runThinking(threadId, input.runId),
+        (log) => (log ? withSteeringInput(log, input) : log),
+      )
     },
   })
 }

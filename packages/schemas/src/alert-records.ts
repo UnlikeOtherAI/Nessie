@@ -84,6 +84,10 @@ export const UserAlertKindSchema = z.enum([
   // Written in the deploy that adds it: no realtime frame carries it, only the
   // recipient's next bell read.
   'agent_store',
+  // A number application's provider decision, for the person who submitted it
+  // (`sms-application-decision:<application>:<status>`). Written in the deploy
+  // that adds it: no realtime frame carries it, only the recipient's next bell read.
+  'sms_application_decision',
 ])
 export type UserAlertKind = z.infer<typeof UserAlertKindSchema>
 
@@ -126,6 +130,14 @@ export const ClientsAttentionSummarySchema = z.object({
   agentName: z.string().nullable(),
 })
 export type ClientsAttentionSummary = z.infer<typeof ClientsAttentionSummarySchema>
+
+/** What an `sms_application_decision` row says: which application, for which country, decided how. */
+export const SmsApplicationDecisionSummarySchema = z.object({
+  applicationId: z.string().uuid(),
+  country: z.string().regex(/^[A-Z]{2}$/),
+  status: z.enum(['approved', 'rejected', 'expired']),
+})
+export type SmsApplicationDecisionSummary = z.infer<typeof SmsApplicationDecisionSummarySchema>
 
 /** Why an `agent_store` row was written. Also the last segment of its `eventKey`. */
 export const AGENT_STORE_ALERT_REASONS = ['submitted', 'approved', 'changes_requested', 'rejected', 'removed'] as const
@@ -212,6 +224,8 @@ export const UserAlertRecordSchema = z.object({
   // Present only on an `agent_store` row; optional so the previous build's
   // rows still parse.
   agentStore: AgentStoreAlertSummarySchema.nullable().optional(),
+  // Present only on an `sms_application_decision` row; optional for the same reason.
+  smsApplicationDecision: SmsApplicationDecisionSummarySchema.nullable().optional(),
   metadata: TeamInvitationAlertMetadataSchema.nullable(),
   actorUserId: z.string().uuid().nullable(),
   actorAgentId: z.string().uuid().nullable(),

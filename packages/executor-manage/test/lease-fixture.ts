@@ -135,7 +135,7 @@ export const seedLeaseWorld = async (
   }
   await prisma.executor.create({
     data: {
-      id: executorId, organizationId, pairingOwnerUserId, label: 'Minis', scopeKind: scope,
+      id: executorId, organizationId, pairingOwnerUserId, pairingTeamId: team.id, label: 'Minis', scopeKind: scope,
       status: 'online', lastSeenAt: new Date(), profiles: ['workspace_sandbox'],
       ...(scope === 'project' ? { projectId: project.id } : {}),
       ...(scope === 'private'
@@ -165,7 +165,7 @@ export const seedLeaseWorld = async (
     userId: string,
     extra: Partial<AuthorizedActionContext['actionContext']> = {},
   ): AuthorizedActionContext => AuthorizedActionContextSchema.parse({
-    actor: { actorType: 'user', actorId: userId }, tenant: { organizationId },
+    actor: { actorType: 'user', actorId: userId }, tenant: { organizationId, teamId: team.id },
     actionContext: { requestId: randomUUID(), ...extra },
   })
   const cleanup = async () => {

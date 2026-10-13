@@ -7,12 +7,14 @@ import { runContextCompaction } from '../context-compaction.js'
 import { reviewFollowUp, type CompletionReviewOptions } from '../follow-up-review.js'
 import { summarizeToolInput } from '../tool-util.js'
 import { persistCurrentRunBasis, runReplyIsRestricted } from './agent-message.js'
+import type { ConversationReader } from './conversation-arrivals.js'
+import type { ConversationWatermark } from './conversation-watermark.js'
 import type { CrashCheckpointWriter } from './crash-checkpoint.js'
 import { setAgentStatus } from './lifecycle.js'
 import { publishAgentStatus } from './realtime.js'
 import { replyDestination } from './reply-delivery.js'
 import type { RunInference } from './run-inference.js'
-import { createRunSteering } from './run-steering.js'
+import { createRunArrivals } from './run-arrivals.js'
 import { buildScopes } from './scopes.js'
 import type { ThinkingRecorder } from './thinking-recorder.js'
 import type { ToolProgressDescriber } from './tool-progress.js'
@@ -20,34 +22,39 @@ import { recordToolEnd } from './tool-events.js'
 import type { ExecutionDependencies, RunContext } from './types.js'
 
 /**
- * Run-owned lifecycle hooks: cancellation and pause, messages taken mid-run,
- * retained context, progress and checkpoints.
+ * Run-owned lifecycle hooks: cancellation and pause, what reaches the run
+ * while it works, retained context, progress and checkpoints.
  */
 export const createRunLoopLifecycle = (
   deps: ExecutionDependencies,
   payload: RunExecuteJobPayload,
   context: RunContext,
   input: {
+    /** How the run reads its conversation while it works, and where its reading stands. */
+    conversation: { reader: ConversationReader; watermark: ConversationWatermark | null }
     crashCheckpoint: CrashCheckpointWriter
     /** What each call reads as in the thought process (`tool-progress.ts`). */
     describeTool: ToolProgressDescriber
     inference: RunInference
     invocationSink: InvocationRecord[]
-    /** A DeepWater hand-off turn keeps its server-authored prompt and takes nothing mid-run. */
-    isHandoffTurn: boolean
     normalizeToolName: (name: string) => string
+    /** The run's stored `Run.steeringRequesterUserId`: null takes nothing mid-run. */
+    steeringRequesterUserId: string | null
     thinkingRecorder: ThinkingRecorder
   },
 ): Pick<AgenticLoopInput,
-  'checkCancelled' | 'checkPaused' | 'checkWorkSettled' | 'compactContext' | 'callbacks' | 'deliverSteering' | 'reviewCompletion'> => {
+  'arrivals' | 'checkCancelled' | 'checkPaused' | 'checkWorkSettled' | 'compactContext' | 'callbacks'
+  | 'reviewCompletion'> => {
   const { normalizeToolName } = input
   let continuationPending = false
-  const deliverSteering = createRunSteering(deps, payload, context, {
-    crashCheckpoint: input.crashCheckpoint,
-    isHandoffTurn: input.isHandoffTurn,
-  })
   return {
-    ...(deliverSteering ? { deliverSteering } : {}),
+    arrivals: createRunArrivals(deps, context, {
+      crashCheckpoint: input.crashCheckpoint,
+      reader: input.conversation.reader,
+      requesterUserId: input.steeringRequesterUserId,
+      thoughtLog: input.thinkingRecorder,
+      watermark: input.conversation.watermark,
+    }),
     checkWorkSettled: (boundary?: 'effects') => goalWorkSettled(deps.prisma, context, boundary),
     reviewCompletion: async (messages, outputText, options) => {
       if (await goalWorkSettled(deps.prisma, context)) {

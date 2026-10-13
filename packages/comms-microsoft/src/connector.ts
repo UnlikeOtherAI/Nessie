@@ -21,11 +21,13 @@ import {
 } from './identity.js'
 import { MicrosoftReauthorizationRequiredError } from './errors.js'
 import { MICROSOFT_MAIL_VISIBILITY } from './normalize.js'
+import { decodeMicrosoftMailNotifications, renewMicrosoftMailSubscriptions, stopMicrosoftMailSubscriptions }
+  from './subscriptions.js'
 import { runMicrosoftIncrementalSync, runMicrosoftInitialSync } from './sync.js'
 
 const MAIL_FOLDER_RESOURCE = 'mail_folder'
 const DEFAULT_OFF_FOLDERS = new Set(['junkemail', 'deleteditems'])
-const INCREMENTAL_POLL_INTERVAL_MS = 5 * 60 * 1000
+const INCREMENTAL_POLL_INTERVAL_MS = 10 * 60 * 1000
 
 const splitScopes = (value: string | undefined): string[] =>
   (value ?? '').split(/\s+/).filter((scope) => scope.length > 0)
@@ -164,12 +166,16 @@ export const createMicrosoftConnector = (
       connection: ConnectorConnectionContext,
       checkpoint: SyncCheckpoint,
     ): Promise<SyncResult> => runMicrosoftIncrementalSync(client, deps, connection, checkpoint),
-    // Graph webhook subscriptions are intentionally not created in this slice.
-    processWebhook: (_request: WebhookRequest): Promise<NormalizedEvent[]> => Promise.resolve([]),
-    renewSubscriptions: (): Promise<SubscriptionDescriptor[]> => Promise.resolve([]),
+    processWebhook: (request: WebhookRequest): Promise<NormalizedEvent[]> => {
+      decodeMicrosoftMailNotifications(request)
+      return Promise.resolve([])
+    },
+    renewSubscriptions: (connection: ConnectorConnectionContext): Promise<SubscriptionDescriptor[]> =>
+      renewMicrosoftMailSubscriptions(deps.fetch, connection, deps.notificationUrl, nowMs(deps)),
     // Microsoft v2 does not expose a delegated OAuth revocation endpoint. The
     // caller deletes local credentials; the person can revoke app consent from
     // Microsoft. Claiming a remote revoke here would be misleading.
-    disconnect: (_connection: ConnectorConnectionContext): Promise<void> => Promise.resolve(),
+    disconnect: (connection: ConnectorConnectionContext): Promise<void> =>
+      stopMicrosoftMailSubscriptions(deps.fetch, connection),
   }
 }

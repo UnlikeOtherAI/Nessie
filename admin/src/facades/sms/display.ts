@@ -1,3 +1,13 @@
+import type { SmsNumber } from './contracts'
+
+/**
+ * Whether Phone numbers lists a number. A released one is gone, and one whose purchase was cancelled or failed
+ * before the provider gave it to us was never ours; its record stays for recovery, out of the list.
+ */
+export const smsNumberListed = (number: Pick<SmsNumber, 'status' | 'operation'>): boolean =>
+  number.status !== 'released' && !(number.status === 'unacquired' && number.operation?.kind === 'acquire'
+    && ['cancelled', 'failed'].includes(number.operation.state))
+
 /** Region names follow the person's locale, including countries outside the initial review fixtures. */
 export const smsCountryName = (country: string, locale?: string): string =>
   new Intl.DisplayNames(locale, { type: 'region' }).of(country) ?? country
@@ -8,6 +18,15 @@ export const smsPriceAmount = (amount: string, locale?: string): string => {
   const whole = new Intl.NumberFormat(locale, { maximumFractionDigits: 0 }).format(BigInt(integer))
   const separator = new Intl.NumberFormat(locale).formatToParts(1.1).find((part) => part.type === 'decimal')?.value ?? '.'
   return whole + separator + fraction.padEnd(2, '0')
+}
+
+/** An authoritative decimal times a whole count, exactly: "1.15" × 3 is "3.45", never a floating-point sum. */
+export const smsPriceTimes = (amount: string, count: number): string => {
+  const [integer = '0', fraction = ''] = amount.split('.')
+  const scaled = BigInt(integer + fraction) * BigInt(count)
+  if (!fraction) return scaled.toString()
+  const digits = scaled.toString().padStart(fraction.length + 1, '0')
+  return digits.slice(0, -fraction.length) + '.' + digits.slice(-fraction.length)
 }
 
 /**

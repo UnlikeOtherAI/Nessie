@@ -19,7 +19,8 @@
   "dependencies": {
     "@nessie/agent-mail": "workspace:*",
     "@nessie/comms-connect": "workspace:*",
-    "@nessie/runtime": "workspace:*"
+    "@nessie/runtime": "workspace:*",
+    "@nessie/schemas": "workspace:*"
   },
   "devDependencies": {
     "@types/node": "^20.19.24"

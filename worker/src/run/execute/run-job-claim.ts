@@ -10,6 +10,7 @@ import { initializeRunTechnicalRoot } from './root-technical-admission.js'
 import { markWorking, workingMessageIdForTrigger } from './working-marker.js'
 import { claimRunForExecution, startExecutorHeartbeat } from './lifecycle.js'
 import { cancelRunAtClaim } from './cancel-stop.js'
+import { steeringRequesterOf } from './run-steering.js'
 import type { RunJobTriggerMessage } from './run-job-admission.js'
 import type { RunJobState } from './run-job-dispositions.js'
 import type { ExecutionDependencies, RunContext } from './types.js'
@@ -18,6 +19,8 @@ import type { ExecutionDependencies, RunContext } from './types.js'
 export type HeldRunClaim = {
   /** `running` means a takeover from a silent executor: resume, never restart. */
   priorStatus: RunStatus
+  /** Who the run takes steers from mid-run, as the claim stored it. */
+  steeringRequesterUserId: string | null
   token: string
 }
 
@@ -39,7 +42,10 @@ export const claimAndStartRunJob = async (
   state: RunJobState,
   input: { handoffLocator: DeepWaterHandoffRunLocator | null; message: RunJobTriggerMessage },
 ): Promise<HeldRunClaim | null> => {
-  const claim = await claimRunForExecution(deps.prisma, context.run.id)
+  // Decided once, over the revalidated payload, and stored by the claim: the
+  // loop's steering, `stream.start` and every reader share this one answer.
+  const steeringRequesterUserId = steeringRequesterOf(payload, context, input.handoffLocator !== null)
+  const claim = await claimRunForExecution(deps.prisma, context.run.id, { steeringRequesterUserId })
   if (!claim.claimed && claim.reason === 'cancel_requested') {
     // Stop was requested before this execution could start: end the run,
     // never execute it. It never started, so it records no stage timing.
@@ -83,8 +89,9 @@ export const claimAndStartRunJob = async (
     // thinking surface to the right surface from the first token.
     rootMessageId: context.replyRootMessageId ?? null,
     runId: parseRunId(context.run.id),
+    steeringRequesterUserId,
     threadId: parseThreadId(context.run.threadId),
   })
   state.streamStarted = true
-  return { priorStatus: claim.priorStatus, token: claim.token }
+  return { priorStatus: claim.priorStatus, steeringRequesterUserId, token: claim.token }
 }

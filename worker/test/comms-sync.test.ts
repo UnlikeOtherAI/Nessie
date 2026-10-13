@@ -96,18 +96,25 @@ const makeState = (lastSyncAt: Date | null): FakeState => ({
 const makeFakePrisma = (state: FakeState): PrismaClient =>
   ({
     commsConnection: {
+      updateMany: ({ data }: { data: Partial<ConnectionRow> }) => {
+        Object.assign(state.connection, data)
+        return Promise.resolve({ count: state.connection.status === 'active' ? 1 : 0 })
+      },
       findUnique: () => Promise.resolve(state.connection),
       update: ({ data }: { data: Partial<ConnectionRow> }) => {
         Object.assign(state.connection, data)
         return Promise.resolve(state.connection)
       },
     },
+    organization: { findUnique: () => Promise.resolve({ externalOrgId: null }) },
     organizationMember: {
       findFirst: () =>
         Promise.resolve(state.ownerActive ? { id: 'member-1' } : null),
     },
     commsSyncJob: {
-      findFirst: () => Promise.resolve(state.job),
+      findFirst: ({ where }: { where: { phase?: string } }) => Promise.resolve(
+        !where.phase || where.phase === state.job.phase ? state.job : null,
+      ),
       create: ({ data }: { data: Partial<JobRow> }) => {
         Object.assign(state.job, data)
         return Promise.resolve(state.job)
@@ -291,7 +298,7 @@ test('incremental polling selects only opted-in providers and pages past its lim
         queried.push(input)
         const after = input.where.id?.gt
         return Promise.resolve(
-          ids.filter((id) => !after || id > after).slice(0, input.take).map((id) => ({ id })),
+          ids.filter((id) => !after || id > after).slice(0, input.take).map((id) => ({ id, provider: 'microsoft', grantedScopes: ['Mail.Read'] })),
         )
       },
     },

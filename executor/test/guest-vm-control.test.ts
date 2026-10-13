@@ -61,7 +61,9 @@ test('the VM control client accepts only the ready line then one matching framed
     kind: 'response',
     payload: Buffer.from(JSON.stringify({
       observation: {
-        accessibilityTree: [{ name: 'Save', nodeId: 9, role: 'button' }],
+        snapshotVersion: 1,
+        accessibilityTree: [{ name: 'Save', nodeId: 9, role: 'button' },
+          { name: 'legacy private text', nodeId: 10, role: 'StaticText', snapshotExcluded: true }],
         screenshot: { dataBase64: Buffer.from('webp').toString('base64'), mime: 'image/webp' },
         targets: [{ title: 'Guide', type: 'page', url: 'https://app.example.test/guide' }],
       },
@@ -71,7 +73,9 @@ test('the VM control client accepts only the ready line then one matching framed
     version: 1,
   }))
   assert.deepEqual(await observing, {
-    accessibilityTree: [{ name: 'Save', nodeId: 9, role: 'button' }],
+    snapshotVersion: 1,
+    accessibilityTree: [{ name: 'Save', nodeId: 9, role: 'button' },
+      { name: 'legacy private text', nodeId: 10, role: 'StaticText', snapshotExcluded: true }],
     screenshot: { dataBase64: Buffer.from('webp').toString('base64'), mime: 'image/webp' },
     targets: [{ title: 'Guide', type: 'page', url: 'https://app.example.test/guide' }],
   })

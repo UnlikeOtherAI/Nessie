@@ -39,9 +39,12 @@ const stripComments = (source: string): string =>
     .join('\n')
 
 const MUTATE_CALL = /\.mutate(?:Async)?\(/
-// Any of the four reads the rejection: an inline `onError`, a `try`/`catch`
-// or `.catch(`, or either of the two shared helpers in facades/forms/form-errors.ts.
-const READS_ITS_OWN_ERROR = /\bonError\b|\bcatch\b|\btoFormErrors\b|\bformErrorMessage\b|\bbillingActionErrorMessage\b/
+// Any of these reads the rejection: an inline `onError`, a `try`/`catch`
+// or `.catch(`, either of the two shared helpers in facades/forms/form-errors.ts,
+// the billing helper, or the SMS one (facades/sms/error-message.ts), which
+// renders a refusal's code as a sentence beside the action.
+const READS_ITS_OWN_ERROR =
+  /\bonError\b|\bcatch\b|\btoFormErrors\b|\bformErrorMessage\b|\bbillingActionErrorMessage\b|\bsmsErrorMessage\b/
 
 /**
  * Files that call a mutation with no local `onError`/`catch`/`toFormErrors`/
@@ -55,6 +58,9 @@ const REASON = 'Swallowed before the app-wide MutationCache.onError default (aud
   + 'toFormErrors/formErrorMessage here, then delete this line.'
 
 const MUTATION_FEEDBACK_ALLOWLIST: Record<string, string> = {
+  'components/features/accounts/MailSyncSettings.tsx':
+    'The polling interval form renders write.isError in an inline FormError beneath Save; '
+    + 'the headless account journey verifies the failed-save message.',
   'components/features/task-sets/TaskSetItemEditor.tsx':
     'Both mutations run inside useFormSubmit; its formError and fieldErrors render beside the item fields.',
   'components/features/comms/CommsQueue.tsx':

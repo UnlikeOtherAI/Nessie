@@ -8,6 +8,7 @@ import type {
 } from '@nessie/runtime'
 import type { BudgetExhaustionReason, BudgetLimits } from './loop-budget.js'
 import type { LoopResumeState } from './loop-resume.js'
+import type { ConversationWatermark } from './execute/conversation-watermark.js'
 import type { ContextPlan } from './context-window.js'
 import type { CompletionReviewOptions, FollowUpDecision } from './follow-up-review.js'
 import type {
@@ -56,6 +57,28 @@ export type LoopResult = {
   invocations: InvocationRecord[]
 }
 
+/**
+ * What reaches a run while it works (`execute/run-arrivals.ts`): the steers of
+ * the person it works for, and every new message in its conversation, read at
+ * the loop's boundaries and appended to the transcript it is working from.
+ */
+export type LoopArrivals = {
+  /**
+   * Take what arrived. `stateWith` is this boundary's crash state with the
+   * new turns appended: the deliverer writes it, with the watermark past what
+   * it read, in the transaction that takes them, so the turns are either
+   * durable in the transcript or read again later.
+   */
+  deliver: (stateWith: (turns: ProviderMessage[]) => LoopResumeState) => Promise<ProviderMessage[]>
+  /**
+   * Whether a steer the run would take is waiting, asked before each of a
+   * batch's queued calls. Absent for a run that takes no steers.
+   */
+  steeringWaiting?: () => Promise<boolean>
+  /** How far the run has read its conversation, carried by every crash checkpoint. */
+  watermark: () => ConversationWatermark | null
+}
+
 export type AgenticLoopInput = {
   budget: BudgetLimits
   cacheReadWeight?: number
@@ -66,13 +89,8 @@ export type AgenticLoopInput = {
   /** An explicit work owner settled this physical turn; retain work without a cancel or budget stop. */
   checkWorkSettled?: (boundary?: 'effects') => Promise<boolean>
   checkBudgetBlocked?: () => Promise<boolean>
-  /**
-   * Messages the person sent while the run worked, taken after a settled
-   * batch. `stateWith` is this boundary's crash state with the taken turns
-   * appended: the deliverer writes it in the transaction that takes them, so
-   * the turns are either durable in the transcript or still waiting.
-   */
-  deliverSteering?: (stateWith: (turns: ProviderMessage[]) => LoopResumeState) => Promise<ProviderMessage[]>
+  /** What reaches the run while it works, taken at the iteration top and after a settled batch. */
+  arrivals?: LoopArrivals
   contextController?: {
     prepare: (messages: ProviderMessage[]) => Promise<ProviderMessage[]>
     /** Close already-admitted work without replacing its pinned specification after an amendment. */
@@ -112,12 +130,18 @@ export type AgenticLoopInput = {
     snapshot?: ToolCatalogSnapshot,
   ) => Promise<InferenceResult>
   toolTimeoutError?: (toolName: string, toolCallId: string, args: Record<string, unknown>) => Error | null
-  /** A tool's own timeout; undefined keeps `budget.toolTimeoutMs`. */
+  /** A tool's own deadline; undefined runs the call under `budget.toolIdleLimitMs` instead. */
   toolTimeoutMsFor?: (toolName: string, args: Record<string, unknown>) => number | undefined
   tools: ToolSchemaDescriptor[]
   windDownInstruction?: string
   onWindDown?: () => void
   drainSignal?: AbortSignal
+  /**
+   * The run-scoped control signal (`execute/run-control.ts`): aborted the moment
+   * the person presses Stop or Pause, so the call or inference in flight ends
+   * now; the boundary checks then decide the exit.
+   */
+  runSignal?: AbortSignal
   /** Machine checkpoint from the same run; restored calls are never re-dispatched. */
   resume?: LoopResumeState
   /**

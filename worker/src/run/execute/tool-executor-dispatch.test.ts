@@ -117,11 +117,13 @@ test('main executor: a namespaced coding wait keeps rewriting the one thought-pr
   // on a line opened under the same name.
   const lines = new Map<string, string>()
   const thinkingRecorder: ThinkingRecorder = {
+    appendMessage: async () => 1n,
     appendReasoning: async () => undefined,
     appendStatus: async () => undefined,
     appendToolLine: async (toolName, summary) => { lines.set(toolName, `${toolName}: ${summary}`) },
     close: async () => undefined,
     linkToolCall: async () => undefined,
+    publishMessage: async () => undefined,
     replaceToolLine: async (toolName, text) => {
       if (lines.has(toolName)) lines.set(toolName, `${toolName}: ${text}`)
     },

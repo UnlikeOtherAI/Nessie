@@ -3,6 +3,7 @@ import test from 'node:test'
 
 import {
   readUoaBillingCheckoutReturn,
+  readUoaRecurringAddonReturn,
   resolveRootLandingPath,
 } from '../src/facades/billing/checkout-return.js'
 
@@ -50,4 +51,16 @@ test('valid returns retain their distinct checkout outcomes', () => {
 
   assert.equal(complete, 'checkout_complete')
   assert.equal(cancelled, 'checkout_cancelled')
+})
+
+test('a number subscription checkout returns to Phone numbers, never to credits or Channels', () => {
+  for (const value of ['recurring_addon_success', 'recurring_addon_cancel']) {
+    const search = `?uoa_billing=${value}`
+    assert.equal(resolveRootLandingPath(search), `/admin/phone-numbers${search}`)
+    assert.equal(readUoaBillingCheckoutReturn(search), null, 'It is not a credit checkout return')
+    assert.equal(readUoaRecurringAddonReturn(search), value)
+  }
+  assert.equal(resolveRootLandingPath('?uoa_billing=recurring_addon_success&uoa_billing=recurring_addon_cancel'),
+    '/channels')
+  assert.equal(readUoaRecurringAddonReturn('?uoa_billing=RECURRING_ADDON_SUCCESS'), null)
 })

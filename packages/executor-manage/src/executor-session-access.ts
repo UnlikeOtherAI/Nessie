@@ -3,6 +3,7 @@ import type { AuthorizedActionContext } from '@nessie/schemas'
 import { EXISTING_CODING_SESSION_OWNER_KEY, ExecutorCodingSessionSummarySchema } from '@nessie/schemas'
 
 import { EXECUTOR_ERROR_CODES, ExecutorError } from './executor-errors.js'
+import { executorInSelectedTeamWhere } from './executor-team-scope.js'
 
 export type HostSessionId = { executorId: string; sessionId: string }
 export const sessionNotFound = () => new ExecutorError(EXECUTOR_ERROR_CODES.NOT_FOUND, 'Session not found.')
@@ -17,11 +18,14 @@ export const sessionSummary = (session: ExecutorHostSession) => ExecutorCodingSe
 })
 
 /** Sharing is a terminal-output grant, never an executor assignment or control grant. */
-export const sessionAccessWhere = (actor: AuthorizedActionContext): Prisma.ExecutorHostSessionWhereInput => {
+export const sessionAccessWhere = async (
+  prisma: Client, actor: AuthorizedActionContext,
+): Promise<Prisma.ExecutorHostSessionWhereInput> => {
   if (actor.actor.actorType !== 'user') throw sessionNotFound()
   const userId = actor.actor.actorId
   return {
     executor: {
+      AND: [await executorInSelectedTeamWhere(prisma, actor.tenant)],
       organizationId: actor.tenant.organizationId, removedAt: null, scopeKind: 'private',
       status: { not: 'revoked' },
       organization: { members: { some: { userId, deactivatedAt: null } } },
@@ -39,7 +43,7 @@ export const requireHostSession = async (
   prisma: Client, actor: AuthorizedActionContext, input: HostSessionId, ownerOnly = false,
 ) => {
   const row = await prisma.executorHostSession.findFirst({
-    where: { AND: [sessionAccessWhere(actor), input] },
+    where: { AND: [await sessionAccessWhere(prisma, actor), input] },
     include: { executor: { select: { pairingOwnerUserId: true, status: true, label: true, lastSeenAt: true } } },
   })
   const canShare = row?.executor.pairingOwnerUserId === actor.actor.actorId

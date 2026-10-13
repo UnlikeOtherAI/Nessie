@@ -14,6 +14,8 @@ const reaction = { id: 'reaction', messageId: message.id, agentId, onBehalfOfUse
 const event = (operation: 'upsert' | 'remove', row = reaction) => ({
   agentId, messageId: row.messageId, emoji: row.emoji, mutation: { operation, reaction: row },
 })
+// The restart is deferred to the end of the burst of events, then reads.
+const afterRestart = () => new Promise<void>((resolve) => setTimeout(resolve, 20))
 const page = (rows: ThreadMessageRecord[]): ThreadMessagePages => ({
   pages: [{ data: rows, meta: { hasMore: true, nextCursor: 'older', prevCursor: null } }], pageParams: [undefined],
 })
@@ -81,10 +83,67 @@ test('a reaction restarts the cancelled post-send read when the new message is n
   try {
     await applyThreadReaction(client, 'thread', event('upsert'))
     delayed.resolve(page([older, message]))
-    await new Promise<void>((resolve) => setImmediate(resolve))
+    await afterRestart()
     assert.equal(reads, 2, 'the cancelled fetch must be replaced even with older cached pages')
     assert.deepEqual(client.getQueryData<ThreadMessagePages>(key)?.pages[0]?.data,
       [older, { ...message, reactions: [reaction] }])
+  } finally {
+    unsubscribe()
+    client.clear()
+  }
+})
+
+test('a replayed burst of reactions lets the first read land and restarts nothing', async () => {
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+  const key = threadKeys.messages('thread')
+  const first = Promise.withResolvers<ThreadMessagePages>()
+  let reads = 0
+  const observer = new QueryObserver(client, { queryKey: key, queryFn: () => {
+    reads += 1
+    return first.promise
+  } })
+  const unsubscribe = observer.subscribe(() => {})
+  try {
+    // The stream applies its replayed backlog in order, one after another.
+    let applied = Promise.resolve()
+    for (let index = 0; index < 50; index += 1) {
+      const row = { ...reaction, id: `reaction-${index}` }
+      applied = applied.then(() => applyThreadReaction(client, 'thread', event(index % 2 ? 'remove' : 'upsert', row)))
+    }
+    await afterRestart()
+    assert.equal(reads, 1, 'the first read is never cancelled and restarted per event')
+    assert.equal(observer.getCurrentResult().isLoading, true, 'the feed keeps its one read in flight')
+    first.resolve(page([{ ...message, reactions: [reaction] }]))
+    await applied
+    await afterRestart()
+    assert.equal(reads, 1, 'a page that holds the message needs no second read')
+    assert.deepEqual(
+      client.getQueryData<ThreadMessagePages>(key)!.pages[0]!.data[0]!.reactions!.map((entry) => entry.id),
+      [reaction.id, ...Array.from({ length: 25 }, (_, index) => `reaction-${index * 2}`)],
+    )
+  } finally {
+    unsubscribe()
+    client.clear()
+  }
+})
+
+test('reactions on messages outside the cached page restart its read once per burst', async () => {
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+  const key = threadKeys.messages('thread')
+  let reads = 0
+  const observer = new QueryObserver(client, { queryKey: key, staleTime: Infinity, queryFn: () => {
+    reads += 1
+    return Promise.resolve(page([message]))
+  } })
+  const unsubscribe = observer.subscribe(() => {})
+  try {
+    await afterRestart()
+    assert.equal(reads, 1)
+    for (let index = 0; index < 20; index += 1) {
+      await applyThreadReaction(client, 'thread', event('upsert', { ...reaction, messageId: `older-${index}` }))
+    }
+    await afterRestart()
+    assert.equal(reads, 2)
   } finally {
     unsubscribe()
     client.clear()

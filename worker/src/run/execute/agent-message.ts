@@ -1,4 +1,5 @@
 import type { MessageRole, Prisma, PrismaClient } from '@prisma/client'
+import { POSTED_BY_RUN_METADATA_KEY } from '@nessie/schemas'
 import { computeReplyBasis, type BasisScope } from './disclosure-basis.js'
 import { persistablePrivateConversationSources } from './private-conversation-source-storage.js'
 import type { RunContext } from './types.js'
@@ -391,7 +392,24 @@ export const persistCurrentRunBasis = async (
 }
 
 /**
- * Create an agent-originated message, stamped with the run's disclosure basis.
+ * The run whose words a message in `threadId` holds, as message metadata, so
+ * the run's thought process stays reachable from the message once the run has
+ * ended — for the run's own thread only. The thought log is read through that
+ * thread, behind its visibility and the run's basis; a post into another
+ * conversation (an opener, a hand-off, a message to somebody else) would lead
+ * its readers to a record that conversation does not hold.
+ */
+export const postedByRunStamp = (
+  context: Pick<RunContext, 'run'>,
+  threadId: string,
+): Prisma.InputJsonObject =>
+  threadId === context.run.threadId ? { [POSTED_BY_RUN_METADATA_KEY]: context.run.id } : {}
+
+/**
+ * Create an agent-originated message, stamped with the run's disclosure basis
+ * and, when it lands in the run's own thread, with the run that posted it
+ * (`postedByRunStamp`) — the reply, a stop, pause, failure or waiting notice,
+ * and every card the run posts there.
  *
  * `tx` lets a caller that already owns a transaction (mailbox delivery, subtask
  * spawn) join it rather than nesting. Callers keep their own post-commit
@@ -416,14 +434,18 @@ export const createAgentMessage = async (
   const basis = requestedBy ? [] : runBasis
   const sources = context.consumedSources.privateConversationSources()
   const asker = requestedBy ? context.consumedSources.requester() : null
-  const metadata = asker
-    ? {
+  const stamps: Prisma.InputJsonObject = {
+    ...postedByRunStamp(context, draft.threadId),
+    ...(asker ? { requestedShare: { byUserId: asker.userId, messageId: asker.messageId } } : {}),
+  }
+  const metadata = Object.keys(stamps).length === 0
+    ? draft.metadata
+    : {
       ...(typeof draft.metadata === 'object' && draft.metadata !== null && !Array.isArray(draft.metadata)
         ? draft.metadata as Prisma.InputJsonObject
         : {}),
-      requestedShare: { byUserId: asker.userId, messageId: asker.messageId },
+      ...stamps,
     }
-    : draft.metadata
 
   return inTransaction(tx, async (inner) => {
     const message = await inner.message.create({

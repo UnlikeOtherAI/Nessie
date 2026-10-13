@@ -116,6 +116,7 @@ export const runAgenticLoop = async (input: AgenticLoopInput): Promise<LoopResul
     ...(input.getToolSnapshot ? { activeToolIds: input.getToolSnapshot().activeIds,
       activeCatalogRevision: input.getToolSnapshot().revision } : {}),
     ...(input.getLocalProgramSources ? { localProgramSources: input.getLocalProgramSources() } : {}),
+    ...(input.arrivals ? { conversationWatermark: input.arrivals.watermark() } : {}),
     followUpAttempts: followUp.attempts,
     budgetRecoveryAttempted,
     compactionAttempts,
@@ -191,6 +192,16 @@ export const runAgenticLoop = async (input: AgenticLoopInput): Promise<LoopResul
     await callbacks.onBudgetExhausted(reason)
     return finish(reason)
   }
+  // Stop or Pause aborts the model call in flight through `input.runSignal`.
+  // Whatever that call threw on its way out, the same flags the boundaries read
+  // decide the exit, so an interruption never reads as a failed run.
+  const interruptedExit = async (error: unknown): Promise<{ exit: LoopResult }> => {
+    if (input.runSignal?.aborted) {
+      if (await cancellationRequested()) return { exit: await finish(null, lastAssistantText, true) }
+      if (await pauseRequested()) return { exit: await paused() }
+    }
+    throw error
+  }
 
   const maintainContext = createLoopContextMaintenance(input, {
     messages, governor: compactionGovernor, getPlan: () => contextPlan,
@@ -213,6 +224,20 @@ export const runAgenticLoop = async (input: AgenticLoopInput): Promise<LoopResul
     // A pause keeps the run's place, so it waits for a re-entered batch to be
     // answered first: that batch's calls are already in the transcript.
     if (!reenteredToolCalls && await pauseRequested()) return paused()
+
+    // The iteration top, the one boundary where what reached the run joins it:
+    // the person's steers and every message that arrived in its conversation
+    // since it last read — after a settled batch, the completion review's
+    // `continuing` hop, or the setup before the first inference — so the next
+    // inference, and the compaction before it, holds them. Only once every stop
+    // above has passed, so a run about to end takes nothing it would not
+    // answer; never on a pass re-entering a batch, whose open exchange takes no
+    // turns, nor while provider-output recovery is pending. An advisory effort
+    // reminder never withholds new instructions.
+    if (!reenteredToolCalls && !outputFinalization.pending && input.arrivals) {
+      messages.push(...await drainGate.expiry(input.arrivals.deliver(
+        (turns) => ({ ...snapshot(), messages: [...messages, ...turns] }))))
+    }
 
     // One advisory effort reminder; authorized work continues after the target.
     if (!reenteredToolCalls && input.windDownInstruction && !woundDown && shouldWindDown(budget, {
@@ -252,7 +277,8 @@ export const runAgenticLoop = async (input: AgenticLoopInput): Promise<LoopResul
         messages.splice(0, messages.length, ...prepared)
         await checkpoint()
       }
-      await maintainContext(iterations)
+      const maintained = await maintainContext(iterations).then(() => null, interruptedExit)
+      if (maintained) return maintained.exit
       // Utility compaction is metered inference. Even a failed compaction call
       // may have usage in the shared sink, so re-check every budget dimension
       // before allowing the main model call.
@@ -276,11 +302,12 @@ export const runAgenticLoop = async (input: AgenticLoopInput): Promise<LoopResul
         && (currentAdmission.requestedOutputTokens !== 0 || !budgetRecoveryAttempted)
         && compactionLastIteration !== iterations) {
         if (currentAdmission.requestedOutputTokens === 0) budgetRecoveryAttempted = true
-        await maintainContext(
+        const recovered = await maintainContext(
           iterations,
           true,
           currentAdmission.compactionTargetTokens ?? contextPlan.targetTokens,
-        )
+        ).then(() => null, interruptedExit)
+        if (recovered) return recovered.exit
         // Re-admit the utility spend and rebuilt note before the main call.
         spend = meterSpend(allInvocations, cacheReadWeight)
         await checkpoint()
@@ -319,9 +346,10 @@ export const runAgenticLoop = async (input: AgenticLoopInput): Promise<LoopResul
         contextPlan.targetTokens,
       )).catch((error: unknown) => {
         if (isRootAllowanceExhausted(error)) { inputAllowanceDenied = rootInputAllowanceDenied(error); return null }
-        throw error
+        return interruptedExit(error)
       })
       if (!result) return stop('root_allowance')
+      if ('exit' in result) return result.exit
       allInvocations.push(...result.invocations)
       spend = meterSpend(allInvocations, cacheReadWeight)
       const safeOutputText = redactDetectedSecrets(result.outputText)
@@ -341,9 +369,10 @@ export const runAgenticLoop = async (input: AgenticLoopInput): Promise<LoopResul
           input.reviewCompletion!(reviewed, answer, { ...options, tools: toolSnapshot?.descriptors ?? input.tools })),
       })).catch((error: unknown) => {
         if (isRootAllowanceExhausted(error)) { inputAllowanceDenied = rootInputAllowanceDenied(error); return null }
-        throw error
+        return interruptedExit(error)
       })
       if (!completion) return stop('root_allowance')
+      if ('exit' in completion) return completion.exit
       spend = meterSpend(allInvocations, cacheReadWeight)
       if (completion.kind === 'cancelled') return finish(null, lastAssistantText, true)
       if (completion.kind === 'continue') {
@@ -384,10 +413,16 @@ export const runAgenticLoop = async (input: AgenticLoopInput): Promise<LoopResul
       signatureCounts,
       // The same cooperative probe, between the batch's in-order calls too.
       ...(input.checkCancelled ? { stopRequested: cancellationRequested } : {}),
+      // A steer waiting defers the queued calls behind it; the next iteration
+      // top takes it. Not on a re-entry pass, which takes nothing.
+      ...(input.arrivals?.steeringWaiting && !reenteredToolCalls && !outputFinalization.pending
+        ? { steeringWaiting: input.arrivals.steeringWaiting } : {}),
       ...(input.checkWorkSettled ? { workSettled: () => input.checkWorkSettled!('effects') } : {}),
+      ...(input.runSignal ? { runSignal: input.runSignal } : {}),
+      ...(budget.toolIdleLimitMs !== undefined ? { idleLimitMs: budget.toolIdleLimitMs } : {}),
       toolCalls,
       toolTimeoutError: input.toolTimeoutError,
-      toolTimeoutMsFor: (toolName, args) => input.toolTimeoutMsFor?.(toolName, args) ?? budget.toolTimeoutMs,
+      ...(input.toolTimeoutMsFor ? { toolTimeoutMsFor: input.toolTimeoutMsFor } : {}),
     }))
     totalToolMs += batch.toolMs
     deliveredToConversation ||= batch.deliveredToConversation
@@ -441,14 +476,5 @@ export const runAgenticLoop = async (input: AgenticLoopInput): Promise<LoopResul
     }
 
     if (await pauseRequested()) return paused()
-    // What the person sent while the batch ran joins here, beside the loop's
-    // own user-role turns, once every stop above has passed — a run about to
-    // end takes nothing it would not answer. Never on a re-entry pass, whose
-    // batch was answered from its record, nor while provider-output recovery
-    // is pending. An advisory effort reminder never withholds new instructions.
-    if (!reenteredToolCalls && !outputFinalization.pending && input.deliverSteering) {
-      messages.push(...await drainGate.expiry(input.deliverSteering(
-        (turns) => ({ ...snapshot(), messages: [...messages, ...turns] }))))
-    }
   }
 }

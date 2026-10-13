@@ -17,7 +17,7 @@ import {
   type TaskStatus,
 } from '@nessie/schemas'
 import type { ReplyPlacement, RunContext } from './types.js'
-import { cleanupRunResumeState, cleanupTerminalRun } from './terminal-cleanup.js'
+import { cleanupRunResumeState, cleanupTerminalRun, dropUnreadThoughtSteers } from './terminal-cleanup.js'
 /**
  * This executor no longer owns the run: another one claimed it (our heartbeat
  * went stale, or we were slow), and its outcome belongs to that executor. The
@@ -270,6 +270,9 @@ export const updateRunStatus = async (
       executorToken: fenceToken,
       mode: 'best-effort',
     })
+    // A thought steer is addressed to this execution, and a parked run is
+    // over: the run that resumes it is a new one, so nothing waits for it.
+    await dropUnreadThoughtSteers(prisma, runId, { mode: 'best-effort', status })
   }
 
   // Clearing the "looking at this" reaction is fused to the terminal
@@ -330,6 +333,11 @@ export type RunClaim =
 // A claimable run whose Stop was requested is refused with `cancel_requested`
 // by default, so it is never executed; `cancelRequested: 'admit'` is for a
 // caller that honours the Stop itself under the claim (task sets).
+//
+// The same statement stores who the run takes steers from mid-run
+// (`steeringRequesterOf`, decided by the caller), so a reader that sees the run
+// `running` sees that answer with it. A caller that names nobody stores null:
+// the run takes nothing mid-run.
 export const claimRunForExecution = async (
   prisma: PrismaClient,
   runId: string,

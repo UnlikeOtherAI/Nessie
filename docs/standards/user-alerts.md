@@ -178,3 +178,18 @@ retries use the receipt's `reminderMessageId` to avoid duplicate DMs.
 managers of decisions or removal. Their event keys deduplicate retries. Review
 alerts are visible only to a current super-admin; manager alerts require the
 publishing team and current management authority. See [Agent Store](agent-store.md).
+
+## SMS application decisions
+
+`sms_application_decision` tells the person who submitted a number application
+(the actor of its latest `submission` operation) that the provider approved,
+rejected or expired it. It is written by `alertSmsApplicationDecision` inside
+the transaction that records the new status, whichever path saw it first: the
+worker's review sweep, Check status or the provider's signed callback. The event
+key `sms-application-decision:<application>:<status>` makes one decision one
+row; another status is a new transition and a new row. The row points at the
+application (`sms_application_id`, deleted with it) and is visible while its
+recipient is still an owner or admin of that organisation, in any of its teams,
+because applications are the organisation's. Its line names the country and
+the next step, and it opens the application's page. No push or realtime frame
+carries it.

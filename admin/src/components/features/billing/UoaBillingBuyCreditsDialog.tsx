@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { BillingCreditsManagerV1 } from '@unlikeotherai/billing-statement-protocol'
 import { billingActionErrorMessage } from '../../../facades/billing/action-errors'
+import { creditOfferRate, creditOfferTerms } from '../../../facades/billing/credit-offers'
 
 import { useUoaBillingCreditTopUp } from '../../../facades/billing/hooks'
 import { ChoiceGroup } from '../../shared/ChoiceGroup'
@@ -33,15 +34,18 @@ export const UoaBillingBuyCreditsDialog = ({
     (offer) => offer.id === selectedId && offer.available,
   ) ?? offers.find((offer) => offer.available && offer.action.enabled)
     ?? offers.find((offer) => offer.available)
+  // A UK or Europe organisation buys in its region's currency at today's rate, which UOA states once.
+  const rate = creditOfferRate(offers)
+  const termsOf = (offer: (typeof offers)[number]) => {
+    const terms = creditOfferTerms(offer)
+    return t(terms.key, terms.values)
+  }
   const choices = offers.map((offer) => ({
     value: offer.id,
     label: offer.name,
     description: [
       offer.description,
-      t('buy.offerTerms', {
-        price: offer.payment_amount.display,
-        credits: offer.credits_received.display,
-      }),
+      termsOf(offer),
       !offer.available
         ? t('buy.unavailableReason', {
             reason: offer.unavailable_reason ?? t('buy.unavailable'),
@@ -67,6 +71,8 @@ export const UoaBillingBuyCreditsDialog = ({
         value={selected?.id ?? ''}
         variant="card"
       />
+
+      {rate && <p className="mt-3 text-xs text-[color:var(--tx3)]">{rate}</p>}
 
       {selected && !selected.action.enabled && selected.action.disabled_reason && (
         <p className="mt-3 text-sm text-[color:var(--tx2)]">

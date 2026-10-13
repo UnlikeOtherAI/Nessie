@@ -8,10 +8,16 @@ import type { AuthorizedActionContext } from '@nessie/schemas'
 import {
   BILLING_CREDITS_PROTOCOL_HEADER,
   BILLING_CREDITS_PROTOCOL_VERSION,
+  BILLING_CREDITS_AUTO_TOP_UP_SETUP_PATH,
+  BILLING_CREDITS_AUTO_TOP_UP_UPDATE_PATH,
   BILLING_CREDITS_READ_PATH,
+  BILLING_CREDITS_TOP_UP_PATH,
   BILLING_LOCALE_HEADER,
   BILLING_PRESENTATION_HEADER,
   BILLING_PRESENTATION_VERSION,
+  BILLING_ORG_REGION_PATH,
+  BILLING_REGION_PROTOCOL_HEADER,
+  BILLING_REGION_PROTOCOL_VERSION,
   BILLING_SMS_PATHS,
   type BillingCustomerLocale,
 } from '@unlikeotherai/billing-statement-protocol'
@@ -25,6 +31,11 @@ import {
   resolveBillingTeam,
   type BillingTeamPrisma,
 } from './billing-team.js'
+import {
+  invalidUoaBillingResponse, readUoaBillingJson, UoaBillingError, uoaBillingRefusal,
+} from './uoa-billing-errors.js'
+
+export { invalidUoaBillingResponse, UoaBillingError } from './uoa-billing-errors.js'
 
 export const NESSIE_UOA_BILLING_APP_KEY_ENV =
   'UOA_BILLING_APP_KEY_NESSIE'
@@ -104,36 +115,6 @@ export const createUoaBillingSubjectBody = (
   team_id: subject.teamId,
   user_id: subject.userId,
 })
-
-export class UoaBillingError extends Error {
-  constructor(
-    public readonly code:
-      | 'UOA_BILLING_ACTION_INVALID'
-      | 'UOA_BILLING_ACTION_UNAVAILABLE'
-      | 'UOA_BILLING_CONTEXT_MISMATCH'
-      | 'UOA_BILLING_FORBIDDEN'
-      | 'UOA_BILLING_REAUTH_REQUIRED'
-      | 'UOA_BILLING_RUN_NOT_FOUND'
-      | 'UOA_BILLING_RESPONSE_INVALID'
-      | 'UOA_BILLING_SSO_REQUIRED'
-      | 'UOA_BILLING_UNCONFIGURED'
-      | 'UOA_BILLING_UPSTREAM_REJECTED'
-      | 'BILLING_SMS_INSUFFICIENT_CREDITS',
-    message: string,
-    public readonly statusCode: number,
-  ) {
-    super(message)
-    this.name = 'UoaBillingError'
-  }
-}
-
-export const invalidUoaBillingResponse = (description: string): never => {
-  throw new UoaBillingError(
-    'UOA_BILLING_RESPONSE_INVALID',
-    `UnlikeOtherAI billing returned ${description}.`,
-    502,
-  )
-}
 
 const envValue = (
   env: NodeJS.ProcessEnv,
@@ -262,17 +243,15 @@ const billingUrl = (settings: BillingSettings, path: string): URL => {
   return url
 }
 
-const readJson = async (response: Response): Promise<unknown> => {
-  try {
-    return await response.json()
-  } catch {
-    throw new UoaBillingError(
-      'UOA_BILLING_RESPONSE_INVALID',
-      'UnlikeOtherAI billing returned a non-JSON response.',
-      502,
-    )
-  }
-}
+const ORGANISATION_LIFECYCLE_PATHS: readonly string[] = ['/billing/v1/organisation-billing', BILLING_ORG_REGION_PATH]
+/** The organisation-billing read and the region set negotiate the region protocol (1.1.0 adds `suggested_from`). */
+const REGION_PROTOCOL_PATHS: ReadonlySet<string> = new Set(['/billing/v1/organisation-billing', BILLING_ORG_REGION_PATH])
+/**
+ * The credits read, a one-time top-up's checkout, and the setup and update of an automatic reload negotiate the
+ * credits protocol: the read is what UOA answers in the region's currency, and each action picks from it.
+ */
+const CREDITS_PROTOCOL_PATHS: ReadonlySet<string> = new Set([BILLING_CREDITS_READ_PATH, BILLING_CREDITS_TOP_UP_PATH,
+  BILLING_CREDITS_AUTO_TOP_UP_SETUP_PATH, BILLING_CREDITS_AUTO_TOP_UP_UPDATE_PATH])
 
 const requestBilling = async (
   settings: BillingSettings,
@@ -289,17 +268,19 @@ const requestBilling = async (
   // endpoint this request hits, and a rejected action must never be signed.
   const url = billingUrl(settings, path)
   let appKey = settings.appKey
-  if (path.startsWith('/billing/v1/sms/')) {
+  // The organisation-billing read and the billing-region choice are customer-lifecycle actions at UOA.
+  const organisationLifecycle = ORGANISATION_LIFECYCLE_PATHS.includes(path)
+  if (path.startsWith('/billing/v1/sms/') || organisationLifecycle) {
     const entitlement = [BILLING_SMS_PATHS.quote, BILLING_SMS_PATHS.verifyQuote,
       BILLING_SMS_PATHS.numberStatus, BILLING_SMS_PATHS.reserve].includes(path as never)
-    const lifecycle = [BILLING_SMS_PATHS.numberBegin, BILLING_SMS_PATHS.standingHold,
+    const lifecycle = organisationLifecycle || [BILLING_SMS_PATHS.numberBegin, BILLING_SMS_PATHS.standingHold,
       BILLING_SMS_PATHS.grant].includes(path as never)
     if (!entitlement && !lifecycle) throw new UoaBillingError('UOA_BILLING_ACTION_INVALID',
       'This SMS action requires its dedicated machine authority.', 502)
     const name = entitlement ? 'UOA_SMS_ENTITLEMENT_APP_KEY_NESSIE' : 'UOA_SMS_CUSTOMER_LIFECYCLE_APP_KEY_NESSIE'
     const key = envValue(deps.env ?? process.env, name)
     if (!key || !/^uoa_app_[A-Za-z0-9_-]{16,}$/.test(key)) {
-      throw new UoaBillingError('UOA_BILLING_UNCONFIGURED', `${name} is required for this SMS action.`, 503)
+      throw new UoaBillingError('UOA_BILLING_UNCONFIGURED', `${name} is required for this billing action.`, 503)
     }
     appKey = key
   }
@@ -329,8 +310,13 @@ const requestBilling = async (
             [BILLING_PRESENTATION_HEADER]: BILLING_PRESENTATION_VERSION,
             [BILLING_LOCALE_HEADER]: deps.presentationLocale,
           } : {}),
-          ...(path === BILLING_CREDITS_READ_PATH ? {
+          // Credits protocol 2.3.0: the read offers credits and automatic reloads in the billing region's
+          // currency, and the action that picks one of them says so too.
+          ...(CREDITS_PROTOCOL_PATHS.has(path) ? {
             [BILLING_CREDITS_PROTOCOL_HEADER]: BILLING_CREDITS_PROTOCOL_VERSION,
+          } : {}),
+          ...(REGION_PROTOCOL_PATHS.has(path) ? {
+            [BILLING_REGION_PROTOCOL_HEADER]: BILLING_REGION_PROTOCOL_VERSION,
           } : {}),
         },
         ...(method === 'GET' ? {} : { body: JSON.stringify(body) }),
@@ -349,40 +335,7 @@ const requestBilling = async (
       502,
     )
   }
-  if (!response.ok) {
-    if (response.status === 402 && path.startsWith('/billing/v1/sms/')) {
-      const value = await readJson(response) as Record<string, unknown> | null
-      if (value && typeof value === 'object' && !Array.isArray(value) && Object.keys(value).length === 3
-        && value.code === 'BILLING_SMS_INSUFFICIENT_CREDITS'
-        && value.reason === 'insufficient_prepaid_credits' && value.can_dispatch === false) {
-        throw new UoaBillingError('BILLING_SMS_INSUFFICIENT_CREDITS',
-          'There are not enough prepaid credits for this SMS operation.', 402)
-      }
-      return invalidUoaBillingResponse('an invalid SMS prepaid refusal')
-    }
-    const reauthRequired = response.status === 401
-    const forbidden = response.status === 403
-    const relayedStatus = [400, 404, 409, 410, 422, 503].includes(
-      response.status,
-    )
-    let safeStatus = relayedStatus ? response.status : 502
-    let code: UoaBillingError['code'] = 'UOA_BILLING_UPSTREAM_REJECTED'
-    let message = `UnlikeOtherAI billing rejected the request with status ${response.status}.`
-    if (reauthRequired) {
-      safeStatus = 401
-      code = 'UOA_BILLING_REAUTH_REQUIRED'
-      message = 'UnlikeOtherAI requires this session to renew before billing can continue.'
-    } else if (forbidden) {
-      safeStatus = 403
-      code = 'UOA_BILLING_FORBIDDEN'
-      message = 'UnlikeOtherAI rejected this billing action.'
-    }
-    throw new UoaBillingError(
-      code,
-      message,
-      safeStatus,
-    )
-  }
+  if (!response.ok) throw await uoaBillingRefusal(response, path)
   return response
 }
 
@@ -396,7 +349,7 @@ const clientForSubject = (
     const path = '/billing/v1/credit-budgets/scopes'
     const response = await requestBilling(settings, subject, path, scope, deps,
       'json', 'POST', undefined, scope)
-    const value = await readJson(response) as Record<string, unknown>
+    const value = await readUoaBillingJson(response) as Record<string, unknown>
     if (response.status !== 201 || value.status !== 'registered'
       || value.scope_type !== scope.scope_type || value.scope_id !== scope.scope_id
       || value.created_at !== scope.created_at) {
@@ -404,10 +357,10 @@ const clientForSubject = (
     }
   },
   requestJson: async (method, path, body = {}, query) =>
-    readJson(await requestBilling(settings, subject, path, body, deps,
+    readUoaBillingJson(await requestBilling(settings, subject, path, body, deps,
       'json', method, query)),
   post: async (path, body) =>
-    readJson(await requestBilling(settings, subject, path, body, deps)),
+    readUoaBillingJson(await requestBilling(settings, subject, path, body, deps)),
   postDocument: async (path, body) => {
     const response = await requestBilling(settings, subject, path, body, deps, 'document')
     const contentType = response.headers.get('content-type')?.split(';')[0]?.trim()

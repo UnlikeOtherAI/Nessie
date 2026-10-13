@@ -22,7 +22,10 @@ type BudgetBlockOptions = {
    */
   terminalMessageMetadata?: Prisma.InputJsonValue
   /**
-   * True when this run spends the agent owner's personal subscription.
+   * False when the organisation is not paying for this run: it spends the agent
+   * owner's personal subscription, or runs on a model on somebody's own
+   * computer, which costs no credits at all. Decided once at funding admission
+   * (`admitRunFunding`) and read by both this gate and the mid-run probe.
    *
    * The organization budget then does not apply, in either direction. Blocking
    * would refuse a run the organization is not paying for — with "buy more
@@ -31,7 +34,7 @@ type BudgetBlockOptions = {
    * moving the spend it was meant to cap. The per-run backstop envelope
    * (Agent.runLimits / NESSIE_RUN_BACKSTOP_*) still applies in full.
    */
-  subscriptionPinned?: boolean
+  organizationPays?: boolean
   /** An approved job profile cannot silently switch to an unrelated cheap route. */
   outcomeRoutePinned?: boolean
 }
@@ -123,7 +126,7 @@ export const applyBudgetGate = async (
   // Only a live human conversational turn (payload.interactive) is exempt by
   // default; automations — triggers (even manually fired), subtasks, mailbox,
   // scheduled runs — leave interactive unset and are throttled.
-  if (options.subscriptionPinned === true) {
+  if (options.organizationPays === false) {
     return { blocked: false, modelOverride: null }
   }
   // Admission, not observation: for a cap-enforcing budget this reads usage and
@@ -188,7 +191,7 @@ export const createBudgetBlockedProbe = (
   deps: ExecutionDependencies,
   context: RunContext,
   payload: RunExecuteJobPayload,
-  options: { subscriptionPinned?: boolean } = {},
+  options: { organizationPays?: boolean } = {},
 ): (() => Promise<boolean>) => {
   // The pre-run gate just evaluated; start the throttle window from now.
   let lastEvaluatedAt = Date.now()
@@ -198,7 +201,7 @@ export const createBudgetBlockedProbe = (
     // Same reasoning as the pre-run gate: an organization cap must not stop a
     // run the organization is not paying for, mid-flight any more than at the
     // door. The run's own backstop envelope still stops it.
-    if (options.subscriptionPinned === true) return false
+    if (options.organizationPays === false) return false
     if (blocked) return true
     if (Date.now() - lastEvaluatedAt < BUDGET_RECHECK_INTERVAL_MS) return false
     lastEvaluatedAt = Date.now()

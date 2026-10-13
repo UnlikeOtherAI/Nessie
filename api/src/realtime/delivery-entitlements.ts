@@ -18,7 +18,7 @@ import { isAgentVisibleToUser } from '@nessie/team-admin'
  */
 export type RealtimeDeliveryEntitlements = {
   canAccessExecutorEvent?: (input: {
-    executorId: string; organizationId: string; userId: string
+    executorId: string; organizationId: string; teamId?: string; userId: string
   }) => Promise<boolean>
   canAccessAgentEvent: (input: {
     agentId: string

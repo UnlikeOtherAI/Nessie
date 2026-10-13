@@ -107,6 +107,10 @@ enum LocalInferenceTransport {
   desktop
 }
 
+/// `pending` is prepared by the host's custodian and activated by their Save.
+/// `consented_pending_activation` is retired (the machine-side approval was
+/// removed); nothing writes or reads it, and it stays only because dropping an
+/// enum value would break the previous release during a blue-green swap.
 enum LocalInferenceBindingStatus {
   pending
   consented_pending_activation
@@ -197,10 +201,22 @@ enum RunReplyPlacement {
 
 // A durable thought-process chunk: coalesced visible reasoning, or one tool
 // invocation or platform progress line. Written by the worker's per-run ThinkingRecorder.
+// `message` is a message the run read mid-run (a steer, or a conversation turn
+// that arrived while it worked). Readers accept it one release before anything
+// writes it, because an older replica's reader rejects a kind it does not know.
 enum RunThinkingChunkKind {
   reasoning
   tool
   status
+  message
+}
+
+// Why a thought steer was never read: the run it was addressed to ended first.
+enum RunSteeringInputDropReason {
+  finished
+  stopped
+  paused
+  suspended
 }
 
 enum RunDocumentSessionStatus {
@@ -1302,6 +1318,8 @@ model User {
   principalProductIntegrationRuns       ProductIntegrationRun[]                @relation("ProductIntegrationRunPrincipal")
   cancelledRuns                         Run[]                                  @relation("RunCancelledBy")
   pausedRuns                            Run[]                                  @relation("RunPausedBy")
+  steeringRequestedRuns                 Run[]                                  @relation("RunSteeringRequester")
+  runSteeringInputs                     RunSteeringInput[]
   pairedExecutors                       Executor[]                             @relation("ExecutorPairingOwner")
   executorPrivateAssignments            ExecutorPrivateAssignment[]            @relation("ExecutorPrivateAssignmentUser")
   reviewedExecutorCapabilityRevisions   ExecutorCapabilityRevision[]           @relation("ExecutorCapabilityReviewer")
@@ -1513,6 +1531,7 @@ model UoaTeamSwitchIntent {
 }
 
 model Organization {
+  toolImageAttachments ToolImageAttachment[]
   kelpieJobs KelpieJob[]
   smsBusinesses SmsBusiness[]
   smsNumbers SmsNumber[]
@@ -3121,6 +3140,10 @@ enum UserAlertKind {
   /// Written and read in the same deploy: no push or realtime frame carries
   /// it, and an older replica's visibility predicate has no arm for it.
   agent_store
+  /// A number application's provider decision (approved, rejected, expired), once per application and
+  /// decision, for the person who submitted it. Written and read in the same deploy: no push or realtime frame
+  /// carries it, and an older replica's visibility predicate has no arm for it.
+  sms_application_decision
 }
 
 // Persistent per-user alert records. v1 writes one `mention` row per directly
@@ -3162,6 +3185,8 @@ model UserAlert {
   /// The listing version an `agent_store` row is about: the submission waiting
   /// for review, or the version a reviewer decided or a removal took down.
   agentListingVersionId     String?                  @map("agent_listing_version_id") @db.Uuid
+  /// The number application an `sms_application_decision` row is about.
+  smsApplicationId          String?                  @map("sms_application_id") @db.Uuid
   // A source-event generation key. New attention rows must carry one; legacy
   // mention rows predate this field and remain NULL.
   eventKey                  String?                  @map("event_key")
@@ -3201,6 +3226,7 @@ model UserAlert {
   // Revalidated on every bell read; deleting the listing (its organisation)
   // deletes the version and with it the row.
   agentListingVersion       AgentListingVersion?     @relation("AgentStoreAlert", fields: [agentListingVersionId], references: [id], onDelete: Cascade)
+  smsApplication            SmsApplication?          @relation("SmsApplicationDecisionAlert", fields: [smsApplicationId], references: [id], onDelete: Cascade)
   actorUser                 User?                    @relation("UserAlertActor", fields: [actorUserId], references: [id], onDelete: SetNull)
   actorAgent                Agent?                   @relation(fields: [actorAgentId], references: [id], onDelete: SetNull)
 
@@ -3220,6 +3246,7 @@ model UserAlert {
   @@index([productTeamEnablementId])
   @@index([billingTeamId, userId, kind])
   @@index([agentListingVersionId])
+  @@index([smsApplicationId])
   @@map("user_alerts")
 }
 
@@ -4388,6 +4415,7 @@ model AgentBinding {
 }
 
 model Run {
+  toolImageAttachmentRuns ToolImageAttachmentRun[]
   kelpieJobs KelpieJob[]
   goalOwnerKind String? @map("goal_owner_kind")
   goalOwnerId String? @map("goal_owner_id") @db.Uuid
@@ -4443,6 +4471,11 @@ model Run {
   pauseRequestedAt                    DateTime?                       @map("pause_requested_at")
   // Who asked for the pause, for the terminal `run.paused` TaskEvent.
   pauseRequestedByUserId              String?                         @map("pause_requested_by_user_id") @db.Uuid
+  /// The person this run takes steers from mid-run, written where the worker
+  /// decides it (the claim that marks the run `running`); null for every run
+  /// that takes nothing. Surfaces compare it with the viewer and never
+  /// re-derive it from the room or the trigger's author.
+  steeringRequesterUserId             String?                         @map("steering_requester_user_id") @db.Uuid
   // The user message that started this run. Populated by the chat orchestrator
   // and integration handoffs. Enables the cancel handoff-guard (reads the
   // message's `integrationLaunch` metadata) and restart (replays the same input).
@@ -4524,7 +4557,8 @@ model Run {
   triggerDelivery                     AgentTriggerDelivery?           @relation("RunTriggerDelivery", fields: [triggerDeliveryId], references: [id], onDelete: SetNull)
   cancelRequestedBy                   User?                           @relation("RunCancelledBy", fields: [cancelRequestedByUserId], references: [id], onDelete: SetNull)
   pauseRequestedBy                    User?                           @relation("RunPausedBy", fields: [pauseRequestedByUserId], references: [id], onDelete: SetNull)
-  triggerMessage                      Message?                        @relation("RunTriggerMessage", fields: [triggerMessageId], references: [id], onDelete: SetNull)
+  steeringRequester                   User?                           @relation("RunSteeringRequester", fields: [steeringRequesterUserId], references: [id], onDelete: SetNull)
+  triggerMessage                     Message?                        @relation("RunTriggerMessage", fields: [triggerMessageId], references: [id], onDelete: SetNull)
   restartOfRun                        Run?                            @relation("RunRestart", fields: [restartOfRunId], references: [id], onDelete: SetNull)
   restarts                            Run[]                           @relation("RunRestart")
   continuationOfRun                   Run?                            @relation("RunContinuation", fields: [continuationOfRunId], references: [id], onDelete: SetNull)
@@ -4554,7 +4588,8 @@ model Run {
   executionEnvironmentInstances       ExecutionEnvironmentInstance[]
   executorAvailabilityCandidates      ExecutorAvailabilityCandidate[]
   thinkingChunks                      RunThinkingChunk[]
-  documentSessions                    RunDocumentSession[]
+  steeringInputs                      RunSteeringInput[]
+  documentSessions                   RunDocumentSession[]
   basisScopes                         RunBasisScope[]
   executorSessions                    ExecutorSession[]
   executorBindings                    ExecutorBinding[]
@@ -5085,11 +5120,39 @@ model RunThinkingChunk {
   /// `tool` line became, set once that call ends. The thought log reads a
   /// call's screenshots through it (ToolCall → ExecutorCommand → Attachment).
   toolCallId String?              @map("tool_call_id") @db.Uuid
+  /// App-enforced pointer, like `toolCallId`: the chat `Message` a `message`
+  /// chunk is a copy of, as the run read it. Null for every other kind and for
+  /// a thought steer, whose `RunSteeringInput` points at the chunk instead.
+  messageId  String?              @map("message_id") @db.Uuid
   createdAt  DateTime             @default(now()) @map("created_at")
   run        Run                  @relation(fields: [runId], references: [id], onDelete: Cascade)
 
   @@index([runId, id])
   @@map("run_thinking_chunks")
+}
+
+/// A thought steer: what a person typed into one working run's thought
+/// process, addressed to that run alone and never a chat message. Durable from
+/// the first byte and never deleted: the outcome is the record — `takenAt` with
+/// `chunkId` when the run read it, or `droppedAt` with `dropReason` when the
+/// run ended first. Never both (a CHECK in the migration).
+model RunSteeringInput {
+  /// Client-made, so a repeated send of the same id is the same input.
+  id         String                      @id @db.Uuid
+  runId      String                      @map("run_id") @db.Uuid
+  userId     String                      @map("user_id") @db.Uuid
+  content    String
+  createdAt  DateTime                    @default(now()) @map("created_at")
+  takenAt    DateTime?                   @map("taken_at")
+  /// App-enforced pointer to the `run_thinking_chunks` row the run read it as.
+  chunkId    BigInt?                     @map("chunk_id")
+  droppedAt  DateTime?                   @map("dropped_at")
+  dropReason RunSteeringInputDropReason? @map("drop_reason")
+  run        Run                         @relation(fields: [runId], references: [id], onDelete: Cascade)
+  user       User                        @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([runId, createdAt])
+  @@map("run_steering_inputs")
 }
 
 // Per-(agent, thread) run serialization: a message that arrives while a run is
@@ -6931,7 +6994,7 @@ model Executor {
   projectId              String?                         @map("project_id") @db.Uuid
   scopeKind              ExecutorScopeKind               @map("scope_kind")
   pairingOwnerUserId     String                          @map("pairing_owner_user_id") @db.Uuid
-  /// Informational stable team reference; scopeKind remains the authorization boundary.
+  /// Stable pairing team reference (local or UOA id); checked before scope/ownership entitlements.
   pairingTeamId          String?                         @map("pairing_team_id")
   label                  String
   profiles               ExecutorProfile[]               @default([])
@@ -8942,6 +9005,8 @@ model Attachment {
   avatarForAgentListings        AgentListing[]        @relation("AgentListingAvatar")
   avatarForAgentListingVersions AgentListingVersion[] @relation("AgentListingVersionAvatar")
   commsCustomerPictureFor       CommsStream?          @relation("CommsStreamCustomerPicture")
+  kelpieJobImage                 KelpieJobImage?
+  toolImageAttachment            ToolImageAttachment?
   organization         Organization   @relation(fields: [organizationId], references: [id], onDelete: Cascade)
 
   @@index([messageId])
@@ -9220,6 +9285,11 @@ model CommsConnection {
   providerAccountId      String?               @map("provider_account_id")
   initialSyncCompletedAt DateTime?             @map("initial_sync_completed_at")
   lastSuccessfulSyncAt   DateTime?             @map("last_successful_sync_at")
+  /// Optional reconciliation cadence. Events still wake immediately.
+  pollIntervalMinutes    Int?                  @map("poll_interval_minutes")
+  lastMailReconciledAt    DateTime?             @map("last_mail_reconciled_at")
+  syncClaimId            String?               @map("sync_claim_id") @db.Uuid
+  syncLeaseUntil         DateTime?             @map("sync_lease_until")
   createdAt              DateTime              @default(now()) @map("created_at")
   updatedAt              DateTime              @updatedAt @map("updated_at")
 
@@ -10610,8 +10680,10 @@ model LocalInferencePolicyVersion {
   @@map("local_inference_policy_versions")
 }
 
-/// Consent is intentionally inactive until the ordinary Agent Designer Save
-/// transaction atomically selects it.  The history remains after revocation.
+/// Prepared by the host's custodian, for their own agent, and inactive until
+/// the same person's Agent Designer Save atomically selects it. There is no
+/// machine-side approval: owner-host-only is enforced on the server. The
+/// history remains after revocation.
 model AgentLocalInferenceBinding {
   id                       String                      @id @default(uuid()) @db.Uuid
   organizationId           String                      @map("organization_id") @db.Uuid
@@ -10626,19 +10698,22 @@ model AgentLocalInferenceBinding {
   capabilitySnapshot       Json                        @map("capability_snapshot")
   numCtx                   Int                         @map("num_ctx")
   agentEditRevision        DateTime                    @map("agent_edit_revision")
-  /// The exact editor and their server credential generation that prepared
-  /// this consent. Save cannot be completed by a different browser session.
+  /// The exact editor (the host's custodian) and their server credential
+  /// generation that prepared this binding. Save cannot be completed by a
+  /// different person or browser session.
   preparedEditorUserId     String?                     @map("prepared_editor_user_id") @db.Uuid
   preparedEditorTokenVersion Int?                      @map("prepared_editor_token_version")
   /// UOA deployments also retain the opaque subject/version provenance that
-  /// the live account link must still prove at confirmation and Save.
+  /// the live account link must still prove at Save.
   preparedEditorUoaSubject String?                     @map("prepared_editor_uoa_subject")
   preparedEditorUoaTokenVersion Int?                   @map("prepared_editor_uoa_token_version")
-  /// Re-pairing and key repair must invalidate an unactivated consent too.
+  /// Re-pairing and key repair must invalidate an unactivated binding too.
   hostAuthorizationRevision Int?                       @map("host_authorization_revision")
   hostConnectionEpoch      Int?                        @map("host_connection_epoch")
   policyVersion            Int                         @map("policy_version")
   revision                 Int                         @default(1)
+  // The three consent columns are retired with the machine-side approval and
+  // never written; a dropped column breaks the previous release during a swap.
   consentDigest            String?                     @map("consent_digest")
   consentedByUserId        String?                     @map("consented_by_user_id") @db.Uuid
   consentedAt              DateTime?                   @map("consented_at")
@@ -10654,8 +10729,7 @@ model AgentLocalInferenceBinding {
   @@map("agent_local_inference_bindings")
 }
 
-/// A hashed, one-use, short-lived consent capability.  Display text stays in
-/// the canonical signed native projection and is never trusted from a webview.
+/// A hashed, one-use, short-lived daemon connection challenge.
 model LocalInferenceChallenge {
   id                String   @id @default(uuid()) @db.Uuid
   organizationId    String   @map("organization_id") @db.Uuid
@@ -10663,7 +10737,8 @@ model LocalInferenceChallenge {
   bindingId         String?  @map("binding_id") @db.Uuid
   digest            String   @unique
   subjectDigest     String   @map("subject_digest")
-  /// `binding` is designer consent; `daemon` is a 60-second connection claim.
+  /// Only `daemon` (a 60-second connection claim) is issued; `binding` was the
+  /// retired machine-side model approval and remains only as the column default.
   purpose           String   @default("binding")
   connectionEpoch   Int?     @map("connection_epoch")
   expiresAt         DateTime @map("expires_at")
@@ -11245,6 +11320,8 @@ model MailboxConnection {
   organizationId  String                   @map("organization_id") @db.Uuid
   /// Exactly one of these is set; the CHECK constraint is the scope.
   ownerUserId     String?                  @map("owner_user_id") @db.Uuid
+  /// Incremented on owner transfer to fence captured provider work and event leases.
+  ownershipRevision Int                     @default(0) @map("ownership_revision")
   teamId          String?                  @map("team_id") @db.Uuid
   label           String
   /// The mailbox's own address, lowercased. Also the SMTP envelope sender: an
@@ -11262,6 +11339,15 @@ model MailboxConnection {
   /// rejection names the remedy; it is never a silent retry-forever.
   statusReason    String?                  @map("status_reason")
   lastVerifiedAt  DateTime?                @map("last_verified_at")
+  /// Transport metadata only; ordinary connected mail is never copied here.
+  pollIntervalMinutes Int?                @map("poll_interval_minutes")
+  eventClaimId     String?                 @map("event_claim_id") @db.Uuid
+  eventLeaseUntil  DateTime?               @map("event_lease_until")
+  eventRetryAt     DateTime?               @map("event_retry_at")
+  eventMode        String?                 @map("event_mode")
+  lastMailCheckAt  DateTime?               @map("last_mail_check_at")
+  lastMailReconciledAt DateTime?           @map("last_mail_reconciled_at")
+  mailStatus      String?                 @map("mail_status")
   createdByUserId String?                  @map("created_by_user_id") @db.Uuid
   createdAt       DateTime                 @default(now()) @map("created_at")
   updatedAt       DateTime                 @updatedAt @map("updated_at")
@@ -11280,6 +11366,7 @@ model MailboxConnection {
   @@index([organizationId, status])
   @@index([organizationId, ownerUserId])
   @@index([teamId])
+  @@index([status, eventRetryAt], map: "mailbox_event_retry_idx")
   @@map("mailbox_connections")
 }
 
@@ -12005,6 +12092,7 @@ model CommsEndpoint {
   lastSyncError       String?             @map("last_sync_error")
   syncHealthCode      CommsEndpointSyncHealth @default(not_synced) @map("sync_health_code")
   lastSyncAttemptAt   DateTime?           @map("last_sync_attempt_at")
+  lastReconciledAt DateTime? @map("last_reconciled_at")
   syncClaimId         String?             @map("sync_claim_id") @db.Uuid
   syncLeaseUntil      DateTime?           @map("sync_lease_until")
   priorSenderStoppedAt DateTime?          @map("prior_sender_stopped_at")
@@ -12098,6 +12186,7 @@ model SmsApplication {
   business SmsBusiness @relation(fields: [businessId], references: [id], onDelete: Restrict)
   numbers SmsNumber[]
   operations SmsOperation[]
+  alerts UserAlert[] @relation("SmsApplicationDecisionAlert")
   // One open application per business and country: a partial unique index in the migration
   // (`sms_applications_open_business_country_key`, WHERE status <> 'cancelled'), which Prisma cannot express.
   @@index([businessId, country])
@@ -13164,10 +13253,47 @@ model KelpieJob {
   agent Agent @relation(fields: [agentId], references: [id], onDelete: Cascade)
   thread Thread @relation(fields: [threadId], references: [id], onDelete: Cascade)
   run Run @relation(fields: [runId], references: [id], onDelete: Cascade)
+  image KelpieJobImage?
   @@unique([runId, toolCallId])
   @@index([deviceId, status, createdAt])
   @@index([status, deadline])
   @@index([lastRecoveryAttemptAt, finishedAt, id])
   @@index([teamId, ownerIssuer, ownerSubject, createdAt(sort: Desc)])
   @@map("kelpie_jobs")
+}
+
+/// Account-owned browser screenshots are stored once as accounted attachments; jobs retain only their image ref.
+model KelpieJobImage {
+  jobId String @id @map("job_id") @db.Uuid
+  attachmentId String @unique @map("attachment_id") @db.Uuid
+  mimeType String @map("mime_type")
+  byteLength BigInt? @map("byte_length")
+  job KelpieJob @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  attachment Attachment @relation(fields: [attachmentId], references: [id], onDelete: Cascade)
+  @@map("kelpie_job_images")
+}
+
+/// A screenshot presented by a built-in tool, scoped to its originating run.
+model ToolImageAttachment {
+  attachmentId String @id @map("attachment_id") @db.Uuid
+  organizationId String @map("organization_id") @db.Uuid
+  toolCallId String @map("tool_call_id")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  attachment Attachment @relation(fields: [attachmentId], references: [id], onDelete: Cascade)
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  runs ToolImageAttachmentRun[]
+  @@map("tool_image_attachments")
+}
+
+/// A run-scoped authorization to render a stored tool image in a later continuation.
+model ToolImageAttachmentRun {
+  attachmentId String @map("attachment_id") @db.Uuid
+  runId String @map("run_id") @db.Uuid
+  toolCallId String @map("tool_call_id")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  image ToolImageAttachment @relation(fields: [attachmentId], references: [attachmentId], onDelete: Cascade)
+  run Run @relation(fields: [runId], references: [id], onDelete: Cascade)
+  @@id([attachmentId, runId])
+  @@index([runId, toolCallId])
+  @@map("tool_image_attachment_runs")
 }

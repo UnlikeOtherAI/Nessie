@@ -3,6 +3,7 @@ import { randomUUID } from 'node:crypto'
 import test from 'node:test'
 
 import { PrismaClient } from '@prisma/client'
+import { sharedAgentDmKey } from '@nessie/schemas'
 
 import {
   listThreadMessages,
@@ -219,6 +220,76 @@ runDatabaseTest('a reply in the reader\'s own assistant DM offers no share card'
   assert.equal(page.data[0]?.content, 'Our workspace has 6 object types.')
   assert.equal(page.data[0]?.restrictedSources, undefined)
   assert.equal(page.data[0]?.restricted, undefined)
+})
+
+runDatabaseTest('a reply in the reader\'s own DM with a shared agent offers no share card', async (t) => {
+  const prisma = new PrismaClient()
+  const suffix = randomUUID()
+  t.after(async () => {
+    await prisma.organization.deleteMany({ where: { name: `disclosure-org-${suffix}` } })
+    await prisma.user.deleteMany({ where: { email: { contains: suffix } } })
+    await prisma.$disconnect()
+  })
+
+  const s = await seed(prisma, suffix)
+  const dm = await prisma.channel.create({
+    data: {
+      dmKey: sharedAgentDmKey({
+        agentId: s.agentId,
+        organizationId: s.organizationId,
+        teamId: s.teamId,
+        userId: s.insiderId,
+      }),
+      label: 'Maxis',
+      members: { create: { userId: s.insiderId } },
+      organizationId: s.organizationId,
+      projectId: s.projectId,
+      teamId: s.teamId,
+      type: 'dm',
+      visibility: 'private',
+    },
+  })
+  const thread = await prisma.thread.create({ data: { channelId: dm.id, title: 'main' } })
+  const message = await prisma.message.create({
+    data: {
+      agentId: s.agentId,
+      content: 'Both schedules are stopped.',
+      role: 'assistant',
+      threadId: thread.id,
+    },
+  })
+  // Stamped before the shared-agent DM counted as a one-person room.
+  await prisma.messageBasisScope.create({
+    data: { messageId: message.id, organizationId: s.organizationId, scopeId: s.insiderId, scopeType: 'user' },
+  })
+
+  const row = await prisma.message.findFirstOrThrow({ where: { id: message.id }, include: messageInclude })
+  const single = await mapMessageRecordWithAttachments(prisma, row, {
+    channelId: dm.id,
+    organizationId: s.organizationId,
+    teamId: s.teamId,
+    userId: s.insiderId,
+  })
+  assert.equal(single.content, 'Both schedules are stopped.')
+  assert.equal(single.restrictedSources, undefined, 'there is nobody else in the room to share it with')
+
+  const page = await listThreadMessages(prisma, thread.id, {
+    organizationId: s.organizationId,
+    teamId: s.teamId,
+    viewerUserId: s.insiderId,
+  })
+  assert.equal(page.data[0]?.content, 'Both schedules are stopped.')
+  assert.equal(page.data[0]?.restrictedSources, undefined)
+
+  // The room stays one person's: the database refuses anyone else.
+  await assert.rejects(
+    prisma.channelMember.create({ data: { channelId: dm.id, userId: s.outsiderId } }),
+    /channel_members_private_agent_home_owner|exactly its owner/,
+  )
+  await assert.rejects(
+    prisma.channelMember.deleteMany({ where: { channelId: dm.id } }),
+    /channel_members_private_agent_home_owner|exactly its owner/,
+  )
 })
 
 runDatabaseTest('a private-channel author can share one reply but cannot create a standing rule', async (t) => {

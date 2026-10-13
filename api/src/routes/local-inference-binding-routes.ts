@@ -1,0 +1,135 @@
+import type { FastifyInstance, FastifyReply } from 'fastify'
+import { z } from 'zod'
+
+import { agentWorkingInTeamWhere, selectedTeamIdOf } from '@nessie/db'
+import type { AuthorizedActionContext } from '@nessie/schemas'
+import { assertAgentEditAuthority } from '@nessie/team-admin'
+
+import { PrepareLocalInferenceBindingBodySchema } from '../contracts/local-inference.js'
+import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
+import {
+  LocalInferenceBindingError,
+  prepareLocalInferenceBinding,
+} from '../services/local-inference-bindings.js'
+import type { RouteDeps } from './types.js'
+import { controlLocalInferenceResource } from '../services/local-inference-resource.js'
+
+const HostIdParamsSchema = z.object({ hostId: z.string().uuid() })
+const AgentIdParamsSchema = z.object({ agentId: z.string().uuid() })
+
+const sendBindingError = (reply: FastifyReply, error: unknown): boolean => {
+  if (!(error instanceof LocalInferenceBindingError)) return false
+  const status = error.code === 'NOT_FOUND' ? 404
+    : error.code === 'ENTITLEMENT_UNAVAILABLE' ? 503
+      : error.code.endsWith('CONFLICT') ? 409
+        : 403
+  sendApiError(reply, status, error.code, error.message)
+  return true
+}
+
+/** Preparing a local model for Save, and the custodian's host controls. */
+export const registerLocalInferenceBindingRoutes = (
+  app: FastifyInstance,
+  deps: RouteDeps,
+): void => {
+  const { prisma, requireActorContext, requireUserActor } = deps
+
+  // The agent is found inside the team the person stands in, before its edit
+  // authority is asked: another team's agent is not found, exactly as a
+  // missing one (docs/standards/team-model.md → "The team is the data boundary").
+  const loadAgent = (actor: AuthorizedActionContext, agentId: string) => prisma.agent.findFirst({
+    where: {
+      id: agentId,
+      organizationId: actor.tenant.organizationId,
+      deletedAt: null,
+      AND: [agentWorkingInTeamWhere(selectedTeamIdOf(actor.tenant))],
+    },
+    select: { id: true, organizationId: true, ownerUserId: true, systemManaged: true, visibility: true },
+  })
+  type LoadedAgent = NonNullable<Awaited<ReturnType<typeof loadAgent>>>
+
+  // A built-in is one shared row nobody edits, but each person may choose the
+  // model their own copy runs on; the service binds that choice to the caller.
+  // Any other agent's local lane is part of its configuration.
+  const assertMayChooseLocalModel = async (actor: AuthorizedActionContext, agent: LoadedAgent) => {
+    if (agent.systemManaged) return
+    await assertAgentEditAuthority(prisma, {
+      organizationId: actor.tenant.organizationId,
+      uoaIdentity: actor.actionContext.uoaIdentity,
+      userId: actor.actor.actorId,
+    }, agent)
+  }
+
+  app.post('/api/agents/:agentId/local-inference/prepare', async (request, reply) => {
+    const actor = requireActorContext(request, reply)
+    if (!actor || !requireUserActor(actor, reply)) return reply
+    const params = parseInput(AgentIdParamsSchema, request.params, reply, 'params')
+    const body = parseInput(PrepareLocalInferenceBindingBodySchema, request.body, reply)
+    if (!params || !body) return reply
+    const agent = await loadAgent(actor, params.agentId)
+    if (!agent) {
+      sendApiError(reply, 404, 'NOT_FOUND', 'Agent not found.')
+      return reply
+    }
+    try {
+      await assertMayChooseLocalModel(actor, agent)
+      const prepared = await prepareLocalInferenceBinding(prisma, {
+        agentId: agent.id,
+        ...(actor.actionContext.uoaIdentity
+          ? {
+            editorUoaIdentity: {
+              subject: actor.actionContext.uoaIdentity.subject,
+              tokenVersion: actor.actionContext.uoaIdentity.tokenVersion,
+            },
+          }
+          : {}),
+        editorUserId: actor.actor.actorId,
+        hostId: body.hostId,
+        manifestDigest: body.manifestDigest,
+        modelName: body.modelName,
+        organizationId: actor.tenant.organizationId,
+        selectedTeamId: selectedTeamIdOf(actor.tenant),
+      })
+      reply.header('Cache-Control', 'no-store')
+      return createApiResponse({ bindingId: prepared.bindingId })
+    } catch (error) {
+      if (sendBindingError(reply, error)) return reply
+      throw error
+    }
+  })
+
+  for (const action of ['pause', 'resume', 'revoke'] as const) {
+    app.post(`/api/local-inference/hosts/:hostId/${action}`, async (request, reply) => {
+      const actor = requireActorContext(request, reply)
+      if (!actor || !requireUserActor(actor, reply)) return reply
+      const params = parseInput(HostIdParamsSchema, request.params, reply, 'params')
+      if (!params) return reply
+      if (action !== 'revoke') {
+        const updated = await prisma.$transaction((tx) => controlLocalInferenceResource(tx, {
+          action, custodianUserId: actor.actor.actorId,
+          hostId: params.hostId, organizationId: actor.tenant.organizationId,
+        }))
+        if (!updated) { sendApiError(reply, 404, 'NOT_FOUND', 'Local host not found.'); return reply }
+        return createApiResponse({ ok: true })
+      }
+      const where = {
+        custodianUserId: actor.actor.actorId,
+        id: params.hostId,
+        organizationId: actor.tenant.organizationId,
+      }
+      const data = { authorizationRevision: { increment: 1 }, revokedAt: new Date() }
+      const updated = await prisma.localInferenceHost.updateMany({ where, data })
+      if (updated.count === 0) {
+        sendApiError(reply, 404, 'NOT_FOUND', 'Local host not found.')
+        return reply
+      }
+      if (action === 'revoke') {
+        await prisma.agentLocalInferenceBinding.updateMany({
+          where: { hostId: params.hostId, status: { in: ['active', 'pending'] } },
+          data: { reason: 'host_revoked', status: 'revoked' },
+        })
+      }
+      return createApiResponse({ ok: true })
+    })
+  }
+}

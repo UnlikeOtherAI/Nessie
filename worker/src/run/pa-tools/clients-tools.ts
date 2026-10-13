@@ -6,6 +6,9 @@ import {
 } from '@nessie/schemas'
 import {
   COMMS_HANDOVER_REASON_MAX,
+  authorizeCommsMailboxAgent,
+  sendCommsMailboxReply,
+  CommsMailboxReplyError,
   CommsMetaReplyError,
   commsAgentRoleAuthorized,
   commsReplyLimit,
@@ -126,6 +129,9 @@ export const roleStillAuthorized = async (
   channel: AgentClientChannel,
 ): Promise<boolean> => {
   const role = await findAgentChannelRole(context.prisma, { endpointId: channel.endpointId, agentId: context.agentId })
+  if (channel.provider === 'email') return role !== null && authorizeCommsMailboxAgent(context.prisma, {
+    endpointId: channel.endpointId, agentId: context.agentId, sending: true,
+  })
   const authorize = channel.provider === 'sms' ? smsAgentGrantAuthorized : commsAgentRoleAuthorized
   return role !== null && authorize(context.prisma, {
     endpointId: channel.endpointId,
@@ -141,7 +147,8 @@ const tokenStillCurrent = async (
   token: NonNullable<ReturnType<typeof decodeClientsReplyToken>>,
 ): Promise<boolean> => {
   const latest = await context.prisma.commsMessage.findFirst({
-    where: { conversationId: target.conversation.id, kind: 'inbound' },
+    where: { conversationId: target.conversation.id, kind: 'inbound',
+      ...(target.channel.provider === 'email' ? { noReplyNeededAt: null, importedAt: null } : {}) },
     orderBy: [{ occurredAt: 'desc' }, { id: 'desc' }],
     select: { id: true, streamId: true },
   })
@@ -154,7 +161,7 @@ const tokenStillCurrent = async (
 const refusalSentence = async (
   context: BuiltinToolRuntimeContext,
   target: AgentConversation,
-  error: CommsMetaReplyError | SmsDomainError,
+  error: CommsMetaReplyError | SmsDomainError | CommsMailboxReplyError,
 ): Promise<string> => {
   switch (error.code) {
     case 'CONVERSATION_CHANGED':
@@ -223,10 +230,16 @@ export const runClientsReplyTool = async (
     }
     const sms = context.commsSmsRuntime !== undefined ? context.commsSmsRuntime
       : resolveCommsSmsRuntime({ prisma: context.prisma, env: process.env, warn: () => undefined })
-    const client = target.channel.provider === 'sms' ? null : metaClientFor(context)
-    if (target.channel.provider === 'sms' ? !sms : !client) throw new Error(
+    const email = target.channel.provider === 'email'
+    const client = target.channel.provider === 'sms' || email ? null : metaClientFor(context)
+    if (!email && (target.channel.provider === 'sms' ? !sms : !client)) throw new Error(
       'This messaging provider is not configured on this deployment, so nothing can be sent.')
-    const sent = target.channel.provider === 'sms'
+    const sent = email
+      ? await sendCommsMailboxReply(context.prisma, replyInput, {
+        encryptionSecret: context.atRestEncryptionKeyRing ?? resolveWorkerAtRestKeyRing(),
+        ...(context.commsMailboxSend ? { sendMailbox: context.commsMailboxSend } : {}),
+      })
+      : target.channel.provider === 'sms'
       ? await sendCommsSmsReply(context.prisma, { ...replyInput,
         prepaid: await smsAgentPrepaidAuthority(context.prisma, { organizationId: context.channel.organizationId,
           endpointId: target.channel.endpointId, agentId: context.agentId, provider: sms!.provider }),
@@ -243,7 +256,8 @@ export const runClientsReplyTool = async (
         : 'The message may or may not have been delivered. Do not send it again.',
     }
   } catch (error) {
-    if (!(error instanceof CommsMetaReplyError) && !(error instanceof SmsDomainError)) throw error
+    if (!(error instanceof CommsMetaReplyError) && !(error instanceof SmsDomainError)
+      && !(error instanceof CommsMailboxReplyError)) throw error
     if (error.code === 'REPLY_LIMIT_REACHED' && isCustomersWake(context)) {
       await pauseCommsConversationAutomation(context.prisma, {
         organizationId: context.channel.organizationId,

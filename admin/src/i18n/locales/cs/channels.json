@@ -146,7 +146,9 @@
     "namedThinking": "{{name}} přemýšlí…",
     "thinkingPlaceholder": "… přemýšlí …",
     "messageFrom": "Zpráva od uživatele {{name}}",
-    "openAuthor": "Otevřít uživatele {{name}}"
+    "openAuthor": "Otevřít uživatele {{name}}",
+    "showAll": "Zobrazit vše",
+    "showLess": "Zobrazit méně"
   },
   "header": {
     "personalAssistant": "Osobní asistent",
@@ -268,6 +270,7 @@
       "continuing": "Pokračuji v požadované práci…"
     },
     "loading": "Přemýšlí…",
+    "readingMessages": "Čte nové zprávy…",
     "viewProcess": "Zobrazit myšlenkový postup agenta {{name}}"
   },
   "todo": {
@@ -824,8 +827,12 @@
       "closeThought": "Zavřít průběh uvažování",
       "truncated": "Starší část tohoto záznamu byla zkrácena.",
       "stillThinking": "Stále přemýšlí — záznam se průběžně aktualizuje.",
-      "replyPosted": "Odpověď odeslána. Toto je úplný záznam běhu.",
-      "noThought": "Zatím není zaznamenán žádný průběh uvažování."
+      "complete": "Agent {{agent}} na tom už nepracuje — toto je úplný záznam.",
+      "noThought": "Zatím není zaznamenán žádný průběh uvažování.",
+      "noThoughtEnded": "Nebyl zaznamenán žádný průběh uvažování.",
+      "loading": "Načítání průběhu uvažování…",
+      "loadFailed": "Průběh uvažování se nepodařilo načíst.",
+      "withheld": "Tento průběh uvažování pro vás není dostupný."
     },
     "voice": {
       "statusConnecting": "Připojování…",
@@ -1185,7 +1192,11 @@
     "local_receipt_missing": "Váš počítač nepotvrdil přijetí tohoto požadavku pro místní model. Zkontrolujte, že aplikace Nessie Computer běží a je připojená, a zkuste to znovu.",
     "local_connection_lost": "Váš počítač přestal potvrzovat zpracování tohoto požadavku pro místní model. Zkontrolujte, že aplikace Nessie Computer běží a je připojená, a zkuste to znovu.",
     "local_pickup_deadline": "Váš počítač nepřevzal tento požadavek ve stanoveném čase. Zkontrolujte, že na něm běží aplikace Nessie Computer a že se jeho AI v sekci Počítače zobrazuje jako online, a zkuste to znovu.",
-    "local_generation_deadline": "Místní model na vašem počítači nedokončil tento požadavek ve stanoveném čase. Zkuste kratší požadavek nebo snižte úsilí tohoto agenta."
+    "local_generation_deadline": "Místní model na vašem počítači nedokončil tento požadavek ve stanoveném čase. Zkuste kratší požadavek nebo snižte úsilí tohoto agenta.",
+    "work_idle": "{{agent}} už nečeká: od {{subject}} nepřišla žádná známka života.",
+    "work_idle_one": "{{agent}} už nečeká: od {{subject}} nepřišla {{count}} minutu žádná známka života.",
+    "work_idle_few": "{{agent}} už nečeká: od {{subject}} nepřišla {{count}} minuty žádná známka života.",
+    "work_idle_other": "{{agent}} už nečeká: od {{subject}} nepřišla {{count}} minut žádná známka života."
   },
   "runNotice": {
     "budgetPartial": "⚠️ Tady jsem se zastavil, protože tento běh dosáhl {{limit}}. Odpověď výše může být neúplná. {{continuation}}",
@@ -1216,5 +1227,33 @@
     "deepcrmConfirm": "⚠️ Než budu moci pokračovat, musí osoba, která o akci požádala, v DeepCRM potvrdit {{toolName}}.",
     "approvalReviewUnavailable": "Automatická kontrola nebyla dostupná. Než spustím {{toolName}}, potřebuji vaše schválení.",
     "approvalReviewUnreliable": "Automatická kontrola nedokázala spolehlivě rozhodnout. Než spustím {{toolName}}, potřebuji vaše schválení."
+  },
+  "steering": {
+    "readsAtNextStep": "Agent {{agent}} si to přečte v dalším kroku",
+    "seesAfterFinish": "Agent {{agent}} to uvidí, až dokončí práci",
+    "composer": {
+      "afterFinish": "Zpráva pro {{agent}} — uvidí ji, až dokončí práci",
+      "inThread": "Agent {{agent}} odpovídá ve vlákně. Odpovězte tam, chcete-li změnit, na čem pracuje",
+      "openThread": "Odpovědět ve vlákně agenta {{agent}}",
+      "thought": "Pokyn pro {{agent}} — přečte si ho v dalším kroku"
+    },
+    "reply": {
+      "message": "Zpráva pro {{agent}}",
+      "thread": "Odpovědět ve vlákně agenta {{agent}}"
+    },
+    "thought": {
+      "audience": "Tohle si přečte každý, kdo může otevřít myšlenkový postup agenta {{agent}}",
+      "finished": "Agent {{agent}} skončil dřív, než si to přečetl",
+      "jump": "Přejít na zprávu",
+      "noFiles": "Do myšlenkového postupu lze psát jen text. Soubory pošlete do chatu.",
+      "notSteerable": "Agent {{agent}} už nepracuje; pošlete to raději do chatu",
+      "paused": "Agent {{agent}} byl pozastaven dřív, než si to přečetl",
+      "sendToChat": "Poslat do chatu",
+      "sendToChatFailed": "Do chatu se to nepodařilo poslat.",
+      "sendingToChat": "Odesílání…",
+      "sentToChat": "Odesláno do chatu",
+      "stopped": "Agent {{agent}} byl zastaven dřív, než si to přečetl",
+      "suspended": "Agent {{agent}} čeká na schválení a tohle si nepřečetl"
+    }
   }
 }

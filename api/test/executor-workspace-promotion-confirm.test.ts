@@ -36,6 +36,7 @@ type World = {
   organizationId: string
   promotionId: string
   threadId: string
+  teamId: string
   userId: string
 }
 
@@ -86,6 +87,7 @@ const seedWorld = async (prisma: PrismaClient, suffix: string, secret: string): 
       lastSeenAt: new Date(),
       organizationId: organization.id,
       pairingOwnerUserId: user.id,
+      pairingTeamId: team.id,
       privateAssignments: {
         create: [
           { principalKind: 'user', role: 'admin', userId: user.id },
@@ -186,7 +188,7 @@ const seedWorld = async (prisma: PrismaClient, suffix: string, secret: string): 
   const actor = AuthorizedActionContextSchema.parse({
     actionContext: { requestId: randomUUID() },
     actor: { actorId: user.id, actorType: 'user', roles: ['member'] },
-    tenant: { organizationId: organization.id },
+    tenant: { organizationId: organization.id, teamId: team.id },
   })
   const prepared = await prepareExecutorWorkspacePromotion(prisma, secret, actor, { reviewCommandId: command.id })
   const message = await prisma.message.create({
@@ -220,7 +222,7 @@ const seedWorld = async (prisma: PrismaClient, suffix: string, secret: string): 
     messageId: message.id,
     organizationId: organization.id,
     promotionId: prepared.promotionId,
-    threadId: thread.id,
+    threadId: thread.id, teamId: team.id,
     userId: user.id,
   }
 }
@@ -263,7 +265,7 @@ runDatabaseTest('confirming a workspace promotion tells every open screen its ca
     requireActorContext: () => AuthorizedActionContextSchema.parse({
       actionContext: { requestId: randomUUID() },
       actor: { actorId: world.userId, actorType: 'user', roles: ['member'] },
-      tenant: { organizationId: world.organizationId },
+      tenant: { organizationId: world.organizationId, teamId: world.teamId },
     }),
     requireUserActor: () => true,
   } as unknown as RouteDeps)

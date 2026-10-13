@@ -136,7 +136,6 @@
     "toolsDescription": "Las herramientas integradas están activadas a menos que las apagues; Se inician las aplicaciones conectadas y las herramientas protegidas."
   },
   "errors": {
-    "approveLocalModel": "Aprueba este modelo local antes de guardar.",
     "createFailed": "No se pudo crear el agente.",
     "modelsLoadFailed": "No se pudieron cargar los modelos de IA.",
     "modelsUnconfigured": "Los modelos de IA aún no están configurados en esta instancia de Nessie. Un administrador debe conectarlos.",

@@ -38,6 +38,7 @@ type Seed = {
   ownerId: string
   runId: string
   targetAgentId: string
+  teamId: string
   threadId: string
 }
 
@@ -76,6 +77,7 @@ const seed = async (prisma: PrismaClient): Promise<Seed> => {
       lastSeenAt: new Date(),
       organizationId: organization.id,
       pairingOwnerUserId: owner.id,
+      pairingTeamId: team.id,
       privateAssignments: { create: { principalKind: 'user', role: 'admin', userId: owner.id } },
       profiles: ['workspace_sandbox'],
       scopeKind: 'private',
@@ -100,6 +102,7 @@ const seed = async (prisma: PrismaClient): Promise<Seed> => {
     ownerId: owner.id,
     runId: run.id,
     targetAgentId: target.id,
+    teamId: team.id,
     threadId,
   }
 }
@@ -144,7 +147,7 @@ const designerContext = (prisma: PrismaClient, s: Seed): BuiltinToolRuntimeConte
     actorContext: {
       actionContext: { effectiveUserId: s.ownerId, requestId: randomUUID() },
       actor: { actorId: s.ownerId, actorType: 'user', roles: ['owner'] },
-      tenant: { organizationId: s.organizationId, projectId: s.home.projectId, teamId: s.home.teamId },
+      tenant: { organizationId: s.organizationId, projectId: s.home.projectId, teamId: s.teamId },
     },
     agentId: s.agentId,
     agentKind: 'shared',

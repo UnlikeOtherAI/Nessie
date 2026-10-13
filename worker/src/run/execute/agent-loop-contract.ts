@@ -1,6 +1,8 @@
 import type { CatalogGuide, InvocationRecord, ProviderMessage } from '@nessie/runtime'
 import type { BudgetLimits } from '../agentic-loop.js'
 import type { LoopResumeState } from '../loop-resume.js'
+import type { ConversationReader } from './conversation-arrivals.js'
+import type { ConversationWatermark } from './conversation-watermark.js'
 import type { CrashCheckpointWriter } from './crash-checkpoint.js'
 import type { ExecutorToolset } from '../executor-toolset.js'
 import type { McpToolset } from '../mcp-toolset.js'
@@ -25,6 +27,8 @@ export type RunExecutionAgentLoopInput = {
     deepWaterHandoffGuard: DeepWaterHandoffGuard
     /** The queue's per-job abort signal; a drain stops the loop through it. */
     drainSignal?: AbortSignal
+    /** The run-scoped Stop/Pause signal (`run-control.ts`); every tool call listens to it. */
+    runSignal?: AbortSignal
     /** State from this run's own crash checkpoint, when it is being resumed. */
     resumeState?: LoopResumeState
     /** Explicit lease takeover of this physical run, with no crash snapshot. */
@@ -46,6 +50,14 @@ export type RunExecutionAgentLoopInput = {
     inference: RunInference
     /** DeepWater turns retain their own recovery matrix and never suspend. */
     isHandoffTurn: boolean
+    /** The run's stored `Run.steeringRequesterUserId` (`run-steering.ts`); null takes nothing mid-run. */
+    steeringRequesterUserId: string | null
+    /**
+     * How the run reads its conversation while it works, and where its reading
+     * stands: the crash checkpoint's watermark on a resume, else the window's
+     * (`run-arrivals.ts`).
+     */
+    conversation: { reader: ConversationReader; watermark: ConversationWatermark | null }
     // Caller-owned accumulator: every main-loop, sub-agent AND compaction
     // invocation is pushed here live, so the run's spend is attributable even if
     // the loop throws before returning (see run-job's failure path).

@@ -82,6 +82,7 @@
     "buyAmount": "Acheter {{amount}}",
     "offers": "Offres",
     "offerTerms": "Prix : {{price}} · vous recevez {{credits}}",
+    "regionOfferTerms": "{{price}} achète ≈{{credits}} (≈ {{usd}})",
     "unavailableReason": "{{reason}}",
     "noAvailableOffers": "Aucune offre disponible",
     "unavailable": "Indisponible"
@@ -97,7 +98,9 @@
     "options": "Options de recharge automatique",
     "selected": "Sélectionné",
     "refillPrice": "Prix de la recharge",
-    "refillCredits": "Crédits ajoutés"
+    "refillCredits": "Crédits ajoutés",
+    "regionThreshold": "{{value}} (≈{{credits}})",
+    "regionCredits": "≈{{credits}}"
   },
   "cancellation": {
     "close": "Fermer",
@@ -379,5 +382,32 @@
     "unavailable": "Impossible de vérifier l’accès à la facturation pour le moment.",
     "retry": "Réessayer",
     "back": "Revenir au travail"
+  },
+  "region": {
+    "title": "Région de facturation",
+    "loading": "Chargement de la région de facturation…",
+    "loadFailed": "La région de facturation n’a pas pu être chargée.",
+    "explanation": "Choisissez où cette organisation est facturée. Les prix des numéros de téléphone et des SMS sont dans sa devise.",
+    "creationHelp": "Les prix et frais seront en {{currency}}. Ce choix ne pourra plus être modifié.",
+    "names": {
+      "UK": "Royaume-Uni",
+      "US": "États-Unis",
+      "EUROPE": "Europe"
+    },
+    "save": "Enregistrer",
+    "confirmTitle": "Définir la région de facturation",
+    "confirmBody": "La région de facturation ne pourra plus être modifiée. Les prix et frais de cette organisation seront en {{currency}}.",
+    "confirm": "Définir sur {{region}}",
+    "cancel": "Annuler",
+    "fixed": "La région de facturation ne peut pas être modifiée.",
+    "managerChooses": "Un propriétaire ou un administrateur de l’organisation choisit la région de facturation.",
+    "unsetTitle": "Choisissez la région de facturation",
+    "unsetBody": "L’organisation a été créée, mais sa région de facturation n’a pas pu être définie. Choisissez-la ci-dessous."
+  },
+  "errors": {
+    "BILLING_REGION_REQUIRED": "Choisissez d’abord la région de facturation de cette organisation.",
+    "BILLING_REGION_IMMUTABLE": "La région de facturation est déjà définie et ne peut pas être modifiée.",
+    "BILLING_ORG_MANAGER_REQUIRED": "Seul un propriétaire ou un administrateur de l’organisation peut choisir la région de facturation.",
+    "BILLING_CREDIT_FX_RATE_UNAVAILABLE": "Le taux de change du jour est indisponible pour le moment, cette recharge ne peut donc pas démarrer. Réessayez dans quelques minutes."
   }
 }

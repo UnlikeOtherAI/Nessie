@@ -29,6 +29,7 @@ import {
   runDelegationFacts,
 } from './memory.js'
 import { addedReplyRestriction } from './agent-message.js'
+import type { ConversationReader } from './conversation-arrivals.js'
 import { buildModelPrompt, loadConversation } from './prompt.js'
 import { buildOneOnOnePlanBlock } from './one-on-one-plan.js'
 import { viewerSatisfiesBasis } from '@nessie/runtime'
@@ -81,6 +82,10 @@ export const prepareRunExecution = async (
     // no routing block and no checkpoint injection.
     isHandoffTurn: boolean
     prompt: string
+    /** Whether a steer the run takes is waiting (`steeringProbeOf`); absent for a run that takes none. */
+    steeringWaiting?: (() => Promise<boolean>) | undefined
+    /** The message the run was asked in, whose thread labels an appended prompt. */
+    trigger: { id: string; rootMessageId: string | null }
   },
 ): Promise<RunExecutionSetup> => {
   await prepareContinuationBrowserSessions(deps.cloudBrowser, context.run.continuationOfRunId)
@@ -97,18 +102,22 @@ export const prepareRunExecution = async (
   } = admission
   // Stays after every toolset: which turns add a restriction is judged against
   // what the sink already holds, and the toolsets and reach facts write to it.
-  const conversation = await loadConversation(deps.prisma, {
+  // The same reader reads what arrives while the run works (`run-arrivals.ts`).
+  const reader: ConversationReader = {
+    agentId: context.agent.id,
     consumedSources: context.consumedSources,
     files: fileServiceFor(deps.prisma),
     organizationId: context.channel.organizationId,
-    rootMessageId: context.conversationRootMessageId,
+    principalUserId: context.run.principalUserId ?? null,
     threadId: context.run.threadId,
     ...(admission.ticketWorkRun ? { ticketWorkAgentId: context.agent.id } : {}),
     ...(readsRoomHistoryAsRoom(runDelegationFacts(context), liveRequester)
       ? { addedRestriction: (scopes) => addedReplyRestriction(context, scopes) }
       : {}),
     viewer,
-  })
+  }
+  const window = await loadConversation(deps.prisma, { ...reader, exchangeRootMessageId: context.replyRootMessageId })
+  const conversation = window.turns
   // Every kickoff is built from the ticket: the run has read its project, so
   // what it writes outside that project's audience carries the project's basis.
   if (ticketWork) context.consumedSources.add({ scopeId: ticketWork.projectId, scopeType: 'project' })
@@ -234,6 +243,7 @@ export const prepareRunExecution = async (
     allowedToolIds: admission.allowedToolIds,
     explicitGoalIntent,
     checkpoint,
+    conversation: { reader, watermark: window.watermark },
     identityToolIds: admission.identityToolIds,
     projectDelegatedToolIds,
     projectOperatorToolIds,
@@ -241,6 +251,7 @@ export const prepareRunExecution = async (
     executorToolset,
     initialMessages: buildModelPrompt(conversation, context, input.prompt, memoryContext, {
       explicitGoalIntent,
+      trigger: input.trigger,
       approvalInstruction,
       emailConversation: emailContext?.block ?? null,
       checkpointNotes: checkpoint ? buildCheckpointInjection(checkpoint) : null,

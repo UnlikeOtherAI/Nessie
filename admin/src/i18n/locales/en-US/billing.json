@@ -82,6 +82,7 @@
     "buyAmount": "Buy {{amount}}",
     "offers": "Offers",
     "offerTerms": "Price: {{price}} · receive {{credits}}",
+    "regionOfferTerms": "{{price}} buys ≈{{credits}} (≈ {{usd}})",
     "unavailableReason": "{{reason}}",
     "noAvailableOffers": "No available offers",
     "unavailable": "Unavailable"
@@ -97,7 +98,9 @@
     "options": "Automatic top-up options",
     "selected": "Selected",
     "refillPrice": "Refill price",
-    "refillCredits": "Credits added"
+    "refillCredits": "Credits added",
+    "regionThreshold": "{{value}} (≈{{credits}})",
+    "regionCredits": "≈{{credits}}"
   },
   "cancellation": {
     "close": "Close",
@@ -379,5 +382,32 @@
     "unavailable": "We can’t check billing access right now.",
     "retry": "Try again",
     "back": "Back to your work"
+  },
+  "region": {
+    "title": "Billing region",
+    "loading": "Loading the billing region…",
+    "loadFailed": "The billing region couldn’t be loaded.",
+    "explanation": "Choose where this organization is billed. Phone number prices and SMS charges are in its currency.",
+    "creationHelp": "Prices and charges will be in {{currency}}. This can’t be changed later.",
+    "names": {
+      "UK": "United Kingdom",
+      "US": "United States",
+      "EUROPE": "Europe"
+    },
+    "save": "Save",
+    "confirmTitle": "Set the billing region",
+    "confirmBody": "Billing region can’t be changed later. Prices and charges for this organization will be in {{currency}}.",
+    "confirm": "Set to {{region}}",
+    "cancel": "Cancel",
+    "fixed": "The billing region can’t be changed.",
+    "managerChooses": "An organization owner or admin chooses the billing region.",
+    "unsetTitle": "Choose the billing region",
+    "unsetBody": "The organization was created, but its billing region couldn’t be set. Choose it below."
+  },
+  "errors": {
+    "BILLING_REGION_REQUIRED": "Choose this organization’s billing region first.",
+    "BILLING_REGION_IMMUTABLE": "The billing region is already set and can’t be changed.",
+    "BILLING_ORG_MANAGER_REQUIRED": "Only an organization owner or admin can choose the billing region.",
+    "BILLING_CREDIT_FX_RATE_UNAVAILABLE": "Today’s exchange rate can’t be read right now, so this top-up can’t start. Try again in a few minutes."
   }
 }

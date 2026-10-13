@@ -29,6 +29,8 @@ export const prepareRunExecutorToolset = async (
     context: RunContext
     hostOutput: HostOutput
     payload: RunExecuteJobPayload
+    /** Whether a steer the run takes is waiting; a coding-session wait gives way to one. */
+    steeringWaiting?: (() => Promise<boolean>) | undefined
     ticketWork: { workId: string } | null
     toolPolicy: Record<string, boolean> | null
   },
@@ -72,6 +74,7 @@ export const prepareRunExecutorToolset = async (
     hostOutput: input.hostOutput,
     organizationId: context.channel.organizationId,
     runId: context.run.id,
+    ...(input.steeringWaiting ? { steeringWaiting: input.steeringWaiting } : {}),
     ticketWork: context.ticketWorkMachine?.coding ?? null,
   })
 }

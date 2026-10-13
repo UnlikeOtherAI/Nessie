@@ -254,7 +254,7 @@ runDatabaseTest('a conversation\'s window holds only its own turns', async (t) =
     viewer: { kind: 'autonomous' },
   })
 
-  const contents = window.map((message) => message.content)
+  const contents = window.turns.map((message) => message.content)
   assert.deepEqual(contents, ['sentinel-two-alpha'])
   // Stated the other way round too, because "only its own" is the claim that
   // would fail quietly: the room's General turns are as absent as the sibling

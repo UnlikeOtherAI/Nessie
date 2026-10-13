@@ -4,12 +4,15 @@ import type { PrismaClient } from '@prisma/client'
 import { getGoogleCapability, type AuthorizedActionContext } from '@nessie/schemas'
 import { hasNativeAppReach } from './native-app-reach.js'
 import { makeContext } from './prompt.fixture.js'
+import { createMailboxReachDelegates } from '../pa-tools/mailbox-reach.fixture.js'
 
 const actorContext = { actor: { actorType: 'user', actorId: 'person' },
   tenant: { organizationId: 'o', teamId: 'selected-team' }, actionContext: {} } as AuthorizedActionContext
 const context = { ...makeContext('Private helper'), channel: {
   ...makeContext('Private helper').channel, owningTeamId: 'selected-team',
 } }
+type ReachMailbox = { id: string; organizationId: string; status: string;
+  ownerUserId: string | null; teamId: string | null }
 
 test('native app use requires a live account, every scope and an unblocked capability in the selected team', async () => {
   let rows: Array<Record<string, unknown>> = []
@@ -38,13 +41,55 @@ test('native app use requires a live account, every scope and an unblocked capab
 })
 
 test('mailbox reach stays inside the selected team and the effective owner', async () => {
-  let rows: Array<Record<string, unknown>> = []
-  const prisma = { mailboxConnection: { findMany: async () => rows } } as unknown as PrismaClient
+  const row: ReachMailbox = {
+    id: 'mailbox', organizationId: 'o', status: 'active', teamId: 'selected-team', ownerUserId: null,
+  }
+  let rows: ReachMailbox[] = []
+  let granted = true
+  const delegates = createMailboxReachDelegates({
+    agent: { id: context.agent.id, organizationId: 'o' }, connections: () => rows,
+    grants: () => granted ? [{ connectionId: row.id, agentId: context.agent.id, grantedByUserId: 'person' }] : [],
+  })
+  const prisma = delegates as unknown as PrismaClient
   const input = { actorContext, context, catalog: { hasOperation: (name: string) => name === 'mailbox_search' } }
-  rows = [{ id: 'mailbox', teamId: 'other-team', ownerUserId: null }]
+  rows = [{ ...row, teamId: 'other-team' }]
   assert.equal(await hasNativeAppReach(prisma, input), false)
-  rows = [{ id: 'mailbox', teamId: 'selected-team', ownerUserId: 'someone-else' }]
+  rows = [{ ...row, teamId: null, ownerUserId: 'someone-else' }]
   assert.equal(await hasNativeAppReach(prisma, input), false)
-  rows = [{ id: 'mailbox', teamId: 'selected-team', ownerUserId: 'person' }]
+  rows = [{ ...row, teamId: null, ownerUserId: 'person' }]
+  assert.equal(await hasNativeAppReach(prisma, input), true, 'an explicitly granted owner mailbox has a user basis')
+  granted = false
+  assert.equal(await hasNativeAppReach(prisma, input), false, 'a tool grant cannot replace a mailbox access row')
+  granted = true
+  rows = [row]
   assert.equal(await hasNativeAppReach(prisma, input), true)
+  const queryCount = delegates.agentQueries.length
+  assert.equal(await hasNativeAppReach(prisma, { ...input, catalog: { hasOperation: () => false } }), false)
+  assert.equal(delegates.agentQueries.length, queryCount, 'a narrowed helper does not inspect parent mailboxes')
+})
+
+test('the Personal Assistant has native mail reach only through its current owner-issued private grant', async () => {
+  const row: ReachMailbox = {
+    id: 'mailbox', organizationId: 'o', status: 'active', ownerUserId: 'person', teamId: null,
+  }
+  let rows: ReachMailbox[] = [row]
+  let grantIssuer = 'person'
+  const delegates = createMailboxReachDelegates({
+    agent: { id: context.agent.id, organizationId: 'o', systemManaged: true,
+      agentKind: 'personal_assistant', delegationMode: 'act_as_requesting_user' },
+    connections: () => rows,
+    grants: () => [{ connectionId: row.id, agentId: context.agent.id, grantedByUserId: grantIssuer }],
+  })
+  const prisma = delegates as unknown as PrismaClient
+  const input = { actorContext,
+    context: { ...context, agent: { ...context.agent, agentKind: 'personal_assistant' as const } },
+    catalog: { hasOperation: (name: string) => name === 'mailbox_read' } }
+  assert.equal(await hasNativeAppReach(prisma, input), true)
+  grantIssuer = 'previous-owner'
+  assert.equal(await hasNativeAppReach(prisma, input), false)
+  grantIssuer = 'person'
+  rows = [{ ...row, ownerUserId: 'someone-else' }]
+  assert.equal(await hasNativeAppReach(prisma, input), false)
+  rows = [{ ...row, ownerUserId: null, teamId: 'selected-team' }]
+  assert.equal(await hasNativeAppReach(prisma, input), false, 'a system PA cannot acquire shared mailbox reach')
 })

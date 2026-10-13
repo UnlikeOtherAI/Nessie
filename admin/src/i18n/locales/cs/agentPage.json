@@ -136,7 +136,6 @@
     "toolsDescription": "Vestavěné nástroje jsou zapnuté, pokud je nevypnete; připojené aplikace a chráněné nástroje se spustí."
   },
   "errors": {
-    "approveLocalModel": "Před uložením schvalte tento místní model.",
     "createFailed": "Agenta se nepodařilo vytvořit.",
     "modelsLoadFailed": "Modely AI nelze načíst.",
     "modelsUnconfigured": "Na tomto Nessie ještě nejsou nastaveny modely umělé inteligence. Připojí je správce.",

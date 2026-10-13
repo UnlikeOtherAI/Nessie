@@ -30,6 +30,7 @@ export type CommsEndpointSweepJobPayload = z.infer<typeof CommsEndpointSweepJobP
 /** One receive-only refresh; the worker rechecks the named monitor on every attempt. */
 export const CommsEndpointSyncJobPayloadSchema = z.object({
   endpointId: z.string().uuid(),
+  reconcile: z.boolean().optional(),
 })
 export type CommsEndpointSyncJobPayload = z.infer<typeof CommsEndpointSyncJobPayloadSchema>
 
@@ -56,6 +57,7 @@ export type CommsSyncInitialJobPayload = z.infer<
  * (or resource's) last checkpoint.
  */
 export const CommsSyncIncrementalJobPayloadSchema = z.object({
+  reconcile: z.boolean().optional(),
   connectionId: z.string().uuid(),
   resourceId: z.string().uuid().optional(),
 })

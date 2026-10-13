@@ -13,6 +13,7 @@ import { PrivateAgentPlacementError } from './execute/private-agent-placement.js
 import { EmptyProviderResponseError, ProviderOutputLimitError } from './output-finalization.js'
 import { CompletionReviewFormatError } from './follow-up-review.js'
 import { RunAuthorityUnavailableError } from './run-live-authority.js'
+import { WorkIdleError } from './work-idle.js'
 
 export type FailoverReason =
   | 'auth'
@@ -44,6 +45,8 @@ export type FailoverReason =
   | 'transient'
   /** The person's own computer, not a provider: the notice names what to check there. */
   | 'local_inference'
+  /** A call or model showed no sign of life for the whole idle limit; the notice names it. */
+  | 'work_idle'
   | 'unknown'
 
 export type RecoveryStrategy =
@@ -72,6 +75,7 @@ const isContextOverflowMessage = (message: string): boolean =>
 
 export const classifyError = (error: unknown): FailoverReason => {
   if (isRootAllowanceExhausted(error)) return 'root_allowance_exhausted'
+  if (error instanceof WorkIdleError) return 'work_idle'
   // A local host's failure is never a provider's: a server that may just have
   // been restarting gets the transient retries, anything else is surfaced with
   // the notice that names what to check on that computer.
@@ -259,6 +263,8 @@ export const resolveRecovery = (
   if (reason === 'billing_configuration' || reason === 'provider_connection_unavailable') {
     return { action: 'fail_run' }
   }
+  // Thirty silent minutes are not a blip another attempt would ride out.
+  if (reason === 'work_idle') return { action: 'fail_run' }
 
   if (retryBudget.remaining <= 0 && reason !== 'context_overflow') {
     return { action: 'surface_error' }

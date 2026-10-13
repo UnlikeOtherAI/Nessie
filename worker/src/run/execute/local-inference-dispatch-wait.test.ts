@@ -6,11 +6,14 @@ import {
   sealLocalInferenceAttempt,
   type PgListener,
   type PgListenerSubscribeOptions,
+  WORK_IDLE_LIMIT_MS,
 } from '@nessie/runtime'
 import type { LocalInferenceResult } from '@nessie/schemas'
 
 import { createConsumedSourceSink } from './disclosure-basis.js'
-import { dispatchLocalInference } from './local-inference-dispatch.js'
+import { dispatchLocalInference, LocalInferenceDispatchError } from './local-inference-dispatch.js'
+import { RunInterruption } from './run-control.js'
+import { WorkIdleError } from '../work-idle.js'
 import { coverProviderInputComponent, finalizeProvenancedProviderInput } from './provenanced-provider-input.js'
 import type { ExecutionDependencies, RunContext } from './types.js'
 
@@ -107,9 +110,10 @@ const fixture = () => {
   const streamed: string[] = []
   const thought: string[] = []
   const settled = { done: false }
-  const start = () => {
+  const start = (options: { idleLimitMs?: number; signal?: AbortSignal } = {}) => {
     const outcome = dispatchLocalInference({
-      binding, context, deps: {
+      binding, context, idleLimitMs: options.idleLimitMs ?? WORK_IDLE_LIMIT_MS,
+      ...(options.signal ? { signal: options.signal } : {}), deps: {
         atRestEncryptionKeyRing: keyRing, localInferenceFrames: relay, pgListener: listener.listener, prisma,
       } as unknown as ExecutionDependencies,
       onReasoningDelta: async (text) => { thought.push(text) },
@@ -269,4 +273,97 @@ test('a lease that runs out is read at its expiry, and the attempt times out the
   assert.equal(f.state.reads, 3, 'the expired lease was never read')
   assert.match(String((await outcome as Error).message), /timed out/)
   assert.equal(f.settled.done, true)
+})
+
+// Pickup is bounded; generation is not. A computer gets five minutes to take a
+// request up — past that nobody is there — and once it has, the attempt lives
+// while it shows signs of life: the acceptance, then every frame.
+const MINUTE = 60_000
+const cancelledAnnounced = (announced: string[]): boolean =>
+  announced.some((payload) => payload.includes('"event":"cancelled"'))
+const takeUp = (f: ReturnType<typeof fixture>): void => {
+  Object.assign(f.attempt(), {
+    state: 'accepted', acceptedAt: new Date(), leaseExpiresAt: new Date(Date.now() + 6 * 60 * MINUTE),
+  })
+  f.listener.announce({ attemptId: f.attempt().id, event: 'leased', hostId: f.binding.hostId, resourceId: null })
+}
+
+test('a request no computer takes up still ends at its five-minute pickup deadline', async (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout', 'setInterval', 'Date'], now: Date.now() })
+  const f = fixture()
+  const outcome = f.start().catch((error: unknown) => error)
+  await settle()
+  t.mock.timers.tick(5 * MINUTE - 1)
+  await settle()
+  assert.equal(f.settled.done, false, 'ended before its pickup deadline')
+  t.mock.timers.tick(1)
+  await settle()
+  const error = await outcome
+  assert.ok(error instanceof LocalInferenceDispatchError)
+  assert.equal(error.notice, 'local_pickup_deadline')
+  assert.equal(f.attempt().state, 'expired')
+  assert.equal(f.attempt().failureReason, 'deadline_exceeded')
+  assert.ok(cancelledAnnounced(f.state.announced), 'the host is told to stop')
+})
+
+test('a model that streams is never ended at five minutes, and its first token is waited for', async (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout', 'setInterval', 'Date'], now: Date.now() })
+  const f = fixture()
+  const outcome = f.start()
+  await settle()
+  takeUp(f)
+  await settle()
+  // A large local model thinks for 25 minutes before its first token...
+  t.mock.timers.tick(25 * MINUTE)
+  await settle()
+  assert.equal(f.settled.done, false, 'the wait for the first token was cut short')
+  f.frame(1, { type: 'output_text.delta', text: 'One' })
+  await settle()
+  // ...then streams slowly for an hour more.
+  for (let sequence = 2; sequence <= 4; sequence += 1) {
+    t.mock.timers.tick(20 * MINUTE)
+    await settle()
+    f.frame(sequence, { type: 'output_text.delta', text: ` ${sequence}` })
+    await settle()
+  }
+  assert.equal(f.settled.done, false, 'a model that was streaming was ended')
+  f.complete('One 2 3 4')
+  assert.equal((await outcome).outputText, 'One 2 3 4')
+  assert.equal(cancelledAnnounced(f.state.announced), false)
+})
+
+test('a model silent for the whole idle limit after taking the request is withdrawn and named', async (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout', 'setInterval', 'Date'], now: Date.now() })
+  const f = fixture()
+  const outcome = f.start().catch((error: unknown) => error)
+  await settle()
+  takeUp(f)
+  await settle()
+  t.mock.timers.tick(WORK_IDLE_LIMIT_MS - 1)
+  await settle()
+  assert.equal(f.settled.done, false, 'ended before the idle limit')
+  t.mock.timers.tick(1)
+  await settle()
+  const error = await outcome
+  assert.ok(error instanceof WorkIdleError)
+  assert.equal(error.subject, f.binding.modelName)
+  assert.equal(error.minutes, 30)
+  assert.equal(f.attempt().state, 'expired')
+  assert.equal(f.attempt().failureReason, 'idle_limit')
+  assert.ok(cancelledAnnounced(f.state.announced), 'the host is told to stop generating')
+})
+
+test('Stop withdraws the attempt at once, ending with the person\'s interruption', async () => {
+  const control = new AbortController()
+  const f = fixture()
+  const outcome = f.start({ signal: control.signal }).catch((error: unknown) => error)
+  await settle()
+  takeUp(f)
+  await settle()
+  const stop = new RunInterruption('stop')
+  control.abort(stop)
+  assert.equal(await outcome, stop)
+  assert.equal(f.attempt().state, 'cancelled')
+  assert.equal(f.attempt().failureReason, 'cancelled')
+  assert.ok(cancelledAnnounced(f.state.announced), 'the host is told to stop generating')
 })

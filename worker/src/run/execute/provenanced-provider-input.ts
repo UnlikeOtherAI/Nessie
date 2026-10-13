@@ -14,6 +14,11 @@ export type ProviderInputSourceAdapter =
   // answer it judges when the review continues the main call (`follow-up-review.ts`).
   | 'completion_review'
   | 'conversation'
+  // A message that arrived in the run's conversation while it worked, read at
+  // a boundary as context (`conversation-arrivals.ts`): any thread, any
+  // sender, and never the person's newest request — the run reads it, and
+  // whatever answers it is decided apart from this run.
+  | 'conversation_update'
   | 'direct_prompt'
   | 'generated_utility'
   | 'global_catalogue'

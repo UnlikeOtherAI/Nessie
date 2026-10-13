@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useQueryClient, type QueryClient } from '@tanstack/react-query'
 import { z } from 'zod'
 import { draftKey, useDraft } from '../../../navigation/useDraft'
-import { formErrorMessage } from '../../../facades/forms/form-errors'
+import { smsErrorMessage, type SmsErrorDetail } from '../../../facades/sms/error-message'
 import { useSmsAction } from '../../../facades/sms/hooks'
 import { smsKeys } from '../../../facades/sms/keys'
 import { DirectorySchema, type SmsApplication } from '../../../facades/sms/contracts'
@@ -44,7 +44,7 @@ export const useSmsApplicationDraft = (application: SmsApplication) => {
   const latestTask = useRef<Promise<unknown> | null>(null)
   const rejected = useRef<string | null>(null)
   const [saving, setSaving] = useState(false)
-  const [error, setError] = useState<string>()
+  const [error, setError] = useState<SmsErrorDetail>()
   const read = () => cache.getQueryData<z.infer<typeof DirectorySchema>>(smsKeys.directory())
     ?.applications.find((row) => row.id === application.id) ?? current.current
   const update = (change: (value: Edits) => Edits) => {
@@ -98,7 +98,7 @@ export const useSmsApplicationDraft = (application: SmsApplication) => {
       } catch (cause) {
         if (!isCurrent()) throw cause
         rejected.current = signature(edits.current)
-        setError(formErrorMessage(cause, cause instanceof Error ? cause.message : ''))
+        setError(smsErrorMessage(cause))
         throw cause
       }
     })
