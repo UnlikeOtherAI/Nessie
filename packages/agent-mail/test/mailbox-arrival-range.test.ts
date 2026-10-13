@@ -4,9 +4,30 @@ import { ImapSession } from '../src/imap.js'
 import { listMailboxMailThreads, readMailboxMailConversation } from '../src/mailbox-mail-surface.js'
 import { mailboxMailWindow, mailboxMailCursor } from '../src/mailbox-mail-window.js'
 import type { MailboxEndpoints } from '../src/mailbox-client.js'
+import { mailboxThreadToken } from '../src/mailbox-client.js'
 
 const range = { uidFrom: 210, uidUntil: 315, uidValidity: 7 }
 const folder = 'Projects/Podpora'
+
+test('attachment-only messages retain their files and the selected UIDVALIDITY', async (t) => {
+  const session = {
+    close: () => undefined,
+    selectFolder: async () => ({ uidNext: 11, uidValidity: 7 }),
+    fetchMessages: async () => [{ uid: 10, flags: [], internalDate: '2026-10-13T09:00:00Z',
+      raw: Buffer.from('From: customer@example.test\r\nSubject: Photo\r\n\r\n'),
+      bodyStructure: [{ section: '1', contentType: 'image/png', filename: 'photo.png',
+        disposition: 'attachment', encoding: 'base64', bytes: 40 }] }],
+    fetchBodySection: async () => { assert.fail('A file is not the message text') },
+  }
+  t.mock.method(ImapSession, 'open', async () => session as unknown as ImapSession)
+  const threadId = mailboxThreadToken({ accountId: 'fixture', folder, uid: 10,
+    uidValidity: 7, rootMessageId: null }, 'synthetic-thread-key')
+  const detail = await readMailboxMailConversation({} as MailboxEndpoints,
+    { accountId: 'fixture', folder, threadId }, { timeoutMs: 1, threadTokenSecret: 'synthetic-thread-key' })
+  assert.equal(detail?.uidValidity, 7)
+  assert.equal(detail?.messages[0]?.body, '')
+  assert.equal(detail?.messages[0]?.attachments[0]?.filename, 'photo.png')
+})
 
 test('arrival cursors bind the folder and UID allocation and cannot escape into old history', () => {
   const first = mailboxMailWindow({ folder, uidNext: 400, uidValidity: 7, uidRange: range })

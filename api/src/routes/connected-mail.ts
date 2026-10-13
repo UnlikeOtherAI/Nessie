@@ -19,12 +19,14 @@ import {
   listConnectedMailThreads,
   readMailboxSendAction,
   readConnectedMailConversation,
+  readConnectedMailAttachment,
   sendConnectedMailboxMail,
   sendDraftForUser,
   updateDraftForUser,
 } from '@nessie/team-admin'
 import type { FastifyInstance, FastifyRequest } from 'fastify'
 import { z } from 'zod'
+import { fileContentDisposition } from '@nessie/runtime'
 
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { isOriginAllowed } from '../lib/server-origin-policy.js'
@@ -187,6 +189,28 @@ export const registerConnectedMailRoutes = (app: FastifyInstance, deps: RouteDep
       return createApiResponse({ markedRead: true })
     } catch (error) { return fail(reply, error) }
   })
+
+  app.get('/api/mail/accounts/:source/:accountId/threads/:threadId/messages/:messageId/attachments/:attachmentIndex',
+    async (request, reply) => {
+      const resolved = actor(request, reply)
+      if (!resolved) return reply
+      noStore(reply)
+      const params = parseInput(ConnectedMailConversationParamsSchema.extend({
+        messageId: z.string().min(1).max(500), attachmentIndex: z.coerce.number().int().min(0).max(99),
+      }), request.params, reply, 'params')
+      const query = parseInput(z.object({ folder: z.string().min(1).max(500).optional() }).strict(), request.query, reply, 'query')
+      if (!params || !query) return reply
+      try {
+        const file = await readConnectedMailAttachment(prisma, resolved.mailActor, { ...params, ...query }, serviceDeps)
+        reply.header('Content-Type', file.contentType)
+        reply.header('Content-Length', file.content.byteLength)
+        reply.header('Content-Disposition', fileContentDisposition('attachment', file.filename))
+        reply.header('X-Content-Type-Options', 'nosniff')
+        reply.header('Content-Security-Policy', "default-src 'none'; sandbox")
+        reply.header('Referrer-Policy', 'no-referrer')
+        return reply.send(file.content)
+      } catch (error) { return fail(reply, error) }
+    })
 
   app.get('/api/mail/accounts/:source/:accountId/send-actions/:actionId', async (request, reply) => {
     const resolved = actor(request, reply)

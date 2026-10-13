@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { ConnectedMailMessage, EmailMessageRecord } from '@nessie/schemas'
+import { emailTextParts } from './email-text-links'
 
 /**
  * One email's body.
@@ -27,8 +28,10 @@ export const EmailMessageBody = ({ message, preview = false }: {
   preview?: boolean
 }) => {
   const { t } = useTranslation('mailConnections')
-  const [imagesLoaded, setImagesLoaded] = useState(false)
   const body = bodyOf(message)
+  const imageIdentity = `${message.id}:${body.html ?? ''}`
+  const [loadedImageIdentity, setLoadedImageIdentity] = useState<string | null>(null)
+  const imagesLoaded = loadedImageIdentity === imageIdentity
   const previewText = useMemo(() => {
     if (!preview) return body.text
     let text = body.text
@@ -57,18 +60,22 @@ export const EmailMessageBody = ({ message, preview = false }: {
 
   if (!html) {
     return (
-      <p className="whitespace-pre-wrap text-sm text-[color:var(--tx2)]">{body.text}</p>
+      <div className="email-body email-body-text" dir="auto">
+        {emailTextParts(body.text).map((part, index) => part.href ? (
+          <a href={part.href} key={index} rel="noopener noreferrer nofollow" target="_blank">{part.text}</a>
+        ) : part.text)}
+      </div>
     )
   }
 
   return (
     <div>
       {hasBlockedImages && !imagesLoaded && (
-        <div className="mb-2 flex items-center gap-2 rounded-md bg-[var(--surface-2)] px-3 py-2 text-xs text-[color:var(--tx3)]">
+        <div className="email-remote-images">
           <span>{t('mail.remoteImagesBlocked')}</span>
           <button
-            className="underline"
-            onClick={() => setImagesLoaded(true)}
+            className="admin-button admin-button-secondary admin-button-compact"
+            onClick={() => setLoadedImageIdentity(imageIdentity)}
             type="button"
           >
             {t('mail.loadImages')}
@@ -76,7 +83,8 @@ export const EmailMessageBody = ({ message, preview = false }: {
         </div>
       )}
       <div
-        className="email-body text-sm text-[color:var(--tx2)]"
+        className="email-body"
+        dir="auto"
         // Sanitized at ingest by the parser-based allowlist in
         // @nessie/agent-mail (sanitize-html/htmlparser2), with scripts,
         // handlers and unsafe URL schemes removed; this renders the stored
