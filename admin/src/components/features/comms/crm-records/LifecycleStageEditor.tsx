@@ -68,6 +68,7 @@ export const LifecycleStageEditor = ({ schema, field, onClose }: {
   const frozen = action.pending || action.result?.state === 'confirmation'
   const submit = (event: FormEvent) => {
     event.preventDefault()
+    event.stopPropagation()
     if (frozen) return
     const definition = CrmFieldDefinitionSchema.safeParse({ key: field.key, label: field.label,
       description: field.description, type: 'select', multiple: field.multiple,
