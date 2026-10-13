@@ -557,8 +557,22 @@ does not approve activation: trusted native inventory/barriers, credential
 lifecycle, signed admission/dispatch, original-reservation late settlement,
 auxiliary-call isolation and zero-fee attribution remain required. Native writer
 review found a closed-union compile defect and abandoned metadata recovery gap;
-their repairs and actual platform evidence remain pending. Production composition
-and hosted ChatGPT usage remain disabled.
+both repairs are integrated. Actual Windows native tests at `628d8f187` passed
+21 unit and five Job Object integration cases locally on Minis using its existing
+MSVC toolchain; Maxis has no MSVC linker. These tests cover native file protection,
+kernel-lock recovery and contained process lifetime, not signed installed-service
+activation. Production composition and hosted ChatGPT usage remain disabled.
+
+Astra approved guard version 2 and the one-shot callback at `572749d50` as inactive
+primitives. The eventual listener/profile consumer must run inside a registered
+credential process; independent installed/live inventory and the native launch
+barrier still gate activation. Receipt review found two recovery defects: personal
+provider dispatch did not await durable acceptance, and never-accepted queued work
+became unreconcilable unknown usage. Repair `171cdb509`, integrated at `0f1a894f6`,
+orders acceptance before submission and transactionally fences never-accepted
+work before releasing its original reservation. Static re-review and central
+checks remain pending. Mixed-history and first-message optional consumers remain
+under review; current model choice alone is not disclosure provenance.
 
 ## Acceptance and verification
 
