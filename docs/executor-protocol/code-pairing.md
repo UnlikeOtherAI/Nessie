@@ -31,6 +31,10 @@ The person-facing guide is [executor pairing](../executor-pairing.md).
    state before discarding its preparation record, starts its daemon, and shows
    **Connected to** that organisation and team with a one-click **Remove**. A
    lost answer is simply the next poll.
+   Starting again resumes a waiting attempt or completes a confirmed claim.
+   Only a signed poll returning `expired` retires the preparation and creates
+   a fresh request and key. Local clock expiry or a failed poll cannot discard
+   a possibly claimed attempt, and retry never sends a cancellation.
 6. The executor stays `offline` until normal signed daemon presence succeeds;
    only then is it online. The website waits for that.
 

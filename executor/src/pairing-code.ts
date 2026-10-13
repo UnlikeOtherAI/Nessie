@@ -128,7 +128,13 @@ export const createPairingCodeClient = (overrides: Partial<typeof pairingDepende
     workspaceFolders: ExecutorWorkspaceFolder[]
   }): Promise<PairingCodeView> => {
     const pending = await loadPairingCode(input.stateDir)
-    if (pending) return pairingCodeStatus(input.stateDir)
+    if (pending) {
+      const view = await pairingCodeStatus(input.stateDir)
+      if (view.status !== 'expired') return view
+      // Only a signed server poll may retire an attempt: an old local deadline
+      // can also belong to a claimed pairing whose answer has not arrived yet.
+      await clearPairingCode(input.stateDir)
+    }
     const existing = await existingState(input.stateDir)
     if (existing && !input.replace) return { ...await connectedView(existing), status: 'alreadyPaired' }
     if (existing && existing.apiBaseUrl !== input.apiBaseUrl) {
