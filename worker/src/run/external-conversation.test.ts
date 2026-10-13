@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 
 import type { SecretResolver } from '@nessie/mcp-manage'
-import type { LedgerAttribution } from '@nessie/runtime'
+import { buildExternalProductContext, NESSIE_CONCEPTS, type LedgerAttribution } from '@nessie/runtime'
 import type {
   McpTransportConfig,
   RunExecuteJobPayload,
@@ -301,7 +301,7 @@ test('happy path: persists reply with mapped uiCards, external ids, and saved co
     return {
       success: true,
       raw: {},
-      output: JSON.stringify({
+      output: JSON.stringify({ hostContextVersion: 1,
         conversationId: 'conv-9',
         userTurnId: 'uturn-2',
         turnId: 'turn-3',
@@ -336,7 +336,7 @@ test('happy path: persists reply with mapped uiCards, external ids, and saved co
 
   assert.deepEqual(captured.threadMetadata.at(-1), { deepsignal: { conversationId: 'conv-9' } })
 
-  assert.deepEqual(seenArgs, { input: 'What is new?' })
+  assert.deepEqual(seenArgs, { input: 'What is new?', hostContext: buildExternalProductContext(context.agent, context.channel) })
   assert.equal(captured.identities.length, 1)
   assert.equal(captured.identities[0]?.audience, 'https://api.deepsignal.live')
   assert.equal(captured.identities[0]?.toolCallId, `${RUN}:chat`)
@@ -362,12 +362,49 @@ test('happy path: persists reply with mapped uiCards, external ids, and saved co
   })
 })
 
+test('external context is current, scoped to Nessie and separate from multilingual user input', async () => {
+  const { deps, payload, context } = makeHarness()
+  context.agent.visibility = 'team'
+  context.agent.systemManaged = false
+  context.channel.type = 'dm'
+  const input = 'Vytvoř mi prosím prjekt 👀'
+  const callChat: ExternalChatCaller = async ({ args }) => {
+    assert.equal(args.input, input)
+    const host = args.hostContext as ReturnType<typeof buildExternalProductContext>
+    assert.equal(host.version, 1)
+    assert.equal(host.concepts, NESSIE_CONCEPTS)
+    assert.match(host.access, /Nessie access only/)
+    assert.match(host.access, /agent=team \(shared agent\); conversation=private DM/)
+    for (const area of ['projects', 'channels', 'docs', 'files', 'browsers', 'schedules']) {
+      assert.ok(host.access.includes(`${area}=no`))
+    }
+    return { success: true, raw: {}, output: JSON.stringify({ hostContextVersion: 1, reply: 'ok' }) }
+  }
+  await runExternalConversation(deps, payload, context, input, optionsFor(callChat))
+})
+
+test('an upstream that ignores host context cannot silently claim a completed conversation', async () => {
+  const { deps, payload, context, captured } = makeHarness()
+  await runExternalConversation(deps, payload, context, 'hello', optionsFor(async () => ({
+    success: true, raw: {}, output: JSON.stringify({ reply: 'unsupported', hostContextVersion: 2 }),
+  })))
+  assert.equal(captured.runStatus.at(-1), 'failed')
+  assert.equal(lastMessage(captured).content, 'format')
+  const metadata = lastMessage(captured).metadata as Record<string, unknown>
+  assert.deepEqual(metadata.agentFailureNotice, { key: 'format', provider: 'DeepSignal' })
+  assert.deepEqual((captured.sse.find(event => event.event === 'stream.done')?.data as {
+    metadata: Record<string, unknown>
+  }).metadata.agentFailureNotice, metadata.agentFailureNotice)
+  assert.equal(cardAt(captured, 0).summary, 'HOST_CONTEXT_VERSION_UNSUPPORTED')
+  assert.equal(captured.threadMetadata.length, 0)
+})
+
 test('older DeepSignal (no userTurnId) leaves the inbound user message untagged', async () => {
   const { deps, payload, context, captured } = makeHarness()
   const callChat: ExternalChatCaller = async () => ({
     success: true,
     raw: {},
-    output: JSON.stringify({ conversationId: 'conv-9', turnId: 'turn-3', reply: 'ok' }),
+    output: JSON.stringify({ hostContextVersion: 1, conversationId: 'conv-9', turnId: 'turn-3', reply: 'ok' }),
   })
 
   await runExternalConversation(deps, payload, context, 'hi', optionsFor(callChat))
@@ -408,7 +445,7 @@ test('concurrent first turns reuse one conversation (per-thread race guard)', as
     return {
       success: true,
       raw: {},
-      output: JSON.stringify({
+      output: JSON.stringify({ hostContextVersion: 1,
         conversationId: 'conv-race',
         userTurnId: 'uturn-x',
         turnId: 'turn-x',
@@ -437,7 +474,7 @@ test('reuses the stored conversationId on a follow-up turn', async () => {
   const callChat: ExternalChatCaller = async ({ args, transport }) => {
     seenArgs = args
     assertDeepSignalTransport(transport)
-    return { success: true, raw: {}, output: JSON.stringify({ reply: 'ok', conversationId: 'conv-existing' }) }
+    return { success: true, raw: {}, output: JSON.stringify({ hostContextVersion: 1, reply: 'ok', conversationId: 'conv-existing' }) }
   }
 
   await runExternalConversation(
@@ -448,7 +485,8 @@ test('reuses the stored conversationId on a follow-up turn', async () => {
     optionsFor(callChat),
   )
 
-  assert.deepEqual(seenArgs, { input: 'follow up', conversationId: 'conv-existing' })
+  assert.deepEqual(seenArgs, { input: 'follow up', conversationId: 'conv-existing',
+    hostContext: buildExternalProductContext(context.agent, context.channel) })
 })
 
 test('missing user-scoped instance yields a needs_setup card and completes without calling MCP', async () => {
@@ -501,7 +539,7 @@ test('a post-message realtime failure repairs status without writing a duplicate
     optionsFor(async () => ({
       success: true,
       raw: {},
-      output: JSON.stringify({ reply: 'The one durable answer.' }),
+      output: JSON.stringify({ hostContextVersion: 1, reply: 'The one durable answer.' }),
     })),
   )
 
