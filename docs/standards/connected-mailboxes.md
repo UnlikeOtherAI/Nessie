@@ -538,7 +538,9 @@ for shared mailboxes, Connected accounts for personal mail. The doorway carries
 no team override and needs no mailbox-list lookup; the selected team still
 governs server entitlement and separates cached folder policies.
 
-The canonical compose tool posts the existing AgentCard form directly. A mail
+The canonical compose tool posts the existing AgentCard form directly. Empty
+optional Cc and Bcc rows are omitted; existing recipients remain editable, and
+Edit opens the full Mail composer to add recipients. A mail
 form's Cancel uses a structural non-submitting action, claims the card once,
 closes it and publishes its updated state. It creates no response message,
 agent wake or inference continuation. Compose forms never park a waiting run.
