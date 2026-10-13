@@ -86,7 +86,8 @@ export const authorizeExecutorPersonalReceipt = async (
   if (!personalInferenceAuthorityDecision(authority.data, principal, background).allowed
     || principal.organizationId !== host.organizationId || principal.ownerUserId !== host.custodianUserId
     || principal.teamId !== host.personalTeamId) return null
-  const run = await prisma.run.findFirst({ where: { id: attempt.runId, organizationId: host.organizationId },
+  const run = await prisma.run.findFirst({ where: { id: attempt.runId,
+    thread: { channel: { organizationId: host.organizationId } } },
     select: { personalInferenceSnapshot: true } })
   const snapshot = PersonalInferenceRunSnapshotSchema.safeParse(run?.personalInferenceSnapshot)
   if (!snapshot.success || !sameExecutorInferenceSource(source.data, snapshot.data.inferenceSource)
@@ -101,7 +102,10 @@ export const authorizeExecutorPersonalReceipt = async (
     if (!sameExecutorInferenceSource(source.data, termination.data.inferenceSource)
       || attempt.resourceAdmissionId !== termination.data.admissionId) return null
     const admission = await prisma.inferenceResourceAdmission.findFirst({ where: {
-      id: termination.data.admissionId, attemptId: attempt.id, resourceId: termination.data.resourceId,
+      // Release clears the mutable current attempt pointer. The original attempt
+      // retains this admission ID; exact immutable resource/fence/run pins still
+      // authenticate an ACK-loss retry without authorizing a newer reservation.
+      id: termination.data.admissionId, resourceId: termination.data.resourceId,
       fence: termination.data.fence, runId: attempt.runId,
     }, select: { id: true } })
     if (!admission) return null
