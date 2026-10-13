@@ -45,6 +45,9 @@ databaseTest('Clients retains its room and work without a project, with an entit
       'an exact conversation doorway retains its original thread')
     assert.equal(await f.prisma.message.count({ where: { id: historical.id, threadId: thread.id } }), 1)
     assert.ok(await findThreadForUser(f.prisma, thread.id, f.me.id, f.org.id, f.teamA.id, {}))
+    assert.equal(await loadCommsAccountActivity(f.prisma, overviewActor(f.org.id, f.gone.id), f.emailA.id), null,
+      'a retained team membership cannot admit a deactivated local organisation member')
+    assert.equal(await findThreadForUser(f.prisma, thread.id, f.gone.id, f.org.id, f.teamA.id, {}), null)
     assert.equal(await findThreadForUser(f.prisma, thread.id, f.me.id, f.org.id, f.teamA.id), null,
       'ordinary write paths do not inherit Clients read authority')
     assert.equal(await loadCommsAccountActivity(f.prisma, overviewActor(f.org.id, f.outsider.id), f.emailA.id), null)
