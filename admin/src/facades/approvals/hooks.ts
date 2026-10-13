@@ -34,7 +34,7 @@ export const useApprovalRequest = (approvalId: string | undefined) => {
   })
 }
 
-type MailSendToolName = 'gmail_draft_send' | 'mailbox_send'
+type MailSendToolName = 'gmail_draft_send' | 'mailbox_send' | 'clients_reply'
 
 /** The exact frozen send, visible only to its pinned approver. */
 export const useMailSendApprovalDraft = (
@@ -48,7 +48,8 @@ export const useMailSendApprovalDraft = (
     queryKey: approvalKeys.mailSendDraft(toolName ?? 'mailbox_send', approvalId),
     queryFn: () => apiClient.get(toolName === 'gmail_draft_send'
       ? `/api/gmail/drafts/approvals/${approvalId}/draft`
-      : `/api/mailbox-connections/approvals/${approvalId}/draft`),
+      : toolName === 'clients_reply' ? `/api/comms/approvals/${approvalId}/draft`
+        : `/api/mailbox-connections/approvals/${approvalId}/draft`),
     // A different approval can contain somebody else's complete private email.
     // Never paint the previous approval while this exact identity resolves.
     placeholderData: undefined,

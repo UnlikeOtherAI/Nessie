@@ -75,7 +75,8 @@ export const mailAutomationSettings = async (
       const data = { mailAutomationSettings: stored as unknown as Prisma.InputJsonValue }
       if (target.kind === 'comms') await tx.commsConnection.update({ where: { id: target.id }, data })
       else await tx.mailboxConnection.update({ where: { id: target.id }, data })
-      for (const oldId of Object.values(current?.routingTriggerIds ?? {})) if (!Object.values(routingTriggerIds).includes(oldId)) {
+      for (const oldId of Object.values(current?.routingTriggerIds ?? {})) {
+        if (Object.values(routingTriggerIds).includes(oldId)) continue
         await tx.agentTrigger.updateMany({ where: { id: oldId, config: { path: ['mailboxRouting', 'accountId'], equals: target.id } },
           data: { enabled: false } })
       }

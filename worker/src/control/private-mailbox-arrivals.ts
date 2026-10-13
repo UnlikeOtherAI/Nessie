@@ -74,7 +74,8 @@ export const dispatchPrivateMailboxArrival = async (
       eventType: EMAIL_RECEIVED_EVENT_TYPE,
       payload: { connectionId: input.accountId, source: input.source, receiptId: input.receiptId,
         uidFrom: input.uidFrom, uidUntil: input.uidUntil, uidValidity: input.uidValidity,
-        ownershipRevision: mailbox.ownershipRevision, folder, folderIds: [folder], automationExcluded: input.automationExcluded ?? false },
+        ownershipRevision: mailbox.ownershipRevision, folder, folderIds: [folder],
+        automationExcluded: input.automationExcluded ?? false },
       source: 'mailbox.events',
     },
     })
