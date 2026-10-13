@@ -31,12 +31,12 @@ const authority: PersonalInferenceAuthority = {
 const protection = { profileId: 'profile-a', principal, backgroundConsentRevision: null }
 const security = { platform: 'win32' as const, helper: verifyInferenceTestState }
 
-const fixture = async () => {
+const fixture = async (realAdmissionProcesses = false) => {
   const directory = await mkdtemp(join(tmpdir(), 'nessie-personal-guard-'))
   await ensureOwnerOnlyStateDirectory(directory, security)
   const guard = PersonalInferenceGuard.open({ directory, security,
     processIdentity: async () => ({ pid: 2_000_000_000, startedAt: '1' }),
-    admissionLock: { processes: {
+    admissionLock: realAdmissionProcesses ? undefined : { processes: {
       identify: async (pid) => pid === process.pid ? { pid, startedAt: '1' } : undefined,
       isAlive: (pid) => pid === process.pid,
     } },
@@ -119,7 +119,7 @@ test('a missing fence beside persisted profiles fails closed', async () => {
 })
 
 test('credential activation and another process host admission cannot cross the same barrier', async () => {
-  const { directory, guard, clean } = await fixture()
+  const { directory, guard, clean } = await fixture(true)
   const child = spawn(process.execPath, ['--import', 'tsx', fileURLToPath(
     new URL('./fixtures/personal-inference-guard-child.mjs', import.meta.url)), directory], {
     stdio: ['pipe', 'pipe', 'pipe'], windowsHide: true,

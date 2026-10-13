@@ -1,3 +1,5 @@
+import type { LocalInferenceResult } from '@nessie/schemas'
+
 export type ChatgptFailureCode =
   | 'chatgpt_unavailable' | 'chatgpt_needs_sign_in' | 'chatgpt_usage_limit' | 'chatgpt_policy_denied'
   | 'chatgpt_unsupported_capability' | 'chatgpt_output_cap_unsupported' | 'chatgpt_model_missing'
@@ -31,7 +33,7 @@ export const chatgptProviderFailure = (body: unknown, status?: number): ChatgptE
 }
 
 /** Evidence comes only from the typed trusted HTTP/pre-POST boundary, never diagnostic strings. */
-export const chatgptNonacceptanceEvidence = (error: unknown) => {
+export const chatgptNonacceptanceEvidence = (error: unknown): LocalInferenceResult['personalNonacceptance'] => {
   if (!(error instanceof ChatgptError)) return undefined
   if (error.outcome === 'not_sent') return { kind: 'not_sent' as const }
   if (error.outcome !== 'rejected') return undefined

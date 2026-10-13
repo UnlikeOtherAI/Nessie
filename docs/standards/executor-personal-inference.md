@@ -184,3 +184,63 @@ error receipt has no generated output or usage. Its original reservation becomes
 unused; this releases liability rather than estimating tokens. Invalid envelopes,
 5xx/timeouts, incomplete streams and cancellation remain unknown. A provider
 termination timestamp alone never releases unknown token liability.
+
+Optional deployment consumers have separate omission boundaries. Conversation
+titles capture source omission inside the send transaction, using the stable
+sender reference independently of an optional UOA billing session. Custom agent
+and existing private builtin grant row locks fence that capture against Save.
+Missing sender or builtin grant defers optional title work; legacy jobs without
+captured source also omit it. A later model selection cannot remove captured
+omission. Eligible jobs still check the current private model and captured
+personal runs before reading title input. One-on-one judgement checks captured source and the owner's
+private model before loading a private window; structural reply/card routing
+continues. Completion memory extraction is omitted for personal runs, and queued
+consolidation/extraction first check the actual thread for any captured personal
+source, including when their current run is deployment funded, then recheck the
+original source run before reading transcript
+or invoking deployment judge, utility, capture or embeddings clients. Extraction
+receives that original run ID separately from its synthetic accounting origin.
+Missing original source refuses optional extraction. Admitted personal builtin
+contexts expose neither deployment model clients nor memory capture clients.
+Automatic recall and reply embedding enqueue omit personal runs; requested
+memory save/search and portrait generation refuse actionably before raw client
+access. Unsupported mandatory reviewers retain the human approval gate. The
+shared sweep/backfill embedding pipeline remains separate source admission work;
+this omission boundary does not establish its safety or enable activation.
+Compaction and other requested capabilities still require source-aware support.
+
+Personal provider dispatch requires a durable successful server accept ACK first.
+A delayed ACK keeps POST blocked; a failed, fenced or lost ACK starts no POST and
+can produce signed pre-dispatch nonacceptance. The physical weights host retains
+its separate acceptance behavior. On worker interruption, original root/physical
+run/attempt locks serialize recovery with acceptance. Accepted attempts retain
+unknown liability. A never-accepted attempt first irreversibly closes its lease
+and dispatch authority under those locks, then releases only its original unused
+reservation and exact cloud transport slot. A concurrent accept therefore wins
+with unknown liability or loses to a closed attempt; it cannot submit after
+unused settlement. Actual database fixtures hold both lock orders.
+
+Runtime invocation/result provider types include the actual `executor/chatgpt`
+source. This structural result identifier does not register a deployment model
+connector and cannot turn a missing personal admission into a paid route.
+
+Queued personal attempts retain `personalInputAuthority`, a bounded, content-free
+projection issued from the sealed provider input and additive consumed-source
+sink. It binds the original request digest and each ordered wire component's
+digest/adapter/source receipts. Compaction retains inherited source receipts.
+The projection contains scope/author/version references and hashes, never prompt
+text, identity profiles or credentials. This retention alone grants no admission;
+queued poll and durable acceptance must independently revalidate it before
+opening request bytes. Historical settlement authority stays separate.
+
+Cloud claim and acceptance consume the retained proof through independent live
+admission, before decryption/lease and before the successful ACK that permits a
+provider POST. Current resource generation/consent, private binding/owner grant,
+source/model/capacities, original private root, current physical claim fence and
+fresh selected-team settings/entitlements/cloud hosting policy are mandatory.
+Controller capture retains exact Goal and inherited source receipts for main,
+worker, utility, reviewer and compaction calls; missing capture refuses actionably.
+Live message/document/skill/Goal references and owner-only private authors are
+rechecked for the actual OpenAI recipient. Receipt-only authentication never
+admits these source reads or new work. Accepted revocation retains unknown
+original liability; never-accepted interruption closes dispatch before unused.

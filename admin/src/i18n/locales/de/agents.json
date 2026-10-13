@@ -1,5 +1,10 @@
 {
   "availability": {
+    "chatgpt": {
+      "online": "ChatGPT bereit",
+      "offline": "ChatGPT-Computer offline",
+      "unknown": "Verfügbarkeit von ChatGPT unbekannt"
+    },
     "online": "Lokales Modell online",
     "offline": "Lokales Modell offline",
     "unknown": "Verfügbarkeit des lokalen Modells unbekannt",
@@ -359,7 +364,7 @@
     "linkSubscription": "Persönliches Abo verknüpfen…",
     "modelSources": {
       "computers": "Deine Computer",
-      "subscriptions": "Deine Abos",
+      "subscriptions": "Deine KI-Abos",
       "ledger": "Ledger-Modelle",
       "profiles": "Zweckprofile"
     },

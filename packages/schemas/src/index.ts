@@ -248,4 +248,5 @@ export * from './responses-continuation.js'
 export * from './provider-tool-arguments.js'
 
 export * from './personal-inference-run.js'
+export * from './personal-inference-input-authority.js'
 export * from './personal-chatgpt-console.js'

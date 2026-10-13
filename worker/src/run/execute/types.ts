@@ -106,6 +106,7 @@ export type RunContext = {
   mailDecisionCardDelivered?: boolean
   deferredMailDoorway?: import("@nessie/schemas").MailPresentToolInput
   assertContextSources?: () => Promise<void>
+  captureContextSourceReceipts?: () => Promise<import('./context-state-store.js').ContextSourceReceipt[]>
   archiveProviderRequest?: (input: { body: string; model: string; protocol: 'jev_evaluate';
     requestId: string }) => Promise<string>
   admitProviderContext?: (messages: import('@nessie/runtime').ProviderMessage[]) => Promise<import('@nessie/runtime').ProviderMessage[]>

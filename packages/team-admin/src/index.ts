@@ -538,3 +538,5 @@ export {
 } from './personal-inference-host-authority.js'
 export { personalInferenceCloudPolicyAllows } from './personal-inference-cloud-policy.js'
 export { settlePersonalInferenceAttemptUsage } from './personal-inference-usage.js'
+
+export { personalInferenceScopePolicyRefusal } from './personal-inference-scope-policy.js'
