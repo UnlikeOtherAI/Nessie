@@ -363,29 +363,33 @@ export const readMailboxMailConversation = async (
       ? member.bodyStructure
       : (await session.fetchBodyStructures([member.uid]))[0]?.bodyStructure ?? []
     const textPart = preferredTextPart(bodyStructure)
-    if (!textPart) continue
-    const requestedBytes = Math.min(MAX_TEXT_SECTION_BYTES, Math.max(1, remainingResponse))
-    const payload = await session.fetchBodySection(member.uid, textPart.section, requestedBytes)
-    if (!payload) continue
-    const decoded = decodeImapTransferEncoding(payload, textPart.encoding)
-    if (decoded.byteLength > remainingResponse) {
-      responseBounded = true
-      break
+    let body = ''
+    let blockedRemoteContent = false
+    if (textPart) {
+      const requestedBytes = Math.min(MAX_TEXT_SECTION_BYTES, Math.max(1, remainingResponse))
+      const payload = await session.fetchBodySection(member.uid, textPart.section, requestedBytes)
+      if (!payload) continue
+      const decoded = decodeImapTransferEncoding(payload, textPart.encoding)
+      if (decoded.byteLength > remainingResponse) {
+        responseBounded = true
+        break
+      }
+      remainingResponse -= decoded.byteLength
+      if (payload.byteLength === requestedBytes) responseBounded = true
+      const decodedText = textFromPart(decoded, textPart.charset)
+      const sanitized = textPart.textKind === 'html' ? sanitizeEmailHtml(decodedText) : null
+      body = sanitized?.html ?? decodedText
+      blockedRemoteContent = sanitized?.blockedRemoteContent ?? false
     }
-    remainingResponse -= decoded.byteLength
-    if (payload.byteLength === requestedBytes) responseBounded = true
-    const decodedText = textFromPart(decoded, textPart.charset)
-    const sanitized = textPart.textKind === 'html' ? sanitizeEmailHtml(decodedText) : null
-    const body = sanitized?.html ?? decodedText
     const boundedBody = body.slice(0, Math.min(MAX_BODY_CHARS, remainingBody))
     remainingBody -= boundedBody.length
     messages.push({
       attachments: messageAttachments(bodyStructure),
       arrivedAt: member.arrivedAt ?? null,
       automated: member.classification !== undefined && member.classification !== 'normal',
-      blockedRemoteContent: sanitized?.blockedRemoteContent ?? false,
+      blockedRemoteContent,
       body: boundedBody,
-      bodyFormat: textPart.textKind === 'html' ? 'html' : 'text',
+      bodyFormat: textPart?.textKind === 'html' ? 'html' : 'text',
       cc: member.cc,
       from: member.from,
       id: String(member.uid),
@@ -401,6 +405,7 @@ export const readMailboxMailConversation = async (
     earlierMessagesMayExist: discovered.capped || validatedMembers.length > messages.length
       || remainingBody === 0 || responseBounded,
     id: input.threadId,
+    uidValidity: selected.uidValidity ?? undefined,
     messages: messages.sort((left, right) => (left.receivedAt ?? '').localeCompare(right.receivedAt ?? '')),
   }
 })

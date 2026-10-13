@@ -60,6 +60,24 @@ const ALLOWED_SCHEMES = ['http', 'https', 'mailto', 'tel', 'cid']
 
 const SAFE_URL = new RegExp(`^(?:${ALLOWED_SCHEMES.join('|')}):`, 'i')
 
+// Presentation only: no selectors, positioning, hidden content or URL-bearing
+// properties. Fully anchored values cannot fetch resources or escape the body.
+const COLOR = /^(?:#[\da-f]{3,8}|(?:black|white|gray|grey|red|green|blue|navy|transparent)|rgba?\([\d.,%\s]+\))$/i
+const SPACING = /^(?:0|\d{1,2}(?:\.\d+)?(?:px|pt|em|rem|%))(?:\s+(?:0|\d{1,2}(?:\.\d+)?(?:px|pt|em|rem|%))){0,3}$/
+const PRESENTATION_STYLES = {
+  color: [COLOR], 'background-color': [COLOR],
+  'font-family': [/^[\w\s,'"-]+$/],
+  'font-size': [/^\d{1,2}(?:\.\d+)?(?:px|pt)$/, /^[1-3](?:\.\d+)?(?:em|rem)$/],
+  'font-weight': [/^(?:normal|bold|[1-9]00)$/], 'font-style': [/^(?:normal|italic|oblique)$/],
+  'text-align': [/^(?:left|right|center|justify|start|end)$/],
+  'text-decoration': [/^(?:none|underline|line-through)$/],
+  'line-height': [/^(?:normal|[1-3](?:\.\d+)?|\d{1,2}(?:\.\d+)?(?:px|pt))$/],
+  padding: [SPACING], 'padding-top': [SPACING], 'padding-bottom': [SPACING],
+  'padding-left': [SPACING], 'padding-right': [SPACING],
+  'vertical-align': [/^(?:top|middle|bottom|baseline)$/],
+  'border-collapse': [/^(?:collapse|separate)$/],
+}
+
 const stripDangerousElements = (html: string): string => {
   let out = html
   for (const tag of NON_TEXT_TAGS) {
@@ -91,8 +109,11 @@ export const sanitizeEmailHtml = (input: string | null | undefined): SanitizeRes
       // transform below) survives the attribute filter; a sender-supplied
       // one never reaches the filter because the transform deletes it first.
       img: ['alt', 'title', 'width', 'height', 'src', 'data-blocked-src'],
-      '*': ['dir', 'lang'],
+      td: ['colspan', 'rowspan'], th: ['colspan', 'rowspan', 'scope'],
+      ol: ['start', 'reversed', 'type'], li: ['value'],
+      '*': ['dir', 'lang', 'style'],
     },
+    allowedStyles: { '*': PRESENTATION_STYLES },
     allowedSchemes: ALLOWED_SCHEMES,
     allowProtocolRelative: false,
     transformTags: {
@@ -101,6 +122,8 @@ export const sanitizeEmailHtml = (input: string | null | undefined): SanitizeRes
         // rel/target are ours to set, never the sender's.
         delete next.rel
         delete next.target
+        // Mail links must retain the reader's visible link styling.
+        delete next.style
         const href = attribs.href?.trim()
         // The scheme allowlist is decided here, not delegated to the generic
         // scheme filter, because that filter waves through schemeless
