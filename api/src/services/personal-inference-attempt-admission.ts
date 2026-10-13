@@ -16,7 +16,7 @@ import { personalInputSourcesAreAuthorized } from './personal-inference-input-au
  * acceptance with interruption; resource then attempt matches namespace settlement.
  */
 export const authorizePersonalInferenceAttemptAdmission = async (tx: Prisma.TransactionClient, input: {
-  attemptId: string; hostId: string; purpose: 'claim' | 'accept'; config?: NessieConfig; prisma: PrismaClient
+  attemptId: string; hostId: string; purpose: 'claim' | 'control'; config?: NessieConfig; prisma: PrismaClient
 }): Promise<boolean> => {
   if (!input.config || !['local', 'selfHosted'].includes(input.config.mode)) return false
   try {
