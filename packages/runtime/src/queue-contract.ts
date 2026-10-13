@@ -58,6 +58,41 @@ export type QueueSubscription = {
   stop(): void
 }
 
+/**
+ * Why a handler gives a claimed job back, and what that costs it
+ * (docs/plans/2026-10-12-run-liveness-and-ownership.md, D4):
+ *
+ * - `failure`: the handler failed; the attempt counts against the job's
+ *   failure budget, and the last one dead-letters it.
+ * - `release`: a planned hand-back (a drain, `abandon()`): free, with no
+ *   counter of its own.
+ * - `defer`: the job waits for something with a deadline — contention, a commit
+ *   to verify, a receipt. It is claimable again after `retryAfterMs`, and
+ *   `expiresAt` is the absolute instant (`queue_jobs.defer_expires_at`, set on
+ *   the first deferral and never extended by later ones of the same reason)
+ *   past which it dead-letters instead of waiting again. A producer derives it
+ *   from a database-clock reading wherever it has one.
+ *
+ * The provider currently maps each kind onto the legacy `nack(claim, reason,
+ * { retryAfterMs })` behaviour unchanged: `defer` is a delayed retry that adds
+ * an attempt slot (its deadline is not enforced yet), and `failure` and
+ * `release` are an immediate retry that spends one. The queue tranche gives
+ * `release` and `defer` their own semantics; `attempt` stays the monotonic
+ * claim fence throughout.
+ */
+export type QueueNackDisposition =
+  | { kind: 'failure'; reason: string }
+  | { kind: 'release'; reason: string }
+  | { kind: 'defer'; reason: string; retryAfterMs: number; expiresAt: Date }
+
+/** The legacy positional nack arguments a disposition stands for today. */
+export const legacyNackArguments = (
+  disposition: QueueNackDisposition,
+): { reason: string; options: { retryAfterMs?: number } } =>
+  disposition.kind === 'defer'
+    ? { reason: disposition.reason, options: { retryAfterMs: disposition.retryAfterMs } }
+    : { reason: disposition.reason, options: {} }
+
 export interface QueueProvider {
   // Both settles take the claim, never a bare job id, and both report whether
   // the write applied. `false` says this worker no longer owns the row — swept,
@@ -66,9 +101,13 @@ export interface QueueProvider {
   // overload: a caller that cannot name the attempt it claimed is not entitled
   // to settle the job.
   acknowledge(claim: QueueJobClaim): Promise<boolean>
+  // The second argument is a typed disposition (`QueueNackDisposition`), which
+  // carries its own delay, or — until every caller states one — the legacy
+  // reason string, with `options` beside it. `options` is read only with a
+  // string.
   nack(
     claim: QueueJobClaim,
-    reason?: string,
+    disposition?: string | QueueNackDisposition,
     options?: { retryAfterMs?: number },
   ): Promise<boolean>
   subscribe(topic: string, handler: QueueHandler, options?: QueueSubscribeOptions): QueueSubscription
@@ -89,18 +128,38 @@ export const LOCK_EXPIRED_AT_MAX_ATTEMPTS_REASON = 'lock_expired_at_max_attempts
 // and hand the work back" apart from "you no longer hold this row" reads it.
 export const DRAIN_STARTED_REASON = 'worker_drain_started'
 
+/** What a `QueueRetryAfterError` producer says about its wait, beside the delay. */
+export type QueueRetryAfterOptions = ErrorOptions & {
+  /**
+   * The deadline past which the wait is no longer worth it
+   * (`QueueNackDisposition`'s `expiresAt`). Optional until every producer
+   * names its own; not enforced yet.
+   */
+  expiresAt?: Date
+  /** The wait's stable reason, for the job's error and its dead-letter class. Defaults to the message. */
+  reason?: string
+}
+
 /**
  * Ask the queue to make this claim visible again after a durable delay without
  * consuming its retry budget. The attempt number still advances, preserving
  * the settle fence; the provider adds one matching max-attempt slot instead of
  * decrementing the claim version and creating an ABA race.
+ *
+ * `reason` and `expiresAt` turn it into a `defer` disposition with a deadline
+ * once the queue tranche enforces one; today they are carried, not acted on.
  */
 export class QueueRetryAfterError extends Error {
   readonly delayMs: number
+  readonly expiresAt: Date | null
+  readonly reason: string
 
-  constructor(message: string, delayMs: number, options?: ErrorOptions) {
-    super(message, options)
+  constructor(message: string, delayMs: number, options?: QueueRetryAfterOptions) {
+    const { expiresAt, reason, ...errorOptions } = options ?? {}
+    super(message, errorOptions)
     this.name = 'QueueRetryAfterError'
     this.delayMs = delayMs
+    this.expiresAt = expiresAt ?? null
+    this.reason = reason ?? message
   }
 }

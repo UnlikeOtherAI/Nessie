@@ -223,6 +223,131 @@ Deploy order: expand migrations and trigger → foundation code → queue and bu
 recovery enabled (trigger present for one deploy, backfill done) → contract the payload fallback
 and add the `runs` terminal-write trigger.
 
+## Foundation as built (tranche 1)
+
+The contracts tranches 2–4 build on. Names here are the code's; where this plan was silent the
+choice is marked *decided*.
+
+**Predicates** — `packages/db/src/run-recovery.ts`, exported from `@nessie/db`:
+
+- Constants: `EXECUTOR_TAKEOVER_MS` (2 min; the worker's copy is gone), `RUN_STOP_DEADLINE_MS` /
+  `RUN_STOP_DEADLINE_INTERVAL` (35 s: the default run drain grace, 5 s, plus 30 s),
+  `ACTIVE_RUN_STATUSES`, `RUN_WAIT_KINDS` (`approval`, `card`, `kelpie`, `outcome_access`,
+  `pending_input`, `app_connection`, `generic_worker`), `RUN_CREDIT_BUDGET_PREPARATION_KEY_PREFIX`.
+- SQL fragments over a row alias: `executorLiveSql`, `runClaimableSql`, `runCancelRequestedSql`,
+  `runCancelDeadlinePassedSql`, `queueJobLiveSql`, `linkedRunJobLiveSql`, `taskSetStarterLiveSql`,
+  `runWaitOpenSql`, `runHasRecoveryPathSql` (I1), `runRecoveryRegisteredSql`, `runOrphanedSql`, and
+  the named recovery guards `RunRecoveryPredicate` = `no_live_executor` (= `runClaimableSql`) |
+  `cancel_deadline_passed` | `orphaned` through `runRecoveryPredicateSql`.
+- I1 as encoded (*decided*): a `running` run has its path while its executor is live **or** its
+  linked job is live **or** a task-set attempt drives it — either alone still moves it; a healthy
+  run has both. A `budget_held` job is live only while its `run-credit-budget:<runId>` preparation
+  job is. A task-set attempt is live until `completed`/`failed`/`interrupted`. A suspended run with
+  no `wait_kind` is unregistered: `runOrphanedSql` excludes it (reported, never repaired). The
+  fragments read only `queue_jobs.run_id`, never the payload.
+- Ordering contract: fragments see their statement's snapshot. A writer that makes an existing run
+  recoverable (a fresh `run.execute` for it) holds the run row (`FOR KEY SHARE` or stronger) until
+  it commits; `transitionRunTerminal` locks the row in a statement of its own before its guard, so
+  a guard queued behind such a writer sees its job (tested).
+
+**Claim CAS** — `claimRunExecution(prisma, runId, token, { cancelRequested?: 'refuse' | 'admit' })`
+in `packages/db/src/run-claim.ts`; the worker's `claimRunForExecution(prisma, runId, options?)` mints
+the token and registers the fence. A refusal is `{ claimed: false, reason: 'cancel_requested' |
+'not_claimable', priorStatus }`. Task sets claim with `admit`: their pause and cancel set
+`cancel_requested_at` and the attempt settles as paused under the claim. *Interim until tranche 4*:
+`cancelRunAtClaim` (`worker/src/run/execute/cancel-stop.ts`), called by `run-job-claim.ts` and
+`external-conversation.ts` on `cancel_requested`, claims with `admit` and finalizes through
+`handleCancelStop` with nothing executed — today's Stop outcome without the run. Tranche 4 replaces
+its body with `transitionRunTerminal` under `no_live_executor`.
+
+**Terminal primitive** — `transitionRunTerminal(tx, { runId, outcome, notice, guard })` in
+`packages/db/src/run-terminal.ts`; returns `{ won: true, outcome, priorStatus, notice }` or
+`{ won: false, status }`, and refuses a client that is not a transaction.
+
+- `guard`: `{ kind: 'executor', token }` (status `running`, token matches) | `{ kind: 'recovery',
+  predicate }` | `{ kind: 'waiting', status, waitRef? }` (`waitRef` optional for runs suspended
+  before the column).
+- Precedence: CAS from an active status only (first terminal commit wins); a requested `failed`
+  commits `cancelled` when `cancel_requested_at` is set, and its `notice` policy becomes
+  `{ kind: 'notice', key: 'cancelled' }`; a requested `completed` stays `completed`.
+- Writes: `status`, `finished_at = now()`, `executor_token = NULL`, `wait_kind`/`wait_ref`/
+  `wait_expires_at = NULL` (*decided*: an ended run has no open continuation); the heartbeat and
+  `cancel_deadline_at` are left as history. Then the follow-up through `enqueueQueueJob`.
+- Follow-up: topic `RUN_TERMINAL_FOLLOWUP_TOPIC` = `run.terminal.followup`, key
+  `runTerminalFollowupKey(runId)` = `run.terminal.followup:<runId>`, 10 attempts, payload
+  `RunTerminalFollowupJobPayloadSchema` = `{ runId, outcome, priorStatus, notice }` in
+  `packages/schemas/src/run-terminal.ts` (`priorStatus` *decided*, so the handler knows whether the
+  run ever started). No subscriber exists yet; tranche 4 registers the handler, and no tranche 1 code
+  path inserts one.
+- Notice policy (I8) `RunTerminalNoticePolicy`: `{ kind: 'notice', key }` (`key` is an
+  `AgentFailureNoticeKey` or `cancelled`) | `{ kind: 'delivery_record' }` | `{ kind: 'quiet', reason }`
+  with `reason` one of `answered`, `agent_deleted`, `pa_presence`, `private_owner_deactivated`,
+  `deepwater_handoff`, `admission_revoked`.
+- Coupled writes (approval, card, continuation closure, delegation cancellation) stay the caller's,
+  in the same transaction, after a win.
+
+**Queue types** — `packages/runtime/src/queue-contract.ts`: `QueueNackDisposition` = `{ kind:
+'failure', reason }` | `{ kind: 'release', reason }` | `{ kind: 'defer', reason, retryAfterMs,
+expiresAt: Date }`; `QueueProvider.nack(claim, disposition?: string | QueueNackDisposition,
+options?)`, applied today through `legacyNackArguments` (unchanged behaviour: `defer` adds a slot,
+`failure`/`release` spend one, no deadline enforced). `QueueRetryAfterError(message, delayMs,
+{ cause?, reason?, expiresAt? })` exposes `.reason` (defaults to the message) and `.expiresAt`
+(null). `expiresAt` is absolute; producers derive it from a database-clock reading where they have
+one.
+
+**Invocation types** — `packages/db/src/run-invocations.ts`: `RunInvocationRow`,
+`RunInvocationState` (`reserved | confirmed | unused | closed_unknown`), `RunInvocationKind`,
+`RunInvocationEvidence` (`provider_invocation` | `local_attempt` | `tool_effect`, stored as
+`evidence_kind` + `evidence_key`), `RunInvocationUsage`, `runInvocationEvidenceKey`,
+`readRunInvocationEvidence`. In `@nessie/db` (*decided*) because `@nessie/team-admin` depends on it
+and the recovery predicates and terminal follow-up close a run's rows too; the reverse dependency
+is impossible.
+
+**Migrations**, in deploy order, every one compatible with the release still serving:
+
+1. `20261012170000_queue_job_run_link` — `queue_jobs.run_id`, `queue_jobs.defer_expires_at`
+   (nullable, no default), the `queue_job_run_link` BEFORE INSERT trigger (links `run.execute`
+   whose `payload.runId` is a uuid; never refuses an insert) and the live-row backfill
+   (`pending`, `processing`, `budget_held`), with `SET LOCAL lock_timeout = '5s'`.
+2. `20261012170100_queue_job_run_id_index` — `queue_jobs_run_id_idx` CONCURRENTLY.
+3. `20261012170200_run_liveness_columns` — `runs.cancel_deadline_at`, `wait_kind`, `wait_ref`,
+   `wait_expires_at`; `runs_wait_kind_check` and `runs_wait_shape_check` NOT VALID (`wait_kind` is
+   checked text, *decided*: a generated client fails on an enum value newer than itself); and the
+   `run_cancel_deadline` trigger (*decided*, beyond the brief): BEFORE UPDATE OF
+   `cancel_requested_at`, it fills `cancel_deadline_at = now() + 35 s` on the first Stop of an
+   active run when the writer left it null, so a Stop written by any release — including the
+   previous one during a rollout and task-set pause — carries its deadline. It never extends one.
+   Tranche 4's API Stop may still write the column explicitly; tranche 4 decides how the deadline
+   path treats task-set runs, whose Stop is a pause.
+4. `20261012170300_runs_active_created_at_index`, 5. `20261012170400_runs_cancel_deadline_index`,
+   6. `20261012170500_runs_wait_expires_index` — CONCURRENTLY, each alone; partial on the active
+   (or suspended) statuses so an ended run leaves them.
+7. `20261012170600_run_cancel_deadline_backfill` — `cancel_requested_at AT TIME ZONE 'UTC' + 35 s`
+   for active runs with a Stop and no deadline, read through index 4.
+8. `20261012170700_run_liveness_checks_validate` — validates the two checks.
+9. `20261012170800_run_invocations` — the table (D5 columns, plus `orchestration`, `closed_reason`,
+   `settled_at`, `updated_at`), indexes on `run_id`, `root_run_id` and the partial
+   `run_invocations_unsettled_idx (reconcile_after, run_id) WHERE state = 'reserved'`.
+
+New columns are `timestamptz`; the existing `runs` timestamps stay `timestamp(3)`.
+
+**History backfill (tranche 2, open)** — `queue_jobs` rows that were `done`/`dead` before migration
+1 carry no `run_id`. Backfill them in bounded batches outside a migration (a worker sweep that
+repeats until it updates nothing), then switch the three payload readers:
+
+```sql
+UPDATE queue_jobs SET run_id = (payload ->> 'runId')::uuid
+WHERE id IN (
+  SELECT id FROM queue_jobs
+  WHERE topic = 'run.execute' AND run_id IS NULL
+    AND payload ->> 'runId' ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
+  LIMIT 5000 FOR UPDATE SKIP LOCKED)
+```
+
+**`run-job.ts` split** — `run-job.ts` (orchestration), `run-job-admission.ts` (`admitRunJob`,
+`resolveRunJobPlacement`), `run-job-claim.ts` (`claimAndStartRunJob`), `run-job-dispositions.ts`
+(`RunJobState`, `settleRunJobError`, `finishRunJob`); off the max-lines allowlist.
+
 ## Verification
 
 Through the real `PgQueueProvider` and `executeRunJob`, against Postgres:

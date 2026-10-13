@@ -39,6 +39,7 @@ import {
   updateRunStatus,
   updateTaskStatus,
 } from './execute/lifecycle.js'
+import { cancelRunAtClaim } from './execute/cancel-stop.js'
 import { validateRunActorContext } from './execute/policy.js'
 import {
   publishAgentStatus,
@@ -329,6 +330,11 @@ export const runExternalConversation = async (
   // chokepoint the inference path uses. The heartbeat keeps the claim alive
   // while the external product is answering, and is stopped below.
   const claim = await claimRunForExecution(deps.prisma, context.run.id)
+  if (!claim.claimed && claim.reason === 'cancel_requested') {
+    // Stop was requested before the turn started: end it, never send it.
+    await cancelRunAtClaim(deps, payload, context)
+    return
+  }
   if (!claim.claimed) {
     // Terminal, or a live executor holds it: the turn is being driven
     // elsewhere, so this one records nothing and lets the job be acked.
