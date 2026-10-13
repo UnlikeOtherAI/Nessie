@@ -357,3 +357,12 @@ expunge, or UIDVALIDITY reset does not count as new mail.
 
 Deployment prerequisites and focused verification are in
 [mail arrival events](testing/mail-arrival-events.md).
+
+
+Native Gmail and Microsoft account setup and Sync now establish new-mail
+monitoring without importing an entire old mailbox. Existing implicit startup
+history jobs recover automatically with their row IDs intact. Gmail uses its
+watch/profile history checkpoint; Outlook retains a received-time cutoff in
+its delta cursor. Resource-scoped explicit imports remain historical and never
+wake arrival agents. See [arrival startup and recovery](testing/mail-arrival-events.md)
+for checkpoint-expiry limits and focused verification.

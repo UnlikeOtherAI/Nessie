@@ -122,14 +122,14 @@ export const persistConnectedAccount = async (
       },
     })
 
-    // Seed a connection-level history job only when there is no live one; the
-    // worker's `getOrCreateSyncJob` resumes a pending/failed row instead of
-    // restarting, so re-connecting does not duplicate the back-fill.
+    // Native mail starts from an arrival baseline; connecting an account does
+    // not request a full historical import. Reconnect resumes its live job.
+    const phase = input.provider === 'slack' ? 'history' : 'incremental'
     const existing = await tx.commsSyncJob.findFirst({
       where: {
         connectionId: connection.id,
         resourceId: null,
-        phase: 'history',
+        phase,
         status: { in: ['pending', 'running'] },
       },
       select: { id: true },
@@ -138,7 +138,7 @@ export const persistConnectedAccount = async (
       await tx.commsSyncJob.create({
         data: {
           connectionId: connection.id,
-          phase: 'history',
+          phase,
           status: 'pending',
         },
       })

@@ -335,3 +335,32 @@ test('incremental polling selects only opted-in providers and pages past its lim
   )
   assert.equal(queried.length, 2)
 })
+
+
+test('implicit Graph history is recovered in place through a fresh incremental cutoff', async () => {
+  const state = makeState(null)
+  state.connection.provider = 'microsoft'
+  state.connection.grantedScopes = ['Mail.Read']
+  state.connection.initialSyncCompletedAt = null
+  state.job.phase = 'history'
+  state.job.status = 'failed'
+  state.job.cursor = JSON.stringify({ kind: 'initial', folders: [{ id: 'inbox', pageLink: 'old-history-page' }],
+    folderIndex: 0 })
+  let incrementalCalls = 0
+  registerConnector('microsoft', () => ({
+    ...throwingConnector(new Error('history must not be called')),
+    provider: 'microsoft',
+    runIncrementalSync: async (_connection, checkpoint) => {
+      assert.equal(checkpoint.cursor, undefined)
+      incrementalCalls += 1
+      return { events: [], hasMore: false, checkpoint: { cursor: 'fresh-filtered-graph-delta' } }
+    },
+  }))
+  await executeCommsIncrementalSyncJob({ prisma: makeFakePrisma(state), encryptionSecret: ENCRYPTION_SECRET },
+    { connectionId: CONNECTION_ID })
+  assert.equal(state.job.id, JOB_ID)
+  assert.equal(state.job.phase, 'incremental')
+  assert.equal(state.job.status, 'completed')
+  assert.equal(incrementalCalls, 1)
+  assert.ok(state.connection.initialSyncCompletedAt)
+})

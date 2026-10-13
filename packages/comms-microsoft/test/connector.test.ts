@@ -336,7 +336,7 @@ test('an incremental job with its own empty checkpoint establishes a delta basel
           id: 'baseline-message',
           conversationId: 'conversation',
           body: { contentType: 'text', content: 'already imported safely' },
-          receivedDateTime: '2026-01-01T00:00:00Z',
+          receivedDateTime: '2020-01-01T00:00:00Z',
         }],
         '@odata.deltaLink': 'https://graph.microsoft.com/v1.0/me/mailFolders/inbox/messages/delta?$deltatoken=baseline',
       },
@@ -344,7 +344,8 @@ test('an incremental job with its own empty checkpoint establishes a delta basel
   })))
   const result = await connector.runIncrementalSync(connection(), {})
   assert.equal(result.hasMore, false)
-  assert.equal(result.events[0]?.messageId, 'baseline-message')
+  assert.deepEqual(result.events, [], 'the initial response cannot announce old mail')
+  assert.equal(decodeMicrosoftDeltaCursor(result.checkpoint.cursor)?.arrivalSince, new Date(NOW_MS).toISOString())
   assert.equal(decodeMicrosoftDeltaCursor(result.checkpoint.cursor)?.kind, 'incremental')
 })
 
@@ -389,4 +390,37 @@ test('an incremental bootstrap advances initial cursors across delta pages and f
   assert.equal(final.hasMore, false)
   assert.equal(decodeMicrosoftDeltaCursor(final.checkpoint.cursor)?.kind, 'incremental')
   assert.equal(deltaCalls, 3)
+})
+
+
+test('fresh Graph delta uses a received-time cutoff across pages and admits only new mail', async () => {
+  let clock = NOW_MS
+  const next = 'https://graph.microsoft.com/v1.0/me/mailFolders/inbox/messages/delta?$skiptoken=cutover'
+  const delta = 'https://graph.microsoft.com/v1.0/me/mailFolders/inbox/messages/delta?$deltatoken=cutover'
+  let page = 0
+  const connector = createMicrosoftConnector({ ...deps(makeFetch((url) => {
+    if (url.includes('/mailFolders?')) {
+      clock += 10_000
+      return { status: 200, body: { value: [{ id: 'inbox', wellKnownName: 'inbox' }] } }
+    }
+    page += 1
+    if (page === 1) {
+      assert.equal(new URL(url).searchParams.get('$filter'), `receivedDateTime ge ${new Date(NOW_MS).toISOString()}`)
+      return { status: 200, body: { value: [
+        { id: 'old', receivedDateTime: new Date(NOW_MS - 1).toISOString() },
+        { id: 'old-with-new-sent-date', sentDateTime: new Date(clock).toISOString() },
+        { id: 'arrived-during-discovery', receivedDateTime: new Date(NOW_MS + 1).toISOString() },
+      ], '@odata.nextLink': next } }
+    }
+    assert.equal(url, page === 2 ? next : delta, 'use the opaque provider continuation unchanged')
+    return { status: 200, body: { value: [{ id: `new-${page}`, receivedDateTime: new Date(clock).toISOString() }],
+      '@odata.deltaLink': delta } }
+  })), now: () => clock })
+  const first = await connector.runIncrementalSync(connection(), {})
+  assert.deepEqual(first.events.map((event) => event.messageId), ['arrived-during-discovery'])
+  const second = await connector.runIncrementalSync(connection(), first.checkpoint)
+  assert.deepEqual(second.events.map((event) => event.messageId), ['new-2'])
+  const third = await connector.runIncrementalSync(connection(), second.checkpoint)
+  assert.deepEqual(third.events.map((event) => event.messageId), ['new-3'])
+  assert.equal(decodeMicrosoftDeltaCursor(third.checkpoint.cursor)?.arrivalSince, new Date(NOW_MS).toISOString())
 })
