@@ -21,8 +21,10 @@ export const MailApprovalForm = ({ draft, loading, failed, pending, error, onSen
   const { t } = useTranslation('channels')
   const { t: common } = useTranslation('common')
   const { t: mail } = useTranslation('mailConnections')
-  const values: Record<string, AgentCardFieldValue> = draft ? { from: draft.mailboxAddress, to: draft.to.join(', '), cc: draft.cc.join(', '),
-    bcc: draft.bcc.join(', '), subject: draft.subject, body: draft.text } : {}
+  const reviewedDraft = failed ? undefined : draft
+  const values: Record<string, AgentCardFieldValue> = reviewedDraft ? { from: reviewedDraft.mailboxAddress,
+    to: reviewedDraft.to.join(', '), cc: reviewedDraft.cc.join(', '), bcc: reviewedDraft.bcc.join(', '),
+    subject: reviewedDraft.subject, body: reviewedDraft.text } : {}
   const blocks: PresentedAgentCardBlock[] = [
     { type: 'input', input: 'text', key: 'from', label: t('child.from') },
     { type: 'input', input: 'text', key: 'to', label: t('child.to') },
@@ -34,13 +36,13 @@ export const MailApprovalForm = ({ draft, loading, failed, pending, error, onSen
   return <ChatCardShell testId="clients-mail-approval-form" className="agent-card">
     <header className="agent-card-header"><h3 className="agent-card-title">{t('child.emailToSend')}</h3></header>
     <div className="agent-card-body">
-      {draft ? <AgentCardBlocks agentName="" blocks={visibleAgentCardMailFields(blocks, 'mail', values)} disabled settled={false}
+      {reviewedDraft ? <AgentCardBlocks agentName="" blocks={visibleAgentCardMailFields(blocks, 'mail', values)} disabled settled={false}
         values={values} ownAnswers={{}} secrets={{}} providedSecretKeys={[]} quickChoiceKey={null}
         onChoiceChange={() => undefined} onQuickAnswer={() => undefined} onValueChange={() => undefined}
         onSecretChange={() => undefined} /> : null}
-      {draft?.attachments?.length ? <CommsAttachmentActionsContext.Provider
+      {reviewedDraft?.attachments?.length ? <CommsAttachmentActionsContext.Provider
         value={{ open: openAttachment, retry: null, retrying: null }}>
-        <CommsAttachments attachments={draft.attachments} provider="email" spaced />
+        <CommsAttachments attachments={reviewedDraft.attachments} provider="email" spaced />
       </CommsAttachmentActionsContext.Provider> : null}
       {attachmentViewer}
       {loading ? <p role="status">{t('child.approvalGate.loadingFullEmail')}</p> : null}
@@ -49,7 +51,7 @@ export const MailApprovalForm = ({ draft, loading, failed, pending, error, onSen
     </div>
     <footer className="agent-card-footer">
       <button className="admin-button admin-button-primary admin-button-compact" type="button"
-        disabled={!draft || pending} onClick={onSend}>{mail('compose.send')}</button>
+        disabled={!reviewedDraft || loading || pending} onClick={onSend}>{mail('compose.send')}</button>
       <button className="admin-button admin-button-secondary admin-button-compact" type="button"
         disabled={pending} onClick={onCancel}>{common('cancel')}</button>
     </footer>
