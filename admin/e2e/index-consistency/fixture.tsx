@@ -1,7 +1,7 @@
 import { ApiClientError, ApiClientProvider, type ApiClient } from '@nessie/client-core'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { createRoot } from 'react-dom/client'
-import { BrowserRouter } from 'react-router-dom'
+import { createBrowserRouter, RouterProvider } from 'react-router-dom'
 import { FeedbackPage } from '../../src/pages/FeedbackPage'
 import { ModelPricingPage } from '../../src/pages/admin/ModelPricingPage'
 import { ThreadsPage } from '../../src/pages/ThreadsPage'
@@ -158,14 +158,16 @@ const view = surface === 'threads' ? <ThreadsPage /> : surface === 'sync' ? <Syn
     }} type="button">Activate</button> }]} expandable={false} label="Keyboard table"
     onRowClick={() => { openCount += 1 }} rowActionLabel={() => 'Open row'} rowKey={() => 'row'} rows={[{}]} />
     : <FeedbackPage />
+const router = createBrowserRouter([{ path: '*', element: <LocalBackProvider>
+  <ShakeFeedbackProvider><ToastProvider>
+    <div className={`admin-frame ${params.has('native') ? 'has-native-android-shell' : ''}`}
+      style={{ height: '100dvh', '--nessie-native-bottom-overlay': '64px' } as React.CSSProperties}>
+      {view}
+    </div>
+  </ToastProvider></ShakeFeedbackProvider>
+</LocalBackProvider> }])
 createRoot(document.getElementById('root')!).render(
   <QueryClientProvider client={query}><ApiClientProvider client={client}>
-    <AuthSessionContext.Provider value={session}><BrowserRouter><LocalBackProvider>
-      <ShakeFeedbackProvider><ToastProvider>
-      <div className={`admin-frame ${params.has('native') ? 'has-native-android-shell' : ''}`}
-        style={{ height: '100dvh', '--nessie-native-bottom-overlay': '64px' } as React.CSSProperties}>
-        {view}
-      </div>
-    </ToastProvider></ShakeFeedbackProvider></LocalBackProvider></BrowserRouter></AuthSessionContext.Provider>
+    <AuthSessionContext.Provider value={session}><RouterProvider router={router} /></AuthSessionContext.Provider>
   </ApiClientProvider></QueryClientProvider>,
 )
