@@ -1,0 +1,41 @@
+# Agent mailbox identity and access
+
+The product contract is [agent email](../emails.md). Mailboxes are keyed by
+agent, selected team and nullable principal. PA and private inboxes reuse their
+existing personal homes; shared inbox operations use a private system channel.
+`resolveAgentMailboxAuthority` is the live read/edit gate, and
+`canReadAgentMailbox` applies it to a specific mailbox, including attachments
+and operations-room reads. A paused mailbox remains readable but cannot receive
+or send; retirement reserves its address permanently.
+
+The address options route reads UOA team/organisation labels and PA names
+through the existing UOA APIs. PA assignments persist only a stable subject,
+mail label and collision number. An organisation-scoped transaction lock and
+unique constraints reserve assignments and mailbox identities. Ordinary names
+use a team-scoped database expression index over trimmed, normalized, lowercase
+names, covering direct creation, Designer, Store installation and rename writes.
+Migration reports historical colliding agent ids and requires explicit
+remediation instead of changing names automatically.
+
+New database capability defaults are off. Existing active mailboxes preserve
+their earlier explicit allocation and send-policy permissions during migration.
+Newly allocated mailboxes enable receipt but leave sending off. Enabling stores
+the authorizing principal's existing inference origin and a fresh consent id;
+provider work must revalidate current membership, edit authority and credential
+epoch, never infer authority from the sender's headers. Pausing retains history
+and address identity; resuming does not automatically restore sending.
+
+Focused coverage is `packages/team-admin/test/agent-mailbox-identity-db.test.ts`:
+ASCII normalization, concurrent PA assignment, the same person's number across
+teams, principal separation, pause/resume and concurrent Unicode agent names.
+Run through Turbo with an exclusive migrated `DATABASE_URL`, bounded
+concurrency and the workspace dependency builds. The integration run also needs
+the API mailbox and worker email gates plus the shared UI journey.
+
+## Existing identity debt
+
+`api/src/services/uoa-profile-mirror.ts` currently persists UOA profile fields.
+That conflicts with UOA's identity authority and must be replaced by bounded
+API-backed display reads, followed by a migration removing duplicate profile
+values from UOA-bound product rows. The mailbox writer does not extend that
+mirror or use it as a PA profile fallback.
