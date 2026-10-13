@@ -1,3 +1,5 @@
+import { createLedgerDecisionClient, isLedgerEndpoint, recordInferenceUsage } from '@nessie/runtime'
+import { startAgentEmailSweeps } from './control/agent-email/sweeps.js'
 import {
   createAgentMailTransport,
   resolveAgentMailReadiness,
@@ -83,6 +85,9 @@ export const registerWorkerIntegrationSubscriptions = async (
     config,
     encryptionKeyRing,
     fileService,
+    modelClient,
+    ledgerIdentity,
+    pool,
     prisma,
     realtimeTransport,
     runnerLabelPrefix,
@@ -311,13 +316,24 @@ subscribe(
 // nothing, and the public inbound route already answers 503 in that state.
 const agentMailReadiness = resolveAgentMailReadiness(config.email)
 if (agentMailReadiness.ready) {
+  const decisionClient = config.model.baseUrl && config.model.apiKey && isLedgerEndpoint(config.model.baseUrl)
+    ? createLedgerDecisionClient({ baseUrl: config.model.baseUrl, apiKey: config.model.apiKey,
+        requestHeaders: ledgerIdentity
+          ? (attribution) => ledgerIdentity.requestHeaders(attribution, { requireUoaIdentity: true }) : undefined,
+        recordUsage: (invocations, attribution) => recordInferenceUsage(prisma, { attribution, invocations }),
+      }) : undefined
   const agentEmailDeps: AgentEmailJobDeps = {
     config: agentMailReadiness.config,
+    modelClient,
+    decisionClient,
+    pool,
     files: fileService,
     prisma,
     realtimeTransport,
     transport: createAgentMailTransport(agentMailReadiness.config),
   }
+
+  startAgentEmailSweeps({ ...agentEmailDeps, abortSignal })
 
   subscribe(
     AGENT_EMAIL_INBOUND_TOPIC,

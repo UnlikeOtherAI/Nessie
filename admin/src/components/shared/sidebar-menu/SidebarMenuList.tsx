@@ -12,6 +12,7 @@ import {
 } from './model'
 import { SidebarMenuCollapse } from './SidebarMenuCollapse'
 import { SidebarMenuRowShell } from './SidebarMenuRow'
+import { SidebarMenuReorder, SidebarMenuSortableRow } from './SidebarMenuReorder'
 
 const domId = (menuId: string, id: string): string =>
   `sidebar-menu-${menuId}-${id.replace(/[^a-zA-Z0-9_-]/gu, '-')}`
@@ -75,6 +76,12 @@ export const SidebarMenuChildrenView = ({ id, level, sectioned, state }: Childre
 
   const shape = listShape(state.items, { level, sectioned })
   const more = state.more
+  const reorder = state.reorder
+  const rows = state.items.map((item) => item.kind === 'row' && reorder?.ids.includes(item.id) ? (
+    <SidebarMenuSortableRow key={item.id} reorder={reorder} row={item}>
+      {(dragHandle) => <Row dragHandle={dragHandle} row={item} shape={shape} />}
+    </SidebarMenuSortableRow>
+  ) : <Item item={item} key={item.id} shape={shape} />)
   return (
     <div
       className="sidebar-menu-list"
@@ -83,7 +90,12 @@ export const SidebarMenuChildrenView = ({ id, level, sectioned, state }: Childre
       data-slot={shape.slot ? 'true' : undefined}
       id={id}
     >
-      {state.items.map((item) => <Item item={item} key={item.id} shape={shape} />)}
+      {reorder ? (
+        <SidebarMenuReorder
+          labels={new Map(state.items.filter((item) => item.kind === 'row').map((row) => [row.id, row.label]))}
+          reorder={reorder}
+        >{rows}</SidebarMenuReorder>
+      ) : rows}
       {more ? (
         <div
           className="sidebar-menu-row"
@@ -142,13 +154,17 @@ const rowIsExpanded = (
   return isExpanded(row.expansion.id ?? row.id, row.expansion.startsExpanded ?? false)
 }
 
-const Row = ({ row, shape }: { row: SidebarMenuRow; shape: SidebarMenuListShape }) => {
+const Row = ({ dragHandle, row, shape }: {
+  dragHandle?: ReactNode; row: SidebarMenuRow; shape: SidebarMenuListShape
+}) => {
   const { expansion, menuId } = useSidebarMenu()
   const expanded = rowIsExpanded(row, expansion.isExpanded)
   const childrenId = row.childrenDomId ?? domId(menuId, `${row.id}-children`)
   return (
     <div className="sidebar-menu-node">
-      <SidebarMenuRowShell childrenId={childrenId} expanded={expanded} row={row} shape={shape} />
+      <SidebarMenuRowShell
+        childrenId={childrenId} dragHandle={dragHandle} expanded={expanded} row={row} shape={shape}
+      />
       {row.children ? (
         <SidebarMenuCollapse open={expanded}>
           {expanded ? (

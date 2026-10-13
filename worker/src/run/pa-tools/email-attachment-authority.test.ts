@@ -11,7 +11,7 @@ const file = { id: 'file', organizationId: 'org', uploaderId: null, messageId: n
   executorCommandId: null } as Attachment
 
 const fixture = (options: {
-  receiptTeam?: string; toolImage?: boolean; emailAgent?: string; retired?: boolean
+  receiptTeam?: string; toolImage?: boolean; emailAgent?: string; retired?: boolean; spam?: boolean; personal?: boolean
 } = {}) => {
   const sources: unknown[] = []
   const context = {
@@ -27,7 +27,8 @@ const fixture = (options: {
       emailMessage: { findFirst: async ({ where }: { where: {
         organizationId: string; mailbox: { agentId: string; channel: { teamId: string }; retiredAt: null }
       } }) => where.organizationId === 'org' && where.mailbox.agentId === options.emailAgent
-        && where.mailbox.channel.teamId === team && where.mailbox.retiredAt === null && !options.retired
+        && where.mailbox.channel.teamId === team && where.mailbox.retiredAt === null
+        && !options.retired && !options.spam && !options.personal
         ? { conversationId: 'conversation' } : null },
     },
   } as unknown as AttachmentReadContext
@@ -51,4 +52,11 @@ test('hosted mailbox files require the same agent and team and stamp their conve
   await assert.rejects(admitAttachmentRead(fixture({ emailAgent: 'other-agent' }).context, attachment), /not found/)
   const retired = fixture({ emailAgent: agent, retired: true })
   await assert.rejects(admitAttachmentRead(retired.context, attachment), /not found/)
+})
+
+test('an unattended actor cannot read Spam or another person’s personal mailbox attachment', async () => {
+  for (const restricted of [{ spam: true }, { personal: true }]) {
+    const f = fixture({ emailAgent: agent, ...restricted })
+    await assert.rejects(admitAttachmentRead(f.context, { ...file, emailMessageId: 'email' }), /not found/)
+  }
 })
