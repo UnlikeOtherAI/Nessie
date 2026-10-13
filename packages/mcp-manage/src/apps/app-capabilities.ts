@@ -16,6 +16,7 @@ import type { SecretResolver } from '../secret-resolver.js'
 import { firstPartyToolDescriptors } from '../first-party-providers.js'
 
 import { recordAppHealth } from './app-health.js'
+import { invalidateChangedAppCapabilities } from './app-curation-invalidation.js'
 
 /**
  * Capability discovery for the App Store — "what did I get?" as a member's
@@ -123,6 +124,11 @@ export type AppCapabilityDiscovery = {
   promptCount: number | null
   /** Present only on a clean `tools/list`; the caller projects these. */
   descriptors: McpToolDescriptor[] | null
+  /** Captured listings; counts alone cannot justify complete instruction review. */
+  resources?: readonly unknown[] | null
+  prompts?: readonly unknown[] | null
+  /** All advertised collection pages were read, not merely the first page. */
+  listingsComplete?: boolean
   error: string | null
 }
 
@@ -142,16 +148,16 @@ const stringifyError = (error: unknown): string =>
 const reachedServer = (error: unknown): boolean =>
   error instanceof McpError && (error.kind === 'PROTOCOL' || error.kind === 'AUTH')
 
-const countAdvertisedListing = async (
+const readAdvertisedListing = async (
   advertised: boolean,
   list: () => Promise<readonly unknown[]>,
-): Promise<number | null> => {
+): Promise<readonly unknown[] | null> => {
   // Not advertised is not "unknown" — the server itself said it has none.
   // Answered from the handshake, never by sending the request anyway.
-  if (!advertised) return 0
+  if (!advertised) return []
   try {
     const entries = await list()
-    return Array.isArray(entries) ? entries.length : null
+    return Array.isArray(entries) ? entries : null
   } catch {
     // The server advertised these and then would not list them. Tools already
     // succeeded, so this is recorded as undetermined rather than failing an
@@ -212,6 +218,7 @@ export const discoverAppCapabilities = async (
       resourceCount: 0,
       promptCount: 0,
       descriptors,
+      resources: [], prompts: [],
       error: null,
     }
   }
@@ -237,10 +244,10 @@ export const discoverAppCapabilities = async (
     }
     const buildListing = options.capabilityListing ?? defaultCapabilityListing
     const listing = buildListing(manager, connectionId)
-    const [resourceCount, promptCount] = listing
+    const [resources, prompts] = listing
       ? await Promise.all([
-        countAdvertisedListing(listing.advertised.resources, () => listing.listResources()),
-        countAdvertisedListing(listing.advertised.prompts, () => listing.listPrompts()),
+        readAdvertisedListing(listing.advertised.resources, () => listing.listResources()),
+        readAdvertisedListing(listing.advertised.prompts, () => listing.listPrompts()),
       ])
       : [null, null]
     return {
@@ -248,8 +255,9 @@ export const discoverAppCapabilities = async (
       initializationSuccessful: true,
       latencyMs: elapsed(),
       toolCount: descriptors.length,
-      resourceCount,
-      promptCount,
+      resourceCount: resources?.length ?? null,
+      promptCount: prompts?.length ?? null,
+      resources, prompts,
       descriptors,
       error: null,
     }
@@ -283,6 +291,8 @@ export const persistAppCapabilities = async (
   // health row's whole job, and blanking here would empty the store's cards
   // every time an app had a bad minute.
   if (!discovery.initializationSuccessful || discovery.toolCount === null) return
+
+  await invalidateChangedAppCapabilities(prisma, catalogEntryId, discovery)
 
   await prisma.mcpCatalogEntry.update({
     where: { id: catalogEntryId },

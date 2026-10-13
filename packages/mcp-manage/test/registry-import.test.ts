@@ -36,6 +36,8 @@ const createFakePrisma = (): {
           id: `app-${entries.length + 1}`,
           iconAttachmentId: null,
           iconResolvedAt: null,
+          curatedFields: [],
+          curationRevision: 0,
           ...data,
         }
         entries.push(row)
@@ -43,15 +45,22 @@ const createFakePrisma = (): {
       },
       findFirst: async ({ where }: { where: Row }) =>
         entries.find((row) => matches(row, where)) ?? null,
+      findUnique: async ({ where }: { where: Row }) =>
+        entries.find((row) => matches(row, where)) ?? null,
       findMany: async ({ where }: { where: Row }) =>
         entries.filter((row) => matches(row, where)),
       update: async ({ where, data }: { where: Row; data: Row }) => {
         const row = entries.find((entry) => entry.id === where.id)
         assert.ok(row, 'update targeted a row that exists')
-        Object.assign(row, data)
+        const increment = data.curationRevision as { increment?: number } | undefined
+        Object.assign(row, data, increment?.increment ? {
+          curationRevision: Number(row.curationRevision ?? 0) + increment.increment,
+        } : {})
         return row
       },
     },
+    $queryRaw: async () => [],
+    $transaction: async (run: (tx: unknown) => Promise<unknown>) => run(prisma),
     mcpRegistrySyncRun: {
       create: async ({ data }: { data: Row }) => {
         const row = { id: `run-${runs.length + 1}`, ...data }
@@ -361,6 +370,28 @@ test('what a curator wrote survives a re-sync; what only sync wrote is refreshed
     'Now with databases, comments and page history support.',
     'sync still owns the copy nobody touched',
   )
+})
+
+test('explicit ownership preserves equal upstream values and intentional clears; changes revoke evidence', async () => {
+  const { prisma, entries } = createFakePrisma()
+  await syncRegistry(prisma, { fetchImpl: pageOf([record({})]), assertEndpointSafe: allowAll })
+  const row = entries[0]!, original = row.shortDescription
+  row.curatedFields = ['shortDescription', 'websiteUrl', 'tags']
+  row.websiteUrl = null
+  row.tags = []
+  row.trustLevel = 'blocked'
+  row.activeContentReviewId = 'old-review'
+  row.endorsedDigest = 'old-endorsement'
+  const revision = Number(row.curationRevision)
+  await syncRegistry(prisma, { fetchImpl: pageOf([record({ description: 'New upstream instructions',
+    version: '2', websiteUrl: 'https://publisher.example/new' })]), assertEndpointSafe: allowAll })
+  assert.equal(row.shortDescription, original, 'saving unchanged upstream copy still takes ownership')
+  assert.equal(row.websiteUrl, null, 'intentional null is owned')
+  assert.deepEqual(row.tags, [], 'intentional empty tags are owned')
+  assert.equal(row.trustLevel, 'blocked', 'upstream cannot reverse a moderation gate')
+  assert.equal(row.activeContentReviewId, null)
+  assert.equal(row.endorsedDigest, null)
+  assert.equal(row.curationRevision, revision + 1, 'old candidates are fenced after registry changes')
 })
 
 test('a colliding catalogue name falls back to the publisher namespace', async () => {
