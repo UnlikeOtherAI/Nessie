@@ -10825,6 +10825,8 @@ model LocalInferenceAttempt {
   /// Written before dispatch; late receipts settle only this original root reservation.
   rootReservationRunId String?                  @map("root_reservation_run_id") @db.Uuid
   rootReservationInvocationId String?           @unique @map("root_reservation_invocation_id")
+  personalTransportReleasedAt DateTime?         @map("personal_transport_released_at")
+  personalProviderTerminatedAt DateTime?        @map("personal_provider_terminated_at")
   id                 String                     @id @default(uuid()) @db.Uuid
   pollRequestId      String?                    @unique @map("poll_request_id") @db.Uuid
   resourceAdmissionId String?                    @map("resource_admission_id") @db.Uuid

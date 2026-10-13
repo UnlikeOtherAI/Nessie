@@ -2,6 +2,7 @@ import crypto from 'node:crypto'
 
 import type { Prisma, PrismaClient } from '@prisma/client'
 import type { NessieConfig } from '@nessie/config'
+import type { PersonalReceiptScope } from './executor-personal-receipt-auth.js'
 import { settleLocalInferenceAttemptAdmission } from '@nessie/runtime'
 import { verifyLocalInferenceEnvelope } from '@nessie/local-inference-host'
 import type {
@@ -104,8 +105,14 @@ export const recordLocalInferenceHeartbeat = async (prisma: PrismaClient, input:
  * coordinator's durable confirmation after the original host exits.
  */
 export const settleLocalInferenceTermination = async (tx: Prisma.TransactionClient, input: {
-  hostId: string; termination: LocalInferenceTermination
+  hostId: string; termination: LocalInferenceTermination; personalReceiptScope?: PersonalReceiptScope
 }): Promise<boolean> => {
+  if (input.personalReceiptScope) {
+    if (input.personalReceiptScope.hostId !== input.hostId
+      || input.personalReceiptScope.attemptId !== input.termination.attemptId) return false
+    return settleLocalInferenceAttemptAdmission(tx, input.termination)
+  }
+  if (input.termination.inferenceSource?.kind === 'chatgpt') return false
   const host = await tx.localInferenceHost.findFirst({
     where: { id: input.hostId, inferenceResourceId: input.termination.resourceId }, select: { id: true },
   })

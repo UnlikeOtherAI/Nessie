@@ -72,6 +72,7 @@ export const answerLocalInferenceDaemonRequest = async (
       if (!await stillAuthorized(tx)) return null
       return pollLocalInferenceAttempt(tx, {
         encryptionKeyRing: context.encryptionKeyRing, hostId, requestId: poll.data.requestId,
+        inferenceSource: poll.data.inferenceSource,
       })
     })
     const request = attempt?.request as { attemptId?: unknown; deadlineAt?: unknown } | undefined
@@ -114,7 +115,10 @@ export const answerLocalInferenceDaemonRequest = async (
     const termination = LocalInferenceTerminationSchema.safeParse(body)
     if (!termination.success) return INVALID
     const settled = await prisma.$transaction(async (tx) => await stillAuthorized(tx)
-      && settleLocalInferenceTermination(tx, { hostId, termination: termination.data }))
+      && settleLocalInferenceTermination(tx, { hostId, termination: termination.data,
+        ...(authorization.personalAuthority?.kind === 'personal_receipt'
+          ? { personalReceiptScope: authorization.personalAuthority.scope } : {}),
+      }))
     return settled ? { data: { acknowledged: true } } : refused('LOCAL_RESOURCE_FENCED', 409)
   }
   if (kind === 'heartbeat') {
