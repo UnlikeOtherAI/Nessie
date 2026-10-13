@@ -1,5 +1,5 @@
 import type { PrismaClient } from '@prisma/client'
-import { canReadAgentMailbox } from '@nessie/runtime'
+import { readMailboxExecutionAuthority } from '../../control/agent-email/authority.js'
 import type { RunExecuteJobPayload } from '@nessie/schemas'
 import type { RunContext } from './types.js'
 
@@ -35,7 +35,7 @@ export const revalidateEmailRunAdmission = async (
   }
   const userId = payload.actorContext.actionContext.effectiveUserId
   if (!userId) return 'cancelled'
-  return await canReadAgentMailbox(prisma, { mailboxId: source.mailboxId,
+  return await readMailboxExecutionAuthority(prisma, { mailboxId: source.mailboxId,
     organizationId: context.channel.organizationId, teamId: payload.actorContext.tenant.teamId ?? null,
     userId, uoaIdentity: payload.actorContext.actionContext.uoaIdentity }) ? 'admitted' : 'cancelled'
 }
