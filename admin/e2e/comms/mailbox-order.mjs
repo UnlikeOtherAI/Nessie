@@ -16,12 +16,12 @@ export const verifyMailboxOrder = async ({ context, page, menu, shots, width }) 
   await context.route('**/api/auth/me', (route) => route.fulfill({
     contentType: 'application/json', body: JSON.stringify({ data: me }),
   }))
-  const group = menu.locator('[data-menu-group="mailboxes"]')
+  const group = menu.locator('#sidebar-menu-clients-mailboxes')
   const list = () => group.locator('[data-menu-item="row"]').evaluateAll((rows) => rows.map((row) => row.dataset.menuLabel))
   const expectOrder = async (expected) => {
     await group.getByRole('button', { name: 'Move Alex work', exact: true }).waitFor()
     await page.waitForFunction((expected) => {
-      const rows = document.querySelectorAll('[data-menu-group="mailboxes"] [data-menu-item="row"]')
+      const rows = document.querySelectorAll('#sidebar-menu-clients-mailboxes [data-menu-item="row"]')
       return JSON.stringify([...rows].map((row) => row.dataset.menuLabel)) === JSON.stringify(expected)
     }, expected)
     assert(JSON.stringify(await list()) === JSON.stringify(expected), 'Wrong mailbox order')
