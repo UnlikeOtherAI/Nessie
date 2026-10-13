@@ -11,6 +11,7 @@ import { fileURLToPath } from 'node:url'
 import { chromium } from 'playwright-core'
 
 import { iCloudProvider } from './providers.mjs'
+import { readStateFailure } from './read-state.mjs'
 import { mailBackJourneys } from './navigation-back.mjs'
 import { createMailFixtures } from './fixtures.mjs'
 import { agentCardMailDraft, agentCardMailCancel, clientsEmailApproval, agentCardMailSend, chatDoorway, gmailPreviewDirectSend, gmailPreviewRevocation, narrowComposeDoorway } from './chat-draft-review.mjs'
@@ -74,6 +75,7 @@ const expectNoErrors = (errors, fixture) => {
     (error.includes('status of 504') && error.includes('/api/mail/accounts/gmail/gmail-1/send'))
     || (error.includes('status of 404') && error.includes('/api/mail/accounts/gmail/gmail-1/threads/'))
     || (error.includes('status of 502') && error.includes('/api/mail/accounts/gmail/gmail-1/threads'))
+    || (error.includes('status of 500') && /\/api\/mail\/accounts\/(gmail|mailbox)\/[^/]+\/threads\/thread-1\/read/.test(error))
   ))
   assert(unexpectedErrors.length === 0, `browser errors:\n${unexpectedErrors.join('\n')}`)
 }
@@ -452,6 +454,7 @@ const main = async () => {
     await mailboxProblems({ browser, fixture })
     await approvalsMailSendPreview({ browser, fixture })
     await responsiveMail({ browser, fixture })
+    await readStateFailure({ adminUrl, assert, browser, expectNoErrors, createMailFixtures, newPage, shot })
     await chatDoorway({ adminUrl, assert, browser, expectNoErrors, fixture, newPage, shot })
     await narrowComposeDoorway({ adminUrl, assert, browser, expectNoErrors, fixture, newPage, shot })
     await gmailPreviewDirectSend({

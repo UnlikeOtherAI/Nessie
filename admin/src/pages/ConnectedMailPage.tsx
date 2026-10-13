@@ -23,9 +23,11 @@ import { MailboxThreadList, MailboxWorkspace, type MailboxThreadSummary } from '
 import { MailProviderMark } from '../components/features/mailbox/MailProviderMark'
 import type { PageHeaderAction } from '../components/shared/ResponsivePageHeader'
 import { QueryState } from '../components/shared/QueryState'
+import { FormError } from '../components/shared/FormActions'
 import { ScreenHeader } from '../components/shared/ScreenHeader'
 import { mailFolderSearch, mailPath, type MailAddress, useConnectedMailAccounts, useConnectedMailConversation, useConnectedMailThreads } from '../facades/mail/hooks'
 import { useMarkConnectedMailRead } from '../facades/mail/read-state'
+import { formErrorMessage } from '../facades/forms/form-errors'
 import { useOpenMailSettings } from '../components/features/connected-mail/useOpenMailSettings'
 import { usePhoneNavigation } from '../layouts/admin-shell/PhoneNavigationProvider'
 import { useNavigationLayout } from '../navigation/mobile-shell'
@@ -165,6 +167,11 @@ export const ConnectedMailPage = () => {
     opened.current = identity
     markRead.mutate({ address: entitledAddress, threadId, messageIds })
   }, [conversation.data, entitledAddress, isCompose, markRead, threadId])
+  const readError = markRead.isError && markRead.variables && markRead.variables.threadId === threadId
+    && markRead.variables.address.source === address?.source
+    && markRead.variables.address.accountId === address?.accountId
+    && markRead.variables.address.folder === address?.folder
+    ? formErrorMessage(markRead.error, t('mail.markReadError')) : undefined
 
   const threads = threadQuery.data?.items ?? []
   const replyTo = conversation.data?.messages.find((message) => message.id === replyMessageId)
@@ -332,7 +339,7 @@ export const ConnectedMailPage = () => {
       query={conversation}
     >
       {() => conversation.data
-        ? <MailReader conversation={conversation.data} heading={single ? 'h2' : 'h1'} onReply={reply} />
+        ? <MailReader conversation={conversation.data} heading={single ? 'h2' : 'h1'} onReply={reply} readError={readError} />
         : null}
     </QueryState>
   ) : threads.length > 0 ? (
@@ -374,10 +381,11 @@ export const ConnectedMailPage = () => {
 }
 
 /** The open email: its subject, then the conversation, scrolled as one. */
-const MailReader = ({ conversation, heading: Heading, onReply }: {
+const MailReader = ({ conversation, heading: Heading, onReply, readError }: {
   conversation: ConnectedMailConversation
   heading: 'h1' | 'h2'
   onReply: (message: ConnectedMailMessage) => void
+  readError?: string
 }) => {
   const { t } = useTranslation('mailConnections')
   return (
@@ -385,6 +393,7 @@ const MailReader = ({ conversation, heading: Heading, onReply }: {
       <Heading className="mb-4 text-lg font-semibold text-[color:var(--tx)]">
         {conversation.messages[0]?.subject || t('mail.noSubject')}
       </Heading>
+      <FormError className="mb-4">{readError}</FormError>
       <ConnectedMailConversationView conversation={conversation} onReply={onReply} />
     </div>
   )

@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { MailAutomationAction, MailAutomationSettings as Settings } from '@nessie/schemas'
 import { useMailAutomationSettings, useSetMailAutomationSettings } from '../../../facades/accounts/hooks'
+import { formErrorMessage } from '../../../facades/forms/form-errors'
 import { useAuthSession } from '../../../providers/AuthSessionProvider'
 import { Section } from '../../shared/PageBody'
 import { QueryState } from '../../shared/QueryState'
@@ -40,7 +41,7 @@ const FolderActions = ({ accountId, initial }: { accountId: string; initial: Set
         {t('mailSync.save')}
       </button>
     </FormActions> : null}
-    <FormError>{write.isError ? t('mailSync.saveError') : null}</FormError>
+    <FormError>{write.isError ? formErrorMessage(write.error, t('mailSync.saveError')) : null}</FormError>
     <FormSuccess>{write.isSuccess ? t('mailSync.saved') : null}</FormSuccess>
   </form>
 }
