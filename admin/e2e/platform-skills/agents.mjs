@@ -50,6 +50,7 @@ try {
         await page.reload()
         await mode.waitFor()
         assert.equal(await mode.inputValue(), 'selected_only')
+        assert.equal(await choice.inputValue(), 'always')
         await shoot('returning')
         const row = page.locator('tbody tr').filter({ hasText: 'Browser automation' }).filter({ visible: true }).first()
         await row.click()
