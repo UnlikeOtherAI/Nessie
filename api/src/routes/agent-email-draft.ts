@@ -136,8 +136,11 @@ export const registerAgentEmailDraftRoutes = (app: FastifyInstance, deps: RouteD
       : []
     const draft = parsed.data.args
     const binding = draft.frozenEmailSend
-    if (binding.mailboxId !== mailbox.id || binding.principalUserId !== actorContext.actor.actorId
-      || approval.requiredApproverUserId !== binding.principalUserId) {
+    const personalDraft = binding.scope === 'external_draft'
+    if (binding.mailboxId !== mailbox.id || (personalDraft
+      && (binding.principalUserId !== actorContext.actor.actorId
+        || mailbox.principalUserId !== binding.principalUserId
+        || approval.requiredApproverUserId !== binding.principalUserId))) {
       return sendApiError(reply, 404, 'NOT_FOUND', 'Approval not found.')
     }
     // The preview and send share the exact server-frozen recipients and body.
