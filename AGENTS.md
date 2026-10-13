@@ -964,3 +964,7 @@ for enrolled support mailboxes while preserving the responder. Whole mailbox
 defaults to No action and cannot inherit; Sent folders default to No action but
 accept explicit choices. See
 [connected mailboxes](docs/standards/connected-mailboxes.md#conversational-incoming-actions).
+
+Live private PA/Designer project cleanup uses `project_delete` and the canonical
+project authority/deletion service; its focused worker identity gate and unchanged
+resource blocks follow [personal-assistant tools](docs/standards/personal-assistant-tools.md).
