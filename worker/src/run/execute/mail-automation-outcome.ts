@@ -17,7 +17,8 @@ export const isUnattendedMailAutomation = async (
   if (payload.interactive === true) return false
   if (isClientsReplyRun(payload.actorContext) && context.commsConversationId) {
     const conversation = await deps.prisma.commsConversation.findFirst({
-      where: { id: context.commsConversationId, organizationId: context.channel.organizationId, agentThreadId: context.run.threadId },
+      where: { id: context.commsConversationId, organizationId: context.channel.organizationId,
+        agentThreadId: context.run.threadId },
       select: { streams: { select: { stream: { select: { endpoint: { select: { provider: true } } } } } } },
     })
     return Boolean(conversation?.streams.length
