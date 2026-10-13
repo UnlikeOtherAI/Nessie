@@ -127,5 +127,6 @@
   "endorseSkill": "Approve this version for Nessie",
   "endorsementHelp": "Approval applies to the current instructions and details. Editing them removes the approval until you approve the new version.",
   "licenseNotices": "Licence and notices",
-  "distribution": "Distributed version"
+  "distribution": "Distributed version",
+  "reloadLatest": "Reload latest"
 }

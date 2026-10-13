@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { ApiClientError } from '@nessie/client-core'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { z } from 'zod'
 import {
@@ -19,6 +20,10 @@ export const useAgentSkillForm = (id: string) => {
     gcTime: 0, staleTime: 0 })
   const [draft, setDraft] = useState<AgentSkillPolicyInput | null>(null)
   const saved = query.data
+  useEffect(() => {
+    if (saved?.canEdit === false || (query.error instanceof ApiClientError
+      && [403, 404].includes(query.error.status))) setDraft(null)
+  }, [saved?.canEdit, query.error])
   const policy = draft ?? (saved ? { mode: saved.mode, revision: saved.revision, selections: saved.selections,
     unavailableSelections: saved.unavailableSelections } : null)
   const mutation = useMutation({ mutationFn: (input: AgentSkillPolicyInput) =>
@@ -39,8 +44,14 @@ export const useAgentSkillForm = (id: string) => {
   const dirty = Boolean(draft && saved && (draft.mode !== saved.mode
     || JSON.stringify(draft.selections) !== JSON.stringify(saved.selections)
     || JSON.stringify(draft.unavailableSelections) !== JSON.stringify(saved.unavailableSelections)))
+  const reloadLatest = async () => {
+    const { data } = await query.refetch({ throwOnError: true })
+    if (!data) return
+    setDraft(current => current ? { ...current, revision: data.revision } : null)
+    mutation.reset()
+  }
   return { query, saved, policy, dirty, change, choose, mutation, discard: () => setDraft(null),
-    save: () => policy ? mutation.mutateAsync(policy) : Promise.resolve(null) }
+    reloadLatest, save: () => policy ? mutation.mutateAsync(policy) : Promise.resolve(null) }
 }
 
 export const useAgentSkillCatalogue = (agentId: string, query?: string,

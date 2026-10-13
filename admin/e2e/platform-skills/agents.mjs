@@ -14,6 +14,7 @@ try {
   await mkdir(output, { recursive: true })
   for (const locale of process.env.PLATFORM_SKILLS_LOCALES?.split(',') ?? ['en-GB', 'en-US', 'cs', 'de', 'fr', 'it', 'es']) {
     const copy = JSON.parse(await readFile(resolve(`src/i18n/locales/${locale}/platformSkills.json`), 'utf8'))
+    const agentCopy = JSON.parse(await readFile(resolve(`src/i18n/locales/${locale}/agentPage.json`), 'utf8'))
     for (const width of process.env.PLATFORM_SKILLS_VIEWPORTS?.split(',').map(Number) ?? [1280, 390]) {
       const context = await browser.newContext({ viewport: { width, height: 900 }, hasTouch: width === 390,
         locale, reducedMotion: 'reduce' })
@@ -72,21 +73,38 @@ try {
         await defaultChoice.selectOption('inherit')
         await page.getByRole('button', { name: copy.saveChanges, exact: true }).filter({ visible: true }).first().click()
         assert(!state.policy.selections.some(row => row.loadMode === 'excluded'))
-        if (locale === 'en-GB') {
-          await mode.selectOption('all_published')
-          state.failNext = 409
-          await page.getByRole('button', { name: copy.saveChanges, exact: true }).filter({ visible: true }).first().click()
-          await page.getByText(copy.conflict, { exact: true }).last().waitFor()
-          assert.equal(await mode.inputValue(), 'all_published')
-          await shoot('conflict')
-          await page.getByRole('button', { name: copy.saveChanges, exact: true }).filter({ visible: true }).first().click()
-          state.agent.systemManaged = true
-          await page.reload()
-          await mode.waitFor()
-          assert.equal(await mode.isDisabled(), true)
-          assert.equal(await page.getByRole('button', { name: copy.saveChanges, exact: true }).filter({ visible: true }).first().count(), 0)
-          await shoot('built-in')
-        }
+        await mode.selectOption('all_published')
+        await page.getByRole('button', { name: agentCopy.header.backToAgents, exact: true })
+          .filter({ visible: true }).first().click()
+        const leave = page.getByRole('dialog', { name: agentCopy.save.leaveTitle, exact: true })
+        await leave.getByRole('button', { name: agentCopy.save.stay, exact: true }).click()
+        assert.equal(await mode.inputValue(), 'all_published')
+        state.policy.revision++
+        state.failNext = 409
+        await page.getByRole('button', { name: copy.saveChanges, exact: true }).filter({ visible: true }).first().click()
+        await page.getByText(copy.conflict, { exact: true }).last().waitFor()
+        assert.equal(await mode.inputValue(), 'all_published')
+        await shoot('conflict')
+        await page.getByRole('button', { name: copy.reloadLatest, exact: true }).filter({ visible: true }).first().click()
+        await page.getByText(copy.conflict, { exact: true }).last().waitFor({ state: 'hidden' })
+        assert.equal(await mode.inputValue(), 'all_published')
+        await page.getByRole('button', { name: copy.saveChanges, exact: true }).filter({ visible: true }).first().click()
+        assert.equal(state.policy.mode, 'all_published')
+        assert(state.policy.selections.some(row => row.skillId === state.skills[0].id && row.loadMode === 'always'))
+        const inherited = state.skills.find(skill => skill.name === 'Unslop')
+        inherited.publishedReleaseId = null
+        await page.reload()
+        await page.getByText(copy.unavailableSkill, { exact: true }).last().waitFor()
+        await defaultChoice.selectOption('excluded')
+        await page.getByRole('button', { name: copy.saveChanges, exact: true }).filter({ visible: true }).first().click()
+        await shoot('unavailable-default')
+        inherited.publishedReleaseId = state.skills[0].publishedReleaseId
+        state.agent.systemManaged = true
+        await page.reload()
+        await mode.waitFor()
+        assert.equal(await mode.isDisabled(), true)
+        assert.equal(await page.getByRole('button', { name: copy.saveChanges, exact: true }).filter({ visible: true }).first().count(), 0)
+        await shoot('built-in')
       } catch (error) {
         await page.screenshot({ path: resolve(output, `skills-failure-${locale}-${width}.png`), fullPage: true })
         console.log('Skill journey failure', page.url(), errors, await page.locator('body').innerText())

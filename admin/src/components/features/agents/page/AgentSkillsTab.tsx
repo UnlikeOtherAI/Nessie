@@ -114,6 +114,10 @@ export const AgentSkillsTab = ({ agentId, form }: { agentId: string; form: Form 
         <FormError>{form.mutation.error ? form.mutation.error instanceof ApiClientError
           && form.mutation.error.status === 409
           ? t('conflict') : t('saveError') : ''}</FormError>
+        {form.mutation.error instanceof ApiClientError && form.mutation.error.status === 409 ?
+          <button className="admin-button admin-button-secondary" disabled={form.query.isFetching}
+            onClick={() => void form.reloadLatest().catch(() => undefined)} type="button">{t('reloadLatest')}</button>
+          : null}
         {form.saved?.canEdit ? <div className="flex items-center justify-end gap-3 py-3">
           {form.dirty ? <span className="text-sm text-[color:var(--tx2)]" role="status">{t('unsaved')}</span> : null}
           <button className="admin-button admin-button-primary" disabled={!form.dirty || form.mutation.isPending}

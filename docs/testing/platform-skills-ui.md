@@ -89,6 +89,10 @@ source/licence disclosure. It runs en-GB, en-US, Czech, German, French, Italian
 and Spanish at desktop 1280 and phone 390 pixels. The Skills surface keeps
 the agent's identity and tabs while omitting unrelated telemetry and the
 Designer dock. Policy drafts use the existing agent leave guard.
+Conflict-only Reload latest refreshes the saved revision while retaining the
+person's choices for a deliberate Save. Losing live edit authority clears the
+draft. The journey also verifies staying after an unsaved departure and a
+withdrawn default that can be excluded.
 
 The 2026-10-13 verification ran locally on Windows Maxis in headless Chrome.
 The management journey passed at 1280 and 390 pixels; the agent journey passed
