@@ -17,11 +17,11 @@ export const synchronizeCommercialStorage = async (
   if (!rows.length) return
   if (rows[0]!.synchronized_revision === null || rows[0]!.synchronized_revision! < usage.revision) {
     await authority.observeStorage({ product: 'nessie', organisation_id: externalOrgId,
-    observation_id: `nessie-storage:${organizationId}:${usage.revision}`, revision: usage.revision.toString(),
-    // The observation explicitly dates the retained database snapshot; current blobs are separately revised.
-    observed_at: usage.databaseMeasuredAt.toISOString(),
-    measurement_version: `nessie-logical-content-v${usage.databaseMeasureVersion}`,
-    blob_bytes: usage.blobBytes.toString(), database_bytes: usage.databaseBytes.toString(),
+      observation_id: `nessie-storage:${organizationId}:${usage.revision}`, revision: usage.revision.toString(),
+      // The observation explicitly dates the retained database snapshot; current blobs are separately revised.
+      observed_at: usage.databaseMeasuredAt.toISOString(),
+      measurement_version: `nessie-logical-content-v${usage.databaseMeasureVersion}`,
+      blob_bytes: usage.blobBytes.toString(), database_bytes: usage.databaseBytes.toString(),
     })
     await prisma.$executeRaw`UPDATE commercial_work_state SET
       synchronized_revision = GREATEST(COALESCE(synchronized_revision, 0), ${usage.revision})

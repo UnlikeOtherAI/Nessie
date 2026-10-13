@@ -59,26 +59,26 @@ export const measureDueCompanyStorage = async (
   const completed: string[] = []
   for (const row of claimed) {
     try {
-    const snapshot = await prisma.$transaction(async tx => {
-      await tx.$executeRaw`SET LOCAL TIME ZONE 'UTC'`
-      const clock = await tx.$queryRaw<Array<{ measured_at: Date }>>`SELECT NOW() AS measured_at`
-      const bytes = await tx.$queryRaw<Array<{ bytes: bigint }>>(
-        companyContentMeasurementSql(row.organization_id),
-      )
-      if (!clock[0] || !bytes[0] || bytes[0].bytes < 0n) throw new Error('COMPANY_CONTENT_MEASUREMENT_FAILED')
-      return { bytes: bytes[0].bytes, measuredAt: clock[0].measured_at }
-    }, { isolationLevel: Prisma.TransactionIsolationLevel.RepeatableRead, timeout: 5 * 60_000 })
-    // Update outside the long read snapshot: upload counters are never locked by a scan.
-    const changed = await prisma.$executeRaw`UPDATE organization_storage_usage SET
-      database_bytes = ${snapshot.bytes}, database_measured_at = ${snapshot.measuredAt},
-      database_measure_version = ${COMPANY_CONTENT_MEASURE_VERSION},
-      measurement_token = NULL, measurement_lease_until = NULL,
-      measurement_retry_at = NULL,
-      revision = revision + 1, updated_at = NOW()
-      WHERE organization_id = ${row.organization_id}::uuid AND measurement_token = ${token}::uuid
-        AND measurement_lease_until > NOW()
-        AND (database_measured_at IS NULL OR database_measured_at < ${snapshot.measuredAt})`
-    if (changed === 1) completed.push(row.organization_id)
+      const snapshot = await prisma.$transaction(async tx => {
+        await tx.$executeRaw`SET LOCAL TIME ZONE 'UTC'`
+        const clock = await tx.$queryRaw<Array<{ measured_at: Date }>>`SELECT NOW() AS measured_at`
+        const bytes = await tx.$queryRaw<Array<{ bytes: bigint }>>(
+          companyContentMeasurementSql(row.organization_id),
+        )
+        if (!clock[0] || !bytes[0] || bytes[0].bytes < 0n) throw new Error('COMPANY_CONTENT_MEASUREMENT_FAILED')
+        return { bytes: bytes[0].bytes, measuredAt: clock[0].measured_at }
+      }, { isolationLevel: Prisma.TransactionIsolationLevel.RepeatableRead, timeout: 5 * 60_000 })
+      // Update outside the long read snapshot: upload counters are never locked by a scan.
+      const changed = await prisma.$executeRaw`UPDATE organization_storage_usage SET
+        database_bytes = ${snapshot.bytes}, database_measured_at = ${snapshot.measuredAt},
+        database_measure_version = ${COMPANY_CONTENT_MEASURE_VERSION},
+        measurement_token = NULL, measurement_lease_until = NULL,
+        measurement_retry_at = NULL,
+        revision = revision + 1, updated_at = NOW()
+        WHERE organization_id = ${row.organization_id}::uuid AND measurement_token = ${token}::uuid
+          AND measurement_lease_until > NOW()
+          AND (database_measured_at IS NULL OR database_measured_at < ${snapshot.measuredAt})`
+      if (changed === 1) completed.push(row.organization_id)
     } catch {
       // Preserve the last complete snapshot and let other due companies progress.
       await prisma.$executeRaw`UPDATE organization_storage_usage SET measurement_token = NULL,
