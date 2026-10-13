@@ -2,7 +2,8 @@
 
 This record covers the 13 October 2026 implementation of
 [the agreed plan](../plans/2026-10-13-skills-and-app-curation.md).
-Protected Nessie integration and the final server gates are still in progress.
+The scoped server gates passed. Protected Nessie integration requires the
+twelve repository checks; local browser suites remain outside CI.
 
 ## Delivered surfaces and boundaries
 
@@ -71,6 +72,26 @@ the existing deploy workflow supplies the deliberate maintenance gap. The
 staging-table cleanup completes within that same window. Immutable migration
 files were retained, rather than rewriting an already applied migration.
 
+The final focused server runs exported the exclusive `DATABASE_URL`, UTC and
+the documented test encryption ring, with Turbo concurrency one. Every test
+below passed, with zero skips:
+
+| Scope | Passing tests |
+| --- | ---: |
+| Runtime content-review protocol and decisions | 37 |
+| Knowledge categories, publication and agent policy | 9 |
+| Complete MCP advertised-content listing | 21 |
+| MCP app capture, invalidation and registry ownership | 46 |
+| Portable Agent Store skill policy | 6 |
+| Worker checks, admission, prompt and catalogue tools | 56 |
+| API Skills, policy, import, clone authority and boot | 25 |
+| API app curation and failed-discovery regression | 1 |
+| Existing Agent Store regression after detector extraction | 200 |
+
+The worker build and integrated admin typecheck also passed. The populated
+upgrade and real 56-bundle HTTPS import were additional integration probes.
+The public repository's 29 validator tests passed in its own green CI run.
+
 Headless Chrome journeys exercise the actual router, shared navigation,
 Documents reader and authenticated shell with isolated API transports. Skills
 management and app curation passed at 1280 and 390 pixels. Agent policy and app
@@ -80,6 +101,11 @@ digest, revision and release boundaries. UI suites remain outside CI. Durable
 screenshots are saved outside removable worktrees. Astra supplied an independent
 code/UX audit; the orchestrator inspected desktop and phone screenshots. The
 UI skill's requested Opus model was unavailable.
+The final audit corrected unsigned-review construction and stale app evidence
+after failed same-configuration discovery. Policy conflicts now offer Reload
+latest while keeping draft choices; phone errors remain on the form so a
+duplicate generic toast cannot cover Save. Both server regressions and the
+headless conflict/leave journeys exercise these boundaries.
 
 Real Jev adversarial/benign evaluation is blocked by absent local Ledger and
 UOA signing/linked-identity configuration. Deterministic protocol tests do not

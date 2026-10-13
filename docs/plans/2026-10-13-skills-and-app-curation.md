@@ -1,7 +1,7 @@
 # Skills, community content and app curation
 
-Status: implementation and verification in progress, 13 October 2026. The
-integrated branch implements this plan; delivery evidence and rollout limits
+Status: implemented on the integrated task branch, 13 October 2026. Delivery
+requires the protected PR gate; verification evidence and rollout limits
 are recorded in [the verification record](../testing/skills-catalog-delivery.md).
 The user authorized implementation after this plan; there is no further product
 approval checkpoint.
