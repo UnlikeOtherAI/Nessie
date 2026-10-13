@@ -357,11 +357,11 @@ export const CommsReplyInputSchema = z.object({
   streamId: z.string().uuid(),
   inReplyToMessageId: z.string().uuid(),
   idempotencyKey: z.string().uuid(),
-  body: z.string().trim().max(100_000),
+  body: z.string().max(100_000),
   /** The sender's own finished uploads (`POST /api/uploads`), sent with the words. */
   attachmentIds: z.array(z.string().uuid()).max(COMMS_REPLY_ATTACHMENT_LIMIT).default([]),
 }).strict().refine(
-  (value) => value.body.length > 0 || value.attachmentIds.length > 0,
+  (value) => value.body.trim().length > 0 || value.attachmentIds.length > 0,
   { message: 'A reply needs words or a file', path: ['body'] },
 ).refine(
   (value) => new Set(value.attachmentIds).size === value.attachmentIds.length,
