@@ -13,6 +13,7 @@ export type ExecutorDaemonSignatureDomain =
   | 'local_inference.host'
   | 'chatgpt.challenge'
   | 'chatgpt.delegate'
+  | 'chatgpt.disconnect'
   | 'poll'
   | 'receipt'
 

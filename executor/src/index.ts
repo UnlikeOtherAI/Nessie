@@ -20,6 +20,8 @@ import { serveBrowserCookieImportNativeHost } from './browser-cookie-import-nati
 import { connectExecutorLocalInference } from './local-inference-runtime.js'
 import { runBuiltinMcpCli } from './builtin-mcp-cli.js'
 import { runLocalInferenceCli } from './local-inference-cli.js'
+import { runPersonalChatgptCli } from './personal-chatgpt-cli.js'
+import { runChatgptCredentialRuntime } from './chatgpt-credential-runtime.js'
 import { readConfigurationInput, type ExecutorConfigurationInput } from './configuration-input.js'
 import { serveDirectLocalInference } from './direct-local-inference-runtime.js'
 import {
@@ -59,6 +61,7 @@ export const UNMARKED_BUNDLE_MESSAGE =
   + 'bundle directly, set that variable first.'
 
 export const run = async (args: string[]): Promise<void> => {
+  if (await runPersonalChatgptCli(args) || await runChatgptCredentialRuntime(args)) return
   if (runDistributionCli(args) || await runMacServiceCli(args)) return
   if (await runServiceRestartCli(args)) return
   if (await runBuiltinMcpCli(args)) return

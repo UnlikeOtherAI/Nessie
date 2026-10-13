@@ -64,6 +64,7 @@ export type ExecutorDaemonControlType =
   | 'local_inference.host'
   | 'chatgpt.challenge'
   | 'chatgpt.delegate'
+  | 'chatgpt.disconnect'
   | 'poll'
   | 'cancel'
   | 'receipt'

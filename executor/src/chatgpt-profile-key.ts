@@ -5,9 +5,9 @@ import { z } from 'zod'
 import { ChatgptSigningKeySchema } from './chatgpt-profile-records.js'
 import { ChatgptProfileStore } from './chatgpt-profile-store.js'
 import { assertOwnerOnlyStatePath, ensureOwnerOnlyStateDirectory } from './state-security.js'
-import { replaceOwnerOnlyJson } from './owner-only-json.js'
 import { PersonalInferenceProtectionError } from './personal-inference-paths.js'
 import { acquireOwnerStateLock } from './personal-admission-lock.js'
+import type { PersonalStateMutation } from './personal-state-mutation.js'
 
 const KeySchema = ChatgptSigningKeySchema.extend({ receiptKey: z.string().regex(/^[A-Za-z0-9_-]{43}$/u) }).strict()
 export type ChatgptProfileKey = z.infer<typeof KeySchema>
@@ -18,7 +18,9 @@ export const newChatgptProfileKey = (profileId: string): ChatgptProfileKey => {
     privateKey: key.privateKey.export({ format: 'der', type: 'pkcs8' }).toString('base64url'),
     receiptKey: randomBytes(32).toString('base64url') })
 }
-export const saveNewChatgptProfileKey = async (key: ChatgptProfileKey): Promise<void> => {
+export const saveNewChatgptProfileKey = async (
+  key: ChatgptProfileKey, mutation: PersonalStateMutation,
+): Promise<void> => {
   key = KeySchema.parse(key)
   const directory = new ChatgptProfileStore().profileDirectory(key.profileId)
   await ensureOwnerOnlyStateDirectory(directory)
@@ -27,7 +29,8 @@ export const saveNewChatgptProfileKey = async (key: ChatgptProfileKey): Promise<
     const path = join(directory, 'companion-key.json')
     try { await readFile(path); throw new PersonalInferenceProtectionError('chatgpt_profile_key_exists') }
     catch (error) { if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error }
-    await replaceOwnerOnlyJson(path, key)
+    await mutation.mutate(path, { operation: 'replace', expectedDigest: null,
+      bytes: Buffer.from(`${JSON.stringify(key)}\n`) })
   } finally { await lock.release() }
 }
 export const readChatgptProfileKey = async (profileId: string): Promise<ChatgptProfileKey> => {

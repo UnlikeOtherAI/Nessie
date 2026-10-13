@@ -25,22 +25,31 @@ export const PersonalChatgptUnavailableReasonSchema = z.enum([
   'elevated_runtime_active', 'native_context_unsupported', 'interactive_user_required', 'service_barrier_unavailable',
   'connection_unavailable', 'owner_authority_unavailable', 'deployment_ineligible', 'plan_permission_missing',
   'registration_unavailable', 'account_replacement_requires_consent', 'refresh_uncertain', 'credential_process_unknown',
+  'host_restriction_acknowledgement_required',
 ])
 
 /** No authorization URL/state/code, credential, identity profile or quota estimate. */
 export const PersonalChatgptProfileStatusSchema = z.object({
   profileId: z.string().uuid(), apiOrigin: ApiOrigin, executorId: z.string().uuid(),
   organizationId: z.string().uuid(), teamId: z.string().uuid(),
-  phase: z.enum(['unavailable', 'disconnected', 'signing_in', 'identity_only', 'ready', 'reconnecting', 'disconnecting']),
+  phase: z.enum(['unavailable', 'disconnected', 'signing_in',
+    'identity_only', 'ready', 'reconnecting', 'disconnecting']),
   reason: PersonalChatgptUnavailableReasonSchema.nullable(), planEnabled: z.boolean(),
   hostExecutionRestricted: z.boolean(), operationId: z.string().uuid().nullable(),
 }).strict()
 export type PersonalChatgptProfileStatus = z.infer<typeof PersonalChatgptProfileStatusSchema>
 
+export const PersonalChatgptConsoleStatusSchema = z.object({ version: z.literal(1),
+  profiles: z.array(PersonalChatgptProfileStatusSchema).max(256),
+  reason: PersonalChatgptUnavailableReasonSchema.nullable(),
+  restriction: z.literal('unisolated_terminal_coding_and_custom_stdio_blocked'),
+}).strict()
+
 /** These operations run on the owning computer; web/service transports carry public intent only. */
 export const PersonalChatgptConsoleOperationSchema = z.discriminatedUnion('operation', [
   z.object({ operation: z.literal('status'), intent: PersonalChatgptConnectIntentSchema }).strict(),
-  z.object({ operation: z.literal('start'), intent: PersonalChatgptConnectIntentSchema }).strict(),
+  z.object({ operation: z.literal('start'), intent: PersonalChatgptConnectIntentSchema,
+    acknowledgeHostRestriction: z.boolean().optional() }).strict(),
   z.object({ operation: z.literal('cancel'), operationId: z.string().uuid() }).strict(),
   z.object({ operation: z.literal('disconnect'), intent: PersonalChatgptConnectIntentSchema.extend({
     profileId: z.string().uuid(),

@@ -37,7 +37,9 @@ const fixture = () => {
   const challenge = { ...authority,
     digest: createHash('sha256').update(canonicalExecutorJson(authority)).digest('hex') }
   let calls = 0
-  const api = { personalChatgpt: async (_origin: string, action: 'challenge' | 'delegate', payload: unknown) => {
+  const api = { personalChatgpt: async (
+    _origin: string, action: 'challenge' | 'delegate' | 'disconnect', payload: unknown,
+  ) => {
     calls += 1
     const input = payload as Record<string, unknown>
     const signed: Record<string, unknown> = { ...input }; delete signed.signature

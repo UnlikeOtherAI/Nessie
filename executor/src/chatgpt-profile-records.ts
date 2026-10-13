@@ -16,7 +16,7 @@ export const ChatgptProfileRecordSchema = PersonalChatgptProfileStatusSchema.ext
     extAgentHostId: z.string().uuid(), issuer: z.literal(CHATGPT_ISSUER),
     subject: z.string().min(1).max(512).nullable(),
   }).strict(),
-  publicKey: z.string().min(32).max(1024),
+  publicKey: z.string().min(32).max(1024).nullable(),
   credentialProcess: z.object({
     pid: z.number().int().positive(), startedAt: z.string().regex(/^\d+$/u),
     bootId: z.string().uuid(),

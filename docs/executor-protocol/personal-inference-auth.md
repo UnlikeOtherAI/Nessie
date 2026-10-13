@@ -520,9 +520,47 @@ inventory callback and fresh paired server context. It publishes both the global
 host restriction and boot-born credential-process registration before a token read
 or exchange, then supplies the actual state mutation factory and a live scoped
 credential authority. Unknown installed launchers, other generations and stale
-profile/owner/consent metadata refuse it. Production composition is still waiting
-for the local operation/host consumer and actual installed-release verification.
+profile/owner/consent metadata refuse it. The Linux operation/host consumer now
+composes this factory; actual installed-release verification remains required.
 Linux browser authorization uses the user's fixed local D-Bus desktop portal
 OpenURI operation, not a spawned browser under the credential process. Only the
 code-owned OpenAI authorization endpoint is accepted; output/errors never expose
 URL/state/ID hints through the public console contract.
+
+The local CLI public command is `personal-chatgpt --operation-stdin --state-dir
+<absolute paired state directory>`. Its bounded stdin accepts the shared
+`PersonalChatgptConsoleOperationSchema`; stdout consists only of shared public
+status JSON lines. A start without `acknowledgeHostRestriction: true` returns
+`host_restriction_acknowledgement_required` before key generation or OAuth.
+The owning computer must explain that terminal, coding and custom stdio MCP
+execution will be unavailable across its pairings while any personal credentials
+or unresolved protected outcomes remain. The first Linux implementation is
+deliberately foreground: after the credential child acknowledges native custody,
+the public controller prints status and waits for the entire managed child tree.
+Status, cancel and disconnect may be invoked from a second terminal. It never
+uses `unref` or transport abort as credential-process clearance. Windows and
+macOS return typed unsupported-context reasons; they do not use the Linux factory.
+
+The child publishes the global guard and boot-born credential registration before
+creating its user signing/AES keys, opening the OAuth listener or reading tokens.
+First-use empty guard publication precedes public profile directories; a missing
+guard beside existing profiles still refuses rather than resetting protection.
+Issued OpenAI client/subject and external-host registration are retained before
+token CAS publication. Restart resumes the same exact scoped mapping and signing
+key; ordinary refresh changes neither source generation nor consent revision.
+Disconnect custody permits deletion only, never another token load/grant. Fresh
+paired-machine signed `chatgpt.disconnect` permanently revokes that profile's work
+delegation while preserving original receipt-only authentication on the server.
+
+Each active profile actor owns a cross-process `profile-runtime.lock` for its
+encrypted journal's full lifetime. Four content-free origins reserve worst-case
+outcome space before journal reservation, durable accept and provider POST.
+Original source, private authority, admission, host and parent epochs are retained;
+historical HTTPS submissions sign the original scope with fresh sequence/time.
+Unknown usage is never replaced with zero. Journal/coordinator absence callbacks
+run outside the origin directory lock to avoid inverting journal persistence's
+lock order, and exact scope/ACK snapshots are rechecked before origin cleanup.
+Disconnect retries old outcomes without claims or provider replay. It clears
+resource/user keys only after exact ACKs and durable outbox absence; a separate
+public controller then proves credential process generations stopped before
+lifting the last host restriction. Nonsecret registration mappings remain.

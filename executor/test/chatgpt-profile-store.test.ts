@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
 import { CHATGPT_ISSUER, type ChatgptTokens } from '../src/chatgpt-oauth-provider.js'
-import { ChatgptCredentialStore } from '../src/chatgpt-credential-store.js'
+import { ChatgptCredentialStore, type ChatgptCredentialAuthority } from '../src/chatgpt-credential-store.js'
 import { ChatgptProfileStore, chatgptBytesDigest } from '../src/chatgpt-profile-store.js'
 import { ChatgptProfileRecordSchema, publicChatgptProfileStatus } from '../src/chatgpt-profile-records.js'
 import { ensureOwnerOnlyStateDirectory, secureOwnerOnlyStateFile } from '../src/state-security.js'
@@ -40,9 +40,11 @@ const fixture = async () => {
     },
   }
   const store = new ChatgptProfileStore({ directory: root, security })
-  const credentials = () => new ChatgptCredentialStore({ mutation, profileId,
+  const credentials = (authority: ChatgptCredentialAuthority = {
+    assertCurrent: async () => { if (!current) throw new Error('credential_fenced') },
+  }) => new ChatgptCredentialStore({ mutation, profileId,
     accountGeneration: 1, consentRevision: 1, security,
-    authority: { assertCurrent: async () => { if (!current) throw new Error('credential_fenced') } } })
+    authority })
   return { root, profileId, store, credentials, fence: () => { current = false },
     path: join(root, 'profiles', profileId, 'credentials.json'),
     clean: () => rm(root, { recursive: true, force: true }) }
@@ -131,5 +133,20 @@ test('remote revocation failure still deletes every local token byte before repo
     assert.equal(outcome.remoteRevoked, false)
     await assert.rejects(readFile(f.path), { code: 'ENOENT' })
     await assert.rejects(f.credentials().load(), /credential_fenced/u)
+  } finally { await f.clean() }
+})
+
+test('disconnect custody can delete bytes but cannot load, refresh or publish a token grant', async () => {
+  const f = await fixture()
+  try {
+    await f.credentials().save(tokens())
+    const clearing = f.credentials({ assertCurrent: async purpose => {
+      if (purpose !== 'clear') throw new Error('disconnect_grant_fenced')
+    } })
+    await assert.rejects(clearing.load(), /disconnect_grant_fenced/u)
+    await assert.rejects(clearing.refresh(async previous => previous), /disconnect_grant_fenced/u)
+    await assert.rejects(clearing.save(tokens()), /disconnect_grant_fenced/u)
+    assert.equal((await clearing.clear(async () => false)).remoteRevoked, false)
+    await assert.rejects(readFile(f.path), { code: 'ENOENT' })
   } finally { await f.clean() }
 })

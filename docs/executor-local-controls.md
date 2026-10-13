@@ -226,6 +226,15 @@ pairing network payloads; `executor-manage` covers the signed sign-off.
 
 ## Existing coding sessions
 
+Personal ChatGPT control reuses the selected computer/team's public connect intent
+and the `personal-chatgpt --operation-stdin --state-dir <paired state>` CLI on that
+computer. Linux start is foreground; use a second terminal for status or disconnect.
+The start operation requires explicit acknowledgement that terminal, coding and
+custom stdio MCP tools will be blocked until all personal credentials and protected
+outcomes are cleared. OAuth URLs and tokens remain inside the credential actor.
+The protocol and supported-context limits are in
+[personal inference authentication](executor-protocol/personal-inference-auth.md).
+
 The default-on **Existing coding sessions** switch in the shared console's
 Commands page applies to the selected local connection. The same setting is
 available in every CLI with `permissions --executor <id> --existing-sessions
