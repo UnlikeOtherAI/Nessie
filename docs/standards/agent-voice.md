@@ -26,6 +26,15 @@ action the card cannot convey. The model judges that need; no phrase detector or
 automatic suppression interprets authored text. Empty final output after a
 delivered card already completes normally through the existing output path.
 
+Saved scheduled watches also owe no routine chat reply when the model judges
+there is nothing new or actionable. The shared instructions explicitly allow
+quiet completion and honor standing silence instructions. A run with a saved
+trigger receives the existing internal wordless completion protocol used by
+channel policy work; its mark completes successfully without creating a message.
+The server checks the run's trigger provenance and non-interactive status, never
+searches the prose for phrases such as "no new mail". Written results and real
+failures still reach the person; empty provider output retains its recovery gate.
+
 All agents refer to resources by name and clickable link, withholding internal
 IDs/GUIDs unless asked. The shared presentation instruction in
 `packages/schemas/src/agent-speech.ts` also names email UIDs, UIDVALIDITY,
