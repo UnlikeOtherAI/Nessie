@@ -65,7 +65,6 @@ export const createMailFixtures = ({ superAdmin = false } = {}) => {
         bodyFormat: 'html', cc: [], from: 'Casey <casey@acme.example>',
         id: 'message-1', inReplyTo: null, messageId: null, receivedAt: now, subject: 'Launch checklist',
         threadId: 'thread-1', to: ['alex@example.com'],
-        unread: true,
       },
     ],
   }
@@ -279,9 +278,6 @@ export const createMailFixtures = ({ superAdmin = false } = {}) => {
       const body = request.postDataJSON()
       if (!Array.isArray(body?.messageIds) || !body.messageIds.length) throw new Error('Human open must name displayed mail')
       for (const row of threads.items) if (row.id === pathname.split('/').at(-2)) row.unread = false
-      for (const thread of [conversation, conversationTwo]) {
-        for (const message of thread.messages) if (body.messageIds.includes(message.id)) message.unread = false
-      }
       return json({ markedRead: true })
     }
     if (pathname.endsWith('/threads/thread-1') && pathname.startsWith('/api/mail/accounts/')) return json(conversation)

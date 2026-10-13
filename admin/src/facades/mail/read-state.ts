@@ -1,6 +1,6 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { ConnectedMailMarkReadInputSchema } from '@nessie/schemas'
-import type { ConnectedMailConversation, ConnectedMailThreadSummary } from '@nessie/schemas'
+import type { ConnectedMailThreadSummary } from '@nessie/schemas'
 import { useMutation } from '../../providers/useContentMutation'
 import { useApiClient } from '../../providers/ApiClientProvider'
 import { connectedMailKeys } from './keys'
@@ -30,14 +30,11 @@ export const useMarkConnectedMailRead = () => {
       }
       return { prefix, previous }
     },
-    onSuccess: async (_result, { address, threadId, messageIds }, state) => {
+    onSuccess: async (_result, { threadId, messageIds }, state) => {
       if (!state) return
       // A list read started before Gmail acknowledged the write must not put
       // UNREAD back. Future focus/arrival reads still fetch provider truth.
       await cache.cancelQueries({ queryKey: state.prefix })
-      cache.setQueryData<ConnectedMailConversation>(connectedMailKeys.conversation(address, threadId), (conversation) =>
-        conversation ? { ...conversation, messages: conversation.messages.map((message) =>
-          messageIds.includes(message.id) ? { ...message, unread: false } : message) } : conversation)
       for (const [key, page] of cache.getQueriesData<ConnectedMailPage<ConnectedMailThreadSummary>>({ queryKey: state.prefix })) {
         if (!page) continue
         const unreadOnly = Boolean((key[5] as { unreadOnly?: boolean } | undefined)?.unreadOnly)

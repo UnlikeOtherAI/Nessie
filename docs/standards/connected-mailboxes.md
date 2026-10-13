@@ -548,9 +548,9 @@ displayed selection too; automatic preview offers and background reads remain PE
 truth; unread-only views optimistically remove the opened row.
 The unread indicator clears on the first human open. Idempotent mark-read writes and
 mailbox reads retry temporary provider failures at most twice; confirmed reads
-update the loaded conversation and list without immediately refetching stale
+update the list without immediately refetching stale
 provider labels. An exhausted write restores only its own row and shows a
-localized inline error. Already-read messages do not issue another write. The
+localized inline error. Conversations known to be read in the list do not issue another write. The
 message belongs to that account, folder and conversation; navigating elsewhere
 does not carry it into another email. Folder Save uses the shared form-error
 presentation for transport and authorization refusals.
@@ -733,6 +733,8 @@ See [attachment sending verification](../testing/email-attachments.md).
 The shared `EmailMessageBody` renders sanitized HTML in `EmailHtmlFrame`, a
 borderless, script-disabled iframe. Sender table layouts, presentation attributes,
 inline styles and filtered embedded stylesheets are isolated from the app CSS.
+Stored stylesheets have an inert type activated only inside the frame, so cached
+older readers cannot apply sender CSS to the application.
 No app borders or padding are applied to email tables. A parent-owned
 ResizeObserver measures the content after loads and width changes and grows
 the frame to its full height; only the conversation scrolls. Fixed-width mail

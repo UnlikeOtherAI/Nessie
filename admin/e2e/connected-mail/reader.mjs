@@ -46,7 +46,6 @@ const fixtureFor = (source) => {
   const base = createMailFixtures()
   let imageAvailable = false
   let readAttempts = 0
-  let readCompleted = false
   const accountId = source === 'gmail' ? 'gmail-1' : 'mailbox-1'
   const message = (threadId) => ({
     attachments: files.map((file, index) => ({ filename: file.filename, contentType: file.contentType,
@@ -57,7 +56,6 @@ const fixtureFor = (source) => {
       : 'Hi Casey,\n\nPlease review https://example.test/launch_(final).\nEmail hello@example.test with questions.\n\n  Thank you,\n  Alex',
     bodyFormat: threadId === 'thread-1' ? 'html' : 'text', cc: [], from: 'Casey <casey@acme.example>',
     id: 'message-1', inReplyTo: null, messageId: null, receivedAt: '2026-10-13T09:00:00Z',
-    unread: threadId === 'thread-1' && !readCompleted,
     subject: threadId === 'thread-1' ? 'Launch checklist' : 'Budget', threadId, to: ['alex@example.com'],
   })
   return { ...base, accountId, readAttempts: () => readAttempts, recoverImageRead: () => { imageAvailable = true }, respond: async (route, request) => {
@@ -66,7 +64,6 @@ const fixtureFor = (source) => {
       readAttempts += 1
       if (readAttempts === 1) return route.fulfill({ status: 502, contentType: 'application/json',
         body: JSON.stringify({ error: { code: 'PROVIDER_FAILED', message: 'Unavailable' } }) })
-      readCompleted = true
       return base.respond(route, request)
     }
     const attachment = url.pathname.match(/\/messages\/message-1\/attachments\/(\d+)$/)
@@ -106,13 +103,14 @@ try {
     const errors = []
     page.on('pageerror', (error) => errors.push(String(error)))
     try {
+      const readCompleted = page.waitForResponse((response) => response.request().method() === 'POST'
+        && new URL(response.url()).pathname.endsWith('/read') && response.status() === 200)
       await page.goto(`${adminUrl}/mail/${source}/${fixture.accountId}/threads/thread-1`, { waitUntil: 'domcontentloaded' })
       const frame = page.locator('.email-html-frame')
       const body = page.frameLocator('.email-html-frame').locator('#nessie-email-content')
       await body.getByRole('heading', { name: 'Launch plan' }).waitFor()
       await page.waitForFunction(() => !document.querySelector('#mailbox-thread-thread-1')?.textContent.includes('Unread'))
-      await page.waitForResponse((response) => response.request().method() === 'POST'
-        && new URL(response.url()).pathname.endsWith('/read') && response.status() === 200)
+      await readCompleted
       assert.equal(fixture.readAttempts(), 2, 'a temporary first-open failure required a second tap')
       assert.equal(await page.getByRole('alert').count(), 0)
       const formatting = await body.evaluate((element) => ({
