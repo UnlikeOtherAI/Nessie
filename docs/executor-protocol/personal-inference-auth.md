@@ -379,3 +379,12 @@ or fenced accept sends no provider POST; automatic server closure makes original
 outboxes disposable; a different admitted root completes with one mock POST and
 zero Nessie fee. Its file mutation/namespace adapter is a test fixture, not installed
 native factory compatibility or activation evidence. Central verification is pending.
+
+New Linux credential/runtime registrations retain the kernel boot ID as well as
+PID/start jiffies. A different, independently read boot positively clears the old
+credential process generation even when the new boot repeats its numeric PID and
+start tick. An unreadable boot keeps protection. Historical registrations lacking
+a boot ID retain the previous conservative PID/start interpretation; no format
+change declares a legacy physical coordinator alive or dead. Production profile
+composition must require boot-born native proof; earlier inactive primitives did
+not enable authentication and are not a migration authority for credentials.
