@@ -10641,7 +10641,13 @@ model LocalInferenceHost {
   organizationId           String                    @map("organization_id") @db.Uuid
   custodianUserId          String                    @map("custodian_user_id") @db.Uuid
   transport                LocalInferenceTransport
-  executorId               String?                   @unique @map("executor_id") @db.Uuid
+  executorId               String?                   @map("executor_id") @db.Uuid
+  /// A delegated ChatGPT host is distinct from the existing local-weights host.
+  role                     String                    @default("local_weights")
+  personalProfileId        String?                   @map("personal_profile_id") @db.Uuid
+  personalTeamId           String?                   @map("personal_team_id")
+  personalDelegationId     String?                   @unique @map("personal_delegation_id") @db.Uuid
+  personalDelegation       ExecutorPersonalInferenceDelegation? @relation(fields: [personalDelegationId], references: [id], onDelete: Restrict)
   publicKey                String?                   @map("public_key")
   publicKeyFingerprint     String?                   @unique @map("public_key_fingerprint")
   displayLabel             String                    @map("display_label")
@@ -10660,9 +10666,55 @@ model LocalInferenceHost {
   userAlerts               UserAlert[]               @relation("LocalInferenceHealthAlert")
 
   @@index([organizationId, custodianUserId])
+  @@unique([executorId, role, personalProfileId])
   @@index([inferenceResourceId])
   @@index([organizationId, lastSeenAt])
   @@map("local_inference_hosts")
+}
+
+/// Public key authority for one user-owned cloud host. It never contains provider credentials.
+model ExecutorPersonalInferenceDelegation {
+  id                       String   @id @default(uuid()) @db.Uuid
+  executorId               String   @map("executor_id") @db.Uuid
+  profileId                String   @map("profile_id") @db.Uuid
+  teamId                   String   @map("team_id")
+  organizationId           String   @map("organization_id") @db.Uuid
+  ownerUserId              String   @map("owner_user_id") @db.Uuid
+  ownerSubject             String   @map("owner_subject")
+  identityIssuer           String   @map("identity_issuer")
+  serverOrigin             String   @map("server_origin")
+  publicKey                String   @map("public_key")
+  publicKeyFingerprint     String   @map("public_key_fingerprint")
+  parentConnectionEpoch    BigInt   @map("parent_connection_epoch")
+  expiresAt                DateTime @map("expires_at")
+  revokedAt                DateTime? @map("revoked_at")
+  receiptOnlyAt            DateTime? @map("receipt_only_at")
+  createdAt                DateTime @default(now()) @map("created_at")
+  updatedAt                DateTime @updatedAt @map("updated_at")
+  host                     LocalInferenceHost?
+
+  @@unique([executorId, profileId])
+  @@index([executorId, expiresAt])
+  @@map("executor_personal_inference_delegations")
+}
+
+/// One-use, server-built delegation challenge. Consumption revalidates live UOA authority.
+model ExecutorPersonalInferenceChallenge {
+  id                       String   @id @default(uuid()) @db.Uuid
+  executorId               String   @map("executor_id") @db.Uuid
+  profileId                String   @map("profile_id") @db.Uuid
+  publicKey                String   @map("public_key")
+  publicKeyFingerprint     String   @map("public_key_fingerprint")
+  parentConnectionEpoch    BigInt   @map("parent_connection_epoch")
+  authorityDigest          String   @map("authority_digest")
+  authority                Json
+  nonce                    String   @unique
+  expiresAt                DateTime @map("expires_at")
+  consumedAt               DateTime? @map("consumed_at")
+  createdAt                DateTime @default(now()) @map("created_at")
+
+  @@index([executorId, expiresAt])
+  @@map("executor_personal_inference_challenges")
 }
 
 /// Monotonic host-protocol replay fence. One row per host and purpose avoids
