@@ -12,10 +12,12 @@ import {
   ExecutorCommandCancellationTargetSchema, type ExecutorCommandEnvelope,
 } from '@nessie/schemas'
 
-import type { ExecutorApiClient } from '../src/api-client.js'
+import { ExecutorApiError, type ExecutorApiClient } from '../src/api-client.js'
 import { executeWithCommandCancellation } from '../src/command-cancellation.js'
 import { recoverOrPollExecutorCommand, type ExecutorCommandRecovery } from '../src/command-recovery.js'
 import { createExecutorMcpSessionManager } from '../src/mcp-session-manager.js'
+import { createCodingProcessControl } from '../src/coding-session/process-control.js'
+import { CODING_SESSIONS_CONFIG_DIGEST_ENV } from '../src/coding-session/config.js'
 
 const keys = generateKeyPairSync('ed25519')
 const state = {
@@ -45,6 +47,25 @@ test('a queued cancel prevents execution; the cancellation poll signs every comm
     } },
   })
   assert.equal(executed, false)
+  assert.deepEqual(result, EXECUTOR_COMMAND_CANCELLED_RESULT)
+})
+
+test('an active command fenced by reconnection stops instead of waiting on the old epoch until TTL', async () => {
+  let stopped = false
+  let finish!: () => void
+  let polls = 0
+  const result = await executeWithCommandCancellation({ command, state, intervalMs: 5,
+    cancel: async () => { stopped = true; finish() },
+    execute: async () => {
+      await new Promise<void>(resolve => { finish = resolve })
+      return { success: true }
+    },
+    api: { pollCommand: async () => {
+      if (++polls === 1) return { command: null }
+      throw new ExecutorApiError('Fenced', { code: 'EXECUTOR_CONNECTION_FENCED', status: 409 })
+    } },
+  })
+  assert.equal(stopped, true)
   assert.deepEqual(result, EXECUTOR_COMMAND_CANCELLED_RESULT)
 })
 
@@ -164,6 +185,42 @@ test('cancellation during a local MCP handshake stops startup before a tool is s
     assert.ok(pid)
     assert.throws(() => process.kill(pid!, 0), /ESRCH/)
   } finally {
+    await sessions.stopAll()
+    await rm(directory, { recursive: true, force: true })
+  }
+})
+
+test('cancelling a built-in bridge request preserves durable hosts from an earlier completed command', { timeout: 30_000 }, async () => {
+  const directory = await mkdtemp(join(tmpdir(), 'nessie-cancel-host-'))
+  const path = join(directory, 'hosts.log')
+  const sessions = createExecutorMcpSessionManager([{
+    name: 'coding-sessions', command: [process.execPath,
+      fileURLToPath(new URL('./fixtures/cancellation-mcp-server.mjs', import.meta.url)),
+      'serve-coding-session-mcp', '--config', join(directory, 'config.json')],
+    env: { NESSIE_TEST_TREE_LOG: path, NESSIE_TEST_PERSISTENT_HOST: '1', [CODING_SESSIONS_CONFIG_DIGEST_ENV]: 'reviewed' },
+  }], { maxResultBytes: 65_536 }, { log: () => undefined })
+  let pids: number[] = []
+  const control = createCodingProcessControl()
+  let started = false
+  try {
+    assert.equal((await sessions.callTool('coding-sessions', 'persist')).success, true)
+    const result = await executeWithCommandCancellation({ command, state, intervalMs: 25,
+      cancel: async () => undefined,
+      execute: signal => {
+        started = true
+        return sessions.callTool('coding-sessions', 'hang', undefined, undefined, undefined, signal)
+      },
+      api: { pollCommand: async () => {
+        try { pids = (await readFile(path, 'utf8')).trim().split('\n').map(Number) } catch { /* not spawned yet */ }
+        return { command: null, cancellation: started && pids.length === 3 ? cancellation : null }
+      } },
+    })
+    assert.deepEqual(result, EXECUTOR_COMMAND_CANCELLED_RESULT)
+    assert.throws(() => process.kill(pids[0]!, 0), /ESRCH/, 'the bridge control process ended')
+    for (const pid of pids.slice(1)) assert.doesNotThrow(() => process.kill(pid, 0), 'a durable host was killed')
+  } finally {
+    const host = pids[1] ? await control.identify(pids[1]) : undefined
+    if (host) await control.killTree(host)
     await sessions.stopAll()
     await rm(directory, { recursive: true, force: true })
   }

@@ -2,6 +2,7 @@ import { Client } from '@modelcontextprotocol/sdk/client/index.js'
 import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js'
 import { createCodingProcessControl } from './coding-session/process-control.js'
 import { stopExecutorMcpProcessTree } from './mcp-command-process.js'
+import { isBuiltinCodingSessionsServer } from './coding-sessions-policy.js'
 
 import {
   EXECUTOR_MCP_CALL_TIMEOUT_MS,
@@ -200,13 +201,13 @@ export const createExecutorMcpSessionManager = (
   let stopping = 0
   const startFailures = new Map<string, StartFailure>()
 
-  const closeSession = (server: string, session: ActiveSession): void => {
-    if (sessions.get(server) !== session) return
+  const closeSession = (server: string, session: ActiveSession): Promise<void> => {
+    if (sessions.get(server) !== session) return Promise.resolve()
     sessions.delete(server)
     transports.delete(server)
     clearTimeout(session.idleTimer)
     session.dead = true
-    void session.client.close().catch(() => undefined)
+    return session.client.close().catch(() => undefined)
   }
 
   const armIdleTimer = (server: string, session: ActiveSession): void => {
@@ -342,10 +343,13 @@ export const createExecutorMcpSessionManager = (
     const cancel = (): void => {
       teardown ??= Promise.resolve().then(async () => {
         const transport = transports.get(server)
-        await stopExecutorMcpProcessTree(transport, processControl)
+        // The built-in bridge's detached hosts are durable sessions, owned
+        // by their separate leases, not by this request's control process.
+        // Closing that bridge must retain the host lifetime contract.
+        if (!isBuiltinCodingSessionsServer(spec)) await stopExecutorMcpProcessTree(transport, processControl)
         const current = sessions.get(server)
-        if (current && transports.get(server) === transport) closeSession(server, current)
-        await transport?.close()
+        if (current && transports.get(server) === transport) await closeSession(server, current)
+        else await transport?.close()
       })
       void teardown.catch(() => undefined)
     }

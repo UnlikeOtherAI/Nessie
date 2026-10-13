@@ -17,7 +17,14 @@ if (process.argv[2] === 'child') {
       result: { protocolVersion: '2024-11-05', capabilities: { tools: {} }, serverInfo: { name: 'tree', version: '1' } },
     })}\n`)
     if (request.method === 'tools/call') {
-      spawn(process.execPath, [import.meta.filename, 'child'], { env: process.env, stdio: 'ignore', windowsHide: true })
+      if (request.params.name === 'persist') {
+        spawn(process.execPath, [import.meta.filename, 'child'], {
+          detached: true, env: process.env, stdio: 'ignore', windowsHide: true,
+        }).unref()
+        process.stdout.write(`${JSON.stringify({ jsonrpc: '2.0', id: request.id, result: { content: [] } })}\n`)
+      } else if (process.env.NESSIE_TEST_PERSISTENT_HOST !== '1') {
+        spawn(process.execPath, [import.meta.filename, 'child'], { env: process.env, stdio: 'ignore', windowsHide: true })
+      }
     }
   })
 }

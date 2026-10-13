@@ -6,7 +6,7 @@ import {
   type ExecutorCommandEnvelope,
 } from '@nessie/schemas'
 
-import { executorApi, type ExecutorApiClient } from './api-client.js'
+import { executorApi, ExecutorApiError, type ExecutorApiClient } from './api-client.js'
 import { signExecutorDaemonPayload } from './daemon-signature.js'
 import type { ExecutorLocalState } from './state-store.js'
 
@@ -28,6 +28,11 @@ export const executeWithCommandCancellation = async (input: {
   let checking = false
   let teardown: Promise<void> | undefined
   let work: Promise<Record<string, unknown>> | undefined
+  const cancel = (): void => {
+    teardown ??= Promise.resolve().then(input.cancel)
+    controller.abort()
+    void teardown.catch(() => undefined)
+  }
   const check = async (): Promise<void> => {
     if (finished || checking || controller.signal.aborted) return
     checking = true
@@ -49,11 +54,11 @@ export const executeWithCommandCancellation = async (input: {
         throw new Error('Executor cancellation does not name the active command.')
       }
       // Set the verdict before signalling a backend that rejects synchronously.
-      teardown = Promise.resolve().then(input.cancel)
-      controller.abort()
-      // Observe rejection now; the caller below still awaits and reports it.
-      void teardown.catch(() => undefined)
+      cancel()
     } catch (error) {
+      // Reconnect or revocation fenced this epoch. The old execution cannot
+      // keep working while its receipt waits to replay under the new epoch.
+      if (!finished && error instanceof ExecutorApiError && error.code === 'EXECUTOR_CONNECTION_FENCED') cancel()
       // A transient request failure is retried on the next non-overlapping tick.
       // It never invents a cancellation or abandons the command's own TTL.
       if (!finished) console.error('[nessie-executor] cancellation poll failed:', error instanceof Error ? error.message : String(error))

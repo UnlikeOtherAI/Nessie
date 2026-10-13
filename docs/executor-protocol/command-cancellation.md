@@ -56,6 +56,9 @@ signing key or shared machine secret is introduced. The daemon validates the
 response schema and all reference fields again before acting. A delayed response
 cannot cancel a command that has already completed. Checks never overlap, and a
 transient request failure retries on the next interval without extending the TTL.
+A definitive connection-epoch fence also cancels the old execution. Its
+journaled receipt then replays under the replacement connection; the old
+command cannot keep running while polling with an epoch the API has revoked.
 
 ## Teardown and receipt
 
@@ -64,7 +67,10 @@ coding, and command operations stop their exact run's VM, ending its guest
 processes, including startup that is still in flight. A local MCP operation
 ends that named server's process tree through the existing identity-checked
 process control, before closing its transport. Other named MCP servers remain
-available. Native promotion stops its helper tree. File operations have no
+available. The built-in coding-sessions bridge closes its request/control
+process without killing the detached persistent hosts it manages: those are
+durable sessions with their own leases, including work launched by an earlier
+completed command. Native promotion stops its helper tree. File operations have no
 process tree; their late answers are discarded. A cancelled call does not
 reverse completed writes or close an independent persistent coding session
 created by an earlier command.
