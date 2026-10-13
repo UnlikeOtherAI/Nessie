@@ -303,11 +303,17 @@ databaseTest('auto to draft revocation between reply claim and SMTP admission pr
   })
 })
 
-databaseTest('new email intake commits an agent wake, reads a token, sends once over SMTP and settles the obligation', async () => {
+for (const root of [null, 'inherit', 'none']) databaseTest(
+  `existing Clients Inbox responder works with root ${root}, sends once and settles the obligation`, async () => {
   await withEmail(async (fixture) => {
     const { prisma, organizationId, endpointId, agentId } = fixture
     await fixture.grant('auto', endpointId)
     await fixture.activate()
+    await prisma.mailboxConnection.update({ where: { id: fixture.mailboxId }, data: {
+      mailAutomationSettings: root === null ? {} : { version: 1, teams: { [fixture.teamId]: {
+        defaultAction: root, folderActions: {}, routingTriggerIds: {},
+      } } },
+    } })
     const inbound = message()
     const synced = await fixture.sync([inbound])
     assert.equal(synced.historyComplete, true)
@@ -319,6 +325,8 @@ databaseTest('new email intake commits an agent wake, reads a token, sends once 
     assert.equal(actor.actor.actorType, 'agent')
     assert.equal(actor.actionContext.purpose, CLIENTS_REPLY_PURPOSE)
     assert.equal(actor.actionContext.effectiveUserId, undefined)
+    assert.equal(await revalidateClientsReplyRunAdmission(prisma, { agent: { id: agentId },
+      commsConversationId: conversation.id } as RunContext, { actorContext: actor }), 'admitted')
     const context = fixture.toolContext({ conversationId: conversation.id, runId: run.id })
     const token = await replyToken(context)
     const room = await prisma.commsEndpoint.findUniqueOrThrow({ where: { id: endpointId } })
@@ -458,7 +466,6 @@ databaseTest('ambiguous SMTP delivery keeps the claim and a replay never dispatc
     assert.equal(outbound.deliveryState, 'delivery_unknown')
   })
 })
-
 
 databaseTest('forwarded copy imported first does not wake; explicitly addressed channel sends the only correct From', async () => {
   await withEmail(async (fixture) => {

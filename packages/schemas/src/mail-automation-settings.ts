@@ -17,6 +17,8 @@ export const MailAutomationStoredSettingsSchema = z.object({
 }).strict()
 export const MailAutomationSettingsSchema = MailAutomationSettingsInputSchema.extend({
   canManage: z.boolean(),
+  clientsResponder: z.object({ agentId: z.string().uuid(), name: z.string().min(1),
+    mode: z.enum(['draft', 'auto']), settingsUrl: z.string().min(1) }).optional(),
   folders: z.array(z.object({ id: z.string().min(1), name: z.string().min(1), excluded: z.boolean() })),
   agents: z.array(z.object({ id: z.string().uuid(), name: z.string().min(1) })),
 })
@@ -54,4 +56,14 @@ export const resolveMailAutomationAction = (
   if (agents.length > 1) return 'none'
   if (agents[0]) return agents[0]
   return settings?.defaultAction ?? 'none'
+}
+
+
+/** Clients has its own explicit responder choice. Generic readers take precedence, never duplicate it. */
+export const clientsResponderOwnsMailArrival = (
+  stored: unknown, teamId: string, folderId: string, responderId: string, automationExcluded = false,
+): boolean => {
+  const action = resolveMailAutomationAction(stored, teamId, [folderId], { automationExcluded })
+  if (action === 'none') return !automationExcluded && folderId.toUpperCase() === 'INBOX'
+  return action === responderId && !mailAutomationTeamSettings(stored, teamId)?.routingTriggerIds[action]
 }
