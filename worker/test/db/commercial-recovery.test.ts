@@ -159,7 +159,9 @@ test('due daily measurement preserves observations and purchased headroom, then 
     const ensured: Array<{ id: string; bytes: bigint }> = []
     let capacity = '100000000', reads = 0
     const authority = {
-      observeStorage: async (body: { database_bytes: string; observed_at: string; revision: string }) => { observed.push(body) },
+      observeStorage: async (body: { database_bytes: string; observed_at: string; revision: string }) => {
+        observed.push(body)
+      },
       entitlement: async () => { reads++; return entitlement(f.org.externalOrgId!, capacity) },
       ensureStorage: async (_org: string, id: string, bytes: bigint) => { ensured.push({ id, bytes })
         return { schema_version: 1 as const, product: 'nessie', organisation_id: f.org.externalOrgId!,
