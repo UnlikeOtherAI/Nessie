@@ -24,4 +24,3 @@ export const FrozenHostedEmailArgsSchema = z.object({
   frozenEmailSend: FrozenHostedEmailBindingSchema,
 }).strict()
 export type FrozenHostedEmailArgs = z.infer<typeof FrozenHostedEmailArgsSchema>
-
