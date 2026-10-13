@@ -786,7 +786,7 @@ verifies real provider attachment downloads there.
 ### Clients draft review in the conversation
 
 The Inbox conversation's **Review** action opens the canonical frozen email
-form in the shared dialog. Reading that proposal does not require membership
+form in the shared dialog, using its one heading. Reading that proposal does not require membership
 of the agent's activity room and never enrolls the reader there. The projection
 resolves only the current waiting run's approval, checks that its frozen
 Clients receipt belongs to this conversation, and applies the existing named
