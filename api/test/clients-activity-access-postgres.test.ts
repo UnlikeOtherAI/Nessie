@@ -36,7 +36,9 @@ databaseTest('Clients activity opens without joining and closes with the owning 
     .some((channel) => channel.id === room.id), false, 'system activity never leaks into Channels')
   assert.equal(await joinPublicChannel(prisma, { ...viewer, channelId: room.id }), null)
   assert.equal(await helpers.canAccessChannelRealtimeEvent({ ...viewer, channelId: room.id }), true)
-  await prisma.commsEndpointGrant.create({ data: { endpointId: endpoint.id, userId: user.id, role: 'responder' } })
+  await prisma.commsEndpointGrant.create({ data: {
+    endpointId: endpoint.id, userId: user.id, role: 'responder', grantedByUserId: user.id,
+  } })
   const responderEntry = await readChannelForViewer(prisma, viewer, room.id)
   assert.equal(responderEntry?.access === 'full' && responderEntry.channel.viewerCanPost, true)
   await prisma.commsEndpointGrant.deleteMany({ where: { endpointId: endpoint.id } })
