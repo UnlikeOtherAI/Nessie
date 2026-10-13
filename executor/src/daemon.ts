@@ -1,3 +1,4 @@
+import { pairedPersonalAuthority } from './personal-authority-origin.js'
 import { createHash } from 'node:crypto'
 import type { Readable } from 'node:stream'
 
@@ -168,6 +169,8 @@ export const executeExecutorCommand = async (
   if (digest(command.payload) !== command.argumentDigest) {
     return { code: 'EXECUTOR_COMMAND_DIGEST_INVALID', success: false }
   }
+  try { pairedPersonalAuthority(command.payload.personalAuthority, state.apiBaseUrl) }
+  catch { return { code: 'EXECUTOR_PERSONAL_AUTHORITY_INVALID', success: false } }
   const runId = RunIdSchema.safeParse(command.payload.runId)
   if (!runId.success) {
     return { code: 'EXECUTOR_COMMAND_RUN_INVALID', success: false }
