@@ -48,8 +48,10 @@ test('a meaningful unattended mail reply carries its deferred authorized doorway
 })
 
 
-const finishMail = async (context: RunContext, finalText: string, runUtility: RunInference['runUtility']) => {
+const finishMail = async (context: RunContext, finalText: string, runUtility: RunInference['runUtility'],
+  configure?: (deps: ReturnType<typeof makeDeps>['deps']) => void) => {
   const captured = makeDeps()
+  configure?.(captured.deps)
   const outcome = await withRunExecutorFence(context.run.id, async () => {
     registerExecutorFence(context.run.id, RUN_ID)
     return handleRunLoopOutcome(captured.deps, makePayload(), context, {
@@ -107,4 +109,28 @@ test('a tool failure after a posted compose decision still delivers its failure 
   const c = await finishMail(context, 'The mailbox disconnected before the remaining action could finish.', call)
   assert.equal(c.messageCreates.length, 1)
   assert.equal((c.queuedPayloads[0]?.delivery as { kind: string }).kind, 'message')
+})
+
+test('a crash-resumed mail run restores its posted card and failed-tool notice from exact run-owned audit', async () => {
+  for (const failed of [false, true]) {
+    const context = { ...makeContext(), mailAutomation: true }
+    const call = (async () => { assert.fail('the durable decision or failure requires attention') }) as RunInference['runUtility']
+    const c = await finishMail(context, 'A remaining mailbox action failed.', call, deps => {
+      const run = { agentId: context.agent.id, threadId: context.run.threadId,
+        thread: { channel: { organizationId: context.channel.organizationId } } }
+      deps.prisma.agentCard.findFirst = (async (query: unknown) => {
+        assert.deepEqual(query, { where: { runId: context.run.id, agentId: context.agent.id,
+          threadId: context.run.threadId, organizationId: context.channel.organizationId, run,
+          spec: { path: ['service', 'key'], equals: 'mail' } }, select: { id: true } })
+        return { id: ROOT_MESSAGE_ID }
+      }) as never
+      deps.prisma.toolCall.findFirst = (async (query: unknown) => {
+        assert.deepEqual(query, { where: { runId: context.run.id, agentId: context.agent.id,
+          success: false, run }, select: { id: true } })
+        return failed ? { id: ROOT_MESSAGE_ID } : null
+      }) as never
+    })
+    assert.equal(c.messageCreates.length, failed ? 1 : 0)
+    assert.equal((c.queuedPayloads[0]?.delivery as { kind: string }).kind, failed ? 'message' : 'silent')
+  }
 })

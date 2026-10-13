@@ -41,6 +41,31 @@ export const isUnattendedMailAutomation = async (
 const OutcomeSchema = z.object({ outcome: z.enum(['notify', 'silent']) }).strict()
 export type MailAutomationOutcome = z.infer<typeof OutcomeSchema>['outcome']
 
+/** A crash-resumed run restores completed effects from its own durable audit. */
+export const restoreMailAutomationDeliveryState = async (
+  deps: Pick<ExecutionDependencies, 'prisma'>,
+  context: RunContext,
+): Promise<void> => {
+  if (!context.mailAutomation) return
+  const run = { agentId: context.agent.id, threadId: context.run.threadId,
+    thread: { channel: { organizationId: context.channel.organizationId } } }
+  const [failure, decision] = await Promise.all([
+    deps.prisma.toolCall.findFirst({ where: { runId: context.run.id, agentId: context.agent.id,
+      success: false, run }, select: { id: true } }),
+    deps.prisma.agentCard.findFirst({ where: { runId: context.run.id, agentId: context.agent.id,
+      threadId: context.run.threadId, organizationId: context.channel.organizationId, run,
+      spec: { path: ['service', 'key'], equals: 'mail' } }, select: { id: true } }),
+  ])
+  if (failure) {
+    context.mailAutomationNeedsAttention = true
+    context.mailAutomationToolFailed = true
+  }
+  if (decision) {
+    context.mailAutomationNeedsAttention = true
+    context.mailDecisionCardDelivered = true
+  }
+}
+
 const SYSTEM = `Decide whether the outcome of this unattended mail automation needs the person’s attention.
 Return exactly JSON {"outcome":"notify"} or {"outcome":"silent"}.
 Use meaning, in any language, including slang and misspellings. Do not classify by words or phrases.
