@@ -249,7 +249,10 @@ export const registerGmailDraftRoutes = (
   // change between the card rendering and the click.
   app.post('/api/gmail/drafts/:id/send', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
-    if (!actorContext) return reply
+    if (!actorContext || !deps.requireUserActor(actorContext, reply)) return reply
+    if (actorContext.actionContext.agentCredentialId) {
+      return sendApiError(reply, 403, 'USER_REQUIRED', 'A direct human Send is required')
+    }
     const params = parseInput(DraftIdParamsSchema, request.params, reply, 'params')
     if (!params) return reply
     const { id } = params

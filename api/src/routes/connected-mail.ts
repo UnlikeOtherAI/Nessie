@@ -322,6 +322,9 @@ export const registerConnectedMailRoutes = (app: FastifyInstance, deps: RouteDep
     if (!params) return reply
     try {
       if (params.source === 'gmail') {
+        if (resolved.context.actionContext.agentCredentialId) {
+          return sendApiError(reply, 403, 'USER_REQUIRED', 'A direct human Send is required')
+        }
         const body = parseInput(ConnectedMailGmailDraftSendInputSchema, request.body, reply)
         if (!body) return reply
         const result = await sendDraftForUser(prisma, {

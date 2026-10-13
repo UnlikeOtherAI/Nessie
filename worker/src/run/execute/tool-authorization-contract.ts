@@ -16,7 +16,6 @@ export type ToolAuthorizationDecision =
       hostedEmailSend?: import('./hosted-email-send.js').HostedEmailSendCapability
   gmailDraftSendApproved?: true
       ticketPublicationReceipt?: TicketPublicationReceipt
-      gmailDraftSendStandingAuthorized?: true
       disclosureShareAuthorized?: true
       toolActorContext: ToolActorContext
     }
