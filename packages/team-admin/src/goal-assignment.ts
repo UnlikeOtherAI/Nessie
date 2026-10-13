@@ -79,7 +79,8 @@ export const loadGoalAssignment = async (prisma: PrismaClient, context: Authoriz
     }
     const sourceMessage = await prisma.message.findFirst({ where: { id: lineage.sourceMessageId,
       deletedAt: null, thread: { channel: { organizationId: row.organizationId } },
-      ...companyMessageHistoryWhere(await resolveCompanyHistoryPolicy(prisma, row.organizationId)) }, select: { id: true } })
+      ...companyMessageHistoryWhere(await resolveCompanyHistoryPolicy(prisma, row.organizationId)) },
+    select: { id: true } })
     if (!sourceMessage) {
       throw new OutcomeJobError('GOAL_SOURCE_REVOKED', 'The assignment source message is unavailable', 403)
     }

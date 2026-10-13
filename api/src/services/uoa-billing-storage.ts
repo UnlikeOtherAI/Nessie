@@ -43,7 +43,8 @@ export const getUoaBillingStorage = async (prisma: BillingTeamPrisma, actor: Aut
     () => deps.now ? deps.now() * 1000 : Date.now())
 
 export const setupUoaBillingStorage = async (prisma: BillingTeamPrisma, actor: AuthorizedActionContext,
-  input: { catalogId: string; consentVersion: string; accepted: true }, deps: UoaBillingClientDeps = {}): Promise<StorageMandateResultV1> => {
+  input: { catalogId: string; consentVersion: string; accepted: true },
+  deps: UoaBillingClientDeps = {}): Promise<StorageMandateResultV1> => {
   const client = await createUoaBillingClient(prisma, actor, deps)
   const now = () => deps.now ? deps.now() * 1000 : Date.now()
   const storage = await loadUoaBillingStorage(client, now)
@@ -70,7 +71,8 @@ export const recoverUoaBillingStorage = async (prisma: BillingTeamPrisma, actor:
   const client = await createUoaBillingClient(prisma, actor, deps)
   const storage = await loadUoaBillingStorage(client, () => deps.now ? deps.now() * 1000 : Date.now())
   const action = storage.can_manage ? storage.pending_expansion?.recovery_action : null
-  if (!action) throw new UoaBillingError('UOA_BILLING_ACTION_UNAVAILABLE', 'Storage recovery is unavailable. Please refresh.', 409)
+  if (!action) throw new UoaBillingError('UOA_BILLING_ACTION_UNAVAILABLE',
+    'Storage recovery is unavailable. Please refresh.', 409)
   if (action.method !== 'POST' || action.path !== '/billing/v1/storage/recover'
     || !hasExactUoaActionBody(action.body, { ...createUoaBillingSubjectBody(client.subject), expansion_id: expansionId })) {
     return invalidUoaBillingResponse('an invalid storage recovery action')

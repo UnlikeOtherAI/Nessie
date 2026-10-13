@@ -302,6 +302,11 @@ no-store, missing-key/recovery and login-refusal evaluations. UOA's producer
 gate remains responsible for proving that this exact confirmation establishes
 the product enrollment; the synthetic browser receipt is not that proof.
 
+The changed-source lint pass found eleven errors: line-length violations and
+two redundant hook dependencies. They are corrected before the next run.
+Receipt expiry still changes the effective policy consumed by both cached
+message filters; the clock-driven browser regression is rerun for that edit.
+
 Run focused server checks through Turbo, with `DATABASE_URL` exported:
 
 ```sh

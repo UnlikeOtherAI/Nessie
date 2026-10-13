@@ -217,7 +217,10 @@ const loadLastMessagePreviews = async (
     const preview = row.content.replace(/\s+/g, ' ').trim()
     const notice = readAgentMessageNoticeForMessage(row)
     const createdAt = row.created_at.toISOString()
-    if (notice) previews.set(row.thread_id, { content: agentNoticePreservesContent(notice) ? preview.slice(0, CONVERSATION_PREVIEW_MAX_CHARS) : '', createdAt, notice })
+    if (notice) previews.set(row.thread_id, {
+      content: agentNoticePreservesContent(notice) ? preview.slice(0, CONVERSATION_PREVIEW_MAX_CHARS) : '',
+      createdAt, notice,
+    })
     else if (preview) previews.set(row.thread_id, { content: preview.slice(0, CONVERSATION_PREVIEW_MAX_CHARS), createdAt })
   }
   return previews

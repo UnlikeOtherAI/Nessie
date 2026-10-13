@@ -23,7 +23,7 @@ export const useThreadMessages = (threadId?: string) => {
   })
   const messages = useMemo(() => flattenThreadMessagePages(query.data)
     .filter(message => productMessageVisible(access.data, message)),
-  [access.data, access.dataUpdatedAt, query.data])
+  [access.data, query.data])
   return {
     ...query,
     data: messages,
@@ -48,7 +48,7 @@ export const useThreadReplies = (threadId?: string, rootMessageId?: string) => {
   })
   const messages = useMemo(() => flattenThreadMessagePages(query.data)
     .filter(message => productMessageVisible(access.data, message)),
-  [access.data, access.dataUpdatedAt, query.data])
+  [access.data, query.data])
   return {
     ...query,
     data: messages,

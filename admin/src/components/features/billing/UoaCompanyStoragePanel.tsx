@@ -18,7 +18,8 @@ export const UoaCompanyStoragePanel = () => {
   const storage = useUoaCompanyStorage()
   const access = useProductAccess().data
   const { setup, recover } = useUoaCompanyStorageActions()
-  const invoice = useMutation({ mutationFn: (url: string) => openBillingHostedRedirect({ redirect_url: url }, context) })
+  const invoice = useMutation({ mutationFn: (url: string) =>
+    openBillingHostedRedirect({ redirect_url: url }, context) })
   const [acceptedAction, setAcceptedAction] = useState<string | null>(null)
   if (!storage.manager) return null
   const value = storage.data

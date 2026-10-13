@@ -95,7 +95,9 @@ const loadSteeringAnnotations = async (
   const senders = new Map(messages.map((message) => [message.id, message]))
   const steerers = new Map<string, string>()
   for (const input of inputs) if (input.chunkId !== null) steerers.set(input.chunkId.toString(), input.userId)
-  for (const input of inputs) if (input.chunkId !== null) annotations.sourceDates.set(input.chunkId.toString(), input.createdAt.toISOString())
+  for (const input of inputs) if (input.chunkId !== null) {
+    annotations.sourceDates.set(input.chunkId.toString(), input.createdAt.toISOString())
+  }
   for (const row of messageRows) {
     const chunkId = row.id.toString()
     const sender = row.messageId ? senders.get(row.messageId) : null

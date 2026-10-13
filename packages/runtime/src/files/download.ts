@@ -106,7 +106,8 @@ export const resolveAttachmentDownload = async (
   options: { minBytes: number; expiresInSeconds?: number },
 ): Promise<AttachmentDownload | null> => {
   const sign = storage.signedDownloadUrl?.bind(storage)
-  const expiresInSeconds = Math.min(SIGNED_DOWNLOAD_EXPIRY_SECONDS, Math.floor(options.expiresInSeconds ?? SIGNED_DOWNLOAD_EXPIRY_SECONDS))
+  const expiresInSeconds = Math.min(SIGNED_DOWNLOAD_EXPIRY_SECONDS,
+    Math.floor(options.expiresInSeconds ?? SIGNED_DOWNLOAD_EXPIRY_SECONDS))
   if (sign && expiresInSeconds > 0 && attachment.sizeBytes >= BigInt(options.minBytes)) {
     try {
       const url = await sign(attachment.storageKey, {

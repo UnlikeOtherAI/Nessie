@@ -48,7 +48,8 @@ export const registerBillingStorageRoutes = (app: FastifyInstance, deps: RouteDe
     if (!body) return reply
     try {
       reply.header('Cache-Control', 'private, no-store')
-      return createApiResponse(await recoverUoaBillingStorage(deps.prisma, actor, body.expansionId, billingPresentation(locale)))
+      return createApiResponse(await recoverUoaBillingStorage(deps.prisma, actor,
+        body.expansionId, billingPresentation(locale)))
     } catch (error) {
       const response = sendBillingError(reply, error)
       if (response) return response
