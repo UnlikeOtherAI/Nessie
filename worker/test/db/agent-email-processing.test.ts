@@ -145,7 +145,7 @@ runDatabaseTest('Spam cleanup preserves young mail and shared staging; a committ
     incoming.verdicts.spam = 'FAIL'
     await processInboundReceipt(deps, incoming)
     const expired = await prisma.emailMessage.findFirstOrThrow({ where: { mailboxId: seed.mailbox.id } })
-    await prisma.emailMessage.update({ where: { id: expired.id }, 
+    await prisma.emailMessage.update({ where: { id: expired.id },
       data: { spamExpiresAt: new Date(Date.now() - 1_000) } })
     const other = receipt(seed)
     other.s3ObjectKey = incoming.s3ObjectKey
@@ -161,7 +161,7 @@ runDatabaseTest('Spam cleanup preserves young mail and shared staging; a committ
     await processInboundReceipt(deps, restoredReceipt)
     const restored = await prisma.emailMessage.findFirstOrThrow({
       where: { receiptId: `${restoredReceipt.sesMessageId}:${seed.mailbox.id}` } })
-    await prisma.emailMessage.update({ where: { id: restored.id }, 
+    await prisma.emailMessage.update({ where: { id: restored.id },
       data: { spamExpiresAt: new Date(Date.now() - 1_000) } })
     await moveMailboxMessage(prisma, { mailboxId: seed.mailbox.id, messageId: restored.id, folder: 'inbox' })
     await sweepSpamRetention(deps)
