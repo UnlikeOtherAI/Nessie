@@ -18,4 +18,5 @@ test('unknown failures and private not-found responses keep the generic form fal
   assert.equal(agentBindingRefusalKey(new Error('Private agents cannot be added to channels.')), undefined)
   assert.equal(agentBindingRefusalKey(new ApiClientError('Missing', 'AGENT_NOT_FOUND', 404)), undefined)
   assert.equal(agentBindingRefusalKey(new ApiClientError('Denied', 'POLICY_DENIED', 403)), undefined)
+  assert.equal(agentBindingRefusalKey(new ApiClientError('Unknown', 'toString', 403)), undefined)
 })
