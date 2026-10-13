@@ -110,6 +110,19 @@ test('an agent with card_post receives the compact secret-form instruction', () 
   assert.match(system, /vault_secret/)
 })
 
+test('card-only replies are supported for shared and personal agents without requiring card_post', () => {
+  for (const agentKind of ['shared', 'personal_assistant'] as const) {
+    const context = makeContext('Assistant')
+    context.agent.agentKind = agentKind
+    for (const hasCardTool of [true, false]) {
+      const system = systemContent(buildModelPrompt([], context, 'ukaž mail', null, { hasCardTool }))
+      assert.match(system, /a self-contained card can deliver that result without another written reply/)
+      assert.match(system, /A posted card is already a reply/)
+      assert.match(system, /Add chat text only when it supplies missing context or a necessary next action/)
+    }
+  }
+})
+
 // Where the setup prompt sent people before the admin moved: a personal
 // account's page, the organisation's page and the tool list.
 const RETIRED_SETUP_ADDRESSES = [
