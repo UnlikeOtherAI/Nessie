@@ -533,5 +533,8 @@ export { encodeClientsReplyToken, decodeClientsReplyToken, clientsReplySendKey }
 export type { ClientsReplyToken } from './comms-agent-reply-token.js'
 
 export { resolveExecutorPersonalPrincipal } from './executor-personal-principal.js'
-export { resolvePersonalInferenceHostPrincipal, personalInferenceHostSourceIsCurrent } from './personal-inference-host-authority.js'
+export {
+  resolvePersonalInferenceHostPrincipal, personalInferenceHostSourceIsCurrent,
+} from './personal-inference-host-authority.js'
 export { personalInferenceCloudPolicyAllows } from './personal-inference-cloud-policy.js'
+export { settlePersonalInferenceAttemptUsage } from './personal-inference-usage.js'

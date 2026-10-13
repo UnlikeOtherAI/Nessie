@@ -154,3 +154,33 @@ locally paired API origin before command dispatch. Another pairing cannot
 nominate the protected origin merely by signing matching owner/subject fields.
 Missing legacy metadata still follows the guard's inactive/protected decision;
 malformed or foreign authority is rejected whenever it is supplied.
+
+### Original personal inference reservations
+
+The trusted dispatcher projects only the current physical run ID onto an inherited
+private authority. Source, owner, root, binding and natural capacities stay pinned.
+It commits the deterministic root reservation and immutable delegation snapshot
+with the sealed attempt before queue delivery. Main ChatGPT calls omit the unsupported
+output limit; an explicitly smaller required ceiling refuses before dispatch.
+Interrupted published calls retain unknown usage without approximate settlement.
+A purpose-bound authenticated accepted receipt may settle its original reservation
+after cancellation or connection renewal, without reviving a run, admitting new
+work or replaying a provider request. This sink does not grant claim/frame authority.
+Caller wiring and signed integration remain required before activation.
+
+Cloud termination receipts record two distinct monotonic timestamps on the
+original attempt: transport release and positively confirmed provider termination.
+A false receipt releases cloud transport capacity while provider usage stays
+unknown. A later true receipt adds provider proof only to that original attempt;
+it cannot release a newer call using the same task admission. Neither timestamp
+invents token usage or settles a root reservation. Physical false receipts still
+retain uncertain slots. Poll and admission projections carry exact cloud source
+generation/consent; a weights-only poll cannot claim cloud work.
+
+Verified nonacceptance is separate from local `acceptedAt`: that local timestamp
+precedes provider submission. The trusted backend emits closed evidence only for
+a typed pre-POST refusal or a structured HTTP 400/401/403/429 rejection. The signed
+error receipt has no generated output or usage. Its original reservation becomes
+unused; this releases liability rather than estimating tokens. Invalid envelopes,
+5xx/timeouts, incomplete streams and cancellation remain unknown. A provider
+termination timestamp alone never releases unknown token liability.

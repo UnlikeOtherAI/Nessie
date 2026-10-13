@@ -224,6 +224,18 @@ const settleRootReservation = (prisma: PrismaClient, input: RootSettlement,
   knownToolEffect = false): Promise<void> => prisma.$transaction((tx) =>
   settleRootReservationInTransaction(tx, input, knownToolEffect))
 
+/** Acquire the ordinary root/goal locks before locking a receipt attempt row. */
+export const lockRootInferenceReservationInTransaction = async (
+  tx: Prisma.TransactionClient, rootRunId: string,
+): Promise<void> => { await lockedRoot(tx, rootRunId) }
+
+export const readRootInferenceReservationState = async (
+  tx: Prisma.TransactionClient, rootRunId: string, invocationId: string,
+): Promise<'reserved' | 'confirmed' | 'unknown' | 'unused' | null> => {
+  const { budget } = await lockedRoot(tx, rootRunId)
+  return budget.reservations.find((reservation) => reservation.invocationId === invocationId)?.state ?? null
+}
+
 /** Receipt-only reconciliation settles its original reservation without readmission. */
 export const settleRootInferenceInTransaction = (tx: Prisma.TransactionClient, input: RootSettlement): Promise<void> =>
   settleRootReservationInTransaction(tx, input)

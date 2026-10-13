@@ -29,3 +29,13 @@ export const chatgptProviderFailure = (body: unknown, status?: number): ChatgptE
     && typeof code === 'string' && code.length > 0 && code.length <= 200
   return new ChatgptError(failure, rejection ? 'rejected' : 'unknown', status)
 }
+
+/** Evidence comes only from the typed trusted HTTP/pre-POST boundary, never diagnostic strings. */
+export const chatgptNonacceptanceEvidence = (error: unknown) => {
+  if (!(error instanceof ChatgptError)) return undefined
+  if (error.outcome === 'not_sent') return { kind: 'not_sent' as const }
+  if (error.outcome !== 'rejected') return undefined
+  const httpStatus = error.status
+  if (httpStatus !== 400 && httpStatus !== 401 && httpStatus !== 403 && httpStatus !== 429) return undefined
+  return { kind: 'rejected' as const, httpStatus, structuredError: true as const }
+}

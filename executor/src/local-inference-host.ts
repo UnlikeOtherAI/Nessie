@@ -276,7 +276,8 @@ export class LocalInferenceHostLoop {
       if (receiptRecorded) return { attemptId: attempt.attemptId, kind: 'completed' }
       if (model === undefined) return { attemptId: attempt.attemptId, kind: 'fenced' }
       this.submitErrorFrame(attempt, dispatchFence, failure.code)
-      const receipt = { attemptId: attempt.attemptId, dispatchFence, result: errorResult(attempt, model, this.now()) }
+      const receipt = { attemptId: attempt.attemptId, dispatchFence,
+        result: errorResult(attempt, model, this.now(), error) }
       try {
         await this.dependencies.journal.record(receipt)
         await this.submitReceipt(receipt)
