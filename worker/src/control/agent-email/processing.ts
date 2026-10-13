@@ -184,6 +184,7 @@ export const processEmailClaim = async (deps: EmailProcessingDeps, claim: Claim)
             agent: { deletedAt: null, systemPrompt: mailbox.agent.systemPrompt } } })
           if (!current) throw new Error('Mail instruction or capability changed during admission')
           const executionAvailable = mailbox.agent.executionMode === 'inference'
+            || mailbox.agent.executionMode === 'external_mcp'
           const wake = answer.choice === 'reply' && executionAvailable
           await tx.emailMessageProcessing.update({ where: { messageId: source.id }, data: {
             admissionState: wake ? 'admitted' : executionAvailable ? 'declined' : 'unavailable',

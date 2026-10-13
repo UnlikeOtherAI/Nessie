@@ -2,11 +2,11 @@ import { randomUUID } from 'node:crypto'
 import type { PrismaClient } from '@prisma/client'
 import type { AgentMailConfig, AgentMailTransport, SesInboundReceipt } from '@nessie/agent-mail'
 import type { FileService, PgRealtimeTransport } from '@nessie/runtime'
-import { EMBEDDING_DIMENSIONS } from '@nessie/schemas'
+import { EMBEDDING_DIMENSIONS, externalAgentHomeKey } from '@nessie/schemas'
 import type { EmailProcessingDeps } from '../../src/control/agent-email/processing.js'
 import { deleteThreadQueueJobs } from './support.js'
 
-export const seedProcessingMailbox = async (prisma: PrismaClient) => {
+export const seedProcessingMailbox = async (prisma: PrismaClient, external = false) => {
   const org = await prisma.organization.create({ data: { name: `processing-${randomUUID()}` } })
   const user = await prisma.user.create({ data: { email: `${randomUUID()}@test.local`, displayName: 'Local manager' } })
   await prisma.organizationMember.create({ data: { organizationId: org.id, userId: user.id, role: 'owner' } })
@@ -14,20 +14,34 @@ export const seedProcessingMailbox = async (prisma: PrismaClient) => {
   const team = await prisma.team.create({ data: { name: 'Mail team', projectId: project.id } })
   await prisma.project.update({ where: { id: project.id }, data: { teamId: team.id } })
   await prisma.teamMember.create({ data: { teamId: team.id, userId: user.id, role: 'owner' } })
+  const productSlug = `mail-bridge-${randomUUID()}`
   const channel = await prisma.channel.create({ data: {
     organizationId: org.id, projectId: project.id, teamId: team.id, label: 'Mailbox',
-    slug: `mail-${randomUUID()}`, systemChannelType: 'agent_email',
+    slug: `mail-${randomUUID()}`, systemChannelType: external ? 'external_agent' : 'agent_email',
+    ...(external ? { type: 'dm', visibility: 'private', dmKey: externalAgentHomeKey({
+      organizationId: org.id, externalTeamId: team.id, productSlug, userId: user.id,
+    }) } : {}),
   } })
   await prisma.channelMember.create({ data: { channelId: channel.id, userId: user.id } })
   const agent = await prisma.agent.create({ data: { organizationId: org.id, teamId: team.id,
-    projectId: project.id, name: 'Processing test', role: 'assistant', systemPrompt: 'Reply only if specifically asked.' } })
+    projectId: project.id, name: 'Processing test', role: 'assistant',
+    ...(external ? { executionMode: 'external_mcp', ownerUserId: user.id } : {}),
+    systemPrompt: 'Reply only if specifically asked.' } })
   await prisma.agentBinding.create({ data: { channelId: channel.id, agentId: agent.id } })
   const mailbox = await prisma.agentMailbox.create({ data: {
     agentId: agent.id, organizationId: org.id, teamId: team.id, channelId: channel.id,
     address: `processing-${randomUUID()}@team.example.nessie.works`, createdByUserId: user.id,
+    principalUserId: external ? user.id : null,
     inferenceOrigin: { consentId: randomUUID(), userId: user.id }, enabled: true, canSend: true,
   } })
-  return { org, user, project, team, channel, agent, mailbox }
+  const externalInstance = external ? await prisma.mcpServerInstance.create({ data: {
+    organizationId: org.id, scopeType: 'user', scopeId: user.id, installedBy: user.id, lifecycleState: 'active',
+    catalogEntry: { create: { organizationId: org.id, name: productSlug, label: 'Mail bridge test',
+      description: 'Isolated external email fixture', protocol: 'http', authMethod: 'none',
+      defaultTransportConfig: { transport: 'http', url: 'https://mail-bridge.example.test/mcp' },
+      status: 'published', visibility: 'public', createdBy: user.id } },
+  } }) : null
+  return { org, user, project, team, channel, agent, mailbox, externalInstance }
 }
 export type ProcessingSeed = Awaited<ReturnType<typeof seedProcessingMailbox>>
 
