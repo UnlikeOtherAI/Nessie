@@ -1,3 +1,4 @@
+import { registerTriggerPersonalAuthorizationRoutes } from './trigger-personal-authorization.js'
 import { registerTriggerIndexRoutes } from './trigger-index.js'
 import type { FastifyInstance, FastifyReply } from 'fastify'
 import { selectedTeamIdOf } from '@nessie/db'
@@ -563,5 +564,6 @@ export const registerTriggerRoutes = (app: FastifyInstance, deps: RouteDeps): vo
   // its own module to keep this file under the 500-line cap. Registered last to
   // preserve the original route ordering.
   registerTriggerLifecycleRoutes(app, deps)
+  registerTriggerPersonalAuthorizationRoutes(app, deps)
   registerTriggerIntakeRoutes(app, deps)
 }

@@ -377,3 +377,5 @@ ordinary serve/coding-bridge trees; a central rebuilt journey remains required.
 Original ACK-recovery coverage submits a real signed completed receipt into PostgreSQL, revokes the host/delegation/parent and sweeps encrypted bytes, then checks repeated read-only status proof, forged host/epoch/source/fence refusals, unchanged original accounting and no new accepted attempt. Host-loop result/termination tests require original custody before cleanup, retaining intent on failed custody ACK. These tests do not modify the installed stuck originals or claim provider replay/recovery success before central execution.
 
 The status proof rejection fixture also covers a different original attempt ID and a forged signature; no existence, outcome bytes or new authority are returned.
+
+The188000 automation producer fixture uses actual private source rows and checks no local opt-in means refusal, concurrent same-revision owner actions publish exactly one grant, other-owner refusal, withdrawn local opt-in refusal, explicit revocation and database rollback rejection. Dispatch/intake remain default-deny for background work pending their grant consumers.
