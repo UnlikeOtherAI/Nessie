@@ -72,6 +72,12 @@
       "cache": false,
       "env": ["DATABASE_URL", "TZ", "NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION", "NESSIE_ENCRYPTION_KEY_RING"]
     },
+    "test:app-curation": {
+      "dependsOn": ["^build"],
+      "cache": false,
+      "outputs": [],
+      "env": ["DATABASE_URL", "TZ", "NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION", "NESSIE_ENCRYPTION_KEY_RING"]
+    },
     "test:system-tool-feedback-pipeline": { "dependsOn": ["^build"], "env": ["DATABASE_URL", "TZ"], "cache": false },
     "test:system-tool-feedback": {
       "dependsOn": ["^build"],

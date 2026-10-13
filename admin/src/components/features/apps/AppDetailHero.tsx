@@ -85,6 +85,7 @@ export const AppDetailHero = ({ app, onConnect }: AppDetailHeroProps) => {
               {app.displayName}
             </h2>
             <AppTrustBadge trustLevel={app.trustLevel}
+              classification={app.appSource === 'nessie_catalog' ? undefined : app.classification}
               nessieApproved={app.nessieApproved} madeByNessie={app.madeByNessie} />
             {/* The hero is the surface with room for words: the card carries
                 the same state as a dot and hands this label to its tooltip. */}

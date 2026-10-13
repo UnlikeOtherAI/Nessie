@@ -13,6 +13,7 @@ import type {
   AppSummaryRecord,
   AppAuthMethod,
   AppTrustLevel,
+  CatalogClassification,
   LockedAppRecord,
   McpCatalogStatus,
   McpCatalogVisibility,
@@ -150,6 +151,7 @@ export type StoreCatalogRow = {
 }
 
 export type AppPresentationContext = {
+  classification?: CatalogClassification
   connectionStatuses: readonly AppConnectionStatus[]
   /**
    * Every lock in force for the caller's organisation (`loadCatalogLocks`):
@@ -191,6 +193,7 @@ export const presentAppSummary = (
     tags: row.tags,
     aliases: row.aliases,
     trustLevel: row.trustLevel,
+    classification: context.classification ?? 'public_unverified',
     nessieApproved: Boolean(approval),
     madeByNessie: effectiveNessieAuthorship(row),
     nessieApproval: approval,
@@ -279,6 +282,7 @@ export const presentLockedApp = (
 })
 
 export type AppDetailContext = AppPresentationContext & {
+  canCurate?: boolean
   canEditTransport: boolean
   agentsWithAccess: AppAgentAccessRecord[]
   capabilities: AppCapabilities
@@ -316,6 +320,7 @@ export const presentAppDetail = (
   availableForNewConnections: row.status !== 'deprecated' && row.trustLevel !== 'blocked'
     && (!row.ownedCatalogId || row.ownedCatalogLifecycle === 'active'),
   canEditTransport: context.canEditTransport,
+  canCurate: context.canCurate ?? false,
   longDescription: row.longDescription,
   websiteUrl: sanitizeHttpUrl(row.websiteUrl),
   documentationUrl: sanitizeHttpUrl(row.documentationUrl),

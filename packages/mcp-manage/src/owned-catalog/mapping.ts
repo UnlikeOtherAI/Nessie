@@ -72,11 +72,11 @@ export const mergeOwnedCatalogFields = (
   let materialMatches = true
   for (const key of Object.keys(next) as (keyof CatalogMappedFields)[]) {
     const value = current[key]
-    const explicitlyLocal = ownership[snakeKey(key)] === 'local'
+    const explicitlyLocal = ownership[snakeKey(key)] === 'local' || current.curatedFields.includes(key)
     // Adoption preserves existing values. Once projected, only unchanged feed-owned values move.
     const feedOwned = current.ownedCatalogId !== null && key in previous && same(value, previous[key])
     const canUpdate = !explicitlyLocal && feedOwned && !(installed && MATERIAL_FIELDS.has(key))
-    if (canUpdate) Object.assign(update, { [key]: next[key] })
+    if (canUpdate && !same(value, next[key])) Object.assign(update, { [key]: next[key] })
     if (MATERIAL_FIELDS.has(key) && !same(canUpdate ? next[key] : value, next[key])) materialMatches = false
   }
   return { update, materialMatches }
