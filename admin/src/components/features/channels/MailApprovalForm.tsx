@@ -11,9 +11,10 @@ import { useOverlayOwner } from '../../overlays/overlay-owner'
 import { FormError } from '../../shared/FormActions'
 
 /** Frozen Clients proposals use the canonical mail card renderer and original approval proof. */
-export const MailApprovalForm = ({ draft, loading, failed, pending, error, onSend, onCancel }: {
+export const MailApprovalForm = ({ draft, loading, failed, pending, error, onSend, onCancel, showHeading = true }: {
   draft?: EmailDraftPreview; loading: boolean; failed: boolean; pending: boolean; error: string | null
   onSend: () => void; onCancel: () => void
+  showHeading?: boolean
 }) => {
   const { token } = useAuthSession()
   const owner = useOverlayOwner()
@@ -34,7 +35,7 @@ export const MailApprovalForm = ({ draft, loading, failed, pending, error, onSen
     { type: 'input', input: 'textarea', key: 'body', label: mail('compose.message') },
   ]
   return <ChatCardShell testId="clients-mail-approval-form" className="agent-card">
-    <header className="agent-card-header"><h3 className="agent-card-title">{t('child.emailToSend')}</h3></header>
+    {showHeading ? <header className="agent-card-header"><h3 className="agent-card-title">{t('child.emailToSend')}</h3></header> : null}
     <div className="agent-card-body">
       {reviewedDraft ? <AgentCardBlocks agentName="" blocks={visibleAgentCardMailFields(blocks, 'mail', values)} disabled settled={false}
         values={values} ownAnswers={{}} secrets={{}} providedSecretKeys={[]} quickChoiceKey={null}

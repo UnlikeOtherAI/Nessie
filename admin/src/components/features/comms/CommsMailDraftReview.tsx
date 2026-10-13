@@ -23,7 +23,7 @@ export const CommsMailDraftReview = ({ conversationId, onClose }: {
     } })
   }
   return <Dialog open onClose={onClose} title={t('child.emailToSend')} size="lg">
-    <MailApprovalForm draft={draft.data} loading={draft.isLoading} failed={draft.isError}
+    <MailApprovalForm draft={draft.data} loading={draft.isLoading} failed={draft.isError} showHeading={false}
       pending={resolve.isPending} error={resolve.isError ? formErrorMessage(resolve.error, t('child.approvalGate.resolveError')) : null}
       onSend={() => decide('approved')} onCancel={() => decide('rejected')} />
   </Dialog>
