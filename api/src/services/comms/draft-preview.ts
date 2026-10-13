@@ -2,7 +2,7 @@ import type { PrismaClient } from '@prisma/client'
 import { hashJsonValue, isJsonRecord, type FileService } from '@nessie/runtime'
 import { EmailAttachmentIdsSchema, EmailDraftPreviewSchema, type AuthorizedActionContext } from '@nessie/schemas'
 import { commsMailboxAgentAuthority, decodeClientsReplyToken, findAgentChannelRole,
-  isCommsResponderMode, readCommsEmailCoverage } from '@nessie/team-admin'
+  readCommsEmailCoverage } from '@nessie/team-admin'
 import { z } from 'zod'
 import { approvalVisibilityWhere } from '../approvals.js'
 import { loadMailSendFiles } from '../mail-send-files.js'
@@ -47,7 +47,7 @@ export const readClientsDraftPreview = async (
   if (!stream || !connection || connection.status !== 'active'
     || connection.teamId !== stream.endpoint.teamId) return null
   const role = await findAgentChannelRole(prisma, { endpointId: stream.endpointId, agentId: approval.agentId })
-  if (!isCommsResponderMode(role?.mode)) return null
+  if (!role) return null
   const authority = await commsMailboxAgentAuthority(prisma, {
     endpointId: stream.endpointId, agentId: approval.agentId, sending: true,
   })

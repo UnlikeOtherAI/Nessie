@@ -79,6 +79,14 @@ databaseTest('Clients preview pins the human, selected team, exact frozen call a
         to: ['customer@example.test'], cc: [], bcc: [], subject: 'Printer support',
         text: 'The complete reviewed answer.', externalDisclosureSources: ['Support note'], status: 'pending',
         expiresAt: approval.expiresAt.toISOString() })
+      for (const mode of ['on_request', 'auto', 'draft'] as const) {
+        await prisma.commsEndpointAgentAccess.update({ where: {
+          endpointId_agentId: { endpointId, agentId: agent.id },
+        }, data: { mode } })
+        const reviewed = await preview()
+        assert.equal(reviewed.statusCode, 200, `The pinned human can review a valid ${mode} proposal`)
+        assert.deepEqual(reviewed.json(), response.json(), 'The access mode does not change the frozen email')
+      }
       const file = await prisma.attachment.create({ data: { organizationId, commsMessageId: message.id,
         filename: 'support-note.txt', mime: 'text/plain', kind: 'file', sizeBytes: BigInt(bytes.length),
         storageKey: `clients-approval-${randomUUID()}` } })

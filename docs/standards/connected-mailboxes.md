@@ -328,6 +328,8 @@ the named monitor's unresolved authorization failure.
   the exact continued `clients_reply` call permits that reviewed send; a
   supplied approval flag, changed words, another tool call or another run does
   not. This never authorizes an agent to approve its own proposal.
+  A named `on_request` agent retains the same pinned full preview and reviewed
+  Send for a manually requested proposal; this does not make arrivals wake it.
 - **Exact mail approval is private and short-lived.** A pending
   `gmail_draft_send` or `mailbox_send` approval may fetch one frozen full
   envelope/body preview only for its pinned approver; public approval reads
