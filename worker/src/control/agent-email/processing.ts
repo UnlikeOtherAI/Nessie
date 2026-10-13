@@ -97,6 +97,7 @@ export const processEmailClaim = async (deps: EmailProcessingDeps, claim: Claim)
           where: { messageId: source.id }, data: { indexState: chunks.length ? 'indexed' : 'skipped' },
         }))
       } else {
+        if (!await withLiveEmailClaim(deps.prisma, claim, async () => true)) return
         const vectors = await deps.modelClient.embedMany(batch.map((chunk) => chunk.content), { usage })
         if (vectors.length !== batch.length || vectors.some((vector) =>
           vector.length !== EMBEDDING_DIMENSIONS || !vector.every(Number.isFinite))) {

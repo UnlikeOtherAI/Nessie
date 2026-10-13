@@ -30,6 +30,7 @@ export const buildInboundEmailActorContext = (input: {
   taskId?: string
   teamId?: string | null
   principalUserId?: string | null
+  authorizerUserId?: string | null
   origin?: MessageEmbedOrigin | null
 }): AuthorizedActionContext => ({
   actionContext: {
@@ -37,7 +38,8 @@ export const buildInboundEmailActorContext = (input: {
     channelId: parseChannelId(input.channelId),
     correlationId: undefined,
     ...(input.origin ? { effectiveUserId: parseUserId(input.origin.userId), uoaIdentity: input.origin.uoaIdentity }
-      : input.principalUserId ? { effectiveUserId: parseUserId(input.principalUserId) } : {}),
+      : input.authorizerUserId || input.principalUserId
+        ? { effectiveUserId: parseUserId(input.authorizerUserId ?? input.principalUserId ?? '') } : {}),
     purpose: 'agent-email.inbound',
     requestId: randomUUID(),
     ...(input.taskId ? { taskId: parseTaskId(input.taskId) } : {}),
