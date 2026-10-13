@@ -19,8 +19,7 @@ discovery broadcasts and stale channel subscriptions cannot carry this feed.
 
 Clients' Inbox Accounts and Lifecycle groups are independent small folds using
 the shared SidebarMenu disclosure. Each choice is remembered for the admitted
-server, account, organisation and selected team. Contact Lifecycle keeps its
-existing fold.
+server, account, organisation and selected team. Records keeps its independent, initially collapsed stage disclosure.
 
 Account badges count conversations with unread inbound messages needing
 attention in `needs_reply` or `needs_routing`, using the viewer's existing read
@@ -38,8 +37,9 @@ deterministic read. A `thread`
 query selects work belonging to that same account room; a foreign thread is
 refused. It reuses the shared conversation workspace as a read-only activity
 surface, without joining, favoriting or placing the room in Channels. Read-only
-thread/feed/stream routes verify live Clients membership; ordinary conversation
-mutation routes do not admit this audience. Reply review remains in the owning
+thread/feed/stream routes verify live Clients membership. Explicit agent steering
+retains the endpoint responder/manager post grant; read access and stale room
+membership cannot authorize a post. Reply review remains in the owning
 Inbox conversation dialog.
 The account activity doorway remains visible to entitled readers who cannot
 manage agents, and on disconnected accounts with retained work. Agent roster
@@ -77,3 +77,8 @@ Ordinary admin navigation applies the shared `isProjectOwnedChannelRecord` type 
 App access from an agent bound only to a Clients room can reach the owning team installation; it implies no project installation.
 
 Message indexing and delegated disclosure carry the room’s absent project as absent ownership, retaining all consumed project restrictions. Project-only document reviews and operator calls require a real project before writing work.
+
+Clients read and local deactivation checks share the canonical runtime membership helper,
+re-exported by team administration. Request admission roles and identity-backed
+delivery checks honor the same UOA team binding; local installs require active
+organisation membership. Internal activity events use only the room lane.

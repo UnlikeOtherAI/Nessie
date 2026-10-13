@@ -6,6 +6,7 @@ import { buildAccessibleThreadWhere } from '@nessie/team-admin'
 import { ensureCommsEndpointRoom } from '../../packages/team-admin/src/comms-endpoint-room.js'
 import { loadCommsAccountActivity } from '../src/services/comms/account-activity.js'
 import { countCommsAccountAttention } from '../src/services/comms/account-attention.js'
+import { assertCommsActivityPost } from '../src/services/channel-posting-policy.js'
 import { findThreadForUser } from '../src/services/message-read-state.js'
 import { listChannelsForUser } from '../src/services/channels.js'
 import { readChannelForViewer, searchChannelsForViewer } from '../src/services/channel-directory.js'
@@ -44,14 +45,15 @@ databaseTest('Clients retains its room and work without a project, with an entit
     assert.equal((await loadCommsAccountActivity(f.prisma, actor, f.emailA.id, thread.id))?.threadId, thread.id,
       'an exact conversation doorway retains its original thread')
     assert.equal(await f.prisma.message.count({ where: { id: historical.id, threadId: thread.id } }), 1)
-    assert.ok(await findThreadForUser(f.prisma, thread.id, f.me.id, f.org.id, f.teamA.id, {}))
+    assert.ok(await findThreadForUser(f.prisma, thread.id, f.me.id, f.org.id, f.teamA.id))
     assert.equal(await loadCommsAccountActivity(f.prisma, overviewActor(f.org.id, f.gone.id), f.emailA.id), null,
       'a retained team membership cannot admit a deactivated local organisation member')
-    assert.equal(await findThreadForUser(f.prisma, thread.id, f.gone.id, f.org.id, f.teamA.id, {}), null)
-    assert.equal(await findThreadForUser(f.prisma, thread.id, f.me.id, f.org.id, f.teamA.id), null,
-      'ordinary write paths do not inherit Clients read authority')
+    assert.equal(await findThreadForUser(f.prisma, thread.id, f.gone.id, f.org.id, f.teamA.id), null)
+    await assert.rejects(assertCommsActivityPost(f.prisma, { ...room,
+      organization: { externalOrgId: null }, team: { externalTeamId: null } }, f.me.id, actor),
+    /Only a Clients responder or manager/, 'read authority does not grant permission to steer the agent')
     assert.equal(await loadCommsAccountActivity(f.prisma, overviewActor(f.org.id, f.outsider.id), f.emailA.id), null)
-    assert.equal(await findThreadForUser(f.prisma, thread.id, f.me.id, f.org.id, f.teamB.id, {}), null)
+    assert.equal(await findThreadForUser(f.prisma, thread.id, f.me.id, f.org.id, f.teamB.id), null)
     const other = await f.prisma.$transaction((tx) => ensureCommsEndpointRoom(tx, f.chatA))
     const foreignThread = await f.prisma.thread.findFirstOrThrow({ where: { channelId: other.id } })
     assert.equal(await loadCommsAccountActivity(f.prisma, actor, f.emailA.id, foreignThread.id), null)
@@ -97,11 +99,11 @@ databaseTest('a UOA-bound Clients room requires current roles, never retained lo
     } })
     const actor = overviewActor(f.org.id, f.me.id)
     assert.equal(await loadCommsAccountActivity(f.prisma, actor, f.emailA.id), null)
-    assert.equal(await findThreadForUser(f.prisma, thread.id, f.me.id, f.org.id, f.teamA.id, {}), null)
+    assert.equal(await findThreadForUser(f.prisma, thread.id, f.me.id, f.org.id, f.teamA.id), null)
     const roles = { 'clients-authority-team': 'member' }
     actor.actionContext.uoaTeamRoles = roles
     assert.ok(await loadCommsAccountActivity(f.prisma, actor, f.emailA.id))
-    assert.ok(await findThreadForUser(f.prisma, thread.id, f.me.id, f.org.id, f.teamA.id, { uoaTeamRoles: roles }))
+    assert.ok(await findThreadForUser(f.prisma, thread.id, f.me.id, f.org.id, f.teamA.id, undefined, roles))
     assert.equal(await findThreadForUser(f.prisma, thread.id, f.me.id, f.org.id, f.teamB.id,
       { uoaTeamRoles: roles }), null)
     actor.actionContext.uoaTeamRoles = {}

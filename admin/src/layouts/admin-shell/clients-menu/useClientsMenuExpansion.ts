@@ -6,12 +6,12 @@ import { isCurrentTeamContent, scopedContentStorageKey } from '../../../lib/team
 import { useCookieBackedSidebarSections } from '../useCookieBackedSidebarSections'
 import {
   ACCOUNTS_EXPANSION_ID, INBOX_LIFECYCLE_EXPANSION_ID, BUSINESSES_EXPANSION_ID,
-  CONTACTS_EXPANSION_ID, INBOX_EXPANSION_ID, LIFECYCLE_EXPANSION_ID, MAILBOXES_EXPANSION_ID,
+  CONTACTS_EXPANSION_ID, INBOX_EXPANSION_ID, RECORDS_EXPANSION_ID, MAILBOXES_EXPANSION_ID,
 } from './buildClientsMenuModel'
 
 const IDS: readonly string[] = [
   ACCOUNTS_EXPANSION_ID, INBOX_LIFECYCLE_EXPANSION_ID,
-  INBOX_EXPANSION_ID, CONTACTS_EXPANSION_ID, LIFECYCLE_EXPANSION_ID, BUSINESSES_EXPANSION_ID, MAILBOXES_EXPANSION_ID,
+  INBOX_EXPANSION_ID, CONTACTS_EXPANSION_ID, RECORDS_EXPANSION_ID, BUSINESSES_EXPANSION_ID, MAILBOXES_EXPANSION_ID,
 ] as const
 
 /** Each fold retains the reader's choice across routes, remounts and reloads. */
@@ -20,7 +20,9 @@ export const useClientsMenuExpansion = () => {
   const scopeKey = scopedContentStorageKey('clients-menu', context) ?? 'unadmitted'
   const cookieName = useCallback((id: string) =>
     `clientsMenuCollapsed-${encodeURIComponent(scopeKey).replaceAll('.', '%2E')}-${id}`, [scopeKey])
-  const { collapsedSections, toggleSection } = useCookieBackedSidebarSections(IDS, cookieName, undefined, scopeKey)
+  const { collapsedSections, toggleSection } = useCookieBackedSidebarSections(
+    IDS, cookieName, (id) => id === RECORDS_EXPANSION_ID, scopeKey,
+  )
   const controller = useMemo<SidebarMenuExpansionController>(() => ({
     isExpanded: (id, fallback) => IDS.includes(id)
       ? !collapsedSections[id] : fallback,

@@ -475,6 +475,10 @@
       "outputs": [],
       "env": ["DATABASE_URL"]
     },
+    "test:clients-lifecycle": {
+      "dependsOn": ["^build"], "outputs": [], "cache": false,
+      "env": ["DATABASE_URL", "NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION", "NESSIE_ENCRYPTION_KEY_RING"]
+    },
     "test:executor-sessions": {
       "dependsOn": ["^build", "@nessie/local-inference-host#build"],
       "cache": false,

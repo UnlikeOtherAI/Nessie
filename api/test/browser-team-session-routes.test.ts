@@ -162,6 +162,7 @@ const appFor = async (prisma: PrismaClient, s: Awaited<ReturnType<typeof seed>>)
       encryptionKeyRing: undefined,
       // The selected team rides a header so one test can be two sessions.
       requireActorContext: (request: { headers: Record<string, unknown> }) => ({
+        actionContext: { requestId: randomUUID() },
         actor: { actorId: String(request.headers['x-user'] ?? s.userId), actorType: 'user' },
         tenant: { organizationId: s.organizationId, teamId: String(request.headers['x-team']) },
       }),

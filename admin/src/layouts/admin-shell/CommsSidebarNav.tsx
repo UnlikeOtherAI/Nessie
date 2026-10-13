@@ -64,7 +64,7 @@ export const CommsSidebarNav = () => {
           contactCounts: contactCounts.data,
           counts: counts.data,
           inboxStages: inboxStageList
-            ? { stages: inboxStageList.map(({ key, label }) => ({ count: openInStage.get(key), key, label })) }
+            ? { stages: inboxStageList.map((stage) => ({ ...stage, count: openInStage.get(stage.key) })) }
             : null,
           lifecycle: lifecycle.data?.state === 'ready'
             ? { stages: lifecycle.data.stages, teamId: lifecycle.data.teamId } : null,
