@@ -53,8 +53,8 @@ const sameObservation = (left: Observation, right: Observation): boolean =>
  * no competitor can observe an ownerless canonical admission lock.
  */
 const acquireStateLock = async (
-  directory: string, lockName: 'admission.lock' | 'mutation.lock', options: PersonalAdmissionLockOptions = {},
-  legacyPhysical = false,
+  directory: string, lockName: 'admission.lock' | 'mutation.lock' | 'native-writer-admission.lock',
+  options: PersonalAdmissionLockOptions = {}, legacyPhysical = false,
 ): Promise<{ release: () => Promise<void> }> => {
   await assertOwnerOnlyStatePath(directory, 'directory', options.security)
   const canonicalDirectory = await realpath(directory)
@@ -173,7 +173,7 @@ const acquireStateLock = async (
 }
 
 export const acquireOwnerStateLock = (
-  directory: string, lockName: 'admission.lock' | 'mutation.lock', options: PersonalAdmissionLockOptions = {},
+  directory: string, lockName: 'admission.lock' | 'mutation.lock' | 'native-writer-admission.lock', options: PersonalAdmissionLockOptions = {},
 ): Promise<{ release: () => Promise<void> }> => acquireStateLock(directory, lockName, options)
 
 /** Only physical legacy mutation metadata may recover after positively proven absence. */

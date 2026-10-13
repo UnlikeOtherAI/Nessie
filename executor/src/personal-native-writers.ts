@@ -21,11 +21,18 @@ export class PersonalNativeWriters {
 
   private async reconcile(): Promise<void> {
     const entries = await readdir(this.directory)
-    if (entries.length > 256) return fail()
-    for (const name of entries) {
-      // Unpublished metadata drafts contain no credentials. They cannot have
-      // released a helper's stdin gate and are never treated as a writer claim.
-      if (!name.endsWith('.json')) continue
+    // Fully published claims and unpublished metadata drafts have distinct
+    // names. A crash before rename never sent the helper's stdin gate.
+    for (const name of entries.filter((entry) => entry.endsWith('.new'))) {
+      if (!/^[a-f0-9-]{36}\.json\.[1-9][0-9]*\.[a-f0-9-]{36}\.new$/u.test(name)) return fail()
+      const path = join(this.directory, name)
+      await assertOwnerOnlyStatePath(path, 'file', this.security)
+      const entry = await lstat(path)
+      if (entry.nlink !== 1 || entry.size > 4096) return fail()
+      await unlink(path)
+    }
+    let live = 0
+    for (const name of entries.filter((entry) => !entry.endsWith('.new'))) {
       if (!/^[a-f0-9-]{36}\.json$/u.test(name)) return fail()
       const path = join(this.directory, name)
       await assertOwnerOnlyStatePath(path, 'file', this.security)
@@ -37,11 +44,17 @@ export class PersonalNativeWriters {
         || typeof claim.startedAt !== 'string' || !/^[0-9]+$/u.test(claim.startedAt)
         || claim.token !== name.slice(0, -5)) return fail()
       const current = await this.processes.identify(claim.pid)
-      if (current?.startedAt === claim.startedAt || !current && this.processes.isAlive(claim.pid)) return fail()
+      if (current?.startedAt === claim.startedAt || !current && this.processes.isAlive(claim.pid)) {
+        live += 1
+        continue
+      }
       const after = await lstat(path)
       if (before.dev !== after.dev || before.ino !== after.ino || before.size !== after.size) return fail()
       await unlink(path)
     }
+    // Historical files cannot disable recovery. Any unresolved live writer
+    // remains an admission fence after abandoned metadata has been removed.
+    if (live > 0) return fail()
   }
 
   async execute<T>(
