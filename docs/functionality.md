@@ -14,6 +14,12 @@ The checkbox-based tool policy model is documented as a separate target-state de
 
 ## 1) Interface contracts
 
+Current addition (2026-10-13): Apps and MCP Library share the authorized
+projection of the public `UnlikeOtherAI/nessie-mcp-catalog` repository. Cards and
+detail pages expose independent Nessie approval/authorship, with dated review
+evidence and expiry. The shared API/worker/CLI refresh is atomic and preserves
+existing accounts and local decisions; see [public catalog](standards/mcp-public-catalog.md).
+
 Current addition (2026-09-30): **Your settings › HubSpot sync** and Clients'
 CRM doorway expose reviewed HubSpot ↔ DeepCRM transfers with per-object
 directions, schema-backed mappings, company-aware match review and historical

@@ -1,4 +1,15 @@
 {
+  "catalog": {
+    "approved": "Approvato da Nessie",
+    "approvedHelp": "Nessie ha testato la configurazione di connessione mostrata nel periodo di validità della verifica.",
+    "madeByNessie": "Creato da Nessie",
+    "madeByNessieHelp": "L’autore è Nessie. Questo da solo non conferma compatibilità o sicurezza.",
+    "notApproved": "Attualmente non approvata da Nessie.",
+    "reviewDates": "Verificata il {{tested}} · approvazione valida fino al {{expires}}",
+    "reviewEvidence": "Leggi la verifica",
+    "unavailableForNewConnections": "Questa app non è disponibile per nuove connessioni. Puoi continuare a gestire gli account esistenti.",
+    "capabilitiesUnavailable": "Le funzionalità di questa app non sono disponibili."
+  },
   "category": {
     "communication": "Comunicazione",
     "development": "Sviluppo",
@@ -253,9 +264,9 @@
   },
   "trust": {
     "nessie": "Nessie",
-    "nessieHelp": "Creato e verificato da Nessie.",
-    "verified": "Verificato",
-    "verifiedHelp": "Verificato da Nessie e confermato con l’editore.",
+    "nessieHelp": "Pubblicato da Nessie. L’approvazione di una verifica attuale è mostrata separatamente.",
+    "verified": "Autore confermato",
+    "verifiedHelp": "Confermato dal suo autore. L’approvazione di una verifica attuale di Nessie è mostrata separatamente.",
     "community": "Community",
     "communityHelp": "Pubblicato da un membro della community e non verificato da Nessie.",
     "unknown": "Sconosciuto",
