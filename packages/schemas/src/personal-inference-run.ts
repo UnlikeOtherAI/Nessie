@@ -21,6 +21,6 @@ export type PersonalInferenceRunSnapshot = z.infer<typeof PersonalInferenceRunSn
 export const PersonalInferenceDelegationSnapshotSchema = z.object({
   delegationId: z.string().uuid(), executorId: z.string().uuid(),
   parentConnectionEpoch: z.string().regex(/^[1-9][0-9]{0,18}$/u),
-  publicKeyFingerprint: z.string().regex(/^[a-f0-9]{64}$/u),
+  publicKeyFingerprint: z.string().regex(/^sha256:[a-f0-9]{64}$/u),
 }).strict()
 export type PersonalInferenceDelegationSnapshot = z.infer<typeof PersonalInferenceDelegationSnapshotSchema>

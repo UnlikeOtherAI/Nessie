@@ -154,6 +154,7 @@ export const loadRunContext = async (
     },
     consumedSources,
     run: {
+      personalInferenceSnapshot: run.personalInferenceSnapshot, triggerMessageId: run.triggerMessageId,
       id: run.id,
       goalBudgetRootRunId: run.goalBudgetRootRunId,
       goalOwnerKind: run.goalOwnerKind,
