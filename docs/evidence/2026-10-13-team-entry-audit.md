@@ -68,23 +68,32 @@ never read, refreshed or displayed after refusal, including after reload.
 
 All local checks ran on Windows Maxis in the assigned auth worktree.
 
-- Focused `test:tenant-handoff` Turbo gate: first completed pass, **54 tests**
-  (28 API, 26 admin), zero skips. Additional explicit-cookie/native cases were
-  added afterward and are included in final rerun results below.
-- API/admin typecheck closure: **40 tasks passed**. The first attempt lacked
-  fresh workspace build exports; the Turbo test prerequisite build restored
-  them without a source fallback or product change.
+- Focused `test:tenant-handoff` Turbo gate: **56 tests passed** (29 API,
+  27 admin), zero skips, including explicit selected-cookie writes and native
+  navigation compatibility.
+- Existing API `test:auth-refresh` Turbo gate: **53 tests passed**, zero skips,
+  including real Postgres rotation/replay, family revocation and issuance
+  races on the run's dedicated migrated database.
+- Full admin unit suite through Turbo: **2,546 tests passed**, zero skips,
+  after incorporating the integration branch's managed-board source assertions.
+- Final API/admin typecheck closure: **40 tasks passed**.
 - New local headless `test:e2e:tenant-handoff`: **six scenarios passed** at
   1280 and 390 pixels, including source-only destination storage, two accounts,
   one redemption under StrictMode and awaited fragment cleanup before fetch.
 - Settled desktop switch, phone return and refused phone sign-in screenshots
   were visually inspected. The curtain is awaited before capture.
-- Scoped ESLint and `git diff --check` passed at the first source checkpoint.
+- Existing local headless `test:e2e:tenant-org-address`: **24 scenarios
+  passed**, including portals, cold links, rejected lookups, one-team recovery
+  and target-address recovery.
+- Final scoped ESLint, test-glob discovery and `git diff --check` passed.
+- Independent integration and API-agent security reviews confirmed the
+  cookie/account/family boundaries, target membership gate and awaited router
+  cleanup. The implementation remained confined to this confirmed residual.
 
-Final rerun counts and the existing auth-refresh/tenant-org-address results
-are recorded before integration delivery. Evidence images live outside the
-checkout under the run's durable visualization directory, in `tenant-handoff/`.
-Proofs and credential contents are absent from screenshots and evidence.
+Evidence images live outside the checkout under the run's durable visualization
+directory, in `tenant-handoff/` and `tenant-org-address/`. Proofs and credential
+contents are absent from screenshots and evidence. Local browser fixtures
+called no live provider and made no customer configuration or access changes.
 
 The repair was verified against local fixtures; it has not been deployed or
 replayed as a production fix in this audit. This is focused team-entry evidence,
