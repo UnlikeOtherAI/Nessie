@@ -55,5 +55,10 @@ wiring; it makes no provider calls and does not claim real SES delivery.
 Hosted `email_send` approval uses the existing canonical `MailApprovalForm`,
 loading only the exact live-entitled frozen draft. A separate local headless
 journey checks full recipients/body, Send and Cancel, rejected draft reads, and
-resolved-card disappearance at both widths. Cancel resolves the existing
+resolved-card disappearance at both widths. It also opens a reviewed text file
+in the shared viewer and downloads its exact bytes with the viewer's token.
+Run `pnpm --filter @nessie/admin test:e2e:agent-email-review` headless locally.
+The frozen-draft API regression refuses wrong-team or unpinned readers, missing
+or removed files, mismatched approval hashes and changed frozen file hashes.
+Cancel resolves the existing
 rejection endpoint; it does not create a conversation message or new inference.
