@@ -15,7 +15,7 @@ const operator = async (tx: Tx, actorId: string) => {
   }
 }
 
-const lockName = (tx: Tx, name: string) => tx.$queryRaw(
+const lockName = (tx: Tx, name: string) => tx.$executeRaw(
   Prisma.sql`SELECT pg_advisory_xact_lock(hashtextextended(${`platform-skill-category:${name}`}, 0))`)
 
 const claimName = async (tx: Tx, name: string, categoryId: string) => {
