@@ -163,7 +163,9 @@ const checkPolicy = async (h) => {
     return google.respond(route, request)
   })
   await h.goto(`/settings/accounts/comms:${connection.id}`)
-  const calendarSection = page.getByRole('region', { name: 'Calendar assistance', exact: true })
+  const calendarSection = page.locator('section').filter({
+    has: page.getByRole('heading', { name: 'Calendar assistance', exact: true }),
+  })
   await calendarSection.getByText('These permissions apply to calendar actions when you ask, '
     + 'never to schedules or automations. A person must press Send for every email.', { exact: true }).waitFor()
   await calendarSection.getByText(`“${oldNote}”`, { exact: false }).waitFor()
