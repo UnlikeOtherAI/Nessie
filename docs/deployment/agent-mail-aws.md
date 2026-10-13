@@ -205,3 +205,18 @@ and attachments, extraction/indexing, Spam/no embedding, restore/trust/indexing,
 and an explicitly instructed outbound message. Use SES simulator destinations
 for transport-only sending tests while sandboxed. A live user journey and
 production access remain separate gates; provisioning success proves neither.
+
+### Authoritative team address preflight
+
+On 2026-10-13, the live owner's authenticated `/org/me` read matched the
+selected team's stable UOA organisation/team references and returned
+`slug: unlikeotherai` and `orgSlug: unlikeotherai`. The actual mailbox domain
+is therefore `unlikeotherai.unlikeotherai.nessie.works`. An MX lookup through
+public resolver `1.1.1.1` returned priority 10
+`inbound-smtp.eu-west-1.amazonaws.com`; no DNS change was needed.
+
+Mailbox namespace reads use that signed current-member directory. The
+domain-only `/domain/teams/:id/address` endpoint can return semantic 404 for
+an organisation founded through another product, even when the authenticated
+person has current access. Do not change the client domain/hash, invent labels,
+or create copied local identity records to bypass that boundary.

@@ -1,12 +1,13 @@
 import type { PrismaClient } from '@prisma/client'
 import { resolveAgentMailboxAuthority, type MailboxViewer } from '@nessie/runtime'
-import { resolveUoaTeamAddress, mailboxLabelFromName, previewPersonalAssistantLocalPart } from '@nessie/team-admin'
+import { mailboxLabelFromName, previewPersonalAssistantLocalPart } from '@nessie/team-admin'
 import { validateLocalPart, buildAddress } from '@nessie/agent-mail'
 import { uoaIdentityDirectory } from './uoa-identity-directory.js'
 import { channelInTeamWhere } from '@nessie/db'
+import { resolveUoaMailboxTeamAddress } from './uoa-mailbox-address.js'
 
 /** Read mutable UOA labels/profile; retain only mail-routing assignment when allocated. */
-export type AgentMailboxAddressDeps = { resolveTeamAddress?: typeof resolveUoaTeamAddress }
+export type AgentMailboxAddressDeps = { resolveTeamAddress?: typeof resolveUoaMailboxTeamAddress }
 type MailboxAuthority = Awaited<ReturnType<typeof resolveAgentMailboxAuthority>>
 export type AgentMailboxAddressProposal = MailboxAuthority & (
   | { kind: 'ready'; proposedAddress: string; domain: string; localPart: string; displayName: string;
@@ -31,9 +32,11 @@ export const proposeAgentMailbox = async (
     agentBindings: { some: { agentId: input.agentId } },
   } })) return unavailable('Connect this agent’s external account in this team before enabling its email.')
   const team = await prisma.team.findFirst({ where: { id: input.teamId,
-    project: { organizationId: input.organizationId } }, select: { externalTeamId: true } })
+    project: { organizationId: input.organizationId } }, select: { externalTeamId: true,
+      project: { select: { organization: { select: { externalOrgId: true } } } } } })
   const labels = team?.externalTeamId
-    ? await (deps.resolveTeamAddress ?? resolveUoaTeamAddress)({ teamId: team.externalTeamId }) : null
+    ? await (deps.resolveTeamAddress ?? resolveUoaMailboxTeamAddress)({ teamId: team.externalTeamId,
+      organizationId: team.project.organization.externalOrgId, identity: input.uoaIdentity }) : null
   if (!labels) return unavailable('The team’s address labels are not available from UnlikeOtherAI.')
   const domain = `${labels.teamSlug}.${labels.orgSlug}.${input.baseDomain}`.toLowerCase()
   if (!/^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/.test(domain)) {

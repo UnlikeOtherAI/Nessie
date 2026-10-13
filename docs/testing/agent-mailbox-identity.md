@@ -8,8 +8,14 @@ existing personal homes; shared inbox operations use a private system channel.
 and operations-room reads. A paused mailbox remains readable but cannot receive
 or send; retirement reserves its address permanently.
 
-The address options route reads UOA team/organisation labels and PA names
-through the existing UOA APIs. PA assignments persist only a stable subject,
+The address options route reads authoritative `slug` and `orgSlug` from the
+signed `/org/me` response's exact `org.team_directory` entry, matching both
+stable external organisation and selected-team ids and current membership.
+That API supports authorised cross-product organisations; the domain-only
+`/domain/teams/:id/address` endpoint is origin-domain scoped and is not the
+mailbox label contract. Missing membership, labels or credentials refuse;
+there is no guessed-label or alternate-domain fallback. PA names also use
+the existing UOA APIs. PA assignments persist only a stable subject,
 mail label and collision number. An organisation-scoped transaction lock and
 unique constraints reserve assignments and mailbox identities. Ordinary names
 use a team-scoped database expression index over the single
