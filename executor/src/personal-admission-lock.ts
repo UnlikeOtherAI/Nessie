@@ -13,7 +13,8 @@ export type AdmissionProcessInspector = {
   isAlive: (pid: number) => boolean
 }
 type Claim = AdmissionProcessIdentity & { version: 1; token: string }
-type Observation = { claim: Claim; ino: number; dev: number }
+type LegacyPidClaim = { legacy: 'physical_pid'; pid: number; token: string }
+type Observation = { claim: Claim | LegacyPidClaim; ino: number; dev: number; digest: string }
 
 export type PersonalAdmissionLockOptions = {
   security?: StateSecurityDeps
@@ -44,16 +45,16 @@ export const createAdmissionProcessInspector = (): AdmissionProcessInspector => 
 }
 
 const sameObservation = (left: Observation, right: Observation): boolean =>
-  left.ino === right.ino && left.dev === right.dev && left.claim.token === right.claim.token
-  && left.claim.pid === right.claim.pid && left.claim.startedAt === right.claim.startedAt
+  left.ino === right.ino && left.dev === right.dev && left.digest === right.digest
 
 /**
  * Fully publish the process-generation claim before the canonical name exists.
  * A crash during writing/security/sync leaves only an unreferenced unique draft;
  * no competitor can observe an ownerless canonical admission lock.
  */
-export const acquireOwnerStateLock = async (
+const acquireStateLock = async (
   directory: string, lockName: 'admission.lock' | 'mutation.lock', options: PersonalAdmissionLockOptions = {},
+  legacyPhysical = false,
 ): Promise<{ release: () => Promise<void> }> => {
   await assertOwnerOnlyStatePath(directory, 'directory', options.security)
   const canonicalDirectory = await realpath(directory)
@@ -69,27 +70,44 @@ export const acquireOwnerStateLock = async (
       await assertOwnerOnlyStatePath(path, 'file', options.security)
       const bytes = await readFile(path)
       if (bytes.length > 4096) return fail('personal_inference_admission_invalid')
-      let claim: Claim
-      try { claim = JSON.parse(bytes.toString('utf8')) as Claim }
-      catch { return fail('personal_inference_admission_invalid') }
-      if (!claim || claim.version !== 1 || !Number.isSafeInteger(claim.pid) || claim.pid < 1
-        || typeof claim.startedAt !== 'string' || !START.test(claim.startedAt)
-        || typeof claim.token !== 'string' || !TOKEN.test(claim.token)) {
-        return fail('personal_inference_admission_invalid')
+      const digest = createHash('sha256').update(bytes).digest('hex')
+      let claim: Claim | LegacyPidClaim
+      const rawPid = bytes.toString('utf8').trim()
+      if (legacyPhysical && path === join(canonicalDirectory, 'mutation.lock')
+        && /^[1-9][0-9]{0,9}$/u.test(rawPid) && Number(rawPid) <= 2147483647) {
+        // This token identifies immutable observed bytes, never an invented birth.
+        claim = { legacy: 'physical_pid', pid: Number(rawPid),
+          token: createHash('sha256').update(`legacy:${before.dev}:${before.ino}:${digest}`).digest('hex') }
+      } else {
+        let parsed: unknown
+        try { parsed = JSON.parse(bytes.toString('utf8')) }
+        catch { return fail('personal_inference_admission_invalid') }
+        if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+          return fail('personal_inference_admission_invalid')
+        }
+        const candidate = parsed as Partial<Claim>
+        if (Object.keys(candidate).sort().join(',') !== 'pid,startedAt,token,version'
+          || candidate.version !== 1 || !Number.isSafeInteger(candidate.pid) || (candidate.pid ?? 0) < 1
+          || typeof candidate.startedAt !== 'string' || !START.test(candidate.startedAt)
+          || typeof candidate.token !== 'string' || !TOKEN.test(candidate.token)) {
+          return fail('personal_inference_admission_invalid')
+        }
+        claim = candidate as Claim
       }
       const after = await lstat(path)
       if (before.ino !== after.ino || before.dev !== after.dev) return null
-      return { claim, ino: after.ino, dev: after.dev }
+      return { claim, ino: after.ino, dev: after.dev, digest }
     } catch (error) {
       if (missing(error)) return null
       throw error
     }
   }
 
-  const deadGeneration = async (claim: Claim): Promise<boolean> => {
+  const deadGeneration = async (claim: Claim | LegacyPidClaim): Promise<boolean> => {
     // A different kernel start identity proves PID reuse. Missing identity
     // alone proves nothing: an inaccessible/live process is never stolen.
     const current = await processes.identify(claim.pid)
+    if ('legacy' in claim) return current === undefined && !processes.isAlive(claim.pid)
     return current ? current.startedAt !== claim.startedAt : !processes.isAlive(claim.pid)
   }
 
@@ -108,7 +126,8 @@ export const acquireOwnerStateLock = async (
         try {
           await link(draft, path)
           const metadata = await lstat(path)
-          const observation = { claim, ino: metadata.ino, dev: metadata.dev }
+          const observation = { claim, ino: metadata.ino, dev: metadata.dev,
+            digest: createHash('sha256').update(`${JSON.stringify(claim)}\n`).digest('hex') }
           if (lineage.size === 0) await options.afterPublish?.()
           return { observation, release: async () => {
             const current = await observe(path)
@@ -152,6 +171,15 @@ export const acquireOwnerStateLock = async (
   const acquired = await acquire(join(canonicalDirectory, lockName))
   return { release: acquired.release }
 }
+
+export const acquireOwnerStateLock = (
+  directory: string, lockName: 'admission.lock' | 'mutation.lock', options: PersonalAdmissionLockOptions = {},
+): Promise<{ release: () => Promise<void> }> => acquireStateLock(directory, lockName, options)
+
+/** Only physical legacy mutation metadata may recover after positively proven absence. */
+export const acquirePhysicalInferenceStateLock = (
+  directory: string, options: PersonalAdmissionLockOptions = {},
+): Promise<{ release: () => Promise<void> }> => acquireStateLock(directory, 'mutation.lock', options, true)
 
 /** The protection guard owns its canonical admission filename. */
 export const acquirePersonalAdmissionLock = (

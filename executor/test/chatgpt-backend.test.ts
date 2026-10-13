@@ -72,10 +72,9 @@ const fixture = () => {
     delete call.maxOutputTokens
     Object.assign(call, { inferenceSource: source, modelName: model.name,
       modelDigest: model.manifestDigest, numCtx: 1_000_000 })
-    return { attempt: Object.assign(LocalInferenceAttemptRequestSchema.parse({
+    return { attempt: LocalInferenceAttemptRequestSchema.parse({
       ...call, personalAuthority: authority(call.runId),
-    }),
-      { personalAuthority: authority(call.runId) }), origin: 'http://127.0.0.1:11434',
+    }), origin: 'http://127.0.0.1:11434',
       signal: new AbortController().signal, think: true }
   }
   return { backend, input, acquisitions, get released() { return released }, get posts() { return posts },
@@ -298,6 +297,7 @@ test('two serialized tool turns preserve encrypted reasoning and ordered phases'
   input.attempt.messages.push(message, { role: 'tool', toolCallId: 'call-1', content: 'Tool returned 42' })
   f.setEvents([terminal([{ id: 'final-1', type: 'message', role: 'assistant', phase: 'final_answer',
     content: [{ type: 'output_text', text: 'Hello 👋' }] }])])
+  input.attempt = LocalInferenceAttemptRequestSchema.parse(JSON.parse(JSON.stringify(input.attempt)))
   for await (const event of f.backend.stream(input)) void event
   assert.equal(f.posts, 2)
   assert.deepEqual((f.posted?.input as unknown[]).slice(1, 4), items)
@@ -313,7 +313,9 @@ test('two serialized tool turns preserve encrypted reasoning and ordered phases'
     { providerModelId: 'other-model' }, { rootRunId: 'other-root' },
   ]) {
     if (message.role !== 'assistant') return assert.fail('assistant message required')
-    message.responsesContinuation = { ...serialized.responsesContinuation!, ...override } as ResponsesContinuation
+    const resumedMessage = input.attempt.messages.find((item) => item.role === 'assistant')
+    if (!resumedMessage || resumedMessage.role !== 'assistant') return assert.fail('resumed assistant required')
+    resumedMessage.responsesContinuation = { ...serialized.responsesContinuation!, ...override } as ResponsesContinuation
     await assert.rejects(async () => { for await (const event of f.backend.stream(input)) void event },
       { code: 'chatgpt_protocol_error', outcome: 'not_sent' })
   }
