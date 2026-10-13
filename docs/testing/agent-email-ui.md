@@ -1,7 +1,8 @@
 # Agent email browser journey
 
 The agent Access tab uses `AgentEmailSection` for ordinary, private, built-in
-and Personal Assistant mailboxes. Its two independent checkboxes read the live
+and Personal Assistant mailboxes. Its sending help explains that a person reviews each email and chooses Send or
+Cancel. The two independent checkboxes read the live
 mailbox/options management permission. The About tab links the allocated address
 to the mailbox. Turning email off keeps that address and the history doorway.
 
@@ -50,3 +51,9 @@ Both 1280 px desktop and 390 px phone screenshots go to
 The API suites own authorization, real sender trust, receipt processing and
 embedding safety. This deterministic browser suite proves rendering and request
 wiring; it makes no provider calls and does not claim real SES delivery.
+
+Hosted `email_send` approval uses the existing canonical `MailApprovalForm`,
+loading only the exact live-entitled frozen draft. A separate local headless
+journey checks full recipients/body, Send and Cancel, rejected draft reads, and
+resolved-card disappearance at both widths. Cancel resolves the existing
+rejection endpoint; it does not create a conversation message or new inference.
