@@ -45,35 +45,24 @@ try {
         assert(await destination.evaluate((node) => getComputedStyle(node).textTransform) === 'none',
           'A standalone destination is styled as a section heading')
       }
-      const lifecycle = menu.getByRole('button', { name: 'Lifecycle', exact: true })
+      assert(await menu.getByRole('button', { name: 'Lifecycle', exact: true }).count() === 0,
+        'Records still has a Lifecycle subsection')
+      const lifecycle = menu.getByRole('button', { name: /^(Expand|Collapse) records$/ })
+      assert(await lifecycle.getAttribute('aria-expanded') === 'false', 'Records must start collapsed')
       const lead = menu.locator('a[href^="/comms/customers"][href*="stage=lead"]')
+      assert(await lead.count() === 0, 'Records stages are visible before expanding')
+      const chevronPosition = await lifecycle.evaluate((button) => {
+        const row = button.closest('[data-menu-item="row"]')
+        return button.getBoundingClientRect().left > row.querySelector('[data-menu-part="label"]').getBoundingClientRect().right
+      })
+      assert(chevronPosition, 'Records disclosure is not at the right of its row')
+      await lifecycle.click()
       await lead.waitFor()
       assert(await lead.locator('[data-stage-tone="info"]').count() === 1, 'Lifecycle stage has no coloured icon')
-      // The Inbox lists the same stages as queues, under its accounts (inbox.md §2).
       const inboxLead = menu.locator('a[href="/comms/inbox?view=all&stage=lead"]')
       await inboxLead.waitFor()
       assert(await inboxLead.locator('[data-stage-tone="info"]').count() === 1,
         'An Inbox stage queue is not drawn in its stage tone')
-      const indentation = await lifecycle.evaluate((fold) => {
-        const chevron = fold.querySelector('.sidebar-menu-chevron').getBoundingClientRect()
-        const guide = fold.parentElement.querySelector('.sidebar-menu-children')
-        const stage = guide.querySelector('.clients-lifecycle-icon').getBoundingClientRect()
-        const stageLabel = guide.querySelector('[data-menu-part="label"]').getBoundingClientRect()
-        const foldLabel = fold.querySelector('[data-menu-part="label"]').getBoundingClientRect()
-        return {
-          chevronCentre: chevron.left + chevron.width / 2,
-          guideLeft: guide.getBoundingClientRect().left,
-          guideBorder: getComputedStyle(guide).borderLeftWidth,
-          iconLeft: stage.left,
-          labelLeft: stageLabel.left,
-          foldLabelLeft: foldLabel.left,
-        }
-      })
-      assert(Math.abs(indentation.guideLeft - indentation.chevronCentre - 1) < 1,
-        `Lifecycle guide is not beneath its chevron: ${JSON.stringify(indentation)}`)
-      assert(indentation.guideBorder === '1px', 'Lifecycle guide is missing')
-      assert(indentation.iconLeft > indentation.chevronCentre && indentation.labelLeft > indentation.foldLabelLeft,
-        'Lifecycle stages are not indented under their category')
       const colours = await menu.locator('.clients-lifecycle-icon').evaluateAll((icons) =>
         icons.map((icon) => getComputedStyle(icon).color))
       assert(colours.length === 4 && new Set(colours).size === 2,
@@ -109,12 +98,12 @@ try {
       await lead.waitFor({ state: 'detached' })
       await page.reload({ waitUntil: 'domcontentloaded' })
       await lifecycle.waitFor()
-      assert(await lifecycle.getAttribute('aria-expanded') === 'false', 'Reload reopened Lifecycle')
+      assert(await lifecycle.getAttribute('aria-expanded') === 'false', 'Reload reopened Records')
       await lifecycle.click()
       await lead.waitFor()
       await page.reload({ waitUntil: 'domcontentloaded' })
       await lead.waitFor()
-      assert(await lifecycle.getAttribute('aria-expanded') === 'true', 'Reload closed Lifecycle')
+      assert(await lifecycle.getAttribute('aria-expanded') === 'true', 'Reload closed Records')
       await page.mouse.move(width - 30, height - 30)
       await page.screenshot({ path: join(shots, `clients-menu-${width}.png`), fullPage: true })
 

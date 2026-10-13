@@ -289,6 +289,11 @@ Explicit goal ownership, root technical admission and criterion-linked completio
 - Agent failure replies and versioned run stop/approval/access notices persist typed keys; the client translates conversation rows, previews and copy actions in the viewer's language. See [localization](docs/standards/localization.md) and [conversation verification](docs/testing/conversation-actions.md).
 - This applies to all frontend work: new components, layout changes, styling fixes, and interaction flows.
 
+Lifecycle stage dropdowns, the in-context stage editor and collapsed Records
+navigation follow [client CRM records](docs/standards/clients-crm-records.md#lifecycle-stages).
+Run `test:clients-lifecycle` through Turbo on API, schemas and admin with
+`DATABASE_URL` exported, and the local headless `test:e2e:clients-lifecycle` journey.
+
 ## Organisation administration
 
 Organisation owners and admins have identical product management permissions;

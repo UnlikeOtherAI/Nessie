@@ -1,3 +1,4 @@
+import { CrmOptionStyleSchema } from './crm-option-style.js'
 import { z } from 'zod'
 
 import { CommsCustomerKeySchema } from './comms-customers.js'
@@ -120,7 +121,7 @@ export const CommsOverviewLifecycleQuerySchema = z.object(TeamQuery).strict()
 
 /** What a CRM authority answers when asked to count its customers by stage. */
 export const CommsLifecycleSummarySchema = z.object({
-  stages: z.array(z.object({
+  stages: z.array(CrmOptionStyleSchema.extend({
     key: z.string().min(1),
     label: z.string().min(1),
     count,
