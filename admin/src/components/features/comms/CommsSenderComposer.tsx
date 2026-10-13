@@ -38,7 +38,8 @@ export const CommsSenderComposer = ({ anchorId, detail, endpointId, draft, agent
       draft.clear({ content: '', clientMessageId: crypto.randomUUID(), selection: [] })
       onPrepared()
     } catch (cause) {
-      if (cause instanceof ApiClientError && cause.status >= 400 && cause.status < 500) {
+      // A rejected recovery attempt cannot establish that the original request was rejected.
+      if (!frozen && cause instanceof ApiClientError && cause.status >= 400 && cause.status < 500) {
         draft.setDraft({ ...submitted, submitted: undefined, clientMessageId: crypto.randomUUID() })
       }
       setError(formErrorMessage(cause, t('reader.actionError')))

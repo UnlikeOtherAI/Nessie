@@ -32,6 +32,7 @@ const senderFixture = async () => {
   let liveMessages = messages.slice(2)
   let arrival = 0
   let loseResponse = false
+  let rejectRetry = false
   const requests = []
   const respond = async (route, request) => {
     const url = new URL(request.url())
@@ -48,6 +49,11 @@ const senderFixture = async () => {
     })
     if (url.pathname.endsWith('/sender/request') && request.method() === 'POST') {
       requests.push(JSON.parse(request.postData()))
+      if (rejectRetry) {
+        rejectRetry = false
+        return route.fulfill({ status: 429, contentType: 'application/json',
+          body: JSON.stringify({ error: { code: 'RATE_LIMITED', message: 'Please retry later.' } }) })
+      }
       activity = true
       fixture.shell.showClientsApproval()
       if (loseResponse) { loseResponse = false; return route.abort('failed') }
@@ -60,6 +66,7 @@ const senderFixture = async () => {
     return fixture.respond(route, request)
   }
   return { ...fixture, respond, messages, requests, loseNextReplyResponse: () => { loseResponse = true },
+    rejectNextRecovery: () => { rejectRetry = true },
     addMessage: () => { arrival++; liveMessages = [...liveMessages, {
     ...messages.at(-1), id: `bbbbbbbb-bbbb-4bbb-8bbb-${String(900 + arrival).padStart(12, '0')}`,
     body: `A new incoming email ${arrival}.`, occurredAt: new Date(Date.UTC(2026, 9, 10, 12, arrival)).toISOString(),
@@ -114,9 +121,15 @@ try {
     await page.reload({ waitUntil: 'domcontentloaded' })
     const instructions = page.getByRole('textbox', { name: 'Instructions for the agent' })
     assert.equal(await instructions.isEditable(), false, 'an accepted instruction with a lost response stays frozen')
+    fixture.rejectNextRecovery()
+    await page.getByRole('button', { name: 'Retry instruction', exact: true }).click()
+    await page.getByRole('alert').waitFor()
+    assert.equal(await instructions.isEditable(), false, 'rejected recovery cannot release an uncertain request key')
+    await page.reload({ waitUntil: 'domcontentloaded' })
     await page.getByRole('button', { name: 'Retry instruction', exact: true }).click()
     await page.waitForFunction(() => document.querySelector('textarea[aria-label="Instructions for the agent"]')?.value === '')
     assert.deepEqual(fixture.requests[1], fixture.requests[0], 'response recovery keeps the exact instruction and retry key')
+    assert.deepEqual(fixture.requests[2], fixture.requests[0], 'retry rejection and reload preserve the original request')
     await page.getByTestId('clients-mail-approval-form').waitFor()
     assert.deepEqual(fixture.requests[0].selection, { kind: 'all' })
     await page.getByRole('button', { name: 'Earlier messages', exact: true }).scrollIntoViewIfNeeded()
@@ -137,7 +150,7 @@ try {
     assert.match(await page.locator('.comms-compose-head').textContent(), /2 selected emails/)
     await page.getByRole('button', { name: 'Prepare reply', exact: true }).click()
     await page.waitForFunction(() => document.querySelector('textarea[aria-label="Instructions for the agent"]')?.value === '')
-    assert.deepEqual(fixture.requests[2].selection, { kind: 'selected',
+    assert.deepEqual(fixture.requests[3].selection, { kind: 'selected',
       messageIds: [fixture.messages[1].id, fixture.messages[0].id] })
     await page.getByTestId('sender-history').evaluate((element) => { element.scrollTop = element.scrollHeight })
     await page.waitForTimeout(100)
