@@ -131,7 +131,7 @@ export const createPairingCodeClient = (overrides: Partial<typeof pairingDepende
     if (pending) {
       const view = await pairingCodeStatus(input.stateDir)
       if (view.status !== 'expired') return view
-      // Only a signed server poll may retire an attempt: an old local deadline
+      // Only the server's poll outcome may retire an attempt: an old local deadline
       // can also belong to a claimed pairing whose answer has not arrived yet.
       await clearPairingCode(input.stateDir)
     }
@@ -165,7 +165,8 @@ export const createPairingCodeClient = (overrides: Partial<typeof pairingDepende
 
   const poll = async (pending: PendingPairingCode): Promise<ExecutorPairingPollResponse> => {
     if (!pending.response) throw new Error('Pairing has not started yet.')
-    const payload = { pairingId: pending.response.pairingId, timestamp: new Date().toISOString() }
+    const payload = { pairingId: pending.response.pairingId, timestamp: new Date().toISOString(),
+      machinePublicKey: pending.request.machinePublicKey }
     return ExecutorPairingPollResponseSchema.parse(await postPairing(pending.apiBaseUrl, 'poll', {
       ...payload, signature: pairingSignature(pending.machinePrivateKey, 'poll', payload),
     }))

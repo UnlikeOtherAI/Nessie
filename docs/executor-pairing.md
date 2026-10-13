@@ -131,6 +131,9 @@ starts a new code only after the server confirms the pending attempt
 expired. Waiting attempts and claimed pairings retain their original key;
 a failed status request leaves the attempt available for another retry.
 The retry affects only its pending directory and preserves other paired teams.
+After the server's code receipt retention ends, the original signed machine key
+still recovers the exact paired connection, or confirms that the unclaimed
+attempt expired. Recovery never creates a connection or changes its grants.
 Explicit replacement requires `--replace --executor <id>` (or `--state-dir`), so it
 cannot silently select another account. Independent pairings do not copy keys
 between OS accounts or between the Windows user and service supervisors.
