@@ -1,3 +1,7 @@
+import { PageBody, PageFooter } from '../components/shared/PageBody'
+import { PaginationFooter } from '../components/shared/PaginationFooter'
+import { TriggerDeliveryTable } from '../components/features/triggers/TriggerDeliveryTable'
+import { useTriggerDeliveries } from '../facades/triggers/hooks'
 
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -16,7 +20,7 @@ import { Pill } from '../components/primitives/Pill'
 import { useIsOrganizationAdmin } from '../facades/auth/hooks'
 import { formErrorMessage } from '../facades/forms/form-errors'
 import { triggerStatusSentence } from '../lib/status-sentences'
-import { useDeleteTrigger, useFireTrigger, usePauseTrigger, useReauthorizeTrigger, useResumeTrigger, useTrigger, useTriggers } from '../facades/triggers/hooks'
+import { useDeleteTrigger, useFireTrigger, usePauseTrigger, useReauthorizeTrigger, useResumeTrigger, useTrigger } from '../facades/triggers/hooks'
 
 /**
  * One trigger: what it is, what it has delivered, and everything a person can
@@ -38,11 +42,9 @@ export const TriggerDetailPage = () => {
   const navigate = useNavigate()
   const { triggerId } = useParams<{ triggerId?: string }>()
   const isOrganizationAdmin = useIsOrganizationAdmin()
-  const triggersQuery = useTriggers(isOrganizationAdmin)
-  const triggerQuery = useTrigger(triggerId, !isOrganizationAdmin)
-  const trigger = isOrganizationAdmin
-    ? (triggersQuery.data ?? []).find((candidate) => candidate.id === triggerId)
-    : triggerQuery.data?.id === triggerId ? triggerQuery.data : undefined
+  const history = useTriggerDeliveries(triggerId)
+  const triggerQuery = useTrigger(triggerId)
+  const trigger = triggerQuery.data?.id === triggerId ? triggerQuery.data : undefined
   const { agents, channels, registry, workflowInstallations, workflowTemplates } =
     useTriggerRegistry()
 
@@ -79,7 +81,7 @@ export const TriggerDetailPage = () => {
             : t('detail.accessDenied')}
           isEmpty
           loadingLabel={t('detail.loading')}
-          query={isOrganizationAdmin ? triggersQuery : triggerQuery}
+          query={triggerQuery}
         >
           {() => null}
         </QueryState>
@@ -207,21 +209,18 @@ export const TriggerDetailPage = () => {
       <ScreenHeader
         actions={actions}
         backLabel={t('detail.backToAutomations')}
-        eyebrow={t('list.title')}
         onBack={backToList}
-        subtitleContent={
+        title={trigger.name ?? trigger.type}
+      />
+
+      <PageBody>
+        <div className="grid gap-4">
           <div className="flex flex-wrap items-center gap-2">
             <Pill height="control" tone={getTriggerTone(trigger.status)} uppercase={false}>
               {triggerStatusSentence(trigger.status).label}
             </Pill>
             <p className="text-sm text-[color:var(--tx3)]">{getTriggerTypeLabel(trigger)}</p>
           </div>
-        }
-        title={trigger.name ?? trigger.type}
-      />
-
-      <div className="min-h-0 flex-1 overflow-y-auto px-[var(--page-gutter)] py-4">
-        <div className="grid gap-4">
           {!isOrganizationAdmin ? (
             <p className="max-w-3xl text-sm text-[color:var(--tx3)]" data-testid="trigger-read-only">
               {t('detail.readOnly')}
@@ -260,8 +259,10 @@ export const TriggerDetailPage = () => {
             </Notice>
           ) : null}
           <TriggerDetail registry={registry} trigger={trigger} />
+          <TriggerDeliveryTable history={history} />
         </div>
-      </div>
+      </PageBody>
+      <PageFooter><PaginationFooter {...history} /></PageFooter>
 
       {isOrganizationAdmin ? (
         <>

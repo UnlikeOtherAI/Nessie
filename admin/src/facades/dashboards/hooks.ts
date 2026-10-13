@@ -1,3 +1,4 @@
+import { usePagedList } from '../pagination/usePagedList'
 /**
  * Data access for the dashboards surface.
  *
@@ -160,16 +161,11 @@ export const useDashboardSources = () => {
   })
 }
 
-export const useDashboardVersions = (dashboardId: string | undefined) => {
-  const client = useApiClient()
-  return useQuery({
-    placeholderData: keepPreviousData,
-    enabled: Boolean(dashboardId),
-    queryKey: dashboardKeys.versions(dashboardId ?? ''),
-    queryFn: () =>
-      client.get<DashboardVersionRecord[]>(`/api/dashboards/${dashboardId}/versions`),
-  })
-}
+export const useDashboardVersions = (dashboardId: string | undefined) => usePagedList<DashboardVersionRecord>({
+  enabled: Boolean(dashboardId), path: `/api/dashboards/${dashboardId}/versions`,
+  queryKey: dashboardKeys.versions(dashboardId ?? ''), paramPrefix: 'versions-', scope: dashboardId,
+  preferenceKey: 'dashboard-versions',
+})
 
 export const useDashboardSourceNotes = (dashboardId: string | undefined) => {
   const client = useApiClient()

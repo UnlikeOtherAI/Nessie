@@ -213,7 +213,9 @@
     "pended": "Probudilo agenta v jeho vlákně; spustí se po běhu, který tam už pracuje.",
     "folded": "Přidáno k probuzení, které už čeká.",
     "wakeLimit": "Agent byl kvůli tomuto předmětu ({{subject}}) probuzen příliš často; další probuzení po uplynutí limitu pokryje i to, co mezitím dorazilo.",
-    "subject": "předmět"
+    "subject": "předmět",
+    "result": "Výsledek",
+    "when": "Kdy"
   },
   "fields": {
     "scheduleMode": "Režim plánu",
