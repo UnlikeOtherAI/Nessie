@@ -312,7 +312,9 @@
     "stageCount_other": "{{count}} customers in this stage",
     "stageCount": "{{count}} customers in this stage",
     "expand": "Expand {{name}}",
-    "collapse": "Collapse {{name}}"
+    "collapse": "Collapse {{name}}",
+    "expandRecords": "Expand records",
+    "collapseRecords": "Collapse records"
   },
   "chips": {
     "label": "Active filters",
@@ -326,7 +328,7 @@
     "search": "Search: {{query}}",
     "contact": "Contact: {{name}}",
     "contactUnknown": "One contact",
-    "stage": "Stage: {{name}}",
+    "stage": "Lifecycle stage: {{name}}",
     "stageUnknown": "One stage"
   },
   "dashboard": {

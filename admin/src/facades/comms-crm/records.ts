@@ -181,6 +181,8 @@ export const useCrmAction = (
           queryClient.invalidateQueries({ queryKey: commsCrmKeys.all }),
           queryClient.invalidateQueries({ queryKey: commsContactKeys.all }),
           queryClient.invalidateQueries({ queryKey: customerCommsKeys.overview }),
+          queryClient.invalidateQueries({ queryKey: customerCommsKeys.conversationLists }),
+          queryClient.invalidateQueries({ queryKey: customerCommsKeys.stageCounts(scope.teamId) }),
         ])
       }
     } catch (failure) {

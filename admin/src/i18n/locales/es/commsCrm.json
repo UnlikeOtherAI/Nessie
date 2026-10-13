@@ -106,7 +106,7 @@
     "openConversations": "{{count}} conversaciones abiertas",
     "chips": {
       "team": "Equipo {{name}}",
-      "stage": "Etapa: {{name}}",
+      "stage": "Etapa del ciclo de vida: {{name}}",
       "endpoint": "Llegó por {{name}}",
       "unknownAccount": "una cuenta que no puedes ver"
     },
@@ -819,5 +819,37 @@
     },
     "searchLocations": "Buscar ubicaciones",
     "tableLabel": "Registros"
+  },
+  "lifecycle": {
+    "label": "Etapa del ciclo de vida",
+    "all": "Todas las etapas del ciclo de vida",
+    "edit": "Editar etapas del ciclo de vida",
+    "editOption": "Editar estas etapas del ciclo de vida",
+    "name": "Nombre de la etapa",
+    "newName": "Nueva etapa",
+    "iconFor": "Cambiar icono de {{name}}",
+    "chooseIcon": "Elegir un icono",
+    "remove": "Eliminar {{name}}",
+    "help": "Pulsa un nombre para cambiarlo o su icono para elegir otro. Las etapas eliminadas se conservan en los registros históricos.",
+    "invalid": "Mantén al menos una etapa con nombre. Puedes tener hasta 30 etapas.",
+    "add": "Añadir etapa",
+    "icons": {
+      "signpost": "Indicador predeterminado",
+      "flag": "Bandera",
+      "star": "Estrella",
+      "user": "Persona",
+      "users": "Personas",
+      "handshake": "Apretón de manos",
+      "heart": "Corazón",
+      "check": "Marca",
+      "circle-check": "Círculo marcado",
+      "bolt": "Rayo",
+      "seedling": "Brote",
+      "trophy": "Trofeo",
+      "briefcase": "Maletín",
+      "clock": "Reloj",
+      "archive": "Archivo",
+      "tag": "Etiqueta"
+    }
   }
 }

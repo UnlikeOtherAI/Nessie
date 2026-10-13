@@ -352,3 +352,16 @@ test('HubSpot null clears just the changed property; multi-value presentations u
   assert.equal(calls.at(-1)?.body.type, 'string')
   assert.equal(calls.at(-1)?.body.fieldType, 'text')
 })
+
+
+test('DeepCRM stage removal archives only omitted options and keeps category, positions and historical choices', async () => {
+  let written: Record<string, unknown> = {}
+  const shaped = schema()
+  const provider = createDeepCrmRecordProvider({ objectType: 'company', protectedFields: [],
+    call: async (tool, args) => { if (tool === 'crm_schema_get') return ok(shaped); written = args; return ok({}) } })
+  await provider.updateField({ ...field, options: [{ value: 'new', label: 'New', icon: 'star', color: '#123456' }] })
+  const options = (written.config as { options: Array<Record<string, unknown>> }).options
+  assert.deepEqual(options, [{ id: 'open', label: 'Open', color: 'green', archived: true },
+    { id: 'old', label: 'Old', color: 'red', archived: true }, { id: 'new', label: 'New' }])
+  assert(!JSON.stringify(written).includes('"icon"'), 'product icon metadata must not enter the provider contract')
+})

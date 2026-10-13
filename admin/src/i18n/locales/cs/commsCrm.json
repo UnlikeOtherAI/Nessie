@@ -108,7 +108,7 @@
     "openConversations": "{{count}} otevřených konverzací",
     "chips": {
       "team": "Tým {{name}}",
-      "stage": "Fáze: {{name}}",
+      "stage": "Fáze životního cyklu: {{name}}",
       "endpoint": "Přišlo přes {{name}}",
       "unknownAccount": "účet, který nevidíte"
     },
@@ -823,5 +823,37 @@
     },
     "searchLocations": "Hledat místa",
     "tableLabel": "Záznamy"
+  },
+  "lifecycle": {
+    "label": "Fáze životního cyklu",
+    "all": "Všechny fáze životního cyklu",
+    "edit": "Upravit fáze životního cyklu",
+    "editOption": "Upravit tyto fáze životního cyklu",
+    "name": "Název fáze",
+    "newName": "Nová fáze",
+    "iconFor": "Změnit ikonu pro {{name}}",
+    "chooseIcon": "Vybrat ikonu",
+    "remove": "Odebrat {{name}}",
+    "help": "Klepnutím na název jej přejmenujete, klepnutím na ikonu změníte symbol. Odebrané fáze zůstanou v historických záznamech.",
+    "invalid": "Ponechte alespoň jednu pojmenovanou fázi. Můžete mít až 30 fází.",
+    "add": "Přidat fázi",
+    "icons": {
+      "signpost": "Výchozí rozcestník",
+      "flag": "Vlajka",
+      "star": "Hvězda",
+      "user": "Osoba",
+      "users": "Lidé",
+      "handshake": "Podání ruky",
+      "heart": "Srdce",
+      "check": "Zaškrtnutí",
+      "circle-check": "Zaškrtnutý kruh",
+      "bolt": "Blesk",
+      "seedling": "Sazenice",
+      "trophy": "Trofej",
+      "briefcase": "Aktovka",
+      "clock": "Hodiny",
+      "archive": "Archiv",
+      "tag": "Štítek"
+    }
   }
 }

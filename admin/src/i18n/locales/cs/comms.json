@@ -317,7 +317,9 @@
     "stageCount_other": "{{count}} zákazníků v této fázi",
     "stageCount": "{{count}} zákazníků v této fázi",
     "expand": "Rozbalit {{name}}",
-    "collapse": "Sbalit {{name}}"
+    "collapse": "Sbalit {{name}}",
+    "expandRecords": "Rozbalit záznamy",
+    "collapseRecords": "Sbalit záznamy"
   },
   "chips": {
     "label": "Aktivní filtry",
@@ -331,7 +333,7 @@
     "search": "Hledání: {{query}}",
     "contact": "Kontakt: {{name}}",
     "contactUnknown": "Jeden kontakt",
-    "stage": "Fáze: {{name}}",
+    "stage": "Fáze životního cyklu: {{name}}",
     "stageUnknown": "Jedna fáze"
   },
   "dashboard": {

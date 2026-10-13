@@ -106,7 +106,7 @@
     "openConversations": "{{count}} open conversations",
     "chips": {
       "team": "Team {{name}}",
-      "stage": "Stage: {{name}}",
+      "stage": "Lifecycle stage: {{name}}",
       "endpoint": "Reached through {{name}}",
       "unknownAccount": "an account you cannot see"
     },
@@ -819,5 +819,37 @@
     },
     "searchLocations": "Search locations",
     "tableLabel": "Records"
+  },
+  "lifecycle": {
+    "label": "Lifecycle stage",
+    "all": "All lifecycle stages",
+    "edit": "Edit lifecycle stages",
+    "editOption": "Edit those lifecycle stages",
+    "name": "Stage name",
+    "newName": "New stage",
+    "iconFor": "Change icon for {{name}}",
+    "chooseIcon": "Choose an icon",
+    "remove": "Remove {{name}}",
+    "help": "Tap a name to rename it, or its icon to change the mark. Removed stages stay on historical records.",
+    "invalid": "Keep at least one stage, with a name for each. You can have up to 30 stages.",
+    "add": "Add stage",
+    "icons": {
+      "signpost": "Default signpost",
+      "flag": "Flag",
+      "star": "Star",
+      "user": "Person",
+      "users": "People",
+      "handshake": "Handshake",
+      "heart": "Heart",
+      "check": "Check",
+      "circle-check": "Checked circle",
+      "bolt": "Lightning",
+      "seedling": "Seedling",
+      "trophy": "Trophy",
+      "briefcase": "Briefcase",
+      "clock": "Clock",
+      "archive": "Archive",
+      "tag": "Tag"
+    }
   }
 }

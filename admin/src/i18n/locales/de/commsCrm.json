@@ -106,7 +106,7 @@
     "openConversations": "{{count}} offene Konversationen",
     "chips": {
       "team": "Team {{name}}",
-      "stage": "Phase: {{name}}",
+      "stage": "Lebenszyklusphase: {{name}}",
       "endpoint": "Erreicht über {{name}}",
       "unknownAccount": "ein Konto, das Sie nicht sehen"
     },
@@ -819,5 +819,37 @@
     },
     "searchLocations": "Standorte suchen",
     "tableLabel": "Datensätze"
+  },
+  "lifecycle": {
+    "label": "Lebenszyklusphase",
+    "all": "Alle Lebenszyklusphasen",
+    "edit": "Lebenszyklusphasen bearbeiten",
+    "editOption": "Diese Lebenszyklusphasen bearbeiten",
+    "name": "Phasenname",
+    "newName": "Neue Phase",
+    "iconFor": "Symbol für {{name}} ändern",
+    "chooseIcon": "Symbol auswählen",
+    "remove": "{{name}} entfernen",
+    "help": "Tippen Sie auf einen Namen zum Umbenennen oder auf das Symbol zum Ändern. Entfernte Phasen bleiben in historischen Datensätzen erhalten.",
+    "invalid": "Behalten Sie mindestens eine benannte Phase. Bis zu 30 Phasen sind möglich.",
+    "add": "Phase hinzufügen",
+    "icons": {
+      "signpost": "Standardwegweiser",
+      "flag": "Flagge",
+      "star": "Stern",
+      "user": "Person",
+      "users": "Personen",
+      "handshake": "Handschlag",
+      "heart": "Herz",
+      "check": "Häkchen",
+      "circle-check": "Kreis mit Häkchen",
+      "bolt": "Blitz",
+      "seedling": "Setzling",
+      "trophy": "Pokal",
+      "briefcase": "Aktentasche",
+      "clock": "Uhr",
+      "archive": "Archiv",
+      "tag": "Etikett"
+    }
   }
 }

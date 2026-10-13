@@ -6,7 +6,6 @@ import * as React from 'react'
 import i18n from '../src/i18n/i18n.js'
 import { CommsProviderMark } from '../src/components/features/comms/CommsProviderMark'
 import { MailProviderMark } from '../src/components/features/mailbox/MailProviderMark'
-import { lifecycleStageTone } from '../src/components/features/comms/lifecycle-stage'
 import {
   isSidebarBranch,
   type SidebarMenuGroup,
@@ -248,22 +247,23 @@ const LIFECYCLE = {
   teamId: 'product',
 }
 
-test('Lifecycle owns its stage rows and defaults open', () => {
+test('Records owns its stage rows directly and defaults collapsed', () => {
   const model = build({ contactCounts: { all: 12, suggestions: 3 }, lifecycle: LIFECYCLE })
   const held = items(model, 'contacts')
-  assert.deepEqual(held.map((item) => item.id), ['contacts:all', 'contacts:records', 'lifecycle', 'contacts:suggestions'])
-  const fold = held[2]
-  assert.ok(fold?.kind === 'fold' && fold.children.status === 'ready')
-  assert.equal(fold.startsOpen, true)
-  assert.equal(fold.indentChildren, true)
+  assert.deepEqual(held.map((item) => item.id), ['contacts:all', 'contacts:records', 'contacts:suggestions'])
+  const fold = held[1]
+  assert.ok(fold?.kind === 'row' && fold.children && 'status' in fold.children && fold.children.status === 'ready')
+  assert.ok(fold.expansion?.mode === 'toggle')
+  assert.equal(fold.expansion.startsExpanded, false)
+  assert.equal(fold.expansion.id, 'records')
   const stages = rowsOf(fold.children.items)
   assert.deepEqual(stages.map((row) => [row.to, row.count]), [
     ['/comms/customers?view=all&stage=lead&team=product', { label: '7 customers in this stage', text: '7' }],
     ['/comms/customers?view=all&stage=customer&team=product', undefined],
   ])
   for (const [index, stage] of stages.entries()) {
-    assert.ok(React.isValidElement<{ 'data-stage-tone': string }>(stage.leading))
-    assert.equal(stage.leading.props['data-stage-tone'], lifecycleStageTone(LIFECYCLE.stages[index]!.key))
+    assert.ok(React.isValidElement<{ stage: { key: string } }>(stage.leading))
+    assert.equal(stage.leading.props.stage.key, LIFECYCLE.stages[index]!.key)
   }
 })
 
@@ -289,8 +289,8 @@ test('the Inbox lists the team’s lifecycle stages as queues under its accounts
     ['/comms/inbox?view=all&stage=new_trial', undefined],
   ], 'open conversations in each stage, said only above zero and once the read has landed')
   for (const stage of stages) {
-    assert.ok(React.isValidElement<{ 'data-stage-tone': string }>(stage.leading))
-    assert.equal(stage.leading.props['data-stage-tone'], lifecycleStageTone(stage.id.slice('inbox-stage:'.length)),
+    assert.ok(React.isValidElement<{ stage: { key: string } }>(stage.leading))
+    assert.equal(stage.leading.props.stage.key, stage.id.slice('inbox-stage:'.length),
       'the same tone as the stage’s pill on a row')
   }
   const current = (search: string) => rows(build({ inboxStages: INBOX_STAGES, search }), 'inbox')

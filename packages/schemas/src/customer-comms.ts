@@ -1,3 +1,4 @@
+import { CrmOptionStyleSchema } from './crm-option-style.js'
 import { z } from 'zod'
 
 import { CommsContactSummarySchema } from './comms-contacts.js'
@@ -169,7 +170,7 @@ export const CommsLatestMessageSchema = z.object({
 export type CommsLatestMessage = z.infer<typeof CommsLatestMessageSchema>
 
 /** A contact's lifecycle stage, as its team's CRM keys and names it. */
-export const CommsLifecycleStageSchema = z.object({
+export const CommsLifecycleStageSchema = CrmOptionStyleSchema.extend({
   key: z.string().min(1),
   label: z.string().min(1),
 }).strict()
