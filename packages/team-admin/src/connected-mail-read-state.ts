@@ -13,7 +13,7 @@ import { mailboxDialOptions, mailboxEndpointsFor } from './mailbox-connection-en
 export const markConnectedMailConversationRead = async (
   prisma: PrismaClient,
   actor: Actor,
-  input: { source: 'gmail' | 'mailbox'; accountId: string; threadId: string; messageIds: string[] },
+  input: { source: 'gmail' | 'mailbox'; accountId: string; threadId: string; messageIds: string[]; folder?: string },
   deps: ConnectedMailDeps,
 ): Promise<void> => {
   const conversation = await readConnectedMailConversation(prisma, actor, input, deps)
@@ -44,7 +44,7 @@ export const markConnectedMailConversationRead = async (
   }
   const connection = await mailboxForActor(prisma, actor, input.accountId, deps.authorizeSharedMailboxRead)
   const token = parseMailboxThreadToken(input.threadId, {
-    accountId: input.accountId, folder: 'INBOX', secret: deps.threadTokenSecret ?? '',
+    accountId: input.accountId, folder: input.folder ?? 'INBOX', secret: deps.threadTokenSecret ?? '',
   })
   const uids = input.messageIds.map(Number)
   if (!token?.uidValidity || uids.some((uid) => !Number.isInteger(uid) || uid <= 0 || uid > 0xffffffff)) {

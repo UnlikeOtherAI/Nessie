@@ -162,6 +162,7 @@ export const ConnectedMailAccountsQuerySchema = z.object({}).strict()
 export type ConnectedMailAccountsQuery = z.infer<typeof ConnectedMailAccountsQuerySchema>
 
 export const ConnectedMailThreadsQuerySchema = z.object({
+  folder: z.string().min(1).max(500).optional(),
   cursor: z.string().min(1).max(2000).optional(),
   query: z.string().trim().min(1).max(500).optional(),
   unreadOnly: z.union([
@@ -236,6 +237,7 @@ export type ConnectedMailSendInput = z.infer<typeof ConnectedMailSendInputSchema
 
 /** SMTP sends use this id to replay a known action, never a provider call. */
 export const ConnectedMailboxSendInputSchema = ConnectedMailComposeInputSchema.extend({
+  folder: z.string().min(1).max(500).optional(),
   idempotencyKey: z.string().uuid(),
 }).strict()
 export type ConnectedMailboxSendInput = z.infer<typeof ConnectedMailboxSendInputSchema>
@@ -248,6 +250,7 @@ export type ConnectedMailGmailDraftSendInput = z.infer<typeof ConnectedMailGmail
 
 /** An explicit human-open write, separate from provider PEEK reads. */
 export const ConnectedMailMarkReadInputSchema = z.object({
+  folder: z.string().min(1).max(500).optional(),
   messageIds: z.array(z.string().min(1).max(500)).min(1).max(200)
     .refine((ids) => new Set(ids).size === ids.length, 'Messages must be unique'),
 }).strict()

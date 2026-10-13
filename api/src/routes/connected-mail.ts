@@ -162,11 +162,12 @@ export const registerConnectedMailRoutes = (app: FastifyInstance, deps: RouteDep
     const resolved = actor(request, reply)
     if (!resolved) return reply
     const params = parseInput(ConnectedMailConversationParamsSchema, request.params, reply, 'params')
-    if (!params) return reply
+    const query = parseInput(z.object({ folder: z.string().min(1).max(500).optional() }).strict(), request.query, reply, 'query')
+    if (!params || !query) return reply
     noStore(reply)
     try {
       const conversation = await readConnectedMailConversation(
-        prisma, resolved.mailActor, params, serviceDeps,
+        prisma, resolved.mailActor, { ...params, ...query }, serviceDeps,
       )
       return createApiResponse(conversation)
     } catch (error) {

@@ -20,6 +20,9 @@ export const cancelMailComposeCard = async (
   // malformed waiting card rather than leave a parked run behind.
   if (card.waitRunId) return false
   const claimed = await deps.prisma.$transaction(async (tx) => {
+    await tx.$queryRaw`SELECT id FROM agent_cards WHERE id = ${card.id}::uuid FOR UPDATE`
+    const current = await tx.agentCard.findUnique({ where: { id: card.id }, select: { resolvedActionKey: true } })
+    if (current?.resolvedActionKey === 'send') return false
     const result = await claimOpenAgentCard(tx, card, {
       status: 'cancelled', resolvedActionKey: 'cancel', resolvedAt: new Date(),
       resolvedByUserId: actorContext.actor.actorId,
