@@ -42,7 +42,7 @@ const html = '<h2>Launch plan</h2><p>Hello <strong>Casey</strong>,</p>'
 
 const fixtureFor = (source) => {
   const base = createMailFixtures()
-  let firstImageRead = true
+  let imageAvailable = false
   const accountId = source === 'gmail' ? 'gmail-1' : 'mailbox-1'
   const message = (threadId) => ({
     attachments: files.map((file, index) => ({ filename: file.filename, contentType: file.contentType,
@@ -55,13 +55,12 @@ const fixtureFor = (source) => {
     id: 'message-1', inReplyTo: null, messageId: null, receivedAt: '2026-10-13T09:00:00Z',
     subject: threadId === 'thread-1' ? 'Launch checklist' : 'Budget', threadId, to: ['alex@example.com'],
   })
-  return { ...base, accountId, respond: async (route, request) => {
+  return { ...base, accountId, recoverImageRead: () => { imageAvailable = true }, respond: async (route, request) => {
     const url = new URL(request.url())
     const attachment = url.pathname.match(/\/messages\/message-1\/attachments\/(\d+)$/)
     if (attachment) {
       const file = files[Number(attachment[1])]
-      if (Number(attachment[1]) === 0 && firstImageRead) {
-        firstImageRead = false
+      if (Number(attachment[1]) === 0 && !imageAvailable) {
         return route.fulfill({ status: 503, body: 'Temporary provider failure' })
       }
       return route.fulfill({ body: file.bytes, contentType: file.contentType,
@@ -117,6 +116,7 @@ try {
       await page.getByRole('button', { name: 'View launch-photo.png', exact: true }).click()
       const viewer = page.getByTestId('attachment-viewer')
       await viewer.getByText('Preview unavailable.', { exact: false }).waitFor()
+      fixture.recoverImageRead()
       await viewer.getByRole('button', { name: 'Retry', exact: true }).click()
       await viewer.getByRole('img', { name: 'launch-photo.png' }).waitFor()
       await page.waitForFunction(() => document.querySelector('[data-testid="attachment-viewer"] img')?.naturalWidth === 480)
