@@ -1,0 +1,48 @@
+import { z } from 'zod'
+
+/** The SIWC cookbook's ChatGPT Settings → Usage doorway. No credentials travel in this URL. */
+export const CHATGPT_MANAGE_USAGE_URL = 'https://chatgpt.com/settings/usage'
+
+const ApiOrigin = z.string().url().max(2048).superRefine((value, context) => {
+  try {
+    const url = new URL(value)
+    if (!['http:', 'https:'].includes(url.protocol) || url.origin !== value) throw new Error('Invalid origin')
+  } catch {
+    context.addIssue({ code: z.ZodIssueCode.custom, message: 'Use an exact canonical paired API origin.' })
+  }
+})
+
+/** Public doorway only. The native owner independently reloads all authority. */
+export const PersonalChatgptConnectIntentSchema = z.object({
+  version: z.literal(1), kind: z.literal('personal-chatgpt-connect'), apiOrigin: ApiOrigin,
+  executorId: z.string().uuid(), organizationId: z.string().uuid(), teamId: z.string().uuid(),
+  profileId: z.string().uuid().optional(),
+}).strict()
+export type PersonalChatgptConnectIntent = z.infer<typeof PersonalChatgptConnectIntentSchema>
+
+export const PersonalChatgptUnavailableReasonSchema = z.enum([
+  'runtime_update_required', 'runtime_untracked', 'runtime_inventory_unknown', 'host_sessions_active',
+  'elevated_runtime_active', 'native_context_unsupported', 'interactive_user_required', 'service_barrier_unavailable',
+  'connection_unavailable', 'owner_authority_unavailable', 'deployment_ineligible', 'plan_permission_missing',
+  'registration_unavailable', 'account_replacement_requires_consent', 'refresh_uncertain', 'credential_process_unknown',
+])
+
+/** No authorization URL/state/code, credential, identity profile or quota estimate. */
+export const PersonalChatgptProfileStatusSchema = z.object({
+  profileId: z.string().uuid(), apiOrigin: ApiOrigin, executorId: z.string().uuid(),
+  organizationId: z.string().uuid(), teamId: z.string().uuid(),
+  phase: z.enum(['unavailable', 'disconnected', 'signing_in', 'identity_only', 'ready', 'reconnecting', 'disconnecting']),
+  reason: PersonalChatgptUnavailableReasonSchema.nullable(), planEnabled: z.boolean(),
+  hostExecutionRestricted: z.boolean(), operationId: z.string().uuid().nullable(),
+}).strict()
+export type PersonalChatgptProfileStatus = z.infer<typeof PersonalChatgptProfileStatusSchema>
+
+/** These operations run on the owning computer; web/service transports carry public intent only. */
+export const PersonalChatgptConsoleOperationSchema = z.discriminatedUnion('operation', [
+  z.object({ operation: z.literal('status'), intent: PersonalChatgptConnectIntentSchema }).strict(),
+  z.object({ operation: z.literal('start'), intent: PersonalChatgptConnectIntentSchema }).strict(),
+  z.object({ operation: z.literal('cancel'), operationId: z.string().uuid() }).strict(),
+  z.object({ operation: z.literal('disconnect'), intent: PersonalChatgptConnectIntentSchema.extend({
+    profileId: z.string().uuid(),
+  }) }).strict(),
+])

@@ -9,6 +9,7 @@ import { ModelCombobox } from './ModelCombobox'
 import { findProfile } from './model-picker-rows'
 import { ModelUnavailableNotice } from './ModelUnavailableNotice'
 import { LocalModelNotice } from '../../local-inference/LocalModelNotice'
+import { modelOptionUsesExecutor } from './model-options'
 
 type AgentModelFieldProps = {
   disabled: boolean
@@ -40,6 +41,7 @@ const SelectionDetail = ({ profiles, selected, tiers }: {
 }) => {
   const { t } = useTranslation('agents')
   const { t: tiersT } = useTranslation('modelTiers')
+  if (selected.source === 'personal_plan') return null
   const tier = tiers ? findTier(tiers, selected) : null
   const profile = tier ? null : findProfile(profiles, selected)
   if (profile) {
@@ -99,12 +101,13 @@ export const AgentModelField = ({
       />
       {unavailable ? <ModelUnavailableNotice model={model} /> : null}
       {selected ? <SelectionDetail profiles={profiles} selected={selected} tiers={tiers} /> : null}
-      {selected?.source === 'local' ? <LocalModelNotice agentId={agentId} option={selected} /> : null}
-      <p className="form-field-help text-xs leading-5 text-[color:var(--tx3)]">
+      {selected && modelOptionUsesExecutor(selected)
+        ? <LocalModelNotice agentId={agentId} option={selected} /> : null}
+      {selected?.source !== 'personal_plan' ? <p className="form-field-help text-xs leading-5 text-[color:var(--tx3)]">
         {t('overhaul.localIntro')}{' '}
         <Link className="underline" to="/settings/accounts?tab=ai">{t('overhaul.connectedAccounts')}</Link>
         {t('overhaul.localNoCloud')}
-      </p>
+      </p> : null}
       {error ? <p className="text-xs text-[color:var(--danger-text)]" role="alert">{error}</p> : null}
     </div>
   )

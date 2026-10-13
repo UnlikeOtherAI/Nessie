@@ -15,44 +15,45 @@ import { AgentModelField } from '../../src/components/features/agents/designer/A
 import { LocalInferenceEnablement } from '../../src/components/features/local-inference/LocalInferenceEnablement'
 import { LocalInferenceHostStatus } from '../../src/components/features/local-inference/LocalInferenceHostStatus'
 import { LocalOllamaSection } from '../../src/pages/settings/connections/LocalOllamaSection'
-import { usePrepareLocalInferenceBinding } from '../../src/facades/local-inference/hooks'
+import { usePrepareLocalInferenceBinding, type LocalInferenceHost } from '../../src/facades/local-inference/hooks'
 import type { AgentModelOption } from '../../src/lib/api-client'
 import '../../src/styles.css'
 
 const HOST_DESKTOP = '00000000-0000-4000-8000-0000000000d1'
 const HOST_EXECUTOR = '00000000-0000-4000-8000-0000000000e1'
 const HOST_UNKNOWN = '00000000-0000-4000-8000-0000000000f1'
+const HOST_CHATGPT = '00000000-0000-4000-8000-0000000000f2'
 const AGENT_ONLINE = '00000000-0000-4000-8000-0000000000a1'
 const AGENT_OFFLINE = '00000000-0000-4000-8000-0000000000a2'
 const AGENT_UNKNOWN = '00000000-0000-4000-8000-0000000000a3'
+const AGENT_BUILTIN = '00000000-0000-4000-8000-0000000000a4'
 
-type Host = {
-  availability: 'online' | 'offline' | 'unknown'
-  executorId: string | null
-  id: string
-  lastSeenAt: string | null
-  models: Array<{ manifestDigest: string; name: string }>
-  paused: boolean
-  status: 'active' | 'revoked'
-  transport: 'desktop' | 'executor'
-}
+type Host = LocalInferenceHost
 
 const hosts: Host[] = [
   {
+    role: 'local_weights', displayLabel: 'Desktop computer', personalProfileId: null, personalTeamId: null,
     availability: 'online', executorId: null, id: HOST_DESKTOP,
     lastSeenAt: '2026-09-20T09:00:00.000Z',
     models: [{ manifestDigest: 'a'.repeat(64), name: 'qwen3:8b' }],
     paused: false, status: 'active', transport: 'desktop',
   },
   {
+    role: 'local_weights', displayLabel: 'Paired computer', personalProfileId: null, personalTeamId: null,
     availability: 'offline', executorId: 'executor-ollama', id: HOST_EXECUTOR,
     lastSeenAt: '2026-09-20T08:00:00.000Z',
     models: [{ manifestDigest: 'b'.repeat(64), name: 'gemma4:12b' }],
     paused: false, status: 'active', transport: 'executor',
   },
   {
+    role: 'local_weights', displayLabel: 'Unknown computer', personalProfileId: null, personalTeamId: null,
     availability: 'unknown', executorId: 'executor-unknown', id: HOST_UNKNOWN,
     lastSeenAt: null, models: [], paused: false, status: 'active', transport: 'executor',
+  },
+  {
+    role: 'chatgpt', displayLabel: 'Study computer', personalProfileId: '11111111-1111-4111-8111-111111111111',
+    personalTeamId: 'team-design', availability: 'online', executorId: 'executor-chatgpt', id: HOST_CHATGPT,
+    lastSeenAt: new Date().toISOString(), models: [], paused: false, status: 'active', transport: 'executor',
   },
 ]
 
@@ -75,6 +76,14 @@ const openAiOption: AgentModelOption = {
   providerDisplayName: 'OpenAI API',
 }
 
+const personalOption: AgentModelOption = {
+  displayName: 'GPT-6.1 Sol', providerDisplayName: 'ChatGPT', source: 'personal_plan',
+  model: 'chatgpt:opaque-profile:gpt-6.1-sol', provider: 'executor/chatgpt',
+  localInferenceHostId: HOST_CHATGPT, localManifestDigest: 'd'.repeat(64),
+  inferenceSource: { kind: 'chatgpt', processing: 'openai_cloud', billingSource: 'personal_plan',
+    profileId: '11111111-1111-4111-8111-111111111111', accountGeneration: 1, consentRevision: 1 },
+}
+
 let teamEnabled = false
 const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
 type AvailabilityMode = 'online' | 'offline' | 'unknown' | 'expired' | 'short-lived' | 'unavailable'
@@ -82,11 +91,15 @@ let availabilityMode: AvailabilityMode = 'online'
 const calls: Array<{ body?: unknown; method: string; path: string }> = []
 
 const availability = (agentId: string) => ({
-  availability: agentId === AGENT_ONLINE
+  availability: agentId === AGENT_ONLINE || agentId === AGENT_BUILTIN
     ? ['expired', 'short-lived', 'unavailable'].includes(availabilityMode) ? 'online' : availabilityMode
     : agentId === AGENT_OFFLINE ? 'offline' : 'unknown',
   reason: agentId === AGENT_ONLINE ? 'ready' : agentId === AGENT_OFFLINE ? 'host_offline' : 'authority_unavailable',
   revision: 1,
+  ...(agentId === AGENT_BUILTIN ? { inference: {
+    provider: 'executor/chatgpt', source: personalOption.inferenceSource, hostId: HOST_CHATGPT,
+    executorId: 'executor-chatgpt', computerLabel: 'Study computer', modelName: personalOption.model,
+  } } : {}),
   serverTime: new Date().toISOString(),
   validUntil: new Date(Date.now() + (availabilityMode === 'expired' ? -1000
     : availabilityMode === 'short-lived' ? 750 : 60_000)).toISOString(),
@@ -116,7 +129,8 @@ const client = {
     calls.push({ body, method: 'POST', path })
     if (path.endsWith('/local-inference/prepare')) {
       const model = body && typeof body === 'object' && 'modelName' in body ? body.modelName : null
-      return { bindingId: model === openAiOption.model ? 'binding-openai' : 'binding-exact' }
+      return { bindingId: model === personalOption.model ? 'binding-chatgpt'
+        : model === openAiOption.model ? 'binding-openai' : 'binding-exact' }
     }
     const host = hosts.find((candidate) => path.includes(candidate.id))
     if (host && /\/(pause|resume|revoke)$/.test(path)) return undefined
@@ -159,7 +173,7 @@ const Designer = () => {
         loading={false}
         model={selected.model}
         onSelect={(option) => { setSavedBinding(null); setSelected(option) }}
-        options={[localOption, openAiOption]}
+        options={[localOption, openAiOption, personalOption]}
         provider={selected.provider}
         selected={selected}
         streaming={false}
@@ -178,6 +192,9 @@ const Presence = () => (
     <div className="grid gap-2" data-testid="agent-list">
       <p>Online local agent <AgentAvailability agentId={AGENT_ONLINE} canRepair localBindingId="binding-online" provider="local/ollama" /></p>
       <p>Offline local agent <AgentAvailability agentId={AGENT_OFFLINE} canRepair localBindingId="binding-offline" provider="local/ollama" /></p>
+      <p>Private ChatGPT agent <AgentAvailability agentId={AGENT_ONLINE} canRepair provider="executor/chatgpt" /></p>
+      <p>Private PA choice <AgentAvailability agentId={AGENT_BUILTIN} canRepair={false}
+        provider="openrouter" systemManaged /></p>
     </div>
     <div className="border-t border-[color:var(--sep)] pt-3" data-testid="agent-detail">
       <h3 className="font-medium">Unknown local agent</h3>

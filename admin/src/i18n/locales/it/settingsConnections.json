@@ -414,6 +414,10 @@
     "privateAgents": "Altri {{count}} agenti sono privati dei rispettivi proprietari e non sono visibili qui."
   },
   "localInference": {
+    "usingChatgptPlan": "Usa il tuo piano ChatGPT",
+    "manageChatgptUsage": "Gestisci utilizzo",
+    "personalPlanDisclosure": "OpenAI elabora queste richieste con il tuo piano ChatGPT. Nessie non aggiunge costi di inferenza. Solo i tuoi agenti privati possono usarlo.",
+    "personalPlanUnavailable": "Il tuo computer o account ChatGPT non è disponibile. Apri Nessie su quel computer per ricollegare l’account.",
     "policy": {
       "allow": "Consenti Ollama locale",
       "descriptionOrganisation": "Consenti alle persone di questa organizzazione di usare un modello installato sul proprio computer. Questo permette solo la configurazione: Nessie non rileva, esamina né attiva il computer di nessuno.",

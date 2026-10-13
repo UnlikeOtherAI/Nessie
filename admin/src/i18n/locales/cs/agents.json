@@ -1,5 +1,10 @@
 {
   "availability": {
+    "chatgpt": {
+      "online": "ChatGPT je připravený",
+      "offline": "Počítač pro ChatGPT je offline",
+      "unknown": "Dostupnost ChatGPT není známá"
+    },
     "online": "Místní model je online",
     "offline": "Místní model je offline",
     "unknown": "Dostupnost místního modelu není známa",
@@ -360,7 +365,7 @@
     "linkSubscription": "Propojit osobní předplatné…",
     "modelSources": {
       "computers": "Vaše počítače",
-      "subscriptions": "Vaše předplatná",
+      "subscriptions": "Vaše AI tarify",
       "ledger": "Modely Ledger",
       "profiles": "Profily podle účelu"
     },

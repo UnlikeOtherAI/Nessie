@@ -78,6 +78,26 @@ kernel observation without emitting an old transport close, so the new adapter
 must reconcile the dead claim itself. The observed-close fixture instead awaits
 the original runner's rejection and lock release before journal access. Cleanup
 awaits journal reconciliation before removing only the owned fixture directory.
+
+
+The managed child command fixtures also verify fixed-release native launch and
+refusal of injected Node arguments or an unrelated bundle. CLI parsing remains
+covered by the existing executor `index`, workspace, command and distribution
+fixtures after its structural parser was extracted from the runtime entry.
+
+Linux native inputs require actual Linux validation, independently of the
+portable TypeScript gate. Run `cargo test --locked --offline --manifest-path
+executor/native/Cargo.toml -- --test-threads=1` in the owned Fedora verification
+checkout. Kernel tests cover boot gating, fork/exit observation, same-inode flock
+recovery and public inventory-transition crash phases. They use explicit kernel
+fixtures; no temporary binary is accepted as an installed release. Installed
+inventory additionally requires the root-owned readonly release, its trusted
+post-install machine lock, and a caller launched by that release. Test refusal
+with unmanaged Node, a live elevated runtime, surviving descendants and loader
+overrides. Package install/remove checks must retain the machine admission inode.
+No test in this checkpoint calls OAuth or writes a provider token. Windows helper
+coverage does not prove Linux inventory or production signing eligibility.
+
 Optional title producer fixtures cover first private PA/Designer sends without a
 UOA billing session and captured omission surviving a later selection. Worker
 fixtures assert that omitted/legacy jobs read neither thread nor message input,
@@ -88,6 +108,19 @@ boundary fixtures, not installed runtime activation evidence.
 Acceptance/interruption contention fixtures create a genuine parent Executor,
 independent Ed25519 companion delegation and exact cloud host relation before
 exercising both database lock orders. They preserve the registration constraints.
+Their custodian has a real local fixture organisation membership, as required by
+the host relation. The process concurrency case independently inspects its live
+child generation; a fake that reports other PIDs absent cannot prove that race.
+
+The shared admin picker journey passed headlessly on Minis at 1280 and 390 pixels
+on `47e2ace6c`: exact ChatGPT binding Save, cloud/fee disclosure, source grouping,
+availability labels, keyboard access and settled popover motion. This is mocked
+browser evidence; public API readiness and native authentication still need their
+actual consumer checks. The Maxis checkpoint at `8edc5ee54` applied all 563
+migrations and completed 89/95 tasks; fixture/schema lint, the fake cross-process
+inspector, admin effort typing, deployment-provider typing and missing race
+custodian membership caused its six failed tasks. These causes are repaired in
+source; the updated focused gate must run before delivery.
 
 The API `test:chatgpt-auth` task includes actual migrated database and signed
 daemon claim/accept fixtures for custom private agents and global PA/Designer
@@ -108,3 +141,10 @@ preserving the owned physical host. Central execution remains pending.
 Admission fixtures retain workspace visibility on global system builtins; privacy
 is supplied by the owner channel and funding overlay. Scoped settings retain the
 actual fixture owner as their required product audit author.
+
+On Windows, a concurrent native observer can encounter EPERM/EACCES/EBUSY while
+NTFS completes another claimant's deletion. Admission translates that observation
+to typed busy and preserves the claim; it never treats denied access as absence.
+The concurrent stale-recovery fixture using an explicit native helper exercises
+this delete/inspection race. The next acquire can independently re-inspect after
+the kernel has finished, without a timed lease steal or manual lock deletion.

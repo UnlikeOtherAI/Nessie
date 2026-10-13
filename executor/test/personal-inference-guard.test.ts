@@ -31,12 +31,12 @@ const authority: PersonalInferenceAuthority = {
 const protection = { profileId: 'profile-a', principal, backgroundConsentRevision: null }
 const security = { platform: 'win32' as const, helper: verifyInferenceTestState }
 
-const fixture = async () => {
+const fixture = async (realAdmissionProcesses = false) => {
   const directory = await mkdtemp(join(tmpdir(), 'nessie-personal-guard-'))
   await ensureOwnerOnlyStateDirectory(directory, security)
   const guard = PersonalInferenceGuard.open({ directory, security,
     processIdentity: async () => ({ pid: 2_000_000_000, startedAt: '1' }),
-    admissionLock: { processes: {
+    admissionLock: realAdmissionProcesses ? undefined : { processes: {
       identify: async (pid) => pid === process.pid ? { pid, startedAt: '1' } : undefined,
       isAlive: (pid) => pid === process.pid,
     } },
@@ -119,7 +119,7 @@ test('a missing fence beside persisted profiles fails closed', async () => {
 })
 
 test('credential activation and another process host admission cannot cross the same barrier', async () => {
-  const { directory, guard, clean } = await fixture()
+  const { directory, guard, clean } = await fixture(true)
   const child = spawn(process.execPath, ['--import', 'tsx', fileURLToPath(
     new URL('./fixtures/personal-inference-guard-child.mjs', import.meta.url)), directory], {
     stdio: ['pipe', 'pipe', 'pipe'], windowsHide: true,
@@ -344,5 +344,29 @@ test('an unresolved native credential writer prevents last-profile deactivation 
     helperAlive = false
     await guard.deactivate(protection.profileId, async () => undefined)
     await guard.assertExecutionAuthority(null)
+  } finally { await clean() }
+})
+
+
+test('boot-born credential claims do not confuse repeated Linux PID/start ticks after a reboot', async () => {
+  const { directory, clean } = await fixture()
+  const originalBoot = '11111111-1111-4111-8111-111111111111'
+  let boot: string | undefined = originalBoot
+  const guard = PersonalInferenceGuard.open({ directory, security,
+    processIdentity: async () => ({ pid: 2_000_000_000, startedAt: '100', bootId: originalBoot }),
+    kernelBootId: async () => boot, verifyRuntimeInventory: async () => true,
+    admissionLock: { processes: {
+      identify: async (pid) => ({ pid, startedAt: pid === process.pid ? '1' : '100' }), isAlive: () => true,
+    } },
+  })
+  try {
+    await guard.activate(protection, async () => undefined)
+    assert.equal((await guard.status()).registrations[0]!.bootId, originalBoot)
+    await assert.rejects(guard.deactivate(protection.profileId, async () => undefined), /credential_process_live/u)
+    boot = undefined
+    await assert.rejects(guard.deactivate(protection.profileId, async () => undefined), /credential_process_live/u)
+    boot = '22222222-2222-4222-8222-222222222222'
+    await guard.deactivate(protection.profileId, async () => undefined)
+    assert.equal((await guard.status()).protection, null)
   } finally { await clean() }
 })

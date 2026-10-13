@@ -11,7 +11,7 @@ const id = (suffix: number) => `00000000-0000-4000-8000-${String(suffix).padStar
 const config = loadConfig({ argv: [], env: {} })
 const keys = generateKeyPairSync('ed25519')
 const key = keys.publicKey.export({ format: 'der', type: 'spki' }).toString('base64url')
-const privateKey = keys.privateKey.export({ format: 'pem', type: 'pkcs8' }).toString()
+const privateKey = keys.privateKey.export({ format: 'der', type: 'pkcs8' }).toString('base64url')
 const fixture = () => {
   const source = { kind: 'chatgpt', processing: 'openai_cloud', billingSource: 'personal_plan',
     profileId: id(3), accountGeneration: 1, consentRevision: 1 }
