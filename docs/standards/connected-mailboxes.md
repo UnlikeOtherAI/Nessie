@@ -769,3 +769,13 @@ Clients receipt belongs to this conversation, and applies the existing named
 approver, selected-team, conversation and mailbox authority checks. Send and
 Cancel still resolve the original approval; a missing or changed proposal
 shows an unavailable state instead of opening an unrelated draft.
+
+Clients frozen proposals accept the same bounded `attachmentIds` selection as
+the send tool. The full argument hash covers that selection. Preview reads
+check each stored file through the normal selected-team attachment ACL, verify
+its immutable bytes through the shared bounded mail file reader, and return
+only authorized name/type/size and ordinary authenticated download paths. A
+removed, unreadable, cross-team or missing file makes the proposal unavailable.
+The shared attachment cards and viewer show those files inside the review form;
+there is no separate upload or access grant. Attachment-free older preview
+responses retain their original shape.
