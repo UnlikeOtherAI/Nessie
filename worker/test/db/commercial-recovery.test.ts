@@ -15,18 +15,22 @@ test.before(() => { assert.ok(process.env.DATABASE_URL, 'commercial recovery req
 const fixture = async () => {
   const prisma = new PrismaClient()
   const suffix = randomUUID()
-  const org = await prisma.organization.create({ data: { name: 'Recovery fixture', externalOrgId: suffix } })
-  const user = await prisma.user.create({ data: {
+  const { org, user, team, agent } = await prisma.$transaction(async tx => {
+  const org = await tx.organization.create({ data: { name: 'Recovery fixture', externalOrgId: suffix } })
+  const user = await tx.user.create({ data: {
     email: `${suffix}@example.test`, displayName: 'Local fixture', uoaSub: `sub-${suffix}`,
   } })
-  await prisma.organizationMember.create({ data: { organizationId: org.id, userId: user.id, role: 'admin' } })
-  const project = await prisma.project.create({ data: { organizationId: org.id, name: 'Recovery team' } })
-  const team = await prisma.team.create({ data: { name: 'Recovery team', projectId: project.id } })
-  await prisma.project.update({ where: { id: project.id }, data: { teamId: team.id } })
-  await prisma.teamMember.create({ data: { teamId: team.id, userId: user.id } })
-  const agent = await prisma.agent.create({ data: { organizationId: org.id, name: 'Personal Assistant',
-    agentKind: 'personal_assistant', systemManaged: true,
+  await tx.organizationMember.create({ data: { organizationId: org.id, userId: user.id, role: 'admin' } })
+  const project = await tx.project.create({ data: { organizationId: org.id, name: 'Recovery team' } })
+  const team = await tx.team.create({ data: { name: 'Recovery team', projectId: project.id } })
+  await tx.project.update({ where: { id: project.id }, data: { teamId: team.id } })
+  await tx.teamMember.create({ data: { teamId: team.id, userId: user.id } })
+  const agent = await tx.agent.create({ data: { organizationId: org.id, name: 'Personal Assistant',
+    agentKind: 'personal_assistant', systemManaged: true, surfacePolicy: 'dm_only',
+    delegationMode: 'act_as_requesting_user',
   } })
+  return { org, user, team, agent }
+  }, { timeout: 15_000 }).catch(async error => { await prisma.$disconnect(); throw error })
   const recipient = { userId: user.id, teamId: team.id, agentId: agent.id }
   const event: CommercialEventV1 = { product: 'nessie', organisation_id: suffix, event_id: `evt-${suffix}`,
     incident_id: `incident-${suffix}`, category: 'storage', stage: 'initial',
@@ -156,11 +160,11 @@ test('lost acknowledgement resumes committed receipts and fresh revoked recipien
       },
     } as unknown as ReturnType<typeof createCommercialClient>
     const deps = { prisma: f.prisma, authority, resolveRecipient: async () => f.recipient }
-    await sweepCommercialRecovery(deps)
+    await sweepCommercialRecovery(deps, { organizationIds: [f.org.id] })
     failing = false
     await f.prisma.$executeRaw`UPDATE commercial_work_state SET next_poll_at = NOW()
       WHERE organization_id = ${f.org.id}::uuid`
-    await sweepCommercialRecovery(deps)
+    await sweepCommercialRecovery(deps, { organizationIds: [f.org.id] })
     assert.equal(acknowledged.length, 2)
     assert.equal(await f.prisma.userAlert.count({ where: { organizationId: f.org.id } }), 1)
     assert.equal(await f.prisma.message.count({ where: { thread: { channel: { organizationId: f.org.id } } } }), 1)
@@ -168,7 +172,7 @@ test('lost acknowledgement resumes committed receipts and fresh revoked recipien
     deps.resolveRecipient = async () => { revoked = true; return f.recipient }
     await f.prisma.$executeRaw`UPDATE commercial_work_state SET next_poll_at = NOW()
       WHERE organization_id = ${f.org.id}::uuid`
-    await sweepCommercialRecovery(deps)
+    await sweepCommercialRecovery(deps, { organizationIds: [f.org.id] })
     assert.equal(await f.prisma.userAlert.count({ where: { organizationId: f.org.id } }), 1)
   } finally { await f.cleanup() }
 })
@@ -186,13 +190,14 @@ test('durable tenant scheduling gives a failed company no starvation or duplicat
       return { schema_version: 1, events: [] }
     } } as unknown as ReturnType<typeof createCommercialClient>
     const deps = { prisma: failed.prisma, authority }
-    assert.equal(await sweepCommercialRecovery(deps, { limit: 1 }), 1)
-    assert.equal(await sweepCommercialRecovery(deps, { limit: 1 }), 1)
+    const options = { limit: 1, organizationIds: [failed.org.id, healthy.org.id] }
+    assert.equal(await sweepCommercialRecovery(deps, options), 1)
+    assert.equal(await sweepCommercialRecovery(deps, options), 1)
     assert.deepEqual(polled, [failed.org.externalOrgId, healthy.org.externalOrgId])
     polled.length = 0
     await failed.prisma.$executeRaw`UPDATE commercial_work_state SET next_poll_at = NOW()
       WHERE organization_id IN (${failed.org.id}::uuid, ${healthy.org.id}::uuid)`
-    await Promise.all([sweepCommercialRecovery(deps, { limit: 1 }), sweepCommercialRecovery(deps, { limit: 1 })])
+    await Promise.all([sweepCommercialRecovery(deps, options), sweepCommercialRecovery(deps, options)])
     assert.equal(polled.length, 2)
     assert.equal(new Set(polled).size, 2, 'replicas cannot both claim the same due company')
   } finally { await failed.cleanup(); await healthy.cleanup() }

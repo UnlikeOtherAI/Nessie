@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto'
-import type { PrismaClient } from '@prisma/client'
+import { Prisma, type PrismaClient } from '@prisma/client'
 import {
   commercialClientFor, publishMessageEnvelope, type createCommercialClient, type PgRealtimeTransport,
 } from '@nessie/runtime'
@@ -22,23 +22,28 @@ export type CommercialRecoveryDeps = {
 
 /** Each tenant keeps its due position across restart; failed tenants do not starve later ones. */
 export const sweepCommercialRecovery = async (
-  deps: CommercialRecoveryDeps, options: { limit?: number } = {},
+  deps: CommercialRecoveryDeps, options: { limit?: number; organizationIds?: readonly string[] } = {},
 ): Promise<number> => {
   const { prisma } = deps
+  if (options.organizationIds?.length === 0) return 0
+  const ids = options.organizationIds?.map(id => Prisma.sql`${id}::uuid`)
   const authority = deps.authority ?? commercialClientFor(prisma)
-  await prisma.$executeRaw`INSERT INTO commercial_work_state (organization_id)
-    SELECT id FROM organizations WHERE external_org_id IS NOT NULL ON CONFLICT (organization_id) DO NOTHING`
+  await prisma.$executeRaw(Prisma.sql`INSERT INTO commercial_work_state (organization_id)
+    SELECT id FROM organizations WHERE external_org_id IS NOT NULL
+    ${ids ? Prisma.sql`AND id IN (${Prisma.join(ids)})` : Prisma.empty}
+    ON CONFLICT (organization_id) DO NOTHING`)
   const token = randomUUID()
   const limit = Math.max(1, Math.min(options.limit ?? 5, 20))
-  const claimed = await prisma.$queryRaw<Array<{ organization_id: string; external_org_id: string }>>`
+  const claimed = await prisma.$queryRaw<Array<{ organization_id: string; external_org_id: string }>>(Prisma.sql`
     WITH due AS (SELECT w.organization_id FROM commercial_work_state w
       JOIN organizations o ON o.id = w.organization_id WHERE o.external_org_id IS NOT NULL
       AND w.next_poll_at <= NOW() AND (w.lease_until IS NULL OR w.lease_until <= NOW())
+      ${ids ? Prisma.sql`AND w.organization_id IN (${Prisma.join(ids)})` : Prisma.empty}
       ORDER BY w.next_poll_at, w.organization_id FOR UPDATE OF w SKIP LOCKED LIMIT ${limit})
     UPDATE commercial_work_state w SET lease_token = ${token}::uuid,
       lease_until = NOW() + INTERVAL '5 minutes', next_poll_at = NOW() + INTERVAL '1 minute'
     FROM due, organizations o WHERE w.organization_id = due.organization_id AND o.id = w.organization_id
-    RETURNING w.organization_id, o.external_org_id`
+    RETURNING w.organization_id, o.external_org_id`)
   for (const org of claimed) {
     try {
       // Storage outage must not suppress overdue-payment delivery (or vice versa).
