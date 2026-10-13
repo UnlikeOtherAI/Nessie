@@ -794,5 +794,13 @@
     "saved": "Saved.",
     "saveError": "Could not save. Try again.",
     "everyMinutes": "Check every {{minutes}} minutes."
+  },
+  "mailAutomation": {
+    "title": "Folder actions",
+    "description": "Choose what happens when new email arrives. Inherit uses the whole-mailbox default.",
+    "default": "Whole mailbox",
+    "inherit": "Inherit",
+    "none": "No action",
+    "permissionHint": "Only agents with existing access are available. Sending and approval permissions stay unchanged."
   }
 }

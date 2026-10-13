@@ -1,0 +1,86 @@
+import type { Prisma, PrismaClient } from '@prisma/client'
+import { buildVisibleAgentWhere, writeAuditEntryInTransaction } from '@nessie/db'
+import { loadLedgerIdentitySettings } from '@nessie/runtime'
+import { MailAutomationStoredSettingsSchema, mailAutomationTeamSettings,
+  type AuthorizedActionContext, type MailAutomationSettings, type MailAutomationAction } from '@nessie/schemas'
+import { captureScheduledLaunchOrigin, mailAutomationAgentAuthorized, mailboxPersonalAssistantWhere } from '@nessie/team-admin'
+import type { RouteDeps } from '../../routes/types.js'
+import { loadAccount } from './account-reads.js'
+import type { AccountViewer } from './account-sources.js'
+import { readMailAutomationFolders } from './mail-automation-folders.js'
+import { ensureMailRoutingTrigger } from './mail-automation-triggers.js'
+
+export const mailAutomationSettings = async (
+  deps: RouteDeps, viewer: AccountViewer, actor: AuthorizedActionContext,
+  target: { id: string; kind: string },
+  write?: { defaultAction: MailAutomationAction; folderActions: Record<string, MailAutomationAction> },
+): Promise<MailAutomationSettings | 'forbidden' | 'invalid' | null> => {
+  if (target.kind !== 'mailbox' && target.kind !== 'comms') return null
+  const account = await loadAccount(deps.prisma, viewer, { id: target.id, kind: target.kind })
+  if (!account || account.purpose !== 'mail') return null
+  const canManage = account.owner.kind === 'person' ? account.owner.isViewer : viewer.isManager
+  if (write && !canManage) return 'forbidden'
+  const where = { id: target.id, organizationId: viewer.organizationId, ...(target.kind === 'comms'
+    ? { ownerUserId: viewer.userId, teamId: viewer.teamId }
+    : account.owner.kind === 'team' ? { ownerUserId: null, teamId: viewer.teamId } : { ownerUserId: viewer.userId, teamId: null }) }
+  const folders = await readMailAutomationFolders(deps, { id: target.id, kind: target.kind })
+  const candidates = await deps.prisma.agent.findMany({ where: { AND: [
+    { organizationId: viewer.organizationId, deletedAt: null }, { OR: [
+      buildVisibleAgentWhere({ organizationId: viewer.organizationId, teamId: viewer.teamId, userId: viewer.userId }),
+      mailboxPersonalAssistantWhere(viewer.userId),
+    ] },
+  ] }, select: { id: true, name: true }, orderBy: { name: 'asc' } })
+  const source = target.kind === 'comms' ? 'provider' as const : 'mailbox' as const
+  const agents: MailAutomationSettings['agents'] = []
+  for (const agent of candidates) if (await mailAutomationAgentAuthorized(deps.prisma, {
+    accountId: target.id, source, organizationId: viewer.organizationId,
+    teamId: viewer.teamId, ownerUserId: viewer.userId, agentId: agent.id,
+  })) agents.push(agent)
+  const allowed = new Set(agents.map((agent) => agent.id))
+  const folderSet = new Set(folders.map((folder) => folder.id))
+  const selections = write ? [write.defaultAction, ...Object.values(write.folderActions)] : []
+  if (write && (Object.keys(write.folderActions).some((id) => !folderSet.has(id))
+    || selections.some((action) => action !== 'inherit' && action !== 'none' && !allowed.has(action))
+    || (target.kind === 'comms' && new Set(Object.values(write.folderActions)
+      .filter((action) => action !== 'inherit' && action !== 'none')).size > 1))) return 'invalid'
+  const capture = write ? captureScheduledLaunchOrigin({ actorContext: actor,
+    ledgerSigningConfigured: loadLedgerIdentitySettings() !== null }) : null
+  if (write && capture?.kind !== 'captured') return 'forbidden'
+  const shared = account.owner.kind === 'team'
+  return deps.prisma.$transaction(async (tx) => {
+    if (target.kind === 'comms') await tx.$queryRaw`SELECT id FROM comms_connections WHERE id = ${target.id}::uuid FOR UPDATE`
+    else await tx.$queryRaw`SELECT id FROM mailbox_connections WHERE id = ${target.id}::uuid FOR UPDATE`
+    const row = target.kind === 'comms'
+      ? await tx.commsConnection.findFirst({ where, select: { mailAutomationSettings: true } })
+      : await tx.mailboxConnection.findFirst({ where, select: { mailAutomationSettings: true } })
+    if (!row) return null
+    const current = mailAutomationTeamSettings(row.mailAutomationSettings, viewer.teamId)
+    const settings = write ?? current ?? { defaultAction: 'inherit' as const, folderActions: {} }
+    if (write) {
+      const routingTriggerIds: Record<string, string> = {}
+      for (const agentId of new Set(selections.filter((action) => action !== 'inherit' && action !== 'none'))) {
+        if (!await mailAutomationAgentAuthorized(tx as unknown as PrismaClient, { accountId: target.id, source,
+          organizationId: viewer.organizationId, teamId: viewer.teamId, ownerUserId: viewer.userId, agentId })) return 'invalid'
+        if (!shared && capture?.kind === 'captured') routingTriggerIds[agentId] = await ensureMailRoutingTrigger(tx, {
+          accountId: target.id, source, agentId, launchOrigin: capture.launchOrigin,
+          existingId: current?.routingTriggerIds[agentId],
+        })
+      }
+      const parsed = MailAutomationStoredSettingsSchema.safeParse(row.mailAutomationSettings)
+      const stored = { version: 1, teams: { ...(parsed.success ? parsed.data.teams : {}),
+        [viewer.teamId]: { ...write, routingTriggerIds } } }
+      const data = { mailAutomationSettings: stored as unknown as Prisma.InputJsonValue }
+      if (target.kind === 'comms') await tx.commsConnection.update({ where: { id: target.id }, data })
+      else await tx.mailboxConnection.update({ where: { id: target.id }, data })
+      for (const oldId of Object.values(current?.routingTriggerIds ?? {})) if (!Object.values(routingTriggerIds).includes(oldId)) {
+        await tx.agentTrigger.updateMany({ where: { id: oldId, config: { path: ['mailboxRouting', 'accountId'], equals: target.id } },
+          data: { enabled: false } })
+      }
+      await writeAuditEntryInTransaction(tx, { organizationId: viewer.organizationId, teamId: viewer.teamId,
+        actorType: 'user', actorId: viewer.userId, action: 'mail.automation.settings.updated',
+        resourceType: `${target.kind}_connection`, resourceId: target.id, outcome: 'success',
+        requestId: actor.actionContext.requestId, metadata: { folderCount: Object.keys(write.folderActions).length } })
+    }
+    return { ...settings, folders, agents, canManage }
+  })
+}

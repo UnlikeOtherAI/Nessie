@@ -794,5 +794,13 @@
     "saved": "Gespeichert.",
     "saveError": "Speichern fehlgeschlagen. Erneut versuchen.",
     "everyMinutes": "Prüfung alle {{minutes}} Minuten."
+  },
+  "mailAutomation": {
+    "title": "Ordneraktionen",
+    "description": "Wählen Sie, was bei neuen E-Mails passiert. Übernehmen verwendet die Standardeinstellung des Postfachs.",
+    "default": "Gesamtes Postfach",
+    "inherit": "Übernehmen",
+    "none": "Keine Aktion",
+    "permissionHint": "Nur Agenten mit bestehendem Zugriff sind verfügbar. Sende- und Genehmigungsrechte bleiben unverändert."
   }
 }

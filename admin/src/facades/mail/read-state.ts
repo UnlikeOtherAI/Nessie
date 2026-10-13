@@ -3,6 +3,7 @@ import { ConnectedMailMarkReadInputSchema } from '@nessie/schemas'
 import type { ConnectedMailThreadSummary } from '@nessie/schemas'
 import { useMutation } from '../../providers/useContentMutation'
 import { useApiClient } from '../../providers/ApiClientProvider'
+import { connectedMailKeys } from './keys'
 import type { ConnectedMailPage, MailAddress } from './hooks'
 
 /** Human opens mark only displayed messages. Cached/background readers never call this. */
@@ -16,7 +17,7 @@ export const useMarkConnectedMailRead = () => {
         + `/threads/${encodeURIComponent(input.threadId)}/read`, ConnectedMailMarkReadInputSchema.parse({ messageIds: input.messageIds }))
     },
     onMutate: async ({ address, threadId }) => {
-      const prefix = ['connected-mail', 'threads', address.source, address.accountId] as const
+      const prefix = connectedMailKeys.threadLists(address)
       await cache.cancelQueries({ queryKey: prefix })
       const previous = cache.getQueriesData<ConnectedMailPage<ConnectedMailThreadSummary>>({ queryKey: prefix })
       for (const [key, page] of previous) {
