@@ -166,7 +166,9 @@ export const windowsControl = (
     return [...root, ...[...members].map(([pid, started]) => `${pid} ${started}`)]
   }
   const killTree: CodingProcessControl['killTree'] = async (identity, snapshot = []) => {
-    if (!await powershellExchange(WINDOWS_KILL, (printed) => targets(parseWindowsTable(printed), identity, snapshot)).done) {
+    const exchange = powershellExchange(WINDOWS_KILL, (printed) =>
+      targets(parseWindowsTable(printed), identity, snapshot))
+    if (!await exchange.done) {
       throw new Error('Windows process termination exchange did not complete.')
     }
   }
