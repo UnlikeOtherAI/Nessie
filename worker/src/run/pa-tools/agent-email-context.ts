@@ -120,6 +120,8 @@ export const resolveOutboundRecipients = async (
   context: BuiltinToolRuntimeContext,
   mailbox: RunMailbox,
   args: Record<string, unknown>,
+  /** Server-pinned admitted receipt, never a model argument. */
+  replyMessageId?: string,
 ): Promise<ResolvedRecipients> => {
   const explicitTo = asAddressList(args.to)
   const explicitCc = asAddressList(args.cc)
@@ -161,7 +163,8 @@ export const resolveOutboundRecipients = async (
       replyToAddress: true,
       toAddresses: true,
     },
-    where: { conversationId: conversation.id, direction: 'inbound', folder: { not: 'spam' }, deletedAt: null },
+    where: { conversationId: conversation.id, direction: 'inbound', folder: { not: 'spam' }, deletedAt: null,
+      ...(replyMessageId ? { id: replyMessageId } : {}) },
   })
   if (!newest) {
     throw new Error(
