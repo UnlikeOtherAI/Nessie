@@ -131,3 +131,9 @@ revocation preserves accepted unknown liability and never estimates tokens. The
 older coordinator-disposal and interruption primitives retain explicit fixture
 source authorization to isolate their lifetime races; they do not substitute for
 this independent admission suite. Central execution of the new suite is pending.
+
+`personal-inference-public-read` uses actual database bindings and global builtin
+owner overlays to check source-correct availability, owned computer metadata,
+withdrawn generation and caller/team refusals. Its Fastify host-list fixture
+checks closed source roles and another team's cloud profile exclusion while
+preserving the owned physical host. Central execution remains pending.
