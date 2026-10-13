@@ -72,7 +72,7 @@ export const listChannelsForUser = async (
     AND: [{ OR: [{ systemChannelType: null }, { systemChannelType: { not: 'client_channel' } }] }],
     ...channelInTeamWhere(scope.selectedTeamId),
     OR: [
-      { type: 'standard', systemChannelType: null, visibility: 'public' },
+      { visibility: 'public' },
       { members: { some: { userId } } },
     ],
   }
@@ -351,7 +351,8 @@ export const joinPublicChannel = async (
   if (!channel || channel.organizationId !== input.organizationId || channel.deletedAt) {
     return null
   }
-  if (channel.dashboardId || channel.systemChannelType || channel.visibility !== 'public' || channel.archivedAt) {
+  if (channel.dashboardId || channel.systemChannelType === 'client_channel'
+    || channel.visibility !== 'public' || channel.archivedAt) {
     return null
   }
 
