@@ -76,6 +76,7 @@ test('personal run admission refuses changed defaults, shared origins and withdr
   const admitted = await resolvePersonalInferenceBinding(f.deps, f.context)
   assert.equal(admitted?.kind, 'local')
   if (admitted?.kind !== 'local') return assert.fail('personal admission required')
+  assert.equal(admitted.binding.maxOutputTokens, 128_000)
   f.context.run.personalInferenceSnapshot = admitted.binding.personalInference
   f.agent.provider = 'deployment-provider'
   assert.equal((await resolvePersonalInferenceBinding(f.deps, f.context))?.kind, 'unavailable')
