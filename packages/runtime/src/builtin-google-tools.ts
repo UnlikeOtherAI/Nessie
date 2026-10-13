@@ -121,6 +121,8 @@ export const GOOGLE_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
     parameters: {
       type: 'object',
       properties: {
+        attachmentIds: { description: 'Stored file IDs to attach (up to 10, 25 MiB total). Existing Gmail draft files are kept.',
+          items: { type: 'string' }, maxItems: 10, type: 'array' },
         to: addressArray('Recipient email addresses.'),
         cc: addressArray('CC addresses.'),
         bcc: addressArray('BCC addresses.'),
@@ -153,6 +155,8 @@ export const GOOGLE_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
     parameters: {
       type: 'object',
       properties: {
+        attachmentIds: { description: 'Stored file IDs to attach (up to 10, 25 MiB total). Existing Gmail draft files are kept.',
+          items: { type: 'string' }, maxItems: 10, type: 'array' },
         draftId: { type: 'string', description: 'The draft id from gmail_draft_create.' },
         to: addressArray('Recipient email addresses.'),
         cc: addressArray('CC addresses.'),

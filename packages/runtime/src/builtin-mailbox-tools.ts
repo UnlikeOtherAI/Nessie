@@ -144,6 +144,8 @@ export const MAILBOX_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
     label: 'Send From Mailbox',
     parameters: {
       properties: {
+        attachmentIds: { description: 'Stored file IDs to attach (up to 10, 25 MiB total). Existing Gmail draft files are kept.',
+          items: { type: 'string' }, maxItems: 10, type: 'array' },
         bcc: { items: { type: 'string' }, type: 'array' },
         cc: { items: { type: 'string' }, type: 'array' },
         connectionId: { type: 'string' },
