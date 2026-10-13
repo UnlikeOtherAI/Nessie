@@ -13,6 +13,7 @@ import { acquirePersonalAdmissionLock, createAdmissionProcessInspector,
   type PersonalAdmissionLockOptions } from './personal-admission-lock.js'
 import { createCodingProcessControl } from './coding-session/process-control.js'
 import type { CodingProcessIdentity } from './coding-session/types.js'
+import { currentKernelBootId } from './kernel-boot.js'
 import { PersonalNativeWriters } from './personal-native-writers.js'
 import { personalInferenceDirectory, PersonalInferenceProtectionError } from './personal-inference-paths.js'
 import {
@@ -20,7 +21,7 @@ import {
 } from './state-security.js'
 
 export type PersonalHostRegistration = {
-  id: string; pid: number; startedAt: string; label: string; guardVersion: number
+  id: string; pid: number; startedAt: string; bootId?: string; label: string; guardVersion: number
   kind: 'runtime' | 'host_execution' | 'credential_runtime'; authority: PersonalInferenceAuthority | null
   execution?: { identity: CodingProcessIdentity; descendants: CodingProcessIdentity[] }
 }
@@ -43,7 +44,8 @@ export type PersonalHostExecutionLease = {
 export type PersonalInferenceGuardOptions = {
   directory?: string
   security?: StateSecurityDeps
-  processIdentity?: () => Promise<{ pid: number; startedAt: string }>
+  processIdentity?: () => Promise<{ pid: number; startedAt: string; bootId?: string }>
+  kernelBootId?: () => Promise<string | undefined>
   admissionLock?: PersonalAdmissionLockOptions
   /** Must enumerate independent/live runtimes, not merely echo this guard's cooperative registry. */
   verifyRuntimeInventory?: (registered: readonly PersonalHostRegistration[]) => Promise<boolean>
@@ -62,10 +64,10 @@ const validExecutionIdentity = (identity: CodingProcessIdentity): boolean => !!i
 
 const initial = (): PersonalInferenceGuardState => ({ version: 1, revision: 0, protection: null, registrations: [] })
 const protectionError = (code: string): never => { throw new PersonalInferenceProtectionError(code) }
-const ownProcessIdentity = async (): Promise<{ pid: number; startedAt: string }> => {
+const ownProcessIdentity = async (): Promise<{ pid: number; startedAt: string; bootId?: string }> => {
   const identity = await createCodingProcessControl().identify(process.pid)
   if (!identity?.startedAt) return protectionError('personal_inference_runtime_unverified')
-  return { pid: identity.pid, startedAt: identity.startedAt }
+  return { pid: identity.pid, startedAt: identity.startedAt, bootId: await currentKernelBootId() }
 }
 
 /**
@@ -107,6 +109,7 @@ export class PersonalInferenceGuard {
           || typeof item.startedAt !== 'string' || !item.startedAt || typeof item.label !== 'string'
           || !['runtime', 'host_execution', 'credential_runtime'].includes(item.kind)
           || !Number.isSafeInteger(item.guardVersion)
+          || item.bootId !== undefined && !/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/u.test(item.bootId)
           || item.authority !== null && typeof item.authority !== 'object'
           || item.execution !== undefined && (!validExecutionIdentity(item.execution.identity)
             || !Array.isArray(item.execution.descendants) || item.execution.descendants.length > 4096
@@ -152,6 +155,14 @@ export class PersonalInferenceGuard {
   }
 
   private async credentialProcessGone(item: PersonalHostRegistration): Promise<boolean> {
+    if (item.bootId) {
+      const boot = await (this.options.kernelBootId ?? currentKernelBootId)()
+      if (!boot) return false
+      if (!/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/u.test(boot)) {
+        return protectionError('personal_inference_runtime_unverified')
+      }
+      if (boot !== item.bootId) return true // Positive whole-kernel generation clearance.
+    }
     const processes = this.options.admissionLock?.processes ?? createAdmissionProcessInspector()
     const current = await processes.identify(item.pid)
     return current ? current.pid === item.pid && current.startedAt !== item.startedAt : !processes.isAlive(item.pid)
@@ -166,7 +177,8 @@ export class PersonalInferenceGuard {
     kind: PersonalHostRegistration['kind'], label: string, authority: unknown,
   ): Promise<PersonalHostExecutionLease> {
     const identity = await (this.options.processIdentity ?? ownProcessIdentity)()
-    if (!identity || !Number.isSafeInteger(identity.pid) || identity.pid < 1 || !identity.startedAt) {
+    if (!identity || !Number.isSafeInteger(identity.pid) || identity.pid < 1 || !/^[0-9]+$/u.test(identity.startedAt)
+      || identity.bootId !== undefined && !/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/u.test(identity.bootId)) {
       return protectionError('personal_inference_runtime_unverified')
     }
     const id = randomUUID()
@@ -212,7 +224,8 @@ export class PersonalInferenceGuard {
     if (!validProtection(input)) return protectionError('personal_inference_guard_invalid')
     input = { ...input, principal: PersonalInferencePrincipalSchema.parse(input.principal) }
     const identity = await (this.options.processIdentity ?? ownProcessIdentity)()
-    if (!identity || !Number.isSafeInteger(identity.pid) || identity.pid < 1 || !/^[0-9]+$/u.test(identity.startedAt)) {
+    if (!identity || !Number.isSafeInteger(identity.pid) || identity.pid < 1 || !/^[0-9]+$/u.test(identity.startedAt)
+      || identity.bootId !== undefined && !/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/u.test(identity.bootId)) {
       return protectionError('personal_inference_runtime_unverified')
     }
     await this.mutate(async (state) => {
