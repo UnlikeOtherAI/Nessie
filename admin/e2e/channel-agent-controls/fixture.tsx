@@ -1,4 +1,4 @@
-import { ApiClientProvider, type ApiClient } from '@nessie/client-core'
+import { ApiClientError, ApiClientProvider, type ApiClient } from '@nessie/client-core'
 import { ChannelRecordSchema } from '@nessie/schemas'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { useEffect, useState } from 'react'
@@ -56,11 +56,17 @@ const channelRecord = (flags: { canManageAgents: boolean; isMember: boolean }) =
     visibility: 'public',
   })
 
+let bindingRefusal: string | null = null
+let bound: (() => void) | undefined
 const client = {
   delete: async () => ({ ok: true }),
   get: async () => null,
   patch: async () => ({ ok: true }),
-  post: async () => ({ ok: true }),
+  post: async () => {
+    if (bindingRefusal) throw new ApiClientError('Controlled binding refusal', bindingRefusal, 403)
+    bound?.()
+    return { ok: true }
+  },
   put: async () => ({ ok: true }),
 } as unknown as ApiClient
 
@@ -71,9 +77,12 @@ const Fixture = () => {
   // Whether this viewer is IN the channel, which is a different question from
   // whether they may place an agent in it.
   const [isMember, setIsMember] = useState(true)
+  const [agentBound, setAgentBound] = useState(false)
+  bound = () => setAgentBound(true)
   useEffect(() => {
     ;(window as typeof window & { __channelAgentControlsFixture: unknown })
-      .__channelAgentControlsFixture = { setCanManageAgents, setViewerIsMember: setIsMember }
+      .__channelAgentControlsFixture = { setCanManageAgents, setViewerIsMember: setIsMember,
+        setBindingRefusal: (code: string | null) => { bindingRefusal = code } }
   }, [])
   const channel = channelRecord({ canManageAgents, isMember })
   // The room's own members; the viewer is among them only when they are in it.
@@ -95,7 +104,7 @@ const Fixture = () => {
         <h2 className="text-sm font-semibold text-[color:var(--tx)]">Agents</h2>
         <DetailsAgents
           agents={[BOUND, AVAILABLE]}
-          boundAgents={[BOUND]}
+          boundAgents={agentBound ? [BOUND, AVAILABLE] : [BOUND]}
           channel={channel}
           currentUserId={VIEWER}
           personalAssistantPresences={[]}
