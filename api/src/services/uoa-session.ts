@@ -432,7 +432,7 @@ export const refreshUoaSession = async (input: {
     throw new UoaSessionRefreshError(
       `[uoa] refresh endpoint returned ${response.status}`,
       code === 'INVALID_REFRESH_TOKEN'
-        || (!input.teamSwitch && [400, 401, 403].includes(response.status)),
+        || (!input.teamSwitch && [401, 403].includes(response.status)),
       code,
       safeSwitchFailure,
     )
