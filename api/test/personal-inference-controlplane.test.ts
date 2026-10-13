@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import type { PrismaClient } from '@prisma/client'
-import { assertAgentModelSelection, personalInferenceCloudPolicyAllows, personalInferenceHostSourceIsCurrent } from '@nessie/team-admin'
+import { assertAgentModelSelection, personalInferenceCloudPolicyAllows,
+  personalInferenceHostSourceIsCurrent } from '@nessie/team-admin'
 
 const source = { kind: 'chatgpt', processing: 'openai_cloud', billingSource: 'personal_plan',
   profileId: '00000000-0000-4000-8000-000000000001', accountGeneration: 1, consentRevision: 1 }
