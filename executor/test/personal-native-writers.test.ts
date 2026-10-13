@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { EventEmitter, once } from 'node:events'
 import { createHash, randomUUID } from 'node:crypto'
 import { spawn } from 'node:child_process'
-import { mkdtemp, readdir, rm, stat, writeFile } from 'node:fs/promises'
+import { lstat, mkdir, mkdtemp, readdir, rm, stat, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -11,6 +11,7 @@ import test from 'node:test'
 import { PersonalNativeWriters } from '../src/personal-native-writers.js'
 import { runPersonalNativeState } from '../src/personal-native-state-runner.js'
 import { createPersonalStateMutation } from '../src/personal-state-mutation.js'
+import type { StateSecurityHelper } from '../src/state-security.js'
 import { acquirePersonalAdmissionLock } from '../src/personal-admission-lock.js'
 
 // Transport/kernel fixtures exercise unknown-stop persistence; they cannot
@@ -22,7 +23,14 @@ const writerFixture = async () => {
   let alive = true
   const processes = { identify: async (pid: number) => alive ? { pid, startedAt: '123' } : undefined,
     isAlive: () => alive }
-  const security = { platform: 'win32' as const, helper: async () => undefined }
+  const helper: StateSecurityHelper = async (command, path) => {
+    if (command === 'secure-directory') await mkdir(path, { recursive: true, mode: 0o700 })
+    const entry = await lstat(path)
+    assert.equal(entry.isSymbolicLink(), false)
+    assert.equal(command === 'secure-directory' || command === 'verify-owner-only'
+      ? entry.isDirectory() : entry.isFile(), true)
+  }
+  const security = { platform: 'win32' as const, helper }
   const journal = () => new PersonalNativeWriters(root, security, processes)
   const stop = () => { alive = false; child.emit('close', 1) }
   return { root, child, journal, stop }
