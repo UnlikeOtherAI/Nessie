@@ -54,6 +54,7 @@ export const dispatchMailboxArrival = async (
     agent: { agentKind: 'personal_assistant', organizationId: input.organizationId },
   }, select: { config: true } })
   const teams = new Set<string>()
+  const explicitWatcherTeams = new Set<string>()
   for (const watcher of watchers) {
     const config = watcher.config
     const origin = extractTriggerLaunchOrigin(config)
@@ -62,6 +63,7 @@ export const dispatchMailboxArrival = async (
       || !Array.isArray(config['events']) || !config['events'].includes(EMAIL_RECEIVED_EVENT_TYPE)
       || !isJsonRecord(config['filter']) || config['filter']['connectionId'] !== input.accountId) continue
     teams.add(origin.teamId)
+    if (!isJsonRecord(config['mailboxRouting'])) explicitWatcherTeams.add(origin.teamId)
   }
   const stored = MailAutomationStoredSettingsSchema.safeParse(mailbox.mailAutomationSettings)
   if (stored.success) for (const teamId of Object.keys(stored.data.teams)) {
@@ -71,7 +73,8 @@ export const dispatchMailboxArrival = async (
   const folder = input.folder ?? 'INBOX'
   for (const teamId of teams) {
     if (resolveMailAutomationAction(mailbox.mailAutomationSettings, teamId, [folder],
-      { automationExcluded: input.automationExcluded }) === 'none') continue
+      { automationExcluded: input.automationExcluded }) === 'none'
+      && (!explicitWatcherTeams.has(teamId) || input.automationExcluded)) continue
     await enqueueMailboxArrival(tx, input, teamId, mailbox.ownershipRevision)
   }
 }

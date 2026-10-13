@@ -797,7 +797,7 @@
   },
   "mailAutomation": {
     "title": "Folder actions",
-    "description": "Choose what happens when new email arrives. Inherit uses the whole-mailbox default.",
+    "description": "Choose which agent reads new email. Inherit uses the whole-mailbox default. Existing notifications and Clients replies keep their separate settings.",
     "default": "Whole mailbox",
     "inherit": "Inherit",
     "none": "No action",

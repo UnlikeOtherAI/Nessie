@@ -56,7 +56,7 @@ export const dispatchEventTriggers = async (
     organizationId: input.actorContext.tenant.organizationId, teamId: mail.teamId,
     ownerUserId: mail.ownerUserId, payload: input.payload,
   }) : null
-  if (routing?.action === 'none') return
+  if (routing?.action === 'none' && !routing.ownerWatchers) return
   const triggers = await prisma.agentTrigger.findMany({
     where: {
       enabled: true,

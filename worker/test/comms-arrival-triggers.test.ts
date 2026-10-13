@@ -195,3 +195,21 @@ test('Sent arrivals default to no action while an explicit Sent workflow may wak
   assert.equal(await dispatchEmailArrivals(prisma, selected, [event]), 1)
   assert.deepEqual(TriggerEventDispatchJobPayloadSchema.parse(payloads[0]).payload.excludedFolderIds, ['SENT'])
 })
+
+
+test('saved exact-account PA notification triggers remain independent of the generic reader default', () => {
+  const accountId = connection.id
+  const agentId = '8c5dab69-f6fa-4ac2-85c6-4bc1d73d603e'
+  const id = 'd9208435-f53a-49a1-93ce-fe0a5720aebf'
+  const config = { events: ['comms.email.received'], filter: { connectionId: accountId } }
+  const route = { action: 'none', ownerWatchers: { accountId, agentIds: [agentId],
+    payload: { connectionId: accountId } } }
+  assert.equal(mailArrivalRoutingAllowsTrigger(route, { id, agentId, config }), true)
+  assert.equal(mailArrivalRoutingAllowsTrigger(route,
+    { id, agentId, config: { events: config.events } }), false)
+  assert.equal(mailArrivalRoutingAllowsTrigger(route,
+    { id, agentId, config: { ...config, mailboxRouting: {} } }), false)
+  assert.equal(mailArrivalRoutingAllowsTrigger(route, { id, agentId: id, config }), false)
+  assert.equal(mailArrivalRoutingAllowsTrigger(route, { id, agentId, config: {
+    ...config, filter: { connectionId: accountId, folder: 'other' } } }), false)
+})

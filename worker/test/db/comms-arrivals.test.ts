@@ -232,15 +232,14 @@ runDatabaseTest('private IMAP arrivals notify only explicit owner watchers in th
   for (const target of [own, foreign, shared]) await fixture.prisma.agentTrigger.update({
     where: { id: target.trigger.id }, data: { config: {
       ...target.config, prompt: 'Process every arriving business email and notify me.',
-      mailboxRouting: { accountId: mailbox.id, source: 'mailbox', teamId: fixture.team.id },
       filter: { connectionId: mailbox.id, source: 'mailbox' },
     } },
   })
   await fixture.prisma.mailboxConnectionAgentAccess.create({ data: { connectionId: mailbox.id,
     agentId: own.agent.id, organizationId: fixture.org.id, grantedByUserId: fixture.owner.id } })
   await fixture.prisma.mailboxConnection.update({ where: { id: mailbox.id }, data: {
-    mailAutomationSettings: { version: 1, teams: { [fixture.team.id]: { defaultAction: own.agent.id,
-      folderActions: {}, routingTriggerIds: { [own.agent.id]: own.trigger.id } } } },
+    mailAutomationSettings: { version: 1, teams: { [fixture.team.id]: { defaultAction: 'inherit',
+      folderActions: {}, routingTriggerIds: {} } } },
   } })
   await fixture.prisma.$transaction((tx) => dispatchMailboxArrival(tx, arrival))
   await fixture.prisma.$transaction((tx) => dispatchMailboxArrival(tx, arrival))

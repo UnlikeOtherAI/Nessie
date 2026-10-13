@@ -797,7 +797,7 @@
   },
   "mailAutomation": {
     "title": "Akce složek",
-    "description": "Vyberte, co se stane při příchodu nového e-mailu. Zdědit použije výchozí akci celé schránky.",
+    "description": "Vyberte agenta, který čte nové e-maily. Zdědit použije výchozí nastavení celé schránky. Stávající oznámení a odpovědi v Klientech mají samostatná nastavení.",
     "default": "Celá schránka",
     "inherit": "Zdědit",
     "none": "Žádná akce",
