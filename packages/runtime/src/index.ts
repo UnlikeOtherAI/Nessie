@@ -138,3 +138,4 @@ export * from './agent-mail-search.js'
 export * from './search-query-embedding.js'
 
 export * from './agent-mail-source.js'
+export * from './agent-mail-conversations.js'

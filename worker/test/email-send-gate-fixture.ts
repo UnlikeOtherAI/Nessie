@@ -44,6 +44,11 @@ const MAIL: Record<string, { subject: string; from: string; text: string }> = {
  */
 export const makePrisma = (fake: Fake = {}): PrismaClient =>
   ({
+    $queryRaw: async () => Object.entries(MAIL).map(([id, mail]) => ({
+      id, threadId: id, subject: mail.subject, snippet: mail.text, participants: [mail.from],
+      lastMessageAt: new Date('2026-09-29T09:00:00.000Z'), createdAt: new Date('2026-09-29T09:00:00.000Z'),
+      messageCount: 1, sourceMessageId: id, sourceVersion: 0, sourceText: mail.text,
+    })),
     agentMailbox: {
       findFirst: async () =>
         fake.mailbox === false

@@ -2,7 +2,7 @@ import type { Prisma, PrismaClient } from '@prisma/client'
 import { buildPage, decodeKeysetCursor, encodeKeysetCursor, type AgentMailboxRecord,
   type EmailConversationRecord, type EmailMessageRecord, type PaginationMeta } from '@nessie/schemas'
 import { loadAgentMailbox, resolveMailboxDisplayName, type MailboxRecord } from '@nessie/team-admin'
-import { resolveAgentMailboxAuthority, type MailboxViewer } from '@nessie/runtime'
+import { queryAgentMailConversations, resolveAgentMailboxAuthority, type MailboxViewer } from '@nessie/runtime'
 
 export const presentMailbox = (mailbox: MailboxRecord): AgentMailboxRecord => ({
   address: mailbox.address, agentId: mailbox.agentId, channelId: mailbox.channelId,
@@ -66,27 +66,12 @@ export const listMailboxConversations = async (
     ...(cursor ? { lastMessageAt: { lt: cursor.createdAt } } : {}),
     messages: { some: messageWhere },
   }
-
-  const rows = await prisma.emailConversation.findMany({
-    orderBy: [{ lastMessageAt: 'desc' }, { id: 'desc' }],
-    select: {
-      createdAt: true,
-      id: true,
-      lastMessageAt: true,
-      messageCount: true,
-      _count: { select: { messages: { where: messageWhere } } },
-      participants: true,
-      subject: true,
-      threadId: true,
-    },
-    take: input.limit + 1,
-    where,
-  })
+  const rows = await queryAgentMailConversations(prisma, { ...input, limit: input.limit + 1 })
 
   const page = buildPage<ConversationRow & { createdAt: Date }>({
     hasCursor: Boolean(cursor),
     limit: input.limit,
-    rows: rows.map((row) => ({ ...row, messageCount: row._count.messages, createdAt: row.lastMessageAt })),
+    rows: rows.map((row) => ({ ...row, createdAt: row.lastMessageAt })),
     total: await prisma.emailConversation.count({ where: { ...where, lastMessageAt: undefined } }),
   })
 
