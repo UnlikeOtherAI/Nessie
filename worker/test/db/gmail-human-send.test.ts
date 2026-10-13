@@ -80,6 +80,9 @@ databaseTest('Gmail exact human receipt fences standing grants, provider dispatc
     assert.ok(await verifyToolApprovalProof(prisma, proof))
     assert.equal(await consumeToolApprovalProof(prisma, proof), true)
     assert.equal(await authorizeAgentSend(), true)
+    context.run = { ...context.run, id: parked.id }
+    assert.equal(await authorizeAgentSend(), false, 'another run cannot borrow the consumed receipt')
+    context.run = { ...context.run, id: continued.id }
     assert.equal(await hasConsumedGmailSendApproval(context,
       { ...frozen, expectedFingerprint: 'changed' }, memberId), false)
     await prisma.approvalRequest.update({ where: { id: approval.id }, data: { resolverId: null } })

@@ -335,8 +335,7 @@ export const resolveStandingConsentForToolCall = async (
 /**
  * The mailbox a gated tool call acts on.
  *
- * A draft names its connection; a calendar call does not, so it resolves the
- * caller's single active Google account — and refuses when there are two,
+ * A Calendar call resolves the caller's single active Google account — and refuses when there are two,
  * because a grant is per mailbox and guessing which one would spend the wrong
  * person's consent.
  */
