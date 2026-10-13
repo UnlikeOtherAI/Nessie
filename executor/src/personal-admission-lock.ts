@@ -53,7 +53,8 @@ const sameObservation = (left: Observation, right: Observation): boolean =>
  * no competitor can observe an ownerless canonical admission lock.
  */
 export const acquireOwnerStateLock = async (
-  directory: string, lockName: 'admission.lock' | 'mutation.lock', options: PersonalAdmissionLockOptions = {},
+  directory: string, lockName: 'admission.lock' | 'mutation.lock' | 'native-writer-admission.lock',
+  options: PersonalAdmissionLockOptions = {},
 ): Promise<{ release: () => Promise<void> }> => {
   await assertOwnerOnlyStatePath(directory, 'directory', options.security)
   const canonicalDirectory = await realpath(directory)
