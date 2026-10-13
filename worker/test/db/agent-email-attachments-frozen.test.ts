@@ -56,6 +56,11 @@ const fixture = async () => {
     sends++; raw = message.rawMessage; return { sesMessageId: 'frozen-attachment-send' }
   } }
   return { f, files, requested, capability, first, input, bytes,
+    async replay() {
+      const resumed = await resolveHostedEmailSend(f.prisma, context, actor, requested,
+        'continuation-call', f.payload.messageId, files)
+      return queueHostedEmailSend(f.prisma, { ...input, capability: resumed })
+    },
     get sends() { return sends }, get raw() { return raw },
     dispatch: (id: string) => dispatchQueuedEmail({ prisma: f.prisma, files,
       config: mailbox.config, transport }, id),
@@ -73,7 +78,7 @@ runDatabaseTest('reviewed hosted attachments retain their exact bytes, proof and
     assert.deepEqual(t.capability.args.attachmentIds, t.requested.attachmentIds)
     assert.equal(t.first.args.frozenEmailSend.attachments?.[0]?.filename, 'review.txt')
     const queued = await queueHostedEmailSend(t.f.prisma, t.input)
-    assert.equal((await queueHostedEmailSend(t.f.prisma, t.input)).id, queued.id)
+    assert.equal((await t.replay()).id, queued.id)
     await t.dispatch(queued.id); await t.dispatch(queued.id)
     assert.equal(t.sends, 1)
     const parsed = await parseInboundEmail(Buffer.from(t.raw))
