@@ -167,6 +167,7 @@ const decodeReceipt = (
     }],
     model: binding.modelName, outputText: result.content ?? '', provider: 'openai-compatible',
     ...(result.reasoning ? { reasoningText: result.reasoning } : {}),
+    ...(result.responsesContinuation ? { responsesContinuation: result.responsesContinuation } : {}),
     requestId: invocationId,
     ...(result.generationMs === undefined ? {} : { metadata: { generationMs: result.generationMs } }),
     toolCalls: result.toolCalls,

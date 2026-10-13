@@ -8,6 +8,7 @@ import { ChatgptError, chatgptProtocolError, chatgptProviderFailure, isRecord } 
 import { CHATGPT_RESPONSES_URL, chatgptFetch, readChatgptJson, type ChatgptFetch } from './chatgpt-http.js'
 import { CHATGPT_TOOL_NAMESPACE, chatgptRequestBody, chatgptToolNames } from './chatgpt-request.js'
 import { chatgptSseData } from './chatgpt-sse.js'
+import { chatgptContinuation } from './chatgpt-continuation.js'
 
 const MAX_OUTPUT_BYTES = 512 * 1024
 const MAX_TOOL_BYTES = 16 * 1024
@@ -44,7 +45,9 @@ const toolCall = (call: Call, names: ReadonlyMap<string, string>): ProviderToolC
 }
 
 /** Only an authenticated completed response with valid usage owns settlement. */
-const completed = (body: unknown, model: ChatgptModel, streamed: Map<string, Call>, names: ReadonlyMap<string, string>) => {
+const completed = (
+  body: unknown, model: ChatgptModel, streamed: Map<string, Call>, names: ReadonlyMap<string, string>,
+) => {
   if (!isRecord(body) || body.status !== 'completed' || body.error || body.model !== model.providerModelId
     || !Array.isArray(body.output) || body.output.length > 256 || !isRecord(body.usage)) return chatgptProtocolError()
   const inputTokens = tokenCount(body.usage.input_tokens)
@@ -75,7 +78,9 @@ const completed = (body: unknown, model: ChatgptModel, streamed: Map<string, Cal
       calls.push(toolCall(call, names))
     } else if (item.type !== 'reasoning') return chatgptProtocolError()
   }
-  if ([...streamed.values()].some((call) => !ids.has(call.id) || !callIds.has(call.callId))) return chatgptProtocolError()
+  if ([...streamed.values()].some((call) => !ids.has(call.id) || !callIds.has(call.callId))) {
+    return chatgptProtocolError()
+  }
   return { id: text(body.id), output, calls, inputTokens, outputTokens }
 }
 
@@ -150,6 +155,7 @@ export const streamChatgptResponse = async function* (input: LocalInferenceStrea
       }
       const remaining = terminal.output.slice(output.length)
       yield { done: true, finishReason: terminal.calls.length ? 'tool-call' : 'stop',
+        responsesContinuation: chatgptContinuation((event.response as Record<string, unknown>).output, attempt, model),
         inputTokens: terminal.inputTokens, outputTokens: terminal.outputTokens,
         ...(remaining ? { text: remaining } : {}), ...(terminal.calls.length ? { toolCalls: terminal.calls } : {}) }
       return

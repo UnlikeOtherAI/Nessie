@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { ExecutorInferenceSourceSchema } from './personal-inference-authority.js'
+import { ResponsesContinuationSchema } from './responses-continuation.js'
 
 import { PaginationMetaSchema } from './api.js'
 import { LocalInferenceResourceAttachmentSchema, LocalInferenceResourceControlSchema } from './local-inference-resource.js'
@@ -219,6 +220,7 @@ export type LocalInferenceAttemptRequest = z.infer<typeof LocalInferenceAttemptR
 export const LOCAL_INFERENCE_MALFORMED_ARGUMENTS_KEY = '_malformedArguments'
 
 export const LocalInferenceResultSchema = z.object({
+  responsesContinuation: ResponsesContinuationSchema.optional(),
   inferenceSource: ExecutorInferenceSourceSchema.optional(),
   capability: ModelCapabilitySnapshotSchema,
   content: z.string().max(512 * 1024).nullable(),
@@ -243,7 +245,10 @@ export type LocalInferenceResult = z.infer<typeof LocalInferenceResultSchema>
 
 /** A host claims one attempt per request, under the poll token its local
  * coordinator reserved; the token is what makes a lost answer replayable. */
-export const LocalInferenceAttemptPollSchema = z.object({ requestId: z.string().uuid() }).strict()
+export const LocalInferenceAttemptPollSchema = z.object({
+  requestId: z.string().uuid(), inferenceSource: ExecutorInferenceSourceSchema.optional(),
+}).strict()
+export type LocalInferenceAttemptPoll = z.infer<typeof LocalInferenceAttemptPollSchema>
 
 /** Sent once as a host starts the model: it marks the attempt accepted and
  * answers its state. Cancel and fence afterwards are pushed as `control`. */

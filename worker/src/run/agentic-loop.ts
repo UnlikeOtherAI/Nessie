@@ -389,6 +389,7 @@ export const runAgenticLoop = async (input: AgenticLoopInput): Promise<LoopResul
       messages.push(coverProviderInputComponent(redactMessageContent({
         content: safeOutputText || null,
         ...(result.reasoningText ? { reasoning: result.reasoningText } : {}),
+        ...(result.responsesContinuation ? { responsesContinuation: result.responsesContinuation } : {}),
         role: 'assistant',
         toolCalls: result.toolCalls,
       }), 'assistant_output'))

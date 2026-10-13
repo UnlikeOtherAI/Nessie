@@ -32,6 +32,7 @@ export const resolveLoopCompletion = async (input: {
     messages.push(coverProviderInputComponent(redactMessageContent({
       role: 'assistant', content: safeOutputText || null,
       ...(result.reasoningText ? { reasoning: result.reasoningText } : {}),
+      ...(result.responsesContinuation ? { responsesContinuation: result.responsesContinuation } : {}),
     }), 'assistant_output'))
   }
   const instruction = (content: string): void => {

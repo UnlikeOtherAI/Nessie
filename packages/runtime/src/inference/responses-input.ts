@@ -1,8 +1,9 @@
-import type { ProviderMessage as SchemaMessage } from '@nessie/schemas'
+import type { ProviderMessage as SchemaMessage, ResponsesReplayItem } from '@nessie/schemas'
 import type { ProviderMessage, ToolSchemaDescriptor } from './types.js'
 
 export type ResponsesFunctionIdentity = { name: string; namespace?: string }
 export type ResponsesInputItem =
+  | ResponsesReplayItem
   | { role: 'user' | 'assistant' | 'developer'; content: Array<Record<string, unknown>> }
   | ({ type: 'function_call'; call_id: string; arguments: string } & ResponsesFunctionIdentity)
   | { type: 'function_call_output'; call_id: string; output: string }
@@ -22,7 +23,8 @@ const parts = (
 /** One history mapping for Responses consumers; request options stay provider-owned. */
 export const mapMessagesToResponses = (
   messages: readonly (ProviderMessage | SchemaMessage)[],
-  options: { vision: boolean; functionIdentity?: (name: string) => ResponsesFunctionIdentity },
+  options: { vision: boolean; functionIdentity?: (name: string) => ResponsesFunctionIdentity
+    continuationItems?: (message: Extract<ProviderMessage | SchemaMessage, { role: 'assistant' }>) => ResponsesReplayItem[] },
 ): { input: ResponsesInputItem[]; instructions?: string } => {
   const instructions: string[] = []
   const input: ResponsesInputItem[] = []
@@ -34,6 +36,11 @@ export const mapMessagesToResponses = (
     } else if (message.role === 'tool') {
       input.push({ type: 'function_call_output', call_id: message.toolCallId, output: message.content })
     } else if (message.role === 'assistant') {
+      if (message.responsesContinuation) {
+        if (!options.continuationItems) throw new Error('This provider cannot replay Responses continuation state.')
+        input.push(...options.continuationItems(message))
+        continue
+      }
       if (message.content) input.push({ role: 'assistant', content: parts(message.content, 'assistant', false) })
       for (const call of message.toolCalls ?? []) input.push({ type: 'function_call', call_id: call.toolCallId,
         ...(options.functionIdentity?.(call.toolName) ?? { name: call.toolName }),

@@ -31,6 +31,24 @@ function identities fit the 64-character wire bound and map back to the original
 Nessie tool names. The shared exported Responses history mapper retains Grok's
 flat-tool wire behavior and supports the existing text/image schema.
 
+Stateless reasoning requests include `reasoning.encrypted_content`. A bounded
+`responsesContinuation` envelope retains the exact ordered provider output items,
+including encrypted reasoning, function calls and assistant messages, through
+result serialization and the protected worker transcript/checkpoint. Its root
+comes from signed private authority; source tuple and exact model are bound to it.
+The next request validates scope, assistant text/tool-call identity and complete
+tool-output continuity, then replays those items as provider input, never as a
+visible summary or `previous_response_id`. Cross-profile/generation/consent/model/
+root replay refuses before credential resolution. A redaction conflict refuses
+before transcript persistence; encrypted state is never rewritten or rendered.
+Other Responses consumers explicitly refuse this source-owned state.
+This follows the official [function-calling reasoning requirement](https://developers.openai.com/api/docs/guides/function-calling)
+and [encrypted reasoning item guidance](https://developers.openai.com/cookbook/examples/responses_api/reasoning_items).
+
+Explicit supported reasoning effort is retained even when visible thinking is
+disabled. Ambiguous HTTP 5xx/timeouts or invalid error envelopes retain unknown
+usage; only structured documented 400/401/403/429 rejections prove rejection.
+
 SSE decoding bounds each event, the whole stream, accumulated output/reasoning and
 tool arguments. Chunk boundaries, Unicode and CRLF are independent of JSON
 frames. Only `response.completed` with matching model/response/tool identities
@@ -46,15 +64,44 @@ Export the dedicated migrated `DATABASE_URL` as required by the testing standard
 then run:
 
 ```sh
-pnpm exec turbo run test:chatgpt-backend --filter=@nessie/executor --filter=@nessie/runtime --concurrency=2
+pnpm exec turbo run test:chatgpt-backend --filter=@nessie/executor --filter=@nessie/runtime --filter=@nessie/local-inference-host --concurrency=2
 ```
 
 This fixture gate covers model visibility/capacity/source, uncapped requests,
 hard-cap refusal, tool replay and fragmented arguments, byte-split Unicode,
 multiline SSE, bounded decoding, cancellation, refusals, invalid usage, missing
 terminal events, changed identities, revocation and independent discovery failure.
+It also runs an actual two-request tool fixture through serialized result/message
+schemas and rejects opaque continuation scope changes.
 It makes no live OpenAI call and does not prove OAuth activation, account
 eligibility, live Responses compatibility or server private admission. Those
 remain prerequisites for an authenticated private-run smoke before product
 activation. Portable compilation and tests run on Maxis under the repository
 resource policy.
+
+## Source-aware resource consumer contract
+
+Claim polls, resource attachment/control/admission and termination carry optional
+`inferenceSource`. Absence or explicit `local_weights` belongs only to the default
+physical pool. The cloud resource signature uses a separate domain and binds
+profile, generation and consent, so a physical proof cannot authorize a cloud
+resource or be downgraded after signing.
+
+`LocalInferenceCoordinator.openChatgpt` uses the canonical protected
+`personal-inference/cloud-capacity/<profile>/<generation>/<consent>` directory.
+It shares the same slot/control mechanism without sharing physical Ollama slots
+or keys. Cloud completion or interruption durably queues its confirmed/unknown
+termination before releasing local transport capacity. A transport crash produces
+an unknown receipt, never a provider-stop claim. Failed submission preserves the
+receipt; interrupted local cleanup preserves the already-recorded outcome.
+`confirmStopped` is unavailable for a cloud pool. Existing physical uncertain
+slots retain their nonexpiring confirmation behavior.
+
+Server consumers must keep `LocalInferenceHost.resourceId` as the default
+physical pointer and register cloud resources separately by delegated host and
+exact profile/generation/consent under the selected owner/team. They must validate
+host role and source before attachment or claim, return matching source in control
+and admission, and never choose another pool on a miss. An unknown cloud
+termination releases server concurrency only; durable accepted-attempt no-replay
+and root unknown liability remain. Resource projection and the verified auth
+consumer must both be integrated before production discovery/claims are enabled.

@@ -1,5 +1,6 @@
 import type { ProviderMessage } from '@nessie/runtime'
-import { redactDetectedSecrets } from '@nessie/schemas'
+import { isDeepStrictEqual } from 'node:util'
+import { redactDetectedSecrets, ResponsesReplayItemsSchema } from '@nessie/schemas'
 import { retainProviderInputComponent } from './execute/provenanced-provider-input.js'
 
 /**
@@ -46,6 +47,17 @@ const redactReasoning = (message: ProviderMessage): ProviderMessage => {
 
 export const redactMessageContent = (message: ProviderMessage): ProviderMessage => {
   const withSafeCalls = redactReasoning(redactToolCalls(message))
+  if (message.role === 'assistant' && message.responsesContinuation) {
+    const items = ResponsesReplayItemsSchema.parse(JSON.parse(message.responsesContinuation.outputItemsJson))
+    const summaries = items.flatMap((item) => item.type === 'reasoning' ? item.summary ?? [] : [])
+    if (!isDeepStrictEqual(message.toolCalls, 'toolCalls' in withSafeCalls ? withSafeCalls.toolCalls : undefined)
+      || typeof message.content === 'string' && redactDetectedSecrets(message.content) !== message.content
+      || summaries.some((part) => redactDetectedSecrets(part.text) !== part.text)) {
+      // Immutable provider state cannot bypass redaction or be rewritten into a
+      // different reasoning/tool turn. Refuse before persisting that transcript.
+      throw new Error('RESPONSES_CONTINUATION_REDACTION_REQUIRED')
+    }
+  }
   if (typeof withSafeCalls.content !== 'string') return retainProviderInputComponent(message, withSafeCalls)
   // Object spread drops the non-enumerable source marker. Redaction changes
   // bytes, not who supplied them; an uncovered input must remain uncovered.
