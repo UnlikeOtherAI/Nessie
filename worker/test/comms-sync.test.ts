@@ -364,3 +364,24 @@ test('implicit Graph history is recovered in place through a fresh incremental c
   assert.equal(incrementalCalls, 1)
   assert.ok(state.connection.initialSyncCompletedAt)
 })
+
+
+test('chat cursor recovery still resumes its pending historical checkpoint', async () => {
+  const state = makeState(new Date())
+  state.job.phase = 'history'
+  state.job.cursor = null
+  let initialCalls = 0
+  registerConnector('slack', () => ({
+    ...throwingConnector(new Error('incremental must wait for chat history recovery')),
+    runInitialSync: async () => {
+      initialCalls += 1
+      return { events: [], hasMore: false, checkpoint: { cursor: 'chat-recovered' } }
+    },
+  }))
+  await executeCommsIncrementalSyncJob({ prisma: makeFakePrisma(state), encryptionSecret: ENCRYPTION_SECRET },
+    { connectionId: CONNECTION_ID })
+  assert.equal(initialCalls, 1)
+  assert.equal(state.job.id, JOB_ID)
+  assert.equal(state.job.phase, 'history')
+  assert.equal(state.job.status, 'completed')
+})
