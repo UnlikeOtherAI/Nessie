@@ -1,3 +1,4 @@
+import { executorChildCommand } from '../executor-child-command.js'
 import { spawn } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { realpathSync } from 'node:fs'
@@ -72,10 +73,9 @@ export const spawnCodingSessionHost = async (input: {
 }, options: HostSpawnOptions = {}): Promise<{ mode: 'unit' } | { mode: 'detached'; pid: number | undefined }> => {
   await rotateLogIfLarge(input.paths.hostLog, HOST_LOG_BYTES)
   const log = await open(input.paths.hostLog, 'a', 0o600)
-  const argv = [
-    process.execPath, ...process.execArgv,
-    input.entry, 'coding-session-host', '--config', input.configPath, '--session', input.sessionId,
-  ]
+  const argv = executorChildCommand({ execPath: process.execPath, execArgv: process.execArgv,
+    entry: input.entry, packaged: process.env.NESSIE_EXECUTOR_PACKAGED_CLI === '1',
+  }, ['coding-session-host', '--config', input.configPath, '--session', input.sessionId])
   const manager = (options.userManager ?? reachableUserManager)()
   if (manager) {
     await log.close()

@@ -1,4 +1,16 @@
 mod command;
+#[cfg(target_os = "linux")]
+mod managed_release;
+#[cfg(target_os = "linux")]
+mod managed_runtime_context;
+#[cfg(target_os = "linux")]
+mod managed_runtime;
+#[cfg(target_os = "linux")]
+mod managed_inventory;
+#[cfg(target_os = "linux")]
+mod managed_machine_barrier;
+#[cfg(target_os = "linux")]
+mod managed_transition;
 mod personal_state;
 mod personal_state_context;
 mod job_run;
@@ -76,10 +88,34 @@ fn run_promotion() -> Result<(), NativeError> {
     Err(NativeError::new("EXECUTOR_NATIVE_UNSUPPORTED_PLATFORM"))
 }
 
+fn run_managed(arguments: &[String]) -> Result<i32, NativeError> {
+    #[cfg(target_os = "linux")]
+    { managed_runtime::run(arguments) }
+    #[cfg(not(target_os = "linux"))]
+    { let _ = arguments; Err(NativeError::new("EXECUTOR_NATIVE_UNSUPPORTED_PLATFORM")) }
+}
+
+fn install_managed_custody() -> Result<(), NativeError> {
+    #[cfg(target_os = "linux")]
+    { let _release = managed_release::load()?; managed_machine_barrier::install() }
+    #[cfg(not(target_os = "linux"))]
+    { Err(NativeError::new("EXECUTOR_NATIVE_UNSUPPORTED_PLATFORM")) }
+}
+
+fn managed_barrier(nonce: &str) -> Result<(), NativeError> {
+    #[cfg(target_os = "linux")]
+    { managed_inventory::barrier(nonce) }
+    #[cfg(not(target_os = "linux"))]
+    { let _ = nonce; Err(NativeError::new("EXECUTOR_NATIVE_UNSUPPORTED_PLATFORM")) }
+}
+
 fn run(command: &Command) -> Result<(), NativeError> {
     match command {
         // The program owns stdout and the exit code from here on, so the
         // helper says nothing on success and leaves with the program's code.
+        Command::ManagedCustodyInstall => install_managed_custody(),
+        Command::ManagedRuntime(argv) => std::process::exit(run_managed(argv)?),
+        Command::ManagedInventoryBarrier(nonce) => managed_barrier(nonce),
         Command::JobRun(argv) => std::process::exit(job_run::run(argv)?),
         Command::TerminalRun(argv) => std::process::exit(terminal_run::run(argv)?),
         Command::PersonalStateContext => {
@@ -163,7 +199,7 @@ fn run(command: &Command) -> Result<(), NativeError> {
 /// unparsable argv keeps answering in the promotion shape, as it always has.
 fn reject(command: Option<&Command>, error: &NativeError) {
     match command {
-        Some(Command::JobRun(_)) | Some(Command::TerminalRun(_)) => {
+        Some(Command::ManagedRuntime(_)) | Some(Command::JobRun(_)) | Some(Command::TerminalRun(_)) => {
             let encoded = serde_json::to_string(&JobRunResponse {
                 code: Some(error.code.to_owned()),
                 status: JobRunStatus::Rejected,
@@ -177,7 +213,9 @@ fn reject(command: Option<&Command>, error: &NativeError) {
             run_id: String::new(),
             status: PreflightStatus::Rejected,
         }),
-        Some(Command::PersonalStateContext)
+        Some(Command::ManagedCustodyInstall)
+        | Some(Command::ManagedInventoryBarrier(_))
+        | Some(Command::PersonalStateContext)
         | Some(Command::PersonalStateDirectory(_))
         | Some(Command::PersonalStateBarrier(_))
         | Some(Command::PersonalStateReplace(_, _))

@@ -18,6 +18,9 @@ pub enum Command {
     /// with the program's own code. The argv after `--` is the program and its
     /// arguments, exactly as given.
     JobRun(Vec<String>),
+    ManagedRuntime(Vec<String>),
+    ManagedCustodyInstall,
+    ManagedInventoryBarrier(String),
     TerminalRun(Vec<String>),
     /// Create the executor's private state directory if absent and give it an
     /// owner-only, non-inherited DACL.
@@ -85,6 +88,14 @@ fn job_argv(values: &[String]) -> Result<Vec<String>, NativeError> {
 
 pub fn parse_command(arguments: &[String]) -> Result<Command, NativeError> {
     match arguments {
+        [command] if command == "managed-custody-install" => Ok(Command::ManagedCustodyInstall),
+        [command, separator, rest @ ..] if command == "managed-runtime" && separator == "--" => {
+            Ok(Command::ManagedRuntime(if rest.is_empty() { Vec::new() } else { job_argv(rest)? }))
+        }
+        [command, nonce] if command == "managed-inventory-barrier" && nonce.len() == 64
+            && nonce.bytes().all(|byte| byte.is_ascii_hexdigit()) => {
+            Ok(Command::ManagedInventoryBarrier(nonce.clone()))
+        }
         [command, separator, rest @ ..] if command == "job-run" && separator == "--" => {
             Ok(Command::JobRun(job_argv(rest)?))
         }
@@ -138,6 +149,15 @@ mod tests {
 
     fn parse(values: &[&str]) -> Result<Command, &'static str> {
         parse_command(&arguments(values)).map_err(|error| error.code)
+    }
+
+    #[test]
+    fn managed_launch_has_no_caller_selected_node_or_bundle() {
+        assert_eq!(parse(&["managed-runtime", "--"]), Ok(Command::ManagedRuntime(Vec::new())));
+        assert_eq!(parse(&["managed-runtime", "--", "serve", "--state-dir", "/state"]),
+            Ok(Command::ManagedRuntime(arguments(&["serve", "--state-dir", "/state"]))));
+        assert!(parse(&["managed-runtime", "/node", "/bundle"]).is_err());
+        assert!(parse(&["managed-inventory-barrier", "stale"]).is_err());
     }
 
     #[test]
