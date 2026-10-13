@@ -137,3 +137,16 @@ Focused authority regression invocation and the limits of its evidence are in
 The staged OAuth and explicit companion host-delegation contract is documented
 in [personal inference auth](../executor-protocol/personal-inference-auth.md);
 its pending activation prerequisites remain mandatory.
+
+### Original personal inference reservations
+
+The trusted dispatcher projects only the current physical run ID onto an inherited
+private authority. Source, owner, root, binding and natural capacities stay pinned.
+It commits the deterministic root reservation and immutable delegation snapshot
+with the sealed attempt before queue delivery. Main ChatGPT calls omit the unsupported
+output limit; an explicitly smaller required ceiling refuses before dispatch.
+Interrupted published calls retain unknown usage without approximate settlement.
+A purpose-bound authenticated accepted receipt may settle its original reservation
+after cancellation or connection renewal, without reviving a run, admitting new
+work or replaying a provider request. This sink does not grant claim/frame authority.
+Caller wiring and signed integration remain required before activation.

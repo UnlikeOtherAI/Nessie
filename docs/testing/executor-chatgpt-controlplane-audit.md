@@ -10,10 +10,10 @@ row needs focused deployment-client spies or signed transport evidence.
 | Resource attachment | Separate profile/generation/consent capacity; physical/Desktop remains weights-only | Signed transaction fixture implemented; trusted producer/socket integration pending |
 | Actual cloud recipient policy | OpenAI hosting regions and exact executor/model policy at listing, prepare and Save | Focused policy fixture implemented; dispatch/provenance gate pending |
 | Main/resumed model | Immutable run first, live authority each call, OpenAI cloud policy, no paid fallback | Admission reader and helper regressions implemented; actual dispatch/receipt integration pending |
-| Root admission | Unbounded ordinary output reservation; persist original root invocation before dispatch | Pending |
-| Receipt result/termination | Original signed attempt scope only; no epoch readmission/provider replay | Runtime auth and settlement pending |
-| Stop/Pause/interruption | Accepted provider request retains unknown; terminal usage settles original reservation only | Pending |
-| Billing/invocation attribution | Structural personal_plan, zero Nessie fee; no ledger/subscription fallback | Dedicated enum/run attribution and pricing/provider spy fixture implemented; late receipt sink pending |
+| Root admission | Unbounded ordinary output reservation; persist original root invocation before dispatch | Atomic attempt publication and deterministic reservation implemented; continuation/replay fixture added; signed integration pending |
+| Receipt result/termination | Original signed attempt scope only; no epoch readmission/provider replay | Runtime purpose-bound auth and original-reservation result sink implemented; caller wiring/termination integration pending |
+| Stop/Pause/interruption | Accepted provider request retains unknown; terminal usage settles original reservation only | Dispatcher retains unknown without approximate Stop/Pause settlement; original-root late confirmed fixture added |
+| Billing/invocation attribution | Structural personal_plan, zero Nessie fee; no ledger/subscription fallback | Dedicated enum/run attribution and pricing/provider spy fixture implemented; late receipt sink implemented but purpose-bound callers pending |
 | Conversation title | Omit optional deployment call before loading/sending private input | Pending |
 | One-on-one turn judge | Preserve structural reply/card routing; omit optional judge before window loading | Pending |
 | Memory extraction/capture/search | Inherit admitted source or omit optional calls before private inputs; essential capabilities refuse actionably | Pending |

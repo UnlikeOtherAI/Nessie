@@ -153,7 +153,7 @@ const toPrismaOperationType = (operationType: string): PrismaOperationType => {
 // Returns nulls for providers/models not in the org catalog (e.g. the shared
 // model client's global config) — the strings remain the durable record.
 const resolveProviderModelIds = async (
-  prisma: PrismaClient,
+  prisma: Prisma.TransactionClient,
   organizationId: string,
   provider: string,
   model: string,
@@ -227,7 +227,7 @@ export const attributionFromActorContext = (
  * a redelivered run is a no-op rather than double-counting.
  */
 export const recordInferenceUsage = async (
-  prisma: PrismaClient,
+  prisma: Prisma.TransactionClient,
   input: { attribution: LedgerAttribution; invocations: LedgerInvocation[] },
 ): Promise<void> => {
   const { attribution } = input
@@ -370,7 +370,7 @@ export const recordInferenceUsage = async (
   // would double-count it against the next admitter. Released here rather than
   // on each terminal path because this is the one writer all five of them go
   // through — see budget-reservations.ts.
-  if (attribution.runId) {
+  if (attribution.runId && !attribution.personalPlan) {
     await releaseBudgetReservation(prisma, attribution.runId)
   }
 }

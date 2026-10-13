@@ -1,3 +1,6 @@
+import {
+  personalInferenceRequestAuthority, reservePersonalInferenceAttempt, retainPersonalInferenceAttemptUnknown,
+} from './personal-inference-attempt.js'
 import { decodeReceipt } from './local-inference-dispatch-receipt.js'
 import { LocalInferenceDispatchError, localInferenceExpiryError } from './local-inference-dispatch-error.js'
 export { recoverCompletedLocalInferenceResult } from './local-inference-dispatch-receipt.js'
@@ -6,7 +9,7 @@ import { createHash } from 'node:crypto'
 
 import {
   assertLocalInferenceSerializedSize,
-  LOCAL_INFERENCE_MAX_REQUEST_BYTES,
+  LOCAL_INFERENCE_MAX_REQUEST_BYTES, LocalInferenceAttemptRequestSchema,
   type LocalInferenceAttemptRequest,
   type LocalInferenceReasoningEffort,
 } from '@nessie/schemas'
@@ -151,6 +154,7 @@ export const dispatchLocalInference = async (input: {
     || current.binding.manifestDigest !== input.binding.manifestDigest
     || current.binding.modelName !== input.binding.modelName
     || current.binding.numCtx !== input.binding.numCtx
+    || current.binding.hostId !== input.binding.hostId || current.binding.hostEpoch !== input.binding.hostEpoch
   ) throw new LocalInferenceDispatchError('The selected local host needs repair.')
   if (!recipientAuthorized) {
     throw new LocalInferenceDispatchError('source_not_allowed')
@@ -158,11 +162,16 @@ export const dispatchLocalInference = async (input: {
 
   input.signal?.throwIfAborted()
   const proposedDeadline = new Date(Date.now() + LOCAL_ATTEMPT_BACKSTOP_MS)
+  const personal = input.binding.personalInference
+  if (personal && input.maxOutputTokens !== undefined && input.maxOutputTokens < personal.naturalMaxOutputTokens) {
+    throw new LocalInferenceDispatchError('This ChatGPT route cannot enforce a smaller output cap. Remove the cap.')
+  }
   const requestIdentity = {
+    ...(personal ? personalInferenceRequestAuthority(personal, input.context.run.id) : {}),
     bindingId: input.binding.bindingId,
     bindingRevision: input.binding.revision,
     hostEpoch: input.binding.hostEpoch, hostId: input.binding.hostId,
-    ...(input.maxOutputTokens === undefined ? {} : { maxOutputTokens: input.maxOutputTokens }),
+    ...(personal || input.maxOutputTokens === undefined ? {} : { maxOutputTokens: input.maxOutputTokens }),
     messages, modelDigest: input.binding.manifestDigest,
     modelName: input.binding.modelName, numCtx: input.binding.numCtx, protocolVersion: 1 as const,
     runId: input.context.run.id, ...(input.thinking ? { thinking: true } : {}),
@@ -176,9 +185,9 @@ export const dispatchLocalInference = async (input: {
   const invocationId = localInferenceInvocationId({
     ...requestIdentity, deadlineAt: proposedDeadline.toISOString(), runFence: input.runFence,
   })
-  const request: LocalInferenceAttemptRequest = {
+  const request: LocalInferenceAttemptRequest = LocalInferenceAttemptRequestSchema.parse({
     ...requestIdentity, attemptId, deadlineAt: proposedDeadline.toISOString(), invocationId, runFence: input.runFence,
-  }
+  })
   try {
     assertLocalInferenceSerializedSize(request, LOCAL_INFERENCE_MAX_REQUEST_BYTES)
   } catch {
@@ -208,6 +217,7 @@ export const dispatchLocalInference = async (input: {
   try {
     if (existing) watch.watchFrames(existing.dispatchFence)
     const dispatchFence = existing ? existing.dispatchFence : await input.deps.prisma.$transaction(async tx => {
+      const personalPublication = personal ? await reservePersonalInferenceAttempt(tx, request, personal) : {}
       const run = await lockLocalInferenceRun(tx, input.context.run.id)
       input.signal?.throwIfAborted()
       if (!run || run.status !== 'running' || run.cancelRequestedAt) {
@@ -216,6 +226,7 @@ export const dispatchLocalInference = async (input: {
       if (proposedDeadline <= new Date()) throw new LocalInferenceDispatchError('The local inference attempt timed out.')
       const created = await tx.localInferenceAttempt.create({
         data: {
+          ...personalPublication,
           bindingId: input.binding.bindingId, deadlineAt: proposedDeadline, encryptedRequest: Uint8Array.from(
             sealLocalInferenceAttempt(atRestEncryptionKeyRing, request),
           ), hostEpoch: input.binding.hostEpoch, hostId: input.binding.hostId,
@@ -239,6 +250,10 @@ export const dispatchLocalInference = async (input: {
       ...(input.onTextDelta ? { onTextDelta: input.onTextDelta } : {}),
       ...(input.signal ? { signal: input.signal } : {}),
     })
+  } catch (error) {
+    if (personal && await retainPersonalInferenceAttemptUnknown(input.deps.prisma, request.attemptId)
+      && error instanceof Error) Object.assign(error, { rootInferenceUsageUnknown: true })
+    throw error
   } finally {
     watch.close()
   }
