@@ -61,10 +61,11 @@ It reaches email details from Channels, assigns Support, selects automatic
 replies, changes to drafts for approval and screenshots 1280 px and 390 px.
 It uses the existing shared channel component and mock server contract; this
 is browser proof, not proof of production delivery. Browser tests stay out of CI.
-For live acceptance, send a fresh uniquely identified mail from an external
-address after activation, then verify the received reply and Nessie's durable
-agent-authored message plus settled inbound obligation. Keep credentials and
-message contents out of the acceptance record.
+For live draft-only acceptance, send fresh meaningful and marketing mail from
+an external address after activation. Verify the model's draft or quiet outcome,
+the full authorized email review form and zero outgoing replies. Do not approve
+a live draft just to prove SMTP. The isolated protocol fixture covers explicit
+human Send. Keep credentials and message contents out of the acceptance record.
 
 ## Explicit private Personal Assistant grants
 
