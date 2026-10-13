@@ -32,7 +32,9 @@ export const mailboxMailWindow = (input: {
       if (input.uidRange) {
         if (!storedRange || typeof storedRange !== 'object'
           || !['uidFrom', 'uidUntil', 'uidValidity'].every((key) =>
-            (storedRange as Record<string, unknown>)[key] === input.uidRange?.[key as keyof MailboxUidRange])) return stale()
+            (storedRange as Record<string, unknown>)[key] === input.uidRange?.[key as keyof MailboxUidRange])) {
+          return stale()
+        }
       } else if (storedRange !== undefined) return stale()
       cursor = { offset: Number(raw['offset']), windowUpper: upper,
         uidValidity: Number.isInteger(raw['uidValidity']) ? Number(raw['uidValidity']) : null }

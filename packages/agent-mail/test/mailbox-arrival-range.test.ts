@@ -52,6 +52,7 @@ test('a folder arrival page and body read use only its allocated UIDs and stop a
   const detail = await readMailboxMailConversation(endpoints, { accountId: 'fixture', folder,
     threadId: page.items[0]!.id, uidRange: range }, { timeoutMs: 1, threadTokenSecret: 'synthetic-thread-key' })
   assert.ok(detail)
-  assert.ok(detail.messages.every((message) => Number(message.id) >= range.uidFrom && Number(message.id) < range.uidUntil))
+  assert.ok(detail.messages.every((message) =>
+    Number(message.id) >= range.uidFrom && Number(message.id) < range.uidUntil))
   assert.ok(commands.every((command) => command.startsWith('UID 210:') || command.startsWith('UID 215:')))
 })

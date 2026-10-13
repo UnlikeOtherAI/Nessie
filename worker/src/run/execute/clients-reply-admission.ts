@@ -1,5 +1,5 @@
 import type { PrismaClient } from '@prisma/client'
-import type { RunExecuteJobPayload } from '@nessie/schemas'
+import { resolveMailAutomationAction, type RunExecuteJobPayload } from '@nessie/schemas'
 import { QueueRetryAfterError } from '@nessie/runtime'
 import { commsAgentRoleAuthorized, commsMailboxAgentAuthority, findChannelResponder } from '@nessie/team-admin'
 
@@ -32,8 +32,12 @@ export const revalidateClientsReplyRunAdmission = async (
       select: {
         assignedUserId: true, automationPausedAt: true,
         organizationId: true,
-        streams: { select: { stream: { select: { endpoint: { select: {
+        streams: { select: { stream: { select: {
+          providerFolderId: true, mailAutomationExcluded: true,
+          messages: { where: { kind: 'inbound', importedAt: null, repliedAt: null, noReplyNeededAt: null },
+            select: { id: true }, take: 1 }, endpoint: { select: {
           id: true, organizationId: true, teamId: true, provider: true,
+          mailboxConnection: { select: { mailAutomationSettings: true } },
         } } } } } },
       },
     }),
@@ -44,12 +48,17 @@ export const revalidateClientsReplyRunAdmission = async (
   if (!conversation || conversation.assignedUserId || conversation.automationPausedAt || owed === 0) {
     return 'cancelled'
   }
-  for (const { stream: { endpoint } } of conversation.streams) {
+  for (const { stream } of conversation.streams) {
+    const endpoint = stream.endpoint
+    if (stream.messages.length === 0) continue
     if (endpoint.organizationId !== actor.tenant.organizationId
       || endpoint.teamId !== actor.tenant.teamId) continue
     const responder = await findChannelResponder(prisma, endpoint.id)
     if (responder?.agentId !== context.agent.id || responder.grantorUserId !== payer) continue
     if (endpoint.provider === 'email') {
+      const action = resolveMailAutomationAction(endpoint.mailboxConnection?.mailAutomationSettings,
+        endpoint.teamId, [stream.providerFolderId ?? 'INBOX'], { automationExcluded: stream.mailAutomationExcluded })
+      if (action === 'none' || (action !== 'inherit' && action !== context.agent.id)) continue
       const authority = await commsMailboxAgentAuthority(prisma, { endpointId: endpoint.id, agentId: context.agent.id })
       if (authority === 'unavailable') throw new QueueRetryAfterError('Mail delegation authority unavailable', 60_000)
       if (authority === 'allowed') return 'admitted'

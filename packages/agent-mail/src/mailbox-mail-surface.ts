@@ -333,7 +333,9 @@ export const readMailboxMailConversation = async (
     secret: options.threadTokenSecret ?? '',
   })
   if (!token || token.uidValidity !== selected.uidValidity) return null
-  if (input.uidRange && (token.seedUid < input.uidRange.uidFrom || token.seedUid >= input.uidRange.uidUntil)) return null
+  if (input.uidRange && (token.seedUid < input.uidRange.uidFrom || token.seedUid >= input.uidRange.uidUntil)) {
+    return null
+  }
   if (selected.uidNext === null) return null
   const [seed] = await fetchThreadHeaders(session, [token.seedUid])
   if (!seed || mailboxThreadRootDigest({

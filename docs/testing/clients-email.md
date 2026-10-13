@@ -1,5 +1,14 @@
 # Clients shared email responder verification
 
+Shared IMAP folder processing uses the same Clients responder and standing
+endpoint grant. A folder action naming another agent grants nothing and cannot
+create a second wake. No action suppresses provider body reads for unattended
+receive jobs; current folder policy is checked again before queued inference.
+Provider-observed Spam/Junk flags default to no action, with only an explicit
+folder override for the existing responder permitting processing. Exact UID
+range continuations retain their own cursor and leave the INBOX import state
+untouched. Manual reads retain their ordinary scope.
+
 The owning surface is **Clients → Channels → email channel → Agents**.
 The Channels row and the connected mailbox's Clients enrollment doorway both
 reach the same channel details. Configure a same-team shared agent, choose
