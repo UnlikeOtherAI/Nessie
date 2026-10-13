@@ -2,6 +2,7 @@ import type { BuiltinToolDefinition } from './builtin-tools-types.js'
 
 export const MAILBOX_SEARCH_TOOL_ID = 'mailbox_search'
 export const MAILBOX_READ_TOOL_ID = 'mailbox_read'
+export const MAILBOX_MARK_READ_TOOL_ID = 'mailbox_mark_read'
 export const MAILBOX_COMPOSE_TOOL_ID = 'mailbox_compose'
 export const MAILBOX_SEND_TOOL_ID = 'mailbox_send'
 
@@ -26,7 +27,7 @@ export const MAILBOX_SEND_TOOL_ID = 'mailbox_send'
 export const MAILBOX_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
   {
     description:
-      'Prepare the universal chat-card form for composing from a connected '
+      'Post the universal compose chat card for a connected mailbox or Gmail '
       + 'mailbox. It does not send mail; a later Send action still goes through '
       + 'the normal mailbox approval gate.',
     category: 'email-calendar',
@@ -34,6 +35,11 @@ export const MAILBOX_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
     label: 'Compose From Mailbox',
     parameters: {
       properties: {
+        source: { description: 'mailbox (default) or gmail.', enum: ['mailbox', 'gmail'], type: 'string' },
+        accountId: { description: 'The authorized account reference; required for Gmail.', type: 'string' },
+        threadId: { description: 'Provider/UI thread reference for a reply.', type: 'string' },
+        inReplyTo: { description: 'RFC Message-ID being replied to.', type: 'string' },
+        inReplyToUid: { description: 'Connected IMAP reply UID; Gmail uses threadId instead.', type: 'number' },
         connectionId: {
           description: 'Which connected mailbox to compose from when more than one is available.',
           type: 'string',
@@ -48,12 +54,12 @@ export const MAILBOX_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
     },
     requiresExplicitGrant: true,
     safe: false,
-    summary: 'Prepare a universal compose form for a connected mailbox.',
+    summary: 'Post a compose or reply card for connected mail or Gmail.',
   },
   {
     description:
       'Search a connected mailbox and return matching messages with sender, '
-      + 'subject, date and UID. Every field narrows the search and they combine, '
+      + 'subject, date, UID and UIDVALIDITY. Every field narrows the search and they combine, '
       + 'so prefer a precise search over listing everything. Searches inspect at '
       + 'most the newest 2,000 messages; a notice says when older matches may exist. '
       + 'Omit all fields to get the most recent mail.',
@@ -104,6 +110,27 @@ export const MAILBOX_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
     requiresExplicitGrant: true,
     safe: true,
     summary: 'Read one message from a connected mailbox.',
+  },
+  {
+    category: 'email-calendar',
+    id: MAILBOX_MARK_READ_TOOL_ID,
+    label: 'Mark Mailbox Messages Read',
+    description: 'Mark exact connected-mailbox messages read without replying or changing other flags. '
+      + 'Pass the folder, UIDVALIDITY and message UIDs returned by mailbox_search or mailbox_read. '
+      + 'If UIDVALIDITY changed or any UID is missing, nothing is changed. Reading mail alone never marks it read.',
+    parameters: {
+      properties: {
+        connectionId: { type: 'string' },
+        folder: { description: 'Defaults to INBOX; must be the folder the UIDs came from.', type: 'string' },
+        uidValidity: { description: 'The UIDVALIDITY returned by search/read.', type: 'number' },
+        uids: { description: '1–50 distinct exact message UIDs.', items: { type: 'number' }, type: 'array' },
+      },
+      required: ['uidValidity', 'uids'],
+      type: 'object',
+    },
+    requiresExplicitGrant: true,
+    safe: false,
+    summary: 'Mark exact messages read in a connected SMTP/IMAP mailbox.',
   },
   {
     description:

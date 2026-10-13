@@ -81,6 +81,7 @@ export const postAgentCard = async (
     afterCardCreated?: (tx: Prisma.TransactionClient, cardId: string) => Promise<void>
   },
 ): Promise<{ cardId: string; messageId: string; restricted: boolean }> => {
+  if (runContext.mailAutomation) runContext.mailAutomationNeedsAttention = true
   // A durable worker asks in the conversation that owns its assignment. The
   // waitRunId/resume state still names this isolated worker run, never its parent.
   if (runContext.run.delegationInvocationId) {

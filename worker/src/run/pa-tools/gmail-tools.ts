@@ -263,6 +263,13 @@ export const postGmailDraftDoorway = async (
   recordGoogleRead(context, action.ownerUserId)
   const runContext = context.runContext
   if (!runContext) return null
+  if (runContext.mailAutomation) {
+    runContext.mailAutomationNeedsAttention = true
+    runContext.deferredMailDoorway = {
+      accountId: action.connectionId, draftId: action.id, mode: 'compose', source: 'gmail',
+    }
+    return null
+  }
   const message = await createAgentMessage(context.prisma, runContext, {
     agentId: context.agentId,
     content: 'Draft ready. Open Mail to review and send it.',

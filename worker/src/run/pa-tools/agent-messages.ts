@@ -317,6 +317,11 @@ export const runReactTool = async (
   }
 
   const summary = `messageId=${input.messageId} emoji=${emoji}`
+  if (context.runContext?.mailAutomation && !input.remove) return {
+    inputSummary: summary,
+    outputPreview: 'No reaction was posted. Unattended mail notifications are decided at completion.',
+    toolName: 'react',
+  }
   if (input.remove) {
     await context.prisma.messageReaction.deleteMany({
       where: {
