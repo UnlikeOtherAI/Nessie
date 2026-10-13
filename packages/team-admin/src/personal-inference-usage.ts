@@ -16,6 +16,15 @@ export const settlePersonalInferenceAttemptUsage = async (
     || !sameExecutorInferenceSource(source.data, result.inferenceSource)) {
     throw new Error('The personal receipt does not match its original reservation.')
   }
+  if (result.personalNonacceptance) {
+    if (result.finishReason !== 'error' || result.content !== null || result.toolCalls.length !== 0
+      || result.usage.inputTokens !== null || result.usage.outputTokens !== null) {
+      throw new Error('Provider nonacceptance cannot settle generated output or usage.')
+    }
+    await settleRootInferenceInTransaction(tx, { rootRunId: attempt.rootReservationRunId!,
+      invocationId: attempt.rootReservationInvocationId!, status: 'unused' })
+    return
+  }
   const known = result.usage.inputTokens !== null && result.usage.outputTokens !== null
     && result.generationMs !== undefined
   await settleRootInferenceInTransaction(tx, { rootRunId: attempt.rootReservationRunId!,

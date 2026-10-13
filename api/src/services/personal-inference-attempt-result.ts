@@ -48,7 +48,9 @@ export const recordPersonalInferenceResult = async (tx: Prisma.TransactionClient
       ownerUserId: authority.data.principal.ownerUserId, inferenceSource: pin.data.inferenceSource },
   }, invocations: [{ invocationId: attempt.invocationId, requestId: attempt.invocationId,
     provider: 'executor/chatgpt', model: pin.data.providerModelId, operationType: 'chat',
-    latencyMs: receipt.result.generationMs ?? 0, metadata: { finishReason: receipt.result.finishReason },
+    latencyMs: receipt.result.generationMs ?? 0, metadata: { finishReason: receipt.result.finishReason,
+      ...(receipt.result.personalNonacceptance
+        ? { personalNonacceptance: receipt.result.personalNonacceptance } : {}) },
     usage: { ...(receipt.result.usage.inputTokens === null ? {} : { inputTokens: receipt.result.usage.inputTokens }),
       ...(receipt.result.usage.outputTokens === null ? {} : { outputTokens: receipt.result.usage.outputTokens }) },
   }] })
