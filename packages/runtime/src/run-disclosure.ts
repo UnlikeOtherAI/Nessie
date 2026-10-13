@@ -1,6 +1,7 @@
 import type { PrismaClient } from '@prisma/client'
 import type { LiveEntitlements } from './uoa-live-entitlements.js'
 import { liveEntitlementsMatchReader } from './disclosure-viewer.js'
+import { canReadAgentMailbox } from './agent-mailbox-access.js'
 import type { UoaSessionIdentity } from '@nessie/schemas'
 
 import {
@@ -79,6 +80,7 @@ export const canUserReadRunDerivedRecord = async (
           OR: [
             { visibility: 'public' },
             { members: { some: { userId: input.userId } } },
+            { agentMailbox: { isNot: null } },
           ],
         },
       },
@@ -86,7 +88,9 @@ export const canUserReadRunDerivedRecord = async (
     select: {
       agentId: true,
       id: true,
-      thread: { select: { channelId: true } },
+      thread: { select: { channelId: true, channel: { select: {
+        agentMailbox: { select: { id: true, teamId: true } },
+      } } } },
       triggerMessage: {
         select: {
           basisScopes: { select: { scopeId: true, scopeType: true } },
@@ -97,6 +101,11 @@ export const canUserReadRunDerivedRecord = async (
     },
   })
   if (!run) return false
+  const mailbox = run.thread.channel.agentMailbox
+  if (mailbox && !await canReadAgentMailbox(prisma as PrismaClient, {
+    mailboxId: mailbox.id, teamId: mailbox.teamId, organizationId: input.organizationId,
+    userId: input.userId, uoaIdentity: input.uoaIdentity,
+  })) return false
 
   // A hidden trigger may already carry its private basis while the run is
   // planning and before the durable RunBasisScope is written.

@@ -1,11 +1,10 @@
 import type { PrismaClient } from '@prisma/client'
-import { canUserReadDisclosureBasis, canUserReadRunDerivedRecord, liveEntitlementsMatchReader,
+import { canReadAgentMailbox, canUserReadDisclosureBasis, canUserReadRunDerivedRecord, liveEntitlementsMatchReader,
   type LiveEntitlements } from '@nessie/runtime'
 import { isAdminRole, type UoaSessionIdentity } from '@nessie/schemas'
 import {
   buildDisclosureReadableThreadWhere,
   channelInTeamWhere,
-  isAgentVisibleToUser,
   isTaskAccessibleToUser,
   resolveOrganizationAdministrationAccess,
 } from '@nessie/team-admin'
@@ -92,6 +91,7 @@ export const canAccessMessageAttachment = async (
           OR: [
             { visibility: 'public' },
             { members: { some: { userId: input.userId } } },
+            { agentMailbox: { isNot: null } },
           ],
         },
       },
@@ -99,9 +99,12 @@ export const canAccessMessageAttachment = async (
     select: { id: true, agentId: true,
       basisScopes: { select: { scopeType: true, scopeId: true } },
       disclosureSources: { select: { sourceAuthorUserId: true, sourceChannelId: true } },
-      thread: { select: { channel: { select: { id: true, dashboardId: true } } } } },
+      thread: { select: { channel: { select: { id: true, dashboardId: true,
+        agentMailbox: { select: { id: true } } } } } } },
   })
   if (!message) return false
+  const mailbox = message.thread.channel.agentMailbox
+  if (mailbox && !await canReadAgentMailbox(prisma, { ...input, mailboxId: mailbox.id })) return false
   if (message.basisScopes.length > 0 && !await canUserReadDisclosureBasis(prisma, {
     agentId: message.agentId, basis: message.basisScopes, channelId: message.thread.channel.id,
     disclosureSources: message.disclosureSources, messageId: message.id,
@@ -145,16 +148,10 @@ export const canAccessEmailAttachment = async (
       mailbox: { retiredAt: null },
       organizationId: input.organizationId,
     },
-    select: { mailbox: { select: { agentId: true, agent: { select: { teamId: true } } } } },
+    select: { mailboxId: true },
   })
-  if (!email?.mailbox || email.mailbox.agent.teamId !== input.teamId) return false
-  // A saved mailbox file stays within the reader’s selected team.
-  return isAgentVisibleToUser(prisma, {
-    agentId: email.mailbox.agentId,
-    organizationId: input.organizationId,
-    teamId: email.mailbox.agent.teamId,
-    userId: input.userId,
-  })
+  if (!email) return false
+  return canReadAgentMailbox(prisma, { ...input, mailboxId: email.mailboxId })
 }
 
 /**
