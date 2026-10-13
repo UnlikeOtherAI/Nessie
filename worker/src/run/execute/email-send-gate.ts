@@ -1,3 +1,4 @@
+import { FrozenHostedEmailArgsSchema } from '@nessie/schemas'
 import type { PrismaClient } from '@prisma/client'
 import { EMAIL_SEND_TOOL_ID } from '@nessie/runtime'
 
@@ -99,8 +100,10 @@ export const evaluateEmailSendGate = async (
   // No mailbox: the tool itself will refuse. Nothing to gate.
   if (!mailbox) return { externalSources: [], reason: null, required: false }
 
-  const startsNewConversation =
-    Array.isArray(input.args.to) && (input.args.to as unknown[]).length > 0
+  // The authorizer rejects reserved model fields before constructing this private binding.
+  const frozen = FrozenHostedEmailArgsSchema.safeParse(input.args)
+  const startsNewConversation = frozen.success ? frozen.data.frozenEmailSend.conversationId === null
+    : Array.isArray(input.args.to) && (input.args.to as unknown[]).length > 0
   // A reply goes to the correspondents of the conversation this run is
   // answering, so that conversation is already theirs. Nothing else in the
   // mailbox is: not another correspondent's conversation, not the listing that

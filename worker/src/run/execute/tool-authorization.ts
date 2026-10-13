@@ -1,3 +1,7 @@
+import { resolveHostedEmailSend } from './hosted-email-send.js'
+import { RequestedHostedEmailArgsSchema, lockExternalEmailSources, prepareFrozenEmailAuthority } from
+  '../../control/agent-email/external-reply.js'
+import { liveApproverOrNull } from './approver.js'
 import {
   BUILTIN_TOOL_DEFINITIONS,
   resolvePrivateTicketWorkAuthority,
@@ -130,6 +134,12 @@ export const authorizeToolExecution = async (
         }),
       }
     }
+  }
+
+  if (toolName === 'email_send' && !RequestedHostedEmailArgsSchema.safeParse(args).success) {
+    return { decision: 'deny', result: toolDeniedResult(toolName, {}, {
+      message: 'Email send arguments contain invalid or reserved fields.', reason: 'tool_arguments_invalid',
+    }) }
   }
 
   // Existing scoped wake restrictions apply before grants, consent and approvals.
@@ -281,6 +291,10 @@ export const authorizeToolExecution = async (
     }) }
   }
 
+  const hostedEmailSend = toolName === 'email_send'
+    ? await resolveHostedEmailSend(prisma, context, toolActorContext, args, toolCallId, auth.resumeState?.messageId)
+    : undefined
+  if (hostedEmailSend) args = hostedEmailSend.args
   const resumedGmail = toolName === 'gmail_draft_send'
     ? await resolveFrozenGmailSendApproval(prisma, context, toolActorContext, args)
     : null
@@ -288,17 +302,22 @@ export const authorizeToolExecution = async (
     && baseActorContext.actionContext.purpose === 'ticket.work'
   const resumedPublication = privatePublication
     ? await resolveFrozenTicketPublicationApproval(prisma, context, toolActorContext, args) : null
-  const executionArgs = resumedPublication?.executionArgs ?? resumedGmail?.executionArgs ?? args
+  const executionArgs = resumedPublication?.executionArgs ?? resumedGmail?.executionArgs ?? hostedEmailSend?.args ?? args
   if (resumedGmail) args = resumedGmail.authorizationArgs
   if (resumedPublication) args = resumedPublication.authorizationArgs
 
-  const rawPolicyDecision = await evaluateToolInvokePolicy(
+  let rawPolicyDecision = await evaluateToolInvokePolicy(
     prisma,
     toolActorContext,
     context,
     toolName,
     args,
   )
+  if (hostedEmailSend?.approval?.consumed && (rawPolicyDecision.allowed
+    || rawPolicyDecision.reason === 'approval_required')) {
+    rawPolicyDecision = { allowed: true, policySource: rawPolicyDecision.policySource,
+      verifiedApprovalId: hostedEmailSend.approval.id }
+  }
   const verifiedApprovalId = rawPolicyDecision.allowed
     ? rawPolicyDecision.verifiedApprovalId
     : undefined
@@ -318,6 +337,17 @@ export const authorizeToolExecution = async (
     await applyToolStandingConsent({
       prisma, context, toolActorContext, auth, toolName, args, rawPolicyDecision, verifiedApprovalId,
     })
+
+  const emailApprover = hostedEmailSend ? await liveApproverOrNull(prisma, {
+    organizationId: context.channel.organizationId,
+    userId: context.run.principalUserId ?? context.agent.ownerUserId,
+  }) : null
+  const emailPrepared = hostedEmailSend && !hostedEmailSend.approval
+    ? await prepareFrozenEmailAuthority(prisma, hostedEmailSend.args) : undefined
+  const emailPreparation = hostedEmailSend && emailPrepared !== undefined
+    ? async (tx: import('@prisma/client').Prisma.TransactionClient) => {
+      await lockExternalEmailSources(tx, hostedEmailSend.args, emailPrepared)
+    } : undefined
 
   if (!policyDecision.allowed) {
     await auditDenial(emitAudit, toolActorContext, context, toolName, {
@@ -341,7 +371,9 @@ export const authorizeToolExecution = async (
         ...(boundaryReason ? { boundaryReason } : {}),
         ...(structuralContext || frozen.contextExtra
           ? { contextExtra: { ...(structuralContext ?? {}), ...frozen.contextExtra } } : {}),
-        ...(structuralApprover ? { requiredApproverUserId: structuralApprover } : {}),
+        ...(structuralApprover ?? emailApprover
+          ? { requiredApproverUserId: structuralApprover ?? emailApprover } : {}),
+        ...(emailPreparation ? { prepare: emailPreparation } : {}),
       })
       return {
         decision: 'suspend',
@@ -367,7 +399,7 @@ export const authorizeToolExecution = async (
     }
   }
 
-  if (policyDecision.reviewMode === 'auto' && !auth.skipAutoReview) {
+  if (policyDecision.reviewMode === 'auto' && !auth.skipAutoReview && !hostedEmailSend?.approval) {
     const surface = reviewableToolSurface(toolName, {
       executorToolNames: auth.executorToolNames,
       mcpToolNames: auth.mcpToolNames,
@@ -410,6 +442,8 @@ export const authorizeToolExecution = async (
             toolCallId,
             toolName,
             ...(frozen.contextExtra ? { contextExtra: frozen.contextExtra } : {}),
+            ...(emailApprover ? { requiredApproverUserId: emailApprover } : {}),
+            ...(emailPreparation ? { prepare: emailPreparation } : {}),
           })
           return { decision: 'suspend', approval: { id: approval.id, notice: review.reasonKey
             ? { version: 1, key: review.reasonKey === 'unavailable'
@@ -429,7 +463,7 @@ export const authorizeToolExecution = async (
     }
   }
 
-  if (verifiedApprovalId && auth.consumeApprovalProof !== false) {
+  if (verifiedApprovalId && auth.consumeApprovalProof !== false && !hostedEmailSend) {
     if (!await consumeVerifiedToolApproval(
       prisma,
       toolActorContext,
@@ -461,6 +495,7 @@ export const authorizeToolExecution = async (
 
   return {
     decision: 'allow',
+    ...(hostedEmailSend ? { hostedEmailSend } : {}),
     ...(disclosureShareAuthorized ? { disclosureShareAuthorized: true as const } : {}),
     executionArgs,
     ...(gmailDraftSendStandingAuthorized ? { gmailDraftSendStandingAuthorized: true as const } : {}),

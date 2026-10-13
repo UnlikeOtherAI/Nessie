@@ -1,13 +1,13 @@
+import { isHostedEmailSendCapability } from '../execute/hosted-email-send.js'
+import { queueHostedEmailSend } from '../execute/queue-hosted-email-send.js'
 import { recordEmailSourceReceipt } from '../execute/email-source-receipt.js'
 import { normalizeAddress } from '@nessie/agent-mail'
-import { AGENT_EMAIL_SEND_TOPIC } from '@nessie/schemas'
+import { queryAgentMailConversations } from '@nessie/runtime'
 
-import { enqueueQueueJob } from '../../queue.js'
 import { emailConversationScope, emailMailboxScope } from '../execute/disclosure-basis.js'
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from '../tool-types.js'
 import {
   loadAgentMailboxForRun,
-  resolveOutboundRecipients,
   type RunMailbox,
 } from './agent-email-context.js'
 
@@ -176,50 +176,17 @@ export const runEmailReadTool = async (
 
 export const runEmailSendTool = async (
   context: BuiltinToolRuntimeContext,
-  args: Record<string, unknown>,
+  _args: Record<string, unknown>,
 ): Promise<ToolExecutionResult> => {
   const mailbox = await requireMailbox(context)
   if (!mailbox.canSend) throw new Error('Sending email is disabled for this mailbox.')
 
-  const resolved = await resolveOutboundRecipients(context, mailbox, args)
-  const text = typeof args.text === 'string' ? args.text : ''
-  if (text.trim().length === 0) {
-    throw new Error('An email needs a body.')
-  }
-
-  // The row is written `queued` with its own Message-ID before dispatch, so a
-  // retry of a call that provably never reached SES reuses one identity rather
-  // than minting a second.
-  const { queueOutboundEmail } = await import('../../control/agent-email/outbound.js')
-  const config = mailbox.config
-
-  const queued = await queueOutboundEmail(
-    { config, prisma: context.prisma, transport: mailbox.transport },
-    {
-      bcc: resolved.bcc,
-      cc: resolved.cc,
-      conversationId: resolved.conversationId,
-      mailboxId: mailbox.id,
-      organizationId: context.channel.organizationId,
-      runId: context.run.id,
-      // The tool call's own identity: a replayed run re-issues this same call,
-      // and the write is keyed on it so the replay adopts the queued row rather
-      // than minting a second message.
-      sendKey: `${context.run.id}:${context.toolCallId ?? 'no-tool-call'}`,
-      subject: resolved.subject,
-      text,
-      to: resolved.to,
-    },
-  )
-
-  await enqueueQueueJob(context.prisma, {
-    idempotencyKey: `agent-email:send:${queued.id}`,
-    payload: {
-      emailMessageId: queued.id,
-      organizationId: context.channel.organizationId,
-    },
-    topic: AGENT_EMAIL_SEND_TOPIC,
-  })
+  const capability = context.hostedEmailSend
+  if (!isHostedEmailSendCapability(capability)) throw new Error('Email send needs a server-authorized frozen draft.')
+  const resolved = capability.args
+  await queueHostedEmailSend(context.prisma, { capability, mailbox,
+    organizationId: context.channel.organizationId, runId: context.run.id,
+    uoaIdentity: context.actorContext.actionContext.uoaIdentity })
 
   const recipients = [...resolved.to, ...resolved.cc, ...resolved.bcc]
   return {
