@@ -1,6 +1,6 @@
 # Personal ChatGPT inference through the executor
 
-Status: proposed; awaiting Astra's technical and user-experience review.
+Status: revised after Astra's first review; awaiting approval of this revision.
 Implementation must not start until review findings are resolved and Astra
 explicitly approves the revised plan. Approval is a design review, not OpenAI
 partner approval or a substitute for implementation verification.
@@ -34,6 +34,7 @@ Official references checked on 2026-10-13:
 - [Registration and sign-in](https://developers.openai.com/siwc/token-sharing-open-source/sign-in)
 - [Accounts and sessions](https://developers.openai.com/siwc/token-sharing-open-source/profiles-and-sessions)
 - [Models and inference](https://developers.openai.com/siwc/token-sharing-open-source/models-and-inference)
+- [GPT-6.1 Sol model capabilities](https://developers.openai.com/api/docs/models/gpt-6.1-sol)
 - [Preview limitations](https://developers.openai.com/siwc/token-sharing-open-source/preview-limitations)
 - [UI guidance](https://developers.openai.com/siwc/ui-ux-guidelines)
 - [SIWC terms](https://openai.com/policies/sign-in-with-chatgpt-terms/)
@@ -95,6 +96,14 @@ Keep model metadata conservative: only models and capabilities supported by the
 live account and documented protocol are advertised. Do not invent context or
 output limits or infer them from model names. Missing metadata needed for safe
 admission makes that model unavailable with an actionable reason.
+Keep provider capacity separate from an application's effective input budget.
+For example, the documented `gpt-6.1-sol` capacity is 1,050,000 context tokens
+and 128,000 output tokens; the current local-model schema's 1,000,000/100,000
+ceilings cannot be applied as factual provider limits. Resolve the exact
+discovered slug through verified capability metadata, extend the source-specific
+contract, and admit the model only if the live account also lists it. This is
+the reference model for the ordinary-call acceptance fixture, not a promise of
+availability on every plan.
 
 ### 2. Local account lifecycle
 
@@ -115,6 +124,15 @@ Store credentials only in protected executor state outside any checkout, using
 the existing owner-only atomic storage and native file protections. Credential
 profiles and host IDs are not UOA identity or membership stores. UOA stays the
 authority for Nessie identity; no duplicated Nessie email/profile records.
+OS file protections isolate other OS users; they do not isolate programs running
+as the same user. The product execution boundary below is required too.
+
+Keep the provider-issued client/account mapping and stable host ID after sign-out.
+Distinct workspace registrations remain distinct even if email or subject
+matches. Reauthenticate with the saved issued client ID and fresh PKCE/state/
+nonce; never overwrite the active profile until the replacement is validated.
+Represent signed-in identity without plan-use authorization separately from a
+usable inference connection; it advertises no models and spends no quota.
 
 Use one cross-process synchronization boundary for login, refresh, disconnect
 and account replacement; the daemon, CLI and native UI must not race a rotating
@@ -135,18 +153,61 @@ cancel and app shutdown close the loopback listener and expire pending state.
 Native bridges only operate on a validated, locally owned connection directory;
 no arbitrary path or URL supplied by hosted content is trusted.
 
-Disconnect first fences local credentials and active calls, clears local token
-material, withdraws discovery and revokes the grant where supported. Report a
-remote-revocation failure without retaining usable local credentials. Stop
-requests when credentials, pairing or the local user's permission is revoked.
+Disconnect first fences new requests and withdraws discovery, reconciles any
+in-flight refresh under the lifecycle lock, and revokes the latest renewable
+session through the discovery document's revocation endpoint. Bound transient
+retries, then clear all local access, refresh and ID tokens regardless of remote
+success. Retain only registration mapping and host identity. If revocation cannot
+be confirmed, explain how to disconnect Nessie in ChatGPT settings. A late refresh
+cannot restore local spend authority. Pairing/permission revocation also stops
+requests and invalidates selections.
 
-### 3. Private-agent and request authority
+### 3. Protect personal credentials from product-granted host access
+
+The guarantee covers inference and host access granted through Nessie. It cannot
+protect against a compromised OS account or arbitrary programs the owner starts
+independently. Do not describe owner-only files, a keychain, process lifecycle
+groups or an auth-command denylist as same-user process isolation.
+
+Use one OS-account-wide protection guard and admission lock shared by every
+pairing, daemon, detached coding host and local auth operation. While personal
+credentials are available, full-host terminal, coding-agent and custom stdio-MCP
+execution requires the same quota custodian's private-agent and owner-origin
+authority defined below. Validate that authority on the server and locally; a
+second pairing owned by a different Nessie user is not an exception. Profiles
+for different quota custodians may not be concurrently active under this same
+OS identity. Separate OS users/computers remain the way to host those concurrently.
+
+Sign-in acquires that admission lock before activating or storing tokens. It
+refuses activation while incompatible host sessions exist, any participating
+runtime is too old, or runtime/session ownership cannot be verified. Show the
+actual sessions/computers requiring closure or an update; never silently kill
+them. Track compatible runtime generations and active/detached sessions in the
+shared guard; recheck at daemon startup, dispatch, reconnect and resume. Unknown
+authority fails closed. Local-console actions taken directly by the owner can
+manage their account without being agent execution.
+
+Always exclude the canonical credential subtree from product workspace reads,
+writes, enumeration, exports and guest-copy inputs, using one shared path policy
+that covers aliases/symlinks. Reject overlapping folder grants or exports with
+an actionable explanation; a HOME-sized grant is not permission to copy tokens.
+The isolated guest command runner may remain available when its workspace is
+proven free of protected state and its mounts cannot expose host credentials.
+
+This guard controls admissions by cooperating Nessie runtimes; it is not a sandbox
+for previously compromised host processes. Existing unmanaged/unverifiable host
+execution prevents activation. Supporting simultaneous untrusted full-host
+programs would require a separate OS identity or VM and is outside this release.
+
+### 4. Private-agent and request authority
 
 Enforce one shared predicate at model listing/selection and again at every
 provider dispatch. For custom agents require `visibility=private`, exact owner,
 exact selected team, live membership/entitlement, and owner/custodian equality.
 For shared built-in rows, allow only the existing person's private model-choice
 overlay in their sole-reader conversation; never mutate the global definition.
+This includes the private Personal Assistant and Designer experience. Every
+shared/global execution of those same definitions remains ineligible.
 
 Pin source, owner, team, host, account generation, consent revision and model
 identity at run admission. Recheck live authority before initial dispatch, each
@@ -172,19 +233,35 @@ compaction and generated utility prompts. Those receipts authorize disclosure
 but are never appended to the provider prompt. Broad generated-input coverage
 does not erase inherited source restrictions.
 
-### 4. Inference and accounting
+### 5. Inference and accounting
 
 List models and call the documented public Responses endpoint from the
 executor, using the local access token. Use `store:false`, streaming and the
 supported input/tool shapes; do not transplant the old Codex backend URL or
 unsupported request fields. SIWC model discovery uses `models[]` with visible
 slugs, rather than the local OpenAI endpoint's `data[]`. Namespaced tools need
-their own documented mapping. In particular, `max_output_tokens` is not
-supported by this SIWC route: enforce bounded operational calls locally and
-retain conservative unknown usage on interrupted requests; never serialize an
-unsupported cap merely because another backend accepts it. Refactor the
-existing Responses mapping into a
-proper shared exported boundary if reused, preserving Grok's contract.
+their own documented mapping. In particular, `max_output_tokens` is unsupported
+by this SIWC route. Refactor the existing Responses mapping into a proper shared
+exported boundary if reused, preserving Grok's contract.
+
+Separate three things in admission: a required output cap, the provider's
+documented natural maximum, and client time/byte guards. An ordinary call with
+no required output cap uses the existing `reserveRootInference` unbounded-token
+reservation (`unboundedTokens: true`) and omits the unsupported wire field.
+Existing cumulative policy and Stop/Pause/turn/run controls still apply. A hard
+output cap is admissible only if an applicable documented provider maximum
+already satisfies it; otherwise refuse before dispatch, or omit an explicitly
+optional auxiliary operation. Never claim client cancellation enforces a token
+cap or proves the provider has stopped. Test a normal main-agent call with the
+reference model above and an explicit lower hard cap that must be refused.
+
+Give ChatGPT a cloud-source concurrency resource per profile, separate from the
+physical Ollama resource, while retaining the common transport. Do not use the
+Ollama non-expiring slot or `confirm-ollama-stopped` recovery for cloud calls.
+On an uncertain cloud outcome, keep that invocation's reservation/receipt as
+unknown; unrelated eligible roots may use the profile once local transport
+cleanup releases its concurrency slot. Releasing a slot never settles liability
+or authorizes replay of the accepted invocation.
 
 Handle chunked SSE, bounded buffers, tool-call identity/argument assembly,
 reasoning, usage, cancellation, provider errors and terminal completion. An EOF
@@ -192,6 +269,12 @@ without a valid terminal response is not success. An accepted request with an
 unknown outcome must not be sent again automatically; recover through the
 existing durable invocation/receipt mechanism. Do not silently truncate tools,
 drop unsupported inputs, or switch provider/account/model after a failure.
+Only a trustworthy terminal receipt settles actual usage. In particular, do not
+reuse the current user-interruption branch that confirms approximate reserved
+usage. Keep `GOAL_USAGE_UNKNOWN` on the affected root if no receipt can be
+recovered. Explain that usage could not be confirmed and continuation is blocked;
+do not offer a Continue action that will fail, clear the liability, create a
+replacement root automatically or promise a provider receipt that may never come.
 
 Use an explicit personal-plan billing/source value and carry it on every
 invocation and terminal ledger path. Token telemetry is usage information,
@@ -201,24 +284,59 @@ calls and task workers must retain the same authorized source and owner;
 otherwise fail, never fall back to paid or shared inference. Preserve existing
 local-model and other subscription accounting semantics.
 
+Keep computation locality separate from funding eligibility. Audit conversation
+titles, engagement decisions, review, compaction, memory extraction and
+capability-worker calls explicitly: any permitted model call inherits the pinned
+personal source, owner, disclosure basis and accounting. Optional auxiliaries
+that cannot meet that contract are omitted deterministically; essential work
+fails with an actionable reason. Merely changing `agentAnswersOnLocalModel` to
+false must not re-enable deployment-paid title generation or other hidden spend.
+
 Quota failures offer **Manage usage**. Expired/revoked authorization offers
 **Sign in again**. Offline computer offers the existing computer recovery
 doorway. None silently falls back to organisation credits.
 
-### 5. Retire the server-side Codex path safely
+### 6. Retire the server-side Codex path safely
 
 Reject new Codex device starts, exchanges, confirmations, refreshes, model
 discoveries and inference server-side. Keep enough legacy metadata to show a
 repairable existing account row, rather than crashing serialization or silently
 removing a selected agent's funding choice.
 
-A new immutable data migration fences existing Codex credential epochs and
-grants, tombstones active and pending vault pointers using the existing durable
-cleanup mechanism, and marks affected selections as requiring connection on a
-computer. Never download or transfer old tokens to a machine. Already-admitted
-runs/continuations fail closed and do not change to Ledger billing. Resolve
-multi-replica/rolling-upgrade behavior before release; older workers must not
-continue to refresh or resurrect a fenced credential.
+This requires a non-rolling credential-authority cutover. A new-code epoch check
+alone cannot constrain an older process holding tokens: today's refresh writes
+the vault before its database compare-and-swap, and pending confirmation can race
+retirement. Use the existing incompatible-migration deployment seam:
+
+1. Register the immutable retirement migration in
+   `api/prisma/deploy-incompatible-migrations.json`, with credential authority as
+   the incompatibility reason. Serialize deployment and quiesce admission.
+2. Disable automatic restart of the old generation, drain and stop every
+   credential-capable API, embedded/dedicated worker and device/refresh poller.
+   Extend `redeploy.sh`'s stop-proof to the actual runtime inventory, including
+   legacy replicas and separately launched supported workers. Unproven stop
+   prevents migration and restart; do not assume a new binary's check protects
+   credentials held by an old binary.
+3. With old holders stopped, migrate active and pending grants/epochs to retired,
+   tombstone every reachable legacy vault pointer for durable deletion and mark
+   affected selections as requiring a computer connection. Never transfer tokens
+   to the executor. Preserve repairable selection metadata and run history.
+4. Run the replacement binary's idempotent cleanup/reconciliation before opening
+   admission. Verify no active or pending server-Codex authority remains; retry
+   durable cleanup failures without reviving grants. Already-admitted runs and
+   continuations fail closed with a recorded reason, never Ledger fallback.
+5. Persist a deployment compatibility floor outside release files and enforce it
+   in automatic, manual and rollback promotion. Once retirement starts, allow
+   only compatible builds that categorically reject server Codex. Roll forward
+   on failure or use a verified compatibility build; application rollback must
+   not restore legacy credential state from a backup.
+
+Document and enforce the same stop/migrate/reconcile/start sequence for self-host
+Compose. Mixed generations are unsupported and must be rejected. Hosted local
+ChatGPT remains disabled even after retirement succeeds. Update deployment and
+recovery documentation with this explicit exception to ordinary blue-green
+rollout and backup rollback advice. Test paused old refresh and confirmation
+crossing cutover, incomplete stop proof, cleanup failure and rollback rejection.
 
 ## User experience
 
@@ -240,14 +358,32 @@ CLI instructions for running sign-in on the actual executor host, not a pasted
 token field or instructions to expose a callback publicly.
 
 First use: explain personal-only usage, OpenAI cloud processing, computer
-availability and no Nessie inference fee. The action is **Continue with ChatGPT**.
-After local sign-in, show the connected account locally and a clear success
-state. No provider identity claims that aren't needed leave the machine.
-Selecting ChatGPT is explicit; local-only agents are not converted silently.
+availability and no Nessie inference fee once. The action is **Continue with
+ChatGPT**. Before opening OAuth, report incompatible host sessions or folder
+grants and offer their existing management doorway. Explain the persistent
+consequence plainly: while connected, full computer tools are available only to
+the account owner's private agents; isolated shared commands may still work.
+Do not surprise an existing team user with a silent tool failure after sign-in.
+
+After local sign-in, show the account locally and **Choose a model in Nessie**,
+opening the existing selected-team agent/settings route through the navigation
+framework (or an explicit supported link). Show identity-only authorization as
+**ChatGPT plan use is not enabled** with the appropriate reauthorization action.
+No provider identity claims that aren't needed leave the machine. Selecting
+ChatGPT is explicit; local-only agents are not converted silently. The privacy
+confirmation is not repeated for every message or normal token refresh.
+
+Background use starts off. Opting in names the selected account, computer and
+team; each eligible automation separately records the owner's authorization.
+The account row links to those authorized automations and a disable control.
+Disabling background use fences active background calls and future dispatch,
+preserves their recorded state and leaves interactive private use available.
 
 Returning use: show status and **Manage usage**; offer reauthentication only
 when needed. The computer remains necessary for requests, even when the person
-uses Nessie from a phone. Explain offline, disconnected, approval unavailable,
+uses Nessie from a phone; name the required computer on the phone's model/status
+row and show **Manage usage** beside the selected ChatGPT model. Explain offline,
+disconnected, approval unavailable,
 missing model, limit reached and failed/cancelled sign-in where each occurs.
 
 Shared/team agents do not offer the personal source. A previously private agent
@@ -264,15 +400,22 @@ do not fork a second account management screen per platform.
    Astra independently reviews the technical boundaries and first-use/returning
    UX, including adversarial authority and failure cases. Resolve blockers and
    obtain explicit approval of the exact revised plan before implementation.
-2. Sol runtime tranche: local auth/profile/refresh, Responses adapter and
-   composed executor backend, CLI lifecycle, focused tests and runtime docs.
-3. Sol control-plane tranche: source contracts, private/run-lineage admission,
-   disclosure, ledger accounting, old Codex retirement, migration and tests.
-   It starts from an integrated contract checkpoint, not a guessed schema.
-4. Sol UX/native tranche: account/model-picker/composer entry points, shared
+2. Sol contracts/authority tranche: source and capability contracts, private/run
+   lineage and host-access authority, shared OS-user protection guard, workspace
+   exclusion, lifecycle admission races, focused tests and protocol docs. Define
+   source/funding distinctions here before dependent consumers implement them.
+3. Sol runtime tranche, from the integrated contracts: local auth/profile/refresh,
+   Responses adapter and composed executor backend, separate cloud concurrency,
+   CLI lifecycle, focused tests and runtime docs. Authentication stays unavailable
+   until the guard's authority and compatibility checks pass.
+4. Sol control-plane tranche: binding/dispatch disclosure, all main and auxiliary
+   accounting, unknown-usage behavior, server-Codex retirement, concrete deployment
+   cutover/rollback floor, migration and tests. It starts from the integrated
+   prerequisite branches, not guessed schema.
+5. Sol UX/native tranche: account/model-picker/composer entry points, shared
    local console, Windows/macOS trusted bridge, translations and browser/native
    verification. It starts after its CLI and source contracts are integrated.
-5. Orchestrator integrates and reviews each tranche in its own branch, checks
+6. Orchestrator integrates and reviews each tranche in its own branch, checks
    the complete brief, obtains Astra review of final evidence, then opens one
    PR. Merge only after required checks are green and local rendered journeys
    pass. Push every scoped commit and safely remove only this run's worktrees
@@ -289,12 +432,14 @@ agent's tree. Reviewers do not merge or publish the application form.
 | --- | --- |
 | OAuth | Callback forgery/replay, mismatched client/account/nonce, absent plan scope, provider denial, cancel/timeout, successful local callback |
 | Credential lifecycle | Two-process refresh race, logout during refresh/login, refresh ambiguity, profile switch, restart, owner-only files, no secrets in API/browser/log output |
+| Host boundary | Owner-team/global execution and another user's second pairing cannot start/resume host terminal/coding/MCP while connected; incompatible live sessions prevent token storage; concurrent sign-in/session admission cannot both succeed; HOME grants, symlinks and guest exports exclude credentials; unknown/old runtime refuses activation |
 | Authority | Own private custom agent and private built-in succeed; owned team agent, other owner/team, shared invocation, admin override, clone/share/transfer, forged automation lineage and revoked background consent fail before provider request |
 | Disclosure | Complete source coverage and actual OpenAI cloud/region policy; no local-only claim or cloud-policy bypass |
 | Transport | Local and ChatGPT models coexist; selected source pinned; tools/stream/error/EOF/cancel/duplicate delivery and restart receipts; no automatic retry of unknown accepted requests |
+| Limits and recovery | Reference model ordinary uncapped main call succeeds under unbounded reservation; unsupported lower hard cap refuses before dispatch; valid receipt settles actual usage; interrupted unknown root stays blocked while Ollama capacity is unaffected |
 | Billing | All main/utility/delegated/failed/continued calls retain personal source and zero Nessie inference charge; organisation billing never receives fallback spend |
-| Migration | Existing active/pending Codex grants become unusable, durable token cleanup survives failure, old selected agents show repair; other providers remain functional; upgrade-path fixture passes |
-| Reachability | Fresh install to local sign-in to model selection to private conversation; returning reconnect, quota, offline, revoke, background opt-in, shared-agent rejection; keyboard and 390/1280 px screenshots |
+| Migration | Non-rolling stop-proof catches paused old refresh/confirmation and surviving pollers; active/pending grants retire, cleanup survives failure, incompatible rollback fails; repairable selection remains; other providers work; upgrade-path fixture passes |
+| Reachability | Fresh install to guard/preflight to local sign-in to selected-team model selection to private conversation; returning reconnect, quota, phone/offline, revoke, background authorization/revocation, shared-agent rejection, unknown-usage recovery; keyboard and 390/1280 px screenshots |
 | Platforms | Focused executor/TypeScript gates; Windows native build/tests on Maxis; macOS bridge SwiftLint/build/tests on dictator; Linux CLI lifecycle on suitable Linux host |
 
 Read the full testing and build standards before implementation tests/migrations.
