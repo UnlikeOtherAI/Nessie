@@ -4,6 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "dev:chatgpt-installed-fixture": "node --import tsx test/fixtures/chatgpt-installed-journey.ts",
     "test:chatgpt-auth": "node --test --test-concurrency=1 --import tsx test/executor-personal-principal.test.ts test/executor-personal-disconnect.test.ts test/executor-personal-daemon-auth.test.ts test/executor-personal-receipt-auth.test.ts test/personal-inference-receipt-intake.test.ts test/personal-inference-never-accepted-flow.test.ts test/personal-inference-admission.test.ts test/personal-inference-public-read.test.ts test/personal-inference-agent-create.test.ts test/personal-knowledge-embedding-source.test.ts test/personal-inference-resource.test.ts test/personal-inference-controlplane.test.ts",
     "test:executor-cancellation": "node --test --test-concurrency=1 --import tsx test/executor-command-cancellation.test.ts test/executor-daemon-auth.test.ts test/executor-command-attachment-daemon.test.ts",
     "test:thought-steering": "node --test --test-concurrency=1 --import tsx test/run-steering-routes.test.ts test/thread-thinking-routes.test.ts test/message-wake-recovery.test.ts test/message-idempotency.test.ts test/message-create-atomicity.test.ts test/steering-chat-receipt-migration-postgres.test.ts",

@@ -1,0 +1,73 @@
+# Installed Linux private-agent journey
+
+This is opt-in installed-package evidence, not a provider-login or cross-platform
+activation claim. The companion uses the real API, PostgreSQL, embedded worker,
+owner session registry, pairing claim, source catalogue, atomic private creation,
+message send and authenticated SSE. It never seeds a host, delegation, readiness,
+model inventory or attempt. The installed managed actor is the only producer.
+
+Run `pnpm --filter @nessie/api dev:chatgpt-installed-fixture` with an exclusive,
+empty, migrated `DATABASE_URL` whose database name includes `chatgpt_installed`.
+The API binds only `127.0.0.1:5864`; do not move the port after startup. Its local
+upload state lives outside the checkout. Root owns RPM installation. The companion may supervise only the fixed installed
+CLI through `sudo -n -H -u nessie-chatgpt-fixture-68c7` with code-held pipes. The current topology runs the API/worker as Fedora `ondre` and
+the managed actor as `nessie-chatgpt-fixture-68c7`, using the existing dedicated DB
+tunnel. No additional SSH authentication or production policy change is needed.
+
+The companion rejects every deployment provider HTTP request and every external
+fetch. It requires zero such calls when validating the private journey. The owner
+access session and pairing code remain code-held; never copy bearer tokens or
+short pairing codes into a tool transcript. Send controls through a private stdin
+pipe and parse only `CHATGPT_INSTALLED_FIXTURE` JSON lines. They contain public IDs,
+source metadata, state and usage evidence, never prompt/answer/token/challenge bytes.
+
+The native controls are `native-pair`, `native-start`, `native-status`,
+`native-exited`, `native-disconnect`, and `native-unpair` (no additional input).
+Pairing-start code/fingerprint stays private between the installed child and
+owner app.inject; the CLI then completes pairing-status and a real signed
+heartbeat. Start uses the ordinary foreground personal-chatgpt CLI with explicit
+host-restriction acknowledgement. Its actual public status is emitted; readiness
+still requires `inventory`. Restart is another start only after complete actor
+close. Disconnect/unpair waits actual profile clearance and child close; no
+credential process is forcibly killed or key manually cleared. The root-built
+candidate entry point supplies the code-only OpenAI mock; ordinary production
+entry has no override. Without that exact installed fixture candidate, this is
+not a login test and must not be launched against live provider credentials.
+
+Operations are closed JSON objects (all IDs UUIDs):
+
+- `claim`: `code`, `fingerprint`. Feed the installed CLI pairing-start result
+  privately. Calls the normal owner pairing claim route and returns executor ID
+  plus public personal-connect intent. Poll pairing-status through the installed
+  CLI to save the locally generated machine key. Do not construct/import a key.
+- `inventory`: `executorId`, `profileId`, `providerModelId`, optional `timeoutMs`
+  (100–120000). Waits actual current actor inventory and the normal owner catalogue.
+- `create`: same selection. Creates a private agent through HTTP with nonempty
+  instructions/style, exact observed binding and explicit low effort. Checks core
+  embedding omission and zero deployment calls. Returns agent/thread/binding IDs.
+- `send`: `agentId`, `content`, optional `clientMessageId`. Opens real admitted SSE
+  before sending the private human message. Returns only message/thread IDs.
+- `accepted`: `messageId`, optional timeout. Waits durable original acceptance and
+  returns original attempt/run/reservation IDs without decrypting its prompt.
+- `answer`: `messageId`, `expectedAnswer`, optional timeout. Asserts persisted and
+  streamed exact fixture answer, one original attempt, confirmed original root
+  usage, personal-plan ledger attribution and zero Nessie fee/deployment calls.
+- `unknown`: `messageId`, optional timeout. Asserts the original reservation stays
+  unknown, no invented actual counters or usage ledger, and no second attempt.
+- `disconnected`: `executorId`, `profileId`, optional timeout. Waits actual server
+  delegation/host revocation after installed CLI disconnect.
+- `status`: bounded public attempt states and deployment-call count.
+- `close`: closes streams, worker and server while preserving database evidence.
+
+Root drives restart/reconnect/disconnect using the same installed actor and private
+paired state. For single-POST crash evidence, the runtime's installed fixture entry
+alone accepts its owner-only public one-shot fault flag; production entry never
+accepts it. Set that flag before `send`, observe `accepted`, restart the actor,
+observe `unknown`, and verify the actor's public wire trace contains exactly one
+POST. The companion's attempt/accounting assertion cannot alone prove the provider
+POST count. No reservation is manually cleared, no request is replayed, and no
+product row is canceled/deleted to recover the fixture.
+
+This fixture is excluded from unattended CI and ordinary test commands. Central
+lint/typecheck and actual installed execution remain required; a source-only run is
+not evidence of native installation, real OpenAI OAuth or Windows/macOS support.
