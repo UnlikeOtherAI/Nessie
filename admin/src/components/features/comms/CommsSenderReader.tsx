@@ -27,8 +27,7 @@ export const CommsSenderReader = ({ anchorId, identityId, endpointId }: {
   const draft = useCommsSenderDraft(identityId, endpointId)
   const selected = draft.draft.selection.map((item) => item.id)
   const [activityPages, setActivityPages] = useState<Record<string, SenderActivityPage>>({})
-  const reportActivity = useCallback((threadId: string, page: SenderActivityPage | null) =>
-    setActivityPages((previous) => {
+  const reportActivity = useCallback((threadId: string, page: SenderActivityPage | null) => setActivityPages((previous) => {
     if (page) return { ...previous, [threadId]: page }
     const next = { ...previous }; delete next[threadId]; return next
   }), [])
@@ -50,7 +49,8 @@ export const CommsSenderReader = ({ anchorId, identityId, endpointId }: {
     ...Object.values(activityPages).flatMap((page) => page.messages).filter((message) => message.role !== 'system')
       .map((message) => ({ kind: 'agent' as const, id: message.id, at: message.createdAt, message })),
   ].sort((a, b) => a.at.localeCompare(b.at) || a.id.localeCompare(b.id)), [messages, activityPages])
-  const { scroller, content, previousHeight, prependPending, onScroll, scrollToBottom } = useCommsChatScroll(identityId, entries)
+  const { scroller, content, previousHeight, prependPending, onScroll, scrollToBottom }
+    = useCommsChatScroll(identityId, entries)
   const toggle = (message: CommsSenderMessage, label: string, sourceEndpointId: string) => draft.setDraft({
     ...draft.draft,
     selection: selected.includes(message.id) ? draft.draft.selection.filter((item) => item.id !== message.id)

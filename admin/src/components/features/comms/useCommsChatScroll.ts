@@ -32,7 +32,10 @@ export const useCommsChatScroll = (identity: string, contentVersion: unknown) =>
     return () => observer.disconnect()
   }, [identity, contentVersion])
   return { scroller, content, previousHeight, prependPending,
-    scrollToBottom: () => { nearBottom.current = true; if (scroller.current) scroller.current.scrollTop = scroller.current.scrollHeight },
+    scrollToBottom: () => {
+      nearBottom.current = true
+      if (scroller.current) scroller.current.scrollTop = scroller.current.scrollHeight
+    },
     onScroll: () => {
     const element = scroller.current
     if (element) nearBottom.current = element.scrollHeight - element.scrollTop - element.clientHeight < 72
