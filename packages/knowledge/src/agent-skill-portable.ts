@@ -1,6 +1,7 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
 import { PortableAgentSkillPolicySchema, UnavailableAgentSkillSelectionSchema } from '@nessie/schemas'
 import { z } from 'zod'
+import { assertPlatformSkillReleaseReview } from './platform-skill-review.js'
 
 type Db = PrismaClient | Prisma.TransactionClient
 const PortableSchema = PortableAgentSkillPolicySchema
@@ -20,8 +21,13 @@ export const importPortableAgentSkillPolicy = async (tx: Prisma.TransactionClien
   raw: unknown): Promise<void> => {
   const portable = PortableSchema.parse(raw)
   const skills = await tx.platformSkill.findMany({ where: { slug: { in: portable.selections.map(row => row.slug) },
-    publishedReleaseId: { not: null } }, include: { releases: { where: { revokedAt: null }, select: { id: true } } } })
-  const eligible = skills.filter(skill => skill.releases.some(release => release.id === skill.publishedReleaseId))
+    publishedReleaseId: { not: null } }, include: { releases: { where: { revokedAt: null } } } })
+  const eligible = []
+  for (const skill of skills) {
+    const release = skill.releases.find(row => row.id === skill.publishedReleaseId)
+    if (!release) continue
+    try { await assertPlatformSkillReleaseReview(tx, skill.slug, release); eligible.push(skill) } catch { /* Unavailable. */ }
+  }
   const unavailableSelections = portable.selections.filter(row => !eligible.some(skill => skill.slug === row.slug))
   await tx.agentSkillPolicy.upsert({ where: { agentId }, create: { agentId, mode: portable.mode,
     unavailableSelections },
