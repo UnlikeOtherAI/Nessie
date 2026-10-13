@@ -11,13 +11,27 @@ test('inherit uses selected-team whole-mailbox default and preserves legacy rout
   assert.equal(resolveMailAutomationAction(settings({ INBOX: 'inherit' }, agent), team, ['INBOX']), agent)
   assert.equal(resolveMailAutomationAction(settings({}, agent), other, ['INBOX']), 'inherit')
 })
-test('excluded provider folders deny default and admit only explicit named overrides', () => {
+test('excluded provider folders inherit only an explicitly named whole-mailbox default', () => {
   assert.equal(resolveMailAutomationAction(settings({}, agent), team, ['Junk'], { automationExcluded: true }), 'none')
-  assert.equal(resolveMailAutomationAction(settings({ Junk: 'inherit' }, agent), team, ['Junk'], { automationExcluded: true }), 'none')
+  assert.equal(resolveMailAutomationAction(settings({ Junk: 'inherit' }, agent), team, ['Junk'], { automationExcluded: true }), agent)
   assert.equal(resolveMailAutomationAction(settings({ Junk: agent }), team, ['Junk'], { automationExcluded: true }), agent)
 })
 test('multi-label no-action wins and conflicting agents fail closed', () => {
   assert.equal(resolveMailAutomationAction(settings({ INBOX: agent, SPAM: 'none' }), team, ['INBOX', 'SPAM']), 'none')
   assert.equal(resolveMailAutomationAction(settings({ INBOX: agent, Work: other }), team, ['INBOX', 'Work']), 'none')
   assert.equal(resolveMailAutomationAction(settings({ INBOX: agent, Work: agent }), team, ['INBOX', 'Work']), agent)
+})
+
+test('only the actual excluded Gmail labels can admit their provider placement', () => {
+  const placement = { automationExcluded: true, excludedFolderIds: ['SPAM'] }
+  for (const inbox of [agent, 'inherit']) {
+    assert.equal(resolveMailAutomationAction(settings({ INBOX: inbox }, agent), team, ['INBOX', 'SPAM'], placement), 'none')
+  }
+  assert.equal(resolveMailAutomationAction(settings({ SPAM: 'inherit' }, agent), team, ['INBOX', 'SPAM'], placement), agent)
+  assert.equal(resolveMailAutomationAction(settings({ SPAM: 'inherit' }), team, ['INBOX', 'SPAM'], placement), 'none')
+  assert.equal(resolveMailAutomationAction(settings({ SPAM: agent }), team, ['INBOX', 'SPAM'], placement), agent)
+  assert.equal(resolveMailAutomationAction(settings({ SPAM: agent }), team, ['INBOX', 'SPAM'],
+    { automationExcluded: true }), 'none', 'ambiguous excluded placement fails closed')
+  assert.equal(resolveMailAutomationAction(settings({ SPAM: agent }), team, ['SPAM', 'TRASH'],
+    { automationExcluded: true, excludedFolderIds: ['SPAM', 'TRASH'] }), 'none')
 })

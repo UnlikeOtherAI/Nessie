@@ -557,8 +557,11 @@ in-mail settings action open the same canonical account detail.
 A connection stores content-free mail action settings per selected team. An
 unset policy inherits existing exact-account triggers. A folder's Inherit choice
 reads that team's whole-mailbox default. Provider Junk/Spam and Trash placement
-has a No action default; only an explicit authorized folder-agent choice admits
-it. For Gmail messages with several labels, an explicit No action wins. One
+has a No action default. An explicit authorized folder-agent choice admits it;
+an explicitly saved Inherit on the excluded folder can use a named, currently
+authorized whole-mailbox default. Legacy whole-mailbox Inherit remains excluded.
+Each actual excluded label needs its own explicit choice: an Inbox override cannot
+admit Spam, and ambiguous excluded multi-label placement fails closed. For Gmail messages with several labels, an explicit No action wins. One
 explicit agent wins over inheritance; conflicting explicit agents fail closed.
 Routing consumes existing tool and mailbox grants and never creates permissions.
 A private mailbox's settings in one team do not overwrite another team's policy.

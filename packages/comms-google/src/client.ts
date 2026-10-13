@@ -225,7 +225,8 @@ export class GmailClient {
     const message = body as { id?: string; labelIds?: string[] }
     if (message.id !== id) return null
     const folderIds = message.labelIds ?? []
-    return { folderIds, automationExcluded: folderIds.some((label) => label === 'SPAM' || label === 'TRASH') }
+    const excludedFolderIds = folderIds.filter((label) => label === 'SPAM' || label === 'TRASH')
+    return { folderIds, automationExcluded: excludedFolderIds.length > 0, excludedFolderIds }
   }
 
   /** List history since `startHistoryId`; a 404 (expired) returns `null`. */
