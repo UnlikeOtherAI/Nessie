@@ -19,6 +19,7 @@ test('stale unknown and concurrent ACKs preserve the authoritative revision', as
   const source: ChatgptInferenceSource = { kind: 'chatgpt', processing: 'openai_cloud', billingSource: 'personal_plan',
     profileId: randomUUID(), accountGeneration: 1, consentRevision: 1 }
   const store = { mutate,
+    barrier: async () => undefined,
     read: async (name: string) => {
       try { return JSON.parse(await readFile(join(directory, name), 'utf8')) as unknown }
       catch (error) { if ((error as NodeJS.ErrnoException).code === 'ENOENT') return null; throw error }
