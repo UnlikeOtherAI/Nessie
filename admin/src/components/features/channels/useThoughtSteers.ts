@@ -1,5 +1,7 @@
 import { useCallback, useMemo, useState } from 'react'
+import { useQueryClient } from '@tanstack/react-query'
 import { useSendMessage } from '../../../facades/messages/hooks'
+import { threadKeys } from '../../../facades/threads/keys'
 import type { ThoughtSteerHandlers } from './feed-steering'
 import type { LocalSteer } from './thought-timeline'
 
@@ -10,10 +12,12 @@ export type SteerToChatState = 'sending' | 'sent' | 'failed'
  * moment Send is pressed, and kept when the run ends under its composer — and
  * of "Send to the chat" for a steer the run never read. That posts the words
  * into the run's exchange through the conversation composer's send, keyed by
- * the steer's id, so a second press (or the same press after a reload) is the
- * same message.
+ * the steer's id, so a repeated send is the same message. This hook covers
+ * the in-flight press; the timeline reads the server's durable receipt to
+ * keep "Sent to the chat" after the dialog is reopened or the page reloads.
  */
-export const useThoughtSteers = (threadId: string | undefined, rootMessageId: string | null) => {
+export const useThoughtSteers = (threadId: string | undefined, rootMessageId: string | null, runId: string) => {
+  const queries = useQueryClient()
   const [local, setLocal] = useState<LocalSteer[]>([])
   const steers = useMemo<ThoughtSteerHandlers>(() => ({
     failed: (id) => setLocal((current) => current.filter((steer) => steer.id !== id)),
@@ -31,10 +35,13 @@ export const useThoughtSteers = (threadId: string | undefined, rootMessageId: st
   const sendToChat = useCallback((steer: { content: string; id: string }) => {
     setChat((current) => ({ ...current, [steer.id]: 'sending' }))
     send({ clientMessageId: steer.id, content: steer.content, ...(rootMessageId ? { rootMessageId } : {}) }).then(
-      () => setChat((current) => ({ ...current, [steer.id]: 'sent' })),
+      () => {
+        setChat((current) => ({ ...current, [steer.id]: 'sent' }))
+        void queries.invalidateQueries({ queryKey: threadKeys.runThinking(threadId, runId) })
+      },
       () => setChat((current) => ({ ...current, [steer.id]: 'failed' })),
     )
-  }, [rootMessageId, send])
+  }, [queries, rootMessageId, runId, send, threadId])
 
   return { chat, local, sendToChat, steers }
 }

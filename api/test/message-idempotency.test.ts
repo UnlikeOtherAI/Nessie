@@ -18,8 +18,11 @@ type StoredMessage = {
   id: string
   threadId: string
   clientMessageId: string | null
+  createdAt: Date
   content: string
   role: string
+  rootMessageId: string | null
+  userId: string
   metadata: Record<string, unknown>
   reactions: unknown[]
   user: { id: string; displayName: string } | null
@@ -84,11 +87,14 @@ const makePrisma = (seed: StoredMessage[] = []) => {
         const created: StoredMessage = {
           agent: null,
           clientMessageId,
+          createdAt: new Date('2026-10-13T08:00:00Z'),
           content: String(data.content ?? ''),
           id: `message-${nextId++}`,
           metadata: {},
           reactions: [],
           role: 'user',
+          rootMessageId: null,
+          userId: 'user-1',
           threadId: String(data.threadId),
           user: { id: 'user-1', displayName: 'User One' },
         }
@@ -97,6 +103,7 @@ const makePrisma = (seed: StoredMessage[] = []) => {
       },
     },
     agent: { findMany: async () => [] },
+    runSteeringInput: { updateMany: async () => ({ count: 0 }) },
     userAlert: { createMany: async ({ data }: { data: unknown[] }) => ({ count: data.length }) },
     messageThreadFollow: { createMany: async () => ({ count: 0 }) },
     $queryRaw: async () => [{ admin_only_posting: false, mandatory_announcements: false }],
@@ -161,11 +168,14 @@ test('a key that loses the insert race replays the winner rather than failing', 
   raceNextCreateWith({
     agent: null,
     clientMessageId: 'draft-key-1',
+    createdAt: new Date('2026-10-13T08:00:00Z'),
     content: 'the same post, twice',
     id: 'message-winner',
     metadata: {},
     reactions: [],
     role: 'user',
+    rootMessageId: null,
+    userId: 'user-1',
     threadId: 'thread-1',
     user: { id: 'user-1', displayName: 'User One' },
   })
@@ -184,11 +194,14 @@ test('a unique violation on a send with no key still surfaces as an error', () =
   raceNextCreateWith({
     agent: null,
     clientMessageId: null,
+    createdAt: new Date('2026-10-13T08:00:00Z'),
     content: 'the same post, twice',
     id: 'message-other',
     metadata: {},
     reactions: [],
     role: 'user',
+    rootMessageId: null,
+    userId: 'user-1',
     threadId: 'thread-1',
     user: { id: 'user-1', displayName: 'User One' },
   })

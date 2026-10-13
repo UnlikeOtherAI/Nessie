@@ -115,7 +115,10 @@ second customer credit authority.
 
 ### Execution ownership
 
-`run-job.ts` owns claim, heartbeat, drain, failure and final cleanup. Its funding
+`run-job.ts` owns claim, heartbeat, drain, failure and final cleanup, through its
+phase modules `run-job-admission.ts` (pre-claim admission and reply placement),
+`run-job-claim.ts` (the fenced claim and start) and `run-job-dispositions.ts`
+(failure, hand-back and every exit). Its funding
 admission and claimed execution modules call the existing funding services,
 setup, shared inference, agent loop and outcome handlers. These are boundaries
 inside the same executor, not additional runners or fallback implementations.

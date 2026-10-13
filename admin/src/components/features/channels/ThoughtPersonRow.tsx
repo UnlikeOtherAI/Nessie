@@ -3,11 +3,14 @@ import { useTranslation } from 'react-i18next'
 import { useUsers } from '../../../facades/users/hooks'
 import { useOptionalAuthSession } from '../../../providers/AuthSessionProvider'
 import { UserAvatar } from '../../shared/UserAvatar'
+import { AgentAvatar } from '../../shared/AgentAvatar'
+import { useAgentIdentity } from '../../../providers/AgentIdentityProvider'
 
 type ThoughtPersonRowProps = {
   /** Beside the name: the jump to a chat message. */
   action?: ReactNode
   authorUserId: string | null
+  authorAgentId?: string | null
   /** The words; null while the full log has not been read, when the fixed line stands in. */
   content: string | null
   /** Not read yet: the frame is dashed, like the bubble's. */
@@ -26,17 +29,18 @@ const AVATAR_SIZE = 24
  * actions differ.
  */
 export const ThoughtPersonRow = ({
-  action, authorUserId, content, pending = false, status, token,
+  action, authorAgentId, authorUserId, content, pending = false, status, token,
 }: ThoughtPersonRowProps) => {
   const { t } = useTranslation('channels')
   const me = useOptionalAuthSession()?.me ?? null
   // The directory the composers' mention gate reads; the viewer is answered
   // from their own session, which every surface already holds.
   const { data: users = [] } = useUsers()
+  const agent = useAgentIdentity(authorAgentId)
   const person = authorUserId && me?.user.id === authorUserId
     ? me.user
     : users.find((user) => user.id === authorUserId) ?? null
-  const name = person?.displayName ?? t('reactions.someone')
+  const name = authorAgentId ? agent?.name ?? t('steering.thought.agentAuthor') : person?.displayName ?? t('reactions.someone')
   return (
     <div
       className={[
@@ -46,14 +50,16 @@ export const ThoughtPersonRow = ({
       data-pending={pending ? 'true' : undefined}
       data-testid="thought-person-row"
     >
-      <UserAvatar
+      {authorAgentId ? (
+        <AgentAvatar agentId={authorAgentId} size={AVATAR_SIZE} token={token} />
+      ) : <UserAvatar
         avatarAttachmentId={person?.avatarAttachmentId ?? undefined}
         avatarUrl={person?.avatarUrl ?? undefined}
         displayName={name}
         size={AVATAR_SIZE}
         token={token}
         userId={authorUserId ?? undefined}
-      />
+      />}
       <div className="min-w-0 flex-1">
         <div className="flex min-h-6 items-center justify-between gap-2">
           <span className="min-w-0 truncate text-xs font-semibold text-[var(--tx)]">{name}</span>

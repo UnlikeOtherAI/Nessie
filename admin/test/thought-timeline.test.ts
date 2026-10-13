@@ -31,13 +31,33 @@ test('a message the run read is the person\'s row where it was read, its words f
   const items = toThoughtTimeline({ blocks: toThinkingBlocks(live), inputs: [], local: [], logEntries: log })
   assert.deepEqual(items.map((item) => item.kind), ['thought', 'thought', 'read', 'thought'])
   assert.deepEqual(items[2], {
-    authorUserId: ME, content: 'Skip the Makita receipt.', key: 'message-3', kind: 'read', messageId: null,
+    authorAgentId: null, authorUserId: ME, content: 'Skip the Makita receipt.', key: 'message-3', kind: 'read', messageId: null,
   })
 })
 
 test('until the log has been read, the row has no words to show', () => {
   const [, , read] = toThoughtTimeline({ blocks: toThinkingBlocks(live), inputs: [], local: [], logEntries: [] })
-  assert.deepEqual(read, { authorUserId: null, content: null, key: 'message-3', kind: 'read', messageId: null })
+  assert.deepEqual(read, {
+    authorAgentId: null, authorUserId: null, content: null, key: 'message-3', kind: 'read', messageId: null,
+  })
+})
+
+test('an agent context row carries its own identity, including when it acts for a person', () => {
+  const [, , row] = toThoughtTimeline({
+    blocks: toThinkingBlocks(live), inputs: [], local: [],
+    logEntries: [{ ...log[0]!, authorAgentId: 'agent-fin', authorUserId: ME }],
+  })
+  assert.ok(row?.kind === 'read')
+  assert.equal(row.authorAgentId, 'agent-fin')
+  assert.equal(row.authorUserId, ME)
+})
+
+test('a dropped steer retains its durable chat receipt when the dialog has no local send state', () => {
+  const [row] = toThoughtTimeline({ blocks: [], local: [], logEntries: [], inputs: [
+    input('steer-1', 'dropped', { sentToChatAt: at(9), sentMessageId: 'message-sent' }),
+  ] })
+  assert.ok(row?.kind === 'steer')
+  assert.equal(row.sentToChatAt, at(9))
 })
 
 test('unread steers sit at the foot, oldest first, with where they stand', () => {

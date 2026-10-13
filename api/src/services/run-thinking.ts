@@ -1,5 +1,5 @@
 import type { PrismaClient } from '@prisma/client'
-import { parseAgentId, parseRunId, type UoaSessionIdentity } from '@nessie/schemas'
+import { parseAgentId, parseRunId, type AgentId, type UoaSessionIdentity } from '@nessie/schemas'
 
 import type {
   RunSteeringInputView,
@@ -31,7 +31,7 @@ type ChunkRow = {
 
 type SteeringAnnotations = {
   // Keyed by chunk id: who wrote each `message` entry.
-  authors: Map<string, string | null>
+  authors: Map<string, { userId: string | null; agentId: AgentId | null }>
   // Keyed by run id: the viewer's own thought steers, oldest first.
   inputs: Map<string, RunSteeringInputView[]>
 }
@@ -46,7 +46,10 @@ const toEntry = (row: ChunkRow, annotations: SteeringAnnotations): RunThinkingEn
   content: row.content,
   createdAt: row.createdAt.toISOString(),
   ...(row.messageId ? { messageId: row.messageId } : {}),
-  ...(row.kind === 'message' ? { authorUserId: annotations.authors.get(row.id.toString()) ?? null } : {}),
+  ...(row.kind === 'message' ? {
+    authorUserId: annotations.authors.get(row.id.toString())?.userId ?? null,
+    authorAgentId: annotations.authors.get(row.id.toString())?.agentId ?? null,
+  } : {}),
 })
 
 /**
@@ -76,17 +79,22 @@ const loadSteeringAnnotations = async (
       select: STEERING_INPUT_SELECT,
     }),
     chatMessageIds.length > 0
-      ? prisma.message.findMany({ where: { id: { in: chatMessageIds } }, select: { id: true, userId: true } })
-      : Promise.resolve<Array<{ id: string; userId: string | null }>>([]),
+      ? prisma.message.findMany({
+        where: { id: { in: chatMessageIds } }, select: { id: true, userId: true, agentId: true },
+      })
+      : Promise.resolve<Array<{ id: string; userId: string | null; agentId: string | null }>>([]),
   ])
 
-  const senders = new Map(messages.map((message) => [message.id, message.userId]))
+  const senders = new Map(messages.map((message) => [message.id, message]))
   const steerers = new Map<string, string>()
   for (const input of inputs) if (input.chunkId !== null) steerers.set(input.chunkId.toString(), input.userId)
   for (const row of messageRows) {
     const chunkId = row.id.toString()
-    const author = row.messageId ? senders.get(row.messageId) : steerers.get(chunkId)
-    annotations.authors.set(chunkId, author ?? null)
+    const sender = row.messageId ? senders.get(row.messageId) : null
+    annotations.authors.set(chunkId, {
+      userId: row.messageId ? sender?.userId ?? null : steerers.get(chunkId) ?? null,
+      agentId: sender?.agentId ? parseAgentId(sender.agentId) : null,
+    })
   }
   for (const input of inputs) {
     if (input.userId !== viewerUserId) continue
