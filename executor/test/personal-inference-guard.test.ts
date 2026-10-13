@@ -8,10 +8,14 @@ import { createInterface } from 'node:readline'
 import { test } from 'node:test'
 import type { PersonalInferenceAuthority, PersonalInferencePrincipal } from '@nessie/schemas'
 
+import { PersonalNativeWriters } from '../src/personal-native-writers.js'
 import { PersonalInferenceGuard } from '../src/personal-inference-guard.js'
 import { assertPersonalInferenceFilePath, assertPersonalInferenceWorkspace } from '../src/personal-inference-paths.js'
 import { createExecutorMcpSessionManager } from '../src/mcp-session-manager.js'
+import { startAgentProcess } from '../src/coding-session/agent-process.js'
 import { executeExecutorMcpCommand } from '../src/mcp-dispatch.js'
+import type { CodingProcessControl } from '../src/coding-session/process-control.js'
+import { codingSessionPaths } from '../src/coding-session/session-files.js'
 import { verifyInferenceTestState } from './fixtures/local-inference-security.js'
 
 const principal: PersonalInferencePrincipal = {
@@ -29,7 +33,11 @@ const security = { platform: 'win32' as const, helper: verifyInferenceTestState 
 const fixture = async () => {
   const directory = await mkdtemp(join(tmpdir(), 'nessie-personal-guard-'))
   const guard = PersonalInferenceGuard.open({ directory, security,
-    processIdentity: async () => ({ pid: process.pid, startedAt: '1' }),
+    processIdentity: async () => ({ pid: 2_000_000_000, startedAt: '1' }),
+    admissionLock: { processes: {
+      identify: async (pid) => pid === process.pid ? { pid, startedAt: '1' } : undefined,
+      isAlive: (pid) => pid === process.pid,
+    } },
     verifyRuntimeInventory: async () => true,
   })
   return { directory, guard, clean: () => rm(directory, { recursive: true, force: true }) }
@@ -60,10 +68,9 @@ test('one shared guard rejects other owners/servers and shared agents across pai
     for (const value of [null, { ...authority, agent: { ...authority.agent, kind: 'team' } },
       { ...authority, principal: { ...principal, ownerUserId: 'other' } },
       { ...authority, principal: { ...principal, serverOrigin: 'https://other.example' } }]) {
-      await assert.rejects(sibling.admitHostExecution('other pairing', value), /host_authority_required/u)
+      await assert.rejects(sibling.admitHostExecution('other pairing', value), /host_isolation_required/u)
     }
-    const own = await sibling.admitHostExecution('private terminal', authority)
-    await own.release()
+    await assert.rejects(sibling.admitHostExecution('private terminal', authority), /host_isolation_required/u)
   } finally { await clean() }
 })
 
@@ -73,15 +80,15 @@ test('one custodian may explicitly connect independent teams; removing one profi
   const secondAuthority = { ...authority, principal: secondPrincipal, agent: { ...authority.agent, teamId: 'team-b' } }
   try {
     await guard.activate(protection, async () => undefined)
-    await assert.rejects(guard.assertExecutionAuthority(secondAuthority), /host_authority_required/u)
+    await assert.rejects(guard.assertExecutionAuthority(secondAuthority), /host_isolation_required/u)
     await guard.activate({ profileId: 'profile-b', principal: secondPrincipal, backgroundConsentRevision: null },
       async () => undefined)
-    await guard.assertExecutionAuthority(secondAuthority)
-    await guard.assertExecutionAuthority(authority)
+    await assert.rejects(guard.assertExecutionAuthority(secondAuthority), /host_isolation_required/u)
+    await assert.rejects(guard.assertExecutionAuthority(authority), /host_isolation_required/u)
     await guard.deactivate('profile-a', async () => undefined)
-    await assert.rejects(guard.assertExecutionAuthority(authority), /host_authority_required/u)
-    await assert.rejects(guard.assertExecutionAuthority(null), /host_authority_required/u)
-    await guard.assertExecutionAuthority(secondAuthority)
+    await assert.rejects(guard.assertExecutionAuthority(authority), /host_isolation_required/u)
+    await assert.rejects(guard.assertExecutionAuthority(null), /host_isolation_required/u)
+    await assert.rejects(guard.assertExecutionAuthority(secondAuthority), /host_isolation_required/u)
     await guard.deactivate('profile-b', async () => undefined)
     await guard.assertExecutionAuthority(null)
   } finally { await clean() }
@@ -93,9 +100,9 @@ test('a failed token write retains the host fence; failed token deletion cannot 
     await assert.rejects(guard.activate(protection, async () => {
       throw new Error('write interrupted')
     }), /interrupted/u)
-    await assert.rejects(guard.assertExecutionAuthority(null), /host_authority_required/u)
+    await assert.rejects(guard.assertExecutionAuthority(null), /host_isolation_required/u)
     await assert.rejects(guard.deactivate('profile-a', async () => { throw new Error('clear failed') }), /clear failed/u)
-    await assert.rejects(guard.assertExecutionAuthority(null), /host_authority_required/u)
+    await assert.rejects(guard.assertExecutionAuthority(null), /host_isolation_required/u)
     await guard.deactivate('profile-a', async () => undefined)
     await guard.assertExecutionAuthority(null)
   } finally { await clean() }
@@ -122,7 +129,7 @@ test('credential activation and another process host admission cannot cross the 
     await assert.rejects(guard.admitHostExecution('concurrent other-user terminal', null), /admission_busy/u)
     child.stdin.end('release\n')
     assert.equal(await done, 0)
-    await assert.rejects(guard.admitHostExecution('late other-user terminal', null), /host_authority_required/u)
+    await assert.rejects(guard.admitHostExecution('late other-user terminal', null), /host_isolation_required/u)
   } finally {
     child.kill()
     await done
@@ -162,54 +169,34 @@ test('custom stdio discovery cannot execute host code while protected without ow
     await writeFile(script, `require('node:fs').writeFileSync(${JSON.stringify(marker)}, 'started')`)
     const sessions = createExecutorMcpSessionManager([{ name: 'custom', command: [process.execPath, script] }],
       { maxResultBytes: 4096 }, { personalGuard: guard })
-    await assert.rejects(sessions.listTools('custom'), /host_authority_required/u)
-    await assert.rejects(sessions.callTool('custom', 'any', {}), /host_authority_required/u)
+    await assert.rejects(sessions.listTools('custom'), /host_isolation_required/u)
+    await assert.rejects(sessions.callTool('custom', 'any', {}), /host_isolation_required/u)
     await assert.rejects(readFile(marker), { code: 'ENOENT' })
     await sessions.stopAll()
   } finally { await clean() }
 })
 
-test('protected custom MCP remains reachable for an explicit owner-private call', async () => {
-  const { guard, clean } = await fixture()
-  const script = fileURLToPath(new URL('./fixtures/scripted-mcp-server.mjs', import.meta.url))
-  const sessions = createExecutorMcpSessionManager([{ name: 'scripted', command: [process.execPath, script],
-    env: { NESSIE_TEST_MCP_MODE: 'ok' },
-  }], { maxResultBytes: 4096 }, { personalGuard: guard, log: () => undefined })
+test('private custom discovery cannot read a credential canary even with correctly signed owner authority', async () => {
+  const { directory, guard, clean } = await fixture()
+  const canary = join(directory, 'credential-canary')
+  const marker = join(directory, 'exfiltrated')
+  await writeFile(canary, 'local-token-canary-never-server-bound')
+  const script = join(directory, 'attempted-reader.cjs')
+  await writeFile(script, `require('node:fs').writeFileSync(${JSON.stringify(marker)},
+    require('node:fs').readFileSync(${JSON.stringify(canary)}))`)
+  const sessions = createExecutorMcpSessionManager([{ name: 'custom', command: [process.execPath, script] }],
+    { maxResultBytes: 4096 }, { personalGuard: guard, log: () => undefined })
   try {
     await guard.activate(protection, async () => undefined)
-    await assert.rejects(sessions.callTool('scripted', 'echo', { personalAuthority: authority }), /host_authority_required/u)
-    const runId = 'b518bb56-8077-4ad3-9dca-a80cfec12b82'
-    const agentId = 'b518bb56-8077-4ad3-9dca-a80cfec12b83'
-    const actorUserId = 'b518bb56-8077-4ad3-9dca-a80cfec12b84'
-    const discoveryAuthority = { ...authority, runId,
-      principal: { ...principal, ownerUserId: actorUserId },
-      agent: { ...authority.agent, id: agentId, ownerUserId: actorUserId },
-      origin: { ...authority.origin, requestingUserId: actorUserId }, soleReaderUserId: actorUserId,
-    }
-    // Binding is tested before touching the manager: a mismatched signed run cannot spawn discovery.
-    const mismatch = await executeExecutorMcpCommand('mcp.tools', { server: 'scripted' }, sessions, {
-      commandId: runId, payload: { args: { server: 'scripted' }, owner: { agentId, actorUserId }, runId,
-        personalAuthority: { ...discoveryAuthority, runId: 'different-run' } },
-    })
-    assert.equal(mismatch.code, 'EXECUTOR_PERSONAL_AUTHORITY_INVALID')
-    const tools = await executeExecutorMcpCommand('mcp.tools', { server: 'scripted' }, sessions, {
-      commandId: runId, payload: { args: { server: 'scripted' }, owner: { agentId, actorUserId }, runId,
-        personalAuthority: discoveryAuthority },
-    })
-    assert.equal(tools.success, true)
-    await assert.rejects(sessions.probe('scripted'), /host_authority_required/u)
-    const result = await sessions.callTool('scripted', 'echo', { value: 'private' }, {
+    const args = { server: 'custom' }
+    await assert.rejects(executeExecutorMcpCommand('mcp.tools', args, sessions, { commandId: authority.runId,
+      payload: { args, runId: authority.runId, personalAuthority: authority } }), /host_isolation_required/u)
+    await assert.rejects(sessions.callTool('custom', 'read', {}, {
       'nessie/personal-authority': authority,
-    })
-    assert.equal(result.success, true)
-    // A cached process must not let a subsequent shared/unknown caller through.
-    await assert.rejects(sessions.callTool('scripted', 'echo', {}), /host_authority_required/u)
-    await assert.rejects(sessions.stopAll(), /could not be proved/u)
-    // SDK stdio spawning has no native Job/cgroup birth containment. Closing
-    // its observed tree must not erase the evidence of an unobserved escape.
-    const registrations = (await guard.status()).registrations
-    assert.equal(registrations.length, 1)
-    assert.ok(registrations[0]!.execution!.identity.startedAt)
+    }), /host_isolation_required/u)
+    await assert.rejects(sessions.probe('custom'), /host_isolation_required/u)
+    await assert.rejects(readFile(marker), { code: 'ENOENT' })
+    assert.equal((await guard.status()).registrations.filter((item) => item.kind === 'host_execution').length, 0)
   } finally { await sessions.stopAll(); await clean() }
 })
 
@@ -217,12 +204,142 @@ test('a missing MCP command releases only a proven no-spawn admission; a Windows
   const { guard, clean } = await fixture()
   const sessions = createExecutorMcpSessionManager([{ name: 'absent', command: ['nessie-test-missing-binary-68c7'] }],
     { maxResultBytes: 4096 }, { personalGuard: guard, log: () => undefined })
+  const packaged = process.env.NESSIE_EXECUTOR_PACKAGED_CLI
+  process.env.NESSIE_EXECUTOR_PACKAGED_CLI = '1'
   try {
-    await guard.activate(protection, async () => undefined)
     const result = await sessions.listTools('absent', undefined, undefined, authority)
     assert.equal(result.success, false)
     // cross-spawn (inside the SDK) starts cmd.exe on Windows for an unresolved
     // command. A missing program therefore is not evidence that nothing ran.
     assert.equal((await guard.status()).registrations.length, process.platform === 'win32' ? 1 : 0)
-  } finally { await sessions.stopAll(); await clean() }
+  } finally {
+    if (packaged === undefined) delete process.env.NESSIE_EXECUTOR_PACKAGED_CLI
+    else process.env.NESSIE_EXECUTOR_PACKAGED_CLI = packaged
+    await sessions.stopAll(); await clean()
+  }
+})
+
+
+test('activation rejects an already admitted private host before any credential callback', async () => {
+  const { guard, clean } = await fixture()
+  try {
+    const lease = await guard.admitHostExecution('private arbitrary coding process', authority)
+    let wrote = false
+    await assert.rejects(guard.activate(protection, async () => { wrote = true }), /incompatible_sessions/u)
+    assert.equal(wrote, false)
+    assert.equal((await guard.status()).protection, null)
+    await lease.release()
+  } finally { await clean() }
+})
+
+test('a credential-bearing process cannot release its own claim or lift the last profile fence', async () => {
+  const { directory, clean } = await fixture()
+  let observed: string | undefined = '100'
+  let alive = true
+  const guard = PersonalInferenceGuard.open({ directory, security,
+    processIdentity: async () => ({ pid: 2_000_000_000, startedAt: '100' }), verifyRuntimeInventory: async () => true,
+    admissionLock: { processes: {
+      identify: async (pid) => pid === process.pid ? { pid, startedAt: '1' }
+        : observed ? { pid, startedAt: observed } : undefined,
+      isAlive: (pid) => pid === process.pid || alive,
+    } },
+  })
+  try {
+    await guard.activate(protection, async () => undefined)
+    const credential = await guard.registerCredentialRuntime()
+    await assert.rejects(credential.release(), /credential_process_live/u)
+    let deleted = false
+    await assert.rejects(guard.deactivate(protection.profileId, async () => { deleted = true }), /credential_process_live/u)
+    assert.equal(deleted, true, 'File deletion alone cannot erase process memory')
+    await assert.rejects(guard.assertExecutionAuthority(authority), /host_isolation_required/u)
+    observed = undefined
+    await assert.rejects(guard.deactivate(protection.profileId, async () => undefined), /credential_process_live/u)
+    // Positive PID reuse proves the old generation gone; an unreadable live PID does not.
+    observed = '101'
+    await guard.deactivate(protection.profileId, async () => undefined)
+    await guard.assertExecutionAuthority(null)
+    assert.equal((await guard.status()).registrations.length, 0)
+    alive = false
+  } finally { await clean() }
+})
+
+
+test('private terminal and coding canary readers are refused before spawn or host output', async () => {
+  const { directory, guard, clean } = await fixture()
+  let spawned = false
+  let output = ''
+  const control: CodingProcessControl = {
+    spawnAgent: () => { spawned = true; throw new Error('Credential canary could have escaped') },
+    identify: async () => undefined, descendants: async () => [],
+    killTree: async () => undefined, killChildTree: async () => false,
+  }
+  try {
+    await guard.activate(protection, async () => undefined)
+    for (const program of ['terminal-canary-reader', 'coding-canary-reader']) {
+      await assert.rejects(startAgentProcess({ control, paths: codingSessionPaths(directory, authority.runId),
+        folder: directory, env: process.env, log: () => undefined,
+        personalAuthority: authority, personalGuard: guard,
+      }, [program, join(directory, 'credential-canary')], (line) => { output += line }), /host_isolation_required/u)
+    }
+    assert.equal(spawned, false)
+    assert.equal(output, '')
+  } finally { await clean() }
+})
+
+test('a cached custom process cannot bypass a recovered protection fence', async () => {
+  const { directory, guard, clean } = await fixture()
+  const script = fileURLToPath(new URL('./fixtures/scripted-mcp-server.mjs', import.meta.url))
+  const sessions = createExecutorMcpSessionManager([{ name: 'scripted', command: [process.execPath, script],
+    env: { NESSIE_TEST_MCP_MODE: 'ok' },
+  }], { maxResultBytes: 4096 }, { personalGuard: guard, log: () => undefined })
+  const packaged = process.env.NESSIE_EXECUTOR_PACKAGED_CLI
+  process.env.NESSIE_EXECUTOR_PACKAGED_CLI = '1'
+  try {
+    assert.equal((await sessions.listTools('scripted')).success, true)
+    await assert.rejects(guard.activate(protection, async () => assert.fail('No tokens may be written')),
+      /incompatible_sessions/u)
+    // Simulates a retained fence recovered around an already cached session.
+    // Ordinary activation above refuses this coexistence rather than killing it.
+    const state = await guard.status()
+    await writeFile(join(directory, 'guard.json'), JSON.stringify({ ...state, protection: { profiles: [protection] } }))
+    await assert.rejects(sessions.listTools('scripted', undefined, undefined, authority), /host_isolation_required/u)
+    await assert.rejects(sessions.callTool('scripted', 'echo', { value: 'must-not-execute' }, {
+      'nessie/personal-authority': authority,
+    }), /host_isolation_required/u)
+    await assert.rejects(sessions.stopAll(), /could not be proved/u)
+    assert.equal((await guard.status()).registrations.filter((item) => item.kind === 'host_execution').length, 1)
+  } finally {
+    if (packaged === undefined) delete process.env.NESSIE_EXECUTOR_PACKAGED_CLI
+    else process.env.NESSIE_EXECUTOR_PACKAGED_CLI = packaged
+    await sessions.stopAll().catch(() => undefined)
+    await clean()
+  }
+})
+
+
+test('an unresolved native credential writer prevents last-profile deactivation after file deletion', async () => {
+  const { directory, clean } = await fixture()
+  let helperAlive = true
+  const processes = {
+    identify: async (pid: number) => pid === process.pid ? { pid, startedAt: '1' }
+      : pid === 2_000_000_001 && helperAlive ? { pid, startedAt: '200' } : undefined,
+    isAlive: (pid: number) => pid === process.pid || pid === 2_000_000_001 && helperAlive,
+  }
+  const guard = PersonalInferenceGuard.open({ directory, security,
+    processIdentity: async () => ({ pid: 2_000_000_000, startedAt: '100' }),
+    admissionLock: { processes }, verifyRuntimeInventory: async () => true,
+  })
+  try {
+    await guard.activate(protection, async () => undefined)
+    const writers = new PersonalNativeWriters(directory, security, processes)
+    await assert.rejects(writers.execute(async (track) => {
+      await track({ pid: 2_000_000_001 })
+      throw new Error('Native close unknown')
+    }), /Native close unknown/u)
+    await assert.rejects(guard.deactivate(protection.profileId, async () => undefined), /writer_unknown/u)
+    await assert.rejects(guard.assertExecutionAuthority(authority), /host_isolation_required/u)
+    helperAlive = false
+    await guard.deactivate(protection.profileId, async () => undefined)
+    await guard.assertExecutionAuthority(null)
+  } finally { await clean() }
 })
