@@ -4,7 +4,8 @@ import { generateKeyPairSync, verify } from 'node:crypto'
 import type { PrismaClient } from '@prisma/client'
 import { productEntitlementMemberV1Fixture } from '@unlikeotherai/billing-statement-protocol'
 import {
-  assertCompanyHistoryReadable, companyCanReadHistory, resolveCompanyHistoryPolicy,
+  assertCompanyHistoryReadable, companyCanReadHistory, companyMessageHistoryWhere,
+  companyHistorySql, resolveCompanyHistoryPolicy,
 } from '../src/company-history.js'
 import { createCommercialClient } from '../src/uoa-commercial-client.js'
 import type { PinnedFetch } from '../src/url-safety.js'
@@ -32,8 +33,8 @@ test('confirmed free company hides only old history at the exact fourteen-day bo
   const policy = await resolveCompanyHistoryPolicy(prisma(), 'local-company', transport(async () => response(background())))
   assert.equal(policy.kind, 'limited')
   assert.equal(policy.since?.toISOString(), '2026-09-29T12:00:00.000Z')
-  assert.ok(companyCanReadHistory(policy, new Date('2026-09-29T12:00:00.000Z')))
-  assert.ok(!companyCanReadHistory(policy, new Date('2026-09-29T11:59:59.999Z')))
+  assert.ok(companyCanReadHistory(policy, new Date('2026-09-29T12:00:00.000Z'), now))
+  assert.ok(!companyCanReadHistory(policy, new Date('2026-09-29T11:59:59.999Z'), now))
 })
 
 test('private at-cost and active trial access use authoritative full access without any positive price', async () => {
@@ -41,7 +42,7 @@ test('private at-cost and active trial access use authoritative full access with
     const value = { ...background(true), standing }
     const policy = await resolveCompanyHistoryPolicy(prisma(), 'local-company', transport(async () => response(value)))
     assert.equal(policy.kind, 'full')
-    assert.ok(companyCanReadHistory(policy, new Date('2020-01-01T00:00:00.000Z')))
+    assert.ok(companyCanReadHistory(policy, new Date('2020-01-01T00:00:00.000Z'), now))
   }
 })
 
@@ -54,14 +55,27 @@ test('outage preserves recent chat, reports older reads unavailable, and paid re
   assert.ok(companyCanReadHistory(unavailable, new Date(now)))
   assert.throws(() => assertCompanyHistoryReadable(unavailable, older), { code: 'HISTORY_ACCESS_UNAVAILABLE' })
   const recovered = await resolveCompanyHistoryPolicy(prisma(), 'local-company', transport(async () => response(background(true))))
-  assert.doesNotThrow(() => assertCompanyHistoryReadable(recovered, older))
+  assert.doesNotThrow(() => assertCompanyHistoryReadable(recovered, older, now))
   const stillFree = await resolveCompanyHistoryPolicy(prisma(), 'local-company', transport(async () => response(background())))
-  assert.throws(() => assertCompanyHistoryReadable(stillFree, older), { code: 'HISTORY_NOT_AVAILABLE' })
+  assert.throws(() => assertCompanyHistoryReadable(stillFree, older, now), { code: 'HISTORY_NOT_AVAILABLE' })
 })
 
 test('an unbound local install is not assigned hosted commercial policy', async () => {
   const policy = await resolveCompanyHistoryPolicy(prisma(null), 'local-company', { env: {} })
   assert.deepEqual(policy, { kind: 'local', since: null })
+})
+
+test('a resolved full receipt expires inside a long request without extending any history predicate', async () => {
+  const policy = await resolveCompanyHistoryPolicy(prisma(), 'local-company', transport(async () => response(background(true))))
+  const expiredAt = Date.parse(productEntitlementMemberV1Fixture.valid_until)
+  const old = new Date('2020-01-01T00:00:00.000Z')
+  assert.ok(companyCanReadHistory(policy, old, now))
+  assert.equal(companyCanReadHistory(policy, old, expiredAt), false)
+  const since = new Date(expiredAt - 14 * 24 * 60 * 60_000)
+  assert.deepEqual(companyMessageHistoryWhere(policy, expiredAt), { createdAt: { gte: since } })
+  assert.deepEqual(companyHistorySql(policy, 'm.created_at', expiredAt).values, [since])
+  assert.throws(() => assertCompanyHistoryReadable(policy, old, expiredAt), { code: 'HISTORY_ACCESS_UNAVAILABLE' })
+  assert.ok(companyCanReadHistory(policy, new Date(expiredAt), expiredAt))
 })
 
 test('read receipts deduplicate in flight, expire exactly and invalidate after key changes', async () => {

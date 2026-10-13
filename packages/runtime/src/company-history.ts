@@ -32,18 +32,28 @@ export const resolveCompanyHistoryPolicy = async (
   }
 }
 
-export const companyMessageHistoryWhere = (policy: CompanyHistoryPolicy): Prisma.MessageWhereInput =>
-  policy.since ? { createdAt: { gte: policy.since } } : {}
+/** A request may wait on database work after resolving its receipt. Never extend that receipt. */
+const effectiveHistoryPolicy = (policy: CompanyHistoryPolicy, now = Date.now()): CompanyHistoryPolicy =>
+  policy.kind !== 'local' && policy.validUntil && policy.validUntil.getTime() <= now
+    ? { kind: 'unavailable', since: new Date(now - 14 * 24 * 60 * 60_000) } : policy
 
-export const companyHistorySql = (policy: CompanyHistoryPolicy, qualifiedColumn: string): Prisma.Sql => {
+export const companyMessageHistoryWhere = (policy: CompanyHistoryPolicy, now = Date.now()): Prisma.MessageWhereInput => {
+  const effective = effectiveHistoryPolicy(policy, now)
+  return effective.since ? { createdAt: { gte: effective.since } } : {}
+}
+
+export const companyHistorySql = (policy: CompanyHistoryPolicy, qualifiedColumn: string, now = Date.now()): Prisma.Sql => {
   if (!/^[a-z][a-z0-9_]*\."?[a-z][a-z0-9_]*"?$/.test(qualifiedColumn)) {
     throw new Error('INVALID_HISTORY_COLUMN')
   }
-  return policy.since ? Prisma.sql`${Prisma.raw(qualifiedColumn)} >= ${policy.since}` : Prisma.sql`TRUE`
+  const effective = effectiveHistoryPolicy(policy, now)
+  return effective.since ? Prisma.sql`${Prisma.raw(qualifiedColumn)} >= ${effective.since}` : Prisma.sql`TRUE`
 }
 
-export const companyCanReadHistory = (policy: CompanyHistoryPolicy, createdAt: Date): boolean =>
-  policy.since === null || createdAt >= policy.since
+export const companyCanReadHistory = (policy: CompanyHistoryPolicy, createdAt: Date, now = Date.now()): boolean => {
+  const effective = effectiveHistoryPolicy(policy, now)
+  return effective.since === null || createdAt >= effective.since
+}
 
 export class CompanyHistoryReadError extends Error {
   readonly statusCode: number
@@ -56,8 +66,9 @@ export class CompanyHistoryReadError extends Error {
   }
 }
 
-export const assertCompanyHistoryReadable = (policy: CompanyHistoryPolicy, createdAt: Date): void => {
-  if (!companyCanReadHistory(policy, createdAt)) throw new CompanyHistoryReadError(policy)
+export const assertCompanyHistoryReadable = (policy: CompanyHistoryPolicy, createdAt: Date, now = Date.now()): void => {
+  const effective = effectiveHistoryPolicy(policy, now)
+  if (!companyCanReadHistory(effective, createdAt, now)) throw new CompanyHistoryReadError(effective)
 }
 
 export const resolveThreadHistoryPolicy = async (

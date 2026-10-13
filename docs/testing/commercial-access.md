@@ -302,6 +302,13 @@ no-store, missing-key/recovery and login-refusal evaluations. UOA's producer
 gate remains responsible for proving that this exact confirmation establishes
 the product enrollment; the synthetic browser receipt is not that proof.
 
+The shared history predicate also expires a resolved receipt inside a long
+request, such as a fresh disclosure waiting for its message lock. An expired
+full receipt becomes temporarily unavailable for older sources at use time;
+recent reads remain allowed. SQL, Prisma and explicit assertion paths share
+this normalization, with a focused clock-boundary regression. It requires no
+network operation while a lock is held.
+
 The changed-source lint pass found eleven errors: line-length violations and
 two redundant hook dependencies. They are corrected before the next run.
 Receipt expiry still changes the effective policy consumed by both cached

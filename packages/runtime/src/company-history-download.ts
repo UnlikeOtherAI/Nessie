@@ -7,10 +7,10 @@ export const companyHistoryDownloadLifetime = (policy: CompanyHistoryPolicy, sou
   now = Date.now()): number => {
   if (policy.kind === 'local') return SIGNED_DOWNLOAD_EXPIRY_SECONDS
   if (!policy.validUntil || policy.validUntil.getTime() <= now) {
-    assertCompanyHistoryReadable({ kind: 'unavailable', since: new Date(now - 14 * 24 * 60 * 60_000) }, sourceCreatedAt)
+    assertCompanyHistoryReadable({ kind: 'unavailable', since: new Date(now - 14 * 24 * 60 * 60_000) }, sourceCreatedAt, now)
     return 0
   }
-  assertCompanyHistoryReadable(policy, sourceCreatedAt)
+  assertCompanyHistoryReadable(policy, sourceCreatedAt, now)
   const sourceDeadline = policy.since ? sourceCreatedAt.getTime() + 14 * 24 * 60 * 60_000 : Infinity
   return Math.max(0, Math.min(SIGNED_DOWNLOAD_EXPIRY_SECONDS,
     Math.floor((Math.min(policy.validUntil.getTime(), sourceDeadline) - now) / 1000)))
