@@ -6,6 +6,7 @@ import { TriggerEventDispatchJobPayloadSchema } from '@nessie/schemas'
 import { dispatchEmailArrivals } from '../src/control/comms-arrival-triggers.js'
 import { loadEmailArrivalOwner } from '../src/control/comms-arrival-access.js'
 import { queueWorkflowTriggerRun } from '../src/control/workflow-trigger-run.js'
+import { mailArrivalRoutingAllowsTrigger } from '../src/control/mail-automation-routing.js'
 import { mailArrivalReceipt } from '../src/control/comms-mail-receipt.js'
 
 const connection = {
@@ -162,4 +163,18 @@ test('native intake cannot use an Inbox route to bypass an unset Spam action', a
   assert.equal(await dispatchEmailArrivals(prisma, policy({ SPAM: 'inherit' }, 'inherit'), [event]), 0)
   assert.equal(await dispatchEmailArrivals(prisma, policy({ SPAM: 'inherit' }), [event]), 1)
   assert.deepEqual(TriggerEventDispatchJobPayloadSchema.parse(payloads[0]).payload.excludedFolderIds, ['SPAM'])
+})
+
+
+test('native mail routes never admit workflow-only triggers with no agent', () => {
+  const agentId = '8c5dab69-f6fa-4ac2-85c6-4bc1d73d603e'
+  const id = 'd9208435-f53a-49a1-93ce-fe0a5720aebf'
+  for (const config of [{ events: ['comms.email.received'] }, { mailboxRouting: {} }]) {
+    for (const route of [{ action: 'inherit' }, { action: 'none' }, { action: agentId, triggerId: id }]) {
+      assert.equal(mailArrivalRoutingAllowsTrigger(route, { id, agentId: null, config }), false)
+    }
+  }
+  assert.equal(mailArrivalRoutingAllowsTrigger({ action: 'inherit' }, { id, agentId, config: {} }), true)
+  assert.equal(mailArrivalRoutingAllowsTrigger({ action: agentId, triggerId: id },
+    { id, agentId, config: { mailboxRouting: {} } }), true)
 })
