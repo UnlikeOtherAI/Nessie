@@ -27,7 +27,9 @@ export const assertChatgptOutputCap = (attempt: LocalInferenceAttemptRequest, mo
 }
 
 /** SIWC owns a closed request shape; unsupported Responses fields are unrepresentable. */
-export const chatgptRequestBody = (attempt: LocalInferenceAttemptRequest, model: ChatgptModel): Record<string, unknown> => {
+export const chatgptRequestBody = (
+  attempt: LocalInferenceAttemptRequest, model: ChatgptModel,
+): Record<string, unknown> => {
   assertChatgptOutputCap(attempt, model)
   chatgptAuthorityRoot(attempt)
   if (attempt.reasoningEffort && !['low', 'medium', 'high', 'xhigh', 'max'].includes(attempt.reasoningEffort)) {

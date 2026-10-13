@@ -69,8 +69,11 @@ const fixture = () => {
     const model = (await backend.observe())[0]!
     const call = attempt()
     delete call.maxOutputTokens
-    Object.assign(call, { inferenceSource: source, modelName: model.name, modelDigest: model.manifestDigest, numCtx: 1_000_000 })
-    return { attempt: Object.assign(LocalInferenceAttemptRequestSchema.parse({ ...call, personalAuthority: authority(call.runId) }),
+    Object.assign(call, { inferenceSource: source, modelName: model.name,
+      modelDigest: model.manifestDigest, numCtx: 1_000_000 })
+    return { attempt: Object.assign(LocalInferenceAttemptRequestSchema.parse({
+      ...call, personalAuthority: authority(call.runId),
+    }),
       { personalAuthority: authority(call.runId) }), origin: 'http://127.0.0.1:11434',
       signal: new AbortController().signal, think: true }
   }

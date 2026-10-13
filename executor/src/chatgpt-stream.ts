@@ -45,7 +45,9 @@ const toolCall = (call: Call, names: ReadonlyMap<string, string>): ProviderToolC
 }
 
 /** Only an authenticated completed response with valid usage owns settlement. */
-const completed = (body: unknown, model: ChatgptModel, streamed: Map<string, Call>, names: ReadonlyMap<string, string>) => {
+const completed = (
+  body: unknown, model: ChatgptModel, streamed: Map<string, Call>, names: ReadonlyMap<string, string>,
+) => {
   if (!isRecord(body) || body.status !== 'completed' || body.error || body.model !== model.providerModelId
     || !Array.isArray(body.output) || body.output.length > 256 || !isRecord(body.usage)) return chatgptProtocolError()
   const inputTokens = tokenCount(body.usage.input_tokens)
@@ -76,7 +78,9 @@ const completed = (body: unknown, model: ChatgptModel, streamed: Map<string, Cal
       calls.push(toolCall(call, names))
     } else if (item.type !== 'reasoning') return chatgptProtocolError()
   }
-  if ([...streamed.values()].some((call) => !ids.has(call.id) || !callIds.has(call.callId))) return chatgptProtocolError()
+  if ([...streamed.values()].some((call) => !ids.has(call.id) || !callIds.has(call.callId))) {
+    return chatgptProtocolError()
+  }
   return { id: text(body.id), output, calls, inputTokens, outputTokens }
 }
 
