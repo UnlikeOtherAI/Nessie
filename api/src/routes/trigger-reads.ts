@@ -1,5 +1,5 @@
 import type { FastifyInstance } from 'fastify'
-import { AgentTriggerDeliveryRecordSchema, AgentTriggerRecordSchema, PaginationParamsSchema } from '@nessie/schemas'
+import { AgentTriggerRecordSchema, PaginationParamsSchema } from '@nessie/schemas'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { listTriggerDeliveryHistory } from '../services/trigger-history.js'
 import { createTriggerReader } from './trigger-readable.js'
@@ -35,6 +35,6 @@ export const registerTriggerReadRoutes = (app: FastifyInstance, deps: RouteDeps)
     const query = parseInput(PaginationParamsSchema, request.query, reply, 'query')
     if (!query) return reply
     const page = await listTriggerDeliveryHistory(deps.prisma, readable.scope, query)
-    return createApiResponse(AgentTriggerDeliveryRecordSchema.array().parse(page.data), page.meta)
+    return createApiResponse(page.data, page.meta)
   })
 }
