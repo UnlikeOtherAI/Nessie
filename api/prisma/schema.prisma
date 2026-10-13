@@ -10406,6 +10406,7 @@ enum InferenceBillingSource {
   ledger
   personal_subscription
   local_device
+  personal_plan
 }
 
 /// One person's link to one account at one subscription provider. Scoped to

@@ -9,7 +9,7 @@ import type { ExecutionDependencies, RunContext } from './types.js'
  * person reading this conversation. A built-in with no sole reader has none.
  */
 export const readRunModelGrant = async (
-  deps: ExecutionDependencies,
+  deps: Pick<ExecutionDependencies, 'prisma'>,
   context: RunContext,
 ): Promise<ModelSubscriptionAgentGrant | null> => {
   const scopeUserId = context.agent.systemManaged ? context.soleReaderUserId : ''
@@ -28,7 +28,7 @@ export const readRunModelGrant = async (
  * local and subscription lanes both resolve through it.
  */
 export const applyPrivateBuiltInModelChoice = async (
-  deps: ExecutionDependencies,
+  deps: Pick<ExecutionDependencies, 'prisma'>,
   context: RunContext,
   grant: ModelSubscriptionAgentGrant | null,
 ): Promise<void> => {
@@ -47,7 +47,7 @@ export const applyPrivateBuiltInModelChoice = async (
 
 /** The same, reading the grant only for a built-in: any other agent's lane is its own row. */
 export const overlayPrivateBuiltInModelChoice = async (
-  deps: ExecutionDependencies,
+  deps: Pick<ExecutionDependencies, 'prisma'>,
   context: RunContext,
 ): Promise<void> => {
   if (!context.agent.systemManaged) return

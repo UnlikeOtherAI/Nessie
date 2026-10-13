@@ -327,6 +327,7 @@ export const registerAgentRoutes = (app: FastifyInstance, deps: RouteDeps): void
         id: true,
         model: true,
         modelSubscriptionId: true,
+        localInferenceBindingId: true,
         organizationId: true,
         ownerUserId: true,
         projectId: true,

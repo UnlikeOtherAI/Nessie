@@ -2,6 +2,7 @@ import { Prisma } from '@prisma/client'
 import type { PrismaClient } from '@prisma/client'
 import type {
   AuthorizedActionContext,
+  ExecutorInferenceSource,
   UoaSessionIdentity,
 } from '@nessie/schemas'
 
@@ -82,6 +83,10 @@ export type LedgerAttribution = {
    * billing source rather than a provider spelling: local token telemetry is
    * useful, but neither a pricing profile nor a currency cost applies.
    */
+  personalPlan?: {
+    bindingId: string; hostId: string; ownerUserId: string
+    inferenceSource: Extract<ExecutorInferenceSource, { kind: 'chatgpt' }>
+  } | null
   localDevice?: {
     bindingId: string
     hostId: string
@@ -229,6 +234,12 @@ export const recordInferenceUsage = async (
   if (input.invocations.length === 0) {
     return
   }
+  if (attribution.personalPlan && (attribution.localDevice || attribution.personalSubscription)) {
+    throw new Error('Personal ChatGPT funding cannot share a paid or physical billing source.')
+  }
+  if (input.invocations.some((invocation) => invocation.provider === 'executor/chatgpt'
+    || invocation.metadata?.billingSource === 'personal_plan')
+    && !attribution.personalPlan) throw new Error('The admitted personal-plan billing source is missing.')
   const occurredAt = new Date()
   // A run's invocations almost always share one (provider, model) pair, so look
   // the pricing profile and catalog ids up once per distinct pair instead of
@@ -258,8 +269,10 @@ export const recordInferenceUsage = async (
       // did not pay for it, so an estimate here would flow straight into org
       // cost budgets and owner-facing totals as money nobody spent — and an
       // owner-authored wildcard pricing profile would produce exactly that.
+      const personalPlan = attribution.personalPlan ?? null
       const localDevice = attribution.localDevice ?? null
-      const pricing = attribution.personalSubscription || localDevice
+      const unpriced = Boolean(localDevice || personalPlan)
+      const pricing = attribution.personalSubscription || unpriced
         ? null
         : await cached(pricingByPair, pairKey, () =>
           findActivePricingProfile(
@@ -269,7 +282,7 @@ export const recordInferenceUsage = async (
             invocation.model,
           ),
         )
-      const { modelId, providerId } = localDevice
+      const { modelId, providerId } = unpriced
         ? { modelId: null, providerId: null }
         : await cached(idsByPair, pairKey, () =>
           resolveProviderModelIds(
@@ -282,14 +295,14 @@ export const recordInferenceUsage = async (
       return {
         inferenceInvocationId: invocation.invocationId,
         organizationId: attribution.organizationId,
-        billingSource: localDevice
+        billingSource: personalPlan ? 'personal_plan' as const : localDevice
           ? 'local_device' as const
           : attribution.personalSubscription ? 'personal_subscription' as const : 'ledger' as const,
-        modelSubscriptionId: localDevice ? null : attribution.personalSubscription?.subscriptionId ?? null,
+        modelSubscriptionId: unpriced ? null : attribution.personalSubscription?.subscriptionId ?? null,
         // Whose plan paid, not who happened to post: a colleague's question
         // answered by someone else's agent still spends that owner's plan.
         userId:
-          localDevice
+          personalPlan ? personalPlan.ownerUserId : localDevice
           ? attribution.userId ?? null
           : attribution.personalSubscription?.ownerUserId
           ?? attribution.userId
@@ -318,17 +331,17 @@ export const recordInferenceUsage = async (
         cacheReadTokens: invocation.usage.cacheReadTokens ?? null,
         cacheWriteTokens: invocation.usage.cacheWriteTokens ?? null,
         totalTokens: invocation.usage.totalTokens ?? null,
-        providerCostAmount: localDevice ? null : invocation.providerReportedCost?.amount ?? null,
-        providerCostCurrency: localDevice ? null : invocation.providerReportedCost?.currency ?? null,
-        pricingProfileId: localDevice ? null : pricing?.id ?? null,
+        providerCostAmount: unpriced ? null : invocation.providerReportedCost?.amount ?? null,
+        providerCostCurrency: unpriced ? null : invocation.providerReportedCost?.currency ?? null,
+        pricingProfileId: unpriced ? null : pricing?.id ?? null,
         pricingSource: pricing?.source ?? null,
         pricingCurrency: pricing?.currency ?? null,
         pricingInputPerM: pricing?.inputPerMillion ?? null,
         pricingOutputPerM: pricing?.outputPerMillion ?? null,
-        estimatedCostAmount: localDevice ? null : calculateEstimatedCost(invocation.usage, pricing),
-        estimatedCostCurrency: localDevice ? null : pricing?.currency ?? null,
-        localInferenceHostId: localDevice?.hostId ?? null,
-        localInferenceBindingId: localDevice?.bindingId ?? null,
+        estimatedCostAmount: unpriced ? null : calculateEstimatedCost(invocation.usage, pricing),
+        estimatedCostCurrency: unpriced ? null : pricing?.currency ?? null,
+        localInferenceHostId: personalPlan?.hostId ?? localDevice?.hostId ?? null,
+        localInferenceBindingId: personalPlan?.bindingId ?? localDevice?.bindingId ?? null,
         occurredAt,
         metadata: {
           invocationId: invocation.invocationId,
@@ -343,6 +356,8 @@ export const recordInferenceUsage = async (
             ? { toolCallId: attribution.toolCallId }
             : {}),
           ...(invocation.metadata ?? {}),
+          ...(personalPlan ? { billingSource: 'personal_plan', processing: 'openai_cloud',
+            inferenceSource: personalPlan.inferenceSource, nessieInferenceFee: 0 } : {}),
         } as Prisma.InputJsonValue,
       }
     }),

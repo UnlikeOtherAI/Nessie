@@ -128,12 +128,15 @@ export const resumeOrdinaryRootPause = async (tx: Prisma.TransactionClient, root
     data: { pauseRequestedAt: null, pauseRequestedByUserId: null } })
 }
 
-/** Technical allowance only. UOA remains the customer-credit authority. */
-export const reserveRootInference = async (prisma: PrismaClient, input: {
+export type RootInferenceReservationInput = {
   rootRunId: string; invocationId: string; inputTokens: number; maxOutputTokens?: number;
   toolCalls?: number; activeMs?: number; child?: boolean; initialLimits?: GoalLimits; initialUsage?: RootUsage
-}): Promise<{ maxOutputTokens?: number; maxActiveMs?: number; reservationId: string }> =>
-prisma.$transaction(async (tx) => {
+}
+
+/** Shares the root reservation commit with durable executor attempt publication. */
+export const reserveRootInferenceInTransaction = async (
+  tx: Prisma.TransactionClient, input: RootInferenceReservationInput,
+): Promise<{ maxOutputTokens?: number; maxActiveMs?: number; reservationId: string }> => {
   const { root, budget, owner, metadata } = await lockedRoot(tx, input.rootRunId, input.initialLimits,
     input.initialUsage)
   const previous = budget.reservations.find((r) => r.invocationId === input.invocationId)
@@ -156,7 +159,12 @@ prisma.$transaction(async (tx) => {
   budget.reservations.push(amount)
   await tx.run.update({ where: { id: root.id }, data: { goalBudgetState: budget as Prisma.InputJsonValue } })
   return { maxOutputTokens: requestedOutput, maxActiveMs: requestedTime, reservationId: input.invocationId }
-}).catch(async (error: unknown) => {
+}
+
+/** Technical allowance only. UOA remains the customer-credit authority. */
+export const reserveRootInference = async (prisma: PrismaClient, input: RootInferenceReservationInput
+): Promise<{ maxOutputTokens?: number; maxActiveMs?: number; reservationId: string }> =>
+prisma.$transaction((tx) => reserveRootInferenceInTransaction(tx, input)).catch(async (error: unknown) => {
   if (error instanceof GoalBudgetError && error.inferenceDenial) {
     try {
       await prisma.$transaction(async tx => {
@@ -175,12 +183,12 @@ prisma.$transaction(async (tx) => {
 })
 
 /** Unknown outcomes retain their full liability. Only confirmed non-dispatch releases it. */
-type RootSettlement = {
+export type RootSettlement = {
   rootRunId: string; invocationId: string; status: 'confirmed' | 'unknown' | 'unused';
   inputTokens?: number; outputTokens?: number; toolCalls?: number; activeMs?: number
 }
-const settleRootReservation = async (prisma: PrismaClient, input: RootSettlement,
-  knownToolEffect = false): Promise<void> => prisma.$transaction(async (tx) => {
+const settleRootReservationInTransaction = async (tx: Prisma.TransactionClient, input: RootSettlement,
+  knownToolEffect = false): Promise<void> => {
   for (const amount of [input.inputTokens, input.outputTokens, input.toolCalls, input.activeMs]) {
     if (amount !== undefined) z.number().int().nonnegative().parse(amount)
   }
@@ -210,7 +218,15 @@ const settleRootReservation = async (prisma: PrismaClient, input: RootSettlement
     Object.assign(reservation, { state: 'unused', tokens: 0, calls: 0, toolCalls: 0, activeMs: 0 })
   } else reservation.state = 'unknown'
   await tx.run.update({ where: { id: root.id }, data: { goalBudgetState: budget as Prisma.InputJsonValue } })
-})
+}
+
+const settleRootReservation = (prisma: PrismaClient, input: RootSettlement,
+  knownToolEffect = false): Promise<void> => prisma.$transaction((tx) =>
+  settleRootReservationInTransaction(tx, input, knownToolEffect))
+
+/** Receipt-only reconciliation settles its original reservation without readmission. */
+export const settleRootInferenceInTransaction = (tx: Prisma.TransactionClient, input: RootSettlement): Promise<void> =>
+  settleRootReservationInTransaction(tx, input)
 
 export const settleRootInference = (prisma: PrismaClient, input: RootSettlement): Promise<void> =>
   settleRootReservation(prisma, input)
