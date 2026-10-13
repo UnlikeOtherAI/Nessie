@@ -12,7 +12,7 @@ export const recoverEmailProcessing = async (prisma: PrismaClient, embeddingMode
     WHERE m.direction = 'inbound' AND m.folder = 'inbox' AND m.deleted_at IS NULL
       AND (p.message_id IS NULL
         OR (p.index_state = 'failed' OR p.admission_state = 'failed')
-          AND p.authorization_origin IS DISTINCT FROM b.inference_origin
+          AND (p.authorization_origin IS DISTINCT FROM b.inference_origin OR p.next_attempt_at <= now())
         OR p.index_state = 'indexed' AND p.embedding_model IS DISTINCT FROM ${embeddingModel})
     ORDER BY m.created_at, m.id LIMIT 20
   `)
@@ -37,11 +37,12 @@ export const recoverEmailProcessing = async (prisma: PrismaClient, embeddingMode
       const hash = emailAuthorizationHash(source.mailbox.inferenceOrigin)
       const renewed = state.authorizationHash !== hash
       const modelChanged = state.indexState === 'indexed' && state.embeddingModel !== embeddingModel
-      if (!renewed && !modelChanged) return
+      const providerRecovery = state.nextAttemptAt.getTime() <= Date.now()
+      if (!renewed && !modelChanged && !providerRecovery) return
       await tx.emailMessageProcessing.update({ where: { messageId: source.id }, data: {
-        ...(modelChanged || renewed && state.indexState === 'failed'
-          ? { indexState: 'pending', indexAttempts: 0 } : {}),
-        ...(renewed && state.admissionState === 'failed' ? { admissionState: 'pending', admissionAttempts: 0 } : {}),
+        ...(modelChanged || (renewed || providerRecovery) && state.indexState === 'failed'
+          ? { indexState: 'pending', indexAttempts: 0, ...(modelChanged ? { indexCursor: 0 } : {}) } : {}),
+        ...((renewed || providerRecovery) && state.admissionState === 'failed' ? { admissionState: 'pending', admissionAttempts: 0 } : {}),
         authorizationHash: hash, authorizationOrigin: source.mailbox.inferenceOrigin ?? Prisma.DbNull, nextAttemptAt: new Date(), leaseUntil: null, leaseToken: null,
       } })
     })

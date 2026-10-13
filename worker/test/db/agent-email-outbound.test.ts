@@ -43,8 +43,12 @@ const transport = {
 
 const seedMailbox = async (prisma: PrismaClient) => {
   const org = await prisma.organization.create({ data: { name: `out ${randomUUID()}` } })
+  const user = await prisma.user.create({ data: { email: `${randomUUID()}@test.local`, displayName: 'Local mail manager' } })
+  await prisma.organizationMember.create({ data: { organizationId: org.id, userId: user.id, role: 'owner' } })
   const project = await prisma.project.create({ data: { name: 'p', organizationId: org.id } })
   const team = await prisma.team.create({ data: { name: 't', projectId: project.id } })
+  await prisma.teamMember.create({ data: { teamId: team.id, userId: user.id, role: 'owner' } })
+  await prisma.project.update({ where: { id: project.id }, data: { teamId: team.id } })
   const channel = await prisma.channel.create({
     data: {
       label: 'mail',
@@ -56,20 +60,22 @@ const seedMailbox = async (prisma: PrismaClient) => {
     },
   })
   const agent = await prisma.agent.create({
-    data: { name: 'Support', organizationId: org.id, role: 'assistant' },
+    data: { name: 'Support', organizationId: org.id, teamId: team.id, role: 'assistant' },
   })
   const mailbox = await prisma.agentMailbox.create({
     data: {
       address: `out-${randomUUID().slice(0, 8)}@nessie.works`,
       agentId: agent.id,
       channelId: channel.id,
-      organizationId: org.id,
+      organizationId: org.id, teamId: team.id, createdByUserId: user.id,
+      enabled: true, canSend: true, inferenceOrigin: { userId: user.id, consentId: randomUUID() },
     },
   })
   return { mailboxId: mailbox.id, organizationId: org.id }
 }
 
 const cleanup = async (prisma: PrismaClient, organizationId: string) => {
+  const managers = await prisma.organizationMember.findMany({ where: { organizationId }, select: { userId: true } })
   const mailboxes = await prisma.agentMailbox.findMany({
     select: { channelId: true, id: true },
     where: { organizationId },
@@ -79,6 +85,7 @@ const cleanup = async (prisma: PrismaClient, organizationId: string) => {
     await prisma.channel.delete({ where: { id: mailbox.channelId } }).catch(() => undefined)
   }
   await prisma.organization.delete({ where: { id: organizationId } }).catch(() => undefined)
+  await prisma.user.deleteMany({ where: { id: { in: managers.map((row) => row.userId) } } })
 }
 
 runDatabaseTest('a replayed tool call adopts its queued send instead of minting a second', async () => {

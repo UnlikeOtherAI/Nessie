@@ -133,3 +133,6 @@ export * from './explicit-personal-thoughts.js'
 export * from './system-tool-feedback.js'
 export * from './builtin-system-tool-feedback.js'
 export * from './product-awareness.js'
+
+export * from './agent-mail-search.js'
+export * from './search-query-embedding.js'
