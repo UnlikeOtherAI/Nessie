@@ -177,7 +177,7 @@ export const dispatchLocalInference = async (input: {
     messages, modelDigest: input.binding.manifestDigest,
     modelName: input.binding.modelName, numCtx: input.binding.numCtx, protocolVersion: 1 as const,
     runId: input.context.run.id, ...(input.thinking ? { thinking: true } : {}),
-    ...(input.thinking && input.reasoningEffort ? { reasoningEffort: input.reasoningEffort } : {}),
+    ...((personal || input.thinking) && input.reasoningEffort ? { reasoningEffort: input.reasoningEffort } : {}),
     tools: input.tools,
   }
   const requestDigest = localInferenceRequestDigest({

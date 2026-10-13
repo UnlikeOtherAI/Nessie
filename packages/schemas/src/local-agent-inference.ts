@@ -185,7 +185,7 @@ export const LocalInferenceHostListSchema = z.object({
 export const LocalInferenceMessageSchema = ProviderMessageSchema
 
 /** The effort vocabulary OpenAI-compatible servers accept for `reasoning_effort`. */
-export const LocalInferenceReasoningEffortSchema = z.enum(['low', 'medium', 'high', 'xhigh', 'max'])
+export const LocalInferenceReasoningEffortSchema = z.enum(['none', 'low', 'medium', 'high', 'xhigh', 'max'])
 export type LocalInferenceReasoningEffort = z.infer<typeof LocalInferenceReasoningEffortSchema>
 
 export const LocalInferenceAttemptRequestSchema = z.object({
