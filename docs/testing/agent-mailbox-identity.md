@@ -57,3 +57,7 @@ external personal mail tools are withheld outside the mailbox's own home, even
 where the PA ordinarily holds every builtin. The schema and per-call gate use
 that same projection; handlers and submission recheck live mailbox capability.
 The focused worker `agent-mailbox-tools.test.ts` covers this projection.
+Revoking receipt or sending, and retiring a mailbox, cancels its queued sends
+inside the same row-locked transaction. Re-enabling the capability never revives
+those rows; earlier autonomous decisions also require their current consent
+receipt at submission. An in-flight ambiguous delivery remains non-retryable.

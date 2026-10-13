@@ -6,7 +6,7 @@ import { PrismaClient } from '@prisma/client'
 import { canReadAgentMailbox } from '@nessie/runtime'
 import { buildViewerThreadWhere } from '../src/agent-conversation-access.js'
 import { buildDisclosureReadableThreadWhere } from '../src/agent-record.js'
-import { createAgentMailbox, loadAgentMailbox, updateAgentMailbox,
+import { createAgentMailbox, loadAgentMailbox, updateAgentMailbox, retireAgentMailbox,
   mailboxLabelFromName } from '../src/agent-mailbox.js'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
@@ -65,6 +65,22 @@ dbTest('mailbox identities preserve PA collision reservations across teams and p
       where: { id: first.id },
       select: { inferenceOrigin: true } })
     assert.deepEqual(renewed.inferenceOrigin, renewedOrigin)
+    const operationsThread = await prisma.thread.create({ data: { channelId: first.channelId } })
+    const conversation = await prisma.emailConversation.create({ data: {
+      organizationId: org.id, mailboxId: first.id, subject: 'Queued send',
+      threadId: operationsThread.id, lastMessageAt: new Date(),
+    } })
+    const queued = await prisma.emailMessage.create({ data: {
+      organizationId: org.id, mailboxId: first.id, conversationId: conversation.id,
+      direction: 'outbound', deliveryState: 'queued', rfcMessageId: randomUUID(),
+      fromAddress: first.address, subject: 'Queued send', textBody: 'Body', snippet: 'Body', occurredAt: new Date(),
+    } })
+    await updateAgentMailbox(prisma, { mailboxId: first.id, organizationId: org.id,
+      teamId: teams[0].id, canSend: false })
+    await updateAgentMailbox(prisma, { mailboxId: first.id, organizationId: org.id,
+      teamId: teams[0].id, canSend: true, inferenceOrigin: renewedOrigin })
+    assert.equal((await prisma.emailMessage.findUniqueOrThrow({ where: { id: queued.id } })).deliveryState,
+      'cancelled', 'off then on cannot resurrect an older queued send')
     const paused = await updateAgentMailbox(prisma, { mailboxId: first.id, organizationId: org.id,
       teamId: teams[0].id, enabled: false })
     assert.equal(paused?.canSend, false)
@@ -73,7 +89,9 @@ dbTest('mailbox identities preserve PA collision reservations across teams and p
       teamId: teams[0].id, enabled: true })
     assert.equal(resumed?.id, first.id)
     assert.equal(resumed?.canSend, false)
-    await prisma.agentMailbox.update({ where: { id: first.id }, data: { retiredAt: new Date() } })
+    await prisma.emailMessage.update({ where: { id: queued.id }, data: { deliveryState: 'queued' } })
+    await retireAgentMailbox(prisma, { mailboxId: first.id, organizationId: org.id, teamId: teams[0].id })
+    assert.equal((await prisma.emailMessage.findUniqueOrThrow({ where: { id: queued.id } })).deliveryState, 'cancelled')
     const normalHomeThread = await prisma.thread.findFirstOrThrow({ where: { channelId: first.channelId,
       emailConversation: { is: null } } })
     assert.equal(await prisma.thread.count({ where: { id: normalHomeThread.id,
@@ -85,7 +103,9 @@ dbTest('mailbox identities preserve PA collision reservations across teams and p
       teamId: teams[0].id, createdByUserId: users[0].id, principalUserId: users[0].id,
       defaultDomain: 'team0.example.nessie.works', localPart: 'private-scout' })
     assert.equal(await canReadAgentMailbox(prisma, { ...reader, mailboxId: privateMailbox.id }), true)
-    assert.equal(await canReadAgentMailbox(prisma, { ...reader, mailboxId: privateMailbox.id, userId: users[1].id }), false)
+    assert.equal(await canReadAgentMailbox(prisma, {
+      ...reader, mailboxId: privateMailbox.id, userId: users[1].id,
+    }), false)
     await prisma.organizationMember.update({ where: { organizationId_userId: {
       organizationId: org.id, userId: users[0].id,
     } }, data: { deactivatedAt: new Date() } })
