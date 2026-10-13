@@ -96,6 +96,8 @@ company are not part of this company-assignment policy.
 Company trials have an operator-configurable duration, with a default of one
 calendar month. Record an explicit start and end; handle end-of-month dates
 without turning a month into an undocumented fixed number of days.
+Calculate the default month in UTC and show the exact end to the operator;
+an explicit end overrides that default.
 
 The trial waives seat/platform fees and supplies the corresponding product
 access. It grants **no free inference credits** and does not waive phone
