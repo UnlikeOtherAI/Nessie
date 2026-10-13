@@ -1,6 +1,8 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useMutation } from '../../providers/useContentMutation'
 import {
+  MailAutomationSettingsSchema,
+  MailAutomationSettingsInputSchema,
   MailSyncSettingsSchema,
   AccessCheckResultSchema,
   AccountAgentGrantSchema,
@@ -149,4 +151,19 @@ export const useSetMailSyncSettings = (accountId: string) => {
     ),
     onSuccess: (settings) => cache.setQueryData(accountKeys.mailSync(accountId), settings),
   })
+}
+
+export const useMailAutomationSettings = (accountId: string) => {
+  const client = useApiClient()
+  return useQuery({ queryKey: accountKeys.mailAutomation(accountId), placeholderData: undefined,
+    queryFn: () => client.get(`${path(accountId)}/mail-automation`, MailAutomationSettingsSchema) })
+}
+export const useSetMailAutomationSettings = (accountId: string) => {
+  const client = useApiClient()
+  const cache = useQueryClient()
+  return useMutation({ mutationFn: (input: import('@nessie/schemas').MailAutomationSettings) => client.put(
+    `${path(accountId)}/mail-automation`, MailAutomationSettingsInputSchema.parse({
+      defaultAction: input.defaultAction, folderActions: input.folderActions,
+    }), undefined, MailAutomationSettingsSchema),
+  onSuccess: (settings) => cache.setQueryData(accountKeys.mailAutomation(accountId), settings) })
 }

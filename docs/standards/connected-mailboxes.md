@@ -583,3 +583,18 @@ and grant changes. The live selector rechecks the explicit agent grant, private 
 and grant issuer (including the owner PA), ownership revision, active status and selected-team
 boundary. The lock remains held through that bounded provider write. Credential failures use the
 existing reconnect remedy, while revoked or transferred access cannot execute the disposition.
+Folder actions share the canonical account detail page. Both Mailbox settings
+and Email addresses open it. Private IMAP routes use the same owner-private
+agent home as ordinary agent conversation delivery; Gmail offers only the
+Personal Assistant's existing identity delegation. Shared Clients mail uses
+its existing endpoint responder and monitor authority, without a second wake.
+Selecting an agent creates a server-owned exact-account event trigger for
+private delivery. Inherit excludes these routing triggers and keeps legacy
+exact-account watches; an explicit agent excludes legacy watches. Current
+settings, owner revision and grants are checked again before queued inference.
+
+iCloud Mail is offered in the mailbox picker. Its existing address-first flow
+uses Apple app-specific passwords and automatic secure IMAP/SMTP discovery;
+it does not offer an Apple OAuth flow. Provider setup references are
+[Apple's server settings](https://support.apple.com/en-ie/102525) and
+[app-specific passwords](https://support.apple.com/en-us/102654).

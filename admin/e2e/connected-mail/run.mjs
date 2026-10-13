@@ -12,7 +12,7 @@ import { chromium } from 'playwright-core'
 
 import { mailBackJourneys } from './navigation-back.mjs'
 import { createMailFixtures } from './fixtures.mjs'
-import { agentCardMailDraft, agentCardMailSend, chatDoorway, gmailPreviewDirectSend, gmailPreviewRevocation, narrowComposeDoorway } from './chat-draft-review.mjs'
+import { agentCardMailDraft, agentCardMailCancel, agentCardMailSend, chatDoorway, gmailPreviewDirectSend, gmailPreviewRevocation, narrowComposeDoorway } from './chat-draft-review.mjs'
 import { adminUrl, startAdmin, warmAdmin } from './servers.mjs'
 
 const here = dirname(fileURLToPath(import.meta.url))
@@ -169,6 +169,9 @@ const desktopMail = async ({ browser, fixture }) => {
     assert(await page.locator('.email-body img').getAttribute('data-blocked-src') === 'https://tracker.example/pixel.png', 'remote image was not held behind the sanitizer affordance')
     await page.getByRole('button', { name: 'Load images' }).click()
     assert(await page.locator('.email-body img').getAttribute('src') === 'https://tracker.example/pixel.png', 'remote image did not reveal after explicit consent')
+    const readCalls = fixture.calls.filter((call) => call.method === 'POST' && call.pathname.endsWith('/threads/thread-1/read'))
+    assert(readCalls.length === 1, 'human email open must mark provider read exactly once')
+    assert(JSON.parse(readCalls[0].postData).messageIds.join(',') === 'message-1', 'human open marked messages not displayed')
     await shot(page, 'desktop-thread-reader')
 
     await page.getByRole('button', { name: 'Reply' }).click()
@@ -447,7 +450,8 @@ const main = async () => {
     })
     await gmailPreviewRevocation({ adminUrl, assert, browser, expectNoErrors, fixture, newPage, shot })
     await agentCardMailDraft({ adminUrl, assert, browser, expectNoErrors, fixture, newPage, shot })
-    await agentCardMailSend({ adminUrl, assert, browser, expectNoErrors, fixture: createMailFixtures(), newPage, shot })
+    await agentCardMailCancel({ adminUrl, assert, browser, expectNoErrors, fixture: createMailFixtures(), newPage, shot })
+  await agentCardMailSend({ adminUrl, assert, browser, expectNoErrors, fixture: createMailFixtures(), newPage, shot })
     await phoneDoorway({ browser, fixture })
   } finally {
     await browser.close()

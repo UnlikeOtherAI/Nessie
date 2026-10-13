@@ -14,6 +14,7 @@ export const connectedMailKeys = {
     ['connected-mail', 'conversation', source, accountId, threadId] as const,
   sendAction: (address: MailAddress | null, actionId: string | undefined) =>
     ['connected-mail', 'send-action', address?.source, address?.accountId, actionId] as const,
+  threadLists: ({ accountId, source }: MailAddress) => ['connected-mail', 'threads', source, accountId] as const,
   threads: (
     { accountId, source }: MailAddress,
     input: { cursor?: string; pageSize: number; query: string; unreadOnly: boolean },

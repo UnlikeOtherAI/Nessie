@@ -19,19 +19,22 @@ export const cancelMailComposeCard = async (
   // Compose cards deliberately never suspend an agent. Fail closed for a
   // malformed waiting card rather than leave a parked run behind.
   if (card.waitRunId) return false
-  const claimed = await deps.prisma.$transaction((tx) => claimOpenAgentCard(tx, card, {
-    status: 'cancelled', resolvedActionKey: 'cancel', resolvedAt: new Date(),
-    resolvedByUserId: actorContext.actor.actorId,
-  }))
-  if (!claimed) return false
-  await emitAuditEvent(deps.prisma, {
-    action: 'agent_card.dismissed', actorContext, outcome: 'success',
-    resourceType: 'agent_card', resourceId: card.id, metadata: { actionKey: 'cancel' },
+  const claimed = await deps.prisma.$transaction(async (tx) => {
+    const result = await claimOpenAgentCard(tx, card, {
+      status: 'cancelled', resolvedActionKey: 'cancel', resolvedAt: new Date(),
+      resolvedByUserId: actorContext.actor.actorId,
+    })
+    if (result) await emitAuditEvent(tx, {
+      action: 'agent_card.dismissed', actorContext, outcome: 'success',
+      resourceType: 'agent_card', resourceId: card.id, metadata: { actionKey: 'cancel' },
+    })
+    return result
   })
-  await deps.realtimeHub.publishWs(deps.buildChannelRealtimeScopes({
+  if (!claimed) return false
+  await Promise.resolve().then(() => deps.realtimeHub.publishWs(deps.buildChannelRealtimeScopes({
     channelId: card.channelId, organizationId: card.organizationId,
     systemChannelType: card.channel.systemChannelType, visibility: card.channel.visibility,
   }), { event: 'card.updated', data: { cardId: card.id, messageId: card.messageId,
-    status: 'cancelled', threadId: parseThreadId(card.threadId) } }).catch(() => undefined)
+    status: 'cancelled', threadId: parseThreadId(card.threadId) } })).catch(() => undefined)
   return true
 }
