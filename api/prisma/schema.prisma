@@ -9530,14 +9530,14 @@ enum GmailDraftActionState {
   discarded
 }
 
-/// Standing consent for an agent to send email as a person WITHOUT asking each
+/// Standing consent for an agent to act on Calendar as a person without asking each
 /// time, modelled on ScopeDisclosureGrant: evaluation is a single exact-key
 /// lookup with no wildcard, inheritance, or fallback, so consenting for one
 /// agent implies nothing about another and one mailbox implies nothing about
 /// another. `expiresAt` null means "until revoked".
 ///
 /// It never covers an unattended run, never covers a requester who is not the
-/// mailbox owner, and never replaces the content-fingerprint check.
+/// account owner. Gmail always requires its own exact human Send decision.
 /// How a grant behaves. `always` sends whenever the owner asks; `judged` has
 /// the assistant weigh each action against the owner's own written boundary
 /// and ask when it is unsure. There is deliberately no "deny" outcome — the
