@@ -162,9 +162,9 @@ test('personal ChatGPT console transports are strict public intent/status, never
     'https://selfhost.example/other', 'https://selfhost.example#other']) {
     assert.equal(PersonalChatgptConnectIntentSchema.safeParse({ ...intent, apiOrigin }).success, false)
   }
-  const status = { ...intent, profileId: id, phase: 'unavailable', reason: 'runtime_update_required',
+  const publicStatus = { apiOrigin: intent.apiOrigin, executorId: id, organizationId: id, teamId: id,
+    profileId: id, phase: 'unavailable', reason: 'runtime_update_required',
     planEnabled: false, hostExecutionRestricted: false, operationId: null }
-  const { version: _version, kind: _kind, ...publicStatus } = status
   assert.equal(PersonalChatgptProfileStatusSchema.safeParse(publicStatus).success, true)
   assert.equal(PersonalChatgptProfileStatusSchema.safeParse({ ...publicStatus, refreshToken: 'secret' }).success, false)
   assert.equal(PersonalChatgptConsoleOperationSchema.safeParse({ operation: 'start', intent }).success, true)

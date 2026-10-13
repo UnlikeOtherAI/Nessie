@@ -16,6 +16,11 @@ try {
   const page = await context.newPage()
   const errors = []
   page.on('pageerror', (error) => errors.push(String(error)))
+  page.on('console', (message) => { if (message.type() === 'error') errors.push(message.text()) })
+  page.on('requestfailed', (request) => errors.push(`${request.url()}: ${request.failure()?.errorText}`))
+  const health = await fetch(ADMIN_URL)
+  assert.equal(health.status, 200)
+  assert.ok((await health.text()).includes('@vite/client'), 'This fixture must use its source checkout’s HMR server')
   await page.goto(`${ADMIN_URL}/e2e/local-ollama-agents/index.html`)
   try {
     await page.getByRole('heading', { name: 'Local Ollama agents' }).waitFor()
