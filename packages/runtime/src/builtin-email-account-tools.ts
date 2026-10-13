@@ -103,7 +103,7 @@ const ACCOUNT_REFERENCE_PROPERTIES = {
 export const EMAIL_ACCOUNT_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
   {
     id: EMAIL_ACCOUNT_SYNC_SETTINGS_TOOL_ID, category: 'email-calendar', label: 'Manage Email Recovery Cadence',
-    summary: 'Read or set the account recovery poll interval without changing incoming actions or access.',
+    summary: 'Read or set recovery polling without changing incoming actions or access.',
     description: 'Mirror the account detail recovery interval. Omit pollIntervalMinutes to read; '
       + 'set an integer from 1 to 1440 minutes, or null to restore the ten-minute default. '
       + 'Returns saved, default and effective cadence and the canonical settings URL. '
@@ -119,7 +119,7 @@ export const EMAIL_ACCOUNT_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
   },
   {
     id: EMAIL_ACCOUNT_CLIENTS_ACCESS_TOOL_ID, category: 'email-calendar', label: 'Manage Email Clients Helper Access',
-    summary: 'Read enrolled email channel access or grant Helps when asked without changing its responder.',
+    summary: 'Read or grant email helper access without changing the channel responder.',
     description: 'Read the Clients enrollment, current agent roles and eligible candidates for a shared mailbox '
       + 'the requesting person manages. Use accountId from email_account_list. Omit allowed to inspect; '
       + 'with agentId, allowed:true grants Helps when asked, allowed:false removes only that helper role. '
@@ -137,7 +137,7 @@ export const EMAIL_ACCOUNT_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
   },
   {
     id: EMAIL_ACCOUNT_ACTIONS_READ_TOOL_ID, category: 'email-calendar', label: 'Read Incoming Mail Actions',
-    summary: 'Read folder actions, provider folder identities and eligible agents for one email account.',
+    summary: 'Read folder actions, folder IDs and eligible agents for an email account.',
     description: 'Read the same Incoming mail actions shown on the canonical email account detail. '
       + 'Returns the whole-mailbox default, exact folder IDs, folder exclusions, eligible agent IDs and settings URL. '
       + 'Use these IDs with email_account_actions_set; mailbox grants and mailbox tools are separate permissions.',
