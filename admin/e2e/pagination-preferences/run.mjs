@@ -18,7 +18,8 @@ try {
     page.on('pageerror', (error) => errors.push(String(error)))
     const open = async (surface, viewer = 'reader') => {
       await page.goto(`${ADMIN_URL}/e2e/index-consistency/index.html?surface=${surface}&viewer=${viewer}`)
-      await page.getByRole('heading', { level: 1 }).waitFor()
+      await page.getByLabel('Items per page', { exact: true }).waitFor()
+      assert.deepEqual(errors, [], `Rendering ${surface}`)
     }
     const size = page.getByLabel('Items per page', { exact: true })
     await open('agents')
