@@ -6,7 +6,8 @@ export const assertQueuedEmailReceiptAdmission = async (
 ): Promise<void> => {
   if (!message.sentByRunId) return
   const run = await prisma.run.findUnique({ where: { id: message.sentByRunId },
-    select: { cancelRequestedAt: true, status: true, triggerMessage: { select: { metadata: true, deletedAt: true } } } })
+    select: { cancelRequestedAt: true, status: true,
+      triggerMessage: { select: { metadata: true, deletedAt: true } } } })
   if (run?.cancelRequestedAt || run?.status === 'cancelled') throw new Error('Mail reply was cancelled')
   const metadata = run?.triggerMessage?.metadata
   if (!metadata || typeof metadata !== 'object' || Array.isArray(metadata) || !('emailInbound' in metadata)) return
@@ -17,7 +18,8 @@ export const assertQueuedEmailReceiptAdmission = async (
   const source = await prisma.emailMessage.findFirst({ where: { id: reference.messageId,
     mailboxId: message.mailboxId, conversationId: message.conversationId, folder: 'inbox', deletedAt: null,
     processing: { admissionState: 'admitted' } },
-    select: { processing: { select: { admissionDecision: true } }, mailbox: { select: { agent: { select: { systemPrompt: true } } } } } })
+    select: { processing: { select: { admissionDecision: true } },
+      mailbox: { select: { agent: { select: { systemPrompt: true } } } } } })
   const decision = source?.processing?.admissionDecision
   if (!source || !decision || typeof decision !== 'object' || Array.isArray(decision)
     || decision.instruction !== (source.mailbox.agent.systemPrompt ?? '')) {
