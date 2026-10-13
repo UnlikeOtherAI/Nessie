@@ -6,6 +6,7 @@ import {
   type AuthorizedActionContext, type CatalogContentSnapshot,
 } from '@nessie/schemas'
 import { hashJsonValue } from './json-fingerprint.js'
+import { catalogStructuralFindings } from './catalog-content-evaluation.js'
 
 export class CatalogContentReviewError extends Error {
   constructor(public readonly status: number, message: string) { super(message) }
@@ -13,7 +14,8 @@ export class CatalogContentReviewError extends Error {
 
 export const catalogContentDigest = (raw: CatalogContentSnapshot): string => {
   const snapshot = CatalogContentSnapshotSchema.parse(raw)
-  return hashJsonValue({ ...snapshot, documents: [...snapshot.documents].sort((a, b) => a.path.localeCompare(b.path, 'en')) })
+  return hashJsonValue({ ...snapshot, documents: [...snapshot.documents].sort((a, b) =>
+    a.path === b.path ? 0 : a.path < b.path ? -1 : 1) })
 }
 
 export const presentCatalogContentReview = (row: {
@@ -34,6 +36,9 @@ export const requestCatalogContentReview = async (
   })
   if (!operator || !operator.superAdmin) throw new CatalogContentReviewError(403, 'Platform superuser access required')
   const snapshot = CatalogContentSnapshotSchema.parse(input.snapshot)
+  if (catalogStructuralFindings(snapshot).some((finding) => finding.criterion === 'secret.material')) {
+    throw new CatalogContentReviewError(400, 'Remove credential contents before checking this material')
+  }
   const digest = catalogContentDigest(snapshot)
   const requestKey = `${input.subjectId}:${digest}:${actor.actionContext.requestId}`
   const review = await tx.catalogContentReview.upsert({ where: { requestKey }, update: {}, create: {
