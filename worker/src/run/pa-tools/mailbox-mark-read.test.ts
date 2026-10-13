@@ -31,7 +31,8 @@ const fixture = (options: { private?: boolean; currentOwner?: string; revision?:
     locked = true
     return [{ id: IDS.connection }]
   } }
-  const context = { agentId: IDS.agent, channel: { organizationId: IDS.organization, teamId: options.selectedTeam ?? IDS.team },
+  const context = { agentId: IDS.agent,
+    channel: { organizationId: IDS.organization, teamId: options.selectedTeam ?? IDS.team },
     actorContext: { actor: { actorId: IDS.agent, actorType: 'agent' }, actionContext: { effectiveUserId: IDS.owner },
       tenant: { teamId: options.selectedTeam ?? IDS.team } },
     prisma: { $transaction: async (work: (db: typeof tx) => Promise<unknown>) => {

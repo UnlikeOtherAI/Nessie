@@ -6,6 +6,7 @@ import type { RunExecuteJobPayload } from '@nessie/schemas'
 import { isUnattendedMailAutomation, judgeMailAutomationOutcome } from './mail-automation-outcome.js'
 import type { RunInference } from './run-inference.js'
 import type { ExecutionDependencies, RunContext } from './types.js'
+import { InferenceAbortedError } from '../inference-abort.js'
 
 const context = { agent: { agentKind: 'personal_assistant' }, channel: { organizationId: 'org' },
   run: { triggerId: 'trigger', triggerDeliveryId: 'delivery' } } as RunContext
@@ -41,6 +42,24 @@ test('Clients notifications are quiet-eligible for email, not SMS or mixed provi
   assert.equal(await isUnattendedMailAutomation(deps, clients, { ...context, commsConversationId: 'conversation' }), false)
 })
 
+test('a continued PA mail run resolves the exact original receipt without taking its unique dispatch slot', async () => {
+  const continuedContext = { ...context, agent: { ...context.agent, id: 'agent' },
+    run: { ...context.run, id: 'continued', threadId: 'thread',
+      triggerDeliveryId: null, continuationOfRunId: 'initial' } }
+  const deps = { prisma: {
+    run: { findFirst: async (query: { where: { id: string } }) => ({
+      id: query.where.id, triggerId: 'trigger', principalUserId: 'owner',
+      triggerDeliveryId: query.where.id === 'initial' ? 'delivery' : null,
+      continuationOfRunId: query.where.id === 'initial' ? null : 'initial',
+    }) },
+    agentTriggerDelivery: { findFirst: async (query: unknown) => {
+      assert.deepEqual(query, { where: { id: 'delivery', triggerId: 'trigger' }, select: { payload: true } })
+      return { payload: { eventType: 'comms.email.received' } }
+    } },
+  } } as unknown as ExecutionDependencies
+  assert.equal(await isUnattendedMailAutomation(deps, payload, continuedContext), true)
+})
+
 for (const fixture of [
   { prompt: 'Pracovní nabídky označ jako přečtené, nic dalšího.', text: 'Hotovo. Nic nepotřebuje pozornost.', outcome: 'silent' },
   { prompt: 'job ofers? mark em red n leave it pls', text: 'Sorted that recruiter email.', outcome: 'silent' },
@@ -69,4 +88,11 @@ test('malformed or failed judgement preserves visible notification', async () =>
   }
   const call = (async () => { throw new Error('provider unavailable') }) as RunInference['runUtility']
   assert.equal(await judgeMailAutomationOutcome(call, { prompt: '', responseText: 'Problem', invocations: [] }), 'notify')
+})
+
+test('a person stopping the mail judgement remains cancellation rather than a notification', async () => {
+  const call = (async () => { throw new InferenceAbortedError() }) as RunInference['runUtility']
+  await assert.rejects(() => judgeMailAutomationOutcome(call, {
+    prompt: 'Read and leave it.', responseText: 'Done.', invocations: [],
+  }), InferenceAbortedError)
 })
