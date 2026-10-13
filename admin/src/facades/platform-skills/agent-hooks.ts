@@ -28,6 +28,7 @@ export const useAgentSkillForm = (id: string) => {
     unavailableSelections: saved.unavailableSelections } : null)
   const mutation = useMutation({ mutationFn: (input: AgentSkillPolicyInput) =>
     api.put<AgentSkillPolicyRecord>(agentSkillsPath(id), input, undefined, AgentSkillPolicyRecordSchema),
+  onError: () => undefined, // The form renders the actionable save error in place.
   onSuccess: (data, submitted) => {
     queries.setQueryData(agentKeys.skills(id), data)
     setDraft(current => !current || JSON.stringify(current) === JSON.stringify(submitted)
