@@ -1,8 +1,17 @@
 import { randomUUID } from 'node:crypto'
 import type { Prisma } from '@prisma/client'
+import {
+  ExecutorInferenceSourceSchema, sameExecutorInferenceSource, type ExecutorInferenceSource,
+} from '@nessie/schemas'
 
 type Tx = Prisma.TransactionClient
-export type LocalInferenceAdmissionRef = { admissionId: string; fence: string; resourceId: string }
+export type LocalInferenceAdmissionRef = {
+  admissionId: string; fence: string; resourceId: string; inferenceSource?: ExecutorInferenceSource
+}
+const sourceProjection = (value: unknown) => {
+  const source = ExecutorInferenceSourceSchema.parse(value ?? { kind: 'local_weights' })
+  return source.kind === 'chatgpt' ? { inferenceSource: source } : {}
+}
 type AdmissionResult = { kind: 'admitted'; admission: LocalInferenceAdmissionRef }
   | { kind: 'waiting'; reason: 'resource_missing' | 'resource_paused' | 'termination_uncertain' | 'capacity' }
 
@@ -27,7 +36,8 @@ export const reserveLocalInferenceResource = async (
     }
     if (existing.state === 'uncertain') return { kind: 'waiting', reason: 'termination_uncertain' }
     if (existing.state === 'released') throw new Error('A released inference reservation cannot be reused.')
-    return { kind: 'admitted', admission: { admissionId: existing.id, fence: existing.fence, resourceId: existing.resourceId } }
+    return { kind: 'admitted', admission: { ...sourceProjection(resource.inferenceSource),
+      admissionId: existing.id, fence: existing.fence, resourceId: existing.resourceId } }
   }
   const occupied = await tx.inferenceResourceAdmission.count({
     where: { resourceId: input.resourceId, state: { not: 'released' } },
@@ -39,17 +49,21 @@ export const reserveLocalInferenceResource = async (
       runId: input.runId ?? null, state: 'reserved',
     },
   })
-  return { kind: 'admitted', admission: { admissionId: row.id, fence: row.fence, resourceId: row.resourceId } }
+  return { kind: 'admitted', admission: { ...sourceProjection(resource.inferenceSource),
+    admissionId: row.id, fence: row.fence, resourceId: row.resourceId } }
 }
 
 /** A task item retains its reservation between utility/main model calls. */
 export const claimLocalInferenceAttemptAdmission = async (
   tx: Tx,
-  input: { attemptId: string; runId: string; resourceId: string },
+  input: { attemptId: string; runId: string; resourceId: string; inferenceSource?: ExecutorInferenceSource },
 ): Promise<AdmissionResult> => {
   await lockResource(tx, input.resourceId)
   const resource = await tx.localInferenceResource.findUnique({ where: { id: input.resourceId } })
   if (!resource) return { kind: 'waiting', reason: 'resource_missing' }
+  if (!sameExecutorInferenceSource(input.inferenceSource, sourceProjection(resource.inferenceSource).inferenceSource)) {
+    throw new Error('Inference attempt source differs from its resource.')
+  }
   if (resource.pausedAt) return { kind: 'waiting', reason: 'resource_paused' }
   if (resource.healthReason) return { kind: 'waiting', reason: 'termination_uncertain' }
   const run = await tx.run.findUnique({ where: { id: input.runId }, select: { inferenceResourceAdmissionId: true } })
@@ -57,7 +71,8 @@ export const claimLocalInferenceAttemptAdmission = async (
     ? await tx.inferenceResourceAdmission.findUnique({ where: { id: run.inferenceResourceAdmissionId } })
     : null
   const result = pinned
-    ? { kind: 'admitted' as const, admission: { admissionId: pinned.id, fence: pinned.fence, resourceId: pinned.resourceId } }
+    ? { kind: 'admitted' as const, admission: { ...sourceProjection(resource.inferenceSource),
+      admissionId: pinned.id, fence: pinned.fence, resourceId: pinned.resourceId } }
     : await reserveLocalInferenceResource(tx, {
       reservationKey: `local-attempt:${input.attemptId}`, resourceId: input.resourceId, runId: input.runId,
     })
@@ -86,6 +101,29 @@ export const settleLocalInferenceAttemptAdmission = async (
   await lockResource(tx, input.resourceId)
   const admission = await tx.inferenceResourceAdmission.findUnique({ where: { id: input.admissionId } })
   if (!admission || admission.resourceId !== input.resourceId || admission.fence !== input.fence) return false
+  const resource = await tx.localInferenceResource.findUnique({ where: { id: input.resourceId } })
+  if (!resource) return false
+  const source = sourceProjection(resource.inferenceSource).inferenceSource
+  if (!sameExecutorInferenceSource(input.inferenceSource, source)) return false
+  if (source?.kind === 'chatgpt') {
+    const attempt = await tx.localInferenceAttempt.findUnique({ where: { id: input.attemptId } })
+    if (!attempt?.acceptedAt || attempt.resourceAdmissionId !== admission.id || attempt.runId !== admission.runId
+      || !sameExecutorInferenceSource(sourceProjection(attempt.inferenceSource).inferenceSource, source)) return false
+    await tx.localInferenceAttempt.updateMany({ where: { id: attempt.id, personalTransportReleasedAt: null },
+      data: { personalTransportReleasedAt: new Date() } })
+    if (input.confirmed) await tx.localInferenceAttempt.updateMany({
+      where: { id: attempt.id, personalProviderTerminatedAt: null }, data: { personalProviderTerminatedAt: new Date() },
+    })
+    // A receipt for an older call acknowledges its own proof only; it cannot clear the next call's slot.
+    if (admission.attemptId !== attempt.id) return true
+    const run = admission.runId ? await tx.run.findUnique({ where: { id: admission.runId },
+      select: { inferenceResourceAdmissionId: true } }) : null
+    await tx.inferenceResourceAdmission.update({ where: { id: admission.id }, data: {
+      attemptId: null, confirmedAt: input.confirmed ? new Date() : null,
+      state: run?.inferenceResourceAdmissionId === admission.id ? 'reserved' : 'released',
+    } })
+    return true
+  }
   if (admission.attemptId !== input.attemptId) {
     // Exact completed-attempt replay stays harmless even when a task's next
     // invocation has borrowed the reservation. Never settle that new call.

@@ -231,7 +231,15 @@ export type LocalInferenceAttemptRequest = z.infer<typeof LocalInferenceAttemptR
  */
 export { LOCAL_INFERENCE_MALFORMED_ARGUMENTS_KEY } from './provider-tool-arguments.js'
 
+export const PersonalInferenceNonacceptanceSchema = z.discriminatedUnion('kind', [
+  z.object({ kind: z.literal('not_sent') }).strict(),
+  z.object({ kind: z.literal('rejected'), httpStatus: z.union([
+    z.literal(400), z.literal(401), z.literal(403), z.literal(429),
+  ]), structuredError: z.literal(true) }).strict(),
+])
+
 export const LocalInferenceResultSchema = z.object({
+  personalNonacceptance: PersonalInferenceNonacceptanceSchema.optional(),
   responsesContinuation: ResponsesContinuationSchema.optional(),
   inferenceSource: ExecutorInferenceSourceSchema.optional(),
   capability: ModelCapabilitySnapshotSchema,
@@ -252,6 +260,13 @@ export const LocalInferenceResultSchema = z.object({
   // stream, so transport time and model time are told apart. Optional so an
   // older host's receipt still parses.
   generationMs: z.number().int().nonnegative().max(86_400_000).optional(),
+}).superRefine((result, context) => {
+  if (result.personalNonacceptance && (result.inferenceSource?.kind !== 'chatgpt'
+    || result.finishReason !== 'error' || result.content !== null || result.toolCalls.length !== 0
+    || result.usage.inputTokens !== null || result.usage.outputTokens !== null)) {
+    context.addIssue({ code: z.ZodIssueCode.custom,
+      message: 'Nonacceptance cannot contain generated output or usage.' })
+  }
 })
 export type LocalInferenceResult = z.infer<typeof LocalInferenceResultSchema>
 
