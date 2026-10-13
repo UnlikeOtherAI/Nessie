@@ -265,8 +265,8 @@ the named monitor's unresolved authorization failure.
   repeats live viewer
   authorization before it opens. Search/read and Gmail-draft tools return the
   same canonical review references. `mailbox_compose` uses the universal
-  AgentCard form: **Send** is
-  a user response, never send authority, while **Edit** claims and preserves
+  AgentCard form: **Send** authorizes the exact edited email through the live human Mail route,
+  while **Edit** claims and preserves
   the current non-secret draft fields without requiring an incomplete draft to
   pass send validation. It opens the canonical `/mail` composer through the
   shared router. Its opaque
@@ -274,8 +274,8 @@ the named monitor's unresolved authorization failure.
   account is authorized again before it renders. A Gmail draft doorway also
   renders its owner-authorized live preview in chat with direct **Send** and
   **Edit** actions; Send uses the same human Gmail draft route, while Edit
-  opens that same composer. The later agent send still crosses the existing
-  approval gate.
+  opens that same composer. Canonical form Send does not wake a model or ask for a second approval;
+  an ordinary agent send outside this form still crosses its existing approval gate.
 - **Complete Gmail reads and external side effects are replay-safe.**
   Agent message/thread/draft reads impose no cumulative HTTP/body-byte or MIME
   count/depth allowance. Iterative MIME traversal reads complete valid messages;
@@ -535,7 +535,7 @@ completion carries it on the single final message. Its typed deferred output con
 `delivery: "deferred"` and `reviewUrl`, without a fabricated message reference. Gmail drafts similarly defer the doorway;
 a prepared draft or an actual decision card requires attention. `mailbox_compose` posts the shared
 compose/reply card directly for mailbox or Gmail, with Send, Edit and Cancel. It uses no waiting
-run: Send wakes the existing approval path; Edit opens the canonical Mail surface and Cancel
+run: Send directly uses the human Mail route; Edit opens the canonical Mail surface and Cancel
 closes the card without waking a model. An unattended compose card is the delivered answer,
 so completion adds no duplicate prose bubble; a later failed-tool notice still appears. Explicit interactive presentation
 continues to post immediately. No already-published record is deleted to manufacture silence.
@@ -544,7 +544,11 @@ card and tool audit, checking the same agent, conversation and organisation befo
 IMAP compose and send preserve `{folder, uidValidity, inReplyToUid}` from the actual read.
 Explicit non-INBOX UID replies require UIDVALIDITY; PEEK checks that epoch before fetching,
 and a changed epoch or missing referenced message refuses before SMTP. A folder-local UID is
-never interpreted as an INBOX UID. The canonical Mail doorway carries the structural folder.
+never interpreted as an INBOX UID. The canonical Mail doorway carries the structural folder. Only the server's canonical compose tool
+persists an immutable `AgentCard.mailCompose` binding containing the entitled source/account and exact
+reply references. Generic `card_post` cannot supply it. The human Send route rechecks current viewer
+and selected-team entitlement, derives From from the account, validates editable fields, and uses
+card-scoped durable idempotency. No subject, recipients, body or credential enters this binding.
 
 `mailbox_read` remains `BODY.PEEK`; agent inspection never changes a person's unread state.
 `mailbox_mark_read` is an independently granted connected-mail tool for an explicit standing

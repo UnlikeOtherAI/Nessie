@@ -15,7 +15,7 @@ export const MailComposeSchema = z.object({
   source: z.enum(['gmail', 'mailbox']).default('mailbox'),
   subject: HeaderSchema.refine(value => value.length <= 500).optional(),
   text: z.string().max(100_000).optional(),
-  threadId: z.string().min(1).max(1000).optional(),
+  threadId: z.string().min(1).max(500).optional(),
   to: z.array(z.string().trim().min(3).max(320)).max(50).optional(),
   uidValidity: z.number().int().min(1).max(0xffffffff).optional(),
 }).strict().superRefine((input, context) => {

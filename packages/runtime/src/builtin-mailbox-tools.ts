@@ -28,8 +28,8 @@ export const MAILBOX_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
   {
     description:
       'Post the universal compose chat card for a connected mailbox or Gmail '
-      + 'mailbox. It does not send mail; a later Send action still goes through '
-      + 'the normal mailbox approval gate.',
+      + 'mailbox. Human Send authorizes the edited email and sends directly through Mail; '
+      + 'the model must not send it again or ask for a second approval.',
     category: 'email-calendar',
     id: MAILBOX_COMPOSE_TOOL_ID,
     label: 'Compose From Mailbox',
