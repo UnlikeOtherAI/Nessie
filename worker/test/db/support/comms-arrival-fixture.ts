@@ -12,15 +12,12 @@ export const seedCommsArrival = async (t: TestContext) => {
   const savedKeys = process.env.NESSIE_ENCRYPTION_KEY_RING
   const savedVersion = process.env.NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION
   const savedSecret = process.env.NESSIE_AUTH_SECRET
-  const savedLegacy = process.env.NESSIE_ENCRYPTION_LEGACY_KEY
-  process.env.NESSIE_ENCRYPTION_KEY_RING = JSON.stringify({ fixture: SECRET })
-  process.env.NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION = 'fixture'
+  process.env.NESSIE_ENCRYPTION_KEY_RING = JSON.stringify({ 'legacy-inline': SECRET })
+  process.env.NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION = 'legacy-inline'
   process.env.NESSIE_AUTH_SECRET = SECRET
-  process.env.NESSIE_ENCRYPTION_LEGACY_KEY = SECRET
   t.after(() => {
     for (const [key, value] of Object.entries({ NESSIE_ENCRYPTION_KEY_RING: savedKeys,
-      NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION: savedVersion, NESSIE_AUTH_SECRET: savedSecret,
-      NESSIE_ENCRYPTION_LEGACY_KEY: savedLegacy })) {
+      NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION: savedVersion, NESSIE_AUTH_SECRET: savedSecret })) {
       if (value === undefined) delete process.env[key]
       else process.env[key] = value
     }
