@@ -95,3 +95,18 @@ the pure `@nessie/runtime/responses-input` mapping entry point. The packaged CLI
 must not eagerly load the server runtime's image/database dependency graph.
 Runtime preparation tests execute the produced CommonJS CLI's version command,
 in addition to checking manifest bytes.
+
+On 2026-10-14, Fedora44 passed31/31 native tests after the bounded socket fix.
+The installed fixture RPM SHA-256 is
+`9c4010eb03a20596dbf80f253b008a924859d336d1384ea6089b96a0005902e3`;
+its actual version command succeeds. The root-owned machine admission lock
+retained inode45465 across candidate reinstalls. This is unsigned test evidence,
+not release-signing or real OpenAI approval evidence. The corrected startup
+refused a populated fixture DB and exited cleanly without resetting its rows.
+The first pairing run completed pairing-start/status and claim, then exposed the
+controller's incorrect one-shot `connect` assumption. It was unpaired and closed
+with zero personal provider requests; the corrected controller uses `serve`.
+
+DNF reported invalidating a pre-existing `dnf5daemon-server` offline transaction
+during candidate installation. It requires rescheduling separately; the fixture
+does not initiate a system upgrade.

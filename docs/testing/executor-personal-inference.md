@@ -358,5 +358,6 @@ start tick, exceeding Linux's 107-byte pathname limit. Native socket fixtures no
 bind/connect through a retained verified
 directory descriptor and check the actual socket inode in a directory whose full
 path exceeds that limit, with byte exchange and mutable/symlink/traversal refusal.
-These source fixtures require Linux execution; a rebuilt installed candidate
-must still prove native launch and the provider journey independently.
+On Fedora44, the updated helper passes31/31 native tests and builds in release
+mode. The rebuilt unsigned fixture RPM now starts its installed version command;
+the provider journey remains an independent acceptance gate.
