@@ -17,11 +17,18 @@ type LocalModelNoticeProps = {
 export const LocalModelNotice = ({ agentId, option }: LocalModelNoticeProps) => {
   const { t } = useTranslation('settingsConnections')
   const hosts = useLocalInferenceHosts()
+  const personalPlan = option.source === 'personal_plan'
+  const disclosure = personalPlan
+    ? <Notice tone="neutral">{t('localInference.personalPlanDisclosure')}</Notice> : null
   if (!agentId) {
     return <Notice tone="neutral">{t('localInference.binding.createWithHostedModel')}</Notice>
   }
   const reported = Boolean(option.localInferenceHostId && option.localManifestDigest)
     && Boolean(hosts.data?.hosts.some((host) => host.id === option.localInferenceHostId))
-  if (hosts.isLoading || reported) return null
-  return <Notice tone="warning">{t('localInference.binding.modelUnavailable')}</Notice>
+  if (hosts.isLoading || reported) return disclosure
+  return <div className="grid gap-3">
+    {disclosure}
+    <Notice tone="warning">{personalPlan
+      ? t('localInference.personalPlanUnavailable') : t('localInference.binding.modelUnavailable')}</Notice>
+  </div>
 }

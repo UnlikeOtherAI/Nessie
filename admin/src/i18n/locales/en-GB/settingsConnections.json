@@ -414,6 +414,8 @@
     "privateAgents": "{{count}} more are private to their owners, so they aren’t listed here."
   },
   "localInference": {
+    "personalPlanDisclosure": "OpenAI processes these requests using your ChatGPT plan. Nessie adds no inference fee. Only your private agents can use it.",
+    "personalPlanUnavailable": "Your ChatGPT computer or account is unavailable. Open that computer to reconnect.",
     "policy": {
       "allow": "Allow local Ollama",
       "descriptionOrganisation": "Permit people in this organisation to use a model installed on their own computer. This permits setup only; it does not discover, inspect or activate anyone’s computer.",

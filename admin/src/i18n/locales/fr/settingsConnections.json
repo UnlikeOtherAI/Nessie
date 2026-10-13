@@ -414,6 +414,8 @@
     "privateAgents": "{{count}} autres agents sont privés à leurs propriétaires et ne sont donc pas affichés ici."
   },
   "localInference": {
+    "personalPlanDisclosure": "OpenAI traite ces demandes avec votre abonnement ChatGPT. Nessie ne facture aucun supplément pour l’inférence. Seuls vos agents privés peuvent l’utiliser.",
+    "personalPlanUnavailable": "Votre ordinateur ou compte ChatGPT est indisponible. Ouvrez Nessie sur cet ordinateur pour reconnecter le compte.",
     "policy": {
       "allow": "Autoriser Ollama en local",
       "descriptionOrganisation": "Autoriser les membres de cette organisation à utiliser un modèle installé sur leur propre ordinateur. Cela autorise uniquement la configuration : aucun ordinateur n’est détecté, inspecté ou activé à distance.",

@@ -75,6 +75,14 @@ const openAiOption: AgentModelOption = {
   providerDisplayName: 'OpenAI API',
 }
 
+const personalOption: AgentModelOption = {
+  displayName: 'GPT-6.1 Sol', providerDisplayName: 'ChatGPT', source: 'personal_plan',
+  model: 'chatgpt:opaque-profile:gpt-6.1-sol', provider: 'executor/chatgpt',
+  localInferenceHostId: HOST_EXECUTOR, localManifestDigest: 'd'.repeat(64),
+  inferenceSource: { kind: 'chatgpt', processing: 'openai_cloud', billingSource: 'personal_plan',
+    profileId: '11111111-1111-4111-8111-111111111111', accountGeneration: 1, consentRevision: 1 },
+}
+
 let teamEnabled = false
 const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
 type AvailabilityMode = 'online' | 'offline' | 'unknown' | 'expired' | 'short-lived' | 'unavailable'
@@ -116,7 +124,8 @@ const client = {
     calls.push({ body, method: 'POST', path })
     if (path.endsWith('/local-inference/prepare')) {
       const model = body && typeof body === 'object' && 'modelName' in body ? body.modelName : null
-      return { bindingId: model === openAiOption.model ? 'binding-openai' : 'binding-exact' }
+      return { bindingId: model === personalOption.model ? 'binding-chatgpt'
+        : model === openAiOption.model ? 'binding-openai' : 'binding-exact' }
     }
     const host = hosts.find((candidate) => path.includes(candidate.id))
     if (host && /\/(pause|resume|revoke)$/.test(path)) return undefined
@@ -159,7 +168,7 @@ const Designer = () => {
         loading={false}
         model={selected.model}
         onSelect={(option) => { setSavedBinding(null); setSelected(option) }}
-        options={[localOption, openAiOption]}
+        options={[localOption, openAiOption, personalOption]}
         provider={selected.provider}
         selected={selected}
         streaming={false}
@@ -178,6 +187,7 @@ const Presence = () => (
     <div className="grid gap-2" data-testid="agent-list">
       <p>Online local agent <AgentAvailability agentId={AGENT_ONLINE} canRepair localBindingId="binding-online" provider="local/ollama" /></p>
       <p>Offline local agent <AgentAvailability agentId={AGENT_OFFLINE} canRepair localBindingId="binding-offline" provider="local/ollama" /></p>
+      <p>Private ChatGPT agent <AgentAvailability agentId={AGENT_ONLINE} canRepair provider="executor/chatgpt" /></p>
     </div>
     <div className="border-t border-[color:var(--sep)] pt-3" data-testid="agent-detail">
       <h3 className="font-medium">Unknown local agent</h3>

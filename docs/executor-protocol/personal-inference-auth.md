@@ -5,6 +5,16 @@ protocol. Its eventual human doorway is the selected connection's AI accounts
 section in the existing local Computer console. Server challenges and public key
 delegation do not enable local OAuth or quota use by themselves.
 
+The shared agent model picker groups `personal_plan` choices under Your AI
+plans and binds their exact computer/model manifest on Save, including private
+built-in funding choices. It discloses OpenAI cloud processing and zero Nessie
+inference fee; the chat and list availability labels name ChatGPT separately
+from local weights. The admin `test:personal-inference` Turbo gate covers binding
+selection and funding separation. The existing headless
+`test:e2e:local-ollama-agents` journey also exercises this picker and disclosure
+at 1280 and 390 pixels. These consumers do not activate authentication or
+advertise an unavailable native connection flow.
+
 ## Implemented contract checkpoint
 
 `personal-challenge` and `personal-delegation` are signed daemon operations.

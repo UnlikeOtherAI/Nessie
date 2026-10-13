@@ -12,7 +12,7 @@ const browser = await launchBrowser()
 
 try {
   await mkdir(screenshots, { recursive: true })
-  const context = await browser.newContext({ viewport: { height: 1000, width: 1024 } })
+  const context = await browser.newContext({ viewport: { height: 1000, width: 1280 } })
   const page = await context.newPage()
   const errors = []
   page.on('pageerror', (error) => errors.push(String(error)))
@@ -79,10 +79,30 @@ try {
   })
   await page.screenshot({ fullPage: true, path: resolve(screenshots, 'openai-binding-save-direct.png') })
 
+  // A ChatGPT selection stays in Your AI plans, names OpenAI cloud processing,
+  // and saves only its exact computer binding. No opaque profile appears in UI.
+  await designer.getByRole('combobox').fill('GPT-6.1')
+  await page.getByText('Your AI plans', { exact: true }).waitFor()
+  await page.getByRole('option', { name: /GPT-6.1 Sol/ }).click()
+  await designer.getByText('OpenAI processes these requests using your ChatGPT plan.', { exact: false }).waitFor()
+  assert.equal(await designer.getByText(/opaque-profile|Ollama|local models never/i).count(), 0)
+  assert.equal(await designer.getByRole('combobox').inputValue(), 'GPT-6.1 Sol')
+  await save.click()
+  await designer.getByText('Saved on binding-chatgpt', { exact: true }).waitFor()
+  const personalCalls = await page.evaluate(() => window.localOllamaFixtureCalls)
+  assert.deepEqual(personalCalls.filter((call) => call.path.endsWith('/local-inference/prepare')).at(-1)?.body, {
+    hostId: '00000000-0000-4000-8000-0000000000e1', manifestDigest: 'd'.repeat(64),
+    modelName: 'chatgpt:opaque-profile:gpt-6.1-sol',
+  })
+  assert.deepEqual(personalCalls.filter((call) => call.method === 'PATCH').at(-1)?.body,
+    { localInferenceBindingId: 'binding-chatgpt' })
+  await page.screenshot({ fullPage: true, path: resolve(screenshots, 'chatgpt-computer-binding-desktop.png') })
+
   // Availability is server-derived, distinct from human presence, and uses
   // the same component in the list and the agent detail.
   await page.getByTestId('agent-list').getByText('Local model online').waitFor()
   await page.getByTestId('agent-list').getByText('Local model offline').waitFor()
+  await page.getByTestId('agent-list').getByText('ChatGPT ready').waitFor()
   await page.getByTestId('agent-detail').getByText('Local model availability unknown').waitFor()
   await page.screenshot({ fullPage: true, path: resolve(screenshots, 'agent-presence-states.png') })
 
@@ -136,6 +156,12 @@ try {
   await assertMarkers('online')
   await page.getByRole('link', { name: 'Open paired executors', exact: true }).focus()
   assert.equal(await page.evaluate(() => document.activeElement?.textContent), 'Open paired executors')
+  await designer.getByRole('combobox').focus()
+  await designer.getByRole('combobox').press('ArrowDown')
+  await page.getByRole('option', { name: /GPT-6.1 Sol/ }).waitFor()
+  await page.screenshot({ fullPage: true, path: resolve(screenshots, 'chatgpt-computer-picker-phone.png') })
+  await designer.getByRole('combobox').press('Escape')
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false)
   await page.screenshot({ fullPage: true, path: resolve(screenshots, 'phone-doorways-and-policy.png') })
   assert.deepEqual(errors, [], errors.join(' | '))
   await context.close()
