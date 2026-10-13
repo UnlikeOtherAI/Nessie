@@ -45,14 +45,16 @@ export const measureDueCompanyStorage = async (
   const limit = Math.max(1, Math.min(options.limit ?? 1, 10))
   const claimed = await prisma.$queryRaw<Array<{ organization_id: string }>>(Prisma.sql`
     WITH due AS (
-      SELECT organization_id FROM organization_storage_usage
+      SELECT u.organization_id FROM organization_storage_usage u
+      JOIN organizations o ON o.id = u.organization_id
       WHERE (database_measure_version IS DISTINCT FROM ${COMPANY_CONTENT_MEASURE_VERSION}
         OR database_measured_at IS NULL OR database_measured_at <= NOW() - INTERVAL '1 day')
         AND (measurement_lease_until IS NULL OR measurement_lease_until <= NOW())
         AND (measurement_retry_at IS NULL OR measurement_retry_at <= NOW())
-        ${ids ? Prisma.sql`AND organization_id IN (${Prisma.join(ids)})` : Prisma.empty}
-      ORDER BY database_measured_at NULLS FIRST, organization_id
-      FOR UPDATE SKIP LOCKED LIMIT ${limit}
+        ${ids ? Prisma.sql`AND u.organization_id IN (${Prisma.join(ids)})` : Prisma.empty}
+      ORDER BY COALESCE(measurement_retry_at, database_measured_at + INTERVAL '1 day', o.created_at),
+        u.organization_id
+      FOR UPDATE OF u SKIP LOCKED LIMIT ${limit}
     ) UPDATE organization_storage_usage u SET measurement_token = ${token}::uuid,
       measurement_lease_until = NOW() + INTERVAL '10 minutes'
     FROM due WHERE u.organization_id = due.organization_id RETURNING u.organization_id`)
