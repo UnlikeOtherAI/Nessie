@@ -40,6 +40,18 @@ Microsoft accounts share Connected accounts’ Mail and calendar tab but are
 different connectors: only Gmail currently exposes the live-mail capability. SMTP/IMAP threads come
 from Message-ID reference structure, never a guessed subject match.
 
+In **Clients → Mailboxes**, the initial order is alphabetical by email domain,
+then by the part before `@`, independent of display labels and API response
+order. Drag a mailbox's grip up or down to choose its position. Keyboard users
+can focus the grip, press Space, move with the arrow keys, and press Space again;
+Escape cancels the move. **All** stays first. The browser saves only the ordered
+mailbox IDs in local storage, scoped to the server, signed-in person,
+organisation and selected team; no database record is changed. Newly connected
+mailboxes follow the saved ones in alphabetical order, and inaccessible or
+disconnected mailboxes cannot be restored by a saved preference. Clearing local
+storage restores the default order. Inbox account and team rows also have a
+stable alphabetical default; CRM lifecycle stages retain their provider's order.
+
 Agents can bring that same surface into chat without copying provider mail into
 message metadata. `mail_present` writes a restricted, content-free doorway for
 an account, thread, or compose flow, and the client checks the current viewer's

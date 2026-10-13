@@ -68,6 +68,8 @@ export const listChannelsForUser = async (
     // Soft-deleted channels never list, not even with `includeArchived`.
     deletedAt: null,
     dashboardId: null,
+    // Clients activity is reached through its endpoint, never the room directory.
+    AND: [{ OR: [{ systemChannelType: null }, { systemChannelType: { not: 'client_channel' } }] }],
     ...channelInTeamWhere(scope.selectedTeamId),
     OR: [
       { visibility: 'public' },
@@ -343,12 +345,14 @@ export const joinPublicChannel = async (
 ): Promise<ChannelRecord | null> => {
   const channel = await prisma.channel.findUnique({
     where: { id: input.channelId, project: channelInTeamWhere(input.teamId).project },
-    select: { dashboardId: true, organizationId: true, visibility: true, archivedAt: true, deletedAt: true },
+    select: { dashboardId: true, systemChannelType: true, organizationId: true,
+      visibility: true, archivedAt: true, deletedAt: true },
   })
   if (!channel || channel.organizationId !== input.organizationId || channel.deletedAt) {
     return null
   }
-  if (channel.dashboardId || channel.visibility !== 'public' || channel.archivedAt) {
+  if (channel.dashboardId || channel.systemChannelType === 'client_channel'
+    || channel.visibility !== 'public' || channel.archivedAt) {
     return null
   }
 
