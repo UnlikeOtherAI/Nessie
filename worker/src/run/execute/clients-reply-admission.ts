@@ -1,5 +1,5 @@
 import type { PrismaClient } from '@prisma/client'
-import { resolveMailAutomationAction, type RunExecuteJobPayload } from '@nessie/schemas'
+import { mailAutomationTeamSettings, resolveMailAutomationAction, type RunExecuteJobPayload } from '@nessie/schemas'
 import { QueueRetryAfterError } from '@nessie/runtime'
 import { commsAgentRoleAuthorized, commsMailboxAgentAuthority, findChannelResponder } from '@nessie/team-admin'
 
@@ -58,7 +58,8 @@ export const revalidateClientsReplyRunAdmission = async (
     if (endpoint.provider === 'email') {
       const action = resolveMailAutomationAction(endpoint.mailboxConnection?.mailAutomationSettings,
         endpoint.teamId, [stream.providerFolderId ?? 'INBOX'], { automationExcluded: stream.mailAutomationExcluded })
-      if (action === 'none' || (action !== 'inherit' && action !== context.agent.id)) continue
+      if (action === 'none' || mailAutomationTeamSettings(endpoint.mailboxConnection?.mailAutomationSettings,
+        endpoint.teamId)?.routingTriggerIds[action] || (action !== 'inherit' && action !== context.agent.id)) continue
       const authority = await commsMailboxAgentAuthority(prisma, { endpointId: endpoint.id, agentId: context.agent.id })
       if (authority === 'unavailable') throw new QueueRetryAfterError('Mail delegation authority unavailable', 60_000)
       if (authority === 'allowed') return 'admitted'

@@ -9,7 +9,7 @@ import { COMMS_ENDPOINT_SYNC_TOPIC, parseOrganizationId, parseTeamId, parseUserI
 import { mailboxDialOptions, MailboxFolderBaselinesSchema, MailboxFolderStatusSchema,
   type MailboxConnectionRow } from '@nessie/team-admin'
 
-import type { PrivateMailboxArrival } from './private-mailbox-arrivals.js'
+import type { MailboxArrival } from './mailbox-arrivals.js'
 
 type Folder = { id: string; name: string; excluded: boolean }
 
@@ -17,7 +17,7 @@ export type MailFolderArrivalDependencies = {
   prisma: PrismaClient
   realtimeTransport: Pick<PgRealtimeTransport, 'publishWs'>
   authorize: (connection: MailboxConnectionRow) => Promise<'allowed' | 'denied' | 'unavailable'>
-  onArrival?: (tx: Prisma.TransactionClient, input: PrivateMailboxArrival) => Promise<void>
+  onArrival?: (tx: Prisma.TransactionClient, input: MailboxArrival) => Promise<void>
   listFolders?: typeof listMailboxFolders
   readStatus?: typeof readMailboxStatus
 }
@@ -65,9 +65,8 @@ export const recordMailboxFolderStatus = async (
       teamId: current.teamId, receiptId, uidFrom: prior.uidNext, uidUntil: status.uidNext,
       uidValidity: status.uidValidity, folder: input.folder.id, automationExcluded: input.folder.excluded }
     if (!arrival.userId) return false
-    if (current.ownerUserId) {
-      await deps.onArrival?.(tx, { ...arrival, userId: arrival.userId })
-    } else if (current.teamId && resolveMailAutomationAction(current.mailAutomationSettings,
+    await deps.onArrival?.(tx, { ...arrival, userId: arrival.userId })
+    if (!current.ownerUserId && current.teamId && resolveMailAutomationAction(current.mailAutomationSettings,
       current.teamId, [input.folder.id], { automationExcluded: input.folder.excluded }) !== 'none') {
       const endpoint = await tx.commsEndpoint.findFirst({ where: {
         mailboxConnectionId: current.id, organizationId: current.organizationId, teamId: current.teamId,

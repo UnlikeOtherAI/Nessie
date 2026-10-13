@@ -21,7 +21,7 @@ export const mailboxFoldersFromList = (
     const raw = response.literals[0]?.toString('utf8') ?? (match[2] ?? '')
     const id = raw.startsWith('"') ? raw.slice(1, -1).replace(/\\(["\\])/gu, '$1') : raw.trim()
     if (!id || id.length > 500) return []
-    return [{ id, name: decodeFolderName(id), excluded: /(?:^|\s)\\(?:Junk|Trash)(?:\s|$)/iu.test(match[1] ?? '') }]
+    return [{ id, name: decodeFolderName(id), excluded: /(?:^|\s)\\(?:Junk|Trash|Sent)(?:\s|$)/iu.test(match[1] ?? '') }]
   })
 
 /** Provider LIST is authoritative. No synthetic Inbox/Spam rows or name guessing. */

@@ -16,10 +16,20 @@ test('private routes refuse an agent owned by another person before touching cre
     ownerUserId: 'another', systemSlug: null, toolPolicy: {} }) } } as unknown as PrismaClient
   assert.equal(await mailAutomationAgentAuthorized(prisma, { ...input, source: 'mailbox' }), false)
 })
-test('shared mailbox routing can select only the existing responder, not another agent with generic mail tools', async () => {
+test('shared routing uses mailbox grants and read tools, even when another agent is the Clients responder', async () => {
+  let granted = true
+  let tools = true
   const prisma = { agent: { findFirst: async () => ({ agentKind: 'shared', visibility: 'team',
-    ownerUserId: null, systemSlug: null, toolPolicy: {} }) }, commsEndpoint: { findFirst: async () => ({ id: 'endpoint' }) },
-  commsEndpointAgentAccess: { findFirst: async () => ({ agentId: 'existing', mode: 'draft', grantedByUserId: 'manager' }) },
+    ownerUserId: null, systemSlug: null, systemManaged: false, toolPolicy: tools ? { mailbox_read: true } : {} }) },
+    mailboxConnection: { findMany: async (query: { where: { agentAccess: { some: { agentId: string } } } }) => {
+      assert.equal(query.where.agentAccess.some.agentId, input.agentId)
+      return granted ? [{ id: input.accountId, ownerUserId: null, teamId: input.teamId }] : []
+    } },
+    commsEndpoint: { findFirst: async () => { throw new Error('Clients responder grants cannot authorize mailbox routing') } },
   } as unknown as PrismaClient
+  assert.equal(await mailAutomationAgentAuthorized(prisma, { ...input, source: 'mailbox' }), true)
+  granted = false
+  assert.equal(await mailAutomationAgentAuthorized(prisma, { ...input, source: 'mailbox' }), false)
+  granted = true; tools = false
   assert.equal(await mailAutomationAgentAuthorized(prisma, { ...input, source: 'mailbox' }), false)
 })

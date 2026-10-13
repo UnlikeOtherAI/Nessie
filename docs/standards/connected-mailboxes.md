@@ -588,11 +588,16 @@ in-mail settings action open the same canonical account detail.
 ### Folder action policy
 
 A connection stores content-free mail action settings per selected team. An
-unset policy inherits existing exact-account triggers. A folder's Inherit choice
-reads that team's whole-mailbox default. Provider Junk/Spam and Trash placement
-has a No action default. An explicit authorized folder-agent choice admits it;
+unset whole-mailbox policy is No action. The root never offers Inherit, because
+it has no parent. Older stored whole-mailbox Inherit values read as No action;
+new UI and tool writes reject root inheritance. A folder's Inherit choice
+reads that team's whole-mailbox default. Provider Sent, Junk/Spam and Trash placement
+has a No action default. Sent is identified by IMAP `\Sent`, Gmail `SENT`, or
+Graph’s well-known `sentitems` identity, independent of the translated folder
+name. These are defaults: a person may explicitly choose an agent or Inherit
+for legitimate workflows. An explicit authorized folder-agent choice admits it;
 an explicitly saved Inherit on the excluded folder can use a named, currently
-authorized whole-mailbox default. Legacy whole-mailbox Inherit remains excluded.
+authorized whole-mailbox default. Legacy whole-mailbox Inherit reads as No action.
 Google Spam/Trash and Microsoft Junk/Deleted IDs come from provider metadata.
 Each actual excluded label needs its own explicit choice: an Inbox override cannot
 admit Spam, and ambiguous excluded multi-label placement fails closed. For Gmail messages with several labels, an explicit No action wins. One
@@ -665,11 +670,16 @@ existing reconnect remedy, while revoked or transferred access cannot execute th
 Folder actions share the canonical account detail page. Both Mailbox settings
 and Email addresses open it. Private IMAP routes use the same owner-private
 agent home as ordinary agent conversation delivery; Gmail offers only the
-Personal Assistant's existing identity delegation. Shared Clients mail uses
-its existing endpoint responder and monitor authority, without a second wake.
+Personal Assistant's existing identity delegation. Shared IMAP incoming actions use the same explicit mailbox-access and reading-tool
+grants as Check access, independently of Clients enrollment. A selected agent
+wakes in the configuring manager’s private conversation, with the manager’s live
+team authority, current ownership revision and mailbox grant checked before fan-out
+and again before inference. It never gains automatic sending. Clients continues
+to import its enrolled mailbox under its monitor authority; a dedicated incoming
+mail action does not also start a Clients responder run.
 Selecting an agent creates a server-owned exact-account event trigger for
-private delivery. Inherit excludes these routing triggers and keeps legacy
-exact-account watches; an explicit agent excludes legacy watches. Current
+private delivery. Folder Inherit resolves the whole-mailbox choice; No action
+starts no run. A selected agent excludes other exact-account watches. Current
 settings, owner revision and grants are checked again before queued inference.
 
 iCloud Mail is offered in the mailbox picker. Its existing address-first flow
@@ -773,3 +783,28 @@ The focused headless `test:e2e:mail-reader` journey verifies CSS isolation, comp
 first-open read recovery, visible links, file previews and download bytes at desktop and phone widths. Release
 acceptance also opens existing emails in the UnlikeOtherAI team's live app and
 verifies real provider attachment downloads there.
+
+
+### Conversational incoming actions
+
+`email_account_actions_read` and `email_account_actions_set` are callable builtins
+for the Personal Assistant and Agent Designer, under their live requesting
+member’s authority. Both call the same `@nessie/team-admin` settings service as
+`GET`/`PUT /api/accounts/:accountId/mail-automation`. Read accepts the `accountId`
+and `accountKind` (`provider` or `mailbox`) from `email_account_list` and returns
+current policy, provider folder IDs, eligible agents, edit authority and the
+canonical account-detail URL. Set adds `settings: { defaultAction, folderActions }`
+and replaces the selected team’s complete policy. The default is `none` or an
+eligible agent UUID. Folder values may also be `inherit`; unknown folders,
+revoked tools or resource grants, root inheritance and foreign-team accounts
+are refused. The tool never writes mailbox grants, tool policy or Clients roles.
+Mail content and credentials are absent from both tool arguments and results.
+
+
+The focused regression is `DATABASE_URL=… pnpm exec turbo run test:mail-product`
+for schemas, runtime, agent-mail, team-admin, worker and API (an exclusive migrated
+database for the worker leg). The local headless `@nessie/admin`
+`test:e2e:mail-sync-settings` journey verifies whole-mailbox No action without
+Inherit, provider Sent defaults with explicit edits, agent avatars at desktop
+and phone widths, save/reload, failed saves and read-only controls. Browser
+coverage stays out of CI.

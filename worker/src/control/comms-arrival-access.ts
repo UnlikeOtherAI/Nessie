@@ -30,15 +30,16 @@ export const loadEmailArrivalOwner = async (
     if (!team.success || !revision.success) return null
     const mailbox = await prisma.mailboxConnection.findFirst({ where: {
       id: parsedId.data, organizationId: input.organizationId,
-      ownerUserId: input.ownerUserId, teamId: null, status: 'active',
+      OR: [{ ownerUserId: input.ownerUserId, teamId: null }, { ownerUserId: null, teamId: team.data }], status: 'active',
       ownershipRevision: revision.data,
     }, select: { ownerUserId: true } })
-    if (!mailbox?.ownerUserId) return null
+    if (!mailbox) return null
     const decision = await authorizeMailEvents(prisma, {
       organizationId: input.organizationId, userId: input.ownerUserId, teamId: team.data,
+      requireManager: mailbox.ownerUserId === null,
     })
     if (decision === 'unavailable') throw new Error('Mail arrival authority unavailable')
-    return decision === 'allowed' ? { ownerUserId: mailbox.ownerUserId, teamId: team.data } : null
+    return decision === 'allowed' ? { ownerUserId: input.ownerUserId, teamId: team.data } : null
   }
   if (input.source !== undefined && input.source !== 'provider') return null
   const connection = await prisma.commsConnection.findFirst({
