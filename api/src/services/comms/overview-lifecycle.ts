@@ -85,7 +85,8 @@ export const createCommsLifecycleReader = (deps: {
           && (item.fieldKey === 'lifecycle_stage' || item.fieldKey === 'lifecyclestage')) ?? []
         summary.stages = summary.stages.map((stage) => {
           const style = styles.find((item) => item.optionKey === stage.key)
-          return { ...stage, ...(style?.icon ? { icon: style.icon } : {}), ...(style?.color ? { color: style.color } : {}) }
+          return { ...stage, ...(style?.icon ? { icon: style.icon } : {}),
+            ...(style?.color ? { color: style.color } : {}) }
         })
         remember(key, summary)
         return summary
