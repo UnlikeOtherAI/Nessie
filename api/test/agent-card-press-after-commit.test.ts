@@ -6,6 +6,10 @@ import { PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext, WsScope } from '@nessie/schemas'
 import Fastify from 'fastify'
 
+import { sealSecret } from '@nessie/comms-connect'
+import { loadReadableCard } from '../src/services/agent-cards.js'
+import { sendMailComposeCard, MailComposeCardSendError } from '../src/services/mail-compose-card-send.js'
+import { cancelMailComposeCard } from '../src/services/mail-compose-card-cancel.js'
 import { createRequestHelpers } from '../src/lib/request-helpers.js'
 import { registerAgentCardRoutes } from '../src/routes/agent-cards.js'
 import type { RouteDeps } from '../src/routes/types.js'
@@ -31,7 +35,7 @@ const CARD_SPEC = {
   actions: [{ key: 'accept', label: 'Accept', style: 'primary', submits: true }],
 }
 
-type Seed = { cardId: string; organizationId: string; userId: string }
+type Seed = { teamId: string; cardId: string; organizationId: string; userId: string }
 
 const seedCard = async (prisma: PrismaClient, suffix: string): Promise<Seed> => {
   const organization = await prisma.organization.create({ data: { name: `card-commit-${suffix}` } })
@@ -224,5 +228,53 @@ runDatabaseTest('Cancel on the mail compose form closes it without a reply or ag
     assert.deepEqual(published, ['card.updated'])
     assert.equal((await press(prisma, seed, async () => {},
       createRequestHelpers(prisma).buildChannelRealtimeScopes, 'cancel')).statusCode, 409)
+  })
+})
+
+runDatabaseTest('canonical Send dispatches the exact human email once and cannot wake an agent', async (t) => {
+  await withSeed(t, async (prisma, seed) => {
+    const mailbox = await prisma.mailboxConnection.create({ data: {
+      organizationId: seed.organizationId, ownerUserId: seed.userId, createdByUserId: seed.userId,
+      address: 'sender@example.test', username: 'sender@example.test', label: 'My mail',
+      imapHost: 'imap.example.test', imapPort: 993, smtpHost: 'smtp.example.test', smtpPort: 587,
+      credential: { create: { secretCiphertext: sealSecret('test-key', 'isolated-password', 'mailbox.credential') } },
+    } })
+    await prisma.agentCard.update({ where: { id: seed.cardId }, data: {
+      mailCompose: { source: 'mailbox', accountId: mailbox.id }, spec: {
+        ...CARD_SPEC, service: { key: 'mail', label: 'Mail' },
+        actions: [{ key: 'send', label: 'Send', style: 'primary', submits: true }],
+      },
+    } })
+    const actorContext = { actor: { actorId: seed.userId, actorType: 'user', roles: ['member'] },
+      tenant: { organizationId: seed.organizationId, teamId: seed.teamId },
+      actionContext: { requestId: randomUUID() } } as AuthorizedActionContext
+    const card = await loadReadableCard(prisma, { cardId: seed.cardId,
+      organizationId: seed.organizationId, teamId: seed.teamId, userId: seed.userId })
+    assert.ok(card)
+    const deps = { prisma, encryptionKeyRing: 'test-key', realtimeHub: { publishWs: async () => {} },
+      buildChannelRealtimeScopes: createRequestHelpers(prisma).buildChannelRealtimeScopes } as unknown as RouteDeps
+    const values = { to: 'recipient@example.test', cc: '', bcc: '', subject: 'Reviewed reply', body: 'Human edited text' }
+    let sends = 0
+    const transport = { sendMailbox: async (_endpoints: unknown, mail: { subject: string; text?: string }) => {
+      sends += 1
+      assert.equal(mail.subject, 'Reviewed reply')
+      assert.equal(mail.text, 'Human edited text')
+    } }
+    const before = await prisma.message.count({ where: { threadId: card.threadId } })
+    await sendMailComposeCard(deps, card, actorContext, values, transport)
+    await sendMailComposeCard(deps, card, actorContext, values, transport)
+    assert.equal(sends, 1)
+    await assert.rejects(sendMailComposeCard(deps, card, actorContext,
+      { ...values, body: 'Changed after Send' }, transport), MailComposeCardSendError)
+    assert.equal(await cancelMailComposeCard(deps, card, actorContext), false)
+    const settled = await prisma.agentCard.findUniqueOrThrow({ where: { id: card.id } })
+    assert.equal(settled.status, 'resolved')
+    assert.equal(settled.responseMessageId, null)
+    assert.equal(settled.resumedByRunId, null)
+    assert.equal(await prisma.message.count({ where: { threadId: card.threadId } }), before)
+    assert.equal(await prisma.queueJob.count({ where: { idempotencyKey: `orchestrate:card:${card.id}` } }), 0)
+    await prisma.mailboxConnection.update({ where: { id: mailbox.id }, data: { status: 'needs_reauthorization' } })
+    await assert.rejects(sendMailComposeCard(deps, card, actorContext, values, transport), MailComposeCardSendError)
+    assert.equal(sends, 1)
   })
 })
