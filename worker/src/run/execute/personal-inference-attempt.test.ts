@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import test from 'node:test'
-import type { Prisma } from '@prisma/client'
-import { LocalInferenceAttemptRequestSchema, PersonalInferenceRunSnapshotSchema } from '@nessie/schemas'
+import type { LocalInferenceAttempt, Prisma } from '@prisma/client'
+import { LocalInferenceAttemptRequestSchema, LocalInferenceResultSchema, PersonalInferenceRunSnapshotSchema } from '@nessie/schemas'
 import { initialGoalBudget, settlePersonalInferenceAttemptUsage } from '@nessie/team-admin'
 import { personalInferenceRequestAuthority, reservePersonalInferenceAttempt } from './personal-inference-attempt.js'
 
@@ -45,6 +45,30 @@ const fixture = () => {
   return { pin, request, root, delegation, tx }
 }
 
+const storedAttempt = (request: ReturnType<typeof fixture>['request'],
+  publication: Awaited<ReturnType<typeof reservePersonalInferenceAttempt>>): LocalInferenceAttempt => ({
+  ...publication, id: request.attemptId, runId: request.runId, invocationId: request.invocationId,
+  organizationId: request.personalAuthority!.principal.organizationId,
+  bindingId: request.bindingId, hostId: request.hostId, hostEpoch: request.hostEpoch,
+  runFence: request.runFence, dispatchFence: 1, modelDigest: request.modelDigest,
+  requestDigest: 'c'.repeat(64), state: 'accepted', acceptedAt: new Date(), deadlineAt: new Date(request.deadlineAt),
+  pollRequestId: null, resourceAdmissionId: null, leaseExpiresAt: null, leasedAt: null, firstFrameAt: null,
+  terminalAt: null, encryptedRequest: null, encryptedResult: null, resultDigest: null, failureReason: null,
+  personalTransportReleasedAt: null, personalProviderTerminatedAt: null, createdAt: new Date(), updatedAt: new Date(),
+})
+
+const terminalResult = (pin: ReturnType<typeof fixture>['pin'], overrides: Record<string, unknown> = {}) =>
+  LocalInferenceResultSchema.parse({ inferenceSource: pin.inferenceSource, modelDigest: pin.modelDigest,
+    capability: { discoveredAt: new Date().toISOString(), model: pin.modelName,
+      provider: 'executor/chatgpt', source: 'live', structuredOutputMode: 'text-only',
+      supportsChat: true, supportsEmbeddings: false, supportsModelDiscovery: true,
+      supportsStreaming: true, supportsVision: false, systemPromptMode: 'native', toolCallingMode: 'disabled',
+      toolResultMode: 'native-tool-message', usageReporting: {
+        inputTokens: true, outputTokens: true, cachedInputTokens: false, cachedOutputTokens: false,
+        cacheReadTokens: false, cacheWriteTokens: false, providerReportedCost: false,
+      } }, content: 'Terminal result', finishReason: 'stop', remoteHost: null, remoteModel: null, toolCalls: [],
+    usage: { inputTokens: null, outputTokens: null }, ...overrides })
+
 test('serialized continuation projects only the current run while retaining source/root/principal/max', () => {
   const { pin, request } = fixture()
   assert.notEqual(request.runId, pin.personalAuthority.runId)
@@ -70,13 +94,10 @@ test('original deterministic reservation stays unbounded and rejects a second pu
 test('unknown usage reconciles only the original reservation after parent cancellation, never downgrades', async () => {
   const { pin, request, tx, root } = fixture()
   const publication = await reservePersonalInferenceAttempt(tx, request, pin)
-  const attempt = { ...publication, runId: request.runId, invocationId: request.invocationId,
-    acceptedAt: new Date(), modelDigest: pin.modelDigest }
-  const result = { inferenceSource: pin.inferenceSource, modelDigest: pin.modelDigest,
-    usage: { inputTokens: null, outputTokens: null } }
-  const settle = (receipt: unknown) => settlePersonalInferenceAttemptUsage(tx,
-    attempt as Parameters<typeof settlePersonalInferenceAttemptUsage>[1],
-    receipt as Parameters<typeof settlePersonalInferenceAttemptUsage>[2])
+  const attempt = storedAttempt(request, publication)
+  const result = terminalResult(pin)
+  const settle = (receipt: ReturnType<typeof terminalResult>) => settlePersonalInferenceAttemptUsage(tx,
+    attempt, receipt)
   await settle(result)
   assert.equal(root.goalBudgetState.reservations[0]?.state, 'unknown')
   root.status = 'cancelled'
@@ -94,15 +115,12 @@ test('unknown usage reconciles only the original reservation after parent cancel
 test('verified provider nonacceptance releases original liability without inventing usage', async () => {
   const { pin, request, tx, root } = fixture()
   const publication = await reservePersonalInferenceAttempt(tx, request, pin)
-  const attempt = { ...publication, runId: request.runId, invocationId: request.invocationId,
-    acceptedAt: new Date(), modelDigest: pin.modelDigest }
-  const result = { inferenceSource: pin.inferenceSource, modelDigest: pin.modelDigest,
+  const attempt = storedAttempt(request, publication)
+  const result = terminalResult(pin, {
     personalNonacceptance: { kind: 'rejected', httpStatus: 429, structuredError: true },
     finishReason: 'error', content: null, toolCalls: [],
-    usage: { inputTokens: null, outputTokens: null } }
-  await settlePersonalInferenceAttemptUsage(tx,
-    attempt as Parameters<typeof settlePersonalInferenceAttemptUsage>[1],
-    result as Parameters<typeof settlePersonalInferenceAttemptUsage>[2])
+    usage: { inputTokens: null, outputTokens: null } })
+  await settlePersonalInferenceAttemptUsage(tx, attempt, result)
   assert.equal(root.goalBudgetState.reservations[0]?.state, 'unused')
   assert.equal(root.goalBudgetState.reservations[0]?.tokens, 0)
   assert.equal(root.goalBudgetState.reservations[0]?.calls, 0)

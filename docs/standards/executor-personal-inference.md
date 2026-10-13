@@ -219,3 +219,7 @@ and dispatch authority under those locks, then releases only its original unused
 reservation and exact cloud transport slot. A concurrent accept therefore wins
 with unknown liability or loses to a closed attempt; it cannot submit after
 unused settlement. Actual database fixtures hold both lock orders.
+
+Runtime invocation/result provider types include the actual `executor/chatgpt`
+source. This structural result identifier does not register a deployment model
+connector and cannot turn a missing personal admission into a paid route.
