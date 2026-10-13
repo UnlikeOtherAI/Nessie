@@ -183,7 +183,7 @@ export const completeRunExecution = async (
             ? payload.actorContext.actor.actorId
             : null)
         const requesterIdentity = payload.actorContext.actionContext.uoaIdentity
-        if (requesterId && requesterIdentity) {
+        if (requesterId && requesterIdentity && context.run.personalInferenceSnapshot == null) {
           await claimMessageEmbeddingInTransaction(tx, {
             content: assistantMessage.content,
             embeddingModel: deps.modelClient.embeddingModel,

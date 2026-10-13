@@ -384,6 +384,10 @@ export const runAgentAvatarGenerateTool = async (
   context: BuiltinToolRuntimeContext,
   input: Record<string, unknown>,
 ): Promise<ToolExecutionResult> => {
+  if (context.runContext?.run.personalInferenceSnapshot != null) {
+    throw new Error('Requested portrait generation is unsupported by this personal ChatGPT source. '
+      + 'Choose a source with image generation support.')
+  }
   const args = AgentAvatarGenerateInputSchema.parse(input)
   const member = await resolveActingMember(context)
 
