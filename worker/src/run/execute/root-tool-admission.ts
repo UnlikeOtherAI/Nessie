@@ -43,7 +43,7 @@ export const runRootBudgetedTool = async <T>(prisma: PrismaClient, input: {
     // ended the call on purpose: its time is known to here, and an unknown
     // state would refuse the Continue that follows a Pause. Whether its effect
     // happened stays the effect ledger's question (`tool-effect-ledger.ts`).
-    const interrupted = runInterruptionOf(controller.signal) !== null
+    const interrupted = runInterruptionOf(controller.signal, error) !== null
     await settleRootToolCall(prisma, { ...input,
       status: reservation.orchestration || interrupted ? 'confirmed' : 'unknown',
       activeMs: reservation.orchestration ? 0 : Date.now() - startedAt })

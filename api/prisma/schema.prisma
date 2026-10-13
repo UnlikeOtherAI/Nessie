@@ -7499,6 +7499,7 @@ model ExecutorCommand {
   acceptedAt                DateTime?                   @map("accepted_at")
   startedAt                 DateTime?                   @map("started_at")
   acknowledgedAt            DateTime?                   @map("acknowledged_at")
+  cancelRequestedAt         DateTime?                   @map("cancel_requested_at")
   createdAt                 DateTime                    @default(now()) @map("created_at")
   updatedAt                 DateTime                    @updatedAt @map("updated_at")
   binding                   ExecutorBinding             @relation(fields: [bindingId], references: [id], onDelete: Restrict)

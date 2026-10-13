@@ -72,7 +72,7 @@ export const runExecutionAgentLoop = async (
     capabilityBrief: 'Maintain exact assignments, inspect the current working view and retrieve retained evidence.',
     summary: 'Inspect, edit or recover working context', descriptor: contextViewDescriptor(workingContext.strategy === 'agent_managed') }])
   const localPrograms = await createLocalProgramRun({ catalog, toolset: input.executorToolset,
-    resume: input.resumeState, selectedOperationIds: input.selectedOperationIds })
+    resume: input.resumeState, selectedOperationIds: input.selectedOperationIds, signal: input.runSignal })
   if (input.resumeState) restoreRunCatalog(catalog, input.resumeState)
   catalog.execute({ action: 'load', operationIds: ['system_tool_feedback'] })
   // A schema-budget refusal leaves the launched operations loadable.
@@ -315,7 +315,7 @@ export const runExecutionAgentLoop = async (
         if (checked.decision === 'deny') return checked.result
         if (checked.decision === 'suspend') return buildApprovalSuspensionResult(args, checked)
         const result = await localPrograms.inspect(source, toolCallId,
-          typeof args.cursor === 'number' ? args.cursor : 0, args.query)
+          typeof args.cursor === 'number' ? args.cursor : 0, args.query, boundedSignal)
         return { inputSummary: summarizeToolInput(args), ...result }
       }
       const { loaded, ...result } = catalog.execute(args)

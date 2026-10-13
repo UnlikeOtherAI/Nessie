@@ -63,6 +63,7 @@ export type ExecutorDaemonControlType =
   | 'browser_cookie_import.upload'
   | 'local_inference.host'
   | 'poll'
+  | 'cancel'
   | 'receipt'
 
 export const verifyExecutorDaemonSignature = (
