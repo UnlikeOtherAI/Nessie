@@ -4,6 +4,8 @@ export const customerCommsKeys = {
   conversationLists: ['customer-comms', 'conversations'] as const,
   conversations: (filters: Record<string, string>) => ['customer-comms', 'conversations', filters] as const,
   conversation: (id: string) => ['customer-comms', 'conversation', id] as const,
+  sender: (teamKey: string | null, identityId: string, anchorId: string, endpointId?: string) =>
+    ['customer-comms', 'sender', teamKey, identityId, anchorId, endpointId] as const,
   messages: (id: string) => ['customer-comms', 'messages', id] as const,
   endpoints: () => ['customer-comms', 'endpoints'] as const,
   assignees: (id: string) => ['customer-comms', 'assignees', id] as const,

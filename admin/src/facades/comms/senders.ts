@@ -10,7 +10,7 @@ export const useCommsSender = (anchorId: string, identityId: string, endpointId?
   const api = useApiClient()
   const team = useTeamContentContext()
   return useInfiniteQuery({
-    queryKey: [...customerCommsKeys.all, 'sender', team.key, identityId, anchorId, endpointId],
+    queryKey: customerCommsKeys.sender(team.key, identityId, anchorId, endpointId),
     refetchInterval: 10_000,
     initialPageParam: undefined as string | undefined,
     getNextPageParam: (page: CommsSenderDetail) => page.nextCursor,
