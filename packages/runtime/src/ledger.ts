@@ -237,7 +237,8 @@ export const recordInferenceUsage = async (
   if (attribution.personalPlan && (attribution.localDevice || attribution.personalSubscription)) {
     throw new Error('Personal ChatGPT funding cannot share a paid or physical billing source.')
   }
-  if (input.invocations.some((invocation) => invocation.metadata?.billingSource === 'personal_plan')
+  if (input.invocations.some((invocation) => invocation.provider === 'executor/chatgpt'
+    || invocation.metadata?.billingSource === 'personal_plan')
     && !attribution.personalPlan) throw new Error('The admitted personal-plan billing source is missing.')
   const occurredAt = new Date()
   // A run's invocations almost always share one (provider, model) pair, so look

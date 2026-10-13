@@ -35,6 +35,10 @@ test('personal plan metering preserves funding and zero Nessie fee without prici
     attribution: { ...attribution, personalPlan: undefined }, invocations: [invocation],
   }), /billing source is missing/u)
   await assert.rejects(recordInferenceUsage(prisma as never, {
+    attribution: { ...attribution, personalPlan: undefined },
+    invocations: [{ ...invocation, metadata: undefined }],
+  }), /billing source is missing/u)
+  await assert.rejects(recordInferenceUsage(prisma as never, {
     attribution: { ...attribution, localDevice: { bindingId: 'physical', hostId: 'physical' } },
     invocations: [invocation],
   }), /cannot share/u)
