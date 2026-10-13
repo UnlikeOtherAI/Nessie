@@ -14,10 +14,10 @@ row needs focused deployment-client spies or signed transport evidence.
 | Receipt result/termination | Original signed attempt scope only; no epoch readmission/provider replay | Runtime purpose-bound auth and original-reservation result sink implemented; signed socket purpose-bound result wiring implemented; source-specific monotonic settlement implemented with physical-uncertainty/newer-slot fixtures; historical reconnect integration pending |
 | Stop/Pause/interruption | Accepted provider request retains unknown; terminal usage settles original reservation only | Dispatcher retains unknown without approximate Stop/Pause settlement; original-root late confirmed fixture added |
 | Billing/invocation attribution | Structural personal_plan, zero Nessie fee; no ledger/subscription fallback | Dedicated enum/run attribution and pricing/provider spy fixture implemented; late receipt sink implemented but purpose-bound callers pending |
-| Conversation title | Omit optional deployment call before loading/sending private input | Pending |
-| One-on-one turn judge | Preserve structural reply/card routing; omit optional judge before window loading | Pending |
-| Memory extraction/capture/search | Inherit admitted source or omit optional calls before private inputs; essential capabilities refuse actionably | Pending |
-| Memory consolidation/embeddings/portrait | Source provenance and explicit admission; no raw deployment utility client | Pending |
+| Conversation title | Omit optional deployment call before loading/sending private input | Current private binding and captured thread personal-source omission; changed-choice message-read/deployment spy fixture |
+| One-on-one turn judge | Preserve structural reply/card routing; omit optional judge before window loading | Captured source/current owner model checked before window; private-window/deployment spy fixture |
+| Memory extraction/capture/search | Inherit admitted source or omit optional calls before private inputs; essential capabilities refuse actionably | Completion extraction omitted; original source-run checked before decision/extraction; raw requested capture/search pending |
+| Memory consolidation/embeddings/portrait | Source provenance and explicit admission; no raw deployment utility client | Optional consolidation/embeddings omitted before transcript; deployment spies added; other portrait/builtin consumers pending |
 | PA provisioning/agent config | Same pinned utility boundary or actionable unsupported capability | Pending |
 | Reviews/notes/compaction | Source/provenance/cap admission; essential compaction refuses if unsupported | Pending |
 | Mandatory safety review | Human approval remains mandatory when reviewer unavailable | Pending |
