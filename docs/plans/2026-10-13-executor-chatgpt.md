@@ -431,6 +431,15 @@ implementation agents run concurrently once their ownership is independent.
 Every agent has a separate worktree and branch; no product edits in another
 agent's tree. Reviewers do not merge or publish the application form.
 
+Implementation started on 2026-10-13. Sol owns the contracts/authority foundation
+on `codex/chatgpt-sol-runtime`, then the dependent runtime and user-facing work.
+A second Sol owns the independent legacy retirement/deployment cutover on
+`codex/chatgpt-sol-retirement`. The orchestrator reviews and integrates both into
+`codex/executor-chatgpt-login`; retirement changes must land before account-route
+work depends on them. Astra reviews implementation checkpoints and final evidence.
+Portable verification uses an isolated Maxis checkout and dedicated databases;
+native changes receive their platform-specific checks before final delivery.
+
 ## Acceptance and verification
 
 | Area | Required evidence |
