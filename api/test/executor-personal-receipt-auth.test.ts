@@ -69,6 +69,20 @@ test('original accepted receipts authenticate after revoke/expiry/restart and pr
   assert.equal(await executorLocalInferenceDaemonStillAuthorized(tx, authorized, 'termination'), true)
 })
 
+test('a later physical run projects only runId from the original immutable admission', async () => {
+  const world = fixture()
+  world.snapshot.personalAuthority = { ...world.authority }
+  world.attempt.runId = id(15)
+  world.authority.runId = id(15)
+  const authorized = await authorizeLocalInferenceDaemon(world.prisma, world.envelope, world.options)
+  assert.equal(authorized?.personalAuthority?.kind, 'personal_receipt')
+  if (authorized?.personalAuthority?.kind !== 'personal_receipt') assert.fail('Original receipt authority missing')
+  assert.equal(authorized.personalAuthority.scope.runId, id(15))
+  assert.equal(authorized.personalAuthority.scope.rootRunId, id(8))
+  world.authority.origin = { ...world.authority.origin, rootRunId: id(99) }
+  assert.equal(await authorizeLocalInferenceDaemon(world.prisma, world.envelope, world.options), null)
+})
+
 test('receipt authority rejects another source, root, epoch, attempt and admission fence', async () => {
   const mutations = [
     (world: ReturnType<typeof fixture>) => {

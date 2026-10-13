@@ -253,3 +253,8 @@ parent epoch cannot authorize fresh work through this path. The projection's
 current host record. Transaction rechecks require an explicit matching receipt
 purpose; the default and every claim/frame/control purpose refuse. Intake and
 settlement consumers must preserve those distinctions.
+
+
+Continuation receipts compare the original admission authority after projecting
+only its `runId` to the stored physical attempt's run. Principal, agent, origin,
+root and sole-reader pins remain exact; a later run cannot adopt another origin.
