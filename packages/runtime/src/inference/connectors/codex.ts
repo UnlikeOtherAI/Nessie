@@ -1,12 +1,8 @@
 import type { ModelProviderConfig, ProviderConnector } from '../types.js'
-import { createSubscriptionResponsesConnector } from './subscription-responses.js'
-import { DEFAULT_CODEX_MODEL } from './codex-responses-protocol.js'
+/** Legacy selections remain parseable, but never resolve a server credential. */
+export const rejectServerCodex = (): never => {
+  throw Object.assign(new Error('Connect ChatGPT on your computer and choose its model in this agent’s settings.'),
+    { code: 'MODEL_SUBSCRIPTION_PROVIDER_RETIRED' })
+}
 
-export const createCodexConnector = (config: ModelProviderConfig): ProviderConnector =>
-  createSubscriptionResponsesConnector(config, {
-    baseUrl: 'https://chatgpt.com/backend-api/codex',
-    defaultModel: DEFAULT_CODEX_MODEL,
-    displayName: 'ChatGPT Codex',
-    provider: 'codex-subscription',
-    reasoningSummary: true,
-  })
+export const createCodexConnector = (_config: ModelProviderConfig): ProviderConnector => rejectServerCodex()

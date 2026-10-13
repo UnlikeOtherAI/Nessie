@@ -4,6 +4,13 @@ Chapter of [deployment.md](../deployment.md). What `prisma migrate deploy` is pr
 
 ## Supported upgrade paths
 
+Server Codex grants require the non-rolling
+[credential-authority cutover](server-codex-retirement.md), including separately
+launched holders, durable vault cleanup and the permanent external rollback
+floor. Offline backup restore never authorizes restarting a pre-retirement
+binary. The upgrade smoke gate verifies that migration left no active Codex
+rows, credential pointers or pending device authority.
+
 Upgrades are applied by `prisma migrate deploy` against the existing database
 (see `redeploy.sh`), followed by the seeds and then
 `pnpm --filter @nessie/api reconcile`. That last step is not optional: default
