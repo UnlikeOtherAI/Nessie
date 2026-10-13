@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 
 import type { PrismaClient } from '@prisma/client'
+import { getGoogleCapability } from '@nessie/schemas'
 
 import { createConsumedSourceSink } from '../execute/disclosure-basis.js'
 import { postGmailDraftDoorway } from './gmail-tools.js'
@@ -12,6 +13,7 @@ import {
 } from './mail-presentation-reference.js'
 import type { BuiltinToolRuntimeContext } from '../tool-types.js'
 import { createMailboxReachDelegates } from './mailbox-reach.fixture.js'
+import { runCardPostTool } from './cards.js'
 
 const IDS = {
   account: '00000000-0000-4000-8000-000000000001',
@@ -33,7 +35,7 @@ const makeContext = (
     systemManaged?: boolean; agentKind?: string; agentOwner?: string | null; grantIssuer?: string } = {},
 ) => {
   const messageCreates: CapturedCreate[] = []
-  const cardCreates: Array<{ data: { spec: MailboxComposeCard } }> = []
+  const cardCreates: Array<{ data: { spec: MailboxComposeCard; mailCompose?: Record<string, unknown> } }> = []
   const draftMessageUpdates: Array<{ where: { id: string }; data: { messageId: string } }> = []
   const events: Array<{ event: string; data: Record<string, unknown> }> = []
   const mailbox = { address: 'owner@example.test', createdByUserId: IDS.user, id: IDS.account,
@@ -49,10 +51,16 @@ const makeContext = (
   })
   const prisma: PrismaClient = {
     $transaction: async (work: (tx: PrismaClient) => Promise<unknown>) => work(prisma),
-    agentCard: { create: async (input: { data: { spec: MailboxComposeCard } }) => {
+    agentCard: { create: async (input: typeof cardCreates[number]) => {
       cardCreates.push(input); return { id: IDS.message }
     } },
     ...mailboxDelegates,
+    commsConnection: { findFirst: async (query: { where: Record<string, unknown> }) => {
+      assert.deepEqual(query.where, { id: IDS.account, organizationId: IDS.organization,
+        ownerUserId: IDS.user, provider: 'google', status: 'active', teamId: IDS.team })
+      return { id: IDS.account, ownerUserId: IDS.user, disabledCapabilities: [],
+        grantedScopes: [...getGoogleCapability('gmail.compose').scopes] }
+    } },
     gmailDraftAction: {
       update: async (input: { where: { id: string }; data: { messageId: string } }) => {
         draftMessageUpdates.push(input)
@@ -251,6 +259,8 @@ test('mailbox_compose directly posts one canonical compose card and does not sen
   assert.equal(result.deliveredToConversation, true)
   assert.equal(result.pendingInput, undefined)
   assert.equal((card as unknown as { title: string }).title, 'Compose email')
+  assert.deepEqual(cardCreates[0]!.data.mailCompose, { source: 'mailbox', accountId: IDS.account })
+  assert.match(result.outputPreview, /Human Send authorizes and sends the edited email through Mail directly/)
 })
 
 test('a non-INBOX compose keeps its exact folder and UID epoch in the canonical doorway and send reference', async () => {
@@ -263,11 +273,39 @@ test('a non-INBOX compose keeps its exact folder and UID epoch in the canonical 
   assert.equal(output.mailPresentation.folder, 'Recruiting')
   assert.equal(output.uidValidity, 7)
   assert.equal(output.inReplyToUid, 13)
+  assert.deepEqual(cardCreates[0]!.data.mailCompose, {
+    source: 'mailbox', accountId: IDS.account, folder: 'Recruiting', inReplyToUid: 13, uidValidity: 7,
+  })
   assert.equal(cardCreates[0]!.data.spec.actions.find(action => action.key === 'edit')?.href,
     `/mail/mailbox/${IDS.account}/compose?folder=Recruiting`)
   await assert.rejects(() => runMailboxComposeTool(context, {
     connectionId: IDS.account, folder: 'Recruiting', inReplyToUid: 13,
   }), /UIDVALIDITY/)
+})
+
+test('a Gmail compose binds only the entitled account and exact thread, without message content', async () => {
+  const { cardCreates, context } = makeContext()
+  await runMailboxComposeTool(context, { source: 'gmail', accountId: IDS.account, threadId: 'gmail-thread',
+    to: ['client@example.test'], subject: 'Plan', text: 'Thanks.' })
+  assert.deepEqual(cardCreates[0]!.data.mailCompose, {
+    source: 'gmail', accountId: IDS.account, threadId: 'gmail-thread',
+  })
+  await assert.rejects(() => runMailboxComposeTool(context, {
+    source: 'gmail', accountId: IDS.account, folder: 'INBOX', inReplyToUid: 13, uidValidity: 7,
+  }), /Gmail uses accountId/)
+})
+
+test('generic model cards cannot acquire canonical mail send authority from tool input', async () => {
+  const fixture = makeContext()
+  await runMailboxComposeTool(fixture.context, { connectionId: IDS.account, to: ['client@example.test'],
+    subject: 'Plan', text: 'Thanks.' })
+  const { cardCreates, context, messageCreates } = makeContext()
+  const card = fixture.cardCreates[0]!.data.spec
+  await assert.rejects(() => runCardPostTool(context, { card,
+    mailCompose: { source: 'mailbox', accountId: IDS.account } }), /Unrecognized key/)
+  assert.equal(messageCreates.length, 0)
+  await runCardPostTool(context, { card, wait: false })
+  assert.equal(cardCreates[0]!.data.mailCompose, undefined)
 })
 
 test('a Gmail draft doorway stamps its owner basis and never publishes draft copy', async () => {
