@@ -152,13 +152,15 @@ const run = async () => {
         const { close, page, shot } = await newPage(fixture, viewport)
         try {
           await openList(page)
-          const gmail = page.getByRole('link', { name: /My Gmail/ })
-          const outlook = page.getByRole('link', { name: /My Outlook/ })
+          const gmail = page.getByRole('button', { name: 'Open My Gmail', exact: true })
+          const outlook = page.getByRole('button', { name: 'Open My Outlook', exact: true })
           await gmail.waitFor()
           await outlook.waitFor()
-          assert((await gmail.getAttribute('href'))?.includes('/admin/email-addresses/comms:'), 'Gmail did not use canonical account settings')
-          assert((await outlook.getAttribute('href'))?.includes('/admin/email-addresses/comms:'), 'Outlook did not use canonical account settings')
           await shot('07-native-inventory')
+          await gmail.click()
+          await page.waitForURL(/\/admin\/email-addresses\/comms:/)
+          await page.getByRole('combobox', { name: 'Inbox', exact: true }).waitFor()
+          await shot('08-native-settings')
         } finally { await close() }
       })
     }
