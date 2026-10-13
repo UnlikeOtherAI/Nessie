@@ -15,6 +15,15 @@ reach the same channel details. Configure a same-team shared agent, choose
 **Drafts replies**, keep a live manager monitor and activate the channel.
 Ordinary personal mail and `mailbox_send` keep their existing consent flow.
 
+Support draft approvals render the canonical read-only email form in the agent
+conversation. `GET /api/comms/approvals/:approvalId/draft` resolves recipients,
+subject and the full frozen body under the named human's selected-team and
+current Clients access. Its exact argument fingerprint and source revision
+must still match. Revoked grants or a changed conversation require a new
+proposal. Reading a preview sends nothing. Send consumes the ordinary human
+approval for that exact call; Cancel closes it without inference. An agent or
+paired-agent credential cannot approve a Clients send.
+
 The focused task on `@nessie/runtime` verifies the standing issuer's Ledger
 attribution and transactional financial origin. Worker regressions cover draft
 wakes, a preserved terminal failure on a normal new wake, zero SMTP for an
@@ -40,7 +49,7 @@ ambiguous SMTP recovery, and a forwarded-copy-first intake that sends only
 from the explicitly addressed mailbox. Fixture rows and wakes are removed by their own IDs.
 The protocol tests prove bounded IMAP `INTERNALDATE` and loop-header fetches.
 The API gate also covers channel access, mailbox intake/recovery and ordinary
-mailbox-send approval. It runs after worker tests against the same dedicated database.
+mailbox-send approval, frozen Clients preview disclosure, changed source and human-only resolution. It runs after worker tests against the same dedicated database.
 
 Run the rendered doorway/role journey locally and headless:
 

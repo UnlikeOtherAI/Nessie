@@ -16,8 +16,9 @@ export const hasDispatchedClientsDraftApproval = async (
     action: 'tool.invoke', status: 'approved', toolName: 'clients_reply',
     toolCallId: context.toolCallId, argsHash: hashJsonValue(args), proofConsumedAt: { not: null },
     resolverId: { not: null },
-  }, select: { runId: true, resolverId: true } })
-  if (!approval?.runId || approval.resolverId === context.agentId) return false
+  }, select: { runId: true, resolverId: true, requiredApproverUserId: true } })
+  if (!approval?.runId || approval.resolverId === context.agentId
+    || !approval.requiredApproverUserId || approval.resolverId !== approval.requiredApproverUserId) return false
   const run = await context.prisma.run.findUnique({ where: { id: context.run.id },
     select: { continuationOfRunId: true } })
   return run?.continuationOfRunId === approval.runId

@@ -12,7 +12,7 @@ import {
 import { createConsumedSourceSink } from '../src/run/execute/disclosure-basis.js'
 import { clientsReplyCardContext } from '../src/run/execute/tool-approval-requests.js'
 import type { RunContext } from '../src/run/execute/types.js'
-import { encodeClientsReplyToken } from '../src/run/pa-tools/clients-reply-token.js'
+import { encodeClientsReplyToken } from '@nessie/team-admin'
 
 /*
  * The send gate (docs/plans/2026-09-28-comms/meta-channel-agents.md §5): a

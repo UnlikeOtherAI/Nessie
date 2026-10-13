@@ -207,6 +207,11 @@ export const resolveApprovalRequest = async (
   })
 
   if (!approval) return null
+  if (resolution === 'approved' && approval.toolName === 'clients_reply'
+    && (actorContext.actor.actorType !== 'user' || actorContext.actionContext.agentCredentialId)) {
+    return { error: 'APPROVER_REQUIRED' as const, approval: mapApprovalRequest(withTicketPublicationStatus(approval)) }
+  }
+
   if (approval.status !== 'pending') {
     return { error: 'ALREADY_RESOLVED' as const, approval: mapApprovalRequest(withTicketPublicationStatus(approval)) }
   }
