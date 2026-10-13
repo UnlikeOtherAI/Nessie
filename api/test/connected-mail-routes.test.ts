@@ -1,11 +1,14 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { Readable } from 'node:stream'
 
 import type { PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import Fastify from 'fastify'
 
 import { registerConnectedMailRoutes } from '../src/routes/connected-mail.js'
+import { loadMailSendFiles } from '../src/services/mail-send-files.js'
+import type { RouteDeps } from '../src/routes/types.js'
 
 const ORGANIZATION_ID = '11111111-1111-4111-8111-111111111111'
 const USER_ID = '22222222-2222-4222-8222-222222222222'
@@ -16,6 +19,37 @@ const context = (actorType: 'agent' | 'user' = 'user'): AuthorizedActionContext 
   actor: { actorId: USER_ID, actorType, roles: ['member'] },
   actionContext: { requestId: 'connected-mail-route-test' },
   tenant: { organizationId: ORGANIZATION_ID, teamId: TEAM_ID },
+})
+
+test('mail files use the selected-team source ACL before opening any selected bytes', async () => {
+  const own = { id: 'owned', organizationId: ORGANIZATION_ID, uploaderId: USER_ID,
+    filename: 'export.pdf', mime: 'application/pdf', sizeBytes: 3n }
+  const otherTeam = { ...own, id: 'other-team', messageId: 'private-message' }
+  let rows = [own, otherTeam]
+  const opened: string[] = []
+  let messageQuery: unknown
+  const deps = {
+    prisma: {
+      attachment: { findMany: async () => rows },
+      smsDocument: { findFirst: async () => null },
+      toolImageAttachment: { findUnique: async () => null },
+      dashboardSource: { findMany: async () => [] },
+      knowledgePageVersion: { findFirst: async () => null },
+      commsStream: { findUnique: async () => null },
+      message: { findFirst: async (query: unknown) => { messageQuery = query; return null } },
+    },
+    fileService: { openStream: async (id: string) => {
+      opened.push(id)
+      return { stream: Readable.from(Buffer.from([0, 255, 1])) }
+    } },
+  } as unknown as Pick<RouteDeps, 'prisma' | 'fileService'>
+  await assert.rejects(loadMailSendFiles(deps, context(), ['owned', 'other-team']), /ATTACHMENTS_UNAVAILABLE/)
+  assert.deepEqual(opened, [], 'a denied selection opened another selected file')
+  assert.ok(JSON.stringify(messageQuery).includes(TEAM_ID), 'source admission omitted the selected team')
+  rows = [own]
+  const files = await loadMailSendFiles(deps, context(), ['owned'])
+  assert.deepEqual(files[0]?.bytes, Buffer.from([0, 255, 1]))
+  assert.equal(files[0]?.filename, 'export.pdf')
 })
 
 const makeApp = (input: {

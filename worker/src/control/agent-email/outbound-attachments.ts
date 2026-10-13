@@ -51,6 +51,7 @@ export const stageOutboundFiles = async (
       attribution: { organizationId: email.organizationId, actorId: email.mailbox.agentId,
         actorType: 'agent', agentId: email.mailbox.agentId, systemComponent: 'agent-email.outbound' },
       admit: async (tx, snapshotId) => {
+        await tx.$queryRaw`SELECT id FROM email_messages WHERE id = ${emailId}::uuid FOR UPDATE`
         const latest = await tx.emailMessage.findUniqueOrThrow({ where: { id: emailId },
           select: { outboundAttachments: true, deliveryState: true } })
         const entries = FilesSchema.parse(latest.outboundAttachments)
