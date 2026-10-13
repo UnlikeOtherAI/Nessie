@@ -13,7 +13,9 @@ const cookieName = (id: string) => `clientsMenuCollapsed-${id}`
 
 /** Each fold retains the reader's choice across routes, remounts and reloads. */
 export const useClientsMenuExpansion = () => {
-  const { collapsedSections, toggleSection } = useCookieBackedSidebarSections(IDS, cookieName, (id) => id === RECORDS_EXPANSION_ID)
+  const { collapsedSections, toggleSection } = useCookieBackedSidebarSections(
+    IDS, cookieName, (id) => id === RECORDS_EXPANSION_ID,
+  )
   const controller = useMemo<SidebarMenuExpansionController>(() => ({
     isExpanded: (id, fallback) => IDS.includes(id)
       ? !collapsedSections[id] : fallback,
