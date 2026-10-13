@@ -251,7 +251,8 @@
   "required": "Obligatoire",
   "textPreview": {
     "unavailable": "Aperçu indisponible.",
-    "loading": "Chargement de l’aperçu…"
+    "loading": "Chargement de l’aperçu…",
+    "truncated": "Aperçu raccourci. Téléchargez le fichier pour le lire en entier."
   },
   "removeNamed": "Retirer {{name}}",
   "agentAvatarNamed": "Avatar de {{name}}",

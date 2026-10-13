@@ -14,7 +14,9 @@ export const EmailMessageAttachments = ({ attachments, onOpen, token }: {
   token: string | null
 }) => (
   <ul className="email-attachments" data-testid="email-attachments">
-    {attachments.map((attachment) => <EmailAttachmentRow attachment={attachment} key={attachment.id} onOpen={onOpen} token={token} />)}
+    {attachments.map((attachment) => (
+      <EmailAttachmentRow attachment={attachment} key={attachment.id} onOpen={onOpen} token={token} />
+    ))}
   </ul>
 )
 

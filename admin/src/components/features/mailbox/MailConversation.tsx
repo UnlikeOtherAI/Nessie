@@ -24,7 +24,9 @@ export const MailConversation = ({ messages, thread, token = null }: MailConvers
   >
     {thread ? <h2 className="mb-3 text-lg font-semibold text-[color:var(--tx)]">{thread.subject}</h2> : null}
     <ol className="flex flex-col gap-4">
-      {messages.map((message) => <MailMessage key={message.id} message={message} onOpenAttachment={openAttachment} token={token} />)}
+      {messages.map((message) => (
+        <MailMessage key={message.id} message={message} onOpenAttachment={openAttachment} token={token} />
+      ))}
     </ol>
     {attachmentViewer}
   </section>

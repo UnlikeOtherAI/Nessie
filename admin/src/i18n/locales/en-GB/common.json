@@ -251,7 +251,8 @@
   "required": "Required",
   "textPreview": {
     "unavailable": "Preview unavailable.",
-    "loading": "Loading preview…"
+    "loading": "Loading preview…",
+    "truncated": "Preview shortened. Download the file to read it in full."
   },
   "removeNamed": "Remove {{name}}",
   "agentAvatarNamed": "{{name}} avatar",
