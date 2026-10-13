@@ -129,7 +129,15 @@ const main = async () => {
 
     const rootPreview = async (columnId, name) => {
       const marker = page.locator(`[data-kanban-root-drop="${columnId}"]`)
-      await marker.waitFor()
+      try { await marker.waitFor({ timeout: 5000 }) } catch (cause) {
+        await page.screenshot({ path: `${shots}/root-drop-failure.png` })
+        const state = await page.locator('[data-kanban-board-viewport]').evaluate((viewport) => ({
+          dragging: viewport.dataset.kanbanDragging,
+          targets: [...viewport.querySelectorAll('[data-drop-over], [data-kanban-group-ready="true"], [data-kanban-placeholder]')]
+            .map((node) => ({ ...node.dataset, rect: node.getBoundingClientRect().toJSON() })),
+        }))
+        throw new Error(`Root destination preview missing: ${JSON.stringify(state)}`, { cause })
+      }
       assert.equal(await marker.count(), 1, 'one destination slot is visible')
       assert.equal(await page.locator('[data-kanban-epic] [data-kanban-root-drop]').count(), 0,
         'destination slot is outside the epic')
