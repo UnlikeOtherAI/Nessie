@@ -1,4 +1,5 @@
-import { agentMailSourceHash, canReadAgentMailbox } from '@nessie/runtime'
+import { agentMailSourceHash } from '@nessie/runtime'
+import { readMailboxExecutionAuthority } from '../../control/agent-email/authority.js'
 import type { PrismaClient } from '@prisma/client'
 import type { RunExecuteJobPayload } from '@nessie/schemas'
 import type { AdmittedSourceVersion, ConsumedSourceSink } from './disclosure-basis.js'
@@ -23,7 +24,7 @@ export const authorizeEmailSourceReceipt = async (
     ?? (payload.actorContext.actor.actorType === 'user' ? payload.actorContext.actor.actorId : null)
   if (!message || !userId || String(message.processingVersion) !== source.version
     || agentMailSourceHash(message.subject, message.textBody) !== source.hash
-    || !await canReadAgentMailbox(prisma, { mailboxId: message.mailboxId,
+    || !await readMailboxExecutionAuthority(prisma, { mailboxId: message.mailboxId,
       organizationId: context.channel.organizationId,
       teamId: context.channel.owningTeamId ?? context.channel.teamId, userId,
       uoaIdentity: payload.actorContext.actionContext.uoaIdentity })) {

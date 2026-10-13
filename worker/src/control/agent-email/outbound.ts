@@ -1,4 +1,4 @@
-import { assertExternalReplyDelivery } from './external-reply.js'
+import { assertExternalReplyDelivery, FrozenEmailAuthorityUnavailableError } from './external-reply.js'
 import { assertQueuedEmailReceiptAdmission } from './send-admission.js'
 import { randomUUID } from 'node:crypto'
 import { Prisma, type PrismaClient } from '@prisma/client'
@@ -9,8 +9,8 @@ import {
   type AgentMailTransport,
 } from '@nessie/agent-mail'
 import { assertMailboxExecutionAuthority } from './authority.js'
-import { recordConnectorUsage } from '@nessie/runtime'
-import type { UoaSessionIdentity } from '@nessie/schemas'
+import { recordConnectorUsage, QueueRetryAfterError } from '@nessie/runtime'
+import { HostedEmailSourceBindingSchema, type UoaSessionIdentity } from '@nessie/schemas'
 import { resolveMailboxDisplayName } from '@nessie/team-admin'
 
 /**
@@ -217,6 +217,12 @@ const resolveOutboundThread = async (
   inReplyTo: string | null
   references: string[]
 }> => {
+  const frozen = input.sendContext && typeof input.sendContext === 'object' && !Array.isArray(input.sendContext)
+    && 'frozenEmailSend' in input.sendContext
+    ? HostedEmailSourceBindingSchema.parse(input.sendContext.frozenEmailSend) : null
+  if (frozen && (frozen.mailboxId !== mailbox.id || frozen.conversationId !== input.conversationId)) {
+    throw new Error('Frozen email reply does not match its mailbox conversation.')
+  }
   if (input.conversationId) {
     const conversation = await tx.emailConversation.findFirst({
       select: { id: true, subject: true },
@@ -226,8 +232,10 @@ const resolveOutboundThread = async (
       const newest = await tx.emailMessage.findFirst({
         orderBy: { occurredAt: 'desc' },
         select: { referencesIds: true, rfcMessageId: true },
-        where: { conversationId: conversation.id, direction: 'inbound' },
+        where: { conversationId: conversation.id, direction: 'inbound', folder: { not: 'spam' }, deletedAt: null,
+          ...(frozen?.sourceMessageId ? { id: frozen.sourceMessageId } : {}) },
       })
+      if (frozen?.sourceMessageId && !newest) throw new Error('Frozen email reply source is unavailable.')
       const priorReferences = Array.isArray(newest?.referencesIds)
         ? (newest?.referencesIds as string[])
         : []
@@ -241,6 +249,8 @@ const resolveOutboundThread = async (
       }
     }
   }
+
+  if (frozen?.sourceMessageId) throw new Error('Frozen email reply conversation is unavailable.')
 
   // A new outbound conversation gets its own thread, so the correspondence is
   // visible in the mailbox channel exactly like an inbound one.
@@ -377,6 +387,13 @@ export const dispatchQueuedEmail = async (
     return { sesMessageId, status: 'sent' }
   } catch (error) {
     if (!submitted) {
+      if (error instanceof FrozenEmailAuthorityUnavailableError || error instanceof QueueRetryAfterError) {
+        await deps.prisma.emailMessage.updateMany({ where: { id: emailMessageId, deliveryState: 'sending' },
+          data: { deliveryState: 'queued' } })
+        throw error instanceof QueueRetryAfterError ? error
+          : new QueueRetryAfterError('Email identity authority is temporarily unavailable.', 20_000,
+            { reason: 'email_authority_unavailable', cause: error })
+      }
       await deps.prisma.emailMessage.updateMany({ where: { id: emailMessageId, deliveryState: 'sending' },
         data: { deliveryState: 'cancelled' } })
       return { status: 'already_claimed' }
