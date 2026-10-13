@@ -126,6 +126,8 @@ export const useMarkThreadRead = () => {
         )
       }
       invalidateThreadReadProjections(queryClient, input.threadId, input.rootMessageId)
+      void queryClient.invalidateQueries({ queryKey: threadKeys.activityRoot,
+        predicate: (query) => query.queryKey.length > 3 })
     },
     onError: (_error, input) => {
       invalidateThreadReadProjections(queryClient, input.threadId, input.rootMessageId)

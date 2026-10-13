@@ -6,6 +6,7 @@ import { agentTodoKeys } from './keys'
 import { usePagedList } from '../pagination/usePagedList'
 
 export const useAgentTodoItems = (agentId?: string, enabled = true) => usePagedList<AgentTodoListItem>({
+    preferenceKey: 'agent-todos',
   enabled: enabled && Boolean(agentId),
   path: `/api/agents/${agentId}/todo-items`,
   queryKey: agentTodoKeys.items(agentId),

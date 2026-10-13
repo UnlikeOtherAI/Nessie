@@ -217,8 +217,11 @@ is "not found", exactly as one that does not exist. Customer text is quoted
 under its author and time; an attachment is its label; an unsent message says
 so.
 
-**The reply token** is base64url JSON of
-`{ c: conversationId, s: streamId, m: latestInboundMessageId, r: revision, f: sendFenceRevision }`.
+**The reply token** is the versioned receipt
+`clients-reply:v1:<conversationId>:<streamId>:<latestInboundMessageId>:<revision>:<sendFenceRevision>`.
+Separating its public UUIDs lets it survive the credential scanner applied to
+tool results and durable context evidence. The decoder retains previously
+issued base64url JSON receipts for frozen approvals and crash checkpoints.
 It is not a secret and carries no authority: `clients_reply` re-resolves the
 access row and re-checks every value against the database. It exists so that
 what the agent answers is pinned to what the agent read, across a resumed run
