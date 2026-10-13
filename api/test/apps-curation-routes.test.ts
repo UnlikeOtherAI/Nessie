@@ -29,7 +29,7 @@ dbTest('app curation uses live platform authority, immutable candidates and exac
   try {
     await prisma.user.createMany({ data: [userId, otherId].map((id) => ({ id,
       email: `${id}@app-curation.test`, displayName: id, superAdmin: id === userId })) })
-    await prisma.mcpCatalogEntry.create({ data: { id: appId, name: `curation-${appId}`,
+    await prisma.mcpCatalogEntry.create({ data: { id: appId, name: `curation-${appId.slice(0, 12)}`,
       label: 'Public guide', description: 'Read project information', protocol: 'http', authMethod: 'none',
       defaultTransportConfig: { transport: 'http', url: 'https://catalogue.invalid/mcp' },
       visibility: 'public', status: 'published', trustLevel: 'verified', moderationState: 'approved', createdBy: userId,
