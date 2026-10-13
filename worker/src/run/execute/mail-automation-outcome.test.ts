@@ -23,6 +23,9 @@ test('quiet eligibility requires a durable mail dispatch and excludes interactiv
   assert.equal(await isUnattendedMailAutomation(deps, { ...payload, interactive: true }, context), false)
   assert.equal(queries, 0)
   assert.equal(await isUnattendedMailAutomation(deps, payload, context), true)
+  assert.equal(await isUnattendedMailAutomation(deps, payload, {
+    ...context, agent: { ...context.agent, agentKind: 'shared' },
+  }), true, 'an authorized ordinary mail-routing agent has the same exact native receipt boundary')
   eventType = 'ticket.created'
   assert.equal(await isUnattendedMailAutomation(deps, payload, context), false)
   assert.equal(await isUnattendedMailAutomation(deps, payload, { ...context, run: { ...context.run,
