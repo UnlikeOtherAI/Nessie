@@ -55,6 +55,17 @@ try {
     await size().selectOption('100')
     await page.reload()
     assert.equal(await size().inputValue(), '100')
+    for (const surface of ['threads', 'sync']) {
+      await open(surface)
+      await size().selectOption('100')
+      await page.waitForURL((url) => [...url.searchParams].some(([key, value]) => key.endsWith('limit') && value === '100'))
+      await page.reload()
+      await size().waitFor()
+      assert.equal(await size().inputValue(), '100')
+      await page.screenshot({ path: resolve(artifacts, `${surface}-100-reloaded-${width}.png`), fullPage: true })
+      const requests = await page.evaluate(() => window.indexFixture.calls)
+      assert.ok(requests.some((request) => request.path.includes('limit=100')), `${surface} bounded request`)
+    }
     await open('agents', 'other-reader')
     assert.equal(await size().inputValue(), '25')
     await open('agents')
