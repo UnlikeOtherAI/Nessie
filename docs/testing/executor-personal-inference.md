@@ -273,3 +273,10 @@ fixture uses the public record schema and valid status/identifiers; its private
 desktop/phone journey was rerun successfully.
 
 The actual HTTP nonempty-core fixture removes its owned document space before its agent in one cleanup transaction. Cleanup completes before the fixture teardown hook; assertion and cleanup failures are preserved separately and reported together, so teardown cannot replace the original HTTP/provider/source assertion.
+
+At `00465487d`, the Maxis focused server/executor/admin gate passes all137 tasks;
+the additional shared knowledge gate passes7/7. PostgreSQL suites ran against
+the exclusive migrated database. This includes the repaired HTTP nonempty-core
+case, real source/Save contention in both orders, receipt capacity, scoped
+admission and auxiliary omission. It does not establish native actor activation,
+an installed authentication-to-answer journey or live OpenAI account access.
