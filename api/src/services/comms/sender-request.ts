@@ -49,9 +49,10 @@ export const requestCommsSenderReply = async (
   select: { id: true, conversationId: true, streamId: true, stream: { select: { endpointId: true } } } })
   if (!rows.length) refuse('NO_EMAILS', 'There are no emails in this selection.')
   if (rows.length > 200) refuse('SELECTION_TOO_LARGE', 'Select up to 200 emails for one request.')
-  if (input.selection.kind === 'selected' && (rows.length !== input.selection.messageIds.length
-    || rows.some((row) => !input.selection.messageIds.includes(row.id)))) {
-    refuse('SELECTION_CHANGED', 'Some selected emails are no longer available.')
+  if (input.selection.kind === 'selected') {
+    const messageIds = input.selection.messageIds
+    if (rows.length !== messageIds.length || rows.some((row) => !messageIds.includes(row.id)))
+      refuse('SELECTION_CHANGED', 'Some selected emails are no longer available.')
   }
   const ordered = input.selection.kind === 'selected'
     ? input.selection.messageIds.map((id) => rows.find((row) => row.id === id)!) : rows
