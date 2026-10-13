@@ -259,6 +259,7 @@ is still pending and is not established by these browser fixtures.
 Knowledge provider unit fixtures explicitly model public deployment-owned pages for the two source-admission metadata queries; every other query remains delegated to its existing fixture handler or throws when absent. They do not classify unknown source fixtures as deployment.
 
 The nonempty atomic HTTP core fixture also switches the current agent to deployment funding, executes delayed real-database knowledge jobs against a throwing model client, repeats source admission, and checks the database refuses private-marker downgrade.
+
 Knowledge source stamping also compares the current private/core agent set after acquiring source locks. A changed page/core attachment scope yields no admission, so an old candidate set cannot authorize deployment embedding.
 
 Actual PostgreSQL knowledge fixtures hold both source-first and Save-first transactions, observe real blocking, and verify original personal versions remain omitted after Save while a deployment-owned private version still admits embeddings. No transcript/model client is part of source admission. Central execution is pending.
