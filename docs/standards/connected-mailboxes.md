@@ -338,8 +338,11 @@ the named monitor's unresolved authorization failure.
   `gmail_draft_send` or `mailbox_send` approval may fetch one frozen full
   envelope/body preview only for its pinned approver; public approval reads
   never contain that content. The client drops the preview at resolution, and
-  Gmail send still checks the frozen draft fingerprint. Gmail standing-grant
-  controls require that exact preview; mailbox sends retain no standing grant.
+  Gmail send still checks the frozen draft fingerprint and consumed human
+  decision at final dispatch. Saved Google standing grants apply to Calendar
+  only; neither those grants nor any connected-mail access mode waive email
+  review. Direct human undo holds carry a server-written content fingerprint;
+  legacy holds without it return to the same unsent draft for review.
 - **SMTP/IMAP searches are recent and explicit about their boundary.** A search
   walks at most twenty structural UID windows (the newest 2,000 UIDs), never a
   mailbox-wide `SEARCH`; when it has not filled the requested result limit by
