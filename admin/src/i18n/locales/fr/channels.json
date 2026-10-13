@@ -1218,7 +1218,6 @@
     "cancelEmpty": "⚠️ Cette exécution a été annulée avant de produire une réponse. Envoyez un nouveau message pour réessayer.",
     "approvalTool": "⚠️ J’ai besoin d’une approbation avant de pouvoir exécuter {{toolName}}.",
     "approvalEmail": "L’e-mail est prêt à être vérifié. Choisissez Envoyer ou Annuler.",
-    "emailCancelled": "L’e-mail a été annulé. Aucun message n’a été envoyé.",
     "emailExpired": "La vérification de l’e-mail a expiré. Aucun message n’a été envoyé.",
     "approvalReview": "La vérification automatique demande une approbation avant l’exécution de {{toolName}} : {{reason}}",
     "approvalTicket": "J’ai besoin de votre approbation avant de publier ce commentaire et ses captures d’écran.",
