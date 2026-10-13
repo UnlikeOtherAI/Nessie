@@ -206,6 +206,8 @@ test('rejects Graph continuations outside the fixed public Graph API origin', ()
 
 test('discovers Graph folders and classifies auth and policy failures structurally', async () => {
   const connector = createMicrosoftConnector(deps(makeFetch((url) => {
+    if (url.includes('/junkemail?')) return { status: 200, body: { id: 'junk' } }
+    if (url.includes('/deleteditems?')) return { status: 200, body: { id: 'trash' } }
     if (url.includes('mailFolders')) {
       return {
         status: 200,
@@ -446,6 +448,8 @@ test('folder discovery follows real nested provider folders and keeps paging bou
   const calls: string[] = []
   const connector = createMicrosoftConnector(deps(makeFetch((url) => {
     calls.push(url)
+    if (url.includes('/junkemail?')) return { status: 200, body: { id: 'junk' } }
+    if (url.includes('/deleteditems?')) return { status: 200, body: { id: 'trash' } }
     if (url.includes('/mailFolders/parent/childFolders')) return { status: 200, body: { value: [
       { id: 'child', displayName: 'Customer archive', childFolderCount: 0 },
     ] } }
@@ -453,6 +457,20 @@ test('folder discovery follows real nested provider folders and keeps paging bou
   })))
   const resources = await connector.discoverResources(connection())
   assert.deepEqual(resources.map((row) => row.externalId), ['parent', 'child'])
-  assert.equal(calls.length, 2)
+  assert.equal(calls.length, 4)
   assert.ok(calls.every((url) => url.startsWith('https://graph.microsoft.com/')))
+})
+
+test('Graph v1 folder discovery excludes provider Junk/Trash identities without beta-only wellKnownName', async () => {
+  const connector = createMicrosoftConnector(deps(makeFetch((url) => {
+    if (url.includes('/junkemail?')) return { status: 200, body: { id: 'opaque-junk' } }
+    if (url.includes('/deleteditems?')) return { status: 200, body: { id: 'opaque-trash' } }
+    assert.equal(url.includes('wellKnownName'), false)
+    return { status: 200, body: { value: [
+      { id: 'opaque-junk', displayName: 'Spam (provider locale)' },
+      { id: 'opaque-trash', displayName: 'Deleted (provider locale)' },
+      { id: 'work', displayName: 'Junk projects' },
+    ] } }
+  })))
+  assert.deepEqual((await connector.discoverResources(connection())).map((row) => row.syncEnabled), [false, false, true])
 })
