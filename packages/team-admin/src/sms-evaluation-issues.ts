@@ -3,7 +3,7 @@ import { SmsDomainError } from './sms-domain.js'
 
 const Result = z.object({ passed: z.boolean(), requirement_name: z.string().optional(),
   object_type: z.string().optional(), failure_reason: z.string().max(2000).nullable().optional(),
-  error_code: z.number().int().optional(),
+  error_code: z.number().int().nullable().optional(),
   invalid: z.array(z.object({ object_field: z.string(), failure_reason: z.string().max(2000) })).optional() })
 /** Document attributes belong to their evidence requirement, even when an end-user field has the same name. */
 export const smsEvaluationIssues = (results: unknown[]) => results.flatMap((raw) => {
