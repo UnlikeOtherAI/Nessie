@@ -323,6 +323,11 @@ then select **Transfer**. This directly changes the private connection's owner;
 the recipient does not receive an invitation or have to accept it. Shared team
 mailboxes and provider-native Gmail/Microsoft connections do not offer this action.
 
+In UOA-bound organisations, the picker reads profile fields from UOA's
+organisation directory and filters stable subjects against the live selected-team
+roster. The transfer rechecks that roster; cached display profiles cannot retain
+eligibility after team membership is removed. No email or agent is a recipient.
+
 The new owner can immediately open the mailbox. The former owner loses access,
 and every existing agent grant is removed. The new owner chooses their own
 agents from **Agents with access**. The encrypted mail credential stays with the
