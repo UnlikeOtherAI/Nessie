@@ -80,16 +80,25 @@ request journal and inference. Voice uses its own loadable catalogue, explains
 its direct access and the `pa_send` doorway to separately authorized typed work.
 Utility-only compaction/formatting calls retain their specialized instructions.
 
-External-product chat proxies run outside Nessie's inference boundary. Their
-contract accepts a user message, not a host system prompt; all-agent awareness
-there requires upstream product support. Nessie preserves the original user
-message rather than inserting instructions into it or claiming coverage.
+External-product chat proxies send the same glossary and a fresh access line in
+the versioned `hostContext` field, separately from the unchanged user message.
+Their Nessie access is `no`: this transport provides no Nessie tool bridge.
+Upstream product capabilities remain separately governed by its admitted tools.
+DeepSignal applies this request-local context at every inference across all role
+packs and awaited child agents; it is never transcript or memory content.
+Every external chat result must acknowledge `hostContextVersion: 1`; missing or
+unsupported acknowledgement fails the turn with an update-required card.
+The failure body uses the existing localized `format` notice; its card carries
+the protocol diagnostic `HOST_CONTEXT_VERSION_UNSUPPORTED`, with the same notice
+metadata on `stream.done` and the persisted message.
+The upstream contract and rollout order are in
+[external tool integration](../external-tool-integration.md#external-agent-products-deepsignal).
 
 The focused regression is `DATABASE_URL=… TZ=UTC pnpm exec turbo run
 test:product-awareness --filter=@nessie/worker --filter=@nessie/runtime
 --filter=@nessie/api --concurrency=2`, on a dedicated migrated database; then
 rebuild the worker. It covers live access projection, voice, task processors,
-provider serialization and the unchanged external proxy contract. Deterministic
+provider serialization and the external host-context contract. Deterministic
 coverage proves supplied context, not live-model interpretation.
 The opt-in `eval:product-awareness` worker task prints six synthetic dialogues
 against a loopback model for human assessment (English, Czech and informal

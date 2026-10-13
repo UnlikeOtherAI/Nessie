@@ -7,6 +7,7 @@ export const windowTurn = (input: {
   basisScopes?: Array<{ scopeId: string; scopeType: string }>
   content: string
   id: string
+  metadata?: Record<string, string>
   rootMessageId?: string | null
 }) => ({
   agent: input.agentId ? { name: 'Boron' } : null,
@@ -16,7 +17,7 @@ export const windowTurn = (input: {
   createdAt: new Date(Date.UTC(2026, 9, 12, 9, 0, 0) + input.at * 1000),
   disclosureSources: [],
   id: input.id,
-  metadata: null,
+  metadata: input.metadata ?? null,
   onBehalfOfUserId: null,
   role: input.agentId ? 'assistant' as const : 'user' as const,
   rootMessageId: input.rootMessageId ?? null,

@@ -110,7 +110,7 @@ export const prepareRunExecution = async (
     consumedSources: context.consumedSources,
     files: fileServiceFor(deps.prisma),
     organizationId: context.channel.organizationId,
-    principalUserId: context.run.principalUserId ?? null,
+    runId: context.run.id,
     threadId: context.run.threadId,
     ...(admission.ticketWorkRun ? { ticketWorkAgentId: context.agent.id } : {}),
     ...(readsRoomHistoryAsRoom(runDelegationFacts(context), liveRequester)

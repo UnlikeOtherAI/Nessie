@@ -1,4 +1,5 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
+import { z } from 'zod'
 import { detectSecrets, parseRunId, type RunStatus } from '@nessie/schemas'
 
 import type { RunSteeringInputView } from '../contracts/messaging.js'
@@ -22,6 +23,8 @@ export const STEERING_INPUT_SELECT = {
   chunkId: true,
   droppedAt: true,
   dropReason: true,
+  sentToChatAt: true,
+  sentMessageId: true,
 } as const satisfies Prisma.RunSteeringInputSelect
 
 export type SteeringInputRow = Prisma.RunSteeringInputGetPayload<{ select: typeof STEERING_INPUT_SELECT }>
@@ -39,7 +42,29 @@ export const toSteeringInputView = (row: SteeringInputRow): RunSteeringInputView
     dropReason: state === 'dropped' ? row.dropReason : null,
     // BigInt ids never survive JSON.stringify; chunk ids travel as decimal strings.
     chunkId: row.chunkId?.toString() ?? null,
+    sentToChatAt: row.sentToChatAt?.toISOString() ?? null,
+    sentMessageId: row.sentMessageId ?? null,
   }
+}
+
+/** Keep the chat send's receipt in the same transaction as the accepted message. */
+export const recordThoughtSteerChatSend = async (
+  tx: Prisma.TransactionClient,
+  message: {
+    clientMessageId: string | null; createdAt: Date; id: string; rootMessageId: string | null
+    threadId: string; userId: string | null
+  },
+): Promise<void> => {
+  // Ordinary composer keys need not be UUIDs; only a thought input's key can match.
+  const key = z.string().uuid().safeParse(message.clientMessageId)
+  if (!message.userId || !key.success) return
+  await tx.runSteeringInput.updateMany({
+    where: {
+      id: key.data, userId: message.userId, droppedAt: { not: null }, sentToChatAt: null,
+      run: { threadId: message.threadId, replyRootMessageId: message.rootMessageId },
+    },
+    data: { sentToChatAt: message.createdAt, sentMessageId: message.id },
+  })
 }
 
 export type SteerRunResult =

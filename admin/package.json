@@ -4,6 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "test:thought-steering": "node scripts/run-tests.mjs unit test/thought-timeline.test.ts test/thinking-message-entry.test.ts test/thought-process-reopen.test.ts",
     "test:e2e:tool-feedback": "node e2e/tool-feedback/capture.mjs && node e2e/tool-feedback/routed.mjs",
     "test:kelpie": "node --test --import tsx test/kelpie-composer.test.ts",
     "test:e2e:kelpie": "node e2e/kelpie/run.mjs",

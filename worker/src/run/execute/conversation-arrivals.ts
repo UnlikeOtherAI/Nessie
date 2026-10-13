@@ -1,5 +1,6 @@
 import type { PrismaClient } from '@prisma/client'
 import type { ProviderMessage } from '@nessie/runtime'
+import { readPostedByRunId } from '@nessie/schemas'
 
 import { redactMessageContent } from '../message-redaction.js'
 import { arrivedAfter, watermarkAfter, type ConversationWatermark } from './conversation-watermark.js'
@@ -36,8 +37,7 @@ import {
 /** What a run reads its conversation with: the window's admission and scope, and whose posts are its own. */
 export type ConversationReader = ConversationAdmission & ConversationScope & {
   agentId: string
-  /** The run's person slot: a presence's posts carry it as `onBehalfOfUserId`. */
-  principalUserId: string | null
+  runId: string
 }
 
 /** One message that arrived, as the run reads it. */
@@ -50,13 +50,11 @@ export type ConversationArrival = {
 }
 
 /**
- * The run's own posts: what this agent wrote here in this run's slot. Runs
- * serialise per agent, person slot and container thread (`thread-run-claim.ts`),
- * so a post of the slot after the run's window is this run's — a reply in
- * progress, a card — and the run already holds what it said.
+ * The run's own posts carry its stamp, including user-role posts made as its
+ * delegating person. Sender identity alone cannot identify which run wrote it.
  */
 const isOwnPost = (reader: ConversationReader, row: ConversationTurnRow): boolean =>
-  row.agentId === reader.agentId && (row.onBehalfOfUserId ?? null) === reader.principalUserId
+  readPostedByRunId(row.metadata) === reader.runId
 
 /**
  * Every message after the mark, oldest first, less the run's own posts; and
