@@ -28,4 +28,5 @@ contract tests. Run the API gate through Turbo with an exclusive migrated
 `pnpm --filter @nessie/admin test:e2e:ai-email`, using the worktree's resolved
 ports. It checks exact direct text, drafting with and without a brief, editing,
 reload recovery, human Send, cancellation and failure retention at 1280, 390
-and 320 px. `COMMS_SHOTS_DIR` preserves screenshots outside the worktree.
+and 320 px, plus the action layout in all seven locales at 320 px.
+`COMMS_SHOTS_DIR` preserves screenshots outside the worktree.
