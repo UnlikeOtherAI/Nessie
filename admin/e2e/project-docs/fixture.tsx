@@ -1,7 +1,7 @@
 import { ApiClientError, ApiClientProvider, type ApiClient } from '@nessie/client-core'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { createRoot } from 'react-dom/client'
-import { MemoryRouter } from 'react-router-dom'
+import { createMemoryRouter, RouterProvider } from 'react-router-dom'
 import { ProjectDocsTab } from '../../src/pages/project/ProjectDocsTab'
 import { AuthSessionContext, type AuthSessionContextValue } from '../../src/providers/auth-session-context'
 import { ToastProvider } from '../../src/providers/ToastProvider'
@@ -75,13 +75,17 @@ const client = {
 Object.assign(window, { __projectDocsFixture: { writes, pages, spaceId, projectId } })
 const queries = new QueryClient({ defaultOptions: { queries: { retry: false } } })
 const session = { token: 'isolated-project-docs', me: null } as AuthSessionContextValue
+const router = createMemoryRouter([{
+  path: '*',
+  element: <LocalBackProvider><ToastProvider><div className="flex h-screen min-h-0 flex-col">
+    <ProjectDocsTab projectId={projectId} />
+  </div></ToastProvider></LocalBackProvider>,
+}], { initialEntries: [
+  `/projects/${projectId}/docs?view=${params.get('view') ?? 'columns'}&cursor=unrelated-list-page`,
+] })
 document.documentElement.dataset.theme = 'nessie'
 void initializeLocalization().then(() => createRoot(document.getElementById('root')!).render(
   <QueryClientProvider client={queries}><AuthSessionContext.Provider value={session}>
-    <ApiClientProvider client={client}><MemoryRouter initialEntries={[
-      `/projects/${projectId}/docs?view=${params.get('view') ?? 'columns'}&cursor=unrelated-list-page`,
-    ]}><LocalBackProvider><ToastProvider><div className="flex h-screen min-h-0 flex-col">
-      <ProjectDocsTab projectId={projectId} />
-    </div></ToastProvider></LocalBackProvider></MemoryRouter></ApiClientProvider>
+    <ApiClientProvider client={client}><RouterProvider router={router} /></ApiClientProvider>
   </AuthSessionContext.Provider></QueryClientProvider>,
 ))
