@@ -13,7 +13,8 @@ test('settings save cannot rewind a concurrently established folder arrival curs
 })
 
 test('new ownership baselines replace prior captures and malformed stored state', () => {
-  assert.deepEqual(mergeMailboxFolderBaselines({ Requests: { ownershipRevision: 1, status: after } }, { Requests: before }, 2), {
+  assert.deepEqual(mergeMailboxFolderBaselines({ Requests: { ownershipRevision: 1, status: after } },
+    { Requests: before }, 2), {
     Requests: { ownershipRevision: 2, status: before },
   })
   assert.deepEqual(mergeMailboxFolderBaselines({ malformed: true }, { Requests: before }, 2), {

@@ -623,6 +623,7 @@ configuration are checked before each metadata read and again under the save
 lock. Concurrent arrival cursors are preserved. A private mailbox transfer
 clears folder settings and baselines and disables the former owner's dedicated
 routing triggers in the same transaction as the ownership change.
+
 Clients draft-mode email replies render through the same canonical card block
 renderer as personal mail compose forms. The full frozen recipient, subject
 and body are fetched from an approver-authorized preview route. Send approves
