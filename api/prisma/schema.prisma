@@ -9185,6 +9185,8 @@ enum CommsSubscriptionStatus {
 /// connection is never shared across a team. The unique key makes
 /// re-connecting the same provider account idempotent.
 model CommsConnection {
+  /// Product routing preferences only; per selected team, never an access grant.
+  mailAutomationSettings Json @default("{}") @map("mail_automation_settings")
   id                     String                @id @default(uuid()) @db.Uuid
   organizationId         String                @map("organization_id") @db.Uuid
   /// The team the person connected it in. A person's account is that team's:
@@ -11246,6 +11248,8 @@ model BrowserSecretFill {
 /// One connection is one honest `mailbox.full` grant, and which agents may use
 /// it is decided per pair in `mailbox_connection_agent_access`.
 model MailboxConnection {
+  /// Product routing preferences only; private account teams remain independent.
+  mailAutomationSettings Json @default("{}") @map("mail_automation_settings")
   id              String                   @id @default(uuid()) @db.Uuid
   organizationId  String                   @map("organization_id") @db.Uuid
   /// Exactly one of these is set; the CHECK constraint is the scope.
