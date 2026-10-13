@@ -125,6 +125,17 @@ export const useCommsAssignees = (id: string | undefined, enabled: boolean) => {
   })
 }
 
+export const useRetryCommsFiles = () => {
+  const api = useApiClient()
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: (messageId: string) => api.post<{ retried: number }>(
+      `/api/comms/messages/${encodeURIComponent(messageId)}/attachments/retry`, {},
+    ),
+    onSuccess: () => client.invalidateQueries({ queryKey: customerCommsKeys.all }),
+  })
+}
+
 export const useCommsMutation = (id: string) => {
   const api = useApiClient()
   const client = useQueryClient()
@@ -159,12 +170,7 @@ export const useCommsMutation = (id: string) => {
       onSuccess: refresh,
     }),
     /** Asks again for a customer's files whose download was given up on. */
-    retryFiles: useMutation({
-      mutationFn: (messageId: string) => api.post<{ retried: number }>(
-        `/api/comms/messages/${encodeURIComponent(messageId)}/attachments/retry`, {},
-      ),
-      onSuccess: refresh,
-    }),
+    retryFiles: useRetryCommsFiles(),
     claim: useMutation({
       mutationFn: (expectedRevision: number) => api.post(`${base}/claim`, { expectedRevision }),
       onSuccess: refresh,

@@ -9,10 +9,10 @@ type Draft = { mailboxAddress: string; to: string[]; cc?: string[]; bcc?: string
 
 /** The chat email card's fields, shared by frozen approvals and editable Clients replies. */
 export const MailDraftForm = ({ draft, loading, failed, pending, error, onSend, onCancel, onBodyChange,
-  attachments, showHeading = true }: {
+  attachments, replyContext, showHeading = true }: {
   draft?: Draft; loading: boolean; failed: boolean; pending: boolean; error: string | null
   onSend: () => void; onCancel: () => void; onBodyChange?: (body: string) => void
-  attachments?: ReactNode
+  attachments?: ReactNode; replyContext?: ReactNode
   showHeading?: boolean
 }) => {
   const { t } = useTranslation('channels')
@@ -40,6 +40,7 @@ export const MailDraftForm = ({ draft, loading, failed, pending, error, onSend, 
     {showHeading ? <header className="agent-card-header"><h3 className="agent-card-title">{t('child.emailToSend')}</h3></header> : null}
     <div className="agent-card-body">
       {reviewedDraft ? <>
+        {replyContext}
         <AgentCardBlocks {...shared} blocks={headers} disabled onValueChange={() => undefined} />
         <AgentCardBlocks {...shared} blocks={body} disabled={pending || loading || !onBodyChange}
           onValueChange={(_key, value) => onBodyChange?.(String(value))} />

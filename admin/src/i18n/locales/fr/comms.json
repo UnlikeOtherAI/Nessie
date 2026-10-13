@@ -714,5 +714,21 @@
     "billingUnavailable": "Les SMS prépayés ne sont pas configurés sur ce serveur Nessie : rien n’a été envoyé.",
     "unavailable": "Ce numéro ne peut pas envoyer vers cette destination pour le moment : rien n’a été envoyé.",
     "failed": "Le SMS n’a pas pu être envoyé. Réessayez."
+  },
+  "sender": {
+    "conversations": "{{count}} conversations",
+    "askAgent": "Demander à {{agent}}",
+    "selected": "{{count}} e-mails sélectionnés",
+    "all": "Les {{count}} e-mails",
+    "clear": "Effacer la sélection",
+    "instructions": "Instructions pour l’agent",
+    "placeholder": "Dites à l’agent ce qu’il doit vérifier et comment répondre à ces e-mails…",
+    "prepare": "Préparer la réponse",
+    "noAgent": "Ajoutez un agent de réponse dans les paramètres de ce canal e-mail.",
+    "select": "Sélectionner l’e-mail : {{subject}}",
+    "openConversation": "Ouvrir la conversation",
+    "retry": "Réessayer l’instruction",
+    "retryHelp": "Réessayez de récupérer cette instruction avant de la modifier.",
+    "replyTarget": "E-mail auquel répondre"
   }
 }
