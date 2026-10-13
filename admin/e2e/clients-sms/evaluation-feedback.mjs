@@ -13,6 +13,7 @@ export const verifyEvaluationFeedback = async ({ page, origin, artifacts, contro
     await page.getByText(message, { exact: true }).waitFor()
     for (const [label, value] of [['Representative’s first name', 'Alex'], ['Representative’s last name', 'Example']]) {
       const field = page.getByLabel(label, { exact: false })
+      await field.and(page.locator('[aria-invalid="true"]')).waitFor({ state: 'hidden' })
       assert.equal(await field.inputValue(), value)
       assert.notEqual(await field.getAttribute('aria-invalid'), 'true', 'Document feedback never marks saved names invalid')
     }
