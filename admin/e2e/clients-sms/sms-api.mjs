@@ -392,9 +392,7 @@ export const createSmsApi = () => {
         application.issues = [{ key: 'name_of_auth_rep_info', message: 'Add the identity document.' },
           { key: 'first_name', message: 'The document first name must match the business information.' },
           { key: 'last_name', message: 'The document last name must match the business information.' }]
-        evaluationFeedback.set(application.id, [{ key: 'name_of_auth_rep_info', message: 'Add the identity document.'
-          + ' The document first name must match the business information.'
-          + ' The document last name must match the business information.' }])
+        evaluationFeedback.set(application.id, [{ key: 'name_of_auth_rep_info', message: 'Add the identity document.' }])
       }
       if (scenario === 'legal') {
         const application = state.applications.find((row) => row.id === 'b4360372-a950-4de6-8d08-f0e2763777d6')

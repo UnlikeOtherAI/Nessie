@@ -6,15 +6,14 @@ test('document name failures stay on the identity requirement, not the saved rep
   assert.deepEqual(smsEvaluationIssues([
     { object_type: 'business', passed: true, invalid: [] },
     { object_type: 'government_issued_document', requirement_name: 'name_of_auth_rep_info', passed: false,
-      failure_reason: 'Add the identity document.', invalid: [
+      error_code: 22216, failure_reason: 'Add the identity document.', invalid: [
         { object_field: 'first_name', failure_reason: 'The document first name must match the business information.' },
         { object_field: 'last_name', failure_reason: 'The document last name must match the business information.' },
       ] },
     { object_type: 'power_of_attorney', requirement_name: 'auth_of_auth_rep_info', passed: false,
       failure_reason: 'Add proof of authority.', invalid: [] },
   ]), [
-    { key: 'name_of_auth_rep_info', message: 'Add the identity document. The document first name must match the'
-      + ' business information. The document last name must match the business information.' },
+    { key: 'name_of_auth_rep_info', message: 'Add the identity document.' },
     { key: 'auth_of_auth_rep_info', message: 'Add proof of authority.' },
   ])
 })
