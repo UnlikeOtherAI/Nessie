@@ -42,7 +42,9 @@ applying the ownership CHECK, then starting the release whose room writer uses
 writer would otherwise violate the new CHECK.
 
 Focused verification uses `DATABASE_URL=… pnpm exec turbo run test:clients-ownership
---filter=@nessie/api --filter=@nessie/admin --concurrency=1`. The database gate
+--filter=@nessie/api --filter=@nessie/admin --filter=@nessie/team-admin
+--filter=@nessie/runtime --filter=@nessie/memory --filter=@nessie/worker
+--concurrency=1`. The database gate
 covers current team and revoked access, stale membership/favorites, per-viewer
 inbound news, foreign thread refusal and an isolated upgrade preserving room,
 thread, run and approval references. The local headless `test:e2e:clients-menu`
