@@ -153,7 +153,8 @@ export const ConnectedMailPage = () => {
   const markRead = useMarkConnectedMailRead()
   const opened = useRef<string | null>(null)
   useEffect(() => {
-    if (!entitledAddress || !threadId || isCompose || !conversation.data?.messages.length || conversation.data.id !== threadId) return
+    if (!entitledAddress || !threadId || isCompose || !conversation.data?.messages.length
+      || conversation.data.id !== threadId) return
     const messageIds = conversation.data.messages.map((message) => message.id)
     const identity = JSON.stringify([entitledAddress.source, entitledAddress.accountId, threadId, messageIds])
     if (opened.current === identity) return

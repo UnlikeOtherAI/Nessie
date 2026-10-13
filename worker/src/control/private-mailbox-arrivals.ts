@@ -58,7 +58,8 @@ export const dispatchPrivateMailboxArrival = async (
   }
   const folder = input.folder ?? 'INBOX'
   for (const teamId of teams) {
-    if (resolveMailAutomationAction(mailbox.mailAutomationSettings, teamId, [folder], { automationExcluded: input.automationExcluded }) === 'none') continue
+    if (resolveMailAutomationAction(mailbox.mailAutomationSettings, teamId, [folder],
+      { automationExcluded: input.automationExcluded }) === 'none') continue
     await enqueueQueueJob(tx, {
     topic: 'trigger.event.dispatch',
     idempotencyKey: `private-mail-arrival:${input.accountId}:${input.receiptId}:${teamId}`,
