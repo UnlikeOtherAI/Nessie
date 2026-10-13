@@ -1,8 +1,8 @@
 import type { PrismaClient, RunReplyPlacement } from '@prisma/client'
 import { canReadDashboardConversation } from '@nessie/dashboard'
-import { agentWorkingInTeamWhere, channelInTeamWhere, NO_SELECTED_TEAM_ID } from '@nessie/db'
+import { agentWorkingInTeamWhere, channelInTeamWhere, NO_SELECTED_TEAM_ID, resolveChannelOwningTeamId } from '@nessie/db'
 import type { RunStatus } from '@nessie/schemas'
-import { buildAgentVisibilityWhere, resolveChannelOwningTeamId } from '@nessie/team-admin'
+import { buildAgentVisibilityWhere } from '@nessie/team-admin'
 
 // Statuses a run can be in while it is still live — the set the status surface
 // lists and the only set from which a run can be cancelled.
