@@ -58,7 +58,8 @@ test('a router path matched by more than one surface row is a seeded shadow', ()
 test('the routes outside the stack are the unauthenticated ones, not-found, and the document window', () => {
   assert.deepEqual(
     routerPaths.filter((routerPath) => OUTSIDE_STACK_PATHS.includes(routerPath)).sort(),
-    ['*', '/bootstrap', '/documents/:spaceId/:pageId', '/login', '/login/completing'],
+    // The unsubscribe page is a recipient's, reached from an email's footer, so it is unauthenticated too.
+    ['*', '/bootstrap', '/documents/:spaceId/:pageId', '/login', '/login/completing', '/newsletter/unsubscribe/:token'],
   )
   // They are outside deliberately: no section, no depth, no Back.
   for (const outside of OUTSIDE_STACK_PATHS) {

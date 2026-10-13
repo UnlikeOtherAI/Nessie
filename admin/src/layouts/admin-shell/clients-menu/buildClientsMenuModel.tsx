@@ -19,12 +19,20 @@ import type { CommsConversationCounts } from '../../../facades/comms/overview'
 import type { CommsTeam } from '../../../facades/comms/teams'
 import { compareClientsNames, mailboxOrderId, orderMailboxes } from './mailbox-order'
 import {
+  COMMS_NEWSLETTER_ROWS,
   commsContactsPath,
   commsMenuSection,
+  commsNewsletterPath,
   isCommsContactsRowActive,
   isCommsInboxRowActive,
+  isCommsNewsletterRowActive,
+  type CommsNewsletterRow,
   type CommsContactsRow,
 } from '../comms-menu'
+
+const NEWSLETTER_ICONS: Record<CommsNewsletterRow, IconName> = {
+  campaigns: 'newsletter', performance: 'trendingUp', settings: 'settings',
+}
 
 const VIEWS = ['all', 'mine', 'unassigned'] as const
 const VIEW_ICONS: Record<(typeof VIEWS)[number], IconName> = {
@@ -35,6 +43,9 @@ const VIEW_ICONS: Record<(typeof VIEWS)[number], IconName> = {
 
 /** The shared menu asks for each section's open/closed state by its group id. */
 export const INBOX_EXPANSION_ID = groupExpansionId('inbox')
+
+/** Newsletter's section id, likewise. */
+export const NEWSLETTER_EXPANSION_ID = groupExpansionId('newsletter')
 
 /** Contacts' section id, likewise. */
 export const CONTACTS_EXPANSION_ID = groupExpansionId('contacts')
@@ -319,6 +330,18 @@ export const buildClientsMenuModel = ({
       header: { label: t.comms('navigation.inbox') },
       id: 'inbox',
       items: { items: underInbox, status: 'ready' },
+    },
+    // What the team sends, after what it receives: the campaigns, how they
+    // did, and the few settings that are not one campaign's.
+    {
+      header: { label: t.comms('navigation.newsletter') },
+      id: 'newsletter',
+      items: {
+        items: COMMS_NEWSLETTER_ROWS.map((row) =>
+          page(`newsletter:${row}`, t.comms(`navigation.${row === 'settings' ? 'settings' : row}`), NEWSLETTER_ICONS[row],
+            commsNewsletterPath(row), isCommsNewsletterRowActive(row, pathname, search))),
+        status: 'ready',
+      },
     },
     {
       header: {

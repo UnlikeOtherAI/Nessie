@@ -34,6 +34,8 @@ test('each route belongs to one main section of the Clients menu', () => {
   assert.equal(commsMenuSection('/comms/conversations/c1'), 'inbox')
   assert.equal(commsMenuSection('/comms/conversations/c1/client'), 'inbox')
   assert.equal(commsMenuSection('/mail/google/a1'), 'inbox')
+  assert.equal(commsMenuSection('/comms/newsletter'), 'newsletter', 'what the team sends is a section of its own')
+  assert.equal(commsMenuSection('/comms/newsletter/campaigns/c1/content'), 'newsletter')
   assert.equal(commsMenuSection('/comms/customers/hubspot/t/r'), 'contacts')
   assert.equal(commsMenuSection('/comms/crm-settings'), null)
   assert.equal(commsMenuSection('/comms'), null)

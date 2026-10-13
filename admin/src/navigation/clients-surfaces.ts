@@ -3,6 +3,45 @@ import type { Surface } from './page-types'
 /** Clients shares one stack for contact identities, CRM records, fields and conversations. */
 export const createClientsSurfaces = (commsRoot: string, adminRoot: string): Surface[] => [
   {
+    // The email builder: a flow over its campaign, whose Back is Done.
+    fillsViewport: true,
+    depth: 3,
+    identityOf: (match) => `newsletter-content:${match[1]}`,
+    keyScope: () => 'newsletter-content',
+    parentOf: (match) => ({ label: 'Back to campaign', pathname: `/comms/newsletter/campaigns/${match[1]}` }),
+    pattern: /^\/comms\/newsletter\/campaigns\/([^/]+)\/content$/,
+    root: commsRoot,
+    section: 'comms',
+    type: 'flow',
+  },
+  {
+    // One campaign: its setup while it is a draft, its report once sent. The
+    // report's tab and recipients filter live in the address.
+    fillsViewport: true,
+    depth: 2,
+    identityOf: (match) => `newsletter-campaign:${match[1]}`,
+    intent: { state: ['tab', 'show', 'q'] },
+    keyScope: () => 'newsletter-campaign',
+    parent: 'origin',
+    parentOf: () => ({ label: 'Back to Newsletter', pathname: '/comms/newsletter' }),
+    pattern: /^\/comms\/newsletter\/campaigns\/([^/]+)$/,
+    root: commsRoot,
+    section: 'comms',
+    type: 'detail',
+  },
+  {
+    // Newsletter: campaigns, performance and settings over one tab param; a
+    // list's "Send a newsletter" arrives with `new=1&list=<id>`, consumed once.
+    fillsViewport: true,
+    depth: 1,
+    intent: { consume: ['new', 'list'], state: ['tab', 'status', 'q', 'range'] },
+    parentOf: () => ({ label: 'Back to Clients', pathname: commsRoot }),
+    pattern: /^\/comms\/newsletter$/,
+    root: commsRoot,
+    section: 'comms',
+    type: 'detail',
+  },
+  {
     fillsViewport: true,
     depth: 2, pattern: /^\/comms\/records\/([^/]+)\/([^/]+)\/([^/]+)\/([^/]+)$/,
     identityOf: (match) => `crm-record:${match[1]}:${match[2]}:${match[3]}:${match[4]}`,

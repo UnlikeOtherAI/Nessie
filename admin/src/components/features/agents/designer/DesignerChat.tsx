@@ -10,6 +10,7 @@ import { VoiceDictationControl } from '../../channels/VoiceDictationControl'
 import { type VoiceDictationState, voiceDictationBlocksSubmit } from '../../channels/voice-dictation-state'
 import { formatDictationInsertion } from '../../../../lib/dictation-text'
 import { agentDisplayName } from '../agent-display-name'
+import type { AgentIdentity } from '../../../shared/agent-identity'
 import { MessageMarkdown } from '../../channels/MessageMarkdown'
 import { BillingRecoveryNotice } from '../../billing/BillingRecoveryNotice'
 
@@ -17,6 +18,11 @@ type DesignerChatProps = {
   error: DesignerChatError | null
   /** The chat-first half of the new-agent Create / Configure choice. */
   guidedCreation?: boolean
+  /**
+   * Which designer this is. Absent, the Agent Designer; the newsletter builder
+   * names its own, so the one panel serves every designer rather than a copy per screen.
+   */
+  identity?: { agent: AgentIdentity | null; name: string }
   messages: ChatMessage[]
   /**
    * Moves this conversation into the person's own Agent Designer DM, carrying
@@ -64,6 +70,7 @@ export const DesignerChat = ({
   continuingInChat,
   error,
   guidedCreation = false,
+  identity,
   messages,
   onContinueInChat,
   onSend,
@@ -79,8 +86,9 @@ export const DesignerChat = ({
 }: DesignerChatProps) => {
   const { t } = useTranslation('agents')
   const { token } = useAuthSession()
-  const designer = useAgentDesignerAgent()
-  const designerName = designer ? agentDisplayName(designer, t) : t('designer.chat.name')
+  const agentDesigner = useAgentDesignerAgent()
+  const designer = identity ? identity.agent : agentDesigner
+  const designerName = identity ? identity.name : agentDesigner ? agentDisplayName(agentDesigner, t) : t('designer.chat.name')
   const [voiceState, setVoiceState] = useState<VoiceDictationState>('idle')
   const scrollRef = useRef<HTMLDivElement>(null)
   const inputRef = useRef<HTMLTextAreaElement>(null)

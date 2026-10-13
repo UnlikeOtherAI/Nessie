@@ -58,6 +58,7 @@ import {
   CommsObjectsPage, CommsLocationsPage, CommsRecordDetailPage, CommsProfileModelPage,
   CommsCrmSettingsPage,
   CommsSavedRepliesPage,
+  CommsNewsletterPage, CommsNewsletterCampaignPage, CommsNewsletterContentPage, NewsletterUnsubscribePage,
   ConnectionsPage,
   HubSpotSyncPage,
   DocumentWindowPage,
@@ -204,6 +205,12 @@ export const router = createBrowserRouter([
     element: lazyElement(DocumentWindowPage, 'detail'),
   },
   {
+    // The page a newsletter's Unsubscribe link opens: a recipient, not a
+    // signed-in person, so it stands outside the shell like a document window.
+    path: '/newsletter/unsubscribe/:token',
+    element: lazyElement(NewsletterUnsubscribePage, 'detail'),
+  },
+  {
     element: <AdminShellLayout />,
     children: [
       { path: '/threads', element: lazyElement(ThreadsPage, 'list') },
@@ -347,6 +354,9 @@ export const router = createBrowserRouter([
       { path: '/comms/fields/:kind', element: lazyElement(CommsCrmFieldsPage, 'detail') },
       { path: '/comms/crm-settings', element: lazyElement(CommsCrmSettingsPage, 'detail') },
       { path: '/comms/saved-replies', element: lazyElement(CommsSavedRepliesPage, 'detail') },
+      { path: '/comms/newsletter', element: lazyElement(CommsNewsletterPage, 'detail') },
+      { path: '/comms/newsletter/campaigns/:campaignId', element: lazyElement(CommsNewsletterCampaignPage, 'detail') },
+      { path: '/comms/newsletter/campaigns/:campaignId/content', element: lazyElement(CommsNewsletterContentPage, 'detail') },
       { path: '/mail', element: lazyElement(ConnectedMailPage, 'feed') },
       { path: '/mail/:source/:accountId', element: lazyElement(ConnectedMailPage, 'feed') },
       {

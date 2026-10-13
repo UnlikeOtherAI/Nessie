@@ -11,7 +11,26 @@ import {
   type CommsInboxCriteria,
 } from '../../components/features/comms/inbox-criteria'
 
-export type CommsMenuSection = 'dashboard' | 'inbox' | 'contacts' | 'businesses' | 'locations'
+export type CommsMenuSection = 'dashboard' | 'inbox' | 'newsletter' | 'contacts' | 'businesses' | 'locations'
+
+/** Newsletter's rows: the campaigns, how they did, and its settings, one page under three tabs. */
+export const COMMS_NEWSLETTER_ROWS = ['campaigns', 'performance', 'settings'] as const
+export type CommsNewsletterRow = (typeof COMMS_NEWSLETTER_ROWS)[number]
+
+export const commsNewsletterPath = (row: CommsNewsletterRow): string =>
+  row === 'campaigns' ? '/comms/newsletter' : `/comms/newsletter?tab=${row}`
+
+/**
+ * A Newsletter row is current when its page is on screen: Campaigns on the
+ * home's default tab and on every campaign screen opened from it, the other
+ * two on their own tab.
+ */
+export const isCommsNewsletterRowActive = (row: CommsNewsletterRow, pathname: string, search: string): boolean => {
+  if (pathname !== '/comms/newsletter' && !pathname.startsWith('/comms/newsletter/')) return false
+  if (pathname !== '/comms/newsletter') return row === 'campaigns'
+  const tab = new URLSearchParams(search).get('tab')
+  return (tab === 'performance' || tab === 'settings' ? tab : 'campaigns') === row
+}
 
 const under = (pathname: string, prefix: string): boolean =>
   pathname === prefix || pathname.startsWith(`${prefix}/`)
@@ -26,6 +45,7 @@ export const commsMenuSection = (pathname: string): CommsMenuSection | null => {
   )
     return 'businesses'
   if (under(pathname, '/comms/dashboard')) return 'dashboard'
+  if (under(pathname, '/comms/newsletter')) return 'newsletter'
   if (under(pathname, '/comms/inbox') || under(pathname, '/comms/conversations') || under(pathname, '/mail'))
     return 'inbox'
   if (under(pathname, '/comms/businesses') || pathname === '/comms/fields/businesses') return 'businesses'
