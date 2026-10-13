@@ -5,6 +5,35 @@ const source = { repository: 'https://github.com/UnlikeOtherAI/nessie-skills', c
   changes: 'Reviewed for Nessie browser access.',
   distribution: { repository: 'https://github.com/UnlikeOtherAI/nessie-skills', commit: 'b'.repeat(40) },
   licenseNotices: [{ path: 'LICENSE', body: 'MIT licence\nCopyright Nessie\nPermission is hereby granted.' }] }
+const unslopSource = { repository: 'https://github.com/cursor/plugins',
+  commit: 'dbf49813a39c1a5389c5e28cb8e4c1c2379e2454', paths: ['pstack/skills/unslop/SKILL.md'],
+  authors: ['Lauren Tan'], license: 'MIT', notices: ['licenses/pstack-LICENSE.txt', 'NOTICE.md'],
+  changes: 'Adapted for Nessie. Browser evaluation uses synthetic check evidence.',
+  distribution: { repository: 'https://github.com/UnlikeOtherAI/nessie-skills',
+    commit: '82233671dc62d2d47540e727f75f93b1c1aeb386' },
+  licenseNotices: [{ path: 'licenses/pstack-LICENSE.txt', body: `MIT License
+
+Copyright (c) 2026 Lauren Tan
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.` }] }
+const classification = skill => skill.origin === 'nessie' ? 'nessie_made'
+  : skill.endorsed ? 'nessie_approved' : skill.latestReview?.state === 'clean' ? 'checked' : 'public_unverified'
 const skill = (n, name, category) => ({ id: id(n), slug: `skill-${n}`, name, category, categoryId: id(800),
   origin: 'nessie', source: null, defaultLoadMode: null, currentDigest: null, latestReview: null, endorsed: false,
   description: 'Use this guidance when a task needs a real browser.', revision: 1,
@@ -40,7 +69,11 @@ export const installTransport = async (context) => {
   for (const item of state.skills) item.categoryId = state.categories
     .find(category => category.name === item.category).id
   state.skills.push({ ...skill(400, 'Unslop', 'Everyday work and planning'),
-    categoryId: state.categories.at(-1).id, defaultLoadMode: 'always', description: 'Keep useful detail and remove filler.' })
+    categoryId: state.categories.at(-1).id, defaultLoadMode: 'always', description: 'Keep useful detail and remove filler.',
+    origin: 'community', source: unslopSource, currentDigest: 'c'.repeat(64), latestReview: {
+      id: id(981), subjectKind: 'skill_bundle', subjectId: id(400), digest: 'c'.repeat(64), scannerVersion: 1,
+      rubricVersion: 1, state: 'clean', model: 'synthetic-browser-fixture', units: [], createdAt: date,
+      completedAt: date } })
   state.reviewState = 'clean'
   state.agent = { id: id(700), name: 'Research assistant', role: 'Research', status: 'idle', ownerUserId: id(5),
     visibility: 'team', teamId: id(3), systemManaged: false, channelIds: [], todosEnabled: false,
@@ -52,7 +85,8 @@ export const installTransport = async (context) => {
       .map(skill => ({ skillId: skill.id, name: skill.name, slug: skill.slug,
         loadMode: state.policy.selections.find(row => row.skillId === skill.id)?.loadMode ?? skill.defaultLoadMode ?? 'available',
         defaultLoadMode: skill.defaultLoadMode,
-        inherited: !state.policy.selections.some(row => row.skillId === skill.id), classification: 'nessie_made',
+        inherited: !state.policy.selections.some(row => row.skillId === skill.id),
+        classification: classification(skill),
         available: Boolean(skill.publishedReleaseId), releaseId: skill.publishedReleaseId })) })
   await context.addInitScript(() => {
     localStorage.setItem('nessie.admin.token', 'platform-skills-eval')
@@ -197,14 +231,15 @@ export const installTransport = async (context) => {
         return paged(state.skills.filter(skill => skill.publishedReleaseId
           && (!categoryId || skill.categoryId === categoryId)
           && (!query || skill.name.toLowerCase().includes(query.toLowerCase())))
-          .map(skill => ({ ...skill, classification: 'nessie_made', releaseId: skill.publishedReleaseId })), row => row.id)
+          .map(skill => ({ ...skill, classification: classification(skill), releaseId: skill.publishedReleaseId })),
+        row => row.id)
       }
       const current = state.skills.find(skill => skill.id === suffix.split('/').at(-1))
       if (!current?.publishedReleaseId) return error(404, 'Published skill not found')
       return send({ skillId: current.id, name: current.name, releaseId: current.publishedReleaseId,
         path: url.searchParams.get('path') ?? 'SKILL.md', versionId: id(999), versionNumber: 1,
         contentHash: 'a'.repeat(64), body: `# ${current.name}\n\nUse this skill for clear, useful findings.`,
-        references: [], source: current.source, classification: 'nessie_made', offset: 0,
+        references: [], source: current.source, classification: classification(current), offset: 0,
         end: 70, totalCharacters: 70, nextOffset: null })
     }
     let data
