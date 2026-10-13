@@ -16,7 +16,6 @@ export type GmailSendAuthorization = {
   hostedEmailSend?: import('./hosted-email-send.js').HostedEmailSendCapability
   gmailDraftSendApproved?: true
   ticketPublicationReceipt?: import('@nessie/team-admin').TicketPublicationReceipt
-  gmailDraftSendStandingAuthorized?: true
 }
 
 type BuiltinRuntimeContextInput = {
@@ -136,7 +135,6 @@ export const createBuiltinToolExecutor = ({
         hostedEmailSend: authorization.hostedEmailSend,
         gmailDraftSendApproved: authorization.gmailDraftSendApproved,
         ticketPublicationReceipt: authorization.ticketPublicationReceipt,
-        gmailDraftSendStandingAuthorized: authorization.gmailDraftSendStandingAuthorized,
         disclosureShareAuthorized: authorization.disclosureShareAuthorized,
         signal: execution?.signal, expiresBy: execution?.expiresBy,
       }),
