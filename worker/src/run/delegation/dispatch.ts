@@ -83,7 +83,7 @@ export const createDelegation = async (
     const earlier = await tx.agentDelegation.findFirst({
       where: { rootRunId }, orderBy: { createdAt: 'asc' }, select: { rootAgentLimits: true },
     })
-    const rootAgentLimits = earlier?.rootAgentLimits ?? { ...effective, toolTimeoutMs: undefined }
+    const rootAgentLimits = earlier?.rootAgentLimits ?? { ...effective, toolIdleLimitMs: undefined }
     return tx.agentDelegation.create({ data: {
       actorContext: delegationActor(context.actorContext, {
         agentId: context.agentId, channelId: context.channel.id, organizationId: context.channel.organizationId,

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { createHmac } from 'node:crypto'
 import test from 'node:test'
 import { smsMonthlyCost, smsMessageCosts, smsCustomerQuotes } from '../src/sms-provider-pricing.js'
-import { smsMobileCountries, smsMobileInventory } from '../src/sms-provider-numbers.js'
+import { smsFindAvailableNumber, smsMobileCountries, smsMobileInventory } from '../src/sms-provider-numbers.js'
 import { smsAcquireNumber } from '../src/sms-provider-numbers.js'
 import { SmsProviderError, smsProviderRequest } from '../src/sms-provider-request.js'
 import type { SmsProviderContext } from '../src/sms-provider-request.js'
@@ -136,4 +136,43 @@ test('signature binds exact configured URL and every original field using the au
     signature }), false)
   assert.equal(verifySmsWebhook({ fields, publicUrl: publicUrl + '2', authToken, signature }), false)
   assert.equal(verifySmsWebhook({ fields, publicUrl, authToken: 'api-key-secret', signature }), false)
+})
+
+test('a chosen number is asked for exactly, with the inventory filters, because every listing is a new sample', async () => {
+  let read = 0
+  const provider = context(null)
+  provider.fetchImpl = async (url) => {
+    const query = new URL(String(url)).searchParams
+    assert.equal(query.get('SmsEnabled'), 'true')
+    const contains = query.get('Contains')
+    read++
+    const rows = contains ? [{ phone_number: contains, iso_country: 'GB', address_requirements: 'none',
+      capabilities: { SMS: true } }, { phone_number: '+447366321982', iso_country: 'GB', address_requirements: 'none',
+      capabilities: { SMS: true } }] : [{ phone_number: `+44736632${String(read).padStart(4, '0')}`,
+      iso_country: 'GB', address_requirements: 'none', capabilities: { SMS: true } }]
+    return Response.json({ available_phone_numbers: rows })
+  }
+  const listed = (await smsMobileInventory(provider, 'GB'))[0]!.number
+  assert.equal((await smsMobileInventory(provider, 'GB')).some((row) => row.number === listed), false,
+    'A second listing no longer holds the chosen number')
+  assert.equal((await smsFindAvailableNumber(provider, 'GB', '+447366321981'))?.number, '+447366321981')
+  assert.equal(await smsFindAvailableNumber(provider, 'CZ', '+447366321981'), null,
+    'A number of another country is not the chosen one')
+})
+
+test('digits a person wants in the number are the provider search, and anything else is refused before it', async () => {
+  const asked: (string | null)[] = []
+  const provider = context(null)
+  provider.fetchImpl = async (url) => {
+    asked.push(new URL(String(url)).searchParams.get('Contains'))
+    return Response.json({ available_phone_numbers: [{ phone_number: '+447888870430', iso_country: 'GB',
+      address_requirements: 'none', capabilities: { SMS: true } }] })
+  }
+  assert.equal((await smsMobileInventory(provider, 'GB', '8888'))[0]?.number, '+447888870430')
+  await smsMobileInventory(provider, 'GB')
+  assert.deepEqual(asked, ['8888', null])
+  for (const digits of ['8', '12345678901', '88a8', '+447']) {
+    await assert.rejects(smsMobileInventory(provider, 'GB', digits))
+  }
+  assert.equal(asked.length, 2)
 })

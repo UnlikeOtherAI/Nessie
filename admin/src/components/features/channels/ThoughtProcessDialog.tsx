@@ -1,7 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import {
   useCallback,
-  useEffect,
   useLayoutEffect,
   useMemo,
   useRef,
@@ -9,7 +8,7 @@ import {
   type ReactNode,
 } from 'react'
 import type { AgentIdentity } from '../../shared/agent-identity'
-import { useRunThinkingLog } from '../../../facades/threads/hooks'
+import { isRunThinkingWithheld, useRunThinkingLog } from '../../../facades/threads/run-thinking-log'
 import {
   countSettledToolLines,
   mergeThinkingEntries,
@@ -17,22 +16,32 @@ import {
   toThinkingEntries,
   type PendingStreamMessage,
 } from '../../../facades/threads/thinking'
+import { useOptionalAuthSession } from '../../../providers/AuthSessionProvider'
 import { OverlayPortal } from '../../overlays/OverlayPortal'
 import { useOverlay } from '../../overlays/useOverlay'
 import { AgentAvatar } from '../../shared/AgentAvatar'
-import { useAttachmentViewer, type ViewableAttachment } from '../../shared/AttachmentViewer'
-import { ToolScreenshots } from '../../shared/ToolScreenshots'
+import { useAttachmentViewer } from '../../shared/AttachmentViewer'
+import { QueryState } from '../../shared/QueryState'
 import { RunTimingSection } from '../usage/RunTimingSection'
+import type { ThoughtSteerHandlers } from './feed-steering'
+import { toThoughtTimeline } from './thought-timeline'
+import { ThoughtProcessTimeline } from './ThoughtProcessTimeline'
+import { useThoughtLogRefresh } from './useThoughtLogRefresh'
+import { useThoughtSteers } from './useThoughtSteers'
 
 type ThoughtProcessDialogProps = {
   agent: AgentIdentity | null
   agentName: string
-  /** Shown while the run works, when a message would reach it (`ThoughtProcessComposer`). */
-  composer?: ReactNode
+  /** Shown while the run works, when it takes a thought steer from the viewer (`ThoughtProcessComposer`). */
+  composer?: (steers: ThoughtSteerHandlers) => ReactNode
   entry: PendingStreamMessage
   onClose: () => void
+  /** Opens a chat message the run read; the dialog closes first. */
+  onJumpToMessage?: (messageId: string) => void
+  /** Somebody besides the viewer can open this room, and so this record. */
+  sharedRoom?: boolean
   // The run is still publishing; false once `stream.done` removed it and the
-  // reply landed in the feed.
+  // reply landed in the feed, and for a run reopened from a message it posted.
   streaming: boolean
   threadId?: string
   token: string | null
@@ -48,11 +57,14 @@ export const ThoughtProcessDialog = ({
   composer,
   entry,
   onClose,
+  onJumpToMessage,
+  sharedRoom = false,
   streaming,
   threadId,
   token,
 }: ThoughtProcessDialogProps) => {
   const { t } = useTranslation('channels')
+  const me = useOptionalAuthSession()?.me ?? null
   const scrollRef = useRef<HTMLDivElement | null>(null)
   const [pinned, setPinned] = useState(true)
   const close = useCallback(() => onClose(), [onClose])
@@ -65,29 +77,41 @@ export const ThoughtProcessDialog = ({
   })
 
   // The full record is read from the API and merged under the live chunks:
-  // a bubble seeded from the bootstrap only holds a tail of the log, and only
-  // the full log carries a tool line's screenshots — a live line is published
-  // before its call has returned anything. So it is read again each time
-  // another line is known to have returned (`countSettledToolLines`).
+  // a bubble seeded from the bootstrap only holds a tail of the log, only the
+  // full log carries a tool line's screenshots — a live line is published
+  // before its call has returned anything — and only it carries the words of a
+  // message the run read and the viewer's thought steers with their outcome.
   const logQuery = useRunThinkingLog(threadId, entry.runId)
-  const { refetch } = logQuery
-  const settledToolLines = countSettledToolLines(toThinkingBlocks(entry.thinking), streaming)
-  const settledRead = useRef(settledToolLines)
-  useEffect(() => {
-    if (settledToolLines <= settledRead.current) return
-    settledRead.current = settledToolLines
-    void refetch()
-  }, [refetch, settledToolLines])
+  // Somebody withheld the run's answer is withheld the thinking that produced
+  // it — the log answers 404 — and is told so, with nothing else drawn, when
+  // none of it reached them live either. Short of that, a run with nothing
+  // held yet (one reopened after it ended has only the log) waits for the log.
+  const nothingHeld = !logQuery.data && entry.thinking.length === 0
+  const withheld = nothingHeld && isRunThinkingWithheld(logQuery.error)
+  const liveBlocks = toThinkingBlocks(entry.thinking)
+  const inputs = logQuery.data?.steeringInputs
+  useThoughtLogRefresh(logQuery.refetch, logQuery.dataUpdatedAt, {
+    readMessages: liveBlocks.filter((block) => block.kind === 'message').length,
+    settledToolLines: countSettledToolLines(liveBlocks, streaming),
+    streaming,
+    waitingAfterEnd: !streaming && (inputs ?? []).some((input) => input.state === 'waiting'),
+  })
   // Opened from inside this modal, so the viewer takes the blocking layer.
   const { attachmentViewer, openAttachment } = useAttachmentViewer(token, { blocking: true })
-  const blocks = useMemo(
-    () =>
-      toThinkingBlocks(
-        mergeThinkingEntries(entry.thinking, toThinkingEntries(logQuery.data?.entries)),
-      ),
-    [entry.thinking, logQuery.data?.entries],
+  // "Send to the chat" posts into the run's own exchange, which the log names
+  // for a run that has no live entry.
+  const { chat, local, sendToChat, steers } = useThoughtSteers(
+    threadId, logQuery.data?.run.rootMessageId ?? entry.rootMessageId,
   )
-  const tailLength = blocks[blocks.length - 1]?.text.length ?? 0
+  const items = useMemo(() => toThoughtTimeline({
+    blocks: toThinkingBlocks(mergeThinkingEntries(entry.thinking, toThinkingEntries(logQuery.data?.entries))),
+    inputs: inputs ?? [],
+    local,
+    logEntries: logQuery.data?.entries ?? [],
+  }), [entry.thinking, inputs, local, logQuery.data?.entries])
+  const tail = items[items.length - 1]
+  const tailLength = !tail ? 0 : tail.kind === 'thought' ? tail.block.text.length : tail.content?.length ?? 0
+  const steerComposer = streaming ? composer?.(steers) ?? null : null
 
   useLayoutEffect(() => {
     const container = scrollRef.current
@@ -95,7 +119,7 @@ export const ThoughtProcessDialog = ({
       return
     }
     container.scrollTop = container.scrollHeight
-  }, [blocks.length, pinned, tailLength])
+  }, [items.length, pinned, tailLength])
 
   return (
     <>
@@ -165,153 +189,76 @@ export const ThoughtProcessDialog = ({
               }}
               ref={scrollRef}
             >
-              {logQuery.data?.truncated ? (
-                <p className="mb-3 rounded-lg border border-dashed border-[color:var(--sep)] px-3 py-2 text-xs text-[color:var(--tx3)]">
-                  {t('child.thoughtProcess.truncated')}
+              {withheld ? (
+                <p className="py-8 text-center text-sm text-[color:var(--tx3)]" data-testid="thought-process-withheld">
+                  {t('child.thoughtProcess.withheld')}
                 </p>
-              ) : null}
-              <ThoughtProcessBody blocks={blocks} onOpenScreenshot={openAttachment} token={token} emptyLabel={t('child.thoughtProcess.noThought')} />
-              {/* Recorded when the run ends, so it joins the finished record only. */}
-              {streaming ? null : (
-                <RunTimingSection className="mt-5 border-t border-[var(--sep)] pt-4" runId={entry.runId} />
+              ) : nothingHeld ? (
+                <QueryState
+                  errorLabel={t('child.thoughtProcess.loadFailed')}
+                  loadingLabel={t('child.thoughtProcess.loading')}
+                  query={logQuery}
+                >
+                  {() => null}
+                </QueryState>
+              ) : (
+                <>
+                  {logQuery.data?.truncated ? (
+                    <p className="mb-3 rounded-lg border border-dashed border-[color:var(--sep)] px-3 py-2 text-xs text-[color:var(--tx3)]">
+                      {t('child.thoughtProcess.truncated')}
+                    </p>
+                  ) : null}
+                  <ThoughtProcessTimeline
+                    agentName={agentName}
+                    chat={chat}
+                    emptyLabel={t(streaming ? 'child.thoughtProcess.noThought' : 'child.thoughtProcess.noThoughtEnded')}
+                    items={items}
+                    onJumpToMessage={onJumpToMessage ? (messageId) => {
+                      close()
+                      onJumpToMessage(messageId)
+                    } : undefined}
+                    onOpenScreenshot={openAttachment}
+                    onSendToChat={sendToChat}
+                    token={token}
+                    viewerUserId={me?.user.id ?? null}
+                  />
+                  {/* Recorded when the run ends, so it joins the finished record only. */}
+                  {streaming ? null : (
+                    <RunTimingSection className="mt-5 border-t border-[var(--sep)] pt-4" runId={entry.runId} />
+                  )}
+                </>
               )}
             </div>
 
-            <footer className="flex-shrink-0 border-t border-[var(--sep)] px-5 py-3">
-              <div className="flex items-center gap-2 text-xs text-[color:var(--tx3)]">
-                {streaming ? (
-                  <>
-                    <span className="thinking-dots" aria-hidden="true">
-                      <span />
-                      <span />
-                      <span />
-                    </span>
-                    {t('child.thoughtProcess.stillThinking')}
-                  </>
-                ) : (
-                  <>{t('child.thoughtProcess.replyPosted')}</>
-                )}
+            {withheld ? null : <footer className="flex-shrink-0 border-t border-[var(--sep)] px-5 py-3">
+              <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-xs text-[color:var(--tx3)]">
+                {/* Balanced, so a phone never leaves one word on the second line. */}
+                <span className="flex items-center gap-2 text-balance">
+                  {streaming ? (
+                    <>
+                      <span className="thinking-dots" aria-hidden="true">
+                        <span />
+                        <span />
+                        <span />
+                      </span>
+                      {t('child.thoughtProcess.stillThinking')}
+                    </>
+                  ) : (
+                    <>{t('child.thoughtProcess.complete', { agent: agentName })}</>
+                  )}
+                </span>
+                {/* Beside the composer for as long as it is there, never in a
+                    placeholder the first keystroke would take away. */}
+                {steerComposer && sharedRoom ? (
+                  <span className="text-balance" data-testid="thought-process-audience">{t('steering.thought.audience', { agent: agentName })}</span>
+                ) : null}
               </div>
-              {streaming && composer ? <div className="mt-3">{composer}</div> : null}
-            </footer>
+              {steerComposer ? <div className="mt-3">{steerComposer}</div> : null}
+            </footer>}
           </div>
         </div>
       </OverlayPortal>
       {attachmentViewer}
     </>
   )
-}
-
-const ThoughtProcessBody = ({
-  blocks,
-  onOpenScreenshot,
-  token,
-  emptyLabel,
-}: {
-  blocks: ReturnType<typeof toThinkingBlocks>
-  onOpenScreenshot: (attachment: ViewableAttachment) => void
-  token: string | null
-  emptyLabel: string
-}): ReactNode => {
-  const { t } = useTranslation('channels')
-  if (blocks.length === 0) {
-    return (
-      <p className="text-sm text-[color:var(--tx3)]">{emptyLabel}</p>
-    )
-  }
-
-  return (
-    <>
-      {blocks.map((block) =>
-        block.kind === 'tool' ? (
-          <div
-            className="mt-2 rounded-lg bg-[var(--overlay-weak)] px-3 py-1.5 text-xs text-[color:var(--tx2)]"
-            data-testid="thought-process-tool"
-            key={block.key}
-          >
-            <div className="flex items-start gap-2">
-              <span aria-hidden="true">⚙</span>
-              <span className="min-w-0 break-words">{block.text}</span>
-            </div>
-            {block.attachments ? (
-              // What the call returned, under the line that made it.
-              <ToolScreenshots
-                attachments={block.attachments}
-                className="mb-1 mt-2 pl-5"
-                onOpen={onOpenScreenshot}
-                token={token}
-              />
-            ) : null}
-          </div>
-        ) : (
-          <p
-            className="mt-2 whitespace-pre-wrap break-words text-sm leading-6 text-[color:var(--tx2)]"
-            key={block.key}
-          >
-            {block.kind === 'status' ? t(`thinking.status.${block.text}`, { defaultValue: t('thinking.loading') }) : block.text}
-          </p>
-        ),
-      )}
-    </>
-  )
-}
-
-// What the feed resolved for a run's agent: its identity (which the agent
-// identity directory answers for system-managed agents too) plus the label
-// this surface should use.
-type ResolvedAgentIdentity = {
-  agent: AgentIdentity | null
-  name: string
-}
-
-/**
- * Owns the thought-process dialog for a feed. The dialog outlives the bubble on
- * purpose: `stream.done` removes the pending entry (and its bubble), but a
- * reader who opened the record keeps it until they close it, so the last known
- * entry is retained here rather than in the bubble.
- */
-export const useThoughtProcessDialog = (
-  pendingMessages: PendingStreamMessage[],
-  resolveAgentIdentity: (agentId: string) => ResolvedAgentIdentity,
-  threadId: string | undefined,
-  token: string | null,
-  // The surface decides whether a message reaches this run; null when not.
-  renderComposer?: (entry: PendingStreamMessage, agentName: string) => ReactNode,
-) => {
-  const [runId, setRunId] = useState<string | null>(null)
-  const [retained, setRetained] = useState<PendingStreamMessage | null>(null)
-  const live = runId
-    ? pendingMessages.find((message) => message.runId === runId) ?? null
-    : null
-
-  useEffect(() => {
-    if (!runId) {
-      setRetained(null)
-      return
-    }
-    if (live) {
-      setRetained(live)
-    }
-  }, [live, runId])
-
-  const entry = live ?? (retained && retained.runId === runId ? retained : null)
-  const identity = entry ? resolveAgentIdentity(entry.agentId) : null
-  const openThoughtProcess = useCallback((nextRunId: string) => setRunId(nextRunId), [])
-
-  return {
-    openThoughtProcess,
-    thoughtProcessDialog:
-      entry && identity ? (
-        <ThoughtProcessDialog
-          agent={identity.agent}
-          agentName={identity.name}
-          composer={renderComposer?.(entry, identity.name)}
-          entry={entry}
-          streaming={Boolean(live)}
-          threadId={threadId}
-          token={token}
-          onClose={() => setRunId(null)}
-        />
-      ) : null,
-  }
 }

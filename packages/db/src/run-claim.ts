@@ -18,6 +18,12 @@ export type RunExecutionClaimOptions = {
    *   as its pause and settles the attempt it was processing.
    */
   cancelRequested?: 'refuse' | 'admit'
+  /**
+   * Who the run takes steers from mid-run, stored by the same statement so a
+   * reader that sees the run `running` sees this answer with it. Unset stores
+   * null: the run takes nothing mid-run.
+   */
+  steeringRequesterUserId?: string | null
 }
 
 /**
@@ -71,7 +77,8 @@ export const claimRunExecution = async (
       SET status = 'running',
           started_at = now(),
           executor_token = ${token}::uuid,
-          executor_heartbeat_at = now()
+          executor_heartbeat_at = now(),
+          steering_requester_user_id = ${options.steeringRequesterUserId ?? null}::uuid
       FROM prior
       WHERE runs.id = prior.id
         AND ${runClaimableSql('runs')}

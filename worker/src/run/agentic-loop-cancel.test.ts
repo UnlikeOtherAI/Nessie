@@ -12,7 +12,7 @@ const budget = (): BudgetLimits => ({
   maxWallclockMs: HIGH,
   maxTokens: HIGH,
   maxCostCents: HIGH,
-  toolTimeoutMs: HIGH,
+  toolIdleLimitMs: HIGH,
 })
 
 // Always asks for one tool call so the loop never terminates naturally, and

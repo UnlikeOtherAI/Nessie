@@ -110,6 +110,35 @@ test('the person writing ends the wait with the instruction to end the turn', as
   )
 })
 
+test('a steer the run takes ends the wait and says it follows; a run that steers nothing still ends its turn', async () => {
+  const clock = fakeTime()
+  const { poll } = scripted([{ body: working(), kind: 'answer' }], clock)
+  let steerAsked = 0
+  const steered = await runCodingSessionWait({
+    // The steer is also a message the person wrote; which one it is decides the words.
+    personWrote: async () => steerAsked >= 2,
+    poll,
+    steeringWaiting: async () => {
+      steerAsked += 1
+      return steerAsked >= 2
+    },
+    stopRequested: never,
+    timing: clock.timing,
+  })
+  assert.equal(steered.kind === 'done' && steered.outcome, 'person_steered')
+  assert.match(
+    presentCodingWait(steered as CodingWaitDone),
+    /^The person sent a message; it follows this result\. Read it before continuing\./,
+  )
+
+  // Ticket work and delegated runs take no steers: no probe, the old words.
+  const pending = await runCodingSessionWait({
+    personWrote: async () => true, poll, stopRequested: never, timing: clock.timing,
+  })
+  assert.equal(pending.kind === 'done' && pending.outcome, 'person_wrote')
+  assert.match(presentCodingWait(pending as CodingWaitDone), /^The person sent a message; end your turn now/)
+})
+
 test('a stopped run and a draining worker end the wait too', async () => {
   const clock = fakeTime()
   const { poll } = scripted([{ body: working(), kind: 'answer' }], clock)

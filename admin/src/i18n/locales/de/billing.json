@@ -82,6 +82,7 @@
     "buyAmount": "{{amount}} kaufen",
     "offers": "Angebote",
     "offerTerms": "Preis: {{price}} · Sie erhalten {{credits}}",
+    "regionOfferTerms": "{{price}} ergibt ≈{{credits}} (≈ {{usd}})",
     "unavailableReason": "{{reason}}",
     "noAvailableOffers": "Keine verfügbaren Angebote",
     "unavailable": "Nicht verfügbar"
@@ -97,7 +98,9 @@
     "options": "Optionen für automatische Aufladung",
     "selected": "Ausgewählt",
     "refillPrice": "Aufladebetrag",
-    "refillCredits": "Gutgeschriebene Credits"
+    "refillCredits": "Gutgeschriebene Credits",
+    "regionThreshold": "{{value}} (≈{{credits}})",
+    "regionCredits": "≈{{credits}}"
   },
   "cancellation": {
     "close": "Schließen",
@@ -379,5 +382,32 @@
     "unavailable": "Der Abrechnungszugriff kann gerade nicht geprüft werden.",
     "retry": "Erneut versuchen",
     "back": "Zurück zur Arbeit"
+  },
+  "region": {
+    "title": "Abrechnungsregion",
+    "loading": "Abrechnungsregion wird geladen…",
+    "loadFailed": "Die Abrechnungsregion konnte nicht geladen werden.",
+    "explanation": "Wählen Sie, wo diese Organisation abgerechnet wird. Preise für Telefonnummern und SMS-Gebühren sind in ihrer Währung.",
+    "creationHelp": "Preise und Gebühren werden in {{currency}} berechnet. Das lässt sich später nicht ändern.",
+    "names": {
+      "UK": "Vereinigtes Königreich",
+      "US": "Vereinigte Staaten",
+      "EUROPE": "Europa"
+    },
+    "save": "Speichern",
+    "confirmTitle": "Abrechnungsregion festlegen",
+    "confirmBody": "Die Abrechnungsregion kann später nicht geändert werden. Preise und Gebühren dieser Organisation werden in {{currency}} berechnet.",
+    "confirm": "Auf {{region}} festlegen",
+    "cancel": "Abbrechen",
+    "fixed": "Die Abrechnungsregion kann nicht geändert werden.",
+    "managerChooses": "Inhaber oder Administratoren der Organisation wählen die Abrechnungsregion.",
+    "unsetTitle": "Abrechnungsregion wählen",
+    "unsetBody": "Die Organisation wurde erstellt, aber ihre Abrechnungsregion konnte nicht festgelegt werden. Wählen Sie sie unten aus."
+  },
+  "errors": {
+    "BILLING_REGION_REQUIRED": "Wählen Sie zuerst die Abrechnungsregion dieser Organisation.",
+    "BILLING_REGION_IMMUTABLE": "Die Abrechnungsregion ist bereits festgelegt und kann nicht geändert werden.",
+    "BILLING_ORG_MANAGER_REQUIRED": "Nur Inhaber oder Administratoren der Organisation können die Abrechnungsregion wählen.",
+    "BILLING_CREDIT_FX_RATE_UNAVAILABLE": "Der heutige Wechselkurs lässt sich gerade nicht abrufen, daher kann diese Aufladung nicht starten. Versuchen Sie es in ein paar Minuten erneut."
   }
 }

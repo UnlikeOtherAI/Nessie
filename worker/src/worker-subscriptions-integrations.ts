@@ -95,6 +95,7 @@ export const registerWorkerIntegrationSubscriptions = async (
 // run the sync phase, and persist normalized events idempotently.
 const commsSyncDeps = {
   prisma,
+  realtimeTransport,
   encryptionSecret: encryptionKeyRing,
 }
 

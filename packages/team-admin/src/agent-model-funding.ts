@@ -9,7 +9,7 @@ import { selectedTeamIdOf } from '@nessie/db'
 import { looksLikeSubscriptionProviderColumn, type SubscriptionSecretStore } from '@nessie/model-subscriptions'
 import { buildAgentEntitlementWhere } from './agent-list.js'
 import { assertAgentModelSelection, AgentModelSelectionError } from './agent-model-selection.js'
-import { activateConsentedLocalInferenceBinding } from './local-inference-binding-activation.js'
+import { activateLocalInferenceBinding } from './local-inference-binding-activation.js'
 
 const LOCAL_PROVIDER = 'local/ollama'
 
@@ -120,7 +120,7 @@ export const assignAgentModelFunding = async (prisma: PrismaClient, input: {
     if (localSelection) {
       if (!agent.systemManaged) throw refused('Only a built-in agent takes a private model choice.')
       if (!localBindingId || previous?.localInferenceBindingId === localBindingId) return
-      const binding = await activateConsentedLocalInferenceBinding(tx, {
+      const binding = await activateLocalInferenceBinding(tx, {
         actor: { organizationId, userId: supplierUserId,
           ...(input.actor.actionContext.uoaIdentity ? { uoaIdentity: input.actor.actionContext.uoaIdentity } : {}) },
         agent, bindingId: localBindingId, organizationId,

@@ -191,8 +191,8 @@ export type RunContext = {
   emailMailboxId?: string | null
   /**
    * The one person who can read this run's destination, when that is
-   * structural: the member of the Personal Assistant's DM or a global agent's
-   * home (`soleReaderOfChannel`). Loaded once with the context, like the
+   * structural: the member of the Personal Assistant's DM, a global or private
+   * agent's home, or a person's DM with a shared agent (`soleReaderOfChannel`). Loaded once with the context, like the
    * email conversation below, for the same per-delta reason.
    */
   soleReaderUserId?: string | null
@@ -300,7 +300,9 @@ export type RunContext = {
    * DeepWater handoff marker, and placement judgement are known; `undefined`
    * for runs without a trigger message, for handoff runs (whose message flow
    * stays byte-identical), and when placement judged the reply to be a
-   * standalone channel post.
+   * standalone channel post. It decides where the answer lands, never what is
+   * read: the run reads its room, and this root's whole exchange besides
+   * (`loadConversation`'s `exchangeRootMessageId`).
    */
   replyRootMessageId?: string
   /**
@@ -310,13 +312,6 @@ export type RunContext = {
    * the trigger's pinned snapshot in `executeRunJob`; absent everywhere else.
    */
   oneOnOnePlan?: OneOnOneReplyPlan
-  /**
-   * The reply thread this run *reads*, which is not always the one it writes
-   * into: set only when the trigger message is itself a reply, so a run
-   * starting a new reply thread under a top-level message still sees the
-   * channel conversation. See `resolveConversationRootMessageId`.
-   */
-  conversationRootMessageId?: string
 }
 
 export type RunPlanContext = {
@@ -354,6 +349,13 @@ export type StoredConversationMessage = {
    * "is the trigger message already the last turn?" check compares raw content.
    */
   attachmentNote?: string | null
+  /**
+   * The thread this turn belongs to, `[#a3f9c1]` or `[in #a3f9c1]`
+   * (`threadLabelOf`), opening its first line when the prompt is built. Beside
+   * `content` for the same reason as `attachmentNote`. Absent on a withheld
+   * turn, which keeps only its placeholder.
+   */
+  threadLabel?: string
   /**
    * One rendered line giving the live state of a card posted in this message —
    * its buttons, whether it is still open, and what was decided. Beside

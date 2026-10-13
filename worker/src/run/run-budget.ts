@@ -1,7 +1,9 @@
 import type { PrismaClient } from '@prisma/client'
-import { findActivePricingProfile } from '@nessie/runtime'
+import { findActivePricingProfile, resolveWorkIdleLimitMs } from '@nessie/runtime'
 import { AgentRunLimitsSchema, type AgentRunLimits } from '@nessie/schemas'
 import { DEFAULT_CACHE_READ_WEIGHT, type BudgetLimits } from './loop-budget.js'
+
+type Env = Record<string, string | undefined>
 
 // Effective run budget.
 //
@@ -15,13 +17,9 @@ import { DEFAULT_CACHE_READ_WEIGHT, type BudgetLimits } from './loop-budget.js'
 // the smaller configured target drives the prompt reminder. See
 // docs/standards/tech-and-run-budgets.md.
 
-const TOOL_TIMEOUT_MS = undefined
-
 export const RUN_BACKSTOP_DEFAULTS: AgentRunLimits = {}
 
 export const DEFAULT_AUTO_CONTINUATIONS = 2
-
-type Env = Record<string, string | undefined>
 
 const positiveInt = (raw: string | undefined, fallback: number | undefined): number | undefined => {
   if (raw === undefined) return fallback
@@ -38,7 +36,7 @@ const nonNegativeInt = (raw: string | undefined, fallback: number): number => {
 
 export const resolveRunBackstop = (
   env: Env = process.env,
-): Omit<BudgetLimits, 'toolTimeoutMs'> => ({
+): Omit<BudgetLimits, 'toolIdleLimitMs'> => ({
   maxCostCents: positiveInt(env['NESSIE_RUN_BACKSTOP_MAX_COST_CENTS'], RUN_BACKSTOP_DEFAULTS.maxCostCents),
   maxIterations: positiveInt(env['NESSIE_RUN_BACKSTOP_MAX_ITERATIONS'], RUN_BACKSTOP_DEFAULTS.maxIterations),
   maxTokens: positiveInt(env['NESSIE_RUN_BACKSTOP_MAX_TOKENS'], RUN_BACKSTOP_DEFAULTS.maxTokens),
@@ -71,7 +69,7 @@ export const resolveEffectiveRunBudget = (
     maxTokens: cap(runLimits?.maxTokens, backstop.maxTokens),
     maxToolCalls: cap(runLimits?.maxToolCalls, backstop.maxToolCalls),
     maxWallclockMs: cap(runLimits?.maxWallclockMs, backstop.maxWallclockMs),
-    toolTimeoutMs: TOOL_TIMEOUT_MS,
+    toolIdleLimitMs: resolveWorkIdleLimitMs(env),
   }
 }
 
@@ -91,7 +89,7 @@ export const DELEGATE_BUDGET = {
   maxTokens: 30_000,
   maxToolCalls: 10,
   maxWallclockMs: 90_000,
-  toolTimeoutMs: undefined,
+  toolIdleLimitMs: undefined,
 } satisfies BudgetLimits
 
 // A history lookup pages back through one conversation, and every page it has
@@ -104,7 +102,7 @@ export const HISTORY_LOOKUP_BUDGET = {
   maxTokens: 60_000,
   maxToolCalls: 12,
   maxWallclockMs: 120_000,
-  toolTimeoutMs: undefined,
+  toolIdleLimitMs: undefined,
 } satisfies BudgetLimits
 
 export const resolveAutoContinuations = (env: Env = process.env): number =>

@@ -442,7 +442,7 @@
     },
     "host": {
       "revoked": "Accès révoqué : reconnectez cet ordinateur avant qu’un agent puisse l’utiliser.",
-      "needsRebinding": "Un nouveau consentement est nécessaire avant de pouvoir exécuter un agent.",
+      "needsRebinding": "Choisissez de nouveau le modèle dans les paramètres de l’agent avant que cet ordinateur puisse l’exécuter.",
       "terminationUncertain": "Vérifiez sur cet ordinateur que la précédente requête Ollama est terminée avant de reprendre les modèles locaux.",
       "paused": "En pause : reprenez lorsque cet ordinateur peut recevoir une requête d’agent.",
       "unknown": "État inconnu : Nessie ne peut pas vérifier cette connexion pour le moment.",
@@ -468,20 +468,8 @@
       "disconnectTitle": "Déconnecter les modèles locaux ?"
     },
     "binding": {
-      "createWithHostedModel": "Créez d’abord cet agent avec un modèle hébergé. Rouvrez ensuite sa section Modèle pour autoriser un modèle sur votre ordinateur.",
-      "modelUnavailable": "Ce modèle local n’est plus disponible. Actualisez Comptes connectés, puis choisissez-le de nouveau.",
-      "confirmFailed": "Nessie n’a pas pu confirmer que l’autorisation de ce modèle local est prête à être enregistrée.",
-      "prepareFailed": "Impossible de préparer l’autorisation du modèle local.",
-      "approved": "Cet ordinateur a autorisé le modèle local choisi. Enregistrez l’agent pour l’activer.",
-      "approveBeforeSave": "Le modèle choisi reste sur votre ordinateur. Autorisez précisément cet agent et ce modèle avant de pouvoir l’activer avec Enregistrer.",
-      "preparing": "Préparation de l’autorisation…",
-      "approve": "Autoriser le modèle local",
-      "openDesktop": "Ouvrez Nessie Desktop sur l’ordinateur exécutant Ollama pour autoriser cette liaison ; le navigateur ne peut pas utiliser sa clé.",
-      "approveInExecutor": "Autorisez cette liaison depuis l’exécuteur associé, puis revenez ici pour enregistrer dans le concepteur.",
-      "openExecutorControls": "Ouvrir les commandes de l’exécuteur",
-      "checking": "Vérification de l’autorisation…",
-      "check": "Vérifier l’autorisation de l’exécuteur",
-      "waiting": "Nessie attend toujours l’autorisation signée de cet exécuteur."
+      "createWithHostedModel": "Créez d’abord cet agent avec un modèle hébergé. Rouvrez ensuite sa section Modèle pour choisir un modèle sur votre ordinateur.",
+      "modelUnavailable": "Ce modèle local n’est plus disponible. Actualisez Comptes connectés, puis choisissez-le de nouveau."
     }
   },
   "accountsPresentation": {
@@ -781,5 +769,30 @@
       "notNow": "Pas maintenant",
       "addToClients": "Ajouter à Clients"
     }
+  },
+  "mailboxTransfer": {
+    "open": "Transférer la boîte mail",
+    "title": "Transférer {{address}}",
+    "description": "Choisissez une personne de cette équipe comme propriétaire de cette boîte mail privée.",
+    "loading": "Chargement des personnes…",
+    "rosterError": "L’annuaire de l’équipe n’a pas pu être chargé. Réessayez.",
+    "empty": "Il n’y a pas d’autre membre de l’équipe à qui transférer cette boîte mail.",
+    "to": "À",
+    "search": "Rechercher des personnes",
+    "consequence": "{{name}} deviendra immédiatement propriétaire de la boîte mail. Vous perdrez l’accès et les autorisations actuelles des agents seront supprimées.",
+    "cancel": "Annuler",
+    "transfer": "Transférer",
+    "transferring": "Transfert…",
+    "failed": "La boîte mail n’a pas pu être transférée. Vérifiez que cette personne appartient toujours à l’équipe et réessayez."
+  },
+  "mailSync": {
+    "title": "Mises à jour des e-mails",
+    "description": "Recevez des mises à jour instantanées si votre fournisseur les prend en charge, avec une vérification régulière des e-mails manqués.",
+    "interval": "Intervalle de vérification (minutes, facultatif)",
+    "defaultHint": "Laissez vide pour vérifier toutes les 10 minutes. Choisissez 1–1440 minutes.",
+    "save": "Enregistrer",
+    "saved": "Enregistré.",
+    "saveError": "Enregistrement impossible. Réessayez.",
+    "everyMinutes": "Vérification toutes les {{minutes}} minutes."
   }
 }

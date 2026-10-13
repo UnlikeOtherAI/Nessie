@@ -5,7 +5,6 @@ import {
 import {
   buildTriggerPrompt,
   insertMessageBasis,
-  extractTriggerLaunchOrigin,
   isJsonRecord,
 } from '@nessie/runtime'
 import {
@@ -25,7 +24,8 @@ import {
   type TriggerRunAdmissionInput,
 } from './trigger-run-admission.js'
 import { EMAIL_RECEIVED_EVENT_TYPE } from './comms-arrival-triggers.js'
-import { canReceiveEmailArrival, loadEmailArrivalOwner } from './comms-arrival-access.js'
+import { resolveEmailArrivalRunOwner } from './comms-arrival-access.js'
+import { appendEmailArrivalReceipt } from './comms-arrival-prompt.js'
 
 // Shared "fire a run from a trigger" primitives used by both the scheduler sweep
 // and event dispatch. Kept separate from the scheduling/claim logic so the two
@@ -267,22 +267,24 @@ export const queueTriggerRun = async (
   // before even recording a failure carrying somebody else's mail metadata.
   let mailOwner: string | null = null
   if (isJsonRecord(input.payload) && input.payload['eventType'] === EMAIL_RECEIVED_EVENT_TYPE) {
-    const origin = extractTriggerLaunchOrigin(input.trigger.config)
-    if (!origin) return
-    const mail = await loadEmailArrivalOwner(prisma, {
-      connectionId: input.payload['connectionId'],
-      organizationId: origin.organizationId,
-      ownerUserId: origin.userId,
-    })
-    mailOwner = mail?.ownerUserId ?? null
-    if (!mail || !(await canReceiveEmailArrival(prisma, {
-      ownerUserId: mail.ownerUserId,
-      organizationId: origin.organizationId,
-      config: input.trigger.config,
-      targetChannelId: input.trigger.targetChannelId,
-      teamId: mail.teamId,
-      workflow: false,
-    }))) return
+    let authorityError: unknown
+    try {
+      mailOwner = await resolveEmailArrivalRunOwner(prisma, {
+        payload: input.payload, config: input.trigger.config, targetChannelId: input.trigger.targetChannelId,
+      })
+    } catch (error) {
+      if (!input.retry?.reuseDeliveryId) throw error
+      authorityError = error
+    }
+    if (!mailOwner) {
+      if (input.retry?.reuseDeliveryId) await recordDeliveryFailure(prisma, {
+        error: authorityError ?? new Error('Mail arrival owner or private destination no longer authorized'),
+        existingDeliveryId: input.retry.reuseDeliveryId, payload: normalizePayload(input.payload),
+        retryCount: input.retry.retryCount ?? 0, retryable: authorityError !== undefined,
+        source: input.source, triggerId: input.trigger.id,
+      })
+      return
+    }
   }
   // The personal assistant is its owner's delegate, so it is exempt from the
   // *binding* gate — it is not bound to channels the way a shared agent is. It
@@ -326,12 +328,14 @@ export const queueTriggerRun = async (
       throw error
     }
     const { executionOrigin, isPersonalAssistantTrigger } = admission
-    const content = buildTriggerPrompt({
+    const prompt = buildTriggerPrompt({
       config: input.trigger.config,
       payload: input.payload,
       source: input.source,
       triggerType: input.trigger.type,
     })
+    const content = mailOwner && isJsonRecord(input.payload)
+      ? appendEmailArrivalReceipt(prompt, input.payload) : prompt
     const scheduledTodo = prepareScheduledAgentTodoTrigger({
       config: input.trigger.config,
       triggerId: input.trigger.id,

@@ -146,7 +146,9 @@
     "namedThinking": "{{name}} denkt nach…",
     "thinkingPlaceholder": "… denkt nach …",
     "messageFrom": "Nachricht von {{name}}",
-    "openAuthor": "{{name}} öffnen"
+    "openAuthor": "{{name}} öffnen",
+    "showAll": "Alles anzeigen",
+    "showLess": "Weniger anzeigen"
   },
   "header": {
     "personalAssistant": "Persönlicher Assistent",
@@ -268,6 +270,7 @@
       "continuing": "Ich setze die angeforderte Arbeit fort…"
     },
     "loading": "Denkt nach…",
+    "readingMessages": "Liest neue Nachrichten…",
     "viewProcess": "Gedankenprozess von {{name}} anzeigen"
   },
   "todo": {
@@ -822,8 +825,12 @@
       "closeThought": "Denkverlauf schließen",
       "truncated": "Frühere Überlegungen wurden aus diesem Protokoll gekürzt.",
       "stillThinking": "Denkt noch nach — dieser Eintrag wird live aktualisiert.",
-      "replyPosted": "Antwort gesendet. Dies ist das vollständige Protokoll dieses Laufs.",
-      "noThought": "Noch kein Denkverlauf aufgezeichnet."
+      "complete": "{{agent}} arbeitet nicht mehr daran — dies ist das vollständige Protokoll.",
+      "noThought": "Noch kein Denkverlauf aufgezeichnet.",
+      "noThoughtEnded": "Es wurde kein Denkverlauf aufgezeichnet.",
+      "loading": "Denkverlauf wird geladen…",
+      "loadFailed": "Der Denkverlauf konnte nicht geladen werden.",
+      "withheld": "Dieser Denkverlauf ist für Sie nicht verfügbar."
     },
     "voice": {
       "statusConnecting": "Verbindung wird hergestellt…",
@@ -1183,7 +1190,10 @@
     "local_receipt_missing": "Ihr Computer hat den Empfang dieser Anfrage an das lokale Modell nicht bestätigt. Prüfen Sie, ob Nessie Computer läuft und verbunden ist, und versuchen Sie es erneut.",
     "local_connection_lost": "Ihr Computer bestätigt die Verarbeitung dieser Anfrage an das lokale Modell nicht mehr. Prüfen Sie, ob Nessie Computer läuft und verbunden ist, und versuchen Sie es erneut.",
     "local_pickup_deadline": "Ihr Computer hat diese Anfrage nicht innerhalb der vorgesehenen Zeit übernommen. Prüfen Sie, ob Nessie Computer dort läuft und die KI unter Computer als online angezeigt wird, und versuchen Sie es erneut.",
-    "local_generation_deadline": "Das lokale Modell auf Ihrem Computer hat diese Anfrage nicht innerhalb der vorgesehenen Zeit abgeschlossen. Versuchen Sie eine kürzere Anfrage oder reduzieren Sie den Denkaufwand dieses Agenten."
+    "local_generation_deadline": "Das lokale Modell auf Ihrem Computer hat diese Anfrage nicht innerhalb der vorgesehenen Zeit abgeschlossen. Versuchen Sie eine kürzere Anfrage oder reduzieren Sie den Denkaufwand dieses Agenten.",
+    "work_idle": "{{agent}} wartet nicht mehr: {{subject}} hat kein Lebenszeichen gegeben.",
+    "work_idle_one": "{{agent}} wartet nicht mehr: {{subject}} hat {{count}} Minute lang kein Lebenszeichen gegeben.",
+    "work_idle_other": "{{agent}} wartet nicht mehr: {{subject}} hat {{count}} Minuten lang kein Lebenszeichen gegeben."
   },
   "runNotice": {
     "budgetPartial": "⚠️ Ich habe hier angehalten, weil dieser Lauf {{limit}} erreicht hat. Die obige Antwort ist möglicherweise unvollständig. {{continuation}}",
@@ -1214,5 +1224,33 @@
     "deepcrmConfirm": "⚠️ Bevor ich fortfahren kann, muss die anfragende Person in DeepCRM {{toolName}} bestätigen.",
     "approvalReviewUnavailable": "Die automatische Prüfung war nicht verfügbar. Bevor ich {{toolName}} ausführen kann, brauche ich Ihre Genehmigung.",
     "approvalReviewUnreliable": "Die automatische Prüfung konnte keine verlässliche Entscheidung treffen. Bevor ich {{toolName}} ausführen kann, brauche ich Ihre Genehmigung."
+  },
+  "steering": {
+    "readsAtNextStep": "{{agent}} liest das beim nächsten Schritt",
+    "seesAfterFinish": "{{agent}} sieht das, sobald die Arbeit fertig ist",
+    "composer": {
+      "afterFinish": "Nachricht an {{agent}} — wird gelesen, sobald die Arbeit fertig ist",
+      "inThread": "{{agent}} antwortet in einem Thread. Antworten Sie dort, um die Arbeit zu ändern",
+      "openThread": "Im Thread von {{agent}} antworten",
+      "thought": "{{agent}} lenken — wird beim nächsten Schritt gelesen"
+    },
+    "reply": {
+      "message": "Nachricht an {{agent}}",
+      "thread": "Im Thread von {{agent}} antworten"
+    },
+    "thought": {
+      "audience": "Alle, die den Gedankenprozess von {{agent}} öffnen können, können das lesen",
+      "finished": "{{agent}} war fertig, bevor das gelesen wurde",
+      "jump": "Zur Nachricht springen",
+      "noFiles": "Ein Gedankenprozess nimmt nur Text an. Senden Sie Dateien im Chat.",
+      "notSteerable": "{{agent}} arbeitet nicht mehr; senden Sie das stattdessen in den Chat",
+      "paused": "{{agent}} wurde pausiert, bevor das gelesen wurde",
+      "sendToChat": "In den Chat senden",
+      "sendToChatFailed": "Senden in den Chat fehlgeschlagen.",
+      "sendingToChat": "Wird gesendet…",
+      "sentToChat": "In den Chat gesendet",
+      "stopped": "{{agent}} wurde gestoppt, bevor das gelesen wurde",
+      "suspended": "{{agent}} wartet auf eine Freigabe und hat das nicht gelesen"
+    }
   }
 }

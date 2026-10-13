@@ -4,6 +4,12 @@ import type { PrismaClient } from '@prisma/client'
 import type { ModelConfig } from '@nessie/config'
 import { parseOrganizationId, parseTeamId, type AuthorizedActionContext } from '@nessie/schemas'
 import { runInferenceGraph } from './inference.js'
+import { beforeEach as beforeInferenceTest } from 'node:test'
+import { routeInferenceTo } from './inference-transport.fixture.js'
+
+// Provider requests travel on the inference transport; this file stands its
+// fake provider in for `globalThis.fetch`.
+beforeInferenceTest(routeInferenceTo(() => globalThis.fetch))
 
 const organizationId = '11111111-1111-4111-8111-111111111111'
 const actorContext: AuthorizedActionContext = {

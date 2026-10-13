@@ -198,11 +198,15 @@ test('a local program\'s screenshot cannot become the logo the sign-in screen se
   assert.equal(updates.length, 0)
 })
 
-test('every re-link path asks the same question of an executor command\'s image', () => {
+test('every re-link path refuses executor and run-scoped tool images', async () => {
   // The logo above, the user, agent and project avatars and feedback all ask
   // this beside canAccessAttachment, which only answers who may read a file.
-  assert.equal(isRelinkableAttachment({ executorCommandId: '00000000-0000-4000-8000-0000000000c6' }), false)
-  assert.equal(isRelinkableAttachment({ executorCommandId: null }), true)
+  const prisma = { toolImageAttachment: { count: async ({ where }: { where: { attachmentId: string } }) =>
+    where.attachmentId === 'tool-image' ? 1 : 0 } } as unknown as PrismaClient
+  assert.equal(await isRelinkableAttachment(prisma, { id: 'executor-image',
+    executorCommandId: '00000000-0000-4000-8000-0000000000c6' }), false)
+  assert.equal(await isRelinkableAttachment(prisma, { id: 'tool-image', executorCommandId: null }), false)
+  assert.equal(await isRelinkableAttachment(prisma, { id: 'normal-image', executorCommandId: null }), true)
 })
 
 test('the migration backfills the single-organisation instance and nothing else', () => {

@@ -7,11 +7,13 @@ import type { RunContext } from './types.js'
 import { rethrowRootBudgetAdmission } from './root-budget-retry.js'
 import { coverGeneratedUtilityInput } from './provenanced-provider-input.js'
 import { ContextDurabilityError } from './context-state-store.js'
-import { startCancellationPoll } from './document-cancel-poll.js'
+import { runInterruptionOf } from './run-control.js'
 
 /** The finite classifier protocol spends the same root allowance as generative calls. */
 export const createAdmittedRunDecision = (
   prisma: PrismaClient, context: RunContext, client: DecisionModelClient, attribution: LedgerAttribution,
+  /** The run-scoped Stop/Pause signal while the loop executes (`run-control.ts`). */
+  controlSignal?: () => AbortSignal | undefined,
 ): RunDecisionEvaluator => async (input) => {
   const working = coverGeneratedUtilityInput([{ role: 'user', content: JSON.stringify(input.state) }])
   const messages = await context.admitProviderContext?.(working) ?? working
@@ -42,12 +44,12 @@ export const createAdmittedRunDecision = (
   const startedAt = Date.now()
   let confirmed = false
   let preDispatchFailure = false
-  const cancellation = new AbortController()
-  const poll = startCancellationPoll({ always: true, documentStream: undefined, prisma,
-    runId: context.run.id, onCancelled: () => cancellation.abort(new Error('Run cancelled')) })
+  const control = controlSignal?.()
+  // The protocol's own ten-second answer window is its published contract and stays.
+  const timeout = AbortSignal.timeout(reservation.maxActiveMs)
   try {
     const result = await client.evaluate({ ...input, state,
-      signal: AbortSignal.any([cancellation.signal, AbortSignal.timeout(reservation.maxActiveMs)]),
+      signal: control ? AbortSignal.any([control, timeout]) : timeout,
       onBeforeRequest: async (wire) => {
         try {
           if (wire.body !== body) throw new Error('The finite decision request changed after admission.')
@@ -68,8 +70,15 @@ export const createAdmittedRunDecision = (
     if (!confirmed) await settleRootInference(prisma, { rootRunId, invocationId, status: 'unknown' })
     return result
   } catch (error) {
-    if (!confirmed) await settleRootInference(prisma, { rootRunId, invocationId,
-      status: preDispatchFailure ? 'unused' : 'unknown' })
+    // A person's Stop or Pause closes the liability at what was admitted, as
+    // `run-inference.ts` does, so a Continue can still spend on this root.
+    if (!confirmed) {
+      const interrupted = !preDispatchFailure && runInterruptionOf(control) !== null
+      await settleRootInference(prisma, interrupted
+        ? { rootRunId, invocationId, status: 'confirmed', inputTokens, outputTokens: maxOutputTokens,
+          activeMs: Math.min(Date.now() - startedAt, reservation.maxActiveMs) }
+        : { rootRunId, invocationId, status: preDispatchFailure ? 'unused' : 'unknown' })
+    }
     throw error
-  } finally { poll.stop() }
+  }
 }

@@ -15,13 +15,24 @@ An executor belongs to the person who paired it. Pairing uses the current team
 and starts personal; there is no organisation-wide grant or team selector in
 this flow. The pairing owner remains an administrator. A connection belongs to
 one team; distinct connections on a computer retain independent access.
-The Computers list says how its reader reaches each connection — Yours,
+The Computers list offers **Private / Team** on each connection the reader
+administers, using the existing sharing read and write. Private removes the
+whole-team grant; individually chosen people and projects retain their grants.
+Team lets everyone in the selected team use it and lets that team's
+administrators manage it. The choice reflects saved sharing, stays disabled
+while a change is saving, and reports refusals without changing its selection.
+Readers who cannot administer a connection see how it was shared —
 Shared by its owner (the only place the owner's name is disclosed, and only to
 a person that owner named), Everyone in the team, or the project it is shared
 with (named only to a reader who may open that project) — from the
 `viewerAccess` every list read carries. The detail page's status line says
 whose a computer is and how the reader reaches it; the People tab names its
 exact audience.
+
+The shared Computers table uses its available content width, including the
+space left by the sidebar and help rail. Below 48rem, access and active session
+counts read beneath the computer name; at wider widths they have their own
+columns. These facts remain visible without colliding with the name or status.
 
 **Agents** assigns or removes an eligible agent immediately. The server changes
 its assignment, operation grants and logical tool policy in one transaction.
@@ -61,8 +72,14 @@ launch leases and unattended ticket policies retain their separate rules.
   because they administer the team. Organisation ownership alone grants no
   access to a personal executor.
 
-All membership checks are live. Inventory and realtime presence share the same
-entitlement; an ambient session team never hides an otherwise entitled machine.
+All membership checks are live. The selected team is the boundary for inventory,
+counts, detail and management reads, availability, sessions and realtime presence.
+A connection paired to another team is absent even for its pairing owner or an
+organisation administrator. Switching teams reveals only that team's connections.
+The stored pairing reference matches the selected team's local or UOA team id.
+Older connections without that reference follow their explicit sharing team or
+project team; an unplaced personal connection fails closed. Ownership and sharing
+permissions apply only after this boundary.
 The project page explicitly filters that inventory by project and whole-team
 shares. Sharing candidates belong to the connection's team. Private projects
 are offered only to their members. Removing access fences existing commands and

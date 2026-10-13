@@ -442,7 +442,7 @@
     },
     "host": {
       "revoked": "Acceso revocado: vuelve a conectarlo antes de que un agente pueda usarlo.",
-      "needsRebinding": "Se necesita un nuevo consentimiento antes de poder ejecutar un agente.",
+      "needsRebinding": "Vuelve a elegir el modelo en la configuración del agente antes de que este equipo pueda ejecutarlo.",
       "terminationUncertain": "Comprueba en este ordenador que la solicitud anterior a Ollama se haya detenido antes de reanudar los modelos locales.",
       "paused": "En pausa: reanuda cuando este ordenador pueda aceptar una solicitud de agente.",
       "unknown": "Estado desconocido: Nessie no puede verificar esta conexión ahora mismo.",
@@ -468,20 +468,8 @@
       "disconnectTitle": "¿Desconectar los modelos locales?"
     },
     "binding": {
-      "createWithHostedModel": "Primero crea este agente con un modelo alojado. Después, vuelve a abrir su sección Modelo para autorizar un modelo en tu propio ordenador.",
-      "modelUnavailable": "Este modelo local ya no está disponible. Actualiza Cuentas conectadas y vuelve a elegirlo.",
-      "confirmFailed": "Nessie no pudo confirmar que la autorización de este modelo local esté lista para guardarse.",
-      "prepareFailed": "No se pudo preparar la autorización del modelo local.",
-      "approved": "Este ordenador autorizó el modelo local seleccionado. Guarda el agente para activarlo.",
-      "approveBeforeSave": "El modelo seleccionado permanece en tu ordenador. Autoriza este agente y este modelo concretos antes de poder activarlos con Guardar.",
-      "preparing": "Preparando autorización…",
-      "approve": "Autorizar modelo local",
-      "openDesktop": "Abre Nessie Desktop en el ordenador que ejecuta Ollama para autorizar esta vinculación; el navegador no puede usar su clave.",
-      "approveInExecutor": "Autoriza esta vinculación desde el ejecutor asociado y vuelve aquí para guardar al final en el Diseñador.",
-      "openExecutorControls": "Abrir controles del ejecutor",
-      "checking": "Comprobando autorización…",
-      "check": "Comprobar autorización del ejecutor",
-      "waiting": "Nessie sigue esperando la autorización firmada de este ejecutor."
+      "createWithHostedModel": "Primero crea este agente con un modelo alojado. Después, vuelve a abrir su sección Modelo para elegir un modelo en tu propio ordenador.",
+      "modelUnavailable": "Este modelo local ya no está disponible. Actualiza Cuentas conectadas y vuelve a elegirlo."
     }
   },
   "accountsPresentation": {
@@ -781,5 +769,30 @@
       "notNow": "Ahora no",
       "addToClients": "Añadir a Clientes"
     }
+  },
+  "mailboxTransfer": {
+    "open": "Transferir buzón",
+    "title": "Transferir {{address}}",
+    "description": "Elige a alguien de este equipo como propietario de este buzón privado.",
+    "loading": "Cargando personas…",
+    "rosterError": "No se pudo cargar el directorio del equipo. Inténtalo de nuevo.",
+    "empty": "No hay otro miembro del equipo al que transferir este buzón.",
+    "to": "Para",
+    "search": "Buscar personas",
+    "consequence": "{{name}} será propietario del buzón de inmediato. Perderás el acceso y se eliminarán los permisos actuales de los agentes.",
+    "cancel": "Cancelar",
+    "transfer": "Transferir",
+    "transferring": "Transfiriendo…",
+    "failed": "No se pudo transferir el buzón. Comprueba que esta persona siga en el equipo e inténtalo de nuevo."
+  },
+  "mailSync": {
+    "title": "Actualizaciones de correo",
+    "description": "Recibe actualizaciones instantáneas cuando tu proveedor las admita, con una comprobación periódica del correo perdido.",
+    "interval": "Intervalo de comprobación (minutos, opcional)",
+    "defaultHint": "Deja en blanco para comprobar cada 10 minutos. Elige 1–1440 minutos.",
+    "save": "Guardar",
+    "saved": "Guardado.",
+    "saveError": "No se pudo guardar. Inténtalo de nuevo.",
+    "everyMinutes": "Comprobación cada {{minutes}} minutos."
   }
 }

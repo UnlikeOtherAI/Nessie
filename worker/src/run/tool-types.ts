@@ -87,6 +87,8 @@ export type AgenticToolResult = {
 }
 
 export type BuiltinToolRuntimeContext = {
+  /** Internal transport seam; owner, identity and fresh selected-team checks still run. */
+  kelpieAccessDeps?: import('@nessie/runtime').ResolveLiveEntitlementsDeps
   signal?: AbortSignal
   expiresBy?: Date
   subscriptionSecrets?: SubscriptionSecretStore | null
@@ -164,6 +166,7 @@ export type BuiltinToolRuntimeContext = {
    * in a recording client, or null for a deployment without Meta.
    */
   commsMetaClient?: MetaGraphClient | null
+  commsMailboxSend?: import('@nessie/team-admin').ConnectedMailDeps['sendMailbox']
   commsSmsRuntime?: import('@nessie/team-admin').CommsSmsRuntime | null
   ledgerIdentity: LedgerIdentityService | null
   // MCP credential plumbing for the connector management tools: the store

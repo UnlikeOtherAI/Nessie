@@ -133,7 +133,7 @@ test('the outer loop preserves argument-specific catalog deadlines and ordering'
   let turn = 0
   const result = await runAgenticLoop({
     budget: { maxIterations: 4, maxToolCalls: 4, maxWallclockMs: 10_000,
-      maxTokens: 10_000, maxCostCents: 10, toolTimeoutMs: 5 },
+      maxTokens: 10_000, maxCostCents: 10, toolIdleLimitMs: 5 },
     callbacks: { onIterationStart: async () => undefined, onTextDelta: async () => undefined,
       onToolCallStart: async () => undefined, onToolCallEnd: async () => undefined,
       onBudgetExhausted: async () => assert.fail('catalog reads fit the admitted budget') },

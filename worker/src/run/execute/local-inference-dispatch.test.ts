@@ -15,6 +15,7 @@ import {
 } from './provenanced-provider-input.js'
 import type { ExecutionDependencies, RunContext } from './types.js'
 import { createLocalInferenceFrameRelay, type PgListener } from '@nessie/runtime'
+import { WORK_IDLE_LIMIT_MS } from '@nessie/runtime'
 
 const listener: PgListener = { subscribe: () => () => undefined, close: async () => undefined }
 
@@ -49,6 +50,7 @@ test('one omitted coverage token returns unclassified_input before attempt or fr
       },
       context,
       deps,
+      idleLimitMs: WORK_IDLE_LIMIT_MS,
       maxOutputTokens: 16,
       providerInput: finalizeProvenancedProviderInput([
         coverProviderInputComponent(
@@ -153,7 +155,7 @@ test('local dispatch overlaps live recipient and binding reads without persistin
   } as unknown as ExecutionDependencies
   const context = { agent: { localInferenceBindingId: 'binding', provider: 'local/ollama', ownerUserId: 'owner' },
     channel: { organizationId: 'org' }, run: { id: 'run' } } as unknown as RunContext
-  await assert.rejects(dispatchLocalInference({ deps, context,
+  await assert.rejects(dispatchLocalInference({ deps, context, idleLimitMs: WORK_IDLE_LIMIT_MS,
     binding: { bindingId: 'binding', hostEpoch: 1, hostId: 'host', manifestDigest: 'a'.repeat(64),
       modelName: 'local-only', numCtx: 8192, revision: 1 },
     providerInput: finalizeProvenancedProviderInput([
@@ -171,6 +173,7 @@ test('a process that cannot hear its attempt refuses before any read or write', 
     prisma: new Proxy({}, { get: () => { touched = true; return undefined } }),
   } as unknown as ExecutionDependencies
   await assert.rejects(dispatchLocalInference({ deps, context: { run: { id: 'run' } } as unknown as RunContext,
+    idleLimitMs: WORK_IDLE_LIMIT_MS,
     binding: { bindingId: 'binding', hostEpoch: 1, hostId: 'host', manifestDigest: 'a'.repeat(64),
       modelName: 'local-only', numCtx: 8192, revision: 1 },
     providerInput: finalizeProvenancedProviderInput([

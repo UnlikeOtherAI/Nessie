@@ -28,7 +28,7 @@ export type CommsEndpointRecordRow = Prisma.CommsEndpointGetPayload<{
  *
  * An email endpoint's sender is its mailbox connection; a Facebook or
  * Instagram endpoint's is its Page connection. Only a Meta endpoint can be
- * disconnected here or given agents: an email channel's lifecycle belongs to
+ * disconnected here; email and Meta channels can be given agents. Email lifecycle belongs to
  * its shared mailbox.
  */
 export const commsEndpointRecord = (
@@ -70,7 +70,7 @@ export const commsEndpointRecord = (
     lastSyncedAt: endpoint.lastSyncedAt?.toISOString() ?? null,
     repliesEnabled: endpoint.status === 'active',
     canDisconnect: meta && manages,
-    canManageAgents: meta && manages && endpoint.status !== 'disconnected',
+    canManageAgents: (meta || endpoint.provider === 'email') && manages && endpoint.status !== 'disconnected',
     connection: meta && endpoint.metaPageConnection
       ? {
         status: endpoint.metaPageConnection.status,

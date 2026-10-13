@@ -146,7 +146,9 @@
     "namedThinking": "{{name}} réfléchit…",
     "thinkingPlaceholder": "… réflexion en cours …",
     "messageFrom": "Message de {{name}}",
-    "openAuthor": "Ouvrir {{name}}"
+    "openAuthor": "Ouvrir {{name}}",
+    "showAll": "Tout afficher",
+    "showLess": "Afficher moins"
   },
   "header": {
     "personalAssistant": "Assistant personnel",
@@ -268,6 +270,7 @@
       "continuing": "Poursuite du travail demandé…"
     },
     "loading": "Réflexion…",
+    "readingMessages": "Lecture des nouveaux messages…",
     "viewProcess": "Voir le raisonnement de {{name}}"
   },
   "todo": {
@@ -822,8 +825,12 @@
       "closeThought": "Fermer le processus de réflexion",
       "truncated": "Les réflexions précédentes ont été retirées de ce journal.",
       "stillThinking": "Réflexion en cours — mise à jour en direct.",
-      "replyPosted": "Réponse publiée. Voici l’historique complet de cette exécution.",
-      "noThought": "Aucun processus de réflexion enregistré pour le moment."
+      "complete": "{{agent}} ne travaille plus dessus — voici l’historique complet.",
+      "noThought": "Aucun processus de réflexion enregistré pour le moment.",
+      "noThoughtEnded": "Aucun processus de réflexion n’a été enregistré.",
+      "loading": "Chargement du processus de réflexion…",
+      "loadFailed": "Impossible de charger le processus de réflexion.",
+      "withheld": "Ce processus de réflexion ne vous est pas accessible."
     },
     "voice": {
       "statusConnecting": "Connexion…",
@@ -1183,7 +1190,10 @@
     "local_receipt_missing": "Votre ordinateur n’a pas confirmé la réception de cette demande destinée au modèle local. Vérifiez que Nessie Computer est en cours d’exécution et connecté, puis réessayez.",
     "local_connection_lost": "Votre ordinateur ne confirme plus le traitement de cette demande destinée au modèle local. Vérifiez que Nessie Computer est en cours d’exécution et connecté, puis réessayez.",
     "local_pickup_deadline": "Votre ordinateur n’a pas pris en charge cette demande dans le délai imparti. Vérifiez que Nessie Computer y est en cours d’exécution et que son IA apparaît en ligne dans Ordinateurs, puis réessayez.",
-    "local_generation_deadline": "Le modèle local de votre ordinateur n’a pas terminé cette demande dans le délai imparti. Essayez une demande plus courte ou réduisez l’effort de cet agent."
+    "local_generation_deadline": "Le modèle local de votre ordinateur n’a pas terminé cette demande dans le délai imparti. Essayez une demande plus courte ou réduisez l’effort de cet agent.",
+    "work_idle": "{{agent}} a cessé d’attendre : {{subject}} n’a donné aucun signe de vie.",
+    "work_idle_one": "{{agent}} a cessé d’attendre : {{subject}} n’a donné aucun signe de vie pendant {{count}} minute.",
+    "work_idle_other": "{{agent}} a cessé d’attendre : {{subject}} n’a donné aucun signe de vie pendant {{count}} minutes."
   },
   "runNotice": {
     "budgetPartial": "⚠️ Je me suis arrêté ici car cette exécution a atteint {{limit}}. La réponse ci-dessus peut être incomplète. {{continuation}}",
@@ -1214,5 +1224,33 @@
     "deepcrmConfirm": "⚠️ DeepCRM demande à la personne à l’origine de la demande de confirmer {{toolName}} avant que je puisse continuer.",
     "approvalReviewUnavailable": "La vérification automatique était indisponible. J’ai besoin de votre approbation avant de pouvoir exécuter {{toolName}}.",
     "approvalReviewUnreliable": "La vérification automatique n’a pas pu aboutir à une décision fiable. J’ai besoin de votre approbation avant de pouvoir exécuter {{toolName}}."
+  },
+  "steering": {
+    "readsAtNextStep": "{{agent}} lira ceci à la prochaine étape",
+    "seesAfterFinish": "{{agent}} le verra une fois le travail terminé",
+    "composer": {
+      "afterFinish": "Écrire à {{agent}} — ce message sera lu une fois le travail terminé",
+      "inThread": "{{agent}} répond dans un fil. Répondez-y pour modifier le travail en cours",
+      "openThread": "Répondre dans le fil de {{agent}}",
+      "thought": "Orienter {{agent}} — ce message sera lu à la prochaine étape"
+    },
+    "reply": {
+      "message": "Écrire à {{agent}}",
+      "thread": "Répondre dans le fil de {{agent}}"
+    },
+    "thought": {
+      "audience": "Toute personne pouvant ouvrir le raisonnement de {{agent}} peut lire ceci",
+      "finished": "{{agent}} a terminé avant de lire ceci",
+      "jump": "Aller au message",
+      "noFiles": "Le raisonnement n’accepte que du texte. Envoyez les fichiers dans le chat.",
+      "notSteerable": "Le travail de {{agent}} est terminé ; envoyez plutôt ceci dans le chat",
+      "paused": "Le travail de {{agent}} a été mis en pause avant la lecture de ce message",
+      "sendToChat": "Envoyer dans le chat",
+      "sendToChatFailed": "Impossible de l’envoyer dans le chat.",
+      "sendingToChat": "Envoi…",
+      "sentToChat": "Envoyé dans le chat",
+      "stopped": "Le travail de {{agent}} a été arrêté avant la lecture de ce message",
+      "suspended": "{{agent}} attend une approbation et n’a pas lu ceci"
+    }
   }
 }

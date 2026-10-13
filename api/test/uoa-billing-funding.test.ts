@@ -8,6 +8,7 @@ import {
 
 import {
   confirmUoaBillingRecurringAddonCancellation,
+  createUoaBillingAutoTopUpSetup,
   createUoaBillingCreditTopUp,
   createUoaBillingRecurringAddonCancellationPreview,
   getUoaBillingCredits,
@@ -150,6 +151,41 @@ test('re-fetches and relays the exact frozen credit top-up action', async () => 
   ])
 })
 
+test('credits are read and bought in the region currency under the credits protocol', async () => {
+  const usd = credits.funding_policy.offers[0]
+  assert.ok(usd)
+  const eur = {
+    ...usd, id: 'credits-eur-50', key: 'eur-50', name: 'EUR 50',
+    payment_amount: { amount: '50', amount_minor: '5000', currency: 'EUR' as const, display: '€50.00' },
+    credits_received: { credits: '57320', display: '57,320 credits',
+      usd_equivalent: { amount: '57.32', currency: 'USD' as const, display: 'US$57.32' } },
+    credit_rate: { currency: 'EUR' as const, usd_per_unit: '1.1464', source: 'stripe' as const,
+      as_of: '2026-10-12T12:00:00.000Z', display: 'At today\'s rate, 1 EUR = 1.1464 USD.' },
+    action: { ...usd.action, request: { ...usd.action.request,
+      body: { ...usd.action.request.body, offer_id: 'credits-eur-50' } } },
+  }
+  const regional = { ...credits, funding_policy: { ...credits.funding_policy, offers: [eur] } }
+  const requests: Array<{ body: unknown; headers: Headers; path: string }> = []
+  const fetchImpl = (async (input, init) => {
+    const path = new URL(input.toString()).pathname
+    requests.push({ body: JSON.parse(String(init?.body)) as unknown, headers: new Headers(init?.headers), path })
+    return new Response(JSON.stringify(path === '/billing/v1/credits'
+      ? regional : { redirect_url: 'https://checkout.stripe.com/c/pay/credits-eur' }))
+  }) as typeof fetch
+
+  const read = await getUoaBillingCredits(prisma() as never, actorContext as never, { env, fetchImpl })
+  assert.deepEqual(read.funding_policy.offers.map((offer) => offer.payment_amount.currency), ['EUR'])
+  const result = await createUoaBillingCreditTopUp(prisma() as never, actorContext as never, eur.id,
+    { env, fetchImpl })
+  assert.equal(result.redirect_url, 'https://checkout.stripe.com/c/pay/credits-eur')
+  assert.deepEqual(requests.map((request) => request.path),
+    ['/billing/v1/credits', '/billing/v1/credits', '/billing/v1/credits/top-up-checkout'])
+  for (const request of requests) {
+    assert.equal(request.headers.get('x-uoa-billing-credits-protocol'), '2.3.0', request.path)
+  }
+  assert.deepEqual(requests[2]?.body, eur.action.request.body)
+})
+
 test('localized credit reads and actions negotiate presentation without changing frozen action bodies', async () => {
   const requests: Array<{ body: unknown; headers: Headers; path: string }> = []
   const offer = credits.funding_policy.offers[0]
@@ -237,6 +273,53 @@ test('selects only an exact UOA-authored auto-top-up option', async () => {
       && error.code === 'UOA_BILLING_ACTION_INVALID',
   )
 })
+
+test('an automatic reload in the region currency is read, set up and updated under credits protocol 2.3.0',
+  async () => {
+    const usd = credits.automatic_top_up.options[0]
+    assert.ok(usd)
+    const eurId = 'reload_eur_10'
+    const withId = <T extends { request: { body: Record<string, unknown> } }>(action: T): T =>
+      ({ ...action, request: { ...action.request, body: { ...action.request.body, option_id: eurId } } })
+    const eur = {
+      ...usd, selected: false, label: 'EUR 10 below EUR 2', refill_offer_id: 'eur_10',
+      threshold: { credits: '2292', display: '2,292 credits',
+        usd_equivalent: { amount: '2.292', currency: 'USD' as const, display: 'US$2.29' } },
+      threshold_value: { amount: '2', amount_minor: '200', currency: 'EUR' as const, display: '€2.00' },
+      refill_payment_amount: { amount: '10', amount_minor: '1000', currency: 'EUR' as const, display: '€10.00' },
+      refill_credits_received: { credits: '11464', display: '11,464 credits',
+        usd_equivalent: { amount: '11.464', currency: 'USD' as const, display: 'US$11.46' } },
+      credit_rate: { currency: 'EUR' as const, usd_per_unit: '1.1464', source: 'stripe' as const,
+        as_of: '2026-10-12T12:00:00.000Z', display: 'At today\'s rate, 1 EUR = 1.1464 USD.' },
+      monthly_cap: { amount: '40', amount_minor: '4000', currency: 'EUR' as const, display: '€40.00' },
+      setup_action: { ...withId(usd.setup_action), enabled: true, disabled_reason: null },
+      update_action: withId(usd.update_action),
+    }
+    const regional = { ...credits, automatic_top_up: { ...credits.automatic_top_up, options: [usd, eur] } }
+    const requests: Array<{ headers: Headers; path: string }> = []
+    const fetchImpl = (async (input, init) => {
+      const path = new URL(input.toString()).pathname
+      requests.push({ headers: new Headers(init?.headers), path })
+      if (path === '/billing/v1/credits') return new Response(JSON.stringify(regional))
+      if (path.endsWith('/setup')) {
+        return new Response(JSON.stringify({ redirect_url: 'https://checkout.stripe.com/c/pay/reload-eur' }))
+      }
+      return new Response(null, { headers: { 'Cache-Control': 'private, no-store' }, status: 204 })
+    }) as typeof fetch
+
+    const read = await getUoaBillingCredits(prisma() as never, actorContext as never, { env, fetchImpl })
+    assert.ok('options' in read.automatic_top_up)
+    assert.equal(read.automatic_top_up.options[1]?.threshold_value?.display, '€2.00')
+    const setup = await createUoaBillingAutoTopUpSetup(prisma() as never, actorContext as never, eurId,
+      { env, fetchImpl })
+    assert.equal(setup.redirect_url, 'https://checkout.stripe.com/c/pay/reload-eur')
+    await updateUoaBillingAutoTopUp(prisma() as never, actorContext as never, eurId, { env, fetchImpl })
+    assert.deepEqual(requests.map((request) => request.path), ['/billing/v1/credits', '/billing/v1/credits',
+      '/billing/v1/credits/auto-top-up/setup', '/billing/v1/credits', '/billing/v1/credits/auto-top-up/update'])
+    for (const request of requests) {
+      assert.equal(request.headers.get('x-uoa-billing-credits-protocol'), '2.3.0', request.path)
+    }
+  })
 
 test('relays only the frozen add-on cancellation and opaque confirmation', async () => {
   const offer = recurringAddons.offers[0]

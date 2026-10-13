@@ -1,22 +1,25 @@
-import type { PrismaClient } from '@prisma/client'
+import type { Prisma, PrismaClient } from '@prisma/client'
 import {
+  claimSteeringInputs,
   claimSteeringMessages,
   findSteeringCandidates,
   purposeDrainsAlone,
   steeredMessageIdsOfRun,
+  type ChatSteeringCandidate,
   type SteeringCandidate,
+  type SteeringSlot,
+  type ThoughtSteeringCandidate,
 } from '@nessie/db'
 import { isOneOnOneAgentRoom, type ProviderMessage } from '@nessie/runtime'
 import type { RunExecuteJobPayload } from '@nessie/schemas'
 
-import type { AgenticLoopInput } from '../agentic-loop-types.js'
 import { fileServiceFor } from '../file-service.js'
-import type { LoopResumeState } from '../loop-resume.js'
-import { persistCurrentRunBasis, roomRestrictionOf } from './agent-message.js'
-import type { CrashCheckpointWriter } from './crash-checkpoint.js'
+import { redactMessageContent } from '../message-redaction.js'
+import { roomRestrictionOf } from './agent-message.js'
 import { createConsumedSourceSink, type ConsumedSourceSink } from './disclosure-basis.js'
 import { admitTriggerMessageLineage } from './private-conversation-lineage.js'
 import { renderSteeringTurns } from './prompt.js'
+import { toPersonTurn } from './prompt-conversation.js'
 import type { ExecutionDependencies, RunContext } from './types.js'
 import { publishReactionChanged, setAgentReaction, WORKING_EMOJI } from './working-marker.js'
 
@@ -24,30 +27,34 @@ import { publishReactionChanged, setAgentReaction, WORKING_EMOJI } from './worki
  * A message reaches a working run (docs/standards/tech-and-run-budgets.md →
  * "A message reaches a working run").
  *
- * In a one-on-one room — one person, one agent — a top-level message the run's
- * own requester sends while the run works is theirs to add to that work, so the
- * run takes it at its next settled boundary as a user turn and its one final
- * message answers everything. Everything that decides it is structural: the
- * room, who wrote the message and how, what kind of waiting row it is. The
- * orchestrator already judged the message to be this agent's when it pended it;
- * nothing here reads what it says.
+ * The person a run works for can change what it is doing while it works, in
+ * two ways. A chat steer is an ordinary message in the run's own exchange —
+ * a reply in the thread it answers in, in any room, or a top-level message
+ * when it answers in the main chat of a one-on-one room. A thought steer is
+ * typed into the run's own thought process and addressed to it alone. The run
+ * takes both at its next boundary as user turns (`run-arrivals.ts`), and its
+ * one final message answers everything. Everything that decides it is
+ * structural: the room, the exchange, who wrote the message and how, what kind
+ * of waiting row it is. The orchestrator already judged a chat message to be
+ * this agent's when it pended it; nothing here reads what either kind says.
  *
- * The rows are deleted in the transaction that writes the crash checkpoint
- * holding the new turns, so a worker that dies before the commit leaves them
- * waiting (taken again at a later boundary, or drained when the run ends) and
- * one that dies after resumes with them in its transcript. Either way the
- * message is answered once.
+ * This file is the steer's half: who a run takes steers from, which waiting
+ * rows it may take, how each is rendered, and the claim that takes them inside
+ * the boundary's transaction.
  */
-
-type ThreadSlot = { agentId: string; principalUserId?: string; threadId: string }
 
 /**
- * The person this run works for, live, in its own main chat — or null for every
- * run that takes nothing mid-run: automation and delegated work, a DeepWater
- * hand-off, and a run reading or answering a reply thread, which a top-level
- * message is not part of.
+ * The person this run works for, live — or null for every run that takes
+ * nothing mid-run: automation and delegated work, a row that drains alone,
+ * and a DeepWater hand-off. A run answering in a reply thread takes steers too:
+ * its exchange is that thread.
+ *
+ * Decided once per claim: `run-job.ts` stores the answer on the run row
+ * (`Run.steeringRequesterUserId`) in the claim that marks it `running`,
+ * publishes it on `stream.start` and hands it to the run's boundaries, so
+ * nothing decides it twice.
  */
-const steeringRequesterOf = (
+export const steeringRequesterOf = (
   payload: RunExecuteJobPayload,
   context: RunContext,
   isHandoffTurn: boolean,
@@ -56,9 +63,42 @@ const steeringRequesterOf = (
   if (isHandoffTurn || payload.interactive !== true || actor.actorType !== 'user') return null
   if (purposeDrainsAlone(actionContext.purpose)) return null
   if (context.run.delegationInvocationId || context.run.delegationRootRunId) return null
-  if (context.replyRootMessageId !== undefined || context.conversationRootMessageId !== undefined) return null
   return actor.actorId
 }
+
+/**
+ * What a delivery that holds only steers tells the model before the person's
+ * turns: the work moved under it, and the one final message still answers
+ * everything.
+ */
+export const STEERING_INSTRUCTION = 'The person wrote while you worked; their message follows. '
+  + 'Take it into account from here — change or drop what you planned if it changes the task — '
+  + 'and answer everything in one final message.'
+
+/** A steer the run will take: the lineage a chat steer adds, when it arrived, and its turn. */
+export type Steer = {
+  at: Date
+  candidate: SteeringCandidate
+  lineage: ConsumedSourceSink | null
+  turn: ProviderMessage
+}
+
+type Admitted = Omit<Steer, 'turn'>
+
+export const chatIdOf = (steer: Pick<Steer, 'candidate'>): string | null =>
+  steer.candidate.kind === 'chat' ? steer.candidate.messageId : null
+export const inputIdOf = (steer: Pick<Steer, 'candidate'>): string | null =>
+  steer.candidate.kind === 'thought' ? steer.candidate.inputId : null
+
+/** The run's own exchange: the reply thread it answers in, or its main chat. */
+export const steeringSlotOf = (context: RunContext, requesterUserId: string): SteeringSlot => ({
+  agentId: context.agent.id,
+  exchangeRootMessageId: context.replyRootMessageId ?? null,
+  ...(context.run.principalUserId ? { principalUserId: context.run.principalUserId } : {}),
+  requesterUserId,
+  runId: context.run.id,
+  threadId: context.run.threadId,
+})
 
 /** The room as the one-on-one orchestration path judges it, read afresh. */
 const isOneOnOneRoom = async (prisma: PrismaClient, channelId: string): Promise<boolean> => {
@@ -86,7 +126,7 @@ const isOneOnOneRoom = async (prisma: PrismaClient, channelId: string): Promise<
 const admittedLineage = async (
   prisma: PrismaClient,
   context: RunContext,
-  candidate: SteeringCandidate,
+  candidate: ChatSteeringCandidate,
 ): Promise<ConsumedSourceSink | null> => {
   const lineage = createConsumedSourceSink()
   try {
@@ -97,20 +137,148 @@ const admittedLineage = async (
   return roomRestrictionOf(context, lineage.list()).length === 0 ? lineage : null
 }
 
-const adoptLineage = (sink: ConsumedSourceSink, lineage: ConsumedSourceSink): void => {
+export const adoptLineage = (sink: ConsumedSourceSink, lineage: ConsumedSourceSink): void => {
   sink.addAll(lineage.list())
   for (const source of lineage.privateConversationSources()) sink.addPrivateConversationSource(source)
 }
 
-class SteeringNotDurable extends Error {
-  constructor(runId: string) {
-    super(`run ${runId}: the checkpoint holding taken messages could not be written; they stay waiting`)
-    this.name = 'SteeringNotDurable'
+/**
+ * A thought steer is the person's words to this run and nothing else — no
+ * files, no card, no lineage — as a bare person turn under the same provenance
+ * and redaction as a chat steer.
+ */
+const thoughtTurn = (candidate: ThoughtSteeringCandidate): ProviderMessage => redactMessageContent(
+  toPersonTurn({ content: candidate.content, id: candidate.inputId, role: 'user' }, 'steering_message'),
+)
+
+/**
+ * The candidates this run may take. A thought steer is addressed to the run,
+ * so it needs no room. A chat steer in the main chat is structurally the
+ * agent's only in a one-on-one room, so there it asks the room; in a reply
+ * thread the thread is the exchange, the engagement decision already pended
+ * the row for this agent, and the candidate predicate excluded everyone else's.
+ */
+const admitSteers = async (
+  deps: ExecutionDependencies,
+  context: RunContext,
+  slot: SteeringSlot,
+): Promise<Admitted[]> => {
+  const candidates = await findSteeringCandidates(deps.prisma, slot)
+  if (candidates.length === 0) return []
+  const chatReaches = slot.exchangeRootMessageId !== null
+    || !candidates.some((candidate) => candidate.kind === 'chat')
+    || await isOneOnOneRoom(deps.prisma, context.channel.id)
+  const admitted: Admitted[] = []
+  for (const candidate of candidates) {
+    if (candidate.kind === 'thought') {
+      admitted.push({ at: candidate.createdAt, candidate, lineage: null })
+    } else if (chatReaches) {
+      const lineage = await admittedLineage(deps.prisma, context, candidate)
+      if (lineage) admitted.push({ at: candidate.message.createdAt, candidate, lineage })
+    }
   }
+  return admitted
+}
+
+/**
+ * Whether a steer this run would take is waiting now: the candidate predicate
+ * and the same admission the boundary applies, so a call deferred for it is
+ * never deferred for a message that will not follow. Nothing is rendered.
+ */
+export const steeringWaiting = async (
+  deps: ExecutionDependencies,
+  context: RunContext,
+  slot: SteeringSlot,
+): Promise<boolean> => (await admitSteers(deps, context, slot)).length > 0
+
+/** The steers this run may take now, rendered, in arrival order. */
+export const findSteers = async (
+  deps: ExecutionDependencies,
+  context: RunContext,
+  slot: SteeringSlot,
+): Promise<Steer[]> => {
+  const admitted = await admitSteers(deps, context, slot)
+  const chat = admitted.flatMap(({ candidate }) =>
+    candidate.kind === 'chat' ? [{ content: candidate.message.content, id: candidate.messageId }] : [])
+  const rendered = chat.length === 0 ? new Map<string, ProviderMessage>() : await renderSteeringTurns(deps.prisma, {
+    files: fileServiceFor(deps.prisma),
+    messages: chat,
+    organizationId: context.channel.organizationId,
+  })
+  return admitted.map((steer) => ({
+    ...steer,
+    turn: steer.candidate.kind === 'chat' ? rendered.get(steer.candidate.messageId)! : thoughtTurn(steer.candidate),
+  }))
+}
+
+/**
+ * Take the steers still waiting, inside the boundary's transaction: the chat
+ * rows under the slot's lock (`claimSteeringMessages`), the thought steers by
+ * their guarded stamp. Answers the ones taken, in arrival order.
+ */
+export const claimSteers = async (
+  tx: Prisma.TransactionClient,
+  context: RunContext,
+  slot: SteeringSlot,
+  steers: readonly Steer[],
+): Promise<Steer[]> => {
+  if (steers.length === 0) return []
+  const seqs = steers.flatMap(({ candidate }) => candidate.kind === 'chat' ? [candidate.seq] : [])
+  const claimedMessages = seqs.length === 0 ? [] : await claimSteeringMessages(tx, {
+    agentId: slot.agentId,
+    ...(slot.principalUserId ? { principalUserId: slot.principalUserId } : {}),
+    runId: slot.runId,
+    seqs,
+    taskId: context.task.id,
+    threadId: slot.threadId,
+  })
+  const claimedMessageIds = new Set(claimedMessages.map((row) => row.messageId))
+  const claimedInputIds = new Set(await claimSteeringInputs(tx, {
+    inputIds: steers.flatMap((steer) => inputIdOf(steer) ?? []), runId: slot.runId,
+  }))
+  return steers.filter((steer) => {
+    const messageId = chatIdOf(steer)
+    return messageId !== null ? claimedMessageIds.has(messageId) : claimedInputIds.has(inputIdOf(steer)!)
+  })
+}
+
+/**
+ * After a claim whose acknowledgement was lost: the steers that durably
+ * landed — the run's `run.steered` record for a chat steer, `taken_at` for a
+ * thought steer — and the chunk each was read as.
+ */
+export const landedSteers = async (
+  prisma: PrismaClient,
+  runId: string,
+  steers: readonly Steer[],
+): Promise<Array<{ chunkId: bigint | null; steer: Steer }>> => {
+  if (steers.length === 0) return []
+  const steered = new Set(await steeredMessageIdsOfRun(prisma, runId))
+  const chatIds = steers.flatMap((steer) => chatIdOf(steer) ?? []).filter((id) => steered.has(id))
+  const [chatChunks, takenInputs] = await Promise.all([
+    prisma.runThinkingChunk.findMany({
+      where: { kind: 'message', messageId: { in: chatIds }, runId },
+      select: { id: true, messageId: true },
+    }),
+    prisma.runSteeringInput.findMany({
+      where: { id: { in: steers.flatMap((steer) => inputIdOf(steer) ?? []) }, runId, takenAt: { not: null } },
+      select: { chunkId: true, id: true },
+    }),
+  ])
+  const chunkOfMessage = new Map(chatChunks.map((chunk) => [chunk.messageId, chunk.id]))
+  const chunkOfInput = new Map(takenInputs.map((row) => [row.id, row.chunkId]))
+  return steers.flatMap((steer) => {
+    const messageId = chatIdOf(steer)
+    if (messageId !== null) {
+      return steered.has(messageId) ? [{ chunkId: chunkOfMessage.get(messageId) ?? null, steer }] : []
+    }
+    const inputId = inputIdOf(steer)!
+    return chunkOfInput.has(inputId) ? [{ chunkId: chunkOfInput.get(inputId) ?? null, steer }] : []
+  })
 }
 
 /** The working marker on each message taken, as a trigger gets it when its run starts. */
-const markTaken = async (
+export const markTaken = async (
   deps: ExecutionDependencies,
   context: RunContext,
   messageIds: readonly string[],
@@ -130,87 +298,16 @@ const markTaken = async (
   }
 }
 
-const deliver = async (
-  deps: ExecutionDependencies,
-  context: RunContext,
-  input: { crashCheckpoint: CrashCheckpointWriter; requesterUserId: string; slot: ThreadSlot },
-  stateWith: (turns: ProviderMessage[]) => LoopResumeState,
-): Promise<ProviderMessage[]> => {
-  const candidates = await findSteeringCandidates(deps.prisma, {
-    ...input.slot,
-    requesterUserId: input.requesterUserId,
-  })
-  if (candidates.length === 0 || !await isOneOnOneRoom(deps.prisma, context.channel.id)) return []
-  const admitted: Array<{ candidate: SteeringCandidate; lineage: ConsumedSourceSink }> = []
-  for (const candidate of candidates) {
-    const lineage = await admittedLineage(deps.prisma, context, candidate)
-    if (lineage) admitted.push({ candidate, lineage })
-  }
-  if (admitted.length === 0) return []
-  const rendered = await renderSteeringTurns(deps.prisma, {
-    files: fileServiceFor(deps.prisma),
-    messages: admitted.map(({ candidate }) => ({ content: candidate.message.content, id: candidate.messageId })),
-    organizationId: context.channel.organizationId,
-  })
-
-  const claim = (): Promise<string[]> => deps.prisma.$transaction(async (tx) => {
-    const claimed = await claimSteeringMessages(tx, {
-      ...input.slot,
-      runId: context.run.id,
-      seqs: admitted.map(({ candidate }) => candidate.seq),
-      taskId: context.task.id,
-    })
-    const claimedIds = new Set(claimed.map((row) => row.messageId))
-    const joining = admitted.filter(({ candidate }) => claimedIds.has(candidate.messageId))
-    if (joining.length === 0) return []
-    // The ledger is monotone and durable before any state derived from what
-    // it records; a rollback past this point leaves only lineage that, by
-    // admission, restricts nothing.
-    for (const { lineage } of joining) adoptLineage(context.consumedSources, lineage)
-    await persistCurrentRunBasis(tx, context)
-    const messageIds = joining.map(({ candidate }) => candidate.messageId)
-    if (!await input.crashCheckpoint.writeWithin(tx, stateWith(messageIds.map((id) => rendered.get(id)!)))) {
-      throw new SteeringNotDurable(context.run.id)
-    }
-    return messageIds
-  })
-  const taken = await claim().catch(async (error: unknown) => {
-    // A commit whose acknowledgement was lost may still have landed, and then
-    // the messages are gone from the queue and in the durable transcript: the
-    // run's own record of what it took decides, as the completion path's does.
-    const landed = new Set(await steeredMessageIdsOfRun(deps.prisma, context.run.id))
-    const attempted = admitted.map(({ candidate }) => candidate.messageId).filter((id) => landed.has(id))
-    if (attempted.length === 0) throw error
-    return attempted
-  })
-  await markTaken(deps, context, taken)
-  return taken.map((messageId) => rendered.get(messageId)!)
-}
-
 /**
- * The loop's `deliverSteering`, or undefined for a run that takes nothing
- * mid-run. A failure is insurance failing, never the run: whatever was not
- * taken stays waiting and drains into a run of its own when this one ends.
+ * The probe a coding-session wait and a batch's queued calls ask (`steeringWaiting`)
+ * for a run that takes steers; undefined for one that takes nothing mid-run.
  */
-export const createRunSteering = (
+export const steeringProbeOf = (
   deps: ExecutionDependencies,
-  payload: RunExecuteJobPayload,
   context: RunContext,
-  input: { crashCheckpoint: CrashCheckpointWriter; isHandoffTurn: boolean },
-): AgenticLoopInput['deliverSteering'] => {
-  const requesterUserId = steeringRequesterOf(payload, context, input.isHandoffTurn)
+  requesterUserId: string | null,
+): (() => Promise<boolean>) | undefined => {
   if (!requesterUserId) return undefined
-  const slot: ThreadSlot = {
-    agentId: context.agent.id,
-    ...(context.run.principalUserId ? { principalUserId: context.run.principalUserId } : {}),
-    threadId: context.run.threadId,
-  }
-  return async (stateWith) => {
-    try {
-      return await deliver(deps, context, { crashCheckpoint: input.crashCheckpoint, requesterUserId, slot }, stateWith)
-    } catch (error) {
-      console.warn('[worker] could not hand waiting messages to run', context.run.id, error)
-      return []
-    }
-  }
+  const slot = steeringSlotOf(context, requesterUserId)
+  return () => steeringWaiting(deps, context, slot)
 }

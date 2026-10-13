@@ -29,7 +29,7 @@ The rules below are the standing implementation contract.
   private choice it is (`scope_user_id`); that person must be the host's
   custodian, one binding per (agent, person) may be active, and the person's
   private model choice (`model_subscription_agent_grants.local_inference_binding_id`)
-  points at it. It is prepared, approved and saved by that person alone — a
+  points at it. It is prepared and saved by that person alone — a
   built-in has no editor — and runs only in a conversation they are the sole
   reader of; anywhere else the built-in runs on its shared model. Choosing any
   other model for it, or the shared one, revokes the binding. Ownership,
@@ -41,7 +41,7 @@ Its identity is explicitly an owner configuration pin, not an observed Ollama
 weight manifest. The local/ollama provider ID remains the existing signed
 local-device lane identifier; it does not select the executor transport.
 
-## Selection and consent
+## Selection and Save
 
 - Discovery is read-only, user-initiated and limited to canonical literal
   loopback Ollama endpoints. It may observe version, tags and model metadata;
@@ -51,32 +51,64 @@ local-device lane identifier; it does not select the executor transport.
   metadata and empty official Ollama `remote_host` and `remote_model` markers.
   The same locality and digest checks run again immediately before and after
   generation. Unknown locality is ineligible; a tag name is never proof.
-- Native or executor consent approves one exact inactive tuple: origin,
-  organisation, custodian, machine key/epoch, agent, model name, manifest
-  digest and policy version. The agent page's **Save** is the only
-  activation action and revalidates that tuple transactionally.
+- **There is no machine-side approval.** Picking a model on one's own paired
+  computer and pressing **Save** pins it. Owner-host-only is enforced on the
+  server, twice: `POST /api/agents/:agentId/local-inference/prepare` creates
+  an inactive `pending` binding only when the authenticated caller is the
+  host's custodian *and* the agent's owner (on a built-in, the person whose
+  private choice it is), the host is not revoked or paused, the setting allows
+  it, the owner's live entitlement allows, and the exact model name and
+  manifest digest are in the host's inventory observed within the last minute.
+  Anyone else — an organisation admin who may edit the agent included — gets
+  `OWNER_CUSTODIAN_MISMATCH`; a model the computer does not report gets
+  `MODEL_NOT_LOCAL`.
+- The agent page's **Save** is the only activation action. It prepares the
+  binding for a newly chosen local model and then activates it in the agent
+  writer's transaction (`activateLocalInferenceBinding`, `@nessie/team-admin`),
+  which re-proves the tuple: the saver is the person who prepared it and the
+  host's custodian, the agent's edit revision, host authorization revision and
+  connection epoch, policy version, setting, entitlement and the model's
+  presence in the host inventory are unchanged.
+- The executor's `local-inference-confirm` command, Desktop's consent dialog,
+  the signed confirmation routes and `consent-display` were removed: the
+  product owner accepted losing the machine-side guard against a hijacked web
+  session routing an agent to the owner's computer. The retired
+  `consented_pending_activation` status and consent columns stay in the schema
+  only because dropping them would break the previous release mid-swap.
 - A browser can manage an already paired executor and show setup doorways, but
-  it cannot impersonate machine consent or scan the browser host.
-- Both confirmation routes authenticate the machine's Ed25519 signature on the
-  prepared challenge, without requiring a browser bearer token. When the
-  preparing editor is also the host custodian, one live entitlement decision
-  proves both roles; a different editor requires both decisions to allow.
+  it never scans the browser host.
 
 ## Execution and storage
 
 - A local binding is a fail-closed third inference lane. Main generations and
   generative utility calls stay on the exact run pin. Offline, revoked,
   overloaded or failed local inference never falls back to a cloud model.
+- Local inference is free: its ledger rows are `billingSource = local_device`
+  with no cost, and the organisation's credit budget neither admits nor pauses
+  the run — `admitRunFunding` decides `organizationPays` once and both the
+  admission gate and the mid-run probe read it. Work the platform does around
+  such a conversation stays off the cloud model too: its title keeps the
+  interim first line ([reply threads](reply-threads.md)).
 - Every provider-input component carries closed provenance. An unclassified
   component prevents attempt persistence and delivery. Recipient entitlement
   is re-read at dispatch; an empty disclosure basis is not sufficient proof.
 - Attempts and receipts are bounded, encrypted at rest, deadline- and
   epoch-fenced, idempotent across retries and deleted after the documented
   retention window. Frames are never stored.
-  The request's absolute deadline is the admitted finite root inference allowance,
-  capped by the five-minute transport limit; discovery and queue waiting consume
-  that same allowance. A claim, its exact replay, acceptance and new results
-  lock the owning run before the attempt and require a running, uncancelled run
+  A request has a five-minute **pickup** deadline the worker keeps: a computer
+  that has not taken it up by then is nobody being there, and the attempt ends
+  (`local_pickup_deadline`). Once a host has taken it, there is no generation
+  limit: it lives while the host shows signs of life — its acceptance, then
+  every frame, the first token's included, which a large model may need minutes
+  for — and the worker withdraws it only after `WORK_IDLE_LIMIT_MS` with none
+  (`work_idle`, [tech-and-run-budgets.md](tech-and-run-budgets.md) → "Idle,
+  never total"). The deadline signed into the request, at which the host aborts
+  its model call and the API refuses its frames and results, is a day-long
+  backstop (`LOCAL_ATTEMPT_BACKSTOP_MS`): the protocol has no way to extend it,
+  so anything shorter would cut a working model off. A person's Stop or Pause
+  withdraws the attempt at once (`cancelled`), so the host stops generating;
+  nothing waits for it to confirm. A claim, its exact replay, acceptance and new
+  results lock the owning run before the attempt and require a running, uncancelled run
   plus a live deadline and delivery lease. Terminal or parked runs cannot disclose
   new work or accept late generations. A completed exact receipt remains replayable
   after its deadline or run completion. Server timeout/cancellation fences delivery
@@ -182,7 +214,7 @@ local-device lane identifier; it does not select the executor transport.
   does not. A lease that expires before acceptance says the computer did not
   confirm receipt; after acceptance it says the computer stopped confirming the
   request. Neither claims the model ran for five minutes. Deadline messages name
-  the request's deadline without claiming the five-minute maximum was available.
+  the request's deadline without claiming any maximum was available.
   Historical expiry rows are distinguished by their terminal, lease and deadline
   timestamps. Delivery fencing and physical-capacity settlement remain unchanged.
 - Usage is recorded as `local_device` with stable invocation identity and no
@@ -193,8 +225,8 @@ run together. Their UOA reads can share the existing in-flight request, but
 both must allow before dispatch and no entitlement result is cached afterward.
 
 Settings edits that retain the selected local binding (for example, changing
-effort) omit the activation field. Only a newly consented selection submits a
-binding for activation; an active approval is never replayed as pending consent.
+effort) omit the activation field. Only a newly chosen local model submits a
+binding for activation; an active binding is never prepared again.
 
 ## Presence and surfaces
 
@@ -274,7 +306,7 @@ binding for activation; an active approval is never replayed as pending consent.
 
 Run the focused commands and inspect the screenshots recorded in
 [`docs/testing/local-ollama-agents.md`](../testing/local-ollama-agents.md).
-The release gate includes browser states, exact consent/Save behavior, policy
+The release gate includes browser states, exact prepare/Save behavior, policy
 precedence, local/cloud discrimination, cancellation during a blocked stream,
 receipt replay/expiry, malicious tool output, no cloud provider lookup and a
 real bounded product-path prompt against an already installed model. Never

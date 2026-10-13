@@ -5,7 +5,6 @@ import { resolveRunOutputCapacity, resolveStageOutputTokens, type InferenceOutpu
 import { reserveChildInferenceAfterSibling, rethrowRootBudgetAdmission } from './root-budget-retry.js'
 import { createAdmittedRunDecision } from './run-decision-admission.js'
 import { admitRunModelSnapshot } from './run-model-snapshot.js'
-import { createInferenceDeadline } from './inference-deadline.js'
 import {
   attributionFromActorContext,
   EMPTY_TOOL_CATALOG_SNAPSHOT,
@@ -22,14 +21,14 @@ import {
   type RunExecuteJobPayload,
   type WorkerModelSnapshot,
 } from '@nessie/schemas'
-import { KB_DOCUMENT_COMPOSE_TOOL_ID } from '@nessie/runtime'
+import { KB_DOCUMENT_COMPOSE_TOOL_ID, resolveWorkIdleLimitMs } from '@nessie/runtime'
 import type { DelegateToolResultCapture } from '../delegate.js'
 import {
   buildDirectRoute, persistInvocationLedgerEvents, runInferenceGraph, type PrepareProviderMessages,
 } from '../inference.js'
-import {
-  startCancellationPoll,
-} from './document-cancel-poll.js'
+import { runInterruptionOf } from './run-control.js'
+import { InferenceAbortedError } from '../inference-abort.js'
+import { noteWorkActivity, startIdleWatchdog, WorkIdleError } from '../work-idle.js'
 import { createProviderRequestHeadersResolver } from '../inference-identity.js'
 import type { ThinkingRecorder } from './thinking-recorder.js'
 import type { UtilityModel } from './utility-model.js'
@@ -119,6 +118,12 @@ export const createRunInference = (
   context: RunContext,
   options: {
     budgetModelOverride: BudgetModelOverride | null
+    /**
+     * The run-scoped Stop/Pause signal while the loop executes
+     * (`run-control.ts`), undefined after it: every call this factory makes
+     * listens to it, so a person's Stop or Pause ends the call in flight.
+     */
+    controlSignal?: () => AbortSignal | undefined
     // Durable thought log for the main turn: the recorder persists each
     // coalesced reasoning chunk and publishes the matching `stream.reasoning`
     // event with that chunk's id (one publish per flush, never per token).
@@ -150,6 +155,7 @@ export const createRunInference = (
     ledgerIdentity: deps.ledgerIdentity,
   })
   const decisionClient = options.subscription || options.local ? undefined : deps.decisionClient
+  const idleLimitMs = resolveWorkIdleLimitMs()
 
   const runModel = {
     model: options.budgetModelOverride?.model ?? context.agent.model,
@@ -179,7 +185,6 @@ export const createRunInference = (
     prepareMessages?: PrepareProviderMessages,
     responseFormat?: JsonObjectResponseFormat,
     admittedOutputCapacity?: InferenceOutputCapacity,
-    deadlineAt?: Date,
     /** A utility call: no thought log shows it, so a local host is not asked to think. */
     silent?: true,
   ): Promise<InferenceResult> => {
@@ -198,8 +203,7 @@ export const createRunInference = (
         })
       }
       const result = await dispatchLocalInference({
-        binding: options.local.binding, context, deps,
-        ...(deadlineAt ? { deadlineAt } : {}),
+        binding: options.local.binding, context, deps, idleLimitMs,
         ...(maxOutputTokens === undefined ? {} : { maxOutputTokens }),
         // The host's thinking frames feed the same durable thought log as a
         // cloud provider's reasoning deltas; a silent utility call asks for
@@ -239,16 +243,15 @@ export const createRunInference = (
       return result
     }
     const documentStream = streaming ? deps.documentStream : undefined
-    const controller = documentStream || !streaming || signal ? new AbortController() : null
-    const cancelPoll = controller
-      ? startCancellationPoll({
-        documentStream,
-        always: !streaming,
-        onCancelled: () => controller.abort(),
-        prisma: deps.prisma,
-        runId: context.run.id,
-      })
+    // A streamed call lives while it streams: every delta — text, reasoning,
+    // a tool call's arguments — restarts the idle limit, and only a call silent
+    // for all of it is cut off. The run's Stop and Pause arrive in `signal`.
+    const idle = streaming ? new AbortController() : null
+    const subject = agentModel.model ?? agentModel.provider ?? 'The model'
+    const watchdog = idle
+      ? startIdleWatchdog(idleLimitMs, () => idle.abort(new WorkIdleError(subject, idleLimitMs)))
       : null
+    const alive = (): void => watchdog?.touch()
 
     const streamRedactor = createStreamRedactor()
     try {
@@ -267,16 +270,20 @@ export const createRunInference = (
           temperature: workerModelSnapshot.temperature! },
         subscription,
         onInferenceAttempt: ({ invocationId }) => {
+          alive()
           documentStream?.beginInvocation(invocationId)
         },
         onToolCallDelta: (event) => {
+          alive()
           documentStream?.handleToolCallDelta(event)
         },
         onVisibleReasoningDelta: async (chunk) => {
+          alive()
           if (!streaming) return
           await options.thinkingRecorder.appendReasoning(chunk)
         },
         onVisibleTextDelta: async (chunk) => {
+          alive()
           if (!streaming) return
           currentTurnStreamed = true
           // The SSE stream is one broadcast to everyone watching the thread, so
@@ -300,7 +307,7 @@ export const createRunInference = (
         stream: streaming,
         responseFormat,
         requestHeadersForProvider,
-        signal: signal && controller ? AbortSignal.any([signal, controller.signal]) : controller?.signal ?? signal,
+        signal: signal && idle ? AbortSignal.any([signal, idle.signal]) : idle?.signal ?? signal,
         // Note/compaction calls carry no tools at all; providers reject an empty
         // tool array, so the whole tool block is omitted instead.
         ...(tools.length > 0 ? { toolChoice: 'auto' as const, tools } : {}),
@@ -328,15 +335,40 @@ export const createRunInference = (
         requestId: mpr.requestId,
         toolCalls: mpr.toolCalls,
       }
+    } catch (error) {
+      if (idle?.signal.aborted && !signal?.aborted) throw idle.signal.reason
+      throw error
     } finally {
-      cancelPoll?.stop()
+      watchdog?.dispose()
     }
   }
   const call = async (
     utilityOptions: RunUtilityOptions | undefined,
     ...args: Parameters<typeof unmeteredCall>
   ): Promise<InferenceResult> => {
-    let disposeDeadline: (() => void) | undefined
+    // The run's Stop and Pause reach every call, beside whatever signal its
+    // caller passed (a sub-agent's own, a review's).
+    const control = options.controlSignal?.()
+    if (control) args[6] = args[6] ? AbortSignal.any([args[6], control]) : control
+    try {
+      const result = await admittedCall(utilityOptions, args, control)
+      // A finished call is a sign of life of the tool call it runs inside (a sub-agent's).
+      noteWorkActivity()
+      return result
+    } catch (error) {
+      // Interrupted is stopped, whatever the call threw on its way out: never
+      // retried, never read as a provider failure (`callInferenceWithRetry`).
+      if (runInterruptionOf(control) && !(error instanceof InferenceAbortedError)) {
+        throw new InferenceAbortedError(error)
+      }
+      throw error
+    }
+  }
+  const admittedCall = async (
+    utilityOptions: RunUtilityOptions | undefined,
+    args: Parameters<typeof unmeteredCall>,
+    control: AbortSignal | undefined,
+  ): Promise<InferenceResult> => {
     const protectedContext = context as RunContext & {
       admitProviderContext?: (messages: ProviderMessage[]) => Promise<ProviderMessage[]>
       assertContextSources?: () => Promise<void>
@@ -362,6 +394,7 @@ export const createRunInference = (
     const rootRunId = context.run.goalBudgetRootRunId ?? context.run.delegationRootRunId ?? context.run.id
     const reservationId = rootInferenceInvocationId(context.run.id, randomUUID())
     let reserved = false
+    let admittedInputTokens = 0
     if (rootRunId) {
       const hasImages = args[0].some((message) => message.role === 'user' && Boolean(message.images?.length))
       const inputCapacity = options.local?.binding.numCtx ?? context.run.modelContextWindowTokens
@@ -373,6 +406,7 @@ export const createRunInference = (
       // verified window as input liability; text uses conservative UTF-8 bytes.
       const inputTokens = hasImages ? inputCapacity! :
         new TextEncoder().encode(JSON.stringify({ messages: args[0], tools: args[1] })).length + 4096
+      admittedInputTokens = inputTokens
       const child = utilityOptions?.child || Boolean(context.run.delegationInvocationId)
       const admission = {
         rootRunId, invocationId: reservationId, inputTokens,
@@ -384,12 +418,6 @@ export const createRunInference = (
         : await reserveRootInference(deps.prisma, admission).catch(rethrowRootBudgetAdmission)
       reserved = true
       args[5] = reservation.maxOutputTokens
-      if (reservation.maxActiveMs !== undefined) {
-        args[10] = new Date(Date.now() + reservation.maxActiveMs)
-        const { signal, dispose } = createInferenceDeadline(reservation.maxActiveMs)
-        disposeDeadline = dispose
-        args[6] = args[6] ? AbortSignal.any([args[6], signal]) : signal
-      }
     }
     const startedAt = Date.now()
     try {
@@ -424,25 +452,31 @@ export const createRunInference = (
       }
       return result
     } catch (error) {
-      if (rootRunId && reserved) await settleRootInference(deps.prisma, {
-        rootRunId, invocationId: reservationId, status: 'unknown',
-      })
+      // A person's Stop or Pause ends the call on purpose. Its liability closes
+      // at exactly what was admitted for it — what an unknown outcome would
+      // hold — without the unknown state that refuses all later spending, so
+      // the Continue after a Pause can still run on the same root.
+      const interrupted = runInterruptionOf(control) !== null
+      if (rootRunId && reserved) await settleRootInference(deps.prisma, interrupted
+        ? { rootRunId, invocationId: reservationId, status: 'confirmed', inputTokens: admittedInputTokens,
+          outputTokens: args[5] ?? 0, activeMs: Date.now() - startedAt }
+        : { rootRunId, invocationId: reservationId, status: 'unknown' })
       if (error instanceof Error) {
         const invocation = redactInferenceFailure(error, utilityOptions?.utilityPurpose)
-        if (rootRunId && reserved) Object.assign(error, { rootInferenceUsageUnknown: true })
+        if (rootRunId && reserved && !interrupted) Object.assign(error, { rootInferenceUsageUnknown: true })
         if (invocation) {
           await persistInvocationLedgerEvents(deps.prisma, { actorContext: payload.actorContext,
             agentId: context.agent.id, runId: context.run.id, invocations: [invocation] })
         }
       }
       throw error
-    } finally { disposeDeadline?.() }
+    }
   }
   return {
     lane: workerModelSnapshot.lane,
     workerModelSnapshot,
     decide: decisionClient
-      ? createAdmittedRunDecision(deps.prisma, context, decisionClient, attribution)
+      ? createAdmittedRunDecision(deps.prisma, context, decisionClient, attribution, options.controlSignal)
       : null,
     consumeStreamedFlag: () => {
       const streamed = currentTurnStreamed
@@ -474,7 +508,7 @@ export const createRunInference = (
         false,
         undefined, utilityOptions?.signal,
         utilityOptions?.continuesMainCall ? mainPrepareMessages : undefined,
-        utilityOptions?.responseFormat, undefined, undefined, true,
+        utilityOptions?.responseFormat, undefined, true,
       ),
     runWorker: (messages, tools, workerOptions) => call(
       { ...workerOptions, child: true, invocationMetadata: (output) => ({

@@ -53,7 +53,9 @@ runDatabaseTest('the Personal Assistant holds triggers, each its author\'s own',
   const otherProject = await prisma.project.create({ data: { name: 'Other team', organizationId } })
   const otherTeam = await prisma.team.create({ data: { name: `other-team-${suffix}`, projectId: otherProject.id } })
   await prisma.teamMember.create({ data: { teamId: otherTeam.id, userId: ondrej!.id } })
-  const ondrejPa = await ensurePersonalAssistantBootstrap(prisma, { organizationId, teamId: team.id, userId: ondrej!.id })
+  const ondrejPa = await ensurePersonalAssistantBootstrap(prisma, {
+    organizationId, teamId: team.id, userId: ondrej!.id,
+  })
   const colleaguePa = await ensurePersonalAssistantBootstrap(prisma, {
     organizationId, teamId: team.id, userId: colleague!.id,
   })
@@ -121,6 +123,22 @@ runDatabaseTest('the Personal Assistant holds triggers, each its author\'s own',
   }
   assert.equal((manual.body.data as { config: Record<string, unknown> }).config['createdByUserId'], undefined,
     'the identity stays on the server')
+  const eventConfig = { events: ['comms.email.received'], filter: { connectionId: randomUUID() },
+    prompt: 'Read my arriving business mail and notify me.' }
+  const event = await create({ name: 'Business mail', targetChannelId: ondrejPa.channelId,
+    type: 'event', config: eventConfig })
+  assert.equal(event.status, 201, JSON.stringify(event.body))
+  const eventId = (event.body.data as { id: string }).id
+  const eventRow = await prisma.agentTrigger.findUniqueOrThrow({ where: { id: eventId } })
+  assert.equal((eventRow.config as Record<string, unknown>)['prompt'], eventConfig.prompt)
+  const cleared = await call('PUT', `/api/triggers/${eventId}`, { config: { ...eventConfig, prompt: '' } })
+  assert.equal(cleared.status, 200, JSON.stringify(cleared.body))
+  const clearedConfig = (await prisma.agentTrigger.findUniqueOrThrow({ where: { id: eventId } }))
+    .config as Record<string, unknown>
+  assert.equal(clearedConfig['prompt'], '', 'clearing Instructions survives the config merge and reload')
+  assert.equal(clearedConfig['createdByUserId'], ondrej!.id)
+  assert.deepEqual(clearedConfig['launchOrigin'], (eventRow.config as Record<string, unknown>)['launchOrigin'])
+  assert.equal((await call('DELETE', `/api/triggers/${eventId}`)).status, 204)
   assert.deepEqual(
     (await listIds(`/api/agents/${paId}/triggers`)).sort(),
     [manualId, webhookId].sort(),

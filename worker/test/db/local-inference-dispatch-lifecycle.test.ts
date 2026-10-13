@@ -2,13 +2,14 @@ import assert from 'node:assert/strict'
 import { generateKeyPairSync, randomUUID } from 'node:crypto'
 import { setTimeout as delay } from 'node:timers/promises'
 import type { TestContext } from 'node:test'
-import { createPgListener, LOCAL_INFERENCE_WAKE_CHANNEL,
-  notifyLocalInferenceAttempt, openLocalInferenceAttempt, sealLocalInferenceAttempt } from '@nessie/runtime'
+import { createPgListener, LOCAL_INFERENCE_WAKE_CHANNEL, notifyLocalInferenceAttempt,
+  openLocalInferenceAttempt, sealLocalInferenceAttempt, WORK_IDLE_LIMIT_MS } from '@nessie/runtime'
 import type { LocalInferenceAttemptRequest, LocalInferenceResult } from '@nessie/schemas'
 import { cleanupScope, seedRun, seedScope, startMockPipeline } from '../../test-harness/pipeline.js'
 import { dispatchLocalInference, LocalInferenceDispatchError } from '../../src/run/execute/local-inference-dispatch.js'
 import { loadRunContext } from '../../src/run/execute/lifecycle.js'
 import { RunDrainedError } from '../../src/run/loop-resume.js'
+import { RunInterruption } from '../../src/run/execute/run-control.js'
 import { coverProviderInputComponent, finalizeProvenancedProviderInput } from '../../src/run/execute/provenanced-provider-input.js'
 import { runDatabaseTest } from './support.js'
 
@@ -75,11 +76,11 @@ const fixture = async (t: TestContext) => {
       return row
     },
   } } }) as unknown as typeof prisma
-  const dispatch = (signal?: AbortSignal, deadlineAt?: Date) => dispatchLocalInference({ binding, context,
+  const dispatch = (signal?: AbortSignal) => dispatchLocalInference({ binding, context,
     deps: { ...pipeline.deps, prisma: dispatchPrisma, pgListener, atRestEncryptionKeyRing: keyRing },
-    providerInput,
+    idleLimitMs: WORK_IDLE_LIMIT_MS, providerInput,
     runFence: randomUUID(), thinking: false, tools: [],
-    ...(signal ? { signal } : {}), ...(deadlineAt ? { deadlineAt } : {}) })
+    ...(signal ? { signal } : {}) })
   const waitForAttempt = async () => {
     for (let check = 0; check < 250; check += 1) {
       const attempt = await prisma.localInferenceAttempt.findFirst({ where: { runId: seeded.runId } })
@@ -91,21 +92,22 @@ const fixture = async (t: TestContext) => {
   return { prisma, seeded, binding, dispatch, waitForAttempt, queuedRead }
 }
 
-runDatabaseTest('the exact finite inference deadline is sealed and timeout expires queued work immediately', async (t) => {
+runDatabaseTest('the sealed deadline is a backstop no working model meets, and Stop withdraws the request', async (t) => {
   const f = await fixture(t)
   const controller = new AbortController()
-  const deadlineAt = new Date(Date.now() + 10_000)
-  const outcome = f.dispatch(controller.signal, deadlineAt).catch(error => error as unknown)
+  const startedAt = Date.now()
+  const outcome = f.dispatch(controller.signal).catch(error => error as unknown)
   const attempt = await f.waitForAttempt()
-  assert.equal(attempt.deadlineAt.toISOString(), deadlineAt.toISOString())
   const request = openLocalInferenceAttempt<LocalInferenceAttemptRequest>(keyRing, attempt.encryptedRequest!)
-  assert.equal(request.deadlineAt, deadlineAt.toISOString())
-  const timeout = new DOMException('The operation was aborted due to timeout', 'TimeoutError')
-  controller.abort(timeout)
-  assert.equal(await outcome, timeout, 'the original timeout classification is retained')
+  assert.equal(request.deadlineAt, attempt.deadlineAt.toISOString(), 'the row and the signed request agree')
+  assert.ok(attempt.deadlineAt.getTime() - startedAt >= 23 * 60 * 60_000,
+    'the host-enforced deadline is no longer a five-minute generation limit')
+  const stop = new RunInterruption('stop')
+  controller.abort(stop)
+  assert.equal(await outcome, stop, 'the person\'s Stop is what the call ends with')
   const terminal = await f.prisma.localInferenceAttempt.findUniqueOrThrow({ where: { id: attempt.id } })
-  assert.equal(terminal.state, 'expired')
-  assert.equal(terminal.failureReason, 'deadline_exceeded')
+  assert.equal(terminal.state, 'cancelled')
+  assert.equal(terminal.failureReason, 'cancelled')
   assert.equal(terminal.resourceAdmissionId, null)
 })
 
@@ -123,7 +125,7 @@ runDatabaseTest('an unaccepted delivery lease expires before the model deadline 
   const controller = new AbortController()
   t.after(() => controller.abort())
   const f = await fixture(t)
-  const outcome = f.dispatch(controller.signal, new Date(Date.now() + 10_000)).catch(error => error as unknown)
+  const outcome = f.dispatch(controller.signal).catch(error => error as unknown)
   const attempt = await f.waitForAttempt()
   // Force the CI ordering: the dispatcher already read queued state and has no lease clock yet.
   await f.queuedRead

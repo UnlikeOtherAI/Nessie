@@ -83,6 +83,7 @@
     "buyAmount": "Koupit {{amount}}",
     "offers": "Nabídky",
     "offerTerms": "Cena: {{price}} · získáte {{credits}}",
+    "regionOfferTerms": "Za {{price}} získáte ≈{{credits}} (≈ {{usd}})",
     "unavailableReason": "{{reason}}",
     "noAvailableOffers": "Žádné dostupné nabídky",
     "unavailable": "Nedostupné"
@@ -98,7 +99,9 @@
     "options": "Možnosti automatického dobíjení",
     "selected": "Vybráno",
     "refillPrice": "Cena dobití",
-    "refillCredits": "Přidané kredity"
+    "refillCredits": "Přidané kredity",
+    "regionThreshold": "{{value}} (≈{{credits}})",
+    "regionCredits": "≈{{credits}}"
   },
   "cancellation": {
     "close": "Zavřít",
@@ -380,5 +383,32 @@
     "unavailable": "Přístup k fakturaci teď nemůžeme ověřit.",
     "retry": "Zkusit znovu",
     "back": "Zpět k práci"
+  },
+  "region": {
+    "title": "Fakturační region",
+    "loading": "Načítáme fakturační region…",
+    "loadFailed": "Fakturační region se nepodařilo načíst.",
+    "explanation": "Vyberte, kde se tato organizace fakturuje. Ceny telefonních čísel a poplatky za SMS budou v jeho měně.",
+    "creationHelp": "Ceny a poplatky budou v měně {{currency}}. Později to nelze změnit.",
+    "names": {
+      "UK": "Spojené království",
+      "US": "Spojené státy",
+      "EUROPE": "Evropa"
+    },
+    "save": "Uložit",
+    "confirmTitle": "Nastavit fakturační region",
+    "confirmBody": "Fakturační region později nelze změnit. Ceny a poplatky této organizace budou v měně {{currency}}.",
+    "confirm": "Nastavit na {{region}}",
+    "cancel": "Zrušit",
+    "fixed": "Fakturační region nelze změnit.",
+    "managerChooses": "Fakturační region vybírá vlastník nebo správce organizace.",
+    "unsetTitle": "Zvolte fakturační region",
+    "unsetBody": "Organizace byla vytvořena, ale její fakturační region se nepodařilo nastavit. Zvolte ho níže."
+  },
+  "errors": {
+    "BILLING_REGION_REQUIRED": "Nejprve vyberte fakturační region této organizace.",
+    "BILLING_REGION_IMMUTABLE": "Fakturační region je už nastavený a nelze ho změnit.",
+    "BILLING_ORG_MANAGER_REQUIRED": "Fakturační region může vybrat jen vlastník nebo správce organizace.",
+    "BILLING_CREDIT_FX_RATE_UNAVAILABLE": "Dnešní směnný kurz teď nelze načíst, proto tuto platbu nelze zahájit. Zkuste to za pár minut znovu."
   }
 }

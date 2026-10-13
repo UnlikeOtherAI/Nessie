@@ -10,7 +10,7 @@ import type { ThreadMessageRecord } from '../../../lib/api-client'
 import type { AttachmentRecord } from '../../../lib/uploads'
 import { MessageAttachments, useMessageAttachments } from '../../shared/MessageAttachments'
 import { SpecialistTeamMessage } from './SpecialistTeamMessage'
-import { ChannelMessageActions } from './ChannelMessageActions'
+import { ChannelMessageActions, type MessageThoughtProcessAction } from './ChannelMessageActions'
 import { AgentCardMessage } from './AgentCardMessage'
 import { OutcomeJobMessage, readOutcomeJobId } from './OutcomeJobMessage'
 import { AgentHandoffDoorway } from './AgentHandoffDoorway'
@@ -25,6 +25,7 @@ import { GoogleScopeRequestCard } from './GoogleScopeRequestCard'
 import { MailSurfaceDoorwayChip, readMailSurfaceDoorway } from './MailSurfaceDoorway'
 import { MarkdownEditInput } from './MarkdownEditInput'
 import { MessageMarkdown } from './MessageMarkdown'
+import { CollapsibleMessageText } from './CollapsibleMessageText'
 import { MessageRefChip } from './MessageRefChip'
 import { MessageUiCards } from './MessageUiCards'
 import type { ResolveReactorName } from './ReactionPills'
@@ -50,10 +51,14 @@ interface ChannelMessageBodyProps {
   /** A projected exchange can be copied, but has no message mutations. */
   readOnly?: boolean
   message: ThreadMessageRecord
+  /** Long text folds behind "Show all" (see ChannelMessageFeed for when). */
+  folded?: boolean
   canDelete: boolean
   canEdit: boolean
   meUserId: string
   viewerCanConfigureAnnouncements?: boolean
+  /** The row's "View Fin's thought process" action, on a message a run posted. */
+  thoughtProcess?: MessageThoughtProcessAction
   token: string | null
   touchActionsOpen?: boolean
   isExternalAgentConversation: boolean
@@ -84,10 +89,12 @@ interface ChannelMessageBodyProps {
 export const ChannelMessageBody = ({
   readOnly = false,
   message,
+  folded = false,
   canDelete,
   canEdit,
   meUserId,
   viewerCanConfigureAnnouncements,
+  thoughtProcess,
   token,
   touchActionsOpen,
   isExternalAgentConversation,
@@ -184,9 +191,11 @@ export const ChannelMessageBody = ({
           {creditRefusal ? <BillingRecoveryNotice /> : null}
           {creditRefusal || carriesAgentCard || carriesWebSearchCard || carriesResearchCard || carriesTaskList
             || specialistTeam || outcomeJobId || voiceCall || readMailSurfaceDoorway(message.metadata) ? null : (
-            <MessageMarkdown renderInlineText={renderContent}>
-              {displayContent}
-            </MessageMarkdown>
+            <CollapsibleMessageText folded={folded}>
+              <MessageMarkdown renderInlineText={renderContent}>
+                {displayContent}
+              </MessageMarkdown>
+            </CollapsibleMessageText>
           )}
           {voiceCall ? (
             <VoiceCallMessage
@@ -284,6 +293,7 @@ export const ChannelMessageBody = ({
           requiresConfirmation={message.requiresConfirmation}
           reactions={message.reactions ?? []}
           resolveReactorName={resolveReactorName}
+          thoughtProcess={thoughtProcess}
           touchActionsOpen={touchActionsOpen}
           onAddReaction={onAddReaction}
           onConfirmDelete={onConfirmDelete}

@@ -123,7 +123,8 @@ publication does not reject an otherwise accepted heartbeat.
 
 Subscription is restricted to the authenticated organization, and both WS
 and user-SSE fan-out check the same live machine visibility as the inventory
-before sending presence bytes. Private assignments, project membership and
+before sending presence bytes, including the connection's selected team. A sibling
+team's connection is absent even when the person owns both pairings. Private assignments, project membership and
 active organization membership are evaluated for every status event. An older
 API replica cannot match the new scope, so rolling deployment does not widen
 private machine visibility. The inventory is live-only, not a durable replay
@@ -142,8 +143,16 @@ Verification: no browser suite walks the live socket on the computers lists
 yet. The account menu's suite, `test:e2e:executor-menu`, was removed together
 with the menu's Executors rows and is not a command to run; a replacement
 belongs with the Computers surfaces. Database tests cover private-assignment
-and membership boundaries; API fan-out tests cover revocation on both live
-lanes.
+and membership boundaries; `executor-team-boundary.test.ts` covers same-owner
+sibling-team inventory, counts, detail, management, availability and sessions.
+The focused API `test:executor-sessions` Turbo gate covers the executor routes,
+historical policies, confirmation cards, pagination and fan-out tests for selected-team isolation and revocation on both live lanes.
+The same task on the worker covers local-app launches, coding-session ownership,
+review cards, ticket-work session wakes and host-output disclosure. On team-admin
+it covers standing-policy preparation, confirmation and binding. Run these tasks through Turbo with
+`DATABASE_URL` exported and an exclusive migrated test database; export the
+hosted test encryption ring described in [testing](../standards/testing.md).
+Turbo also builds the local-inference runtime imported by the bridge fixture.
 
 ### Existing-session heartbeat receipt
 

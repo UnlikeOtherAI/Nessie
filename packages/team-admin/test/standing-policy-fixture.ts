@@ -140,6 +140,7 @@ export const seedStandingPolicyWorld = async (prisma: PrismaClient) => {
         lastSeenAt: new Date(),
         organizationId,
         pairingOwnerUserId: pairedBy,
+        pairingTeamId: team.id,
         profiles: ['workspace_sandbox'],
         scopeKind: scope,
         status: options.status ?? 'online',

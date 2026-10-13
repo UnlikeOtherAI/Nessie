@@ -9,6 +9,7 @@ import {
   evaluateMailboxSendGate,
 } from '../src/run/execute/mailbox-send-gate.js'
 import type { RunContext } from '../src/run/execute/types.js'
+import { createMailboxReachDelegates } from '../src/run/pa-tools/mailbox-reach.fixture.js'
 
 const ORG = '00000000-0000-4000-8000-000000000101'
 const PROJECT = '00000000-0000-4000-8000-000000000102'
@@ -27,6 +28,8 @@ type FakeConnection = {
   ownerUserId: string | null
   teamId: string | null
   createdByUserId: string | null
+  organizationId: string
+  status: string
 }
 
 const personal: FakeConnection = {
@@ -35,6 +38,8 @@ const personal: FakeConnection = {
   id: PERSONAL,
   label: 'My mail',
   ownerUserId: OWNER,
+  organizationId: ORG,
+  status: 'active',
   teamId: null,
 }
 
@@ -44,13 +49,15 @@ const shared: FakeConnection = {
   id: SHARED,
   label: 'Support',
   ownerUserId: null,
+  organizationId: ORG,
+  status: 'active',
   teamId: TEAM,
 }
 
 /**
- * The rows this fake returns are shaped exactly as `listReachableMailboxes`
- * selects them, and the predicate that produces them is covered against the
- * real database in `test/db/mailbox-connection-access.test.ts`. What is under
+ * The shared fixture honors the agent eligibility and explicit grant queries;
+ * the predicate is also covered against the real database in
+ * `test/db/mailbox-connection-access.test.ts`. What is under
  * test here is the part above that query: which scopes count as a disclosure,
  * and who the approval is pinned to.
  */
@@ -59,7 +66,10 @@ const makePrisma = (
   options: { liveApprover?: boolean } = {},
 ): PrismaClient =>
   ({
-    mailboxConnection: { findMany: async () => connections },
+    ...createMailboxReachDelegates({ agent: { id: AGENT, organizationId: ORG },
+      connections: () => connections,
+      grants: () => connections.map(row => ({ connectionId: row.id, agentId: AGENT, grantedByUserId: OWNER })),
+    }),
     organizationMember: { count: async () => (options.liveApprover === false ? 0 : 1) },
   }) as unknown as PrismaClient
 

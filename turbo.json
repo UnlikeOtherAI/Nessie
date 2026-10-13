@@ -8,6 +8,23 @@
   // and would otherwise select nothing.
   "globalDependencies": ["tsconfig.base.json", "eslint.config.js"],
   "tasks": {
+    "test:private-mailboxes": {
+      "dependsOn": ["^build"], "cache": false,
+      "env": ["DATABASE_URL", "TZ", "NESSIE_TEST_PRISTINE_DATABASE",
+        "NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION", "NESSIE_ENCRYPTION_KEY_RING"]
+    },
+
+    "test:mail-events": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
+    "test:clients-email": {
+      "dependsOn": ["^build", "@nessie/local-inference-host#build"],
+      "cache": false,
+      "env": ["DATABASE_URL", "TZ", "NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION", "NESSIE_ENCRYPTION_KEY_RING"]
+    },
+    "@nessie/api#test:clients-email": {
+      "dependsOn": ["^build", "@nessie/worker#test:clients-email"],
+      "cache": false,
+      "env": ["DATABASE_URL", "TZ", "NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION", "NESSIE_ENCRYPTION_KEY_RING"]
+    },
     "test:platform-skills": {
       "dependsOn": ["^build"],
       "cache": false,
@@ -58,6 +75,12 @@
     "test:local-openai": {
       "dependsOn": ["^build"],
       "cache": false,
+      "env": ["DATABASE_URL", "TZ"]
+    },
+    "@nessie/executor#test:mcp": {
+      "dependsOn": ["^build"],
+      "cache": false,
+      "outputs": [],
       "env": ["DATABASE_URL", "TZ"]
     },
     "test:sms": {
@@ -294,6 +317,13 @@
       "env": ["DATABASE_URL", "TZ", "NESSIE_TEST_PRISTINE_DATABASE", "CHROMIUM_PATH", "OPENSSL_PATH",
         "NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION", "NESSIE_ENCRYPTION_KEY_RING"]
     },
+    "test:browser-control": {
+      "dependsOn": ["^build", "@nessie/local-inference-host#build"],
+      "cache": false,
+      "outputs": [],
+      "env": ["DATABASE_URL", "TZ", "NESSIE_TEST_PRISTINE_DATABASE",
+        "NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION", "NESSIE_ENCRYPTION_KEY_RING"]
+    },
     "@nessie/api#test:finance-browser": {
       "dependsOn": ["^build", "@nessie/worker#test:finance-browser"],
       "cache": false,
@@ -403,10 +433,10 @@
       "env": ["DATABASE_URL"]
     },
     "test:executor-sessions": {
-      "dependsOn": ["^build"],
+      "dependsOn": ["^build", "@nessie/local-inference-host#build"],
       "cache": false,
       "outputs": [],
-      "env": ["DATABASE_URL"]
+      "env": ["DATABASE_URL", "TZ", "NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION", "NESSIE_ENCRYPTION_KEY_RING"]
     },
     "test:terminal": {
       "dependsOn": ["^build"],

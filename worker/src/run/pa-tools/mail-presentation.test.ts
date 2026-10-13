@@ -11,6 +11,7 @@ import {
   mailPresentationReference,
 } from './mail-presentation-reference.js'
 import type { BuiltinToolRuntimeContext } from '../tool-types.js'
+import { createMailboxReachDelegates } from './mailbox-reach.fixture.js'
 
 const IDS = {
   account: '00000000-0000-4000-8000-000000000001',
@@ -28,22 +29,25 @@ const IDS = {
 type CapturedCreate = { data: Record<string, unknown> }
 
 const makeContext = (
-  options: { access?: boolean; effectiveUser?: string | null; actorType?: 'agent' | 'user' } = {},
+  options: { access?: boolean; effectiveUser?: string | null; actorType?: 'agent' | 'user';
+    systemManaged?: boolean; agentKind?: string; agentOwner?: string | null; grantIssuer?: string } = {},
 ) => {
   const messageCreates: CapturedCreate[] = []
   const draftMessageUpdates: Array<{ where: { id: string }; data: { messageId: string } }> = []
   const events: Array<{ event: string; data: Record<string, unknown> }> = []
+  const mailbox = { address: 'owner@example.test', createdByUserId: IDS.user, id: IDS.account,
+    label: 'Private mail', ownerUserId: IDS.user, teamId: null,
+    organizationId: IDS.organization, status: 'active' }
+  const mailboxDelegates = createMailboxReachDelegates({
+    agent: { id: IDS.agent, organizationId: IDS.organization,
+      systemManaged: options.systemManaged ?? false, agentKind: options.agentKind ?? 'shared',
+      delegationMode: 'act_as_requesting_user', ownerUserId: options.agentOwner ?? null },
+    connections: () => [mailbox],
+    grants: () => options.access === false ? [] : [{ connectionId: IDS.account,
+      agentId: IDS.agent, grantedByUserId: options.grantIssuer ?? IDS.user }],
+  })
   const prisma = {
-    mailboxConnection: {
-      findMany: async () => options.access === false ? [] : [{
-        address: 'owner@example.test',
-        createdByUserId: IDS.user,
-        id: IDS.account,
-        label: 'Private mail',
-        ownerUserId: IDS.user,
-        teamId: null,
-      }],
-    },
+    ...mailboxDelegates,
     gmailDraftAction: {
       update: async (input: { where: { id: string }; data: { messageId: string } }) => {
         draftMessageUpdates.push(input)
@@ -124,6 +128,7 @@ test('mail_present stamps disclosure and publishes only the restricted message s
       source: 'mailbox',
       threadId: 'provider-thread-7',
     },
+    postedByRunId: IDS.run,
   })
   assert.equal(events.length, 1)
   assert.equal(events[0]?.event, 'message.new')
@@ -148,6 +153,7 @@ test('mail_present keeps a selected review list structural and bounded', async (
       source: 'mailbox',
       threadIds: ['provider-thread-1', 'provider-thread-2'],
     },
+    postedByRunId: IDS.run,
   })
 })
 
@@ -172,6 +178,21 @@ test('mail_present refuses when no effective user can receive the private doorwa
   )
   assert.equal(messageCreates.length, 0)
   assert.equal(events.length, 0)
+})
+
+test('mail_present admits an explicitly granted owner PA and refuses stale or foreign system access', async () => {
+  const options = { systemManaged: true, agentKind: 'personal_assistant' }
+  const allowed = makeContext(options)
+  await runMailPresentTool(allowed.context, { source: 'mailbox', accountId: IDS.account, mode: 'account' })
+  assert.deepEqual(allowed.context.consumedSources?.list(), [{ scopeId: IDS.user, scopeType: 'user' }])
+  for (const denied of [{ access: false }, { grantIssuer: 'previous-owner' }, { agentOwner: 'someone-else' },
+    { agentKind: 'cto' }, { effectiveUser: 'someone-else' }]) {
+    const fixture = makeContext({ ...options, ...denied })
+    await assert.rejects(runMailPresentTool(fixture.context, {
+      source: 'mailbox', accountId: IDS.account, mode: 'account',
+    }), /mail account is not available to you/)
+    assert.deepEqual(fixture.messageCreates, [], 'refused private access creates no doorway')
+  }
 })
 
 type MailboxComposeCard = {
@@ -247,6 +268,7 @@ test('a Gmail draft doorway stamps its owner basis and never publishes draft cop
       mode: 'compose',
       source: 'gmail',
     },
+    postedByRunId: IDS.run,
   })
   assert.deepEqual(draftMessageUpdates, [{
     data: { messageId: IDS.message },

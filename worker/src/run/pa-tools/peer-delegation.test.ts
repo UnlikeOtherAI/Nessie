@@ -30,6 +30,7 @@ const context = (overrides: Partial<BuiltinToolRuntimeContext> = {}): BuiltinToo
     list: () => [],
     privateConversationSources: () => [],
     size: () => 0,
+    assembled() { return this },
   },
   ledgerIdentity: null, prisma: {} as BuiltinToolRuntimeContext['prisma'], realtimeTransport: {} as BuiltinToolRuntimeContext['realtimeTransport'],
   run: { id: '00000000-0000-4000-8000-000000000007', interactive: true, messageId: ID, threadId: '00000000-0000-4000-8000-000000000008' }, toolCallId: 'call-1',
@@ -93,6 +94,7 @@ test('peer delegation preserves known and unknown private-source authors for the
       list: () => basis,
       privateConversationSources: () => disclosureSources,
       size: () => 1,
+      assembled() { return this },
     },
     prisma: {
       message: { findUnique: async () => ({ metadata: null }) },

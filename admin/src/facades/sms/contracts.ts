@@ -6,5 +6,5 @@ export {
   SmsActionResultSchema, SmsStatusSchema, SmsRegisterLookupSchema,
 } from '@nessie/schemas'
 export type {
-  SmsApplication, SmsBusiness, SmsNumber, SmsEligibility, SmsFinalQuote, SmsRegisterMatch,
+  SmsApplication, SmsBusiness, SmsNumber, SmsEligibility, SmsFinalQuote, SmsRegisterMatch, SmsInventory,
 } from '@nessie/schemas'

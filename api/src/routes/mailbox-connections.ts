@@ -31,6 +31,7 @@ import { isCommsProviderConnectable } from './comms/oauth-config.js'
 import { emitAuditEvent } from '../services/audit.js'
 import { mailboxDiscoveryTelemetry } from '../services/mailbox-discovery-telemetry.js'
 import type { RouteDeps } from './types.js'
+import { registerPrivateMailboxTransferRoutes } from './private-mailbox-transfer.js'
 
 /**
  * SMTP/IMAP mailbox connections — agent email Model A.
@@ -107,6 +108,7 @@ export const registerMailboxConnectionRoutes = (
   app: FastifyInstance,
   deps: RouteDeps,
 ): void => {
+  registerPrivateMailboxTransferRoutes(app, deps)
   const { prisma, requireActorContext, encryptionKeyRing } = deps
   // Classification alone must never promise an OAuth button that this process
   // cannot complete. `isCommsProviderConnectable` is the same question the
@@ -308,7 +310,7 @@ export const registerMailboxConnectionRoutes = (
         connectionId: id,
         organizationId: actorContext.tenant.organizationId,
       })
-      await deleteMailboxConnection(prisma, connection.id)
+      await deleteMailboxConnection(prisma, connection)
       await emitAuditEvent(prisma, {
         action: 'mailbox.connection.deleted',
         actorContext,

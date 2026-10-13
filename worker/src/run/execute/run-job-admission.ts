@@ -5,11 +5,7 @@ import type { QueueAttempt } from '../tool-execution-errors.js'
 import { admitDelegationRun, failDelegationSetup } from '../delegation/admission.js'
 import { loadRunContext, updateRunStatus, updateTaskStatus } from './lifecycle.js'
 import { publishRunUpdated, publishTaskUpdated } from './realtime.js'
-import {
-  persistResolvedReplyAnchor,
-  resolveConversationRootMessageId,
-  resolveReplyRootMessageId,
-} from './reply-placement.js'
+import { persistResolvedReplyAnchor, resolveReplyRootMessageId } from './reply-placement.js'
 import { earlierThreadRoot, readOneOnOnePlan } from './one-on-one-plan.js'
 import { buildScopes } from './scopes.js'
 import {
@@ -180,9 +176,6 @@ export const resolveRunJobPlacement = async (
     context.run.replyPlacement,
     earlierThreadRoot(context.oneOnOnePlan),
   )
-  context.conversationRootMessageId = resolveConversationRootMessageId({
-    rootMessageId: message.rootMessageId,
-  })
   await persistResolvedReplyAnchor(deps.prisma, context.run.id, context.replyRootMessageId)
   return { handoffLocator, handoffMarker }
 }
