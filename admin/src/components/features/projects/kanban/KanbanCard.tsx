@@ -213,10 +213,8 @@ export const KanbanCard = ({
     onOpen(task)
   }
 
-  // While dragging, this card becomes the drop placeholder: it stays put in the
-  // slot it would land in (no follow transform) and shows as a dashed, card-sized
-  // rectangle with its contents hidden. Siblings animate to make room
-  // (transition). The board relocates this slot to wherever the cursor hovers.
+  // The dashed source slot stays put during the drag. A separate root-track
+  // insertion marker shows where a child will land when it leaves an epic.
   const style = isDragging
     ? {
         transition,

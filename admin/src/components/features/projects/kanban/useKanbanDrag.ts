@@ -7,7 +7,7 @@ import { useTranslation } from 'react-i18next'
 import type { BoardTaskRecord } from '../../../../facades/boards/hooks'
 import { useGroupTask, useReorderEpicColumn } from '../../../../facades/tasks/grouping-hooks'
 import { formErrorMessage } from '../../../../facades/forms/form-errors'
-import { parseGroupContainer } from './kanban-groups'
+import { kanbanDropSlot, parseGroupContainer } from './kanban-groups'
 import { taskHierarchyRefusal } from './task-hierarchy-errors'
 
 export type KanbanMove = (
@@ -143,14 +143,9 @@ export const useKanbanDrag = ({ tasks, orderedTasks, containers, onMoveTask, onS
         setPulseId(projected?.epicId ?? destination.id)
       } else {
         const target = tasks.get(destination.id)
-        const targetGroup = parseGroupContainer(destination.id)
-        const container = targetGroup ? targetGroup.columnId : containers[destination.id] ? destination.id
-          : Object.keys(containers).find((key) => containers[key]?.includes(destination.id))
-        if (!container) return
-        const siblings = (containers[container] ?? []).filter((sibling) => sibling !== id)
-        const targetIndex = siblings.indexOf(destination.id)
-        const index = targetIndex < 0 ? siblings.length : targetIndex + (destination.after ? 1 : 0)
-        const beforeTaskId = siblings[index] ?? null
+        const slot = kanbanDropSlot(containers, id, destination)
+        if (!slot) return
+        const { containerId: container, beforeId: beforeTaskId } = slot
         const projected = parseGroupContainer(container)
         if (projected) {
           await group.mutateAsync({ taskId: id, parentTaskId: projected.epicId, beforeTaskId })
