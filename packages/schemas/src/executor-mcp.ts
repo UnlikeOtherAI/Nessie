@@ -114,6 +114,11 @@ export const ExecutorMcpCallPayloadSchema = z
   .strict()
 export type ExecutorMcpCallPayload = z.infer<typeof ExecutorMcpCallPayloadSchema>
 
+/** Discovery executes custom stdio programs, so it needs the same signed owner/run envelope. */
+export const ExecutorMcpToolsPayloadSchema = ExecutorMcpCallPayloadSchema.extend({
+  args: ExecutorMcpToolsArgumentsSchema,
+})
+
 /* -------------------------------------------------------------------------- */
 /* Tool catalog                                                                */
 /* -------------------------------------------------------------------------- */

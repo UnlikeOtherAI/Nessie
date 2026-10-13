@@ -52,18 +52,43 @@ terminal/coding and custom stdio-MCP admissions register under the same exclusiv
 `admission.lock`. Credentials are written only by `activate`'s callback while that
 lock remains held, after independent runtime-inventory verification and existing
 session checks. The protection fence is durable before the callback runs. A failed
-write retains it. `deactivate` clears credentials before lifting the fence; failure
-retains protection. A missing guard beside a profiles directory fails closed.
+write retains it. The OS custodian compares server, issuer, stable owner subject
+and owner reference. Each explicitly connected profile retains its own organisation,
+team and background consent; one team's profile never automatically authorizes
+another team. `deactivate(profileId, clearCredentials)` clears that profile's
+credentials before removing its fence. Other connected profiles retain protection;
+failed deletion retains it. A missing guard beside a profiles directory fails closed.
+
+Admission publishes a fully written, synced, secured process-generation claim
+through an atomic hard link. A crash before publication leaves a nonblocking draft;
+a crash afterwards leaves a reclaimable PID/kernel-start/unique-token claim.
+Recovery confirms death or PID reuse and serializes recovery of that exact token,
+including recovery-owner crashes. Live or unreadable live owners are never stolen.
+Wall-clock age is not a recovery criterion. Unknown/malformed claims fail closed.
 
 Registrations carry process identity and a guard version. They are cooperative
 runtime evidence, not OS isolation or a complete independent process inventory.
-An uncertain process tree keeps its registration; transport closure alone must
-not release it. Explicit contained-tree close paths release their leases. Runtime
+Host leases persist child PID/start/containment evidence before losing the transport
+or coding handle. PID-only birth evidence remains unknown rather than guessing a
+generation. An uncertain process tree keeps its registration; transport closure
+alone must not release it. `stopTree` returns an explicit positive verdict only
+after inspection following termination; failed Windows exchanges, unavailable
+process tables, surviving descendants and an uncontained naturally exited root
+retain the lease. A confirmed no-spawn failure releases it. Runtime
 compatibility verification must reconcile any remaining registrations against
 actual process/session evidence; it must never discard them simply to permit login.
 
+A process group/table sweep alone cannot exclude a descendant that escaped and
+reparented before inspection, even if all observed members stopped. Such a stop
+retains the lease. The native Windows Job birth identity supports a contained stop;
+POSIX cgroup/native lifetime reconciliation and custom SDK-stdio birth containment
+remain prerequisites for releasing those uncertain registrations. This foundation
+does not present an observed stop as a complete containment proof.
+
 Custom MCP catalogue discovery executes host code and therefore requires private
-owner-run authority while protected. A cached MCP process receives the same check
+owner-run authority while protected. `mcp.tools` binds the signed run/agent/owner
+envelope and passes that authority into discovery; the passive reporter has no
+such authority. A cached MCP process receives the same check
 on every call. Only the exact control bridge generated for this running executor's
 runtime bypasses that discovery restriction; its execution and existing-session
 Queue/Push/Steer paths still check the private authority. A similarly named custom
