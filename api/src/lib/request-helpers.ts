@@ -5,6 +5,7 @@ import type { ChannelSystemType, PrismaClient } from '@prisma/client'
 import { channelInTeamWhere, selectedTeamIdOf } from '@nessie/db'
 import {
   isDelegatedSystemDmChannelType,
+  isPersonalAssistantChannelType,
   parseChannelId,
   parseOrganizationId,
   parseUserId,
