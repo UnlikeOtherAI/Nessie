@@ -315,7 +315,9 @@ test('two serialized tool turns preserve encrypted reasoning and ordered phases'
     if (message.role !== 'assistant') return assert.fail('assistant message required')
     const resumedMessage = input.attempt.messages.find((item) => item.role === 'assistant')
     if (!resumedMessage || resumedMessage.role !== 'assistant') return assert.fail('resumed assistant required')
-    resumedMessage.responsesContinuation = { ...serialized.responsesContinuation!, ...override } as ResponsesContinuation
+    resumedMessage.responsesContinuation = {
+      ...serialized.responsesContinuation!, ...override,
+    } as ResponsesContinuation
     await assert.rejects(async () => { for await (const event of f.backend.stream(input)) void event },
       { code: 'chatgpt_protocol_error', outcome: 'not_sent' })
   }
