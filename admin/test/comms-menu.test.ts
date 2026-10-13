@@ -90,11 +90,11 @@ const renderMenu = (path: string, teams: number) => {
     id: '00000000-0000-4000-8000-0000000000a1', source: 'gmail', scope: 'personal', label: 'Me',
     address: 'me@example.test', status: 'active', canRead: true, canCompose: true,
   }])
-  client.setQueryData(customerCommsKeys.overviewLifecycle(''), {
+  client.setQueryData(customerCommsKeys.overviewLifecycle('', '::'), {
     state: 'ready', teamId: TEAM_A, provider: 'hubspot', total: 7,
     stages: [{ key: 'lead', label: 'Lead', count: 7 }, { key: 'customer', label: 'Customer', count: 0 }],
   })
-  client.setQueryData(customerCommsKeys.overviewLifecycle(TEAM_A), {
+  client.setQueryData(customerCommsKeys.overviewLifecycle(TEAM_A, '::'), {
     state: 'ready', teamId: TEAM_A, provider: 'hubspot', total: 7,
     stages: [{ key: 'lead', label: 'Lead', count: 7 }, { key: 'customer', label: 'Customer', count: 0 }],
   })

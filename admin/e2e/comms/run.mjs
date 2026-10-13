@@ -106,7 +106,7 @@ const run = async () => {
     await assertHeaderOnScreen(page, 'after the note')
     await page.getByRole('tab', { name: 'Reply' }).click()
     await page.getByRole('textbox', { name: 'Reply' }).fill('Thanks, Casey. We are checking the launch date.')
-    await page.getByRole('button', { name: 'Send', exact: true }).click()
+    await page.getByRole('button', { name: 'Send as it is', exact: true }).click()
     await page.getByText('Reply sent.').waitFor()
     await assertHeaderOnScreen(page, 'after the reply')
     await shot(page, 'conversation-desktop')

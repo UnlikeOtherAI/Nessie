@@ -14,6 +14,7 @@ import { useCommsTeams } from '../../facades/comms/teams'
 import { useConnectedMailAccounts } from '../../facades/mail/hooks'
 import { buildClientsMenuModel } from './clients-menu/buildClientsMenuModel'
 import { useClientsMenuExpansion } from './clients-menu/useClientsMenuExpansion'
+import { useMailboxOrder } from './clients-menu/useMailboxOrder'
 
 /**
  * The Clients menu: what the section knows, handed to the one sidebar menu as
@@ -52,6 +53,7 @@ export const CommsSidebarNav = () => {
     ? stageCounts.data.stages.map((stage) => [stage.key, stage.count] as const) : [])
   // The Mailboxes section is drawn for a reader with a mailbox of their own.
   const mailAccounts = useConnectedMailAccounts()
+  const mailboxOrder = useMailboxOrder()
 
   return (
     <>
@@ -62,7 +64,7 @@ export const CommsSidebarNav = () => {
           contactCounts: contactCounts.data,
           counts: counts.data,
           inboxStages: inboxStageList
-            ? { stages: inboxStageList.map(({ key, label }) => ({ count: openInStage.get(key), key, label })) }
+            ? { stages: inboxStageList.map((stage) => ({ ...stage, count: openInStage.get(stage.key) })) }
             : null,
           lifecycle: lifecycle.data?.state === 'ready'
             ? { stages: lifecycle.data.stages, teamId: lifecycle.data.teamId } : null,
@@ -70,6 +72,8 @@ export const CommsSidebarNav = () => {
             const problem = mailboxProblem(account)
             return { ...account, problem: problem ? mailboxProblemStatus(problem, mail) : undefined }
           }),
+          mailboxOrder: mailboxOrder.order,
+          onReorderMailboxes: mailboxOrder.reorder,
           onConnectMailbox: () => setConnectingMailbox(true),
           onCreateContact: () => setCreating(true),
           onCreateList: () => setCreatingList(true),

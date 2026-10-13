@@ -1,3 +1,4 @@
+import { LifecycleStageMark } from './LifecycleStageMark'
 import { faRobot } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { ArrowDownLeft } from 'lucide-react'
@@ -110,9 +111,10 @@ export const CommsQueueRow = ({ conversation, now, queryString, selected }: {
             <span
               className="comms-stage-pill min-w-0 max-w-[55%] shrink-0 truncate"
               data-stage-tone={lifecycleStageTone(stage.key)}
+              style={stage.color ? { color: stage.color, backgroundColor: `color-mix(in srgb, ${stage.color} 14%, transparent)` } : undefined}
               title={t('queue.stageTitle', { stage: stage.label })}
             >
-              {stage.label}
+              <LifecycleStageMark stage={stage} /> {stage.label}
             </span>
           ) : null}
           {/* An email's subject says what the name does not; a chat's topic is its first words again. */}

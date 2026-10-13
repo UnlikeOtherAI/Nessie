@@ -1,10 +1,11 @@
+import { LifecycleStageMark } from '../../../components/features/comms/LifecycleStageMark'
+import type { CommsLifecycleStage } from '@nessie/schemas'
 import type { CommsContactCounts, CommsEndpoint, ConnectedMailAccountRecord } from '@nessie/schemas'
 import type { TFunction } from 'i18next'
 
 import { CommsProviderMark } from '../../../components/features/comms/CommsProviderMark'
 import { commsInboxPath, type CommsInboxCriteria } from '../../../components/features/comms/inbox-criteria'
 import { MailProviderMark } from '../../../components/features/mailbox/MailProviderMark'
-import { lifecycleStageTone } from '../../../components/features/comms/lifecycle-stage'
 import { Icon, type IconName } from '../../../components/primitives/icons'
 import {
   groupExpansionId,
@@ -16,6 +17,7 @@ import {
 import { mailPath } from '../../../facades/mail/hooks'
 import type { CommsConversationCounts } from '../../../facades/comms/overview'
 import type { CommsTeam } from '../../../facades/comms/teams'
+import { compareClientsNames, mailboxOrderId, orderMailboxes } from './mailbox-order'
 import {
   commsContactsPath,
   commsMenuSection,
@@ -39,7 +41,7 @@ export const CONTACTS_EXPANSION_ID = groupExpansionId('contacts')
 
 /** Businesses' section id, likewise. */
 export const BUSINESSES_EXPANSION_ID = groupExpansionId('businesses')
-export const LIFECYCLE_EXPANSION_ID = 'lifecycle'
+export const RECORDS_EXPANSION_ID = 'records'
 
 /** Mailboxes' section id, likewise. */
 export const MAILBOXES_EXPANSION_ID = groupExpansionId('mailboxes')
@@ -59,7 +61,7 @@ export type ClientsMenuList = { count: number; id: string; name: string }
 
 /** One team's lifecycle stages, in its CRM's order, with the customers in each. */
 export type ClientsMenuLifecycle = {
-  stages: ReadonlyArray<{ count: number; key: string; label: string }>
+  stages: ReadonlyArray<{ count: number } & CommsLifecycleStage>
   teamId: string
 }
 
@@ -68,15 +70,10 @@ export type ClientsMenuLifecycle = {
  * with the open conversations in it once that read has landed.
  */
 export type ClientsMenuInboxStages = {
-  stages: ReadonlyArray<{ count?: number | undefined; key: string; label: string }>
+  stages: ReadonlyArray<{ count?: number | undefined } & CommsLifecycleStage>
 }
 
-/** A stage's mark, in its stage's tone, wherever the menu lists stages. */
-const stageMark = (key: string) => (
-  <span className="clients-lifecycle-icon" data-stage-tone={lifecycleStageTone(key)}>
-    <Icon name="lifecycleStage" />
-  </span>
-)
+const stageMark = (stage: CommsLifecycleStage) => <LifecycleStageMark stage={stage} />
 
 export type ClientsMenuInput = {
   /** The accounts the reader may read, each a queue of its own. */
@@ -99,6 +96,8 @@ export type ClientsMenuInput = {
   mailboxes?: readonly ClientsMenuMailbox[] | undefined
   /** The reader's own lists, in the order they keep them; absent until the read lands. */
   lists?: readonly ClientsMenuList[] | undefined
+  mailboxOrder?: readonly string[]
+  onReorderMailboxes?: (ids: string[]) => void
   onConnectMailbox: () => void
   onCreateContact: () => void
   onCreateList: () => void
@@ -127,6 +126,8 @@ export const buildClientsMenuModel = ({
   lifecycle,
   lists,
   mailboxes,
+  mailboxOrder,
+  onReorderMailboxes,
   onConnectMailbox,
   onCreateContact,
   onCreateList,
@@ -139,6 +140,8 @@ export const buildClientsMenuModel = ({
   teams,
 }: ClientsMenuInput): SidebarMenuModel => {
   const section = commsMenuSection(pathname)
+  const sortedTeams = [...teams].sort((a, b) => compareClientsNames(a.name, b.name) || a.id.localeCompare(b.id))
+  const sortedAccounts = [...accounts].sort((a, b) => compareClientsNames(a.label, b.label) || a.id.localeCompare(b.id))
   const current = (criteria: CommsInboxCriteria): boolean => isCommsInboxRowActive(criteria, pathname, search)
 
   // A plain tally, said only when there is something to count.
@@ -186,7 +189,7 @@ export const buildClientsMenuModel = ({
     ? [
         { id: 'inbox-lifecycle', kind: 'heading' as const, label: t.comms('navigation.lifecycle') },
         ...inboxStages.stages.map((stage) =>
-          queue(`inbox-stage:${stage.key}`, stage.label, stageMark(stage.key), { stage: stage.key, view: 'all' },
+          queue(`inbox-stage:${stage.key}`, stage.label, stageMark(stage), { stage: stage.key, view: 'all' },
             stage.count),
         ),
       ]
@@ -200,7 +203,7 @@ export const buildClientsMenuModel = ({
     ...(teams.length > 1
       ? [
           { id: 'teams', kind: 'heading' as const, label: t.comms('navigation.teams') },
-          ...teams.map((team) =>
+          ...sortedTeams.map((team) =>
             queue(
               `team:${team.id}`,
               team.name,
@@ -214,7 +217,7 @@ export const buildClientsMenuModel = ({
     ...(accounts.length > 0
       ? [
           { id: 'accounts', kind: 'heading' as const, label: t.comms('navigation.accounts') },
-          ...accounts.map((account) =>
+          ...sortedAccounts.map((account) =>
             queue(
               `account:${account.id}`,
               account.label,
@@ -238,10 +241,10 @@ export const buildClientsMenuModel = ({
   // Each mailbox is its own door, marked with its service. One that cannot be
   // read stays listed with the reason, so the way to fix it is not hidden.
   // All opens them side by side, with their states and Connect a mailbox.
-  const mailboxRows: SidebarMenuItem[] = (mailboxes ?? []).map((mailbox) => {
+  const mailboxRows: SidebarMenuRow[] = orderMailboxes(mailboxes ?? [], mailboxOrder).map((mailbox) => {
     const to = mailPath({ accountId: mailbox.id, source: mailbox.source })
     return {
-      id: `mailbox:${mailbox.source}:${mailbox.id}`,
+      id: mailboxOrderId(mailbox),
       kind: 'row',
       label: mailbox.label,
       leading: <MailProviderMark address={mailbox.address} labelled source={mailbox.source} />,
@@ -284,7 +287,17 @@ export const buildClientsMenuModel = ({
       { view: 'all' },
       { label: t.comms('menu.contactCount', { count: everyone }), value: everyone },
     ),
-    contacts('contacts:records', t.comms('navigation.crmRecords'), 'contacts', { view: 'records' }),
+    {
+      ...contacts('contacts:records', t.comms('navigation.crmRecords'), 'contacts', { view: 'records' }),
+      expansion: { id: RECORDS_EXPANSION_ID, mode: 'toggle', startsExpanded: false,
+        labels: { expand: t.comms('menu.expandRecords'), collapse: t.comms('menu.collapseRecords') } },
+      children: { status: 'ready', items: (lifecycle?.stages ?? []).map((stage) => ({
+        ...contacts(`stage:${stage.key}`, stage.label, 'lifecycleStage',
+          { stage: stage.key, team: lifecycle!.teamId, view: 'all' },
+          { label: t.comms('menu.stageCount', { count: stage.count }), value: stage.count }),
+        leading: stageMark(stage),
+      })) },
+    },
     // The reader's lists, each a door onto its members. Renaming and deleting
     // are the row's own "⋯", so a list with nothing in it is still one row.
     ...(lists && lists.length > 0
@@ -312,30 +325,6 @@ export const buildClientsMenuModel = ({
               label: t.comms('menu.listMenu', { name: list.name }),
             },
           })),
-        ]
-      : []),
-    ...(lifecycle && lifecycle.stages.length > 0
-      ? [
-          {
-            id: LIFECYCLE_EXPANSION_ID,
-            kind: 'fold' as const,
-            indentChildren: true,
-            label: t.comms('navigation.lifecycle'),
-            startsOpen: true,
-            children: {
-              status: 'ready' as const,
-              items: lifecycle.stages.map((stage) => ({
-                ...contacts(
-                  `stage:${stage.key}`,
-                  stage.label,
-                  'lifecycleStage',
-                  { stage: stage.key, team: lifecycle.teamId, view: 'all' },
-                  { label: t.comms('menu.stageCount', { count: stage.count }), value: stage.count },
-                ),
-                leading: stageMark(stage.key),
-              })),
-            },
-          },
         ]
       : []),
     // News, not furniture: the row stands while there is a suggestion to
@@ -428,6 +417,15 @@ export const buildClientsMenuModel = ({
           },
           id: 'mailboxes',
           items: {
+            reorder: onReorderMailboxes && mailboxRows.length > 1 ? {
+              ids: mailboxRows.map((row) => row.id),
+              onReorder: onReorderMailboxes,
+              handleLabel: (label: string) => t.comms('menu.reorderMailbox', { label }),
+              instructions: t.comms('menu.reorderInstructions'),
+              announcement: (label: string, position: number, count: number) =>
+                t.comms('menu.reorderPosition', { label, position, total: count }),
+              cancelled: (label: string) => t.comms('menu.reorderCancelled', { label }),
+            } : undefined,
             items: [
               page('mailboxes:all', t.comms('navigation.mailboxesAll'), 'mailboxes', '/mail', pathname === '/mail'),
               ...mailboxRows,
