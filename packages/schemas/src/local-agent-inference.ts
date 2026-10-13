@@ -116,6 +116,9 @@ const LocalSocketSchema = z.union([
 export const ObservedLocalModelSchema = z.object({
   /** Absent belongs to an older local-weights host, never a ChatGPT source. */
   inferenceSource: ExecutorInferenceSourceSchema.optional(),
+  displayName: NonEmptyStringSchema.max(200).optional(),
+  /** Exact provider slug, separate from the collision-free executor model id. */
+  providerModelId: NonEmptyStringSchema.max(200).optional(),
   // `thinking` is Ollama's own advertised capability, read from `/api/show`;
   // it is the only per-model reasoning discovery any provider offers.
   capabilities: z.array(z.enum(['text', 'tools', 'json_schema', 'thinking'])).max(16),
@@ -137,7 +140,7 @@ export const ObservedLocalModelSchema = z.object({
   }
   if (model.inferenceSource?.kind === 'chatgpt'
     && (model.numCtxCap === null || model.maxOutputTokens === undefined
-      || model.remoteHost !== null || model.remoteModel !== null)) {
+      || model.providerModelId === undefined || model.remoteHost !== null || model.remoteModel !== null)) {
     ctx.addIssue({ code: z.ZodIssueCode.custom, message: 'ChatGPT needs verified capacities and an explicit cloud source' })
   }
   if (model.identitySource === 'owner_configuration'

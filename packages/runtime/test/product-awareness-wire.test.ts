@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { buildProductAccess, NESSIE_CONCEPTS } from '../src/product-awareness.js'
-import { mapMessagesToCodex } from '../src/inference/connectors/codex-responses-protocol.js'
+import { mapMessagesToResponses } from '../src/inference/responses-input.js'
 import { mapMessagesToOpenAi } from '../src/inference/connectors/openai-chat-protocol.js'
 import { toAnthropicPayload } from '../src/inference/connectors/kimi-messages.js'
 import type { ProviderMessage } from '../src/inference/types.js'
@@ -18,7 +18,7 @@ test('each provider preserves concepts and current access after a complete tool 
   assert.deepEqual(openAi.at(-1), { role: 'system', content: access })
   assert.equal(openAi[1]?.['content'], NESSIE_CONCEPTS)
   assert.equal(openAi[4]?.['tool_call_id'], 'call')
-  const codex = mapMessagesToCodex(messages, { vision: false })
+  const codex = mapMessagesToResponses(messages, { vision: false })
   assert.ok(codex.instructions?.includes(NESSIE_CONCEPTS))
   assert.deepEqual(codex.input.at(-1), { role: 'developer', content: [{ type: 'input_text', text: access }] })
   const anthropic = toAnthropicPayload(messages, [], { cache: true })
