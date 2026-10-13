@@ -102,7 +102,7 @@ export const registerAgentMailboxRoutes = (
     if (!existing) return sendApiError(reply, 404, 'NOT_FOUND', 'Mailbox not found.')
     try {
       const updated = await updateAgentMailbox(prisma, { ...body, mailboxId: existing.id,
-        inferenceOrigin: body.enabled === true ? inferenceOrigin(actor) : undefined,
+        inferenceOrigin: body.enabled === true || body.canSend === true ? inferenceOrigin(actor) : undefined,
         organizationId: actor.tenant.organizationId, teamId: actor.tenant.teamId ?? null })
       if (!updated) return sendApiError(reply, 404, 'NOT_FOUND', 'Mailbox not found.')
       await emitAuditEvent(prisma, { action: 'email.mailbox.updated', actorContext: actor,
