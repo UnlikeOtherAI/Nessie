@@ -476,6 +476,7 @@ export const canUserReadDisclosureBasis = async (
 ): Promise<boolean> => {
   // The reader is judged in the team of the room the reply is in.
   const viewer = await resolveDisclosureViewer(prisma, input.organizationId, input.userId, {
+    requiredScopes: input.basis,
     allowStoredUoaIdentity: input.allowStoredUoaIdentity,
     liveEntitlements: input.liveEntitlements,
     teamId: await resolveChannelOwningTeamId(prisma, {
