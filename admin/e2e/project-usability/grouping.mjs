@@ -91,10 +91,11 @@ const main = async () => {
       await drag(page, task.id, group(todo.id).locator('[data-kanban-group-open]'), {
         center: true,
         preview: async () => {
-          assert.ok(Math.abs((await group(todo.id).boundingBox()).y - groupTop) < 2,
-            'hovering the epic opens its children without sorting it away')
-          await group(todo.id).locator('[data-kanban-child]').first().waitFor()
+          const previewTop = (await group(todo.id).boundingBox()).y
           await page.screenshot({ path: `${shots}/desktop-drop-preview.png` })
+          assert.ok(Math.abs(previewTop - groupTop) < 2,
+            `hovering the epic opens its children without sorting it away (${groupTop} → ${previewTop})`)
+          await group(todo.id).locator('[data-kanban-child]').first().waitFor()
         },
       })
       await eventually(() => read(task.id), (row) => row.parentTaskId === parent.id, 'added child persisted')
