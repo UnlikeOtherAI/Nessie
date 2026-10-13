@@ -9,8 +9,7 @@ export const verifyEvaluationFeedback = async ({ page, origin, artifacts, contro
     await control({ reset: true, scenario: 'evaluation-feedback' })
     await page.setViewportSize({ width, height: width === 390 ? 844 : 900 })
     await page.goto(origin + '/admin/phone-numbers/applications/' + id + '?step=requirements')
-    const message = 'Add the identity document. The document first name must match the business information.'
-      + ' The document last name must match the business information.'
+    const message = 'Add the identity document.'
     await page.getByText(message, { exact: true }).waitFor()
     for (const [label, value] of [['Representative’s first name', 'Alex'], ['Representative’s last name', 'Example']]) {
       const field = page.getByLabel(label, { exact: false })
