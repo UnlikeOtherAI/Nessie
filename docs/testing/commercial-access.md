@@ -309,6 +309,13 @@ recent reads remain allowed. SQL, Prisma and explicit assertion paths share
 this normalization, with a focused clock-boundary regression. It requires no
 network operation while a lock is held.
 
+The shared attachment predicate now distinguishes an authorized older-source
+outage from a missing source. It resolves channel/team/disclosure/dashboard
+reach before asserting history, so a stranger retains a 404 and receives no
+existence detail. An authorized old chat file receives the typed temporary
+503; a recent one remains streamed without a signed capability. The direct
+HTTP regression covers both readers and the recent fallback.
+
 The changed-source lint pass found eleven errors: line-length violations and
 two redundant hook dependencies. They are corrected before the next run.
 Receipt expiry still changes the effective policy consumed by both cached

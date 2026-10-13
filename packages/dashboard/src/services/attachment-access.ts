@@ -1,6 +1,6 @@
 import type { PrismaClient } from '@prisma/client'
 import { canUserReadDisclosureBasis, canUserReadRunDerivedRecord, liveEntitlementsMatchReader,
-  companyMessageHistoryWhere, resolveCompanyHistoryPolicy,
+  assertCompanyHistoryReadable, resolveCompanyHistoryPolicy,
   type LiveEntitlements } from '@nessie/runtime'
 import { isAdminRole, type UoaSessionIdentity } from '@nessie/schemas'
 import {
@@ -86,7 +86,6 @@ export const canAccessMessageAttachment = async (
   const message = await prisma.message.findFirst({
     where: {
       id: input.messageId,
-      ...companyMessageHistoryWhere(history),
       thread: {
         channel: {
           organizationId: input.organizationId,
@@ -99,7 +98,7 @@ export const canAccessMessageAttachment = async (
         },
       },
     },
-    select: { id: true, agentId: true,
+    select: { id: true, agentId: true, createdAt: true,
       basisScopes: { select: { scopeType: true, scopeId: true } },
       disclosureSources: { select: { sourceAuthorUserId: true, sourceChannelId: true } },
       thread: { select: { channel: { select: { id: true, dashboardId: true } } } } },
@@ -111,10 +110,13 @@ export const canAccessMessageAttachment = async (
     organizationId: input.organizationId, uoaIdentity: input.uoaIdentity, userId: input.userId,
     liveEntitlements: input.liveEntitlements,
   })) return false
-  if (message.thread.channel.dashboardId) return canReadDashboardConversation(prisma, {
+  if (message.thread.channel.dashboardId && !await canReadDashboardConversation(prisma, {
     ...input, dashboardId: message.thread.channel.dashboardId,
-  })
-  return Boolean(message)
+  })) return false
+  // Check ordinary reach first: an unavailable history receipt is a typed retry
+  // only for a reader who was already entitled to this source, never an existence leak.
+  assertCompanyHistoryReadable(history, message.createdAt)
+  return true
 }
 
 /**

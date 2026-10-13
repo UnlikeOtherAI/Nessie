@@ -9,6 +9,7 @@ import type { SignedDownloadRequest, Storage } from '@nessie/runtime'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 
 import { registerUploadRoutes } from '../src/routes/uploads.js'
+import { registerApiErrorHandler } from '../src/lib/error-handler.js'
 
 /**
  * Plan row 5.7 / audit 6.4: `GET /api/attachments/:id` proxied every byte, so a
@@ -82,6 +83,8 @@ const makeApp = (options: {
   mode: 'signs' | 'throws' | 'cannot-sign'
   sizeBytes: bigint
   filename?: string
+  hostedUnavailable?: boolean
+  messageCreatedAt?: Date
 }) => {
   const usageEvents: unknown[] = []
   const attachment = {
@@ -111,7 +114,7 @@ const makeApp = (options: {
   // fails `canAccessMessageAttachment` exactly the way a stranger does in
   // production.
   const prisma = {
-    organization: { findUnique: async () => ({ externalOrgId: null }) },
+    organization: { findUnique: async () => ({ externalOrgId: options.hostedUnavailable ? 'synthetic-company' : null }) },
     dashboardDataset: { findMany: async () => [] },
     dashboardSourceMaterial: { findMany: async () => [] },
     // No Clients customer picture is any of these files.
@@ -151,13 +154,13 @@ const makeApp = (options: {
       }) => {
         if (where.id !== messageId) return null
         if (!where.thread.channel.OR) return where.thread.channel.organizationId === organizationId
-          ? { createdAt: new Date() } : null
+          ? { createdAt: options.messageCreatedAt ?? new Date() } : null
         const asks = where.thread.channel.OR.some(
           (clause) => clause.members?.some.userId === memberId,
         )
         return asks ? {
           id: messageId,
-          createdAt: new Date(),
+          createdAt: options.messageCreatedAt ?? new Date(),
           agentId: null,
           basisScopes: [],
           disclosureSources: [],
@@ -175,6 +178,7 @@ const makeApp = (options: {
 
   const storage = recordingStorage(options.mode)
   const app = Fastify({ logger: false })
+  registerApiErrorHandler(app)
   registerUploadRoutes(app, {
     prisma,
     requireActorContext: () => actorContextFor(options.userId),
@@ -204,6 +208,34 @@ test('a download past the threshold redirects instead of streaming through the A
     assert.equal(storage.signed.length, 1)
   } finally {
     await app.close()
+  }
+})
+
+test('older authorized chat files are temporarily unavailable during outage; strangers still see no source', async () => {
+  const key = process.env.UOA_COMMERCIAL_WORKER_APP_KEY_NESSIE
+  delete process.env.UOA_COMMERCIAL_WORKER_APP_KEY_NESSIE
+  try {
+    for (const userId of [memberId, outsiderId]) {
+      const { app, storage } = makeApp({ mode: 'signs', sizeBytes: 4096n, userId,
+        hostedUnavailable: true, messageCreatedAt: new Date(Date.now() - 30 * 24 * 60 * 60_000) })
+      try {
+        const response = await app.inject({ method: 'GET', url: `/api/attachments/${attachmentId}` })
+        assert.equal(response.statusCode, userId === memberId ? 503 : 404)
+        if (userId === memberId) assert.equal(response.json().error.code, 'HISTORY_ACCESS_UNAVAILABLE')
+        assert.deepEqual(storage.signed, [])
+        assert.deepEqual(storage.streamed, [])
+      } finally { await app.close() }
+    }
+    const { app, storage } = makeApp({ mode: 'signs', sizeBytes: 4096n, userId: memberId, hostedUnavailable: true })
+    try {
+      const response = await app.inject({ method: 'GET', url: `/api/attachments/${attachmentId}` })
+      assert.equal(response.statusCode, 200, 'recent source bytes remain readable through the proxy')
+      assert.equal(response.body, BODY)
+      assert.deepEqual(storage.signed, [])
+    } finally { await app.close() }
+  } finally {
+    if (key === undefined) delete process.env.UOA_COMMERCIAL_WORKER_APP_KEY_NESSIE
+    else process.env.UOA_COMMERCIAL_WORKER_APP_KEY_NESSIE = key
   }
 })
 
