@@ -31,7 +31,10 @@ Rows pin extraction version and canonical source hash. The shared knowledge
 tokenizer splits the complete usable text; each lease embeds at most eight chunks
 and persists its cursor, so large messages never become one oversized request.
 Both the UI and the `email_search` agent tool reuse the runtime hybrid query and
-its live viewer gate; each tool match stamps its conversation disclosure scope. Detected secrets are
+its live viewer gate; each tool match stamps its conversation disclosure scope. Mail context/read/search
+receipts additionally pin the canonical message generation and hash. Every next
+provider call rechecks those exact sources; moving mail to Spam or restoring it
+under a new generation invalidates previously retained context. Detected secrets are
 redacted before embeddings. Every provider admission and result write checks the
 live message folder/generation, and result writes lock the same source row used
 by folder actions. Already submitted provider requests cannot be unspent.

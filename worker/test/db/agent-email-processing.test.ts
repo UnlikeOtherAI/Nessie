@@ -1,7 +1,11 @@
 import assert from 'node:assert/strict'
 import { Prisma, PrismaClient } from '@prisma/client'
-import { searchAgentMailboxMessages } from '@nessie/runtime'
+import { agentMailSourceHash, searchAgentMailboxMessages } from '@nessie/runtime'
 import { EMBEDDING_DIMENSIONS } from '@nessie/schemas'
+import { authorizeEmailSourceReceipt } from '../../src/run/execute/email-source-receipt.js'
+import { buildInboundEmailActorContext } from '../../src/control/agent-email/actor.js'
+import type { RunContext } from '../../src/run/execute/types.js'
+import type { RunExecuteJobPayload } from '@nessie/schemas'
 import { processInboundReceipt } from '../../src/control/agent-email/inbound.js'
 import { sweepEmailProcessing } from '../../src/control/agent-email/processing.js'
 import { sweepSpamRetention } from '../../src/control/agent-email/spam-retention.js'
@@ -297,4 +301,27 @@ runDatabaseTest('semantic mail retrieval keeps identical vectors inside the live
   } finally {
     await cleanupProcessingSeed(prisma, first); await cleanupProcessingSeed(prisma, second); await prisma.$disconnect()
   }
+})
+
+runDatabaseTest('retained mail context is refused at the provider boundary after Spam or live access revocation', async () => {
+  const prisma = new PrismaClient()
+  await assertGlobalQueuesQuiet(prisma)
+  const seed = await seedProcessingMailbox(prisma)
+  try {
+    const deps = processingDeps(prisma, seed)
+    await processInboundReceipt(deps, receipt(seed))
+    const source = await prisma.emailMessage.findFirstOrThrow({ where: { mailboxId: seed.mailbox.id } })
+    const retained = { kind: 'email_message' as const, id: source.id, version: String(source.processingVersion),
+      hash: agentMailSourceHash(source.subject, source.textBody) }
+    const actorContext = buildInboundEmailActorContext({ agentId: seed.agent.id, channelId: seed.channel.id,
+      organizationId: seed.org.id, teamId: seed.team.id, authorizerUserId: seed.user.id,
+      threadId: (await prisma.emailConversation.findUniqueOrThrow({ where: { id: source.conversationId } })).threadId })
+    const context = { channel: { organizationId: seed.org.id, owningTeamId: seed.team.id, teamId: seed.team.id } } as RunContext
+    const payload = { actorContext } as RunExecuteJobPayload
+    await authorizeEmailSourceReceipt(prisma, payload, context, retained)
+    await moveMailboxMessage(prisma, { mailboxId: seed.mailbox.id, messageId: source.id, folder: 'spam' })
+    await assert.rejects(authorizeEmailSourceReceipt(prisma, payload, context, retained), /email source was revoked/)
+    await moveMailboxMessage(prisma, { mailboxId: seed.mailbox.id, messageId: source.id, folder: 'inbox' })
+    await assert.rejects(authorizeEmailSourceReceipt(prisma, payload, context, retained), /email source was revoked/)
+  } finally { await cleanupProcessingSeed(prisma, seed); await prisma.$disconnect() }
 })
