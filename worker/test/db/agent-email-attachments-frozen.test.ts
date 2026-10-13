@@ -72,7 +72,7 @@ const fixture = async () => {
     } }
 }
 
-runDatabaseTest('reviewed hosted attachments retain their exact bytes, proof and once-only send across replay', async () => {
+runDatabaseTest('reviewed attachments retain exact bytes and proof across once-only replay', async () => {
   const t = await fixture()
   try {
     assert.deepEqual(t.capability.args.attachmentIds, t.requested.attachmentIds)
@@ -88,7 +88,7 @@ runDatabaseTest('reviewed hosted attachments retain their exact bytes, proof and
   } finally { await t.cleanup() }
 })
 
-runDatabaseTest('changing the queued attachment manifest or revoking its email source reaches no provider', async () => {
+runDatabaseTest('changed manifest or revoked email source reaches no provider', async () => {
   for (const change of ['manifest', 'spam'] as const) {
     const t = await fixture()
     try {
@@ -112,7 +112,8 @@ runDatabaseTest('attachment selection cannot change while consuming the frozen a
   const t = await fixture()
   try {
     const actor = t.input.attachmentContext.actorContext
-    const context = { ...t.f.context, run: await t.f.prisma.run.findUniqueOrThrow({ where: { id: t.input.runId } }) }
+    const context = { ...t.f.context,
+      run: await t.f.prisma.run.findUniqueOrThrow({ where: { id: t.input.runId } }) }
     await assert.rejects(resolveHostedEmailSend(t.f.prisma, context, actor,
       { ...t.requested, attachmentIds: [] }, 'changed-files', t.f.payload.messageId, t.files), /different email arguments/)
     assert.equal(t.sends, 0)
@@ -139,7 +140,8 @@ runDatabaseTest('turning sending off and on cannot revive a send held in attachm
       mailboxId: t.input.mailbox.id, organizationId: t.f.seed.org.id, teamId: t.f.seed.team.id, canSend,
     })
     held.release(); await outcome
-    assert.equal((await t.f.prisma.emailMessage.findUniqueOrThrow({ where: { id: row.id } })).deliveryState, 'cancelled')
+    assert.equal((await t.f.prisma.emailMessage.findUniqueOrThrow({
+      where: { id: row.id } })).deliveryState, 'cancelled')
     await t.dispatch(row.id); assert.equal(t.sends, 0)
   } finally { held.release(); await t.cleanup() }
 })
