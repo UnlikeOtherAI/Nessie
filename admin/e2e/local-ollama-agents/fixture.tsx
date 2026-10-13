@@ -18,6 +18,7 @@ import { LocalOllamaSection } from '../../src/pages/settings/connections/LocalOl
 import { PersonalChatgptSection } from '../../src/pages/settings/connections/PersonalChatgptSection'
 import { AgentPersonalPlanUsage } from '../../src/components/features/local-inference/AgentPersonalPlanUsage'
 import { AgentModelChip } from '../../src/components/features/model-tiers/AgentModelChip'
+import { activateTeamContent } from '../../src/lib/team-content-context'
 import { usePrepareLocalInferenceBinding, type LocalInferenceHost } from '../../src/facades/local-inference/hooks'
 import type { AgentModelOption } from '../../src/lib/api-client'
 import '../../src/styles.css'
@@ -284,6 +285,8 @@ const Fixture = () => (
 )
 
 await initializeLocalization()
+activateTeamContent({ apiOrigin: 'https://fixture.test', userId: 'fixture-owner',
+  organizationId: 'fixture-org', teamId: 'team-design' })
 
 createRoot(document.getElementById('root')!).render(
   <QueryClientProvider client={queryClient}>

@@ -186,6 +186,13 @@ Minis session because Maxis lacks MSVC: the actual compiled helper passed
 22 unit tests and 5 Job Object integration tests, with no ignored tests.
 Those are compiler/filesystem/process tests, not signed installed activation.
 
+The actual query-hook UI fixture `personal-inference-context` covers API origin,
+account, organisation and team changes, retirement, same-identity readmission and
+late responses for catalogue, availability, private funding and computer reads.
+It asserts that retired content issues no automatic or manual private reads and
+late responses do not populate the abandoned query cache. It runs locally with
+the admin UI runner, outside CI.
+
 `personal-message-embedding-source` runs in the worker backend gate after the
 186000 message source migration. Its actual isolated database fixture checks
 first-use omission, sweep/backfill/delayed-job refusal, immutable omission after
