@@ -18,11 +18,12 @@ file is the rule**.
   operations room. Four invariants carry it, each closing a fail-open: inbound
   **routes on the SES receipt envelope**, never the sender-written MIME headers,
   which omit Bcc and can name another tenant; delivery is **claimed once on the
-  receipt id in the same transaction that wakes the run**, so an SNS retry
+  receipt id in the same transaction that queues indexing and admission**, so an SNS retry
   cannot double-send or double-spend, while the forgeable `Message-ID` stays a
-  threading index that degrades to a new conversation; **waking is a header
-  fact** (`bulk`/`dsn`, failed spam/virus/auth verdicts store without spending a
-  run) and never a keyword list; and **sending is gated structurally in
+  threading index that degrades to a new conversation; **receipt delivery queues work rather than waking a run**: SES spam, malware
+  and authentication failures enter Spam before provider calls; bulk/DSN mail
+  is indexed without replies; other mail crosses durable Jev admission against
+  current authorized instructions before any main-agent run; and **sending is gated structurally in
   `email-send-gate.ts` through `forceApproval`**, not in `PolicyRule` rows,
   because `evaluateToolInvokePolicy` defaults to allow and seeds no send rule —
   a policy-only gate would be absent wherever nobody configured one. That gate
@@ -96,3 +97,6 @@ linking):
 operator guide: [docs/agent-email.md](../agent-email.md). Model A of that plan
 — an agent operating an *existing* mailbox over Gmail or SMTP/IMAP, with no
 interface — is deliberately not built.
+
+Hosted mail extraction, consent renewal, folder fences and rolling retention
+follow [the processing contract](agent-email-processing.md).

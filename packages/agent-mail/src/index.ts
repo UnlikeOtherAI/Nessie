@@ -179,3 +179,5 @@ export {
   providerForMx,
   type MailboxProviderRegistryEntry,
 } from './provider-registry.js'
+
+export * from './mail-processing.js'
