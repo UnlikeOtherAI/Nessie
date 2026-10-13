@@ -6,7 +6,7 @@
 
 ## Pricing and company access direction (2026-10-13)
 
-[Pricing](Pricing.md) owns the agreed regional seat prices, private at-cost
+[Pricing](pricing.md) owns the agreed regional seat prices, private at-cost
 company tariffs, configurable trials, free-tier history visibility, company
 storage blocks and automatic expansion, and separate payment-recovery rules.
 UOA retains commercial and identity authority; Nessie applies product access,
