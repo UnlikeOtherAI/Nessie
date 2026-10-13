@@ -67,8 +67,8 @@ export const AppDetailPage = () => {
   // the dialog but never starts a connection by itself.
   const connectIntent = useConsumedIntent('connect')
   useEffect(() => {
-    if (connectIntent.value === 'true') setConnectScope('user')
-  }, [connectIntent.serial, connectIntent.value])
+    if (connectIntent.value === 'true' && app?.availableForNewConnections) setConnectScope('user')
+  }, [app?.availableForNewConnections, connectIntent.serial, connectIntent.value])
 
   // Apps owns this detail's immediate parent, and every layout resolves Back
   // through the shell's one ledger-aware action (docs/navigation/overview.md
@@ -158,7 +158,7 @@ export const AppDetailPage = () => {
           setConnectScope(null)
           setReconnecting(null)
         }}
-        open={connectScope !== null || reconnecting !== null}
+        open={(connectScope !== null && app.availableForNewConnections) || reconnecting !== null}
         reconnectConnection={reconnecting}
       />
       <ConfirmDialog

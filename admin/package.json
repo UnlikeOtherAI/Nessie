@@ -4,6 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "test:e2e:owned-catalog": "node e2e/agent-store/run-owned-catalog.mjs",
     "test:tenant-handoff": "node scripts/run-tests.mjs unit test/tenant-session-handoff.test.ts test/tenant-navigation.test.ts test/session-startup.test.ts",
     "test:e2e:tenant-handoff": "node e2e/tenant-handoff/run.mjs",
     "test:linear-managed": "node scripts/run-tests.mjs unit test/linear-board-draft.test.ts test/managed-board-moves.test.ts test/create-menu-ticket.test.ts",
@@ -184,7 +185,8 @@
     "test:e2e:mail-sync-settings": "node e2e/mail-sync-settings/run.mjs",
     "test:e2e:mailbox-assistant-grant": "node e2e/comms/mailbox-assistant-grant.mjs",
     "test:e2e:clients-email": "node e2e/comms/email-agents.mjs",
-    "test:e2e:private-mailbox-transfer": "node e2e/private-mailbox-transfer/run.mjs"
+    "test:e2e:private-mailbox-transfer": "node e2e/private-mailbox-transfer/run.mjs",
+    "test:owned-catalog": "node scripts/run-tests.mjs unit test/apps-trust.test.ts test/apps-detail-view.test.ts test/apps-card-presentation.test.ts test/apps-connect-copy.test.ts"
   },
   "dependencies": {
     "@dnd-kit/core": "^6.3.1",

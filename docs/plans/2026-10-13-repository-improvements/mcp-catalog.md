@@ -1,7 +1,10 @@
 # MCP catalog: extend ownership, provenance and review evidence
 
-**Status:** proposal awaiting the user's implementation decision. Research only;
-no import, runtime change, database change or scheduled work was performed.
+**Status:** research baseline superseded by the authorized
+[public-catalog implementation](public-catalog-implementation.md) and its
+[operating contract](../../standards/mcp-public-catalog.md). This investigation
+itself performed no import or runtime change; the later catalog implementation
+is tracked separately. The other three research tracks remain proposals.
 **Checked:** 13 October 2026. **Inspected Nessie base:**
 `fb6054de995d28ada3bb2265acb3961d95315cd0`.
 

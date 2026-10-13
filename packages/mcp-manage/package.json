@@ -10,6 +10,7 @@
     }
   },
   "scripts": {
+    "test:owned-catalog": "node --test --test-concurrency=1 --import tsx test/owned-catalog.test.ts test/owned-catalog-postgres.test.ts test/library.test.ts test/app-card-state.test.ts test/app-connect.test.ts",
     "build": "node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc -p tsconfig.build.json",
     "lint": "eslint src test --max-warnings 0",
     "test:finance-core": "node --test --test-concurrency=1 --import tsx test/mcp-oauth.test.ts test/mcp-oauth-dynamic.test.ts test/oauth-client-resolution.test.ts test/app-card-state.test.ts",

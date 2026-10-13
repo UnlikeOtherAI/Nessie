@@ -329,6 +329,11 @@ export const createInstance = async (
       'This first-party connector is provisioned by its product and uses Nessie SSO.',
     )
   }
+  if (catalogEntry.ownedCatalogId && (catalogEntry.ownedCatalogLifecycle !== 'active'
+    || catalogEntry.trustLevel === 'blocked' || catalogEntry.moderationState === 'hidden')) {
+    throw new McpInstanceError(MCP_INSTANCE_ERROR_CODES.CATALOG_ENTRY_NOT_FOUND,
+      'This catalog entry is no longer available for new connections')
+  }
   if (
     input.credentialRef
     && (
