@@ -13,7 +13,7 @@ export const personalAssistant = {
 export const personalAssistantConversation = (organizationId: string): ChannelRecord => ({
   defaultThreadId: `${PA_DM.slice(0, -2)}99`, id: PA_DM, label: 'Personal Assistant', name: 'Personal Assistant',
   organizationId, scope: 'team', systemChannelType: 'personal_assistant', type: 'dm', visibility: 'private',
-}) as ChannelRecord
+}) as unknown as ChannelRecord
 
 /** Edit the actual form over a PA-created minute watch whose clock has seconds. */
 export const SavedScheduleEditScenario = ({ channel }: { channel: ChannelRecord }) => {
