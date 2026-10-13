@@ -11282,6 +11282,8 @@ model MailboxConnection {
   lastMailCheckAt  DateTime?               @map("last_mail_check_at")
   lastMailReconciledAt DateTime?           @map("last_mail_reconciled_at")
   mailStatus      String?                 @map("mail_status")
+  /// Content-free, leased arrival baselines for selectable non-INBOX folders.
+  mailFolderStatus Json                    @default("{}") @map("mail_folder_status")
   createdByUserId String?                  @map("created_by_user_id") @db.Uuid
   createdAt       DateTime                 @default(now()) @map("created_at")
   updatedAt       DateTime                 @updatedAt @map("updated_at")
