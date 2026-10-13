@@ -422,6 +422,25 @@ Operational rules:
 
 ### External-Agent Products (DeepSignal)
 
+**Implemented host context v1.** Every `external_mcp` chat sends
+`{ input, conversationId?, hostContext: { version: 1, product: "nessie", concepts, access } }`.
+`input` remains the original user message. `concepts` is the canonical compact
+glossary from `@nessie/runtime`; `access` is rebuilt from the current agent and
+destination conversation on each turn, explicitly scoped to Nessie. All Nessie
+operation flags are `no` because this proxy exposes no Nessie tool bridge, even
+when the upstream product has its own similarly named capabilities.
+
+The authenticated host supplies these bounded strings (1–2048 characters each);
+they are descriptive context, never authorization, credentials, tenant selection,
+or durable conversation content. DeepSignal validates the field after its
+existing application/actor/provenance authentication, binds it into the request
+replay fingerprint, and injects it at every model invocation, including awaited
+child role packs. Direct DeepSignal conversations have no Nessie context.
+Successful results acknowledge `hostContextVersion: 1`; an absent or unsupported
+acknowledgement produces an explicit update-required failure, never silent
+coverage. Deploy upstream support before deploying this sender. Other external
+products must implement the same contract before they can complete a chat.
+
 Some first-party products (e.g. **DeepSignal**) are surfaced not as a *toolset
 inside* an agent run but as a **peer conversation** — a per-user DM channel whose
 bound agent has `executionMode = external_mcp`. Nessie runs **no inference** for

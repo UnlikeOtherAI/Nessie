@@ -203,9 +203,12 @@ export const RunThinkingEntrySchema = z.object({
   messageId: z.string().uuid().nullish(),
   // Who wrote a `message` entry: the chat message's author, or for a thought
   // steer the author of the input it was read from. Present (null when the
-  // person is gone or an agent wrote it) on every `message` entry, absent on
-  // every other kind.
+  // person is gone or only an agent wrote it) on every `message` entry,
+  // absent on every other kind. An agent can also carry a delegating person;
+  // the dialog renders the agent when `authorAgentId` is present.
   authorUserId: z.string().uuid().nullish(),
+  // An agent-authored context message names the agent, independently of its person slot.
+  authorAgentId: AgentIdSchema.nullish(),
 })
 export type RunThinkingEntry = z.infer<typeof RunThinkingEntrySchema>
 
@@ -224,6 +227,8 @@ export const RunSteeringInputViewSchema = z.object({
   dropReason: z.enum(['finished', 'stopped', 'paused', 'suspended']).nullable(),
   // The `message` chunk the run read it as, a decimal string like every chunk id.
   chunkId: NonEmptyStringSchema.nullable(),
+  sentToChatAt: TimestampSchema.nullable(),
+  sentMessageId: z.string().uuid().nullable(),
 })
 export type RunSteeringInputView = z.infer<typeof RunSteeringInputViewSchema>
 

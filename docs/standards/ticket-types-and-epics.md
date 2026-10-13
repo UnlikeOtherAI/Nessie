@@ -374,7 +374,8 @@ an epic's tickets. Readability is always the caller's callback — the API's
   The existing guarded per-board/device collapse store remembers each projection
   separately. Filters temporarily open groups. Motion respects reduced-motion
   preferences. Child rows reuse the shared ticket line and have individual handles.
-- **Header order.** Each epic header has a pointer/keyboard drag handle. It
+- **Header order.** Each epic header uses the same right-hand pointer/keyboard
+  drag handle as its tickets. It
   reorders that epic's projection within its current column, expanded or collapsed.
   Projections sort by their earliest child placement; empty epics use their own
   placement. `POST /api/tasks/:taskId/epic-column-order` names the column and a
@@ -396,15 +397,18 @@ an epic's tickets. Readability is always the caller's callback — the API's
   Provider transitions stay outside transaction locks. This prevents parallel
   column reindex writes from deadlocking on each other's placement rows. Ordinary
   moves also keep projections contiguous using the existing parent order.
-- **Stage moves preserve membership.** Dragging a child to a column runs the
-  existing column-move writer: status, pickup and provider write-back retain their
-  existing rules. The child appears beneath that column's header for the same
-  epic. Other children keep their stages. Removing membership uses the dialog's
-  Epic field or its existing Remove action.
+- **Drop location decides membership.** Dropping a child into a column's root
+  track or between its root cards removes it from its epic. Dropping into an
+  epic's header/body or between its children attaches it there. A cross-column
+  drop also runs the existing column-move writer: status, pickup and provider
+  write-back retain their rules. Other children keep their stages. The dialog's
+  Epic field and Remove action remain available for membership edits.
 - **Grouping.** Card edges show an insertion line. Holding over a standard
   ticket's center for 550 ms highlights grouping; releasing promotes that target
   and attaches the source in one transaction. An existing epic header accepts
-  children too, opening a collapsed group during the preview. Grouping preserves
+  children immediately, opening a collapsed group during the preview without
+  moving the epic out of the way. Only the gap above an epic is a root insertion
+  slot; child-row edges reorder inside it. Grouping preserves
   each child's stage; dropping into a different column changes its stage.
 - **Atomic write.** `POST /api/tasks/:taskId/group` takes `parentTaskId` and an
   optional `beforeTaskId` anchor, through the shared ticket-activity gate.
@@ -512,3 +516,10 @@ function").
     epic chip, an epic's progress and historical work chips;
   - `DATABASE_URL=… test:e2e:epics` (`admin/e2e/project-usability/epics.mjs`) —
     the real stack, on its own ports.
+  - `DATABASE_URL=… pnpm --filter @nessie/admin test:e2e:ticket-grouping` —
+    real board gestures and database reads: promotion, stable collapsed-epic
+    previews, drag-out above an epic, rejoining, cross-column membership and
+    stage changes, shared right-hand handles, sibling/header order and reloads.
+    Desktop and phone screenshots cover expanded and collapsed groups.
+    Set `NESSIE_TICKET_GROUPING_ARTIFACTS_DIR` to preserve screenshots outside
+    a disposable worktree.

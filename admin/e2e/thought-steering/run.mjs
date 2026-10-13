@@ -286,9 +286,9 @@ const endedFirst = async (browser, options, width) => {
   await again.getByText('Maxis was paused before reading this').waitFor()
   assert.equal(await dialog.locator('form.admin-compose-bare').count(), 0, 'no composer on a finished record')
   await shot(page, '11-dm-reopened', width)
-  await again.getByRole('button', { name: 'Send to the chat' }).click()
   await again.getByTestId('thought-steer-sent').waitFor()
-  assert.equal(api.state.messagePosts.at(-1).clientMessageId, sent.id, 'the same key')
+  assert.equal(await again.getByRole('button', { name: 'Send to the chat' }).count(), 0, 'the receipt survives a reload')
+  assert.equal(api.state.messagePosts.length, 1, 'a reload never sends the message again')
   assert.equal(api.messages().filter((entry) => entry.content === words).length, 1, 'one message in the chat')
   assert.deepEqual(api.state.unexpected, [])
   assert.deepEqual(errors, [])
@@ -430,12 +430,35 @@ const withheldRecord = async (browser, options, width) => {
   await context.close()
 }
 
+const agentContext = async (browser, options, width) => {
+  const api = createMockApi()
+  const { context, errors, page } = await open(browser, options, api, 'dm')
+  const content = 'The March invoice is 12,400 CZK. I checked it against the bank feed.'
+  const messageId = api.readAgentMessage(ids.runMain, '5', content)
+  await fixture(page, 'appendThinking', ids.runMain, { content: '', id: '5', kind: 'message', messageId })
+  await openDialog(page, at(page).bubble)
+  const row = at(page).dialog.getByTestId('thought-person-row').filter({ hasText: content })
+  await row.getByText('Fin', { exact: true }).waitFor()
+  const picture = row.getByRole('img', { name: 'Fin avatar', includeHidden: true })
+  await picture.waitFor({ state: 'attached' })
+  await page.waitForFunction((img) => img.complete && img.naturalWidth > 0, await picture.elementHandle())
+  assert.ok(await picture.evaluate((img) => img.complete && img.naturalWidth > 0), 'the agent\'s own picture loads')
+  assert.equal(await row.getByTestId('thought-person-jump').count(), 1)
+  await shot(page, '22-agent-context', width)
+  assert.deepEqual(api.state.unexpected, [])
+  assert.deepEqual(errors, [])
+  await context.close()
+}
+
 const admin = await startAdmin({ reuseExisting: false })
 const browser = await launchBrowser()
 try {
   await mkdir(screenshots, { recursive: true })
   for (const [width, options] of WIDTHS) {
-    for (const proof of [oneOnOne, endedFirst, answeringInThread, sharedRoom, reopenedFromReply, withheldRecord]) {
+    const proofs = [
+      oneOnOne, endedFirst, answeringInThread, sharedRoom, reopenedFromReply, withheldRecord, agentContext,
+    ]
+    for (const proof of proofs) {
       try {
         await proof(browser, options, width)
       } catch (error) {

@@ -1249,6 +1249,7 @@
       "sendToChatFailed": "No se pudo enviar al chat.",
       "sendingToChat": "Enviando…",
       "sentToChat": "Enviado al chat",
+      "agentAuthor": "Agente",
       "stopped": "{{agent}} se detuvo antes de leer esto",
       "suspended": "{{agent}} está esperando una aprobación y no leyó esto"
     }
