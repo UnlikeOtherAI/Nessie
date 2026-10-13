@@ -1,3 +1,4 @@
+import { assertQueuedEmailReceiptAdmission } from './send-admission.js'
 import { randomUUID } from 'node:crypto'
 import { Prisma, type PrismaClient } from '@prisma/client'
 import {
@@ -278,6 +279,9 @@ export const dispatchQueuedEmail = async (
 
   const message = await deps.prisma.emailMessage.findUnique({
     select: {
+      id: true,
+      mailboxId: true,
+      approvalId: true,
       bccAddresses: true,
       ccAddresses: true,
       conversationId: true,
@@ -328,6 +332,7 @@ export const dispatchQueuedEmail = async (
       return { status: 'already_claimed' }
     }
     await assertMailboxExecutionAuthority(deps.prisma, message.mailbox)
+    await assertQueuedEmailReceiptAdmission(deps.prisma, message)
     await assertRecipientsSendable(deps.prisma, [...to, ...cc, ...bcc])
     submitted = true
     const { sesMessageId } = await deps.transport.sendRaw({
