@@ -1,4 +1,5 @@
 import { serializeProviderWire } from './provider-wire.js'
+import { rejectServerCodex } from './codex.js'
 import { safeFetch } from '../../url-safety.js'
 import { inferenceDispatcherTimeouts } from '../inference-transport.js'
 import type {
@@ -41,6 +42,7 @@ export const createSubscriptionResponsesConnector = (
     reasoningSummary: boolean
   },
 ): ProviderConnector => {
+  if (profile.provider === 'codex-subscription') rejectServerCodex()
   const PROVIDER = profile.provider
   if (!config.apiKey) {
     throw new Error(`A personal ${profile.displayName} subscription credential is required`)

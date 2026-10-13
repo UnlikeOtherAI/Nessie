@@ -120,7 +120,7 @@ test('missing credentials return no invented models', async () => {
   assert.ok(catalog.error)
 })
 
-for (const provider of ['kimi', 'openai_codex', 'grok', 'deepseek', 'glm'] as const) {
+for (const provider of ['kimi', 'grok', 'deepseek', 'glm'] as const) {
   test(`${provider} refresh replaces metadata without retaining removed or empty model lists`, async () => {
     const f = await fixture()
     f.row.provider = provider
@@ -142,7 +142,7 @@ for (const provider of ['kimi', 'openai_codex', 'grok', 'deepseek', 'glm'] as co
 }
 
 
-for (const provider of ['kimi', 'openai_codex', 'grok', 'deepseek', 'glm'] as const) {
+for (const provider of ['kimi', 'grok', 'deepseek', 'glm'] as const) {
   test(`${provider} adapter accepts a future ID and preserves provider metadata`, async () => {
     const original = globalThis.fetch
     globalThis.fetch = async () => Response.json(provider === 'openai_codex'
