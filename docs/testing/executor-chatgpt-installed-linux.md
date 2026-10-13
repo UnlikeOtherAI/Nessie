@@ -24,8 +24,9 @@ source metadata, state and usage evidence, never prompt/answer/token/challenge b
 The native controls are `native-pair`, `native-start`, `native-status`,
 `native-exited`, `native-disconnect`, and `native-unpair` (no additional input).
 Pairing-start code/fingerprint stays private between the installed child and
-owner app.inject; the CLI then completes pairing-status and a real signed
-heartbeat. Start uses the ordinary foreground personal-chatgpt CLI with explicit
+owner app.inject; the CLI then completes pairing-status and starts the ordinary `serve` daemon,
+which owns its claim and local host session, followed by a real signed heartbeat.
+The `connect` command retains a live socket and is not one-shot preparation. Start uses the ordinary foreground personal-chatgpt CLI with explicit
 host-restriction acknowledgement. Its actual public status is emitted; readiness
 still requires `inventory`. Restart is another start only after complete actor
 close. Disconnect/unpair waits actual profile clearance and child close; no
