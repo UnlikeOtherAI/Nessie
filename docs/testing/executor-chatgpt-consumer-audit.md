@@ -33,7 +33,6 @@ rollback. Central execution of these new DB fixtures is still pending. The actua
 creation form passed at 1280/390 with keyboard selection and audience switching;
 its final request contains only private observed-source selection fields. Core
 document embedding must also be fenced before production activation.
-rollback. These new fixtures are awaiting the central gate.
 
 
 Message send/completion, `message.embed`, embedding sweep and backfill now use
