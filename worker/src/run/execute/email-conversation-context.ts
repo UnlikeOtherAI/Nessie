@@ -1,3 +1,4 @@
+import { recordEmailSourceReceipt } from './email-source-receipt.js'
 import type { PrismaClient } from '@prisma/client'
 import { canReadAgentMailbox } from '@nessie/runtime'
 import type { UoaSessionIdentity } from '@nessie/schemas'
@@ -69,6 +70,8 @@ export const loadEmailConversationContext = async (
   const messages = await prisma.emailMessage.findMany({
     orderBy: { occurredAt: 'desc' },
     select: {
+      id: true,
+      processingVersion: true,
       ccAddresses: true,
       deliveryState: true,
       direction: true,
@@ -87,6 +90,7 @@ export const loadEmailConversationContext = async (
   // Feeding the sink is not optional and not deferred: this content is in the
   // model's window from here on.
   input.consumedSources.add(emailConversationScope(conversation.id))
+  for (const message of messages) recordEmailSourceReceipt(input.consumedSources, message)
 
   const list = (value: unknown): string =>
     Array.isArray(value) ? (value as string[]).join(', ') : ''
