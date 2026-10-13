@@ -231,7 +231,7 @@ export const loadAgentAlwaysSkills = async (prisma: PrismaClient, agentId: strin
       }
       total += body.length
       if (total > maxCharacters) throw new PlatformSkillError(409,
-        'Always-loaded skills exceed the task context limit. Choose fewer skills.')
+        'Always-loaded skills exceed the task context limit. Choose fewer skills.', 'always_skill_context_limit')
       documents.push({ ...first, body, end: body.length, nextOffset: null })
       queue.push(...first.references)
     }
