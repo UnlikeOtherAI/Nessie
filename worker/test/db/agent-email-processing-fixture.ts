@@ -36,7 +36,7 @@ export const seedProcessingMailbox = async (prisma: PrismaClient, external = fal
   } })
   const externalCatalog = external ? await prisma.mcpCatalogEntry.create({ data: {
     organizationId: org.id, name: productSlug, label: 'Mail bridge test',
-    description: 'Isolated external email fixture', protocol: 'http', authMethod: 'none',
+    description: 'Isolated external email fixture', protocol: 'http', authMethod: 'none', authConfig: { method: 'none' },
     defaultTransportConfig: { transport: 'http', url: 'https://mail-bridge.example.test/mcp' },
     status: 'published', visibility: 'public', createdBy: user.id,
   } }) : null

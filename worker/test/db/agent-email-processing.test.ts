@@ -137,7 +137,7 @@ for (const executionMode of ['inference', 'external_mcp'] as const) {
         const target = await resolveExternalConversationTarget({ prisma } as ExecutionDependencies,
           { actorContext } as RunExecuteJobPayload, { channel: seed.channel, run } as unknown as RunContext,
           { resolve: async () => null })
-        assert.equal(target?.kind, 'ready')
+        assert.equal(target?.kind, 'ready', target?.kind === 'needs_setup' ? target.summary : undefined)
         if (target?.kind === 'ready') assert.equal(target.target.instanceId, seed.externalInstance?.id)
         assert.equal(run.principalUserId, seed.user.id)
       }
