@@ -52,7 +52,9 @@ export const runRoomTeamId = async (prisma: PrismaClient, runId: string): Promis
     where: { id: runId },
     select: { thread: { select: { channel: { select: { id: true, organizationId: true } } } } },
   })
-  return (run && await resolveChannelOwningTeamId(prisma, { channelId: run.thread.channel.id, organizationId: run.thread.channel.organizationId })) ?? NO_SELECTED_TEAM_ID
+  return (run && await resolveChannelOwningTeamId(prisma, {
+    channelId: run.thread.channel.id, organizationId: run.thread.channel.organizationId,
+  })) ?? NO_SELECTED_TEAM_ID
 }
 
 /**

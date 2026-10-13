@@ -83,8 +83,9 @@ export const useCommsAccountActivity = (id: string | undefined, threadId: string
   return useQuery({
     enabled: Boolean(id),
     queryKey: ['customer-comms', 'account-activity', id, threadId],
-    queryFn: async () => CommsAccountActivitySchema.parse(await api.get(
-      `/api/comms/endpoints/${encodeURIComponent(id!)}/activity${threadId ? `?thread=${encodeURIComponent(threadId)}` : ''}`,
-    )),
+    queryFn: async () => {
+      const query = threadId ? `?thread=${encodeURIComponent(threadId)}` : ''
+      return CommsAccountActivitySchema.parse(await api.get(`/api/comms/endpoints/${encodeURIComponent(id!)}/activity${query}`))
+    },
   })
 }
