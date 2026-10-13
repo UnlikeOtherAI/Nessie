@@ -321,7 +321,8 @@ export const createCommsFixtures = ({ meta: withMeta = false } = {}) => {
           pictureUrl: null, customerSeed: 'jamie.chen',
           latestMessage: null, oldestNeedsReplyAt: null, latestMessageAt: '2026-09-25T08:00:00.000Z',
           unreadCount: 0, lifecycle: null,
-        }, ...(withMeta ? meta.conversations() : [])].filter((row) => !stage || row.lifecycle?.key === stage),
+        }, ...(withMeta ? meta.conversations() : [])].filter((row) => (!stage || row.lifecycle?.key === stage)
+          && (url.searchParams.get('onlyUnreplied') !== 'true' || row.oldestNeedsReplyAt !== null)),
         url.searchParams.get('sort') ?? 'waiting'),
       })
     }
