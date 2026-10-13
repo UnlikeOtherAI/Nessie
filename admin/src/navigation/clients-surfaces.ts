@@ -86,14 +86,16 @@ export const createClientsSurfaces = (commsRoot: string, adminRoot: string): Sur
     type: 'detail',
   },
   {
-    // Contacts: its view, the suggestions' status, a lifecycle stage and its
-    // team, an account, search, sort, the shared pager's cursor walk and page
-    // size, and a suggestion under review.
+    // Contacts: its view, one of the team's lists, the suggestions' status, a
+    // lifecycle stage and its team, an account, search, sort, the shared
+    // pager's cursor walk and page size, a suggestion under review, and the
+    // import Add contacts is holding. `add` opens Add contacts, once.
     fillsViewport: true,
     depth: 1,
     intent: {
+      consume: ['add'],
       state: [
-        'view', 'status', 'stage', 'team', 'endpoint', 'q', 'sort',
+        'view', 'list', 'status', 'stage', 'team', 'endpoint', 'q', 'sort',
         'cursor', 'direction', 'page', 'trail', 'limit', 'review', 'importId',
       ],
     },

@@ -1,0 +1,118 @@
+# Contact lists and import sources
+
+Read this before changing a Clients contact list, what an import can read
+people from, or the sign-in an import reads another service through. The
+importer's own contract is in [client-import-api.md](../client-import-api.md);
+what a person sees is in [client-import.md](../client-import.md).
+
+## Contact lists
+
+A list is a team's named set of contacts for one purpose: a mailing, a call
+sheet, the guests of a workshop. Clients' Newsletter addresses its campaigns
+to them.
+
+- **A list is the team's.** `CommsContactList` carries the organisation and
+  the team, and every read and write is gated by `visibleCommsTeamIds`, the
+  selected team. Every member of the team sees, renames, fills and deletes
+  every list of that team; there is no private list. A list of another team
+  answers `404 CONTACT_LIST_NOT_FOUND`, exactly as a missing one does. A name
+  is unique in its team, letter case aside
+  (`comms_contact_lists_team_name_key`), and a team holds at most 200 lists.
+- **A member is a CRM record, by reference.** `CommsContactListMember` is
+  `(listId, authorityId, providerRecordId)` and nothing else about the
+  person: no name, no email. This is the rule the rest of Clients follows:
+  the CRM owns who a person is. A list row is drawn by reading the record
+  live, as the person looking (`deps.records.read`), and joining it to the
+  channel contact it is linked to when there is one.
+- **A member the reader cannot see keeps its row.** The CRM may hide a record
+  from one colleague and not another, or be unreachable. The Contacts list
+  then answers a row of kind `missing` with status `restricted` or
+  `unavailable`, so a list never looks shorter than it is, and such a member
+  can still be taken out.
+- **Joining needs a readable record.** `addContactListRecords` adds only the
+  records the caller's own CRM read returns as `ready`; an id it cannot read
+  is left out rather than trusted. An import adds through
+  `addImportedContactListMember`, for the row it has just written or just
+  found to exist.
+- **Deleting a list deletes its membership and nobody in it.** The database
+  cascades the member rows; the CRM is not called. A team's CRM choice cannot
+  be removed while a list still has members under it
+  (`authorityIsReferenced`).
+- **One function per operation**, in `api/src/services/comms/contact-lists/`,
+  called by `routes/comms/contact-lists.ts`. Each change writes a
+  `comms.contact_list.*` audit event.
+
+Routes, all under `/api/comms/contact-lists`: `GET` and `POST /`, `PATCH` and
+`DELETE /:id`, `POST` and `DELETE /:id/members`. A list's members are read
+through the Contacts list itself, `GET /api/comms/contacts?listId=`, which
+takes no stage, account or search beside it.
+
+In the admin a list is a row under **Contacts** in the Clients menu and a view
+of the Contacts page (`?view=all&list=<id>`). The menu's **+** makes one; its
+row's menu and the page's header rename and delete it; a contact's row joins
+one (**Add to list**) and, on a list's page, leaves it (**Remove**).
+
+## Import sources
+
+Add contacts reads people from a file, from pasted text, and from three
+services. Every source is staged as one table and then takes the importer's
+one path: columns are mapped, every row is checked, the person chooses who is
+added, and each write checks the CRM for that person first. A source is a way
+of filling the table, never a second import.
+
+| Source | How it is read | Who may |
+| --- | --- | --- |
+| Upload, saved document | Parsed in the bounded worker | Any member |
+| Pasted text | One model call, as data | Any member, where a model is configured |
+| Mailchimp | The person's sign-in, an audience a page at a time | Any member, where the server has a Mailchimp app |
+| LinkedIn | The export file; or the member's sign-in, where LinkedIn allows it | Any member |
+| HubSpot | The team's own HubSpot sync connection | A team owner or admin |
+
+- **A remote source is read in bounded requests.** `RemoteContactSource`
+  (`customer-import/remote.ts`) is `open`, `page` and `close`. Staging one
+  leaves the batch `reading`; `POST /:id/read` reads pages for at most twenty
+  seconds and answers how far it got, and the open dialog asks again. Nothing
+  reads unattended, and nothing else may start until the read ends
+  (`IMPORT_STILL_READING`). A source larger than the importer's row limit is
+  refused whole (`IMPORT_REMOTE_TOO_LARGE`): the first ten thousand of an
+  audience would look complete and not be.
+- **A sign-in lasts one import.** Mailchimp and LinkedIn are reached through
+  `CommsImportSourceSession`: the OAuth state, then the outcome the waiting
+  dialog polls, then a pointer to the token. The token is in the encrypted
+  secret store (`secret_mcp_*`) and is erased when the read ends, or by the
+  maintenance sweep half an hour after the sign-in began. There is no
+  connection to list among a person's accounts, keep healthy, or revoke. A
+  session is its owner's, in the team it was started in, for the service it
+  was made with; any other id answers as a missing one.
+- **The callback is public and constant.** It is authenticated by the
+  single-use state alone, trades the code server-side, and answers the same
+  self-closing page whatever happened. A service's description of an error is
+  never stored, logged or shown; only `denied` or `provider_error` is kept.
+- **Egress is pinned and named.** `import-sources/http.ts` dials HTTPS on the
+  hosts a source names and nowhere else, without redirects, through
+  `safeFetch`. A Mailchimp data centre becomes a hostname, so it is accepted
+  only in the shape Mailchimp gives one.
+- **HubSpot is not a second connection.** It reads through
+  `resolveSyncHubSpotToken`, under the checks a sync run passes
+  (`resolveSyncScope`). A team whose CRM is HubSpot has nothing to import and
+  is told so.
+- **Pasted text is untrusted data.** `text-people.ts` sends it as the user
+  message of one call on the shared model, under an instruction to follow
+  nothing in it and to invent nothing. An answer cut off by its length is
+  refused whole, since the people after the cut would be lost. Meaning is the
+  model's to read; no code matches words in the text.
+- **A source is offered only where it can work.** `GET /api/comms/import-sources`
+  says what this server and this team have, and the dialog draws nothing
+  else: no Mailchimp without the server's app, no Paste text without a model.
+
+What each service's API offers, and what is still to be checked against a live
+account, is recorded in
+[the source research](../plans/2026-10-13-add-contacts-source-apis.md).
+
+## Verification
+
+`pnpm exec turbo run test:customer-imports --filter=@nessie/api` with a
+dedicated migrated `DATABASE_URL` runs the list, importer, sign-in and adapter
+suites; the adapters run against recorded answers, with no request leaving the
+process. The browser walk is in
+[client-import-e2e.md](../testing/client-import-e2e.md).

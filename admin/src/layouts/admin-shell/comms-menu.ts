@@ -49,7 +49,7 @@ export const isCommsInboxRowActive = (row: CommsInboxCriteria, pathname: string,
 /** What a Contacts destination opens: All, CRM records, Merge suggestions, or a lifecycle stage. */
 export type CommsContactsRow = {
   view: 'all' | 'records' | 'suggestions'
-  /** One of the reader's own lists, narrowing All to its members. */
+  /** One of the team's lists, narrowing All to its members. */
   list?: string
   stage?: string
   team?: string

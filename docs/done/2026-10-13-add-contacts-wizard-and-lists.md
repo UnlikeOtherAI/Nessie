@@ -1,7 +1,27 @@
 # Add contacts: by hand, import, pasted text, and lists
 
-Status: design pass over mock data, awaiting Ondrej's review (2026-10-13).
-Nothing here is wired to the API yet; see "What is still mocked".
+Status: **built** (2026-10-14). This is the design pass that preceded the
+build, kept for its reasoning about each element. What shipped is described
+in [client-import.md](../client-import.md) and
+[the lists and sources standard](../standards/comms-contact-lists.md); where
+the two differ, those are right. The differences:
+
+- **A list is the team's**, seen and changed by everyone in it, not one
+  person's. Newsletter addresses campaigns to lists, which a private list
+  could not serve.
+- **"Already a contact" is not shown per row.** The CRM can only be asked
+  about one person at a time, so it is asked when each person is added:
+  someone it already holds is not added twice and joins the chosen list. The
+  review instead shows rows that cannot be added, with their reason.
+- **LinkedIn does offer an API**, for members in the EU, the EEA and
+  Switzerland, to an app LinkedIn has approved. The export file remains the
+  way in for everyone; the sign-in is offered where the server has that app.
+- **Mailchimp is a sign-in used for one import**, not a kept connection.
+- **Putting an existing contact into a list** is built: *Add to list* on a
+  contact's row, and *Remove* on a list's page.
+- **The mock fixture is gone.** The browser walk drives the real page and
+  dialog over a mocked HTTP boundary
+  ([test guide](../testing/client-import-e2e.md)).
 
 ## What a person can do
 
@@ -129,55 +149,3 @@ Not adopted, and why:
   page, not this change.
 - The sidebar on a phone: in the app the Clients menu is the Clients tab's
   own page there; the fixture simply hides it.
-
-## Decisions taken, and ones Ondrej should make
-
-Taken:
-
-- Contacts go into the team the person is in. The current importer's
-  *Destination team* select and its consent tick are not in the design; the
-  team is the data boundary already, and the tick read as cover, not help.
-- Column mapping is read for the person (the importer's existing model
-  suggestion) and shown as one line; correcting it reuses the existing
-  mapping step.
-- A person already a contact is never added twice; with a list chosen they
-  can be ticked into it.
-- LinkedIn is the export file with the steps to get it; LinkedIn offers no
-  API for a person's connections.
-
-Open:
-
-1. **Mailchimp connection:** OAuth (a sign-in like other apps) or an API
-   key the person pastes. The design assumes a sign-in.
-2. **Adding in the background:** today's importer pauses when the dialog
-   closes; the design says so. A worker job that carries on after closing
-   would let 5,000 contacts not hold the screen.
-3. **Lists as a thing:** a new Nessie-owned entity (name, members), not a
-   CRM field, so it works for HubSpot and DeepCRM alike. The design draws
-   them as the person's own ("Only you see it."); a team list is one word
-   away.
-4. **Putting existing contacts into a list** from the list page ("Choose
-   from your contacts"), which the reviewer missed: not in this pass.
-5. **"Already a contact"** in a HubSpot or Mailchimp import: matched by
-   email or phone, as the importer does now.
-
-## What is still mocked
-
-The fixture `admin/e2e/add-contacts/` draws every state over mock data:
-the dialog's `onRead` resolves fake people after a moment, `onAdd` ticks a
-progress bar, Mailchimp "connects" after a delay, lists live in component
-state. The sidebar menu's *New list* in the real app opens the dialog but
-creates nothing yet, and no list rows are read from anywhere. Only the
-English catalogs carry the words; the other five follow once the wording
-is settled.
-
-Run it:
-
-```sh
-pnpm --filter @nessie/admin test:e2e:add-contacts
-```
-
-Pictures land in `e2e/screenshots/add-contacts/` (or `ADD_CONTACTS_SHOTS_DIR`);
-`ADD_CONTACTS_ONLY=name,name` reruns a few screens and `ADD_CONTACTS_FLOW=0`
-skips the click-through. The fixture's query switches are listed at the top
-of `admin/e2e/add-contacts/fixture.tsx`.

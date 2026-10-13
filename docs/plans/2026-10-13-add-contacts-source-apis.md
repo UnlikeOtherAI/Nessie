@@ -1,6 +1,6 @@
 # Add contacts: what each source's API offers
 
-Research for [Add contacts](2026-10-13-add-contacts-wizard-and-lists.md),
+Research for [Add contacts](../client-import.md),
 done 2026-10-13 from the vendors' published documentation. No account was
 signed in to: every fact below is from a document, and the ones marked
 **unverified** have not been seen in a live response. The live connections
@@ -123,8 +123,10 @@ sign-in.
   standard properties are `firstname`, `lastname`, `email`, `phone`,
   `mobilephone`, `company`, `jobtitle`. Scope `crm.objects.contacts.read`.
 
-HubSpot now also documents date-versioned paths (`/crm/lists/2026-09/…`);
-the `/crm/v3/…` ones remain and are what the rest of Nessie calls.
+HubSpot now also documents date-versioned paths (`/crm/lists/2026-09/…`),
+which the Clients CRM provider calls for records. The `/crm/v3/…` ones remain
+and are what the HubSpot sync calls; the import source reads through the
+sync's connection and uses the same.
 
 ## Next session: connecting for real
 
