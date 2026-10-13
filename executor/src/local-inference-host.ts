@@ -315,6 +315,10 @@ export class LocalInferenceHostLoop {
         await this.dependencies.journal.record(receipt)
         await this.submitReceipt(receipt)
       } catch {
+        if (!invoked && attempt.inferenceSource?.kind === 'chatgpt') {
+          // Pre-POST refusal can dispose through the retained origin without reserving outcome bytes.
+          await this.submitReceipt(receipt).catch(() => undefined)
+        }
         // The receipt remains in protected storage for a duplicate lease. No
         // retry here can rerun a model call whose outcome is already ambiguous.
       }
