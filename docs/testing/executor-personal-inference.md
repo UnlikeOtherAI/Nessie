@@ -197,3 +197,11 @@ The embedding grant fixture also covers a shared channel with one human: that
 channel keeps its paid route despite the human's separate private builtin grant.
 Private source spies refuse even deployment-client property access before source
 admission. Activation's public export remains on the shared agent writer module.
+
+
+The executor backend gate now includes encrypted receipt journal retention,
+exact-result ACK, unknown protected publication/deletion reload and physical TTL
+regressions. Host fixtures require origin custody before accept/POST and check
+stopped-host historical retry without provider replay. These transport callbacks
+are test doubles, not native key custody or signed activation evidence; the
+actual runtime producer and central verification are still required.

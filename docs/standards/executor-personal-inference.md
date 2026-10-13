@@ -307,3 +307,17 @@ Historical null admission is classified from metadata before text reads. Missing
 structural home authority refuses optional embedding. Sweep selects identifiers,
 then source admission precedes content loading; backfill and delayed jobs use the
 same gate. No omitted content is sent to the deployment embedding client.
+
+
+Personal result receipts remain in encrypted protected storage until exact result
+ACK; the physical cache's expiry and eight-row limit do not discard cloud work.
+Cloud origin admission is bounded before durable acceptance/provider dispatch;
+the custody producer retains original host/parent epochs, key fingerprint and
+immutable attempt/source/fences without prompt or token bytes. It must provide
+exclusive journal writer authority or process-safe serialization. Unknown writes
+and deletes force an independent protected reload before further mutation.
+`PersonalReceiptTransport` retains that admission and submits original-purpose
+HTTPS result/termination receipts when current live transport fails. The Loop's
+`reconcileReceipts()` is available while stopped or paused and never claims or
+replays provider work. Native custody/producer composition remains a separate
+activation requirement; availability of the callbacks is not readiness proof.

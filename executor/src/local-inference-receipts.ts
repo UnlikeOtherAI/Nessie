@@ -1,8 +1,9 @@
 import { createCipheriv, createDecipheriv, randomBytes } from 'node:crypto'
 
-import type { LocalInferenceResult } from '@nessie/schemas'
+import { LocalInferenceResultSchema, type LocalInferenceResult } from '@nessie/schemas'
 
 const MAX_RECEIPTS = 8
+const MAX_PERSONAL_RECEIPTS = 1024
 const MAX_RESULT_BYTES = 512 * 1024
 const RECEIPT_TTL_MS = 60 * 60 * 1_000
 
@@ -42,7 +43,7 @@ const receiptKey = (receipt: Pick<LocalInferenceResultReceipt, 'attemptId' | 'di
 )
 
 const parseStoredReceipts = (value: unknown): StoredReceipt[] => {
-  if (!Array.isArray(value) || value.length > MAX_RECEIPTS) {
+  if (!Array.isArray(value) || value.length > MAX_RECEIPTS + MAX_PERSONAL_RECEIPTS) {
     throw new LocalInferenceReceiptError('protected_storage_unavailable')
   }
   return value.map((candidate) => {
@@ -63,17 +64,20 @@ const parseStoredReceipts = (value: unknown): StoredReceipt[] => {
     ) {
       throw new LocalInferenceReceiptError('protected_storage_unavailable')
     }
+    const result = LocalInferenceResultSchema.safeParse(record.result)
+    if (!result.success) throw new LocalInferenceReceiptError('protected_storage_unavailable')
     return {
       attemptId: record.attemptId,
       dispatchFence,
       expiresAt: record.expiresAt,
-      result: record.result,
+      result: result.data,
     }
   })
 }
 
 /**
- * A host-owned encrypted receipt cache. The caller must provide a key from a
+ * Host-owned encrypted receipts: physical cache TTL, personal outcomes retained until exact ACK.
+ * The caller must provide a key from a
  * platform protected, non-exportable store and a private persistence adapter;
  * this class intentionally cannot fall back to executor JSON state or memory.
  */
@@ -90,7 +94,8 @@ export class EncryptedLocalInferenceReceiptJournal {
     if (key.byteLength !== 32) throw new Error('Local inference receipt keys must be 32 bytes.')
   }
 
-  get(receipt: Pick<LocalInferenceResultReceipt, 'attemptId' | 'dispatchFence'>): Promise<LocalInferenceResultReceipt | undefined> {
+  get(receipt: Pick<LocalInferenceResultReceipt, 'attemptId' | 'dispatchFence'>)
+    : Promise<LocalInferenceResultReceipt | undefined> {
     return this.withLock(async () => {
       await this.load()
       await this.sweep()
@@ -113,6 +118,9 @@ export class EncryptedLocalInferenceReceiptJournal {
 
   record(receipt: LocalInferenceResultReceipt): Promise<void> {
     return this.withLock(async () => {
+      if (!LocalInferenceResultSchema.safeParse(receipt.result).success) {
+        throw new LocalInferenceReceiptError('receipt_conflict')
+      }
       if (resultSize(receipt.result) > MAX_RESULT_BYTES) {
         throw new LocalInferenceReceiptError('receipt_limit_exceeded')
       }
@@ -124,22 +132,32 @@ export class EncryptedLocalInferenceReceiptJournal {
         if (JSON.stringify(existing.result) === JSON.stringify(receipt.result)) return
         throw new LocalInferenceReceiptError('receipt_conflict')
       }
-      if (this.#records.size >= MAX_RECEIPTS) {
+      const personal = receipt.result.inferenceSource?.kind === 'chatgpt'
+      const count = [...this.#records.values()].filter(value =>
+        (value.result.inferenceSource?.kind === 'chatgpt') === personal).length
+      if (count >= (personal ? MAX_PERSONAL_RECEIPTS : MAX_RECEIPTS)) {
         throw new LocalInferenceReceiptError('receipt_limit_exceeded')
       }
-      this.#records.set(key, {
+      const records = new Map(this.#records)
+      records.set(key, {
         ...structuredClone(receipt),
         expiresAt: new Date(this.now().valueOf() + RECEIPT_TTL_MS).toISOString(),
       })
-      await this.persist()
+      await this.persist(records)
+      this.#records = records
     })
   }
 
-  acknowledge(receipt: Pick<LocalInferenceResultReceipt, 'attemptId' | 'dispatchFence'>): Promise<void> {
+  acknowledge(receipt: LocalInferenceResultReceipt): Promise<boolean> {
     return this.withLock(async () => {
       await this.load()
-      await this.sweep()
-      if (this.#records.delete(receiptKey(receipt))) await this.persist()
+      const key = receiptKey(receipt), existing = this.#records.get(key)
+      if (!existing || JSON.stringify(existing.result) !== JSON.stringify(receipt.result)) return false
+      const records = new Map(this.#records)
+      records.delete(key)
+      await this.persist(records)
+      this.#records = records
+      return true
     })
   }
 
@@ -157,6 +175,7 @@ export class EncryptedLocalInferenceReceiptJournal {
     } catch {
       throw new LocalInferenceReceiptError('protected_storage_unavailable')
     }
+    const records = new Map<string, StoredReceipt>()
     if (encrypted !== undefined) {
       if (encrypted.version !== 1) throw new LocalInferenceReceiptError('protected_storage_unavailable')
       let bytes: Buffer
@@ -172,39 +191,51 @@ export class EncryptedLocalInferenceReceiptJournal {
       }
       try {
         for (const receipt of parseStoredReceipts(JSON.parse(bytes.toString('utf8')) as unknown)) {
-          this.#records.set(receiptKey(receipt), receipt)
+          const key = receiptKey(receipt), existing = records.get(key)
+          if (existing && JSON.stringify(existing.result) !== JSON.stringify(receipt.result)) {
+            throw new LocalInferenceReceiptError('protected_storage_unavailable')
+          }
+          records.set(key, receipt)
         }
       } catch {
         throw new LocalInferenceReceiptError('protected_storage_unavailable')
       }
     }
+    const personalCount = [...records.values()].filter(row => row.result.inferenceSource?.kind === 'chatgpt').length
+    if (personalCount > MAX_PERSONAL_RECEIPTS || records.size - personalCount > MAX_RECEIPTS) {
+      throw new LocalInferenceReceiptError('protected_storage_unavailable')
+    }
+    this.#records = records
     this.#loaded = true
   }
 
   private async sweep(): Promise<void> {
     const now = this.now().valueOf()
     let changed = false
-    for (const [key, receipt] of this.#records) {
+    const records = new Map(this.#records)
+    for (const [key, receipt] of records) {
+      if (receipt.result.inferenceSource?.kind === 'chatgpt') continue
       if (new Date(receipt.expiresAt).valueOf() <= now) {
-        this.#records.delete(key)
+        records.delete(key)
         changed = true
       }
     }
-    if (changed) await this.persist()
+    if (changed) { await this.persist(records); this.#records = records }
   }
 
-  private async persist(): Promise<void> {
-    if (this.#records.size === 0) {
+  private async persist(records: Map<string, StoredReceipt>): Promise<void> {
+    if (records.size === 0) {
       try {
         await this.storage.remove()
         return
       } catch {
+        this.#loaded = false
         throw new LocalInferenceReceiptError('protected_storage_unavailable')
       }
     }
     const iv = randomBytes(12)
     const cipher = createCipheriv('aes-256-gcm', this.key, iv)
-    const plaintext = Buffer.from(JSON.stringify([...this.#records.values()]))
+    const plaintext = Buffer.from(JSON.stringify([...records.values()]))
     const ciphertext = Buffer.concat([cipher.update(plaintext), cipher.final()])
     try {
       await this.storage.write({
@@ -214,6 +245,7 @@ export class EncryptedLocalInferenceReceiptJournal {
         version: 1,
       })
     } catch {
+      this.#loaded = false
       throw new LocalInferenceReceiptError('protected_storage_unavailable')
     }
   }

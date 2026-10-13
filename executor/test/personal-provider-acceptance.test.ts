@@ -2,14 +2,15 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { randomUUID } from 'node:crypto'
 import { LocalInferenceAttemptRequestSchema, type LocalInferenceAttemptControlState } from '@nessie/schemas'
-import { LocalInferenceHostLoop } from '../src/local-inference-host.js'
+import { LocalInferenceHostLoop, type PersonalReceiptTransport } from '../src/local-inference-host.js'
 import { createChatgptBackend } from '../src/chatgpt-backend.js'
 import { CHATGPT_MODELS_URL } from '../src/chatgpt-http.js'
 import {
   apiFor, attempt, machineKeys, receiptJournal, ADMISSION, HOST_ID, ORG_ID,
 } from './fixtures/local-inference-host.js'
 
-const fixture = async (accept: () => Promise<{ state: LocalInferenceAttemptControlState }>) => {
+const fixture = async (accept: () => Promise<{ state: LocalInferenceAttemptControlState }>,
+  receipts: Partial<PersonalReceiptTransport> = {}) => {
   const source = { kind: 'chatgpt' as const, processing: 'openai_cloud' as const,
     billingSource: 'personal_plan' as const, profileId: randomUUID(), accountGeneration: 1, consentRevision: 1 }
   let posts = 0
@@ -37,10 +38,13 @@ const fixture = async (accept: () => Promise<{ state: LocalInferenceAttemptContr
   const { api, calls } = apiFor(request)
   api.accept = accept
   api.claim = async () => ({ admission: { ...ADMISSION, inferenceSource: source }, attempt: request, dispatchFence: 1 })
-  const keys = machineKeys()
+  const keys = machineKeys(), journal = receiptJournal().journal
   const loop = new LocalInferenceHostLoop({ backend, transport: api,
-    identity: { hostId: HOST_ID, organizationId: ORG_ID, connectionEpoch: '1', machinePrivateKey: keys.privateKey },
-    isPaused: () => false, journal: receiptJournal().journal, origin: 'unused', onFailure: () => undefined,
+    personalReceipts: { retainAttempt: async () => undefined,
+      result: api.result, termination: api.terminate, ...receipts },
+    identity: { hostId: HOST_ID, organizationId: ORG_ID, connectionEpoch: '1',
+      executorConnectionEpoch: '1', machinePrivateKey: keys.privateKey },
+    isPaused: () => false, journal, origin: 'unused', onFailure: () => undefined,
     coordinator: { inferenceSource: source, identity: keys,
       control: async () => ({ capacity: 1, controlRevision: 1, paused: false, resourceId: ADMISSION.resourceId,
         pendingAction: null }), syncControl: async () => undefined, healthReason: async () => null,
@@ -48,7 +52,7 @@ const fixture = async (accept: () => Promise<{ state: LocalInferenceAttemptContr
         abandonPoll: async () => undefined, bind: async () => undefined,
         finish: async () => undefined, releaseIdle: async () => undefined }) },
   })
-  return { loop, calls, get posts() { return posts } }
+  return { loop, calls, api, journal, source, get posts() { return posts } }
 }
 
 test('personal provider POST waits for successful durable acceptance ACK', { timeout: 10_000 }, async (t) => {
@@ -69,7 +73,8 @@ test('personal provider POST waits for successful durable acceptance ACK', { tim
   assert.equal(f.calls.results[0]?.receipt.result.capability.provider, 'executor/chatgpt')
 })
 
-for (const kind of ['failed', 'lost', 'fenced'] as const) test(`${kind} accept ACK prevents POST`, { timeout: 10_000 }, async () => {
+for (const kind of ['failed', 'lost', 'fenced'] as const) test(`${kind} accept ACK prevents POST`,
+  { timeout: 10_000 }, async () => {
   const f = await fixture(async () => {
     if (kind === 'fenced') return { state: 'cancelled' }
     throw new Error(kind === 'lost' ? 'Server committed but ACK disappeared' : 'Accept failed before commit')
@@ -78,3 +83,47 @@ for (const kind of ['failed', 'lost', 'fenced'] as const) test(`${kind} accept A
   assert.equal(f.posts, 0)
   assert.deepEqual(f.calls.results[0]?.receipt.result.personalNonacceptance, { kind: 'not_sent' })
 })
+
+
+test('protected original receipt custody failure prevents acceptance and provider POST',
+  { timeout: 10_000 }, async () => {
+  let accepts = 0
+  const f = await fixture(async () => { accepts++; return { state: 'active' } }, {
+    retainAttempt: async ({ attempt: retained, host }) => {
+      assert.equal('messages' in retained, false)
+      assert.equal('tools' in retained, false)
+      assert.equal('machinePrivateKey' in host, false)
+      assert.equal(host.executorConnectionEpoch, '1')
+      throw new Error('Protected origin admission unavailable')
+    },
+  })
+  await f.loop.pollOnce()
+  assert.equal(accepts, 0)
+  assert.equal(f.posts, 0)
+  assert.deepEqual(f.calls.results[0]?.receipt.result.personalNonacceptance, { kind: 'not_sent' })
+})
+
+test('stopped host reconciles failed live receipts through historical transport without provider replay',
+  { timeout: 10_000 }, async () => {
+    let permitAck = false, historical = 0
+    const f = await fixture(async () => ({ state: 'active' }), {
+      result: async receipt => {
+        historical++
+        assert.equal(receipt.result.inferenceSource?.kind, 'chatgpt')
+        if (!permitAck) throw new Error('Original receipt endpoint temporarily unavailable')
+        return { acknowledged: true }
+      },
+    })
+    f.api.result = async () => { throw new Error('Live delegated epoch no longer authorized') }
+    await f.loop.pollOnce()
+    assert.equal(f.posts, 1)
+    assert.equal((await f.journal.pending()).length, 1)
+    f.loop.stop()
+    await f.loop.reconcileReceipts()
+    assert.equal((await f.journal.pending()).length, 1)
+    permitAck = true
+    await f.loop.pollOnce()
+    assert.deepEqual(await f.journal.pending(), [])
+    assert.equal(f.posts, 1)
+    assert.equal(historical, 3)
+  })
