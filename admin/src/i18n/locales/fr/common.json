@@ -130,7 +130,9 @@
     "closeNamedPreview": "Fermer l’aperçu de {{name}}",
     "downloading": "Téléchargement…",
     "download": "Télécharger",
-    "closePreview": "Fermer l’aperçu"
+    "closePreview": "Fermer l’aperçu",
+    "downloadNamed": "Télécharger {{name}}",
+    "downloadFailed": "Impossible de télécharger ce fichier. Réessayez."
   },
   "open": "Ouvrir",
   "visibility": {
@@ -249,7 +251,8 @@
   "required": "Obligatoire",
   "textPreview": {
     "unavailable": "Aperçu indisponible.",
-    "loading": "Chargement de l’aperçu…"
+    "loading": "Chargement de l’aperçu…",
+    "truncated": "Aperçu raccourci. Téléchargez le fichier pour le lire en entier."
   },
   "removeNamed": "Retirer {{name}}",
   "agentAvatarNamed": "Avatar de {{name}}",

@@ -130,7 +130,9 @@
     "closeNamedPreview": "Zavřít náhled souboru {{name}}",
     "downloading": "Stahování…",
     "download": "Stáhnout",
-    "closePreview": "Zavřít náhled"
+    "closePreview": "Zavřít náhled",
+    "downloadNamed": "Stáhnout {{name}}",
+    "downloadFailed": "Soubor se nepodařilo stáhnout. Zkuste to znovu."
   },
   "open": "Otevřít",
   "visibility": {
@@ -249,7 +251,8 @@
   "required": "Povinné",
   "textPreview": {
     "unavailable": "Náhled není k dispozici.",
-    "loading": "Načítání náhledu…"
+    "loading": "Načítání náhledu…",
+    "truncated": "Náhled je zkrácený. Stáhněte soubor a přečtěte si jej celý."
   },
   "removeNamed": "Odebrat {{name}}",
   "agentAvatarNamed": "Avatar agenta {{name}}",
