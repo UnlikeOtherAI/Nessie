@@ -12261,6 +12261,10 @@ model CommsStream {
   id                String   @id @default(uuid()) @db.Uuid
   endpointId        String   @map("endpoint_id") @db.Uuid
   externalStreamId  String   @map("external_stream_id")
+  /// Exact IMAP folder identity for unattended routing; legacy streams are INBOX.
+  providerFolderId String? @map("provider_folder_id")
+  /// Provider-observed Spam/Junk placement, not a name or content classifier.
+  mailAutomationExcluded Boolean @default(false) @map("mail_automation_excluded")
   customerAddress   String   @map("customer_address")
   subject           String?
   sendClaimId       String?  @map("send_claim_id") @db.Uuid
