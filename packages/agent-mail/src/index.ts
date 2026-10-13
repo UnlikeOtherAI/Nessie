@@ -58,6 +58,8 @@ export {
   type SesNotification,
 } from './ses-events.js'
 
+export { confirmAgentMailSubscription } from './subscription.js'
+
 export {
   buildOutboundMime,
   parseInboundEmail,
@@ -179,6 +181,7 @@ export {
   type MailboxProviderRegistryEntry,
 } from './provider-registry.js'
 
+export * from './mail-processing.js'
 export { listMailboxFolders } from './mailbox-folders.js'
 export { markMailboxMessagesRead, markSelectedMailboxMessagesRead, validateMailboxMarkReadInput,
   type MailboxMarkReadInput } from './mailbox-disposition.js'

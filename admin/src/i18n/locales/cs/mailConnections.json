@@ -134,6 +134,7 @@
     }
   },
   "mail": {
+    "resizeList": "Změnit šířku seznamu e-mailů",
     "back": "Zpět na Schránky",
     "compose": "Napsat e-mail",
     "draftUnavailable": "Z tohoto účtu nelze psát e-maily.",

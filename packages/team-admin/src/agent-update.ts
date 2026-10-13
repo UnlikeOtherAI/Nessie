@@ -20,6 +20,7 @@ import {
   assertAgentOwnerIsActiveMember,
   runLimitsWriteValue,
   speakingStyleWriteValue,
+  rejectAgentNameConflict,
 } from './agent-create.js'
 import {
   AGENT_EDIT_AUTHORITY_ERROR_CODES,
@@ -353,7 +354,7 @@ export const updateAgentRecord = async (
     await suspendStandingPoliciesForAgentChangeInTransaction(tx, { actor: { userId: actor.userId }, agentId })
 
     return mapAgentRecord(agent)
-  })
+  }).catch(rejectAgentNameConflict)
 }
 
 /**

@@ -166,7 +166,7 @@ export type { AnnotationService } from './annotations/service.js'
 export {
   DEFAULT_KNOWLEDGE_CHUNK_SIZE,
   DEFAULT_MIN_CHUNK_CHARACTERS,
-  chunkKnowledgePageBody,
+  chunkKnowledgePageBody, chunkPlainText,
 } from './chunking.js'
 export type { ChunkKnowledgePageBodyOptions, KnowledgePageChunkDraft } from './chunking.js'
 export { replaceKnowledgePageVersionChunks } from './native-chunks.js'

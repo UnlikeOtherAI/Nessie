@@ -155,6 +155,11 @@ export const prepareRunExecution = async (
     context.emailConversationId && context.emailMailboxId
       ? await loadEmailConversationContext(deps.prisma, {
         agentId: context.agent.id,
+        organizationId: context.channel.organizationId,
+        teamId: context.channel.owningTeamId ?? payload.actorContext.tenant.teamId ?? null,
+        userId: context.run.principalUserId ?? payload.actorContext.actionContext.effectiveUserId
+          ?? (payload.actorContext.actor.actorType === 'user' ? payload.actorContext.actor.actorId : null),
+        uoaIdentity: payload.actorContext.actionContext.uoaIdentity,
         consumedSources: context.consumedSources,
         conversationId: context.emailConversationId,
         mailboxId: context.emailMailboxId,
