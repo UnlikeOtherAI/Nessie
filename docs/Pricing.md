@@ -140,8 +140,8 @@ the invitation and final membership grant, including hosted acceptance paths.
   capacity expansion and charge. Do not add a block for every failed retry.
   Automatic expansion does not imply automatic reduction or refunds when
   someone later deletes data.
-- The first block starts an independent monthly storage subscription on its
-  purchase date. Later blocks retain that subscription's renewal date and are
+- The first successful block purchase starts an independent monthly storage
+  subscription. Later blocks retain that subscription's renewal date and are
   prorated and invoiced immediately for the rest of the current cycle. Storage
   setup shows the recurring block price, current-cycle charge and automatic
   expansion terms; UOA retains the accepted terms. Existing subscriptions must
@@ -203,6 +203,18 @@ and continue text communication with the free history window.
 Only confirmed UOA payment/standing restores access and clears recovery work;
 a browser return from checkout is not payment proof. A UOA outage is not a
 confirmed failure, a free-tier assignment or permission to destroy content.
+If access cannot be verified and a bounded in-memory receipt has expired,
+recent 14-day reading and text communication remain available. Older history
+and new uploads/admissions are temporarily unavailable until authority returns;
+explain the verification problem rather than claiming an unpaid subscription.
+
+Keep Stripe's automatic collection. Its initial incomplete subscription can
+expire before the weekday grace ends. That expiry does not reset or shorten
+our grace or prove payment. Recover a terminal unpaid first attempt under the
+same logical purchase and original incident, after checking that no live or
+paid attempt exists. A successful replacement starts the monthly storage cycle;
+the pending access before it is grace, not another subscription charge. See
+[Stripe's subscription states](https://docs.stripe.com/api/subscriptions/object).
 
 Warnings go **only to current owners/admins**, using UOA's authoritative
 membership. Deduplicate by incident, recipient and stage. Include the actual
