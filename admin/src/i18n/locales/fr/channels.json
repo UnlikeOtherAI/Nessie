@@ -1193,7 +1193,10 @@
     "local_generation_deadline": "Le modèle local de votre ordinateur n’a pas terminé cette demande dans le délai imparti. Essayez une demande plus courte ou réduisez l’effort de cet agent.",
     "work_idle": "{{agent}} a cessé d’attendre : {{subject}} n’a donné aucun signe de vie.",
     "work_idle_one": "{{agent}} a cessé d’attendre : {{subject}} n’a donné aucun signe de vie pendant {{count}} minute.",
-    "work_idle_other": "{{agent}} a cessé d’attendre : {{subject}} n’a donné aucun signe de vie pendant {{count}} minutes."
+    "work_idle_other": "{{agent}} a cessé d’attendre : {{subject}} n’a donné aucun signe de vie pendant {{count}} minutes.",
+    "skill_unavailable": "Une compétence requise est indisponible ou a été retirée. Corrigez la sélection dans Compétences de cet agent, puis réessayez.",
+    "skill_context_limit": "Les compétences toujours chargées dépassent la limite de contexte de cette tâche. Sélectionnez-en moins dans Compétences de cet agent, puis réessayez.",
+    "skill_parent_policy": "Cet agent délégué exige une compétence que son exécution parente ne permet pas. Vérifiez les compétences des deux agents avant de réessayer."
   },
   "runNotice": {
     "budgetPartial": "⚠️ Je me suis arrêté ici car cette exécution a atteint {{limit}}. La réponse ci-dessus peut être incomplète. {{continuation}}",

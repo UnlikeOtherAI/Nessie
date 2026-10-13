@@ -1,5 +1,8 @@
 import { registerGoalRoutes } from './routes/goals.js'
 import { registerPlatformSkillRoutes } from './routes/platform-skills.js'
+import { registerAgentSkillRoutes } from './routes/agent-skills.js'
+import { registerPlatformSkillImportRoutes } from './routes/platform-skill-import.js'
+import { registerAppCurationRoutes } from './routes/apps-curation.js'
 import { registerSystemToolFeedbackRoutes } from './routes/system-tool-feedback.js'
 import { registerKelpieRoutes } from './routes/kelpie.js'
 import { registerKelpieHousekeeping } from './services/kelpie-housekeeping.js'
@@ -344,6 +347,9 @@ export const registerApiRoutes = (
   registerScopedSettingsRoutes(app, deps)
   registerModelTierRoutes(app, deps)
   registerPlatformSkillRoutes(app, deps)
+  registerAgentSkillRoutes(app, deps)
+  registerPlatformSkillImportRoutes(app, deps)
+  registerAppCurationRoutes(app, deps)
   registerCustomThemeRoutes(app, deps)
   registerLocalInferenceRoutes(app, deps)
   registerKnowledgeBaseRoutes(app, deps, spreadsheetContext)

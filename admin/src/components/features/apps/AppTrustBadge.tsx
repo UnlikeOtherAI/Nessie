@@ -7,8 +7,8 @@ import {
   type IconDefinition,
 } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
-import type { AppTrustLevel } from '@nessie/schemas'
-import { appTrustBadge, type AppTrustIconId } from './app-trust'
+import type { AppTrustLevel, CatalogClassification } from '@nessie/schemas'
+import { appClassificationBadge, type AppTrustIconId } from './app-trust'
 import { AppIconBadge } from './AppIconBadge'
 import { Pill } from '../../primitives/Pill'
 
@@ -24,12 +24,13 @@ type AppTrustBadgeProps = {
   /** Cards use the compact version; the detail hero keeps the named chip. */
   iconOnly?: boolean
   trustLevel: AppTrustLevel
+  classification?: CatalogClassification
 }
 
 // Who published this. The detail hero keeps the named chip; a card uses the
 // same model as an icon-only badge so its compactness never erases the meaning.
-export const AppTrustBadge = ({ iconOnly = false, trustLevel }: AppTrustBadgeProps) => {
-  const badge = appTrustBadge(trustLevel)
+export const AppTrustBadge = ({ iconOnly = false, trustLevel, classification }: AppTrustBadgeProps) => {
+  const badge = appClassificationBadge(trustLevel, classification)
 
   if (iconOnly) {
     return (

@@ -14,6 +14,7 @@ import {
 } from '@nessie/schemas'
 
 import { resolveOrganizationHomeTeamId } from '@nessie/db'
+import { importPortableAgentSkillPolicy, type PortableAgentSkillPolicy } from '@nessie/knowledge'
 
 import { assertGenericAgentToolPolicyInput } from './agent-tool-policy-core.js'
 import { AGENT_OWNER_MEMBERSHIP_SELECT, mapAgentRecord } from './agent-record.js'
@@ -117,6 +118,8 @@ export const agentRecordInclude = {
  * personal-assistant provenance and of protected tool-policy keys.
  */
 export type CreateAgentRecordInput = {
+  /** Portable choices resolved inside creation; they grant no app or resource authority. */
+  skillPolicy?: PortableAgentSkillPolicy
   /** Reserved by a durable setup application for crash-safe retries. */
   id?: string
   agentKind?: 'personal_assistant' | 'shared'
@@ -231,6 +234,9 @@ export const createAgentRecord = async (
   prisma: PrismaClient | Prisma.TransactionClient,
   input: CreateAgentRecordInput,
 ): Promise<AgentRecord> => {
+  if (input.skillPolicy && '$transaction' in prisma) {
+    return prisma.$transaction(tx => createAgentRecord(tx, input))
+  }
   if (
     input.agentKind === PERSONAL_ASSISTANT_AGENT_KIND
     || input.systemManaged === true
@@ -298,6 +304,8 @@ export const createAgentRecord = async (
       data: createData(),
       include: agentRecordInclude,
     }).catch(rejectAgentNameConflict)
+    if (input.skillPolicy) await importPortableAgentSkillPolicy(prisma as Prisma.TransactionClient,
+      agent.id, input.skillPolicy)
     return mapAgentRecord(agent)
   }
 
@@ -314,6 +322,7 @@ export const createAgentRecord = async (
       data: createData(),
       select: { id: true },
     })
+    if (input.skillPolicy) await importPortableAgentSkillPolicy(tx, agent.id, input.skillPolicy)
     const homeChannelId = await ensurePrivateAgentHome(tx, {
       agentId: agent.id,
       label: input.name,
