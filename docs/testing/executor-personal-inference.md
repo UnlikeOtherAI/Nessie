@@ -271,3 +271,5 @@ receipt fixture permits initial key durability, then injects the intended fault
 and requires a fresh confirmed barrier before submission. The browser agent
 fixture uses the public record schema and valid status/identifiers; its private
 desktop/phone journey was rerun successfully.
+
+The actual HTTP nonempty-core fixture removes its owned document space before its agent in one cleanup transaction. Cleanup runs in a TestContext hook so it cannot replace the original HTTP/provider/source assertions with a finally error.
