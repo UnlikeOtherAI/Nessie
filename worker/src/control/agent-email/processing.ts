@@ -180,7 +180,8 @@ const retryState = async (prisma: PrismaClient, claim: Claim, kind: 'index' | 'a
     where: { messageId: claim.messageId }, data: {
       ...(kind === 'index' ? { indexState: attempts >= MAX_ATTEMPTS ? 'failed' : 'pending' }
         : { admissionState: attempts >= MAX_ATTEMPTS ? 'failed' : 'pending' }),
-      nextAttemptAt: new Date(Date.now() + Math.min(15 * 60_000, 10_000 * 2 ** attempts)),
+      nextAttemptAt: new Date(Date.now() + (attempts >= MAX_ATTEMPTS ? 6 * 60 * 60_000
+        : Math.min(15 * 60_000, 10_000 * 2 ** attempts))),
       lastError: `${kind}_provider_unavailable`,
     },
   }))
