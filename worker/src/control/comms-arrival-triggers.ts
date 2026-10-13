@@ -3,6 +3,7 @@ import { randomUUID } from 'node:crypto'
 import type { PrismaClient } from '@prisma/client'
 import type { NormalizedEvent } from '@nessie/comms-connect'
 import {
+  resolveMailAutomationAction,
   parseOrganizationId,
   parseUserId,
   type AuthorizedActionContext,
@@ -34,6 +35,8 @@ export type ArrivalConnection = {
   ownerUserId: string
   provider: string
   externalUserId: string
+  teamId?: string
+  mailAutomationSettings?: unknown
 }
 
 /**
@@ -54,6 +57,8 @@ const arrivalPayload = (
   threadId: event.threadId ?? event.conversationId,
   messageId: event.messageId,
   receivedAt: event.occurredAt,
+  folderIds: event.mailFolderIds ?? [],
+  automationExcluded: event.automationExcluded ?? false,
   hasAttachments: (event.attachments ?? []).length > 0,
 })
 
@@ -102,6 +107,8 @@ export const dispatchEmailArrivals = async (
 
   let dispatched = 0
   for (const event of arrivals) {
+    if (resolveMailAutomationAction(connection.mailAutomationSettings, connection.teamId ?? '',
+      event.mailFolderIds ?? [], { automationExcluded: event.automationExcluded }) === 'none') continue
     await enqueueQueueJob(prisma, {
       topic: TRIGGER_EVENT_DISPATCH_TOPIC,
       payload: {
