@@ -1,3 +1,5 @@
+import { PersonalChatgptConnectIntentSchema, PersonalChatgptProfileStatusSchema,
+  PersonalChatgptConsoleOperationSchema } from '../personal-chatgpt-console.js'
 import assert from 'node:assert/strict'
 import { WorkerModelSnapshotSchema } from '../generic-workers.js'
 import { test } from 'node:test'
@@ -144,4 +146,30 @@ test('only established personal assistant and agent designer builtin overlays ar
     { systemManaged: true, agentKind: 'personal_assistant_fake' }]) {
     assert.equal(isPersonalInferenceBuiltin(agent), false)
   }
+})
+
+
+test('personal ChatGPT console transports are strict public intent/status, never OAuth or credentials', () => {
+  const id = 'b518bb56-8077-4ad3-9dca-a80cfec12b84'
+  const intent = { version: 1, kind: 'personal-chatgpt-connect', apiOrigin: 'https://selfhost.example',
+    executorId: id, organizationId: id, teamId: id }
+  assert.equal(PersonalChatgptConnectIntentSchema.safeParse(intent).success, true)
+  for (const extra of [{ state: 'oauth-state' }, { code: 'oauth-code' }, { token: 'credential' },
+    { authorizationUrl: 'https://auth.openai.com/authorize' }, { ownerEmail: 'duplicate@example.test' }]) {
+    assert.equal(PersonalChatgptConnectIntentSchema.safeParse({ ...intent, ...extra }).success, false)
+  }
+  for (const apiOrigin of ['not a URL', 'https://user:secret@selfhost.example',
+    'https://selfhost.example/other', 'https://selfhost.example#other']) {
+    assert.equal(PersonalChatgptConnectIntentSchema.safeParse({ ...intent, apiOrigin }).success, false)
+  }
+  const status = { ...intent, profileId: id, phase: 'unavailable', reason: 'runtime_update_required',
+    planEnabled: false, hostExecutionRestricted: false, operationId: null }
+  const { version: _version, kind: _kind, ...publicStatus } = status
+  assert.equal(PersonalChatgptProfileStatusSchema.safeParse(publicStatus).success, true)
+  assert.equal(PersonalChatgptProfileStatusSchema.safeParse({ ...publicStatus, refreshToken: 'secret' }).success, false)
+  assert.equal(PersonalChatgptConsoleOperationSchema.safeParse({ operation: 'start', intent }).success, true)
+  assert.equal(PersonalChatgptConsoleOperationSchema.safeParse({ operation: 'cancel', operationId: id }).success, true)
+  assert.equal(PersonalChatgptConsoleOperationSchema.safeParse({ operation: 'disconnect', intent }).success, false)
+  assert.equal(PersonalChatgptConsoleOperationSchema.safeParse({ operation: 'disconnect',
+    intent: { ...intent, profileId: id } }).success, true)
 })
