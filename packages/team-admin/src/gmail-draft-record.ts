@@ -9,6 +9,8 @@ export type ComposeDraftInput = {
   message: OutboundMessage
   providerThreadId?: string
   idempotencyKey?: string
+  /** Explicit human file selection; omitted by agent edits, which retain existing files. */
+  retainedAttachmentFingerprints?: string[]
 }
 
 export type GmailDraftActionRecord = {

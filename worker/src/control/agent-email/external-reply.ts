@@ -1,3 +1,4 @@
+import { assertFrozenOutboundFiles } from './outbound-attachments.js'
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { agentMailSourceHash, canReadAgentMailbox, prepareUoaEntitlementRead,
   PreparedUoaReadExpired, type PreparedUoaEntitlementRead } from '@nessie/runtime'
@@ -76,7 +77,7 @@ export const lockExternalEmailSources = async (tx: Prisma.TransactionClient, arg
 export const assertExternalReplyDelivery = async (prisma: PrismaClient, message: {
   id: string; mailboxId: string; conversationId: string; approvalId: string | null; sentByRunId: string | null;
   toAddresses: unknown; ccAddresses: unknown; bccAddresses: unknown; subject: string; textBody: string;
-    sendContext?: unknown;
+    sendContext?: unknown; outboundAttachments?: unknown;
 }): Promise<void> => {
   const durable = message.sendContext && typeof message.sendContext === 'object' && !Array.isArray(message.sendContext)
     && 'frozenEmailSend' in message.sendContext ? message.sendContext.frozenEmailSend : undefined
@@ -86,6 +87,7 @@ export const assertExternalReplyDelivery = async (prisma: PrismaClient, message:
     if (binding.scope === 'external_draft') throw new Error('An external email reply requires approval.')
     if (message.mailboxId !== binding.mailboxId
       || (binding.conversationId && message.conversationId !== binding.conversationId)) throw new Error('Wrong email binding.')
+    assertFrozenOutboundFiles(binding.attachments ?? [], message.outboundAttachments ?? [])
     const args = { to: [], cc: [], bcc: [], subject: message.subject, text: message.textBody,
       frozenEmailSend: { ...binding, originalArgs: { text: message.textBody } } }
     const prepared = await prepareFrozenEmailAuthority(prisma, args)
@@ -107,6 +109,7 @@ export const assertExternalReplyDelivery = async (prisma: PrismaClient, message:
   }
   const args = FrozenHostedEmailArgsSchema.parse(rawArgs)
   const binding = args.frozenEmailSend
+  assertFrozenOutboundFiles(binding.attachments ?? [], message.outboundAttachments ?? [])
   const run = message.sentByRunId ? await prisma.run.findUnique({ where: { id: message.sentByRunId },
     select: { continuationOfRunId: true, principalUserId: true } }) : null
   const jsonEqual = (left: unknown, right: unknown) => JSON.stringify(left) === JSON.stringify(right)

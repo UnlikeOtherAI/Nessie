@@ -106,6 +106,7 @@ before changing their data, publishers, actions or layout.
 Hosted agent-mail Spam, chunked embeddings, Jev admission and seven-day retention follow
 [mail processing](docs/standards/agent-email-processing.md); run `test:agent-email-processing` through Turbo
 with an exclusive migrated `DATABASE_URL`.
+Attachment sending across Gmail, SMTP/IMAP and hosted agent mail uses `test:email-attachments` through Turbo with `DATABASE_URL` exported; see [attachment sending](docs/testing/email-attachments.md).
 
 Shared email Clients responder intake, SMTP admission and loop protection use
 `test:clients-email` through Turbo with `DATABASE_URL` exported; see

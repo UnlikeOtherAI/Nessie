@@ -26,6 +26,8 @@ export const EMAIL_SEND_TOOL_DEFINITION: BuiltinToolDefinition = {
   label: 'Send Email',
   parameters: {
     properties: {
+        attachmentIds: { description: 'Stored file IDs to attach (up to 10, 25 MiB total). Existing Gmail draft files are kept.',
+          items: { type: 'string' }, maxItems: 10, type: 'array' },
       bcc: {
         description: 'Blind copy recipients. Never disclosed to other recipients.',
         items: { type: 'string' },

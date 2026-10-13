@@ -20,12 +20,14 @@ const envelope = (data) => ({ data })
 export const createMailFixtures = ({ superAdmin = false } = {}) => {
   const calls = []
   const unhandled = []
+  let uploadSequence = 0
   let doorwayAllowed = true
   let doorwayVisible = false
   let gmailApprovalCardVisible = false
   let clientsApproval = false
   let gmailDraftState = 'draft'
   let gmailSendAfter = null
+  let gmailDraftAttachments = []
   let loseNextGmailSendResponse = false
   let gmailCapabilities = { canCompose: true, canRead: true, canSend: true }
   let gmailApprovalVisible = false
@@ -203,6 +205,13 @@ export const createMailFixtures = ({ superAdmin = false } = {}) => {
     const json = (data, status = 200) => route.fulfill({
       contentType: 'application/json', body: JSON.stringify(envelope(data)), status,
     })
+    if (pathname === '/api/uploads' && method === 'POST') {
+      uploadSequence += 1
+      return json({ id: `aaaaaaaa-aaaa-4aaa-8aaa-${String(uploadSequence).padStart(12, '0')}`,
+        organizationId: ids.organization, uploaderId: ids.user, filename: 'fixture-file', mime: 'application/pdf',
+        sizeBytes: '4', kind: 'file', createdAt: now })
+    }
+    if (pathname.startsWith('/api/attachments/') && method === 'DELETE') return json(null)
 
     if (pathname === '/api/auth/me') return json(me)
     if (pathname === '/api/auth/providers') return json([])
@@ -297,7 +306,7 @@ export const createMailFixtures = ({ superAdmin = false } = {}) => {
       return json({ cardId: mailboxComposeCardId, responseMessageId: 'dddddddd-dddd-4ddd-8ddd-dddddddddddd', status: 'resolved' })
     }
     if (pathname === `/api/gmail/drafts/${gmailDraftId}` && method === 'GET') return json({
-      attachments: [], bcc: [], body: 'Thanks — I will take this from here.', cc: [],
+      attachments: gmailDraftAttachments, bcc: [], body: 'Thanks — I will take this from here.', cc: [],
       connectionId: 'gmail-1', contentFingerprint: 'fingerprint-1', editable: gmailDraftState === 'draft', id: gmailDraftId, revision: 1, state: gmailDraftState,
       sendAfter: gmailSendAfter,
       subject: 'Re: Launch checklist', to: ['casey@acme.example'],
@@ -444,5 +453,6 @@ export const createMailFixtures = ({ superAdmin = false } = {}) => {
     failThreads: (next) => { threadsFail = next },
     failRead: (next) => { readFails = next },
     setGmailCapabilities: (next) => { gmailCapabilities = { ...gmailCapabilities, ...next } },
+    setGmailDraftAttachments: (next) => { gmailDraftAttachments = next },
   }
 }

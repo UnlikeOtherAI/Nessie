@@ -9,9 +9,13 @@ import {
   type AgentMailTransport,
 } from '@nessie/agent-mail'
 import { assertMailboxExecutionAuthority } from './authority.js'
-import { recordConnectorUsage, QueueRetryAfterError } from '@nessie/runtime'
+import { recordConnectorUsage, QueueRetryAfterError, EmailAttachmentError } from '@nessie/runtime'
 import { HostedEmailSourceBindingSchema, type UoaSessionIdentity } from '@nessie/schemas'
 import { resolveMailboxDisplayName } from '@nessie/team-admin'
+import type { EmailAttachment, FileService } from '@nessie/runtime'
+import { outboundFileManifest, readOutboundFiles, resumeOutboundFiles, stageOutboundFiles } from './outbound-attachments.js'
+import { enqueueQueueJob } from '../../queue.js'
+import { AGENT_EMAIL_SEND_TOPIC } from '@nessie/schemas'
 
 /**
  * Outbound send — crash-safe by construction.
@@ -30,6 +34,7 @@ export type OutboundDeps = {
   prisma: PrismaClient
   transport: AgentMailTransport
   config: AgentMailConfig
+  files?: FileService
 }
 
 export type QueueOutboundInput = {
@@ -56,6 +61,7 @@ export type QueueOutboundInput = {
   prepare?: (tx: Prisma.TransactionClient) => Promise<void>
   onQueued?: (tx: Prisma.TransactionClient,
     queued: { id: string; conversationId: string; rfcMessageId: string }) => Promise<void>
+  attachments?: EmailAttachment[]
 }
 
 export class SuppressedRecipientError extends Error {
@@ -121,10 +127,16 @@ export const queueOutboundEmail = async (
   // An already-queued send for this exact tool call is the send, not a second
   // one. Checked before the transaction so a replay costs one indexed read.
   const existing = await deps.prisma.emailMessage.findUnique({
-    select: { conversationId: true, id: true, rfcMessageId: true },
+    select: { conversationId: true, id: true, rfcMessageId: true, outboundAttachments: true },
     where: { sendKey: input.sendKey },
   })
-  if (existing) return existing
+  if (existing) {
+    const hasStoredFiles = Array.isArray(existing.outboundAttachments) && existing.outboundAttachments.length > 0
+    if (input.attachments?.length || hasStoredFiles) {
+      await stageOutboundFiles(deps, existing.id, input.attachments ?? [])
+    }
+    return existing
+  }
 
   const mailbox = await deps.prisma.agentMailbox.findFirst({
     where: { id: input.mailboxId, organizationId: input.organizationId, retiredAt: null,
@@ -137,7 +149,7 @@ export const queueOutboundEmail = async (
 
   const rfcMessageId = `${randomUUID()}@${deps.config.domain}`
 
-  return deps.prisma.$transaction(async (tx) => {
+  const queued = await deps.prisma.$transaction(async (tx) => {
     const current = await tx.$queryRaw<{ id: string }[]>(Prisma.sql`
       SELECT id FROM agent_mailboxes WHERE id = ${mailbox.id}::uuid AND enabled = true AND can_send = true
         AND status = 'active' AND retired_at IS NULL AND deleted_at IS NULL FOR UPDATE
@@ -164,7 +176,8 @@ export const queueOutboundEmail = async (
         bccAddresses: input.bcc ?? [],
         ccAddresses: input.cc ?? [],
         conversationId,
-        deliveryState: 'queued',
+        deliveryState: input.attachments?.length ? null : 'queued',
+        outboundAttachments: outboundFileManifest(input.attachments),
         direction: 'outbound',
         folder: 'sent',
         envelopeRecipients: [...input.to, ...(input.cc ?? []), ...(input.bcc ?? [])],
@@ -190,9 +203,10 @@ export const queueOutboundEmail = async (
       data: { lastMessageAt: new Date(), messageCount: { increment: 1 } },
       where: { id: conversationId },
     })
-
     const queued = { conversationId, id: created.id, rfcMessageId }
-    await input.onQueued?.(tx, queued)
+    if (input.onQueued) await input.onQueued(tx, queued)
+    else await enqueueQueueJob(tx, { idempotencyKey: `agent-email:send:${created.id}`,
+      payload: { emailMessageId: created.id, organizationId: input.organizationId }, topic: AGENT_EMAIL_SEND_TOPIC })
     return queued
   }).catch(async (error) => {
     // Two workers racing the same tool call: the unique index decides, and the
@@ -206,6 +220,8 @@ export const queueOutboundEmail = async (
     }
     throw error
   })
+  if (input.attachments?.length) await stageOutboundFiles(deps, queued.id, input.attachments)
+  return queued
 }
 
 const resolveOutboundThread = async (
@@ -290,6 +306,31 @@ export const dispatchQueuedEmail = async (
   deps: OutboundDeps,
   emailMessageId: string,
 ): Promise<DispatchResult> => {
+  const preparing = await deps.prisma.emailMessage.findFirst({ where: { id: emailMessageId,
+    direction: 'outbound', deliveryState: null }, include: { mailbox: true } })
+  if (preparing) {
+    try {
+      await assertMailboxExecutionAuthority(deps.prisma, preparing.mailbox)
+      await assertQueuedEmailReceiptAdmission(deps.prisma, preparing)
+      await assertExternalReplyDelivery(deps.prisma, preparing)
+    } catch (error) {
+      if (error instanceof FrozenEmailAuthorityUnavailableError || error instanceof QueueRetryAfterError) {
+        throw new QueueRetryAfterError('Email preparation authority is unavailable.', 20_000, { cause: error })
+      }
+      await deps.prisma.emailMessage.updateMany({ where: { id: emailMessageId, deliveryState: null },
+        data: { deliveryState: 'cancelled' } })
+      return { status: 'already_claimed' }
+    }
+    try { await resumeOutboundFiles(deps, preparing) }
+    catch (error) {
+      if (error instanceof EmailAttachmentError) {
+        await deps.prisma.emailMessage.updateMany({ where: { id: emailMessageId, deliveryState: null },
+          data: { deliveryState: 'cancelled' } })
+        return { status: 'already_claimed' }
+      }
+      throw new QueueRetryAfterError('Email attachment preparation will retry.', 20_000, { cause: error })
+    }
+  }
   const claimed = await deps.prisma.emailMessage.updateMany({
     data: { deliveryState: 'sending' },
     where: { deliveryState: 'queued', id: emailMessageId, mailbox: { enabled: true, canSend: true,
@@ -311,6 +352,7 @@ export const dispatchQueuedEmail = async (
       inReplyTo: true,
       mailbox: true,
       organizationId: true,
+      outboundAttachments: true,
       referencesIds: true,
       rfcMessageId: true,
       sentByRunId: true,
@@ -328,19 +370,6 @@ export const dispatchQueuedEmail = async (
   const cc = asList(message.ccAddresses)
   const bcc = asList(message.bccAddresses)
 
-  const raw = buildOutboundMime({
-    bcc,
-    cc,
-    fromAddress: message.fromAddress,
-    fromName: message.fromName,
-    inReplyTo: message.inReplyTo,
-    messageId: message.rfcMessageId,
-    references: asList(message.referencesIds),
-    subject: message.subject,
-    text: message.textBody,
-    to,
-  })
-
   let submitted = false
   try {
     const current = await deps.prisma.agentMailbox.findFirst({ where: {
@@ -356,6 +385,25 @@ export const dispatchQueuedEmail = async (
     await assertQueuedEmailReceiptAdmission(deps.prisma, message)
     await assertRecipientsSendable(deps.prisma, [...to, ...cc, ...bcc])
     await assertExternalReplyDelivery(deps.prisma, message)
+
+    const raw = buildOutboundMime({
+      attachments: await readOutboundFiles(deps, message),
+      bcc,
+      cc,
+      fromAddress: message.fromAddress,
+      fromName: message.fromName,
+      inReplyTo: message.inReplyTo,
+      messageId: message.rfcMessageId,
+      references: asList(message.referencesIds),
+      subject: message.subject,
+      text: message.textBody,
+      to,
+    })
+    await assertExternalReplyDelivery(deps.prisma, message)
+    if (!await deps.prisma.agentMailbox.count({ where: { id: message.mailboxId, enabled: true, canSend: true,
+      status: 'active', retiredAt: null, deletedAt: null, agent: { deletedAt: null } } })) {
+      throw new Error('Mailbox sending disabled.')
+    }
     submitted = true
     const { sesMessageId } = await deps.transport.sendRaw({
       destinations: [...to, ...cc, ...bcc],

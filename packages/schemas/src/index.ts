@@ -244,3 +244,4 @@ export * from './mail-compose-card.js'
 export * from './executor-cancellation.js'
 
 export * from './agent-email-send.js'
+export * from './email-attachments.js'

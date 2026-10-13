@@ -228,7 +228,8 @@ export const updateAgentMailbox = async (
     } })
     if (!changed.count) return null
     if (input.enabled === false || input.canSend === false) await tx.emailMessage.updateMany({
-      where: { mailboxId: input.mailboxId, organizationId: input.organizationId, deliveryState: 'queued' },
+      where: { mailboxId: input.mailboxId, organizationId: input.organizationId, direction: 'outbound',
+        OR: [{ deliveryState: 'queued' }, { deliveryState: null }] },
       data: { deliveryState: 'cancelled' },
     })
     const row = await tx.agentMailbox.findFirst({ where, select: MAILBOX_SELECT })
@@ -249,7 +250,8 @@ export const retireAgentMailbox = async (
         status: 'suspended', statusReason: 'Mailbox retired.' },
     })
     if (changed.count) await tx.emailMessage.updateMany({
-      where: { mailboxId: input.mailboxId, organizationId: input.organizationId, deliveryState: 'queued' },
+      where: { mailboxId: input.mailboxId, organizationId: input.organizationId, direction: 'outbound',
+        OR: [{ deliveryState: 'queued' }, { deliveryState: null }] },
       data: { deliveryState: 'cancelled' },
     })
     return Boolean(changed.count)
