@@ -1,3 +1,4 @@
+import { runEmailSearchTool } from './pa-tools/agent-email-search.js'
 import { runMailboxMarkReadTool } from './pa-tools/mailbox-mark-read.js'
 import type { AgenticToolResult, BuiltinToolRuntimeContext } from './tool-types.js'
 import { runGmailDraftSendTool } from './pa-tools/gmail-send-tool.js'
@@ -52,6 +53,8 @@ export const dispatchMailTool = (
   inputSummary: string,
 ): Promise<AgenticToolResult | null> => {
   switch (toolName) {
+    case 'email_search':
+      return wrapTool(inputSummary, () => runEmailSearchTool(context, args))
     case 'email_list':
       return wrapTool(inputSummary, () => runEmailListTool(context, args))
     case 'email_read':

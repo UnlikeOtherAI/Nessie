@@ -313,6 +313,10 @@
     "stageCount": "{{count}} Kunden in dieser Phase",
     "expand": "{{name}} ausklappen",
     "collapse": "{{name}} einklappen",
+    "reorderMailbox": "{{label}} verschieben",
+    "reorderInstructions": "Drücken Sie die Leertaste, um ein Postfach auszuwählen, verschieben Sie es mit den Pfeiltasten und legen Sie es mit der Leertaste ab. Escape bricht ab.",
+    "reorderPosition": "{{label}}, Position {{position}} von {{total}}.",
+    "reorderCancelled": "Verschieben von {{label}} abgebrochen.",
     "expandRecords": "Datensätze aufklappen",
     "collapseRecords": "Datensätze zuklappen"
   },
@@ -328,7 +332,7 @@
     "search": "Suche: {{query}}",
     "contact": "Kontakt: {{name}}",
     "contactUnknown": "Ein Kontakt",
-    "stage": "Lebenszyklusphase: {{name}}",
+    "stage": "Phase: {{name}}",
     "stageUnknown": "Eine Phase"
   },
   "dashboard": {

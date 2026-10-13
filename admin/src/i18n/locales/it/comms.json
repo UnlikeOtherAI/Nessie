@@ -313,6 +313,10 @@
     "stageCount": "{{count}} clienti in questa fase",
     "expand": "Espandi {{name}}",
     "collapse": "Comprimi {{name}}",
+    "reorderMailbox": "Sposta {{label}}",
+    "reorderInstructions": "Premi Spazio per selezionare una casella, usa le frecce per spostarla e premi Spazio per rilasciarla. Premi Esc per annullare.",
+    "reorderPosition": "{{label}}, posizione {{position}} di {{total}}.",
+    "reorderCancelled": "Spostamento di {{label}} annullato.",
     "expandRecords": "Espandi record",
     "collapseRecords": "Comprimi record"
   },
@@ -328,7 +332,7 @@
     "search": "Ricerca: {{query}}",
     "contact": "Contatto: {{name}}",
     "contactUnknown": "Un contatto",
-    "stage": "Fase del ciclo di vita: {{name}}",
+    "stage": "Fase: {{name}}",
     "stageUnknown": "Una fase"
   },
   "dashboard": {
