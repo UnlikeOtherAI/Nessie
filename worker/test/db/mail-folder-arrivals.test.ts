@@ -35,7 +35,8 @@ databaseTest('folder arrival baselines, ranges and queued work share an ownershi
   const deps = { prisma, authorize: async () => 'allowed' as const,
     onArrival: async (_tx: unknown, arrival: (typeof arrivals)[number]) => { arrivals.push(arrival) },
     realtimeTransport: { publishWs: async () => { notices++ } } }
-  const record = (status = baseline) => recordMailboxFolderStatus(deps, { connection: mailbox, claimId, folder, status })
+  const record = (status = baseline) => recordMailboxFolderStatus(deps,
+    { connection: mailbox, claimId, folder, status })
   await record()
   assert.equal(arrivals.length, 0, 'existing folder history only establishes a baseline')
   const next = { ...baseline, uidNext: 33, messagesVisible: 32 }
