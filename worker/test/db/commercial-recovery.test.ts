@@ -73,6 +73,33 @@ test('concurrent deliveries commit only one own-PA message and alert, never an e
   } finally { await f.cleanup() }
 })
 
+test('all phone warning stages have distinct durable receipts and a delayed final warning grants at least 24 hours', async () => {
+  const f = await fixture()
+  try {
+    f.event.category = 'phone'
+    f.event.resource_id = randomUUID()
+    f.event.grace_ends_at = new Date(Date.now() - 86400_000).toISOString()
+    const before = Date.now()
+    for (const stage of ['initial', 'reminder', 'final_warning'] as const) {
+      f.event.stage = stage
+      await deliverCommercialNotice(f.prisma, f.org.id, f.event, f.user.uoaSub!, f.recipient)
+      await deliverCommercialNotice(f.prisma, f.org.id, f.event, f.user.uoaSub!, f.recipient)
+    }
+    const alerts = await f.prisma.userAlert.findMany({ where: { organizationId: f.org.id } })
+    assert.equal(alerts.length, 3)
+    const messages = await f.prisma.message.findMany({ where: { thread: { channel: { organizationId: f.org.id } } } })
+    assert.equal(messages.length, 3)
+    const final = alerts.map(row => row.metadata as { commercialNotice: { stage: string; graceEndsAt: string } })
+      .find(row => row.commercialNotice.stage === 'final_warning')
+    assert.ok(final)
+    assert.ok(Date.parse(final.commercialNotice.graceEndsAt) >= before + 86400_000)
+    const receipts = await f.prisma.$queryRaw<Array<{ channel: string }>>`SELECT channel
+      FROM commercial_delivery_receipts WHERE organization_id = ${f.org.id}::uuid`
+    assert.equal(receipts.length, 6)
+    assert.ok(receipts.every(row => row.channel !== 'email'))
+  } finally { await f.cleanup() }
+})
+
 const entitlement = (orgId: string, capacity = '100000000'): ProductEntitlementV1 => ({
   schema_version: 1, product: 'nessie', organisation_id: orgId, viewer: 'background', subject: null,
   access: 'limited', full_access: false, history_window_days: 14, trial_ends_at: null,
