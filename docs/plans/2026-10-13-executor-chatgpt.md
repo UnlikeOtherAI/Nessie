@@ -190,12 +190,15 @@ Before token storage, a persistent service-wide custody barrier must prove
 incompatible SYSTEM host command, coding and custom stdio-MCP processes stopped
 across all service pairings. Such processes can read an interactive user's
 files despite user-only file protections. While protected profiles exist,
-arbitrary SYSTEM host execution is refused; eligible owner-private execution
-may run under the proven non-elevated user token and that user's guard.
-Non-host and proven isolated capabilities can remain available. One owner's
+all unisolated arbitrary host execution is refused, including owner-private
+terminal, coding and custom stdio-MCP work under an interactive user. A private
+authority, non-elevated token or Job Object does not prevent same-user credential
+reads. Only narrowly trusted internal control/inference operations and proven
+credential-inaccessible isolated capabilities can remain available. One owner's
 private authority cannot authorize unrestricted SYSTEM access to another
 owner's protected files. The barrier survives service and companion crashes;
-removal requires proof of user credential deletion, not companion disappearance.
+removal requires proof of user credential deletion and clearance of every
+credential-bearing process, not companion disappearance or a local fetch abort.
 This extends the existing product-granted execution boundary, not protection
 against an independently compromised administrator.
 
@@ -203,7 +206,8 @@ The existing Connect ChatGPT action starts the companion under the current
 user. An absent companion directs the person to open Nessie on that computer;
 a signed-out Windows session makes the source unavailable and retains its
 selection. Background use stays explicitly authorized and user-session bounded.
-Before login, explain the concrete effect on privileged shared computer tools.
+Before login, explain the concrete effect on terminal, coding and custom MCP
+tools, including private agents' use of them. Never silently terminate sessions.
 
 Disconnect first fences new requests, withdraws discovery and immediately aborts
 or fences active provider calls. Retain unknown usage unless a trustworthy
@@ -225,19 +229,21 @@ groups or an auth-command denylist as same-user process isolation.
 
 Use one OS-account-wide protection guard and admission lock shared by every
 pairing, daemon, detached coding host and local auth operation. While personal
-credentials are available, full-host terminal, coding-agent and custom stdio-MCP
-execution requires the same quota custodian's private-agent and owner-origin
-authority defined below. Validate that authority on the server and locally; a
-second pairing owned by a different Nessie user is not an exception. Profiles
+credentials are available, refuse every unisolated full-host terminal,
+coding-agent and custom stdio-MCP execution, including correctly authorized
+private-owner work. Authority governs inference spending; it cannot stand in for
+credential confinement. Check cached MCP calls and session resume/steer under the
+same barrier across every pairing. Profiles
 for different quota custodians may not be concurrently active under this same
 OS identity. Separate OS users/computers remain the way to host those concurrently.
 
 Sign-in acquires that admission lock before activating or storing tokens. It
-refuses activation while incompatible host sessions exist, any participating
+refuses activation while any unisolated arbitrary host session exists, any participating
 runtime is too old, or runtime/session ownership cannot be verified. Show the
 actual sessions/computers requiring closure or an update; never silently kill
 them. Track compatible runtime generations and active/detached sessions in the
-shared guard; recheck at daemon startup, dispatch, reconnect and resume. Unknown
+shared guard; recheck at daemon startup, dispatch, reconnect and resume. A trusted
+internal bridge exemption never permits arbitrary child execution. Unknown
 authority fails closed. Local-console actions taken directly by the owner can
 manage their account without being agent execution.
 
@@ -246,7 +252,15 @@ writes, enumeration, exports and guest-copy inputs, using one shared path policy
 that covers aliases/symlinks. Reject overlapping folder grants or exports with
 an actionable explanation; a HOME-sized grant is not permission to copy tokens.
 The isolated guest command runner may remain available when its workspace is
-proven free of protected state and its mounts cannot expose host credentials.
+proven free of protected state and its mounts cannot expose host credentials,
+readable credential-bearing process state or credential-bearing IPC.
+
+Astra identified this correction on 2026-10-13 during implementation review:
+the previous private-owner exception allowed a supported same-user shell or MCP
+program to read local tokens and return them through ordinary server-bound output.
+The initial release uses refusal until actual credential-inaccessible isolation
+is proven. Canary-secret journeys must establish refusal or isolation through
+terminal, coding and custom MCP output paths before token storage is reachable.
 
 This guard controls admissions by cooperating Nessie runtimes; it is not a sandbox
 for previously compromised host processes. Existing unmanaged/unverifiable host
