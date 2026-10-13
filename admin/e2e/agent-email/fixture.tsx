@@ -8,7 +8,8 @@ import { ScreenHeader } from '../../src/components/shared/ScreenHeader'
 import { initializeLocalization } from '../../src/i18n/i18n'
 import { LocalBackProvider } from '../../src/navigation/LocalBackContext'
 import { AgentMailboxPage } from '../../src/pages/AgentMailboxPage'
-import { AuthSessionProvider } from '../../src/providers/AuthSessionProvider'
+import { AuthSessionContext } from '../../src/providers/auth-session-context'
+import { activateTeamContent } from '../../src/lib/team-content-context'
 import '../../src/styles.css'
 
 // Every state is an API response supplied by the headless journey, never a
@@ -19,12 +20,16 @@ const Access = () => <div className="flex h-full flex-col">
   <PageBody><Section title="Email"><AgentEmailSection agentId={agentId} /></Section></PageBody>
 </div>
 await initializeLocalization()
+// Match the existing pagination fixture's admitted presentation namespace.
+activateTeamContent({ apiOrigin: location.origin, userId: 'fixture-reader',
+  organizationId: 'fixture-org', teamId: 'fixture-team' })
+const session = { token: 'agent-email-fixture', me: null } as never
 const client = createApiClient({ baseUrl: '', token: 'agent-email-fixture' })
 const queries = new QueryClient({ defaultOptions: { queries: { retry: false } } })
 const root = document.querySelector('#root')
 if (!(root instanceof HTMLElement)) throw new Error('Agent email fixture root is missing.')
 createRoot(root).render(
-  <QueryClientProvider client={queries}><AuthSessionProvider><ApiClientProvider client={client}>
+  <QueryClientProvider client={queries}><AuthSessionContext.Provider value={session}><ApiClientProvider client={client}>
     <BrowserRouter><LocalBackProvider>
       <main className="h-dvh bg-[color:var(--main)] text-[color:var(--tx)]">
         <Routes>
@@ -33,5 +38,5 @@ createRoot(root).render(
         </Routes>
       </main>
     </LocalBackProvider></BrowserRouter>
-  </ApiClientProvider></AuthSessionProvider></QueryClientProvider>,
+  </ApiClientProvider></AuthSessionContext.Provider></QueryClientProvider>,
 )
