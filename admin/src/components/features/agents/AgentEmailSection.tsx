@@ -17,15 +17,19 @@ export const AgentEmailSection = ({ agentId }: { agentId: string }) => {
   const createMailbox = useCreateMailbox(agentId)
   const updateMailbox = useUpdateMailbox(agentId)
   const [localPart, setLocalPart] = useState('')
+  const [previewLabel, setPreviewLabel] = useState('')
+  const preview = useAgentMailboxOptions(agentId, previewLabel, Boolean(previewLabel))
   const [error, setError] = useState<string | null>(null)
   const mailbox = mailboxQuery.data
   const canManage = mailbox?.canManage ?? options.data?.canManage ?? false
+  const needsLabel = !options.data?.proposedAddress
+  const labelReviewed = previewLabel === localPart.trim() && Boolean(preview.data?.proposedAddress)
   const pending = createMailbox.isPending || updateMailbox.isPending
   const reportError = (failure: unknown) => setError(formErrorMessage(failure, t('email.updateFailed')))
   const changeEnabled = (enabled: boolean) => {
     setError(null)
     if (mailbox) updateMailbox.mutate({ enabled }, { onError: reportError })
-    else createMailbox.mutate(localPart.trim() ? { localPart: localPart.trim() } : {}, { onError: reportError })
+    else createMailbox.mutate(needsLabel ? { localPart: previewLabel } : {}, { onError: reportError })
   }
   return (
     <QueryState errorLabel={t('email.loadFailed')} loadingLabel={t('email.loading')} query={options}>
@@ -40,17 +44,32 @@ export const AgentEmailSection = ({ agentId }: { agentId: string }) => {
                     {t('email.proposedAddress', { address: options.data.proposedAddress })}
                   </p>
                 ) : canManage ? (
-                  <label className="grid gap-1 text-sm text-[color:var(--tx2)]">
+                  <form className="grid gap-2" onSubmit={(event) => {
+                    event.preventDefault()
+                    setPreviewLabel(localPart.trim())
+                  }}>
+                    <label className="grid gap-1 text-sm text-[color:var(--tx2)]">
                     {t('email.chooseLabel')}
-                    <input autoComplete="off" className="admin-input max-w-sm" value={localPart}
+                    <input autoComplete="off" className="admin-input max-w-sm" maxLength={64} value={localPart}
                       onChange={(event) => setLocalPart(event.target.value)} />
                     <span className="text-xs text-[color:var(--tx3)]">{t('email.chooseLabelHelp')}</span>
-                  </label>
+                    </label>
+                    <div><button className="admin-button admin-button-secondary" type="submit"
+                      disabled={!localPart.trim() || preview.isFetching}>{t('email.previewAddress')}</button></div>
+                    {previewLabel && previewLabel === localPart.trim() ? (
+                      <QueryState errorLabel={t('email.previewFailed')} loadingLabel={t('email.loading')} query={preview}>
+                        {() => <p className="break-all text-sm text-[color:var(--tx2)]">
+                          {preview.data?.proposedAddress
+                            ? t('email.proposedAddress', { address: preview.data.proposedAddress }) : t('email.previewFailed')}
+                        </p>}
+                      </QueryState>
+                    ) : null}
+                  </form>
                 ) : null
               ) : null}
               <Checkbox target="touch" checked={mailbox?.enabled ?? false} label={t('email.hasEmail')} onChange={changeEnabled}
                 disabled={!canManage || pending || (!mailbox && (!options.data?.available
-                  || (!options.data.proposedAddress && !localPart.trim())))} />
+                  || (needsLabel && !labelReviewed)))} />
               {mailbox ? (
                 <div className="min-w-0 pl-6">
                   <p className="break-all text-sm text-[color:var(--tx)]">{mailbox.address}</p>

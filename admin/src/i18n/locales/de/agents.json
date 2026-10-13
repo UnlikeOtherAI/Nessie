@@ -474,10 +474,7 @@
   },
   "email": {
     "loading": "E-Mail wird geladen…",
-    "unavailable": "Gehostete E-Mail ist in dieser Bereitstellung nicht verfügbar.",
-    "claimFailed": "Diese Adresse konnte nicht beansprucht werden.",
-    "addressPlaceholder": "support",
-    "availableSuggestions": "Verfügbar: {{suggestions}}",
+    "unavailable": "E-Mail ist hier noch nicht verfügbar.",
     "openMailbox": "Posteingang öffnen",
     "sending": "Senden",
     "hasEmail": "Dieser Agent hat eine E-Mail-Adresse",
@@ -490,7 +487,9 @@
     "chooseLabelHelp": "Für diesen Namen ist ein Adressname nötig. Verwenden Sie Buchstaben, Zahlen, Punkte oder Bindestriche.",
     "loadFailed": "E-Mail-Einstellungen konnten nicht geladen werden.",
     "updateFailed": "E-Mail-Einstellungen konnten nicht geändert werden.",
-    "suspended": "E-Mail ist vorübergehend gesperrt. Wenden Sie sich an Ihre Administration."
+    "suspended": "E-Mail ist vorübergehend gesperrt. Wenden Sie sich an Ihre Administration.",
+    "previewAddress": "Adressvorschau",
+    "previewFailed": "Diese Adresse konnte nicht angezeigt werden. Versuchen Sie einen anderen Namen."
   },
   "settings": {
     "userAgentsTitle": "Agenten"

@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { mkdir } from 'node:fs/promises'
+import { mkdir, readFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { launchBrowser } from '../navigation/lib/browser.mjs'
 import { ADMIN_URL, REPO_ROOT } from '../navigation/lib/config.mjs'
@@ -33,13 +33,17 @@ const output = process.env.AGENT_EMAIL_SCREENSHOT_DIR || resolve(REPO_ROOT, 'e2e
 const errorResponse = (route, status = 500) => route.fulfill({ status,
   json: { error: { code: status === 404 ? 'NOT_FOUND' : 'UNAVAILABLE', message: 'fixture unavailable' } } })
 let active
-const open = async (browser, width, mode = 'new') => {
+const open = async (browser, width, mode = 'new', locale = 'en-GB') => {
   const state = { mailbox: mode === 'new' || mode === 'unusable' ? null : { ...mailbox,
     enabled: mode !== 'disabled', canManage: mode !== 'reader' }, messages: [ { ...normal }, { ...spam }, { ...sent } ],
     requests: [], writes: [], fail: mode === 'failure', loading: mode === 'loading', trusted: [] }
+  if (mode === 'pages') state.messages = Array.from({ length: 26 }, (_, index) => ({ ...normal,
+    id: `99999999-9999-4999-8999-${String(index).padStart(12, '0')}`,
+    conversationId: `11111111-1111-4111-8111-${String(index).padStart(12, '0')}`, subject: `Workshop ${index + 1}`,
+  }))
   if (mode === 'pa') state.mailbox.address = 'jane.smith.2.pa@design.acme.nessie.works'
   const context = await browser.newContext({ viewport: { width, height: 844 }, hasTouch: width === 390 })
-  await context.addInitScript(() => localStorage.setItem('nessie.language', 'en-GB'))
+  await context.addInitScript((language) => localStorage.setItem('nessie.language', language), locale)
   const unexpected = []
   await context.route('**/admin/agents/**', async (route) => {
     if (route.request().isNavigationRequest()) return route.fulfill({
@@ -59,13 +63,19 @@ const open = async (browser, width, mode = 'new') => {
       if (state.loading) return
       if (state.fail) return errorResponse(route)
       return respond({ available: mode !== 'unavailable', canManage: mode !== 'reader',
-        proposedAddress: mode === 'unusable' ? null : address })
+        proposedAddress: mode === 'unusable'
+          ? params.get('localPart') && !params.get('localPart').includes('!') ? `${params.get('localPart')}@design.acme.nessie.works` : null : address })
     }
+    if (path === prefix && method === 'GET' && mode === 'privacy') return errorResponse(route, 403)
     if (path === prefix && method === 'GET') return state.mailbox ? respond(state.mailbox) : errorResponse(route, 404)
+    if (path === prefix && ['POST', 'PATCH'].includes(method) && state.rejectNext) {
+      state.rejectNext = false
+      return errorResponse(route)
+    }
     if (path === prefix && method === 'POST') {
       const body = route.request().postDataJSON()
       state.writes.push({ method, body })
-      state.mailbox = { ...mailbox }
+      state.mailbox = { ...mailbox, address: body.localPart ? `${body.localPart}@design.acme.nessie.works` : address }
       return respond(state.mailbox)
     }
     if (path === prefix && method === 'PATCH') {
@@ -79,16 +89,25 @@ const open = async (browser, width, mode = 'new') => {
       const filter = params.get('filter')
       const messages = mode === 'empty' ? [] : state.messages.filter((message) => filter === 'spam'
         ? message.folder === 'spam' : message.folder !== 'spam' && (filter !== 'sent' || message.direction === 'outbound'))
-      return route.fulfill({ json: { data: messages.map((message) => ({ id: message.conversationId,
+      const offset = Number(params.get('cursor') || '0')
+      const limit = Number(params.get('limit') || '25')
+      const rows = messages.slice(offset, offset + limit)
+      return route.fulfill({ json: { data: rows.map((message) => ({ id: message.conversationId,
         threadId: message.conversationId, subject: message.subject, participants: [message.fromName],
         lastMessageAt: stamp, messageCount: 1, snippet: message.snippet, awaitingApproval: false, hasBounce: false })),
-      meta: { total: messages.length, hasMore: false, nextCursor: null, prevCursor: null } } })
+      meta: { total: messages.length, hasMore: offset + limit < messages.length,
+        nextCursor: offset + limit < messages.length ? String(offset + limit) : null,
+        prevCursor: offset > 0 ? String(Math.max(0, offset - limit)) : null } } })
     }
     const detail = path.match(/\/conversations\/([^/]+)\/messages$/)
     if (detail) return respond(state.messages.filter((message) => message.conversationId === detail[1]
       && (params.get('filter') === 'spam' ? message.folder === 'spam' : message.folder !== 'spam')))
     const action = path.match(/\/messages\/([^/]+)\/(spam|restore)$/)
     if (action) {
+      if (state.rejectAction) {
+        state.rejectAction = false
+        return errorResponse(route)
+      }
       state.writes.push({ method, action: action[2], messageId: action[1] })
       const message = state.messages.find((row) => row.id === action[1])
       message.folder = action[2] === 'restore' ? 'inbox' : 'spam'
@@ -144,6 +163,11 @@ try {
     await page.getByRole('link', { name: 'Open inbox' }).waitFor()
     assert.deepEqual(state.writes, [{ method: 'POST', body: {} }])
     assert.equal(await canSend.isChecked(), false)
+    state.rejectNext = true
+    await canSend.click()
+    await page.getByText('Could not update email settings.').waitFor()
+    assert.equal(await canSend.isChecked(), false)
+    await screenshot(page, `access-save-failure-${width}`)
     await toggle(page, canSend, true)
     await settle(page)
     assert.deepEqual(state.writes[1], { method: 'PATCH', body: { canSend: true } })
@@ -163,8 +187,13 @@ try {
     await page.getByRole('radio', { name: 'Spam', exact: true }).click()
     await page.getByRole('button', { name: 'Restore to inbox', exact: true }).waitFor()
     await page.getByText(/seven days/).waitFor()
+    await page.getByText('offers@example.org', { exact: true }).waitFor()
     await screenshot(page, `spam-${width}`)
     await page.reload()
+    state.rejectAction = true
+    await page.getByRole('button', { name: 'Restore to inbox', exact: true }).click()
+    await page.getByText('Could not change this message.').waitFor()
+    assert.deepEqual(state.trusted, [])
     await page.getByRole('button', { name: 'Restore to inbox', exact: true }).click()
     await page.getByRole('status').filter({ hasText: /no reply was sent/ }).waitFor()
     assert.deepEqual(state.trusted, ['offers@example.org'])
@@ -187,9 +216,9 @@ try {
     assert.deepEqual(owner.errors, [])
     assert.deepEqual(owner.unexpected, [])
     await owner.context.close()
-    for (const mode of ['reader', 'pa', 'disabled', 'unavailable', 'unusable', 'failure', 'loading', 'empty']) {
+    for (const mode of ['reader', 'pa', 'disabled', 'unavailable', 'unusable', 'failure', 'loading', 'empty', 'privacy', 'pages']) {
       const run = await open(browser, width, mode)
-      await run.page.goto(mode === 'empty' ? mailUrl : accessUrl)
+      await run.page.goto(['empty', 'privacy', 'pages'].includes(mode) ? mailUrl : accessUrl)
       if (mode === 'loading') await run.page.getByText('Loading email…').first().waitFor()
       else if (mode === 'failure') {
         await run.page.getByText('Could not load email settings.').waitFor()
@@ -197,6 +226,21 @@ try {
         run.state.fail = false
         await run.page.getByRole('button', { name: 'Retry' }).click()
         await run.page.getByRole('checkbox', { name: 'This agent has an email' }).waitFor()
+      } else if (mode === 'privacy') {
+        await run.page.getByText('Could not load this mailbox.').waitFor()
+        assert.equal(await run.page.getByRole('option').count(), 0)
+        assert.equal(await run.page.getByText(address, { exact: true }).count(), 0)
+      } else if (mode === 'pages') {
+        await run.page.getByRole('button', { name: 'Next page' }).waitFor()
+        assert.equal(await run.page.getByRole('listbox').getByRole('option').count(), 25)
+        assert.ok((await run.page.getByRole('listbox').boundingBox()).height >= 80, 'paging leaves a readable row')
+        await run.page.getByRole('button', { name: 'Next page' }).click()
+        await run.page.getByRole('option', { name: /Workshop 26/ }).waitFor()
+        assert.equal(await run.page.getByRole('listbox').getByRole('option').count(), 1)
+        await run.page.reload()
+        await run.page.getByRole('option', { name: /Workshop 26/ }).waitFor()
+        await run.page.getByRole('button', { name: 'Previous page' }).click()
+        await run.page.getByRole('option', { name: /Workshop 25/ }).waitFor()
       } else if (mode === 'empty') await run.page.getByText('No conversations yet.').waitFor()
       else await run.page.getByRole('checkbox', { name: 'This agent has an email' }).waitFor()
       if (mode === 'reader') {
@@ -205,12 +249,23 @@ try {
         await run.page.getByRole('option', { name: /Workshop dates/ }).waitFor()
         assert.equal(await run.page.getByRole('button', { name: 'Mark as Spam' }).count(), 0)
       }
-      if (mode === 'pa') {
+      if (mode === 'pages') state.messages = Array.from({ length: 26 }, (_, index) => ({ ...normal,
+    id: `99999999-9999-4999-8999-${String(index).padStart(12, '0')}`,
+    conversationId: `11111111-1111-4111-8111-${String(index).padStart(12, '0')}`, subject: `Workshop ${index + 1}`,
+  }))
+  if (mode === 'pa') {
         await run.page.getByText('jane.smith.2.pa@design.acme.nessie.works', { exact: true }).waitFor()
         assert.equal(await run.page.getByRole('checkbox', { name: 'This agent has an email' }).isEnabled(), true)
       }
       if (mode === 'unusable') {
+        await run.page.getByLabel('Choose an address label').fill('bad!')
+        await run.page.getByRole('button', { name: 'Preview address' }).click()
+        await run.page.getByText('Could not preview this address. Try another label.').waitFor()
+        assert.equal(await run.page.getByRole('checkbox', { name: 'This agent has an email' }).isEnabled(), false)
         await run.page.getByLabel('Choose an address label').fill('team-support')
+        assert.equal(await run.page.getByRole('checkbox', { name: 'This agent has an email' }).isEnabled(), false)
+        await run.page.getByRole('button', { name: 'Preview address' }).click()
+        await run.page.getByText('Proposed address: team-support@design.acme.nessie.works').waitFor()
         await toggle(run.page, run.page.getByRole('checkbox', { name: 'This agent has an email' }), true)
         await run.page.getByRole('link', { name: 'Open inbox' }).waitFor()
         assert.deepEqual(run.state.writes[0].body, { localPart: 'team-support' })
@@ -220,6 +275,21 @@ try {
       assert.deepEqual(run.unexpected, [])
       await run.context.close()
     }
+  }
+  for (const locale of ['en-GB', 'en-US', 'cs', 'de', 'es', 'fr', 'it']) {
+    const translations = JSON.parse(await readFile(resolve(REPO_ROOT, `admin/src/i18n/locales/${locale}/agents.json`), 'utf8'))
+    const run = await open(browser, 390, 'pa', locale)
+    await run.page.goto(accessUrl)
+    await run.page.getByRole('checkbox', { name: translations.email.hasEmail, exact: true }).waitFor()
+    await run.page.getByRole('checkbox', { name: translations.email.canSend, exact: true }).waitFor()
+    await screenshot(run.page, `access-pa-${locale}-390`)
+    await run.page.getByRole('link', { name: translations.email.openMailbox }).click()
+    await run.page.getByRole('radio', { name: translations.mailbox.spam, exact: true }).click()
+    await run.page.getByRole('button', { name: translations.mailbox.restore, exact: true }).waitFor()
+    await screenshot(run.page, `spam-${locale}-390`)
+    assert.deepEqual(run.errors, [])
+    assert.deepEqual(run.unexpected, [])
+    await run.context.close()
   }
   console.log(`Agent email journey passed; screenshots: ${output}`)
 } catch (error) {

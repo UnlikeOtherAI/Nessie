@@ -9,7 +9,8 @@ to the mailbox. Turning email off keeps that address and the history doorway.
 `MailConversation`. Inbox/Sent/Spam, pagination, search and the original message
 selection are URL state. Spam shows its rolling seven-day expiry. Managers can
 mark incoming mail as Spam or restore it; readers have the same content without
-those actions. Restoration explains the sender trust change and absence of a reply.
+those actions. The reader shows the exact sender address so that trust is a
+reviewable choice. Restoration explains the sender trust change and absence of a reply.
 Body search excludes Spam and opens the original conversation and message.
 
 ## Local headless verification
@@ -31,7 +32,10 @@ The journey checks generation and enablement with both permissions initially off
 independent sending changes, reload persistence, preserved disabled history,
 Inbox/Sent/Spam, rolling expiry, restoration and sender trust, body search and
 original-message links, read-only inboxes, PA-owner management, unusable address
-labels, unavailable email, loading, failed reads with Retry and empty inboxes.
+labels, unavailable email, loading, failed reads with Retry, failed
+saves/restoration without a lost state, empty and refused inboxes, invalid
+address previews, pagination and reloads.
+It also captures the PA controls and Spam view in all seven locales at phone width.
 It rejects unexpected API requests, browser errors and horizontal page overflow.
 Both 1280 px desktop and 390 px phone screenshots go to
 `e2e/screenshots/agent-email`, or `AGENT_EMAIL_SCREENSHOT_DIR` when set.
