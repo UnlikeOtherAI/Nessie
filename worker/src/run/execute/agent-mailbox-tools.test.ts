@@ -8,7 +8,7 @@ const enabledIds = new Set(EMAIL_TOOL_DEFINITIONS.map((tool) => tool.id))
 const mailbox = { channelId: 'home', enabled: true, canSend: true, personal: false }
 
 test('CanSend grants the ordinary and built-in agent the schema and per-call send capability', () => {
-  for (const savedPolicy of [null, {}, { kb_search: true }]) {
+  for (const savedPolicy of [null, {}, { kb_search: true }] as (Record<string, boolean> | null)[]) {
     const projection = projectMailboxToolPolicy(savedPolicy, mailbox, 'team-room')
     assert.equal(projection.toolPolicy?.email_send, true)
     const tools = resolveAgentTools(enabledIds, EMAIL_TOOL_DEFINITIONS, projection.toolPolicy, null, 'shared',
