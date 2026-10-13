@@ -112,7 +112,7 @@ test('Contacts has a separately actionable plus, including while the section is 
   assert.deepEqual(pressed, ['contact', 'list'])
 })
 
-test('the reader’s lists stand under Records with their counts, each with its own menu', () => {
+test('the team’s lists stand under Records with their counts, each with its own menu', () => {
   const model = build({
     lists: [{ count: 48, id: 'l1', name: 'Spring newsletter' }, { count: 0, id: 'l2', name: 'Trade fair' }],
     onDeleteList: () => undefined,

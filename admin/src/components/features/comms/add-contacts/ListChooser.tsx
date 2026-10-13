@@ -12,7 +12,9 @@ const NEW = '__new__'
  * than sending them off to make the list first and come back. A name they
  * already use points them back at the dropdown instead of making a second.
  */
-export const ListChooser = ({ disabled = false, lists, onChange, value }: {
+export const ListChooser = ({ allowNone = true, disabled = false, lists, onChange, value }: {
+  /** Off where the question is which list, not whether: putting one person in a list. */
+  allowNone?: boolean
   disabled?: boolean
   lists: readonly ContactList[]
   onChange: (choice: ListChoice) => void
@@ -32,7 +34,7 @@ export const ListChooser = ({ disabled = false, lists, onChange, value }: {
           }}
           value={selected}
         >
-          <option value="">{t('add.list.none')}</option>
+          {allowNone ? <option value="">{t('add.list.none')}</option> : null}
           {lists.map((list) => <option key={list.id} value={list.id}>{list.name}</option>)}
           <option value={NEW}>{t('add.list.new')}</option>
         </Select>

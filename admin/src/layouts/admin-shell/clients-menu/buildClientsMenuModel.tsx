@@ -56,7 +56,7 @@ export type ClientsMenuMailbox = Pick<ConnectedMailAccountRecord, 'address' | 'i
   problem?: string
 }
 
-/** One of the reader's own lists: a named set of contacts for one purpose. */
+/** One of the team's lists: a named set of contacts for one purpose. */
 export type ClientsMenuList = { count: number; id: string; name: string }
 
 /** One team's lifecycle stages, in its CRM's order, with the customers in each. */
@@ -94,7 +94,7 @@ export type ClientsMenuInput = {
   inboxStages?: ClientsMenuInboxStages | null
   /** Mailboxes connected as the reader; absent until the read lands. */
   mailboxes?: readonly ClientsMenuMailbox[] | undefined
-  /** The reader's own lists, in the order they keep them; absent until the read lands. */
+  /** The team's lists, oldest first; absent until the read lands. */
   lists?: readonly ClientsMenuList[] | undefined
   mailboxOrder?: readonly string[]
   onReorderMailboxes?: (ids: string[]) => void
@@ -298,7 +298,7 @@ export const buildClientsMenuModel = ({
         leading: stageMark(stage),
       })) },
     },
-    // The reader's lists, each a door onto its members. Renaming and deleting
+    // The team's lists, each a door onto its members. Renaming and deleting
     // are the row's own "⋯", so a list with nothing in it is still one row.
     ...(lists && lists.length > 0
       ? [

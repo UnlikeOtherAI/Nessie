@@ -323,12 +323,12 @@
     "addContacts": "Add contacts",
     "newList": "New list",
     "contactsMenu": "Add to Contacts",
-    "listCount_one": "{{count}} contact in this list",
-    "listCount_other": "{{count}} contacts in this list",
-    "listCount": "{{count}} contacts in this list",
     "renameList": "Rename",
     "deleteList": "Delete list",
-    "listMenu": "More for {{name}}"
+    "listMenu": "More for {{name}}",
+    "listCount_one": "{{count}} contact in this list",
+    "listCount_other": "{{count}} contacts in this list",
+    "listCount": "{{count}} contacts in this list"
   },
   "chips": {
     "label": "Active filters",

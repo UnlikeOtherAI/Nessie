@@ -71,7 +71,6 @@ export default defineConfig(({ command, mode }) => {
   const includeWorkflowDesignerFixture = env.NESSIE_WORKFLOW_DESIGNER_E2E_FIXTURE === '1'
   const includeAgentEmailFixture = env.NESSIE_AGENT_EMAIL_E2E_FIXTURE === '1'
   const includePlatformSkillsFixture = env.NESSIE_PLATFORM_SKILLS_E2E_FIXTURE === '1'
-  const includeAddContactsFixture = env.NESSIE_ADD_CONTACTS_E2E_FIXTURE === '1'
 
   return {
     ...(executorApiPublicUrl ? {
@@ -116,7 +115,6 @@ export default defineConfig(({ command, mode }) => {
     || includeRunStopFixture
     || includeExecutorLeaseFixture
     || includeExecutorCodingSessionsFixture
-    || includeAddContactsFixture
     || includeLocalOllamaAgentsFixture ? {
     build: {
       rollupOptions: {
@@ -208,9 +206,6 @@ export default defineConfig(({ command, mode }) => {
           } : {}),
           ...(includeComputersHomeFixture ? {
             computersHome: resolve(__dirname, 'e2e/computers-home/index.html'),
-          } : {}),
-          ...(includeAddContactsFixture ? {
-            addContacts: resolve(__dirname, 'e2e/add-contacts/index.html'),
           } : {}),
           ...(includeExecutorRunLauncherFixture ? {
             executorRunLauncher: resolve(__dirname, 'e2e/executor-run-launcher/index.html'),
