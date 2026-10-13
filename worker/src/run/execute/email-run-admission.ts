@@ -1,0 +1,33 @@
+import type { PrismaClient } from '@prisma/client'
+import { canReadAgentMailbox } from '@nessie/runtime'
+import type { RunExecuteJobPayload } from '@nessie/schemas'
+import type { RunContext } from './types.js'
+
+/** Spam/revocation can win after Jev and before a queued main agent claims its run. */
+export const revalidateEmailRunAdmission = async (
+  prisma: PrismaClient, context: RunContext,
+  payload: Pick<RunExecuteJobPayload, 'actorContext' | 'messageId'>,
+): Promise<'admitted' | 'cancelled'> => {
+  const trigger = await prisma.message.findUnique({ where: { id: payload.messageId },
+    select: { metadata: true, deletedAt: true } })
+  const metadata = trigger?.metadata
+  if (!metadata || typeof metadata !== 'object' || Array.isArray(metadata) || !('emailInbound' in metadata)) {
+    return 'admitted'
+  }
+  const reference = metadata.emailInbound
+  if (trigger.deletedAt || !reference || typeof reference !== 'object' || Array.isArray(reference)
+    || typeof reference.messageId !== 'string' || typeof reference.mailboxId !== 'string') return 'cancelled'
+  const source = await prisma.emailMessage.findFirst({ where: {
+    id: reference.messageId, mailboxId: reference.mailboxId, folder: 'inbox', deletedAt: null,
+    mailbox: { agentId: context.agent.id, organizationId: context.channel.organizationId,
+      teamId: payload.actorContext.tenant.teamId ?? '', enabled: true, canSend: true,
+      status: 'active', retiredAt: null, deletedAt: null },
+    processing: { admissionState: 'admitted' },
+  }, select: { mailboxId: true } })
+  if (!source) return 'cancelled'
+  const userId = payload.actorContext.actionContext.effectiveUserId
+  if (!userId) return 'cancelled'
+  return await canReadAgentMailbox(prisma, { mailboxId: source.mailboxId,
+    organizationId: context.channel.organizationId, teamId: payload.actorContext.tenant.teamId ?? null,
+    userId, uoaIdentity: payload.actorContext.actionContext.uoaIdentity }) ? 'admitted' : 'cancelled'
+}
