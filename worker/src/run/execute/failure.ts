@@ -130,6 +130,15 @@ export const handleRunExecutionFailure = async (
         ? { agent: context.agent.name, subject: input.error.subject, minutes: input.error.minutes } : {}),
     } }
   }
+  // A repaired service must have a doorway back to the original request.
+  // Reuse the authorized restart path; never change its provider or funding
+  // lane here, and never replay unattended or goal-owned work from a chat card.
+  if (isInteractiveRun(payload) && !context.run.goalOwnerId && (
+    failureReason === 'provider_connection_unavailable' || failureReason === 'billing_configuration'
+  )) {
+    terminalMessageMetadata = { ...terminalMessageMetadata,
+      runRestart: { restartable: true, runId: context.run.id } }
+  }
   let terminalCreatedAt = new Date().toISOString()
   let replyPushMessage: {
     content: string

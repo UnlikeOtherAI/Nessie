@@ -17,6 +17,15 @@ while and did not work: a routine hardware sweep still came back as ~400 words
 with a table. This is prompt guidance and never an output cap — depth has to
 stay one request away.
 
+Not every completed turn needs a written reply. A persistent card (including an
+email or Send card) is itself the reply: its message carries the explanation and
+next action. The shared behavior prompt and card instructions tell the model to
+omit announcements that the card is above, field recaps and separate summaries.
+Extra chat text is justified only by useful missing context or a necessary next
+action the card cannot convey. The model judges that need; no phrase detector or
+automatic suppression interprets authored text. Empty final output after a
+delivered card already completes normally through the existing output path.
+
 All agents refer to resources by name and clickable link, withholding internal
 IDs/GUIDs unless asked. The shared presentation instruction in
 `packages/schemas/src/agent-speech.ts` also names email UIDs, UIDVALIDITY,

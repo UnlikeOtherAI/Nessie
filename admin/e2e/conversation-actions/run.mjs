@@ -28,8 +28,14 @@ try {
         } })
       })
       const errors = []
+      let restartedRun = false
       await context.route('**/api/**', (route) => {
         const path = new URL(route.request().url()).pathname
+        if (path === '/api/runs/service-recovery-run/restart' && route.request().method() === 'POST') {
+          restartedRun = true
+          return route.fulfill({ json: { data: { run: { id: 'recovered-run', taskId: 'recovered-task',
+            restartOfRunId: 'service-recovery-run', status: 'pending' } } } })
+        }
         if (path === '/api/auth/me') return route.fulfill({ json: { data: {
           auth: { autoRedirectToSso: false, providerId: 'local', providerType: 'local' },
           context: { bootstrapMode: false, channelId: null, organizationId: 'org', projectId: null, teamId: null },
@@ -88,6 +94,11 @@ try {
       await page.locator('[data-message-id="provider_details"]')
         .screenshot({ path: resolve(directory, `${locale}-${width}-provider.png`) })
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth))
+      const serviceFailure = page.locator('[data-message-id="provider_connection_unavailable"]')
+      await serviceFailure.screenshot({ path: resolve(directory, `${locale}-${width}-service-recovery.png`) })
+      await serviceFailure.getByTestId('run-restart').click()
+      await page.getByText(catalog.run.restartedTitle, { exact: true }).waitFor()
+      assert.equal(restartedRun, true)
       await page.screenshot({ path: resolve(directory, `${locale}-${width}.png`), fullPage: true })
       assert.deepEqual(errors, [])
       const nextLocale = locale === 'cs' ? 'en-GB' : 'cs'

@@ -16,7 +16,7 @@ export const readRunRestart = (
   return parsed.success ? parsed.data : null
 }
 
-/** The one recovery action for a failed local-device run, in its conversation. */
+/** Restart the original request after repairing its model connection. */
 export const RunRestart = ({
   metadata,
 }: {
