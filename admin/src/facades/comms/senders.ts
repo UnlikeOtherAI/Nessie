@@ -3,6 +3,7 @@ import { CommsSenderDetailSchema, type CommsSenderDetail } from '@nessie/schemas
 import { useMutation } from '../../providers/useContentMutation'
 import { useApiClient } from '../../providers/ApiClientProvider'
 import { useTeamContentContext } from '../../providers/useTeamContentContext'
+import { threadKeys } from '../threads/keys'
 import { customerCommsKeys } from './keys'
 
 export const useCommsSender = (anchorId: string, identityId: string, endpointId?: string) => {
@@ -27,6 +28,11 @@ export const useRequestCommsSender = (anchorId: string, identityId: string) => {
       selection: { kind: 'all' } | { kind: 'selected'; messageIds: string[] } }) => api.post<{ threadId: string; messageId: string }>(
       `/api/comms/conversations/${encodeURIComponent(anchorId)}/sender/request?${new URLSearchParams({ identityId })}`, input,
     ),
-    onSuccess: async () => { await client.invalidateQueries({ queryKey: customerCommsKeys.all }) },
+    onSuccess: async (result) => {
+      await Promise.all([
+        client.invalidateQueries({ queryKey: customerCommsKeys.all }),
+        client.invalidateQueries({ queryKey: threadKeys.messages(result.threadId) }),
+      ])
+    },
   })
 }

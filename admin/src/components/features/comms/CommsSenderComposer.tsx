@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom'
 import { useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { CommsSenderDetail } from '@nessie/schemas'
@@ -6,8 +7,9 @@ import { draftKey, useDraft } from '../../../navigation/useDraft'
 import { useRequestCommsSender } from '../../../facades/comms/senders'
 import { formErrorMessage } from '../../../facades/forms/form-errors'
 
-export const CommsSenderComposer = ({ anchorId, detail, endpointId, selection, onClear }: {
+export const CommsSenderComposer = ({ anchorId, detail, endpointId, selection, onClear, onRemove, selectedMessages }: {
   anchorId: string; detail: CommsSenderDetail; endpointId?: string; selection: string[]; onClear: () => void
+  onRemove: (id: string) => void; selectedMessages: Array<{ id: string; label: string }>
 }) => {
   const { t } = useTranslation('comms')
   const request = useRequestCommsSender(anchorId, detail.identityId)
@@ -40,6 +42,13 @@ export const CommsSenderComposer = ({ anchorId, detail, endpointId, selection, o
           ? t('sender.selected', { count: selection.length }) : t('sender.all', { count: detail.emailCount })}</span>
         {selection.length ? <button className="comms-text-button" onClick={onClear} type="button">{t('sender.clear')}</button> : null}
       </div>
+      {selectedMessages.length ? <div className="flex max-h-28 flex-wrap gap-1 overflow-y-auto px-3 pb-1">
+        {selectedMessages.map((message) => <button className="comms-text-button flex min-h-11 max-w-full items-center gap-1"
+          key={message.id} onClick={() => onRemove(message.id)} type="button">
+          <span className="truncate">{message.label}</span><span aria-hidden="true">×</span>
+          <span className="sr-only">{t('sender.clear')}</span>
+        </button>)}
+      </div> : null}
       <textarea aria-label={t('sender.instructions')} className="comms-compose-editor" disabled={request.isPending}
         onChange={(event) => draft.setDraft({ ...draft.draft, content: event.target.value })}
         onKeyDown={(event) => { if (event.key === 'Enter' && (event.ctrlKey || event.metaKey)) { event.preventDefault(); void submit() } }}
@@ -50,7 +59,7 @@ export const CommsSenderComposer = ({ anchorId, detail, endpointId, selection, o
         </button>
       </div>
     </ComposerShell>
-    {!detail.agent ? <p className="text-xs text-[color:var(--tx3)]">{t('sender.noAgent')}</p> : null}
+    {!detail.agent ? <p className="text-xs text-[color:var(--tx3)]">{t('sender.noAgent')} {' '}<Link className="comms-text-button" to="/comms/settings/routing">{t('navigation.routing')}</Link></p> : null}
     {error ? <p className="text-sm text-[color:var(--danger-text)]" role="alert">{error}</p> : null}
   </div>
 }

@@ -105,6 +105,10 @@ before changing their data, publishers, actions or layout.
 
 Attachment sending across Gmail, SMTP/IMAP and hosted agent mail uses `test:email-attachments` through Turbo with `DATABASE_URL` exported; see [attachment sending](docs/testing/email-attachments.md).
 
+Sender-grouped inbox history, selected-email instructions and reviewed exact replies follow
+[the sender inbox contract](docs/testing/sender-inbox.md); run the focused
+`test:clients-email` Turbo gate and local headless `test:e2e:comms-senders` journey.
+
 Shared email Clients responder intake, SMTP admission and loop protection use
 `test:clients-email` through Turbo with `DATABASE_URL` exported; see
 [connected mailboxes](docs/standards/connected-mailboxes.md#shared-mailbox-enrollment-in-clients).

@@ -13,9 +13,9 @@ databaseTest('sender projection groups before pagination and keeps its chronolog
   await withFixture(async (fixture) => {
     const { prisma, organizationId, teamId, endpointId, conversationId, streamId, memberId } = fixture
     await enableCommsMonitor(fixture)
-    const contact = await prisma.commsContact.create({ data: { organizationId, teamId, displayName: 'Customer' } })
+    const contact = await prisma.commsContact.create({ data: { organizationId, teamId } })
     const identity = await prisma.commsContactIdentity.create({ data: {
-      organizationId, teamId, contactId: contact.id, provider: 'email', providerScope: '', senderKey: 'customer@example.test',
+      organizationId, teamId, contactId: contact.id, provider: 'email', providerScope: '', senderKey: 'customer@example.test', firstSeenAt: new Date(), lastSeenAt: new Date(),
     } })
     await prisma.commsStream.update({ where: { id: streamId }, data: { identityId: identity.id } })
     const earliest = new Date('2026-01-01T00:00:00Z')
