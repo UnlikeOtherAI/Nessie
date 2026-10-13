@@ -1,9 +1,11 @@
 import { Prisma } from '@prisma/client'
 import {
   AgentCardMessageMetadataSchema,
+  MailComposeCardRecordSchema,
   type AgentCardSpec,
   type AgentModelReplacement,
   type BrowserSignInCardRecord,
+  type MailComposeCardRecord,
   type PreparedCardActions,
 } from '@nessie/schemas'
 import { renderAgentCardPlainText } from '@nessie/team-admin'
@@ -77,10 +79,13 @@ export const postAgentCard = async (
     preparedActions?: PreparedCardActions
     /** Only the admission gate may supply this recovery binding. */
     modelReplacement?: AgentModelReplacement
+    /** Canonical mail compose authority; generic card_post never supplies it. */
+    mailCompose?: MailComposeCardRecord
     /** Bind a domain record to the card in the same transaction as its message. */
     afterCardCreated?: (tx: Prisma.TransactionClient, cardId: string) => Promise<void>
   },
 ): Promise<{ cardId: string; messageId: string; restricted: boolean }> => {
+  if (runContext.mailAutomation) runContext.mailAutomationNeedsAttention = true
   // A durable worker asks in the conversation that owns its assignment. The
   // waitRunId/resume state still names this isolated worker run, never its parent.
   if (runContext.run.delegationInvocationId) {
@@ -128,6 +133,7 @@ export const postAgentCard = async (
         respondentUserIds: input.respondentUserIds,
         ...(input.modelReplacement
           ? { modelReplacement: input.modelReplacement } : {}),
+        ...(input.mailCompose ? { mailCompose: MailComposeCardRecordSchema.parse(input.mailCompose) } : {}),
         runId: context.run.id,
         spec: input.card as unknown as Prisma.InputJsonValue,
         threadId: context.run.threadId,

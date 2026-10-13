@@ -1,6 +1,7 @@
 import type { PrismaClient } from '@prisma/client'
 import { buildProductAccess, NESSIE_CONCEPTS } from '@nessie/runtime'
 import {
+  AGENT_IDENTIFIER_PRESENTATION_INSTRUCTION,
   buildSpeakingStyleBlock,
   DEFAULT_VOICE_NAME,
   VoiceNameSchema,
@@ -90,6 +91,7 @@ export const buildVoiceSystemInstruction = (input: {
     : { hasOperation: (name: string) => input.toolNames.includes(name) }
   const lines = [
     SYSTEM_TOOL_FEEDBACK_INSTRUCTION,
+    AGENT_IDENTIFIER_PRESENTATION_INSTRUCTION,
     'Effort guidance is advisory. Continue the authorized conversation and tools until the request is complete; '
       + 'never refuse a tool or end the call because of a duration or tool-count target.',
     `You are ${input.agentName}, speaking with ${input.userDisplayName ?? 'the person you assist'} on a live phone call.`,

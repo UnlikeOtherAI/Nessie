@@ -752,13 +752,13 @@
     "subtitle": "Equipo: {{team}}",
     "add": "Añadir dirección",
     "back": "Volver a direcciones de correo",
-    "empty": "Aún no hay direcciones de correo. Añade una que tu equipo ya use, como support@ o hello@, y elige los agentes que trabajan en ella.",
+    "empty": "Todavía no hay direcciones. Conecta un buzón en tus ajustes o añade una dirección de tu equipo.",
     "adminRequired": "Solo los propietarios y administradores de la organización pueden añadir direcciones de correo. Pide a uno de ellos que lo haga si tu equipo la necesita.",
     "chooseTeam": "Elige primero un equipo: una dirección de correo pertenece al equipo en el que estás trabajando.",
     "loading": "Cargando direcciones de correo…",
     "loadError": "No se pudieron cargar las direcciones de correo.",
     "helpTitle": "Cómo funciona",
-    "help": "Son direcciones que tu equipo ya usa, como support@ o hello@, añadidas con su contraseña. Cada una pertenece al equipo en el que estás trabajando. Los agentes que permitas pueden leerla y preparar respuestas, y cada correo que envíen espera tu aprobación. Añádela a Clientes para responder a los clientes desde una bandeja compartida.",
+    "help": "Tus cuentas de correo conectadas y las direcciones compartidas de este equipo. El correo personal sigue siendo privado. Los agentes necesitan acceso previo y la asignación no cambia los permisos de envío.",
     "wizard": {
       "agentsTitle": "¿Qué agentes pueden usarla?",
       "agentsLead": "Elige quién trabaja en {{address}}. Cada correo que un agente envíe desde ella espera tu aprobación.",
@@ -794,5 +794,13 @@
     "saved": "Guardado.",
     "saveError": "No se pudo guardar. Inténtalo de nuevo.",
     "everyMinutes": "Comprobación cada {{minutes}} minutos."
+  },
+  "mailAutomation": {
+    "title": "Acciones de carpetas",
+    "description": "Elige qué ocurre al recibir correo nuevo. Heredar usa la acción predeterminada del buzón.",
+    "default": "Todo el buzón",
+    "inherit": "Heredar",
+    "none": "Sin acción",
+    "permissionHint": "Solo están disponibles los agentes con acceso existente. Los permisos de envío y aprobación no cambian."
   }
 }

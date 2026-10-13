@@ -41,6 +41,7 @@ export type MailboxSummary = {
 }
 
 export type MailboxMessage = MailboxSummary & {
+  uidValidity: number
   cc: string[]
   text: string
   attachments: { filename: string; contentType: string; bytes: number }[]
@@ -148,6 +149,7 @@ export type MailboxClientOptions = DialOptions & {
 }
 
 export type MailboxSearchResult = {
+  uidValidity: number
   items: MailboxSummary[]
   /** Older mailbox UIDs may contain more matches than this bounded scan found. */
   truncated: boolean
@@ -202,7 +204,7 @@ export const searchMailbox = async (
   options: MailboxClientOptions,
 ): Promise<MailboxSearchResult> => withImap(endpoints, options, async (session) => {
   const selected = await session.selectFolder(query.folder?.trim() || DEFAULT_FOLDER)
-  if (selected.uidNext === null) {
+  if (selected.uidNext === null || selected.uidValidity === null) {
     throw new ImapError('The mail server did not provide a safe mailbox UID window.', 'protocol')
   }
   const { truncated, uids } = await searchMailboxUids(
@@ -213,6 +215,7 @@ export const searchMailbox = async (
     summarize(message.uid, await parseInboundEmail(message.raw))))
   const rank = new Map(uids.map((uid, index) => [uid, index]))
   return {
+    uidValidity: selected.uidValidity,
     items: summaries.sort((left, right) => (rank.get(left.uid) ?? 0) - (rank.get(right.uid) ?? 0)),
     truncated,
   }
@@ -220,10 +223,22 @@ export const searchMailbox = async (
 
 export const readMailboxMessage = async (
   endpoints: MailboxEndpoints,
-  input: { uid: number; folder?: string },
+  input: { uid: number; folder?: string; uidValidity?: number },
   options: MailboxClientOptions,
-): Promise<MailboxMessage | null> => withImap(endpoints, options, async (session) => {
-  await session.selectFolder(input.folder?.trim() || DEFAULT_FOLDER)
+): Promise<MailboxMessage | null> => withImap(endpoints, options, session => readSelectedMailboxMessage(session, input))
+
+/** Protocol half: a reply reference is read from its exact folder and UID epoch. */
+export const readSelectedMailboxMessage = async (
+  session: ImapSession,
+  input: { uid: number; folder?: string; uidValidity?: number },
+): Promise<MailboxMessage | null> => {
+  const selected = await session.selectFolder(input.folder?.trim() || DEFAULT_FOLDER)
+  if (selected.uidValidity === null) throw new ImapError(
+    'The mail server did not provide a safe mailbox UIDVALIDITY.', 'protocol',
+  )
+  if (input.uidValidity !== undefined && selected.uidValidity !== input.uidValidity) throw new ImapError(
+    'The mailbox UIDVALIDITY changed. Read the current message references again.', 'protocol',
+  )
   const [fetched] = await session.fetchMessages([input.uid])
   if (!fetched) return null
   const parsed = await parseInboundEmail(fetched.raw)
@@ -240,6 +255,7 @@ export const readMailboxMessage = async (
     || payload?.byteLength === MAX_IMAP_TEXT_SECTION_BYTES
   return {
     ...summarize(fetched.uid, parsed),
+    uidValidity: selected.uidValidity,
     attachments: imapAttachmentParts(fetched.bodyStructure).map((attachment) => ({
       bytes: attachment.bytes,
       contentType: attachment.contentType,
@@ -249,7 +265,7 @@ export const readMailboxMessage = async (
     text: text.slice(0, MAX_BODY_CHARS),
     truncated,
   }
-})
+}
 
 const decodeImapText = (input: Buffer, charset: string | null): string => {
   try {

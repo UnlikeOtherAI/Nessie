@@ -21,6 +21,8 @@ export const MailSurfaceDoorwayMetadataSchema = z
     source: ConnectedMailSourceSchema,
     accountId: z.string().min(1).max(200),
     mode: MailSurfaceDoorwayModeSchema,
+    /** IMAP UIDs and signed thread references are scoped to this exact folder. */
+    folder: z.string().trim().min(1).max(200).optional(),
     threadId: z.string().min(1).max(500).optional(),
     /** Bounded structural selection for a person to review in Mail. */
     threadIds: z.array(z.string().min(1).max(500)).min(1).max(10).optional(),
@@ -28,6 +30,9 @@ export const MailSurfaceDoorwayMetadataSchema = z
   })
   .strict()
   .superRefine((value, ctx) => {
+    if (value.folder && value.source !== 'mailbox') {
+      ctx.addIssue({ code: z.ZodIssueCode.custom, message: 'Only an IMAP doorway carries a folder.' })
+    }
     if (value.threadIds && new Set(value.threadIds).size !== value.threadIds.length) {
       ctx.addIssue({ code: z.ZodIssueCode.custom, message: 'A review selection cannot repeat a thread.' })
     }
@@ -62,12 +67,23 @@ export type MailSurfaceDoorwayMetadata = z.infer<typeof MailSurfaceDoorwayMetada
 export const MailPresentToolInputSchema = MailSurfaceDoorwayMetadataSchema
 export type MailPresentToolInput = z.infer<typeof MailPresentToolInputSchema>
 
-export const MailPresentToolOutputSchema = z
+const PostedMailPresentationSchema = z
   .object({
     messageId: z.string().uuid(),
     reviewUrl: z.string().min(1).max(2000),
   })
   .strict()
+const DeferredMailPresentationSchema = z
+  .object({
+    delivery: z.literal('deferred'),
+    reviewUrl: z.string().min(1).max(2000),
+  })
+  .strict()
+/** Unattended mail holds the doorway until its structured notification decision. */
+export const MailPresentToolOutputSchema = z.union([
+  PostedMailPresentationSchema,
+  DeferredMailPresentationSchema,
+])
 export type MailPresentToolOutput = z.infer<typeof MailPresentToolOutputSchema>
 
 export const ConnectedMailAccountRecordSchema = z.object({
@@ -146,6 +162,7 @@ export const ConnectedMailAccountsQuerySchema = z.object({}).strict()
 export type ConnectedMailAccountsQuery = z.infer<typeof ConnectedMailAccountsQuerySchema>
 
 export const ConnectedMailThreadsQuerySchema = z.object({
+  folder: z.string().min(1).max(500).optional(),
   cursor: z.string().min(1).max(2000).optional(),
   query: z.string().trim().min(1).max(500).optional(),
   unreadOnly: z.union([
@@ -220,6 +237,7 @@ export type ConnectedMailSendInput = z.infer<typeof ConnectedMailSendInputSchema
 
 /** SMTP sends use this id to replay a known action, never a provider call. */
 export const ConnectedMailboxSendInputSchema = ConnectedMailComposeInputSchema.extend({
+  folder: z.string().min(1).max(500).optional(),
   idempotencyKey: z.string().uuid(),
 }).strict()
 export type ConnectedMailboxSendInput = z.infer<typeof ConnectedMailboxSendInputSchema>
@@ -229,3 +247,10 @@ export const ConnectedMailGmailDraftSendInputSchema = z.object({
   expectedFingerprint: z.string().min(1).max(200),
 }).strict()
 export type ConnectedMailGmailDraftSendInput = z.infer<typeof ConnectedMailGmailDraftSendInputSchema>
+
+/** An explicit human-open write, separate from provider PEEK reads. */
+export const ConnectedMailMarkReadInputSchema = z.object({
+  folder: z.string().min(1).max(500).optional(),
+  messageIds: z.array(z.string().min(1).max(500)).min(1).max(200)
+    .refine((ids) => new Set(ids).size === ids.length, 'Messages must be unique'),
+}).strict()
