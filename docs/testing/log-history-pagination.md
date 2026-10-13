@@ -16,6 +16,9 @@ instead of stopping at fifty entries. The panel pins the shared footer below its
 scrolling history. Dashboard and retained-source access are checked on every read,
 including when a cursor is supplied. The source-history security floor remains
 unchanged: a version page never widens source visibility.
+Versions keep descending logical revision order even when timestamps tie. The
+opaque boundary is resolved by a single-row lookup inside the admitted dashboard;
+a removed or another dashboard's boundary is refused rather than restarting a list.
 
 An agent's Memories doorway owns two independently paged inventories: saved
 preferences and learned memories. They use the shared footer with separate URL
