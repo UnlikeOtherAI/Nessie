@@ -88,6 +88,19 @@ boundary fixtures, not installed runtime activation evidence.
 Acceptance/interruption contention fixtures create a genuine parent Executor,
 independent Ed25519 companion delegation and exact cloud host relation before
 exercising both database lock orders. They preserve the registration constraints.
+Their custodian has a real local fixture organisation membership, as required by
+the host relation. The process concurrency case independently inspects its live
+child generation; a fake that reports other PIDs absent cannot prove that race.
+
+The shared admin picker journey passed headlessly on Minis at 1280 and 390 pixels
+on `47e2ace6c`: exact ChatGPT binding Save, cloud/fee disclosure, source grouping,
+availability labels, keyboard access and settled popover motion. This is mocked
+browser evidence; public API readiness and native authentication still need their
+actual consumer checks. The Maxis checkpoint at `8edc5ee54` applied all 563
+migrations and completed 89/95 tasks; fixture/schema lint, the fake cross-process
+inspector, admin effort typing, deployment-provider typing and missing race
+custodian membership caused its six failed tasks. These causes are repaired in
+source; the updated focused gate must run before delivery.
 
 The API `test:chatgpt-auth` task includes actual migrated database and signed
 daemon claim/accept fixtures for custom private agents and global PA/Designer

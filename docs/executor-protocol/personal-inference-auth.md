@@ -14,6 +14,8 @@ selection and funding separation. The existing headless
 `test:e2e:local-ollama-agents` journey also exercises this picker and disclosure
 at 1280 and 390 pixels. These consumers do not activate authentication or
 advertise an unavailable native connection flow.
+The effort form uses the shared `AgentEffort` contract, including the personal
+source's `max` choice; provider output limits remain a separate capability.
 
 ## Implemented contract checkpoint
 

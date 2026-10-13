@@ -15,6 +15,7 @@ const fixture = async (t: TestContext) => {
   await prisma.run.update({ where: { id: rootRunId }, data: { goalBudgetState: initialGoalBudget() } })
   const user = await prisma.user.create({ data: { email: `${randomUUID()}@personal-race-fixture.test`,
     displayName: 'Local race fixture' } })
+  await prisma.organizationMember.create({ data: { organizationId: seed.organizationId, userId: user.id } })
   const thread = await prisma.thread.findUniqueOrThrow({ where: { id: seed.threadId }, include: { channel: true } })
   const parentKey = generateKeyPairSync('ed25519').publicKey.export({ format: 'der', type: 'spki' })
   const companionKey = generateKeyPairSync('ed25519').publicKey.export({ format: 'der', type: 'spki' })
@@ -54,6 +55,7 @@ const fixture = async (t: TestContext) => {
     await prisma.localInferenceHost.delete({ where: { id: host.id } })
     await prisma.executorPersonalInferenceDelegation.delete({ where: { id: delegation.id } })
     await prisma.executor.delete({ where: { id: executor.id } })
+    await prisma.organizationMember.deleteMany({ where: { organizationId: seed.organizationId, userId: user.id } })
     await prisma.user.delete({ where: { id: user.id } })
     await seed.cleanup(); await prisma.$disconnect()
   })
