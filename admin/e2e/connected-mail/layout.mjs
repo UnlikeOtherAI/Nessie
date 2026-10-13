@@ -17,17 +17,21 @@ const closeTo = (actual, expected) => assert.ok(Math.abs(actual - expected) < 2,
 
 try {
   if (!remoteUrl) await warmAdmin(browser, '/mail')
-  for (const platform of ['desktop', 'android', 'ios']) {
+  const platforms = process.env.NESSIE_MAIL_LAYOUT_PLATFORMS?.split(',') || ['desktop', 'android', 'ios', 'tablet']
+  for (const platform of platforms) {
     const touch = platform !== 'desktop'
+    const tablet = platform === 'tablet'
     const context = await browser.newContext({
-      hasTouch: touch, locale: 'en-GB', viewport: { height: 900, width: touch ? 390 : 1440 },
+      hasTouch: touch, locale: 'en-GB', viewport: { height: 900, width: touch && !tablet ? 390 : 1440 },
     })
     await context.addInitScript((nativePlatform) => {
       localStorage.setItem('nessie.admin.token', 'connected-mail-e2e-token')
       class QuietWebSocket extends EventTarget { static OPEN = 1; readyState = 1; send() {} close() {} }
       window.WebSocket = QuietWebSocket
       if (nativePlatform !== 'desktop') {
-        window.__nessieNativeShell = { formFactor: 'phone', platform: nativePlatform }
+        window.__nessieNativeShell = nativePlatform === 'tablet'
+          ? { formFactor: 'ipad', platform: 'ios' }
+          : { formFactor: 'phone', platform: nativePlatform }
         window.ReactNativeWebView = { postMessage() {} }
       }
     }, platform)
@@ -42,7 +46,7 @@ try {
     const list = page.getByTestId('connected-mail-thread-list')
     await list.getByRole('listbox').waitFor()
     const handle = page.getByRole('separator', { name: 'Resize the email list' })
-    if (!touch) {
+    if (!touch || tablet) {
       await handle.waitFor()
       const original = await widthOf(list)
       const box = await handle.boundingBox()
@@ -50,9 +54,18 @@ try {
       await page.waitForTimeout(250)
       assert.equal(await handle.locator('.column-resize-handle').evaluate((node) => getComputedStyle(node).opacity), '1')
       await page.screenshot({ path: resolve(artifacts, `${platform}-resize-pill.png`) })
-      await page.mouse.down()
-      await page.mouse.move(box.x + box.width / 2 + 90, box.y + box.height / 2, { steps: 8 })
-      await page.mouse.up()
+      if (tablet) {
+        const session = await context.newCDPSession(page)
+        const point = { x: box.x + box.width / 2, y: box.y + box.height / 2 }
+        await session.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [point] })
+        await session.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ ...point, x: point.x + 90 }] })
+        await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+        await session.detach()
+      } else {
+        await page.mouse.down()
+        await page.mouse.move(box.x + box.width / 2 + 90, box.y + box.height / 2, { steps: 8 })
+        await page.mouse.up()
+      }
       await page.waitForTimeout(100)
       const resized = await widthOf(list)
       closeTo(resized, original + 90)
