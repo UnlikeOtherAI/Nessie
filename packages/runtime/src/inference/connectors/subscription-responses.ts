@@ -1,3 +1,4 @@
+import { mapMessagesToResponses, mapToolsToResponses } from '../responses-input.js'
 import { serializeProviderWire } from './provider-wire.js'
 import { rejectServerCodex } from './codex.js'
 import { safeFetch } from '../../url-safety.js'
@@ -25,8 +26,6 @@ import {
 import { createBaseSnapshot } from './model-capabilities.js'
 import {
   collectCodexStream,
-  mapMessagesToCodex,
-  mapToolsToCodex,
   readCodexResponse,
   type CodexRequestBody,
 } from './codex-responses-protocol.js'
@@ -62,10 +61,10 @@ export const createSubscriptionResponsesConnector = (
     model: string,
     stream: boolean,
   ): CodexRequestBody => {
-    const { input, instructions } = mapMessagesToCodex(request.messages, {
+    const { input, instructions } = mapMessagesToResponses(request.messages, {
       vision: true,
     })
-    const tools = mapToolsToCodex(request.tools)
+    const tools = mapToolsToResponses(request.tools)
     return {
       input,
       ...(instructions ? { instructions } : {}),
