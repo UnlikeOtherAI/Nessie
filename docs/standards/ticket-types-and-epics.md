@@ -407,7 +407,8 @@ an epic's tickets. Readability is always the caller's callback — the API's
   write-back retain their rules. Other children keep their stages. The dialog's
   Epic field and Remove action remain available for membership edits.
 - **Grouping.** Card edges show an insertion line. Holding over a standard
-  ticket's center for 550 ms highlights grouping; releasing promotes that target
+  ticket's center for 550 ms highlights grouping without changing the card's
+  collision area; releasing promotes that target
   and attaches the source in one transaction. An existing epic header accepts
   children immediately, opening a collapsed group during the preview without
   moving the epic out of the way. Only the gap above an epic is a root insertion

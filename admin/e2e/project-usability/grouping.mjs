@@ -93,7 +93,13 @@ const main = async () => {
     const url = `${ADMIN_URL}/projects/${project.id}/board?board=${board.id}&view=cards`
     await page.goto(url, { waitUntil: 'domcontentloaded' })
     await page.locator(`[data-kanban-card="${parent.id}"]`).waitFor({ timeout: 60000 })
-    await drag(page, first.id, page.locator(`[data-kanban-card="${parent.id}"]`), { center: true })
+    await drag(page, first.id, page.locator(`[data-kanban-card="${parent.id}"]`), {
+      center: true,
+      preview: async (target) => {
+        assert.ok(Math.abs((await page.locator(`[data-kanban-card="${parent.id}"]`).boundingBox()).height - target.height) < 2,
+          'grouping highlight does not change the ticket collision area')
+      },
+    })
     await eventually(() => read(first.id), (task) => task.parentTaskId === parent.id, 'group persisted')
     assert.equal((await read(parent.id)).type.role, 'epic')
     const group = (columnId) => page.locator(`[data-kanban-column="${columnId}"] [data-kanban-epic="${parent.id}"]`)
