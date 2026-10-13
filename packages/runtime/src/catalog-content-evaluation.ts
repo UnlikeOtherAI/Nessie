@@ -42,7 +42,8 @@ const structuralDetectors: Array<[string, (text: string) => InstructionTextSpan[
 ]
 
 export const catalogStructuralFindings = (snapshot: CatalogContentSnapshot): ContentCheckUnit[] => {
-  const findings: ContentCheckUnit[] = catalogContentStrings(snapshot).flatMap(({ path, text }) => structuralDetectors.flatMap(
+  const findings: ContentCheckUnit[] = catalogContentStrings(snapshot).flatMap(({ path, text }) =>
+    structuralDetectors.flatMap(
     ([criterion, detect]) => detect(text).map((span) => ({ path, state: 'blocked', criterion, ...span })),
   ))
   const paths = new Set<string>()
@@ -109,7 +110,8 @@ export const evaluateCatalogContent = async (
     const prior = options.previous?.find((unit) => unit.path === item.path && unit.state === 'clean')
     if (prior) { units.push(prior); continue }
     // The whole bundle passed the byte check first. No diagnostic fragment can substitute for it.
-    const result = await client.evaluate({ state: item.state, questions, usage, signal: options.signal, timeoutMs: 10_000 })
+    const result = await client.evaluate({ state: item.state, questions, usage,
+      signal: options.signal, timeoutMs: 10_000 })
     const answer = result.admission
     const names = Object.keys(QUESTION.criteria)
     const probabilities = answer?.probabilities ?? {}
