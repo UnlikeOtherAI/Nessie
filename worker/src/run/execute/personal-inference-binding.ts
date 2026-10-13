@@ -1,3 +1,4 @@
+import { localInferenceScopePolicyRefusal } from './local-inference-scope-policy.js'
 import {
   ExecutorInferenceSourceSchema, PersonalInferencePrincipalSchema, PersonalInferenceRunSnapshotSchema,
   isPersonalInferenceBuiltin, ObservedLocalModelSchema, personalInferenceAuthorityDecision,
@@ -48,6 +49,10 @@ export const resolvePersonalInferenceBinding = async (
   if (!context.workerAssignment && context.agent.localInferenceBindingId !== binding.id) {
     return unavailable('The selected ChatGPT connection changed after admission')
   }
+  const policyRefusal = await localInferenceScopePolicyRefusal(deps, context, {
+    ownerUserId, policyVersion: binding.policyVersion,
+  })
+  if (policyRefusal) return policyRefusal
   const source = ExecutorInferenceSourceSchema.safeParse(binding.inferenceSource)
   const prepared = PersonalInferencePrincipalSchema.safeParse(binding.personalPrincipal)
   if (!source.success || source.data.kind !== 'chatgpt' || !prepared.success) {
