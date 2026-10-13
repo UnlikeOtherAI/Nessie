@@ -183,7 +183,7 @@ export const readChannelForViewer = async (
     where: { id: channelId, AND: [channelInTeamWhere(viewer.teamId)] },
     include: { ...channelTeamInclude, members: rosterInclude },
   })
-  if (!channel || !channel.projectId || channel.systemChannelType === 'client_channel'
+  if (!channel || !channel.project || channel.systemChannelType === 'client_channel'
     || channel.deletedAt || channel.organizationId !== viewer.organizationId) {
     return null
   }
