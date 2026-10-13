@@ -5,6 +5,21 @@ import { registerExecutorFence, withRunExecutorFence } from './lifecycle.js'
 import { handleRunLoopOutcome } from './run-outcome.js'
 import type { RunContext } from './types.js'
 import type { RunInference } from './run-inference.js'
+import { createRunLoopLifecycle } from './run-loop-lifecycle.js'
+
+test('unattended mail withholds text deltas while interactive chat keeps its normal stream', async () => {
+  for (const mailAutomation of [true, false]) {
+    const { deps, sse } = makeDeps()
+    const lifecycle = createRunLoopLifecycle(deps, makePayload(), { ...makeContext(), mailAutomation }, {
+      conversation: { reader: {} as never, watermark: null }, crashCheckpoint: {} as never,
+      describeTool: {} as never, invocationSink: [], normalizeToolName: name => name,
+      inference: { consumeStreamedFlag: () => false } as RunInference,
+      steeringRequesterUserId: null, thinkingRecorder: {} as never,
+    })
+    await lifecycle.callbacks?.onTextDelta?.('Rien à signaler, tout est fait.')
+    assert.deepEqual(sse.map(event => event.event), mailAutomation ? [] : ['stream.delta'])
+  }
+})
 
 test('quiet unattended mail preserves completion audit and suppresses text, done reactions and watch rows', async () => {
   const { deps, messageCreates, queuedPayloads, sse, ws } = makeDeps()

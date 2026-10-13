@@ -331,7 +331,7 @@ test('unattended mail_present holds only an authorized pointer until the complet
   assert.equal(events.length, 0)
   assert.equal(result.deliveredToConversation, undefined)
   assert.equal(JSON.parse(result.outputPreview).delivery, 'deferred')
-  assert.equal(JSON.parse(result.outputPreview).mailPresentation.reviewUrl, `/mail/mailbox/${IDS.account}`)
+  assert.equal(JSON.parse(result.outputPreview).reviewUrl, `/mail/mailbox/${IDS.account}`)
 })
 
 
