@@ -4,6 +4,10 @@ This record captures the UnlikeOtherAI team's mail setup and the 13 October
 2026 change to draft suggestions only. Agents must not send mail automatically.
 They judge whether a message warrants attention and propose an unsent draft
 for worthwhile mail; unsolicited promotions and spam do not merit a reply.
+Provider-labelled Spam/Junk is excluded before unattended agent work. Mail
+runs are quiet by default when nothing needs a decision or when they complete
+the user's standing instruction. For Ondrej, job offers are marked read with
+no further action or notification; their meaning is judged by the model.
 Live acceptance is recorded in the delivery evidence outside disposable
 worktrees. Follow
 [connected mailboxes](../connected-mailboxes.md) for the product contract.
@@ -47,7 +51,10 @@ worktrees. Follow
   `ondrej.rafaj@gmail.com` and `ondrej@unlikeotherai.com`. Fresh arrivals on both
   accounts produced private notifications and completed runs. The two active
   triggers now require substantive-mail judgement and draft suggestions only,
-  keeping quiet for promotions. The fifteen shared team mailboxes are excluded.
+  keeping quiet for promotions. During the Spam/silent-outcome repair both
+  triggers are temporarily paused, to prevent unwanted notices. They must be
+  resumed and retested after the verified deployment. The fifteen shared team
+  mailboxes are excluded.
 
 The five support channels are active with complete initial history and healthy
 sync. Controlled fresh arrivals reached all five and queued agent runs.
@@ -101,6 +108,9 @@ Inbox placement. A business IMAP IDLE arrival was recorded in 1.427 seconds.
 4. Send fresh substantive and promotional controlled messages. Verify event
    wakes, successful model runs, substantive unsent drafts, model-decided
    no-reply outcomes for promotions, and zero outgoing SMTP messages.
+   Verify provider Spam/Junk produces no agent run, and a job offer is marked
+   read with no chat message, card, bell, or reaction. Manual mail reads and
+   interactive assistant answers must remain available.
    Existing mailbox history must not start drafts or automatic replies.
 5. Verify IMAP event ownership and the ten-minute reconciliation default;
    change and read back an optional per-account polling interval in the UI.
