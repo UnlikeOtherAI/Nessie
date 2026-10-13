@@ -10,7 +10,8 @@ export const privateMessageEmbeddingSourcePredicate = Prisma.sql`
     WHERE (source_agent.id = t.agent_id OR EXISTS (
       SELECT 1 FROM agent_bindings ab WHERE ab.channel_id = c.id AND ab.agent_id = source_agent.id
     )) AND (
-      (source_agent.system_managed AND c.visibility = 'private'
+      (source_agent.system_managed AND c.type = 'dm' AND c.visibility = 'private'
+        AND (c.dm_key LIKE 'pa:%' OR c.dm_key LIKE 'gagent:agent-designer:%')
         AND (source_agent.agent_kind = 'personal_assistant' OR source_agent.system_slug = 'agent-designer')
         AND (SELECT count(*) FROM channel_members cm WHERE cm.channel_id = c.id) <> 1)
       OR source_agent.provider IN ('executor/chatgpt', 'local/ollama')
@@ -19,8 +20,13 @@ export const privateMessageEmbeddingSourcePredicate = Prisma.sql`
         SELECT 1 FROM model_subscription_agent_grants g
         WHERE g.organization_id = c.organization_id AND g.agent_id = source_agent.id
           AND (g.provider IN ('executor/chatgpt', 'local/ollama') OR g.local_inference_binding_id IS NOT NULL)
-          AND (g.scope_user_id = '' OR g.scope_user_id = (
-            SELECT min(cm.user_id::text) FROM channel_members cm WHERE cm.channel_id = c.id HAVING count(*) = 1
+          AND ((g.scope_user_id = '' AND NOT source_agent.system_managed) OR (
+            source_agent.system_managed AND c.type = 'dm' AND c.visibility = 'private'
+            AND (source_agent.agent_kind = 'personal_assistant'
+              OR (source_agent.agent_kind = 'shared' AND source_agent.system_slug = 'agent-designer'))
+            AND g.scope_user_id = (
+              SELECT min(cm.user_id::text) FROM channel_members cm WHERE cm.channel_id = c.id HAVING count(*) = 1
+            )
           ))
       )
     )

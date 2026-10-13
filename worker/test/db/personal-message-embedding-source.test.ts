@@ -14,7 +14,7 @@ const dbTest = process.env.DATABASE_URL ? test : test.skip
 const model = 'personal-source-embedding-spy'
 
 const spy = (prisma: PrismaClient) => {
-  let contentReads = 0, calls = 0
+  let contentReads = 0, calls = 0, modelAccessAllowed = false
   const client = new Proxy(prisma, { get(target, property) {
     if (property === '$transaction') return (run: (tx: Prisma.TransactionClient) => Promise<unknown>) =>
       target.$transaction(tx => run(new Proxy(tx, { get(transaction, member) {
@@ -29,11 +29,14 @@ const spy = (prisma: PrismaClient) => {
       } })))
     return Reflect.get(target, property)
   } })
-  const modelClient = { embeddingModel: model, embedMany: async (texts: string[]) => {
+  const modelClient = { get embeddingModel() {
+    if (!modelAccessAllowed) throw new Error('Deployment client property reached before private source admission')
+    return model
+  }, embedMany: async (texts: string[]) => {
     calls++
     return texts.map(() => Array<number>(EMBEDDING_DIMENSIONS).fill(0.1))
   } }
-  return { prisma: client, modelClient, counts: () => ({ contentReads, calls }) }
+  return { prisma: client, modelClient, allowModelAccess: () => { modelAccessAllowed = true }, counts: () => ({ contentReads, calls }) }
 }
 
 for (const builtin of [undefined, 'personal_assistant', 'agent-designer'] as const) {
@@ -65,6 +68,7 @@ for (const builtin of [undefined, 'personal_assistant', 'agent-designer'] as con
     // New messages on the same private Chinese/default route keep ordinary embedding behavior.
     const paid = await f.prisma.message.create({ data: { threadId: f.thread.id, role: 'user',
       userId: f.owner.id, content: 'Nová zpráva na původní placené cestě.' } })
+    deps.allowModelAccess()
     await executeMessageEmbedJob(deps, { ...payload, messageId: paid.id,
       contentHash: messageContentHash(paid.content) })
     assert.deepEqual(deps.counts(), { contentReads: 1, calls: 1 })
@@ -130,3 +134,19 @@ for (const first of ['save', 'send'] as const) {
       'omitted_private_source')
   })
 }
+
+
+dbTest('a private builtin grant never changes paid embedding on a shared channel with one human member', async t => {
+  const f = await personalAdmissionFixture(t, 'personal_assistant')
+  await f.prisma.run.update({ where: { id: f.pin.personalAuthority.runId },
+    data: { personalInferenceSnapshot: Prisma.DbNull } })
+  await f.prisma.thread.update({ where: { id: f.thread.id }, data: { agentId: f.seed.agentId } })
+  await f.prisma.channel.update({ where: { id: f.thread.channelId }, data: {
+    type: 'channel', visibility: 'public', dmKey: null } })
+  const deps = spy(f.prisma)
+  deps.allowModelAccess()
+  await executeMessageEmbedJob(deps, { messageId: f.origin.id, organizationId: f.seed.organizationId,
+    embeddingModel: model, contentHash: messageContentHash(f.origin.content) })
+  assert.deepEqual(deps.counts(), { contentReads: 1, calls: 1 })
+  assert.equal((await f.prisma.message.findUniqueOrThrow({ where: { id: f.origin.id } })).embeddingSource, 'deployment')
+})
