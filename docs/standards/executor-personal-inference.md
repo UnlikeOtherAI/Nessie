@@ -244,3 +244,13 @@ Live message/document/skill/Goal references and owner-only private authors are
 rechecked for the actual OpenAI recipient. Receipt-only authentication never
 admits these source reads or new work. Accepted revocation retains unknown
 original liability; never-accepted interruption closes dispatch before unused.
+
+Public host reads expose the closed role (`local_weights` or `chatgpt`), product
+computer label, and nullable stable profile/team references. ChatGPT rows are
+scoped to the authenticated caller's selected team; local weights retain their
+existing own-host list. Global PA/Designer availability resolves only that
+caller's exact private grant in the selected team, then checks current source,
+resource, model, principal and cloud policy. Optional `inference` detail exposes
+source/provider/model and the owned executor computer doorway only to its exact
+custodian. Availability is an eligibility projection, never a substitute for the
+queued admission or independent native runtime activation proof.

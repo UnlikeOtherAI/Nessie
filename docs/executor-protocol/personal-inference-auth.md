@@ -463,3 +463,13 @@ Control renewal has its own live admission purpose: an already accepted row may
 remain active while its exact source is still authorized, and becomes fenced on
 withdrawal. This does not relax claim/poll replay refusal. The source admission
 fixtures enter through signature, purpose and durable sequence verification.
+
+The public host projection requires `role`, `displayLabel`, nullable
+`personalProfileId` and nullable `personalTeamId`. A ChatGPT role has executor
+transport and both scoped references; a weights role has neither. The authenticated
+selected-team query excludes cloud hosts from every other team, even for the same
+custodian. Cloud inventory is projected only for the exact attached resource
+source and host profile; a mixed inventory cannot expose another team's profile.
+Owned agent availability may add `inference` with source/provider/model and
+`hostId`, `executorId`, `computerLabel`. It is caller/team scoped and contains no
+credential, email, account display name or provider account identifier.

@@ -152,7 +152,12 @@ export const ObservedLocalModelSchema = z.object({
 })
 export type ObservedLocalModel = z.infer<typeof ObservedLocalModelSchema>
 
+export const LocalInferenceHostRoleSchema = z.enum(['local_weights', 'chatgpt'])
 export const LocalInferenceHostSchema = z.object({
+  role: LocalInferenceHostRoleSchema,
+  displayLabel: NonEmptyStringSchema,
+  personalProfileId: z.string().uuid().nullable(),
+  personalTeamId: NonEmptyStringSchema.nullable(),
   availability: AgentAvailabilitySchema,
   canonicalSocket: LocalSocketSchema.nullable(),
   /** The owned executor detail doorway, present only for executor transport. */
@@ -164,6 +169,11 @@ export const LocalInferenceHostSchema = z.object({
   resource: LocalInferenceResourceControlSchema.optional(),
   status: LocalInferenceBindingStatusSchema.or(z.literal('unconfigured')),
   transport: LocalInferenceTransportSchema,
+}).superRefine((host, context) => {
+  if (host.role === 'chatgpt' ? host.transport !== 'executor' || !host.personalProfileId || !host.personalTeamId
+    : host.personalProfileId !== null || host.personalTeamId !== null) {
+    context.addIssue({ code: z.ZodIssueCode.custom, message: 'Host source role and scoped profile must agree' })
+  }
 })
 export type LocalInferenceHost = z.infer<typeof LocalInferenceHostSchema>
 
@@ -368,6 +378,11 @@ export const assertLocalInferenceSerializedSize = (
 }
 
 export const AgentAvailabilityProjectionSchema = z.object({
+  /** Source/computer detail is returned only to its exact custodian in the selected team. */
+  inference: z.object({ provider: z.enum(['local/ollama', 'executor/chatgpt']), source: ExecutorInferenceSourceSchema,
+    hostId: z.string().uuid(), executorId: z.string().uuid().nullable(), computerLabel: NonEmptyStringSchema,
+    modelName: NonEmptyStringSchema,
+  }).strict().optional(),
   availability: AgentAvailabilitySchema,
   reason: LocalInferenceAvailabilityReasonSchema,
   revision: z.number().int().nonnegative(),

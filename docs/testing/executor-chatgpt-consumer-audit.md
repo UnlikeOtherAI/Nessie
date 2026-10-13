@@ -18,4 +18,5 @@ compatibility remain required.
 | Context/Goal/compaction | Capture all controller/inherited/Goal receipts; preserve compaction lineage; exact source revalidation | Sealed input lineage and admission fixtures; broader Goal flows remain central checks |
 | Message embedding sweep/backfill | Remaining work: isolate private source before content read/transmission | Not complete |
 | Background automation | Remaining work: explicit durable owner authorization and local consent revocation | Currently refused without an authorized producer |
+| Host/availability public reads | Exact role and selected-team cloud hosts; own private builtin source and computer doorway | Actual DB/public route read fixtures |
 | Atomic new private custom agent | Remaining work: personal selection in create transaction | No Ledger-first creation allowed |
