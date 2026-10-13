@@ -67,7 +67,8 @@ Scripted model fixtures include Czech, French, slang and misspelled standing ins
 they prove that only the structured model outcome controls delivery, with malformed judgement
 preserving notification. Completion tests prove non-empty quiet status text writes no bubble,
 reaction or rolling row while retaining the durable completion and outcome audit. Presentation
-fixtures prove no early Mail doorway is published. Exact-UID IMAP socket tests prove additive
+fixtures prove no early Mail doorway is published, compose posts one actual canonical card
+and a delivered compose decision adds no duplicate completion text. Exact-UID IMAP socket tests prove additive
 Seen, UIDVALIDITY and existence checks, and no STORE after a denied admission. Worker admission
 fixtures enforce owner/grant/issuer/revision and selected-team predicates at the held row lock.
 These deterministic fixtures verify orchestration and protocol; live provider/model acceptance
