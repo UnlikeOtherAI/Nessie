@@ -304,3 +304,14 @@ candidate installation, the private-answer/restart/disconnect journey and proces
 clearance must be executed separately; this entry file is not evidence of a pass.
 
 Personal receipt recovery enumerates typed durable `pendingReservations()` without expiry/deletion. The host awaits required origin `prepareInvocation` after durable acceptance and before backend entry. The all-namespace `hasPendingCloudWork()` uses cloud mutation/barrier and considers every occupied/unbound slot or termination; malformed receipt names refuse absence. Runtime owns native stage-CAS recovery and original signed result reconstruction.
+
+The operational actor's initial Linux authentication gate at `fd8717533` passed
+all five Turbo tasks against the exclusive database migrated through187000. The
+central batch at `f08e5cb63` passed134/137 tasks and the knowledge gate7/7; the three
+failures were executor constructor definite assignment, its production build and
+one line-length lint. The integrated correction at `8f8b111fc` passed Linux
+lint/typecheck/build and dependencies (15/15), and the separate unsigned installed
+fixture RPM was built with the real native helper and immutable payload producer.
+It is not yet installed evidence. Reserved-only crash recovery and the actual
+API/worker conversation remain the next acceptance checks; live OpenAI login,
+Windows/macOS activation and background authorization are still unverified.

@@ -82,8 +82,6 @@ key, signs APT and RPM metadata, exports only the public key, then signs
 `SHA256SUMS`. Each build replaces its staging snapshot; do not append stale
 packages or metadata from another version.
 
-## One-time release configuration
-
 The local SIWC installed journey builds a separate, unsigned mock-provider RPM
 with `node executor/test/fixtures/build-installed-personal-chatgpt.mjs`. It uses
 the same immutable Linux payload producer, with the fixture entry selected only
@@ -92,6 +90,8 @@ never publish it, sign it with production keys, or install it over another
 person's executor. A native GNU helper is acceptable for this Fedora verification
 candidate only and does not establish portable Linux release coverage. See
 [personal inference verification](testing/executor-personal-inference.md).
+
+## One-time release configuration
 
 Create the public `UnlikeOtherAI/homebrew-tap` repository and its `Formula/`
 and `Casks/` directories. Homebrew resolves the public tap directly.
