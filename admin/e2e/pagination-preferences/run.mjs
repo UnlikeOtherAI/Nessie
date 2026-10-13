@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { mkdir } from 'node:fs/promises'
 import { resolve } from 'node:path'
+import { homedir } from 'node:os'
 import { mailboxPagination } from './mailbox.mjs'
 import { launchBrowser } from '../navigation/lib/browser.mjs'
 import { ADMIN_URL } from '../navigation/lib/config.mjs'
@@ -9,7 +10,7 @@ import { assertFreshServersAvailable, startAdmin, stopProcess } from '../navigat
 await assertFreshServersAvailable()
 const admin = await startAdmin()
 const browser = await launchBrowser()
-const artifacts = process.env.NESSIE_PAGINATION_ARTIFACTS_DIR ?? resolve('e2e/screenshots/pagination-preferences')
+const artifacts = process.env.NESSIE_PAGINATION_ARTIFACTS_DIR ?? resolve(homedir(), '.nessie', 'testing', 'pagination-preferences')
 await mkdir(artifacts, { recursive: true })
 const errors = []
 try {
