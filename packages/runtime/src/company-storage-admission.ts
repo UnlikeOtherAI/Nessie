@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto'
 import type { PrismaClient } from '@prisma/client'
 import type { AdmissionPrismaClient } from './admission-lock.js'
-import { companyStorageMeasured, readCompanyStorageUsage } from './company-storage.js'
+import { companyStorageMeasured, companyStorageExpansionMeasured, readCompanyStorageUsage } from './company-storage.js'
 import { commercialClientFor } from './uoa-commercial-client.js'
 import { isUoaDeploymentConfigured } from './uoa-live-entitlements.js'
 import type { StorageQuotaDenial } from './storage-quota.js'
@@ -44,6 +44,8 @@ export const prepareCompanyStorageAdmission = async (
     let capacityBytes = capacity
     let validUntil = Date.parse(entitlement.valid_until)
     if (minimum > capacity) {
+      if (!companyStorageExpansionMeasured(usage)) return { denied: denial('STORAGE_MEASUREMENT_PENDING',
+        'Storage usage needs its daily check before more storage can be purchased. Please try again shortly.', used, capacity) }
       const expansion = await client.ensureStorage(organization.externalOrgId,
         `${operationId}:${usage.revision.toString()}`, minimum)
       if (expansion.state !== 'admitted') return { denied: denial(

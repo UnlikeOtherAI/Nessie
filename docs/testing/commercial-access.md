@@ -124,3 +124,12 @@ The storage migration must be applied first. Use a dedicated migrated database
 for recovery and concurrent admission evaluations. UI journeys run headless
 locally and never enter CI. Record actual results and remaining coverage with
 the final implementation; this guide alone is not evidence of passing checks.
+
+A last complete database measurement remains counted after a failed scan, with
+its original timestamp. New paid expansion waits once that measurement is due
+under the existing daily cadence; it returns temporary measurement pending,
+never a payment failure or company downgrade. Admission within the existing
+authoritative purchased headroom retains the locked byte-counter recheck.
+The runtime exports the same freshness guard for the background storage owner
+to apply before automatic expansion. Its focused boundary test preserves the
+previous complete reading and covers due/missing/future/version-invalid scans.
