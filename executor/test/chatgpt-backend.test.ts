@@ -273,6 +273,8 @@ test('two serialized tool turns preserve exact encrypted reasoning and ordered p
   const input = await f.input()
   input.attempt.tools = [{ toolName: 'read', description: 'Read', inputSchema: { type: 'object' } }]
   const items = [{ id: 'reasoning-1', type: 'reasoning', encrypted_content: 'opaque-test-ciphertext', summary: [] },
+    { id: 'commentary-1', type: 'message', role: 'assistant', phase: 'commentary',
+      content: [{ type: 'output_text', text: 'Working.' }] },
     { id: 'function-1', type: 'function_call', call_id: 'call-1', namespace: 'nessie',
       name: chatgptFunctionName('read'), arguments: '{"id":42}' }]
   f.setEvents([terminal(items)])
@@ -280,16 +282,19 @@ test('two serialized tool turns preserve exact encrypted reasoning and ordered p
     capability: () => localResult().capability, publish: () => undefined, terminal: async () => undefined })
   const serialized = LocalInferenceResultSchema.parse(JSON.parse(JSON.stringify(generated)))
   assert.equal(serialized.reasoning, null)
-  assert.equal(serialized.content, null)
+  assert.equal(serialized.content, 'Working.')
   assert.deepEqual(JSON.parse(serialized.responsesContinuation!.outputItemsJson), items)
   const message = ProviderMessageSchema.parse(JSON.parse(JSON.stringify({ role: 'assistant', content: serialized.content,
     toolCalls: serialized.toolCalls, responsesContinuation: serialized.responsesContinuation })))
   input.attempt.messages.push(message, { role: 'tool', toolCallId: 'call-1', content: 'Tool returned 42' })
-  f.setEvents([terminal()])
+  f.setEvents([terminal([{ id: 'final-1', type: 'message', role: 'assistant', phase: 'final_answer',
+    content: [{ type: 'output_text', text: 'Hello 👋' }] }])])
   for await (const event of f.backend.stream(input)) void event
   assert.equal(f.posts, 2)
-  assert.deepEqual((f.posted?.input as unknown[]).slice(1, 3), items)
-  assert.deepEqual((f.posted?.input as unknown[])[3], { type: 'function_call_output', call_id: 'call-1', output: 'Tool returned 42' })
+  assert.deepEqual((f.posted?.input as unknown[]).slice(1, 4), items)
+  assert.deepEqual((f.posted?.input as unknown[])[4], {
+    type: 'function_call_output', call_id: 'call-1', output: 'Tool returned 42',
+  })
   assert.deepEqual(f.posted?.include, ['reasoning.encrypted_content'])
   assert.equal(Object.hasOwn(f.posted!, 'previous_response_id'), false)
   for (const override of [
@@ -305,3 +310,26 @@ test('two serialized tool turns preserve exact encrypted reasoning and ordered p
   }
   assert.equal(f.posts, 2)
 })
+
+for (const raw of ['[1]', 'null', '1', '"string"', '{bad-json']) {
+  test(`a correctable non-object tool call ${raw} replays its exact provider arguments`, async () => {
+    const f = fixture()
+    const input = await f.input()
+    input.attempt.tools = [{ toolName: 'read', description: 'Read', inputSchema: { type: 'object' } }]
+    const item = { id: 'function-1', type: 'function_call', call_id: 'call-1', namespace: 'nessie',
+      name: chatgptFunctionName('read'), arguments: raw }
+    f.setEvents([terminal([{ id: 'reasoning-1', type: 'reasoning', encrypted_content: 'opaque-ciphertext', summary: [] }, item])])
+    let result
+    for await (const event of f.backend.stream(input)) result = event
+    assert.deepEqual(result?.toolCalls?.[0]?.arguments, { _malformedArguments: raw })
+    input.attempt.messages.push(ProviderMessageSchema.parse(JSON.parse(JSON.stringify({ role: 'assistant', content: null,
+      toolCalls: result!.toolCalls, responsesContinuation: result!.responsesContinuation }))),
+    { role: 'tool', toolCallId: 'call-1', content: 'Tool arguments must be a JSON object. Please correct the arguments.' })
+    f.setEvents([terminal()])
+    for await (const event of f.backend.stream(input)) void event
+    assert.equal(f.posts, 2)
+    const replay = (f.posted?.input as Array<Record<string, unknown>>).find((entry) => entry.type === 'function_call')
+    assert.equal(replay?.arguments, raw)
+    assert.equal(String(replay?.arguments).includes('_malformedArguments'), false)
+  })
+}

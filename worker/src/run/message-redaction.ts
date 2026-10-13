@@ -1,6 +1,6 @@
 import type { ProviderMessage } from '@nessie/runtime'
 import { isDeepStrictEqual } from 'node:util'
-import { redactDetectedSecrets, ResponsesReplayItemsSchema } from '@nessie/schemas'
+import { decodeProviderToolArguments, redactDetectedSecrets, ResponsesReplayItemsSchema } from '@nessie/schemas'
 import { retainProviderInputComponent } from './execute/provenanced-provider-input.js'
 
 /**
@@ -50,8 +50,16 @@ export const redactMessageContent = (message: ProviderMessage): ProviderMessage 
   if (message.role === 'assistant' && message.responsesContinuation) {
     const items = ResponsesReplayItemsSchema.parse(JSON.parse(message.responsesContinuation.outputItemsJson))
     const summaries = items.flatMap((item) => item.type === 'reasoning' ? item.summary ?? [] : [])
+    const rawContent = items.flatMap((item) => item.type === 'message' ? item.content : [])
+      .map((part) => part.type === 'output_text' ? part.text : part.refusal).join('')
+    const rawCalls = items.filter((item) => item.type === 'function_call')
+    const calls = message.toolCalls ?? []
     if (!isDeepStrictEqual(message.toolCalls, 'toolCalls' in withSafeCalls ? withSafeCalls.toolCalls : undefined)
       || typeof message.content === 'string' && redactDetectedSecrets(message.content) !== message.content
+      || rawContent !== (message.content ?? '') || redactDetectedSecrets(rawContent) !== rawContent
+      || rawCalls.length !== calls.length || rawCalls.some((item, index) =>
+        item.call_id !== calls[index]!.toolCallId || !isDeepStrictEqual(decodeProviderToolArguments(item.arguments),
+          calls[index]!.arguments))
       || summaries.some((part) => redactDetectedSecrets(part.text) !== part.text)) {
       // Immutable provider state cannot bypass redaction or be rewritten into a
       // different reasoning/tool turn. Refuse before persisting that transcript.

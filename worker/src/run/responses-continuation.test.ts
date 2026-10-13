@@ -38,3 +38,14 @@ test('redaction conflict blocks persistence of immutable raw provider state', ()
   ])
   assert.throws(() => redactMessageContent(original), /RESPONSES_CONTINUATION_REDACTION_REQUIRED/)
 })
+
+test('already-redacted visible text cannot persist raw plaintext inside opaque assistant items', () => {
+  const original = message()
+  if (original.role !== 'assistant') return assert.fail('assistant fixture required')
+  original.content = 'api_key=[REDACTED]'
+  original.responsesContinuation!.outputItemsJson = JSON.stringify([
+    { id: 'answer', type: 'message', role: 'assistant',
+      content: [{ type: 'output_text', text: 'api_key=abcdefghijklmnopqrstuv' }] },
+  ])
+  assert.throws(() => redactMessageContent(original), /RESPONSES_CONTINUATION_REDACTION_REQUIRED/)
+})
