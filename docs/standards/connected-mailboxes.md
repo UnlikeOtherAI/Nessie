@@ -730,6 +730,17 @@ See [attachment sending verification](../testing/email-attachments.md).
 
 ## Reading formatting and received files
 
+Connected and hosted mail share `MailboxWorkspace`. In a split layout its
+email list has the shared `ColumnEdgeResizer` pill, supports pointer/touch drag
+and keyboard resizing, and remembers the committed width in device-local
+`localStorage` (`nessie.mail.listWidth`). No server preference or device sync
+is involved. A narrow allocation clamps the displayed width to preserve the
+reader without replacing the saved preference; phones retain their full-width
+list and route-based reader. The local headless
+`pnpm --filter @nessie/admin exec node e2e/connected-mail/layout.mjs` journey
+checks drag, keyboard, reload, mailbox changes, narrow allocation recovery and
+idle scrollbar hiding for every shared menu in desktop and mobile shell modes.
+
 The shared `EmailMessageBody` renders sanitized HTML in `EmailHtmlFrame`, a
 borderless, script-disabled iframe. Sender table layouts, presentation attributes,
 inline styles and filtered embedded stylesheets are isolated from the app CSS.

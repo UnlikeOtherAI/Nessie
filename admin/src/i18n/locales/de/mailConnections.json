@@ -134,6 +134,7 @@
     }
   },
   "mail": {
+    "resizeList": "Breite der E-Mail-Liste ändern",
     "back": "Zurück zu Postfächer",
     "compose": "E-Mail verfassen",
     "draftUnavailable": "Mit diesem Konto können keine E-Mails verfasst werden.",
