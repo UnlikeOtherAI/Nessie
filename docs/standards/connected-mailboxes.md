@@ -682,13 +682,16 @@ its separate selected-team/person predicate and captured ownership revision.
 ## Reading formatting and received files
 
 The shared `EmailMessageBody` preserves sanitized HTML structure with readable
-headings, paragraphs, lists, quotes and tables. Links are colored and underlined;
+headings, paragraphs, lists, quotes and tables. A bounded inline-style allowlist
+retains safe typography, colors, alignment and cell spacing; CSS URLs and
+positioning are stripped. Links are colored and underlined;
 plain-text mail retains its whitespace and exposes explicit web and email
 addresses as safe anchors. Remote images require a per-message choice, including
 when the reader switches messages without unmounting.
 
 Received attachments have their names, sizes, preview and Download controls in
-both connected and hosted mailbox readers. Images, PDFs and text open the shared
+both connected and hosted mailbox readers, including messages with no text body.
+Images, PDFs and text open the shared
 attachment viewer; other formats download. Connected files are read live through
 `/api/mail/accounts/:source/:accountId/threads/:threadId/messages/:messageId/attachments/:attachmentIndex`.
 The route rechecks the account entitlement, provider thread/message membership

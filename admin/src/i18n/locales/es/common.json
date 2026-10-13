@@ -251,7 +251,8 @@
   "required": "Obligatorio",
   "textPreview": {
     "unavailable": "Vista previa no disponible.",
-    "loading": "Cargando vista previa…"
+    "loading": "Cargando vista previa…",
+    "truncated": "Vista previa abreviada. Descarga el archivo para leerlo completo."
   },
   "removeNamed": "Quitar {{name}}",
   "agentAvatarNamed": "Avatar de {{name}}",

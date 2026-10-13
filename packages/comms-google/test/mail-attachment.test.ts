@@ -2,7 +2,9 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { readGmailMailAttachment } from '../src/gmail/mail-attachment.js'
 
-const response = (body: unknown) => ({ ok: true, status: 200, json: async () => body, text: async () => JSON.stringify(body) })
+const response = (body: unknown) => ({
+  ok: true, status: 200, json: async () => body, text: async () => JSON.stringify(body),
+})
 const raw = { id: 'message-1', threadId: 'thread-1', payload: { parts: [
   { filename: 'inline.png', mimeType: 'image/png', body: { data: Buffer.from('inline').toString('base64url'), size: 6 } },
   { filename: 'report.pdf', mimeType: 'application/pdf', body: { attachmentId: 'file-1', size: 4 } },

@@ -2,7 +2,10 @@ export type EmailTextPart = { text: string; href?: string }
 
 // Recognize explicit addresses, not prose or intent. Text stays text; React
 // escapes every segment, and only these protocols can become an anchor.
-const ADDRESS = /\b(?:https?:\/\/[^\s<>"']+|www\.[^\s<>"']+|(?:mailto:)?[\w.!#$%&'*+/=?^`{|}~-]+@[\w-]+(?:\.[\w-]+)+)/giu
+const ADDRESS = new RegExp(
+  String.raw`\b(?:https?:\/\/[^\s<>"']+|www\.[^\s<>"']+|(?:mailto:)?[\w.!#$%&'*+/=?^` +
+    String.raw`\x60{|}~-]+@[\w-]+(?:\.[\w-]+)+)`, 'giu',
+)
 
 const trimPunctuation = (value: string): string => {
   let text = value.replace(/[.,!?:;]+$/u, '')

@@ -251,7 +251,8 @@
   "required": "Erforderlich",
   "textPreview": {
     "unavailable": "Vorschau nicht verfügbar.",
-    "loading": "Vorschau wird geladen…"
+    "loading": "Vorschau wird geladen…",
+    "truncated": "Vorschau gekürzt. Laden Sie die Datei herunter, um sie vollständig zu lesen."
   },
   "removeNamed": "{{name}} entfernen",
   "agentAvatarNamed": "Avatar von {{name}}",
