@@ -136,8 +136,13 @@ the invitation and final membership grant, including hosted acceptance paths.
 - Concurrent uploads, repeated jobs and callback retries must converge on one
   capacity expansion and charge. Do not add a block for every failed retry.
   Automatic expansion does not imply automatic reduction or refunds when
-  someone later deletes data. Existing accepted renewal/proration terms must
-  be displayed and retained by UOA.
+  someone later deletes data.
+- The first block starts an independent monthly storage subscription on its
+  purchase date. Later blocks retain that subscription's renewal date and are
+  prorated and invoiced immediately for the rest of the current cycle. Storage
+  setup shows the recurring block price, current-cycle charge and automatic
+  expansion terms; UOA retains the accepted terms. Existing subscriptions must
+  not be silently moved to a new renewal schedule.
 
 Uploads, generated files and thumbnails update usage and check admission
 **immediately**, using the single FileService boundary and transactional byte
