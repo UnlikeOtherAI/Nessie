@@ -78,9 +78,11 @@ const render = (card: AgentCardPresenter): string => {
         createElement(
           MemoryRouter,
           { initialEntries: ['/channels/sales'] },
-          createElement(AgentCardMessage, {
-            metadata: { agentCard: { cardId: CARD_ID, schemaVersion: 1 } },
-          }),
+          createElement(AuthSessionContext.Provider,
+            { value: { token: null } as unknown as AuthSessionContextValue },
+            createElement(AgentCardMessage, {
+              metadata: { agentCard: { cardId: CARD_ID, schemaVersion: 1 } },
+            })),
         ),
       ),
     ),
