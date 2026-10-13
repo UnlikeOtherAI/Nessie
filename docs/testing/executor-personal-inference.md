@@ -233,3 +233,5 @@ The existing restarted/unknown-write fixtures retain liability until that ACK.
 The signed admission and embedding fixtures use organisation-scoped builtin rows with the production surface/delegation tuples. Shared-origin refusal uses an ordinary `standard` channel; no database invariant is relaxed for fixture setup.
 
 Personal host admission durably reserves encrypted outcome capacity and original resource-admission pins before acceptance. Production may configure four worst-case results below the 1024 protocol ceiling. Reservations survive restart without expiry or eviction. Historical origin cleanup requires journal absence and coordinator namespace-barrier absence; malformed or unbound occupied slots retain custody. Concurrent reservation coverage is focused; actual near-full host and native producer verification remains pending.
+
+Cloud resource signing-key publication uses the configured state CAS and namespace barrier, including when the canonical key already exists. It creates no owner-JSON hardlink drafts. A failed publication/barrier remains unavailable and retries read the canonical protected key; physical publication remains unchanged.
