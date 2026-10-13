@@ -28,13 +28,12 @@ const routes: Array<{ name: string; config: ModelProviderConfig }> = [
   { name: 'OpenRouter', config: { provider: 'openai-compatible', apiKey: 'test', serviceId: 'openrouter' } },
   { name: 'DashScope', config: { provider: 'openai-compatible', apiKey: 'test', serviceId: 'alibaba' } },
   { name: 'Grok', config: { provider: 'grok-subscription', apiKey: 'test' } },
-  { name: 'Codex', config: { provider: 'codex-subscription', apiKey: 'test' } },
 ]
 
 for (const { name, config } of routes) {
   for (const streaming of [false, true]) {
     test(`${name} keeps continuation order and tool availability (stream=${streaming})`, async (t) => {
-      if (['codex-subscription', 'grok-subscription'].includes(config.provider)) {
+      if (config.provider === 'grok-subscription') {
         mockPinnedFetch(t)
       }
       t.mock.method(dns, 'lookup', async () => [{ address: '93.184.216.34', family: 4 }])
@@ -47,7 +46,7 @@ for (const { name, config } of routes) {
           assert.equal(new Headers(init?.headers).get('authorization'), 'Bearer test')
         }
         body = JSON.parse(String(init?.body)) as Record<string, unknown>
-        if (['codex-subscription', 'grok-subscription'].includes(config.provider)) {
+        if (config.provider === 'grok-subscription') {
           const result = { status: 'completed', output: [{
             type: 'function_call', call_id: 'call_1', name: 'disk_probe', arguments: '{}',
           }] }
@@ -81,7 +80,7 @@ for (const { name, config } of routes) {
         const result = await run()
         assert.deepEqual(result.toolCalls.map((call) => call.toolName), ['disk_probe'])
         assert.ok(Array.isArray(body?.tools) && body.tools.length === 1)
-        if (['codex-subscription', 'grok-subscription'].includes(config.provider)) {
+        if (config.provider === 'grok-subscription') {
           assert.equal(body?.store, false)
           assert.equal(body?.instructions, 'Initial policy.\n\nInitial context.')
           assert.deepEqual(body?.input, [

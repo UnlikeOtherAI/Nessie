@@ -174,7 +174,8 @@ export const readAiPlanAccounts = async (
     },
   })
   return rows.map((row) => {
-    const serviceName = subscriptionProviderDisplayName(row.provider) ?? requireSubscriptionAdapter(row.provider).displayName
+    const serviceName = subscriptionProviderDisplayName(row.provider)
+      ?? requireSubscriptionAdapter(row.provider).displayName
     return projectAiPlanAccount({
       accountLabel: row.accountLabel,
       createdAt: row.createdAt,
