@@ -560,6 +560,7 @@ reads that team's whole-mailbox default. Provider Junk/Spam and Trash placement
 has a No action default. An explicit authorized folder-agent choice admits it;
 an explicitly saved Inherit on the excluded folder can use a named, currently
 authorized whole-mailbox default. Legacy whole-mailbox Inherit remains excluded.
+Google Spam/Trash and Microsoft Junk/Deleted IDs come from provider metadata.
 Each actual excluded label needs its own explicit choice: an Inbox override cannot
 admit Spam, and ambiguous excluded multi-label placement fails closed. For Gmail messages with several labels, an explicit No action wins. One
 explicit agent wins over inheritance; conflicting explicit agents fail closed.
