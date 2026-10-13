@@ -14,7 +14,7 @@ try {
     const context = await browser.newContext({ viewport: { width, height: 900 }, hasTouch: width === 390 })
     const page = await context.newPage()
     const errors = []
-    page.on('pageerror', (error) => errors.push(String(error)))
+    page.on('pageerror', (error) => { errors.push(String(error)); console.error(String(error)) })
     for (const view of ['columns', 'tree', 'list']) {
       await page.goto(`${ADMIN_URL}/e2e/project-docs/index.html?view=${view}`)
       const create = page.getByRole('button', { name: 'New', exact: true }).last()
