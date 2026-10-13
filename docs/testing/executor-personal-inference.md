@@ -185,3 +185,10 @@ CAS and paired authority fixtures. Windows native tests ran on this local
 Minis session because Maxis lacks MSVC: the actual compiled helper passed
 22 unit tests and 5 Job Object integration tests, with no ignored tests.
 Those are compiler/filesystem/process tests, not signed installed activation.
+
+`personal-message-embedding-source` runs in the worker backend gate after the
+186000 message source migration. Its actual isolated database fixture checks
+first-use omission, sweep/backfill/delayed-job refusal, immutable omission after
+model changes, historical personal provenance and both Save/send lock orders.
+The same private channel's new Chinese/deployment message still reaches the
+ordinary embedding spy. This checkpoint has not yet passed a central gate.

@@ -1,5 +1,5 @@
 import type { Prisma } from '@prisma/client'
-import { claimMessageEmbeddingInTransaction } from '@nessie/db'
+import { admitMessageEmbeddingSourceInTransaction, claimMessageEmbeddingInTransaction } from '@nessie/db'
 import type { AuthorizedActionContext, MessageEmbedOrigin } from '@nessie/schemas'
 
 /** The embedding claim a send makes, when the deployment embeds at all. */
@@ -30,6 +30,7 @@ export const claimSentMessageEmbedding = async (
   message: { content: string; id: string },
   organizationId: string,
 ): Promise<void> => {
+  if (!await admitMessageEmbeddingSourceInTransaction(tx, { id: message.id, organizationId })) return
   if (!embedding) return
   await claimMessageEmbeddingInTransaction(tx, {
     content: message.content,

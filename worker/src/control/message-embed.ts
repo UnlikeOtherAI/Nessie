@@ -1,5 +1,6 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
-import { messageContentHash } from '@nessie/db'
+import { admitMessageEmbeddingSourceInTransaction, messageContentHash,
+  privateMessageEmbeddingSourcePredicate } from '@nessie/db'
 import type { LedgerAttribution, ModelClient } from '@nessie/runtime'
 import {
   redactDetectedSecrets,
@@ -85,6 +86,8 @@ const writeProjectionState = async (
       JOIN threads t ON t.id = m.thread_id
       JOIN channels c ON c.id = t.channel_id
       WHERE m.id = ${payload.messageId}::uuid
+        AND m.embedding_source = 'deployment'
+        AND NOT (${privateMessageEmbeddingSourcePredicate})
         AND m.deleted_at IS NULL
         AND m.role IN ('user', 'assistant')
         AND c.organization_id = ${payload.organizationId}::uuid
@@ -112,27 +115,32 @@ export const executeMessageEmbedJob = async (
 ): Promise<void> => {
   if (payload.embeddingModel !== deps.modelClient.embeddingModel) return
 
-  const message = await deps.prisma.message.findFirst({
-    where: {
-      deletedAt: null,
-      id: payload.messageId,
-      role: { in: ['user', 'assistant'] },
-      thread: { channel: { organizationId: payload.organizationId } },
-    },
-    select: {
-      agentId: true,
-      content: true,
-      onBehalfOfUserId: true,
-      threadId: true,
-      userId: true,
-      thread: {
-        select: {
-          channel: {
-            select: { id: true, organizationId: true, projectId: true, teamId: true },
+  const message = await deps.prisma.$transaction(async tx => {
+    if (!await admitMessageEmbeddingSourceInTransaction(tx, {
+      id: payload.messageId, organizationId: payload.organizationId,
+    })) return null
+    return tx.message.findFirst({
+      where: {
+        deletedAt: null, embeddingSource: 'deployment',
+        id: payload.messageId,
+        role: { in: ['user', 'assistant'] },
+        thread: { channel: { organizationId: payload.organizationId } },
+      },
+      select: {
+        agentId: true,
+        content: true,
+        onBehalfOfUserId: true,
+        threadId: true,
+        userId: true,
+        thread: {
+          select: {
+            channel: {
+              select: { id: true, organizationId: true, projectId: true, teamId: true },
+            },
           },
         },
       },
-    },
+    })
   })
   if (!message || messageContentHash(message.content) !== payload.contentHash) return
 

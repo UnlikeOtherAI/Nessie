@@ -295,3 +295,15 @@ The private PA/Designer drawer reads the owner's current funding projection
 before naming its model. A shared channel uses the shared agent definition;
 its model chip and readiness never borrow the reader's private plan choice.
 Usage links point to ChatGPT's usage settings and display no estimated quota.
+
+Optional message embeddings retain server-derived per-message source admission.
+Send and completion producers stamp it under the same agent model Save lock;
+private PA/Designer choices resolve the channel's exact sole-reader grant before
+first-use input is loaded. Explicit executor choices and earlier personal run
+provenance omit deployment embeddings. Omission is monotonic in storage and
+cannot be cleared by changing a later model, channel choice or backfill payload.
+Other private Ledger and subscription routes keep ordinary embedding behavior.
+Historical null admission is classified from metadata before text reads. Missing
+structural home authority refuses optional embedding. Sweep selects identifiers,
+then source admission precedes content loading; backfill and delayed jobs use the
+same gate. No omitted content is sent to the deployment embedding client.
