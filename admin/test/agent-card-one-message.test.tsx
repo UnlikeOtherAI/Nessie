@@ -134,7 +134,8 @@ test('resolved email renders populated recipient arrays without empty Cc/Bcc row
         values: { cc: populated ? ['team@example.test'] : [], bcc: populated ? ['audit@example.test'] : [] } },
     })
     const doc = new JSDOM(`<body>${html}</body>`).window.document
-    assert.deepEqual([...doc.querySelectorAll('dt')].map(node => node.textContent), populated ? ['Cc', 'Bcc'] : [])
+    const labels = [...doc.querySelectorAll('.agent-card-value-row > span:first-child')].map(node => node.textContent)
+    assert.deepEqual(labels, populated ? ['Cc', 'Bcc'] : [])
     if (populated) assert.match(doc.body.textContent ?? '', /team@example.test/)
   }
 })

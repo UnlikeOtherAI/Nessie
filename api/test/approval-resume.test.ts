@@ -192,23 +192,21 @@ runDatabaseTest('concurrent approvers can create only one continuation', async (
 
 runDatabaseTest('Cancel on a hosted email terminalizes its parked run without a fresh inference continuation',
   async (t) => {
-  const prisma = new PrismaClient()
-  const seed = await seedTeam(prisma)
-  t.after(async () => { await cleanup(prisma, seed); await prisma.$disconnect() })
-  const suspended = await seedSuspendedApproval(prisma, seed)
-  await prisma.approvalRequest.update({ where: { id: suspended.approval.id },
-    data: { toolName: 'email_send', requiredApproverUserId: seed.userId } })
-  const result = await resolveApprovalRequest(prisma, suspended.approval.id, actorFor(seed), 'rejected')
-  assert.ok(result && !('error' in result))
-  assert.equal((await prisma.approvalRequest.findUniqueOrThrow({ where: { id: suspended.approval.id } })).status,
-    'rejected')
-  assert.equal((await prisma.run.findUniqueOrThrow({ where: { id: suspended.run.id } })).status, 'completed')
-  assert.equal(await prisma.run.count({ where: { continuationOfRunId: suspended.run.id } }), 0)
-  assert.equal(await prisma.queueJob.count({ where: { payload: { path: ['threadId'], equals: seed.threadId } } }), 0)
-  assert.equal((await prisma.runCheckpoint.findUniqueOrThrow({ where: { id: suspended.checkpoint.id } })).consumedAt,
-    null)
-  const terminal = await prisma.message.findFirstOrThrow({ where: { threadId: seed.threadId, role: 'assistant' } })
-  assert.doesNotMatch(terminal.content, /email_send/)
-  assert.deepEqual((terminal.metadata as { approvalGate: { notice: unknown } }).approvalGate.notice,
-    { version: 1, key: 'email_review_closed', partial: false, outcome: 'rejected' })
+    const prisma = new PrismaClient()
+    const seed = await seedTeam(prisma)
+    t.after(async () => { await cleanup(prisma, seed); await prisma.$disconnect() })
+    const suspended = await seedSuspendedApproval(prisma, seed)
+    await prisma.approvalRequest.update({ where: { id: suspended.approval.id },
+      data: { toolName: 'email_send', requiredApproverUserId: seed.userId } })
+    const result = await resolveApprovalRequest(prisma, suspended.approval.id, actorFor(seed), 'rejected')
+    assert.ok(result && !('error' in result))
+    assert.equal((await prisma.approvalRequest.findUniqueOrThrow({ where: { id: suspended.approval.id } })).status,
+      'rejected')
+    assert.equal((await prisma.run.findUniqueOrThrow({ where: { id: suspended.run.id } })).status, 'completed')
+    assert.equal(await prisma.run.count({ where: { continuationOfRunId: suspended.run.id } }), 0)
+    assert.equal(await prisma.queueJob.count({ where: { payload: { path: ['threadId'], equals: seed.threadId } } }), 0)
+    assert.equal((await prisma.runCheckpoint.findUniqueOrThrow({ where: { id: suspended.checkpoint.id } })).consumedAt,
+      null)
+    assert.equal(await prisma.message.count({ where: { threadId: seed.threadId, role: 'assistant' } }), 0,
+      'Cancel must not append an acknowledgement')
   })
