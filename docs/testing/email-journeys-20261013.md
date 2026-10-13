@@ -16,16 +16,20 @@ Other capability-guide sections are out of scope.
 - Screenshots: [evidence directory](evidence/email-journeys-20261013/).
 - Times below are Europe/London; mail provider timestamps may show UTC.
 
-## Live results
+## Pre-deploy live results
+
+These findings are a pre-deploy snapshot, not final acceptance. The verified
+production image revision was `2b83363ac4e9c82df351b03c76f40107a0c01464`.
 
 | Case | Result | Evidence and remaining work |
 | --- | --- | --- |
 | Shared mailbox delivery | PASS | A Nessie-composed message from hello@deepwater.live reached all 15 registered hello/support/sales mailboxes across nessie.works, deepwater.live, deeptest.live, salesnerd.live and unlikeotherai.com. Subject independently found in each mailbox-specific list; sender, recipients and body opened on hello@nessie.works. One sender mailbox needed a reload to refresh its cached list. |
-| Manual decisions agent setup | PARTIAL | Agent created; direct Flash persisted after reload; mailbox read/search and access granted; whole-mailbox No action, INBOX Scribe, Sent No action saved. Incoming decision at 21:17 arrived, but baseline document remained unchanged. Shared actions currently save without creating an executable wake; repair awaits deployment and retest. |
+| Manual decisions agent setup | PARTIAL | Agent created; direct Flash persisted after reload; mailbox read/search and access granted; whole-mailbox No action, INBOX Scribe, Sent No action saved. Bound to General inside the verification project through Details → Agents. Incoming decision at 21:17 arrived, but baseline document remained unchanged. Shared actions currently save without creating an executable wake; repair awaits deployment and retest. |
+| Standalone channel binding | FAIL | An earlier General reference pointed to the standalone channel, not the verification project's General. Adding the same-team Scribe there produced a generic failure: the service compared the hidden structural Channel.teamId with the agent's owning team. Actual project General (`e58039f3-a9ab-4414-83a8-4a4139704bee`) accepted the binding. Canonical scope and actionable error repair awaits retest. |
 | Project Docs doorway | FAIL | Project Docs showed zero items; New → Space closed without action. Global Docs → project could create and publish the canonical document. Delegated canonical-resolution repair has passed local rendered tests; live retest pending. |
 | Natural Designer setup | BLOCKED | First short request failed on inherited OpenRouter connection. Direct Flash was selected through Settings, saved and verified after reload. Retry progressed, then failed on admitted-document reauthorization; repair and retry pending. |
-| Support escalation and threaded reply | BLOCKED | Agent bound to verification project's email-support channel by PA. Mailbox action selector excludes it despite granted mail access. Direct Flash saved after inherited model billing failure. Full question → channel answer → original-sender reply remains unverified. |
-| Natural PA watcher setup | PARTIAL | Short request created one active recurring task, verified by PA on retry. A Send card was produced. Later document-based instruction amendment failed on admitted-document reauthorization. Allowed request from hello@deepwater.live at 21:34 and matching negative control from hello@deeptest.live at 21:35 both reached Business email. Correct selective response and delivery remain unverified. |
+| Support escalation and threaded reply | BLOCKED | Agent bound to verification project's email-support channel by PA. Mailbox action selector excludes it despite granted mail access. Direct Flash saved after inherited model billing failure. Receiving mailbox already belongs to Clients: existing UI granted Helps when asked to the test agent, with its Clients tools enabled. Existing Support remained Drafts for approval. Full question → channel answer → original-sender reply remains unverified. |
+| Natural PA watcher setup | PARTIAL | Short request created one active recurring task. UI confirmed the same trigger was amended to Every 1 min, despite a later admitted-document error. Allowed request from hello@deepwater.live at 21:34 and matching negative control from hello@deeptest.live at 21:35 both reached Business email. A reply card for the allowed sender appeared at 21:39; no negative-sender card appeared. It skipped the decision email as no reply needed. The update lacked document access and delivery remains unverified. |
 | Card-only communication | FAIL | PA added redundant prose after Send cards and prepared a reply to a delivery check explicitly saying no reply needed. Shared prompt guidance repair pending live retest. |
 | Cleanup | NOT RUN | User authorized removing own test agents/project/watcher after all journeys pass. Current failed evidence is retained; mailbox polling and routing must be restored during cleanup. |
 
