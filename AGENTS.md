@@ -121,6 +121,8 @@ UOA cold-start renewal, response recovery and refresh-family races use
 `DATABASE_URL=… pnpm exec turbo run test:auth-refresh --filter=@nessie/api`;
 see [authentication](docs/deployment-modes-and-auth-spec/authentication.md#refresh-tokens-rotating-server-tracked).
 
+Browser team-entry handoffs preserve the selected named-cookie sign-in across origins; the focused `test:tenant-handoff` Turbo gate and local headless `test:e2e:tenant-handoff` journey follow [tenant handoffs](docs/testing/tenant-session-handoff.md).
+
 DeepWater brief origins, actions, visibility and delivery use the focused
 `DATABASE_URL=… pnpm exec turbo run test:deepwater-research --filter=@nessie/api`
 gate, with the hosted-mode test encryption ring exported as described in
@@ -263,6 +265,7 @@ Explicit goal ownership, root technical admission and criterion-linked completio
 - Agent Store's focused server gate is `turbo run test:agent-store` with `DATABASE_URL` exported; the [store test guide](docs/testing/agent-store-real.md) also describes its real-stack browser evaluation.
 - Mail arrival receivers, leased listeners and account recovery intervals use the focused `test:mail-events` Turbo gate and local headless account journey in [mail arrivals](docs/testing/mail-arrival-events.md).
 - Private ticket-worker attribution in REST/MCP follows [ticket-work](docs/standards/ticket-work.md#private-workers-on-shared-tickets); its focused gate is `turbo run test:ticket-display` with `DATABASE_URL` exported.
+- Managed Linear setup and exact-state move controls use the local `test:e2e:linear-managed` journey and `test:linear-managed` gate in [managed boards UI verification](docs/testing/linear-managed-boards-ui.md).
 - Every UI change must be visually verified using Playwright before considering the work complete.
 - Instance announcement dismissal and desktop title-bar hit targets follow [announcements](docs/announcements.md); the focused headless gate is `test:e2e:announcement-strip`.
 - Platform Skills uses the shared Documents browser/editor/history; its opt-in preview flag and headless journey follow [the platform Skills UI guide](docs/testing/platform-skills-ui.md).
@@ -274,6 +277,7 @@ Explicit goal ownership, root technical admission and criterion-linked completio
   The shared macOS/Windows console and machine-only, per-team resource permissions follow [local executor controls](docs/executor-local-controls.md).
   Shared browser requests and product-specific session operations follow [browser control](docs/standards/browser-control.md).
   The focused `test:executor-sessions` Turbo gate on API, worker and team-admin covers computer routes, team boundaries, local-app session flows and ticket policies; export `DATABASE_URL` for an exclusive migrated database.
+  Executor code expiry/retry, CLI compatibility and swept-receipt recovery use `test:executor-pairing` through Turbo on executor and executor-manage, with an exclusive migrated `DATABASE_URL` for the server tests; see [executor pairing](docs/executor-pairing.md).
 - Direct machine access from private agent chat and its self-reminders follows [executor sharing](docs/standards/executor-sharing.md); named internal links and the `nessie_link` tool follow [agent voice](docs/standards/agent-voice.md).
 - Conversation check-back reminders and their in-context controls follow [ticket-work reminders](docs/standards/ticket-work-reminders.md).
 - Saved recurring-task amendments use `schedule_task` with the existing task ID; the contract and focused `test:conversation-actions` gate are in [personal-assistant tools](docs/standards/personal-assistant-tools.md#amend-recurring-conversation-work).

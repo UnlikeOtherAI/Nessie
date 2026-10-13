@@ -77,6 +77,13 @@ signed-in account's teams in one list.
   the native shell re-registers its device for the account it switched to. A
   team host (`<team>.<org>.<base>`) switches teams within the current account;
   opening another account's team host does not switch accounts yet.
+  An explicit browser team switch and a canonical sign-in return carry the
+  chosen sign-in to a new origin through a 60-second server-issued fragment
+  proof. Redemption requires that exact sign-in's existing HttpOnly API cookie
+  and live refresh family; it never selects an account by directory order or
+  an unsigned URL slot. A failed proof leaves destination content signed out
+  and prevents restoration of an unrelated account previously stored there.
+  See [team hostnames](../standards/team-hosts.md#the-selected-sign-in-follows-a-browser-across-origins).
 - **Another tab's session change invalidates this tab's content immediately.**
   The bearer in browser storage signals that a sign-in, account or team changed;
   it is not a team grant. The receiving tab stops old-team reads and hides its

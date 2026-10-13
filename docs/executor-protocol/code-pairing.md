@@ -31,6 +31,10 @@ The person-facing guide is [executor pairing](../executor-pairing.md).
    state before discarding its preparation record, starts its daemon, and shows
    **Connected to** that organisation and team with a one-click **Remove**. A
    lost answer is simply the next poll.
+   Starting again resumes a waiting attempt or completes a confirmed claim.
+   Only a signed poll returning `expired` retires the preparation and creates
+   a fresh request and key. Local clock expiry or a failed poll cannot discard
+   a possibly claimed attempt, and retry never sends a cancellation.
 6. The executor stays `offline` until normal signed daemon presence succeeds;
    only then is it online. The website waits for that.
 
@@ -63,6 +67,17 @@ five minutes) deletes rows past that window in bounded batches along the
 deleting a code never touches the executor it activated. The same sweep
 revokes, in every organisation, any executor left in `pending_pairing` by a
 code claimed before claims activated pairings, once that code has expired.
+
+Current clients include the original `machinePublicKey` in their signed poll.
+If the code row has been swept, the server verifies that proof before taking
+the same pairing-id/key locks as minting and claiming. It recovers only the
+canonical executor with that exact key and fingerprint, resolves its claiming
+organisation/team live, and returns `confirmed` without changing any state.
+A revoked or never-activated executor returns `rejected` without a claim.
+When neither an executor nor a live attempt has that key, the result is
+`expired`. An unrelated live attempt, wrong proof or unavailable identity
+service refuses recovery and leaves the local key intact. Older polls without
+the optional key retain their existing behavior while the code row exists.
 
 Minting is rate-limited by source, and preview/claim share per-account and
 per-source limits backed by the distributed rate limiter. Codes are single-use;

@@ -1,4 +1,4 @@
-import type { ColumnCategory } from '@nessie/schemas'
+import type { BoardColumnStateBinding, ColumnCategory } from '@nessie/schemas'
 import type { TFunction } from 'i18next'
 
 /**
@@ -22,6 +22,8 @@ export type BoardColumnView = {
   name: string
   systemNameKey: 'todo' | 'in_progress' | 'review' | 'done' | null
   category: ColumnCategory
+  stateBindings?: BoardColumnStateBinding[]
+  sourceStateRetired?: boolean
 }
 
 export const CATEGORY_ORDER: ColumnCategory[] = ['todo', 'in_progress', 'review', 'done']
