@@ -12,10 +12,17 @@ COMPOSE="docker compose -f infrastructure/compose/docker-compose.prod.yml"
 # building while the other rolls containers) corrupts the deploy. The lock
 # lives OUTSIDE the synced tree: rsync --delete would replace the inode and
 # split the lock. Waits up to 30 min for the other run, then gives up loudly.
-exec 9>/var/lock/nessie-redeploy.lock
-if ! flock -w 1800 9; then
-  echo "Another redeploy holds /var/lock/nessie-redeploy.lock — aborting" >&2
-  exit 1
+if [ "${_NESSIE_DEPLOY_LOCK_INHERITED:-}" = 1 ]; then
+  # The protected launcher retains fd 9 until this script exits. Verify the
+  # actual descriptor and lock rather than trusting an environment flag alone.
+  [ "$(readlink /proc/self/fd/9)" = /var/lock/nessie-redeploy.lock ] && flock -n 9 \
+    || { echo 'Invalid inherited deployment lock' >&2; exit 1; }
+else
+  exec 9>/var/lock/nessie-redeploy.lock
+  if ! flock -w 1800 9; then
+    echo "Another redeploy holds /var/lock/nessie-redeploy.lock — aborting" >&2
+    exit 1
+  fi
 fi
 
 # Protected host authority survives release sync and rollback. Install once,

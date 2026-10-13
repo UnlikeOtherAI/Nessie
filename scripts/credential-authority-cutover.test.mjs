@@ -1,12 +1,13 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { spawnSync } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import test from 'node:test';
 
 const root = process.cwd();
 const bash = process.platform === 'win32' ? 'C:/Program Files/Git/bin/bash.exe' : 'bash';
 const guard = path.join(root, 'infrastructure/compose/credential-authority-guard.sh');
+const flockAvailable = spawnSync(bash, ['-c', 'command -v flock'], { windowsHide: true }).status === 0;
 
 function fixture() {
   const dir = fs.mkdtempSync(path.join(root, '.credential-cutover-test-'));
@@ -48,7 +49,7 @@ esac
   const run = (args, options = {}) => spawnSync(bash, [guard, ...args], {
     encoding: 'utf8', env: { ...env, ...options.env }, input: options.input, windowsHide: true,
   });
-  return { state, run, close: () => fs.rmSync(dir, { recursive: true, force: true }) };
+  return { dir, bin, env, state, run, close: () => fs.rmSync(dir, { recursive: true, force: true }) };
 }
 
 test('paused refresh/confirm and separately launched poller stop before retirement; floor survives failed release', () => {
@@ -91,4 +92,80 @@ test('deployment orders durable guard before mutation, reconciliation before adm
   const launcher = fs.readFileSync('infrastructure/compose/promote-compatible.sh', 'utf8');
   assert.ok(launcher.indexOf('check-source') < launcher.indexOf('bash "$release/infrastructure/compose/redeploy.sh"'));
   assert.ok(launcher.indexOf('check-image') < launcher.indexOf('bash "$release/infrastructure/compose/redeploy.sh"'));
+});
+
+const waitFile = async (file) => {
+  const deadline = Date.now() + 10_000;
+  while (!fs.existsSync(file)) {
+    if (Date.now() > deadline) throw new Error('Cutover fixture barrier did not arrive');
+    await new Promise((resolve) => setTimeout(resolve, 20));
+  }
+};
+const completed = (child) => new Promise((resolve, reject) => {
+  let stderr = '';
+  child.stderr.on('data', (data) => { stderr += data; });
+  child.once('error', reject);
+  child.once('exit', (status) => resolve({ status, stderr }));
+});
+
+test('persistent launcher waiting behind first cutover rechecks new floor before dispatching obsolete release script', {
+  skip: !flockAvailable,
+}, async () => {
+  const f = fixture();
+  const lock = path.join(f.dir, 'deployment.lock');
+  const locked = path.join(f.dir, 'locked');
+  const attempted = path.join(f.dir, 'attempted');
+  const release = path.join(f.dir, 'release');
+  const old = path.join(f.dir, 'old-source');
+  const launched = path.join(f.dir, 'obsolete-script-launched');
+  let holder, candidate;
+  try {
+    const launcher = path.join(f.dir, 'promote-compatible.sh');
+    fs.writeFileSync(launcher, fs.readFileSync('infrastructure/compose/promote-compatible.sh', 'utf8')
+      .replaceAll('/var/lib/nessie-deployment', f.state).replaceAll('/var/lock/nessie-redeploy.lock', lock));
+    fs.copyFileSync(guard, path.join(f.state, 'credential-authority-guard.sh'));
+    fs.mkdirSync(path.join(old, 'infrastructure/compose'), { recursive: true });
+    fs.writeFileSync(path.join(old, 'infrastructure/compose/redeploy.sh'), `echo launched > "${launched}"\n`);
+    fs.writeFileSync(path.join(f.bin, 'flock'), '#!/usr/bin/env bash\necho attempted > "$TEST_LOCK_ATTEMPT"\nexec /usr/bin/flock "$@"\n', { mode: 0o700 });
+    holder = spawn(bash, ['-c', `exec 9>"${lock}"; /usr/bin/flock 9; echo locked > "${locked}";
+      while [ ! -f "${release}" ]; do sleep 0.02; done;
+      bash "${guard}" arm verified-image`], { env: f.env, windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'] });
+    const holderDone = completed(holder);
+    await waitFile(locked);
+    candidate = spawn(bash, [launcher, old], { env: { ...f.env, TEST_LOCK_ATTEMPT: attempted },
+      windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'] });
+    const candidateDone = completed(candidate);
+    await waitFile(attempted);
+    assert.equal(fs.existsSync(launched), false);
+    fs.writeFileSync(release, 'release');
+    assert.equal((await holderDone).status, 0);
+    const result = await candidateDone;
+    assert.equal(result.status, 1);
+    assert.match(result.stderr, /Rollback refused/);
+    assert.equal(fs.existsSync(launched), false, 'obsolete script must never open authority after cutover');
+    assert.equal(fs.readFileSync(path.join(f.state, 'compatibility-floor'), 'utf8'), '1\n');
+  } finally {
+    holder?.kill(); candidate?.kill();
+    f.close();
+  }
+});
+
+test('compatible launcher passes its held lock without a second-lock deadlock', { skip: !flockAvailable }, () => {
+  const f = fixture();
+  try {
+    const lock = path.join(f.dir, 'deployment.lock');
+    const launcher = path.join(f.dir, 'promote-compatible.sh');
+    fs.writeFileSync(launcher, fs.readFileSync('infrastructure/compose/promote-compatible.sh', 'utf8')
+      .replaceAll('/var/lib/nessie-deployment', f.state).replaceAll('/var/lock/nessie-redeploy.lock', lock));
+    fs.copyFileSync(guard, path.join(f.state, 'credential-authority-guard.sh'));
+    const source = path.join(f.dir, 'compatible-source/infrastructure/compose');
+    fs.mkdirSync(source, { recursive: true });
+    fs.writeFileSync(path.join(source, 'deployment-compatibility'), '1\n');
+    fs.writeFileSync(path.join(source, 'deployment-lock-protocol'), '1\n');
+    fs.writeFileSync(path.join(source, 'redeploy.sh'), '#!/usr/bin/env bash\n[ "$_NESSIE_DEPLOY_LOCK_INHERITED" = 1 ] && /usr/bin/flock -n 9\n');
+    const result = spawnSync(bash, [launcher, path.join(f.dir, 'compatible-source')], {
+      env: f.env, encoding: 'utf8', windowsHide: true, timeout: 10_000,
+    });
+    assert.equal(result.status, 0, result.stderr);
+  } finally { f.close(); }
 });
