@@ -19,6 +19,16 @@ export type ExecutorInferenceSource = z.infer<typeof ExecutorInferenceSourceSche
 export const isExecutorLocalWeightsSource = (value: { inferenceSource?: ExecutorInferenceSource }): boolean =>
   value.inferenceSource === undefined || value.inferenceSource.kind === 'local_weights'
 
+/** Source equality never conflates cloud generations or depends on object order. */
+export const sameExecutorInferenceSource = (
+  left: ExecutorInferenceSource | undefined, right: ExecutorInferenceSource | undefined,
+): boolean => {
+  if (isExecutorLocalWeightsSource({ inferenceSource: left })) return isExecutorLocalWeightsSource({ inferenceSource: right })
+  return left?.kind === 'chatgpt' && right?.kind === 'chatgpt'
+    && left.profileId === right.profileId && left.accountGeneration === right.accountGeneration
+    && left.consentRevision === right.consentRevision
+}
+
 export const EXECUTOR_CHATGPT_PROVIDER = 'executor/chatgpt'
 export const PERSONAL_INFERENCE_GUARD_VERSION = 1
 

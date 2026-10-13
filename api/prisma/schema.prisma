@@ -4415,6 +4415,8 @@ model AgentBinding {
 }
 
 model Run {
+  /// Immutable source, authority, root lineage and binding admission; never a mutable agent default.
+  personalInferenceSnapshot Json?              @map("personal_inference_snapshot")
   toolImageAttachmentRuns ToolImageAttachmentRun[]
   kelpieJobs KelpieJob[]
   goalOwnerKind String? @map("goal_owner_kind")
@@ -10745,6 +10747,9 @@ model LocalInferencePolicyVersion {
 /// machine-side approval: owner-host-only is enforced on the server. The
 /// history remains after revocation.
 model AgentLocalInferenceBinding {
+  /// Immutable executor source and stable authority refs; never credentials or identity profiles.
+  inferenceSource          Json?                       @map("inference_source")
+  personalPrincipal        Json?                       @map("personal_principal")
   id                       String                      @id @default(uuid()) @db.Uuid
   organizationId           String                      @map("organization_id") @db.Uuid
   agentId                  String                      @map("agent_id") @db.Uuid
@@ -10812,6 +10817,12 @@ model LocalInferenceChallenge {
 /// Encrypted, bounded transport state.  Prompt/result bytes are never normal
 /// transcript rows and are swept after acknowledgement or hard expiry.
 model LocalInferenceAttempt {
+  inferenceSource    Json?                      @map("inference_source")
+  personalAuthority Json?                      @map("personal_authority")
+  personalDelegationSnapshot Json?             @map("personal_delegation_snapshot")
+  /// Written before dispatch; late receipts settle only this original root reservation.
+  rootReservationRunId String?                  @map("root_reservation_run_id") @db.Uuid
+  rootReservationInvocationId String?           @unique @map("root_reservation_invocation_id")
   id                 String                     @id @default(uuid()) @db.Uuid
   pollRequestId      String?                    @unique @map("poll_request_id") @db.Uuid
   resourceAdmissionId String?                    @map("resource_admission_id") @db.Uuid
@@ -11842,6 +11853,8 @@ model AgentAccessCredential {
 
 /// Shared local capacity is enrolled independently of Desktop/executor transport.
 model LocalInferenceResource {
+  /// Cloud capacity is isolated by exact profile/account-generation/consent tuple.
+  inferenceSource      Json?    @map("inference_source")
   id                   String   @id @default(uuid()) @db.Uuid
   organizationId       String   @map("organization_id") @db.Uuid
   custodianUserId       String   @map("custodian_user_id") @db.Uuid

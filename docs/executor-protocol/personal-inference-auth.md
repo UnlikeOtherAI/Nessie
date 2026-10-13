@@ -130,3 +130,29 @@ replacement/deletion and abandoned-draft cleanup. Those primitives can be tested
 in an isolated temporary namespace without allowing an unsigned helper to
 activate production OAuth. Interactive non-elevated release provenance and the
 service-wide barrier require separate platform evidence before activation.
+
+
+## Control-plane source and original-attempt pins
+
+The additive control-plane migration stores only stable authority references:
+`AgentLocalInferenceBinding.inferenceSource` and `personalPrincipal`,
+`LocalInferenceResource.inferenceSource`, and `Run.personalInferenceSnapshot`.
+A personal run snapshot carries exact source/profile/account-generation/consent,
+principal/private-agent/owner-origin/root, model slug/digest/capacities and
+binding/host generations. Worker assignments carry the same snapshot and refuse
+any differing duplicate binding field. No field is a provider credential or a
+second UOA identity/membership authority; live membership is always read anew.
+
+Each attempt stores the admitted source/authority, immutable
+`personalDelegationSnapshot` (delegation/executor/original parent epoch/key
+fingerprint), and `rootReservationRunId`/`rootReservationInvocationId` before
+provider dispatch. Companion reattestation may renew current delegation epochs,
+but never changes these original receipt pins. Receipt-only authentication
+cannot authorize claim, frames, admission or a provider replay.
+
+The existing physical host and resource remain intact. A delegated ChatGPT host
+has separate source-bound resources for every profile/account-generation/consent
+tuple; changing its current resource pointer never moves or releases outstanding
+old admissions. The attachment is independently signed by the resource key and
+must match the host role/profile. A direct Desktop host accepts local weights
+only. These contracts alone do not activate production composition.
