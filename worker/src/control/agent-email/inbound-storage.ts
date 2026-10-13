@@ -19,6 +19,12 @@ export type ResolvedMailbox = {
   agentId: string
   channelId: string
   address: string
+  teamId: string | null
+  principalUserId: string | null
+  enabled: boolean
+  canSend: boolean
+  inferenceOrigin?: Prisma.JsonValue | null
+  createdByUserId?: string | null
   sendPolicy: string
 }
 
