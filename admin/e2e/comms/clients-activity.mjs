@@ -87,6 +87,12 @@ try {
       await page.reload({ waitUntil: 'domcontentloaded' })
       await page.getByText(message.content, { exact: true }).waitFor()
       await page.screenshot({ path: join(shots, `clients-owned-activity-${width}.png`), fullPage: true })
+      await page.goto(`${adminUrl}/comms/accounts/${fixture.ids.endpoint}/activity/threads/${threadId}/replies/${message.id}`,
+        { waitUntil: 'domcontentloaded' })
+      await page.getByText(message.content, { exact: true }).last().waitFor()
+      assert(new URL(page.url()).pathname.startsWith('/comms/accounts/'), 'Reply detail left Clients')
+      assert(await page.getByRole('textbox').count() === 0, 'Reply detail unexpectedly has a chat composer')
+      await page.screenshot({ path: join(shots, `clients-owned-replies-${width}.png`), fullPage: true })
       assert(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), 'Activity clips horizontally')
       assert(errors.length === 0, `Activity browser errors: ${errors.join('; ')}`)
     } finally { await context.close() }
