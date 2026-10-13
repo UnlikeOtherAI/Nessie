@@ -112,8 +112,16 @@ export const createLocalProgramRun = async (input: {
       if (!servers.includes(source.server)) continue
       if (input.toolset.machines?.length && !input.toolset.machines.some((machine) =>
         machine.executorId === source.executorId && machine.toolNames.has('executor_mcp_call'))) continue
-      const result = await inspectLocalProgram(input.catalog, input.toolset, calls, source,
-        `catalog-restore-${index}`, 0, undefined, input.signal)
+      let result: Awaited<ReturnType<typeof inspectLocalProgram>>
+      try {
+        result = await inspectLocalProgram(input.catalog, input.toolset, calls, source,
+          `catalog-restore-${index}`, 0, undefined, input.signal)
+      } catch (error) {
+        // Restore runs before the loop's lifecycle boundary. An interrupted
+        // read must reach that Stop/Pause boundary, not the run-failure path.
+        if (input.signal?.aborted) break
+        throw error
+      }
       if (result.toolCallRecordId) await input.toolset.finishCatalogRead(
         result.toolCallRecordId, result.success, source.executorId)
       if (result.success) sources.push(source)
