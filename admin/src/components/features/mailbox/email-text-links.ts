@@ -9,7 +9,7 @@ const ADDRESS = new RegExp(
 
 const trimPunctuation = (value: string): string => {
   let text = value.replace(/[.,!?:;]+$/u, '')
-  for (const [open, close] of [['(', ')'], ['[', ']'], ['{', '}']]) {
+  for (const [open, close] of [['(', ')'], ['[', ']'], ['{', '}']] as const) {
     while (text.endsWith(close) && text.split(close).length > text.split(open).length) text = text.slice(0, -1)
   }
   return text
