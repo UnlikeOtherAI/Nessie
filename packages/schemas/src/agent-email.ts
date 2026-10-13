@@ -102,7 +102,7 @@ export const EmailMessageRecordSchema = z.object({
   snippet: z.string(),
   classification: z.enum(['normal', 'bulk', 'dsn']),
   deliveryState: z
-    .enum(['queued', 'sending', 'sent', 'delivery_unknown', 'bounced', 'complained'])
+    .enum(['queued', 'sending', 'sent', 'delivery_unknown', 'bounced', 'complained', 'cancelled'])
     .nullable(),
   occurredAt: z.string(),
   attachments: z.array(
