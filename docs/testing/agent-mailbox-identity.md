@@ -71,3 +71,8 @@ agent visibility removes these scopes immediately.
 Run the runtime projection gate through the same Turbo task with
 `--filter=@nessie/worker`; it exercises offered tools and call authorization.
 
+
+PA preview and allocation reserve the fully rendered local part across the
+organisation. Numeric base labels and retired addresses participate alongside
+assignment numbers; a unique expression index protects the final assignment
+identity. An existing subject keeps its original base and number.
