@@ -721,7 +721,10 @@ renderer as personal mail compose forms. The full frozen recipient, subject
 and body are fetched from an approver-authorized preview route. Send approves
 the original immutable `clients_reply` proposal; its existing consumed proof
 and live endpoint grant still control SMTP. Cancel rejects the original
-approval and closes the form. Editing a frozen approval requires a new proposal.
+approval and closes the existing card without an acknowledgement, continuation
+or model job. The same quiet Cancel applies to hosted, Gmail and connected-mail
+email approvals; other provider approvals keep their existing terminal notices.
+Editing a frozen approval requires a new proposal.
 
 Graph folder discovery follows provider child-folder identities and resolves
 Junk and Deleted items through their well-known resource addresses. The
