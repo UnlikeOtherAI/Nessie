@@ -3,6 +3,7 @@ export const customerCommsKeys = {
   /** Every Inbox list, whatever its criteria. */
   conversationLists: ['customer-comms', 'conversations'] as const,
   conversations: (filters: Record<string, string>) => ['customer-comms', 'conversations', filters] as const,
+  draftApproval: (id: string) => ['customer-comms', 'conversation', id, 'draft-approval'] as const,
   conversation: (id: string) => ['customer-comms', 'conversation', id] as const,
   messages: (id: string) => ['customer-comms', 'messages', id] as const,
   endpoints: () => ['customer-comms', 'endpoints'] as const,

@@ -1,7 +1,6 @@
-import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { EmailDraftPreviewSchema } from '@nessie/schemas'
+import { useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
-import { useApiClient } from '../../../providers/ApiClientProvider'
+import { useCommsDraftApproval } from '../../../facades/comms/hooks'
 import { useResolveApproval } from '../../../facades/approvals/hooks'
 import { customerCommsKeys } from '../../../facades/comms/keys'
 import { Dialog } from '../../shared/Dialog'
@@ -12,14 +11,8 @@ export const CommsMailDraftReview = ({ conversationId, onClose }: {
   conversationId: string; onClose: () => void
 }) => {
   const { t } = useTranslation('channels')
-  const api = useApiClient()
   const client = useQueryClient()
-  const draft = useQuery({
-    queryKey: [...customerCommsKeys.conversation(conversationId), 'draft-approval'],
-    queryFn: async () => EmailDraftPreviewSchema.parse(
-      await api.get(`/api/comms/conversations/${conversationId}/draft-approval`)),
-    placeholderData: undefined, gcTime: 0, staleTime: 0, retry: false,
-  })
+  const draft = useCommsDraftApproval(conversationId)
   const resolve = useResolveApproval()
   const decide = (resolution: 'approved' | 'rejected') => {
     if (!draft.data) { if (resolution === 'rejected') onClose(); return }
