@@ -10,7 +10,8 @@ export const smsEvaluationIssues = (results: unknown[]) => results.flatMap((raw)
   if (result.passed) return []
   if (result.requirement_name) {
     const messages = [...new Set([result.failure_reason,
-      ...(result.invalid ?? []).map((entry) => entry.failure_reason)].filter((value): value is string => Boolean(value)))]
+      ...(result.invalid ?? []).map((entry) => entry.failure_reason)]
+      .filter((value): value is string => Boolean(value)))]
     return messages.length ? [{ key: result.requirement_name, message: messages.join(' ') }] : []
   }
   const fields = (result.invalid ?? []).map((entry) => ({ key: entry.object_field, message: entry.failure_reason }))

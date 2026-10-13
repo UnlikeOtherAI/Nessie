@@ -100,7 +100,8 @@ export const saveSmsApplicationDraft = async (
       fields: input.fields, documentIds: [...new Set(input.documentIds)], revision: { increment: 1 },
       // An evaluation describes its submitted evidence, never a newer draft. A no-op/contact save keeps it.
       ...(stableStringify(application.fields) !== stableStringify(input.fields)
-        || stableStringify([...application.documentIds].sort()) !== stableStringify([...new Set(input.documentIds)].sort())
+        || stableStringify([...application.documentIds].sort())
+          !== stableStringify([...new Set(input.documentIds)].sort())
         ? { issues: [] } : {}),
       ...(input.contactEmail !== undefined ? { contactEmail: input.contactEmail } : {}),
     } })
