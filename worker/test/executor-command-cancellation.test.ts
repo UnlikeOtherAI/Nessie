@@ -3,7 +3,9 @@ import { setTimeout as delay } from 'node:timers/promises'
 import test from 'node:test'
 
 import type { PrismaClient } from '@prisma/client'
-import { ensureExecutorLogicalTools } from '@nessie/executor-manage'
+import { ensureExecutorLogicalTools, recordExecutorCommandReceipt } from '@nessie/executor-manage'
+import { EXECUTOR_COMMAND_CANCELLED_RESULT } from '@nessie/schemas'
+import { executorCommandDigest } from '../../packages/executor-manage/src/executor-command-codec.js'
 import { attachmentTestPrisma, seedAttachmentWorld, ATTACHMENT_SECRET } from '../../packages/executor-manage/test/command-attachment-fixture.js'
 import { createExecutorCommandDispatch, type ExecutorCommandTarget } from '../src/run/executor-command-dispatch.js'
 import { RunInterruption, watchRunControl } from '../src/run/execute/run-control.js'
@@ -115,3 +117,35 @@ dbTest('an abort during creation commit cancels the committed command; an alread
     assert.equal(await world.prisma.executorCommand.count({ where: { bindingId: world.bindingId } }), 1)
   } finally { await world.close() }
 })
+
+for (const kind of ['stop', 'pause'] as const) {
+  dbTest(`an early cancelled receipt proves ${kind} from durable flags before the call signal aborts`, async () => {
+    const world = await worldForDispatch()
+    try {
+      const control = new AbortController()
+      const work = world.makeDispatch()(world.target, 'executor_sandbox_stop', {}, `early-${kind}`, {
+        signal: control.signal,
+      })
+      const rejected = assert.rejects(work, error => error instanceof RunInterruption && error.kind === kind)
+      const command = await until(() => world.prisma.executorCommand.findFirst({
+        where: { bindingId: world.bindingId },
+      }))
+      await world.prisma.run.update({ where: { id: world.runId }, data: kind === 'stop'
+        ? { cancelRequestedAt: new Date() } : { pauseRequestedAt: new Date() } })
+      for (const state of ['accepted', 'started', 'result_acknowledged'] as const) {
+        const result = state === 'result_acknowledged' ? EXECUTOR_COMMAND_CANCELLED_RESULT : undefined
+        await recordExecutorCommandReceipt(world.prisma, ATTACHMENT_SECRET, world.executorId, {
+          commandId: command.id, occurredAt: new Date().toISOString(), state,
+          ...(result ? { resultDigest: executorCommandDigest(result) } : {}),
+        }, result)
+      }
+      await rejected
+      assert.equal(control.signal.aborted, false)
+      const record = await world.prisma.toolCall.findUniqueOrThrow({ where: { id: command.toolCallId } })
+      assert(record.endedAt)
+      assert.equal(record.outputPreview, kind === 'stop'
+        ? 'Stopped by the person before it finished.'
+        : 'Paused by the person before it finished; it did not complete — call it again if it is still wanted.')
+    } finally { await world.close() }
+  })
+}

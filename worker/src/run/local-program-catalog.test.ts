@@ -30,16 +30,17 @@ const fixture = (tools: readonly ExecutorMcpTool[]): ExecutorToolset => ({
 })
 
 for (const kind of ['stop', 'pause'] as const) {
-  test(`a ${kind} during restored local-program discovery reaches the loop lifecycle without a failure`, async () => {
+  for (const watchAborted of [true, false]) {
+  test(`a ${kind} during restored discovery reaches the loop lifecycle (watch aborted: ${watchAborted})`, async () => {
     const controller = new AbortController()
     const toolset = fixture([tool(schema)])
     let reads = 0
     toolset.mcpCatalog = async (_server, _callId, _executorId, signal) => {
       assert.equal(signal, controller.signal)
       reads += 1
-      controller.abort(new RunInterruption(kind))
-      signal!.throwIfAborted()
-      throw new Error('unreachable')
+      const interruption = new RunInterruption(kind)
+      if (watchAborted) controller.abort(interruption)
+      throw interruption
     }
     const restored = await createLocalProgramRun({
       catalog: new ToolCatalog([]), toolset, signal: controller.signal, selectedOperationIds: null,
@@ -49,6 +50,7 @@ for (const kind of ['stop', 'pause'] as const) {
     assert.deepEqual(restored.sources, [])
     assert.equal(restored.calls.size, 0)
   })
+  }
 }
 
 test('cold program search returns copyable IDs and never activates unrelated tools', async () => {

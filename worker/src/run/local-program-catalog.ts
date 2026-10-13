@@ -3,6 +3,7 @@ import { TOOL_CATALOG_NAME, capabilityPurposeBrief, type CatalogOperation, type 
 import type { ExecutorMcpTool } from '@nessie/schemas'
 import type { ExecutorToolset } from './executor-toolset.js'
 import type { LoopResumeState } from './loop-resume.js'
+import { runInterruptionOf } from './execute/run-control.js'
 
 export type LocalProgramSource = { server: string; executorId?: string }
 export type LocalProgramCall = LocalProgramSource & { tool: string; schemaRevision: string }
@@ -119,7 +120,7 @@ export const createLocalProgramRun = async (input: {
       } catch (error) {
         // Restore runs before the loop's lifecycle boundary. An interrupted
         // read must reach that Stop/Pause boundary, not the run-failure path.
-        if (input.signal?.aborted) break
+        if (input.signal?.aborted || runInterruptionOf(undefined, error)) break
         throw error
       }
       if (result.toolCallRecordId) await input.toolset.finishCatalogRead(
