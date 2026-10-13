@@ -3,7 +3,6 @@ import { useQueryClient } from '@tanstack/react-query'
 import type { ConnectedMailSource } from '@nessie/schemas'
 
 import { teamScopedPath } from '../../lib/admin-scope'
-import { connectionAnchorId } from '../../lib/connection-anchor'
 import { useApiClient } from '../../providers/ApiClientProvider'
 import { mailboxConnectionKeys } from '../mailbox-connections/keys'
 import { fetchMailboxConnections } from '../mailbox-connections/hooks'
@@ -31,7 +30,7 @@ export const connectedMailSettingsPath = (
     : sharedMailboxTeamId
       ? teamScopedPath('/admin/connections', sharedMailboxTeamId)
       : '/admin/connections'
-  return `${root}#${connectionAnchorId(account.id)}`
+  return `${root.split('?')[0]}/${account.source === 'mailbox' ? 'mailbox' : 'comms'}:${account.id}`
 }
 
 /**
