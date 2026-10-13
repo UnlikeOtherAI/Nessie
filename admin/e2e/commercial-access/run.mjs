@@ -63,8 +63,14 @@ const open = async (browser, { width = 1280, local = false, initial = 'full' } =
   await page.goto(`${ADMIN_URL}/channels/${ids.ctoDm}/threads/${threadId}`, {
     waitUntil: 'domcontentloaded', timeout: 120_000,
   })
-  if (initial === 'waiting') await page.getByTestId('seat-waiting-screen').waitFor()
-  else await page.getByText(recentText, { exact: true }).waitFor({ timeout: 30_000 })
+  try {
+    if (initial === 'waiting') await page.getByTestId('seat-waiting-screen').waitFor()
+    else await page.getByText(recentText, { exact: true }).waitFor({ timeout: 30_000 })
+  } catch (error) {
+    await page.screenshot({ path: resolve(output, `failure-${initial}-${width}.png`), fullPage: true })
+    console.error({ errors, requests: baseline.calls.slice(-20), screen: await page.locator('body').innerText() })
+    throw error
+  }
   await page.clock.pauseAt(await page.evaluate(() => Date.now() + 1000))
   return { context, page, state, errors }
 }
