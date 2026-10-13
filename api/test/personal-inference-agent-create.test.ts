@@ -34,7 +34,7 @@ dbTest('private draft lists exact own cloud model and creates home plus active b
   assert.deepEqual(observed.inferenceSource, f.source)
   const id = randomUUID()
   try {
-    const created = await createExecutorAgentRecord(f.prisma, { id, name: 'Soukromý pomocník',
+    const created = await createExecutorAgentRecord(f.prisma, { id, name: 'SoukromÃ½ pomocnÃ­k',
       role: 'assistant', visibility: 'private', ownerUserId: f.owner.id,
       organizationId: f.seed.organizationId, teamId: f.teamId }, {
       organizationId: f.seed.organizationId, teamId: f.teamId, userId: f.owner.id,
