@@ -58,7 +58,13 @@ journey checks full recipients/body, Send and Cancel, rejected draft reads, and
 resolved-card disappearance at both widths. It also opens a reviewed text file
 in the shared viewer and downloads its exact bytes with the viewer's token.
 Run `pnpm --filter @nessie/admin test:e2e:agent-email-review` headless locally.
+The render-free approval wiring and seven-locale notice regressions run through
+`pnpm exec turbo run test:agent-email --filter=@nessie/admin`.
+Run the local-only retained-data failure rendering regression with
+`node scripts/run-tests.mjs ui test/mail-approval-failed-read.test.tsx` from `admin/`.
 The frozen-draft API regression refuses wrong-team or unpinned readers, missing
 or removed files, mismatched approval hashes and changed frozen file hashes.
+An unsuccessful full-draft reread hides retained fields and attachments and
+disables Send; Cancel remains available.
 Cancel resolves the existing
 rejection endpoint; it does not create a conversation message or new inference.

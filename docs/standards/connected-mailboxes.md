@@ -801,3 +801,10 @@ removed, unreadable, cross-team or missing file makes the proposal unavailable.
 The shared attachment cards and viewer show those files inside the review form;
 there is no separate upload or access grant. Attachment-free older preview
 responses retain their original shape.
+
+The local headless `test:e2e:connected-mail` journey includes sent-card recipient
+visibility, adding recipients through Edit, and Inbox review with authorized
+attachments, refused Send, explicit retry and Cancel at desktop and phone widths.
+For a focused repeat, pass `--review-only` to the same command; it runs those
+shared cases and saves separate `connected-mail-review` screenshots without
+replacing the completed provider, attachment-send and navigation evidence.
