@@ -1,5 +1,6 @@
 import { selectedTeamIdOf } from '@nessie/db'
 import {
+  ConnectedMailMarkReadInputSchema,
   ConnectedMailAccountIdSchema,
   ConnectedMailComposeInputSchema,
   ConnectedMailDraftCreateInputSchema,
@@ -10,6 +11,7 @@ import {
   ConnectedMailThreadsQuerySchema,
 } from '@nessie/schemas'
 import {
+  markConnectedMailConversationRead,
   composeDraftForUser,
   ConnectedMailError,
   GmailDraftError,
@@ -160,16 +162,30 @@ export const registerConnectedMailRoutes = (app: FastifyInstance, deps: RouteDep
     const resolved = actor(request, reply)
     if (!resolved) return reply
     const params = parseInput(ConnectedMailConversationParamsSchema, request.params, reply, 'params')
-    if (!params) return reply
+    const query = parseInput(z.object({ folder: z.string().min(1).max(500).optional() }).strict(), request.query, reply, 'query')
+    if (!params || !query) return reply
     noStore(reply)
     try {
       const conversation = await readConnectedMailConversation(
-        prisma, resolved.mailActor, params, serviceDeps,
+        prisma, resolved.mailActor, { ...params, ...query }, serviceDeps,
       )
       return createApiResponse(conversation)
     } catch (error) {
       return fail(reply, error)
     }
+  })
+
+  app.post('/api/mail/accounts/:source/:accountId/threads/:threadId/read', async (request, reply) => {
+    const resolved = actor(request, reply)
+    if (!resolved || !requireMailMutationRequest(request, reply, deps)) return reply
+    const params = parseInput(ConnectedMailConversationParamsSchema, request.params, reply, 'params')
+    const body = parseInput(ConnectedMailMarkReadInputSchema, request.body, reply)
+    if (!params || !body) return reply
+    noStore(reply)
+    try {
+      await markConnectedMailConversationRead(prisma, resolved.mailActor, { ...params, ...body }, serviceDeps)
+      return createApiResponse({ markedRead: true })
+    } catch (error) { return fail(reply, error) }
   })
 
   app.get('/api/mail/accounts/:source/:accountId/send-actions/:actionId', async (request, reply) => {

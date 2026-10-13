@@ -1,5 +1,6 @@
 import type { PrismaClient } from '@prisma/client'
 import { writeAuditEntryInTransaction } from '@nessie/db'
+import { MailAutomationStoredSettingsSchema } from '@nessie/schemas'
 
 import { MailboxConnectionError } from './mailbox-connections.js'
 
@@ -54,6 +55,12 @@ export const transferPrivateMailbox = async (
     if (!recipient || (!organization?.externalOrgId && recipient.deactivatedAt) || !localTeamMember) {
       throw new MailboxConnectionError('not_permitted', 'Choose another current member of this team.')
     }
+    const current = await tx.mailboxConnection.findFirst({ where: {
+      id: connection.id, ownerUserId: input.ownerUserId, ownershipRevision: connection.ownershipRevision,
+    }, select: { mailAutomationSettings: true } })
+    const settings = MailAutomationStoredSettingsSchema.safeParse(current?.mailAutomationSettings)
+    const routingIds = settings.success
+      ? Object.values(settings.data.teams).flatMap((team) => Object.values(team.routingTriggerIds)) : []
     const changed = await tx.mailboxConnection.updateMany({ where: {
       id: connection.id, organizationId: input.organizationId,
       ownerUserId: input.ownerUserId, teamId: null,
@@ -63,10 +70,17 @@ export const transferPrivateMailbox = async (
       ownershipRevision: { increment: 1 },
       eventClaimId: null, eventLeaseUntil: null, eventRetryAt: null,
       eventMode: null, mailStatus: null, lastMailCheckAt: null, lastMailReconciledAt: null,
+      mailAutomationSettings: {}, mailFolderStatus: {},
     } })
     if (changed.count !== 1) {
       throw new MailboxConnectionError('connection_not_found', 'That private mailbox is no longer yours.')
     }
+    if (routingIds.length) await tx.agentTrigger.updateMany({ where: {
+      id: { in: routingIds }, AND: [
+        { config: { path: ['createdByUserId'], equals: input.ownerUserId } },
+        { config: { path: ['mailboxRouting', 'accountId'], equals: connection.id } },
+      ],
+    }, data: { enabled: false } })
     await tx.mailboxConnectionAgentAccess.deleteMany({ where: { connectionId: connection.id } })
     await writeAuditEntryInTransaction(tx, {
       action: 'mailbox.connection.transferred', actorId: input.ownerUserId, actorType: 'user',

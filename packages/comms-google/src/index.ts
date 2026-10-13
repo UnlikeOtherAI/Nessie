@@ -97,3 +97,5 @@ export {
   searchGoogleContacts,
   type GoogleContact,
 } from './contacts/people.js'
+
+export { markGmailMessagesRead } from './gmail/read-state.js'

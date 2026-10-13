@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { AGENT_IDENTIFIER_PRESENTATION_INSTRUCTION } from '@nessie/schemas'
 
 import {
   BUILTIN_TOOL_DEFINITIONS,
@@ -126,6 +127,7 @@ test('a capability worker is offered every schema of a group the main catalog ca
   assert.match(String(first.messages[0]?.content), /HubSpot \(team team-1\)/)
   assert.match(String(first.messages[0]?.content), /already loaded/)
   assert.match(String(first.messages[0]?.content), /system_tool_feedback/)
+  assert.ok(String(first.messages[0]?.content).includes(AGENT_IDENTIFIER_PRESENTATION_INSTRUCTION))
   // Product awareness adds system turns around the transcript; the task is the first user turn.
   const task = first.messages.find((message) => message.role === 'user')
   assert.equal(task?.content, 'Task:\nNajdi tři poslední faktury pro Acme, pls.')

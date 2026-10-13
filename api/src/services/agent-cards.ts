@@ -88,6 +88,7 @@ export const loadReadableCard = async (
       responseMessageId: true,
       browserLogin: true,
       modelReplacement: true,
+      mailCompose: true,
       resumeState: true,
       resolvedActionKey: true,
       resolvedAt: true,

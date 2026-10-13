@@ -2,6 +2,7 @@ import { channelInTeamWhere, selectedTeamIdOf, workflowInstallationInTeamWhere }
 import type { PrismaClient } from '@prisma/client'
 import { isJsonRecord } from '@nessie/runtime'
 import type { TriggerEventDispatchJobPayload } from '@nessie/schemas'
+import { readMailArrivalRouting, mailArrivalRoutingAllowsTrigger } from './mail-automation-routing.js'
 import { queueTriggerRun } from './trigger-run.js'
 import { queueWorkflowTriggerRun } from './workflow-trigger-run.js'
 import { EMAIL_RECEIVED_EVENT_TYPE } from './comms-arrival-triggers.js'
@@ -51,6 +52,11 @@ export const dispatchEventTriggers = async (
   // match — an event of one team never wakes another's automation
   // (docs/standards/team-model.md).
   const eventTeamId = mail?.teamId ?? selectedTeamIdOf(input.actorContext.tenant)
+  const routing = mail ? await readMailArrivalRouting(prisma, {
+    organizationId: input.actorContext.tenant.organizationId, teamId: mail.teamId,
+    ownerUserId: mail.ownerUserId, payload: input.payload,
+  }) : null
+  if (routing?.action === 'none') return
   const triggers = await prisma.agentTrigger.findMany({
     where: {
       enabled: true,
@@ -103,6 +109,7 @@ export const dispatchEventTriggers = async (
   })
 
   for (const trigger of triggers) {
+    if (routing && !mailArrivalRoutingAllowsTrigger(routing, trigger)) continue
     if (mail && !(await canReceiveEmailArrival(prisma, {
       ownerUserId: mail.ownerUserId,
       organizationId: input.actorContext.tenant.organizationId,

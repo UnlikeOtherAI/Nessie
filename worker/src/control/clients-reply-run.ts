@@ -3,6 +3,8 @@ import {
   AuthorizedActionContextSchema,
   CLIENTS_AGENT_REPLY_CAPS,
   CLIENTS_REPLY_PURPOSE,
+  resolveMailAutomationAction,
+  withActionContext,
   type CommsAgentWakeJobPayload,
 } from '@nessie/schemas'
 import {
@@ -24,6 +26,7 @@ import {
   renderClientsReplyKickoff,
 } from './clients-reply-kickoff.js'
 import { claimThreadRunOrPend, lockThreadRunSlot } from '../run/thread-serialization.js'
+import { captureClientsReplyBillingOrigin } from './clients-reply-billing.js'
 
 /**
  * `queueClientsReplyRun`: a customer's new message wakes the channel's
@@ -47,6 +50,7 @@ import { claimThreadRunOrPend, lockThreadRunSlot } from '../run/thread-serializa
 export type ClientsReplySkipReason =
   | 'no_responder' | 'person_owns' | 'paused' | 'channel_not_sending'
   | 'needs_routing' | 'authority_lost' | 'limit_reached' | 'historical'
+  | 'automation_disabled'
 
 export type ClientsReplyRunOutcome =
   | { kind: 'started' | 'pended' | 'folded' }
@@ -94,13 +98,13 @@ export const queueClientsReplyRun = async (
   options: { now?: Date } = {},
 ): Promise<ClientsReplyRunOutcome> => {
   const now = options.now ?? new Date()
-  const [endpoint, responder, conversation] = await Promise.all([
+  const [endpoint, responder, conversation, stream] = await Promise.all([
     tx.commsEndpoint.findFirst({
       where: { id: arrival.endpointId, organizationId: arrival.organizationId },
       select: {
         id: true, organizationId: true, teamId: true, label: true, provider: true, status: true,
         roomChannelId: true, monitorUserId: true,
-        mailboxConnection: { select: { status: true, teamId: true } },
+        mailboxConnection: { select: { status: true, teamId: true, mailAutomationSettings: true } },
         metaPageConnection: { select: { status: true } },
         smsAllocations: { where: { endedAt: null }, select: { number: { select: {
           status: true, routingReady: true, registrationReady: true,
@@ -112,8 +116,11 @@ export const queueClientsReplyRun = async (
       where: { id: arrival.conversationId, organizationId: arrival.organizationId },
       select: { id: true, assignedUserId: true, automationPausedAt: true, state: true, agentThreadId: true },
     }),
+    tx.commsStream.findFirst({ where: { id: arrival.streamId, endpointId: arrival.endpointId,
+      conversations: { some: { conversationId: arrival.conversationId } } },
+    select: { customerDisplayName: true, providerFolderId: true, mailAutomationExcluded: true } }),
   ])
-  if (!endpoint || !responder || !conversation) return skipped('no_responder')
+  if (!endpoint || !responder || !conversation || !stream) return skipped('no_responder')
   // A person always wins: an assigned or paused conversation wakes nobody.
   if (conversation.assignedUserId) return skipped('person_owns')
   if (conversation.automationPausedAt) return skipped('paused')
@@ -128,6 +135,9 @@ export const queueClientsReplyRun = async (
     return skipped('channel_not_sending')
   }
   if (endpoint.provider === 'email') {
+    const action = resolveMailAutomationAction(endpoint.mailboxConnection?.mailAutomationSettings,
+      endpoint.teamId, [stream.providerFolderId ?? 'INBOX'], { automationExcluded: stream.mailAutomationExcluded })
+    if (action === 'none' || (action !== 'inherit' && action !== responder.agentId)) return skipped('automation_disabled')
     const [access, message] = await Promise.all([
       tx.commsEndpointAgentAccess.findUnique({ where: { endpointId_agentId: {
         endpointId: endpoint.id, agentId: responder.agentId,
@@ -149,14 +159,15 @@ export const queueClientsReplyRun = async (
     await pauseCommsConversationForAgent(tx, { ...pause, reason: 'authority' })
     return skipped('authority_lost')
   }
+  const billingOrigin = await captureClientsReplyBillingOrigin(tx, {
+    organizationId: endpoint.organizationId, teamId: endpoint.teamId, grantorUserId: responder.grantorUserId,
+  })
+  if (!billingOrigin) return skipped('authority_lost')
   if (await atReplyLimit(tx, conversation.id, now)) {
     await pauseCommsConversationForAgent(tx, { ...pause, reason: 'limit' })
     return skipped('limit_reached')
   }
 
-  const stream = await tx.commsStream.findUnique({
-    where: { id: arrival.streamId }, select: { customerDisplayName: true },
-  })
   const customerLabel = stream?.customerDisplayName ?? `${PROVIDER_NAMES[endpoint.provider] ?? 'Clients'} customer`
   const { threadId, room } = await ensureCommsConversationThread(tx, {
     conversation, endpoint, agentId: responder.agentId, customerLabel,
@@ -180,7 +191,7 @@ export const queueClientsReplyRun = async (
   })
   // As the agent, and never as a person: nobody's identity stands behind a
   // stranger's message.
-  const actorContext = buildAgentActorContext({
+  const actorContext = withActionContext(buildAgentActorContext({
     agentId: responder.agentId,
     channelId: room.id,
     effectiveUserId: null,
@@ -189,7 +200,7 @@ export const queueClientsReplyRun = async (
     source: CLIENTS_REPLY_PURPOSE,
     teamId: room.teamId,
     threadId,
-  })
+  }), { billingOrigin })
   const claim = await claimThreadRunOrPend(tx, {
     agentId: responder.agentId,
     threadId,

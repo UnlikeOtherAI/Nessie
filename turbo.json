@@ -27,6 +27,9 @@
       "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/api/prisma/**", "$TURBO_ROOT$/api/src/services/agent-mail-folders.ts"],
       "env": ["DATABASE_URL", "TZ", "NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION", "NESSIE_ENCRYPTION_KEY_RING"]
     },
+    "test:auth-refresh": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
+    "@nessie/runtime#test:queue-notify": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
+    "test:mail-product": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
     "test:executor-cancellation": {
       "dependsOn": ["^build", "@nessie/local-inference-host#build"],
       "cache": false,

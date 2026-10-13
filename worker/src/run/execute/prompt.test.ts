@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { AGENT_IDENTIFIER_PRESENTATION_INSTRUCTION } from '@nessie/schemas'
 
 import { buildModelPrompt } from './prompt.js'
 import { finalizeProvenancedProviderInput } from './provenanced-provider-input.js'
@@ -81,6 +82,21 @@ test('the system prompt tells the agent to link to tool-sourced locations, not d
   assert.match(systemContent(messages), /Link to the resource itself using the link returned by its lookup tool/)
   assert.match(systemContent(messages), /use nessie_link with the returned name and identifiers/)
   assert.match(systemContent(messages), /Use names and clickable links, not IDs or GUIDs, unless the person asks/)
+})
+
+test('human reference guidance covers shared, personal and delegated agents without stripping tool references', () => {
+  for (const variant of ['shared', 'personal_assistant', 'delegated'] as const) {
+    const context = makeContext('Aria')
+    if (variant === 'personal_assistant') context.agent.agentKind = 'personal_assistant'
+    if (variant === 'delegated') context.agent.parentAgentId = 'parent-agent'
+    const event = 'Mailbox arrival: connectionId=opaque-connection; uidValidity=718484503; uid=173'
+    const messages = buildModelPrompt([], context, 'Vyřiď nové zprávy', null, { emailConversation: event })
+    const instruction = systemContent(messages)
+    assert.equal(instruction.split(AGENT_IDENTIFIER_PRESENTATION_INSTRUCTION).length - 1, 1)
+    assert.match(instruction, /email UIDs.*provider message or thread IDs/)
+    assert.match(instruction, /subject or earlier chat is not a request to show it/)
+    assert.ok(messages.some((message) => message.content === event), 'tools still need exact machine references')
+  }
 })
 
 test('an agent with card_post receives the compact secret-form instruction', () => {

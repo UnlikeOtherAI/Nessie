@@ -98,6 +98,12 @@ export type ExecutionDependencies = {
 }
 
 export type RunContext = {
+  /** Server-verified unattended mail dispatch; presentation is decided at completion. */
+  mailAutomation?: boolean
+  mailAutomationNeedsAttention?: boolean
+  mailAutomationToolFailed?: boolean
+  mailDecisionCardDelivered?: boolean
+  deferredMailDoorway?: import("@nessie/schemas").MailPresentToolInput
   assertContextSources?: () => Promise<void>
   archiveProviderRequest?: (input: { body: string; model: string; protocol: 'jev_evaluate';
     requestId: string }) => Promise<string>

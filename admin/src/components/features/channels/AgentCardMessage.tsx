@@ -133,6 +133,7 @@ export const AgentCardMessage = ({
   if (!cardId) return null
   const card = query.data
   if (!card) return null
+  if (card.status === 'cancelled' && card.service?.key === 'mail') return null
 
   // A settled card shows what the server recorded, never leftover local form
   // state — the two are different facts and only one of them is the answer.
