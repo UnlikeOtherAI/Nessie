@@ -10115,6 +10115,19 @@ model PersonalAssistantMailAssignment {
   @@map("personal_assistant_mail_assignments")
 }
 
+/// Exact record of the user-approved historical agent-name remediation.
+model AgentNameRemediation {
+  id           String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  agentId      String @map("agent_id") @db.Uuid
+  oldName      String @map("old_name")
+  newName      String @map("new_name")
+  migrationKey String @map("migration_key")
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  @@unique([agentId, migrationKey])
+  @@map("agent_name_remediations")
+}
+
 /// Custom sending domains verified in the deployment's own SES account (P2,
 /// behind NESSIE_EMAIL_CUSTOM_DOMAINS). Stores the SES-returned DKIM tokens as
 /// facts; the DNS records an operator pastes are rendered from them at read

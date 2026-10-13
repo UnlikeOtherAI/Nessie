@@ -14,8 +14,11 @@ mail label and collision number. An organisation-scoped transaction lock and
 unique constraints reserve assignments and mailbox identities. Ordinary names
 use a team-scoped database expression index over trimmed, normalized, lowercase
 names, covering direct creation, Designer, Store installation and rename writes.
-Migration reports historical colliding agent ids and requires explicit
-remediation instead of changing names automatically.
+The user approved historical remediation on 2026-10-13: retain the oldest row's
+name and give newer duplicates `(2)`, increasing only when that suffix is
+already reserved. The preceding migration records every exact change in
+`agent_name_remediations`; the index migration still reports and refuses any
+remaining collision rather than silently changing it.
 
 New database capability defaults are off. Existing active mailboxes preserve
 their earlier explicit allocation and send-policy permissions during migration.

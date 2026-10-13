@@ -1,4 +1,6 @@
 import type { PrismaClient } from '@prisma/client'
+import { canReadAgentMailbox } from '@nessie/runtime'
+import type { UoaSessionIdentity } from '@nessie/schemas'
 
 import { emailConversationScope, type ConsumedSourceSink } from './disclosure-basis.js'
 
@@ -39,9 +41,17 @@ export const loadEmailConversationContext = async (
      * has no claim to.
      */
     agentId: string
+    organizationId: string
+    teamId: string | null
+    userId: string | null
+    uoaIdentity?: UoaSessionIdentity
     consumedSources: ConsumedSourceSink
   },
 ): Promise<EmailConversationContext | null> => {
+  if (!input.userId || !await canReadAgentMailbox(prisma, {
+    mailboxId: input.mailboxId, organizationId: input.organizationId,
+    teamId: input.teamId, userId: input.userId, uoaIdentity: input.uoaIdentity,
+  })) return null
   const conversation = await prisma.emailConversation.findFirst({
     select: {
       id: true,
