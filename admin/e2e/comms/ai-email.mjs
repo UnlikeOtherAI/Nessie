@@ -63,7 +63,7 @@ try {
     await message.waitFor()
     assert(await message.inputValue() === edited, 'Email edits did not survive reload')
     assert(requests.length === 1, 'Reopening the saved draft generated another reply')
-    await dialog.getByRole('button', { name: 'Send', exact: true }).click()
+    await dialog.getByRole('button', { name: 'Send email', exact: true }).click()
     await page.getByText('Reply sent.', { exact: true }).waitFor()
     assert(JSON.parse(replies()[1].body).body === edited, 'The email card did not send the edited text')
     await page.getByRole('button', { name: 'AI Email', exact: true }).click()
