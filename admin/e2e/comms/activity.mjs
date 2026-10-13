@@ -47,6 +47,7 @@ const run = async () => {
         const inRoom = url.pathname.startsWith(`/api/channels/${room.id}`)
           || [thread.id, conversation.id].some((id) => url.pathname.startsWith(`/api/threads/${id}/`))
         if (!inRoom) return route.fallback()
+        if (url.pathname.endsWith('/call')) return route.fallback()
         if (url.pathname.endsWith('/stream')) return route.fulfill({
           body: ': connected\n\n', contentType: 'text/event-stream',
         })
