@@ -33,6 +33,9 @@ export const clientsConversationReview = async ({ adminUrl, assert, browser, sho
       }
       if (path === `/api/approvals/${approvalId}/resolve`) {
         writes.push(request.postDataJSON())
+        if (resolution === 'approved' && writes.length === 1) return route.fulfill({ status: 503,
+          contentType: 'application/json', body: JSON.stringify({ error: { code: 'AUTHORITY_UNAVAILABLE',
+            message: 'Mailbox permissions could not be checked. Try again.' } }) })
         fixture.setConversationAutomation({ ...waiting, state: 'on' })
         return route.fulfill({ contentType: 'application/json', body: JSON.stringify({ data: {} }) })
       }
@@ -80,8 +83,17 @@ export const clientsConversationReview = async ({ adminUrl, assert, browser, sho
       assert(writes.length === 0, 'closing review resolved the draft')
       await review.click()
       await form.getByRole('button', { name: resolution === 'approved' ? 'Send email' : 'Cancel', exact: true }).click()
+      if (resolution === 'approved') {
+        await form.getByRole('alert').waitFor()
+        assert(await form.getByRole('alert').textContent()
+          === 'The service is temporarily unavailable. Try again in a moment.', 'a refused Send hid its localized error')
+        assert(writes.length === 1, 'a refused Send automatically retried')
+        await shot(page, `${width}-clients-conversation-review-refused-send`)
+        await form.getByRole('button', { name: 'Send email', exact: true }).click()
+      }
       await form.waitFor({ state: 'detached' })
-      assert(writes.length === 1 && writes[0].resolution === resolution, 'review bypassed original approval')
+      assert(writes.length === (resolution === 'approved' ? 2 : 1)
+        && writes.every(write => write.resolution === resolution), 'review bypassed original approval')
       assert(activityReads.length === 0, 'draft review read or joined the private activity room')
       assert(errors.length === 0, errors.join('\n'))
       assert(fixture.shell.unhandled.length === 0, JSON.stringify(fixture.shell.unhandled))
