@@ -1,9 +1,10 @@
 # Personal ChatGPT inference through the executor
 
-Status: revised after Astra's first review; awaiting approval of this revision.
-Implementation must not start until review findings are resolved and Astra
-explicitly approves the revised plan. Approval is a design review, not OpenAI
-partner approval or a substitute for implementation verification.
+Status: approved by Astra for technical architecture and user experience on
+2026-10-13. Reviewed design commit: `0ac069cafaff46aeca3a1b520dbaf221830b28a9`.
+All identified design blockers are resolved; implementation may proceed against
+this plan. Approval is a design review, not OpenAI partner approval or a
+substitute for implementation tests, rendered/native flows or live verification.
 
 ## Outcome and scope
 
