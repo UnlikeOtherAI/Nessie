@@ -50,7 +50,7 @@ try {
   await reason.waitFor()
   assert.equal(
     await agentAdd.getAttribute('title'),
-    'Only an organisation owner or admin can add or remove agents here',
+    'Only an organisation owner or admin can add or remove agents here.',
     'the disabled control says who can use it',
   )
 
