@@ -61,10 +61,11 @@ export const row = (overrides: Partial<DraftRow> = {}): DraftRow => ({
   ...overrides,
 })
 
-export const claimedRow = (overrides: Partial<DraftRow> = {}) => row({
-  heldHumanSendFingerprint: baseFingerprint, state: 'sending',
-  sendAfter: new Date('2026-09-02T09:59:59.000Z'), ...overrides,
-})
+export const claimedRow = (overrides: Partial<DraftRow> = {}) => {
+  const seed = row({ state: 'sending', sendAfter: new Date('2026-09-02T09:59:59.000Z'), ...overrides })
+  return { ...seed, heldHumanSendFingerprint: overrides.heldHumanSendFingerprint === undefined
+    ? seed.contentFingerprint : overrides.heldHumanSendFingerprint }
+}
 
 export const makePrisma = (seed: DraftRow) => {
   const state = { row: seed }
