@@ -210,7 +210,8 @@ export const useAgentConfigForm = ({
     state.localManifestDigest,
   )
   const localSelection = Boolean(selectedModel && modelOptionUsesExecutor(selectedModel))
-  const blocker = saveBlockedReason({
+  const blocker = state.provider === 'executor/chatgpt' && state.effort === 'none'
+    ? i18n.t('config.personalEffortRequired', { ns: 'agentPage' }) : saveBlockedReason({
       action: isEdit ? 'save' : 'create',
       hasModel: Boolean(selectedModel),
       hasName: Boolean(state.name.trim()),
@@ -255,7 +256,7 @@ export const useAgentConfigForm = ({
 
   /** Saves the form; resolves to the stored agent, or null when nothing was saved. */
   const save = async (): Promise<AgentRecord | null> => {
-    if (!state.name.trim() || !selectedModel) return null
+    if (blocker !== null || !selectedModel) return null
     setSaveError(null)
     try {
       if (agent && modelOnly) {

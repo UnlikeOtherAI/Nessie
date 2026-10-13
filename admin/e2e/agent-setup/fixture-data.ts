@@ -162,10 +162,12 @@ export const tools = [
 
 /** An agent that exists, for its Settings tab: on Standard, or on a model that is no level. */
 export const agent = (current: string): AgentRecord => ({
+  channelIds: [],
   createdAt: '2026-09-30T09:00:00.000Z',
   defaultRunCreditCap: null,
   effort: 'medium',
   id: AGENT_ID,
+  lastActivityAt: '2026-10-01T09:00:00.000Z',
   model: current === 'custom' ? kimi.model : 'gpt-5-mini',
   name: 'Delivery Helper',
   organizationId: ORG,
@@ -180,4 +182,4 @@ export const agent = (current: string): AgentRecord => ({
   toolPolicy: current === 'mixed' ? { web_fetch: false } : {},
   updatedAt: '2026-10-01T09:00:00.000Z',
   visibility: 'team',
-} as unknown as AgentRecord)
+})

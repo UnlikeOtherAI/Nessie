@@ -83,6 +83,7 @@ export const AgentModelField = ({
 }: AgentModelFieldProps) => {
   const { t } = useTranslation('agents')
   const unavailable = Boolean((model || provider) && !selected)
+  const personalPlan = provider === 'executor/chatgpt'
   return (
     <div className="grid gap-1.5">
       <FieldLabel htmlFor="agent-model">{t('designer.model')}</FieldLabel>
@@ -99,16 +100,16 @@ export const AgentModelField = ({
         tiers={tiers}
         value={selected}
       />
-      {unavailable ? <ModelUnavailableNotice model={model} /> : null}
+      {unavailable ? <ModelUnavailableNotice model={model} provider={provider} /> : null}
       {selected ? <SelectionDetail profiles={profiles} selected={selected} tiers={tiers} /> : null}
       {selected && modelOptionUsesExecutor(selected)
         ? <LocalModelNotice option={selected} /> : null}
-      {selected?.source !== 'personal_plan' ? <p className="form-field-help text-xs leading-5 text-[color:var(--tx3)]">
+      {!personalPlan ? <p className="form-field-help text-xs leading-5 text-[color:var(--tx3)]">
         {t('overhaul.localIntro')}{' '}
         <Link className="underline" to="/settings/accounts?tab=ai">{t('overhaul.connectedAccounts')}</Link>
         {t('overhaul.localNoCloud')}
       </p> : null}
-      {error ? <p className="text-xs text-[color:var(--danger-text)]" role="alert">{error}</p> : null}
+      {error && !personalPlan ? <p className="text-xs text-[color:var(--danger-text)]" role="alert">{error}</p> : null}
     </div>
   )
 }

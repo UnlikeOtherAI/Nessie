@@ -247,3 +247,11 @@ The personal sealed request preserves explicit reasoning effort `none`, includin
 Schema coverage round-trips personal `none` through JSON with thinking disabled and verifies the physical request refuses it.
 
 Version source admission acquires the model Save advisory before chunk mutation. Both core migration transactions acquire that same advisory before the core migration lock or any core/agent row write. Retained omission remains terminal after transaction release and delayed queue delivery; remaining fixture contention execution is pending.
+
+The headless agent-setup private journey passes at 1280/390px: atomic create with
+the ordinary catalogue unavailable, owner-only picker after audience changes,
+source-safe missing-account repair, About without opaque profile/binding IDs,
+and explicit stored-`none` repair to `max` through the actual Save body. The
+screenshots were visually inspected; all seven locale, touched ESLint and
+navigation/Markdown checks pass. Installed authentication-to-answer verification
+is still pending and is not established by these browser fixtures.
