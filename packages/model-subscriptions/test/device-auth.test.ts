@@ -128,7 +128,7 @@ test('every OAuth adapter can refresh, and dispatches to its own pinned origin',
 
 })
 
-test('Grok carries its own transport header, Codex identifies Nessie as the caller', () => {
+test('Grok carries its own transport header', () => {
   const grok = requireSubscriptionAdapter('grok')
   assert.equal(grok.transport.runtimeProvider, 'grok-subscription')
   assert.equal(

@@ -145,9 +145,7 @@ for (const provider of ['kimi', 'grok', 'deepseek', 'glm'] as const) {
 for (const provider of ['kimi', 'grok', 'deepseek', 'glm'] as const) {
   test(`${provider} adapter accepts a future ID and preserves provider metadata`, async () => {
     const original = globalThis.fetch
-    globalThis.fetch = async () => Response.json(provider === 'openai_codex'
-      ? { models: [{ slug: 'future-id-with-dashes', visibility: 'list', context_window: 524288 }] }
-      : { data: [{ id: 'future-id-with-dashes', context_length: 524288 }] })
+    globalThis.fetch = async () => Response.json({ data: [{ id: 'future-id-with-dashes', context_length: 524288 }] })
     try {
       assert.deepEqual(await requireSubscriptionAdapter(provider).discoverModels({ accessToken: 'test-only-key' }),
         [{ model: 'future-id-with-dashes', displayName: 'future-id-with-dashes',
