@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto'
 
 import {
   canonicalDraftFingerprintInput,
+  attachmentFingerprint,
   type GmailDraftContent,
   type OutboundMessage,
 } from '@nessie/comms-google'
@@ -31,7 +32,8 @@ export const fingerprintOf = (draft: GmailDraftContent): string =>
     inReplyTo: draft.inReplyTo,
     references: draft.references,
     threadId: draft.threadId,
-    attachmentIds: draft.attachments.map((attachment) => `${attachment.filename}:${attachment.sizeBytes}`),
+    attachmentIds: draft.attachments.map((attachment) => attachment.fingerprint
+      ?? `${attachment.filename}:${attachment.sizeBytes}`),
   })
 
 export const fingerprintMessage = (message: OutboundMessage, threadId?: string): string =>
@@ -44,6 +46,5 @@ export const fingerprintMessage = (message: OutboundMessage, threadId?: string):
     inReplyTo: message.inReplyTo,
     references: message.references,
     threadId,
-    attachmentIds: (message.attachments ?? []).map((attachment) =>
-      `${attachment.filename}:${attachment.content.byteLength}`),
+    attachmentIds: (message.attachments ?? []).map(attachmentFingerprint),
   })

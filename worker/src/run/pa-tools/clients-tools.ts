@@ -1,6 +1,7 @@
 import { createMetaGraphClient, readMetaAppConfig, type MetaGraphClient } from '@nessie/comms-meta'
 import {
   CLIENTS_AGENT_REPLY_CAPS,
+  EmailAttachmentIdsSchema,
   CLIENTS_REPLY_PURPOSE,
   CommsConversationStateSchema,
 } from '@nessie/schemas'
@@ -21,6 +22,7 @@ import {
   smsAgentPrepaidAuthority,
 } from '@nessie/team-admin'
 import { z } from 'zod'
+import { loadRunEmailAttachments } from './email-attachments.js'
 
 import { resolveWorkerAtRestKeyRing } from '../../at-rest-key-ring.js'
 import type { BuiltinToolRuntimeContext } from '../tool-types.js'
@@ -56,6 +58,7 @@ const ReadSchema = z.object({
 }).strict()
 
 const ReplySchema = z.object({
+  attachmentIds: EmailAttachmentIdsSchema.optional(),
   replyToken: z.string().max(1_000),
   text: z.string().trim().min(1).max(10_000),
 }).strict()
@@ -211,8 +214,13 @@ export const runClientsReplyTool = async (
     where: { clientRequestId: idempotencyKey }, select: { id: true },
   })
   if (!replayed && !await tokenStillCurrent(context, target, token)) throw new Error(CLIENTS_CHANGED)
+  if (args.attachmentIds?.length && target.channel.provider !== 'email') {
+    throw new Error('File attachments through this tool require an email channel.')
+  }
+  const files = await loadRunEmailAttachments(context, args.attachmentIds)
   try {
     const replyInput = {
+      files,
       organizationId: context.channel.organizationId,
       conversationId: token.c,
       streamId: token.s,

@@ -20,6 +20,7 @@ const envelope = (data) => ({ data })
 export const createMailFixtures = ({ superAdmin = false } = {}) => {
   const calls = []
   const unhandled = []
+  let uploadSequence = 0
   let doorwayAllowed = true
   let doorwayVisible = false
   let gmailApprovalCardVisible = false
@@ -203,6 +204,13 @@ export const createMailFixtures = ({ superAdmin = false } = {}) => {
     const json = (data, status = 200) => route.fulfill({
       contentType: 'application/json', body: JSON.stringify(envelope(data)), status,
     })
+    if (pathname === '/api/uploads' && method === 'POST') {
+      uploadSequence += 1
+      return json({ id: `aaaaaaaa-aaaa-4aaa-8aaa-${String(uploadSequence).padStart(12, '0')}`,
+        organizationId: ids.organization, uploaderId: ids.user, filename: 'fixture-file', mime: 'application/pdf',
+        sizeBytes: '4', kind: 'file', createdAt: now })
+    }
+    if (pathname.startsWith('/api/attachments/') && method === 'DELETE') return json(null)
 
     if (pathname === '/api/auth/me') return json(me)
     if (pathname === '/api/auth/providers') return json([])

@@ -103,6 +103,8 @@ before changing their data, publishers, actions or layout.
 - Generated-document recovery uses `test:document-recovery` through Turbo and the headless `@nessie/admin` `test:e2e:document-recovery` journey; see [document recovery](docs/testing/document-recovery.md).
 - **The full testing standard** — why only the Turbo path is valid, the local worker-before-api ordering, the cross-platform isolated test runner and bounded `TURBO_CONCURRENCY` build limit, process/memory limits, the shared-database discipline (no global mutations, counts, or poller assumptions), Prisma-fake obligations, the mock-LLM harness, and the local SMTP/IMAP wire smoke: read [docs/standards/testing.md](docs/standards/testing.md) before writing or debugging any test.
 
+Attachment sending across Gmail, SMTP/IMAP and hosted agent mail uses `test:email-attachments` through Turbo with `DATABASE_URL` exported; see [attachment sending](docs/testing/email-attachments.md).
+
 Shared email Clients responder intake, SMTP admission and loop protection use
 `test:clients-email` through Turbo with `DATABASE_URL` exported; see
 [connected mailboxes](docs/standards/connected-mailboxes.md#shared-mailbox-enrollment-in-clients).

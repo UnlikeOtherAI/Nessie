@@ -110,3 +110,14 @@ file is the rule**.
   fresh listing still fetches the bytes and is matched to the one listed
   attachment of exactly that size; different files of the same size are
   refused rather than guessed between.
+
+### Outbound files
+
+Gmail draft tools and Mail compose accept stored attachment IDs. Draft reads
+capture provider attachment bytes without storing a mailbox copy, under the
+10-file / 25 MiB outbound limit. Plain-text drafts containing files can be
+edited and sent. Edits retain existing files and append new distinct files.
+The content fingerprint includes filename, MIME type, byte length and SHA-256,
+so a same-size replacement invalidates approval. Final dispatch rebuilds MIME
+from the captured body and files; it never sends the mutable provider draft ID.
+Rich body alternatives retain their existing refusal.

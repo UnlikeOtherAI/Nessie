@@ -9,6 +9,8 @@ import {
   resolveOutboundRecipients,
   type RunMailbox,
 } from './agent-email-context.js'
+import { loadRunEmailAttachments } from './email-attachments.js'
+import { fileServiceFor } from '../file-service.js'
 
 /**
  * The agent's own mailbox, as tools.
@@ -183,10 +185,12 @@ export const runEmailSendTool = async (
   // than minting a second.
   const { queueOutboundEmail } = await import('../../control/agent-email/outbound.js')
   const config = mailbox.config
+  const attachments = await loadRunEmailAttachments(context, args.attachmentIds)
 
   const queued = await queueOutboundEmail(
-    { config, prisma: context.prisma, transport: mailbox.transport },
+    { config, prisma: context.prisma, transport: mailbox.transport, files: fileServiceFor(context.prisma) },
     {
+      attachments,
       bcc: resolved.bcc,
       cc: resolved.cc,
       conversationId: resolved.conversationId,

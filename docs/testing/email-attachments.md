@@ -1,0 +1,17 @@
+# Email attachment sending
+
+The supported send transports are Gmail, connected SMTP/IMAP (personal and
+team mailboxes, including Clients), and hosted agent mail through SESv2.
+Microsoft OAuth currently supplies intake, not an independent send transport;
+Microsoft mailboxes connected through SMTP use the same attachment sender.
+Incoming attachment display is outside this change.
+
+Run the focused `test:email-attachments` Turbo task with `DATABASE_URL` exported
+for schemas, runtime, comms-google, team-admin, worker and API. Worker PostgreSQL
+coverage verifies accounted snapshots, replay and preparation recovery. Provider
+fixtures prove Gmail and SMTP MIME contains the selected file bytes and preserve
+approval and ambiguous-delivery rules. No real recipient is contacted.
+
+Run the existing headless `@nessie/admin test:e2e:connected-mail` journey for the
+Mail picker on desktop and phone, upload completion, removal, draft reload and
+attachment IDs on Gmail and SMTP requests. Its provider requests are intercepted.

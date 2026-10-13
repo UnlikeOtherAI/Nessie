@@ -7,6 +7,7 @@ import type { BuiltinToolRuntimeContext } from '../tool-types.js'
 import { resolveActingMember, resolveEffectiveUserId, type ActingMember } from './access.js'
 import { recordMessageChannelRead } from './message-search-basis.js'
 import { recordProjectRead } from './ticket-context.js'
+import { resolveRunTeamId } from './access.js'
 
 /**
  * Who may read a stored file for a run, and what reading it puts in the
@@ -127,6 +128,20 @@ export const admitAttachmentRead = async (
   attachment: Attachment,
 ): Promise<void> => {
   if (!resolveEffectiveUserId(context)) {
+    // An autonomous agent can send its own pending exports in this team.
+    // A storage receipt proves authorship; a guessed upload ID grants nothing.
+    if (!attachment.messageId && !attachment.knowledgePageId && !attachment.emailMessageId
+      && !attachment.commsMessageId && !attachment.taskId && !attachment.executorCommandId
+      && attachment.uploaderId === null && context.actorContext.actor.actorType === 'agent') {
+      const receipt = await context.prisma.storageUsageEvent.findFirst({ where: {
+        attachmentId: attachment.id, organizationId: attachment.organizationId, operation: 'store',
+        actorType: 'agent', actorId: context.actorContext.actor.actorId, teamId: resolveRunTeamId(context),
+      }, select: { id: true } })
+      if (receipt) {
+        context.consumedSources?.add({ scopeType: 'agent', scopeId: context.actorContext.actor.actorId })
+        return
+      }
+    }
     // As in attachment_list: an autonomous run is bounded by its own channel.
     const ownChannel = { id: context.channel.id, organizationId: attachment.organizationId }
     if (!attachment.messageId) throw new Error(NOT_FOUND)

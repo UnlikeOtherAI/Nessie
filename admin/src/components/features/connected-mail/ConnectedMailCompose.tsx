@@ -11,6 +11,8 @@ import {
 import { draftKey, useDraft } from '../../../navigation/useDraft'
 import { FormField } from '../../shared/FormField'
 import { Input } from '../../shared/FormControls'
+import { ComposerAttachments } from '../channels/ComposerAttachments'
+import { ComposerAttachButton, useDraftComposerAttachments } from '../channels/DraftComposerAttachments'
 import {
   type ConnectedMailDraftResult,
   type MailAddress,
@@ -77,11 +79,13 @@ export const ConnectedMailCompose = ({
     // A reply's prefilled To/subject is a baseline, not an edited draft. The
     // draft primitive must therefore still hydrate a saved held-send action.
     isEmpty: (value) => !value.gmailDraftId && !value.gmailHeldSend && !value.mailboxSendActionId
+      && !value.attachments?.length
       && !value.mailboxSendNeedsCheck && !value.requestId
       && value.to === initial.to && value.cc === initial.cc && value.bcc === initial.bcc
       && value.subject === initial.subject && value.body === initial.body,
     revive: reviveMailComposeDraft,
   })
+  const files = useDraftComposerAttachments(draft)
   const createDraft = useConnectedMailDraft(address)
   const updateDraft = useUpdateConnectedMailDraft(address)
   const send = useConnectedMailSend(address)
@@ -222,12 +226,14 @@ export const ConnectedMailCompose = ({
 
   const submit = async () => {
     setError(null)
+    if (files.isUploading || files.staged.some((file) => file.status === 'error')) return
     if (!account.canSend) {
       setError(t('compose.sendUnavailable'))
       return
     }
     const current = draft.draft
     const input = {
+      attachmentIds: files.attachmentIds,
       bcc: recipients(draft.draft.bcc), body: draft.draft.body, cc: recipients(draft.draft.cc),
       // The provider-facing reply header is its RFC Message-ID, not the
       // mailbox-local UID/Gmail message id used by this reader's route.
@@ -305,6 +311,7 @@ export const ConnectedMailCompose = ({
         await draft.flush()
       } else {
         clearDraft()
+        files.clearStaged()
       }
       setSent({ ...result, id: result.id || result.actionId || gmailAction?.id || '' })
     } catch (cause) {
@@ -449,7 +456,16 @@ export const ConnectedMailCompose = ({
       {error ? <p aria-live="polite" className="text-sm text-[color:var(--danger)]">{error}</p> : null}
       {recreateGmailDraft ? <button className="admin-button admin-button-secondary" onClick={startNewGmailDraft} type="button">{t('compose.newGmailDraft')}</button> : null}
       {!account.canSend ? <p className="text-sm text-[color:var(--tx2)]">{t('compose.cannotSend')} {onOpenSettings ? <button className="font-semibold text-[color:var(--accent)]" onClick={onOpenSettings} type="button">{t('mail.openSettings')}</button> : t('compose.checkSettings')}</p> : null}
-      <div><button className="admin-button admin-button-primary" disabled={!account.canSend || gmailActionLocked || mailboxSendLocked || send.isPending || createDraft.isPending || updateDraft.isPending} type="submit">{send.isPending ? t('compose.sending') : t('compose.send')}</button></div>
+      <ComposerAttachments attachments={files} />
+      <div className="flex items-center gap-3">
+        <ComposerAttachButton disabled={!account.canSend || gmailActionLocked || mailboxSendLocked
+          || send.isPending || createDraft.isPending || updateDraft.isPending} files={files} testId="mail-compose-file-input" />
+        <button className="admin-button admin-button-primary" disabled={!account.canSend || gmailActionLocked
+          || mailboxSendLocked || send.isPending || createDraft.isPending || updateDraft.isPending
+          || files.isUploading || files.staged.some((file) => file.status === 'error')} type="submit">
+          {send.isPending ? t('compose.sending') : t('compose.send')}
+        </button>
+      </div>
     </form>
   )
 }

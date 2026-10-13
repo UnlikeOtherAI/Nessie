@@ -239,9 +239,9 @@ export const buildOutboundMime = (email: OutboundEmail): string => {
     assertHeaderSafe('Attachment content type', attachment.contentType)
     parts.push(
       `--${boundary}`,
-      `Content-Type: ${attachment.contentType}; name="${attachment.filename}"`,
+      `Content-Type: ${attachment.contentType}`,
       'Content-Transfer-Encoding: base64',
-      `Content-Disposition: attachment; filename="${attachment.filename}"`,
+      `Content-Disposition: attachment; filename*=UTF-8''${encodeURIComponent(attachment.filename)}`, 
       '',
       foldBase64(attachment.content.toString('base64')),
     )

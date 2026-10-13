@@ -65,7 +65,8 @@
     "test:local-memory": "node --test --test-concurrency=1 --import tsx test/agent-local-memories-db.test.ts test/agent-memories-forget-db.test.ts",
     "test:mail-events": "node --test --test-concurrency=1 --import tsx test/comms-persist.test.ts test/gmail-push-auth.test.ts test/mail-sync-settings.test.ts test/personal-assistant-trigger-routes.test.ts",
     "test:private-mailboxes": "node --test --test-concurrency=1 --import tsx test/private-mailbox-transfer-routes.test.ts",
-    "test:mail-product": "node --test --test-concurrency=1 --import tsx test/mail-automation-settings.test.ts test/connected-mail-routes.test.ts test/agent-card-press-after-commit.test.ts"
+    "test:mail-product": "node --test --test-concurrency=1 --import tsx test/mail-automation-settings.test.ts test/connected-mail-routes.test.ts test/agent-card-press-after-commit.test.ts",
+    "test:email-attachments": "node --test --test-concurrency=1 --import tsx test/connected-mail-routes.test.ts test/gmail-draft-status-route.test.ts test/gmail-send-approval-draft.test.ts"
   },
   "dependencies": {
     "@fastify/cookie": "^11.0.2",
