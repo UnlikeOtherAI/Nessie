@@ -89,6 +89,8 @@ export const CLIENTS_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
     parameters: {
       properties: {
         replyToken: { description: 'The replyToken from clients_read.', type: 'string' },
+        attachmentIds: { description: 'Stored file IDs to attach to an email reply (up to 10, 25 MiB total).',
+          items: { type: 'string' }, maxItems: 10, type: 'array' },
         text: { description: 'The reply, as plain text in the customer’s language.', type: 'string' },
       },
       required: ['replyToken', 'text'],

@@ -1,6 +1,14 @@
 import { ConnectedMailComposeInputSchema } from '@nessie/schemas'
+import type { StagedAttachment } from '../channels/useComposerAttachments'
+
+export const providerDraftFiles = (
+  files: { filename: string; sizeBytes: number; fingerprint?: string }[],
+): StagedAttachment[] =>
+  files.flatMap((file) => file.fingerprint ? [{ clientId: `gmail:${file.fingerprint}`, filename: file.filename,
+    sizeBytes: file.sizeBytes, emailFileFingerprint: file.fingerprint, pct: 100, status: 'done' as const }] : [])
 
 export type MailComposeDraft = {
+  attachments?: StagedAttachment[]
   bcc: string
   body: string
   cc: string
@@ -61,6 +69,14 @@ export const reviveMailComposeDraft = (stored: unknown): MailComposeDraft | null
     : undefined
   return hasFields
     ? {
+      ...(Array.isArray(record.attachments) ? { attachments: record.attachments.flatMap((entry): StagedAttachment[] => {
+        if (!entry || typeof entry !== 'object') return []
+        const file = entry as Partial<StagedAttachment>
+        if (!isUuid(file.attachmentId) || typeof file.clientId !== 'string' || typeof file.filename !== 'string'
+          || typeof file.sizeBytes !== 'number') return []
+        return [{ attachmentId: file.attachmentId, clientId: file.clientId, filename: file.filename,
+          sizeBytes: file.sizeBytes, pct: 100, status: 'done' }]
+      }) } : {}),
       bcc: String(record.bcc), body: String(record.body), cc: String(record.cc),
       ...(isUuid(record.gmailDraftId) ? { gmailDraftId: record.gmailDraftId } : {}),
       ...(gmailHeldSend ? { gmailHeldSend } : {}),

@@ -51,9 +51,13 @@ file is the rule**.
   and they ask too ([disclosure-boundaries.md](disclosure-boundaries.md) →
   "Organisation-wide reads"). The mailbox's own backing room is stored public
   and is exempt, as the room above must be; the lane is not persisted, so a
-  checkpoint continuation does not inherit it. No agent path reads an
-  email attachment yet (`email_read` renders text bodies; `email_send` takes
-  no attachments); the first to do so stamps its message's conversation scope.
+  checkpoint continuation does not inherit it. `email_send` accepts stored `attachmentIds` (10 files, 25 MiB total).
+  File admission stamps provenance before the send gate; pending exports may
+  be read only by their generating agent in the receipt's team. `email_read`
+  still renders text bodies. Outbound files are copied through FileService
+  into accounted, email-owned snapshots before the message is queued. Each
+  snapshot and its source digest commit together; an interrupted preparation
+  resumes missing copies without making the email dispatchable early.
   A send is `queued` → conditional `sending` → `sent`, with an
   ambiguous outcome parked at `delivery_unknown` and **never retried** — a retry
   is a duplicate in someone's inbox, and a sweep resolves a claim whose worker

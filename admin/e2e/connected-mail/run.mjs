@@ -11,6 +11,7 @@ import { fileURLToPath } from 'node:url'
 import { chromium } from 'playwright-core'
 
 import { iCloudProvider } from './providers.mjs'
+import { attachmentSending } from './attachment-sending.mjs'
 import { readStateFailure } from './read-state.mjs'
 import { mailBackJourneys } from './navigation-back.mjs'
 import { createMailFixtures } from './fixtures.mjs'
@@ -448,6 +449,7 @@ const main = async () => {
   const fixture = createMailFixtures()
   try {
     await warmAdmin(browser, '/mail')
+    await attachmentSending({ adminUrl, assert, browser, createMailFixtures, expectNoErrors, newPage, shot })
     await mailBackJourneys({ adminUrl, assert, browser, expectNoErrors, fixture, newPage, shot })
     await iCloudProvider({ adminUrl, assert, browser, expectNoErrors, fixture, newPage, shot })
     await desktopMail({ browser, fixture })

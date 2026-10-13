@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { EmailAttachmentIdsSchema } from './email-attachments.js'
 
 /** Live, provider-owned mail. These records are deliberately never persisted. */
 export const ConnectedMailSourceSchema = z.enum(['gmail', 'mailbox'])
@@ -213,6 +214,8 @@ const optionalRecipients = z.array(recipient).max(50).optional()
 
 /** `from` is intentionally absent: the server derives it from the account. */
 export const ConnectedMailComposeInputSchema = z.object({
+  attachmentIds: EmailAttachmentIdsSchema.optional(),
+  retainedAttachmentFingerprints: z.array(z.string().min(1).max(1000)).max(10).optional(),
   to: recipients,
   cc: optionalRecipients,
   bcc: optionalRecipients,

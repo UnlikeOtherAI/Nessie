@@ -7701,6 +7701,19 @@ button.email-attachment-name { min-height: 44px; color: var(--lnk); text-decorat
   opacity: 0.45;
 }
 
+/* Shared file controls keep the icons compact inside finger-sized targets. */
+.composer-file-control {
+  width: 44px;
+  min-width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+}
+
+.composer-file-control:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
 .comms-compact-button {
   display: inline-flex;
   height: 28px;
