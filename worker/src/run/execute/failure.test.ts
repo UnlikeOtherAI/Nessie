@@ -26,6 +26,7 @@ for (const scenario of [
     code: 'ledger_upstream_key_unavailable', status: 503 },
   { key: 'billing_configuration', message: 'Ledger reservation runtime keys are misconfigured',
     code: 'unavailable', status: 503 },
+  { key: 'billing', message: 'provider billing problem', code: 'quota_exceeded', status: 402 },
 ]) test(`an interactive ${scenario.key} failure persists its notice and recovery`, async () => {
   const messages: Array<{ content: string; role: string }> = []
   const streamEvents: string[] = []
@@ -122,7 +123,7 @@ for (const scenario of [
       error: new ProviderHttpError(
         scenario.message,
         {
-          ...(scenario.status === 402 ? { creditRefusal: 'ledger' as const } : {}),
+          ...(scenario.key === 'credits_exhausted' ? { creditRefusal: 'ledger' as const } : {}),
           providerCode: scenario.code,
           statusCode: scenario.status,
         },
@@ -132,7 +133,7 @@ for (const scenario of [
     },
   )
 
-  const recoveryMetadata = scenario.status === 402
+  const recoveryMetadata = scenario.key === 'credits_exhausted'
     ? { orchestrationNotice: { kind: 'credits_exhausted',
       triggerMessageId: '00000000-0000-4000-8000-000000000008' } }
     : { runRestart: { restartable: true, runId: ID.run } }

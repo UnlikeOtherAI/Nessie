@@ -135,6 +135,7 @@ export const handleRunExecutionFailure = async (
   // lane here, and never replay unattended or goal-owned work from a chat card.
   if (isInteractiveRun(payload) && !context.run.goalOwnerId && (
     failureReason === 'provider_connection_unavailable' || failureReason === 'billing_configuration'
+    || failureReason === 'billing'
   )) {
     terminalMessageMetadata = { ...terminalMessageMetadata,
       runRestart: { restartable: true, runId: context.run.id } }
