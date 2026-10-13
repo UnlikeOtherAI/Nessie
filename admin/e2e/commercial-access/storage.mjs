@@ -33,6 +33,7 @@ const open = async (browser, width) => {
   const baseline = createSidebarMenuFixtures()
   const errors = []
   page.on('pageerror', error => errors.push(error.message))
+  page.on('console', message => { if (message.type() === 'error') errors.push(message.text()) })
   await context.route('**/api/**', async route => {
     const path = new URL(route.request().url()).pathname
     const json = data => route.fulfill({ json: { data } })
@@ -129,6 +130,7 @@ export const verifyStorageJourney = async (browser, output) => {
       assert.deepEqual(fixture.errors, [])
     } catch (error) {
       await page.screenshot({ path: resolve(output, `storage-failure-${width}.png`), fullPage: true })
+      console.error({ errors: fixture.errors, screen: await page.locator('body').innerText() })
       throw error
     } finally {
       state.release?.()

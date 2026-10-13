@@ -227,6 +227,11 @@ The next run at `9c94af954` reduced the API failures to one copied-message
 fixture: it returned no actual source row for the chunk it expected to show.
 The fake now returns precisely its declared stored source ids and dates,
 respecting the selected cutoff instead of weakening production source checks.
+At `9c810eb2b`, the typecheck passed 40 tasks, builds passed 35, and the focused
+gate passed all 29 API, 18 runtime and nine worker cases with zero skips.
+The existing clock/history journey remained green. The new storage journey
+reached a React error boundary before consent rendered; its failure screenshot
+is retained, and console diagnostics are added for the targeted repair.
 
 Run focused server checks through Turbo, with `DATABASE_URL` exported:
 
