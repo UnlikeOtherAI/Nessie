@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 
 import type { WsScope } from '@nessie/schemas'
-import { channelInTeamWhere } from '@nessie/db'
+import { channelInTeamWhere, mailboxReadableWhere } from '@nessie/db'
 import { buildAccessibleChannelWhere } from '@nessie/team-admin'
 import { shouldDeliverWsNotification } from '../src/realtime/hub.js'
 
@@ -23,9 +23,17 @@ test('channel visibility filter allows public standard rooms and explicit member
       dashboardId: null,
       // The selected team bounds both arms below.
       ...channelInTeamWhere(teamId),
+      AND: [{ OR: [
+        { systemChannelType: null },
+        { systemChannelType: { not: 'agent_email' } },
+        { agentMailbox: { is: mailboxReadableWhere({ organizationId, teamId, userId }) } },
+      ] }],
       OR: [
         { type: 'standard', systemChannelType: null, visibility: 'public' },
         { members: { some: { userId } } },
+        { systemChannelType: 'agent_email', agentMailbox: {
+          is: mailboxReadableWhere({ organizationId, teamId, userId }),
+        } },
       ],
     },
   )
@@ -39,7 +47,13 @@ test('owner channel visibility filter stays scoped to the selected team', () => 
       teamId,
       userId,
     }),
-    { organizationId, deletedAt: null, dashboardId: null, ...channelInTeamWhere(teamId) },
+    { organizationId, deletedAt: null, dashboardId: null, ...channelInTeamWhere(teamId),
+      AND: [{ OR: [
+        { systemChannelType: null },
+        { systemChannelType: { not: 'agent_email' } },
+        { agentMailbox: { is: mailboxReadableWhere({ organizationId, teamId, userId, isOrganizationAdmin: true }) } },
+      ] }],
+    },
   )
 })
 

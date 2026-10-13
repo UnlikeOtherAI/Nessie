@@ -8,7 +8,9 @@ Incoming attachment display is outside this change.
 
 Run the focused `test:email-attachments` Turbo task with `DATABASE_URL` exported
 for schemas, runtime, comms-google, team-admin, worker and API. Worker PostgreSQL
-coverage verifies accounted snapshots, replay and preparation recovery. Provider
+coverage verifies accounted snapshots, replay and preparation recovery. Hosted
+mail also verifies frozen attachment approvals, changed-file refusal, Spam source
+fences and disable/re-enable races while preparation is held. Provider
 fixtures prove Gmail and SMTP MIME contains the selected file bytes and preserve
 approval and ambiguous-delivery rules. No real recipient is contacted.
 
