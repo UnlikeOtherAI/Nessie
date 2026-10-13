@@ -333,6 +333,7 @@ const makeStubPrisma = (
       },
     },
     mcpCatalogEntry: {
+      findUnique: async () => reads.catalogEntry ?? null,
       findFirst: async () => reads.catalogEntry ?? null,
       update: async (args: CatalogUpdate) => {
         catalogUpdates.push(args)
