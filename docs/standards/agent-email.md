@@ -1,5 +1,10 @@
 # An agent's mailbox is its own store
 
+The expanded product contract for every persistent agent, PA address naming,
+separate receiving/sending controls, Jev reply admission, searchable mail and
+seven-day Spam retention is [emails.md](../emails.md). Its delivery section
+distinguishes the requested change from the current implementation below.
+
 Authoritative standard, moved verbatim out of [`AGENTS.md`](../../AGENTS.md)
 so it is read when the work touches this area rather than loaded into every
 session. `AGENTS.md` carries the one-line invariant and points here; **this
