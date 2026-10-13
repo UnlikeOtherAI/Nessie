@@ -38,6 +38,7 @@ const loadConfirmation = async (
     prisma, message.threadId, actorContext.actor.actorId,
     actorContext.tenant.organizationId,
     selectedTeamIdOf(actorContext.tenant),
+    actorContext.actionContext.uoaIdentity,
   )
   return reader ? message : null
 }

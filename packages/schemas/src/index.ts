@@ -248,3 +248,4 @@ export * from './agent-email-send.js'
 export * from './email-attachments.js'
 
 export * from './customer-comms-senders.js'
+export * from './crm-option-style.js'

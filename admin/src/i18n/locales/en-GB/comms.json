@@ -316,7 +316,9 @@
     "reorderMailbox": "Move {{label}}",
     "reorderInstructions": "Press Space to pick up a mailbox, use the arrow keys to move it, then press Space to drop it. Press Escape to cancel.",
     "reorderPosition": "{{label}}, position {{position}} of {{total}}.",
-    "reorderCancelled": "Moving {{label}} cancelled."
+    "reorderCancelled": "Moving {{label}} cancelled.",
+    "expandRecords": "Expand records",
+    "collapseRecords": "Collapse records"
   },
   "chips": {
     "label": "Active filters",

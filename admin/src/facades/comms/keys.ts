@@ -27,5 +27,6 @@ export const customerCommsKeys = {
   overviewTeam: (teamId: string) => ['customer-comms', 'overview', 'team', teamId] as const,
   overviewTrend: (days: number, timeZone: string, teamId: string) =>
     ['customer-comms', 'overview', 'trend', days, timeZone, teamId] as const,
-  overviewLifecycle: (teamId: string) => ['customer-comms', 'overview', 'lifecycle', teamId] as const,
+  overviewLifecycle: (teamId: string, identity?: string) =>
+    ['customer-comms', 'overview', 'lifecycle', teamId, ...(identity === undefined ? [] : [identity])] as const,
 }
