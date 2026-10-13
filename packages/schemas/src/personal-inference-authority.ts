@@ -35,6 +35,12 @@ export const PersonalInferencePrincipalSchema = z.object({
 }).strict()
 export type PersonalInferencePrincipal = z.infer<typeof PersonalInferencePrincipalSchema>
 
+/** OS credential custody is a person/server boundary; profile entitlement stays team-scoped. */
+export const samePersonalInferenceCustodian = (
+  left: PersonalInferencePrincipal, right: PersonalInferencePrincipal,
+): boolean => left.serverOrigin === right.serverOrigin && left.identityIssuer === right.identityIssuer
+  && left.ownerSubject === right.ownerSubject && left.ownerUserId === right.ownerUserId
+
 const AgentSchema = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('private'), id: identifier, ownerUserId: identifier, teamId: identifier }).strict(),
   z.object({

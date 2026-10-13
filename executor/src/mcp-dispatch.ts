@@ -2,6 +2,7 @@ import {
   ExecutorMcpCallArgumentsSchema,
   ExecutorMcpCallPayloadSchema,
   ExecutorMcpToolsArgumentsSchema,
+  ExecutorMcpToolsPayloadSchema,
 } from '@nessie/schemas'
 
 import type { CodingSessionsDaemon } from './coding-sessions-daemon.js'
@@ -85,7 +86,15 @@ export const executeExecutorMcpCommand = async (
   if (operationKey === 'mcp.tools') {
     const parsed = ExecutorMcpToolsArgumentsSchema.safeParse(args)
     if (!parsed.success) return invalidArguments(operationKey, parsed.error.issues)
-    return sessions.listTools(parsed.data.server, parsed.data.cursor, signal)
+    const payload = bridge ? ExecutorMcpToolsPayloadSchema.safeParse(bridge.payload) : undefined
+    if (payload && !payload.success) return invalidArguments(operationKey, payload.error.issues)
+    const authority = payload?.data.personalAuthority
+    if (authority && (authority.runId !== payload?.data.runId
+      || authority.agent.id !== payload?.data.owner?.agentId
+      || authority.principal.ownerUserId !== payload?.data.owner?.actorUserId)) {
+      return { code: 'EXECUTOR_PERSONAL_AUTHORITY_INVALID', success: false }
+    }
+    return sessions.listTools(parsed.data.server, parsed.data.cursor, signal, authority)
   }
   const parsed = ExecutorMcpCallArgumentsSchema.safeParse(args)
   if (!parsed.success) return invalidArguments(operationKey, parsed.error.issues)
