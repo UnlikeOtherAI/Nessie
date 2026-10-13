@@ -27,7 +27,9 @@ export const requestCommsSenderReply = async (
     threadId: { in: threads.flatMap((row) => row.agentThreadId ? [row.agentThreadId] : []) } } })
   const stored = ClientsEmailRequestSchema.safeParse((previous?.metadata as Record<string, unknown> | null)?.clientsEmailRequest)
   if (previous && (previous.userId !== actor.actor.actorId || previous.content !== input.content || !stored.success
-    || stored.data.identityId !== identityId || input.agentEndpointId && stored.data.agentEndpointId !== input.agentEndpointId)) {
+    || stored.data.identityId !== identityId || stored.data.selectionKind !== input.selection.kind
+    || input.selection.kind === 'selected' && JSON.stringify(stored.data.references.map((item) => item.messageId))
+      !== JSON.stringify(input.selection.messageIds) || input.agentEndpointId && stored.data.agentEndpointId !== input.agentEndpointId)) {
     refuse('SEND_KEY_REUSED', 'This request key belongs to another instruction.')
   }
   const rows = await prisma.commsMessage.findMany({ where: {
@@ -62,7 +64,7 @@ export const requestCommsSenderReply = async (
   const owner = await loadCommsConversationAccess(prisma, actor, oldest.id)
   if (!owner?.permissions.canNote) return null
   const endpoint = owner.conversation.streams.find(({ stream }) => stream.endpointId === workingEndpointId)!.stream.endpoint
-  const clientsEmailRequest = ClientsEmailRequestSchema.parse({ identityId, agentEndpointId: workingEndpointId,
+  const clientsEmailRequest = ClientsEmailRequestSchema.parse({ identityId, agentEndpointId: workingEndpointId, selectionKind: input.selection.kind,
     references: ordered.map((row) => ({ conversationId: row.conversationId, streamId: row.streamId, messageId: row.id })),
   })
   const { threadId } = await prisma.$transaction(async (tx) => {

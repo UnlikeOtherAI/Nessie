@@ -20,6 +20,6 @@ export const readCommsSenderActivity = async (
       select: { id: true, name: true } }) : null
     if (agent) replyTargets.push({ endpointId: endpoint.id, agent })
   }
-  return { replyTargets, activities: threads.flatMap(({ agentThread }) => agentThread
-    ? [{ threadId: agentThread.id, channelId: agentThread.channelId }] : []) }
+  return { replyTargets, activities: [...new Map(threads.flatMap(({ agentThread }) => agentThread
+    ? [[agentThread.id, { threadId: agentThread.id, channelId: agentThread.channelId }] as const] : [])).values()] }
 }
