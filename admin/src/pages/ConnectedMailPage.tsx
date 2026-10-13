@@ -301,7 +301,7 @@ export const ConnectedMailPage = () => {
       {/* Beside the reader the problem is said once, in the reader's lane; on
           a phone the list is the only lane, so it says it there. */}
       {problemPanel ? (single ? problemPanel : null) : (
-        <QueryState
+        <div className="flex min-h-0 flex-1 flex-col overflow-hidden"><QueryState
           className="px-4 py-8"
           emptyLabel={emptyLabel}
           errorLabel={t('mail.loadMailboxError')}
@@ -317,7 +317,7 @@ export const ConnectedMailPage = () => {
               threads={threads.map(asMailboxThread)}
             />
           )}
-        </QueryState>
+        </QueryState></div>
       )}
       {!problemPanel ? <div className="shrink-0 px-3"><PaginationFooter compact
           canNext={Boolean(threadQuery.data?.nextCursor) && !threadQuery.isFetching}
