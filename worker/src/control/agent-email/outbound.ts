@@ -10,6 +10,8 @@ import {
 } from '@nessie/agent-mail'
 import { assertMailboxExecutionAuthority } from './authority.js'
 import { recordConnectorUsage } from '@nessie/runtime'
+import type { UoaSessionIdentity } from '@nessie/schemas'
+import { resolveMailboxDisplayName } from '@nessie/team-admin'
 
 /**
  * Outbound send — crash-safe by construction.
@@ -39,6 +41,7 @@ export type QueueOutboundInput = {
   sendKey: string
   mailboxId: string
   organizationId: string
+  uoaIdentity?: UoaSessionIdentity
   conversationId?: string | null
   to: string[]
   cc?: string[]
@@ -127,6 +130,7 @@ export const queueOutboundEmail = async (
   })
   if (!mailbox) throw new Error('Mailbox not found.')
   await assertMailboxExecutionAuthority(deps.prisma, mailbox)
+  const fromName = await resolveMailboxDisplayName(deps.prisma, { ...mailbox, uoaIdentity: input.uoaIdentity })
 
   const rfcMessageId = `${randomUUID()}@${deps.config.domain}`
 
@@ -162,7 +166,7 @@ export const queueOutboundEmail = async (
         folder: 'sent',
         envelopeRecipients: [...input.to, ...(input.cc ?? []), ...(input.bcc ?? [])],
         fromAddress: mailbox.address,
-        fromName: mailbox.displayName,
+        fromName,
         inReplyTo,
         mailboxId: mailbox.id,
         occurredAt: new Date(),
