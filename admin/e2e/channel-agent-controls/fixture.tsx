@@ -9,6 +9,7 @@ import { DetailsAgents } from '../../src/components/features/channels/details/De
 import { DetailsPeople, canAddPeople } from '../../src/components/features/channels/details/DetailsPeople'
 import { AuthSessionProvider } from '../../src/providers/AuthSessionProvider'
 import type { AgentRecord, UserRecord } from '../../src/lib/api-client'
+import { initializeLocalization } from '../../src/i18n/i18n'
 import '../../src/styles.css'
 
 /**
@@ -114,6 +115,7 @@ const Fixture = () => {
   )
 }
 
+await initializeLocalization()
 createRoot(document.getElementById('root')!).render(
   <QueryClientProvider client={queryClient}>
     <AuthSessionProvider>

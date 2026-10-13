@@ -33,7 +33,7 @@ const adminNonMemberPath = resolve(screenshots, 'admin-non-member-has-agent-cont
 const admin = await startAdmin({ reuseExisting: false })
 const browser = await launchBrowser()
 try {
-  const context = await browser.newContext({ viewport: { height: 900, width: 760 } })
+  const context = await browser.newContext({ viewport: { height: 900, width: 760 }, locale: 'en-GB' })
   const page = await context.newPage()
   await page.goto(`${ADMIN_URL}/e2e/channel-agent-controls/index.html`)
 
@@ -90,7 +90,7 @@ try {
   await context.close()
   const catalog = JSON.parse(await readFile(resolve(REPO_ROOT, 'admin/src/i18n/locales/en-GB/channels.json')))
   for (const width of [1280, 390]) {
-    const bindingContext = await browser.newContext({ viewport: { width, height: 900 } })
+    const bindingContext = await browser.newContext({ viewport: { width, height: 900 }, locale: 'en-GB' })
     const bindingPage = await bindingContext.newPage()
     const errors = []
     bindingPage.on('pageerror', (error) => errors.push(String(error)))
