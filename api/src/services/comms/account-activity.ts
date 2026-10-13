@@ -20,7 +20,7 @@ export const loadCommsAccountActivity = async (
     || room.deletedAt || room.systemChannelType !== 'client_channel' || room.projectId !== null) return null
   const thread = await prisma.thread.findFirst({
     where: { channelId: room.id, ...(threadId ? { id: threadId } : {}) },
-    orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
+    orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
     select: { id: true, agentId: true },
   })
   if (!thread) return null
