@@ -465,9 +465,15 @@ const main = async () => {
     })
     await gmailPreviewRevocation({ adminUrl, assert, browser, expectNoErrors, fixture, newPage, shot })
     await agentCardMailDraft({ adminUrl, assert, browser, expectNoErrors, fixture, newPage, shot })
-    await clientsEmailApproval({ adminUrl, assert, browser, expectNoErrors, fixture: createMailFixtures(), newPage, shot })
-    await agentCardMailCancel({ adminUrl, assert, browser, expectNoErrors, fixture: createMailFixtures(), newPage, shot })
-    await agentCardMailSend({ adminUrl, assert, browser, expectNoErrors, fixture: createMailFixtures(), newPage, shot })
+    await clientsEmailApproval({
+      adminUrl, assert, browser, expectNoErrors, fixture: createMailFixtures(), newPage, shot,
+    })
+    await agentCardMailCancel({
+      adminUrl, assert, browser, expectNoErrors, fixture: createMailFixtures(), newPage, shot,
+    })
+    await agentCardMailSend({
+      adminUrl, assert, browser, expectNoErrors, fixture: createMailFixtures(), newPage, shot,
+    })
     await phoneDoorway({ browser, fixture })
   } finally {
     await browser.close()
