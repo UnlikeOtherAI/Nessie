@@ -90,3 +90,9 @@ account-bound scope. The API `test:clients-ownership` gate includes the thought
 audience fixture, which evaluates nested selected-team and ordinary-room filters
 and covers sibling public/private rooms, nullable ordinary rooms, and Clients
 capture refusal.
+
+Explicit Clients activity channel and roster reads resolve the live owning
+endpoint before requiring a project for ordinary rooms. The selected-team,
+organization and deletion checks apply first; an ordinary project-free room
+still has no read authority. These exact owning reads do not add Clients rooms
+to ordinary directories, search, favorites, or arbitrary memory capture.

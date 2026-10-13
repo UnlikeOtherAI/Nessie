@@ -150,8 +150,7 @@ export const readChannelRoster = async (
       members: rosterInclude,
     },
   })
-  if (!channel || !channel.projectId || channel.systemChannelType === 'client_channel'
-    || channel.deletedAt || channel.organizationId !== viewer.organizationId) {
+  if (!channel || channel.deletedAt || channel.organizationId !== viewer.organizationId) {
     return null
   }
   if (channel.systemChannelType === 'client_channel') {
@@ -160,6 +159,7 @@ export const readChannelRoster = async (
     })
     return access ? await materialiseRoster(prisma, viewer.organizationId, channel.members) : null
   }
+  if (!channel.projectId) return null
   const viewerIsMember = channel.members.some((member) => member.userId === viewer.userId)
   if (channel.dashboardId && !(await canReadDashboardConversation(prisma, {
     ...viewer, dashboardId: channel.dashboardId,
@@ -191,17 +191,8 @@ export const readChannelForViewer = async (
     where: { id: channelId, AND: [channelInTeamWhere(viewer.teamId)] },
     include: { ...channelTeamInclude, members: rosterInclude },
   })
-  if (!channel || !channel.project || channel.systemChannelType === 'client_channel'
-    || channel.deletedAt || channel.organizationId !== viewer.organizationId) {
+  if (!channel || channel.deletedAt || channel.organizationId !== viewer.organizationId) {
     return null
-  }
-
-  if (channel.dashboardId) {
-    if (!(await canReadDashboardConversation(prisma, { ...viewer, dashboardId: channel.dashboardId,
-      uoaIdentity: viewer.actorContext?.actionContext.uoaIdentity,
-    }))) return null
-    return { access: 'full', channel: await mapChannelRecord(prisma, channel, viewer.userId, viewer),
-      viewerIsMember: true }
   }
 
   if (channel.systemChannelType === 'client_channel') {
@@ -214,6 +205,16 @@ export const readChannelForViewer = async (
     // no local channel membership is created and there is nothing to join.
     return { access: 'full', viewerIsMember: true,
       channel: { ...record, viewerIsMember: true, viewerCanPost: access.canPost } }
+  }
+
+  if (!channel.project) return null
+
+  if (channel.dashboardId) {
+    if (!(await canReadDashboardConversation(prisma, { ...viewer, dashboardId: channel.dashboardId,
+      uoaIdentity: viewer.actorContext?.actionContext.uoaIdentity,
+    }))) return null
+    return { access: 'full', channel: await mapChannelRecord(prisma, channel, viewer.userId, viewer),
+      viewerIsMember: true }
   }
 
   const viewerIsMember = channel.members.some((member) => member.userId === viewer.userId)
