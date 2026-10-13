@@ -177,6 +177,7 @@ export const markThreadRead = async (
       || candidates.some((message) => message.basisScopes.length > 0)
     const viewer = disclosureMayApply
       ? await resolveDisclosureViewer(prisma, input.organizationId, input.userId, {
+        requiredScopes: [root, ...candidates].flatMap((message) => message.basisScopes),
         teamId: input.teamId ?? null,
         uoaIdentity: input.uoaIdentity,
       })
