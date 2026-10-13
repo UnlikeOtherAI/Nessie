@@ -1,6 +1,10 @@
 import { ConnectedMailComposeInputSchema } from '@nessie/schemas'
 import type { StagedAttachment } from '../channels/useComposerAttachments'
 
+export const providerDraftFiles = (files: { filename: string; sizeBytes: number; fingerprint?: string }[]): StagedAttachment[] =>
+  files.flatMap((file) => file.fingerprint ? [{ clientId: `gmail:${file.fingerprint}`, filename: file.filename,
+    sizeBytes: file.sizeBytes, emailFileFingerprint: file.fingerprint, pct: 100, status: 'done' as const }] : [])
+
 export type MailComposeDraft = {
   attachments?: StagedAttachment[]
   bcc: string

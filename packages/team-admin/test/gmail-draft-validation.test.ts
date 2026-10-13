@@ -269,3 +269,22 @@ test('a reply update preserves its provider reply chain through final send', asy
   }
   assert.deepEqual(threadIds, ['thread-1', 'thread-1'])
 })
+test('an explicit composer selection removes a provider file before retrying', async () => {
+  const draft = liveDraft({ message: { id: 'msg-1', threadId: 'thread-1', payload: {
+    mimeType: 'multipart/mixed', parts: [
+      { mimeType: 'text/plain', body: { data: Buffer.from('Here it is.').toString('base64url') } },
+      { filename: 'removed.txt', mimeType: 'text/plain', body: { size: 3, data: Buffer.from('old').toString('base64url') } },
+    ],
+  } } })
+  let raw = ''
+  const fetchImpl = async (_url: string, init?: { body?: string; method?: string }) => {
+    if (init?.method === 'PUT') raw = JSON.parse(init.body ?? '{}').message.raw
+    return { ok: true, status: 200, json: async () => draft, text: async () => JSON.stringify(draft) }
+  }
+  const captured = await getGmailDraft(fetchImpl, 'token', 'draft-1')
+  const { prisma } = makePrisma(row({ contentFingerprint: fingerprintOf(captured) }))
+  await updateDraftForUser(prisma, { organizationId: ORG, userId: USER, draftActionId: ACTION,
+    retainedAttachmentFingerprints: [], message: { to: ['jana@example.com'], subject: 'Updated', body: 'Edited text.' },
+  }, { encryptionSecret: ENCRYPTION_SECRET, fetchImpl })
+  assert.equal((await parseInboundEmail(Buffer.from(raw, 'base64url'))).attachments.length, 0)
+})

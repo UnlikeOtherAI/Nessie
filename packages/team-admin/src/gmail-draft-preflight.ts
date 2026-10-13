@@ -1,6 +1,7 @@
 import {
   MimeBuildError,
   appendDraftAttachments,
+  attachmentFingerprint,
   type GmailDraftContent,
   prepareGmailDraft,
   type OutboundMessage,
@@ -9,9 +10,16 @@ import {
 
 import { GmailDraftError } from './gmail-drafts.js'
 
-export const prepareGmailDraftUpdate = (input: OutboundMessage, live: GmailDraftContent, threadId?: string) => {
+export const prepareGmailDraftUpdate = (
+  input: OutboundMessage, live: GmailDraftContent, threadId?: string, retained?: string[],
+) => {
+  const existing = live.attachmentContents ?? []
+  if (retained?.some((fingerprint) => !existing.some((file) => attachmentFingerprint(file) === fingerprint))) {
+    throw new GmailDraftError('DRAFT_CHANGED')
+  }
   const message = { ...input,
-    attachments: appendDraftAttachments(live.attachmentContents ?? [], input.attachments),
+    attachments: appendDraftAttachments(retained ? existing.filter((file) => retained.includes(attachmentFingerprint(file)))
+      : existing, input.attachments),
     ...(live.inReplyTo ? { inReplyTo: live.inReplyTo } : {}),
     ...(live.references.length > 0 ? { references: live.references } : {}),
   }

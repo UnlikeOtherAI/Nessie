@@ -1,5 +1,4 @@
-import { gmailMimeParts } from './mime-parts.js'
-import { attachmentFingerprint, captureDraftAttachments } from './draft-attachments.js'
+import { attachmentFingerprint, captureDraftAttachments, draftMimeParts } from './draft-attachments.js'
 import { requestJson, GMAIL_API_BASE, type FetchLike } from '../http.js'
 import { buildRawMessage, type OutboundAttachment, type OutboundMessage } from './mime-build.js'
 import {
@@ -195,7 +194,7 @@ const collectBodyAndAttachments = (
     hasUnsupportedContent: boolean
   },
 ): void => {
-  for (const part of gmailMimeParts(root)) {
+  for (const part of draftMimeParts(root)) {
     const filename = typeof part.filename === 'string' ? part.filename : ''
     const mimeType = typeof part.mimeType === 'string' ? part.mimeType : ''
     if (filename.length > 0) {

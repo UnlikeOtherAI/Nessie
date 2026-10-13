@@ -39,6 +39,7 @@ const DraftIdParamsSchema = z.object({ id: z.string().uuid() }).strict()
 
 const DraftUpdateSchema = z.object({
   attachmentIds: EmailAttachmentIdsSchema.optional(),
+  retainedAttachmentFingerprints: z.array(z.string().min(1).max(1000)).max(10).optional(),
   to: z.array(z.string()).min(1).max(50),
   cc: z.array(z.string()).max(50).optional(),
   bcc: z.array(z.string()).max(50).optional(),
@@ -232,6 +233,7 @@ export const registerGmailDraftRoutes = (
           draftActionId: id,
           message: { ...body, attachments: (await loadMailSendFiles(deps, actorContext, body.attachmentIds))
             .map((file) => ({ filename: file.filename, mimeType: file.mime, content: file.bytes })) },
+          retainedAttachmentFingerprints: body.retainedAttachmentFingerprints,
         },
         draftDeps,
       )
