@@ -1,5 +1,6 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { EMBEDDING_DIMENSIONS } from '@nessie/schemas'
+import { agentMailSourceHash } from './agent-mail-source.js'
 import { canReadAgentMailbox, type MailboxViewer } from './agent-mailbox-access.js'
 
 /** Shared mail retrieval. Every consumer supplies its live viewer; vectors never widen the mailbox. */
@@ -25,9 +26,11 @@ export const searchAgentMailboxMessages = async (
     : Prisma.sql`ts_headline('simple',coalesce(p.extracted_text,m.text_body),websearch_to_tsquery('simple',${query}),
       'StartSel=, StopSel=, MaxWords=35, MinWords=10')`
   const rows = await prisma.$queryRaw<{
-    messageId: string; conversationId: string; subject: string; snippet: string; occurredAt: Date; score: number
+    messageId: string; conversationId: string; subject: string; snippet: string; occurredAt: Date; score: number;
+    textBody: string; processingVersion: number
   }[]>(Prisma.sql`
     SELECT m.id AS "messageId", m.conversation_id AS "conversationId", m.subject,
+      m.text_body AS "textBody", m.processing_version AS "processingVersion",
       ${snippet} AS snippet, m.occurred_at AS "occurredAt",
       greatest(${semantic},ts_rank_cd(${document},websearch_to_tsquery('simple',${query}))) AS score
     FROM email_messages m LEFT JOIN email_message_processing p ON p.message_id = m.id ${bestChunk}
@@ -36,5 +39,7 @@ export const searchAgentMailboxMessages = async (
     ORDER BY score DESC,m.occurred_at DESC,m.id LIMIT ${Math.min(Math.max(input.limit ?? 30, 1), 50)}
   `)
   if (!await canReadAgentMailbox(prisma, { ...input.viewer, mailboxId: input.mailboxId })) return []
-  return rows.map((row) => ({ ...row, occurredAt: row.occurredAt.toISOString() }))
+  return rows.map(({ textBody, processingVersion, ...row }) => ({ ...row,
+    sourceHash: agentMailSourceHash(row.subject, textBody), sourceVersion: String(processingVersion),
+    occurredAt: row.occurredAt.toISOString() }))
 }

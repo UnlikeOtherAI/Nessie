@@ -1,3 +1,4 @@
+import { recordEmailSourceReceipt } from '../execute/email-source-receipt.js'
 import { normalizeAddress } from '@nessie/agent-mail'
 import { AGENT_EMAIL_SEND_TOPIC } from '@nessie/schemas'
 
@@ -122,6 +123,8 @@ export const runEmailReadTool = async (
   const messages = await context.prisma.emailMessage.findMany({
     orderBy: { occurredAt: 'asc' },
     select: {
+      id: true,
+      processingVersion: true,
       ccAddresses: true,
       classification: true,
       deliveryState: true,
@@ -140,6 +143,7 @@ export const runEmailReadTool = async (
   // This conversation's own scope, never the mailbox's: a run answering
   // another correspondent must not be able to mail this one out unasked.
   context.consumedSources?.add(emailConversationScope(conversation.id))
+  for (const message of messages) recordEmailSourceReceipt(context.consumedSources, message)
 
   const rendered = messages
     .map((message) => {

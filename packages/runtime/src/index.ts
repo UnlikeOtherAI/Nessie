@@ -136,3 +136,5 @@ export * from './product-awareness.js'
 
 export * from './agent-mail-search.js'
 export * from './search-query-embedding.js'
+
+export * from './agent-mail-source.js'
