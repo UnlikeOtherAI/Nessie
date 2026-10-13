@@ -53,9 +53,17 @@ const client = {
         ...body, id: `70000000-0000-4000-8000-${String(pages.length + 10).padStart(12, '0')}`,
         spaceId, kind: body.kind ?? 'document', parentPageId: body.parentPageId ?? null,
         status: 'draft', labels: [], metadata: null, summary: null, position: pages.length,
-        latestVersion: { id: 'version', body: body.body ?? '', versionNumber: 1 },
+        latestVersion: {
+          id: 'version', pageId: `70000000-0000-4000-8000-${String(pages.length + 10).padStart(12, '0')}`,
+          body: body.body ?? '', versionNumber: 1, bodyRef: null, attachmentId: null,
+          sourceContentHash: null, authorType: 'user' as const, authorId: 'fixture-user',
+          changeComment: null, createdAt: '2026-10-13T12:00:00Z', sourceRef: 'fixture:version',
+          visibilityReason: 'Project readers', policyChainTrace: [],
+        },
         publishedVersion: null, publishedVersionId: null,
-      } as KnowledgePageRecord
+        createdAt: '2026-10-13T12:00:00Z', updatedAt: '2026-10-13T12:00:00Z',
+        sourceRef: 'fixture:page', visibilityReason: 'Project readers', policyChainTrace: [],
+      } satisfies KnowledgePageRecord
       pages.push(page)
       return page
     }
