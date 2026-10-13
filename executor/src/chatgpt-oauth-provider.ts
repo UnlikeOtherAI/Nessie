@@ -203,5 +203,6 @@ export class ChatgptOAuthProvider {
   }
 }
 
-export const hasChatgptPlanPermission = (tokens: ChatgptTokens): boolean => !!tokens.accessToken
+export const hasChatgptPlanPermission = (tokens: ChatgptTokens): boolean => typeof tokens.accessToken === 'string'
+  && tokens.accessToken.length > 0 && Array.isArray(tokens.scopes)
   && tokens.scopes.includes('chatgpt.tokens.use.direct') && tokens.scopes.includes('resource.invoke')

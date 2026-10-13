@@ -4,7 +4,7 @@ import test from 'node:test'
 import type { ExecutorChatgptContext } from '@nessie/schemas'
 import { createProfileChatgptAuthProvider, chatgptProfileSource } from '../src/chatgpt-profile-auth-provider.js'
 import { ChatgptProfileRecordSchema, type ChatgptProfileRecord } from '../src/chatgpt-profile-records.js'
-import { CHATGPT_ISSUER, type ChatgptTokens } from '../src/chatgpt-oauth-provider.js'
+import { CHATGPT_ISSUER, hasChatgptPlanPermission, type ChatgptTokens } from '../src/chatgpt-oauth-provider.js'
 import type { ManagedChatgptCredentialRuntime } from '../src/chatgpt-managed-runtime.js'
 import { PersonalInferenceGuard } from '../src/personal-inference-guard.js'
 
@@ -37,7 +37,7 @@ const fixture = () => {
       barrier: async () => undefined, mutate: async () => { throw new Error('No fixture credential writes') } },
   }
   const provider = createProfileChatgptAuthProvider({ runtime, context, signal: controller.signal,
-    renewAuthority: async () => context, oauth: { refresh: previous => refresh(previous) },
+    renewAuthority: async () => context, oauth: { refresh: (_clientId, previous) => refresh(previous) },
     stores: { profiles: { read: async () => profile,
       update: async (_id, change) => { profile = change(profile); return profile } },
     credentials: { load: async () => { reads += 1; return tokens }, refresh: async exchange => {
@@ -111,4 +111,11 @@ test('a local disconnect after token load fences the lease instead of returning 
   f.expire()
   f.refresh(async previous => { f.changeProfile({ phase: 'disconnecting', planEnabled: false }); return previous })
   await assert.rejects(f.acquire(), /needs_sign_in/u)
+})
+
+test('malformed scope metadata is unavailable rather than a plan permission or a TypeError', () => {
+  const value: ChatgptTokens = { idToken: 'fixture-id', accessToken: 'fixture-access', refreshToken: null,
+    expiresAt: null, issuer: CHATGPT_ISSUER, subject: 'fixture', scopes: [] }
+  Object.defineProperty(value, 'scopes', { value: undefined })
+  assert.equal(hasChatgptPlanPermission(value), false)
 })
