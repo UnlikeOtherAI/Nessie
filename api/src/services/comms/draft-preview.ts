@@ -21,7 +21,8 @@ export class ClientsDraftPreviewError extends Error {
 /** A human reads exactly the frozen Clients call. Recipients and subject are
  * resolved from its current source stream, just as the final SMTP send does. */
 export const readClientsDraftPreview = async (
-  prisma: PrismaClient, actor: AuthorizedActionContext, approvalId: string, expectedConversationId?: string, files?: FileService,
+  prisma: PrismaClient, actor: AuthorizedActionContext, approvalId: string,
+  expectedConversationId?: string, files?: FileService,
 ) => {
   if (actor.actor.actorType !== 'user' || actor.actionContext.agentCredentialId) return null
   const approval = await prisma.approvalRequest.findFirst({ where: {
