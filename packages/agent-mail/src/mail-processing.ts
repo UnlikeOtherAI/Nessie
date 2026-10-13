@@ -38,7 +38,10 @@ export const extractNewEmailText = (body: string, earlierBodies: string[]): stri
     removed = true
     end--
   }
-  let text = removed ? lines.slice(0, end).join('\n').trim() : original
+  const prefix = lines.slice(0, end).join('\n').trim()
+  // A citation can intentionally quote earlier words. Without a structural signature boundary,
+  // retain that ambiguous quotation rather than infer whether it is meaningful new content.
+  let text = removed && prefix.includes('\n-- \n') ? prefix : original
   const signature = text.indexOf('\n-- \n')
   if (signature > 0) text = text.slice(0, signature).trim()
   return text || original
