@@ -95,7 +95,9 @@ const actor = async (args: string[]): Promise<void> => {
       .setAudience(CLIENT).setSubject(SUBJECT).setIssuedAt(now).setExpirationTime(now + 3600).sign(pair.privateKey)
     await trace('exchange')
     return Response.json({ id_token: idToken, access_token: ACCESS, refresh_token: REFRESH,
-      token_type: 'Bearer', expires_in: 3600,
+      // Real rotation/CAS is required by the first discovery lease, with no
+      // sleep or credential editing. The ID token remains normally valid.
+      token_type: 'Bearer', expires_in: 1,
       scope: 'openid profile email offline_access resource.invoke chatgpt.tokens.use.direct' })
   }
   const browser = async (value: string): Promise<void> => {

@@ -326,3 +326,9 @@ candidate can exercise actual credential Node death with owner-only profile file
 public flag through the real CAS/barrier and SIGKILLs itself after the mock POST,
 before terminal output/usage. Root's installed journey must prove restart settles
 unknown original liability without a second POST, then clears custody on disconnect.
+
+The candidate's initial code grant expires its access token after one second while
+the signed ID token remains valid for an hour. The ordinary first discovery lease
+therefore performs real store rotation/spent-marker/replacement CAS against the mock
+refresh endpoint, producing a public `refresh` event without sleeps or credential
+file edits. Returning tokens last an hour; restart must not repeat code exchange.
