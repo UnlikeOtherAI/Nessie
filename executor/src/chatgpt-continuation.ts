@@ -10,7 +10,9 @@ import type { ChatgptModel } from './chatgpt-models.js'
 
 const refuse = (): never => { throw new ChatgptError('chatgpt_protocol_error', 'not_sent') }
 export const chatgptAuthorityRoot = (attempt: LocalInferenceAttemptRequest): string => {
-  const authority = PersonalInferenceAuthoritySchema.safeParse('personalAuthority' in attempt ? attempt.personalAuthority : undefined)
+  const authority = PersonalInferenceAuthoritySchema.safeParse(
+    'personalAuthority' in attempt ? attempt.personalAuthority : undefined,
+  )
   if (!authority.success || authority.data.runId !== attempt.runId
     || authority.data.origin.rootRunId !== authority.data.rootRunId) return refuse()
   return authority.data.rootRunId
@@ -20,7 +22,8 @@ export const chatgptContinuation = (
   items: unknown, attempt: LocalInferenceAttemptRequest, model: ChatgptModel,
 ): ResponsesContinuation => {
   const parsed = ResponsesContinuationSchema.safeParse({ version: 1, inferenceSource: model.inferenceSource,
-    providerModelId: model.providerModelId, rootRunId: chatgptAuthorityRoot(attempt), outputItemsJson: JSON.stringify(items) })
+    providerModelId: model.providerModelId, rootRunId: chatgptAuthorityRoot(attempt),
+    outputItemsJson: JSON.stringify(items) })
   if (!parsed.success) throw new ChatgptError('chatgpt_protocol_error', 'unknown')
   return parsed.data
 }
@@ -32,7 +35,8 @@ export const replayChatgptContinuation = (
 ): ResponsesReplayItem[] => {
   const parsed = ResponsesContinuationSchema.safeParse(message.responsesContinuation)
   if (!parsed.success || !sameChatgptSource(parsed.data.inferenceSource, model.inferenceSource)
-    || parsed.data.providerModelId !== model.providerModelId || parsed.data.rootRunId !== chatgptAuthorityRoot(attempt)) return refuse()
+    || parsed.data.providerModelId !== model.providerModelId
+    || parsed.data.rootRunId !== chatgptAuthorityRoot(attempt)) return refuse()
   const items = ResponsesReplayItemsSchema.parse(JSON.parse(parsed.data.outputItemsJson))
   const functions = items.filter((item) => item.type === 'function_call')
   const calls = message.toolCalls ?? []
