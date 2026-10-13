@@ -114,6 +114,8 @@ const isUnset = (key: keyof SyncableAppFields, value: unknown): boolean => {
 }
 
 export type MergeRegistryUpdateInput = {
+  /** Explicit ownership also preserves intentional clears and edits identical to upstream. */
+  curatedFields?: readonly string[]
   /** The row as it stands, restricted to the columns sync may write. */
   current: SyncableAppFields
   /** `McpCatalogEntry.upstream` from the previous sync, unparsed. */
@@ -137,6 +139,8 @@ export const mergeRegistryUpdate = (
 
   const update: Partial<SyncableAppFields> = {}
   for (const key of Object.keys(input.next) as (keyof SyncableAppFields)[]) {
+    if (input.curatedFields?.includes(key)) continue
+    if (key === 'trustLevel' && input.current.trustLevel === 'blocked') continue
     const current = input.current[key]
     const owned = isUnset(key, current)
       || (previous !== null && sameValue(current, previous[key]))
