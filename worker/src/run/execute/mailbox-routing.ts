@@ -29,14 +29,14 @@ const SELF_LINE =
 const GOOGLE_COMPOSE_LINE =
   '- To propose a Gmail reply, call mailbox_compose with source:"gmail", accountId and the thread reference.'
   + ' It posts the email form with Send, Edit and Cancel. Do not replace it with prose or a raw tool-approval panel.'
-  + ' Send is the person choosing to send: then use the existing Gmail draft/send approval path.'
+  + ' Human Send authorizes the edited email through Mail directly; do not send again or ask for a second approval.'
   + ' Edit lets the person finish it in Mail. Cancel closes it without a model wake or send.'
 
 const CONNECTED_COMPOSE_LINE =
   '- To propose a connected-mailbox reply, call mailbox_compose with source:"mailbox", connectionId, exact folder,'
   + ' UIDVALIDITY and reply UID from its read. UIDs from another folder must never be reinterpreted as INBOX.'
   + ' It posts the email form with Send, Edit and Cancel. Do not replace it with prose or a raw tool-approval panel.'
-  + ' Only a Send response allows mailbox_send through its existing approval gate.'
+  + ' Human Send authorizes the edited email through Mail directly; do not send again or ask for a second approval.'
   + ' Edit lets the person finish it in Mail. Cancel closes it without a model wake or send.'
 
 /**

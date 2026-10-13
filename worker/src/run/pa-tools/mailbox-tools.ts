@@ -213,7 +213,8 @@ export const runMailboxSendTool = async (
     ? (await runAgainstMailbox(context, mailbox, async () =>
         readMailboxMessage(
           await openMailboxEndpoints(context.prisma, mailbox, encryptionSecret()),
-          { uid: args.inReplyToUid as number, folder: args.folder, uidValidity: args.uidValidity }, mailboxDialOptions())))
+          { uid: args.inReplyToUid as number, folder: args.folder, uidValidity: args.uidValidity },
+          mailboxDialOptions())))
     : null
   if (args.inReplyToUid && !reply) throw new Error('That reply message no longer exists. Nothing was sent.')
   const inReplyTo = reply?.messageId ?? null
