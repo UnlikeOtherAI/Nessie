@@ -16,7 +16,7 @@ export const reconcileRetiredServerCodex = async (
   })
   if (credentials) throw new Error('Server Codex credential pointers remain; keep admission closed.')
   // Migration tombstones all derived and published names. Scope deletion by
-  // those names, including completed tombstones, so a retry verifies absence.
+  // those names and the durable retirement tag, including pending-only logins.
   const names = new Set(retired.map((row) => `model-subscription-${row.id}`))
   for (const state of states) names.add(`pending-${state.token}`)
   const tombstones = await deps.prisma.modelSubscriptionVaultTombstone.findMany({
@@ -27,11 +27,11 @@ export const reconcileRetiredServerCodex = async (
       { lastError: { startsWith: 'server_codex_retirement:' }, deletedAt: null },
     ] },
   })
-  if (!tombstones.length) return { deleted: 0 }
+  const pending = tombstones.filter((row) => row.deletedAt === null)
+  if (!pending.length) return { deleted: 0 }
   if (!deps.secretStore) throw new Error('Retired credential cleanup requires its original vault; admission stays closed.')
   let deleted = 0
-  for (const tombstone of tombstones) {
-    if (tombstone.deletedAt) continue
+  for (const tombstone of pending) {
     try {
       await deps.secretStore.remove(tombstone.vaultSecretName)
       await deps.prisma.modelSubscriptionVaultTombstone.update({
