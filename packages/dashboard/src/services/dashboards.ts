@@ -201,15 +201,24 @@ export const listDashboardVersions = async (
   const where = { dashboardId, organizationId: context.actor.organizationId }
   const cursor = decodeKeysetCursor(query.cursor)
   const backward = query.direction === 'backward'
-  const boundary: Prisma.DashboardVersionWhereInput = cursor ? { OR: [
-    { createdAt: backward ? { gt: cursor.createdAt } : { lt: cursor.createdAt } },
-    { createdAt: cursor.createdAt, id: backward ? { gt: cursor.id } : { lt: cursor.id } },
-  ] } : {}
+  if (query.cursor && !cursor) {
+    throw new DashboardServiceError(400, 'DASHBOARD_VERSION_CURSOR_INVALID', 'history cursor is invalid')
+  }
+  // The opaque shared cursor identifies a snapshot; its logical revision is
+  // the ordering key, including when several snapshots have the same time.
+  const snapshot = cursor ? await context.prisma.dashboardVersion.findFirst({
+    where: { ...where, id: cursor.id, createdAt: cursor.createdAt }, select: { versionNumber: true },
+  }) : null
+  if (cursor && !snapshot) {
+    throw new DashboardServiceError(404, 'DASHBOARD_VERSION_NOT_FOUND', 'history boundary not found')
+  }
+  const boundary: Prisma.DashboardVersionWhereInput = snapshot
+    ? { versionNumber: backward ? { gt: snapshot.versionNumber } : { lt: snapshot.versionNumber } } : {}
   const limit = resolvePageLimit(query.limit)
   const [total, rows] = await Promise.all([
     context.prisma.dashboardVersion.count({ where }),
     context.prisma.dashboardVersion.findMany({ where: { AND: [where, boundary] }, take: limit + 1,
-      orderBy: [{ createdAt: backward ? 'asc' : 'desc' }, { id: backward ? 'asc' : 'desc' }] }),
+      orderBy: { versionNumber: backward ? 'asc' : 'desc' } }),
   ])
   return buildPage({ rows, total, limit, direction: query.direction, hasCursor: Boolean(cursor) })
 }
