@@ -30,6 +30,7 @@ const senderFixture = async () => {
   const threadId = fixture.shell.ids.thread
   let activity = false
   let liveMessages = messages.slice(2)
+  let arrival = 0
   const requests = []
   const respond = async (route, request) => {
     const url = new URL(request.url())
@@ -50,11 +51,15 @@ const senderFixture = async () => {
       fixture.shell.showClientsApproval()
       return json(route, { threadId, messageId: 'dddddddd-dddd-4ddd-8ddd-ddddddddddd1' })
     }
+    if (url.pathname === `/api/threads/${threadId}/messages`) {
+      const rows = await capture(fixture, url.pathname)
+      return json(route, rows.map((row) => ({ ...row, createdAt: '2026-10-10T13:00:00.000Z' })))
+    }
     return fixture.respond(route, request)
   }
-  return { ...fixture, respond, messages, requests, addMessage: () => { liveMessages = [...liveMessages, {
-    ...messages.at(-1), id: 'bbbbbbbb-bbbb-4bbb-8bbb-999999999999', body: 'A new incoming email.',
-    occurredAt: '2026-10-10T12:00:00.000Z',
+  return { ...fixture, respond, messages, requests, addMessage: () => { arrival++; liveMessages = [...liveMessages, {
+    ...messages.at(-1), id: `bbbbbbbb-bbbb-4bbb-8bbb-${String(900 + arrival).padStart(12, '0')}`,
+    body: `A new incoming email ${arrival}.`, occurredAt: new Date(Date.UTC(2026, 9, 10, 12, arrival)).toISOString(),
   }] } }
 }
 const bottomDistance = (page) => page.getByTestId('sender-history').evaluate((element) =>
@@ -84,6 +89,16 @@ try {
     assert.match(page.url(), /sender=/, 'sender identity survives navigation')
     const dates = await page.locator('[data-email-message] time').evaluateAll((elements) => elements.map((el) => el.dateTime))
     assert.deepEqual(dates, [...dates].sort(), 'oldest email is above newest')
+    fixture.addMessage()
+    await page.getByText('A new incoming email 1.', { exact: true }).waitFor()
+    await page.waitForTimeout(100)
+    assert(await bottomDistance(page) < 4, 'new incoming mail follows the chat at the bottom')
+    await page.getByTestId('sender-history').evaluate((element) => { element.scrollTop = 300 })
+    const readingTop = await page.getByTestId('sender-history').evaluate((element) => element.scrollTop)
+    fixture.addMessage()
+    await page.getByText('A new incoming email 2.', { exact: true }).waitFor()
+    const afterArrival = await page.getByTestId('sender-history').evaluate((element) => element.scrollTop)
+    assert(Math.abs(afterArrival - readingTop) < 2, 'new mail preserves the position while reading older messages')
     await page.getByRole('textbox', { name: 'Instructions for the agent' }).fill('Investigate all their emails and prepare an answer.')
     await page.waitForTimeout(400)
     await page.reload({ waitUntil: 'domcontentloaded' })
@@ -94,8 +109,13 @@ try {
     await page.getByTestId('clients-mail-approval-form').waitFor()
     assert.deepEqual(fixture.requests[0].selection, { kind: 'all' })
     await page.getByRole('button', { name: 'Earlier messages', exact: true }).scrollIntoViewIfNeeded()
+    const retained = page.locator(`[data-email-message="${fixture.messages[2].id}"]`)
+    const beforePrepend = await retained.evaluate((element) => element.getBoundingClientRect().top)
     await page.getByRole('button', { name: 'Earlier messages', exact: true }).click()
     await page.locator(`[data-email-message="${fixture.messages[0].id}"]`).waitFor()
+    await page.waitForTimeout(100)
+    const afterPrepend = await retained.evaluate((element) => element.getBoundingClientRect().top)
+    assert(Math.abs(afterPrepend - beforePrepend) < 2, 'loading earlier mail preserves the visible message')
     const checks = page.locator('[data-email-message] input[type="checkbox"]')
     await checks.nth(1).check()
     await checks.nth(0).check()
@@ -105,7 +125,7 @@ try {
     await page.getByTestId('sender-history').waitFor()
     assert.match(await page.locator('.comms-compose-head').textContent(), /2 selected emails/)
     await page.getByRole('button', { name: 'Prepare reply', exact: true }).click()
-    await page.waitForFunction(() => document.querySelector('textarea')?.value === '')
+    await page.waitForFunction(() => document.querySelector('textarea[aria-label="Instructions for the agent"]')?.value === '')
     assert.deepEqual(fixture.requests[1].selection, { kind: 'selected',
       messageIds: [fixture.messages[1].id, fixture.messages[0].id] })
     await page.getByTestId('sender-history').evaluate((element) => { element.scrollTop = element.scrollHeight })
