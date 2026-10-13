@@ -1,4 +1,5 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
+import { readPortableAgentSkillPolicy } from '@nessie/knowledge'
 import { looksLikeSubscriptionProviderColumn } from '@nessie/model-subscriptions'
 import {
   BUILTIN_TOOL_DEFINITIONS,
@@ -221,6 +222,7 @@ export const buildSnapshotConfig = async (
     prisma.agentSpecialist.count({ where: { coordinatorAgentId: agent.id, enabled: true } }),
   ])
   return AgentSnapshotConfigSchema.parse({
+    skillPolicy: await readPortableAgentSkillPolicy(prisma, agent.id),
     apps,
     avatarBackgroundColor: boundedText(agent.avatarBackgroundColor, 64),
     effort: agent.effort,
