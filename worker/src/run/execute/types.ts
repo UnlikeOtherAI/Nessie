@@ -98,6 +98,10 @@ export type ExecutionDependencies = {
 }
 
 export type RunContext = {
+  admittedSkillIds?: readonly string[]
+  admittedSkillReleases?: Readonly<Record<string, string>>
+  alwaysSkillDocuments?: Array<{ skillId: string; releaseId: string; versionId: string;
+    contentHash: string; path: string; body: string }>
   /** Server-verified unattended mail dispatch; presentation is decided at completion. */
   mailAutomation?: boolean
   mailAutomationNeedsAttention?: boolean

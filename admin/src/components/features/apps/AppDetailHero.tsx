@@ -81,7 +81,7 @@ export const AppDetailHero = ({ app, onConnect }: AppDetailHeroProps) => {
             <h2 className="min-w-0 text-2xl font-semibold text-[color:var(--tx)]">
               {app.displayName}
             </h2>
-            <AppTrustBadge trustLevel={app.trustLevel} />
+            <AppTrustBadge trustLevel={app.trustLevel} classification={app.classification} />
             {/* The hero is the surface with room for words: the card carries
                 the same state as a dot and hands this label to its tooltip. */}
             {status.kind === 'indicator' ? (

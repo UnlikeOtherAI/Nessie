@@ -1193,7 +1193,10 @@
     "local_generation_deadline": "The local model on your computer did not finish before this request’s deadline. Try a shorter request, or lower this agent’s effort.",
     "work_idle": "{{agent}} stopped waiting: {{subject}} showed no sign of life.",
     "work_idle_one": "{{agent}} stopped waiting: {{subject}} showed no sign of life for {{count}} minute.",
-    "work_idle_other": "{{agent}} stopped waiting: {{subject}} showed no sign of life for {{count}} minutes."
+    "work_idle_other": "{{agent}} stopped waiting: {{subject}} showed no sign of life for {{count}} minutes.",
+    "skill_unavailable": "A required skill is unavailable or was withdrawn. Repair this agent’s selection in Skills, then retry.",
+    "skill_context_limit": "Always loaded skills exceed this task’s context limit. Choose fewer in this agent’s Skills tab, then retry.",
+    "skill_parent_policy": "This delegate requires a skill its parent run does not allow. Review both agents’ Skills selections before retrying."
   },
   "runNotice": {
     "budgetPartial": "⚠️ I stopped here because this run reached {{limit}}. The answer above may be incomplete. {{continuation}}",
