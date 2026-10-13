@@ -1,7 +1,9 @@
 import { loadConfig } from '@nessie/config'
 import { randomUUID } from 'node:crypto'
 import { reserveRootInference, rootInferenceInvocationId, settleRootInference } from '@nessie/team-admin'
-import { resolveRunOutputCapacity, resolveStageOutputTokens, type InferenceOutputCapacity } from '../inference-output-capacity.js'
+import {
+  resolveRunOutputCapacity, resolveStageOutputTokens, type InferenceOutputCapacity,
+} from '../inference-output-capacity.js'
 import { reserveChildInferenceAfterSibling, rethrowRootBudgetAdmission } from './root-budget-retry.js'
 import { createAdmittedRunDecision } from './run-decision-admission.js'
 import { admitRunModelSnapshot } from './run-model-snapshot.js'
@@ -154,6 +156,7 @@ export const createRunInference = (
     attribution,
     ledgerIdentity: deps.ledgerIdentity,
   })
+  const personalInference = options.local?.binding.personalInference
   const decisionClient = options.subscription || options.local ? undefined : deps.decisionClient
   const idleLimitMs = resolveWorkIdleLimitMs()
 
@@ -225,7 +228,8 @@ export const createRunInference = (
         thinking: !silent && reasoningEffort !== 'none',
         // The agent's effort rides along for a thinking turn, so an
         // owner-configured endpoint can keep a low-effort agent's thinking brief.
-        ...(reasoningEffort === 'none' ? {} : { reasoningEffort }),
+        ...(reasoningEffort === 'none' ? {} : { reasoningEffort: personalInference
+          ? workerModelSnapshot.effort === 'none' ? undefined : workerModelSnapshot.effort : reasoningEffort }),
         tools: tools.length > 0 ? tools : EMPTY_TOOL_CATALOG_SNAPSHOT.descriptors,
       })
       if (!allowEmptySuccess && !result.outputText && result.toolCalls.length === 0) {
@@ -376,11 +380,17 @@ export const createRunInference = (
     args[0] = await protectedContext.admitProviderContext?.(args[0]) ?? args[0]
     await protectedContext.assertContextSources?.()
     args[6]?.throwIfAborted()
-    if (options.local) {
+    if (options.local && !personalInference) {
       args[5] = resolveStageOutputTokens({
         capabilityMaxOutputTokens: options.local.binding.maxOutputTokens,
         requiresProviderOutputLimit: true, requestedMaxOutputTokens: args[5],
       })
+    }
+    if (personalInference) {
+      if (args[5] !== undefined && args[5] < personalInference.naturalMaxOutputTokens) {
+        throw new Error('ChatGPT cannot enforce this smaller output cap. Remove it or choose a supported model.')
+      }
+      args[5] = undefined // SIWC does not support max_output_tokens; natural capacity remains pinned.
     }
     if (!options.local) {
       const selected = buildDirectRoute(args[2], runtimeModelConfig).stages[0]!
@@ -395,7 +405,7 @@ export const createRunInference = (
     const reservationId = rootInferenceInvocationId(context.run.id, randomUUID())
     let reserved = false
     let admittedInputTokens = 0
-    if (rootRunId) {
+    if (rootRunId && !personalInference) {
       const hasImages = args[0].some((message) => message.role === 'user' && Boolean(message.images?.length))
       const inputCapacity = options.local?.binding.numCtx ?? context.run.modelContextWindowTokens
       if (hasImages && (!inputCapacity || !Number.isSafeInteger(inputCapacity) || inputCapacity <= 0
