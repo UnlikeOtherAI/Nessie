@@ -258,3 +258,10 @@ settlement consumers must preserve those distinctions.
 Continuation receipts compare the original admission authority after projecting
 only its `runId` to the stored physical attempt's run. Principal, agent, origin,
 root and sole-reader pins remain exact; a later run cannot adopt another origin.
+
+
+Live host projection pins the initial signed executor, delegation, public key,
+fingerprint and parent epoch across its independent fresh read. A reconnect or
+reattest between those reads cannot replace the envelope's epoch with a newer
+one for the same person. Historical receipt authentication keeps its original
+immutable attempt epoch and does not use this live-work projection.
