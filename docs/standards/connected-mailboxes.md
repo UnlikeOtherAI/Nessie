@@ -616,6 +616,8 @@ Crash-resumed mail runs restore those structural card/failure facts from their e
 card and tool audit, checking the same agent, conversation and organisation before disposition.
 Correctable catalogue/argument corrections keep their failed ToolCall
 history and a typed, exact-call TaskEvent receipt committed in the same transaction.
+If later settlement updates that same call to a real failure, an atomic append-only
+revocation prevents its old correction receipt from hiding the new failure.
 They do not force a duplicate completion acknowledgement after a successfully
 posted mail form. Action failures and unclassified older failures remain visible;
 human chat keeps its ordinary final answer.

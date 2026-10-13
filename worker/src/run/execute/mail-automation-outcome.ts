@@ -7,7 +7,7 @@ import { InferenceAbortedError } from '../inference-abort.js'
 import { isClientsReplyRun } from './clients-reply-setup.js'
 import type { RunInference } from './run-inference.js'
 import type { ExecutionDependencies, RunContext } from './types.js'
-import { CORRECTABLE_TOOL_FAILURE_EVENT } from './tool-events.js'
+import { CORRECTABLE_TOOL_FAILURE_EVENT, CORRECTABLE_TOOL_FAILURE_REVOKED_EVENT } from './tool-events.js'
 
 /** Eligibility comes from durable dispatch facts, never from message wording. */
 export const isUnattendedMailAutomation = async (
@@ -51,14 +51,19 @@ export const restoreMailAutomationDeliveryState = async (
   const run = { agentId: context.agent.id, threadId: context.run.threadId,
     thread: { channel: { organizationId: context.channel.organizationId } } }
   const classifications = await deps.prisma.taskEvent.findMany({ where: {
-    taskId: context.task.id, eventType: CORRECTABLE_TOOL_FAILURE_EVENT,
+    taskId: context.task.id,
+    eventType: { in: [CORRECTABLE_TOOL_FAILURE_EVENT, CORRECTABLE_TOOL_FAILURE_REVOKED_EVENT] },
     payload: { path: ['runId'], equals: context.run.id },
-  }, select: { payload: true } })
+  }, select: { payload: true, eventType: true } })
   const Classification = z.object({ runId: z.literal(context.run.id), toolCallId: z.string().uuid() }).strict()
-  const correctableIds = classifications.flatMap(({ payload }) => {
+  const classified = classifications.flatMap(({ payload, eventType }) => {
     const value = Classification.safeParse(payload)
-    return value.success ? [value.data.toolCallId] : []
+    return value.success ? [{ id: value.data.toolCallId, eventType }] : []
   })
+  const revoked = new Set(classified.filter(row => row.eventType === CORRECTABLE_TOOL_FAILURE_REVOKED_EVENT)
+    .map(row => row.id))
+  const correctableIds = classified.filter(row => row.eventType === CORRECTABLE_TOOL_FAILURE_EVENT
+    && !revoked.has(row.id)).map(row => row.id)
   const [failure, decision] = await Promise.all([
     deps.prisma.toolCall.findFirst({ where: { runId: context.run.id, agentId: context.agent.id,
       success: false, run, ...(correctableIds.length ? { id: { notIn: correctableIds } } : {}) },

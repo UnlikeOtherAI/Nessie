@@ -5,7 +5,8 @@ import { withClients } from './clients-fixture.js'
 import { runDatabaseTest } from './support.js'
 import { makeContext } from '../../src/run/execute/completion-delivery.fixture.js'
 import { restoreMailAutomationDeliveryState } from '../../src/run/execute/mail-automation-outcome.js'
-import { CORRECTABLE_TOOL_FAILURE_EVENT, recordToolEnd } from '../../src/run/execute/tool-events.js'
+import { CORRECTABLE_TOOL_FAILURE_EVENT, CORRECTABLE_TOOL_FAILURE_REVOKED_EVENT,
+  recordToolEnd } from '../../src/run/execute/tool-events.js'
 import type { ExecutionDependencies } from '../../src/run/execute/types.js'
 import { createRunLoopLifecycle } from '../../src/run/execute/run-loop-lifecycle.js'
 import type { RunInference } from '../../src/run/execute/run-inference.js'
@@ -43,6 +44,17 @@ runDatabaseTest('correctable tool outcomes commit beside their exact failed call
     const restored = { ...context }
     await restoreMailAutomationDeliveryState(deps, restored)
     assert.equal(restored.mailAutomationToolFailed, undefined)
+    await recordToolEnd(deps, context, fixture.toolContext().actorContext,
+      { ...input, toolCallRecordId: id, correctable: undefined, outputPreview: 'An action could not complete.' })
+    const settled = { ...context }
+    await restoreMailAutomationDeliveryState(deps, settled)
+    assert.equal(settled.mailAutomationToolFailed, true,
+      'an existing-record failure cannot inherit its earlier correction exemption after a crash')
+    assert.equal((await prisma.taskEvent.findUniqueOrThrow({ where: { id } })).eventType,
+      CORRECTABLE_TOOL_FAILURE_EVENT, 'the original correction audit stays intact')
+    assert.ok(await prisma.taskEvent.findFirst({ where: { taskId: task.id,
+      eventType: CORRECTABLE_TOOL_FAILURE_REVOKED_EVENT,
+      payload: { path: ['toolCallId'], equals: id } } }))
     const failedId = await recordToolEnd(deps, context, fixture.toolContext().actorContext,
       { ...input, toolName: 'mailbox_mark_read', outputPreview: 'The mailbox disconnected.', correctable: undefined })
     await prisma.taskEvent.create({ data: { taskId: task.id, eventType: CORRECTABLE_TOOL_FAILURE_EVENT,

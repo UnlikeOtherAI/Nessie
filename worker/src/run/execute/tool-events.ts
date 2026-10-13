@@ -26,6 +26,7 @@ const CONNECTOR_TYPE_BY_TOOL: Record<string, ConnectorType> = {
 }
 
 export const CORRECTABLE_TOOL_FAILURE_EVENT = 'run.tool_correctable_failure'
+export const CORRECTABLE_TOOL_FAILURE_REVOKED_EVENT = 'run.tool_correctable_failure_revoked'
 
 type ToolEndInput = {
   durationMs: number
@@ -93,6 +94,14 @@ const persistToolOutcome = async (
       eventType: CORRECTABLE_TOOL_FAILURE_EVENT,
       payload: { runId: context.run.id, toolCallId },
     }], skipDuplicates: true })
+  } else if (context.mailAutomation && !input.success && input.toolCallRecordId) {
+    // Executor status/error settlement can reuse its ToolCall. An older
+    // correction receipt must never hide that row's real failure. Append the
+    // revocation beside the update, preserving the original audit receipt.
+    await database.taskEvent.create({ data: { taskId: context.task.id,
+      eventType: CORRECTABLE_TOOL_FAILURE_REVOKED_EVENT,
+      payload: { runId: context.run.id, toolCallId },
+    } })
   }
   return toolCallId
 }
@@ -104,7 +113,7 @@ export const recordToolEnd = async (
   input: ToolEndInput,
 ): Promise<string> => {
   const persist = (database: PrismaClient | Prisma.TransactionClient) => persistToolOutcome(database, context, input)
-  const toolCallId = context.mailAutomation && !input.success && input.correctable
+  const toolCallId = context.mailAutomation && !input.success && (input.correctable || input.toolCallRecordId)
     ? await deps.prisma.$transaction(persist) : await persist(deps.prisma)
 
   const connectorType =
