@@ -379,3 +379,5 @@ Original ACK-recovery coverage submits a real signed completed receipt into Post
 The status proof rejection fixture also covers a different original attempt ID and a forged signature; no existence, outcome bytes or new authority are returned.
 
 The188000 automation producer fixture uses actual private source rows and checks no local opt-in means refusal, concurrent same-revision owner actions publish exactly one grant, other-owner refusal, withdrawn local opt-in refusal, explicit revocation and database rollback rejection. Dispatch/intake remain default-deny for background work pending their grant consumers.
+
+The automation producer rereads the exact trigger, agent and private target after acquiring the source advisory and trigger row lock. A concurrent target/agent change cannot stamp stale owner-private authority; changed source candidates refuse and require a new explicit action.
