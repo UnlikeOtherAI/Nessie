@@ -7,7 +7,9 @@ export const mailboxExecutionOrigin = (mailbox: Pick<AgentMailbox,
   'inferenceOrigin' | 'principalUserId' | 'createdByUserId'>) => {
   const captured = MessageEmbedOriginSchema.safeParse(mailbox.inferenceOrigin)
   const origin = captured.success ? captured.data : null
-  return { origin, authorizerId: origin?.userId ?? mailbox.principalUserId ?? mailbox.createdByUserId }
+  const localOrigin = MessageEmbedOriginSchema.pick({ userId: true }).safeParse(mailbox.inferenceOrigin)
+  return { origin, authorizerId: origin?.userId ?? (localOrigin.success ? localOrigin.data.userId : null)
+    ?? mailbox.principalUserId ?? mailbox.createdByUserId }
 }
 
 export const assertMailboxExecutionAuthority = async (

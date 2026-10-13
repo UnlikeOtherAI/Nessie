@@ -31,10 +31,10 @@ export const extractNewEmailText = (body: string, earlierBodies: string[]): stri
   let end = lines.length
   let removed = false
   while (end > 0) {
-    const line = lines[end - 1]
+    const line = lines[end - 1] ?? ''
     if (!line.trim()) { end--; continue }
     const quoted = line.match(/^\s*>+\s?(.*)$/)
-    if (!quoted || !priorLines.has(quoted[1].trim())) break
+    if (!quoted || !priorLines.has((quoted[1] ?? '').trim())) break
     removed = true
     end--
   }

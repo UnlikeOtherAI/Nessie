@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto'
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { EMAIL_EXTRACTION_VERSION, emailSourceHash, extractNewEmailText, type ParsedEmail } from '@nessie/agent-mail'
+import { chunkPlainText } from '@nessie/knowledge'
 import type { DecisionModelClient, ModelClient } from '@nessie/runtime'
 import { EMBEDDING_DIMENSIONS, redactDetectedSecrets } from '@nessie/schemas'
 import { emailAuthorizationHash, recoverEmailProcessing } from './processing-recovery.js'
@@ -88,17 +89,39 @@ export const processEmailClaim = async (deps: EmailProcessingDeps, claim: Claim)
       // Read the source fence immediately before spending; another folder generation never admits work.
       if (!await withLiveEmailClaim(deps.prisma, claim, async () => true)) return
       const safeText = redactDetectedSecrets(`${source.subject}\n${text}`).trim()
-      const [vector] = await deps.modelClient.embedMany([safeText], { usage })
-      if (!vector || vector.length !== EMBEDDING_DIMENSIONS || !vector.every(Number.isFinite)) {
-        throw new Error('Email embedding has invalid dimensions or values.')
+      const chunks = await chunkPlainText(safeText)
+      const start = admitted.indexCursor
+      const batch = chunks.slice(start, start + 8)
+      if (!batch.length) {
+        await withLiveEmailClaim(deps.prisma, claim, async (tx) => tx.emailMessageProcessing.update({
+          where: { messageId: source.id }, data: { indexState: chunks.length ? 'indexed' : 'skipped' },
+        }))
+      } else {
+        if (!await withLiveEmailClaim(deps.prisma, claim, async () => true)) return
+        const vectors = await deps.modelClient.embedMany(batch.map((chunk) => chunk.content), { usage })
+        if (vectors.length !== batch.length || vectors.some((vector) =>
+          vector.length !== EMBEDDING_DIMENSIONS || !vector.every(Number.isFinite))) {
+          throw new Error('Email embedding has invalid dimensions or values.')
+        }
+        await authority()
+        await withLiveEmailClaim(deps.prisma, claim, async (tx) => {
+          for (const [offset, vector] of vectors.entries()) {
+            const chunk = batch[offset]
+            if (!chunk) throw new Error('Missing mail chunk')
+            await tx.$executeRaw(Prisma.sql`INSERT INTO email_message_chunks
+              (message_id,chunk_index,version,source_hash,content,embedding,embedding_model)
+              VALUES (${source.id}::uuid,${start + offset},${claim.version},${hash},${chunk.content},
+                ${`[${vector.join(',')}]`}::vector,${deps.modelClient.embeddingModel})
+              ON CONFLICT (message_id,chunk_index) DO UPDATE SET version = EXCLUDED.version,
+                source_hash = EXCLUDED.source_hash, content = EXCLUDED.content,
+                embedding = EXCLUDED.embedding, embedding_model = EXCLUDED.embedding_model`)
+          }
+          await tx.emailMessageProcessing.update({ where: { messageId: source.id }, data: {
+            indexCursor: start + batch.length, indexAttempts: 0,
+            indexState: start + batch.length >= chunks.length ? 'indexed' : 'pending', lastError: null,
+          } })
+        })
       }
-      await withLiveEmailClaim(deps.prisma, claim, async (tx) => {
-        // The canonical body is immutable after ingest; the version fences folder transitions.
-        await tx.$executeRaw(Prisma.sql`UPDATE email_message_processing
-          SET embedding = ${`[${vector.join(',')}]`}::vector, index_state = 'indexed', last_error = NULL
-          WHERE message_id = ${source.id}::uuid AND source_hash = ${hash}
-            AND extraction_version = ${EMAIL_EXTRACTION_VERSION} AND embedding_model = ${deps.modelClient.embeddingModel}`)
-      })
     } catch {
       await retryState(deps.prisma, claim, 'index', admitted.indexAttempts)
     }
@@ -180,7 +203,8 @@ const retryState = async (prisma: PrismaClient, claim: Claim, kind: 'index' | 'a
     where: { messageId: claim.messageId }, data: {
       ...(kind === 'index' ? { indexState: attempts >= MAX_ATTEMPTS ? 'failed' : 'pending' }
         : { admissionState: attempts >= MAX_ATTEMPTS ? 'failed' : 'pending' }),
-      nextAttemptAt: new Date(Date.now() + Math.min(15 * 60_000, 10_000 * 2 ** attempts)),
+      nextAttemptAt: new Date(Date.now() + (attempts >= MAX_ATTEMPTS ? 6 * 60 * 60_000
+        : Math.min(15 * 60_000, 10_000 * 2 ** attempts))),
       lastError: `${kind}_provider_unavailable`,
     },
   }))
