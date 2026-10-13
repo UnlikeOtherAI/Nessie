@@ -127,8 +127,8 @@ export const SyncRun = ({
       {items.isError && review ? (
         <FormError>{t(syncFailureKey(syncErrorCode(items.error)))}</FormError>
       ) : null}
-      {review
-        ? list.items.map((item) => (
+      {review ? <div className="max-h-[60dvh] min-h-0 space-y-4 overflow-y-auto">
+        {list.items.map((item) => (
             <SyncReview
               config={config}
               item={item}
@@ -137,8 +137,8 @@ export const SyncRun = ({
               team={team}
               viewer={viewer}
             />
-          ))
-        : null}
+          ))}
+      </div> : null}
       {review ? <PaginationFooter {...list} /> : null}
     </Section>
   )
