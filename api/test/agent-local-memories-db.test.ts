@@ -20,7 +20,8 @@ const fixture = async (body: (f: LocalMemoryFixture, deps: {
   const app = Fastify({ logger: false })
   let actor = f.actor()
   registerAgentMemoryRoutes(app, { memories: { client: null, connection: null, pool, prisma },
-    isAgentAccessibleToActor: (actor, agentId) => isAgentAccessibleToActor(prisma, actor, agentId), requireActorContext: () => actor } as Parameters<typeof registerAgentMemoryRoutes>[1])
+    isAgentAccessibleToActor: (actor, agentId) => isAgentAccessibleToActor(prisma, actor, agentId),
+    requireActorContext: () => actor } as Parameters<typeof registerAgentMemoryRoutes>[1])
   try {
     await body(f, { prisma, select: (teamId, userId) => { actor = f.actor(teamId, userId) },
       call: (method, suffix, payload) => app.inject({ method, url: `/api/agents/${f.agent.id}/memories${suffix}`,
@@ -44,7 +45,9 @@ dbTest('explicit local preference review/correction/forget works with Remember d
   assert.equal(edit.statusCode, 200, edit.body)
   assert.equal(edit.json().data.state, 'active')
   const nextId = edit.json().data.revisionId as string
-  const next = await d.prisma.thought.findUniqueOrThrow({ where: { id: nextId.slice(6) }, include: { disclosureSources: true } })
+  const next = await d.prisma.thought.findUniqueOrThrow({
+    where: { id: nextId.slice(6) }, include: { disclosureSources: true },
+  })
   assert.equal(next.contentHash, computeFingerprint('At most TWO decisions.'))
   assert.equal(next.channelId, old.channelId)
   assert.equal(next.userId, old.userId)
@@ -112,11 +115,13 @@ dbTest('concurrent local corrections have one immutable winner; malformed local 
 dbTest('untraceable source and another saving agent never become reviewable through a known personal ID', () => fixture(async (f, d) => {
   const thought = await f.save()
   const metadata = thought.metadata as Record<string, string>
-  await d.prisma.thought.update({ where: { id: thought.id }, data: { metadata: { ...metadata, source_run_id: randomUUID() } } })
+  await d.prisma.thought.update({ where: { id: thought.id },
+    data: { metadata: { ...metadata, source_run_id: randomUUID() } } })
   assert.equal((await d.call('GET', `/local.${thought.id}`)).statusCode, 404)
   const otherAgent = await d.prisma.agent.create({ data: { name: 'Other agent', organizationId: f.org.id, teamId: f.a.id } })
   const otherRun = await d.prisma.run.create({ data: { agentId: otherAgent.id, threadId: f.thread.id, status: 'completed' } })
-  await d.prisma.thought.update({ where: { id: thought.id }, data: { metadata: { ...metadata, source_run_id: otherRun.id } } })
+  await d.prisma.thought.update({ where: { id: thought.id },
+    data: { metadata: { ...metadata, source_run_id: otherRun.id } } })
   assert.deepEqual((await d.call('GET', '?store=local')).json().data.records, [])
   assert.equal((await d.call('POST', `/local.${thought.id}/forget`)).statusCode, 404)
 }))
