@@ -513,3 +513,16 @@ changes during confirmation fence the response. These tests use signed determini
 Nessie responses, not real UOA or provider credentials. Windows production must
 supply its approved interactive-user/service attestation path instead of reading a
 service machine key into this process.
+
+
+The managed Linux credential admission producer now consumes the held native
+inventory callback and fresh paired server context. It publishes both the global
+host restriction and boot-born credential-process registration before a token read
+or exchange, then supplies the actual state mutation factory and a live scoped
+credential authority. Unknown installed launchers, other generations and stale
+profile/owner/consent metadata refuse it. Production composition is still waiting
+for the local operation/host consumer and actual installed-release verification.
+Linux browser authorization uses the user's fixed local D-Bus desktop portal
+OpenURI operation, not a spawned browser under the credential process. Only the
+code-owned OpenAI authorization endpoint is accepted; output/errors never expose
+URL/state/ID hints through the public console contract.
