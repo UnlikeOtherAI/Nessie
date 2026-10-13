@@ -5,6 +5,9 @@ import { resolve } from 'node:path'
 import { launchBrowser } from '../navigation/lib/browser.mjs'
 import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
 import { openPage, assertNoSidewaysScroll, VIEWPORTS } from './helpers.mjs'
+import { documentDetail } from './documents-run.mjs'
+import { internalEventDetail } from './internal-events-run.mjs'
+import { triggerPage } from './trigger-page-run.mjs'
 
 const output = process.env.NESSIE_LOG_HISTORY_EVIDENCE_DIR
   || resolve(homedir(), '.local/share/nessie/testing/log-history-pagination', new Date().toISOString().replaceAll(/[:.]/g, '-'))
@@ -67,6 +70,10 @@ try {
         throw error
       } finally { await context.close() }
     }
+    await documentDetail(browser, { name, options })
+    await internalEventDetail(browser, { name, options })
+    await triggerPage(browser, { name, options })
+    console.log(`Existing document/event/ticket detail ${name}: outcomes and author/owner controls passed`)
   }
   console.log(`Log history evidence: ${output}`)
 } finally { await browser?.close(); await stopProcess(server) }
