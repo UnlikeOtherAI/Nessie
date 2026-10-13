@@ -213,6 +213,9 @@ freeze a tool count or copy historical passes into a new run.
 
 ## Clients shared email responders
 
+The human reply composer's AI Email draft/edit/send flow and verbatim Send as
+it is action follow [Clients email reply verification](clients-ai-email.md).
+
 When requested, connect an enrolled shared email channel to a same-team shared
 agent through Clients → Channels → channel details → Agents. Keep provider
 delivery evidence separate from the controlled [email responder gate](clients-email.md).
