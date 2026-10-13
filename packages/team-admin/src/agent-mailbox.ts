@@ -97,7 +97,8 @@ export const createAgentMailbox = async (
             where: { organizationId: input.organizationId, baseLabel }, orderBy: { collision: 'desc' },
           })
           assignment = await tx.personalAssistantMailAssignment.create({
-            data: { organizationId: input.organizationId, principalRef, baseLabel, collision: (last?.collision ?? 0) + 1 },
+            data: { organizationId: input.organizationId, principalRef, baseLabel,
+              collision: (last?.collision ?? 0) + 1 },
           })
         }
         localPart = personalAssistantLocalPart(assignment.baseLabel, assignment.collision)

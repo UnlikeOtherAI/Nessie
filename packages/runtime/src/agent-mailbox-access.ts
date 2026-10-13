@@ -53,6 +53,7 @@ export const canReadAgentMailbox = async (
   prisma: PrismaClient,
   input: Omit<MailboxViewer, 'agentId'> & { mailboxId: string },
 ): Promise<boolean> => {
+  if (!input.teamId) return false
   const mailbox = await prisma.agentMailbox.findFirst({
     where: { id: input.mailboxId, organizationId: input.organizationId, teamId: input.teamId ?? '',
       retiredAt: null, deletedAt: null },
