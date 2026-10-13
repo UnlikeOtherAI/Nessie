@@ -551,6 +551,21 @@ Focused boundaries and the desktop/phone journey are in
 
 ## Arrival events and recovery cadence
 
+The account detail owns the recovery poll interval (default ten minutes,
+optional 1–1440 minutes). `email_account_sync_settings` exposes the same
+read/set/reset control to the PA and Agent Designer: omit `pollIntervalMinutes`
+to read, integer minutes to set, or `null` to reset. It returns effective cadence
+and the canonical account doorway. A live requester is required for this
+control, incoming-action writes and Clients helper access; unattended PA or
+Designer runs cannot configure standing work or grants. New email controls
+resolve the requester's fresh UOA role/team entitlement in a bound organisation
+and fail closed on denied or unavailable authority. Local-only installations
+use their current local membership. Both UI and tool cadence changes share one
+writer with locked current ownership and membership checks, updating only the
+interval and audit; immediate arrival events, saved cursors, credentials,
+reader choices and send approval are independent.
+
+
 The worker owns authenticated IMAP IDLE sockets through expiring database
 claims. Current ownership, credential endpoints and live UOA subject/epoch/team
 entitlement are rechecked before dial/read and each lease renewal. Shared

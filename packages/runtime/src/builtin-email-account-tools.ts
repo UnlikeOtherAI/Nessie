@@ -1,8 +1,9 @@
 import { z } from 'zod'
-import { MailAutomationSettingsInputSchema } from '@nessie/schemas'
+import { MailAutomationSettingsInputSchema, SetMailSyncSettingsSchema } from '@nessie/schemas'
 
 import type { BuiltinToolDefinition } from './builtin-tools-types.js'
 
+export const EMAIL_ACCOUNT_SYNC_SETTINGS_TOOL_ID = 'email_account_sync_settings'
 export const EMAIL_ACCOUNT_LIST_TOOL_ID = 'email_account_list'
 export const EMAIL_ACCOUNT_CONNECT_TOOL_ID = 'email_account_connect'
 export const EMAIL_ACCOUNT_CHECK_TOOL_ID = 'email_account_check'
@@ -31,6 +32,10 @@ const EmailAccountAgentAccessToolInputSchema = z.object({
   allowed: z.boolean(),
 }).strict()
 
+const EmailAccountSyncSettingsInputSchema = EmailAccountReferenceToolInputSchema.extend({
+  pollIntervalMinutes: SetMailSyncSettingsSchema.shape.pollIntervalMinutes.optional(),
+}).strict()
+
 const EmailAccountActionsSetInputSchema = EmailAccountReferenceToolInputSchema.extend({
   settings: MailAutomationSettingsInputSchema,
 }).strict()
@@ -43,6 +48,7 @@ const EmailAccountClientsAccessInputSchema = z.object({
   'Changing helper access requires an agentId')
 
 const EMAIL_ACCOUNT_TOOL_INPUT_SCHEMAS = {
+  [EMAIL_ACCOUNT_SYNC_SETTINGS_TOOL_ID]: EmailAccountSyncSettingsInputSchema,
   [EMAIL_ACCOUNT_CLIENTS_ACCESS_TOOL_ID]: EmailAccountClientsAccessInputSchema,
   [EMAIL_ACCOUNT_ACTIONS_READ_TOOL_ID]: EmailAccountReferenceToolInputSchema,
   [EMAIL_ACCOUNT_ACTIONS_SET_TOOL_ID]: EmailAccountActionsSetInputSchema,
@@ -96,6 +102,22 @@ const ACCOUNT_REFERENCE_PROPERTIES = {
  */
 export const EMAIL_ACCOUNT_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
   {
+    id: EMAIL_ACCOUNT_SYNC_SETTINGS_TOOL_ID, category: 'email-calendar', label: 'Manage Email Recovery Cadence',
+    summary: 'Read or set the account recovery poll interval without changing incoming actions or access.',
+    description: 'Mirror the account detail recovery interval. Omit pollIntervalMinutes to read; '
+      + 'set an integer from 1 to 1440 minutes, or null to restore the ten-minute default. '
+      + 'Returns saved, default and effective cadence and the canonical settings URL. '
+      + 'Only the requesting current owner or selected-team manager may change it. '
+      + 'Arrival events still wake immediately; this changes reconciliation only, never access, '
+      + 'credentials, provider cursors, incoming actions or sending approval.',
+    inputSchema: EmailAccountSyncSettingsInputSchema,
+    parameters: { type: 'object', properties: { ...ACCOUNT_REFERENCE_PROPERTIES,
+      pollIntervalMinutes: { type: ['integer', 'null'], minimum: 1, maximum: 1440,
+        description: 'Omit to inspect; integer minutes to set; null resets to the default ten minutes.' },
+    }, required: ['accountId', 'accountKind'] },
+    personalAssistantOnly: true, requiresLiveRequester: true, safe: false,
+  },
+  {
     id: EMAIL_ACCOUNT_CLIENTS_ACCESS_TOOL_ID, category: 'email-calendar', label: 'Manage Email Clients Helper Access',
     summary: 'Read enrolled email channel access or grant Helps when asked without changing its responder.',
     description: 'Read the Clients enrollment, current agent roles and eligible candidates for a shared mailbox '
@@ -111,7 +133,7 @@ export const EMAIL_ACCOUNT_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
       agentId: { type: 'string', description: 'Eligible shared agent ID; required to change helper access.' },
       allowed: { type: 'boolean', description: 'Omit to read; true grants Helps when asked, false removes a helper.' },
     } },
-    personalAssistantOnly: true, safe: false,
+    personalAssistantOnly: true, requiresLiveRequester: true, safe: false,
   },
   {
     id: EMAIL_ACCOUNT_ACTIONS_READ_TOOL_ID, category: 'email-calendar', label: 'Read Incoming Mail Actions',
@@ -142,7 +164,7 @@ export const EMAIL_ACCOUNT_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
           description: 'Exact folder IDs mapped to none, inherit or an eligible agent UUID.' },
       },
     } }, required: ['accountId', 'accountKind', 'settings'] },
-    personalAssistantOnly: true, safe: false,
+    personalAssistantOnly: true, requiresLiveRequester: true, safe: false,
   },
   {
     category: 'email-calendar',
