@@ -104,8 +104,8 @@ holders, a separate poller, restart disabling, surviving-poller refusal, durable
 floor and historical-source/image rollback refusal. It is an inventory/control
 test, not a claim that a real old provider refresh was run.
 
-Export a migrated disposable `DATABASE_URL` whose name includes
-`chatgpt_retirement`, then run `pnpm exec turbo run test:server-codex-retirement
+Export a migrated disposable `DATABASE_URL`, then run
+`pnpm exec turbo run test:server-codex-retirement
 --filter=@nessie/model-subscriptions --filter=@nessie/runtime --filter=@nessie/api
 --concurrency=2`. The PostgreSQL fixture clones table shapes in a transaction,
 seeds active and pending legacy states, runs the exact immutable SQL, verifies
