@@ -176,7 +176,8 @@ databaseTest('Clients preview pins the human, selected team, exact frozen call a
         conversations: { create: { conversationId: second.id } } } })
       const secondEmail = await prisma.commsMessage.create({ data: { conversationId: second.id,
         streamId: secondStream.id, kind: 'inbound', body: 'A separate question', occurredAt: new Date() } })
-      const combined = { ...args, attachmentIds: [file.id], replyToken: encodeClientsReplyToken({ c: conversationId, s: streamId,
+      const combined = { ...args, attachmentIds: [file.id], replyToken: encodeClientsReplyToken({
+        c: conversationId, s: streamId,
         m: message.id, r: 1, f: 1, e: [secondEmail.id, message.id], x: [
           { c: conversationId, s: streamId, r: 1, f: 1 }, { c: second.id, s: secondStream.id, r: 1, f: 1 },
         ] }) }
@@ -196,7 +197,8 @@ databaseTest('Clients preview pins the human, selected team, exact frozen call a
           occurredAt: message.occurredAt.toISOString(), replyTarget: true },
       ], 'review keeps selected order, source subjects and exactly one RFC target')
       await prisma.attachment.update({ where: { id: file.id }, data: { removedAt: new Date() } })
-      assert.equal((await preview()).statusCode, 404, 'A valid coverage receipt cannot bypass removed attachment access')
+      assert.equal((await preview()).statusCode, 404,
+        'A valid coverage receipt cannot bypass removed attachment access')
       await prisma.attachment.update({ where: { id: file.id }, data: { removedAt: null } })
       await prisma.commsConversation.update({ where: { id: second.id }, data: { revision: 2 } })
       assert.equal((await preview()).statusCode, 409, 'a changed secondary email thread refuses the whole preview')

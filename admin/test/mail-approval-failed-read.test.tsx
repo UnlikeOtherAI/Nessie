@@ -60,7 +60,8 @@ test('shared editable email review cannot send during a reread or after its acce
     if (state.failed) assert.doesNotMatch(html, /Retained editable|customer@example/)
     if (state.loading) {
       assert.equal(document.querySelector('textarea')?.disabled, true)
-      assert.match(html, /Retained editable reply context/, 'A pending reread keeps previously authorized context visible')
+      assert.match(html, /Retained editable reply context/,
+        'A pending reread keeps previously authorized context visible')
     }
   }
 })
