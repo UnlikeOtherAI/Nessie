@@ -14,6 +14,7 @@ export const ResponsesReplayItemSchema = z.discriminatedUnion('type', [
     name: identifier, namespace: identifier, arguments: z.string().max(16 * 1024), status,
   }).strict(),
   z.object({ type: z.literal('message'), id: identifier, role: z.literal('assistant'),
+    phase: z.enum(['commentary', 'final_answer']).nullable().optional(),
     content: z.array(z.discriminatedUnion('type', [
       z.object({ type: z.literal('output_text'), text: z.string().max(512 * 1024),
         annotations: z.array(z.unknown()).max(0).optional(), logprobs: z.array(z.unknown()).max(0).optional(),

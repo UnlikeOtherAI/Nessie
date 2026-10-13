@@ -1,4 +1,4 @@
-import { LOCAL_INFERENCE_MALFORMED_ARGUMENTS_KEY, type ProviderToolCall } from '@nessie/schemas'
+import { decodeProviderToolArguments, type ProviderToolCall } from '@nessie/schemas'
 import type { LocalInferenceStreamInput } from './local-inference-backend.js'
 import type { ChatgptAccessLease } from './chatgpt-auth-provider.js'
 import { sameChatgptSource } from './chatgpt-auth-provider.js'
@@ -38,10 +38,8 @@ const callFrom = (item: Record<string, unknown>, names: ReadonlyMap<string, stri
 }
 
 const toolCall = (call: Call, names: ReadonlyMap<string, string>): ProviderToolCall => {
-  let args: unknown
-  try { args = JSON.parse(call.arguments) as unknown } catch { args = undefined }
   return { toolCallId: call.callId, toolName: names.get(call.name)!,
-    arguments: isRecord(args) ? args : { [LOCAL_INFERENCE_MALFORMED_ARGUMENTS_KEY]: call.arguments } }
+    arguments: decodeProviderToolArguments(call.arguments) }
 }
 
 /** Only an authenticated completed response with valid usage owns settlement. */

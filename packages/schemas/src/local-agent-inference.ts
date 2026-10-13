@@ -217,7 +217,7 @@ export type LocalInferenceAttemptRequest = z.infer<typeof LocalInferenceAttemptR
  * one key, so the worker's tool gate answers the slip with a correctable tool
  * result the model can read, instead of the host failing the whole attempt.
  */
-export const LOCAL_INFERENCE_MALFORMED_ARGUMENTS_KEY = '_malformedArguments'
+export { LOCAL_INFERENCE_MALFORMED_ARGUMENTS_KEY } from './provider-tool-arguments.js'
 
 export const LocalInferenceResultSchema = z.object({
   responsesContinuation: ResponsesContinuationSchema.optional(),
