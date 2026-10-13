@@ -253,6 +253,7 @@ export const ChannelHeader = ({
       titleAside={conversationAgent ? <AgentAvailability
         agentId={conversationAgent.id} canRepair={false} compact
         localBindingId={conversationAgent.localInferenceBindingId} provider={conversationAgent.provider}
+        systemManaged={conversationAgent.systemManaged}
       /> : undefined}
     />
   )

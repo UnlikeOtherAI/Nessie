@@ -110,6 +110,7 @@ export const channelsMenuRows = (input: ChannelsMenuInput) => {
       labelSuffix: agentId && options.localInference ? <AgentAvailability
         agentId={agentId} canRepair={false} compact
         provider={options.localInference.provider} localBindingId={options.localInference.localInferenceBindingId}
+        systemManaged={options.localInference.systemManaged}
       /> : undefined,
       leading: options.leading,
       onSelect: options.onSelect,

@@ -68,7 +68,8 @@ export const LocalInferenceHostStatus = ({
   }
 
   const visibleHosts = (hosts.data?.hosts ?? []).filter((host) =>
-    (executorId === undefined || host.executorId === executorId) && (hostId === undefined || host.id === hostId),
+    host.role === 'local_weights' && (executorId === undefined || host.executorId === executorId)
+      && (hostId === undefined || host.id === hostId),
   )
 
   return (

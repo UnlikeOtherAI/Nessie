@@ -167,6 +167,7 @@ The same task on `@nessie/runtime` and `@nessie/worker` verifies independent sta
 ## Build (production / CI)
 
 - Executor CLI packages, Homebrew app casks and WinGet manifests follow [package distribution](docs/releasing-executor-packages.md), including container checkout trust; build candidates separately from publication.
+- Managed Linux launch creation, immutable releases and persistent machine custody barriers follow [runtime custody](docs/executor-protocol/managed-runtime-custody.md); compilation alone does not establish installed personal-login eligibility.
 
 
 - `pnpm --filter @nessie/admin build` produces the static admin bundle

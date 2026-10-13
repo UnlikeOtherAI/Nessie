@@ -42,6 +42,7 @@ try {
   ]) await connections.getByText(expected, { exact: false }).waitFor()
   assert.equal(await connections.getByRole('button', { name: /Find Ollama|Prepare this computer/i }).count(), 0)
   assert.equal(await connections.getByText(/GPU|token|context size/i).count(), 0)
+  assert.equal(await connections.getByText('Study computer', { exact: true }).count(), 0)
   await page.screenshot({ fullPage: true, path: resolve(screenshots, 'connections-friendly-states.png') })
 
   // Executor detail reuses the same host controls, scoped to its one executor.
@@ -95,11 +96,13 @@ try {
     'https://chatgpt.com/settings/usage')
   assert.equal(await designer.getByText(/opaque-profile|Ollama|local models never/i).count(), 0)
   assert.equal(await designer.getByRole('combobox').inputValue(), 'GPT-6.1 Sol')
+  assert.equal(await designer.getByRole('link', { name: 'Study computer', exact: true }).getAttribute('href'),
+    '/admin/computers/executor-chatgpt')
   await save.click()
   await designer.getByText('Saved on binding-chatgpt', { exact: true }).waitFor()
   const personalCalls = await page.evaluate(() => window.localOllamaFixtureCalls)
   assert.deepEqual(personalCalls.filter((call) => call.path.endsWith('/local-inference/prepare')).at(-1)?.body, {
-    hostId: '00000000-0000-4000-8000-0000000000e1', manifestDigest: 'd'.repeat(64),
+    hostId: '00000000-0000-4000-8000-0000000000f2', manifestDigest: 'd'.repeat(64),
     modelName: 'chatgpt:opaque-profile:gpt-6.1-sol',
   })
   assert.deepEqual(personalCalls.filter((call) => call.method === 'PATCH').at(-1)?.body,
@@ -110,7 +113,8 @@ try {
   // the same component in the list and the agent detail.
   await page.getByTestId('agent-list').getByText('Local model online').waitFor()
   await page.getByTestId('agent-list').getByText('Local model offline').waitFor()
-  await page.getByTestId('agent-list').getByText('ChatGPT ready').waitFor()
+  await page.getByTestId('agent-list').getByText('ChatGPT ready').first().waitFor()
+  assert.equal(await page.getByTestId('agent-list').getByText('ChatGPT ready').count(), 2)
   await page.getByTestId('agent-detail').getByText('Local model availability unknown').waitFor()
   await page.screenshot({ fullPage: true, path: resolve(screenshots, 'agent-presence-states.png') })
 

@@ -26,6 +26,10 @@ the admitted content generation. Account, API-origin, organisation and team
 transitions cannot reuse a previous source projection or picker placeholder,
 including the globally shared PA/Designer agent IDs. This is a presentation
 fence; every server action still performs its independent authority checks.
+The local-Ollama controls filter explicit `local_weights` hosts. A ChatGPT model's
+disclosure uses its separate host and owned computer doorway, and built-in
+availability reads the caller's effective private source instead of the shared
+agent row's provider. Host presence is never reinterpreted as local processing.
 
 ## Implemented contract checkpoint
 
