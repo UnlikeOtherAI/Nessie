@@ -20,7 +20,7 @@ export const resolveExecutorPersonalPrincipal = async (
   ])
   if (!organization || !user) throw new Error('CHATGPT_OWNER_UNAVAILABLE')
   const uoaEnabled = input.config.auth.providers.some((provider) => provider.enabled && provider.type === 'uoa')
-  if (uoaEnabled || organization.externalOrgId) {
+  if (uoaEnabled || organization.externalOrgId || user.uoaSub) {
     if (!organization.externalOrgId || !user.uoaSub) throw new Error('CHATGPT_OWNER_UNAVAILABLE')
     const localTeamId = TeamIdSchema.safeParse(executor.pairingTeamId)
     const [link, team] = await Promise.all([
@@ -48,6 +48,13 @@ export const resolveExecutorPersonalPrincipal = async (
       organizationId: executor.organizationId, teamId: executor.pairingTeamId,
       ownerUserId: executor.pairingOwnerUserId, ownerSubject: user.uoaSub }
   }
+  // UOA-bound people/teams cannot be relabelled as locally authoritative when
+  // the operator temporarily disables the provider or org mapping is missing.
+  const localTeamId = TeamIdSchema.safeParse(executor.pairingTeamId)
+  const team = await prisma.team.findFirst({ where: { OR: [
+    ...(localTeamId.success ? [{ id: localTeamId.data }] : []), { externalTeamId: executor.pairingTeamId },
+  ] }, select: { externalOrgId: true, externalTeamId: true } })
+  if (!team || team.externalOrgId || team.externalTeamId) throw new Error('CHATGPT_OWNER_UNAVAILABLE')
   // Only a genuinely unbound install owns local membership.
   const membership = await prisma.teamMember.findFirst({ where: { teamId: executor.pairingTeamId,
     userId: executor.pairingOwnerUserId, user: { organizationMembers: { some: {

@@ -3,6 +3,7 @@ import { ExecutorChatgptDelegationChallengeRequestSchema, ExecutorChatgptDelegat
 import type { FastifyInstance } from 'fastify'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { consumeExecutorPersonalChallenge, issueExecutorPersonalChallenge } from '../services/executor-personal-delegation.js'
+import { resolvePublicOrigin } from '../lib/public-origin.js'
 import { sendExecutorError } from './executor-route-errors.js'
 import type { RouteDeps } from './types.js'
 
@@ -14,16 +15,13 @@ export const registerExecutorPersonalDelegationRoutes = (app: FastifyInstance, d
     if (deps.config.mode === 'hosted') {
       return sendApiError(reply, 403, 'CHATGPT_DEPLOYMENT_UNAVAILABLE', 'ChatGPT is unavailable here.')
     }
-    const origin = new URL(body.serverOrigin)
-    // The key-signed API origin must be the actual endpoint, not an arbitrary tenant or browser return URL.
-    if (origin.origin !== body.serverOrigin || origin.host !== request.host
-      || origin.protocol !== `${request.protocol}:`) {
-      return sendApiError(reply, 403, 'CHATGPT_ORIGIN_INVALID', 'The paired server origin does not match.')
-    }
     const { signature, ...payload } = body
     try {
+      const serverOrigin = resolvePublicOrigin(request, deps.config)
       const result = await authorizeExecutorDaemonControlCall(deps.prisma, { ...body, payload,
-        signature, type: 'chatgpt.challenge' }, (tx) => issueExecutorPersonalChallenge(tx, deps.config, body))
+        signature, type: 'chatgpt.challenge' }, (tx) => issueExecutorPersonalChallenge(tx, deps.config, {
+          ...body, expectedServerOrigin: serverOrigin,
+        }))
       return createApiResponse(result)
     } catch (error) {
       if (sendExecutorError(reply, error)) return reply
@@ -39,8 +37,11 @@ export const registerExecutorPersonalDelegationRoutes = (app: FastifyInstance, d
     }
     const { signature, ...payload } = body
     try {
+      const serverOrigin = resolvePublicOrigin(request, deps.config)
       const result = await authorizeExecutorDaemonControlCall(deps.prisma, { ...body, payload,
-        signature, type: 'chatgpt.delegate' }, (tx) => consumeExecutorPersonalChallenge(tx, deps.config, body))
+        signature, type: 'chatgpt.delegate' }, (tx) => consumeExecutorPersonalChallenge(tx, deps.config, {
+          ...body, expectedServerOrigin: serverOrigin,
+        }))
       return createApiResponse(result)
     } catch (error) {
       if (sendExecutorError(reply, error)) return reply

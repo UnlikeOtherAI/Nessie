@@ -3,6 +3,7 @@ import type { Prisma, PrismaClient } from '@prisma/client'
 import type { NessieConfig } from '@nessie/config'
 import { canonicalExecutorJson, canonicalExecutorPayload, ExecutorChatgptDelegationChallengeSchema,
   ExecutorChatgptContextSchema, type ExecutorChatgptDelegationChallenge } from '@nessie/schemas'
+import { assertExecutorPersonalOrigin } from './executor-personal-origin.js'
 import { resolveExecutorPersonalPrincipal } from './executor-personal-principal.js'
 
 type Database = PrismaClient | Prisma.TransactionClient
@@ -22,8 +23,9 @@ const digest = (value: unknown): string => createHash('sha256').update(canonical
 
 export const issueExecutorPersonalChallenge = async (
   tx: Database, config: NessieConfig, input: { executorId: string; connectionEpoch: string; profileId: string
-    publicKey: string; serverOrigin: string },
+    publicKey: string; serverOrigin: string; expectedServerOrigin: string },
 ): Promise<ExecutorChatgptDelegationChallenge> => {
+  assertExecutorPersonalOrigin(config, input.serverOrigin, input.expectedServerOrigin)
   const principal = await resolveExecutorPersonalPrincipal(tx, { ...input, config })
   const keyFingerprint = fingerprint(input.publicKey)
   const expiresAt = new Date(Date.now() + 60_000)
@@ -43,7 +45,7 @@ export const issueExecutorPersonalChallenge = async (
 /** Called inside signed daemon authorization's transaction; neither signer may choose the authority digest. */
 export const consumeExecutorPersonalChallenge = async (
   tx: Database, config: NessieConfig, input: { executorId: string; connectionEpoch: string; challengeId: string
-    digest: string; companionSignature: string; nonce: string },
+    digest: string; companionSignature: string; nonce: string; expectedServerOrigin: string },
 ) => {
   const challenge = await tx.executorPersonalInferenceChallenge.findUnique({ where: { id: input.challengeId } })
   if (!challenge || challenge.executorId !== input.executorId || challenge.consumedAt
@@ -54,6 +56,7 @@ export const consumeExecutorPersonalChallenge = async (
   const authority = ExecutorChatgptDelegationChallengeSchema.parse({
     ...(challenge.authority as Record<string, unknown>), digest: challenge.authorityDigest,
   })
+  assertExecutorPersonalOrigin(config, authority.principal.serverOrigin, input.expectedServerOrigin)
   if (fingerprint(challenge.publicKey) !== authority.publicKeyFingerprint) return fail('CHATGPT_KEY_INVALID')
   const principal = await resolveExecutorPersonalPrincipal(tx, {
     executorId: input.executorId, connectionEpoch: input.connectionEpoch,
