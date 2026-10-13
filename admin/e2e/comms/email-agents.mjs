@@ -7,6 +7,7 @@ import { chromium } from 'playwright-core'
 import { startAdmin } from '../connected-mail/servers.mjs'
 import { createHarness, assert } from './meta-harness.mjs'
 import { metaIds } from './meta-fixtures.mjs'
+import { createEmailAddressFixtures } from '../email-addresses/fixtures.mjs'
 
 const shots = process.env.COMMS_SHOTS_DIR || join(homedir(), '.nessie', 'testing', 'clients-email', 'screenshots')
 const values = (picker) => picker.locator('option').evaluateAll((options) => options.map((option) => option.value))
@@ -122,6 +123,17 @@ const checkPolicy = async (h) => {
   fixture.meta.setAutomation(metaIds.dana, 'paused_by_person')
   await h.goto(`/comms/conversations/${metaIds.dana}`)
   await page.getByTestId('agent-line').getByRole('button', { name: 'Resume auto replies', exact: true }).waitFor()
+
+  const folders = createEmailAddressFixtures()
+  await context.route('**/api/**', (route, request) => folders.respond(route, request))
+  await h.goto(`/admin/email-addresses/mailbox:${folders.ids.mailbox}`)
+  const folderHint = page.getByText('Only agents with existing access are available. '
+    + 'A person must press Send for every email.', { exact: true })
+  await folderHint.waitFor()
+  same(await values(page.getByLabel('Whole mailbox', { exact: true })),
+    ['inherit', 'none', folders.ids.agentA], 'Folder actions must retain inbound routing choices')
+  await h.shot('email-policy', 'folder-actions', { scrollTo: folderHint })
+  same(folders.unhandled, [], 'unexpected folder policy requests')
 }
 
 await mkdir(shots, { recursive: true })
