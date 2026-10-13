@@ -138,6 +138,10 @@ withdrawn generation and caller/team refusals. Its Fastify host-list fixture
 checks closed source roles and another team's cloud profile exclusion while
 preserving the owned physical host. Central execution remains pending.
 
+Admission fixtures retain workspace visibility on global system builtins; privacy
+is supplied by the owner channel and funding overlay. Scoped settings retain the
+actual fixture owner as their required product audit author.
+
 On Windows, a concurrent native observer can encounter EPERM/EACCES/EBUSY while
 NTFS completes another claimant's deletion. Admission translates that observation
 to typed busy and preserves the claim; it never treats denied access as absence.
