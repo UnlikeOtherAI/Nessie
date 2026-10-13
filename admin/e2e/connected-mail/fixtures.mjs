@@ -215,6 +215,10 @@ export const createMailFixtures = ({ superAdmin = false } = {}) => {
 
     if (pathname === '/api/auth/me') return json(me)
     if (pathname === '/api/auth/providers') return json([])
+    if (pathname === '/api/team/avatar' && method === 'GET') return route.fulfill({
+      status: 404, contentType: 'application/json',
+      body: JSON.stringify({ error: { code: 'AVATAR_NOT_FOUND', message: 'This team has no avatar' } }),
+    })
     if (pathname === '/api/organizations/current') return json(null)
     if (pathname === '/api/presence') return json([])
     if (pathname === '/api/tasks/assignees') return json([])
