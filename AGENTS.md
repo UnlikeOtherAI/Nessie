@@ -103,6 +103,9 @@ before changing their data, publishers, actions or layout.
 - Generated-document recovery uses `test:document-recovery` through Turbo and the headless `@nessie/admin` `test:e2e:document-recovery` journey; see [document recovery](docs/testing/document-recovery.md).
 - **The full testing standard** — why only the Turbo path is valid, the local worker-before-api ordering, the cross-platform isolated test runner and bounded `TURBO_CONCURRENCY` build limit, process/memory limits, the shared-database discipline (no global mutations, counts, or poller assumptions), Prisma-fake obligations, the mock-LLM harness, and the local SMTP/IMAP wire smoke: read [docs/standards/testing.md](docs/standards/testing.md) before writing or debugging any test.
 
+Hosted agent-mail Spam, chunked embeddings, Jev admission and seven-day retention follow
+[mail processing](docs/standards/agent-email-processing.md); run `test:agent-email-processing` through Turbo
+with an exclusive migrated `DATABASE_URL`.
 Attachment sending across Gmail, SMTP/IMAP and hosted agent mail uses `test:email-attachments` through Turbo with `DATABASE_URL` exported; see [attachment sending](docs/testing/email-attachments.md).
 
 Shared email Clients responder intake, SMTP admission and loop protection use
@@ -645,8 +648,10 @@ when one changes, the same turn updates it, not this section.
 - **An agent's mailbox is its own store.** Hosted agent email keeps mail in its
   own tables with one backing channel per mailbox; routing, claiming, waking
   and the send gate are all structural.
-  Read [`docs/standards/agent-email.md`](docs/standards/agent-email.md)
-  before writing code here.
+  Read [`docs/emails.md`](docs/emails.md) for identities, sending consent and Spam,
+  and [`docs/standards/agent-email.md`](docs/standards/agent-email.md)
+  before writing code here. Focused server gates and the local headless inbox
+  journey are linked from [`docs/testing/agent-email-ui.md`](docs/testing/agent-email-ui.md).
 - **A connected mailbox is somebody else's store.** An agent working in a
   mailbox somebody connected over SMTP/IMAP reaches it only through two
   separate decisions — a per-`(connection, agent)` access row and, for a

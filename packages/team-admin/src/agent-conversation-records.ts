@@ -194,6 +194,7 @@ const loadLastMessagePreviews = async (
   // Resolved once for the whole page, never once per row.
   const viewer = basisRows.length > 0
     ? await resolveDisclosureViewer(prisma, input.organizationId, input.userId, {
+      requiredScopes: basisRows,
       teamId: input.teamId,
       uoaIdentity: input.uoaIdentity,
     })

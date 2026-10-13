@@ -2,7 +2,7 @@ import type { ChannelSystemType, PrismaClient } from '@prisma/client'
 import { channelInTeamWhere, selectedTeamIdOf } from '@nessie/db'
 import { getChannelIfMember as getChannelIfMemberShared } from '@nessie/team-admin'
 import { canReadDashboardConversation } from '@nessie/dashboard'
-import { resolveCommsActivityRoomAccess } from '@nessie/runtime'
+import { canReadAgentMailbox, resolveCommsActivityRoomAccess } from '@nessie/runtime'
 
 /** Channel audiences shared by request subscriptions and live delivery checks. */
 export const createChannelViewerAccess = (prisma: PrismaClient) => {
@@ -33,6 +33,13 @@ export const createChannelViewerAccess = (prisma: PrismaClient) => {
     // realtime scope check (`filterAuthorizedScopes`) that asks this.
     if (!channel || channel.deletedAt) return null
     if (channel.organizationId !== organizationId) return null
+    // Operations follow the mailbox's live agent entitlement, not stale room membership.
+    if (channel.systemChannelType === 'agent_email') {
+      const mailbox = await prisma.agentMailbox.findUnique({ where: { channelId }, select: { id: true } })
+      if (!mailbox || !await canReadAgentMailbox(prisma, { mailboxId: mailbox.id,
+        organizationId, teamId, userId })) return null
+      return { type: channel.type, visibility: channel.visibility, systemChannelType: channel.systemChannelType }
+    }
     if (channel.systemChannelType === 'client_channel') {
       const access = await resolveCommsActivityRoomAccess(prisma, {
         channelId, organizationId, teamId, userId, allowStoredIdentity: true,

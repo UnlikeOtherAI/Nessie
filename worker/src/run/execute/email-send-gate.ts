@@ -1,3 +1,4 @@
+import { FrozenHostedEmailArgsSchema } from '@nessie/schemas'
 import type { PrismaClient } from '@prisma/client'
 import { EMAIL_SEND_TOOL_ID } from '@nessie/runtime'
 
@@ -85,7 +86,14 @@ export const evaluateEmailSendGate = async (
     select: { id: true, sendPolicy: true },
     where: {
       agentId: context.agent.id,
+      teamId: context.channel.owningTeamId ?? context.channel.teamId,
+      OR: [{ principalUserId: null }, {
+        principalUserId: context.run.principalUserId ?? context.soleReaderUserId ?? null,
+      }],
       organizationId: context.channel.organizationId,
+      enabled: true,
+      canSend: true,
+      deletedAt: null,
       retiredAt: null,
       status: 'active',
     },
@@ -93,8 +101,10 @@ export const evaluateEmailSendGate = async (
   // No mailbox: the tool itself will refuse. Nothing to gate.
   if (!mailbox) return { externalSources: [], reason: null, required: false }
 
-  const startsNewConversation =
-    Array.isArray(input.args.to) && (input.args.to as unknown[]).length > 0
+  // The authorizer rejects reserved model fields before constructing this private binding.
+  const frozen = FrozenHostedEmailArgsSchema.safeParse(input.args)
+  const startsNewConversation = frozen.success ? frozen.data.frozenEmailSend.conversationId === null
+    : Array.isArray(input.args.to) && (input.args.to as unknown[]).length > 0
   // A reply goes to the correspondents of the conversation this run is
   // answering, so that conversation is already theirs. Nothing else in the
   // mailbox is: not another correspondent's conversation, not the listing that
@@ -187,7 +197,7 @@ export const buildEmailSendApprovalHook = (
       // owner role when the agent is unowned or its steward is deactivated.
       requiredApproverUserId: await liveApproverOrNull(prisma, {
         organizationId: context.channel.organizationId,
-        userId: context.agent.ownerUserId,
+        userId: context.run.principalUserId ?? context.agent.ownerUserId,
       }),
     }
   }

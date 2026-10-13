@@ -1,5 +1,6 @@
 export * from './admission-lock.js'
 export * from './agent-access.js'
+export * from './agent-mailbox-access.js'
 export * from './agent-edit-authority.js'
 export * from './budget.js'
 export * from './budget-admin.js'
@@ -134,5 +135,10 @@ export * from './system-tool-feedback.js'
 export * from './builtin-system-tool-feedback.js'
 export * from './product-awareness.js'
 
+export * from './agent-mail-search.js'
+export * from './search-query-embedding.js'
+
+export * from './agent-mail-source.js'
+export * from './agent-mail-conversations.js'
 export { stableJsonStringify, hashJsonValue } from './json-fingerprint.js'
 export * from './email-attachments.js'
