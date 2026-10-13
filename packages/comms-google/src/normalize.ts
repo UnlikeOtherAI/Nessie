@@ -149,6 +149,7 @@ export const normalizeGmailMessage = (
     visibility: GMAIL_VISIBILITY,
     automationExcluded: message.labelIds?.some((label) => label === 'SPAM' || label === 'TRASH') ?? false,
     mailFolderIds: message.labelIds ?? [],
+    mailExcludedFolderIds: message.labelIds?.filter((label) => label === 'SPAM' || label === 'TRASH') ?? [],
   }
 }
 
