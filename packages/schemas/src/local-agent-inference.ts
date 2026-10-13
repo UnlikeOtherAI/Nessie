@@ -117,6 +117,7 @@ const LocalSocketSchema = z.union([
 export const ObservedLocalModelSchema = z.object({
   /** Absent belongs to an older local-weights host, never a ChatGPT source. */
   inferenceSource: ExecutorInferenceSourceSchema.optional(),
+  personalBackgroundConsentRevision: z.number().int().positive().nullable().optional(),
   displayName: NonEmptyStringSchema.max(200).optional(),
   /** Exact provider slug, separate from the collision-free executor model id. */
   providerModelId: NonEmptyStringSchema.max(200).optional(),
@@ -135,6 +136,11 @@ export const ObservedLocalModelSchema = z.object({
   reportedAt: TimestampSchema,
   sizeBytes: z.number().int().nonnegative().nullable(),
 }).superRefine((model, ctx) => {
+  if (model.personalBackgroundConsentRevision != null
+    && (model.inferenceSource?.kind !== 'chatgpt'
+      || model.personalBackgroundConsentRevision !== model.inferenceSource.consentRevision)) {
+    ctx.addIssue({ code: z.ZodIssueCode.custom, message: 'Background consent must match the exact personal source' })
+  }
   if (model.inferenceSource?.kind !== 'chatgpt'
     && ((model.numCtxCap ?? 0) > 1_000_000 || (model.maxOutputTokens ?? 0) > 100_000)) {
     ctx.addIssue({ code: z.ZodIssueCode.custom, message: 'Local model exceeds local capacity bounds' })

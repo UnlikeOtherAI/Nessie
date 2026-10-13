@@ -28,6 +28,8 @@ export const publishedModel = (model: ObservedOllamaModel, reportedAt: string): 
   ...(model.inferenceSource ? { inferenceSource: model.inferenceSource } : {}),
   ...(model.displayName ? { displayName: model.displayName } : {}),
   ...(model.providerModelId ? { providerModelId: model.providerModelId } : {}),
+  ...(model.personalBackgroundConsentRevision !== undefined
+    ? { personalBackgroundConsentRevision: model.personalBackgroundConsentRevision } : {}),
   capabilities: knownCapabilities(model),
   ...(model.identitySource ? { identitySource: model.identitySource } : {}),
   manifestDigest: model.manifestDigest,

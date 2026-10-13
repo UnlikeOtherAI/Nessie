@@ -7,6 +7,7 @@ import { ChatgptError } from './chatgpt-errors.js'
 /** Provider-independent observation consumed by the one signed host loop. */
 export type ObservedInferenceModel = {
   inferenceSource?: ExecutorInferenceSource
+  personalBackgroundConsentRevision?: number | null
   displayName?: string
   providerModelId?: string
   capabilities: string[]
