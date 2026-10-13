@@ -761,16 +761,12 @@ when one changes, the same turn updates it, not this section.
 
 ## Personal model subscriptions (Your AI plans on Connected accounts)
 
-A person links a consumer AI plan they already pay for and the agents **they
-own** run on it instead of the organisation's Ledger credits. The lane is
-pinned at run admission and never falls back to Ledger, token values live in a
-dedicated vault project, and organisation budgets deliberately do not gate it.
-Codex and Grok link through Nessie's own server-side device-code sign-in —
-never an import of a vendor CLI's grant — and a first link is confirmed
-against the account that actually signed in. Account model discovery, refresh,
-model-specific access restrictions and run context pins share the contract below.
-Read [`docs/standards/personal-model-subscriptions.md`](docs/standards/personal-model-subscriptions.md)
-before writing code here.
+Personal provider connections stay pinned at admission and never fall back to
+organisation Ledger credits. Server-side Codex is retired; ChatGPT credentials
+and inference belong on the user's computer under the gated executor contract.
+The remaining provider grants, vault custody, discovery and accounting follow
+[personal model subscriptions](docs/standards/personal-model-subscriptions.md);
+read that standard before changing this area.
 
 ## Embeddings — routed separately, one pinned width
 

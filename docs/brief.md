@@ -137,6 +137,20 @@ its native queue; Claude Push requires its native channel connection. Unsupporte
 controls remain explicit. See [existing coding sessions](plans/2026-09-26-existing-coding-sessions/overview.md)
 and the [native verification matrix](plans/2026-09-26-existing-coding-sessions/verification.md).
 
+## Personal ChatGPT agents direction (2026-10-13)
+
+The approved [executor ChatGPT plan](plans/2026-10-13-executor-chatgpt.md) moves
+ChatGPT authentication and inference onto the person's computer for their private
+agents and sole-reader personal assistant. Team/shared agents cannot spend that
+personal allowance. OpenAI performs the cloud inference; Nessie adds no inference
+fee. Local/self-hosted activation remains gated on verified native launch and
+credential custody, complete disclosure/accounting consumers and reachable UI.
+Hosted use stays disabled pending official partner approval. While credentials
+are protected, unisolated terminal, coding and custom program execution is
+unavailable, including owner-private work; the connection flow must explain this
+before sign-in. Server-side Codex authentication is retired without changing the
+other personal provider connections.
+
 ## Local model agents direction (2026-09-20)
 
 An existing agent may explicitly use an installed Ollama model through a paired
