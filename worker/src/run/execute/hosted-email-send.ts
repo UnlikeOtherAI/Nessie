@@ -73,7 +73,8 @@ export const resolveHostedEmailSend = async (prisma: PrismaClient, context: RunC
   const recipients = await resolveOutboundRecipients({ prisma, runContext: context }, mailbox,
     originalArgs, replyMessageId)
   const attachments = await loadRunEmailAttachments({ prisma, channel: { ...context.channel,
-    organizationId: parseOrganizationId(context.channel.organizationId) }, actorContext: actor, consumedSources: context.consumedSources }, originalArgs.attachmentIds, files)
+    organizationId: parseOrganizationId(context.channel.organizationId) },
+    actorContext: actor, consumedSources: context.consumedSources }, originalArgs.attachmentIds, files)
   if (recipients.source) recordEmailSourceReceipt(context.consumedSources, recipients.source)
   const sources = (context.consumedSources.admittedVersions?.() ?? []).filter((entry) => entry.kind === 'email_message')
     .map(({ id, version, hash }) => ({ id, version, hash }))
