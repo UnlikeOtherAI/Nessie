@@ -43,6 +43,11 @@ try {
       await select.selectOption('__edit_lifecycle__')
       let editor = page.getByRole('dialog', { name: 'Edit lifecycle stages', exact: true })
       await editor.waitFor()
+      const initialColour = await editor.locator('.clients-lifecycle-icon').first().evaluate((mark) => {
+        const channels = getComputedStyle(mark).color.match(/\d+/g).slice(0, 3)
+        return `#${channels.map((channel) => Number(channel).toString(16).padStart(2, '0')).join('')}`
+      })
+      assert.equal(await editor.locator('input[type=color]').first().inputValue(), initialColour)
       await page.screenshot({ path: join(shots, `${provider}-${width}-editor.png`), fullPage: true })
       await editor.getByRole('button', { name: 'Lead', exact: true }).click()
       await editor.getByLabel('Stage name', { exact: true }).fill('Trial')

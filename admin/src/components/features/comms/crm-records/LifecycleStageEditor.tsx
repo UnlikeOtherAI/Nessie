@@ -1,4 +1,4 @@
-import { useRef, useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { CrmFieldDefinitionSchema, LIFECYCLE_STAGE_ICONS, type CrmField, type CrmObject } from '@nessie/schemas'
 import { useCrmAction } from '../../../../facades/comms-crm/records'
@@ -12,9 +12,6 @@ import { LifecycleStageMark } from '../LifecycleStageMark'
 import { CrmMutationFeedback } from './CrmMutationFeedback'
 
 type Option = CrmField['options'][number]
-const DEFAULT_COLOURS: Record<string, string> = {
-  prospect: '#38bdf8', lead: '#38bdf8', active: '#eab308', customer: '#4ade80', partner: '#a78bfa',
-}
 const StageRow = ({ option, onChange, onRemove, disabled }: {
   option: Option; onChange: (option: Option) => void; onRemove: () => void; disabled: boolean
 }) => {
@@ -22,6 +19,16 @@ const StageRow = ({ option, onChange, onRemove, disabled }: {
   const [editing, setEditing] = useState(false)
   const [iconsOpen, setIconsOpen] = useState(false)
   const anchorRef = useRef<HTMLButtonElement>(null)
+  const [colour, setColour] = useState(option.color)
+  useEffect(() => {
+    if (option.color) { setColour(option.color); return }
+    const mark = anchorRef.current?.querySelector('.clients-lifecycle-icon')
+    if (!mark) return
+    const channels = getComputedStyle(mark).color.match(/\d+/g)?.slice(0, 3)
+    if (channels?.length === 3) {
+      setColour(`#${channels.map((channel) => Number(channel).toString(16).padStart(2, '0')).join('')}`)
+    }
+  }, [option.color, option.value])
   return (
     <div className="grid min-w-0 grid-cols-[44px_minmax(0,1fr)_44px] items-center gap-2 border-b border-[var(--sep)] py-3">
       <button aria-label={t('lifecycle.iconFor', { name: option.label })} aria-expanded={iconsOpen}
@@ -40,9 +47,9 @@ const StageRow = ({ option, onChange, onRemove, disabled }: {
         <Icon name="trash" />
       </button>
       <div className="col-span-2 col-start-2">
-        <ColourField disabled={disabled} label={option.label || t('lifecycle.name')}
+        {colour ? <ColourField disabled={disabled} label={option.label || t('lifecycle.name')}
           onChange={(color) => onChange({ ...option, color })}
-          value={option.color ?? DEFAULT_COLOURS[option.value] ?? '#94a3b8'} />
+          value={colour} /> : null}
       </div>
       <Popover anchorRef={anchorRef} className="rounded-lg border border-[var(--sep)] bg-[var(--panel)] p-2 shadow-lg"
         label={t('lifecycle.chooseIcon')} onClose={() => setIconsOpen(false)} open={iconsOpen} role="dialog">
