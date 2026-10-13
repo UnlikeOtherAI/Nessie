@@ -213,6 +213,7 @@ test('discovers Graph folders and classifies auth and policy failures structural
   const connector = createMicrosoftConnector(deps(makeFetch((url) => {
     if (url.includes('/junkemail?')) return { status: 200, body: { id: 'junk' } }
     if (url.includes('/deleteditems?')) return { status: 200, body: { id: 'trash' } }
+    if (url.includes('/sentitems?')) return { status: 200, body: { id: 'sent' } }
     if (url.includes('mailFolders')) {
       return {
         status: 200,
@@ -454,6 +455,7 @@ test('folder discovery follows real nested provider folders and keeps paging bou
     calls.push(url)
     if (url.includes('/junkemail?')) return { status: 200, body: { id: 'junk' } }
     if (url.includes('/deleteditems?')) return { status: 200, body: { id: 'trash' } }
+    if (url.includes('/sentitems?')) return { status: 200, body: { id: 'sent' } }
     if (url.includes('/mailFolders/parent/childFolders')) return { status: 200, body: { value: [
       { id: 'child', displayName: 'Customer archive', childFolderCount: 0 },
     ] } }
@@ -461,11 +463,11 @@ test('folder discovery follows real nested provider folders and keeps paging bou
   }, false)))
   const resources = await connector.discoverResources(connection())
   assert.deepEqual(resources.map((row) => row.externalId), ['parent', 'child'])
-  assert.equal(calls.length, 4)
+  assert.equal(calls.length, 5)
   assert.ok(calls.every((url) => url.startsWith('https://graph.microsoft.com/')))
 })
 
-test('Graph v1 folder discovery excludes provider Junk/Trash identities without beta-only wellKnownName', async () => {
+test('Graph v1 folder discovery excludes provider Junk/Trash/Sent identities without beta-only wellKnownName', async () => {
   const connector = createMicrosoftConnector(deps(makeFetch((url) => {
     if (url.includes('/junkemail?')) return { status: 200, body: { id: 'opaque-junk' } }
     if (url.includes('/deleteditems?')) return { status: 200, body: { id: 'opaque-trash' } }
