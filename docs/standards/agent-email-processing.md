@@ -68,8 +68,11 @@ the generation, removes the projection/admission row, revokes that sender's trus
 and cooperatively cancels admitted pending/running responses. Queued main runs
 recheck the original canonical message, its admission and mailbox rights.
 `POST .../messages/:messageId/restore` advances the generation, clears placement
-and expiry, trusts only an authenticated aligned exact sender and queues extraction
-and embeddings. It never queues a reply. Repeating either action is idempotent.
+and expiry, records the manager’s trust choice for that exact normalized address
+and queues extraction
+and embeddings. It never queues a reply. Only future authenticated aligned From mail may use that
+trust to bypass a spam verdict; current and future malware/authentication checks
+remain independent. Repeating either action is idempotent.
 Trust may also be revoked explicitly through the management-gated sender route.
 
 Spam expires seven days after placement, including for disabled agents. A bounded
