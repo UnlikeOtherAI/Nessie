@@ -17,5 +17,10 @@ export const readMailAutomationFolders = async (
   })
   const resources = await resolveConnector(context.provider).discoverResources(context)
   return resources.filter((resource) => resource.resourceType === 'mailbox_label' || resource.resourceType === 'mail_folder')
-    .map((resource) => ({ id: resource.externalId, name: resource.name, excluded: !resource.syncEnabled }))
+    .map((resource) => {
+      if (typeof resource.name !== 'string' || !resource.name.trim()) {
+        throw new Error('The mail provider returned a folder without its name.')
+      }
+      return { id: resource.externalId, name: resource.name, excluded: !resource.syncEnabled }
+    })
 }
