@@ -230,7 +230,8 @@ export const renderClientsConversation = async (
       orderBy: [{ occurredAt: 'desc' }, { id: 'desc' }],
       take: input.limit,
       select: {
-        id: true, conversationId: true, kind: true, body: true, occurredAt: true, authorUserId: true, authorAgentId: true,
+        id: true, conversationId: true, kind: true, body: true, occurredAt: true,
+        authorUserId: true, authorAgentId: true,
         deliveryState: true, deliveredAt: true, readAt: true, attachmentSummary: true, providerDeletedAt: true,
       },
     }),

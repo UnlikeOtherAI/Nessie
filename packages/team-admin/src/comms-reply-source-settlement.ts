@@ -23,7 +23,8 @@ export const settleCommsReplySource = async (tx: Prisma.TransactionClient, input
     : input.sent && (fenceUnchanged || conversation.state === 'needs_reply' || conversation.state === 'waiting_on_customer')
       ? 'waiting_on_customer' : null
   await tx.commsConversation.update({ where: { id: input.conversationId }, data: {
-    revision: { increment: 1 }, oldestNeedsReplyAt: oldest?.occurredAt ?? null, latestMessageAt: newest?.occurredAt ?? null,
+    revision: { increment: 1 }, oldestNeedsReplyAt: oldest?.occurredAt ?? null,
+    latestMessageAt: newest?.occurredAt ?? null,
     ...(nextState ? { state: nextState, resolutionOutcome: null } : {}),
   } })
 }

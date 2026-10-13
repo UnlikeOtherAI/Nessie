@@ -23,6 +23,19 @@ test('a public reply receipt survives credential scanning without exposing adjac
     'already frozen approval arguments and crash checkpoints survive a rollout')
 })
 
+test('collective receipts retain exact source fences across threads through credential scanning', () => {
+  const fields = receipt()
+  const explicit = { ...fields, e: [fields.m, randomUUID()], x: [
+    { c: fields.c, s: fields.s, r: fields.r, f: fields.f },
+    { c: randomUUID(), s: randomUUID(), r: 3, f: 2 },
+  ] }
+  const token = encodeClientsReplyToken(explicit)
+  assert.deepEqual(decodeClientsReplyToken(redactDetectedSecrets(token)), explicit)
+  assert.equal(decodeClientsReplyToken(token + ':' + fields.c), null)
+  assert.equal(decodeClientsReplyToken(token.replace(`:${fields.r}:${fields.f}:2:`, ':13:8:2:')), null,
+    'the reply target must carry the same fence as its source map')
+})
+
 test('versioned receipts reject malformed fields, extra data and noncanonical revisions', () => {
   const fields = receipt()
   const prefix = `clients-reply:v1:${fields.c}:${fields.s}:${fields.m}`

@@ -117,7 +117,9 @@ databaseTest('one reviewed reply covers three separate threads and late failure 
       deliveryState: 'failed', confirmedDeliveryFailure: true }))
     const restored = await prisma.commsMessage.findMany({ where: { id: { in: emails.map((row) => row.id) } } })
     assert(restored.every((row) => row.repliedAt === null))
-    const conversations = await prisma.commsConversation.findMany({ where: { id: { in: emails.map((row) => row.conversationId) } } })
+    const conversations = await prisma.commsConversation.findMany({
+      where: { id: { in: emails.map((row) => row.conversationId) } },
+    })
     assert(conversations.every((row) => row.state === 'needs_reply'))
   })
 })

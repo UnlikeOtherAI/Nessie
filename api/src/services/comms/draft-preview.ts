@@ -68,7 +68,8 @@ export const readClientsDraftPreview = async (
     const resolved = await readCommsEmailCoverage(prisma, { organizationId: actor.tenant.organizationId,
       endpointId: stream.endpointId, conversationId: token.c, streamId: token.s, messageId: token.m,
       messageIds: token.e, expected: token.x })
-    if (!resolved || resolved.rows.some((row) => row.conversation.assignedUserId || row.conversation.automationPausedAt)) {
+    if (!resolved || resolved.rows.some((row) => row.conversation.assignedUserId
+      || row.conversation.automationPausedAt)) {
       throw new ClientsDraftPreviewError(409, 'DRAFT_CHANGED', 'The selected emails changed.')
     }
     for (const id of [...new Set(resolved.coverage.sources.map((source) => source.c))]) {
