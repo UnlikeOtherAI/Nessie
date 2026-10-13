@@ -66,6 +66,21 @@ test('style blocks and svg are removed with their content', () => {
   assert.match(result.html, /<p>k<\/p>/)
 })
 
+test('isolated email CSS retains layouts and responsive typography without resource loads', () => {
+  const { html } = sanitizeEmailHtml('<head><style>@import "https://tracker.test/x.css"; '
+    + '.brand{background-color:#123456;color:white;padding:20px;width:600px;position:fixed;'
+    + 'background-image:url(https://tracker.test/pixel)}'
+    + '@media screen and (max-width:500px){.brand{width:100%;padding:10px}}</style>'
+    + '</head><table class="brand" width="600" border="0" cellpadding="0"><tr><td>Body</td></tr></table>')
+  assert.match(html, /<style type="text\/x-nessie-email">/)
+  assert.match(html, /\.brand/)
+  assert.match(html, /@media screen and \(max-width:500px\)/)
+  assert.match(html, /width:600px/)
+  assert.match(html, /class="brand"/)
+  assert.doesNotMatch(html, /@import|position|background-image|tracker\.test/)
+  assert.equal(htmlToText(html), 'Body')
+})
+
 test('htmlToText produces readable plain text for the snippet', () => {
   const text = htmlToText('<p>Hello</p><p>World &amp; friends</p>')
   assert.equal(text, 'Hello\nWorld & friends')

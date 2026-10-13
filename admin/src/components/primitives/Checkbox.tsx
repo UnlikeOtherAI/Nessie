@@ -21,8 +21,8 @@ type CheckboxProps = {
   description?: string
   label: string
   onChange: (checked: boolean) => void
-  /** `row`: one choice in a list, a 44 px row whose whole width toggles it. */
-  target?: 'default' | 'row'
+  /** `row`: a framed list choice. `touch`: the same 44 px target without a frame. */
+  target?: 'default' | 'row' | 'touch'
 }
 
 export const Checkbox = ({
@@ -35,6 +35,7 @@ export const Checkbox = ({
 }: CheckboxProps) => {
   const id = useId()
   const row = target === 'row'
+  const touch = target === 'touch'
 
   const box = (
     <input
@@ -42,7 +43,7 @@ export const Checkbox = ({
       checked={checked}
       // In a row the box follows the label in the document, so it paints above the label's stretched box and is
       // pressed directly too; `order-first` keeps it on the left.
-      className={`${row ? 'relative order-first ' : 'mt-0.5 '}h-4 w-4 shrink-0 accent-[var(--accent)]`}
+      className={`${row || touch ? 'relative order-first ' : 'mt-0.5 '}h-4 w-4 shrink-0 accent-[var(--accent)]`}
       disabled={disabled}
       id={id}
       onChange={(event) => onChange(event.target.checked)}
@@ -52,15 +53,15 @@ export const Checkbox = ({
 
   return (
     <div className={row ? 'relative flex min-h-11 items-center gap-3 rounded-md border border-[color:var(--sep)] px-3'
-      : 'flex items-start gap-2'}>
-      {row ? null : box}
+      : touch ? 'relative flex min-h-11 items-start gap-3 py-3' : 'flex items-start gap-2'}>
+      {row || touch ? null : box}
       <div className="min-w-0">
         <label
           className={[
             'text-sm text-[color:var(--tx)]',
             disabled ? 'opacity-50' : 'cursor-pointer',
             // The label's own box stretched over the row, so a press anywhere on it toggles the box.
-            row ? 'after:absolute after:inset-0 after:content-[""]' : '',
+            row || touch ? 'after:absolute after:inset-0 after:content-[""]' : '',
           ].join(' ')}
           htmlFor={id}
         >
@@ -72,7 +73,7 @@ export const Checkbox = ({
           </div>
         ) : null}
       </div>
-      {row ? box : null}
+      {row || touch ? box : null}
     </div>
   )
 }
