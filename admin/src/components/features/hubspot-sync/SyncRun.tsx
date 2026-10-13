@@ -127,7 +127,7 @@ export const SyncRun = ({
       {items.isError && review ? (
         <FormError>{t(syncFailureKey(syncErrorCode(items.error)))}</FormError>
       ) : null}
-      {review ? <div className="max-h-[60dvh] min-h-0 space-y-4 overflow-y-auto">
+      {review ? <div className="max-h-[60dvh] min-h-0 min-w-0 space-y-4 overflow-y-auto">
         {list.items.map((item) => (
             <SyncReview
               config={config}
