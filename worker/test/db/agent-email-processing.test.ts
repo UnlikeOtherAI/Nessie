@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { Prisma, PrismaClient } from '@prisma/client'
+import { searchAgentMailboxMessages } from '@nessie/runtime'
 import { EMBEDDING_DIMENSIONS } from '@nessie/schemas'
 import { processInboundReceipt } from '../../src/control/agent-email/inbound.js'
 import { sweepEmailProcessing } from '../../src/control/agent-email/processing.js'
@@ -193,4 +194,107 @@ runDatabaseTest('worker death and exhausted retries retain failed state until ma
     `)
     assert.equal(vectors[0].vector, null)
   } finally { await cleanupProcessingSeed(prisma, seed); await prisma.$disconnect() }
+})
+
+runDatabaseTest('revoking sending or renewing consent while Jev is in flight cannot publish a wake', async () => {
+  for (const transition of ['revoke', 'renew'] as const) {
+    const prisma = new PrismaClient()
+    await assertGlobalQueuesQuiet(prisma)
+    const seed = await seedProcessingMailbox(prisma)
+    const held = barrier()
+    try {
+      const deps = processingDeps(prisma, seed)
+      deps.decisionClient = { evaluate: async () => { held.enter(); await held.released
+        return { response: { type: 'choice', choice: 'reply', probabilities: { reply: 1, no_reply: 0 } } }
+      } }
+      await processInboundReceipt(deps, receipt(seed))
+      const deciding = sweepEmailProcessing(deps, 1)
+      await held.arrived
+      await prisma.agentMailbox.update({ where: { id: seed.mailbox.id }, data: transition === 'revoke'
+        ? { canSend: false } : { inferenceOrigin: { userId: seed.user.id, consentId: 'renewed-during-request' } } })
+      held.release()
+      await deciding
+      assert.equal(await prisma.run.count({ where: { agentId: seed.agent.id } }), 0)
+      const source = await prisma.emailMessage.findFirstOrThrow({ where: { mailboxId: seed.mailbox.id },
+        include: { processing: true } })
+      assert.equal(source.processing?.admissionState, 'pending')
+    } finally { held.release(); await cleanupProcessingSeed(prisma, seed); await prisma.$disconnect() }
+  }
+})
+
+runDatabaseTest('two replicas claim different messages while both embedding requests are held', async () => {
+  const prisma = new PrismaClient()
+  await assertGlobalQueuesQuiet(prisma)
+  const seed = await seedProcessingMailbox(prisma)
+  const held = barrier()
+  try {
+    const deps = processingDeps(prisma, seed)
+    let calls = 0
+    deps.modelClient.embedMany = async (texts) => {
+      if (++calls === 2) held.enter()
+      await held.released
+      return texts.map(() => Array(EMBEDDING_DIMENSIONS).fill(0.1) as number[])
+    }
+    await processInboundReceipt(deps, receipt(seed))
+    await processInboundReceipt(deps, receipt(seed))
+    const first = sweepEmailProcessing(deps, 1)
+    const second = sweepEmailProcessing(deps, 1)
+    await held.arrived
+    assert.equal(calls, 2, 'both replicas reached the provider before either completed')
+    held.release()
+    await Promise.all([first, second])
+    const rows = await prisma.emailMessageProcessing.findMany({ where: { message: { mailboxId: seed.mailbox.id } } })
+    assert.equal(rows.length, 2)
+    assert.ok(rows.every((row) => row.indexState === 'indexed' && row.admissionState === 'declined'))
+  } finally { held.release(); await cleanupProcessingSeed(prisma, seed); await prisma.$disconnect() }
+})
+
+runDatabaseTest('provider recovery automatically resumes an exhausted cycle without renewed consent', async () => {
+  const prisma = new PrismaClient()
+  await assertGlobalQueuesQuiet(prisma)
+  const seed = await seedProcessingMailbox(prisma)
+  try {
+    const deps = processingDeps(prisma, seed)
+    const goodEmbed = deps.modelClient.embedMany
+    deps.modelClient.embedMany = async () => { throw new Error('provider outage') }
+    await processInboundReceipt(deps, receipt(seed))
+    await sweepEmailProcessing(deps, 1)
+    const source = await prisma.emailMessage.findFirstOrThrow({ where: { mailboxId: seed.mailbox.id } })
+    await prisma.emailMessageProcessing.update({ where: { messageId: source.id }, data: {
+      indexState: 'failed', indexAttempts: 5, nextAttemptAt: new Date(Date.now() - 1_000),
+    } })
+    deps.modelClient.embedMany = goodEmbed
+    await sweepEmailProcessing(deps, 1)
+    const state = await prisma.emailMessageProcessing.findUniqueOrThrow({ where: { messageId: source.id } })
+    assert.equal(state.indexState, 'indexed')
+    assert.equal(state.indexAttempts, 0)
+  } finally { await cleanupProcessingSeed(prisma, seed); await prisma.$disconnect() }
+})
+
+runDatabaseTest('semantic mail retrieval keeps identical vectors inside the live selected mailbox', async () => {
+  const prisma = new PrismaClient()
+  await assertGlobalQueuesQuiet(prisma)
+  const first = await seedProcessingMailbox(prisma)
+  const second = await seedProcessingMailbox(prisma)
+  try {
+    for (const seed of [first, second]) {
+      const deps = processingDeps(prisma, seed)
+      await processInboundReceipt(deps, receipt(seed))
+      await sweepEmailProcessing(deps)
+    }
+    const viewer = { organizationId: first.org.id, teamId: first.team.id, userId: first.user.id }
+    const result = await searchAgentMailboxMessages(prisma, { mailboxId: first.mailbox.id, viewer,
+      query: 'a semantic paraphrase not present in the original', embeddingModel: 'test-mail-embedding',
+      queryEmbedding: Array(EMBEDDING_DIMENSIONS).fill(0.1) as number[] })
+    assert.equal(result.length, 1)
+    const source = await prisma.emailMessage.findUniqueOrThrow({ where: { id: result[0]!.messageId } })
+    assert.equal(source.mailboxId, first.mailbox.id)
+    assert.deepEqual(await searchAgentMailboxMessages(prisma, { mailboxId: second.mailbox.id, viewer,
+      query: 'proposal', embeddingModel: 'test-mail-embedding',
+      queryEmbedding: Array(EMBEDDING_DIMENSIONS).fill(0.1) as number[] }), [])
+    await prisma.teamMember.delete({ where: { teamId_userId: { teamId: first.team.id, userId: first.user.id } } })
+    assert.deepEqual(await searchAgentMailboxMessages(prisma, { mailboxId: first.mailbox.id, viewer, query: 'proposal' }), [])
+  } finally {
+    await cleanupProcessingSeed(prisma, first); await cleanupProcessingSeed(prisma, second); await prisma.$disconnect()
+  }
 })

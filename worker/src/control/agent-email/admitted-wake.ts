@@ -1,8 +1,9 @@
 import { Prisma } from '@prisma/client'
-import { MessageEmbedOriginSchema, parseAgentId, parseRunId, parseTaskId, parseThreadId } from '@nessie/schemas'
+import { parseAgentId, parseRunId, parseTaskId, parseThreadId } from '@nessie/schemas'
 import type { ParsedEmail } from '@nessie/agent-mail'
 import { enqueueRunExecution } from '../../queue.js'
 import { claimThreadRunOrPend } from '../../run/thread-serialization.js'
+import { mailboxExecutionOrigin } from './authority.js'
 import { buildInboundEmailActorContext } from './actor.js'
 import type { InboundEmailDeps } from './inbound.js'
 import type { ResolvedMailbox } from './inbound-storage.js'
@@ -21,8 +22,8 @@ export const postReferenceAndWake = async (
   conversation: { id: string; threadId: string },
   parsed: ParsedEmail & { id?: string },
 ): Promise<string | null> => {
-  const parsedOrigin = MessageEmbedOriginSchema.safeParse(mailbox.inferenceOrigin)
-  const origin = parsedOrigin.success ? parsedOrigin.data : null
+  const { origin, authorizerId } = mailboxExecutionOrigin({ ...mailbox,
+    inferenceOrigin: mailbox.inferenceOrigin ?? null, createdByUserId: mailbox.createdByUserId ?? null })
   const sender = parsed.fromName
     ? `${parsed.fromName} <${parsed.fromAddress ?? 'unknown'}>`
     : parsed.fromAddress ?? 'unknown sender'
@@ -48,6 +49,7 @@ export const postReferenceAndWake = async (
     agentId: mailbox.agentId,
     teamId: mailbox.teamId,
     origin,
+    authorizerUserId: authorizerId,
     principalUserId: mailbox.principalUserId,
     channelId: mailbox.channelId,
     organizationId: mailbox.organizationId,
@@ -59,6 +61,7 @@ export const postReferenceAndWake = async (
   // starting a concurrent run in the same conversation.
   const claim = await claimThreadRunOrPend(tx, {
     agentId: mailbox.agentId,
+    ...(mailbox.principalUserId ? { principalUserId: mailbox.principalUserId } : {}),
     pending: {
       actorContext: baseActorContext,
       channelId: mailbox.channelId,
@@ -75,6 +78,7 @@ export const postReferenceAndWake = async (
     data: {
       agentId: mailbox.agentId,
       status: 'pending',
+      principalUserId: mailbox.principalUserId,
       threadId: conversation.threadId,
       triggerMessageId: promptMessage.id,
     },
@@ -98,6 +102,7 @@ export const postReferenceAndWake = async (
         agentId: mailbox.agentId,
         teamId: mailbox.teamId,
         origin,
+        authorizerUserId: authorizerId,
         principalUserId: mailbox.principalUserId,
         channelId: mailbox.channelId,
         organizationId: mailbox.organizationId,
@@ -105,6 +110,7 @@ export const postReferenceAndWake = async (
         threadId: conversation.threadId,
       }),
       agentId: parseAgentId(mailbox.agentId),
+      ...(mailbox.principalUserId ? { principalUserId: mailbox.principalUserId } : {}),
       interactive: false,
       messageId: promptMessage.id,
       promptOverride: content,
