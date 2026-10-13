@@ -257,6 +257,7 @@ export const prepareRunExecution = async (
     liveRequester,
     executorToolset,
     initialMessages: buildModelPrompt(conversation, context, input.prompt, memoryContext, {
+      interactive: payload.interactive,
       explicitGoalIntent,
       trigger: input.trigger,
       approvalInstruction,

@@ -190,6 +190,8 @@ export const buildModelPrompt = (
      * clock with the other volatile facts.
      */
     replyPlan?: string | null
+    /** Server-captured human-turn status, including a restarted trigger run. */
+    interactive?: boolean
     /** Clock for the volatile time message. Injectable so tests can prove the
      * stable anchor carries no time at all. */
     now?: Date
@@ -333,7 +335,7 @@ export const buildModelPrompt = (
   messages.push(coverProviderInputComponent({
     role: 'system', content: replyDeliveryInstruction(context.replyRootMessageId, options.trigger?.id),
   }, 'prompt_system'))
-  if (context.run.triggerId) {
+  if (context.run.triggerId && options.interactive !== true) {
     messages.push(coverProviderInputComponent({ role: 'system', content:
       'This run is saved trigger work. Decide from its instructions and tool results whether anything '
       + 'new, actionable, or requiring attention needs to reach the person. When nothing does, finish '
