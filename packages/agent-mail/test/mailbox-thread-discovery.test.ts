@@ -18,9 +18,6 @@ test('list and reader agree when the provider does not index structural thread h
     { uid: 183, id: 'reply@example.test', subject: 'Nessie human Send verification',
       refs: `In-Reply-To: <${root}>\r\nReferences: <${root}>\r\n`, flags: '' },
     { uid: 184, id: 'other@example.test', subject: 'Proposal attachment follow-up', refs: '', flags: '' },
-    // Valid related metadata without a renderable body must never enter the displayed selection.
-    { uid: 185, id: 'missing-body@example.test', subject: 'Another reply',
-      refs: `In-Reply-To: <${root}>\r\n`, flags: '' },
   ]
   const sockets = new Set<Socket>()
   const server = createServer((socket) => {
@@ -35,7 +32,7 @@ test('list and reader agree when the provider does not index structural thread h
     const respond = () => {
       commands.push(command)
       if (/ SELECT /.test(command)) {
-        socket.write('* 4 EXISTS\r\n* OK [UIDVALIDITY 7]\r\n* OK [UIDNEXT 186]\r\n')
+        socket.write(`* ${rows.length} EXISTS\r\n* OK [UIDVALIDITY 7]\r\n* OK [UIDNEXT 186]\r\n`)
       } else if (/ UID SEARCH /.test(command)) {
         // Reproduce both provider failures, rather than making the fixture's
         // header index silently work when the reader changes its commands.
@@ -45,7 +42,7 @@ test('list and reader agree when the provider does not index structural thread h
           : selection?.includes(row.uid))
         socket.write(`* SEARCH${found.map((row) => ` ${row.uid}`).join('')}\r\n`)
       } else if (/ UID THREAD /.test(command)) {
-        socket.write('* THREAD (182)(183)(184)(185)\r\n')
+        socket.write(`* THREAD ${rows.map((row) => `(${row.uid})`).join('')}\r\n`)
       } else if (/ UID STORE /.test(command)) {
         const marked = / UID STORE ([\d,]+) /.exec(command)?.[1]?.split(',').map(Number) ?? []
         for (const row of rows) if (marked.includes(row.uid)) row.flags = '\\Seen'
@@ -109,18 +106,18 @@ test('list and reader agree when the provider does not index structural thread h
     { username: 'fixture', password: 'synthetic' }, options)
   await probe.selectFolder('INBOX')
   assert.deepEqual(await probe.searchUids(['UID 182:185 HEADER MESSAGE-ID ', { literal: root }]), [])
-  assert.deepEqual(await probe.threadReferencesUids(['UID 182:185']), [[182], [183], [184], [185]])
+  assert.deepEqual(await probe.threadReferencesUids(['UID 182:185']), [[182], [183], [184]])
   probe.close()
   const beforeReads = commands.length
   const page = await listMailboxMailThreads(endpoints, { accountId: 'fixture', pageSize: 25 }, options)
-  const thread = page.items.find((row) => row.messageCount === 3)
+  const thread = page.items.find((row) => row.messageCount === 2)
   assert.ok(thread)
   assert.equal(thread.unread, true)
   assert.equal(page.items.length, 2, 'matching subjects do not join unrelated messages')
   const detail = await readMailboxMailConversation(endpoints, { accountId: 'fixture', threadId: thread.id }, options)
   assert.deepEqual(detail?.messages.map((row) => row.id), ['182', '183'])
   assert.deepEqual(detail?.messages.map((row) => row.body), ['Rendered 182', 'Rendered 183'])
-  assert.equal(detail?.earlierMessagesMayExist, true, 'missing text remains disclosed')
+  assert.equal(detail?.earlierMessagesMayExist, false)
   assert.ok(bodyUids.includes(183), 'the unread reply was actually rendered')
   assert.ok(!bodyUids.includes(184), 'unrelated headers never authorize a body read')
   const readCommands = commands.slice(beforeReads)
@@ -135,5 +132,11 @@ test('list and reader agree when the provider does not index structural thread h
   assert.ok(commands.some((command) => /UID STORE 182,183 \+FLAGS\.SILENT \(\\Seen\)$/.test(command)))
   assert.equal(rows.find((row) => row.uid === 183)?.flags, '\\Seen')
   assert.equal(rows.find((row) => row.uid === 184)?.flags, '', 'unrelated mail remains unread')
+  // A later related header without a body must not be claimed as rendered/read.
+  rows.push({ uid: 185, id: 'missing-body@example.test', subject: 'Another reply',
+    refs: `In-Reply-To: <${root}>\r\n`, flags: '' })
+  const partial = await readMailboxMailConversation(endpoints, { accountId: 'fixture', threadId: thread.id }, options)
+  assert.deepEqual(partial?.messages.map((row) => row.id), ['182', '183'])
+  assert.equal(partial?.earlierMessagesMayExist, true, 'missing text remains disclosed')
   assert.equal(rows.find((row) => row.uid === 185)?.flags, '', 'unrendered related mail remains unread')
 })
