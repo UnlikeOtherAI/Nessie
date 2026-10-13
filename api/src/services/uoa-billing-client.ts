@@ -244,6 +244,7 @@ const billingUrl = (settings: BillingSettings, path: string): URL => {
 }
 
 const ORGANISATION_LIFECYCLE_PATHS: readonly string[] = ['/billing/v1/organisation-billing', BILLING_ORG_REGION_PATH,
+  '/billing/v1/service-access/confirm',
   '/billing/v1/storage', '/billing/v1/storage/mandate', '/billing/v1/storage/recover',
   '/billing/v1/seats', '/billing/v1/seats/checkout']
 /** The organisation-billing read and the region set negotiate the region protocol (1.1.0 adds `suggested_from`). */

@@ -112,6 +112,7 @@ const SAVED_ENV = [
   'UOA_CONFIG_JWT_KID',
   'UOA_CLIENT_SECRET',
   'UOA_BILLING_APP_KEY_NESSIE',
+  'UOA_SMS_CUSTOMER_LIFECYCLE_APP_KEY_NESSIE',
   'UOA_BILLING_ACTOR_PRIVATE_JWK_NESSIE',
 ] as const
 const savedEnv = new Map<string, string | undefined>()
@@ -127,6 +128,7 @@ beforeEach(() => {
   process.env.UOA_CONFIG_JWT_KID = 'test-kid'
   process.env.UOA_CLIENT_SECRET = UOA_CLIENT_SECRET
   process.env.UOA_BILLING_APP_KEY_NESSIE = `uoa_app_${'n'.repeat(32)}`
+  process.env.UOA_SMS_CUSTOMER_LIFECYCLE_APP_KEY_NESSIE = `uoa_app_${'s'.repeat(32)}`
   process.env.UOA_BILLING_ACTOR_PRIVATE_JWK_NESSIE = TEST_JWK
 })
 

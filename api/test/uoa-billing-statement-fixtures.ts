@@ -43,6 +43,7 @@ export const env = {
   UOA_BASE_URL: 'https://1.1.1.1',
   NESSIE_API_PUBLIC_URL: 'https://api.nessie.example',
   [NESSIE_UOA_BILLING_APP_KEY_ENV]: `uoa_app_${'n'.repeat(32)}`,
+  UOA_SMS_CUSTOMER_LIFECYCLE_APP_KEY_NESSIE: `uoa_app_${'s'.repeat(32)}`,
   [NESSIE_UOA_BILLING_ACTOR_KEY_ENV]: JSON.stringify(privateJwk),
 }
 

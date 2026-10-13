@@ -294,6 +294,14 @@ the inline readiness script. The probe now runs from an isolated temporary
 file in the assigned verification worktree, with its connection string only
 in the process environment. No test or browser pass is claimed for that run.
 
+The existing SSO/team-switch service-access confirmation runs before local
+materialization or session issuance. Its transport now explicitly selects the
+dedicated lifecycle key for that endpoint; a generic billing key or worker key
+cannot act as an enrollment fallback. The focused gate includes its exact 204
+no-store, missing-key/recovery and login-refusal evaluations. UOA's producer
+gate remains responsible for proving that this exact confirmation establishes
+the product enrollment; the synthetic browser receipt is not that proof.
+
 Run focused server checks through Turbo, with `DATABASE_URL` exported:
 
 ```sh

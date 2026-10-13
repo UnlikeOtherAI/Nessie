@@ -41,6 +41,7 @@ test('preserves UOA actor 401 for one session renewal while keeping 403 forbidde
 test('confirms direct Nessie access only through the exact 204 no-store seam', async () => {
   let requestUrl = ''
   let requestBody: unknown
+  let requestKey: string | null = null
   const result = confirmUoaDirectServiceAccess({
     organizationId: 'uoa-org',
     teamId: 'uoa-team',
@@ -51,6 +52,7 @@ test('confirms direct Nessie access only through the exact 204 no-store seam', a
     fetchImpl: (async (input, init) => {
       requestUrl = input.toString()
       requestBody = JSON.parse(String(init?.body)) as unknown
+      requestKey = new Headers(init?.headers).get('X-UOA-App-Key')
       return new Response(null, {
         headers: { 'Cache-Control': 'private, no-store' },
         status: 204,
@@ -63,6 +65,7 @@ test('confirms direct Nessie access only through the exact 204 no-store seam', a
     'https://1.1.1.1/billing/v1/service-access/confirm',
   )
   assert.deepEqual(requestBody, subjectBody)
+  assert.equal(requestKey, env.UOA_SMS_CUSTOMER_LIFECYCLE_APP_KEY_NESSIE)
 
   await assert.rejects(
     confirmUoaDirectServiceAccess({
@@ -103,5 +106,21 @@ test('credential-bearing UOA billing calls never follow redirects', async () => 
       error instanceof UoaBillingError
       && error.code === 'UOA_BILLING_UPSTREAM_REJECTED',
   )
+  assert.equal(calls, 1)
+})
+
+test('company bootstrap requires its lifecycle key and recovers through the same exact confirmation', async () => {
+  let calls = 0
+  const settings = { ...env }
+  delete (settings as Partial<typeof env>).UOA_SMS_CUSTOMER_LIFECYCLE_APP_KEY_NESSIE
+  const confirm = () => confirmUoaDirectServiceAccess({ organizationId: 'uoa-org', teamId: 'uoa-team',
+    tokenVersion: 7, userId: 'uoa-user' }, { env: settings, fetchImpl: async () => {
+    calls += 1
+    return new Response(null, { status: 204, headers: { 'Cache-Control': 'private, no-store' } })
+  } })
+  await assert.rejects(confirm(), { code: 'UOA_BILLING_UNCONFIGURED' })
+  assert.equal(calls, 0, 'a generic billing key cannot be used as an enrollment fallback')
+  settings.UOA_SMS_CUSTOMER_LIFECYCLE_APP_KEY_NESSIE = env.UOA_SMS_CUSTOMER_LIFECYCLE_APP_KEY_NESSIE
+  await confirm()
   assert.equal(calls, 1)
 })
