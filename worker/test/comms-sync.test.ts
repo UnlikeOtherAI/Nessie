@@ -386,3 +386,25 @@ test('chat cursor recovery still resumes its pending historical checkpoint', asy
   assert.equal(state.job.phase, 'history')
   assert.equal(state.job.status, 'completed')
 })
+
+
+test('legacy Graph expiry history retains a bounded missed-arrival recovery window', async () => {
+  const lastSuccess = new Date('2026-10-13T01:00:00Z')
+  const state = makeState(lastSuccess)
+  state.connection.provider = 'microsoft'
+  state.connection.grantedScopes = ['Mail.Read']
+  state.connection.initialSyncCompletedAt = new Date('2026-10-13T00:00:00Z')
+  state.job.phase = 'history'
+  state.job.status = 'failed'
+  state.job.cursor = null
+  registerConnector('microsoft', () => ({ ...throwingConnector(new Error('must not enumerate full history')),
+    provider: 'microsoft', runIncrementalSync: async (_connection, checkpoint) => {
+      assert.equal(checkpoint.oldestImportedAt, '2026-10-13T00:00:00.000Z')
+      return { events: [], hasMore: false, checkpoint: { cursor: 'bounded-graph-delta' } }
+    } }))
+  await executeCommsIncrementalSyncJob({ prisma: makeFakePrisma(state), encryptionSecret: ENCRYPTION_SECRET },
+    { connectionId: CONNECTION_ID })
+  assert.equal(state.job.id, JOB_ID)
+  assert.equal(state.job.phase, 'incremental')
+  assert.equal(state.job.status, 'completed')
+})

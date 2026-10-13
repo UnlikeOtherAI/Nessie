@@ -96,7 +96,7 @@ const runSyncPhase = async (
     connectionId: payload.connectionId,
     resourceId: payload.resourceId,
     phase,
-    provider: connection.provider,
+    connection,
   })
   if (alreadyComplete) {
     return
