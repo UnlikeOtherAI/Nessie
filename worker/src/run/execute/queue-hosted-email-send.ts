@@ -11,7 +11,8 @@ import { hashJsonValue } from '../tool-util.js'
 
 /** One durable send row, consumed proof and queue wake commit together. Exact retries adopt that row. */
 export const queueHostedEmailSend = async (prisma: PrismaClient, input: {
-  capability: HostedEmailSendCapability; mailbox: RunMailbox; organizationId: string; runId: string; uoaIdentity?: UoaSessionIdentity;
+  capability: HostedEmailSendCapability; mailbox: RunMailbox; organizationId: string; runId: string;
+    uoaIdentity?: UoaSessionIdentity;
 }) => {
   const { capability, mailbox, organizationId, runId } = input
   const { args, approval, sendKey } = capability
