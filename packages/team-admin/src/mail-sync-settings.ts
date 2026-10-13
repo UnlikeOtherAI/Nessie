@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto'
-import type { PrismaClient } from '@prisma/client'
+import type { Prisma, PrismaClient } from '@prisma/client'
 import { writeAuditEntryInTransaction } from '@nessie/db'
 import { prepareUoaEntitlementRead, resolveLiveEntitlementDecision } from '@nessie/runtime'
 import { isAdminRole, SetMailSyncSettingsSchema, type AccountKind,
@@ -37,9 +37,9 @@ export const mailSyncSettings = async (
       : manager || Boolean(await tx.teamMember.findFirst({ where: { userId: viewer.userId, teamId: viewer.teamId,
         team: { project: { organizationId: viewer.organizationId } } }, select: { teamId: true } }))
     if (live.kind === 'uoa' && !canReadTeam) return null
-    const commsWhere = { id: target.id, organizationId: viewer.organizationId,
+    const commsWhere: Prisma.CommsConnectionWhereInput = { id: target.id, organizationId: viewer.organizationId,
       ownerUserId: viewer.userId, teamId: viewer.teamId, provider: { in: ['google', 'microsoft'] } }
-    const mailboxWhere = { id: target.id, organizationId: viewer.organizationId, OR: [
+    const mailboxWhere: Prisma.MailboxConnectionWhereInput = { id: target.id, organizationId: viewer.organizationId, OR: [
       { ownerUserId: viewer.userId, teamId: null },
       ...(canReadTeam ? [{ ownerUserId: null, teamId: viewer.teamId }] : []),
     ] }
