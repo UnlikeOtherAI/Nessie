@@ -1,272 +1,150 @@
-import { isAdminActor } from '@nessie/schemas'
 import type { FastifyInstance } from 'fastify'
+import { randomUUID } from 'node:crypto'
+import { Prisma } from '@prisma/client'
 import { resolveAgentMailReadiness } from '@nessie/agent-mail'
-import {
-  CreateAgentMailboxBodySchema,
-  UpdateAgentMailboxBodySchema,
-} from '@nessie/schemas'
-import {
-  AgentMailboxError,
-  createAgentMailbox,
-  loadAgentMailbox,
-  retireAgentMailbox,
-  updateAgentMailbox,
-} from '@nessie/team-admin'
-
+import { CreateAgentMailboxBodySchema, UpdateAgentMailboxBodySchema } from '@nessie/schemas'
+import { resolveAgentMailboxAuthority } from '@nessie/runtime'
+import { AgentMailboxError, createAgentMailbox, retireAgentMailbox, updateAgentMailbox } from '@nessie/team-admin'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { emitAuditEvent } from '../services/audit.js'
-import {
-  listMailboxConversations,
-  listConversationMessages,
-  presentMailbox,
-  readableMailboxForAgent,
-} from '../services/agent-mailbox.js'
+import { proposeAgentMailbox, type AgentMailboxAddressDeps } from '../services/agent-mailbox-address.js'
+import { listMailboxConversations, listConversationMessages, presentMailbox,
+  readableMailboxForAgent, manageableMailboxForAgent } from '../services/agent-mailbox.js'
 import type { RouteDeps } from './types.js'
 
-/**
- * Mailbox lifecycle and the mailbox surface's reads.
- *
- * Claiming an address mints an externally visible identity for the whole
- * organisation, so create / update / delete are owner-gated. The *reads* are
- * not: whoever can see the agent can read its correspondence, decided by the
- * shared agent-visibility predicate through `readableMailboxForAgent` — never
- * by ambient session scope.
- */
-export const registerAgentMailboxRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
-  const { prisma, requireActorContext, requireOrgAdmin } = deps
-
+export const registerAgentMailboxRoutes = (
+  app: FastifyInstance, deps: RouteDeps, addressDeps: AgentMailboxAddressDeps = {},
+): void => {
+  const { prisma, requireActorContext } = deps
   const readiness = () => resolveAgentMailReadiness(deps.config.email)
-
-  // ── GET /api/agents/:agentId/mailbox ──────────────────────────────────────
+  const viewer = (actor: NonNullable<ReturnType<typeof requireActorContext>>, agentId: string) => ({
+    agentId, organizationId: actor.tenant.organizationId, teamId: actor.tenant.teamId ?? null,
+    userId: actor.actor.actorId, uoaIdentity: actor.actionContext.uoaIdentity,
+  })
+  const inferenceOrigin = (actor: NonNullable<ReturnType<typeof requireActorContext>>): Prisma.InputJsonValue => ({
+    consentId: randomUUID(),
+    userId: actor.actor.actorId,
+    ...(actor.actionContext.uoaIdentity ? { uoaIdentity: { ...actor.actionContext.uoaIdentity } } : {}),
+  })
   app.get('/api/agents/:agentId/mailbox', async (request, reply) => {
-    const actorContext = requireActorContext(request, reply)
-    if (!actorContext) return reply
+    const actor = requireActorContext(request, reply)
+    if (!actor) return reply
     const { agentId } = request.params as { agentId: string }
-
-    const readable = await readableMailboxForAgent(prisma, {
-      agentId,
-      organizationId: actorContext.tenant.organizationId,
-      teamId: actorContext.tenant.teamId ?? null,
-      userId: actorContext.actor.actorId,
-    })
-    if (!readable) {
-      return sendApiError(reply, 404, 'NOT_FOUND', 'Mailbox not found.')
-    }
-    return reply.send(createApiResponse(presentMailbox(readable)))
+    const mailbox = await readableMailboxForAgent(prisma, viewer(actor, agentId))
+    return mailbox ? reply.send(createApiResponse(presentMailbox(mailbox)))
+      : sendApiError(reply, 404, 'NOT_FOUND', 'Mailbox not found.')
   })
-
-  // ── GET /api/agent-email/config ───────────────────────────────────────────
-  // Whether this deployment can host mail at all, and — for an owner — exactly
-  // which variables are missing when it cannot. A member is told only that the
-  // feature is unavailable; operator configuration is not their business.
   app.get('/api/agent-email/config', async (request, reply) => {
-    const actorContext = requireActorContext(request, reply)
-    if (!actorContext) return reply
-    const state = readiness()
-    const isOrganizationAdmin = isAdminActor(actorContext)
-    if (state.ready) {
-      // A member learns only that hosted email exists — they have no write path
-      // that needs the operator's configuration, and only an owner can claim an
-      // address (which is where the domain is actually needed).
-      return reply.send(
-        createApiResponse({
-          available: true,
-          ...(isOrganizationAdmin
-            ? { customDomains: state.config.customDomains, domain: state.config.domain }
-            : {}),
-        }),
-      )
-    }
-    return reply.send(
-      createApiResponse({
-        available: false,
-        ...(isOrganizationAdmin ? { missing: state.missing, reason: state.reason } : {}),
-      }),
-    )
+    if (!requireActorContext(request, reply)) return reply
+    return reply.send(createApiResponse({ available: readiness().ready }))
   })
-
-  // ── POST /api/agents/:agentId/mailbox ─────────────────────────────────────
+  app.get('/api/agents/:agentId/mailbox/options', async (request, reply) => {
+    const actor = requireActorContext(request, reply)
+    if (!actor) return reply
+    const input = viewer(actor, (request.params as { agentId: string }).agentId)
+    const authority = await resolveAgentMailboxAuthority(prisma, input)
+    if (!authority.canRead) return sendApiError(reply, 404, 'NOT_FOUND', 'Agent not found.')
+    const state = readiness()
+    if (!state.ready) return reply.send(createApiResponse({ available: false, canManage: authority.canManage,
+      proposedAddress: null, reason: 'Agent email is not available on this server.' }))
+    const existing = await readableMailboxForAgent(prisma, input)
+    if (existing) return reply.send(createApiResponse({ available: true, canManage: existing.canManage,
+      proposedAddress: existing.address }))
+    const localPart = (request.query as { localPart?: string }).localPart
+    const proposal = await proposeAgentMailbox(prisma, {
+      ...input, baseDomain: state.config.domain, localPart,
+    }, addressDeps)
+    return reply.send(createApiResponse({ available: Boolean(proposal?.domain),
+      canManage: authority.canManage, proposedAddress: proposal?.proposedAddress ?? null,
+      ...(proposal?.kind === 'unavailable' ? { reason: proposal.reason } : {}) }))
+  })
   app.post('/api/agents/:agentId/mailbox', async (request, reply) => {
-    const actorContext = requireActorContext(request, reply)
-    if (!actorContext) return reply
-    if (!requireOrgAdmin(actorContext, reply)) return reply
-
-    const state = readiness()
-    if (!state.ready) {
-      return sendApiError(
-        reply,
-        409,
-        'AGENT_MAIL_UNCONFIGURED',
-        state.reason,
-        undefined,
-        { missing: state.missing },
-      )
-    }
-
+    const actor = requireActorContext(request, reply)
+    if (!actor) return reply
     const { agentId } = request.params as { agentId: string }
-    const body = parseInput(CreateAgentMailboxBodySchema, request.body, reply)
+    const input = viewer(actor, agentId)
+    const authority = await resolveAgentMailboxAuthority(prisma, input)
+    if (!authority.canManage) return sendApiError(reply, 404, 'NOT_FOUND', 'Agent not found.')
+    const state = readiness()
+    if (!state.ready) return sendApiError(reply, 409, 'AGENT_MAIL_UNCONFIGURED', 'Agent email is not available on this server.')
+    const body = parseInput(CreateAgentMailboxBodySchema, request.body ?? {}, reply)
     if (!body) return reply
-
+    const proposal = await proposeAgentMailbox(prisma, { ...input, baseDomain: state.config.domain,
+      localPart: body.localPart }, addressDeps)
+    if (!proposal || proposal.kind !== 'ready') {
+      return sendApiError(reply, 409, 'ADDRESS_UNAVAILABLE', proposal?.reason ?? 'No mailbox address is available.')
+    }
     try {
-      const mailbox = await createAgentMailbox(prisma, {
-        agentId,
-        createdByUserId: actorContext.actor.actorId,
-        defaultDomain: state.config.domain,
-        displayName: body.displayName ?? null,
-        domainId: body.domainId ?? null,
-        localPart: body.localPart,
-        organizationId: actorContext.tenant.organizationId,
-        teamId: actorContext.tenant.teamId ?? null,
-      })
-      await emitAuditEvent(prisma, {
-        action: 'email.mailbox.created',
-        actorContext,
-        metadata: { address: mailbox.address, agentId },
-        outcome: 'success',
-        resourceId: mailbox.id,
-        resourceType: 'agent_mailbox',
-      })
-      return reply.code(201).send(createApiResponse(presentMailbox(mailbox)))
+      const mailbox = await createAgentMailbox(prisma, { ...input, createdByUserId: input.userId,
+        defaultDomain: proposal.domain, localPart: proposal.localPart,
+        principalUserId: authority.principalUserId, displayName: proposal.displayName,
+        inferenceOrigin: inferenceOrigin(actor),
+        personalAssignment: proposal.personalAssignment })
+      await emitAuditEvent(prisma, { action: 'email.mailbox.created', actorContext: actor,
+        metadata: { address: mailbox.address, agentId }, outcome: 'success', resourceId: mailbox.id, resourceType: 'agent_mailbox' })
+      const readable = await readableMailboxForAgent(prisma, input)
+      return reply.code(201).send(createApiResponse(presentMailbox(readable ?? { ...mailbox, canManage: true })))
     } catch (error) {
-      if (error instanceof AgentMailboxError) {
-        const status = error.refusal === 'agent_not_found' ? 404 : 409
-        return sendApiError(
-          reply,
-          status,
-          error.refusal.toUpperCase(),
-          error.message,
-          undefined,
-          error.suggestions.length > 0 ? { suggestions: error.suggestions } : undefined,
-        )
-      }
-      throw error
+      if (!(error instanceof AgentMailboxError)) throw error
+      return sendApiError(reply, error.refusal === 'agent_not_found' ? 404 : 409,
+        error.refusal.toUpperCase(), error.message, undefined,
+        error.suggestions.length ? { suggestions: error.suggestions } : undefined)
     }
   })
-
-  // ── PATCH /api/agents/:agentId/mailbox ────────────────────────────────────
   app.patch('/api/agents/:agentId/mailbox', async (request, reply) => {
-    const actorContext = requireActorContext(request, reply)
-    if (!actorContext) return reply
-    if (!requireOrgAdmin(actorContext, reply)) return reply
-
-    const { agentId } = request.params as { agentId: string }
+    const actor = requireActorContext(request, reply)
+    if (!actor) return reply
     const body = parseInput(UpdateAgentMailboxBodySchema, request.body, reply)
     if (!body) return reply
-
-    const existing = await loadAgentMailbox(prisma, {
-      agentId,
-      organizationId: actorContext.tenant.organizationId,
-      teamId: actorContext.tenant.teamId ?? null,
-    })
-    if (!existing) return sendApiError(reply, 404, 'NOT_FOUND', 'Mailbox not found.')
-
-    const updated = await updateAgentMailbox(prisma, {
-      displayName: body.displayName,
-      mailboxId: existing.id,
-      organizationId: actorContext.tenant.organizationId,
-      sendPolicy: body.sendPolicy,
-      teamId: actorContext.tenant.teamId ?? null,
-    })
-    if (!updated) return sendApiError(reply, 404, 'NOT_FOUND', 'Mailbox not found.')
-
-    await emitAuditEvent(prisma, {
-      action: 'email.mailbox.updated',
-      actorContext,
-      metadata: { address: updated.address, sendPolicy: updated.sendPolicy },
-      outcome: 'success',
-      resourceId: updated.id,
-      resourceType: 'agent_mailbox',
-    })
-    return reply.send(createApiResponse(presentMailbox(updated)))
-  })
-
-  // ── DELETE /api/agents/:agentId/mailbox ───────────────────────────────────
-  app.delete('/api/agents/:agentId/mailbox', async (request, reply) => {
-    const actorContext = requireActorContext(request, reply)
-    if (!actorContext) return reply
-    if (!requireOrgAdmin(actorContext, reply)) return reply
-
     const { agentId } = request.params as { agentId: string }
-    const existing = await loadAgentMailbox(prisma, {
-      agentId,
-      organizationId: actorContext.tenant.organizationId,
-      teamId: actorContext.tenant.teamId ?? null,
-    })
+    const existing = await manageableMailboxForAgent(prisma, viewer(actor, agentId))
     if (!existing) return sendApiError(reply, 404, 'NOT_FOUND', 'Mailbox not found.')
-
-    const retired = await retireAgentMailbox(prisma, {
-      mailboxId: existing.id,
-      organizationId: actorContext.tenant.organizationId,
-      teamId: actorContext.tenant.teamId ?? null,
-    })
-    if (!retired) return sendApiError(reply, 404, 'NOT_FOUND', 'Mailbox not found.')
-
-    await emitAuditEvent(prisma, {
-      action: 'email.mailbox.deleted',
-      actorContext,
-      // The address stays claimed forever: a recycled local part must never
-      // inherit an old correspondent's trust.
-      metadata: { address: existing.address, addressRetired: true },
-      outcome: 'success',
-      resourceId: existing.id,
-      resourceType: 'agent_mailbox',
-    })
+    try {
+      const updated = await updateAgentMailbox(prisma, { ...body, mailboxId: existing.id,
+        inferenceOrigin: body.enabled === true || body.canSend === true ? inferenceOrigin(actor) : undefined,
+        organizationId: actor.tenant.organizationId, teamId: actor.tenant.teamId ?? null })
+      if (!updated) return sendApiError(reply, 404, 'NOT_FOUND', 'Mailbox not found.')
+      await emitAuditEvent(prisma, { action: 'email.mailbox.updated', actorContext: actor,
+        metadata: { enabled: updated.enabled, canSend: updated.canSend }, outcome: 'success', resourceId: updated.id, resourceType: 'agent_mailbox' })
+      return reply.send(createApiResponse(presentMailbox({ ...updated, canManage: true })))
+    } catch (error) {
+      if (!(error instanceof AgentMailboxError)) throw error
+      return sendApiError(reply, 409, error.refusal.toUpperCase(), error.message)
+    }
+  })
+  app.delete('/api/agents/:agentId/mailbox', async (request, reply) => {
+    const actor = requireActorContext(request, reply)
+    if (!actor) return reply
+    const { agentId } = request.params as { agentId: string }
+    const existing = await manageableMailboxForAgent(prisma, viewer(actor, agentId))
+    if (!existing) return sendApiError(reply, 404, 'NOT_FOUND', 'Mailbox not found.')
+    await retireAgentMailbox(prisma, { mailboxId: existing.id, organizationId: actor.tenant.organizationId,
+      teamId: actor.tenant.teamId ?? null })
+    await emitAuditEvent(prisma, { action: 'email.mailbox.deleted', actorContext: actor,
+      metadata: { address: existing.address, addressRetired: true }, outcome: 'success', resourceId: existing.id, resourceType: 'agent_mailbox' })
     return reply.code(204).send()
   })
-
-  // ── GET /api/agents/:agentId/mailbox/conversations ────────────────────────
   app.get('/api/agents/:agentId/mailbox/conversations', async (request, reply) => {
-    const actorContext = requireActorContext(request, reply)
-    if (!actorContext) return reply
+    const actor = requireActorContext(request, reply)
+    if (!actor) return reply
     const { agentId } = request.params as { agentId: string }
-    const query = request.query as { limit?: string; cursor?: string; filter?: string }
-
-    const readable = await readableMailboxForAgent(prisma, {
-      agentId,
-      organizationId: actorContext.tenant.organizationId,
-      teamId: actorContext.tenant.teamId ?? null,
-      userId: actorContext.actor.actorId,
-    })
+    const readable = await readableMailboxForAgent(prisma, viewer(actor, agentId))
     if (!readable) return sendApiError(reply, 404, 'NOT_FOUND', 'Mailbox not found.')
-
-    const page = await listMailboxConversations(prisma, {
-      cursor: query.cursor,
-      filter: query.filter === 'inbox' || query.filter === 'sent' ? query.filter : 'all',
-      limit: Math.min(Number(query.limit) || 25, 100),
-      mailboxId: readable.id,
-    })
+    const query = request.query as { limit?: string; cursor?: string; filter?: string }
+    const page = await listMailboxConversations(prisma, { mailboxId: readable.id, cursor: query.cursor,
+      filter: query.filter === 'inbox' || query.filter === 'sent' || query.filter === 'spam' ? query.filter : 'all',
+      limit: Math.min(Math.max(Number(query.limit) || 25, 1), 100) })
     return reply.send(createApiResponse(page.items, page.pagination))
   })
-
-  // ── GET /api/agents/:agentId/mailbox/conversations/:conversationId ────────
-  app.get(
-    '/api/agents/:agentId/mailbox/conversations/:conversationId/messages',
-    async (request, reply) => {
-      const actorContext = requireActorContext(request, reply)
-      if (!actorContext) return reply
-      const { agentId, conversationId } = request.params as {
-        agentId: string
-        conversationId: string
-      }
-
-      const readable = await readableMailboxForAgent(prisma, {
-        agentId,
-        organizationId: actorContext.tenant.organizationId,
-        teamId: actorContext.tenant.teamId ?? null,
-        userId: actorContext.actor.actorId,
-      })
-      if (!readable) return sendApiError(reply, 404, 'NOT_FOUND', 'Mailbox not found.')
-
-      const messages = await listConversationMessages(prisma, {
-        conversationId,
-        mailboxId: readable.id,
-      })
-      if (!messages) {
-        // Indistinguishable from an unreadable mailbox: a conversation id is a
-        // global UUID, and the mailbox gate alone would leak another agent's.
-        return sendApiError(reply, 404, 'NOT_FOUND', 'Conversation not found.')
-      }
-      return reply.send(createApiResponse(messages))
-    },
-  )
+  app.get('/api/agents/:agentId/mailbox/conversations/:conversationId/messages', async (request, reply) => {
+    const actor = requireActorContext(request, reply)
+    if (!actor) return reply
+    const { agentId, conversationId } = request.params as { agentId: string; conversationId: string }
+    const readable = await readableMailboxForAgent(prisma, viewer(actor, agentId))
+    if (!readable) return sendApiError(reply, 404, 'NOT_FOUND', 'Mailbox not found.')
+    const filter = (request.query as { filter?: string }).filter
+    const messages = await listConversationMessages(prisma, { conversationId, mailboxId: readable.id,
+      filter: filter === 'spam' || filter === 'sent' ? filter : 'inbox' })
+    return messages ? reply.send(createApiResponse(messages)) : sendApiError(reply, 404, 'NOT_FOUND', 'Conversation not found.')
+  })
 }

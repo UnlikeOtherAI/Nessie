@@ -1,4 +1,5 @@
-import { isAdminActor } from '@nessie/schemas'
+import { FrozenHostedEmailArgsSchema, isAdminActor } from '@nessie/schemas'
+import { readableMailboxForAgent } from '../services/agent-mailbox.js'
 
 import type { FastifyInstance } from 'fastify'
 import { z } from 'zod'
@@ -88,7 +89,7 @@ export const registerAgentEmailDraftRoutes = (app: FastifyInstance, deps: RouteD
 
     const approval = await prisma.approvalRequest.findFirst({
       select: {
-        agent: { select: { mailbox: { select: { address: true } }, name: true } },
+        agentId: true,
         context: true,
         expiresAt: true,
         id: true,
@@ -108,6 +109,12 @@ export const registerAgentEmailDraftRoutes = (app: FastifyInstance, deps: RouteD
     if (!approval) {
       return sendApiError(reply, 404, 'NOT_FOUND', 'Approval not found.')
     }
+    const mailbox = approval.agentId ? await readableMailboxForAgent(prisma, {
+      agentId: approval.agentId, organizationId: actorContext.tenant.organizationId,
+      teamId: actorContext.tenant.teamId ?? null, userId: actorContext.actor.actorId,
+      uoaIdentity: actorContext.actionContext.uoaIdentity,
+    }) : null
+    if (!mailbox) return sendApiError(reply, 404, 'NOT_FOUND', 'Approval not found.')
 
     const isOrganizationAdmin = isAdminActor(actorContext)
     const isPinnedApprover = approval.requiredApproverUserId === actorContext.actor.actorId
@@ -118,7 +125,7 @@ export const registerAgentEmailDraftRoutes = (app: FastifyInstance, deps: RouteD
       return sendApiError(reply, 404, 'NOT_FOUND', 'Approval not found.')
     }
 
-    const parsed = ResumeStateSchema.safeParse(approval.resumeState)
+    const parsed = z.object({ args: FrozenHostedEmailArgsSchema }).safeParse(approval.resumeState)
     if (!parsed.success) {
       return sendApiError(reply, 409, 'INVALID_RESUME_STATE', 'This draft can no longer be read.')
     }
@@ -127,21 +134,20 @@ export const registerAgentEmailDraftRoutes = (app: FastifyInstance, deps: RouteD
     const externalSources = Array.isArray(contextRecord.externalDisclosureSources)
       ? (contextRecord.externalDisclosureSources as string[])
       : []
-    // Recipients are resolved HERE, not read from the approval row: that row is
-    // readable through the approvals surface by an org owner, so it carries no
-    // addresses. This route is owner-gated to the pinned approver, which is the
-    // only place the actual correspondents may be shown.
-    const draft = await resolveDraftRecipients(prisma, {
-      args: parsed.data.args,
-      conversationId:
-        typeof contextRecord.emailConversationId === 'string'
-          ? contextRecord.emailConversationId
-          : null,
-    })
-
+    const draft = parsed.data.args
+    const binding = draft.frozenEmailSend
+    const personalDraft = binding.scope === 'external_draft'
+    if (binding.mailboxId !== mailbox.id || (personalDraft
+      && (binding.principalUserId !== actorContext.actor.actorId
+        || mailbox.principalUserId !== binding.principalUserId
+        || approval.requiredApproverUserId !== binding.principalUserId))) {
+      return sendApiError(reply, 404, 'NOT_FOUND', 'Approval not found.')
+    }
+    // The preview and send share the exact server-frozen recipients and body.
+    // Arrival of a later email cannot change what the person authorizes.
     return sendDraftPreview(reply, {
       approvalId: approval.id, bcc: draft.bcc, cc: draft.cc, expiresAt: approval.expiresAt,
-      externalDisclosureSources: externalSources, mailboxAddress: approval.agent?.mailbox?.address ?? '',
+      externalDisclosureSources: externalSources, mailboxAddress: mailbox.address,
       status: approval.status, subject: draft.subject, text: parsed.data.args.text, to: draft.to,
     })
   })
@@ -261,49 +267,4 @@ export const registerAgentEmailDraftRoutes = (app: FastifyInstance, deps: RouteD
       to: parsed.data.args.reviewed.to,
     })
   })
-}
-
-/**
- * The recipients a send will actually use.
- *
- * Explicit `to` wins; otherwise this is a reply, whose recipients come from the
- * conversation's newest inbound message — `Reply-To` over `From`, which is what
- * that header is for. Resolved here rather than stored on the approval row
- * because that row is readable by an org owner and must carry no addresses.
- */
-const resolveDraftRecipients = async (
-  prisma: RouteDeps['prisma'],
-  input: {
-    args: { to?: string[]; cc?: string[]; bcc?: string[]; subject?: string }
-    conversationId: string | null
-  },
-): Promise<{ to: string[]; cc: string[]; bcc: string[]; subject: string }> => {
-  const explicitTo = input.args.to ?? []
-  const bcc = input.args.bcc ?? []
-  if (explicitTo.length > 0 || !input.conversationId) {
-    return { bcc, cc: input.args.cc ?? [], subject: input.args.subject ?? '', to: explicitTo }
-  }
-
-  const [conversation, newest] = await Promise.all([
-    prisma.emailConversation.findUnique({
-      select: { subject: true },
-      where: { id: input.conversationId },
-    }),
-    prisma.emailMessage.findFirst({
-      orderBy: { occurredAt: 'desc' },
-      select: { ccAddresses: true, fromAddress: true, replyToAddress: true },
-      where: { conversationId: input.conversationId, direction: 'inbound' },
-    }),
-  ])
-
-  const asList = (value: unknown): string[] =>
-    Array.isArray(value) ? value.filter((entry): entry is string => typeof entry === 'string') : []
-  const primary = newest?.replyToAddress ?? newest?.fromAddress ?? null
-
-  return {
-    bcc,
-    cc: asList(newest?.ccAddresses),
-    subject: input.args.subject || conversation?.subject || '',
-    to: primary ? [primary] : [],
-  }
 }
