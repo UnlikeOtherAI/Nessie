@@ -62,7 +62,8 @@ const installation = { id: id(800), active: true, channelId: null, createdAt: st
   updatedAt: stamp, status: 'active', workflowTemplateId: 'template', workflowTemplateVersion: 1 } as WorkflowInstallationRecord
 const WorkflowFooter = () => {
   const navigate = useNavigate()
-  const list = usePagedList<WorkflowRunRecord>({ path: `/api/workflow-installations/${installation.id}/runs`,
+  const list = usePagedList<WorkflowRunRecord>({ preferenceKey: 'workflow-runs',
+    path: `/api/workflow-installations/${installation.id}/runs`,
     paramPrefix: 'runs-', queryKey: ['footer-fixture-runs'] })
   return <ColumnBrowserColumn title="Installation history" footer={<PaginationFooter {...list} />}>
     <WorkflowInstallationDetail installation={installation} runsList={list}

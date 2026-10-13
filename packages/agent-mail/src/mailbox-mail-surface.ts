@@ -306,17 +306,24 @@ export const discoverRelatedThreadUids = async (
     const window = uidWindowEndingAt(upper)
     if (!window) break
     window.lower = Math.max(window.lower, lowerBound)
-    // References normally retains the structural root for every reply; the
-    // In-Reply-To branch covers the first reply when it has no References field.
-    const criteria = withinUidWindow([
-      'OR HEADER MESSAGE-ID ', { literal: rootMessageId }, ' OR HEADER REFERENCES ', { literal: rootMessageId },
-      ' HEADER IN-REPLY-TO ', { literal: rootMessageId },
-    ], window)
-    for (const uid of await session.searchUids(criteria)) if (uid >= window.lower && uid <= window.upper) uids.add(uid)
+    // Some providers neither index these headers for SEARCH nor preserve their
+    // relationships in THREAD. Use the same live structural headers as the
+    // list: a UID-only search is bounded even when no related mail is found.
+    const found = await session.searchUids(withinUidWindow(['ALL'], window))
+    const candidates = [...new Set(found.filter((uid) => uid >= window.lower && uid <= window.upper))]
+      .sort((left, right) => right - left)
+      .slice(0, HEADER_WINDOW_LIMIT)
+    const headers = await fetchThreadHeaders(session, candidates)
+    for (const header of headers.sort((left, right) => right.uid - left.uid)) {
+      if (!candidates.includes(header.uid)) continue
+      if (header.messageId === rootMessageId || header.inReplyTo === rootMessageId
+        || header.references.includes(rootMessageId)) uids.add(header.uid)
+      if (uids.size === MAX_THREAD_DETAIL_UIDS) break
+    }
     upper = window.lower - 1
     windows += 1
   }
-  return { capped: upper >= lowerBound, uids: [...uids] }
+  return { capped: upper >= lowerBound || uids.size === MAX_THREAD_DETAIL_UIDS, uids: [...uids] }
 }
 
 export const readMailboxMailConversation = async (

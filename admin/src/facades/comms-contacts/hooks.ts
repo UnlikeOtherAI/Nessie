@@ -65,7 +65,7 @@ export type ContactListFilters = {
 /** The Contacts list, or a lifecycle stage's records when `stage` names one. */
 export const useContactList = (filters: ContactListFilters, enabled = true) => usePagedList<
   CommsContactListRow, CommsContactListResponse
->({
+>({ preferenceKey: `contacts:${filters.stage || 'all'}`,
   // A provider cursor pages forwards only, so a stage keeps its walk in the URL.
   backward: filters.stage ? 'trail' : 'server',
   enabled,

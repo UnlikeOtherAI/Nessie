@@ -1,4 +1,5 @@
 import { isAdminActor } from '@nessie/schemas'
+import { projectInTeamWhere, selectedTeamIdOf } from '@nessie/db'
 
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import { agentTriggerScopeWhere, canMemberEditProjectBoards, installHooksFor } from '@nessie/team-admin'
@@ -50,7 +51,8 @@ export const createTriggerReader = (deps: Pick<RouteDeps, 'isTriggerAccessibleTo
     const author = ticketTriggerAuthorOf(row)
     if (actorContext.actor.actorType !== 'user' || author?.userId !== actorContext.actor.actorId) return null
     const board = await deps.prisma.board.findFirst({
-      where: { id: author.boardId, organizationId: scope.organizationId }, select: { projectId: true },
+      where: { id: author.boardId, organizationId: scope.organizationId,
+        project: { is: projectInTeamWhere(selectedTeamIdOf(actorContext.tenant)) } }, select: { projectId: true },
     })
     if (!board?.projectId || !await canMemberEditProjectBoards(deps.prisma, {
       organizationId: scope.organizationId, projectId: board.projectId, userId: author.userId,
