@@ -93,7 +93,10 @@ preserving notification. Completion tests prove non-empty quiet status text writ
 reaction or rolling row while retaining the durable completion and outcome audit. Lifecycle
 fixtures also prove text deltas are withheld for unattended mail while interactive streaming stays available. Presentation
 fixtures prove no early Mail doorway is published, compose posts one actual canonical card
-and a delivered compose decision adds no duplicate completion text. Exact-UID IMAP socket tests prove additive
+and a delivered compose decision adds no duplicate completion text. Canonical compose fixtures prove only the
+server tool stores the content-free account/reply binding; generic card input cannot forge direct-send authority.
+Shared compose doorways stay in the selected team even for a member of both teams; owner-private mail retains
+its user scope. The API Mail form Send/Cancel journey verifies direct human send separately. Exact-UID IMAP socket tests prove additive
 Seen, UIDVALIDITY and existence checks, and no STORE after a denied admission. Worker admission
 fixtures enforce owner/grant/issuer/revision and selected-team predicates at the held row lock.
 Database fixtures verify approval and automatic continuations resolve their exact initial trigger/delivery

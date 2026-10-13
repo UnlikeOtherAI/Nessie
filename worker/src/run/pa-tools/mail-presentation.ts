@@ -2,6 +2,7 @@ import { Prisma } from '@prisma/client'
 import {
   MailPresentToolInputSchema,
   MailPresentToolOutputSchema,
+  MailComposeCardRecordSchema,
 } from '@nessie/schemas'
 import { resolveConnectedMailPresentationAccess } from '@nessie/team-admin'
 import { runCardPostTool } from './cards.js'
@@ -102,9 +103,9 @@ export const runMailPresentTool = async (
 }
 
 /**
- * Give the model a card_post-compatible compose form, never an email renderer.
- * The card press is only a normal user message; sending still requires the
- * existing mailbox_send approval path on the follow-up run.
+ * Post the canonical email form with immutable account/reply authority beside
+ * its editable fields. A human Send uses the live Mail send route directly;
+ * generic model-written cards cannot acquire this authority.
  */
 export const runMailboxComposeTool = async (
   context: BuiltinToolRuntimeContext,
@@ -121,7 +122,15 @@ export const runMailboxComposeTool = async (
     ...(args.folder ? { folder: args.folder } : {}),
     ...(args.threadId ? { threadId: args.threadId } : {}) }
   const card = buildMailComposeCard(args, pointer)
-  const posted = await runCardPostTool(context, { card, wait: false })
+  const mailCompose = MailComposeCardRecordSchema.parse({
+    accountId: access.accountId, source: args.source,
+    ...(args.folder ? { folder: args.folder } : {}),
+    ...(args.threadId ? { threadId: args.threadId } : {}),
+    ...(args.inReplyTo ? { inReplyTo: args.inReplyTo } : {}),
+    ...(args.inReplyToUid ? { inReplyToUid: args.inReplyToUid } : {}),
+    ...(args.uidValidity ? { uidValidity: args.uidValidity } : {}),
+  })
+  const posted = await runCardPostTool(context, { card, wait: false }, { mailCompose })
   if (context.runContext?.mailAutomation) context.runContext.mailDecisionCardDelivered = true
   return {
     ...posted,
@@ -132,14 +141,9 @@ export const runMailboxComposeTool = async (
       ...(args.inReplyTo ? { inReplyTo: args.inReplyTo } : {}),
       ...(args.inReplyToUid ? { inReplyToUid: args.inReplyToUid } : {}),
       ...(args.uidValidity ? { uidValidity: args.uidValidity } : {}),
-      instruction: args.source === 'gmail'
-        ? 'The compose card is posted. Only a Send response permits creating and sending this Gmail draft; '
-          + 'use gmail_draft_create with this account and thread references, then gmail_draft_send through its approval gate. '
-          + 'Edit means the person handles it in Mail. Cancel ends it. No extra chat message is needed.'
-        : 'The compose card is posted. Only a Send response permits mailbox_send with this account, exact folder, '
-          + 'UIDVALIDITY and reply UID '
-          + 'through its normal approval gate. Edit means the person handles it in Mail. Cancel ends it. '
-          + 'No extra chat message is needed.',
+      instruction: 'The compose card is posted. Human Send authorizes and sends the edited email through Mail directly. '
+        + 'Do not send it yourself or ask for a second approval. Edit opens Mail; Cancel closes without a model wake. '
+        + 'No extra chat message is needed.',
     }),
     toolName: 'mailbox_compose',
   }
