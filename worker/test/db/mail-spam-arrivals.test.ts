@@ -10,17 +10,18 @@ runDatabaseTest('Spam cannot wake an assistant and moving an admitted arrival to
   const own = await fixture.createTrigger(fixture.owner.id)
   fixture.setEvents([{ ...fixture.mail('spam', 'výhodná nabídka'), automationExcluded: true }])
   await fixture.incremental()
-  const spamJob = (await fixture.jobs())[0]!
-  fixture.setAutomationEligibility(false)
-  await dispatchEventTriggers(fixture.prisma, spamJob)
+  assert.deepEqual(await fixture.jobs(), [], 'excluded placement creates no paid automation wake at ingestion')
   assert.equal(await fixture.prisma.agentTriggerDelivery.count({ where: { triggerId: own.trigger.id } }), 0,
-    'current provider Spam placement prevents a trigger wake')
-  fixture.setAutomationEligibility(true)
+    'Spam intake does not create a trigger delivery')
+  await fixture.incremental()
+  assert.deepEqual(await fixture.jobs(), [], 'the repeated excluded provider page cannot create a wake')
   assert.equal(await fixture.prisma.commsEvent.count({ where: { connectionId: fixture.connection.id } }), 1,
     'a content-free receipt still deduplicates the provider page')
   fixture.setEvents([fixture.mail('inbox', 'helo can u help me pls')])
   await fixture.incremental()
-  const job = (await fixture.jobs()).at(-1)!
+  const jobs = await fixture.jobs()
+  assert.equal(jobs.length, 1, 'the new Inbox receipt creates exactly one durable wake')
+  const job = jobs[0]!
   fixture.setAutomationEligibility(false)
   await dispatchEventTriggers(fixture.prisma, job)
   assert.equal(await fixture.prisma.agentTriggerDelivery.count({ where: { triggerId: own.trigger.id } }), 0,

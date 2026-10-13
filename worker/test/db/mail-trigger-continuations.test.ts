@@ -29,7 +29,11 @@ for (const scope of ['private', 'team'] as const) for (const resume of ['approva
         : { projectId: project.id, teamId: team.id }),
       name: 'Mail fixture', role: 'assistant' } })
     const channel = await prisma.channel.create({ data: { organizationId: organization.id, projectId: project.id,
-      teamId: team.id, label: 'Mail', visibility: scope === 'private' ? 'private' : 'public' } })
+      teamId: team.id, label: 'Mail', visibility: scope === 'private' ? 'private' : 'public',
+      ...(scope === 'private' ? { type: 'dm', systemChannelType: 'personal_assistant',
+        dmKey: `pa:${organization.id}:${user.id}:${team.id}`, members: { create: { userId: user.id } } }
+        : { type: 'standard', slug: `mail-${randomUUID()}` }),
+    } })
     const thread = await prisma.thread.create({ data: { channelId: channel.id } })
     const message = await prisma.message.create({ data: { threadId: thread.id, role: 'system', content: 'Native mail receipt' } })
     const trigger = await prisma.agentTrigger.create({ data: { agentId: agent.id, type: 'event',
