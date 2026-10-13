@@ -164,6 +164,10 @@ try {
   await designer.getByRole('combobox').focus()
   await designer.getByRole('combobox').press('ArrowDown')
   await page.getByRole('option', { name: /GPT-6.1 Sol/ }).waitFor()
+  await page.getByRole('listbox').evaluate(async (panel) => {
+    await Promise.all(panel.getAnimations().map((animation) => animation.finished))
+  })
+  assert.equal(await page.getByRole('listbox').evaluate((panel) => getComputedStyle(panel).opacity), '1')
   await page.screenshot({ fullPage: true, path: resolve(screenshots, 'chatgpt-computer-picker-phone.png') })
   await designer.getByRole('combobox').press('Escape')
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false)
