@@ -149,11 +149,12 @@ const checkPolicy = async (h) => {
   let calendar = { id: 'calendar.write', label: 'Manage calendar events', explains: 'Manage calendar events.',
     risk: 'send', granted: true, declined: false, blocked: false }
   const grantWrites = []
+  let retainedGrants = [retained]
   await context.route('**/api/**', (route, request) => {
     const path = new URL(request.url()).pathname
     if (path.startsWith('/api/gmail/send-grants')) {
       if (request.method() !== 'GET') grantWrites.push(request.postData())
-      return json(route, { grants: [retained] })
+      return json(route, { grants: retainedGrants })
     }
     if (path === '/api/comms/connections') return json(route, { connections: [connection] })
     if (path === `/api/comms/connections/${connection.id}`) {
@@ -180,12 +181,27 @@ const checkPolicy = async (h) => {
   calendar = { ...calendar, blocked: true }
   await h.reload()
   await page.getByRole('heading', { name: 'Permissions', exact: true }).waitFor()
-  assert(await calendarSection.count() === 0, 'blocked calendar writes still offer standing permissions')
+  await calendarSection.getByRole('button', { name: 'Revoke', exact: true }).waitFor()
+  await calendarSection.getByRole('button', { name: 'Edit', exact: true }).waitFor()
+  assert(await calendarSection.getByTestId('add-send-authorization').count() === 0,
+    'blocked calendar writes still offer new standing permissions')
   await h.shot('email-policy', 'calendar-blocked')
   calendar = { ...calendar, blocked: false, granted: false }
   await h.reload()
   await page.getByRole('heading', { name: 'Permissions', exact: true }).waitFor()
-  assert(await calendarSection.count() === 0, 'ungranted calendar writes still offer standing permissions')
+  await calendarSection.getByRole('button', { name: 'Revoke', exact: true }).waitFor()
+  assert(await calendarSection.getByTestId('add-send-authorization').count() === 0,
+    'ungranted calendar writes still offer new standing permissions')
+  calendar = { ...calendar, granted: true }
+  connection.status = 'disconnected'
+  await h.reload()
+  await calendarSection.getByRole('button', { name: 'Revoke', exact: true }).waitFor()
+  assert(await calendarSection.getByTestId('add-send-authorization').count() === 0,
+    'inactive accounts still offer new standing permissions')
+  retainedGrants = []
+  await h.reload()
+  await page.getByRole('heading', { name: 'Permissions', exact: true }).waitFor()
+  assert(await calendarSection.count() === 0, 'an unavailable calendar shows an empty permission section')
   same(grantWrites, [], 'reading or cancelling calendar permission controls silently saved grants')
   assert(retained.boundary === oldNote, 'legacy standing note was silently amended')
   same(google.unhandled, [], 'unexpected Google policy requests')

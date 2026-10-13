@@ -13,9 +13,10 @@ providers retain their automatic choices and presentation. Mailbox Folder action
 continue to route inbound work to an agent; their permission hint also states
 that each email requires a person’s Send. The hosted agent email permission
 already explains its human Send/Cancel boundary. Google account standing grants
-are presented as Calendar assistance only while calendar writes are active,
-granted and unblocked. Their new-note starters describe calendar actions;
-retained grants and a person’s saved notes are never rewritten on read.
+are presented as Calendar assistance. New grants require active, granted and
+unblocked calendar writes; existing rows keep Edit/Revoke when unavailable.
+New-note starters describe calendar actions; retained grants and a person’s
+saved notes are never rewritten on read.
 
 The focused pure admin gate is `DATABASE_URL=… pnpm exec turbo run
 test:clients-email --filter=@nessie/admin --concurrency=1`; ordinary admin units
