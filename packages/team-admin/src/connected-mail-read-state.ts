@@ -50,13 +50,16 @@ export const markConnectedMailConversationRead = async (
   if (!token?.uidValidity || uids.some((uid) => !Number.isInteger(uid) || uid <= 0 || uid > 0xffffffff)) {
     throw new ConnectedMailError('NOT_FOUND')
   }
-  for (let offset = 0; offset < uids.length; offset += 50) await markMailboxMessagesRead(await mailboxEndpointsFor(prisma, connection, deps.encryptionSecret), {
+  for (let offset = 0; offset < uids.length; offset += 50) {
+    await markMailboxMessagesRead(await mailboxEndpointsFor(prisma, connection, deps.encryptionSecret), {
     folder: token.folder, uidValidity: token.uidValidity, uids: uids.slice(offset, offset + 50),
   }, mailboxDialOptions(deps.threadTokenSecret), async (store) => prisma.$transaction(async (tx) => {
     await tx.$queryRaw`SELECT id FROM mailbox_connections WHERE id = ${connection.id}::uuid FOR UPDATE`
-    const current = await mailboxForActor(tx as unknown as PrismaClient, actor, input.accountId, deps.authorizeSharedMailboxRead)
+    const current = await mailboxForActor(tx as unknown as PrismaClient, actor, input.accountId,
+      deps.authorizeSharedMailboxRead)
     if (current.ownershipRevision !== connection.ownershipRevision || current.ownerUserId !== connection.ownerUserId
       || current.teamId !== connection.teamId) throw new ConnectedMailError('NOT_FOUND')
     await store()
-  }))
+    }))
+  }
 }

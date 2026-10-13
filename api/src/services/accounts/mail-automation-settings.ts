@@ -49,7 +49,9 @@ export const mailAutomationSettings = async (
   if (write && capture?.kind !== 'captured') return 'forbidden'
   const shared = account.owner.kind === 'team'
   return deps.prisma.$transaction(async (tx) => {
-    if (target.kind === 'comms') await tx.$queryRaw`SELECT id FROM comms_connections WHERE id = ${target.id}::uuid FOR UPDATE`
+    if (target.kind === 'comms') {
+      await tx.$queryRaw`SELECT id FROM comms_connections WHERE id = ${target.id}::uuid FOR UPDATE`
+    }
     else await tx.$queryRaw`SELECT id FROM mailbox_connections WHERE id = ${target.id}::uuid FOR UPDATE`
     const row = target.kind === 'comms'
       ? await tx.commsConnection.findFirst({ where, select: { mailAutomationSettings: true } })
