@@ -255,6 +255,11 @@ export const createMailFixtures = ({ superAdmin = false } = {}) => {
       { available: true, provider: 'google' }, { available: false, provider: 'microsoft' },
     ] })
     if (!doorwayAllowed && pathname.startsWith('/api/mail/accounts/gmail/gmail-1/')) return route.fulfill({ status: 404, contentType: 'application/json', body: JSON.stringify({ error: { code: 'NOT_FOUND', message: 'Unavailable' } }) })
+    if (pathname.startsWith('/api/mail/accounts/') && pathname.endsWith('/read') && method === 'POST') {
+      const body = request.postDataJSON()
+      if (!Array.isArray(body?.messageIds) || !body.messageIds.length) throw new Error('Human open must name displayed mail')
+      return json({ markedRead: true })
+    }
     if (pathname.endsWith('/threads/thread-1') && pathname.startsWith('/api/mail/accounts/')) return json(conversation)
     if (pathname.endsWith('/threads/thread-2') && pathname.startsWith('/api/mail/accounts/')) return json(conversationTwo)
     if (pathname === `/api/gmail/drafts/${gmailDraftId}/status` && method === 'GET') return json({

@@ -282,6 +282,9 @@ platform super-admin remain distinct. Read
 [organisation administration](docs/standards/organization-administration.md)
 before changing role gates or their UI and assistant mirrors.
 
+Connected-mail inspection, exact-UID mark-as-read and quiet unattended mail outcomes follow
+[connected mailboxes](docs/standards/connected-mailboxes.md#unattended-mail-outcomes-and-read-disposition).
+
 ## Architecture
 
 **The codebase.**

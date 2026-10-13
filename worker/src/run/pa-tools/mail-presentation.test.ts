@@ -33,6 +33,7 @@ const makeContext = (
     systemManaged?: boolean; agentKind?: string; agentOwner?: string | null; grantIssuer?: string } = {},
 ) => {
   const messageCreates: CapturedCreate[] = []
+  const cardCreates: Array<{ data: { spec: MailboxComposeCard } }> = []
   const draftMessageUpdates: Array<{ where: { id: string }; data: { messageId: string } }> = []
   const events: Array<{ event: string; data: Record<string, unknown> }> = []
   const mailbox = { address: 'owner@example.test', createdByUserId: IDS.user, id: IDS.account,
@@ -46,7 +47,11 @@ const makeContext = (
     grants: () => options.access === false ? [] : [{ connectionId: IDS.account,
       agentId: IDS.agent, grantedByUserId: options.grantIssuer ?? IDS.user }],
   })
-  const prisma = {
+  const prisma: PrismaClient = {
+    $transaction: async (work: (tx: PrismaClient) => Promise<unknown>) => work(prisma),
+    agentCard: { create: async (input: { data: { spec: MailboxComposeCard } }) => {
+      cardCreates.push(input); return { id: IDS.message }
+    } },
     ...mailboxDelegates,
     gmailDraftAction: {
       update: async (input: { where: { id: string }; data: { messageId: string } }) => {
@@ -54,6 +59,7 @@ const makeContext = (
       },
     },
     message: {
+      update: async () => ({}),
       create: async (input: CapturedCreate) => {
         messageCreates.push(input)
         return {
@@ -108,7 +114,7 @@ const makeContext = (
     },
     toolCallId: null,
   } as unknown as BuiltinToolRuntimeContext
-  return { context, draftMessageUpdates, events, messageCreates }
+  return { cardCreates, context, draftMessageUpdates, events, messageCreates }
 }
 
 test('mail_present stamps disclosure and publishes only the restricted message signal', async () => {
@@ -207,8 +213,8 @@ type MailboxComposeCard = {
   blocks: Array<{ default?: string; key: string; maxLength?: number }>
 }
 
-test('mailbox_compose returns a proposed universal card draft and does not send', async () => {
-  const { context, events, messageCreates } = makeContext()
+test('mailbox_compose directly posts one canonical compose card and does not send', async () => {
+  const { cardCreates, context, events, messageCreates } = makeContext()
   const result = await runMailboxComposeTool(context, {
     bcc: ['legal@example.test'],
     cc: ['accounting@example.test'],
@@ -218,15 +224,15 @@ test('mailbox_compose returns a proposed universal card draft and does not send'
     to: ['client@example.test'],
   })
   const output = JSON.parse(result.outputPreview) as {
-    card: MailboxComposeCard
     mailPresentation: { reviewUrl: string }
   }
+  const card = cardCreates[0]!.data.spec
   assert.deepEqual(
-    output.card.blocks.map((block) => block.key),
+    card.blocks.map((block) => block.key),
     ['to', 'cc', 'bcc', 'subject', 'body'],
   )
-  assert.deepEqual(output.card.actions.map((action) => action.key), ['send', 'edit', 'dismiss'])
-  assert.deepEqual(output.card.actions.find((action) => action.key === 'edit'), {
+  assert.deepEqual(card.actions.map((action) => action.key), ['send', 'edit', 'cancel'])
+  assert.deepEqual(card.actions.find((action) => action.key === 'edit'), {
     collectsValues: true,
     href: `/mail/mailbox/${IDS.account}/compose`,
     key: 'edit',
@@ -234,14 +240,17 @@ test('mailbox_compose returns a proposed universal card draft and does not send'
     style: 'secondary',
     submits: false,
   })
-  assert.equal(output.card.blocks.find((block) => block.key === 'body')?.maxLength, 100_000)
-  assert.deepEqual(Object.fromEntries(output.card.blocks.map((block) => [block.key, block.default])), {
+  assert.equal(card.blocks.find((block) => block.key === 'body')?.maxLength, 100_000)
+  assert.deepEqual(Object.fromEntries(card.blocks.map((block) => [block.key, block.default])), {
     bcc: 'legal@example.test', body: 'Thanks — Tuesday works for us.', cc: 'accounting@example.test',
     subject: 'Tuesday delivery plan', to: 'client@example.test',
   })
   assert.equal(output.mailPresentation.reviewUrl, `/mail/mailbox/${IDS.account}/compose`)
-  assert.equal(messageCreates.length, 0)
-  assert.equal(events.length, 0)
+  assert.equal(messageCreates.length, 1)
+  assert.equal(events.length, 1)
+  assert.equal(result.deliveredToConversation, true)
+  assert.equal(result.pendingInput, undefined)
+  assert.equal((card as unknown as { title: string }).title, 'Compose email')
 })
 
 test('a Gmail draft doorway stamps its owner basis and never publishes draft copy', async () => {
@@ -308,4 +317,35 @@ test('mail presentation references carry canonical URLs but no mail copy', () =>
   })
   assert.equal(output.includes('subject'), false)
   assert.equal(output.includes('recipient'), false)
+})
+
+
+test('unattended mail_present holds only an authorized pointer until the completion decision', async () => {
+  const { context, events, messageCreates } = makeContext()
+  context.runContext!.mailAutomation = true
+  const args = { accountId: IDS.account, mode: 'account' as const, source: 'mailbox' as const }
+  const result = await runMailPresentTool(context, args)
+  assert.deepEqual(context.runContext!.deferredMailDoorway, args)
+  assert.deepEqual(context.consumedSources?.list(), [{ scopeId: IDS.user, scopeType: 'user' }])
+  assert.equal(messageCreates.length, 0)
+  assert.equal(events.length, 0)
+  assert.equal(result.deliveredToConversation, undefined)
+  assert.equal(JSON.parse(result.outputPreview).delivery, 'deferred')
+  assert.equal(JSON.parse(result.outputPreview).mailPresentation.reviewUrl, `/mail/mailbox/${IDS.account}`)
+})
+
+
+test('an unattended Gmail draft defers its doorway but keeps the useful draft visible at completion', async () => {
+  const { context, events, messageCreates } = makeContext()
+  context.runContext!.mailAutomation = true
+  await postGmailDraftDoorway(context, {
+    connectionId: IDS.account, contentFingerprint: 'fingerprint', id: IDS.message, ownerUserId: IDS.user,
+    providerDraftId: 'provider-draft', revision: 1, sendAfter: null, state: 'draft',
+  })
+  assert.equal(context.runContext!.mailAutomationNeedsAttention, true)
+  assert.deepEqual(context.runContext!.deferredMailDoorway, {
+    accountId: IDS.account, draftId: IDS.message, mode: 'compose', source: 'gmail',
+  })
+  assert.equal(messageCreates.length, 0)
+  assert.equal(events.length, 0)
 })

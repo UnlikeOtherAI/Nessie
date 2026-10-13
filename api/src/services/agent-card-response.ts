@@ -1,3 +1,4 @@
+import { cancelMailComposeCard, isMailComposeCancel } from './mail-compose-card-cancel.js'
 import { browserSignInProof } from './browser-sign-in-progress.js'
 import { isAdminActor } from '@nessie/schemas'
 import { ExecutorError } from '@nessie/executor-manage'
@@ -263,6 +264,12 @@ export const respondToAgentCard = async (
     userId,
     values: input.values ?? {},
   });
+  if (isMailComposeCancel(prepared.card, prepared.actionKey)) {
+    if (!await cancelMailComposeCard(deps, prepared.card, input.actorContext)) {
+      throw new AgentCardResponseError(409, 'CARD_NOT_OPEN', 'This email form is no longer open.')
+    }
+    return { cardId: prepared.card.id, status: 'dismissed' }
+  }
   // A review card is pressed, never answered: each press mints a token and
   // resolves nothing (agent-card-executor-review.ts).
   const executorAccessAnswer = isExecutorAccessAnswer(prepared.card, prepared.actionKey);
