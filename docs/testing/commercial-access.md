@@ -322,6 +322,18 @@ existence detail. An authorized old chat file receives the typed temporary
 503; a recent one remains streamed without a signed capability. The direct
 HTTP regression covers both readers and the recent fallback.
 
+At `180a27a23`, changed-source ESLint and all 40 typecheck tasks passed.
+The dedicated database gate passed 58 API, 29 runtime, 36 worker and two
+team-admin cases with zero skips; worker/client prerequisites passed 35 tasks.
+The headless history journey passed, including paid history while the typed
+exhausted-credit notice was visible. Standard consent failed to render its
+labels because the new locale section duplicated an existing `seats` section.
+The failure screenshot and diagnostics are retained. Company plan labels now
+use the distinct `companySeats` namespace; the rerun includes the translation
+gate before compilation. No complete Standard/storage browser pass is claimed
+for this run. Later source-expiry and attachment-outage additions also await
+their focused rerun.
+
 The changed-source lint pass found eleven errors: line-length violations and
 two redundant hook dependencies. They are corrected before the next run.
 Receipt expiry still changes the effective policy consumed by both cached

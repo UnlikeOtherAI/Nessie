@@ -1,5 +1,5 @@
 {
-  "seats": {
+  "companySeats": {
     "title": "Forfait de l’entreprise",
     "loading": "Vérification des forfaits disponibles…",
     "unavailable": "Les forfaits sont temporairement indisponibles. Réessayez.",

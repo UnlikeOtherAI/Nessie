@@ -1,5 +1,5 @@
 {
-  "seats": {
+  "companySeats": {
     "title": "Firemní tarif",
     "loading": "Ověřujeme dostupné tarify…",
     "unavailable": "Tarify jsou dočasně nedostupné. Zkuste to znovu.",

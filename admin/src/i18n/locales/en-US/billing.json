@@ -1,5 +1,5 @@
 {
-  "seats": {
+  "companySeats": {
     "title": "Company plan",
     "loading": "Checking available plans…",
     "unavailable": "Plans are temporarily unavailable. Please retry.",

@@ -1,5 +1,5 @@
 {
-  "seats": {
+  "companySeats": {
     "title": "Unternehmenstarif",
     "loading": "Verfügbare Tarife werden geprüft…",
     "unavailable": "Tarife sind vorübergehend nicht verfügbar. Bitte erneut versuchen.",

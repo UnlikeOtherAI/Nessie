@@ -1,5 +1,5 @@
 {
-  "seats": {
+  "companySeats": {
     "title": "Plan de la empresa",
     "loading": "Comprobando los planes disponibles…",
     "unavailable": "Los planes no están disponibles temporalmente. Inténtalo de nuevo.",
