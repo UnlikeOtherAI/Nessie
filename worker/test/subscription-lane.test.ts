@@ -339,6 +339,16 @@ test('admitted, continued and restarted legacy Codex selections fail closed with
   }
 })
 
+test('retired selections retain the computer repair action even after grant/pointer removal', async () => {
+  const context = baseContext({ modelSubscriptionId: null, provider: 'subscription/openai_codex' })
+  const resolution = await resolveRunSubscriptionBinding(depsWith(), context)
+  assert.equal(resolution.kind, 'unavailable')
+  if (resolution.kind === 'unavailable') {
+    assert.equal(resolution.remedy, 'computer')
+    assert.match(resolution.reason, /Connect ChatGPT on your computer/)
+  }
+})
+
 const privateLedgerDeps = (teamDisabled: Array<{ provider: string; model: string }>) => ({
   prisma: {
     modelSubscriptionAgentGrant: { findUnique: async () => ({
