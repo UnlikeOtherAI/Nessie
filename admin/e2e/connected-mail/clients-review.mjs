@@ -11,11 +11,14 @@ export const clientsConversationReview = async ({ adminUrl, assert, browser, sho
       canResume: false, agent: { id: 'a3333333-3333-4333-8333-333333333333', name: 'Support' } }
     fixture.setConversationAutomation(waiting)
     const approvalId = 'a4444444-4444-4444-8444-444444444444'
+    const fileId = 'a5555555-5555-4555-8555-555555555555'
     const writes = []
     const activityReads = []
     const original = fixture.respond
     fixture.respond = async (route, request) => {
       const path = new URL(request.url()).pathname
+      if (path === `/api/attachments/${fileId}`) return route.fulfill({ contentType: 'text/plain',
+        body: 'Controlled approval attachment' })
       if (path === `/api/comms/conversations/${fixture.ids.conversation}/draft-approval`) {
         if (resolution === 'unavailable') return route.fulfill({ status: 404, contentType: 'application/json',
           body: JSON.stringify({ error: { code: 'NOT_FOUND', message: 'Draft not found' } }) })
@@ -23,6 +26,9 @@ export const clientsConversationReview = async ({ adminUrl, assert, browser, sho
           approvalId, mailboxAddress: 'support@example.com', to: ['casey@acme.example'], cc: [], bcc: [],
           subject: 'Review this exact proposal', text: 'The complete Support reply.', status: 'pending',
           expiresAt: '2099-10-13T12:00:00Z', externalDisclosureSources: [],
+          attachments: [{ kind: 'file', id: fileId, name: 'support-note.txt', contentType: 'text/plain',
+            sizeBytes: '30', downloadUrl: `/api/attachments/${fileId}`, thumbnailUrl: null,
+            width: null, height: null, fetch: null }],
         } }) })
       }
       if (path === `/api/approvals/${approvalId}/resolve`) {
@@ -59,6 +65,15 @@ export const clientsConversationReview = async ({ adminUrl, assert, browser, sho
       assert(await form.getByRole('textbox', { name: 'Message', exact: true }).isDisabled(), 'frozen draft became mutable')
       assert(await form.getByRole('textbox', { name: /^(Cc|Bcc)$/ }).count() === 0, 'empty recipients rendered')
       assert(new URL(page.url()).pathname.startsWith('/comms/conversations/'), 'review left Clients')
+      await form.getByTestId('comms-attachment-file').getByRole('button', { name: 'support-note.txt', exact: true }).click()
+      const viewer = page.getByTestId('attachment-viewer')
+      await viewer.getByText('Controlled approval attachment', { exact: true }).waitFor()
+      await shot(page, `${width}-clients-conversation-file-preview-${resolution}`)
+      const [download] = await Promise.all([page.waitForEvent('download'),
+        viewer.getByRole('button', { name: 'Download', exact: true }).click()])
+      assert(download.suggestedFilename() === 'support-note.txt', 'review downloaded another file')
+      await viewer.getByRole('button', { name: 'Close preview', exact: true }).click()
+      await viewer.waitFor({ state: 'detached' })
       await shot(page, `${width}-clients-conversation-review-${resolution}`)
       await page.keyboard.press('Escape')
       await form.waitFor({ state: 'detached' })

@@ -33,7 +33,7 @@ export const registerCustomerCommsReplyRoutes = (
     const params = parseInput(z.object({ approvalId: z.string().uuid() }).strict(), request.params, reply, 'params')
     if (!params) return reply
     try {
-      const preview = await readClientsDraftPreview(deps.prisma, actor, params.approvalId)
+      const preview = await readClientsDraftPreview(deps.prisma, actor, params.approvalId, undefined, deps.fileService)
       return preview ? createApiResponse(preview) : sendApiError(reply, 404, 'NOT_FOUND', 'Draft not found')
     } catch (error) {
       if (error instanceof ClientsDraftPreviewError) return sendApiError(reply, error.status, error.code, error.message)
@@ -48,7 +48,7 @@ export const registerCustomerCommsReplyRoutes = (
     const params = parseInput(IdParamsSchema, request.params, reply, 'params')
     if (!params) return reply
     try {
-      const preview = await readConversationClientsDraftPreview(deps.prisma, actor, params.id)
+      const preview = await readConversationClientsDraftPreview(deps.prisma, actor, params.id, deps.fileService)
       return preview ? createApiResponse(preview) : sendApiError(reply, 404, 'NOT_FOUND', 'Draft not found')
     } catch (error) {
       if (error instanceof ClientsDraftPreviewError) return sendApiError(reply, error.status, error.code, error.message)
