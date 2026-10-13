@@ -1,7 +1,7 @@
 # Repository improvement proposals
 
 Prepared 13 October 2026. **Status: four investigations completed; public catalog
-implementation verified, preparing protected merge.** Retrieval, workflow/evaluation and memory/model
+implementation and verification complete.** Retrieval, workflow/evaluation and memory/model
 changes remain proposals awaiting a product decision. The research itself ran
 no provider evaluation. The existing registry scheduler described in the source
 trace below predates these investigations.
