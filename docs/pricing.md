@@ -285,7 +285,7 @@ Inspection on 2026-10-13 found:
 
 | Area | Verified baseline | Outstanding delivery |
 | --- | --- | --- |
-| Seats | UOA supports per-seat prices, automatic/fixed quantities and proration; Nessie renders them. The three standard regional tariff versions below were created and read back in UOA | Connect explicit product standing and customer subscription setup |
+| Seats | UOA supports per-seat prices, automatic/fixed quantities and proration; Nessie renders them. The three standard regional tariff versions below were created and read back in UOA | Connect explicit product standing and customer subscription setup; separate regional seat currency from the existing USD credit valuation before enabling EUR/GBP terms |
 | Live Nessie tariff | UOA admin showed “At cost (no payment)”, zero monthly fee, no assignments and zero subscriptions listed | Do not mistake that default for collecting seat or usage payments |
 | Stripe mode/catalogue | UOA's configured credential resolves to the Mac CLI's account in **test mode**; the three specified storage Prices were created and read back in that test account | Bind the tested catalogue through UOA; live collection needs a deliberate rollout, not a global mode change during product development |
 | Trials | Existing Stripe `trialing` projection starts billable seat evidence; blanket free rating waives usage | Explicit configurable fee waiver, expiry and cost-preserving trial contract |
@@ -309,6 +309,11 @@ UOA standard seat tariffs created on 2026-10-13: `standard-eur` v1
 active-seat quantity, proration, Stripe collection and prepaid usage with
 the existing 30% standard markup. They remain unassigned; the service default
 was not changed. Creating tariff terms does not activate a customer payment.
+Code inspection found that prepaid credit rating currently rejects a non-USD
+tariff currency. EUR/GBP seat setup must resolve that coupling without
+redenominating credits or silently interpreting USD provider costs as another
+currency. Keep these terms unassigned until the complete billing path passes;
+use a new immutable version if its stored terms need to change.
 
 Before marking complete, verify seat deduplication, trial boundaries, private
 tariff invisibility, zero-markup provider quotes, immediate upload concurrency,
