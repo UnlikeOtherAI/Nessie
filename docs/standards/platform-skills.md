@@ -93,13 +93,21 @@ agent's existing leave guard; live team/read/edit authority is checked again
 inside each mutation transaction.
 
 One policy resolver governs listing, guessed IDs, references, continuation and
-retained receipts. Setup freezes available IDs; later grants wait for a new run
+retained receipts. Run admission freezes available IDs, exact releases and the
+always-loaded set before recovery can restore a checkpoint; later grants wait for a new run
 and restrictions take effect immediately. Always-loaded roots and their pinned
 local dependency graph load completely with ordinary version/hash receipts.
 Unavailable always-loaded choices or overflow block starting the task rather
 than silently dropping content. Skills never override the separate tool policy.
 Clones preserve configured choices. Portable Agent Store policies carry slugs;
 unresolved slugs stay visible as unavailable and never widen selected-only.
+Delegation intersects the recipient's policy with its parent's admitted skills.
+Always-loaded documents enter as supplemental catalogue content below platform
+and agent instructions. They carry version/hash receipts; provenance metadata
+stays outside model instructions. The complete dependency graph may occupy at
+most a quarter of the estimated input window, capped at 80,000 characters.
+External MCP agent bridges bypass this inference setup, so their Skills tab
+explains that loading is unsupported and offers no misleading edit control.
 
 ## Shipped source material
 
@@ -117,6 +125,9 @@ only missing slugs as unpublished bundles. It never executes repository code,
 updates from branch heads, overwrites a retained slug or publishes automatically.
 See the corpus README for source evidence and licensing. Public availability
 alone is not permission to copy another skill.
+The `unslop` import has an inherited Always loaded default that becomes effective
+only when a checked release is published. An existing slug keeps its current
+content and settings during subsequent imports.
 
 ## Verification
 

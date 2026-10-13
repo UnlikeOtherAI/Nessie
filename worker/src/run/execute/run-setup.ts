@@ -1,3 +1,4 @@
+import { loadRunAlwaysSkills } from './run-skill-admission.js'
 import { isUnattendedMailAutomation } from './mail-automation-outcome.js'
 import { prepareContinuationBrowserSessions } from '../browser-cloud/continuation-sessions.js'
 import { privateTodoRecallScopeForTools } from './agent-todo-disclosure.js'
@@ -90,6 +91,7 @@ export const prepareRunExecution = async (
   },
 ): Promise<RunExecutionSetup> => {
   context.mailAutomation = await isUnattendedMailAutomation(deps, payload, context)
+  await loadRunAlwaysSkills(deps.prisma, context)
   await prepareContinuationBrowserSessions(deps.cloudBrowser, context.run.continuationOfRunId)
   // The reader needs nothing tool admission decides, and tool admission never
   // reads the sink the reader's window is checked against, so the UOA read

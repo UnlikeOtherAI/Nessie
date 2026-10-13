@@ -44,6 +44,7 @@ export const createBuiltinToolExecutor = ({
   ) => ({
     agentId: context.agent.id,
     admittedSkillIds: context.admittedSkillIds,
+    admittedSkillReleases: context.admittedSkillReleases,
     agentKind: context.agent.agentKind,
     resolvedBuiltinToolIds,
     atRestEncryptionKeyRing: deps.atRestEncryptionKeyRing,
