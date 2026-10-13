@@ -213,9 +213,9 @@ export const loadAgentAlwaysSkills = async (prisma: PrismaClient, agentId: strin
     return { ...effective, releaseId: receipt.releaseId }
   }) : policy.effective.filter(row => row.loadMode === 'always')
   for (const skill of required) {
-    await assertAgentSkillAllowed(prisma, agentId, skill.skillId, frozen?.admittedSkillIds)
     if (!skill.available) throw new PlatformSkillError(409,
       `Always-loaded skill “${skill.name}” is no longer available`)
+    await assertAgentSkillAllowed(prisma, agentId, skill.skillId, frozen?.admittedSkillIds)
     const queue = ['SKILL.md'], visited = new Set<string>()
     for (let path = queue.shift(); path; path = queue.shift()) {
       if (visited.has(path)) continue
