@@ -32,7 +32,12 @@ isolated API transport. It runs at desktop 1280px and phone 390px, checking the
 Edit doorway, initial focus, classification selection, pending check, unchanged
 live content, durable reopening, clean-check Apply, conflict recovery with an
 unsaved copy, permission denial and ordinary-user absence. Screenshots capture
-the detail, editor, pending, checked, conflict and denied states. Backend tests
+the detail, editor, pending, checked, blocked, incomplete, unavailable,
+authenticated, conflict and denied states. Failed checks expose affected paths
+and translated fixed repair reasons in the shared check-details disclosure.
+Unknown criterion strings never render as model prose. Missing public metadata
+and authentication explain what the publisher/operator can resolve while saved
+changes remain available. Backend tests
 separately verify the corresponding server boundaries and durable database rows.
 All seven UI locales also open the phone editor, select the checked option and
 expand More details; their footer must stay reachable without horizontal overflow.

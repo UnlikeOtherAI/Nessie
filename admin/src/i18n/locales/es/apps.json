@@ -543,6 +543,8 @@
       "nessie_approved": "Nessie recomienda esta versión del catálogo.",
       "checked": "Esta versión del catálogo superó una comprobación completa del contenido contra la inyección de prompts.",
       "public_unverified": "Esta versión del catálogo no tiene una comprobación del contenido actual superada."
-    }
+    },
+    "incompleteHelp": "Este editor necesita metadatos públicos completos de herramientas y recursos, sin acceso a cuentas ni plantillas de prompt sin resolver. Pide al editor un endpoint público compatible en los ajustes de transporte y compruébalo de nuevo. Los cambios guardados siguen disponibles; la clasificación puede cambiar si el texto no cambia.",
+    "unavailableHelp": "La comprobación no pudo iniciarse. Restablece el endpoint público de metadatos o el servicio de comprobación, y vuelve a guardar y comprobar. Los cambios guardados siguen disponibles."
   }
 }

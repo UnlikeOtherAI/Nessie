@@ -6,6 +6,7 @@ import { EMPTY_FORM_ERRORS, toFormErrors, type FormErrors } from '../../../facad
 import { appText } from '../../../i18n/apps'
 import { Skeleton } from '../../primitives/Skeleton'
 import { Dialog } from '../../shared/Dialog'
+import { CatalogContentCheckDetails } from '../../shared/CatalogContentCheckDetails'
 import { FormActions, FormError } from '../../shared/FormActions'
 import { FormField } from '../../shared/FormField'
 import { Input, Select, Textarea } from '../../shared/FormControls'
@@ -34,13 +35,17 @@ export const AppEditDialog = ({ app, open, onClose }: Props) => {
   useEffect(() => {
     if (!open) { setForm(null); setErrors(EMPTY_FORM_ERRORS); setConflict(false); setCopy(null); setRevoked(false) }
     else if (denied) { setForm(null); setCopy(null); setErrors(EMPTY_FORM_ERRORS) }
-    else if (query.data && !form) setForm(formOf(query.data))
-  }, [open, query.data, form, denied])
+    else if (query.data && !form && !query.isFetching) setForm(formOf(query.data))
+  }, [open, query.data, query.isFetching, form, denied])
   useEffect(() => { focus.current?.focus() }, [form?.revision])
   const record = query.data
   const saved = record ? formOf(record) : null
   const dirty = form && saved ? !same(form.fields, saved.fields) || form.classification !== saved.classification : false
   const checking = ['pending', 'checking'].includes(record?.candidate?.review?.state ?? '')
+  const review = record?.candidate?.review ?? record?.review
+  const missingEvidence = app.distribution !== 'builtin'
+    && (app.authMethod !== 'none' || app.distribution === 'package' || (app.promptCount ?? 0) > 0)
+    || review?.units.some((unit) => unit.criterion === 'integrity.dependencies')
   const busy = save.isPending || apply.isPending
   const field = <K extends keyof AppCurationFields>(key: K, value: AppCurationFields[K]) => {
     if (form) setForm({ ...form, fields: { ...form.fields, [key]: value } })
@@ -132,11 +137,16 @@ export const AppEditDialog = ({ app, open, onClose }: Props) => {
         </FormField>
         <div className="text-sm text-[color:var(--tx2)]" role="status" data-testid="app-curation-check-status">
           {appCheckStatus(record?.candidate ?? record!)}
+          {missingEvidence || review?.state === 'unavailable' ? <p className="mt-2 leading-5"
+            data-testid="app-curation-evidence-help">
+            {appText(missingEvidence ? 'curation.incompleteHelp' : 'curation.unavailableHelp')}
+          </p> : null}
           <details className="mt-1 text-xs text-[color:var(--tx3)]">
             <summary className="cursor-pointer py-2">{appText('curation.checkHelpTitle')}</summary>
             <p className="pb-2 leading-5">{appText('curation.checkHelp')}</p>
           </details>
         </div>
+        <CatalogContentCheckDetails review={review} />
         <AppEditFields fields={form.fields} setField={field} disabled={busy} errors={errors.fieldErrors} />
         <FormError>{errors.formError}</FormError>
         {conflict ? <button className="admin-button admin-button-secondary min-h-11 justify-self-start"

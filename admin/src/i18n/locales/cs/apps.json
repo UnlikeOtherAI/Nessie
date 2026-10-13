@@ -544,6 +544,8 @@
       "nessie_approved": "Nessie tuto verzi katalogu doporučuje.",
       "checked": "Tato verze katalogu prošla úplnou kontrolou obsahu proti prompt injection.",
       "public_unverified": "Tato verze katalogu nemá aktuální úspěšnou kontrolu obsahu."
-    }
+    },
+    "incompleteHelp": "Editor potřebuje úplná veřejná metadata nástrojů a zdrojů bez přístupu k účtu a nevyřešených šablon promptů. Požádejte vydavatele o podporovaný veřejný endpoint v nastavení přenosu a spusťte kontrolu znovu. Uložené změny zůstávají dostupné; při nezměněném textu lze změnit zařazení.",
+    "unavailableHelp": "Kontrolu se nepodařilo spustit. Obnovte veřejný endpoint metadat nebo kontrolní službu, poté změny znovu uložte a zkontrolujte. Uložené změny zůstávají dostupné."
   }
 }

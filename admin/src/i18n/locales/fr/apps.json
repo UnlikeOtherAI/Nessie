@@ -543,6 +543,8 @@
       "nessie_approved": "Nessie recommande cette version du catalogue.",
       "checked": "Cette version du catalogue a passé un contrôle complet du contenu contre les injections de prompt.",
       "public_unverified": "Cette version du catalogue ne dispose pas d’un contrôle récent réussi du contenu."
-    }
+    },
+    "incompleteHelp": "Cet éditeur exige des métadonnées publiques complètes sur les outils et ressources, sans accès à un compte ni modèles de prompt non résolus. Demandez à l’éditeur un point d’accès public pris en charge dans les paramètres de transport, puis vérifiez à nouveau. Les modifications enregistrées restent disponibles ; le classement peut changer si le texte reste identique.",
+    "unavailableHelp": "La vérification n’a pas pu démarrer. Rétablissez le point d’accès public aux métadonnées ou le service de vérification, puis enregistrez et vérifiez à nouveau. Les modifications enregistrées restent disponibles."
   }
 }
