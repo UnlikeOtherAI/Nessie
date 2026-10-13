@@ -50,7 +50,7 @@ const senderFixture = async () => {
       latestMessage: { kind: 'inbound', preview: messages.at(-1).body.slice(0, 120), occurredAt: messages.at(-1).occurredAt },
     }] })
     if (url.pathname === `/api/comms/conversations/${ids.conversation}/sender`) return json(route, {
-      identityId: ids.identity, emailCount: messages.length, sources: [source],
+      identityId: ids.identity, emailCount: messages.length + arrival, sources: [source],
       messages: url.searchParams.has('before') ? messages.slice(0, 2) : liveMessages,
       ...(url.searchParams.has('before') ? {} : { nextCursor: 'earlier-emails' }),
       replyTargets: [{ endpointId: ids.endpoint, agent: { id: '77777777-7777-4777-8777-777777777777', name: 'Support' } }],
@@ -166,7 +166,7 @@ try {
     const proposal = page.getByTestId('clients-mail-approval-form')
     await proposal.locator('summary').click()
     assert.equal(await proposal.locator('li').count(), 3, 'review names every covered email')
-    assert.match(await proposal.locator('li').first().textContent(), /Reply target/)
+    assert.match(await proposal.locator('li').first().textContent(), /Replying to this email/)
     await page.screenshot({ path: join(shots, `sender-proposal-${width}.png`), fullPage: true })
     assert.deepEqual(fixture.requests[0].selection, { kind: 'all' })
     fixture.addAgentReply()

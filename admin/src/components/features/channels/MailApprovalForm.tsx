@@ -26,12 +26,14 @@ export const MailApprovalForm = ({ draft, loading, failed, pending, error, onSen
   return <ChatCardShell testId="clients-mail-approval-form" className="agent-card">
     <header className="agent-card-header"><h3 className="agent-card-title">{t('child.emailToSend')}</h3></header>
     <div className="agent-card-body">
-      {draft?.replyReference ? <p className="mb-2 text-xs text-[color:var(--tx3)]">
+      {draft?.replyReference && !draft.coveredEmails ? <p className="mb-2 text-xs text-[color:var(--tx3)]">
         {comms('sender.selected', { count: draft.replyReference.coveredCount })}
         {' · '}{new Date(draft.replyReference.occurredAt).toLocaleString(i18n.language)}
       </p> : null}
       {draft?.coveredEmails ? <details className="mb-2 text-xs text-[color:var(--tx3)]">
-        <summary>{comms('sender.selected', { count: draft.coveredEmails.length })}</summary>
+        <summary>{comms('sender.selected', { count: draft.coveredEmails.length })}
+          {draft.replyReference ? ` · ${new Date(draft.replyReference.occurredAt).toLocaleString(i18n.language)}` : ''}
+        </summary>
         <ul className="mt-1 space-y-1">
           {draft.coveredEmails.map((email) => <li key={email.id}>
             {email.subject} · {new Date(email.occurredAt).toLocaleString(i18n.language)}

@@ -81,7 +81,8 @@ export const CommsSenderReader = ({ anchorId, identityId, endpointId }: {
         {detail.activities.map((activity) => <CommsSenderActivity key={activity.threadId}
           threadId={activity.threadId} report={reportActivity} />)}
         <div className="comms-reader-header flex h-14 shrink-0 items-center gap-2 border-b border-[color:var(--sep)] px-[var(--page-gutter)]">
-          <CustomerIdentityTile name={name} seed={identityId} size={32} />
+          <CustomerIdentityTile name={detail.sources[0]?.customerLabel ?? name}
+            pictureUrl={detail.sources[0]?.pictureUrl} seed={detail.sources[0]?.customerSeed ?? identityId} size={32} />
           <h1 className="min-w-0 flex-1 truncate text-sm font-semibold">{name}</h1>
           <span className="shrink-0 text-xs text-[color:var(--tx3)]">{t('sender.all', { count: detail.emailCount })}</span>
         </div>
