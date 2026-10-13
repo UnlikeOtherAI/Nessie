@@ -945,3 +945,12 @@ Admitted working context, strategy settings, exact assignment protection and evi
 Working-run steering records use the focused `test:thought-steering` Turbo gate
 with exported `DATABASE_URL` and the CI test encryption ring; see
 [working-run messages](docs/standards/working-run-messages.md).
+
+
+Incoming mailbox actions share the account-detail UI and callable
+`email_account_actions_read` / `email_account_actions_set` tools for the PA and
+Agent Designer. `email_account_clients_access` adds only Clients helper access
+for enrolled support mailboxes while preserving the responder. Whole mailbox
+defaults to No action and cannot inherit; Sent folders default to No action but
+accept explicit choices. See
+[connected mailboxes](docs/standards/connected-mailboxes.md#conversational-incoming-actions).

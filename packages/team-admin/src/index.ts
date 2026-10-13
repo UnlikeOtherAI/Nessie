@@ -433,3 +433,5 @@ export { mailAutomationAgentAuthorized } from './mail-automation-authority.js'
 export { encodeClientsReplyToken, decodeClientsReplyToken, clientsReplySendKey } from './comms-agent-reply-token.js'
 export type { ClientsReplyToken } from './comms-agent-reply-token.js'
 export { readConnectedMailAttachment } from './connected-mail-attachments.js'
+
+export { mailAutomationSettings } from './mail-automation-settings.js'

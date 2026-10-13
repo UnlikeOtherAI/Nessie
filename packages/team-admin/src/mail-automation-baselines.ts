@@ -1,8 +1,9 @@
 import type { PrismaClient } from '@prisma/client'
 import { readMailboxStatus, type MailboxStatus } from '@nessie/agent-mail'
-import { MailboxConnectionError, MailboxFolderBaselinesSchema, mailboxDialOptions, mailboxEndpointsFor,
-  type MailboxConnectionRow } from '@nessie/team-admin'
-import type { RouteDeps } from '../../routes/types.js'
+import { MailboxConnectionError } from './mailbox-connections.js'
+import { MailboxFolderBaselinesSchema } from './mailbox-folder-baselines.js'
+import { mailboxDialOptions, mailboxEndpointsFor, type MailboxConnectionRow } from './mailbox-connection-endpoints.js'
+import type { MailAutomationDependencies } from './mail-automation-settings.js'
 
 /** Fence metadata preparation against transfer, reconnection and account scope changes. */
 export const capturedMailAutomationMailboxWhere = (connection: MailboxConnectionRow) => ({
@@ -19,7 +20,7 @@ const requireCurrent = async (prisma: PrismaClient, connection: MailboxConnectio
 
 /** Capture only provider STATUS, establishing missing folders before enabling their route. */
 export const prepareMailAutomationFolderBaselines = async (
-  deps: Pick<RouteDeps, 'prisma' | 'encryptionKeyRing'>, connection: MailboxConnectionRow,
+  deps: Pick<MailAutomationDependencies, 'prisma' | 'encryptionKeyRing'>, connection: MailboxConnectionRow,
   folders: Array<{ id: string }>, readStatus: typeof readMailboxStatus = readMailboxStatus,
 ): Promise<Record<string, MailboxStatus>> => {
   const parsed = MailboxFolderBaselinesSchema.safeParse(connection.mailFolderStatus)

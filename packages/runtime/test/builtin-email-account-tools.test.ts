@@ -13,6 +13,9 @@ test('email account lifecycle tools are PA-only and separately named from messag
   assert.deepEqual(
     EMAIL_ACCOUNT_TOOL_DEFINITIONS.map((tool) => tool.id),
     [
+      'email_account_clients_access',
+      'email_account_actions_read',
+      'email_account_actions_set',
       'email_account_list',
       'email_account_connect',
       'email_account_check',
@@ -104,6 +107,9 @@ test('a malformed id is refused rather than reaching a handler', () => {
 
 test('every lifecycle tool is recognised, and nothing else is', () => {
   for (const id of [
+    'email_account_clients_access',
+    'email_account_actions_read',
+    'email_account_actions_set',
     'email_account_list',
     'email_account_connect',
     'email_account_check',
@@ -112,4 +118,28 @@ test('every lifecycle tool is recognised, and nothing else is', () => {
   ]) assert.equal(isEmailAccountTool(id), true, id)
   assert.equal(isEmailAccountTool('gmail_draft_send'), false)
   assert.equal(isEmailAccountTool('mailbox_search'), false)
+})
+
+
+test('incoming tools expose exact read/set semantics and reject root inheritance before execution', () => {
+  const ref = { accountId: '00000000-0000-4000-8000-000000000001', accountKind: 'mailbox' }
+  const settings = { defaultAction: 'none', folderActions: { INBOX: 'inherit' } }
+  assert.deepEqual(parseEmailAccountToolArgs('email_account_actions_set', { ...ref, settings }), { ...ref, settings })
+  assert.throws(() => parseEmailAccountToolArgs('email_account_actions_set', { ...ref,
+    settings: { defaultAction: 'inherit', folderActions: {} } }))
+  assert.throws(() => parseEmailAccountToolArgs('email_account_actions_read', { ...ref, password: 'must-never-persist' }))
+  assert.match(EMAIL_ACCOUNT_TOOL_DEFINITIONS.find((tool) => tool.id === 'email_account_actions_set')!.description,
+    /never grants mailbox access, tools or automatic sending/)
+})
+
+
+test('email Clients access exposes helper provisioning only, with strict mutation arguments', () => {
+  const accountId = '00000000-0000-4000-8000-000000000001'
+  const agentId = '00000000-0000-4000-8000-000000000002'
+  assert.deepEqual(parseEmailAccountToolArgs('email_account_clients_access', { accountId }), { accountId })
+  assert.deepEqual(parseEmailAccountToolArgs('email_account_clients_access', { accountId, agentId, allowed: true }),
+    { accountId, agentId, allowed: true })
+  assert.throws(() => parseEmailAccountToolArgs('email_account_clients_access', { accountId, allowed: true }))
+  assert.throws(() => parseEmailAccountToolArgs('email_account_clients_access', { accountId, agentId, mode: 'auto' }))
+  assert.throws(() => parseEmailAccountToolArgs('email_account_clients_access', { accountId, password: 'secret' }))
 })

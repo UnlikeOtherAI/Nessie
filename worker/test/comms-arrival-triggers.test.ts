@@ -15,6 +15,10 @@ const connection = {
   ownerUserId: '33333333-3333-4333-8333-333333333333',
   provider: 'google',
   externalUserId: 'owner@example.test',
+  teamId: 'd81f20db-90db-477b-96bb-f11d757d49cb',
+  mailAutomationSettings: { version: 1, teams: { 'd81f20db-90db-477b-96bb-f11d757d49cb': {
+    defaultAction: 'ca961019-27ad-4ef3-9cb9-0b6838a8a881', folderActions: {}, routingTriggerIds: {},
+  } } },
 }
 
 const gmail = (id: string, from = 'Customer Name <customer@example.test>') => normalizeGmailMessage(
@@ -174,7 +178,20 @@ test('native mail routes never admit workflow-only triggers with no agent', () =
       assert.equal(mailArrivalRoutingAllowsTrigger(route, { id, agentId: null, config }), false)
     }
   }
-  assert.equal(mailArrivalRoutingAllowsTrigger({ action: 'inherit' }, { id, agentId, config: {} }), true)
+  assert.equal(mailArrivalRoutingAllowsTrigger({ action: 'inherit' }, { id, agentId, config: {} }), false)
   assert.equal(mailArrivalRoutingAllowsTrigger({ action: agentId, triggerId: id },
     { id, agentId, config: { mailboxRouting: {} } }), true)
+})
+
+
+test('Sent arrivals default to no action while an explicit Sent workflow may wake', async () => {
+  const { prisma, payloads } = queueRecorder()
+  const event = normalizeGmailMessage(connection.externalUserId, { id: 'sent-1', threadId: 'thread-1', labelIds: ['SENT'] })
+  assert.equal(await dispatchEmailArrivals(prisma, connection, [event]), 0)
+  const agent = connection.mailAutomationSettings.teams[connection.teamId]!.defaultAction
+  const selected = { ...connection, mailAutomationSettings: { version: 1, teams: { [connection.teamId]: {
+    defaultAction: agent, folderActions: { SENT: agent }, routingTriggerIds: {},
+  } } } }
+  assert.equal(await dispatchEmailArrivals(prisma, selected, [event]), 1)
+  assert.deepEqual(TriggerEventDispatchJobPayloadSchema.parse(payloads[0]).payload.excludedFolderIds, ['SENT'])
 })
