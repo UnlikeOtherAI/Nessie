@@ -458,3 +458,12 @@ Control renewal has its own live admission purpose: an already accepted row may
 remain active while its exact source is still authorized, and becomes fenced on
 withdrawal. This does not relax claim/poll replay refusal. The source admission
 fixtures enter through signature, purpose and durable sequence verification.
+
+
+New Linux state-lock publications use claim version 2 with the actual kernel boot
+ID plus PID/start generation, including credential refresh locks. Same-boot live
+and unreadable owners remain protected; a different positively read boot permits
+automatic recovery even when numeric generations repeat. Readers retain version 1
+claim semantics and physical-only raw-PID recovery. A format upgrade never treats a
+live historical process as absent. Credential rotation has its closed filename
+`credential.lock`, independently of physical coordinator mutation state.
