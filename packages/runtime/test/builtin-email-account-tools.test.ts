@@ -13,6 +13,7 @@ test('email account lifecycle tools are PA-only and separately named from messag
   assert.deepEqual(
     EMAIL_ACCOUNT_TOOL_DEFINITIONS.map((tool) => tool.id),
     [
+      'email_account_sync_settings',
       'email_account_clients_access',
       'email_account_actions_read',
       'email_account_actions_set',
@@ -107,6 +108,7 @@ test('a malformed id is refused rather than reaching a handler', () => {
 
 test('every lifecycle tool is recognised, and nothing else is', () => {
   for (const id of [
+    'email_account_sync_settings',
     'email_account_clients_access',
     'email_account_actions_read',
     'email_account_actions_set',
@@ -142,4 +144,19 @@ test('email Clients access exposes helper provisioning only, with strict mutatio
   assert.throws(() => parseEmailAccountToolArgs('email_account_clients_access', { accountId, allowed: true }))
   assert.throws(() => parseEmailAccountToolArgs('email_account_clients_access', { accountId, agentId, mode: 'auto' }))
   assert.throws(() => parseEmailAccountToolArgs('email_account_clients_access', { accountId, password: 'secret' }))
+})
+
+
+test('recovery cadence shares strict API bounds and keeps read/set/reset distinct', () => {
+  const ref = { accountId: '00000000-0000-4000-8000-000000000001', accountKind: 'mailbox' }
+  for (const input of [ref, { ...ref, pollIntervalMinutes: 1 }, { ...ref, pollIntervalMinutes: null }]) {
+    assert.deepEqual(parseEmailAccountToolArgs('email_account_sync_settings', input), input)
+  }
+  for (const pollIntervalMinutes of [0, 1441, 1.5, '1']) {
+    assert.throws(() => parseEmailAccountToolArgs('email_account_sync_settings', { ...ref, pollIntervalMinutes }))
+  }
+  assert.throws(() => parseEmailAccountToolArgs('email_account_sync_settings', { ...ref, password: 'secret' }))
+  for (const id of ['email_account_sync_settings', 'email_account_actions_set', 'email_account_clients_access']) {
+    assert.equal(EMAIL_ACCOUNT_TOOL_DEFINITIONS.find((tool) => tool.id === id)?.requiresLiveRequester, true)
+  }
 })
