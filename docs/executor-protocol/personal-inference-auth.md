@@ -210,3 +210,13 @@ its private draft was flushed but before rename.
 OAuth discovery, JWKS, code exchange, rotation and revocation all use the shared
 IP-pinned egress transport. The bounded OpenAI-owned HTTPS origin and redirect
 checks remain mandatory; no ambient global-fetch path is admitted.
+
+
+Live delegated daemon authentication resolves the retained companion public key,
+checks exact profile/team/owner/origin, parent epoch and delegation lifetime,
+then revalidates fresh principal authority within each write transaction. It
+requires an explicit server configuration context: an old caller without it
+cannot authenticate a ChatGPT host. Existing local-weights/Desktop authentication
+keeps its established key shape. Receipt-only authentication remains a separate
+pending consumer, bound to the original immutable per-attempt delegation snapshot;
+it must not be implemented by weakening these live-work fences.
