@@ -76,3 +76,8 @@ PA preview and allocation reserve the fully rendered local part across the
 organisation. Numeric base labels and retired addresses participate alongside
 assignment numbers; a unique expression index protects the final assignment
 identity. An existing subject keeps its original base and number.
+
+The same exact required scopes are passed for message feeds, read cursors,
+conversation previews, unread/activity previews, history reads and disclosure
+grant authors. Activity follows use the thread audience, so an actual email
+conversation in a reused personal home does not inherit ordinary-chat access.
