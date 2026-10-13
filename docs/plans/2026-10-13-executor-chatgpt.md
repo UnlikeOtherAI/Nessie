@@ -510,7 +510,7 @@ A second Sol owns the independent legacy retirement/deployment cutover on
 `codex/chatgpt-sol-retirement`. The orchestrator reviews and integrates both into
 `codex/executor-chatgpt-login`; retirement changes must land before account-route
 work depends on them. The orchestrator reviews implementation and final evidence;
-further Astra involvement requires an explicit user request.
+Astra is excluded from all further work under the user's latest instruction.
 The orchestrator owns the shared admin picker, private funding surfaces,
 computer/account doorways, translations and their headless browser verification.
 Portable verification uses an isolated Maxis checkout and dedicated databases;
@@ -526,7 +526,7 @@ subsumed by the new implementation. The old worker does not remain a writer.
 
 The user's 2026-10-13 direction ends recurring Astra implementation reviews.
 The orchestrator owns further code review and verification while implementation
-continues. Involve Astra again only upon an explicit new user request; the initial
+continues. The user's subsequent instruction prohibits all further Astra use; the initial
 plan approval and completed checkpoint reviews remain historical evidence.
 
 Existing UOA identity debt was identified during implementation:

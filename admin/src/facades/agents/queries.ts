@@ -25,6 +25,7 @@ import type { AgentRecord, ApiClient } from '../../lib/api-client'
 import { usePagedList } from '../pagination/usePagedList'
 import { agentKeys } from './keys'
 import { useApiClient } from '../../providers/ApiClientProvider'
+import { useTeamContentContext } from '../../providers/useTeamContentContext'
 
 export type AgentListScope = 'all' | 'visible'
 
@@ -117,10 +118,13 @@ export const usePausedPrivateAgentCount = (enabled: boolean) => {
 
 export const useAgentModelOptions = (agentId?: string) => {
   const apiClient = useApiClient()
+  const content = useTeamContentContext()
+  const scope = content.key === null ? null : content.generation
 
   return useQuery<AgentModelOption[]>({
-    queryKey: agentKeys.modelOptions(agentId),
-    placeholderData: keepPreviousData,
+    queryKey: agentKeys.modelOptions(agentId, scope),
+    placeholderData: (previousData, previousQuery) => previousQuery?.queryKey.at(-1) === scope
+      && previousQuery.queryKey[2] === (agentId ?? 'create') ? previousData : undefined,
     queryFn: () => apiClient.get(
       agentId
         ? `/api/agents/models?agentId=${encodeURIComponent(agentId)}`
@@ -150,15 +154,17 @@ export const useAgentStatus = (agentId?: string) => {
 /** A local agent's server-derived host readiness, never human presence. */
 export const useAgentAvailability = (agentId?: string, enabled = true) => {
   const apiClient = useApiClient()
+  const content = useTeamContentContext()
+  const scope = content.key === null ? null : content.generation
 
   return useQuery<AgentAvailabilityProjection>({
     enabled: Boolean(agentId) && enabled,
     // Availability may stay visible through a refetch for this same agent, but
     // must never flash one agent's host readiness on another agent's identity.
     placeholderData: (previousData, previousQuery) => (
-      previousQuery?.queryKey[1] === agentId ? previousData : undefined
+      previousQuery?.queryKey[1] === agentId && previousQuery.queryKey.at(-1) === scope ? previousData : undefined
     ),
-    queryKey: agentKeys.availability(agentId),
+    queryKey: agentKeys.availability(agentId, scope),
     queryFn: () => apiClient.get(
       `/api/agents/${agentId ?? ''}/availability`,
       AgentAvailabilityProjectionSchema,
