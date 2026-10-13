@@ -90,8 +90,8 @@ export const executeExecutorMcpCommand = async (
     if (payload && !payload.success) return invalidArguments(operationKey, payload.error.issues)
     const authority = payload?.data.personalAuthority
     if (authority && (authority.runId !== payload?.data.runId
-      || authority.agent.id !== payload?.data.owner?.agentId
-      || authority.principal.ownerUserId !== payload?.data.owner?.actorUserId)) {
+      || payload?.data.owner && (authority.agent.id !== payload.data.owner.agentId
+        || authority.principal.ownerUserId !== payload.data.owner.actorUserId))) {
       return { code: 'EXECUTOR_PERSONAL_AUTHORITY_INVALID', success: false }
     }
     return sessions.listTools(parsed.data.server, parsed.data.cursor, signal, authority)
@@ -103,8 +103,8 @@ export const executeExecutorMcpCommand = async (
   const owner = payload?.data.owner
   const personalAuthority = payload?.data.personalAuthority
   if (personalAuthority && (personalAuthority.runId !== payload?.data.runId
-    || personalAuthority.agent.id !== owner?.agentId
-    || personalAuthority.principal.ownerUserId !== owner?.actorUserId)) {
+    || owner && (personalAuthority.agent.id !== owner.agentId
+      || personalAuthority.principal.ownerUserId !== owner.actorUserId))) {
     return { code: 'EXECUTOR_PERSONAL_AUTHORITY_INVALID', success: false }
   }
   // `arguments` is passed through untouched: the tool's own grammar belongs to
