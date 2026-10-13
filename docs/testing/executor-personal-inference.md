@@ -78,3 +78,22 @@ kernel observation without emitting an old transport close, so the new adapter
 must reconcile the dead claim itself. The observed-close fixture instead awaits
 the original runner's rejection and lock release before journal access. Cleanup
 awaits journal reconciliation before removing only the owned fixture directory.
+
+
+The managed child command fixtures also verify fixed-release native launch and
+refusal of injected Node arguments or an unrelated bundle. CLI parsing remains
+covered by the existing executor `index`, workspace, command and distribution
+fixtures after its structural parser was extracted from the runtime entry.
+
+Linux native inputs require actual Linux validation, independently of the
+portable TypeScript gate. Run `cargo test --locked --offline --manifest-path
+executor/native/Cargo.toml -- --test-threads=1` in the owned Fedora verification
+checkout. Kernel tests cover boot gating, fork/exit observation, same-inode flock
+recovery and public inventory-transition crash phases. They use explicit kernel
+fixtures; no temporary binary is accepted as an installed release. Installed
+inventory additionally requires the root-owned readonly release, its trusted
+post-install machine lock, and a caller launched by that release. Test refusal
+with unmanaged Node, a live elevated runtime, surviving descendants and loader
+overrides. Package install/remove checks must retain the machine admission inode.
+No test in this checkpoint calls OAuth or writes a provider token. Windows helper
+coverage does not prove Linux inventory or production signing eligibility.
