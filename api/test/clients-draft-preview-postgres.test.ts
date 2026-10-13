@@ -53,8 +53,8 @@ databaseTest('Clients preview pins the human, selected team, exact frozen call a
       const response = await preview()
       assert.equal(response.statusCode, 200, response.body)
       assert.equal(response.headers['cache-control'], 'private, no-store')
-      assert.deepEqual(response.json().data, { approvalId: approval.id,
-        mailboxAddress: (await prisma.mailboxConnection.findUniqueOrThrow({ where: { id: fixture.mailboxId } })).address,
+      const mailbox = await prisma.mailboxConnection.findUniqueOrThrow({ where: { id: fixture.mailboxId } })
+      assert.deepEqual(response.json().data, { approvalId: approval.id, mailboxAddress: mailbox.address,
         to: ['customer@example.test'], cc: [], bcc: [], subject: 'Printer support',
         text: 'The complete reviewed answer.', externalDisclosureSources: ['Support note'], status: 'pending',
         expiresAt: approval.expiresAt.toISOString() })
