@@ -90,6 +90,7 @@ const press = async (
   seed: Seed,
   publishWs: (scopes: WsScope[], input: { event: string }) => Promise<unknown>,
   buildChannelRealtimeScopes = createRequestHelpers(prisma).buildChannelRealtimeScopes,
+  actionKey = 'accept',
 ) => {
   const actorContext = {
     actionContext: { requestId: `card-commit-${randomUUID()}` },
@@ -108,7 +109,7 @@ const press = async (
   } as unknown as RouteDeps & { dashboardCredentials: unknown })
   const response = await app.inject({
     method: 'POST',
-    payload: { actionKey: 'accept' },
+    payload: { actionKey },
     url: `/api/agent-cards/${seed.cardId}/respond`,
   })
   await app.close()
@@ -197,5 +198,31 @@ runDatabaseTest('a press whose realtime scopes cannot be built still answers 200
     }), 1)
     // Nothing reached a scope that could not be built.
     assert.deepEqual(published, [])
+  })
+})
+
+runDatabaseTest('Cancel on the mail compose form closes it without a reply or agent wake', async (t) => {
+  await withSeed(t, async (prisma, seed) => {
+    await prisma.agentCard.update({ where: { id: seed.cardId }, data: { spec: {
+      ...CARD_SPEC, service: { key: 'mail', label: 'Mail' },
+      actions: [{ key: 'send', label: 'Send', style: 'primary', submits: true },
+        { key: 'cancel', label: 'Cancel', style: 'secondary', submits: false }],
+    } } })
+    const cardBefore = await prisma.agentCard.findUniqueOrThrow({ where: { id: seed.cardId } })
+    const messagesBefore = await prisma.message.count({ where: { threadId: cardBefore.threadId } })
+    const published: string[] = []
+    const response = await press(prisma, seed, async (_scopes, frame) => { published.push(frame.event) },
+      createRequestHelpers(prisma).buildChannelRealtimeScopes, 'cancel')
+    assert.equal(response.statusCode, 200, response.body)
+    assert.deepEqual(response.json().data, { cardId: seed.cardId, status: 'dismissed' })
+    const card = await prisma.agentCard.findUniqueOrThrow({ where: { id: seed.cardId } })
+    assert.equal(card.status, 'cancelled')
+    assert.equal(card.responseMessageId, null)
+    assert.equal(card.resumedByRunId, null)
+    assert.equal(await prisma.message.count({ where: { threadId: card.threadId } }), messagesBefore)
+    assert.equal(await prisma.queueJob.count({ where: { idempotencyKey: `orchestrate:card:${seed.cardId}` } }), 0)
+    assert.deepEqual(published, ['card.updated'])
+    assert.equal((await press(prisma, seed, async () => {},
+      createRequestHelpers(prisma).buildChannelRealtimeScopes, 'cancel')).statusCode, 409)
   })
 })

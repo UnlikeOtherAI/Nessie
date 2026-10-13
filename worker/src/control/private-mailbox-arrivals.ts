@@ -1,7 +1,8 @@
 import type { Prisma } from '@prisma/client'
 import { enqueueQueueJob } from '@nessie/db'
 import { extractTriggerEffectiveUserId, extractTriggerLaunchOrigin, isJsonRecord } from '@nessie/runtime'
-import { parseOrganizationId, parseTeamId, parseUserId } from '@nessie/schemas'
+import { mailAutomationTeamSettings, MailAutomationStoredSettingsSchema, resolveMailAutomationAction,
+  parseOrganizationId, parseTeamId, parseUserId } from '@nessie/schemas'
 
 import { EMAIL_RECEIVED_EVENT_TYPE } from './comms-arrival-triggers.js'
 
@@ -15,6 +16,8 @@ export type PrivateMailboxArrival = {
   uidFrom: number
   uidUntil: number
   uidValidity: number
+  folder?: string
+  automationExcluded?: boolean
 }
 
 /**
@@ -31,7 +34,7 @@ export const dispatchPrivateMailboxArrival = async (
   const mailbox = await tx.mailboxConnection.findFirst({ where: {
     id: input.accountId, organizationId: input.organizationId,
     ownerUserId: input.userId, teamId: null, status: 'active',
-  }, select: { id: true, ownershipRevision: true } })
+  }, select: { id: true, ownershipRevision: true, mailAutomationSettings: true } })
   if (!mailbox) return
   const watchers = await tx.agentTrigger.findMany({ where: {
     enabled: true, status: 'active', type: 'event',
@@ -48,7 +51,15 @@ export const dispatchPrivateMailboxArrival = async (
       || !isJsonRecord(config['filter']) || config['filter']['connectionId'] !== input.accountId) continue
     teams.add(origin.teamId)
   }
-  for (const teamId of teams) await enqueueQueueJob(tx, {
+  const stored = MailAutomationStoredSettingsSchema.safeParse(mailbox.mailAutomationSettings)
+  if (stored.success) for (const teamId of Object.keys(stored.data.teams)) {
+    const settings = mailAutomationTeamSettings(mailbox.mailAutomationSettings, teamId)
+    if (settings && Object.keys(settings.routingTriggerIds).length > 0) teams.add(teamId)
+  }
+  const folder = input.folder ?? 'INBOX'
+  for (const teamId of teams) {
+    if (resolveMailAutomationAction(mailbox.mailAutomationSettings, teamId, [folder], { automationExcluded: input.automationExcluded }) === 'none') continue
+    await enqueueQueueJob(tx, {
     topic: 'trigger.event.dispatch',
     idempotencyKey: `private-mail-arrival:${input.accountId}:${input.receiptId}:${teamId}`,
     payload: {
@@ -62,8 +73,9 @@ export const dispatchPrivateMailboxArrival = async (
       eventType: EMAIL_RECEIVED_EVENT_TYPE,
       payload: { connectionId: input.accountId, source: input.source, receiptId: input.receiptId,
         uidFrom: input.uidFrom, uidUntil: input.uidUntil, uidValidity: input.uidValidity,
-        ownershipRevision: mailbox.ownershipRevision },
+        ownershipRevision: mailbox.ownershipRevision, folder, folderIds: [folder], automationExcluded: input.automationExcluded ?? false },
       source: 'mailbox.events',
     },
-  })
+    })
+  }
 }

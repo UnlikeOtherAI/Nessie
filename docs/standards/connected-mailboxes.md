@@ -510,3 +510,38 @@ headers or logs. Native normalized mail persistence is a content-free replay
 receipt, and the migration removes former copied mail body/profile fields.
 
 See [configuration and tests](../testing/mail-arrival-events.md).
+
+### Human read state and compose cancellation
+
+A provider GET, automatic refresh, agent read or chat preview remains a PEEK.
+Opening a conversation in Mail explicitly posts its displayed message IDs to
+`POST /api/mail/accounts/:source/:accountId/threads/:threadId/read`. Gmail removes
+only their `UNREAD` labels (requiring the already granted `gmail.modify`
+capability); IMAP adds `\Seen` only after live thread membership, UIDVALIDITY and
+current mailbox entitlement checks. Messages arriving after the displayed
+selection remain unread. Failed writes restore the list and refetch provider
+truth; unread-only views optimistically remove the opened row.
+
+The canonical compose tool posts the existing AgentCard form directly. A mail
+form's Cancel uses a structural non-submitting action, claims the card once,
+closes it and publishes its updated state. It creates no response message,
+agent wake or inference continuation. Compose forms never park a waiting run.
+Send remains a human response and crosses the existing provider send and
+approval boundaries.
+
+Admin → Email addresses now joins the current viewer's personal mail accounts
+with the selected team's shared mailbox accounts from the existing account
+inventory. Google and Microsoft OAuth accounts remain personally owned and
+private; another person's OAuth account is never listed. Every row and the
+in-mail settings action open the same canonical account detail.
+
+### Folder action policy
+
+A connection stores content-free mail action settings per selected team. An
+unset policy inherits existing exact-account triggers. A folder's Inherit choice
+reads that team's whole-mailbox default. Provider Junk/Spam and Trash placement
+has a No action default; only an explicit authorized folder-agent choice admits
+it. For Gmail messages with several labels, an explicit No action wins. One
+explicit agent wins over inheritance; conflicting explicit agents fail closed.
+Routing consumes existing tool and mailbox grants and never creates permissions.
+A private mailbox's settings in one team do not overwrite another team's policy.

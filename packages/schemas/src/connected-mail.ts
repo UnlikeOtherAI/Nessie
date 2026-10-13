@@ -229,3 +229,9 @@ export const ConnectedMailGmailDraftSendInputSchema = z.object({
   expectedFingerprint: z.string().min(1).max(200),
 }).strict()
 export type ConnectedMailGmailDraftSendInput = z.infer<typeof ConnectedMailGmailDraftSendInputSchema>
+
+/** An explicit human-open write, separate from provider PEEK reads. */
+export const ConnectedMailMarkReadInputSchema = z.object({
+  messageIds: z.array(z.string().min(1).max(500)).min(1).max(50)
+    .refine((ids) => new Set(ids).size === ids.length, 'Messages must be unique'),
+}).strict()
