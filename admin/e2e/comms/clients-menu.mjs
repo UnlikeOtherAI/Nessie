@@ -224,6 +224,11 @@ try {
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth)
       assert(!overflow, `${width}px layout overflows horizontally`)
       assert(errors.length === 0, `Browser errors: ${errors.join('; ')}`)
+    } catch (error) {
+      await page.screenshot({ path: join(shots, `clients-menu-failed-${width}.png`), fullPage: true })
+      process.stderr.write(`Clients menu failed at ${width}px on ${page.url()}: ${errors.join('; ')}\n`)
+      process.stderr.write(`${(await page.locator('body').innerText()).slice(0, 4_000)}\n`)
+      throw error
     } finally {
       await context.close()
     }
