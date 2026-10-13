@@ -35,6 +35,7 @@ export const PersonalInferenceInputAuthoritySchema = z.object({
     sourceReceipts: PersonalInputSourceReceiptSchema.array().max(4096),
   }).strict().array().min(1).max(4096),
   consumedReceipt: PersonalInputSourceReceiptSchema,
+  contextReceipts: PersonalInputSourceReceiptSchema.array().max(4096),
 }).strict()
 export type PersonalInferenceInputAuthority = z.infer<typeof PersonalInferenceInputAuthoritySchema>
 export type PersonalInputSourceReceipt = z.infer<typeof PersonalInputSourceReceiptSchema>

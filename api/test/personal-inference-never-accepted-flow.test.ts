@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { hashJsonValue } from '@nessie/runtime'
 import { randomUUID } from 'node:crypto'
 import { mkdtemp, open, readdir, rename, rm, unlink } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
@@ -125,7 +126,13 @@ for (const mode of ['failed', 'fenced'] as const) dbTest(`${mode} ACK disposes o
         runId, invocationId, hostId: host.id, organizationId: seed.organizationId, bindingId: pin.bindingId,
         hostEpoch: 1, runFence: request.runFence, deadlineAt: new Date(request.deadlineAt),
         requestDigest: 'b'.repeat(64), modelDigest: model.manifestDigest, inferenceSource: source,
-        personalAuthority: authority, personalDelegationSnapshot: { delegationId: delegation.id,
+        personalAuthority: authority, personalInputAuthority: { version: 1, recipient: 'openai_cloud',
+          requestDigest: 'b'.repeat(64), contextReceipts: [],
+          components: request.messages.map(message => ({ adapter: 'conversation',
+            digest: hashJsonValue(message), sourceReceipts: [] })), consumedReceipt: { source: {
+              id: 'fixture-receipt', version: '1', hash: hashJsonValue({ basis: [], privateSources: [],
+                versions: [], sharedScopes: [] }) }, basis: [], privateSources: [], versions: [], sharedScopes: [] } },
+        personalDelegationSnapshot: { delegationId: delegation.id,
           executorId: delegation.executorId, parentConnectionEpoch: '1',
           publicKeyFingerprint: delegation.publicKeyFingerprint },
         rootReservationRunId: runId, rootReservationInvocationId: reservationId,
@@ -154,6 +161,7 @@ for (const mode of ['failed', 'fenced'] as const) dbTest(`${mode} ACK disposes o
       claim: async poll => {
         const claimed = await prisma.$transaction(tx => pollLocalInferenceAttempt(tx, {
           ...poll, hostId: host.id, encryptionKeyRing: ring,
+          authorizePersonalAttempt: async () => true,
         }))
         return { admission: claimed?.admission ?? null,
           attempt: claimed?.request ? LocalInferenceAttemptRequestSchema.parse(claimed.request) : null,
@@ -164,7 +172,7 @@ for (const mode of ['failed', 'fenced'] as const) dbTest(`${mode} ACK disposes o
           await prisma.$transaction(tx => reconcilePersonalInferenceAttemptInterruption(tx, control.attemptId))
         }
         return { state: await prisma.$transaction(tx => controlLocalInferenceAttempt({ ...control,
-          hostId: host.id, tx, stillAuthorized: async () => true })) }
+          hostId: host.id, tx, authorizePersonalAttempt: async () => true, stillAuthorized: async () => true })) }
       }, heartbeat: async () => ({ serverTime: new Date().toISOString() }), frame: () => undefined,
       result: receipt => deliver('result', receipt), terminate: termination => deliver('termination', termination),
     }

@@ -66,7 +66,8 @@ dbTest('accept holding the physical run lock wins: interruption retains original
   const f = await fixture(t)
   const holder = await holdTransaction(f.prisma, async tx => {
     assert.equal(await controlLocalInferenceAttempt({ tx, hostId: f.attempt.hostId, attemptId: f.attempt.id,
-      dispatchFence: f.attempt.dispatchFence, stillAuthorized: async () => true }), 'active')
+      dispatchFence: f.attempt.dispatchFence, authorizePersonalAttempt: async () => true,
+      stillAuthorized: async () => true }), 'active')
   })
   const interruption = f.prisma.$transaction(tx => reconcilePersonalInferenceAttemptInterruption(tx, f.attempt.id))
   await waitUntilBlockedBy(f.prisma, holder.pid)
@@ -82,7 +83,8 @@ dbTest('interruption closes never-accepted dispatch before releasing unused liab
     assert.equal(await reconcilePersonalInferenceAttemptInterruption(tx, f.attempt.id), false)
   })
   const acceptance = f.prisma.$transaction(tx => controlLocalInferenceAttempt({ tx, hostId: f.attempt.hostId,
-    attemptId: f.attempt.id, dispatchFence: f.attempt.dispatchFence, stillAuthorized: async () => true }))
+    attemptId: f.attempt.id, dispatchFence: f.attempt.dispatchFence, authorizePersonalAttempt: async () => true,
+      stillAuthorized: async () => true }))
   await waitUntilBlockedBy(f.prisma, holder.pid)
   await holder.release()
   assert.equal(await acceptance, 'cancelled')

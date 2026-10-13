@@ -232,3 +232,15 @@ The projection contains scope/author/version references and hashes, never prompt
 text, identity profiles or credentials. This retention alone grants no admission;
 queued poll and durable acceptance must independently revalidate it before
 opening request bytes. Historical settlement authority stays separate.
+
+Cloud claim and acceptance consume the retained proof through independent live
+admission, before decryption/lease and before the successful ACK that permits a
+provider POST. Current resource generation/consent, private binding/owner grant,
+source/model/capacities, original private root, current physical claim fence and
+fresh selected-team settings/entitlements/cloud hosting policy are mandatory.
+Controller capture retains exact Goal and inherited source receipts for main,
+worker, utility, reviewer and compaction calls; missing capture refuses actionably.
+Live message/document/skill/Goal references and owner-only private authors are
+rechecked for the actual OpenAI recipient. Receipt-only authentication never
+admits these source reads or new work. Accepted revocation retains unknown
+original liability; never-accepted interruption closes dispatch before unused.
