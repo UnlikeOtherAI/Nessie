@@ -2684,6 +2684,7 @@ html[data-desktop-platform='linux'] #root {
    written for the menus being replaced, so every property they set is set
    again here, at a higher specificity. */
 .sidebar-menu {
+  --menu-scrollbar-thumb: transparent;
   --menu-row: 32px;
   --menu-row-nested: 30px;
   --menu-lead: 20px;
@@ -2710,6 +2711,26 @@ html[data-desktop-platform='linux'] #root {
   color: var(--tx2);
   font-size: 14px;
   line-height: 1.25;
+  scrollbar-width: thin;
+  scrollbar-color: var(--menu-scrollbar-thumb) transparent;
+  transition: scrollbar-color var(--duration-fast) ease;
+}
+
+/* Keep the same gutter at rest: hiding a thumb must never move the menu rows.
+   The standard property covers Windows/Firefox; the pseudo-element covers
+   WebKit, including mobile WebViews. Hover alone does not keep it visible. */
+.sidebar-menu[data-scrollbar-visible='true'] {
+  --menu-scrollbar-thumb: var(--overlay-strong);
+}
+
+.sidebar-menu::-webkit-scrollbar-thumb {
+  background: var(--menu-scrollbar-thumb);
+}
+
+@media (forced-colors: active) {
+  .sidebar-menu[data-scrollbar-visible='true'] {
+    --menu-scrollbar-thumb: CanvasText;
+  }
 }
 
 /* The Documents tree stands inside its Finder pane, which is a panel of its
