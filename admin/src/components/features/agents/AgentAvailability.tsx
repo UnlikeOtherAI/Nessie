@@ -25,7 +25,7 @@ export const AgentAvailability = ({
   provider,
 }: AgentAvailabilityProps) => {
   const { t } = useTranslation('agents')
-  const isLocal = provider === 'local/ollama' || Boolean(localBindingId)
+  const isLocal = provider === 'local/ollama' || provider === 'executor/chatgpt' || Boolean(localBindingId)
   const availability = useAgentAvailability(agentId, isLocal)
   const [now, setNow] = useState(Date.now)
   const value = availability.data
@@ -39,7 +39,7 @@ export const AgentAvailability = ({
 
   const state = availability.isError || !Number.isFinite(expiresAt) || expiresAt <= Math.max(now, Date.now())
     ? 'unknown' : value?.availability ?? 'unknown'
-  const label = t(`availability.${state}`)
+  const label = t(provider === 'executor/chatgpt' ? `availability.chatgpt.${state}` : `availability.${state}`)
   const repair = !compact && state !== 'online' && canRepair
 
   return (

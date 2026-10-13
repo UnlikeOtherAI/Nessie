@@ -1,5 +1,10 @@
 {
   "availability": {
+    "chatgpt": {
+      "online": "ChatGPT pronto",
+      "offline": "Computer ChatGPT offline",
+      "unknown": "Disponibilità di ChatGPT sconosciuta"
+    },
     "online": "Modello locale online",
     "offline": "Modello locale offline",
     "unknown": "Disponibilità del modello locale sconosciuta",

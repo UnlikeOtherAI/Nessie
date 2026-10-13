@@ -509,7 +509,10 @@ on `codex/chatgpt-sol-runtime`, then the dependent runtime and user-facing work.
 A second Sol owns the independent legacy retirement/deployment cutover on
 `codex/chatgpt-sol-retirement`. The orchestrator reviews and integrates both into
 `codex/executor-chatgpt-login`; retirement changes must land before account-route
-work depends on them. Astra reviews implementation checkpoints and final evidence.
+work depends on them. The orchestrator reviews implementation and final evidence;
+further Astra involvement requires an explicit user request.
+The orchestrator owns the shared admin picker, private funding surfaces,
+computer/account doorways, translations and their headless browser verification.
 Portable verification uses an isolated Maxis checkout and dedicated databases;
 native changes receive their platform-specific checks before final delivery.
 

@@ -414,6 +414,8 @@
     "privateAgents": "Dalších {{count}} jsou soukromí agenti svých vlastníků, proto se zde nezobrazují."
   },
   "localInference": {
+    "personalPlanDisclosure": "Tyto požadavky zpracovává OpenAI v rámci vašeho tarifu ChatGPT. Nessie za AI požadavky neúčtuje nic navíc. Tarif mohou využívat pouze vaši soukromí agenti.",
+    "personalPlanUnavailable": "Váš počítač nebo účet ChatGPT není dostupný. Otevřete Nessie na tomto počítači a připojte účet znovu.",
     "policy": {
       "allow": "Povolit místní Ollamu",
       "descriptionOrganisation": "Umožnit lidem v této organizaci používat model nainstalovaný na vlastním počítači. Tím se povolí pouze nastavení; Nessie nebude ničí počítač vyhledávat, kontrolovat ani aktivovat.",
