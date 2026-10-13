@@ -241,7 +241,7 @@ export const buildOutboundMime = (email: OutboundEmail): string => {
       `--${boundary}`,
       `Content-Type: ${attachment.contentType}`,
       'Content-Transfer-Encoding: base64',
-      `Content-Disposition: attachment; filename*=UTF-8''${encodeURIComponent(attachment.filename)}`, 
+      `Content-Disposition: attachment; filename*=UTF-8''${encodeURIComponent(attachment.filename)}`,
       '',
       foldBase64(attachment.content.toString('base64')),
     )

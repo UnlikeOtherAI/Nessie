@@ -1,5 +1,5 @@
 import type { Attachment, Prisma } from '@prisma/client'
-import { canAccessAttachment } from '@nessie/dashboard'
+import { canAccessAttachment, isRelinkableAttachment } from '@nessie/dashboard'
 
 import { emailConversationScope, recordOrganizationWideRead } from '../execute/disclosure-basis.js'
 import { markUnknownPrivateConversationChannels } from '../execute/private-conversation-lineage.js'
@@ -128,11 +128,23 @@ export const admitAttachmentRead = async (
   attachment: Attachment,
 ): Promise<void> => {
   if (!resolveEffectiveUserId(context)) {
+    if (attachment.emailMessageId && context.actorContext.actor.actorType === 'agent') {
+      const teamId = resolveRunTeamId(context)
+      const email = await context.prisma.emailMessage.findFirst({ where: { id: attachment.emailMessageId,
+        organizationId: attachment.organizationId, mailbox: { agentId: context.actorContext.actor.actorId,
+          channel: teamId ? { teamId } : { id: context.channel.id } } }, select: { conversationId: true } })
+      if (!email) throw new Error(NOT_FOUND)
+      context.consumedSources?.add(emailConversationScope(email.conversationId))
+      return
+    }
     // An autonomous agent can send its own pending exports in this team.
     // A storage receipt proves authorship; a guessed upload ID grants nothing.
     if (!attachment.messageId && !attachment.knowledgePageId && !attachment.emailMessageId
       && !attachment.commsMessageId && !attachment.taskId && !attachment.executorCommandId
       && attachment.uploaderId === null && context.actorContext.actor.actorType === 'agent') {
+      if (!await isRelinkableAttachment(context.prisma, attachment) || await isDashboardSource(context, attachment.id)) {
+        throw new Error(NOT_FOUND)
+      }
       const receipt = await context.prisma.storageUsageEvent.findFirst({ where: {
         attachmentId: attachment.id, organizationId: attachment.organizationId, operation: 'store',
         actorType: 'agent', actorId: context.actorContext.actor.actorId, teamId: resolveRunTeamId(context),
