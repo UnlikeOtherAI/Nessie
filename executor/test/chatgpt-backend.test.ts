@@ -8,7 +8,8 @@ import { chatgptFunctionName, chatgptRequestBody } from '../src/chatgpt-request.
 import { chatgptSseData } from '../src/chatgpt-sse.js'
 import { composeInferenceBackends, type LocalInferenceBackend } from '../src/local-inference-backend.js'
 import { publishedModel } from '../src/local-inference-host-model.js'
-import { LocalInferenceAttemptRequestSchema, LocalInferenceResultSchema, ObservedLocalModelSchema, ProviderMessageSchema,
+import {
+  LocalInferenceAttemptRequestSchema, LocalInferenceResultSchema, ObservedLocalModelSchema, ProviderMessageSchema,
   type ResponsesContinuation } from '@nessie/schemas'
 import { attempt, localResult } from './fixtures/local-inference-host.js'
 import { runLocalInferenceGeneration } from '../src/local-inference-generation.js'
@@ -78,11 +79,12 @@ const fixture = () => {
       signal: new AbortController().signal, think: true }
   }
   return { backend, input, acquisitions, get released() { return released }, get posts() { return posts },
-    get posted() { return posted }, setEvents: (value: unknown[]) => { events = value }, disable: () => { ready = false },
+    get posted() { return posted }, setEvents: (value: unknown[]) => { events = value },
+    disable: () => { ready = false },
     setPostResponse: (value: () => Response) => { postResponse = value } }
 }
 
-test('account-visible catalogue preserves display metadata, exact capacity and source; unverified slugs do not become models', async () => {
+test('visible catalogue preserves verified capacity/source and refuses unverified slugs', async () => {
   const f = fixture()
   const models = await f.backend.observe()
   assert.equal(models.length, 1)
@@ -97,7 +99,7 @@ test('account-visible catalogue preserves display metadata, exact capacity and s
   assert.deepEqual(await f.backend.observe(), [])
 })
 
-test('normal uncapped reference-model call uses one public Responses stream with no unsupported fields and exact usage', async () => {
+test('uncapped reference-model call sends one public Responses request and exact usage', async () => {
   const f = fixture()
   const events = []
   for await (const event of f.backend.stream(await f.input())) events.push(event)
@@ -125,7 +127,7 @@ test('lower hard cap refuses before auth or network; natural provider maximum is
   assert.equal(f.posts, 0)
 })
 
-test('namespaced tool definition, fragmented arguments and history replay retain the original tool identity', async () => {
+test('namespaced tool definitions and fragmented arguments retain original identity', async () => {
   const f = fixture()
   const input = await f.input()
   const toolName = 'mcp/CRM.čti_klienta'
@@ -162,8 +164,10 @@ for (const [label, events] of [
   ['quota failure after stream opened', [{ type: 'response.failed', response: {
     error: { code: 'subscription_sharing_usage_limit_exceeded', message: 'private-provider-diagnostic' },
   } }]],
-  ['invalid usage', [{ ...terminal(), response: { ...terminal().response, usage: { input_tokens: 4, output_tokens: -1 } } }]],
-  ['missing tool identity', [{ type: 'response.function_call_arguments.delta', item_id: 'not-announced', delta: '{}' }]],
+  ['invalid usage', [{ ...terminal(), response: { ...terminal().response,
+    usage: { input_tokens: 4, output_tokens: -1 } } }]],
+  ['missing tool identity', [{ type: 'response.function_call_arguments.delta',
+    item_id: 'not-announced', delta: '{}' }]],
 ] as const) test(`${label} never succeeds or automatically repeats an accepted request`, async () => {
   const f = fixture()
   f.setEvents([...events])
@@ -200,7 +204,9 @@ test('request mapping refuses unsupported multimodal history instead of dropping
   const f = fixture()
   const input = await f.input()
   const model = (await f.backend.observe())[0]!
-  input.attempt.messages = [{ role: 'assistant', content: [{ type: 'image', imageUrl: 'https://example.invalid/image' }] }]
+  input.attempt.messages = [{ role: 'assistant', content: [
+    { type: 'image', imageUrl: 'https://example.invalid/image' },
+  ] }]
   assert.throws(() => chatgptRequestBody(input.attempt, model as import('../src/chatgpt-models.js').ChatgptModel),
     { code: 'chatgpt_unsupported_capability', outcome: 'not_sent' })
 })
@@ -242,7 +248,8 @@ test('completed refusal settles actual usage; conflicting streamed tool identity
 })
 
 for (const [label, response] of [
-  ['server error after POST', () => Response.json({ error: { code: 'server_error', message: 'private diagnostic' } }, { status: 500 })],
+  ['server error after POST', () => Response.json({ error: { code: 'server_error', message: 'private diagnostic' } },
+    { status: 500 })],
   ['timeout after POST', () => Response.json({ error: { code: 'timeout' } }, { status: 408 })],
   ['malformed rejection envelope', () => new Response('private diagnostic', { status: 400 })],
   ['oversized rejection envelope', () => new Response('x'.repeat(1024 * 1024 + 1), { status: 429 })],
@@ -250,7 +257,8 @@ for (const [label, response] of [
   const f = fixture()
   f.setPostResponse(response)
   await assert.rejects(async () => { for await (const event of f.backend.stream(await f.input())) void event },
-    (error: unknown) => error instanceof ChatgptError && error.outcome === 'unknown' && !error.message.includes('private'))
+    (error: unknown) => error instanceof ChatgptError && error.outcome === 'unknown'
+      && !error.message.includes('private'))
   assert.equal(f.posts, 1)
   assert.equal(f.released, 2)
 })
@@ -268,7 +276,7 @@ test('explicit effort survives disabled thinking display; invalid efforts refuse
   assert.equal(f.posts, 1)
 })
 
-test('two serialized tool turns preserve exact encrypted reasoning and ordered provider items without exposing it as text', async () => {
+test('two serialized tool turns preserve encrypted reasoning and ordered phases', async () => {
   const f = fixture()
   const input = await f.input()
   input.attempt.tools = [{ toolName: 'read', description: 'Read', inputSchema: { type: 'object' } }]
@@ -284,7 +292,8 @@ test('two serialized tool turns preserve exact encrypted reasoning and ordered p
   assert.equal(serialized.reasoning, null)
   assert.equal(serialized.content, 'Working.')
   assert.deepEqual(JSON.parse(serialized.responsesContinuation!.outputItemsJson), items)
-  const message = ProviderMessageSchema.parse(JSON.parse(JSON.stringify({ role: 'assistant', content: serialized.content,
+  const message = ProviderMessageSchema.parse(JSON.parse(JSON.stringify({
+    role: 'assistant', content: serialized.content,
     toolCalls: serialized.toolCalls, responsesContinuation: serialized.responsesContinuation })))
   input.attempt.messages.push(message, { role: 'tool', toolCallId: 'call-1', content: 'Tool returned 42' })
   f.setEvents([terminal([{ id: 'final-1', type: 'message', role: 'assistant', phase: 'final_answer',
@@ -318,13 +327,17 @@ for (const raw of ['[1]', 'null', '1', '"string"', '{bad-json']) {
     input.attempt.tools = [{ toolName: 'read', description: 'Read', inputSchema: { type: 'object' } }]
     const item = { id: 'function-1', type: 'function_call', call_id: 'call-1', namespace: 'nessie',
       name: chatgptFunctionName('read'), arguments: raw }
-    f.setEvents([terminal([{ id: 'reasoning-1', type: 'reasoning', encrypted_content: 'opaque-ciphertext', summary: [] }, item])])
+    f.setEvents([terminal([
+      { id: 'reasoning-1', type: 'reasoning', encrypted_content: 'opaque-ciphertext', summary: [] }, item,
+    ])])
     let result
     for await (const event of f.backend.stream(input)) result = event
     assert.deepEqual(result?.toolCalls?.[0]?.arguments, { _malformedArguments: raw })
-    input.attempt.messages.push(ProviderMessageSchema.parse(JSON.parse(JSON.stringify({ role: 'assistant', content: null,
+    input.attempt.messages.push(ProviderMessageSchema.parse(JSON.parse(JSON.stringify({
+      role: 'assistant', content: null,
       toolCalls: result!.toolCalls, responsesContinuation: result!.responsesContinuation }))),
-    { role: 'tool', toolCallId: 'call-1', content: 'Tool arguments must be a JSON object. Please correct the arguments.' })
+    { role: 'tool', toolCallId: 'call-1',
+      content: 'Tool arguments must be a JSON object. Please correct the arguments.' })
     f.setEvents([terminal()])
     for await (const event of f.backend.stream(input)) void event
     assert.equal(f.posts, 2)
