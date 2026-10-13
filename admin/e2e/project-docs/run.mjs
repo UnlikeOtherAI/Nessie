@@ -16,6 +16,7 @@ try {
     const errors = []
     page.on('pageerror', (error) => { errors.push(String(error)); console.error(String(error)) })
     for (const view of ['columns', 'tree', 'list']) {
+      console.log(`Project Docs journey: ${view}, ${width}px`)
       await page.goto(`${ADMIN_URL}/e2e/project-docs/index.html?view=${view}`)
       const create = page.getByRole('button', { name: 'New', exact: true }).last()
       await create.click().catch(async (error) => {
@@ -31,6 +32,14 @@ try {
       await page.screenshot({ path: resolve(output, `editor-${view}-${width}.png`) })
       await page.getByRole('button', { name: 'Save as draft', exact: true }).click()
       await page.getByRole('heading', { name: 'Email approval decisions', exact: true }).last().waitFor()
+        .catch(async (error) => {
+          await page.screenshot({ path: resolve(output, `failed-saved-${view}-${width}.png`) })
+          console.error(await page.locator('body').innerText())
+          console.error(await page.evaluate(() => ({ state: window.__projectDocsFixture,
+            layers: [...document.querySelectorAll('[data-phone-navigation-layer]')]
+              .map((layer) => [layer.dataset.phoneNavigationLayer, layer.dataset.phoneNavigationPathname]) })))
+          throw error
+        })
       const state = await page.evaluate(() => window.__projectDocsFixture)
       const creates = state.writes.filter((write) => write.path.endsWith('/pages'))
       assert.equal(creates.length, 1)
