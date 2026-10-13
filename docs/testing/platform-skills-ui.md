@@ -79,8 +79,8 @@ in a manual fixture bundle. Ordinary production bundles omit it. UI suites
 remain local and headless; CI does not invoke this script.
 
 Every readable agent has a Skills tab, also linked from About and Access. Run
-`node admin/e2e/platform-skills/agents.mjs` from the repository root only after
-changing to `admin`, using the same port and browser environment above. Its
+`pnpm --filter @nessie/admin test:e2e:agent-skills`, using the same port and
+browser environment above. Its
 transport uses the real Agent page, tab framework, shared catalogue and reader.
 It covers all-published and selected-only policy, explicit save/reload,
 inherited default exclusion and restoration, retained search after Back,
@@ -89,3 +89,9 @@ source/licence disclosure. It runs en-GB, en-US, Czech, German, French, Italian
 and Spanish at desktop 1280 and phone 390 pixels. The Skills surface keeps
 the agent's identity and tabs while omitting unrelated telemetry and the
 Designer dock. Policy drafts use the existing agent leave guard.
+
+The 2026-10-13 verification ran locally on Windows Maxis in headless Chrome.
+The management journey passed at 1280 and 390 pixels; the agent journey passed
+all seven locales at both sizes. It uses synthetic check evidence for browser
+states, while the focused server gate verifies actual persisted digest and
+release boundaries against a migrated dedicated Postgres database.

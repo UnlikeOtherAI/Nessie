@@ -20,9 +20,10 @@ export const SkillSourceFooter = ({ source }: { source: PublishedSkillDocument['
     {source.distribution ? <p>{t('distribution')}: <a className="break-all text-[color:var(--lnk)]"
       href={`${source.distribution.repository}/tree/${source.distribution.commit}`} rel="noreferrer noopener"
       target="_blank">{source.distribution.repository} · {source.distribution.commit}</a></p> : null}
-    {source.licenseNotices?.length ? <details className="mt-2">
+    {source.licenseNotices?.length || source.notices.length ? <details className="mt-2">
       <summary className="min-h-11 cursor-pointer py-3">{t('licenseNotices')}</summary>
-      {source.licenseNotices.map(notice => <section className="my-3" key={notice.path}>
+      {source.notices.map(notice => <p className="my-2" key={notice}>{notice}</p>)}
+      {source.licenseNotices?.map(notice => <section className="my-3" key={notice.path}>
         <h3 className="break-all font-medium">{notice.path}</h3>
         <pre className="whitespace-pre-wrap break-words text-xs">{notice.body}</pre>
       </section>)}
