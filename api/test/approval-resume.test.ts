@@ -190,7 +190,8 @@ runDatabaseTest('concurrent approvers can create only one continuation', async (
   assert.equal(await prisma.run.count({ where: { continuationOfRunId: suspended.run.id } }), 1)
 })
 
-runDatabaseTest('Cancel on a hosted email terminalizes its parked run without a fresh inference continuation', async (t) => {
+runDatabaseTest('Cancel on a hosted email terminalizes its parked run without a fresh inference continuation',
+  async (t) => {
   const prisma = new PrismaClient()
   const seed = await seedTeam(prisma)
   t.after(async () => { await cleanup(prisma, seed); await prisma.$disconnect() })
@@ -206,4 +207,8 @@ runDatabaseTest('Cancel on a hosted email terminalizes its parked run without a 
   assert.equal(await prisma.queueJob.count({ where: { payload: { path: ['threadId'], equals: seed.threadId } } }), 0)
   assert.equal((await prisma.runCheckpoint.findUniqueOrThrow({ where: { id: suspended.checkpoint.id } })).consumedAt,
     null)
-})
+  const terminal = await prisma.message.findFirstOrThrow({ where: { threadId: seed.threadId, role: 'assistant' } })
+  assert.doesNotMatch(terminal.content, /email_send/)
+  assert.deepEqual((terminal.metadata as { approvalGate: { notice: unknown } }).approvalGate.notice,
+    { version: 1, key: 'email_review_closed', partial: false, outcome: 'rejected' })
+  })
