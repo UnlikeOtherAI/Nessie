@@ -1,8 +1,10 @@
 # Skills, community content and app curation
 
-Status: implementation plan, 13 October 2026. This document describes work to
-build, not capabilities already available. The user authorized implementation
-after this plan; there is no further product approval checkpoint.
+Status: implementation and verification in progress, 13 October 2026. The
+integrated branch implements this plan; delivery evidence and rollout limits
+are recorded in [the verification record](../testing/skills-catalog-delivery.md).
+The user authorized implementation after this plan; there is no further product
+approval checkpoint.
 
 ## Outcome and boundaries
 

@@ -24,8 +24,9 @@ const ManifestSchema = z.object({ schemaVersion: z.literal(1), skills: z.array(S
   apps: z.array(z.unknown()).max(200) }).strict()
 type Fetcher = typeof pinnedFetch
 
-const readBoundedText = async (url: string, maxBytes: number, fetcher: Fetcher): Promise<string> => {
-  const response = await fetcher(url, { headers: { Accept: 'text/plain' }, signal: AbortSignal.timeout(15_000) })
+const readBoundedText = async (url: string, maxBytes: number, fetcher: Fetcher,
+  accept = 'text/plain'): Promise<string> => {
+  const response = await fetcher(url, { headers: { Accept: accept }, signal: AbortSignal.timeout(15_000) })
   if (!response.ok || !response.body) throw new PublicSkillImportError(400, 'That committed catalogue file is unavailable')
   const reader = response.body.getReader(), chunks: Uint8Array[] = []
   let bytes = 0
@@ -59,7 +60,8 @@ const loadManifest = async (input: z.infer<typeof PublicSkillImportInputSchema>,
   const tree = z.object({ truncated: z.boolean(), tree: z.array(z.object({
     path: z.string(), mode: z.string(), type: z.string(),
   })) }).parse(JSON.parse(await readBoundedText(
-    `https://api.github.com/repos/${PUBLIC_SKILL_REPOSITORY}/git/trees/${input.commit}?recursive=1`, 2_000_000, fetcher)))
+    `https://api.github.com/repos/${PUBLIC_SKILL_REPOSITORY}/git/trees/${input.commit}?recursive=1`,
+    2_000_000, fetcher, 'application/vnd.github+json')))
   if (tree.truncated) throw new PublicSkillImportError(400, 'The committed file inventory is incomplete')
   for (const path of [input.manifestPath, ...manifest.skills.flatMap((skill) =>
     [...skill.documents.map((doc) => doc.file), ...(skill.source?.notices ?? ['LICENSE'])])]) {
