@@ -123,6 +123,13 @@ Configuration is installed without restarting the existing application. It
 becomes active through the ordinary exact-SHA-gated deployment after the
 integrated change passes its checks. API boot does not create AWS subscriptions.
 
+The mailbox identity migration requires the deploy runner's standard drain:
+old writers omit the new required team id and assume one mailbox per agent.
+It is listed in `api/prisma/deploy-incompatible-migrations.json`; the runner
+stops old API/worker replicas before applying it, then starts the compatible
+release. This creates a deliberate maintenance gap. Do not restart an old image
+against the new schema if deployment fails; repair and roll forward.
+
 After that deployment, subscribe the HTTPS endpoint with raw delivery disabled.
 Use the stack's failed-delivery ARN as the subscription's `RedrivePolicy`:
 
