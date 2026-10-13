@@ -23,6 +23,14 @@ export const ApplicationRequirements = ({ application, business, draft, onSaved,
   const { t, i18n } = useTranslation('sms')
   const fields = draft.fields, documents = draft.documentIds
   const action = useSmsAction()
+  const feedback = useSmsAction()
+  const feedbackChecked = useRef(false)
+  useEffect(() => {
+    if (feedbackChecked.current || application.status !== 'draft' || !application.issues.length) return
+    feedbackChecked.current = true
+    // Read the saved provider evaluation once on opening, so existing drafts recover its document scope.
+    feedback.mutate({ path: 'applications/' + application.id + '/refresh' })
+  }, [application.id, application.status, application.issues.length, feedback])
   const directory = useSmsDirectory()
   const formId = useId()
   const registeredCountry = draft.registeredCountry ?? business.country

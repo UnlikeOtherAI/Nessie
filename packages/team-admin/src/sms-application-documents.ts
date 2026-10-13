@@ -81,7 +81,7 @@ export const uploadSmsApplicationDocument = async (
         attachmentId: stored?.attachment.id ?? null, attributes,
       } })
       await tx.smsApplication.update({ where: { id: current.id }, data: {
-        documentIds: [...new Set([...current.documentIds, document.id])], revision: { increment: 1 },
+        documentIds: [...new Set([...current.documentIds, document.id])], issues: [], revision: { increment: 1 },
       } })
       await smsAudit(tx, actor, 'application.document.upload', document.id)
       return { id: document.id }

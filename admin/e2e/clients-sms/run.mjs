@@ -19,6 +19,7 @@ import { verifyApplicationRecovery } from './recovery.mjs'
 import { verifyAdminDoorway, verifyUnconfigured, verifyOperatorBoundary } from './availability.mjs'
 import { verifyWizardJourneys } from './wizard.mjs'
 import { verifyApplicationCancellation } from './cancellation.mjs'
+import { verifyEvaluationFeedback } from './evaluation-feedback.mjs'
 
 const ports = resolveDevPorts()
 const origin = 'http://localhost:' + ports.admin
@@ -313,6 +314,8 @@ try {
   }
   }
   if (!availabilityOnly && !process.argv.includes('--billing-only')) {
+  await verifyEvaluationFeedback({ page, origin, artifacts, control })
+  pass('Saved representative names retain their values; document feedback recovers its scope and retires after edits')
   await verifyDraftHardening({ page, origin, artifacts, control })
   pass('Closed-form saves, queued evidence and conclusively failed payments remain recoverable')
   await verifyMetadataRecovery({ page, origin, artifacts, control })
