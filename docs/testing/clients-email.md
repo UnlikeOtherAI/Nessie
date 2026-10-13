@@ -66,10 +66,14 @@ The same focused gate covers quiet mail outcomes and connected-mail read disposi
 Scripted model fixtures include Czech, French, slang and misspelled standing instructions;
 they prove that only the structured model outcome controls delivery, with malformed judgement
 preserving notification. Completion tests prove non-empty quiet status text writes no bubble,
-reaction or rolling row while retaining the durable completion and outcome audit. Presentation
+reaction or rolling row while retaining the durable completion and outcome audit. Lifecycle
+fixtures also prove text deltas are withheld for unattended mail while interactive streaming stays available. Presentation
 fixtures prove no early Mail doorway is published, compose posts one actual canonical card
 and a delivered compose decision adds no duplicate completion text. Exact-UID IMAP socket tests prove additive
 Seen, UIDVALIDITY and existence checks, and no STORE after a denied admission. Worker admission
 fixtures enforce owner/grant/issuer/revision and selected-team predicates at the held row lock.
-These deterministic fixtures verify orchestration and protocol; live provider/model acceptance
+Database fixtures verify approval and automatic continuations resolve their exact initial trigger/delivery
+and captured private owner or selected-team identity; the continuation cannot become a fresh
+authority source or claim the receipt's unique dispatch slot. Missing, cyclic, oversized or
+changed-principal ancestry refuses that authority. These deterministic fixtures verify orchestration and protocol; live provider/model acceptance
 is recorded separately by the production test owner.

@@ -60,10 +60,9 @@ export const runMailPresentTool = async (
     runContext.deferredMailDoorway = args
     return {
       inputSummary: `source=${args.source}; mode=${args.mode}; account=${args.accountId}`,
-      outputPreview: JSON.stringify({
-        delivery: 'deferred', mailPresentation: mailPresentationReference(args),
-        instruction: 'No message was posted. A useful notification may include this doorway at completion.',
-      }),
+      outputPreview: JSON.stringify(MailPresentToolOutputSchema.parse({
+        delivery: 'deferred', reviewUrl: reviewUrlForMailPresentation(args),
+      })),
       toolName: 'mail_present',
     }
   }

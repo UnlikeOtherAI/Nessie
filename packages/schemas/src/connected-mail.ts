@@ -62,12 +62,23 @@ export type MailSurfaceDoorwayMetadata = z.infer<typeof MailSurfaceDoorwayMetada
 export const MailPresentToolInputSchema = MailSurfaceDoorwayMetadataSchema
 export type MailPresentToolInput = z.infer<typeof MailPresentToolInputSchema>
 
-export const MailPresentToolOutputSchema = z
+const PostedMailPresentationSchema = z
   .object({
     messageId: z.string().uuid(),
     reviewUrl: z.string().min(1).max(2000),
   })
   .strict()
+const DeferredMailPresentationSchema = z
+  .object({
+    delivery: z.literal('deferred'),
+    reviewUrl: z.string().min(1).max(2000),
+  })
+  .strict()
+/** Unattended mail holds the doorway until its structured notification decision. */
+export const MailPresentToolOutputSchema = z.union([
+  PostedMailPresentationSchema,
+  DeferredMailPresentationSchema,
+])
 export type MailPresentToolOutput = z.infer<typeof MailPresentToolOutputSchema>
 
 export const ConnectedMailAccountRecordSchema = z.object({

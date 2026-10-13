@@ -559,14 +559,19 @@ Malformed or unavailable judgement preserves notification.
 
 Silent completion uses the normal atomic run completion and durable follow-up, retaining run,
 invocation, tool and task audit without a message, notification, reaction or rolling status row.
+Approval and automatic continuations retain the trigger and resolve the exact initial delivery
+through bounded, same-agent/thread/organisation and unchanged-principal run ancestry. The initial
+receipt keeps its unique dispatch run; a continuation never claims a second delivery slot. Mail
+eligibility and live private-owner/team admission are rechecked on the continued run.
 Unattended text is withheld from streaming until disposition. `mail_present` holds its authorized,
 content-free Mail doorway in the run instead of publishing an early “Open mail” card; a notify
-completion carries it on the single final message. Gmail drafts similarly defer the doorway;
+completion carries it on the single final message. Its typed deferred output contains only
+`delivery: "deferred"` and `reviewUrl`, without a fabricated message reference. Gmail drafts similarly defer the doorway;
 a prepared draft or an actual decision card requires attention. `mailbox_compose` posts the shared
 compose/reply card directly for mailbox or Gmail, with Send, Edit and Cancel. It uses no waiting
 run: Send wakes the existing approval path; Edit opens the canonical Mail surface and Cancel
 closes the card without waking a model. An unattended compose card is the delivered answer,
-so completion adds no duplicate prose bubble. Explicit interactive presentation
+so completion adds no duplicate prose bubble; a later failed-tool notice still appears. Explicit interactive presentation
 continues to post immediately. No already-published record is deleted to manufacture silence.
 
 `mailbox_read` remains `BODY.PEEK`; agent inspection never changes a person's unread state.

@@ -456,5 +456,3 @@ test('a paused partial answer keeps its keyed notice in the durable completion d
   assert.deepEqual(messageCreates[0]?.data.metadata, { ...metadata, postedByRunId: RUN_ID })
   assert.deepEqual((queuedPayloads[0]?.delivery as Record<string, unknown>)?.metadata, metadata)
 })
-
-

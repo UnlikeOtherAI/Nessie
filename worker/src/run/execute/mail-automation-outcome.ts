@@ -1,7 +1,9 @@
 import type { InvocationRecord } from '@nessie/runtime'
 import type { RunExecuteJobPayload } from '@nessie/schemas'
+import { resolveRunTriggerDelivery } from '@nessie/team-admin'
 import { z } from 'zod'
 
+import { InferenceAbortedError } from '../inference-abort.js'
 import { isClientsReplyRun } from './clients-reply-setup.js'
 import type { RunInference } from './run-inference.js'
 import type { ExecutionDependencies, RunContext } from './types.js'
@@ -15,15 +17,21 @@ export const isUnattendedMailAutomation = async (
   if (payload.interactive === true) return false
   if (isClientsReplyRun(payload.actorContext) && context.commsConversationId) {
     const conversation = await deps.prisma.commsConversation.findFirst({
-      where: { id: context.commsConversationId, organizationId: context.channel.organizationId, agentThreadId: context.run.threadId },
+      where: { id: context.commsConversationId, organizationId: context.channel.organizationId,
+        agentThreadId: context.run.threadId },
       select: { streams: { select: { stream: { select: { endpoint: { select: { provider: true } } } } } } },
     })
     return Boolean(conversation?.streams.length
       && conversation.streams.every((stream) => stream.stream.endpoint.provider === 'email'))
   }
-  if (context.agent.agentKind !== 'personal_assistant' || !context.run.triggerDeliveryId) return false
+  if (context.agent.agentKind !== 'personal_assistant') return false
+  const origin = context.run.continuationOfRunId ? await resolveRunTriggerDelivery(deps.prisma, {
+    runId: context.run.id, agentId: context.agent.id, threadId: context.run.threadId,
+    organizationId: context.channel.organizationId,
+  }) : context.run
+  if (!origin?.triggerDeliveryId) return false
   const delivery = await deps.prisma.agentTriggerDelivery.findFirst({
-    where: { id: context.run.triggerDeliveryId, ...(context.run.triggerId ? { triggerId: context.run.triggerId } : {}) },
+    where: { id: origin.triggerDeliveryId, ...(origin.triggerId ? { triggerId: origin.triggerId } : {}) },
     select: { payload: true },
   })
   const receipt = delivery?.payload
@@ -56,7 +64,8 @@ export const judgeMailAutomationOutcome = async (
     ], [], { responseFormat: { type: 'json_object' }, invocationMetadata: () => ({ mailOutcomeJudgement: true }) })
     input.invocations.push(...result.invocations)
     return OutcomeSchema.parse(JSON.parse(result.outputText)).outcome
-  } catch {
+  } catch (error) {
+    if (error instanceof InferenceAbortedError) throw error
     return 'notify'
   }
 }

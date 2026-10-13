@@ -101,6 +101,7 @@ export type RunContext = {
   /** Server-verified unattended mail dispatch; presentation is decided at completion. */
   mailAutomation?: boolean
   mailAutomationNeedsAttention?: boolean
+  mailAutomationToolFailed?: boolean
   mailDecisionCardDelivered?: boolean
   deferredMailDoorway?: import("@nessie/schemas").MailPresentToolInput
   assertContextSources?: () => Promise<void>

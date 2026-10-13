@@ -5,6 +5,21 @@ import { registerExecutorFence, withRunExecutorFence } from './lifecycle.js'
 import { handleRunLoopOutcome } from './run-outcome.js'
 import type { RunContext } from './types.js'
 import type { RunInference } from './run-inference.js'
+import { createRunLoopLifecycle } from './run-loop-lifecycle.js'
+
+test('unattended mail withholds text deltas while interactive chat keeps its normal stream', async () => {
+  for (const mailAutomation of [true, false]) {
+    const { deps, sse } = makeDeps()
+    const lifecycle = createRunLoopLifecycle(deps, makePayload(), { ...makeContext(), mailAutomation }, {
+      conversation: { reader: {} as never, watermark: null }, crashCheckpoint: {} as never,
+      describeTool: {} as never, invocationSink: [], normalizeToolName: name => name,
+      inference: { consumeStreamedFlag: () => false } as RunInference,
+      steeringRequesterUserId: null, thinkingRecorder: {} as never,
+    })
+    await lifecycle.callbacks?.onTextDelta?.('Rien à signaler, tout est fait.')
+    assert.deepEqual(sse.map(event => event.event), mailAutomation ? [] : ['stream.delta'])
+  }
+})
 
 test('quiet unattended mail preserves completion audit and suppresses text, done reactions and watch rows', async () => {
   const { deps, messageCreates, queuedPayloads, sse, ws } = makeDeps()
@@ -43,7 +58,8 @@ const finishMail = async (context: RunContext, finalText: string, runUtility: Ru
       loopResult: { finalText, invocations: [], iterations: 1, toolCallsUsed: 1, messages: [],
         cancelled: false, exhaustedBudget: null, woundDown: false, totalTokensUsed: 0,
         effectiveTokensUsed: 0, cacheReadTokens: 0, totalCostCents: 0, toolMs: 0, wallclockMs: 0 },
-      planContext: null as never, prompt: 'Nabídky práce přečti a nepiš nic dalšího.', reacted: false,
+      planContext: { planId: PLAN_ID, rootStepId: ROOT_MESSAGE_ID },
+      prompt: 'Nabídky práce přečti a nepiš nic dalšího.', reacted: false,
       setup: { memories: [] } as never, streamStarted: false,
     })
   })
@@ -82,4 +98,13 @@ test('a posted compose decision is the delivered answer and adds no prose comple
   const c = await finishMail(context, 'Please choose Send, Edit or Cancel.', call)
   assert.equal(c.messageCreates.length, 0, 'the card was already posted by its tool')
   assert.deepEqual(c.queuedPayloads[0]?.delivery, { kind: 'silent' })
+})
+
+test('a tool failure after a posted compose decision still delivers its failure notice', async () => {
+  const context = { ...makeContext(), mailAutomation: true, mailAutomationNeedsAttention: true,
+    mailAutomationToolFailed: true, mailDecisionCardDelivered: true }
+  const call = (async () => { assert.fail('a failed tool cannot be judged silent') }) as RunInference['runUtility']
+  const c = await finishMail(context, 'The mailbox disconnected before the remaining action could finish.', call)
+  assert.equal(c.messageCreates.length, 1)
+  assert.equal((c.queuedPayloads[0]?.delivery as { kind: string }).kind, 'message')
 })
