@@ -19,8 +19,7 @@ import { evaluateClientsSendGate } from '../../src/run/execute/clients-send-gate
 import { revalidateClientsReplyRunAdmission } from '../../src/run/execute/clients-reply-admission.js'
 import type { RunContext } from '../../src/run/execute/types.js'
 import { runClientsReplyTool } from '../../src/run/pa-tools/clients-tools.js'
-import { hashJsonValue } from '../../src/run/tool-util.js'
-import { withEmail, withSmtp, message, conversationOf, replyToken } from './clients-email-fixture.js'
+import { approveEmailReply, withEmail, withSmtp, message, conversationOf, replyToken } from './clients-email-fixture.js'
 import { META_WORKER_ENCRYPTION } from './comms-meta-fixture.js'
 
 const databaseTest = process.env.DATABASE_URL ? test : test.skip
@@ -90,15 +89,13 @@ databaseTest('draft arrivals wake the agent but an unapproved direct reply never
 
 databaseTest('only the consumed exact human approval permits an explicit send of a reviewed draft', async () => {
   await withEmail(async (fixture) => {
-    const { prisma, agentId, organizationId } = fixture
+    const { prisma, agentId } = fixture
     await fixture.grant('draft', fixture.endpointId)
     await fixture.activate()
     await fixture.sync([message()])
     const conversation = await conversationOf(fixture)
     const parked = await prisma.run.findFirstOrThrow({ where: { agentId } })
-    const continued = await prisma.run.create({ data: { agentId, threadId: parked.threadId,
-      continuationOfRunId: parked.id, status: 'running' } })
-    const context = fixture.toolContext({ conversationId: conversation.id, runId: continued.id })
+    const context = fixture.toolContext({ conversationId: conversation.id })
     const receipt = await replyToken(context)
     const readCall = await prisma.toolCall.create({ data: { runId: parked.id, agentId,
       toolName: 'clients_read', inputSummary: '{}', outputPreview: `replyToken: ${receipt}`,
@@ -106,23 +103,25 @@ databaseTest('only the consumed exact human approval permits an explicit send of
     const durableRead = await prisma.toolCall.findUniqueOrThrow({ where: { id: readCall.id } })
     const args = { replyToken: /replyToken: (\S+)/.exec(durableRead.outputPreview!)![1]!,
       text: 'Here is the reviewed answer.' }
-    const approval = await prisma.approvalRequest.create({ data: { organizationId, agentId, runId: parked.id,
-      requesterId: agentId, action: 'tool.invoke', reason: 'Review this draft', status: 'approved',
-      requiredApproverUserId: fixture.memberId, resolverId: fixture.memberId, resolvedAt: new Date(), continuationToken: 'fixture-approval-proof',
-      expiresAt: new Date(Date.now() + 60_000), toolName: 'clients_reply', toolCallId: context.toolCallId,
-      argsHash: hashJsonValue(args), proofConsumedAt: new Date() } })
-    context.actorContext.approval = { approvalId: approval.id, approvalProof: approval.continuationToken }
+    const approval = await approveEmailReply(fixture, context, args)
     await withSmtp(async (send, received) => {
       context.commsMailboxSend = send
+      await prisma.approvalRequest.update({ where: { id: approval.id }, data: { proofConsumedAt: null } })
+      await assert.rejects(runClientsReplyTool(context, args), /could not be sent/)
+      assert.equal(received.length, 0, 'an approved row without the consumed human receipt cannot send')
+      await prisma.approvalRequest.update({ where: { id: approval.id }, data: { proofConsumedAt: new Date() } })
       await assert.rejects(runClientsReplyTool(context, { ...args, text: 'Changed unreviewed words.' }), /could not be sent/)
       assert.equal(received.length, 0)
       await runClientsReplyTool(context, args)
       assert.equal(received.length, 1, 'an explicit human-approved send uses the ordinary durable transport')
+      delete context.actorContext.approval
+      await assert.rejects(runClientsReplyTool(context, args), /could not be sent/)
+      assert.equal(received.length, 1, 'a same-key replay cannot bypass the consumed human decision')
     })
   })
 })
 
-databaseTest('auto to draft revocation between reply claim and SMTP admission prevents dispatch', async () => {
+databaseTest('approval revoked between reply claim and SMTP admission prevents dispatch even in legacy auto mode', async () => {
   await withEmail(async (fixture) => {
     await fixture.grant('auto', fixture.endpointId)
     await fixture.activate()
@@ -136,19 +135,20 @@ databaseTest('auto to draft revocation between reply claim and SMTP admission pr
       organizationId: fixture.organizationId, conversationId: conversation.id, streamId: inbound.streamId!,
       inReplyToMessageId: inbound.id, idempotencyKey: randomUUID(), body: 'This was automatic.',
       expectedRevision: conversation.revision, expectedSendFenceRevision: conversation.sendFenceRevision,
-      author: { kind: 'agent', agentId: fixture.agentId }, authorize: async () => {
+      author: { kind: 'agent', agentId: fixture.agentId }, authorize: async () => true,
+      authorizeDraftSend: async () => {
         checks += 1
-        if (checks === 2) await fixture.grant('draft', fixture.endpointId)
-        return true
+        return checks === 1
       },
     }, { encryptionSecret: META_WORKER_ENCRYPTION, sendMailbox: async () => { smtp += 1 } }))
     assert.equal(smtp, 0)
+    assert.equal(checks, 2, 'the final transport boundary independently rereads the human decision')
     assert.equal((await fixture.prisma.commsMessage.findFirstOrThrow({ where: {
       conversationId: conversation.id, kind: 'outbound' } })).deliveryState, 'failed')
   })
 })
 
-databaseTest('new email intake commits an agent wake, reads a token, sends once over SMTP and settles the obligation', async () => {
+databaseTest('legacy auto email intake requires review, then a human-approved send settles once over SMTP', async () => {
   await withEmail(async (fixture) => {
     const { prisma, organizationId, endpointId, agentId } = fixture
     await fixture.grant('auto', endpointId)
@@ -172,13 +172,20 @@ databaseTest('new email intake commits an agent wake, reads a token, sends once 
     const gate = await evaluateClientsSendGate(prisma, gateContext, {
       args: { replyToken: token }, purpose: CLIENTS_REPLY_PURPOSE,
     })
-    assert.equal(gate.required, false)
+    assert.equal(gate.required, true)
     assert.ok(room.roomChannelId)
     await withSmtp(async (send, received) => {
       context.commsMailboxSend = send
-      const result = await runClientsReplyTool(context, { replyToken: token, text: "Hello, I'm a good helper." })
+      const args = { replyToken: token, text: "Hello, I'm a good helper." }
+      await assert.rejects(runClientsReplyTool(context, args), /could not be sent/)
+      assert.equal(received.length, 0, 'an automatic customer wake cannot send even under a legacy auto grant')
+      context.actorContext.approval = { approvalId: randomUUID(), approvalProof: 'not-a-consumed-human-receipt' }
+      await assert.rejects(runClientsReplyTool(context, args), /could not be sent/)
+      assert.equal(received.length, 0, 'an actor-supplied approval claim is not human authority')
+      await approveEmailReply(fixture, context, args)
+      const result = await runClientsReplyTool(context, args)
       assert.equal(result.outputPreview, 'Sent to the customer.')
-      const replay = await runClientsReplyTool(context, { replyToken: token, text: "Hello, I'm a good helper." })
+      const replay = await runClientsReplyTool(context, args)
       assert.equal(replay.outputPreview, 'Sent to the customer.')
       assert.equal(received.length, 1)
       assert.match(received[0]!, /^Auto-Submitted: auto-replied$/m)
@@ -192,7 +199,8 @@ databaseTest('new email intake commits an agent wake, reads a token, sends once 
     const answered = await prisma.commsMessage.findFirstOrThrow({ where: { conversationId: conversation.id, kind: 'inbound' } })
     assert.ok(answered.repliedAt)
     await fixture.sync([inbound])
-    assert.equal(await prisma.run.count({ where: { agentId } }), 1, 'duplicate intake does not wake again')
+    assert.equal(await prisma.run.count({ where: { agentId, continuationOfRunId: null } }), 1,
+      'duplicate intake does not create another customer wake')
   })
 })
 
@@ -292,8 +300,10 @@ databaseTest('ambiguous SMTP delivery keeps the claim and a replay never dispatc
     let calls = 0
     context.commsMailboxSend = async () => { calls += 1; throw new SmtpError('lost after DATA', null, 'transient', true) }
     const token = await replyToken(context)
-    await assert.rejects(runClientsReplyTool(context, { replyToken: token, text: 'Hello' }), /may or may not|Do not send/)
-    const replay = await runClientsReplyTool(context, { replyToken: token, text: 'Hello' })
+    const args = { replyToken: token, text: 'Hello' }
+    await approveEmailReply(fixture, context, args)
+    await assert.rejects(runClientsReplyTool(context, args), /may or may not|Do not send/)
+    const replay = await runClientsReplyTool(context, args)
     assert.match(replay.outputPreview, /may or may not/)
     assert.equal(calls, 1)
     const stream = await fixture.prisma.commsStream.findFirstOrThrow({ where: { endpointId: fixture.endpointId } })
@@ -329,7 +339,9 @@ databaseTest('forwarded copy imported first does not wake; explicitly addressed 
     const context = fixture.toolContext({ conversationId: original.id })
     await withSmtp(async (send, received) => {
       context.commsMailboxSend = send
-      await runClientsReplyTool(context, { replyToken: await replyToken(context), text: "Hello, I'm a good helper." })
+      const args = { replyToken: await replyToken(context), text: "Hello, I'm a good helper." }
+      await approveEmailReply(fixture, context, args)
+      await runClientsReplyTool(context, args)
       assert.equal(received.length, 1)
       assert.ok(received[0]!.includes(`From: ${fixture.address}`))
     })
