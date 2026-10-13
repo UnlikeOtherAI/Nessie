@@ -97,6 +97,18 @@ pre-egress expiry/payment, definitive refusal, concurrent endpoint restrictions,
 and paid recovery while a provider response remains uncertain. Manual tests
 retain the same dispatch fence and exact absence reconciliation.
 
+At `bbda68980`, the daily-measurement expansion correction passed the same
+Maxis runtime/worker typecheck and build graph (**66/66 tasks**, 64 cached),
+focused ESLint, **20 runtime tests** and **8 worker database tests**, all with
+zero skips or failures. The added database case retains the overdue snapshot
+and its original bytes/time, sends no new capacity request while measurement
+is due, still reads purchased headroom, and resumes a stable whole-block
+request after a completed scan. The pure boundary case checks exactly 24 hours,
+missing/future measurements and unsupported versions. The first lint run found
+one overlong fixture line; the corrected checkpoint passed before database tests
+ran. Per-test evidence is `measurement-hold-runtime-tests.log` and
+`measurement-hold-worker-tests.log`; the owned tunnel was stopped afterward.
+
 Evidence is outside the disposable checkout at
 `C:/Users/ondre/.nessie/testing/pricing-recovery-sol-20261013` on Maxis. The
 owned tunnel stops in the verification command's `finally`. No live payment,
