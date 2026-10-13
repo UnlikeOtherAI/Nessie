@@ -65,7 +65,7 @@ export const KanbanEpicGroup = ({
           </SortableContext> : null}
         </div>
       </div>
-      {ready || (open && ids.length === 0) ? (
+      {open && ids.length === 0 ? (
         <div className="px-2 py-1 text-xs text-[color:var(--tx3)]">{t('ticketGrouping.dropHere')}</div>
       ) : null}
     </div>

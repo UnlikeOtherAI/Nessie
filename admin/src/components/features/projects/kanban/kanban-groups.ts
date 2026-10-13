@@ -9,6 +9,21 @@ export const parseGroupContainer = (id: string) => {
   return prefix === 'group' && columnId && epicId ? { columnId, epicId } : null
 }
 
+/** Resolve the same visible insertion slot for the preview and the saved move. */
+export const kanbanDropSlot = (
+  containers: Record<string, string[]>, activeId: string, destination: { id: string; after: boolean },
+) => {
+  const targetGroup = parseGroupContainer(destination.id)
+  const containerId = targetGroup ? targetGroup.columnId : containers[destination.id] ? destination.id
+    : Object.keys(containers).find((key) => containers[key]?.includes(destination.id))
+  if (!containerId) return null
+  const siblings = containers[containerId]?.filter((id) => id !== activeId)
+  if (!siblings) return null
+  const targetIndex = siblings.indexOf(destination.id)
+  const index = targetIndex < 0 ? siblings.length : targetIndex + (destination.after ? 1 : 0)
+  return { containerId, beforeId: siblings[index] ?? null }
+}
+
 /** An epic is one record, projected into each column holding its visible children. */
 export const projectKanbanGroups = <T extends BoardListTicket>(
   nodes: BoardListNode<T>[], columnId: string | null, archiveId: string,
