@@ -265,8 +265,8 @@ the named monitor's unresolved authorization failure.
   repeats live viewer
   authorization before it opens. Search/read and Gmail-draft tools return the
   same canonical review references. `mailbox_compose` uses the universal
-  AgentCard form: **Send** authorizes the exact edited email through the live human Mail route,
-  while **Edit** claims and preserves
+  AgentCard form: **Send** is explicit human authority for the exact submitted
+  email through the current owner/team send service, while **Edit** claims and preserves
   the current non-secret draft fields without requiring an incomplete draft to
   pass send validation. It opens the canonical `/mail` composer through the
   shared router. Its opaque
@@ -526,15 +526,25 @@ Opening a conversation in Mail explicitly posts its displayed message IDs to
 only their `UNREAD` labels (requiring the already granted `gmail.modify`
 capability); IMAP adds `\Seen` only after live thread membership, UIDVALIDITY and
 current mailbox entitlement checks. Messages arriving after the displayed
-selection remain unread. Failed writes restore the list and refetch provider
+selection remain unread. Explicitly opening a conversation preview marks its
+displayed selection too; automatic preview offers and background reads remain PEEK. Failed writes restore the list and refetch provider
 truth; unread-only views optimistically remove the opened row.
 
 The canonical compose tool posts the existing AgentCard form directly. A mail
 form's Cancel uses a structural non-submitting action, claims the card once,
 closes it and publishes its updated state. It creates no response message,
 agent wake or inference continuation. Compose forms never park a waiting run.
-Send remains a human response and crosses the existing provider send and
-approval boundaries.
+Send directly uses the existing human connected-mail send service. The server-only
+`AgentCard.mailCompose` record fixes the source, account, folder and reply references;
+generic `card_post` cannot attach it. Current human ownership/team entitlement is
+checked again. The first press freezes the exact submitted recipients, subject
+and body, and the card UUID identifies the durable provider send. Identical lost-response
+retries never dispatch again; altered retries and Cancel/Edit after a send starts
+are refused. Gmail retains its existing undo interval. No Send response wakes a
+model or creates a second approval prompt; ordinary agent send tools retain their
+approval gates. IMAP reply UIDs retain their folder and UIDVALIDITY through PEEK.
+Human folder reads, mark-read writes, compose replies and cache keys use that
+same structural folder reference.
 
 Admin → Email addresses now joins the current viewer's personal mail accounts
 with the selected team's shared mailbox accounts from the existing account

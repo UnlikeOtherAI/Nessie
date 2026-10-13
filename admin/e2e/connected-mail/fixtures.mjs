@@ -290,6 +290,7 @@ export const createMailFixtures = ({ superAdmin = false } = {}) => {
         values: body.values ?? {},
       }
       if (body.actionKey === 'cancel') return json({ cardId: mailboxComposeCardId, status: 'dismissed' })
+      if (body.actionKey === 'send') return json({ cardId: mailboxComposeCardId, status: 'sent' })
       return json({ cardId: mailboxComposeCardId, responseMessageId: 'dddddddd-dddd-4ddd-8ddd-dddddddddddd', status: 'resolved' })
     }
     if (pathname === `/api/gmail/drafts/${gmailDraftId}` && method === 'GET') return json({

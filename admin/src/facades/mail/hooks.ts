@@ -31,10 +31,13 @@ export type ConnectedMailPage<T> = {
   estimate?: number
 }
 
-export type MailAddress = { accountId: string; source: ConnectedMailSource }
+export type MailAddress = { accountId: string; source: ConnectedMailSource; folder?: string }
 
 export const mailPath = ({ accountId, source }: MailAddress): string =>
   `/mail/${source}/${encodeURIComponent(accountId)}`
+
+export const mailFolderSearch = (address: MailAddress): string =>
+  address.folder ? `?folder=${encodeURIComponent(address.folder)}` : ''
 
 /**
  * `enabled` matters here: the chat doorway chip mounts on every message row, so
@@ -73,6 +76,7 @@ export const useConnectedMailThreads = (
     queryFn: async () => {
       if (!address) throw new Error(i18n.t('mailErrors.chooseMailbox', { ns: 'mailConnections' }))
       const params = new URLSearchParams({ pageSize: String(input.pageSize) })
+      if (address.folder) params.set('folder', address.folder)
       if (input.cursor) params.set('cursor', input.cursor)
       if (input.query) params.set('query', input.query)
       if (input.unreadOnly) params.set('unreadOnly', 'true')
@@ -103,7 +107,7 @@ export const fetchConnectedMailConversation = async (
 ): Promise<ConnectedMailConversation> => {
   if (!address || !threadId) throw new Error(i18n.t('mailErrors.chooseConversation', { ns: 'mailConnections' }))
   return ConnectedMailConversationSchema.parse(await apiClient.get(
-    `/api/mail/accounts/${address.source}/${encodeURIComponent(address.accountId)}/threads/${encodeURIComponent(threadId)}`,
+    `/api/mail/accounts/${address.source}/${encodeURIComponent(address.accountId)}/threads/${encodeURIComponent(threadId)}${address.folder ? `?folder=${encodeURIComponent(address.folder)}` : ''}`,
   ))
 }
 

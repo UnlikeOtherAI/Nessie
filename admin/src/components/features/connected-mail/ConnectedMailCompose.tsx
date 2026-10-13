@@ -289,6 +289,7 @@ export const ConnectedMailCompose = ({
         })
         : await send.mutateAsync({
           ...validInput,
+          folder: address.folder,
           idempotencyKey: requestId!,
         })
       const heldSend = gmailAction && result.status === 'sending' && result.sendAfter
