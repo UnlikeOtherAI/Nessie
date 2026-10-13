@@ -40,7 +40,7 @@ export const mailboxPagination = async (browser, artifacts, width, height) => {
     await page.reload()
     await size.waitFor()
     assert.equal(await size.inputValue(), '100')
-    await page.getByRole('option', { name: /Launch plan/ }).first().waitFor()
+    await page.getByRole('option', { name: /Launch checklist/ }).first().waitFor()
     await page.screenshot({ path: resolve(artifacts, `mail-100-reloaded-${width}.png`), fullPage: true })
     const geometry = await size.boundingBox()
     assert.ok(geometry && geometry.y + geometry.height <= height, 'Mailbox display control remains visible')
