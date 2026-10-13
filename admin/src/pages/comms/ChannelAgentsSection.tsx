@@ -190,7 +190,7 @@ export const ChannelAgentsSection = ({ endpoint }: { endpoint: CommsEndpoint }) 
     <section aria-labelledby="comms-channel-agents" className="space-y-2 border-t border-[color:var(--sep)] py-4">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h3 className="text-sm font-semibold text-[color:var(--tx)]" id="comms-channel-agents">
-          {t(endpoint.canManageAgents ? 'agents.title' : 'agents.activity')}
+          {t(endpoint.canManageAgents ? 'agents.title' : 'agentLine.activity')}
         </h3>
         {roomChannelId ? (
           <Link
