@@ -148,3 +148,10 @@ to typed busy and preserves the claim; it never treats denied access as absence.
 The concurrent stale-recovery fixture using an explicit native helper exercises
 this delete/inspection race. The next acquire can independently re-inspect after
 the kernel has finished, without a timed lease steal or manual lock deletion.
+
+
+`personal-inference-agent-create` checks the strict draft contract, actual owned
+source catalogue and atomic private-home/binding activation, plus rollback after
+consent withdrawal. It runs in the focused API auth gate with a migrated database;
+central execution remains pending. The HTTP draft catalogue fixture rejects any
+paid identity or subscription client access. No provider or avatar generation is involved.

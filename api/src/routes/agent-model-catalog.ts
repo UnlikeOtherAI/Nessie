@@ -7,7 +7,11 @@ import { listLocalInferenceModelOptions } from '../services/local-inference-mode
 import { AgentModelTeamQuerySchema, resolveAgentModelTeam } from './agent-model-team.js'
 import type { RouteDeps } from './types.js'
 
-export const registerAgentModelCatalogRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
+export const registerAgentModelCatalogRoutes = (
+  app: FastifyInstance,
+  deps: Pick<RouteDeps, 'prisma' | 'requireActorContext' | 'isAgentAccessibleToActor'
+    | 'subscriptionSecrets' | 'config' | 'ledgerIdentity'>,
+): void => {
   const { prisma, requireActorContext } = deps
   app.get('/api/agents/models', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
@@ -21,6 +25,17 @@ export const registerAgentModelCatalogRoutes = (app: FastifyInstance, deps: Rout
     const team = await resolveAgentModelTeam(deps, actorContext, reply, query.agentId)
     if (!team) return reply
     const { teamId } = team
+
+    if (query.scope === 'private_create') {
+      if (actorContext.actor.actorType !== 'user' || !teamId) return reply.code(403).send({
+        error: { code: 'PRIVATE_OWNER_REQUIRED', message: 'Choose a team to create your private agent.' },
+      })
+      const available = await listLocalInferenceModelOptions(prisma, {
+        config: deps.config, privateCreate: true,
+        organizationId: actorContext.tenant.organizationId, teamId, userId: actorContext.actor.actorId,
+      })
+      return createApiResponse(AgentModelOptionSchema.array().parse(available))
+    }
 
     // Two independent sources: the deployment's Ledger catalogue and this
     // person's own linked subscriptions. A Ledger failure must not hide the

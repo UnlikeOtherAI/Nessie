@@ -1,3 +1,5 @@
+import { createExecutorAgentRecord } from '../services/executor-agent-create.js'
+import { LocalInferenceBindingError } from '../services/local-inference-bindings.js'
 import { registerAgentIndexRoutes } from './agent-index.js'
 import { registerAgentModelCatalogRoutes } from './agent-model-catalog.js'
 import { agentRealtimeScopes, selectedTeamIdOf } from '@nessie/db'
@@ -190,7 +192,8 @@ export const registerAgentRoutes = (app: FastifyInstance, deps: RouteDeps): void
         visibility: body.visibility,
       })
       let modelSubscriptionId: string | null = null
-      if (body.model !== undefined || body.provider !== undefined || body.modelSubscriptionId !== undefined) {
+      if (!body.executorModelSelection
+        && (body.model !== undefined || body.provider !== undefined || body.modelSubscriptionId !== undefined)) {
         const selection = await assertAgentModelSelection(prisma, {
           subscriptionSecrets: deps.subscriptionSecrets,
           actingUserId: actorContext.actor.actorId,
@@ -215,7 +218,7 @@ export const registerAgentRoutes = (app: FastifyInstance, deps: RouteDeps): void
       // the same face this route gives. A failed picture never fails the
       // creation — the agent works without one, and the person can generate one
       // from the detail page.
-      const generatedAvatar = await generateAvatarForNewAgent({
+      const generatedAvatar = body.executorModelSelection ? null : await generateAvatarForNewAgent({
         actorContext,
         agent: {
           name: body.name,
@@ -242,7 +245,7 @@ export const registerAgentRoutes = (app: FastifyInstance, deps: RouteDeps): void
           userId: actorContext.actor.actorId,
         }),
       })
-      agent = await createAgentRecord(prisma, {
+      const createInput = {
         modelSubscriptionId,
         avatarAttachmentId: body.avatarAttachmentId ?? generatedAvatar?.avatarAttachmentId,
         avatarBackgroundColor: generatedAvatar?.avatarBackgroundColor,
@@ -264,8 +267,18 @@ export const registerAgentRoutes = (app: FastifyInstance, deps: RouteDeps): void
         speakingStyle: body.speakingStyle,
         toolPolicy: body.toolPolicy,
         visibility: body.visibility,
-      })
+      }
+      agent = body.executorModelSelection
+        ? await createExecutorAgentRecord(prisma, createInput, {
+          organizationId: actorContext.tenant.organizationId, teamId: actorContext.tenant.teamId,
+          userId: actorContext.actor.actorId, uoaIdentity: actorContext.actionContext.uoaIdentity,
+        }, body.executorModelSelection, deps.config)
+        : await createAgentRecord(prisma, createInput)
     } catch (error) {
+      if (error instanceof LocalInferenceBindingError) {
+        sendApiError(reply, error.code === 'NOT_FOUND' ? 404 : 403, error.code, error.message)
+        return reply
+      }
       if (sendProtectedPolicyError(reply, error)) return reply
       if (sendAgentManagementError(reply, error)) return reply
       if (sendAgentModelCatalogError(reply, error)) return reply

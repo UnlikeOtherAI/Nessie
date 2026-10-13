@@ -20,3 +20,11 @@ compatibility remain required.
 | Background automation | Remaining work: explicit durable owner authorization and local consent revocation | Currently refused without an authorized producer |
 | Host/availability public reads | Exact role and selected-team cloud hosts; own private builtin source and computer doorway | Actual DB/public route read fixtures |
 | Atomic new private custom agent | Remaining work: personal selection in create transaction | No Ledger-first creation allowed |
+
+
+Private custom creation now uses an atomic observed-source preparation/activation
+transaction, before any agent can be published on a default paid lane. Its API
+branch omits optional deployment avatar/style work. The private-create HTTP
+catalogue fixture throws if paid identity/subscription clients are reached; the
+DB fixtures check active exact-source binding/home publication and withdrawal
+rollback. These new fixtures are awaiting the central gate.
