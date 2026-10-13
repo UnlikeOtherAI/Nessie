@@ -1,4 +1,6 @@
 mod command;
+mod personal_state;
+mod personal_state_context;
 mod job_run;
 mod terminal_run;
 // The workspace commands act on inherited directory descriptors with `openat`
@@ -80,6 +82,37 @@ fn run(command: &Command) -> Result<(), NativeError> {
         // helper says nothing on success and leaves with the program's code.
         Command::JobRun(argv) => std::process::exit(job_run::run(argv)?),
         Command::TerminalRun(argv) => std::process::exit(terminal_run::run(argv)?),
+        Command::PersonalStateContext => {
+            personal_state_context::require_release()?;
+            let root = personal_state_context::protected_root()?;
+            println!("{}", serde_json::json!({"status":"verified", "protocolVersion":1,
+                "root":root, "durability":"process_crash", "kernelLock":true, "digestCas":true}));
+            Ok(())
+        }
+        Command::PersonalStateBarrier(path) => {
+            personal_state_context::require_release()?;
+            personal_state::barrier(path)?;
+            respond_state_security(&StateSecurityResponse { code: None, status: StateSecurityStatus::Verified });
+            Ok(())
+        }
+        Command::PersonalStateDirectory(path) => {
+            personal_state_context::require_release()?;
+            personal_state::ensure_directory(path)?;
+            respond_state_security(&StateSecurityResponse { code: None, status: StateSecurityStatus::Secured });
+            Ok(())
+        }
+        Command::PersonalStateReplace(path, expected) => {
+            personal_state_context::require_release()?;
+            personal_state::mutate(path, expected.as_deref(), Some(&personal_state::read_bytes()?))?;
+            respond_state_security(&StateSecurityResponse { code: None, status: StateSecurityStatus::Secured });
+            Ok(())
+        }
+        Command::PersonalStateDelete(path, expected) => {
+            personal_state_context::require_release()?;
+            personal_state::mutate(path, Some(expected), None)?;
+            respond_state_security(&StateSecurityResponse { code: None, status: StateSecurityStatus::Secured });
+            Ok(())
+        }
         Command::WorkspacePreflight => run_preflight(),
         Command::WorkspaceApply => run_promotion(),
         Command::SecureDirectory(path) => {
@@ -141,7 +174,12 @@ fn reject(command: Option<&Command>, error: &NativeError) {
             run_id: String::new(),
             status: PreflightStatus::Rejected,
         }),
-        Some(Command::SecureDirectory(_))
+        Some(Command::PersonalStateContext)
+        | Some(Command::PersonalStateDirectory(_))
+        | Some(Command::PersonalStateBarrier(_))
+        | Some(Command::PersonalStateReplace(_, _))
+        | Some(Command::PersonalStateDelete(_, _))
+        | Some(Command::SecureDirectory(_))
         | Some(Command::SecureServiceDirectory(_))
         | Some(Command::VerifyOwnerOnly(_))
         | Some(Command::VerifyOwnerOnlyFile(_))

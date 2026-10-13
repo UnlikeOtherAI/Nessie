@@ -31,6 +31,11 @@ pub enum Command {
     VerifyOwnerOnlyFile(String),
     /// Preserve a private file's DACL and make its owner the current account.
     SecureOwnerOnlyFile(String),
+    PersonalStateContext,
+    PersonalStateDirectory(String),
+    PersonalStateBarrier(String),
+    PersonalStateReplace(String, Option<String>),
+    PersonalStateDelete(String, String),
     WorkspaceApply,
     WorkspacePreflight,
 }
@@ -86,6 +91,21 @@ pub fn parse_command(arguments: &[String]) -> Result<Command, NativeError> {
         [command, separator, rest @ ..] if command == "terminal-run" && separator == "--" => {
             Ok(Command::TerminalRun(job_argv(rest)?))
         }
+        [command] if command == "personal-state-context" => Ok(Command::PersonalStateContext),
+        [command, path] if command == "personal-state-barrier" => {
+            Ok(Command::PersonalStateBarrier(state_path(path)?))
+        }
+        [command, path] if command == "personal-state-directory" => {
+            Ok(Command::PersonalStateDirectory(state_path(path)?))
+        }
+        [command, path, digest] if command == "personal-state-replace" => {
+            Ok(Command::PersonalStateReplace(state_path(path)?, crate::personal_state::expected(digest)?))
+        }
+        [command, path, digest] if command == "personal-state-delete" => {
+            let expected = crate::personal_state::expected(digest)?
+                .ok_or_else(|| NativeError::new("EXECUTOR_NATIVE_USAGE"))?;
+            Ok(Command::PersonalStateDelete(state_path(path)?, expected))
+        }
         [command] if command == "workspace-preflight" => Ok(Command::WorkspacePreflight),
         [command] if command == "workspace-apply" => Ok(Command::WorkspaceApply),
         [command, path] if command == "secure-directory" => {
@@ -118,6 +138,16 @@ mod tests {
 
     fn parse(values: &[&str]) -> Result<Command, &'static str> {
         parse_command(&arguments(values)).map_err(|error| error.code)
+    }
+
+    #[test]
+    fn personal_state_commands_keep_bytes_off_argv_and_require_exact_cas() {
+        assert_eq!(parse(&["personal-state-context"]), Ok(Command::PersonalStateContext));
+        assert_eq!(parse(&["personal-state-replace", "/state/profile.json", "absent"]),
+            Ok(Command::PersonalStateReplace("/state/profile.json".to_owned(), None)));
+        assert!(parse(&["personal-state-replace", "/state/profile.json", "absent", "secret"]).is_err());
+        assert!(parse(&["personal-state-delete", "/state/profile.json", "absent"]).is_err());
+        assert!(parse(&["personal-state-delete", "/state/profile.json", "bad-digest"]).is_err());
     }
 
     #[test]
