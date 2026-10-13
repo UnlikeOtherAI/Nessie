@@ -97,6 +97,7 @@
   "config": {
     "effort": "Bemühung",
     "effortHelp": "Wie intensiv das Modell denkt. Es schränkt nicht ein, was eine Aufgabe ausgeben darf.",
+    "personalEffortRequired": "Dieses ChatGPT-Modell benötigt Schlussfolgerungen. Wählen Sie eine unterstützte Stufe oder ein anderes Modell.",
     "effortHints": {
       "max": "maximaler Denkaufwand",
       "high": "gründliches Denken in mehreren Schritten",

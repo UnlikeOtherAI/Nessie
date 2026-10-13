@@ -6,6 +6,14 @@ All identified design blockers are resolved; implementation may proceed against
 this plan. Approval is a design review, not OpenAI partner approval or a
 substitute for implementation tests, rendered/native flows or live verification.
 
+The immediate delivery milestone is the installed Linux executor journey from
+sign-in through private-agent selection and streamed answer to restart,
+reconnect and disconnect. Windows/macOS activation and background automation
+remain unfinished plan scope until separately verified; this milestone is not
+completion of the multiplatform plan. Do not expand custody work into a general
+terminal/coding sandbox, add account surfaces, or refactor unrelated UOA debt
+before proving that usable path. Hosted activation still awaits partner approval.
+
 ## Outcome and scope
 
 A person connects their own ChatGPT account on their computer. They can select

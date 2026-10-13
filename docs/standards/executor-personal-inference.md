@@ -303,6 +303,14 @@ generation before reaching cache, so a late response from a prior API origin,
 account, organisation or team cannot paint after a switch. Reauthentication of
 the same identity still gets a fresh generation. Server scope remains authority.
 
+A missing personal model offers repair in Connected accounts, not organisation
+model administration. Its warning uses the source label and never renders the
+opaque profile namespace from the stored model identifier.
+The shared model label also names the personal plan on About. Unsupported stored
+`none` effort stays visible with a localized repair message and blocks saving;
+the picker never changes it silently or offers it for ChatGPT. Supported effort
+choices include `max`. Shared agent configuration is not changed by private funding.
+
 Optional message embeddings retain server-derived per-message source admission.
 Send and completion producers stamp it under the same agent model Save lock;
 private PA/Designer choices resolve the channel's exact sole-reader grant before
