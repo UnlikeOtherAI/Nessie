@@ -127,5 +127,6 @@
   "endorseSkill": "Schválit tuto verzi pro Nessie",
   "endorsementHelp": "Schválení platí pro aktuální pokyny a údaje. Po úpravě je nutné novou verzi znovu schválit.",
   "licenseNotices": "Licence a oznámení",
-  "distribution": "Distribuovaná verze"
+  "distribution": "Distribuovaná verze",
+  "reloadLatest": "Načíst aktuální verzi"
 }

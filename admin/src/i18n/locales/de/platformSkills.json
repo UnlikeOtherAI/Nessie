@@ -127,5 +127,6 @@
   "endorseSkill": "Diese Version für Nessie freigeben",
   "endorsementHelp": "Die Freigabe gilt für die aktuellen Anweisungen und Angaben. Nach Änderungen muss die neue Version erneut freigegeben werden.",
   "licenseNotices": "Lizenz und Hinweise",
-  "distribution": "Verteilte Version"
+  "distribution": "Verteilte Version",
+  "reloadLatest": "Aktuelle Version laden"
 }
