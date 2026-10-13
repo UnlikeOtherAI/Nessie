@@ -148,6 +148,27 @@ databaseTest('approval revoked between reply claim and SMTP admission prevents d
   })
 })
 
+databaseTest('an on-request agent can propose a manually requested email and send only its reviewed continuation', async () => {
+  await withEmail(async (fixture) => {
+    await fixture.grant('draft', fixture.endpointId)
+    await fixture.activate()
+    await fixture.sync([message()])
+    await fixture.grant('on_request', fixture.endpointId)
+    const conversation = await conversationOf(fixture)
+    const context = fixture.toolContext({ conversationId: conversation.id, wake: false })
+    const args = { replyToken: await replyToken(context), text: 'The answer you asked me to prepare.' }
+    await withSmtp(async (send, received) => {
+      context.commsMailboxSend = send
+      await assert.rejects(runClientsReplyTool(context, args), /could not be sent/)
+      assert.equal(received.length, 0)
+      await approveEmailReply(fixture, context, args)
+      await runClientsReplyTool(context, args)
+      await runClientsReplyTool(context, args)
+      assert.equal(received.length, 1, 'manual mode retains a reachable, exact human Send with same-key recovery')
+    })
+  })
+})
+
 databaseTest('legacy auto email intake requires review, then a human-approved send settles once over SMTP', async () => {
   await withEmail(async (fixture) => {
     const { prisma, organizationId, endpointId, agentId } = fixture
