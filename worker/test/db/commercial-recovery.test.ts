@@ -174,7 +174,8 @@ test('phone release is exact, fresh, concurrent-safe and resumes lost provider s
         resource_id: acquisition.id, account_sid: accountSid, phone_number_sid: providerSid,
         valid_until: new Date(Date.now() + 5000).toISOString(),
       }) },
-      readNumber: async () => present ? { sid: providerSid, account_sid: accountSid, phone_number: number.number } : null,
+      readNumber: async () => present
+        ? { sid: providerSid, account_sid: accountSid, phone_number: number.number } : null,
       releaseNumber: async (_provider, sid) => { assert.equal(sid, providerSid); calls++; present = false
         throw new Error('provider succeeded but response lost') },
       endNumberBilling: async id => { assert.equal(id, acquisition.id); ends++ },
@@ -211,13 +212,18 @@ test('pre-egress payment/expiry and definitive refusal restore the reversible ho
       provider: { config: { accountSid } } as CommercialPhoneDeps['provider'],
       authority: { phoneRelease: async () => {
         reads++
-        const authorized = mode !== 'paid' && !(mode === 'paid-before-egress' && reads % 2 === 0)
+        if (mode === 'concurrent-restriction' && reads % 2 === 0) {
+          await f.prisma.commsEndpoint.update({ where: { id: endpoint.id }, data: { status: 'disconnected' } })
+        }
+        const authorized = mode !== 'paid'
+          && !(['paid-before-egress', 'concurrent-restriction'].includes(mode) && reads % 2 === 0)
         return { schema_version: 1, product: 'nessie', organisation_id: f.org.externalOrgId!,
           incident_id: f.event.incident_id, resource_id: acquisition.id, authorized,
           account_sid: accountSid, phone_number_sid: providerSid,
           valid_until: new Date(Date.now() + (mode === 'expired-before-egress' && reads % 2 === 0 ? -1 : 5000)).toISOString() }
       } },
-      readNumber: async () => present ? { sid: providerSid, account_sid: accountSid, phone_number: number.number } : null,
+      readNumber: async () => present
+        ? { sid: providerSid, account_sid: accountSid, phone_number: number.number } : null,
       releaseNumber: async () => { calls++
         if (mode === 'definite') throw new SmsProviderError('TWILIO_21211', false)
         throw new SmsProviderError('TRANSPORT_UNAVAILABLE', true)
@@ -230,6 +236,10 @@ test('pre-egress payment/expiry and definitive refusal restore the reversible ho
       assert.equal((await f.prisma.commsEndpoint.findUniqueOrThrow({ where: { id: endpoint.id } })).status, 'active')
     }
     assert.equal(calls, 1, 'expiry/payment never sent DELETE')
+    mode = 'concurrent-restriction'; reads = 0
+    await recoverCommercialPhoneRelease(deps, f.org.id, f.org.externalOrgId!, f.event)
+    assert.equal((await f.prisma.commsEndpoint.findUniqueOrThrow({ where: { id: endpoint.id } })).status, 'disconnected',
+      'restoration cannot overwrite a concurrent deliberate endpoint restriction')
     mode = 'uncertain'; reads = 0
     await recoverCommercialPhoneRelease(deps, f.org.id, f.org.externalOrgId!, f.event)
     mode = 'paid'

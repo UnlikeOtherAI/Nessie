@@ -59,7 +59,9 @@ export const dispatchSmsReleaseOperation = async (
     const uncertain = dispatched && (!(error instanceof SmsProviderError) || error.uncertain)
     await deps.prisma.$transaction(async tx => {
       await lockSmsNumber(tx, input.numberId)
-      const current = await tx.smsOperation.findUniqueOrThrow({ where: { id: input.operationId }, include: { number: true } })
+      const current = await tx.smsOperation.findUniqueOrThrow({
+        where: { id: input.operationId }, include: { number: true },
+      })
       if (current.state === 'succeeded' || current.number?.status === 'released') return
       await tx.smsOperation.update({ where: { id: current.id }, data: {
         state: uncertain ? 'uncertain' : 'failed',

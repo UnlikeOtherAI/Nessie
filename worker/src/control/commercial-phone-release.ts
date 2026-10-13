@@ -19,6 +19,7 @@ export type CommercialPhoneDeps = {
 const Binding = z.object({ commercial: z.object({ incidentId: z.string(), resourceId: z.string(),
   accountSid: z.string(), providerSid: z.string() }), priorStatus: z.string(),
   fencedRevision: z.number().int().optional(), priorEndpointId: z.string().nullable().optional(),
+  endpointFenceVersion: z.string().regex(/^\d+$/).nullable().optional(),
   priorEndpointStatus: z.enum(['active', 'read_only', 'disconnected']).nullable().optional() })
 
 /** The commercial principal enters the same durable operation/dispatch/reconcile core as human release. */
@@ -79,15 +80,20 @@ export const recoverCommercialPhoneRelease = async (
       || !valid(verdict)) throw new Error('COMMERCIAL_PHONE_BINDING_CHANGED')
     const allocation = await tx.smsAllocation.findFirst({ where: { numberId: number.id, endedAt: null },
       include: { endpoint: { select: { status: true } } } })
+    let endpointFenceVersion: string | null = null
     if (allocation) {
       await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${allocation.endpointId}))`
       await advanceCommsEndpointFences(tx, allocation.endpointId)
       await tx.commsEndpoint.update({ where: { id: allocation.endpointId }, data: { status: 'read_only' } })
+      const versions = await tx.$queryRaw<Array<{ version: string }>>`SELECT xmin::text AS version
+        FROM comms_endpoints WHERE id = ${allocation.endpointId}::uuid`
+      endpointFenceVersion = versions[0]?.version ?? null
     }
     await tx.smsNumber.update({ where: { id: number.id }, data: { status: 'suspended', revision: { increment: 1 } } })
     const input = { commercial: { incidentId: event.incident_id, resourceId: event.resource_id!,
       accountSid: number.accountSid, providerSid: number.providerSid! },
       priorStatus: current.status, fencedRevision: current.revision + 1,
+      endpointFenceVersion,
       priorEndpointId: allocation?.endpointId ?? null, priorEndpointStatus: allocation?.endpoint.status ?? null }
     const operation = concurrent
       ? await tx.smsOperation.update({ where: { id: concurrent.id }, data: { state: 'dispatching', errorCode: null, input } })
@@ -107,13 +113,18 @@ export const recoverCommercialPhoneRelease = async (
     restoreDefiniteFailure: async (tx, numberId) => {
       const current = await tx.smsNumber.findUniqueOrThrow({ where: { id: numberId } })
       if (current.status !== 'suspended' || current.revision !== binding.fencedRevision) return
-      await tx.smsNumber.update({ where: { id: numberId }, data: { status: binding.priorStatus, revision: { increment: 1 } } })
-      if (binding.priorEndpointId && binding.priorEndpointStatus) {
+      await tx.smsNumber.update({ where: { id: numberId }, data: {
+        status: binding.priorStatus, revision: { increment: 1 },
+      } })
+      if (binding.priorEndpointId && binding.priorEndpointStatus && binding.endpointFenceVersion) {
+        await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${binding.priorEndpointId}))`
         const allocation = await tx.smsAllocation.findFirst({ where: {
           numberId, endedAt: null, endpointId: binding.priorEndpointId,
         } })
-        if (allocation) await tx.commsEndpoint.update({ where: { id: binding.priorEndpointId },
-          data: { status: binding.priorEndpointStatus } })
+        if (allocation) await tx.$executeRaw`UPDATE comms_endpoints SET
+          status = ${binding.priorEndpointStatus}::"CommsEndpointStatus", updated_at = NOW()
+          WHERE id = ${binding.priorEndpointId}::uuid AND status = 'read_only'::"CommsEndpointStatus"
+            AND xmin::text = ${binding.endpointFenceVersion}`
       }
     },
   }, { numberId: number.id, operationId: claimed.id, providerSid: number.providerSid })
