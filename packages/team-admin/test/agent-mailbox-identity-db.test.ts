@@ -100,7 +100,8 @@ dbTest('mailbox identities preserve PA collision reservations across teams and p
     const retiredLabel = first.address.slice(0, first.address.indexOf('@')).slice(0, -3)
     assert.equal(await previewPersonalAssistantLocalPart(prisma, {
       organizationId: org.id, principalRef: `new-${randomUUID()}`, baseLabel: retiredLabel,
-    }), `${retiredLabel}.2.pa`, 'a new base cannot reuse a retired final local part')
+    }), `${retiredLabel}.${retiredLabel === 'jane.smith' ? 4 : 2}.pa`,
+    'a new subject cannot reuse a retired final local part or reserved number')
     const normalHomeThread = await prisma.thread.findFirstOrThrow({ where: { channelId: first.channelId,
       emailConversation: { is: null } } })
     assert.equal(await prisma.thread.count({ where: { id: normalHomeThread.id,
