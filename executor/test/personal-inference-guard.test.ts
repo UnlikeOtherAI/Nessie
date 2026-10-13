@@ -346,3 +346,27 @@ test('an unresolved native credential writer prevents last-profile deactivation 
     await guard.assertExecutionAuthority(null)
   } finally { await clean() }
 })
+
+
+test('boot-born credential claims do not confuse repeated Linux PID/start ticks after a reboot', async () => {
+  const { directory, clean } = await fixture()
+  const originalBoot = '11111111-1111-4111-8111-111111111111'
+  let boot: string | undefined = originalBoot
+  const guard = PersonalInferenceGuard.open({ directory, security,
+    processIdentity: async () => ({ pid: 2_000_000_000, startedAt: '100', bootId: originalBoot }),
+    kernelBootId: async () => boot, verifyRuntimeInventory: async () => true,
+    admissionLock: { processes: {
+      identify: async (pid) => ({ pid, startedAt: pid === process.pid ? '1' : '100' }), isAlive: () => true,
+    } },
+  })
+  try {
+    await guard.activate(protection, async () => undefined)
+    assert.equal((await guard.status()).registrations[0]!.bootId, originalBoot)
+    await assert.rejects(guard.deactivate(protection.profileId, async () => undefined), /credential_process_live/u)
+    boot = undefined
+    await assert.rejects(guard.deactivate(protection.profileId, async () => undefined), /credential_process_live/u)
+    boot = '22222222-2222-4222-8222-222222222222'
+    await guard.deactivate(protection.profileId, async () => undefined)
+    assert.equal((await guard.status()).protection, null)
+  } finally { await clean() }
+})
