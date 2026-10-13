@@ -7,6 +7,7 @@ export const ExecutorChatgptContextSchema = z.object({
   nonce: z.string().regex(/^[A-Za-z0-9_-]{32,128}$/u),
   executorId: z.string().uuid(),
   hostId: z.string().uuid(),
+  hostConnectionEpoch: z.string().regex(/^[1-9][0-9]{0,18}$/u),
   delegationId: z.string().uuid(), profileId: z.string().uuid(), role: z.literal('chatgpt'),
   publicKeyFingerprint: z.string().regex(/^sha256:[a-f0-9]{64}$/u),
   connectionEpoch: z.string().regex(/^[1-9][0-9]{0,18}$/u),

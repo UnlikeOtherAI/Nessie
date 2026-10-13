@@ -52,7 +52,8 @@ test('public profile projection and exact selected-team filtering never read cre
   const f = await fixture()
   try {
     const intent = { version: 1 as const, kind: 'personal-chatgpt-connect' as const,
-      apiOrigin: 'https://nessie.example', executorId: randomUUID(), organizationId: randomUUID(), teamId: randomUUID() }
+      apiOrigin: 'https://nessie.example', executorId: randomUUID(),
+      organizationId: randomUUID(), teamId: randomUUID() }
     const record = ChatgptProfileRecordSchema.parse({ apiOrigin: intent.apiOrigin, executorId: intent.executorId,
       organizationId: intent.organizationId, teamId: intent.teamId,
       format: 1, revision: 0, profileId: f.profileId, phase: 'disconnected', reason: null,

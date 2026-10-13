@@ -501,3 +501,15 @@ or retries the predecessor. Ordinary refresh changes token revision only. Remote
 revocation failure still removes local tokens and confirms the native mutation
 barrier; final host-fence removal remains a separate public controller's process
 clearance operation. Deterministic transaction fixtures are not activation proof.
+
+
+The local companion renews its profile authority through the existing paired API
+transport. It reloads exact local executor/origin/epoch before the challenge and
+after confirmation, validates the server-built digest, exact selected team/owner,
+issued key fingerprint, expiry and nonce, and proves possession of the user-local
+Ed25519 key. The context exposes distinct server-derived `hostConnectionEpoch`
+and parent `connectionEpoch`; a host reconnect never assumes epoch 1. Parent/key
+changes during confirmation fence the response. These tests use signed deterministic
+Nessie responses, not real UOA or provider credentials. Windows production must
+supply its approved interactive-user/service attestation path instead of reading a
+service machine key into this process.
