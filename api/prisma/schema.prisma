@@ -10047,6 +10047,7 @@ enum EmailDeliveryState {
   delivery_unknown
   bounced
   complained
+  cancelled
 }
 
 enum EmailDomainStatus {
@@ -13346,6 +13347,8 @@ model EmailMessageProcessing {
   indexAttempts Int @default(0) @map("index_attempts")
   admissionState String @default("pending") @map("admission_state")
   admissionAttempts Int @default(0) @map("admission_attempts")
+  authorizationOrigin Json? @map("authorization_origin")
+  authorizationHash String? @map("authorization_hash")
   admissionDecision Json? @map("admission_decision")
   leaseToken String? @map("lease_token") @db.Uuid
   leaseUntil DateTime? @map("lease_until")
