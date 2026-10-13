@@ -51,7 +51,8 @@ export const createChatgptBackend = (auth: ChatgptAuthProvider, options: {
       const source = input.attempt.inferenceSource
       if (source?.kind !== 'chatgpt') throw new ChatgptError('chatgpt_policy_denied', 'not_sent')
       const model = observed.get(input.attempt.modelName)
-      if (!model || model.manifestDigest !== input.attempt.modelDigest || !sameChatgptSource(source, model.inferenceSource)) {
+      if (!model || model.manifestDigest !== input.attempt.modelDigest
+        || !sameChatgptSource(source, model.inferenceSource)) {
         throw new ChatgptError('chatgpt_model_missing', 'not_sent')
       }
       // Required caps refuse before resolving any credential or spending a request.

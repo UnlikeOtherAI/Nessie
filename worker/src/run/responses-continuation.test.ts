@@ -31,4 +31,10 @@ test('redaction conflict blocks persistence of immutable raw provider state', ()
   original.content = 'Safe answer'
   original.toolCalls = [{ toolCallId: 'call', toolName: 'send', arguments: { body: 'api_key=abcdefghijklmnopqrstuv' } }]
   assert.throws(() => redactMessageContent(original), /RESPONSES_CONTINUATION_REDACTION_REQUIRED/)
+  original.toolCalls = []
+  original.responsesContinuation!.outputItemsJson = JSON.stringify([
+    { id: 'reasoning', type: 'reasoning', encrypted_content: 'opaque-ciphertext',
+      summary: [{ type: 'summary_text', text: 'api_key=abcdefghijklmnopqrstuv' }] },
+  ])
+  assert.throws(() => redactMessageContent(original), /RESPONSES_CONTINUATION_REDACTION_REQUIRED/)
 })
