@@ -114,6 +114,9 @@ Sender-grouped inbox history, selected-email instructions and reviewed exact rep
 
 Clients' AI Email draft form and verbatim human reply actions follow [email reply verification](docs/testing/clients-ai-email.md).
 
+Gmail frozen human Send and held-send recovery use `test:gmail-send-authorization`
+through Turbo with an exclusive `DATABASE_URL`; see [Google authorization](docs/standards/google-workspace.md#held-gmail-sends-and-verification).
+
 Shared email Clients responder intake, SMTP admission and loop protection use
 `test:clients-email` through Turbo with `DATABASE_URL` exported; see
 [connected mailboxes](docs/standards/connected-mailboxes.md#shared-mailbox-enrollment-in-clients).

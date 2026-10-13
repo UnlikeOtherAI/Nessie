@@ -44,7 +44,7 @@ test('a raw resumed payload proof cannot authorize a Gmail send handler', async 
   )
 })
 
-test('a trusted standing decision reaches Gmail send without a second grant check', async () => {
+test('a legacy standing decision cannot authorize Gmail send', async () => {
   const context = {
     agentId: 'agent-1',
     actorContext: {
@@ -74,6 +74,6 @@ test('a trusted standing decision reaches Gmail send without a second grant chec
 
   await assert.rejects(
     runGmailDraftSendTool(context as never, { draftId: DRAFT }),
-    /already been sent or is being sent/i,
+    /need approval before sending/i,
   )
 })
