@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { randomUUID } from 'node:crypto'
+import { readFile } from 'node:fs/promises'
 import { PrismaClient } from '@prisma/client'
 import { canReadAgentMailbox } from '@nessie/runtime'
 import { createAgentMailbox, loadAgentMailbox, updateAgentMailbox,
@@ -99,6 +100,47 @@ dbTest('ordinary agent names are atomically unique within a team across Unicode/
     assert.equal(loser.reason.code, 'P2002')
   } finally {
     await prisma.organization.delete({ where: { id: org.id } })
+    await prisma.$disconnect()
+  }
+})
+
+dbTest('approved name remediation retains the oldest, avoids reserved suffixes and records exact changes', async () => {
+  const prisma = new PrismaClient()
+  const schema = `email_name_upgrade_${randomUUID().replaceAll('-', '')}`
+  const rolledBack = new Error('scratch schema rolled back')
+  try {
+    const migration = await readFile(new URL(
+      '../../../api/prisma/migrations/20261013115900_remediate_approved_agent_name_collisions/migration.sql',
+      import.meta.url), 'utf8')
+    await prisma.$transaction(async (tx) => {
+      await tx.$executeRawUnsafe(`CREATE SCHEMA "${schema}"`)
+      await tx.$executeRawUnsafe(`SET LOCAL search_path TO "${schema}", public`)
+      await tx.$executeRawUnsafe(`CREATE TABLE agents (
+        id UUID PRIMARY KEY, team_id UUID, name TEXT, created_at TIMESTAMP, updated_at TIMESTAMP,
+        deleted_at TIMESTAMP, parent_agent_id UUID, system_managed BOOLEAN NOT NULL DEFAULT false
+      )`)
+      const team = randomUUID()
+      const older = randomUUID()
+      const newer = randomUUID()
+      await tx.$executeRaw`INSERT INTO agents (id, team_id, name, created_at) VALUES
+        (${older}::uuid, ${team}::uuid, 'Scout', '2026-01-01'),
+        (${newer}::uuid, ${team}::uuid, 'sCoUt', '2026-01-02'),
+        (${randomUUID()}::uuid, ${team}::uuid, 'Scout (2)', '2026-01-01')`
+      const start = migration.indexOf('DO $$')
+      for (const statement of migration.slice(0, start).split(';').filter((part) => part.trim())) {
+        await tx.$executeRawUnsafe(statement)
+      }
+      await tx.$executeRawUnsafe(migration.slice(start))
+      const changes = await tx.$queryRaw<Array<{ agent_id: string; old_name: string; new_name: string }>>`
+        SELECT agent_id, old_name, new_name FROM agent_name_remediations`
+      assert.deepEqual(changes, [{ agent_id: newer, old_name: 'sCoUt', new_name: 'sCoUt (3)' }])
+      const retained = await tx.$queryRaw<Array<{ name: string }>>`SELECT name FROM agents WHERE id = ${older}::uuid`
+      assert.equal(retained[0]?.name, 'Scout')
+      throw rolledBack
+    }, { timeout: 20_000 })
+  } catch (error) {
+    if (error !== rolledBack) throw error
+  } finally {
     await prisma.$disconnect()
   }
 })
