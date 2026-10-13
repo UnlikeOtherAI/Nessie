@@ -147,57 +147,59 @@ dbTest('actual POST private executor creation reaches no paid catalogue, avatar 
     if (!Reflect.has(target, property)) throw new Error(`Unexpected route dependency: ${String(property)}`)
     return Reflect.get(target, property)
   } }) as RouteDeps
-  try {
-    registerAgentRoutes(app, strictDeps)
-    const response = await app.inject({ method: 'POST', url: '/api/agents', payload: {
-      name: 'Atomic private executor', visibility: 'private', systemPrompt: 'Private core instruction.',
-      speakingStyle: 'Private style instruction.', executorModelSelection: {
-        hostId: f.host.id, modelName: f.pin.modelName, manifestDigest: f.pin.modelDigest,
-      },
-    } })
-    assert.equal(response.statusCode, 201, response.body)
-    const created = response.json().data
-    createdId = created.id
-    assert.equal(created.provider, 'executor/chatgpt')
-    assert.ok(created.homeChannelId)
-    assert.ok(created.localInferenceBindingId)
-    assert.equal((await f.prisma.agentLocalInferenceBinding.findUniqueOrThrow({
-      where: { id: created.localInferenceBindingId } })).status, 'active')
-    const core = await f.prisma.agentCoreDocument.findMany({ where: { agentId: created.id },
-      include: { page: { include: { versions: true } } } })
-    assert.equal(core.length, 2)
-    for (const document of core) {
-      assert.ok(document.page.versions.length > 0)
-      assert.ok(document.page.versions.every(version => version.embeddingSource === 'omitted_private_source'))
-    }
-    // Delayed jobs retain original source after the mutable agent returns to a paid choice.
-    await f.prisma.agent.update({ where: { id: created.id }, data: {
-      provider: 'openai', model: 'paid-model', localInferenceBindingId: null,
-    } })
-    const refusedClient = new Proxy({}, { get() { throw new Error('Delayed private core reached model client') } })
-    for (const document of core) for (const version of document.page.versions) {
-      await executeKnowledgeEmbedJob({ prisma: f.prisma, modelClient: refusedClient as ModelClient }, {
-        organizationId: f.seed.organizationId, pageId: document.page.id, versionId: version.id,
-        origin: { actorType: 'user', actorId: f.owner.id, userId: f.owner.id, teamId: f.teamId,
-          agentId: created.id, runId: f.pin.personalAuthority.runId, requestId: randomUUID() },
-      })
-      assert.equal(await f.prisma.$transaction(tx => admitKnowledgeEmbeddingSourceInTransaction(tx, {
-        versionId: version.id, organizationId: f.seed.organizationId,
-      })), false)
-      await assert.rejects(f.prisma.knowledgePageVersion.update({ where: { id: version.id },
-        data: { embeddingSource: 'deployment' } }))
-    }
-    assert.equal((await f.prisma.agentCoreDocumentMigration.findUniqueOrThrow({
-      where: { agentId: created.id } })).documentCount, 2)
-  } finally {
+  // TestContext reports cleanup errors separately; an assertion failure cannot be replaced by finally.
+  t.after(async () => {
     await app.close()
-    if (createdId) {
-      await f.prisma.agent.update({ where: { id: createdId }, data: { localInferenceBindingId: null } })
-      await f.prisma.agentLocalInferenceBinding.deleteMany({ where: { agentId: createdId } })
-      await f.prisma.channel.deleteMany({ where: { organizationId: f.seed.organizationId,
+    if (createdId) await f.prisma.$transaction(async tx => {
+      await tx.agent.update({ where: { id: createdId }, data: { localInferenceBindingId: null } })
+      await tx.agentLocalInferenceBinding.deleteMany({ where: { agentId: createdId } })
+      await tx.channel.deleteMany({ where: { organizationId: f.seed.organizationId,
         dmKey: { contains: createdId } } })
-      await f.prisma.agent.delete({ where: { id: createdId } })
-    }
+      await tx.knowledgeSpace.deleteMany({ where: { organizationId: f.seed.organizationId,
+        ownerAgentId: createdId } })
+      await tx.agent.delete({ where: { id: createdId } })
+    })
     await f.prisma.attachment.deleteMany({ where: { id: { in: [...bytes.keys()] } } })
+  })
+  registerAgentRoutes(app, strictDeps)
+  const response = await app.inject({ method: 'POST', url: '/api/agents', payload: {
+    name: 'Atomic private executor', visibility: 'private', systemPrompt: 'Private core instruction.',
+    speakingStyle: 'Private style instruction.', executorModelSelection: {
+      hostId: f.host.id, modelName: f.pin.modelName, manifestDigest: f.pin.modelDigest,
+    },
+  } })
+  assert.equal(response.statusCode, 201, response.body)
+  const created = response.json().data
+  createdId = created.id
+  assert.equal(created.provider, 'executor/chatgpt')
+  assert.ok(created.homeChannelId)
+  assert.ok(created.localInferenceBindingId)
+  assert.equal((await f.prisma.agentLocalInferenceBinding.findUniqueOrThrow({
+    where: { id: created.localInferenceBindingId } })).status, 'active')
+  const core = await f.prisma.agentCoreDocument.findMany({ where: { agentId: created.id },
+    include: { page: { include: { versions: true } } } })
+  assert.equal(core.length, 2)
+  for (const document of core) {
+    assert.ok(document.page.versions.length > 0)
+    assert.ok(document.page.versions.every(version => version.embeddingSource === 'omitted_private_source'))
   }
+  // Delayed jobs retain original source after the mutable agent returns to a paid choice.
+  await f.prisma.agent.update({ where: { id: created.id }, data: {
+    provider: 'openai', model: 'paid-model', localInferenceBindingId: null,
+  } })
+  const refusedClient = new Proxy({}, { get() { throw new Error('Delayed private core reached model client') } })
+  for (const document of core) for (const version of document.page.versions) {
+    await executeKnowledgeEmbedJob({ prisma: f.prisma, modelClient: refusedClient as ModelClient }, {
+      organizationId: f.seed.organizationId, pageId: document.page.id, versionId: version.id,
+      origin: { actorType: 'user', actorId: f.owner.id, userId: f.owner.id, teamId: f.teamId,
+        agentId: created.id, runId: f.pin.personalAuthority.runId, requestId: randomUUID() },
+    })
+    assert.equal(await f.prisma.$transaction(tx => admitKnowledgeEmbeddingSourceInTransaction(tx, {
+      versionId: version.id, organizationId: f.seed.organizationId,
+    })), false)
+    await assert.rejects(f.prisma.knowledgePageVersion.update({ where: { id: version.id },
+      data: { embeddingSource: 'deployment' } }))
+  }
+  assert.equal((await f.prisma.agentCoreDocumentMigration.findUniqueOrThrow({
+    where: { agentId: created.id } })).documentCount, 2)
 })
