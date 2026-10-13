@@ -322,6 +322,19 @@ jobs:
           RETRY
           bash -n "$RUNNER_TEMP/ssh-retry.sh"
 
+      # This policy lives in the CURRENT workflow, before checking out/syncing
+      # any older candidate's deployment scripts. The host guard is protected
+      # outside releases and refuses pre-retirement source on every promotion.
+      - name: Enforce persistent host compatibility floor
+        run: |
+          version=0
+          if [ -f infrastructure/compose/deployment-compatibility ]; then
+            version="$(cat infrastructure/compose/deployment-compatibility)"
+          fi
+          printf '%s\n' "$version" | bash "$RUNNER_TEMP/ssh-retry.sh" -- \
+            ssh -i ~/.ssh/id_ed25519 "$DEPLOY_USER@$DEPLOY_HOST" \
+              'if [ -f /var/lib/nessie-deployment/credential-authority-guard.sh ]; then bash /var/lib/nessie-deployment/credential-authority-guard.sh check-source; elif [ -e /var/lib/nessie-deployment/compatibility-floor ]; then echo "Missing persistent compatibility guard" >&2; exit 1; fi'
+
       - name: Sync source to host
         # Mirror the tree with --delete so files REMOVED from the repo don't
         # linger on the host and get compiled into the image. Without it, the
@@ -440,4 +453,4 @@ jobs:
               "docker login ghcr.io -u '$REGISTRY_USER' --password-stdin"
           bash "$RUNNER_TEMP/ssh-retry.sh" -- \
             ssh -i ~/.ssh/id_ed25519 "$DEPLOY_USER@$DEPLOY_HOST" \
-              "cd /srv/nessie && NESSIE_IMAGE_REPO='$IMAGE_REPO' NESSIE_IMAGE_TAG='$IMAGE_TAG' bash infrastructure/compose/redeploy.sh"
+              "cd /srv/nessie && export NESSIE_IMAGE_REPO='$IMAGE_REPO' NESSIE_IMAGE_TAG='$IMAGE_TAG'; if [ -f /var/lib/nessie-deployment/promote-compatible.sh ]; then bash /var/lib/nessie-deployment/promote-compatible.sh /srv/nessie; else bash infrastructure/compose/redeploy.sh; fi"
