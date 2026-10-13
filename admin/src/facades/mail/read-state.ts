@@ -20,7 +20,8 @@ export const useMarkConnectedMailRead = () => {
     },
     onMutate: async ({ address, threadId, messageIds }) => {
       const prefix = connectedMailKeys.threadLists(address)
-      await cache.cancelQueries({ queryKey: prefix })
+      // Cancel stale refreshes, but keep an initial list loading beside a direct open.
+      await cache.cancelQueries({ queryKey: prefix, predicate: (query) => query.state.data !== undefined })
       const previous = cache.getQueriesData<ConnectedMailPage<ConnectedMailThreadSummary>>({ queryKey: prefix })
       for (const [key, page] of previous) {
         if (!page) continue
@@ -43,6 +44,9 @@ export const useMarkConnectedMailRead = () => {
         cache.setQueryData(key, { ...page, items: page.items.flatMap((row) => row.id === threadId
           && row.messageCount <= messageIds.length ? unreadOnly ? [] : [{ ...row, unread: false }] : [row]) })
       }
+      // A direct open can complete before its first list. Resume that load with
+      // provider truth instead of leaving a cancelled query as an empty mailbox.
+      void cache.invalidateQueries({ queryKey: state.prefix, predicate: (query) => query.state.data === undefined })
     },
     onError: (_error, { threadId }, state) => {
       if (!state) return
