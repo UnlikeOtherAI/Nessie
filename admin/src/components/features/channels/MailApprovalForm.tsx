@@ -3,6 +3,11 @@ import type { EmailDraftPreview, PresentedAgentCardBlock } from '@nessie/schemas
 import { AgentCardBlocks, type AgentCardFieldValue } from './AgentCardBlocks'
 import { visibleAgentCardMailFields } from './agent-card-mail-fields'
 import { ChatCardShell } from './ChatCardShell'
+import { CommsAttachments } from '../comms/CommsMessageAttachments'
+import { CommsAttachmentActionsContext } from '../comms/comms-attachment-actions'
+import { useAttachmentViewer } from '../../shared/AttachmentViewer'
+import { useAuthSession } from '../../../providers/AuthSessionProvider'
+import { useOverlayOwner } from '../../overlays/overlay-owner'
 import { FormError } from '../../shared/FormActions'
 
 /** Frozen Clients proposals use the canonical mail card renderer and original approval proof. */
@@ -10,6 +15,9 @@ export const MailApprovalForm = ({ draft, loading, failed, pending, error, onSen
   draft?: EmailDraftPreview; loading: boolean; failed: boolean; pending: boolean; error: string | null
   onSend: () => void; onCancel: () => void
 }) => {
+  const { token } = useAuthSession()
+  const owner = useOverlayOwner()
+  const { attachmentViewer, openAttachment } = useAttachmentViewer(token, { blocking: Boolean(owner) })
   const { t } = useTranslation('channels')
   const { t: common } = useTranslation('common')
   const { t: mail } = useTranslation('mailConnections')
@@ -30,6 +38,11 @@ export const MailApprovalForm = ({ draft, loading, failed, pending, error, onSen
         values={values} ownAnswers={{}} secrets={{}} providedSecretKeys={[]} quickChoiceKey={null}
         onChoiceChange={() => undefined} onQuickAnswer={() => undefined} onValueChange={() => undefined}
         onSecretChange={() => undefined} /> : null}
+      {draft?.attachments?.length ? <CommsAttachmentActionsContext.Provider
+        value={{ open: openAttachment, retry: null, retrying: null }}>
+        <CommsAttachments attachments={draft.attachments} provider="email" spaced />
+      </CommsAttachmentActionsContext.Provider> : null}
+      {attachmentViewer}
       {loading ? <p role="status">{t('child.approvalGate.loadingFullEmail')}</p> : null}
       {failed ? <FormError>{t('child.approvalGate.emailUnavailable')}</FormError> : null}
       <FormError>{error}</FormError>
