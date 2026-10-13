@@ -48,3 +48,9 @@ inbound news, foreign thread refusal and an isolated upgrade preserving room,
 thread, run and approval references. The local headless `test:e2e:clients-menu`
 journey covers the small independent folds and visible news at desktop/phone
 widths; browser work stays outside CI.
+
+A Clients room's disclosure and recall destination implies organization, team,
+channel and its bound agents, with no project audience. Retained message/source
+bases keep their original restrictions; detaching ownership does not remove
+historical source fences. Project-only tools refuse an internal room rather than
+borrowing a project from the session.
