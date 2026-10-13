@@ -13,9 +13,10 @@ const output = process.env.AGENT_EMAIL_SCREENSHOT_DIR ?? resolve(homedir(), '.ne
 await mkdir(output, { recursive: true })
 await assertFreshServersAvailable()
 const admin = await startAdmin({ reuseExisting: false })
-assert.ok((await fetch(ADMIN_URL).then(response => response.text())).includes('@vite/client'))
-const browser = await launchBrowser()
+let browser
 try {
+  assert.ok((await fetch(ADMIN_URL).then(response => response.text())).includes('@vite/client'))
+  browser = await launchBrowser()
   for (const width of [1280, 390]) {
     for (const action of ['Send', 'Cancel', 'unavailable', 'attachments']) {
       const context = await browser.newContext({ viewport: { width, height: 844 } })
@@ -102,6 +103,6 @@ try {
   }
   console.log(`Hosted Send/Cancel passed at desktop and phone widths. Screenshots: ${output}`)
 } finally {
-  await browser.close()
+  await browser?.close()
   await stopProcess(admin)
 }
