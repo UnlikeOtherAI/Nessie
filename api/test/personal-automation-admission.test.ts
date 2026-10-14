@@ -1,9 +1,14 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import test, { type TestContext } from 'node:test'
+import { Prisma } from '@prisma/client'
 import { openLocalInferenceAttempt, sealLocalInferenceAttempt } from '@nessie/runtime'
 import { LocalInferenceAttemptRequestSchema, PersonalInferenceRunSnapshotSchema } from '@nessie/schemas'
 import { setPersonalAutomationAuthorization } from '../src/services/personal-automation-authorization.js'
+import { reconcilePersonalAutomationAttempts } from '../src/services/personal-automation-reconciliation.js'
+import { createLocalInferenceRelayHub } from '../src/services/local-inference-wake.js'
+import { holdTransaction, waitUntilBlockedBy } from '../../packages/db/test/run-liveness-fixture.js'
+import { manualListener } from './local-inference-socket-harness.js'
 import { personalAdmissionFixture } from './fixtures/personal-inference-admission.js'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
@@ -60,7 +65,7 @@ for (const withdrawn of ['grant', 'local_consent', 'definition'] as const) {
       data: { encryptedRequest: new Uint8Array([1, 2, 3]) } })
     assert.equal(data(await f.invoke('claim', { requestId: randomUUID(), inferenceSource: f.source })).attempt, null)
     const retained = await f.prisma.localInferenceAttempt.findUniqueOrThrow({ where: { id: f.attempt.id } })
-    assert.equal(retained.state, 'queued')
+    assert.equal(retained.state, withdrawn === 'grant' ? 'cancelled' : 'queued')
     assert.equal(retained.acceptedAt, null)
     assert.equal(retained.resourceAdmissionId, null)
   })
@@ -73,4 +78,84 @@ dbTest('revoking a private automation after lease prevents original acceptance',
   assert.equal(data(await f.invoke('accept', { attemptId: f.attempt.id,
     dispatchFence: f.attempt.dispatchFence })).state, 'fenced')
   assert.equal((await f.prisma.localInferenceAttempt.findUniqueOrThrow({ where: { id: f.attempt.id } })).acceptedAt, null)
+  const run = await f.prisma.run.findUniqueOrThrow({ where: { id: f.attempt.runId } })
+  assert.equal((run.goalBudgetState as { reservations: { state: string }[] }).reservations[0]?.state, 'unused')
+})
+
+dbTest('acceptance before owner revocation retains the original unknown liability', async t => {
+  const f = await fixture(t)
+  assert.ok(data(await f.invoke('claim', { requestId: randomUUID(), inferenceSource: f.source })).attempt)
+  const holder = await holdTransaction(f.prisma, async tx => {
+    assert.equal(data(await f.invoke('accept', { attemptId: f.attempt.id,
+      dispatchFence: f.attempt.dispatchFence }, tx)).state, 'active')
+  })
+  const revocation = f.revoke()
+  await waitUntilBlockedBy(f.prisma, holder.pid)
+  await holder.release()
+  await revocation
+  assert.equal(data(await f.invoke('accept', { attemptId: f.attempt.id,
+    dispatchFence: f.attempt.dispatchFence })).state, 'fenced')
+  const retained = await f.prisma.localInferenceAttempt.findUniqueOrThrow({ where: { id: f.attempt.id } })
+  assert.ok(retained.acceptedAt)
+  assert.equal(retained.personalProviderTerminatedAt, null)
+  const run = await f.prisma.run.findUniqueOrThrow({ where: { id: f.attempt.runId } })
+  assert.equal((run.goalBudgetState as { reservations: { state: string }[] }).reservations[0]?.state, 'unknown')
+  assert.equal(await f.prisma.tokenLedgerEvent.count({ where: { runId: retained.runId } }), 0)
+})
+
+dbTest('owner withdrawal committed before acceptance closes the original unused reservation', async t => {
+  const f = await fixture(t)
+  assert.ok(data(await f.invoke('claim', { requestId: randomUUID(), inferenceSource: f.source })).attempt)
+  const holder = await holdTransaction(f.prisma, async tx => {
+    await tx.agentTrigger.update({ where: { id: f.trigger.id }, data: {
+      personalInferenceAuthorization: Prisma.DbNull, personalInferenceAuthorizationRevision: { increment: 1 },
+    } })
+  })
+  const accepting = f.invoke('accept', { attemptId: f.attempt.id, dispatchFence: f.attempt.dispatchFence })
+  await waitUntilBlockedBy(f.prisma, holder.pid)
+  await holder.release()
+  assert.equal(data(await accepting).state, 'fenced')
+  assert.deepEqual(await reconcilePersonalAutomationAttempts(f.prisma, { automationId: f.trigger.id }), [f.attempt.id])
+  assert.equal((await f.prisma.localInferenceAttempt.findUniqueOrThrow({ where: { id: f.attempt.id } })).acceptedAt,
+    null)
+  const run = await f.prisma.run.findUniqueOrThrow({ where: { id: f.attempt.runId } })
+  assert.equal((run.goalBudgetState as { reservations: { state: string }[] }).reservations[0]?.state, 'unused')
+})
+
+dbTest('replica reconciliation stops an edited automation after its immediate wake was lost', async t => {
+  const f = await fixture(t)
+  assert.ok(data(await f.invoke('claim', { requestId: randomUUID(), inferenceSource: f.source })).attempt)
+  assert.equal(data(await f.invoke('accept', { attemptId: f.attempt.id,
+    dispatchFence: f.attempt.dispatchFence })).state, 'active')
+  const stops: Array<{ id: string; state: string }> = []
+  const hub = createLocalInferenceRelayHub({ listener: manualListener(), prisma: f.prisma,
+    reconcileIntervalMs: 3_600_000, workerSecret: null })
+  t.after(() => hub.close())
+  hub.addHost({ hostId: f.host.id, resourceId: () => f.resource.id,
+    trackedAttemptIds: () => [f.attempt.id], push: () => undefined, close: () => undefined,
+    stop: (id, state) => { stops.push({ id, state }) } })
+  await f.prisma.agentTrigger.update({ where: { id: f.trigger.id }, data: { config: { cron: '0 13 * * *' } } })
+  await hub.reconcile()
+  assert.ok(stops.some(stop => stop.id === f.attempt.id && stop.state === 'fenced'))
+  const run = await f.prisma.run.findUniqueOrThrow({ where: { id: f.attempt.runId } })
+  assert.equal((run.goalBudgetState as { reservations: { state: string }[] }).reservations[0]?.state, 'unknown')
+})
+
+dbTest('durable grant withdrawal recovers without reauthorizing or changing an interactive attempt', async t => {
+  const f = await fixture(t), interactive = await personalAdmissionFixture(t)
+  assert.ok(data(await interactive.invoke('claim', { requestId: randomUUID(),
+    inferenceSource: interactive.source })).attempt)
+  assert.equal(data(await interactive.invoke('accept', { attemptId: interactive.attempt.id,
+    dispatchFence: interactive.attempt.dispatchFence })).state, 'active')
+  // Commit the exact owner withdrawal, then omit its post-commit callback.
+  await f.prisma.agentTrigger.update({ where: { id: f.trigger.id }, data: {
+    personalInferenceAuthorization: Prisma.DbNull, personalInferenceAuthorizationRevision: { increment: 1 },
+  } })
+  assert.deepEqual(await reconcilePersonalAutomationAttempts(f.prisma,
+    { hostIds: [f.host.id, interactive.host.id] }), [f.attempt.id])
+  assert.deepEqual(await reconcilePersonalAutomationAttempts(f.prisma, { automationId: f.trigger.id }), [])
+  assert.equal(data(await interactive.invoke('accept', { attemptId: interactive.attempt.id,
+    dispatchFence: interactive.attempt.dispatchFence })).state, 'active')
+  assert.equal((await f.prisma.localInferenceAttempt.findUniqueOrThrow({ where: { id: f.attempt.id } })).state,
+    'cancelled')
 })
