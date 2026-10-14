@@ -615,8 +615,8 @@ remove evidence and redeploy immediately when changing provider permissions or
 learning that a route is unavailable. Each destination check verifies account,
 region, observation/expiry time, exact sender/destination country pair and current provider service
 membership. Missing, future-dated, expired or malformed evidence refuses sending
-and destination enablement. Existing country controls remain the team's narrower
-permission layer. This is a bounded operator attestation, not continuous automatic
+and destination enablement. The number's operator-managed destination allowlist remains the narrower
+permission layer; customers request international texts through support. This is a bounded operator attestation, not continuous automatic
 monitoring of Console permissions or a carrier-delivery guarantee.
 
 The source of this limitation is [Twilio SMS Geo Permissions](https://www.twilio.com/docs/messaging/guides/sms-geo-permissions).
@@ -639,3 +639,9 @@ unconfirmed. Without operator evidence, only the older documented domestic
 GB/CZ/DE sender checks remain; destination admission still requires evidence.
 Countries whose numbering rules cannot be established by the regulatory API stay
 unavailable; no empty response is treated as permission to skip a bundle.
+
+SMS number routing and missed inbound callbacks recover in the worker without a browser;
+see [number setup and support](../testing/sms-number-setup.md). Support must update
+both verified operator evidence and the exact number allowlist after changing a
+Twilio geo permission. The `comms.updated` event contains only IDs and invalidates
+the selected-team Clients inbox through its existing authenticated socket.

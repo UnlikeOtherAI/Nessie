@@ -2,7 +2,7 @@ import { createCommsFixtures } from '../comms/fixtures.mjs'
 import { teamId } from './seed.mjs'
 
 export const smsConversationId = 'a1111111-1111-4111-8111-111111111111'
-const smsEndpointId = 'a2222222-2222-4222-8222-222222222222'
+export const smsEndpointId = 'a2222222-2222-4222-8222-222222222222'
 const smsStreamId = 'a4444444-4444-4444-8444-444444444444'
 
 export const createClientsFixture = (smsApi) => {
