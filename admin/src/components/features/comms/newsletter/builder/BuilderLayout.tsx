@@ -59,7 +59,8 @@ export const BuilderLayout = ({
   const [sideTab, setSideTab] = useState<SideTab>('blocks')
   const [sheet, setSheet] = useState<'blocks' | 'settings' | null>(null)
   // A phone opens on the phone's width: that is what its owner's readers see too.
-  const [width, setWidth] = useState<Width>(viewport.atLeast.md ? 'desktop' : 'phone')
+  const [chosenWidth, setWidth] = useState<Width>('desktop')
+  const width: Width = viewport.atLeast.md ? chosenWidth : 'phone'
   // Open from the start only where four columns have room; narrower screens get the Open button.
   const [designerOpen, setDesignerOpen] = useState(initialDesignerOpen ?? viewport.atLeast['2xl'])
 
@@ -130,23 +131,30 @@ export const BuilderLayout = ({
           </aside>
         ) : null}
         <div className="flex min-h-0 min-w-0 flex-1 flex-col">
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[color:var(--sep)] px-4 py-2 text-sm">
-            <div className="min-w-0 truncate text-[color:var(--tx2)]">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-[color:var(--sep)] px-4 py-2 text-sm">
+            {/* On a phone the subject takes a line of its own, so the controls under it are never squeezed. */}
+            <div className="min-w-0 flex-1 basis-full truncate text-[color:var(--tx2)] md:basis-0">
               {subject ? t('builder.subjectLine', { subject }) : t('builder.noSubjectYet')}
             </div>
-            <div className="flex items-center gap-2">
-              <span aria-live="polite" className="text-xs text-[color:var(--tx3)]">{t(`builder.save.${saveState}`)}</span>
+            <div className="flex min-w-0 flex-1 items-center gap-2 md:flex-none">
               <button className="admin-button admin-button-secondary admin-button-compact" disabled={!hasPast}
                 onClick={() => getPuck().history.back()} type="button">{t('builder.undo')}</button>
               <button className="admin-button admin-button-secondary admin-button-compact" disabled={!hasFuture}
                 onClick={() => getPuck().history.forward()} type="button">{t('builder.redo')}</button>
-              <TabBar ariaLabel={t('preview.widthLabel')}
-                items={WIDTHS.map((value) => ({ label: t(`preview.width.${value}`), value }))}
-                onChange={setWidth} role="radiogroup" size="sm" value={width} />
+              <span aria-live="polite" className="text-xs text-[color:var(--tx3)]">{t(`builder.save.${saveState}`)}</span>
+              <span className="flex-1" />
+              {/* A phone shows the phone's width and has no other to offer. */}
+              {viewport.atLeast.md ? (
+                <TabBar ariaLabel={t('preview.widthLabel')}
+                  items={WIDTHS.map((value) => ({ label: t(`preview.width.${value}`), value }))}
+                  onChange={setWidth} role="radiogroup" size="sm" value={width} />
+              ) : null}
               {designerOpen ? null : (
                 <button aria-controls="agent-designer-assistant-drawer" aria-expanded="false"
                   className="admin-button admin-button-secondary admin-button-compact"
-                  onClick={() => setDesignerOpen(true)} type="button">{t('builder.designer.open')}</button>
+                  onClick={() => setDesignerOpen(true)} type="button">
+                  {viewport.atLeast.md ? t('builder.designer.open') : t('builder.designer.name')}
+                </button>
               )}
             </div>
           </div>
@@ -196,7 +204,7 @@ export const BuilderLayout = ({
         <Sheet onClose={() => setSheet(null)} open={sheet !== null} side="bottom" size="md"
           title={sheet === 'blocks' ? t('builder.addBlock') : selectedName ?? t('builder.style.title')}>
           <div className="max-h-[70dvh] overflow-y-auto rounded-t-xl bg-[color:var(--panel)]">
-            {sheet === 'blocks' ? <div className="p-4"><BlockList onAdd={add} /></div> : null}
+            {sheet === 'blocks' ? <div className="p-4"><BlockList narrow onAdd={add} /></div> : null}
             {sheet === 'settings' ? settings : null}
           </div>
         </Sheet>

@@ -21,11 +21,17 @@ const GROUPS: ReadonlyArray<{ key: 'content' | 'layout'; types: readonly Newslet
  * pressed instead — a finger on a phone cannot drag out of a sheet, and a
  * keyboard cannot drag at all — which adds it after the selected block.
  */
-export const BlockList = ({ onAdd }: { onAdd: (type: NewsletterBlockType) => void }) => {
+export const BlockList = ({ narrow = false, onAdd }: {
+  /** In a phone's sheet, where a block can only be pressed. */
+  narrow?: boolean
+  onAdd: (type: NewsletterBlockType) => void
+}) => {
   const { t } = useTranslation('commsNewsletter')
   return (
     <div className="flex min-w-0 flex-col gap-4">
-      <p className="text-xs leading-snug text-[color:var(--tx3)]">{t('builder.paletteHelp')}</p>
+      <p className="text-xs leading-snug text-[color:var(--tx3)]">
+        {narrow ? t('builder.paletteHelpNarrow') : t('builder.paletteHelp')}
+      </p>
       {GROUPS.map((group) => (
         <section className="flex min-w-0 flex-col gap-1.5" key={group.key}>
           <h3 className="text-xs font-medium text-[color:var(--tx3)]">{t(`builder.categories.${group.key}`)}</h3>

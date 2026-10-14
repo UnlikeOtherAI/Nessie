@@ -183,15 +183,22 @@ writes in answer waits for a person's approval like any other.
 
 ## Agents
 
-Every button is a function in `@nessie/team-admin` that its route and its
-builtin tool both call ([personal-assistant tools](personal-assistant-tools.md)):
-`newsletter_campaign_list` / `_read` / `_create` / `_update`,
-`newsletter_content_set`, `newsletter_send`, `newsletter_schedule` /
-`_unschedule`, `newsletter_resend`, `newsletter_report_read`,
-`newsletter_recipients_read`, `newsletter_template_list` / `_save`. Sending
-and scheduling ask a person first. The newsletter designer beside the canvas
-is the Agent Designer's chat with tools that edit the open document in the
-browser; the person's Done saves it.
+An agent prepares a campaign; a person sends it. Every button short of Send
+is a function in  that its route and its builtin tool
+both call ([personal-assistant tools](personal-assistant-tools.md)):
+ /  /  / ,
+, ,
+,  / .
+
+There is no tool that sends or schedules. Working out who a campaign goes to
+reads the CRM as a signed-in person, which a run is not, and an email to a
+whole list is the one press here that cannot be taken back. An agent that has
+a draft ready says so and links the campaign; the person opens it, sees who
+it goes to, and presses Send.
+
+The newsletter designer beside the canvas is the Agent Designer's chat with
+tools that edit the open email in the browser; the builder's own save stores
+what it did.
 
 ## Who may do what
 

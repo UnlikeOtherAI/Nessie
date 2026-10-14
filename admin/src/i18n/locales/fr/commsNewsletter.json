@@ -643,7 +643,8 @@
       "more": "{{count, number}} more. Keep typing to narrow them down.",
       "more_one": "{{count, number}} more. Keep typing to narrow it down.",
       "more_other": "{{count, number}} more. Keep typing to narrow them down."
-    }
+    },
+    "paletteHelpNarrow": "Press a block to add it after the one you have selected."
   },
   "templates": {
     "names": {
