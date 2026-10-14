@@ -1,5 +1,4 @@
 import assert from 'node:assert/strict'
-import { teamId } from './seed.mjs'
 
 const ukBusiness = '5cc81f55-3405-45e7-8685-112fe460ffff'
 const czBusiness = '51116d69-9e0e-4605-8f3d-8f2cdd417736'

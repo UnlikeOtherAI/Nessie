@@ -113,7 +113,8 @@ export const useSmsAction = () => {
 export const useSmsAgentCandidates = (teamId: string, numberId: string, enabled = true) => {
   const api = useApiClient()
   const configured = useSmsConfigured()
-  return useQuery({ enabled: configured && enabled && Boolean(teamId && numberId), queryKey: smsKeys.candidates(teamId, numberId),
+  return useQuery({ enabled: configured && enabled && Boolean(teamId && numberId),
+    queryKey: smsKeys.candidates(teamId, numberId),
     queryFn: async () => CommsEndpointAgentCandidatesSchema.parse(await api.get(
       '/api/sms/teams/' + encodeURIComponent(teamId) + '/numbers/' + encodeURIComponent(numberId) + '/agent-candidates',
     )),
