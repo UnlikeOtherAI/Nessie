@@ -7,7 +7,8 @@ import { queueTriggerRun } from './trigger-run.js'
 import { queueWorkflowTriggerRun } from './workflow-trigger-run.js'
 import { EMAIL_RECEIVED_EVENT_TYPE } from './comms-arrival-triggers.js'
 import { canReceiveEmailArrival, loadEmailArrivalOwner } from './comms-arrival-access.js'
-import { readScopedEmailWatch, emailArrivalSenderFacts, emailReceiptPayloads } from './email-trigger-arrival-matching.js'
+import { readScopedEmailWatch, emailArrivalSenderFacts, emailReceiptPayloads,
+  type EmailArrivalReadDeps } from './email-trigger-arrival-matching.js'
 
 const matchesEventTriggerConfig = (
   config: unknown,
@@ -36,6 +37,7 @@ const matchesEventTriggerConfig = (
 export const dispatchEventTriggers = async (
   prisma: PrismaClient,
   input: TriggerEventDispatchJobPayload,
+  emailArrivalReadDeps: EmailArrivalReadDeps = {},
 ): Promise<void> => {
   const isMailArrival = input.eventType === EMAIL_RECEIVED_EVENT_TYPE
   const mail = isMailArrival && input.actorContext.actor.actorType === 'user'
@@ -120,7 +122,8 @@ export const dispatchEventTriggers = async (
     }
   }
   const facts = scoped.size && mail ? await emailArrivalSenderFacts(prisma, { payload: input.payload,
-    organizationId: input.actorContext.tenant.organizationId, teamId: mail.teamId, userId: mail.ownerUserId }) : null
+    organizationId: input.actorContext.tenant.organizationId, teamId: mail.teamId,
+    userId: mail.ownerUserId }, emailArrivalReadDeps) : null
   const approvedAddresses = new Set([...scoped.values()].filter(watch => watch?.approved).map(watch => watch!.address))
   for (const trigger of triggers) {
     if (routing && !mailArrivalRoutingAllowsTrigger(routing, trigger)) continue
@@ -179,6 +182,7 @@ export const dispatchEventTriggers = async (
     const agent = trigger.agent
 
     await queueTriggerRun(prisma, {
+      emailArrivalReadDeps,
       dedupeKey,
       payload,
       source: input.source,

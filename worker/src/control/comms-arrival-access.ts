@@ -3,7 +3,7 @@ import { channelRoomTeamId } from '@nessie/db'
 import { authorizeMailEvents, commsMailSyncEnabled } from '@nessie/team-admin'
 import { z } from 'zod'
 import { mailArrivalRoutingAllowsTrigger, readMailArrivalRouting } from './mail-automation-routing.js'
-import { readScopedEmailWatch, emailArrivalSenderFacts } from './email-trigger-arrival-matching.js'
+import { readScopedEmailWatch, emailArrivalSenderFacts, type EmailArrivalReadDeps } from './email-trigger-arrival-matching.js'
 import { EmailTriggerSourceSchema } from '@nessie/schemas'
 import { isJsonRecord } from '@nessie/runtime'
 import {
@@ -107,6 +107,7 @@ export const resolveEmailArrivalRunOwner = async (
   prisma: PrismaClient,
   input: { payload: Record<string, unknown>; config: unknown; targetChannelId: string | null;
     triggerId: string; agentId: string },
+  deps: EmailArrivalReadDeps = {},
 ): Promise<string | null> => {
   const origin = extractTriggerLaunchOrigin(input.config)
   if (!origin) return null
@@ -126,9 +127,10 @@ export const resolveEmailArrivalRunOwner = async (
   const source = EmailTriggerSourceSchema.safeParse(isJsonRecord(input.config) ? input.config['emailSource'] : null)
   if (source.success && source.data.senderAccount) {
     const watch = await readScopedEmailWatch(prisma, { id: input.triggerId, config: input.config }, input.payload)
-    if (!watch || isJsonRecord(input.config) && input.config['emailReplyBehavior'] === 'automatic' && !watch.approved) return null
+    if (!watch || isJsonRecord(input.config) && input.config['emailReplyBehavior'] === 'automatic'
+      && (!watch.approved || input.payload['emailReplyScopeHash'] !== watch.scopeHash)) return null
     const facts = await emailArrivalSenderFacts(prisma, { organizationId: origin.organizationId,
-      teamId: origin.teamId, userId: origin.userId, payload: input.payload })
+      teamId: origin.teamId, userId: origin.userId, payload: input.payload }, deps)
     if (facts.length !== 1 || !facts[0]?.normal || facts[0].from !== watch.address) return null
   }
   return mail.ownerUserId

@@ -58,6 +58,12 @@ document of that project; it never authorizes other team or mailbox reads. A tru
 arrival scope hash gates this frame, and continuations inherit only that same
 arrival's working context. The ordinary PA and notification paths keep their
 existing context and tools.
+Approved trusted receiver deliveries carry `email.trigger.reply` through the
+existing thread queue's drain-alone seam. Each arrival keeps its UID/native
+receipt and captured authorizer; ordinary chat and other arrivals cannot be
+batched into its frame. Manual payloads cannot stamp that admission purpose.
+The private PA slot has no shared-room presence principal: authority comes from
+the captured watch authorizer and its current owner-only private home.
 
 Additional project information requires the exact selected project in the owner
 review; other private conversations, projects and organisation sources remain
