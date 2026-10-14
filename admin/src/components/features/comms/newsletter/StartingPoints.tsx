@@ -79,12 +79,17 @@ export const StartingPoints = ({
   // The tab the current choice is on, so a person reopening the choice sees it.
   const [tab, setTab] = useState<Tab>(() => (chosen.startsWith('preset:') ? 'designs'
     : chosen.startsWith('template:') ? 'saved' : chosen === PAST ? 'past' : 'layouts'))
-  const tabs: Array<{ count?: number; label: string; value: Tab }> = [
+  // A phone gets the short names, so the four stay a strip a thumb can reach.
+  const tabs: Array<{ compactLabel?: string; count?: number; label: string; value: Tab }> = [
     { label: t('new.tabs.layouts'), value: 'layouts' },
     { label: t('new.tabs.designs'), value: 'designs' },
     ...(templates.saved.length > 0 || templates.failed
-      ? [{ count: templates.saved.length || undefined, label: t('new.yourTemplates'), value: 'saved' as const }] : []),
-    ...(pastCampaigns.length > 0 ? [{ label: t('new.tabs.past'), value: 'past' as const }] : []),
+      ? [{
+        compactLabel: t('new.tabs.savedShort'), count: templates.saved.length || undefined,
+        label: t('new.yourTemplates'), value: 'saved' as const,
+      }] : []),
+    ...(pastCampaigns.length > 0
+      ? [{ compactLabel: t('new.tabs.pastShort'), label: t('new.tabs.past'), value: 'past' as const }] : []),
   ]
   const shown = tabs.some((entry) => entry.value === tab) ? tab : 'layouts'
   const card = (value: string, name: string, picture: ReactNode, action?: ReactNode) => (

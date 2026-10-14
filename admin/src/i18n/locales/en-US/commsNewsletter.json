@@ -107,7 +107,9 @@
     "tabs": {
       "layouts": "Layouts",
       "designs": "Designs",
-      "past": "Past campaigns"
+      "past": "Past campaigns",
+      "savedShort": "Yours",
+      "pastShort": "Past"
     }
   },
   "setup": {

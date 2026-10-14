@@ -107,7 +107,9 @@
     "tabs": {
       "layouts": "Diseños base",
       "designs": "Plantillas",
-      "past": "Campañas anteriores"
+      "past": "Campañas anteriores",
+      "savedShort": "Tuyas",
+      "pastShort": "Anteriores"
     }
   },
   "setup": {

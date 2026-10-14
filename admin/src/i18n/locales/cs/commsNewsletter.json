@@ -107,7 +107,9 @@
     "tabs": {
       "layouts": "Rozvržení",
       "designs": "Návrhy",
-      "past": "Minulé kampaně"
+      "past": "Minulé kampaně",
+      "savedShort": "Vaše",
+      "pastShort": "Minulé"
     }
   },
   "setup": {

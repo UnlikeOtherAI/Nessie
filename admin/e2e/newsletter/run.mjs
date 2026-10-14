@@ -257,6 +257,7 @@ try {
       await open(tab, HOME)
       await see(tab, 'October hours')
       await press(tab, 'New campaign')
+      await tab.getByRole('dialog').getByRole('tab', { name: /^Your templates/ }).click()
       await tab.getByRole('dialog').getByRole('button', { name: 'Delete template “Monthly news”' }).click()
       await tab.getByText('Delete “Monthly news”?').waitFor({ timeout: 60_000 })
       await shoot(tab, `dialog-delete-template-${width}.png`)

@@ -259,8 +259,10 @@ test('a Section is a band from edge to edge; three columns hold a middle, and on
 
   const html = renderNewsletterHtml(banded(), context())
   // The top band meets the card's rounded top; the text on the dark band is white, on the light one the email's own.
-  assert.match(html, /<td class="nl-row" bgcolor="#1e293b" style="background:#1e293b;color:#ffffff;padding:24px 32px;border-radius:8px 8px 0px 0px;">/)
-  assert.match(html, /<td class="nl-row" bgcolor="#eef1f5" style="background:#eef1f5;color:#1f2937;padding:24px 32px;border-radius:0px 0px 8px 8px;">/)
+  const band = (colour: string, text: string, radius: string) => '<td class="nl-row" '
+    + `bgcolor="${colour}" style="background:${colour};color:${text};padding:24px 32px;border-radius:${radius};">`
+  assert.ok(html.includes(band('#1e293b', '#ffffff', '8px 8px 0px 0px')))
+  assert.ok(html.includes(band('#eef1f5', '#1f2937', '0px 0px 8px 8px')))
   // The heading between them keeps the card's padding where it meets a band.
   assert.match(html, /<td class="nl-row nl-row-top nl-row-bottom" style="padding:32px 32px 32px 32px;"><h1/)
   // Three columns, each but the last with a gap below it on a phone.
@@ -297,8 +299,8 @@ test('blocks go into a Section and its columns, and three columns falling to two
   // Three columns become two: the middle's blocks follow the left column's.
   const two = findNewsletterBlock(updateNewsletterBlock(intoMiddle, 'three', { layout: 'equal', middle: [] }), 'three')
   assert.ok(two?.type === 'Columns')
-  assert.deepEqual([two.props.left, two.props.middle, two.props.right].map((side) => side.map((entry) => entry.props.id)),
-    [['one', 'two', 'h'], [], ['tri']])
+  const ids = (side: ReadonlyArray<{ props: { id: string } }>) => side.map((entry) => entry.props.id)
+  assert.deepEqual([ids(two.props.left), ids(two.props.middle), ids(two.props.right)], [['one', 'two', 'h'], [], ['tri']])
 })
 
 test('a picture with no public address is left out, and a team without a logo shows its name', () => {

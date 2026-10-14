@@ -107,7 +107,9 @@
     "tabs": {
       "layouts": "Mises en page",
       "designs": "Modèles",
-      "past": "Campagnes passées"
+      "past": "Campagnes passées",
+      "savedShort": "Les vôtres",
+      "pastShort": "Passées"
     }
   },
   "setup": {

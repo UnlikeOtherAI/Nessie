@@ -57,13 +57,16 @@ const sanitizeLeaf = (block: NewsletterLeafBlock): NewsletterLeafBlock =>
 
 const sanitizeBlock = (block: NewsletterBlock): NewsletterBlock => {
   if (block.type === 'Section') {
-    return { ...block, props: { ...block.props, blocks: block.props.blocks.map(sanitizeBlock) as NewsletterSectionChild[] } }
+    const blocks = block.props.blocks.map(sanitizeBlock) as NewsletterSectionChild[]
+    return { ...block, props: { ...block.props, blocks } }
   }
   if (block.type !== 'Columns') return sanitizeLeaf(block)
   const { left, middle, right } = block.props
   return {
     ...block,
-    props: { ...block.props, left: left.map(sanitizeLeaf), middle: middle.map(sanitizeLeaf), right: right.map(sanitizeLeaf) },
+    props: {
+      ...block.props, left: left.map(sanitizeLeaf), middle: middle.map(sanitizeLeaf), right: right.map(sanitizeLeaf),
+    },
   }
 }
 
