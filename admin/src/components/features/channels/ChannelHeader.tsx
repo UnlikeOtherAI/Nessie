@@ -159,7 +159,7 @@ export const ChannelHeader = ({
     } satisfies PageHeaderAction] : []),
     // A room's Members count opens Details at People; a direct message has no
     // count to show, and its gear below is its one doorway.
-    ...(activeChannel?.type !== 'dm' && !isPersonalAssistantConversation ? [{
+    ...(activeChannel && activeChannel.type !== 'dm' && !isPersonalAssistantConversation ? [{
       icon: 'users',
       id: 'members',
       label: t('header.members', { count: participantCount }),

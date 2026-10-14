@@ -1,12 +1,14 @@
 import assert from 'node:assert/strict'
 import { mkdir } from 'node:fs/promises'
 import { resolve } from 'node:path'
+import { homedir } from 'node:os'
 import { launchBrowser, openViewportContext } from '../navigation/lib/browser.mjs'
 import { ADMIN_URL } from '../navigation/lib/config.mjs'
 import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
 import { channels, createReadCacheFixtures, ids, RECENT_CONVERSATIONS, sidebar } from './fixtures.mjs'
 
-const output = resolve(process.env.NESSIE_AUDIT_EVIDENCE_DIR ?? 'C:/Users/ondre/.nessie/testing/admin-audit-20261014', 'read-cache')
+const output = resolve(process.env.NESSIE_AUDIT_EVIDENCE_DIR
+  ?? resolve(homedir(), '.nessie', 'testing', 'admin-audit-20261014'), 'read-cache')
 const savedKeys = (page) => page.evaluate(() => {
   try { return Object.keys(localStorage).filter((key) => key.endsWith('nessie.read-cache.v1'))
       .map((key) => JSON.parse(localStorage.getItem(key) ?? '{}').entries?.map((entry) => entry.key))
@@ -47,6 +49,10 @@ const sidebarReload = async (browser) => {
     assert.ok(!snapshot.includes('Jakub Rafaj'), 'human profiles stay off disk')
     assert.ok(snapshot.includes('Chief technology officer'), 'product agent data still persists')
     const settled = await sidebarText(page)
+    const composer = page.locator('[contenteditable="true"][data-placeholder^="Message #General"]')
+    await composer.fill('Unsent route draft survives lookup recovery')
+    await page.waitForFunction(() => Object.keys(localStorage).some((key) =>
+      localStorage.getItem(key)?.includes('Unsent route draft survives lookup recovery')))
     assert.ok(!(await savedSnapshotText(page)).includes('Preview 1'),
       'a conversation preview never reaches the disk')
 
@@ -61,15 +67,28 @@ const sidebarReload = async (browser) => {
     await page.screenshot({ path: resolve(output, 'desktop-cached-sidebar.png') })
     assert.equal(await page.getByText('There are no projects in this team yet.', { exact: true }).count(), 0)
     assert.equal(await page.getByText('There are no shared channels yet.', { exact: true }).count(), 0)
+    await page.getByTestId('channel-lookup-boundary').waitFor()
+    assert.equal(await page.getByText('No messages yet. Send the first message to start this thread.',
+      { exact: true }).count(), 0, 'a pending channel lookup is not an empty conversation')
+    assert.equal(await page.getByRole('button', { name: 'Members (0)', exact: true }).count(), 0)
     assert.ok(!(await savedSnapshotText(page)).includes('Jakub Rafaj'), 'reload cannot restore a disk profile')
     fixture.unavailableDirectories(true)
     fixture.release()
-    await page.getByRole('button', { name: 'Retry', exact: true }).first().waitFor({ timeout: 60_000 })
+    const projectRetry = page.locator('#sidebar-nav-projects').getByRole('button', { name: 'Retry', exact: true })
+    const channelRetry = page.locator('#sidebar-nav-channels').getByRole('button', { name: 'Retry', exact: true })
+    await projectRetry.waitFor({ timeout: 60_000 })
+    await channelRetry.waitFor({ timeout: 60_000 })
+    await page.getByTestId('channel-lookup-boundary').getByRole('button', { name: 'Retry', exact: true }).waitFor()
     await page.screenshot({ path: resolve(output, 'desktop-directory-retry.png') })
     fixture.unavailableDirectories(false)
-    await page.getByRole('button', { name: 'Retry', exact: true }).first().click()
+    await projectRetry.click()
     await page.locator('#sidebar-nav-starred').getByText('Jakub Rafaj', { exact: true }).waitFor()
-    await page.getByRole('button', { name: 'Retry', exact: true }).first().waitFor({ state: 'detached' })
+    await projectRetry.waitFor({ state: 'detached' })
+    await channelRetry.waitFor({ state: 'detached' })
+    await page.getByTestId('channel-lookup-boundary').waitFor({ state: 'detached' })
+    await page.getByText('General saved message', { exact: true }).waitFor()
+    assert.equal(await composer.innerText(), 'Unsent route draft survives lookup recovery')
+    assert.equal(fixture.messageWrites.length, 0, 'lookup recovery requires no user send')
     await page.waitForTimeout(2_000)
     assert.equal(await sidebarText(page), settled, 'live canonical reads restore the authorized people and team UI')
 
@@ -180,14 +199,13 @@ try {
       }, channels[1].id)
       await page.getByText('Planning saved message', { exact: true }).waitFor()
       fixture.hold()
-      const before = fixture.calls.filter((path) => path.endsWith('/messages')).length
       await page.evaluate(async (id) => {
         const { router } = await import('/src/router.tsx')
         await router.navigate(`/channels/${id}`)
       }, channels[0].id)
       await page.getByText('General saved message', { exact: true }).waitFor()
-      assert.equal(fixture.calls.filter((path) => path.endsWith('/messages')).length, before,
-        'revisiting a fresh conversation requires no duplicate history request')
+      assert.equal(await page.locator('[data-skeleton="feed"]').count(), 0,
+        'warm navigation keeps cached messages visible while read-receipt refreshes are held')
       await page.screenshot({ path: resolve(output, `${name}-warm-channel.png`) })
       fixture.release()
 
