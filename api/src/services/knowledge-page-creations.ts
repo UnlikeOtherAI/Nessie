@@ -28,6 +28,21 @@ export const findKnowledgeCreationReceipt = (
   prisma: PrismaClient | Prisma.TransactionClient, actor: AuthorizedActionContext, spaceId: string, key: string,
 ) => prisma.knowledgePageCreationReceipt.findFirst({ where: knowledgeCreationScope(actor, spaceId, key) })
 
+const lockCreationScope = async (
+  tx: Prisma.TransactionClient, scope: ReturnType<typeof knowledgeCreationScope>,
+): Promise<void> => {
+  await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${canonicalExecutorJson(scope)}, 0))`
+}
+
+/** An unknown outcome waits behind the original write before reporting absence. */
+export const readKnowledgeCreationReceipt = (
+  prisma: PrismaClient, actor: AuthorizedActionContext, spaceId: string, key: string,
+) => prisma.$transaction(async (tx) => {
+  const scope = knowledgeCreationScope(actor, spaceId, key)
+  await lockCreationScope(tx, scope)
+  return tx.knowledgePageCreationReceipt.findFirst({ where: scope })
+})
+
 export type KnowledgeCreationResult = {
   receipt: KnowledgePageCreationReceipt
   page: KnowledgePageRecord | null
@@ -47,7 +62,7 @@ export const createKnowledgePageWithReceipt = async (
   const scope = knowledgeCreationScope(actor, input.spaceId, key)
   const hashes = knowledgeCreationHashes(body)
   const committed = await prisma.$transaction(async (tx) => {
-    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${canonicalExecutorJson(scope)}, 0))`
+    await lockCreationScope(tx, scope)
     const existing = await tx.knowledgePageCreationReceipt.findFirst({ where: scope })
     if (existing) return { receipt: existing, kind: existing.inputHash === hashes.inputHash ? 'replayed' : 'conflict' } as const
     const page = await provider.createPageInTransaction(tx, input)

@@ -24,6 +24,9 @@ when their body is absent. No result is `404 KNOWLEDGE_CREATION_NOT_FOUND`.
 A known result that was deleted or became missing is
 `410 KNOWLEDGE_CREATION_GONE`. Receipts have no expiry, and hard deletion keeps
 a tombstone. Neither response is authority to create a replacement.
+Recovery GET acquires the same scoped transaction lock as POST. An in-flight
+initial creation therefore settles before GET reports its committed receipt or
+absence after rollback; POST's fast precheck does not acquire a second lock.
 
 The full input fingerprint is SHA-256 of
 `canonicalExecutorJson(JSON.parse(JSON.stringify(parsedCreateBody)))`.
@@ -70,6 +73,11 @@ lost response replay, original receipt versus newer revision, rollback after
 version hook failure, permanent soft/hard deletion tombstones, selected team
 and current-page authorization, exact-version publication and concurrent append
 moves. Retain the package's real native/core overlap test when changing row
+The gate additionally runs a deferred creation/GET commit-and-rollback barrier
+and real native creation against an existing writer holding inherited source
+policy while both reference the same attachment. Creation must wait at policy
+before inserting a page or claiming attachment ownership, and both writers
+must finish. Retain the package's real native/core overlap test when changing row
 locks; `FOR NO KEY UPDATE` still serializes writers while permitting parent FK
 key-share checks. Admin consumer and headless rendered-flow verification belong
 to the integrated editor tranche; server tests alone do not complete that flow.
