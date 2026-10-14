@@ -42,6 +42,7 @@ const sse = (events: unknown[]) => {
 }
 const fixture = () => {
   let ready = true
+  let backgroundRevision: number | null = null
   const acquisitions: Array<'discovery' | 'inference'> = []
   let released = 0
   let posts = 0
@@ -50,6 +51,7 @@ const fixture = () => {
   let posted: Record<string, unknown> | undefined
   let postResponse: (() => Response) | undefined
   const auth: ChatgptAuthProvider = {
+    backgroundConsentRevision: async () => backgroundRevision,
     listReadyProfiles: async () => ready ? [source] : [],
     acquireAccess: async (input) => {
       acquisitions.push(input.purpose)
@@ -78,10 +80,28 @@ const fixture = () => {
       signal: new AbortController().signal, think: true }
   }
   return { backend, input, acquisitions, get released() { return released }, get posts() { return posts },
+    background: (revision: number | null) => { backgroundRevision = revision },
     get posted() { return posted }, setEvents: (value: unknown[]) => { events = value },
     disable: () => { ready = false },
     setPostResponse: (value: () => Response) => { postResponse = value } }
 }
+
+test('live background publication changes without replacing the foreground model or disclosure consent', async () => {
+  const f = fixture()
+  const initial = (await f.backend.observe())[0]!
+  assert.equal(initial.personalBackgroundConsentRevision, null)
+  f.background(7)
+  const enabled = (await f.backend.observe())[0]!
+  const published = ObservedLocalModelSchema.parse(publishedModel(enabled, new Date().toISOString()))
+  assert.equal(published.personalBackgroundConsentRevision, 7)
+  assert.equal(enabled.manifestDigest, initial.manifestDigest)
+  assert.deepEqual(enabled.inferenceSource, initial.inferenceSource)
+  f.background(null)
+  const withdrawn = (await f.backend.observe())[0]!
+  assert.equal(withdrawn.personalBackgroundConsentRevision, null)
+  assert.equal(withdrawn.name, initial.name)
+  assert.equal(f.posts, 0)
+})
 
 test('visible catalogue preserves verified capacity/source and refuses unverified slugs', async () => {
   const f = fixture()

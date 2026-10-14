@@ -13,7 +13,7 @@ import { ChatgptOAuthProvider, hasChatgptPlanPermission } from './chatgpt-oauth-
 import { startChatgptLoopbackLogin } from './chatgpt-loopback-login.js'
 import { openChatgptBrowser } from './chatgpt-browser.js'
 import { chatgptProfileIntent, disconnectChatgptDelegation } from './chatgpt-profile-disconnect.js'
-import { chatgptProfileSource } from './chatgpt-profile-auth-provider.js'
+import { chatgptProfileSource } from './chatgpt-profile-records.js'
 import { acquireOwnerStateLock } from './personal-admission-lock.js'
 import { PersonalInferenceProtectionError } from './personal-inference-paths.js'
 import { runProfileChatgptHost } from './chatgpt-profile-host.js'

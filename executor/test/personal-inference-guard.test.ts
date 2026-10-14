@@ -18,6 +18,7 @@ import type { CodingProcessControl } from '../src/coding-session/process-control
 import { codingSessionPaths } from '../src/coding-session/session-files.js'
 import { ensureOwnerOnlyStateDirectory } from '../src/state-security.js'
 import { verifyInferenceTestState } from './fixtures/local-inference-security.js'
+import { readChatgptBackgroundConsent } from '../src/chatgpt-background-consent.js'
 
 const principal: PersonalInferencePrincipal = {
   serverOrigin: 'https://selfhost.example', identityIssuer: 'https://identity.example',
@@ -44,6 +45,37 @@ const fixture = async (realAdmissionProcesses = false) => {
   })
   return { directory, guard, clean: () => rm(directory, { recursive: true, force: true }) }
 }
+
+test('local background withdrawal and re-enable cannot revive grants or change foreground source identity', async () => {
+  const { guard, clean } = await fixture()
+  const source = { kind: 'chatgpt' as const, processing: 'openai_cloud' as const,
+    billingSource: 'personal_plan' as const, profileId: '00000000-0000-4000-8000-000000000001',
+    accountGeneration: 1, consentRevision: 1 }
+  const protectedSource = { profileId: source.profileId, principal, inferenceSource: source,
+    backgroundConsentRevision: null }
+  const control = { profileId: source.profileId, principal, inferenceSource: source }
+  try {
+    await guard.activate(protectedSource, async () => undefined)
+    const first = await guard.setBackgroundConsent({ ...control, enabled: true, expectedRevision: null })
+    assert.ok(first)
+    assert.equal(await readChatgptBackgroundConsent(guard, { source, principal }), first)
+    await assert.rejects(guard.setBackgroundConsent({ ...control, principal: { ...principal, teamId: 'another' },
+      enabled: false, expectedRevision: first }), /consent_fenced/u)
+    await guard.setBackgroundConsent({ ...control, enabled: false, expectedRevision: first })
+    assert.equal(await readChatgptBackgroundConsent(guard, { source, principal }), null)
+    const second = await guard.setBackgroundConsent({ ...control, enabled: true, expectedRevision: null })
+    assert.ok(second && second > first)
+    await assert.rejects(guard.setBackgroundConsent({ ...control, enabled: false, expectedRevision: first }),
+      /consent_fenced/u)
+    await guard.activate(protectedSource, async () => undefined)
+    assert.equal(await readChatgptBackgroundConsent(guard, { source, principal }), second)
+    const replacement = { ...source, accountGeneration: 2 }
+    await guard.activate({ ...protectedSource, inferenceSource: replacement }, async () => undefined)
+    assert.equal(await readChatgptBackgroundConsent(guard, { source: replacement, principal }), null)
+    assert.equal(await readChatgptBackgroundConsent(guard, { source, principal }), null)
+    assert.deepEqual((await guard.status()).protection?.profiles[0]?.inferenceSource, replacement)
+  } finally { await clean() }
+})
 
 test('first-use initialization precedes profile metadata and never resets a missing protected guard', async () => {
   const { directory, guard, clean } = await fixture()

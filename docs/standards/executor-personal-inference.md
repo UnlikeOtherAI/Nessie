@@ -398,4 +398,11 @@ Local background permission has its own positive revision, compared against
 the current native publication; it is independent of account generation and
 cloud disclosure consent. Withdrawal/re-enabling must advance that revision,
 so an old automation grant cannot regain authority or invalidate interactive
-model selections. Native publication and its local control remain unfinished.
+model selections. The credential actor advertises the guard's source-bound local
+revision, checks it before leasing inference access and observes withdrawal on
+active background leases. Foreground requests retain their existing source.
+New background receipt origins require current local permission; historical
+original receipts remain recoverable after withdrawal. The native owner action
+uses the same admission lock and independent inventory as activation. Local
+console and per-automation UI wiring and installed background verification remain
+pending until their tranches are verified.

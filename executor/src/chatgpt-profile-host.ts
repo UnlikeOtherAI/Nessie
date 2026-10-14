@@ -7,14 +7,15 @@ import { startLocalInferenceHostSession } from './local-inference-host-session.j
 import { EncryptedLocalInferenceReceiptJournal } from './local-inference-receipts.js'
 import { ChatgptReceiptCustody } from './chatgpt-receipt-custody.js'
 import { createChatgptBackend } from './chatgpt-backend.js'
-import { createProfileChatgptAuthProvider, chatgptProfileSource } from './chatgpt-profile-auth-provider.js'
+import { createProfileChatgptAuthProvider } from './chatgpt-profile-auth-provider.js'
 import { ChatgptProfileStore } from './chatgpt-profile-store.js'
-import type { ChatgptProfileRecord } from './chatgpt-profile-records.js'
+import { chatgptProfileSource, type ChatgptProfileRecord } from './chatgpt-profile-records.js'
 import type { ChatgptProfileKey } from './chatgpt-profile-key.js'
 import type { ManagedChatgptCredentialRuntime } from './chatgpt-managed-runtime.js'
 import { PersonalInferenceProtectionError } from './personal-inference-paths.js'
 import type { ChatgptOAuthProvider } from './chatgpt-oauth-provider.js'
 import { reconcileStoppedChatgptReceipts } from './chatgpt-profile-outbox.js'
+import { readChatgptBackgroundConsent } from './chatgpt-background-consent.js'
 
 const fail = (): never => { throw new PersonalInferenceProtectionError('chatgpt_host_authority_unavailable') }
 
@@ -49,6 +50,8 @@ export const runProfileChatgptHost = async (input: {
   let journal!: EncryptedLocalInferenceReceiptJournal
   const custody = new ChatgptReceiptCustody({ mutation: input.runtime.mutation, context: claimed, key: input.key,
     accountGeneration: source.accountGeneration, consentRevision: source.consentRevision,
+    backgroundConsentRevision: () => readChatgptBackgroundConsent(input.runtime.guard,
+      { source, principal: claimed.principal }),
     canForget: async attemptId => !await journal.hasPendingAttempt(attemptId)
       && !await coordinator.hasPendingTermination(attemptId) })
   await custody.open()

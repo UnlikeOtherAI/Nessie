@@ -55,6 +55,8 @@ export class ChatgptReceiptCustody {
   constructor(private readonly input: {
     mutation: PersonalStateMutation; context: ExecutorChatgptContext; key: ChatgptProfileKey
     accountGeneration: number; consentRevision: number
+    /** Fresh local permission is required for new background origins, never historical receipts. */
+    backgroundConsentRevision?: () => Promise<number | null>
     /** Real durable journal/coordinator absence, never an elapsed-time verdict. */
     canForget: (attemptId: string) => Promise<boolean>
     /** Explicit deterministic transport/state fixtures; production uses pinned HTTPS/native security. */
@@ -114,7 +116,10 @@ export class ChatgptReceiptCustody {
           || canonicalExecutorJson(candidate.attempt.personalAuthority.principal)
             !== canonicalExecutorJson(context.principal)
           || canonicalExecutorJson(candidate.admission.inferenceSource) !== canonicalExecutorJson(source)) return fail()
-        if (!personalInferenceAuthorityDecision(candidate.attempt.personalAuthority, context.principal, null).allowed) {
+        const backgroundRevision = candidate.attempt.personalAuthority.origin.kind === 'background'
+          ? await input.backgroundConsentRevision?.() ?? null : null
+        if (!personalInferenceAuthorityDecision(candidate.attempt.personalAuthority, context.principal,
+          backgroundRevision).allowed) {
           return fail()
         }
         const old = state.records.find(record => record.attempt.attemptId === candidate.attempt.attemptId)

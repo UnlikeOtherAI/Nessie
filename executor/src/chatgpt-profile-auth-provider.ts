@@ -2,18 +2,14 @@ import {
   canonicalExecutorJson, LocalInferenceAttemptRequestSchema, personalInferenceAuthorityDecision,
   type ExecutorChatgptContext, type LocalInferenceAttemptRequest,
 } from '@nessie/schemas'
-import { sameChatgptSource, type ChatgptAuthProvider, type ChatgptInferenceSource } from './chatgpt-auth-provider.js'
+import { sameChatgptSource, type ChatgptAuthProvider } from './chatgpt-auth-provider.js'
 import { ChatgptCredentialStore } from './chatgpt-credential-store.js'
 import { ChatgptError } from './chatgpt-errors.js'
 import { ChatgptOAuthProvider, hasChatgptPlanPermission, type ChatgptTokens } from './chatgpt-oauth-provider.js'
-import type { ChatgptProfileRecord } from './chatgpt-profile-records.js'
+import { chatgptProfileSource, type ChatgptProfileRecord } from './chatgpt-profile-records.js'
 import { ChatgptProfileStore } from './chatgpt-profile-store.js'
 import type { ManagedChatgptCredentialRuntime } from './chatgpt-managed-runtime.js'
-
-export const chatgptProfileSource = (profile: ChatgptProfileRecord): ChatgptInferenceSource => ({
-  kind: 'chatgpt', processing: 'openai_cloud', billingSource: 'personal_plan', profileId: profile.profileId,
-  accountGeneration: profile.accountGeneration, consentRevision: profile.consentRevision,
-})
+import { ChatgptBackgroundAccess, readChatgptBackgroundConsent } from './chatgpt-background-consent.js'
 
 /** One retained credential child, one exact profile and claimed companion host. */
 export const createProfileChatgptAuthProvider = (input: {
@@ -35,6 +31,9 @@ export const createProfileChatgptAuthProvider = (input: {
     mutation: input.runtime.mutation, authority: input.runtime.authority })
   const oauth = input.oauth ?? new ChatgptOAuthProvider()
   let renewing: Promise<ChatgptTokens> | undefined
+  const backgroundRevision = () => readChatgptBackgroundConsent(input.runtime.guard,
+    { source, principal: input.context.principal })
+  const backgroundAccess = new ChatgptBackgroundAccess(backgroundRevision, input.signal)
   const current = async (): Promise<ChatgptProfileRecord> => {
     input.signal.throwIfAborted()
     await input.runtime.authority.assertCurrent()
@@ -46,6 +45,10 @@ export const createProfileChatgptAuthProvider = (input: {
     return record
   }
   return {
+    backgroundConsentRevision: async candidate => {
+      await current()
+      return sameChatgptSource(candidate, source) ? backgroundRevision() : null
+    },
     listReadyProfiles: async () => {
       try { await current(); return [source] } catch { return [] }
     },
@@ -53,6 +56,7 @@ export const createProfileChatgptAuthProvider = (input: {
       request.signal.throwIfAborted()
       if (!sameChatgptSource(request.source, source)) throw new ChatgptError('chatgpt_policy_denied', 'not_sent')
       const record = await current()
+      let backgroundConsentRevision: number | null = null
       const context = await input.renewAuthority()
       if (context.profileId !== source.profileId || context.executorId !== input.context.executorId
         || context.connectionEpoch !== input.context.connectionEpoch || context.hostId !== input.context.hostId
@@ -63,7 +67,11 @@ export const createProfileChatgptAuthProvider = (input: {
       }
       if (request.purpose === 'inference') {
         const attempt = LocalInferenceAttemptRequestSchema.parse(request.attempt)
-        const decision = personalInferenceAuthorityDecision(attempt.personalAuthority, context.principal, null)
+        if (attempt.personalAuthority?.origin.kind === 'background') {
+          backgroundConsentRevision = await backgroundRevision()
+        }
+        const decision = personalInferenceAuthorityDecision(attempt.personalAuthority, context.principal,
+          backgroundConsentRevision)
         if (!decision.allowed || attempt.hostId !== context.hostId
           || attempt.hostEpoch !== Number(context.hostConnectionEpoch)
           || attempt.personalAuthority?.runId !== attempt.runId
@@ -75,6 +83,8 @@ export const createProfileChatgptAuthProvider = (input: {
       }
       const leaseController = new AbortController()
       const signal = AbortSignal.any([request.signal, input.signal, leaseController.signal])
+      const forget = backgroundConsentRevision === null ? () => undefined
+        : backgroundAccess.retain(leaseController, backgroundConsentRevision)
       renewing ??= (async () => {
         let tokens = await credentials.load()
         if (!tokens.expiresAt || tokens.expiresAt <= Date.now() + 30_000) {
@@ -99,6 +109,7 @@ export const createProfileChatgptAuthProvider = (input: {
       })().finally(() => { renewing = undefined })
       let tokens: ChatgptTokens
       try { tokens = await renewing } catch (error) {
+        forget()
         leaseController.abort()
         if (error instanceof ChatgptError) throw error
         throw new ChatgptError('chatgpt_unavailable', 'not_sent')
@@ -108,9 +119,14 @@ export const createProfileChatgptAuthProvider = (input: {
           throw new ChatgptError('chatgpt_policy_denied', 'not_sent')
         }
         await current()
+        if (backgroundConsentRevision !== null && await backgroundRevision() !== backgroundConsentRevision) {
+          throw new ChatgptError('chatgpt_policy_denied', 'not_sent')
+        }
         signal.throwIfAborted()
-        return { accessToken: tokens.accessToken, signal, release: async () => { leaseController.abort() } }
+        return { accessToken: tokens.accessToken, signal,
+          release: async () => { forget(); leaseController.abort() } }
       } catch (error) {
+        forget()
         leaseController.abort()
         throw error
       }

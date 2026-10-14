@@ -2,11 +2,13 @@ import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import test from 'node:test'
 import type { ExecutorChatgptContext } from '@nessie/schemas'
-import { createProfileChatgptAuthProvider, chatgptProfileSource } from '../src/chatgpt-profile-auth-provider.js'
-import { ChatgptProfileRecordSchema, type ChatgptProfileRecord } from '../src/chatgpt-profile-records.js'
+import { createProfileChatgptAuthProvider } from '../src/chatgpt-profile-auth-provider.js'
+import { ChatgptProfileRecordSchema, chatgptProfileSource,
+  type ChatgptProfileRecord } from '../src/chatgpt-profile-records.js'
 import { CHATGPT_ISSUER, hasChatgptPlanPermission, type ChatgptTokens } from '../src/chatgpt-oauth-provider.js'
 import type { ManagedChatgptCredentialRuntime } from '../src/chatgpt-managed-runtime.js'
 import { PersonalInferenceGuard } from '../src/personal-inference-guard.js'
+import { attempt } from './fixtures/local-inference-host.js'
 
 const fixture = () => {
   const principal = { serverOrigin: 'https://nessie.example', identityIssuer: 'https://nessie.example',
@@ -26,13 +28,17 @@ const fixture = () => {
   const source = chatgptProfileSource(profile)
   const controller = new AbortController()
   let reads = 0
+  let backgroundRevision: number | null = null
   let refreshes = 0
   let tokens: ChatgptTokens = { idToken: 'fixture-id', accessToken: 'fixture-access', refreshToken: 'fixture-refresh',
     expiresAt: Date.now() + 600000, scopes: ['resource.invoke', 'chatgpt.tokens.use.direct'],
     subject: 'openai-fixture', issuer: CHATGPT_ISSUER }
   let refresh: (previous: ChatgptTokens) => Promise<ChatgptTokens> = async previous => previous
   const runtime: ManagedChatgptCredentialRuntime = {
-    profile, guard: PersonalInferenceGuard.open(), authority: { assertCurrent: async () => undefined },
+    profile, guard: { status: async () => ({ version: 1, revision: 1, registrations: [],
+      protection: { profiles: [{ profileId: profile.profileId, principal, inferenceSource: source,
+        backgroundConsentRevision: backgroundRevision }] } }) } as unknown as PersonalInferenceGuard,
+    authority: { assertCurrent: async () => undefined },
     mutation: { root: 'fixture-only', durability: 'process_crash', ensureDirectory: async () => undefined,
       barrier: async () => undefined, mutate: async () => { throw new Error('No fixture credential writes') } },
   }
@@ -44,13 +50,49 @@ const fixture = () => {
       refreshes += 1; tokens = await exchange(tokens); return tokens
     } } } })
   const acquire = (signal = new AbortController().signal) => provider.acquireAccess({ purpose: 'discovery', source, signal })
+  const inference = (background: boolean, revision = 7) => {
+    const value = attempt(), runId = value.runId
+    return provider.acquireAccess({ purpose: 'inference', source, signal: controller.signal, attempt: {
+      ...value, hostId: context.hostId, hostEpoch: Number(context.hostConnectionEpoch), inferenceSource: source,
+      numCtx: 1_050_000, maxOutputTokens: 128_000,
+      personalAuthority: { principal, runId, rootRunId: runId, soleReaderUserId: principal.ownerUserId,
+        agent: { kind: 'private', id: randomUUID(), ownerUserId: principal.ownerUserId, teamId: principal.teamId },
+        origin: background ? { kind: 'background', authorizingUserId: principal.ownerUserId,
+          automationId: randomUUID(), authorizationRevision: 1, rootRunId: runId, backgroundConsentRevision: revision }
+          : { kind: 'interactive', requestingUserId: principal.ownerUserId, rootRunId: runId } },
+    } })
+  }
   return { provider, acquire, source, controller, reads: () => reads, refreshes: () => refreshes,
+    inference, background: (revision: number | null) => { backgroundRevision = revision },
     changeContext: () => { context = { ...context, connectionEpoch: '4' } },
     phase: () => profile.phase, changeProfile: (change: Partial<ChatgptProfileRecord>) => {
       profile = { ...profile, ...change }
     }, expire: () => { tokens = { ...tokens, expiresAt: 1 } },
     refresh: (callback: typeof refresh) => { refresh = callback } }
 }
+
+test('background access needs live local consent and withdrawal aborts only the background lease', async () => {
+  const f = fixture()
+  await assert.rejects(f.inference(true), /policy_denied/u)
+  assert.equal(f.reads(), 0)
+  f.background(7)
+  assert.equal(await f.provider.backgroundConsentRevision?.(f.source), 7)
+  const background = await f.inference(true), foreground = await f.inference(false)
+  const aborted = new Promise<void>((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error('Local withdrawal did not abort background access')), 2_000)
+    background.signal.addEventListener('abort', () => { clearTimeout(timer); resolve() }, { once: true })
+  })
+  f.background(null)
+  await aborted
+  assert.equal(foreground.signal.aborted, false)
+  f.background(8)
+  await assert.rejects(f.inference(true, 7), /policy_denied/u)
+  const replacement = await f.inference(true, 8)
+  await replacement.release()
+  await background.release()
+  await foreground.release()
+  f.controller.abort()
+})
 
 test('an exact ready profile leases process-local access and release aborts its fetch signal', async () => {
   const f = fixture()

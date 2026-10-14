@@ -36,6 +36,7 @@ export const PersonalChatgptProfileStatusSchema = z.object({
     'identity_only', 'ready', 'reconnecting', 'disconnecting']),
   reason: PersonalChatgptUnavailableReasonSchema.nullable(), planEnabled: z.boolean(),
   hostExecutionRestricted: z.boolean(), operationId: z.string().uuid().nullable(),
+  backgroundConsentRevision: z.number().int().positive().nullable().default(null),
 }).strict()
 export type PersonalChatgptProfileStatus = z.infer<typeof PersonalChatgptProfileStatusSchema>
 
@@ -54,4 +55,7 @@ export const PersonalChatgptConsoleOperationSchema = z.discriminatedUnion('opera
   z.object({ operation: z.literal('disconnect'), intent: PersonalChatgptConnectIntentSchema.extend({
     profileId: z.string().uuid(),
   }) }).strict(),
+  z.object({ operation: z.literal('background-consent'), intent: PersonalChatgptConnectIntentSchema.extend({
+    profileId: z.string().uuid(),
+  }), enabled: z.boolean(), expectedRevision: z.number().int().positive().nullable() }).strict(),
 ])

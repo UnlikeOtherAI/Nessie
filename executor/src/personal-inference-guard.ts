@@ -4,8 +4,8 @@ import { join } from 'node:path'
 
 import {
   PERSONAL_INFERENCE_GUARD_VERSION, PersonalInferenceAuthoritySchema, PersonalInferencePrincipalSchema,
-  samePersonalInferenceCustodian,
-  type PersonalInferenceAuthority, type PersonalInferencePrincipal,
+  ExecutorInferenceSourceSchema, canonicalExecutorJson, sameExecutorInferenceSource, samePersonalInferenceCustodian,
+  type ExecutorInferenceSource, type PersonalInferenceAuthority, type PersonalInferencePrincipal,
 } from '@nessie/schemas'
 
 import { replaceOwnerOnlyJson } from './owner-only-json.js'
@@ -27,6 +27,7 @@ export type PersonalHostRegistration = {
 }
 export type PersonalInferenceProtection = {
   profileId: string; principal: PersonalInferencePrincipal; backgroundConsentRevision: number | null
+  inferenceSource?: Extract<ExecutorInferenceSource, { kind: 'chatgpt' }>
 }
 export type PersonalInferenceGuardState = {
   version: 1; revision: number; protection: { profiles: PersonalInferenceProtection[] } | null
@@ -56,6 +57,9 @@ const validProtection = (profile: PersonalInferenceProtection): boolean => !!pro
   && PersonalInferencePrincipalSchema.safeParse(profile.principal).success
   && (profile.backgroundConsentRevision === null || Number.isSafeInteger(profile.backgroundConsentRevision)
     && profile.backgroundConsentRevision > 0)
+  && (profile.inferenceSource === undefined ? profile.backgroundConsentRevision === null
+    : ExecutorInferenceSourceSchema.options[1].safeParse(profile.inferenceSource).success
+      && profile.inferenceSource.profileId === profile.profileId)
 
 const validExecutionIdentity = (identity: CodingProcessIdentity): boolean => !!identity
   && Number.isSafeInteger(identity.pid) && identity.pid > 0
@@ -243,6 +247,14 @@ export class PersonalInferenceGuard {
         && !samePersonalInferenceCustodian(state.protection.profiles[0]!.principal, input.principal)) {
         protectionError('personal_inference_other_custodian_active')
       }
+      const previous = state.protection?.profiles.find(profile => profile.profileId === input.profileId)
+      // A verified restart of the same account preserves local permission.
+      // Replacement/generation/disclosure changes do not inherit it.
+      if (previous && input.inferenceSource
+        && sameExecutorInferenceSource(previous.inferenceSource, input.inferenceSource)
+        && canonicalExecutorJson(previous.principal) === canonicalExecutorJson(input.principal)) {
+        input = { ...input, backgroundConsentRevision: previous.backgroundConsentRevision }
+      }
       const profiles = [
         ...(state.protection?.profiles ?? []).filter((profile) => profile.profileId !== input.profileId), input,
       ]
@@ -262,6 +274,27 @@ export class PersonalInferenceGuard {
       state.revision += 1
       await replaceOwnerOnlyJson(join(this.directory, 'guard.json'), state, this.options.security)
       await saveCredentials()
+    })
+  }
+
+  /** Direct local owner action, under the same durable admission lock as activation. */
+  async setBackgroundConsent(input: {
+    profileId: string; principal: PersonalInferencePrincipal;
+    inferenceSource: Extract<ExecutorInferenceSource, { kind: 'chatgpt' }>;
+    enabled: boolean; expectedRevision: number | null;
+  }): Promise<number | null> {
+    return this.mutate(async state => {
+      const profile = state.protection?.profiles.find(item => item.profileId === input.profileId)
+      if (!profile || !sameExecutorInferenceSource(profile.inferenceSource, input.inferenceSource)
+        || canonicalExecutorJson(profile.principal) !== canonicalExecutorJson(input.principal)
+        || profile.backgroundConsentRevision !== input.expectedRevision
+        || !Number.isSafeInteger(state.revision + 1)) {
+        return protectionError('personal_inference_background_consent_fenced')
+      }
+      // The durable guard counter advances on every mutation, including
+      // withdrawal. Re-enabling cannot resurrect an old automation grant.
+      profile.backgroundConsentRevision = input.enabled ? state.revision + 1 : null
+      return profile.backgroundConsentRevision
     })
   }
 
