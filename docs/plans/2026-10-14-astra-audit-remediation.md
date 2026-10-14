@@ -4,15 +4,15 @@ Last reconciled: 2026-10-14. Scope: every distinct issue, concern and coding-pra
 
 ## Current progress
 
-- 95 distinct issue checkboxes: 59 Nessie, 36 UnlikeOtherAuthenticator.
-- 1 accepted closure (U-25, fixed upstream and integrated); 94 issues remain open. Six GPT-6.1 Sol implementation agents are working in separate worktrees, including two restarted UOA history forks with verified Full Access.
+- 98 distinct issue checkboxes: 62 Nessie, 36 UnlikeOtherAuthenticator.
+- 1 accepted closure (U-25, fixed upstream and integrated); 97 issues remain open. Six GPT-6.1 Sol implementation assignments have separate worktrees, including two restarted UOA history forks with verified Full Access. UOA Admin/Auth completed its current CLI turn and awaits its queued validation slot; its work is not accepted as complete.
 - All twelve Astra reviewers have stopped/are idle or unloaded; the five-minute audit heartbeat remains PAUSED.
 - No production exploit probes or credential rotations have been performed. Initial reports are primarily source inspection; the limited module checks are labeled.
 - Audit baselines: Nessie `f7978419beaf57238ce4e94847940776360c2f40`; UOA `0bd21cb71d9b429a0b521b9443a2354a68e5130d`.
 - Implementation integration branch in each repository: `fix/sol-audit-integration-20261014`.
 - First source prerequisites integrated and pushed: MCP selected-team reach and the shared catalogue predicate (`a5bc9ddaf`, `da6a98c69`). Runtime verification and remaining N-11 credential-target containment are pending; no issue closed.
 - Boundaries checkpoint `7a74cd57a` reviewed and integrated/pushed as `c6d75b467`; follow-up fixes and corrected runtime checks remain open. Integration alone closes no issue.
-- Current heavy-validation owners: N-workflow and N-admin, each at concurrency one with bounded 5 GiB heaps; maximum two compiler owners. Boundaries released while incorporating the already-pushed identity dependency/signature fixes; its corrected gate follows N-admin's brief final typecheck. UOA builds and identity's final API/worker validation remain queued for explicit allocation. Confirm current ownership and combined Maxis/Fedora load before starting. Light focused checks may proceed without adding compilers.
+- Current heavy-validation owners: N-workflow and N-boundaries, each at concurrency one with bounded 5 GiB heaps; maximum two compiler owners. N-admin passed its final typecheck and explicitly released; boundaries received an explicit return allocation. UOA Admin/Auth is ready for the next slot, with UOA API and identity's final API/worker validation also queued. Confirm current ownership and combined Maxis/Fedora load before starting. Light focused checks may proceed without adding compilers.
 - UOA restart completed: old turns stopped and were archived after handoff. CLI history forks use each original UOA worktree/branch, `danger-full-access` and approval policy `never`; both verified write access and retained dirty work. App metadata can show these CLI sessions as notLoaded while they run; monitor their CLI sessions/logs instead of starting competing app turns.
 
 The complete collected reports, including superseded observations and stated gaps, are preserved in [reviewer evidence](2026-10-14-astra-audit-evidence.json). Deduplication does not erase an original report. New findings receive new stable IDs; do not silently drop, renumber or mark them fixed.
@@ -222,61 +222,61 @@ Each writer owns a dedicated `.worktrees/sol-audit-fixes-<scope>-20261014` check
   - Integration checkpoint: agent 7a74cd57a incorporated as c6d75b467. API focused run was 93/102; corrected rerun and issue-specific acceptance remain pending. See the progress log and boundary verification guide for limitations.
 
 - [ ] **N-27 — Stale project form can restore public visibility**
-  - Priority / evidence: P1; Source-backed. Owner: N-admin. Status: implemented in owner worktree with reported focused/headless evidence; final unit rerun/typecheck, pushed checkpoint and parent integration pending.
+  - Priority / evidence: P1; Source-backed. Owner: N-admin. Status: checkpoint 9c3cd57d5 reviewed and integrated/pushed as 55539dad7. Owner local unit/UI/typecheck/headless evidence passed; combined integration and required CI acceptance remain pending.
   - Source: `admin/src/pages/project/settings/ProjectGeneralSection.tsx:59`.
   - Usability acceptance: Editing description never reopens a project; concurrent legitimate settings edits remain possible with clear conflict handling.
   - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
 
 - [ ] **N-28 — Model-authored Markdown loads unsolicited remote images**
-  - Priority / evidence: P1/P2; Source-backed; severity differed between reviewers. Owner: N-admin. Status: implemented in owner worktree with reported focused/headless evidence; final unit rerun/typecheck, pushed checkpoint and parent integration pending.
+  - Priority / evidence: P1/P2; Source-backed; severity differed between reviewers. Owner: N-admin. Status: checkpoint 9c3cd57d5 reviewed and integrated/pushed as 55539dad7. Owner local unit/UI/typecheck/headless evidence passed; combined integration and required CI acceptance remain pending.
   - Source: `admin/src/components/features/channels/MessageMarkdown.tsx:81`; `admin/src/components/features/channels/AgentCardBlocks.tsx:75`.
   - Usability acceptance: No unsolicited requests from ordinary, streamed or card model prose; preserve authenticated attachments, reviewed inventories and intentional human sharing.
   - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
 
 - [ ] **N-29 — Live permission changes bypass content-cache reset**
-  - Priority / evidence: P2; Source-backed; narrow module check only. Owner: N-admin. Status: implemented in owner worktree with reported focused/headless evidence; final unit rerun/typecheck, pushed checkpoint and parent integration pending.
+  - Priority / evidence: P2; Source-backed; narrow module check only. Owner: N-admin. Status: checkpoint 9c3cd57d5 reviewed and integrated/pushed as 55539dad7. Owner local unit/UI/typecheck/headless evidence passed; combined integration and required CI acceptance remain pending.
   - Source: `admin/src/providers/AuthSessionProvider.tsx:331`; `admin/src/lib/read-query-cache.ts:97`.
   - Usability acceptance: Revoked cached content clears; unrelated valid data and normal navigation do not become blank or endlessly refetch.
   - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
 
 - [ ] **N-30 — Standalone documents lack Edit and History consumers**
-  - Priority / evidence: P2; Source-backed. Owner: N-admin. Status: implemented in owner worktree with reported focused/headless evidence; final unit rerun/typecheck, pushed checkpoint and parent integration pending.
+  - Priority / evidence: P2; Source-backed. Owner: N-admin. Status: checkpoint 9c3cd57d5 reviewed and integrated/pushed as 55539dad7. Owner local unit/UI/typecheck/headless evidence passed; combined integration and required CI acceptance remain pending.
   - Source: `admin/src/pages/DocumentWindowPage.tsx:31`; `admin/src/components/features/knowledge/KnowledgeWorkspace.tsx:224`.
   - Usability acceptance: Existing Edit/History and breadcrumb actions open the shared surfaces with correct Back behavior.
   - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
 
 - [ ] **N-31 — Retry after partial create/publish duplicates documents**
-  - Priority / evidence: P2; Source-backed. Owner: N-admin. Status: implemented in owner worktree with reported focused/headless evidence; final unit rerun/typecheck, pushed checkpoint and parent integration pending.
+  - Priority / evidence: P2; Source-backed. Owner: N-admin. Status: checkpoint 9c3cd57d5 reviewed and integrated/pushed as 55539dad7. Owner local unit/UI/typecheck/headless evidence passed; combined integration and required CI acceptance remain pending.
   - Source: `admin/src/components/features/knowledge/useKnowledgeMutations.ts:100`.
   - Usability acceptance: Retain created identity and unsaved text; retry exact publication without deleting or duplicating content.
   - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
 
 - [ ] **N-32 — Rapid board binding changes overwrite each other**
-  - Priority / evidence: P2; Source-backed. Owner: N-admin. Status: implemented in owner worktree with reported focused/headless evidence; final unit rerun/typecheck, pushed checkpoint and parent integration pending.
+  - Priority / evidence: P2; Source-backed. Owner: N-admin. Status: checkpoint 9c3cd57d5 reviewed and integrated/pushed as 55539dad7. Owner local unit/UI/typecheck/headless evidence passed; combined integration and required CI acceptance remain pending.
   - Source: `admin/src/pages/project/settings/BoardColumnsEditor.tsx:111`.
   - Usability acceptance: Multiple rapid selections survive delayed/reversed responses and remain visibly pending until saved.
   - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
 
 - [ ] **N-33 — Patch queue failure discards changes without rolling back all switches**
-  - Priority / evidence: P2; Source-backed. Owner: N-admin. Status: implemented in owner worktree with reported focused/headless evidence; final unit rerun/typecheck, pushed checkpoint and parent integration pending.
+  - Priority / evidence: P2; Source-backed. Owner: N-admin. Status: checkpoint 9c3cd57d5 reviewed and integrated/pushed as 55539dad7. Owner local unit/UI/typecheck/headless evidence passed; combined integration and required CI acceptance remain pending.
   - Source: `admin/src/hooks/usePatchQueue.ts:53`; `admin/src/components/features/channels/details/DetailsRoomForm.tsx:99`.
   - Usability acceptance: Displayed settings match confirmed saves after queued failure; retry remains clear and usable.
   - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
 
 - [ ] **N-34 — New-document draft identity collides across destinations**
-  - Priority / evidence: P2; Source-backed. Owner: N-admin. Status: implemented in owner worktree with reported focused/headless evidence; final unit rerun/typecheck, pushed checkpoint and parent integration pending.
+  - Priority / evidence: P2; Source-backed. Owner: N-admin. Status: checkpoint 9c3cd57d5 reviewed and integrated/pushed as 55539dad7. Owner local unit/UI/typecheck/headless evidence passed; combined integration and required CI acceptance remain pending.
   - Source: `admin/src/components/features/knowledge/PageEditor.tsx:124`.
   - Usability acceptance: Keep independent drafts per space/folder and restore the correct parent without losing existing drafts.
   - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
 
 - [ ] **N-35 — Production CSP blocks intended announcement video embeds**
-  - Priority / evidence: P2; Source-backed. Owner: N-admin. Status: owner reports headless CSP gate passed with authorized synthetic embed and foreign-frame refusal; real provider media playback not verified. Source checkpoint/final integration pending.
+  - Priority / evidence: P2; Source-backed. Owner: N-admin. Status: checkpoint 9c3cd57d5 reviewed and integrated/pushed as 55539dad7. Owner local unit/UI/typecheck/headless evidence passed; combined integration and required CI acceptance remain pending.
   - Source: `infrastructure/docker/admin-nginx.conf:45`.
   - Usability acceptance: Approved video embeds render under production headers without broadening frame permissions unnecessarily.
   - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
 
 - [ ] **N-36 — Newsletter autosave loses latest edit or undo**
-  - Priority / evidence: P2; Source-backed. Owner: N-admin. Status: implemented in owner worktree with reported focused/headless evidence; final unit rerun/typecheck, pushed checkpoint and parent integration pending.
+  - Priority / evidence: P2; Source-backed. Owner: N-admin. Status: checkpoint 9c3cd57d5 reviewed and integrated/pushed as 55539dad7. Owner local unit/UI/typecheck/headless evidence passed; combined integration and required CI acceptance remain pending.
   - Source: `admin/src/components/features/comms/newsletter/SavedFields.tsx:43`; `admin/src/facades/comms-newsletter/hooks.ts:211`.
   - Usability acceptance: Delayed A-to-B-to-A edits persist A; later actions wait for the latest intended values.
   - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
@@ -402,7 +402,7 @@ Each writer owns a dedicated `.worktrees/sol-audit-fixes-<scope>-20261014` check
   - Integration checkpoint: agent 7a74cd57a incorporated as c6d75b467. API focused run was 93/102; corrected rerun and issue-specific acceptance remain pending. See the progress log and boundary verification guide for limitations.
 
 - [ ] **N-55 — Authenticated upload helpers may accept insufficiently constrained paths**
-  - Priority / evidence: Unconstrained helper source confirmed; all traced consumers intend root-relative API paths, no remote exploit established. Owner: N-admin. Status: implementing shared input guard and compatibility tests.
+  - Priority / evidence: Unconstrained helper source confirmed; all traced consumers intend root-relative API paths, no remote exploit established. Owner: N-admin. Status: checkpoint 9c3cd57d5 reviewed and integrated/pushed as 55539dad7. Owner local unit/UI/typecheck/headless evidence passed; combined integration and required CI acceptance remain pending.
   - Source: `Admin architecture extended report`; `upload helpers`.
   - Usability acceptance: Bearer credentials stay at approved origin/path while legitimate upload endpoints work.
   - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
@@ -427,10 +427,31 @@ Each writer owns a dedicated `.worktrees/sol-audit-fixes-<scope>-20261014` check
   - Closure evidence: Maxis Fastify inject with `Host: localhost:5584` returned `hostname=localhost`, `host=localhost:5584` and current construction `http://localhost`. This is a reproduced URL-construction bug, not a completed browser OAuth test. Fix commit, real Fastify/trusted-proxy regressions and supported local callback journey remain pending.
 
 - [ ] **N-59 — Unstable guarded mutation callbacks repeatedly issue announcement read requests**
-  - Priority / evidence: P2; N-admin reports source confirmation and headless Chromium request exhaustion. Owner: N-admin. Status: stable shared mutation callbacks and retired-generation test source-reviewed; owner browser proof reports exactly one announcement mark-read. Pushed admin checkpoint/final typecheck and integration pending.
+  - Priority / evidence: P2; N-admin reports source confirmation and headless Chromium request exhaustion. Owner: N-admin. Status: checkpoint 9c3cd57d5 reviewed and integrated/pushed as 55539dad7. Owner local unit/UI/typecheck/headless evidence passed; combined integration and required CI acceptance remain pending.
   - Source: `admin/src/providers/useContentMutation.ts`; `NewsContent` mark-read effect depends on the recreated callback.
   - Usability acceptance: Reading an announcement makes its intended request once; normal mutation feedback, account/team changes and live revocation retain current generation guards. Reuse the shared hook rather than special-casing the announcement.
   - Closure evidence: pending pushed fix, stable-callback/context-change tests, headless announcement verification, source review and integration.
+
+- [ ] **N-60 — Lost document-create response or editor remount can duplicate a document**
+  - Priority / evidence: P2; Source-confirmed by admin owner and parent request-path review. Owner: N-workflow API/knowledge and N-admin draft/editor. Status: assigned after their current checkpoints; exact shared contract pending.
+  - Source: `admin/src/facades/knowledge/hooks.ts:useCreateKnowledgePage` posts without a creation operation identity; `api/src/routes/knowledge-base.ts` invokes `provider.createPage` on each admitted POST; `CreatePageInput.id` is internal-only. N-31's new acknowledged-page recovery currently lives in a mounted provider ref.
+  - Usability acceptance: A lost create response and later retry/remount recover the same authorized document. Concurrent same-operation requests cannot duplicate it; changed payload or scope cannot reuse an unrelated result. Preserve drafts and existing documents, live authorization on replay, and the prohibition on arbitrary client-selected page IDs.
+  - Implementation direction: Reuse existing idempotency primitives where suitable; agree a scoped operation identity and payload fingerprint across API and persisted scoped drafts. Server ownership is workflow/knowledge; frontend ownership stays admin. This is separate from N-31's acknowledged-create/publish-failure recovery.
+  - Closure evidence: pending scoped commits, atomic/replay/conflict and cross-scope tests, headless lost-response/remount recovery, parent integration and required CI.
+
+- [ ] **N-61 — Core-document stale update can commit partial writes before staged-file cleanup**
+  - Priority / evidence: P2; Source-confirmed by parent and boundary owner; concurrent runtime reproduction pending. Owner: N-boundaries, preserving N-workflow page/publication locks. Status: correction and focused regressions assigned.
+  - Source: `packages/knowledge/src/agent-core-migration.ts:updateAgentCoreDocuments` inserts versions and advances roles, then returns stale from inside the transaction when a later compare-and-swap fails. `agent-core-write.ts` treats stale as failure and deletes staged attachments. Native human core editing/restoration is permitted by `native-version-writer.ts`.
+  - Usability acceptance: Both core documents update atomically or neither changes; a stale/conflicting edit keeps prior documents and bytes readable. Human editing and restore stay available. No committed attachment may be removed by failure cleanup.
+  - Implementation direction: Lock existing mapped pages in stable order before attachment claims, reload mappings after locks, throw on any post-write compare-and-swap loss and translate stale only after rollback. Coordinate lock order with N-51 and exact publication with N-15.
+  - Closure evidence: pending scoped commits, deterministic second-role conflict/rollback and concurrent native-writer tests, retained-byte evidence, integration and required CI.
+
+- [ ] **N-62 — Shared document move hook omits the API's required position**
+  - Priority / evidence: P2; Source-confirmed by admin owner and parent; real-API browser reproduction pending. Owner: N-workflow API/knowledge and N-admin shared move hook. Status: shared contract correction assigned.
+  - Source: `admin/src/facades/knowledge/finder-hooks.ts:useMovePages` posts only parentPageId; `api/src/contracts/knowledge-base.ts:MoveKnowledgePageBodySchema` requires position, consumed by the move route. Ordinary page PATCH strips parentPageId, so N-60 recovery cannot silently move via update.
+  - Usability acceptance: Ordinary folder moves and explicit reorder both work, retain revision/team/share/destination checks and preserve the selected destination on recovery. Do not guess append position from a partial client list or duplicate the move implementation.
+  - Implementation direction: Reconcile explicit-position versus server-derived append semantics with the existing provider, then reuse the corrected shared move hook during acknowledged document recovery.
+  - Closure evidence: pending scoped commits, real-route movement/order/conflict/authorization regressions, headless normal move and edited recovery, integration and required CI.
 
 ## UnlikeOtherAuthenticator issues
 
@@ -667,6 +688,23 @@ The original request for an exhaustive audit remains incomplete: enumeration is 
 
 ## Progress log
 
+- 2026-10-14: N-08 usability review found team-picker, landing and signed-in account consumers derive team choices from the project tree. Identity/API and admin now coordinate a team-only selectable directory and project-optional team switch, preserving live target-team admission without exposing sibling project IDs/names or persisting another UOA hierarchy. Existing team surfaces remain the home/doorways. N-60 will reuse the existing shared canonical JSON primitive; server request fingerprints remain distinct from frontend content acknowledgements. Both contracts and runtime verification remain pending.
+
+- 2026-10-14 21:14 UTC: Boundary checkpoint `1e68298b0` source-reviewed for sorted page-before-attachment locking, rollback on a late second-role CAS refusal, nullable private-user reach and live catalogue admission. Its injected second-role regression asserts both versions/pointers and staged attachment ownership remain unchanged. Native-writer/provenance follow-up and runtime acceptance remain pending, so integration is held until the coherent prerequisite set is ready. Owner reports 34 dependency build tasks passed before worker compilation stopped at an outdated four-argument OAuth helper call; identity owns that correction. Boundary released heavy compilation and continues cached focused tests. Workflow subsequently released its idle reservation; compiler owners are now UOA Admin and N-identity, each concurrency one/max 5 GiB. Maxis checked 24.8 GiB free/3% CPU; Fedora 7306 MiB available/load 0.00. UOA Admin resumed successfully under its SAME CLI ID in session 56200, Full Access/never, log `.codex-restart-schema/uoa-admin-validation.jsonl`; builds and 12 headless journeys are pending, not passes. Workflow N-16 never-tried-first ordering is drafted; historical requester-proof migration must test both fresh and already-applied predecessor migrations and must not reconstruct overwritten evidence. N-60 content acknowledgement and folder movement remain separately tracked so a move retry cannot append another document version. No issue closure changed.
+
+- 2026-10-14: Identity owner confirmed N-43 metadata/execution distinction and is correcting canonical autonomous reach to require an existing nondeleted run channel, with nondeleted project scope and an explicit nullable user that omits private-user reach. Boundary caller must supply the actual run channel's project, not an ambient agent owner project. Overlapping nullable-user helper edits are being reconciled by commit/interface coordination. Identity also traced Nessie's profile UI as read-only name/email and found no SSO email-save flow; U3 GET current email remains required, while unsupported PATCH email does not remove an existing Nessie edit capability. No local email-save path will be added.
+- 2026-10-14: Added N-62 for the existing shared Finder move request missing required position, discovered while preparing N-60 recovery. Parent verified both caller and schema/route. Assigned one API/frontend contract correction that preserves normal movement/reorder and uses the existing move surface for an edited retry destination; actual runtime proof remains pending. Tracker now has 98 issues, one accepted closure and 97 open.
+
+- 2026-10-14: N-admin checkpoint `9c3cd57d5` reviewed across live entitlement/cache retirement, file path/cache guards, shared document editing/history, recoverable save, board/patch/newsletter races, Markdown provenance, popup completion and CSP; integrated/pushed as `55539dad7`. The sole Turbo insertion conflict was resolved by preserving both audit-admin and audit-boundaries tasks alongside workflow checks. Parent inspected settled phone history/protected-project and desktop draft screenshots; existing shared surfaces remain reachable. Parent Maxis Markdown (880 documents), test-discovery (2877 files), navigation (182 routes), and whitespace checks passed. Owner reports focused shared identity gate 22/22 tasks passed (19 cached), but final API/worker build is still queued. No overall release acceptance inferred.
+- 2026-10-14: UOA API reports no existing verified email-change route, correcting the earlier U3 assumption. Its profile PATCH refuses email rather than inventing an unverified identity mutation. N-identity assigned the current consumer/required-flow analysis so local mirror edits cannot masquerade as canonical updates. U-35 exact-bearer logout with expiring digest and online checks is drafted, preserving sibling sessions; parent review/runtime acceptance pending. N-60 header/receipt proposal relayed to workflow for exact replay/conflict contract before frontend wiring.
+
+- 2026-10-14: N-43 autonomous catalogue usability contract refined from `agent-tool-catalog.ts` and the D5 design guide: the catalogue deliberately names restricted/inactive tools inside authorized scope so people can understand availability. Execution-only policy filtering would hide those entries. Boundaries instructed to reuse validated run team/channel/project reach with explicit absent-user handling in the shared metadata predicate, retain same-team restricted entries and exclude sibling-team/private-user entries. Invalid selected-team/channel context must not gain organisation/system metadata merely because the no-human run loader returns an authorised-organisation flag. Identity owner asked to verify this metadata/execution distinction; tests remain pending.
+- 2026-10-14: Boundary owner confirmed native human core writers are reachable and the core post-write stale return is not a rollback. Added N-61 and authorized a cohesive mapped-page/attachment lock order plus internal rollback result, with second-role conflict and native-writer regressions. This supersedes the earlier unresolved review question; runtime proof remains pending. Tracker now has 97 issues, one accepted closure and 96 open.
+
+- 2026-10-14: N-admin final Maxis typecheck passed 11/11 tasks (10 cached, 39.9 seconds, concurrency one) and final headless rerun passed after fixture corrections. No owned compiler/browser/dev server remains; coherent checkpoint is being pushed. Its slot explicitly returned to boundaries. Latest reported load: Maxis 24.9 GiB free/18% CPU; Fedora 7.3 GiB available/load 0.08. UOA Admin/Auth remains ready for the next slot.
+- 2026-10-14: Added N-60 after source-confirming create-response loss/remount duplicate-document recovery; assigned API/knowledge to workflow and draft persistence/UI to admin, following their current checkpoints. Tracker is now 96 issues with one accepted closure. UOA Admin/Auth CLI session 56848 exited successfully after pushing `a826e4da` and `93d5c46d` alongside its earlier checkpoint/integration merge; owner reports 34 Admin, 56 Auth and 5 translation tests passed, with 12 browser journeys discovered but not run. Its builds/browser verification await an explicitly allocated slot and same-ID Full Access CLI resume. UOA API remains running and reports U3 profile/provenance routes drafted; U1 purpose-bound grants and writer-ordered invalidation remain unimplemented dependencies.
+- 2026-10-14: Parent reviewed `bacafe9cd` grant-readiness rollback and core attachment-set locking, plus `972da2551` formatting/optional-role caller follow-up. Grant rollback is source-coherent; integration is held while boundaries verifies mixed page/attachment lock order and the existing core update's post-write stale-return behavior against native page writers. These are review questions within N-51/N-15 until caller reachability and transaction invariants are established, not accepted new exploits. No aggregate boundary build/runtime pass claimed.
+- 2026-10-14: N-01/N-43 catalogue contract confirmed by identity owner and relayed to boundaries: PA uses `resolveLiveActingMember`; a UOA-bound delegated effective user requires the original UOA identity, current selected-team membership and live role before scope construction. Missing original proof is unavailable/unauthorized, never borrowed local owner authority. Autonomous product agents use selected-team product grants/channel bindings without inventing a human role. Identity is tightening the canonical MCP helper so local membership fallback remains only for unbound organisations; caller corrections and regression proof are still pending.
 - 2026-10-14: Late N-admin report: full unit suite 2625/2625 and focused UI 18/18 passed, zero skips; full headless gate re-passed all four sign-in doorways. Settled phone-history capture now has a clear foreground, with Close hit-tested above backdrops. Synthetic-embed evidence limitation retained. Final typecheck, checkpoint and last harness evidence update remain pending. N-31 current recovery covers the mounted editor; lost create response before receiving an ID remains explicitly unverified and assigned for source/idempotency-contract review. N-34 legacy unscoped draft is preserved without guessing a destination.
 - 2026-10-14: Boundary build passed 32 dependency tasks then stopped at the known missing direct database dependency/optional-role signature prerequisites before worker/API. Both fixes are already pushed and integrated; owner instructed to incorporate them rather than duplicate corrections. It released the compiler during the prerequisite update/offline install. N-admin now has that slot for the final typecheck; boundary corrected build resumes after its release. No boundary aggregate build pass claimed.
 - 2026-10-14: Identity correction `92c02ad52` passed its bounded Maxis MCP build (20/20 tasks, 19 cached, 8.4 seconds), was parent source-reviewed and integrated/pushed as `c2ce9478c`. Undefined roles map to no authority and the missing-team sentinel cannot expand admin scope. Aggregate identity runtime acceptance remains pending. Identity released its compiler; workflow now owns that slot alongside boundaries. N-12/N-17 historical retry follow-up: old retry requests created through organisation-only admission cannot gain authority merely by inheriting the valid starter context. Owner will require exact durable retry-request provenance, matching selected org/team, current authorization of that retry requester and the original execution actor's live entitlement; missing proof stays intact, with positive/sibling-team/revoked-requester regressions required.

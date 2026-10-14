@@ -2,6 +2,29 @@
 
 ## Team content lifetime
 
+Live `/me` changes to roles or organisation/project/team memberships retire
+the same content generation as a team switch before publishing the new
+entitlements. The session stays signed in; permitted content is re-read with
+the current authority. Both memory and the saved read snapshot are reset, so
+an old entitled result cannot be relabelled with a reduced-permission scope.
+
+Authenticated file helpers accept root-relative `/api/` paths on the configured
+API origin, never arbitrary initial URLs. They fetch with `cache: 'no-store'`,
+including when a browser already holds an older immutable HTTP response.
+The bounded, generation-owned blob cache still avoids repeated fetches inside
+one admitted content lifetime. Large-file redirects to signed object-store
+URLs keep following normally; browsers strip the bearer on a foreign-origin
+hop. The focused browser proof is described in
+[admin remediation verification](../testing/admin-audit-remediation.md).
+
+Documents share one editor and history-dialog consumer between their workspace
+and standalone window. A new document's unsent draft is keyed by its destination
+space and initial folder; existing documents retain their page identity. A
+create acknowledged before a publication failure is reused on retry in the
+same editor, and an unchanged retry does not append another version. Editing
+the failed draft updates that acknowledged page before retrying publication.
+This does not resolve a creation whose response was lost before its id arrived.
+
 The authenticated shell and standalone document window own a separate query
 client for each admitted API origin, person, organisation and real team. A
 team switch retires the previous content generation synchronously, before the
@@ -20,6 +43,12 @@ aborts the old connection and nothing else would open the next. The shared
 session coordinator stays outside the keyed product subtree so authentication
 and account switches remain serialised. This browser lifetime does not grant
 API or database access.
+
+The content-mutation wrapper preserves TanStack's stable `mutate` and
+`mutateAsync` identities within one generation. Effects may depend on those
+methods without reissuing writes whenever optimistic state changes. A new
+generation gets new guarded methods; references retained from a retired
+generation remain fenced even after the same team is admitted again.
 
 The client generation evaluation is `pnpm --filter @nessie/admin
 test:e2e:team-content`; it drives the existing team picker with held HTTP

@@ -1,5 +1,12 @@
 # Instance announcements and News
 
+The production admin CSP permits announcement frames from the exact
+`https://www.youtube-nocookie.com` origin. Same-origin and blob document previews
+remain permitted; unrelated external frame origins remain blocked. Playback
+starts through the existing article Play action. Headless verification uses
+the shipped nginx policy against the rendered article and an unrelated-frame
+negative case; see [admin remediation verification](testing/admin-audit-remediation.md).
+
 The platform super-admin manages both publication types at **Admin → Advanced →
 Announcements** (`/admin/advanced/announcements`). The page has **Strip** and
 **News** tabs. This is instance-wide content: it is shown to every signed-in

@@ -31,8 +31,10 @@ export const pendingPatchQueue = <Patch extends object>() => {
       if (!patch) running = false
       return patch
     },
-    clear: () => {
+    clear: (): Patch | null => {
+      const discarded = queued
       queued = null
+      return discarded
     },
   }
 }
@@ -54,8 +56,8 @@ export const usePatchQueue = <Patch extends object>(
         try {
           await handlers.current.send(next)
         } catch (error) {
-          queue.current.clear()
-          handlers.current.onFailed(next, error)
+          const discarded = queue.current.clear()
+          handlers.current.onFailed({ ...next, ...discarded }, error)
         }
       }
       setSaving(false)

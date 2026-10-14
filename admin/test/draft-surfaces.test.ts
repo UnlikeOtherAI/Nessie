@@ -39,7 +39,7 @@ const ADOPTED_SURFACES: { file: string; key: string; label: string }[] = [
   },
   {
     file: 'components/features/knowledge/PageEditor.tsx',
-    key: "draftKey('kb-page', draftIdentity ?? page?.id ?? 'new')",
+    key: "draftKey('kb-page', draftIdentity ?? page?.id ?? newDraftIdentity)",
     label: 'the knowledge page editor',
   },
   {

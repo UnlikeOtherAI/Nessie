@@ -30,6 +30,7 @@ export const buildConnectorContext = async (
     // at the users table), not the assistant agent actor executing the run.
     actorContext: {
       ...member.actorContext,
+      actor: { ...member.actorContext.actor, roles: access.role ? [access.role] : [] },
     },
     organizationId,
     userId,

@@ -45,6 +45,20 @@ const save = () => {
   return state.storage
 }
 
+test('a live cache scope change cannot persist the previous entitlement content under the new scope', () => {
+  const { queryClient, cache, storage } = harness()
+  queryClient.setQueryData(projectKeys.all, [project], { updatedAt: NOW })
+  cache.flush()
+  cache.activate('reduced-role')
+  assert.equal(queryClient.getQueryData(projectKeys.all), undefined)
+  cache.flush()
+  const snapshot = JSON.parse(storage.getItem(READ_CACHE_KEY) ?? '{}')
+  assert.equal(snapshot.scope, 'reduced-role')
+  assert.deepEqual(snapshot.entries, [])
+  cache.stop()
+  queryClient.clear()
+})
+
 test('reload renders the exact cached project immediately and revalidates even Infinity-fresh reads', async () => {
   const { cache, queryClient } = harness(save())
   let resolve: ((data: typeof project[]) => void) | undefined

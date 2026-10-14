@@ -194,6 +194,9 @@ export const useUpdateNewsletterCampaign = () => {
   const refresh = useRefreshNewsletter()
   const keep = useKeepCampaign()
   return useMutation({
+    // All field patches share one campaign write lane, including callers in
+    // different setup rows. A refused write releases the next queued patch.
+    scope: { id: 'newsletter-campaign-update' },
     mutationFn: async ({ id, patch }: { id: string; patch: NewsletterCampaignUpdate }) =>
       NewsletterCampaignSchema.parse(await api.patch(campaignPath(id), patch)),
     onError: quiet,

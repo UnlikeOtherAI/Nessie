@@ -7,7 +7,6 @@ import {
   useConnectWithApiKey,
   useConnectionContainers,
   useCreateProjectSource,
-  useStartConnection,
   type BoardSourceProvider,
 } from '../../../facades/board-sources/hooks'
 import { useProjectBoards } from '../../../facades/boards/hooks'
@@ -19,6 +18,7 @@ import { Select } from '../../../components/shared/FormControls'
 import { FormField } from '../../../components/shared/FormField'
 import { CredentialFormFields } from './CredentialFormFields'
 import { formErrorMessage } from '../../../facades/forms/form-errors'
+import { useBoardSourceSignIn } from '../../../facades/board-sources/useBoardSourceSignIn'
 
 type ConnectSourceDialogProps = {
   onClose: () => void
@@ -50,7 +50,7 @@ export const ConnectSourceDialog = ({
   const { t } = useTranslation('projects')
   const { data: providers = [] } = useBoardSourceProviders()
   const connectionsQuery = useBoardSourceConnections()
-  const startConnection = useStartConnection()
+  const signIn = useBoardSourceSignIn()
   const connectWithApiKey = useConnectWithApiKey()
   const createSource = useCreateProjectSource(projectId)
   const { data: boards = [] } = useProjectBoards(projectId)
@@ -72,22 +72,6 @@ export const ConnectSourceDialog = ({
     if (!connectionId && ownConnections[0]) setConnectionId(ownConnections[0].id)
   }, [connectionId, ownConnections])
 
-  const connect = (provider: BoardSourceProvider) => {
-    setError(null)
-    startConnection.mutate(
-      { provider },
-      {
-        onError: (cause) =>
-          setError(formErrorMessage(cause, t('sourceSettings.signInError'))),
-        onSuccess: ({ authorizeUrl }) => {
-          // A popup so the person keeps this dialog and its project context;
-          // the callback page posts back to it and closes.
-          window.open(authorizeUrl, 'nessie-board-source', 'width=620,height=760')
-        },
-      },
-    )
-  }
-
   const submitKey = () => {
     if (!keyProvider) return
     setError(null)
@@ -108,20 +92,6 @@ export const ConnectSourceDialog = ({
       },
     )
   }
-
-  // The callback page posts to whatever opened it. Nothing else is trusted:
-  // the message must come from this origin and carry our own marker.
-  useEffect(() => {
-    if (!open) return
-    const onMessage = (event: MessageEvent) => {
-      if (event.origin !== window.location.origin) return
-      const data = event.data as { source?: string; ok?: boolean } | null
-      if (data?.source !== 'nessie-board-source') return
-      if (data.ok) void connectionsQuery.refetch()
-    }
-    window.addEventListener('message', onMessage)
-    return () => window.removeEventListener('message', onMessage)
-  }, [connectionsQuery, open])
 
   const attach = () => {
     const container = (containersQuery.data ?? []).find(
@@ -162,7 +132,7 @@ export const ConnectSourceDialog = ({
               onChange={(key, value) => setValues((prior) => ({ ...prior, [key]: value }))}
               values={values}
             />
-            <FormError>{error ?? undefined}</FormError>
+            <FormError>{error ?? signIn.error ?? undefined}</FormError>
             <div className="flex flex-wrap justify-end gap-2">
               <button
                 className="admin-button h-11"
@@ -234,7 +204,8 @@ export const ConnectSourceDialog = ({
                   {entry.methods.includes('oauth') ? (
                     <button
                       className="admin-button h-11 max-w-full"
-                      onClick={() => connect(entry.provider)}
+                      disabled={signIn.pending}
+                      onClick={() => { setError(null); signIn.connect(entry.provider) }}
                       type="button"
                     >
                       {t('sourceSettings.signInProvider', { provider: PROVIDER_LABEL[entry.provider] })}
@@ -271,7 +242,7 @@ export const ConnectSourceDialog = ({
                 {boards.map((board) => <option key={board.id} value={board.id}>{projectBoardName(board, t)}</option>)}
               </Select>
             </FormField>
-            <FormError>{error ?? undefined}</FormError>
+            <FormError>{error ?? signIn.error ?? undefined}</FormError>
 
             <div className="flex flex-wrap justify-end gap-2">
               <button className="admin-button h-11" onClick={onClose} type="button">

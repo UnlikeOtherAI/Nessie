@@ -97,6 +97,13 @@ export const createReadQueryCache = ({
   const activate = (nextScope: string) => {
     if (scope === nextScope) return
     cancelSave()
+    // A scope change is an entitlement boundary, not just a new disk label.
+    // Pending reads must not refill this client with the old scope's content.
+    if (scope !== null) {
+      scope = null
+      void queryClient.cancelQueries()
+      queryClient.clear()
+    }
     scope = nextScope
     try {
       const raw = storage().getItem(READ_CACHE_KEY)
