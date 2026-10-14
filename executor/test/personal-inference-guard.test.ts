@@ -19,6 +19,7 @@ import { codingSessionPaths } from '../src/coding-session/session-files.js'
 import { ensureOwnerOnlyStateDirectory } from '../src/state-security.js'
 import { verifyInferenceTestState } from './fixtures/local-inference-security.js'
 import { readChatgptBackgroundConsent } from '../src/chatgpt-background-consent.js'
+import { currentKernelBootId } from '../src/kernel-boot.js'
 
 const principal: PersonalInferencePrincipal = {
   serverOrigin: 'https://selfhost.example', identityIssuer: 'https://identity.example',
@@ -35,12 +36,16 @@ const security = { platform: 'win32' as const, helper: verifyInferenceTestState 
 const fixture = async (realAdmissionProcesses = false) => {
   const directory = await mkdtemp(join(tmpdir(), 'nessie-personal-guard-'))
   await ensureOwnerOnlyStateDirectory(directory, security)
+  // These fixtures simulate packaged process tables; their development Node
+  // has no installed kernel helper. Retain the boot observation before that flag.
+  const boot = await currentKernelBootId()
   const guard = PersonalInferenceGuard.open({ directory, security,
     processIdentity: async () => ({ pid: 2_000_000_000, startedAt: '1' }),
-    admissionLock: realAdmissionProcesses ? undefined : { processes: {
+    kernelBootId: async () => boot,
+    admissionLock: { kernelBootId: async () => boot, ...(realAdmissionProcesses ? {} : { processes: {
       identify: async (pid) => pid === process.pid ? { pid, startedAt: '1' } : undefined,
       isAlive: (pid) => pid === process.pid,
-    } },
+    } }) },
     verifyRuntimeInventory: async () => true,
   })
   return { directory, guard, clean: () => rm(directory, { recursive: true, force: true }) }
