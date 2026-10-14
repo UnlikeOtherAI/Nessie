@@ -170,9 +170,12 @@ pub fn verify(
 
 #[cfg(windows)]
 pub fn service_account_sid() -> Result<String, String> {
+    account_sid(crate::SERVICE_ACCOUNT)
+}
+pub(crate) fn account_sid(account: &str) -> Result<String, String> {
     use std::os::windows::ffi::OsStrExt;
     use windows_sys::Win32::Security::{LookupAccountNameW, SID_NAME_USE};
-    let name: Vec<u16> = std::ffi::OsStr::new(crate::SERVICE_ACCOUNT)
+    let name: Vec<u16> = std::ffi::OsStr::new(account)
         .encode_wide()
         .chain(std::iter::once(0))
         .collect();

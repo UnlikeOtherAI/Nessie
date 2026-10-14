@@ -135,6 +135,10 @@ fn operate(executor_id: &str, operation: serde_json::Value) -> Result<serde_json
         let _ = send.send(result);
         let _ = std::io::copy(&mut reader, &mut std::io::sink());
         let _ = child.wait();
+        // The native parent returns only after its complete Job Object is
+        // empty. A separate interactive helper can now prove credential deletion
+        // and ask the service for clearance without becoming a token holder.
+        crate::custody_cleanup::attempt();
     });
     receive
         .recv_timeout(Duration::from_secs(30))

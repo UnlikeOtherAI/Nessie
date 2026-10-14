@@ -31,9 +31,42 @@ pub struct State {
     pub runtimes: BTreeMap<String, Record>,
     pub fences: BTreeMap<String, Fence>,
     pub hosts: BTreeMap<String, Host>,
+    #[serde(default)]
+    pub holds: BTreeMap<String, Generation>,
 }
 pub struct Store {
     path: PathBuf,
+}
+impl State {
+    pub fn begin_inventory(
+        &mut self,
+        owner: &str,
+        controller: Generation,
+        nonce: &str,
+    ) -> Result<String, String> {
+        if self.holds.contains_key(nonce)
+            || self
+                .fences
+                .values()
+                .any(|fence| fence.owner_sid != owner || fence.revoked)
+        {
+            return Err(REJECTED.into());
+        }
+        let epoch = self
+            .fences
+            .iter()
+            .find(|(_, fence)| fence.owner_sid == owner)
+            .map(|(epoch, _)| epoch.clone())
+            .unwrap_or_else(|| nonce.to_owned());
+        self.fences.entry(epoch.clone()).or_insert(Fence {
+            owner_sid: owner.to_owned(),
+            controller: controller.clone(),
+            revoked: false,
+            clear_requested: false,
+        });
+        self.holds.insert(nonce.to_owned(), controller);
+        Ok(epoch)
+    }
 }
 impl Store {
     pub fn new(root: &Path) -> Self {
@@ -68,6 +101,7 @@ impl Store {
             || state.runtimes.len() > 256
             || state.fences.len() > 256
             || state.hosts.len() > 4096
+            || state.holds.len() > 256
         {
             return Err(REJECTED.into());
         }
@@ -118,6 +152,42 @@ fn replace(from: &Path, to: &Path) -> Result<(), String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn repeated_inventory_reuses_one_owner_epoch_and_separates_probe_lifetime() {
+        let mut state = State {
+            version: VERSION,
+            ..State::default()
+        };
+        let actor = Generation {
+            pid: 42,
+            started_at: "123".into(),
+            boot_id: "boot".into(),
+        };
+        let first = "a".repeat(64);
+        let second = "b".repeat(64);
+        assert_eq!(
+            state
+                .begin_inventory("S-1-5-21-123", actor.clone(), &first)
+                .unwrap(),
+            first
+        );
+        state.holds.remove(&first);
+        assert_eq!(
+            state
+                .begin_inventory("S-1-5-21-123", actor.clone(), &second)
+                .unwrap(),
+            first
+        );
+        assert_eq!(state.fences.len(), 1);
+        assert_eq!(state.holds.len(), 1);
+        assert!(state
+            .begin_inventory("S-1-5-21-999", actor.clone(), &"c".repeat(64))
+            .is_err());
+        state.fences.get_mut(&first).unwrap().revoked = true;
+        assert!(state
+            .begin_inventory("S-1-5-21-123", actor, &"d".repeat(64))
+            .is_err());
+    }
     #[test]
     fn revocation_survives_restart_and_pairing_removal() {
         let root = tempfile::tempdir().unwrap();
