@@ -2,8 +2,8 @@ import { useTranslation } from 'react-i18next'
 
 import { HelpRail, HelpRailSection, HelpRailTerms } from '../../../shared/HelpRail'
 
-const TERMS = ['campaign', 'list', 'opened', 'unopened', 'clicked', 'bounced', 'unsubscribedList', 'unsubscribedAll',
-  'resend', 'followUp', 'template'] as const
+const TERMS = ['campaign', 'list', 'leftOut', 'sending', 'paused', 'opened', 'unopened', 'clicked', 'bounced',
+  'unsubscribedList', 'unsubscribedAll', 'resend', 'followUp', 'template'] as const
 
 /**
  * The Newsletter help rail (skills/ui-design/SKILL.md §4): what a campaign is,

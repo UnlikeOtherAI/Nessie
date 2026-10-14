@@ -1,28 +1,14 @@
-import { useState } from 'react'
-import { useParams } from 'react-router-dom'
+import { useParams, useSearchParams } from 'react-router-dom'
 
-import { UnsubscribePage, type UnsubscribeState } from '../components/features/comms/newsletter/public/UnsubscribePage'
-import { TEAM } from '../components/features/comms/newsletter/newsletter-mock-data'
+import { UnsubscribePage } from '../components/features/comms/newsletter/public/UnsubscribePage'
 
 /**
- * `/newsletter/unsubscribe/:token`: the link in every newsletter's footer.
- * The token names the recipient, the campaign and the list; while the
- * section is a mock, the token's word picks the state the page opens in.
+ * `/newsletter/unsubscribe/:token`: the links in every newsletter's footer.
+ * The token names the recipient; `?scope=all` is the second link, which
+ * arrives with every newsletter already chosen.
  */
 export const NewsletterUnsubscribePage = () => {
   const { token = '' } = useParams()
-  const [state, setState] = useState<UnsubscribeState>(
-    token === 'expired' ? 'expired' : token === 'already' ? 'already' : 'ask',
-  )
-  return (
-    <UnsubscribePage
-      contactEmail="hello@acmecoffee.cz"
-      email="jana.novakova@example.cz"
-      listName="Newsletter"
-      onResubscribe={() => setState('resubscribed')}
-      onUnsubscribe={() => setState('done')}
-      state={state}
-      teamName={TEAM.name}
-    />
-  )
+  const [params] = useSearchParams()
+  return <UnsubscribePage initialScope={params.get('scope') === 'all' ? 'all' : 'list'} key={token} token={token} />
 }

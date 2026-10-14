@@ -1,25 +1,28 @@
 import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import type { CommsContactList, NewsletterCampaignStatus, NewsletterCampaignSummary } from '@nessie/schemas'
 
 import { ContextMenu } from '../../../overlays/ContextMenu'
 import { Icon } from '../../../primitives/icons'
 import { Pill, type PillTone } from '../../../primitives/Pill'
 import { DataTable } from '../../../shared/DataTable'
 import { formatCount, formatPercent, statusSentence } from './newsletter-format'
-import { clickRate, openRate, type Campaign, type CampaignStatus, type ContactList } from './newsletter-model'
+import { clickRate, openRate, settledCounts, unsubscribedCount } from './newsletter-model'
 
-const STATUS_TONE: Record<CampaignStatus, PillTone> = {
+const STATUS_TONE: Record<NewsletterCampaignStatus, PillTone> = {
   draft: 'muted', scheduled: 'info', sending: 'accent', sent: 'success',
 }
 
-/** The status word alone, for the chip; the sentence with its moment sits beside it. */
-export const StatusPill = ({ status }: { status: CampaignStatus }) => {
+/** The status word alone, for the chip; the sentence with its moment sits beside it. A paused send says so. */
+export const StatusPill = ({ paused = false, status }: { paused?: boolean; status: NewsletterCampaignStatus }) => {
   const { t } = useTranslation('commsNewsletter')
-  return <Pill height="control" radius="chip" tone={STATUS_TONE[status]}>{t(`status.${status}`)}</Pill>
+  return paused
+    ? <Pill height="control" radius="chip" tone="warning">{t('status.paused')}</Pill>
+    : <Pill height="control" radius="chip" tone={STATUS_TONE[status]}>{t(`status.${status}`)}</Pill>
 }
 
 const RowMenu = ({ campaign, onDelete, onDuplicate }: {
-  campaign: Campaign
+  campaign: NewsletterCampaignSummary
   onDelete: (id: string) => void
   onDuplicate: (id: string) => void
 }) => {
@@ -58,13 +61,15 @@ const RowMenu = ({ campaign, onDelete, onDuplicate }: {
 
 /**
  * The campaigns, newest first. The name is the team's handle and the subject
- * is what recipients saw; status carries its moment; To names the list and how
- * many; the two rates are what a person compares campaigns by; Left says who
- * the email cost. A row opens the campaign.
+ * is what recipients saw; status carries its moment, or how far a send has
+ * got; To names the list and how many; the two rates are what a person
+ * compares campaigns by; Unsubscribed says who the email cost. A row opens
+ * the campaign.
  */
-export const CampaignsTable = ({ campaigns, lists, onDelete, onDuplicate, onOpen }: {
-  campaigns: Campaign[]
-  lists: readonly ContactList[]
+export const CampaignsTable = ({ campaigns, lists, loading = false, onDelete, onDuplicate, onOpen }: {
+  campaigns: NewsletterCampaignSummary[]
+  lists: readonly CommsContactList[]
+  loading?: boolean
   onDelete: (id: string) => void
   onDuplicate: (id: string) => void
   onOpen: (id: string) => void
@@ -72,12 +77,10 @@ export const CampaignsTable = ({ campaigns, lists, onDelete, onDuplicate, onOpen
   const { i18n, t } = useTranslation('commsNewsletter')
   const locale = i18n.language
   const listName = (id: string | null) => lists.find((list) => list.id === id)?.name ?? t('table.noList')
-  // A campaign still going out has no rates yet; its zeros would read as a disaster.
-  const settled = (campaign: Campaign) => (campaign.status === 'sent' ? campaign.stats : null)
-  const rates = (campaign: Campaign) => {
-    const stats = settled(campaign)
-    return stats
-      ? t('table.ratesLine', { clicked: formatPercent(clickRate(stats), locale), opened: formatPercent(openRate(stats), locale) })
+  const rates = (campaign: NewsletterCampaignSummary) => {
+    const counts = settledCounts(campaign)
+    return counts
+      ? t('table.ratesLine', { clicked: formatPercent(clickRate(counts), locale), opened: formatPercent(openRate(counts), locale) })
       : null
   }
   return (
@@ -93,7 +96,7 @@ export const CampaignsTable = ({ campaigns, lists, onDelete, onDuplicate, onOpen
                 {campaign.subject || <span className="italic text-[color:var(--tx3)]">{t('table.noSubject')}</span>}
               </div>
               <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-[color:var(--tx3)] @3xl:hidden">
-                <StatusPill status={campaign.status} />
+                <StatusPill paused={campaign.paused !== null} status={campaign.status} />
                 <span>{statusSentence(campaign, t, locale)}</span>
                 {rates(campaign) ? <span>{rates(campaign)}</span> : null}
               </div>
@@ -106,7 +109,7 @@ export const CampaignsTable = ({ campaigns, lists, onDelete, onDuplicate, onOpen
           key: 'status',
           render: (campaign) => (
             <div className="flex flex-col items-start gap-1">
-              <StatusPill status={campaign.status} />
+              <StatusPill paused={campaign.paused !== null} status={campaign.status} />
               <span className="text-xs text-[color:var(--tx3)]">{statusSentence(campaign, t, locale)}</span>
             </div>
           ),
@@ -116,8 +119,8 @@ export const CampaignsTable = ({ campaigns, lists, onDelete, onDuplicate, onOpen
           hideWhenNarrow: true,
           key: 'to',
           render: (campaign) => {
-            const list = lists.find((row) => row.id === campaign.listId)
-            const count = campaign.stats?.recipients ?? list?.count
+            // Once the audience is fixed, the number is who it goes to; before that, who is on the list.
+            const count = campaign.counts?.recipients ?? lists.find((row) => row.id === campaign.listId)?.count
             return (
               <div className="min-w-0">
                 <div className="truncate">{listName(campaign.listId)}</div>
@@ -133,14 +136,14 @@ export const CampaignsTable = ({ campaigns, lists, onDelete, onDuplicate, onOpen
           header: t('table.opened'),
           hideWhenNarrow: true,
           key: 'opened',
-          render: (campaign) => { const stats = settled(campaign); return stats ? formatPercent(openRate(stats), locale) : '—' },
+          render: (campaign) => { const counts = settledCounts(campaign); return counts ? formatPercent(openRate(counts), locale) : '—' },
         },
         {
           align: 'right',
           header: t('table.clicked'),
           hideWhenNarrow: true,
           key: 'clicked',
-          render: (campaign) => { const stats = settled(campaign); return stats ? formatPercent(clickRate(stats), locale) : '—' },
+          render: (campaign) => { const counts = settledCounts(campaign); return counts ? formatPercent(clickRate(counts), locale) : '—' },
         },
         {
           align: 'right',
@@ -148,8 +151,8 @@ export const CampaignsTable = ({ campaigns, lists, onDelete, onDuplicate, onOpen
           hideWhenNarrow: true,
           key: 'left',
           render: (campaign) => {
-            const stats = settled(campaign)
-            return stats ? formatCount(stats.unsubscribed.all + stats.unsubscribed.list, locale) : '—'
+            const counts = settledCounts(campaign)
+            return counts ? formatCount(unsubscribedCount(counts), locale) : '—'
           },
         },
         {
@@ -163,6 +166,7 @@ export const CampaignsTable = ({ campaigns, lists, onDelete, onDuplicate, onOpen
       ]}
       expandable={false}
       label={t('table.label')}
+      loading={loading}
       onRowClick={(campaign) => onOpen(campaign.id)}
       rowActionLabel={(campaign) => t('table.open', { name: campaign.name })}
       rowKey={(campaign) => campaign.id}

@@ -166,13 +166,25 @@ export const useRefreshNewsletter = () => {
 // app-wide "Something went wrong" toast is kept off these.
 const quiet = () => undefined
 
+/**
+ * A write that answers the campaign puts that answer on screen at once. The
+ * refresh that follows would get there too, a round trip later, and in between
+ * a row that saves as it changes would show the value it had before.
+ */
+const useKeepCampaign = () => {
+  const client = useQueryClient()
+  return (campaign: NewsletterCampaign) => client.setQueryData(commsNewsletterKeys.campaign(campaign.id), campaign)
+}
+
 export const useCreateNewsletterCampaign = () => {
   const api = useApiClient()
   const refresh = useRefreshNewsletter()
+  const keep = useKeepCampaign()
   return useMutation({
     mutationFn: async (input: NewsletterCampaignCreate) =>
       NewsletterCampaignSchema.parse(await api.post(`${ROOT}/campaigns`, input)),
     onError: quiet,
+    onSuccess: keep,
     onSettled: refresh,
   })
 }
@@ -180,10 +192,12 @@ export const useCreateNewsletterCampaign = () => {
 export const useUpdateNewsletterCampaign = () => {
   const api = useApiClient()
   const refresh = useRefreshNewsletter()
+  const keep = useKeepCampaign()
   return useMutation({
     mutationFn: async ({ id, patch }: { id: string; patch: NewsletterCampaignUpdate }) =>
       NewsletterCampaignSchema.parse(await api.patch(campaignPath(id), patch)),
     onError: quiet,
+    onSuccess: keep,
     onSettled: refresh,
   })
 }
@@ -217,10 +231,12 @@ export const useDeleteNewsletterCampaign = () => {
 export const useDuplicateNewsletterCampaign = () => {
   const api = useApiClient()
   const refresh = useRefreshNewsletter()
+  const keep = useKeepCampaign()
   return useMutation({
     mutationFn: async ({ id, name }: { id: string; name: string }) =>
       NewsletterCampaignSchema.parse(await api.post(`${campaignPath(id)}/duplicate`, { name })),
     onError: quiet,
+    onSuccess: keep,
     onSettled: refresh,
   })
 }
@@ -242,10 +258,12 @@ export const useResolveNewsletterAudience = () => {
 export const useSendNewsletterCampaign = () => {
   const api = useApiClient()
   const refresh = useRefreshNewsletter()
+  const keep = useKeepCampaign()
   return useMutation({
     mutationFn: async ({ id, language }: { id: string; language: UiLanguage }) =>
       NewsletterCampaignSchema.parse(await api.post(`${campaignPath(id)}/send`, { language })),
     onError: quiet,
+    onSuccess: keep,
     onSettled: refresh,
   })
 }
@@ -253,10 +271,12 @@ export const useSendNewsletterCampaign = () => {
 export const useScheduleNewsletterCampaign = () => {
   const api = useApiClient()
   const refresh = useRefreshNewsletter()
+  const keep = useKeepCampaign()
   return useMutation({
     mutationFn: async ({ at, id, language }: { at: string; id: string; language: UiLanguage }) =>
       NewsletterCampaignSchema.parse(await api.post(`${campaignPath(id)}/schedule`, { at, language })),
     onError: quiet,
+    onSuccess: keep,
     onSettled: refresh,
   })
 }
@@ -264,9 +284,11 @@ export const useScheduleNewsletterCampaign = () => {
 export const useUnscheduleNewsletterCampaign = () => {
   const api = useApiClient()
   const refresh = useRefreshNewsletter()
+  const keep = useKeepCampaign()
   return useMutation({
     mutationFn: async (id: string) => NewsletterCampaignSchema.parse(await api.post(`${campaignPath(id)}/unschedule`, {})),
     onError: quiet,
+    onSuccess: keep,
     onSettled: refresh,
   })
 }
@@ -285,10 +307,12 @@ export const useSendNewsletterTest = () => {
 export const useResendNewsletterCampaign = () => {
   const api = useApiClient()
   const refresh = useRefreshNewsletter()
+  const keep = useKeepCampaign()
   return useMutation({
     mutationFn: async ({ id, ...choice }: NewsletterResend & { id: string }) =>
       NewsletterCampaignSchema.parse(await api.post(`${campaignPath(id)}/resend`, choice)),
     onError: quiet,
+    onSuccess: keep,
     onSettled: refresh,
   })
 }

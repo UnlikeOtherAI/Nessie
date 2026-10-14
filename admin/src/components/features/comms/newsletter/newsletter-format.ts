@@ -1,6 +1,5 @@
 import type { TFunction } from 'i18next'
-
-import type { Campaign } from './newsletter-model'
+import type { NewsletterCampaignSummary } from '@nessie/schemas'
 
 /** Locale-aware numbers and moments, so the same figure reads the same on every screen. */
 
@@ -18,18 +17,30 @@ export const formatDay = (iso: string, locale: string): string =>
 export const formatHour = (iso: string, locale: string): string =>
   new Intl.DateTimeFormat(locale, { hour: 'numeric', minute: '2-digit' }).format(new Date(iso))
 
-/** The status word and its moment in one phrase: "Sent 1 Oct 2026, 09:30", "Scheduled for …". */
-export const statusSentence = (campaign: Campaign, t: TFunction<'commsNewsletter'>, locale: string): string => {
+type Stated = Pick<NewsletterCampaignSummary, 'counts' | 'paused' | 'scheduledFor' | 'sentAt' | 'status' | 'updatedAt'>
+
+/**
+ * The status word and its moment in one phrase: "Sent 1 Oct 2026, 09:30",
+ * "Goes out …". One that is going out says how far it has got, and a paused
+ * one that it waits.
+ */
+export const statusSentence = (campaign: Stated, t: TFunction<'commsNewsletter'>, locale: string): string => {
   switch (campaign.status) {
     case 'draft': return t('status.editedOn', { when: formatMoment(campaign.updatedAt, locale) })
     case 'scheduled': return t('status.scheduledFor', { when: formatMoment(campaign.scheduledFor ?? campaign.updatedAt, locale) })
-    case 'sending': return t('status.sending')
+    case 'sending':
+      if (campaign.paused) return t('status.pausedUntil', { when: formatHour(campaign.paused.until, locale) })
+      return campaign.counts
+        ? t('status.sentSoFar', {
+            sent: formatCount(campaign.counts.sent, locale), total: formatCount(campaign.counts.recipients, locale),
+          })
+        : t('status.sending')
     case 'sent': return t('status.sentOn', { when: formatMoment(campaign.sentAt ?? campaign.updatedAt, locale) })
   }
 }
 
 /** The hour most past campaigns went out at, as "08:30", or nothing before the first send. */
-export const usualSendHour = (campaigns: readonly Campaign[]): string | null => {
+export const usualSendHour = (campaigns: ReadonlyArray<Pick<NewsletterCampaignSummary, 'sentAt'>>): string | null => {
   const hours = campaigns.flatMap((campaign) => (campaign.sentAt ? [new Date(campaign.sentAt)] : []))
   if (hours.length === 0) return null
   const tally = new Map<string, number>()

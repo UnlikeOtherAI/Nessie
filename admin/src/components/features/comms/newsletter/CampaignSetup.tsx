@@ -1,36 +1,44 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { Link } from 'react-router-dom'
+import { newsletterMissingSteps, type NewsletterCampaign } from '@nessie/schemas'
 
+import { useContactLists } from '../../../../facades/comms-contact-lists/hooks'
+import {
+  useNewsletterAgents,
+  useNewsletterCampaigns,
+  useNewsletterSenders,
+  useNewsletterSettings,
+  useSendNewsletterTest,
+  useUnscheduleNewsletterCampaign,
+} from '../../../../facades/comms-newsletter/hooks'
 import { Notice } from '../../../primitives/Notice'
-import { Pill } from '../../../primitives/Pill'
-import { agentSelectionLabel } from '../../../shared/AgentVisibilityPill'
-import { ConfirmDialog } from '../../../shared/ConfirmDialog'
-import { Input, Select } from '../../../shared/FormControls'
-import { FormField } from '../../../shared/FormField'
 import { PageBody, PageFooter } from '../../../shared/PageBody'
 import type { PageHeaderAction } from '../../../shared/page-header-action-types'
+import { QueryState } from '../../../shared/QueryState'
 import { ScreenHeader } from '../../../shared/ScreenHeader'
-import { SettingsGroup, SettingsRow } from '../../../shared/SettingsRows'
-import { DuplicateCampaignDialog, RenameCampaignDialog, ScheduleDialog, SendConfirmDialog } from './CampaignDialogs'
-import { EmailPreviewDialog } from './email-builder/EmailPreviewDialog'
-import { EmailThumbnail } from './email-builder/EmailThumbnail'
-import { allBlocks } from './email-blocks'
+import { DeleteCampaignDialog, DuplicateCampaignDialog, RenameCampaignDialog } from './CampaignDialogs'
+import { StatusPill } from './CampaignsTable'
+import { DraftPictures } from './DraftPictures'
+import { EmailPreviewDialog } from './email/EmailPreviewDialog'
 import { formatMoment, usualSendHour } from './newsletter-format'
-import { effectiveAgent, isReadyToSend, missingSteps, type Campaign } from './newsletter-model'
-import { newsletterActions, useNewsletterState } from './newsletter-store'
+import { useNewsletterRefusal } from './newsletter-errors'
+import { ScheduleDialog, SendDialog } from './SendDialogs'
+import { SetupRows } from './SetupRows'
+import { useSendLanguage } from './useSendLanguage'
 
-const NONE = ''
+type Open = 'delete' | 'duplicate' | 'preview' | 'rename' | 'schedule' | 'send' | null
 
 /**
  * A campaign that has not gone yet: the five things it needs, each a row a
- * person fills in place — who gets it, who it is from, what the subject says,
- * the email itself, and which agent follows up — and at the bottom the one
- * line that says whether it can go, beside Send. Scheduled, the rows are
- * read-only until it is unscheduled, because a change after the time was
- * agreed is a surprise.
+ * person fills in place, and at the bottom the one line that says whether it
+ * can go, beside Send. Send and Schedule first work out who gets it and only
+ * then ask. Scheduled, the rows are read-only until it is unscheduled, and
+ * the people it goes to are the ones who were on the list when it was
+ * scheduled.
  */
 export const CampaignSetup = ({ campaign, now, onDeleted, onDuplicated, onEditContent }: {
-  campaign: Campaign
+  campaign: NewsletterCampaign
   now: number
   onDeleted: () => void
   onDuplicated: (id: string) => void
@@ -38,21 +46,53 @@ export const CampaignSetup = ({ campaign, now, onDeleted, onDuplicated, onEditCo
 }) => {
   const { i18n, t } = useTranslation('commsNewsletter')
   const locale = i18n.language
-  const state = useNewsletterState()
-  const [dialog, setDialog] = useState<'delete' | 'duplicate' | 'preview' | 'rename' | 'schedule' | 'send' | null>(null)
-  const [testSentTo, setTestSentTo] = useState<string | null>(null)
-  const list = state.lists.find((row) => row.id === campaign.listId) ?? null
+  const refusal = useNewsletterRefusal()
+  const language = useSendLanguage()
+  const lists = useContactLists()
+  const senders = useNewsletterSenders()
+  const agents = useNewsletterAgents()
+  const settings = useNewsletterSettings()
+  const campaigns = useNewsletterCampaigns()
+  const unschedule = useUnscheduleNewsletterCampaign()
+  const test = useSendNewsletterTest()
+  const [dialog, setDialog] = useState<Open>(null)
+  // What the footer's buttons last answered: a test that went, or a refusal, said above them.
+  const [notice, setNotice] = useState<{ text: string; tone: 'danger' | 'success' } | null>(null)
+
+  // The rows are choices among these; until they are in, a row would show "Choose…" over a choice already made.
+  const support = {
+    isError: lists.isError || senders.isError || agents.isError || settings.isError,
+    isLoading: lists.isLoading || senders.isLoading || agents.isLoading || settings.isLoading,
+    refetch: () => Promise.all([lists.refetch(), senders.refetch(), agents.refetch(), settings.refetch()]),
+  }
+  const supported = lists.data !== undefined && senders.data !== undefined && agents.data !== undefined
+    && settings.data !== undefined
+  const list = lists.data?.find((row) => row.id === campaign.listId) ?? null
   const scheduled = campaign.status === 'scheduled'
-  const missing = missingSteps(campaign)
-  const ready = isReadyToSend(campaign)
-  const blocks = allBlocks(campaign.content).length
-  const inherited = effectiveAgent({ agentId: null, listId: campaign.listId }, state.settings.followUp)
-  const inheritedAgent = inherited ? state.agents.find((agent) => agent.id === inherited.agentId) : null
-  const inheritLabel = inheritedAgent
-    ? t(inherited?.source === 'list' ? 'setup.followUp.fromList' : 'setup.followUp.fromDefault', { name: inheritedAgent.name })
-    : t('setup.followUp.nobody')
-  const update = (patch: Parameters<typeof newsletterActions.updateCampaign>[1]) =>
-    newsletterActions.updateCampaign(campaign.id, patch)
+  // A list deleted since it was chosen is no list: the campaign names one the team no longer has.
+  const missing = newsletterMissingSteps(
+    supported && !list && !campaign.resend ? { ...campaign, listId: null } : campaign,
+  )
+  const ready = supported && missing.length === 0
+  // A test goes to the person asking, so it needs everything but a list.
+  const testable = newsletterMissingSteps(campaign).every((step) => step === 'recipients')
+  // Every footer carries the team's postal address; without one the email still goes, so this is a note, not a step.
+  const noAddress = settings.data !== undefined && !settings.data.postalAddress.trim()
+  const subject = {
+    id: campaign.id, listName: list?.name ?? null, resend: campaign.resend !== null, subject: campaign.subject,
+  }
+
+  const sendTest = () => {
+    setNotice(null)
+    test.mutateAsync({ id: campaign.id, language })
+      .then((result) => setNotice({ text: t('setup.testSent', { email: result.sentTo }), tone: 'success' }))
+      .catch((failure: unknown) => setNotice({ text: refusal(failure, t('setup.testFailed')), tone: 'danger' }))
+  }
+  const backToDraft = () => {
+    setNotice(null)
+    unschedule.mutateAsync(campaign.id)
+      .catch((failure: unknown) => setNotice({ text: refusal(failure, t('setup.unscheduleFailed')), tone: 'danger' }))
+  }
 
   const actions: PageHeaderAction[] = [
     { icon: 'eye', id: 'preview', label: t('actions.preview'), onSelect: () => setDialog('preview'), priority: 50 },
@@ -60,150 +100,120 @@ export const CampaignSetup = ({ campaign, now, onDeleted, onDuplicated, onEditCo
       id: 'more', items: [
         { id: 'rename', label: t('actions.rename'), onSelect: () => setDialog('rename') },
         { id: 'duplicate', label: t('actions.duplicate'), onSelect: () => setDialog('duplicate') },
-        { id: 'sep', kind: 'separator' },
-        { id: 'delete', label: t('actions.delete'), onSelect: () => setDialog('delete') },
+        // A scheduled campaign is unscheduled before it is thrown away, so nothing agreed vanishes in one press.
+        ...(scheduled ? [] : [
+          { id: 'sep', kind: 'separator' as const },
+          { id: 'delete', label: t('actions.delete'), onSelect: () => setDialog('delete') },
+        ]),
       ], kind: 'menu', label: t('actions.more'), priority: 10,
     },
   ]
+  const unscheduleButton = (size: string) => (
+    <button className={`admin-button admin-button-secondary ${size}`} disabled={unschedule.isPending}
+      onClick={backToDraft} type="button">{t('setup.unschedule')}</button>
+  )
 
   return (
-    <>
-      <ScreenHeader actions={actions} onBack={() => undefined} title={campaign.name} />
-      <PageBody className="gap-5">
-        <div className="flex flex-wrap items-center gap-2 text-sm text-[color:var(--tx2)]">
-          <Pill height="control" radius="chip" tone={scheduled ? 'info' : 'muted'}>{t(`status.${campaign.status}`)}</Pill>
-          {scheduled && campaign.scheduledFor ? <span>{t('setup.scheduledLine', { when: formatMoment(campaign.scheduledFor, locale) })}</span> : null}
-        </div>
-        {scheduled ? (
-          <Notice role="status" tone="info">
-            <span className="flex flex-wrap items-center justify-between gap-3">
-              <span>
-                {t('setup.scheduledNotice', {
-                  count: list?.count ?? 0, list: list?.name ?? '', when: formatMoment(campaign.scheduledFor ?? '', locale),
-                })}
-              </span>
-              <button className="admin-button admin-button-secondary admin-button-compact" onClick={() => newsletterActions.unschedule(campaign.id)}
-                type="button">{t('setup.unschedule')}</button>
-            </span>
-          </Notice>
-        ) : null}
-        {campaign.resend ? <p className="text-sm text-[color:var(--tx2)]">{t('setup.isResend')}</p> : null}
-        <SettingsGroup title={t('setup.title')}>
-          <SettingsRow description={list ? t('setup.recipientsCount', { count: list.count }) : t('setup.recipientsHelp')}
-            layout="stacked" title={t('setup.recipients')}>
-            <Select aria-label={t('setup.recipients')} className="max-w-md" disabled={scheduled}
-              onChange={(event) => update({ listId: event.target.value || null })} value={campaign.listId ?? NONE}>
-              <option value={NONE}>{t('setup.chooseList')}</option>
-              {state.lists.map((row) => (
-                <option key={row.id} value={row.id}>{t('new.listOption', { count: row.count, name: row.name })}</option>
-              ))}
-            </Select>
-          </SettingsRow>
-          <SettingsRow description={t('setup.senderHelp')} layout="stacked" title={t('setup.sender')}>
-            <Select aria-label={t('setup.sender')} className="max-w-md" disabled={scheduled}
-              onChange={(event) => {
-                const sender = state.settings.senders.find((row) => row.email === event.target.value)
-                update({ fromEmail: sender?.email ?? '', fromName: sender?.name ?? '' })
-              }}
-              value={campaign.fromEmail}>
-              <option value={NONE}>{t('setup.chooseSender')}</option>
-              {state.settings.senders.map((sender) => (
-                <option key={sender.email} value={sender.email}>{sender.name} ‹{sender.email}›</option>
-              ))}
-            </Select>
-          </SettingsRow>
-          <SettingsRow description={t('setup.subjectHelp')} layout="stacked" title={t('setup.subject')}>
-            <div className="grid gap-3 sm:grid-cols-2">
-              <FormField label={t('setup.subjectLine')} required>
-                <Input disabled={scheduled} maxLength={200} placeholder={t('setup.subjectPlaceholder')}
-                  onChange={(event) => update({ subject: event.target.value })} value={campaign.subject} />
-              </FormField>
-              <FormField help={t('setup.previewTextHelp')} label={t('setup.previewText')}>
-                <Input disabled={scheduled} maxLength={200} value={campaign.previewText}
-                  onChange={(event) => update({ previewText: event.target.value })} />
-              </FormField>
+    <DraftPictures content={campaign.content}>
+      {(pictureUrl) => (
+        <>
+          <ScreenHeader actions={actions} onBack={() => undefined} title={campaign.name} />
+          <PageBody className="gap-5">
+            <div className="flex flex-wrap items-center gap-2 text-sm text-[color:var(--tx2)]">
+              <StatusPill status={campaign.status} />
+              {scheduled && campaign.scheduledFor ? <span>{formatMoment(campaign.scheduledFor, locale)}</span> : null}
             </div>
-          </SettingsRow>
-          <SettingsRow
-            description={blocks === 0 ? t('setup.contentEmpty') : t('setup.contentEdited', { when: formatMoment(campaign.updatedAt, locale) })}
-            layout="stacked"
-            title={t('setup.content')}
-          >
-            <div className="flex flex-wrap items-start gap-4">
-              {blocks > 0 ? (
-                <button aria-label={t('actions.preview')} className="rounded-md border border-[color:var(--sep)]" onClick={() => setDialog('preview')} type="button">
-                  <EmailThumbnail document={campaign.content} />
-                </button>
-              ) : null}
-              <button className="admin-button admin-button-secondary" disabled={scheduled} onClick={onEditContent} type="button">
-                {t(blocks === 0 ? 'setup.writeEmail' : 'setup.editEmail')}
-              </button>
-            </div>
-          </SettingsRow>
-          <SettingsRow description={t('setup.followUp.help')} layout="stacked" title={t('setup.followUp.title')}>
-            <Select aria-label={t('setup.followUp.title')} className="max-w-md" disabled={scheduled}
-              onChange={(event) => update({ agentId: event.target.value || null })} value={campaign.agentId ?? NONE}>
-              <option value={NONE}>{inheritLabel}</option>
-              {state.agents.map((agent) => (
-                <option key={agent.id} value={agent.id}>{agentSelectionLabel(agent.name, agent.visibility)}</option>
-              ))}
-            </Select>
-          </SettingsRow>
-        </SettingsGroup>
-        {testSentTo ? <Notice role="status" tone="success">{t('setup.testSent', { email: testSentTo })}</Notice> : null}
-      </PageBody>
-      <PageFooter>
-        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[color:var(--sep)] py-3">
-          <span className="text-sm text-[color:var(--tx2)]">
-            {scheduled ? t('setup.readyScheduled')
-              : ready ? t('setup.ready', { count: list?.count ?? 0, list: list?.name ?? '' })
-                : t('setup.notReady', { steps: missing.map((step) => t(`setup.steps.${step}`)).join(', ') })}
-          </span>
-          <div className="flex flex-wrap items-center gap-2">
             {scheduled ? (
-              <>
-                <button className="admin-button admin-button-secondary" onClick={() => setTestSentTo('you@acmecoffee.cz')} type="button">
-                  {t('setup.sendTest')}
-                </button>
-                {/* Neither is the thing this screen exists for: the send is already agreed, so nothing is filled. */}
-                <button className="admin-button admin-button-secondary" onClick={() => setDialog('send')} type="button">{t('setup.sendNow')}</button>
-                <button className="admin-button admin-button-secondary" onClick={() => newsletterActions.unschedule(campaign.id)} type="button">
-                  {t('setup.unschedule')}
-                </button>
-              </>
-            ) : (
-              <>
-                <button className="admin-button admin-button-secondary" disabled={blocks === 0}
-                  onClick={() => setTestSentTo('you@acmecoffee.cz')} type="button">{t('setup.sendTest')}</button>
-                <button className="admin-button admin-button-secondary" disabled={!ready} onClick={() => setDialog('schedule')} type="button">
-                  {t('setup.schedule')}
-                </button>
-                <button className="admin-button admin-button-primary" disabled={!ready} onClick={() => setDialog('send')} type="button">
-                  {list ? t('setup.sendTo', { count: list.count }) : t('setup.send')}
-                </button>
-              </>
-            )}
-          </div>
-        </div>
-      </PageFooter>
-      <SendConfirmDialog campaign={campaign} list={list} onClose={() => setDialog(null)}
-        onSend={() => { newsletterActions.send(campaign.id); setDialog(null) }} open={dialog === 'send'} />
-      <ScheduleDialog list={list} now={now} onClose={() => setDialog(null)}
-        onSchedule={(iso) => { newsletterActions.schedule(campaign.id, iso); setDialog(null) }} open={dialog === 'schedule'}
-        usualHour={usualSendHour(state.campaigns)} />
-      <RenameCampaignDialog campaign={campaign} onClose={() => setDialog(null)}
-        onRename={(name) => { update({ name }); setDialog(null) }} open={dialog === 'rename'} />
-      <DuplicateCampaignDialog campaign={dialog === 'duplicate' ? campaign : null} onClose={() => setDialog(null)}
-        onDuplicate={(name) => {
-          const copy = newsletterActions.duplicateCampaign(campaign.id, name)
-          setDialog(null)
-          if (copy) onDuplicated(copy.id)
-        }} />
-      <ConfirmDialog body={t('delete.body')} cancelLabel={t('actions.cancel')} confirmLabel={t('actions.delete')} destructive
-        onCancel={() => setDialog(null)}
-        onConfirm={() => { newsletterActions.deleteCampaign(campaign.id); setDialog(null); onDeleted() }}
-        open={dialog === 'delete'} title={t('delete.title', { name: campaign.name })} />
-      <EmailPreviewDialog campaign={campaign} onClose={() => setDialog(null)} open={dialog === 'preview'} />
-    </>
+              <Notice role="status" tone="info">
+                <span className="flex flex-wrap items-center justify-between gap-3">
+                  <span>
+                    {t(campaign.resend ? 'setup.scheduledNoticeResend' : 'setup.scheduledNotice', {
+                      count: campaign.counts?.recipients ?? 0, list: list?.name ?? t('resend.theList'),
+                      when: formatMoment(campaign.scheduledFor ?? campaign.updatedAt, locale),
+                    })}
+                  </span>
+                  {unscheduleButton('admin-button-compact')}
+                </span>
+              </Notice>
+            ) : null}
+            {campaign.resend ? <p className="text-sm text-[color:var(--tx2)]">{t('setup.isResend')}</p> : null}
+            {noAddress ? (
+              <p className="text-sm text-[color:var(--tx2)]">
+                {t('setup.noPostalAddress')}{' '}
+                <Link className="text-[color:var(--lnk)] hover:underline" to="/comms/newsletter?tab=settings">
+                  {t('setup.noPostalAddressLink')}
+                </Link>
+              </p>
+            ) : null}
+            <QueryState errorLabel={t('setup.loadFailed')} loadingLabel={t('setup.loading')} query={support}>
+              {() => (
+                <SetupRows
+                  agents={agents.data ?? []}
+                  campaign={campaign}
+                  followUp={settings.data?.followUp ?? { byList: {}, defaultAgentId: null }}
+                  lists={lists.data ?? []}
+                  locked={scheduled}
+                  onEditContent={onEditContent}
+                  onPreview={() => setDialog('preview')}
+                  pictureUrl={pictureUrl}
+                  senders={senders.data ?? []}
+                />
+              )}
+            </QueryState>
+          </PageBody>
+          <PageFooter>
+            {/* What the footer's buttons answered, beside them: the page above may be scrolled anywhere. */}
+            {notice ? (
+              <div className="border-t border-[color:var(--sep)] pt-3">
+                <Notice role={notice.tone === 'danger' ? 'alert' : 'status'} tone={notice.tone}>{notice.text}</Notice>
+              </div>
+            ) : null}
+            <div className={`flex flex-wrap items-center justify-between gap-3 py-3 ${notice ? '' : 'border-t border-[color:var(--sep)]'}`}>
+              <span className="text-sm text-[color:var(--tx2)]">
+                {scheduled ? t('setup.readyScheduled')
+                  : !supported ? ''
+                    : missing.length > 0 ? t('setup.notReady', { steps: missing.map((step) => t(`setup.steps.${step}`)).join(', ') })
+                      : campaign.resend ? t('setup.readyResend')
+                        : t('setup.ready', { count: list?.count ?? 0, list: list?.name ?? '' })}
+              </span>
+              <div className="flex flex-wrap items-center gap-2">
+                <button className="admin-button admin-button-secondary" disabled={!testable || test.isPending}
+                  onClick={sendTest} type="button">{t('setup.sendTest')}</button>
+                {scheduled ? unscheduleButton('') : (
+                  <>
+                    <button className="admin-button admin-button-secondary" disabled={!ready} onClick={() => setDialog('schedule')}
+                      type="button">{t('setup.schedule')}</button>
+                    <button className="admin-button admin-button-primary" disabled={!ready} onClick={() => setDialog('send')}
+                      type="button">{t('setup.send')}</button>
+                  </>
+                )}
+              </div>
+            </div>
+          </PageFooter>
+          {dialog === 'send' ? (
+            <SendDialog campaign={subject} onClose={() => setDialog(null)} onSent={() => setDialog(null)} />
+          ) : null}
+          {dialog === 'schedule' ? (
+            <ScheduleDialog campaign={subject} now={now} onClose={() => setDialog(null)}
+              onScheduled={() => setDialog(null)} usualHour={usualSendHour(campaigns.data ?? [])} />
+          ) : null}
+          <RenameCampaignDialog campaign={campaign} onClose={() => setDialog(null)} open={dialog === 'rename'} />
+          <DuplicateCampaignDialog campaign={dialog === 'duplicate' ? campaign : null} onClose={() => setDialog(null)}
+            onDuplicated={(id) => { setDialog(null); onDuplicated(id) }} />
+          <DeleteCampaignDialog campaign={dialog === 'delete' ? campaign : null} onClose={() => setDialog(null)}
+            onDeleted={() => { setDialog(null); onDeleted() }} />
+          <EmailPreviewDialog
+            email={{
+              content: campaign.content, fromName: campaign.fromName, previewText: campaign.previewText,
+              senderAddress: campaign.sender?.address ?? null, subject: campaign.subject,
+            }}
+            onClose={() => setDialog(null)}
+            open={dialog === 'preview'}
+            pictureUrl={pictureUrl}
+            sent={campaign.sendContext}
+          />
+        </>
+      )}
+    </DraftPictures>
   )
 }
