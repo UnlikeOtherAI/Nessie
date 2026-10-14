@@ -12,7 +12,7 @@ dbTest('designer metadata preserves entitled connectors and denies sibling teams
   t.after(async () => { await cleanupWaitingCard(prisma, seed); await prisma.$disconnect() })
   const siblingProject = await prisma.project.create({ data: { organizationId: seed.organization.id, name: 'Sibling' } })
   const sibling = await prisma.team.create({ data: { projectId: siblingProject.id, name: 'Sibling' } })
-  await prisma.project.update({ where: { id: siblingProject.id }, data: { owningTeamId: sibling.id } })
+  await prisma.project.update({ where: { id: siblingProject.id }, data: { teamId: sibling.id } })
   for (const teamId of [seed.team.id, sibling.id]) {
     await prisma.teamMember.upsert({ where: { teamId_userId: { teamId, userId: seed.user.id } },
       create: { teamId, userId: seed.user.id, role: 'member' }, update: {} })

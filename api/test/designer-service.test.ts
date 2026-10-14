@@ -118,6 +118,7 @@ const executorRow = {
  * service queries, and a delegate it does not model is a runtime TypeError.
  */
 const fakePrisma = (overrides: { failExecutors?: boolean; withExecutors?: boolean } = {}): PrismaClient => ({
+  team: { findFirst: async () => ({ externalTeamId: null }) },
   executor: {
     findFirst: async () => {
       if (overrides.failExecutors) throw new Error('executor read failed')
