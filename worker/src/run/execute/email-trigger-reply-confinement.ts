@@ -1,6 +1,7 @@
 import type { PrismaClient } from '@prisma/client'
 import { BUILTIN_TOOL_DEFINITIONS, isJsonRecord, TOOL_CATALOG_NAME } from '@nessie/runtime'
-import { EmailTriggerSourceSchema, type EmailTriggerReplyScope, type RunExecuteJobPayload } from '@nessie/schemas'
+import { EMAIL_TRIGGER_REPLY_PURPOSE, EmailTriggerSourceSchema,
+  type EmailTriggerReplyScope, type RunExecuteJobPayload } from '@nessie/schemas'
 import { prepareEmailTriggerReplyDispatch, resolveRunTriggerDelivery, emailReplyScopeHash,
   EmailTriggerReplyError, type EmailReplyRun } from '@nessie/team-admin'
 import type { RunContext } from './types.js'
@@ -14,13 +15,25 @@ export const EMAIL_REPLY_SCOPE_REFUSAL = 'This automatic email reply may use onl
 /** Source classification is saved structure; captured ownership is never a live requester. */
 export const loadEmailReplyConfinement = async (prisma: PrismaClient, context: RunContext,
   payload: RunExecuteJobPayload): Promise<EmailReplyConfinement | null> => {
-  if (payload.interactive === true || context.agent.agentKind !== 'personal_assistant' || !context.mailAutomation) return null
+  const capturedPurpose = payload.actorContext.actionContext.purpose === EMAIL_TRIGGER_REPLY_PURPOSE
+  if (payload.interactive === true || context.agent.agentKind !== 'personal_assistant') {
+    if (capturedPurpose) throw new EmailTriggerReplyError()
+    return null
+  }
+  if (!context.mailAutomation && !capturedPurpose) return null
   const lineage = await resolveRunTriggerDelivery(prisma, { runId: context.run.id, agentId: context.agent.id,
     threadId: context.run.threadId, organizationId: context.channel.organizationId })
-  if (!lineage) return null
+  if (!lineage) {
+    if (capturedPurpose) throw new EmailTriggerReplyError()
+    return null
+  }
+  const delivery = await prisma.agentTriggerDelivery.findUnique({ where: { id: lineage.triggerDeliveryId },
+    select: { payload: true } })
+  const capturedScope = isJsonRecord(delivery?.payload) && typeof delivery.payload['emailReplyScopeHash'] === 'string'
   const trigger = await prisma.agentTrigger.findUnique({ where: { id: lineage.triggerId }, select: { config: true } })
-  if (!isJsonRecord(trigger?.config) || trigger.config['emailReplyBehavior'] !== 'automatic'
-    || !EmailTriggerSourceSchema.safeParse(trigger.config['emailSource']).success) return null
+  if (!capturedPurpose && !capturedScope && (!isJsonRecord(trigger?.config)
+    || trigger.config['emailReplyBehavior'] !== 'automatic'
+    || !EmailTriggerSourceSchema.safeParse(trigger.config['emailSource']).success)) return null
   // An expired/revoked/retargeted automatic watch does not revert to the PA's broad tools.
   const run = { runId: context.run.id, agentId: context.agent.id,
     threadId: context.run.threadId, organizationId: context.channel.organizationId, interactive: false }
