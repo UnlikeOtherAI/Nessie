@@ -241,15 +241,20 @@ runDatabaseTest('private IMAP arrivals notify only explicit owner watchers in th
     mailAutomationSettings: { version: 1, teams: { [fixture.team.id]: { defaultAction: 'inherit',
       folderActions: {}, routingTriggerIds: {} } } },
   } })
+  const beforeArrival = Date.now()
   await fixture.prisma.$transaction((tx) => dispatchMailboxArrival(tx, arrival))
   await fixture.prisma.$transaction((tx) => dispatchMailboxArrival(tx, arrival))
+  const afterArrival = Date.now()
   const rows = await queued()
   assert.equal(rows.length, 1, 'same receipt and captured team coalesce')
   const job = TriggerEventDispatchJobPayloadSchema.parse(rows[0]!.payload)
   assert.equal(job.actorContext.tenant.teamId, fixture.team.id)
+  assert.equal(typeof job.payload.observedAt, 'string')
+  const observedAt = new Date(job.payload.observedAt as string).getTime()
+  assert.ok(observedAt >= beforeArrival && observedAt <= afterArrival, 'the receiver stamps current arrival time')
   assert.deepEqual(job.payload, { connectionId: mailbox.id, source: 'mailbox', receiptId: arrival.receiptId,
     uidFrom: 15, uidUntil: 18, uidValidity: 1, ownershipRevision: 0,
-    folder: 'INBOX', folderIds: ['INBOX'], automationExcluded: false })
+    folder: 'INBOX', folderIds: ['INBOX'], automationExcluded: false, observedAt: job.payload.observedAt })
   await dispatchEventTriggers(fixture.prisma, job)
   const deliveries = await fixture.prisma.agentTriggerDelivery.findMany({
     where: { triggerId: { in: [own.trigger.id, foreign.trigger.id, shared.trigger.id] } },
