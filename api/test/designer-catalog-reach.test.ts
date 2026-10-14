@@ -24,13 +24,15 @@ dbTest('designer metadata preserves entitled connectors and denies sibling teams
     ['own-personal', 'user', seed.user.id], ['foreign-personal', 'user', randomUUID()],
     ['selected-team', 'team', seed.team.id], ['sibling-team', 'team', sibling.id],
     ['organization', 'organization', seed.organization.id],
+    ['selected-inactive', 'team', seed.team.id], ['selected-explicit', 'team', seed.team.id],
   ] as const
   for (const [name, scopeType, scopeId] of cases) {
     const instance = await prisma.mcpServerInstance.create({ data: { organizationId: seed.organization.id,
       catalogEntryId: catalog.id, scopeType, scopeId, lifecycleState: 'active', installedBy: seed.user.id } })
     await prisma.toolRegistryEntry.create({ data: { organizationId: seed.organization.id,
       scopeKey: instance.id, mcpInstanceId: instance.id, handlerKind: 'mcp', source: 'mcp_remote',
-      toolId: `mcp:${instance.id}:${name}`, label: name, description: name, overview: name } })
+      toolId: `mcp:${instance.id}:${name}`, label: name, description: name, overview: name,
+      enabled: name !== 'selected-inactive', metadata: { requiresExplicitGrant: name === 'selected-explicit' } } })
   }
   await prisma.toolRegistryEntry.create({ data: { organizationId: seed.organization.id,
     scopeKey: 'orphan', handlerKind: 'mcp', source: 'mcp_remote', toolId: 'orphan:tool',
@@ -40,8 +42,20 @@ dbTest('designer metadata preserves entitled connectors and denies sibling teams
       ...seed.actorContext, actor: { ...seed.actorContext.actor, roles: [role] },
     })
     const labels = [...catalogue.togglable, ...catalogue.restricted].filter((row) => row.kind === 'connector').map((row) => row.label)
-    assert.deepEqual(labels.sort(), ['organization', 'own-personal', 'selected-team'])
+    assert.deepEqual(labels.sort(), ['organization', 'own-personal', 'selected-explicit', 'selected-inactive', 'selected-team'])
   }
+  const autonomous = { ...seed.actorContext,
+    actor: { actorType: 'agent' as const, actorId: seed.agent.id, roles: [] },
+    actionContext: { requestId: 'autonomous-catalogue' },
+  }
+  const scope = { agentKind: 'shared' as const, channelId: seed.channel.id, selectedTeamId: seed.team.id }
+  const machine = await loadAgentToolCatalogForActor(prisma, autonomous, scope)
+  assert.deepEqual([...machine.togglable, ...machine.restricted].filter((row) => row.kind === 'connector')
+    .map((row) => row.label).sort(), ['organization', 'selected-explicit', 'selected-inactive', 'selected-team'])
+  assert.ok(machine.restricted.some((row) => row.label === 'selected-inactive' && row.restriction === 'app_tool_inactive'))
+  assert.ok(machine.restricted.some((row) => row.label === 'selected-explicit' && row.restriction === 'explicit_grant'))
+  const invalid = await loadAgentToolCatalogForActor(prisma, autonomous, { ...scope, channelId: randomUUID() })
+  assert.equal([...invalid.togglable, ...invalid.restricted].filter((row) => row.kind === 'connector').length, 0)
   const missing = await loadAgentToolCatalogForActor(prisma, {
     ...seed.actorContext, tenant: { organizationId: seed.organization.id },
   })

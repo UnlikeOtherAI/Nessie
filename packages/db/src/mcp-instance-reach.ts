@@ -2,7 +2,7 @@ import type { Prisma } from '@prisma/client'
 
 /** Scope IDs already admitted inside the selected team by the caller. */
 export type McpInstanceReach = {
-  userId: string
+  userId: string | null
   teamIds: readonly string[]
   projectIds: readonly string[]
   channelIds: readonly string[]
@@ -10,7 +10,7 @@ export type McpInstanceReach = {
 
 export const mcpInstanceReachWhere = (reach: McpInstanceReach): Prisma.McpServerInstanceWhereInput => ({
   OR: [
-    { scopeType: 'user', scopeId: reach.userId },
+    ...(reach.userId ? [{ scopeType: 'user' as const, scopeId: reach.userId }] : []),
     { scopeType: 'organization' },
     { scopeType: 'system' },
     { scopeType: 'team', scopeId: { in: [...reach.teamIds] } },

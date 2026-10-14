@@ -29,10 +29,17 @@ implementation does not close a master checkbox before integration and validatio
 - N-42: app continuation maintenance traverses eligible requests by stable ID.
   One failed request does not prevent later requests from recovering; the first
   failure remains reported and the request remains available for another sweep.
+- N-61: core-document pair updates lock mapped pages before attachments, reload
+  their expected-version basis after locking, and roll back every version,
+  publication pointer and staged-file binding if a later CAS refuses. The
+  caller receives stale only after rollback, so staged-file cleanup is safe.
 - N-43: the designer's connector metadata uses the same selected-team reach
   as Apps. Own personal, admitted shared and selected-team connectors remain
   discoverable; sibling and unbound MCP rows are excluded, including for admins.
-  Generic non-MCP operation definitions remain visible.
+  Generic non-MCP operation definitions remain visible. Delegated agent reads
+  revalidate the original human identity; autonomous readers use the admitted
+  runtime channel scope and never synthesize a person. Restricted entries stay
+  visible within that scope so the Designer can explain their requirements.
 - N-58: local callback origins read Fastify's trust-scoped host including port
   and IPv6 authority, then normalize the origin. Hosted origins still come only
   from operator configuration; raw forwarded headers are never used.
