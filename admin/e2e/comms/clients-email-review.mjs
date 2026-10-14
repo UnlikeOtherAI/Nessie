@@ -85,7 +85,9 @@ try {
         const url = `${adminUrl}/comms/accounts/${fixture.ids.endpoint}/activity/threads/${threadId}`
         await page.goto(url, { waitUntil: 'domcontentloaded' })
         if (scenario === 'facebook') {
-          await page.getByTestId('approval-gate-open-confirm').waitFor()
+          const approve = page.getByTestId('approval-gate-open-confirm')
+          await approve.waitFor()
+          assert.equal(await approve.isEnabled(), true)
           assert.match(await page.locator('body').innerText(), /PREAMBLE/)
           assert.equal(draftReads, 0, 'Non-email Clients cannot request an email preview')
           assert.equal(await page.getByRole('button', { name: 'Send email', exact: true }).count(), 0)
@@ -129,8 +131,9 @@ try {
           await page.getByTestId('approval-gate').waitFor({ state: 'detached' })
           assert.equal(await page.getByRole('button', { name: 'Send email', exact: true }).count(), 0)
           assert.doesNotMatch(await page.locator('body').innerText(), /PREAMBLE|clients_reply/)
-          assert.equal(fixture.shell.calls.filter(call => call.method === 'POST'
-            && !call.pathname.endsWith('/read')).length, 0, 'Cancel causes no extra thread or provider write')
+          const writes = fixture.shell.calls.filter(call => call.method === 'POST'
+            && !call.pathname.endsWith('/read')).map(call => call.pathname)
+          assert.deepEqual(writes, [], `Cancel causes no extra thread or provider write: ${writes.join(', ')}`)
         }
         assert.deepEqual(errors, [])
         assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false)
