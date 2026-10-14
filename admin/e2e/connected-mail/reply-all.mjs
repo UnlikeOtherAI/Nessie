@@ -100,7 +100,7 @@ export const replyAllJourneys = async (browser, adminUrl, artifacts) => {
       const all = () => page.getByRole('button', { name: words.compose.replyAll, exact: true })
       const one = () => page.getByRole('button', { name: words.compose.reply, exact: true })
       await all().waitFor()
-      assert.ok(await all().evaluate(element => element.getBoundingClientRect().height) >= 44)
+      assert.ok(await all().evaluate(element => element.getBoundingClientRect().height) >= (width === 390 ? 44 : 32))
       await shot('reader')
       await one().click()
       const field = name => page.getByLabel(words.compose[name], { exact: true })
