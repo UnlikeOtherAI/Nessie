@@ -7,18 +7,7 @@ import { Link2 } from 'lucide-react'
 import { Dialog } from '../../../../shared/Dialog'
 import { FormField } from '../../../../shared/FormField'
 import { Input } from '../../../../shared/FormControls'
-
-/**
- * A link's address as the email may carry it: a web, mail or phone address.
- * A bare "acme.com" is a web address a person did not finish typing.
- */
-export const toLinkAddress = (typed: string): string | null => {
-  const value = typed.trim()
-  if (!value) return null
-  if (/^(https?:\/\/|mailto:|tel:)\S+$/i.test(value)) return value
-  if (/^[^\s:/]+@[^\s:/]+\.[^\s:/]+$/.test(value)) return `mailto:${value}`
-  return /^[^\s:]+\.[^\s:]+/.test(value) && !/\s/.test(value) ? `https://${value}` : null
-}
+import { toLinkAddress } from './link-address'
 
 /**
  * Puts a link on the selected words, or changes or removes the one the caret
