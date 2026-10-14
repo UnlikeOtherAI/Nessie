@@ -111,13 +111,16 @@ runDatabaseTest('a reply in another thread reaches the working run as labelled c
   await h.deliver(started.runId)
 })
 
-runDatabaseTest('a worker killed while appending reads the arrival once, after the successor resumes', async (t) => {
+runDatabaseTest('a rolled-back arrival is read once after a worker drains during its next inference', async (t) => {
   const h = await useHarness()
   const room = await h.seedRoom(t, 2)
   const [, bob] = room.people as [string, string]
   const earlier = await h.post(room, { content: 'kolik stala faktura za brezen??', userId: bob })
   const started = await h.startRun(room, 'Reconcile the bank feed against the bills.')
   let bobReply = ''
+  const abort = new AbortController()
+  let releaseOldInference!: () => void
+  const oldInferenceHeld = new Promise<void>(resolve => { releaseOldInference = resolve })
   h.script(
     [
       catalogTurn('Opening the bank feed.', 'arrivals-crash-first'),
@@ -126,18 +129,19 @@ runDatabaseTest('a worker killed while appending reads the arrival once, after t
     ],
     async (_body, index) => {
       if (index === 0) bobReply = await h.post(room, { content: BOB, rootMessageId: earlier, userId: bob })
+      if (index === 1) {
+        // The old request is recorded before handover. Hold its answer so the
+        // successor resumes the real iteration-2/one-result crash state.
+        abort.abort()
+        await oldInferenceHeld
+      }
     },
   )
 
-  const abort = new AbortController()
-  const priorGrace = process.env['NESSIE_RUN_DRAIN_GRACE_MS']
-  // Let the rollback settle inside the grace period: takeover must not depend
-  // on a 1ms timer winning before the ordinary arrival boundary returns.
-  process.env['NESSIE_RUN_DRAIN_GRACE_MS'] = '10000'
   try {
     await assert.rejects(
       () => h.executeRunJob(
-        { ...h.pipeline.deps, prisma: killedAtTheCheckpoint(h.pipeline.prisma, () => abort.abort()) },
+        { ...h.pipeline.deps, prisma: killedAtTheCheckpoint(h.pipeline.prisma, () => undefined) },
         started.payload,
         { attempt: 1, maxAttempts: 3 },
         { signal: abort.signal },
@@ -145,14 +149,16 @@ runDatabaseTest('a worker killed while appending reads the arrival once, after t
       (error: unknown) => error instanceof h.RunDrainedError,
     )
   } finally {
-    if (priorGrace === undefined) delete process.env['NESSIE_RUN_DRAIN_GRACE_MS']
-    else process.env['NESSIE_RUN_DRAIN_GRACE_MS'] = priorGrace
+    releaseOldInference()
   }
   assert.deepEqual(await messageChunks(h.prisma, started.runId), [], 'no chunk outlives the rolled-back append')
   const crashState = await h.loadCrashCheckpoint(h.prisma, started.runId)
   assert.ok(crashState && !JSON.stringify(crashState.messages).includes(BOB))
   assert.ok(!crashState.conversationWatermark?.read.some(row => row.id === bobReply),
     'a rolled-back arrival is not marked read in the checkpoint')
+  assert.equal(crashState.iterations, 2)
+  assert.equal(Object.keys(crashState.toolResults).length, 1)
+  assert.equal(h.requests.length, 2, 'the prior worker request is observed before counting successor requests')
 
   const before = h.requests.length
   await h.executeRunJob(h.pipeline.deps, started.payload, { attempt: 2, maxAttempts: 3 })
