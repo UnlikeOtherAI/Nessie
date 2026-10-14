@@ -61,7 +61,7 @@ Operations are closed JSON objects (all IDs UUIDs):
   streamed exact fixture answer, the main and mandatory completion-review attempts, each confirmed against its original root
   reservation, personal-plan ledger attribution and zero Nessie fee/deployment calls.
 - `unknown`: `messageId`, optional timeout. Asserts the original reservation stays
-  unknown, no invented actual counters or usage ledger, and no second attempt.
+  unknown, one original signed audit row with null usage/cost, and no second attempt.
 - `disconnected`: `executorId`, `profileId`, optional timeout. Waits actual server
   delegation/host revocation after installed CLI disconnect.
 - `status`: bounded public attempt states and typed wire-call counts, including failed evidence.
@@ -115,7 +115,8 @@ The candidate scripts two successful POST responses: the main answer and a JSON
 completion-review decision. It uses call sequence, never prompt/intent matching.
 Accounting joins each attempt's original reservation to its exact ledger invocation
 ID and requires personal funding and zero fee for both. A crashed main retains
-exactly one attempt and no invented counters. The rejecting wire spy publishes
+exactly one attempt and an original audit row whose usage/cost fields remain null,
+not measured zero. The rejecting wire spy publishes
 only fixed endpoint categories or source stack locations for external fetches;
 no URL, headers, body, tokens or prompt bytes reach the controller transcript.
 
@@ -132,6 +133,9 @@ so signed historical recovery can settle the original records.
 When earlier reconnects left several profiles, `native-resume` accepts an exact
 public UUID `profileId` and uses the ordinary CLI's scoped status validation;
 it never guesses a profile or reads credentials to choose one.
+The resumed controller may verify original owner-authored message IDs only in
+this fixture's exact organisation/team and owner-private custom agent. It reads
+metadata before adopting that accounting namespace; it never resends those rows.
 
 Resume starts the ordinary managed daemon before requesting historical profile
 status, so final clearance is verified while normal managed processes are live.
@@ -155,3 +159,14 @@ source stamp. Its repair and four focused source/delivery regressions remain
 pending verification; the original failed run and this failed journey are kept.
 Normal disconnect cleared this fresh profile, then its actor and ordinary daemon
 closed before the API stopped. No provider request was replayed to repair evidence.
+
+At `378320715`, the repaired gate passed 109/109 tasks and all 63 API cases without
+skips. The installed main/review journey then streamed the expected answer,
+settled both original invocations (94 fixture tokens), retained personal funding
+and zero fee, and made zero deployment calls. After a candidate-only one-shot
+SIGKILL beyond original acceptance/mock POST, restart retained the same profile
+and exactly three total POSTs with one OAuth exchange. The original crash root
+remained unknown. The first unknown gate failed because it required no audit
+row; direct read-only evidence confirmed the one original personal-plan error
+row has every token/cache/cost field null and zero inference fee. The corrected
+fixture must verify that original record without clearing it or sending again.

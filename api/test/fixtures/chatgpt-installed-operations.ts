@@ -62,7 +62,17 @@ export const createInstalledJourneyOperations = (server: InstalledChatgptServer)
     return option ? { hostId: host.id, model } : null
   }, input.timeoutMs)
   const attemptsFor = async (messageId: string) => {
-    if (!messages.has(messageId)) throw new Error('Message is outside this fixture namespace')
+    if (!messages.has(messageId)) {
+      // Explicit fixture resume may verify its original records, without
+      // resetting a reservation or resending a message/provider request.
+      const original = server.resumed && await prisma.message.findFirst({ where: { id: messageId,
+        userId: scope.ownerUserId, role: 'user',
+        thread: { channel: { organizationId: scope.organizationId, teamId: scope.teamId },
+          agent: { ownerUserId: scope.ownerUserId, visibility: 'private', systemManaged: false } },
+      }, select: { id: true } })
+      if (!original) throw new Error('Message is outside this fixture namespace')
+      messages.add(original.id)
+    }
     const run = await prisma.run.findFirst({ where: { triggerMessageId: messageId,
       thread: { channel: { organizationId: scope.organizationId, teamId: scope.teamId } } },
       orderBy: { createdAt: 'asc' } })
@@ -112,7 +122,14 @@ export const createInstalledJourneyOperations = (server: InstalledChatgptServer)
         assert.ok(event.estimatedCostAmount === null || event.estimatedCostAmount.isZero())
       }
       if (expected === 'unknown') {
-        assert.equal(ledger.length, 0, 'Unknown provider usage was invented or settled')
+        // A signed original error receipt has an audit row with absent usage.
+        // Unknown must never be transformed into measured zero or a new invocation.
+        assert.equal(ledger.length, 1)
+        const event = ledger[0]!
+        assert.equal(event.inferenceInvocationId, current.attempts[0]!.invocationId)
+        for (const value of [event.inputTokens, event.outputTokens, event.cachedInputTokens,
+          event.cachedOutputTokens, event.cacheReadTokens, event.cacheWriteTokens, event.totalTokens,
+          event.providerCostAmount, event.estimatedCostAmount]) assert.equal(value, null)
       }
       server.assertNoDeploymentCalls()
       return { ...current, attempt: current.attempts[0]!, reservationState: expected, usageTokens, ledger }
