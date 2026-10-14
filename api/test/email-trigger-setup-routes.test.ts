@@ -54,6 +54,19 @@ databaseTest('email source routes pass the actual requester and recheck live adm
   const home = await ensurePersonalAssistantHome(prisma, { agentId: pa.id,
     organizationId: h.ids.organizationId, teamId: h.ids.team, userId: h.ids.users.member })
   const child = await prisma.thread.create({ data: { channelId: home.channelId, title: 'Decision emails' } })
+  await prisma.mailboxConnection.update({ where: { id: h.ids.mailboxPersonal }, data: { status: 'active' } })
+  await prisma.mailboxConnectionAgentAccess.create({ data: { connectionId: h.ids.mailboxPersonal, agentId: pa.id,
+    organizationId: h.ids.organizationId, grantedByUserId: h.ids.users.member } })
+  const created = await h.app.inject({ method: 'POST', url: '/api/agents/' + pa.id + '/email-trigger', payload: {
+    account: { kind: 'mailbox', id: h.ids.mailboxPersonal }, name: 'Private canonical review',
+    instructions: 'Read these decisions and ask before sharing anything.', replyBehavior: 'review',
+    targetChannelId: home.channelId, targetThreadId: child.id,
+  } })
+  assert.equal(created.statusCode, 200, created.body)
+  const canonical = created.json().data.trigger
+  assert.equal(canonical.targetThreadId, child.id, 'HTTP setup preserves this exact private conversation')
+  assert.deepEqual(canonical.config.emailSource, { version: 1,
+    account: { kind: 'mailbox', id: h.ids.mailboxPersonal } })
   const launchOrigin = { organizationId: h.ids.organizationId, teamId: h.ids.team, userId: h.ids.users.member }
   const trigger = await createAgentTrigger(prisma, pa.id, { type: 'event', name: 'Legacy business notification',
     targetChannelId: home.channelId, targetThreadId: child.id,
@@ -62,7 +75,9 @@ databaseTest('email source routes pass the actual requester and recheck live adm
   assert.ok(trigger)
   const owned = await h.app.inject({ method: 'GET', url: '/api/agents/' + pa.id + '/triggers' })
   assert.equal(owned.statusCode, 200, owned.body)
-  assert.equal(owned.json().data[0]?.targetThreadId, child.id, 'a member reads their own private PA destination')
+  assert.equal(owned.json().data.length, 2)
+  assert.ok(owned.json().data.every((row: { targetThreadId: string }) => row.targetThreadId === child.id),
+    'a member reads their own private PA destination')
   const detail = await h.app.inject({ method: 'GET', url: '/api/triggers/' + trigger.id })
   assert.equal(detail.statusCode, 200, detail.body)
   assert.equal(detail.json().data.config.emailSource, undefined, 'legacy read never adopts stamped sending authority')
@@ -71,12 +86,20 @@ databaseTest('email source routes pass the actual requester and recheck live adm
   assert.deepEqual(history.json().data, [])
   const activity = await h.app.inject({ method: 'GET', url: '/api/agents/' + pa.id + '/triggers/activity' })
   assert.equal(activity.statusCode, 200, activity.body)
+  for (const suffix of ['', '/history']) {
+    const ownCanonical = await h.app.inject({ method: 'GET', url: '/api/triggers/' + canonical.id + suffix })
+    assert.equal(ownCanonical.statusCode, 200, ownCanonical.body)
+  }
   h.as('other')
   await prisma.teamMember.create({ data: { teamId: h.ids.team, userId: h.ids.users.other } })
   const foreign = await h.app.inject({ method: 'GET', url: '/api/triggers/' + trigger.id })
   assert.equal(foreign.statusCode, 404, 'another current team member cannot read this private watch')
   const foreignHistory = await h.app.inject({ method: 'GET', url: '/api/triggers/' + trigger.id + '/history' })
   assert.equal(foreignHistory.statusCode, 404)
+  for (const suffix of ['', '/history']) {
+    const foreignCanonical = await h.app.inject({ method: 'GET', url: '/api/triggers/' + canonical.id + suffix })
+    assert.equal(foreignCanonical.statusCode, 404, 'another owner cannot read the source-stamped private watch')
+  }
   const foreignList = await h.app.inject({ method: 'GET', url: '/api/agents/' + pa.id + '/triggers' })
   assert.equal(foreignList.statusCode, 200, foreignList.body)
   assert.deepEqual(foreignList.json().data, [])
