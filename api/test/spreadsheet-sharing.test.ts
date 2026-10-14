@@ -459,6 +459,10 @@ dbTest('the live lane delivers to a share, and stops within the window when it i
     assert.equal(connection.written.length, 0)
 
     const shareId = await shareWith(fixture, pageId, 'view')
+    assert.equal(lane.documentConnections.has(connection), false, 'the refused transport ended')
+    // A new share is observed through a fresh connection; the refused socket
+    // has ended so the client reconnect/onOpen bootstrap can recover.
+    lane.documentConnections.add(connection)
     clock += 5_001
     await send()
     assert.equal(connection.written.length, 1, 'a view share is enough to receive the workbook’s changes')
