@@ -139,3 +139,21 @@ pub fn require_release() -> Result<(), NativeError> {
         Err(NativeError::new("EXECUTOR_PERSONAL_STATE_UNSUPPORTED"))
     }
 }
+
+#[cfg(all(test, target_os = "macos"))]
+mod tests {
+    use super::*;
+    use std::os::unix::fs::MetadataExt;
+    #[test]
+    fn personal_context_uses_the_actual_console_owner() {
+        let uid = unsafe { libc::getuid() };
+        let console = std::fs::metadata("/dev/console").unwrap();
+        if uid == 0 || uid != unsafe { libc::geteuid() } || console.uid() != uid {
+            assert!(protected_root().is_err());
+        } else {
+            let root = protected_root().unwrap();
+            assert!(root.is_absolute());
+            assert!(root.ends_with(".nessie/personal-inference"));
+        }
+    }
+}
