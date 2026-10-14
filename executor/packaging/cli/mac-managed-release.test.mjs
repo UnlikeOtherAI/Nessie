@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { mkdtemp, mkdir, readFile, rm, stat, writeFile } from 'node:fs/promises'
+import { chmod, mkdtemp, mkdir, readFile, readdir, rm, stat, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { finishMacManagedManifest, stageMacManagedRelease, MAC_MANAGED_ROOT } from '../macos/managed-release.mjs'
@@ -17,6 +17,13 @@ const fixture = async () => {
   await finishMacManagedManifest(runtime)
   return { root, runtime }
 }
+const cleanup = async (root) => {
+  await chmod(root, 0o755)
+  for (const entry of await readdir(root, { withFileTypes: true })) {
+    if (entry.isDirectory()) await cleanup(join(root, entry.name))
+  }
+  await rm(root, { recursive: true, force: true })
+}
 
 test('Mac candidate binds signed byte hashes, readonly release and one retained machine barrier installer', async () => {
   const { root, runtime } = await fixture()
@@ -30,7 +37,7 @@ test('Mac candidate binds signed byte hashes, readonly release and one retained 
     assert.ok(launcher.includes('managed-runtime -- "$@"'))
     assert.equal((await stat(join(candidate.root, 'nessie-executor.cjs'))).mode & 0o222, 0)
     assert.equal((await stat(join(candidate.root, 'nessie-executor-native'))).mode & 0o222, 0)
-  } finally { await rm(root, { recursive: true, force: true }) }
+  } finally { await cleanup(root) }
 })
 
 test('Mac candidate refuses modified bytes rather than rewriting their authority manifest', async () => {
@@ -39,5 +46,5 @@ test('Mac candidate refuses modified bytes rather than rewriting their authority
     await writeFile(runtime.nodePath, 'replacement after signature')
     await assert.rejects(stageMacManagedRelease(runtime.runtimeDirectory, join(root, 'payload'), join(root, 'scripts')),
       /does not match/u)
-  } finally { await rm(root, { recursive: true, force: true }) }
+  } finally { await cleanup(root) }
 })
