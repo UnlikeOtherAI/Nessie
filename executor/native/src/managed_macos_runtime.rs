@@ -55,8 +55,13 @@ fn probe(mut stream: UnixStream, record: &Record) -> Result<(), NativeError> {
 }
 
 fn gated_child(release: &managed_release::Release, home: &Path, arguments: &[String]) -> Result<(i32, i32), NativeError> {
-    let executable = CString::new(release.directory.join("nessie-executor-runtime").as_os_str().as_bytes())
-        .map_err(|_| refused())?;
+    // macOS has no fexecve. Resolve the pathname from the retained verified
+    // kernel file description, rather than reopening an environment path.
+    let mut path = [0_i8; 4096];
+    if unsafe { libc::fcntl(release.node.as_raw_fd(), libc::F_GETPATH, path.as_mut_ptr()) } != 0 {
+        return Err(refused());
+    }
+    let executable = unsafe { std::ffi::CStr::from_ptr(path.as_ptr()) }.to_owned();
     let arguments = std::iter::once(executable.clone())
         .chain(std::iter::once(CString::new(release.directory.join("nessie-executor.cjs").as_os_str().as_bytes())
             .map_err(|_| refused())?))
@@ -184,12 +189,9 @@ mod tests {
     }
     fn fixture() -> (tempfile::TempDir, managed_release::Release) {
         let directory = tempfile::tempdir().unwrap();
-        let executable = directory.path().join("nessie-executor-runtime");
-        fs::copy("/bin/sh", &executable).unwrap();
-        fs::set_permissions(&executable, fs::Permissions::from_mode(0o555)).unwrap();
         fs::write(directory.path().join("nessie-executor.cjs"), "printf started > \"$1\"\n").unwrap();
         let release = managed_release::Release { directory: directory.path().into(), digest: "a".repeat(64),
-            node: File::open(executable).unwrap(), node_digest: "b".repeat(64), handles: Vec::new() };
+            node: File::open("/bin/sh").unwrap(), node_digest: "b".repeat(64), handles: Vec::new() };
         (directory, release)
     }
     #[test]
