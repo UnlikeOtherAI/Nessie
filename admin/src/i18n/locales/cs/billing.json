@@ -382,7 +382,12 @@
     "member": "Kredity může doplnit správce fakturace.",
     "unavailable": "Přístup k fakturaci teď nemůžeme ověřit.",
     "retry": "Zkusit znovu",
-    "back": "Zpět k práci"
+    "back": "Zpět k práci",
+    "smsCreditsNotSent": "Zpráva nebyla odeslána: tým neměl dost kreditů.",
+    "smsBillingNotSent": "Zpráva nebyla odeslána: fakturace nebyla dostupná. Před dalším pokusem zkontrolujte kredity týmu.",
+    "smsManagerNext": "Doplňte kredity a potom zprávu odešlete znovu.",
+    "smsMemberNext": "Požádejte správce fakturace o doplnění kreditů a potom zprávu odešlete znovu.",
+    "addCredits": "Doplnit kredity"
   },
   "region": {
     "title": "Fakturační region",
