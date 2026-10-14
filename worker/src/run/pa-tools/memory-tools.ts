@@ -179,7 +179,7 @@ export const runMemorySaveTool = async (
       source_thread_id: run.run.threadId,
     },
     organizationId: run.channel.organizationId,
-    projectId: run.channel.projectId,
+    ...(run.channel.projectId ? { projectId: run.channel.projectId } : {}),
     runId: run.run.id,
     skipExtraction: true,
     teamId: resolveRunTeamId(context),

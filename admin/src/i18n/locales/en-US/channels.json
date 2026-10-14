@@ -575,7 +575,21 @@
       "secretPageHelp": "Goes straight into the password field on {{host}}. {{agent}} never sees it and it is not kept in this chat.",
       "secretProvided": "Provided",
       "secretNotProvided": "Not provided",
-      "theAgent": "The agent"
+      "theAgent": "The agent",
+      "customerQuestion": {
+        "title": "Answer for a customer",
+        "subtitle": "Sharing authorizes the agent to use your answer in its reply to this customer without another Send.",
+        "resuming": "Answer shared; the customer’s agent is resuming.",
+        "customer": "Customer",
+        "receivedBy": "Received by",
+        "subject": "Subject",
+        "answer": "Answer to share with this customer",
+        "share": "Share answer",
+        "shared": "Answer shared",
+        "customerMessage": "Customer’s message",
+        "unavailable": "This customer question is no longer available. Review the latest question before sharing an answer.",
+        "accessUnavailable": "Access is temporarily unavailable. Your answer has not been shared. Try again."
+      }
     },
     "documentTarget": {
       "aria": "Change where this document is saved",
@@ -1099,6 +1113,9 @@
     "agentChangeFailed": "That change to the agents could not be made.",
     "add": "Add",
     "addAgentToChannel": "Add {{name}} to channel",
+    "agentBindingDifferentTeam": "This agent belongs to another team. Choose an agent from this channel’s team.",
+    "agentBindingPrivate": "Private agents cannot work in shared channels. Change the agent’s visibility to Team before adding it.",
+    "agentBindingReadOnly": "Agents cannot work in a read-only channel. Allow members to post before adding an agent.",
     "removeAgentFromChannel": "Remove {{name}} from channel",
     "decisionsSaveFailed": "The decisions could not be saved.",
     "channelChangeFailed": "The channel could not be changed.",
@@ -1193,7 +1210,10 @@
     "local_generation_deadline": "The local model on your computer did not finish before this request’s deadline. Try a shorter request, or lower this agent’s effort.",
     "work_idle": "{{agent}} stopped waiting: {{subject}} showed no sign of life.",
     "work_idle_one": "{{agent}} stopped waiting: {{subject}} showed no sign of life for {{count}} minute.",
-    "work_idle_other": "{{agent}} stopped waiting: {{subject}} showed no sign of life for {{count}} minutes."
+    "work_idle_other": "{{agent}} stopped waiting: {{subject}} showed no sign of life for {{count}} minutes.",
+    "skill_unavailable": "A required skill is unavailable or was withdrawn. Repair this agent’s selection in Skills, then retry.",
+    "skill_context_limit": "Always loaded skills exceed this task’s context limit. Choose fewer in this agent’s Skills tab, then retry.",
+    "skill_parent_policy": "This delegate requires a skill its parent run does not allow. Review both agents’ Skills selections before retrying."
   },
   "runNotice": {
     "budgetPartial": "⚠️ I stopped here because this run reached {{limit}}. The answer above may be incomplete. {{continuation}}",
@@ -1217,6 +1237,8 @@
     "cancelPartial": "⚠️ This run was cancelled. The answer above may be incomplete — send a new message to continue.",
     "cancelEmpty": "⚠️ This run was cancelled before it produced an answer. Send a new message to try again.",
     "approvalTool": "⚠️ I need approval before I can run {{toolName}}.",
+    "approvalEmail": "The email is ready for review. Choose Send or Cancel.",
+    "emailExpired": "The email review expired. No message was sent.",
     "approvalReview": "Automated review asked for approval before {{toolName}}: {{reason}}",
     "approvalTicket": "I need your approval before posting this comment and its screenshots.",
     "access": "Waiting for access to {{resourceRef}} before {{operation}}. The job retains this unfinished step and will resume only after the live grant is verified.",

@@ -68,9 +68,10 @@ export const verifyNumberPayments = async ({ page, origin, artifacts, control })
     const after = await control({})
     assert.equal(count(after.calls, '/continue'), 1, 'Paid numbers are added once, without another press')
     assert.equal(count(after.calls, '/purchase'), 1)
-    // Two teams: the person is asked which one; nothing is assigned for them.
-    await page.getByRole('heading', { name: 'Which team will use this number?', exact: true }).waitFor()
-    assert.equal(count(after.calls, '/settings'), 0)
+    // Several teams still use the already selected team, without asking again.
+    await until(async () => count((await control({})).calls, '/routing') === 1)
+    assert.equal(await page.getByLabel('Assigned team', { exact: true }).count(), 0)
+    assert.equal(count((await control({})).calls, '/settings'), 1)
     await page.screenshot({ path: join(artifacts, `payment-number-${width}.png`), fullPage: true })
     await page.unroute('https://checkout.stripe.com/**')
   }
@@ -92,16 +93,17 @@ export const verifyNumberPayments = async ({ page, origin, artifacts, control })
     await page.getByText('Setting up messaging…', { exact: true }).waitFor({ state: 'detached' })
     const numberPath = new URL(page.url()).pathname
     await page.reload()
-    assert.equal(await page.getByLabel('Assigned team', { exact: true }).inputValue(), teamId)
+    assert.equal(await page.getByLabel('Assigned team', { exact: true }).count(), 0)
     assert.equal(await page.getByRole('heading', { name: 'Which team will use this number?', exact: true }).count(), 0)
     const { calls } = await control({})
     assert.equal(count(calls, '/settings'), 1, 'Assigned once, through the settings route')
     assert.equal(count(calls, '/routing'), 1, 'Messaging set up once, through the routing route')
     await page.screenshot({ path: join(artifacts, `single-team-ready-${width}.png`), fullPage: true })
-    // The team's own page offers its only agent already chosen; saving stays the person's.
+    // The default destination stays Clients inbox even when there is one eligible agent.
     await page.goto(origin + '/admin/teams/' + teamId + '/phone-numbers/' + numberPath.split('/').at(-1))
-    await page.getByRole('heading', { name: 'Responsible agent', exact: true }).waitFor()
-    await page.getByText('Alex · client assistant', { exact: true }).first().waitFor()
+    await page.getByRole('heading', { name: 'Where should incoming texts go?', exact: true }).waitFor()
+    await page.getByRole('button', { name: 'Where should incoming texts go?', exact: true })
+      .getByText('Clients inbox', { exact: true }).waitFor()
     assert.equal(count((await control({})).calls, '/numbers/' + numberPath.split('/').at(-1)), 0,
       'Preselecting the agent saves nothing')
     await page.screenshot({ path: join(artifacts, `single-team-agent-${width}.png`), fullPage: true })

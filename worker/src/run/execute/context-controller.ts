@@ -25,6 +25,7 @@ import {
 } from './context-state-store.js'
 import { coverProviderInputComponent, providerInputAdapterOf, providerInputSourceReceiptsOf } from './provenanced-provider-input.js'
 import type { ExecutionDependencies, RunContext } from './types.js'
+import { assertEmailReplyPredecessor } from './email-trigger-reply-confinement.js'
 
 const EditSchema = z.object({ expectedRevision: z.number().int().nonnegative(),
   blocks: z.array(z.discriminatedUnion('type', [
@@ -77,12 +78,17 @@ export const createRunContextController = async (deps: ExecutionDependencies,
   const scope = { ...runContextScope(payload, context),
     work: contextKey === 'root' ? context.run.id : `${context.run.id}:${contextKey}` }
   const groupNamespace = hashJsonValue(scope)
-  let goal = await readRunGoalAssignment(deps, payload, context, view?.goalRevision)
+  let goal = context.emailTriggerReply ? null : await readRunGoalAssignment(deps, payload, context, view?.goalRevision)
+  const parentId = context.run.continuationOfRunId ?? context.run.restartOfRunId
+  if (context.emailTriggerReply && parentId) {
+    await assertEmailReplyPredecessor(deps.prisma, context.emailTriggerReply, parentId)
+  }
   const inherited = view ? null : options.inherited ?? await inheritProtectedRunContext(deps, payload, context, goal)
   let lastProjection: { hash: string; length: number } | null = null
   const receiptsFor = (state: StoredContextView): typeof state.sourceReceipts =>
     receiptsForContextBlocks(state, state.manifest.blocks.filter(block => block.retention !== 'archived'))
   const refreshGoal = async (): Promise<void> => {
+    if (context.emailTriggerReply) return
     const current = await readRunGoalAssignment(deps, payload, context, view?.goalRevision ?? goal?.revision)
     if (current) {
       goal = current
@@ -137,6 +143,7 @@ export const createRunContextController = async (deps: ExecutionDependencies,
     const sourceReceipts = new Map<string, ContextSourceReceipt>()
     for (const group of groupMessages(messages)) {
       const adapter = providerInputAdapterOf(group[0]!)
+      const skillDocument = adapter === 'catalogue_skill'
       if (group.some(message => !providerInputAdapterOf(message))) throw new ContextDurabilityError('Unclassified context admission')
       const platform = group[0]!.role === 'system' && ['prompt_system', 'global_catalogue', 'wind_down',
         'loop_instruction']
@@ -158,9 +165,9 @@ export const createRunContextController = async (deps: ExecutionDependencies,
       const evidenceRef = await retainContextEvidence({ prisma: deps.prisma, runId: context.run.id, contextKey,
         payload: { id, messages: normalized }, sourceReceipts: groupReceipts })
       blocks.push(admitContextBlock({ id, messages: normalized, scope,
-        kind: platform ? adapter === 'global_catalogue' ? 'directory' : 'instructions' : protectedRequest ? (initial ? 'request' : 'amendment') : 'exchange',
-        trust: platform ? 'platform' : normalized[0]?.role === 'user' ? 'user' : 'derived',
-        retention: platform || protectedRequest ? 'protected' : 'editable', sources: groupReceipts.map(source => source.source), evidenceRef }))
+        kind: skillDocument ? 'instructions' : platform ? adapter === 'global_catalogue' ? 'directory' : 'instructions' : protectedRequest ? (initial ? 'request' : 'amendment') : 'exchange',
+        trust: skillDocument ? 'source' : platform ? 'platform' : normalized[0]?.role === 'user' ? 'user' : 'derived',
+        retention: skillDocument || platform || protectedRequest ? 'protected' : 'editable', sources: groupReceipts.map(source => source.source), evidenceRef }))
       offset += group.length
     }
     return { blocks, sourceReceipts: [...sourceReceipts.values()] }

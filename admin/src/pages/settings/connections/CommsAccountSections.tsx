@@ -28,7 +28,7 @@ import { SendAuthorizationSection } from './SendAuthorizationSection'
 /**
  * A Google, Microsoft or Slack account's own sections on its page (plan §8.2):
  * status and data (open, resync, sign in again, disconnect, delete imported
- * data), Permissions, Acting on your behalf, and the channels and labels it
+ * data), Permissions, Calendar assistance, and the channels and labels it
  * includes. Flat sections under the page's one header; Disconnect and Delete
  * imported data stay two acts, because only one of them removes what was
  * imported.
@@ -61,6 +61,10 @@ export const CommsAccountSections = ({ connection }: { connection: CommsConnecti
   const isGoogle = connection.provider === 'google'
   const gmailReadAvailable = detail.data?.capabilities.some((capability) =>
     capability.id === 'gmail.read' && capability.granted && !capability.blocked) === true
+
+  const calendarWriteAvailable = connection.status === 'active' && detail.data?.capabilities.some((capability) =>
+    capability.id === 'calendar.write' && capability.granted && !capability.blocked) === true
+  const hasStandingGrant = sendGrants.data?.grants.some((grant) => grant.connectionId === connection.id) === true
 
   const signInAgain = async () => {
     setError(null)
@@ -174,10 +178,11 @@ export const CommsAccountSections = ({ connection }: { connection: CommsConnecti
               <ConnectionPermissions capabilities={detail.data.capabilities} connection={connection} />
             </Section>
           ) : null}
-          <Section title={t('send.acting')}>
+          {calendarWriteAvailable || hasStandingGrant ? <Section title={t('send.acting')}>
             <SendAuthorizationSection connectionId={connection.id} />
-            <AddSendAuthorization connection={connection} existing={sendGrants.data?.grants ?? []} />
-          </Section>
+            {calendarWriteAvailable ? <AddSendAuthorization
+              connection={connection} existing={sendGrants.data?.grants ?? []} /> : null}
+          </Section> : null}
         </>
       ) : null}
 

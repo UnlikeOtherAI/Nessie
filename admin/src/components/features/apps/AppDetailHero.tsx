@@ -1,4 +1,5 @@
 import type { AppDetailRecord } from '@nessie/schemas'
+import { appText } from '../../../i18n/apps'
 import { Link } from 'react-router-dom'
 import { DEEP_WATER_PRODUCT_SLUG } from '../../../facades/deep-water/hooks'
 import { Pill } from '../../primitives/Pill'
@@ -46,7 +47,9 @@ export const AppDetailHero = ({ app, onConnect }: AppDetailHeroProps) => {
   // when a page owns the decision. `connecting` is the one disabled state with
   // no explanation of its own — it is not an availability verdict — so the
   // action's `title` stands in there.
-  const explanation = appUnavailableExplanation(app)
+  const explanation = app.availableForNewConnections === false && app.appSource === 'nessie_catalog'
+    ? { text: appText('catalog.unavailableForNewConnections'), link: null }
+    : appUnavailableExplanation(app)
   // DeepWater is switched on for a team here, by its owner, rather than
   // connected: its own controls take the place of Connect and of the sentence
   // explaining why Connect cannot be pressed.
@@ -81,7 +84,9 @@ export const AppDetailHero = ({ app, onConnect }: AppDetailHeroProps) => {
             <h2 className="min-w-0 text-2xl font-semibold text-[color:var(--tx)]">
               {app.displayName}
             </h2>
-            <AppTrustBadge trustLevel={app.trustLevel} />
+            <AppTrustBadge trustLevel={app.trustLevel}
+              classification={app.appSource === 'nessie_catalog' ? undefined : app.classification}
+              nessieApproved={app.nessieApproved} madeByNessie={app.madeByNessie} />
             {/* The hero is the surface with room for words: the card carries
                 the same state as a dot and hands this label to its tooltip. */}
             {status.kind === 'indicator' ? (
@@ -89,6 +94,22 @@ export const AppDetailHero = ({ app, onConnect }: AppDetailHeroProps) => {
             ) : null}
           </div>
           <p className="text-sm text-[color:var(--tx2)]">{appProviderLine(app)}</p>
+          {app.appSource === 'nessie_catalog' ? (
+            <div className="text-xs text-[color:var(--tx3)]" data-testid="catalog-review">
+              {app.nessieApproval ? (
+                <>
+                  <p>{appText('catalog.reviewDates', {
+                    tested: new Date(app.nessieApproval.testedAt).toLocaleDateString(),
+                    expires: new Date(app.nessieApproval.expiresAt).toLocaleDateString(),
+                  })}</p>
+                  <a className="underline" href={app.nessieApproval.evidenceUrl} rel="noreferrer" target="_blank">
+                    {appText('catalog.reviewEvidence')}
+                  </a>
+                  {app.nessieApproval.limitations.map((limit) => <p key={limit}>{limit}</p>)}
+                </>
+              ) : <p>{appText('catalog.notApproved')}</p>}
+            </div>
+          ) : null}
 
           <p
             className={[

@@ -50,5 +50,11 @@
     "skip": "Omitir esta versión",
     "remindTomorrow": "Recordármelo mañana",
     "update": "Actualizar"
+  },
+  "connection": {
+    "title": "No se puede conectar",
+    "description": "Comprueba tu conexión a Internet e inténtalo de nuevo.",
+    "retry": "Reintentar",
+    "retrying": "Conectando…"
   }
 }

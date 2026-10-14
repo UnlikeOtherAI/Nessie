@@ -11,14 +11,18 @@ import { fileURLToPath } from 'node:url'
 import { chromium } from 'playwright-core'
 
 import { iCloudProvider } from './providers.mjs'
+import { attachmentSending } from './attachment-sending.mjs'
 import { readStateFailure } from './read-state.mjs'
+import { mailReviewJourneys } from './review-journeys.mjs'
 import { mailBackJourneys } from './navigation-back.mjs'
 import { createMailFixtures } from './fixtures.mjs'
-import { agentCardMailDraft, agentCardMailCancel, clientsEmailApproval, agentCardMailSend, chatDoorway, gmailPreviewDirectSend, gmailPreviewRevocation, narrowComposeDoorway } from './chat-draft-review.mjs'
+import { agentCardMailDraft, agentCardMailCancel, clientsEmailApproval, chatDoorway, gmailPreviewDirectSend, gmailPreviewRevocation, narrowComposeDoorway } from './chat-draft-review.mjs'
 import { adminUrl, startAdmin, warmAdmin } from './servers.mjs'
 
 const here = dirname(fileURLToPath(import.meta.url))
-const screenshots = resolve(here, '..', '..', '..', 'e2e', 'screenshots', 'connected-mail')
+const reviewOnly = process.argv.includes('--review-only')
+const screenshots = resolve(here, '..', '..', '..', 'e2e', 'screenshots',
+  reviewOnly ? 'connected-mail-review' : 'connected-mail')
 const chromiumPath = process.env.CHROMIUM_PATH?.trim() || undefined
 
 const assert = (condition, message) => {
@@ -448,36 +452,37 @@ const main = async () => {
   const fixture = createMailFixtures()
   try {
     await warmAdmin(browser, '/mail')
-    await mailBackJourneys({ adminUrl, assert, browser, expectNoErrors, fixture, newPage, shot })
-    await iCloudProvider({ adminUrl, assert, browser, expectNoErrors, fixture, newPage, shot })
-    await desktopMail({ browser, fixture })
-    await mailboxProblems({ browser, fixture })
-    await approvalsMailSendPreview({ browser, fixture })
-    await responsiveMail({ browser, fixture })
-    await readStateFailure({ adminUrl, assert, browser, expectNoErrors, createMailFixtures, newPage, shot })
-    await chatDoorway({ adminUrl, assert, browser, expectNoErrors, fixture, newPage, shot })
-    await narrowComposeDoorway({ adminUrl, assert, browser, expectNoErrors, fixture, newPage, shot })
-    await gmailPreviewDirectSend({
-      adminUrl,
-      assert,
-      browser,
-      expectNoErrors,
-      fixture: createMailFixtures(),
-      newPage,
-      shot,
-    })
-    await gmailPreviewRevocation({ adminUrl, assert, browser, expectNoErrors, fixture, newPage, shot })
-    await agentCardMailDraft({ adminUrl, assert, browser, expectNoErrors, fixture, newPage, shot })
-    await clientsEmailApproval({
-      adminUrl, assert, browser, expectNoErrors, fixture: createMailFixtures(), newPage, shot,
-    })
-    await agentCardMailCancel({
-      adminUrl, assert, browser, expectNoErrors, fixture: createMailFixtures(), newPage, shot,
-    })
-    await agentCardMailSend({
-      adminUrl, assert, browser, expectNoErrors, fixture: createMailFixtures(), newPage, shot,
-    })
-    await phoneDoorway({ browser, fixture })
+    if (!reviewOnly) {
+      await attachmentSending({ adminUrl, assert, browser, createMailFixtures, expectNoErrors, newPage, shot })
+      await mailBackJourneys({ adminUrl, assert, browser, expectNoErrors, fixture, newPage, shot })
+      await iCloudProvider({ adminUrl, assert, browser, expectNoErrors, fixture, newPage, shot })
+      await desktopMail({ browser, fixture })
+      await mailboxProblems({ browser, fixture })
+      await approvalsMailSendPreview({ browser, fixture })
+      await responsiveMail({ browser, fixture })
+      await readStateFailure({ adminUrl, assert, browser, expectNoErrors, createMailFixtures, newPage, shot })
+      await chatDoorway({ adminUrl, assert, browser, expectNoErrors, fixture, newPage, shot })
+      await narrowComposeDoorway({ adminUrl, assert, browser, expectNoErrors, fixture, newPage, shot })
+      await gmailPreviewDirectSend({
+        adminUrl,
+        assert,
+        browser,
+        expectNoErrors,
+        fixture: createMailFixtures(),
+        newPage,
+        shot,
+      })
+      await gmailPreviewRevocation({ adminUrl, assert, browser, expectNoErrors, fixture, newPage, shot })
+      await agentCardMailDraft({ adminUrl, assert, browser, expectNoErrors, fixture, newPage, shot })
+      await clientsEmailApproval({
+        adminUrl, assert, browser, expectNoErrors, fixture: createMailFixtures(), newPage, shot,
+      })
+      await agentCardMailCancel({
+        adminUrl, assert, browser, expectNoErrors, fixture: createMailFixtures(), newPage, shot,
+      })
+    }
+    await mailReviewJourneys({ adminUrl, assert, browser, createMailFixtures, expectNoErrors, newPage, shot })
+    if (!reviewOnly) await phoneDoorway({ browser, fixture })
   } finally {
     await browser.close()
     await server.stop()

@@ -2,13 +2,13 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import { useTranslation } from 'react-i18next'
 import {
   DndContext,
-  DragOverlay,
   MeasuringStrategy,
   MouseSensor,
   TouchSensor,
   KeyboardSensor,
   useSensor,
   useSensors,
+  type KeyboardCoordinateGetter,
 } from '@dnd-kit/core'
 import { sortableKeyboardCoordinates } from '@dnd-kit/sortable'
 import type { BoardTaskRecord } from '../../../../facades/boards/hooks'
@@ -24,9 +24,11 @@ import { useBoardEpics } from './board-epics'
 import { buildBoardListTree } from './board-list-tree'
 import { KanbanEpicGroup } from './KanbanEpicGroup'
 import { KanbanRootDropIndicator } from './KanbanRootDropIndicator'
+import { KanbanDragPreview } from './KanbanDragPreview'
 import { useKanbanDrag, type KanbanMove } from './useKanbanDrag'
 import { kanbanDragContainers, kanbanDropSlot, projectKanbanGroups, type KanbanGroupNode } from './kanban-groups'
 import { useCollapsedEpics } from './useCollapsedEpics'
+import { canMoveToBoardColumn, kanbanTargetColumn } from './managed-board-moves'
 
 // Columns fill the viewport but never shrink below this. The board fits as many
 // columns as will sit at >= MIN_COLUMN_PX (plus the gap between them) into one
@@ -58,6 +60,7 @@ type DrawnColumn = {
 type KanbanBoardProps = {
   readOnly?: boolean
   boardId?: string
+  managedSourceId?: string | null
   filterKey?: string | null
   columns: BoardColumnView[]
   // Already placed by the server: `columnId` is the column this board shows
@@ -88,6 +91,7 @@ type KanbanBoardProps = {
 export const KanbanBoard = ({
   readOnly = false,
   boardId,
+  managedSourceId,
   filterKey = null,
   columns,
   tasks,
@@ -106,12 +110,6 @@ export const KanbanBoard = ({
   const viewportRef = useRef<HTMLDivElement | null>(null)
   const epics = useBoardEpics()
   const { collapsed, toggle } = useCollapsedEpics(boardId, filterKey)
-
-  const sensors = useSensors(
-    useSensor(MouseSensor, MOUSE_ACTIVATION),
-    useSensor(TouchSensor, TOUCH_ACTIVATION),
-    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
-  )
 
   // What the board draws. The Archived column is one of these and none of the
   // others: it is not in `columns`, so it is never a drop target, never part
@@ -228,8 +226,24 @@ export const KanbanBoard = ({
     showPage(Math.round(viewport.scrollLeft / viewport.clientWidth))
   }, [showPage])
 
+  const canDrop = (taskId: string, targetId: string) => {
+      const task = taskById.get(taskId)
+      const columnId = kanbanTargetColumn(targetId, items)
+      const column = columns.find(candidate => candidate.id === columnId)
+      return !managedSourceId || Boolean(task && column && canMoveToBoardColumn(task, column, managedSourceId))
+  }
+  const keyboardCoordinates: KeyboardCoordinateGetter = (event, args) => sortableKeyboardCoordinates(event,
+    managedSourceId && taskById.has(String(args.active)) ? {
+      ...args, context: { ...args.context, droppableRects: new Map([...args.context.droppableRects]
+        .filter(([id]) => canDrop(String(args.active), String(id)))) },
+    } : args)
+  const sensors = useSensors(
+    useSensor(MouseSensor, MOUSE_ACTIVATION),
+    useSensor(TouchSensor, TOUCH_ACTIVATION),
+    useSensor(KeyboardSensor, { coordinateGetter: keyboardCoordinates }),
+  )
   const drag = useKanbanDrag({
-    tasks: taskById, orderedTasks, containers: items, onMoveTask, onSettled: settleNearestPage,
+    tasks: taskById, orderedTasks, containers: items, onMoveTask, onSettled: settleNearestPage, canDrop,
   })
   const isDraggingCard = Boolean(drag.activeId)
   const detachedDrop = drag.activeId && taskById.get(drag.activeId)?.parentTaskId && drag.intent?.kind === 'edge'
@@ -362,6 +376,10 @@ export const KanbanBoard = ({
                   }
                   const ids = items[column.id] ?? []
                   const pickups = pickupsByColumn.get(column.id) ?? []
+                  const activeTask = drag.activeId ? taskById.get(drag.activeId) : null
+                  const targetColumn = columns.find(candidate => candidate.id === column.id)
+                  const invalidTarget = Boolean(activeTask && targetColumn
+                    && !canMoveToBoardColumn(activeTask, targetColumn, managedSourceId))
                   return (
                     <KanbanColumn
                       key={column.id}
@@ -369,7 +387,9 @@ export const KanbanBoard = ({
                       count={countIn(column.id)}
                       dense={view === 'lines'}
                       dot={column.dot}
-                      droppable={!readOnly && !drag.busy}
+                      droppable={!readOnly && !drag.busy && !invalidTarget}
+                      invalidTarget={invalidTarget}
+                      invalidTargetLabel={t('linearBoards.invalidMove')}
                       previewSorting={drag.intent?.kind === 'edge' && !detachedDrop}
                       headerBadge={pickups.length > 0 ? <ColumnStartsWorkBadge pickups={pickups} /> : undefined}
                       itemIds={ids}
@@ -400,11 +420,12 @@ export const KanbanBoard = ({
             ))}
           </div>
         </div>
-        <DragOverlay dropAnimation={null}>
-          {drag.activeId ? <div className="admin-card max-w-72 truncate px-3 py-2 text-sm shadow-lg">
-            {taskById.get(drag.activeId)?.title ?? taskById.get(drag.activeId)?.purpose ?? nodeById.get(drag.activeId)?.epic?.title ?? t('task.untitled')}
-          </div> : null}
-        </DragOverlay>
+        <KanbanDragPreview
+          task={drag.activeId ? taskById.get(drag.activeId) : undefined}
+          group={drag.activeId?.startsWith('group:') ? nodeById.get(drag.activeId) : undefined}
+          expanded={Boolean(drag.activeId && !collapsed.has(drag.activeId))}
+          appearance={cardProps}
+        />
       </DndContext>
     </div>
   )

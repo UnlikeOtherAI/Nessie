@@ -57,12 +57,14 @@ test('the five status words follow the viewer language', async () => {
 })
 
 test('who may use an account is said by its own rule, never as a raw count alone', () => {
-  assert.equal(agentsSummary({ canManage: true, count: 0, rule: 'listed' }), 'No agent may use this yet')
-  assert.equal(agentsSummary({ canManage: true, count: 1, rule: 'listed' }), '1 agent may use this')
-  assert.equal(agentsSummary({ canManage: true, count: 3, rule: 'listed' }), '3 agents may use this')
-  assert.equal(agentsSummary({ canManage: false, count: null, rule: 'requester' }), 'Any agent you talk to')
-  assert.equal(agentsSummary({ canManage: false, count: 2, rule: 'assigned_agents' }), '2 agents run on this')
-  assert.equal(agentsSummary({ canManage: false, count: null, rule: 'not_used' }), 'Not used by agents')
+  assert.equal(agentsSummary(account()), 'No agent may use this yet')
+  assert.equal(agentsSummary(account({ owner: { kind: 'team', name: 'Support', teamId: 't' }, scope: 'team' })),
+    'Set up agent access and choose incoming mail actions')
+  assert.equal(agentsSummary(account({ agents: { canManage: true, count: 1, rule: 'listed' } })), '1 agent may use this')
+  assert.equal(agentsSummary(account({ agents: { canManage: true, count: 3, rule: 'listed' } })), '3 agents may use this')
+  assert.equal(agentsSummary(account({ agents: { canManage: false, count: null, rule: 'requester' } })), 'Any agent you talk to')
+  assert.equal(agentsSummary(account({ agents: { canManage: false, count: 2, rule: 'assigned_agents' } })), '2 agents run on this')
+  assert.equal(agentsSummary(account({ agents: { canManage: false, count: null, rule: 'not_used' } })), 'Not used by agents')
 })
 
 test('a person’s own account opens under Your settings, a team’s or the company’s under Company connections', () => {

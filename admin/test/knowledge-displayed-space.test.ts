@@ -128,7 +128,7 @@ test('a deep-linked space outside the scoped list uses its detail write verdict'
     get,
     getPage,
     patch: unavailable,
-    post: unavailable,
+    post: async () => listedSpace,
     put: unavailable,
   } as ApiClient
   const queryClient = new QueryClient({
@@ -208,7 +208,7 @@ test('switching spaces never paints the previous space’s pages while the next 
   })
   const unavailable = async () => { throw new Error('Unexpected mutation') }
   const apiClient = { delete: unavailable, get, getPage, patch: unavailable,
-    post: unavailable, put: unavailable } as ApiClient
+    post: async () => alpha, put: unavailable } as ApiClient
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
   const container = dom.window.document.createElement('div')
   dom.window.document.body.appendChild(container)

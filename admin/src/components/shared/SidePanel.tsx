@@ -15,13 +15,14 @@ import { useTranslation } from 'react-i18next'
  */
 
 type SidePanelProps = {
+  footer?: ReactNode
   children: ReactNode
   className?: string
   onClose: () => void
   title: string
 }
 
-export const SidePanel = ({ children, className, onClose, title }: SidePanelProps) => {
+export const SidePanel = ({ children, className, footer, onClose, title }: SidePanelProps) => {
   const { t } = useTranslation('common')
   return (
   <aside
@@ -63,6 +64,7 @@ export const SidePanel = ({ children, className, onClose, title }: SidePanelProp
     </div>
 
     <div className="min-h-0 flex-1 overflow-y-auto p-3">{children}</div>
+    {footer ? <div className="shrink-0 px-3">{footer}</div> : null}
   </aside>
   )
 }

@@ -4,6 +4,7 @@ import test from 'node:test'
 import { agentInTeamWhere, channelInTeamWhere } from '@nessie/db'
 import { loadAgentToolCatalog } from '@nessie/team-admin'
 
+import { assertDirectoryScope } from '../channel-scope.test-support.js'
 import { createConsumedSourceSink } from '../execute/disclosure-basis.js'
 import { PEER_PROJECT_TOOL_IDS, resolveProjectDelegatedToolIds } from '../execute/run-tool-admission.js'
 import type { BuiltinToolRuntimeContext } from '../tool-types.js'
@@ -835,11 +836,16 @@ test('agent_trigger_create names, and stamps, only a room the caller can see', a
         deletedAt: null,
         organizationId: ORG_ID,
         // The run's team bounds the room before its visibility does.
-        ...channelInTeamWhere(TEAM_ID),
+        AND: [channelInTeamWhere(TEAM_ID), { OR: [
+          { systemChannelType: null }, { systemChannelType: { not: 'client_channel' } },
+        ] }],
       },
       { id: TARGET_CHANNEL_ID },
     ],
   }])
+
+  const lookup = unseen.lookups[0] as { AND: unknown[] }
+  assertDirectoryScope(lookup.AND[0], { organizationId: ORG_ID, teamId: TEAM_ID, userId: USER_ID })
 
   const seen = await run({ id: TARGET_CHANNEL_ID, label: 'leadership', type: 'standard', visibility: 'protected' })
   assert.equal(seen.detail, `status=active | posts into [#leadership](/channels/${TARGET_CHANNEL_ID})`)

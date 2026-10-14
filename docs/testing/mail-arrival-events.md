@@ -3,7 +3,15 @@
 Mail arrivals use IMAP IDLE, Gmail Pub/Sub or Graph change notifications. Every
 account also retains a separate reconciliation poll, default ten minutes. Its
 existing account page owns the optional 1–1440 minute interval; personal owners
-and selected-team managers can edit it. No new agent access is implied.
+and selected-team managers can edit it. The PA and Agent Designer mirror this
+control through `email_account_sync_settings` on a live requesting person's
+turn: omit `pollIntervalMinutes` to inspect, set integer 1–1440 to change, or
+set `null` to restore ten minutes. The output includes the saved, default and
+effective cadence plus the canonical account URL. UI and tool use one
+`@nessie/team-admin` writer, rechecking current ownership and live selected-team
+membership under the connection lock. It updates only the interval and its
+audit entry; credentials, cursors, incoming actions and approvals retain their
+existing state. No new agent access is implied.
 
 Unattended automation excludes Gmail's SPAM/TRASH labels and Graph's Junk folder
 ID, resolved through its well-known `junkemail` endpoint rather than a localized
@@ -120,6 +128,14 @@ arrival during the recovery scan and exclusion of mail before monitoring).
 Gmail multi-page recovery preserves its baseline and list token through retry,
 then switches to history pagination; RFC Date never admits a recovery arrival. Graph checks prove a
 fresh received-time cutoff survives paging and admits mail during discovery.
+
+Gmail messages can be deleted after a list/history reference was issued but
+before its body is read. A message-read 404 advances that same page: incremental
+history emits one tombstone per missing message, while historical and bounded
+recovery lists skip it. Authentication, rate limits, transport failures and an
+expired history cursor retain their normal failure/recovery behavior. This lets
+a blocked sync job resume from its saved checkpoint without deleting the job or
+discarding later arrivals. Connector regressions exercise all three page paths.
 
 For the account UI, run the existing Vite dev loop with this worktree's ports,
 then the local-only headless journey:

@@ -1,3 +1,4 @@
+import { usePageSizePreference } from '../../facades/pagination/usePageSizePreference'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
@@ -7,7 +8,6 @@ import {
 import { useAuthSession } from '../../providers/AuthSessionProvider'
 import { FeedbackBanner, type SettingsFeedback } from './FeedbackBanner'
 import { SettingsPanel } from '../../components/shared/SettingsPanel'
-import { DEFAULT_PAGE_LIMIT } from '@nessie/schemas'
 import { TabBar } from '../../components/primitives/TabBar'
 import { Dialog } from '../../components/shared/Dialog'
 import { PaginationFooter } from '../../components/shared/PaginationFooter'
@@ -119,7 +119,7 @@ export const SecurityPage = () => {
   const [tab, selectTab] = useTabParam('tab', ['devices', 'programs'] as const, 'devices')
   const [passwordOpen, setPasswordOpen] = useState(false)
   const [page, setPage] = useState(0)
-  const [pageSize, setPageSize] = useState(DEFAULT_PAGE_LIMIT)
+  const [pageSize, setPageSize] = usePageSizePreference('security-sessions')
   const pageCount = Math.max(1, Math.ceil(sessions.length / pageSize))
   const currentPage = Math.min(page, pageCount - 1)
   const pairedArrival = useRef(0)

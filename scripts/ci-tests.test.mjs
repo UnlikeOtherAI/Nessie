@@ -181,6 +181,15 @@ test('a leg with nothing in scope builds and runs nothing', async () => {
   assert.equal(ran, false)
 })
 
+test('the executor leg tests its packages one at a time', async () => {
+  const calls = []
+  await runLeg({
+    env, graph: { tasks: [] }, leg: 'executors', packages: EXECUTOR_PACKAGES,
+    run: async (args) => { calls.push(args) },
+  })
+  assert.deepEqual(calls, [['test', '--only', '--continue', '--concurrency=1', ...EXECUTOR_PACKAGES.map((name) => `--filter=${name}`)]])
+})
+
 test('the executor packages run in their own leg and nowhere else', () => {
   const task = (name) => ({ command: 'node --test', package: name, task: 'test' })
   const plan = testPlan({ tasks: [...EXECUTOR_PACKAGES, '@nessie/runtime', '@nessie/api'].map(task) })

@@ -89,6 +89,7 @@ export const loadReadableCard = async (
       browserLogin: true,
       modelReplacement: true,
       mailCompose: true,
+      clientsQuestionCard: true,
       resumeState: true,
       resolvedActionKey: true,
       resolvedAt: true,
@@ -110,6 +111,7 @@ export const loadReadableCard = async (
     input.userId,
     input.organizationId,
     input.teamId,
+    input.uoaIdentity,
   )
   if (!thread) return null
 
@@ -252,6 +254,7 @@ export const presentAgentCard = async (
     : null
 
   return {
+    ...(card.clientsQuestionCard ? { clientsQuestion: true } : {}),
     action,
     actions: spec.actions,
     agentId: card.agent.id,

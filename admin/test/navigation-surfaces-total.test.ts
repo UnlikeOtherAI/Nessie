@@ -1,9 +1,7 @@
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
 import test from 'node:test'
-import { fileURLToPath } from 'node:url'
 import {
-  collectRouterPaths,
+  collectDeclaredRouterPaths,
   findDeadPatterns,
   findShadowedPaths,
   SHADOWED_PATHS,
@@ -19,19 +17,23 @@ import {
 // The registry is total: this reads the real router and runs the real
 // classifier over it. `scripts/lint-navigation-surfaces.mjs` asserts the same
 // thing textually so the gate also runs in `pnpm lint`, without a TS loader.
-const routerSource = readFileSync(
-  fileURLToPath(new URL('../src/router.tsx', import.meta.url)),
-  'utf8',
-)
-const routerPaths: string[] = collectRouterPaths(routerSource)
+const routerPaths: string[] = collectDeclaredRouterPaths()
 const classifiedPaths = routerPaths.filter((routerPath) => !OUTSIDE_STACK_PATHS.includes(routerPath))
 
-test('every route in router.tsx resolves to a surface row', () => {
+test('every declared route resolves to a surface row', () => {
   assert.ok(routerPaths.length > 50, 'router paths were not extracted')
   const unclassified = classifiedPaths.filter(
     (routerPath) => matchSurface(toSamplePathname(routerPath)) === null,
   )
   assert.deepEqual(unclassified, [])
+})
+
+test('Clients account activity and replies are included from the owning route composition', () => {
+  for (const path of ['/comms/dashboard', '/comms/inbox', '/comms/accounts/:id/activity',
+    '/comms/accounts/:id/activity/threads/:threadId',
+    '/comms/accounts/:id/activity/threads/:threadId/replies/:rootMessageId']) {
+    assert.ok(routerPaths.includes(path), `${path} is missing from declared navigation routes`)
+  }
 })
 
 test('every surface row matches at least one router path (no dead rows)', () => {
@@ -58,7 +60,8 @@ test('a router path matched by more than one surface row is a seeded shadow', ()
 test('the routes outside the stack are the unauthenticated ones, not-found, and the document window', () => {
   assert.deepEqual(
     routerPaths.filter((routerPath) => OUTSIDE_STACK_PATHS.includes(routerPath)).sort(),
-    ['*', '/bootstrap', '/documents/:spaceId/:pageId', '/login', '/login/completing'],
+    // The unsubscribe page is a recipient's, reached from an email's footer, so it is unauthenticated too.
+    ['*', '/bootstrap', '/documents/:spaceId/:pageId', '/login', '/login/completing', '/newsletter/unsubscribe/:token'],
   )
   // They are outside deliberately: no section, no depth, no Back.
   for (const outside of OUTSIDE_STACK_PATHS) {

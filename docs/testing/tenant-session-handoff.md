@@ -1,0 +1,50 @@
+# Browser team-entry handoffs
+
+The selected-account contract and tenant admission remain owned by
+[multiple accounts](../deployment-modes-and-auth-spec/multiple-accounts.md) and
+[team hostnames](../standards/team-hosts.md). These checks cover modern named
+refresh cookies crossing the browser's origin-local storage boundary.
+
+Run the focused server and admin unit gate through Turbo with `DATABASE_URL`
+exported, plus `TZ=UTC` and the hosted-mode encryption fixture described in
+[testing](../standards/testing.md):
+
+```sh
+pnpm exec turbo run test:tenant-handoff --filter=@nessie/api --filter=@nessie/admin --concurrency=2
+```
+
+The server cases cover signed purpose, expiry and exact Origin, cookie and
+bearer session/provider agreement, human actors, sibling-team membership,
+wrong account/family/session, user-wide revocation, session revocation and ended
+refresh families. The focused cases use scoped Prisma fakes and mutate no
+shared database state. Also run the existing `test:auth-refresh` API Turbo gate
+to verify ordinary UOA rotation/replay and real database family races.
+
+The local headless browser journey is:
+
+```sh
+pnpm --filter @nessie/admin test:e2e:tenant-handoff
+```
+
+Use this worktree's normal `NESSIE_ADMIN_PORT`/`NESSIE_API_PORT` resolver and
+an available pair. It starts the actual Vite admin, verifies readiness and
+stops its own server afterward. Synthetic HTTPS origins serve that actual
+admin through intercepted requests; the API boundary supplies fixtures. Two
+modern HttpOnly cookies exist only at the synthetic API origin. Initial
+bearer/slot storage is injected only at the canonical source origin, so the
+destination cannot inherit fixture authentication accidentally.
+
+At desktop and phone widths the six scenarios prove: a team-picker switch
+reaches the verified tenant; a signed-out tenant's Sign in action returns via
+the already authenticated canonical origin; and an invalid incoming proof
+never restores an unrelated account saved at the destination, including after
+reload. They assert the exact selected slot, one redemption under StrictMode,
+and fragment cleanup before screenshots. No proof is written to screenshots
+or diagnostic output. Server cryptography and live UOA authority remain the
+server gate's responsibility; the browser fixture makes no live provider call.
+
+Screenshots default to `tmp/tenant-handoff-ui`. Set
+`NESSIE_TENANT_HANDOFF_EVIDENCE` to an absolute durable directory before worktree
+cleanup. These UI suites are local-only and must never enter CI. The existing
+`test:e2e:tenant-org-address` journey retains portal, cold-link, refused lookup
+and same-host recovery coverage alongside this new origin-boundary fixture.

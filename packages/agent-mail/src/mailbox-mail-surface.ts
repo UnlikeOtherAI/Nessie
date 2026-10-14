@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto'
 
+import { readDeliveryReport } from './delivery-report.js'
 import { ImapError, type ImapSession } from './imap.js'
 import { imapAttachmentParts, imapTextParts, type ImapBodyPart } from './imap-bodystructure.js'
 import { decodeImapTransferEncoding } from './imap-transfer-encoding.js'
@@ -306,17 +307,24 @@ export const discoverRelatedThreadUids = async (
     const window = uidWindowEndingAt(upper)
     if (!window) break
     window.lower = Math.max(window.lower, lowerBound)
-    // References normally retains the structural root for every reply; the
-    // In-Reply-To branch covers the first reply when it has no References field.
-    const criteria = withinUidWindow([
-      'OR HEADER MESSAGE-ID ', { literal: rootMessageId }, ' OR HEADER REFERENCES ', { literal: rootMessageId },
-      ' HEADER IN-REPLY-TO ', { literal: rootMessageId },
-    ], window)
-    for (const uid of await session.searchUids(criteria)) if (uid >= window.lower && uid <= window.upper) uids.add(uid)
+    // Some providers neither index these headers for SEARCH nor preserve their
+    // relationships in THREAD. Use the same live structural headers as the
+    // list: a UID-only search is bounded even when no related mail is found.
+    const found = await session.searchUids(withinUidWindow(['ALL'], window))
+    const candidates = [...new Set(found.filter((uid) => uid >= window.lower && uid <= window.upper))]
+      .sort((left, right) => right - left)
+      .slice(0, HEADER_WINDOW_LIMIT)
+    const headers = await fetchThreadHeaders(session, candidates)
+    for (const header of headers.sort((left, right) => right.uid - left.uid)) {
+      if (!candidates.includes(header.uid)) continue
+      if (header.messageId === rootMessageId || header.inReplyTo === rootMessageId
+        || header.references.includes(rootMessageId)) uids.add(header.uid)
+      if (uids.size === MAX_THREAD_DETAIL_UIDS) break
+    }
     upper = window.lower - 1
     windows += 1
   }
-  return { capped: upper >= lowerBound, uids: [...uids] }
+  return { capped: upper >= lowerBound || uids.size === MAX_THREAD_DETAIL_UIDS, uids: [...uids] }
 }
 
 export const readMailboxMailConversation = async (
@@ -363,29 +371,36 @@ export const readMailboxMailConversation = async (
       ? member.bodyStructure
       : (await session.fetchBodyStructures([member.uid]))[0]?.bodyStructure ?? []
     const textPart = preferredTextPart(bodyStructure)
-    if (!textPart) continue
-    const requestedBytes = Math.min(MAX_TEXT_SECTION_BYTES, Math.max(1, remainingResponse))
-    const payload = await session.fetchBodySection(member.uid, textPart.section, requestedBytes)
-    if (!payload) continue
-    const decoded = decodeImapTransferEncoding(payload, textPart.encoding)
-    if (decoded.byteLength > remainingResponse) {
-      responseBounded = true
-      break
+    let body = ''
+    let blockedRemoteContent = false
+    if (textPart) {
+      const requestedBytes = Math.min(MAX_TEXT_SECTION_BYTES, Math.max(1, remainingResponse))
+      const payload = await session.fetchBodySection(member.uid, textPart.section, requestedBytes)
+      if (!payload) continue
+      const decoded = decodeImapTransferEncoding(payload, textPart.encoding)
+      if (decoded.byteLength > remainingResponse) {
+        responseBounded = true
+        break
+      }
+      remainingResponse -= decoded.byteLength
+      if (payload.byteLength === requestedBytes) responseBounded = true
+      const decodedText = textFromPart(decoded, textPart.charset)
+      const sanitized = textPart.textKind === 'html' ? sanitizeEmailHtml(decodedText) : null
+      body = sanitized?.html ?? decodedText
+      blockedRemoteContent = sanitized?.blockedRemoteContent ?? false
     }
-    remainingResponse -= decoded.byteLength
-    if (payload.byteLength === requestedBytes) responseBounded = true
-    const decodedText = textFromPart(decoded, textPart.charset)
-    const sanitized = textPart.textKind === 'html' ? sanitizeEmailHtml(decodedText) : null
-    const body = sanitized?.html ?? decodedText
     const boundedBody = body.slice(0, Math.min(MAX_BODY_CHARS, remainingBody))
     remainingBody -= boundedBody.length
+    const deliveryReport = member.classification === 'dsn'
+      ? await readDeliveryReport(session, member.uid, bodyStructure) : null
     messages.push({
       attachments: messageAttachments(bodyStructure),
       arrivedAt: member.arrivedAt ?? null,
       automated: member.classification !== undefined && member.classification !== 'normal',
-      blockedRemoteContent: sanitized?.blockedRemoteContent ?? false,
+      ...(deliveryReport ? { deliveryReport } : {}),
+      blockedRemoteContent,
       body: boundedBody,
-      bodyFormat: textPart.textKind === 'html' ? 'html' : 'text',
+      bodyFormat: textPart?.textKind === 'html' ? 'html' : 'text',
       cc: member.cc,
       from: member.from,
       id: String(member.uid),
@@ -401,6 +416,7 @@ export const readMailboxMailConversation = async (
     earlierMessagesMayExist: discovered.capped || validatedMembers.length > messages.length
       || remainingBody === 0 || responseBounded,
     id: input.threadId,
+    uidValidity: selected.uidValidity ?? undefined,
     messages: messages.sort((left, right) => (left.receivedAt ?? '').localeCompare(right.receivedAt ?? '')),
   }
 })

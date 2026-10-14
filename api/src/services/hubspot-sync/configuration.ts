@@ -43,13 +43,16 @@ export type SyncDependencies = {
   probeConnection?: (token: string) => Promise<string>
   resolvePersonalKey?: HubSpotPersonalKeyResolver
 }
-export const syncProviders = async (
-  deps: SyncDependencies,
-  scope: SyncScope,
-  beforeWrite?: () => Promise<void>,
-) => {
-  const connection = connected(scope)
-  if (deps.providers) return deps.providers(scope, beforeWrite)
+/**
+ * The bearer a connected team's HubSpot is read with: its stored token, or,
+ * for a personal access key, the token that key is exchanged for, held to the
+ * portal the connection was confirmed for. Sync and the contact import both
+ * read HubSpot through this one resolution.
+ */
+export const resolveSyncHubSpotToken = async (
+  deps: Pick<SyncDependencies, 'prisma' | 'encryptionKeyRing' | 'resolvePersonalKey'>,
+  connection: { connectionRef: string; portalId: string },
+): Promise<string> => {
   let token = await createMcpSecretResolver(deps.prisma, deps.encryptionKeyRing).resolve(
     connection.connectionRef,
   )
@@ -63,6 +66,16 @@ export const syncProviders = async (
       throwHubSpotSyncFailure(error)
     }
   }
+  return token
+}
+export const syncProviders = async (
+  deps: SyncDependencies,
+  scope: SyncScope,
+  beforeWrite?: () => Promise<void>,
+) => {
+  const connection = connected(scope)
+  if (deps.providers) return deps.providers(scope, beforeWrite)
+  const token = await resolveSyncHubSpotToken(deps, connection)
   const call = createDeepCrmHumanCall({
     connection: deps.deepCrm,
     viewer: customerViewer(scope.actor, scope.actor.actionContext.requestId),

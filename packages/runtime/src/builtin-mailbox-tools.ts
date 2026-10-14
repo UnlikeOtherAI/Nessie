@@ -29,7 +29,8 @@ export const MAILBOX_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
     description:
       'Post the universal compose chat card for a connected mailbox or Gmail '
       + 'mailbox. Human Send authorizes the edited email and sends directly through Mail; '
-      + 'the model must not send it again or ask for a second approval.',
+      + 'the model must not send it again or ask for a second approval. Clients-enrolled mailboxes '
+      + 'require Clients channel access and clients_read/clients_reply instead; ordinary compose cannot send there.',
     category: 'email-calendar',
     id: MAILBOX_COMPOSE_TOOL_ID,
     label: 'Compose From Mailbox',
@@ -138,12 +139,15 @@ export const MAILBOX_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
     description:
       'Send an email from a connected mailbox. It goes out as that mailbox’s own '
       + 'address — you cannot send as anybody else. A person is asked to approve '
-      + 'it before it leaves; you will be told when that happens.',
+      + 'it before it leaves; you will be told when that happens. Clients-enrolled mailboxes refuse this '
+      + 'ordinary send; use your separate Clients channel access, clients_read signed receipt and clients_reply.',
     category: 'email-calendar',
     id: MAILBOX_SEND_TOOL_ID,
     label: 'Send From Mailbox',
     parameters: {
       properties: {
+        attachmentIds: { description: 'Stored file IDs to attach (up to 10, 25 MiB total). Existing Gmail draft files are kept.',
+          items: { type: 'string' }, maxItems: 10, type: 'array' },
         bcc: { items: { type: 'string' }, type: 'array' },
         cc: { items: { type: 'string' }, type: 'array' },
         connectionId: { type: 'string' },

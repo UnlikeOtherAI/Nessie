@@ -63,6 +63,9 @@ databaseTest('folder arrival baselines, ranges and queued work share an ownershi
   assert.equal(arrivals.length, 2, 'the new owner gets a baseline, never old folder history')
   const shared = await prisma.mailboxConnection.update({ where: { id: mailbox.id }, data: {
     ownerUserId: null, teamId: team.id, ownershipRevision: 2,
+    mailAutomationSettings: { version: 1, teams: { [team.id]: {
+      defaultAction: 'none', folderActions: { Requests: randomUUID() }, routingTriggerIds: {},
+    } } },
   } })
   const endpoint = await prisma.commsEndpoint.create({ data: {
     organizationId: org.id, teamId: team.id, provider: 'email', externalAccountId: mailbox.id,

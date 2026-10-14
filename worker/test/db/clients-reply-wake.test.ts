@@ -65,8 +65,8 @@ databaseTest('an auto channel\'s customer message wakes its agent, as the agent,
       'A customer wrote to Harbour Books on Facebook.',
       `Conversation: ${conversationId}`,
       'Read it with clients_read and answer with clients_reply. If every message',
-      'has already been answered, do nothing. If you cannot help, or the customer',
-      'asks for a person, call clients_handover with a short reason.',
+      'has already been answered, do nothing.',
+      'If the customer asks for a person, or no authorized answer path is available, use clients_handover.',
     ].join('\n'))
     assert.ok(!kickoff!.content.includes('Babičku'), 'the kickoff never carries the customer\'s words')
     assert.deepEqual(kickoff!.metadata, { clientsKickoff: { conversationId } })

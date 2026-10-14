@@ -10,6 +10,7 @@ import { recordChannelDirectoryRead, recordVisibleAgentRead } from './message-se
 import { resolveOperatorAwareMember } from './project-operator.js'
 import { PROJECT_OPERATOR_TOOL_RUNNERS } from './project-operator-tools.js'
 import { runProjectCreateTool, runProjectListTool, runTeamCreateTool } from './team-structure.js'
+import { runProjectDeleteTool } from './project-delete.js'
 import { recordProjectRead } from './ticket-context.js'
 import { withBoardTypes } from './ticket-hierarchy-lines.js'
 import {
@@ -183,6 +184,7 @@ type ProjectStructureToolRunner = (
  */
 export const PROJECT_STRUCTURE_TOOL_RUNNERS: Readonly<Record<string, ProjectStructureToolRunner>> = {
   project_create: runProjectCreateTool,
+  project_delete: runProjectDeleteTool,
   project_list: runProjectListTool,
   project_structure_read: runProjectStructureReadTool,
   team_create: runTeamCreateTool,

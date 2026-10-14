@@ -40,6 +40,11 @@ export const agentKeys = {
   suggestions: (agentId: string, channelId: string) =>
     ['agents', agentId, 'conversations', 'suggestions', channelId] as const,
   documents: (agentId?: string) => ['agents', agentId, 'documents'] as const,
+  skills: (agentId: string) => ['agents', agentId, 'skills'] as const,
+  skillCatalogue: (agentId: string) => ['agents', agentId, 'skills', 'catalogue'] as const,
+  skillCategories: (agentId: string) => ['agents', agentId, 'skills', 'categories'] as const,
+  skillDocument: (agentId: string, skillId: string | undefined, path: string) =>
+    ['agents', agentId, 'skills', 'reader', skillId, path] as const,
   messages: (agentId: string) => ['agents', agentId, 'messages'] as const,
   funding: (agentId: string, teamId?: string, contentScope: string | null = null) =>
     ['agents', agentId, 'model-funding', teamId ?? null, contentScope] as const,
@@ -57,5 +62,7 @@ export const agentKeys = {
   // own fast refetch cadence while something is running, and every existing
   // invalidation of the list already reaches it, so firing or pausing a
   // trigger refreshes what the row says it is doing.
+  emailTriggerOptions: (agentId?: string) => ['agents', agentId, 'email-trigger-options'] as const,
+  triggerSources: (agentId?: string) => ['agents', agentId, 'trigger-sources'] as const,
   triggerActivity: (agentId?: string) => ['agents', agentId, 'triggers', 'activity'] as const,
 }

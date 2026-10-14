@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { mkdir } from 'node:fs/promises'
+import { mkdir, readFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 
 import { launchBrowser } from '../navigation/lib/browser.mjs'
@@ -30,10 +30,10 @@ const screenshots = resolve(REPO_ROOT, 'e2e/screenshots/project-usability/channe
 const memberPath = resolve(screenshots, 'member-sees-agent-controls-disabled.png')
 const ownerPath = resolve(screenshots, 'owner-has-agent-controls.png')
 const adminNonMemberPath = resolve(screenshots, 'admin-non-member-has-agent-controls.png')
-const admin = await startAdmin()
+const admin = await startAdmin({ reuseExisting: false })
 const browser = await launchBrowser()
 try {
-  const context = await browser.newContext({ viewport: { height: 900, width: 760 } })
+  const context = await browser.newContext({ viewport: { height: 900, width: 760 }, locale: 'en-GB' })
   const page = await context.newPage()
   await page.goto(`${ADMIN_URL}/e2e/channel-agent-controls/index.html`)
 
@@ -50,7 +50,7 @@ try {
   await reason.waitFor()
   assert.equal(
     await agentAdd.getAttribute('title'),
-    'Only an organisation owner or admin can add or remove agents here',
+    'Only an organisation owner or admin can add or remove agents here.',
     'the disabled control says who can use it',
   )
 
@@ -88,6 +88,41 @@ try {
   await page.screenshot({ fullPage: true, path: adminNonMemberPath })
 
   await context.close()
+  const catalog = JSON.parse(await readFile(resolve(REPO_ROOT, 'admin/src/i18n/locales/en-GB/channels.json')))
+  for (const width of [1280, 390]) {
+    const bindingContext = await browser.newContext({ viewport: { width, height: 900 }, locale: 'en-GB' })
+    const bindingPage = await bindingContext.newPage()
+    const errors = []
+    bindingPage.on('pageerror', (error) => errors.push(String(error)))
+    await bindingPage.goto(`${ADMIN_URL}/e2e/channel-agent-controls/index.html`)
+    await bindingPage.getByText('Support agent', { exact: true }).waitFor()
+    await bindingPage.evaluate(() => window.__channelAgentControlsFixture.setCanManageAgents(true))
+    const add = bindingPage.getByRole('button', { name: 'Add Support agent to channel', exact: true })
+    for (const [code, key] of Object.entries({
+      AGENT_VISIBILITY_PRIVATE: 'agentBindingPrivate',
+      AGENT_BINDING_CROSS_TEAM: 'agentBindingDifferentTeam',
+      AGENT_BINDING_READ_ONLY_CHANNEL: 'agentBindingReadOnly',
+    })) {
+      await bindingPage.evaluate((refusal) => window.__channelAgentControlsFixture.setBindingRefusal(refusal), code)
+      await add.click()
+      await bindingPage.getByRole('alert').getByText(catalog.overhaul[key], { exact: true }).waitFor()
+      await bindingPage.screenshot({ fullPage: true, path: resolve(screenshots, `${width}-${code}.png`) })
+    }
+    await bindingPage.evaluate(() => window.__channelAgentControlsFixture.setBindingRefusal(null))
+    await add.click()
+    await bindingPage.getByRole('button', { name: 'Remove Support agent from channel', exact: true }).waitFor()
+    assert.equal(await bindingPage.getByRole('alert').count(), 0, 'successful retry clears the typed refusal')
+    assert.equal(await add.count(), 0)
+    assert.deepEqual(errors, [])
+    await bindingPage.screenshot({ fullPage: true, path: resolve(screenshots, `${width}-binding-saved.png`) })
+    const overflow = await bindingPage.evaluate(() => [...document.querySelectorAll('body *')]
+      .filter((element) => element.getBoundingClientRect().right > innerWidth)
+      .map((element) => ({ tag: element.tagName, class: element.className,
+        right: element.getBoundingClientRect().right })))
+    assert.ok(await bindingPage.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
+      JSON.stringify(overflow))
+    await bindingContext.close()
+  }
   console.log(
     `Channel agent control proofs passed: ${memberPath}, ${ownerPath}, ${adminNonMemberPath}`,
   )

@@ -7,6 +7,15 @@ complete instructions before replacing them. These operations retain the
 selected-team, caller, destination and authorizer boundaries described in
 [personal assistant tools](../standards/personal-assistant-tools.md).
 
+The generic trigger editor submits only timing fields the person changed.
+Saving a name, description or quiet-status preference keeps the exact next-fire
+timestamp, including seconds, and preserves the saved prompt, handled state,
+destination thread and captured authorizer. The shared update service recomputes
+the clock only when timing configuration or an explicit next-fire value changes.
+The focused API gate includes these patch/identity regressions. The local
+headless `test:e2e:agent-triggers` suite includes a settings-only saved PA watch
+edit at phone and desktop widths; `--timing-only` selects just that rendered case.
+
 ## Focused regression
 
 Export `DATABASE_URL`, `TZ=UTC` and the hosted test encryption ring described in
@@ -69,6 +78,11 @@ The suite does not run in CI. Unknown notice keys show a localized generic failu
 remains untouched. No generated conversation text is interpreted to select a notice.
 
 Run failures persist keys and structured metadata, including on `stream.done`.
+Model-service connection, provider billing and billing-configuration failures on interactive,
+non-goal runs include the existing Restart control. After service repair it
+replays the original request through the authorized run lifecycle; it never
+silently changes the model or funding lane. The browser journey presses this
+control in every locale on phone and desktop and verifies its restart request.
 The focused worker gate includes error classification, retry terminalization,
 failure and cancellation persistence, suspension SSE delivery, durable pause
 completion metadata, stop/checkpoint state, DeepCRM approval routing and push
@@ -114,3 +128,9 @@ The lease-expiry fixture primes its real notification listener, first observes t
 then commits its leased notification in the same transaction as the lease, as
 the real polling service does. This deterministically exercises the notified
 lease clock instead of depending on database read timing.
+
+Email approval Cancel lifecycle is covered by the API `test:conversation-actions`
+Turbo gate (with `DATABASE_URL` exported). Real database cases cover hosted,
+Gmail, connected mailbox and Clients email: only the original card resolves;
+no acknowledgement, continuation, consumed checkpoint or model job is added.
+Facebook, SMS and ordinary tool rejection retain their terminal notices.

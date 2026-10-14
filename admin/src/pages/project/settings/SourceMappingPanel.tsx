@@ -170,7 +170,7 @@ export const SourceMappingPanel = ({
 
   return (
     <>
-      <Section
+      {!source.managedBoards ? <Section
         description={t('sourceSettings.statesDescription', { provider: PROVIDER_LABEL[source.provider] })}
         title={t('sourceSettings.states')}
       >
@@ -218,7 +218,7 @@ export const SourceMappingPanel = ({
             </div>
           ) : null}
         </div>
-      </Section>
+      </Section> : null}
 
       <Section
         description={t('sourceSettings.fieldsDescription', { provider: PROVIDER_LABEL[source.provider] })}

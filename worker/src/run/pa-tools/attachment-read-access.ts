@@ -1,5 +1,7 @@
 import type { Attachment, Prisma } from '@prisma/client'
-import { canAccessAttachment } from '@nessie/dashboard'
+import { canAccessAttachment, isRelinkableAttachment } from '@nessie/dashboard'
+import { readMailboxExecutionAuthority } from '../../control/agent-email/authority.js'
+import { recordEmailSourceReceipt } from '../execute/email-source-receipt.js'
 
 import { emailConversationScope, recordOrganizationWideRead } from '../execute/disclosure-basis.js'
 import { markUnknownPrivateConversationChannels } from '../execute/private-conversation-lineage.js'
@@ -7,6 +9,7 @@ import type { BuiltinToolRuntimeContext } from '../tool-types.js'
 import { resolveActingMember, resolveEffectiveUserId, type ActingMember } from './access.js'
 import { recordMessageChannelRead } from './message-search-basis.js'
 import { recordProjectRead } from './ticket-context.js'
+import { resolveRunTeamId } from './access.js'
 
 /**
  * Who may read a stored file for a run, and what reading it puts in the
@@ -87,11 +90,16 @@ const recordReadFor = async (
     return
   }
   if (attachment.emailMessageId) {
-    const email = await context.prisma.emailMessage.findUnique({
-      where: { id: attachment.emailMessageId },
-      select: { conversationId: true },
+    const email = await context.prisma.emailMessage.findFirst({
+      where: { id: attachment.emailMessageId,
+        folder: { not: 'spam' }, deletedAt: null },
+      select: { id: true, mailboxId: true, subject: true, textBody: true, processingVersion: true,
+        conversationId: true },
     })
-    if (!email) throw new Error(NOT_FOUND)
+    if (!email || !await readMailboxExecutionAuthority(context.prisma, { mailboxId: email.mailboxId,
+      organizationId: member.organizationId, teamId: member.teamId, userId: member.userId,
+      uoaIdentity: context.actorContext.actionContext.uoaIdentity })) throw new Error(NOT_FOUND)
+    recordEmailSourceReceipt(context.consumedSources, email)
     // The conversation's own scope, as `email_read` stamps it.
     context.consumedSources?.add(emailConversationScope(email.conversationId))
     return
@@ -127,6 +135,39 @@ export const admitAttachmentRead = async (
   attachment: Attachment,
 ): Promise<void> => {
   if (!resolveEffectiveUserId(context)) {
+    if (attachment.emailMessageId && context.actorContext.actor.actorType === 'agent') {
+      const teamId = resolveRunTeamId(context)
+      const email = await context.prisma.emailMessage.findFirst({ where: { id: attachment.emailMessageId,
+        folder: { not: 'spam' }, deletedAt: null,
+        organizationId: attachment.organizationId,
+        mailbox: { retiredAt: null, principalUserId: null, enabled: true, deletedAt: null,
+          agentId: context.actorContext.actor.actorId,
+          channel: teamId ? { teamId } : { id: context.channel.id } } },
+        select: { id: true, subject: true, textBody: true,
+          processingVersion: true, conversationId: true } })
+      if (!email) throw new Error(NOT_FOUND)
+      recordEmailSourceReceipt(context.consumedSources, email)
+      context.consumedSources?.add(emailConversationScope(email.conversationId))
+      return
+    }
+    // An autonomous agent can send its own pending exports in this team.
+    // A storage receipt proves authorship; a guessed upload ID grants nothing.
+    if (!attachment.messageId && !attachment.knowledgePageId && !attachment.emailMessageId
+      && !attachment.commsMessageId && !attachment.taskId && !attachment.executorCommandId
+      && attachment.uploaderId === null && context.actorContext.actor.actorType === 'agent') {
+      if (!await isRelinkableAttachment(context.prisma, attachment)
+        || await isDashboardSource(context, attachment.id)) {
+        throw new Error(NOT_FOUND)
+      }
+      const receipt = await context.prisma.storageUsageEvent.findFirst({ where: {
+        attachmentId: attachment.id, organizationId: attachment.organizationId, operation: 'store',
+        actorType: 'agent', actorId: context.actorContext.actor.actorId, teamId: resolveRunTeamId(context),
+      }, select: { id: true } })
+      if (receipt) {
+        context.consumedSources?.add({ scopeType: 'agent', scopeId: context.actorContext.actor.actorId })
+        return
+      }
+    }
     // As in attachment_list: an autonomous run is bounded by its own channel.
     const ownChannel = { id: context.channel.id, organizationId: attachment.organizationId }
     if (!attachment.messageId) throw new Error(NOT_FOUND)

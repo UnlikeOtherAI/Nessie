@@ -11,6 +11,7 @@ import { useOptionalAuthSession } from '../../../providers/AuthSessionProvider'
 import { reportPushSurface } from '../../../lib/push-surface'
 import {
   useEnsureMyDocsSpace,
+  useEnsureProjectDocumentsSpace,
   useKnowledgePages,
   useKnowledgeSpace,
   useKnowledgeSpaces,
@@ -179,14 +180,17 @@ export const KnowledgeProvider = ({
   const me = useOptionalAuthSession()?.me ?? null
   const spacesQuery = useKnowledgeSpaces(projectId, !spaceId)
   const spaceQuery = useKnowledgeSpace(spaceId)
+  const projectDocumentsQuery = useEnsureProjectDocumentsSpace(spaceId ? undefined : projectId)
   const myDocsQuery = useEnsureMyDocsSpace(!projectId && !spaceId)
   const myDocsSpaceQuery = useKnowledgeSpace(myDocsQuery.data?.spaceId)
   const spaces = useMemo(() => {
     const all = spaceId
       ? spaceQuery.data ? [spaceQuery.data] : []
       : spacesQuery.items
-    return [...all].sort((left, right) => left.name.localeCompare(right.name))
-  }, [spaceId, spaceQuery.data, spacesQuery.items])
+    const canonical = projectDocumentsQuery.data
+    const resolved = canonical ? [canonical, ...all.filter((space) => space.id !== canonical.id)] : all
+    return [...resolved].sort((left, right) => left.name.localeCompare(right.name))
+  }, [projectDocumentsQuery.data, spaceId, spaceQuery.data, spacesQuery.items])
 
   const navigation = useKnowledgeNavigation({ navigate, scopeSpaceId: spaceId })
   const {
@@ -225,10 +229,13 @@ export const KnowledgeProvider = ({
     // root column, so there it still opens the scope's own space. A virtual
     // folder is a deliberate "no space" and must not be overwritten either.
     if (!projectId) return
-    if (navigation.selectedRoot === null && spaces[0]) setSelectedSpaceId(spaces[0].id)
+    if (navigation.selectedRoot === null && projectDocumentsQuery.data) {
+      setSelectedSpaceId(projectDocumentsQuery.data.id)
+    }
   }, [
     navigation.selectedRoot,
     projectId,
+    projectDocumentsQuery.data,
     selectedSpaceId,
     setSelectedSpaceId,
     spaceId,
@@ -308,7 +315,8 @@ export const KnowledgeProvider = ({
 
   const { refetch: refetchPagesQuery } = pagesQuery
   const refetchPages = useCallback(() => refetchPagesQuery(), [refetchPagesQuery])
-  const refetchSpacesQuery = spaceId ? spaceQuery.refetch : spacesQuery.query.refetch
+  const refetchSpacesQuery = spaceId ? spaceQuery.refetch
+    : projectId ? projectDocumentsQuery.refetch : spacesQuery.query.refetch
   const refetchSpaces = useCallback(() => refetchSpacesQuery(), [refetchSpacesQuery])
   const childrenOf = useCallback(
     (parentPageId: string) => pagesByParent.get(parentPageId) ?? [],
@@ -350,8 +358,10 @@ export const KnowledgeProvider = ({
     scopeProjectId: projectId,
     spaces,
     spacePagination,
-    spacesLoaded: spaceId ? spaceQuery.isSuccess : spacesQuery.query.isSuccess,
-    spacesLoadFailed: spaceId ? spaceQuery.isError : spacesQuery.query.isError,
+    spacesLoaded: spaceId ? spaceQuery.isSuccess
+      : projectId ? projectDocumentsQuery.isSuccess : spacesQuery.query.isSuccess,
+    spacesLoadFailed: spaceId ? spaceQuery.isError
+      : projectId ? projectDocumentsQuery.isError : spacesQuery.query.isError,
     refetchSpaces,
     myDocsSpace: myDocsSpaceQuery.data ?? null,
     selectedRoot: navigation.selectedRoot,
@@ -370,7 +380,8 @@ export const KnowledgeProvider = ({
     updateSpace: mutations.updateSpace,
     updateSpacePending: mutations.updateSpacePending,
     pages,
-    pagesLoading: pagesQuery.isLoading || pagesQuery.isPlaceholderData,
+    pagesLoading: pagesQuery.isLoading || pagesQuery.isPlaceholderData
+      || (Boolean(projectId) && !spaceId && projectDocumentsQuery.isPending),
     pagesLoadFailed: pagesQuery.isError,
     refetchPages,
     rootPages,
@@ -417,6 +428,9 @@ export const KnowledgeProvider = ({
     pagesQuery.isLoading,
     pagesQuery.isPlaceholderData,
     projectId,
+    projectDocumentsQuery.isError,
+    projectDocumentsQuery.isPending,
+    projectDocumentsQuery.isSuccess,
     refetchPages,
     refetchSpaces,
     rootPages,

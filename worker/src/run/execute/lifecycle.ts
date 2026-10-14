@@ -1,7 +1,7 @@
 import { AsyncLocalStorage } from 'node:async_hooks'
 import { randomUUID } from 'node:crypto'
 
-import type { PrismaClient } from '@prisma/client'
+import type { Prisma, PrismaClient } from '@prisma/client'
 import {
   claimRunExecution,
   EXECUTOR_TAKEOVER_MS,
@@ -90,6 +90,14 @@ export const releaseExecutorFence = (runId: string): void => {
  */
 export const currentExecutorToken = (runId: string): string | null =>
   heldFence(runId)?.token ?? null
+
+/** New dispatches must not escape an execution that already released its claim. */
+export const invocationExecutorToken = (runId: string): string | null => {
+  const fence = executorFence.getStore()
+  if (!fence) return null
+  if (fence.runId !== runId || fence.token === null || fence.fenced) throw new RunFencedError(runId)
+  return fence.token
+}
 
 /**
  * Hand a run back mid-flight when this execution intentionally asks the queue
@@ -200,14 +208,10 @@ export const updateTaskStatus = async (
   })
 }
 
-export const updateRunStatus = async (
-  prisma: PrismaClient,
-  runId: string,
-  status: RunStatus,
-  // Runtime callers must carry their transport so every visible copy of the
-  // working marker clears. A transport-free caller must explicitly say so.
-  transport: PgRealtimeTransport | null,
-): Promise<void> => {
+type PersistedRunStatus = { terminal: boolean; suspended: boolean; fenceToken: string | null }
+
+const persistRunStatus = async (prisma: PrismaClient | Prisma.TransactionClient,
+  runId: string, status: RunStatus): Promise<PersistedRunStatus> => {
   const terminal =
     status === 'completed' || status === 'failed' || status === 'cancelled'
   // A suspended run is parked for a person, and no executor ever claims this
@@ -251,9 +255,15 @@ export const updateRunStatus = async (
     }
     // The row no longer carries the token we would fence on, so stop pretending
     // it does; the heartbeat reads the same registry and falls silent with it.
-    if (suspended) releaseExecutorFence(runId)
   }
 
+  return { terminal, suspended, fenceToken }
+}
+
+const finishRunStatusEffects = async (prisma: PrismaClient, runId: string, status: RunStatus,
+  transport: PgRealtimeTransport | null, persisted: PersistedRunStatus): Promise<void> => {
+  const { terminal, suspended, fenceToken } = persisted
+  if (suspended) releaseExecutorFence(runId)
   // Crash state is shed here for the same reason the working marker below is:
   // fused to the one status chokepoint rather than to any single path, so a
   // ninth terminal path added later cannot leave a resumable checkpoint behind
@@ -285,6 +295,19 @@ export const updateRunStatus = async (
     executorToken: fenceToken,
     mode: 'best-effort',
   })
+}
+
+export const updateRunStatus = async (prisma: PrismaClient, runId: string, status: RunStatus,
+  transport: PgRealtimeTransport | null): Promise<void> => {
+  const persisted = await persistRunStatus(prisma, runId, status)
+  await finishRunStatusEffects(prisma, runId, status, transport, persisted)
+}
+
+/** Park with the exact approval/checkpoint transaction; effects release the ambient fence only after commit. */
+export const parkRunApprovalInTransaction = async (tx: Prisma.TransactionClient, prisma: PrismaClient,
+  runId: string): Promise<() => Promise<void>> => {
+  const persisted = await persistRunStatus(tx, runId, 'waiting_approval')
+  return () => finishRunStatusEffects(prisma, runId, 'waiting_approval', null, persisted)
 }
 
 export type RunClaim =

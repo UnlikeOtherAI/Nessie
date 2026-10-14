@@ -29,11 +29,12 @@ import { loadInboxSort, storeInboxSort } from './inbox-sort'
 import { CommsInboxChips } from './CommsInboxChips'
 import { CommsQueueHeader } from './CommsQueueHeader'
 import { CommsQueueRow } from './CommsQueueRow'
-import { NewSmsConversation } from './NewSmsConversation'
+import { NewCommsConversation } from './NewCommsConversation'
+import { useSmsInboxAccess } from '../../../facades/sms/inbox-access'
 
 /**
  * The Inbox queue (docs/plans/2026-09-28-comms/inbox.md §2). Its criteria are
- * the URL — view, state, account, team, assignee, contact, stage and search — so a count
+ * the URL — view, state, unreplied, account, team, assignee, contact, stage and search — so a count
  * anywhere in Clients opens exactly the rows it counted, with every narrowing
  * on screen; its order is this browser's remembered preference. `resize` is
  * present when the page measured that a reader fits beside the queue: the
@@ -48,7 +49,7 @@ export const CommsQueue = ({ resize, selectedId }: { resize?: ColumnEdgeResize; 
   const view = readInboxView(criteria.view)
   const state = readInboxState(criteria.state)
   const [sort, setSort] = useState<CommsConversationSort>(loadInboxSort)
-  const filters = useMemo(() => commsInboxListFilters(commsInboxCriteria(queryString), sort), [queryString, sort])
+  const filters = useMemo(() => ({ ...commsInboxListFilters(commsInboxCriteria(queryString), sort), groupBy: 'sender' }), [queryString, sort])
   const conversations = useCommsConversations(filters)
   const rows = conversations.data?.pages.flatMap((page) => page.conversations) ?? []
   const endpoints = useCommsEndpoints()
@@ -84,11 +85,16 @@ export const CommsQueue = ({ resize, selectedId }: { resize?: ColumnEdgeResize; 
   // moves: no channel exists yet, the narrowing excluded everything, or there
   // is simply nothing waiting (interface.md §4).
   const isAdmin = useIsOrganizationAdmin()
+  useSmsInboxAccess(selectedEndpoint?.provider === 'sms' ? selectedEndpoint.id : undefined,
+    isAdmin && !selectedEndpoint?.canReply)
+  const senders = selectedEndpoint ? ['sms', 'email'].includes(selectedEndpoint.provider) ? [selectedEndpoint] : []
+    : endpoints.data?.endpoints.filter((endpoint) => ['sms', 'email'].includes(endpoint.provider)
+      && endpoint.canReply) ?? []
   const [addingChannel, setAddingChannel] = useState(false)
   const noChannels = endpoints.isSuccess && endpoints.data.endpoints.length === 0
   const narrowed = Boolean(
     criteria.endpoint || criteria.team || criteria.assignee || criteria.contact || criteria.stage || criteria.search
-    || (criteria.state && criteria.state !== 'open') || view !== 'all',
+    || (criteria.state && criteria.state !== 'open') || criteria.unreplied === 'true' || view !== 'all',
   )
   const empty = noChannels ? (
     <EmptyState
@@ -112,15 +118,16 @@ export const CommsQueue = ({ resize, selectedId }: { resize?: ColumnEdgeResize; 
       style={resize ? { width: resize.width } : undefined}
     >
       <CommsQueueHeader
-        actions={<NewSmsConversation senders={endpoints.data?.endpoints.filter((endpoint) =>
-          endpoint.provider === 'sms' && endpoint.canReply) ?? []} />}
+        actions={<NewCommsConversation key={selectedEndpoint?.id ?? 'all'} senders={senders} />}
         onSearch={(value) => setFilter('search', value)}
         onSort={chooseSort}
         onState={chooseState}
+        onUnreplied={(on) => setFilter('unreplied', on ? 'true' : '')}
         search={criteria.search ?? ''}
         sort={sort}
         state={state}
         titleTag={layout === 'single' ? null : !selectedId ? 'h1' : 'div'}
+        unreplied={criteria.unreplied === 'true'}
         view={t(`views.${view}`)}
       />
       <CommsInboxChips
@@ -162,7 +169,8 @@ export const CommsQueue = ({ resize, selectedId }: { resize?: ColumnEdgeResize; 
                 key={conversation.id}
                 now={now}
                 queryString={queryString}
-                selected={selectedId === conversation.id}
+                selected={selectedId === conversation.id || Boolean(conversation.senderIdentityId
+                  && params.get('sender') === conversation.senderIdentityId)}
               />
             ))}
             {conversations.hasNextPage ? (

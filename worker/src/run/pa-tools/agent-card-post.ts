@@ -10,7 +10,7 @@ import {
 } from '@nessie/schemas'
 import { renderAgentCardPlainText } from '@nessie/team-admin'
 
-import { createAgentMessage } from '../execute/agent-message.js'
+import { createAgentMessage, runReplyBasis } from '../execute/agent-message.js'
 import { applyRunReplyBookkeeping } from '../execute/lifecycle.js'
 import { publishMessageCreated } from '../execute/realtime.js'
 import type { RunContext } from '../execute/types.js'
@@ -83,6 +83,8 @@ export const postAgentCard = async (
     mailCompose?: MailComposeCardRecord
     /** Bind a domain record to the card in the same transaction as its message. */
     afterCardCreated?: (tx: Prisma.TransactionClient, cardId: string) => Promise<void>
+    /** Domain-authorized cross-room card; never exposed to generic card_post. */
+    destination?: { channel: RunContext['channel']; threadId: string }
   },
 ): Promise<{ cardId: string; messageId: string; restricted: boolean }> => {
   if (runContext.mailAutomation) runContext.mailAutomationNeedsAttention = true
@@ -103,14 +105,18 @@ export const postAgentCard = async (
         replyRootMessageId: undefined }
     }
   }
+  const presentationContext = input.destination ? { ...runContext, channel: input.destination.channel,
+    run: { ...runContext.run, threadId: input.destination.threadId }, replyRootMessageId: undefined,
+    soleReaderUserId: undefined, soleReaderScopes: undefined } : runContext
   const created = await context.prisma.$transaction(async (tx) => {
     const message = await createAgentMessage(tx, runContext, {
       agentId: context.agentId,
       content: renderAgentCardPlainText(input.card),
       role: 'assistant',
       threadId: context.run.threadId,
-      ...(runContext.replyRootMessageId
-        ? { rootMessageId: runContext.replyRootMessageId }
+      ...(input.destination ? { basis: runReplyBasis(presentationContext) } : {}),
+      ...(presentationContext.replyRootMessageId
+        ? { rootMessageId: presentationContext.replyRootMessageId }
         : {}),
     })
     const card = await tx.agentCard.create({
@@ -154,18 +160,18 @@ export const postAgentCard = async (
 
   // Bookkeeping that fails still announces the card, without its place in the
   // reply thread.
-  const reply = runContext.replyRootMessageId
+  const reply = presentationContext.replyRootMessageId
     ? await afterCommit('reply bookkeeping', created.cardId, () =>
       applyRunReplyBookkeeping(context.prisma, runContext, created.message.createdAt))
     : undefined
   await afterCommit('message publish', created.cardId, () =>
-    publishMessageCreated(context.realtimeTransport, runContext, {
+    publishMessageCreated(context.realtimeTransport, presentationContext, {
       content: created.message.content,
       messageId: created.message.id,
       role: 'assistant',
       ...(created.message.basis.length > 0 ? { restricted: true } : {}),
       ...(reply ? { reply } : {}),
-    }))
+    }, input.destination ? { channelOnly: true } : {}))
 
   // Named respondents are being asked for something, so they get the ordinary
   // mention bell and push. A thread-wide card alerts nobody: it is read like

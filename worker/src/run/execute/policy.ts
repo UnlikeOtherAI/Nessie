@@ -70,6 +70,7 @@ type ToolDeniedOutputReason =
   // An email lifecycle tool was called with arguments its strict schema
   // refuses — an unknown field, or a malformed id.
   | 'tool_arguments_invalid'
+  | 'attachment_unavailable'
   // A `ticket.work` run that can reach its owner's machine, reaching past
   // Nessie, or a ticket write naming another ticket after host output.
   | 'ticket_work_standing'
@@ -214,12 +215,16 @@ export const emitWorkerAuditEvent = async (
       | 'executor.browser.action.dispatched'
       | 'executor.command.run.dispatched'
       | 'agent.deleted'
+      | 'project.deleted'
       | 'agent.unbound'
       | 'trigger.deleted'
       | 'trigger.updated'
       | 'policy.evaluated'
       | 'agent.tool_access.updated'
       | 'kb.space.created'
+      | 'comms.newsletter.campaign_created'
+      | 'comms.newsletter.campaign_updated'
+      | 'comms.newsletter.template_saved'
     metadata?: Record<string, unknown>
     outcome: 'denied' | 'error' | 'success'
     reason?: string

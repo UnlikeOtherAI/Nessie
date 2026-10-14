@@ -98,6 +98,9 @@ export const startSmsMockServer = async ({ port, publicOrigin }) => {
         return json({ token, me: await getMe() })
       }
       if (path === '/api/auth/me') return json(await getMe())
+      if (path.startsWith('/api/sms/endpoints/') && path.endsWith('/inbox-access') && req.method === 'POST') {
+        return json({ id: sms.state.numbers[0].id })
+      }
       if (path === '/api/agents' || path === '/api/agents/all') return json(session.teamId === teamId ? [{
         id: agentId, teamId, name: 'Alex · client assistant', role: 'Client support', status: 'idle', visibility: 'team',
         lastActivityAt: now, todosEnabled: true, createdAt: now, updatedAt: now, channelIds: [],

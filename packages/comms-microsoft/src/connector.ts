@@ -26,7 +26,7 @@ import { decodeMicrosoftMailNotifications, renewMicrosoftMailSubscriptions, stop
 import { runMicrosoftIncrementalSync, runMicrosoftInitialSync } from './sync.js'
 
 const MAIL_FOLDER_RESOURCE = 'mail_folder'
-const DEFAULT_OFF_FOLDERS = new Set(['junkemail', 'deleteditems'])
+const DEFAULT_OFF_FOLDERS = new Set(['junkemail', 'deleteditems', 'sentitems'])
 const INCREMENTAL_POLL_INTERVAL_MS = 10 * 60 * 1000
 
 const splitScopes = (value: string | undefined): string[] =>

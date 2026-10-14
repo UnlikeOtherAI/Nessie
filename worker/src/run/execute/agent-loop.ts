@@ -468,7 +468,7 @@ export const runExecutionAgentLoop = async (
       return toolImages.infer((prepareMessages) => input.inference.runMain(
         withProductAwareness(messages, access),
         options?.noTools ? [] : (snapshot ?? catalog.snapshot()).descriptors,
-        { prepareMessages },
+        { prepareMessages, ...(context.run.triggerId && payload.interactive !== true ? { stream: false } : {}) },
       ))
     },
     // Executor tools go in call order, on their command TTL plus a margin, and

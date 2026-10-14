@@ -20,6 +20,7 @@ import type { DocumentStreamRecorder } from './document-stream.js'
 import { handleRunExecutionFailure } from './failure.js'
 import { RunDrainedError } from '../loop-resume.js'
 import { RunFencedError } from './lifecycle.js'
+import { RunInvocationFencedError } from '@nessie/team-admin'
 import { persistInvocationLedgerEvents } from '../inference.js'
 import type { ThinkingRecorder } from './thinking-recorder.js'
 import { recordTicketWorkRunSpend } from './ticket-work-setup.js'
@@ -49,6 +50,7 @@ export const handleRunFailurePath = async (
   // owns every one of those. Rethrown unchanged so the job handler can ack.
   // (The recorders are closed by the run job's own `finally`.)
   if (input.caughtError instanceof RunFencedError) throw input.caughtError
+  if (input.caughtError instanceof RunInvocationFencedError) throw new RunFencedError(input.caughtError.runId)
 
   // Nor is a drain this run failing — it is this worker stopping. The crash
   // checkpoint is already durable, so the run keeps its `running` status and

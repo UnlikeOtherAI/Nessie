@@ -1,7 +1,6 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
-import { useIsOrganizationAdmin } from '../../../../facades/auth/hooks'
 import { useAccessCheckCapability } from '../../../../facades/accounts/hooks'
 import {
   CRM_SETTINGS_PATH,
@@ -117,15 +116,14 @@ type AgentAccessTabProps = {
  */
 export const AgentAccessTab = ({ agent, builtIn, canEdit }: AgentAccessTabProps) => {
   const { t } = useTranslation('agentPage')
-  // Claiming, changing and deleting an agent's address are the organisation
-  // owner's (the mailbox routes' `requireOrgAdmin`), whoever else may edit it.
-  const isOrganizationAdmin = useIsOrganizationAdmin()
   const diagnosticCapability = useAccessCheckCapability()
   const canCheckAccess = diagnosticCapability.data?.allowed === true && !diagnosticCapability.isError
   const [checkOpen, setCheckOpen] = useState(false)
   const hasCapabilityGrants = !builtIn || agent.systemSlug === 'dashboard-designer' || agent.systemSlug === 'cfo'
   return (
     <PageBody>
+      <p className="text-sm text-[color:var(--tx2)]">{t('about.skillAccessHelp')}{' '}
+        <Link className={linkClass} to={`/admin/agents/${agent.id}?tab=skills`}>{t('tabs.skills')}</Link></p>
       {builtIn && !hasCapabilityGrants ? <BuiltInAgentNote /> : null}
       <Section
         actions={canCheckAccess ? (
@@ -161,11 +159,9 @@ export const AgentAccessTab = ({ agent, builtIn, canEdit }: AgentAccessTabProps)
         </Section>
       )}
 
-      {builtIn ? null : (
-        <Section title={t('access.emailAddress')}>
-          <AgentEmailSection agentId={agent.id} canManage={isOrganizationAdmin} />
-        </Section>
-      )}
+      <Section title={t('access.emailAddress')}>
+        <AgentEmailSection agentId={agent.id} key={agent.id} />
+      </Section>
 
       {!hasCapabilityGrants ? null : (
         <Section title={t('access.computersAppsResearch')}>

@@ -105,7 +105,12 @@ Removing a person from a source removes its memories from their view.
   the agent learned with them; the shared scope lists what the agent keeps for
   the team, including another agent's shareable lesson (marked, changed
   through that agent). Search uses the same request with `query`; pages
-  continue by `offset`.
+  continue by the shared opaque `cursor`, bounded `limit` (at most 100) and
+  pagination metadata. Saved preferences and learned memories have independent
+  URL cursors, visited-page trails and remembered page sizes, with the shared
+  footer below the scrolling pane. Totals are omitted because source checks
+  can remove candidates; the footer reports visible rows on the current page.
+  Remember offsets are adapted only on the server. See [history verification](../testing/log-history-pagination.md).
 - **Inspect** (`GET …/memories/:revisionId`): the whole text, its kind and
   state (a draft is `candidate`), and every place it was learned, named and
   linked where the place has a page (`describeMemorySources`).

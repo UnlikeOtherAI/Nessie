@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { channelInTeamWhere } from '@nessie/db'
+import { channelInTeamWhere, mailboxReadableWhere } from '@nessie/db'
 import { Prisma } from '@prisma/client'
 
 import {
@@ -24,6 +24,7 @@ const TEAM = '55555555-5555-4555-8555-555555555555'
 // either widens or narrows four surfaces at once.
 
 test('buildViewerThreadWhere inherits the room audience and excludes integrated conversations', () => {
+  const mailboxAudience = mailboxReadableWhere({ organizationId: ORG, teamId: TEAM, userId: USER })
   assert.deepEqual(buildViewerThreadWhere(USER, ORG, TEAM), {
     channel: {
       organizationId: ORG,
@@ -32,12 +33,24 @@ test('buildViewerThreadWhere inherits the room audience and excludes integrated 
       // Integrated history belongs to the dashboard's own doorway.
       dashboardId: null,
       // Nor is another team's room, whatever its visibility.
-      ...channelInTeamWhere(TEAM),
+      AND: [channelInTeamWhere(TEAM), { OR: [
+        { systemChannelType: null },
+        { systemChannelType: { not: 'client_channel' } },
+      ] }, { OR: [
+        { systemChannelType: null },
+        { systemChannelType: { not: 'agent_email' } },
+        { agentMailbox: { is: mailboxAudience } },
+      ] }],
       OR: [
         { type: 'standard', systemChannelType: null, visibility: 'public' },
         { members: { some: { userId: USER } } },
+        { systemChannelType: 'agent_email', agentMailbox: { is: mailboxAudience } },
       ],
     },
+    AND: [{ OR: [
+      { emailConversation: { is: null } },
+      { emailConversation: { is: { mailbox: { is: mailboxAudience } } } },
+    ] }],
   })
 })
 

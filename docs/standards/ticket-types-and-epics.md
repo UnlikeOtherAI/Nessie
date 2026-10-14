@@ -384,6 +384,13 @@ an epic's tickets. Readability is always the caller's callback — the API's
   as one contiguous block, including undisclosed siblings without returning them.
   Child membership, status and `parentPosition` stay unchanged; projections in
   other columns retain their order. Cross-column header drops are refused.
+- **The ticket follows the pointer.** A drag carries the ticket's actual card
+  or line, including its visible metadata and grip, at its original width and
+  height. The grip stays at the grabbed position as the pointer moves. An epic
+  carries its header and currently visible children. These inert copies use the
+  shared overlay portal, so page clipping and navigation transforms cannot
+  offset or hide them. The source slot and destination marker remain separate
+  from the moving ticket; releasing or cancelling removes the copy.
 - **Placement lock.** Header order and ordinary column moves share
   `withLockedBoardTaskPool`: discover the current source and destination boards'
   task pools, lock their rows in id order, then lock the project and recheck the

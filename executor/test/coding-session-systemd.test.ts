@@ -1,13 +1,16 @@
 import assert from 'node:assert/strict'
 import { execFile } from 'node:child_process'
 import { randomUUID } from 'node:crypto'
-import { readFile } from 'node:fs/promises'
+import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
 import { delimiter, dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { test } from 'node:test'
 
+import { spawnCodingSessionHost } from '../src/coding-session/host-spawn.js'
 import { reachableUserManager, type UserManager } from '../src/coding-session/host-unit.js'
 import { createCodingProcessControl } from '../src/coding-session/process-control.js'
+import { codingSessionPaths } from '../src/coding-session/session-files.js'
 import { alive, createCodingHarness, waitUntil } from './coding-session-harness.js'
 
 /**
@@ -18,9 +21,11 @@ import { alive, createCodingHarness, waitUntil } from './coding-session-harness.
  * running. A stand-in executor unit with that kill mode starts a real bridge
  * and a held turn and is restarted; the suite then drives the same session
  * from outside it: still working, the same agent, the turn finishes, and a
- * follow-up is served by that agent. It needs a user manager that answers, and
- * says why it skipped when there is none (a container, CI, WSL without
- * systemd).
+ * follow-up is served by that agent. A second case proves that systemd names a
+ * host it started as the unit's main process, which is how the bridge waits for
+ * one still loading rather than starting another beside it. Both need a user
+ * manager that answers, and say why they skipped when there is none (a
+ * container, CI, WSL without systemd).
  */
 
 const EXECUTOR_DIR = fileURLToPath(new URL('..', import.meta.url))
@@ -106,5 +111,33 @@ test('restarting the executor\'s unit mid-turn leaves the coding session running
     await run('systemctl', ['--user', 'stop', unit], env)
     await run('systemctl', ['--user', 'reset-failed', unit], env)
     await harness.cleanup()
+  }
+})
+
+test('a host started in its unit is known by the unit\'s main process while it loads', { timeout: 60_000 }, async (t) => {
+  const manager = await userManager()
+  if (typeof manager === 'string') {
+    t.skip(manager)
+    return
+  }
+  const dir = await mkdtemp(join(tmpdir(), 'nessie-coding-unit-pid-'))
+  const sessionId = randomUUID()
+  const unit = `nessie-coding-${sessionId}.service`
+  try {
+    const paths = codingSessionPaths(dir, sessionId)
+    await mkdir(paths.dir, { recursive: true })
+    // A host still loading the executor: running, and not yet holding the lock.
+    const entry = join(dir, 'slow-host.mjs')
+    await writeFile(entry, 'setTimeout(() => {}, 60_000)\n')
+    const spawned = await spawnCodingSessionHost({ configPath: join(dir, 'c.json'), entry, paths, sessionId }, {
+      userManager: () => manager,
+    })
+    assert.equal(spawned.mode, 'unit')
+    assert.ok(spawned.pid !== undefined && alive(spawned.pid), 'the unit\'s main process is the running host')
+    const cgroups = (await readFile(`/proc/${spawned.pid}/cgroup`, 'utf8')).split('\n')
+    assert.ok(cgroups.some((line) => line.endsWith(`/${unit}`)), 'in its own unit\'s cgroup')
+  } finally {
+    await run('systemctl', ['--user', 'stop', unit], manager.environment)
+    await rm(dir, { recursive: true, force: true })
   }
 })

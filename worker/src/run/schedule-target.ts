@@ -15,10 +15,14 @@ const visibleChannelWhere = (
   userId
     ? {
         organizationId,
-        ...channelInTeamWhere(teamId),
+        AND: [channelInTeamWhere(teamId), { OR: [
+          { systemChannelType: null }, { systemChannelType: { not: 'client_channel' } },
+        ] }],
         OR: [{ visibility: 'public' }, { members: { some: { userId } } }],
       }
-    : { organizationId, visibility: 'public', ...channelInTeamWhere(teamId) }
+    : { organizationId, visibility: 'public', AND: [channelInTeamWhere(teamId), { OR: [
+      { systemChannelType: null }, { systemChannelType: { not: 'client_channel' } },
+    ] }] }
 
 type ResolvedTarget = {
   channelId: string

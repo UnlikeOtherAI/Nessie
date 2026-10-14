@@ -1,11 +1,13 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
 import {
   internalEventFixtureHooks,
+  NEWSLETTER_ACTIVITY_EVENT,
   SOCIAL_PAGE_COMMENT_EVENT,
   type AuthorizedActionContext,
   type InternalEventName,
 } from '@nessie/schemas'
 
+import { newsletterActivityInstallHooks } from './newsletter-follow-up-install.js'
 import { socialPageCommentInstallHooks } from './social-page-comment-install.js'
 import type { TriggerConfigRefusal } from './trigger-config-refusal.js'
 
@@ -30,6 +32,8 @@ export type InternalEventInstallHooks = {
     author: { userId: string } | null
     scopeRef: string
     agent: { id: string; name: string }
+    /** The trigger being edited or resumed; null for a create. */
+    triggerId: string | null
   }) => Promise<TriggerConfigRefusal | null>
   /** `event_owned` events: the channel the threads open in, created if needed, the agent bound. */
   resolveTargetChannel?: (tx: Prisma.TransactionClient, input: {
@@ -47,10 +51,12 @@ export type InternalEventInstallHooks = {
 /**
  * The events whose install differs from the default, by name: a channel's
  * public comments are answered by an agent a manager of the channel put
- * there. An event that keeps the default adds nothing.
+ * there, and a newsletter's follow-up agent works in its team's own room. An
+ * event that keeps the default adds nothing.
  */
 export const INTERNAL_EVENT_INSTALL_HOOKS: Readonly<Partial<Record<InternalEventName, InternalEventInstallHooks>>> = {
   [SOCIAL_PAGE_COMMENT_EVENT.name]: socialPageCommentInstallHooks,
+  [NEWSLETTER_ACTIVITY_EVENT]: newsletterActivityInstallHooks,
 }
 
 /**

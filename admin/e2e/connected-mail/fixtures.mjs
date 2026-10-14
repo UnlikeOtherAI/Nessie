@@ -20,12 +20,14 @@ const envelope = (data) => ({ data })
 export const createMailFixtures = ({ superAdmin = false } = {}) => {
   const calls = []
   const unhandled = []
+  let uploadSequence = 0
   let doorwayAllowed = true
   let doorwayVisible = false
   let gmailApprovalCardVisible = false
   let clientsApproval = false
   let gmailDraftState = 'draft'
   let gmailSendAfter = null
+  let gmailDraftAttachments = []
   let loseNextGmailSendResponse = false
   let gmailCapabilities = { canCompose: true, canRead: true, canSend: true }
   let gmailApprovalVisible = false
@@ -183,11 +185,13 @@ export const createMailFixtures = ({ superAdmin = false } = {}) => {
     return undefined
   }
 
+  const clientsEndpointId = '22222222-2222-4222-8222-222222222222'
+  const clientsConversationId = '11111111-1111-4111-8111-111111111111'
   const gmailApproval = {
     action: 'tool.invoke', agentId: 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb', channelId: ids.channel,
     createdAt: now, expiresAt: '2036-09-04T10:30:00.000Z', id: gmailApprovalId,
     reason: 'Review this exact Gmail message before it is sent.', requesterId: 'cccccccc-cccc-4ccc-8ccc-cccccccccccc',
-    resolution: null, resolutionNote: null, resolverId: null, status: 'pending', toolName: 'gmail_draft_send',
+    context: null, resolution: null, resolutionNote: null, resolverId: null, status: 'pending', toolName: 'gmail_draft_send',
   }
   const gmailApprovalPreview = {
     approvalId: gmailApprovalId, bcc: ['audit@example.com'], cc: ['team@example.com'],
@@ -203,9 +207,20 @@ export const createMailFixtures = ({ superAdmin = false } = {}) => {
     const json = (data, status = 200) => route.fulfill({
       contentType: 'application/json', body: JSON.stringify(envelope(data)), status,
     })
+    if (pathname === '/api/uploads' && method === 'POST') {
+      uploadSequence += 1
+      return json({ id: `aaaaaaaa-aaaa-4aaa-8aaa-${String(uploadSequence).padStart(12, '0')}`,
+        organizationId: ids.organization, uploaderId: ids.user, filename: 'fixture-file', mime: 'application/pdf',
+        sizeBytes: '4', kind: 'file', createdAt: now })
+    }
+    if (pathname.startsWith('/api/attachments/') && method === 'DELETE') return json(null)
 
     if (pathname === '/api/auth/me') return json(me)
     if (pathname === '/api/auth/providers') return json([])
+    if (pathname === '/api/team/avatar' && method === 'GET') return route.fulfill({
+      status: 404, contentType: 'application/json',
+      body: JSON.stringify({ error: { code: 'AVATAR_NOT_FOUND', message: 'This team has no avatar' } }),
+    })
     if (pathname === '/api/organizations/current') return json(null)
     if (pathname === '/api/presence') return json([])
     if (pathname === '/api/tasks/assignees') return json([])
@@ -235,10 +250,16 @@ export const createMailFixtures = ({ superAdmin = false } = {}) => {
     if (pathname === '/api/comms/connections') return json({ connections: [] })
     // /mail sits in Clients, so its menu reads the open counts, the accounts
     // and the entitled teams beside every mail screen.
+    if (pathname === '/api/comms/contact-lists') return json({ lists: [] })
     if (pathname === '/api/comms/contacts/counts') return json({ all: 0, suggestions: 0 })
     if (pathname === '/api/comms/overview/lifecycle') return json({ state: 'not_configured' })
     if (pathname === '/api/comms/conversations/counts') return json({ all: 0, mine: 0, assigned: 0, unassigned: 0 })
-    if (pathname === '/api/comms/endpoints') return json({ endpoints: [], availableMailboxes: [] })
+    if (pathname === '/api/comms/endpoints') return json({ endpoints: clientsApproval ? [{
+      id: clientsEndpointId, teamId: ids.team, label: 'Support', address: 'support@example.test', provider: 'email',
+      mailboxConnectionId: null, status: 'active', canRead: true, canReply: true, canSync: false, canManage: false,
+      historyComplete: true, historyTruncated: false, activatedAt: now, health: 'healthy', syncHealthCode: 'healthy',
+      lastSyncAttemptAt: now, lastSyncedAt: now,
+    }] : [], availableMailboxes: [] })
     if (pathname === '/api/comms/crm-authorities') return json({ catalogEntryId: 'deepcrm', teams: [], authorities: [] })
     if (pathname.startsWith('/api/channels/') && pathname.endsWith('/call')) return json(null)
     // A room opened by its address is read on its own until the channel list
@@ -290,14 +311,18 @@ export const createMailFixtures = ({ superAdmin = false } = {}) => {
         at: now,
         byName: 'Alex Example',
         byUserId: ids.user,
-        values: body.values ?? {},
+        secrets: {},
+        values: body.actionKey === 'send' ? { ...body.values,
+          cc: String(body.values?.cc ?? '').split(',').map(value => value.trim()).filter(Boolean),
+          bcc: String(body.values?.bcc ?? '').split(',').map(value => value.trim()).filter(Boolean),
+        } : body.values ?? {},
       }
       if (body.actionKey === 'cancel') return json({ cardId: mailboxComposeCardId, status: 'dismissed' })
       if (body.actionKey === 'send') return json({ cardId: mailboxComposeCardId, status: 'sent' })
       return json({ cardId: mailboxComposeCardId, responseMessageId: 'dddddddd-dddd-4ddd-8ddd-dddddddddddd', status: 'resolved' })
     }
     if (pathname === `/api/gmail/drafts/${gmailDraftId}` && method === 'GET') return json({
-      attachments: [], bcc: [], body: 'Thanks — I will take this from here.', cc: [],
+      attachments: gmailDraftAttachments, bcc: [], body: 'Thanks — I will take this from here.', cc: [],
       connectionId: 'gmail-1', contentFingerprint: 'fingerprint-1', editable: gmailDraftState === 'draft', id: gmailDraftId, revision: 1, state: gmailDraftState,
       sendAfter: gmailSendAfter,
       subject: 'Re: Launch checklist', to: ['casey@acme.example'],
@@ -398,7 +423,11 @@ export const createMailFixtures = ({ superAdmin = false } = {}) => {
       mailboxComposeCardVisible = false
       doorway = { accountId: 'gmail-1', draftId: gmailDraftId, mode: 'compose', source: 'gmail' }
     },
-    showMailboxComposeCard: () => {
+    showMailboxComposeCard: ({ cc = 'team@acme.example', bcc = 'audit@acme.example' } = {}) => {
+      for (const block of mailboxComposeCard.blocks) {
+        if (block.type === 'input' && block.key === 'cc') block.default = cc
+        if (block.type === 'input' && block.key === 'bcc') block.default = bcc
+      }
       mailboxComposeCardResolution = null
       mailboxComposeCardVisible = true
       doorwayVisible = true
@@ -424,6 +453,7 @@ export const createMailFixtures = ({ superAdmin = false } = {}) => {
       gmailApprovalVisible = true
       gmailApproval.status = 'pending'
       gmailApproval.toolName = 'clients_reply'
+      gmailApproval.context = { commsEndpointId: clientsEndpointId, commsConversationId: clientsConversationId }
       doorwayVisible = true
     },
     showPendingGmailApproval: () => {
@@ -440,5 +470,6 @@ export const createMailFixtures = ({ superAdmin = false } = {}) => {
     failThreads: (next) => { threadsFail = next },
     failRead: (next) => { readFails = next },
     setGmailCapabilities: (next) => { gmailCapabilities = { ...gmailCapabilities, ...next } },
+    setGmailDraftAttachments: (next) => { gmailDraftAttachments = next },
   }
 }

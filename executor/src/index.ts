@@ -1,54 +1,5 @@
 #!/usr/bin/env node
-import { existingClaudeChannelConfiguration } from './existing-session/setup.js'
-import { dirname } from 'node:path'
-import { existingSessionsEnabled, setExistingSessionsEnabled } from './existing-session/settings.js'
-
-import { parseCommand, readPairingChallenge, readPairingInput } from './executor-cli-command.js'
-export { parseCommand } from './executor-cli-command.js'
-
-import { claimExecutor, heartbeatExecutor } from './daemon.js'
-import { serveExecutor } from './daemon-server.js'
-import { describeExecutor } from './describe.js'
-import { runDistributionCli } from './distribution-cli.js'
-import { runMacServiceCli } from './service-macos.js'
-import { runServiceRestartCli } from './service-restart-cli.js'
-import { runPairingCodeCli } from './pairing-code-cli.js'
-import { runLocalSettingsCli } from './local-settings-cli.js'
-import { serveDeepTestSourceAdapter } from './deeptest-source-adapter.js'
-import { serveDeepTestExecutionAdapter } from './deeptest-execution-adapter.js'
-import { serveBrowserCookieImportNativeHost } from './browser-cookie-import-native-host.js'
-import { connectExecutorLocalInference } from './local-inference-runtime.js'
-import { runBuiltinMcpCli } from './builtin-mcp-cli.js'
-import { runLocalInferenceCli } from './local-inference-cli.js'
-import { runPersonalChatgptCli } from './personal-chatgpt-cli.js'
-import { runChatgptServiceAttestation } from './chatgpt-service-attestation.js'
-import { runChatgptCredentialRuntime } from './chatgpt-credential-runtime.js'
-import { readConfigurationInput, type ExecutorConfigurationInput } from './configuration-input.js'
-import { serveDirectLocalInference } from './direct-local-inference-runtime.js'
-import {
-  configureExecutorBrowserSandbox,
-  configureExecutorCodexSandbox,
-  configureExecutorLocalPolicy,
-  pairExecutor,
-} from './pair.js'
-import {
-  assertPackagedExecutorRuntime,
-  EXECUTOR_PACKAGED_BUNDLE_FILE,
-} from './runtime-integrity.js'
-import {
-  disableExecutorService,
-  enableExecutorService,
-  executorServiceStatus,
-} from './service-linux.js'
-import {
-  loadExecutorDeepTestSourceGrant,
-  loadExecutorDeepTestExecutionGrant,
-  loadExecutorState,
-  loadExecutorStatesFromRoot,
-  publishExecutorDeepTestSourceGrant,
-  publishExecutorDeepTestExecutionGrant,
-  revokeExecutorDeepTestExecutionGrant,
-} from './state-store.js'
+import { EXECUTOR_PACKAGED_BUNDLE_FILE } from './runtime-integrity.js'
 
 /**
  * What a person sees when they run the packaged bundle by hand. It names the
@@ -60,165 +11,6 @@ export const UNMARKED_BUNDLE_MESSAGE =
   + 'must be started by its package, which sets NESSIE_EXECUTOR_PACKAGED_CLI=1. '
   + 'Start the executor through its installed service, menu bar app or tray; to run this '
   + 'bundle directly, set that variable first.'
-
-export const run = async (args: string[]): Promise<void> => {
-  if (await runChatgptServiceAttestation(args)) return
-  if (await runPersonalChatgptCli(args) || await runChatgptCredentialRuntime(args)) return
-  if (runDistributionCli(args) || await runMacServiceCli(args)) return
-  if (await runServiceRestartCli(args)) return
-  if (await runBuiltinMcpCli(args)) return
-  if (await runLocalInferenceCli(args)) return
-  if (await runPairingCodeCli(args)) return
-  if (await runLocalSettingsCli(args)) return
-  const command = parseCommand(args)
-  if (command.kind === 'pair') {
-    const input = command.pairingInputFromStandardInput
-      ? await readPairingInput()
-      : {
-        challenge: command.challenge ?? await readPairingChallenge(),
-        workspaceFolders: command.workspaceFolders!,
-      }
-    const paired = await pairExecutor({
-      ...command,
-      ...input,
-    })
-    process.stdout.write(
-      `Pairing request submitted. Confirm fingerprint ${paired.fingerprint} in Nessie, then run connect.\n`,
-    )
-    return
-  }
-  if (command.kind === 'enable') {
-    await enableExecutorService(command)
-    return
-  }
-  if (command.kind === 'disable') {
-    await disableExecutorService(command)
-    return
-  }
-  if (command.kind === 'status') {
-    await executorServiceStatus(command)
-    return
-  }
-  if (command.kind === 'native-browser-cookie-import') {
-    await serveBrowserCookieImportNativeHost({
-      callerOrigin: command.callerOrigin,
-      expectedExtensionOrigin: command.expectedExtensionOrigin,
-      requireDevelopmentLocalApi: command.requireDevelopmentLocalApi,
-      states: await loadExecutorStatesFromRoot(command.stateRoot),
-    })
-    return
-  }
-  if (command.kind === 'publish-deeptest-source-grant') {
-    const grantPath = await publishExecutorDeepTestSourceGrant(command.stateDir)
-    process.stdout.write(`${grantPath}\n`)
-    return
-  }
-  if (command.kind === 'publish-deeptest-execution-grant') {
-    process.stdout.write(`${await publishExecutorDeepTestExecutionGrant(command.stateDir, { activeTesting: true })}\n`)
-    return
-  }
-  if (command.kind === 'revoke-deeptest-execution-grant') {
-    await revokeExecutorDeepTestExecutionGrant(command.stateDir)
-    return
-  }
-  if (command.kind === 'deeptest-source') {
-    await assertPackagedExecutorRuntime()
-    const grant = await loadExecutorDeepTestSourceGrant(command.sourceGrantFile)
-    await serveDeepTestSourceAdapter(
-      grant,
-      process.stdin,
-      process.stdout,
-      () => loadExecutorDeepTestSourceGrant(command.sourceGrantFile),
-    )
-    return
-  }
-  if (command.kind === 'deeptest-execution') {
-    await assertPackagedExecutorRuntime()
-    const grant = await loadExecutorDeepTestExecutionGrant(command.executionGrantFile)
-    await serveDeepTestExecutionAdapter(
-      dirname(command.executionGrantFile),
-      grant,
-      process.stdin,
-      process.stdout,
-      () => loadExecutorDeepTestExecutionGrant(command.executionGrantFile),
-    )
-    return
-  }
-  if (command.kind === 'serve-direct-local-inference') {
-    await assertPackagedExecutorRuntime()
-    await serveDirectLocalInference()
-    return
-  }
-  const state = await loadExecutorState(command.stateDir)
-  if (command.kind === 'configure') {
-    const input: Partial<ExecutorConfigurationInput> = command.configurationInputFromStandardInput
-      ? await readConfigurationInput()
-      : {
-        commandAllowlist: command.commandAllowlist,
-        mcpServers: command.mcpServers,
-        operationKeys: command.operationKeys!,
-        workspaceFolders: command.workspaceFolders,
-      }
-    const updated = await configureExecutorLocalPolicy(
-      command.stateDir,
-      state,
-      input.operationKeys!,
-      command.nativeHelperPath,
-      undefined,
-      input.workspaceFolders,
-      input.commandAllowlist,
-      input.mcpServers,
-      'codingSessions' in input ? { requested: input.codingSessions } : {},
-      input.commandPolicy,
-    )
-    if (input.existingCodingSessionsEnabled !== undefined) {
-      await setExistingSessionsEnabled(command.stateDir, input.existingCodingSessionsEnabled)
-    }
-    process.stdout.write(
-      `Local policy proposal saved as revision ${updated.descriptor.revision}. `
-      + 'Restart the local daemon to apply policy changes. The existing-session switch takes effect immediately.\n',
-    )
-    return
-  }
-  if (command.kind === 'configure-browser') {
-    const updated = await configureExecutorBrowserSandbox(command.stateDir, state, command)
-    process.stdout.write(
-      `Browser sandbox proposal saved as revision ${updated.descriptor.revision}. `
-      + 'Run connect (or restart serve), then have a person review it in Nessie.\n',
-    )
-    return
-  }
-  if (command.kind === 'configure-codex') {
-    const updated = await configureExecutorCodexSandbox(command.stateDir, state, command)
-    process.stdout.write(
-      `Codex session policy saved as revision ${updated.descriptor.revision}. Run connect (or restart serve), then have a person review it in Nessie.\n`,
-    )
-    return
-  }
-  if (command.kind === 'describe') {
-    process.stdout.write(`${JSON.stringify({ ...describeExecutor(state),
-      existingCodingSessionsEnabled: await existingSessionsEnabled(command.stateDir),
-      existingClaudeChannelConfiguration: existingClaudeChannelConfiguration(state, command.stateDir) }, undefined, 2)}\n`)
-    return
-  }
-  if (command.kind === 'connect') {
-    const live = await claimExecutor(command.stateDir, state)
-    await connectExecutorLocalInference(command.stateDir, live)
-    process.stdout.write('Executor and local inference daemon connections established.\n')
-    return
-  }
-  if (command.kind === 'heartbeat') {
-    await heartbeatExecutor(state)
-    process.stdout.write('Executor heartbeat accepted.\n')
-    return
-  }
-  // A packaged daemon proves its release integrity before it serves anything;
-  // outside a package this is a no-op (see runtime-integrity.ts).
-  await assertPackagedExecutorRuntime()
-  await serveExecutor(command.stateDir, state, {
-    ...(command.parentLivenessFromStandardInput ? { parentLiveness: process.stdin } : {}),
-  })
-}
 
 /**
  * Whether this process was started to *be* the CLI, as opposed to importing it.
@@ -246,9 +38,19 @@ export const executorCliEntry = (
   return 'imported'
 }
 
+/**
+ * A coding-session host, its bridge and the agent guard start once per
+ * session or per agent, so each loads only its own modules: on a busy machine
+ * loading the whole daemon took most of a session's start.
+ */
+const runCommand = async (args: string[]): Promise<void> => {
+  if (await (await import('./builtin-mcp-cli.js')).runBuiltinMcpCli(args)) return
+  await (await import('./cli.js')).run(args)
+}
+
 const entry = executorCliEntry(process.argv[1], process.env.NESSIE_EXECUTOR_PACKAGED_CLI)
 if (entry === 'run') {
-  run(process.argv.slice(2)).catch((error: unknown) => {
+  runCommand(process.argv.slice(2)).catch((error: unknown) => {
     process.stderr.write(`${error instanceof Error ? error.message : String(error)}\n`)
     process.exitCode = 1
   })

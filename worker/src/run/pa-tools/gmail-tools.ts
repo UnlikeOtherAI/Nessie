@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto'
-import { getGoogleCapability } from '@nessie/schemas'
+import { EmailAttachmentIdsSchema, getGoogleCapability } from '@nessie/schemas'
 import {
   getGmailMessage,
   getGmailThread,
@@ -26,6 +26,7 @@ import {
   resolveGoogleActingUserId,
 } from './google-access.js'
 import { resolveRunTeamId } from './access.js'
+import { loadRunEmailAttachments } from './email-attachments.js'
 import { serializeMailboxResult } from './mailbox-overflow.js'
 import {
   appendMailPresentationReferences,
@@ -82,6 +83,7 @@ const ThreadSchema = z.object({ threadId: z.string().min(1) }).strict()
 const MessageSchema = z.object({ messageId: z.string().min(1) }).strict()
 
 const GmailDraftCreateBaseSchema = z.object({
+  attachmentIds: EmailAttachmentIdsSchema.optional(),
   to: z.array(z.string()).min(1).max(50),
   cc: z.array(z.string()).max(50).optional(),
   bcc: z.array(z.string()).max(50).optional(),
@@ -306,6 +308,8 @@ export const runGmailDraftCreateTool = async (
   const args = GmailDraftCreateSchema.parse(input)
   const userId = resolveGoogleActingUserId(context)
   try {
+    const attachments = (await loadRunEmailAttachments(context, args.attachmentIds))
+      .map((file) => ({ filename: file.filename, mimeType: file.mime, content: file.bytes }))
     const action = await composeDraftForUser(
       context.prisma,
       {
@@ -313,7 +317,7 @@ export const runGmailDraftCreateTool = async (
         idempotencyKey: gmailDraftCreateIdempotencyKey(context, args),
         teamId: resolveRunTeamId(context),
         userId,
-        message: gmailReplyMessage(args),
+        message: { ...gmailReplyMessage(args), attachments },
         ...(args.replyToThreadId ? { providerThreadId: args.replyToThreadId } : {}),
       },
       { encryptionSecret: encryptionSecret() },
@@ -348,6 +352,8 @@ export const runGmailDraftUpdateTool = async (
   const args = DraftUpdateSchema.parse(input)
   const userId = resolveGoogleActingUserId(context)
   try {
+    const attachments = (await loadRunEmailAttachments(context, args.attachmentIds))
+      .map((file) => ({ filename: file.filename, mimeType: file.mime, content: file.bytes }))
     const action = await updateDraftForUser(
       context.prisma,
       {
@@ -356,6 +362,7 @@ export const runGmailDraftUpdateTool = async (
         userId,
         draftActionId: args.draftId,
         message: {
+          attachments,
           to: args.to,
           ...(args.cc ? { cc: args.cc } : {}),
           ...(args.bcc ? { bcc: args.bcc } : {}),
