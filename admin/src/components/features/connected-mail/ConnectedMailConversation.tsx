@@ -54,14 +54,14 @@ export const ConnectedMailConversationView = ({
           ) : null}
           <div className="mt-3 flex flex-wrap gap-2">
           <button
-            className="admin-button admin-button-secondary admin-button-compact"
+            className="admin-button admin-button-secondary"
             onClick={() => onReply(message)}
             type="button"
           >
             <Icon name="reply" size="sm" />
             {t('compose.reply')}
           </button>
-          {canReplyAll ? <button className="admin-button admin-button-secondary admin-button-compact"
+          {canReplyAll ? <button className="admin-button admin-button-secondary"
             onClick={() => onReply(message, 'all')} type="button">
             <Icon name="reply" size="sm" />{t('compose.replyAll')}
           </button> : null}
