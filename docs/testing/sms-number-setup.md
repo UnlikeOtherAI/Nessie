@@ -32,6 +32,14 @@ is independently verified and there is no earlier explicit destination decision.
 Support's deliberate disables survive recovery; revoked sender readiness fences
 pending replies and makes the endpoint read-only.
 
+Creating the selected team's inbox grants the allocator its initial manager role,
+as other connected channels do. Opening an older SMS account can repair this
+specific omitted grant through fresh human organisation/team authority. Only
+the original allocator is eligible; an explicit role change or revocation is
+preserved, and the worker cannot create this human grant. The account's New text
+message action remains visible while sending is unavailable and uses that
+account as the sender when available, including an empty inbox.
+
 ## Automatic recovery
 
 Twilio's IE1 region change can take up to five minutes to propagate. Error 21669

@@ -44,7 +44,7 @@ export const NewSmsConversation = ({ senders }: { senders: CommsEndpoint[] }) =>
   const code = start.error instanceof ApiClientError ? start.error.code ?? '' : ''
   return <>
     <button aria-label={t('newSms.open')} className="comms-icon-button shrink-0" onClick={() => setOpen(true)}
-      title={t('newSms.open')} type="button">
+      disabled={!sender.canReply} title={t(sender.canReply ? 'newSms.open' : 'newSms.unavailable')} type="button">
       <MessageSquarePlus aria-hidden="true" className="h-4 w-4" strokeWidth={2} />
     </button>
     <Dialog dismissDisabled={start.isPending} onClose={close} open={open} title={t('newSms.title')}>
@@ -54,6 +54,7 @@ export const NewSmsConversation = ({ senders }: { senders: CommsEndpoint[] }) =>
             {senders.map((row) => <option key={row.id} value={row.id}>{row.label} · {row.address}</option>)}
           </Select>
         </FormField>}
+        {senders.length === 1 && <FormField label={t('newSms.from')}><p>{sender.address}</p></FormField>}
         <FormField label={t('newSms.to')} help={t('newSms.toHelp')} required>
           <Input autoComplete="tel" inputMode="tel" maxLength={32} onChange={(event) => edit(setTo)(event.target.value)}
             required type="tel" value={to} />

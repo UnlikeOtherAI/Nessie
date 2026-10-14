@@ -30,6 +30,7 @@ import { CommsInboxChips } from './CommsInboxChips'
 import { CommsQueueHeader } from './CommsQueueHeader'
 import { CommsQueueRow } from './CommsQueueRow'
 import { NewSmsConversation } from './NewSmsConversation'
+import { useSmsInboxAccess } from '../../../facades/sms/inbox-access'
 
 /**
  * The Inbox queue (docs/plans/2026-09-28-comms/inbox.md §2). Its criteria are
@@ -84,6 +85,10 @@ export const CommsQueue = ({ resize, selectedId }: { resize?: ColumnEdgeResize; 
   // moves: no channel exists yet, the narrowing excluded everything, or there
   // is simply nothing waiting (interface.md §4).
   const isAdmin = useIsOrganizationAdmin()
+  useSmsInboxAccess(selectedEndpoint?.provider === 'sms' ? selectedEndpoint.id : undefined,
+    isAdmin && !selectedEndpoint?.canReply)
+  const smsSenders = selectedEndpoint ? selectedEndpoint.provider === 'sms' ? [selectedEndpoint] : []
+    : endpoints.data?.endpoints.filter((endpoint) => endpoint.provider === 'sms' && endpoint.canReply) ?? []
   const [addingChannel, setAddingChannel] = useState(false)
   const noChannels = endpoints.isSuccess && endpoints.data.endpoints.length === 0
   const narrowed = Boolean(
@@ -112,8 +117,7 @@ export const CommsQueue = ({ resize, selectedId }: { resize?: ColumnEdgeResize; 
       style={resize ? { width: resize.width } : undefined}
     >
       <CommsQueueHeader
-        actions={<NewSmsConversation senders={endpoints.data?.endpoints.filter((endpoint) =>
-          endpoint.provider === 'sms' && endpoint.canReply) ?? []} />}
+        actions={<NewSmsConversation senders={smsSenders} />}
         onSearch={(value) => setFilter('search', value)}
         onSort={chooseSort}
         onState={chooseState}

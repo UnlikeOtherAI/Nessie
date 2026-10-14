@@ -9,6 +9,7 @@ import { smsKeys } from './keys'
 import { useIsOrganizationAdmin } from '../auth/hooks'
 import { CommsEndpointAgentCandidatesSchema } from '@nessie/schemas'
 import { useDebouncedValue } from '../../hooks/useDebouncedValue'
+import { customerCommsKeys } from '../comms/keys'
 
 export const useSmsStatus = (enabled = true) => {
   const api = useApiClient()
@@ -105,7 +106,8 @@ export const useSmsAction = () => {
     mutationFn: async ({ path, body }: { path: string; body?: unknown }) =>
       SmsActionResultSchema.parse(await api.post('/api/sms/' + path, body ?? {})),
     onSettled: async () => {
-      await cache.invalidateQueries({ queryKey: smsKeys.all })
+      await Promise.all([cache.invalidateQueries({ queryKey: smsKeys.all }),
+        cache.invalidateQueries({ queryKey: customerCommsKeys.all })])
     },
   })
 }
