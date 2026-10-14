@@ -1,5 +1,6 @@
 import { admitVersionAttachmentInTransaction } from './version-attachment-ownership.js'
-import { knowledgePageSourcePolicyAgentIdsInTransaction, lockKnowledgePageSourcePoliciesInTransaction } from '@nessie/db'
+import { getMutablePage } from './page-write-admission.js'
+export { getMutablePage } from './page-write-admission.js'
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { KnowledgeConflictError } from './errors.js'
 import { assertFolderHasNoContent } from './document-primitives.js'
@@ -43,8 +44,6 @@ const assertTaskBelongsToSpaceProject = async (
 }
 
 const VERSION_CREATE_MAX_ATTEMPTS = 3
-const ARCHIVED_PAGE_MESSAGE = 'Archived pages are read-only'
-
 export const fetchPage = async (
   client: PrismaClient | Prisma.TransactionClient,
   organizationId: string,
@@ -215,49 +214,6 @@ export const withVersionNumberRetry = async <T>(operation: () => Promise<T>): Pr
   throw new KnowledgeConflictError('Knowledge page version conflict')
 }
 
-export const getMutablePage = async (
-  tx: Prisma.TransactionClient,
-  organizationId: string,
-  pageId: string,
-) => {
-  const lockedAgentIds = await lockKnowledgePageSourcePoliciesInTransaction(tx, organizationId, pageId)
-  // All version writers and publication share this row lock. The expected
-  // version check and publication cannot race a save of a newer draft.
-  await tx.$queryRaw`SELECT id FROM knowledge_pages
-    WHERE id = ${pageId}::uuid AND organization_id = ${organizationId}::uuid FOR UPDATE`
-  const currentAgentIds = await knowledgePageSourcePolicyAgentIdsInTransaction(tx, organizationId, pageId)
-  if (JSON.stringify(currentAgentIds) !== JSON.stringify(lockedAgentIds)) {
-    throw new KnowledgeConflictError('Knowledge source ownership changed; retry the save')
-  }
-  const page = await tx.knowledgePage.findFirst({
-    where: { id: pageId, organizationId, deletedAt: null },
-    select: {
-      id: true,
-      spaceId: true,
-      status: true,
-      organizationId: true,
-      projectId: true,
-      teamId: true,
-      channelId: true,
-      threadId: true,
-      userId: true,
-      visibility: true,
-      sensitivityTier: true,
-      privateToAgentId: true,
-      publishedVersionId: true,
-      revision: true,
-      kind: true,
-      taskId: true,
-      title: true,
-      parentPageId: true,
-      documentRole: true,
-      coreDocumentFor: { select: { role: true } },
-    },
-  })
-  if (!page) return null
-  if (page.status === 'archived') throw new KnowledgeConflictError(ARCHIVED_PAGE_MESSAGE)
-  return page
-}
 
 export const restoreVersion = async (
   prisma: PrismaClient,

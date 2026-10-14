@@ -1,4 +1,4 @@
-import { lockAttachmentOwnershipInTransaction } from '@nessie/db'
+import { knowledgePageSourcePolicyAgentIdsInTransaction, lockAttachmentOwnershipInTransaction } from '@nessie/db'
 import { admitVersionAttachmentInTransaction } from './version-attachment-ownership.js'
 import { createHash } from 'node:crypto'
 
@@ -43,6 +43,18 @@ const bindCoreAttachment = async (
   if (bound.count !== 1) throw new KnowledgeConflictError('Core attachment belongs to another document')
 }
 
+const lockCoreSourcePolicies = async (
+  tx: Prisma.TransactionClient, organizationId: string, pageIds: string[], agentIds: string[],
+): Promise<string[]> => {
+  const owners = await Promise.all(pageIds.map((pageId) =>
+    knowledgePageSourcePolicyAgentIdsInTransaction(tx, organizationId, pageId)))
+  const ids = [...new Set([...agentIds, ...owners.flat()])].sort()
+  for (const id of ids) await tx.$executeRaw(Prisma.sql`
+    SELECT pg_advisory_xact_lock(hashtextextended(${`${id}:tool_policy`}, 0))
+  `)
+  return ids
+}
+
 /**
  * Atomically makes staged Markdown attachments the only active core authority.
  * FileService owns the bytes before this transaction begins; a caller removes
@@ -62,9 +74,6 @@ export const migrateAgentCoreDocuments = async (
   }))
 
   return prisma.$transaction(async (tx) => {
-    await tx.$executeRaw(Prisma.sql`
-      SELECT pg_advisory_xact_lock(hashtextextended(${`${input.agentId}:tool_policy`}, 0))
-    `)
     await tx.$executeRaw(Prisma.sql`
       SELECT pg_advisory_xact_lock(hashtext(${input.agentId}), hashtext('agent_core_migration'))
     `)
@@ -124,9 +133,11 @@ export const migrateAgentCoreDocuments = async (
         projectId: input.projectId,
         deletedAt: null,
       },
-      select: { id: true, teamId: true, visibility: true, sensitivityTier: true },
+      select: { id: true, teamId: true, visibility: true, sensitivityTier: true, privateToAgentId: true },
     })
     if (!space) throw new KnowledgeConflictError('Agent document home is unavailable')
+    await lockCoreSourcePolicies(tx, input.organizationId, [],
+      [input.agentId, ...(space.privateToAgentId ? [space.privateToAgentId] : [])])
     await lockAttachmentOwnershipInTransaction(
       tx, input.organizationId, input.drafts.map((draft) => draft.attachmentId),
     )
@@ -238,9 +249,6 @@ export const updateAgentCoreDocuments = async (
 
   return prisma.$transaction<AgentCoreDocumentUpdateResult>(async (tx) => {
     await tx.$executeRaw(Prisma.sql`
-      SELECT pg_advisory_xact_lock(hashtextextended(${`${input.agentId}:tool_policy`}, 0))
-    `)
-    await tx.$executeRaw(Prisma.sql`
       SELECT pg_advisory_xact_lock(hashtext(${input.agentId}), hashtext('agent_core_migration'))
     `)
     const [agent, documentProject] = await Promise.all([
@@ -275,10 +283,15 @@ export const updateAgentCoreDocuments = async (
       },
     } satisfies Prisma.AgentCoreDocumentFindManyArgs
     let mappings = await tx.agentCoreDocument.findMany(mappingsQuery)
+    const home = await tx.knowledgeSpace.findFirst({
+      where: { id: input.spaceId, organizationId: input.organizationId }, select: { privateToAgentId: true },
+    })
+    const policyIds = await lockCoreSourcePolicies(tx, input.organizationId, mappings.map((mapping) => mapping.pageId),
+      [input.agentId, ...(home?.privateToAgentId ? [home.privateToAgentId] : [])])
     // Native core edits lock the page before its attachment. Take every mapped
     // page in UUID order, then reload the CAS basis after acquiring those locks.
     for (const pageId of mappings.map((mapping) => mapping.pageId).sort()) {
-      await getMutablePage(tx, input.organizationId, pageId)
+      await getMutablePage(tx, input.organizationId, pageId, policyIds)
     }
     mappings = await tx.agentCoreDocument.findMany(mappingsQuery)
     await lockAttachmentOwnershipInTransaction(
@@ -296,7 +309,7 @@ export const updateAgentCoreDocuments = async (
           projectId: input.projectId,
           deletedAt: null,
         },
-        select: { id: true, teamId: true, visibility: true, sensitivityTier: true },
+        select: { id: true, teamId: true, visibility: true, sensitivityTier: true, privateToAgentId: true },
       })
       if (!space) throw new KnowledgeConflictError('Agent document home is unavailable')
       const pageIds: string[] = []

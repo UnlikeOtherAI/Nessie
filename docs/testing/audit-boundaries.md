@@ -127,3 +127,8 @@ page row locks and attachment row locks. Paired core updates use the same order
 and reject a basis when an unpublished native version has advanced it. The
 knowledge overlap regression holds a real native restore open while a paired
 core update waits; deadlock retries are not a substitute for this ordering.
+
+For paired writes, core migration serialization precedes one globally sorted
+union of every mapped-page policy owner and the home policy owner. A changed
+association aborts before a new out-of-order lock can be acquired. The overlap
+fixture gives the two pages distinct private owners and asserts this union.
