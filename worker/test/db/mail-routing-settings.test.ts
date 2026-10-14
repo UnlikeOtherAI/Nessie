@@ -11,7 +11,7 @@ import { loadEmailArrivalOwner } from '../../src/control/comms-arrival-access.js
 import { registerConnector, clearConnectors, type CommunicationsConnector } from '@nessie/comms-connect'
 import { BUILTIN_TOOL_DEFINITIONS, parseEmailAccountToolArgs, sealSecret } from '@nessie/runtime'
 import { dispatchMailTool } from '../../src/run/mail-tool-dispatch.js'
-import { resolveIdentityDelegatedToolIds } from '../../src/run/delegated-identity.js'
+import { resolveDelegatedRequesterUserId, resolveIdentityDelegatedToolIds } from '../../src/run/delegated-identity.js'
 import { authorizeToolCall, resolveAgentTools } from '../../src/run/tool-policy.js'
 import type { BuiltinToolRuntimeContext } from '../../src/run/tool-types.js'
 
@@ -41,7 +41,8 @@ databaseTest('shared incoming actions wake their granted agent once and recheck 
   await prisma.mailboxConnectionAgentAccess.create({ data: { connectionId: mailbox.id, agentId: agent.id,
     organizationId: org.id, grantedByUserId: user.id } })
   const actor = AuthorizedActionContextSchema.parse({ actor: { actorId: user.id, actorType: 'user', roles: ['admin'] },
-    tenant: { organizationId: org.id, teamId: team.id }, actionContext: { requestId: randomUUID() } })
+    tenant: { organizationId: org.id, teamId: team.id },
+    actionContext: { requestId: randomUUID(), effectiveUserId: user.id } })
   const saved = await mailAutomationSettings({ prisma, encryptionKeyRing: 'synthetic-mail-settings-test-key-32' },
     { organizationId: org.id, teamId: team.id, userId: user.id, isManager: true }, actor,
     { id: mailbox.id, kind: 'mailbox' }, { defaultAction: agent.id, folderActions: {} },
@@ -160,14 +161,16 @@ databaseTest('shared incoming actions wake their granted agent once and recheck 
   const designerHome = { agentKind: 'shared' as const, organizationId: org.id, systemSlug: AGENT_DESIGNER_SLUG,
     systemChannelType: 'system_agent', dmKey: globalAgentHomeKey({ organizationId: org.id,
       slug: AGENT_DESIGNER_SLUG, userId: user.id }) }
-  const identityToolIds = resolveIdentityDelegatedToolIds(designerHome, user.id)
-  const designerContext = { ...context, agentId: designer.id, agentKind: 'shared' as const,
-    actorContext: AuthorizedActionContextSchema.parse({ ...actor,
-      actor: { actorType: 'agent', actorId: designer.id, roles: [] },
-      actionContext: { ...actor.actionContext, effectiveUserId: user.id } }) }
+  const designerContext = { ...context, agentId: designer.id, agentKind: 'shared' as const }
   const enabled = new Set(BUILTIN_TOOL_DEFINITIONS.map((tool) => tool.id))
   const roles = (agentId: string, mode: 'on_request' | 'draft' | 'auto' | null, caller = context) => {
-    const options = { liveRequester: true, ...(caller.agentKind === 'shared' ? { identityToolIds } : {}) }
+    const requester = resolveDelegatedRequesterUserId({ interactive: true,
+      actorType: caller.actorContext.actor.actorType, actorId: caller.actorContext.actor.actorId,
+      effectiveUserId: caller.actorContext.actionContext.effectiveUserId })
+    assert.equal(requester, user.id, 'role configuration delegates from the live human requester')
+    const identityToolIds = resolveIdentityDelegatedToolIds(designerHome, requester)
+    const options = { liveRequester: requester !== null,
+      ...(caller.agentKind === 'shared' ? { identityToolIds } : {}) }
     const policy = caller.agentKind === 'shared' ? AGENT_DESIGNER_BLUEPRINT.toolPolicy : {}
     const tools = resolveAgentTools(enabled, BUILTIN_TOOL_DEFINITIONS, policy, null, caller.agentKind, options)
     assert.ok(tools.allowedIds.has('email_account_clients_access'), 'the live caller has the actual role tool assembled')
