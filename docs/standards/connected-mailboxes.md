@@ -101,6 +101,16 @@ An enrolled email channel offers the existing **Agents** control in
 same-team shared agent **Helps when asked**, **Drafts for approval**, or
 **Replies automatically**. One agent may be the responder. Email sending
 still requires the separate channel activation and an active shared mailbox.
+The manager's agent-list DTO carries question settings for every provider.
+Unconfigured rows with default tool policy serialize `questionChannelId: null`,
+`questionChannels: []` and `questionToolPolicy: "default"`. Eligible channel
+choices are provided only for email; an unavailable saved target retains its ID.
+An email endpoint without an authorizable shared mailbox cannot gain an agent
+role from its endpoint manager grant alone: the role mutation answers
+`404 NOT_FOUND`. A disconnected Meta channel the caller still manages retains
+`409 AGENT_ACCESS_UNAVAILABLE`. The manager-only role HTTP contract is included
+in `DATABASE_URL=… pnpm exec turbo run test:mail-product --filter=@nessie/api`.
+
 The agent acts as itself, with no effective human identity: its delegation
 requires the granting manager and named monitor's current team entitlement.
 `clients_reply` uses the existing customer-wake, disclosure and reply-limit
