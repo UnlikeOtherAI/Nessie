@@ -381,7 +381,12 @@
     "member": "Un responsable de facturación puede añadir créditos.",
     "unavailable": "No podemos comprobar el acceso a facturación ahora.",
     "retry": "Intentar de nuevo",
-    "back": "Volver al trabajo"
+    "back": "Volver al trabajo",
+    "smsCreditsNotSent": "Mensaje no enviado: tu equipo no tenía suficientes créditos.",
+    "smsBillingNotSent": "Mensaje no enviado: la facturación no estaba disponible. Comprueba los créditos de tu equipo antes de volver a intentarlo.",
+    "smsManagerNext": "Añade créditos y vuelve a enviar el mensaje.",
+    "smsMemberNext": "Pide al responsable de facturación que añada créditos y vuelve a enviar el mensaje.",
+    "addCredits": "Añadir créditos"
   },
   "region": {
     "title": "Región de facturación",

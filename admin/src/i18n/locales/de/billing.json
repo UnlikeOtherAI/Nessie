@@ -381,7 +381,12 @@
     "member": "Eine abrechnungsverantwortliche Person kann Credits hinzufügen.",
     "unavailable": "Der Abrechnungszugriff kann gerade nicht geprüft werden.",
     "retry": "Erneut versuchen",
-    "back": "Zurück zur Arbeit"
+    "back": "Zurück zur Arbeit",
+    "smsCreditsNotSent": "Nachricht nicht gesendet: Dein Team hatte nicht genug Guthaben.",
+    "smsBillingNotSent": "Nachricht nicht gesendet: Die Abrechnung war nicht verfügbar. Prüfe vor einem erneuten Versuch das Guthaben deines Teams.",
+    "smsManagerNext": "Lade Guthaben auf und sende deine Nachricht dann erneut.",
+    "smsMemberNext": "Bitte die Abrechnungsverantwortlichen, Guthaben aufzuladen, und sende deine Nachricht dann erneut.",
+    "addCredits": "Guthaben aufladen"
   },
   "region": {
     "title": "Abrechnungsregion",
