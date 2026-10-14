@@ -100,3 +100,10 @@ requires that UID to own the actual console login. Root, switched effective UID,
 foreign console users, mutable or symlinked homes refuse. Environment variables
 do not select a credential root. This context still grants no inference authority
 without signed release, creation, inventory and owner delegation evidence.
+
+Windows' token-only `verify-service-context` command requires the signed helper
+and the exact installed virtual service account or SYSTEM in session zero.
+An elevated administrator does not substitute for that machine context. This
+machine-only prerequisite authenticates no browser or pairing owner and grants
+no credential access; the typed owner-bound service pipe and persistent machine
+launch barrier remain required.
