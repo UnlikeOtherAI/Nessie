@@ -1,7 +1,7 @@
 import { canonicalExecutorJson, type ExecutorChatgptContext, type PersonalInferencePrincipal } from '@nessie/schemas'
 import { createAdmissionProcessInspector } from './personal-admission-lock.js'
 import { currentKernelBootId } from './kernel-boot.js'
-import { withManagedLinuxInventory, type ManagedLinuxInventory } from './managed-runtime-inventory.js'
+import { withManagedRuntimeInventory, type ManagedRuntimeInventory } from './managed-runtime-inventory.js'
 import { PersonalInferenceGuard } from './personal-inference-guard.js'
 import { PersonalInferenceProtectionError } from './personal-inference-paths.js'
 import { createPersonalStateMutation, type PersonalStateMutation } from './personal-state-mutation.js'
@@ -48,7 +48,7 @@ export const activateManagedChatgptCustodyRuntime = async (
 /** Key creation is inside the native barrier and follows durable host refusal. */
 export const prepareNewManagedChatgptRuntime = async (profile: ChatgptProfileRecord, stateDirectory: string) => {
   if (process.platform !== 'linux' || profile.publicKey !== null || profile.phase !== 'signing_in') return fail()
-  return withManagedLinuxInventory(async inventory => {
+  return withManagedRuntimeInventory(async inventory => {
     // The paired public key prepares a fresh owner projection without creating
     // any new secret. No work delegation is granted by that unused challenge.
     const principal = await prepareChatgptProfilePrincipal(stateDirectory, profile, chatgptProfileIntent(profile))
@@ -74,11 +74,11 @@ export const prepareNewManagedChatgptRuntime = async (profile: ChatgptProfileRec
 const activate = async (
   profile: ChatgptProfileRecord, principal: PersonalInferencePrincipal,
 ): Promise<ManagedChatgptCredentialRuntime> => {
-  return withManagedLinuxInventory(inventory => admit(profile, principal, inventory))
+  return withManagedRuntimeInventory(inventory => admit(profile, principal, inventory))
 }
 
 const admit = async (profile: ChatgptProfileRecord, principal: PersonalInferencePrincipal,
-  inventory: ManagedLinuxInventory,
+  inventory: ManagedRuntimeInventory,
   protectedWrite?: (profile: ChatgptProfileRecord, mutation: PersonalStateMutation) => Promise<ChatgptProfileRecord>,
 ): Promise<ManagedChatgptCredentialRuntime> => {
   const store = new ChatgptProfileStore()
