@@ -6,6 +6,8 @@ mod kernel_context;
 mod macos_provenance;
 #[cfg(target_os = "macos")]
 mod macos_processes;
+#[cfg(target_os = "macos")]
+mod managed_macos_installed;
 #[cfg(any(target_os = "linux", target_os = "macos"))]
 mod unix_kernel;
 #[cfg(any(target_os = "linux", target_os = "macos"))]

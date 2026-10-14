@@ -93,6 +93,7 @@ pub fn barrier(nonce: &str) -> Result<(), NativeError> {
     let release = managed_release::load()?;
     managed_runtime_context::require_custody_context()?;
     let barrier = managed_runtime_context::Barrier::acquire()?; barrier.check_protection()?;
+    crate::managed_macos_installed::verify(&release)?;
     // Every elevated launch journal is public, but a same-boot orphan may
     // retain a privileged reader. Only a different boot proves it gone.
     for entry in fs::read_dir(Path::new(crate::managed_machine_barrier::ROOT_RUNTIME).join("managed-runtimes"))
@@ -122,8 +123,11 @@ pub fn barrier(nonce: &str) -> Result<(), NativeError> {
     journal_records(&barrier.root, &records)?;
     validate_table(&initial, &records, own)?;
     let after = macos_processes::all()?; validate_table(&after, &records, own)?;
-    let product_generations = |table: &[macos_processes::Process]| table.iter().filter(|item| product(item))
-        .map(|item| (item.pid, item.parent_pid, item.started_at.clone(), item.executable.clone())).collect::<Vec<_>>();
+    let product_generations = |table: &[macos_processes::Process]| {
+        let mut generations = table.iter().filter(|item| product(item))
+            .map(|item| (item.pid, item.parent_pid, item.started_at.clone(), item.executable.clone())).collect::<Vec<_>>();
+        generations.sort_unstable(); generations
+    };
     if product_generations(&initial) != product_generations(&after) { return Err(refused()); }
     observations.unchanged()?;
     let controller = records.iter().find(|record| record.child_pid == unsafe { libc::getppid() }).ok_or_else(refused)?;
