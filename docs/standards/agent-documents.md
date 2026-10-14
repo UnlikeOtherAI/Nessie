@@ -128,7 +128,9 @@ The projection never substitutes a private filename or invents extracted content
 For a project amendment, the agent reads the published version and explicitly
 passes that `publishedVersionId` as `baseVersionId`. The canonical writer checks
 the still-current published pointer under its page lock and accepts a body-only
-draft. It inherits that selected version and the current run's consumed sources,
+draft. A published-only email run must supply that explicit base when amending an
+existing page; captured ownership cannot implicitly adopt a private latest draft.
+It inherits that selected version and the current run's consumed sources,
 preserving other private pending versions and their lineage without reading or
 silently adopting them. Omitted base retains the ordinary latest-version union.
 No amendment publishes automatically. A private-derived request returns a named

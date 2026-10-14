@@ -11,6 +11,7 @@ import { createConsumedSourceSink } from '../../src/run/execute/disclosure-basis
 import type { BuiltinToolRuntimeContext } from '../../src/run/tool-types.js'
 import { cleanupScope, seedRun, seedScope, startMockPipeline } from '../../test-harness/pipeline.js'
 import { runDatabaseTest } from './support.js'
+import { prepareScheduledKnowledgeReview } from './knowledge-scheduled-review.js'
 
 process.env['NESSIE_MODEL_PROVIDER'] = 'openai'
 process.env['NESSIE_MODEL_API_KEY'] = 'unavailable-document-fixture'
@@ -24,6 +25,7 @@ runDatabaseTest('actual KB dispatch amends the same published page and preserves
   const scope = await seedScope(prisma, 'same-page-amendment')
   const seeded = await seedRun(prisma, scope, 'Doplň rozhodnutí do našeho existujícího dokumentu, prosím.')
   const readerUser = await prisma.user.create({ data: { email: `page-reader-${scope.organizationId}@example.com` } })
+  const runIds = [seeded.runId]
   try {
     const provider = createNativeKnowledgeProvider(prisma)
     const space = await provider.createSpace({
@@ -172,21 +174,27 @@ runDatabaseTest('actual KB dispatch amends the same published page and preserves
     assert(!JSON.stringify(hybrid).includes('Secret comet'))
     assert.equal((await searchNativePagesHybrid(prisma, { ...publicSearch,
       query: 'comet', queryEmbedding: null })).data.length, 0)
-    const publicSink = createConsumedSourceSink()
-    const publicContext = { ...context, consumedSources: publicSink, actorContext: {
-      ...seeded.payload.actorContext, actor: { actorType: 'user' as const, actorId: readerUser.id, roles: ['member'] },
-      actionContext: { ...seeded.payload.actorContext.actionContext, effectiveUserId: readerUser.id },
-    } }
-    assert.match(await invoke('kb_page_read', { pageId: page.id }, publicContext), /Public baseline/)
-    const unbased = await dispatchKbTool('kb_draft_write', { pageId: page.id, body: '<p>Unsafe successor</p>' },
-      publicContext, 'unbased')!
-    assert.equal(unbased.success, false, 'an unread private latest draft cannot be used implicitly')
-    const metadataEdit = await dispatchKbTool('kb_draft_write', { pageId: page.id,
-      baseVersionId: published.publishedVersionId, body: '<p>Public revision</p>', title: 'Overwrite metadata' },
-    publicContext, 'metadata')!
+    const scheduled = await prepareScheduledKnowledgeReview(pipeline, scope, seeded)
+    runIds.push(scheduled.runId)
+    const publicSink = scheduled.context.consumedSources
+    const scheduledList = await scheduled.invoke('kb_list', { spaceId: space.id })
+    assert(!scheduledList.includes(duplicate.id), 'actual owner-captured email discovery excludes unpublished duplicates')
+    assert(!scheduledList.includes('Private changed title'))
+    assert.match(await scheduled.invoke('kb_page_read', { pageId: page.id, publishedOnly: false }), /Public baseline/)
+    const scheduledSearch = await scheduled.invoke('kb_search', { query: 'orbital', publishedOnly: false })
+    assert(scheduledSearch.includes(page.id))
+    assert(!scheduledSearch.includes('Private changed title'))
+    const privateRead = await scheduled.invoke('kb_page_read', {
+      pageId: page.id, versionId: amended.latestVersion.id, publishedOnly: false,
+    })
+    assert(!privateRead.includes('Secret comet'), 'captured ownership and an explicit false never admit a pending draft')
+    const unbased = await scheduled.execute('kb_draft_write', { pageId: page.id, body: '<p>Unsafe successor</p>' })
+    assert.equal(unbased.success, false, 'a captured owner cannot implicitly consume a private latest draft')
+    const metadataEdit = await scheduled.execute('kb_draft_write', { pageId: page.id,
+      baseVersionId: published.publishedVersionId, body: '<p>Public revision</p>', title: 'Overwrite metadata' })
     assert.equal(metadataEdit.success, false)
-    await invoke('kb_draft_write', { pageId: page.id, baseVersionId: published.publishedVersionId,
-      body: '<h1>Project decisions</h1><p>Public baseline: orbital launch moved to Friday.</p>' }, publicContext)
+    await scheduled.invoke('kb_draft_write', { pageId: page.id, baseVersionId: published.publishedVersionId,
+      body: '<h1>Project decisions</h1><p>Public baseline: orbital launch moved to Friday.</p>' })
     const branched = await provider.getPage(scope.organizationId, page.id)
     assert(branched?.latestVersion)
     assert.equal(branched.latestVersion.versionNumber, 3)
@@ -200,7 +208,9 @@ runDatabaseTest('actual KB dispatch amends the same published page and preserves
       'ordinary full metadata reading records the private historical basis even after a clean published-base branch')
     assert(!publicSink.admittedVersions!().some(source => source.id === amended.latestVersion?.id),
       'the hidden pending version never entered this amendment context')
-    assert.match(await invoke('kb_publish_request', { pageId: page.id }, publicContext), /ready for human review/)
+    const scheduledReview = await scheduled.invoke('kb_publish_request', { pageId: page.id, publishedOnly: false })
+    assert.match(scheduledReview, /ready for human review/)
+    assert(!scheduledReview.includes('Private changed title'), 'public request caption never borrows old private metadata')
     assert.equal(await prisma.knowledgePageVersion.count({ where: { pageId: page.id } }), 3)
     const history = await provider.listVersions(scope.organizationId, page.id)
     assert.deepEqual(history.find(version => version.id === amended.latestVersion?.id)?.disclosureSources,
@@ -230,7 +240,12 @@ runDatabaseTest('actual KB dispatch amends the same published page and preserves
       published.publishedVersionId,
       'revoking source authority withholds the draft without hiding the published baseline')
   } finally {
-    try { await cleanupScope(prisma, pipeline.pool, scope, [seeded.runId]) }
+    try {
+      await prisma.queueJob.deleteMany({ where: { payload: {
+        path: ['actorContext', 'tenant', 'organizationId'], equals: scope.organizationId,
+      } } })
+      await cleanupScope(prisma, pipeline.pool, scope, runIds)
+    }
     finally { await prisma.user.delete({ where: { id: readerUser.id } }); await pipeline.stop() }
   }
 })

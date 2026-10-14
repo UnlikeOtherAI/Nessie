@@ -115,6 +115,9 @@ export const runKbDraftWriteTool = async (
   }
   let amendmentCaption: string | null = null
   if (existingPage) {
+    if (publishedOnlyKnowledgeRead(context) && input.baseVersionId === undefined) {
+      throw new Error('Use the current publishedVersionId as baseVersionId for this email review amendment.')
+    }
     const opened = await openReadablePage(context, existingPage.id, { disclosureViewer, viewer })
     if ('refused' in opened) throw new Error(opened.refused)
     if (input.baseVersionId !== undefined) {
