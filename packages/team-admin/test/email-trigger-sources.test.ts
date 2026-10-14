@@ -39,7 +39,7 @@ test('the Clients source projection uses the selected team and canonical role re
   assert.equal(separate[0]?.receivesInbox, true, 'No action for the generic reader retains separate Clients intake')
   assert.equal(Object.hasOwn(sources[0]!, 'triggerId'), false)
   assert.deepEqual(await readClientsEmailTriggerSources(prisma, viewer, 'agent', actor, authority, async () => 'denied'), [])
-  await assert.rejects(readClientsEmailTriggerSources(prisma, viewer, 'agent', async () => 'unavailable'),
+  await assert.rejects(readClientsEmailTriggerSources(prisma, viewer, 'agent', actor, authority, async () => 'unavailable'),
     /could not be checked/, 'an upstream outage cannot paint an empty automatic-source list')
 })
 
