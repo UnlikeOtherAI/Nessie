@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
+import { drainPendingThreadMessages } from '@nessie/db'
 import { mailAutomationSettings } from '@nessie/team-admin'
 import { EMBEDDING_DIMENSIONS, RunExecuteJobPayloadSchema, TriggerEventDispatchJobPayloadSchema } from '@nessie/schemas'
 import { dispatchMailboxArrival } from '../../src/control/mailbox-arrivals.js'
@@ -19,7 +20,7 @@ export const prepareScheduledKnowledgeReview = async (
   await prisma.project.update({ where: { id: scope.projectId }, data: { teamId: scope.teamId } })
   await prisma.channel.update({ where: { id: scope.channelId }, data: { visibility: 'public' } })
   await prisma.agent.update({ where: { id: scope.agentId }, data: {
-    visibility: 'team', toolPolicy: { mailbox_read: true, kb_list: true, kb_search: true,
+    teamId: scope.teamId, visibility: 'team', toolPolicy: { mailbox_read: true, kb_list: true, kb_search: true,
       kb_page_read: true, kb_draft_write: true, kb_publish_request: true },
   } })
   await prisma.agentBinding.create({ data: { agentId: scope.agentId, channelId: scope.channelId } })
@@ -74,6 +75,10 @@ export const prepareScheduledKnowledgeReview = async (
   const event = TriggerEventDispatchJobPayloadSchema.parse(arrival.payload)
   await dispatchEventTriggers(prisma, event)
   await dispatchEventTriggers(prisma, event)
+  if (await prisma.runThreadPendingMessage.count({ where: { threadId: watch.targetThreadId } })) {
+    await prisma.run.update({ where: { id: ownerRun.runId }, data: { status: 'completed' } })
+    assert(await drainPendingThreadMessages(prisma, { agentId: scope.agentId, threadId: watch.targetThreadId }))
+  }
   const launched = await prisma.run.findFirstOrThrow({ where: { agentId: scope.agentId, triggerId: { not: null } } })
   assert.equal(await prisma.run.count({ where: { agentId: scope.agentId, triggerId: launched.triggerId } }), 1)
   const job = await prisma.queueJob.findFirstOrThrow({ where: { topic: 'run.execute',
