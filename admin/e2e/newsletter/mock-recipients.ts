@@ -18,11 +18,16 @@ import { TEAM, hash, seeded } from './mock-data'
  * a list is the same person in every campaign.
  */
 
+// Forty first names against forty-seven surnames: a list of up to 1,880 people names nobody twice.
 const FIRST = ['Jana', 'Marek', 'Petra', 'Tomáš', 'Lucie', 'Martin', 'Eva', 'Jakub', 'Anna', 'Pavel', 'Hana', 'Ondřej',
-  'Tereza', 'Jiří', 'Klára', 'Lukáš', 'Monika', 'Filip', 'Veronika', 'Adam', 'Sarah', 'James', 'Emily', 'Oliver']
+  'Tereza', 'Jiří', 'Klára', 'Lukáš', 'Monika', 'Filip', 'Veronika', 'Adam', 'Sarah', 'James', 'Emily', 'Oliver',
+  'Zuzana', 'David', 'Barbora', 'Michal', 'Kristýna', 'Vojtěch', 'Markéta', 'Daniel', 'Alena', 'Radek', 'Ivana',
+  'Štěpán', 'Sophie', 'Lena', 'Matteo', 'Chloé']
 const LAST = ['Nováková', 'Svoboda', 'Dvořáková', 'Černý', 'Procházková', 'Kučera', 'Veselá', 'Horák', 'Němcová',
   'Marek', 'Pokorná', 'Pospíšil', 'Hájková', 'Král', 'Jelínková', 'Růžička', 'Benešová', 'Fiala', 'Sedláčková',
-  'Doležal', 'Whitfield', 'Okafor', 'Lindqvist', 'Brennan', 'Šimková']
+  'Doležal', 'Whitfield', 'Okafor', 'Lindqvist', 'Brennan', 'Šimková', 'Zeman', 'Kolářová', 'Navrátil', 'Čermáková',
+  'Urban', 'Vaněk', 'Blažková', 'Kříž', 'Kovář', 'Bartošová', 'Vlček', 'Polák', 'Musilová', 'Kopecký', 'Holub',
+  'Bauer', 'Moreau', 'Rossi', 'García', 'Schneider', 'Kowalski', 'Novak']
 const ascii = (value: string) => value.toLowerCase().normalize('NFD').replace(/[^a-z]/g, '')
 
 /** The person at one place in a list: their name, their address and their CRM record. */

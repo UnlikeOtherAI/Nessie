@@ -137,6 +137,14 @@ export const CampaignSetup = ({ campaign, now, onDeleted, onDuplicated, onEditCo
               </Notice>
             ) : null}
             {campaign.resend ? <p className="text-sm text-[color:var(--tx2)]">{t('setup.isResend')}</p> : null}
+            {noAddress ? (
+              <p className="text-sm text-[color:var(--tx2)]">
+                {t('setup.noPostalAddress')}{' '}
+                <Link className="text-[color:var(--lnk)] hover:underline" to="/comms/newsletter?tab=settings">
+                  {t('setup.noPostalAddressLink')}
+                </Link>
+              </p>
+            ) : null}
             <QueryState errorLabel={t('setup.loadFailed')} loadingLabel={t('setup.loading')} query={support}>
               {() => (
                 <SetupRows
@@ -152,20 +160,15 @@ export const CampaignSetup = ({ campaign, now, onDeleted, onDuplicated, onEditCo
                 />
               )}
             </QueryState>
-            {noAddress ? (
-              <p className="text-sm text-[color:var(--tx2)]">
-                {t('setup.noPostalAddress')}{' '}
-                <Link className="text-[color:var(--lnk)] hover:underline" to="/comms/newsletter?tab=settings">
-                  {t('setup.noPostalAddressLink')}
-                </Link>
-              </p>
-            ) : null}
-            {notice ? (
-              <Notice role={notice.tone === 'danger' ? 'alert' : 'status'} tone={notice.tone}>{notice.text}</Notice>
-            ) : null}
           </PageBody>
           <PageFooter>
-            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[color:var(--sep)] py-3">
+            {/* What the footer's buttons answered, beside them: the page above may be scrolled anywhere. */}
+            {notice ? (
+              <div className="border-t border-[color:var(--sep)] pt-3">
+                <Notice role={notice.tone === 'danger' ? 'alert' : 'status'} tone={notice.tone}>{notice.text}</Notice>
+              </div>
+            ) : null}
+            <div className={`flex flex-wrap items-center justify-between gap-3 py-3 ${notice ? '' : 'border-t border-[color:var(--sep)]'}`}>
               <span className="text-sm text-[color:var(--tx2)]">
                 {scheduled ? t('setup.readyScheduled')
                   : !supported ? ''
