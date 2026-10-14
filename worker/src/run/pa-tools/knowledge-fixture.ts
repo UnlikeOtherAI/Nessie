@@ -95,7 +95,8 @@ export const buildSpaceRow = (overrides: SpaceFixtureOverrides = {}) => ({
 
 type FakePrismaOptions = {
   searchRows?: Array<{
-    id: string; pageId: string; content: string; startOffset: number; endOffset: number; updatedAt: Date
+    id: string; pageId: string; versionId: string; content: string;
+    startOffset: number; endOffset: number; updatedAt: Date
   }>
   page?: ReturnType<typeof buildPageRow> | null
   space?: ReturnType<typeof buildSpaceRow> | null

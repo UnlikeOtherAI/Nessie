@@ -39,12 +39,15 @@ test('an empty readable space retains its named doorway', async () => {
 })
 
 test('search returns an escaped exact-page link alongside its identifiers and snippet', async () => {
-  const context = makeContext(buildFakePrisma({ page, space, searchRows: [{ id: 'chunk-1', pageId: page.id,
-    content: 'Plan evidence excerpt', startOffset: 0, endOffset: 21, updatedAt: new Date('2026-01-01') }] }))
+  const context = makeContext(buildFakePrisma({ page, space, searchRows: [{
+    id: 'chunk-1', pageId: page.id, versionId: page.versions[0]!.id,
+    content: 'Plan evidence excerpt', startOffset: 0, endOffset: 21, updatedAt: new Date('2026-01-01'),
+  }] }))
   const result = await runKbSearchTool(context, { query: 'Plan' })
   assert.ok(result.outputPreview.includes(pageLink))
   assert.match(result.outputPreview, /pageId=page-1 spaceId=space-1/)
   assert.match(result.outputPreview, /kind=document status=published/)
+  assert.match(result.outputPreview, /publishedVersionId=version-1/)
   assert.match(result.outputPreview, /Plan evidence excerpt/)
   assert.doesNotMatch(result.outputPreview, /link=/)
 })
