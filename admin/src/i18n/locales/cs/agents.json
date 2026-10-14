@@ -193,7 +193,8 @@
     "tools": "Nástroje",
     "messages": "Zprávy",
     "documents": "Dokumenty",
-    "email": "E-mail"
+    "email": "E-mail",
+    "schedule": "Spouštěče"
   },
   "activity": {
     "conversations": "Konverzace",

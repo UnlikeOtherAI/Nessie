@@ -70,11 +70,28 @@ runDatabaseTest('the live PA setup writer stamps an exact watch and preserves le
   assert.equal(paused.trigger.enabled, false, 'same-watch setup never silently rearms a paused watch')
   assert.equal(paused.trigger.status, 'paused')
   assert.deepEqual((await prisma.agentTrigger.findUniqueOrThrow({ where: { id: legacy.id } })).config, legacy.config)
-  assert.deepEqual((await prisma.mailboxConnection.findUniqueOrThrow({ where: { id: account.id } })).mailAutomationSettings,
-    before.mailAutomationSettings)
+  const afterPrivate = await prisma.mailboxConnection.findUniqueOrThrow({ where: { id: account.id } })
+  assert.deepEqual(afterPrivate.mailAutomationSettings, before.mailAutomationSettings)
+  const viewerMember = { organizationId: organization.id, teamId: team.id, userId: user.id, isManager: false }
+  const ownDeps = { prisma, encryptionKeyRing: 'synthetic-email-setup-key-not-a-secret' }
+  const privateInput = { ...input, account: { kind: 'mailbox' as const, id: account.id },
+    senderAccount: { kind: 'mailbox' as const, id: correspondent.id }, replyBehavior: 'automatic' as const,
+    targetChannelId: home.channelId, targetThreadId: child.id }
+  const samePaReader = { version: 1, teams: { [team.id]: { defaultAction: agent.id,
+    folderActions: {}, routingTriggerIds: { [agent.id]: legacy.id } } } }
+  await prisma.mailboxConnection.update({ where: { id: account.id }, data: { mailAutomationSettings: samePaReader } })
+  await assert.rejects(configureEmailTrigger(ownDeps, viewerMember, actor, agent.id, privateInput),
+    /Inbox has a generic reader/, 'same PA generic reader cannot make an independent watch look active')
+  const inboxNone = { ...samePaReader, teams: { [team.id]: { ...samePaReader.teams[team.id],
+    folderActions: { INBOX: 'none' } } } }
+  await prisma.mailboxConnection.update({ where: { id: account.id }, data: { mailAutomationSettings: inboxNone } })
+  assert.equal((await configureEmailTrigger(ownDeps, viewerMember, actor, agent.id, privateInput)).kind, 'trigger')
+  assert.deepEqual((await prisma.mailboxConnection.findUniqueOrThrow({ where: { id: account.id } }))
+    .mailAutomationSettings, inboxNone, 'effective Inbox None admits the watch without changing other routing')
   for (const refused of [{ ...context, run: { ...context.run, interactive: false } },
     { ...context, channel: { ...context.channel, systemChannelType: null } },
-    { ...context, actorContext: { ...actor, actionContext: { ...actor.actionContext, effectiveUserId: randomUUID() } } }]) {
+    { ...context, actorContext: { ...actor, actionContext: {
+      ...actor.actionContext, effectiveUserId: randomUUID() } } }]) {
     await assert.rejects(runEmailTriggerSetupTool(refused as BuiltinToolRuntimeContext, input, true), /live private/)
     await assert.rejects(runEmailTriggerSetupTool(refused as BuiltinToolRuntimeContext, input, false), /live private/)
   }
@@ -91,6 +108,13 @@ runDatabaseTest('the live PA setup writer stamps an exact watch and preserves le
     organizationId: organization.id, grantedByUserId: user.id } })
   const viewer = { organizationId: organization.id, teamId: team.id, userId: user.id, isManager: true }
   const deps = { prisma, encryptionKeyRing: 'synthetic-email-setup-key-not-a-secret' }
+  const noGrant = await prisma.agent.create({ data: { organizationId: organization.id, teamId: team.id,
+    ownerUserId: user.id, name: 'New decisions agent', visibility: 'team', toolPolicy: { mailbox_read: true } } })
+  await assert.rejects(configureEmailTrigger(deps, viewer, actor, noGrant.id, {
+    account: { kind: 'mailbox', id: shared.id }, name: 'Read decisions', instructions: '', replyBehavior: 'review',
+  }), /needs mailbox read access/)
+  assert.equal(await prisma.mailboxConnectionAgentAccess.count({ where: { agentId: noGrant.id } }), 0)
+  assert.equal(await prisma.agentTrigger.count({ where: { agentId: noGrant.id } }), 0)
   const policy = { version: 1, teams: { [team.id]: { defaultAction: 'none',
     folderActions: { INBOX: 'none', Sent: 'none' }, routingTriggerIds: {} } } }
   await prisma.mailboxConnection.update({ where: { id: shared.id }, data: { mailAutomationSettings: policy } })
@@ -99,20 +123,54 @@ runDatabaseTest('the live PA setup writer stamps an exact watch and preserves le
     async () => [{ id: 'INBOX', name: 'Inbox', excluded: false }, { id: 'Sent', name: 'Sent', excluded: true }],
     async () => ({}), { agentId: reader.id, name: 'Reader', prompt: 'Review',
       source: { version: 1, account: { kind: 'mailbox', id: shared.id } } }), /Inbox has an explicit action/)
-  assert.deepEqual((await prisma.mailboxConnection.findUniqueOrThrow({ where: { id: shared.id } })).mailAutomationSettings, policy)
+  const refusedInbox = await prisma.mailboxConnection.findUniqueOrThrow({ where: { id: shared.id } })
+  assert.deepEqual(refusedInbox.mailAutomationSettings, policy)
   assert.equal(await prisma.agentTrigger.count({ where: { agentId: reader.id } }), 0)
+  await prisma.mailboxConnection.update({ where: { id: shared.id }, data: { mailAutomationSettings: {
+    version: 1, teams: { [team.id]: { defaultAction: 'none', folderActions: { INBOX: 'inherit', Sent: 'none' } } },
+  } } })
+  const reviewed = await mailAutomationSettings(deps, viewer, actor, { id: shared.id, kind: 'mailbox' },
+    { defaultAction: reader.id, folderActions: {} },
+    async () => [{ id: 'INBOX', name: 'Inbox', excluded: false }, { id: 'Sent', name: 'Sent', excluded: true }],
+    async () => ({}), { agentId: reader.id, name: 'Support arrivals', prompt: 'Review only; ask before sending.',
+      source: { version: 1, account: { kind: 'mailbox', id: shared.id } } })
+  assert.ok(reviewed && typeof reviewed === 'object')
+  assert.equal(reviewed.defaultAction, reader.id)
+  assert.deepEqual(reviewed.folderActions, { INBOX: 'inherit', Sent: 'none' })
+  const actualReader = await prisma.agentTrigger.findFirstOrThrow({ where: { agentId: reader.id } })
+  assert.equal(actualReader.name, 'Support arrivals')
+  assert.deepEqual((actualReader.config as Record<string, unknown>)['emailSource'], {
+    version: 1, account: { kind: 'mailbox', id: shared.id },
+  })
   const endpoint = await prisma.commsEndpoint.create({ data: { organizationId: organization.id,
     teamId: team.id, provider: 'email', externalAccountId: shared.id, mailboxConnectionId: shared.id,
     label: 'Shared support', address: shared.address, status: 'active', monitorUserId: user.id } })
   await prisma.commsEndpointGrant.create({ data: { endpointId: endpoint.id, userId: user.id,
     role: 'manager', grantedByUserId: user.id } })
   const genericPolicy = { version: 1, teams: { [team.id]: { defaultAction: reader.id,
-    folderActions: { Sent: 'none' }, routingTriggerIds: { [reader.id]: randomUUID() } } } }
+    folderActions: { Sent: 'none' }, routingTriggerIds: { [reader.id]: actualReader.id } } } }
   await prisma.mailboxConnection.update({ where: { id: shared.id }, data: { mailAutomationSettings: genericPolicy } })
   await assert.rejects(configureEmailTrigger(deps, viewer, actor, reader.id, {
     account: { kind: 'mailbox', id: shared.id }, name: 'Customer replies', instructions: '', replyBehavior: 'draft',
   }), /Inbox has a generic reader/)
   assert.equal(await prisma.commsEndpointAgentAccess.count({ where: { endpointId: endpoint.id } }), 0)
-  assert.deepEqual((await prisma.mailboxConnection.findUniqueOrThrow({ where: { id: shared.id } })).mailAutomationSettings,
-    genericPolicy, 'Clients setup does not clear routing to make its reply role appear effective')
+  const refusedClients = await prisma.mailboxConnection.findUniqueOrThrow({ where: { id: shared.id } })
+  assert.deepEqual(refusedClients.mailAutomationSettings, genericPolicy, 'Clients setup does not clear routing to make its reply role appear effective')
+  const separatePolicy = { ...genericPolicy, teams: { [team.id]: { ...genericPolicy.teams[team.id],
+    folderActions: { INBOX: 'none', Sent: 'none' } } } }
+  await prisma.mailboxConnection.update({ where: { id: shared.id }, data: { mailAutomationSettings: separatePolicy } })
+  const clients = await configureEmailTrigger(deps, viewer, actor, reader.id, {
+    account: { kind: 'mailbox', id: shared.id }, name: 'Customer replies', instructions: '', replyBehavior: 'draft',
+  })
+  assert.equal(clients.kind, 'clients')
+  if (clients.kind === 'clients') assert.equal(clients.source.receivesInbox, true)
+  const acceptedClients = await prisma.mailboxConnection.findUniqueOrThrow({ where: { id: shared.id } })
+  assert.deepEqual(acceptedClients.mailAutomationSettings, separatePolicy, 'No action for the generic reader preserves independent, explicitly configured Clients intake')
+  const candidate = await prisma.agent.create({ data: { organizationId: organization.id, teamId: team.id,
+    ownerUserId: user.id, name: 'Another responder', visibility: 'team' } })
+  await assert.rejects(configureEmailTrigger(deps, viewer, actor, candidate.id, {
+    account: { kind: 'mailbox', id: shared.id }, name: 'Another response', instructions: '', replyBehavior: 'automatic',
+  }), /already answers this channel/)
+  assert.equal((await prisma.commsEndpointAgentAccess.findFirstOrThrow({ where: { endpointId: endpoint.id,
+    mode: { in: ['draft', 'auto'] } } })).agentId, reader.id, 'common setup never replaces the existing primary')
 })

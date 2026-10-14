@@ -43,6 +43,8 @@ test('email setup pins fresh UOA role and team before a lock and rechecks the sa
   const authority = await prepareEmailTriggerAuthority(h.prisma, viewer, actor, h.deps())
   h.lock()
   assert.equal((await authority.viewer(h.prisma))?.isManager, false, 'stale owner claim cannot manage shared email')
+  assert.equal((await authority.viewer(h.prisma))?.uoaMembershipVerified, true,
+    'private agent visibility consumes verified live membership rather than a local membership mirror')
   assert.equal((await authority.decision(h.prisma)).status, 'allowed')
   assert.equal(h.requests(), 1)
   h.revoke()

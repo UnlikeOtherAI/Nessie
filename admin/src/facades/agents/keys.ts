@@ -55,5 +55,7 @@ export const agentKeys = {
   // own fast refetch cadence while something is running, and every existing
   // invalidation of the list already reaches it, so firing or pausing a
   // trigger refreshes what the row says it is doing.
+  emailTriggerOptions: (agentId?: string) => ['agents', agentId, 'email-trigger-options'] as const,
+  triggerSources: (agentId?: string) => ['agents', agentId, 'trigger-sources'] as const,
   triggerActivity: (agentId?: string) => ['agents', agentId, 'triggers', 'activity'] as const,
 }

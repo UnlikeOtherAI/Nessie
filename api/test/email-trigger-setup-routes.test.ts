@@ -1,14 +1,25 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { PrismaClient } from '@prisma/client'
+import { createAgentTrigger, ensurePersonalAssistantHome, isAgentTriggerAccessibleToActor,
+  resolveAgentTriggerHolder } from '@nessie/team-admin'
 import { createAccountsHarness } from './accounts-harness.js'
 import { registerEmailTriggerSetupRoutes } from '../src/routes/trigger-email-setup.js'
+import { registerTriggerReadRoutes } from '../src/routes/trigger-reads.js'
 
 const databaseTest = process.env.DATABASE_URL ? test : test.skip
 
 databaseTest('email source routes pass the actual requester and recheck live admission before their strict DTO', async t => {
   const prisma = new PrismaClient()
-  const h = await createAccountsHarness(prisma, registerEmailTriggerSetupRoutes)
+  const h = await createAccountsHarness(prisma, (app, deps) => {
+    registerEmailTriggerSetupRoutes(app, deps)
+    registerTriggerReadRoutes(app, { ...deps,
+      resolveAgentTriggerHolder: (actor, id) => resolveAgentTriggerHolder(prisma, actor, id),
+      isTriggerAccessibleToActor: (actor, record) => record.agentId
+        ? isAgentTriggerAccessibleToActor(prisma, actor, { agentId: record.agentId, id: record.id })
+        : Promise.resolve(false),
+    })
+  })
   t.after(async () => { await h.close(); await prisma.$disconnect() })
   h.as('admin')
   await prisma.agentBinding.create({ data: { agentId: h.ids.agentShared, channelId: h.ids.channel } })
@@ -37,4 +48,39 @@ databaseTest('email source routes pass the actual requester and recheck live adm
   const revoked = await h.app.inject({ method: 'GET', url })
   assert.equal(revoked.statusCode, 404, 'stale admin session claim cannot read the manager-only source projection')
   assert.equal(revoked.json().error.code, 'EMAIL_TRIGGER_UNAVAILABLE')
+  h.as('member')
+  const pa = await prisma.agent.create({ data: { organizationId: h.ids.organizationId, name: 'Personal Assistant',
+    agentKind: 'personal_assistant', systemManaged: true, delegationMode: 'act_as_requesting_user', surfacePolicy: 'dm_only' } })
+  const home = await ensurePersonalAssistantHome(prisma, { agentId: pa.id,
+    organizationId: h.ids.organizationId, teamId: h.ids.team, userId: h.ids.users.member })
+  const child = await prisma.thread.create({ data: { channelId: home.channelId, title: 'Decision emails' } })
+  const launchOrigin = { organizationId: h.ids.organizationId, teamId: h.ids.team, userId: h.ids.users.member }
+  const trigger = await createAgentTrigger(prisma, pa.id, { type: 'event', name: 'Legacy business notification',
+    targetChannelId: home.channelId, targetThreadId: child.id,
+    config: { events: ['comms.email.received'], filter: { connectionId: h.ids.mailboxPersonal, source: 'mailbox' },
+      prompt: 'Preserve this notification.' } }, { authorUserId: h.ids.users.member, launchOrigin: launchOrigin as never })
+  assert.ok(trigger)
+  const owned = await h.app.inject({ method: 'GET', url: '/api/agents/' + pa.id + '/triggers' })
+  assert.equal(owned.statusCode, 200, owned.body)
+  assert.equal(owned.json().data[0]?.targetThreadId, child.id, 'a member reads their own private PA destination')
+  const detail = await h.app.inject({ method: 'GET', url: '/api/triggers/' + trigger.id })
+  assert.equal(detail.statusCode, 200, detail.body)
+  assert.equal(detail.json().data.config.emailSource, undefined, 'legacy read never adopts stamped sending authority')
+  const history = await h.app.inject({ method: 'GET', url: '/api/triggers/' + trigger.id + '/history' })
+  assert.equal(history.statusCode, 200, history.body)
+  assert.deepEqual(history.json().data, [])
+  const activity = await h.app.inject({ method: 'GET', url: '/api/agents/' + pa.id + '/triggers/activity' })
+  assert.equal(activity.statusCode, 200, activity.body)
+  h.as('other')
+  await prisma.teamMember.create({ data: { teamId: h.ids.team, userId: h.ids.users.other } })
+  const foreign = await h.app.inject({ method: 'GET', url: '/api/triggers/' + trigger.id })
+  assert.equal(foreign.statusCode, 404, 'another current team member cannot read this private watch')
+  const foreignHistory = await h.app.inject({ method: 'GET', url: '/api/triggers/' + trigger.id + '/history' })
+  assert.equal(foreignHistory.statusCode, 404)
+  const foreignList = await h.app.inject({ method: 'GET', url: '/api/agents/' + pa.id + '/triggers' })
+  assert.equal(foreignList.statusCode, 200, foreignList.body)
+  assert.deepEqual(foreignList.json().data, [])
+  const foreignActivity = await h.app.inject({ method: 'GET', url: '/api/agents/' + pa.id + '/triggers/activity' })
+  assert.equal(foreignActivity.statusCode, 200, foreignActivity.body)
+  assert.deepEqual(foreignActivity.json().data, [])
 })

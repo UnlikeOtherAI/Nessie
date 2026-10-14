@@ -1,6 +1,6 @@
 import { Prisma } from '@prisma/client'
 import { isJsonRecord, loadLedgerIdentitySettings } from '@nessie/runtime'
-import { EmailTriggerSetupSchema, EmailTriggerSourceSchema, mailAutomationTeamSettings,
+import { EmailTriggerSetupSchema, EmailTriggerSourceSchema,
   type AuthorizedActionContext, type EmailTriggerSetup, type EmailTriggerSetupResult } from '@nessie/schemas'
 import { setCommsEndpointAgentAccess } from './comms-endpoint-agents.js'
 import { authorizeCommsEndpointReader } from './comms-endpoint-monitor.js'
@@ -79,7 +79,9 @@ export const configureEmailTrigger = async (
     if (!incomingMailActions) throw unavailable()
     return { kind: 'clients', source, incomingMailActions }
   }
-  if (!account.readerEligible || (personalAssistant && !account.personal)) throw unavailable()
+  if (!account.readerEligible) throw new EmailTriggerSetupError('EMAIL_TRIGGER_READER_ACCESS_REQUIRED',
+    'This agent needs mailbox read access and enabled mail tools. Review Access on the registered account.', 403)
+  if (personalAssistant && !account.personal) throw unavailable()
   const source = EmailTriggerSourceSchema.parse({ version: 1, account: input.account,
     ...(input.senderAccount ? { senderAccount: input.senderAccount } : {}) })
   if (!personalAssistant) {
@@ -109,7 +111,9 @@ export const configureEmailTrigger = async (
     if (input.account.kind === 'mailbox') {
       await tx.$queryRaw`SELECT id FROM mailbox_connections WHERE id = ${input.account.id}::uuid FOR UPDATE`
     } else await tx.$queryRaw`SELECT id FROM comms_connections WHERE id = ${input.account.id}::uuid FOR UPDATE`
-    if (!await writeAuthority.viewer(tx as unknown as typeof deps.prisma)) throw unavailable()
+    const lockedViewer = await writeAuthority.viewer(tx as unknown as typeof deps.prisma)
+    if (!lockedViewer) throw unavailable()
+    viewer = lockedViewer
     const locked = input.account.kind === 'mailbox'
       ? await tx.mailboxConnection.findFirst({ where: { id: input.account.id, organizationId: viewer.organizationId,
         ownerUserId: viewer.userId, teamId: null, status: 'active' }, select: { mailAutomationSettings: true } })
@@ -119,16 +123,12 @@ export const configureEmailTrigger = async (
     if (!locked || !await mailAutomationAgentAuthorized(tx as unknown as typeof deps.prisma, {
       accountId: input.account.id, source: input.account.kind, organizationId: viewer.organizationId,
       teamId: viewer.teamId, ownerUserId: viewer.userId, agentId,
+      uoaMembershipVerified: viewer.uoaMembershipVerified,
     })) throw unavailable()
-    const policy = mailAutomationTeamSettings(locked.mailAutomationSettings, viewer.teamId)
-    if (policy?.defaultAction && policy.defaultAction !== 'none' && policy.defaultAction !== agentId) {
-      throw new EmailTriggerSetupError('EMAIL_TRIGGER_READER_CONFLICT',
-        'This mailbox already has another incoming reader. Change that decision in its mailbox settings first.')
-    }
     const incoming = emailTriggerIncomingActions(locked.mailAutomationSettings, viewer.teamId)
-    if (incoming.inboxEffectiveAction !== 'none' && incoming.inboxEffectiveAction !== agentId) {
+    if (incoming.inboxEffectiveAction !== 'none') {
       throw new EmailTriggerSetupError('EMAIL_TRIGGER_INBOX_OVERRIDE',
-        'Inbox already has another reader. Change Incoming mail actions before setting up this private watch.')
+        'Inbox has a generic reader. Choose No action in Incoming mail actions before setting up this independent private watch.')
     }
     const target = input.targetChannelId || input.targetThreadId ? input
       : await ensurePersonalAssistantHomeInTransaction(tx, { agentId,

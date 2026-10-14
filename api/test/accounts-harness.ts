@@ -1,4 +1,3 @@
-import { isAdminActor } from '@nessie/schemas'
 import { randomUUID } from 'node:crypto'
 
 import type { PrismaClient } from '@prisma/client'

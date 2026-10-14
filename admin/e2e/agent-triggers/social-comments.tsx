@@ -41,7 +41,7 @@ const endpoints = {
     }),
     endpoint(COMMENT_ENDPOINTS.mailbox, {
       label: 'Support mailbox', address: 'support@harbourbooks.test', provider: 'email',
-      canManageAgents: false, commentsAllowed: false,
+      canManageAgents: true, commentsAllowed: false,
     }),
   ],
   availableMailboxes: [],
