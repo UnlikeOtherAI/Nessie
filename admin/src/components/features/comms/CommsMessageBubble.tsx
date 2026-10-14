@@ -113,7 +113,8 @@ export const CommsMessageBubble = ({ canUpdateState, message, onDisposition, pro
         ) : null}
       </article>
       {billingFailure && (
-        <BillingRecoveryNotice sms message={billingText(`recovery.${billingFailure}`)} />
+        <BillingRecoveryNotice sms unconfirmedSms={billingFailure === 'smsBillingNotSent'}
+          message={billingText(`recovery.${billingFailure}`)} />
       )}
       </div>
       {items.length > 0 ? (

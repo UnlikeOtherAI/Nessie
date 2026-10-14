@@ -383,10 +383,11 @@
     "retry": "Intentar de nuevo",
     "back": "Volver al trabajo",
     "smsCreditsNotSent": "Mensaje no enviado: tu equipo no tenía suficientes créditos.",
-    "smsBillingNotSent": "Mensaje no enviado: la facturación no estaba disponible. Comprueba los créditos de tu equipo antes de volver a intentarlo.",
+    "smsBillingNotSent": "Mensaje no enviado: no se pudo confirmar la facturación. Vuelve a intentarlo o contacta con el servicio de asistencia.",
     "smsManagerNext": "Añade créditos y vuelve a enviar el mensaje.",
     "smsMemberNext": "Pide al responsable de facturación que añada créditos y vuelve a enviar el mensaje.",
-    "addCredits": "Añadir créditos"
+    "addCredits": "Añadir créditos",
+    "contactSupport": "Contactar con asistencia"
   },
   "region": {
     "title": "Región de facturación",

@@ -243,7 +243,8 @@ comparison. An already accepted chat message is never resubmitted by this notice
 Clients SMS saves UOA's typed `BILLING_SMS_INSUFFICIENT_CREDITS` refusal on the
 failed message. The localized reason and recovery action remain visible after
 reopening the conversation. Historical `PREPAID_UNAVAILABLE` failures say only
-that billing was unavailable; they never claim a confirmed credit shortage.
+that billing could not be confirmed and offer the support contact; they never
+claim a confirmed credit shortage or suggest another purchase as the fix.
 The first-message form retains its confirmed shortage with its saved draft.
 Billing managers see Add credits; regular members can use UOA's current enabled
 funding-request action in place, with delivered, undelivered and failed outcomes,
