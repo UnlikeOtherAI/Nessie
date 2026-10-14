@@ -44,6 +44,19 @@ test('ordinary MCP cancellation uses recorded identity without turning a sweep i
   await assert.rejects(stopExecutorMcpProcessTree(undefined, control, identity), /cannot request custody release/u)
 })
 
+test('an emptied POSIX group and visible tree still cannot prove escaped descendants stopped', async () => {
+  const start = 'Tue Sep 23 10:00:00 2026'
+  let reads = 0
+  const signals: number[] = []
+  const control = createCodingProcessControl('darwin', { termGraceMs: 0,
+    ps: async () => ++reads === 1 ? `999999 1 999999 ${start}` : `1 0 1 ${start}`,
+    signal: (pid) => { signals.push(pid) },
+  })
+  assert.equal(await control.stopTree!({ pid: 999_999, startedAt: String(Date.UTC(2026, 8, 23, 10) / 1_000) }), 'unknown')
+  assert.ok(signals.includes(-999_999), 'the operational group sweep still runs')
+  assert.ok(reads >= 3, 'absence was confirmed by a fresh table after signalling')
+})
+
 test('stdio transport retains birth generation even without a personal execution lease', async () => {
   const control = createCodingProcessControl()
   control.identify = async (pid) => ({ pid, startedAt: '100' })
