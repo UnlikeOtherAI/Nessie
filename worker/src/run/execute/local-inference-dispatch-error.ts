@@ -53,4 +53,3 @@ export const localInferenceExpiryError = (attempt: {
     : accepted ? 'local_generation_deadline' : 'local_pickup_deadline'
   return new LocalInferenceDispatchError('The local inference attempt timed out.', { notice })
 }
-

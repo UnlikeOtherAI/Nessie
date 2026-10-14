@@ -73,4 +73,3 @@ export const recoverCompletedLocalInferenceResult = async (input: {
   }
   return final
 }
-

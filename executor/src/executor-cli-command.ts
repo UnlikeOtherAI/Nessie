@@ -341,4 +341,3 @@ export const parseCommand = (args: string[]): ParsedCommand => {
   }
   return usage()
 }
-

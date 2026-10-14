@@ -61,4 +61,3 @@ export const reconcilePersonalInferenceAttemptInterruption = async (
   return await readRootInferenceReservationState(tx, identity.rootReservationRunId,
     identity.rootReservationInvocationId) === 'unknown'
 }
-

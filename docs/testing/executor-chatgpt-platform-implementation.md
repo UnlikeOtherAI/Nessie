@@ -102,3 +102,31 @@ agent's editor reconciled its explicit conversation against the channel query's
 temporary empty list, then selected the first room after loading. It now waits
 for that shared channel read (and offers its standard retry on failure) before
 seeding the draft. The existing browser journey retains its conversation assertion.
+
+## Combined branch verification
+
+After merging current main, the server/executor focused gate at `d1b07c881`
+passed120/120 tasks on Maxis, with the exclusive migrated PostgreSQL database.
+Admin lint/typecheck passed22/22 at `37adbaa90` after installing the current frozen
+lockfile. The personal permission journey passed70 cases, the complete trigger
+journey passed at `8ec74abcb`, and the shared console passed28 ChatGPT and14
+Windows opt-in pairing flows plus its ordinary Windows/macOS regression. MSI
+producer19/19 and macOS packaging21/21 passed. English phone and French desktop
+automation screenshots, and the Windows account/pairing phone screenshots, were
+visually inspected; no clipped controls or horizontal overflow were found.
+
+On dictator at `791a66230`, native39/39, Desktop companion42/42, strict repository
+SwiftLint and menu-bar XCTest103/103 passed again. The complete unsigned pipeline
+at `9d50630a3` produced a working packaged version command and both candidates
+under `/Users/dictator/.nessie/testing/executor-custody/2026-10-14-9d50630a3`:
+
+- DMG SHA-256 `7dc8b4c5b85b7eba933e92235ef2a92d89808c582aacd0c102b9ac1c766243ab`.
+- Custody PKG SHA-256 `d8c760987ea4251641ac4b432f392064ad45c93e8364737304000c9c118943d2`,
+  manifest prefix `d586f7a7faf6`.
+
+The unsigned app's finalized manifest exercises the complete custody layout;
+it grants no eligibility and the native publisher gate still rejects these bytes.
+Both artifacts are read-only and explicitly marked DO-NOT-INSTALL. Browser evidence
+is durable under `C:/Users/ondre/.nessie/testing/chatgpt-integrated-68c7` on Maxis.
+All verification servers and native test children have stopped normally. Original
+Linux databases and mock-only packages remain preserved outside worktrees.
