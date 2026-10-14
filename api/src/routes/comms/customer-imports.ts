@@ -1,7 +1,7 @@
 import { createMcpSecretResolver } from '@nessie/mcp-manage'
-import { CommsCustomerImportCreateSchema, CommsCustomerImportExecuteSchema,
-  CommsCustomerImportMappingBodySchema, CommsCustomerImportRetrySchema, CommsCustomerImportSelectionSchema,
-  COMMS_CUSTOMER_IMPORT_LIMITS } from '@nessie/schemas'
+import { CommsCustomerImportChoiceSchema, CommsCustomerImportCreateSchema, CommsCustomerImportExecuteSchema,
+  CommsCustomerImportMappingBodySchema, CommsCustomerImportPeopleSchema, CommsCustomerImportRetrySchema,
+  CommsCustomerImportSelectionSchema, COMMS_CUSTOMER_IMPORT_LIMITS } from '@nessie/schemas'
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
 import { z } from 'zod'
 import { createApiResponse, parseInput, sendApiError } from '../../lib/api.js'
@@ -10,7 +10,11 @@ import { CustomerImportError } from '../../services/comms/customer-import/errors
 import type { CustomerImportDeps } from '../../services/comms/customer-import/deps.js'
 import { createCustomerImport, previewCustomerImport, mapCustomerImport, validateCustomerImport,
   confirmCustomerImport, cancelCustomerImport } from '../../services/comms/customer-import/preparation.js'
+import { chooseCustomerImportPeople, prepareCustomerImport } from '../../services/comms/customer-import/auto-prepare.js'
 import { executeCustomerImportPage } from '../../services/comms/customer-import/execution.js'
+import { listCustomerImportPeople } from '../../services/comms/customer-import/people.js'
+import { continueCustomerImportRead } from '../../services/comms/customer-import/remote-read.js'
+import { createRemoteSourceFor } from '../../services/comms/import-sources/remote-sources.js'
 import { exportCustomerImportIssues } from '../../services/comms/customer-import/export.js'
 import { readCustomerImport } from '../../services/comms/customer-import/view.js'
 import { listCustomerImportSources } from '../../services/comms/customer-import/sources.js'
@@ -23,6 +27,9 @@ import { deepCrmConnectionFor, sendCustomerProviderError } from './customer-read
 const Id = z.object({ id: z.string().uuid() }).strict()
 const ProgressQuery = z.object({ afterOrdinal: z.coerce.number().int().min(0).default(0),
   limit: z.coerce.number().int().min(1).max(200).default(200) }).strict()
+const PeopleQuery = z.object({ afterOrdinal: z.coerce.number().int().min(0).default(0),
+  limit: z.coerce.number().int().min(1).max(COMMS_CUSTOMER_IMPORT_LIMITS.peoplePage)
+    .default(COMMS_CUSTOMER_IMPORT_LIMITS.peoplePage) }).strict()
 const SourcesQuery = z.object({ query: z.string().trim().min(1).max(200).optional(),
   cursor: z.string().uuid().optional() }).strict()
 const Empty = z.object({}).strict()
@@ -32,7 +39,10 @@ export const registerCommsCustomerImportRoutes = (app: FastifyInstance, deps: Ro
   const knowledge = createKnowledgeAccess(deps)
   const secretResolver = createMcpSecretResolver(deps.prisma, deps.encryptionKeyRing)
   const service: CustomerImportDeps = { prisma: deps.prisma, encryption: deps.encryptionKeyRing,
-    modelClient: deps.sharedModelClient,
+    modelClient: deps.sharedModelClient, textModel: deps.sharedModelClient,
+    remoteSourceFor: createRemoteSourceFor({
+      prisma: deps.prisma, encryptionKeyRing: deps.encryptionKeyRing, secretResolver,
+    }),
     source: { prisma: deps.prisma, fileService: deps.fileService, accessFor: async (actor) => {
       if (!(await checkPolicy(deps.prisma, actor, 'knowledge_page', 'read')).allowed) {
         throw new CustomerImportError(403, 'IMPORT_SOURCE_DENIED', 'Documents access is not permitted.')
@@ -89,8 +99,22 @@ export const registerCommsCustomerImportRoutes = (app: FastifyInstance, deps: Ro
     if (!params || !body) return reply
     return createApiResponse(await mapCustomerImport(service, actor, params.id, body.mappings))
   }))
+  app.get('/api/comms/customer-imports/:id/people', (request, reply) => act(request, reply, false, async (actor) => {
+    const params = parseInput(Id, request.params, reply, 'params')
+    const query = parseInput(PeopleQuery, request.query, reply, 'query')
+    if (!params || !query) return reply
+    return createApiResponse(CommsCustomerImportPeopleSchema.parse(
+      await listCustomerImportPeople(service, actor, params.id, query.afterOrdinal, query.limit)))
+  }))
+  app.put('/api/comms/customer-imports/:id/choice', (request, reply) => act(request, reply, true, async (actor) => {
+    const params = parseInput(Id, request.params, reply, 'params')
+    const body = parseInput(CommsCustomerImportChoiceSchema, request.body, reply)
+    if (!params || !body) return reply
+    return createApiResponse(await chooseCustomerImportPeople(service, actor, params.id, body))
+  }))
   const mutations = { suggest: previewCustomerImport, validate: validateCustomerImport,
-    confirm: confirmCustomerImport, cancel: cancelCustomerImport }
+    confirm: confirmCustomerImport, cancel: cancelCustomerImport,
+    read: continueCustomerImportRead, prepare: prepareCustomerImport }
   for (const [action, operation] of Object.entries(mutations)) {
     app.post(`/api/comms/customer-imports/:id/${action}`, (request, reply) => act(request, reply, true, async (actor) => {
       const params = parseInput(Id, request.params, reply, 'params')

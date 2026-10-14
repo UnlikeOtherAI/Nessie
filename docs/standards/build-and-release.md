@@ -91,6 +91,15 @@ live in `executor/windows-common`; run its tests as well as each native host.
   Cold Linux compilation exceeded its default 2 GiB even in packages that load
   Prisma types only transitively. Keep this allowance on compiler processes;
   tests and application runtime processes retain their own ordinary budgets.
+  The API is the one exception, at 6 GiB (`--max-old-space-size=6144`) on both
+  its build and its typecheck: it is the package that checks the whole Prisma
+  client against every route and service, and its cold compile exceeded 5 GiB
+  on 2026-10-14 (about 4.2 GiB two weeks earlier), failing Build, the app
+  Production Image and Multi-Instance Smoke with `JavaScript heap out of
+  memory` and no TypeScript error. Emitting no declaration files would not
+  buy real room: without them the compile still fails at 4.8 GiB, so the
+  check itself is what needs it. A further raise is not the next answer: at
+  that rate of growth the API's types need reducing instead.
   CI typecheck/build, test prerequisite builds, smoke dependency builds and
   production image dependency builds allow at most two concurrent compilers.
   The root Turbo wrapper also defaults compile tasks to two outside CI (one when explicitly requested).
@@ -101,7 +110,7 @@ live in `executor/windows-common`; run its tests as well as each native host.
   `api/tsconfig.build.json`. Turbo's normal `^build` prerequisite produces those
   declarations before the API compiles. Otherwise the worker's source-facing
   type exports make the API recheck the embedded worker implementation as well,
-  pushing a cold declaration build close to the 5 GiB heap limit. Keep the
+  pushing a cold declaration build close to its former 5 GiB heap limit. Keep the
   runtime package exports and the ordinary source-based `^typecheck` chain:
   this consumer boundary changes neither the worker's public types nor runtime
   module resolution. Diagnose cold builds without a prior API `.tsbuildinfo`;

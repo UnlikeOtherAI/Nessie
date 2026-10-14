@@ -443,6 +443,13 @@ export const createCommsFixtures = ({ meta: withMeta = false } = {}) => {
           firstSeenAt: '2026-09-25T08:15:00.000Z', lastSeenAt: now }],
       } })
     }
+    // A team with no lists, on a server that offers a file and nothing else to
+    // import from: what every suite sees unless it mocks these itself.
+    if (pathname === '/api/comms/contact-lists' && method === 'GET') return json(route, { lists: [] })
+    if (pathname === '/api/comms/import-sources' && method === 'GET') return json(route, {
+      mailchimp: { available: false }, linkedin: { available: false },
+      hubspot: { state: 'not_connected', account: null }, text: { available: false },
+    })
     if (pathname === '/api/comms/contact-suggestions') {
       return json(route, { rows: [], page: 1, pageCount: 1, total: 0 })
     }
