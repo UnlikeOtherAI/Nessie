@@ -1,10 +1,11 @@
 import { execFile } from 'node:child_process'
 import { promisify } from 'node:util'
-import { createHash, createPublicKey } from 'node:crypto'
+import { createHash, createPrivateKey, createPublicKey } from 'node:crypto'
 import { isAbsolute } from 'node:path'
 import { z } from 'zod'
 import { ExecutorChatgptDelegationChallengeRequestSchema, ExecutorChatgptDelegationChallengeSchema,
-  ExecutorChatgptDelegationConfirmSchema, ExecutorChatgptContextSchema, canonicalExecutorJson } from '@nessie/schemas'
+  ExecutorChatgptDelegationConfirmSchema, ExecutorChatgptContextSchema, ExecutorChatgptDisconnectSchema,
+  canonicalExecutorJson } from '@nessie/schemas'
 import { loadExecutorState } from './state-store.js'
 import { packagedNativeHelperPath } from './state-security.js'
 import { signExecutorDaemonPayload } from './daemon-signature.js'
@@ -12,10 +13,14 @@ import { executorApi } from './api-client.js'
 import { randomOAuthValue } from './chatgpt-oauth-provider.js'
 
 const Operation = z.discriminatedUnion('operation', [
+  z.object({ operation:z.literal('pairing') }).strict(),
+  z.object({ operation:z.literal('scope'),profileId:z.string().uuid() }).strict(),
   z.object({ operation: z.literal('prepare'), profileId: z.string().uuid(), publicKey: z.string().min(32).max(1024) })
     .strict(),
   z.object({ operation: z.literal('confirm'), challengeId: z.string().uuid(), digest: z.string().regex(/^[a-f0-9]{64}$/u),
-    companionSignature: z.string().min(32).max(1024) }).strict(),
+    companionSignature: z.string().min(32).max(1024),nonce:z.string().regex(/^[A-Za-z0-9_-]{32,128}$/u) }).strict(),
+  z.object({ operation:z.literal('disconnect'),profileId:z.string().uuid(),serverOrigin:z.string().url().max(512),
+    organizationId:z.string().uuid(),teamId:z.string().uuid() }).strict(),
 ])
 const execute = promisify(execFile)
 
@@ -42,21 +47,45 @@ export const runChatgptServiceAttestation = async (args: string[]): Promise<bool
   const state = await loadExecutorState(args[3]!)
   if (!state.connectionEpoch) throw new Error('chatgpt_service_pairing_unavailable')
   const base = { executorId: state.executorId, connectionEpoch: state.connectionEpoch,
-    observedAt: new Date().toISOString(), nonce: randomOAuthValue() }
+    observedAt: new Date().toISOString(), nonce: operation.operation==='confirm' ? operation.nonce : randomOAuthValue() }
+  const machine = createPrivateKey({format:'der',type:'pkcs8',key:Buffer.from(state.machinePrivateKey,'base64url')})
+  if (machine.asymmetricKeyType!=='ed25519') throw new Error('chatgpt_service_pairing_unavailable')
+  const machinePublicKey = createPublicKey(machine).export({format:'der',type:'spki'}).toString('base64url')
+  const supplied = Buffer.from(state.machinePublicKey,'base64url')
+  const machineBytes=Buffer.from(machinePublicKey,'base64url')
+  if (!supplied.equals(machineBytes) && !supplied.equals(machineBytes.subarray(-32))) {
+    throw new Error('chatgpt_service_pairing_unavailable')
+  }
+  const pairing={kind:'windows-service' as const,executorId:state.executorId,
+    apiBaseUrl:new URL(state.apiBaseUrl).origin,connectionEpoch:state.connectionEpoch,
+    machinePublicKeyFingerprint:`sha256:${createHash('sha256').update(machineBytes).digest('hex')}`}
   const assertPairingCurrent = async () => {
     const current = await loadExecutorState(args[3]!)
     if (current.executorId !== state.executorId || current.apiBaseUrl !== state.apiBaseUrl
       || current.connectionEpoch !== state.connectionEpoch || current.machinePublicKey !== state.machinePublicKey
       || current.machinePrivateKey !== state.machinePrivateKey) throw new Error('chatgpt_service_pairing_fenced')
   }
-  if (operation.operation === 'prepare') {
-    const keyBytes = Buffer.from(operation.publicKey, 'base64url')
+  if (operation.operation==='pairing') {
+    await assertPairingCurrent()
+    process.stdout.write(`${JSON.stringify(pairing)}\n`)
+  } else if (operation.operation==='disconnect') {
+    if (operation.serverOrigin!==pairing.apiBaseUrl) throw new Error('chatgpt_service_disconnect_fenced')
+    const request={...base,profileId:operation.profileId,serverOrigin:operation.serverOrigin,
+      organizationId:operation.organizationId,teamId:operation.teamId}
+    z.object({disconnected:z.literal(true)}).strict().parse(await executorApi.personalChatgpt(state.apiBaseUrl,
+      'disconnect',ExecutorChatgptDisconnectSchema.parse({...request,
+        signature:signExecutorDaemonPayload(state.machinePrivateKey,'chatgpt.disconnect',request)})))
+    await assertPairingCurrent()
+    process.stdout.write(`${JSON.stringify({disconnected:true,pairing})}\n`)
+  } else if (operation.operation === 'prepare' || operation.operation==='scope') {
+    const publicKeyValue=operation.operation==='prepare' ? operation.publicKey : machinePublicKey
+    const keyBytes = Buffer.from(publicKeyValue, 'base64url')
     const publicKey = createPublicKey({ format: 'der', type: 'spki', key: keyBytes })
     if (publicKey.asymmetricKeyType !== 'ed25519'
-      || publicKey.export({ format: 'der', type: 'spki' }).toString('base64url') !== operation.publicKey) {
+      || publicKey.export({ format: 'der', type: 'spki' }).toString('base64url') !== publicKeyValue) {
       throw new Error('chatgpt_service_companion_key_invalid')
     }
-    const request = { ...base, profileId: operation.profileId, publicKey: operation.publicKey,
+    const request = { ...base, profileId: operation.profileId, publicKey: publicKeyValue,
       serverOrigin: new URL(state.apiBaseUrl).origin }
     const challenge = ExecutorChatgptDelegationChallengeSchema.parse(await executorApi.personalChatgpt(state.apiBaseUrl,
       'challenge', ExecutorChatgptDelegationChallengeRequestSchema.parse({ ...request,
@@ -71,7 +100,7 @@ export const runChatgptServiceAttestation = async (args: string[]): Promise<bool
       throw new Error('chatgpt_service_challenge_fenced')
     }
     await assertPairingCurrent()
-    process.stdout.write(`${JSON.stringify(challenge)}\n`)
+    process.stdout.write(`${JSON.stringify({pairing,challenge})}\n`)
   } else {
     const request = { ...base, challengeId: operation.challengeId, digest: operation.digest,
       companionSignature: operation.companionSignature }
@@ -84,7 +113,7 @@ export const runChatgptServiceAttestation = async (args: string[]): Promise<bool
       throw new Error('chatgpt_service_delegation_fenced')
     }
     await assertPairingCurrent()
-    process.stdout.write(`${JSON.stringify(delegated)}\n`)
+    process.stdout.write(`${JSON.stringify({pairing,context:delegated})}\n`)
   }
   return true
 }

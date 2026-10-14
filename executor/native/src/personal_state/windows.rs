@@ -130,6 +130,10 @@ pub fn ensure_directory(value: &str) -> Result<(), NativeError> {
     Ok(())
 }
 
+#[path = "windows_clearance.rs"]
+mod clearance;
+pub use clearance::verify_deletion;
+
 struct MutationLock(File);
 impl MutationLock {
     fn acquire(path: &Path) -> Result<Self, NativeError> {

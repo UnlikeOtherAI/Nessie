@@ -1,6 +1,6 @@
-import { createHash, createPrivateKey, createPublicKey, sign } from 'node:crypto'
+import { createHash, createPrivateKey, createPublicKey } from 'node:crypto'
 import {
-  canonicalExecutorJson, canonicalExecutorPayload, ExecutorChatgptContextSchema,
+  canonicalExecutorJson, ExecutorChatgptContextSchema,
   ExecutorChatgptDelegationChallengeRequestSchema, ExecutorChatgptDelegationChallengeSchema,
   ExecutorChatgptDelegationConfirmSchema, samePersonalInferenceCustodian,
   type ExecutorChatgptContext, type PersonalChatgptConnectIntent,
@@ -11,19 +11,16 @@ import { signExecutorDaemonPayload } from './daemon-signature.js'
 import { loadExecutorState, type ExecutorLocalState } from './state-store.js'
 import { PersonalInferenceProtectionError } from './personal-inference-paths.js'
 import type { ChatgptProfileRecord } from './chatgpt-profile-records.js'
+import { chatgptCompanionFingerprint, signChatgptCompanionProof, type ChatgptCompanionKey } from './chatgpt-companion-proof.js'
+import { WindowsServiceChatgptAuthority, windowsServiceExecutorId,
+  type WindowsServicePairing } from './chatgpt-windows-service-authority.js'
+
+export { chatgptCompanionFingerprint, type ChatgptCompanionKey } from './chatgpt-companion-proof.js'
 
 const refuse = (): never => { throw new PersonalInferenceProtectionError('chatgpt_owner_authority_unavailable') }
-export type ChatgptCompanionKey = { publicKey: string; privateKey: string }
-export const chatgptCompanionFingerprint = (key: ChatgptCompanionKey): string => {
-  const bytes = Buffer.from(key.publicKey, 'base64url')
-  const publicKey = createPublicKey({ format: 'der', type: 'spki', key: bytes })
-  const privateKey = createPrivateKey({ format: 'der', type: 'pkcs8', key: Buffer.from(key.privateKey, 'base64url') })
-  if (publicKey.asymmetricKeyType !== 'ed25519' || privateKey.asymmetricKeyType !== 'ed25519'
-    || publicKey.export({ format: 'der', type: 'spki' }).toString('base64url') !== key.publicKey
-    || createPublicKey(privateKey).export({ format: 'der', type: 'spki' }).toString('base64url')
-      !== key.publicKey) refuse()
-  return `sha256:${createHash('sha256').update(bytes).digest('hex')}`
-}
+export type ChatgptPairingReference = ExecutorLocalState | WindowsServicePairing
+export const readChatgptPairingReference = async (reference: string): Promise<ChatgptPairingReference> =>
+  windowsServiceExecutorId(reference) ? new WindowsServiceChatgptAuthority(reference).read() : loadExecutorState(reference)
 
 export const validateChatgptPairingState = (
   state: ExecutorLocalState, intent: PersonalChatgptConnectIntent,
@@ -34,7 +31,9 @@ export const validateChatgptPairingState = (
 }
 export const matchingChatgptPairing = async (
   stateDirectory: string, intent: PersonalChatgptConnectIntent,
-): Promise<ExecutorLocalState> => validateChatgptPairingState(await loadExecutorState(stateDirectory), intent)
+): Promise<ChatgptPairingReference> => windowsServiceExecutorId(stateDirectory)
+  ? new WindowsServiceChatgptAuthority(stateDirectory).matching(intent)
+  : validateChatgptPairingState(await loadExecutorState(stateDirectory), intent)
 
 /** Pairing-code state retains raw Ed25519 bytes; delegation always uses canonical SPKI. */
 export const chatgptPreparationPublicKey = (state: ExecutorLocalState): string => {
@@ -52,6 +51,7 @@ export const chatgptPreparationPublicKey = (state: ExecutorLocalState): string =
 export const prepareChatgptPairingPrincipal = async (
   stateDirectory: string, profileId: string,
 ) => {
+  if (windowsServiceExecutorId(stateDirectory)) return new WindowsServiceChatgptAuthority(stateDirectory).principal(profileId)
   const state = await loadExecutorState(stateDirectory)
   if (!state.connectionEpoch) return refuse()
   const apiOrigin = new URL(state.apiBaseUrl).origin
@@ -97,6 +97,8 @@ export const renewChatgptProfileAuthority = async (input: {
   /** Explicit fixture dependency; production always reloads owner-local paired state. */
   readState?: () => Promise<ExecutorLocalState>
 }): Promise<ExecutorChatgptContext> => {
+  if (windowsServiceExecutorId(input.stateDirectory)) return new WindowsServiceChatgptAuthority(input.stateDirectory)
+    .renew({ intent: input.intent, profile: input.profile, key: input.key })
   const api = input.api ?? executorApi
   const now = input.now ?? Date.now
   const read = input.readState ?? (() => loadExecutorState(input.stateDirectory))
@@ -125,10 +127,7 @@ export const renewChatgptProfileAuthority = async (input: {
   const proof = { challengeId: challenge.challengeId, digest: challenge.digest }
   const confirmation = { executorId: state.executorId, connectionEpoch: state.connectionEpoch!,
     observedAt: new Date(now()).toISOString(), nonce: randomOAuthValue(), ...proof,
-    companionSignature: sign(null,
-      Buffer.from(canonicalExecutorPayload('nessie.executor.personal-host.prove.v1', proof)),
-      createPrivateKey({ format: 'der', type: 'pkcs8', key: Buffer.from(input.key.privateKey, 'base64url') }))
-      .toString('base64url') }
+    companionSignature: signChatgptCompanionProof(input.key, proof) }
   const context = ExecutorChatgptContextSchema.parse(await api.personalChatgpt(state.apiBaseUrl,
     'delegate', ExecutorChatgptDelegationConfirmSchema.parse({ ...confirmation,
       signature: signExecutorDaemonPayload(state.machinePrivateKey, 'chatgpt.delegate', confirmation) })))

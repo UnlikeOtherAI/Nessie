@@ -89,6 +89,7 @@ test('the Windows layout ships nessie-executor-runtime.exe and the licence insta
     const manifest = JSON.parse(await readFile(prepared.manifestPath, 'utf8')) as Record<string, unknown>
     assert.equal(manifest.format, 1)
     assert.equal(manifest.nodeExecutable, 'nessie-executor-runtime.exe')
+    assert.equal(manifest.managedRuntimeGuardVersion, 2)
     assert.equal(manifest.nodeSha256, await digest(prepared.nodePath))
     assert.equal(manifest.nativeHelper, 'nessie-executor-native.exe')
     assert.equal(

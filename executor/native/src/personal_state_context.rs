@@ -17,6 +17,9 @@ pub fn protected_root() -> Result<PathBuf, NativeError> {
         fn GetUserProfileDirectoryW(token: HANDLE, path: *mut u16, size: *mut u32) -> i32;
     }
     let refused = || NativeError::new("EXECUTOR_PERSONAL_STATE_CONTEXT_REJECTED");
+    let own =
+        nessie_windows_common::process::Process::open(std::process::id()).map_err(|_| refused())?;
+    nessie_windows_common::process::interactive(&own).map_err(|_| refused())?;
     let mut token: HANDLE = std::ptr::null_mut();
     if unsafe { OpenProcessToken(GetCurrentProcess(), TOKEN_QUERY, &mut token) } == 0 {
         return Err(refused());
@@ -93,23 +96,51 @@ pub fn protected_root() -> Result<PathBuf, NativeError> {
 
 #[cfg(target_os = "macos")]
 pub fn protected_root() -> Result<PathBuf, NativeError> {
-    use std::{ffi::CStr, os::unix::fs::{FileTypeExt, MetadataExt}};
+    use std::{
+        ffi::CStr,
+        os::unix::fs::{FileTypeExt, MetadataExt},
+    };
     let refused = || NativeError::new("EXECUTOR_PERSONAL_STATE_CONTEXT_REJECTED");
     let uid = unsafe { libc::getuid() };
-    if uid == 0 || uid != unsafe { libc::geteuid() } { return Err(refused()); }
+    if uid == 0 || uid != unsafe { libc::geteuid() } {
+        return Err(refused());
+    }
     // The actual login owner, not HOME, USER or an SSH environment claim.
     let console = std::fs::symlink_metadata("/dev/console").map_err(|_| refused())?;
-    if !console.file_type().is_char_device() || console.uid() != uid { return Err(refused()); }
+    if !console.file_type().is_char_device() || console.uid() != uid {
+        return Err(refused());
+    }
     let mut entry = std::mem::MaybeUninit::<libc::passwd>::uninit();
     let mut buffer = vec![0_u8; 64 * 1024];
     let mut found = std::ptr::null_mut();
-    if unsafe { libc::getpwuid_r(uid, entry.as_mut_ptr(), buffer.as_mut_ptr().cast(), buffer.len(), &mut found) } != 0
-        || found.is_null() { return Err(refused()); }
-    let home = PathBuf::from(unsafe { CStr::from_ptr((*found).pw_dir) }.to_str().map_err(|_| refused())?);
+    if unsafe {
+        libc::getpwuid_r(
+            uid,
+            entry.as_mut_ptr(),
+            buffer.as_mut_ptr().cast(),
+            buffer.len(),
+            &mut found,
+        )
+    } != 0
+        || found.is_null()
+    {
+        return Err(refused());
+    }
+    let home = PathBuf::from(
+        unsafe { CStr::from_ptr((*found).pw_dir) }
+            .to_str()
+            .map_err(|_| refused())?,
+    );
     let metadata = std::fs::symlink_metadata(&home).map_err(|_| refused())?;
-    if !home.is_absolute() || !metadata.is_dir() || metadata.file_type().is_symlink()
-        || metadata.uid() != uid || metadata.mode() & 0o022 != 0
-        || std::fs::canonicalize(&home).map_err(|_| refused())? != home { return Err(refused()); }
+    if !home.is_absolute()
+        || !metadata.is_dir()
+        || metadata.file_type().is_symlink()
+        || metadata.uid() != uid
+        || metadata.mode() & 0o022 != 0
+        || std::fs::canonicalize(&home).map_err(|_| refused())? != home
+    {
+        return Err(refused());
+    }
     Ok(home.join(".nessie").join("personal-inference"))
 }
 

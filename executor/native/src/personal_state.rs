@@ -1,5 +1,9 @@
 //! Bounded, digest-CAS mutations. Secrets enter stdin and are never printed.
 use crate::protocol::NativeError;
+#[cfg(windows)]
+pub fn verify_windows_deletion() -> Result<Vec<std::fs::File>, NativeError> {
+    imp::verify_deletion()
+}
 
 pub const MAX_BYTES: u64 = 4 * 1024 * 1024;
 pub const IO: &str = "EXECUTOR_PERSONAL_STATE_IO_FAILURE";
