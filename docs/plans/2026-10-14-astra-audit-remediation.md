@@ -4,8 +4,8 @@ Last reconciled: 2026-10-14. Scope: every distinct issue, concern and coding-pra
 
 ## Current progress
 
-- 101 distinct issue checkboxes: 64 Nessie, 37 UnlikeOtherAuthenticator.
-- 1 accepted closure (U-25, fixed upstream and integrated); 100 issues remain open. Six GPT-6.1 Sol implementation assignments have separate worktrees, including two restarted UOA history forks with verified Full Access. UOA Admin/Auth completed a further correction checkpoint; final validation and acceptance remain pending.
+- 103 distinct issue checkboxes: 66 Nessie, 37 UnlikeOtherAuthenticator.
+- 1 accepted closure (U-25, fixed upstream and integrated); 102 issues remain open. Six GPT-6.1 Sol implementation assignments have separate worktrees, including two restarted UOA history forks with verified Full Access. UOA Admin/Auth completed a further correction checkpoint; final validation and acceptance remain pending.
 - All twelve Astra reviewers have stopped/are idle or unloaded; the five-minute audit heartbeat remains PAUSED.
 - No production exploit probes or credential rotations have been performed. Initial reports are primarily source inspection; the limited module checks are labeled.
 - Audit baselines: Nessie `f7978419beaf57238ce4e94847940776360c2f40`; UOA `0bd21cb71d9b429a0b521b9443a2354a68e5130d`.
@@ -461,11 +461,23 @@ Each writer owns a dedicated `.worktrees/sol-audit-fixes-<scope>-20261014` check
   - Closure evidence: pending corrected scoped commit, passing deterministic overlap/rollback/attachment tests, integration and required CI.
 
 - [ ] **N-64 — StrictMode effect replay clears hydrated product reads**
-  - Priority / evidence: P2; N-admin reproduced a reload with held board requests losing hydrated entries; parent confirmed source path. Owner: N-admin. Status: correcting lifecycle cleanup and adding positive/retirement regressions; no closure.
+  - Priority / evidence: P2; N-admin reproduced a reload with held board requests losing hydrated entries; parent confirmed source path. Owner: N-admin. Status: owner reports corrected desktop/phone cache journey and one focused StrictMode/retirement rendering regression passed with zero skips, plus 14 cache checks on Maxis. Parent checkpoint review and final validation/integration pending; no closure.
   - Source: `admin/src/providers/TeamQueryProvider.tsx` render-time cache activation and ordinary effect cleanup `client.clear()`; `admin/src/lib/read-query-cache.ts` same-scope activation early return.
   - Failure: React StrictMode replays effect cleanup after render-time hydration, clearing the query client; the next setup does not hydrate again and the same scope prevents reactivation. Saved product reads fail to appear while their network refresh is pending. This is distinct from UOA-owned projection retirement in N-03/N-29.
   - Usability acceptance: unchanged-owner effect replay and reload retain authorized product reads; real logout/account/team retirement still synchronously clears/fences old state and subscriptions. Preserve drafts and sanitized product bytes, without restoring durable identity projections or claiming a fully offline directory.
   - Closure evidence: parent source-confirmed; owner browser reproduction reported. Focused lifecycle/retirement tests, headless before/after evidence, reviewed checkpoint, integration and required CI pending.
+
+- [ ] **N-65 — Cold Channels sidebar reports empty data while reads are pending**
+  - Priority / evidence: P2; source-confirmed by parent during N-admin browser verification. Owner: N-admin. Status: assigned existing loading/error/retry state correction; runtime before/after evidence pending.
+  - Source: `admin/src/layouts/admin-shell/channels-menu/buildChannelsMenuModel.tsx` sets projects/channels items to status ready and derives empty notes from fallback arrays without query state.
+  - Usability acceptance: distinguish pending, failed and successfully empty canonical reads. Preserve current navigation and retry recovery; show no false empty organisation/team and no stale identity fallback.
+  - Closure evidence: parent source review and owner observation; focused model/render checks, held-network/error/recovery desktop and phone journey, checkpoint/integration and required CI pending.
+
+- [ ] **N-66 — Assigned tickets appear unassigned while a human name is unresolved**
+  - Priority / evidence: P2; source-confirmed presentation defect exposed by identity-cache retirement. Owner: N-admin. Status: assigned truthful pending-identity presentation; no closure.
+  - Source: `admin/src/components/features/projects/kanban/ticket-meta.tsx` TicketAssigneePill accepts name/delegation/provider display but ignores stable assigneeUserId and maps a null name to Unassigned.
+  - Usability acceptance: a present assignee reference stays visibly assigned while canonical name hydration is pending; use localized neutral wording, restore the current authorized name when available, and preserve genuinely unassigned, delegated and provider-person cases. Never persist a duplicate identity to fix the label.
+  - Closure evidence: source review complete; focused presentation checks, headless delayed-name recovery evidence, checkpoint/integration and required CI pending.
 
 ## UnlikeOtherAuthenticator issues
 
@@ -708,6 +720,10 @@ Each writer owns a dedicated `.worktrees/sol-audit-fixes-<scope>-20261014` check
 The original request for an exhaustive audit remains incomplete: enumeration is not inspection. The implementation pass fixes/triages the reported issues; it must not claim that every repository file has been reviewed. Source report coverage includes thousands of enumerated paths with only subsets read in depth. Native consumers, some provider/invitation/lifecycle paths, migrations and end-to-end adversarial model flows remain explicit audit gaps unless a relevant fix validates them.
 
 ## Progress log
+
+- 2026-10-14 21:45 UTC: Reviewed boundary fixture f1b29881d and integrated/pushed as 1cd27876a; malformed newsletter arguments now have an explicit whole-turn/no-effects regression rather than the obsolete partial-execution expectation. Source-reviewed b2f5395eb document proof/team propagation and its route/sharing tests; integration remains dependent on the coherent identity/recovery follow-up. Identity de39f8535 adds stream termination without consuming unread replay rows and conditional legacy status adoption; parent requested final scope-specific outage and concurrent rule-edit proof. N-03 retirement inventory 68a18946e explicitly records remaining mirrors and is not a completed migration. UOA API 97dc0461 composed invalidation changes reviewed in part; real transaction/role/HTTP proof remains pending.
+
+- 2026-10-14 21:45 UTC: N-admin reports N-64 desktop/phone cache journeys and focused retirement regression passed, with no skips and owned browser ports released. Two distinct source-confirmed usability defects now have stable IDs: N-65 false-empty Channels sidebar during pending/failed canonical reads, and N-66 assigned tickets labeled Unassigned while a canonical name is unresolved. Owner is fixing existing shared presentation surfaces and retaining negative account/team retirement checks. Tracker now has 103 unique issues, one accepted closure and 102 open. No new release acceptance.
 
 - 2026-10-14 21:43 UTC: N-02 recovery decision coordinated between identity and boundaries: end/drop SSE transport on failed current authority, retaining unread durable replay watermarks; document EOF already follows the retry ladder and onOpen REST catch-up. Do not invent a sheet.closed reason or new protocol. Required regression suppresses the final event during an outage, sends no later event, then proves automatic recovery after authority returns; revoked access must remain silent. Identity also proposes existing WebSocket reconnect via code 1013. Source changes and runtime evidence remain pending; boundary input changes wait until its current gate completes.
 
