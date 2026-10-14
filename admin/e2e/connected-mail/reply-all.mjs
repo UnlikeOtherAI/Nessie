@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { readFile } from 'node:fs/promises'
+import { readFile, writeFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { createMailFixtures } from './fixtures.mjs'
 
@@ -158,6 +158,17 @@ export const replyAllJourneys = async (browser, adminUrl, artifacts) => {
       assert.deepEqual(consoleErrors, [])
       assert.deepEqual(fixture.unhandled, [])
       console.log(`PASS Reply all ${source} ${language} ${width}: exact recipients/thread, separate drafts, refusal and human Send`)
+    } catch (error) {
+      await shot('failure')
+      const diagnostic = await page.evaluate(async () => ({
+        url: location.href, body: document.querySelector('textarea')?.value,
+        content: (await import('/src/lib/team-content-context.ts')).readTeamContentContext().key,
+        drafts: Object.fromEntries(Object.keys(localStorage).filter(key => key.includes('draft'))
+          .map(key => [key, localStorage.getItem(key)])),
+      }))
+      await writeFile(resolve(artifacts, `reply-all-${source}-${language}-${width}-failure.json`),
+        JSON.stringify({ diagnostic, errors, consoleErrors, unhandled: fixture.unhandled }, null, 2))
+      throw error
     } finally { await context.close() }
   }
 }
