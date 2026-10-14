@@ -21,7 +21,7 @@ export const TriggerEditorFooter = ({ form, setForm, error, submitting, mode,
         onChange={event => setForm(current => ({ ...current, description: event.target.value }))}
         placeholder={t('editor.notesPlaceholder')} />
     </div> : null}
-    {error ? <Notice padding="lg" radius="xl" tone="danger">{error}</Notice> : null}
+    {error ? <Notice padding="lg" radius="xl" role="alert" tone="danger">{error}</Notice> : null}
     <div className="flex items-center justify-between gap-3 pt-1">
       {!managedEmailSource ? <label className="flex items-center gap-2 text-sm text-[color:var(--tx2)]">
         <Switch checked={form.enabled} label={form.enabled ? t('editor.disableTrigger') : t('editor.enableTrigger')}
