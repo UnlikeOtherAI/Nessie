@@ -165,9 +165,12 @@ export type McpUserAccess = {
   selectedTeamId?: string | null
 }
 
-export const mcpRoleFromRoles = (roles: readonly string[]): McpUserAccess['role'] =>
-  roles.find((role): role is Exclude<McpUserAccess['role'], null> =>
-    role === 'owner' || role === 'admin' || role === 'member' || role === 'viewer') ?? null
+export const mcpRoleFromRoles = (roles: readonly string[]): McpUserAccess['role'] => {
+  if (roles.includes('owner')) return 'owner'
+  if (roles.includes('admin')) return 'admin'
+  if (roles.includes('member')) return 'member'
+  return roles.includes('viewer') ? 'viewer' : null
+}
 
 export const resolveMcpUserAccess = async (
   prisma: PrismaClient,
@@ -385,8 +388,8 @@ export const createInstance = async (
   // Admin lock: members cannot install a locked connector (or the same
   // endpoint re-registered under another name) — locked for this organisation
   // by the entry's flag or by the organisation's own row. Owners/admins are
-  // exempt. The role check is DB-authoritative because worker-derived actor
-  // contexts (the personal assistant) may carry no JWT roles.
+  // exempt. Interactive callers supply their admitted role, and the personal
+  // assistant resolves a live member before constructing this actor context.
   const lock = await findApplicableLock(prisma, organizationId, catalogEntry)
   if (lock) {
     const isAdmin = isAdminActor(actorContext)
