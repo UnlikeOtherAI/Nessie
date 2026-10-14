@@ -12,7 +12,7 @@ Last reconciled: 2026-10-14. Scope: every distinct issue, concern and coding-pra
 - Implementation integration branch in each repository: `fix/sol-audit-integration-20261014`.
 - First source prerequisites integrated and pushed: MCP selected-team reach and the shared catalogue predicate (`a5bc9ddaf`, `da6a98c69`). Runtime verification and remaining N-11 credential-target containment are pending; no issue closed.
 - Boundaries checkpoint `7a74cd57a` reviewed and integrated/pushed as `c6d75b467`; follow-up fixes and corrected runtime checks remain open. Integration alone closes no issue.
-- Validation resources: identity and N-admin now allocated one compiler slot each after explicit boundary/UOA API no-child releases and fresh Maxis26.8GiBfree2%CPU/Fedora7253MiBavailable/load0.20. Identity profile-consumer/APItypecheck and Admin final unit/typecheck run serially within each bounded5GiB slot; start acknowledged: identity88390 frozen9ddb9213e, Admin59478 frozen585cc92f1 on own validation branch codex/sol-audit-admin-final-20261015. UOA source-only upgrade/lifecycle/avatar corrections continue.
+- Validation resources: IDENTITY88390 plus UOA API prospectively allocated after Admin final typecheck11/11 and explicit no-child release. Fresh Maxis27.0GiBfree9%CPU/Fedora7179MiBavailable/load0.41. API had resumed f725 build/refusal tests after its prior release without reallocation; parent queued hold, then issued this new prospective allocation only after Admin released. API acknowledgement pending; never infer start or stop from queue delivery. Workflow N39 source-only, Admin evidence-only.
 - UOA restart completed: old turns stopped and were archived after handoff. CLI history forks use each original UOA worktree/branch, `danger-full-access` and approval policy `never`; both verified write access and retained dirty work. App metadata can show these CLI sessions as notLoaded while they run; monitor their CLI sessions/logs instead of starting competing app turns.
 
 The complete collected reports, including superseded observations and stated gaps, are preserved in [reviewer evidence](2026-10-14-astra-audit-evidence.json). Deduplication does not erase an original report. New findings receive new stable IDs; do not silently drop, renumber or mark them fixed.
@@ -103,6 +103,7 @@ Each writer owns a dedicated `.worktrees/sol-audit-fixes-<scope>-20261014` check
   - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
 
 - [ ] **N-08 — Auth me exposes projects outside the selected team**
+  - Final Admin gate at585cc92f1: focused182/182 and ordinary2650/2650 unit tests passed0skip; typecheck11/11 passed on Maxis. Existing scoped browser evidence remains separate; frontend dummy DB supplies no PostgreSQL proof. Integrated source, required combined acceptance/CI still pending.
   - Current verification (23:17 UTC): Corrected identity API gate156/156 PASS,0fail/skip,36/36Turbo tasks35cached,2m25.842s on Maxis/exclusive602-migrated Fedora DB at ef5912e1a/source7f2354250. API typecheck remains active; required combined acceptance/CI pending.
   - Priority / evidence: P2; Source-backed. Owner: N-identity and N-admin. Status: backend selected-team project directory plus selectableTeams and optional-project switch contracts reviewed/integrated b65ad07d9/643f9387f. Frontend9cfc5ca99 reviewed/integrated476c07257; owner17pure tests and real-App controlled-HTTP desktop/phone journeys passed on Maxis, including empty project membership, denied/retry admission and another account. Parent inspected settled desktop directory and phone active/denied states. Actual API/UOA admission and final built-declaration/Turbo gates remain pending; synthetic HTTP is not IdP integration proof.
   - Source: `api/src/services/auth.ts:103`; `api/src/services/auth.ts:418`.
@@ -245,60 +246,70 @@ Each writer owns a dedicated `.worktrees/sol-audit-fixes-<scope>-20261014` check
   - Integration checkpoint: agent 7a74cd57a incorporated as c6d75b467. API focused run was 93/102; corrected rerun and issue-specific acceptance remain pending. See the progress log and boundary verification guide for limitations.
 
 - [ ] **N-27 — Stale project form can restore public visibility**
+  - Final Admin gate at585cc92f1: focused182/182 and ordinary2650/2650 unit tests passed0skip; typecheck11/11 passed on Maxis. Existing scoped browser evidence remains separate; frontend dummy DB supplies no PostgreSQL proof. Integrated source, required combined acceptance/CI still pending.
   - Priority / evidence: P1; Source-backed. Owner: N-admin. Status: checkpoint 9c3cd57d5 reviewed and integrated/pushed as 55539dad7. Owner local unit/UI/typecheck/headless evidence passed; combined integration and required CI acceptance remain pending.
   - Source: `admin/src/pages/project/settings/ProjectGeneralSection.tsx:59`.
   - Usability acceptance: Editing description never reopens a project; concurrent legitimate settings edits remain possible with clear conflict handling.
   - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
 
 - [ ] **N-28 — Model-authored Markdown loads unsolicited remote images**
+  - Final Admin gate at585cc92f1: focused182/182 and ordinary2650/2650 unit tests passed0skip; typecheck11/11 passed on Maxis. Existing scoped browser evidence remains separate; frontend dummy DB supplies no PostgreSQL proof. Integrated source, required combined acceptance/CI still pending.
   - Priority / evidence: P1/P2; Source-backed; severity differed between reviewers. Owner: N-admin. Status: checkpoint 9c3cd57d5 reviewed and integrated/pushed as 55539dad7. Owner local unit/UI/typecheck/headless evidence passed; combined integration and required CI acceptance remain pending.
   - Source: `admin/src/components/features/channels/MessageMarkdown.tsx:81`; `admin/src/components/features/channels/AgentCardBlocks.tsx:75`.
   - Usability acceptance: No unsolicited requests from ordinary, streamed or card model prose; preserve authenticated attachments, reviewed inventories and intentional human sharing.
   - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
 
 - [ ] **N-29 — Live permission changes bypass content-cache reset**
+  - Final Admin gate at585cc92f1: focused182/182 and ordinary2650/2650 unit tests passed0skip; typecheck11/11 passed on Maxis. Existing scoped browser evidence remains separate; frontend dummy DB supplies no PostgreSQL proof. Integrated source, required combined acceptance/CI still pending.
   - Priority / evidence: P2; Source-backed; narrow module check only. Owner: N-admin. Status: initial55539dad7 and follow-up326cb83c6 source integrated. Known legacy identity namespaces are sanitized without activating other accounts or changing drafts. Owner reports54focused unit/2render and desktop/phone cache journeys passed; latest Turbo/typecheck and combined CI acceptance pending.
   - Source: `admin/src/providers/AuthSessionProvider.tsx:331`; `admin/src/lib/read-query-cache.ts:97`.
   - Usability acceptance: Revoked cached content clears; unrelated valid data and normal navigation do not become blank or endlessly refetch.
   - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
 
 - [ ] **N-30 — Standalone documents lack Edit and History consumers**
+  - Final Admin gate at585cc92f1: focused182/182 and ordinary2650/2650 unit tests passed0skip; typecheck11/11 passed on Maxis. Existing scoped browser evidence remains separate; frontend dummy DB supplies no PostgreSQL proof. Integrated source, required combined acceptance/CI still pending.
   - Priority / evidence: P2; Source-backed. Owner: N-admin. Status: checkpoint 9c3cd57d5 reviewed and integrated/pushed as 55539dad7. Owner local unit/UI/typecheck/headless evidence passed; combined integration and required CI acceptance remain pending.
   - Source: `admin/src/pages/DocumentWindowPage.tsx:31`; `admin/src/components/features/knowledge/KnowledgeWorkspace.tsx:224`.
   - Usability acceptance: Existing Edit/History and breadcrumb actions open the shared surfaces with correct Back behavior.
   - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
 
 - [ ] **N-31 — Retry after partial create/publish duplicates documents**
+  - Final Admin gate at585cc92f1: focused182/182 and ordinary2650/2650 unit tests passed0skip; typecheck11/11 passed on Maxis. Existing scoped browser evidence remains separate; frontend dummy DB supplies no PostgreSQL proof. Integrated source, required combined acceptance/CI still pending.
   - Priority / evidence: P2; Source-backed. Owner: N-admin. Status: checkpoint 9c3cd57d5 reviewed and integrated/pushed as 55539dad7. Owner local unit/UI/typecheck/headless evidence passed; combined integration and required CI acceptance remain pending.
   - Source: `admin/src/components/features/knowledge/useKnowledgeMutations.ts:100`.
   - Usability acceptance: Retain created identity and unsaved text; retry exact publication without deleting or duplicating content.
   - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
 
 - [ ] **N-32 — Rapid board binding changes overwrite each other**
+  - Final Admin gate at585cc92f1: focused182/182 and ordinary2650/2650 unit tests passed0skip; typecheck11/11 passed on Maxis. Existing scoped browser evidence remains separate; frontend dummy DB supplies no PostgreSQL proof. Integrated source, required combined acceptance/CI still pending.
   - Priority / evidence: P2; Source-backed. Owner: N-admin. Status: checkpoint 9c3cd57d5 reviewed and integrated/pushed as 55539dad7. Owner local unit/UI/typecheck/headless evidence passed; combined integration and required CI acceptance remain pending.
   - Source: `admin/src/pages/project/settings/BoardColumnsEditor.tsx:111`.
   - Usability acceptance: Multiple rapid selections survive delayed/reversed responses and remain visibly pending until saved.
   - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
 
 - [ ] **N-33 — Patch queue failure discards changes without rolling back all switches**
+  - Final Admin gate at585cc92f1: focused182/182 and ordinary2650/2650 unit tests passed0skip; typecheck11/11 passed on Maxis. Existing scoped browser evidence remains separate; frontend dummy DB supplies no PostgreSQL proof. Integrated source, required combined acceptance/CI still pending.
   - Priority / evidence: P2; Source-backed. Owner: N-admin. Status: checkpoint 9c3cd57d5 reviewed and integrated/pushed as 55539dad7. Owner local unit/UI/typecheck/headless evidence passed; combined integration and required CI acceptance remain pending.
   - Source: `admin/src/hooks/usePatchQueue.ts:53`; `admin/src/components/features/channels/details/DetailsRoomForm.tsx:99`.
   - Usability acceptance: Displayed settings match confirmed saves after queued failure; retry remains clear and usable.
   - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
 
 - [ ] **N-34 — New-document draft identity collides across destinations**
+  - Final Admin gate at585cc92f1: focused182/182 and ordinary2650/2650 unit tests passed0skip; typecheck11/11 passed on Maxis. Existing scoped browser evidence remains separate; frontend dummy DB supplies no PostgreSQL proof. Integrated source, required combined acceptance/CI still pending.
   - Priority / evidence: P2; Source-backed. Owner: N-admin. Status: checkpoint 9c3cd57d5 reviewed and integrated/pushed as 55539dad7. Owner local unit/UI/typecheck/headless evidence passed; combined integration and required CI acceptance remain pending.
   - Source: `admin/src/components/features/knowledge/PageEditor.tsx:124`.
   - Usability acceptance: Keep independent drafts per space/folder and restore the correct parent without losing existing drafts.
   - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
 
 - [ ] **N-35 — Production CSP blocks intended announcement video embeds**
+  - Final Admin gate at585cc92f1: focused182/182 and ordinary2650/2650 unit tests passed0skip; typecheck11/11 passed on Maxis. Existing scoped browser evidence remains separate; frontend dummy DB supplies no PostgreSQL proof. Integrated source, required combined acceptance/CI still pending.
   - Priority / evidence: P2; Source-backed. Owner: N-admin. Status: checkpoint 9c3cd57d5 reviewed and integrated/pushed as 55539dad7. Owner local unit/UI/typecheck/headless evidence passed; combined integration and required CI acceptance remain pending.
   - Source: `infrastructure/docker/admin-nginx.conf:45`.
   - Usability acceptance: Approved video embeds render under production headers without broadening frame permissions unnecessarily.
   - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
 
 - [ ] **N-36 — Newsletter autosave loses latest edit or undo**
+  - Final Admin gate at585cc92f1: focused182/182 and ordinary2650/2650 unit tests passed0skip; typecheck11/11 passed on Maxis. Existing scoped browser evidence remains separate; frontend dummy DB supplies no PostgreSQL proof. Integrated source, required combined acceptance/CI still pending.
   - Priority / evidence: P2; Source-backed. Owner: N-admin. Status: checkpoint 9c3cd57d5 reviewed and integrated/pushed as 55539dad7. Owner local unit/UI/typecheck/headless evidence passed; combined integration and required CI acceptance remain pending.
   - Source: `admin/src/components/features/comms/newsletter/SavedFields.tsx:43`; `admin/src/facades/comms-newsletter/hooks.ts:211`.
   - Usability acceptance: Delayed A-to-B-to-A edits persist A; later actions wait for the latest intended values.
@@ -319,6 +330,7 @@ Each writer owns a dedicated `.worktrees/sol-audit-fixes-<scope>-20261014` check
   - Integration checkpoint: agent 7a74cd57a incorporated as c6d75b467. API focused run was 93/102; corrected rerun and issue-specific acceptance remain pending. See the progress log and boundary verification guide for limitations.
 
 - [ ] **N-39 — Oversized legacy routes have unrestricted lint exemptions**
+  - Existing owner reactivated for this exact unfinished maintenance item: smallest coherent responsibility refactor and enforcement of the named route exemptions, preserving endpoints/current receipt fixes. Source/light lint only while both compiler slots are occupied; no new audit or broader scope.
   - Priority / evidence: P3; Maintainability observation. Owner: N-workflow. Status: open maintenance debt; owner has separated approval delivery cohesively, but broad legacy route exemptions are not resolved or accepted.
   - Source: `api/src/routes/agents.ts`; `api/src/routes/dashboards.ts`; `api/src/routes/knowledge-base.ts`; `eslint.config.js:638`.
   - Usability acceptance: Refactor only coherent responsibilities; size alone does not prove broken lint. Preserve endpoints and avoid mechanical helper dumping.
@@ -427,6 +439,7 @@ Each writer owns a dedicated `.worktrees/sol-audit-fixes-<scope>-20261014` check
   - Integration checkpoint: agent 7a74cd57a incorporated as c6d75b467. API focused run was 93/102; corrected rerun and issue-specific acceptance remain pending. See the progress log and boundary verification guide for limitations.
 
 - [ ] **N-54 — Board-source OAuth callback origin may mismatch**
+  - Final Admin gate at585cc92f1: focused182/182 and ordinary2650/2650 unit tests passed0skip; typecheck11/11 passed on Maxis. Existing scoped browser evidence remains separate; frontend dummy DB supplies no PostgreSQL proof. Integrated source, required combined acceptance/CI still pending.
   - Priority / evidence: P2; source-backed by implementation owner. Owner: N-admin frontend and N-boundaries API. Status: server checkpoints integrated; shared four-launcher frontend hook under parent source review. Authenticated Trello success/denial/replay browser gate passed per owner; final launcher rerun and API callback gate remain pending.
   - Source: `admin/src/pages/project/settings/ConnectSourceDialog.tsx:117`; `api/src/routes/board-sources/callback-page.ts:17`. Admin expects its own origin while API posts to its own origin; hosted/local split origins do not complete the UI refresh.
   - Usability acceptance: Legitimate provider completion returns to correct opener; reject foreign origins without stranding setup. Start returns `{authorizeUrl, callbackOrigin, state}` and completion carries `{source:'nessie-board-source', ok, state}`; exact popup, origin and attempt must match before authorized refetch. Provider callback routes need public metadata while retaining state/provider verification. One shared configured admin-origin resolver must drive the callback target and existing MCP flow.
@@ -434,12 +447,14 @@ Each writer owns a dedicated `.worktrees/sol-audit-fixes-<scope>-20261014` check
   - Integration checkpoint: agent 7a74cd57a incorporated as c6d75b467. API focused run was 93/102; corrected rerun and issue-specific acceptance remain pending. See the progress log and boundary verification guide for limitations.
 
 - [ ] **N-55 — Authenticated upload helpers may accept insufficiently constrained paths**
+  - Final Admin gate at585cc92f1: focused182/182 and ordinary2650/2650 unit tests passed0skip; typecheck11/11 passed on Maxis. Existing scoped browser evidence remains separate; frontend dummy DB supplies no PostgreSQL proof. Integrated source, required combined acceptance/CI still pending.
   - Priority / evidence: Unconstrained helper source confirmed; all traced consumers intend root-relative API paths, no remote exploit established. Owner: N-admin. Status: checkpoint 9c3cd57d5 reviewed and integrated/pushed as 55539dad7. Owner local unit/UI/typecheck/headless evidence passed; combined integration and required CI acceptance remain pending.
   - Source: `Admin architecture extended report`; `upload helpers`.
   - Usability acceptance: Bearer credentials stay at approved origin/path while legitimate upload endpoints work.
   - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
 
 - [ ] **N-56 — Native recovery redirects may be insufficiently constrained**
+  - Final Admin gate at585cc92f1: focused182/182 and ordinary2650/2650 unit tests passed0skip; typecheck11/11 passed on Maxis. Existing scoped browser evidence remains separate; frontend dummy DB supplies no PostgreSQL proof. Integrated source, required combined acceptance/CI still pending.
   - Priority / evidence: Candidate counterevidence found: exact native callback and safe-return-path guards already exist. Owner: N-admin. Status: validating potential falsification with focused tests; not yet closed.
   - Source: `Admin architecture extended report`; `native recovery bridge`.
   - Usability acceptance: Registered native destinations continue working; unregistered redirects fail clearly.
@@ -459,12 +474,14 @@ Each writer owns a dedicated `.worktrees/sol-audit-fixes-<scope>-20261014` check
   - Closure evidence: Maxis Fastify inject with `Host: localhost:5584` returned `hostname=localhost`, `host=localhost:5584` and current construction `http://localhost`. This is a reproduced URL-construction bug, not a completed browser OAuth test. Fix commit, real Fastify/trusted-proxy regressions and supported local callback journey remain pending.
 
 - [ ] **N-59 — Unstable guarded mutation callbacks repeatedly issue announcement read requests**
+  - Final Admin gate at585cc92f1: focused182/182 and ordinary2650/2650 unit tests passed0skip; typecheck11/11 passed on Maxis. Existing scoped browser evidence remains separate; frontend dummy DB supplies no PostgreSQL proof. Integrated source, required combined acceptance/CI still pending.
   - Priority / evidence: P2; N-admin reports source confirmation and headless Chromium request exhaustion. Owner: N-admin. Status: checkpoint 9c3cd57d5 reviewed and integrated/pushed as 55539dad7. Owner local unit/UI/typecheck/headless evidence passed; combined integration and required CI acceptance remain pending.
   - Source: `admin/src/providers/useContentMutation.ts`; `NewsContent` mark-read effect depends on the recreated callback.
   - Usability acceptance: Reading an announcement makes its intended request once; normal mutation feedback, account/team changes and live revocation retain current generation guards. Reuse the shared hook rather than special-casing the announcement.
   - Closure evidence: pending pushed fix, stable-callback/context-change tests, headless announcement verification, source review and integration.
 
 - [ ] **N-60 — Lost document-create response or editor remount can duplicate a document**
+  - Final Admin gate at585cc92f1: focused182/182 and ordinary2650/2650 unit tests passed0skip; typecheck11/11 passed on Maxis. Existing scoped browser evidence remains separate; frontend dummy DB supplies no PostgreSQL proof. Integrated source, required combined acceptance/CI still pending.
   - Current verification (23:17 UTC): Frontend82b46d2e0/f9ebc928f reviewed and integrated/pushed6866e72f6/ada76a6b1. Durable original UUID/input, authenticated receipt, exact pending-command/CAS recovery and location-only move are wired. Owner26 unit+7draftUI PASS0skip, controlled HTTP real KnowledgeProvider/editor1280/390 lost response/reload/new words/quota journeys PASS; parent inspected restored mobile words and desktop quota evidence. Seven real server HTTP creation/move/publication cases passed atb7. Latest Admin Turbo/typecheck and combined CI pending.
   - Priority / evidence: P2; Source-confirmed by admin owner and parent request-path review. Owner: N-workflow API/knowledge and N-admin draft/editor. Status: server dfd0dd8ef plus corrected43a23e727 reviewed/integrated7e80a88b8/7d81e59b5. Receipt GET now takes the same scoped operation lock as POST, with deferred commit/rollback regressions. Source hold resolved; exclusive605 migrations passed, build and real database/HTTP gate running, frontend recovery pending. Admin strict durable-write preparation has seven local UI tests passed but is not API-wired. Explicit successful durable acknowledgement is required before POST, scoped to creation recovery; preserve current text/key and existing error/retry on failure, never mint another key. Full lost-response/remount and N68 deferred-ACK coverage remain pending.
   - Source: `admin/src/facades/knowledge/hooks.ts:useCreateKnowledgePage` posts without a creation operation identity; `api/src/routes/knowledge-base.ts` invokes `provider.createPage` on each admitted POST; `CreatePageInput.id` is internal-only. N-31's new acknowledged-page recovery currently lives in a mounted provider ref.
@@ -482,6 +499,7 @@ Each writer owns a dedicated `.worktrees/sol-audit-fixes-<scope>-20261014` check
   - Closure evidence: pending scoped commits, deterministic second-role conflict/rollback and concurrent native-writer tests, retained-byte evidence, integration and required CI.
 
 - [ ] **N-62 — Shared document move hook omits the API's required position**
+  - Final Admin gate at585cc92f1: focused182/182 and ordinary2650/2650 unit tests passed0skip; typecheck11/11 passed on Maxis. Existing scoped browser evidence remains separate; frontend dummy DB supplies no PostgreSQL proof. Integrated source, required combined acceptance/CI still pending.
   - Current verification (23:17 UTC): Frontend82b46d2e0/f9ebc928f reviewed and integrated/pushed6866e72f6/ada76a6b1. Durable original UUID/input, authenticated receipt, exact pending-command/CAS recovery and location-only move are wired. Owner26 unit+7draftUI PASS0skip, controlled HTTP real KnowledgeProvider/editor1280/390 lost response/reload/new words/quota journeys PASS; parent inspected restored mobile words and desktop quota evidence. Seven real server HTTP creation/move/publication cases passed atb7. Latest Admin Turbo/typecheck and combined CI pending.
   - Priority / evidence: P2; Source-confirmed by admin owner and parent; real-API browser reproduction pending. Owner: N-workflow API/knowledge and N-admin shared move hook. Status: dfd0dd8ef reviewed/integrated7e80a88b8 adds omitted-position append under the shared tree lock, preserves explicit reorder, and guards same-parent no-op with revision/core checks. Real-route concurrent-append and stale-revision tests authored; current workflow gate pending.
   - Source: `admin/src/facades/knowledge/finder-hooks.ts:useMovePages` posts only parentPageId; `api/src/contracts/knowledge-base.ts:MoveKnowledgePageBodySchema` requires position, consumed by the move route. Ordinary page PATCH strips parentPageId, so N-60 recovery cannot silently move via update.
@@ -498,6 +516,7 @@ Each writer owns a dedicated `.worktrees/sol-audit-fixes-<scope>-20261014` check
   - Closure evidence: pending corrected scoped commit, passing deterministic overlap/rollback/attachment tests, integration and required CI.
 
 - [ ] **N-64 — StrictMode effect replay clears hydrated product reads**
+  - Final Admin gate at585cc92f1: focused182/182 and ordinary2650/2650 unit tests passed0skip; typecheck11/11 passed on Maxis. Existing scoped browser evidence remains separate; frontend dummy DB supplies no PostgreSQL proof. Integrated source, required combined acceptance/CI still pending.
   - Priority / evidence: P2; N-admin reproduced a reload with held board requests losing hydrated entries; parent confirmed source path. Owner: N-admin. Status: 619d951c6 reviewed/integrated326cb83c6. Owner54focused unit/2render and desktop/phone held-board reload journeys passed0skip on Maxis. Parent inspected phone cached-board screenshot and lifecycle source; final Turbo/typecheck and combined CI pending.
   - Source: `admin/src/providers/TeamQueryProvider.tsx` render-time cache activation and ordinary effect cleanup `client.clear()`; `admin/src/lib/read-query-cache.ts` same-scope activation early return.
   - Failure: React StrictMode replays effect cleanup after render-time hydration, clearing the query client; the next setup does not hydrate again and the same scope prevents reactivation. Saved product reads fail to appear while their network refresh is pending. This is distinct from UOA-owned projection retirement in N-03/N-29.
@@ -505,24 +524,28 @@ Each writer owns a dedicated `.worktrees/sol-audit-fixes-<scope>-20261014` check
   - Closure evidence: parent source-confirmed; owner browser reproduction reported. Focused lifecycle/retirement tests, headless before/after evidence, reviewed checkpoint, integration and required CI pending.
 
 - [ ] **N-65 — Cold Channels sidebar reports empty data while reads are pending**
+  - Final Admin gate at585cc92f1: focused182/182 and ordinary2650/2650 unit tests passed0skip; typecheck11/11 passed on Maxis. Existing scoped browser evidence remains separate; frontend dummy DB supplies no PostgreSQL proof. Integrated source, required combined acceptance/CI still pending.
   - Priority / evidence: P2; source-confirmed by parent during N-admin browser verification. Owner: N-admin. Status: 619d951c6 source integrated326cb83c6; corrected scoped browser evidence in caf1753ba integrated760b56667. Parent inspected settled screenshot with both actual sidebar Retry controls and main lookup error. Owner headless recovery and exact3157 focused164/full2631unit plus11-task typecheck passed on Maxis; combined integration/CI acceptance remains pending.
   - Source: `admin/src/layouts/admin-shell/channels-menu/buildChannelsMenuModel.tsx` sets projects/channels items to status ready and derives empty notes from fallback arrays without query state.
   - Usability acceptance: distinguish pending, failed and successfully empty canonical reads. Preserve current navigation and retry recovery; show no false empty organisation/team and no stale identity fallback.
   - Closure evidence: parent source review and owner observation; focused model/render checks, held-network/error/recovery desktop and phone journey, checkpoint/integration and required CI pending.
 
 - [ ] **N-66 — Assigned tickets appear unassigned while a human name is unresolved**
+  - Final Admin gate at585cc92f1: focused182/182 and ordinary2650/2650 unit tests passed0skip; typecheck11/11 passed on Maxis. Existing scoped browser evidence remains separate; frontend dummy DB supplies no PostgreSQL proof. Integrated source, required combined acceptance/CI still pending.
   - Priority / evidence: P2; source-confirmed presentation defect exposed by identity-cache retirement. Owner: N-admin. Status: 619d951c6 reviewed/integrated326cb83c6; stable assignee reference preserves neutral localized assignment until canonical name returns. Owner focused rendering and delayed-name browser checks passed; parent inspected phone pending-assignee screenshot. Exact3157 focused164/full2631unit and11-task typecheck passed on Maxis; combined acceptance pending.
   - Source: `admin/src/components/features/projects/kanban/ticket-meta.tsx` TicketAssigneePill accepts name/delegation/provider display but ignores stable assigneeUserId and maps a null name to Unassigned.
   - Usability acceptance: a present assignee reference stays visibly assigned while canonical name hydration is pending; use localized neutral wording, restore the current authorized name when available, and preserve genuinely unassigned, delegated and provider-person cases. Never persist a duplicate identity to fix the label.
   - Closure evidence: source review complete; focused presentation checks, headless delayed-name recovery evidence, checkpoint/integration and required CI pending.
 
 - [ ] **N-67 — Main channel pane presents an empty conversation when channel lookup fails**
+  - Final Admin gate at585cc92f1: focused182/182 and ordinary2650/2650 unit tests passed0skip; typecheck11/11 passed on Maxis. Existing scoped browser evidence remains separate; frontend dummy DB supplies no PostgreSQL proof. Integrated source, required combined acceptance/CI still pending.
   - Priority / evidence: P2; owner screenshot observation during controlled channel-directory 503; parent source confirmed missing prerequisite state propagation and null-channel Members action. Owner: N-admin. Status: caf1753ba source reviewed/integrated760b56667. Existing shared lookup boundary retains workspace hooks/draft/route and withholds false-empty conversation/roster while loading or failed. Owner focused render1pass0skip and desktop/phone headless recovery passed with preserved unsent draft and zero message POSTs. Parent reviewed source and settled failure screen; exact3157 focused164/full2631unit and11-task typecheck passed on Maxis; combined acceptance pending.
   - Source: `admin/src/components/features/channels/workspace/useChannelWorkspaceScope.ts` discards direct lookup query state; `ChannelWorkspace.tsx` renders conversation with absent activeChannel; `ChannelHeader.tsx` null type passes the non-DM Members predicate. Feed empty state must account for unresolved channel prerequisites.
   - Usability acceptance: use the existing loading/error/retry presentation while the selected channel is unavailable, preserve draft and route, recover the real conversation after retry, and retain genuine empty-thread behavior. Do not report zero members or no messages as established data during failure.
   - Closure evidence: controlled browser observation plus parent source review; exact route/direct-query reproduction, focused and headless recovery tests, reviewed checkpoint/integration and required CI pending.
 
 - [ ] **N-68 — Late document-save acknowledgement discards newer edits or closes another editor**
+  - Final Admin gate at585cc92f1: focused182/182 and ordinary2650/2650 unit tests passed0skip; typecheck11/11 passed on Maxis. Existing scoped browser evidence remains separate; frontend dummy DB supplies no PostgreSQL proof. Integrated source, required combined acceptance/CI still pending.
   - Current verification (23:17 UTC): Fix931c58f95 integrateda5ba20485; held-save new typing/scope/cancel/reopen/edit/unchanged-success journeys passed1280/390, including real Platform Skills router. Parent reviewed runtime and sampled fixed editor images. Followup durable recovery integrated6866e72f6. Latest Admin typecheck/combined CI remain pending.
   - Priority / evidence: P2; source-confirmed by owner and parent; owner reproduced through the real PageEditor in headless Chromium: hold save, type newer unsent words, release acknowledgement, and the actual title becomes empty. Failing assertion and external N68-before-late-ack-cleared.png preserved; parent inspected the cleared real-editor screenshot. Owner: N-admin, coordinated with N-workflow N-60 receipt contract. Status: scoped inner-editor lifecycle and authored-snapshot/owner guards being implemented; no fix pass yet.
   - Source: `admin/src/components/features/knowledge/PageEditor.tsx:197` awaits onSubmit then unconditionally clears the draft; fields/location/cancel remain usable while pending. `useKnowledgeMutations.ts:94` captures an editor, awaits create/update, then navigates/closes without checking current editor ownership or the current authored snapshot. Create-mode `KnowledgeEditorPane` also reuses its editor across draft scopes.
@@ -860,3 +883,9 @@ The earlier [progress log](2026-10-14-astra-audit-progress-history.md) is preser
 - Parent reviewed/integrated/pushed195501396/9f84f7ee4/ec1cb57b8/34386bf4f. APIpackage insertion conflict retained all profile, boundary and approval test tasks. Source acceptance is separate from pending profile-consumer runtime/typecheck.
 - UOA reports26 actual PostgreSQL native/shared-reader passes; upgrade fixture Git archive exceeded default capture buffer before migrations, so no upgrade pass. Lifecycle transaction failure remains unresolved. API owner explicitly released compiler children.
 - Older progress history moved intact to its linked document after the canonical file reached the1000-line structure limit. All105 issue IDs remain,2acceptedclosures103open.
+
+## Final Admin gates and UOA lifecycle correction
+
+- Admin frozen585cc92f1 (parent34386bf4f plus6103) passed focused182/182 zero skips,10/10tasks3cached53.262s; ordinary2650/2650 zero skips,10/10tasks9cached27.547s; typecheck11/11tasks4cached1m9.604s. All59478/34087/71161 exited0; owner confirmed no process/listener children. Actual changed declarations compiled. Evidence-only checkpoint requested; no unchanged UI rerun.
+- UOA d99efd5e/ca776c7e evidence integrated156199d3/046d90c8; lifecycle14pass1timeout4notrun and native/shared-reader26pass/upgradeGitbufferfail retained accurately. f7253b04 reviewed/integratedac22d55e: resolve candidate lock set first, full deletion preview once under locks, consolidate EXISTS/billing queries and batch domains; production15s budget/refusal order retained. New PostgreSQL refusal fixture failed at invalid DELETED identity before later cases; owner correcting fixture, no runtime acceptance yet. Upgrade buffer corrected but upgrade remains unverified. Failed schemas preserved.
+- Identity focused profile/account gate still active at9ddb; N03 mirror writers/retirement/avatar mutation dependency open.105uniqueissues2closures103open remain.
