@@ -164,6 +164,7 @@ databaseTest('run billing origin survives replay and binds each child to its adm
     await assert.rejects(prisma.$executeRaw(Prisma.sql`
       UPDATE run_billing_origins SET owner_subject = 'another-owner' WHERE run_id = ${child.id}::uuid
     `), /cannot be changed/)
+    await assert.rejects(prisma.runBillingOrigin.delete({ where: { runId: freeRoot.id } }), /cannot be deleted/)
     await prisma.queueJob.deleteMany({ where: { id: { in: jobIds } } })
     assert.deepEqual(await loadRunBillingOrigin(prisma, attribution, owner), claims)
     const rolledBackRunId = randomUUID()
@@ -183,7 +184,6 @@ databaseTest('run billing origin survives replay and binds each child to its adm
     assert.equal(await prisma.runBillingOrigin.count({ where: { runId: rolledBackRunId } }), 0)
   } finally {
     await prisma.queueJob.deleteMany({ where: { id: { in: jobIds } } })
-    await prisma.runBillingOrigin.deleteMany({ where: { organizationId: org.id } })
     await prisma.organization.delete({ where: { id: org.id } })
     await prisma.$disconnect()
   }
