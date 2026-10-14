@@ -19,7 +19,8 @@ export const useEmailTriggerFacts = (trigger: AgentTriggerRecord): KeyValueItem[
       : t(options.isError ? 'emailReceived.sourceError' : 'emailReceived.sourceUnavailable')) },
     ...(state.senderAccount ? [{ label: t('emailReceived.correspondent'),
       value: correspondent?.label ?? (options.isLoading ? '…' : t('emailReceived.sourceUnavailable')) }] : []),
-    { label: t('emailReceived.action'), value: t('emailReceived.' + state.replyBehavior) },
+    { label: t('emailReceived.action'), value: state.replyBehavior === 'review' ? t('emailReceived.review')
+      : state.replyBehavior === 'draft' ? t('emailReceived.draft') : t('emailReceived.automatic') },
   ]
 }
 
