@@ -9,6 +9,7 @@ import { mailboxPersonalAssistantWhere } from './mailbox-agent-access.js'
 import type { MailAutomationViewer } from './mail-automation-settings.js'
 import { EmailTriggerSetupError } from './email-trigger-conflicts.js'
 import { prepareEmailTriggerAuthority, type EmailTriggerAuthority } from './email-trigger-authority.js'
+import { isPersonalAssistantAgent } from './personal-assistant-triggers.js'
 
 export const emailTriggerIncomingActions = (stored: unknown, teamId: string) => {
   const current = mailAutomationTeamSettings(stored, teamId)
@@ -42,6 +43,22 @@ export const emailTriggerAgent = (prisma: PrismaClient, viewer: MailAutomationVi
   prisma.agent.findFirst({ where: { AND: [{ id: agentId, organizationId: viewer.organizationId, deletedAt: null },
     { OR: [buildVisibleAgentWhere({ ...viewer }), mailboxPersonalAssistantWhere(viewer.userId)] }] },
   select: { id: true, agentKind: true, visibility: true, systemManaged: true, systemSlug: true } })
+
+/** The documented PA author reader, with the live requester and selected team still current. */
+export const readOwnPersonalAssistantTriggerHolder = async (
+  prisma: PrismaClient, actor: AuthorizedActionContext, agentId: string,
+) => {
+  if (actor.actor.actorType !== 'user' || !actor.tenant.teamId) return null
+  if (!await isPersonalAssistantAgent(prisma, { agentId, organizationId: actor.tenant.organizationId })) return null
+  const viewer = { organizationId: actor.tenant.organizationId, teamId: actor.tenant.teamId,
+    userId: actor.actor.actorId, isManager: false }
+  const authority = await prepareEmailTriggerAuthority(prisma, viewer, actor)
+  const current = await authority.viewer(prisma)
+  if (!current) return null
+  const agent = await emailTriggerAgent(prisma, current, agentId)
+  return agent?.agentKind === 'personal_assistant' && agent.systemManaged
+    ? { authorUserId: current.userId, teamId: current.teamId } : null
+}
 
 /** Current configured Clients wakes, with their actual owning doorway rather than manufactured triggers. */
 export const readClientsEmailTriggerSources = async (
@@ -117,7 +134,8 @@ export const readEmailTriggerSetupOptions = async (
       automaticReplyEligible: agent.agentKind === 'personal_assistant' && row.personal
         && (row.provider === 'mailbox' || row.provider === 'google'),
       readerEligible: await mailAutomationAgentAuthorized(prisma, { accountId: ref.id, source: ref.kind,
-        organizationId: viewer.organizationId, teamId: viewer.teamId, ownerUserId: viewer.userId, agentId }),
+        organizationId: viewer.organizationId, teamId: viewer.teamId, ownerUserId: viewer.userId, agentId,
+        uoaMembershipVerified: viewer.uoaMembershipVerified }),
       explicitFolderCount: Object.keys(current?.folderActions ?? {}).length,
       incomingMailActions: emailTriggerIncomingActions(row.settings, viewer.teamId),
       ...(readerName && currentReader ? { currentReader: { agentId: currentReader.id, name: readerName.name } } : {}),

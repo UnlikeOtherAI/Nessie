@@ -22,6 +22,7 @@ import { describeRepeatingSchedule } from '../../../lib/schedule-words'
 import { deliveryStatusSentence, triggerStatusSentence } from '../../../lib/status-sentences'
 import { getDocumentTriggerSummary } from './document-trigger-presentation'
 import { internalEventLabel, internalEventOfTrigger } from './internal-event-presentation'
+import { isEmailReceivedTrigger } from './email-trigger-form'
 import { triggerText } from '../../../lib/trigger-text'
 import i18n from '../../../i18n/i18n'
 
@@ -131,6 +132,7 @@ export const getTriggerTypeLabel = (trigger: AgentTriggerRecord): string => {
   if (trigger.type === 'manual') return 'Manual start'
   if (trigger.type === 'interval') return 'Repeating interval'
   if (trigger.type === 'webhook') return 'Webhook'
+  if (isEmailReceivedTrigger(trigger)) return triggerText('emailReceived.label')
   if (trigger.type === 'event') return 'System event'
   if (trigger.type === 'ticket_changed') return 'Ticket change'
   if (trigger.type === 'document_changed') return 'Document change'
@@ -163,12 +165,14 @@ export const canRunTriggerNow = (
 ): boolean =>
   trigger.status === 'active' && trigger.type !== 'ticket_changed' && trigger.type !== 'document_changed'
   && !(trigger.type === 'event' && isInternalEventTriggerConfig(trigger.config))
+  && !isEmailReceivedTrigger({ type: trigger.type, config: trigger.config })
 
 /**
  * Compact single-line description of when the trigger fires, for list rows.
  */
 export const getScheduleSummary = (trigger: AgentTriggerRecord): string => {
   const config = trigger.config ?? {}
+  if (isEmailReceivedTrigger(trigger)) return triggerText('emailReceived.label')
 
   if (trigger.type === 'manual') return triggerText('summary.manual')
   if (trigger.type === 'webhook') return triggerText('summary.webhook')

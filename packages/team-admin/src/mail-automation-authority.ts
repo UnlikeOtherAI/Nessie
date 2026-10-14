@@ -10,15 +10,17 @@ import { mailboxPersonalAssistantWhere } from './mailbox-agent-access.js'
 export const mailAutomationAgentAuthorized = async (
   prisma: PrismaClient,
   input: { accountId: string; source: 'mailbox' | 'provider'; organizationId: string;
-    teamId: string; ownerUserId: string; agentId: string },
+    teamId: string; ownerUserId: string; agentId: string; uoaMembershipVerified?: boolean },
 ): Promise<boolean> => {
   const agent = await prisma.agent.findFirst({ where: {
     AND: [{ id: input.agentId, organizationId: input.organizationId, deletedAt: null }, { OR: [
-      buildVisibleAgentWhere({ organizationId: input.organizationId, teamId: input.teamId, userId: input.ownerUserId }),
+      buildVisibleAgentWhere({ organizationId: input.organizationId, teamId: input.teamId, userId: input.ownerUserId,
+        uoaMembershipVerified: input.uoaMembershipVerified }),
       mailboxPersonalAssistantWhere(input.ownerUserId),
     ] }],
   }, select: { agentKind: true, visibility: true, ownerUserId: true, toolPolicy: true, systemSlug: true } })
-  if (!agent || agent.systemSlug || (agent.agentKind !== 'personal_assistant' && agent.visibility === 'private' && agent.ownerUserId !== input.ownerUserId)) return false
+  if (!agent || agent.systemSlug || (agent.agentKind !== 'personal_assistant'
+    && agent.visibility === 'private' && agent.ownerUserId !== input.ownerUserId)) return false
   if (input.source === 'provider') {
     if (agent.agentKind !== 'personal_assistant') return false
     const native = await prisma.commsConnection.findFirst({ where: {

@@ -28,6 +28,7 @@ import {
   internalEventStateFromConfig,
   type InternalEventFormState,
 } from './internal-event-form'
+import { emailStateFromTrigger, getDefaultEmailTriggerState, type EmailTriggerFormState } from './email-trigger-form'
 import { triggerText } from '../../../lib/trigger-text'
 import { buildOpenEventConfig, toEventFilterValue, toEventNamesValue } from './open-event-config'
 
@@ -65,6 +66,7 @@ export type TriggerFormState = {
   document?: DocumentTriggerFormState
   /** An `event` trigger's catalogue event and its settings (`internal-event-form.ts`); `open` for today's names. */
   internalEvent?: InternalEventFormState
+  email?: EmailTriggerFormState
 }
 
 export type SubmitPayload = {
@@ -79,6 +81,7 @@ export type DefaultTarget =
   | {
       agentId: string
       targetChannelId?: string
+      targetThreadId?: string
       targetKind: 'agent'
       /**
        * A doorway that opens the editor on one type already: the board's column
@@ -86,6 +89,7 @@ export type DefaultTarget =
        * Finder on a document trigger for that folder or page.
        */
       prefill?:
+        | { triggerType: 'event'; name?: string; emailOnly?: boolean }
         | {
             name?: string
             ticket: { boardId: string; pickupColumnIds: string[] }
@@ -205,6 +209,7 @@ export const getDefaultCreateState = (
     ticket: getDefaultTicketState(prefill?.triggerType === 'ticket_changed' ? prefill.ticket : undefined),
     document: getDefaultDocumentState(prefill?.triggerType === 'document_changed' ? prefill.document : undefined),
     internalEvent: getDefaultInternalEventState(),
+    email: getDefaultEmailTriggerState(),
     scheduleMode: 'once',
     nextRunAt: '',
     rollingStatus: false,
@@ -256,6 +261,7 @@ export const getEditState = (
       ? { ...ticketStateFromConfig(config), projectId: trigger.scopeProjectId ?? undefined } : getDefaultTicketState(),
     document: trigger.type === 'document_changed' ? documentStateFromConfig(config) : getDefaultDocumentState(),
     internalEvent: trigger.type === 'event' ? internalEventStateFromConfig(config) : getDefaultInternalEventState(),
+    email: emailStateFromTrigger(trigger) ?? undefined,
   }
 }
 

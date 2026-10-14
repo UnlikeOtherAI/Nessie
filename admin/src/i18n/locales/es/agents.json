@@ -192,7 +192,8 @@
     "tools": "Herramientas",
     "messages": "Mensajes",
     "documents": "Documentos",
-    "email": "Correo"
+    "email": "Correo",
+    "schedule": "Disparadores"
   },
   "activity": {
     "conversations": "Conversaciones",
