@@ -20,20 +20,25 @@ export const listCommsActivityHistory = async (
     { createdAt: cursor.createdAt, id: backward ? { gt: cursor.id } : { lt: cursor.id } },
   ] } : {}
   const limit = resolvePageLimit(query.limit)
-  const [total, rows] = await prisma.$transaction([
-    prisma.thread.count({ where }),
-    prisma.thread.findMany({ where: { AND: [where, boundary] }, take: limit + 1,
+  return prisma.$transaction(async (tx) => {
+    const total = await tx.thread.count({ where })
+    const rows = await tx.thread.findMany({ where: { AND: [where, boundary] }, take: limit + 1,
       orderBy: [{ createdAt: backward ? 'asc' : 'desc' }, { id: backward ? 'asc' : 'desc' }],
-      select: { id: true, title: true, createdAt: true, messages: {
-        // Never disclose the internal prompt or misrepresent it as an agent update.
-        where: commsActivityUpdateWhere,
-        orderBy: [{ createdAt: 'desc' }, { id: 'desc' }], take: 1, select: { createdAt: true },
-      } },
-    }),
-  ], { isolationLevel: Prisma.TransactionIsolationLevel.RepeatableRead })
-  const page = buildPage({ rows, total, limit, direction: query.direction, hasCursor: Boolean(cursor) })
-  return { data: { label: admitted.endpoint.label, threads: page.data.map((row) => ({
-    id: row.id, title: row.title, createdAt: row.createdAt.toISOString(),
-    lastUpdateAt: row.messages[0]?.createdAt.toISOString() ?? null,
-  })) }, meta: page.meta }
+      select: { id: true, title: true, createdAt: true },
+    })
+    const page = buildPage({ rows, total, limit, direction: query.direction, hasCursor: Boolean(cursor) })
+    // Prisma's default nested-relation strategy takes per parent in memory:
+    // messages: { take: 1 } still reads every matching message for those threads.
+    // Aggregate in PostgreSQL instead: the result is at most one timestamp per
+    // returned thread, and neither message ids nor bodies are materialized here.
+    const updates = page.data.length ? await tx.message.groupBy({
+      by: ['threadId'], where: { ...commsActivityUpdateWhere, threadId: { in: page.data.map((row) => row.id) } },
+      _max: { createdAt: true },
+    }) : []
+    const updateAt = new Map(updates.map((row) => [row.threadId, row._max.createdAt]))
+    return { data: { label: admitted.endpoint.label, threads: page.data.map((row) => ({
+      id: row.id, title: row.title, createdAt: row.createdAt.toISOString(),
+      lastUpdateAt: updateAt.get(row.id)?.toISOString() ?? null,
+    })) }, meta: page.meta }
+  }, { isolationLevel: Prisma.TransactionIsolationLevel.RepeatableRead })
 }
