@@ -20,6 +20,8 @@
  */
 
 import type { Prisma, PrismaClient } from '@prisma/client'
+import type { AuthorizedActionContext } from '@nessie/schemas'
+import { loadWorkflowExecutionActorContext } from './workflow-execution-context.js'
 
 export type WorkflowOverlapPolicy = 'parallel' | 'queue' | 'skip'
 
@@ -69,6 +71,16 @@ export const isWorkflowConcurrencyConfig = (
       ((value as Record<string, unknown>)['limit'] as number) >= 1)) &&
     ((value as Record<string, unknown>)['onOverlap'] === undefined ||
       OVERLAP_POLICIES.has((value as Record<string, unknown>)['onOverlap'] as string)))
+
+export const workflowCapacityWhere: Prisma.WorkflowRunWhereInput = {
+  OR: [
+    { status: 'running' },
+    { status: 'pending', OR: [
+      { summary: null },
+      { NOT: { summary: { startsWith: `${WORKFLOW_OVERLAP_SKIP_REASON}:` } } },
+    ] },
+  ],
+}
 
 type PrismaLike = PrismaClient | Prisma.TransactionClient
 
@@ -124,7 +136,7 @@ export const admitWorkflowRunUnderOverlap = async (
   const active = await tx.workflowRun.count({
     where: {
       installationId: input.installationId,
-      status: 'running',
+      ...workflowCapacityWhere,
     },
   })
 
@@ -163,7 +175,7 @@ export const admitWorkflowRunUnderOverlap = async (
 export const releaseNextQueuedWorkflowRun = async (
   tx: Prisma.TransactionClient,
   installationId: string,
-): Promise<{ id: string } | null> => {
+): Promise<{ id: string; actorContext: AuthorizedActionContext } | null> => {
   const installation = await tx.workflowInstallation.findUnique({
     where: { id: installationId },
     select: { concurrency: true },
@@ -174,7 +186,7 @@ export const releaseNextQueuedWorkflowRun = async (
   }
 
   const active = await tx.workflowRun.count({
-    where: { installationId, status: 'running' },
+    where: { installationId, ...workflowCapacityWhere },
   })
   if (active >= concurrency.limit) {
     return null
@@ -194,9 +206,20 @@ export const releaseNextQueuedWorkflowRun = async (
     return null
   }
 
+  let actorContext: AuthorizedActionContext
+  try {
+    actorContext = await loadWorkflowExecutionActorContext(tx, next.id)
+  } catch {
+    // A legacy queued human run may have no captured authority. Do not lend
+    // the cancelling operator's identity or roll back their cancellation.
+    await tx.workflowRun.update({ where: { id: next.id }, data: { updatedAt: new Date() } })
+    console.error('[workflow-overlap] queued starter authority unavailable', next.id)
+    return null
+  }
+
   const claimed = await tx.workflowRun.updateMany({
     where: { id: next.id, status: 'pending', startedAt: null },
     data: { summary: null },
   })
-  return claimed.count > 0 ? next : null
+  return claimed.count > 0 ? { ...next, actorContext } : null
 }

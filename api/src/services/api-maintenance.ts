@@ -1,10 +1,13 @@
+import { sweepWorkflowExecutionIdentityFailures } from './workflow-execution-recovery.js'
+import { createMaintenanceTimers } from './maintenance-timers.js'
 import { sweepAppConnectionContinuations } from './app-connection-continuation.js'
 import type { PrismaClient } from '@prisma/client'
 import type { FileService } from '@nessie/runtime'
-import { cleanupTicketCommentPublications } from '@nessie/team-admin'
+import { cleanupTicketCommentPublications, sweepQueuedWorkflowRuns } from '@nessie/team-admin'
 import { withSweepLock, type SweepLockPool } from '@nessie/db'
 
 import { sweepExpiredAgentCards } from './agent-card-sweep.js'
+import { sweepApprovalEffects } from './approval-effect-delivery.js'
 import { sweepExpiredApprovals } from './approvals.js'
 import { sweepStalePushSurfacePresence } from './push-surface-presence.js'
 import { sweepExpiredUoaSessionCredentials } from './refresh-session-management.js'
@@ -45,6 +48,9 @@ const runApprovalSweep = async (
 ): Promise<void> => {
   try {
     await withSweepLock(lockPool, APPROVAL_SWEEP_LOCK, async () => {
+      await sweepQueuedWorkflowRuns(prisma)
+      await sweepWorkflowExecutionIdentityFailures(prisma)
+      await sweepApprovalEffects(prisma)
       await sweepExpiredApprovals(prisma)
       if (fileService) await cleanupTicketCommentPublications(prisma, fileService, new Date(), realtime?.realtimeHub)
     })
@@ -136,35 +142,14 @@ export const startApiMaintenance = (
   lockPool: SweepLockPool,
   cardRealtime: CardSweepRealtime,
   fileService?: FileService,
-): (() => void) => {
-  const approvalInterval = setInterval(() => {
-    void runApprovalSweep(prisma, lockPool, fileService, cardRealtime)
-  }, 60_000)
-  const agentCardInterval = setInterval(() => {
-    void runAgentCardSweep(prisma, lockPool, cardRealtime)
-  }, 60_000)
-  const refreshCredentialInterval = setInterval(() => {
-    void runRefreshCredentialSweep(prisma, lockPool)
-  }, 5 * 60_000)
-  const pushSurfaceInterval = setInterval(() => {
-    void runPushSurfaceSweep(prisma, lockPool)
-  }, 5 * 60_000)
-  const localInferenceInterval = setInterval(() => {
-    void runLocalInferenceTransportSweep(prisma, lockPool)
-  }, 5 * 60_000)
-  const customerImportInterval = setInterval(() => {
-    void runCustomerImportSweep(prisma, lockPool)
-  }, 60_000)
-  const pairingCodeInterval = setInterval(() => {
-    void runExecutorPairingCodeSweep(prisma, lockPool)
-  }, 5 * 60_000)
-  return () => {
-    clearInterval(pairingCodeInterval)
-    clearInterval(customerImportInterval)
-    clearInterval(agentCardInterval)
-    clearInterval(approvalInterval)
-    clearInterval(refreshCredentialInterval)
-    clearInterval(pushSurfaceInterval)
-    clearInterval(localInferenceInterval)
-  }
+): (() => Promise<void>) => {
+  const timers = createMaintenanceTimers()
+  timers.every(60_000, () => runApprovalSweep(prisma, lockPool, fileService, cardRealtime))
+  timers.every(60_000, () => runAgentCardSweep(prisma, lockPool, cardRealtime))
+  timers.every(5 * 60_000, () => runRefreshCredentialSweep(prisma, lockPool))
+  timers.every(5 * 60_000, () => runPushSurfaceSweep(prisma, lockPool))
+  timers.every(5 * 60_000, () => runLocalInferenceTransportSweep(prisma, lockPool))
+  timers.every(60_000, () => runCustomerImportSweep(prisma, lockPool))
+  timers.every(5 * 60_000, () => runExecutorPairingCodeSweep(prisma, lockPool))
+  return timers.stop
 }

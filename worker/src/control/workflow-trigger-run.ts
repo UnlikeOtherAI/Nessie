@@ -168,6 +168,7 @@ export const queueWorkflowTriggerRun = async (
             : {}),
           startedByActorType: actorContext.actor.actorType,
           startedByActorId: actorContext.actor.actorId,
+          executionActorContext: actorContext as Prisma.InputJsonValue,
         },
         select: { id: true },
       })

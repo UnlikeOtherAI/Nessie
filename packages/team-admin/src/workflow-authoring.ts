@@ -1,3 +1,4 @@
+import { channelInTeamWhere, selectedTeamIdOf } from '@nessie/db'
 import { Prisma, type PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 
@@ -77,11 +78,12 @@ export const validateWorkflowInstallationChannel = async (
   prisma: PrismaClient,
   organizationId: string,
   channelId: string | undefined,
+  teamId: string,
 ): Promise<void> => {
   if (!channelId) return
 
   const channel = await prisma.channel.findFirst({
-    where: { id: channelId, organizationId, systemChannelType: null },
+    where: { id: channelId, organizationId, systemChannelType: null, ...channelInTeamWhere(teamId) },
     select: { id: true },
   })
   if (!channel) {
@@ -157,6 +159,7 @@ export const installWorkflowTemplateForActor = async (
     prisma,
     actorContext.tenant.organizationId,
     input.channelId,
+    selectedTeamIdOf(actorContext.tenant),
   )
 
   return prisma.$transaction(async (tx) => {
