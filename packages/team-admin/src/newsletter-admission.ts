@@ -57,16 +57,22 @@ export const requireNewsletterTestable = async (
 }
 
 /**
- * Everything a send requires of a draft. The audience must be the one this
- * person read: the people are the CRM's answer to whoever asked, and a send is
- * that person's (docs/standards/newsletter.md → "The people are the CRM's").
+ * Everything a send requires of a draft, and of the time it is to go at. The
+ * audience must be the one this person read: the people are the CRM's answer
+ * to whoever asked, and a send is that person's (docs/standards/newsletter.md →
+ * "The people are the CRM's"). Asked before the pictures are copied to public
+ * addresses, and again with the campaign held.
  */
 export const requireNewsletterAdmissible = async (
   db: NewsletterDb,
   scope: NewsletterScope,
   campaign: NewsletterCampaignRow,
+  when: { now: Date; scheduleAt: Date | null },
 ): Promise<MailboxConnectionRow> => {
   requireSteps(campaign, ['recipients', 'sender', 'subject', 'content'])
+  if (when.scheduleAt && when.scheduleAt <= when.now) {
+    throw new NewsletterError('NEWSLETTER_SCHEDULE_IN_PAST', 'Choose a time that has not passed')
+  }
   const sender = await requireNewsletterSender(db, scope, campaign.senderConnectionId)
   if (campaign.audienceState !== 'ready' || newsletterAudienceProgress(campaign)?.byUserId !== scope.userId) {
     throw new NewsletterError('NEWSLETTER_AUDIENCE_NOT_READY', 'Work out who the campaign goes to first')
@@ -92,14 +98,11 @@ export const admitNewsletterCampaign = async (
   now: Date = new Date(),
 ): Promise<NewsletterCampaign> => prisma.$transaction(async (tx) => {
   const campaign = await lockNewsletterCampaign(tx, scope, input.campaignId)
-  await requireNewsletterAdmissible(tx, scope, campaign)
+  await requireNewsletterAdmissible(tx, scope, campaign, { now, scheduleAt: input.scheduleAt })
   if (campaign.contentRevision !== input.contentRevision) {
     throw new NewsletterError('NEWSLETTER_CONTENT_CONFLICT', 'The email changed while it was being sent; try again', {
       contentRevision: campaign.contentRevision,
     })
-  }
-  if (input.scheduleAt && input.scheduleAt <= now) {
-    throw new NewsletterError('NEWSLETTER_SCHEDULE_IN_PAST', 'Choose a time that has not passed')
   }
   const admitted = await tx.newsletterCampaign.update({
     where: { id: campaign.id },
