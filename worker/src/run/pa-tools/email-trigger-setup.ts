@@ -30,9 +30,16 @@ export const runEmailTriggerSetupTool = async (
   const options = await readEmailTriggerSetupOptions(context.prisma, viewer, agentId, member.actorContext)
   if (!options) throw new Error('This agent is not available for email setup in your selected team.')
   const target = await context.prisma.agent.findUnique({ where: { id: agentId }, select: { agentKind: true } })
+  const setup = write ? EmailTriggerSetupSchema.parse(Object.fromEntries(
+    Object.entries(args).filter(([key]) => key !== 'agentId'))) : null
+  if (setup && context.agentKind === 'personal_assistant' && agentId === context.agentId
+    && !setup.targetChannelId && !setup.targetThreadId) {
+    setup.targetChannelId = context.channel.id
+    setup.targetThreadId = context.run.threadId
+  }
   const output = write ? await configureEmailTrigger({ prisma: context.prisma,
     encryptionKeyRing: context.atRestEncryptionKeyRing ?? resolveWorkerAtRestKeyRing() }, viewer, member.actorContext,
-  agentId, EmailTriggerSetupSchema.parse(Object.fromEntries(Object.entries(args).filter(([key]) => key !== 'agentId'))))
+  agentId, setup!)
     : { ...options, sources: await readClientsEmailTriggerSources(context.prisma, viewer, agentId, member.actorContext),
       watches: (await listAgentTriggers(context.prisma, agentId, {
         authorUserId: target?.agentKind === 'personal_assistant' ? member.userId : null, teamId: member.teamId }))
