@@ -268,6 +268,56 @@ test('mailbox_compose directly posts one canonical compose card and does not sen
   assert.match(result.outputPreview, /Human Send authorizes and sends the edited email through Mail directly/)
 })
 
+test('ordinary Reply all derives recipients from the exact source and freezes the RFC header without sending', async () => {
+  for (const source of ['mailbox', 'gmail'] as const) {
+    const { cardCreates, context } = makeContext()
+    const reply = source === 'mailbox' ? { inReplyToUid: 13, uidValidity: 7 }
+      : { threadId: 'original-thread', replyMessageId: 'original-provider-message' }
+    let reads = 0
+    await runMailboxComposeTool(context, { source, accountId: IDS.account, replyAll: true,
+      ...reply, text: 'The decision stays in this discussion.' }, { readReplySource: async (_context, args, accountId) => {
+      assert.equal(accountId, IDS.account)
+      assert.deepEqual(source === 'mailbox' ? [args.inReplyToUid, args.uidValidity]
+        : [args.threadId, args.replyMessageId], source === 'mailbox' ? [13, 7]
+        : ['original-thread', 'original-provider-message'])
+      reads += 1
+      return { address: 'owner@example.test', message: { from: 'Sender <sender@example.test>',
+        to: ['Project <decisions@example.test>'], cc: ['OWNER@example.test', 'decisions@example.test', 'copy@example.test'],
+        subject: 'Decisions', messageId: 'original@example.test' } }
+    } })
+    assert.equal(reads, 1)
+    const card = cardCreates[0]!.data
+    assert.equal(card.mailCompose?.inReplyTo, 'original@example.test')
+    assert.deepEqual(Object.fromEntries(card.spec.blocks.map(block => [block.key, block.default])), {
+      to: 'sender@example.test, decisions@example.test', cc: 'copy@example.test', bcc: '',
+      subject: 'Re: Decisions', body: 'The decision stays in this discussion.',
+    })
+    assert.deepEqual(card.spec.actions.map(action => action.key), ['send', 'edit', 'cancel'])
+  }
+})
+
+test('Reply all refuses missing exact source, arbitrary recipients and denied account before reading or posting', async () => {
+  const input = { connectionId: IDS.account, replyAll: true, inReplyToUid: 13, uidValidity: 7 }
+  const { context, cardCreates } = makeContext()
+  let reads = 0
+  const readReplySource = async () => { reads += 1; throw new Error('must not read') }
+  for (const invalid of [{ ...input, uidValidity: undefined }, { ...input, to: ['other@example.test'] },
+    { ...input, cc: ['other@example.test'] }, { ...input, bcc: ['hidden@example.test'] },
+    { source: 'gmail', accountId: IDS.account, replyAll: true, threadId: 'thread' }]) {
+    await assert.rejects(() => runMailboxComposeTool(context, invalid, { readReplySource }))
+  }
+  await assert.rejects(() => runMailboxComposeTool(makeContext({ access: false }).context, input,
+    { readReplySource }), /not available to you/)
+  assert.equal(reads, 0)
+  assert.deepEqual(cardCreates, [])
+  await assert.rejects(() => runMailboxComposeTool(context, { ...input, inReplyTo: 'wrong@example.test' }, {
+    readReplySource: async () => ({ address: 'owner@example.test', message: {
+      from: 'sender@example.test', to: [], cc: [], subject: 'Original', messageId: 'original@example.test',
+    } }),
+  }), /reply reference changed/)
+  assert.deepEqual(cardCreates, [])
+})
+
 test('a non-INBOX compose keeps its exact folder and UID epoch in the canonical doorway and send reference', async () => {
   const { cardCreates, context } = makeContext()
   const result = await runMailboxComposeTool(context, {

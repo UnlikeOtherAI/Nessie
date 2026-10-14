@@ -109,7 +109,7 @@
   },
   "target": {
     "workflow": "Workflow {{id}}",
-    "agentInChannel": "{{agent}} in #{{channel}}",
+    "agentInChannel": "{{agent}} in {{channel}}",
     "agent": "Agent {{id}}",
     "workflowLower": "Workflow {{id}}",
     "unassigned": "nicht zugewiesen"
@@ -995,7 +995,10 @@
     "automaticUnavailable": "Automatische Antworten sind für diesen Anbieter nicht verfügbar.",
     "loading": "Auslöser werden geladen…",
     "loadError": "Auslöser konnten nicht geladen werden.",
-    "incomingInboxOverride": "Ordneraktion für den Posteingang"
+    "incomingInboxOverride": "Ordneraktion für den Posteingang",
+    "destinationUnavailable": "Wählen Sie einen lesbaren Kanal in diesem Team, in dem der Agent bereits anwesend ist.",
+    "destinationJoinRequired": "Die Person, die diesen E-Mail-Auslöser eingerichtet hat, muss diesem Kanal beitreten. Öffne den Kanal und versuche es erneut.",
+    "openChannelToJoin": "Kanal zum Beitreten öffnen"
   },
   "personal": {
     "title": "ChatGPT für diese Automatisierung",

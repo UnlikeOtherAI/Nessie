@@ -17,7 +17,14 @@ The assistant may read, request or stop the owner's permission through
 `email_trigger_reply_permission_read`, `_request` and `_revoke`, on a live turn
 in the owner's private PA or Agent Designer conversation. A request is pending;
 only the owner can activate it through the exact trigger review. The review
-names From, To, saved instructions, optional selected project information and
+card's **Review permission** action is navigation only: it opens that trigger
+without answering or claiming the card, posting a reply or waking the agent.
+Only **Allow automatic replies** in the owner review activates permission.
+Only an active grant shows **Ends** or an indefinite duration; a pending or
+invalidated request never appears allowed until the owner grants it.
+The request tool delivers this single card; the assistant does not repeat the
+same instructions as another prose message.
+The review names From, To, saved instructions, optional selected project information and
 duration. Agent credentials cannot activate it. The permission is product data:
 it stores stable UOA references and authorization terms, never human profile
 copies or credentials.
@@ -58,10 +65,23 @@ unrelated goals, browser/machine state or foreign tool context. It holds only
 the exact arrival read, reply and read-only project document operations. Project
 reads must name a project-visible space or page in the reviewed project; private
 spaces and other projects are refused before content is fetched. Only published
-project-visible document versions are admitted. Private conversation or private
+project-visible document versions are admitted. The space catalogue also names
+only currently readable project-visible spaces of that exact reviewed project;
+personal, agent-owned, restricted and unrelated space names remain withheld. Private conversation or private
 mail provenance is excluded even inside the selected project's space. Current
 owning-team/shared-mail provenance can accompany an actually read published
-document of that project; it never authorizes other team or mailbox reads. A trusted
+document of that project; it never authorizes other team or mailbox reads. A
+retained shared agent instruction scope is admitted only when the ordinary fresh
+viewer holds it and its current nondeleted, team-visible shared agent is bound to
+a public standard channel of that exact reviewed project. Private, deleted,
+foreign-team and unrelated agents remain refused. A newer hidden draft does not
+replace the selected published version or expose its metadata.
+Before SMTP/Gmail dispatch, every admitted document receipt must still match its
+version, content hash, current published pointer, space entitlement and source
+audience. The existing owner transaction reuses its prepared UOA proof; shared
+row locks on the version/page/space, project and instruction agent/binding/channel
+serialize source publication, privacy, transfer and deletion through the provider
+write. No identity network read runs inside these locks. A trusted
 arrival scope hash gates this frame, and continuations inherit only that same
 arrival's working context. The ordinary PA and notification paths keep their
 existing context and tools. A queued dedicated reply remains confined by its
@@ -75,6 +95,17 @@ receipt and captured authorizer; ordinary chat and other arrivals cannot be
 batched into its frame. Manual payloads cannot stamp that admission purpose.
 The private PA slot has no shared-room presence principal: authority comes from
 the captured watch authorizer and its current owner-only private home.
+
+Navigation-only permission cards use the shared renderer's local headless
+`pnpm --filter @nessie/admin test:e2e:finance-cards -- --permission-only` fixture.
+At phone and desktop widths it verifies the named receiving account and
+correspondent, exact trigger destination, no response/activation request and no
+Answered state. The actual API card-response regression rejects a forged
+submission of this link without card, message, audit or wake writes.
+The owning permission page's corresponding state checks use
+`pnpm --filter @nessie/admin test:e2e:agent-triggers -- --email-consent-only`;
+pending and invalidated requests show no grant duration, while actual approval
+shows its chosen expiry and ordinary stopped/refused states stay honest.
 
 Additional project information requires the exact selected project in the owner
 review; other private conversations, projects and organisation sources remain
@@ -92,3 +123,10 @@ authoritative.
 Focused verification uses `test:email-trigger-replies` through Turbo with an
 exclusive migrated `DATABASE_URL`, plus the local headless trigger permission
 journey. Browser suites stay out of CI.
+
+
+The initial automatic prompt contains the reviewed project reference, never an
+unrecorded inventory of its space names. The model uses the existing admitted
+`kb_list`; restricted, personal and agent-private spaces remain excluded. Search
+receipts identify exactly the immutable version that supplied every returned
+passage, and a later publication is revalidated before SMTP/Gmail transport.

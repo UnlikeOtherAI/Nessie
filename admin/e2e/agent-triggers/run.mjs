@@ -4,7 +4,7 @@ import { resolve } from 'node:path'
 
 import { launchBrowser } from '../navigation/lib/browser.mjs'
 import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
-import { emailReceivedJourneys } from './email-received-run.mjs'
+import { emailDestinationMembershipJourneys, emailReceivedJourneys } from './email-received-run.mjs'
 import { emailReplyConsentFlow } from './email-reply-consent-run.mjs'
 import { documentDetail, documentForm, documentsFinder } from './documents-run.mjs'
 import { internalEventDetail, internalEventForm } from './internal-events-run.mjs'
@@ -136,6 +136,14 @@ try {
 
   for (const { name, options } of VIEWPORTS) {
     const width = options.viewport.width
+    if (process.argv.includes('--email-membership-only')) {
+      await emailDestinationMembershipJourneys(browser, { name, options })
+      continue
+    }
+    if (process.argv.includes('--email-consent-only')) {
+      await emailReplyConsentFlow(browser, { name, options })
+      continue
+    }
     if (process.argv.includes('--email-only')) {
       await emailReceivedJourneys(browser, { name, options })
       await emailReplyConsentFlow(browser, { name, options })

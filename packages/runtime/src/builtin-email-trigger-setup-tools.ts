@@ -2,8 +2,8 @@ import { z } from 'zod'
 import { EmailTriggerSetupSchema } from '@nessie/schemas'
 import type { BuiltinToolDefinition } from './builtin-tools-types.js'
 
-export const EmailTriggerSetupReadInputSchema = z.object({ agentId: z.string().uuid() }).strict()
-export const EmailTriggerSetupInputSchema = EmailTriggerSetupSchema.extend({ agentId: z.string().uuid() })
+export const EmailTriggerSetupReadInputSchema = z.object({ agentId: z.string().uuid().optional() }).strict()
+export const EmailTriggerSetupInputSchema = EmailTriggerSetupSchema.extend({ agentId: z.string().uuid().optional() })
 export const isEmailTriggerSetupTool = (toolName: string): boolean =>
   toolName === 'email_trigger_setup' || toolName === 'email_trigger_setup_read'
 
@@ -18,17 +18,22 @@ export const EMAIL_TRIGGER_SETUP_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
     summary: 'Read registered email choices and existing email wakes for an agent.',
     description: 'Read the same Email received setup shown by the Triggers builder. '
       + 'Returns registered receiving accounts, eligible reading agents, registered correspondents, '
-      + 'existing email watches and derived Clients reply roles with their owning links. '
+      + 'existing email watches and derived Clients reply roles with their owning links and the resolved agentId. '
+      + 'Omit agentId to read your own live private PA; Designer must name the target agent explicitly. '
       + 'Use exact account refs with email_trigger_setup; neither this read nor a preference grants automatic sending.',
     inputSchema: EmailTriggerSetupReadInputSchema,
-    parameters: { type: 'object', properties: { agentId: { type: 'string', description: 'Agent from agent_list.' } },
-      required: ['agentId'] }, personalAssistantOnly: true, requiresLiveRequester: true, safe: true,
+    parameters: { type: 'object', properties: { agentId: { type: 'string',
+      description: 'Optional on the live private PA: defaults to this PA. Designer must name an agent from agent_list.' } } },
+    personalAssistantOnly: true, requiresLiveRequester: true, safe: true,
   },
   {
     id: 'email_trigger_setup', category: 'email-calendar', label: 'Set Up Email Trigger',
     summary: 'Set up Email received through the same mailbox or Clients writer as the UI.',
     description: 'On the live requester’s private PA or Designer turn, configure Email received '
       + 'using exact registered choices from email_trigger_setup_read. Review creates or reuses a real event trigger. '
+      + 'Shared Review requires the agent binding and the captured person’s current channel membership. '
+      + 'A Join refusal gives the channel doorway; do not join the person or grant access silently. '
+      + 'Omit agentId for this live private PA and its current exact conversation; Designer must name a target. '
       + 'A private PA watch preserves account routing and legacy notifications. Its senderAccount is the allowed '
       + 'correspondent, never an outgoing From override. Draft or automatic PA reply preferences require that '
       + 'correspondent; automatic sending still needs separate exact owner approval on the trigger page. '
@@ -40,7 +45,8 @@ export const EMAIL_TRIGGER_SETUP_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
       + 'authorizes its exact fresh customer-question reply without another Send; disclosure review still applies.',
     inputSchema: EmailTriggerSetupInputSchema,
     parameters: { type: 'object', properties: {
-      agentId: { type: 'string', description: 'Agent from agent_list.' },
+      agentId: { type: 'string',
+        description: 'Optional on the live private PA: defaults to this PA. Designer must name an agent from agent_list.' },
       account: { type: 'object', properties: { kind: { type: 'string', enum: ['mailbox', 'provider'] },
         id: { type: 'string' } }, required: ['kind', 'id'], description: 'Receiving account from the setup read.' },
       senderAccount: { type: 'object', properties: { kind: { type: 'string', enum: ['mailbox', 'provider'] },
@@ -48,9 +54,9 @@ export const EMAIL_TRIGGER_SETUP_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
       name: { type: 'string', description: 'Name for the actual email event trigger.' },
       instructions: { type: 'string', description: 'Instructions for review or a private PA watch, never Clients global edits.' },
       replyBehavior: { type: 'string', enum: ['review', 'draft', 'automatic'], description: 'Preference; review is the default.' },
-      targetChannelId: { type: 'string', description: 'Optional own private PA destination; otherwise the owner’s PA home.' },
-      targetThreadId: { type: 'string', description: 'Optional own private PA thread, resolved and verified by the server.' },
-    }, required: ['agentId', 'account', 'name'] },
+      targetChannelId: { type: 'string', description: 'Optional already-bound shared channel for Review, or own private PA destination; otherwise the existing destination/home.' },
+      targetThreadId: { type: 'string', description: 'Optional existing thread in the chosen shared Review channel, or own private PA child; verified server-side.' },
+    }, required: ['account', 'name'] },
     personalAssistantOnly: true, requiresLiveRequester: true, safe: false,
   },
 ]

@@ -4,7 +4,9 @@ import { ApiClientError } from '@nessie/client-core'
 import { useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import type {
   ConnectedMailConversation, ConnectedMailMessage, ConnectedMailSource, ConnectedMailThreadSummary,
+  MailReplyMode,
 } from '@nessie/schemas'
+import { reviewUrlForMailPresentation } from '@nessie/schemas'
 
 import {
   ConnectedMailCompose,
@@ -26,7 +28,7 @@ import type { PageHeaderAction } from '../components/shared/ResponsivePageHeader
 import { QueryState } from '../components/shared/QueryState'
 import { FormError } from '../components/shared/FormActions'
 import { ScreenHeader } from '../components/shared/ScreenHeader'
-import { mailFolderSearch, mailPath, type MailAddress, useConnectedMailAccounts, useConnectedMailConversation, useConnectedMailThreads } from '../facades/mail/hooks'
+import { mailFolderSearch, mailPath, mailReplyPath, type MailAddress, useConnectedMailAccounts, useConnectedMailConversation, useConnectedMailThreads } from '../facades/mail/hooks'
 import { useMarkConnectedMailRead } from '../facades/mail/read-state'
 import { formErrorMessage } from '../facades/forms/form-errors'
 import { useOpenMailSettings } from '../components/features/connected-mail/useOpenMailSettings'
@@ -109,16 +111,20 @@ export const ConnectedMailPage = () => {
   const [filter, setFilter] = useTabParam('filter', MAIL_FILTERS, 'all')
   const replyThreadId = searchParams.get('threadId') ?? undefined
   const replyMessageId = searchParams.get('reply') ?? undefined
+  const replyMode: MailReplyMode = searchParams.get('replyAll') === '1' ? 'all' : 'sender'
   const agentCardParam = searchParams.get('agentCard')
   const agentCardId = isUuid(agentCardParam) ? agentCardParam : undefined
   const agentCard = useAgentCard(agentCardId)
   const cardCompose = readAgentCardComposeState(routeLocation.state)
-  const editDestination = address ? `${mailPath(address)}/compose${mailFolderSearch(address)}` : undefined
+  const editDestination = address ? reviewUrlForMailPresentation({ ...address, mode: 'compose',
+    threadId: agentCard.data?.mailCompose?.threadId }) : undefined
   const cardEditAction = agentCard.data?.actions.find((action) => action.key === 'edit')
   // The opaque card is an authorization-scoped recovery pointer. Both its
   // server-authored destination and current account must agree before either
   // restored values or transient router state can prefill this composer.
   const hasMatchingCardDestination = cardEditAction?.href === editDestination
+  const cardReplyReference = hasMatchingCardDestination && agentCard.data?.mailCompose?.source === source
+    && agentCard.data.mailCompose.accountId === accountId ? agentCard.data.mailCompose : undefined
   const resolvedCardDraft = agentCard.data?.resolution?.actionKey === 'edit'
     && hasMatchingCardDestination
     ? reviveMailComposeDraft(agentCard.data.resolution.values)
@@ -235,6 +241,8 @@ export const ConnectedMailPage = () => {
       onStartNewEmail={(id) => navigate(`${mailPath(address)}/compose?compose=${id}&new=1${address.folder ? `&folder=${encodeURIComponent(address.folder)}` : ''}`)}
       open
       replyTo={replyTo}
+      replyMode={replyMode}
+      replyReference={cardReplyReference}
     />
   )
   if (isCompose && account) return (
@@ -248,11 +256,13 @@ export const ConnectedMailPage = () => {
         initialDraft={resolvedCardDraft ?? routedCardDraft}
         newCompose={newCompose}
         onNewComposeReady={completeNewCompose}
-        key={`${composeId ?? 'default'}:${gmailDraftId ?? replyMessageId ?? 'new'}`}
+        key={`${composeId ?? 'default'}:${gmailDraftId ?? replyMessageId ?? 'new'}:${replyMode}`}
         onOpenSettings={() => openMailSettings(account)}
         onSent={closeCompose}
         onStartNewEmail={(id) => navigate(`${mailPath(address)}/compose?compose=${id}&new=1${address.folder ? `&folder=${encodeURIComponent(address.folder)}` : ''}`)}
         replyTo={replyTo}
+        replyMode={replyMode}
+        replyReference={cardReplyReference}
       />
     </div>
   )
@@ -284,9 +294,7 @@ export const ConnectedMailPage = () => {
     ...(compose ? [{ id: 'new-email', label: t('mail.newEmail'), onSelect: compose, primary: true, priority: 1 }] : []),
   ]
   const openThread = (id: string) => navigate(`${mailPath(address)}/threads/${encodeURIComponent(id)}${routeLocation.search}`)
-  const reply = (message: ConnectedMailMessage) => navigate(
-    `${mailPath(address)}/compose?threadId=${encodeURIComponent(message.threadId)}&reply=${encodeURIComponent(message.id)}${address.folder ? `&folder=${encodeURIComponent(address.folder)}` : ''}`,
-  )
+  const reply = (message: ConnectedMailMessage, mode?: MailReplyMode) => navigate(mailReplyPath(address, message, mode))
   const emptyLabel = query ? t('mail.emptySearch') : filter === 'unread' ? t('mail.emptyUnread') : t('mail.emptyAll')
   const list = account ? (
     <aside className="@container flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden" data-testid="connected-mail-thread-list">
@@ -347,7 +355,8 @@ export const ConnectedMailPage = () => {
       query={conversation}
     >
       {() => conversation.data
-        ? <MailReader conversation={conversation.data} heading={single ? 'h2' : 'h1'} onReply={reply} readError={readError} />
+        ? <MailReader conversation={conversation.data} heading={single ? 'h2' : 'h1'}
+          onReply={reply} ownAddress={account?.address} readError={readError} />
         : null}
     </QueryState>
   ) : threads.length > 0 ? (
@@ -389,10 +398,11 @@ export const ConnectedMailPage = () => {
 }
 
 /** The open email: its subject, then the conversation, scrolled as one. */
-const MailReader = ({ conversation, heading: Heading, onReply, readError }: {
+const MailReader = ({ conversation, heading: Heading, onReply, ownAddress, readError }: {
   conversation: ConnectedMailConversation
   heading: 'h1' | 'h2'
-  onReply: (message: ConnectedMailMessage) => void
+  onReply: (message: ConnectedMailMessage, mode?: MailReplyMode) => void
+  ownAddress?: string
   readError?: string
 }) => {
   const { t } = useTranslation('mailConnections')
@@ -402,7 +412,7 @@ const MailReader = ({ conversation, heading: Heading, onReply, readError }: {
         {conversation.messages[0]?.subject || t('mail.noSubject')}
       </Heading>
       <FormError className="mb-4">{readError}</FormError>
-      <ConnectedMailConversationView conversation={conversation} onReply={onReply} />
+      <ConnectedMailConversationView conversation={conversation} onReply={onReply} ownAddress={ownAddress} />
     </div>
   )
 }

@@ -1,3 +1,4 @@
+import { publishClientsQuestionDelivery } from '../../control/clients-question-delivery.js'
 import { Prisma } from '@prisma/client'
 import { admitMessageEmbeddingSourceInTransaction, claimMessageEmbeddingInTransaction,
   enqueueQueueJob } from '@nessie/db'
@@ -242,4 +243,7 @@ export const completeRunExecution = async (
       })
     },
   )
+  if (context.commsConversationId) await publishClientsQuestionDelivery(
+    deps.prisma, deps.realtimeTransport, context.run.id)
+    .catch(() => console.warn('[worker] question delivery notice could not be published'))
 }

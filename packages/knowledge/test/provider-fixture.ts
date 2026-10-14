@@ -1,0 +1,138 @@
+import assert from 'node:assert/strict'
+import { Prisma } from '@prisma/client'
+
+/** These provider fixtures explicitly represent a deployment-owned public page. */
+export const deploymentPageTransaction = <T extends object>(tx: T): T => new Proxy(tx, {
+  get(target, property) {
+    if (property === '$queryRaw') return async (query: Prisma.Sql) => {
+      const statement = query.sql.replace(/\s+/g, ' ').trim()
+      if (statement === 'SELECT id FROM knowledge_pages WHERE id = ?::uuid'
+        + ' AND organization_id = ?::uuid AND deleted_at IS NULL FOR UPDATE') {
+        assert.deepEqual(query.values, [pageId, organizationId], 'lock the exact fixture page and tenant')
+        return [{ id: pageId }]
+      }
+      if (query.sql.includes('SELECT DISTINCT a.id::text AS id FROM knowledge_page_versions')) return []
+      if (query.sql.includes('RETURNING v.embedding_source AS source')) return [{ source: 'deployment' }]
+      const delegate = Reflect.get(target, property)
+      if (typeof delegate !== 'function') throw new Error(`Unexpected fixture query: ${query.sql}`)
+      return delegate.call(target, query)
+    }
+    return Reflect.get(target, property)
+  },
+})
+
+export const scopedColumns = {
+  channelId: 'channel_id',
+  organizationId: 'organization_id',
+  privateToAgentId: 'private_to_agent_id',
+  projectId: 'project_id',
+  sensitivityTier: 'sensitivity_tier',
+  teamId: 'team_id',
+  threadId: 'thread_id',
+  userId: 'user_id',
+  visibility: 'visibility',
+}
+
+export const organizationId = '00000000-0000-4000-8000-000000000001'
+export const otherOrganizationId = '00000000-0000-4000-8000-000000000002'
+export const projectId = '00000000-0000-4000-8000-000000000003'
+export const spaceId = '00000000-0000-4000-8000-000000000004'
+export const pageId = '00000000-0000-4000-8000-000000000005'
+export const parentPageId = '00000000-0000-4000-8000-000000000006'
+export const now = new Date('2026-05-31T10:00:00.000Z')
+
+export type QueryArgs = {
+  data?: Record<string, unknown>
+  include?: unknown
+  orderBy?: unknown
+  select?: Record<string, unknown>
+  where?: Record<string, unknown>
+}
+
+export const versionConflictError = () =>
+  new Prisma.PrismaClientKnownRequestError(
+    'Unique constraint failed on the fields: (`page_id`,`version_number`)',
+    {
+      clientVersion: 'test',
+      code: 'P2002',
+      meta: { target: ['page_id', 'version_number'] },
+    },
+  )
+
+export const pageRow = (
+  input: {
+    id?: string
+    latestVersionNumber?: number
+    organizationId?: string
+    parentPageId?: string | null
+    status?: 'draft' | 'published' | 'archived'
+    taskId?: string | null
+  } = {},
+) => ({
+  id: input.id ?? pageId,
+  spaceId,
+  title: 'Runbook',
+  summary: 'Ops runbook',
+  metadata: null,
+  parentPageId: input.parentPageId ?? null,
+  position: 0,
+  status: input.status ?? 'draft',
+  publishedVersionId: null,
+  privateToAgentId: null,
+  taskId: input.taskId ?? null,
+  organizationId: input.organizationId ?? organizationId,
+  projectId,
+  teamId: null,
+  channelId: null,
+  threadId: null,
+  userId: null,
+  visibility: 'project',
+  sensitivityTier: 'normal',
+  createdBy: 'user-1',
+  deletedAt: null,
+  createdAt: now,
+  updatedAt: now,
+  labels: [{ name: 'ops', normalizedName: 'ops' }],
+  versions: [{
+    id: `version-${input.latestVersionNumber ?? 1}`,
+    pageId: input.id ?? pageId,
+    versionNumber: input.latestVersionNumber ?? 1,
+    body: '# Runbook',
+    bodyRef: null,
+    authorType: 'user',
+    authorId: 'user-1',
+    changeComment: null,
+    createdAt: now,
+    basisScopes: [],
+    disclosureSources: [],
+  }],
+  publishedVersion: null,
+})
+
+export const agentA = '00000000-0000-4000-8000-000000000101'
+export const agentB = '00000000-0000-4000-8000-000000000102'
+export const foreignAgent = '00000000-0000-4000-8000-000000000103'
+
+export const spaceRow = (members: Array<{ userId: string | null; agentId: string | null }> = []) => ({
+  id: spaceId,
+  name: 'Engineering',
+  description: null,
+  metadata: null,
+  ownerAgentId: null,
+  writeRestricted: false,
+  members,
+  organizationId,
+  projectId,
+  teamId: null,
+  channelId: null,
+  threadId: null,
+  userId: null,
+  visibility: 'project',
+  sensitivityTier: 'normal',
+  privateToAgentId: null,
+  createdBy: 'user-1',
+  deletedAt: null,
+  createdAt: now,
+  updatedAt: now,
+})
+

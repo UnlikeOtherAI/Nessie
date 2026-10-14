@@ -296,7 +296,7 @@ export const useFinderMenus = ({
         }
       },
       publish: () => {
-        if (first) knowledge.publishPage(first.id)
+        if (first?.latestVersion) knowledge.publishPage(first.id, first.latestVersion.id)
       },
       refresh: () => {
         // Refresh is never absent: a virtual folder has no other way to be

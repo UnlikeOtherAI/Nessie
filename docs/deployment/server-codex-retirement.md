@@ -23,7 +23,10 @@ calling that release's own script, so an old script cannot bypass the floor.
 The persistent launcher holds `/var/lock/nessie-redeploy.lock` across those
 checks and dispatch. A candidate queued before first cutover rechecks after
 the floor is armed. Compatible release scripts advertise
-`deployment-lock-protocol=1`, verify the inherited fd/lock and retain it;
+`deployment-lock-protocol=1`, verify the inherited fd's device/inode against the
+host lock and retain it. Path aliases such as `/var/lock` → `/run/lock` identify
+the same lock; a missing, different or replaced lock file is refused. The lock
+is never reopened while inherited;
 older scripts lacking that protocol are never dispatched by the protected
 launcher, avoiding nested-lock deadlock and stale pre-lock decisions.
 

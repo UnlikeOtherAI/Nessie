@@ -15,6 +15,8 @@ import type {
   ConnectedMailConversation,
   ConnectedMailSource,
   ConnectedMailThreadSummary,
+  ConnectedMailMessage,
+  MailReplyMode,
 } from '@nessie/schemas'
 
 import { useApiClient } from '../../providers/ApiClientProvider'
@@ -36,6 +38,10 @@ export type MailAddress = { accountId: string; source: ConnectedMailSource; fold
 
 export const mailPath = ({ accountId, source }: MailAddress): string =>
   `/mail/${source}/${encodeURIComponent(accountId)}`
+
+export const mailReplyPath = (address: MailAddress, message: ConnectedMailMessage, mode: MailReplyMode = 'sender') =>
+  `${mailPath(address)}/compose?threadId=${encodeURIComponent(message.threadId)}&reply=${encodeURIComponent(message.id)}`
+  + (mode === 'all' ? '&replyAll=1' : '') + (address.folder ? `&folder=${encodeURIComponent(address.folder)}` : '')
 
 export const mailFolderSearch = (address: MailAddress): string =>
   address.folder ? `?folder=${encodeURIComponent(address.folder)}` : ''

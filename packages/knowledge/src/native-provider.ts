@@ -16,6 +16,7 @@ import {
   updatePage,
   type NativeKnowledgeProviderOptions,
 } from './native-version-writer.js'
+import { lockNativePage } from './native-page-lock.js'
 import { migrateAgentCoreDocuments, updateAgentCoreDocuments } from './agent-core-migration.js'
 import { coreDocumentFilename } from './agent-core-contract.js'
 import {
@@ -205,6 +206,7 @@ const publishPage = async (
   input: PublishPageInput,
 ) =>
   prisma.$transaction(async (tx) => {
+    await lockNativePage(tx, input.organizationId, input.pageId)
     const page = await getMutablePage(tx, input.organizationId, input.pageId)
     if (!page) return null
     // A folder has nothing to publish: it is created `published` because it has
@@ -218,6 +220,9 @@ const publishPage = async (
       orderBy: { versionNumber: 'desc' },
     })
     if (!latest) return null
+    if (input.expectedVersionId !== undefined && latest.id !== input.expectedVersionId) {
+      throw new KnowledgeConflictError('The draft changed since you reviewed it. Review the current draft before publishing.')
+    }
     await indexVersionChunks(tx, options, page, latest)
     const wasAlreadyPublished = page.status === 'published' && page.publishedVersionId === latest.id
     await tx.knowledgePage.update({

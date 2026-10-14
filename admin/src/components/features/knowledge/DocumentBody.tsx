@@ -4,6 +4,7 @@ import type { KnowledgePageRecord } from '../../../facades/knowledge/hooks'
 import { MessageMarkdown } from '../channels/MessageMarkdown'
 import { ResearchReportReader } from '../deep-water/ResearchReportReader'
 import { PageNotesLayer } from './notes/PageNotesLayer'
+import { RichTextContent } from './RichTextContent'
 import type { ReactNode } from 'react'
 
 /** Each source format reaches its own parser; Markdown never enters an HTML parser. */
@@ -22,5 +23,6 @@ export const DocumentBody = ({ page, canWrite, renderLink }: {
       {version.body}
     </MessageMarkdown>
   }
+  if (page.publishedReadOnly) return <RichTextContent canCreate={false} html={version.body} />
   return <PageNotesLayer body={version.body} canWrite={canWrite} pageId={page.id} versionId={version.id} />
 }
