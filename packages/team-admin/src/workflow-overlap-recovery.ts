@@ -2,7 +2,8 @@ import type { PrismaClient } from '@prisma/client'
 import { enqueueQueueJob, notifyQueueTopic } from '@nessie/db'
 import { WorkflowRunExecuteJobPayloadSchema } from '@nessie/schemas'
 import { loadWorkflowExecutionActorContext } from './workflow-execution-context.js'
-import { releaseNextQueuedWorkflowRun, withWorkflowOverlapLock, WORKFLOW_OVERLAP_SKIP_REASON } from './workflow-concurrency.js'
+import { queuedWorkflowEligibilityWhere, releaseNextQueuedWorkflowRun,
+  withWorkflowOverlapLock, WORKFLOW_OVERLAP_SKIP_REASON } from './workflow-concurrency.js'
 
 /** Recover a release interrupted after terminalization, preserving the queued starter. */
 export const sweepQueuedWorkflowRuns = async (prisma: PrismaClient): Promise<void> => {
@@ -48,8 +49,7 @@ export const sweepQueuedWorkflowRuns = async (prisma: PrismaClient): Promise<voi
     }
   }
   const candidates = await prisma.workflowRun.findMany({
-    where: { status: 'pending', startedAt: null,
-      summary: { startsWith: `${WORKFLOW_OVERLAP_SKIP_REASON}:` } },
+    where: queuedWorkflowEligibilityWhere(),
     distinct: ['installationId'], orderBy: [{ updatedAt: 'asc' }, { id: 'asc' }],
     take: 50, select: { installationId: true },
   })

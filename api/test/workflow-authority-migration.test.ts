@@ -45,6 +45,8 @@ dbTest('forward authority migration repairs legacy service jobs, retry descendan
   const sql = await readFile(new URL('../prisma/migrations/20261014212000_workflow_approval_effect_recovery/migration.sql',
     import.meta.url), 'utf8')
   await client.query(sql)
+  await client.query(await readFile(new URL('../prisma/migrations/20261014220000_workflow_authority_retry/migration.sql',
+    import.meta.url), 'utf8'))
   const inherited = await client.query('SELECT execution_actor_context FROM workflow_runs WHERE id=$1', [retry])
   assert.deepEqual(inherited.rows[0].execution_actor_context, actorContext)
   const repaired = await client.query('SELECT status, attempt, payload FROM queue_jobs WHERE id=$1', [brokenId])

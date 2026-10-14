@@ -82,6 +82,30 @@ dbTest('queued release recovers under the original starter and reserves its pend
   assert.equal(third!.summary, 'skipped_overlap:queued', 'released pending work reserves the slot')
 })
 
+dbTest('missing historical proof preserves its run without starving a later eligible queued run', async (t) => {
+  const { prisma, actor, installation } = await seed(t)
+  const missing = await prisma.workflowRun.create({ data: {
+    organizationId: actor.tenant.organizationId, installationId: installation.id,
+    startedByActorId: actor.actor.actorId, startedByActorType: 'user', summary: 'skipped_overlap:queued',
+    createdAt: new Date(Date.now() - 2000),
+  } })
+  const eligible = await prisma.workflowRun.create({ data: {
+    organizationId: actor.tenant.organizationId, installationId: installation.id,
+    startedByActorId: actor.actor.actorId, startedByActorType: 'user', summary: 'skipped_overlap:queued',
+    executionActorContext: actor, createdAt: new Date(Date.now() - 1000),
+  } })
+  await sweepQueuedWorkflowRuns(prisma)
+  await sweepQueuedWorkflowRuns(prisma)
+  const intact = await prisma.workflowRun.findUniqueOrThrow({ where: { id: missing.id } })
+  assert.equal(intact.status, 'pending')
+  assert.equal(intact.summary, 'skipped_overlap:queued')
+  assert.equal(intact.executionActorContext, null)
+  assert.ok(intact.executionRecoveryRetryAt && intact.executionRecoveryRetryAt > new Date())
+  assert.equal(await prisma.queueJob.count({ where: { idempotencyKey: `workflow-run:start:${missing.id}` } }), 0)
+  assert.equal(await prisma.queueJob.count({ where: { idempotencyKey: `workflow-run:start:${eligible.id}` } }), 1)
+  assert.equal((await prisma.workflowRun.findUniqueOrThrow({ where: { id: eligible.id } })).summary, null)
+})
+
 dbTest('manual trigger dispatch follows overlap admission before any worker starts', async (t) => {
   const { prisma, actor, installation } = await seed(t)
   await prisma.workflowInstallation.update({ where: { id: installation.id },

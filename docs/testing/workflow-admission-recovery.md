@@ -18,7 +18,9 @@ capacity, queued release after interrupted terminalization, malformed historical
 release jobs, starter identity on operator continuation, checkpoint replay after
 a lost approval-delivery lease, exact publication versus a real concurrent draft
 writer, same-version publication replay, document/spreadsheet version writers,
-and waiting for active maintenance during shutdown.
+and waiting for active maintenance during shutdown. It also checks that an older
+missing-proof queued run cannot block a later eligible run, that claim failures
+are isolated per approval intent, and that recovery cannot stop the expiry timer.
 
 ## Human flows and intended behavior
 
@@ -43,6 +45,12 @@ same-version publication make replay safe. Draft saves and publication share a
 page row lock; a concurrent edit may wait for publication, and an already newer
 draft causes a publication conflict rather than publishing unapproved content.
 
+Missing historical workflow proof receives an explicit retry deadline. Eligible
+queued work retains FIFO order; postponed proof gaps do not block it. Approval
+expiry and publication cleanup have an independent timer and cluster lock from
+workflow/effect recovery, and an individual effect claim/read failure does not
+stop the rest of its batch.
+
 The shutdown barrier stops new timer ticks and waits for active maintenance
 bodies before the hub/pool and Prisma close. The existing server shutdown
 deadline still bounds a wedged operation.
@@ -57,7 +65,9 @@ Malformed release jobs are repaired and reannounced without deleting work;
 valid dead jobs retain their failure semantics. Maintenance releases withheld
 runs after an interrupted terminal transition and retries old identity-mismatch
 failures only when they have no materialized steps, so it cannot replay completed
-workflow effects.
+workflow effects. This new admission rechecks the original actor against live
+UOA team membership and roles, or current local membership, and captures those
+current roles without substituting an operator or stored identity.
 
 Ordinary parked tool approvals and unfinished publication decisions are given
 durable replay intents by the migration. Historical DeepCRM decisions did not
@@ -84,6 +94,7 @@ unchecked here until integration and verification are recorded there.
 - [ ] N-19: manual workflow trigger dispatch uses the shared overlap admission.
 - [ ] N-39: broad oversized-file lint exemptions remain maintenance debt; owned workflow route files have no such exemption. Approval delivery was separated coherently as part of this fix, rather than mechanically moving unrelated routes.
 - [ ] N-41: source-confirmed timer-only shutdown replaced by an awaited active-sweep barrier.
+- [ ] N-42: missing-proof queue records receive explicit retry deadlines and cannot starve eligible FIFO work; effect failure isolation and independent expiry scheduling prevent cleanup starvation.
 
 ## Validation record
 
