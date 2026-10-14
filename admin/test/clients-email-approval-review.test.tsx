@@ -76,6 +76,8 @@ test('non-email Clients retain generic approval; unknown provider refuses approv
   assert.match(other.body.textContent ?? '', /PREAMBLE clients_reply/)
   assert.ok(other.querySelector('[data-testid="approval-gate"]'))
   assert.equal(other.querySelector('textarea'), null)
+  assert.equal(other.querySelector<HTMLButtonElement>('[data-testid="approval-gate-open-confirm"]')?.disabled, false)
+  assert.match(render('facebook', 'rejected').body.textContent ?? '', /PREAMBLE clients_reply/)
   const unknown = render(null)
   assert.doesNotMatch(unknown.body.textContent ?? '', /PREAMBLE|clients_reply/)
   assert.equal(unknown.querySelector('textarea'), null)
