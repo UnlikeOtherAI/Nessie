@@ -98,7 +98,7 @@ dbTest('actual PA setup confines an approved arrival despite old private history
   const projectChannel = await f.prisma.channel.create({ data: { organizationId: f.org.id,
     projectId: f.project.id, teamId: f.team.id, label: 'Project General', slug: `project-general-${randomUUID()}`, visibility: 'public', type: 'standard' } })
   const scribe = await f.prisma.agent.create({ data: { organizationId: f.org.id, teamId: f.team.id,
-    name: 'Decision Scribe', agentKind: 'shared', visibility: 'team',
+    name: 'Decision Scribe', agentKind: 'shared', visibility: 'team', ownerUserId: f.owner.id,
     bindings: { create: { channelId: projectChannel.id } } } })
   const page = await f.prisma.knowledgePage.create({ data: { spaceId: space.id, organizationId: f.org.id,
     projectId: f.project.id, teamId: f.team.id, title: 'Project decisions', createdBy: f.owner.id,
