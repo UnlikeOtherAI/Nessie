@@ -47,7 +47,7 @@ runDatabaseTest('owned inference reservation and receipt settle atomically acros
   assert.equal((await h.prisma.runInvocation.findUniqueOrThrow({ where: { id: invocationId } })).state, 'confirmed')
 })
 
-runDatabaseTest('expired invocation lease closes unknown; late or foreign epoch cannot release its liability', async t => {
+runDatabaseTest('expired lease retains unknown liability after late or foreign-epoch settlement', async t => {
   const h = await useHarness(), room = await h.seedRoom(t)
   const started = await h.startRun(room, 'Retain abandoned dispatch liability.')
   const execution = { runId: started.runId, executorToken: randomUUID() }
@@ -81,7 +81,8 @@ runDatabaseTest('expired invocation lease closes unknown; late or foreign epoch 
   assert.equal(liability.activeMs, 2000)
   await assert.rejects(settleRootInference(h.prisma, { rootRunId: started.runId, invocationId,
     execution: { ...execution, executorToken: next }, status: 'unused' }), RunInvocationFencedError)
-  assert.deepEqual((await h.prisma.run.findUniqueOrThrow({ where: { id: started.runId } })).goalBudgetState, afterOverage)
+  const afterForeign = (await h.prisma.run.findUniqueOrThrow({ where: { id: started.runId } })).goalBudgetState
+  assert.deepEqual(afterForeign, afterOverage)
 })
 
 runDatabaseTest('takeover re-reads a concurrent lease renewal before classifying an invocation', async t => {
