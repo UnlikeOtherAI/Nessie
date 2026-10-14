@@ -373,3 +373,5 @@ publication and retry, original epochs after restart, no synthetic result submis
 no invented provider-stop/usage and missing/offline proof retaining protection.
 The existing installed profile must recover without editing its state or stopping
 ordinary serve/coding-bridge trees; a central rebuilt journey remains required.
+
+Original ACK-recovery coverage submits a real signed completed receipt into PostgreSQL, revokes the host/delegation/parent and sweeps encrypted bytes, then checks repeated read-only status proof, forged host/epoch/source/fence refusals, unchanged original accounting and no new accepted attempt. Host-loop result/termination tests require original custody before cleanup, retaining intent on failed custody ACK. These tests do not modify the installed stuck originals or claim provider replay/recovery success before central execution.
