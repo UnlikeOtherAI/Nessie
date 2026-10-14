@@ -109,7 +109,7 @@
   },
   "target": {
     "workflow": "Workflow {{id}}",
-    "agentInChannel": "{{agent}} in #{{channel}}",
+    "agentInChannel": "{{agent}} in {{channel}}",
     "agent": "agent {{id}}",
     "workflowLower": "workflow {{id}}",
     "unassigned": "unassigned"

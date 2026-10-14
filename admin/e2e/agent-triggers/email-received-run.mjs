@@ -95,7 +95,7 @@ export const emailReceivedJourneys = async (browser, { name, options }) => {
     assert.deepEqual(readback.config.filter, updated.body.config.filter)
     assert.deepEqual(readback.config.emailSource,
       { version: 1, account: { kind: 'mailbox', id: '60000000-0000-4000-8000-000000000081' } })
-    await page.getByText('Nessie / #engineering', { exact: false }).first().waitFor()
+    await page.getByText('CTO in Nessie / #engineering', { exact: true }).waitFor()
     await snapshot(page, 'email-shared-edit-readback', width)
     assert.deepEqual(errors, [], name)
     await context.close()
