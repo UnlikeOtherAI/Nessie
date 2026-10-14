@@ -22,7 +22,8 @@ export const replyFixture = (source, { card = false } = {}) => {
     threadId: 'thread-1', to: [`"Project, decisions" <${projectAddress}>`],
   }
   if (card) base.showMailboxComposeCard({ cc: copyAddress, bcc: '' })
-  return { ...base, accountId, ownAddress, writes, allowSend: () => { refuse = false }, respond: async (route, request) => {
+  return { ...base, accountId, ownAddress, writes, allowSend: () => { refuse = false },
+    respond: async (route, request) => {
     const url = new URL(request.url())
     const method = request.method()
     if (card && method === 'GET' && url.pathname === `/api/agent-cards/${base.ids.mailboxComposeCard}`) {

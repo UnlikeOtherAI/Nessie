@@ -120,7 +120,8 @@ export const runMailboxComposeTool = async (
     source: args.source,
   })
   context.consumedSources?.add(access.basis)
-  const compose = args.replyAll ? await prepareReplyAllCompose(context, args, access.accountId, options.readReplySource) : args
+  const compose = args.replyAll
+    ? await prepareReplyAllCompose(context, args, access.accountId, options.readReplySource) : args
   const pointer = { accountId: access.accountId, mode: 'compose' as const, source: args.source,
     ...(args.folder ? { folder: args.folder } : {}),
     ...(args.threadId ? { threadId: args.threadId } : {}) }
