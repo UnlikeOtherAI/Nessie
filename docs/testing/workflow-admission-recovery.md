@@ -55,6 +55,8 @@ Eligible ready work retains FIFO order; postponed proof gaps do not block it. Ap
 expiry and publication cleanup have an independent timer and cluster lock from
 workflow/effect recovery, and an individual effect claim/read failure does not
 stop the rest of its batch.
+Approval intents use the same never-tried-first ordering: a fifty-record legacy
+failure backlog cannot hide a later valid intent at the real sixty-second ticks.
 
 The shutdown barrier stops new timer ticks and waits for active maintenance
 bodies before the hub/pool and Prisma close. The existing server shutdown
