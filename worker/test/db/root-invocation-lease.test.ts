@@ -159,7 +159,8 @@ runDatabaseTest('actual admitted tool promise keeps its receipt alive after a gr
     return work
   })
   try {
-    await handedBack.promise
+    // Surface setup/admission failures instead of waiting forever on a barrier.
+    await Promise.race([handedBack.promise, pending])
     const next = await withRunExecutorFence(started.runId, () => claimRunForExecution(h.prisma, started.runId))
     assert(next.claimed)
     await assert.rejects(assertPhysicalRunResumeSettled(h.prisma, { rootRunId: started.runId,
