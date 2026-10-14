@@ -27,12 +27,16 @@ dbTest('designer metadata preserves entitled connectors and denies sibling teams
     ['selected-inactive', 'team', seed.team.id], ['selected-explicit', 'team', seed.team.id],
   ] as const
   for (const [name, scopeType, scopeId] of cases) {
-    const instance = await prisma.mcpServerInstance.create({ data: { organizationId: seed.organization.id,
-      catalogEntryId: catalog.id, scopeType, scopeId, lifecycleState: 'active', installedBy: seed.user.id } })
+    const instance = await prisma.mcpServerInstance.upsert({
+      where: { catalogEntryId_scopeType_scopeId: { catalogEntryId: catalog.id, scopeType, scopeId } },
+      create: { organizationId: seed.organization.id, catalogEntryId: catalog.id, scopeType, scopeId,
+        lifecycleState: 'active', installedBy: seed.user.id }, update: {},
+    })
     await prisma.toolRegistryEntry.create({ data: { organizationId: seed.organization.id,
       scopeKey: instance.id, mcpInstanceId: instance.id, handlerKind: 'mcp', source: 'mcp_remote',
       toolId: `mcp:${instance.id}:${name}`, label: name, description: name, overview: name,
-      enabled: name !== 'selected-inactive', metadata: { requiresExplicitGrant: name === 'selected-explicit' } } })
+      enabled: name !== 'selected-inactive', status: 'active',
+      metadata: { requiresExplicitGrant: name === 'selected-explicit' } } })
   }
   await prisma.toolRegistryEntry.create({ data: { organizationId: seed.organization.id,
     scopeKey: 'orphan', handlerKind: 'mcp', source: 'mcp_remote', toolId: 'orphan:tool',
