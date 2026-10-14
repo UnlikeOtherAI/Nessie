@@ -24,4 +24,3 @@ export const loadRootEnvFile = (): void => {
     if (!(key in process.env)) process.env[key] = val
   }
 }
-
