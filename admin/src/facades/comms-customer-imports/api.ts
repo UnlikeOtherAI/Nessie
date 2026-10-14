@@ -1,16 +1,19 @@
 import {
   CommsCustomerImportBatchSchema,
+  CommsCustomerImportChoiceSchema,
   CommsCustomerImportCreateSchema,
   CommsCustomerImportExecuteSchema,
   CommsCustomerImportMappingBodySchema,
+  CommsCustomerImportPeopleSchema,
   CommsCustomerImportRetrySchema,
   CommsCustomerImportSelectionSchema,
   CommsCustomerImportSourcesSchema,
+  type CommsCustomerImportChoice,
   type CommsCustomerImportCreate,
   type CommsCustomerImportMapping,
   type CommsCustomerImportSelection,
 } from '@nessie/schemas'
-import type { ApiClient } from '@nessie/client-core'
+import { ApiClientError, type ApiClient } from '@nessie/client-core'
 
 const ROOT = '/api/comms/customer-imports'
 const batchPath = (id: string) => `${ROOT}/${encodeURIComponent(id)}`
@@ -40,6 +43,19 @@ export const customerImportApi = (api: ApiClient) => {
         `${batchPath(id)}/mapping`, CommsCustomerImportMappingBodySchema.parse({ mappings }),
       )),
     validate: (id: string) => post(id, 'validate'),
+    /** Reads the next pages of another service; repeated until the batch is no longer `reading`. */
+    continueReading: (id: string) => post(id, 'read'),
+    /** Chooses the table, asks for a column mapping and checks every row, as far as it can unaided. */
+    prepare: (id: string) => post(id, 'prepare'),
+    /** The staged people after `afterOrdinal`, for the review before anything is written. */
+    people: async (id: string, afterOrdinal = 0) => CommsCustomerImportPeopleSchema.parse(await api.get(
+      `${batchPath(id)}/people?${new URLSearchParams({ afterOrdinal: String(afterOrdinal) })}`,
+    )),
+    /** Which rows are added and the list they join. */
+    choose: async (id: string, choice: CommsCustomerImportChoice) =>
+      CommsCustomerImportBatchSchema.parse(await api.put(
+        `${batchPath(id)}/choice`, CommsCustomerImportChoiceSchema.parse(choice),
+      )),
     confirm: (id: string) => post(id, 'confirm'),
     execute: (id: string, mappingHash: string) =>
       post(id, 'execute-next-page', CommsCustomerImportExecuteSchema.parse({ mappingHash })),
@@ -50,3 +66,25 @@ export const customerImportApi = (api: ApiClient) => {
 }
 
 export const customerImportIssuesPath = (id: string) => `${batchPath(id)}/issues.csv`
+
+const CANCEL_ATTEMPTS = 12
+const CANCEL_WAIT_MS = 2500
+
+/**
+ * Cancels an import the person walked away from, so its staged contents are
+ * erased now rather than at expiry. A request of theirs may still hold the
+ * import for a few seconds; this asks again until it lets go, and gives up
+ * quietly, because expiry erases the staging either way.
+ */
+export const cancelAbandonedImport = async (api: ApiClient, id: string): Promise<void> => {
+  for (let attempt = 0; attempt < CANCEL_ATTEMPTS; attempt++) {
+    try {
+      await api.post(`${batchPath(id)}/cancel`, {})
+      return
+    } catch (failure) {
+      const busy = failure instanceof ApiClientError && (failure.code === 'IMPORT_BUSY' || failure.code === 'IMPORT_LEASE_LOST')
+      if (!busy) return
+      await new Promise((resolve) => { window.setTimeout(resolve, CANCEL_WAIT_MS) })
+    }
+  }
+}

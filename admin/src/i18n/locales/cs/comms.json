@@ -17,7 +17,8 @@
     "mergeSuggestions": "Návrhy sloučení",
     "lifecycle": "Životní cyklus",
     "crmRecords": "Záznamy",
-    "businessesAll": "Všechny"
+    "businessesAll": "Všechny",
+    "lists": "Seznamy"
   },
   "accounts": {
     "title": "Kanály",
@@ -323,7 +324,17 @@
     "reorderPosition": "{{label}}, pozice {{position}} z {{total}}.",
     "reorderCancelled": "Přesun schránky {{label}} zrušen.",
     "expandRecords": "Rozbalit záznamy",
-    "collapseRecords": "Sbalit záznamy"
+    "collapseRecords": "Sbalit záznamy",
+    "addContacts": "Přidat kontakty",
+    "newList": "Nový seznam",
+    "contactsMenu": "Přidat do Kontaktů",
+    "renameList": "Přejmenovat",
+    "deleteList": "Smazat seznam",
+    "listMenu": "Další možnosti pro {{name}}",
+    "listCount_one": "{{count}} kontakt v tomto seznamu",
+    "listCount_few": "{{count}} kontakty v tomto seznamu",
+    "listCount_other": "{{count}} kontaktů v tomto seznamu",
+    "listCount": "{{count}} kontaktů v tomto seznamu"
   },
   "chips": {
     "label": "Aktivní filtry",
