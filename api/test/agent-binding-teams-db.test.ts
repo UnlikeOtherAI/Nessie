@@ -45,19 +45,22 @@ dbTest('ordinary bindings follow the owning project despite a matching or hidden
   })
   assert.ok(saved?.channelIds.includes(ownChannel.id), 'the owning team may bind despite the hidden pointer')
 
-  const foreignChannel = await prisma.channel.create({ data: {
-    organizationId: organization.id, projectId: foreignRoot.projectId, teamId: ownTeam.id,
-    label: 'Structural match in another project', type: 'standard',
+  const foreignGeneral = await prisma.channel.findFirstOrThrow({ where: {
+    projectId: foreignRoot.projectId, systemChannelType: null, type: 'standard',
   } })
-  const projectless = await prisma.channel.create({ data: {
+  const foreignChannel = await prisma.channel.update({ where: { id: foreignGeneral.id }, data: { teamId: ownTeam.id } })
+  await assert.rejects(bindAgentToChannel(prisma, {
+    agentId: agent.id, channelId: foreignChannel.id, organizationId: organization.id,
+  }), (error: unknown) => error instanceof AgentBindingError && error.code === 'AGENT_BINDING_CROSS_TEAM')
+  assert.equal(await prisma.agentBinding.count({ where: { agentId: agent.id, channelId: foreignChannel.id } }), 0,
+    'refused placement never persists a binding')
+
+  // The current schema refuses this state before any binding can be proposed.
+  await assert.rejects(prisma.channel.create({ data: {
     organizationId: organization.id, projectId: null, teamId: ownTeam.id,
-    label: 'Ordinary room without an owning project', type: 'standard',
-  } })
-  for (const channel of [foreignChannel, projectless]) {
-    await assert.rejects(bindAgentToChannel(prisma, {
-      agentId: agent.id, channelId: channel.id, organizationId: organization.id,
-    }), (error: unknown) => error instanceof AgentBindingError && error.code === 'AGENT_BINDING_CROSS_TEAM')
-    assert.equal(await prisma.agentBinding.count({ where: { agentId: agent.id, channelId: channel.id } }), 0,
-      'refused placement never persists a binding')
-  }
+    label: 'Ordinary room without an owning project', slug: 'projectless-negative', type: 'standard',
+  } }), /channels_project_ownership/)
+  assert.equal(await prisma.channel.count({ where: {
+    organizationId: organization.id, slug: 'projectless-negative',
+  } }), 0, 'the owning-project constraint never persists an ordinary projectless room')
 })
