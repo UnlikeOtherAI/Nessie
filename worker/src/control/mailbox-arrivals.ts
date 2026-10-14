@@ -24,7 +24,7 @@ export type MailboxArrival = {
  * Saved incoming actions use exact-account triggers, including shared mailboxes. A private
  * account has no selected team of its own: each watcher names its captured team.
  * The dispatcher and every delivery retry recheck owner, live team access and
- * the owner's private home before a run can read the provider-live mailbox.
+ * the captured readable destination before a run can read the provider-live mailbox.
  */
 export const dispatchMailboxArrival = async (
   tx: Prisma.TransactionClient,

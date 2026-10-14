@@ -1,3 +1,4 @@
+import { clientsQuestionDelivery } from './clients-question-delivery.js'
 import { isPrivateBrowserHome } from '@nessie/browser-cloud'
 import { browserSignInProgress } from './browser-sign-in-progress.js'
 import { type Prisma, type PrismaClient } from '@prisma/client'
@@ -255,7 +256,8 @@ export const presentAgentCard = async (
     : null
 
   return {
-    ...(card.clientsQuestionCard ? { clientsQuestion: true } : {}),
+    ...(card.clientsQuestionCard ? { clientsQuestion: true,
+      clientsQuestionDelivery: await clientsQuestionDelivery(prisma, card.id) } : {}),
     ...(MailComposeCardRecordSchema.safeParse(card.mailCompose).success
       ? { mailCompose: MailComposeCardRecordSchema.parse(card.mailCompose) } : {}),
     action,

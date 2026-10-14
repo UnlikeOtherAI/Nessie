@@ -161,6 +161,28 @@ runDatabaseTest('a press whose every publish throws after commit still answers 2
   })
 })
 
+runDatabaseTest('opening a permission review is not an answer, a card claim or an agent wake', async (t) => {
+  await withSeed(t, async (prisma, seed) => {
+    const href = `/admin/automations/triggers/${randomUUID()}`
+    await prisma.agentCard.update({ where: { id: seed.cardId }, data: { spec: {
+      ...CARD_SPEC, title: 'Review automatic replies',
+      actions: [{ key: 'review', label: 'Review permission', style: 'primary', submits: false, href }],
+    } } })
+    const card = await prisma.agentCard.findUniqueOrThrow({ where: { id: seed.cardId } })
+    const messages = await prisma.message.count({ where: { threadId: card.threadId } })
+    const runs = await prisma.run.count({ where: { threadId: card.threadId } })
+    const response = await press(prisma, seed, async () => assert.fail('a refused navigation publishes nothing'),
+      undefined, 'review')
+    assert.equal(response.statusCode, 422, response.body)
+    assert.match(response.body, /CARD_INVALID_VALUES/)
+    assert.equal(await prisma.message.count({ where: { threadId: card.threadId } }), messages)
+    assert.equal(await prisma.run.count({ where: { threadId: card.threadId } }), runs)
+    assert.equal(await prisma.auditLog.count({ where: { resourceId: seed.cardId,
+      action: 'agent_card.responded' } }), 0)
+    assert.deepEqual(await prisma.agentCard.findUniqueOrThrow({ where: { id: seed.cardId } }), card)
+  })
+})
+
 runDatabaseTest('a card announced as failed is still claimed exactly once', async (t) => {
   await withSeed(t, async (prisma, seed) => {
     const failing = async () => {

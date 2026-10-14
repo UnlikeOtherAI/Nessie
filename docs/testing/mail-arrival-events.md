@@ -203,3 +203,11 @@ folder-action defaults and persistence at 1280 and 390 pixels. The compose
 journey renders the same canonical mail form, verifies one explicit Send
 preserves the edited message without a second approval, and checks Cancel closes
 it without posting a message or creating a continuation.
+
+Shared Review destinations use the existing event engine and current selected
+reader. The focused worker `test:mail-product` setup regression creates a real
+queued arrival after editing the same trigger into a readable, already-bound
+project channel, then proves one canonical run and repeated receipt admission.
+Revoked binding or No action refuses the queued run. This adds no private PA
+consent, source disclosure grant or second incoming subscription; see
+[email trigger setup](../standards/email-triggers.md).

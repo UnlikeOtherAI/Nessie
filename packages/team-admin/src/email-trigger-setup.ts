@@ -93,7 +93,8 @@ export const configureEmailTrigger = async (
     const saved = await mailAutomationSettings(deps, viewer, actor,
       { id: input.account.id, kind: input.account.kind === 'provider' ? 'comms' : 'mailbox' },
       { defaultAction: agentId, folderActions: {} }, undefined, undefined,
-      { agentId, name: input.name, prompt: input.instructions || defaultPrompt, source })
+      { agentId, name: input.name, prompt: input.instructions || defaultPrompt, source,
+        targetChannelId: input.targetChannelId, targetThreadId: input.targetThreadId })
     if (!saved || typeof saved === 'string') throw unavailable()
     const trigger = await deps.prisma.agentTrigger.findFirst({ where: { agentId, AND: [
       { config: { path: ['emailSource', 'account', 'id'], equals: input.account.id } },

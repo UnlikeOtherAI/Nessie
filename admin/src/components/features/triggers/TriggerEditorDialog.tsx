@@ -30,7 +30,7 @@ import {
 import { DocumentTriggerFields } from './DocumentTriggerFields'
 import { agentsForTriggerType } from './trigger-holders'
 import { groupDocumentRefusals } from './document-trigger-form'
-import { useEmailTriggerSave } from './useEmailTriggerSave'
+import { emailTriggerSetupErrorKeys, useEmailTriggerSave } from './useEmailTriggerSave'
 import { EventTriggerFields } from './EventTriggerFields'
 import { chosenInternalEvent, groupInternalEventRefusals, internalEventChannelRule } from './internal-event-form'
 import { internalEventSubject } from './internal-event-presentation'
@@ -91,6 +91,7 @@ export const TriggerEditorDialog = ({
   const createWorkflowTrigger = useCreateWorkflowInstallationTrigger()
   const updateTrigger = useUpdateTrigger()
   const [formError, setFormError] = useState<string | null>(null)
+  const [joinChannelId, setJoinChannelId] = useState<string | null>(null)
   // A ticket or document trigger's server refusals, on the field each names.
   const [fieldErrors, setFieldErrors] = useState<TriggerFieldErrors>({})
 
@@ -175,7 +176,7 @@ export const TriggerEditorDialog = ({
   const emailSave = useEmailTriggerSave({ onSaved, form, enabled: isEmail && mode === 'create',
     personalAssistant: selectedAgent?.agentKind === 'personal_assistant', closeSaved: () => {
     triggerDraft.clear(); setFormError(null); onClose()
-  }, setError: setFormError })
+  }, setError: setFormError, onJoinRequired: setJoinChannelId })
   const isSubmitting =
     createAgentTrigger.isPending ||
     createWorkflowTrigger.isPending ||
@@ -186,6 +187,7 @@ export const TriggerEditorDialog = ({
   useEffect(() => {
     if (!open) return
     setFormError(null)
+    setJoinChannelId(null)
     setFieldErrors({})
   }, [open, trigger])
 
@@ -208,6 +210,7 @@ export const TriggerEditorDialog = ({
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     setFormError(null)
+    setJoinChannelId(null)
     setFieldErrors({})
 
     if (isEmail && mode === 'create') {
@@ -302,7 +305,12 @@ export const TriggerEditorDialog = ({
         setFormError(refused.rest.length > 0 ? refused.rest.join(' ') : t('errors.fixMarkedFields'))
         return
       }
-      setFormError(formErrorMessage(error, t('errors.saveFailed')))
+      const emailErrorKey = isEmail && error instanceof ApiClientError && error.code
+        ? emailTriggerSetupErrorKeys[error.code] : undefined
+      if (isEmail && error instanceof ApiClientError && error.code === 'EMAIL_TRIGGER_DESTINATION_MEMBERSHIP_REQUIRED') {
+        setJoinChannelId(form.targetChannelId || trigger?.targetChannelId || null)
+      }
+      setFormError(emailErrorKey ? t(emailErrorKey) : formErrorMessage(error, t('errors.saveFailed')))
     }
   }
 
@@ -353,7 +361,8 @@ export const TriggerEditorDialog = ({
                     : isDocumentTrigger ? t('meta.documentChannelHint') : t('meta.ticketChannelHint'),
                 }
               : {})}
-            hideChannel={isEmail || eventChannel === 'event_owned'}
+            hideChannel={(isEmail && (selectedAgent?.agentKind === 'personal_assistant'
+              || form.email?.replyBehavior !== 'review')) || eventChannel === 'event_owned'}
             hideName={isEmail && mode === 'create' && selectedAgent?.agentKind !== 'personal_assistant'
               && form.email?.replyBehavior !== 'review'}
             agents={eligibleAgents}
@@ -422,7 +431,8 @@ export const TriggerEditorDialog = ({
             />
           ) : null}
 
-          <TriggerEditorFooter form={form} setForm={setForm} error={formError} submitting={isSubmitting}
+          <TriggerEditorFooter form={form} setForm={setForm} error={formError} joinChannelId={joinChannelId}
+            submitting={isSubmitting}
             saveBlocked={emailSave.readBlocked}
             mode={mode} managedEmailSource={isEmail && mode === 'create'} onClose={handleClose} />
       </form>

@@ -588,7 +588,14 @@
         "shared": "Answer shared",
         "customerMessage": "Customer’s message",
         "unavailable": "This customer question is no longer available. Review the latest question before sharing an answer.",
-        "accessUnavailable": "Access is temporarily unavailable. Your answer has not been shared. Try again."
+        "accessUnavailable": "Access is temporarily unavailable. Your answer has not been shared. Try again.",
+        "delivery": {
+          "resuming": "Answer shared; the customer’s agent is resuming.",
+          "sent": "Reply sent to this customer.",
+          "access_required": "Reply stopped because access could not be confirmed. Ask an account manager to check access; your shared answer is saved.",
+          "review_required": "The reply needs review. Ask an account manager to review it in customer activity.",
+          "stopped": "The reply has not been sent. Ask an account manager to check customer activity; your shared answer is saved."
+        }
       }
     },
     "documentTarget": {

@@ -19,6 +19,8 @@ export const EMAIL_CHILD = '60000000-0000-4000-8000-000000000085'
 const EMAIL_TRIGGER = '60000000-0000-4000-8000-000000000086'
 const OTHER_READER = '60000000-0000-4000-8000-000000000004'
 let savedWatch: AgentTriggerRecord | undefined
+declare global { interface Window { __emailTriggerReadback?: AgentTriggerRecord } }
+let sharedTargets: ChannelRecord[] = []
 const root = { defaultAction: 'none' as const, inboxFolderAction: 'inherit' as const,
   inboxEffectiveAction: 'none' as const, inboxReaderHasTrigger: false }
 
@@ -79,6 +81,7 @@ export const emailTriggerPost = (path: string, raw: unknown, params: URLSearchPa
   if (!path.endsWith('/email-trigger')) return undefined
   const input = EmailTriggerSetupSchema.parse(raw)
   posted.push({ path, body: input })
+  if (params.has('join-required')) throw new ApiClientError('Join channel', 'EMAIL_TRIGGER_DESTINATION_MEMBERSHIP_REQUIRED', 409)
   if (params.has('inbox-conflict')) throw new ApiClientError('Inbox conflict', 'EMAIL_TRIGGER_INBOX_OVERRIDE', 409)
   const agentId = path.split('/')[3]!
   const clients = agentId !== PA_ID && input.replyBehavior !== 'review'
@@ -104,13 +107,39 @@ export const EmailDoorwayFixture = () => {
   return <p data-testid="email-doorway">{location.pathname + location.search}</p>
 }
 
+export const emailTriggerPut = (path: string, body: unknown) => {
+  if (path !== '/api/triggers/' + EMAIL_TRIGGER || !savedWatch || savedWatch.agentId === PA_ID) return undefined
+  if (new URLSearchParams(location.search).has('join-required')) {
+    throw new ApiClientError('Join channel', 'EMAIL_TRIGGER_DESTINATION_MEMBERSHIP_REQUIRED', 409)
+  }
+  const input = body as Partial<AgentTriggerRecord>
+  const target = sharedTargets.find(channel => channel.id === input.targetChannelId)
+  savedWatch = { ...savedWatch, ...input, config: { ...savedWatch.config, ...input.config },
+    targetThreadId: target?.defaultThreadId ?? savedWatch.targetThreadId }
+  window.__emailTriggerReadback = savedWatch
+  return savedWatch
+}
+
 /** Actual builder, panel and detail, with transport-only fixtures. */
 export const EmailReceivedScenario = ({ scenario, agents, channels, paChannel }: {
   scenario: string; agents: AgentRecord[]; channels: ChannelRecord[]; paChannel: ChannelRecord
 }) => {
   const [open, setOpen] = useState(true)
+  const [saved, setSaved] = useState<AgentTriggerRecord | null>(null)
   const privateWatch = scenario.includes('private') || scenario.includes('legacy') || scenario === 'email-consent'
   const agent = privateWatch ? personalAssistant : agents[0]!
+  if (scenario === 'email-review-edit' && !savedWatch) {
+    sharedTargets = channels
+    savedWatch = { ...legacy(), agentId: agent.id, name: 'Shared decisions',
+      targetChannelId: channels[0]!.id, targetThreadId: channels[0]!.defaultThreadId,
+      config: { events: ['comms.email.received'], filter: { connectionId: EMAIL_ACCOUNT },
+        prompt: 'Capture decisions for this project.', emailReplyBehavior: 'review',
+        emailSource: { version: 1, account: { kind: 'mailbox', id: EMAIL_ACCOUNT } },
+        mailboxRouting: { accountId: EMAIL_ACCOUNT, source: 'mailbox', teamId: channels[0]!.teamId } } }
+  }
+  if (saved) return <TriggerDetailFixture trigger={saved} registry={{ agentsById: new Map([[agent.id, agent]]),
+    channelsById: new Map(channels.map(channel => [channel.id, channel])),
+    workflowInstallationsById: new Map(), workflowTemplatesById: new Map() }} />
   if (scenario === 'email-dashboard') return <div className="p-6">
     <AgentTriggerPanel agent={agent} /><AgentTriggerPanel agent={agent} dashboardId={EMAIL_ENDPOINT} />
     <AgentTriggerPanel agent={personalAssistant} dashboardId={EMAIL_SENDER} /></div>
@@ -125,7 +154,8 @@ export const EmailReceivedScenario = ({ scenario, agents, channels, paChannel }:
   return <TriggerEditorDialog agents={[agent]} channels={privateWatch ? [paChannel] : channels}
     defaultTarget={{ agentId: agent.id, targetKind: 'agent', prefill: { triggerType: 'event' },
       ...(privateWatch ? { targetChannelId: PA_DM, targetThreadId: EMAIL_CHILD } : {}) }}
-    draftId={'email-fixture:' + scenario} lockTarget open={open} onClose={() => setOpen(false)} onSaved={() => {}}
-    {...(scenario === 'email-legacy-edit' ? { trigger: legacy() } : {})}
+    draftId={'email-fixture:' + scenario} lockTarget open={open} onClose={() => setOpen(false)} onSaved={trigger => setSaved(trigger)}
+    {...(scenario === 'email-legacy-edit' ? { trigger: legacy() }
+      : scenario === 'email-review-edit' ? { trigger: savedWatch } : {})}
     workflowInstallations={[]} workflowTemplates={[]} />
 }

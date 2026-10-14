@@ -109,7 +109,7 @@
   },
   "target": {
     "workflow": "Flux de travail {{id}}",
-    "agentInChannel": "{{agent}} dans #{{channel}}",
+    "agentInChannel": "{{agent}} dans {{channel}}",
     "agent": "agent {{id}}",
     "workflowLower": "flux de travail {{id}}",
     "unassigned": "non attribué"
@@ -995,6 +995,9 @@
     "automaticUnavailable": "Les réponses automatiques ne sont pas disponibles pour ce fournisseur.",
     "loading": "Chargement des déclencheurs…",
     "loadError": "Les déclencheurs n’ont pas pu être chargés.",
-    "incomingInboxOverride": "Action du dossier de réception"
+    "incomingInboxOverride": "Action du dossier de réception",
+    "destinationUnavailable": "Choisissez un canal accessible de cette équipe où l’agent est déjà présent.",
+    "destinationJoinRequired": "La personne qui a configuré ce déclencheur d’e-mail doit rejoindre ce canal. Ouvrez le canal, puis réessayez.",
+    "openChannelToJoin": "Ouvrir le canal pour le rejoindre"
   }
 }

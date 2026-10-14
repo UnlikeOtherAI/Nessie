@@ -10,7 +10,8 @@ drafts require human Send; there is no unrestricted automatic email role.
 
 Run `DATABASE_URL=… pnpm exec turbo run test:clients-questions --filter=@nessie/api --concurrency=1`
 against an exclusive migrated test database. The fixture uses real Clients
-intake, knowledge reads, card post/response, thread claim/drain, customer wake,
+intake, knowledge reads, the actual HTTP card response, PostgreSQL queue and
+registered worker wake subscription, thread claim/drain, customer wake,
 signed-read receipts, the send gate and a local SMTP transport. It checks:
 
 - A project document has no answer; its protected provenance remains in the first
@@ -19,7 +20,8 @@ signed-read receipts, the send gate and a local SMTP transport. It checks:
   context still requires disclosure review.
 - A quick answer pends behind the original run rather than disappearing. Two
   racing presses share once, and the exact original-thread SMTP reply and replay
-  send once.
+  send once. Queue reconciliation consumes the committed answer once even when
+  the subscription starts after the Share action, with no Meta/SMS configuration.
 - The stored question names its exact server-created kickoff; only its first
   fresh run can use the answer permission. A generic run with the same receipt,
   an ordinary Share-style card, a copied kickoff pointer or a resumed run cannot.
@@ -37,6 +39,10 @@ signed-read receipts, the send gate and a local SMTP transport. It checks:
 - Paired and delegated agent contexts cannot impersonate the human release,
   even with a user actor. Under-lock unavailable authority returns retryable 503;
   genuine denial remains 409. Neither refusal writes an answer or wake.
+- Bound UOA answer wakes revalidate the intentionally sharing human's canonical
+  issuer reference without an interactive session. Fresh allow survives stale
+  local membership rows; revoked issuer/team, epoch change and UOA unavailability
+  refuse, with no outbound row. Prepared proofs perform no HTTP under locks.
 - The actual Clients role HTTP route saves the named project target and refuses
   revoked current manager authority even with unchanged signed-in role claims.
 
@@ -60,3 +66,25 @@ SMTP intake/replay, explicit coverage, customer wake and ordinary Send gate
 regressions. Run it for API and worker with the exclusive migrated database;
 `test:mail-product` covers the affected role/setup HTTP and runtime MCP schemas.
 No new root task or unrelated native build is required.
+
+Bounded issuer-failure recovery also runs through the same API task: concurrent
+claim, exact kickoff and recovery lineage, retained failed history/note, copied
+restart refusal, fresh bound-UOA allow/revoked team/issuer/epoch/outage, revoked
+manager/target, newest-customer refusal, checkpoint/provider-failure refusal,
+and actual SMTP once/replay with original recipient and RFC thread headers.
+The readable original card exposes safe delivery state; only actual sent
+settlement says sent. No pending question or arbitrary disclosure gains authority.
+
+For focused card rendering, use the existing headless finance-card command with
+`--permission-only` for navigation and `--question-delivery-only` for delivery
+status, with its documented preview entry enabled. The latter verifies readable
+access/review/sent states at phone and desktop widths in English and Czech,
+without sending a card response. The existing Email received journey verifies
+the selected shared Review channel in the actual setup request.
+
+The existing worker `test:mail-product` setup case also executes a real queued
+shared mailbox arrival after editing the same reader to a bound project channel,
+asserts one delivery/run in that destination, and revalidates the queued receipt
+against binding revocation and No action. The Email received headless journey
+edits the existing trigger, preserves source/filter and renders qualified target
+readback. `test:mail-events` retains private PA/home and mailbox arrival fences.
