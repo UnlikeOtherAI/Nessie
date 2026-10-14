@@ -204,7 +204,11 @@ export const createWsNotificationDelivery = (input: {
     if (connection.channelId === null) {
       connection.channelId =
         (await input.entitlements?.resolveThreadChannelId?.(connection.threadId)) ?? null
-      if (connection.channelId === null) return false
+      if (connection.channelId === null) {
+        connection.authorityInterrupted = true
+        connection.response.end?.()
+        return false
+      }
     }
     const allowed = await gatesFor(connection, viewer).channel(connection.channelId)
     connection.authorityInterrupted = !allowed
@@ -439,7 +443,12 @@ export const createWsNotificationDelivery = (input: {
         canAccessOrganization: gates.organization,
       })
 
-      if (!shouldDeliver) continue
+      if (!shouldDeliver) {
+        if (matchesSubscription(connection, notification.scopes)) {
+          connection.close?.(1013, 'Access must be rechecked before reconnecting.')
+        }
+        continue
+      }
       if (executorId && !(await input.entitlements?.canAccessExecutorEvent?.({
           executorId,
           organizationId: connection.organizationId, teamId: connection.teamId, userId: connection.userId,
