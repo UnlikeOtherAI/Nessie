@@ -182,7 +182,9 @@
     "loading": "Loading the lists, mailboxes and agents…",
     "loadFailed": "The lists, mailboxes and agents could not be loaded.",
     "noPostalAddress": "There is no postal address for the footer yet. Emails go out without one, but in most countries the law asks for it.",
-    "noPostalAddressLink": "Add it in Settings"
+    "noPostalAddressLink": "Add it in Settings",
+    "stepDone": "Fatto",
+    "stepNeeded": "Ancora da fare"
   },
   "send": {
     "title": "Send now?",
@@ -931,5 +933,11 @@
       "caption": "Una riga o due su questo.",
       "itemHeading": "Un titolo più piccolo"
     }
+  },
+  "startEmail": {
+    "title": "Inizia l’email",
+    "lead": "Un layout, un modello, uno dei tuoi modelli salvati o una campagna passata. Nell’editor puoi cambiare tutto.",
+    "open": "Apri l’editor",
+    "failed": "Non è stato possibile iniziare l’email. Riprova."
   }
 }

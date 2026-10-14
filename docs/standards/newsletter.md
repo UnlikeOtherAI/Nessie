@@ -531,7 +531,13 @@ element is there is in
   empty frame for the builder's warnings to point at. Designs (`presets.ts`)
   are finished emails to reword, drawn as themselves (`EmailThumbnail`, laid
   out at a desktop's width). Both are written in the reader's language and
-  sent as the new campaign's content; Blank is the first layout.
+  sent as the new campaign's content; Blank is the first layout. A draft
+  whose email was never begun asks again when *Write the email* is pressed
+  (`StartEmailDialog`, the same tabs through `useStartingPoint`), writes the
+  choice as the campaign's email and opens the builder on it.
+- **The draft page is a checklist.** The four steps a campaign cannot go
+  without — recipients, sender, subject, email — carry a tick once done
+  (`newsletterMissingSteps`); who follows up is a choice and has none.
 - **A draft saves as it changes**: a choice when it is made, a text field
   when it is left or after a short rest, never on every key. A refusal is
   said beside the control that caused it, in the admin's own sentence for

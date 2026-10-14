@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import {
@@ -9,9 +10,11 @@ import {
   type NewsletterCampaignUpdate,
   type NewsletterFollowUp,
   type NewsletterSender,
+  type NewsletterSetupStep,
 } from '@nessie/schemas'
 
 import { useUpdateNewsletterCampaign } from '../../../../facades/comms-newsletter/hooks'
+import { Icon } from '../../../primitives/icons'
 import { agentSelectionLabel } from '../../../shared/AgentVisibilityPill'
 import { FormField } from '../../../shared/FormField'
 import { SettingsGroup, SettingsRow } from '../../../shared/SettingsRows'
@@ -25,22 +28,43 @@ const NONE = ''
 const senderLabel = (sender: NewsletterSender): string =>
   (sender.label && sender.label !== sender.address ? `${sender.label} ‹${sender.address}›` : sender.address)
 
+/** A step's name after its tick, as a checklist reads: filled when it is done, an empty ring while it is not. */
+const Step = ({ children, done }: { children: ReactNode; done: boolean }) => {
+  const { t } = useTranslation('commsNewsletter')
+  return (
+    <span className="inline-flex items-center gap-2">
+      <span
+        aria-hidden="true"
+        className={`inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full ${done
+          ? 'bg-[color:var(--tx)] text-[color:var(--main)]' : 'border border-[color:var(--border-strong)]'}`}
+      >
+        {done ? <Icon name="check" size="xs" /> : null}
+      </span>
+      {children}
+      <span className="sr-only">{done ? t('setup.stepDone') : t('setup.stepNeeded')}</span>
+    </span>
+  )
+}
+
 /**
  * The five things a campaign needs before it goes, each a row filled in
  * place: who gets it, who it is from, what the subject says, the email
- * itself, and which agent follows up. Every row writes its own change as it
- * is made and says a refusal beside itself. `locked` is a scheduled campaign:
+ * itself, and which agent follows up. The four it cannot go without carry a
+ * tick once they are done; who follows up is a choice, not a step. Every row
+ * writes its own change as it is made and says a refusal beside itself. `locked` is a scheduled campaign:
  * a change after the time was agreed is a surprise, so nothing moves until it
  * is unscheduled.
  */
 export const SetupRows = ({
-  agents, campaign, followUp, lists, locked, onEditContent, onPreview, pictureUrl, senders,
+  agents, campaign, followUp, lists, locked, missing, onEditContent, onPreview, pictureUrl, senders,
 }: {
   agents: readonly NewsletterAgent[]
   campaign: NewsletterCampaign
   followUp: NewsletterFollowUp
   lists: readonly CommsContactList[]
   locked: boolean
+  /** The steps still to do (`newsletterMissingSteps`), as the page reckons them. */
+  missing: readonly NewsletterSetupStep[]
   onEditContent: () => void
   onPreview: () => void
   /** A draft's pictures; a scheduled campaign shows the copies that will go out. */
@@ -60,6 +84,7 @@ export const SetupRows = ({
   const inheritLabel = inheritedAgent
     ? t(inherited?.source === 'list' ? 'setup.followUp.fromList' : 'setup.followUp.fromDefault', { name: inheritedAgent.name })
     : t('setup.followUp.nobody')
+  const step = (name: NewsletterSetupStep, title: string) => <Step done={!missing.includes(name)}>{title}</Step>
   const audience = campaign.resend
     ? t(`setup.resendTo.${campaign.resend.newPeople && campaign.resend.unopened ? 'both'
       : campaign.resend.newPeople ? 'newPeople' : 'unopened'}`, { list: list?.name ?? t('table.noList') })
@@ -72,7 +97,7 @@ export const SetupRows = ({
           ? t('setup.recipientsCount', { count: campaign.counts.recipients })
           : list ? t('setup.listCount', { count: list.count }) : t('setup.recipientsHelp'))}
         layout="stacked"
-        title={t('setup.recipients')}
+        title={step('recipients', t('setup.recipients'))}
       >
         {/* A resend's audience is the people its original missed; there is no list to choose. */}
         {campaign.resend ? null : (
@@ -85,7 +110,7 @@ export const SetupRows = ({
           </SavedSelect>
         )}
       </SettingsRow>
-      <SettingsRow description={t('setup.senderHelp')} layout="stacked" title={t('setup.sender')}>
+      <SettingsRow description={t('setup.senderHelp')} layout="stacked" title={step('sender', t('setup.sender'))}>
         <div className="grid w-full gap-3">
           {offered.length === 0 ? (
             <p className="text-sm text-[color:var(--tx2)]">
@@ -109,7 +134,7 @@ export const SetupRows = ({
           </div>
         </div>
       </SettingsRow>
-      <SettingsRow description={t('setup.subjectHelp')} layout="stacked" title={t('setup.subject')}>
+      <SettingsRow description={t('setup.subjectHelp')} layout="stacked" title={step('subject', t('setup.subject'))}>
         {/* Top-aligned: only one of the two has a help line, and a stretched field pushes its input down. */}
         <div className="grid items-start gap-3 sm:grid-cols-2">
           <SavedTextField disabled={locked} label={t('setup.subjectLine')} maxLength={NEWSLETTER_LIMITS.subjectCharacters}
@@ -124,7 +149,7 @@ export const SetupRows = ({
         description={campaign.hasContent
           ? t('setup.contentEdited', { when: formatMoment(campaign.updatedAt, locale) }) : t('setup.contentEmpty')}
         layout="stacked"
-        title={t('setup.content')}
+        title={step('content', t('setup.content'))}
       >
         <div className="flex flex-wrap items-start gap-4">
           {campaign.hasContent ? (

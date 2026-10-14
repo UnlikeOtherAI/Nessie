@@ -51,6 +51,7 @@ const SCREENS = [
   { dialog: 'Uploads from the email builder', name: 'dialog-pictures-folder', open: 'Change', query: page(`${HOME}?tab=settings`) },
   { headline: 'Check before sending', name: 'draft-ready', query: page(DRAFT) },
   { headline: 'Still needed', name: 'draft-incomplete', query: page(BLANK) },
+  { dialog: 'Start the email', name: 'dialog-start-email', open: 'Write the email', query: page(BLANK) },
   { headline: 'No mailbox is connected yet', name: 'draft-no-mailbox', query: page(BLANK, 'state=no-senders') },
   { headline: 'Loading the campaign', name: 'campaign-loading', query: page(DRAFT, 'state=loading') },
   { headline: 'The campaign could not be loaded', name: 'campaign-failed', query: page(DRAFT, 'state=failing') },
@@ -196,6 +197,17 @@ try {
       await shoot(tab, `flow-layout-builder-${width}.png`)
       await press(tab, 'Done')
       await see(tab, 'Check before sending')
+
+      // A draft with no email yet asks what to start from before the builder opens.
+      await open(tab, BLANK)
+      await see(tab, 'Still needed')
+      await press(tab, 'Write the email')
+      await inDialog(tab, 'Start the email')
+      await tab.getByRole('dialog').getByText('Picture beside text', { exact: true }).click()
+      await tab.getByRole('dialog').getByRole('button', { name: 'Open the builder' }).click()
+      await see(tab, 'No subject yet')
+      await tab.locator('iframe#preview-frame').contentFrame().getByText('A smaller heading').first().waitFor({ timeout: 60_000 })
+      await shoot(tab, `flow-started-email-${width}.png`)
 
       // Scheduled, then taken back: the rows lock, and Unschedule returns the draft with Send on it.
       await open(tab, DRAFT)

@@ -25,9 +25,10 @@ import { formatMoment, usualSendHour } from './newsletter-format'
 import { useNewsletterRefusal } from './newsletter-errors'
 import { ScheduleDialog, SendDialog } from './SendDialogs'
 import { SetupRows } from './SetupRows'
+import { StartEmailDialog } from './StartEmailDialog'
 import { useSendLanguage } from './useSendLanguage'
 
-type Open = 'delete' | 'duplicate' | 'preview' | 'rename' | 'schedule' | 'send' | null
+type Open = 'delete' | 'duplicate' | 'preview' | 'rename' | 'schedule' | 'send' | 'start' | null
 
 /**
  * A campaign that has not gone yet: the five things it needs, each a row a
@@ -153,7 +154,9 @@ export const CampaignSetup = ({ campaign, now, onDeleted, onDuplicated, onEditCo
                   followUp={settings.data?.followUp ?? { byList: {}, defaultAgentId: null }}
                   lists={lists.data ?? []}
                   locked={scheduled}
-                  onEditContent={onEditContent}
+                  missing={missing}
+                  // An email not begun is started from something first; one begun opens in the builder.
+                  onEditContent={campaign.hasContent ? onEditContent : () => setDialog('start')}
                   onPreview={() => setDialog('preview')}
                   pictureUrl={pictureUrl}
                   senders={senders.data ?? []}
@@ -196,6 +199,14 @@ export const CampaignSetup = ({ campaign, now, onDeleted, onDuplicated, onEditCo
           {dialog === 'schedule' ? (
             <ScheduleDialog campaign={subject} now={now} onClose={() => setDialog(null)}
               onScheduled={() => setDialog(null)} usualHour={usualSendHour(campaigns.data ?? [])} />
+          ) : null}
+          {dialog === 'start' ? (
+            <StartEmailDialog
+              campaign={campaign}
+              onClose={() => setDialog(null)}
+              onStarted={() => { setDialog(null); onEditContent() }}
+              pastCampaigns={(campaigns.data ?? []).filter((row) => row.hasContent && row.id !== campaign.id)}
+            />
           ) : null}
           <RenameCampaignDialog campaign={campaign} onClose={() => setDialog(null)} open={dialog === 'rename'} />
           <DuplicateCampaignDialog campaign={dialog === 'duplicate' ? campaign : null} onClose={() => setDialog(null)}

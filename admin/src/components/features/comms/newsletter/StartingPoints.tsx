@@ -12,6 +12,7 @@ import { Icon } from '../../../primitives/icons'
 import { TabBar } from '../../../primitives/TabBar'
 import { FormField } from '../../../shared/FormField'
 import { Select } from '../../../shared/FormControls'
+import { DeleteTemplateDialog } from './CampaignDialogs'
 import { EmailThumbnail } from './email/EmailThumbnail'
 import { EmailWireframe } from './email/EmailWireframe'
 import type { NewsletterLayout } from './email/layouts'
@@ -53,20 +54,10 @@ const Grid = ({ children }: { children: ReactNode }) => <div className="grid gri
 
 type Tab = 'designs' | 'layouts' | 'past' | 'saved'
 
-/**
- * What a new campaign starts from, as Mailchimp's starting points are laid
- * out: Layouts — an arrangement with nothing in it yet, drawn as its shape,
- * Blank among them — then Nessie's designs and the team's saved templates,
- * drawn as themselves, and a past campaign to copy. The choice is one value
- * across the tabs, so looking at another tab never loses it.
- */
-export const StartingPoints = ({
-  chosen, layouts, onChoose, onDeleteTemplate, onPastId, past, pastCampaigns, pastId, presets, templates,
-}: {
+export type StartingPointsProps = {
   chosen: string
   layouts: readonly NewsletterLayout[]
   onChoose: (value: string) => void
-  onDeleteTemplate: (template: { id: string; name: string }) => void
   onPastId: (id: string) => void
   /** The chosen past campaign as it was sent, to draw it. */
   past: { content: NewsletterEmailDocument; sent: NewsletterSendContext | null } | null
@@ -74,8 +65,21 @@ export const StartingPoints = ({
   pastId: string
   presets: readonly NewsletterPreset[]
   templates: { failed: boolean; onRetry: () => void; saved: readonly NewsletterTemplate[] }
-}) => {
+}
+
+/**
+ * What an email starts from, as Mailchimp's starting points are laid out:
+ * Layouts — an arrangement with nothing in it yet, drawn as its shape, Blank
+ * among them — then Nessie's designs and the team's saved templates, drawn as
+ * themselves, and a past campaign to copy. The choice is one value across the
+ * tabs (`useStartingPoint`), so looking at another tab never loses it. A saved
+ * template can be deleted here, after it asks.
+ */
+export const StartingPoints = ({
+  chosen, layouts, onChoose, onPastId, past, pastCampaigns, pastId, presets, templates,
+}: StartingPointsProps) => {
   const { t } = useTranslation('commsNewsletter')
+  const [deleting, setDeleting] = useState<{ id: string; name: string } | null>(null)
   // The tab the current choice is on, so a person reopening the choice sees it.
   const [tab, setTab] = useState<Tab>(() => (chosen.startsWith('preset:') ? 'designs'
     : chosen.startsWith('template:') ? 'saved' : chosen === PAST ? 'past' : 'layouts'))
@@ -125,7 +129,7 @@ export const StartingPoints = ({
                 <button
                   aria-label={t('template.deleteNamed', { name: template.name })}
                   className="inline-flex h-8 w-8 items-center justify-center rounded text-[color:var(--tx3)] hover:bg-[color:var(--main-hover)] hover:text-[color:var(--danger-text)]"
-                  onClick={() => onDeleteTemplate({ id: template.id, name: template.name })}
+                  onClick={() => setDeleting({ id: template.id, name: template.name })}
                   type="button"
                 >
                   <Icon name="trash" size="sm" />
@@ -154,6 +158,7 @@ export const StartingPoints = ({
           </>
         )}
       </div>
+      <DeleteTemplateDialog onClose={() => setDeleting(null)} template={deleting} />
     </fieldset>
   )
 }

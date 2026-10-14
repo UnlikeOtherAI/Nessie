@@ -182,7 +182,9 @@
     "loading": "Loading the lists, mailboxes and agents…",
     "loadFailed": "The lists, mailboxes and agents could not be loaded.",
     "noPostalAddress": "There is no postal address for the footer yet. Emails go out without one, but in most countries the law asks for it.",
-    "noPostalAddressLink": "Add it in Settings"
+    "noPostalAddressLink": "Add it in Settings",
+    "stepDone": "Hotovo",
+    "stepNeeded": "Ještě chybí"
   },
   "send": {
     "title": "Send now?",
@@ -931,5 +933,11 @@
       "caption": "Řádek nebo dva o tomhle.",
       "itemHeading": "Menší nadpis"
     }
+  },
+  "startEmail": {
+    "title": "Čím začít",
+    "lead": "Rozvržení, návrh, vaše šablona nebo minulá kampaň. Všechno pak můžete změnit v editoru.",
+    "open": "Otevřít editor",
+    "failed": "E-mail se nepodařilo založit. Zkuste to znovu."
   }
 }

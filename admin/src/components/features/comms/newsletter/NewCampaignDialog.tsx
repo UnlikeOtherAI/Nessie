@@ -1,26 +1,15 @@
 import { useId, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
-import {
-  NEWSLETTER_LIMITS,
-  type CommsContactList,
-  type NewsletterCampaignStart,
-  type NewsletterCampaignSummary,
-} from '@nessie/schemas'
+import { NEWSLETTER_LIMITS, type CommsContactList, type NewsletterCampaignSummary } from '@nessie/schemas'
 
-import {
-  useCreateNewsletterCampaign,
-  useNewsletterCampaign,
-  useNewsletterTemplates,
-} from '../../../../facades/comms-newsletter/hooks'
+import { useCreateNewsletterCampaign } from '../../../../facades/comms-newsletter/hooks'
 import { Dialog } from '../../../shared/Dialog'
 import { FormActions, FormError } from '../../../shared/FormActions'
 import { Input, Select } from '../../../shared/FormControls'
 import { FormField } from '../../../shared/FormField'
-import { DeleteTemplateDialog } from './CampaignDialogs'
-import { useNewsletterLayouts } from './email/layouts'
-import { useNewsletterPresets } from './email/presets'
 import { useNewsletterRefusal } from './newsletter-errors'
-import { BLANK, PAST, StartingPoints, layoutKey, presetKey, templateKey } from './StartingPoints'
+import { StartingPoints } from './StartingPoints'
+import { useStartingPoint } from './useStartingPoint'
 
 /**
  * New campaign: a name for the team, who it goes to, and what to start from
@@ -40,37 +29,19 @@ export const NewCampaignDialog = ({ initialListId, lists, onClose, onCreated, pa
 }) => {
   const { t } = useTranslation('commsNewsletter')
   const refusal = useNewsletterRefusal()
-  const layouts = useNewsletterLayouts()
-  const presets = useNewsletterPresets()
-  const templates = useNewsletterTemplates()
+  const starting = useStartingPoint(pastCampaigns)
   const create = useCreateNewsletterCampaign()
   const [name, setName] = useState('')
   // Nothing chosen yet means the first list, once the lists are in.
   const [chosenList, setChosenList] = useState<string | null>(initialListId ?? null)
-  const [start, setStart] = useState(BLANK)
-  const [pastId, setPastId] = useState(pastCampaigns[0]?.id ?? '')
-  const [deleting, setDeleting] = useState<{ id: string; name: string } | null>(null)
   const [error, setError] = useState('')
   const formId = useId()
-  const past = useNewsletterCampaign(pastId || null)
-  const saved = templates.data ?? []
   const listId = chosenList === null ? lists[0]?.id ?? '' : lists.some((list) => list.id === chosenList) ? chosenList : ''
-  // A template deleted while it was the choice leaves nothing chosen but Blank.
-  const chosen = start.startsWith('template:') && !saved.some((row) => templateKey(row.id) === start) ? BLANK : start
-
-  const startFrom = (): NewsletterCampaignStart => {
-    if (chosen === PAST && pastId) return { campaignId: pastId, kind: 'campaign' }
-    const written = [...layouts.map((row) => ({ content: row.content, key: layoutKey(row.id) })),
-      ...presets.map((row) => ({ content: row.content, key: presetKey(row.id) }))].find((row) => row.key === chosen)
-    if (written) return { content: written.content, kind: 'content' }
-    const template = saved.find((row) => templateKey(row.id) === chosen)
-    return template ? { kind: 'template', templateId: template.id } : { kind: 'blank' }
-  }
   const submit = (event: FormEvent) => {
     event.preventDefault()
     if (!name.trim()) return
     setError('')
-    create.mutateAsync({ listId: listId || null, name: name.trim(), start: startFrom() })
+    create.mutateAsync({ listId: listId || null, name: name.trim(), start: starting.start() })
       .then((campaign) => onCreated(campaign.id))
       .catch((failure: unknown) => setError(refusal(failure, t('new.failed'))))
   }
@@ -109,21 +80,9 @@ export const NewCampaignDialog = ({ initialListId, lists, onClose, onCreated, pa
             ))}
           </Select>
         </FormField>
-        <StartingPoints
-          chosen={chosen}
-          layouts={layouts}
-          onChoose={setStart}
-          onDeleteTemplate={setDeleting}
-          onPastId={setPastId}
-          past={past.data ? { content: past.data.content, sent: past.data.sendContext } : null}
-          pastCampaigns={pastCampaigns}
-          pastId={pastId}
-          presets={presets}
-          templates={{ failed: templates.isError, onRetry: () => void templates.refetch(), saved }}
-        />
+        <StartingPoints {...starting.props} />
         <FormError>{error}</FormError>
       </form>
-      <DeleteTemplateDialog onClose={() => setDeleting(null)} template={deleting} />
     </Dialog>
   )
 }

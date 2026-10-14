@@ -218,6 +218,28 @@ export const useWriteNewsletterContent = () => {
   })
 }
 
+/**
+ * A draft's first email, from a starting point. Unlike the builder's own
+ * saves it puts the email on the campaign at once, since the builder opens
+ * next and takes the email from the campaign it is given.
+ */
+export const useStartNewsletterEmail = () => {
+  const api = useApiClient()
+  const refresh = useRefreshNewsletter()
+  const keep = useKeepCampaign()
+  return useMutation({
+    mutationFn: async ({ campaign, content }: { campaign: NewsletterCampaign; content: NewsletterEmailDocument }) => {
+      const written = NewsletterContentWriteResultSchema.parse(await api.put(`${campaignPath(campaign.id)}/content`, {
+        baseRevision: campaign.contentRevision, content,
+      }))
+      return { ...campaign, content, contentRevision: written.contentRevision, hasContent: content.content.length > 0 }
+    },
+    onError: quiet,
+    onSuccess: keep,
+    onSettled: refresh,
+  })
+}
+
 export const useDeleteNewsletterCampaign = () => {
   const api = useApiClient()
   const refresh = useRefreshNewsletter()
