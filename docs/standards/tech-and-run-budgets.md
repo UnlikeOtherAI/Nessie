@@ -538,15 +538,24 @@ Run the focused connector and worker regression with `DATABASE_URL` exported:
     effect on the world happens once, which is the invariant that matters.
     A takeover never waits indefinitely for its own predecessor's reservation.
     Under the current executor fence, exact same-run invocation receipts with
-    complete confirmed usage settle idempotently; otherwise the abandoned
+    complete confirmed usage settle idempotently. Real inference, finite decision
+    and tool admission write an owned invocation receipt atomically with the
+    aggregate reservation before dispatch. Its independent database-clock lease
+    lasts two minutes and refreshes every thirty seconds while the actual call
+    promise remains alive, including after run hand-back. A successor waits on
+    that lease without dispatching. Only the captured invocation epoch may renew
+    or settle it; an expired lease cannot be revived. Otherwise the abandoned
     reservation retains its full unknown liability and ends through the existing
     `root_usage_unknown` failure path. This releases the thread without replaying
     the unreceipted call. Sibling reservations and current-epoch calls stay intact.
     This is the conservative legacy recovery boundary, not the full invocation
-    receipt lifecycle planned in `run-liveness-and-ownership.md`.
+    evidence adoption and per-invocation failure isolation planned in
+    `run-liveness-and-ownership.md`. Late evidence enriches a closed-unknown row
+    without reopening it or lowering aggregate liability below reserved or observed
+    usage, including overages.
     Run `test:run-recovery --filter=@nessie/worker` through Turbo with an exclusive
     migrated `DATABASE_URL` to verify receipt reconciliation, fencing, bounded
-    queue recovery and checkpoints.
+    queue recovery, real drain/crash settlement, steering and checkpoints.
     The focused `test:thought-steering` Turbo gate covers synchronous drain at
     this boundary, resumed loop state and transactional arrival recovery with
     an exclusive migrated `DATABASE_URL`.
