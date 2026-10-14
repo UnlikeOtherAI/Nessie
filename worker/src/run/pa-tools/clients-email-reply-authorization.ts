@@ -1,7 +1,6 @@
 import type { Prisma } from '@prisma/client'
 import { prepareCommsQuestionReplyAuthority, type CommsQuestionReplyReceipt } from '@nessie/team-admin'
 import type { BuiltinToolRuntimeContext } from '../tool-types.js'
-import type { RunContext } from '../execute/types.js'
 import { evaluateClientsSendGate } from '../execute/clients-send-gate.js'
 import { hasDispatchedClientsDraftApproval } from './clients-draft-approval.js'
 import { runConversationId } from './clients-conversations.js'
@@ -24,7 +23,7 @@ export const clientsEmailReplyAuthorizer = (
     const decision = await evaluateClientsSendGate(context.prisma, {
       agent: { id: context.agentId }, channel: context.channel, run: context.run,
       commsConversationId: conversationId ?? undefined, consumedSources: context.consumedSources,
-    } as RunContext, { args, purpose })
+    }, { args, purpose })
     if (decision.required) return false
     questionAuthority = await prepareCommsQuestionReplyAuthority(context.prisma, {
       organizationId: context.channel.organizationId, agentId: context.agentId, runId: context.run.id,
