@@ -75,6 +75,7 @@ export const createRealtimeHub = async (input: {
     wsConnections,
     canDeliverThread,
     canDeliverUser,
+    canAdmitUser,
   } = createWsNotificationDelivery({
     ...input,
     entitlements: {
@@ -95,6 +96,7 @@ export const createRealtimeHub = async (input: {
       userSseConnections,
       canDeliverThread,
       canDeliverUser,
+      canAdmitUser,
     })
 
   // A dropped LISTEN re-listens by itself, which restores future notifications

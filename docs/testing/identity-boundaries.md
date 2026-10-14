@@ -32,6 +32,12 @@ gate as live delivery. A failed authority read closes the transport for fresh
 admission without consuming undelivered durable replay rows. Existing client
 EOF retry restores user-event replay; every thread reconnect bootstraps
 ephemeral thinking and document state. Recovery needs no later live event.
+Legacy replay rows without recipient/channel provenance never imply org-wide
+payload visibility. After live original-subject/selected-team admission, one
+existing `realtime.gap` frame per hydration asks the client to bootstrap over
+REST, with no replay id or historical payload. Backlog and pending/live batches
+share that signal. Denial or outage closes the transport and retains recovery
+position. Unrelated explicitly scoped rows may advance normally.
 Voice reply polling forwards the selected team and original
 UOA assertion into both ordinary message-read lanes.
 

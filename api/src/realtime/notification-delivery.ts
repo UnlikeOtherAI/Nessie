@@ -221,6 +221,13 @@ export const createWsNotificationDelivery = (input: {
     return scopes.some((scope) => declared.has(JSON.stringify(scope)))
   }
 
+  const userConnectionStillAdmitted = async (connection: UserSseConnection): Promise<boolean> => {
+    const allowed = await gatesFor(connection, connection).organization(connection.organizationId)
+    connection.authorityInterrupted = !allowed
+    if (!allowed) connection.response.end?.()
+    return allowed
+  }
+
   const deliverNotification = async (notification: RealtimeNotificationPayload) => {
     if (notification.kind === 'sse') {
       const ephemeral = notification.ephemeral === true
@@ -367,12 +374,7 @@ export const createWsNotificationDelivery = (input: {
           dashboard: () => false,
         },
       )
-      if (!await gates.organization(connection.organizationId)) {
-        connection.authorityInterrupted = true
-        connection.response.end?.()
-        continue
-      }
-      connection.authorityInterrupted = false
+      if (!await userConnectionStillAdmitted(connection)) continue
       const shouldDeliver = await shouldDeliverWsNotification({
         connectionScopes: connection.scopes,
         notificationScopes: notification.scopes,
@@ -459,15 +461,11 @@ export const createWsNotificationDelivery = (input: {
   }
 
   return {
+    canAdmitUser: userConnectionStillAdmitted,
     canDeliverThread: threadConnectionStillEntitled,
     canDeliverUser: async (connection: UserSseConnection, scopes: WsScope[]): Promise<boolean> => {
       const gates = gatesFor(connection, connection)
-      const allowed = await gates.organization(connection.organizationId)
-      connection.authorityInterrupted = !allowed
-      if (!allowed) {
-        connection.response.end?.()
-        return false
-      }
+      if (!await userConnectionStillAdmitted(connection)) return false
       const deliver = await shouldDeliverWsNotification({
         connectionScopes: connection.scopes, notificationScopes: scopes,
         canAccessAgent: gates.agent, canAccessChannel: gates.channel,

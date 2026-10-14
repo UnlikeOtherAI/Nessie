@@ -273,6 +273,7 @@ test('upstream revocation gates both user-targeted notifications and LISTEN reco
   const hydration = createConnectionHydration({
     threadSseConnections: delivery.threadSseConnections, userSseConnections: delivery.userSseConnections,
     canDeliverUser: delivery.canDeliverUser,
+    canAdmitUser: delivery.canAdmitUser,
     transport: { listThreadEvents: async () => [], listRealtimeEventsAfter: async () => ({
       truncated: false, events: [{ id: 1n, channelId: null, recipientUserId: USER_ID,
         eventType: wsMessage.event, payload: wsMessage, createdAt: new Date() }],
@@ -339,6 +340,7 @@ test('matched transient scope failures retain replay while unrelated scopes prog
   const hydration = createConnectionHydration({
     threadSseConnections: delivery.threadSseConnections, userSseConnections: delivery.userSseConnections,
     canDeliverUser: delivery.canDeliverUser,
+    canAdmitUser: delivery.canAdmitUser,
     transport: { listThreadEvents: async () => [], listRealtimeEventsAfter: async () => ({ truncated: false,
       events: [1n, 2n].map((id) => ({ id, channelId: id === 1n ? 'unsubscribed-channel' : CHANNEL_ID,
         recipientUserId: null, eventType: wsMessage.event, payload: wsMessage, createdAt: new Date() })),

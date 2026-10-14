@@ -81,7 +81,7 @@ const finishThreadHydration = async (connection: ThreadSseConnection,
 }
 
 const finishUserHydration = async (connection: UserSseConnection,
-  entitled: (scopes: WsScope[]) => Promise<boolean>): Promise<void> => {
+  entitled: (scopes: WsScope[]) => Promise<boolean>, recoverMissingScope: () => Promise<boolean>): Promise<void> => {
   while (connection.pending.length > 0) {
     const batch = connection.pending
     connection.pending = []
@@ -92,7 +92,14 @@ const finishUserHydration = async (connection: UserSseConnection,
         continue
       }
 
-      if (await entitled(replayScopes(connection, event))) connection.response.write(formatUserSseEvent(event))
+      const scopes = replayScopes(connection, event)
+      if (scopes.length === 0) {
+        if (!await recoverMissingScope()) {
+          connection.pending = []
+          connection.hydrating = false
+          return
+        }
+      } else if (await entitled(scopes)) connection.response.write(formatUserSseEvent(event))
       else if (connection.authorityInterrupted) {
         connection.hydrating = false
         return
@@ -110,6 +117,7 @@ export const createConnectionHydration = (input: {
   userSseConnections: Set<UserSseConnection>
   canDeliverThread?: (connection: ThreadSseConnection) => Promise<boolean>
   canDeliverUser?: (connection: UserSseConnection, scopes: WsScope[]) => Promise<boolean>
+  canAdmitUser?: (connection: UserSseConnection) => Promise<boolean>
 }) => {
   const logger = input.logger ?? defaultFanOutLogger
 
@@ -147,6 +155,20 @@ export const createConnectionHydration = (input: {
   }
 
   const hydrateUserConnection = async (connection: UserSseConnection): Promise<void> => {
+    let gapSent = false
+    const signalGap = async (reason: 'replay_truncated' | 'replay_scope_missing'): Promise<boolean> => {
+      if (!await input.canAdmitUser?.(connection)) {
+        connection.authorityInterrupted = true
+        connection.pending = []
+        connection.hydrating = false
+        connection.response.end?.()
+        return false
+      }
+      connection.authorityInterrupted = false
+      if (!gapSent) connection.response.write(formatRealtimeGapEvent(reason))
+      gapSent = true
+      return true
+    }
     const backlog = await input.transport.listRealtimeEventsAfter({
       afterEventId: connection.lastEventId,
       channelIds: [...connection.channelIds],
@@ -158,7 +180,10 @@ export const createConnectionHydration = (input: {
         continue
       }
 
-      if (!input.canDeliverUser || await input.canDeliverUser(connection, replayScopes(connection, event))) {
+      const scopes = replayScopes(connection, event)
+      if (scopes.length === 0) {
+        if (!await signalGap('replay_scope_missing')) return
+      } else if (!input.canDeliverUser || await input.canDeliverUser(connection, scopes)) {
         connection.response.write(formatUserSseEvent(event))
       } else if (connection.authorityInterrupted) {
         connection.pending = []
@@ -176,11 +201,11 @@ export const createConnectionHydration = (input: {
       // `id > watermark`, so a later reconnect will not return them either.
       // The frame carries no `id:` — it is not an event and must not move that
       // watermark — and the client answers it by re-reading over REST.
-      connection.response.write(formatRealtimeGapEvent())
+      if (!await signalGap('replay_truncated')) return
     }
 
     await finishUserHydration(connection, (scopes) =>
-      input.canDeliverUser?.(connection, scopes) ?? Promise.resolve(true))
+      input.canDeliverUser?.(connection, scopes) ?? Promise.resolve(true), () => signalGap('replay_scope_missing'))
   }
 
   /**
