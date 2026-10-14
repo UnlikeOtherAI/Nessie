@@ -47,13 +47,15 @@ export const newsletterRecipientOutcome = (
  * Where the campaign's follow-up agent was last woken about it: the thread its
  * latest `newsletter.activity` delivery ran in, while the reader may open
  * that conversation — the team's follow-up room, under the one gate every
- * thread read takes (`buildAccessibleChannelWhere`).
+ * thread read takes (`buildAccessibleChannelWhere`). A read with no person
+ * behind it — an agent's follow-up wake — has nobody to open it for.
  */
 const readFollowUpConversation = async (
   db: NewsletterDb,
-  scope: NewsletterScope,
+  scope: NewsletterReportScope,
   campaignId: string,
 ): Promise<NewsletterCampaignReport['followUpConversation']> => {
+  if (!scope.userId) return null
   const deliveries = await db.agentTriggerDelivery.findMany({
     where: {
       subjectKey: campaignId,
@@ -71,15 +73,21 @@ const readFollowUpConversation = async (
     .find((value): value is string => typeof value === 'string')
   if (!threadId) return null
   const thread = await db.thread.findFirst({
-    where: { id: threadId, channel: buildAccessibleChannelWhere({ ...scope, includeAllOrgChannels: false }) },
+    where: {
+      id: threadId,
+      channel: buildAccessibleChannelWhere({ ...scope, includeAllOrgChannels: false, userId: scope.userId }),
+    },
     select: { channelId: true, id: true },
   })
   return thread ? { channelId: thread.channelId, threadId: thread.id } : null
 }
 
+/** The team, and the person reading when there is one: only they can be pointed at a conversation. */
+export type NewsletterReportScope = NewsletterTeamScope & { userId?: string | null }
+
 export const readNewsletterReport = async (
   db: NewsletterDb,
-  scope: NewsletterTeamScope,
+  scope: NewsletterReportScope,
   campaignId: string,
   /** The CRM the team's lists are read under now, for counting who joined since. */
   authorityId: string | null,

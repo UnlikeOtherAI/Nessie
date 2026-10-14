@@ -306,6 +306,8 @@ runDatabaseTest('the route answers a member of the selected Clients team, from t
   const organization = await prisma.organization.create({ data: { name: `nl-designer-${suffix}` } })
   const project = await prisma.project.create({ data: { name: `Acme ${suffix}`, organizationId: organization.id } })
   const team = await prisma.team.create({ data: { name: 'Customer service', projectId: project.id } })
+  // A team's member is a live member of its organisation too: a member it deactivated reaches nothing.
+  await prisma.organizationMember.create({ data: { organizationId: organization.id, role: 'member', userId: member.id } })
   await prisma.teamMember.create({ data: { teamId: team.id, userId: member.id } })
   t.after(async () => {
     await prisma.organization.deleteMany({ where: { id: organization.id } })
@@ -363,6 +365,8 @@ runDatabaseTest('a member\'s request is streamed with the changes for the canvas
   const organization = await prisma.organization.create({ data: { name: `nl-designer-${suffix}` } })
   const project = await prisma.project.create({ data: { name: `Acme ${suffix}`, organizationId: organization.id } })
   const team = await prisma.team.create({ data: { name: 'Customer service', projectId: project.id } })
+  // A team's member is a live member of its organisation too: a member it deactivated reaches nothing.
+  await prisma.organizationMember.create({ data: { organizationId: organization.id, role: 'member', userId: member.id } })
   await prisma.teamMember.create({ data: { teamId: team.id, userId: member.id } })
   t.after(async () => {
     await prisma.organization.deleteMany({ where: { id: organization.id } })
