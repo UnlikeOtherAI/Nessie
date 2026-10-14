@@ -7,7 +7,7 @@ const projectAddress = 'decisions@team.example'
 const senderAddress = 'sender@example.test'
 const copyAddress = 'colleague@example.test'
 
-const replyFixture = source => {
+export const replyFixture = (source, { card = false } = {}) => {
   const base = createMailFixtures()
   const accountId = source === 'gmail' ? 'gmail-1' : 'mailbox-1'
   const ownAddress = source === 'gmail' ? 'alex@example.com' : 'inbox@team.example'
@@ -21,9 +21,23 @@ const replyFixture = source => {
     messageId: 'original@example.test', receivedAt: '2026-10-14T15:00:00Z', subject: 'Project decisions',
     threadId: 'thread-1', to: [`"Project, decisions" <${projectAddress}>`],
   }
-  return { ...base, accountId, ownAddress, writes, respond: async (route, request) => {
+  if (card) base.showMailboxComposeCard({ cc: copyAddress, bcc: '' })
+  return { ...base, accountId, ownAddress, writes, allowSend: () => { refuse = false }, respond: async (route, request) => {
     const url = new URL(request.url())
     const method = request.method()
+    if (card && method === 'GET' && url.pathname === `/api/agent-cards/${base.ids.mailboxComposeCard}`) {
+      return base.respond({ fulfill: async response => {
+        const body = JSON.parse(response.body)
+        body.data.mailCompose = { source, accountId, inReplyTo: 'original@example.test',
+          threadId: 'thread-1', ...(source === 'mailbox' ? { inReplyToUid: 7, uidValidity: 42 } : {}) }
+        body.data.actions.find(action => action.key === 'edit').href = `/mail/${source}/${accountId}/compose?threadId=thread-1`
+        for (const block of body.data.blocks) {
+          if (block.key === 'to') block.default = `${senderAddress}, ${projectAddress}`
+          if (block.key === 'body') block.default = 'A reviewed reply to the original discussion.'
+        }
+        return route.fulfill({ ...response, body: JSON.stringify(body) })
+      } }, request)
+    }
     if (method === 'GET' && url.pathname.endsWith('/threads/thread-1')) return route.fulfill({
       contentType: 'application/json', body: JSON.stringify({ data: {
         id: 'thread-1', earlierMessagesMayExist: false, messages: [message],
