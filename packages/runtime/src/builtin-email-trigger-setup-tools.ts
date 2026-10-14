@@ -31,6 +31,8 @@ export const EMAIL_TRIGGER_SETUP_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
     summary: 'Set up Email received through the same mailbox or Clients writer as the UI.',
     description: 'On the live requester’s private PA or Designer turn, configure Email received '
       + 'using exact registered choices from email_trigger_setup_read. Review creates or reuses a real event trigger. '
+      + 'Shared Review requires the agent binding and the captured person’s current channel membership. '
+      + 'A Join refusal gives the channel doorway; do not join the person or grant access silently. '
       + 'Omit agentId for this live private PA and its current exact conversation; Designer must name a target. '
       + 'A private PA watch preserves account routing and legacy notifications. Its senderAccount is the allowed '
       + 'correspondent, never an outgoing From override. Draft or automatic PA reply preferences require that '

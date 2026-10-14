@@ -12,6 +12,7 @@ export const emailTriggerSetupErrorKeys: Readonly<Record<string, string>> = {
   EMAIL_TRIGGER_INBOX_OVERRIDE: 'emailReceived.routingConflict',
   EMAIL_TRIGGER_READER_CONFLICT: 'emailReceived.routingConflict',
   EMAIL_TRIGGER_DESTINATION_UNAVAILABLE: 'emailReceived.destinationUnavailable',
+  EMAIL_TRIGGER_DESTINATION_MEMBERSHIP_REQUIRED: 'emailReceived.destinationJoinRequired',
   EMAIL_TRIGGER_DESTINATION_CONFLICT: 'emailReceived.destinationConflict',
   EMAIL_TRIGGER_CORRESPONDENT_REQUIRED: 'emailReceived.chooseCorrespondent',
   EMAIL_TRIGGER_AUTOMATIC_UNAVAILABLE: 'emailReceived.automaticUnavailable',
@@ -21,10 +22,11 @@ export const emailTriggerSetupErrorKeys: Readonly<Record<string, string>> = {
 }
 
 /** Email setup effects stay beside their one writer, while the common dialog owns the draft. */
-export const useEmailTriggerSave = ({ onSaved, closeSaved, setError, form, enabled, personalAssistant }: {
+export const useEmailTriggerSave = ({ onSaved, closeSaved, setError, onJoinRequired, form, enabled, personalAssistant }: {
   onSaved: (trigger: SavedAgentTrigger) => void
   closeSaved: () => void
   setError: (message: string) => void
+  onJoinRequired: (channelId: string) => void
   form: TriggerFormState; enabled: boolean; personalAssistant: boolean
 }) => {
   const { t } = useTranslation('triggers')
@@ -62,6 +64,8 @@ export const useEmailTriggerSave = ({ onSaved, closeSaved, setError, form, enabl
         void navigate(triggerUrl(saved.trigger.id))
       } else { onSaved(saved.trigger); closeSaved() }
     } catch (error) {
+      if (error instanceof ApiClientError && error.code === 'EMAIL_TRIGGER_DESTINATION_MEMBERSHIP_REQUIRED'
+        && targetChannelId) onJoinRequired(targetChannelId)
       const key = error instanceof ApiClientError && error.code ? emailTriggerSetupErrorKeys[error.code] : undefined
       setError(key ? t(key) : formErrorMessage(error, t('errors.saveFailed')))
     }
