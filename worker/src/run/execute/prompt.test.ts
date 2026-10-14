@@ -110,6 +110,36 @@ test('an agent with card_post receives the compact secret-form instruction', () 
   assert.match(system, /vault_secret/)
 })
 
+test('card-only replies are supported for shared and personal agents without requiring card_post', () => {
+  for (const agentKind of ['shared', 'personal_assistant'] as const) {
+    const context = makeContext('Assistant')
+    context.agent.agentKind = agentKind
+    for (const hasCardTool of [true, false]) {
+      const system = systemContent(buildModelPrompt([], context, 'ukaž mail', null, { hasCardTool }))
+      assert.match(system, /a self-contained card can deliver that result without another written reply/)
+      assert.match(system, /A posted card is already a reply/)
+      assert.match(system, /Add chat text only when it supplies missing context or a necessary next action/)
+    }
+  }
+})
+
+test('saved watches receive a silent completion protocol without forcing routine replies', () => {
+  const context = makeContext('Assistant')
+  context.agent.agentKind = 'personal_assistant'
+  context.run.triggerId = 'saved-mail-watch'
+  const messages = buildModelPrompt([], context, 'Zkontroluj mail, když nic není tak nepiš.', null)
+  const allSystem = messages.filter(message => message.role === 'system').map(message => message.content).join('\n')
+  assert.match(allSystem, /system does not require a written reply/)
+  assert.match(allSystem, /finish with just ✅: Nessie completes the run without posting that mark or a chat message/)
+  assert.match(allSystem, /Report real failures or necessary next actions in words/)
+  assert.doesNotMatch(allSystem, /say so in a line/)
+  assert.doesNotMatch(buildModelPrompt([], makeContext('Assistant'), 'any new mail?', null)
+    .map(message => message.content).join('\n'), /This run is saved trigger work/)
+  const restarted = buildModelPrompt([], context, 'Try that saved check again.', null, { interactive: true })
+  assert.doesNotMatch(restarted.map(message => message.content).join('\n'), /This run is saved trigger work/,
+    'an interactive restart must not be told its completion mark will be suppressed')
+})
+
 // Where the setup prompt sent people before the admin moved: a personal
 // account's page, the organisation's page and the tool list.
 const RETIRED_SETUP_ADDRESSES = [

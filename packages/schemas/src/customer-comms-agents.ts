@@ -10,12 +10,18 @@ import { AgentVisibilitySchema, ChannelRecordSchema } from './team-records.js'
  */
 export const CommsAgentModeSchema = z.enum(['on_request', 'draft', 'auto'])
 export type CommsAgentMode = z.infer<typeof CommsAgentModeSchema>
+/** Ordinary Clients email prepares drafts; a legacy auto row grants no standing send authority. */
+export const EmailCommsAgentModeSchema = z.enum(['on_request', 'draft'])
 
 /** The run purpose of a customer's wake. */
 export const CLIENTS_REPLY_PURPOSE = 'clients.reply'
 
 export const COMMS_AGENT_WAKE_TOPIC = 'comms.agent.wake'
-export const CommsAgentWakeJobPayloadSchema = z.object({ conversationId: z.string().uuid() })
+export const CommsAgentWakeJobPayloadSchema = z.object({
+  conversationId: z.string().uuid(),
+  /** Server-created Share answer wake; ordinary resume requests never supply this. */
+  questionAnswerId: z.string().uuid().optional(),
+})
 export type CommsAgentWakeJobPayload = z.infer<typeof CommsAgentWakeJobPayloadSchema>
 
 /** Automatic replies one conversation may receive before it pauses for a person. */
@@ -28,6 +34,9 @@ export const CommsEndpointAgentSchema = z.object({
   mode: CommsAgentModeSchema,
   /** False when the person who set this role no longer manages the channel. */
   authorized: z.boolean(),
+  questionChannelId: z.string().uuid().nullable().default(null),
+  questionToolPolicy: z.enum(['default', 'enabled', 'disabled']).default('default'),
+  questionChannels: z.array(z.object({ id: z.string().uuid(), label: z.string(), project: z.string() })).default([]),
 })
 export type CommsEndpointAgent = z.infer<typeof CommsEndpointAgentSchema>
 
@@ -45,8 +54,15 @@ export const CommsEndpointAgentCandidatesSchema = z.object({
 })
 export type CommsEndpointAgentCandidates = z.infer<typeof CommsEndpointAgentCandidatesSchema>
 
-export const CommsEndpointAgentInputSchema = z.object({ mode: CommsAgentModeSchema }).strict()
+export const CommsEndpointAgentInputSchema = z.object({
+  mode: CommsAgentModeSchema,
+  questionChannelId: z.string().uuid().nullable().optional(),
+}).strict()
 export type CommsEndpointAgentInput = z.infer<typeof CommsEndpointAgentInputSchema>
+
+export const ClientsAskInputSchema = z.object({
+  replyToken: z.string().max(1000), question: z.string().trim().min(1).max(2000),
+}).strict()
 
 export const CommsAutomationStateSchema = z.enum([
   'off', 'on', 'working', 'awaiting_approval',

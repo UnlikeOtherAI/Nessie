@@ -11,7 +11,7 @@ import {
 import type { Prisma, PrismaClient } from '@prisma/client'
 import { reconcileMailboxFolderArrivals } from './mail-folder-arrivals.js'
 import type { MailFolderArrivalDependencies } from './mail-folder-arrivals.js'
-import type { PrivateMailboxArrival } from './private-mailbox-arrivals.js'
+import type { MailboxArrival } from './mailbox-arrivals.js'
 
 const LEASE_MS = 90_000
 const TICK_MS = 30_000
@@ -28,7 +28,7 @@ type Deps = {
   watch?: typeof watchMailboxChanges
   readStatus?: typeof readMailboxStatus
   listFolders?: MailFolderArrivalDependencies['listFolders']
-  onArrival?: (tx: Prisma.TransactionClient, input: PrivateMailboxArrival) => Promise<void>
+  onArrival?: (tx: Prisma.TransactionClient, input: MailboxArrival) => Promise<void>
   resolveEntitlements?: typeof import('@nessie/runtime').resolveLiveEntitlementDecision
 }
 

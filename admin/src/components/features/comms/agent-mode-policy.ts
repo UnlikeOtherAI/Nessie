@@ -1,9 +1,9 @@
-import { CommsAgentModeSchema, type CommsAgentMode, type CommsEndpoint } from '@nessie/schemas'
+import { CommsAgentModeSchema, EmailCommsAgentModeSchema, type CommsAgentMode, type CommsEndpoint } from '@nessie/schemas'
 
 type Provider = CommsEndpoint['provider']
-const EMAIL_MODES = ['on_request', 'draft'] as const satisfies readonly CommsAgentMode[]
+const EMAIL_MODES = EmailCommsAgentModeSchema.options
 
-/** Email agents prepare work; every email still needs a person's Send. */
+/** Ordinary email prepares drafts; Share answer authorizes only its exact customer reply. */
 export const commsAgentModeOptions = (provider: Provider): readonly CommsAgentMode[] =>
   provider === 'email' ? EMAIL_MODES : CommsAgentModeSchema.options
 

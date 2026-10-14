@@ -394,6 +394,7 @@ export const ChannelConversationSurface = (props: ChannelConversationSurfaceProp
               ) : null}
 
               <ChannelTabPanels
+                activeThreadId={activeThreadId}
                 activeChannel={activeChannel}
                 boundAgents={boundAgents}
                 conversationAgent={conversationAgent}

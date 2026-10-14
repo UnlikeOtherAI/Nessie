@@ -260,6 +260,9 @@ export * from './executor-cancellation.js'
 
 export * from './agent-email-send.js'
 export * from './email-attachments.js'
+export * from './email-trigger-setup.js'
+export * from './email-trigger-replies.js'
+
 export * from './customer-comms-senders.js'
 export * from './catalog-content-review.js'
 export * from './agent-skills.js'

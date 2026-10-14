@@ -1,6 +1,6 @@
 import { toPersonTurn, withMessageNotes } from './prompt-conversation.js'
 export { loadConversation, renderSteeringTurns } from './prompt-conversation.js'
-import type { ProviderMessage } from '@nessie/runtime'
+import { POLICY_WORK_QUIET_MARK, type ProviderMessage } from '@nessie/runtime'
 import {
   buildSpeakingStyleBlock,
 } from '@nessie/schemas'
@@ -190,6 +190,8 @@ export const buildModelPrompt = (
      * clock with the other volatile facts.
      */
     replyPlan?: string | null
+    /** Server-captured human-turn status, including a restarted trigger run. */
+    interactive?: boolean
     /** Clock for the volatile time message. Injectable so tests can prove the
      * stable anchor carries no time at all. */
     now?: Date
@@ -343,6 +345,15 @@ export const buildModelPrompt = (
   messages.push(coverProviderInputComponent({
     role: 'system', content: replyDeliveryInstruction(context.replyRootMessageId, options.trigger?.id),
   }, 'prompt_system'))
+  if (context.run.triggerId && options.interactive !== true) {
+    messages.push(coverProviderInputComponent({ role: 'system', content:
+      'This run is saved trigger work. Decide from its instructions and tool results whether anything '
+      + 'new, actionable, or requiring attention needs to reach the person. When nothing does, finish '
+      + `with just ${POLICY_WORK_QUIET_MARK}: Nessie completes the run without posting that mark or a chat message. `
+      + 'Use this internal completion mark rather than empty provider output. Do not add a no-new-mail '
+      + 'recap or a routine status message. Report real failures or necessary next actions in words.',
+    }, 'prompt_system'))
+  }
   if (currentTurn) messages.push(currentTurn)
 
   if (shouldAppendPrompt) {

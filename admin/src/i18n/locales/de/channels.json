@@ -575,7 +575,21 @@
       "secretPageHelp": "Geht direkt in das Passwortfeld auf {{host}}. {{agent}} sieht es nie, und es wird in diesem Chat nicht gespeichert.",
       "secretProvided": "Angegeben",
       "secretNotProvided": "Nicht angegeben",
-      "theAgent": "Der Agent"
+      "theAgent": "Der Agent",
+      "customerQuestion": {
+        "title": "Antwort für einen Kunden",
+        "subtitle": "Mit dem Teilen erlauben Sie dem Agenten, Ihre Antwort für diesen Kunden zu verwenden und ohne erneutes Senden zu antworten.",
+        "resuming": "Antwort geteilt; der Agent des Kunden setzt die Antwort fort.",
+        "customer": "Kunde",
+        "receivedBy": "Empfangen von",
+        "subject": "Betreff",
+        "answer": "Antwort für diesen Kunden",
+        "share": "Antwort teilen",
+        "shared": "Antwort geteilt",
+        "customerMessage": "Nachricht des Kunden",
+        "unavailable": "Diese Kundenfrage ist nicht mehr verfügbar. Prüfen Sie die neueste Frage, bevor Sie eine Antwort teilen.",
+        "accessUnavailable": "Der Zugriff ist vorübergehend nicht verfügbar. Ihre Antwort wurde nicht geteilt. Versuchen Sie es erneut."
+      }
     },
     "documentTarget": {
       "aria": "Speicherort dieses Dokuments ändern",
@@ -1099,6 +1113,9 @@
     "agentChangeFailed": "Die Agenten konnten nicht geändert werden.",
     "add": "Hinzufügen",
     "addAgentToChannel": "{{name}} zum Kanal hinzufügen",
+    "agentBindingDifferentTeam": "Dieser Agent gehört zu einem anderen Team. Wählen Sie einen Agenten aus dem Team dieses Kanals.",
+    "agentBindingPrivate": "Private Agenten können nicht in gemeinsamen Kanälen arbeiten. Ändern Sie vor dem Hinzufügen die Sichtbarkeit des Agenten auf Team.",
+    "agentBindingReadOnly": "Agenten können nicht in einem schreibgeschützten Kanal arbeiten. Erlauben Sie Mitgliedern das Schreiben, bevor Sie einen Agenten hinzufügen.",
     "removeAgentFromChannel": "{{name}} aus Kanal entfernen",
     "decisionsSaveFailed": "Die Entscheidungen konnten nicht gespeichert werden.",
     "channelChangeFailed": "Der Kanal konnte nicht geändert werden.",

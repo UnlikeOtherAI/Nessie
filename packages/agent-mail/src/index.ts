@@ -118,6 +118,7 @@ export { parseDeliveryReport, type DeliveryReport } from './delivery-report.js'
 
 export {
   readMailboxMessage,
+  readSelectedMailboxMessage,
   readMailboxMailConversation,
   listMailboxMailThreads,
   mailboxSendSessionOver,
@@ -192,6 +193,7 @@ export {
 } from './provider-registry.js'
 
 export * from './mail-processing.js'
+export { readMailboxArrivalHeaders, readSelectedMailboxArrivalHeaders } from './mailbox-arrival-headers.js'
 export { listMailboxFolders } from './mailbox-folders.js'
 export { markMailboxMessagesRead, markSelectedMailboxMessagesRead, validateMailboxMarkReadInput,
   type MailboxMarkReadInput } from './mailbox-disposition.js'

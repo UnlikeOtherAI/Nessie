@@ -12,7 +12,7 @@
     "edit": "Modifier",
     "save": "Enregistrer",
     "cancel": "Annuler",
-    "description": "Ces autorisations concernent les actions du calendrier à votre demande, jamais les tâches planifiées ou automatisations. Une personne doit cliquer sur Envoyer pour chaque e-mail.",
+    "description": "Ces autorisations concernent les actions du calendrier à votre demande, jamais les tâches planifiées ou automatisations. Ces autorisations du calendrier ne permettent pas d’envoyer des e-mails.",
     "empty": "Rien pour le moment.",
     "listLabel": "Autorisations des actions du calendrier",
     "revokeError": "Impossible de révoquer cette autorisation."
@@ -184,7 +184,7 @@
     "decidesWithin": "Décide des actions du calendrier selon votre note et demande en cas de doute",
     "sendsWhenAsked": "Gère le calendrier à votre demande",
     "acting": "Assistance calendrier",
-    "description": "Ces autorisations concernent les actions du calendrier à votre demande, jamais les tâches planifiées ou automatisations. Une personne doit cliquer sur Envoyer pour chaque e-mail.",
+    "description": "Ces autorisations concernent les actions du calendrier à votre demande, jamais les tâches planifiées ou automatisations. Ces autorisations du calendrier ne permettent pas d’envoyer des e-mails.",
     "rowLabel": "Autorisations des actions du calendrier",
     "revoke": "Révoquer",
     "edit": "Modifier",
@@ -478,6 +478,7 @@
     "statusAttention": "Attention requise",
     "statusNotFinished": "Inachevé",
     "statusOff": "Désactivé",
+    "sharedMailboxSetup": "Configurez l’accès des agents et choisissez les actions pour les e-mails entrants",
     "noAgentMayUse": "Aucun agent ne peut encore l’utiliser",
     "oneAgentMayUse": "1 agent peut l’utiliser",
     "agentsMayUse": "{{count}} agents peuvent l’utiliser",
@@ -797,10 +798,12 @@
   },
   "mailAutomation": {
     "title": "Actions des dossiers",
-    "description": "Choisissez ce qui se passe à la réception de nouveaux e-mails. Hériter utilise l’action par défaut de la boîte.",
+    "description": "Choisissez l’agent qui lit les nouveaux e-mails. Hériter utilise le réglage de toute la boîte. Les notifications existantes et les réponses Clients gardent leurs réglages séparés.",
     "default": "Toute la boîte",
     "inherit": "Hériter",
     "none": "Aucune action",
-    "permissionHint": "Seuls les agents ayant déjà accès sont disponibles. Une personne doit cliquer sur Envoyer pour chaque e-mail."
+    "permissionHint": "Seuls les agents ayant déjà accès sont disponibles. Les autorisations d’envoi et d’approbation restent inchangées.",
+    "clientsResponder": "Les réponses Clients sont configurées séparément pour {{name}}. Choisir un agent pour le courrier entrant lui confie les nouveaux messages de ce dossier. Aucune action conserve les réponses Clients configurées.",
+    "manageClients": "Gérer les réponses Clients"
   }
 }

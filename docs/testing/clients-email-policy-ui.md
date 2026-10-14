@@ -10,8 +10,11 @@ only the chosen agent; another agent's setting is left intact. The header says
 that the agent is drafting, uses **Resume drafting**, and retains the existing
 Review doorway to the human Send/Cancel form. Meta, SMS and the other non-email
 providers retain their automatic choices and presentation. Mailbox Folder actions
-continue to route inbound work to an agent; their permission hint also states
-that each email requires a person’s Send. The hosted agent email permission
+continue to route inbound work to an agent; their permission hint states that
+sending and approval permissions are unchanged. The configured customer question
+selector and shared answer card separately explain the one exact original-customer
+reply consequence without another Send. See [customer questions](clients-questions.md).
+The hosted agent email permission
 already explains its human Send/Cancel boundary. Google account standing grants
 are presented as Calendar assistance. New grants require active, granted and
 unblocked calendar writes; existing rows keep Edit/Revoke when unavailable.

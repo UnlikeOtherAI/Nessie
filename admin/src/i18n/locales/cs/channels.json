@@ -577,7 +577,21 @@
       "secretPageHelp": "Zapíše se přímo do pole pro heslo na {{host}}. {{agent}} ho nikdy neuvidí a v tomto chatu se neuchovává.",
       "secretProvided": "Zadáno",
       "secretNotProvided": "Nezadáno",
-      "theAgent": "Agent"
+      "theAgent": "Agent",
+      "customerQuestion": {
+        "title": "Odpověď pro zákazníka",
+        "subtitle": "Sdílením povolíte agentovi použít vaši odpověď v odpovědi tomuto zákazníkovi bez dalšího stisknutí Odeslat.",
+        "resuming": "Odpověď byla sdílena; zákazníkův agent pokračuje.",
+        "customer": "Zákazník",
+        "receivedBy": "Přijato na",
+        "subject": "Předmět",
+        "answer": "Odpověď ke sdílení s tímto zákazníkem",
+        "share": "Sdílet odpověď",
+        "shared": "Odpověď sdílena",
+        "customerMessage": "Zpráva zákazníka",
+        "unavailable": "Tento zákaznický dotaz už není dostupný. Před sdílením odpovědi si přečtěte nejnovější dotaz.",
+        "accessUnavailable": "Přístup je dočasně nedostupný. Odpověď nebyla sdílena. Zkuste to znovu."
+      }
     },
     "documentTarget": {
       "aria": "Změnit umístění uložení dokumentu",
@@ -1101,6 +1115,9 @@
     "agentChangeFailed": "Agenty se nepodařilo změnit.",
     "add": "Přidat",
     "addAgentToChannel": "Přidat agenta {{name}} do kanálu",
+    "agentBindingDifferentTeam": "Tento agent patří jinému týmu. Vyberte agenta z týmu tohoto kanálu.",
+    "agentBindingPrivate": "Soukromí agenti nemohou pracovat ve sdílených kanálech. Před přidáním změňte viditelnost agenta na Tým.",
+    "agentBindingReadOnly": "Agenti nemohou pracovat v kanálu pouze pro čtení. Před přidáním agenta povolte členům přispívat.",
     "removeAgentFromChannel": "Odebrat agenta {{name}} z kanálu",
     "decisionsSaveFailed": "Rozhodnutí se nepodařilo uložit.",
     "channelChangeFailed": "Kanál se nepodařilo změnit.",

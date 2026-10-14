@@ -575,7 +575,21 @@
       "secretPageHelp": "Va direttamente nel campo della password su {{host}}. {{agent}} non la vede mai e non viene conservata in questa chat.",
       "secretProvided": "Fornito",
       "secretNotProvided": "Non fornito",
-      "theAgent": "L’agente"
+      "theAgent": "L’agente",
+      "customerQuestion": {
+        "title": "Risposta per un cliente",
+        "subtitle": "La condivisione autorizza l’agente a usare la tua risposta per rispondere a questo cliente senza premere di nuovo Invia.",
+        "resuming": "Risposta condivisa; l’agente del cliente riprende.",
+        "customer": "Cliente",
+        "receivedBy": "Ricevuto da",
+        "subject": "Oggetto",
+        "answer": "Risposta da condividere con questo cliente",
+        "share": "Condividi risposta",
+        "shared": "Risposta condivisa",
+        "customerMessage": "Messaggio del cliente",
+        "unavailable": "Questa domanda del cliente non è più disponibile. Controlla l’ultima domanda prima di condividere una risposta.",
+        "accessUnavailable": "L’accesso è temporaneamente indisponibile. La risposta non è stata condivisa. Riprova."
+      }
     },
     "documentTarget": {
       "aria": "Cambia dove viene salvato il documento",
@@ -1099,6 +1113,9 @@
     "agentChangeFailed": "Non è stato possibile modificare gli agenti.",
     "add": "Aggiungi",
     "addAgentToChannel": "Aggiungi {{name}} al canale",
+    "agentBindingDifferentTeam": "Questo agente appartiene a un altro team. Scegli un agente del team di questo canale.",
+    "agentBindingPrivate": "Gli agenti privati non possono lavorare nei canali condivisi. Imposta la visibilità dell’agente su Team prima di aggiungerlo.",
+    "agentBindingReadOnly": "Gli agenti non possono lavorare in un canale di sola lettura. Consenti ai membri di pubblicare prima di aggiungere un agente.",
     "removeAgentFromChannel": "Rimuovi {{name}} dal canale",
     "decisionsSaveFailed": "Non è stato possibile salvare le decisioni.",
     "channelChangeFailed": "Non è stato possibile modificare il canale.",

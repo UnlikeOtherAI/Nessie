@@ -329,6 +329,9 @@ before changing role gates or their UI and assistant mirrors.
 Connected-mail inspection, exact-UID mark-as-read and quiet unattended mail outcomes follow
 [connected mailboxes](docs/standards/connected-mailboxes.md#unattended-mail-outcomes-and-read-disposition).
 
+Owner-scoped private PA automatic replies, their Email received permission review and exact-arrival
+`email_trigger_reply` tools follow [email trigger replies](docs/standards/email-trigger-replies.md).
+
 Mail reader formatting, received-file access and the headless `test:e2e:mail-reader`
 journey follow [connected mailboxes](docs/standards/connected-mailboxes.md#reading-formatting-and-received-files).
 
@@ -730,6 +733,7 @@ when one changes, the same turn updates it, not this section.
   surface says so.
   Read [`docs/standards/inference-model-availability.md`](docs/standards/inference-model-availability.md)
   before writing code here.
+- Production chat defaults to DeepSeek's own inference (`deepseek/deepseek-flash`) through Ledger in both API and worker; route configuration follows [inference and embeddings](docs/deployment/inference-and-embeddings.md).
 - **Outbound egress is IP-pinned, not just validated.** Anything reaching a
   caller-, operator- or model-supplied address goes through `@nessie/runtime`
   `safeFetch`/`pinnedFetch` (raw sockets through `resolveVettedAddresses`);
@@ -849,12 +853,7 @@ before writing code here.
 
 ## DeepTest native adapters — local source and scoped execution
 
-DeepTest may read one locally approved workspace and, under a separate grant,
-validate in its disposable copy through packaged child-process adapters;
-source and results never use Nessie's hosted command path. DeepTest retains
-separate inference and per-run active-testing approvals.
-Read [`docs/standards/deeptest-native-adapter.md`](docs/standards/deeptest-native-adapter.md)
-before changing this boundary.
+Read [DeepTest native adapters](docs/standards/deeptest-native-adapter.md) before changing this boundary.
 
 ## Agent documents — required core, one shared home
 
@@ -882,22 +881,7 @@ writing code here.
 
 ## Cloud browsers — a second transport, not a second browser surface
 
-Agents drive a real Chromium in the cloud (Browserbase) as well as the one the executor runs on a person's machine (phase 1 shipped 2026-09-02). The browser verbs are the executor's own closed grammar reused verbatim under their own `requiresExplicitGrant` key; connection scope follows the surface that accepted the key; and because browser-hours are money, release is fused to `updateRunStatus` while a reaper stops strays by calling Browserbase. Those invariants, their rationale and the as-built deltas (§5a) live in [docs/plans/2026-09-02-browserbase-cloud-browsers.md](docs/plans/2026-09-02-browserbase-cloud-browsers.md) — read it before touching this.
-
-Private browser access, human control, selected-site Chrome import, and their
-explicit grants are a separate contract: read
-[docs/plans/2026-09-07-private-browser-access-and-import.md](docs/plans/2026-09-07-private-browser-access-and-import.md)
-before touching those surfaces.
-
-Every login store belongs to one team; a team's agents share its one team
-session, a person's personal session opens only in their private
-conversation with their personal agents or the global agents, every agent
-and person keeps its own tabs, and a store of another team or person answers
-as a missing one. One grant covers every browser verb. A person drives the
-browser themselves only from their conversation with themselves, and a team
-sign-in needs their "shared with the whole team" confirmation. Read
-[docs/plans/2026-10-01-personal-browser-grants-and-shared-profile.md](docs/plans/2026-10-01-personal-browser-grants-and-shared-profile.md)
-before touching login stores, saved tabs or the Browser column's resting face.
+Read [shared browser control](docs/standards/browser-control.md#cloud-and-private-browser-transport-invariants) before changing cloud transport, private browser grants, login stores or saved tabs.
 
 ## Conversational Agent Designer access
 
@@ -992,3 +976,26 @@ Admitted working context, strategy settings, exact assignment protection and evi
 Working-run steering records use the focused `test:thought-steering` Turbo gate
 with exported `DATABASE_URL` and the CI test encryption ring; see
 [working-run messages](docs/standards/working-run-messages.md).
+
+
+Incoming mailbox actions share the account-detail UI and callable
+`email_account_actions_read` / `email_account_actions_set` tools for the PA and
+Agent Designer. `email_account_sync_settings` mirrors recovery cadence read/set/reset;
+mutating mail controls require a live requester and fresh UOA authority.
+`email_account_clients_access` mirrors named Clients reply roles on enrolled mailboxes;
+legacy helper controls remain helper-only, and a second primary responder is refused. Whole mailbox
+defaults to No action and cannot inherit; Sent folders default to No action but
+accept explicit choices. See
+[connected mailboxes](docs/standards/connected-mailboxes.md#conversational-incoming-actions).
+
+Its explicit project-question target and the bounded `clients_ask`/human-answer continuation follow
+[connected mailboxes](docs/standards/connected-mailboxes.md#customer-questions-in-a-project-channel)
+and the focused `test:clients-questions` gate; human Share answer binds only its exact fresh customer reply,
+while ordinary Clients email keeps human Send.
+The existing API `test:mail-product` gate also covers the manager-only Clients role HTTP contract.
+
+Live private PA/Designer project cleanup uses `project_delete` and the canonical
+project authority/deletion service; its focused worker identity gate and unchanged
+resource blocks follow [personal-assistant tools](docs/standards/personal-assistant-tools.md).
+
+Common Email received setup and its live PA/Designer tools use the existing event engine and canonical writers; see [email triggers](docs/standards/email-triggers.md).

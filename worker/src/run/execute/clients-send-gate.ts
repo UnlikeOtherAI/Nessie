@@ -1,12 +1,19 @@
 import type { PrismaClient } from '@prisma/client'
 import { CLIENTS_REPLY_TOOL_ID } from '@nessie/runtime'
 import { CLIENTS_AGENT_REPLY_CAPS, CLIENTS_REPLY_PURPOSE } from '@nessie/schemas'
-import { commsAgentRoleAuthorized, findAgentChannelRole } from '@nessie/team-admin'
+import { commsAgentRoleAuthorized, findAgentChannelRole, prepareCommsQuestionReplyAuthority } from '@nessie/team-admin'
 
 import { decodeClientsReplyToken } from '@nessie/team-admin'
 import { liveApproverOrNull } from './approver.js'
 import { subtractImpliedScopes, type BasisScope } from './disclosure-basis.js'
 import type { RunContext } from './types.js'
+
+/** Send policy depends on customer/run provenance, not the rest of execution setup. */
+export type ClientsSendGateContext = Pick<RunContext, 'consumedSources' | 'commsConversationId'> & {
+  agent: Pick<RunContext['agent'], 'id'>
+  channel: Pick<RunContext['channel'], 'organizationId'>
+  run?: Pick<RunContext['run'], 'id'>
+}
 
 /**
  * Whether a proposed `clients_reply` needs a person before it reaches a
@@ -14,8 +21,9 @@ import type { RunContext } from './types.js'
  * requirement is structural, stated here rather than in `PolicyRule` rows,
  * because the policy evaluator defaults to allow and seeds no rule for it.
  *
- * Email always requires a human Send decision, including legacy `auto`
- * grants. For other providers, approval is not required only when all four
+ * Ordinary email requires human Send, including legacy `auto` grants. Only
+ * the fresh exact Share-answer wake may use its human-released reply authority.
+ * For other providers, approval is not required only when all four
  * hold, checked in this order:
  *
  *  1. the agent's role on the channel is `auto`, and whoever set it still
@@ -76,7 +84,7 @@ export type ClientsSendTarget = {
 /** The conversation the token names, on a channel this agent was added to; null otherwise. */
 const loadTarget = async (
   prisma: PrismaClient,
-  context: RunContext,
+  context: ClientsSendGateContext,
   conversationId: string,
   streamId: string,
 ): Promise<ClientsSendTarget | null> => {
@@ -129,7 +137,7 @@ const agentRepliesSince = (prisma: PrismaClient, conversationId: string, since: 
 
 const assess = async (
   prisma: PrismaClient,
-  context: RunContext,
+  context: ClientsSendGateContext,
   input: { args: Record<string, unknown>; purpose: string | null | undefined; now?: Date },
 ): Promise<{ decision: ClientsSendGateDecision; target: ClientsSendTarget | null }> => {
   const token = decodeClientsReplyToken(input.args.replyToken)
@@ -143,12 +151,18 @@ const assess = async (
   )
   const ask = (reason: NonNullable<ClientsSendGateDecision['reason']>, extra: Partial<ClientsSendGateDecision> = {}) =>
     ({ decision: { externalSources, reason, required: true, ...extra }, target })
-  if (target.endpoint.provider === 'email') return ask('role_needs_approval')
-  const authorized = target.access.mode === 'auto' && await commsAgentRoleAuthorized(prisma, {
-    endpointId: target.endpoint.id,
-    grantedByUserId: target.access.grantedByUserId,
-    organizationId: target.endpoint.organizationId,
-  })
+  const questionReply = target.endpoint.provider === 'email' && context.run?.id
+    ? await prepareCommsQuestionReplyAuthority(prisma, {
+      organizationId: context.channel.organizationId, agentId: context.agent.id, runId: context.run.id,
+      purpose: input.purpose, conversationId: context.commsConversationId ?? undefined, receipt: token,
+    }) : null
+  const authorized = target.endpoint.provider === 'email'
+    ? questionReply !== null && await questionReply(prisma)
+    : target.access.mode === 'auto' && await commsAgentRoleAuthorized(prisma, {
+      endpointId: target.endpoint.id,
+      grantedByUserId: target.access.grantedByUserId,
+      organizationId: target.endpoint.organizationId,
+    })
   if (!authorized) return ask('role_needs_approval')
   if (token.e || input.purpose !== CLIENTS_REPLY_PURPOSE || context.commsConversationId !== token.c) {
     return ask('not_this_conversations_wake')
@@ -170,7 +184,7 @@ const assess = async (
 
 export const evaluateClientsSendGate = async (
   prisma: PrismaClient,
-  context: RunContext,
+  context: ClientsSendGateContext,
   input: { args: Record<string, unknown>; purpose: string | null | undefined; now?: Date },
 ): Promise<ClientsSendGateDecision> => (await assess(prisma, context, input)).decision
 

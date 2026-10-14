@@ -165,26 +165,38 @@ export const dispatchClaimedDraft = async (
     throw new GmailDraftError('DRAFT_NOT_SENDABLE', 'human Send approval is required')
   }
   let sent
+  let providerStarted = false
   try {
     // Send the bytes we just verified, rather than asking Gmail to send its
     // mutable draft id. A later Gmail edit therefore cannot alter this send.
-    sent = await sendGmailMessage(fetchImpl, credential.credential.accessToken, {
+    const send = async () => {
+      providerStarted = true
+      return sendGmailMessage(fetchImpl, credential.credential.accessToken, {
       to: captured.to,
       cc: captured.cc,
       bcc: captured.bcc,
       subject: captured.subject,
       body: captured.body,
       attachments: captured.attachmentContents,
+      ...(deps.automaticReply ? { autoSubmitted: 'auto-replied' as const } : {}),
       ...(captured.inReplyTo ? { inReplyTo: captured.inReplyTo } : {}),
       ...(captured.references.length > 0 ? { references: captured.references } : {}),
-    }, captured.threadId ?? row.providerThreadId ?? undefined)
+      }, captured.threadId ?? row.providerThreadId ?? undefined)
+    }
+    sent = deps.authorizeDispatch ? await deps.authorizeDispatch(send) : await send()
   } catch (error) {
+    if (!providerStarted) {
+      await prisma.gmailDraftAction.updateMany({ where: { id: row.id, state: 'dispatching' },
+        data: { state: 'draft', sendAfter: null, claimedAt: null } })
+      throw error
+    }
     await prisma.gmailDraftAction.updateMany({
       where: { id: row.id, state: 'dispatching' },
       data: { state: 'delivery_unknown', sendAfter: null, claimedAt: null },
     })
     throw new GmailDraftError('DELIVERY_UNKNOWN', (error as Error).message)
   }
+  if (!sent) throw new GmailDraftError('DELIVERY_UNKNOWN')
   const settled = await prisma.gmailDraftAction.updateMany({
     where: { id: row.id, state: 'dispatching', claimedAt: now },
     data: {

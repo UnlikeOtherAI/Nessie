@@ -168,6 +168,8 @@ export type BuiltinToolRuntimeContext = {
    */
   commsMetaClient?: MetaGraphClient | null
   commsMailboxSend?: import('@nessie/team-admin').ConnectedMailDeps['sendMailbox']
+  /** Internal provider transport seam; exact mailbox/UID authority still runs before reading. */
+  commsMailboxRead?: import('@nessie/team-admin').ConnectedMailDeps['readMailboxMessage']
   commsSmsRuntime?: import('@nessie/team-admin').CommsSmsRuntime | null
   ledgerIdentity: LedgerIdentityService | null
   // MCP credential plumbing for the connector management tools: the store

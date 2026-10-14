@@ -15,7 +15,10 @@ import {
 } from './trigger-presentation'
 import { useDocumentTriggerFacts } from './document-trigger-facts'
 import { useInternalEventFacts } from './internal-event-facts'
+import { EmailTriggerSourceSummary, useEmailTriggerFacts } from './EmailTriggerPresentation'
 import { useTicketTriggerFacts } from './ticket-trigger-facts'
+import { emailStateFromTrigger } from './email-trigger-form'
+import { EmailTriggerReplyConsentSection } from './EmailTriggerReplyConsentSection'
 
 /**
  * What a trigger *is*, on its own screen: its description, one definition list
@@ -40,10 +43,14 @@ export const TriggerDetail = ({ registry, trigger }: TriggerDetailProps) => {
   const nextRunRelative = formatRelativeTime(trigger.nextRunAt)
   const ticketFacts = useTicketTriggerFacts(trigger, registry)
   const documentFacts = useDocumentTriggerFacts(trigger)
+  const emailFacts = useEmailTriggerFacts(trigger)
   const internalEventFacts = useInternalEventFacts(trigger)
+  const email = emailStateFromTrigger(trigger)
+  const privateReplies = !email?.legacy && email?.replyBehavior === 'automatic'
+    && registry.agentsById.get(trigger.agentId ?? '')?.agentKind === 'personal_assistant'
   // A ticket, document or internal event trigger's facts say when it acts; it has no schedule.
   const acts = trigger.type === 'ticket_changed' || trigger.type === 'document_changed'
-    || internalEventFacts.length > 0
+    || internalEventFacts.length > 0 || emailFacts.length > 0
 
   return (
     // `grid-cols-1` is a `minmax(0, 1fr)` column: an auto column grows to the
@@ -71,7 +78,7 @@ export const TriggerDetail = ({ registry, trigger }: TriggerDetailProps) => {
               ]
             : []),
           { label: t('facts.lastFired'), value: formatTimestamp(trigger.lastFiredAt) },
-          ...(eventNames.length > 0
+          ...(eventNames.length > 0 && emailFacts.length === 0
             ? [{ label: t('facts.events'), value: eventNames.join(', ') }]
             : []),
           ...(getRollingStatusLabel(trigger)
@@ -80,10 +87,14 @@ export const TriggerDetail = ({ registry, trigger }: TriggerDetailProps) => {
           ...ticketFacts,
           ...documentFacts,
           ...internalEventFacts,
+          ...emailFacts,
         ]}
       />
 
 
+      <EmailTriggerSourceSummary trigger={trigger} />
+      {privateReplies ? <EmailTriggerReplyConsentSection triggerId={trigger.id}
+        senderAccount={email?.senderAccount} /> : null}
       {trigger.type === 'webhook' ? (
         <section>
           <SectionLabel>{t('facts.webhookEndpoint')}</SectionLabel>

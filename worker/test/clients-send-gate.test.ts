@@ -16,7 +16,8 @@ import { encodeClientsReplyToken } from '@nessie/team-admin'
 
 /*
  * The send gate (docs/plans/2026-09-28-comms/meta-channel-agents.md §5): a
- * Email always needs a human. Other providers may reply without a person
+ * Ordinary email needs human Send; the actual bound question-answer exception
+ * is verified in the database continuation gate. Other providers may reply
  * only when all four conditions hold; the first proves that all-clear.
  */
 
@@ -54,6 +55,14 @@ const makePrisma = (fake: Fake = {}): PrismaClient => {
   const grants = fake.grants ?? { [GRANTOR]: 'manager' }
   const live = new Set(fake.live ?? [GRANTOR, ASSIGNEE, REQUESTER, MONITOR, MANAGER])
   return {
+    run: {
+      findFirst: async ({ where }: { where: { id: string; agentId: string; continuationOfRunId: null } }) => {
+        assert.equal(where.id, 'run-1')
+        assert.equal(where.agentId, AGENT)
+        assert.equal(where.continuationOfRunId, null)
+        return null // These ordinary wakes have no server-bound Share-answer kickoff.
+      },
+    },
     commsConversation: {
       findFirst: async () => ({
         id: CONVERSATION,
@@ -129,7 +138,7 @@ test('all four conditions hold for a non-email provider: the reply goes out with
   assert.equal(await hook({ toolName: 'mailbox_send', args: {} }), null, 'every other tool is not its to decide')
 })
 
-test('every email mode requires a human even for its own automatic customer wake', async () => {
+test('every ordinary email mode requires human Send even for its own customer wake', async () => {
   for (const mode of ['auto', 'draft', 'on_request'] as const) {
     const prisma = makePrisma({ provider: 'email', mode })
     assert.deepEqual(await evaluate(prisma), {
@@ -163,6 +172,13 @@ test('a run that is not this conversation\'s wake forces approval', async () => 
   assert.deepEqual([personAsked.required, personAsked.reason], [true, 'not_this_conversations_wake'])
   const otherConversation = await evaluate(makePrisma(), makeContext(), { conversationId: OTHER_CONVERSATION })
   assert.deepEqual([otherConversation.required, otherConversation.reason], [true, 'not_this_conversations_wake'])
+})
+
+test('an auto role cannot lend customer-wake authority to ticket or generic mailbox work', async () => {
+  for (const purpose of ['ticket.work', 'comms.email.received']) {
+    const decision = await evaluate(makePrisma({ mode: 'auto' }), makeContext(), { purpose })
+    assert.deepEqual([decision.required, decision.reason], [true, 'not_this_conversations_wake'], purpose)
+  }
 })
 
 test('material the customer cannot reach forces approval, and is named', async () => {

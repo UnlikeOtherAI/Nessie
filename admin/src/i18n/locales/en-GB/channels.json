@@ -575,7 +575,21 @@
       "secretPageHelp": "Goes straight into the password field on {{host}}. {{agent}} never sees it and it is not kept in this chat.",
       "secretProvided": "Provided",
       "secretNotProvided": "Not provided",
-      "theAgent": "The agent"
+      "theAgent": "The agent",
+      "customerQuestion": {
+        "title": "Answer for a customer",
+        "subtitle": "Sharing authorizes the agent to use your answer in its reply to this customer without another Send.",
+        "resuming": "Answer shared; the customer’s agent is resuming.",
+        "customer": "Customer",
+        "receivedBy": "Received by",
+        "subject": "Subject",
+        "answer": "Answer to share with this customer",
+        "share": "Share answer",
+        "shared": "Answer shared",
+        "customerMessage": "Customer’s message",
+        "unavailable": "This customer question is no longer available. Review the latest question before sharing an answer.",
+        "accessUnavailable": "Access is temporarily unavailable. Your answer has not been shared. Try again."
+      }
     },
     "documentTarget": {
       "aria": "Change where this document is saved",
@@ -1099,6 +1113,9 @@
     "agentChangeFailed": "That change to the agents could not be made.",
     "add": "Add",
     "addAgentToChannel": "Add {{name}} to channel",
+    "agentBindingDifferentTeam": "This agent belongs to another team. Choose an agent from this channel’s team.",
+    "agentBindingPrivate": "Private agents cannot work in shared channels. Change the agent’s visibility to Team before adding it.",
+    "agentBindingReadOnly": "Agents cannot work in a read-only channel. Allow members to post before adding an agent.",
     "removeAgentFromChannel": "Remove {{name}} from channel",
     "decisionsSaveFailed": "The decisions could not be saved.",
     "channelChangeFailed": "The channel could not be changed.",

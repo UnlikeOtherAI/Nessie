@@ -86,7 +86,10 @@ test('a ?pageId= deep link resolves and opens exactly once across re-renders', a
     get,
     getPage,
     patch: unavailable,
-    post: unavailable,
+    post: async (path: string) => {
+      assert.equal(path, `/api/knowledge-base/projects/${projectId}/documents`)
+      return space
+    },
     put: unavailable,
   } as ApiClient
   const queryClient = new QueryClient({

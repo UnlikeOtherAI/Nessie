@@ -31,6 +31,9 @@ import type { ExecutionDependencies, RunContext } from './types.js'
 import { hasDocumentsPromptTools, resolveAgentDocumentsHome } from './agent-documents.js'
 import { loadExplicitGoalIntent } from './explicit-goal-intent.js'
 import { resolveRunMailboxTools } from './agent-mailbox-tools.js'
+import { emailReplyWithheldTools } from './email-trigger-reply-confinement.js'
+import { EMAIL_REPLY_SCOPE_REFUSAL } from './email-trigger-reply-confinement.js'
+import { confinedRunToolsets } from './confined-run-toolsets.js'
 
 /**
  * Awaits every one of `reads`, then fails with the earliest-listed failure.
@@ -148,6 +151,7 @@ export const admitRunToolset = async (
   const identityToolIds = resolveRunIdentityToolIds(context, payload)
   const todoScope = resolveRunAgentTodoScope(context, payload.actorContext)
   const liveRequester = payload.interactive === true && payload.actorContext.actor.actorType === 'user'
+  const emailReplyWithheld = !context.emailTriggerReply
 
   const { allowedIds: resolvedAllowedIds } = resolveAgentTools(
     allowedToolIds,
@@ -169,7 +173,9 @@ export const admitRunToolset = async (
         principalUserId: context.run.principalUserId,
         systemChannelType: context.channel.systemChannelType,
       }),
-      withheldToolIds: new Set([...mailboxTools.withheldToolIds, ...resolveWithheldRunToolIds({
+      withheldToolIds: new Set([...(emailReplyWithheld ? ['email_trigger_reply'] : []),
+        ...emailReplyWithheldTools(context.emailTriggerReply),
+        ...mailboxTools.withheldToolIds, ...resolveWithheldRunToolIds({
         isHandoffTurn: input.isHandoffTurn,
         outcomeDesign: designInvocation?.kind === 'design',
         todosEnabled: (agentRecord?.todosEnabled ?? false) && todoScope !== null,
@@ -213,9 +219,9 @@ export const admitRunToolset = async (
   const hostOutput = { launchScope: launchConversationScope(context.channel.id), sink: context.consumedSources }
   // A customer's wake keeps its own confinement until it is fired as a
   // catalogue event; any other run is confined by its internal event, if any.
-  const foreignToolsets: typeof runForeignToolsets = clientsReply
-    ? (_actorContext, build) => runClientsReplyForeignToolsets(true, build)
-    : runForeignToolsets
+  const foreignToolsets: typeof runForeignToolsets = context.emailTriggerReply
+    ? async () => confinedRunToolsets(EMAIL_REPLY_SCOPE_REFUSAL)
+    : clientsReply ? (_actorContext, build) => runClientsReplyForeignToolsets(true, build) : runForeignToolsets
   const [{ mcpToolset, executorToolset }, todoFacts, outcomeJobs] = await joinInOrder(
     foreignToolsets(payload.actorContext, {
       mcp: async () => ticketWorkStanding ? withoutMcpTools() : buildRunMcpToolset(deps, context, payload, {
@@ -241,7 +247,8 @@ export const admitRunToolset = async (
   // Read from the toolset the model actually holds, so "bound" is never said
   // of an operation the toolset dropped. A DeepWater handoff turn keeps its
   // server-authored prompt byte-identical, as it does for the checkpoint.
-  const executorReach = input.isHandoffTurn ? null : await loadExecutorReachFacts(deps.prisma, {
+  const executorReach = input.isHandoffTurn || context.emailTriggerReply
+    ? null : await loadExecutorReachFacts(deps.prisma, {
     agentId: context.agent.id,
     channelId: context.channel.id,
     hostOutput,

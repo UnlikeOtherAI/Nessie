@@ -12,6 +12,7 @@ import {
   CommsMailboxReplyError,
   CommsMetaReplyError,
   commsAgentRoleAuthorized,
+  hasOpenCommsQuestion,
   commsReplyLimit,
   findAgentChannelRole,
   handOverCommsConversation,
@@ -37,7 +38,7 @@ import {
   type AgentConversation,
 } from './clients-conversations.js'
 import { clientsReplySendKey, decodeClientsReplyToken } from '@nessie/team-admin'
-import { hasDispatchedClientsDraftApproval } from './clients-draft-approval.js'
+import { clientsEmailReplyAuthorizer } from './clients-email-reply-authorization.js'
 
 /*
  * The four Clients tools (docs/plans/2026-09-28-comms/meta-channel-agents.md
@@ -220,6 +221,10 @@ export const runClientsReplyTool = async (
     where: { clientRequestId: idempotencyKey }, select: { id: true },
   })
   if (!replayed && !await tokenStillCurrent(context, target, token)) throw new Error(CLIENTS_CHANGED)
+  const questionTarget = { conversationId: token.c, agentId: context.agentId, endpointId: target.channel.endpointId }
+  if (!replayed && await hasOpenCommsQuestion(context.prisma, questionTarget)) {
+    throw new Error('Wait for the colleague to explicitly share the answer on the customer question card.')
+  }
   if (args.attachmentIds?.length && target.channel.provider !== 'email') {
     throw new Error('File attachments through this tool require an email channel.')
   }
@@ -238,8 +243,9 @@ export const runClientsReplyTool = async (
       ...(token.e ? { coveredMessageIds: token.e } : {}),
       ...(token.x && token.e ? { replyCoverage: { messageIds: token.e, sources: token.x } } : {}),
       author: { kind: 'agent' as const, agentId: context.agentId },
-      authorize: () => roleStillAuthorized(context, target.channel),
-      authorizeDraftSend: () => hasDispatchedClientsDraftApproval(context, input),
+      authorize: async () => await roleStillAuthorized(context, target.channel)
+        && !await hasOpenCommsQuestion(context.prisma, questionTarget),
+      authorizeDraftSend: clientsEmailReplyAuthorizer(context, input, token),
       // Every agent-written send is bounded, whatever the role: counted in the claim.
       limits: {
         perHour: CLIENTS_AGENT_REPLY_CAPS.perConversationPerHour,

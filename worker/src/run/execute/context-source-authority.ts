@@ -13,6 +13,7 @@ import type { ExecutionDependencies, RunContext } from './types.js'
 import { authorizeGoalRevisionReceipt } from './context-goal-archive.js'
 import { contextSourceReceiptHash, sourceReceiptFromSink } from './context-source-receipt.js'
 import { resolveRunLiveEntitlements } from '../run-live-authority.js'
+import { buildSpaceViewerPrincipal, resolveEffectiveUserId } from '../pa-tools/access.js'
 
 export const currentContextSourceReceipt = (context: RunContext): ContextSourceReceipt =>
   sourceReceiptFromSink(`run-source:${context.run.id}`, context.consumedSources)
@@ -22,8 +23,8 @@ export const authorizeContextSources = async (
   deps: ExecutionDependencies, payload: RunExecuteJobPayload, context: RunContext,
   receipts: readonly ContextSourceReceipt[],
 ): Promise<void> => {
-  const effectiveUserId = payload.actorContext.actionContext.effectiveUserId
-    ?? (payload.actorContext.actor.actorType === 'user' ? payload.actorContext.actor.actorId : undefined)
+  const principalContext = { actorContext: payload.actorContext, agentId: context.agent.id }
+  const effectiveUserId = resolveEffectiveUserId(principalContext)
   const liveEntitlements = effectiveUserId ? await resolveRunLiveEntitlements(deps.prisma, {
     organizationId: context.channel.organizationId, userId: effectiveUserId,
     uoaIdentity: payload.actorContext.actionContext.uoaIdentity,
@@ -32,7 +33,9 @@ export const authorizeContextSources = async (
     context.channel.owningTeamId ?? context.channel.teamId, liveEntitlements)
   if (viewer.kind === 'denied') throw new Error('Context authority was revoked')
   const spaceViewer = await loadSpaceViewer(deps.prisma, context.channel.organizationId,
-    { actorType: 'agent', actorId: context.agent.id }, {
+    // Revalidate as the same principal that admitted the knowledge read. The
+    // requesting person's private space is not the bot's own document home.
+    buildSpaceViewerPrincipal(principalContext), {
       effectiveUserId,
       liveEntitlements,
       teamId: context.channel.owningTeamId ?? context.channel.teamId,

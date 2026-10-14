@@ -25,6 +25,7 @@ import {
 } from './context-state-store.js'
 import { coverProviderInputComponent, providerInputAdapterOf, providerInputSourceReceiptsOf } from './provenanced-provider-input.js'
 import type { ExecutionDependencies, RunContext } from './types.js'
+import { assertEmailReplyPredecessor } from './email-trigger-reply-confinement.js'
 
 const EditSchema = z.object({ expectedRevision: z.number().int().nonnegative(),
   blocks: z.array(z.discriminatedUnion('type', [
@@ -77,12 +78,17 @@ export const createRunContextController = async (deps: ExecutionDependencies,
   const scope = { ...runContextScope(payload, context),
     work: contextKey === 'root' ? context.run.id : `${context.run.id}:${contextKey}` }
   const groupNamespace = hashJsonValue(scope)
-  let goal = await readRunGoalAssignment(deps, payload, context, view?.goalRevision)
+  let goal = context.emailTriggerReply ? null : await readRunGoalAssignment(deps, payload, context, view?.goalRevision)
+  const parentId = context.run.continuationOfRunId ?? context.run.restartOfRunId
+  if (context.emailTriggerReply && parentId) {
+    await assertEmailReplyPredecessor(deps.prisma, context.emailTriggerReply, parentId)
+  }
   const inherited = view ? null : options.inherited ?? await inheritProtectedRunContext(deps, payload, context, goal)
   let lastProjection: { hash: string; length: number } | null = null
   const receiptsFor = (state: StoredContextView): typeof state.sourceReceipts =>
     receiptsForContextBlocks(state, state.manifest.blocks.filter(block => block.retention !== 'archived'))
   const refreshGoal = async (): Promise<void> => {
+    if (context.emailTriggerReply) return
     const current = await readRunGoalAssignment(deps, payload, context, view?.goalRevision ?? goal?.revision)
     if (current) {
       goal = current
