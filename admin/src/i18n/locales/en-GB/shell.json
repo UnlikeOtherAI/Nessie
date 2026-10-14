@@ -62,6 +62,8 @@
       "backToolRegistry": "Back to Tool registry",
       "backYourSettings": "Back to Your settings",
       "backClients": "Back to Clients",
+      "backNewsletter": "Back to Newsletter",
+      "backCampaign": "Back to campaign",
       "backInbox": "Back to Inbox",
       "backContacts": "Back to Contacts",
       "backCustomers": "Back to Customers",
@@ -218,7 +220,7 @@
         "phoneNumbers": "Phone numbers",
         "emailAddresses": "Email addresses",
         "skills": "Skills",
-      "toolFeedback": "System tool feedback"
+        "toolFeedback": "System tool feedback"
       },
       "scopeLabel": "Scope",
       "moreInSection": "More in this area",

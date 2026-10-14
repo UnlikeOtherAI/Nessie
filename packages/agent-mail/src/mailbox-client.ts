@@ -4,7 +4,11 @@ import { decodeImapTransferEncoding } from './imap-transfer-encoding.js'
 import { uidWindowEndingAt, withinUidWindow } from './imap-uid-window.js'
 import { buildOutboundMime, parseInboundEmail, type OutboundEmail } from './mime.js'
 import { htmlToText } from './sanitize-html.js'
-import { closeSmtpSession, openSmtpSession, sendOverSmtp } from './smtp.js'
+import {
+  closeSmtpSession, deliverOverSmtp, openSmtpSession, sendOverSmtp,
+  type SmtpDelivery, type SmtpDeliveryOptions, type SmtpSession,
+} from './smtp.js'
+import type { DeliveryReport } from './delivery-report.js'
 import type { DialOptions, MailEndpoint } from './dial.js'
 
 export { mailboxThreadToken } from './mailbox-thread-token.js'
@@ -78,6 +82,8 @@ export type MailboxMailConversation = {
     bodyFormat: 'text' | 'html'
     blockedRemoteContent: boolean
     automated?: boolean
+    /** A delivery-status notification's own fields, when the message is one. */
+    deliveryReport?: DeliveryReport
     arrivedAt?: string | null
     attachments: { filename: string; contentType: string; sizeBytes: number }[]
     messageId: string | null
@@ -300,6 +306,53 @@ export const sendFromMailbox = async (
     closeSmtpSession(session)
   }
 }
+
+/** One message's fate on a sending session; `invalid` never reached the wire. */
+export type MailboxDelivery = SmtpDelivery | { outcome: 'invalid'; error: unknown }
+
+export type MailboxSendSession = {
+  deliver(email: Omit<OutboundEmail, 'fromAddress'>): Promise<MailboxDelivery>
+  close(): void
+}
+
+/** The protocol half of a sending session, on a session already signed in. */
+export const mailboxSendSessionOver = (
+  session: SmtpSession,
+  address: string,
+  options: SmtpDeliveryOptions = {},
+): MailboxSendSession => ({
+  close: () => closeSmtpSession(session),
+  deliver: async (email) => {
+    let mime: string
+    try {
+      mime = buildOutboundMime({ ...email, fromAddress: address })
+    } catch (error) {
+      return { error, outcome: 'invalid' }
+    }
+    return deliverOverSmtp(session, {
+      from: address,
+      mime,
+      recipients: [...email.to, ...(email.cc ?? []), ...(email.bcc ?? [])],
+    }, options)
+  },
+})
+
+/**
+ * One signed-in session that carries many messages, for a sender of a batch:
+ * a provider counts sign-ins as well as messages, and a batch is one sign-in.
+ */
+export const openMailboxSendSession = async (
+  endpoints: MailboxEndpoints,
+  options: MailboxClientOptions & SmtpDeliveryOptions,
+): Promise<MailboxSendSession> => mailboxSendSessionOver(
+  await openSmtpSession(
+    endpoints.smtp,
+    { password: endpoints.password, username: endpoints.username },
+    { ...options, clientName: endpoints.address.split('@')[1] ?? 'localhost' },
+  ),
+  endpoints.address,
+  { bodyAnswerTimeoutMs: options.bodyAnswerTimeoutMs },
+)
 
 export const testMailboxConnection = async (
   endpoints: MailboxEndpoints,

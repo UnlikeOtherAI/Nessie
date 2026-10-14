@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto'
 
+import { readDeliveryReport } from './delivery-report.js'
 import { ImapError, type ImapSession } from './imap.js'
 import { imapAttachmentParts, imapTextParts, type ImapBodyPart } from './imap-bodystructure.js'
 import { decodeImapTransferEncoding } from './imap-transfer-encoding.js'
@@ -390,10 +391,13 @@ export const readMailboxMailConversation = async (
     }
     const boundedBody = body.slice(0, Math.min(MAX_BODY_CHARS, remainingBody))
     remainingBody -= boundedBody.length
+    const deliveryReport = member.classification === 'dsn'
+      ? await readDeliveryReport(session, member.uid, bodyStructure) : null
     messages.push({
       attachments: messageAttachments(bodyStructure),
       arrivedAt: member.arrivedAt ?? null,
       automated: member.classification !== undefined && member.classification !== 'normal',
+      ...(deliveryReport ? { deliveryReport } : {}),
       blockedRemoteContent,
       body: boundedBody,
       bodyFormat: textPart?.textKind === 'html' ? 'html' : 'text',

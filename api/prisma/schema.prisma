@@ -1649,6 +1649,11 @@ model Organization {
   commsCrmAuthorities CommsCrmAuthority[]
   commsCustomerImports CommsCustomerImportBatch[]
   commsContactLists CommsContactList[]
+  newsletterCampaigns NewsletterCampaign[]
+  newsletterSuppressions NewsletterSuppression[]
+  newsletterTemplates NewsletterTemplate[]
+  newsletterSettings NewsletterSettings[]
+  newsletterAssets NewsletterAsset[]
   commsImportSourceSessions CommsImportSourceSession[]
   commsActivities CommsActivity[]
   commsContacts CommsContact[]
@@ -2913,6 +2918,11 @@ model Team {
   commsCrmAuthorities CommsCrmAuthority[]
   commsContacts CommsContact[]
   commsContactLists CommsContactList[]
+  newsletterCampaigns NewsletterCampaign[]
+  newsletterSuppressions NewsletterSuppression[]
+  newsletterTemplates NewsletterTemplate[]
+  newsletterSettings NewsletterSettings?
+  newsletterAssets NewsletterAsset[]
   commsContactIdentities CommsContactIdentity[]
   commsMetaPageConnections CommsMetaPageConnection[]
   id                       String                    @id @default(uuid()) @db.Uuid
@@ -4089,6 +4099,9 @@ model Agent {
   boardWatchers               BoardWatcher[]                 @relation("BoardWatcherAgent")
 
   taskCommentsAuthored TaskComment[] @relation("TaskCommentAgentAuthor")
+  newsletterCampaigns NewsletterCampaign[] @relation("NewsletterCampaignAgent")
+  newsletterDefaultFor NewsletterSettings[] @relation("NewsletterSettingsAgent")
+  newsletterLists NewsletterListAgent[] @relation("NewsletterListAgent")
 
   @@unique([organizationId, id])
   @@unique([organizationId, systemSlug])
@@ -11562,6 +11575,7 @@ model MailboxConnection {
   agentAccess     MailboxConnectionAgentAccess[]
   sendActions     MailboxSendAction[]
   commsEndpoint   CommsEndpoint?
+  newsletterCampaigns NewsletterCampaign[]
 
   @@index([organizationId, status])
   @@index([organizationId, ownerUserId])
@@ -13282,6 +13296,9 @@ model CommsContactList {
   team         Team                       @relation(fields: [teamId], references: [id], onDelete: Cascade)
   members      CommsContactListMember[]
   imports      CommsCustomerImportBatch[]
+  newsletterCampaigns    NewsletterCampaign[]
+  newsletterSuppressions NewsletterSuppression[]
+  newsletterAgent        NewsletterListAgent?
 
   @@index([organizationId, teamId, createdAt])
   @@map("comms_contact_lists")
@@ -13630,4 +13647,246 @@ model EmailMessageChunk {
   embeddingModel String @map("embedding_model")
   @@id([messageId, chunkIndex])
   @@map("email_message_chunks")
+}
+
+/// One email sent once to one contact list (docs/standards/newsletter.md).
+/// The people are the CRM's: a campaign names a list, and its recipients are
+/// the delivery record of who it was sent to.
+model NewsletterCampaign {
+  id                 String    @id @default(uuid()) @db.Uuid
+  organizationId     String    @map("organization_id") @db.Uuid
+  teamId             String    @map("team_id") @db.Uuid
+  /// The team's own name for it; recipients see the subject.
+  name               String
+  subject            String    @default("")
+  previewText        String    @default("") @map("preview_text")
+  fromName           String    @default("") @map("from_name")
+  /// The team mailbox it is sent through; that mailbox's address is the From.
+  senderConnectionId String?   @map("sender_connection_id") @db.Uuid
+  listId             String?   @map("list_id") @db.Uuid
+  /// Who follows up on this campaign alone; null inherits the list's agent, then the team's.
+  agentId            String?   @map("agent_id") @db.Uuid
+  /// draft | scheduled | sending | sent; the CHECK constraint is the vocabulary.
+  status             String    @default("draft")
+  /// The email as the builder edits it (`NewsletterEmailDocumentSchema`).
+  content            Json
+  /// Bumped by every content write, so two editors never overwrite each other unseen.
+  contentRevision    Int       @default(0) @map("content_revision")
+  scheduledFor       DateTime? @map("scheduled_for")
+  /// When sending began: the moment the report counts its first day from.
+  sentAt             DateTime? @map("sent_at")
+  /// When the last recipient was settled.
+  completedAt        DateTime? @map("completed_at")
+  /// The campaign this one re-sends, and to which of the people it missed.
+  resendOfId         String?   @map("resend_of_id") @db.Uuid
+  resendNewPeople    Boolean   @default(false) @map("resend_new_people")
+  resendUnopened     Boolean   @default(false) @map("resend_unopened")
+  /// none | resolving | ready: whether the recipients below are the whole audience.
+  audienceState      String    @default("none") @map("audience_state")
+  /// Where the next slice of the audience starts, and what was skipped so far.
+  audienceProgress   Json?     @map("audience_progress")
+  /// What every recipient's copy shares, fixed when the send was admitted
+  /// (`NewsletterSendContextSchema`): names, footer, picture and link tables.
+  sendContext        Json?     @map("send_context")
+  /// Set while the mail provider refuses more for now; the worker resumes after it.
+  pausedUntil        DateTime? @map("paused_until")
+  pauseReason        String?   @map("pause_reason")
+  /// How far the follow-up agent has been told about opens, clicks and unsubscribes.
+  followUpCursorAt   DateTime? @map("follow_up_cursor_at")
+  createdByUserId    String?   @map("created_by_user_id") @db.Uuid
+  /// Who pressed Send or Schedule: the authority the worker sends under.
+  sentByUserId       String?   @map("sent_by_user_id") @db.Uuid
+  /// People the email is going to, and the unique outcomes the lists show.
+  /// Totals, the first day and the links are read from the events.
+  recipientCount     Int       @default(0) @map("recipient_count")
+  sentCount          Int       @default(0) @map("sent_count")
+  failedCount        Int       @default(0) @map("failed_count")
+  bouncedCount       Int       @default(0) @map("bounced_count")
+  openedCount        Int       @default(0) @map("opened_count")
+  clickedCount       Int       @default(0) @map("clicked_count")
+  unsubscribedListCount Int    @default(0) @map("unsubscribed_list_count")
+  unsubscribedAllCount  Int    @default(0) @map("unsubscribed_all_count")
+  createdAt          DateTime  @default(now()) @map("created_at")
+  updatedAt          DateTime  @updatedAt @map("updated_at")
+
+  organization Organization        @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  team         Team                @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  list         CommsContactList?   @relation(fields: [listId], references: [id], onDelete: SetNull)
+  sender       MailboxConnection?  @relation(fields: [senderConnectionId], references: [id], onDelete: SetNull)
+  agent        Agent?              @relation("NewsletterCampaignAgent", fields: [agentId], references: [id], onDelete: SetNull)
+  resendOf     NewsletterCampaign? @relation("NewsletterCampaignResend", fields: [resendOfId], references: [id], onDelete: SetNull)
+  resends      NewsletterCampaign[] @relation("NewsletterCampaignResend")
+  recipients   NewsletterRecipient[]
+  events       NewsletterEvent[]
+
+  @@index([organizationId, teamId, status, createdAt])
+  @@index([status, scheduledFor])
+  @@index([resendOfId])
+  @@map("newsletter_campaigns")
+}
+
+/// One person one campaign was sent to: the delivery record, not a contact.
+/// The person is the CRM record the reference names; the address and name are
+/// what the email was sent to on the day.
+model NewsletterRecipient {
+  id                String    @id @default(uuid()) @db.Uuid
+  campaignId        String    @map("campaign_id") @db.Uuid
+  organizationId    String    @map("organization_id") @db.Uuid
+  teamId            String    @map("team_id") @db.Uuid
+  authorityId       String    @map("authority_id") @db.Uuid
+  providerRecordId  String    @map("provider_record_id")
+  /// Lowercased.
+  email             String
+  name              String    @default("")
+  /// pending | sending | sent | failed | bounced; the CHECK constraint is the vocabulary.
+  state             String    @default("pending")
+  /// Set while a worker holds the row; a stale claim is settled as failed, never sent twice.
+  claimedAt         DateTime? @map("claimed_at")
+  sentAt            DateTime? @map("sent_at")
+  /// The Message-ID it went out under, which a bounce names.
+  messageId         String?   @unique @map("message_id")
+  /// hard | soft when the mail came back.
+  bounce            String?
+  /// Why it failed or bounced, in the mail server's words.
+  failure           String?
+  openCount         Int       @default(0) @map("open_count")
+  firstOpenedAt     DateTime? @map("first_opened_at")
+  lastOpenedAt      DateTime? @map("last_opened_at")
+  clickCount        Int       @default(0) @map("click_count")
+  firstClickedAt    DateTime? @map("first_clicked_at")
+  lastClickedAt     DateTime? @map("last_clicked_at")
+  unsubscribedAt    DateTime? @map("unsubscribed_at")
+  /// list | all
+  unsubscribeScope  String?   @map("unsubscribe_scope")
+  unsubscribeReason String?   @map("unsubscribe_reason")
+  createdAt         DateTime  @default(now()) @map("created_at")
+
+  campaign NewsletterCampaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  events   NewsletterEvent[]
+
+  @@unique([campaignId, email])
+  @@index([campaignId, state, id])
+  @@index([teamId, authorityId, providerRecordId])
+  @@map("newsletter_recipients")
+}
+
+/// One open or one click, kept for the first-day curve and the link table.
+model NewsletterEvent {
+  id          String   @id @default(uuid()) @db.Uuid
+  campaignId  String   @map("campaign_id") @db.Uuid
+  recipientId String   @map("recipient_id") @db.Uuid
+  /// open | click
+  kind        String
+  /// The clicked link's place in the campaign's link table.
+  linkIndex   Int?     @map("link_index")
+  occurredAt  DateTime @default(now()) @map("occurred_at")
+
+  campaign  NewsletterCampaign  @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  recipient NewsletterRecipient @relation(fields: [recipientId], references: [id], onDelete: Cascade)
+
+  @@index([campaignId, kind, occurredAt])
+  @@index([recipientId, kind, occurredAt])
+  @@map("newsletter_events")
+}
+
+/// An address the team's newsletters skip: the person unsubscribed, or their
+/// mail bounced for good. `scopeKey` is a list's id, or `all` for every list.
+model NewsletterSuppression {
+  id               String   @id @default(uuid()) @db.Uuid
+  organizationId   String   @map("organization_id") @db.Uuid
+  teamId           String   @map("team_id") @db.Uuid
+  /// Lowercased.
+  email            String
+  /// unsubscribed | bounced
+  kind             String
+  scopeKey         String   @map("scope_key")
+  /// The list a list-wide unsubscribe is from; gone with the list.
+  listId           String?  @map("list_id") @db.Uuid
+  reason           String?
+  campaignId       String?  @map("campaign_id") @db.Uuid
+  /// The CRM record the address belonged to when it was suppressed.
+  authorityId      String?  @map("authority_id") @db.Uuid
+  providerRecordId String?  @map("provider_record_id")
+  createdAt        DateTime @default(now()) @map("created_at")
+
+  organization Organization      @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  team         Team              @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  list         CommsContactList? @relation(fields: [listId], references: [id], onDelete: Cascade)
+
+  @@unique([teamId, email, kind, scopeKey])
+  @@index([teamId, authorityId, providerRecordId])
+  @@map("newsletter_suppressions")
+}
+
+/// A design the team saved to start campaigns from.
+model NewsletterTemplate {
+  id              String   @id @default(uuid()) @db.Uuid
+  organizationId  String   @map("organization_id") @db.Uuid
+  teamId          String   @map("team_id") @db.Uuid
+  name            String
+  content         Json
+  createdByUserId String?  @map("created_by_user_id") @db.Uuid
+  createdAt       DateTime @default(now()) @map("created_at")
+  updatedAt       DateTime @updatedAt @map("updated_at")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  team         Team         @relation(fields: [teamId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId, teamId, createdAt])
+  @@map("newsletter_templates")
+}
+
+/// What every newsletter of a team shares: who follows up, where pictures
+/// live in Documents, and the postal address in the footer.
+model NewsletterSettings {
+  teamId               String   @id @map("team_id") @db.Uuid
+  organizationId       String   @map("organization_id") @db.Uuid
+  defaultAgentId       String?  @map("default_agent_id") @db.Uuid
+  /// The Documents folder pictures are chosen from and uploaded to.
+  picturesSpaceId      String?  @map("pictures_space_id") @db.Uuid
+  picturesFolderPageId String?  @map("pictures_folder_page_id") @db.Uuid
+  postalAddress        String   @default("") @map("postal_address")
+  createdAt            DateTime @default(now()) @map("created_at")
+  updatedAt            DateTime @updatedAt @map("updated_at")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  team         Team         @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  defaultAgent Agent?       @relation("NewsletterSettingsAgent", fields: [defaultAgentId], references: [id], onDelete: SetNull)
+
+  @@map("newsletter_settings")
+}
+
+/// Who follows up on one list's campaigns, when a campaign names nobody itself.
+model NewsletterListAgent {
+  listId         String   @id @map("list_id") @db.Uuid
+  organizationId String   @map("organization_id") @db.Uuid
+  teamId         String   @map("team_id") @db.Uuid
+  agentId        String   @map("agent_id") @db.Uuid
+  createdAt      DateTime @default(now()) @map("created_at")
+
+  list  CommsContactList @relation(fields: [listId], references: [id], onDelete: Cascade)
+  agent Agent            @relation("NewsletterListAgent", fields: [agentId], references: [id], onDelete: Cascade)
+
+  @@index([teamId])
+  @@map("newsletter_list_agents")
+}
+
+/// A picture or logo a sent email shows, copied at send so it stays what was
+/// sent, and served to mail apps without a session by its signed address.
+model NewsletterAsset {
+  id             String   @id @default(uuid()) @db.Uuid
+  organizationId String   @map("organization_id") @db.Uuid
+  teamId         String   @map("team_id") @db.Uuid
+  /// The copy's bytes in file storage.
+  attachmentId   String   @map("attachment_id") @db.Uuid
+  mime           String
+  /// What it was copied from: a Documents file version, or `logo:<hash>`.
+  sourceKey      String   @map("source_key")
+  createdAt      DateTime @default(now()) @map("created_at")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  team         Team         @relation(fields: [teamId], references: [id], onDelete: Cascade)
+
+  @@unique([teamId, sourceKey])
+  @@map("newsletter_assets")
 }

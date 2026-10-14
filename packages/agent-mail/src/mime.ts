@@ -146,6 +146,15 @@ export type OutboundEmail = {
   attachments?: OutboundAttachment[]
   /** RFC 3834 loop protection for an explicitly configured automatic responder. */
   autoSubmitted?: 'auto-replied'
+  /** The same message as HTML, sent beside `text` as its alternative. */
+  html?: string
+  replyTo?: string | null
+  /**
+   * RFC 2369 and RFC 8058: where a mail app's own "unsubscribe" leads. `url`
+   * must take a POST with no session, and `mailto` is the address a mail app
+   * without one-click writes to.
+   */
+  listUnsubscribe?: { url: string; mailto?: string | null }
 }
 
 const encodeHeaderValue = (value: string): string => {
@@ -220,21 +229,49 @@ export const buildOutboundMime = (email: OutboundEmail): string => {
     headers.push(`References: ${references.map((id) => `<${id}>`).join(' ')}`)
   }
 
+  if (email.replyTo) headers.push(`Reply-To: ${outboundAddress('Reply-To', email.replyTo)}`)
+  if (email.listUnsubscribe) {
+    const { mailto, url } = email.listUnsubscribe
+    assertHeaderSafe('List-Unsubscribe', url)
+    if (!/^https?:\/\/[^\s<>]+$/i.test(url)) throw new Error('List-Unsubscribe must be an http(s) address')
+    const targets = [`<${url}>`]
+    if (mailto) targets.push(`<mailto:${outboundAddress('List-Unsubscribe mailto', mailto)}?subject=unsubscribe>`)
+    headers.push(`List-Unsubscribe: ${targets.join(', ')}`)
+    headers.push('List-Unsubscribe-Post: List-Unsubscribe=One-Click')
+  }
+
+  const base64Part = (contentType: string, body: string): string[] => [
+    `Content-Type: ${contentType}; charset=UTF-8`,
+    'Content-Transfer-Encoding: base64',
+    '',
+    foldBase64(Buffer.from(body, 'utf8').toString('base64')),
+  ]
+  // A reader that shows HTML takes the last alternative it understands, so the text goes first.
+  const alternativeBoundary = `${boundary}-alt`
+  const alternative = email.html === undefined ? null : [
+    `--${alternativeBoundary}`,
+    ...base64Part('text/plain', email.text),
+    `--${alternativeBoundary}`,
+    ...base64Part('text/html', email.html),
+    `--${alternativeBoundary}--`,
+    '',
+  ]
+
   const attachments = email.attachments ?? []
   if (attachments.length === 0) {
+    if (alternative) {
+      headers.push(`Content-Type: multipart/alternative; boundary="${alternativeBoundary}"`)
+      return `${headers.join('\r\n')}\r\n\r\n${alternative.join('\r\n')}`
+    }
     headers.push('Content-Type: text/plain; charset=UTF-8')
     headers.push('Content-Transfer-Encoding: base64')
     return `${headers.join('\r\n')}\r\n\r\n${foldBase64(Buffer.from(email.text, 'utf8').toString('base64'))}\r\n`
   }
 
   headers.push(`Content-Type: multipart/mixed; boundary="${boundary}"`)
-  const parts: string[] = [
-    `--${boundary}`,
-    'Content-Type: text/plain; charset=UTF-8',
-    'Content-Transfer-Encoding: base64',
-    '',
-    foldBase64(Buffer.from(email.text, 'utf8').toString('base64')),
-  ]
+  const parts: string[] = alternative
+    ? [`--${boundary}`, `Content-Type: multipart/alternative; boundary="${alternativeBoundary}"`, '', ...alternative]
+    : [`--${boundary}`, ...base64Part('text/plain', email.text)]
   for (const attachment of attachments) {
     assertHeaderSafe('Attachment filename', attachment.filename)
     assertHeaderSafe('Attachment content type', attachment.contentType)

@@ -115,7 +115,12 @@ and the responder grant. Explicit history import, duplicate messages, the
 mailbox's own outgoing mail and structural automatic/bulk/delivery-status
 messages cannot wake the responder. Automatic replies carry
 `Auto-Submitted: auto-replied`; suppressed incoming messages remain visible
-and require no automatic reply. A forwarded copy also requires no reply when
+and require no automatic reply. A delivery-status notification is read with
+its own RFC 3464 fields (`deliveryReport`: action, status, the address it
+was trying, the refusing server's words, the Message-ID it returns), and one
+that returns a newsletter
+settles that newsletter's recipient in the transaction that stores it
+([newsletter](newsletter.md#what-a-send-leaves-behind)). A forwarded copy also requires no reply when
 its To/Cc names another enrolled email channel of the same responder in the
 same team, and this receiving channel is absent from To/Cc. The explicitly
 addressed channel sends the reply from its own mailbox, independent of sync

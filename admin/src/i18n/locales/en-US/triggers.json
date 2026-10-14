@@ -940,6 +940,14 @@
           "limit_reached": "The agent already replied as often as a post allows in this window, so it was not woken."
         }
       }
+    },
+    "newsletter": {
+      "activity": {
+        "label": "Recipients open, click, or unsubscribe from a newsletter",
+        "description": "Wakes the agent with what the recipients of a newsletter it follows up on did since it was last told: who clicked which link, who opened, who unsubscribed and why. Each campaign has its own thread.",
+        "subject": "campaign",
+        "listensTo": "The newsletters this agent follows up on, chosen in Clients › Newsletter"
+      }
     }
   }
 }

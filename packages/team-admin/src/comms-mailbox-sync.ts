@@ -16,6 +16,7 @@ import type { CommsAgentArrival } from './comms-meta-intake.js'
 import { settleCommsReply } from './comms-reply-settlement.js'
 import { hasPendingCommsAttachment, queueCommsAttachmentSync } from './comms-attachment-queue.js'
 import { readCommsMailboxPages, type CommsMailboxSyncWindow } from './comms-mailbox-sync-window.js'
+import { recordNewsletterDeliveryReport } from './newsletter-send-bounce.js'
 
 export class CommsMailboxReadAuthorizationError extends Error {
   constructor() {
@@ -317,6 +318,13 @@ export const syncCommsMailboxEndpoint = async (
           })
           if (result.count === 0) continue
           added += 1
+          // A newsletter that came back is settled on its recipient, once: here,
+          // where the notification is first stored (docs/standards/newsletter.md).
+          if (kind === 'inbound' && message.deliveryReport) {
+            await recordNewsletterDeliveryReport(tx, {
+              organizationId: input.organizationId, report: message.deliveryReport, teamId: endpoint.teamId,
+            })
+          }
           if (hasPendingCommsAttachment(attachments)) {
             const storedMessage = await tx.commsMessage.findUniqueOrThrow({
               where: { streamId_providerMessageId: { streamId: stream.id, providerMessageId: message.id } },

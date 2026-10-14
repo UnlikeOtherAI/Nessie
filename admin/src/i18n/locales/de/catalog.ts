@@ -40,6 +40,7 @@ import workflowTools from './workflowTools.json'
 import settingsConnections from './settingsConnections.json'
 import commsCrm from './commsCrm.json'
 import commsSavedReplies from './commsSavedReplies.json'
+import commsNewsletter from './commsNewsletter.json'
 import modelTiers from './modelTiers.json'
 import agentSetup from './agentSetup.json'
 import agentStore from './agentStore.json'
@@ -88,6 +89,7 @@ export default {
   settingsConnections,
   commsCrm,
   commsSavedReplies,
+  commsNewsletter,
   modelTiers,
   agentSetup,
   agentStore,

@@ -789,6 +789,10 @@
         "label": "Veřejné komentáře",
         "description": "Čtení a odpovídání na veřejné komentáře na facebookových stránkách a instagramových účtech, na které tento agent odpovídá."
       },
+      "newsletter": {
+        "label": "Newsletter",
+        "description": "Příprava newsletterových kampaní a jejich e-mailů a čtení toho, co s nimi udělali příjemci."
+      },
       "calls": {
         "label": "Volání",
         "description": "Vytváření odkazů na schůzky a vyzvánění v kanálu."
