@@ -73,6 +73,7 @@ export const createReadCacheFixtures = ({ navigationStyle: initialStyle = 'tree'
   let directoriesUnavailable = false
   let holdAll = false
   const calls = []
+  const messageWrites = []
   const conversationQueries = []
   const pending = []
   const me = () => ({
@@ -88,6 +89,7 @@ export const createReadCacheFixtures = ({ navigationStyle: initialStyle = 'tree'
     const url = new URL(route.request().url())
     const path = url.pathname
     calls.push(path)
+    if (route.request().method() === 'POST' && path.endsWith('/messages')) messageWrites.push(path)
     const json = (data) => route.fulfill({ json: { data } })
     if (path === '/api/auth/me/preferences' && route.request().method() === 'PATCH') {
       navigationStyle = route.request().postDataJSON()?.navigationStyle ?? navigationStyle
@@ -103,8 +105,10 @@ export const createReadCacheFixtures = ({ navigationStyle: initialStyle = 'tree'
       pending.push(path)
       await barrier
     }
-    if (directoriesUnavailable && path === '/api/channels') return route.fulfill({ status: 503,
+    if (directoriesUnavailable && (path === '/api/channels' || path.startsWith('/api/channels/'))) {
+      return route.fulfill({ status: 503,
       json: { error: { code: 'UNAVAILABLE', message: 'Directory temporarily unavailable' } } })
+    }
     if (path === '/api/projects') return json([{
       id: ids.project, organizationId: ids.org, name: 'Delivery', avatarEmoji: null,
       avatarAttachmentId: null, memberCount: 1, channelCount: 2, teamCount: 1, createdAt: timestamp,
@@ -115,7 +119,7 @@ export const createReadCacheFixtures = ({ navigationStyle: initialStyle = 'tree'
     }])
     if (path === '/api/channels') return json([...channels, ...dmChannels])
     const singleChannel = [...channels, ...dmChannels].find((channel) => path === `/api/channels/${channel.id}`)
-    if (singleChannel) return json(singleChannel)
+    if (singleChannel) return json({ access: 'full', channel: singleChannel, viewerIsMember: true })
     if (path === '/api/agents') return json([agent])
     if (path === `/api/agents/${sidebar.agentId}/communications`) return json({ items: [] })
     if (path === '/api/favorites') return json([{ targetId: sidebar.personId, targetType: 'user', createdAt: timestamp }])
@@ -171,7 +175,7 @@ export const createReadCacheFixtures = ({ navigationStyle: initialStyle = 'tree'
     return json([])
   }
   return {
-    calls, conversationQueries, pending, respond,
+    calls, messageWrites, conversationQueries, pending, respond,
     hold: () => { pending.length = 0; barrier = new Promise((done) => { release = done }) },
     // Every read but authentication waits, so what paints is what was saved.
     holdAll: () => { holdAll = true; pending.length = 0; barrier = new Promise((done) => { release = done }) },

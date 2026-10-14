@@ -138,3 +138,32 @@ This is not full offline-page support: live team/project placement and canonical
 identity reads remain necessary for the complete sidebar and dependent pages.
 Product bytes/drafts survive that dependency; no fake identity fields are
 created to bypass it.
+
+## Channel lookup follow-up (N67)
+
+The channel workspace retains direct channel-read loading/error state and
+places its existing conversation surface behind ChannelLookupBoundary. Pending
+lookups render a skeleton; unavailable or unadmitted selected channels render
+Retry. A null channel never advertises Members (0). Composer hooks and routed
+overlays remain mounted in their owning workspace. A proven empty conversation
+still renders normally. The workspace remains below the 500-line cap.
+
+The focused rendering regression passed on Maxis (one test, zero skips). The
+final headless read-cache journey passed desktop and phone, including a stored
+unsent draft, selected-route recovery, zero message POSTs, generic-to-canonical
+assignee labels and account isolation. Both sidebar groups' Retry controls are
+asserted independently before the settled outage screenshot; clicking the
+Projects group's Retry restores the shared canonical channel read and both
+groups. The channel lookup boundary also recovers and restores the draft.
+
+Evidence defaults to the current OS home outside the checkout, with the existing
+NESSIE_AUDIT_EVIDENCE_DIR override. The settled desktop-directory-retry.png was
+visually inspected with both sidebar Retry controls and the main lookup error
+visible. The fixture serves the exact full channel-directory envelope and
+current all-room/communications response shapes. Warm navigation asserts cached
+messages remain visible while refreshes are held: read acknowledgements
+intentionally invalidate history, so a zero-request count is not its contract.
+
+Changed-file lint, test discovery and whitespace checks passed; final combined
+Turbo/typecheck remains queued. No live UOA/provider, database, native build or
+production verification is claimed.

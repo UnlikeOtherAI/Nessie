@@ -103,6 +103,14 @@ An explicit 401/403/404 on an authenticated read removes its old content and
 any disk copy. A transient refresh failure preserves the last successful board and
 offers Retry.
 
+The owning channel workspace distinguishes its channel lookup from message
+history: an unresolved channel shows the shared skeleton; a refused, missing
+or unavailable selected channel shows an error and Retry. It cannot render an
+empty message feed or a zero-member roster before that lookup settles. The
+composer hooks and routed overlays remain owned by the workspace, so selected
+routes and unsent drafts survive lookup recovery. A proven channel with no
+messages still uses its normal empty conversation state.
+
 A conversation list is saved by name only: its first page, each row's title,
 room and unread count, with `lastMessagePreview` and `activeRun` cleared — a
 preview is a message body and a run is live state, so a restored row shows
