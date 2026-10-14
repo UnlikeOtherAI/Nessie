@@ -118,3 +118,14 @@ ID and requires personal funding and zero fee for both. A crashed main retains
 exactly one attempt and no invented counters. The rejecting wire spy publishes
 only fixed endpoint categories or source stack locations for external fetches;
 no URL, headers, body, tokens or prompt bytes reach the controller transcript.
+
+To repair the original installed evidence after a source fix, explicitly set the
+public `NESSIE_INSTALLED_FIXTURE_RESUME_ID` to that original fixture UUID. Resume
+requires the exclusive database's exact fixture organisation, single project/team,
+original local owner and no SSO link; it creates a fresh code-held session without
+changing identities, memberships, bindings or attempts. `native-resume` reads only
+the installed CLI's credential-free descriptor and checks the stored pairing
+against that scope. `native-stop-daemon` closes only the controller's ordinary
+daemon after the credential actor has closed; it never unpairs or clears pending
+credentials/receipts. Restart preserves the original DB and private paired state
+so signed historical recovery can settle the original records.

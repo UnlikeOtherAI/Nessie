@@ -78,7 +78,34 @@ export const createInstalledNativeController = (server: InstalledChatgptServer) 
       return current.profiles.every(item => item.phase === 'disconnected') ? current : null
     })
   }
+  const stopDaemon = async () => {
+    if (actor && !actor.isClosed()) throw new Error('The credential actor must finish before daemon shutdown')
+    if (daemon && !daemon.isClosed()) {
+      const handle = daemon
+      handle.processHandle.kill('SIGTERM')
+      await waitForInstalledFixture(async () => handle.isClosed() ? true : null)
+      await handle.completion
+    }
+    return { daemonClosed: true }
+  }
   return {
+    stopDaemon,
+    resume: async () => {
+      if (!server.resumed || intent) throw new Error('The original installed fixture must be explicitly resumed')
+      const local = z.object({ executorId: z.string().uuid(), apiBaseUrl: z.literal('http://127.0.0.1:5864') })
+        .parse(JSON.parse(await one(['describe', '--state-dir', state])))
+      const executor = await server.prisma.executor.findFirst({ where: { id: local.executorId,
+        organizationId: server.publicScope.organizationId, pairingTeamId: server.publicScope.teamId,
+        pairingOwnerUserId: server.publicScope.ownerUserId, scopeKind: 'private', removedAt: null } })
+      if (!executor) throw new Error('Installed pairing is outside the resumed fixture')
+      intent = PersonalChatgptConnectIntentSchema.parse({ version: 1, kind: 'personal-chatgpt-connect',
+        apiOrigin: server.publicScope.apiOrigin, executorId: executor.id,
+        organizationId: server.publicScope.organizationId, teamId: server.publicScope.teamId })
+      const status = await control('status')
+      if (status.profiles.length !== 1) throw new Error('Resumed profile scope is ambiguous')
+      selectedProfileId = status.profiles[0]!.profileId
+      return { executorId: executor.id, profileId: selectedProfileId, resumed: true }
+    },
     pair: async () => {
       if (intent) throw new Error('Installed computer is already paired in this fixture')
       const waiting = pairing.parse(JSON.parse(await one(['pairing-start', '--api', server.publicScope.apiOrigin,
@@ -135,12 +162,7 @@ export const createInstalledNativeController = (server: InstalledChatgptServer) 
       if (status.profiles.some(profile => profile.phase !== 'disconnected')) {
         throw new Error('Installed credential profiles have not completed disconnect')
       }
-      if (daemon && !daemon.isClosed()) {
-        const handle = daemon
-        handle.processHandle.kill('SIGTERM')
-        await waitForInstalledFixture(async () => handle.isClosed() ? true : null)
-        await handle.completion
-      }
+      await stopDaemon()
       await one(['unpair', '--state-dir', state, '--json'])
       return { unpaired: true }
     },

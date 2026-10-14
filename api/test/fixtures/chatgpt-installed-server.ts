@@ -2,6 +2,7 @@ import { randomUUID, randomBytes } from 'node:crypto'
 import { createServer } from 'node:http'
 import { join } from 'node:path'
 import { homedir } from 'node:os'
+import { z } from 'zod'
 import { LOCAL_INFERENCE_ENABLED_SETTING_KEY } from '@nessie/runtime'
 import { createServerContext } from '../../src/lib/server-context.js'
 import { buildApp } from '../../src/index.js'
@@ -14,12 +15,16 @@ export const assertInstalledFixtureDatabase = (database: string | undefined): st
   return database
 }
 
+export const assertInstalledFixtureResumeId = (value: string | undefined): string | null =>
+  value === undefined ? null : z.string().uuid().parse(value)
+
 export const INSTALLED_API_ORIGIN = 'http://127.0.0.1:5864'
 
 /** Real API/DB/embedded worker. Only the deployment provider is a rejecting wire spy. */
 export const openInstalledChatgptServer = async () => {
   const database = assertInstalledFixtureDatabase(process.env.DATABASE_URL)
-  const fixtureId = randomUUID()
+  const resumeId = assertInstalledFixtureResumeId(process.env.NESSIE_INSTALLED_FIXTURE_RESUME_ID)
+  const fixtureId = resumeId ?? randomUUID()
   let deploymentCalls = 0
   const wireCalls = new Map<string, number>()
   const forbidden = (kind: string, stack?: string[]) => {
@@ -85,18 +90,45 @@ export const openInstalledChatgptServer = async () => {
     // Preserve DB/source/accounting evidence; no live rows are canceled, patched or deleted.
   }
   try {
-    if (await prisma.organization.count() !== 0) throw new Error('Installed fixture database is not exclusive and empty')
     context.config.storage.localPath = join(homedir(), '.nessie', 'testing', 'chatgpt-installed', fixtureId)
-    const organization = await prisma.organization.create({ data: { name: `Installed ChatGPT ${fixtureId}` } })
-    const project = await prisma.project.create({ data: { organizationId: organization.id, name: 'Private journey' } })
-    const team = await prisma.team.create({ data: { projectId: project.id, name: 'Installed fixture owner' } })
-    // This is an unbound local installation, not an SSO identity/profile mirror.
-    const owner = await prisma.user.create({ data: { email: `installed-${fixtureId}@fixture.invalid`,
-      displayName: 'Installed fixture local owner' } })
-    await prisma.organizationMember.create({ data: { organizationId: organization.id, userId: owner.id, role: 'owner' } })
-    await prisma.teamMember.create({ data: { teamId: team.id, userId: owner.id, role: 'admin' } })
-    await prisma.scopedSetting.create({ data: { organizationId: organization.id, scope: 'organization',
-      key: LOCAL_INFERENCE_ENABLED_SETTING_KEY, value: true, updatedByUserId: owner.id } })
+    const scope = await prisma.$transaction(async tx => {
+      const organizations = await tx.organization.findMany({ select: { id: true, name: true }, take: 2 })
+      if (resumeId) {
+        if (organizations.length !== 1 || organizations[0]!.name !== `Installed ChatGPT ${resumeId}`) {
+          throw new Error('Resume does not match this exclusive installed fixture')
+        }
+        const organization = organizations[0]!
+        const projects = await tx.project.findMany({ where: { organizationId: organization.id }, take: 2 })
+        if (projects.length !== 1 || projects[0]!.name !== 'Private journey') throw new Error('Fixture project changed')
+        const project = projects[0]!
+        const teams = await tx.team.findMany({ where: { projectId: project.id }, take: 2 })
+        if (teams.length !== 1 || teams[0]!.name !== 'Installed fixture owner') throw new Error('Fixture team changed')
+        const team = teams[0]!
+        const owners = await tx.organizationMember.findMany({ where: { organizationId: organization.id },
+          include: { user: true }, take: 2 })
+        const owner = owners[0]?.user
+        if (owners.length !== 1 || owners[0]!.role !== 'owner' || !owner
+          || owner.email !== `installed-${resumeId}@fixture.invalid`
+          || await tx.productAccountLink.count({ where: { userId: owner.id } }) !== 0
+          || await tx.teamMember.count({ where: { teamId: team.id, userId: owner.id, role: 'admin' } }) !== 1) {
+          throw new Error('Fixture is not the original unbound local owner')
+        }
+        return { organization, project, team, owner }
+      }
+      if (organizations.length !== 0) throw new Error('Installed fixture database is not exclusive and empty')
+      const organization = await tx.organization.create({ data: { name: `Installed ChatGPT ${fixtureId}` } })
+      const project = await tx.project.create({ data: { organizationId: organization.id, name: 'Private journey' } })
+      const team = await tx.team.create({ data: { projectId: project.id, name: 'Installed fixture owner' } })
+      // This is an unbound local installation, not an SSO identity/profile mirror.
+      const owner = await tx.user.create({ data: { email: `installed-${fixtureId}@fixture.invalid`,
+        displayName: 'Installed fixture local owner' } })
+      await tx.organizationMember.create({ data: { organizationId: organization.id, userId: owner.id, role: 'owner' } })
+      await tx.teamMember.create({ data: { teamId: team.id, userId: owner.id, role: 'admin' } })
+      await tx.scopedSetting.create({ data: { organizationId: organization.id, scope: 'organization',
+        key: LOCAL_INFERENCE_ENABLED_SETTING_KEY, value: true, updatedByUserId: owner.id } })
+      return { organization, project, team, owner }
+    }, { maxWait: 10_000, timeout: 30_000 })
+    const { organization, project, team, owner } = scope
     const session = await context.buildSessionForUser({ userId: owner.id, organizationId: organization.id,
       projectId: project.id, teamId: team.id, providerId: 'local', providerType: 'local-bootstrap', roles: ['owner'] })
     await issueRefreshToken(prisma, { userId: owner.id, organizationId: organization.id, sessionId: session.sessionId,
@@ -129,7 +161,7 @@ export const openInstalledChatgptServer = async () => {
       await waitForInstalledFixture(async () => registeredThreads.has(threadId) ? true : null)
       return response.body
     }
-    return { fixtureId, prisma, ownerRequest, ownerStream,
+    return { fixtureId, resumed: resumeId !== null, prisma, ownerRequest, ownerStream,
       publicScope: { apiOrigin: INSTALLED_API_ORIGIN, organizationId: organization.id, teamId: team.id,
         ownerUserId: owner.id },
       assertNoDeploymentCalls: () => { if (deploymentCalls !== 0) throw new Error('Deployment provider was reached') },

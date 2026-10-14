@@ -23,6 +23,8 @@ export const InstalledJourneyOperationSchema = z.discriminatedUnion('operation',
   z.object({ operation: z.literal('unknown'), messageId: id, timeoutMs: timeout }).strict(),
   z.object({ operation: z.literal('disconnected'), executorId: id, profileId: id, timeoutMs: timeout }).strict(),
   z.object({ operation: z.literal('native-pair') }).strict(),
+  z.object({ operation: z.literal('native-resume') }).strict(),
+  z.object({ operation: z.literal('native-stop-daemon') }).strict(),
   z.object({ operation: z.literal('native-start') }).strict(),
   z.object({ operation: z.literal('native-status') }).strict(),
   z.object({ operation: z.literal('native-exited') }).strict(),
@@ -117,6 +119,8 @@ export const createInstalledJourneyOperations = (server: InstalledChatgptServer)
     }, timeoutMs)
   const run = async (input: InstalledJourneyOperation): Promise<unknown> => {
     if (input.operation === 'native-pair') return native.pair()
+    if (input.operation === 'native-resume') return native.resume()
+    if (input.operation === 'native-stop-daemon') return native.stopDaemon()
     if (input.operation === 'native-start') return native.start()
     if (input.operation === 'native-status') return native.status()
     if (input.operation === 'native-exited') return native.exited()
