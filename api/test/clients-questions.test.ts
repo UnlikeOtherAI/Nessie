@@ -5,7 +5,7 @@ import Fastify from 'fastify'
 import { drainPendingThreadMessages } from '@nessie/db'
 import { parseInboundEmail } from '@nessie/agent-mail'
 import { AuthorizedActionContextSchema, CLIENTS_REPLY_PURPOSE, CardPostToolInputSchema } from '@nessie/schemas'
-import { setCommsEndpointAgentAccess } from '@nessie/team-admin'
+import { CommsQuestionError, prepareCommsQuestionAnswer, setCommsEndpointAgentAccess } from '@nessie/team-admin'
 import { withEmail, message, conversationOf, type MailFixture } from '../../worker/test/db/clients-email-fixture.js'
 import { withSmtp } from '../../worker/test/db/clients-email-smtp-fixture.js'
 import { runClientsAskTool } from '../../worker/src/run/pa-tools/clients-question.js'
@@ -225,6 +225,44 @@ for (const revoked of ['binding', 'target', 'manager', 'role', 'staff', 'custome
         assert.notEqual(fresh.cardId, cardId, 'a newer customer request gets its own fresh question')
         assert.equal((await f.share(fresh.cardId, 'The different book is available.')).statusCode, 200)
       }
+    })
+  })
+
+for (const credential of ['agentCredentialId', 'agentId'] as const) databaseTest(
+  `a user actor carrying ${credential} cannot release a colleague answer through HTTP or the service`, async () => {
+    await withQuestion(async f => {
+      const { cardId } = await f.ask()
+      Object.assign(f.actor.actionContext, { [credential]: randomUUID() })
+      const refused = await f.share(cardId)
+      assert.equal(refused.statusCode, 403, refused.body)
+      await assert.rejects(prepareCommsQuestionAnswer(f.prisma, { cardId, channelId: f.channel.id, actor: f.actor }),
+        error => error instanceof CommsQuestionError && error.httpStatus === 409)
+      assert.equal(await f.prisma.commsMessage.count({ where: { conversationId: f.conversation.id, kind: 'note' } }), 0)
+      const question = await f.prisma.commsQuestion.findUniqueOrThrow({ where: { cardId } })
+      assert.equal(question.answeredAt, null)
+      assert.equal(await f.prisma.queueJob.count({ where: { idempotencyKey: `clients-question-answer:${question.id}` } }), 0)
+      assert.equal((await f.prisma.agentCard.findUniqueOrThrow({ where: { id: cardId } })).status, 'open')
+    })
+  })
+
+for (const status of ['unavailable', 'denied'] as const) databaseTest(
+  `the under-lock answerer ${status} decision refuses before notes and wakes`, async () => {
+    await withQuestion(async f => {
+      const { cardId } = await f.ask()
+      const share = await prepareCommsQuestionAnswer(f.prisma,
+        { cardId, channelId: f.channel.id, actor: f.actor }, async (tx, principal, proof) => {
+          assert.notEqual(tx, f.prisma, 'the answerer decision is revalidated inside the transaction')
+          assert.equal(principal.userId, f.staff.id)
+          assert.ok(proof && 'preparedUoaRead' in proof)
+          return { status }
+        })
+      await assert.rejects(f.prisma.$transaction(tx => share(tx, 'An answer that must not be released.')),
+        error => error instanceof CommsQuestionError && error.httpStatus === (status === 'unavailable' ? 503 : 409))
+      assert.equal(await f.prisma.commsMessage.count({ where: { conversationId: f.conversation.id, kind: 'note' } }), 0)
+      const question = await f.prisma.commsQuestion.findUniqueOrThrow({ where: { cardId } })
+      assert.equal(question.answeredAt, null)
+      assert.equal(await f.prisma.queueJob.count({ where: { idempotencyKey: `clients-question-answer:${question.id}` } }), 0)
+      assert.equal((await f.prisma.agentCard.findUniqueOrThrow({ where: { id: cardId } })).status, 'open')
     })
   })
 

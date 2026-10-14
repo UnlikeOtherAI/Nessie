@@ -51,11 +51,11 @@ export const prepareCommsMailboxAgentAuthority = async (
   ])
   const reads = new Map<string, PreparedUoaEntitlementRead | null>()
   if (endpoint && role && endpoint.monitorUserId) {
-    for (const userId of new Set([role.grantorUserId, endpoint.monitorUserId])) {
-      reads.set(userId, await prepareUoaEntitlementRead(prisma, {
+    const prepared = await Promise.all([...new Set([role.grantorUserId, endpoint.monitorUserId])].map(async userId =>
+      [userId, await prepareUoaEntitlementRead(prisma, {
         organizationId: endpoint.organizationId, userId, allowStoredIdentity: true,
-      }))
-    }
+      })] as const))
+    for (const [userId, receipt] of prepared) reads.set(userId, receipt)
   }
   const resolve: typeof resolveLiveEntitlementDecision = (client, principal) => {
     if (!endpoint || principal.organizationId !== endpoint.organizationId || !reads.has(principal.userId)) {
