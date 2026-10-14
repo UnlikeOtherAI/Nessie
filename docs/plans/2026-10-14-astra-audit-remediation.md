@@ -280,13 +280,13 @@ Each writer owns a dedicated `.worktrees/sol-audit-fixes-<scope>-20261014` check
   - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
 
 - [ ] **N-40 — Voice-device credentials may use stale local authority**
-  - Priority / evidence: Triage; Unverified. Owner: N-identity. Status: assigned; validation and implementation in progress.
+  - Priority / evidence: Source-backed by implementation owner; verifier relies on local subject/epoch and role. Owner: N-identity. Status: implementing live admission; runtime regression pending.
   - Source: `api/src/services/voice/voice-device-credential.ts:192`.
   - Usability acceptance: Trace downstream Ledger/disclosure checks before changing behavior; valid voice pairing must remain functional.
   - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
 
 - [ ] **N-41 — Shutdown may not await in-flight maintenance sweeps**
-  - Priority / evidence: Triage; Unverified. Owner: N-workflow. Status: assigned; validation and implementation in progress.
+  - Priority / evidence: Source-backed by implementation owner; timer stop does not await running sweep. Owner: N-workflow. Status: implemented in agent worktree; commit and validation pending.
   - Source: `API maintenance and shutdown paths`; `architecture report`.
   - Usability acceptance: Verify bounded drain and idempotent recovery; do not extend shutdown indefinitely.
   - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
@@ -298,8 +298,8 @@ Each writer owns a dedicated `.worktrees/sol-audit-fixes-<scope>-20261014` check
   - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
 
 - [ ] **N-43 — Designer tool metadata may be organisation-wide**
-  - Priority / evidence: Triage; Unverified. Owner: N-boundaries. Status: assigned; validation and implementation in progress.
-  - Source: `api/src/services/designer-tool-catalog.ts`; `api/src/services/designer-prompt.ts`.
+  - Priority / evidence: Source-backed by implementation owner; organisation-only catalogue returns sibling-team tool names/descriptions. Owner: N-boundaries with N-identity scope contract. Status: implementing; regression pending.
+  - Source: `api/src/services/designer.ts:134`; `packages/team-admin/src/agent-tool-catalog.ts:217`; designer and worker catalogue callers.
   - Usability acceptance: Designers see permitted tools while sibling-team metadata stays private; do not hide legitimate shared catalog entries.
   - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
 
@@ -316,8 +316,8 @@ Each writer owns a dedicated `.worktrees/sol-audit-fixes-<scope>-20261014` check
   - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
 
 - [ ] **N-46 — Streaming completion handling may lose or misclassify outcomes**
-  - Priority / evidence: Triage; Unverified. Owner: N-boundaries. Status: assigned; validation and implementation in progress.
-  - Source: `Code-quality extended review`; `exact source anchor not finalized`.
+  - Priority / evidence: Source-backed by implementation owner; EOF can return tool calls without valid completion and lose trailing frame. Owner: N-boundaries. Status: implementing; supported-provider completion contract under review.
+  - Source: `api/src/services/chat-tool-loop.ts`, `streamModelTurn`; exact lines to be recorded with fix commit.
   - Usability acceptance: Verify interrupted streams settle visibly and retries do not duplicate actions.
   - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
 
@@ -364,19 +364,19 @@ Each writer owns a dedicated `.worktrees/sol-audit-fixes-<scope>-20261014` check
   - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
 
 - [ ] **N-54 — Board-source OAuth callback origin may mismatch**
-  - Priority / evidence: Triage; Unverified. Owner: N-admin. Status: assigned; validation and implementation in progress.
-  - Source: `Admin architecture extended report`; `board-source callback parser`.
+  - Priority / evidence: P2; source-backed by implementation owner. Owner: N-admin frontend and N-boundaries API. Status: implementing coordinated trusted-origin contract.
+  - Source: `admin/src/pages/project/settings/ConnectSourceDialog.tsx:117`; `api/src/routes/board-sources/callback-page.ts:17`. Admin expects its own origin while API posts to its own origin; hosted/local split origins do not complete the UI refresh.
   - Usability acceptance: Legitimate provider completion returns to correct opener; reject foreign origins without stranding setup.
   - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
 
 - [ ] **N-55 — Authenticated upload helpers may accept insufficiently constrained paths**
-  - Priority / evidence: Triage; Unverified. Owner: N-admin. Status: assigned; validation and implementation in progress.
+  - Priority / evidence: Unconstrained helper source confirmed; all traced consumers intend root-relative API paths, no remote exploit established. Owner: N-admin. Status: implementing shared input guard and compatibility tests.
   - Source: `Admin architecture extended report`; `upload helpers`.
   - Usability acceptance: Bearer credentials stay at approved origin/path while legitimate upload endpoints work.
   - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
 
 - [ ] **N-56 — Native recovery redirects may be insufficiently constrained**
-  - Priority / evidence: Triage; Unverified. Owner: N-admin. Status: assigned; validation and implementation in progress.
+  - Priority / evidence: Candidate counterevidence found: exact native callback and safe-return-path guards already exist. Owner: N-admin. Status: validating potential falsification with focused tests; not yet closed.
   - Source: `Admin architecture extended report`; `native recovery bridge`.
   - Usability acceptance: Registered native destinations continue working; unregistered redirects fail clearly.
   - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
@@ -628,3 +628,5 @@ The original request for an exhaustive audit remains incomplete: enumeration is 
 - 2026-10-14: N-03 dependency raised: canonical exact-subject/profile and background-standing UOA contracts may be missing. U-api must confirm existing contracts before N-identity can safely retire durable mirrors. No compatibility mirror is authorized.
 - 2026-10-14: Tracker and evidence committed/pushed in Nessie as `766fdacf9`; UOA pointer committed/pushed as `2584b10c`. Markdown structure, JSON parsing and 92 initial unique issue IDs checked on Maxis. No fix checkbox closed.
 - 2026-10-14: Integration owner confirmed N-47 replay-operation mismatch and N-51 protected attachment reparenting from source; implementation/regression work underway. Added N-57 for dashboard credential-placement hypothesis. Workflow owner also confirmed N-41 sweep drain gap. Heavy validation currently reserved to boundaries at concurrency one; other agents prepare changes/tests.
+- 2026-10-14: Further implementation reports confirmed N-40 voice authority, N-43 catalogue metadata scope, N-46 incomplete streams and N-54 split-origin callback completion. N-55 helper constraints reviewed; N-56 may be disproved by existing guards, tests pending. N-54 requires exact trusted origin, popup identity and completion schema, never wildcard messaging. No fix closure accepted.
+- 2026-10-14: Both UOA implementation tasks currently report waiting-on-approval status. Requested exact blocked actions/reasons without bypassing approval; underlying cause not yet confirmed. Nessie identity migration still depends on UOA contract discovery.
