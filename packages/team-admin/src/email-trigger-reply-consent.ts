@@ -110,10 +110,12 @@ export const emailTriggerReplyConsent = async (
         senderAccount: stored.senderAccount, ...(stored.projectId ? { projectId: stored.projectId } : {}),
       })
     } catch (error) { if (!(error instanceof EmailTriggerReplyError)) throw error }
-    const { launchOrigin: _identity, accountRevision: _accountRevision, senderRevision: _senderRevision,
-      watchDefinitionHash: _watchDefinitionHash,
-      accountDefinitionHash: _accountDefinitionHash, senderDefinitionHash: _senderDefinitionHash,
-      ...publicScope } = stored
+    // Allowlist the public review fields; captured identity and route/revision proofs stay server-only.
+    const publicScope = { version: stored.version, agentId: stored.agentId,
+      account: stored.account, accountAddress: stored.accountAddress,
+      senderAccount: stored.senderAccount, senderAddress: stored.senderAddress,
+      targetChannelId: stored.targetChannelId, targetThreadId: stored.targetThreadId,
+      instructions: stored.instructions, ...(stored.projectId ? { projectId: stored.projectId } : {}) }
     requests.push({ id: row.id, triggerId, scope: publicScope, accountName: names?.accountName ?? stored.accountAddress,
       senderName: names?.senderName ?? stored.senderAddress, projectName: names?.projectName ?? null,
       expiresAt: row.expiresAt?.toISOString() ?? null,
