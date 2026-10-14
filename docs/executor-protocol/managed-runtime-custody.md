@@ -107,3 +107,13 @@ An elevated administrator does not substitute for that machine context. This
 machine-only prerequisite authenticates no browser or pairing owner and grants
 no credential access; the typed owner-bound service pipe and persistent machine
 launch barrier remain required.
+
+The Windows service pipe now accepts only typed personal attestation prepare and
+confirm operations. It requires the recorded pairing-owner SID even when an
+administrator reaches the general control pipe. The signed session-zero CLI
+alone reads the machine key, sends the fixed server challenge/delegation purposes
+and validates the returned scope/fingerprint/digest. The pipe returns only public
+challenge or delegation authority; it never exports a machine key, provider
+token, OAuth callback or arbitrary signed blob. The interactive client adapter
+and persistent service-wide creation/inventory barrier remain unfinished, so
+this producer does not enable Windows OAuth.

@@ -41,6 +41,7 @@ const LOOPBACK_API_BASE_URLS: [&str; 2] = ["http://127.0.0.1:5454", "http://loca
 /// re-checks these, and nothing downstream may skip them.
 #[derive(Debug, PartialEq, Eq)]
 pub enum Command {
+    PersonalAttestation { executor_id: String, operation: crate::service_chatgpt::Operation },
     Configure { executor_id: String, operation_keys: Vec<String> },
     ConfigureInput { executor_id: String, configuration_input: serde_json::Value },
     Describe { executor_id: String },
@@ -75,6 +76,7 @@ pub struct PairCommand {
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields, rename_all = "camelCase", rename_all_fields = "camelCase", tag = "command")]
 enum Request {
+    PersonalAttestation { executor_id: String, operation: serde_json::Value },
     Configure { executor_id: String, operation_keys: Vec<String> },
     ConfigureInput { executor_id: String, configuration_input: serde_json::Value },
     Describe { executor_id: String },
@@ -111,6 +113,7 @@ pub struct ExecutorStatus {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "camelCase", rename_all_fields = "camelCase", tag = "status")]
 pub enum Response {
+    PersonalAttestation { authority: serde_json::Value },
     Error { reason: String },
     Ok { executors: Vec<ExecutorStatus> },
     #[serde(rename = "pairOk")]
@@ -234,6 +237,10 @@ pub fn parse_request(line: &str) -> Result<Command, String> {
     let request: Request = serde_json::from_str(line)
         .map_err(|_| "The control request is malformed.".to_owned())?;
     match request {
+        Request::PersonalAttestation { executor_id, operation } => Ok(Command::PersonalAttestation {
+            executor_id: identifier(executor_id, "executor id")?,
+            operation: crate::service_chatgpt::parse_operation(operation)?,
+        }),
         Request::PairingStart { api_base_url, workspace_root: workspace, replace } => Ok(Command::PairingStart {
             api_base_url: approved_api_base_url(&api_base_url)?, workspace_root: workspace_root(workspace)?, replace,
         }),

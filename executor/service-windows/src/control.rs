@@ -53,6 +53,11 @@ impl Control {
             return Response::error("The Nessie Executor service is not available.");
         };
         match command {
+            Command::PersonalAttestation { executor_id, operation } =>
+                match supervisor.personal_attestation(&executor_id, operation, client_sid) {
+                    Ok(authority) => Response::PersonalAttestation { authority },
+                    Err(reason) => Response::error(reason),
+                },
             Command::PairingStart { api_base_url, workspace_root, replace } => {
                 match supervisor.pairing_start(&api_base_url, &workspace_root, replace, client_sid) {
                     Ok(pairing) => Response::Pairing { pairing },
