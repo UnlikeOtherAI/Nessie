@@ -53,4 +53,3 @@ export const getMutablePage = async (
   if (page.status === 'archived') throw new KnowledgeConflictError(ARCHIVED_PAGE_MESSAGE)
   return page
 }
-
