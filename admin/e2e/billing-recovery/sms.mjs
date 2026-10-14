@@ -47,7 +47,7 @@ const createCase = async (locale, canManage, width) => {
     request: { method: 'POST', path: '/billing/v1/credits/funding-request', body: credits.subject },
   }
   const state = { accepted: false, capabilityError: false, creditsError: false,
-    requests: [], sent: [], saved: [], delivered: true }
+    requests: [], sent: [], saved: [], delivered: true, mixedProviders: false }
   const path = `/comms/conversations/${base.ids.conversation}`
   await context.route('**/api/**', async (route) => {
     const req = route.request(), url = new URL(req.url())
@@ -91,6 +91,14 @@ const createCase = async (locale, canManage, width) => {
         payload.data.conversation.streams[0].customerAddress = '+447700900321'
         payload.data.conversation.streams[0].replyLimit = null
         payload.data.messages = [...payload.data.messages.filter(row => row.kind === 'inbound').slice(-1), ...state.saved]
+        if (state.mixedProviders) {
+          const email = { ...payload.data.conversation.streams[0],
+            id: '99999999-9999-4999-8999-999999999993', provider: 'email' }
+          payload.data.conversation.streams.unshift(email)
+          payload.data.messages.splice(1, 0, { ...state.saved[0], id: '99999999-9999-4999-8999-999999999994',
+            streamId: email.id, body: 'Earlier email', deliveryState: 'sent', deliveryErrorCode: null,
+            occurredAt: new Date(Date.parse(state.saved[0].occurredAt) - 1000).toISOString() })
+        }
         delete payload.data.nextMessagesCursor
       } else {
         payload.data.endpoints[0].provider = 'sms'
@@ -205,6 +213,9 @@ try {
   await recovery.getByRole('button', { name: h.copy.recovery.retry, exact: true }).click()
   await recovery.getByRole('button', { name: h.copy.recovery.retry, exact: true }).waitFor({ state: 'hidden' })
   assert.equal(h.state.requests.length, 0)
+  h.state.mixedProviders = true
+  await h.page.reload()
+  await recovery.getByText(h.copy.recovery.smsCreditsNotSent, { exact: true }).waitFor()
   h.state.saved[0].deliveryErrorCode = 'PREPAID_UNAVAILABLE'
   await h.page.reload()
   await recovery.getByText(h.copy.recovery.smsBillingNotSent, { exact: true }).waitFor()
