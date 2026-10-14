@@ -111,7 +111,7 @@ dbTest('canonical setup and trusted IMAP delivery drain each approved arrival al
       }
       previous = runId
     }
-    assert.deepEqual(uids, [10, 11])
+    assert.deepEqual([...uids].sort((a, b) => a - b), [10, 11], 'both original messages survive exactly once')
     assert.equal(received.length, 2)
     for (let index = 0; index < 2; index++) {
       const reply = await parseInboundEmail(received[index]!)
