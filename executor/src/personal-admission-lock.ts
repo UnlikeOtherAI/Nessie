@@ -39,7 +39,7 @@ export const createAdmissionProcessInspector = (): AdmissionProcessInspector => 
   const control = createCodingProcessControl()
   return {
     identify: async (pid) => {
-      if (process.platform === 'darwin' && process.env.NESSIE_EXECUTOR_PACKAGED_CLI === '1') {
+      if (['darwin', 'win32'].includes(process.platform) && process.env.NESSIE_EXECUTOR_PACKAGED_CLI === '1') {
         try {
           const generation = await nativeKernelProcessGeneration(pid)
           return { pid: generation.pid, startedAt: generation.startedAt }

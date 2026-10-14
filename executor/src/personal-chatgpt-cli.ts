@@ -153,7 +153,7 @@ export const runPersonalChatgptCli = async (args: string[]): Promise<boolean> =>
           return { ...prior, revision: prior.revision + 1, phase: 'disconnecting', planEnabled: false }
         })
         profiles = [publicChatgptProfileStatus(next)]
-        if (process.platform === 'linux') {
+        if (['linux', 'darwin', 'win32'].includes(process.platform)) {
           try { ({ stopped } = await launch(stateDirectory, next.profileId, next.operationId!, retainOwner)) }
           catch { /* The existing actor observes the public fence; unknown custody remains protected. */ }
         }
@@ -161,7 +161,7 @@ export const runPersonalChatgptCli = async (args: string[]): Promise<boolean> =>
     } else {
       await matchingChatgptPairing(stateDirectory, operation.intent)
       if (operation.operation === 'start' && operation.acknowledgeHostRestriction === true
-        && process.platform === 'linux') {
+        && ['linux', 'darwin', 'win32'].includes(process.platform)) {
         await preflight(stateDirectory, operation.intent)
         await PersonalInferenceGuard.open().initialize()
         // One console/start handoff across pairings. Reload selected scope
@@ -178,7 +178,7 @@ export const runPersonalChatgptCli = async (args: string[]): Promise<boolean> =>
       if (operation.operation === 'status') {
         for (const original of scoped) {
           const profile = await reconcile(store, original)
-          if (profile.phase === 'disconnecting' && process.platform === 'linux') {
+          if (profile.phase === 'disconnecting' && ['linux', 'darwin', 'win32'].includes(process.platform)) {
             // Kernel generation proof inside the guard refuses live/unknown
             // credential owners; absence of a token file alone cannot unlock.
             await finalizeChatgptDisconnect(stateDirectory, profile).catch(() => undefined)
@@ -193,7 +193,7 @@ export const runPersonalChatgptCli = async (args: string[]): Promise<boolean> =>
           const current = await store.read(profile.profileId)
           if (current) profiles.push(publicChatgptProfileStatus(current))
         }
-        if (process.platform !== 'linux') reason = unsupported()
+        if (!['linux', 'darwin', 'win32'].includes(process.platform)) reason = unsupported()
         else await preflight(stateDirectory, operation.intent)
       } else if (operation.operation === 'background-consent') {
         await setChatgptBackgroundConsent(stateDirectory, operation.intent,
@@ -215,7 +215,7 @@ export const runPersonalChatgptCli = async (args: string[]): Promise<boolean> =>
         catch { /* A live actor already owns this profile and observes the disconnect fence. */ }
       } else {
         if (operation.acknowledgeHostRestriction !== true) reason = 'host_restriction_acknowledgement_required'
-        else if (process.platform !== 'linux') reason = unsupported()
+        else if (!['linux', 'darwin', 'win32'].includes(process.platform)) reason = unsupported()
         else {
           const active = operation.intent.profileId ? scoped[0]
             : scoped.find(item => item.phase !== 'disconnected' && item.phase !== 'unavailable')

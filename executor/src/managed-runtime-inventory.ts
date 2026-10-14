@@ -26,28 +26,31 @@ const rejected = (): PersonalInferenceProtectionError =>
   new PersonalInferenceProtectionError('personal_inference_managed_inventory_unverified')
 
 /**
- * Actual native Linux creation/probe evidence under its retained kernel launch
+ * Actual native creation/probe evidence under retained kernel launch
  * barriers. A durable public transition claim fences later launches if this
- * helper exits before release. This proves managed Linux launch custody, not
- * credential-inaccessible isolation or Windows service compatibility.
+ * helper exits before release. Windows additionally requires the signed service
+ * epoch. None of these holds claims credential-inaccessible host isolation.
  */
 export const withManagedRuntimeInventory = async <T>(
   work: (inventory: ManagedRuntimeInventory) => Promise<T>,
 ): Promise<T> => {
-  if (process.platform !== 'linux' || process.env.NESSIE_EXECUTOR_PACKAGED_CLI !== '1') throw rejected()
+  if (!['linux', 'darwin', 'win32'].includes(process.platform)
+    || process.env.NESSIE_EXECUTOR_PACKAGED_CLI !== '1') throw rejected()
   const directory = packagedRuntimeDirectory()
+  const helperName = process.platform === 'win32' ? 'nessie-executor-native.exe' : 'nessie-executor-native'
   const facts = await collectExecutorRuntimeFacts(directory, { runningBundlePath: process.argv[1] ?? '' })
-  if (!verifyExecutorRuntime(facts).ok || facts.digests['nessie-executor-native'] === undefined) throw rejected()
+  if (!verifyExecutorRuntime(facts).ok || facts.digests[helperName] === undefined) throw rejected()
   const own = await createAdmissionProcessInspector().identify(process.pid)
   if (!own?.startedAt) throw rejected()
   const nonce = randomBytes(32).toString('hex')
-  const held = await acquireNativeControlLease({ helper: join(directory, 'nessie-executor-native'),
+  const held = await acquireNativeControlLease({ helper: join(directory, helperName),
     command: 'managed-inventory-barrier', nonce,
     parse: value => {
       const parsed = InventorySchema.parse(value)
       const ownRecord = parsed.records.find(record => record.childPid === process.pid
         && record.childStartedAt === own.startedAt)
       if (parsed.nonce !== nonce || parsed.root !== personalInferenceDirectory() || !ownRecord
+        || (process.platform === 'win32') !== (parsed.machineEpoch !== undefined)
         || parsed.records.some(record => record.releaseDigest !== parsed.releaseDigest)
         || new Set(parsed.records.map(record => record.childPid)).size !== parsed.records.length) throw rejected()
       return parsed
