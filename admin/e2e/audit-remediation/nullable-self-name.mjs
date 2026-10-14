@@ -15,12 +15,20 @@ try {
   await mkdir(output, { recursive: true })
   assert((await fetch(ADMIN_URL).then((response) => response.text())).includes('@vite/client'))
   const widths = process.env.NULLABLE_NAME_VIEWPORTS?.split(',').map(Number) ?? [1280, 390]
-  for (const width of widths) for (const name of [null, 'Čaj 🍵']) {
+  const names = process.env.NULLABLE_NAME_CASES === 'absent' ? [null] : [null, 'Čaj 🍵']
+  for (const width of widths) for (const name of names) {
     const context = await browser.newContext({ viewport: { width, height: 900 }, hasTouch: width === 390,
       locale: 'en-GB', reducedMotion: 'reduce' })
     try {
-      const { state } = await installTransport(context)
+      const { state, id } = await installTransport(context)
       state.selfDisplayName = name; state.selfProviderType = 'uoa'
+      state.staleSelfAvatar = process.env.NULLABLE_NAME_STALE_AVATAR === '1'
+      const staleAvatarReads = []
+      context.on('request', (request) => {
+        if (request.url().includes('stale-self-avatar.example')
+          || request.url().includes(`/api/attachments/${id(999)}`)) staleAvatarReads.push(request.url())
+      })
+      await context.route('https://stale-self-avatar.example/**', (route) => route.fulfill({ status: 204 }))
       const page = await context.newPage(), errors = []
       page.on('pageerror', (error) => errors.push(error.message))
       await page.goto(`${ADMIN_URL}/admin/personal/profile`, { waitUntil: 'domcontentloaded', timeout: 180_000 })
@@ -29,7 +37,7 @@ try {
       await waitForStackSettled(page)
       assert.equal(await page.locator('input[type=email]').count(), 0, 'No local identity editing appears')
       assert.equal(state.selfDisplayName, name, 'Presentation does not mutate the canonical DTO')
-      const prefix = `${width}-${name === null ? 'absent' : 'known'}`
+      const prefix = `${width}-${name === null ? 'absent' : 'known'}${state.staleSelfAvatar ? '-stale-avatar' : ''}`
       await page.screenshot({ path: resolve(output, `${prefix}-profile.png`), animations: 'disabled' })
       if (width === 390) {
         await page.goto(`${ADMIN_URL}/channels`, { waitUntil: 'domcontentloaded' })
@@ -44,6 +52,7 @@ try {
       await page.getByRole('link', { name: 'Your settings', exact: true }).click()
       if (width === 390) await page.getByRole('link', { name: 'Profile', exact: true }).click()
       await page.locator('.settings-row-title').getByText(label, { exact: true }).waitFor()
+      assert.deepEqual(staleAvatarReads, [], 'Current UOA self never requests mirrored directory avatar bytes')
       assert.deepEqual(errors, [])
     } finally { await context.close() }
   }

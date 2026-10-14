@@ -95,7 +95,7 @@ export const resolvePeopleDirectory = (
 ): SidebarPerson[] => {
   if (!me) return []
 
-  const currentUser = users.find((user) => user.id === me.user.id)
+  const currentUser = me.auth?.providerType === 'uoa' ? undefined : users.find((user) => user.id === me.user.id)
   const people = [
     {
       id: me.user.id,
