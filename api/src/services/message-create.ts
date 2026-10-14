@@ -434,6 +434,7 @@ export const createThreadMessage = async (
         messageId: created.id,
         organizationId: thread.channel.organizationId,
         origin: conversationTitleOrigin(input.actorContext),
+        requestingUserId: input.userId,
         thread: { agentId: thread.agentId, title: thread.title },
         threadId: input.threadId,
       })

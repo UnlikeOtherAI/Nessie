@@ -2,6 +2,7 @@ import { EmailReceivedScenario, EmailDoorwayFixture, emailTriggerGet, emailTrigg
 import { LogHistoryScenario, logHistoryGet, logHistoryPage } from './log-histories'
 import { PA_DM, personalAssistant, personalAssistantConversation, SavedScheduleEditScenario } from './personal-assistant-fixture'
 import { addPrivateHomeScenario } from './private-home'
+import { PERSONAL_TRIGGER, personalPermissionGet, personalPermissionPost } from './personal-permission'
 import { usePagedList } from '../../src/facades/pagination/usePagedList'
 import type { WorkflowRunRecord } from '../../src/lib/api-client'
 import { ApiClientError, ApiClientProvider, type ApiClient } from '@nessie/client-core'
@@ -67,7 +68,7 @@ try {
 } catch {
   // A draft left by a previous run would change what the dialog shows.
 }
-if (scenario === 'page' || scenario === 'agent' || scenario.startsWith('pa')
+if (scenario === 'personal-permission' || scenario === 'page' || scenario === 'agent' || scenario.startsWith('pa')
   || scenario.startsWith('email-') || scenario.startsWith('log-')) {
   installTriggerPageSession(params.get('viewer') ?? 'owner')
 }
@@ -98,6 +99,10 @@ const channels = [
 ] as unknown as ChannelRecord[]
 
 if (params.get('private') === '1') addPrivateHomeScenario(agents, channels, ORG)
+if (scenario === 'personal-permission') {
+  Object.assign(agents[0]!, { visibility: 'private', provider: 'executor/chatgpt',
+    ownerUserId: '60000000-0000-4000-8000-000000000620' })
+}
 
 const columns: BoardColumnView[] = [
   { category: 'todo', id: BACKLOG, name: 'Backlog', systemNameKey: null },
@@ -237,6 +242,8 @@ const PICKUP_REFUSAL = 'column "Review" is already a start-work column of the en
 const get = async (path: string) => {
   const url = new URL(path, location.origin)
   const route = url.pathname
+  const personal = personalPermissionGet(route)
+  if (personal !== undefined) return personal
   const email = emailTriggerGet(url, params, AGENT_ID)
   if (email !== undefined) return email
   if (scenario.startsWith('log-')) {
@@ -302,6 +309,8 @@ const client = {
   },
   patch: async () => ({ ok: true }),
   post: async (path: string, body: { type: AgentTriggerRecord['type'] } & Record<string, unknown>) => {
+    const personal = personalPermissionPost(path, body, fixture.posted)
+    if (personal !== undefined) return personal
     if (path === `/api/knowledge-base/projects/${PROJECT}/documents`) return spaces[0]
     if (path === `/api/projects/${PROJECT}/boards/${BOARD}/project-manager`) {
       fixture.posted.push({ body, path })
@@ -449,7 +458,8 @@ const framed = (body: ReactNode) => (
 // A data router, because the docs tab's upload guard blocks navigation (`useBlocker`).
 const router = createMemoryRouter([
   // The trigger's own page reads its id from the route, as the admin's router gives it.
-  ...(scenario === 'page' ? [{ element: framed(<TriggerPageScenario />), path: '/admin/automations/triggers/:triggerId' }] : []),
+  ...(['page', 'personal-permission'].includes(scenario)
+    ? [{ element: framed(<TriggerPageScenario />), path: '/admin/automations/triggers/:triggerId' }] : []),
   { element: framed(<p>Project Manager conversation</p>), path: '/channels/:channelId' },
   ...(scenario.startsWith('email-') ? ['/admin/agents/:agentId', '/comms/accounts/:endpointId',
     '/admin/automations/triggers/:triggerId', '/admin/email-addresses/:accountId'].map(path => ({
@@ -459,7 +469,9 @@ const router = createMemoryRouter([
   // `&view=list` opens the docs tab in the Finder's list view.
   initialEntries: [scenario === 'docs'
     ? `/projects/${PROJECT}/docs${params.get('view') ? `?view=${params.get('view')}` : ''}`
-    : scenario === 'page' ? `/admin/automations/triggers/${TICKET_TRIGGER}` : '/admin/automations?tab=triggers'],
+    : scenario === 'page' ? `/admin/automations/triggers/${TICKET_TRIGGER}`
+      : scenario === 'personal-permission' ? `/admin/automations/triggers/${PERSONAL_TRIGGER}`
+        : '/admin/automations?tab=triggers'],
 })
 
 await initializeLocalization()

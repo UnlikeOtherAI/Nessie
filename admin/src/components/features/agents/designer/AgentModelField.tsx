@@ -9,6 +9,7 @@ import { ModelCombobox } from './ModelCombobox'
 import { findProfile } from './model-picker-rows'
 import { ModelUnavailableNotice } from './ModelUnavailableNotice'
 import { LocalModelNotice } from '../../local-inference/LocalModelNotice'
+import { modelOptionUsesExecutor } from './model-options'
 
 type AgentModelFieldProps = {
   disabled: boolean
@@ -40,6 +41,7 @@ const SelectionDetail = ({ profiles, selected, tiers }: {
 }) => {
   const { t } = useTranslation('agents')
   const { t: tiersT } = useTranslation('modelTiers')
+  if (selected.source === 'personal_plan') return null
   const tier = tiers ? findTier(tiers, selected) : null
   const profile = tier ? null : findProfile(profiles, selected)
   if (profile) {
@@ -76,11 +78,12 @@ const SelectionDetail = ({ profiles, selected, tiers }: {
 
 /** The one model chooser used by the Model section for every agent surface. */
 export const AgentModelField = ({
-  agentId, disabled, error, loading, model, onSelect, options, profiles = null, provider,
+  disabled, error, loading, model, onSelect, options, profiles = null, provider,
   selected, streaming, tiers = null,
 }: AgentModelFieldProps) => {
   const { t } = useTranslation('agents')
   const unavailable = Boolean((model || provider) && !selected)
+  const personalPlan = provider === 'executor/chatgpt'
   return (
     <div className="grid gap-1.5">
       <FieldLabel htmlFor="agent-model">{t('designer.model')}</FieldLabel>
@@ -97,15 +100,16 @@ export const AgentModelField = ({
         tiers={tiers}
         value={selected}
       />
-      {unavailable ? <ModelUnavailableNotice model={model} /> : null}
+      {unavailable ? <ModelUnavailableNotice model={model} provider={provider} /> : null}
       {selected ? <SelectionDetail profiles={profiles} selected={selected} tiers={tiers} /> : null}
-      {selected?.source === 'local' ? <LocalModelNotice agentId={agentId} option={selected} /> : null}
-      <p className="form-field-help text-xs leading-5 text-[color:var(--tx3)]">
+      {selected && modelOptionUsesExecutor(selected)
+        ? <LocalModelNotice option={selected} /> : null}
+      {!personalPlan ? <p className="form-field-help text-xs leading-5 text-[color:var(--tx3)]">
         {t('overhaul.localIntro')}{' '}
         <Link className="underline" to="/settings/accounts?tab=ai">{t('overhaul.connectedAccounts')}</Link>
         {t('overhaul.localNoCloud')}
-      </p>
-      {error ? <p className="text-xs text-[color:var(--danger-text)]" role="alert">{error}</p> : null}
+      </p> : null}
+      {error && !personalPlan ? <p className="text-xs text-[color:var(--danger-text)]" role="alert">{error}</p> : null}
     </div>
   )
 }

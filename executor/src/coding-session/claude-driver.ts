@@ -110,14 +110,15 @@ export const createClaudeDriver = (context: AgentDriverContext): AgentDriver => 
     agent = spawned
     context.update({ agentIdentity: spawned.identity })
     void spawned.exited.then(({ code }) => {
-      if (agent === spawned) agent = undefined
+      if (!spawned.confirmHostExecutionStopped && agent === spawned) agent = undefined
       const reason = agentFailureReason(spawned.stderrTail())
       rejectReady(new AgentStartError(reason))
       // An agent we are stopping, or one whose session is already closed, exited as asked.
       if (ending || context.state().status === 'closed') return
       context.log(`claude exited with code ${code}`)
       const busy = current.busy()
-      context.update({ agentIdentity: undefined, backgroundTasks: undefined })
+      context.update({ ...(!spawned.confirmHostExecutionStopped ? { agentIdentity: undefined } : {}),
+        backgroundTasks: undefined })
       if (busy || context.state().status === 'working' || context.state().status === 'starting') {
         context.emit({ kind: 'system', subtype: 'agent_exited', reason })
         context.update({ status: 'interrupted', reason, turnStartedAt: undefined })
@@ -150,13 +151,15 @@ export const createClaudeDriver = (context: AgentDriverContext): AgentDriver => 
       current.endInput()
       await Promise.race([current.exited, delay(CLOSE_GRACE_MS)])
     }
-    await context.control.killTree(identity, snapshot)
-    agent = undefined
+    const stopped = current?.confirmHostExecutionStopped
+      ? await current.confirmHostExecutionStopped(snapshot)
+      : (await context.control.killTree(identity, snapshot), true)
+    if (stopped) agent = undefined
     // An interrupt the ended process never answered belongs to it, not to the next turn.
     interruptRequested = false
     interruptReason = undefined
     // Its background tasks went with it.
-    context.update({ agentIdentity: undefined, backgroundTasks: undefined })
+    context.update({ ...(stopped ? { agentIdentity: undefined } : {}), backgroundTasks: undefined })
     ending = false
   }
 

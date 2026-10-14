@@ -1,5 +1,10 @@
 {
   "availability": {
+    "chatgpt": {
+      "online": "ChatGPT listo",
+      "offline": "Ordenador de ChatGPT sin conexión",
+      "unknown": "Disponibilidad de ChatGPT desconocida"
+    },
     "online": "Modelo local en línea",
     "offline": "Modelo local sin conexión",
     "unknown": "Disponibilidad del modelo local desconocida",
@@ -360,7 +365,7 @@
     "linkSubscription": "Vincular una suscripción personal…",
     "modelSources": {
       "computers": "Tus computadoras",
-      "subscriptions": "Tus suscripciones",
+      "subscriptions": "Tus planes de IA",
       "ledger": "Modelos de Ledger",
       "profiles": "Perfiles por propósito"
     },

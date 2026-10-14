@@ -99,7 +99,9 @@
   "config": {
     "effort": "Effort",
     "effortHelp": "How hard the model thinks. It does not limit what a task may spend.",
+    "personalEffortRequired": "This ChatGPT model requires reasoning. Select a supported effort or choose a different model.",
     "effortHints": {
+      "max": "maximum reasoning effort",
       "high": "thorough multi-step reasoning",
       "low": "quick, shallow reasoning",
       "medium": "balanced — default",
@@ -107,6 +109,7 @@
       "ultra": "deepest reasoning the model offers"
     },
     "efforts": {
+      "max": "Maximum",
       "high": "High",
       "low": "Low",
       "medium": "Medium",

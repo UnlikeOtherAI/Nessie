@@ -88,13 +88,13 @@ test('an id_token with no subject is refused', () => {
 })
 
 test('the OAuth providers are linked by sign-in, the key providers by paste', () => {
-  assert.equal(requireSubscriptionAdapter('openai_codex').authStrategy, 'oauth_device')
+  assert.throws(() => requireSubscriptionAdapter('openai_codex'), { code: 'MODEL_SUBSCRIPTION_PROVIDER_RETIRED' })
   assert.equal(requireSubscriptionAdapter('grok').authStrategy, 'oauth_device')
   assert.equal(requireSubscriptionAdapter('kimi').authStrategy, 'api_key')
   assert.equal(requireSubscriptionAdapter('glm').authStrategy, 'api_key')
   assert.equal(requireSubscriptionAdapter('deepseek').authStrategy, 'api_key')
 
-  assert.notEqual(deviceFlowForAdapter('openai_codex'), null)
+  assert.throws(() => deviceFlowForAdapter('openai_codex'), { code: 'MODEL_SUBSCRIPTION_PROVIDER_RETIRED' })
   assert.notEqual(deviceFlowForAdapter('grok'), null)
   assert.equal(deviceFlowForAdapter('kimi'), null)
   assert.equal(deviceFlowForAdapter('glm'), null)
@@ -114,7 +114,7 @@ test('DeepSeek uses the personal API balance endpoint and canonical Flash model'
 test('every OAuth adapter can refresh, and dispatches to its own pinned origin', () => {
   // A subscription that cannot refresh dies silently at the first token
   // expiry, and a base URL that is not a constant is an egress hole.
-  for (const key of ['openai_codex', 'grok'] as const) {
+  for (const key of ['grok'] as const) {
     const adapter = requireSubscriptionAdapter(key)
     assert.equal(typeof adapter.refresh, 'function', key)
     const origin = new URL(adapter.transport.baseUrl).origin
@@ -125,34 +125,16 @@ test('every OAuth adapter can refresh, and dispatches to its own pinned origin',
     requireSubscriptionAdapter('grok').transport.baseUrl,
     'https://api.x.ai/v1',
   )
-  assert.equal(
-    requireSubscriptionAdapter('openai_codex').transport.runtimeProvider,
-    'codex-subscription',
-  )
+
 })
 
-test('Grok carries its own transport header, Codex identifies Nessie as the caller', () => {
+test('Grok carries its own transport header', () => {
   const grok = requireSubscriptionAdapter('grok')
   assert.equal(grok.transport.runtimeProvider, 'grok-subscription')
   assert.equal(
     grok.transportHeaders?.({ accessToken: 'token' })['X-XAI-Token-Auth'],
     'xai-grok-cli',
   )
-  const codex = requireSubscriptionAdapter('openai_codex')
-  const headers = codex.transportHeaders?.({ accessToken: 'token' }) ?? {}
-  assert.equal(headers.originator, 'nessie')
-})
-
-test('Codex sends the ChatGPT account id when the grant names one', () => {
-  const codex = requireSubscriptionAdapter('openai_codex')
-  const token = idToken({
-    'https://api.openai.com/auth': { chatgpt_account_id: 'acct-42' },
-    aud: 'app_EMoamEEZ73f0CkXaXp7hrann',
-    iss: 'https://auth.openai.com',
-    sub: 'subject-1',
-  })
-  const headers = codex.transportHeaders?.({ accessToken: 'token', idToken: token }) ?? {}
-  assert.equal(headers['chatgpt-account-id'], 'acct-42')
 })
 
 test('the adapter registry still refuses an unknown provider', () => {

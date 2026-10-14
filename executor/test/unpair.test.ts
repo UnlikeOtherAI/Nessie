@@ -25,6 +25,7 @@ const harness = (signOff: (origin: string, body: unknown) => Promise<unknown>) =
       return { release: async () => { events.push('release') } }
     },
     loadExecutorState: async () => state,
+    acquireChatgptPairingRetirement: async () => ({ release: async () => undefined }),
     signOff: async (origin, body) => { events.push('sign-off'); return signOff(origin, body) },
     remove: async (directory) => { events.push(`remove ${directory}`) },
     report: (message) => { events.push(`report ${message}`) },
@@ -67,4 +68,28 @@ test('a running connection, the home folder or a filesystem root is never remove
 
 test('the CLI names the connection to remove', async () => {
   await assert.rejects(runPairingCodeCli(['unpair'], 'linux'), /Choose the connection to remove/)
+})
+
+test('personal cleanup refusal preserves the pairing and releases its daemon lease', async () => {
+  const events: string[] = []
+  const unpair = createUnpair({ loadExecutorState: async () => state,
+    acquireExecutorDaemonLease: async () => ({ release: async () => { events.push('release') } }),
+    acquireChatgptPairingRetirement: async () => { throw new Error('Disconnect ChatGPT first') },
+    signOff: async () => { events.push('sign-off') }, remove: async () => { events.push('remove') },
+  })
+  await assert.rejects(unpair('/state/team'), /Disconnect ChatGPT first/)
+  assert.deepEqual(events, ['release'])
+})
+
+test('personal start fence remains held through sign-off and actual pairing removal', async () => {
+  const events: string[] = []
+  const unpair = createUnpair({ loadExecutorState: async () => state,
+    acquireExecutorDaemonLease: async () => ({ release: async () => { events.push('daemon-release') } }),
+    acquireChatgptPairingRetirement: async () => {
+      events.push('personal-lock'); return { release: async () => { events.push('personal-release') } }
+    },
+    signOff: async () => { events.push('sign-off') }, remove: async () => { events.push('remove') },
+  })
+  await unpair('/state/team')
+  assert.deepEqual(events, ['personal-lock', 'sign-off', 'remove', 'personal-release', 'daemon-release'])
 })

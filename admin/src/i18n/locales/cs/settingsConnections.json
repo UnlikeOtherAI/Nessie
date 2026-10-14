@@ -414,6 +414,10 @@
     "privateAgents": "Dalších {{count}} jsou soukromí agenti svých vlastníků, proto se zde nezobrazují."
   },
   "localInference": {
+    "usingChatgptPlan": "Používá váš tarif ChatGPT",
+    "manageChatgptUsage": "Spravovat využití",
+    "personalPlanDisclosure": "Tyto požadavky zpracovává OpenAI v rámci vašeho tarifu ChatGPT. Nessie za AI požadavky neúčtuje nic navíc. Tarif mohou využívat pouze vaši soukromí agenti.",
+    "personalPlanUnavailable": "Váš počítač nebo účet ChatGPT není dostupný. Otevřete Nessie na tomto počítači a připojte účet znovu.",
     "policy": {
       "allow": "Povolit místní Ollamu",
       "descriptionOrganisation": "Umožnit lidem v této organizaci používat model nainstalovaný na vlastním počítači. Tím se povolí pouze nastavení; Nessie nebude ničí počítač vyhledávat, kontrolovat ani aktivovat.",
@@ -468,8 +472,23 @@
       "disconnectTitle": "Odpojit místní modely?"
     },
     "binding": {
-      "createWithHostedModel": "Nejprve tohoto agenta vytvořte s hostovaným modelem. Poté znovu otevřete jeho sekci Model a vyberte model na vlastním počítači.",
       "modelUnavailable": "Tento místní model už není dostupný. Obnovte Připojené účty a vyberte ho znovu."
+    },
+    "chatgpt": {
+      "setup": "Přihlaste se k ChatGPT místně na podporovaném připojeném počítači a pak jej vyberte pro své soukromé agenty.",
+      "openComputer": "Otevřít počítač",
+      "terminationUncertain": "Předchozí požadavek může u OpenAI stále běžet. Před obnovením jej zkontrolujte na tomto počítači.",
+      "actionFailed": "Připojení ChatGPT se nepodařilo změnit. Zkuste to znovu.",
+      "loadFailed": "Počítače s ChatGPT se nepodařilo načíst.",
+      "loading": "Načítání počítačů s ChatGPT…",
+      "parallelRequests": "Souběžné požadavky",
+      "capacityFailed": "Souběžné požadavky se nepodařilo změnit. Zkuste to znovu.",
+      "resume": "Obnovit ChatGPT",
+      "pause": "Pozastavit ChatGPT",
+      "disconnect": "Odpojit ChatGPT od Nessie",
+      "disconnectBody": "Vaši soukromí agenti přestanou toto připojení používat. Místní přihlášení k ChatGPT odstraníte odhlášením na počítači.",
+      "disconnectTitle": "Odpojit ChatGPT od Nessie?",
+      "title": "ChatGPT"
     }
   },
   "accountsPresentation": {

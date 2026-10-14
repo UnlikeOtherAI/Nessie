@@ -74,7 +74,8 @@ test('a registry id cannot ride in as a value where a tool or an app is named', 
 })
 
 test('the closed vocabularies stay closed', () => {
-  refuses({ ...config(), effort: 'max' }, 'an unknown effort')
+  assert.equal(AgentSnapshotConfigSchema.parse({ ...config(), effort: 'max' }).effort, 'max')
+  refuses({ ...config(), effort: 'ultra' }, 'an unknown effort')
   refuses({ ...config(), grants: ['root'] }, 'an unknown grant need')
   refuses({ ...config(), model: { ...config().model, tierLevel: 6 } }, 'a level past the ladder')
   refuses({ ...config(), model: { ...config().model, provider: '' } }, 'an empty provider')

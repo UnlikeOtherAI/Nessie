@@ -77,6 +77,7 @@ export const runLocalInferenceGeneration = async (input: {
   let inputTokens: number | null = null
   let outputTokens: number | null = null
   let toolCalls: LocalInferenceResult['toolCalls'] = []
+  let responsesContinuation: LocalInferenceResult['responsesContinuation']
   const frames = new CoalescingFramePublisher(input.publish, input.coalesceMs ?? LOCAL_INFERENCE_FRAME_COALESCE_MS)
   // From sending the model request to the end of its stream: the host's own
   // measure, so the server can tell transport time from model time.
@@ -98,6 +99,7 @@ export const runLocalInferenceGeneration = async (input: {
       }
       if (event.toolCalls !== undefined) toolCalls = event.toolCalls
       if (event.done) {
+        responsesContinuation = event.responsesContinuation
         finishReason = event.finishReason ?? 'other'
         inputTokens = event.inputTokens ?? null
         outputTokens = event.outputTokens ?? null
@@ -116,6 +118,8 @@ export const runLocalInferenceGeneration = async (input: {
   await input.terminal()
   if (frames.failure) throw frames.failure.error
   return {
+    ...(responsesContinuation ? { responsesContinuation } : {}),
+    ...(input.attempt.inferenceSource ? { inferenceSource: input.attempt.inferenceSource } : {}),
     capability: input.capability(),
     content: content || null,
     finishReason,

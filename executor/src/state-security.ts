@@ -46,7 +46,8 @@ const currentOwnerId = (): number | undefined => process.getuid?.()
  * therefore no verified helper, so it refuses rather than reaching for whatever
  * executable happens to sit next to a development Node.
  */
-export const packagedNativeHelperPath = (): string => join(dirname(process.execPath), HELPER_EXECUTABLE)
+export const packagedNativeHelperPath = (): string => join(dirname(process.execPath),
+  process.platform === 'win32' ? HELPER_EXECUTABLE : 'nessie-executor-native')
 
 const helperUnavailable = (): Error => new Error(
   'Executor state security on Windows needs the packaged native helper. '

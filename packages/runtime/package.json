@@ -20,6 +20,10 @@
       "types": "./src/model.ts",
       "default": "./dist/model.js"
     },
+    "./responses-input": {
+      "types": "./src/inference/responses-input.ts",
+      "default": "./dist/inference/responses-input.js"
+    },
     "./url-safety": {
       "types": "./src/url-safety.ts",
       "default": "./dist/url-safety.js"
@@ -53,7 +57,9 @@
     "test:clients-email": "node --test --test-concurrency=1 --import tsx test/ledger-identity.test.ts test/model-ledger-attribution.test.ts test/run-billing-origin.test.ts test/standing-agent-attribution.test.ts test/comms-activity-access.test.ts",
     "test:queue-notify": "node --test --test-concurrency=1 --import tsx test/queue-notify.test.ts test/queue-wake.test.ts test/queue-concurrent-claim.test.ts test/queue-drain.test.ts test/queue-disposition.test.ts test/queue-settle-fence.test.ts",
     "test:email-attachments": "node --test --import tsx test/email-attachments.test.ts",
-    "test:mail-product": "node --test --test-concurrency=1 --import tsx test/builtin-email-account-tools.test.ts"
+    "test:mail-product": "node --test --test-concurrency=1 --import tsx test/builtin-email-account-tools.test.ts",
+    "test:chatgpt-backend": "node --test --test-concurrency=1 --import tsx test/responses-input.test.ts test/codex-responses-stream.test.ts test/grok-responses-wire.test.ts test/product-awareness-wire.test.ts test/personal-plan-ledger.test.ts test/personal-inference-admission.test.ts",
+    "test:server-codex-retirement": "node --test --test-concurrency=1 --import tsx test/server-codex-retirement.test.ts test/grok-responses-wire.test.ts"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1124.0",

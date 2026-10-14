@@ -11,6 +11,9 @@ export type ExecutorDaemonSignatureDomain =
   | 'cancel'
   | 'heartbeat'
   | 'local_inference.host'
+  | 'chatgpt.challenge'
+  | 'chatgpt.delegate'
+  | 'chatgpt.disconnect'
   | 'poll'
   | 'receipt'
 

@@ -2,6 +2,7 @@ import type {
   LocalInferenceAttemptRequest,
   ProviderMessage,
   ProviderToolCall,
+  ResponsesContinuation,
 } from '@nessie/schemas'
 
 import {
@@ -15,6 +16,7 @@ const MAX_CHAT_LINE_BYTES = 64 * 1024
 const MAX_TOOL_CALLS = 128
 
 export type OllamaChatEvent = {
+  responsesContinuation?: ResponsesContinuation
   done: boolean
   finishReason?: 'length' | 'other' | 'stop' | 'tool-call'
   inputTokens?: number

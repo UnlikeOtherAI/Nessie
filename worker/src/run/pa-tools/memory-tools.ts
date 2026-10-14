@@ -40,6 +40,10 @@ const sourceReference = (lineage: ThoughtDisclosureLineage | undefined): string 
 }
 
 const requireRun = (context: BuiltinToolRuntimeContext, tool: string) => {
+  if (context.runContext?.run.personalInferenceSnapshot != null) {
+    throw new Error(`${tool} requires source-aware memory inference that this ChatGPT route does not support. `
+      + 'Choose a supported source before requesting this memory capability.')
+  }
   // A customer's or an untrusted event's wake is never offered these
   // (`CONFINED_RUN_MEMORY_TOOL_IDS`); refused here too, whatever reached us.
   if (

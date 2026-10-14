@@ -1,5 +1,6 @@
 import { markDeepWaterHandoffRecoveryNeeded, type DeepWaterHandoffRunLocator } from '@nessie/runtime'
 import {
+  PersonalInferenceRunSnapshotSchema,
   parseAgentId,
   parseRunId,
   parseThreadId,
@@ -45,7 +46,11 @@ export const claimAndStartRunJob = async (
   // Decided once, over the revalidated payload, and stored by the claim: the
   // loop's steering, `stream.start` and every reader share this one answer.
   const steeringRequesterUserId = steeringRequesterOf(payload, context, input.handoffLocator !== null)
-  const claim = await claimRunForExecution(deps.prisma, context.run.id, { steeringRequesterUserId })
+  const personalInferenceSnapshot = context.run.personalInferenceSnapshot
+    ? PersonalInferenceRunSnapshotSchema.parse(context.run.personalInferenceSnapshot) : null
+  const claim = await claimRunForExecution(deps.prisma, context.run.id, {
+    steeringRequesterUserId, personalInferenceSnapshot,
+  })
   if (!claim.claimed && claim.reason === 'cancel_requested') {
     // Stop was requested before this execution could start: end the run,
     // never execute it. It never started, so it records no stage timing.

@@ -68,8 +68,8 @@ export const hasDocumentComposeTool = (tools: ToolSchemaDescriptor[]): boolean =
 
 /**
  * How this run calls the model. One construction point for every inference the
- * run makes — the main turn, delegate sub-agents, compaction and checkpoint
- * notes — so all of them carry identical routing, credentials, and signed
+ * run makes â€” the main turn, delegate sub-agents, compaction and checkpoint
+ * notes â€” so all of them carry identical routing, credentials, and signed
  * attribution. Only the model id and the streaming callbacks differ.
  */
 export type RunInference = {
@@ -128,8 +128,8 @@ export const createRunInference = (
     // Utility calls (sub-agents, compaction, checkpoint notes) stay silent.
     /**
      * The run's pinned personal-subscription lane, or null for the ordinary
-     * Ledger route. Every call this factory makes — main turn, delegates,
-     * compaction, checkpoint notes — carries the same binding, so a run never
+     * Ledger route. Every call this factory makes â€” main turn, delegates,
+     * compaction, checkpoint notes â€” carries the same binding, so a run never
      * mixes a person's plan with the organization's credits.
      */
     subscription: RunSubscriptionBinding | null
@@ -152,6 +152,7 @@ export const createRunInference = (
     attribution,
     ledgerIdentity: deps.ledgerIdentity,
   })
+  const personalInference = options.local?.binding.personalInference
   const decisionClient = options.subscription || options.local ? undefined : deps.decisionClient
   const idleLimitMs = resolveWorkIdleLimitMs()
 
@@ -223,7 +224,8 @@ export const createRunInference = (
         thinking: !silent && reasoningEffort !== 'none',
         // The agent's effort rides along for a thinking turn, so an
         // owner-configured endpoint can keep a low-effort agent's thinking brief.
-        ...(reasoningEffort === 'none' ? {} : { reasoningEffort }),
+        ...(personalInference ? { reasoningEffort: workerModelSnapshot.effort }
+          : reasoningEffort === 'none' ? {} : { reasoningEffort }),
         tools: tools.length > 0 ? tools : EMPTY_TOOL_CATALOG_SNAPSHOT.descriptors,
       })
       if (!allowEmptySuccess && !result.outputText && result.toolCalls.length === 0) {
@@ -241,8 +243,8 @@ export const createRunInference = (
       return result
     }
     const documentStream = streaming ? deps.documentStream : undefined
-    // A streamed call lives while it streams: every delta — text, reasoning,
-    // a tool call's arguments — restarts the idle limit, and only a call silent
+    // A streamed call lives while it streams: every delta â€” text, reasoning,
+    // a tool call's arguments â€” restarts the idle limit, and only a call silent
     // for all of it is cut off. The run's Stop and Pause arrive in `signal`.
     const idle = streaming ? new AbortController() : null
     const subject = agentModel.model ?? agentModel.provider ?? 'The model'
@@ -374,11 +376,17 @@ export const createRunInference = (
     args[0] = await protectedContext.admitProviderContext?.(args[0]) ?? args[0]
     await protectedContext.assertContextSources?.()
     args[6]?.throwIfAborted()
-    if (options.local) {
+    if (options.local && !personalInference) {
       args[5] = resolveStageOutputTokens({
         capabilityMaxOutputTokens: options.local.binding.maxOutputTokens,
         requiresProviderOutputLimit: true, requestedMaxOutputTokens: args[5],
       })
+    }
+    if (personalInference) {
+      if (args[5] !== undefined && args[5] < personalInference.naturalMaxOutputTokens) {
+        throw new Error('ChatGPT cannot enforce this smaller output cap. Remove it or choose a supported model.')
+      }
+      args[5] = undefined // SIWC does not support max_output_tokens; natural capacity remains pinned.
     }
     if (!options.local) {
       const selected = buildDirectRoute(args[2], runtimeModelConfig).stages[0]!
@@ -391,7 +399,7 @@ export const createRunInference = (
     }
     const rootRunId = context.run.goalBudgetRootRunId ?? context.run.delegationRootRunId ?? context.run.id
     let admittedInputTokens = 0
-    if (rootRunId) {
+    if (rootRunId && !personalInference) {
       const hasImages = args[0].some((message) => message.role === 'user' && Boolean(message.images?.length))
       const inputCapacity = options.local?.binding.numCtx ?? context.run.modelContextWindowTokens
       if (hasImages && (!inputCapacity || !Number.isSafeInteger(inputCapacity) || inputCapacity <= 0
@@ -405,10 +413,7 @@ export const createRunInference = (
       admittedInputTokens = inputTokens
     }
     try {
-      return await runRootBudgetedInference(deps.prisma, { rootRunId, runId: context.run.id,
-        inputTokens: admittedInputTokens, maxOutputTokens: args[5], signal: args[6], control,
-        child: Boolean(utilityOptions?.child || context.run.delegationInvocationId),
-      }, async maxOutputTokens => {
+      const work = async (maxOutputTokens: number | undefined) => {
         args[5] = maxOutputTokens
         return meterDelegationInference(deps.prisma, payload.actorContext, {
           agentId: context.agent.id, runId: context.run.id,
@@ -424,7 +429,14 @@ export const createRunInference = (
             ...invocation, metadata: { ...invocation.metadata, ...metadata },
           })) }
         })
-      })
+      }
+      // Personal calls reserve and settle their original receipt atomically in
+      // the executor dispatcher. An ordinary lease would duplicate that liability.
+      if (personalInference) return await work(undefined)
+      return await runRootBudgetedInference(deps.prisma, { rootRunId, runId: context.run.id,
+        inputTokens: admittedInputTokens, maxOutputTokens: args[5], signal: args[6], control,
+        child: Boolean(utilityOptions?.child || context.run.delegationInvocationId),
+      }, work)
     } catch (error) {
       if (error instanceof Error) {
         const invocation = redactInferenceFailure(error, utilityOptions?.utilityPurpose)

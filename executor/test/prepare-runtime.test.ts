@@ -45,7 +45,7 @@ test('the shared preparation writes the exact runtime layout both supervisors ve
     })
     const version = packaged(['--version'])
     assert.equal(version.status, 0, version.stderr)
-    assert.ok(version.stdout.trim())
+    assert.equal(version.stdout, 'nessie-executor development\n')
     const host = packaged(['coding-session-host'])
     assert.equal(host.status, 1)
     assert.match(host.stderr, /Usage: nessie-executor coding-session-host/u)
@@ -62,7 +62,7 @@ test('the shared preparation writes the exact runtime layout both supervisors ve
 
 /**
  * Both layouts are produced from one host by injecting the platform and a Node
- * path laid out the way that platform lays it out — the test never branches on
+ * path laid out the way that platform lays it out â€” the test never branches on
  * `process.platform`, so the Windows layout is exercised on Linux CI and the
  * POSIX layout on a Windows build machine.
  */
@@ -92,6 +92,7 @@ test('the Windows layout ships nessie-executor-runtime.exe and the licence insta
     const manifest = JSON.parse(await readFile(prepared.manifestPath, 'utf8')) as Record<string, unknown>
     assert.equal(manifest.format, 1)
     assert.equal(manifest.nodeExecutable, 'nessie-executor-runtime.exe')
+    assert.equal(manifest.managedRuntimeGuardVersion, 2)
     assert.equal(manifest.nodeSha256, await digest(prepared.nodePath))
     assert.equal(manifest.nativeHelper, 'nessie-executor-native.exe')
     assert.equal(

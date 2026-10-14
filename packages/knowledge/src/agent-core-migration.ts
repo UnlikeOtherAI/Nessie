@@ -60,6 +60,9 @@ export const migrateAgentCoreDocuments = async (
 
   return prisma.$transaction(async (tx) => {
     await tx.$executeRaw(Prisma.sql`
+      SELECT pg_advisory_xact_lock(hashtextextended(${`${input.agentId}:tool_policy`}, 0))
+    `)
+    await tx.$executeRaw(Prisma.sql`
       SELECT pg_advisory_xact_lock(hashtext(${input.agentId}), hashtext('agent_core_migration'))
     `)
     const [agent, documentProject] = await Promise.all([
@@ -226,6 +229,9 @@ export const updateAgentCoreDocuments = async (
   }))
 
   return prisma.$transaction(async (tx) => {
+    await tx.$executeRaw(Prisma.sql`
+      SELECT pg_advisory_xact_lock(hashtextextended(${`${input.agentId}:tool_policy`}, 0))
+    `)
     await tx.$executeRaw(Prisma.sql`
       SELECT pg_advisory_xact_lock(hashtext(${input.agentId}), hashtext('agent_core_migration'))
     `)

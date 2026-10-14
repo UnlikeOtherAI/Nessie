@@ -1,6 +1,7 @@
 import { publishClientsQuestionDelivery } from '../../control/clients-question-delivery.js'
 import { Prisma } from '@prisma/client'
-import { claimMessageEmbeddingInTransaction, enqueueQueueJob } from '@nessie/db'
+import { admitMessageEmbeddingSourceInTransaction, claimMessageEmbeddingInTransaction,
+  enqueueQueueJob } from '@nessie/db'
 import {
   RUN_COMPLETION_FOLLOWUP_TOPIC,
   hasPersonalAgentTodoScope,
@@ -184,7 +185,9 @@ export const completeRunExecution = async (
             ? payload.actorContext.actor.actorId
             : null)
         const requesterIdentity = payload.actorContext.actionContext.uoaIdentity
-        if (requesterId && requesterIdentity) {
+        await admitMessageEmbeddingSourceInTransaction(tx, { id: assistantMessage.id,
+          organizationId: context.channel.organizationId })
+        if (requesterId && requesterIdentity && context.run.personalInferenceSnapshot == null) {
           await claimMessageEmbeddingInTransaction(tx, {
             content: assistantMessage.content,
             embeddingModel: deps.modelClient.embeddingModel,

@@ -83,7 +83,8 @@ export const CapabilitySection = ({ agentId, form, onOpenAdvanced, suggested = n
           streaming={form.state.streamingField === 'model'}
           tiers={form.modelTiers}
         />
-        {form.hasModelLadder ? null : <LevelsDoorway />}
+        {form.hasModelLadder || form.state.provider === 'executor/chatgpt' || form.state.provider === 'local/ollama'
+          ? null : <LevelsDoorway />}
       </div>
     )
   }

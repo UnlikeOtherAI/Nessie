@@ -99,7 +99,9 @@
   "config": {
     "effort": "Sforzo",
     "effortHelp": "Quanto pensa il modello. Non limita la spesa che un'attività può spendere.",
+    "personalEffortRequired": "Questo modello ChatGPT richiede ragionamento. Seleziona un livello supportato o un altro modello.",
     "effortHints": {
+      "max": "sforzo di ragionamento massimo",
       "high": "ragionamento approfondito in più passaggi",
       "low": "ragionamento rapido e superficiale",
       "medium": "bilanciato — predefinito",
@@ -107,6 +109,7 @@
       "ultra": "ragionamento più approfondito offerto dal modello"
     },
     "efforts": {
+      "max": "Massimo",
       "high": "Alto",
       "low": "Basso",
       "medium": "Medio",

@@ -116,12 +116,15 @@ export const AgentModelFields = ({ agentId, form, includeModel = true, readOnly 
   includeModel?: boolean
 }) => {
   const { t } = useTranslation('agentPage')
+  const personalPlan = form.state.provider === 'executor/chatgpt'
   const efforts: { hint: string; label: string; value: AgentEffortValue }[] = [
     { hint: t('config.effortHints.none'), label: t('config.efforts.none'), value: 'none' },
     { hint: t('config.effortHints.low'), label: t('config.efforts.low'), value: 'low' },
     { hint: t('config.effortHints.medium'), label: t('config.efforts.medium'), value: 'medium' },
     { hint: t('config.effortHints.high'), label: t('config.efforts.high'), value: 'high' },
     { hint: t('config.effortHints.ultra'), label: t('config.efforts.ultra'), value: 'xhigh' },
+    ...(personalPlan || form.state.effort === 'max'
+      ? [{ hint: t('config.effortHints.max'), label: t('config.efforts.max'), value: 'max' as const }] : []),
   ]
   return (
   <div className="grid gap-5">
@@ -141,7 +144,9 @@ export const AgentModelFields = ({ agentId, form, includeModel = true, readOnly 
     /> : null}
     <fieldset className="grid gap-5 border-0 p-0" disabled={readOnly}>
       <FormField
+        error={personalPlan && form.state.effort === 'none' ? t('config.personalEffortRequired') : undefined}
         help={t('config.effortHelp')}
+        id="agent-reasoning-effort"
         label={t('config.effort')}
       >
         <Select
@@ -149,7 +154,7 @@ export const AgentModelFields = ({ agentId, form, includeModel = true, readOnly 
           value={form.state.effort}
         >
           {efforts.map((effort) => (
-            <option key={effort.value} value={effort.value}>
+            <option disabled={personalPlan && effort.value === 'none'} key={effort.value} value={effort.value}>
               {`${effort.label} — ${effort.hint}`}
             </option>
           ))}
