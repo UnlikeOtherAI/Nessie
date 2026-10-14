@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { Prisma, type PrismaClient } from '@prisma/client'
+import { Prisma } from '@prisma/client'
 import { createNativeKnowledgeProvider, searchNativePagesHybrid } from '@nessie/knowledge'
 import { EMBEDDING_DIMENSIONS, EMAIL_TRIGGER_REPLY_PURPOSE, RunExecuteJobPayloadSchema } from '@nessie/schemas'
 import { emailTriggerReplyConsent, EmailTriggerReplyError } from '@nessie/team-admin'
