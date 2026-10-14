@@ -23,9 +23,11 @@ export const registerSmsAdministrationActions = (app: FastifyInstance, context: 
     const actor = await admit(request, reply, true, true), params = parseInput(Id, request.params, reply, 'params')
     const selected = deps.requireActorContext(request, reply)
     if (!actor || !params || !selected) return reply
-    return operation(reply, (sms) => ensureSmsInboxAccess(sms, actor, {
-      endpointId: params.id, teamId: selected.tenant.teamId,
-    }))
+    const teamId = selected.tenant.teamId
+    return operation(reply, async (sms) => {
+      if (!teamId) throw new SmsDomainError('TEAM_REQUIRED')
+      return ensureSmsInboxAccess(sms, actor, { endpointId: params.id, teamId })
+    })
   })
   for (const action of ['payment-status', 'continue', 'cancel-payment'] as const) app.post(`/api/sms/operations/:id/${action}`, async (request, reply) => {
     const actor = await admit(request, reply, true, true), params = parseInput(Id, request.params, reply, 'params')

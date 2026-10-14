@@ -40,6 +40,14 @@ preserved, and the worker cannot create this human grant. The account's New text
 message action remains visible while sending is unavailable and uses that
 account as the sender when available, including an empty inbox.
 
+Clients uses one New message form for SMS and shared email. An account filter
+fixes its sender; the full inbox offers the caller's sendable accounts. Email
+asks for recipient, subject and words, and reuses the existing attachment upload
+and FileService admission. Drafts and send keys stay scoped to the team/account.
+First emails use the same claimed SMTP action, membership/grant checks and
+uncertain-delivery recovery as replies. An incoming RFC reply binds to that
+original outgoing stream rather than creating a second conversation.
+
 ## Automatic recovery
 
 Twilio's IE1 region change can take up to five minutes to propagate. Error 21669

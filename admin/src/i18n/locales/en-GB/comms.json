@@ -766,5 +766,20 @@
     "updated": "Last update {{date}}",
     "noUpdates": "No agent updates yet.",
     "open": "Open {{title}}"
+  },
+  "newMessage": "New message",
+  "newEmail": {
+    "open": "New email",
+    "title": "Email a customer",
+    "from": "From",
+    "to": "Email address",
+    "subject": "Subject",
+    "message": "Message",
+    "messageHelp": "Sent from this team’s email account. The conversation is yours.",
+    "send": "Send",
+    "cancel": "Cancel",
+    "unavailable": "This account cannot send right now.",
+    "failed": "We couldn’t confirm delivery. Retry to check the same message.",
+    "changed": "The previous send used different details. Restore those details before retrying."
   }
 }
