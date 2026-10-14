@@ -533,6 +533,8 @@ export const AgentCardPresenterSchema = z
   .object({
     /** Derived from the server-owned Clients binding, never a model-authored template. */
     clientsQuestion: z.boolean().optional(),
+    /** Current delivery facts from the exact server-owned customer question, only on its readable staff card. */
+    clientsQuestionDelivery: z.enum(['resuming', 'sent', 'access_required', 'review_required', 'stopped']).optional(),
     cardId: z.string().uuid(),
     messageId: z.string().uuid(),
     threadId: z.string().uuid(),

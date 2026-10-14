@@ -1,6 +1,9 @@
 import type { PrismaClient } from '@prisma/client'
+import type { PgRealtimeTransport } from '@nessie/runtime'
+import { publishClientsQuestionDelivery } from './control/clients-question-delivery.js'
 import { COMMS_META_VERIFY_SWEEP_TOPIC } from '@nessie/schemas'
 
+import { recoverClientsQuestionAnswers } from './control/clients-question-recovery.js'
 import { startNewsletterSweep } from './control/newsletter/register.js'
 import { enqueueQueueJob } from './queue.js'
 
@@ -28,15 +31,36 @@ const startMetaVerifySweep = (deps: { prisma: PrismaClient; abortSignal: AbortSi
   return { stop: () => clearInterval(timer) }
 }
 
+const startQuestionAnswerRecovery = (deps: {
+  prisma: PrismaClient; abortSignal: AbortSignal; realtimeTransport: PgRealtimeTransport
+}) => {
+  let running = false
+  let cursor: string | null = null
+  const tick = async () => {
+    if (running || deps.abortSignal.aborted) return
+    running = true
+    try { cursor = await recoverClientsQuestionAnswers(deps.prisma, cursor,
+      runId => publishClientsQuestionDelivery(deps.prisma, deps.realtimeTransport, runId)) } catch (error) {
+      console.error('[worker.clients-question-recovery] maintenance failed', error)
+    } finally { running = false }
+  }
+  const timer = setInterval(() => { void tick() }, 60_000)
+  timer.unref()
+  void tick()
+  return { stop: () => clearInterval(timer) }
+}
+
 /** Clients' own timers: the Meta verify sweep where Meta is configured, and the newsletter sweep always. */
 export const startClientsSweeps = (deps: {
   prisma: PrismaClient
   abortSignal: AbortSignal
   metaConfigured: boolean
+  realtimeTransport: PgRealtimeTransport
 }): { stop: () => void } => {
   const sweeps = [
     ...(deps.metaConfigured ? [startMetaVerifySweep(deps)] : []),
     startNewsletterSweep(deps),
+    startQuestionAnswerRecovery(deps),
   ]
   return { stop: () => { for (const sweep of sweeps) sweep.stop() } }
 }

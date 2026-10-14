@@ -995,6 +995,7 @@
     "automaticUnavailable": "Le risposte automatiche non sono disponibili per questo provider.",
     "loading": "Caricamento dei trigger…",
     "loadError": "Non è stato possibile caricare i trigger.",
-    "incomingInboxOverride": "Azione della cartella Posta in arrivo"
+    "incomingInboxOverride": "Azione della cartella Posta in arrivo",
+    "destinationUnavailable": "Scegli un canale accessibile di questo team in cui l’agente sia già presente."
   }
 }

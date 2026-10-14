@@ -1,3 +1,4 @@
+import { recoverClientsQuestionAnswer } from '../../worker/src/control/clients-question-recovery.js'
 import assert from 'node:assert/strict'
 import { generateKeyPairSync, randomUUID } from 'node:crypto'
 import test from 'node:test'
@@ -43,7 +44,8 @@ for (const failure of ['none', 'team_revoked', 'issuer_revoked', 'epoch_changed'
       let locked = false
       let reads = 0
       const deps: ResolveLiveEntitlementsDeps = { settings,
-        resolveHost: async () => ['8.8.8.8'] as never, fetchImpl: (async (_url: Parameters<typeof fetch>[0], init?: Parameters<typeof fetch>[1]) => {
+        resolveHost: async () => ['8.8.8.8'] as never,
+        fetchImpl: (async (_url: Parameters<typeof fetch>[0], init?: Parameters<typeof fetch>[1]) => {
           assert.equal(locked, false, 'fresh UOA reads must happen before transport locks')
           reads++
           const assertion = new Headers(init?.headers).get('X-UOA-Subject-Assertion')!
@@ -73,6 +75,14 @@ for (const failure of ['none', 'team_revoked', 'issuer_revoked', 'epoch_changed'
         assert.equal(await authority(f.prisma), failure === 'none')
         assert.equal(reads, preparedReads, 'consumption never refreshes or falls back to HTTP under locks')
       }
+      locked = false
+      await f.prisma.run.update({ where: { id: run.id }, data: { status: 'failed', finishedAt: new Date() } })
+      const task = await f.prisma.task.findFirstOrThrow({ where: { runId: run.id } })
+      await f.prisma.taskEvent.create({ data: { taskId: task.id, eventType: 'run.failed',
+        payload: { message: 'UOA_AUTHORIZATION_DENIED' } } })
+      const recovered = await recoverClientsQuestionAnswer(f.prisma, question.id, deps)
+        .catch(error => { assert.match(error.message, /UOA_AUTHORIZATION|question|authority/); return null })
+      assert.equal(Boolean(recovered), failure === 'none', 'recovery needs fresh bound authority, never inactive local mirrors')
       assert.equal(await f.prisma.commsMessage.count({ where: { conversationId: f.conversation.id,
         kind: 'outbound' } }), 0, 'revoked/unavailable authority never queues SMTP')
     })

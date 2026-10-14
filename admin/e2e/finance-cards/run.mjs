@@ -1,3 +1,4 @@
+import { runQuestionDeliveryChecks } from './question-delivery-run.mjs'
 import assert from 'node:assert/strict'
 import { mkdir } from 'node:fs/promises'
 import { resolve } from 'node:path'
@@ -65,7 +66,9 @@ const open = async (browser, { height, locale = 'en-GB', touch = false, width })
 const admin = await startAdmin()
 const browser = await launchBrowser()
 try {
-  if (process.argv.includes('--permission-only')) {
+  if (process.argv.includes('--question-delivery-only')) {
+    await runQuestionDeliveryChecks({ browser, shot })
+  } else if (process.argv.includes('--permission-only')) {
     await runPermissionReviewChecks({ browser, shot })
   } else {
   // ── Desktop, the whole page as it arrives ────────────────────────────────

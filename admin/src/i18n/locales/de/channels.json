@@ -588,7 +588,14 @@
         "shared": "Antwort geteilt",
         "customerMessage": "Nachricht des Kunden",
         "unavailable": "Diese Kundenfrage ist nicht mehr verfügbar. Prüfen Sie die neueste Frage, bevor Sie eine Antwort teilen.",
-        "accessUnavailable": "Der Zugriff ist vorübergehend nicht verfügbar. Ihre Antwort wurde nicht geteilt. Versuchen Sie es erneut."
+        "accessUnavailable": "Der Zugriff ist vorübergehend nicht verfügbar. Ihre Antwort wurde nicht geteilt. Versuchen Sie es erneut.",
+        "delivery": {
+          "resuming": "Antwort geteilt; der Kundenagent fährt fort.",
+          "sent": "Antwort an diesen Kunden gesendet.",
+          "access_required": "Die Antwort wurde gestoppt, weil der Zugriff nicht bestätigt werden konnte. Bitten Sie einen Kontoverwalter, den Zugriff zu prüfen; Ihre geteilte Antwort ist gespeichert.",
+          "review_required": "Die Antwort muss geprüft werden. Bitten Sie einen Kontoverwalter, sie in der Kundenaktivität zu prüfen.",
+          "stopped": "Die Antwort wurde nicht gesendet. Bitten Sie einen Kontoverwalter, die Kundenaktivität zu prüfen; Ihre geteilte Antwort ist gespeichert."
+        }
       }
     },
     "documentTarget": {

@@ -12921,6 +12921,8 @@ model CommsQuestion {
   answeredAt DateTime? @map("answered_at")
   answerNoteId String? @map("answer_note_id") @db.Uuid
   answerKickoffMessageId String? @unique @map("answer_kickoff_message_id") @db.Uuid
+  /// One server-owned recovery of an exact issuer-denied pre-inference answer wake. Never a generic restart grant.
+  answerRecoveryRunId String? @unique @map("answer_recovery_run_id") @db.Uuid
   createdAt DateTime @default(now()) @map("created_at")
   card AgentCard @relation(fields: [cardId], references: [id], onDelete: Cascade)
   conversation CommsConversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)

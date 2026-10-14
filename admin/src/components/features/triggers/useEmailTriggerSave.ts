@@ -11,7 +11,7 @@ import { emailAccountChoice } from './email-trigger-form'
 const setupErrorKeys: Readonly<Record<string, string>> = {
   EMAIL_TRIGGER_INBOX_OVERRIDE: 'emailReceived.routingConflict',
   EMAIL_TRIGGER_READER_CONFLICT: 'emailReceived.routingConflict',
-  EMAIL_TRIGGER_DESTINATION_UNAVAILABLE: 'emailReceived.destinationConflict',
+  EMAIL_TRIGGER_DESTINATION_UNAVAILABLE: 'emailReceived.destinationUnavailable',
   EMAIL_TRIGGER_DESTINATION_CONFLICT: 'emailReceived.destinationConflict',
   EMAIL_TRIGGER_CORRESPONDENT_REQUIRED: 'emailReceived.chooseCorrespondent',
   EMAIL_TRIGGER_AUTOMATIC_UNAVAILABLE: 'emailReceived.automaticUnavailable',
@@ -44,13 +44,16 @@ export const useEmailTriggerSave = ({ onSaved, closeSaved, setError, form, enabl
     if (personalAssistant && state.replyBehavior !== 'review' && !state.senderAccount) {
       setError(t('emailReceived.chooseCorrespondent')); return
     }
+    const targetChannelId = personalAssistant
+      ? pinnedChannelId || form.targetChannelId : form.targetChannelId || pinnedChannelId
+    const targetThreadId = pinnedThreadId && (!form.targetChannelId || form.targetChannelId === pinnedChannelId)
+      ? pinnedThreadId : undefined
     try {
       const saved = await save.mutateAsync({ agentId: form.agentId, account: state.account,
         senderAccount: state.senderAccount, name: form.name.trim() || t('emailReceived.label'),
         instructions: clientsRole ? '' : form.prompt ?? '', replyBehavior: state.replyBehavior,
-        ...(!clientsRole && (pinnedChannelId || form.targetChannelId)
-          ? { targetChannelId: personalAssistant ? pinnedChannelId || form.targetChannelId : form.targetChannelId || pinnedChannelId } : {}),
-        ...(!clientsRole && pinnedThreadId && (!form.targetChannelId || form.targetChannelId === pinnedChannelId) ? { targetThreadId: pinnedThreadId } : {}) })
+        ...(!clientsRole && targetChannelId ? { targetChannelId } : {}),
+        ...(!clientsRole && targetThreadId ? { targetThreadId } : {}) })
       if (saved.kind === 'clients') {
         closeSaved()
         void navigate(saved.source.settingsUrl)

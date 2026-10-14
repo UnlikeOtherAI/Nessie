@@ -66,3 +66,18 @@ SMTP intake/replay, explicit coverage, customer wake and ordinary Send gate
 regressions. Run it for API and worker with the exclusive migrated database;
 `test:mail-product` covers the affected role/setup HTTP and runtime MCP schemas.
 No new root task or unrelated native build is required.
+
+Bounded issuer-failure recovery also runs through the same API task: concurrent
+claim, exact kickoff and recovery lineage, retained failed history/note, copied
+restart refusal, fresh bound-UOA allow/revoked team/issuer/epoch/outage, revoked
+manager/target, newest-customer refusal, checkpoint/provider-failure refusal,
+and actual SMTP once/replay with original recipient and RFC thread headers.
+The readable original card exposes safe delivery state; only actual sent
+settlement says sent. No pending question or arbitrary disclosure gains authority.
+
+For focused card rendering, use the existing headless finance-card command with
+`--permission-only` for navigation and `--question-delivery-only` for delivery
+status, with its documented preview entry enabled. The latter verifies readable
+access/review/sent states at phone and desktop widths in English and Czech,
+without sending a card response. The existing Email received journey verifies
+the selected shared Review channel in the actual setup request.

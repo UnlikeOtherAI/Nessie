@@ -1,6 +1,6 @@
 import { initializeLocalization } from '../../src/i18n/i18n'
 import { ApiClientError, ApiClientProvider, type ApiClient } from '@nessie/client-core'
-import type { AgentCardPresenter } from '@nessie/schemas'
+import { AgentCardPresenterSchema, type AgentCardPresenter } from '@nessie/schemas'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { createRoot } from 'react-dom/client'
 import { useState } from 'react'
@@ -41,6 +41,11 @@ window.__financeCalls = []
 const served = new Map<string, AgentCardPresenter>(
   [...Object.values(cards), ...Object.values(handoffCards), permissionReviewCard].map((card) => [card.cardId, card]),
 )
+
+const delivery = new URLSearchParams(location.search).get('delivery')
+if (delivery) served.set(cards.customerQuestion.cardId, AgentCardPresenterSchema.parse({
+  ...cards.customerQuestion, clientsQuestionDelivery: delivery, status: 'resolved', action: 'none',
+}))
 
 const client = {
   delete: async () => ({ ok: true }),
