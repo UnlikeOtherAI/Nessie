@@ -6,6 +6,7 @@ import { ExecutorInferenceSourceSchema, ObservedLocalModelSchema, PersonalInfere
 import { acquireAgentToolPolicyLock, personalInferenceCloudPolicyAllows, personalInferenceHostSourceIsCurrent,
   personalAutomationDefinitionDigest, personalInferenceScopePolicyRefusal,
   resolvePersonalInferenceHostPrincipal } from '@nessie/team-admin'
+import { reconcilePersonalAutomationAttempts } from './personal-automation-reconciliation.js'
 
 export class PersonalAutomationAuthorizationError extends Error {}
 function refuse(): never {
@@ -87,4 +88,9 @@ export const setPersonalAutomationAuthorization = async (prisma: PrismaClient, i
   await tx.agentTrigger.update({ where: { id: trigger.id }, data: { personalInferenceAuthorization: grant,
     personalInferenceAuthorizationRevision: revision } })
   return { revision, authorized: true, grant }
+}).then(async result => {
+  // Never acquire original run locks while the grant writer holds its agent
+  // and trigger locks. Durable grant revision covers a crash after this commit.
+  await reconcilePersonalAutomationAttempts(prisma, { automationId: input.triggerId })
+  return result
 })

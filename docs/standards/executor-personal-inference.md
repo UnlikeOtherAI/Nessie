@@ -372,8 +372,8 @@ scheduled private root. The retained origin includes the exact grant revision;
 editing or regranting cannot silently replace an admitted origin. Acceptance
 retains the trigger row lock in its existing root/run/source transaction so
 revocation cannot race it into spending on stale permission. Missing local
-background consent still denies every background call. Active-call fencing,
-native consent controls and the in-context owner authorization UI remain
+background consent still denies every background call. Native consent controls
+and the in-context owner authorization UI remain
 required before enabling unattended use.
 
 Personal inference exposes one public domain facade in team-admin. Original
@@ -381,3 +381,12 @@ interruption settlement lives there for API and worker consumers: it retains
 accepted unknown liability and only releases never-accepted work after closing
 its dispatch authority. Reuse this implementation for grant revocation; do not
 import worker internals into API or invent zero usage to release a request.
+
+Grant publication completes before reconciling original automation attempts, so
+the writer never acquires run locks while holding its agent and trigger locks.
+Revoked, replaced or edited grants stop the addressed background attempts and
+publish the existing transport wake. The retained grant revision is also read by
+each replica's reconnect/periodic reconciliation, covering a crash or lost wake
+after publication. Acceptance and reconciliation retain original root/run locks;
+accepted calls keep unknown liability until a real original receipt arrives.
+This does not stop interactive requests or fabricate provider termination.

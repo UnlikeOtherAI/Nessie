@@ -393,5 +393,10 @@ the live callers and local controls remain required.
 Signed automation admission fixtures use a real private grant, original sealed
 attempt and root, then validate claim/accept. Revoking a grant or local consent,
 or editing the registered definition, refuses invalid ciphertext before lease;
-revocation after lease fences acceptance. These server fixtures do not establish
-native background activation or active-provider cancellation.
+revocation after lease fences acceptance. Server reconciliation fixtures cover
+both contention orders: withdrawal first closes unused original reservations,
+while acceptance first retains unknown usage without a ledger or provider-stop
+timestamp. A real replica reconciliation checks edited definitions after a lost
+wake; a committed withdrawal without its callback recovers while interactive
+requests retain their authority. These server fixtures do not establish native
+background activation or actual provider cancellation.
