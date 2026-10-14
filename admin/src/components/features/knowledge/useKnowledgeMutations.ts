@@ -1,8 +1,9 @@
-import { useCallback, useMemo, useRef } from 'react'
+import { useCallback, useMemo } from 'react'
 import {
   useArchiveKnowledgePage,
   useCreateKnowledgePage,
   useCreateKnowledgeSpace,
+  useRecoverKnowledgePageCreation,
   usePublishKnowledgePage,
   useRestoreKnowledgeVersion,
   useUpdateKnowledgePage,
@@ -13,8 +14,9 @@ import {
   type UpdateSpaceInput,
 } from '../../../facades/knowledge/hooks'
 import type { KnowledgeNavigation } from './useKnowledgeNavigation'
-import { createRecoverablePageSave } from './recoverable-page-save'
 import type { PageSaveAttempt } from './page-save-attempt'
+import { scopedContentStorageKey } from '../../../lib/team-content-context'
+import { removeStored } from '../../../navigation/draft-storage'
 
 type UseKnowledgeMutationsInput = {
   navigation: KnowledgeNavigation
@@ -60,7 +62,7 @@ export const useKnowledgeMutations = ({
   const publishPageMutation = usePublishKnowledgePage()
   const archivePageMutation = useArchiveKnowledgePage()
   const restoreVersionMutation = useRestoreKnowledgeVersion()
-  const recoverableSave = useRef(createRecoverablePageSave())
+  const recoverCreationMutation = useRecoverKnowledgePageCreation(selectedSpaceId)
 
   const createSpace = useCallback(async (
     name: string,
@@ -105,15 +107,13 @@ export const useKnowledgeMutations = ({
     }
 
     if (!editor) return
-    const created = await recoverableSave.current({
-      editor,
-      values: input,
-      publish,
-      create: (values) => createPageMutation.mutateAsync(values),
-      update: (values) => updatePageMutation.mutateAsync(values),
-      publishPage: (pageId) => publishPageMutation.mutateAsync({ pageId }),
+    if (!attempt?.creation) throw new Error('Document creation requires its durable recovery reference')
+    const created = await recoverCreationMutation.mutateAsync({
+      recovery: attempt.creation, values: input, publish,
     })
     if (!completeEditor()) return
+    const key = scopedContentStorageKey(`knowledge-page-creation:${attempt.creation.key}`)
+    if (key) removeStored(key)
     const parentPageId = input.parentPageId ?? null
     if (parentPageId) {
       const parentPath: string[] = []
@@ -130,11 +130,10 @@ export const useKnowledgeMutations = ({
     }
     setEditor(null)
   }, [
-    createPageMutation,
     pagesById,
     openPagePath,
-    publishPageMutation,
     readEditor,
+    recoverCreationMutation,
     setEditor,
     updatePageMutation,
   ])
@@ -190,7 +189,8 @@ export const useKnowledgeMutations = ({
     restorePending: restoreVersionMutation.isPending,
     restoreVersion,
     savePage,
-    savePending: createPageMutation.isPending || updatePageMutation.isPending || publishPageMutation.isPending,
+    savePending: createPageMutation.isPending || updatePageMutation.isPending || publishPageMutation.isPending
+      || recoverCreationMutation.isPending,
     updateSpace,
     updateSpacePending: updateSpaceMutation.isPending,
   }), [
@@ -203,6 +203,7 @@ export const useKnowledgeMutations = ({
     publishPage,
     publishPageMutation.isPending,
     restoreVersion,
+    recoverCreationMutation.isPending,
     restoreVersionMutation.isPending,
     savePage,
     updatePageMutation.isPending,

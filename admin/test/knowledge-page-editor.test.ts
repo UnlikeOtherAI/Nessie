@@ -100,8 +100,6 @@ test('saving follows a parent changed in the editor location picker', () => {
 })
 
 test('new documents can be published in the create flow while drafts stay unpublished', () => {
-  const mutations = read('useKnowledgeMutations.ts')
-  assert.match(mutations, /publishPage: \(pageId\) => publishPageMutation\.mutateAsync\(\{ pageId \}\)/)
   assert.match(editor, /mode === 'create' && createAction === 'publish'[\s\S]*?\? t\('publish'\)/)
   assert.match(editor, /: t\(page\?\.kind === 'folder' \? 'save' : 'saveVersion'\)/)
 })

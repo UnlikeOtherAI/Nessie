@@ -1,4 +1,6 @@
 import { verifyDocumentSaveOwnership, verifyExistingDocumentSaveOwnership } from './document-save-ownership.mjs'
+import { createCreationTransport } from './creation-transport.mjs'
+import { verifyCreationRecovery } from './creation-recovery.mjs'
 import assert from 'node:assert/strict'
 import { createServer } from 'node:http'
 import { mkdir, readFile } from 'node:fs/promises'
@@ -55,6 +57,7 @@ const waitFor = async (predicate, label) => {
   }
 }
 const release = () => { const callback = state.held; state.held = null; callback?.() }
+const creation = createCreationTransport({ space, version, now, json, readBody })
 const objectServer = createServer((request, response) => {
   state.objectReads.push({ path: request.url, authorization: request.headers.authorization })
   response.writeHead(200, { 'content-type': 'image/svg+xml', 'access-control-allow-origin': '*' }); response.end(SVG)
@@ -64,6 +67,7 @@ const signedOrigin = `http://127.0.0.1:${objectServer.address().port}`
 await assertFreshServersAvailable()
 const server = createServer(async (request, response) => {
   const path = new URL(request.url, 'http://fixture').pathname
+  if (await creation.handle(request, response, path)) return
   if (path === '/oauth-popup') {
     response.writeHead(200, { 'content-type': 'text/html' }); return response.end('<p>Provider fixture</p>')
   }
@@ -175,6 +179,12 @@ try {
         animation.playState !== 'running' || animation.effect?.getTiming().iterations === Infinity))
       await page.screenshot({ path: resolve(output, `${width}-${name}.png`) })
     }
+    if (process.env.ADMIN_AUDIT_CREATION_ONLY === '1') {
+      await verifyCreationRecovery({ page, open, shot, waitFor, creation })
+      assert.deepEqual(errors, [])
+      await context.close()
+      continue
+    }
     project = { ...project, name: 'Project', visibility: 'public' }
     await open('project')
     project = { ...project, visibility: 'protected' }
@@ -246,6 +256,7 @@ try {
     assert.deepEqual(errors, []); console.log(`Admin form/document regressions passed at ${width}px`)
     await context.close()
   }
+  if (process.env.ADMIN_AUDIT_CREATION_ONLY !== '1') {
   const context = await browser.newContext(); const page = await context.newPage()
   const remote = []
   await page.route('https://beacon.example/**', (route) => { remote.push(route.request().url()); return route.abort() })
@@ -418,6 +429,7 @@ try {
   assert.equal(newsReads, 1, 'one publication acknowledges once through stable mutation callbacks')
   await announcementPage.screenshot({ path: resolve(output, 'announcement-playback.png') })
   await announcementContext.close()
+  }
   console.log(`Admin browser regressions passed. Evidence: ${output}`)
 } catch (error) {
   if (browser) for (const context of browser.contexts()) for (const page of context.pages()) {

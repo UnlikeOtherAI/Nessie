@@ -198,7 +198,7 @@ proof remain queued; backend source belongs to the identity branch.
 
 The bootstrap regression parses canonical realtime.gap SSE bytes through the
 actual stream reader, in fragmented chunks, for replay_truncated, replay_scope_missing and
-replay_unavailable. A gap marker carries no id or advances the previous
+replay_unavailable. Gap markers carry no id and do not advance the previous
 replay watermark. The existing handler refreshes a mounted Infinity-fresh REST
 query and marks dormant queries stale using a real QueryClient/QueryObserver.
 Ordinary events do not bootstrap. API formatter tests cover the producing side
@@ -229,3 +229,50 @@ The producer's later replay_unavailable reason was added to the existing
 client parser table and the four bootstrap cases passed directly with zero
 skips. The event handler's behavior is unchanged for every reason; no broad
 rerun or new UI was needed for that table-only follow-up.
+
+## Document save ownership and durable creation (N60, N62, N68)
+
+Documents owns the normal and standalone editor through KnowledgeEditorPane;
+the existing New document doorway opens that shared PageEditor. Platform Skills
+uses the same editor with its separate provider contract. A save clears and
+closes only its submitted, still-mounted, uncovered editor with unchanged
+human words. Typing stays available. A late success cannot clear another
+scope, a replacement mount or newer text. Platform Skills retains acknowledged
+creation IDs and original revisions for explicit retries while mounted; reload
+receipts are not claimed for that provider. Save errors render beside the title.
+
+Native creation durably stores the UUID and exact original input in the scoped
+human draft and verifies that write before POST. Remounts and unknown outcomes
+resolve the authenticated team/actor/space receipt; cached page IDs never choose
+request targets. Initial content/version proof must match before adopting its
+page. Unsupported providers and permanent deletion preserve the draft and key.
+Acknowledged counters and pending commands use a separate scoped product record
+through the same local-storage primitive as useDraft. A late acknowledgement
+never rewrites human words. Pending commands persist before each write, and
+recovery checks the exact prior baseline or one-step outcome. A newer writer's
+state is a conflict, never a fresh overwrite baseline. Content updates use
+If-Match; location-only retries use the move endpoint with If-Match and omitted
+position, creating no content version and guessing no paginated sibling index.
+Publish uses If-Match and expectedVersionId; the exact published version resolves
+a lost response without another publication effect. Successful owning completion
+retires the draft and recovery record. Replays require explicit Save/Publish.
+
+Maxis focused editor/recovery unit checks passed 26 cases, zero skips; seven
+useDraft UI cases passed, zero skips, including quota/serialization refusal
+before server work. Changed-file lint passed. The real Platform Skills router
+journey and focused delayed-save recapture passed at 1280/390; six settled
+screenshots were inspected. The shared KnowledgeProvider/editor headless
+journey passed both sizes: lost committed creation followed by reload, restored
+newer words/folder and exact same-page counts; lost publication followed by a
+location-only Save as draft; quota refusal plus same-key retry. Its controlled
+HTTP transport asserts page/version/move/publication counts and CAS headers.
+Eight settled screenshots were inspected in the external admin-audit-20261014
+directory. The completed fixture screenshot is only its saved-ID output.
+
+Run only native recovery with ADMIN_AUDIT_CREATION_ONLY=1 and the existing
+`pnpm --filter @nessie/admin test:e2e:audit-admin` on this worktree's fixed ports.
+Platform Skills uses PLATFORM_SKILLS_SAVE_OWNERSHIP_ONLY=1 with its existing
+headless command. UI suites stay outside CI. This is product-component evidence
+against controlled HTTP effects; live provider, Postgres receipt/authorization,
+final integrated Turbo/typecheck and CI remain separate gates. The native API
+contract belongs to the workflow branch.
