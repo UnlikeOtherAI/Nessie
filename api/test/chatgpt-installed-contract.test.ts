@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { randomUUID } from 'node:crypto'
 import { InstalledJourneyOperationSchema } from './fixtures/chatgpt-installed-operations.js'
-import { assertInstalledFixtureDatabase } from './fixtures/chatgpt-installed-server.js'
+import { assertInstalledFixtureDatabase, assertInstalledFixtureResumeId } from './fixtures/chatgpt-installed-server.js'
 import { installedConsoleStatus } from './fixtures/chatgpt-installed-native.js'
 
 test('foreground console validates both status publications and consumes the completed status', () => {
@@ -15,6 +15,10 @@ test('foreground console validates both status publications and consumes the com
 })
 
 test('installed companion refuses ordinary databases and arbitrary native/auth control input', () => {
+  assert.equal(assertInstalledFixtureResumeId(undefined), null)
+  const resumeId = randomUUID()
+  assert.equal(assertInstalledFixtureResumeId(resumeId), resumeId)
+  assert.throws(() => assertInstalledFixtureResumeId('another-database-or-account'))
   assert.throws(() => assertInstalledFixtureDatabase(undefined))
   assert.throws(() => assertInstalledFixtureDatabase('postgresql://localhost/nessie_shared'))
   assert.equal(assertInstalledFixtureDatabase('postgresql://localhost/nessie_chatgpt_installed_68c7'),
