@@ -137,3 +137,11 @@ Protected-access Designer reads and writes revalidate the original human UOA
 proof and current role, then resolve MCP visibility inside the selected team.
 Their local-mode positive DeepCRM group grant and sibling-team owner refusal
 remain covered; stale bound owner claims never consult a local role projection.
+
+Document SSE retains the original session UOA assertion and selected team.
+Its five-second delivery gate checks canonical live organization/team authority
+before page/space/version access. Outages suppress events for that bounded
+window and retry automatically; a reconnect gets a fresh gate. Neither an
+account link’s newer identity tuple nor a page’s own team replaces the session
+proof. The focused gate includes real spreadsheet sharing and stream routes,
+replica delivery, and revoked/outage/reconnect document-lane checks.

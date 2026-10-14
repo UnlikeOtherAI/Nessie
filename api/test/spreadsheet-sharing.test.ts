@@ -7,6 +7,7 @@ import { buildDocumentEnvelope } from '@nessie/runtime'
 
 import { createDocumentLane, type DocumentSseConnection } from '../src/realtime/document-lane.js'
 import { canReadSpaceForDocumentLane } from '../src/realtime/knowledge-page-entitlement.js'
+import { createRealtimeDeliveryEntitlements } from '../src/realtime/delivery-entitlements.js'
 
 import {
   createSpreadsheetVia,
@@ -405,6 +406,7 @@ const laneRecorder = (input: {
   pageId: string
   spaceId: string
   organizationId: string
+  teamId: string
   userId: string
 }): DocumentSseConnection & { written: string[] } => {
   const written: string[] = []
@@ -431,6 +433,7 @@ dbTest('the live lane delivers to a share, and stops within the window when it i
 
     let clock = 0
     const lane = createDocumentLane({
+      canAccessOrganizationEvent: createRealtimeDeliveryEntitlements(fixture.prisma).canAccessOrganizationEvent,
       canAccessKnowledgePage: (input) => canReadSpaceForDocumentLane(fixture.prisma, input),
       now: () => clock,
     })
@@ -438,6 +441,7 @@ dbTest('the live lane delivers to a share, and stops within the window when it i
       pageId,
       spaceId: fixture.personalSpaceId,
       organizationId: fixture.organizationId,
+      teamId: fixture.teamId,
       userId: fixture.ids.outsider,
     })
     lane.documentConnections.add(connection)
