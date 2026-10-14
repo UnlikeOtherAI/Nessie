@@ -191,7 +191,8 @@ export const ChannelMessageBody = ({
           {creditRefusal ? <BillingRecoveryNotice /> : null}
           <ApprovalGate metadata={message.metadata}
             messageContent={creditRefusal || carriesAgentCard || carriesWebSearchCard || carriesResearchCard
-            || carriesTaskList || specialistTeam || outcomeJobId || voiceCall || readMailSurfaceDoorway(message.metadata) ? null : (
+            || carriesTaskList || specialistTeam || outcomeJobId || voiceCall
+            || readMailSurfaceDoorway(message.metadata) ? null : (
             <CollapsibleMessageText folded={folded}>
               <MessageMarkdown renderInlineText={renderContent}>
                 {displayContent}
