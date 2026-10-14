@@ -25,6 +25,21 @@ const snapshot = async (page, label, width) => {
 export const emailReceivedJourneys = async (browser, { name, options }) => {
   const width = options.viewport.width
   {
+    const { context, page, errors } = await openPage(browser, options, 'email-dashboard')
+    const panels = page.getByTestId('agent-trigger-panel')
+    await panels.first().getByTestId('clients-email-trigger-source').first().waitFor()
+    for (const index of [1, 2]) {
+      const dashboard = panels.nth(index)
+      assert.equal(await dashboard.getByTestId('agent-trigger-create').count(), 0,
+        'a dashboard keeps its own existing read-only trigger surface')
+      assert.equal(await dashboard.getByTestId('clients-email-trigger-source').count(), 0,
+        'cached agent-wide Clients sources never leak into an explicitly scoped dashboard list')
+    }
+    await snapshot(page, 'email-dashboard-scope', width)
+    assert.deepEqual(errors, [], name)
+    await context.close()
+  }
+  {
     const { context, dialog, page, errors } = await openDialog(browser, options, 'email-review&no-access=1')
     await dialog.getByLabel('Trigger name').fill('New decisions agent')
     await dialog.getByLabel('Mailbox', { exact: true }).selectOption({ label: 'Decisions · hello@example.test' })

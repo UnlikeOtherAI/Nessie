@@ -64,7 +64,7 @@ export const emailTriggerGet = (url: URL, params: URLSearchParams, agentId: stri
   }
   if (url.pathname.endsWith('/email-trigger-options')) return options(url.pathname.includes(PA_ID),
     params.has('inbox-conflict'), params.has('no-access'))
-  if (url.pathname.endsWith('/trigger-sources')) return params.get('scenario') === 'email-sources'
+  if (url.pathname.endsWith('/trigger-sources')) return ['email-sources', 'email-dashboard'].includes(params.get('scenario') ?? '')
     ? [source(agentId), source(agentId, true)] : []
   if (params.get('scenario') === 'email-private-panel' && url.pathname.endsWith('/triggers')) {
     return [legacy(), { ...legacy(), id: EMAIL_SENDER, name: 'Home notification', targetThreadId: EMAIL_ACCOUNT }]
@@ -111,6 +111,9 @@ export const EmailReceivedScenario = ({ scenario, agents, channels, paChannel }:
   const [open, setOpen] = useState(true)
   const privateWatch = scenario.includes('private') || scenario.includes('legacy') || scenario === 'email-consent'
   const agent = privateWatch ? personalAssistant : agents[0]!
+  if (scenario === 'email-dashboard') return <div className="p-6">
+    <AgentTriggerPanel agent={agent} /><AgentTriggerPanel agent={agent} dashboardId={EMAIL_ENDPOINT} />
+    <AgentTriggerPanel agent={personalAssistant} dashboardId={EMAIL_SENDER} /></div>
   if (scenario === 'email-sources') return <div className="p-6"><AgentTriggerPanel agent={agent} /></div>
   if (scenario === 'email-private-panel') return <div className="p-6">
     <AgentTriggerPanel agent={agent} channelId={PA_DM} threadId={EMAIL_CHILD} /></div>

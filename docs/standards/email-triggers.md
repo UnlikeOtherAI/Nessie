@@ -92,6 +92,9 @@ gate; the fixture substitutes transport only and mounts the actual shared
 builder, source panel and trigger detail.
 Refused setup stays in the shared dialog and announces its visible error;
 neither a routing conflict nor missing account access closes the draft.
+Dashboard trigger lists retain their existing dashboard scope and read-only
+controls; agent-wide cached Clients sources and private email creation belong
+to the agent or its private conversation, rather than an unrelated dashboard.
 
 The Social comment selector offers only supported Facebook/Instagram providers.
 Email or SMS endpoints never acquire a misleading reconnect-for-comments option.
