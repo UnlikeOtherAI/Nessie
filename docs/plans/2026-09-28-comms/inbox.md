@@ -130,8 +130,11 @@ Inbox · All            [Open ▾]  [⇅]  [⌕]
   queue's name and search, as Respond.io's list lays them out (the one row
   truncated the control at the queue's narrow widths); its menu holds both as two radio
   groups, and its name for assistive tech is "Show: {state}, sorted by
-  {order}" — and an **Unreplied** switch beside it is the Needs reply state:
-  on narrows to it, off returns to Open. Search is unchanged
+  {order}" — and an **Unreplied** switch beside it adds an independent positive
+  filter: on shows only conversations with an outstanding incoming reply;
+  off includes replied and unreplied within the chosen state and other filters.
+  The URL stores `unreplied=true`, sent as `onlyUnreplied=true` to the API.
+  It never replaces the status choice or selects replied-only. Search is unchanged
   ([review](../2026-10-10-clients-first-run-review.md) §6a).
 
 **Row**, about 76px, the whole row one link:
