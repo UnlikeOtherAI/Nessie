@@ -217,6 +217,7 @@ for (const revoked of ['binding', 'target', 'manager', 'role', 'staff', 'custome
         data: { customerAddress: 'different-customer@example.test' } })
       if (revoked === 'new_message') {
         await f.sync([f.incoming, message({ body: 'Actually cancel that; I need a different book.',
+          from: 'book-customer@example.test', receivedAt: new Date().toISOString(),
           arrivedAt: new Date(Date.now() + 5000).toISOString() })])
       }
       const refused = await f.share(cardId)
