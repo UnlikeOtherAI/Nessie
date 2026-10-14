@@ -22,7 +22,7 @@ row needs focused deployment-client spies or signed transport evidence.
 | Reviews/notes/compaction | Source/provenance/cap admission; essential compaction refuses if unsupported | Installed completion review uses the same personal source; sealed compaction lineage fixtures passed. Broader Goal/controller flows remain unverified |
 | Mandatory safety review | Human approval remains mandatory when reviewer unavailable | Worker unavailable-reviewer fixture preserves human approval; no implicit approval |
 | Delegation/handoff/subtasks | Exact pinned source and owner-origin root; shared-origin work excluded | Serialized continuation/source lineage fixtures passed; broader delegated user journeys remain unverified |
-| Background/continuation | Revalidate durable owner authorization and local consent; no implicit adoption | Explicit grant producer and worker/signed admission consumers implemented; server revocation reconciliation added. Native local consent and owner UI remain incomplete; activation still denied |
+| Background/continuation | Revalidate durable owner authorization and local consent; no implicit adoption | Grant producer, shared reader, worker and signed admission implemented; Maxis API 77/77 plus lint/type/build passed with grant/local-revision withdrawal and lost-wake reconciliation. Native local consent and owner UI remain incomplete; activation still denied |
 | Legacy ownerless physical recovery | Independent typed inventory with launch barrier; preserve uncertain slots | Installed Linux independent managed inventory/barrier verified; uncertain custody stays protected. Windows/macOS producers remain incomplete |
 
 Portable checks run centrally on Maxis through focused Turbo tasks with an

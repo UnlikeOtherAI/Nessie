@@ -24,6 +24,15 @@ Full evidence and the defects exposed by the journey are retained in
 Real OpenAI OAuth remains unverified; Windows/macOS and background work remain
 required before the full plan can be delivered.
 
+The background server tranche passed on 2026-10-14 at `efd032423`:
+explicit owner grants, shared definition/source/revision validation, signed
+claim/accept and original-reservation revocation recovery, including lost wakes
+and both acceptance contention orders. The Maxis focused gate passed 109/109
+tasks and 77/77 API cases without skips. Native local background permission and
+the in-context owner control are still incomplete, so background activation
+remains denied. macOS installed validation additionally awaits a Developer ID
+Application certificate; no development/ad-hoc substitute was used.
+
 ## Outcome and scope
 
 A person connects their own ChatGPT account on their computer. They can select

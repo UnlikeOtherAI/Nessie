@@ -406,3 +406,13 @@ Grant fixtures use local background revision7 with disclosure consent revision1;
 the exact live background revision is an independent fence. A changed background
 revision refuses an old grant even when its account, model and disclosure consent
 remain the same. Native controls must advance it on withdrawal/re-enabling.
+
+On 2026-10-14 the Maxis gate at `1f5d89fb9` completed 111/112 tasks; only an
+API source line-length check failed. Its unchanged worker backend 102/102,
+schema 9/9 and team-admin 3/3 cases passed without skips. The repair and expanded
+live-local-consent reconciliation at `efd032423` passed the focused API gate:
+109/109 Turbo tasks, 105 cached, 77/77 API cases, no skips, 1m57. Lint, typecheck
+and builds passed. The dedicated `nessie_chatgpt_retirement_68c7` database had
+all 566 migrations through 188000 applied. Server evidence does not establish
+native background permission, actual provider cancellation or Windows/macOS
+activation; those remain unfinished scope.
