@@ -6,7 +6,7 @@ import { assertDirectoryScope, matchesScopeWhere } from './channel-scope.test-su
 
 const scope = { organizationId: 'org-1', teamId: 'team-1', userId: 'user-1' }
 const channel = (id: string, projectName: string, teamName: string) => ({
-  id, label: 'General', slug: 'general', type: 'channel', visibility: 'public',
+  id, label: 'General', slug: 'general', type: 'standard', visibility: 'public',
   organizationId: scope.organizationId, teamId: scope.teamId, projectId: `project-${id}`,
   project: { id: `project-${id}`, name: projectName, channelRoot: false, teamId: scope.teamId, teams: [] },
   team: { name: teamName, project: { name: 'Wrong legacy carrier' } },
