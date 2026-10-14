@@ -522,7 +522,7 @@
     "modeHelp": {
       "on_request": "Čte a připravuje koncepty, když ho někdo požádá. Cokoli odešle, schvaluje člověk.",
       "draft": "Na každou novou zprávu připraví koncept odpovědi. Každý schvaluje člověk.",
-      "auto": "Na nové zprávy odpovídá sám. Když si neví rady, předá konverzaci člověku."
+      "auto": "Na nové zprávy odpovídá sám."
     },
     "roleFor": "Role pro {{agent}}",
     "unauthorized": "Pozastaveno: osoba, která tuto roli nastavila, už tento kanál nespravuje.",

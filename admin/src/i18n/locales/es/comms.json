@@ -514,7 +514,7 @@
     "modeHelp": {
       "on_request": "Lee y redacta cuando alguien se lo pide. Una persona aprueba todo lo que envía.",
       "draft": "Redacta una respuesta a cada mensaje nuevo. Una persona aprueba cada una.",
-      "auto": "Responde por su cuenta a los mensajes nuevos. Pasa la conversación a una persona cuando no puede ayudar."
+      "auto": "Responde por su cuenta a los mensajes nuevos."
     },
     "roleFor": "Rol de {{agent}}",
     "unauthorized": "En pausa: la persona que asignó este rol ya no gestiona este canal.",

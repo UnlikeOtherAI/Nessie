@@ -514,7 +514,7 @@
     "modeHelp": {
       "on_request": "Reads and drafts when somebody asks it. A person approves anything it sends.",
       "draft": "Drafts a reply to every new message. A person approves each one.",
-      "auto": "Answers new messages on its own. It hands over when it can't help."
+      "auto": "Answers new messages on its own."
     },
     "roleFor": "Role for {{agent}}",
     "unauthorized": "Paused: the person who set this role no longer manages this channel.",
