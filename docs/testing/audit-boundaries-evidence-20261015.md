@@ -1,0 +1,74 @@
+# Boundary remediation verification — 2026-10-15
+
+Verification ran locally on Maxis, using the exclusive migrated
+`nessie_audit_boundaries_20261014` PostgreSQL database on Fedora through the
+existing SSH tunnel. Turbo concurrency was one and compiler heaps were bounded
+at 5 GiB. Database credentials were neither logged nor stored in this checkout.
+
+## Frozen integrated gate
+
+Checkpoint `9119f964a` included reviewed integration `4bcf59476`.
+Prisma generation and all 606 migrations completed successfully.
+
+```sh
+pnpm exec turbo run test:audit-boundaries --filter=@nessie/api --filter=@nessie/worker --filter=@nessie/admin --filter=@nessie/mcp-manage --concurrency=1
+```
+
+- API: 194 passed, three failed, zero skipped, 197 total.
+- Worker: 16 passed, zero failed or skipped.
+- Admin boundary client tests: seven passed, zero failed or skipped.
+- MCP management: 11 passed, zero failed or skipped.
+- Turbo: 40 successful of 41 tasks, 37 cached, 6m15.592s.
+
+The API failures were retained in `boundary-final-current-tests.log`. The
+revoked-team fake ignored its query predicate. The sharing fixture reused a
+transport which correctly ended after denial. The Designer missing-team check
+exposed a production defect: the no-selected-team UUID sentinel is truthy.
+N43 catalogue reach and N42 recovery now use `isSelectedTeam` before resolving
+connector reach; a missing selection cannot expose personal or organization
+connector metadata. Existing valid-team and live-authority checks remain.
+
+## Corrected focused gate and build
+
+Production correction `973db15b5` and fixture follow-up `73e90ca12` were pushed.
+The follow-up models a genuinely new connection, records transport end, refuses
+writes after end, and checks that the old connection remains removed.
+
+```sh
+pnpm exec turbo run test:audit-boundary-recovery --filter=@nessie/api --concurrency=1
+pnpm exec turbo run build --filter=@nessie/api --concurrency=1
+```
+
+- Corrected recovery, Designer catalogue and spreadsheet sharing: nine passed,
+  zero failed or skipped. Final rerun: 36/36 Turbo tasks, 35 cached, 37.204s.
+- Changed MCP management and worker dependencies rebuilt successfully during
+  the first corrected run: 36/36 tasks, 33 cached, 1m29.603s.
+- API build at the production correction: 36/36 tasks, 35 cached, 19.268s.
+  The API compiler executed; the later change touched only the test fixture.
+- Focused ESLint and whitespace checks passed.
+
+The corrected gate preserves revoked membership, missing original proof,
+missing team, authority outage, changed identity epoch, selected-team credential
+override, valid metadata, sibling-team refusal, sharing and TTL revocation
+assertions. The other 194 API tests were not repeated after these scoped fixes.
+Document original-proof, TTL, replica, real HTTP/client EOF recovery and REST
+catch-up cases passed in the frozen integrated gate.
+
+Knowledge was not rerun: the workflow owner separately verified its current
+15-case PostgreSQL gate, including native creation and shared-attachment policy
+ordering, deleted/invalid owners, core rollback and native/core overlap. This
+file records boundary-owned evidence, not a new independent knowledge pass.
+
+## Limits and retained artifacts
+
+Logs remain in the dedicated boundary worktree as `boundary-*.log`; preserve
+them before worktree cleanup. The prior headless real-server callback fixture
+passed with one synthetic Trello exchange, authenticated completion, fragment
+clearing, trusted opener acknowledgement, fallback navigation and no page
+errors. Its screenshot remains at
+`api/node_modules/.cache/audit-boundaries-browser/trello-completed.png`.
+That callback test did not use a live provider. No production capability-token
+rotation was performed. Native components were unchanged and were not built.
+The later N03 nullable-self-schema adaptation is outside these frozen inputs
+and requires its owners' coherent consumer checks. Final integration, required
+CI, PR delivery and tracker acceptance remain the integration owner's work.
