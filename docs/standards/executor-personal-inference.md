@@ -375,3 +375,9 @@ revocation cannot race it into spending on stale permission. Missing local
 background consent still denies every background call. Active-call fencing,
 native consent controls and the in-context owner authorization UI remain
 required before enabling unattended use.
+
+Personal inference exposes one public domain facade in team-admin. Original
+interruption settlement lives there for API and worker consumers: it retains
+accepted unknown liability and only releases never-accepted work after closing
+its dispatch authority. Reuse this implementation for grant revocation; do not
+import worker internals into API or invent zero usage to release a request.
