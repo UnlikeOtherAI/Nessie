@@ -12,7 +12,7 @@ Last reconciled: 2026-10-14. Scope: every distinct issue, concern and coding-pra
 - Implementation integration branch in each repository: `fix/sol-audit-integration-20261014`.
 - First source prerequisites integrated and pushed: MCP selected-team reach and the shared catalogue predicate (`a5bc9ddaf`, `da6a98c69`). Runtime verification and remaining N-11 credential-target containment are pending; no issue closed.
 - Boundaries checkpoint `7a74cd57a` reviewed and integrated/pushed as `c6d75b467`; follow-up fixes and corrected runtime checks remain open. Integration alone closes no issue.
-- Heavy validation at23:10UTC: N-identity allocated the corrected API-only identity gate and API typecheck, concurrency1/max5GiB, after workflow explicit no-child release and fresh Maxis25.9GiB free/2%CPU plus Fedora7281MiB available/load0.01. UOA API second slot remains reserved pending explicit no-child release confirmation. Workflow b7 gate settled:knowledge15/15 andworker19/19 PASS0skip; API failed a new approval-backlog fixture before delivery assertions, final API totals awaited. Narrow cached-prerequisite approval rerun only after fixture correction; no repeated unchanged worker/knowledge builds.
+- Heavy validation at23:18UTC: identity API156/156 PASS0skip at ef5912e1a/source7f2354250, API typecheck active on the same lease. UOA API reservation remains pending explicit no-child release. Workflow released: API92/93 plus knowledge15/15 and worker19/19 at b7; the sole fixture defect was corrected and targeted approval12/12 passed at773 with35 cached prerequisites and no compiler. Admin final integrated gate and boundary remaining gate are queued. No third compiler.
 - UOA restart completed: old turns stopped and were archived after handoff. CLI history forks use each original UOA worktree/branch, `danger-full-access` and approval policy `never`; both verified write access and retained dirty work. App metadata can show these CLI sessions as notLoaded while they run; monitor their CLI sessions/logs instead of starting competing app turns.
 
 The complete collected reports, including superseded observations and stated gaps, are preserved in [reviewer evidence](2026-10-14-astra-audit-evidence.json). Deduplication does not erase an original report. New findings receive new stable IDs; do not silently drop, renumber or mark them fixed.
@@ -50,12 +50,14 @@ Each writer owns a dedicated `.worktrees/sol-audit-fixes-<scope>-20261014` check
 ## Nessie issues
 
 - [ ] **N-01 — Paired MCP credentials skip live UOA revocation and role checks**
+  - Current verification (23:18 UTC): Corrected identity API gate156/156 PASS,0fail/skip,36/36Turbo tasks35cached,2m25.842s on Maxis/exclusive602-migrated Fedora DB at ef5912e1a/source7f2354250. API typecheck remains active; required combined acceptance/CI pending.
   - Priority / evidence: P1; Source-backed. Owner: N-identity. Status: coherent identity source series reviewed and integrated/pushed through 1dcf18c58 (base b65ad07d9 plus follow-ups). Changed-source lint and earlier prerequisites passed on Maxis; the new API/worker database gate, required worker rebuild and combined acceptance remain queued. No closure inferred from source integration.
   - Source: `api/src/services/mcp-agent/agent-credential.ts:178`; `api/src/lib/global-auth-hook.ts:140`.
   - Usability acceptance: Revoke upstream authority with unchanged local rows; legitimate paired sessions remain independent of browser logout.
   - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
 
 - [ ] **N-02 — Existing realtime streams outlive upstream revocation**
+  - Current verification (23:18 UTC): Corrected identity API gate156/156 PASS,0fail/skip,36/36Turbo tasks35cached,2m25.842s on Maxis/exclusive602-migrated Fedora DB at ef5912e1a/source7f2354250. API typecheck remains active; required combined acceptance/CI pending.
   - Priority / evidence: P1; Source-backed. Owner: N-identity, with document SSE integration owned by N-boundaries. Status: identity live/replay/WS source and outage-watermark corrections integrated through1dcf18c58; document original-proof b2f5395eb integrated878c274c2 and EOF recovery773bb84b3 integrated02abf84c0. Earlier document HTTP/sharing/TTL cases passed owner gate; new EOF/parser/retry regression remains unrun. Client parser/bootstrap proof3157df711 integratedeeb24819f, owner23focused tests passed on Maxis. Producer d72acfece plus catch/final-gap correction cab4bab32 source-reviewed and integrated together as c015f8356; late-pending/final-gap/cursor cases passed in the132pass15fail API run. Shared physical EOF guard and strict once-close fixture c9a346015 now reviewed/integrated252d6b578; corrected API-only rerun74927 is active, with no aggregate pass yet. Final identity/boundary/combined gates pending.
   - Source: `api/src/routes/events.ts:70`; `api/src/realtime/delivery-entitlements.ts:104`.
   - Usability acceptance: Revoked streams stop disclosing events; valid subscriptions reconnect without unnecessary interruption.
@@ -68,48 +70,56 @@ Each writer owns a dedicated `.worktrees/sol-audit-fixes-<scope>-20261014` check
   - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
 
 - [ ] **N-04 — PA people search selects hidden system team and falls back to stale profiles**
+  - Current verification (23:18 UTC): Corrected identity API gate156/156 PASS,0fail/skip,36/36Turbo tasks35cached,2m25.842s on Maxis/exclusive602-migrated Fedora DB at ef5912e1a/source7f2354250. API typecheck remains active; required combined acceptance/CI pending.
   - Priority / evidence: P2; Source-backed. Owner: N-identity. Status: coherent identity source series reviewed and integrated/pushed through 1dcf18c58 (base b65ad07d9 plus follow-ups). Changed-source lint and earlier prerequisites passed on Maxis; the new API/worker database gate, required worker rebuild and combined acceptance remain queued. No closure inferred from source integration.
   - Source: `worker/src/run/pa-tools/people.ts:153`; `packages/team-admin/src/personal-assistant-home.ts:44`.
   - Usability acceptance: Current authorised people remain searchable; deactivated members disappear; upstream failure is recoverable and visible.
   - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
 
 - [ ] **N-05 — Local password changes leave paired MCP credentials valid**
+  - Current verification (23:18 UTC): Corrected identity API gate156/156 PASS,0fail/skip,36/36Turbo tasks35cached,2m25.842s on Maxis/exclusive602-migrated Fedora DB at ef5912e1a/source7f2354250. API typecheck remains active; required combined acceptance/CI pending.
   - Priority / evidence: P2; Source-backed. Owner: N-identity. Status: coherent identity source series reviewed and integrated/pushed through 1dcf18c58 (base b65ad07d9 plus follow-ups). Changed-source lint and earlier prerequisites passed on Maxis; the new API/worker database gate, required worker rebuild and combined acceptance remain queued. No closure inferred from source integration.
   - Source: `api/src/routes/auth-security.ts:184`; `api/src/services/mcp-agent/agent-credential.ts:194`.
   - Usability acceptance: Password security action invalidates intended credentials; routine single-session logout preserves independent pairing.
   - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
 
 - [ ] **N-06 — Voice reply polling omits team/UOA authority and returns blank replies**
+  - Current verification (23:18 UTC): Corrected identity API gate156/156 PASS,0fail/skip,36/36Turbo tasks35cached,2m25.842s on Maxis/exclusive602-migrated Fedora DB at ef5912e1a/source7f2354250. API typecheck remains active; required combined acceptance/CI pending.
   - Priority / evidence: P2; Source-backed. Owner: N-identity. Status: coherent identity source series reviewed and integrated/pushed through 1dcf18c58 (base b65ad07d9 plus follow-ups). Changed-source lint and earlier prerequisites passed on Maxis; the new API/worker database gate, required worker rebuild and combined acceptance remain queued. No closure inferred from source integration.
   - Source: `api/src/routes/voice-conversation.ts:197`; `packages/runtime/src/uoa-live-entitlements.ts:218`.
   - Usability acceptance: Valid UOA voice callers receive replies; unauthorized callers remain denied. Earlier suspected disclosure leak was falsified.
   - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
 
 - [ ] **N-07 — Auth me returns stale locally projected roles**
+  - Current verification (23:18 UTC): Corrected identity API gate156/156 PASS,0fail/skip,36/36Turbo tasks35cached,2m25.842s on Maxis/exclusive602-migrated Fedora DB at ef5912e1a/source7f2354250. API typecheck remains active; required combined acceptance/CI pending.
   - Priority / evidence: P2; Source-backed. Owner: N-identity. Status: coherent identity source series reviewed and integrated/pushed through 1dcf18c58 (base b65ad07d9 plus follow-ups). Changed-source lint and earlier prerequisites passed on Maxis; the new API/worker database gate, required worker rebuild and combined acceptance remain queued. No closure inferred from source integration.
   - Source: `api/src/services/auth.ts:357`; `api/src/services/request-admission.ts:123`.
   - Usability acceptance: Promotions reveal permitted controls and demotions remove them using the same live decision as API admission.
   - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
 
 - [ ] **N-08 — Auth me exposes projects outside the selected team**
+  - Current verification (23:18 UTC): Corrected identity API gate156/156 PASS,0fail/skip,36/36Turbo tasks35cached,2m25.842s on Maxis/exclusive602-migrated Fedora DB at ef5912e1a/source7f2354250. API typecheck remains active; required combined acceptance/CI pending.
   - Priority / evidence: P2; Source-backed. Owner: N-identity and N-admin. Status: backend selected-team project directory plus selectableTeams and optional-project switch contracts reviewed/integrated b65ad07d9/643f9387f. Frontend9cfc5ca99 reviewed/integrated476c07257; owner17pure tests and real-App controlled-HTTP desktop/phone journeys passed on Maxis, including empty project membership, denied/retry admission and another account. Parent inspected settled desktop directory and phone active/denied states. Actual API/UOA admission and final built-declaration/Turbo gates remain pending; synthetic HTTP is not IdP integration proof.
   - Source: `api/src/services/auth.ts:103`; `api/src/services/auth.ts:418`.
   - Usability acceptance: Team chooser remains usable while project metadata follows the selected-team boundary.
   - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
 
 - [ ] **N-09 — Presence exposes sibling teams' activity and status text**
+  - Current verification (23:18 UTC): Corrected identity API gate156/156 PASS,0fail/skip,36/36Turbo tasks35cached,2m25.842s on Maxis/exclusive602-migrated Fedora DB at ef5912e1a/source7f2354250. API typecheck remains active; required combined acceptance/CI pending.
   - Priority / evidence: P2; Source-backed. Owner: N-identity. Status: team-keyed presence, owner-private legacy templates, shared parent-status locks across rule writers and activation, reload/target validation and conditional adoption reviewed/integrated through cb54c6f69. Corrected API gate74927 at c9a346015 completed155pass1fail0skip on Maxis/exclusive Fedora PostgreSQL. Remaining real N09 failure is the old organisation/user-only partial unique active-status index: activating TeamA while TeamB is active raises P2002. Five later race assertions were not reached. Correction7f2354250 reviewed/integrated5135976fd: immutable selected-team/legacy-NULL index migration and same-team advisory serialization, inactive claim before binding, preserving all rows. Actual602-migration apply passed in identity DB; coherent parent now applies606 in workflow DB. New concurrency tests/typecheck remain pending.
   - Source: `api/src/services/presence.ts:212`; `api/src/routes/presence.ts:39`.
   - Usability acceptance: Show legitimate same-team presence without another team's status; preserve users in multiple teams correctly.
   - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
 
 - [ ] **N-10 — Admin overview discloses sibling-team DeepCRM health**
+  - Current verification (23:18 UTC): Corrected identity API gate156/156 PASS,0fail/skip,36/36Turbo tasks35cached,2m25.842s on Maxis/exclusive602-migrated Fedora DB at ef5912e1a/source7f2354250. API typecheck remains active; required combined acceptance/CI pending.
   - Priority / evidence: P2; Source-backed. Owner: N-identity. Status: coherent identity source series reviewed and integrated/pushed through 1dcf18c58 (base b65ad07d9 plus follow-ups). Changed-source lint and earlier prerequisites passed on Maxis; the new API/worker database gate, required worker rebuild and combined acceptance remain queued. No closure inferred from source integration.
   - Source: `api/src/services/admin-overview.ts:100`; `admin/src/components/features/overview/overview-rows.ts:87`.
   - Usability acceptance: Current-team health remains actionable; sibling-team identifiers and counts are absent.
   - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
 
 - [ ] **N-11 — MCP instance and credential management bypasses selected-team scope**
+  - Current verification (23:18 UTC): Corrected identity API gate156/156 PASS,0fail/skip,36/36Turbo tasks35cached,2m25.842s on Maxis/exclusive602-migrated Fedora DB at ef5912e1a/source7f2354250. API typecheck remains active; required combined acceptance/CI pending.
   - Priority / evidence: P1; Source-backed; late finding. Owner: N-identity. Status: partial prerequisite integrated; runtime verification and credential principal-target containment remain open.
   - Source: `api/src/routes/mcp/instances.ts`; `api/src/routes/mcp/credentials.ts`; `packages/mcp-manage/src/mcp-instances.ts:143`; `packages/mcp-manage/src/mcp-credentials.ts:111`.
   - Usability acceptance: Admin can manage selected-team apps and appropriate shared instances; listing cannot expose/delete sibling-team instances or credentials.
@@ -117,6 +127,7 @@ Each writer owns a dedicated `.worktrees/sol-audit-fixes-<scope>-20261014` check
   - Follow-up integration: `f2e6c719b` source-reviewed and integrated/pushed as `63749fc39`; live roles enter scope construction before IDs are expanded. PA connector operations use current member authority. Owner's focused tests and worker rebuild are pending; integration checkout has no installed dependencies yet. No closure inferred from source review.
 
 - [ ] **N-12 — Workflow mutations use organisation-only authorization**
+  - Current verification (23:18 UTC): Workflow b7 build36/36, knowledge15/15 and worker19/19 passed on Maxis/exclusive Fedora DB. API92/93 had one new backlog fixture omission; corrected773 targeted approval12/12 passed0skip with35 cached prerequisites. Evidence b1d7d61ff integrated5a8e12405. Historical missing human proof remains preserved where applicable; combined CI pending.
   - Priority / evidence: P1; Source-backed. Owner: N-workflow. Status: checkpoint integrated; final runtime checks and recovery follow-ups pending.
   - Source: `api/src/services/workflow-run-controls.ts:44`; `api/src/services/workflow-templates.ts:206`; `packages/team-admin/src/workflow-trigger-create.ts:60`.
   - Usability acceptance: Authorized selected-team cancellation, edits and trigger creation work; known IDs from another team are refused.
@@ -124,6 +135,7 @@ Each writer owns a dedicated `.worktrees/sol-audit-fixes-<scope>-20261014` check
   - Integration checkpoint: owner commit `9e7ecc595` reviewed and integrated/pushed as `c8c8e4309`. Final API gate remains unverified (last reported 45/46, zero skips); no accepted closure.
 
 - [ ] **N-13 — Scheduled workflow listing leaks sibling-team entries**
+  - Current verification (23:18 UTC): Workflow b7 build36/36, knowledge15/15 and worker19/19 passed on Maxis/exclusive Fedora DB. API92/93 had one new backlog fixture omission; corrected773 targeted approval12/12 passed0skip with35 cached prerequisites. Evidence b1d7d61ff integrated5a8e12405. Historical missing human proof remains preserved where applicable; combined CI pending.
   - Priority / evidence: P2; Source-backed. Owner: N-workflow. Status: initial checkpoint integrated; follow-up replaces caller-influenced summary-prefix admission with structural executionAdmittedAt and an additive migration/old-writer enqueue trigger. Source lint passed; coherent checkpoint, migration/build and corrected runtime gate pending. Prior API test totals could not be recovered from session50807; stale Turbo logs are not evidence.
   - Source: `api/src/services/trigger-crud.ts:93`; `api/src/routes/trigger-index.ts:49`.
   - Usability acceptance: Current-team schedules remain discoverable through existing lists and doorways.
@@ -131,6 +143,7 @@ Each writer owns a dedicated `.worktrees/sol-audit-fixes-<scope>-20261014` check
   - Integration checkpoint: owner commit `9e7ecc595` reviewed and integrated/pushed as `c8c8e4309`. Final API gate remains unverified (last reported 45/46, zero skips); no accepted closure.
 
 - [ ] **N-14 — Approval decisions commit without durable continuation intent**
+  - Current verification (23:18 UTC): Workflow b7 build36/36, knowledge15/15 and worker19/19 passed on Maxis/exclusive Fedora DB. API92/93 had one new backlog fixture omission; corrected773 targeted approval12/12 passed0skip with35 cached prerequisites. Evidence b1d7d61ff integrated5a8e12405. Historical missing human proof remains preserved where applicable; combined CI pending.
   - Priority / evidence: P1; Source-backed. Owner: N-workflow. Status: checkpoint integrated; final runtime checks and recovery follow-ups pending.
   - Source: `api/src/services/approvals.ts:326`; `api/src/services/approval-resume.ts:60`.
   - Usability acceptance: Crash/retry resumes existing work once without inventing actor authority, deleting a stuck item or demanding duplicate approvals.
@@ -138,6 +151,7 @@ Each writer owns a dedicated `.worktrees/sol-audit-fixes-<scope>-20261014` check
   - Integration checkpoint: owner commit `9e7ecc595` reviewed and integrated/pushed as `c8c8e4309`. Final API gate remains unverified (last reported 45/46, zero skips); no accepted closure.
 
 - [ ] **N-15 — Publication can publish a version never approved**
+  - Current verification (23:18 UTC): Workflow b7 build36/36, knowledge15/15 and worker19/19 passed on Maxis/exclusive Fedora DB. API92/93 had one new backlog fixture omission; corrected773 targeted approval12/12 passed0skip with35 cached prerequisites. Evidence b1d7d61ff integrated5a8e12405. Historical missing human proof remains preserved where applicable; combined CI pending.
   - Priority / evidence: P1; Source-backed. Owner: N-workflow. Status: checkpoint integrated; final runtime checks and recovery follow-ups pending.
   - Source: `api/src/services/approval-effects.ts:67`; `packages/knowledge/src/native-provider.ts:216`.
   - Usability acceptance: Publish exactly reviewed content; concurrent edits receive a clear recoverable conflict.
@@ -145,6 +159,7 @@ Each writer owns a dedicated `.worktrees/sol-audit-fixes-<scope>-20261014` check
   - Integration checkpoint: owner commit `9e7ecc595` reviewed and integrated/pushed as `c8c8e4309`. Final API gate remains unverified (last reported 45/46, zero skips); no accepted closure.
 
 - [ ] **N-16 — Queued workflow release omits required actor context**
+  - Current verification (23:18 UTC): Workflow b7 build36/36, knowledge15/15 and worker19/19 passed on Maxis/exclusive Fedora DB. API92/93 had one new backlog fixture omission; corrected773 targeted approval12/12 passed0skip with35 cached prerequisites. Evidence b1d7d61ff integrated5a8e12405. Historical missing human proof remains preserved where applicable; combined CI pending.
   - Priority / evidence: P1; Source-backed. Owner: N-workflow. Status: initial checkpoint integrated; b76c92566 follow-up held for bounded-batch starvation beyond ten missing-proof predecessors, with real-interval regression assigned.
   - Source: `api/src/services/workflow-run-controls.ts:175`; `worker/src/control/workflows.ts:611`; `packages/schemas/src/jobs.ts:416`.
   - Usability acceptance: Queued work runs after capacity frees with its authorized durable origin; pre-existing malformed work recovers safely.
@@ -152,6 +167,7 @@ Each writer owns a dedicated `.worktrees/sol-audit-fixes-<scope>-20261014` check
   - Integration checkpoint: owner commit `9e7ecc595` reviewed and integrated/pushed as `c8c8e4309`. Final API gate remains unverified (last reported 45/46, zero skips); no accepted closure.
 
 - [ ] **N-17 — Workflow retry operator identity conflicts with durable starter**
+  - Current verification (23:18 UTC): Workflow b7 build36/36, knowledge15/15 and worker19/19 passed on Maxis/exclusive Fedora DB. API92/93 had one new backlog fixture omission; corrected773 targeted approval12/12 passed0skip with35 cached prerequisites. Evidence b1d7d61ff integrated5a8e12405. Historical missing human proof remains preserved where applicable; combined CI pending.
   - Priority / evidence: P2; Source-backed. Owner: N-workflow. Status: checkpoint integrated; final runtime checks and recovery follow-ups pending.
   - Source: `api/src/services/workflow-runs.ts:264`; `worker/src/control/workflows.ts:658`.
   - Usability acceptance: Admin retry/skip/unblock remains possible without falsifying attribution or removing identity guards.
@@ -159,6 +175,7 @@ Each writer owns a dedicated `.worktrees/sol-audit-fixes-<scope>-20261014` check
   - Integration checkpoint: owner commit `9e7ecc595` reviewed and integrated/pushed as `c8c8e4309`. Final API gate remains unverified (last reported 45/46, zero skips); no accepted closure.
 
 - [ ] **N-18 — Concurrency admission fails to reserve admitted pending capacity**
+  - Current verification (23:18 UTC): Workflow b7 build36/36, knowledge15/15 and worker19/19 passed on Maxis/exclusive Fedora DB. API92/93 had one new backlog fixture omission; corrected773 targeted approval12/12 passed0skip with35 cached prerequisites. Evidence b1d7d61ff integrated5a8e12405. Historical missing human proof remains preserved where applicable; combined CI pending.
   - Priority / evidence: P2; Source-backed. Owner: N-workflow. Status: checkpoint integrated; final runtime checks and recovery follow-ups pending.
   - Source: `packages/team-admin/src/workflow-concurrency.ts:124`; `packages/team-admin/src/workflow-run-start.ts:56`.
   - Usability acceptance: Pending work reserves capacity; configured queue/skip behavior stays understandable and does not deadlock.
@@ -166,6 +183,7 @@ Each writer owns a dedicated `.worktrees/sol-audit-fixes-<scope>-20261014` check
   - Integration checkpoint: owner commit `9e7ecc595` reviewed and integrated/pushed as `c8c8e4309`. Final API gate remains unverified (last reported 45/46, zero skips); no accepted closure.
 
 - [ ] **N-19 — Manual workflow triggers bypass overlap admission**
+  - Current verification (23:18 UTC): Workflow b7 build36/36, knowledge15/15 and worker19/19 passed on Maxis/exclusive Fedora DB. API92/93 had one new backlog fixture omission; corrected773 targeted approval12/12 passed0skip with35 cached prerequisites. Evidence b1d7d61ff integrated5a8e12405. Historical missing human proof remains preserved where applicable; combined CI pending.
   - Priority / evidence: P2; Source-backed. Owner: N-workflow. Status: checkpoint integrated; final runtime checks and recovery follow-ups pending.
   - Source: `api/src/services/trigger-dispatch-workflow.ts:103`.
   - Usability acceptance: Manual and scheduled runs share limits and idempotency while manual Run stays reachable.
@@ -308,6 +326,7 @@ Each writer owns a dedicated `.worktrees/sol-audit-fixes-<scope>-20261014` check
   - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
 
 - [ ] **N-41 — Shutdown may not await in-flight maintenance sweeps**
+  - Current verification (23:18 UTC): Workflow b7 build36/36, knowledge15/15 and worker19/19 passed on Maxis/exclusive Fedora DB. API92/93 had one new backlog fixture omission; corrected773 targeted approval12/12 passed0skip with35 cached prerequisites. Evidence b1d7d61ff integrated5a8e12405. Historical missing human proof remains preserved where applicable; combined CI pending.
   - Priority / evidence: Source-backed by implementation owner; timer stop does not await running sweep. Owner: N-workflow. Status: shutdown barrier checkpoint integrated in c8c8e4309; final focused validation remains pending.
   - Source: `API maintenance and shutdown paths`; `architecture report`.
   - Usability acceptance: Verify bounded drain and idempotent recovery; do not extend shutdown indefinitely.
@@ -356,6 +375,7 @@ Each writer owns a dedicated `.worktrees/sol-audit-fixes-<scope>-20261014` check
   - Integration checkpoint: agent 7a74cd57a incorporated as c6d75b467. API focused run was 93/102; corrected rerun and issue-specific acceptance remain pending. See the progress log and boundary verification guide for limitations.
 
 - [ ] **N-48 — Agent cloning omits voiceName while copying speaking style**
+  - Current verification (23:18 UTC): Corrected identity API gate156/156 PASS,0fail/skip,36/36Turbo tasks35cached,2m25.842s on Maxis/exclusive602-migrated Fedora DB at ef5912e1a/source7f2354250. API typecheck remains active; required combined acceptance/CI pending.
   - Priority / evidence: P3; source-confirmed omission and voice standard requires both per-agent settings. Owner: N-identity. Status: coherent identity source series reviewed and integrated/pushed through 1dcf18c58 (base b65ad07d9 plus follow-ups). Changed-source lint and earlier prerequisites passed on Maxis; the new API/worker database gate, required worker rebuild and combined acceptance remain queued. No closure inferred from source integration.
   - Source: `api/src/services/agent-management.ts:63`; `packages/team-admin/src/agent-create.ts:292`.
   - Usability acceptance: Retain curated voice and speaking style in clones, preserving the existing prohibition on transferring personal provider/host consent; verify the actual clone result without adding UI.
@@ -382,6 +402,7 @@ Each writer owns a dedicated `.worktrees/sol-audit-fixes-<scope>-20261014` check
   - Integration checkpoint: agent 7a74cd57a incorporated as c6d75b467. API focused run was 93/102; corrected rerun and issue-specific acceptance remain pending. See the progress log and boundary verification guide for limitations.
 
 - [ ] **N-52 — Browser-cookie imports may cross selected-team scope**
+  - Current verification (23:18 UTC): Corrected identity API gate156/156 PASS,0fail/skip,36/36Turbo tasks35cached,2m25.842s on Maxis/exclusive602-migrated Fedora DB at ef5912e1a/source7f2354250. API typecheck remains active; required combined acceptance/CI pending.
   - Priority / evidence: Source-confirmed selected-team omission by implementation owner; runtime exploit not asserted. Owner: N-identity. Status: coherent identity source series reviewed and integrated/pushed through 1dcf18c58 (base b65ad07d9 plus follow-ups). Changed-source lint and earlier prerequisites passed on Maxis; the new API/worker database gate, required worker rebuild and combined acceptance remain queued. No closure inferred from source integration.
   - Source: `API security late report`; `browser import authorization`.
   - Usability acceptance: Preserve exact account/browser ownership and selected-team isolation without losing legitimate imports.
@@ -433,6 +454,7 @@ Each writer owns a dedicated `.worktrees/sol-audit-fixes-<scope>-20261014` check
   - Closure evidence: pending pushed fix, stable-callback/context-change tests, headless announcement verification, source review and integration.
 
 - [ ] **N-60 — Lost document-create response or editor remount can duplicate a document**
+  - Current verification (23:18 UTC): Frontend82b46d2e0/f9ebc928f reviewed and integrated/pushed6866e72f6/ada76a6b1. Durable original UUID/input, authenticated receipt, exact pending-command/CAS recovery and location-only move are wired. Owner26 unit+7draftUI PASS0skip, controlled HTTP real KnowledgeProvider/editor1280/390 lost response/reload/new words/quota journeys PASS; parent inspected restored mobile words and desktop quota evidence. Seven real server HTTP creation/move/publication cases passed atb7. Latest Admin Turbo/typecheck and combined CI pending.
   - Priority / evidence: P2; Source-confirmed by admin owner and parent request-path review. Owner: N-workflow API/knowledge and N-admin draft/editor. Status: server dfd0dd8ef plus corrected43a23e727 reviewed/integrated7e80a88b8/7d81e59b5. Receipt GET now takes the same scoped operation lock as POST, with deferred commit/rollback regressions. Source hold resolved; exclusive605 migrations passed, build and real database/HTTP gate running, frontend recovery pending. Admin strict durable-write preparation has seven local UI tests passed but is not API-wired. Explicit successful durable acknowledgement is required before POST, scoped to creation recovery; preserve current text/key and existing error/retry on failure, never mint another key. Full lost-response/remount and N68 deferred-ACK coverage remain pending.
   - Source: `admin/src/facades/knowledge/hooks.ts:useCreateKnowledgePage` posts without a creation operation identity; `api/src/routes/knowledge-base.ts` invokes `provider.createPage` on each admitted POST; `CreatePageInput.id` is internal-only. N-31's new acknowledged-page recovery currently lives in a mounted provider ref.
   - Usability acceptance: A lost create response and later retry/remount recover the same authorized document. Concurrent same-operation requests cannot duplicate it; changed payload or scope cannot reuse an unrelated result. Preserve drafts and existing documents, live authorization on replay, and the prohibition on arbitrary client-selected page IDs.
@@ -441,6 +463,7 @@ Each writer owns a dedicated `.worktrees/sol-audit-fixes-<scope>-20261014` check
   - Closure evidence: pending scoped commits, atomic/replay/conflict and cross-scope tests, headless lost-response/remount recovery, parent integration and required CI.
 
 - [ ] **N-61 — Core-document stale update can commit partial writes before staged-file cleanup**
+  - Current verification (23:18 UTC): Knowledge15/15 PASS0skip atb7 now includes rollback/native-core/shared-attachment overlap and invalid/deleted private-owner preservation. Source already integrated; workflow evidence b1d7d61ff integrated5a8e12405. Remaining boundary API gate and combined CI pending.
   - Priority / evidence: P2; Source-confirmed by parent and boundary owner; concurrent runtime reproduction pending. Owner: N-boundaries, preserving N-workflow page/publication locks. Status: correction and focused regressions assigned.
   - Source: `packages/knowledge/src/agent-core-migration.ts:updateAgentCoreDocuments` inserts versions and advances roles, then returns stale from inside the transaction when a later compare-and-swap fails. `agent-core-write.ts` treats stale as failure and deletes staged attachments. Native human core editing/restoration is permitted by `native-version-writer.ts`.
   - Usability acceptance: Both core documents update atomically or neither changes; a stale/conflicting edit keeps prior documents and bytes readable. Human editing and restore stay available. No committed attachment may be removed by failure cleanup.
@@ -448,6 +471,7 @@ Each writer owns a dedicated `.worktrees/sol-audit-fixes-<scope>-20261014` check
   - Closure evidence: pending scoped commits, deterministic second-role conflict/rollback and concurrent native-writer tests, retained-byte evidence, integration and required CI.
 
 - [ ] **N-62 — Shared document move hook omits the API's required position**
+  - Current verification (23:18 UTC): Frontend82b46d2e0/f9ebc928f reviewed and integrated/pushed6866e72f6/ada76a6b1. Durable original UUID/input, authenticated receipt, exact pending-command/CAS recovery and location-only move are wired. Owner26 unit+7draftUI PASS0skip, controlled HTTP real KnowledgeProvider/editor1280/390 lost response/reload/new words/quota journeys PASS; parent inspected restored mobile words and desktop quota evidence. Seven real server HTTP creation/move/publication cases passed atb7. Latest Admin Turbo/typecheck and combined CI pending.
   - Priority / evidence: P2; Source-confirmed by admin owner and parent; real-API browser reproduction pending. Owner: N-workflow API/knowledge and N-admin shared move hook. Status: dfd0dd8ef reviewed/integrated7e80a88b8 adds omitted-position append under the shared tree lock, preserves explicit reorder, and guards same-parent no-op with revision/core checks. Real-route concurrent-append and stale-revision tests authored; current workflow gate pending.
   - Source: `admin/src/facades/knowledge/finder-hooks.ts:useMovePages` posts only parentPageId; `api/src/contracts/knowledge-base.ts:MoveKnowledgePageBodySchema` requires position, consumed by the move route. Ordinary page PATCH strips parentPageId, so N-60 recovery cannot silently move via update.
   - Usability acceptance: Ordinary folder moves and explicit reorder both work, retain revision/team/share/destination checks and preserve the selected destination on recovery. Do not guess append position from a partial client list or duplicate the move implementation.
@@ -455,6 +479,7 @@ Each writer owns a dedicated `.worktrees/sol-audit-fixes-<scope>-20261014` check
   - Closure evidence: pending scoped commits, real-route movement/order/conflict/authorization regressions, headless normal move and edited recovery, integration and required CI.
 
 - [ ] **N-63 — Native restore and core-document updates acquire shared locks in opposite order**
+  - Current verification (23:18 UTC): Knowledge15/15 PASS0skip atb7 now includes rollback/native-core/shared-attachment overlap and invalid/deleted private-owner preservation. Source already integrated; workflow evidence b1d7d61ff integrated5a8e12405. Remaining boundary API gate and combined CI pending.
   - Priority / evidence: P2; Runtime-reproduced by N-boundaries on Maxis with its isolated PostgreSQL database: deterministic native-restore/core overlap returned PostgreSQL 40P01 (10 tests passed, one failed, zero skipped). Owner: N-boundaries. Status: prior policy/page/attachment correction integrated and owner knowledge11 passed deterministic native/core cases. Related create-path inversion now corrected in dfd0dd8ef/43a23e727, integrated7d81e59b5: inherited actual-owner policy prelock, held/revalidated space, and native-create/shared-attachment overlap regression. New runtime gate and combined acceptance remain pending. Owner found a source-invariant edge: create prelookup filters agent by organisation, while canonical index lookup follows the inherited private UUID without that filter, so an invalid foreign-org reference can acquire a policy lock late. Corrections1400b45ab and20105af6c reviewed and integrated/pushed as4667d5f22 anda4cf2ed2b: reject missing/foreign private owner before claims, then revalidate existence/current organisation from the held owner row after policy wait. Same-org overlap and deletion-during-wait regressions are authored but not yet run. No new exploit claim or issue ID.
   - Source: Core update acquires the agent tool-policy advisory lock before mapped page rows; the native version/restore path holds a page row before entering a callback requiring that advisory lock. This is separate from N-61 partial commits and related to N-51 attachment ordering.
   - Usability acceptance: Normal human restoration and agent updates can overlap without deadlock or losing either side's existing data; stale edits remain explicit and retryable. Preserve the failing concurrency test and historical records.
@@ -487,6 +512,7 @@ Each writer owns a dedicated `.worktrees/sol-audit-fixes-<scope>-20261014` check
   - Closure evidence: controlled browser observation plus parent source review; exact route/direct-query reproduction, focused and headless recovery tests, reviewed checkpoint/integration and required CI pending.
 
 - [ ] **N-68 — Late document-save acknowledgement discards newer edits or closes another editor**
+  - Current verification (23:18 UTC): Fix931c58f95 integrateda5ba20485; held-save new typing/scope/cancel/reopen/edit/unchanged-success journeys passed1280/390, including real Platform Skills router. Parent reviewed runtime and sampled fixed editor images. Followup durable recovery integrated6866e72f6. Latest Admin typecheck/combined CI remain pending.
   - Priority / evidence: P2; source-confirmed by owner and parent; owner reproduced through the real PageEditor in headless Chromium: hold save, type newer unsent words, release acknowledgement, and the actual title becomes empty. Failing assertion and external N68-before-late-ack-cleared.png preserved; parent inspected the cleared real-editor screenshot. Owner: N-admin, coordinated with N-workflow N-60 receipt contract. Status: scoped inner-editor lifecycle and authored-snapshot/owner guards being implemented; no fix pass yet.
   - Source: `admin/src/components/features/knowledge/PageEditor.tsx:197` awaits onSubmit then unconditionally clears the draft; fields/location/cancel remain usable while pending. `useKnowledgeMutations.ts:94` captures an editor, awaits create/update, then navigates/closes without checking current editor ownership or the current authored snapshot. Create-mode `KnowledgeEditorPane` also reuses its editor across draft scopes.
   - Failure: a delayed save can acknowledge an older submitted snapshot while newer words or another editor are current, then clear/close that newer work. This differs from N-60 duplicate creation after lost response/remount.
@@ -933,3 +959,10 @@ The original request for an exhaustive audit remains incomplete: enumeration is 
 - UOA complete default-harness run atb950 built successfully and settled2586pass75fail3skip across395 files. Owner reports fixture/delegate omissions, stale secret-shaped client-ID expectations and Admin revocation mocks among failures; complete failure grouping and fixes remain pending. No aggregate pass; no checkbox closed.
 - UOA owner states release and is checking child exit. Keep its reservation until confirmed; workflow focused database gate remains active atb7. Subsequent verification should rerun concrete failing groups after their fixes before repeating the aggregate gate. No wider exploratory audit.
 - Nessie identity owner notified that the UOA source/contract prerequisite is integrated. N03 consumer retirement and migration remain unfinished and governed by the existing authority/invalidation acceptance requirements.
+
+## Verified checkpoints at 2026-10-14 23:18 UTC
+
+- Identity reports156/156 API cases passed with zero skips, including dual-team status, legacy activation and all edit/activation races. API typecheck is still running; no overall acceptance.
+- Workflow final scoped handoff b1d7d61ff reviewed/integrated5a8e12405. Corrected773 approval12/12 PASS,0skip,35cached prerequisites; no unchanged full-suite rerun claimed. Owner released all children and stopped only its owned tunnel, preserving database/evidence.
+- N60/N62 frontend82b46d2e0 plus whitespace f9ebc928f reviewed/integrated6866e72f6/ada76a6b1. The only merge conflict was equivalent gap-watermark prose. Parent sampled mobile restored newer words and desktop quota retention. Scoped final Admin gate remains queued.
+- Parent Maxis Markdown884 documents, test discovery2898 files/41 packages and whitespace checks passed. All105 issue IDs remain; one accepted closure,104 open. No new audits or agents.
