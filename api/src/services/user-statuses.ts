@@ -44,6 +44,10 @@ const statusOwnerWhere = (owner: StatusOwner): Prisma.UserStatusWhereInput => ({
 const lockStatus = async (transaction: Prisma.TransactionClient, statusId: string): Promise<void> => {
   await transaction.$queryRaw`SELECT "id" FROM "user_statuses" WHERE "id" = ${statusId}::uuid FOR UPDATE`
 }
+const lockActiveScope = async (transaction: Prisma.TransactionClient, owner: StatusOwner): Promise<void> => {
+  const scope = JSON.stringify(['user-status-active', owner.organizationId, owner.userId, owner.teamId ?? null])
+  await transaction.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${scope}, 0))`
+}
 type RuleScope = 'fallback' | 'channel' | 'project'
 type CreateRuleInput = {
   agentEnabled?: boolean
@@ -274,12 +278,13 @@ export const setActiveUserStatus = async (
   statusId: string,
 ): Promise<UserStatusRecord> => {
   const status = await prisma.$transaction(async (transaction) => {
+    await lockActiveScope(transaction, owner)
     await lockStatus(transaction, statusId)
     const existing = await ensureStatus(transaction, owner, statusId)
     for (const rule of existing.rules) await validateRuleTargets(transaction, owner, rule)
     const claimed = await transaction.userStatus.updateMany({
       where: { id: statusId, ...statusOwnerWhere(owner) },
-      data: { teamId: owner.teamId ?? null },
+      data: { teamId: owner.teamId ?? null, isActive: false },
     })
     if (claimed.count !== 1) {
       throw new UserStatusServiceError(404, 'STATUS_NOT_FOUND', 'Status not found in the selected team')
@@ -289,7 +294,7 @@ export const setActiveUserStatus = async (
       data: { isActive: false, manualExpiresAt: null },
     })
     return transaction.userStatus.update({
-      where: { id: statusId, ...statusOwnerWhere(owner), teamId: owner.teamId ?? null },
+      where: { ...statusOwnerWhere(owner), id: statusId, teamId: owner.teamId ?? null },
       data: {
         isActive: true,
         teamId: owner.teamId ?? null,
@@ -305,9 +310,12 @@ export const clearActiveUserStatus = async (
   prisma: PrismaClient,
   owner: StatusOwner,
 ): Promise<void> => {
-  await prisma.userStatus.updateMany({
-    where: { ...statusOwnerWhere(owner), teamId: owner.teamId ?? null },
-    data: { isActive: false, manualExpiresAt: null },
+  await prisma.$transaction(async (transaction) => {
+    await lockActiveScope(transaction, owner)
+    await transaction.userStatus.updateMany({
+      where: { ...statusOwnerWhere(owner), teamId: owner.teamId ?? null },
+      data: { isActive: false, manualExpiresAt: null },
+    })
   })
 }
 

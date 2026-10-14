@@ -56,6 +56,13 @@ team sessions cannot rehome it. Invalid targets leave the saved template intact.
 Activation and rule creation, editing and deletion lock the same parent row;
 activation reloads and validates the saved rules after acquiring that lock.
 The focused database regression races target editing against activation.
+Manual-active uniqueness is scoped by organization/person/team, with a separate
+constraint for owner-private legacy NULL templates. Activation and clear take
+the same selected-team advisory transaction lock, so different templates in
+one team serialize without interfering with a sibling team's active status.
+Moving an active legacy template first claims it inactive inside the transaction
+before clearing and activating the selected team's choice. The index migration
+preserves all templates, rules and schedules.
 The old presence table remains during the
 rolling-deployment overlap. Overview provider-health counts are selected-team
 scoped. Voice clones retain voice name and speaking style while consent remains
