@@ -142,7 +142,8 @@ databaseTest('run billing origin survives replay and binds each child to its adm
       { ...attribution, projectId: null },
     ]) await assert.rejects(loadRunBillingOrigin(prisma, invalid, owner), /captured billing origin/)
     await assert.rejects(loadRunBillingOrigin(prisma, freeAttribution, 'other-owner'), /captured billing origin/)
-    assert.deepEqual(await loadRunBillingOrigin(prisma, { ...freeAttribution, projectId: undefined }, owner), freeClaims)
+    assert.deepEqual(await loadRunBillingOrigin(prisma,
+      { ...freeAttribution, projectId: undefined }, owner), freeClaims)
     const historical = await prisma.run.create({ data: {
       agentId: agent.id, threadId: thread.id, status: 'completed',
     } })
