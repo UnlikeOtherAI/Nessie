@@ -93,7 +93,8 @@ const FirstMessageForm = ({ sender, senders, choose, close, busy, onBusy }: {
     {isEmail && <><ComposerAttachments attachments={files} disabled={busy} />
       <div><CommsAttachButton disabled={busy} files={files} /></div></>}
     <FormError>{start.error ? t(code === 'SEND_KEY_REUSED' ? 'newEmail.changed'
-      : !isEmail && smsRefusals[code] ? smsRefusals[code] : lane + '.failed') : ''}</FormError>
+      : isEmail && ['NOT_FOUND', 'FORBIDDEN', 'REPLY_UNAVAILABLE'].includes(code) ? 'newEmail.unavailable'
+        : !isEmail && smsRefusals[code] ? smsRefusals[code] : lane + '.failed') : ''}</FormError>
     <FormActions>
       <button className="admin-button admin-button-secondary" disabled={busy} onClick={close}
         type="button">{t(lane + '.cancel')}</button>
