@@ -102,7 +102,7 @@ same-team shared agent **Helps when asked**, **Drafts for approval**, or
 **Replies automatically**. One agent may be the responder. Email sending
 still requires the separate channel activation and an active shared mailbox.
 The manager's agent-list DTO carries question settings for every provider.
-Unconfigured rows with default tool policy serialize `questionChannelId: null`,
+For example, a Meta role with default tool policy serializes `questionChannelId: null`,
 `questionChannels: []` and `questionToolPolicy: "default"`. Eligible channel
 choices are provided only for email; an unavailable saved target retains its ID.
 An email endpoint without an authorizable shared mailbox cannot gain an agent
