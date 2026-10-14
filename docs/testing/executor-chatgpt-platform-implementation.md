@@ -96,3 +96,9 @@ The ordinary wrapper must never duplicate personal liability or turn interrupted
 personal usage into estimated confirmed usage. The server-Codex retirement still
 requires the protected external compatibility floor and non-rolling holder stop
 proof before migration; see [the cutover guide](../deployment/server-codex-retirement.md).
+
+The combined trigger journey also exposed an existing async create race: an
+agent's editor reconciled its explicit conversation against the channel query's
+temporary empty list, then selected the first room after loading. It now waits
+for that shared channel read (and offers its standard retry on failure) before
+seeding the draft. The existing browser journey retains its conversation assertion.
