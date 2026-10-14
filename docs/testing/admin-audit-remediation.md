@@ -301,3 +301,13 @@ passed at both sizes, including the existing account-to-profile doorway; eight
 settled screenshots were inspected under the external nullable-self-name folder.
 The self-directory retains raw null for the shared avatar so a neutral text label
 never becomes different initials for the same person. UI checks stay local/headless.
+
+
+The current UOA self row does not read avatarUrl or avatarAttachmentId from the
+users directory: omitted canonical self fields stay absent and the shared avatar
+still receives the self ID for its authenticated BFF. Existing local no-IdP
+photo precedence remains unchanged. Focused positive/negative/current-self and
+local-photo regression passed 18 cases, zero skips. The affected 390px headless
+case injects stale directory URL/attachment fields and verifies zero requests for
+either; its profile/account screenshots were inspected. Prior unrelated rendered
+journeys were not repeated. Built-declaration verification remains coordinated.
