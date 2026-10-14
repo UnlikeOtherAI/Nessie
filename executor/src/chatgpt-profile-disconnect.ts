@@ -4,7 +4,7 @@ import { ExecutorChatgptDisconnectSchema, PersonalChatgptConnectIntentSchema } f
 import { z } from 'zod'
 import { executorApi } from './api-client.js'
 import { randomOAuthValue } from './chatgpt-oauth-provider.js'
-import { matchingChatgptPairing } from './chatgpt-profile-authority.js'
+import { validateChatgptPairingState } from './chatgpt-profile-authority.js'
 import type { ChatgptProfileRecord } from './chatgpt-profile-records.js'
 import { ChatgptProfileStore } from './chatgpt-profile-store.js'
 import { signExecutorDaemonPayload } from './daemon-signature.js'
@@ -12,6 +12,8 @@ import { PersonalInferenceGuard } from './personal-inference-guard.js'
 import { createPersonalStateMutation } from './personal-state-mutation.js'
 import { PersonalInferenceProtectionError } from './personal-inference-paths.js'
 import { ChatgptReceiptCustody } from './chatgpt-receipt-custody.js'
+import { WindowsServiceChatgptAuthority, windowsServiceExecutorId } from './chatgpt-windows-service-authority.js'
+import { loadExecutorState } from './state-store.js'
 
 export const chatgptProfileIntent = (profile: ChatgptProfileRecord) => PersonalChatgptConnectIntentSchema.parse({
   version: 1, kind: 'personal-chatgpt-connect', apiOrigin: profile.apiOrigin, executorId: profile.executorId,
@@ -21,7 +23,10 @@ export const chatgptProfileIntent = (profile: ChatgptProfileRecord) => PersonalC
 export const disconnectChatgptDelegation = async (
   stateDirectory: string, profile: ChatgptProfileRecord,
 ): Promise<void> => {
-  const state = await matchingChatgptPairing(stateDirectory, chatgptProfileIntent(profile))
+  if (windowsServiceExecutorId(stateDirectory)) {
+    return new WindowsServiceChatgptAuthority(stateDirectory).disconnect(profile)
+  }
+  const state = validateChatgptPairingState(await loadExecutorState(stateDirectory), chatgptProfileIntent(profile))
   const payload = { executorId: state.executorId, connectionEpoch: state.connectionEpoch!,
     observedAt: new Date().toISOString(), nonce: randomOAuthValue(), profileId: profile.profileId,
     serverOrigin: profile.apiOrigin, organizationId: profile.organizationId, teamId: profile.teamId }

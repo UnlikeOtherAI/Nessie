@@ -2,15 +2,14 @@ import { randomUUID } from 'node:crypto'
 import { PersonalChatgptConsoleOperationSchema, PersonalChatgptLocalOperationSchema,
   type PersonalChatgptConnectIntent } from '@nessie/schemas'
 import { ChatgptProfileStore } from './chatgpt-profile-store.js'
-import { loadExecutorState } from './state-store.js'
-import { prepareChatgptPairingPrincipal, matchingChatgptPairing } from './chatgpt-profile-authority.js'
+import { prepareChatgptPairingPrincipal, matchingChatgptPairing, readChatgptPairingReference } from './chatgpt-profile-authority.js'
 import { PersonalInferenceProtectionError } from './personal-inference-paths.js'
 
 /** The desktop supplies neither paths nor owner/team claims in its public operation. */
 export const resolveChatgptLocalOperation = async (stateDirectory: string, input: unknown) => {
   const operation = PersonalChatgptLocalOperationSchema.parse(input)
   const store = new ChatgptProfileStore()
-  const state = await loadExecutorState(stateDirectory)
+  const state = await readChatgptPairingReference(stateDirectory)
   const apiOrigin = new URL(state.apiBaseUrl).origin
   const selected = operation.operation === 'cancel' ? await store.operation(operation.operationId)
     : 'profileId' in operation && operation.profileId ? await store.read(operation.profileId) : null

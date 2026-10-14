@@ -114,9 +114,12 @@ administrator reaches the general control pipe. The signed session-zero CLI
 alone reads the machine key, sends the fixed server challenge/delegation purposes
 and validates the returned scope/fingerprint/digest. The pipe returns only public
 challenge or delegation authority; it never exports a machine key, provider
-token, OAuth callback or arbitrary signed blob. The interactive client adapter
-and persistent service-wide creation/inventory barrier remain unfinished, so
-this producer does not enable Windows OAuth.
+token, OAuth callback or arbitrary signed blob. The interactive client uses only
+an ephemeral `windows-service:<executor UUID>` reference and fresh public
+pairing/scope, challenge/confirm and disconnect projections. It never reads or
+copies the machine-key store, and a service refusal never falls back to a user
+machine key. Source, epoch, fingerprint, digest and confirmation nonce checks
+surround fresh pairing rereads. This producer alone does not enable Windows OAuth.
 
 The companion's signed native stdin bridge always addresses that service
 endpoint; it cannot borrow the user-session CLI machine key after a refusal.
@@ -146,3 +149,33 @@ fenced. The creator observes descendants while live and retains release handles
 until closure. This custody path is not a claim of credential-inaccessible sandbox
 isolation. Packaging, launch consumers and signed installed verification still
 gate activation; the unsigned native path never grants personal credentials.
+
+The Windows production service/tray launch their fixed CLI through the signed
+native `managed-runtime --` parent. It pins the administrator-owned ordinary
+release files without write/delete sharing, verifies the pinned helper publisher
+and format-1 `managedRuntimeGuardVersion: 2`, creates Node suspended in a named
+kill-on-close Job Object, and asks the authenticated service to independently
+bind the actual pipe helper, child generations, account/session and job before
+resuming. The parent retains the release and complete job until kernel process
+clearance. Development direct Node launches remain activation blockers.
+
+`managedCustody` is a closed public-only service protocol. Its service/SYSTEM
+store is `%ProgramData%\\Nessie Executor\\custody\\machine.json`, outside every
+pairing directory; unpair, process death, transport EOF and installer removal
+cannot erase its owner-bound fences. Inventory publishes the durable fence before
+the nonce-framed native ACK. `release\n` ends the inventory hold, not protection.
+Release-build Job Object/ConPTY launches acquire service-wide host leases; their
+release requires an independent full managed-job membership observation. Unknown,
+old, other-owner and session-zero Node runtimes conservatively block activation.
+Only fixed machine-attestation CLI work may launch through a foreign owner fence,
+and its caller must be the actual service/SYSTEM session-zero account.
+
+Revoke records the exact owner/epoch durably. Clear is a separate signed native
+interactive-owner operation: it pins the actual user root, verifies null public
+guard protection and absence of credentials, companion keys and abandoned secret
+drafts without reading them, then asks the service to prove every owner managed
+job and unknown credential-capable runtime gone. A still-live controller cannot
+claim clearance. Provider usage and receipt settlement do not constitute this
+proof. Shared platform consumers and a signed installed candidate still require
+integration verification before Windows personal authentication is eligible;
+unsigned tests or the existing older installed service supply no such evidence.
