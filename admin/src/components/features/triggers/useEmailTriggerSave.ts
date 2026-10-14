@@ -8,7 +8,7 @@ import type { SavedAgentTrigger } from '../../../facades/triggers/hooks'
 import type { TriggerFormState } from './trigger-config'
 import { emailAccountChoice } from './email-trigger-form'
 
-const setupErrorKeys: Readonly<Record<string, string>> = {
+export const emailTriggerSetupErrorKeys: Readonly<Record<string, string>> = {
   EMAIL_TRIGGER_INBOX_OVERRIDE: 'emailReceived.routingConflict',
   EMAIL_TRIGGER_READER_CONFLICT: 'emailReceived.routingConflict',
   EMAIL_TRIGGER_DESTINATION_UNAVAILABLE: 'emailReceived.destinationUnavailable',
@@ -62,7 +62,7 @@ export const useEmailTriggerSave = ({ onSaved, closeSaved, setError, form, enabl
         void navigate(triggerUrl(saved.trigger.id))
       } else { onSaved(saved.trigger); closeSaved() }
     } catch (error) {
-      const key = error instanceof ApiClientError && error.code ? setupErrorKeys[error.code] : undefined
+      const key = error instanceof ApiClientError && error.code ? emailTriggerSetupErrorKeys[error.code] : undefined
       setError(key ? t(key) : formErrorMessage(error, t('errors.saveFailed')))
     }
   } }

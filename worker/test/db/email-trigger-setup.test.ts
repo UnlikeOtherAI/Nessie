@@ -1,9 +1,12 @@
+import { dispatchMailboxArrival } from '../../src/control/mailbox-arrivals.js'
+import { dispatchEventTriggers } from '../../src/control/trigger-events.js'
+import { revalidateMailArrivalRun } from '../../src/run/execute/mail-arrival-admission.js'
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import { PrismaClient } from '@prisma/client'
-import { AuthorizedActionContextSchema, globalAgentHomeKey } from '@nessie/schemas'
+import { AuthorizedActionContextSchema, TriggerEventDispatchJobPayloadSchema, globalAgentHomeKey } from '@nessie/schemas'
 import { AGENT_DESIGNER_SLUG, configureEmailTrigger, ensurePersonalAssistantHome, mailAutomationSettings,
-  readEmailTriggerSetupOptions } from '@nessie/team-admin'
+  readEmailTriggerSetupOptions, updateAgentTrigger } from '@nessie/team-admin'
 import { runEmailTriggerSetupTool } from '../../src/run/pa-tools/email-trigger-setup.js'
 import type { BuiltinToolRuntimeContext } from '../../src/run/tool-types.js'
 import { runDatabaseTest } from './support.js'
@@ -188,6 +191,53 @@ runDatabaseTest('the live PA setup writer stamps an exact watch and preserves le
   assert.equal((await prisma.agentTrigger.findUniqueOrThrow({ where: { id: actualReader.id } })).targetChannelId,
     unbound.id, 'an explicit permitted destination edits the same canonical reader trigger')
   assert.equal(await prisma.agentTrigger.count({ where: { agentId: reader.id } }), 1)
+  const beforeEdit = await prisma.agentTrigger.findUniqueOrThrow({ where: { id: actualReader.id } })
+  const moved = await updateAgentTrigger(prisma, { organizationId: organization.id, triggerId: actualReader.id },
+    { targetChannelId: target.id }, { actorContext: actor, editor: { userId: user.id } })
+  assert.equal(moved?.id, actualReader.id, 'Edit moves the existing canonical trigger, never creates a duplicate')
+  assert.equal(moved?.targetChannelId, target.id)
+  assert.notEqual(moved?.targetThreadId,
+    beforeEdit.targetThreadId,
+    'a changed channel resolves its matching thread instead of retaining the old channel thread')
+  assert.deepEqual(moved?.config['filter'], (actualReader.config as Record<string, unknown>)['filter'])
+  assert.deepEqual(moved?.config['emailSource'], (actualReader.config as Record<string, unknown>)['emailSource'])
+  const receiptId = randomUUID()
+  await prisma.$transaction(tx => dispatchMailboxArrival(tx, { organizationId: organization.id,
+    accountId: shared.id, source: 'mailbox', userId: user.id, teamId: team.id,
+    receiptId, uidFrom: 41, uidUntil: 42, uidValidity: 9, folder: 'INBOX' }))
+  const arrival = await prisma.queueJob.findFirstOrThrow({ where: {
+    idempotencyKey: 'private-mail-arrival:' + shared.id + ':' + receiptId + ':' + team.id } })
+  const event = TriggerEventDispatchJobPayloadSchema.parse(arrival.payload)
+  await dispatchEventTriggers(prisma, event)
+  await dispatchEventTriggers(prisma, event)
+  const launched = await prisma.run.findFirstOrThrow({ where: { agentId: reader.id, triggerId: actualReader.id } })
+  assert.equal(launched.threadId, moved?.targetThreadId)
+  assert.equal(await prisma.run.count({ where: { agentId: reader.id, triggerId: actualReader.id } }), 1,
+    'real queued shared Review arrival starts once in its project channel, never a new private home')
+  const admission = { id: launched.id, agentId: reader.id, threadId: launched.threadId!,
+    organizationId: organization.id, triggerId: actualReader.id, triggerDeliveryId: launched.triggerDeliveryId }
+  assert.equal(await revalidateMailArrivalRun(prisma, admission), 'admitted')
+  await prisma.agentBinding.deleteMany({ where: { agentId: reader.id, channelId: target.id } })
+  assert.equal(await revalidateMailArrivalRun(prisma, admission), 'cancelled', 'queued retries recheck the exact target binding')
+  await prisma.agentBinding.create({ data: { agentId: reader.id, channelId: target.id } })
+  const currentMailbox = await prisma.mailboxConnection.findUniqueOrThrow({ where: { id: shared.id } })
+  const routing = currentMailbox.mailAutomationSettings
+  await prisma.mailboxConnection.update({ where: { id: shared.id }, data: { mailAutomationSettings: {
+    version: 1, teams: { [team.id]: { defaultAction: 'none', folderActions: { INBOX: 'none' }, routingTriggerIds: {} } } },
+  } })
+  assert.equal(await revalidateMailArrivalRun(prisma, admission), 'cancelled', 'No action does not borrow an old reader receipt')
+  await prisma.mailboxConnection.update({ where: { id: shared.id }, data: { mailAutomationSettings: routing! } })
+  await prisma.queueJob.deleteMany({ where: { OR: [{ id: arrival.id }, { payload: { path: ['runId'], equals: launched.id } }] } })
+  await prisma.run.update({ where: { id: launched.id }, data: { status: 'completed' } })
+  const editWhere = { organizationId: organization.id, triggerId: actualReader.id }
+  await prisma.channel.update({ where: { id: unbound.id }, data: { teamId: foreign.id } })
+  await assert.rejects(updateAgentTrigger(prisma, editWhere, { targetChannelId: unbound.id },
+    { actorContext: actor, editor: { userId: user.id } }), /readable channel/)
+  await prisma.channel.update({ where: { id: unbound.id }, data: { teamId: team.id, visibility: 'private' } })
+  await assert.rejects(updateAgentTrigger(prisma, editWhere, { targetChannelId: unbound.id },
+    { actorContext: actor, editor: { userId: user.id } }), /readable channel/)
+  const unchanged = await prisma.agentTrigger.findUniqueOrThrow({ where: { id: actualReader.id } })
+  assert.equal(unchanged.targetChannelId, target.id)
   assert.deepEqual((actualReader.config as Record<string, unknown>)['emailSource'], {
     version: 1, account: { kind: 'mailbox', id: shared.id },
   })

@@ -52,8 +52,13 @@ may select an already-bound, caller-readable channel in the selected team throug
 reader writer validates the binding, current team and channel visibility inside
 its account transaction. Explicit setup edits the same account reader trigger;
 omitting the destination preserves its saved channel, never silently moves it
-back to a private home. Existing Email received Edit uses the same trigger target
-validator. Private PA watches retain their own private channel/child restriction;
+back to a private home. Existing Email received Edit invokes the same readable, bound destination
+validator under the account/trigger locks after preparing the live selected-team
+requester proof. A channel move resolves a matching destination thread; omitting
+it preserves the existing target. The trigger ID, email source and filter survive
+that edit, and project-qualified channel labels distinguish each General.
+The generic trigger update MCP mirror carries the same live actor context and
+refuses unattended shared email destination changes. Private PA watches retain their own private channel/child restriction;
 Clients Draft uses its separate customer and Ask colleagues in destinations.
 
 For an enrolled shared mailbox, Draft setup calls
@@ -120,3 +125,11 @@ The Social comment selector offers only supported Facebook/Instagram providers.
 Email or SMS endpoints never acquire a misleading reconnect-for-comments option.
 Email received rows describe actual source facts and have no Run now action: a
 provider arrival supplies the message reference required by scoped admission.
+
+Canonical shared reader arrivals and queued-run retries admit the explicitly
+selected, currently readable and bound selected-team destination. They recheck
+the real account/source, captured launch person, current read/tool grant, routing
+trigger ID and effective folder choice; changing Inbox to No action or removing
+the binding closes an old queued receipt. Shared Review does not borrow private
+PA automatic consent or clear private/provider source lineage. Private PA and
+legacy personal notifications retain their immutable owner-home checks.

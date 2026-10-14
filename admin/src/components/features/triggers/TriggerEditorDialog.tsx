@@ -30,7 +30,7 @@ import {
 import { DocumentTriggerFields } from './DocumentTriggerFields'
 import { agentsForTriggerType } from './trigger-holders'
 import { groupDocumentRefusals } from './document-trigger-form'
-import { useEmailTriggerSave } from './useEmailTriggerSave'
+import { emailTriggerSetupErrorKeys, useEmailTriggerSave } from './useEmailTriggerSave'
 import { EventTriggerFields } from './EventTriggerFields'
 import { chosenInternalEvent, groupInternalEventRefusals, internalEventChannelRule } from './internal-event-form'
 import { internalEventSubject } from './internal-event-presentation'
@@ -302,7 +302,9 @@ export const TriggerEditorDialog = ({
         setFormError(refused.rest.length > 0 ? refused.rest.join(' ') : t('errors.fixMarkedFields'))
         return
       }
-      setFormError(formErrorMessage(error, t('errors.saveFailed')))
+      const emailErrorKey = isEmail && error instanceof ApiClientError && error.code
+        ? emailTriggerSetupErrorKeys[error.code] : undefined
+      setFormError(emailErrorKey ? t(emailErrorKey) : formErrorMessage(error, t('errors.saveFailed')))
     }
   }
 

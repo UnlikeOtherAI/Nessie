@@ -60,7 +60,7 @@ export const emailReceivedJourneys = async (browser, { name, options }) => {
     await dialog.getByLabel('Mailbox', { exact: true }).selectOption('0')
     assert.equal(await dialog.getByLabel('Event names', { exact: true }).count(), 0)
     assert.equal(await dialog.getByLabel('Event filter JSON', { exact: true }).count(), 0)
-    await dialog.getByLabel('Channel', { exact: true }).selectOption('60000000-0000-4000-8000-000000000002')
+    await dialog.getByLabel('Channel', { exact: true }).selectOption({ label: 'Nessie / #engineering' })
     await dialog.getByLabel('Instructions', { exact: true }).fill('Přečti e-mail, odpověď připrav ke kontrole.')
     await snapshot(page, 'email-review', width)
     await dialog.getByRole('button', { name: 'Create trigger', exact: true }).click()
@@ -73,6 +73,24 @@ export const emailReceivedJourneys = async (browser, { name, options }) => {
     assert.equal(created.body.account.kind, 'mailbox')
     assert.equal(Object.hasOwn(created.body, 'config'), false)
     assert.equal(Object.hasOwn(created.body, 'approved'), false)
+    assert.deepEqual(errors, [], name)
+    await context.close()
+  }
+  {
+    const { context, page, errors } = await openPage(browser, options, 'email-review-edit')
+    const dialog = page.getByRole('dialog', { name: 'Edit trigger', exact: true })
+    await dialog.getByLabel('Channel', { exact: true }).selectOption({ label: 'Nessie / #engineering' })
+    await snapshot(page, 'email-shared-edit-destination', width)
+    await dialog.getByRole('button', { name: 'Save changes', exact: true }).click()
+    await dialog.waitFor({ state: 'detached' })
+    const [updated] = await posted(page)
+    assert.equal(updated.path, '/api/triggers/60000000-0000-4000-8000-000000000086')
+    assert.equal(updated.body.targetChannelId, '60000000-0000-4000-8000-000000000002')
+    assert.deepEqual(updated.body.config.filter, { connectionId: '60000000-0000-4000-8000-000000000081' })
+    assert.deepEqual(updated.body.config.emailSource,
+      { version: 1, account: { kind: 'mailbox', id: '60000000-0000-4000-8000-000000000081' } })
+    await page.getByText('Nessie / #engineering', { exact: false }).first().waitFor()
+    await snapshot(page, 'email-shared-edit-readback', width)
     assert.deepEqual(errors, [], name)
     await context.close()
   }
