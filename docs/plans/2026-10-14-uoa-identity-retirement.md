@@ -1,0 +1,98 @@
+# UOA identity retirement: remaining migration
+
+Status: incomplete. The live-admission and selected-team fixes in the October
+audit do not retire the existing durable UOA copies. These copies violate the
+identity-authority standard even when described as non-authoritative mirrors.
+Do not add another mirror, operator fallback, synthetic identity or parallel
+local-password account to complete this work.
+
+## Required upstream contracts
+
+- Self profile: product-paired, original-subject/epoch asserted read of name,
+  email, avatar and pronouns, with a supported upstream mutation for editable
+  fields. Email changes require UOA's verified-email workflow; an unverified
+  local email write cannot stand in for it.
+- Historical display: exact original-organization, current-caller admission,
+  minimal author name/avatar or a removed-person tombstone. The reader must
+  retain the historical record's original org provenance. An author's removed
+  membership does not erase messages or transfer authorship to somebody else.
+- Background standing: the original author/approver's stable subject, org,
+  team and credential epoch, checked live. Legacy stored contexts without that
+  proof cannot acquire it from the operator or the newest account link.
+- Organization/team headers and paged active rosters: one UOA organization
+  binds one tenant, and one UOA team binds one local product team reference.
+  An organization-wide audience flag is product data; it does not authorize
+  copying UOA names, roles or membership into a second hierarchy.
+
+## Writer inventory
+
+`api/src/services/team-principal.ts` creates email/name/avatar fields for SSO
+principals and seeds membership rows. `uoa-profile-mirror.ts` updates profiles
+at exchange and refresh. `uoa-roles.ts` persists org/team roles, and
+`uoa-refresh-coordinator.ts`, `uoa-session-context.ts`, `team-context.ts` and
+`team-target.ts` project those memberships during renewal and team entry.
+`integrations.ts` maintains account and directory state.
+
+Organization/team provisioning, rename and refresh paths in the API and
+`packages/team-admin` retain UOA hierarchy labels. The directory memory cache
+is allowed only while bounded and non-authoritative, but its local degraded
+fallback and invitation-alert name/inviter payloads still persist or reuse
+UOA-owned display fields. PA DM creation currently persists a recipient's
+name in the channel label; an API-backed participant display must replace that
+label before the corresponding stored copies are cleared.
+
+## Reader inventory
+
+Self/account presentation: auth, signed-in accounts, profile/avatar relays,
+session renewal and team switcher/landing DTOs. The team-only directory added
+for the audit preserves doorways but does not repair the older profile or
+hierarchy writers.
+
+Historical/person presentation: message read/create and cards, thread activity,
+DM directory, calls, announcement audiences, agent cards, ticket assignees and
+reviewers, board-source identities, store reviews, worker mention alerts,
+message cards and Clients conversations. These require current-subject or
+historical-display adapters rather than `User.displayName/email/avatarUrl`.
+
+Authorization/background delivery: channel/project access, agent visibility,
+notifications and recipient selectors, team administration, refresh/context
+resolution, scheduled work and standing policies. Some request boundaries now
+read live UOA authority; remaining consumers must stop requiring or trusting
+OrganizationMember/TeamMember projections before those rows are deleted.
+Project and channel ACLs are product data and need a separate decision from
+IdP org/team membership.
+
+Client persistence: read-query caches must not durably serialize UOA profile,
+roster or hierarchy DTOs. Keep the UI's offline policy explicit and preserve
+product records while invalidating identity-derived cached payloads.
+
+## Ordered implementation and migration
+
+1. Add the shared transient API adapters with bounded in-memory caching,
+   definitive refusal versus retryable outage handling, exact-org provenance
+   and batch historical reads. Keep local no-IdP identity paths explicit.
+2. Convert self/account and historical DTO readers. Rename/deletion/removed
+   author tests must prove an old local row cannot affect the displayed person.
+   Preserve every profile/team-switcher doorway and existing product history.
+3. Replace org/team authority readers and background admission. Test membership
+   revocation, role downgrade, selected-team separation and upstream recovery
+   with unchanged stale local rows. Missing original provenance fails closed
+   without destroying the stuck work or its evidence.
+4. Stop every bound profile, org/team role and hierarchy-label writer. Bound
+   principals retain the stable local reference plus UOA subject and genuinely
+   product-specific extension data. Do not retain placeholder email/name values
+   to satisfy old schemas; make bound profile columns nullable and adapt DTOs.
+5. Add a migration that clears bound email/name/avatar/pronouns, password and
+   duplicate org/team memberships and labels after the adapters have replaced
+   their consumers. Preserve stable identifiers, authored product records,
+   original provenance and scoped encrypted OAuth relying-party credentials.
+   Do not change an applied migration. Audit mixed-deployment compatibility
+   before an irreversible contract phase.
+6. Verify against populated old-schema data, live rename/revocation/outage
+   fixtures, exact org/team 1:1 bindings, local-mode positive cases and the
+   existing profile/team entry browser journeys. No identity remains in a
+   durable fallback, invitation payload, DM label or client persistence cache.
+
+Completion requires the data migration and reader/writer audit, not merely
+successful live admission tests. The October audit's N03 remains open until
+that proof exists.
