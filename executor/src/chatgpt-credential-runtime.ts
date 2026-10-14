@@ -19,6 +19,7 @@ import { PersonalInferenceProtectionError } from './personal-inference-paths.js'
 import { runProfileChatgptHost } from './chatgpt-profile-host.js'
 import { clearChatgptOutboxKeys } from './chatgpt-profile-outbox.js'
 import type { createChatgptBackend } from './chatgpt-backend.js'
+import { windowsServiceReference } from './chatgpt-windows-service-authority.js'
 
 const refused = (): never => { throw new PersonalInferenceProtectionError('chatgpt_operation_fenced') }
 
@@ -30,9 +31,11 @@ export const runChatgptCredentialRuntime = async (args: string[], dependencies: 
   backendOptions?: Parameters<typeof createChatgptBackend>[1]
 } = {}): Promise<boolean> => {
   if (args[0] !== 'personal-chatgpt-credential') return false
-  if (args.length !== 7 || args[1] !== '--state-dir' || !args[2] || !isAbsolute(args[2])
+  const service = args[1] === '--service-executor'
+  if (args.length !== 7 || !args[2]
+    || (service ? process.platform !== 'win32' : args[1] !== '--state-dir' || !isAbsolute(args[2]))
     || args[3] !== '--profile-id' || args[5] !== '--operation-id') return refused()
-  const stateDirectory = resolve(args[2])
+  const stateDirectory = service ? windowsServiceReference(args[2]) : resolve(args[2])
   const profileId = z.string().uuid().parse(args[4])
   const operationId = z.string().uuid().parse(args[6])
   const store = new ChatgptProfileStore()
