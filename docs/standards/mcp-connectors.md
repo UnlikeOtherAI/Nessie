@@ -255,7 +255,8 @@ selection and waiting-run continuation use the same connector lifecycle and
 explicit tool-grant writers; see [Xero](xero.md). Connection-card changes publish
 `app.connection.updated` after commit on the requesting person's WebSocket
 lane, and its presenter rechecks current access before exposing any action.
-# Selected-team management boundary
+
+## Selected-team management boundary
 
 Low-level instance, OAuth and credential writes share `resolveMcpUserAccess`
 with the Apps surface. Callers pass the selected team; a missing team grants no
