@@ -1,4 +1,4 @@
-import { useState, type FormEvent, type ReactNode } from 'react'
+import { useId, useState, type FormEvent, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   NEWSLETTER_LIMITS,
@@ -86,6 +86,7 @@ export const NewCampaignDialog = ({ initialListId, lists, onClose, onCreated, pa
   const [pastId, setPastId] = useState(pastCampaigns[0]?.id ?? '')
   const [deleting, setDeleting] = useState<{ id: string; name: string } | null>(null)
   const [error, setError] = useState('')
+  const formId = useId()
   const past = useNewsletterCampaign(pastId || null)
   const saved = templates.data ?? []
   const listId = chosenList === null ? lists[0]?.id ?? '' : lists.some((list) => list.id === chosenList) ? chosenList : ''
@@ -109,8 +110,27 @@ export const NewCampaignDialog = ({ initialListId, lists, onClose, onCreated, pa
   }
 
   return (
-    <Dialog description={t('new.lead')} dismissDisabled={create.isPending} onClose={onClose} open size="lg" title={t('new.title')}>
-      <form className="grid gap-4 pt-3" onSubmit={submit}>
+    <Dialog
+      description={t('new.lead')}
+      dismissDisabled={create.isPending}
+      // The starting points run past a screen's height; Create stays in reach under them.
+      footer={(
+        <FormActions>
+          <button className="admin-button admin-button-secondary" disabled={create.isPending} onClick={onClose} type="button">
+            {t('actions.cancel')}
+          </button>
+          <button className="admin-button admin-button-primary" disabled={!name.trim() || create.isPending} form={formId}
+            type="submit">
+            {t('new.create')}
+          </button>
+        </FormActions>
+      )}
+      onClose={onClose}
+      open
+      size="lg"
+      title={t('new.title')}
+    >
+      <form className="grid gap-4 pt-3" id={formId} onSubmit={submit}>
         <FormField help={t('new.nameHelp')} label={t('new.name')} required>
           <Input autoFocus maxLength={NEWSLETTER_LIMITS.nameCharacters}
             onChange={(event) => setName(event.target.value)} value={name} />
@@ -179,14 +199,6 @@ export const NewCampaignDialog = ({ initialListId, lists, onClose, onCreated, pa
           ) : null}
         </fieldset>
         <FormError>{error}</FormError>
-        <FormActions>
-          <button className="admin-button admin-button-secondary" disabled={create.isPending} onClick={onClose} type="button">
-            {t('actions.cancel')}
-          </button>
-          <button className="admin-button admin-button-primary" disabled={!name.trim() || create.isPending} type="submit">
-            {t('new.create')}
-          </button>
-        </FormActions>
       </form>
       <DeleteTemplateDialog onClose={() => setDeleting(null)} template={deleting} />
     </Dialog>

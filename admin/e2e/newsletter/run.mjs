@@ -93,8 +93,18 @@ await assertFreshServersAvailable()
 const admin = await startAdmin({ reuseExisting: false })
 const browser = await launchBrowser()
 let shots = 0
-const shoot = async (target, name, options = {}) => {
-  await target.screenshot({ animations: 'disabled', path: resolve(output, name), ...options })
+/**
+ * An email is shown in a frame of its own, which takes its height once its fonts and pictures are in;
+ * a picture taken before that shows an empty card.
+ */
+const settle = async (tab) => {
+  await tab.waitForFunction(() => [...document.querySelectorAll('iframe[srcdoc]')]
+    .every((frame) => frame.contentDocument?.readyState === 'complete' && frame.offsetHeight > 1), null, { timeout: 60_000 })
+  await tab.waitForTimeout(500)
+}
+const shoot = async (tab, name, options = {}) => {
+  await settle(tab)
+  await tab.screenshot({ animations: 'disabled', path: resolve(output, name), ...options })
   shots += 1
 }
 
@@ -110,15 +120,6 @@ const see = (tab, text, timeout = 60_000) =>
   tab.locator('main').getByText(text, { exact: false }).locator('visible=true').first().waitFor({ timeout })
 const inDialog = (tab, text) => tab.getByRole('dialog').getByText(text, { exact: false }).first().waitFor({ timeout: 60_000 })
 const open = (tab, path, query = '') => tab.goto(`${FIXTURE}?${page(path, query)}`, { timeout: 120_000 })
-/**
- * An email is shown in a frame of its own, which takes its height once its fonts and pictures are in;
- * a picture taken before that shows an empty card.
- */
-const settle = async (tab) => {
-  await tab.waitForFunction(() => [...document.querySelectorAll('iframe[srcdoc]')]
-    .every((frame) => frame.contentDocument?.readyState === 'complete' && frame.offsetHeight > 1), null, { timeout: 60_000 })
-  await tab.waitForTimeout(500)
-}
 
 try {
   await mkdir(output, { recursive: true })
@@ -140,7 +141,6 @@ try {
       } else {
         await see(tab, screen.headline, 120_000)
       }
-      await settle(tab)
       await shoot(tab, `${screen.name}-${width}.png`, { fullPage: !screen.open && !screen.name.startsWith('builder') })
     }
 
@@ -158,17 +158,15 @@ try {
       await see(tab, 'Check before sending')
       await tab.getByRole('textbox', { name: 'Subject line' }).fill('Flow test subject')
       await tab.getByRole('combobox', { name: 'Address' }).selectOption({ label: 'Events ‹events@acmecoffee.cz›' })
-      await tab.getByRole('textbox', { exact: true, name: 'Name' }).fill('Acme Coffee events')
-      await tab.getByRole('textbox', { exact: true, name: 'Name' }).blur()
+      // A required field's name carries its mark.
+      await tab.getByRole('textbox', { name: /^Name/ }).fill('Acme Coffee events')
+      await tab.getByRole('textbox', { name: /^Name/ }).blur()
       await see(tab, 'Ready to go to Newsletter (1,840 people).')
       await tab.getByRole('button', { name: 'Edit the email' }).click()
       await see(tab, 'Subject: Flow test subject')
-      if (width >= 1024) {
-        await tab.getByRole('complementary', { name: 'Blocks and settings' }).getByRole('button', { name: /^Divider/ }).click()
-      } else {
-        await tab.getByRole('button', { exact: true, name: 'Add block' }).click()
-        await tab.getByRole('dialog').getByRole('button', { name: /^Divider/ }).click()
-      }
+      // A block is pressed as well as dragged; the builder draws each one twice, once as what is dragged.
+      if (width < 1024) await tab.getByRole('button', { exact: true, name: 'Add block' }).click()
+      await tab.getByTestId('drawer-item:Divider').getByRole('button', { name: /^Divider/ }).click()
       await see(tab, 'Saved')
       await press(tab, 'Done')
       await see(tab, 'Check before sending')
@@ -229,7 +227,7 @@ try {
       await see(tab, 'Showing 50 of 1,812')
       await tab.locator('main').getByRole('button', { name: 'Show more' }).click()
       await see(tab, 'Showing 100 of 1,812')
-      await tab.getByRole('searchbox', { name: 'Search recipients' }).fill('jana.novakova')
+      await tab.getByRole('searchbox', { name: 'Search recipients' }).fill('jana.novakova@')
       await see(tab, '1 person')
       await tab.getByRole('button', { name: 'Open Jana Nováková' }).click()
 

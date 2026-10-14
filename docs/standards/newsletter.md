@@ -202,9 +202,52 @@ member of the team may write, schedule and send to the team's lists, through
 a mailbox they may send from. Refusals carry a `NEWSLETTER_*` code
 (`NEWSLETTER_ERROR_CODES`) the admin maps to its own sentence.
 
+## The admin
+
+The screens are `admin/src/components/features/comms/newsletter/`; why each
+element is there is in
+[the campaigns UI plan](../plans/2026-10-13-newsletter-campaigns-ui.md).
+
+- **Everything is read and written through one facade**
+  (`admin/src/facades/comms-newsletter/hooks.ts`), under one query-key root,
+  so a send, a schedule or a settings change refreshes the lists, the open
+  campaign and its report together. The browser keeps nothing but what is
+  being typed. A page waits for its reads and says so; it never shows
+  "nothing here" before it knows.
+- **A draft saves as it changes**: a choice when it is made, a text field
+  when it is left or after a short rest, never on every key. A refusal is
+  said beside the control that caused it, in the admin's own sentence for
+  the `NEWSLETTER_*` code ([localization](localization.md)).
+- **Send and Schedule ask only after the audience is known.** Their dialog
+  starts the audience over (`restart`), repeats the request until `ready`
+  while showing how far the list has been read, and then states the exact
+  count and one line per reason people are left out. Nobody to send to
+  cannot be confirmed. The language the admin is showing the sender goes
+  with the send, the schedule and the test.
+- **A resend is made, then sent.** The dialog's two counts are the report's
+  `resendAudience`; Continue makes the campaign, whose own audience is then
+  worked out like any other's before it is sent. Left there, it is an
+  ordinary draft in the list.
+- **Numbers.** Every rate is a share of delivered emails
+  (`newsletterDelivered`); a campaign that is still going out shows how far
+  it has got and no rates. The recipients strip counts the whole send from
+  the campaign's `counts`; the rows, their total, the outcome filter and the
+  search are the route's.
+- **Where it shows on other pages.** A person's record
+  (`/comms/customers/…`) has a Newsletters section when newsletters skip an
+  address of theirs or a campaign reached them, with the action that undoes
+  a stop. A contact list's header has *Send a newsletter to this list*,
+  which opens New campaign with that list chosen
+  (`/comms/newsletter?new=1&list=<id>`, consumed once).
+- **The public page reads back what it wrote**: after it unsubscribes or
+  resubscribes, it reads the address's standing again and shows that.
+
 ## Verification
 
 - `pnpm exec turbo run test:newsletter` with `DATABASE_URL` exported: the
   schemas, team-admin, API and worker suites.
 - `pnpm --filter @nessie/admin test:e2e:newsletter`: every screen at desktop
-  and phone width over a mocked API, and the click-through journeys.
+  and phone width over a mocked API, and the click-through journeys. The
+  mocked API reads each request with the contract's schemas and fails the
+  suite on one the real API would refuse; the record page and the contact
+  list's door run on the routed admin.

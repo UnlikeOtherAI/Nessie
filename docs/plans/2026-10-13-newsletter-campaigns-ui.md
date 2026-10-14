@@ -1,8 +1,11 @@
 # Newsletter: campaigns, reports, resends, the builder and the unsubscribe page
 
-Status: design pass over mock data, for Ondrej's review (2026-10-13).
-Nothing here is wired to the API; see "What is still mocked". The reference
-was Mailchimp's campaign list, report and unsubscribe breakdown, read in his
+Status: built on the API contract (2026-10-14). The design below was drawn
+over mock data and reviewed on 2026-10-13; every screen now reads the routes
+in [the newsletter standard](../standards/newsletter.md) through
+`admin/src/facades/comms-newsletter/hooks.ts`, and "What the real contract
+changed" lists where the reviewed pictures had to move. The reference was
+Mailchimp's campaign list, report and unsubscribe breakdown, read in Ondrej's
 account on the day; audiences there are Nessie's contact lists.
 
 ## What a person can do
@@ -149,56 +152,88 @@ says how to get a fresh one.
 | A/B test two subjects | — | Not in this pass; *Resend…* with a new subject is the manual form |
 | Automate a welcome email to new subscribers | — | Not in this pass: an automation, not a campaign |
 
+## What the real contract changed (2026-10-14)
+
+The approved design stands. These are the places where real data made the
+mock's version untrue, and what the screens do instead.
+
+- **Send and Schedule work out the audience first.** The footer's button is
+  *Send…*, not *Send to 1,840 people*: 1,840 is the list, and who gets the
+  email is only known once the list has been read from the CRM as the person
+  sending. The dialog shows the read ("Reading the list: 700 of 1,840"), then
+  the exact count and one line per reason people are left out (unsubscribed,
+  mail bounced before, no email address, a record the CRM would not show,
+  a second record with the same address), and only then its button, *Send to
+  1,812 people*. Nobody to send to is said plainly and cannot be confirmed.
+  Schedule adds that the audience is fixed now, and that people who join
+  before it goes out are who *Resend* is for.
+- **From is a mailbox and a name.** The address is one of the team mailboxes
+  the person may send from; with none, the row says so and links to Admin ›
+  Email addresses.
+- **A draft saves as it changes**: a choice when it is made, a text field
+  when it is left or after a short rest. A refusal is said under the control.
+- **Scheduled** has no *Send now*: sending needs a draft and a fresh
+  audience, so the way is *Unschedule*, then *Send…*. A scheduled campaign is
+  not deleted from its page; it is unscheduled first.
+- **A campaign going out** says how far it has got ("Sent to 400 of 1,812")
+  in the list and on its page, and, when the send has paused, why and when it
+  carries on by itself. Rates appear once it has all gone.
+- **The report** has no "Marked as spam" (nothing reports it). Under the
+  tiles: delivered, the emails the mail server did not take, and who on the
+  list was left out and why.
+- **Recipients** are the server's pages: the strip and the search are its
+  query, "Showing 50 of 1,812" is its total, *Show more* loads the next page.
+  Two more outcomes exist while a send is going out: *Not sent yet* and
+  *Could not be sent*, with the mail server's own words.
+- **Resend** is two steps: the choice and the subject, then — once the
+  resend exists as a campaign — its own audience and the send. Left halfway,
+  it is a draft in the list, and the dialog says so.
+- **Leaving is from a list or from every newsletter**, not from "all mail":
+  the report, the recipients and the help rail say *Left this list* and *Left
+  every newsletter*.
+- **The unsubscribe page never shows a list's name** (it is the team's own
+  label): the choices are *This mailing list* and *Every newsletter from
+  Acme Coffee*. Links do not expire, so the "expired" state is gone; a link
+  that names nobody says it is not valid.
+- **A saved template can be deleted** from New campaign, after it asks.
+- **A person's record** has a *Newsletters* section when there is something
+  to say: an address newsletters skip, why, and the one action that undoes
+  it; and the last campaigns they got, each opening its campaign.
+- **A contact list's header** has *Send a newsletter to this list*, which
+  opens New campaign with that list chosen.
+
 ## The data
 
-`newsletter-model.ts` is the shape the API will answer with:
+The contract is `@nessie/schemas` (`newsletter.ts`, `newsletter-email.ts`):
+a campaign summary and its `counts`, the report (totals, the first day,
+links, reasons, who was skipped, the resend's two counts), recipients a page
+at a time, templates, settings, senders, agents, and a record's standing.
+**The people are the CRM's**: a recipient names a CRM record by reference,
+and a row opens that record's page. A list is the Contacts section's
+`GET /api/comms/contact-lists` row.
 
-- `Campaign`: name, subject, preview text, sender, `listId`, `agentId`
-  (null inherits), `status` draft / scheduled / sending / sent, `content`
-  (the block document), `scheduledFor`, `sentAt`, `resend` (`of` the
-  original, `newPeople`, `unopened`), `stats`.
-- `CampaignStats`: recipients, delivered, bounced, unique and total opens
-  and clicks, `unsubscribed { list, all }`, complaints, the first day by
-  hour, the links with unique and total clicks, the unsubscribe reasons.
-- `RecipientActivity`: a contact id, the outcome (opened, did not open,
-  clicked, bounced, unsubscribed), opens, clicks, last activity, and for an
-  unsubscribe its scope and reason. **The contact itself is the CRM's**;
-  the newsletter stores nothing contact-shaped and a row opens the
-  contact's page. Subscription and unsubscribe become facts on the contact
-  in the CRM, where the agent and every other surface read them.
-- `ContactList` is the other session's `GET /api/comms/contact-lists` row
-  (`id`, `name`, `count`, `createdAt`), team-wide.
-- `FollowUpSettings`: one default agent and a choice per list; the
-  campaign's own choice wins, then the list's, then the default
-  (`effectiveAgent`).
-- `EmailTemplate`: a preset of Nessie's or one the team saved.
+`newsletter-model.ts` holds only what the pages work out from those types,
+kept pure and tested (`admin/test/newsletter-model.test.ts`): rates as a
+share of delivered emails, the team's own average and what counts as clearly
+above or below it, the home's strip and order, the recipients strip's counts,
+and the reasons people were left out, in the order they are shown. Who
+follows up (`newsletterEffectiveAgent`) and what a draft still needs
+(`newsletterMissingSteps`) are the contract's own functions, so the server
+and the page give one answer.
 
-The email (`email-blocks.ts`): a style (font family, text, accent and
-background colours) and a column of blocks — logo, heading, text, picture,
-button, two columns, divider, space — two deep at most. Every change is a
-pure function (`insertBlock`, `moveBlock`, `nudgeBlock`, `updateBlock`,
-`duplicateBlock`, `removeBlock`, `updateStyle`), so the canvas, the
-designer agent's tools and the tests edit through one door.
+The email is one document, the builder's own; see the standard's "The
+email".
 
 ## Agents and tools
 
-Everything a person presses is one function in `newsletter-store.ts`
-(`createCampaign`, `updateCampaign`, `send`, `schedule`, `unschedule`,
-`resendCampaign`, `duplicateCampaign`, `saveTemplate`, `setFollowUp`,
-`setPicturesFolder`, `uploadPicture`), and the block functions above. The
-MCP tools for agents are these same functions, one tool each, under the
-personal-assistant rule that a tool mirrors its route's authorisation
-([personal-assistant tools](../standards/personal-assistant-tools.md)):
-`newsletter_campaign_create`, `newsletter_campaign_update`,
-`newsletter_content_set` (the whole block document, or one block change),
-`newsletter_send`, `newsletter_schedule`, `newsletter_resend`,
-`newsletter_report_read`, `newsletter_recipients_read`,
-`newsletter_template_list` / `_save`. The follow-up agent is woken by
-internal events on open, click and unsubscribe, with the contact and the
-campaign ([internal events](../standards/internal-events.md)); its home
+Everything a person presses is one mutation in
+`admin/src/facades/comms-newsletter/hooks.ts` over one route, and each route
+is a function in `@nessie/team-admin` that its agent tool calls too
+([personal-assistant tools](../standards/personal-assistant-tools.md)); the
+standard's "Agents" lists them. The follow-up agent is told what recipients
+did in batches ([internal events](../standards/internal-events.md)); its home
 conversation is where "Open your conversation with Scout" leads. The
-newsletter designer beside the canvas is the Agent Designer's chat panel
-(`DesignerChat`, given an identity) over the same block functions.
+newsletter designer beside the canvas is the Agent Designer's chat panel.
 
 ## The naive-user review (2026-10-13)
 
@@ -300,24 +335,31 @@ list page's header actions in `CommsContactsPage.tsx` (built while
 heading and Contacts `header.menu`; this branch's Newsletter group) as does
 `CommsSidebarNav.tsx`.
 
-## What is still mocked
+## The fixture
 
-`newsletter-store.ts` holds the data in memory and every page reads it:
-`newsletter-mock-data.ts` seeds a year of Acme Coffee's letters, and a
-send settles its report at once (`mockStatsForSend`). Recipients are
-generated per campaign. The designer answers with one honest sentence. The
-unsubscribe page takes its state from the token's word. The other six
-locales carry the English catalog until the wording is settled. The API,
-the events, the MCP tools, the sending itself and the Google Fonts
-catalogue are all to build.
+`admin/e2e/newsletter/` mounts the same components the routed pages wire,
+over an API mocked in the browser: `mock-api.ts` answers `fetch` from a
+year of Acme Coffee's letters in the contract's shapes (`mock-data.ts`),
+reads every request with the contract's own schemas, and throws a page error
+for a request the real API would refuse — so a screen that posts the wrong
+shape fails the suite. Audience resolution takes three requests, a send
+becomes a campaign going out, and the public unsubscribe routes and the
+Documents routes the pictures use are answered too. The record page and the
+contact list's door are pictured on the routed admin itself, over the CRM
+suite's fixture.
 
-Run it:
+Run it (the ports are this worktree's; see AGENTS.md → "Ports"):
 
 ```sh
 pnpm --filter @nessie/admin test:e2e:newsletter
 ```
 
-Pictures land in `e2e/screenshots/newsletter/` (or `NEWSLETTER_SHOTS_DIR`);
-`NEWSLETTER_ONLY=name,name` reruns a few screens and `NEWSLETTER_FLOW=0`
-skips the two click-throughs. The fixture's query switches are listed at the
+Pictures land in `e2e/screenshots/newsletter/` (or `NEWSLETTER_SHOTS_DIR`)
+at 1280 and 390 px. `NEWSLETTER_ONLY=name,name` reruns a few screens,
+`NEWSLETTER_WIDTHS=390` one width, `NEWSLETTER_FLOW=0` skips the journeys
+and `NEWSLETTER_IN_CONTEXT=0` the record page and the list's door. The
+fixture's query switches, one per state a screen can be in, are listed at the
 top of `admin/e2e/newsletter/fixture.tsx`.
+
+The other six locales carry the English catalog until the wording is
+translated.
