@@ -9,8 +9,11 @@ favorites and project navigation never discover these internal rooms.
 and endpoint admission as the exact Activity read, then counts and reads only
 that room's threads with a non-deleted, top-level, non-system update. It uses
 the shared keyset cursor, stable `createdAt DESC, id DESC`
-order, `limit + 1` records, and one latest non-deleted top-level non-system
-message timestamp per returned thread. No prompt, message body or identity
+order and `limit + 1` records. PostgreSQL then groups message timestamps
+only for that bounded page of ids, returning at most one latest non-deleted
+top-level non-system timestamp per thread. A nested Prisma relation `take: 1`
+is deliberately avoided: its default query strategy reads all matching
+messages before applying the per-thread limit in memory. No prompt, message body or identity
 profile is copied into the history contract. Previous reverses the same bounded
 query. The bare Activity read also prefers reviewable work before an empty
 thread fallback. Foreign cursors cannot widen the room. Original thread ids
@@ -32,6 +35,8 @@ pnpm exec turbo run test:clients-ownership --filter=@nessie/api --filter=@nessie
 The API history regression creates eight retained threads with tied dates,
 a kickoff-only newest thread, an older agent notice and a deleted-only thread.
 Only the five reviewable threads become table rows; no records are removed.
+One contains 251 visible messages; a SQL-shape regression rejects raw message
+row materialization and requires the page-id-bounded timestamp aggregate.
 It checks
 forward/backward pages, exact links, foreign room/thread rejection, selected-team
 isolation even with membership in both teams, and revoked/foreign admission.
