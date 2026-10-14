@@ -18,7 +18,8 @@ for (const scenario of ['insufficient', 'reserve_outage', 'lost_claim', 'claim_t
       try {
         await allocateSmsNumber(f.deps, f.actor, { numberId: f.number.id, revision: 0, teamId: f.teams[0]!.id,
           name: 'SMS', description: '' })
-        const allocation = await f.prisma.smsAllocation.findFirstOrThrow({ where: { numberId: f.number.id, endedAt: null } })
+        const allocation = await f.prisma.smsAllocation.findFirstOrThrow({
+          where: { numberId: f.number.id, endedAt: null } })
         await f.prisma.smsNumber.update({ where: { id: f.number.id }, data: { status: 'active', routingReady: true } })
         await f.prisma.commsEndpoint.update({ where: { id: allocation.endpointId }, data: { status: 'active' } })
         await f.prisma.commsEndpointGrant.create({ data: { endpointId: allocation.endpointId, userId: user.id,
@@ -94,7 +95,8 @@ for (const scenario of ['insufficient', 'reserve_outage', 'lost_claim', 'claim_t
         assert.equal(receipts, scenario === 'accepted_failed' ? 1 : 0)
       } finally {
         await f.prisma.commsEndpointGrant.deleteMany({ where: { userId: user.id } })
-        await f.prisma.commsConversation.updateMany({ where: { organizationId: f.organizationId }, data: { assignedUserId: null } })
+        await f.prisma.commsConversation.updateMany({ where: { organizationId: f.organizationId },
+          data: { assignedUserId: null } })
         await f.prisma.commsMessage.updateMany({ where: { authorUserId: user.id }, data: { authorUserId: null } })
         await f.prisma.user.delete({ where: { id: user.id } })
       }
