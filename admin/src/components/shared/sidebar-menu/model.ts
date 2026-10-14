@@ -30,6 +30,8 @@ export type SidebarMenuCount = {
 export type SidebarMenuChildren =
   | {
     items: SidebarMenuItem[]
+    /** A movable subset; headings and fixed destinations keep their positions. */
+    reorder?: SidebarMenuReorder
     /**
      * The rest of a list cut short, one press away: it loads more of the same
      * list in place. `busy` while that is on its way, when a press does
@@ -47,6 +49,15 @@ export type SidebarMenuChildren =
   }
   | { label: string; status: 'loading' }
   | { message: string; onRetry: () => void; retryLabel: string; status: 'error' }
+
+export type SidebarMenuReorder = {
+  ids: string[]
+  onReorder: (ids: string[]) => void
+  handleLabel: (label: string) => string
+  instructions: string
+  announcement: (label: string, position: number, count: number) => string
+  cancelled: (label: string) => string
+}
 
 /**
  * Children that load later. The adapter is a component in the surface's own
@@ -204,6 +215,11 @@ export type SidebarMenuGroup = {
     collapsible?: boolean
     icon?: IconName
     label: string
+    /**
+     * The header's "+" opens a short menu instead of doing one thing:
+     * Contacts' Add contacts / New list. One of `action` and `menu`.
+     */
+    menu?: { items: SidebarMenuAction[]; label: string }
     startsCollapsed?: boolean
   }
   id: string

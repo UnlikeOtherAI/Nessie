@@ -38,7 +38,7 @@ const LazyFold = ({ children, summary, testId }: { children: ReactNode; summary:
 const MessageDetails = ({ agentId }: { agentId: string }) => {
   const { t } = useTranslation('agentPage')
   const resetMessagePage = usePagedListReset('agentMessages-')
-  const messageList = usePagedList<AgentMessage, AgentMessagePage>({
+  const messageList = usePagedList<AgentMessage, AgentMessagePage>({ preferenceKey: 'agent-messages',
     items: (page) => page.items,
     paramPrefix: 'agentMessages-',
     path: `/api/agents/${agentId}/messages`,

@@ -1,7 +1,7 @@
 import type { PrismaClient } from '@prisma/client'
 
 /**
- * Standing consent for an agent to send email as a person without asking each
+ * Standing consent for an agent to act on Calendar as a person without asking each
  * time, modelled on `ScopeDisclosureGrant`.
  *
  * Evaluation is a single exact-key lookup — no wildcard, no inheritance, no
@@ -282,7 +282,7 @@ export const resolveStandingConsentForToolCall = async (
     interactive: boolean
   },
 ): Promise<StandingConsentDecision> => {
-  if (!input.requestingUserId) return { outcome: 'ask' }
+  if (input.toolName === 'gmail_draft_send' || !input.requestingUserId) return { outcome: 'ask' }
 
   // A calendar write is gated because it MAILS PEOPLE. With no guests to
   // notify, nobody is contacted and there is nothing for a person to approve —
@@ -302,9 +302,8 @@ export const resolveStandingConsentForToolCall = async (
   // Cancelling notifies whoever was invited and the caller cannot prove there
   // were none, so it always reaches the grant.
   //
-  // Everything gated resolves against the owner's mailbox grant. Only a
-  // draft-backed send can be judged: a direct send has no durable projection,
-  // no hold and no undo, so it always asks whatever the grant says.
+  // Calendar notifications resolve against the owner's mailbox grant. Only a
+  // Calendar notification can be judged. Gmail always asks, regardless of the grant.
   const connectionId = await resolveGatedConnectionId(prisma, {
     ...input,
     requestingUserId: input.requestingUserId,
@@ -336,8 +335,7 @@ export const resolveStandingConsentForToolCall = async (
 /**
  * The mailbox a gated tool call acts on.
  *
- * A draft names its connection; a calendar call does not, so it resolves the
- * caller's single active Google account — and refuses when there are two,
+ * A Calendar call resolves the caller's single active Google account — and refuses when there are two,
  * because a grant is per mailbox and guessing which one would spend the wrong
  * person's consent.
  */
@@ -350,19 +348,6 @@ const resolveGatedConnectionId = async (
     requestingUserId: string
   },
 ): Promise<string | null> => {
-  if (input.toolName === 'gmail_draft_send') {
-    const draftId = input.args.draftId
-    if (typeof draftId !== 'string') return null
-    const draft = await prisma.gmailDraftAction.findFirst({
-      where: {
-        id: draftId,
-        organizationId: input.organizationId,
-        ownerUserId: input.requestingUserId,
-      },
-      select: { connectionId: true },
-    })
-    return draft?.connectionId ?? null
-  }
   if (!input.toolName.startsWith('calendar_')) return null
   const connections = await prisma.commsConnection.findMany({
     where: {

@@ -12,6 +12,8 @@ import {
 } from '@nessie/agent-mail'
 import { createHash } from 'node:crypto'
 import { z } from 'zod'
+import { EmailAttachmentIdsSchema } from '@nessie/schemas'
+import { loadRunEmailAttachments } from './email-attachments.js'
 import { resolveWorkerAtRestKeyRing } from '../../at-rest-key-ring.js'
 
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from '../tool-types.js'
@@ -55,6 +57,7 @@ const ReadSchema = CommonSchema.extend({
 }).strict()
 
 const SendSchema = CommonSchema.extend({
+  attachmentIds: EmailAttachmentIdsSchema.optional(),
   bcc: z.array(z.string()).max(50).optional(),
   cc: z.array(z.string()).max(50).optional(),
   folder: z.string().trim().min(1).max(200).optional(),
@@ -156,12 +159,15 @@ export const runMailboxReadTool = async (
 ): Promise<ToolExecutionResult> => {
   const args = ReadSchema.parse(input)
   const mailbox = await useMailbox(context, args.connectionId)
-  const endpoints = await openMailboxEndpoints(context.prisma, mailbox, encryptionSecret())
+  const endpoints = await openMailboxEndpoints(context.prisma, mailbox,
+    context.atRestEncryptionKeyRing ?? encryptionSecret())
 
   const message = await runAgainstMailbox(context, mailbox, () =>
-    readMailboxMessage(
+    (context.commsMailboxRead ?? readMailboxMessage)(
       endpoints,
-      { uid: args.uid, ...(args.folder ? { folder: args.folder } : {}) },
+      { uid: args.uid, ...(args.folder ? { folder: args.folder } : {}),
+        ...(context.runContext?.emailTriggerReply
+          ? { uidValidity: Number(context.runContext.emailTriggerReply.payload['uidValidity']) } : {}) },
       mailboxDialOptions(),
     ))
   if (!message) {
@@ -226,7 +232,9 @@ export const runMailboxSendTool = async (
     throw new Error('A connected-mail send needs its accountable owner and durable tool-call identity.')
   }
   const executionId = mailboxSendExecutionId(context.run.id, context.toolCallId)
+  const files = await loadRunEmailAttachments(context, args.attachmentIds)
   const result = await runAgainstMailbox(context, mailbox, () => dispatchMailboxSendAction(context.prisma, {
+    attachments: files.map((file) => ({ filename: file.filename, contentType: file.mime, content: file.bytes })),
     clientRequestId: executionId,
     connection: mailbox.connection,
     mail: {

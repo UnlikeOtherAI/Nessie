@@ -19,16 +19,19 @@ import {
   listConnectedMailThreads,
   readMailboxSendAction,
   readConnectedMailConversation,
+  readConnectedMailAttachment,
   sendConnectedMailboxMail,
   sendDraftForUser,
   updateDraftForUser,
 } from '@nessie/team-admin'
 import type { FastifyInstance, FastifyRequest } from 'fastify'
 import { z } from 'zod'
+import { EmailAttachmentError, fileContentDisposition } from '@nessie/runtime'
 
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { isOriginAllowed } from '../lib/server-origin-policy.js'
 import { emitAuditEvent } from '../services/audit.js'
+import { loadMailSendFiles } from '../services/mail-send-files.js'
 import type { RouteDeps } from './types.js'
 
 const AccountParamsSchema = z.object({
@@ -114,6 +117,10 @@ export const registerConnectedMailRoutes = (app: FastifyInstance, deps: RouteDep
     }
   }
   const fail = (reply: Parameters<typeof sendApiError>[0], error: unknown) => {
+    if (error instanceof EmailAttachmentError) {
+      sendApiError(reply, 400, error.code, 'Email attachments are unavailable or too large')
+      return reply
+    }
     if (error instanceof ConnectedMailError) {
       sendApiError(
         reply, connectedMailStatus(error), error.code, 'Mail account is unavailable', undefined,
@@ -188,6 +195,28 @@ export const registerConnectedMailRoutes = (app: FastifyInstance, deps: RouteDep
     } catch (error) { return fail(reply, error) }
   })
 
+  app.get('/api/mail/accounts/:source/:accountId/threads/:threadId/messages/:messageId/attachments/:attachmentIndex',
+    async (request, reply) => {
+      const resolved = actor(request, reply)
+      if (!resolved) return reply
+      noStore(reply)
+      const params = parseInput(ConnectedMailConversationParamsSchema.extend({
+        messageId: z.string().min(1).max(500), attachmentIndex: z.coerce.number().int().min(0).max(99),
+      }), request.params, reply, 'params')
+      const query = parseInput(z.object({ folder: z.string().min(1).max(500).optional() }).strict(), request.query, reply, 'query')
+      if (!params || !query) return reply
+      try {
+        const file = await readConnectedMailAttachment(prisma, resolved.mailActor, { ...params, ...query }, serviceDeps)
+        reply.header('Content-Type', file.contentType)
+        reply.header('Content-Length', file.content.byteLength)
+        reply.header('Content-Disposition', fileContentDisposition('attachment', file.filename))
+        reply.header('X-Content-Type-Options', 'nosniff')
+        reply.header('Content-Security-Policy', "default-src 'none'; sandbox")
+        reply.header('Referrer-Policy', 'no-referrer')
+        return reply.send(file.content)
+      } catch (error) { return fail(reply, error) }
+    })
+
   app.get('/api/mail/accounts/:source/:accountId/send-actions/:actionId', async (request, reply) => {
     const resolved = actor(request, reply)
     if (!resolved) return reply
@@ -222,6 +251,8 @@ export const registerConnectedMailRoutes = (app: FastifyInstance, deps: RouteDep
       const action = await composeDraftForUser(prisma, {
         connectionId: params.accountId,
         message: {
+          attachments: (await loadMailSendFiles(deps, resolved.context, body.attachmentIds))
+            .map((file) => ({ filename: file.filename, mimeType: file.mime, content: file.bytes })),
           bcc: body.bcc,
           body: body.body,
           cc: body.cc,
@@ -259,7 +290,10 @@ export const registerConnectedMailRoutes = (app: FastifyInstance, deps: RouteDep
       const action = await updateDraftForUser(prisma, {
         connectionId: params.accountId,
         draftActionId: params.draftId,
+        retainedAttachmentFingerprints: body.retainedAttachmentFingerprints,
         message: {
+          attachments: (await loadMailSendFiles(deps, resolved.context, body.attachmentIds))
+            .map((file) => ({ filename: file.filename, mimeType: file.mime, content: file.bytes })),
           bcc: body.bcc,
           body: body.body,
           cc: body.cc,
@@ -288,6 +322,9 @@ export const registerConnectedMailRoutes = (app: FastifyInstance, deps: RouteDep
     if (!params) return reply
     try {
       if (params.source === 'gmail') {
+        if (resolved.context.actionContext.agentCredentialId) {
+          return sendApiError(reply, 403, 'USER_REQUIRED', 'A direct human Send is required')
+        }
         const body = parseInput(ConnectedMailGmailDraftSendInputSchema, request.body, reply)
         if (!body) return reply
         const result = await sendDraftForUser(prisma, {
@@ -314,6 +351,8 @@ export const registerConnectedMailRoutes = (app: FastifyInstance, deps: RouteDep
       if (!body) return reply
       const result = await sendConnectedMailboxMail(
         prisma, resolved.mailActor, params.accountId, body, serviceDeps,
+        undefined, (await loadMailSendFiles(deps, resolved.context, body.attachmentIds))
+          .map((file) => ({ filename: file.filename, contentType: file.mime, content: file.bytes })),
       )
       if (result.status === 'sent') await emitAuditEvent(prisma, {
         action: 'email.sent', actorContext: resolved.context, outcome: 'success',

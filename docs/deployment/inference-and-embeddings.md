@@ -12,24 +12,24 @@ no compiled adapter is reached through the generic OpenAI-compatible connector.
 Unset, the segment defaults to `NESSIE_MODEL_PROVIDER`, which is the old
 behaviour.
 
-Production runs chat on Meta's muse-spark 1.3:
+Production uses DeepSeek's own inference service for chat:
 
 ```
-NESSIE_MODEL_SERVICE_ID=openrouter
-NESSIE_MODEL_NAME=meta/muse-spark-1.3-contributor
+NESSIE_MODEL_PROVIDER=deepseek
+NESSIE_MODEL_SERVICE_ID=deepseek
+NESSIE_MODEL_NAME=deepseek-flash
 ```
 
-Two things are easy to get wrong here:
+Both API and worker set this exact route in production Compose; Terraform's
+planned deployment defaults match it. The Agent Designer and other built-in
+agents with no explicit model inherit it. DeepSeek Flash was verified on the
+live AI models page through the **DeepSeek** provider on 2026-10-13; the
+Alibaba and Hugging Face copies of that model are separate routes.
 
-- **1.3 is not on Ledger's `meta` service.** That service stops at
-  `muse-spark-1.2`; 1.3 and 1.3-contributor are carried by Ledger's OpenRouter
-  service, where model ids are vendor-qualified — hence `openrouter` as the
-  service id and `meta/` as part of the model name.
-- **`-contributor` is a data decision, not just a price.** It is roughly 12x
-  cheaper on input and 21x on output ($0.10/$0.002/$0.20 against
-  $1.25/$0.15/$4.25), and upstream treats its traffic as training-eligible.
-  Nessie is multi-tenant, so that applies to tenant content. Drop the suffix to
-  move to the standard tier.
+Ledger carries the direct provider call and signed usage attribution. The
+production default does not route through OpenRouter. A rejected provider
+connection is repaired at its own service; Nessie never silently swaps a run
+onto another provider or funding lane.
 
 The base URL and credential are unchanged: the configured Ledger base URL has
 its path rewritten to the service id, and the same Ledger app key authenticates

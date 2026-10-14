@@ -1,4 +1,5 @@
 import { useMemo } from 'react'
+import { isProjectOwnedChannelRecord } from '@nessie/schemas'
 
 import type { AgentRecord, ChannelRecord } from '../../lib/api-client'
 import {
@@ -71,7 +72,7 @@ export const resolveVisibleStarredEntries = ({
 
     if (item.type === 'channel') {
       const channel = channelById.get(item.id)
-      if (!channel) continue
+      if (!channel || !isProjectOwnedChannelRecord(channel)) continue
 
       // A DM is stored in a project — a private agent's home DM in its team's
       // — but is nobody's project channel, so it is starred on its own and

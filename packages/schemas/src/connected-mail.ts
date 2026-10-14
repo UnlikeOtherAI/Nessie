@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { EmailAttachmentIdsSchema } from './email-attachments.js'
 
 /** Live, provider-owned mail. These records are deliberately never persisted. */
 export const ConnectedMailSourceSchema = z.enum(['gmail', 'mailbox'])
@@ -105,6 +106,8 @@ export const ConnectedMailAttachmentSchema = z.object({
   filename: z.string().min(1).max(500),
   contentType: z.string().min(1).max(200),
   sizeBytes: z.number().int().nonnegative(),
+  /** Entitlement-checked live provider read; never a credential or stored copy. */
+  downloadPath: z.string().startsWith('/api/mail/accounts/').max(3000).optional(),
 })
 export type ConnectedMailAttachment = z.infer<typeof ConnectedMailAttachmentSchema>
 
@@ -143,6 +146,21 @@ export const ConnectedMailMessageSchema = z.object({
   blockedRemoteContent: z.boolean(),
   /** Structural RFC headers identify automatic, bulk and delivery-status mail. */
   automated: z.boolean().optional(),
+  /**
+   * A delivery-status notification's own RFC 3464 fields: what the reporting
+   * server did, its RFC 3463 status, what the refusing server answered, and
+   * the Message-ID of the message that came back. Present only on a
+   * notification that carries them.
+   */
+  deliveryReport: z.object({
+    action: z.string().max(100).nullable(),
+    /** What the refusing server answered, in its own words. */
+    diagnostic: z.string().max(500).nullable(),
+    /** The address the report is about; mail forwarded on reports on where it went. */
+    finalRecipient: z.string().max(1000).nullable(),
+    originalMessageId: z.string().max(1000).nullable(),
+    status: z.string().max(20).nullable(),
+  }).optional(),
   /** Provider arrival time (IMAP INTERNALDATE), independent of the sender-controlled Date header. */
   arrivedAt: z.string().datetime().nullable().optional(),
   attachments: z.array(ConnectedMailAttachmentSchema).max(100),
@@ -211,6 +229,8 @@ const optionalRecipients = z.array(recipient).max(50).optional()
 
 /** `from` is intentionally absent: the server derives it from the account. */
 export const ConnectedMailComposeInputSchema = z.object({
+  attachmentIds: EmailAttachmentIdsSchema.optional(),
+  retainedAttachmentFingerprints: z.array(z.string().min(1).max(1000)).max(10).optional(),
   to: recipients,
   cc: optionalRecipients,
   bcc: optionalRecipients,

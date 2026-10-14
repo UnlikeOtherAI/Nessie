@@ -70,6 +70,11 @@ export const formatBoardMarkdownLink = (board: { id: string; name: string; proje
 export const formatTriggerMarkdownLink = (trigger: { id: string; name: string }): string =>
   `[${markdownLinkText(trigger.name)}](/admin/automations/triggers/${trigger.id})`
 
+// A newsletter campaign's own page in Clients › Newsletter, where a person
+// sees who it goes to and presses Send.
+export const formatNewsletterCampaignMarkdownLink = (campaign: { id: string; name: string }): string =>
+  `[${markdownLinkText(campaign.name)}](/comms/newsletter/campaigns/${campaign.id})`
+
 // A reply-thread deep link is always anchored to the ROOT of its thread
 // (`Message.rootMessageId ?? Message.id` — the same resolution the worker
 // uses to place a run's own reply, `resolveReplyRootMessageId`), never to an

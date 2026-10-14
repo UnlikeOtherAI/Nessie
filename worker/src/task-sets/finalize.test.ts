@@ -144,6 +144,7 @@ dbTest('an owner-only room implies its owner\'s team, never another team of thei
   const set = await f.prisma.taskSet.update({ where: { id: f.set.id }, data: {
     receiver: { agentId: f.receiver.id, channelId: f.channel.id, instructions: 'Report.' },
   } })
+  assert.ok(f.channel.projectId, 'the ordinary fixture room belongs to its real project')
   const crmTeam = await f.prisma.team.create({ data: { projectId: f.channel.projectId, name: 'CRM' } })
   await f.prisma.teamMember.create({ data: { teamId: crmTeam.id, userId: f.user.id } })
   // Another private room the owner reads: theirs to read, but only its members' audience.

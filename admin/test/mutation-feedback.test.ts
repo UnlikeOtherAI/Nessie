@@ -66,6 +66,9 @@ const MUTATION_FEEDBACK_ALLOWLIST: Record<string, string> = {
   'components/features/comms/CommsQueue.tsx':
     'The account Sync press renders `sync.isError` as an inline alert under the button. The file passed only '
     + 'while the reader\'s `catch` shared CommsPage.tsx with the queue.',
+  'components/features/comms/newsletter/SetupRows.tsx':
+    'Each row hands its write to SavedSelect or SavedTextField (SavedFields.tsx), which catches the rejection and '
+    + 'says the refusal under the control that made it.',
   'components/features/agents/AgentOwnershipState.tsx': REASON,
   'components/features/agents/todos/AgentTodosTab.tsx':
     'TodoItemEditor awaits these callbacks and catches rejected promises into visible field/form errors.',

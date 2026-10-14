@@ -9,8 +9,9 @@ import {
   CommsConversationStageCountsQuerySchema,
   CommsConversationStageCountsSchema,
   CommsNoteInputSchema,
+  type CommsLifecycleStage,
 } from '@nessie/schemas'
-import { commsReplyLimit, commsReplyWindow } from '@nessie/team-admin'
+import { appendCommsConversationNote, commsReplyLimit, commsReplyWindow } from '@nessie/team-admin'
 import { z } from 'zod'
 
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
@@ -26,6 +27,7 @@ import {
   encodeCommsConversationCursor,
   resolveCommsConversationScope,
 } from '../services/comms/conversation-query.js'
+import { loadCommsSenderList } from '../services/comms/sender-list.js'
 import { commsConversationSummary } from '../services/comms/conversation-summary.js'
 import { loadConversationContacts } from '../services/comms/conversation-contacts.js'
 import { loadCommsUnreadCounts, markCommsConversationRead } from '../services/comms/conversation-reads.js'
@@ -111,8 +113,11 @@ export const registerCustomerCommsConversationRoutes = (
       }
       where = commsConversationWhere(scope, { ...query, contactIds })
     }
+    const senderPage = query.groupBy ? await loadCommsSenderList(prisma, where, sort, query.cursor) : null
+    const senderIds = senderPage?.groups.map((group) => group.anchorId)
     const rows = await prisma.commsConversation.findMany({
-      where: cursor ? { AND: [where, commsConversationsAfter(cursor)] } : where,
+      where: senderIds ? { AND: [where, { id: { in: senderIds } }] }
+        : cursor ? { AND: [where, commsConversationsAfter(cursor)] } : where,
       include: { streams: { include: { stream: { include: {
         endpoint: { select: {
           provider: true, roomChannelId: true,
@@ -123,7 +128,8 @@ export const registerCustomerCommsConversationRoutes = (
       take: 51,
     })
 
-    const page = rows.slice(0, 50)
+    const page = senderPage ? senderPage.groups.flatMap((group) => rows.filter((row) => row.id === group.anchorId))
+      : rows.slice(0, 50)
     // Five queries for the page, whatever its size: the assignees' names, the
     // latest messages, the channels' responders, the runs in flight on its
     // threads and the viewer's unread messages.
@@ -137,7 +143,8 @@ export const registerCustomerCommsConversationRoutes = (
         endpointIds: page.flatMap((row) => row.streams.map(({ stream }) => stream.endpointId)),
         threadIds: page.flatMap((row) => row.agentThreadId ? [row.agentThreadId] : []),
       }),
-      loadCommsUnreadCounts(prisma, page.map((row) => row.id), actor.actor.actorId),
+      loadCommsUnreadCounts(prisma, senderPage?.groups.flatMap((group) => group.conversationIds)
+        ?? page.map((row) => row.id), actor.actor.actorId),
     ])
     const labels = new Map(users.map((user) => [user.id, user.displayName]))
     // The contacts' records and the team's stage names are both CRM reads,
@@ -145,7 +152,7 @@ export const registerCustomerCommsConversationRoutes = (
     // ticks are a database read beside them.
     const [rowContacts, stageNames, latestDeliveries] = await Promise.all([
       loadConversationContacts(contacts, actor, page),
-      page.length === 0 ? new Map<string, Map<string, string>>()
+      page.length === 0 ? new Map<string, Map<string, CommsLifecycleStage>>()
         : loadCommsStageNames(lifecycle, actor, request.id, scope.teamIds),
       loadCommsLatestDeliveries(prisma, latestMessages),
     ])
@@ -153,7 +160,8 @@ export const registerCustomerCommsConversationRoutes = (
     return createApiResponse(CommsConversationListResponseSchema.parse({
       conversations: page.map((row) => {
         const contact = rowContacts.get(row.id) ?? null
-        return commsConversationSummary(
+        const group = senderPage?.groups.find((item) => item.anchorId === row.id)
+        return { ...commsConversationSummary(
           row,
           row.assignedUserId ? labels.get(row.assignedUserId) ?? null : null,
           { message: latestMessages.get(row.id) ?? null, delivery: latestDeliveries.get(row.id) ?? null },
@@ -161,12 +169,16 @@ export const registerCustomerCommsConversationRoutes = (
           commsConversationAutomation(row, automation,
             handlesEvery(row.streams.map(({ stream }) => stream.endpoint.grants))),
           {
-            unreadCount: unread.get(row.id) ?? 0,
+            unreadCount: group ? group.conversationIds.reduce((sum, id) => sum + (unread.get(id) ?? 0), 0)
+              : unread.get(row.id) ?? 0,
             lifecycle: contact ? commsLifecycleStage(stageNames.get(contact.teamId), contact.stage) : null,
           },
-        )
+        ), ...(group ? { senderIdentityId: group.identityId, conversationCount: group.conversationIds.length,
+          endpointCount: group.endpointIds.length, latestMessageAt: group.latestMessageAt?.toISOString() ?? null,
+          oldestNeedsReplyAt: group.oldestNeedsReplyAt?.toISOString() ?? null } : {}) }
       }),
-      ...(rows.length > 50 && last
+      ...(senderPage?.nextCursor ? { nextCursor: senderPage.nextCursor } : {}),
+      ...(!senderPage && rows.length > 50 && last
         ? { nextCursor: encodeCommsConversationCursor(sort, last) } : {}),
     }))
   })
@@ -299,22 +311,9 @@ export const registerCustomerCommsConversationRoutes = (
     if (!access?.permissions.canNote) {
       return sendApiError(reply, 404, 'NOT_FOUND', 'Conversation not found')
     }
-    const note = await prisma.$transaction(async (tx) => {
-      const created = await tx.commsMessage.create({
-        data: {
-          conversationId: params.id,
-          kind: 'note',
-          body: input.body,
-          authorUserId: actor.actor.actorId,
-          occurredAt: new Date(),
-        },
-      })
-      await tx.commsConversation.update({
-        where: { id: params.id },
-        data: { revision: { increment: 1 }, sendFenceRevision: { increment: 1 } },
-      })
-      return created
-    })
+    const note = await prisma.$transaction(tx => appendCommsConversationNote(tx, {
+      conversationId: params.id, body: input.body, authorUserId: actor.actor.actorId,
+    }))
     return createApiResponse({ id: note.id })
   })
 

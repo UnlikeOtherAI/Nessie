@@ -1,3 +1,6 @@
+import { EmailReceivedScenario, EmailDoorwayFixture, emailTriggerGet, emailTriggerPost } from './email-received'
+import { LogHistoryScenario, logHistoryGet, logHistoryPage } from './log-histories'
+import { PA_DM, personalAssistant, personalAssistantConversation, SavedScheduleEditScenario } from './personal-assistant-fixture'
 import { addPrivateHomeScenario } from './private-home'
 import { PERSONAL_TRIGGER, personalPermissionGet, personalPermissionPost } from './personal-permission'
 import { usePagedList } from '../../src/facades/pagination/usePagedList'
@@ -14,13 +17,13 @@ import { BoardEpicsProvider } from '../../src/components/features/projects/kanba
 import { KanbanBoard } from '../../src/components/features/projects/kanban/KanbanBoard'
 import type { BoardColumnView } from '../../src/components/features/projects/kanban/kanban-config'
 import { TicketWorkChip } from '../../src/components/features/ticket-work/TicketWorkChip'
-import { TriggerDetail } from '../../src/components/features/triggers/TriggerDetail'
+import { TriggerDetailFixture as TriggerDetail } from './TriggerDetailFixture'
 import { TriggerEditorDialog } from '../../src/components/features/triggers/TriggerEditorDialog'
 import { WorkflowInstallationDetail } from '../../src/components/features/workflows/WorkflowInstallationDetail'
 import { initializeLocalization } from '../../src/i18n/i18n'
 import type { AgentRecord, AgentTriggerRecord, ChannelRecord } from '../../src/lib/api-client'
 import { LocalBackProvider } from '../../src/navigation/LocalBackContext'
-import { DocsScenario, DocumentDetailScenario, documentGet, refuseDocumentCreate } from './documents'
+import { DocsScenario, DocumentDetailScenario, documentGet, refuseDocumentCreate, spaces } from './documents'
 import { InternalEventDetailScenario, internalEventGet, refuseFinanceCreate, registerFinanceFixture } from './internal-events'
 import { machineAccessGet, machineAccessPost } from './machine-access'
 import { refuseCommentCreate, socialCommentGet } from './social-comments'
@@ -30,38 +33,13 @@ import { AuthSessionProvider } from '../../src/providers/AuthSessionProvider'
 import '../../src/styles.css'
 
 /**
- * The Triggers editor and the board's ticket-work doorways over a stubbed API
- * (docs/plans/2026-09-23-ticket-driven-agents/verification.md, T0 and T1).
- *
- * The real `TriggerEditorDialog`, `TriggerTypePicker`, `KanbanBoard` and
- * `TriggerDetail` render; only the transport is fake, and every write lands on
- * `window.__agentTriggersFixture` for the runner to read. `?scenario=` picks:
- * `create` (the type picker, and a webhook create), `workflow` (the picker for
- * a workflow target), `agent` (the real `AgentTriggerPanel` of the CTO, whose
- * editor is locked to it; `&channel=` is the conversation it sits in),
- * `pa` (the same panel on the Personal Assistant, in its own conversation),
- * `workflow-page` (the real `WorkflowInstallationDetail`, whose editor is
- * locked to its installation), `ticket` (a ticket trigger refused on a field, then
- * created), `document` (a document trigger refused on its space, then
- * created), `board` (the column badge, card dots, each ticket's type mark —
- * `&view=lines` for the Lines view — and the column menu that opens the
- * editor prefilled), `detail` and `document-detail` (a ticket or
- * document trigger's facts and deliveries; a ticket trigger's Machine access
- * section in the state `&access=` names, from `machine-access.tsx`), `docs` (the project's Documents:
- * review badges, and the row menu's "Tell an agent when this changes…";
- * `&owner=0` for a viewer the Triggers routes refuse) and `page` (the real
- * `TriggerDetailPage` of the ticket trigger, for the `&viewer=` of
- * `trigger-page.tsx`; a save through its editor pauses live machine access),
- * `event` (the editor with the finance example registered, so "What happens"
- * offers it by label), `event-detail` (its trigger's facts and deliveries)
- * and `event-detail-limited` (an untrusted supplier example's page: its wake
- * limit, and a message the limit skipped).
- * The document half's data and stubs are in `documents.tsx`, the internal
- * event half's in `internal-events.tsx`.
- *
- * The CTO is bound to a public project channel and a protected one; only the
- * public one may carry ticket work. The Review column already starts the
- * Reviewer's work, so picking it too is refused the way the server refuses it.
+ * Actual trigger editor, list, detail and in-context doorways over a stubbed
+ * transport. Every write is recorded in window.__agentTriggersFixture.
+ * Scenario modules own document, social, internal-event, email, private-home
+ * and history cases; this entry wires their transport into the shared surfaces.
+ * The runner checks creation, edit, field refusals, ownership, public project
+ * reach, source provenance and the two-width layouts. Email contracts and
+ * source-specific proofs are documented in docs/standards/email-triggers.md.
  */
 
 const params = new URLSearchParams(location.search)
@@ -82,12 +60,16 @@ const TICKET_TRIGGER = '60000000-0000-4000-8000-000000000021'
 const T0 = '2026-09-23T09:00:00.000Z'
 
 try {
-  window.localStorage.clear()
-  window.sessionStorage.clear()
+  // Fresh browser contexts isolate these journeys; preserve display choices across reloads.
+  if (!scenario.startsWith('log-') && params.get('history') !== 'long') {
+    window.localStorage.clear()
+    window.sessionStorage.clear()
+  }
 } catch {
   // A draft left by a previous run would change what the dialog shows.
 }
-if (['page', 'agent', 'pa', 'personal-permission'].includes(scenario)) {
+if (scenario === 'personal-permission' || scenario === 'page' || scenario === 'agent' || scenario.startsWith('pa')
+  || scenario.startsWith('email-') || scenario.startsWith('log-')) {
   installTriggerPageSession(params.get('viewer') ?? 'owner')
 }
 
@@ -109,17 +91,7 @@ const room = (id: string, label: string, visibility: 'public' | 'protected') => 
 // The Personal Assistant (`pa`): one row for the organisation, left out of
 // `/api/agents` exactly as the server leaves it out, and read instead from the
 // viewer's own `/api/personal-assistant`, bound only to their own PA conversation.
-const PA_ID = '60000000-0000-4000-8000-000000000050'
-const PA_DM = '60000000-0000-4000-8000-000000000051'
-const personalAssistant = {
-  agentKind: 'personal_assistant', channelIds: [PA_DM], id: PA_ID, name: 'Personal Assistant', role: 'Assistant',
-  status: 'idle', systemManaged: true, visibility: 'team',
-} as unknown as AgentRecord
-const paConversation = {
-  defaultThreadId: `${PA_DM.slice(0, -2)}99`, id: PA_DM, label: 'Personal Assistant', name: 'Personal Assistant',
-  organizationId: ORG, scope: 'team', systemChannelType: 'personal_assistant', type: 'dm', visibility: 'private',
-}
-// The protected room is listed first: the editor must skip it for ticket work.
+const paConversation = personalAssistantConversation(ORG)
 const channels = [
   room(LEADS_ID, 'leads', 'protected'),
   room(CHANNEL_ID, 'engineering', 'public'),
@@ -272,6 +244,12 @@ const get = async (path: string) => {
   const route = url.pathname
   const personal = personalPermissionGet(route)
   if (personal !== undefined) return personal
+  const email = emailTriggerGet(url, params, AGENT_ID)
+  if (email !== undefined) return email
+  if (scenario.startsWith('log-')) {
+    const log = logHistoryGet(url)
+    if (log !== undefined) return log
+  }
   const access = machineAccessGet(url)
   if (access !== undefined) return access
   const documents = documentGet(url, fixture, AGENT_ID)
@@ -293,13 +271,15 @@ const get = async (path: string) => {
   if (route === `/api/triggers/${TICKET_TRIGGER}/history`) return history
   // The trigger's page: an owner reads the list, its author the one trigger.
   if (route === '/api/triggers') return [ticketTrigger]
-  if (route === `/api/triggers/${TICKET_TRIGGER}`) return ticketTrigger
+  if (route === `/api/triggers/${TICKET_TRIGGER}`) return params.get('history') === 'long'
+    ? { ...ticketTrigger, type: 'event', name: 'Business Gmail arrivals', description: 'Notify me about business mail.',
+      config: { events: ['comms.email.received'] } } : ticketTrigger
   return []
 }
 
 /**
  * A save of the ticket trigger: recorded, and answered as the server answers
- * an edit of a pinned field while its machine access is live — paused, and
+ * an edit of a pinned field while its machine access is live â€” paused, and
  * said beside the trigger.
  */
 const put = async (path: string, body: unknown) => {
@@ -313,15 +293,29 @@ const put = async (path: string, body: unknown) => {
 const client = {
   delete: async () => ({ ok: true }),
   get,
-  getPage: async (path: string) => ({ data: await get(path), meta: { hasMore: false } }),
+  getPage: async (path: string) => {
+    fixture.reads.push(path)
+    if (scenario.startsWith('log-') || params.get('history') === 'long') {
+      const rows = Array.from({ length: 63 }, (_, index) => ({ ...history[index % history.length]!,
+        id: `delivery-${index}`, errorMessage: null, payload: {}, status: 'delivered', source: 'event',
+        createdAt: new Date(Date.UTC(2026, 9, 13, 9, 0, index)).toISOString() }))
+      const log = logHistoryPage(new URL(path, location.origin), rows)
+      if (log !== undefined) return log
+    }
+    const data = await get(path)
+    return { data, meta: { hasMore: false, total: Array.isArray(data) ? data.length : undefined } }
+  },
   patch: async () => ({ ok: true }),
   post: async (path: string, body: { type: AgentTriggerRecord['type'] } & Record<string, unknown>) => {
     const personal = personalPermissionPost(path, body, fixture.posted)
     if (personal !== undefined) return personal
+    if (path === `/api/knowledge-base/projects/${PROJECT}/documents`) return spaces[0]
     if (path === `/api/projects/${PROJECT}/boards/${BOARD}/project-manager`) {
       fixture.posted.push({ body, path })
       return { agentId: AGENT_ID, channel: channels[0], threadId: TICKET_TRIGGER }
     }
+    const email = emailTriggerPost(path, body, params, fixture.posted)
+    if (email !== undefined) return email
     // Historical machine access responses.
     const access = machineAccessPost(path, body, fixture.posted)
     if (access !== undefined) return access
@@ -384,7 +378,8 @@ const workflowInstallations = scenario.startsWith('workflow') ? [installation] a
 const workflowTemplates = scenario.startsWith('workflow') ? [{ id: 'tpl', name: 'Nightly digest' }] as never[] : []
 
 const WorkflowScenario = () => {
-  const runsList = usePagedList<WorkflowRunRecord>({ path: `/api/workflow-installations/${installation.id}/runs`,
+  const runsList = usePagedList<WorkflowRunRecord>({ preferenceKey: 'workflow-runs',
+    path: `/api/workflow-installations/${installation.id}/runs`,
     paramPrefix: 'runs-', queryKey: ['fixture-workflow-runs', installation.id] })
   return <div className="p-6"><WorkflowInstallationDetail runsList={runsList}
     installation={workflowInstallations[0]!} onSelectRun={() => {}}
@@ -393,6 +388,10 @@ const WorkflowScenario = () => {
 
 const Scenario = () => {
   const [open, setOpen] = useState(true)
+  if (scenario.startsWith('email-')) return <EmailReceivedScenario scenario={scenario} agents={agents} channels={channels} paChannel={paConversation} />
+  if (scenario === 'pa-edit') return <SavedScheduleEditScenario channel={paConversation} />
+  if (scenario === 'log-memory' || scenario === 'log-dashboard') return <LogHistoryScenario
+    kind={scenario === 'log-memory' ? 'memory' : 'dashboard'} />
   if (scenario === 'board') return <BoardScenario />
   if (scenario === 'project-manager') return <div className="p-6">
     <BoardProjectManager projectId={PROJECT} boardId={BOARD} />
@@ -407,7 +406,8 @@ const Scenario = () => {
   if (scenario === 'pa') {
     return (
       <div className="p-6">
-        <AgentTriggerPanel agent={personalAssistant} channelId={PA_DM} />
+        <AgentTriggerPanel agent={personalAssistant} channelId={PA_DM}
+          threadId={paConversation.defaultThreadId ?? undefined} />
       </div>
     )
   }
@@ -459,6 +459,9 @@ const router = createMemoryRouter([
   ...(['page', 'personal-permission'].includes(scenario)
     ? [{ element: framed(<TriggerPageScenario />), path: '/admin/automations/triggers/:triggerId' }] : []),
   { element: framed(<p>Project Manager conversation</p>), path: '/channels/:channelId' },
+  ...(scenario.startsWith('email-') ? ['/admin/agents/:agentId', '/comms/accounts/:endpointId',
+    '/admin/automations/triggers/:triggerId', '/admin/email-addresses/:accountId'].map(path => ({
+    element: framed(<EmailDoorwayFixture />), path })) : []),
   { element: framed(<Scenario />), path: '*' },
 ], {
   // `&view=list` opens the docs tab in the Finder's list view.

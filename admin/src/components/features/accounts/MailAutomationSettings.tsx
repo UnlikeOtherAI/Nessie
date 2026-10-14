@@ -1,41 +1,43 @@
+import { Link } from 'react-router-dom'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import type { MailAutomationAction, MailAutomationSettings as Settings } from '@nessie/schemas'
+import type { MailAutomationSettings as Settings } from '@nessie/schemas'
 import { useMailAutomationSettings, useSetMailAutomationSettings } from '../../../facades/accounts/hooks'
 import { formErrorMessage } from '../../../facades/forms/form-errors'
 import { useAuthSession } from '../../../providers/AuthSessionProvider'
 import { Section } from '../../shared/PageBody'
 import { QueryState } from '../../shared/QueryState'
 import { FormActions, FormError, FormSuccess } from '../../shared/FormActions'
+import { MailActionChoice } from './MailActionChoice'
 
 const FolderActions = ({ accountId, initial }: { accountId: string; initial: Settings }) => {
   const { t } = useTranslation('settingsConnections')
   const [settings, setSettings] = useState(initial)
   const write = useSetMailAutomationSettings(accountId)
-  const choices = (value: MailAutomationAction, change: (action: MailAutomationAction) => void, label: string) => (
-    <select className="admin-input min-h-11! w-full sm:w-64" aria-label={label} value={value}
-      disabled={!initial.canManage || write.isPending}
-      onChange={(event) => change(event.target.value as MailAutomationAction)}>
-      <option value="inherit">{t('mailAutomation.inherit')}</option>
-      <option value="none">{t('mailAutomation.none')}</option>
-      {initial.agents.map((agent) => <option key={agent.id} value={agent.id}>{agent.name}</option>)}
-    </select>
-  )
   return <form className="grid gap-4" onSubmit={(event) => { event.preventDefault(); write.mutate(settings) }}>
     <label className="grid items-center gap-2 sm:grid-cols-[minmax(0,1fr)_auto]">
       <span className="text-sm font-medium">{t('mailAutomation.default')}</span>
-      {choices(settings.defaultAction, (defaultAction) => setSettings({ ...settings, defaultAction }), t('mailAutomation.default'))}
+      <MailActionChoice value={settings.defaultAction} inherit={false} label={t('mailAutomation.default')}
+        agents={initial.agents} disabled={!initial.canManage || write.isPending}
+        onChange={(defaultAction) => { if (defaultAction !== 'inherit') setSettings({ ...settings, defaultAction }) }} />
     </label>
     <div className="divide-y divide-[color:var(--border)]">
       {initial.folders.map((folder) => <label key={folder.id}
         className="grid items-center gap-2 py-3 sm:grid-cols-[minmax(0,1fr)_auto]">
         <span className="min-w-0 break-words text-sm">{folder.name}</span>
-        {choices(settings.folderActions[folder.id] ?? (folder.excluded ? 'none' : 'inherit'), (action) => {
-          setSettings({ ...settings, folderActions: { ...settings.folderActions, [folder.id]: action } })
-        }, folder.name)}
+        <MailActionChoice value={settings.folderActions[folder.id] ?? (folder.excluded ? 'none' : 'inherit')}
+          label={folder.name} agents={initial.agents} disabled={!initial.canManage || write.isPending}
+          onChange={(action) => setSettings({ ...settings,
+            folderActions: { ...settings.folderActions, [folder.id]: action } })} />
       </label>)}
     </div>
     <p className="text-sm text-[color:var(--tx2)]">{t('mailAutomation.permissionHint')}</p>
+    {initial.clientsResponder ? <p className="text-sm text-[color:var(--tx2)]">
+      {t('mailAutomation.clientsResponder', { name: initial.clientsResponder.name })}{' '}
+      <Link className="text-[color:var(--lnk)] hover:underline" to={initial.clientsResponder.settingsUrl}>
+        {t('mailAutomation.manageClients')}
+      </Link>
+    </p> : null}
     {initial.canManage ? <FormActions>
       <button className="admin-button admin-button-primary min-h-11!" disabled={write.isPending} type="submit">
         {t('mailSync.save')}

@@ -97,8 +97,8 @@ export type DelegateExecuteContext = {
     toolCallId: string,
     toolActorContext: ToolActorContext,
     gmailDraftSendApproved?: true,
-    gmailDraftSendStandingAuthorized?: true,
     signal?: AbortSignal, expiresBy?: Date,
+    hostedEmailSend?: import('./execute/hosted-email-send.js').HostedEmailSendCapability,
   ) => Promise<AgenticToolResult>
   builtinNames: ReadonlySet<string>
   recordMcpGuidePage?: (output: string) => Promise<void>
@@ -272,8 +272,7 @@ export const runInlineWorkerLoop = async (ctx: DelegateExecuteContext, run: {
           toolCallId,
           authorization.toolActorContext,
           authorization.gmailDraftSendApproved,
-          authorization.gmailDraftSendStandingAuthorized,
-          effectSignal, expiresBy,
+          effectSignal, expiresBy, authorization.hostedEmailSend,
         )
         return dispatch()
       }

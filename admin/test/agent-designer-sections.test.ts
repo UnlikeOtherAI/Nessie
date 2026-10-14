@@ -14,12 +14,20 @@ const readSource = (relativePath: string): string =>
   readFileSync(fileURLToPath(new URL(relativePath, import.meta.url)), 'utf8').replace(/\r\n/g, '\n')
 
 test('the agent page includes Sub-agents while built-ins and temporary workers show only supported tabs', () => {
-  assert.deepEqual([...AGENT_PAGE_TABS], ['about', 'instructions', 'access', 'todos', 'sub-agents', 'schedule', 'activity', 'settings'])
+  assert.deepEqual([...AGENT_PAGE_TABS], [
+    'about', 'instructions', 'skills', 'access', 'todos', 'sub-agents', 'schedule', 'activity', 'settings',
+  ])
   // Private to-dos remain visible on their owner's built-in agent page.
-  assert.deepEqual([...agentPageTabs({ systemManaged: true })], ['about', 'instructions', 'access', 'settings'])
-  assert.deepEqual([...agentPageTabs({ systemManaged: true, agentKind: 'personal_assistant' })], ['about', 'instructions', 'access', 'settings', 'todos'])
-  assert.deepEqual([...agentPageTabs({ systemManaged: true, systemSlug: 'personal-assistant' })], ['about', 'instructions', 'access', 'settings', 'todos'])
-  assert.deepEqual([...agentPageTabs({ systemManaged: true, systemSlug: 'delivery-manager' })], ['about', 'instructions', 'access', 'sub-agents', 'settings', 'todos'])
+  assert.deepEqual([...agentPageTabs({ systemManaged: true })], ['about', 'instructions', 'skills', 'access', 'settings'])
+  assert.deepEqual([...agentPageTabs({ systemManaged: true, agentKind: 'personal_assistant' })], [
+    'about', 'instructions', 'skills', 'access', 'settings', 'todos',
+  ])
+  assert.deepEqual([...agentPageTabs({ systemManaged: true, systemSlug: 'personal-assistant' })], [
+    'about', 'instructions', 'skills', 'access', 'settings', 'todos',
+  ])
+  assert.deepEqual([...agentPageTabs({ systemManaged: true, systemSlug: 'delivery-manager' })], [
+    'about', 'instructions', 'skills', 'access', 'sub-agents', 'settings', 'todos',
+  ])
   assert.deepEqual([...agentPageTabs({ systemManaged: false })], [...AGENT_PAGE_TABS])
   assert.equal(agentPageTabs({ systemManaged: false, parentAgentId: 'parent' }).includes('sub-agents'), false)
 

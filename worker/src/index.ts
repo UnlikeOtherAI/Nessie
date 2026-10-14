@@ -38,6 +38,7 @@ import { registerWorkerIntegrationSubscriptions } from './worker-subscriptions-i
 import { registerWorkerClientsSubscriptions } from './worker-subscriptions-clients.js'
 import { registerWorkerClientsAlertSubscriptions } from './worker-subscriptions-clients-alerts.js'
 import { registerWorkerAgentStoreSubscriptions } from './worker-subscriptions-agent-store.js'
+import { registerWorkerCatalogContentSubscriptions } from './worker-subscriptions-catalog-content.js'
 import { startWorkerSweeps } from './worker-sweeps.js'
 import { startClientsSweeps } from './worker-sweeps-clients.js'
 import { startDeepWaterWorker } from './control/deepwater-worker.js'
@@ -267,6 +268,9 @@ export const startWorker = async (
     config,
     encryptionKeyRing,
     fileService,
+    modelClient,
+    ledgerIdentity,
+    pool,
     prisma,
     realtimeTransport,
     runnerLabelPrefix,
@@ -278,12 +282,16 @@ export const startWorker = async (
     encryptionKeyRing,
     fileService,
     prisma,
+    realtimeTransport,
     subscribe,
   })
   registerWorkerClientsAlertSubscriptions({
     abortSignal: abortController.signal, config, encryptionKeyRing, prisma, subscribe,
   })
   registerWorkerAgentStoreSubscriptions({
+    abortSignal: abortController.signal, config, ledgerIdentity, prisma, subscribe,
+  })
+  registerWorkerCatalogContentSubscriptions({
     abortSignal: abortController.signal, config, ledgerIdentity, prisma, subscribe,
   })
   const clientsSweeps = startClientsSweeps({

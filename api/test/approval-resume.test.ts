@@ -165,8 +165,11 @@ runDatabaseTest('approving a tool gate claims its checkpoint and queues one appr
   })
   assert.ok(continuation)
   assert.equal((await prisma.run.findUnique({ where: { id: suspended.run.id } }))?.status, 'completed')
-  assert.equal((await prisma.runCheckpoint.findUnique({ where: { id: suspended.checkpoint.id } }))?.consumedByRunId, continuation?.id)
-  const job = await prisma.$queryRaw<{ payload: { actorContext: { approval: { approvalId: string; approvalProof: string } } } }[]>`
+  assert.equal((await prisma.runCheckpoint.findUnique({ where: { id: suspended.checkpoint.id } }))?.consumedByRunId,
+    continuation?.id)
+  const job = await prisma.$queryRaw<{
+    payload: { actorContext: { approval: { approvalId: string; approvalProof: string } } }
+  }[]>`
     SELECT payload FROM queue_jobs WHERE idempotency_key = ${`run:approval:${continuation?.id}`}
   `
   assert.equal(job.length, 1)
@@ -189,3 +192,48 @@ runDatabaseTest('concurrent approvers can create only one continuation', async (
   assert.equal([first, second].filter((result) => result && !('error' in result)).length, 1)
   assert.equal(await prisma.run.count({ where: { continuationOfRunId: suspended.run.id } }), 1)
 })
+
+for (const [toolName, provider, quiet] of [
+  ['email_send', null, true], ['gmail_draft_send', null, true], ['mailbox_send', null, true],
+  ['clients_reply', 'email', true], ['clients_reply', 'facebook', false], ['clients_reply', 'sms', false],
+  ['message_send', null, false],
+] as const) {
+  runDatabaseTest(`Cancel ${toolName}${provider ? ` (${provider})` : ''} closes its gate without fresh inference`,
+    async (t) => {
+      const prisma = new PrismaClient()
+      const seed = await seedTeam(prisma)
+      t.after(async () => { await cleanup(prisma, seed); await prisma.$disconnect() })
+      const suspended = await seedSuspendedApproval(prisma, seed)
+      const endpoint = provider ? await prisma.commsEndpoint.create({ data: {
+        organizationId: seed.organizationId, teamId: seed.teamId, provider,
+        externalAccountId: randomUUID(), address: 'controlled@example.test', label: 'Controlled provider',
+      } }) : null
+      await prisma.approvalRequest.update({ where: { id: suspended.approval.id }, data: {
+        toolName, requiredApproverUserId: seed.userId,
+        ...(endpoint ? { context: { commsEndpointId: endpoint.id } } : {}),
+      } })
+      await prisma.agent.update({ where: { id: seed.agentId }, data: { status: 'waiting_approval' } })
+      const card = await prisma.message.create({ data: { threadId: seed.threadId, agentId: seed.agentId,
+        role: 'assistant', content: 'Frozen proposed action', metadata: { approvalGate: {
+          action: 'tool.invoke', approvalId: suspended.approval.id, runId: suspended.run.id,
+          checkpointId: suspended.checkpoint.id, status: 'pending', toolName,
+        } } } })
+      const result = await resolveApprovalRequest(prisma, suspended.approval.id, actorFor(seed), 'rejected')
+      assert.ok(result && !('error' in result))
+      assert.equal((await prisma.approvalRequest.findUniqueOrThrow({ where: { id: suspended.approval.id } })).status,
+        'rejected')
+      assert.equal((await prisma.run.findUniqueOrThrow({ where: { id: suspended.run.id } })).status, 'completed')
+      assert.equal((await prisma.task.findUniqueOrThrow({ where: { id: suspended.task.id } })).status, 'done')
+      assert.equal((await prisma.agent.findUniqueOrThrow({ where: { id: seed.agentId } })).status, 'idle')
+      assert.equal(await prisma.run.count({ where: { continuationOfRunId: suspended.run.id } }), 0)
+      assert.equal(await prisma.queueJob.count({ where: { payload: {
+        path: ['threadId'], equals: seed.threadId } } }), 0)
+      const checkpoint = await prisma.runCheckpoint.findUniqueOrThrow({ where: { id: suspended.checkpoint.id } })
+      assert.equal(checkpoint.consumedAt, null)
+      assert.deepEqual((await prisma.message.findUniqueOrThrow({ where: { id: card.id } })).metadata,
+        { approvalGate: { action: 'tool.invoke', approvalId: suspended.approval.id, runId: suspended.run.id,
+          checkpointId: suspended.checkpoint.id, status: 'rejected', toolName } })
+      assert.equal(await prisma.message.count({ where: { threadId: seed.threadId, role: 'assistant' } }), quiet ? 1 : 2,
+        quiet ? 'Email Cancel only updates its original card' : 'Other actions retain their terminal notice')
+    })
+}

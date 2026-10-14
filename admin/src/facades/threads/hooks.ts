@@ -10,7 +10,7 @@ import { useApiClient } from '../../providers/ApiClientProvider'
 import { fetchThreadMessage, flattenThreadMessagePages, threadMessagesInfiniteQueryOptions } from './queries'
 import { markThreadActivityReadInCache, type ThreadActivityResponse } from './activity-hooks'
 
-export const useThreadMessages = (threadId?: string) => {
+export const useThreadMessages = (threadId?: string, options?: { refetchInterval?: number }) => {
   const apiClient = useApiClient()
 
   const query = useInfiniteQuery({
@@ -18,6 +18,8 @@ export const useThreadMessages = (threadId?: string) => {
     // Reuse this thread's cache; never paint another conversation's messages.
     placeholderData: undefined,
     enabled: Boolean(threadId),
+    refetchInterval: options?.refetchInterval,
+    refetchIntervalInBackground: false,
   })
   const messages = useMemo(() => flattenThreadMessagePages(query.data), [query.data])
   return {
@@ -126,6 +128,8 @@ export const useMarkThreadRead = () => {
         )
       }
       invalidateThreadReadProjections(queryClient, input.threadId, input.rootMessageId)
+      void queryClient.invalidateQueries({ queryKey: threadKeys.activityRoot,
+        predicate: (query) => query.queryKey.length > 3 })
     },
     onError: (_error, input) => {
       invalidateThreadReadProjections(queryClient, input.threadId, input.rootMessageId)

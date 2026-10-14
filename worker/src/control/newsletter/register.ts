@@ -1,0 +1,56 @@
+import type { PrismaClient } from '@prisma/client'
+import { NEWSLETTER_SEND_TOPIC, NewsletterSendJobSchema } from '@nessie/schemas'
+import { newsletterOrigins } from '@nessie/team-admin'
+
+import type { WorkerIntegrationSubscriptionDeps } from '../../worker-runtime-types.js'
+import { NEWSLETTER_SWEEP_INTERVAL_MS } from './pacing.js'
+import { sendNewsletterBatch } from './send-batch.js'
+import { sweepNewsletterCampaigns } from './sweep.js'
+
+/**
+ * A campaign's batches. The topic holds one job at a time in each worker: a
+ * batch is one signed-in session on a team's mailbox, and the pace of a
+ * campaign is its own queue key, not how many workers there are.
+ */
+export const registerNewsletterSendSubscription = (
+  deps: Pick<WorkerIntegrationSubscriptionDeps, 'abortSignal' | 'config' | 'encryptionKeyRing' | 'prisma' | 'subscribe'>,
+): void => {
+  const { abortSignal, config, encryptionKeyRing, prisma, subscribe } = deps
+  subscribe(
+    NEWSLETTER_SEND_TOPIC,
+    async (job, context) => {
+      // The API verifies an email's links with this secret. A local install
+      // that sets none gives the API one of its own that no worker can know,
+      // so the job fails here, before a row is claimed, instead of sending
+      // links that open nothing.
+      const secret = config.auth.secret
+      if (!secret) throw new Error('Newsletters need NESSIE_AUTH_SECRET: the links in every email are signed with it.')
+      await sendNewsletterBatch({
+        encryptionSecret: encryptionKeyRing,
+        origins: () => newsletterOrigins(config),
+        prisma,
+        secret,
+      }, NewsletterSendJobSchema.parse(job.payload), context)
+    },
+    { signal: abortSignal },
+  )
+}
+
+/**
+ * Every worker looks for due and stalled campaigns on its own timer. The
+ * sweep's writes are the claim (see `sweep.ts`), so there is no leader and no
+ * job in between.
+ */
+export const startNewsletterSweep = (deps: {
+  abortSignal: AbortSignal
+  prisma: PrismaClient
+}): { stop: () => void } => {
+  const timer = setInterval(() => {
+    if (deps.abortSignal.aborted) return
+    void sweepNewsletterCampaigns({ prisma: deps.prisma }).catch((error: unknown) => {
+      console.error('[worker.newsletter] sweep failed', error)
+    })
+  }, NEWSLETTER_SWEEP_INTERVAL_MS)
+  timer.unref()
+  return { stop: () => clearInterval(timer) }
+}

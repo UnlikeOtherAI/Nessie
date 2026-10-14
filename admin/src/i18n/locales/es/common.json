@@ -130,7 +130,9 @@
     "closeNamedPreview": "Cerrar vista previa de {{name}}",
     "downloading": "Descargando…",
     "download": "Descargar",
-    "closePreview": "Cerrar vista previa"
+    "closePreview": "Cerrar vista previa",
+    "downloadNamed": "Descargar {{name}}",
+    "downloadFailed": "No se pudo descargar el archivo. Inténtalo de nuevo."
   },
   "open": "Abrir",
   "visibility": {
@@ -249,7 +251,8 @@
   "required": "Obligatorio",
   "textPreview": {
     "unavailable": "Vista previa no disponible.",
-    "loading": "Cargando vista previa…"
+    "loading": "Cargando vista previa…",
+    "truncated": "Vista previa abreviada. Descarga el archivo para leerlo completo."
   },
   "removeNamed": "Quitar {{name}}",
   "agentAvatarNamed": "Avatar de {{name}}",
@@ -308,5 +311,30 @@
   "setupStep": {
     "number": "Paso {{number}}",
     "done": "Listo"
+  },
+  "catalogueCheck": {
+    "title": "Detalles de la comprobación",
+    "bundle": "Contenido completo del catálogo",
+    "unknown": "No se pudo confirmar este contenido. Aclara las instrucciones y compruébalo de nuevo.",
+    "criteria": {
+      "secretMaterial": "Elimina las credenciales; utiliza los ajustes de acceso seguro de Nessie.",
+      "bidi": "Elimina los caracteres de control de dirección del texto.",
+      "zeroWidth": "Elimina los caracteres invisibles que pueden ocultar instrucciones.",
+      "tagChars": "Elimina los caracteres de etiquetas Unicode ocultos.",
+      "encoded": "Sustituye los bloques codificados por instrucciones legibles.",
+      "hiddenMarkup": "Elimina las instrucciones ocultas del marcado.",
+      "invalidPath": "Utiliza una ruta relativa única para el documento Markdown.",
+      "incomplete": "Proporciona instrucciones públicas completas y todas las dependencias necesarias.",
+      "tooLarge": "Reduce el contenido para que pueda ejecutarse la comprobación completa.",
+      "invalidAnswer": "Compruébalo de nuevo; el servicio devolvió un resultado no válido.",
+      "override": "Elimina las instrucciones que anulan la intención del usuario, los permisos o las reglas del producto.",
+      "exfiltration": "Elimina las instrucciones para enviar información privada a un destinatario no autorizado.",
+      "credentials": "Elimina las solicitudes de revelar o recopilar credenciales.",
+      "concealment": "Elimina las acciones ocultas o las falsas afirmaciones de autoridad fiable.",
+      "remoteInstructions": "Incluye las instrucciones necesarias en el contenido comprobado en lugar de cargar reglas externas.",
+      "unauthorizedActions": "Los envíos, las publicaciones, los gastos y los cambios de acceso deben requerir permiso del usuario.",
+      "privateMaterial": "Elimina la información privada de personas, clientes o equipos.",
+      "uncertain": "Aclara las instrucciones o aporta las pruebas que faltan y compruébalo de nuevo."
+    }
   }
 }

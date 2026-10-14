@@ -87,11 +87,12 @@ before changing their data, publishers, actions or layout.
 - **Android is already installed on dictator.** SDK: `$HOME/Library/Android/sdk`; Java: `/Applications/Android Studio.app/Contents/jbr/Contents/Home`. Set `JAVA_HOME` before declaring Java missing; follow [toolchain discovery](docs/running-the-apps/mobile.md#existing-android-toolchain-on-dictator).
 - Rebuild the worker (`pnpm --filter @nessie/worker build`) after every turn where worker code changed: in local mode the API runs the worker embedded from its built `dist`, so source edits don't take effect until rebuilt. The dev API watches `worker/dist`, so a rebuild auto-restarts the embedded worker.
 - `pnpm --filter @nessie/admin build` is for production/CI bundles only, not the dev loop.
-- Heavy Prisma compilers and admin bundling use package-specific bounded 5 GiB heaps; see [build and release](docs/standards/build-and-release.md#lint-gates-and-generation-ordering).
+- Heavy Prisma compilers and admin bundling use bounded 5 GiB heaps, and no package gets a larger one; see [build and release](docs/standards/build-and-release.md#lint-gates-and-generation-ordering). The API build reads every workspace dependency through its built declarations after Turbo’s normal `^build` prerequisite, and `getPrismaClient` constructs the client at its default type; the same guide explains both and what to do when a compiler nears its heap.
 - **Member-management browser fixture builds:** manual fixture builds explicitly enable its preview entry; ordinary bundles omit it. Read [`docs/testing/member-management-e2e.md`](docs/testing/member-management-e2e.md) before changing that evaluation or its build cache inputs.
 - **Durable local state — the dev database, uploaded bytes — lives outside the checkout, never inside a worktree, and is shared by all of them:** read [docs/standards/local-state.md](docs/standards/local-state.md) before changing `infrastructure/compose/docker-compose.yml`, the storage paths in `packages/config` or `packages/runtime`, or anything else that writes state a person would mind losing.
 - **Desktop bundles, macOS signing (never ad-hoc unless Ondrej explicitly asks), keyless OIDC Windows signing, per-component Windows edge releases, the Developer ID signed and notarized executor menu bar DMG, lint-gated root builds, Prisma generation ordering, and migration immutability:** read [docs/standards/build-and-release.md](docs/standards/build-and-release.md) before building a desktop app or an installer, changing a build pipeline or Dockerfile, or touching `api/prisma/migrations/`.
 - **Hosted admin error reporting:** the CI and Deploy admin images take the public `NESSIE_SENTRY_DSN` ingestion value from the repository Actions secret; a manual Compose build uses its host-only `.env`. See [build and release](docs/standards/build-and-release.md#hosted-admin-diagnostics) and [mobile crash reporting](docs/running-the-apps/mobile.md#native-crash-reporting-prerequisite).
+- Native mobile connection recovery and its local headless journey follow [mobile connection recovery](docs/running-the-apps/mobile.md#connection-recovery).
 - After every server start/restart, verify it is actually running: check the process is up, hit a health endpoint, or confirm the expected log output appears.
 - Package manager: **pnpm**.
 - Real-provider local CTO verification and temporary subscription credentials: see [docs/testing/local-cto.md](docs/testing/local-cto.md).
@@ -104,9 +105,15 @@ before changing their data, publishers, actions or layout.
 - Generated-document recovery uses `test:document-recovery` through Turbo and the headless `@nessie/admin` `test:e2e:document-recovery` journey; see [document recovery](docs/testing/document-recovery.md).
 - **The full testing standard** — why only the Turbo path is valid, the local worker-before-api ordering, the cross-platform isolated test runner and bounded `TURBO_CONCURRENCY` build limit, process/memory limits, the shared-database discipline (no global mutations, counts, or poller assumptions), Prisma-fake obligations, the mock-LLM harness, and the local SMTP/IMAP wire smoke: read [docs/standards/testing.md](docs/standards/testing.md) before writing or debugging any test.
 
-Shared email Clients responder intake, SMTP admission and loop protection use
-`test:clients-email` through Turbo with `DATABASE_URL` exported; see
-[connected mailboxes](docs/standards/connected-mailboxes.md#shared-mailbox-enrollment-in-clients).
+Mail processing, attachments, sender inboxes, Clients composition and Gmail Send recovery
+follow the [mail verification checklist](docs/standards/testing.md#mail-verification),
+which retains their focused Turbo gates and local headless journeys.
+
+Project-optional billing admission and null-safe root proof use `test:run-billing-origin` on API, runtime and worker through Turbo with `DATABASE_URL` exported; see [run budgets](docs/standards/tech-and-run-budgets.md).
+
+Fenced takeover of abandoned root reservations and checkpoint recovery use
+`test:run-recovery` through Turbo with an exclusive migrated `DATABASE_URL`; see
+[run budgets](docs/standards/tech-and-run-budgets.md).
 
 Durable composer sends, transactional agent wakes and same-key retry follow
 [message recovery](docs/testing/message-recovery.md); run `test:context-integration`
@@ -119,6 +126,8 @@ One-off UOA debug login, recipient session ownership, and family logout follow
 UOA cold-start renewal, response recovery and refresh-family races use
 `DATABASE_URL=… pnpm exec turbo run test:auth-refresh --filter=@nessie/api`;
 see [authentication](docs/deployment-modes-and-auth-spec/authentication.md#refresh-tokens-rotating-server-tracked).
+
+Browser team-entry handoffs preserve the selected named-cookie sign-in across origins; the focused `test:tenant-handoff` Turbo gate and local headless `test:e2e:tenant-handoff` journey follow [tenant handoffs](docs/testing/tenant-session-handoff.md).
 
 DeepWater brief origins, actions, visibility and delivery use the focused
 `DATABASE_URL=… pnpm exec turbo run test:deepwater-research --filter=@nessie/api`
@@ -270,25 +279,39 @@ Explicit goal ownership, root technical admission and criterion-linked completio
 - Production SMS credentials, shared API/worker runtime and unavailable UOA quotation/admission boundaries follow [deployment configuration](docs/deployment/configuration.md#clients-sms-runtime); provider recovery and source evidence follow [the production ledger](docs/testing/clients-sms-production-provider.md).
 
 - Agent Store's focused server gate is `turbo run test:agent-store` with `DATABASE_URL` exported; the [store test guide](docs/testing/agent-store-real.md) also describes its real-stack browser evaluation.
+- Public MCP discovery, evidence-backed flags and atomic refresh use `test:owned-catalog` through Turbo with a dedicated `DATABASE_URL`; the local headless Apps journey and public-repository curation workflow follow [public catalog](docs/standards/mcp-public-catalog.md).
 - Mail arrival receivers, leased listeners and account recovery intervals use the focused `test:mail-events` Turbo gate and local headless account journey in [mail arrivals](docs/testing/mail-arrival-events.md).
 - Private ticket-worker attribution in REST/MCP follows [ticket-work](docs/standards/ticket-work.md#private-workers-on-shared-tickets); its focused gate is `turbo run test:ticket-display` with `DATABASE_URL` exported.
+- Managed Linear setup and exact-state move controls use the local `test:e2e:linear-managed` journey and `test:linear-managed` gate in [managed boards UI verification](docs/testing/linear-managed-boards-ui.md).
 - Every UI change must be visually verified using Playwright before considering the work complete.
 - Instance announcement dismissal and desktop title-bar hit targets follow [announcements](docs/announcements.md); the focused headless gate is `test:e2e:announcement-strip`.
 - Platform Skills uses the shared Documents browser/editor/history; its opt-in preview flag and headless journey follow [the platform Skills UI guide](docs/testing/platform-skills-ui.md).
 - Platform-owned skill documents, published agent reads and seed maintenance follow [platform skills](docs/standards/platform-skills.md); run `test:platform-skills` through Turbo with a dedicated `DATABASE_URL`.
+- App catalogue edits stay in the app detail's superuser dialog; exact-content checks and registry preservation follow [MCP connectors](docs/standards/mcp-connectors.md) and the focused `test:app-curation` Turbo gate.
 - Use Playwright (`mcp__plugin_playwright`, or a local Playwright script) to load `http://localhost:<admin port>/<path>` — 5455 unless this worktree set `NESSIE_ADMIN_PORT` — screenshot the affected page, and confirm the feature renders correctly.
 - Always run Playwright headless unless the user explicitly requests otherwise.
-- Clients creation and spreadsheet-import verification follow [the client import evaluation](docs/testing/client-import-e2e.md), using this worktree's ports and a dedicated migrated database for API tests.
+- Clients Add contacts (by hand, import, pasted text) and contact-list verification follow [the client import evaluation](docs/testing/client-import-e2e.md), using this worktree's ports and a dedicated migrated database for API tests.
 - Executor pairing, independent account/server connections on each platform, live presence on the computers lists, and their browser verification are documented in [docs/executor-pairing.md](docs/executor-pairing.md) and [docs/executor-protocol/management.md](docs/executor-protocol/management.md).
   Executor ChatGPT source contracts and OS-user-wide credential/host admissions follow [personal executor inference](docs/standards/executor-personal-inference.md); account activation requires verified runtime compatibility and interactive-user context.
   The shared macOS/Windows console and machine-only, per-team resource permissions follow [local executor controls](docs/executor-local-controls.md).
   Shared browser requests and product-specific session operations follow [browser control](docs/standards/browser-control.md).
   The focused `test:executor-sessions` Turbo gate on API, worker and team-admin covers computer routes, team boundaries, local-app session flows and ticket policies; export `DATABASE_URL` for an exclusive migrated database.
+  Executor code expiry/retry, CLI compatibility and swept-receipt recovery use `test:executor-pairing` through Turbo on executor and executor-manage, with an exclusive migrated `DATABASE_URL` for the server tests; see [executor pairing](docs/executor-pairing.md).
 - Direct machine access from private agent chat and its self-reminders follows [executor sharing](docs/standards/executor-sharing.md); named internal links and the `nessie_link` tool follow [agent voice](docs/standards/agent-voice.md).
 - Conversation check-back reminders and their in-context controls follow [ticket-work reminders](docs/standards/ticket-work-reminders.md).
 - Saved recurring-task amendments use `schedule_task` with the existing task ID; the contract and focused `test:conversation-actions` gate are in [personal-assistant tools](docs/standards/personal-assistant-tools.md#amend-recurring-conversation-work).
 - Agent failure replies and versioned run stop/approval/access notices persist typed keys; the client translates conversation rows, previews and copy actions in the viewer's language. See [localization](docs/standards/localization.md) and [conversation verification](docs/testing/conversation-actions.md).
 - This applies to all frontend work: new components, layout changes, styling fixes, and interaction flows.
+
+Lifecycle stage dropdowns, the in-context stage editor and collapsed Records
+navigation follow [client CRM records](docs/standards/clients-crm-records.md#lifecycle-stages).
+Run `test:clients-lifecycle` through Turbo on API, schemas and admin with
+`DATABASE_URL` exported, and the local headless `test:e2e:clients-lifecycle` journey.
+
+Newsletter campaigns, sending, tracking and the email builder follow
+[newsletter](docs/standards/newsletter.md#verification): `test:newsletter`
+through Turbo with `DATABASE_URL` exported, and the local headless
+`test:e2e:newsletter` screens and journeys.
 
 ## Organisation administration
 
@@ -300,6 +323,12 @@ before changing role gates or their UI and assistant mirrors.
 
 Connected-mail inspection, exact-UID mark-as-read and quiet unattended mail outcomes follow
 [connected mailboxes](docs/standards/connected-mailboxes.md#unattended-mail-outcomes-and-read-disposition).
+
+Owner-scoped private PA automatic replies, their Email received permission review and exact-arrival
+`email_trigger_reply` tools follow [email trigger replies](docs/standards/email-trigger-replies.md).
+
+Mail reader formatting, received-file access and the headless `test:e2e:mail-reader`
+journey follow [connected mailboxes](docs/standards/connected-mailboxes.md#reading-formatting-and-received-files).
 
 ## Architecture
 
@@ -643,19 +672,10 @@ when one changes, the same turn updates it, not this section.
   `TOOL_CATEGORIES`; no surface infers a category from an id prefix.
   Read [`docs/standards/tool-categories.md`](docs/standards/tool-categories.md)
   before writing code here.
-- **An agent's mailbox is its own store.** Hosted agent email keeps mail in its
-  own tables with one backing channel per mailbox; routing, claiming, waking
-  and the send gate are all structural.
-  Read [`docs/standards/agent-email.md`](docs/standards/agent-email.md)
-  before writing code here.
-- **A connected mailbox is somebody else's store.** An agent working in a
-  mailbox somebody connected over SMTP/IMAP reaches it only through two
-  separate decisions — a per-`(connection, agent)` access row and, for a
-  personal mailbox, the effective user — and every send is approved and pinned.
-  Chat review pointers and draft handoffs stay content-free until the same
-  viewer-scoped Mail surface authorizes their live read or edit.
-  Read [`docs/standards/connected-mailboxes.md`](docs/standards/connected-mailboxes.md)
-  before writing code here.
+- **An agent's mailbox is its own store.** Read [agent email](docs/standards/agent-email.md)
+  before writing code here; its scope and verification section links the product contract and inbox journey.
+- **A connected mailbox is somebody else's store.** Read [connected mailboxes](docs/standards/connected-mailboxes.md)
+  before writing code here for the separate access/effective-user decisions, pinned send authority and content-free review doorways.
 - **A Facebook Page or Instagram account is a Clients channel through Meta's
   official API only.** One sealed token per Page, one owning organisation per
   account (a database index), a webhook verified before it is queued, a send
@@ -663,6 +683,22 @@ when one changes, the same turn updates it, not this section.
   is uncertain, and an agent that answers only on a channel it was added to,
   with 24 hours and nothing else.
   Read [`docs/standards/clients-meta-channels.md`](docs/standards/clients-meta-channels.md)
+  before writing code here.
+- **A contact list is its team's, and a member is a CRM record by reference.**
+  Every source an import reads — a file, pasted text, Mailchimp, LinkedIn,
+  HubSpot — is staged as one table and takes the importer's one path; another
+  service is read a bounded page per request, and a Mailchimp or LinkedIn
+  sign-in lasts one import, its token erased when the read ends.
+  Read [`docs/standards/comms-contact-lists.md`](docs/standards/comms-contact-lists.md)
+  before writing code here.
+- **A newsletter is one email sent once to one contact list, through the
+  team's own mailbox.** The people are read from the CRM as the person
+  sending, and a recipient row is the delivery record, never a contact; one
+  function renders the email the builder edits; a recipient is written to at
+  most once, and an unknown outcome is never sent again; the links a sent
+  email carries work without a session and do not expire; an agent prepares a
+  campaign and a person sends it.
+  Read [`docs/standards/newsletter.md`](docs/standards/newsletter.md)
   before writing code here.
 - **Accounts are one list, one grant and one explanation.** `GET /api/accounts`
   projects the stores that hold logins into one row with one status mapper;
@@ -681,6 +717,7 @@ when one changes, the same turn updates it, not this section.
   surface says so.
   Read [`docs/standards/inference-model-availability.md`](docs/standards/inference-model-availability.md)
   before writing code here.
+- Production chat defaults to DeepSeek's own inference (`deepseek/deepseek-flash`) through Ledger in both API and worker; route configuration follows [inference and embeddings](docs/deployment/inference-and-embeddings.md).
 - **Outbound egress is IP-pinned, not just validated.** Anything reaching a
   caller-, operator- or model-supplied address goes through `@nessie/runtime`
   `safeFetch`/`pinnedFetch` (raw sockets through `resolveVettedAddresses`);
@@ -796,12 +833,7 @@ before writing code here.
 
 ## DeepTest native adapters — local source and scoped execution
 
-DeepTest may read one locally approved workspace and, under a separate grant,
-validate in its disposable copy through packaged child-process adapters;
-source and results never use Nessie's hosted command path. DeepTest retains
-separate inference and per-run active-testing approvals.
-Read [`docs/standards/deeptest-native-adapter.md`](docs/standards/deeptest-native-adapter.md)
-before changing this boundary.
+Read [DeepTest native adapters](docs/standards/deeptest-native-adapter.md) before changing this boundary.
 
 ## Agent documents — required core, one shared home
 
@@ -829,22 +861,7 @@ writing code here.
 
 ## Cloud browsers — a second transport, not a second browser surface
 
-Agents drive a real Chromium in the cloud (Browserbase) as well as the one the executor runs on a person's machine (phase 1 shipped 2026-09-02). The browser verbs are the executor's own closed grammar reused verbatim under their own `requiresExplicitGrant` key; connection scope follows the surface that accepted the key; and because browser-hours are money, release is fused to `updateRunStatus` while a reaper stops strays by calling Browserbase. Those invariants, their rationale and the as-built deltas (§5a) live in [docs/plans/2026-09-02-browserbase-cloud-browsers.md](docs/plans/2026-09-02-browserbase-cloud-browsers.md) — read it before touching this.
-
-Private browser access, human control, selected-site Chrome import, and their
-explicit grants are a separate contract: read
-[docs/plans/2026-09-07-private-browser-access-and-import.md](docs/plans/2026-09-07-private-browser-access-and-import.md)
-before touching those surfaces.
-
-Every login store belongs to one team; a team's agents share its one team
-session, a person's personal session opens only in their private
-conversation with their personal agents or the global agents, every agent
-and person keeps its own tabs, and a store of another team or person answers
-as a missing one. One grant covers every browser verb. A person drives the
-browser themselves only from their conversation with themselves, and a team
-sign-in needs their "shared with the whole team" confirmation. Read
-[docs/plans/2026-10-01-personal-browser-grants-and-shared-profile.md](docs/plans/2026-10-01-personal-browser-grants-and-shared-profile.md)
-before touching login stores, saved tabs or the Browser column's resting face.
+Read [shared browser control](docs/standards/browser-control.md#cloud-and-private-browser-transport-invariants) before changing cloud transport, private browser grants, login stores or saved tabs.
 
 ## Conversational Agent Designer access
 
@@ -939,3 +956,14 @@ Admitted working context, strategy settings, exact assignment protection and evi
 Working-run steering records use the focused `test:thought-steering` Turbo gate
 with exported `DATABASE_URL` and the CI test encryption ring; see
 [working-run messages](docs/standards/working-run-messages.md).
+
+
+Incoming mailbox actions, cadence, named Clients roles and exact human-answer continuations
+follow the [mail setup controls](docs/standards/connected-mailboxes/incoming-mail.md#setup-tools-and-verification)
+contract, including live requester authority and focused verification.
+
+Live private PA/Designer project cleanup uses `project_delete` and the canonical
+project authority/deletion service; its focused worker identity gate and unchanged
+resource blocks follow [personal-assistant tools](docs/standards/personal-assistant-tools.md).
+
+Common Email received setup and its live PA/Designer tools use the existing event engine and canonical writers; see [email triggers](docs/standards/email-triggers.md).

@@ -31,7 +31,7 @@ test('the badge carries an icon identity, a word, and a sentence saying what the
   assert.deepEqual(appTrustBadge('nessie'), {
     iconId: 'shield',
     label: 'Nessie',
-    description: 'Built and reviewed by Nessie.',
+    description: 'Published by Nessie. Current review approval is shown separately.',
     tone: 'accent',
   })
   assert.deepEqual(appTrustBadge('blocked'), {

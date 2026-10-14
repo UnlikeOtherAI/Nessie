@@ -14,7 +14,8 @@ const connection: ConnectorConnectionContext = {
 }
 const fixture = (handler: (url: string) => unknown, clock = () => now) => {
   const fetch = async (url: string) => ({ ok: true, status: 200, text: async () => '', json: async () =>
-    url.includes('/junkemail?') ? { id: 'junk' } : url.includes('/deleteditems?') ? { id: 'deleted' } : handler(url) })
+    url.includes('/junkemail?') ? { id: 'junk' } : url.includes('/deleteditems?') ? { id: 'deleted' }
+      : url.includes('/sentitems?') ? { id: 'sent' } : handler(url) })
   const deps = { clientId: 'fixture', fetch, now: clock }
   const client = new MicrosoftGraphClient(deps)
   return { run: (checkpoint: Parameters<typeof runMicrosoftIncrementalSync>[3]) =>

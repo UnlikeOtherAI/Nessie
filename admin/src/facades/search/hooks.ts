@@ -207,7 +207,7 @@ export const useGlobalSearch = (
     enabled: active,
   })
 
-  const taskPagination = usePagedList<TaskRecord>({
+  const taskPagination = usePagedList<TaskRecord>({ preferenceKey: 'search-tasks',
     enabled: active,
     params: { mode, query: trimmed },
     paramPrefix: 'tasks-',

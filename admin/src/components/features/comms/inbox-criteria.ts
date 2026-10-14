@@ -14,7 +14,7 @@ import {
 
 /** The URL criteria an Inbox queue is addressed by, in a stable order. */
 export const COMMS_INBOX_CRITERIA = [
-  'view', 'state', 'endpoint', 'team', 'assignee', 'contact', 'stage', 'search',
+  'view', 'state', 'unreplied', 'endpoint', 'team', 'assignee', 'contact', 'stage', 'search',
 ] as const
 export type CommsInboxCriterion = (typeof COMMS_INBOX_CRITERIA)[number]
 export type CommsInboxCriteria = Partial<Record<CommsInboxCriterion, string>>
@@ -75,6 +75,7 @@ export const commsInboxListFilters = (
     view: readInboxView(criteria.view),
     sort,
     ...(state === COMMS_INBOX_ALL_STATES ? {} : { state }),
+    ...(criteria.unreplied === 'true' ? { onlyUnreplied: 'true' } : {}),
     ...(criteria.endpoint ? { endpointId: criteria.endpoint } : {}),
     ...(criteria.team ? { teamId: criteria.team } : {}),
     ...(criteria.assignee ? { assignee: criteria.assignee } : {}),

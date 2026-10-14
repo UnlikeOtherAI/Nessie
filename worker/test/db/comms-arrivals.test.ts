@@ -8,7 +8,7 @@ import { executeCommsIncrementalSyncJob, executeCommsInitialSyncJob } from '../.
 import { dispatchEventTriggers } from '../../src/control/trigger-events.js'
 import { queueTriggerRun } from '../../src/control/trigger-run.js'
 import { reattemptTriggerDelivery } from '../../src/control/trigger-retry-dispatch.js'
-import { dispatchPrivateMailboxArrival } from '../../src/control/private-mailbox-arrivals.js'
+import { dispatchMailboxArrival } from '../../src/control/mailbox-arrivals.js'
 import { runDatabaseTest } from './support.js'
 
 import { seedCommsArrival as seed, SECRET } from './support/comms-arrival-fixture.js'
@@ -224,7 +224,7 @@ runDatabaseTest('private IMAP arrivals notify only explicit owner watchers in th
   } })
   const arrival = { organizationId: fixture.org.id, accountId: mailbox.id, source: 'mailbox' as const,
     userId: fixture.owner.id, teamId: null, receiptId: randomUUID(), uidFrom: 15, uidUntil: 18, uidValidity: 1 }
-  await fixture.prisma.$transaction((tx) => dispatchPrivateMailboxArrival(tx, arrival))
+  await fixture.prisma.$transaction((tx) => dispatchMailboxArrival(tx, arrival))
   const queued = () => fixture.prisma.$queryRaw<Array<{ payload: unknown }>>(Prisma.sql`
     SELECT payload FROM queue_jobs WHERE topic = 'trigger.event.dispatch'
       AND payload->'payload'->>'connectionId' = ${mailbox.id}`)
@@ -235,15 +235,26 @@ runDatabaseTest('private IMAP arrivals notify only explicit owner watchers in th
       filter: { connectionId: mailbox.id, source: 'mailbox' },
     } },
   })
-  await fixture.prisma.$transaction((tx) => dispatchPrivateMailboxArrival(tx, arrival))
-  await fixture.prisma.$transaction((tx) => dispatchPrivateMailboxArrival(tx, arrival))
+  await fixture.prisma.mailboxConnectionAgentAccess.create({ data: { connectionId: mailbox.id,
+    agentId: own.agent.id, organizationId: fixture.org.id, grantedByUserId: fixture.owner.id } })
+  await fixture.prisma.mailboxConnection.update({ where: { id: mailbox.id }, data: {
+    mailAutomationSettings: { version: 1, teams: { [fixture.team.id]: { defaultAction: 'inherit',
+      folderActions: {}, routingTriggerIds: {} } } },
+  } })
+  const beforeArrival = Date.now()
+  await fixture.prisma.$transaction((tx) => dispatchMailboxArrival(tx, arrival))
+  await fixture.prisma.$transaction((tx) => dispatchMailboxArrival(tx, arrival))
+  const afterArrival = Date.now()
   const rows = await queued()
   assert.equal(rows.length, 1, 'same receipt and captured team coalesce')
   const job = TriggerEventDispatchJobPayloadSchema.parse(rows[0]!.payload)
   assert.equal(job.actorContext.tenant.teamId, fixture.team.id)
+  assert.equal(typeof job.payload.observedAt, 'string')
+  const observedAt = new Date(job.payload.observedAt as string).getTime()
+  assert.ok(observedAt >= beforeArrival && observedAt <= afterArrival, 'the receiver stamps current arrival time')
   assert.deepEqual(job.payload, { connectionId: mailbox.id, source: 'mailbox', receiptId: arrival.receiptId,
     uidFrom: 15, uidUntil: 18, uidValidity: 1, ownershipRevision: 0,
-    folder: 'INBOX', folderIds: ['INBOX'], automationExcluded: false })
+    folder: 'INBOX', folderIds: ['INBOX'], automationExcluded: false, observedAt: job.payload.observedAt })
   await dispatchEventTriggers(fixture.prisma, job)
   const deliveries = await fixture.prisma.agentTriggerDelivery.findMany({
     where: { triggerId: { in: [own.trigger.id, foreign.trigger.id, shared.trigger.id] } },
@@ -281,7 +292,7 @@ runDatabaseTest('private IMAP arrivals notify only explicit owner watchers in th
   await fixture.prisma.mailboxConnection.update({ where: { id: mailbox.id }, data: { status: 'disabled' } })
   await dispatchEventTriggers(fixture.prisma, { ...job, dedupeKey: 'disabled-private-mailbox' })
   assert.equal(await fixture.prisma.agentTriggerDelivery.count({ where: { triggerId: own.trigger.id } }), 2)
-  await fixture.prisma.$transaction((tx) => dispatchPrivateMailboxArrival(tx, {
+  await fixture.prisma.$transaction((tx) => dispatchMailboxArrival(tx, {
     ...arrival, teamId: fixture.team.id, receiptId: randomUUID(),
   }))
   assert.equal((await queued()).length, 1, 'shared mailbox arrivals never infer a personal watcher')

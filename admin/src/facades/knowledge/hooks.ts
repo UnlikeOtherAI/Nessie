@@ -131,7 +131,7 @@ export const useKnowledgeSpaces = (
   enabled = true,
   includePersonal = false,
 ) => {
-  return usePagedList<KnowledgeSpaceRecord>({
+  return usePagedList<KnowledgeSpaceRecord>({ preferenceKey: 'documents',
     enabled,
     queryKey: knowledgeKeys.scopedSpaces(projectId),
     path: '/api/knowledge-base/spaces',
@@ -229,6 +229,17 @@ export const useEnsureMyDocsSpace = (enabled = true) => {
     queryFn: () => apiClient.post('/api/knowledge-base/my-docs', {}),
     staleTime: Infinity,
     enabled,
+  })
+}
+
+// Resolve the same canonical folder as the Knowledge root. A paginated list
+// may omit it, and opening a newly created project must provision it as well.
+export const useEnsureProjectDocumentsSpace = (projectId?: string) => {
+  const apiClient = useApiClient()
+  return useQuery<KnowledgeSpaceRecord>({
+    enabled: Boolean(projectId),
+    queryKey: knowledgeKeys.projectDocuments(projectId),
+    queryFn: () => apiClient.post(`/api/knowledge-base/projects/${projectId}/documents`, {}),
   })
 }
 

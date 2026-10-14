@@ -87,10 +87,10 @@ export const syncEnrolledCommsEndpoint = async (
   if (!endpoint || !['active', 'read_only'].includes(endpoint.status)) return
   const monitorUserId = endpoint.monitorUserId
   if (!monitorUserId) return
-  const responder = await findChannelResponder(deps.prisma, endpoint.id)
-  const action = resolveMailAutomationAction(endpoint.mailboxConnection?.mailAutomationSettings,
-    endpoint.teamId, [payload.folder ?? 'INBOX'], { automationExcluded: payload.automationExcluded })
-  if (action === 'none' || (action !== 'inherit' && action !== responder?.agentId)) return
+  // Folder-range jobs are opt-in. Ordinary Inbox intake remains independent
+  // of the selected wake, while a revoked folder choice stops before body reads.
+  if (payload.folder && resolveMailAutomationAction(endpoint.mailboxConnection?.mailAutomationSettings,
+    endpoint.teamId, [payload.folder], { automationExcluded: payload.automationExcluded }) === 'none') return
   let authorizedResponder: { agentId: string; grantorUserId: string } | null = null
   try {
     const result = await (deps.syncMailbox ?? syncCommsMailboxEndpoint)(deps.prisma, {

@@ -13,9 +13,9 @@ export type GmailSendAuthorization = {
   signal?: AbortSignal
   expiresBy?: Date
   disclosureShareAuthorized?: true
+  hostedEmailSend?: import('./hosted-email-send.js').HostedEmailSendCapability
   gmailDraftSendApproved?: true
   ticketPublicationReceipt?: import('@nessie/team-admin').TicketPublicationReceipt
-  gmailDraftSendStandingAuthorized?: true
 }
 
 type BuiltinRuntimeContextInput = {
@@ -46,6 +46,8 @@ export const createBuiltinToolExecutor = ({
     const personal = context.run.personalInferenceSnapshot != null
     return ({
     agentId: context.agent.id,
+    admittedSkillIds: context.admittedSkillIds,
+    admittedSkillReleases: context.admittedSkillReleases,
     agentKind: context.agent.agentKind,
     resolvedBuiltinToolIds,
     atRestEncryptionKeyRing: deps.atRestEncryptionKeyRing,
@@ -134,9 +136,9 @@ export const createBuiltinToolExecutor = ({
       execution?: { signal?: AbortSignal; expiresBy?: Date },
     ) =>
       execute(toolName, args, authorization.toolActorContext, toolCallId, {
+        hostedEmailSend: authorization.hostedEmailSend,
         gmailDraftSendApproved: authorization.gmailDraftSendApproved,
         ticketPublicationReceipt: authorization.ticketPublicationReceipt,
-        gmailDraftSendStandingAuthorized: authorization.gmailDraftSendStandingAuthorized,
         disclosureShareAuthorized: authorization.disclosureShareAuthorized,
         signal: execution?.signal, expiresBy: execution?.expiresBy,
       }),

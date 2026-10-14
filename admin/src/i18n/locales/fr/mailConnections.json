@@ -134,6 +134,7 @@
     }
   },
   "mail": {
+    "resizeList": "Redimensionner la liste des e-mails",
     "back": "Retour aux Boîtes mail",
     "compose": "Nouveau message",
     "draftUnavailable": "La rédaction n’est pas disponible pour ce compte.",

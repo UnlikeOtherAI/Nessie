@@ -6,7 +6,7 @@ import { execFileSync } from 'node:child_process'
 import { chromium } from 'playwright-core'
 import { resolveDevPorts } from '../../../scripts/dev-ports.mjs'
 import { teamId, otherTeamId } from './seed.mjs'
-import { smsConversationId } from './comms.mjs'
+import { smsConversationId, smsEndpointId } from './comms.mjs'
 import { verifyRegionalPrices, verifyQuoteConsent } from './pricing.mjs'
 import {
   verifyCheckoutReturn, verifyNumberPayments, verifyPaymentPreparing, verifyRegionDoorway, verifySeveralNumbers,
@@ -19,6 +19,9 @@ import { verifyApplicationRecovery } from './recovery.mjs'
 import { verifyAdminDoorway, verifyUnconfigured, verifyOperatorBoundary } from './availability.mjs'
 import { verifyWizardJourneys } from './wizard.mjs'
 import { verifyApplicationCancellation } from './cancellation.mjs'
+import { verifyEvaluationFeedback } from './evaluation-feedback.mjs'
+import { verifySmsRealtime } from './realtime.mjs'
+import { verifyFirstMessages } from './first-messages.mjs'
 
 const ports = resolveDevPorts()
 const origin = 'http://localhost:' + ports.admin
@@ -39,7 +42,7 @@ const errors = []
 const providerRequests = []
 const revision = execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim()
 let completed = false
-const context = await browser.newContext({ viewport: { width: 390, height: 844 } })
+const context = await browser.newContext({ viewport: { width: 390, height: 844 }, locale: 'en-GB' })
 context.on('request', (request) => {
   if (new URL(request.url()).hostname.endsWith('twilio.com')) providerRequests.push(request.method())
 })
@@ -86,16 +89,24 @@ const chooseTab = async (label, name) => {
   }
 }
 const availabilityOnly = process.argv.includes('--availability-only')
+const numberSetupOnly = process.argv.includes('--number-setup-only')
 try {
-  if (!process.argv.includes('--recovery-only')) {
+  if (!numberSetupOnly && !process.argv.includes('--recovery-only')) {
     await verifyAdminDoorway({ page, origin, artifacts, control })
     pass('NAV-01: Phone numbers is its own Admin menu row at desktop and phone widths; a member has none')
     await verifyUnconfigured({ page, origin, artifacts, control })
     pass('Without the SMS provider every SMS screen settles into one explanation and nothing polls')
     await verifyOperatorBoundary({ page, origin, artifacts, control })
-    pass('Provider Console guidance appears only for instance operators; clients retain destination and messaging controls')
+    pass('Provider controls are absent; the destination uses shared Clients and agent identities')
   }
-  if (!availabilityOnly && !process.argv.includes('--recovery-only')) {
+  if (numberSetupOnly) {
+    await verifyOperatorBoundary({ page, origin, artifacts, control })
+    await verifyNumberPayments({ page, origin, artifacts, control })
+    await verifyFirstMessages({ page, origin, artifacts, control })
+    await verifySmsRealtime({ page, origin, artifacts, control })
+    pass('Selected team, automatic setup, incoming destination icons, agent/inbox persistence and support')
+  }
+  if (!numberSetupOnly && !availabilityOnly && !process.argv.includes('--recovery-only')) {
   await page.setViewportSize({ width: 390, height: 844 })
   await verifyRegionalPrices({ page, origin, artifacts, control })
   pass('Regional final prices: GB/CZ at phone and desktop widths; mobile-only inventory, no private pricing disclosure')
@@ -187,34 +198,25 @@ try {
 
   await open('/admin/teams/' + teamId + '?tab=phoneNumbers')
   await page.getByText('Sales', { exact: true }).click()
-  await page.getByRole('heading', { name: 'Responsible agent', exact: true }).waitFor()
-  await shot('07-team-agent-assignment')
-  await page.getByLabel('Allow the agent to reply automatically').uncheck()
-  await page.getByRole('button', { name: 'Save assignment', exact: true }).click()
+  const destination = page.getByRole('button', { name: 'Where should incoming texts go?', exact: true })
+  await destination.click()
+  await page.getByRole('menuitem', { name: 'Clients inbox', exact: true }).click()
+  await destination.getByText('Clients inbox', { exact: true }).waitFor()
   await page.reload()
-  assert.equal(await page.getByLabel('Allow the agent to reply automatically').isChecked(), false)
+  await destination.getByText('Clients inbox', { exact: true }).waitFor()
   await open('/admin/teams/' + otherTeamId + '/phone-numbers/fabd48a1-edf1-4c02-8d96-149f39809735')
   await page.getByText('Select this team in the team switcher', { exact: false }).waitFor()
   assert.equal(await page.getByText('Alex · client assistant', { exact: true }).count(), 0)
   pass('J09/J15: team-owned agent setting persists and another team detail is refused')
 
-  await open('/admin/phone-numbers/fabd48a1-edf1-4c02-8d96-149f39809735?tab=destinations')
-  assert.equal(await page.getByLabel('Allow sending to Germany').isDisabled(), true)
-  await page.getByLabel('Allow sending to Czechia').click()
-  await page.locator('input[aria-label="Allow sending to Czechia"]:not(:checked)').waitFor()
-  await page.reload()
-  assert.equal(await page.getByLabel('Allow sending to Czechia').isChecked(), false)
-  await shot('08-destinations')
-  await open('/admin/phone-numbers/fabd48a1-edf1-4c02-8d96-149f39809735?tab=messaging', 'Sales')
-  await page.getByLabel('Queue validity (seconds)', { exact: true }).fill('900')
-  await page.getByRole('button', { name: 'Save service settings', exact: true }).click()
-  await page.getByRole('button', { name: 'Save service settings', exact: true }).waitFor({ state: 'visible' })
-  await page.reload()
-  assert.equal(await page.getByLabel('Queue validity (seconds)', { exact: true }).inputValue(), '900')
-  await shot('08-messaging-service')
-  pass('J10/J11: local destination restriction persists and provider blocks cannot be overridden')
+  await open('/admin/phone-numbers/fabd48a1-edf1-4c02-8d96-149f39809735')
+  await page.getByRole('link', { name: 'support@nessie.works', exact: true }).waitFor()
+  assert.equal(await page.getByLabel('Queue validity (seconds)', { exact: true }).count(), 0)
+  assert.equal(await page.getByRole('tab', { name: 'Destinations', exact: true }).count(), 0)
+  await shot('08-number-destination')
+  pass('J10/J11: incoming destination belongs to the team; international texting goes through support')
 
-  await open('/comms/inbox')
+  await open('/comms/inbox?view=all&endpoint=' + smsEndpointId)
   const smsRow = page.locator('a.comms-queue-row[href^="/comms/conversations/' + smsConversationId + '"]')
   await smsRow.click()
   await page.waitForURL('**/' + smsConversationId + '*')
@@ -270,6 +272,7 @@ try {
   await open(purchasedNumberPath, 'Partnerships')
   await page.getByRole('button', { name: 'Pause sending', exact: true }).click()
   await page.getByRole('button', { name: 'Resume sending', exact: true }).waitFor()
+  await page.getByRole('button', { name: 'Edit number', exact: true }).click()
   await page.getByLabel(/^Number name/).fill('Partnerships paused')
   await page.getByRole('button', { name: 'Save changes', exact: true }).click()
   await page.getByRole('heading', { name: 'Partnerships paused', exact: true }).waitFor()
@@ -285,19 +288,21 @@ try {
   pass('J14: saving preserves sending pause, release requires confirmation and removes controls')
 
   await open('/admin/phone-numbers/fabd48a1-edf1-4c02-8d96-149f39809735', 'Sales')
-  await page.getByLabel('Assigned team', { exact: true }).selectOption(otherTeamId)
-  await page.getByRole('button', { name: 'Save changes', exact: true }).click()
-  await page.getByText('Changing the team clears the responsible agent', { exact: false }).waitFor()
-  await page.getByRole('button', { name: 'Confirm', exact: true }).click()
-  await page.getByRole('dialog').waitFor({ state: 'hidden' })
+  // Reallocation is an operator operation, not a second team choice in the customer form.
+  const currentDirectory = (await (await context.request.get(origin + '/api/sms/directory')).json()).data
+  const currentNumber = currentDirectory.numbers.find((row) => row.id === 'fabd48a1-edf1-4c02-8d96-149f39809735')
+  assert.equal((await context.request.post(origin + '/api/sms/numbers/' + currentNumber.id + '/settings', {
+    data: { revision: currentNumber.revision, name: currentNumber.name, description: currentNumber.description,
+      teamId: otherTeamId },
+  })).status(), 200)
   await open('/comms/conversations/' + smsConversationId)
   await smsRow.waitFor()
   assert.equal(await page.getByRole('textbox', { name: 'Reply', exact: true }).count(), 0)
   await shot('15-reallocated-history')
   await control({ teamId: otherTeamId })
   await open('/admin/teams/' + otherTeamId + '/phone-numbers/fabd48a1-edf1-4c02-8d96-149f39809735')
-  await page.getByRole('heading', { name: 'Responsible agent', exact: true }).waitFor()
-  assert.equal(await page.getByLabel('Allow the agent to reply automatically').isChecked(), false)
+  await page.getByRole('button', { name: 'Where should incoming texts go?', exact: true })
+    .getByText('Clients inbox', { exact: true }).waitFor()
   await open('/comms/conversations/' + smsConversationId)
   assert.equal(await page.getByRole('textbox', { name: 'Reply', exact: true }).count(), 0)
   await page.getByText('Conversation could not be loaded.', { exact: false }).waitFor()
@@ -312,7 +317,9 @@ try {
   pass('J08/J15: reallocation preserves private history, removes agent, refuses member and permits admin')
   }
   }
-  if (!availabilityOnly && !process.argv.includes('--billing-only')) {
+  if (!numberSetupOnly && !availabilityOnly && !process.argv.includes('--billing-only')) {
+  await verifyEvaluationFeedback({ page, origin, artifacts, control })
+  pass('Saved representative names retain their values; document feedback recovers its scope and retires after edits')
   await verifyDraftHardening({ page, origin, artifacts, control })
   pass('Closed-form saves, queued evidence and conclusively failed payments remain recoverable')
   await verifyMetadataRecovery({ page, origin, artifacts, control })

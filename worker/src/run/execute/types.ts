@@ -99,8 +99,14 @@ export type ExecutionDependencies = {
 }
 
 export type RunContext = {
+  admittedSkillIds?: readonly string[]
+  admittedSkillReleases?: Readonly<Record<string, string>>
+  alwaysSkillDocuments?: Array<{ skillId: string; releaseId: string; versionId: string;
+    contentHash: string; path: string; body: string }>
   /** Server-verified unattended mail dispatch; presentation is decided at completion. */
   mailAutomation?: boolean
+  /** Exact owner-reviewed sender scope; unrelated PA context and tools are withheld. */
+  emailTriggerReply?: import('./email-trigger-reply-confinement.js').EmailReplyConfinement
   mailAutomationNeedsAttention?: boolean
   mailAutomationToolFailed?: boolean
   mailDecisionCardDelivered?: boolean
@@ -168,8 +174,8 @@ export type RunContext = {
     organizationId: string
     // The destination's own scope chain, used to contain memory recall to what
     // this room already implies (packages/memory `constrainScopesToDestination`).
-    // Non-nullable on `Channel`, so always populated for a real destination.
-    projectId: string
+    // Clients activity rooms are team-owned and deliberately have no project.
+    projectId: string | null
     teamId: string
     /**
      * The team the run acts in: the channel's project's team (`Project.teamId`,

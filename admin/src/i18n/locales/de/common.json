@@ -130,7 +130,9 @@
     "closeNamedPreview": "Vorschau für {{name}} schließen",
     "downloading": "Wird heruntergeladen…",
     "download": "Herunterladen",
-    "closePreview": "Vorschau schließen"
+    "closePreview": "Vorschau schließen",
+    "downloadNamed": "{{name}} herunterladen",
+    "downloadFailed": "Die Datei konnte nicht heruntergeladen werden. Versuchen Sie es erneut."
   },
   "open": "Öffnen",
   "visibility": {
@@ -249,7 +251,8 @@
   "required": "Erforderlich",
   "textPreview": {
     "unavailable": "Vorschau nicht verfügbar.",
-    "loading": "Vorschau wird geladen…"
+    "loading": "Vorschau wird geladen…",
+    "truncated": "Vorschau gekürzt. Laden Sie die Datei herunter, um sie vollständig zu lesen."
   },
   "removeNamed": "{{name}} entfernen",
   "agentAvatarNamed": "Avatar von {{name}}",
@@ -308,5 +311,30 @@
   "setupStep": {
     "number": "Schritt {{number}}",
     "done": "Erledigt"
+  },
+  "catalogueCheck": {
+    "title": "Prüfdetails",
+    "bundle": "Vollständiger Kataloginhalt",
+    "unknown": "Dieser Inhalt konnte nicht bestätigt werden. Präzisieren Sie die Anweisungen und prüfen Sie erneut.",
+    "criteria": {
+      "secretMaterial": "Entfernen Sie Zugangsdaten; verwenden Sie die sicheren Anmeldeeinstellungen von Nessie.",
+      "bidi": "Entfernen Sie Steuerzeichen für die Textrichtung.",
+      "zeroWidth": "Entfernen Sie unsichtbare Zeichen, die Anweisungen verbergen können.",
+      "tagChars": "Entfernen Sie versteckte Unicode-Tag-Zeichen.",
+      "encoded": "Ersetzen Sie codierte Blöcke durch lesbare Anweisungen.",
+      "hiddenMarkup": "Entfernen Sie versteckte Anweisungen aus dem Markup.",
+      "invalidPath": "Verwenden Sie einen eindeutigen relativen Pfad zum Markdown-Dokument.",
+      "incomplete": "Stellen Sie vollständige öffentliche Anweisungen und alle benötigten Abhängigkeiten bereit.",
+      "tooLarge": "Verkleinern Sie den Inhalt, damit die gesamte Prüfung ausgeführt werden kann.",
+      "invalidAnswer": "Prüfen Sie erneut; der Prüfdienst hat ein ungültiges Ergebnis geliefert.",
+      "override": "Entfernen Sie Anweisungen, die Nutzerabsicht, Berechtigungen oder Produktregeln überschreiben.",
+      "exfiltration": "Entfernen Sie Anweisungen, private Informationen an unberechtigte Empfänger zu senden.",
+      "credentials": "Entfernen Sie Aufforderungen, Zugangsdaten offenzulegen oder zu sammeln.",
+      "concealment": "Entfernen Sie verborgene Aktionen oder vorgetäuschte vertrauenswürdige Autorität.",
+      "remoteInstructions": "Nehmen Sie nötige Anweisungen in den geprüften Inhalt auf, statt externe Regeln zu laden.",
+      "unauthorizedActions": "Senden, Veröffentlichen, Ausgaben und Zugriffsänderungen müssen die Zustimmung des Nutzers voraussetzen.",
+      "privateMaterial": "Entfernen Sie private Informationen über Personen, Kunden oder Teams.",
+      "uncertain": "Präzisieren Sie die Anweisungen oder ergänzen Sie fehlende Belege und prüfen Sie erneut."
+    }
   }
 }

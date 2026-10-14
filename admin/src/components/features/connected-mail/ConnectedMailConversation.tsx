@@ -4,6 +4,9 @@ import type { ConnectedMailConversation, ConnectedMailMessage } from '@nessie/sc
 import { EmailMessageBody } from '../mailbox/EmailMessageBody'
 import { splitMailSender } from '../mailbox/mail-sender'
 import { Icon } from '../../primitives/icons'
+import { useAttachmentViewer } from '../../shared/AttachmentViewer'
+import { useAuthSession } from '../../../providers/AuthSessionProvider'
+import { EmailMessageAttachments } from '../mailbox/EmailMessageAttachments'
 
 type ConnectedMailConversationProps = {
   conversation: ConnectedMailConversation
@@ -18,6 +21,8 @@ export const ConnectedMailConversationView = ({
   onReply,
 }: ConnectedMailConversationProps) => {
   const { t, i18n } = useTranslation('mailConnections')
+  const { token } = useAuthSession()
+  const { attachmentViewer, openAttachment } = useAttachmentViewer(token)
   return (
   <section aria-label={t('compose.conversation')} className="flex min-h-0 flex-col overflow-y-auto" data-testid="connected-mail-conversation">
     {conversation.earlierMessagesMayExist ? (
@@ -37,9 +42,10 @@ export const ConnectedMailConversationView = ({
           </div>
           <EmailMessageBody message={message} />
           {message.attachments.length > 0 ? (
-            <p className="mt-2 text-xs text-[color:var(--tx3)]">
-              {message.attachments.map((attachment) => attachment.filename).join(', ')}
-            </p>
+            <EmailMessageAttachments onOpen={openAttachment} token={token}
+              attachments={message.attachments.map((file, index) => ({
+                ...file, id: `${message.id}:${index}`, mime: file.contentType,
+              }))} />
           ) : null}
           <button
             className="admin-button admin-button-secondary admin-button-compact mt-3"
@@ -53,6 +59,7 @@ export const ConnectedMailConversationView = ({
         )
       })}
     </ol>
+    {attachmentViewer}
   </section>
   )
 }

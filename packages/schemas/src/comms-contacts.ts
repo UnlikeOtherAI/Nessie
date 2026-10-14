@@ -90,8 +90,15 @@ export type CommsContactSummary = z.infer<typeof CommsContactSummarySchema>
 
 export const CommsContactListRowSchema = z.discriminatedUnion('kind', [
   CommsContactSummarySchema.extend({ kind: z.literal('contact') }).strict(),
-  // Lifecycle view only: a CRM record no contact is linked to.
+  // Lifecycle and list views only: a CRM record no contact is linked to.
   z.object({ kind: z.literal('record'), record: CommsCustomerSummarySchema, seed: z.string() }).strict(),
+  // A list view only: a member whose record this reader cannot be shown —
+  // the CRM hides it from them, or does not answer. The key stays, so the
+  // row can still be taken out of the list.
+  z.object({
+    kind: z.literal('missing'), key: CommsCustomerKeySchema,
+    status: z.enum(['restricted', 'unavailable']), seed: z.string(),
+  }).strict(),
 ])
 export type CommsContactListRow = z.infer<typeof CommsContactListRowSchema>
 
@@ -101,6 +108,8 @@ export const CommsContactListQuerySchema = ListQuerySchema.extend({
   endpointId: z.string().uuid().optional(),
   /** A lifecycle stage key; requires teamId. */
   stage: z.string().min(1).max(100).optional(),
+  /** One of the team's contact lists: its members, newest first. */
+  listId: z.string().uuid().optional(),
   sort: z.enum(['lastSeen', 'name']).default('lastSeen'),
 }).strict()
 export type CommsContactListQuery = z.infer<typeof CommsContactListQuerySchema>

@@ -33,12 +33,15 @@ export const useInboxStateLabel = () => {
  * sort, beside an Unreplied switch. Search takes the first row while it is
  * open, and stays open while a search applies.
  */
-export const CommsQueueHeader = ({ actions, onSearch, onSort, onState, search, sort, state, titleTag, view }: {
-  /** What a person can start from the queue, beside search: a first text on SMS. */
+export const CommsQueueHeader = ({
+  actions, onSearch, onSort, onState, onUnreplied, search, sort, state, titleTag, unreplied, view,
+}: {
+  /** Compose a first email or text from the queue, beside search. */
   actions?: ReactNode
   onSearch: (value: string) => void
   onSort: (sort: CommsConversationSort) => void
   onState: (state: CommsInboxState) => void
+  onUnreplied: (onlyUnreplied: boolean) => void
   search: string
   sort: CommsConversationSort
   state: CommsInboxState
@@ -48,6 +51,7 @@ export const CommsQueueHeader = ({ actions, onSearch, onSort, onState, search, s
    * row names only the view.
    */
   titleTag: 'h1' | 'div' | null
+  unreplied: boolean
   view: string
 }) => {
   const { t } = useTranslation('comms')
@@ -65,9 +69,6 @@ export const CommsQueueHeader = ({ actions, onSearch, onSort, onState, search, s
   }
   const searchOpen = searching || Boolean(search)
   const listLabel = t('filters.listButton', { state: stateLabel(state), order: t(`sort.${sort}`) })
-  // Unreplied is the Needs reply state as a switch: on narrows to it, off
-  // returns to the open queue it was pressed from.
-  const unreplied = state === 'needs_reply'
 
   const closeSearch = () => {
     setSearching(false)
@@ -145,7 +146,7 @@ export const CommsQueueHeader = ({ actions, onSearch, onSort, onState, search, s
           <Switch
             checked={unreplied}
             label={t('filters.unreplied')}
-            onChange={(on) => onState(on ? 'needs_reply' : 'open')}
+            onChange={onUnreplied}
           />
           <span aria-hidden="true">{t('filters.unreplied')}</span>
         </span>

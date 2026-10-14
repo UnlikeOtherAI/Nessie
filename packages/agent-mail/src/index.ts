@@ -58,6 +58,8 @@ export {
   type SesNotification,
 } from './ses-events.js'
 
+export { confirmAgentMailSubscription } from './subscription.js'
+
 export {
   buildOutboundMime,
   parseInboundEmail,
@@ -102,22 +104,33 @@ export type { MailboxUidRange } from './mailbox-mail-window.js'
 export {
   SmtpError,
   closeSmtpSession,
+  deliverOverSmtp,
   openSmtpSession,
   runSmtpHandshake,
   sendOverSmtp,
+  type SmtpDelivery,
+  type SmtpDeliveryOptions,
   type SmtpSession,
+  type SmtpStage,
 } from './smtp.js'
+export { classifySmtpRefusal, statusNamesDeadAddress, type SmtpRefusal } from './smtp-refusal.js'
+export { parseDeliveryReport, type DeliveryReport } from './delivery-report.js'
 
 export {
   readMailboxMessage,
+  readSelectedMailboxMessage,
   readMailboxMailConversation,
   listMailboxMailThreads,
+  mailboxSendSessionOver,
   mailboxThreadToken,
+  openMailboxSendSession,
   searchMailbox,
   sendFromMailbox,
   testMailboxConnection,
   type MailboxClientOptions,
+  type MailboxDelivery,
   type MailboxEndpoints,
+  type MailboxSendSession,
   type MailboxMessage,
   type MailboxMailConversation,
   type MailboxMailThreadPage,
@@ -179,6 +192,8 @@ export {
   type MailboxProviderRegistryEntry,
 } from './provider-registry.js'
 
+export * from './mail-processing.js'
+export { readMailboxArrivalHeaders, readSelectedMailboxArrivalHeaders } from './mailbox-arrival-headers.js'
 export { listMailboxFolders } from './mailbox-folders.js'
 export { markMailboxMessagesRead, markSelectedMailboxMessagesRead, validateMailboxMarkReadInput,
   type MailboxMarkReadInput } from './mailbox-disposition.js'

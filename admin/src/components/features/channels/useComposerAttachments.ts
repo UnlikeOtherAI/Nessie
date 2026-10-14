@@ -15,6 +15,8 @@ export type StagedAttachment = {
   status: 'uploading' | 'done' | 'error'
   attachmentId?: string
   error?: string
+  /** A Gmail draft's captured provider file; its bytes remain provider-owned. */
+  emailFileFingerprint?: string
 }
 
 export type ComposerAttachments = {

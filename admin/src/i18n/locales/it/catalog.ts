@@ -27,6 +27,7 @@ import opsBudget from './opsBudget.json'
 import operations from './operations.json'
 import billing from './billing.json'
 import triggers from './triggers.json'
+import emailTriggerReplies from './emailTriggerReplies.json'
 import mailConnections from './mailConnections.json'
 import comms from './comms.json'
 import workflows from './workflows.json'
@@ -40,6 +41,7 @@ import workflowTools from './workflowTools.json'
 import settingsConnections from './settingsConnections.json'
 import commsCrm from './commsCrm.json'
 import commsSavedReplies from './commsSavedReplies.json'
+import commsNewsletter from './commsNewsletter.json'
 import modelTiers from './modelTiers.json'
 import agentSetup from './agentSetup.json'
 import agentStore from './agentStore.json'
@@ -75,6 +77,7 @@ export default {
   operations,
   billing,
   triggers,
+  emailTriggerReplies,
   mailConnections,
   comms,
   workflows,
@@ -88,6 +91,7 @@ export default {
   settingsConnections,
   commsCrm,
   commsSavedReplies,
+  commsNewsletter,
   modelTiers,
   agentSetup,
   agentStore,

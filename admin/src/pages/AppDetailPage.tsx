@@ -5,6 +5,8 @@ import type { AppConnectionSummaryRecord } from '@nessie/schemas'
 import { AppConnectDialog } from '../components/features/apps/AppConnectDialog'
 import { AppDetailHero } from '../components/features/apps/AppDetailHero'
 import { AppDetailTabs } from '../components/features/apps/AppDetailTabs'
+import { AppEditDialog } from '../components/features/apps/AppEditDialog'
+import { AppIcon } from '../components/features/apps/AppIcon'
 import type { AppConnectScopeChoice } from '../components/features/apps/app-connect-scope'
 import { Skeleton } from '../components/primitives/Skeleton'
 import { ConfirmDialog } from '../components/shared/ConfirmDialog'
@@ -46,6 +48,7 @@ export const AppDetailPage = () => {
   const [connectScope, setConnectScope] = useState<AppConnectScopeChoice | null>(null)
   const [reconnecting, setReconnecting] = useState<AppConnectionSummaryRecord | null>(null)
   const [removeOpen, setRemoveOpen] = useState(false)
+  const [editOpen, setEditOpen] = useState(false)
   const [removeError, setRemoveError] = useState<string | null>(null)
   const removeApp = useRemoveAppConnections()
   const phoneNavigation = usePhoneNavigation()
@@ -67,8 +70,8 @@ export const AppDetailPage = () => {
   // the dialog but never starts a connection by itself.
   const connectIntent = useConsumedIntent('connect')
   useEffect(() => {
-    if (connectIntent.value === 'true') setConnectScope('user')
-  }, [connectIntent.serial, connectIntent.value])
+    if (connectIntent.value === 'true' && app?.availableForNewConnections) setConnectScope('user')
+  }, [app?.availableForNewConnections, connectIntent.serial, connectIntent.value])
 
   // Apps owns this detail's immediate parent, and every layout resolves Back
   // through the shell's one ledger-aware action (docs/navigation/overview.md
@@ -94,7 +97,9 @@ export const AppDetailPage = () => {
   const header = (
     <ScreenHeader
       backLabel={t('detail.back')}
-      eyebrow={appText('catalogue.title')}
+      leading={app ? <AppIcon displayName={app.displayName} iconUrl={app.iconUrl} size="card" /> : undefined}
+      actions={app?.canCurate ? [{ id: 'edit-app', label: appText('curation.edit'),
+        onSelect: () => setEditOpen(true), icon: 'pencil', priority: 1 }] : undefined}
       onBack={backToList}
       title={app?.displayName ?? appText('detail.app')}
     />
@@ -158,9 +163,10 @@ export const AppDetailPage = () => {
           setConnectScope(null)
           setReconnecting(null)
         }}
-        open={connectScope !== null || reconnecting !== null}
+        open={(connectScope !== null && app.availableForNewConnections) || reconnecting !== null}
         reconnectConnection={reconnecting}
       />
+      {app.canCurate ? <AppEditDialog app={app} open={editOpen} onClose={() => setEditOpen(false)} /> : null}
       <ConfirmDialog
         body={(
           <>

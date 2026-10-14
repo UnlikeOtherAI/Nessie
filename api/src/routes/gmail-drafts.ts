@@ -13,6 +13,9 @@ import {
   SEND_GRANT_DURATIONS,
 } from '@nessie/team-admin'
 import { z } from 'zod'
+import { EmailAttachmentIdsSchema } from '@nessie/schemas'
+import { EmailAttachmentError } from '@nessie/runtime'
+import { loadMailSendFiles } from '../services/mail-send-files.js'
 
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { isOriginAllowed } from '../lib/server-origin-policy.js'
@@ -35,6 +38,8 @@ const UNDO_WINDOW_MS = Number(process.env.NESSIE_GMAIL_UNDO_WINDOW_MS ?? 15_000)
 const DraftIdParamsSchema = z.object({ id: z.string().uuid() }).strict()
 
 const DraftUpdateSchema = z.object({
+  attachmentIds: EmailAttachmentIdsSchema.optional(),
+  retainedAttachmentFingerprints: z.array(z.string().min(1).max(1000)).max(10).optional(),
   to: z.array(z.string()).min(1).max(50),
   cc: z.array(z.string()).max(50).optional(),
   bcc: z.array(z.string()).max(50).optional(),
@@ -125,6 +130,10 @@ export const registerGmailDraftRoutes = (
   const draftDeps = { encryptionSecret: encryptionKeyRing }
 
   const fail = (reply: Parameters<typeof sendApiError>[0], error: unknown) => {
+    if (error instanceof EmailAttachmentError) {
+      sendApiError(reply, 400, error.code, 'Email attachments are unavailable or too large')
+      return reply
+    }
     if (error instanceof GmailDraftError) {
       sendApiError(reply, statusForDraftError(error.code), error.code, error.message)
       return reply
@@ -222,7 +231,9 @@ export const registerGmailDraftRoutes = (
           teamId: selectedTeamIdOf(actorContext.tenant),
           userId: actorContext.actor.actorId,
           draftActionId: id,
-          message: body,
+          message: { ...body, attachments: (await loadMailSendFiles(deps, actorContext, body.attachmentIds))
+            .map((file) => ({ filename: file.filename, mimeType: file.mime, content: file.bytes })) },
+          retainedAttachmentFingerprints: body.retainedAttachmentFingerprints,
         },
         draftDeps,
       )
@@ -238,7 +249,10 @@ export const registerGmailDraftRoutes = (
   // change between the card rendering and the click.
   app.post('/api/gmail/drafts/:id/send', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
-    if (!actorContext) return reply
+    if (!actorContext || !deps.requireUserActor(actorContext, reply)) return reply
+    if (actorContext.actionContext.agentCredentialId) {
+      return sendApiError(reply, 403, 'USER_REQUIRED', 'A direct human Send is required')
+    }
     const params = parseInput(DraftIdParamsSchema, request.params, reply, 'params')
     if (!params) return reply
     const { id } = params
