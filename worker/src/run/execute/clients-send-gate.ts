@@ -8,6 +8,13 @@ import { liveApproverOrNull } from './approver.js'
 import { subtractImpliedScopes, type BasisScope } from './disclosure-basis.js'
 import type { RunContext } from './types.js'
 
+/** Send policy depends on customer/run provenance, not the rest of execution setup. */
+export type ClientsSendGateContext = Pick<RunContext, 'consumedSources' | 'commsConversationId'> & {
+  agent: Pick<RunContext['agent'], 'id'>
+  channel: Pick<RunContext['channel'], 'organizationId'>
+  run?: Pick<RunContext['run'], 'id'>
+}
+
 /**
  * Whether a proposed `clients_reply` needs a person before it reaches a
  * customer (docs/plans/2026-09-28-comms/meta-channel-agents.md §5). The
@@ -77,7 +84,7 @@ export type ClientsSendTarget = {
 /** The conversation the token names, on a channel this agent was added to; null otherwise. */
 const loadTarget = async (
   prisma: PrismaClient,
-  context: RunContext,
+  context: ClientsSendGateContext,
   conversationId: string,
   streamId: string,
 ): Promise<ClientsSendTarget | null> => {
@@ -130,7 +137,7 @@ const agentRepliesSince = (prisma: PrismaClient, conversationId: string, since: 
 
 const assess = async (
   prisma: PrismaClient,
-  context: RunContext,
+  context: ClientsSendGateContext,
   input: { args: Record<string, unknown>; purpose: string | null | undefined; now?: Date },
 ): Promise<{ decision: ClientsSendGateDecision; target: ClientsSendTarget | null }> => {
   const token = decodeClientsReplyToken(input.args.replyToken)
@@ -147,7 +154,7 @@ const assess = async (
   const questionReply = target.endpoint.provider === 'email' && context.run?.id
     ? await prepareCommsQuestionReplyAuthority(prisma, {
       organizationId: context.channel.organizationId, agentId: context.agent.id, runId: context.run.id,
-      purpose: input.purpose, conversationId: context.commsConversationId, receipt: token,
+      purpose: input.purpose, conversationId: context.commsConversationId ?? undefined, receipt: token,
     }) : null
   const authorized = target.endpoint.provider === 'email'
     ? questionReply !== null && await questionReply(prisma)
@@ -177,7 +184,7 @@ const assess = async (
 
 export const evaluateClientsSendGate = async (
   prisma: PrismaClient,
-  context: RunContext,
+  context: ClientsSendGateContext,
   input: { args: Record<string, unknown>; purpose: string | null | undefined; now?: Date },
 ): Promise<ClientsSendGateDecision> => (await assess(prisma, context, input)).decision
 
