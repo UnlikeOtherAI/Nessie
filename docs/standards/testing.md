@@ -380,3 +380,30 @@ test:output-capacity --filter=@nessie/worker --concurrency=2`. The synthetic
 wire fixture exercises main and resumed pinned worker calls, signed catalogue
 propagation, root reservations and streamed/nonstreamed DeepSeek transport;
 no production payload or provider request is replayed.
+
+## Mail verification
+
+Use these focused checks when their mail components change, under the verification
+scope and Turbo/database requirements above. Browser journeys run locally and
+headless, never in CI.
+
+Hosted agent-mail Spam, chunked embeddings, Jev admission and seven-day retention follow
+[mail processing](../standards/agent-email-processing.md); run `test:agent-email-processing` through Turbo
+with an exclusive migrated `DATABASE_URL`.
+Attachment sending across Gmail, SMTP/IMAP and hosted agent mail uses `test:email-attachments` through Turbo with `DATABASE_URL` exported; see [attachment sending](../testing/email-attachments.md).
+
+Sender-grouped inbox history, selected-email instructions and reviewed exact replies follow
+[the sender inbox contract](../testing/sender-inbox.md); run the focused
+`test:clients-email` Turbo gate and local headless `test:e2e:comms-senders` journey.
+
+Clients' AI Email draft form and verbatim human reply actions follow [email reply verification](../testing/clients-ai-email.md).
+Clients' first SMS/email messages and sender-scoped compose action follow [first messages](../testing/clients-first-messages.md); run the focused `test:comms-start` Turbo gate with `DATABASE_URL` exported.
+
+Gmail frozen human Send and held-send recovery use `test:gmail-send-authorization`
+through Turbo with an exclusive `DATABASE_URL`; see [Google authorization](../standards/google-workspace.md#held-gmail-sends-and-verification).
+
+Shared email Clients responder intake, SMTP admission and loop protection use
+`test:clients-email` through Turbo with `DATABASE_URL` exported; see
+[connected mailboxes](../standards/connected-mailboxes.md#shared-mailbox-enrollment-in-clients).
+The same gate covers Clients activity-room reach and live team-access revocation;
+its local headless doorway journey is `test:e2e:clients-activity` on `@nessie/admin`.

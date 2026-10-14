@@ -181,3 +181,21 @@ admit Spam, and ambiguous excluded multi-label placement fails closed. For Gmail
 explicit agent wins over inheritance; conflicting explicit agents fail closed.
 Routing consumes existing tool and mailbox grants and never creates permissions.
 A private mailbox's settings in one team do not overwrite another team's policy.
+
+## Setup tools and verification
+
+Incoming mailbox actions share the account-detail UI and callable
+`email_account_actions_read` / `email_account_actions_set` tools for the PA and
+Agent Designer. `email_account_sync_settings` mirrors recovery cadence read/set/reset;
+mutating mail controls require a live requester and fresh UOA authority.
+`email_account_clients_access` mirrors named Clients reply roles on enrolled mailboxes;
+legacy helper controls remain helper-only, and a second primary responder is refused. Whole mailbox
+defaults to No action and cannot inherit; Sent folders default to No action but
+accept explicit choices. See
+[connected mailboxes](../connected-mailboxes.md#conversational-incoming-actions).
+
+Its explicit project-question target and the bounded `clients_ask`/human-answer continuation follow
+[connected mailboxes](../connected-mailboxes.md#customer-questions-in-a-project-channel)
+and the focused `test:clients-questions` gate; human Share answer binds only its exact fresh customer reply,
+while ordinary Clients email keeps human Send.
+The existing API `test:mail-product` gate also covers the manager-only Clients role HTTP contract.
