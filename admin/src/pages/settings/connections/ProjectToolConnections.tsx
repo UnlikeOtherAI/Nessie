@@ -1,5 +1,4 @@
 import type { AccountRecord } from '@nessie/schemas'
-import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { AccountsList } from '../../../components/features/accounts/AccountsList'
@@ -8,9 +7,8 @@ import { FormError } from '../../../components/shared/FormActions'
 import {
   PROVIDER_LABEL,
   useBoardSourceProviders,
-  useStartConnection,
-  type BoardSourceConnectionRecord,
 } from '../../../facades/board-sources/hooks'
+import { useBoardSourceSignIn } from '../../../facades/board-sources/useBoardSourceSignIn'
 
 /**
  * The accounts a person has connected for project boards: the ways to connect
@@ -30,21 +28,7 @@ export const ProjectToolConnections = ({
 }) => {
   const { t } = useTranslation('settingsConnections')
   const { data: providers = [] } = useBoardSourceProviders()
-  const startConnection = useStartConnection()
-  const [error, setError] = useState<string | null>(null)
-
-  const connect = (provider: BoardSourceConnectionRecord['provider']) => {
-    setError(null)
-    startConnection.mutate(
-      { provider },
-      {
-        onError: (cause) => setError(cause instanceof Error ? cause.message : t('projectTools.connectError')),
-        onSuccess: ({ authorizeUrl }) => {
-          window.open(authorizeUrl, 'nessie-board-source', 'width=620,height=760')
-        },
-      },
-    )
-  }
+  const signIn = useBoardSourceSignIn()
 
   // Only providers this deployment can actually sign in to. One that is
   // reachable by a pasted key alone gets no button here: the key is pasted
@@ -71,9 +55,9 @@ export const ProjectToolConnections = ({
           {signInProviders.map(({ provider }) => (
             <button
               className="admin-button admin-button-compact"
-              disabled={startConnection.isPending}
+              disabled={signIn.pending}
               key={provider}
-              onClick={() => connect(provider)}
+              onClick={() => signIn.connect(provider)}
               type="button"
             >
               {t('projectTools.connect', { provider: PROVIDER_LABEL[provider] })}
@@ -82,7 +66,7 @@ export const ProjectToolConnections = ({
         </div>
       </div>
 
-      <FormError>{error ?? undefined}</FormError>
+      <FormError>{signIn.error ?? undefined}</FormError>
 
       <AccountsList
         accounts={accounts}

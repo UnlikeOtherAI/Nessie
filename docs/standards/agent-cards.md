@@ -1,5 +1,13 @@
 # Agent chat cards
 
+Model-authored Markdown in cards, ordinary messages and streaming responses
+renders external images as inert placeholders. Remote Markdown previews require
+explicit human provenance at the shared renderer; channel user posts match a
+real user author and user id, and optimistic human composer rows retain their
+existing previews. Unknown and imported prose cannot opt in through its text.
+Authenticated inline attachments and reviewed image inventories retain their
+dedicated resolvers. Card image blocks still use their attachment-id contract.
+
 Authoritative standard, moved verbatim out of [`AGENTS.md`](../../AGENTS.md)
 so it is read when the work touches this area rather than loaded into every
 session. `AGENTS.md` carries the one-line invariant and points here; **this

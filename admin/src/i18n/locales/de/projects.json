@@ -684,6 +684,7 @@
   },
   "sourceSettings": {
     "signInError": "Anmeldung konnte nicht gestartet werden",
+    "signInCompletionError": "Das Konto konnte nicht verbunden werden. Melden Sie sich erneut an.",
     "keyError": "Dieser Schlüssel konnte nicht verwendet werden",
     "attachError": "Dieser Container konnte nicht verbunden werden",
     "connectDescription": "Die Arbeit wird auf den Projektboards als normale Tickets angezeigt.",

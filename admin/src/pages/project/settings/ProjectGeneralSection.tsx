@@ -35,13 +35,19 @@ export const ProjectGeneralSection = ({ canModify, project }: ProjectGeneralSect
   const { t } = useTranslation('projects')
   const updateProject = useUpdateProject()
   const savedVisibility: ProjectVisibility = project.visibility ?? 'public'
-  const [name, setName] = useState(project.name)
-  const [description, setDescription] = useState(project.description ?? '')
-  const [picture, setPicture] = useState<ProjectPicture>({
+  // Untouched fields follow live reads. A refreshed visibility must never
+  // become an implicit public-visibility write when somebody edits the name.
+  const [nameEdit, setName] = useState<string | null>(null)
+  const [descriptionEdit, setDescription] = useState<string | null>(null)
+  const [pictureEdit, setPicture] = useState<ProjectPicture | null>(null)
+  const [visibilityEdit, setVisibility] = useState<ProjectVisibility | null>(null)
+  const name = nameEdit ?? project.name
+  const description = descriptionEdit ?? project.description ?? ''
+  const picture = pictureEdit ?? {
     avatarAttachmentId: project.avatarAttachmentId,
     avatarEmoji: project.avatarEmoji,
-  })
-  const [visibility, setVisibility] = useState<ProjectVisibility>(savedVisibility)
+  }
+  const visibility = visibilityEdit ?? savedVisibility
   const [uploading, setUploading] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [saved, setSaved] = useState(false)
@@ -77,6 +83,10 @@ export const ProjectGeneralSection = ({ canModify, project }: ProjectGeneralSect
     setError(null)
     try {
       await updateProject.mutateAsync({ projectId: project.id, ...changes })
+      setName(null)
+      setDescription(null)
+      setPicture(null)
+      setVisibility(null)
       setSaved(true)
     } catch (cause) {
       setError(projectChangeRefusal(cause))

@@ -50,6 +50,8 @@ test('native and web parsers accept code, cancellation and provider errors', () 
 
 test('strict callback parsers reject malformed and duplicated parameters', () => {
   for (const url of [
+    'https://evil.example/auth/callback?code=a',
+    'nessie://evil/callback?code=a',
     'nessie://user@auth/callback?code=a',
     'nessie://auth:8443/callback?code=a',
     'nessie://auth/callback?code=a#fragment',

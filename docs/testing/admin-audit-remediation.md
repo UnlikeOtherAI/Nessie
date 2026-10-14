@@ -1,0 +1,102 @@
+# Admin audit remediation verification
+
+The parent-owned issue checklist is `docs/plans/2026-10-14-astra-audit-remediation.md`.
+This guide describes the focused frontend regressions; source inspection is
+never recorded as a browser or server pass.
+
+Run the render-free regression gate through Turbo:
+
+```powershell
+pnpm exec turbo run test:audit-admin --filter=@nessie/admin --concurrency=1
+```
+
+It builds workspace dependencies and covers acknowledged create/publish retries
+(N-31), discarded patch rollback (N-33), live entitlement application and saved
+read scope (N-29), authenticated initial URL guards (N-55), correlated board
+OAuth completion (N-54), and existing native callback/return-path rejection
+cases (N-56). The gate uses no database; no PostgreSQL coverage is claimed.
+The Markdown renderer and stable content-mutation tests (N-59) are UI tests
+and run locally through `admin/scripts/run-tests.mjs ui
+test/message-markdown-attachment-images.test.ts test/content-mutation-identity.test.ts`.
+
+After building frontend dependencies, run the headless browser gate on this
+worktree's own unused API/admin port pair:
+
+```powershell
+$env:NESSIE_API_PORT = '5584'
+$env:NESSIE_ADMIN_PORT = '5585'
+pnpm --filter @nessie/admin test:e2e:audit-admin
+```
+
+The gate refuses occupied ports. It runs the actual changed components in a
+dev-only fixture and a controlled HTTP API, with desktop and phone screenshots.
+It verifies a protected project refresh followed by a name save sends no
+visibility change (N-27); rapid board bindings remain combined (N-32); pending
+newsletter edits followed by undo are serialized and preserved (N-36); new
+document drafts remain distinct across spaces and folders (N-34); discarded
+optimistic switches all return to their confirmed state (N-33); standalone
+document Edit saves the existing body and History opens (N-30).
+
+It also observes zero external image requests from agent, unknown and streamed
+Markdown while human, authenticated attachment and reviewed previews still
+render (N-28). A separate browser context with no Playwright request routing
+tests a real immutable HTTP attachment response, an account switch and a denied
+second network read (N-50). Another real cross-origin HTTP hop proves authorized
+signed downloads work and the object store receives no bearer (N-55).
+Live `/me` role updates retire and reset content without signing out (N-29).
+The shipped nginx CSP is applied to the rendered announcement Play flow and a
+foreign-frame negative test (N-35). The provider frame is replaced with a local
+controlled response; no live YouTube or OAuth provider is contacted.
+The browser proves an authorized embed is rendered, not actual third-party
+media playback. Vite's development-only inline React preamble is served as a
+same-origin module for that case, without broadening the shipped CSP.
+The publication is acknowledged exactly once (N-59), after mutation methods
+were made stable through equivalent renders while retaining their generation
+guards. Dialog evidence waits for overlay transitions and checks that the
+active close control is above every backdrop.
+
+Board sign-in uses one popup lifecycle in the project source dialog, integration
+detail, account directory and account reconnect controls (N-54). An exact
+popup/origin/attempt match triggers authorized refetch; Trello's intermediate
+token additionally requires a Trello attempt and is submitted by the
+bearer-bearing opener. The popup receives a bounded result acknowledgement
+without credentials. Success, denial, replay rejection and all four doorways
+are exercised; no real provider tokens are used. The server half must be
+integrated before this new protocol can work against a real installation.
+
+Evidence defaults to `~/.nessie/testing/admin-audit-20261014`, outside the
+worktree; `ADMIN_AUDIT_EVIDENCE_DIR` can choose another durable directory.
+No browser/UI suite is added to CI.
+
+Usability invariants: human image sharing, authenticated attachments, authorized
+signed downloads, document content/history, current destination drafts and
+continuous signed-in access are preserved. Security completion notifications
+only ask the existing authorized account read to refresh; they grant no access.
+Partial publication recovery reuses a returned id; a lost creation response
+before its id arrives is a separate unverified gap, requiring a server
+idempotency contract rather than a guessed browser repair.
+
+## 2026-10-14 local evidence
+
+On Maxis, the full admin unit suite passed 2,625 tests with zero skips through
+Turbo; the dependency build closure was restored from its shared cache. The
+focused rendering/identity run passed 18 tests with zero skips. The final
+admin typecheck passed all 11 tasks (10 dependency cache hits and the changed
+admin compiler), at concurrency one with the existing 5 GiB compiler bound.
+Changed-file ESLint, translations in all seven locales, navigation surfaces,
+admin layer boundaries, Markdown structure, test discovery and diff whitespace
+checks passed.
+
+The headless Chromium HTTP fixture passed the desktop and phone scenarios and
+the security cases above. It first primed an actual immutable HTTP response,
+confirmed reuse without a network request and observed cross-account reuse
+under the old browser policy using synthetic identities. The guarded helper
+then bypassed that cache and received the second account's refusal from the
+network. It also followed a real redirect to a separate fixture HTTP origin;
+that origin received no Authorization header.
+
+The announcement iframe response was controlled test content, and development
+HMR sockets were refused under the unchanged production connection policy.
+No live video playback, OAuth provider, PostgreSQL, native app build or
+production deployment was exercised. Server OAuth/state/cache-header changes
+belong to the boundaries branch and need integrated verification.

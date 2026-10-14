@@ -48,6 +48,7 @@ type PageEditorProps = {
   pages: KnowledgePageRecord[]
   parentPageId?: string | null
   pending?: boolean
+  spaceId?: string
   spaceName: string
 }
 
@@ -107,6 +108,7 @@ export const PageEditor = ({
   pages,
   parentPageId,
   pending,
+  spaceId,
   spaceName,
 }: PageEditorProps) => {
   const { t } = useTranslation('knowledgeContent')
@@ -115,6 +117,7 @@ export const PageEditor = ({
   const [titleError, setTitleError] = useState<string | undefined>()
   const [formError, setFormError] = useState<string | undefined>()
   const publishOnCreate = useRef(true)
+  const submitting = useRef(false)
 
   // The page as stored — the draft's baseline, so opening a page and leaving
   // it untouched stores nothing. Summary is deliberately not an authoring
@@ -136,7 +139,8 @@ export const PageEditor = ({
   // `KnowledgePageVersion`, so a debounced flush would turn one edit into
   // dozens of versions and bury the history the version panel exists for.
   // "Save version" therefore stays the deliberate act.
-  const pageDraft = useDraft<PageDraft>(draftKey('kb-page', draftIdentity ?? page?.id ?? 'new'), {
+  const newDraftIdentity = spaceId ? JSON.stringify(['new', spaceId, parentPageId ?? null]) : undefined
+  const pageDraft = useDraft<PageDraft>(draftKey('kb-page', draftIdentity ?? page?.id ?? newDraftIdentity), {
     initial: baseline,
   })
   const { body, changeComment, labels, parentPageId: draftParentPageId, title } = pageDraft.draft
@@ -179,6 +183,7 @@ export const PageEditor = ({
 
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
+    if (submitting.current || pending) return
     const shouldPublish = mode === 'create' && createAction === 'publish' && publishOnCreate.current
     publishOnCreate.current = true
     if (!title.trim()) {
@@ -187,6 +192,7 @@ export const PageEditor = ({
     }
     setTitleError(undefined)
     setFormError(undefined)
+    submitting.current = true
     try {
       await onSubmit({
         title: title.trim(),
@@ -198,6 +204,8 @@ export const PageEditor = ({
       pageDraft.clear()
     } catch (error) {
       setFormError(errorMessage?.(error) ?? toFormErrors(error).formError ?? t('saveError'))
+    } finally {
+      submitting.current = false
     }
   }
 

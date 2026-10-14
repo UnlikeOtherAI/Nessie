@@ -219,6 +219,22 @@ test('exchange errors are bounded and unsafe return paths fall back safely', asy
   }
 })
 
+test('native recovery never returns foreign, protocol-relative, backslash or control-character destinations', async () => {
+  for (const returnPath of [
+    'https://evil.example/steal', '//evil.example/steal', '/\\evil.example/steal',
+    '/channels\n//evil.example', '/channels\u0000', '/channels\u007f', `/${'x'.repeat(512)}`,
+  ]) {
+    const state = await seedPending({ returnPath, targetTeam: { organizationId: 'org', teamId: 'team' } })
+    const result = await complete({ callback: { kind: 'cancelled', state } })
+    assert.equal(result.returnPath, '/channels', returnPath)
+  }
+  const state = await seedPending({
+    returnPath: '/channels/room?tab=messages', targetTeam: { organizationId: 'org', teamId: 'team' },
+  })
+  const result = await complete({ callback: { kind: 'cancelled', state } })
+  assert.equal(result.returnPath, '/channels/room?tab=messages', 'safe in-app cancellation keeps the current place')
+})
+
 test('callback hub serializes duplicate callbacks and exchanges once', async () => {
   const state = await seedPending({})
   let calls = 0

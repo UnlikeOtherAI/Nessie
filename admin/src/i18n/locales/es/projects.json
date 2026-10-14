@@ -684,6 +684,7 @@
   },
   "sourceSettings": {
     "signInError": "No se pudo iniciar el inicio de sesión",
+    "signInCompletionError": "No se pudo conectar la cuenta. Intenta iniciar sesión de nuevo.",
     "keyError": "No se pudo usar esa clave",
     "attachError": "No se pudo añadir ese contenedor",
     "connectDescription": "Su trabajo aparece en los tableros del proyecto como tareas normales.",
