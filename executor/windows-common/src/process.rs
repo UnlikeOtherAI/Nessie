@@ -222,13 +222,22 @@ pub fn snapshot() -> Result<Vec<Entry>, String> {
 /// The actual interactive session must belong to this token's account; a
 /// nonzero token session alone also describes scheduled/noninteractive tokens.
 pub fn interactive(process: &Process) -> Result<(), String> {
+    if process.elevated || session_owner(process.session)? != process.sid {
+        return Err(REJECTED.into());
+    }
+    Ok(())
+}
+
+/// The active login owner of a retained process's session, independent of any
+/// elevated token or request field. UAC may use a different administrator SID.
+pub fn session_owner(session: u32) -> Result<String, String> {
     use std::os::windows::ffi::OsStrExt;
     use windows_sys::Win32::Security::LookupAccountNameW;
     use windows_sys::Win32::System::RemoteDesktop::{
         WTSActive, WTSConnectState, WTSDomainName, WTSFreeMemory, WTSQuerySessionInformationW,
         WTSUserName,
     };
-    if process.session == 0 || process.elevated {
+    if session == 0 {
         return Err(REJECTED.into());
     }
     fn value(session: u32, kind: i32) -> Result<Vec<u8>, String> {
@@ -252,7 +261,7 @@ pub fn interactive(process: &Process) -> Result<(), String> {
         unsafe { WTSFreeMemory(pointer.cast()) };
         Ok(bytes)
     }
-    let state = value(process.session, WTSConnectState)?;
+    let state = value(session, WTSConnectState)?;
     if state.len() != 4 || i32::from_ne_bytes(state.try_into().map_err(|_| REJECTED)?) != WTSActive
     {
         return Err(REJECTED.into());
@@ -268,8 +277,8 @@ pub fn interactive(process: &Process) -> Result<(), String> {
         let end = wide.iter().position(|value| *value == 0).ok_or(REJECTED)?;
         String::from_utf16(&wide[..end]).map_err(|_| REJECTED.into())
     }
-    let user = string(value(process.session, WTSUserName)?)?;
-    let domain = string(value(process.session, WTSDomainName)?)?;
+    let user = string(value(session, WTSUserName)?)?;
+    let domain = string(value(session, WTSDomainName)?)?;
     if user.is_empty() {
         return Err(REJECTED.into());
     }
@@ -304,11 +313,40 @@ pub fn interactive(process: &Process) -> Result<(), String> {
                 &mut kind,
             )
         } == 0
-        || crate::sid_to_string(sid.as_mut_ptr().cast()).as_deref() != Some(&process.sid)
     {
         return Err(REJECTED.into());
     }
-    Ok(())
+    crate::sid_to_string(sid.as_mut_ptr().cast()).ok_or_else(|| REJECTED.into())
+}
+
+pub fn interactive_profile() -> Result<PathBuf, String> {
+    use windows_sys::Win32::Foundation::HANDLE;
+    #[link(name = "userenv")]
+    extern "system" {
+        fn GetUserProfileDirectoryW(token: HANDLE, path: *mut u16, size: *mut u32) -> i32;
+    }
+    let process = Process::open(std::process::id())?;
+    interactive(&process)?;
+    let mut token = std::ptr::null_mut();
+    if unsafe { OpenProcessToken(process.handle.0, TOKEN_QUERY, &mut token) } == 0 {
+        return Err(REJECTED.into());
+    }
+    let token = Owned(token);
+    let mut size = 0;
+    unsafe { GetUserProfileDirectoryW(token.0, std::ptr::null_mut(), &mut size) };
+    if size == 0 || size > 32_768 {
+        return Err(REJECTED.into());
+    }
+    let mut path = vec![0_u16; size as usize];
+    if unsafe { GetUserProfileDirectoryW(token.0, path.as_mut_ptr(), &mut size) } == 0 {
+        return Err(REJECTED.into());
+    }
+    let end = path.iter().position(|value| *value == 0).ok_or(REJECTED)?;
+    let path = PathBuf::from(OsString::from_wide(&path[..end]));
+    if !path.is_absolute() {
+        return Err(REJECTED.into());
+    }
+    Ok(path)
 }
 
 #[cfg(test)]

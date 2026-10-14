@@ -6,12 +6,13 @@ import { fileURLToPath } from 'node:url'
 import { chromium } from 'playwright-core'
 import { installRendererHost } from './renderer-host.mjs'
 import { verifyChatgptLocales } from './chatgpt-renderer.mjs'
+import { verifyPersonalPlanPairing } from './personal-pairing-renderer.mjs'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '../../..')
 const ui = join(root, 'packages/executor-console')
 const output = join(root, '.artifacts/executor-console')
 const files = ['index.html', 'style.css', 'native.js', 'autosave.js', 'main.js', 'chatgpt-words.js', 'chatgpt.js',
-  'teams.js', 'team-drafts.js', 'pairing.js', 'permissions.js']
+  'teams.js', 'team-drafts.js', 'pairing-words.js', 'pairing.js', 'permissions.js']
 await mkdir(output, { recursive: true })
 const executablePath = process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE
   ?? (process.platform === 'win32' ? 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe' : undefined)
@@ -19,6 +20,7 @@ const browser = await chromium.launch({ executablePath, headless: true })
 const lastCall = (page, command) => page.evaluate((name) => window.calls.filter((call) => call.command === name).at(-1), command)
 try {
   await verifyChatgptLocales(browser, ui, output, files)
+  await verifyPersonalPlanPairing(browser, ui, output, files)
   for (const host of ['windows', 'macos']) {
     const context = await browser.newContext({ viewport: { width: 640, height: 680 } })
     await installRendererHost(context, host)
@@ -42,6 +44,7 @@ try {
 
     // Adding a team happens in a dialog, with no folder to choose; its errors stay inside it.
     await page.getByRole('button', { name: 'Add team', exact: true }).click()
+    assert.equal(await page.locator('#pairing-personal-plan-choice').isHidden(), host !== 'windows')
     await page.locator('#pairing-server').fill('http://nessie.example.com')
     await page.getByRole('dialog').getByRole('button', { name: 'Get pairing code' }).click()
     await page.getByRole('dialog').getByText('The server address must start with https://.').waitFor()
@@ -50,7 +53,8 @@ try {
     await page.screenshot({ path: join(output, `${host}-add-team.png`), fullPage: true })
     await page.getByRole('dialog').getByRole('button', { name: 'Get pairing code' }).click()
     await page.waitForFunction(() => document.getElementById('pairing-code').textContent === '01234567')
-    assert.deepEqual((await lastCall(page, 'executor_pairing_start')).args, { replace: false, apiBaseUrl: 'https://api.nessie.works' })
+    assert.deepEqual((await lastCall(page, 'executor_pairing_start')).args, { replace: false, apiBaseUrl: 'https://api.nessie.works',
+      ...(host === 'windows' ? { personalPlanConnection: false } : {}) })
     assert.equal(await page.locator('#pairing-code').evaluate((node) => getComputedStyle(node).color), 'rgb(0, 0, 0)')
     await page.getByRole('button', { name: 'Copy pairing code' }).click()
     assert.deepEqual((await lastCall(page, 'executor_copy_code')).args, { code: '01234567' })

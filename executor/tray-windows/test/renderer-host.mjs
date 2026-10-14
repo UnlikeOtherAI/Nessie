@@ -52,6 +52,7 @@ await context.addInitScript(({ host, paired }) => {
     }
     if (command === 'executor_choose_folder') return window.chosen.shift() ?? null
     if (command === 'executor_pairing_start') {
+      if (args.personalPlanConnection && window.personalPairingFailure) throw new Error(window.personalPairingFailure)
       if (!args.apiBaseUrl.startsWith('https://')) throw new Error('The server address must start with https://.')
       window.pairStatus = 'waiting'
     }
