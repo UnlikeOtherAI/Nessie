@@ -15,6 +15,7 @@
   },
   "scripts": {
     "test:email-trigger-replies": "node --test --test-concurrency=1 --import tsx test/email-trigger-arrival-matching.test.ts test/db/email-trigger-reply.test.ts test/db/email-trigger-reply-context.test.ts test/db/email-trigger-reply-delivery.test.ts test/db/email-trigger-setup-dispatch.test.ts src/run/project-operator-admission.test.ts test/identity-delegation.test.ts",
+    "test:clients-questions": "node --test --test-concurrency=1 --import tsx test/db/clients-email.test.ts test/db/clients-explicit-email.test.ts test/db/clients-reply-wake.test.ts test/clients-send-gate.test.ts",
     "test:agent-email-identity": "node --test --test-concurrency=1 --import tsx src/run/execute/agent-mailbox-tools.test.ts test/live-acting-member.test.ts test/db/project-delete-tool.test.ts",
     "test:run-billing-origin": "node --test --test-concurrency=1 --import tsx test/db/clients-email-billing.test.ts",
     "test:channel-scope": "node --test --test-concurrency=1 --import tsx src/run/channel-scope.test.ts src/run/deepcrm-fixture-scope.test.ts src/run/pa-tools/provisioning.test.ts src/run/schedule-tools.test.ts",
