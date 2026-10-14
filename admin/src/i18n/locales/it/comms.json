@@ -759,5 +759,13 @@
     "retry": "Riprova istruzione",
     "retryHelp": "Riprova a recuperare questa istruzione prima di modificarla.",
     "replyTarget": "E-mail a cui rispondere"
+  },
+  "activityHistory": {
+    "work": "Lavoro",
+    "started": "Inizio",
+    "updated": "Ultimo aggiornamento {{date}}",
+    "noUpdates": "Nessun aggiornamento dall’agente per ora.",
+    "empty": "L’agente non ha ancora iniziato a lavorare.",
+    "open": "Apri {{title}}"
   }
 }

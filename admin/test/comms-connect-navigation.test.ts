@@ -59,3 +59,18 @@ test('Clients activity parent labels resolve in every supported locale', () => {
     }
   }
 })
+
+
+test('Clients work and replies return through their owning Activity history', () => {
+  const home = '/comms/accounts/account/activity'
+  const thread = `${home}/threads/thread`
+  const reply = `${thread}/replies/message`
+  for (const [path, parent] of [[thread, home], [reply, thread]]) {
+    const match = matchSurface(path)
+    assert.ok(match)
+    assert.equal(match.surface.section, 'comms')
+    assert.equal(match.surface.parentOf?.(match.match)?.pathname, parent)
+  }
+  assert.notEqual(matchSurface(home)?.surface.identityOf?.([home, 'account'] as RegExpMatchArray),
+    matchSurface(thread)?.surface.identityOf?.([thread, 'account', 'thread'] as RegExpMatchArray))
+})
