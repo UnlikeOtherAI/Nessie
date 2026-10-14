@@ -12,7 +12,9 @@ export type EmailTriggerFormState = {
 }
 export const getDefaultEmailTriggerState = (): EmailTriggerFormState => ({ replyBehavior: 'review' })
 
-export const isEmailReceivedTrigger = (trigger: Pick<AgentTriggerRecord, 'type' | 'config'>): boolean =>
+export const isEmailReceivedTrigger = (
+  trigger: Pick<AgentTriggerRecord, 'type'> & { config?: AgentTriggerRecord['config'] },
+): boolean =>
   trigger.type === 'event' && Array.isArray(trigger.config?.events)
     && trigger.config.events.length === 1 && trigger.config.events[0] === 'comms.email.received'
 
