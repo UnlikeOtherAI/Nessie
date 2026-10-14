@@ -229,8 +229,8 @@ test('later calls build on earlier ones: the server keeps the email as the turn 
     const columns = /Added as (\S+) \(Columns/.exec(told)?.[1] ?? 'unknown'
     if (turn === 2) {
       return calls(
-        ['email_insert_block', { block: { type: 'Picture', pictureId: PICTURE, alt: 'The roastery' }, into: { columns, side: 'left' } }],
-        ['email_insert_block', { block: { type: 'Text', text: 'Roasted on *Monday*.' }, into: { columns, side: 'right' } }],
+        ['email_insert_block', { block: { type: 'Picture', pictureId: PICTURE, alt: 'The roastery' }, into: { block: columns, side: 'left' } }],
+        ['email_insert_block', { block: { type: 'Text', text: 'Roasted on *Monday*.' }, into: { block: columns, side: 'right' } }],
         ['email_set_subject', { subject: 'Fresh from the roaster' }],
         ['email_set_style', { fontFamily: 'lora', accentColor: '#b45309' }],
       )

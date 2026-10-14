@@ -8,6 +8,7 @@ import {
   newsletterRichTextAlign,
 } from './newsletter-designer-markup.js'
 import {
+  NewsletterDesignerIntoSchema,
   applyNewsletterDesignerOperation,
   type NewsletterDesignerOperation,
   type NewsletterDesignerPlace,
@@ -15,21 +16,22 @@ import {
 } from './newsletter-designer-operations.js'
 import {
   NEWSLETTER_ALIGNS,
-  NEWSLETTER_BLOCK_TYPES,
   NEWSLETTER_COLUMN_LAYOUTS,
-  NEWSLETTER_COLUMN_SIDES,
+  NEWSLETTER_DEFAULT_BAND,
   NEWSLETTER_EMAIL_LIMITS,
   NEWSLETTER_SIZES,
   NewsletterEmailDocumentSchema,
   NewsletterEmailStyleSchema,
-  findNewsletterBlock,
   newNewsletterBlockId,
   newsletterBlocks,
+  newsletterColumnSides,
   type NewsletterBlock,
   type NewsletterBlockType,
+  type NewsletterColumnsBlock,
   type NewsletterEmailStyle,
   type NewsletterLeafBlock,
 } from './newsletter-email.js'
+import { findNewsletterBlock } from './newsletter-email-edit.js'
 import { findNewsletterFont, newsletterFonts } from './newsletter-fonts.js'
 
 /**
@@ -44,7 +46,8 @@ import { findNewsletterFont, newsletterFonts } from './newsletter-fonts.js'
 const AlignSchema = z.enum(NEWSLETTER_ALIGNS)
 const SizeSchema = z.enum(NEWSLETTER_SIZES)
 const BlockRefSchema = z.string().min(1).max(80)
-const LINK_RULE = 'A link starts with https://, http://, mailto: or tel:.'
+export const NEWSLETTER_DESIGNER_LINK_RULE = 'A link starts with https://, http://, mailto: or tel:.'
+const LINK_RULE = NEWSLETTER_DESIGNER_LINK_RULE
 const LinkSchema = z.string().trim().max(NEWSLETTER_EMAIL_LIMITS.urlCharacters)
   .refine((value) => value === '' || isNewsletterLinkAddress(value), LINK_RULE)
 
@@ -89,14 +92,24 @@ const AuthoredColumnsSchema = z.object({
   type: z.literal('Columns'),
   layout: z.enum(NEWSLETTER_COLUMN_LAYOUTS).default('equal'),
   left: z.array(AuthoredLeafSchema).default([]),
+  middle: z.array(AuthoredLeafSchema).default([]),
   right: z.array(AuthoredLeafSchema).default([]),
+}).strict()
+type AuthoredColumns = z.infer<typeof AuthoredColumnsSchema>
+
+const BandSchema = NewsletterEmailStyleSchema.shape.backgroundColor
+
+const AuthoredSectionSchema = z.object({
+  type: z.literal('Section'),
+  background: BandSchema.default(NEWSLETTER_DEFAULT_BAND),
+  blocks: z.array(z.union([AuthoredLeafSchema, AuthoredColumnsSchema])).default([]),
 }).strict()
 
 /** A block as the designer writes it: no id, and a Text block's words as markup. */
-export const NewsletterAuthoredBlockSchema = z.union([AuthoredLeafSchema, AuthoredColumnsSchema])
+export const NewsletterAuthoredBlockSchema = z.union([AuthoredLeafSchema, AuthoredColumnsSchema, AuthoredSectionSchema])
 export type NewsletterAuthoredBlock = z.infer<typeof NewsletterAuthoredBlockSchema>
 
-/** What a change to a block of each kind may name; a Columns block's sides are changed block by block. */
+/** What a change to a block of each kind may name; what a block holds is changed block by block. */
 const CHANGES = {
   ...Object.fromEntries(Object.entries(AUTHORED).map(([type, shape]) => [
     type,
@@ -105,12 +118,13 @@ const CHANGES = {
     ]))).strict(),
   ])),
   Columns: z.object({ layout: z.enum(NEWSLETTER_COLUMN_LAYOUTS).optional() }).strict(),
+  Section: z.object({ background: BandSchema.optional() }).strict(),
 } as Record<NewsletterBlockType, z.AnyZodObject>
 
 const PlaceShape = {
   before: BlockRefSchema.optional(),
   after: BlockRefSchema.optional(),
-  into: z.object({ columns: BlockRefSchema, side: z.enum(NEWSLETTER_COLUMN_SIDES) }).strict().optional(),
+  into: NewsletterDesignerIntoSchema.optional(),
 }
 
 const StyleArgsSchema = z.object({
@@ -137,87 +151,6 @@ export type NewsletterDesignerToolName = keyof typeof ARGS
 export const NEWSLETTER_DESIGNER_TOOL_NAMES = Object.keys(ARGS) as NewsletterDesignerToolName[]
 export const isNewsletterDesignerTool = (name: string): name is NewsletterDesignerToolName => Object.hasOwn(ARGS, name)
 
-// ─── What the model is offered ─────────────────────────────────────────────
-
-const MARKUP = 'Markup: a blank line between paragraphs; "- " starts a list item, "1. " a numbered one, "> " a '
-  + 'quotation; **bold**, *italic*, [the words](https://address).'
-
-const SETTINGS = {
-  text: { type: 'string', description: `Heading: plain words. Text: ${MARKUP}` },
-  level: { type: 'string', enum: ['h1', 'h2'], description: 'Heading: h1 is the email\'s title, h2 a section.' },
-  align: { type: 'string', enum: [...NEWSLETTER_ALIGNS] },
-  label: { type: 'string', description: 'Button: its words.' },
-  url: { type: 'string', description: `Button: where it leads. ${LINK_RULE}` },
-  pictureId: {
-    type: 'string',
-    description: 'Picture: an id from the pictures listed. Left out, the block is a placeholder the person fills.',
-  },
-  alt: { type: 'string', description: 'Picture: what it shows, for a reader who cannot see it.' },
-  link: { type: 'string', description: `Picture: where a press on it leads. ${LINK_RULE}` },
-  width: { type: 'string', enum: ['full', 'half'], description: 'Picture.' },
-  size: { type: 'string', enum: [...NEWSLETTER_SIZES], description: 'Logo.' },
-  height: { type: 'string', enum: [...NEWSLETTER_SIZES], description: 'Spacer.' },
-  layout: { type: 'string', enum: [...NEWSLETTER_COLUMN_LAYOUTS], description: 'Columns.' },
-} as const
-
-const LEAF_TYPES = NEWSLETTER_BLOCK_TYPES.filter((type) => type !== 'Columns')
-const LEAF_SETTINGS = Object.fromEntries(Object.entries(SETTINGS).filter(([key]) => key !== 'layout'))
-const LEAF = {
-  type: 'object',
-  properties: { type: { type: 'string', enum: LEAF_TYPES }, ...LEAF_SETTINGS },
-  required: ['type'],
-}
-const BLOCK = {
-  type: 'object',
-  description: 'A block: its type and that type\'s settings. Logo is the team\'s own logo. A Columns block holds '
-    + 'blocks in left and right, and never another Columns block.',
-  properties: {
-    type: { type: 'string', enum: [...NEWSLETTER_BLOCK_TYPES] },
-    ...SETTINGS,
-    left: { type: 'array', items: LEAF },
-    right: { type: 'array', items: LEAF },
-  },
-  required: ['type'],
-}
-const PLACE = {
-  before: { type: 'string', description: 'A block id: goes just before it.' },
-  after: { type: 'string', description: 'A block id: goes just after it.' },
-  into: {
-    type: 'object',
-    description: 'The end of one side of a Columns block.',
-    properties: { columns: { type: 'string' }, side: { type: 'string', enum: [...NEWSLETTER_COLUMN_SIDES] } },
-    required: ['columns', 'side'],
-  },
-}
-const STYLE = {
-  fontFamily: { type: 'string', description: 'A Google Fonts family, by its name.' },
-  accentColor: { type: 'string', description: 'Buttons and links, as #rrggbb.' },
-  backgroundColor: { type: 'string', description: 'The page behind the email, as #rrggbb.' },
-  textColor: { type: 'string', description: 'As #rrggbb.' },
-}
-
-const tool = (name: NewsletterDesignerToolName, description: string, properties: object, required: string[]) =>
-  ({ type: 'function' as const, function: { name, description, parameters: { type: 'object', properties, required } } })
-
-/** The tools as an OpenAI-compatible request declares them. Their enums are the contract's own lists. */
-export const NEWSLETTER_DESIGNER_TOOLS = [
-  tool('email_set', 'Replace the whole email: every block, in order, and optionally the style.', {
-    blocks: { type: 'array', items: BLOCK },
-    style: { type: 'object', properties: STYLE },
-  }, ['blocks']),
-  tool('email_insert_block', 'Add one block. With no place it goes last.', { block: BLOCK, ...PLACE }, ['block']),
-  tool('email_update_block', 'Change a block\'s settings; name only what changes.', {
-    id: { type: 'string' }, ...SETTINGS,
-  }, ['id']),
-  tool('email_move_block', 'Move a block. With no place it goes last.', { id: { type: 'string' }, ...PLACE }, ['id']),
-  tool('email_remove_block', 'Remove a block; a Columns block goes with what it holds.', { id: { type: 'string' } }, ['id']),
-  tool('email_set_style', 'Change the email\'s font or colours; name only what changes.', STYLE, []),
-  tool('email_set_subject', 'Change the subject line or the preview text; name only what changes.', {
-    subject: { type: 'string' },
-    previewText: { type: 'string', description: 'The line a mail app shows after the subject.' },
-  }, []),
-]
-
 // ─── What the model is shown ───────────────────────────────────────────────
 
 type ViewBlock = { id: string; type: NewsletterBlockType } & Record<string, unknown>
@@ -229,8 +162,15 @@ const viewOf = (entry: NewsletterBlock): ViewBlock => {
     return { id, type: entry.type, text: newsletterHtmlToMarkup(html), ...(align && align !== 'left' ? { align } : {}) }
   }
   if (entry.type === 'Columns') {
-    const { id, layout, left, right } = entry.props
-    return { id, type: entry.type, layout, left: left.map(viewOf), right: right.map(viewOf) }
+    const { id, layout } = entry.props
+    return {
+      id, type: entry.type, layout,
+      ...Object.fromEntries(newsletterColumnSides(layout).map((side) => [side, entry.props[side].map(viewOf)])),
+    }
+  }
+  if (entry.type === 'Section') {
+    const { background, blocks, id } = entry.props
+    return { id, type: entry.type, background, blocks: blocks.map(viewOf) }
   }
   const { id, ...settings } = entry.props
   return { id, type: entry.type, ...settings }
@@ -299,30 +239,48 @@ const leafOf = (
   return { type, props: { ...settings, id } } as NewsletterLeafBlock
 }
 
+const columnsOf = (
+  authored: AuthoredColumns,
+  state: NewsletterDesignerState,
+  context: NewsletterDesignerContext,
+): NewsletterColumnsBlock => ({
+  type: authored.type,
+  props: {
+    id: (context.newId ?? newNewsletterBlockId)(authored.type),
+    layout: authored.layout,
+    left: authored.left.map((child) => leafOf(child, state, context)),
+    middle: authored.middle.map((child) => leafOf(child, state, context)),
+    right: authored.right.map((child) => leafOf(child, state, context)),
+  },
+})
+
 const blockOf = (
   authored: NewsletterAuthoredBlock,
   state: NewsletterDesignerState,
   context: NewsletterDesignerContext,
 ): NewsletterBlock => {
-  if (authored.type !== 'Columns') return leafOf(authored, state, context)
+  if (authored.type === 'Columns') return columnsOf(authored, state, context)
+  if (authored.type !== 'Section') return leafOf(authored, state, context)
   return {
     type: authored.type,
     props: {
       id: (context.newId ?? newNewsletterBlockId)(authored.type),
-      layout: authored.layout,
-      left: authored.left.map((child) => leafOf(child, state, context)),
-      right: authored.right.map((child) => leafOf(child, state, context)),
+      background: authored.background,
+      blocks: authored.blocks.map((child) =>
+        (child.type === 'Columns' ? columnsOf(child, state, context) : leafOf(child, state, context))),
     },
   }
 }
 
 const placeOf = (args: { before?: string | undefined; after?: string | undefined
-  into?: { columns: string; side: 'left' | 'right' } | undefined }): NewsletterDesignerPlace => {
+  into?: z.infer<typeof NewsletterDesignerIntoSchema> | undefined }): NewsletterDesignerPlace => {
   const named = [args.before, args.after, args.into].filter((value) => value !== undefined).length
   if (named > 1) throw new Refusal('Name one place: before, after or into.')
   if (args.before !== undefined) return { before: args.before }
   if (args.after !== undefined) return { after: args.after }
-  if (args.into !== undefined) return { into: args.into }
+  if (args.into !== undefined) {
+    return { into: { block: args.into.block, ...(args.into.side ? { side: args.into.side } : {}) } }
+  }
   return { at: 'end' }
 }
 
@@ -368,10 +326,13 @@ const changesOf = (
 }
 
 const idsOf = (blocks: readonly NewsletterBlock[]): string =>
-  blocks.map((entry) => (entry.type === 'Columns'
-    ? `${entry.props.id} (Columns: left ${entry.props.left.map((child) => child.props.id).join(', ') || 'empty'}; `
-      + `right ${entry.props.right.map((child) => child.props.id).join(', ') || 'empty'})`
-    : `${entry.props.id} (${entry.type})`)).join(', ')
+  blocks.map((entry) => {
+    if (entry.type === 'Section') return `${entry.props.id} (Section: ${idsOf(entry.props.blocks) || 'empty'})`
+    if (entry.type !== 'Columns') return `${entry.props.id} (${entry.type})`
+    const columns = newsletterColumnSides(entry.props.layout)
+      .map((side) => `${side} ${entry.props[side].map((child) => child.props.id).join(', ') || 'empty'}`)
+    return `${entry.props.id} (Columns: ${columns.join('; ')})`
+  }).join(', ')
 
 const resolve = (
   name: NewsletterDesignerToolName,

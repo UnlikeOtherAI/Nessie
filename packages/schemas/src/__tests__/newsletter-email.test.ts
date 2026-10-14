@@ -5,22 +5,25 @@ import {
   NEWSLETTER_DEFAULT_STYLE,
   NewsletterEmailDocumentSchema,
   emptyNewsletterDocument,
-  findNewsletterBlock,
-  insertNewsletterBlock,
-  moveNewsletterBlock,
   newNewsletterBlock,
   newsletterContentWarnings,
   newsletterDocumentText,
   newsletterHtmlToText,
   newsletterLinks,
   newsletterPictureIds,
-  removeNewsletterBlock,
-  updateNewsletterBlock,
-  updateNewsletterStyle,
   type NewsletterBlock,
   type NewsletterEmailDocument,
 } from '../newsletter-email.js'
 import {
+  findNewsletterBlock,
+  insertNewsletterBlock,
+  moveNewsletterBlock,
+  removeNewsletterBlock,
+  updateNewsletterBlock,
+  updateNewsletterStyle,
+} from '../newsletter-email-edit.js'
+import {
+  newsletterBandTextColor,
   newsletterButtonTextColor,
   newsletterPreviewContext,
   renderNewsletterHtml,
@@ -58,6 +61,7 @@ const columns: NewsletterBlock = {
     id: 'c',
     layout: 'wideLeft',
     left: [{ props: { align: 'left', id: 'cl', level: 'h2', text: 'Left' }, type: 'Heading' }],
+    middle: [],
     right: [{ props: { align: 'left', id: 'cr', label: 'Right', url: '' }, type: 'Button' }],
   },
   type: 'Columns',
@@ -116,7 +120,7 @@ test('a stored document is validated: known blocks, unique ids, a real font, hex
   const nested = sample()
   const outer = nested.content.find((entry) => entry.type === 'Columns')
   assert.ok(outer && outer.type === 'Columns')
-  ;(outer.props.left as unknown[]).push({ props: { id: 'x', layout: 'equal', left: [], right: [] }, type: 'Columns' })
+  ;(outer.props.left as unknown[]).push({ props: { id: 'x', layout: 'equal', left: [], middle: [], right: [] }, type: 'Columns' })
   assert.equal(NewsletterEmailDocumentSchema.safeParse(nested).success, false)
   const script = sample()
   ;(script.content[4] as { props: { url: string } }).props.url = 'javascript:alert(1)'
@@ -202,10 +206,99 @@ test('the email is tables with every text escaped and every web link counted', (
   assert.match(html, /<li style="margin:0 0 4px 0;"><p style="margin:0;">One<\/p>/)
   assert.match(html, /<p style="margin:12px 0 0 0;text-align:center;">Bye<\/p>/)
   // Columns keep their shares and stack on a phone.
-  assert.match(html, /class="nl-col nl-col-first" width="66%"/)
+  assert.match(html, /class="nl-col nl-col-gap" width="66%"/)
+  assert.match(html, /class="nl-col" width="34%"/)
   assert.match(html, /\.nl-col\{display:block !important;width:100% !important/)
   // Outlook is told the fallback outright.
   assert.match(html, /<!--\[if mso\]>.*Helvetica, Arial/)
+})
+
+/** A band at the top holding the logo, then a heading, then three columns in a second band. */
+const banded = (): NewsletterEmailDocument => structuredClone({
+  content: [
+    {
+      props: { background: '#1e293b', blocks: [{ props: { align: 'center', id: 'bl', size: 'md' }, type: 'Logo' }], id: 'top' },
+      type: 'Section',
+    },
+    heading,
+    {
+      props: {
+        background: '#eef1f5',
+        blocks: [{
+          props: {
+            id: 'three',
+            layout: 'thirds',
+            left: [{ props: { align: 'left', id: 'one', level: 'h2', text: 'One' }, type: 'Heading' }],
+            middle: [{ props: { align: 'left', id: 'two', level: 'h2', text: 'Two' }, type: 'Heading' }],
+            right: [{ props: { align: 'left', id: 'tri', level: 'h2', text: 'Three' }, type: 'Heading' }],
+          },
+          type: 'Columns',
+        }],
+        id: 'low',
+      },
+      type: 'Section',
+    },
+  ],
+  root: { props: { ...NEWSLETTER_DEFAULT_STYLE } },
+}) as NewsletterEmailDocument
+
+test('a Section is a band from edge to edge; three columns hold a middle, and only they do', () => {
+  assert.equal(NewsletterEmailDocumentSchema.safeParse(banded()).success, true)
+  // A Section only in the email itself; a column holds no Columns block.
+  const inSection = banded()
+  const low = inSection.content[2]
+  assert.ok(low?.type === 'Section')
+  ;(low.props.blocks as unknown[]).push({ props: { background: '#ffffff', blocks: [], id: 'deep' }, type: 'Section' })
+  assert.equal(NewsletterEmailDocumentSchema.safeParse(inSection).success, false)
+  // Two columns keep nothing in the middle.
+  const stray = structuredClone(sample())
+  const two = stray.content.find((entry) => entry.type === 'Columns')
+  assert.ok(two?.type === 'Columns')
+  two.props.middle.push({ props: { id: 'lost' }, type: 'Divider' })
+  assert.equal(NewsletterEmailDocumentSchema.safeParse(stray).success, false)
+
+  const html = renderNewsletterHtml(banded(), context())
+  // The top band meets the card's rounded top; the text on the dark band is white, on the light one the email's own.
+  assert.match(html, /<td class="nl-row" bgcolor="#1e293b" style="background:#1e293b;color:#ffffff;padding:24px 32px;border-radius:8px 8px 0px 0px;">/)
+  assert.match(html, /<td class="nl-row" bgcolor="#eef1f5" style="background:#eef1f5;color:#1f2937;padding:24px 32px;border-radius:0px 0px 8px 8px;">/)
+  // The heading between them keeps the card's padding where it meets a band.
+  assert.match(html, /<td class="nl-row nl-row-top nl-row-bottom" style="padding:32px 32px 32px 32px;"><h1/)
+  // Three columns, each but the last with a gap below it on a phone.
+  assert.match(html, /class="nl-col nl-col-gap" width="33\.33%"[^>]*><table[^>]*><tr><td[^>]*><h2[^>]*>One/)
+  assert.match(html, /class="nl-col nl-col-gap" width="33\.34%"[^>]*><table[^>]*><tr><td[^>]*><h2[^>]*>Two/)
+  assert.match(html, /class="nl-col" width="33\.33%"[^>]*><table[^>]*><tr><td[^>]*><h2[^>]*>Three/)
+  assert.deepEqual(renderNewsletterText(banded(), context()).split('\n\n').slice(0, 5),
+    ['Acme Coffee', 'October <news>', 'One', 'Two', 'Three'])
+  assert.equal(newsletterBandTextColor(NEWSLETTER_DEFAULT_STYLE, '#fde68a'), NEWSLETTER_DEFAULT_STYLE.textColor)
+  assert.equal(newsletterBandTextColor({ ...NEWSLETTER_DEFAULT_STYLE, textColor: '#f8fafc' }, '#fef3c7'), '#111827')
+})
+
+test('blocks go into a Section and its columns, and three columns falling to two keep the middle', () => {
+  const original = banded()
+  const intoBand = insertNewsletterBlock(original, newNewsletterBlock('Columns', WORDS),
+    { index: 1, slot: { container: 'section', id: 'top' } })
+  const top = findNewsletterBlock(intoBand, 'top')
+  assert.ok(top?.type === 'Section')
+  assert.deepEqual(top.props.blocks.map((entry) => entry.type), ['Logo', 'Columns'])
+  // A Section never goes inside a Section, nor a Columns block inside a column.
+  const refusedBand = insertNewsletterBlock(original, newNewsletterBlock('Section', WORDS),
+    { index: 0, slot: { container: 'section', id: 'top' } })
+  assert.equal(refusedBand, original)
+  assert.equal(moveNewsletterBlock(original, 'three', { index: 0, slot: { container: 'column', id: 'three', side: 'left' } }),
+    original)
+  // Into the middle of the three columns inside the lower band, and out to the email.
+  const intoMiddle = moveNewsletterBlock(original, 'h', { index: 1, slot: { container: 'column', id: 'three', side: 'middle' } })
+  const three = findNewsletterBlock(intoMiddle, 'three')
+  assert.ok(three?.type === 'Columns')
+  assert.deepEqual(three.props.middle.map((entry) => entry.props.id), ['two', 'h'])
+  assert.deepEqual(intoMiddle.content.map((entry) => entry.props.id), ['top', 'low'])
+  const outAgain = moveNewsletterBlock(intoMiddle, 'two', { index: 0, slot: { container: 'root' } })
+  assert.deepEqual(outAgain.content.map((entry) => entry.props.id), ['two', 'top', 'low'])
+  // Three columns become two: the middle's blocks follow the left column's.
+  const two = findNewsletterBlock(updateNewsletterBlock(intoMiddle, 'three', { layout: 'equal', middle: [] }), 'three')
+  assert.ok(two?.type === 'Columns')
+  assert.deepEqual([two.props.left, two.props.middle, two.props.right].map((side) => side.map((entry) => entry.props.id)),
+    [['one', 'two', 'h'], [], ['tri']])
 })
 
 test('a picture with no public address is left out, and a team without a logo shows its name', () => {

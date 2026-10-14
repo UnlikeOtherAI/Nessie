@@ -3,13 +3,13 @@ import test from 'node:test'
 
 import {
   NEWSLETTER_DESIGNER_TOOL_NAMES,
-  NEWSLETTER_DESIGNER_TOOLS,
   NewsletterDesignerChatRequestSchema,
   newsletterDesignerView,
   resolveNewsletterDesignerCall,
   runNewsletterDesignerCall,
   type NewsletterDesignerContext,
 } from '../newsletter-designer.js'
+import { NEWSLETTER_DESIGNER_TOOLS } from '../newsletter-designer-tools.js'
 import {
   NewsletterDesignerOperationSchema,
   applyNewsletterDesignerOperation,
@@ -22,17 +22,18 @@ import {
   NEWSLETTER_DEFAULT_STYLE,
   NEWSLETTER_SIZES,
   NewsletterEmailDocumentSchema,
-  findNewsletterBlock,
   newsletterBlocks,
   type NewsletterBlockType,
   type NewsletterEmailDocument,
 } from '../newsletter-email.js'
+import { findNewsletterBlock } from '../newsletter-email-edit.js'
 
 // The newsletter designer's tools (docs/standards/newsletter.md → "Agents"):
 // each call resolved to a checked operation and made on the email, and every
 // way a call is refused in words the model can correct itself by.
 
 const LISTED = '11111111-1111-4111-8111-111111111111'
+const MISPLACED = 'A Section goes only in the email itself, and a column holds no Columns block or Section.'
 const IN_EMAIL = '22222222-2222-4222-8222-222222222222'
 const STRANGER = '33333333-3333-4333-8333-333333333333'
 
@@ -47,6 +48,7 @@ const email = (): NewsletterEmailDocument => ({
         id: 'cols',
         layout: 'equal',
         left: [{ type: 'Picture', props: { id: 'pic', align: 'center', alt: 'Beans', link: '', pictureId: IN_EMAIL, width: 'full' } }],
+        middle: [],
         right: [{ type: 'Text', props: { id: 'side', html: '<p>From Ethiopia.</p>' } }],
       },
     },
@@ -140,7 +142,7 @@ test('email_insert_block: last by default, beside a block, or into one side of t
   assert.deepEqual(columns.props.right[1]?.props, {
     id: 'Text-new-1', html: '<p>Roasted <strong>this week</strong>.</p><ul><li>Washed</li><li>Natural</li></ul>',
   })
-  const into = made('email_insert_block', { block: { type: 'Button', label: 'Menu' }, into: { columns: 'cols', side: 'left' } })
+  const into = made('email_insert_block', { block: { type: 'Button', label: 'Menu' }, into: { block: 'cols', side: 'left' } })
   const filled = findNewsletterBlock(into.state.document, 'cols')
   assert.ok(filled?.type === 'Columns')
   assert.deepEqual(filled.props.left[1], { type: 'Button', props: { id: 'Button-new-1', align: 'center', label: 'Menu', url: '' } })
@@ -158,16 +160,16 @@ test('email_insert_block refuses what the email cannot hold, saying what it can'
     'There is no block "nope". The blocks are: title, intro, cols, pic, side, cta.',
   )
   assert.equal(
-    refused('email_insert_block', { block: { type: 'Columns' }, into: { columns: 'cols', side: 'left' } }),
-    'A Columns block cannot go inside another Columns block.',
+    refused('email_insert_block', { block: { type: 'Columns' }, into: { block: 'cols', side: 'left' } }),
+    MISPLACED,
   )
   assert.equal(
     refused('email_insert_block', { block: { type: 'Columns' }, after: 'side' }),
-    'A Columns block cannot go inside another Columns block.',
+    MISPLACED,
   )
   assert.equal(
-    refused('email_insert_block', { block: { type: 'Divider' }, into: { columns: 'title', side: 'left' } }),
-    'Block "title" is a Heading, not a Columns block.',
+    refused('email_insert_block', { block: { type: 'Divider' }, into: { block: 'title', side: 'left' } }),
+    'Block "title" is a Heading; only a Section or a Columns block holds blocks.',
   )
   assert.equal(refused('email_insert_block', { block: { type: 'Divider' }, before: 'cta', after: 'title' }), 'Name one place: before, after or into.')
   // A model cannot write a Columns block inside one, a kind that does not exist, or a setting of another kind.
@@ -232,18 +234,18 @@ test('email_move_block and email_remove_block', () => {
   assert.deepEqual(order(made('email_move_block', { id: 'cta', before: 'intro' }).state.document), ['title', 'cta', 'intro', 'cols'])
   assert.deepEqual(order(made('email_move_block', { id: 'title' }).state.document), ['intro', 'cols', 'cta', 'title'])
   assert.deepEqual(order(made('email_move_block', { id: 'title', after: 'cols' }).state.document), ['intro', 'cols', 'title', 'cta'])
-  const into = made('email_move_block', { id: 'cta', into: { columns: 'cols', side: 'left' } })
+  const into = made('email_move_block', { id: 'cta', into: { block: 'cols', side: 'left' } })
   const columns = findNewsletterBlock(into.state.document, 'cols')
   assert.ok(columns?.type === 'Columns')
   assert.deepEqual([order(into.state.document), columns.props.left.map((child) => child.props.id)], [['title', 'intro', 'cols'], ['pic', 'cta']])
   // Out of a column and into the email.
   assert.deepEqual(order(made('email_move_block', { id: 'side', before: 'title' }).state.document), ['side', 'title', 'intro', 'cols', 'cta'])
-  assert.equal(refused('email_move_block', { id: 'cols', into: { columns: 'cols', side: 'left' } }), 'A block cannot be moved into itself.')
-  assert.equal(refused('email_move_block', { id: 'cols', after: 'pic' }), 'A block cannot be moved into itself.')
+  assert.equal(refused('email_move_block', { id: 'cols', into: { block: 'cols', side: 'left' } }), MISPLACED)
+  assert.equal(refused('email_move_block', { id: 'cols', after: 'pic' }), MISPLACED)
   const twoColumns = made('email_insert_block', { block: { type: 'Columns' } }).state
   assert.equal(
-    refused('email_move_block', { id: 'cols', into: { columns: 'Columns-new-1', side: 'right' } }, twoColumns),
-    'A Columns block cannot go inside another Columns block.',
+    refused('email_move_block', { id: 'cols', into: { block: 'Columns-new-1', side: 'right' } }, twoColumns),
+    MISPLACED,
   )
   assert.match(refused('email_move_block', { id: 'gone', before: 'title' }), /^There is no block "gone"\./)
   assert.match(refused('email_move_block', { id: 'title', before: 'gone' }), /^There is no block "gone"\./)

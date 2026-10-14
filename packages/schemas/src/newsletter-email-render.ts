@@ -3,6 +3,7 @@ import {
   NEWSLETTER_COLUMN_WIDTHS,
   NEWSLETTER_EMAIL_METRICS as M,
   escapeNewsletterHtml as esc,
+  newsletterColumnSides,
   newsletterHtmlToText,
   type NewsletterAlign,
   type NewsletterBlock,
@@ -97,14 +98,34 @@ const mix = (from: string, to: string, share: number): string =>
   `#${channels(from).map((value, index) =>
     clampByte(value + ((channels(to)[index] ?? value) - value) * share).toString(16).padStart(2, '0')).join('')}`
 
-/** White on a dark button, near-black on a light one, so the label is always readable. */
-export const newsletterButtonTextColor = (accent: string): string => {
-  const [red, green, blue] = channels(accent).map((value) => {
+const luminance = (hex: string): number => {
+  const [red, green, blue] = channels(hex).map((value) => {
     const share = value / 255
     return share <= 0.03928 ? share / 12.92 : ((share + 0.055) / 1.055) ** 2.4
   })
-  const luminance = 0.2126 * (red ?? 0) + 0.7152 * (green ?? 0) + 0.0722 * (blue ?? 0)
-  return luminance > 0.45 ? '#111827' : '#ffffff'
+  return 0.2126 * (red ?? 0) + 0.7152 * (green ?? 0) + 0.0722 * (blue ?? 0)
+}
+
+const contrast = (one: string, other: string): number => {
+  const [light, dark] = [luminance(one), luminance(other)].sort((left, right) => right - left)
+  return ((light ?? 0) + 0.05) / ((dark ?? 0) + 0.05)
+}
+
+const LIGHT_TEXT = '#ffffff'
+const DARK_TEXT = '#111827'
+
+/** White on a dark button, near-black on a light one, so the label is always readable. */
+export const newsletterButtonTextColor = (accent: string): string =>
+  (luminance(accent) > 0.45 ? DARK_TEXT : LIGHT_TEXT)
+
+/**
+ * The text colour inside a Section: the email's own while it reads on the
+ * band, else white or near-black, whichever reads better. Nobody has to pick
+ * a second text colour for a dark band.
+ */
+export const newsletterBandTextColor = (style: NewsletterEmailStyle, band: string): string => {
+  if (contrast(style.textColor, band) >= 4.5) return style.textColor
+  return contrast(LIGHT_TEXT, band) >= contrast(DARK_TEXT, band) ? LIGHT_TEXT : DARK_TEXT
 }
 
 /** The footer's quieter text: the text colour most of the way to full strength over the page. */
@@ -191,17 +212,24 @@ const renderBlock = (entry: NewsletterBlock, draw: Draw, available: number): str
         + `border-radius:${M.button.radius}px;">${inner}</td></tr></table>`)
     }
     case 'Columns': {
-      const [left, right] = NEWSLETTER_COLUMN_WIDTHS[entry.props.layout]
-      const inner = available - M.columnGap
+      const sides = newsletterColumnSides(entry.props.layout)
+      const widths = NEWSLETTER_COLUMN_WIDTHS[entry.props.layout]
+      const inner = available - M.columnGap * (sides.length - 1)
       const half = M.columnGap / 2
-      const side = (blocks: NewsletterBlock[], share: number, padding: string, edge: string) =>
-        `<td class="nl-col ${edge}" width="${share}%" valign="top" style="width:${share}%;padding:${padding};">`
-        + `${renderBlocks(blocks, draw, Math.round(inner * share / 100))}</td>`
-      return `<table ${TABLE} width="100%"><tr>`
-        + side(entry.props.left, left, `0 ${half}px 0 0`, 'nl-col-first')
-        + side(entry.props.right, right, `0 0 0 ${half}px`, 'nl-col-last')
-        + '</tr></table>'
+      // On a phone the columns stack, and each but the last keeps a block's gap below it.
+      const cells = sides.map((side, index) => {
+        const share = widths[index] ?? 0
+        const last = index === sides.length - 1
+        const padding = `0 ${last ? 0 : half}px 0 ${index === 0 ? 0 : half}px`
+        return `<td class="nl-col${last ? '' : ' nl-col-gap'}" width="${share}%" valign="top" `
+          + `style="width:${share}%;padding:${padding};">`
+          + `${renderBlocks(entry.props[side], draw, Math.round(inner * share / 100))}</td>`
+      })
+      return `<table ${TABLE} width="100%"><tr>${cells.join('')}</tr></table>`
     }
+    // The band itself is the card's row (`renderCard`); here is what it holds.
+    case 'Section':
+      return renderBlocks(entry.props.blocks, draw, available)
     case 'Divider':
       return `<table ${TABLE} width="100%"><tr><td style="border-top:1px solid #d9dce1;font-size:0;line-height:0;`
         + 'height:1px;">&nbsp;</td></tr></table>'
@@ -219,6 +247,39 @@ const renderBlocks = (blocks: readonly NewsletterBlock[], draw: Draw, available:
   if (drawn.length === 0) return ''
   return `<table ${TABLE} width="100%">${drawn.map((html, index) =>
     `<tr><td style="padding:0 0 ${index === drawn.length - 1 ? 0 : M.blockGap}px 0;">${html}</td></tr>`).join('')}</table>`
+}
+
+/**
+ * The card, row by row. A Section reaches from one side of the card to the
+ * other and meets the band beside it with no gap; every other block keeps the
+ * card's padding at its sides, the gap between blocks, and the card's padding
+ * where it meets a band or the card's edge.
+ */
+const renderCard = (blocks: readonly NewsletterBlock[], draw: Draw, available: number): string => {
+  const rows = blocks
+    .map((entry) => ({
+      band: entry.type === 'Section' ? entry.props.background : null,
+      html: renderBlock(entry, draw, available),
+    }))
+    // An empty band is still a band of colour; an empty picture is nothing.
+    .filter((row) => row.band !== null || row.html.length > 0)
+  if (rows.length === 0) return `<tr><td style="padding:${M.cardPadding}px;"></td></tr>`
+  return rows.map((row, index) => {
+    const before = rows[index - 1]
+    const after = rows[index + 1]
+    if (row.band !== null) {
+      const top = before ? 0 : M.cardRadius
+      const bottom = after ? 0 : M.cardRadius
+      return `<tr><td class="nl-row" bgcolor="${row.band}" style="background:${row.band};`
+        + `color:${newsletterBandTextColor(draw.style, row.band)};padding:${M.band.paddingY}px ${M.cardPadding}px;`
+        + `border-radius:${top}px ${top}px ${bottom}px ${bottom}px;">${row.html}</td></tr>`
+    }
+    const atTop = !before || before.band !== null
+    const atBottom = !after || after.band !== null
+    const classes = ['nl-row', atTop ? 'nl-row-top' : '', atBottom ? 'nl-row-bottom' : ''].filter(Boolean).join(' ')
+    return `<tr><td class="${classes}" style="padding:${atTop ? M.cardPadding : M.blockGap}px ${M.cardPadding}px `
+      + `${atBottom ? M.cardPadding : 0}px ${M.cardPadding}px;">${row.html}</td></tr>`
+  }).join('')
 }
 
 const footerWords = (context: NewsletterRenderContext): NewsletterFooterWords => {
@@ -274,9 +335,11 @@ export const renderNewsletterHtml = (document: NewsletterEmailDocument, context:
     'body{margin:0;padding:0;-webkit-text-size-adjust:100%;-ms-text-size-adjust:100%;}',
     'table{border-collapse:collapse;}',
     `@media (max-width:${M.width + 20}px){`,
-    `.nl-card{padding:${M.cardPaddingPhone}px !important;}`,
+    `.nl-row{padding-left:${M.cardPaddingPhone}px !important;padding-right:${M.cardPaddingPhone}px !important;}`,
+    `.nl-row-top{padding-top:${M.cardPaddingPhone}px !important;}`,
+    `.nl-row-bottom{padding-bottom:${M.cardPaddingPhone}px !important;}`,
     '.nl-col{display:block !important;width:100% !important;padding:0 !important;}',
-    `.nl-col-first{padding-bottom:${M.blockGap}px !important;}`,
+    `.nl-col-gap{padding-bottom:${M.blockGap}px !important;}`,
     '}',
     '</style></head>',
     `<body style="margin:0;padding:0;background:${style.backgroundColor};">`,
@@ -285,8 +348,8 @@ export const renderNewsletterHtml = (document: NewsletterEmailDocument, context:
     `<tr><td align="center" style="padding:${M.pagePadding}px 12px;">`,
     `<table ${TABLE} width="${M.width}" style="width:100%;max-width:${M.width}px;">`,
     `<tr><td class="nl-card" bgcolor="#ffffff" style="background:#ffffff;border-radius:${M.cardRadius}px;`
-    + `padding:${M.cardPadding}px;font-family:${esc(stack)};color:${style.textColor};">`,
-    renderBlocks(document.content, draw, inner),
+    + `font-family:${esc(stack)};color:${style.textColor};">`,
+    `<table ${TABLE} width="100%">${renderCard(document.content, draw, inner)}</table>`,
     '</td></tr>',
     renderFooter(draw),
     '</table></td></tr></table>',
@@ -311,7 +374,9 @@ const textOfBlock = (entry: NewsletterBlock, context: NewsletterRenderContext): 
       return link ? [`${entry.props.alt.trim() || link}: ${tracked(link)}`] : []
     }
     case 'Button': return entry.props.url.trim() ? [`${entry.props.label.trim()}: ${tracked(entry.props.url)}`] : []
-    case 'Columns': return [...entry.props.left, ...entry.props.right].flatMap((child) => textOfBlock(child, context))
+    case 'Columns': return newsletterColumnSides(entry.props.layout)
+      .flatMap((side) => entry.props[side]).flatMap((child) => textOfBlock(child, context))
+    case 'Section': return entry.props.blocks.flatMap((child) => textOfBlock(child, context))
     case 'Divider': return ['----------']
     case 'Spacer': return []
   }

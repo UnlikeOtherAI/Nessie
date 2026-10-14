@@ -4,8 +4,10 @@ import { NEWSLETTER_DEFAULT_FONT, findNewsletterFont } from './newsletter-fonts.
 
 /**
  * The email a campaign sends, as the builder edits it and the sender renders
- * it: one style and a column of blocks, two deep at most (a Two columns block
- * holds blocks, never another Two columns).
+ * it: one style and a column of blocks, three deep at most. A Section is a
+ * band of colour across the email and sits in the email itself; it holds
+ * blocks and Columns. A Columns block holds blocks in two or three columns,
+ * never another Columns block or a Section.
  *
  * The shape is the builder's own (`@puckeditor/core` `Data`: a `root` with
  * props and a `content` list of `{ type, props }`), so what the canvas edits
@@ -18,17 +20,17 @@ export const NEWSLETTER_ALIGNS = ['left', 'center', 'right'] as const
 export type NewsletterAlign = (typeof NEWSLETTER_ALIGNS)[number]
 
 export const NEWSLETTER_BLOCK_TYPES = [
-  'Logo', 'Heading', 'Text', 'Picture', 'Button', 'Columns', 'Divider', 'Spacer',
+  'Logo', 'Heading', 'Text', 'Picture', 'Button', 'Columns', 'Section', 'Divider', 'Spacer',
 ] as const
 export type NewsletterBlockType = (typeof NEWSLETTER_BLOCK_TYPES)[number]
 
 export const NEWSLETTER_SIZES = ['sm', 'md', 'lg'] as const
 export type NewsletterSize = (typeof NEWSLETTER_SIZES)[number]
 
-export const NEWSLETTER_COLUMN_LAYOUTS = ['equal', 'wideLeft', 'wideRight'] as const
+export const NEWSLETTER_COLUMN_LAYOUTS = ['equal', 'wideLeft', 'wideRight', 'thirds'] as const
 export type NewsletterColumnLayout = (typeof NEWSLETTER_COLUMN_LAYOUTS)[number]
 
-export const NEWSLETTER_COLUMN_SIDES = ['left', 'right'] as const
+export const NEWSLETTER_COLUMN_SIDES = ['left', 'middle', 'right'] as const
 export type NewsletterColumnSide = (typeof NEWSLETTER_COLUMN_SIDES)[number]
 
 /** What one email may hold; a document past these is refused, never trimmed. */
@@ -47,6 +49,8 @@ export const NEWSLETTER_EMAIL_LIMITS = {
  * so a block is the size in the inbox that it was on the canvas.
  */
 export const NEWSLETTER_EMAIL_METRICS = {
+  /** A Section's own space above and below what it holds. */
+  band: { paddingY: 24 },
   blockGap: 16,
   button: { fontSize: 15, paddingX: 22, paddingY: 12, radius: 6 },
   cardPadding: 32,
@@ -64,12 +68,20 @@ export const NEWSLETTER_EMAIL_METRICS = {
   widthPhone: 360,
 } as const
 
-/** The share of the row each side of a Two columns block takes, in percent. */
-export const NEWSLETTER_COLUMN_WIDTHS: Record<NewsletterColumnLayout, readonly [number, number]> = {
+/** The share of the row each column takes, left to right, in percent. */
+export const NEWSLETTER_COLUMN_WIDTHS: Record<NewsletterColumnLayout, readonly number[]> = {
   equal: [50, 50],
+  thirds: [33.33, 33.34, 33.33],
   wideLeft: [66, 34],
   wideRight: [34, 66],
 }
+
+/** The columns a layout shows, left to right: only three columns have a middle. */
+export const newsletterColumnSides = (layout: NewsletterColumnLayout): readonly NewsletterColumnSide[] =>
+  (layout === 'thirds' ? NEWSLETTER_COLUMN_SIDES : ['left', 'right'])
+
+/** A new Section's band: a quiet grey that reads as a band behind any text colour. */
+export const NEWSLETTER_DEFAULT_BAND = '#eef1f5'
 
 /**
  * The markup a Text block's rich text may hold. The server reduces what it is
@@ -130,14 +142,23 @@ const LeafBlockSchema = z.discriminatedUnion('type', [
 ])
 export type NewsletterLeafBlock = z.infer<typeof LeafBlockSchema>
 
+/** Blocks side by side. `middle` holds blocks only in three columns, and is empty otherwise. */
 const ColumnsBlockSchema = block('Columns', {
   layout: z.enum(NEWSLETTER_COLUMN_LAYOUTS),
   left: z.array(LeafBlockSchema),
+  middle: z.array(LeafBlockSchema),
   right: z.array(LeafBlockSchema),
 })
 export type NewsletterColumnsBlock = z.infer<typeof ColumnsBlockSchema>
 
-export const NewsletterBlockSchema = z.union([LeafBlockSchema, ColumnsBlockSchema])
+const SectionChildSchema = z.union([LeafBlockSchema, ColumnsBlockSchema])
+export type NewsletterSectionChild = z.infer<typeof SectionChildSchema>
+
+/** A band of colour from one edge of the email to the other, around the blocks it holds. */
+const SectionBlockSchema = block('Section', { background: HexColorSchema, blocks: z.array(SectionChildSchema) })
+export type NewsletterSectionBlock = z.infer<typeof SectionBlockSchema>
+
+export const NewsletterBlockSchema = z.union([LeafBlockSchema, ColumnsBlockSchema, SectionBlockSchema])
 export type NewsletterBlock = z.infer<typeof NewsletterBlockSchema>
 
 export const NewsletterEmailStyleSchema = z.object({
@@ -158,9 +179,11 @@ export const NEWSLETTER_DEFAULT_STYLE: NewsletterEmailStyle = {
   textColor: '#1f2937',
 }
 
-/** Every block in reading order, a Two columns block before what it holds. */
+/** Every block in reading order, a Section or a Columns block before what it holds. */
 const flatten = (blocks: readonly NewsletterBlock[]): NewsletterBlock[] =>
-  blocks.flatMap((entry) => (entry.type === 'Columns' ? [entry, ...entry.props.left, ...entry.props.right] : [entry]))
+  blocks.flatMap((entry) => (entry.type === 'Columns'
+    ? [entry, ...entry.props.left, ...entry.props.middle, ...entry.props.right]
+    : entry.type === 'Section' ? [entry, ...flatten(entry.props.blocks)] : [entry]))
 
 export const NewsletterEmailDocumentSchema = z.object({
   content: z.array(NewsletterBlockSchema),
@@ -172,6 +195,11 @@ export const NewsletterEmailDocumentSchema = z.object({
   }
   if (new Set(all.map((entry) => entry.props.id)).size !== all.length) {
     context.addIssue({ code: 'custom', message: 'Two blocks share an id.' })
+  }
+  const strayMiddle = (entry: NewsletterBlock) =>
+    entry.type === 'Columns' && entry.props.layout !== 'thirds' && entry.props.middle.length > 0
+  if (all.some(strayMiddle)) {
+    context.addIssue({ code: 'custom', message: 'Only three columns hold blocks in the middle.' })
   }
 })
 export type NewsletterEmailDocument = z.infer<typeof NewsletterEmailDocumentSchema>
@@ -201,7 +229,8 @@ export const newNewsletterBlock = (
     case 'Text': return { props: { html: `<p>${escapeNewsletterHtml(placeholder.text)}</p>`, id }, type }
     case 'Picture': return { props: { align: 'center', alt: '', id, link: '', pictureId: null, width: 'full' }, type }
     case 'Button': return { props: { align: 'center', id, label: placeholder.button, url: '' }, type }
-    case 'Columns': return { props: { id, layout: 'equal', left: [], right: [] }, type }
+    case 'Columns': return { props: { id, layout: 'equal', left: [], middle: [], right: [] }, type }
+    case 'Section': return { props: { background: NEWSLETTER_DEFAULT_BAND, blocks: [], id }, type }
     case 'Divider': return { props: { id }, type }
     case 'Spacer': return { props: { height: 'md', id }, type }
   }
@@ -295,108 +324,3 @@ export const newsletterContentWarnings = (document: NewsletterEmailDocument): Ne
     || (entry.type === 'Text' && !newsletterHtmlToText(entry.props.html)))) warnings.push('emptyText')
   return warnings
 }
-
-/** Where a block sits: the email itself, or one side of a Two columns block. */
-export type NewsletterSlot =
-  | { container: 'root' }
-  | { container: 'column'; id: string; side: NewsletterColumnSide }
-
-const listAt = (document: NewsletterEmailDocument, slot: NewsletterSlot): NewsletterBlock[] | null => {
-  if (slot.container === 'root') return document.content
-  const columns = document.content.find((entry) => entry.props.id === slot.id)
-  return columns && columns.type === 'Columns' ? columns.props[slot.side] : null
-}
-
-const withList = (
-  document: NewsletterEmailDocument,
-  slot: NewsletterSlot,
-  next: NewsletterBlock[],
-): NewsletterEmailDocument => {
-  if (slot.container === 'root') return { ...document, content: next }
-  return {
-    ...document,
-    content: document.content.map((entry) =>
-      (entry.props.id === slot.id && entry.type === 'Columns'
-        ? { ...entry, props: { ...entry.props, [slot.side]: next as NewsletterLeafBlock[] } } : entry)),
-  }
-}
-
-/** The slot a block is in and its place there, or nothing when the id is unknown. */
-export const locateNewsletterBlock = (
-  document: NewsletterEmailDocument,
-  id: string,
-): { index: number; slot: NewsletterSlot } | null => {
-  const atRoot = document.content.findIndex((entry) => entry.props.id === id)
-  if (atRoot >= 0) return { index: atRoot, slot: { container: 'root' } }
-  for (const entry of document.content) {
-    if (entry.type !== 'Columns') continue
-    for (const side of NEWSLETTER_COLUMN_SIDES) {
-      const index = entry.props[side].findIndex((child) => child.props.id === id)
-      if (index >= 0) return { index, slot: { container: 'column', id: entry.props.id, side } }
-    }
-  }
-  return null
-}
-
-export const findNewsletterBlock = (document: NewsletterEmailDocument, id: string): NewsletterBlock | null => {
-  const where = locateNewsletterBlock(document, id)
-  return where ? listAt(document, where.slot)?.[where.index] ?? null : null
-}
-
-/**
- * The pure edits an agent's tools make to a stored email. Each answers the
- * document it was given when the change cannot be made (an unknown id, a Two
- * columns block inside another), so a caller compares identities to know.
- */
-export const insertNewsletterBlock = (
-  document: NewsletterEmailDocument,
-  entry: NewsletterBlock,
-  target: { index: number; slot: NewsletterSlot },
-): NewsletterEmailDocument => {
-  if (target.slot.container === 'column' && entry.type === 'Columns') return document
-  const list = listAt(document, target.slot)
-  if (!list) return document
-  const index = Math.max(0, Math.min(target.index, list.length))
-  return withList(document, target.slot, [...list.slice(0, index), entry, ...list.slice(index)])
-}
-
-export const removeNewsletterBlock = (document: NewsletterEmailDocument, id: string): NewsletterEmailDocument => {
-  const where = locateNewsletterBlock(document, id)
-  if (!where) return document
-  return withList(document, where.slot, (listAt(document, where.slot) ?? []).filter((entry) => entry.props.id !== id))
-}
-
-/** Moves a block to a place counted in the document as it is now. */
-export const moveNewsletterBlock = (
-  document: NewsletterEmailDocument,
-  id: string,
-  target: { index: number; slot: NewsletterSlot },
-): NewsletterEmailDocument => {
-  const where = locateNewsletterBlock(document, id)
-  const entry = findNewsletterBlock(document, id)
-  if (!where || !entry) return document
-  if (target.slot.container === 'column' && (entry.type === 'Columns' || target.slot.id === id)) return document
-  const sameSlot = where.slot.container === 'root' ? target.slot.container === 'root'
-    : target.slot.container === 'column' && target.slot.id === where.slot.id && target.slot.side === where.slot.side
-  const index = sameSlot && where.index < target.index ? target.index - 1 : target.index
-  return insertNewsletterBlock(removeNewsletterBlock(document, id), entry, { index, slot: target.slot })
-}
-
-/** Changes a block's own settings; its id, its kind and what a Two columns block holds stay. */
-export const updateNewsletterBlock = (
-  document: NewsletterEmailDocument,
-  id: string,
-  patch: Record<string, unknown>,
-): NewsletterEmailDocument => {
-  const where = locateNewsletterBlock(document, id)
-  if (!where) return document
-  const changes = Object.fromEntries(Object.entries(patch).filter(([key]) => !['id', 'left', 'right'].includes(key)))
-  const list = listAt(document, where.slot) ?? []
-  return withList(document, where.slot, list.map((entry) =>
-    (entry.props.id === id ? { ...entry, props: { ...entry.props, ...changes } } as NewsletterBlock : entry)))
-}
-
-export const updateNewsletterStyle = (
-  document: NewsletterEmailDocument,
-  patch: Partial<NewsletterEmailStyle>,
-): NewsletterEmailDocument => ({ ...document, root: { props: { ...document.root.props, ...patch } } })

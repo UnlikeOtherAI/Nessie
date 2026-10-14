@@ -6,17 +6,21 @@ import {
   NewsletterBlockSchema,
   NewsletterEmailDocumentSchema,
   NewsletterEmailStyleSchema,
+  newsletterBlocks,
+  newsletterColumnSides,
+  type NewsletterEmailDocument,
+} from './newsletter-email.js'
+import {
   findNewsletterBlock,
   insertNewsletterBlock,
   locateNewsletterBlock,
   moveNewsletterBlock,
-  newsletterBlocks,
+  newsletterSlotHolds,
   removeNewsletterBlock,
   updateNewsletterBlock,
   updateNewsletterStyle,
-  type NewsletterEmailDocument,
   type NewsletterSlot,
-} from './newsletter-email.js'
+} from './newsletter-email-edit.js'
 
 /**
  * One change the newsletter designer makes to the open email
@@ -29,11 +33,17 @@ import {
 
 const BlockRefSchema = z.string().min(1).max(80)
 
-/** Where a block goes: beside a block that is there, at the end of one side of a Two columns block, or last. */
+/** The end of a Section, or of one column of a Columns block (which names its side). */
+export const NewsletterDesignerIntoSchema = z.object({
+  block: BlockRefSchema,
+  side: z.enum(NEWSLETTER_COLUMN_SIDES).optional(),
+}).strict()
+
+/** Where a block goes: beside a block that is there, at the end of a block that holds others, or last. */
 export const NewsletterDesignerPlaceSchema = z.union([
   z.object({ before: BlockRefSchema }).strict(),
   z.object({ after: BlockRefSchema }).strict(),
-  z.object({ into: z.object({ columns: BlockRefSchema, side: z.enum(NEWSLETTER_COLUMN_SIDES) }).strict() }).strict(),
+  z.object({ into: NewsletterDesignerIntoSchema }).strict(),
   z.object({ at: z.literal('end') }).strict(),
 ])
 export type NewsletterDesignerPlace = z.infer<typeof NewsletterDesignerPlaceSchema>
@@ -83,13 +93,14 @@ const targetOf = (
 ): { index: number; slot: NewsletterSlot } | string => {
   if ('at' in place) return { index: document.content.length, slot: { container: 'root' } }
   if ('into' in place) {
-    const columns = findNewsletterBlock(document, place.into.columns)
-    if (!columns) return noBlock(document, place.into.columns)
-    if (columns.type !== 'Columns') return `Block "${place.into.columns}" is a ${columns.type}, not a Columns block.`
-    return {
-      index: columns.props[place.into.side].length,
-      slot: { container: 'column', id: columns.props.id, side: place.into.side },
-    }
+    const { block: id, side } = place.into
+    const holder = findNewsletterBlock(document, id)
+    if (!holder) return noBlock(document, id)
+    if (holder.type === 'Section') return { index: holder.props.blocks.length, slot: { container: 'section', id } }
+    if (holder.type !== 'Columns') return `Block "${id}" is a ${holder.type}; only a Section or a Columns block holds blocks.`
+    const sides = newsletterColumnSides(holder.props.layout)
+    if (!side || !sides.includes(side)) return `Name a side of Columns block "${id}": ${sides.join(', ')}.`
+    return { index: holder.props[side].length, slot: { container: 'column', id, side } }
   }
   const beside = 'before' in place ? place.before : place.after
   const where = locateNewsletterBlock(document, beside)
@@ -97,7 +108,7 @@ const targetOf = (
   return { index: where.index + ('after' in place ? 1 : 0), slot: where.slot }
 }
 
-const NESTED = 'A Columns block cannot go inside another Columns block.'
+const MISPLACED = 'A Section goes only in the email itself, and a column holds no Columns block or Section.'
 
 const edit = (
   document: NewsletterEmailDocument,
@@ -121,7 +132,7 @@ const edit = (
       }
       const target = targetOf(document, operation.place)
       if (typeof target === 'string') return target
-      if (target.slot.container === 'column' && operation.block.type === 'Columns') return NESTED
+      if (!newsletterSlotHolds(target.slot, operation.block.type)) return MISPLACED
       return insertNewsletterBlock(document, operation.block, target)
     }
     case 'move': {
@@ -129,10 +140,7 @@ const edit = (
       if (!moved) return noBlock(document, operation.id)
       const target = targetOf(document, operation.place)
       if (typeof target === 'string') return target
-      if (target.slot.container === 'column' && target.slot.id === operation.id) {
-        return 'A block cannot be moved into itself.'
-      }
-      if (target.slot.container === 'column' && moved.type === 'Columns') return NESTED
+      if (!newsletterSlotHolds(target.slot, moved.type)) return MISPLACED
       return moveNewsletterBlock(document, operation.id, target)
     }
   }

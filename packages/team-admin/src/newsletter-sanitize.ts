@@ -5,6 +5,7 @@ import {
   type NewsletterBlock,
   type NewsletterEmailDocument,
   type NewsletterLeafBlock,
+  type NewsletterSectionChild,
 } from '@nessie/schemas'
 import sanitizeHtml from 'sanitize-html'
 
@@ -54,13 +55,17 @@ const sanitizeLeaf = (block: NewsletterLeafBlock): NewsletterLeafBlock =>
     ? { ...block, props: { ...block.props, html: sanitizeNewsletterRichText(block.props.html) } }
     : block)
 
-const sanitizeBlock = (block: NewsletterBlock): NewsletterBlock =>
-  (block.type === 'Columns'
-    ? {
-        ...block,
-        props: { ...block.props, left: block.props.left.map(sanitizeLeaf), right: block.props.right.map(sanitizeLeaf) },
-      }
-    : sanitizeLeaf(block))
+const sanitizeBlock = (block: NewsletterBlock): NewsletterBlock => {
+  if (block.type === 'Section') {
+    return { ...block, props: { ...block.props, blocks: block.props.blocks.map(sanitizeBlock) as NewsletterSectionChild[] } }
+  }
+  if (block.type !== 'Columns') return sanitizeLeaf(block)
+  const { left, middle, right } = block.props
+  return {
+    ...block,
+    props: { ...block.props, left: left.map(sanitizeLeaf), middle: middle.map(sanitizeLeaf), right: right.map(sanitizeLeaf) },
+  }
+}
 
 /** The same email with every Text block's rich text reduced to what the contract allows. */
 export const sanitizeNewsletterDocument = (document: NewsletterEmailDocument): NewsletterEmailDocument => ({

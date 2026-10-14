@@ -27,9 +27,14 @@ const document = (html: string, columnHtml = '<p>side</p>'): NewsletterEmailDocu
         id: 'columns',
         layout: 'equal',
         left: [{ props: { html: columnHtml, id: 'left-text' }, type: 'Text' }],
+        middle: [],
         right: [{ props: { align: 'center', id: 'button', label: 'Go', url: 'https://acme.test' }, type: 'Button' }],
       },
       type: 'Columns',
+    },
+    {
+      props: { background: '#1e293b', blocks: [{ props: { html: columnHtml, id: 'band-text' }, type: 'Text' }], id: 'band' },
+      type: 'Section',
     },
   ],
   root: { props: { ...NEWSLETTER_DEFAULT_STYLE } },
@@ -79,12 +84,12 @@ test('a paragraph keeps where its text sits and no other style', () => {
   assert.equal(clean('<li style="text-align:center">x</li>'), '<li>x</li>')
 })
 
-test('a document is reduced block by block, inside columns too, and a second pass changes nothing', () => {
+test('a document is reduced block by block, inside columns and bands too, and a second pass changes nothing', () => {
   const reduced = sanitizeNewsletterDocument(document(
     '<p>Hello<script>x()</script> <a href="javascript:x()">there</a></p>',
     '<p style="color:red">side<img src=x onerror=alert(1)></p>',
   ))
-  const [heading, text, columns] = reduced.content
+  const [heading, text, columns, band] = reduced.content
   // A heading is words, drawn escaped by the renderer; only rich text is markup.
   assert.ok(heading?.type === 'Heading' && heading.props.text === 'A <b>plain</b> heading')
   assert.ok(text?.type === 'Text' && text.props.html === '<p>Hello <a>there</a></p>')
@@ -92,6 +97,9 @@ test('a document is reduced block by block, inside columns too, and a second pas
   const side = columns.props.left[0]
   assert.ok(side?.type === 'Text' && side.props.html === '<p>side</p>')
   assert.deepEqual(columns.props.right[0]?.props, { align: 'center', id: 'button', label: 'Go', url: 'https://acme.test' })
+  assert.ok(band?.type === 'Section')
+  const inBand = band.props.blocks[0]
+  assert.ok(inBand?.type === 'Text' && inBand.props.html === '<p>side</p>')
   assert.deepEqual(sanitizeNewsletterDocument(reduced), reduced)
 })
 
