@@ -135,3 +135,25 @@ durable send claims remain required; generic runs/cards cannot borrow this scope
 Shared Email setup exposes Draft rather than an unrestricted automatic option.
 Private PA exact-sender owner consent remains separate. Focused merged behavioral
 and rendered gates are pending; this checkpoint does not change any live outcome above.
+
+### Focused merged verification (not deployed or a live pass)
+
+The latest-main merge includes `713dca08f`. On Maxis at `7f8264cfa`, API
+questions passed 33 tests and mail-product passed 20; worker questions passed
+37 and mail-product passed 40. All 130 passed without skips or cancellations.
+The actual SMTP cases cover the original-customer Share-answer reply once,
+same-key replay, retained protected-document provenance and the generic reader's
+exact consumed human Send approval. Generic/copied kickoff authority and
+post-share role, target, manager, staff and receipt changes remain refused.
+
+Unchanged-input evidence is retained: runtime schemas passed 10 at `539d6f314`;
+private replies, mail events and takeover/steering passed 36, 44 and 36 at
+`3e7596e79`, all without skips. Headless desktop/phone evidence has 116 passing
+screenshots across common Email setup, role/question controls, connected-mail
+review and folder policy. The worker build passed all 33 tasks on Maxis.
+
+`61bf6fc2b` only narrows the conditional automatic item's TypeScript literal;
+rendered behavior and backend inputs are unchanged. The final admin typecheck
+and required CI still need to close on the integrated tree. Production promotion,
+the three live journeys and cleanup remain pending; no live outcome above is
+upgraded by these local checks.
