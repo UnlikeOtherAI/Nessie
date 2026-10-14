@@ -1,4 +1,5 @@
 import { MailChangedEventSchema } from './mail-events.js'
+import { CommsUpdatedEventSchema, type CommsUpdatedEvent } from './comms-realtime.js'
 import { ExecutorStatusChangedSchema, type ExecutorStatusChanged } from './executor-realtime.js'
 import { AppConnectionUpdatedEventSchema } from './app-connection-request.js'
 import { z } from 'zod'
@@ -43,6 +44,7 @@ import { NonEmptyStringSchema, TimestampSchema } from './schema-primitives.js'
 // transports, so its schema is defined once on the SSE side and reused here.
 
 export type WsEventMap = {
+  'comms.updated': CommsUpdatedEvent
   'mail.changed': { accountId: string; source: 'mailbox' | 'gmail' | 'microsoft' }
   'executor.status.changed': ExecutorStatusChanged
   'executor.inventory.changed': Record<string, never>
@@ -524,6 +526,7 @@ export const ConversationUpdatedEventSchema = z.object({
 export type ConversationUpdatedEvent = z.infer<typeof ConversationUpdatedEventSchema>
 
 export const WsEventNameSchema = z.enum([
+  'comms.updated',
   'mail.changed',
   'agent.status',
   'agent.tool.start',
@@ -653,6 +656,8 @@ export const WsSubscribedSchema = z.object({
 export type WsSubscribed = z.infer<typeof WsSubscribedSchema>
 
 export const WsEventSchema = z.union([
+  z.object({ type: z.literal('event'), event: z.literal('comms.updated'),
+    data: CommsUpdatedEventSchema, ts: TimestampSchema }),
   z.object({ type: z.literal('event'), event: z.literal('mail.changed'),
     data: MailChangedEventSchema, ts: TimestampSchema }),
   z.object({
