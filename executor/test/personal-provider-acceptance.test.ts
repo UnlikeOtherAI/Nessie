@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { randomUUID } from 'node:crypto'
-import { LocalInferenceAttemptRequestSchema, type LocalInferenceAttemptControlState } from '@nessie/schemas'
+import { LocalInferenceAttemptRequestSchema, type LocalInferenceAttemptControlState,
+  type LocalInferenceTermination } from '@nessie/schemas'
 import { LocalInferenceHostLoop, type PersonalReceiptTransport } from '../src/local-inference-host.js'
 import { createChatgptBackend } from '../src/chatgpt-backend.js'
 import { EncryptedLocalInferenceReceiptJournal } from '../src/local-inference-receipts.js'
@@ -43,20 +44,22 @@ const fixture = async (accept: () => Promise<{ state: LocalInferenceAttemptContr
   api.accept = accept
   api.claim = async () => ({ admission: { ...ADMISSION, inferenceSource: source }, attempt: request, dispatchFence: 1 })
   const keys = machineKeys(), journal = options.journal ?? receiptJournal().journal
+  const coordinator = { inferenceSource: source, identity: keys,
+      control: async () => ({ capacity: 1, controlRevision: 1, paused: false, resourceId: ADMISSION.resourceId,
+        pendingAction: null }), syncControl: async () => undefined, healthReason: async () => null,
+      flushTerminations: async (_submit: (termination: LocalInferenceTermination) => Promise<void>) => undefined,
+      acquire: async () => ({ requestId: randomUUID(),
+        abandonPoll: async () => undefined, bind: async () => undefined,
+        finish: async () => undefined, releaseIdle: async () => undefined }) }
   const loop = new LocalInferenceHostLoop({ backend, transport: api,
     personalReceipts: { retainAttempt: async () => undefined, prepareInvocation: async () => undefined,
       result: api.result, termination: api.terminate, ...receipts },
     identity: { hostId: HOST_ID, organizationId: ORG_ID, connectionEpoch: '1',
       executorConnectionEpoch: '1', machinePrivateKey: keys.privateKey },
     isPaused: () => false, journal, origin: 'unused', onFailure: () => undefined,
-    coordinator: { inferenceSource: source, identity: keys,
-      control: async () => ({ capacity: 1, controlRevision: 1, paused: false, resourceId: ADMISSION.resourceId,
-        pendingAction: null }), syncControl: async () => undefined, healthReason: async () => null,
-      flushTerminations: async () => undefined, acquire: async () => ({ requestId: randomUUID(),
-        abandonPoll: async () => undefined, bind: async () => undefined,
-        finish: async () => undefined, releaseIdle: async () => undefined }) },
+    coordinator,
   })
-  return { loop, calls, api, journal, source, get posts() { return posts } }
+  return { loop, calls, api, journal, coordinator, source, get posts() { return posts } }
 }
 
 test('personal provider POST waits for successful durable acceptance ACK', { timeout: 10_000 }, async (t) => {
@@ -226,4 +229,30 @@ test('live personal result ACK always records original custody before encrypted 
   assert.equal(originalCalls, 1)
   assert.deepEqual(await f.journal.pending(), [])
   assert.equal(f.calls.results.length, 0)
+})
+
+
+test('personal termination ACK records original custody before intent cleanup, without live socket bypass',
+  async () => {
+  let pending = true, fail = true, originalCalls = 0
+  const f = await fixture(async () => ({ state: 'active' }), { termination: async value => {
+    originalCalls++
+    assert.equal(value.confirmed, false)
+    if (fail) throw new Error('Original custody ACK not committed')
+    return { acknowledged: true }
+  } })
+  f.api.terminate = async () => { throw new Error('Personal termination reached live socket') }
+  f.coordinator.flushTerminations = async submit => {
+    if (!pending) return
+    await submit({ inferenceSource: f.source, attemptId: randomUUID(), admissionId: ADMISSION.admissionId,
+      resourceId: ADMISSION.resourceId, fence: ADMISSION.fence, confirmed: false })
+    pending = false
+  }
+  await f.loop.reconcileReceipts()
+  assert.equal(pending, true)
+  fail = false
+  await f.loop.reconcileReceipts()
+  assert.equal(pending, false)
+  assert.equal(originalCalls, 2)
+  assert.equal(f.posts, 0)
 })

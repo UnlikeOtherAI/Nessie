@@ -1,7 +1,12 @@
 import assert from 'node:assert/strict'
-import { generateKeyPairSync } from 'node:crypto'
+import { generateKeyPairSync, randomUUID } from 'node:crypto'
 import test from 'node:test'
 import type { PrismaClient, Prisma } from '@prisma/client'
+import Fastify from 'fastify'
+import { LocalInferenceAttemptResultReceiptSchema } from '@nessie/schemas'
+import type { RouteDeps } from '../src/routes/types.js'
+import { registerLocalInferenceReceiptRoutes } from '../src/routes/local-inference-receipt-routes.js'
+import { personalAdmissionFixture } from './fixtures/personal-inference-admission.js'
 import { loadConfig } from '@nessie/config'
 import { signLocalInferenceEnvelope } from '@nessie/local-inference-host'
 import { authenticateLocalInferenceDaemonEnvelope } from '../src/services/local-inference-daemon-intake.js'
@@ -84,4 +89,86 @@ test('fresh signed historical receipt reaches original scope after host revoke a
     config, encryptionKeyRing: f.options.receipt.encryptionKeyRing, purpose: 'termination',
     body: f.termination, envelope: changed,
   }), null)
+})
+
+
+const dbTest = process.env.DATABASE_URL ? test : test.skip
+
+dbTest('completed original receipt status survives revocation without reading bytes or settling recovery outcomes',
+  async t => {
+  const f = await personalAdmissionFixture(t)
+  const lease = await f.invoke('claim', { requestId: randomUUID(), inferenceSource: f.source })
+  assert.ok(lease)
+  const accepted = await f.invoke('accept', { attemptId: f.attempt.id, dispatchFence: f.attempt.dispatchFence })
+  assert.ok(accepted)
+  const app = Fastify()
+  t.after(() => app.close())
+  const deps = new Proxy({ prisma: f.prisma, config: f.config, encryptionKeyRing: f.ring }, {
+    get(target, property) {
+      if (!Reflect.has(target, property)) throw new Error(`Status reader reached unrelated client: ${String(property)}`)
+      return Reflect.get(target, property)
+    },
+  }) as RouteDeps
+  registerLocalInferenceReceiptRoutes(app, deps)
+  const receipt = LocalInferenceAttemptResultReceiptSchema.parse({ attemptId: f.attempt.id,
+    dispatchFence: f.attempt.dispatchFence, result: { inferenceSource: f.source,
+      capability: { provider: 'executor/chatgpt', model: f.pin.modelName, discoveredAt: new Date().toISOString(),
+        source: 'live', structuredOutputMode: 'text-only', supportsChat: true, supportsEmbeddings: false,
+        supportsModelDiscovery: true, supportsStreaming: true, supportsVision: false, systemPromptMode: 'native',
+        toolCallingMode: 'disabled', toolResultMode: 'native-tool-message', usageReporting: {
+          cachedInputTokens: false, cachedOutputTokens: false, cacheReadTokens: false, cacheWriteTokens: false,
+          inputTokens: true, outputTokens: true, providerReportedCost: false,
+        } },
+      finishReason: 'stop', content: 'Původní odpověď.', remoteHost: null, remoteModel: null, generationMs: 10,
+      modelDigest: f.attempt.modelDigest, toolCalls: [], usage: { inputTokens: 2, outputTokens: 1 } } })
+  let sequence = 0
+  const signed = (body: typeof receipt, changes: { hostId?: string; executorConnectionEpoch?: string } = {}) => ({
+    receipt: body, envelope: signLocalInferenceEnvelope({ body, machinePrivateKey: f.companion.privateKey,
+      header: { purpose: 'result', hostId: f.host.id, organizationId: f.seed.organizationId, connectionEpoch: '1',
+        executorConnectionEpoch: '1', protocolVersion: 1, sequence: ++sequence, sentAt: new Date().toISOString(),
+        ...changes } }),
+  })
+  const completed = await app.inject({ method: 'POST', url: '/api/local-inference/daemon/receipts/result',
+    payload: signed(receipt) })
+  assert.equal(completed.statusCode, 200, completed.body)
+  const original = await f.prisma.localInferenceAttempt.findUniqueOrThrow({ where: { id: f.attempt.id } })
+  assert.equal(original.state, 'completed')
+  assert.ok(original.resultDigest)
+  await f.prisma.localInferenceHost.update({ where: { id: f.host.id },
+    data: { revokedAt: new Date(), connectionEpoch: 8 } })
+  await f.prisma.executorPersonalInferenceDelegation.update({ where: { id: f.delegation.id }, data: {
+    revokedAt: new Date(), receiptOnlyAt: new Date(), parentConnectionEpoch: 2n,
+  } })
+  await f.prisma.executor.update({ where: { id: f.executorId },
+    data: { activeConnectionEpoch: 2n, status: 'revoked' } })
+  // Prompt/result sweeping does not remove the content-free original proof.
+  await f.prisma.localInferenceAttempt.update({ where: { id: f.attempt.id }, data: {
+    encryptedRequest: null, encryptedResult: null,
+  } })
+  const before = await f.prisma.run.findUniqueOrThrow({ where: { id: f.attempt.runId } })
+  const ledger = await f.prisma.tokenLedgerEvent.findMany({ where: { runId: f.attempt.runId } })
+  const recovery = LocalInferenceAttemptResultReceiptSchema.parse({ ...receipt, result: { ...receipt.result,
+    finishReason: 'error', content: null, usage: { inputTokens: null, outputTokens: null } } })
+  for (let retry = 0; retry < 2; retry++) {
+    const proof = await app.inject({ method: 'POST', url: '/api/local-inference/daemon/receipts/status',
+      payload: signed(recovery) })
+    assert.equal(proof.statusCode, 200, proof.body)
+    assert.deepEqual(proof.json().data, { acknowledged: true, resultDigest: original.resultDigest })
+  }
+  for (const forged of [signed({ ...recovery, dispatchFence: recovery.dispatchFence + 1 }),
+    signed(recovery, { hostId: randomUUID() }), signed(recovery, { executorConnectionEpoch: '2' }),
+    signed({ ...recovery, result: { ...recovery.result,
+      inferenceSource: { ...f.source, profileId: randomUUID() } } })]) {
+    const proof = await app.inject({ method: 'POST', url: '/api/local-inference/daemon/receipts/status',
+      payload: forged })
+    assert.equal(proof.statusCode, 404)
+  }
+  assert.equal((await f.prisma.localInferenceAttempt.findUniqueOrThrow({ where: { id: f.attempt.id } })).resultDigest,
+    original.resultDigest)
+  assert.deepEqual((await f.prisma.run.findUniqueOrThrow({ where: { id: f.attempt.runId } })).goalBudgetState,
+    before.goalBudgetState)
+  assert.deepEqual(await f.prisma.tokenLedgerEvent.findMany({ where: { runId: f.attempt.runId } }), ledger)
+  assert.equal(await f.prisma.localInferenceAttempt.count({ where: { runId: f.attempt.runId } }), 1)
+  assert.deepEqual(await f.invoke('claim', { requestId: randomUUID(), inferenceSource: f.source }),
+    { code: 'LIVE_AUTH_REFUSED' })
 })
