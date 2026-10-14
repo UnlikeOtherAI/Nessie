@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
+import { parseInboundEmail } from '@nessie/agent-mail'
 import { sealSecret, AT_REST_SECRET_PURPOSE } from '@nessie/comms-connect'
 import { configureEmailTrigger, emailTriggerReplyConsent, ensurePersonalAssistantHome } from '@nessie/team-admin'
 import { AuthorizedActionContextSchema, RunExecuteJobPayloadSchema, TriggerEventDispatchJobPayloadSchema } from '@nessie/schemas'
@@ -100,7 +101,12 @@ export const replyFromPublishedDecision = async (
     }, builtin, '')
     assert.equal(reply?.success, true, JSON.stringify(reply))
     assert.equal(received.length, 1)
-    assert(received[0]!.includes('orbital launch moved to Friday'))
+    const sent = await parseInboundEmail(received[0]!)
+    assert.equal(sent.textBody, 'Our orbital launch moved to Friday.')
+    assert.equal(sent.fromAddress, mailbox.address)
+    assert.deepEqual(sent.toAddresses, [sender.address])
+    assert.deepEqual(sent.ccAddresses, [])
+    assert.equal(sent.inReplyTo, 'original-10@example.test')
     return run.id
   }))
 }
