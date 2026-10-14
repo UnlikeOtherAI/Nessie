@@ -148,7 +148,7 @@ databaseTest('unknown customer answer preserves document provenance, shares only
     assert.ok(resumedId)
     const resumed = await prisma.run.findUniqueOrThrow({ where: { id: resumedId } })
     assert.equal(resumed.continuationOfRunId, null, 'a fresh customer wake never borrows the old document checkpoint')
-    const job = await prisma.queueJob.findUniqueOrThrow({ where: { idempotencyKey: `run:${resumedId}` } })
+    const job = await prisma.queueJob.findUniqueOrThrow({ where: { idempotencyKey: `run:batch:${resumedId}` } })
     assert.equal(AuthorizedActionContextSchema.parse((job.payload as { actorContext: unknown }).actorContext)
       .actionContext.purpose, CLIENTS_REPLY_PURPOSE)
     const answering = f.contextFor(resumedId)
