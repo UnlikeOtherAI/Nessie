@@ -4,7 +4,7 @@ Last reconciled: 2026-10-14. Scope: every distinct issue, concern and coding-pra
 
 ## Current progress
 
-- 92 distinct issue checkboxes: 56 Nessie, 36 UnlikeOtherAuthenticator.
+- 93 distinct issue checkboxes: 57 Nessie, 36 UnlikeOtherAuthenticator.
 - 0 accepted closures. Six GPT-6.1 Sol implementation agents are active in separate worktrees.
 - All twelve Astra reviewers have stopped/are idle or unloaded; the five-minute audit heartbeat remains PAUSED.
 - No production exploit probes or credential rotations have been performed. Initial reports are primarily source inspection; the limited module checks are labeled.
@@ -322,7 +322,7 @@ Each writer owns a dedicated `.worktrees/sol-audit-fixes-<scope>-20261014` check
   - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
 
 - [ ] **N-47 — Voice tool replay identity needs consistency review**
-  - Priority / evidence: Triage; Unverified. Owner: N-boundaries. Status: assigned; validation and implementation in progress.
+  - Priority / evidence: P2; implementation owner confirmed argument hash is compared without tool name. Owner: N-boundaries. Status: implementing; runtime regression pending.
   - Source: `Voice tool call/replay paths`; `code-quality extended review`.
   - Usability acceptance: Exact retries stay idempotent without carrying authority across callers.
   - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
@@ -346,7 +346,7 @@ Each writer owns a dedicated `.worktrees/sol-audit-fixes-<scope>-20261014` check
   - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
 
 - [ ] **N-51 — Chat attachment linking may override prior protected ownership**
-  - Priority / evidence: Triage; Unverified. Owner: N-boundaries. Status: assigned; validation and implementation in progress.
+  - Priority / evidence: Source-backed by implementation owner; severity pending. Owner: N-boundaries. Status: implementing; runtime regression pending.
   - Source: `API attachment linking and knowledge/task download precedence`; `API security report`.
   - Usability acceptance: Allow intentional resharing only when authorized; do not misclassify an uploader sharing their own ordinary file.
   - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
@@ -380,6 +380,12 @@ Each writer owns a dedicated `.worktrees/sol-audit-fixes-<scope>-20261014` check
   - Source: `Admin architecture extended report`; `native recovery bridge`.
   - Usability acceptance: Registered native destinations continue working; unregistered redirects fail clearly.
   - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
+
+- [ ] **N-57 — Dashboard-source credential placement may omit selected-team authority**
+  - Priority / evidence: Triage; implementation owner observed `authority.teamId: null`, full policy consequence unverified. Owner: N-boundaries. Status: investigating.
+  - Source: dashboard-source credential placement path reported by integration owner; exact source anchor pending.
+  - Usability acceptance: legitimate selected-team dashboard setup remains available while sibling-team placement is refused; preserve intended org/system-shared resources.
+  - Closure evidence: pending call-chain validation, commit or falsification, focused tests, usability review and integration.
 
 ## UnlikeOtherAuthenticator issues
 
@@ -620,3 +626,5 @@ The original request for an exhaustive audit remains incomplete: enumeration is 
 - 2026-10-14: Re-read all twelve review histories after the user's late-findings request. Confirmed the additional MCP instance/credential team bypass and preserved attachment, cookie-import and card-credential hypotheses. All review tasks now stopped/idle or unloaded.
 - 2026-10-14: Created this 92-item checkbox register and assigned each item. Usability acceptance is required per issue; initial renderer/voice/preview decisions reviewed as above.
 - 2026-10-14: N-03 dependency raised: canonical exact-subject/profile and background-standing UOA contracts may be missing. U-api must confirm existing contracts before N-identity can safely retire durable mirrors. No compatibility mirror is authorized.
+- 2026-10-14: Tracker and evidence committed/pushed in Nessie as `766fdacf9`; UOA pointer committed/pushed as `2584b10c`. Markdown structure, JSON parsing and 92 initial unique issue IDs checked on Maxis. No fix checkbox closed.
+- 2026-10-14: Integration owner confirmed N-47 replay-operation mismatch and N-51 protected attachment reparenting from source; implementation/regression work underway. Added N-57 for dashboard credential-placement hypothesis. Workflow owner also confirmed N-41 sweep drain gap. Heavy validation currently reserved to boundaries at concurrency one; other agents prepare changes/tests.
