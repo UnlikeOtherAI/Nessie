@@ -30,6 +30,7 @@ import {
   setTeamMemberActivation,
   updateTeamMemberRole,
   withUoaRosterSubjectAssertion,
+  withUoaOrgRosterSubjectAssertion,
   type UoaRosterDeps,
   type UoaRosterPage,
   type UoaRosterTeam,
@@ -291,15 +292,14 @@ export const registerTeamMembersRoutes = (
    * so `GET /api/users/:userId/avatar` (keyed by a Nessie user id) cannot serve
    * people who have no local row.
    *
-   * The roster-membership check is load-bearing, not a formality: UOA's
-   * `/domain/users/:sub/avatar` answers for **any** subject the domain hash can
-   * see, so relaying without it would hand any member the picture of anybody in
-   * the whole UOA domain, one guessed subject at a time. It reuses the roster
-   * read the Members page is served from, briefly cached per team.
+   * The exact-team roster gate preserves this doorway's selected-team scope.
+   * The image then repeats current exact-org actor admission and target
+   * provenance upstream under the original person; no domain-only read exists.
    */
   app.get<{ Params: { uoaSub: string } }>(
     '/api/team/members/:uoaSub/avatar',
     async (request, reply) => {
+      reply.header('cache-control', 'private, no-store')
       const actorContext = requireActorContext(request, reply)
       if (!actorContext) return reply
 
@@ -309,14 +309,20 @@ export const registerTeamMembersRoutes = (
       if (!team) return reply
 
       const { uoaSub } = request.params
+      const identity = actorContext.actionContext.uoaIdentity
+      if (!identity || identity.organizationId !== team.externalOrgId) {
+        sendApiError(reply, 403, 'UOA_SESSION_REQUIRED', 'Sign in with UnlikeOtherAI to read this picture.')
+        return reply
+      }
       let image: UoaAvatarImage | null = null
       try {
-        if (!(await isTeamRosterSubject(team, uoaSub, rosterDeps))) {
+        const subjectDeps = withUoaOrgRosterSubjectAssertion(team.externalOrgId, identity, rosterDeps)
+        if (!(await isTeamRosterSubject(team, uoaSub, subjectDeps))) {
           // Deliberately the same answer as "this person has no picture": a
           // caller learns nothing about subjects outside their team.
-          return sendAvatarNotFound(reply, NOT_IN_TEAM_MESSAGE)
+          return sendAvatarNotFound(reply, NOT_IN_TEAM_MESSAGE, 'private, no-store')
         }
-        image = await fetchUoaUserAvatar(uoaSub, rosterDeps)
+        image = await fetchUoaUserAvatar({ subject: uoaSub, identity }, subjectDeps)
       } catch (error) {
         if (sendMemberManagementError(request, reply, error, 'team')) return reply
         if (error instanceof UoaAvatarUnavailableError) {
@@ -333,9 +339,9 @@ export const registerTeamMembersRoutes = (
       }
 
       if (!image) {
-        return sendAvatarNotFound(reply, NOT_IN_TEAM_MESSAGE)
+        return sendAvatarNotFound(reply, NOT_IN_TEAM_MESSAGE, 'private, no-store')
       }
-      return sendAvatarImage(reply, image)
+      return sendAvatarImage(reply, image, 'private, no-store')
     },
   )
 

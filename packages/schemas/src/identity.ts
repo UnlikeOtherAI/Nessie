@@ -141,7 +141,8 @@ export type UserPreferences = z.infer<typeof UserPreferencesSchema>
 export const MeUserSchema = z.object({
   id: UserIdSchema,
   email: z.string().email(),
-  displayName: NonEmptyStringSchema,
+  // A canonical UOA profile may have no name. Never fill it from a local mirror.
+  displayName: NonEmptyStringSchema.nullable(),
   avatarUrl: z.string().url().optional(),
   avatarAttachmentId: z.string().uuid().optional(),
   pronouns: z.string().optional(),

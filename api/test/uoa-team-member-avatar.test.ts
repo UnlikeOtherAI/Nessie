@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { generateKeyPairSync } from 'node:crypto'
 
 import Fastify from 'fastify'
 import type { PrismaClient } from '@prisma/client'
@@ -31,7 +32,8 @@ const uoaEnv = {
   UOA_BASE_URL: 'https://uoa.test',
   UOA_CLIENT_SECRET: 'test-client-secret',
   UOA_CONFIG_JWT_KID: 'test-kid',
-  UOA_CONFIG_JWT_PRIVATE_KEY_B64: Buffer.from('unused').toString('base64'),
+  UOA_CONFIG_JWT_PRIVATE_KEY_B64: Buffer.from(generateKeyPairSync('rsa', { modulusLength: 2048 }).privateKey
+    .export({ type: 'pkcs8', format: 'pem' })).toString('base64'),
   UOA_CONFIG_URL: 'https://nessie.test/uoa/config.jwt',
   UOA_DOMAIN: 'nessie.test',
   UOA_JWKS_URL: 'https://nessie.test/.well-known/jwks.json',
@@ -93,7 +95,8 @@ const actorContextFor = (
 ): AuthorizedActionContext => ({
   actor: { actorType: 'user', actorId: userId, roles },
   tenant: { organizationId, projectId, teamId: overrides.teamId ?? teamId },
-  actionContext: { requestId: 'req-team-member-avatar' },
+  actionContext: { requestId: 'req-team-member-avatar',
+    uoaIdentity: { subject: 'acting-person', organizationId: externalOrgId, teamId: externalTeamId, tokenVersion: 2 } },
 })
 
 type StubCall = { url: string; method: string; authorization?: string }
@@ -151,7 +154,7 @@ const activeTeamRoster = {
   ],
 }
 
-const isAvatarCall = (call: StubCall): boolean => call.url.includes('/domain/users/')
+const isAvatarCall = (call: StubCall): boolean => call.url.includes('/display/avatar')
 
 const rosterResponse = (call: StubCall): Response => {
   const url = new URL(call.url)
@@ -181,7 +184,7 @@ const makeApp = (
 }
 
 const avatarUrl = (uoaSub: string): string =>
-  `https://uoa.test/domain/users/${uoaSub}/avatar?domain=nessie.test`
+  `https://uoa.test/org/organisations/${externalOrgId}/users/${uoaSub}/display/avatar?domain=nessie.test&config_url=https%3A%2F%2Fnessie.test%2Fuoa%2Fconfig.jwt`
 
 test('a roster member’s avatar is relayed to any member of the team', async () => {
   await withUoaEnv(async () => {
@@ -207,7 +210,7 @@ test('a roster member’s avatar is relayed to any member of the team', async ()
       assert.equal(response.headers['content-type'], 'image/png')
       assert.equal(response.headers['x-content-type-options'], 'nosniff')
       assert.equal(response.headers['content-security-policy'], "default-src 'none'")
-      assert.equal(response.headers['cache-control'], 'private, max-age=300')
+      assert.equal(response.headers['cache-control'], 'private, no-store')
       assert.equal(response.headers['x-uoa-avatar-source'], 'uploaded')
 
       const avatarCalls = calls.filter(isAvatarCall)
@@ -240,7 +243,7 @@ test('a subject outside the roster is a 404 and never reaches the avatar endpoin
 
       assert.equal(response.statusCode, 404)
       assert.equal(response.json().error.code, 'AVATAR_NOT_FOUND')
-      assert.equal(response.headers['cache-control'], 'private, max-age=300')
+      assert.equal(response.headers['cache-control'], 'private, no-store')
       // Side two: only the one canonical roster read was made.
       assert.deepEqual(calls.filter(isAvatarCall), [])
       assert.equal(calls.length, 1)
@@ -292,7 +295,7 @@ test('a team with no UOA team 404s the avatar without reaching UOA', async () =>
 
       assert.equal(response.statusCode, 404)
       assert.equal(response.json().error.code, 'TEAM_NOT_LINKED')
-      assert.equal(response.headers['cache-control'], 'private, max-age=300')
+      assert.equal(response.headers['cache-control'], 'private, no-store')
     } finally {
       await app.close()
     }
@@ -377,7 +380,7 @@ test('an unreadable roster is a 502, never a silent "not a member"', async () =>
   })
 })
 
-test('a subject UOA has no picture for falls back to initials via a cacheable 404', async () => {
+test('a subject UOA has no picture for falls back to initials via a private no-store 404', async () => {
   await withUoaEnv(async () => {
     const calls: StubCall[] = []
     const app = makeApp(
@@ -394,7 +397,7 @@ test('a subject UOA has no picture for falls back to initials via a cacheable 40
 
       assert.equal(response.statusCode, 404)
       assert.equal(response.json().error.code, 'AVATAR_NOT_FOUND')
-      assert.equal(response.headers['cache-control'], 'private, max-age=300')
+      assert.equal(response.headers['cache-control'], 'private, no-store')
     } finally {
       await app.close()
     }

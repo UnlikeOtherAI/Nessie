@@ -1,4 +1,4 @@
-import { selectedTeamIdOf } from '@nessie/db'
+import { isSelectedTeam, selectedTeamIdOf } from '@nessie/db'
 import { resolveLiveEntitlementDecision } from '@nessie/runtime'
 import type { PrismaClient } from '@prisma/client'
 import { type AuthorizedActionContext } from '@nessie/schemas'
@@ -15,7 +15,7 @@ export const loadAgentToolCatalogForActor = async (
   const userId = actorContext.actionContext.effectiveUserId
     ?? (actorContext.actor.actorType === 'user' ? actorContext.actor.actorId : null)
   const teamId = selectedTeamIdOf(actorContext.tenant)
-  if (!teamId) return loadAgentToolCatalog(prisma, { organizationId })
+  if (!isSelectedTeam(teamId)) return loadAgentToolCatalog(prisma, { organizationId })
   if (!userId) {
     if (!runtimeContext || actorContext.actor.actorType !== 'agent') return loadAgentToolCatalog(prisma, { organizationId })
     const scope = await loadMcpRunScopeContext(prisma, actorContext, { ...runtimeContext, selectedTeamId: teamId })

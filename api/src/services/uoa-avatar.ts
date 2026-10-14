@@ -1,4 +1,6 @@
 import type { PrismaClient } from '@prisma/client'
+import type { UoaSessionIdentity } from '@nessie/schemas'
+import { UoaRosterRejectedError, withUoaOrgRosterSubjectAssertion } from '@nessie/team-admin'
 import {
   safeFetch,
   type PinnedFetch,
@@ -8,43 +10,13 @@ import {
 import { clientHash, isUoaConfigured, loadUoaSettings, type UoaSettings } from './uoa-auth.js'
 
 /**
- * UOA-hosted avatars, for users and for teams ("teams").
- *
- * UOA always has an avatar for a subject it knows: an image uploaded through
- * UOA, a server-side proxy of the social-provider picture (users) or the team's
- * `iconUrl` (teams), or a deterministic generated SVG. The `GET` endpoints
- * therefore return `200` + image bytes for anything visible to the authenticated
- * domain, and the standard generic `404` for anything else.
- *
- * Two upstream families are used, and which one a team call takes is not
- * cosmetic:
- *
- * - `/domain/*`, the domain-hash bearer alone. It is the only path for a call
- *   with no acting person (a user avatar read, a team the caller is not
- *   currently standing in), and it is scoped to organisations that were
- *   **created on** this product's domain. An organisation founded on another
- *   UOA-integrated domain answers the generic `404` here for every method —
- *   which is why the team avatar looked empty in settings, and why an
- *   upload could never replace the team's SSO icon, for exactly the tenants
- *   who joined Nessie from an organisation they already had.
- * - `/org/*`, the same domain hash plus a short-lived product-signed assertion
- *   of the signed-in person (`withUoaRosterSubjectAssertion`). UOA re-resolves
- *   that person's live membership and their `teams.manage` capability, and the
- *   organisation's origin domain is deliberately not a predicate — "one
- *   organisation is usable from every UOA-integrated product". This is the path
- *   for the current team, and the assertion pins it there: UOA requires the
- *   asserted team to equal the one named in the route.
- *
- * The domain hash is a server-side secret, so the browser can never call UOA
- * directly — the API relays the bytes (`routes/users.ts`,
- * `routes/team-avatar.ts`).
- *
- * It is also full system trust for the domain: the `/domain/*` mutations apply
- * no role check of their own, and UOA requires the calling product to gate
- * first. That gate lives in `routes/team-avatar.ts` and is load-bearing.
+ * UOA owns uploaded/provider/generated images. Human reads use canonical U3
+ * self or exact-org endpoints under original-person proof; backend credentials
+ * never enter an image URL. Current-team images use signed `/org/*` authority.
+ * Domain-only team operations retain their existing origin-domain scope and
+ * route capability gate. Original-self human mutation cutover awaits U3's
+ * authenticated upload/delete contract; it is an explicit N03 dependency.
  */
-
-const NESSIE_PRODUCT_SLUG = 'nessie'
 
 const AVATAR_TIMEOUT_MS = 10_000
 
@@ -75,7 +47,7 @@ export const ALLOWED_AVATAR_UPLOAD_TYPES = new Set([
   'image/webp',
 ])
 
-export type UoaAvatarPrisma = Pick<PrismaClient, 'productAccountLink'>
+export type UoaAvatarPrisma = Pick<PrismaClient, 'user'>
 
 export type UoaUserPrisma = Pick<PrismaClient, 'user'>
 
@@ -117,7 +89,7 @@ export type UoaAvatarDeps = {
  * caller maps the two to different statuses.
  */
 export class UoaAvatarUnavailableError extends Error {
-  constructor(message: string) {
+  constructor(message: string, public readonly upstreamStatus?: number) {
     super(message)
     this.name = 'UoaAvatarUnavailableError'
   }
@@ -139,25 +111,18 @@ export class UoaAvatarRejectedError extends Error {
 }
 
 /**
- * The UOA subject for a Nessie user, or null when the user has never linked.
- * Scoped to the caller's organization: the `(organizationId, userId,
- * productSlug)` key is what stops one tenant resolving another tenant's users.
+ * Resolve only the person's stable reference, never a mutable account-link
+ * subject. This lookup grants no disclosure: canonical U3 exact-org admission
+ * and target provenance decide whether the resulting image may be returned.
  */
 export const resolveUoaAvatarSubject = async (
   prisma: UoaAvatarPrisma,
-  input: { organizationId: string; userId: string },
+  input: { userId: string },
 ): Promise<string | null> => {
-  const link = await prisma.productAccountLink.findUnique({
-    where: {
-      organizationId_userId_productSlug: {
-        organizationId: input.organizationId,
-        productSlug: NESSIE_PRODUCT_SLUG,
-        userId: input.userId,
-      },
-    },
-    select: { status: true, uoaSub: true },
+  const user = await prisma.user.findUnique({
+    where: { id: input.userId }, select: { uoaSub: true },
   })
-  return link?.status === 'linked' && link.uoaSub ? link.uoaSub : null
+  return user?.uoaSub ?? null
 }
 
 /**
@@ -293,7 +258,7 @@ const fetchAvatarImage = async (
     return null
   }
   if (!response.ok) {
-    return unavailable(`[uoa] the avatar endpoint returned ${response.status}`)
+    throw new UoaAvatarUnavailableError(`[uoa] the avatar endpoint returned ${response.status}`, response.status)
   }
 
   const contentType = normalizeContentType(response.headers.get('content-type'))
@@ -366,22 +331,31 @@ const mutateAvatar = async (
 }
 
 /**
- * Fetch a UOA user's avatar bytes. Null when UOA is not configured for this
- * deployment or does not know the subject.
+ * Fetch canonical self/exact-org image bytes under the original live person.
+ * No domain-only human read or persisted image URL fallback is allowed.
  */
 export const fetchUoaUserAvatar = async (
-  uoaSub: string,
+  input: { subject: string; identity: UoaSessionIdentity },
   deps: UoaAvatarDeps = {},
 ): Promise<UoaAvatarImage | null> => {
   const settings = avatarSettings()
   if (!settings) {
     return null
   }
-  return fetchAvatarImage(
-    settings,
-    `/domain/users/${encodeURIComponent(uoaSub)}/avatar`,
-    deps,
-  )
+  const subjectDeps = withUoaOrgRosterSubjectAssertion(input.identity.organizationId, input.identity, deps)
+  const path = input.subject === input.identity.subject
+    ? '/profile/me/avatar'
+    : `/org/organisations/${encodeURIComponent(input.identity.organizationId)}`
+      + `/users/${encodeURIComponent(input.subject)}/display/avatar`
+  try {
+    return await fetchAvatarImage(settings, path, subjectDeps)
+  } catch (error) {
+    if (error instanceof UoaAvatarUnavailableError
+      && (error.upstreamStatus === 401 || error.upstreamStatus === 403)) {
+      throw new UoaRosterRejectedError('UnlikeOtherAI refused this image read', error.upstreamStatus)
+    }
+    throw error
+  }
 }
 
 /**

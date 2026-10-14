@@ -22,6 +22,7 @@ import {
   type UoaDirectoryRefreshDeps,
 } from './uoa-directory-refresh.js'
 import { loadSelectableTeams } from './selectable-teams.js'
+import { loadCurrentSelfProfile, type SelfProfileReader } from './current-self-profile.js'
 
 export const LOCAL_AUTH_PROVIDER_ID = 'local'
 
@@ -335,13 +336,8 @@ export const buildMeResponse = async (
   // Only the UOA freshness read travels through here, and only so a test can
   // pin the upstream it would otherwise reach. Production passes nothing.
   uoaDirectoryRefreshDeps: UoaDirectoryRefreshDeps = {},
+  readSelfProfile?: SelfProfileReader,
 ): Promise<MeResponse> => {
-  // The profile is read straight off the mirror. This used to manufacture a
-  // display name from the email local part and persist it on every call, which
-  // made Nessie a second profile authority; the mirror is now re-synced from
-  // the provider's verified claims at login/switch/refresh instead
-  // (`uoa-profile-mirror.ts`), and a row still named by its email address
-  // renders that way until the provider supplies a name.
   const [loadedMemberships, uoaDirectory, selectableTeams] = await Promise.all([
     loadUserMemberships(prisma, user.id, claims.team),
     loadUoaTeamDirectory(prisma, user.id, {
@@ -356,6 +352,7 @@ export const buildMeResponse = async (
     where: { id: claims.org }, select: { externalOrgId: true },
   })
   const bound = Boolean(organization?.externalOrgId)
+  const profile = await loadCurrentSelfProfile(user, claims, organization?.externalOrgId, readSelfProfile)
   const memberships = bound
     ? loadedMemberships.filter((membership) => membership.organizationId === claims.org)
       .map((membership) => ({ ...membership, role: claims.roles[0] ?? 'member' }))
@@ -398,11 +395,7 @@ export const buildMeResponse = async (
   return {
     user: {
       id: parseUserId(user.id),
-      email: user.email,
-      displayName: user.displayName,
-      avatarUrl: user.avatarUrl ?? undefined,
-      avatarAttachmentId: user.avatarAttachmentId ?? undefined,
-      pronouns: user.pronouns ?? undefined,
+      ...profile,
       roleIds: activeRole ? [activeRole] : claims.roles,
       superAdmin: user.superAdmin,
       preferences,

@@ -126,3 +126,8 @@ product records while invalidating identity-derived cached payloads.
 Completion requires the data migration and reader/writer audit, not merely
 successful live admission tests. The October audit's N03 remains open until
 that proof exists.
+
+The current-self DTO accepts a nullable canonical `displayName`: a UOA profile
+without a name remains null, with neutral presentation at existing consumers.
+An absent canonical name never selects a local mirrored name or an email-derived
+identity. Local no-IdP profiles keep their existing nonempty name.

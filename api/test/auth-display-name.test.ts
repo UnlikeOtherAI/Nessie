@@ -5,6 +5,7 @@ import type { PrismaClient, User } from '@prisma/client'
 
 import type { SessionTokenClaims } from '../src/auth/session.js'
 import { buildMeResponse } from '../src/services/auth.js'
+import { readCanonicalSelfFixture } from './fixtures/uoa-self-profile.js'
 
 const userId = '00000000-0000-4000-8000-00000000000a'
 const organizationId = '00000000-0000-4000-8000-000000000001'
@@ -22,6 +23,7 @@ const claims: SessionTokenClaims = {
   sid: 'session-1',
   sub: userId,
   team: teamId,
+  uoaIdentity: { subject: 'uoa-person', organizationId: 'uoa-org', teamId: 'uoa-team', tokenVersion: 1 },
 }
 
 const makeUser = (displayName: string): User => ({
@@ -31,6 +33,7 @@ const makeUser = (displayName: string): User => ({
   displayName,
   email: 'ada.lovelace@example.com',
   id: userId,
+  uoaSub: 'uoa-person',
   passwordHash: null,
   preferences: null,
   pronouns: null,
@@ -64,18 +67,17 @@ const makePrisma = () => {
 }
 
 test('buildMeResponse no longer manufactures a display name from the email', async () => {
-  // The synthesizer is gone: the profile is UOA's, and a row still named by its
-  // address renders that way until UOA supplies a name (the mirror is re-synced
-  // from verified claims at login/switch/refresh, never here).
+  // The live canonical null is preserved even beside a populated local mirror.
   const { prisma, updates } = makePrisma()
   const me = await buildMeResponse(
     prisma,
     makeUser('ada.lovelace@example.com'),
     claims,
     { auth: { autoRedirectToSso: true }, automaticMembership: { enabled: false }, mode: 'hosted' } as Parameters<typeof buildMeResponse>[3],
+    {}, async (identity) => ({ ...await readCanonicalSelfFixture(identity), name: null }),
   )
 
-  assert.equal(me.user.displayName, 'ada.lovelace@example.com')
+  assert.equal(me.user.displayName, null)
   assert.deepEqual(updates, [])
 })
 
@@ -86,8 +88,9 @@ test('buildMeResponse writes nothing while hydrating a session', async () => {
     makeUser('Ada L.'),
     claims,
     { auth: { autoRedirectToSso: true }, automaticMembership: { enabled: false }, mode: 'hosted' } as Parameters<typeof buildMeResponse>[3],
+    {}, readCanonicalSelfFixture,
   )
 
-  assert.equal(me.user.displayName, 'Ada L.')
+  assert.equal(me.user.displayName, 'Current Name')
   assert.deepEqual(updates, [])
 })

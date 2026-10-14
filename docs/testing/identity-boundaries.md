@@ -82,3 +82,16 @@ copies an identity authority. In particular, retiring a mirror requires live
 self-profile and historical-author display APIs and background standing with
 the original subject's provenance, rather than an operator credential or a
 stored-role fallback.
+
+Current-self hydration reads canonical U3 email, nullable name and pronouns under
+the original subject's live proof. It omits mirrored/provider image URLs and local
+avatar attachments for UOA profiles; the existing avatar BFF supplies authenticated
+bytes from `/profile/me/avatar` or the exact-org `/display/avatar` endpoint.
+Human image responses and misses are private/no-store. Refusal and outage do not
+return stale profile fields. Local no-IdP profiles keep their existing behavior.
+The signed-in account menu reads each held refresh family's own original self
+proof. A refused profile is omitted without clearing its cookie or destroying
+session history; an outage is retryable and never substitutes a mirrored name.
+Run `test:uoa-profile-consumers` through Turbo with the exclusive migrated database
+to verify these consumers. Original-self avatar PUT/DELETE cutover remains an
+explicit upstream contract dependency; wider writer/migration retirement is open.

@@ -1,3 +1,4 @@
+import { userDisplayLabel } from '../../lib/user-display-label'
 import { useCallback, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { CHAT_MESSAGE_MAX_CHARS } from '@nessie/schemas'
@@ -32,7 +33,7 @@ type ThreadInboxCardProps = {
   currentUser: {
     avatarAttachmentId?: string | null
     avatarUrl?: string | null
-    displayName: string
+    displayName: string | null
     id: string
   }
   token: string | null
@@ -192,7 +193,7 @@ export const ThreadInboxCard = ({
               avatarAttachmentId: currentUser.avatarAttachmentId ?? undefined,
               avatarUrl: currentUser.avatarUrl ?? undefined,
             }}
-            meDisplayName={currentUser.displayName}
+            meDisplayName={userDisplayLabel(currentUser.displayName)}
             meUserId={currentUser.id}
             optimisticMessages={[]}
             pendingMessages={[]}
@@ -245,7 +246,7 @@ export const ThreadInboxCard = ({
               avatarAttachmentId: currentUser.avatarAttachmentId ?? undefined,
               avatarUrl: currentUser.avatarUrl ?? undefined,
             }}
-            meDisplayName={currentUser.displayName}
+            meDisplayName={userDisplayLabel(currentUser.displayName)}
             meUserId={currentUser.id}
             optimisticMessages={composer.optimisticMessages}
             pendingMessages={[]}

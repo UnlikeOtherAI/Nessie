@@ -1,3 +1,4 @@
+import { userDisplayLabel } from '../../lib/user-display-label'
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
@@ -74,7 +75,7 @@ export const SignedInAccountsChooser = ({ enabled, hiddenSlot }: {
               />
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-sm font-semibold text-[color:var(--tx)]">
-                  {account.user.displayName}
+                  {userDisplayLabel(account.user.displayName)}
                 </span>
                 <span className="block truncate text-xs text-[color:var(--tx3)]">
                   {account.user.email}

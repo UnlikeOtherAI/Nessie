@@ -1,3 +1,4 @@
+import { userDisplayLabel } from '../../lib/user-display-label'
 import {
   isExternalAgentChannel,
   isGlobalAgentChannel,
@@ -90,14 +91,16 @@ export const resolvePeopleDirectory = (
   me: MeResponse | null,
   users: UserRecord[],
   channels: ChannelRecord[],
+  missingNameLabel = userDisplayLabel(null),
 ): SidebarPerson[] => {
   if (!me) return []
 
-  const currentUser = users.find((user) => user.id === me.user.id)
+  const currentUser = me.auth?.providerType === 'uoa' ? undefined : users.find((user) => user.id === me.user.id)
   const people = [
     {
       id: me.user.id,
-      label: me.user.displayName,
+      label: me.user.displayName ?? missingNameLabel,
+      displayName: me.user.displayName,
       avatarUrl: currentUser?.avatarUrl ?? me.user.avatarUrl ?? null,
       avatarAttachmentId: currentUser?.avatarAttachmentId ?? me.user.avatarAttachmentId ?? null,
       isViewer: true,

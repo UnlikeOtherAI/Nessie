@@ -1,3 +1,4 @@
+import { userDisplayLabel } from '../lib/user-display-label'
 import { useMemo } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
@@ -52,7 +53,7 @@ export const AgentCommunicationPage = () => {
             editingContent="" editingMessageId={null}
             feedItems={buildFeedItems(messages, i18n.language)}
             isPersonalAssistantConversation={false}
-            meAvatar={{}} meDisplayName={me?.user.displayName ?? ''} meUserId={me?.user.id ?? ''}
+            meAvatar={{}} meDisplayName={userDisplayLabel(me?.user.displayName)} meUserId={me?.user.id ?? ''}
             optimisticMessages={[]} pendingMessages={[]}
             renderContent={plainText} token={token} updatePending={false}
             onAddReaction={noAction} onCancelEdit={noAction} onChangeEditingContent={noAction}

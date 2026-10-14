@@ -1,3 +1,4 @@
+import { userDisplayLabel } from '../../../lib/user-display-label'
 import type { ThreadMessageRecord } from '../../../lib/api-client'
 import { useAuthSession } from '../../../providers/AuthSessionProvider'
 import { useAgentIdentity } from '../../../providers/AgentIdentityProvider'
@@ -8,7 +9,7 @@ import { formatClock, getDisplayName } from './channel-feed'
 export const ProjectedThreadMessage = ({ message }: { message: ThreadMessageRecord }) => {
   const { me, token } = useAuthSession()
   const agent = useAgentIdentity(message.agentId)
-  const name = getDisplayName(message, me?.user.displayName ?? '', agent)
+  const name = getDisplayName(message, userDisplayLabel(me?.user.displayName), agent)
   return <article data-agent-message={message.id} className="min-w-0">
     <div className="flex items-baseline gap-2 text-xs text-[color:var(--tx3)]">
       <span>{name}</span><time dateTime={message.createdAt}>{formatClock(message.createdAt)}</time>
