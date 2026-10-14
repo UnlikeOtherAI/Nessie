@@ -38,7 +38,8 @@ export const emailReplyRunHolds = (scope: EmailReplyConfinement, toolName: strin
   || Boolean(scope.scope.projectId && KNOWLEDGE_READS.has(toolName))
 
 export const emailReplyWithheldTools = (scope: EmailReplyConfinement | null | undefined): Set<string> =>
-  new Set(scope ? BUILTIN_TOOL_DEFINITIONS.filter(tool => !emailReplyRunHolds(scope, tool.id)).map(tool => tool.id) : [])
+  new Set(scope ? BUILTIN_TOOL_DEFINITIONS.filter(tool => !emailReplyRunHolds(scope, tool.id))
+    .map(tool => tool.id) : [])
 
 /** Recheck structural references before dispatch; no tool can fetch a broader private source first. */
 export const emailReplyReadRefusal = async (prisma: PrismaClient, scope: EmailReplyConfinement | undefined,
