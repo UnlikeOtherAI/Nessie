@@ -1,4 +1,6 @@
-import { useCallback, useEffect, useRef, useState, type MutableRefObject } from 'react'
+import { useCallback, useEffect, useReducer, useRef, useState, type MutableRefObject } from 'react'
+import { AppState } from 'react-native'
+import { reduceNativeLoadState, type NativeLoadState } from './native-load-recovery'
 
 // If the admin never reports itself mounted (it posts a `nessie:route` message on
 // boot) within this window after a load finishes, the WebView is blank/white —
@@ -9,6 +11,8 @@ const BOOT_TIMEOUT_MS = 9000
 const MAX_BOOT_RETRIES = 4
 
 export type NativeBootRecovery = {
+  loadState: NativeLoadState
+  noteLoadFailure: () => void
   // Reload after a blank/failed load, capped so a persistently broken page
   // doesn't loop forever.
   recoverBlankWebView: () => void
@@ -38,6 +42,8 @@ export const useNativeBootRecovery = (
   const [webviewKey, setWebviewKey] = useState(0)
   const [reloadNonce, setReloadNonce] = useState(0)
   const [reloadPath, setReloadPath] = useState<string | null>(null)
+  const [loadState, dispatchLoad] = useReducer(reduceNativeLoadState, 'loading')
+  const loadFailed = useRef(false)
   const adminBooted = useRef(false)
   const bootRetries = useRef(0)
   const bootTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
@@ -55,38 +61,70 @@ export const useNativeBootRecovery = (
   }, [clearBootTimer])
 
   const recoverBlankWebView = useCallback((): void => {
-    if (adminBooted.current || bootRetries.current >= MAX_BOOT_RETRIES) return
+    if (adminBooted.current || loadFailed.current) return
+    if (bootRetries.current >= MAX_BOOT_RETRIES) {
+      loadFailed.current = true
+      dispatchLoad('fail')
+      return
+    }
     bootRetries.current += 1
+    setReloadPath(currentPathRef.current)
     loadFreshWebView()
     setWebviewKey((key) => key + 1)
-  }, [loadFreshWebView])
+  }, [currentPathRef, loadFreshWebView])
+
+  const noteLoadFailure = useCallback((): void => {
+    loadFailed.current = true
+    adminBooted.current = false
+    clearBootTimer()
+    dispatchLoad('fail')
+  }, [clearBootTimer])
 
   const markBooted = useCallback((): void => {
+    if (loadFailed.current) return
     adminBooted.current = true
+    dispatchLoad('boot')
     bootRetries.current = 0
     clearBootTimer()
   }, [clearBootTimer])
 
   const noteLoadStart = useCallback((): void => {
+    clearBootTimer()
+    loadFailed.current = false
     adminBooted.current = false
-  }, [])
+    dispatchLoad('start')
+    // A request can hang without an end/error callback. Bound the waiting UI.
+    bootTimer.current = setTimeout(noteLoadFailure, 30000)
+  }, [clearBootTimer, noteLoadFailure])
 
   const noteLoadEnd = useCallback((): void => {
     // Page finished loading; give the admin a window to report itself mounted
     // before assuming the WebView is blank/white.
     clearBootTimer()
-    if (!adminBooted.current) {
+    if (!adminBooted.current && !loadFailed.current) {
       bootTimer.current = setTimeout(recoverBlankWebView, BOOT_TIMEOUT_MS)
     }
   }, [clearBootTimer, recoverBlankWebView])
 
   const fullRefreshWebView = useCallback((): void => {
+    dispatchLoad('retry')
+    loadFailed.current = false
     adminBooted.current = false
     bootRetries.current = 0
     setReloadPath(currentPathRef.current)
     loadFreshWebView()
     setWebviewKey((key) => key + 1)
   }, [currentPathRef, loadFreshWebView])
+
+  // Returning from network settings retries only a failed document, never a
+  // working page or an in-flight retry. No draft/message mutations are replayed.
+  useEffect(() => {
+    if (loadState !== 'unavailable') return undefined
+    const subscription = AppState.addEventListener('change', (state) => {
+      if (state === 'active') fullRefreshWebView()
+    })
+    return () => subscription.remove()
+  }, [fullRefreshWebView, loadState])
 
   useEffect(() => () => {
     if (bootTimer.current) clearTimeout(bootTimer.current)
@@ -97,6 +135,8 @@ export const useNativeBootRecovery = (
   }, [])
 
   return {
+    loadState,
+    noteLoadFailure,
     recoverBlankWebView,
     remountWebView,
     markBooted,

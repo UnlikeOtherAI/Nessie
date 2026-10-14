@@ -50,5 +50,11 @@
     "skip": "Diese Version überspringen",
     "remindTomorrow": "Morgen erinnern",
     "update": "Aktualisieren"
+  },
+  "connection": {
+    "title": "Verbindung nicht möglich",
+    "description": "Prüfe deine Internetverbindung und versuche es erneut.",
+    "retry": "Erneut versuchen",
+    "retrying": "Verbindung wird hergestellt…"
   }
 }
