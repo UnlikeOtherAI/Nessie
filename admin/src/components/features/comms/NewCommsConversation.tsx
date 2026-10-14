@@ -76,6 +76,7 @@ const FirstMessageForm = ({ sender, senders, choose, close, busy, onBusy }: {
         || error instanceof ApiClientError && error.code === 'ADDRESS_INVALID') {
         draft.setDraft((current) => ({ ...current, idempotencyKey: crypto.randomUUID(),
           creditRefused: isSmsCreditRefusal(error) ? true : undefined }))
+        await draft.flush()
       }
     } finally { sending.current = false; onBusy(false) }
   }
