@@ -134,11 +134,14 @@ databaseTest('run billing origin survives replay and binds each child to its adm
       }, 'each project-free continuation retains the original root, birth and owner')
       freeParentId = resumed.id
     }
+    const siblingProject = await prisma.project.create({ data: { name: 'Sibling', organizationId: org.id } })
+    const siblingTeam = await prisma.team.create({ data: { name: 'Sibling', projectId: siblingProject.id,
+      externalOrgId: uoaOrgId, externalTeamId: `sibling-${suffix}` } })
     for (const invalid of [
       { ...freeAttribution, organizationId: randomUUID() },
-      { ...freeAttribution, teamId: randomUUID() },
+      { ...freeAttribution, teamId: siblingTeam.id },
       { ...freeAttribution, projectId: project.id },
-      { ...freeAttribution, uoaIdentity: { ...attribution.uoaIdentity!, teamId: 'sibling-team' } },
+      { ...freeAttribution, uoaIdentity: { ...attribution.uoaIdentity!, teamId: siblingTeam.externalTeamId! } },
       { ...attribution, projectId: null },
     ]) await assert.rejects(loadRunBillingOrigin(prisma, invalid, owner), /captured billing origin/)
     await assert.rejects(loadRunBillingOrigin(prisma, freeAttribution, 'other-owner'), /captured billing origin/)
