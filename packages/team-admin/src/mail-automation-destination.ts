@@ -1,3 +1,4 @@
+import { channelInTeamWhere } from '@nessie/db'
 import { mailAutomationAgentAuthorized } from './mail-automation-authority.js'
 import type { Prisma, PrismaClient } from '@prisma/client'
 import { isJsonRecord } from '@nessie/runtime'
@@ -12,8 +13,8 @@ export const resolveMailRoutingDestination = async (
 ) => {
   const target = await resolveExecutionTarget(tx, input.agentId, input.destination)
   const channel = target && await tx.channel.findFirst({ where: { id: target.channelId,
-    organizationId: input.organizationId, teamId: input.teamId, deletedAt: null, archivedAt: null,
-    OR: [{ visibility: 'public' }, { members: { some: { userId: input.userId } } }] }, select: { id: true } })
+    organizationId: input.organizationId, deletedAt: null, archivedAt: null,
+    AND: [channelInTeamWhere(input.teamId), { OR: [{ visibility: 'public' }, { members: { some: { userId: input.userId } } }] }] }, select: { id: true } })
   if (!target || !channel) throw new EmailTriggerSetupError('EMAIL_TRIGGER_DESTINATION_UNAVAILABLE',
     'Choose a readable channel in this team where the agent is already bound.')
   return target

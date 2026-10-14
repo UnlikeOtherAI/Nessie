@@ -187,6 +187,14 @@ runDatabaseTest('the live PA setup writer stamps an exact watch and preserves le
   await prisma.channel.update({ where: { id: unbound.id }, data: { teamId: foreign.id } })
   await assert.rejects(saveDestination(unbound.id), /readable channel/)
   await prisma.channel.update({ where: { id: unbound.id }, data: { teamId: team.id } })
+  const foreignProject = await prisma.project.create({ data: { organizationId: organization.id,
+    teamId: foreign.id, name: 'Foreign owning project' } })
+  await prisma.channel.update({ where: { id: unbound.id }, data: { projectId: foreignProject.id } })
+  await assert.rejects(saveDestination(unbound.id), /readable channel/,
+    'a same structural carrier cannot make a foreign owning-project channel part of this team')
+  const sameProject = await prisma.project.create({ data: { organizationId: organization.id,
+    teamId: team.id, name: 'Actual selected-team project' } })
+  await prisma.channel.update({ where: { id: unbound.id }, data: { projectId: sameProject.id, teamId: foreign.id } })
   await saveDestination(unbound.id)
   assert.equal((await prisma.agentTrigger.findUniqueOrThrow({ where: { id: actualReader.id } })).targetChannelId,
     unbound.id, 'an explicit permitted destination edits the same canonical reader trigger')
