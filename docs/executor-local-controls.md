@@ -8,6 +8,23 @@ cannot edit them. Remote desktop access to the computer is still local control.
 
 ## One console on macOS and Windows
 
+Each Teams row opens the shared ChatGPT dialog. It owns local sign-in,
+cancellation, disconnect and source-bound background permission, with explicit
+host restriction acknowledgement before sign-in. The dialog follows all seven
+Nessie locales. Background work remains off until enabled here and authorized
+for each private automation on its existing Schedule detail in Nessie.
+
+`executor_personal_chatgpt` carries only the selected executor ID and a strict
+public operation. Native hosts resolve their known connection directory; the
+CLI resolves its local pairing scope and verifies fresh owner authority before
+activation. Neither WebView can supply a path, server URL, owner/team claim or
+OAuth material. `executor_chatgpt_usage` opens only the fixed ChatGPT usage URL.
+The foreground controller's actual child is retained through its exit after
+the first public status frame; closing the dialog or an ACK timeout proves no
+credential clearance. Windows service-owned connections refuse until their
+separate authenticated custody adapter is available. Native controls alone do
+not activate Windows or macOS without managed launch inventory and barriers.
+
 Both standalone apps package `packages/executor-console`. Windows hosts it in
 the tray's local Tauri webview; macOS hosts the identical document in WKWebView.
 Only the bundled local page gets the native configuration bridge. The Mac

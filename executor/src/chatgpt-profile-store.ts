@@ -40,6 +40,12 @@ export class ChatgptProfileStore {
 
   async scoped(intentInput: PersonalChatgptConnectIntent): Promise<ChatgptProfileRecord[]> {
     const intent = PersonalChatgptConnectIntentSchema.parse(intentInput)
+    return (await this.connection(intent.apiOrigin, intent.executorId)).filter(record =>
+      record.organizationId === intent.organizationId && record.teamId === intent.teamId
+      && (!intent.profileId || record.profileId === intent.profileId))
+  }
+
+  async connection(apiOrigin: string, executorId: string): Promise<ChatgptProfileRecord[]> {
     let names: string[]
     try {
       await assertOwnerOnlyStatePath(join(this.directory, 'profiles'), 'directory', this.options.security)
@@ -50,9 +56,7 @@ export class ChatgptProfileStore {
     for (const name of names) {
       if (!ProfileId.safeParse(name).success) throw new PersonalInferenceProtectionError('chatgpt_profile_invalid')
       const record = await this.read(name)
-      if (record && record.apiOrigin === intent.apiOrigin && record.executorId === intent.executorId
-        && record.organizationId === intent.organizationId && record.teamId === intent.teamId
-        && (!intent.profileId || record.profileId === intent.profileId)) profiles.push(record)
+      if (record && record.apiOrigin === apiOrigin && record.executorId === executorId) profiles.push(record)
     }
     return profiles
   }

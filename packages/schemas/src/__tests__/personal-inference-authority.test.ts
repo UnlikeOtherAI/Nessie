@@ -1,5 +1,5 @@
 import { PersonalChatgptConnectIntentSchema, PersonalChatgptProfileStatusSchema,
-  PersonalChatgptConsoleOperationSchema } from '../personal-chatgpt-console.js'
+  PersonalChatgptConsoleOperationSchema, PersonalChatgptLocalOperationSchema } from '../personal-chatgpt-console.js'
 import assert from 'node:assert/strict'
 import { WorkerModelSnapshotSchema } from '../generic-workers.js'
 import { test } from 'node:test'
@@ -185,4 +185,14 @@ test('personal ChatGPT console transports are strict public intent/status, never
   assert.equal(PersonalChatgptConsoleOperationSchema.safeParse({ ...background, intent }).success, false)
   assert.equal(PersonalChatgptConsoleOperationSchema.safeParse({ ...background, expectedRevision: 0 }).success, false)
   assert.equal(PersonalChatgptConsoleOperationSchema.safeParse({ ...background, accessToken: 'secret' }).success, false)
+  assert.equal(PersonalChatgptLocalOperationSchema.safeParse({ operation: 'status' }).success, true)
+  assert.equal(PersonalChatgptLocalOperationSchema.safeParse({ operation: 'start',
+    acknowledgeHostRestriction: false }).success, true)
+  for (const field of ['stateDirectory', 'accessToken', 'apiOrigin', 'teamId', 'organizationId']) {
+    assert.equal(PersonalChatgptLocalOperationSchema.safeParse({ operation: 'status', [field]: id }).success, false)
+  }
+  assert.equal(PersonalChatgptLocalOperationSchema.safeParse({ operation: 'background-consent', profileId: id,
+    enabled: true, expectedRevision: null }).success, true)
+  assert.equal(PersonalChatgptLocalOperationSchema.safeParse({ operation: 'background-consent', profileId: id,
+    enabled: true, expectedRevision: 0 }).success, false)
 })

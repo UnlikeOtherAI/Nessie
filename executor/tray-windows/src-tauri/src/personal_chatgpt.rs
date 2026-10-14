@@ -1,0 +1,89 @@
+//! Public local account controls. Neither paths nor OAuth material arrive from WebView.
+use std::{io::{BufRead, BufReader, Read, Write}, process::Stdio, sync::mpsc, time::Duration};
+use serde::Deserialize;
+
+#[derive(Deserialize)]
+#[serde(tag = "operation", rename_all = "kebab-case", deny_unknown_fields)]
+pub enum Operation {
+    Status { #[serde(rename = "profileId")] profile_id: Option<String> },
+    Start { #[serde(rename = "profileId")] profile_id: Option<String>,
+        #[serde(rename = "acknowledgeHostRestriction")] acknowledge_host_restriction: bool },
+    Cancel { #[serde(rename = "operationId")] operation_id: String },
+    Disconnect { #[serde(rename = "profileId")] profile_id: String },
+    BackgroundConsent { #[serde(rename = "profileId")] profile_id: String, enabled: bool,
+        #[serde(rename = "expectedRevision")] expected_revision: Option<u64> },
+}
+
+fn public_operation(value: serde_json::Value) -> Result<serde_json::Value, String> {
+    let operation: Operation = serde_json::from_value(value.clone()).map_err(|_| "Invalid local account action.")?;
+    let id = match operation {
+        Operation::Status { profile_id } | Operation::Start { profile_id, .. } => profile_id,
+        Operation::Cancel { operation_id } => Some(operation_id),
+        Operation::Disconnect { profile_id } | Operation::BackgroundConsent { profile_id, .. } => Some(profile_id),
+    };
+    if id.is_some_and(|id| id.len() != 36 || !id.bytes().all(|b| b.is_ascii_hexdigit() || b == b'-')) {
+        return Err("Invalid local sign-in identity.".into());
+    }
+    Ok(value)
+}
+
+fn operate(executor_id: &str, operation: serde_json::Value) -> Result<serde_json::Value, String> {
+    let input = public_operation(operation)?;
+    // SYSTEM's machine key and state never cross into this user's process.
+    // Service-owned connections require the separate authenticated custody adapter.
+    if !crate::user_connections::owns(executor_id) {
+        return Ok(serde_json::json!({"version":1,"profiles":[],"reason":"service_barrier_unavailable",
+            "restriction":"unisolated_terminal_coding_and_custom_stdio_blocked"}));
+    }
+    let path = crate::user_connections::directory(executor_id)?;
+    let mut child = crate::user_runtime::command()?.args(["personal-chatgpt-local", "--operation-stdin",
+        "--state-dir", path.to_str().ok_or("Invalid local connection path.")?])
+        .stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::null())
+        .spawn().map_err(|_| "Could not start the local account controller.")?;
+    let mut pipe = child.stdin.take().ok_or("Local account input unavailable.")?;
+    let bytes = serde_json::to_vec(&input).map_err(|_| "Invalid local account action.")?;
+    let supplied = pipe.write_all(&bytes);
+    drop(pipe);
+    let output = child.stdout.take().ok_or("Local account response unavailable.")?;
+    let (send, receive) = mpsc::sync_channel(1);
+    // This thread retains the actual child until EOF and wait, including after
+    // a missing/timed-out public ACK. Closing the console proves no clearance.
+    std::thread::spawn(move || {
+        let mut reader = BufReader::new(output);
+        let mut frame = Vec::new();
+        let result = reader.by_ref().take(1_048_577).read_until(b'\n', &mut frame)
+            .map_err(|_| "Could not read the local account response.".to_owned())
+            .and_then(|_| if supplied.is_err() || frame.len() > 1_048_576 || !frame.ends_with(b"\n") {
+                Err("Local account response unavailable.".into())
+            } else { serde_json::from_slice(&frame).map_err(|_| "Invalid local account response.".into()) });
+        let _ = send.send(result);
+        let _ = std::io::copy(&mut reader, &mut std::io::sink());
+        let _ = child.wait();
+    });
+    receive.recv_timeout(Duration::from_secs(30)).map_err(|_| "Local account check is still pending.")?
+}
+
+#[tauri::command]
+pub async fn executor_personal_chatgpt(executor_id: String, operation: serde_json::Value) -> Result<serde_json::Value, String> {
+    tauri::async_runtime::spawn_blocking(move || operate(&executor_id, operation)).await.map_err(|error| error.to_string())?
+}
+
+#[tauri::command]
+pub fn executor_chatgpt_usage(app: tauri::AppHandle) -> Result<(), String> {
+    use tauri_plugin_opener::OpenerExt;
+    app.opener().open_url("https://chatgpt.com/settings/usage", None::<&str>).map_err(|error| error.to_string())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::public_operation;
+    use serde_json::json;
+    #[test]
+    fn account_bridge_refuses_arbitrary_input_and_preserves_explicit_consent() {
+        assert!(public_operation(json!({"operation":"status","stateDirectory":"C:\\elsewhere"})).is_err());
+        assert!(public_operation(json!({"operation":"start","acknowledgeHostRestriction":false})).is_ok());
+        assert!(public_operation(json!({"operation":"background-consent","profileId":"bad",
+            "enabled":true,"expectedRevision":null})).is_err());
+        assert!(public_operation(json!({"operation":"status","token":"secret"})).is_err());
+    }
+}

@@ -22,6 +22,7 @@
 
 mod commands;
 mod console_commands;
+mod personal_chatgpt;
 mod grant;
 mod menu;
 mod nessie_desktop;
@@ -208,6 +209,8 @@ fn main() {
             console_commands::executor_set_auto_restart,
             console_commands::executor_copy_code,
             console_commands::executor_remove,
+            personal_chatgpt::executor_personal_chatgpt,
+            personal_chatgpt::executor_chatgpt_usage,
             commands::executor_choose_folder,
             commands::executor_hide_status,
             commands::executor_open_logs,
