@@ -22,7 +22,7 @@ import {
 const frame = (event: string): SseFrame => ({ data: '{}', event, id: '' })
 
 test('the canonical SSE gap contract preserves its reason without advancing the replay watermark', async () => {
-  for (const reason of ['replay_truncated', 'replay_scope_missing']) {
+  for (const reason of ['replay_truncated', 'replay_scope_missing', 'replay_unavailable']) {
     const wire = 'id: 41\nevent: alert.created\ndata: {}\n\n'
       + 'event: realtime.gap\ndata: ' + JSON.stringify({ reason }) + '\n\n'
     const bytes = new TextEncoder().encode(wire)
