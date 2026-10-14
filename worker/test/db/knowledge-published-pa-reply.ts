@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import { sealSecret, AT_REST_SECRET_PURPOSE } from '@nessie/comms-connect'
 import { configureEmailTrigger, emailTriggerReplyConsent, ensurePersonalAssistantHome } from '@nessie/team-admin'
-import { RunExecuteJobPayloadSchema, TriggerEventDispatchJobPayloadSchema } from '@nessie/schemas'
+import { AuthorizedActionContextSchema, RunExecuteJobPayloadSchema, TriggerEventDispatchJobPayloadSchema } from '@nessie/schemas'
 import { dispatchMailboxArrival } from '../../src/control/mailbox-arrivals.js'
 import { dispatchEventTriggers } from '../../src/control/trigger-events.js'
 import { loadRunContext } from '../../src/run/execute/run-context.js'
@@ -51,8 +51,15 @@ export const replyFromPublishedDecision = async (
   if (configured.kind !== 'trigger') throw new Error('Expected an owner email trigger')
   const request = await emailTriggerReplyConsent(prisma, actor, configured.trigger.id, { kind: 'request',
     input: { senderAccount: { kind: 'mailbox', id: sender.id }, projectId: scope.projectId } })
-  await emailTriggerReplyConsent(prisma, actor, configured.trigger.id,
-    { kind: 'approve', consentId: request.requests[0]!.id, duration: '10m' })
+  const approval = { kind: 'approve' as const, consentId: request.requests[0]!.id, duration: '10m' as const }
+  await assert.rejects(emailTriggerReplyConsent(prisma, actor, configured.trigger.id, approval),
+    /not available to authorize/, 'the agent run cannot grant its own permission')
+  const ownerReviewActor = AuthorizedActionContextSchema.parse({
+    actor: { actorType: 'user', actorId: scope.userId },
+    tenant: { organizationId: scope.organizationId, teamId: scope.teamId },
+    actionContext: { requestId: randomUUID() },
+  })
+  await emailTriggerReplyConsent(prisma, ownerReviewActor, configured.trigger.id, approval)
   return withEmailReplyImap(async imap => withSmtp(async (send, received) => {
     const receiptId = randomUUID()
     await prisma.$transaction(tx => dispatchMailboxArrival(tx, { organizationId: scope.organizationId,
