@@ -183,6 +183,7 @@ databaseTest('run billing origin survives replay and binds each child to its adm
     assert.equal(await prisma.runBillingOrigin.count({ where: { runId: rolledBackRunId } }), 0)
   } finally {
     await prisma.queueJob.deleteMany({ where: { id: { in: jobIds } } })
+    await prisma.runBillingOrigin.deleteMany({ where: { organizationId: org.id } })
     await prisma.organization.delete({ where: { id: org.id } })
     await prisma.$disconnect()
   }
