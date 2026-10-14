@@ -13,7 +13,7 @@ export const loadAgentToolCatalogForActor = async (
   const teamId = actorContext.tenant.teamId
   if (!userId || !teamId) return loadAgentToolCatalog(prisma, { organizationId })
   const access = await resolveMcpUserAccess(prisma, organizationId, userId, teamId,
-    actorContext.actor.actorType === 'user' ? mcpRoleFromRoles(actorContext.actor.roles) : undefined)
+    actorContext.actor.actorType === 'user' ? mcpRoleFromRoles(actorContext.actor.roles ?? []) : undefined)
   return loadAgentToolCatalog(prisma, { organizationId, mcpReach: {
     userId, teamIds: access.teamIds, channelIds: access.channelIds, projectIds: access.projectIds,
   } })
