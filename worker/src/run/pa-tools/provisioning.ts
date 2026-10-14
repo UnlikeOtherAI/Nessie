@@ -34,7 +34,6 @@ import { describeResolvedTriggerScope } from './provisioning-document-trigger.js
 import {
   formatAgentMarkdownLink,
   formatChannelMarkdownLink,
-  formatSection,
   formatTriggerMarkdownLink,
 } from './tool-output.js'
 
