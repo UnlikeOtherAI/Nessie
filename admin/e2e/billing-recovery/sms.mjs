@@ -12,8 +12,10 @@ const output = process.env.BILLING_E2E_ARTIFACTS_DIR
 if (!output) throw new Error('Set BILLING_E2E_ARTIFACTS_DIR outside the worktree')
 await mkdir(output, { recursive: true })
 const locales = ['en-GB', 'en-US', 'cs', 'de', 'fr', 'it', 'es']
+const selectedLocales = process.env.SMS_RECOVERY_LOCALES?.split(',') ?? locales
+assert.ok(selectedLocales.every(locale => locales.includes(locale)), 'select supported evaluation languages')
 // Stand-ins for UOA-authored action labels in each requested locale.
-const requestLabels = ['Request credits', 'Request credits', 'Požádat o kredity', 'Guthaben anfordern',
+const requestLabels = ['Request credits', 'Request credits', 'Požádat o kredity', 'Credits anfordern',
   'Demander des crédits', 'Richiedi crediti', 'Solicitar créditos']
 const report = []
 let server, browser, page
@@ -111,7 +113,7 @@ try {
   server = await startAdmin()
   assert.match(await (await fetch(ADMIN_URL)).text(), /@vite\/client/)
   browser = await launchBrowser()
-  for (const locale of locales) for (const canManage of [true, false]) for (const width of [390, 1280]) {
+  for (const locale of selectedLocales) for (const canManage of [true, false]) for (const width of [390, 1280]) {
     const h = await createCase(locale, canManage, width)
     const text = `Saved reply ${locale}`
     await h.page.goto(ADMIN_URL + h.path)

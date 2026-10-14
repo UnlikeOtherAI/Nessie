@@ -250,6 +250,9 @@ funding-request action in place, with delivered, undelivered and failed outcomes
 or open their own credit view. Missing or disabled source actions cannot create
 a request. The same request component serves the billing page. Returning from
 billing keeps the saved reply and never sends it automatically.
+The reply composer saves its attempt key and text before dispatch, then saves a
+definite refusal before enabling another send. An immediate reload retains the
+words and cannot manufacture a second ambiguous attempt.
 
 The local `test:e2e:sms-credit-recovery` journey verifies both billing roles in
 all seven languages at desktop and phone widths, including reload, source action
