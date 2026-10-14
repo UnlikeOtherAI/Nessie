@@ -1,4 +1,5 @@
-import { knowledgePageSourcePolicyAgentIdsInTransaction, lockAttachmentOwnershipInTransaction } from '@nessie/db'
+import { knowledgePageSourcePolicyAgentIdsInTransaction, lockAttachmentOwnershipInTransaction,
+  lockKnowledgeSourcePolicyAgentIdsInTransaction } from '@nessie/db'
 import { admitVersionAttachmentInTransaction } from './version-attachment-ownership.js'
 import { createHash } from 'node:crypto'
 
@@ -49,9 +50,7 @@ const lockCoreSourcePolicies = async (
   const owners = await Promise.all(pageIds.map((pageId) =>
     knowledgePageSourcePolicyAgentIdsInTransaction(tx, organizationId, pageId)))
   const ids = [...new Set([...agentIds, ...owners.flat()])].sort()
-  for (const id of ids) await tx.$executeRaw(Prisma.sql`
-    SELECT pg_advisory_xact_lock(hashtextextended(${`${id}:tool_policy`}, 0))
-  `)
+  await lockKnowledgeSourcePolicyAgentIdsInTransaction(tx, ids)
   return ids
 }
 
