@@ -239,7 +239,7 @@
   "saveAssignment": "Save assignment",
   "teamNumber": "Team phone number",
   "help": {
-    "numbers": "The organization owns the inventory and allocates a number to a team. Teams choose the responsible agent. Approval, allocation and messaging readiness are separate steps.",
+    "numbers": "Add an SMS number for your selected team. Choose Clients inbox or an agent to handle incoming texts. Nessie takes care of routing and provider settings. Contact support to send texts to other countries.",
     "wizard": "Applications keep the business details, documents and review status for one country. An approved application can support another number for the same business. Teams assign the agent after the number is added.",
     "team": "Only the selected team’s numbers and agents appear here. Automatic replies are optional; a team member can take over a conversation in Clients."
   },

@@ -239,7 +239,7 @@
   "saveAssignment": "Zuweisung speichern",
   "teamNumber": "Team-Telefonnummer",
   "help": {
-    "numbers": "Die Organisation besitzt die Nummern und weist sie Teams zu. Teams wählen den zuständigen Agenten. Genehmigung, Zuweisung und Nachrichtenbereitschaft sind separate Schritte.",
+    "numbers": "Fügen Sie eine SMS-Nummer für das ausgewählte Team hinzu. Wählen Sie den Kundenposteingang oder einen Agenten für eingehende SMS. Nessie übernimmt Routing und Anbietereinstellungen. Für SMS in andere Länder wenden Sie sich an den Support.",
     "wizard": "Ein Antrag enthält Unternehmensdaten, Dokumente und den Prüfstatus für ein Land. Ein genehmigter Antrag kann für eine weitere Nummer desselben Unternehmens verwendet werden. Nach dem Hinzufügen weist das Team einen Agenten zu.",
     "team": "Hier erscheinen nur Nummern und Agenten des ausgewählten Teams. Automatische Antworten sind optional; ein Teammitglied kann ein Gespräch übernehmen."
   },

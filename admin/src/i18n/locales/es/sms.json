@@ -239,7 +239,7 @@
   "saveAssignment": "Guardar asignación",
   "teamNumber": "Número de teléfono del equipo",
   "help": {
-    "numbers": "La organización posee los números y los asigna a equipos. Los equipos eligen al agente responsable. La aprobación, la asignación y la preparación de mensajería son pasos independientes.",
+    "numbers": "Añade un número SMS para el equipo seleccionado. Elige la bandeja de Clientes o un agente para gestionar los mensajes entrantes. Nessie se ocupa del enrutamiento y los ajustes del proveedor. Contacta con soporte para enviar SMS a otros países.",
     "wizard": "Cada solicitud reúne los datos de la empresa, documentos y estado de revisión de un país. Una solicitud aprobada puede servir para otro número de la misma empresa. El equipo asigna el agente después de añadir el número.",
     "team": "Aquí solo aparecen los números y agentes del equipo seleccionado. Las respuestas automáticas son opcionales; un miembro puede asumir una conversación en Clientes."
   },
