@@ -13,13 +13,14 @@ import {
   useNewsletterSettings,
   useNewsletterTemplates,
   useSaveNewsletterTemplate,
+  useUpdateNewsletterCampaign,
 } from '../../../../../facades/comms-newsletter/hooks'
 import { SaveTemplateDialog } from '../CampaignDialogs'
 import { EmailPreviewDialog } from '../email/EmailPreviewDialog'
 import { useNewsletterTeam } from '../email/useNewsletterTeam'
-import { NewsletterDesignerChat } from '../email-builder/NewsletterDesignerChat'
 import { BuilderCanvasProvider, createBuilderConfig, type BuilderCanvas } from './builder-config'
 import { BuilderActionBar } from './BuilderActionBar'
+import { BuilderDesigner, type BuilderMeta } from './BuilderDesigner'
 import { BuilderLayout } from './BuilderLayout'
 import { NewsletterPicturesProvider, useNewsletterPictures } from './pictures'
 import { useBuilderSave } from './useBuilderSave'
@@ -50,6 +51,14 @@ const Editor = ({ campaign, document, initialDesignerOpen, onChange, onDone, onR
   const { dictionary, words } = useBuilderWords(team.name)
   const config = useMemo(() => createBuilderConfig(words), [words])
   const [dialog, setDialog] = useState<'preview' | 'template' | null>(null)
+  // The subject and preview text as the designer may have rewritten them here; the campaign page owns their fields.
+  const updateCampaign = useUpdateNewsletterCampaign()
+  const [meta, setMeta] = useState<BuilderMeta>({ previewText: campaign.previewText, subject: campaign.subject })
+  const { mutate: writeMeta } = updateCampaign
+  const onMeta = useCallback((patch: Partial<BuilderMeta>) => {
+    setMeta((current) => ({ ...current, ...patch }))
+    writeMeta({ id: campaign.id, patch })
+  }, [campaign.id, writeMeta])
   // Puck takes its data once; what is on the canvas afterwards is Puck's own.
   const initial = useRef(campaign.content as Data)
   // Puck reports the email it was given once on opening; that is not a change to write. Both sides
@@ -91,7 +100,9 @@ const Editor = ({ campaign, document, initialDesignerOpen, onChange, onDone, onR
       >
         <BuilderLayout
           campaignName={campaign.name}
-          designer={(close) => <NewsletterDesignerChat campaignName={campaign.name} onClose={close} />}
+          designer={(close) => (
+            <BuilderDesigner campaignName={campaign.name} meta={meta} onClose={close} onMeta={onMeta} />
+          )}
           initialDesignerOpen={initialDesignerOpen}
           onDone={done}
           onPreview={() => setDialog('preview')}
@@ -99,14 +110,14 @@ const Editor = ({ campaign, document, initialDesignerOpen, onChange, onDone, onR
           onRetry={() => void save.flush()}
           onSaveTemplate={() => setDialog('template')}
           saveState={save.state}
-          subject={campaign.subject}
+          subject={meta.subject}
         />
       </Puck>
       </div>
       <EmailPreviewDialog
         email={{
-          content: document, fromName: campaign.fromName, previewText: campaign.previewText,
-          senderAddress: campaign.sender?.address ?? null, subject: campaign.subject,
+          content: document, fromName: campaign.fromName, previewText: meta.previewText,
+          senderAddress: campaign.sender?.address ?? null, subject: meta.subject,
         }}
         onClose={() => setDialog(null)}
         open={dialog === 'preview'}
