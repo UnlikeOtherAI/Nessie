@@ -136,6 +136,10 @@ it never guesses a profile or reads credentials to choose one.
 The resumed controller may verify original owner-authored message IDs only in
 this fixture's exact organisation/team and owner-private custom agent. It reads
 metadata before adopting that accounting namespace; it never resends those rows.
+The original Run's agent proves private ownership; the conversation's display
+agent may be null when the private home uses a channel binding. A real DB
+regression covers that home and rejects other owners, teams, organisations,
+unrelated message IDs and a shared agent.
 
 Resume starts the ordinary managed daemon before requesting historical profile
 status, so final clearance is verified while normal managed processes are live.

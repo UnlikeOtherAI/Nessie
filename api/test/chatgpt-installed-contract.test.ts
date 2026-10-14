@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { randomUUID } from 'node:crypto'
-import { InstalledJourneyOperationSchema } from './fixtures/chatgpt-installed-operations.js'
+import { findInstalledOriginalMessage, InstalledJourneyOperationSchema } from './fixtures/chatgpt-installed-operations.js'
 import { assertInstalledFixtureDatabase, assertInstalledFixtureResumeId } from './fixtures/chatgpt-installed-server.js'
 import { installedConsoleStatus } from './fixtures/chatgpt-installed-native.js'
+import { personalAdmissionFixture } from './fixtures/personal-inference-admission.js'
 
 test('foreground console validates both status publications and consumes the completed status', () => {
   const final = { version: 1, profiles: [], reason: null,
@@ -12,6 +13,22 @@ test('foreground console validates both status publications and consumes the com
   assert.deepEqual(installedConsoleStatus(`${JSON.stringify(initial)}\n${JSON.stringify(final)}\n`), final)
   assert.throws(() => installedConsoleStatus(`${JSON.stringify(initial)}\nunknown output\n`))
   assert.throws(() => installedConsoleStatus(''))
+})
+
+const dbTest = process.env.DATABASE_URL ? test : test.skip
+dbTest('installed resume verifies original Run ownership without a thread display agent', async t => {
+  const f = await personalAdmissionFixture(t)
+  const scope = { ownerUserId: f.owner.id, organizationId: f.seed.organizationId, teamId: f.teamId }
+  assert.equal(f.thread.agentId, null)
+  const original = await findInstalledOriginalMessage(f.prisma, scope, f.origin.id)
+  assert.equal(original?.triggerMessageId, f.origin.id)
+  for (const change of [{ ownerUserId: randomUUID() }, { organizationId: randomUUID() },
+    { teamId: randomUUID() }]) {
+    assert.equal(await findInstalledOriginalMessage(f.prisma, { ...scope, ...change }, f.origin.id), null)
+  }
+  assert.equal(await findInstalledOriginalMessage(f.prisma, scope, randomUUID()), null)
+  await f.prisma.agent.update({ where: { id: f.seed.agentId }, data: { visibility: 'team' } })
+  assert.equal(await findInstalledOriginalMessage(f.prisma, scope, f.origin.id), null)
 })
 
 test('installed companion refuses ordinary databases and arbitrary native/auth control input', () => {
