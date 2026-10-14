@@ -54,4 +54,13 @@ test('installed companion refuses ordinary databases and arbitrary native/auth c
   assert.equal(InstalledJourneyOperationSchema.safeParse(inventory).success, true)
   assert.equal(InstalledJourneyOperationSchema.safeParse({ ...inventory, ready: true }).success, false)
   assert.equal(InstalledJourneyOperationSchema.safeParse({ ...inventory, timeoutMs: 120001 }).success, false)
+  assert.equal(InstalledJourneyOperationSchema.safeParse({ operation: 'native-background',
+    enabled: true, expectedRevision: null }).success, true)
+  assert.equal(InstalledJourneyOperationSchema.safeParse({ operation: 'native-background',
+    enabled: true, expectedRevision: 0 }).success, false)
+  assert.equal(InstalledJourneyOperationSchema.safeParse({ operation: 'native-wire', stateDir: '/other' }).success, false)
+  assert.equal(InstalledJourneyOperationSchema.safeParse({ operation: 'automation-authorize', triggerId: randomUUID(),
+    authorize: true, expectedRevision: 0 }).success, true)
+  assert.equal(InstalledJourneyOperationSchema.safeParse({ operation: 'automation-create', agentId: randomUUID(),
+    grant: { authorized: true } }).success, false)
 })

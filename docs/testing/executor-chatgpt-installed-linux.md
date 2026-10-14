@@ -44,6 +44,25 @@ receipts remain admissible after revocation.
 
 Operations are closed JSON objects (all IDs UUIDs):
 
+- `native-background`: `enabled`, `expectedRevision` (positive or null). Uses
+  the installed public local consent operation, never a seeded inventory flag.
+- `native-wire`: reads the candidate-only validated opcode trace for the
+  selected profile. The production CLI has no such command; no request, token,
+  URL, identity or answer bytes are returned.
+- `automation-create`: `agentId` previously created by this fixture. Uses the
+  normal owner trigger route and private thread; its future annual schedule
+  avoids unrelated automatic fires during verification.
+- `automation-status`: `triggerId` created here. Reads the normal public owner
+  authorization state without granting permission.
+- `automation-authorize`: `triggerId`, `authorize`, `expectedRevision`. Uses
+  the actual revision-bound owner endpoint; no grant is directly inserted.
+- `automation-fire`: `triggerId`. Uses normal fire admission with a fresh
+  dedupe key; the resulting scheduled root still requires background authority.
+- `automation-result`: `runId` returned by that fire, `expected` (`confirmed`
+  or `denied`), optional `timeoutMs`. Confirms background origin and original
+  reservation/zero-fee attribution, or terminal refusal with no provider attempt
+  or ledger event. Every record stays in the dedicated evidence database.
+
 - `claim`: `code`, `fingerprint`. Feed the installed CLI pairing-start result
   privately. Calls the normal owner pairing claim route and returns executor ID
   plus public personal-connect intent. Poll pairing-status through the installed

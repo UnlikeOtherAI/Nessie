@@ -155,6 +155,17 @@ export const createInstalledNativeController = (server: InstalledChatgptServer) 
       return started
     },
     status: () => control('status'),
+    background: async (enabled: boolean, expectedRevision: number | null) => {
+      if (!intent || !selectedProfileId) throw new Error('Choose the installed profile first')
+      return installedConsoleStatus(await one(['personal-chatgpt', '--operation-stdin', '--state-dir', state], {
+        operation: 'background-consent', intent: { ...intent, profileId: selectedProfileId }, enabled, expectedRevision,
+      }))
+    },
+    wire: async () => {
+      if (!selectedProfileId) throw new Error('Choose the installed profile first')
+      return z.object({ version: z.literal(1), counts: z.record(z.number().int().nonnegative()) }).strict()
+        .parse(JSON.parse(await one(['installed-fixture-wire-status', '--profile-id', selectedProfileId])))
+    },
     disconnect: () => control('disconnect'),
     exited: async () => {
       if (!actor) throw new Error('Installed actor has not started')

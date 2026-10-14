@@ -178,7 +178,23 @@ const main = async (): Promise<void> => {
   assert.ok((process.getuid?.() ?? 0) > 0)
   assert.ok(userInfo().username.startsWith('nessie-chatgpt-fixture-'))
   const args = process.argv.slice(2)
-  if (args[0] === 'personal-chatgpt-credential') await actor(args)
+  if (args[0] === 'installed-fixture-wire-status') {
+    assert.equal(args.length, 3)
+    assert.equal(args[1], '--profile-id')
+    const profileId = z.string().uuid().parse(args[2])
+    const file = join(new ChatgptProfileStore().profileDirectory(profileId), 'installed-fixture-events.log')
+    await assertOwnerOnlyStatePath(file, 'file')
+    const bytes = await readFile(file)
+    assert.ok(bytes.length <= 1024 * 1024)
+    assert.equal(bytes.at(-1), 10)
+    const kinds = z.enum(['exchange', 'jwks', 'refresh', 'revoke', 'models', 'post'])
+    const counts: Record<string, number> = {}
+    for (const line of bytes.toString('utf8').trimEnd().split('\n')) {
+      const kind = kinds.parse(line)
+      counts[kind] = (counts[kind] ?? 0) + 1
+    }
+    process.stdout.write(`${JSON.stringify({ version: 1, counts })}\n`)
+  } else if (args[0] === 'personal-chatgpt-credential') await actor(args)
   else await import('../../src/index.js')
 }
 void main().catch(() => {
