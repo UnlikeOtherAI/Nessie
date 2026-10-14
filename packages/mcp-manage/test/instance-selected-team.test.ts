@@ -31,6 +31,9 @@ test('OAuth reach is checked inside the selected team even for an organisation o
     scopeType: 'channel', scopeId: 'channel-b',
   }, 'team-a'), false)
   assert.equal(await canStartOAuthForInstance(prisma, 'org', 'person', {
+    scopeType: 'channel', scopeId: 'channel-a',
+  }, 'team-a', 'member'), false, 'a stale local owner row cannot widen a live demoted member’s scope')
+  assert.equal(await canStartOAuthForInstance(prisma, 'org', 'person', {
     scopeType: 'user', scopeId: 'person',
   }, 'team-a'), true)
 })

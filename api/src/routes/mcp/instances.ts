@@ -166,8 +166,8 @@ export const registerMcpInstanceRoutes = (
     }
     const scopeType = scopeTypeParsed?.success ? scopeTypeParsed.data : undefined
 
-    // Owners see everything; everyone else sees their own user-scope installs
-    // plus the shared-scope installs they can reach.
+    // Every role sees its personal installs and shared configuration. Team,
+    // project and channel installations remain inside the selected team.
     const instances = (
           await listInstancesVisibleToUser(
             prisma,

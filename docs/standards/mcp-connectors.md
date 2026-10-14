@@ -265,6 +265,10 @@ connections stay with their owning person; organisation/system connector
 configuration retains its organisation control-plane reach.
 
 `canStartOAuthForInstance` takes the selected team as its fifth argument.
+Interactive callers also pass the admitted role as its sixth argument, through
+`mcpRoleFromRoles`. `resolveMcpUserAccess` accepts that live role before deriving
+scope IDs: assigning it after a stale local admin expanded the IDs is too late.
+Delegated PA connector tools use `resolveLiveActingMember` before this read.
 `storeInstanceSecret` takes the complete resolved access and refuses an
 unreachable instance before writing to the vault. Narrow credential placement
 does not substitute for instance reach.
