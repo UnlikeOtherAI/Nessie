@@ -81,6 +81,7 @@ export const emailTriggerPost = (path: string, raw: unknown, params: URLSearchPa
   if (!path.endsWith('/email-trigger')) return undefined
   const input = EmailTriggerSetupSchema.parse(raw)
   posted.push({ path, body: input })
+  if (params.has('join-required')) throw new ApiClientError('Join channel', 'EMAIL_TRIGGER_DESTINATION_MEMBERSHIP_REQUIRED', 409)
   if (params.has('inbox-conflict')) throw new ApiClientError('Inbox conflict', 'EMAIL_TRIGGER_INBOX_OVERRIDE', 409)
   const agentId = path.split('/')[3]!
   const clients = agentId !== PA_ID && input.replyBehavior !== 'review'
@@ -108,6 +109,9 @@ export const EmailDoorwayFixture = () => {
 
 export const emailTriggerPut = (path: string, body: unknown) => {
   if (path !== '/api/triggers/' + EMAIL_TRIGGER || !savedWatch || savedWatch.agentId === PA_ID) return undefined
+  if (new URLSearchParams(location.search).has('join-required')) {
+    throw new ApiClientError('Join channel', 'EMAIL_TRIGGER_DESTINATION_MEMBERSHIP_REQUIRED', 409)
+  }
   const input = body as Partial<AgentTriggerRecord>
   const target = sharedTargets.find(channel => channel.id === input.targetChannelId)
   savedWatch = { ...savedWatch, ...input, config: { ...savedWatch.config, ...input.config },

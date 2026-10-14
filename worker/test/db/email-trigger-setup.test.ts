@@ -16,9 +16,11 @@ runDatabaseTest('the live PA setup writer stamps an exact watch and preserves le
   const prisma = new PrismaClient()
   const organization = await prisma.organization.create({ data: { name: `email-setup-${randomUUID()}` } })
   let userId: string | undefined
+  let editorId: string | undefined
   t.after(async () => {
     await prisma.organization.delete({ where: { id: organization.id } })
     if (userId) await prisma.user.delete({ where: { id: userId } })
+    if (editorId) await prisma.user.delete({ where: { id: editorId } })
     await prisma.$disconnect()
   })
   const user = await prisma.user.create({ data: { email: `${randomUUID()}@example.test`, displayName: 'Email setup fixture' } })
@@ -179,6 +181,11 @@ runDatabaseTest('the live PA setup writer stamps an exact watch and preserves le
   await saveDestination()
   assert.equal((await prisma.agentTrigger.findUniqueOrThrow({ where: { id: actualReader.id } })).targetChannelId,
     target.id, 'omitted destination preserves the existing project; it never silently returns to a private home')
+  await prisma.channelMember.deleteMany({ where: { channelId: target.id, userId: user.id } })
+  await assert.rejects(saveDestination(), { code: 'EMAIL_TRIGGER_DESTINATION_MEMBERSHIP_REQUIRED' },
+    'omitting the destination cannot reactivate a reader after its captured person leaves')
+  assert.equal((await prisma.agentTrigger.findUniqueOrThrow({ where: { id: actualReader.id } })).targetChannelId, target.id)
+  await prisma.channelMember.create({ data: { channelId: target.id, userId: user.id } })
   const unbound = await prisma.channel.create({ data: { organizationId: organization.id, teamId: team.id,
     projectId: project.id, label: 'Not bound', slug: 'not-bound', visibility: 'public' } })
   await assert.rejects(saveDestination(unbound.id), /already bound/)
@@ -186,6 +193,9 @@ runDatabaseTest('the live PA setup writer stamps an exact watch and preserves le
   await prisma.channel.update({ where: { id: unbound.id }, data: { visibility: 'private' } })
   await assert.rejects(saveDestination(unbound.id), /readable channel/)
   await prisma.channel.update({ where: { id: unbound.id }, data: { visibility: 'public' } })
+  await assert.rejects(saveDestination(unbound.id), { code: 'EMAIL_TRIGGER_DESTINATION_MEMBERSHIP_REQUIRED' },
+    'readable and agent-bound is not a standing human roster grant; setup never joins the person')
+  assert.equal(await prisma.channelMember.count({ where: { channelId: unbound.id, userId: user.id } }), 0)
   await prisma.channelMember.create({ data: { channelId: unbound.id, userId: user.id } })
   const foreign = await prisma.team.create({ data: { projectId: project.id, name: 'Other team' } })
   await prisma.channel.update({ where: { id: unbound.id }, data: { teamId: foreign.id } })
@@ -255,8 +265,21 @@ runDatabaseTest('the live PA setup writer stamps an exact watch and preserves le
   await assert.rejects(updateAgentTrigger(prisma, editWhere, { targetChannelId: unbound.id },
     { actorContext: actor, editor: { userId: user.id } }), /readable channel/)
   await prisma.channel.update({ where: { id: unbound.id }, data: { teamId: team.id, projectId: sameProject.id, visibility: 'private' } })
+  await prisma.channelMember.deleteMany({ where: { channelId: unbound.id, userId: user.id } })
   await assert.rejects(updateAgentTrigger(prisma, editWhere, { targetChannelId: unbound.id },
     { actorContext: actor, editor: { userId: user.id } }), /readable channel/)
+  await prisma.channel.update({ where: { id: unbound.id }, data: { visibility: 'public' } })
+  const editor = await prisma.user.create({ data: { email: `${randomUUID()}@example.test`, displayName: 'Current editor' } })
+  editorId = editor.id
+  await prisma.organizationMember.create({ data: { organizationId: organization.id, userId: editor.id, role: 'admin' } })
+  await prisma.teamMember.create({ data: { teamId: team.id, userId: editor.id } })
+  await prisma.channelMember.create({ data: { channelId: unbound.id, userId: editor.id } })
+  const editorActor = AuthorizedActionContextSchema.parse({ ...actor, actor: { ...actor.actor, actorId: editor.id },
+    actionContext: { ...actor.actionContext, effectiveUserId: editor.id } })
+  await assert.rejects(updateAgentTrigger(prisma, editWhere, { targetChannelId: unbound.id },
+    { actorContext: editorActor, editor: { userId: editor.id } }),
+  { code: 'EMAIL_TRIGGER_DESTINATION_MEMBERSHIP_REQUIRED' },
+  'the current editor’s membership cannot substitute for the saved launch person')
   const unchanged = await prisma.agentTrigger.findUniqueOrThrow({ where: { id: actualReader.id } })
   assert.equal(unchanged.targetChannelId, target.id)
   assert.deepEqual((actualReader.config as Record<string, unknown>)['emailSource'], {

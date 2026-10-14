@@ -6,6 +6,28 @@ const PA_DM = '60000000-0000-4000-8000-000000000051'
 const CHILD = '60000000-0000-4000-8000-000000000085'
 const ENDPOINT = '60000000-0000-4000-8000-000000000084'
 
+/** Setup and Edit give the captured launch person a doorway without joining or rewriting the trigger. */
+export const emailDestinationMembershipJourneys = async (browser, { name, options }) => {
+  for (const edit of [false, true]) {
+    const scenario = (edit ? 'email-review-edit' : 'email-review') + '&join-required=1'
+    const opened = edit ? await openPage(browser, options, scenario) : await openDialog(browser, options, scenario)
+    const { context, page, errors } = opened
+    try {
+      const dialog = page.getByRole('dialog')
+      if (!edit) await dialog.getByLabel('Trigger name').fill('Project email')
+      await dialog.getByLabel('Channel', { exact: true }).selectOption({ label: 'Nessie / #engineering' })
+      await dialog.getByRole('button', { name: edit ? 'Save changes' : 'Create trigger', exact: true }).click()
+      await dialog.getByRole('alert').filter({ hasText: 'The person who set up this email trigger needs to join this channel.' }).waitFor()
+      const link = dialog.getByRole('link', { name: 'Open channel to join', exact: true })
+      assert.equal(await link.getAttribute('href'), '/channels/60000000-0000-4000-8000-000000000002')
+      assert.equal(await dialog.isVisible(), true, 'the refused draft remains open')
+      assert.equal((await posted(page)).length, 1, 'no silent membership or second configuration write')
+      await snapshot(page, 'email-join-required-' + (edit ? 'edit' : 'create'), options.viewport.width)
+      assert.deepEqual(errors, [], name)
+    } finally { await context.close() }
+  }
+}
+
 const chooseAction = async (page, label) => {
   const radio = page.getByRole('radio', { name: label, exact: true })
   if (await radio.count() && await radio.isVisible()) await radio.click()

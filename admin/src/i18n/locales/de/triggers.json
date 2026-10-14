@@ -996,6 +996,8 @@
     "loading": "Auslöser werden geladen…",
     "loadError": "Auslöser konnten nicht geladen werden.",
     "incomingInboxOverride": "Ordneraktion für den Posteingang",
-    "destinationUnavailable": "Wählen Sie einen lesbaren Kanal in diesem Team, in dem der Agent bereits anwesend ist."
+    "destinationUnavailable": "Wählen Sie einen lesbaren Kanal in diesem Team, in dem der Agent bereits anwesend ist.",
+    "destinationJoinRequired": "Die Person, die diesen E-Mail-Auslöser eingerichtet hat, muss diesem Kanal beitreten. Öffne den Kanal und versuche es erneut.",
+    "openChannelToJoin": "Kanal zum Beitreten öffnen"
   }
 }

@@ -996,6 +996,8 @@
     "loading": "Caricamento dei trigger…",
     "loadError": "Non è stato possibile caricare i trigger.",
     "incomingInboxOverride": "Azione della cartella Posta in arrivo",
-    "destinationUnavailable": "Scegli un canale accessibile di questo team in cui l’agente sia già presente."
+    "destinationUnavailable": "Scegli un canale accessibile di questo team in cui l’agente sia già presente.",
+    "destinationJoinRequired": "La persona che ha configurato questo trigger e-mail deve unirsi a questo canale. Apri il canale e riprova.",
+    "openChannelToJoin": "Apri il canale per unirti"
   }
 }

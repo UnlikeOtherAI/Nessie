@@ -1,15 +1,25 @@
 import { channelInTeamWhere } from '@nessie/db'
 import { mailAutomationAgentAuthorized } from './mail-automation-authority.js'
 import type { Prisma, PrismaClient } from '@prisma/client'
-import { isJsonRecord, PreparedUoaReadExpired } from '@nessie/runtime'
+import { extractTriggerLaunchOrigin, isJsonRecord, PreparedUoaReadExpired } from '@nessie/runtime'
 import { mailAutomationTeamSettings, type AuthorizedActionContext } from '@nessie/schemas'
 import { resolveExecutionTarget } from './trigger-core.js'
 import { prepareEmailTriggerAuthority } from './email-trigger-authority.js'
 import { EmailTriggerSetupError } from './email-trigger-conflicts.js'
 
+/** Match standing trigger admission: browsing a public room does not authorize unattended posts into it. */
+export const assertMailRoutingLaunchMember = async (tx: Prisma.TransactionClient,
+  channelId: string, userId: string,
+): Promise<void> => {
+  if (!await tx.channelMember.findFirst({ where: { channelId, userId }, select: { userId: true } })) {
+    throw new EmailTriggerSetupError('EMAIL_TRIGGER_DESTINATION_MEMBERSHIP_REQUIRED',
+      `The saved launch person must join this channel before email setup can run. Open /channels/${channelId} to join.`, 409)
+  }
+}
+
 export const resolveMailRoutingDestination = async (
   tx: Prisma.TransactionClient, input: { agentId: string; organizationId: string; teamId: string; userId: string;
-    destination: { targetChannelId?: string | null; targetThreadId?: string | null } },
+    launchUserId?: string; destination: { targetChannelId?: string | null; targetThreadId?: string | null } },
 ) => {
   const target = await resolveExecutionTarget(tx, input.agentId, input.destination)
   const channel = target && await tx.channel.findFirst({ where: { id: target.channelId,
@@ -18,6 +28,7 @@ export const resolveMailRoutingDestination = async (
       { members: { some: { userId: input.userId } } }] }] }, select: { id: true } })
   if (!target || !channel) throw new EmailTriggerSetupError('EMAIL_TRIGGER_DESTINATION_UNAVAILABLE',
     'Choose a readable channel in this team where the agent is already bound.')
+  await assertMailRoutingLaunchMember(tx, target.channelId, input.launchUserId ?? input.userId)
   return target
 }
 
@@ -31,7 +42,8 @@ export const withMailRoutingDestination = async <T>(prisma: PrismaClient,
   const route = isJsonRecord(input.config) && isJsonRecord(input.config['mailboxRouting'])
     ? input.config['mailboxRouting'] : null
   const actor = input.actorContext
-  if (!actor || !route || typeof route['teamId'] !== 'string' || typeof route['accountId'] !== 'string'
+  const origin = extractTriggerLaunchOrigin(input.config)
+  if (!actor || !origin || !route || typeof route['teamId'] !== 'string' || typeof route['accountId'] !== 'string'
     || (route['source'] !== 'mailbox' && route['source'] !== 'provider')) {
     throw new EmailTriggerSetupError('EMAIL_TRIGGER_UNAVAILABLE', 'Current email setup scope is unavailable.', 404)
   }
@@ -68,7 +80,7 @@ export const withMailRoutingDestination = async <T>(prisma: PrismaClient,
       uoaMembershipVerified: current.uoaMembershipVerified })) {
       throw new EmailTriggerSetupError('EMAIL_TRIGGER_READER_ACCESS_REQUIRED', 'Current mailbox reader access is unavailable.', 403)
     }
-    const target = await resolveMailRoutingDestination(tx, { ...viewer, agentId: input.agentId,
+    const target = await resolveMailRoutingDestination(tx, { ...viewer, agentId: input.agentId, launchUserId: origin.userId,
       destination: input.destination })
     return write(tx, target)
   })

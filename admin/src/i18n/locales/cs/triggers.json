@@ -996,6 +996,8 @@
     "loading": "Načítání spouštěčů…",
     "loadError": "Spouštěče nelze načíst.",
     "incomingInboxOverride": "Akce složky Doručená pošta",
-    "destinationUnavailable": "Vyberte dostupný kanál v tomto týmu, ve kterém už agent působí."
+    "destinationUnavailable": "Vyberte dostupný kanál v tomto týmu, ve kterém už agent působí.",
+    "destinationJoinRequired": "Člověk, který nastavil tento e-mailový spouštěč, se musí připojit k tomuto kanálu. Otevřete kanál a zkuste to znovu.",
+    "openChannelToJoin": "Otevřít kanál a připojit se"
   }
 }

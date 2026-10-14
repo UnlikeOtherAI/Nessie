@@ -57,6 +57,12 @@ validator under the account/trigger locks after preparing the live selected-team
 requester proof. A channel move resolves a matching destination thread; omitting
 it preserves the existing target. The trigger ID, email source and filter survive
 that edit, and project-qualified channel labels distinguish each General.
+The captured launch person must remain a channel member, even in a public room:
+ordinary readable browsing does not grant standing unattended posts. Setup and
+Edit check the saved person, not just the current editor; omitted destinations
+are rechecked without moving them. A typed membership refusal leaves the draft
+open and links to the existing channel so the person can join. HTTP and MCP
+never join a person silently, and dispatch retains its current roster fence.
 The generic trigger update MCP mirror carries the same live actor context and
 refuses unattended shared email destination changes. Private PA watches retain their own private channel/child restriction;
 Clients Draft uses its separate customer and Ask colleagues in destinations.
@@ -133,3 +139,8 @@ trigger ID and effective folder choice; changing Inbox to No action or removing
 the binding closes an old queued receipt. Shared Review does not borrow private
 PA automatic consent or clear private/provider source lineage. Private PA and
 legacy personal notifications retain their immutable owner-home checks.
+
+The focused local headless `test:e2e:agent-triggers -- --email-membership-only`
+journey verifies the Create/Edit Join refusal and canonical channel doorway at
+390 and 1280 pixels; the real database setup/queued-launch cases remain in
+`test:mail-product` through Turbo with `DATABASE_URL` exported.

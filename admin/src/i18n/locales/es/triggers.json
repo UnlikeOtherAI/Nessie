@@ -996,6 +996,8 @@
     "loading": "Cargando disparadores…",
     "loadError": "No se pudieron cargar los disparadores.",
     "incomingInboxOverride": "Acción de carpeta de entrada",
-    "destinationUnavailable": "Elija un canal accesible de este equipo en el que el agente ya esté presente."
+    "destinationUnavailable": "Elija un canal accesible de este equipo en el que el agente ya esté presente.",
+    "destinationJoinRequired": "La persona que configuró este activador de correo debe unirse a este canal. Abre el canal e inténtalo de nuevo.",
+    "openChannelToJoin": "Abrir el canal para unirse"
   }
 }
