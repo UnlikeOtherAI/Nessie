@@ -17,10 +17,16 @@ const id = '11111111-1111-4111-8111-111111111111'
 const endpointId = '22222222-2222-4222-8222-222222222222'
 const conversationId = '33333333-3333-4333-8333-333333333333'
 const api = {} as ApiClient
-const render = (provider: string | null, status = 'pending', failed = false) => {
+const render = (provider: string | null, status = 'pending', failed = false,
+  identity: 'exact' | 'previous' | 'failed' = 'exact') => {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: Infinity } } })
-  client.setQueryData(approvalKeys.detail(id), { id, status, toolName: 'clients_reply', agentId: null,
-    context: { commsEndpointId: endpointId, commsConversationId: conversationId, headline: 'Review this reply' } })
+  client.setQueryData(approvalKeys.detail(id), { id: identity === 'previous' ? conversationId : id,
+    status, toolName: 'clients_reply', agentId: null,
+    context: { commsEndpointId: endpointId, commsConversationId: conversationId, headline: 'Review this reply', audience: 'PRIVATE AUDIENCE',
+      boundaryReason: 'PRIVATE BOUNDARY', inputSummary: 'PRIVATE SUMMARY' } })
+  if (identity === 'failed') client.getQueryCache().find({ queryKey: approvalKeys.detail(id) })!.setState({
+    status: 'error', error: new Error('Approval access removed'), fetchStatus: 'idle',
+  })
   client.setQueryData(customerCommsKeys.endpoints(), { endpoints: provider ? [{ id: endpointId, provider }] : [] })
   const draftKey = approvalKeys.mailSendDraft('clients_reply', id)
   client.setQueryData(draftKey, { approvalId: id, mailboxAddress: 'support@example.test',
@@ -75,4 +81,14 @@ test('non-email Clients retain generic approval; unknown provider refuses approv
   assert.equal(unknown.querySelector('textarea'), null)
   assert.equal(button(unknown, i18n.t('compose.send', { ns: 'mailConnections' })), undefined)
   assert.equal(unknown.querySelector<HTMLButtonElement>('[data-testid="approval-gate-open-confirm"]')?.disabled, true)
+})
+
+test('a previous or failed approval read cannot paint retained private context or open its source', () => {
+  for (const identity of ['previous', 'failed'] as const) {
+    const document = render('email', 'pending', false, identity)
+    assert.doesNotMatch(document.body.textContent ?? '', /PRIVATE|Exact reviewed|customer@example|PREAMBLE/)
+    assert.equal(document.querySelector('textarea'), null)
+    assert.equal(button(document, i18n.t('sender.openConversation', { ns: 'comms' })), undefined)
+    assert.equal(button(document, i18n.t('compose.send', { ns: 'mailConnections' })), undefined)
+  }
 })
