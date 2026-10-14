@@ -30,7 +30,7 @@ test('the Mail account Gmail Send route also refuses agent-credential authority'
     prisma: {}, requireActorContext: () => ({ actor: { actorType: 'user', actorId: 'owner' },
       tenant: { organizationId: 'org', teamId: 'team' }, actionContext: { agentCredentialId: 'credential' } }),
     requireUserActor: () => true, config: { mode: 'hosted' },
-    allowedCorsOrigins: ['https://app.example.test'], parseHeaderValue: (value: string) => value,
+    allowedCorsOrigins: new Set(['https://app.example.test']), parseHeaderValue: (value: string) => value,
     isJsonContentType: () => true,
   } as never)
   try {
