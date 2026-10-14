@@ -342,6 +342,7 @@ export * from './agent-store/checks/text-fold.js'
 
 export * from './goal-policy.js'
 export * from './goal-budget.js'
+export * from './run-invocation-ownership.js'
 export * from './goal-assignment.js'
 export * from './goal-service.js'
 export * from './goal-dispatch-events.js'
