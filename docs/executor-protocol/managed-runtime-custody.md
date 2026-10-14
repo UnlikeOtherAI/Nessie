@@ -94,3 +94,9 @@ signatures. Missing publisher configuration denies trust. Unsigned native tests
 exercise rejection and kernel facts; a successful signed installation cannot
 be verified until the Developer ID certificate is available. This primitive
 does not supply managed creation/inventory by itself.
+
+macOS personal context derives the home directory from the real OS UID and
+requires that UID to own the actual console login. Root, switched effective UID,
+foreign console users, mutable or symlinked homes refuse. Environment variables
+do not select a credential root. This context still grants no inference authority
+without signed release, creation, inventory and owner delegation evidence.
