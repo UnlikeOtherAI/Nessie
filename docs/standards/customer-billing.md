@@ -240,6 +240,27 @@ Chat run failures carry the same typed reason in the existing
 notice, using current UOA capabilities rather than local roles or a balance
 comparison. An already accepted chat message is never resubmitted by this notice.
 
+Clients SMS saves UOA's typed `BILLING_SMS_INSUFFICIENT_CREDITS` refusal on the
+failed message. The localized reason and recovery action remain visible after
+reopening the conversation. Historical `PREPAID_UNAVAILABLE` failures say only
+that billing could not be confirmed and offer the support contact; they never
+claim a confirmed credit shortage or suggest another purchase as the fix.
+The first-message form retains its confirmed shortage with its saved draft.
+Billing managers see Add credits; regular members can use UOA's current enabled
+funding-request action in place, with delivered, undelivered and failed outcomes,
+or open their own credit view. Missing or disabled source actions cannot create
+a request. The same request component serves the billing page. Returning from
+billing keeps the saved reply and never sends it automatically.
+The reply composer saves its attempt key and text before dispatch, then saves a
+definite refusal before enabling another send. With local draft storage available,
+an immediate reload retains the words and the same attempt key. Storage failures
+retain the existing in-memory-only behavior of `useDraft`.
+
+The local `test:e2e:sms-credit-recovery` journey verifies both billing roles in
+all seven languages at desktop and phone widths, including reload, source action
+availability, billing return, draft retention and deliberate resend. Its billing
+and provider boundaries are synthetic; it never charges a card or sends a text.
+
 All hosted billing actions use the shared external authorization opener inside
 their mutation. A shell opening failure therefore stays in the dialog's error
 path. Opening Stripe, returning through its URL, or refreshing billing data is

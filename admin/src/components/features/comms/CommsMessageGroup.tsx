@@ -44,7 +44,7 @@ export const CommsMessageGroup = ({ conversation, messages, onDisposition, readO
       key={message.id}
       message={message}
       onDisposition={onDisposition}
-      provider={provider}
+      provider={conversation.streams.find((stream) => stream.id === message.streamId)?.provider ?? provider}
     />
   ))
   if (first.kind === 'note') {

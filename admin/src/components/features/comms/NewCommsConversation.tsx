@@ -13,17 +13,20 @@ import { Input, Select, Textarea } from '../../shared/FormControls'
 import { emptyReplyDraft, reviveReplyDraft, type ReplyDraft } from './reply-draft-state'
 import { CommsAttachButton, useCommsReplyFiles } from './CommsComposerFiles'
 import { ComposerAttachments } from '../channels/ComposerAttachments'
+import { BillingRecoveryNotice } from '../billing/BillingRecoveryNotice'
+import { isSmsCreditRefusal } from '../../../facades/sms/errors'
 
-type FirstDraft = ReplyDraft & { to: string; subject: string }
+type FirstDraft = ReplyDraft & { to: string; subject: string; creditRefused?: true }
 const emptyDraft = (): FirstDraft => ({ ...emptyReplyDraft(), to: '', subject: '' })
 const reviveDraft = (value: unknown): FirstDraft | null => {
   const reply = reviveReplyDraft(value)
   if (!reply || typeof value !== 'object' || !value || !('to' in value) || !('subject' in value)
     || typeof value.to !== 'string' || typeof value.subject !== 'string') return null
-  return { ...reply, to: value.to, subject: value.subject }
+  return { ...reply, to: value.to, subject: value.subject,
+    ...('creditRefused' in value && value.creditRefused === true ? { creditRefused: true as const } : {}) }
 }
 const smsRefusals: Record<string, string> = {
-  ADDRESS_INVALID: 'newSms.addressInvalid', BILLING_SMS_INSUFFICIENT_CREDITS: 'newSms.noCredit',
+  ADDRESS_INVALID: 'newSms.addressInvalid',
   PREPAID_UNAVAILABLE: 'newSms.billingUnavailable', REPLY_UNAVAILABLE: 'newSms.unavailable',
 }
 
@@ -48,7 +51,7 @@ const FirstMessageForm = ({ sender, senders, choose, close, busy, onBusy }: {
   const sending = useRef(false)
   const edit = (field: 'to' | 'subject' | 'body', value: string) => {
     setExistingConversation('')
-    draft.setDraft((current) => ({ ...current, [field]: value }))
+    draft.setDraft((current) => ({ ...current, [field]: value, creditRefused: undefined }))
     if (start.error) start.reset()
   }
   const send = async () => {
@@ -69,13 +72,16 @@ const FirstMessageForm = ({ sender, senders, choose, close, busy, onBusy }: {
         + `?endpoint=${encodeURIComponent(sender.id)}`)
     } catch (error) {
       // Only an invalid address or rejected credit reservation proves no ambiguous send must be replayed.
-      if (error instanceof ApiClientError
-        && ['ADDRESS_INVALID', 'BILLING_SMS_INSUFFICIENT_CREDITS'].includes(error.code ?? '')) {
-        draft.setDraft((current) => ({ ...current, idempotencyKey: crypto.randomUUID() }))
+      if (isSmsCreditRefusal(error)
+        || error instanceof ApiClientError && error.code === 'ADDRESS_INVALID') {
+        draft.setDraft((current) => ({ ...current, idempotencyKey: crypto.randomUUID(),
+          creditRefused: isSmsCreditRefusal(error) ? true : undefined }))
+        await draft.flush()
       }
     } finally { sending.current = false; onBusy(false) }
   }
   const code = start.error instanceof ApiClientError ? start.error.code ?? '' : ''
+  const creditRefusal = !isEmail && (isSmsCreditRefusal(start.error) || draft.draft.creditRefused === true)
   const filesNotReady = isEmail && (files.isUploading || files.staged.some((file) => file.status === 'error'))
   return <form className="grid gap-4" onSubmit={(event) => { event.preventDefault(); void send() }}>
     <FormField label={t(lane + '.from')} required>
@@ -98,9 +104,9 @@ const FirstMessageForm = ({ sender, senders, choose, close, busy, onBusy }: {
     </FormField>
     {isEmail && <><ComposerAttachments attachments={files} disabled={busy} />
       <div><CommsAttachButton disabled={busy} files={files} /></div></>}
-    <FormError>{start.error ? t(code === 'SEND_KEY_REUSED' ? 'newEmail.changed'
+    {creditRefusal ? <BillingRecoveryNotice sms /> : <FormError>{start.error ? t(code === 'SEND_KEY_REUSED' ? 'newEmail.changed'
       : isEmail && ['NOT_FOUND', 'FORBIDDEN', 'REPLY_UNAVAILABLE'].includes(code) ? 'newEmail.unavailable'
-        : !isEmail && smsRefusals[code] ? smsRefusals[code] : lane + '.failed') : ''}</FormError>
+        : !isEmail && smsRefusals[code] ? smsRefusals[code] : lane + '.failed') : ''}</FormError>}
     {existingConversation && <p role="status">{t('newSms.existingSaved')} <Link className="admin-link"
       onClick={close} to={`/comms/conversations/${encodeURIComponent(existingConversation)}`
         + `?endpoint=${encodeURIComponent(sender.id)}`}>{t('newSms.openExisting')}</Link></p>}

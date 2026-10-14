@@ -381,7 +381,13 @@
     "member": "Eine abrechnungsverantwortliche Person kann Credits hinzufügen.",
     "unavailable": "Der Abrechnungszugriff kann gerade nicht geprüft werden.",
     "retry": "Erneut versuchen",
-    "back": "Zurück zur Arbeit"
+    "back": "Zurück zur Arbeit",
+    "smsCreditsNotSent": "Nachricht nicht gesendet: Dein Team hatte nicht genug Credits.",
+    "smsBillingNotSent": "Nachricht nicht gesendet: Die Abrechnung konnte nicht bestätigt werden. Versuche es erneut oder kontaktiere den Support.",
+    "smsManagerNext": "Lade Credits auf und sende deine Nachricht dann erneut.",
+    "smsMemberNext": "Bitte die Abrechnungsverantwortlichen, Credits aufzuladen, und sende deine Nachricht dann erneut.",
+    "addCredits": "Credits aufladen",
+    "contactSupport": "Support kontaktieren"
   },
   "region": {
     "title": "Abrechnungsregion",

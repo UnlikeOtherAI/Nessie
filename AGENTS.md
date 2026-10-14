@@ -3,6 +3,9 @@
 When designing any page or building any UI in the admin or in Nessie, consult
 [the UI design skill](skills/ui-design/SKILL.md).
 
+Use the internal [Unslop skill](https://github.com/UnlikeOtherAI/nessie-skills/blob/main/skills/unslop/SKILL.md)
+for all copy and composition.
+
 ## Rule zero — a capability is not done until a person can reach it
 
 This is the standard every other one serves. Nessie's recurring failure is not
