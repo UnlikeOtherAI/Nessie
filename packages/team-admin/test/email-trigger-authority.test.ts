@@ -55,9 +55,8 @@ test('email setup fails closed for revoked team, missing asserted identity and U
   const revoked = await prepareEmailTriggerAuthority(h.prisma, viewer, actor, h.deps('owner', []))
   assert.equal(await revoked.viewer(h.prisma), null)
   const missing = { ...actor, actionContext: { ...actor.actionContext, uoaIdentity: undefined } }
-  const denied = await prepareEmailTriggerAuthority(h.prisma, viewer, missing, h.deps('owner'))
-  assert.equal(await denied.viewer(h.prisma), null)
-  const unavailable = await prepareEmailTriggerAuthority(h.prisma, viewer, actor, { ...h.deps(),
+  await assert.rejects(prepareEmailTriggerAuthority(h.prisma, viewer, missing, h.deps('owner')), /no longer available/)
+  await assert.rejects(prepareEmailTriggerAuthority(h.prisma, viewer, actor, { ...h.deps(),
     fetchImpl: (async () => { throw new Error('Controlled upstream failure') }) as never })
   await assert.rejects(unavailable.viewer(h.prisma), /could not be checked/)
 })
