@@ -8,7 +8,7 @@ import { CommsReplyFilesError, loadCommsReplyFiles } from './reply-files.js'
 
 export const startHumanEmailConversation = async (deps: {
   prisma: PrismaClient; encryptionSecret: ConnectedMailDeps['encryptionSecret']; threadTokenSecret: string;
-  fileService: FileService
+  fileService: FileService; sendMailbox?: ConnectedMailDeps['sendMailbox']
 }, actor: AuthorizedActionContext, input: z.infer<typeof CommsEmailStartInputSchema>) => {
   if (!actor.tenant.teamId) throw new CommsMailboxReplyError(404, 'NOT_FOUND', 'Email account not found')
   const endpoint = await deps.prisma.commsEndpoint.findFirst({ where: { id: input.endpointId,
@@ -25,5 +25,6 @@ export const startHumanEmailConversation = async (deps: {
   return startCommsMailboxConversation(deps.prisma, { ...input, files,
     organizationId: actor.tenant.organizationId, author: { kind: 'person', userId: actor.actor.actorId },
     authorize: () => maySendFromCommsEndpoint(deps.prisma, actor, endpoint),
-  }, { encryptionSecret: deps.encryptionSecret, threadTokenSecret: deps.threadTokenSecret })
+  }, { encryptionSecret: deps.encryptionSecret, threadTokenSecret: deps.threadTokenSecret,
+    sendMailbox: deps.sendMailbox })
 }

@@ -93,7 +93,9 @@ const sendCommsMailboxMessage = async (
   if (replyingTo && !replyingTo.rfcMessageId) throw new CommsMailboxReplyError(409, 'EMAIL_THREADING_UNAVAILABLE',
     'The source message has no reply reference')
   if (input.inReplyToMessageId === null && (input.author.kind !== 'person'
-    || await prisma.commsMessage.count({ where: { conversationId: input.conversationId, streamId: input.streamId } }))) {
+    || await prisma.commsMessage.count({ where: {
+      conversationId: input.conversationId, streamId: input.streamId,
+    } }))) {
     throw changed()
   }
   const latest = input.coveredMessageIds ? null : await prisma.commsMessage.findFirst({
