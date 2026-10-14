@@ -375,3 +375,5 @@ The existing installed profile must recover without editing its state or stoppin
 ordinary serve/coding-bridge trees; a central rebuilt journey remains required.
 
 Original ACK-recovery coverage submits a real signed completed receipt into PostgreSQL, revokes the host/delegation/parent and sweeps encrypted bytes, then checks repeated read-only status proof, forged host/epoch/source/fence refusals, unchanged original accounting and no new accepted attempt. Host-loop result/termination tests require original custody before cleanup, retaining intent on failed custody ACK. These tests do not modify the installed stuck originals or claim provider replay/recovery success before central execution.
+
+The status proof rejection fixture also covers a different original attempt ID and a forged signature; no existence, outcome bytes or new authority are returned.

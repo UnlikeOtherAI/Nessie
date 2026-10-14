@@ -155,7 +155,10 @@ dbTest('completed original receipt status survives revocation without reading by
     assert.equal(proof.statusCode, 200, proof.body)
     assert.deepEqual(proof.json().data, { acknowledged: true, resultDigest: original.resultDigest })
   }
-  for (const forged of [signed({ ...recovery, dispatchFence: recovery.dispatchFence + 1 }),
+  const badSignature = signed(recovery)
+  badSignature.envelope.signature = 'a'.repeat(86)
+  for (const forged of [badSignature, signed({ ...recovery, attemptId: randomUUID() }),
+    signed({ ...recovery, dispatchFence: recovery.dispatchFence + 1 }),
     signed(recovery, { hostId: randomUUID() }), signed(recovery, { executorConnectionEpoch: '2' }),
     signed({ ...recovery, result: { ...recovery.result,
       inferenceSource: { ...f.source, profileId: randomUUID() } } })]) {
