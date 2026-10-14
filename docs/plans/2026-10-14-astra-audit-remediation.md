@@ -4,8 +4,8 @@ Last reconciled: 2026-10-14. Scope: every distinct issue, concern and coding-pra
 
 ## Current progress
 
-- 95 distinct issue checkboxes: 59 Nessie, 36 UnlikeOtherAuthenticator.
-- 1 accepted closure (U-25, fixed upstream and integrated); 94 issues remain open. Six GPT-6.1 Sol implementation agents are working in separate worktrees, including two restarted UOA history forks with verified Full Access.
+- 96 distinct issue checkboxes: 60 Nessie, 36 UnlikeOtherAuthenticator.
+- 1 accepted closure (U-25, fixed upstream and integrated); 95 issues remain open. Six GPT-6.1 Sol implementation assignments have separate worktrees, including two restarted UOA history forks with verified Full Access. UOA Admin/Auth completed its current CLI turn and awaits its queued validation slot; its work is not accepted as complete.
 - All twelve Astra reviewers have stopped/are idle or unloaded; the five-minute audit heartbeat remains PAUSED.
 - No production exploit probes or credential rotations have been performed. Initial reports are primarily source inspection; the limited module checks are labeled.
 - Audit baselines: Nessie `f7978419beaf57238ce4e94847940776360c2f40`; UOA `0bd21cb71d9b429a0b521b9443a2354a68e5130d`.
@@ -432,6 +432,13 @@ Each writer owns a dedicated `.worktrees/sol-audit-fixes-<scope>-20261014` check
   - Usability acceptance: Reading an announcement makes its intended request once; normal mutation feedback, account/team changes and live revocation retain current generation guards. Reuse the shared hook rather than special-casing the announcement.
   - Closure evidence: pending pushed fix, stable-callback/context-change tests, headless announcement verification, source review and integration.
 
+- [ ] **N-60 — Lost document-create response or editor remount can duplicate a document**
+  - Priority / evidence: P2; Source-confirmed by admin owner and parent request-path review. Owner: N-workflow API/knowledge and N-admin draft/editor. Status: assigned after their current checkpoints; exact shared contract pending.
+  - Source: `admin/src/facades/knowledge/hooks.ts:useCreateKnowledgePage` posts without a creation operation identity; `api/src/routes/knowledge-base.ts` invokes `provider.createPage` on each admitted POST; `CreatePageInput.id` is internal-only. N-31's new acknowledged-page recovery currently lives in a mounted provider ref.
+  - Usability acceptance: A lost create response and later retry/remount recover the same authorized document. Concurrent same-operation requests cannot duplicate it; changed payload or scope cannot reuse an unrelated result. Preserve drafts and existing documents, live authorization on replay, and the prohibition on arbitrary client-selected page IDs.
+  - Implementation direction: Reuse existing idempotency primitives where suitable; agree a scoped operation identity and payload fingerprint across API and persisted scoped drafts. Server ownership is workflow/knowledge; frontend ownership stays admin. This is separate from N-31's acknowledged-create/publish-failure recovery.
+  - Closure evidence: pending scoped commits, atomic/replay/conflict and cross-scope tests, headless lost-response/remount recovery, parent integration and required CI.
+
 ## UnlikeOtherAuthenticator issues
 
 - [ ] **U-01 — User access tokens contain live domain backend bearer**
@@ -667,6 +674,8 @@ The original request for an exhaustive audit remains incomplete: enumeration is 
 
 ## Progress log
 
+- 2026-10-14: Added N-60 after source-confirming create-response loss/remount duplicate-document recovery; assigned API/knowledge to workflow and draft persistence/UI to admin, following their current checkpoints. Tracker is now 96 issues with one accepted closure. UOA Admin/Auth CLI session 56848 exited successfully after pushing `a826e4da` and `93d5c46d` alongside its earlier checkpoint/integration merge; owner reports 34 Admin, 56 Auth and 5 translation tests passed, with 12 browser journeys discovered but not run. Its builds/browser verification await an explicitly allocated slot and same-ID Full Access CLI resume. UOA API remains running and reports U3 profile/provenance routes drafted; U1 purpose-bound grants and writer-ordered invalidation remain unimplemented dependencies.
+- 2026-10-14: Parent reviewed `bacafe9cd` grant-readiness rollback and core attachment-set locking, plus `972da2551` formatting/optional-role caller follow-up. Grant rollback is source-coherent; integration is held while boundaries verifies mixed page/attachment lock order and the existing core update's post-write stale-return behavior against native page writers. These are review questions within N-51/N-15 until caller reachability and transaction invariants are established, not accepted new exploits. No aggregate boundary build/runtime pass claimed.
 - 2026-10-14: N-01/N-43 catalogue contract confirmed by identity owner and relayed to boundaries: PA uses `resolveLiveActingMember`; a UOA-bound delegated effective user requires the original UOA identity, current selected-team membership and live role before scope construction. Missing original proof is unavailable/unauthorized, never borrowed local owner authority. Autonomous product agents use selected-team product grants/channel bindings without inventing a human role. Identity is tightening the canonical MCP helper so local membership fallback remains only for unbound organisations; caller corrections and regression proof are still pending.
 - 2026-10-14: Late N-admin report: full unit suite 2625/2625 and focused UI 18/18 passed, zero skips; full headless gate re-passed all four sign-in doorways. Settled phone-history capture now has a clear foreground, with Close hit-tested above backdrops. Synthetic-embed evidence limitation retained. Final typecheck, checkpoint and last harness evidence update remain pending. N-31 current recovery covers the mounted editor; lost create response before receiving an ID remains explicitly unverified and assigned for source/idempotency-contract review. N-34 legacy unscoped draft is preserved without guessing a destination.
 - 2026-10-14: Boundary build passed 32 dependency tasks then stopped at the known missing direct database dependency/optional-role signature prerequisites before worker/API. Both fixes are already pushed and integrated; owner instructed to incorporate them rather than duplicate corrections. It released the compiler during the prerequisite update/offline install. N-admin now has that slot for the final typecheck; boundary corrected build resumes after its release. No boundary aggregate build pass claimed.
