@@ -4,6 +4,7 @@ import { z } from 'zod'
 import { canonicalExecutorJson, ExecutorChatgptContextSchema, ExecutorInferenceSourceSchema,
   LocalInferenceResourceAdmissionSchema, LocalInferenceTerminationSchema,
   PersonalInferenceAuthoritySchema, personalInferenceAuthorityDecision,
+  PersonalInferenceReceiptStatusSchema,
   type ExecutorChatgptContext, type ExecutorInferenceSource } from '@nessie/schemas'
 import { signLocalInferenceEnvelope } from '@nessie/local-inference-host'
 import type { PersonalReceiptTransport, PersonalReceiptAttempt } from './local-inference-host.js'
@@ -47,6 +48,7 @@ const missing = (error: unknown): boolean => (error as NodeJS.ErrnoException).co
 export class ChatgptReceiptCustody {
   readonly directory: string
   readonly storage: LocalInferenceReceiptStorage
+  private readonly receiptStatus: ReturnType<typeof createLocalInferenceDaemonApi>['receiptStatus']
   readonly transport: PersonalReceiptTransport & {
     prepareInvocation: (input: { attemptId: string; dispatchFence: number }) => Promise<void>
   }
@@ -57,6 +59,7 @@ export class ChatgptReceiptCustody {
     canForget: (attemptId: string) => Promise<boolean>
     /** Explicit deterministic transport/state fixtures; production uses pinned HTTPS/native security. */
     api?: Pick<ReturnType<typeof createLocalInferenceDaemonApi>, 'resultReceipt' | 'terminationReceipt'>
+      & Partial<Pick<ReturnType<typeof createLocalInferenceDaemonApi>, 'receiptStatus'>>
     security?: StateSecurityDeps
   }) {
     const context = ExecutorChatgptContextSchema.parse(input.context)
@@ -66,6 +69,7 @@ export class ChatgptReceiptCustody {
     this.directory = join(input.mutation.root, 'profiles', context.profileId, 'receipts',
       String(input.accountGeneration), String(input.consentRevision))
     const api = input.api ?? createLocalInferenceDaemonApi({ apiBaseUrl: context.principal.serverOrigin })
+    this.receiptStatus = api.receiptStatus ?? (async () => fail())
     this.storage = {
       read: async () => {
         const value = await this.read('results.json')
@@ -226,6 +230,41 @@ export class ChatgptReceiptCustody {
             inputTokens: false, outputTokens: false, providerReportedCost: false } },
       } }
     })
+  }
+  /**
+   * Repair an earlier live ACK that retired its journal before custody recorded
+   * the acknowledgement. Only a stopped actor with actual outbox absence may
+   * ask the original server for its retained result digest; no result replay.
+   */
+  async reconcileAcknowledgements(): Promise<void> {
+    for (const original of (await this.state()).records) {
+      if (original.resultAckDigest && original.terminationDigest
+        || !await this.input.canForget(original.attempt.attemptId)) continue
+      if (!original.resultAckDigest) {
+        const receipt = await this.recoveryReceipt({ attemptId: original.attempt.attemptId,
+          dispatchFence: original.dispatchFence, inferenceSource: original.attempt.inferenceSource })
+        const envelope = await this.envelope(receipt.attemptId, 'result', receipt, record => {
+          if (record.dispatchFence !== original.dispatchFence
+            || canonicalExecutorJson(record.attempt) !== canonicalExecutorJson(original.attempt)) return fail()
+        })
+        // This body authenticates only the read. It never becomes a substitute
+        // outcome, never reports usage and never opens provider access.
+        const proof = PersonalInferenceReceiptStatusSchema.parse(await this.receiptStatus({ envelope, receipt }))
+        if (!proof.resultDigest) continue
+        await this.mark(original.attempt.attemptId, record => {
+          if (canonicalExecutorJson(record.attempt) !== canonicalExecutorJson(original.attempt)
+            || record.dispatchFence !== original.dispatchFence
+            || record.resultAckDigest && record.resultAckDigest !== proof.resultDigest) return fail()
+          return { ...record, resultAckDigest: proof.resultDigest }
+        })
+      }
+      if (!original.terminationDigest) {
+        // Prepared provider work remains unconfirmed. An exact historical ACK
+        // releases only local transport custody, never invents provider stop.
+        await this.transport.termination({ ...original.admission,
+          attemptId: original.attempt.attemptId, confirmed: false })
+      }
+    }
   }
   /** Usage may remain unknown on the server; this only proves local outbox ACKs. */
   async settled(): Promise<boolean> {

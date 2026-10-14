@@ -608,3 +608,14 @@ independently of the canonical OS home length; the inode still lives in the
 verified `managed-runtimes` directory. The native peer UID/PID, nonce, birth,
 loaded release and independent inventory checks remain required. Descriptor
 lookup is socket addressing only, never substituted for loaded-code evidence.
+
+Personal receipt acknowledgement must pass through original-epoch custody even
+when the live socket is healthy. A stopped actor can repair earlier socket ACKs
+that retired the encrypted journal before recording the custody proof: a separate
+historically signed status read returns only the server's retained original result
+digest. The typed recovery receipt authenticates that read and is never settled
+as a new outcome. Only after actual local journal/termination absence may custody
+persist the returned digest and resubmit the exact original transport termination.
+Prepared work stays provider-unconfirmed; no usage, outcome or provider POST is
+invented. Missing proof, publication failure or unavailable server keeps the keys
+and global host restriction until automatic reconciliation succeeds.
