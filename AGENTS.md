@@ -973,6 +973,7 @@ accept explicit choices. See
 Its explicit project-question target and the bounded `clients_ask`/human-answer continuation follow
 [connected mailboxes](docs/standards/connected-mailboxes.md#customer-questions-in-a-project-channel)
 and the focused `test:clients-questions` gate; intentional answer release stays human-only.
+The existing API `test:mail-product` gate also covers the manager-only Clients role HTTP contract.
 
 Live private PA/Designer project cleanup uses `project_delete` and the canonical
 project authority/deletion service; its focused worker identity gate and unchanged
