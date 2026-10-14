@@ -4700,6 +4700,9 @@ model AgentCard {
   /// Server-authored unavailable-model recovery binding; never model supplied.
   mailCompose       Json?           @map("mail_compose")
   modelReplacement  Json?           @map("model_replacement")
+  /// Server-only marker: a generic card can never release a Clients answer.
+  clientsQuestionCard Boolean      @default(false) @map("clients_question_card")
+  clientsQuestion CommsQuestion?
   /// The prepared executor access change a system-authored review card opens.
   /// Only the id: the confirmation token is minted for the presser when the
   /// card is pressed and never stored, so neither the model nor the message
@@ -12452,6 +12455,7 @@ model CommsStream {
 }
 
 model CommsConversation {
+  questions CommsQuestion[]
   id                      String                 @id @default(uuid()) @db.Uuid
   organizationId          String                 @map("organization_id") @db.Uuid
   topic                   String
@@ -12730,6 +12734,9 @@ model CommsEndpointAgentAccess {
   agentId         String   @map("agent_id") @db.Uuid
   mode            CommsAgentMode @default(on_request)
   grantedByUserId String   @map("granted_by_user_id") @db.Uuid
+  /// Explicit project channel where this responder may ask for customer answers.
+  questionChannelId String? @map("question_channel_id") @db.Uuid
+  questionRevision Int @default(0) @map("question_revision")
   createdAt       DateTime @default(now()) @map("created_at")
   updatedAt       DateTime @updatedAt @map("updated_at")
 
@@ -12741,6 +12748,31 @@ model CommsEndpointAgentAccess {
   @@unique([endpointId, agentId])
   @@index([organizationId, agentId])
   @@map("comms_endpoint_agent_access")
+}
+
+/// One intentional staff answer for one exact customer question. No channel
+/// history is imported; only the card's submitted answer is released.
+model CommsQuestion {
+  id String @id @default(uuid()) @db.Uuid
+  cardId String @unique @map("card_id") @db.Uuid
+  conversationId String @map("conversation_id") @db.Uuid
+  inboundMessageId String @map("inbound_message_id") @db.Uuid
+  streamId String @map("stream_id") @db.Uuid
+  customerAddress String @map("customer_address")
+  agentId String @map("agent_id") @db.Uuid
+  endpointId String @map("endpoint_id") @db.Uuid
+  questionRevision Int @map("question_revision")
+  conversationRevision Int @map("conversation_revision")
+  sendFenceRevision Int @map("send_fence_revision")
+  answeredAt DateTime? @map("answered_at")
+  answerNoteId String? @map("answer_note_id") @db.Uuid
+  createdAt DateTime @default(now()) @map("created_at")
+  card AgentCard @relation(fields: [cardId], references: [id], onDelete: Cascade)
+  conversation CommsConversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+
+  @@unique([conversationId, inboundMessageId, agentId, questionRevision, conversationRevision], map: "comms_questions_customer_question_revision_key")
+  @@index([conversationId, answeredAt])
+  @@map("comms_questions")
 }
 
 // One selected customer authority for the exact UOA organisation/team pair.

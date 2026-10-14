@@ -575,7 +575,21 @@
       "secretPageHelp": "Va directement dans le champ du mot de passe sur {{host}}. {{agent}} ne le voit jamais et il n’est pas conservé dans cette conversation.",
       "secretProvided": "Fourni",
       "secretNotProvided": "Non fourni",
-      "theAgent": "L’agent"
+      "theAgent": "L’agent",
+      "customerQuestion": {
+        "title": "Réponse pour un client",
+        "subtitle": "Partagez uniquement la réponse que ce client doit recevoir.",
+        "resuming": "Réponse partagée ; l’agent du client reprend.",
+        "customer": "Client",
+        "receivedBy": "Reçu par",
+        "subject": "Objet",
+        "answer": "Réponse à partager avec ce client",
+        "share": "Partager la réponse",
+        "shared": "Réponse partagée",
+        "customerMessage": "Message du client",
+        "unavailable": "Cette question du client n’est plus disponible. Consultez la dernière question avant de partager une réponse.",
+        "accessUnavailable": "L’accès est temporairement indisponible. Votre réponse n’a pas été partagée. Réessayez."
+      }
     },
     "documentTarget": {
       "aria": "Changer l’emplacement d’enregistrement du document",

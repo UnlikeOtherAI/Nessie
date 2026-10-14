@@ -514,7 +514,7 @@
     "modeHelp": {
       "on_request": "Lit et rédige quand on le lui demande. Une personne valide tout ce qu’il envoie.",
       "draft": "Rédige une réponse à chaque nouveau message. Une personne valide chacune.",
-      "auto": "Répond seul aux nouveaux messages. Il passe la main quand il ne peut pas aider."
+      "auto": "Répond seul aux nouveaux messages."
     },
     "roleFor": "Rôle de {{agent}}",
     "unauthorized": "En pause : la personne qui a défini ce rôle ne gère plus ce canal.",
@@ -531,7 +531,14 @@
     "accessUnavailable": "Impossible d’ajouter des agents à ce canal.",
     "changeError": "Impossible d’enregistrer la modification. Réessayez.",
     "openActivity": "Ouvrir l’activité des agents",
-    "anAgent": "L’agent"
+    "anAgent": "L’agent",
+    "questionChannelFor": "Demander aux collègues dans · {{agent}}",
+    "questionOff": "Ne pas demander dans un canal du projet",
+    "questionHelp": "Les collègues peuvent partager une réponse pour le client indiqué. L’agent reprend ensuite sa réponse.",
+    "questionOpen": "Ouvrir le canal des questions",
+    "questionUnavailable": "Le canal des questions enregistré n’est plus disponible.",
+    "questionToolDisabled": "Les questions aux collègues sont désactivées pour cet agent. Activez son outil de questions dans",
+    "questionTools": "Outils de l’agent"
   },
   "agentLine": {
     "on": "Réponses automatiques activées · {{agent}}",

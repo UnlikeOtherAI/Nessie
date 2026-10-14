@@ -522,7 +522,7 @@
     "modeHelp": {
       "on_request": "Čte a připravuje koncepty, když ho někdo požádá. Cokoli odešle, schvaluje člověk.",
       "draft": "Na každou novou zprávu připraví koncept odpovědi. Každý schvaluje člověk.",
-      "auto": "Na nové zprávy odpovídá sám. Když si neví rady, předá konverzaci člověku."
+      "auto": "Na nové zprávy odpovídá sám."
     },
     "roleFor": "Role pro {{agent}}",
     "unauthorized": "Pozastaveno: osoba, která tuto roli nastavila, už tento kanál nespravuje.",
@@ -539,7 +539,14 @@
     "accessUnavailable": "Na tento kanál nelze přidat agenty.",
     "changeError": "Změnu se nepodařilo uložit. Zkuste to znovu.",
     "openActivity": "Otevřít aktivitu agentů",
-    "anAgent": "Agent"
+    "anAgent": "Agent",
+    "questionChannelFor": "Zeptat se kolegů v · {{agent}}",
+    "questionOff": "Neptat se v projektovém kanálu",
+    "questionHelp": "Kolegové mohou sdílet odpověď pro uvedeného zákazníka. Agent pak pokračuje v odpovědi.",
+    "questionOpen": "Otevřít kanál pro dotazy",
+    "questionUnavailable": "Uložený kanál pro dotazy už není dostupný.",
+    "questionToolDisabled": "Dotazy kolegům jsou pro tohoto agenta vypnuté. Zapněte nástroj pro dotazy v",
+    "questionTools": "Nástrojích agenta"
   },
   "agentLine": {
     "on": "Automatické odpovědi zapnuté · {{agent}}",

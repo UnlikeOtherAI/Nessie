@@ -412,6 +412,13 @@ test('incoming-mail settings and Clients helper tools are callable only on the D
       const input = { accountId: ORG, agentId: USER, mode }
       assert.deepEqual(parseEmailAccountToolArgs(tool, input), input, 'the delegated tool exposes all explicit UI roles')
     }
+    if (tool === 'email_account_clients_access') {
+      const target = { accountId: ORG, agentId: USER, questionChannelId: ORG }
+      assert.deepEqual(parseEmailAccountToolArgs(tool, target), target)
+      assert.throws(() => parseEmailAccountToolArgs(tool, { accountId: ORG, questionChannelId: ORG }))
+      assert.throws(() => parseEmailAccountToolArgs(tool, { ...target, allowed: true }))
+      assert.throws(() => parseEmailAccountToolArgs(tool, { ...target, mode: null }))
+    }
     assert.equal(AGENT_DESIGNER_BLUEPRINT.toolPolicy[tool], true)
     assert.ok(resolved.allowedIds.has(tool), `${tool} must be discoverable in the assembled toolset`)
     assert.deepEqual(authorize(tool, 'shared', delegated, true), { allowed: true }, tool)

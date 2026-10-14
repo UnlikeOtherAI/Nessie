@@ -531,6 +531,8 @@ export type BrowserLoginCardPresenter = z.infer<typeof BrowserLoginCardPresenter
 
 export const AgentCardPresenterSchema = z
   .object({
+    /** Derived from the server-owned Clients binding, never a model-authored template. */
+    clientsQuestion: z.boolean().optional(),
     cardId: z.string().uuid(),
     messageId: z.string().uuid(),
     threadId: z.string().uuid(),
