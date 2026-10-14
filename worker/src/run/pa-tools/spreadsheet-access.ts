@@ -159,7 +159,7 @@ export const openSpreadsheetPage = async (
   // from and by every retained version's own basis, so anything the run says
   // afterwards inherits that boundary.
   recordKnowledgeSpaceRead(context, [space])
-  recordPageVersionRead(context, page)
+  await recordPageVersionRead(context, page)
 
   return { page, space, canWrite: mode === 'write' || canWriteSpace(space, viewer) }
 }

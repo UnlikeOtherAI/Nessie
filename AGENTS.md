@@ -289,6 +289,7 @@ Explicit goal ownership, root technical admission and criterion-linked completio
 - Conversation check-back reminders and their in-context controls follow [ticket-work reminders](docs/standards/ticket-work-reminders.md).
 - Saved recurring-task amendments use `schedule_task` with the existing task ID; the contract and focused `test:conversation-actions` gate are in [personal-assistant tools](docs/standards/personal-assistant-tools.md#amend-recurring-conversation-work).
 - Agent failure replies and versioned run stop/approval/access notices persist typed keys; the client translates conversation rows, previews and copy actions in the viewer's language. See [localization](docs/standards/localization.md) and [conversation verification](docs/testing/conversation-actions.md).
+- Same-page published-base amendments, source-entitled draft review and published-only reading follow [agent documents](docs/standards/agent-documents.md); run `test:document-links` through Turbo on knowledge/API/worker with an exclusive migrated `DATABASE_URL`, and the headless `test:e2e:agent-documents-disclosure` flow for reader changes.
 - This applies to all frontend work: new components, layout changes, styling fixes, and interaction flows.
 
 Lifecycle stage dropdowns, the in-context stage editor and collapsed Records
@@ -312,8 +313,8 @@ before changing role gates or their UI and assistant mirrors.
 Connected-mail inspection, exact-UID mark-as-read and quiet unattended mail outcomes follow
 [connected mailboxes](docs/standards/connected-mailboxes.md#unattended-mail-outcomes-and-read-disposition).
 
-Owner-scoped private PA automatic replies, their Email received permission review and exact-arrival
-`email_trigger_reply` tools follow [email trigger replies](docs/standards/email-trigger-replies.md).
+Owner-scoped private PA automatic replies, their Email received permission review, project-only document
+lookup and locked current-source dispatch through `email_trigger_reply` follow [email trigger replies](docs/standards/email-trigger-replies.md).
 
 Mail reader formatting, received-file access and the headless `test:e2e:mail-reader`
 journey follow [connected mailboxes](docs/standards/connected-mailboxes.md#reading-formatting-and-received-files).

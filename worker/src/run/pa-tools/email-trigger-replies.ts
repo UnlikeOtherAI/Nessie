@@ -1,4 +1,5 @@
 import { parseUserId } from '@nessie/schemas'
+import type { PrismaClient } from '@prisma/client'
 import { emailTriggerReplyConsent, replyToEmailTriggerArrival, EmailTriggerReplyError } from '@nessie/team-admin'
 import { sourcesBeyondOutsideRecipient } from '../execute/disclosure-basis.js'
 import { resolveWorkerAtRestKeyRing } from '../../at-rest-key-ring.js'
@@ -54,11 +55,14 @@ export const runEmailTriggerReplyTool = async (
     encryptionSecret: context.atRestEncryptionKeyRing ?? resolveWorkerAtRestKeyRing(),
     sendMailbox: context.commsMailboxSend, readMailboxMessage: context.commsMailboxRead,
   },
-  async permission => {
+  async (permission, current) => {
     const sink = context.consumedSources
     if (!sink || !context.runContext) throw new EmailTriggerReplyError()
-    await context.runContext.assertContextSources?.()
-    const reviewedDocumentSources = await emailReplyReviewedDocumentSources(context)
+    if (!current) await context.runContext.assertContextSources?.()
+    const sourceContext = current ? { ...context, prisma: current.prisma as PrismaClient } : context
+    const reviewedDocumentSources = await emailReplyReviewedDocumentSources(
+      sourceContext, current?.owner.liveEntitlements,
+    )
     const outside = sourcesBeyondOutsideRecipient(sink, { agentId: context.agentId,
       channelId: permission.scope.targetChannelId, correspondence: {
         scopeType: 'user', scopeId: permission.owner.userId,
