@@ -408,11 +408,13 @@ test('incoming-mail settings and Clients helper tools are callable only on the D
   const resolved = resolveAgentTools(enabled, BUILTIN_TOOL_DEFINITIONS, AGENT_DESIGNER_BLUEPRINT.toolPolicy,
     null, 'shared', { identityToolIds: delegated, liveRequester: true })
   for (const tool of tools) {
-    if (tool === 'email_account_clients_access') for (const mode of ['on_request', 'draft', 'auto', null]) {
+    if (tool === 'email_account_clients_access') for (const mode of ['on_request', 'draft', null]) {
       const input = { accountId: ORG, agentId: USER, mode }
       assert.deepEqual(parseEmailAccountToolArgs(tool, input), input, 'the delegated tool exposes all explicit UI roles')
     }
     if (tool === 'email_account_clients_access') {
+      assert.throws(() => parseEmailAccountToolArgs(tool, { accountId: ORG, agentId: USER, mode: 'auto' }),
+        /Invalid enum value/, 'the assembled Designer tool cannot request unrestricted automatic email')
       const target = { accountId: ORG, agentId: USER, questionChannelId: ORG }
       assert.deepEqual(parseEmailAccountToolArgs(tool, target), target)
       assert.throws(() => parseEmailAccountToolArgs(tool, { accountId: ORG, questionChannelId: ORG }))

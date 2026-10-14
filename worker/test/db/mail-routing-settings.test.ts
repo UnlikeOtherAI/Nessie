@@ -209,7 +209,7 @@ databaseTest('shared incoming actions wake their granted agent once and recheck 
     context, 'legacy helper removal'))?.success, false, 'legacy helper removal cannot remove a responder')
   const otherResponder = await prisma.agent.create({ data: { organizationId: org.id, teamId: team.id,
     name: 'Other named responder', visibility: 'team', ownerUserId: user.id } })
-  assert.equal((await roles(otherResponder.id, 'auto', designerContext))?.success, false,
+  assert.throws(() => roles(otherResponder.id, 'auto', designerContext), /Invalid enum value/,
     'Designer cannot configure unrestricted automatic Clients email')
   const conflict = await roles(otherResponder.id, 'draft', designerContext)
   assert.equal(conflict?.success, false, 'one primary responder is a shared UI/tool invariant')
