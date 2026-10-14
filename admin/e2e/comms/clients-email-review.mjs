@@ -132,7 +132,9 @@ try {
           assert.equal(await page.getByRole('button', { name: 'Send email', exact: true }).count(), 0)
           assert.doesNotMatch(await page.locator('body').innerText(), /PREAMBLE|clients_reply/)
           const writes = fixture.shell.calls.filter(call => call.method === 'POST'
-            && !call.pathname.endsWith('/read')).map(call => call.pathname)
+            && !call.pathname.endsWith('/read')
+            && !['/api/presence/heartbeat', '/api/push-surfaces/heartbeat'].includes(call.pathname))
+            .map(call => call.pathname)
           assert.deepEqual(writes, [], `Cancel causes no extra thread or provider write: ${writes.join(', ')}`)
         }
         assert.deepEqual(errors, [])
