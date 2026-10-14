@@ -6,7 +6,7 @@ import { parseInboundEmail } from '@nessie/agent-mail'
 import {
   AuthorizedActionContextSchema, CLIENTS_REPLY_PURPOSE, CardPostToolInputSchema, CommsAgentWakeJobPayloadSchema,
 } from '@nessie/schemas'
-import { CommsQuestionError, prepareCommsQuestionAnswer, setCommsEndpointAgentAccess } from '@nessie/team-admin'
+import { CommsQuestionError, prepareCommsQuestionAnswer } from '@nessie/team-admin'
 import { withSmtp } from '../../worker/test/db/clients-email-smtp-fixture.js'
 import { message } from '../../worker/test/db/clients-email-fixture.js'
 import { runClientsAskTool } from '../../worker/src/run/pa-tools/clients-question.js'
