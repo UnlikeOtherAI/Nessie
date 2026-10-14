@@ -41,7 +41,7 @@ export const loadWorkflowExecutionActorContext = async (
 ): Promise<AuthorizedActionContext> => {
   const run = await prisma.workflowRun.findUniqueOrThrow({
     where: { id: workflowRunId },
-    select: { executionActorContext: true, organizationId: true, startedByActorId: true,
+    select: { executionActorContext: true, organizationId: true, installationId: true, startedByActorId: true,
       startedByActorType: true, retriedFromWorkflowRunId: true },
   })
   let context = run.executionActorContext
@@ -70,6 +70,12 @@ export const loadWorkflowExecutionActorContext = async (
     || parsed.data.tenant.organizationId !== run.organizationId) {
     throw new Error('Workflow execution authority is missing or inconsistent with its durable starter')
   }
+  const structuralService = parsed.data.actor.actorType === 'service'
+    && parsed.data.actor.actorId === run.installationId
+  if (!structuralService && !await prisma.workflowInstallation.count({ where: {
+    id: run.installationId, organizationId: run.organizationId,
+    ...workflowInstallationInTeamWhere(selectedTeamIdOf(parsed.data.tenant)),
+  } })) throw new Error('Workflow execution selected team does not own its installation')
   if (run.retriedFromWorkflowRunId) {
     const requester = await loadWorkflowAdmissionActorContext(prisma, workflowRunId)
     if (requester.tenant.organizationId !== parsed.data.tenant.organizationId
