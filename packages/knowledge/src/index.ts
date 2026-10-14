@@ -302,6 +302,9 @@ export type {
 } from './transfer/copy.js'
 export { mergeVersionDisclosure, persistVersionDisclosure } from './version-disclosure.js'
 export { canReadKnowledgePageVersion } from './version-disclosure-access.js'
+export { publishedPageProjection, knowledgeVersionCaption } from './published-page-projection.js'
+export { readableKnowledgePage, allKnowledgePageVersionsReadable } from './readable-page.js'
+export { readablePageTree } from './readable-page-tree.js'
 export { readableKnowledgePageVersionsWhere } from './version-disclosure-where.js'
 // Spreadsheets: the write door, the reads, versions and the live-lane payload
 // builders. A separate namespace rather than a flat re-export — the surface is
@@ -320,3 +323,5 @@ export type { TaskSetArtifactRow, TaskSetArtifactFormat } from './task-set-outpu
 export { validateTaskSetArtifactRow } from './task-set-output-render.js'
 
 export { resolveKnowledgeFileVersionSource } from './document-version-source.js'
+
+export { lockNativePage } from './native-page-lock.js'

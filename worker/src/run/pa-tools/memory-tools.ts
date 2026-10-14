@@ -47,7 +47,7 @@ const requireRun = (context: BuiltinToolRuntimeContext, tool: string) => {
   // A customer's or an untrusted event's wake is never offered these
   // (`CONFINED_RUN_MEMORY_TOOL_IDS`); refused here too, whatever reached us.
   if (
-    !context.runContext || !context.memoryCaptureConfig
+    !context.runContext || context.runContext.emailTriggerReply || !context.memoryCaptureConfig
     || isClientsReplyRun(context.actorContext) || confinedInternalEventRun(context.actorContext)
   ) {
     throw new Error(`${tool} is not available here.`)

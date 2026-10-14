@@ -98,7 +98,9 @@ export const useKnowledgeMutations = ({
     }
 
     const created = await createPageMutation.mutateAsync(input)
-    if (publish) await publishPageMutation.mutateAsync({ pageId: created.id })
+    if (publish && created.latestVersion) {
+      await publishPageMutation.mutateAsync({ pageId: created.id, expectedVersionId: created.latestVersion.id })
+    }
     const parentPageId = input.parentPageId ?? null
     if (parentPageId) {
       const parentPath: string[] = []
@@ -141,8 +143,8 @@ export const useKnowledgeMutations = ({
   // Publish and restore are fire-and-forget from their menu items, so they run
   // through `mutate`: the failure lands on the mutation's own error state
   // instead of becoming an unhandled rejection nothing in the tree can see.
-  const publishPage = useCallback((pageId: string): void => {
-    publishPageMutation.mutate({ pageId })
+  const publishPage = useCallback((pageId: string, expectedVersionId: string): void => {
+    publishPageMutation.mutate({ pageId, expectedVersionId })
   }, [publishPageMutation])
 
   const restoreVersion = useCallback((input: { pageId: string; versionId: string }): void => {

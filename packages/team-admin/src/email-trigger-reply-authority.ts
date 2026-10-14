@@ -48,6 +48,7 @@ export const requireEmailReplyOwner = async (
     teamId: teamId!, userId, team: { project: { organizationId } },
   } })) throw new EmailTriggerReplyError()
   return { organizationId, teamId: teamId!, userId,
+    liveEntitlements: live,
     uoaIdentity: actor.actionContext.uoaIdentity,
     isOrganizationAdmin: isAdminRole(live.kind === 'uoa' ? live.organizationRole : member!.role) }
 }

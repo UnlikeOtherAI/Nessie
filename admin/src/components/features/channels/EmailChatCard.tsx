@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
 import type { MailSurfaceDoorwayMetadata } from '@nessie/schemas'
 
-import { mailPath, useConnectedMailAccounts, useConnectedMailConversation } from '../../../facades/mail/hooks'
+import { mailPath, mailReplyPath, useConnectedMailAccounts, useConnectedMailConversation } from '../../../facades/mail/hooks'
 import { useNavigationLayout } from '../../../navigation/mobile-shell'
 import { Dialog } from '../../shared/Dialog'
 import { ConnectedMailConversationView } from '../connected-mail/ConnectedMailConversation'
@@ -25,19 +25,20 @@ export const EmailChatCard = ({ doorway }: Props) => {
       {threadIds.length > 1 ? <p className="chat-card-header">{t('child.mailDoorway.selectedConversations')}</p> : null}
       {accounts.isLoading ? <p className="p-3 text-sm">{t('child.mailDoorway.loadingMail')}</p> : account ? (
         <ul className="email-chat-list">
-          {threadIds.map((threadId) => <EmailChatRow doorway={doorway} key={threadId} threadId={threadId} />)}
+          {threadIds.map((threadId) => <EmailChatRow doorway={doorway} key={threadId}
+            ownAddress={account.address} threadId={threadId} />)}
         </ul>
       ) : <p className="p-3 text-sm" role="status">{t('child.mailDoorway.emailUnavailable')}</p>}
     </ChatCardShell>
   )
 }
 
-const EmailChatRow = ({ doorway, threadId }: Props & { threadId: string }) => {
+const EmailChatRow = ({ doorway, ownAddress, threadId }: Props & { ownAddress: string; threadId: string }) => {
   const { t, i18n } = useTranslation('channels')
   const navigate = useNavigate()
   const layout = useNavigationLayout()
   const previewId = useId()
-  const address = { accountId: doorway.accountId, source: doorway.source }
+  const address = { accountId: doorway.accountId, source: doorway.source, folder: doorway.folder }
   const conversation = useConnectedMailConversation(address, threadId)
   const [expanded, setExpanded] = useState(false)
   const [open, setOpen] = useState(false)
@@ -88,9 +89,9 @@ const EmailChatRow = ({ doorway, threadId }: Props & { threadId: string }) => {
       ) : null}
       <Dialog onClose={() => setOpen(false)} open={open && Boolean(readable)} size="full" title={message.subject || t('emailCard.noSubject')}>
         <div className="flex min-h-0 flex-1 flex-col overflow-y-auto p-4">
-          <ConnectedMailConversationView conversation={readable!} onReply={(reply) => {
+          <ConnectedMailConversationView conversation={readable!} ownAddress={ownAddress} onReply={(reply, mode) => {
             setOpen(false)
-            navigate(`${mailPath(address)}/compose?threadId=${encodeURIComponent(reply.threadId)}&reply=${encodeURIComponent(reply.id)}`)
+            navigate(mailReplyPath(address, reply, mode))
           }} />
         </div>
       </Dialog>

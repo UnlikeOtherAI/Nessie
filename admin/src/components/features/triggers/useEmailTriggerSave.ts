@@ -8,9 +8,11 @@ import type { SavedAgentTrigger } from '../../../facades/triggers/hooks'
 import type { TriggerFormState } from './trigger-config'
 import { emailAccountChoice } from './email-trigger-form'
 
-const setupErrorKeys: Readonly<Record<string, string>> = {
+export const emailTriggerSetupErrorKeys: Readonly<Record<string, string>> = {
   EMAIL_TRIGGER_INBOX_OVERRIDE: 'emailReceived.routingConflict',
   EMAIL_TRIGGER_READER_CONFLICT: 'emailReceived.routingConflict',
+  EMAIL_TRIGGER_DESTINATION_UNAVAILABLE: 'emailReceived.destinationUnavailable',
+  EMAIL_TRIGGER_DESTINATION_MEMBERSHIP_REQUIRED: 'emailReceived.destinationJoinRequired',
   EMAIL_TRIGGER_DESTINATION_CONFLICT: 'emailReceived.destinationConflict',
   EMAIL_TRIGGER_CORRESPONDENT_REQUIRED: 'emailReceived.chooseCorrespondent',
   EMAIL_TRIGGER_AUTOMATIC_UNAVAILABLE: 'emailReceived.automaticUnavailable',
@@ -20,10 +22,12 @@ const setupErrorKeys: Readonly<Record<string, string>> = {
 }
 
 /** Email setup effects stay beside their one writer, while the common dialog owns the draft. */
-export const useEmailTriggerSave = ({ onSaved, closeSaved, setError, form, enabled, personalAssistant }: {
+export const useEmailTriggerSave = ({ onSaved, closeSaved, setError, onJoinRequired,
+  form, enabled, personalAssistant }: {
   onSaved: (trigger: SavedAgentTrigger) => void
   closeSaved: () => void
   setError: (message: string) => void
+  onJoinRequired: (channelId: string) => void
   form: TriggerFormState; enabled: boolean; personalAssistant: boolean
 }) => {
   const { t } = useTranslation('triggers')
@@ -43,13 +47,16 @@ export const useEmailTriggerSave = ({ onSaved, closeSaved, setError, form, enabl
     if (personalAssistant && state.replyBehavior !== 'review' && !state.senderAccount) {
       setError(t('emailReceived.chooseCorrespondent')); return
     }
+    const targetChannelId = personalAssistant
+      ? pinnedChannelId || form.targetChannelId : form.targetChannelId || pinnedChannelId
+    const targetThreadId = pinnedThreadId && (!form.targetChannelId || form.targetChannelId === pinnedChannelId)
+      ? pinnedThreadId : undefined
     try {
       const saved = await save.mutateAsync({ agentId: form.agentId, account: state.account,
         senderAccount: state.senderAccount, name: form.name.trim() || t('emailReceived.label'),
         instructions: clientsRole ? '' : form.prompt ?? '', replyBehavior: state.replyBehavior,
-        ...(personalAssistant && (pinnedChannelId || form.targetChannelId)
-          ? { targetChannelId: pinnedChannelId || form.targetChannelId } : {}),
-        ...(personalAssistant && pinnedThreadId ? { targetThreadId: pinnedThreadId } : {}) })
+        ...(!clientsRole && targetChannelId ? { targetChannelId } : {}),
+        ...(!clientsRole && targetThreadId ? { targetThreadId } : {}) })
       if (saved.kind === 'clients') {
         closeSaved()
         void navigate(saved.source.settingsUrl)
@@ -58,7 +65,9 @@ export const useEmailTriggerSave = ({ onSaved, closeSaved, setError, form, enabl
         void navigate(triggerUrl(saved.trigger.id))
       } else { onSaved(saved.trigger); closeSaved() }
     } catch (error) {
-      const key = error instanceof ApiClientError && error.code ? setupErrorKeys[error.code] : undefined
+      if (error instanceof ApiClientError && error.code === 'EMAIL_TRIGGER_DESTINATION_MEMBERSHIP_REQUIRED'
+        && targetChannelId) onJoinRequired(targetChannelId)
+      const key = error instanceof ApiClientError && error.code ? emailTriggerSetupErrorKeys[error.code] : undefined
       setError(key ? t(key) : formErrorMessage(error, t('errors.saveFailed')))
     }
   } }

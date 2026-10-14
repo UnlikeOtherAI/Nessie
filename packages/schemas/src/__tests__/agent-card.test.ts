@@ -11,12 +11,7 @@ import {
 } from '../agent-card.js'
 import { DashboardPresentationMessageMetadataSchema } from '../dashboard-presentation.js'
 
-const baseSpec = {
-  actions: [{ key: 'ok', label: 'OK', style: 'primary' as const, submits: true }],
-  blocks: [{ markdown: 'Ship it?', type: 'text' as const }],
-  schemaVersion: 1 as const,
-  title: 'Deploy hotfix',
-}
+import { baseSpec } from './agent-card-fixture.js'
 
 test('a minimal card is valid', () => {
   assert.equal(AgentCardSpecSchema.safeParse(baseSpec).success, true)
@@ -151,97 +146,6 @@ test('field keys must be unique across inputs and secrets', () => {
   })
   assert.equal(result.success, false)
   assert.match(result.error?.issues[0]?.message ?? '', /unique/i)
-})
-
-test('action keys must be unique', () => {
-  const result = AgentCardSpecSchema.safeParse({
-    ...baseSpec,
-    actions: [
-      { key: 'ok', label: 'OK', style: 'primary', submits: true },
-      { key: 'ok', label: 'Fine', style: 'secondary', submits: true },
-    ],
-  })
-  assert.equal(result.success, false)
-})
-
-test('a card with inputs needs a submitting action', () => {
-  const result = AgentCardSpecSchema.safeParse({
-    ...baseSpec,
-    actions: [{ key: 'cancel', label: 'Cancel', style: 'secondary', submits: false }],
-    blocks: [{ input: 'text', key: 'note', label: 'Note', type: 'input' }],
-  })
-  assert.equal(result.success, false)
-  assert.match(result.error?.issues[0]?.message ?? '', /submits/)
-})
-
-test('a card action claims before navigating inside the app', () => {
-  assert.equal(
-    AgentCardSpecSchema.safeParse({
-      ...baseSpec,
-      actions: [
-        { key: 'send', label: 'Send', style: 'primary', submits: true },
-        { collectsValues: true, href: '/mail/mailbox/account/compose', key: 'edit', label: 'Edit', style: 'secondary', submits: false },
-      ],
-    }).success,
-    true,
-  )
-  assert.equal(
-    AgentCardSpecSchema.safeParse({
-      ...baseSpec,
-      actions: [{ href: 'https://example.test', key: 'edit', label: 'Edit', style: 'secondary', submits: true }],
-    }).success,
-    false,
-  )
-  assert.equal(
-    AgentCardSpecSchema.safeParse({
-      ...baseSpec,
-      actions: [{ href: '/\\evil.test', key: 'edit', label: 'Edit', style: 'secondary', submits: true }],
-    }).success,
-    false,
-  )
-  assert.equal(
-    AgentCardSpecSchema.safeParse({
-      ...baseSpec,
-      actions: [{ href: '/mail', key: 'send', label: 'Send', style: 'primary', submits: false }],
-    }).success,
-    false,
-  )
-  assert.equal(
-    AgentCardSpecSchema.safeParse({
-      ...baseSpec,
-      actions: [{ href: 'mail', key: 'edit', label: 'Edit', style: 'secondary', submits: true }],
-    }).success,
-    false,
-  )
-  assert.equal(
-    AgentCardSpecSchema.safeParse({
-      ...baseSpec,
-      actions: [{ href: '/mail%2fescape', key: 'edit', label: 'Edit', style: 'secondary', submits: true }],
-    }).success,
-    false,
-  )
-  assert.equal(
-    AgentCardSpecSchema.safeParse({
-      ...baseSpec,
-      actions: [{ href: '/mail\nunsafe', key: 'edit', label: 'Edit', style: 'secondary', submits: true }],
-    }).success,
-    false,
-  )
-  assert.equal(
-    AgentCardSpecSchema.safeParse({
-      ...baseSpec,
-      actions: [{ collectsValues: true, key: 'edit', label: 'Edit', style: 'secondary', submits: false }],
-    }).success,
-    false,
-  )
-  assert.equal(
-    AgentCardSpecSchema.safeParse({
-      ...baseSpec,
-      blocks: [{ key: 'token', label: 'Token', type: 'secret', destination: { kind: 'vault_secret', name: 'TEST_TOKEN', scopeType: 'personal' } }],
-      actions: [{ collectsValues: true, href: '/mail', key: 'edit', label: 'Edit', style: 'secondary', submits: false }],
-    }).success,
-    false,
-  )
 })
 
 test('a select needs options and a non-select refuses them', () => {

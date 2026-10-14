@@ -590,7 +590,14 @@
         "shared": "Odpověď sdílena",
         "customerMessage": "Zpráva zákazníka",
         "unavailable": "Tento zákaznický dotaz už není dostupný. Před sdílením odpovědi si přečtěte nejnovější dotaz.",
-        "accessUnavailable": "Přístup je dočasně nedostupný. Odpověď nebyla sdílena. Zkuste to znovu."
+        "accessUnavailable": "Přístup je dočasně nedostupný. Odpověď nebyla sdílena. Zkuste to znovu.",
+        "delivery": {
+          "resuming": "Odpověď byla sdílena; zákazníkův agent pokračuje.",
+          "sent": "Odpověď byla odeslána tomuto zákazníkovi.",
+          "access_required": "Odpověď se zastavila, protože přístup nešlo ověřit. Požádejte správce účtu o kontrolu přístupu; sdílená odpověď je uložená.",
+          "review_required": "Odpověď vyžaduje kontrolu. Požádejte správce účtu, aby ji zkontroloval v aktivitě zákazníka.",
+          "stopped": "Odpověď nebyla odeslána. Požádejte správce účtu o kontrolu aktivity zákazníka; sdílená odpověď je uložená."
+        }
       }
     },
     "documentTarget": {

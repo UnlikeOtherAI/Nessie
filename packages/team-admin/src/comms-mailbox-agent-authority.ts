@@ -1,6 +1,6 @@
 import type { PrismaClient } from '@prisma/client'
 import { prepareUoaEntitlementRead, resolveLiveEntitlementDecision,
-  type PreparedUoaEntitlementRead } from '@nessie/runtime'
+  type PreparedUoaEntitlementRead, type ResolveLiveEntitlementsDeps } from '@nessie/runtime'
 
 import { findAgentChannelRole } from './comms-channel-responder.js'
 import { authorizeCommsEndpointMonitor, authorizeCommsEndpointReader } from './comms-endpoint-monitor.js'
@@ -42,6 +42,7 @@ export const authorizeCommsMailboxAgent = async (
 /** Prepare standing grantor/monitor UOA reads before a domain transaction takes Clients locks. */
 export const prepareCommsMailboxAgentAuthority = async (
   prisma: PrismaClient, input: Parameters<typeof commsMailboxAgentAuthority>[1],
+  deps: ResolveLiveEntitlementsDeps = {},
 ) => {
   const [endpoint, role] = await Promise.all([
     prisma.commsEndpoint.findUnique({ where: { id: input.endpointId }, select: {
@@ -54,14 +55,14 @@ export const prepareCommsMailboxAgentAuthority = async (
     const prepared = await Promise.all([...new Set([role.grantorUserId, endpoint.monitorUserId])].map(async userId =>
       [userId, await prepareUoaEntitlementRead(prisma, {
         organizationId: endpoint.organizationId, userId, allowStoredIdentity: true,
-      })] as const))
+      }, deps)] as const))
     for (const [userId, receipt] of prepared) reads.set(userId, receipt)
   }
   const resolve: typeof resolveLiveEntitlementDecision = (client, principal) => {
     if (!endpoint || principal.organizationId !== endpoint.organizationId || !reads.has(principal.userId)) {
       return Promise.resolve({ status: 'denied' })
     }
-    return resolveLiveEntitlementDecision(client, principal, { preparedUoaRead: reads.get(principal.userId)! })
+    return resolveLiveEntitlementDecision(client, principal, { ...deps, preparedUoaRead: reads.get(principal.userId)! })
   }
   return (client: PrismaClient) => commsMailboxAgentAuthority(client, input, resolve)
 }

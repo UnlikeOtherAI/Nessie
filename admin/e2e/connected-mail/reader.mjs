@@ -5,6 +5,8 @@ import { chromium } from 'playwright-core'
 import { createMailFixtures } from './fixtures.mjs'
 import { adminUrl, startAdmin, warmAdmin } from './servers.mjs'
 import { pngOf } from '../comms/attachment-fixtures.mjs'
+import { replyAllJourneys } from './reply-all.mjs'
+import { replyEditJourneys } from './reply-edit.mjs'
 
 const artifacts = resolve(process.env.NESSIE_MAIL_READER_ARTIFACTS_DIR || 'e2e/screenshots/mail-reader')
 const picture = pngOf(480, 320, [46, 94, 140])
@@ -95,7 +97,7 @@ const server = await startAdmin()
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined, headless: true })
 try {
   await warmAdmin(browser, '/mail')
-  for (const source of ['gmail', 'mailbox']) for (const width of [1280, 390]) {
+  if (!process.argv.includes('--reply-all-only')) for (const source of ['gmail', 'mailbox']) for (const width of [1280, 390]) {
     const fixture = fixtureFor(source)
     const context = await browser.newContext({ viewport: { width, height: 900 }, acceptDownloads: true })
     await context.addInitScript(() => {
@@ -195,5 +197,7 @@ try {
       console.log(`PASS ${source} ${width}: HTML, plain links, image/PDF/text previews and exact download bytes`)
     } finally { await context.close() }
   }
+  await replyAllJourneys(browser, adminUrl, artifacts)
+  await replyEditJourneys(browser, adminUrl, artifacts)
   console.log(`Evidence: ${artifacts}`)
 } finally { await browser.close(); await server.stop() }

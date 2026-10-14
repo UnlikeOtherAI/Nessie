@@ -15,6 +15,7 @@ import {
   toChannelSlug,
 } from '../channel-slugs.js'
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from '../tool-types.js'
+import { channelOwningProject, channelReferenceProjectSelect } from '../channel-reference.js'
 import {
   buildVisibleChannelWhere,
   resolveRunTeamId,
@@ -34,7 +35,8 @@ const toChannelRef = (channel: ChannelRecord) => {
   return {
     label: channel.label,
     slug: channel.slug,
-    team: { name: channel.teamName, project: { name: channel.projectName } },
+    project: { id: channel.projectId, name: channel.projectName, channelRoot: channel.scope === 'standalone' },
+    team: { name: channel.teamName },
   }
 }
 
@@ -63,12 +65,8 @@ export const runChannelListTool = async (
       archivedAt: true,
       decisionPolicy: true,
       agentBindings: { select: { agentId: true, principalUserId: true } },
-      team: {
-        select: {
-          name: true,
-          project: { select: { name: true } },
-        },
-      },
+      ...channelReferenceProjectSelect,
+      team: { select: { name: true } },
     },
     take,
   })
@@ -82,6 +80,8 @@ export const runChannelListTool = async (
 
   const lines = channels.map((channel, index) =>
     `${index + 1}. ${formatChannelRef(channel)} | channelId=${channel.id} | visibility=${channel.visibility}`
+    + ` | projectId=${channelOwningProject(channel)?.id ?? 'none'}`
+    + ` | scope=${channel.project?.channelRoot ? 'standalone' : channel.project ? 'project' : 'none'}`
     + ` | slug=${getScopedChannelSlug(channel)}`
     + ` | archived=${channel.archivedAt ? 'yes' : 'no'}`
     + (channel.topic ? ` | topic="${channel.topic}"` : ''),
@@ -135,18 +135,14 @@ export const runChannelFindTool = async (
       slug: true,
       type: true,
       visibility: true,
-      team: {
-        select: {
-          name: true,
-          project: { select: { name: true } },
-        },
-      },
+      ...channelReferenceProjectSelect,
+      team: { select: { name: true } },
     },
     take,
   })).filter(
     (channel) =>
       !scopedTarget
-      || toChannelSlug(channel.team?.project.name ?? '') === scopedTarget.projectSlug,
+      || toChannelSlug(channelOwningProject(channel)?.name ?? '') === scopedTarget.projectSlug,
   )
 
   // Same obligation as `channel_list`: a match found through the person's own
@@ -159,7 +155,8 @@ export const runChannelFindTool = async (
 
   const lines = channels.map(
     (channel) =>
-      `${formatChannelRef(channel)} | channelId=${channel.id} | slug=${getScopedChannelSlug(channel)} | visibility=${channel.visibility}`,
+      `${formatChannelRef(channel)} | channelId=${channel.id} | slug=${getScopedChannelSlug(channel)}`
+      + ` | projectId=${channelOwningProject(channel)?.id ?? 'none'} | visibility=${channel.visibility}`,
   )
 
   return {
@@ -313,12 +310,8 @@ export const runChannelJoinTool = async (
       label: true,
       visibility: true,
       archivedAt: true,
-      team: {
-        select: {
-          name: true,
-          project: { select: { name: true } },
-        },
-      },
+      ...channelReferenceProjectSelect,
+      team: { select: { name: true } },
     },
   })
   if (!channel || channel.organizationId !== organizationId) {

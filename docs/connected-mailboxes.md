@@ -62,6 +62,18 @@ composer without sending it; a later agent send still goes through the existing
 approval rules. Gmail draft doorways render their owner-authorized live preview
 in chat with the same human Send and Edit choices.
 
+The shared reader offers **Reply all** when the original has other recipients.
+It opens the same composer as Reply, keeping the discussion's project mailbox
+in To/Cc, excluding the selected From account, removing duplicate addresses and
+leaving Bcc empty. Review and edit the recipients before Send. Reply and Reply
+all retain separate unsent drafts across Back and reload. Both retain the
+original RFC reply reference; Gmail also retains its provider thread.
+The ordinary `mailbox_compose` tool offers `replyAll: true` for the same reviewed
+card, using an exact IMAP UID/epoch or Gmail thread and provider message ID.
+Its Edit doorway preserves the server's frozen reply reference alongside your
+editable fields. This option never grants unattended sending or expands private
+automatic/customer-question replies. Verification: [Reply all](testing/mail-reply-all.md).
+
 This is agent email **Model A**. The other model gives an agent its own hosted
 address on the deployment's Amazon SES account, with a real mailbox surface
 inside Nessie — that is [agent-email.md](agent-email.md), and it is configured by

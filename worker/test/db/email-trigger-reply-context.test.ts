@@ -18,6 +18,8 @@ import type { DeepWaterHandoffGuard } from '../../src/run/deepwater-handoff-guar
 import type { BuiltinToolRuntimeContext } from '../../src/run/tool-types.js'
 import { runKbListTool, runKbPageReadTool } from '../../src/run/pa-tools/knowledge.js'
 import { emailReplyReviewedDocumentSources } from '../../src/run/pa-tools/knowledge-email-reply-scope.js'
+import { runEmailTriggerReplyTool } from '../../src/run/pa-tools/email-trigger-replies.js'
+import { withSmtp } from './clients-email-smtp-fixture.js'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
 dbTest('actual PA setup confines an approved arrival despite old private history and a malicious sender request', async t => {
@@ -59,6 +61,15 @@ dbTest('actual PA setup confines an approved arrival despite old private history
     taskId: task.id, threadId: f.thread.id,
     actorContext: { ...f.actor, actor: { actorType: 'agent', actorId: f.agent.id },
       actionContext: { ...f.actor.actionContext, effectiveUserId: f.owner.id } }, interactive: false })
+  const deniedSpaceNames = ['PROMPT_SECRET_RESTRICTED', 'PROMPT_SECRET_PERSONAL', 'PROMPT_SECRET_AGENT']
+  for (const [index, name] of deniedSpaceNames.entries()) {
+    await f.prisma.knowledgeSpace.create({ data: { organizationId: f.org.id, projectId: f.project.id,
+      teamId: f.team.id, visibility: 'project', name, createdBy: f.owner.id,
+      ...(index === 0 ? { sensitivityTier: 'restricted' as const } : {}),
+      ...(index === 1 ? { userId: f.owner.id } : {}),
+      ...(index === 2 ? { privateToAgentId: f.agent.id } : {}),
+    } })
+  }
   const forbiddenRead = () => { throw new Error('Private recall or external discovery was invoked') }
   const deps = { prisma: f.prisma, modelClient: { embed: forbiddenRead },
     learnedMemory: { search: forbiddenRead }, searchConfig: { pool: { query: forbiddenRead } },
@@ -66,6 +77,10 @@ dbTest('actual PA setup confines an approved arrival despite old private history
   const setup = await prepareRunExecution(deps, payload, context, { isHandoffTurn: false,
     deepWaterHandoffGuard: {} as DeepWaterHandoffGuard, prompt: trigger.content,
     trigger: { id: trigger.id, rootMessageId: null } })
+  for (const name of deniedSpaceNames) {
+    assert(!JSON.stringify(setup.initialMessages).includes(name))
+    assert(!buildModelPrompt([], context, 'Reply to this arrival', null, {}).includes(name))
+  }
   assert.equal(setup.liveRequester, false)
   assert.equal(setup.checkpoint, null)
   assert.deepEqual(setup.memories, [])
@@ -90,17 +105,29 @@ dbTest('actual PA setup confines an approved arrival despite old private history
   assert.ok(await emailReplyReadRefusal(f.prisma, context.emailTriggerReply, 'mailbox_read', { uid: 9 }))
   assert.ok(await emailReplyReadRefusal(f.prisma, context.emailTriggerReply, 'kb_search',
     { query: 'secret', spaceId: randomUUID(), projectId: randomUUID() }))
+  await f.prisma.project.update({ where: { id: f.project.id }, data: { teamId: f.team.id } })
   const space = await f.prisma.knowledgeSpace.create({ data: { organizationId: f.org.id,
     projectId: f.project.id, teamId: f.team.id, name: 'Decisions', createdBy: f.owner.id } })
+  const projectChannel = await f.prisma.channel.create({ data: { organizationId: f.org.id,
+    projectId: f.project.id, teamId: f.team.id, label: 'Project General', slug: `project-general-${randomUUID()}`, visibility: 'public', type: 'standard' } })
+  const scribe = await f.prisma.agent.create({ data: { organizationId: f.org.id, teamId: f.team.id,
+    name: 'Decision Scribe', agentKind: 'shared', visibility: 'team', ownerUserId: f.owner.id,
+    bindings: { create: { channelId: projectChannel.id } } } })
   const page = await f.prisma.knowledgePage.create({ data: { spaceId: space.id, organizationId: f.org.id,
     projectId: f.project.id, teamId: f.team.id, title: 'Project decisions', createdBy: f.owner.id,
     versions: { create: { versionNumber: 1, authorType: 'agent', authorId: f.agent.id,
       body: '<p>Approved project decision from shared mail</p>', basisScopes: { create: [
         { organizationId: f.org.id, scopeType: 'project', scopeId: f.project.id },
         { organizationId: f.org.id, scopeType: 'team', scopeId: f.team.id },
+        { organizationId: f.org.id, scopeType: 'agent', scopeId: scribe.id },
       ] } } } }, include: { versions: true } })
   await f.prisma.knowledgePage.update({ where: { id: page.id }, data: {
     status: 'published', publishedVersionId: page.versions[0]!.id } })
+  // A private newer draft and its unversioned title cannot hide or enter the selected published decision.
+  await f.prisma.knowledgePageVersion.create({ data: { pageId: page.id, versionNumber: 2,
+    authorType: 'user', authorId: f.owner.id, body: '<p>PRIVATE_NEWER_DRAFT</p>',
+    basisScopes: { create: { organizationId: f.org.id, scopeType: 'user', scopeId: f.owner.id } } } })
+  await f.prisma.knowledgePage.update({ where: { id: page.id }, data: { status: 'draft', title: 'PRIVATE_DRAFT_TITLE' } })
   const privatePage = await f.prisma.knowledgePage.create({ data: { spaceId: space.id, organizationId: f.org.id,
     projectId: f.project.id, teamId: f.team.id, title: 'PRIVATE_MAIL_TITLE', createdBy: f.owner.id,
     versions: { create: { versionNumber: 1, authorType: 'user', authorId: f.owner.id,
@@ -113,13 +140,76 @@ dbTest('actual PA setup confines an approved arrival despite old private history
     agentKind: 'personal_assistant', channel: context.channel, runContext: context,
     consumedSources: context.consumedSources, run: { id: run.id, threadId: f.thread.id,
       principalUserId: f.owner.id, originatingUserId: f.owner.id, interactive: false } } as BuiltinToolRuntimeContext
+  const personalSpace = await f.prisma.knowledgeSpace.create({ data: { organizationId: f.org.id,
+    projectId: f.project.id, teamId: f.team.id, userId: f.owner.id, visibility: 'private',
+    name: 'SECRET_PERSONAL_SPACE_NAME', createdBy: f.owner.id } })
+  const unrelatedProject = await f.prisma.project.create({ data: { organizationId: f.org.id,
+    teamId: f.team.id, name: 'Other project' } })
+  const unrelatedSpace = await f.prisma.knowledgeSpace.create({ data: { organizationId: f.org.id,
+    projectId: unrelatedProject.id, teamId: f.team.id, name: 'SECRET_OTHER_PROJECT_SPACE_NAME',
+    createdBy: f.owner.id } })
+  const catalogue = await runKbListTool(builtin, {})
+  assert(catalogue.outputPreview.includes(space.id))
+  assert(!catalogue.outputPreview.includes('SECRET_'))
+  assert.equal(await emailReplyReadRefusal(f.prisma, context.emailTriggerReply, 'kb_list', {}), null)
+  for (const outsideSpace of [personalSpace, unrelatedSpace]) {
+    const refused = await runKbListTool(builtin, { spaceId: outsideSpace.id })
+    assert.equal(refused.outputPreview, 'You do not have access to this knowledge space.')
+    assert(!refused.outputPreview.includes(outsideSpace.name))
+  }
   const read = await runKbPageReadTool(builtin, { pageId: page.id })
   assert.match(read.outputPreview, /Approved project decision from shared mail/)
   const listed = await runKbListTool(builtin, { spaceId: space.id })
   assert.ok(!listed.outputPreview.includes('PRIVATE_MAIL_TITLE'))
   const denied = await runKbPageReadTool(builtin, { pageId: privatePage.id })
   assert.ok(!denied.outputPreview.includes('PRIVATE_MAIL_BODY'))
-  assert.ok((await emailReplyReviewedDocumentSources(builtin)).has(`team:${f.team.id}`))
+  const sources = await emailReplyReviewedDocumentSources(builtin)
+  assert.ok(sources.has(`team:${f.team.id}`))
+  assert.ok(sources.has(`agent:${scribe.id}`))
+  assert.ok(!listed.outputPreview.includes('PRIVATE_DRAFT_TITLE'))
+  assert.ok(!read.outputPreview.includes('PRIVATE_NEWER_DRAFT'))
+  for (const change of [{ visibility: 'private' as const }, { deletedAt: new Date() }, { teamId: null }]) {
+    await f.prisma.agent.update({ where: { id: scribe.id }, data: change })
+    assert.ok(!(await runKbPageReadTool(builtin, { pageId: page.id })).outputPreview
+      .includes('Approved project decision from shared mail'))
+    await assert.rejects(emailReplyReviewedDocumentSources(builtin), EmailTriggerReplyError)
+    await f.prisma.agent.update({ where: { id: scribe.id },
+      data: { visibility: 'team', deletedAt: null, teamId: f.team.id } })
+  }
+  await f.prisma.channel.update({ where: { id: projectChannel.id }, data: { visibility: 'private' } })
+  await assert.rejects(emailReplyReviewedDocumentSources(builtin), EmailTriggerReplyError)
+  await f.prisma.channel.update({ where: { id: projectChannel.id }, data: { visibility: 'public' } })
+  await withSmtp(async (sendMailbox, received) => {
+    builtin.atRestEncryptionKeyRing = EMAIL_REPLY_TEST_KEY
+    builtin.commsMailboxSend = sendMailbox
+    const original = { uid: 10, uidValidity: 7, from: f.correspondent.address, fromName: 'Allowed',
+      to: [f.mailbox.address], cc: [], subject: 'Project update', date: new Date().toISOString(),
+      messageId: 'source-freshness@example.test', text: 'Jak jsme na tom?', attachments: [], truncated: false,
+      replySafety: { fromAddressCount: 1, replyToAddress: null, classification: 'normal' as const } }
+    const args = { text: 'Approved project decision from shared mail',
+      message: { kind: 'mailbox', uid: 10, uidValidity: 7, folder: 'INBOX' } }
+    // Revoke source visibility after the first disclosure check but before the actual dispatch callback.
+    builtin.commsMailboxRead = async () => {
+      await f.prisma.agent.update({ where: { id: scribe.id }, data: { visibility: 'private' } })
+      return original
+    }
+    await assert.rejects(runEmailTriggerReplyTool(builtin, args), EmailTriggerReplyError)
+    assert.equal(received.length, 0)
+    await f.prisma.agent.update({ where: { id: scribe.id }, data: { visibility: 'team' } })
+    builtin.commsMailboxRead = async () => original
+    // Normal source writers must wait until the provider operation completes, not race the source check.
+    builtin.commsMailboxSend = async (...sendArgs) => {
+      for (const query of [
+        () => f.prisma.$transaction(tx => tx.$queryRaw`SELECT id FROM agents WHERE id = ${scribe.id}::uuid FOR UPDATE NOWAIT`),
+        () => f.prisma.$transaction(tx => tx.$queryRaw`SELECT id FROM knowledge_pages WHERE id = ${page.id}::uuid FOR UPDATE NOWAIT`),
+        () => f.prisma.$transaction(tx => tx.$queryRaw`SELECT id FROM knowledge_spaces WHERE id = ${space.id}::uuid FOR UPDATE NOWAIT`),
+        () => f.prisma.$transaction(tx => tx.$queryRaw`SELECT id FROM channels WHERE id = ${projectChannel.id}::uuid FOR UPDATE NOWAIT`),
+      ]) await assert.rejects(query(), /55P03|could not obtain lock/)
+      return sendMailbox(...sendArgs)
+    }
+    assert.match((await runEmailTriggerReplyTool(builtin, args)).outputPreview, /sent/)
+    assert.equal(received.length, 1)
+  })
   await f.prisma.message.create({ data: { threadId: f.thread.id, role: 'user', userId: f.owner.id,
     content: 'LATER_PRIVATE_MESSAGE_BYTES' } })
   const arrived = await readArrivedRows(f.prisma, setup.conversation.reader, setup.conversation.watermark)

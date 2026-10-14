@@ -46,6 +46,27 @@ an explicit Inbox action that would send arrivals elsewhere. Options and saved
 results expose the root, explicit and effective Inbox actions and the generic
 reader wake, so choosing a root reader cannot imply it owns a conflicting Inbox.
 
+Shared Review exposes the ordinary Channel selector. UI and `email_trigger_setup`
+may select an already-bound, caller-readable channel in the selected team through
+`targetChannelId` (and a matching existing `targetThreadId`). The canonical
+reader writer validates the binding, current team and channel visibility inside
+its account transaction. Explicit setup edits the same account reader trigger;
+omitting the destination preserves its saved channel, never silently moves it
+back to a private home. Existing Email received Edit invokes the same readable, bound destination
+validator under the account/trigger locks after preparing the live selected-team
+requester proof. A channel move resolves a matching destination thread; omitting
+it preserves the existing target. The trigger ID, email source and filter survive
+that edit, and project-qualified channel labels distinguish each General.
+The captured launch person must remain a channel member, even in a public room:
+ordinary readable browsing does not grant standing unattended posts. Setup and
+Edit check the saved person, not just the current editor; omitted destinations
+are rechecked without moving them. A typed membership refusal leaves the draft
+open and links to the existing channel so the person can join. HTTP and MCP
+never join a person silently, and dispatch retains its current roster fence.
+The generic trigger update MCP mirror carries the same live actor context and
+refuses unattended shared email destination changes. Private PA watches retain their own private channel/child restriction;
+Clients Draft uses its separate customer and Ask colleagues in destinations.
+
 For an enrolled shared mailbox, Draft setup calls
 `setCommsEndpointAgentAccess`. Existing responder conflicts remain canonical:
 setup never demotes or replaces another primary agent. Clients replies use the
@@ -76,7 +97,14 @@ agent management. Reading legacy filters never stamps a new source or consent.
 or Designer requester. They reuse fresh UOA authority and the same options and
 configuration writer as HTTP. Ordinary grants, shared-room PA presences and
 unattended work do not acquire this capability. Strict input parsing happens
-before audit or approval persistence; neither tool activates automatic-reply
+before audit or approval persistence. On the live private PA, omit `agentId` to
+address that exact PA rather than searching `agent_list`, which is not the PA's
+self-discovery surface. The setup read returns its resolved `agentId`; a write
+without destination overrides keeps the current exact private channel and child
+thread. An explicit agent ID remains supported. Designer must name its target
+agent explicitly and never defaults to its own global identity. Self discovery
+does not broaden selected-team visibility or create account/tool grants.
+Neither tool activates automatic-reply
 consent. Caller-visible mailboxes remain selectable when an agent lacks read
 access or mail tools. The builder explains that blocker, links to the account's
 existing Access controls, and refuses setup without writing a grant. Verified
@@ -103,3 +131,16 @@ The Social comment selector offers only supported Facebook/Instagram providers.
 Email or SMS endpoints never acquire a misleading reconnect-for-comments option.
 Email received rows describe actual source facts and have no Run now action: a
 provider arrival supplies the message reference required by scoped admission.
+
+Canonical shared reader arrivals and queued-run retries admit the explicitly
+selected, currently readable and bound selected-team destination. They recheck
+the real account/source, captured launch person, current read/tool grant, routing
+trigger ID and effective folder choice; changing Inbox to No action or removing
+the binding closes an old queued receipt. Shared Review does not borrow private
+PA automatic consent or clear private/provider source lineage. Private PA and
+legacy personal notifications retain their immutable owner-home checks.
+
+The focused local headless `test:e2e:agent-triggers -- --email-membership-only`
+journey verifies the Create/Edit Join refusal and canonical channel doorway at
+390 and 1280 pixels; the real database setup/queued-launch cases remain in
+`test:mail-product` through Turbo with `DATABASE_URL` exported.
