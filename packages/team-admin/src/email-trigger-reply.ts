@@ -26,7 +26,9 @@ export const readEmailReplyProviderFacts = async (prisma: PrismaClient,
   const original = await getGmailMessage(gmailFetch(deps), credential.credential.accessToken, message.messageId)
   if (!original.replyHeaders || original.messageId !== message.messageId || original.threadId !== message.threadId
     || original.replyHeaders.filter(header => header.name.toLowerCase() === 'from').length !== 1
-    || original.replyHeaders.some(header => /[\r\n]/.test(header.name + header.value))) throw new EmailTriggerReplyError()
+    || original.replyHeaders.some(header => /[\r\n]/.test(header.name + header.value))) {
+    throw new EmailTriggerReplyError()
+  }
   const facts = await parseInboundEmail(original.replyHeaders.map(header => `${header.name}: ${header.value}`)
     .join('\r\n') + '\r\n\r\n')
   return { subject: original.subject, messageId: original.messageId, threadId: original.threadId,
@@ -55,13 +57,15 @@ export const replyToEmailTriggerArrival = async (
     const mailbox = await resolveMailboxForToolCall(prisma, { organizationId: owner.organizationId,
       teamId: owner.teamId, agentId: run.agentId, effectiveUserId: owner.userId, connectionId: scope.account.id })
     const endpoints = await openMailboxEndpoints(prisma, mailbox, deps.encryptionSecret)
-    const original = await (deps.readMailboxMessage ?? readMailboxMessage)(endpoints, { uid: message.uid, folder: message.folder,
-      uidValidity: message.uidValidity }, mailboxDialOptions())
+    const original = await (deps.readMailboxMessage ?? readMailboxMessage)(endpoints,
+      { uid: message.uid, folder: message.folder, uidValidity: message.uidValidity }, mailboxDialOptions())
     if (!original?.messageId || original.uid !== message.uid || original.uidValidity !== message.uidValidity
       || original.from?.toLowerCase() !== scope.senderAddress || original.replySafety?.fromAddressCount !== 1
       || original.replySafety.classification !== 'normal'
       || original.replySafety.replyToAddress && original.replySafety.replyToAddress !== scope.senderAddress
-      || !original.to.some(address => address.toLowerCase() === scope.accountAddress)) throw new EmailTriggerReplyError()
+      || !original.to.some(address => address.toLowerCase() === scope.accountAddress)) {
+      throw new EmailTriggerReplyError()
+    }
     const key = emailTriggerReplySendKey(triggerId, scope.account.id,
       JSON.stringify([message.folder, message.uidValidity, message.uid, original.messageId]))
     return dispatchMailboxSendAction(prisma, { clientRequestId: key, connection: mailbox.connection,
@@ -76,7 +80,8 @@ export const replyToEmailTriggerArrival = async (
   if (!facts.rfcMessageId || facts.fromAddressCount !== 1 || facts.fromAddress !== scope.senderAddress
     || facts.replyToAddress && facts.replyToAddress !== scope.senderAddress || facts.classification !== 'normal'
     || !facts.toAddresses.includes(scope.accountAddress)) throw new EmailTriggerReplyError()
-  const key = emailTriggerReplySendKey(triggerId, scope.account.id, JSON.stringify([message.threadId, message.messageId]))
+  const key = emailTriggerReplySendKey(triggerId, scope.account.id,
+    JSON.stringify([message.threadId, message.messageId]))
   const settled = await prisma.gmailDraftAction.findUnique({ where: {
     connectionId_clientRequestId: { connectionId: scope.account.id, clientRequestId: key },
   } })
