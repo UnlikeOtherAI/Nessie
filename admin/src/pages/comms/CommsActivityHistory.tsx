@@ -1,4 +1,4 @@
-import { useNavigate } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import {
   CommsActivityHistorySchema, type CommsActivityHistory, type CommsActivityThread,
@@ -16,6 +16,7 @@ import { usePhoneNavigation } from '../../layouts/admin-shell/PhoneNavigationPro
 export const CommsActivityHistoryPage = ({ id }: { id: string }) => {
   const { t, i18n } = useTranslation('comms')
   const navigation = usePhoneNavigation()
+  const location = useLocation()
   const navigate = useNavigate()
   const rows = usePagedList<CommsActivityThread, CommsActivityHistory>({
     preferenceKey: 'clients-activity-history', scope: id, schema: CommsActivityHistorySchema,
@@ -45,7 +46,10 @@ export const CommsActivityHistoryPage = ({ id }: { id: string }) => {
               render: (row) => date(row.createdAt) },
           ]}
           empty={t('activityHistory.noUpdates')} rowKey={(row) => row.id} rows={rows.items}
-          onRowClick={(row) => navigate(`/comms/accounts/${encodeURIComponent(id)}/activity/threads/${row.id}`)}
+          onRowClick={(row) => navigate({
+            pathname: `/comms/accounts/${encodeURIComponent(id)}/activity/threads/${row.id}`,
+            search: location.search,
+          })}
           rowActionLabel={(row) => t('activityHistory.open', { title: row.title ?? t('agentLine.activity') })} />}
       </QueryState>
     </PageBody>

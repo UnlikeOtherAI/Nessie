@@ -6,6 +6,8 @@ import { routeBackLabelKey } from '../src/navigation/route-back-labels'
 import { NAV_ITEMS } from '../src/navigation/nav-items'
 import { surfaceSeedChain } from '../src/navigation/surface-lookup'
 import { SURFACES, matchSurface } from '../src/navigation/surfaces'
+import { resolveBack } from '../src/navigation/back'
+import { createPhoneHistoryLedger } from '../src/navigation/phone-navigation-ledger'
 
 test('the connect flow is its own screen, not a channel whose id is "connect"', () => {
   const connect = matchSurface('/comms/accounts/connect')?.surface
@@ -73,4 +75,19 @@ test('Clients work and replies return through their owning Activity history', ()
   }
   assert.notEqual(matchSurface(home)?.surface.identityOf?.([home, 'account'] as RegExpMatchArray),
     matchSurface(thread)?.surface.identityOf?.([thread, 'account', 'thread'] as RegExpMatchArray))
+})
+
+test('a reloaded Clients work link restores its history page through shared Back', () => {
+  const home = '/comms/accounts/account/activity'
+  const thread = `${home}/threads/thread`
+  const page = '?cursor=older&page=2&direction=backward&limit=50&scope=account'
+  const ledger = createPhoneHistoryLedger('reload', `${thread}${page}&unrelated=discard`)
+  const back = resolveBack({ pathname: thread, owners: null, ledger })
+  assert.equal(back?.kind, 'route')
+  assert.ok(back?.kind === 'route')
+  assert.equal(back.mode, 'replace', 'reload never invents a browser history entry')
+  const restored = new URL(back.to, 'https://nessie.local')
+  assert.equal(restored.pathname, home)
+  assert.deepEqual([...restored.searchParams].sort(), [...new URLSearchParams(page)].sort())
+  assert.equal(restored.searchParams.has('unrelated'), false, 'only declared parent state follows Back')
 })

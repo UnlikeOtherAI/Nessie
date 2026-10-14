@@ -16,6 +16,7 @@ export const createClientsSurfaces = (commsRoot: string, adminRoot: string): Sur
     identityOf: (match) => `comms-activity-thread:${match[1]}:${match[2]}`, keyScope: () => 'comms-activity',
     root: commsRoot, section: 'comms', type: 'nested', splitInline: true, parent: 'origin',
     parentOf: (match) => ({ label: 'Back to Agent Activity', pathname: `/comms/accounts/${match[1]}/activity` }),
+    intent: { state: ['cursor', 'trail', 'page', 'direction', 'limit', 'scope'] },
   },
   {
     fillsViewport: true, depth: 2,
