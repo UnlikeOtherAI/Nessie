@@ -70,7 +70,8 @@ export const sweepApprovalEffects = async (prisma: PrismaClient): Promise<void> 
         { OR: [{ effectRetryAt: null }, { effectRetryAt: { lte: now } }] },
         { OR: [{ effectClaimedAt: null }, { effectClaimedAt: { lt: new Date(now.getTime() - LEASE_MS) } }] },
       ] },
-    orderBy: [{ effectRetryAt: 'asc' }, { resolvedAt: 'asc' }, { id: 'asc' }], take: 50, select: { id: true },
+    orderBy: [{ effectRetryAt: { sort: 'asc', nulls: 'first' } }, { resolvedAt: 'asc' }, { id: 'asc' }],
+    take: 50, select: { id: true },
   })
   for (const approval of pending) {
     try {

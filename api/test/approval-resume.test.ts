@@ -233,6 +233,34 @@ runDatabaseTest('an effect claim failure does not prevent another approval inten
   assert.equal(await prisma.run.count({ where: { continuationOfRunId: second.run.id } }), 1)
 })
 
+runDatabaseTest('an approval backlog reaches untried work at actual sixty-second recovery ticks', async (t) => {
+  const prisma = new PrismaClient()
+  const seed = await seedTeam(prisma)
+  t.after(async () => { await cleanup(prisma, seed); await prisma.$disconnect() })
+  const now = Date.now()
+  t.mock.timers.enable({ apis: ['Date'], now })
+  const malformedIds = Array.from({ length: 50 }, () => randomUUID())
+  await prisma.approvalRequest.createMany({ data: malformedIds.map((id, index) => ({
+    id, organizationId: seed.organizationId, action: 'tool.invoke', requesterId: seed.agentId,
+    reason: 'Historical execution proof is malformed', status: 'approved', resolverId: seed.userId,
+    effectActorContext: {}, resolvedAt: new Date(now - 100_000 + index),
+  })) })
+  const ready = await seedSuspendedApproval(prisma, seed)
+  await prisma.approvalRequest.update({ where: { id: ready.approval.id }, data: {
+    status: 'approved', resolverId: seed.userId, effectActorContext: actorFor(seed), resolvedAt: new Date(now),
+  } })
+  await sweepApprovalEffects(prisma)
+  const before = await prisma.approvalRequest.findUniqueOrThrow({ where: { id: ready.approval.id } })
+  assert.equal(before.effectCompletedAt, null)
+  t.mock.timers.tick(60_000)
+  await sweepApprovalEffects(prisma)
+  t.mock.timers.tick(60_000)
+  await sweepApprovalEffects(prisma)
+  assert.ok((await prisma.approvalRequest.findUniqueOrThrow({ where: { id: ready.approval.id } })).effectCompletedAt)
+  assert.equal(await prisma.run.count({ where: { continuationOfRunId: ready.run.id } }), 1)
+  assert.equal(await prisma.approvalRequest.count({ where: { id: { in: malformedIds }, effectCompletedAt: null } }), 50)
+})
+
 runDatabaseTest('concurrent approvers can create only one continuation', async (t) => {
   const prisma = new PrismaClient()
   const seed = await seedTeam(prisma)
