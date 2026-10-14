@@ -29,7 +29,7 @@ import { loadInboxSort, storeInboxSort } from './inbox-sort'
 import { CommsInboxChips } from './CommsInboxChips'
 import { CommsQueueHeader } from './CommsQueueHeader'
 import { CommsQueueRow } from './CommsQueueRow'
-import { NewSmsConversation } from './NewSmsConversation'
+import { NewCommsConversation } from './NewCommsConversation'
 import { useSmsInboxAccess } from '../../../facades/sms/inbox-access'
 
 /**
@@ -87,8 +87,9 @@ export const CommsQueue = ({ resize, selectedId }: { resize?: ColumnEdgeResize; 
   const isAdmin = useIsOrganizationAdmin()
   useSmsInboxAccess(selectedEndpoint?.provider === 'sms' ? selectedEndpoint.id : undefined,
     isAdmin && !selectedEndpoint?.canReply)
-  const smsSenders = selectedEndpoint ? selectedEndpoint.provider === 'sms' ? [selectedEndpoint] : []
-    : endpoints.data?.endpoints.filter((endpoint) => endpoint.provider === 'sms' && endpoint.canReply) ?? []
+  const senders = selectedEndpoint ? ['sms', 'email'].includes(selectedEndpoint.provider) ? [selectedEndpoint] : []
+    : endpoints.data?.endpoints.filter((endpoint) => ['sms', 'email'].includes(endpoint.provider)
+      && endpoint.canReply) ?? []
   const [addingChannel, setAddingChannel] = useState(false)
   const noChannels = endpoints.isSuccess && endpoints.data.endpoints.length === 0
   const narrowed = Boolean(
@@ -117,7 +118,7 @@ export const CommsQueue = ({ resize, selectedId }: { resize?: ColumnEdgeResize; 
       style={resize ? { width: resize.width } : undefined}
     >
       <CommsQueueHeader
-        actions={<NewSmsConversation senders={smsSenders} />}
+        actions={<NewCommsConversation key={selectedEndpoint?.id ?? 'all'} senders={senders} />}
         onSearch={(value) => setFilter('search', value)}
         onSort={chooseSort}
         onState={chooseState}

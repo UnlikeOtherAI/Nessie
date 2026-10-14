@@ -766,5 +766,20 @@
     "updated": "Ultimo aggiornamento {{date}}",
     "noUpdates": "Nessun aggiornamento dall’agente per ora.",
     "open": "Apri {{title}}"
+  },
+  "newMessage": "Nuovo messaggio",
+  "newEmail": {
+    "open": "Nuova email",
+    "title": "Scrivi un’email a un cliente",
+    "from": "Da",
+    "to": "Indirizzo email",
+    "subject": "Oggetto",
+    "message": "Messaggio",
+    "messageHelp": "Inviato dall’account email di questo team. La conversazione sarà assegnata a te.",
+    "send": "Invia",
+    "cancel": "Annulla",
+    "unavailable": "Questo account non può inviare al momento.",
+    "failed": "Non è stato possibile confermare la consegna. Riprova per controllare lo stesso messaggio.",
+    "changed": "L’invio precedente conteneva dati diversi. Ripristinali prima di riprovare."
   }
 }

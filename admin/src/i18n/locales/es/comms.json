@@ -766,5 +766,20 @@
     "updated": "Última actualización {{date}}",
     "noUpdates": "El agente aún no ha publicado novedades.",
     "open": "Abrir {{title}}"
+  },
+  "newMessage": "Nuevo mensaje",
+  "newEmail": {
+    "open": "Nuevo correo",
+    "title": "Enviar un correo a un cliente",
+    "from": "De",
+    "to": "Dirección de correo",
+    "subject": "Asunto",
+    "message": "Mensaje",
+    "messageHelp": "Se envía desde la cuenta de correo de este equipo. La conversación se te asignará.",
+    "send": "Enviar",
+    "cancel": "Cancelar",
+    "unavailable": "Esta cuenta no puede enviar ahora.",
+    "failed": "No pudimos confirmar la entrega. Reintenta para comprobar el mismo mensaje.",
+    "changed": "El envío anterior tenía otros datos. Restáuralos antes de reintentar."
   }
 }

@@ -776,5 +776,20 @@
     "updated": "Poslední aktualizace {{date}}",
     "noUpdates": "Agent zatím nepřidal žádnou aktualizaci.",
     "open": "Otevřít {{title}}"
+  },
+  "newMessage": "Nová zpráva",
+  "newEmail": {
+    "open": "Nový e-mail",
+    "title": "Napsat zákazníkovi e-mail",
+    "from": "Od",
+    "to": "E-mailová adresa",
+    "subject": "Předmět",
+    "message": "Zpráva",
+    "messageHelp": "Odešle se z e-mailového účtu tohoto týmu. Konverzace bude přiřazená vám.",
+    "send": "Odeslat",
+    "cancel": "Zrušit",
+    "unavailable": "Z tohoto účtu nyní nelze odesílat.",
+    "failed": "Doručení se nepodařilo potvrdit. Opakováním zkontrolujete tutéž zprávu.",
+    "changed": "Předchozí odeslání mělo jiné údaje. Před opakováním obnovte původní údaje."
   }
 }
