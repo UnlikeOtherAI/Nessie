@@ -114,6 +114,8 @@ export const CommsConversationComposer = ({
   const files = useCommsReplyFiles(replyDraft)
   const allEndpoints = endpoints.data?.endpoints ?? []
   const submittedReply = replyDraft.draft.submitted
+  const savedCreditRefusal = messages.some((message) => message.kind === 'outbound'
+    && message.deliveryState === 'failed' && message.deliveryErrorCode === 'BILLING_SMS_INSUFFICIENT_CREDITS')
   const answerable = conversation.streams.filter((stream) =>
     allEndpoints.some((endpoint) => endpoint.id === stream.endpointId && endpoint.canReply))
   // A stream whose reply window has passed takes no reply until the customer
@@ -241,12 +243,14 @@ export const CommsConversationComposer = ({
     setEmailOpen(false)
     typing.stop()
     try {
+      await replyDraft.flush()
       replyOutcome(await mutation.reply.mutateAsync(replyRequest(started.submitted!)))
     } catch (cause) {
       // Each code the reply route documents has its own sentence
       // (`reply-failure.ts`), matched before the generic status branches.
       const failure = classifyReplyFailure(cause)
       replyDraft.setDraft(failure.draft === 'reset' ? resetRejectedReply(started) : settleReply(started, failure.draft))
+      await replyDraft.flush()
       fail(failure)
     }
   }
@@ -465,7 +469,7 @@ export const CommsConversationComposer = ({
           )}
         </div>
       ) : null}
-      {error?.billingRecovery ? <BillingRecoveryNotice /> : error ? (
+      {error?.billingRecovery ? savedCreditRefusal ? null : <BillingRecoveryNotice sms /> : error ? (
         <p role="alert" className="comms-compose-status text-[color:var(--danger-text)]">
           {error.message}
           {error.endpointId ? (

@@ -9,6 +9,8 @@ import { CommsDeliveryTicks } from './CommsDeliveryTicks'
 import { CommsMessageAttachments } from './CommsMessageAttachments'
 import { fullDateLabel } from './inbox-format'
 import { providerName } from './provider-names'
+import { smsBillingFailure } from './sms-credit-recovery'
+import { BillingRecoveryNotice } from '../billing/BillingRecoveryNotice'
 
 /** The Meta refusals a failed reply can carry, each with a sentence a person can act on. */
 const DELIVERY_ERROR_CODES = new Set([
@@ -60,6 +62,7 @@ export const CommsMessageBubble = ({ canUpdateState, message, onDisposition, pro
   provider: CommsEndpointProvider
 }) => {
   const { t, i18n } = useTranslation('comms')
+  const { t: billingText } = useTranslation('billing')
   const menu = useContextMenu()
   const button = useRef<HTMLButtonElement | null>(null)
   const items: ContextMenuItem[] = []
@@ -84,8 +87,10 @@ export const CommsMessageBubble = ({ canUpdateState, message, onDisposition, pro
     : null
   const bubbleClass = message.kind === 'note' ? 'comms-note-body'
     : message.kind === 'outbound' ? 'comms-bubble comms-bubble-outbound' : 'comms-bubble comms-bubble-inbound'
+  const billingFailure = smsBillingFailure(message, provider)
   return (
     <div className={`comms-message flex min-w-0 items-center gap-1 ${message.kind === 'outbound' ? 'flex-row-reverse' : ''}`}>
+      <div className="grid min-w-0 gap-2">
       <article className={`min-w-0 ${bubbleClass}`} title={fullDateLabel(message.occurredAt, i18n.language)}>
         {message.deletedByCustomer ? (
           <p className="text-sm italic text-[color:var(--tx3)]" data-message-state="unsent">{t('messages.unsent')}</p>
@@ -107,6 +112,11 @@ export const CommsMessageBubble = ({ canUpdateState, message, onDisposition, pro
           <div className="comms-bubble-footer text-[color:var(--danger-text)]">{failureSentence}</div>
         ) : null}
       </article>
+      {billingFailure && (
+        <BillingRecoveryNotice sms unconfirmedSms={billingFailure === 'smsBillingNotSent'}
+          message={billingText(`recovery.${billingFailure}`)} />
+      )}
+      </div>
       {items.length > 0 ? (
         <button
           aria-expanded={menu.anchor !== null}
