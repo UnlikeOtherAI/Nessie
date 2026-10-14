@@ -258,6 +258,17 @@ Under any of them:
 
 ## Prisma fakes
 
+A shared scope fragment may move filters behind nested `AND`/`OR` or a nullable
+relation. Scope fakes must evaluate those clauses together rather than ignoring
+an unfamiliar wrapper or comparing only the previous flat field. Match SQL
+NULL behavior: `not: 'client_channel'` alone does not include a NULL system type.
+Keep positive selected-team/private-member cases beside sibling-team, foreign
+organization, private-nonmember and internal Clients directory negatives. The
+focused worker gate is `DATABASE_URL=… pnpm exec turbo run test:channel-scope
+--filter=@nessie/worker --concurrency=1`; it tests the fake and captured actual
+trigger/schedule directory predicates without running the entire worker suite.
+
+
 **A cast Prisma fake is unityped, so a query it does not model fails as a runtime `TypeError` — extend the fake in the change that extends the query.** `as unknown as PrismaClient` silences the compiler, so a delegate or a nested relation the fake omits is `undefined` at call time, not a type error. Both shapes have shipped red to `main`: project avatars became a published attachment reference and `prisma.project.count` took five attachment-ACL tests down with `reading 'count'`; and `team.findMany`/`findFirst` returned flat rows while production read `team.project.organization.name` and `…organization.members[0].role`, which login wrapped as a 401 `EXTERNAL_AUTH_FAILED` so the shape mismatch never named itself. The rule follows the disclosure-sink one: the obligation sits on the *query*. Adding a counted reference, a `select`ed relation, or a new delegate means teaching the fake in the same commit — and a fake that honours `select` must honour the `where` beside it, or it widens the result set while it is at it. Prefer asserting the new case too (`api/test/attachment-unlinked-access.test.ts` had no project-avatar case at all).
 
 **A fake that stands in for the database also stands in for its clock, and that clock holds still.** The `rate_limit_buckets` statements floor a request's window from `NOW()` inside the statement, so a fake `$queryRaw` that answers `NOW()` with `Date.now()` lets the requests of one test straddle a window boundary: `api/test/global-rate-limit-hook.test.ts` failed `200 !== 429` in CI at 08:35:00.016Z, when its third request opened a fresh window with a count of one. Pin the fake's clock for the life of the test — a field the fake reads, or `t.mock.timers.enable({ apis: ['Date'], now })` in a suite whose tests also move it — at the worst instant a fixed window has, 1 ms before it rolls, and assert the exact `Retry-After` that instant gives (one second) rather than a bound.
