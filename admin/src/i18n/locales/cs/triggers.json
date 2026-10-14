@@ -109,7 +109,7 @@
   },
   "target": {
     "workflow": "Pracovní postup {{id}}",
-    "agentInChannel": "{{agent}} v #{{channel}}",
+    "agentInChannel": "{{agent}} v {{channel}}",
     "agent": "agent {{id}}",
     "workflowLower": "pracovní postup {{id}}",
     "unassigned": "nepřiřazeno"

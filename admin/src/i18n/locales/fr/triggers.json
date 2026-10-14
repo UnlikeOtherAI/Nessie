@@ -109,7 +109,7 @@
   },
   "target": {
     "workflow": "Flux de travail {{id}}",
-    "agentInChannel": "{{agent}} dans #{{channel}}",
+    "agentInChannel": "{{agent}} dans {{channel}}",
     "agent": "agent {{id}}",
     "workflowLower": "flux de travail {{id}}",
     "unassigned": "non attribué"
