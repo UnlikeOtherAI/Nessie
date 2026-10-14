@@ -105,6 +105,11 @@ The suite covers signed webhook formatting/public admission/rate limits,
 malformed Ledger responses and durable outbox acceptance, ZIP expansion bounds,
 grant rollback, exact citations, waiting-card provenance, nested replay identity,
 stream completion, protected attachment linking/caching and credential placement.
+`pnpm --filter @nessie/api eval:audit-boundaries-browser` is a local headless
+synthetic-provider journey through the real callback HTML and authenticated
+Trello completion. It preserves its screenshot inside the current checkout's
+ignored dependency cache; copy evidence out before worktree cleanup. The real
+admin popup is verified separately by its owning browser suite.
 Browser verification of the callback and the admin popup runs headless locally;
 browser suites never run in CI. Rebuild the worker after changing its descriptor
 adapter. Cross-agent scoped OAuth signatures must be integrated before claiming
