@@ -961,6 +961,8 @@ message, current conversation/send fence and role configuration revision.
 Grantor, monitor and answerer UOA reads are prepared before locks and revalidated
 with the same receipts under the canonical Clients locks. Current team access,
 manager grant, role, channel availability and agent binding must still stand.
+The email role/target UI writer uses the current signed-in manager's prepared
+authority under the same endpoint lock, as its assistant mirror does.
 Unavailability is retryable and grants nothing. Newer customer input or another
 receipt-changing decision invalidates the old question; old cards remain as
 history and a current customer wake may ask a fresh question.

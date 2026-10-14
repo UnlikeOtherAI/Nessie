@@ -27,6 +27,8 @@ signed-read receipts, the send gate and a local SMTP transport. It checks:
 - Paired and delegated agent contexts cannot impersonate the human release,
   even with a user actor. Under-lock unavailable authority returns retryable 503;
   genuine denial remains 409. Neither refusal writes an answer or wake.
+- The actual Clients role HTTP route saves the named project target and refuses
+  revoked current manager authority even with unchanged signed-in role claims.
 
 Run the existing local, headless `pnpm --filter @nessie/admin test:e2e:clients-email`
 on that worktree's fixed port pair. Its real components exercise default Off,

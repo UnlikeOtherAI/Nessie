@@ -16,6 +16,7 @@ import { evaluateClientsSendGate } from '../../worker/src/run/execute/clients-se
 import { runKbPageReadTool } from '../../worker/src/run/pa-tools/knowledge.js'
 import type { RunContext } from '../../worker/src/run/execute/types.js'
 import { registerAgentCardRoutes } from '../src/routes/agent-cards.js'
+import { registerCustomerCommsEndpointAgentRoutes } from '../src/routes/customer-comms-endpoint-agents.js'
 import { createRequestHelpers } from '../src/lib/request-helpers.js'
 import type { RouteDeps } from '../src/routes/types.js'
 
@@ -73,12 +74,14 @@ const setup = async (mail: MailFixture) => {
   const actor = AuthorizedActionContextSchema.parse({ actor: { actorId: staff.id, actorType: 'user', roles: ['member'] },
     tenant: { organizationId, teamId, projectId: project.id }, actionContext: { requestId: randomUUID() } })
   const app = Fastify({ logger: false })
-  registerAgentCardRoutes(app, { ...createRequestHelpers(prisma), prisma, config: { mode: 'local' },
+  const routeDeps = { ...createRequestHelpers(prisma), prisma, config: { mode: 'local' },
     allowedCorsOrigins: [origin], parseHeaderValue: (value: unknown) => typeof value === 'string' ? value : null,
     isJsonContentType: () => true, requireUserActor: () => true, requireActorContext: () => actor,
     dashboardCredentials: {}, mcpSecretStore: {}, messageMemoryCaptureConfig: null,
     realtimeHub: { publishWs: async () => undefined },
-  } as unknown as RouteDeps & { dashboardCredentials: never })
+  } as unknown as RouteDeps & { dashboardCredentials: never }
+  registerAgentCardRoutes(app, routeDeps)
+  registerCustomerCommsEndpointAgentRoutes(app, routeDeps)
   const ask = async () => {
     const result = await runClientsAskTool(context, { replyToken: await receipt(context),
       question: 'Máme podepsanou Babičku skladem? Odpověď je pro tohoto zákazníka.' })
@@ -227,6 +230,24 @@ for (const revoked of ['binding', 'target', 'manager', 'role', 'staff', 'custome
       }
     })
   })
+
+databaseTest('the signed-in mailbox manager sets the exact project target through the canonical UI route', async () => {
+  await withQuestion(async f => {
+    Object.assign(f.actor.actor, { actorId: f.memberId, roles: ['owner'] })
+    const save = () => f.app.inject({ method: 'PUT',
+      url: `/api/comms/endpoints/${f.endpointId}/agents/${f.agentId}`, headers: { origin },
+      payload: { mode: 'auto', questionChannelId: f.channel.id } })
+    assert.equal((await save()).statusCode, 200)
+    const selected = await f.prisma.commsEndpointAgentAccess.findUniqueOrThrow({
+      where: { endpointId_agentId: { endpointId: f.endpointId, agentId: f.agentId } } })
+    assert.equal(selected.questionChannelId, f.channel.id)
+    await f.prisma.organizationMember.update({ where: { organizationId_userId: {
+      organizationId: f.organizationId, userId: f.memberId } }, data: { deactivatedAt: new Date() } })
+    assert.equal((await save()).statusCode, 404, 'stored request roles cannot restore revoked current manager authority')
+    assert.equal((await f.prisma.commsEndpointAgentAccess.findUniqueOrThrow({ where: { id: selected.id } }))
+      .questionRevision, selected.questionRevision, 'refusal does not revise the selected target')
+  })
+})
 
 for (const credential of ['agentCredentialId', 'agentId'] as const) databaseTest(
   `a user actor carrying ${credential} cannot release a colleague answer through HTTP or the service`, async () => {
