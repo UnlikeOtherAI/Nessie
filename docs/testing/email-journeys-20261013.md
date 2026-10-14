@@ -111,7 +111,10 @@ live outputs above.
   and deployed at `0bd21cb71d9b429a0b521b9443a2354a68e5130d`. The Nessie browser
   resumed its signed-in session. No live provider outage was induced.
 
-Final combined static/unit checks and required CI are still pending at this
-checkpoint. After deployment, perform Designer recovery before changing its
+Combined local lint/type checks passed 80 Turbo tasks, and the admin unit gate
+passed 2,563 tests with zero skips. The final mailbox gate passed 38 tests with
+zero skips, followed by the required explicit worker build on Maxis. Required
+CI still needs to pass on the final integrated tree. After deployment, perform
+Designer recovery before changing its
 admitted baseline, then the fresh decision/correction, support answer and PA
 sender controls. Cleanup remains conditional on successful live verification.
