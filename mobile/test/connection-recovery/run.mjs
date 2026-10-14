@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url'
 
 const root = fileURLToPath(new URL('../../../', import.meta.url))
 const require = createRequire(resolve(root, 'admin/package.json'))
-const { chromium } = require('@playwright/test')
+const { chromium } = require('playwright-core')
 const runtime = process.env.NESSIE_RECOVERY_WEB_NODE_MODULES
 if (!runtime) throw new Error('Set NESSIE_RECOVERY_WEB_NODE_MODULES to the React Native Web preview runtime.')
 const webRequire = createRequire(resolve(runtime, '../package.json'))
@@ -31,7 +31,7 @@ const server = createServer((_request, response) => {
 await new Promise((done) => server.listen(0, '127.0.0.1', done))
 const artifacts = resolve(process.env.NESSIE_RECOVERY_ARTIFACTS ?? '/tmp/nessie-connection-recovery', String(Date.now()))
 await mkdir(artifacts, { recursive: true })
-const browser = await chromium.launch({ headless: true })
+const browser = await chromium.launch({ headless: true, ...(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {}) })
 try {
   for (const viewport of [{ width: 390, height: 844 }, { width: 1280, height: 960 }]) {
     for (const theme of ['dark', 'light']) {
