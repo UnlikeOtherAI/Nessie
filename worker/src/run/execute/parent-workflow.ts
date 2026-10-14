@@ -1,3 +1,4 @@
+import { loadWorkflowExecutionActorContext } from '@nessie/team-admin'
 import type { RunExecuteJobPayload } from '@nessie/schemas'
 import { enqueueQueueJob } from '../../queue.js'
 import { loadWorkflowGraph } from '../workflows.js'
@@ -41,7 +42,7 @@ export const maybeContinueParentWorkflow = async (
   await enqueueQueueJob(deps.prisma, {
     idempotencyKey: `workflow-run:continue:${payload.parentWorkflowRunId}:${payload.parentWorkflowStepRunId}`,
     payload: {
-      actorContext: payload.actorContext,
+      actorContext: await loadWorkflowExecutionActorContext(deps.prisma, payload.parentWorkflowRunId),
       workflowRunId: payload.parentWorkflowRunId,
     },
     topic: 'workflow.run.execute',

@@ -9,6 +9,7 @@ import {
   type AuthorizedActionContext,
 } from '@nessie/schemas'
 import { resolveApprovalRequest } from '../src/services/approvals.js'
+import { deliverApprovalEffect, sweepApprovalEffects } from '../src/services/approval-effect-delivery.js'
 
 const runDatabaseTest = process.env.DATABASE_URL ? test : test.skip
 
@@ -175,6 +176,28 @@ runDatabaseTest('approving a tool gate claims its checkpoint and queues one appr
   assert.equal(job.length, 1)
   assert.equal(job[0]?.payload.actorContext.approval.approvalId, suspended.approval.id)
   assert.equal(job[0]?.payload.actorContext.approval.approvalProof, suspended.approval.continuationToken)
+  const resolved = await prisma.approvalRequest.findUniqueOrThrow({ where: { id: suspended.approval.id } })
+  assert.ok(resolved.effectCompletedAt)
+  assert.equal((resolved.effectActorContext as AuthorizedActionContext).actor.actorId, seed.userId)
+})
+
+runDatabaseTest('a committed approval decision recovers its effect after a lost delivery lease', async (t) => {
+  const prisma = new PrismaClient()
+  const seed = await seedTeam(prisma)
+  t.after(async () => { await cleanup(prisma, seed); await prisma.$disconnect() })
+  const suspended = await seedSuspendedApproval(prisma, seed)
+  // State left by a resolver process dying after its durable decision/claim.
+  await prisma.approvalRequest.update({ where: { id: suspended.approval.id }, data: {
+    status: 'approved', resolution: 'approved', resolverId: seed.userId, resolvedAt: new Date(),
+    effectActorContext: actorFor(seed), effectClaimedAt: new Date(Date.now() - 6 * 60_000),
+  } })
+  await sweepApprovalEffects(prisma)
+  await deliverApprovalEffect(prisma, suspended.approval.id)
+  assert.equal(await prisma.run.count({ where: { continuationOfRunId: suspended.run.id } }), 1)
+  assert.equal(await prisma.queueJob.count({ where: { idempotencyKey: { startsWith: 'run:approval:' },
+    payload: { path: ['threadId'], equals: seed.threadId } } }), 1)
+  const recovered = await prisma.approvalRequest.findUniqueOrThrow({ where: { id: suspended.approval.id } })
+  assert.ok(recovered.effectCompletedAt)
 })
 
 runDatabaseTest('concurrent approvers can create only one continuation', async (t) => {

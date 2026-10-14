@@ -432,6 +432,8 @@ export type MovePageInput = {
 }
 
 export type PublishPageInput = {
+  /** Publish only this approved draft; a newer version causes a conflict. */
+  expectedVersionId?: string
   // The authenticated human that made publication happen. Optional for
   // service-level callers; when present, they are excluded from their own
   // publication attention item.

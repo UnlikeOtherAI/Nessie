@@ -111,6 +111,8 @@ which retains their focused Turbo gates and local headless journeys.
 
 Project-optional billing admission and null-safe root proof use `test:run-billing-origin` on API, runtime and worker through Turbo with `DATABASE_URL` exported; see [run budgets](docs/standards/tech-and-run-budgets.md).
 
+Workflow admission, durable approval effects and exact-version publication use `test:workflow-recovery` through Turbo with an exclusive migrated `DATABASE_URL`; see [workflow recovery verification](docs/testing/workflow-admission-recovery.md).
+
 Fenced takeover of abandoned root reservations and checkpoint recovery use
 `test:run-recovery` through Turbo with an exclusive migrated `DATABASE_URL`; see
 [run budgets](docs/standards/tech-and-run-budgets.md).

@@ -218,6 +218,9 @@ const publishPage = async (
       orderBy: { versionNumber: 'desc' },
     })
     if (!latest) return null
+    if (input.expectedVersionId && latest.id !== input.expectedVersionId) {
+      throw new KnowledgeConflictError('Draft superseded by a newer version — re-request publication')
+    }
     await indexVersionChunks(tx, options, page, latest)
     const wasAlreadyPublished = page.status === 'published' && page.publishedVersionId === latest.id
     await tx.knowledgePage.update({
