@@ -8,8 +8,9 @@ import { buildSnippet, htmlToText, sanitizeEmailHtml } from './sanitize-html.js'
 /**
  * One MIME parser, shared by ingest and by the outbound builder's round-trip
  * assertions. Everything a message says about itself is untrusted display data:
- * the only value here that participates in a routing or authorization decision
- * is nothing at all — the SES receipt envelope decides that (see ses-events.ts).
+ * SES admission uses its verified receipt envelope (see ses-events.ts).
+ * Connected-provider reply scopes inspect these headers as correspondence facts;
+ * a From address never establishes a human identity or grants permission.
  */
 
 export type ParsedAttachment = {
@@ -26,6 +27,7 @@ export type ParsedEmail = {
   inReplyTo: string | null
   references: string[]
   fromAddress: string | null
+  fromAddressCount: number
   fromName: string | null
   replyToAddress: string | null
   toAddresses: string[]
@@ -108,6 +110,8 @@ export const parseInboundEmail = async (
     }),
     date: parsed.date ?? null,
     fromAddress: normalizeAddress(parsed.from?.value?.[0]?.address ?? undefined),
+    fromAddressCount: parsed.headerLines.filter(line => line.key === 'from').length === 1
+      ? parsed.from?.value?.length ?? 0 : 0,
     fromName: firstAddressName(parsed.from),
     htmlBody: sanitized.html || null,
     inReplyTo: normalizeMessageId(parsed.inReplyTo ?? undefined),

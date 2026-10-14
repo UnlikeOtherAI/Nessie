@@ -67,8 +67,12 @@ export type ConnectedMailDeps = {
   fetchImpl?: typeof safeFetch
   /** Injectable only at the transport boundary; action claiming stays durable. */
   sendMailbox?: typeof sendFromMailbox
+  /** Testable live-provider read boundary; never supplied by a tool argument. */
+  readMailboxMessage?: typeof import('@nessie/agent-mail').readMailboxMessage
   /** Server-verified shared Comms read; never supplied by personal mail routes. */
   authorizeSharedMailboxRead?: () => Promise<boolean>
+  /** Trusted server permission boundary; never supplied by a model or HTTP send body. */
+  authorizeDispatch?: (operation: () => Promise<void>) => Promise<void>
 }
 
 /**
