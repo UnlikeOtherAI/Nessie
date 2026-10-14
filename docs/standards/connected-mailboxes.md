@@ -73,16 +73,23 @@ mailbox grants it cannot use.
 ### Shared mailbox enrollment in Clients
 
 Whole-mailbox No action means no generic mailbox-reader wake. An activated
-Clients channel retains its own explicit Drafts for approval or Replies
-automatically choice for ordinary Inbox intake, including accounts with absent
+Clients channel retains its explicit Draft intake, including accounts with absent
 settings or a legacy root Inherit. No mailbox-policy backfill or new grant is
-needed: the canonical Clients role remains its sole authority. Selecting an
+needed: the canonical Clients role remains its sole authority. Legacy auto rows
+remain review-only; ordinary email requires human Send. Only the exact human
+Share-answer continuation described below may reply without another Send. Selecting an
 incoming mailbox agent gives that receipt to its dedicated reader trigger and
 suppresses the duplicate Clients responder wake; removing that reader leaves the
 configured Clients Inbox behavior in place. Sent and other excluded folders do
 not become automatic customer intake. Account Folder actions shows the current
 Clients responder and links directly to the existing channel details where a
 manager changes or removes that reply behavior.
+
+An enrolled account's Clients inbox offers New email, including an empty inbox.
+First emails and replies share the claimed SMTP send and its current sending
+grant/team checks. A first email's RFC reply joins the original outgoing stream.
+The compose form, file admission and focused verification are described in
+[first messages](../testing/clients-first-messages.md).
 
 The mailbox's agent activity is reached from its Clients conversation. Activity
 rooms inherit the endpoint's live selected-team audience, without joining or

@@ -113,6 +113,7 @@ Sender-grouped inbox history, selected-email instructions and reviewed exact rep
 `test:clients-email` Turbo gate and local headless `test:e2e:comms-senders` journey.
 
 Clients' AI Email draft form and verbatim human reply actions follow [email reply verification](docs/testing/clients-ai-email.md).
+Clients' first SMS/email messages and sender-scoped compose action follow [first messages](docs/testing/clients-first-messages.md); run the focused `test:comms-start` Turbo gate with `DATABASE_URL` exported.
 
 Gmail frozen human Send and held-send recovery use `test:gmail-send-authorization`
 through Turbo with an exclusive `DATABASE_URL`; see [Google authorization](docs/standards/google-workspace.md#held-gmail-sends-and-verification).
@@ -996,5 +997,4 @@ Live private PA/Designer project cleanup uses `project_delete` and the canonical
 project authority/deletion service; its focused worker identity gate and unchanged
 resource blocks follow [personal-assistant tools](docs/standards/personal-assistant-tools.md).
 
-Common Email received setup and its live PA/Designer tools use the existing
-event engine and canonical writers; see [email triggers](docs/standards/email-triggers.md).
+Common Email received setup and its live PA/Designer tools use the existing event engine and canonical writers; see [email triggers](docs/standards/email-triggers.md).

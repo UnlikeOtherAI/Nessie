@@ -752,7 +752,9 @@
     "noCredit": "The team doesn’t have enough prepaid credit for this text. Add credit, then try again.",
     "billingUnavailable": "Prepaid texts aren’t set up on this Nessie server, so nothing was sent.",
     "unavailable": "This number can’t send to that destination right now, so nothing was sent.",
-    "failed": "The text couldn’t be sent. Try again."
+    "failed": "The text couldn’t be sent. Try again.",
+    "existingSaved": "This customer already has a conversation. Nothing was sent; your message is saved here.",
+    "openExisting": "Open conversation"
   },
   "sender": {
     "conversations": "{{count}} conversations",
@@ -776,5 +778,20 @@
     "updated": "Last update {{date}}",
     "noUpdates": "No agent updates yet.",
     "open": "Open {{title}}"
+  },
+  "newMessage": "New message",
+  "newEmail": {
+    "open": "New email",
+    "title": "Email a customer",
+    "from": "From",
+    "to": "Email address",
+    "subject": "Subject",
+    "message": "Message",
+    "messageHelp": "Sent from this team’s email account. The conversation is yours.",
+    "send": "Send",
+    "cancel": "Cancel",
+    "unavailable": "This account cannot send right now.",
+    "failed": "We couldn’t confirm delivery. Retry to check the same message.",
+    "changed": "The previous send used different details. Restore those details before retrying."
   }
 }

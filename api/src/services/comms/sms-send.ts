@@ -6,7 +6,7 @@ import {
 import type { CommsSmsRuntime, CommsSmsReplyInput, SmsPrepaidAuthority } from '@nessie/team-admin'
 import { createUoaBillingClient, UoaBillingError } from '../uoa-billing-client.js'
 import { createUoaSmsBilling } from '../uoa-sms-billing.js'
-import { eligibleCommsAssignees } from './access.js'
+import { maySendFromCommsEndpoint } from './channel-sender.js'
 
 /** Why a person's SMS send is refused, as the route answers it. */
 export class CommsSmsSendFailure extends Error {
@@ -37,18 +37,6 @@ export const humanSmsPrepaid = async (
   } }
 }
 
-/** The person may send on the channel now: a responder or manager grant, and a member of its team. */
-const mayTextFrom = async (
-  prisma: PrismaClient, actor: AuthorizedActionContext, endpoint: { id: string; teamId: string },
-) => {
-  const grant = await prisma.commsEndpointGrant.findUnique({
-    where: { endpointId_userId: { endpointId: endpoint.id, userId: actor.actor.actorId } }, select: { role: true },
-  })
-  if (grant?.role !== 'responder' && grant?.role !== 'manager') return false
-  const members = await eligibleCommsAssignees(prisma, actor, [endpoint.teamId])
-  return members.some((user) => user.id === actor.actor.actorId)
-}
-
 /**
  * A person texts a customer first from the selected team's SMS channel. The conversation it opens is theirs;
  * a number that already has one on the channel answers with that conversation and sends nothing.
@@ -65,14 +53,14 @@ export const startHumanSmsConversation = async (
   if (actor.tenant.teamId !== endpoint.teamId) {
     throw new CommsSmsSendFailure(409, 'PREPAID_SCOPE_CHANGED', 'Select the team assigned to this phone number')
   }
-  if (!await mayTextFrom(prisma, actor, endpoint)) {
+  if (!await maySendFromCommsEndpoint(prisma, actor, endpoint)) {
     throw new CommsSmsSendFailure(403, 'FORBIDDEN', 'You cannot send from this channel')
   }
   const sendInput: Omit<CommsSmsReplyInput, 'conversationId' | 'streamId' | 'inReplyToMessageId'
     | 'expectedRevision' | 'expectedSendFenceRevision'> = {
     organizationId: actor.tenant.organizationId, idempotencyKey: input.idempotencyKey, body: input.body,
     author: { kind: 'person', userId: actor.actor.actorId },
-    authorize: () => mayTextFrom(prisma, actor, endpoint),
+    authorize: () => maySendFromCommsEndpoint(prisma, actor, endpoint),
     prepaid: await humanSmsPrepaid(prisma, sms, actor, endpoint.teamId),
   }
   try {

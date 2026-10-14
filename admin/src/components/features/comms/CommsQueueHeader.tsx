@@ -36,7 +36,7 @@ export const useInboxStateLabel = () => {
 export const CommsQueueHeader = ({
   actions, onSearch, onSort, onState, onUnreplied, search, sort, state, titleTag, unreplied, view,
 }: {
-  /** What a person can start from the queue, beside search: a first text on SMS. */
+  /** Compose a first email or text from the queue, beside search. */
   actions?: ReactNode
   onSearch: (value: string) => void
   onSort: (sort: CommsConversationSort) => void

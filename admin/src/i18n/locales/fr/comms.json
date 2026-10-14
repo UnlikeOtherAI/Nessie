@@ -752,7 +752,9 @@
     "noCredit": "L’équipe n’a pas assez de crédit prépayé pour ce SMS. Ajoutez du crédit, puis réessayez.",
     "billingUnavailable": "Les SMS prépayés ne sont pas configurés sur ce serveur Nessie : rien n’a été envoyé.",
     "unavailable": "Ce numéro ne peut pas envoyer vers cette destination pour le moment : rien n’a été envoyé.",
-    "failed": "Le SMS n’a pas pu être envoyé. Réessayez."
+    "failed": "Le SMS n’a pas pu être envoyé. Réessayez.",
+    "existingSaved": "Une conversation existe déjà avec ce client. Rien n’a été envoyé ; votre message est enregistré ici.",
+    "openExisting": "Ouvrir la conversation"
   },
   "sender": {
     "conversations": "{{count}} conversations",
@@ -776,5 +778,20 @@
     "updated": "Dernière mise à jour {{date}}",
     "noUpdates": "Aucune nouvelle de l’agent pour le moment.",
     "open": "Ouvrir {{title}}"
+  },
+  "newMessage": "Nouveau message",
+  "newEmail": {
+    "open": "Nouvel e-mail",
+    "title": "Écrire à un client",
+    "from": "De",
+    "to": "Adresse e-mail",
+    "subject": "Objet",
+    "message": "Message",
+    "messageHelp": "Envoyé depuis le compte e-mail de cette équipe. La conversation vous sera attribuée.",
+    "send": "Envoyer",
+    "cancel": "Annuler",
+    "unavailable": "Ce compte ne peut pas envoyer pour le moment.",
+    "failed": "La livraison n’a pas pu être confirmée. Réessayez pour vérifier le même message.",
+    "changed": "L’envoi précédent utilisait d’autres informations. Rétablissez-les avant de réessayer."
   }
 }
