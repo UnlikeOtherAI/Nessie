@@ -43,6 +43,9 @@ definition, optional project authority, expiry and revocation. UOA reads are
 prepared before locks. Account, trigger and permission locks serialize transfer,
 edits and revocation with the provider write. Revocation does not delete history.
 Source or instruction edits require a new review.
+The private watch requires effective Inbox action None. Selecting any generic
+reader, including the same PA, makes the saved permission unavailable and
+refuses dispatch; that dedicated reader remains the only incoming wake.
 
 Disclosure and source version checks still apply. The automatic run starts from
 its exact delivered correspondence and saved owner-reviewed instructions. It
