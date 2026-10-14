@@ -45,7 +45,10 @@ export const classifySmtpRefusal = (
   // refused DATA and a refused body are about the sender, the message or the
   // moment, and the same would be said of the next address.
   if (refusal.stage !== 'rcpt' || refusal.code === null) return 'notNow'
-  const subject = refusal.enhanced?.split('.')[1]
+  const [, subject, detail] = refusal.enhanced?.split('.') ?? []
+  // `x.1.7` and `x.1.8` are the sender's own address refused, which servers
+  // such as Postfix say in answer to RCPT TO — and say of every recipient.
+  if (subject === '1' && (detail === '7' || detail === '8')) return 'notNow'
   if (refusal.code < 500) {
     // Subjects 1 and 2 are the address and its mailbox; RFC 5321's bare 450 is
     // "mailbox unavailable". Every other 4yz is the server's own state.

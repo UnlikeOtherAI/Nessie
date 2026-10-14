@@ -156,6 +156,8 @@ export const ConnectedMailMessageSchema = z.object({
     action: z.string().max(100).nullable(),
     /** What the refusing server answered, in its own words. */
     diagnostic: z.string().max(500).nullable(),
+    /** The address the report is about; mail forwarded on reports on where it went. */
+    finalRecipient: z.string().max(1000).nullable(),
     originalMessageId: z.string().max(1000).nullable(),
     status: z.string().max(20).nullable(),
   }).optional(),

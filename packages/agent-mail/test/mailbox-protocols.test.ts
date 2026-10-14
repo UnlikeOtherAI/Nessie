@@ -317,6 +317,14 @@ describe('an SMTP session carrying several messages', () => {
     assert.equal(unknown.outcome, 'unknown')
     assert.equal(silent.bodies.length, 1, 'the server has the whole message and never said so')
     stalled.close()
+
+    // Only a 4yz or 5yz is a "no": anything else after the body says nothing about whether it arrived.
+    for (const odd of ['252 2.0.0 Queued, probably', '', '354 Go on']) {
+      const strange = await submission({ body: () => odd })
+      const confused = await signIn(strange.port)
+      assert.equal((await deliverOverSmtp(confused, copyFor('ada@example.org'))).outcome, 'unknown', odd)
+      confused.close()
+    }
   })
 
   test('the answer to the body may be waited for longer than any other read', async () => {

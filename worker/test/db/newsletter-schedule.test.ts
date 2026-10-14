@@ -2,7 +2,10 @@ import assert from 'node:assert/strict'
 
 import { Prisma } from '@prisma/client'
 import { resolveLiveEntitlementDecision } from '@nessie/runtime'
+import { NEWSLETTER_SEND_TOPIC } from '@nessie/schemas'
+import { enqueueNewsletterSend } from '@nessie/team-admin'
 
+import { pauseCampaign } from '../../src/control/newsletter/campaign.js'
 import {
   reviveStalledNewsletterCampaigns,
   startDueNewsletterCampaigns,
@@ -105,41 +108,46 @@ runDatabaseTest('no answer about the scheduler is not a "no": the campaign waits
   })
 })
 
-runDatabaseTest('a sending campaign that lost its job gets one back, once a horizon', async () => {
+runDatabaseTest('a sending campaign with no live job gets one back, however busy it looks', async () => {
   await withNewsletter(async (fixture) => {
     await assertNoForeignNewsletterWork(fixture.prisma, fixture.organizationId)
-    const idleFor = (id: string, minutes: number) => fixture.prisma.$executeRaw(Prisma.sql`
-      UPDATE newsletter_campaigns SET updated_at = now() - (${minutes} * interval '1 minute') WHERE id = ${id}::uuid
+    const { prisma } = fixture
+    const killJobs = (id: string) => prisma.$executeRaw(Prisma.sql`
+      UPDATE queue_jobs SET status = 'dead' WHERE topic = ${NEWSLETTER_SEND_TOPIC} AND payload->>'campaignId' = ${id}
     `)
-    const pausedUntil = (id: string, minutes: number) => fixture.prisma.$executeRaw(Prisma.sql`
-      UPDATE newsletter_campaigns
-      SET paused_until = now() + (${minutes} * interval '1 minute'), pause_reason = 'providerLimit'
-      WHERE id = ${id}::uuid
-    `)
+    const pending = async (id: string) =>
+      (await fixture.queued(id)).filter((job) => job.status === 'pending').length
     const emails = ['ada@example.com']
-    const stalled = await fixture.campaign(emails)
+    const lost = await fixture.campaign(emails)
+    const exhausted = await fixture.campaign(emails)
     const moving = await fixture.campaign(emails)
     const paused = await fixture.campaign(emails)
-    const justResumed = await fixture.campaign(emails)
     const finished = await fixture.campaign(emails, { status: 'sent' })
-    for (const id of [stalled, paused, justResumed, finished]) await idleFor(id, 11)
-    await idleFor(moving, 2)
-    await pausedUntil(paused, 30)
-    // Its pause ended a minute ago: the job that ends it is its own, and is on its way.
-    await pausedUntil(justResumed, -1)
+    // Its last job failed every attempt and was set aside.
+    await enqueueNewsletterSend(prisma, { campaignId: exhausted })
+    await killJobs(exhausted)
+    // Its next batch is a minute away, and a pause has the job that ends it.
+    await enqueueNewsletterSend(prisma, { campaignId: moving, delayMs: 60_000 })
+    await pauseCampaign(prisma, paused, { ms: 30 * 60_000, reason: 'providerLimit', wait: 'fixed' })
+    // People are opening the ones that lost their jobs: the campaigns are written to all the while.
+    await prisma.$executeRaw(Prisma.sql`
+      UPDATE newsletter_campaigns SET updated_at = now() WHERE id IN (${lost}::uuid, ${exhausted}::uuid)
+    `)
 
-    await Promise.all([1, 2, 3].map(() => reviveStalledNewsletterCampaigns(fixture.prisma)))
+    await Promise.all([1, 2, 3].map(() => reviveStalledNewsletterCampaigns(prisma)))
 
-    assert.equal((await fixture.queued(stalled)).length, 1, 'three workers looking together revive it once')
-    for (const id of [moving, paused, justResumed, finished]) {
-      assert.equal((await fixture.queued(id)).length, 0)
-    }
+    assert.equal(await pending(lost), 1, 'three workers looking together revive it once')
+    assert.equal(await pending(exhausted), 1)
+    assert.deepEqual([await pending(moving), await pending(paused), await pending(finished)], [1, 1, 0],
+      'a campaign with a live job, or none to do, is left alone')
 
-    // The revived job does the work, and a pass a minute later finds nothing stalled.
-    const mailbox = fakeMailbox()
-    await fixture.send(stalled, mailbox)
-    assert.equal((await campaignOf(fixture, stalled)).status, 'sent')
-    await reviveStalledNewsletterCampaigns(fixture.prisma)
-    assert.equal((await fixture.queued(stalled)).length, 1)
+    // A revived job that fails as well is not replaced on every pass: once a horizon.
+    await killJobs(lost)
+    await reviveStalledNewsletterCampaigns(prisma)
+    assert.equal(await pending(lost), 0)
+
+    // The revived job does the work.
+    await fixture.send(exhausted, fakeMailbox())
+    assert.equal((await campaignOf(fixture, exhausted)).status, 'sent')
   })
 })

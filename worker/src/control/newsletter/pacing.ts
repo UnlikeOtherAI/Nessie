@@ -32,16 +32,20 @@ export const NEWSLETTER_MAIL_READ_TIMEOUT_MS = 20_000
  *
  * Handing a message over is five reads: the sender, the recipient, DATA, the
  * body's answer and, after a refusal, a reset. A message begun at the end of
- * the window is therefore answered or abandoned by 90 s + 4 × 20 s + 60 s =
- * 230 s — before its claim is anybody else's to settle.
+ * the window, to a server that answers each in one piece, is therefore
+ * answered or abandoned by 90 s + 4 × 20 s + 60 s = 230 s — before its claim
+ * is anybody else's to settle. A server that trickles a reply out can take
+ * longer, since each piece restarts a read's deadline; then the horizon below
+ * settles the row as unknown, and the late answer, when it comes, corrects it
+ * (`settleRecipient`). Either way the email is never sent twice.
  */
 export const NEWSLETTER_BODY_ANSWER_TIMEOUT_MS = 60_000
 
 /**
  * A claim older than this was left by a worker that is gone. It sits between
- * the longest a live batch can hold a claim (230 s, above) and the queue's
- * 300 s lock: a job redelivered after its holder was killed finds the dead
- * claims past the horizon within a minute, and settles them instead of
+ * the longest a live batch ordinarily holds a claim (230 s, above) and the
+ * queue's 300 s lock: a job redelivered after its holder was killed finds the
+ * dead claims past the horizon within a minute, and settles them instead of
  * waiting behind them (horizontal-scaling invariant 3, "a claim taken before
  * the side effect must have a state").
  */
@@ -77,10 +81,9 @@ export const NEWSLETTER_SENDER_RECHECK_MS = 10 * 60_000
 export const NEWSLETTER_REFUSALS_IN_A_ROW = 3
 
 /**
- * A campaign that is neither paused nor finished and has not moved for this
- * long has lost its job — every attempt failed, or the enqueue did. It is
- * longer than anything a live chain leaves between two writes: a minute
- * between batches, a batch, and a killed worker's 300 s lock.
+ * A campaign that has lost its job is given one again at most this often. A
+ * job that fails every time — content that no longer parses, a deployment
+ * missing an address — is retried once a horizon, not once a sweep.
  */
 export const NEWSLETTER_STALLED_AFTER_MS = 10 * 60_000
 

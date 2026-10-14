@@ -1,5 +1,4 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
-import type { NewsletterSkipKind } from '@nessie/team-admin'
 
 import { NEWSLETTER_SEND_WINDOW_MS, NEWSLETTER_STALE_CLAIM_MS } from './pacing.js'
 
@@ -18,8 +17,10 @@ import { NEWSLETTER_SEND_WINDOW_MS, NEWSLETTER_STALE_CLAIM_MS } from './pacing.j
  * send it back.
  *
  * Every statement that settles a row moves its campaign's counts in the same
- * statement. `sent_count` counts each copy a mail server answered for —
- * accepted, or refused for that address — so delivered is sent less bounced.
+ * statement, locking the recipient's row before the campaign's. `sent_count`
+ * counts the rows `sent` or `bounced` — every copy a mail server accepted, or
+ * refused because the address takes no mail — so delivered is sent less
+ * bounced; `bounced_count` and `failed_count` count their states.
  */
 
 type Db = PrismaClient | Prisma.TransactionClient
@@ -85,16 +86,16 @@ export const claimRecipients = async (
 
 /**
  * A claimed row whose address joined the skip list after the send was
- * admitted stops being a recipient, exactly as it would have at the first
- * check: the row goes, `recipient_count` with it, and the skip is counted
- * beside the ones found when the audience was worked out.
+ * admitted stops being a recipient, as it would have at the first check: the
+ * row goes, and `recipient_count` with it. `audience_progress` is the
+ * admission's record of what it skipped and is not written while sending.
  */
 export const dropSkippedRecipients = async (
-  db: Db,
-  input: { campaignId: string; claimedAt: string; ids: string[]; kind: NewsletterSkipKind },
+  prisma: PrismaClient,
+  input: { campaignId: string; claimedAt: string; ids: string[] },
 ): Promise<number> => {
   if (input.ids.length === 0) return 0
-  const rows = await db.$queryRaw<Array<{ dropped: number }>>(Prisma.sql`
+  const rows = await prisma.$queryRaw<Array<{ dropped: number }>>(Prisma.sql`
     WITH gone AS (
       DELETE FROM newsletter_recipients
       WHERE id = ANY(${input.ids}::uuid[]) AND campaign_id = ${input.campaignId}::uuid
@@ -104,16 +105,7 @@ export const dropSkippedRecipients = async (
       SELECT count(*)::int AS dropped FROM gone
     )
     UPDATE newsletter_campaigns c
-    SET recipient_count = GREATEST(c.recipient_count - counted.dropped, 0),
-        audience_progress = CASE
-          WHEN jsonb_typeof(c.audience_progress -> 'skipped') = 'object' THEN jsonb_set(
-            c.audience_progress,
-            ARRAY['skipped', ${input.kind}],
-            to_jsonb(COALESCE((c.audience_progress #>> ARRAY['skipped', ${input.kind}])::int, 0) + counted.dropped)
-          )
-          ELSE c.audience_progress
-        END,
-        updated_at = now()
+    SET recipient_count = GREATEST(c.recipient_count - counted.dropped, 0), updated_at = now()
     FROM counted
     WHERE c.id = ${input.campaignId}::uuid AND counted.dropped > 0
     RETURNING counted.dropped
@@ -140,17 +132,24 @@ export const stampRecipient = async (
   return stamped === 1
 }
 
+/**
+ * `bounced` is always a hard bounce: the server said the address takes no
+ * mail. A mailbox that would not take this message for now is `failed`, with
+ * `bounce` marked soft, because the message never left.
+ */
 export type RecipientSettlement =
   | { to: 'sent' }
-  | { to: 'bounced'; bounce: 'hard' | 'soft'; failure: string }
-  | { to: 'failed'; failure: string }
+  | { to: 'bounced'; failure: string }
+  | { to: 'failed'; failure: string; bounce?: 'soft' }
 
 /**
  * Settles a stamped row from the server's answer. The row is this worker's
  * `sending` claim — or it is `failed` because the claim ran past the horizon
  * while the message was in flight, and what the server then said is the truth
- * that replaces "the outcome is not known". An accepted message also ends the
- * campaign's pause: the provider is taking mail again.
+ * that replaces "the outcome is not known". The recipient's row is locked
+ * before the campaign's, the order every newsletter write takes them in. An
+ * accepted message also ends the campaign's pause: the provider is taking mail
+ * again.
  */
 export const settleRecipient = async (
   db: Db,
@@ -160,6 +159,7 @@ export const settleRecipient = async (
 ): Promise<boolean> => {
   const { to } = settlement
   const answered = to === 'failed' ? 0 : 1
+  const bounce = to === 'bounced' ? 'hard' : to === 'failed' ? settlement.bounce ?? null : null
   const rows = await db.$queryRaw<Array<{ id: string }>>(Prisma.sql`
     WITH prior AS (
       SELECT r.id, r.campaign_id, r.state
@@ -172,7 +172,7 @@ export const settleRecipient = async (
       UPDATE newsletter_recipients r
       SET state = ${to}, claimed_at = NULL,
           sent_at = CASE WHEN ${to} = 'sent' THEN now() ELSE r.sent_at END,
-          bounce = ${to === 'bounced' ? settlement.bounce : null},
+          bounce = ${bounce},
           failure = ${to === 'sent' ? null : settlement.failure}
       FROM prior
       WHERE r.id = prior.id

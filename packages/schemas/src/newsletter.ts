@@ -308,6 +308,8 @@ export type NewsletterRecipient = z.infer<typeof NewsletterRecipientSchema>
 export const NEWSLETTER_SEND_FAILURES = {
   /** The address could not be written into a message at all. */
   addressInvalid: 'NEWSLETTER_ADDRESS_INVALID',
+  /** The connection to the mail server broke while this email was being offered, on two attempts; nothing left. */
+  connectionLost: 'NEWSLETTER_CONNECTION_LOST',
   /** The email was handed over and no answer came back, so it is never sent again. */
   outcomeUnknown: 'NEWSLETTER_OUTCOME_UNKNOWN',
 } as const

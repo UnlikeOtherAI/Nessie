@@ -46,7 +46,9 @@ export const NEWSLETTER_SEND_INTERVAL_MS = 60_000
 /**
  * Queues the campaign's next batch `delayMs` from now. The minute is worked
  * out on the database's clock, beside the job's own due time, so replicas
- * whose clocks disagree still name the same job.
+ * whose clocks disagree still name the same job. Admission queues the first
+ * job under `newsletter-send:<campaign>`; every later one carries its minute
+ * after it, so the two never meet.
  */
 export const enqueueNewsletterSend = async (
   db: Pick<PrismaClient, '$executeRaw' | '$queryRaw'>,
@@ -59,7 +61,7 @@ export const enqueueNewsletterSend = async (
   if (!due) throw new Error('The database did not answer with its clock.')
   return enqueueQueueJob(db, {
     delayMs,
-    idempotencyKey: `${NEWSLETTER_SEND_TOPIC}:${input.campaignId}:${due.bucket}`,
+    idempotencyKey: `newsletter-send:${input.campaignId}:${due.bucket}`,
     payload: { campaignId: input.campaignId },
     topic: NEWSLETTER_SEND_TOPIC,
   })
@@ -75,6 +77,12 @@ export const returnScheduledNewsletterToDraft = async (
   tx: Prisma.TransactionClient,
   campaignId: string,
 ): Promise<boolean> => {
+  // Recipient rows before the campaign's, the order every newsletter write takes them in.
+  await tx.$queryRaw(Prisma.sql`
+    SELECT count(*)::int AS locked FROM (
+      SELECT 1 FROM newsletter_recipients WHERE campaign_id = ${campaignId}::uuid FOR UPDATE
+    ) rows
+  `)
   const returned = await tx.newsletterCampaign.updateMany({
     where: { id: campaignId, status: 'scheduled' },
     data: {

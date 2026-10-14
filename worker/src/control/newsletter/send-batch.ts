@@ -6,7 +6,7 @@ import {
   type MailboxSendSession,
   type SmtpError,
 } from '@nessie/agent-mail'
-import type { EncryptionKeyRingInput } from '@nessie/runtime'
+import { QueueRetryAfterError, type EncryptionKeyRingInput } from '@nessie/runtime'
 import {
   NEWSLETTER_SEND_FAILURES,
   NewsletterEmailDocumentSchema,
@@ -114,19 +114,20 @@ const withoutSkipped = async (
     emails: claimed.map((row) => row.email), listId: campaign.listId, teamId: campaign.teamId,
   })
   if (skipped.size === 0) return claimed
-  const reasonFor = (row: ClaimedRecipient) => skipped.get(normalizeNewsletterEmail(row.email))
-  await prisma.$transaction(async (tx) => {
-    for (const kind of ['unsubscribed', 'bounced'] as const) {
-      const ids = claimed.filter((row) => reasonFor(row) === kind).map((row) => row.id)
-      await dropSkippedRecipients(tx, { campaignId: campaign.id, claimedAt, ids, kind })
-    }
+  const isSkipped = (row: ClaimedRecipient) => skipped.has(normalizeNewsletterEmail(row.email))
+  await dropSkippedRecipients(prisma, {
+    campaignId: campaign.id, claimedAt, ids: claimed.filter(isSkipped).map((row) => row.id),
   })
-  return claimed.filter((row) => !reasonFor(row))
+  return claimed.filter((row) => !isSkipped(row))
 }
 
+/** `refused` is any "no" a server answered about this message; three in a row stop a batch. */
 type Settled = { accepted: boolean; pause: CampaignPause | null; refused: boolean; sessionOpen: boolean }
 
-/** One row, from the server's answer. A refusal that settles nothing sends the row to the back of the line once. */
+/**
+ * One row, from the server's answer. A refusal that settles nothing sends the
+ * row to the back of the line once.
+ */
 const settleDelivery = async (
   prisma: PrismaClient,
   campaign: Campaign,
@@ -150,10 +151,13 @@ const settleDelivery = async (
   }
   const refusal = classifySmtpRefusal(delivery.error)
   const failure = serverWords(delivery.error)
-  const answered: Settled = { ...carryOn, sessionOpen: delivery.sessionOpen }
+  // Every "no" counts towards three in a row, whatever it says: a server that
+  // answers everybody alike is answering about the sender, and must not be
+  // able to work through the list one settled recipient at a time.
+  const answered: Settled = { ...carryOn, refused: true, sessionOpen: delivery.sessionOpen }
   if (refusal === 'recipientGone') {
     await prisma.$transaction(async (tx) => {
-      if (!await settleRecipient(tx, row, messageId, { bounce: 'hard', failure, to: 'bounced' })) return
+      if (!await settleRecipient(tx, row, messageId, { failure, to: 'bounced' })) return
       await addNewsletterSuppression(tx, {
         authorityId: row.authorityId, campaignId: campaign.id, email: row.email, kind: 'bounced', listId: null,
         organizationId: campaign.organizationId, providerRecordId: row.providerRecordId, teamId: campaign.teamId,
@@ -162,7 +166,9 @@ const settleDelivery = async (
     return answered
   }
   if (refusal === 'recipientUnavailable') {
-    await settleRecipient(prisma, row, messageId, { bounce: 'soft', failure, to: 'bounced' })
+    // The mailbox would not take it now — full, or busy. The message never
+    // left, so it is not `sent`; the soft mark says why, and nothing is skipped.
+    await settleRecipient(prisma, row, messageId, { bounce: 'soft', failure, to: 'failed' })
     return answered
   }
   // Refused, and nothing in the reply says the address is at fault: it may be
@@ -171,7 +177,7 @@ const settleDelivery = async (
   // no address can be asked about for ever.
   if (row.triedBefore) await settleRecipient(prisma, row, messageId, { failure, to: 'failed' })
   else await releaseRecipients(prisma, { claimedAt: row.claimedAt, ids: [row.id], refused: true })
-  return { ...answered, pause: refusal === 'notNow' ? PROVIDER_SAID_NOT_NOW : null, refused: true }
+  return { ...answered, pause: refusal === 'notNow' ? PROVIDER_SAID_NOT_NOW : null }
 }
 
 /** Sends the claimed rows over one session, in order, and answers with the pause the batch ended in, if any. */
@@ -204,8 +210,14 @@ const deliverBatch = async (
       try {
         delivery = await input.session.deliver(message)
       } catch {
-        // The connection failed before the body left: nothing was delivered,
-        // so the row stays in `waiting` and goes back with the rest.
+        // The connection failed before the body left, so nothing was
+        // delivered. In case it is this address the connection keeps failing
+        // on, the row goes behind everyone not yet tried, and its second such
+        // turn settles it: no row can stand at the front of the line for ever.
+        waiting.shift()
+        if (row.triedBefore) {
+          await settleRecipient(prisma, row, messageId, { failure: NEWSLETTER_SEND_FAILURES.connectionLost, to: 'failed' })
+        } else await releaseRecipients(prisma, { claimedAt: row.claimedAt, ids: [row.id], refused: true })
         pause = MAILBOX_OUT_OF_REACH
         break
       }
@@ -288,12 +300,20 @@ export const sendNewsletterBatch = async (
   const { campaignId } = job
   await settleStaleClaims(prisma, campaignId, NEWSLETTER_SEND_FAILURES.outcomeUnknown)
   const before = await readCampaignProgress(prisma, campaignId)
-  if (!before || before.status !== 'sending' || before.paused) return
+  if (!before || before.status !== 'sending') return
+  if (before.pausedForMs > 0) {
+    // A job that arrives inside a pause waits it out rather than ending. The
+    // pause queued a job of its own, but a second pause set in the same minute
+    // carries its job under the first's key, so this one may be the only job
+    // left that falls after the later pause.
+    throw new QueueRetryAfterError('The newsletter campaign is paused.', Math.ceil(before.pausedForMs) + 1_000,
+      { reason: 'newsletter_paused' })
+  }
   if (before.hasPending) await sendClaimedBatch(deps, campaignId, context.signal)
 
   const after = await readCampaignProgress(prisma, campaignId)
   // A pause queued the job that ends it, in the transaction that set it.
-  if (!after || after.status !== 'sending' || after.paused) return
+  if (!after || after.status !== 'sending' || after.pausedForMs > 0) return
   if (!after.hasPending && !after.hasClaimed && await completeCampaign(prisma, campaignId)) return
   // Rows are waiting, or another worker still holds some: look again in a minute.
   await enqueueNewsletterSend(prisma, { campaignId, delayMs: NEWSLETTER_SEND_INTERVAL_MS })

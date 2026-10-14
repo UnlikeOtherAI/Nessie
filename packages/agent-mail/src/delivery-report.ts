@@ -1,13 +1,14 @@
-import { normalizeMessageId } from './address.js'
+import { normalizeAddress, normalizeMessageId } from './address.js'
 import type { ImapSession } from './imap.js'
 import type { ImapBodyPart } from './imap-bodystructure.js'
 import { decodeImapTransferEncoding } from './imap-transfer-encoding.js'
 
 /**
  * What a delivery-status notification (RFC 3464) states in its own fields:
- * what the reporting server did with the message, the status it gives, and
- * which message it is about. The paragraph written for a person beside them is
- * never consulted: it is any server's wording, in any language.
+ * what the reporting server did with the message, the status it gives, the
+ * address it was trying, and which message it is about. The paragraph written
+ * for a person beside them is never consulted: it is any server's wording, in
+ * any language.
  */
 export type DeliveryReport = {
   /** `failed`, `delayed`, `delivered`, `relayed` or `expanded`. */
@@ -16,6 +17,11 @@ export type DeliveryReport = {
   status: string | null
   /** What the refusing server answered (`Diagnostic-Code`), in its own words. */
   diagnostic: string | null
+  /**
+   * The address the report is about (`Final-Recipient`). It is not always the
+   * one the message was sent to: mail forwarded on reports on where it went.
+   */
+  finalRecipient: string | null
   /** The Message-ID of the message that came back, from the headers the report returns. */
   originalMessageId: string | null
 }
@@ -34,19 +40,35 @@ const field = (text: string, name: string): string | null => {
   return null
 }
 
+const actionOf = (group: string): string | null =>
+  /^[a-z]+/i.exec(field(group, 'action') ?? '')?.[0].toLowerCase() ?? null
+
+/** `rfc822; someone@example.com` — an address of any other type is not one this side can compare. */
+const rfc822Address = (value: string | null): string | null => {
+  const [type, address] = value?.split(';') ?? []
+  return type?.trim().toLowerCase() === 'rfc822' ? normalizeAddress(address) : null
+}
+
 export const parseDeliveryReport = (parts: {
   /** The `message/delivery-status` part. */
   status: string
   /** The returned message or its headers (`message/rfc822`, `text/rfc822-headers`), when the report carries one. */
   returned: string | null
 }): DeliveryReport => {
+  // RFC 3464 section 2.1: one group of fields about the message, then one per
+  // recipient, each set apart by a blank line. A recipient's fields are read
+  // from its own group, and a group that gave up is the one a bounce is about.
+  const recipients = parts.status.split(/\r?\n[ \t]*\r?\n/)
+    .filter((group) => field(group, 'action') !== null || field(group, 'final-recipient') !== null)
+  const group = recipients.find((candidate) => actionOf(candidate) === 'failed') ?? recipients[0] ?? ''
   // A returned message is headers, a blank line, then a body that may quote anything.
   const returnedHeaders = parts.returned?.split(/\r?\n\r?\n/)[0] ?? ''
   return {
-    action: /^[a-z]+/i.exec(field(parts.status, 'action') ?? '')?.[0].toLowerCase() ?? null,
-    diagnostic: field(parts.status, 'diagnostic-code')?.slice(0, MAX_DIAGNOSTIC_CHARS) ?? null,
+    action: actionOf(group),
+    diagnostic: field(group, 'diagnostic-code')?.slice(0, MAX_DIAGNOSTIC_CHARS) ?? null,
+    finalRecipient: rfc822Address(field(group, 'final-recipient')),
     originalMessageId: normalizeMessageId(field(returnedHeaders, 'message-id')),
-    status: /^[245]\.\d{1,3}\.\d{1,3}/.exec(field(parts.status, 'status') ?? '')?.[0] ?? null,
+    status: /^[245]\.\d{1,3}\.\d{1,3}/.exec(field(group, 'status') ?? '')?.[0] ?? null,
   }
 }
 

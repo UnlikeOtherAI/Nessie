@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 
 import { Prisma } from '@prisma/client'
 import { MailDialError, SmtpError } from '@nessie/agent-mail'
+import { QueueRetryAfterError } from '@nessie/runtime'
 import { NEWSLETTER_SEND_FAILURES } from '@nessie/schemas'
 import {
   NEWSLETTER_SEND_INTERVAL_MS,
@@ -195,12 +196,12 @@ runDatabaseTest('an address that joined the skip list after admission is not wri
       'so nobody who left is counted as sent to, failed or delivered',
     )
     assert.deepEqual((campaign.audienceProgress as { skipped: Record<string, number> }).skipped,
-      { bounced: 1, duplicate: 0, noEmail: 0, unreadable: 0, unsubscribed: 2 },
-      'they are counted where the people skipped at admission are')
+      { bounced: 0, duplicate: 0, noEmail: 0, unreadable: 0, unsubscribed: 0 },
+      'what admission recorded is not rewritten while the campaign is sending')
   })
 })
 
-runDatabaseTest('a dead address bounces and joins the skip list, a full mailbox bounces softly, and the batch goes on', async () => {
+runDatabaseTest('a dead address bounces and joins the skip list, a full mailbox fails softly, and the batch goes on', async () => {
   await withNewsletter(async (fixture) => {
     const emails = ['ada@example.com', 'gone@example.com', 'full@example.com', 'zed@example.com']
     const id = await fixture.campaign(emails)
@@ -216,13 +217,14 @@ runDatabaseTest('a dead address bounces and joins the skip list, a full mailbox 
     const gone = rows.get('gone@example.com')
     assert.deepEqual([gone?.state, gone?.bounce, gone?.failure],
       ['bounced', 'hard', '550 5.1.1 The email account that you tried to reach does not exist'])
+    // The full mailbox never took it: not sent, marked soft, and not skipped.
     const full = rows.get('full@example.com')
-    assert.deepEqual([full?.state, full?.bounce, full?.failure], ['bounced', 'soft', '552 5.2.2 Mailbox full'])
+    assert.deepEqual([full?.state, full?.bounce, full?.failure], ['failed', 'soft', '552 5.2.2 Mailbox full'])
 
     const campaign = await campaignOf(fixture, id)
-    // Each copy a server answered for is counted sent; delivered is sent less bounced.
+    // A hard bounce counts as sent and bounced, so delivered (sent less bounced) is the two who got it.
     assert.deepEqual([campaign.status, campaign.sentCount, campaign.bouncedCount, campaign.failedCount],
-      ['sent', 4, 2, 0])
+      ['sent', 3, 1, 1])
 
     const skipped = await newsletterSkippedEmails(fixture.prisma, {
       emails, listId: fixture.listId, teamId: fixture.teamId,
@@ -242,6 +244,44 @@ runDatabaseTest('a dead address bounces and joins the skip list, a full mailbox 
     await fixture.send(nextId, again)
     assert.ok(!again.asked.includes('gone@example.com'))
     assert.equal(again.handedOver.length, 3)
+  })
+})
+
+runDatabaseTest('three refusals in a row stop the batch even when each settles its row', async () => {
+  await withNewsletter(async (fixture) => {
+    // A server answering everyone with the same "no such mailbox" is answering about the sender.
+    const emails = people(5)
+    const id = await fixture.campaign(emails)
+    const mailbox = fakeMailbox(() => refused('rcpt', '550 5.1.1 Recipient address rejected'))
+
+    await fixture.send(id, mailbox)
+
+    assert.equal(mailbox.asked.length, 3, 'the batch stopped at the third')
+    assert.deepEqual(Object.values(await states(fixture, id)), ['bounced', 'bounced', 'bounced', 'pending', 'pending'])
+    assert.equal((await campaignOf(fixture, id)).pauseReason, 'providerLimit')
+  })
+})
+
+runDatabaseTest("a refusal of the sender's own address at RCPT pauses the campaign and settles nobody", async () => {
+  await withNewsletter(async (fixture) => {
+    const emails = people(3)
+    const id = await fixture.campaign(emails)
+    let dnsBroken = true
+    // Postfix checks the sender at RCPT and says so with a status about the sender: 4.1.8.
+    const mailbox = fakeMailbox(() => dnsBroken
+      ? refused('rcpt', '450 4.1.8 <news@acme.test>: Sender address rejected: Domain not found') : ACCEPTED)
+
+    await fixture.send(id, mailbox)
+    assert.equal(mailbox.asked.length, 1)
+    assert.ok(Object.values(await states(fixture, id)).every((state) => state === 'pending'))
+    let campaign = await campaignOf(fixture, id)
+    assert.deepEqual([campaign.pauseReason, campaign.failedCount, campaign.bouncedCount], ['providerLimit', 0, 0])
+
+    dnsBroken = false
+    await fixture.endPause(id)
+    await fixture.send(id, mailbox)
+    campaign = await campaignOf(fixture, id)
+    assert.deepEqual([campaign.status, campaign.sentCount, campaign.failedCount], ['sent', 3, 0])
   })
 })
 
@@ -359,8 +399,10 @@ runDatabaseTest('"not now" pauses the campaign, returns the unsent rows, and it 
     assert.equal(queued.length, 1, 'the one job queued is the one that ends the pause')
     assert.ok((queued[0]?.dueInMs ?? 0) > NEWSLETTER_MIN_PAUSE_MS - 30_000, 'and it is due when the pause ends')
 
-    // A job that arrives while it is paused does not sign in, let alone send.
-    await fixture.send(id, mailbox)
+    // A job that arrives while it is paused does not sign in, let alone send: it
+    // goes back in the queue until just after the pause.
+    await assert.rejects(fixture.send(id, mailbox), (error: unknown) => error instanceof QueueRetryAfterError
+      && error.delayMs > pause - 30_000 && error.delayMs <= NEWSLETTER_MIN_PAUSE_MS + 1_000)
     assert.equal(mailbox.state.sessions, 1)
 
     limited = false
@@ -529,6 +571,43 @@ runDatabaseTest('a mailbox out of reach pauses the campaign, and a connection lo
     campaign = await campaignOf(fixture, id)
     assert.deepEqual([campaign.status, campaign.sentCount, campaign.failedCount], ['sent', 4, 0])
     assert.ok(unique(flaky.handedOverTo()))
+    // The address the connection broke on went behind the two not yet tried.
+    assert.deepEqual(flaky.asked, [emails[0], emails[1], emails[2], emails[3], emails[1]])
+  })
+})
+
+runDatabaseTest('an address the connection breaks on every time cannot hold the list up', async () => {
+  await withNewsletter(async (fixture) => {
+    const emails = people(3)
+    const id = await fixture.campaign(emails)
+    const mailbox = fakeMailbox((email) => email === emails[0] ? { outcome: 'dropped' } : ACCEPTED)
+
+    await fixture.send(id, mailbox)
+    await fixture.endPause(id)
+    await fixture.send(id, mailbox)
+    assert.equal((await campaignOf(fixture, id)).sentCount, 2, 'the others went first')
+    await fixture.endPause(id)
+    await fixture.send(id, mailbox)
+
+    const first = (await fixture.recipients(id)).get(emails[0] ?? '')
+    assert.deepEqual([first?.state, first?.failure], ['failed', NEWSLETTER_SEND_FAILURES.connectionLost])
+    const campaign = await campaignOf(fixture, id)
+    assert.deepEqual([campaign.status, campaign.sentCount, campaign.failedCount], ['sent', 2, 1])
+    assert.equal(mailbox.handedOver.length, 2, 'nothing was ever handed over for it')
+  })
+})
+
+runDatabaseTest('a job that meets a pause set by another, later in the same minute, waits for that one', async () => {
+  await withNewsletter(async (fixture) => {
+    const id = await fixture.campaign(people(2))
+    // Another worker's pause, ending half a minute from now, whose own job a minute's key swallowed.
+    await fixture.prisma.$executeRaw(Prisma.sql`
+      UPDATE newsletter_campaigns
+      SET paused_until = now() + interval '30 seconds', pause_reason = 'providerLimit'
+      WHERE id = ${id}::uuid
+    `)
+    await assert.rejects(fixture.send(id, fakeMailbox()), (error: unknown) => error instanceof QueueRetryAfterError
+      && error.delayMs > 29_000 && error.delayMs <= 31_000)
   })
 })
 

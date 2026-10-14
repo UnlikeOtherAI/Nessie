@@ -53,6 +53,10 @@ const notification = (report: Report | null, id = randomUUID()): ConnectedMailMe
   to: ['news@acme.test'],
 })
 
+/** A report that gave up on `to`, as the notification's own fields state it. */
+const failedFor = (to: string, messageId: string, status: string, diagnostic: string | null = null): Report =>
+  ({ action: 'failed', diagnostic, finalRecipient: to, originalMessageId: messageId, status })
+
 /** One pass of the mailbox sync over the given notifications, each its own thread. */
 const arrive = async (fixture: NewsletterFixture, endpointId: string, messages: ConnectedMailMessage[]) =>
   syncCommsMailboxEndpoint(fixture.prisma, {
@@ -84,6 +88,10 @@ const countsOf = async (fixture: NewsletterFixture, id: string) => {
   return { bounced: campaign.bouncedCount, failed: campaign.failedCount, sent: campaign.sentCount }
 }
 
+const skippedOf = async (fixture: NewsletterFixture, emails: string[]) => [...await newsletterSkippedEmails(
+  fixture.prisma, { emails, listId: fixture.listId, teamId: fixture.teamId },
+)]
+
 runDatabaseTest('a notification that a message was not delivered bounces its recipient, once', async () => {
   await withNewsletter(async (fixture) => {
     const endpointId = await enroll(fixture)
@@ -91,12 +99,8 @@ runDatabaseTest('a notification that a message was not delivered bounces its rec
     const campaign = await sentCampaign(fixture, emails)
     assert.deepEqual(await countsOf(fixture, campaign.id), { bounced: 0, failed: 0, sent: 3 })
 
-    const bounce = notification({
-      action: 'failed',
-      diagnostic: 'smtp; 550 5.1.1 <petra@example.com>: Recipient address rejected: User unknown',
-      originalMessageId: campaign.messageIdOf('petra@example.com'),
-      status: '5.1.1',
-    })
+    const bounce = notification(failedFor('petra@example.com', campaign.messageIdOf('petra@example.com'), '5.1.1',
+      'smtp; 550 5.1.1 <petra@example.com>: Recipient address rejected: User unknown'))
     await arrive(fixture, endpointId, [bounce])
 
     const petra = (await fixture.recipients(campaign.id)).get('petra@example.com')
@@ -105,10 +109,12 @@ runDatabaseTest('a notification that a message was not delivered bounces its rec
     assert.ok(petra?.sentAt, 'it was sent, and came back')
     // It had been handed over, so it stays counted as sent: delivered is sent less bounced.
     assert.deepEqual(await countsOf(fixture, campaign.id), { bounced: 1, failed: 0, sent: 3 })
-    const skipped = await newsletterSkippedEmails(fixture.prisma, {
-      emails, listId: fixture.listId, teamId: fixture.teamId,
+    assert.deepEqual(await skippedOf(fixture, emails), [['petra@example.com', 'bounced']])
+    const suppression = await fixture.prisma.newsletterSuppression.findFirstOrThrow({
+      where: { email: 'petra@example.com', teamId: fixture.teamId },
     })
-    assert.deepEqual([...skipped], [['petra@example.com', 'bounced']])
+    assert.deepEqual([suppression.campaignId, suppression.authorityId, suppression.providerRecordId],
+      [campaign.id, fixture.organizationId, 'record-petra@example.com'], 'the record page finds why by them')
 
     // The mailbox is read again and again; a notification already stored is not counted again.
     await arrive(fixture, endpointId, [bounce])
@@ -118,51 +124,41 @@ runDatabaseTest('a notification that a message was not delivered bounces its rec
   })
 })
 
-runDatabaseTest('only a status that names the address skips it; one still trying is not a bounce at all', async () => {
+runDatabaseTest('only a status that names the address, about the address itself, skips it', async () => {
   await withNewsletter(async (fixture) => {
     const endpointId = await enroll(fixture)
-    const emails = ['slow@example.com', 'full@example.com', 'gmail-user@example.com']
+    const emails = ['slow@example.com', 'full@example.com', 'gmail-user@example.com', 'forwards@example.com']
     const campaign = await sentCampaign(fixture, emails)
+    const id = (email: string) => campaign.messageIdOf(email)
 
     await arrive(fixture, endpointId, [
       // Still trying: the message may yet arrive, and a later notification says if it did not.
-      notification({
-        action: 'delayed', diagnostic: null, originalMessageId: campaign.messageIdOf('slow@example.com'),
-        status: '4.4.1',
-      }),
-      notification({
-        action: 'failed', diagnostic: 'smtp; 452 4.2.2 Mailbox full',
-        originalMessageId: campaign.messageIdOf('full@example.com'), status: '4.2.2',
-      }),
+      notification({ ...failedFor('slow@example.com', id('slow@example.com'), '4.4.1'), action: 'delayed' }),
+      notification(failedFor('full@example.com', id('full@example.com'), '4.2.2', 'smtp; 452 4.2.2 Mailbox full')),
       // Refused for good — because of the sender's domain, which is true of every recipient there.
-      notification({
-        action: 'failed', diagnostic: 'smtp; 550 5.7.26 This mail is unauthenticated',
-        originalMessageId: campaign.messageIdOf('gmail-user@example.com'), status: '5.7.26',
-      }),
+      notification(failedFor('gmail-user@example.com', id('gmail-user@example.com'), '5.7.26',
+        'smtp; 550 5.7.26 This mail is unauthenticated')),
+      // The address forwards its mail, and the address it forwards to is the one that is gone.
+      notification(failedFor('old-box@elsewhere.test', id('forwards@example.com'), '5.1.1')),
     ])
-    let rows = await fixture.recipients(campaign.id)
-    assert.equal(rows.get('slow@example.com')?.state, 'sent')
-    assert.deepEqual([rows.get('full@example.com')?.state, rows.get('full@example.com')?.bounce], ['bounced', 'soft'])
-    assert.deepEqual(
-      [rows.get('gmail-user@example.com')?.state, rows.get('gmail-user@example.com')?.bounce], ['bounced', 'soft'],
-      'it did not arrive, and the address is not written off for the sender\'s fault',
-    )
-    assert.deepEqual(await countsOf(fixture, campaign.id), { bounced: 2, failed: 0, sent: 3 })
-    assert.equal(await fixture.prisma.newsletterSuppression.count({ where: { teamId: fixture.teamId } }), 0)
+
+    // A soft bounce is a mark on a row that stays sent: it arrived nowhere, and the address is not written off.
+    const rows = await fixture.recipients(campaign.id)
+    const stateOf = (email: string) => [rows.get(email)?.state, rows.get(email)?.bounce]
+    assert.deepEqual(stateOf('slow@example.com'), ['sent', null])
+    assert.deepEqual(stateOf('full@example.com'), ['sent', 'soft'])
+    assert.deepEqual(stateOf('gmail-user@example.com'), ['sent', 'soft'])
+    assert.deepEqual(stateOf('forwards@example.com'), ['sent', 'soft'])
+    assert.deepEqual(await countsOf(fixture, campaign.id), { bounced: 0, failed: 0, sent: 4 })
+    assert.deepEqual(await skippedOf(fixture, emails), [])
 
     // The mailbox is later switched off: the soft bounce turns hard, is counted once, and only then is it skipped.
-    await arrive(fixture, endpointId, [notification({
-      action: 'failed', diagnostic: null, originalMessageId: campaign.messageIdOf('full@example.com'), status: '5.2.1',
-    })])
-    rows = await fixture.recipients(campaign.id)
-    assert.deepEqual(
-      [rows.get('full@example.com')?.bounce, rows.get('full@example.com')?.failure], ['hard', '5.2.1'],
-      'with no words from the server, the status is what is known',
-    )
-    assert.deepEqual(await countsOf(fixture, campaign.id), { bounced: 2, failed: 0, sent: 3 })
-    assert.equal(await fixture.prisma.newsletterSuppression.count({
-      where: { email: 'full@example.com', kind: 'bounced', teamId: fixture.teamId },
-    }), 1)
+    await arrive(fixture, endpointId, [notification(failedFor('full@example.com', id('full@example.com'), '5.2.1'))])
+    const full = (await fixture.recipients(campaign.id)).get('full@example.com')
+    assert.deepEqual([full?.state, full?.bounce, full?.failure], ['bounced', 'hard', '5.2.1'],
+      'with no words from the server, the status is what is known')
+    assert.deepEqual(await countsOf(fixture, campaign.id), { bounced: 1, failed: 0, sent: 4 })
+    assert.deepEqual(await skippedOf(fixture, emails), [['full@example.com', 'bounced']])
   })
 })
 
@@ -178,10 +174,8 @@ runDatabaseTest('a bounce for an email whose outcome was not known settles what 
     assert.equal(lost?.failure, NEWSLETTER_SEND_FAILURES.outcomeUnknown)
     assert.deepEqual(await countsOf(fixture, id), { bounced: 0, failed: 1, sent: 1 })
 
-    await arrive(fixture, endpointId, [notification({
-      action: 'failed', diagnostic: 'smtp; 550 5.1.1 No such user', originalMessageId: lost?.messageId ?? '',
-      status: '5.1.1',
-    })])
+    await arrive(fixture, endpointId, [notification(failedFor('lost@example.com', lost?.messageId ?? '', '5.1.1',
+      'smtp; 550 5.1.1 No such user'))])
 
     // It had left after all, and came back.
     assert.equal((await fixture.recipients(id)).get('lost@example.com')?.state, 'bounced')
@@ -200,18 +194,12 @@ runDatabaseTest('only a report about one of this team\'s own messages settles an
       // An automatic message that is not a delivery report, whatever its words quote.
       notification(null),
       // A report about somebody's ordinary email.
-      notification({ action: 'failed', diagnostic: null, originalMessageId: 'nessie-1234@acme.test', status: '5.1.1' }),
+      notification(failedFor('ada@example.com', 'nessie-1234@acme.test', '5.1.1')),
       // A report naming a recipient that does not exist, and one naming this row under another sender's domain.
-      notification({
-        action: 'failed', diagnostic: null, originalMessageId: newsletterMessageId(randomUUID(), fixture.address),
-        status: '5.1.1',
-      }),
-      notification({
-        action: 'failed', diagnostic: null, originalMessageId: newsletterMessageId(ada.id, 'news@elsewhere.test'),
-        status: '5.1.1',
-      }),
+      notification(failedFor('ada@example.com', newsletterMessageId(randomUUID(), fixture.address), '5.1.1')),
+      notification(failedFor('ada@example.com', newsletterMessageId(ada.id, 'news@elsewhere.test'), '5.1.1')),
       // A report with no status to read.
-      notification({ action: 'failed', diagnostic: 'no such user', originalMessageId: ada.messageId, status: null }),
+      notification({ ...failedFor('ada@example.com', ada.messageId, '5.1.1', 'no such user'), status: null }),
     ])
     assert.equal((await fixture.recipients(campaign.id)).get('ada@example.com')?.state, 'sent')
     assert.deepEqual(await countsOf(fixture, campaign.id), { bounced: 0, failed: 0, sent: 1 })
@@ -221,7 +209,7 @@ runDatabaseTest('only a report about one of this team\'s own messages settles an
       data: { name: 'Elsewhere', organizationId: fixture.organizationId },
     })
     const otherTeam = await fixture.prisma.team.create({ data: { name: 'Elsewhere', projectId: project.id } })
-    const report = { action: 'failed', diagnostic: null, originalMessageId: ada.messageId, status: '5.1.1' }
+    const report = failedFor('ada@example.com', ada.messageId, '5.1.1')
     assert.equal(await fixture.prisma.$transaction((tx) => recordNewsletterDeliveryReport(tx, {
       organizationId: fixture.organizationId, report, teamId: otherTeam.id,
     })), 'ignored')

@@ -30,6 +30,9 @@ const cases: Array<[SmtpStage, number, string | null, SmtpRefusal, string]> = [
   ['rcpt', 554, '5.7.1', 'recipientRefused', 'refused by policy'],
   ['rcpt', 552, '5.5.3', 'recipientRefused', 'too many recipients'],
 
+  ['rcpt', 450, '4.1.8', 'notNow', "the sender's own domain not found, which Postfix says at RCPT"],
+  ['rcpt', 553, '5.1.8', 'notNow', "the sender's domain refused, said of every recipient alike"],
+  ['rcpt', 550, '5.1.7', 'notNow', "the sender's address is not an address"],
   ['rcpt', 451, '4.7.1', 'notNow', 'try again later'],
   ['rcpt', 452, '4.5.3', 'notNow', 'too many recipients for now'],
   ['rcpt', 421, '4.7.0', 'notNow', 'rate limited, closing'],

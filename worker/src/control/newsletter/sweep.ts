@@ -1,5 +1,7 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
+import { enqueueQueueJob, queueJobLiveSql } from '@nessie/db'
 import { resolveLiveEntitlementDecision } from '@nessie/runtime'
+import { NEWSLETTER_SEND_TOPIC } from '@nessie/schemas'
 import { enqueueNewsletterSend, isLiveCommsTeamMember, returnScheduledNewsletterToDraft } from '@nessie/team-admin'
 
 import { NEWSLETTER_STALLED_AFTER_MS } from './pacing.js'
@@ -9,10 +11,10 @@ import { NEWSLETTER_STALLED_AFTER_MS } from './pacing.js'
  * and put a job back under one that lost its own
  * (docs/standards/newsletter.md → "Sending").
  *
- * Every worker runs this on its own timer and none of them leads. Each write
- * is a conditional UPDATE that acts only on the rows it returned, so N replicas
- * ticking together start a campaign once and revive it once
- * (horizontal-scaling invariant 2).
+ * Every worker runs this on its own timer and none of them leads. A start is a
+ * conditional UPDATE that acts only on the rows it returned, and a revival a
+ * window-bucketed queue key, so N replicas ticking together start a campaign
+ * once and revive it once (horizontal-scaling invariants 2 and 3).
  */
 
 type SweepDeps = {
@@ -80,27 +82,37 @@ export const startDueNewsletterCampaigns = async (deps: SweepDeps): Promise<void
 }
 
 /**
- * A campaign still sending whose pause, if it had one, ended longer ago than a
- * live chain of jobs ever leaves it untouched, and which nothing has written
- * to since, has no job. The touch that claims it is also what spaces the
- * attempts: one a horizon, not one a tick.
+ * A campaign still sending always has a live job: every path that leaves it
+ * so — admission, a scheduled start, a batch, a pause — queues the next one
+ * before it lets go, and a job that meets a pause waits in the queue. One with
+ * none has lost its chain: every attempt failed, or the enqueue did. It is
+ * found by its jobs, never by when the campaign was last written, because
+ * opens and clicks write to a campaign whose chain may be long gone.
+ *
+ * Its new job is named by the ten minutes it falls in, so N replicas revive it
+ * once, and a campaign whose job fails every time is tried once a horizon,
+ * not once a tick.
  */
 export const reviveStalledNewsletterCampaigns = async (prisma: PrismaClient): Promise<void> => {
-  const horizon = Prisma.sql`now() - (${NEWSLETTER_STALLED_AFTER_MS} * interval '1 millisecond')`
-  const stalled = await prisma.$queryRaw<Array<{ id: string }>>(Prisma.sql`
-    UPDATE newsletter_campaigns
-    SET updated_at = now()
-    WHERE id IN (
-      SELECT id FROM newsletter_campaigns
-      WHERE status = 'sending' AND (paused_until IS NULL OR paused_until < ${horizon})
-        AND updated_at < ${horizon}
-      ORDER BY updated_at
-      LIMIT 50
-      FOR UPDATE SKIP LOCKED
-    )
-    RETURNING id
+  const stalled = await prisma.$queryRaw<Array<{ bucket: bigint; id: string }>>(Prisma.sql`
+    SELECT c.id, floor(extract(epoch FROM now()) * 1000 / ${NEWSLETTER_STALLED_AFTER_MS})::bigint AS bucket
+    FROM newsletter_campaigns c
+    WHERE c.status = 'sending'
+      AND NOT EXISTS (
+        SELECT 1 FROM queue_jobs j
+        WHERE j.topic = ${NEWSLETTER_SEND_TOPIC} AND j.payload->>'campaignId' = c.id::text
+          AND ${queueJobLiveSql('j')}
+      )
+    ORDER BY c.updated_at
+    LIMIT 50
   `)
-  for (const { id } of stalled) await enqueueNewsletterSend(prisma, { campaignId: id })
+  for (const { bucket, id } of stalled) {
+    await enqueueQueueJob(prisma, {
+      idempotencyKey: `newsletter-send:${id}:revive:${bucket}`,
+      payload: { campaignId: id },
+      topic: NEWSLETTER_SEND_TOPIC,
+    })
+  }
 }
 
 export const sweepNewsletterCampaigns = async (deps: SweepDeps): Promise<void> => {

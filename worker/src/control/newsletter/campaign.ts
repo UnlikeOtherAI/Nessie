@@ -13,8 +13,8 @@ export type CampaignProgress = {
   /** Rows still `sending`: another worker's live batch, or claims not yet past the horizon. */
   hasClaimed: boolean
   hasPending: boolean
-  /** `paused_until` is ahead of the database's clock. */
-  paused: boolean
+  /** How far `paused_until` is ahead of the database's clock; 0 when the campaign is not paused. */
+  pausedForMs: number
   status: string
 }
 
@@ -24,7 +24,7 @@ export const readCampaignProgress = async (
 ): Promise<CampaignProgress | null> => {
   const rows = await prisma.$queryRaw<CampaignProgress[]>(Prisma.sql`
     SELECT c.status,
-      (c.paused_until IS NOT NULL AND c.paused_until > now()) AS paused,
+      GREATEST(COALESCE(extract(epoch FROM c.paused_until - now()) * 1000, 0), 0)::float8 AS "pausedForMs",
       EXISTS (SELECT 1 FROM newsletter_recipients r
         WHERE r.campaign_id = c.id AND r.state = 'pending') AS "hasPending",
       EXISTS (SELECT 1 FROM newsletter_recipients r

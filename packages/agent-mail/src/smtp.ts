@@ -358,7 +358,10 @@ export const deliverOverSmtp = async (
     await transact(session, message, handover, options)
     return { outcome: 'accepted' }
   } catch (error) {
-    if (error instanceof SmtpError && error.code !== null) {
+    // Only a 4yz or 5yz is a "no". Anything else where a reply belongs — a
+    // stray 2yz, a line with no code — says nothing about the message, and
+    // after the body it must not be read as "not delivered".
+    if (error instanceof SmtpError && error.code !== null && error.code >= 400 && error.code < 600) {
       return { error, outcome: 'refused', sessionOpen: await sessionSurvives(session, error) }
     }
     if (handover.body) return { error, outcome: 'unknown' }

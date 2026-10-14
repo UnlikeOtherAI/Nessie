@@ -38,6 +38,7 @@ test('a report is read from its fields and the headers it returns', () => {
   assert.deepEqual(parseDeliveryReport({ returned: RETURNED, status: STATUS }), {
     action: 'failed',
     diagnostic: DIAGNOSTIC,
+    finalRecipient: 'petra@example.com',
     originalMessageId: 'nl-3f2c1a70-9b4e-4d1a-8c55-0e6f7a8b9c0d@acme.test',
     status: '5.1.1',
   })
@@ -47,11 +48,36 @@ test('a server still trying says so, and a report with no returned message names
   const delayed = STATUS.replace('Action: failed', 'Action: delayed (will retry until 16 Oct)')
     .replace('Status: 5.1.1', 'Status: 4.4.1 (connection timed out)')
   assert.deepEqual(parseDeliveryReport({ returned: null, status: delayed }), {
-    action: 'delayed', diagnostic: DIAGNOSTIC, originalMessageId: null, status: '4.4.1',
+    action: 'delayed', diagnostic: DIAGNOSTIC, finalRecipient: 'petra@example.com', originalMessageId: null,
+    status: '4.4.1',
   })
   assert.deepEqual(parseDeliveryReport({ returned: 'no headers here', status: 'not a report' }), {
-    action: null, diagnostic: null, originalMessageId: null, status: null,
+    action: null, diagnostic: null, finalRecipient: null, originalMessageId: null, status: null,
   })
+})
+
+test('each recipient is read from its own group, and the one that failed is the one reported', () => {
+  // Mail to Petra was forwarded: her own address took it, the forwarding target did not.
+  const forwarded = [
+    'Reporting-MTA: dns; mx.example.com',
+    '',
+    'Original-Recipient: rfc822;petra@example.com',
+    'Final-Recipient: rfc822; petra@example.com',
+    'Action: relayed',
+    'Status: 2.0.0',
+    '',
+    'Original-Recipient: rfc822;petra@example.com',
+    'Final-Recipient: RFC822; <Petra.Old@Elsewhere.test>',
+    'Action: failed',
+    'Status: 5.1.1',
+    '',
+  ].join('\r\n')
+  const report = parseDeliveryReport({ returned: RETURNED, status: forwarded })
+  assert.deepEqual([report.action, report.status, report.finalRecipient, report.diagnostic],
+    ['failed', '5.1.1', 'petra.old@elsewhere.test', null])
+  // An address of a kind this side cannot compare is not taken for one.
+  const x400 = parseDeliveryReport({ returned: null, status: 'Final-Recipient: x400; /C=CZ/S=Novak\r\nAction: failed' })
+  assert.equal(x400.finalRecipient, null)
 })
 
 test('the two parts are found by their types and read by their own sections', async () => {
@@ -72,6 +98,7 @@ test('the two parts are found by their types and read by their own sections', as
   assert.deepEqual(await readDeliveryReport(session, 7, structure), {
     action: 'failed',
     diagnostic: DIAGNOSTIC,
+    finalRecipient: 'petra@example.com',
     originalMessageId: 'nl-3f2c1a70-9b4e-4d1a-8c55-0e6f7a8b9c0d@acme.test',
     status: '5.1.1',
   })
