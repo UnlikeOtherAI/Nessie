@@ -1,0 +1,622 @@
+# Astra audit remediation tracker — Nessie and UOA
+
+Last reconciled: 2026-10-14. Scope: every distinct issue, concern and coding-practice observation reported by the twelve Astra reviews, including late reports after the pause. This is the single progress authority for both repositories. The source audits are incomplete and do not establish whole-repository security or runtime correctness.
+
+## Current progress
+
+- 92 distinct issue checkboxes: 56 Nessie, 36 UnlikeOtherAuthenticator.
+- 0 accepted closures. Six GPT-6.1 Sol implementation agents are active in separate worktrees.
+- All twelve Astra reviewers have stopped/are idle or unloaded; the five-minute audit heartbeat remains PAUSED.
+- No production exploit probes or credential rotations have been performed. Initial reports are primarily source inspection; the limited module checks are labeled.
+- Audit baselines: Nessie `f7978419beaf57238ce4e94847940776360c2f40`; UOA `0bd21cb71d9b429a0b521b9443a2354a68e5130d`.
+- Implementation integration branch in each repository: `fix/sol-audit-integration-20261014`.
+
+The complete collected reports, including superseded observations and stated gaps, are preserved in [reviewer evidence](2026-10-14-astra-audit-evidence.json). Deduplication does not erase an original report. New findings receive new stable IDs; do not silently drop, renumber or mark them fixed.
+
+## Completion and usability rules
+
+An unchecked issue is open even if code exists. Record status as assigned, investigating, implemented, verified, integrated, blocked, or disproved. Mark checked only after the orchestrator accepts an evidence-backed closure: a fix is integrated and required verification passes, or the finding is disproved with cited guards/tests and no code change is warranted. Record which outcome occurred. A blocked item stays unchecked with the exact dependency and next step; elapsed time and a task's completed status are not evidence.
+
+For every item, review the legitimate human flow before changing it. Record any user-visible tradeoff and its resolution. Security fixes must preserve authorized sign-in, team switching, sharing, navigation, previews, explicit approval, and recovery through supported paths. Never quietly replace a working capability with a hidden/disabled one. Reuse existing surfaces. Headless Playwright visual/interaction evidence is required for changed UI; source assertions alone do not count. Server concurrency and rollback defects need meaningful transaction/consumer checks. No unsupported end-to-end prompt-injection claim should be promoted from untrusted text merely reaching a model.
+
+Every closure records its commit(s), exact tests and execution host, limitations, product-flow review and integration/CI state. Failed recovery must repair existing work without cancelling/deleting the stuck item. Secrets never enter this tracker, reports or command output. Credentials exposed by the reported token/log bugs need an explicit rollout and rotation decision without testing against real leaked credentials.
+
+## Owners and branch boundaries
+
+| Owner | Task | Branch | Scope |
+| --- | --- | --- | --- |
+| N-identity | 01a13bff-79eb-7bd1-ae73-adcd35eea4e2 | fix/sol-audit-identity-20261014 | UOA authority, API/realtime/MCP scope, PA people and voice identity |
+| N-workflow | 01a13bff-7ebe-7c92-b033-4949532413aa | fix/sol-audit-workflow-20261014 | Workflow scope/admission/recovery, approvals and exact publication |
+| N-boundaries | 01a13bff-823a-7072-9a25-f9237a907184 | fix/sol-audit-boundaries-20261014 | Webhooks, archive input, Ledger/outbox, grants, model input boundaries |
+| N-admin | 01a13bff-8665-74b1-9e0f-cac3f286a6ef | fix/sol-audit-admin-20261014 | Admin state, renderer policy, cache and user journeys |
+| U-api | 01a13bff-8ac9-7003-b710-dd0410c049f0 | fix/sol-audit-api-20261014 | Authentication, tokens, membership, delegation and API contracts |
+| U-admin | 01a13bff-8eb8-78b3-a1f2-b998746a5deb | fix/sol-audit-admin-20261014 | Admin/Auth UI and translation service |
+
+Each writer owns a dedicated `.worktrees/sol-audit-fixes-<scope>-20261014` checkout in its repository. The orchestrator owns this checklist and both integration worktrees; agents report dispositions rather than editing the master. Agents push each commit and never open PRs or merge main. Final delivery is one fully integrated green PR per repository, followed by safe cleanup; audit worktrees stay preserved while the audits are paused.
+
+## Usability decisions already reviewed
+
+- Remote Markdown images: block unsolicited requests for model/unknown provenance, including streams/cards. Preserve authenticated attachments, reviewed inventories and deliberate human sharing. Do not impose a blanket restriction on every renderer. Regression evidence remains pending (N-28).
+- Voice waiting cards: model-generated `pa_send` text cannot impersonate a person's exact approval/answer. Preserve ordinary voice handoffs, typed replies and explicit card actions; use verified human provenance if an existing direct voice-answer path supports it. Leave unresolved cards reachable (N-45).
+- Archive previews: bounded streaming should retain legitimate prefix previews instead of rejecting every large document (N-23).
+- Quote validation: omit unsupported citations while retaining useful answer text and valid quotes; no fabricated evidence (N-44).
+- Identity outages: distinguish temporary upstream unavailability from revocation. Preserve retry/reconnect rather than forcing unnecessary re-pairing. Preserve team-switcher directory while scoping project content (N-01, N-06–N-08, N-40).
+- Approval recovery: never invent missing historical presser authority. A missing durable identity is an explicit recovery dependency, not permission to silently use a service actor (N-14).
+
+## Nessie issues
+
+- [ ] **N-01 — Paired MCP credentials skip live UOA revocation and role checks**
+  - Priority / evidence: P1; Source-backed. Owner: N-identity. Status: assigned; validation and implementation in progress.
+  - Source: `api/src/services/mcp-agent/agent-credential.ts:178`; `api/src/lib/global-auth-hook.ts:140`.
+  - Usability acceptance: Revoke upstream authority with unchanged local rows; legitimate paired sessions remain independent of browser logout.
+  - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
+
+- [ ] **N-02 — Existing realtime streams outlive upstream revocation**
+  - Priority / evidence: P1; Source-backed. Owner: N-identity. Status: assigned; validation and implementation in progress.
+  - Source: `api/src/routes/events.ts:70`; `api/src/realtime/delivery-entitlements.ts:104`.
+  - Usability acceptance: Revoked streams stop disclosing events; valid subscriptions reconnect without unnecessary interruption.
+  - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
+
+- [ ] **N-03 — Durable UOA profile and membership mirrors remain authoritative consumers**
+  - Priority / evidence: P1; Source-backed. Owner: N-identity. Status: assigned; validation and implementation in progress.
+  - Source: `api/prisma/schema.prisma:1335`; `api/src/services/team-principal.ts:116`; `api/src/services/uoa-profile-mirror.ts:38`.
+  - Usability acceptance: Migrate to API-backed identity without losing authorship, team selection, product permissions or unbound local-install support.
+  - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
+
+- [ ] **N-04 — PA people search selects hidden system team and falls back to stale profiles**
+  - Priority / evidence: P2; Source-backed. Owner: N-identity. Status: assigned; validation and implementation in progress.
+  - Source: `worker/src/run/pa-tools/people.ts:153`; `packages/team-admin/src/personal-assistant-home.ts:44`.
+  - Usability acceptance: Current authorised people remain searchable; deactivated members disappear; upstream failure is recoverable and visible.
+  - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
+
+- [ ] **N-05 — Local password changes leave paired MCP credentials valid**
+  - Priority / evidence: P2; Source-backed. Owner: N-identity. Status: assigned; validation and implementation in progress.
+  - Source: `api/src/routes/auth-security.ts:184`; `api/src/services/mcp-agent/agent-credential.ts:194`.
+  - Usability acceptance: Password security action invalidates intended credentials; routine single-session logout preserves independent pairing.
+  - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
+
+- [ ] **N-06 — Voice reply polling omits team/UOA authority and returns blank replies**
+  - Priority / evidence: P2; Source-backed. Owner: N-identity. Status: assigned; validation and implementation in progress.
+  - Source: `api/src/routes/voice-conversation.ts:197`; `packages/runtime/src/uoa-live-entitlements.ts:218`.
+  - Usability acceptance: Valid UOA voice callers receive replies; unauthorized callers remain denied. Earlier suspected disclosure leak was falsified.
+  - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
+
+- [ ] **N-07 — Auth me returns stale locally projected roles**
+  - Priority / evidence: P2; Source-backed. Owner: N-identity. Status: assigned; validation and implementation in progress.
+  - Source: `api/src/services/auth.ts:357`; `api/src/services/request-admission.ts:123`.
+  - Usability acceptance: Promotions reveal permitted controls and demotions remove them using the same live decision as API admission.
+  - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
+
+- [ ] **N-08 — Auth me exposes projects outside the selected team**
+  - Priority / evidence: P2; Source-backed. Owner: N-identity. Status: assigned; validation and implementation in progress.
+  - Source: `api/src/services/auth.ts:103`; `api/src/services/auth.ts:418`.
+  - Usability acceptance: Team chooser remains usable while project metadata follows the selected-team boundary.
+  - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
+
+- [ ] **N-09 — Presence exposes sibling teams' activity and status text**
+  - Priority / evidence: P2; Source-backed. Owner: N-identity. Status: assigned; validation and implementation in progress.
+  - Source: `api/src/services/presence.ts:212`; `api/src/routes/presence.ts:39`.
+  - Usability acceptance: Show legitimate same-team presence without another team's status; preserve users in multiple teams correctly.
+  - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
+
+- [ ] **N-10 — Admin overview discloses sibling-team DeepCRM health**
+  - Priority / evidence: P2; Source-backed. Owner: N-identity. Status: assigned; validation and implementation in progress.
+  - Source: `api/src/services/admin-overview.ts:100`; `admin/src/components/features/overview/overview-rows.ts:87`.
+  - Usability acceptance: Current-team health remains actionable; sibling-team identifiers and counts are absent.
+  - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
+
+- [ ] **N-11 — MCP instance and credential management bypasses selected-team scope**
+  - Priority / evidence: P1; Source-backed; late finding. Owner: N-identity. Status: assigned; validation and implementation in progress.
+  - Source: `api/src/routes/mcp/instances.ts`; `api/src/routes/mcp/credentials.ts`; `packages/mcp-manage/src/mcp-instances.ts:143`; `packages/mcp-manage/src/mcp-credentials.ts:111`.
+  - Usability acceptance: Admin can manage selected-team apps and appropriate shared instances; listing cannot expose/delete sibling-team instances or credentials.
+  - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
+
+- [ ] **N-12 — Workflow mutations use organisation-only authorization**
+  - Priority / evidence: P1; Source-backed. Owner: N-workflow. Status: assigned; validation and implementation in progress.
+  - Source: `api/src/services/workflow-run-controls.ts:44`; `api/src/services/workflow-templates.ts:206`; `packages/team-admin/src/workflow-trigger-create.ts:60`.
+  - Usability acceptance: Authorized selected-team cancellation, edits and trigger creation work; known IDs from another team are refused.
+  - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
+
+- [ ] **N-13 — Scheduled workflow listing leaks sibling-team entries**
+  - Priority / evidence: P2; Source-backed. Owner: N-workflow. Status: assigned; validation and implementation in progress.
+  - Source: `api/src/services/trigger-crud.ts:93`; `api/src/routes/trigger-index.ts:49`.
+  - Usability acceptance: Current-team schedules remain discoverable through existing lists and doorways.
+  - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
+
+- [ ] **N-14 — Approval decisions commit without durable continuation intent**
+  - Priority / evidence: P1; Source-backed. Owner: N-workflow. Status: assigned; validation and implementation in progress.
+  - Source: `api/src/services/approvals.ts:326`; `api/src/services/approval-resume.ts:60`.
+  - Usability acceptance: Crash/retry resumes existing work once without inventing actor authority, deleting a stuck item or demanding duplicate approvals.
+  - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
+
+- [ ] **N-15 — Publication can publish a version never approved**
+  - Priority / evidence: P1; Source-backed. Owner: N-workflow. Status: assigned; validation and implementation in progress.
+  - Source: `api/src/services/approval-effects.ts:67`; `packages/knowledge/src/native-provider.ts:216`.
+  - Usability acceptance: Publish exactly reviewed content; concurrent edits receive a clear recoverable conflict.
+  - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
+
+- [ ] **N-16 — Queued workflow release omits required actor context**
+  - Priority / evidence: P1; Source-backed. Owner: N-workflow. Status: assigned; validation and implementation in progress.
+  - Source: `api/src/services/workflow-run-controls.ts:175`; `worker/src/control/workflows.ts:611`; `packages/schemas/src/jobs.ts:416`.
+  - Usability acceptance: Queued work runs after capacity frees with its authorized durable origin; pre-existing malformed work recovers safely.
+  - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
+
+- [ ] **N-17 — Workflow retry operator identity conflicts with durable starter**
+  - Priority / evidence: P2; Source-backed. Owner: N-workflow. Status: assigned; validation and implementation in progress.
+  - Source: `api/src/services/workflow-runs.ts:264`; `worker/src/control/workflows.ts:658`.
+  - Usability acceptance: Admin retry/skip/unblock remains possible without falsifying attribution or removing identity guards.
+  - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
+
+- [ ] **N-18 — Concurrency admission fails to reserve admitted pending capacity**
+  - Priority / evidence: P2; Source-backed. Owner: N-workflow. Status: assigned; validation and implementation in progress.
+  - Source: `packages/team-admin/src/workflow-concurrency.ts:124`; `packages/team-admin/src/workflow-run-start.ts:56`.
+  - Usability acceptance: Pending work reserves capacity; configured queue/skip behavior stays understandable and does not deadlock.
+  - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
+
+- [ ] **N-19 — Manual workflow triggers bypass overlap admission**
+  - Priority / evidence: P2; Source-backed. Owner: N-workflow. Status: assigned; validation and implementation in progress.
+  - Source: `api/src/services/trigger-dispatch-workflow.ts:103`.
+  - Usability acceptance: Manual and scheduled runs share limits and idempotency while manual Run stays reachable.
+  - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
+
+- [ ] **N-20 — Webhook callback bearer tokens escape request-log redaction**
+  - Priority / evidence: P2; Source-backed. Owner: N-boundaries. Status: assigned; validation and implementation in progress.
+  - Source: `api/src/index.ts:90`; `worker/src/control/board-source-sync.ts:447`; `packages/board-source-jira/src/adapter.ts:415`.
+  - Usability acceptance: Keep callback delivery/debugging useful without logging secrets; document rotation and edge-log exposure.
+  - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
+
+- [ ] **N-21 — Board webhooks are blocked by ordinary session authentication**
+  - Priority / evidence: P2; Source-backed. Owner: N-boundaries. Status: assigned; validation and implementation in progress.
+  - Source: `api/src/routes/board-sources/webhooks.ts:66`; `api/src/lib/global-auth-hook.ts:84`.
+  - Usability acceptance: Real provider POST/HEAD callbacks work without a browser session while provider auth and rate limits remain enforced.
+  - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
+
+- [ ] **N-22 — Board webhook parsing changes signed bytes**
+  - Priority / evidence: P2; Source-backed. Owner: N-boundaries. Status: assigned; validation and implementation in progress.
+  - Source: `api/src/routes/board-sources/webhooks.ts:85`; `packages/board-source-linear/src/adapter.ts:407`.
+  - Usability acceptance: Valid whitespace/newline payloads verify; altered bytes fail and duplicate delivery remains idempotent.
+  - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
+
+- [ ] **N-23 — ZIP previews decompress fully before limiting output**
+  - Priority / evidence: P2; Source-backed. Owner: N-boundaries. Status: assigned; validation and implementation in progress.
+  - Source: `api/src/lib/zip.ts`; `api/src/routes/knowledge-base-files.ts`.
+  - Usability acceptance: Large legitimate text previews return bounded prefixes; compressed bombs cannot exhaust memory or block the API.
+  - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
+
+- [ ] **N-24 — Malformed Ledger acknowledgements discard unaccepted voice reports**
+  - Priority / evidence: P2; Source-backed. Owner: N-boundaries. Status: assigned; validation and implementation in progress.
+  - Source: `api/src/services/voice/ledger-gemini-live.ts:169`; `admin/src/facades/voice/voice-usage-outbox.ts:108`.
+  - Usability acceptance: Retain and retry unacknowledged reports without duplicate acceptance; do not equate telemetry with customer billing.
+  - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
+
+- [ ] **N-25 — Ledger client type casts malformed success JSON and masks protocol errors**
+  - Priority / evidence: P2; Source-backed. Owner: N-boundaries. Status: assigned; validation and implementation in progress.
+  - Source: `api/src/services/voice/ledger-client.ts:106`; `api/src/services/voice/ledger-google-speech.ts:35`.
+  - Usability acceptance: Null/invalid success bodies produce meaningful retryable failures instead of TypeError or invented success.
+  - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
+
+- [ ] **N-26 — App connection tool grants commit outside settlement transaction**
+  - Priority / evidence: P2; Source-backed. Owner: N-boundaries. Status: assigned; validation and implementation in progress.
+  - Source: `api/src/services/app-connection-continuation.ts:72`; `packages/mcp-manage/src/agent-tool-policy-registry.ts:472`.
+  - Usability acceptance: Grant and ready state settle together; interrupted setup recovers without losing valid permission choices.
+  - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
+
+- [ ] **N-27 — Stale project form can restore public visibility**
+  - Priority / evidence: P1; Source-backed. Owner: N-admin. Status: assigned; validation and implementation in progress.
+  - Source: `admin/src/pages/project/settings/ProjectGeneralSection.tsx:59`.
+  - Usability acceptance: Editing description never reopens a project; concurrent legitimate settings edits remain possible with clear conflict handling.
+  - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
+
+- [ ] **N-28 — Model-authored Markdown loads unsolicited remote images**
+  - Priority / evidence: P1/P2; Source-backed; severity differed between reviewers. Owner: N-admin. Status: assigned; validation and implementation in progress.
+  - Source: `admin/src/components/features/channels/MessageMarkdown.tsx:81`; `admin/src/components/features/channels/AgentCardBlocks.tsx:75`.
+  - Usability acceptance: No unsolicited requests from ordinary, streamed or card model prose; preserve authenticated attachments, reviewed inventories and intentional human sharing.
+  - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
+
+- [ ] **N-29 — Live permission changes bypass content-cache reset**
+  - Priority / evidence: P2; Source-backed; narrow module check only. Owner: N-admin. Status: assigned; validation and implementation in progress.
+  - Source: `admin/src/providers/AuthSessionProvider.tsx:331`; `admin/src/lib/read-query-cache.ts:97`.
+  - Usability acceptance: Revoked cached content clears; unrelated valid data and normal navigation do not become blank or endlessly refetch.
+  - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
+
+- [ ] **N-30 — Standalone documents lack Edit and History consumers**
+  - Priority / evidence: P2; Source-backed. Owner: N-admin. Status: assigned; validation and implementation in progress.
+  - Source: `admin/src/pages/DocumentWindowPage.tsx:31`; `admin/src/components/features/knowledge/KnowledgeWorkspace.tsx:224`.
+  - Usability acceptance: Existing Edit/History and breadcrumb actions open the shared surfaces with correct Back behavior.
+  - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
+
+- [ ] **N-31 — Retry after partial create/publish duplicates documents**
+  - Priority / evidence: P2; Source-backed. Owner: N-admin. Status: assigned; validation and implementation in progress.
+  - Source: `admin/src/components/features/knowledge/useKnowledgeMutations.ts:100`.
+  - Usability acceptance: Retain created identity and unsaved text; retry exact publication without deleting or duplicating content.
+  - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
+
+- [ ] **N-32 — Rapid board binding changes overwrite each other**
+  - Priority / evidence: P2; Source-backed. Owner: N-admin. Status: assigned; validation and implementation in progress.
+  - Source: `admin/src/pages/project/settings/BoardColumnsEditor.tsx:111`.
+  - Usability acceptance: Multiple rapid selections survive delayed/reversed responses and remain visibly pending until saved.
+  - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
+
+- [ ] **N-33 — Patch queue failure discards changes without rolling back all switches**
+  - Priority / evidence: P2; Source-backed. Owner: N-admin. Status: assigned; validation and implementation in progress.
+  - Source: `admin/src/hooks/usePatchQueue.ts:53`; `admin/src/components/features/channels/details/DetailsRoomForm.tsx:99`.
+  - Usability acceptance: Displayed settings match confirmed saves after queued failure; retry remains clear and usable.
+  - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
+
+- [ ] **N-34 — New-document draft identity collides across destinations**
+  - Priority / evidence: P2; Source-backed. Owner: N-admin. Status: assigned; validation and implementation in progress.
+  - Source: `admin/src/components/features/knowledge/PageEditor.tsx:124`.
+  - Usability acceptance: Keep independent drafts per space/folder and restore the correct parent without losing existing drafts.
+  - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
+
+- [ ] **N-35 — Production CSP blocks intended announcement video embeds**
+  - Priority / evidence: P2; Source-backed. Owner: N-admin. Status: assigned; validation and implementation in progress.
+  - Source: `infrastructure/docker/admin-nginx.conf:45`.
+  - Usability acceptance: Approved video embeds render under production headers without broadening frame permissions unnecessarily.
+  - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
+
+- [ ] **N-36 — Newsletter autosave loses latest edit or undo**
+  - Priority / evidence: P2; Source-backed. Owner: N-admin. Status: assigned; validation and implementation in progress.
+  - Source: `admin/src/components/features/comms/newsletter/SavedFields.tsx:43`; `admin/src/facades/comms-newsletter/hooks.ts:211`.
+  - Usability acceptance: Delayed A-to-B-to-A edits persist A; later actions wait for the latest intended values.
+  - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
+
+- [ ] **N-37 — Connector descriptor identity is reconstructed at four boundaries**
+  - Priority / evidence: P3; Maintainability. Owner: N-boundaries. Status: assigned; validation and implementation in progress.
+  - Source: `api/src/services/app-connection-request-presenter.ts:36`; `packages/mcp-manage/src/apps/app-agent-access.ts:73`; `packages/mcp-manage/src/agent-tool-policy-registry.ts:159`; `worker/src/run/mcp-registry-row.ts:67`.
+  - Usability acceptance: Shared conversion preserves current grant fingerprints and tool availability across Apps, cards and execution.
+  - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
+
+- [ ] **N-38 — Dashboard request boundary uses impossible never casts**
+  - Priority / evidence: P3; Maintainability. Owner: N-boundaries. Status: assigned; validation and implementation in progress.
+  - Source: `api/src/routes/dashboards.ts:178`.
+  - Usability acceptance: Restore real request/reply typing without changing dashboard authorization or routes.
+  - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
+
+- [ ] **N-39 — Oversized legacy routes have unrestricted lint exemptions**
+  - Priority / evidence: P3; Maintainability observation. Owner: N-workflow. Status: assigned; validation and implementation in progress.
+  - Source: `api/src/routes/agents.ts`; `api/src/routes/dashboards.ts`; `api/src/routes/knowledge-base.ts`; `eslint.config.js:638`.
+  - Usability acceptance: Refactor only coherent responsibilities; size alone does not prove broken lint. Preserve endpoints and avoid mechanical helper dumping.
+  - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
+
+- [ ] **N-40 — Voice-device credentials may use stale local authority**
+  - Priority / evidence: Triage; Unverified. Owner: N-identity. Status: assigned; validation and implementation in progress.
+  - Source: `api/src/services/voice/voice-device-credential.ts:192`.
+  - Usability acceptance: Trace downstream Ledger/disclosure checks before changing behavior; valid voice pairing must remain functional.
+  - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
+
+- [ ] **N-41 — Shutdown may not await in-flight maintenance sweeps**
+  - Priority / evidence: Triage; Unverified. Owner: N-workflow. Status: assigned; validation and implementation in progress.
+  - Source: `API maintenance and shutdown paths`; `architecture report`.
+  - Usability acceptance: Verify bounded drain and idempotent recovery; do not extend shutdown indefinitely.
+  - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
+
+- [ ] **N-42 — App recovery fixed batch may starve later requests or abort on one error**
+  - Priority / evidence: Triage; Unverified. Owner: N-boundaries. Status: assigned; validation and implementation in progress.
+  - Source: `App-connection recovery fixed batch of 200`; `architecture report`.
+  - Usability acceptance: Older/newer requests progress fairly and one failure does not hide others; preserve live stuck records.
+  - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
+
+- [ ] **N-43 — Designer tool metadata may be organisation-wide**
+  - Priority / evidence: Triage; Unverified. Owner: N-boundaries. Status: assigned; validation and implementation in progress.
+  - Source: `api/src/services/designer-tool-catalog.ts`; `api/src/services/designer-prompt.ts`.
+  - Usability acceptance: Designers see permitted tools while sibling-team metadata stays private; do not hide legitimate shared catalog entries.
+  - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
+
+- [ ] **N-44 — Knowledge summaries accept quotes without verifying source text**
+  - Priority / evidence: Triage; Unverified exploit; validation gap reported. Owner: N-boundaries. Status: assigned; validation and implementation in progress.
+  - Source: `api/src/services/knowledge-summary.ts`.
+  - Usability acceptance: Keep supported verbatim citations and useful answers; reject fabricated quotes without deleting all output.
+  - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
+
+- [ ] **N-45 — Model voice pa_send text may answer waiting cards as a human**
+  - Priority / evidence: Triage; Unverified exploit; call chain reported. Owner: N-boundaries. Status: assigned; validation and implementation in progress.
+  - Source: `api/src/services/message-create.ts:441`; `voice pa_send path`.
+  - Usability acceptance: Model paraphrase is not approval; preserve ordinary voice handoffs and explicit human/card answers.
+  - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
+
+- [ ] **N-46 — Streaming completion handling may lose or misclassify outcomes**
+  - Priority / evidence: Triage; Unverified. Owner: N-boundaries. Status: assigned; validation and implementation in progress.
+  - Source: `Code-quality extended review`; `exact source anchor not finalized`.
+  - Usability acceptance: Verify interrupted streams settle visibly and retries do not duplicate actions.
+  - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
+
+- [ ] **N-47 — Voice tool replay identity needs consistency review**
+  - Priority / evidence: Triage; Unverified. Owner: N-boundaries. Status: assigned; validation and implementation in progress.
+  - Source: `Voice tool call/replay paths`; `code-quality extended review`.
+  - Usability acceptance: Exact retries stay idempotent without carrying authority across callers.
+  - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
+
+- [ ] **N-48 — Agent cloning omits voiceName while copying speaking style**
+  - Priority / evidence: P3; Behavior confirmed; intended contract unresolved. Owner: N-identity. Status: assigned; validation and implementation in progress.
+  - Source: `api/src/services/agent-management.ts:63`; `packages/team-admin/src/agent-create.ts:292`.
+  - Usability acceptance: Determine and document copy/reset policy before changing cloned agent voice behavior.
+  - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
+
+- [ ] **N-49 — Worker DM recipient selection checks local organisation membership**
+  - Priority / evidence: Triage; Unverified. Owner: N-identity. Status: assigned; validation and implementation in progress.
+  - Source: `Worker PA message destination/delivery`; `identity report`.
+  - Usability acceptance: Keep permitted recipients reachable and reject revoked/out-of-scope delivery using full surrounding guards.
+  - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
+
+- [ ] **N-50 — Attachment HTTP cache may outlive revocation/account switch**
+  - Priority / evidence: Triage; Source cache policy confirmed; browser exposure unverified. Owner: N-boundaries + admin. Status: assigned; validation and implementation in progress.
+  - Source: `api/src/routes/uploads.ts:29`.
+  - Usability acceptance: Protect private bytes after sign-out/revocation while retaining normal preview/download; test legacy cached responses.
+  - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
+
+- [ ] **N-51 — Chat attachment linking may override prior protected ownership**
+  - Priority / evidence: Triage; Unverified. Owner: N-boundaries. Status: assigned; validation and implementation in progress.
+  - Source: `API attachment linking and knowledge/task download precedence`; `API security report`.
+  - Usability acceptance: Allow intentional resharing only when authorized; do not misclassify an uploader sharing their own ordinary file.
+  - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
+
+- [ ] **N-52 — Browser-cookie imports may cross selected-team scope**
+  - Priority / evidence: Triage; Unverified. Owner: N-identity. Status: assigned; validation and implementation in progress.
+  - Source: `API security late report`; `browser import authorization`.
+  - Usability acceptance: Preserve exact account/browser ownership and selected-team isolation without losing legitimate imports.
+  - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
+
+- [ ] **N-53 — Agent-card credential placement needs tracing**
+  - Priority / evidence: Triage; Unverified. Owner: N-boundaries. Status: assigned; validation and implementation in progress.
+  - Source: `API security late report`; `card credential handlers`.
+  - Usability acceptance: Secrets remain in secure forms, excluded from model context and unintended recipients.
+  - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
+
+- [ ] **N-54 — Board-source OAuth callback origin may mismatch**
+  - Priority / evidence: Triage; Unverified. Owner: N-admin. Status: assigned; validation and implementation in progress.
+  - Source: `Admin architecture extended report`; `board-source callback parser`.
+  - Usability acceptance: Legitimate provider completion returns to correct opener; reject foreign origins without stranding setup.
+  - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
+
+- [ ] **N-55 — Authenticated upload helpers may accept insufficiently constrained paths**
+  - Priority / evidence: Triage; Unverified. Owner: N-admin. Status: assigned; validation and implementation in progress.
+  - Source: `Admin architecture extended report`; `upload helpers`.
+  - Usability acceptance: Bearer credentials stay at approved origin/path while legitimate upload endpoints work.
+  - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
+
+- [ ] **N-56 — Native recovery redirects may be insufficiently constrained**
+  - Priority / evidence: Triage; Unverified. Owner: N-admin. Status: assigned; validation and implementation in progress.
+  - Source: `Admin architecture extended report`; `native recovery bridge`.
+  - Usability acceptance: Registered native destinations continue working; unregistered redirects fail clearly.
+  - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
+
+## UnlikeOtherAuthenticator issues
+
+- [ ] **U-01 — User access tokens contain live domain backend bearer**
+  - Priority / evidence: P1; Source-backed. Owner: U-api. Status: assigned; validation and implementation in progress.
+  - Source: `API/src/services/domain-secret.service.ts:127`; `API/src/routes/auth/token-exchange.ts:225`; `API/src/services/token-signing.service.ts:31`; `API/src/services/refresh-token.service.ts:208`.
+  - Usability acceptance: Replace secret claim with non-secret identity, test refresh and relying products, and plan exposure cleanup/rotation without silently breaking sign-in.
+  - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
+
+- [ ] **U-02 — Website password login ignores enabled authentication methods**
+  - Priority / evidence: P1; Source-backed. Owner: U-api. Status: assigned; validation and implementation in progress.
+  - Source: `API/src/routes/auth/login.ts:73`.
+  - Usability acceptance: Disabled methods are refused; configured password/social paths and second-factor completion remain usable.
+  - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
+
+- [ ] **U-03 — Email login code is not bound to originating client and method policy**
+  - Priority / evidence: P1; Source-backed. Owner: U-api. Status: assigned; validation and implementation in progress.
+  - Source: `API/src/services/login-code.service.ts:109`; `API/src/routes/auth/auth-verify-code.ts:66`.
+  - Usability acceptance: Reject reuse across clients/configs; legitimate email-code login and approved presentation-only config variants succeed.
+  - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
+
+- [ ] **U-04 — Native password login skips bans and email allowlists**
+  - Priority / evidence: P1; Source-backed. Owner: U-api. Status: assigned; validation and implementation in progress.
+  - Source: `API/src/routes/oauth/login.ts:79`; `API/src/services/ban-policy.service.ts:100`.
+  - Usability acceptance: Blocked users cannot obtain codes; authorized native users retain normal factors, callbacks and app revision checks.
+  - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
+
+- [ ] **U-05 — Wrong email-code attempt counter rolls back on failure**
+  - Priority / evidence: P2; Source-backed. Owner: U-api. Status: assigned; validation and implementation in progress.
+  - Source: `API/src/services/login-code.service.ts:171`; `API/tests/unit/login-code.service.test.ts:176`.
+  - Usability acceptance: Failed guesses exhaust intended limit; a legitimate retry/resend remains predictable and transaction tests cover persistence.
+  - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
+
+- [ ] **U-06 — Open self-join restores a removed team administrator role**
+  - Priority / evidence: P1; Source-backed. Owner: U-api. Status: assigned; validation and implementation in progress.
+  - Source: `API/src/services/team.service.members.ts:356`; `API/src/services/team.service.members.ts:447`.
+  - Usability acceptance: Self-join restores ordinary allowed membership, not revoked privileges; explicit admin promotion still works.
+  - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
+
+- [ ] **U-07 — Delegation mapping changes race with token issuance**
+  - Priority / evidence: P2; Source-backed. Owner: U-api. Status: assigned; validation and implementation in progress.
+  - Source: `API/src/services/confidential-delegation.service.ts:324`; `API/src/services/confidential-token-exchange.service.ts:179`.
+  - Usability acceptance: Revocation/scope reduction serializes with new grants; normal exchange does not deadlock and issued-token TTL contract stays explicit.
+  - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
+
+- [ ] **U-08 — Chained exchange rejects supported subfolder service identities**
+  - Priority / evidence: P2; Source-backed. Owner: U-api. Status: assigned; validation and implementation in progress.
+  - Source: `API/src/services/confidential-chained-token-exchange.service.ts:138`; `Docs/brief.md:2984`.
+  - Usability acceptance: Canonical mounted services authenticate without conflating hostname-only or sibling mount identities.
+  - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
+
+- [ ] **U-09 — Cross-product invite links fail origin-only scope check**
+  - Priority / evidence: P2; Source-backed. Owner: U-api. Status: assigned; validation and implementation in progress.
+  - Source: `API/src/services/team-invite-link.service.ts:423`; `API/src/routes/auth/auth-select-team.ts:207`.
+  - Usability acceptance: Recognized products redeem valid links with current membership/product checks; unrelated domains stay denied.
+  - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
+
+- [ ] **U-10 — Admin projection hardcodes organisation members active**
+  - Priority / evidence: P2; Source-backed. Owner: U-api. Status: assigned; validation and implementation in progress.
+  - Source: `API/src/services/internal-admin.service.base.ts:138`.
+  - Usability acceptance: Operators see true lifecycle/membership states, with distinct disabled versus removed meanings.
+  - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
+
+- [ ] **U-11 — Domain count compares ACTIVE with persisted active**
+  - Priority / evidence: P2; Mismatch source-backed; presentation unverified. Owner: U-api. Status: assigned; validation and implementation in progress.
+  - Source: `Domain creation/schema and internal-admin dashboard projection`.
+  - Usability acceptance: Verify actual displayed count and correct it without conflating entity lifecycle and domain status.
+  - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
+
+- [ ] **U-12 — Successful remote translation triggers endless loading**
+  - Priority / evidence: P2; Source-backed. Owner: U-admin. Status: assigned; validation and implementation in progress.
+  - Source: `Auth/src/i18n/I18nProvider.tsx:87`; `Auth/src/i18n/language-loader.ts:39`.
+  - Usability acceptance: Unknown/bundled languages load once appropriately, switch cleanly and recover from failures without request storms.
+  - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
+
+- [ ] **U-13 — API translation dictionary duplicates an incomplete English source**
+  - Priority / evidence: P2; Source-backed. Owner: U-admin. Status: assigned; validation and implementation in progress.
+  - Source: `API/src/services/translation.service.ts`; `Auth/src/i18n/translations/en.ts`.
+  - Usability acceptance: One source covers current UI keys and interpolation; preserve built-in translations and validate model outputs.
+  - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
+
+- [ ] **U-14 — Transient bootstrap failures destroy valid Admin sessions**
+  - Priority / evidence: P2; Source-backed. Owner: U-admin. Status: assigned; validation and implementation in progress.
+  - Source: `Admin/src/features/auth/admin-session.ts:60`; `Admin/src/features/auth/admin-session.ts:149`.
+  - Usability acceptance: Outages retain recoverable sign-in; genuinely invalid authority clears correctly and errors remain understandable.
+  - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
+
+- [ ] **U-15 — Expired credentials leave authenticated React state and redirect loop**
+  - Priority / evidence: P2; Source-backed. Owner: U-admin. Status: assigned; validation and implementation in progress.
+  - Source: `Admin/src/features/auth/admin-session.ts`; `Admin/src/pages/LoginPage.tsx`.
+  - Usability acceptance: Expiry leads to a reachable login flow without stale authenticated shell or endless redirects.
+  - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
+
+- [ ] **U-16 — Unvalidated handoff_target creates an open redirect**
+  - Priority / evidence: P2; Source-backed. Owner: U-admin. Status: assigned; validation and implementation in progress.
+  - Source: `Auth/src/hooks/popup-query-params.ts:120`; `Auth/src/pages/SignedInPage.tsx:21`.
+  - Usability acceptance: Preserve signed/registered handoffs and popup completion; reject foreign destinations without trapping valid users.
+  - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
+
+- [ ] **U-17 — Email flows drop OAuth state**
+  - Priority / evidence: P2; Source-backed. Owner: U-admin. Status: assigned; validation and implementation in progress.
+  - Source: `Auth/src/components/form/LoginForm.tsx`; `Auth/src/pages/CodeEntryPage.tsx:45`; `Auth/src/components/form/RegisterForm.tsx:23`.
+  - Usability acceptance: Carry exact opaque state through all applicable email flows while preserving PKCE and callback validation.
+  - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
+
+- [ ] **U-18 — Shown-once credentials persist in mutation caches**
+  - Priority / evidence: P2; Source-backed; browser lifetime untested. Owner: U-admin. Status: assigned; validation and implementation in progress.
+  - Source: `Admin/src/features/admin/billing-admin-queries.ts:69`; `Admin/src/features/admin/admin-queries.ts:334`; `Admin/src/features/admin/DomainOverviewTab.tsx:36`.
+  - Usability acceptance: Copy/reveal remains usable while intended dialog is open; close/navigation/sign-out remove plaintext and account caches.
+  - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
+
+- [ ] **U-19 — Native-app creation commits before icon failure and retry duplicates**
+  - Priority / evidence: P2; Source-backed. Owner: U-admin. Status: assigned; validation and implementation in progress.
+  - Source: `Admin native-app-queries.ts:9`.
+  - Usability acceptance: Validate early and retain created identity for safe icon retry; do not delete the app or force recreate.
+  - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
+
+- [ ] **U-20 — Bulkhead releases slot on disconnect before work ends**
+  - Priority / evidence: Triage; Unverified. Owner: U-api. Status: assigned; validation and implementation in progress.
+  - Source: `API/src/middleware/product-api-bulkhead.ts`; `API transaction wrapper`.
+  - Usability acceptance: Disconnected work cannot evade concurrency cap; cancellation and new legitimate requests remain responsive.
+  - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
+
+- [ ] **U-21 — Translation timeout ends at headers before body completes**
+  - Priority / evidence: Triage; Unverified. Owner: U-admin. Status: assigned; validation and implementation in progress.
+  - Source: `API/src/services/translation.service.ts translateWithOpenAi`.
+  - Usability acceptance: Bound full response processing and provide recoverable language fallback without abandoned requests.
+  - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
+
+- [ ] **U-22 — Billing scheduler availability may depend incorrectly on Stripe deployment gates**
+  - Priority / evidence: Triage; Unverified. Owner: U-api. Status: assigned; validation and implementation in progress.
+  - Source: `API billing schedulers`; `Docs/deployment.md`.
+  - Usability acceptance: Required background jobs progress in supported deployments without introducing needless always-on costs.
+  - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
+
+- [ ] **U-23 — RLS documentation describes savepoints while code reuses outer transaction**
+  - Priority / evidence: Docs; Confirmed documentation contradiction. Owner: U-api. Status: assigned; validation and implementation in progress.
+  - Source: `API/src/db/tenant-context.ts`; `RLS documentation`.
+  - Usability acceptance: Correct the contract so future callers understand rollback/atomicity; do not change transactions to match obsolete prose.
+  - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
+
+- [ ] **U-24 — Role/token documentation mixes historical and shipped shapes**
+  - Priority / evidence: Docs; Confirmed documentation contradiction. Owner: U-api. Status: assigned; validation and implementation in progress.
+  - Source: `Docs/brief.md`; `role/ACL and ReBAC documents`.
+  - Usability acceptance: Clearly label superseded requirements; preserve historical content under repository rules and current integrator guidance.
+  - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
+
+- [ ] **U-25 — Partner JWKS DNS outages may be treated as invalid authentication**
+  - Priority / evidence: Triage; Unverified. Owner: U-api. Status: assigned; validation and implementation in progress.
+  - Source: `Partner JWKS/config verification paths`; `API security report`.
+  - Usability acceptance: Temporary provider outages are retryable without accepting unverifiable signatures or destroying sessions.
+  - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
+
+- [ ] **U-26 — Native account verification may mask database outages**
+  - Priority / evidence: Triage; Unverified. Owner: U-api. Status: assigned; validation and implementation in progress.
+  - Source: `Native account verification`; `API security report`.
+  - Usability acceptance: Distinguish unavailable service from invalid credentials without user enumeration.
+  - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
+
+- [ ] **U-27 — Native password throttling lacks website account-based limits**
+  - Priority / evidence: Triage; Unverified. Owner: U-api. Status: assigned; validation and implementation in progress.
+  - Source: `API/src/routes/oauth/login.ts and rate-limit helpers`.
+  - Usability acceptance: Prevent distributed guessing while avoiding unjustified lockout or breaking shared-network native clients.
+  - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
+
+- [ ] **U-28 — Caller-defined capabilities may elevate shared canonical memberships**
+  - Priority / evidence: Potential P1; Unverified trust contract. Owner: U-api. Status: assigned; validation and implementation in progress.
+  - Source: `API/src/services/organisation.service.members.ts:192`; `API/src/middleware/org-role-guard.ts:307`.
+  - Usability acceptance: Resolve product-operator trust contract before altering shared org management; legitimate custom roles still work.
+  - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
+
+- [ ] **U-29 — Native app policy/factor enrollment may race security edits**
+  - Priority / evidence: Triage; Unverified. Owner: U-api. Status: assigned; validation and implementation in progress.
+  - Source: `Native password app policy lock and finalization`.
+  - Usability acceptance: Disabled/edited apps cannot commit unintended factor changes; existing legitimate setup remains recoverable.
+  - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
+
+- [ ] **U-30 — Invite-link redemption may skip config and membership quotas**
+  - Priority / evidence: Triage; Unverified. Owner: U-api. Status: assigned; validation and implementation in progress.
+  - Source: `API/src/services/team-invite-link.service.ts`; `email invite acceptance`.
+  - Usability acceptance: All capacity/grant checks apply atomically while valid invites remain redeemable.
+  - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
+
+- [ ] **U-31 — Raw Admin session fetch bypasses shared same-origin guard**
+  - Priority / evidence: Triage; Configuration-dependent; no remote exploit proven. Owner: U-admin. Status: assigned; validation and implementation in progress.
+  - Source: `Admin/src/features/auth/admin-session.ts`; `Admin/src/services/api-client.ts`.
+  - Usability acceptance: Centralize safe transport without breaking deployment base URLs; do not send bearer credentials to untrusted origins.
+  - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
+
+- [ ] **U-32 — Auth callback cancellation under StrictMode**
+  - Priority / evidence: Triage; Unverified. Owner: U-admin. Status: assigned; validation and implementation in progress.
+  - Source: `Admin/Auth callback lifecycle`; `architecture report`.
+  - Usability acceptance: One callback exchange completes without duplicate use or lost navigation during remount/cancel.
+  - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
+
+- [ ] **U-33 — Forms may retain stale state when switching domains**
+  - Priority / evidence: Triage; Unverified. Owner: U-admin. Status: assigned; validation and implementation in progress.
+  - Source: `Admin domain settings forms`; `architecture report`.
+  - Usability acceptance: Unsaved changes remain attributable to the correct domain and cannot overwrite a newly selected domain.
+  - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
+
+- [ ] **U-34 — PDF preview handling needs security/usability review**
+  - Priority / evidence: Triage; Unverified. Owner: U-admin. Status: assigned; validation and implementation in progress.
+  - Source: `Admin/Auth preview paths`; `architecture report`.
+  - Usability acceptance: Authorized PDFs remain viewable/downloadable without unsafe active-content or cross-account exposure.
+  - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
+
+- [ ] **U-35 — Admin logout revokes family but bearer remains valid until expiry**
+  - Priority / evidence: Triage; Contract unresolved. Owner: U-api. Status: assigned; validation and implementation in progress.
+  - Source: `Internal Admin logout and bearer authorization`.
+  - Usability acceptance: Resolve intended logout semantics and bound residual access; preserve independent recipient/source sessions.
+  - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
+
+- [ ] **U-36 — Configured language text enters translation prompts**
+  - Priority / evidence: Triage; No exploit established. Owner: U-admin. Status: assigned; validation and implementation in progress.
+  - Source: `API/src/services/translation.service.ts`; `Auth text rendering`.
+  - Usability acceptance: Validate known string keys and safe rendering; no model tools/privileged action were observed, so do not claim a demonstrated injection exploit.
+  - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
+
+## Cross-cutting release and coverage gates
+
+- [ ] G-01 — Reconcile every issue against all twelve reports and any late messages; retain unverified and disproved dispositions.
+- [ ] G-02 — Review usability impact for every implemented fix and record tradeoffs explicitly; verify changed UI locally and headlessly.
+- [ ] G-03 — Run meaningful authorization, malformed-input, transaction/race/recovery and exact-consumer regression checks; report host and database isolation.
+- [ ] G-04 — Check direct/indirect prompt-injection paths in the changed surfaces with safe adversarial fixtures; distinguish data contamination from unauthorized effects.
+- [ ] G-05 — Resolve the cross-repository API-backed identity/profile migration contract and verify relying-product compatibility; do not remove durable mirrors before safe readers exist.
+- [ ] G-06 — Review token/credential exposure rollout and rotation requirements; prove no raw secrets enter tokens, logs, reports or caches in corrected paths.
+- [ ] G-07 — Integrate every accepted agent commit, update all subsystem docs/contracts and translations, and reconcile this checklist with the final diff.
+- [ ] G-08 — Open one final PR per repository only after required local checks and rendered flows; merge only once required CI checks are green.
+- [ ] G-09 — After final delivery, safely remove completed implementation worktrees and branches; preserve anything still needed or blocked.
+
+The original request for an exhaustive audit remains incomplete: enumeration is not inspection. The implementation pass fixes/triages the reported issues; it must not claim that every repository file has been reviewed. Source report coverage includes thousands of enumerated paths with only subsets read in depth. Native consumers, some provider/invitation/lifecycle paths, migrations and end-to-end adversarial model flows remain explicit audit gaps unless a relevant fix validates them.
+
+## Progress log
+
+- 2026-10-14: Paused twelve Astra reviews and audit heartbeat. Collected initial, expanded and pause reports.
+- 2026-10-14: Created two integration worktrees and six scoped Sol implementation worktrees from the pinned current main revisions. No source fixes accepted yet.
+- 2026-10-14: Re-read all twelve review histories after the user's late-findings request. Confirmed the additional MCP instance/credential team bypass and preserved attachment, cookie-import and card-credential hypotheses. All review tasks now stopped/idle or unloaded.
+- 2026-10-14: Created this 92-item checkbox register and assigned each item. Usability acceptance is required per issue; initial renderer/voice/preview decisions reviewed as above.
+- 2026-10-14: N-03 dependency raised: canonical exact-subject/profile and background-standing UOA contracts may be missing. U-api must confirm existing contracts before N-identity can safely retire durable mirrors. No compatibility mirror is authorized.
