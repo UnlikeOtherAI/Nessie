@@ -30,7 +30,8 @@ export const emailReplyFixture = async (t: TestContext) => {
   await prisma.teamMember.create({ data: { teamId: team.id, userId: owner.id } })
   await prisma.projectMember.create({ data: { projectId: project.id, userId: owner.id } })
   const actor = AuthorizedActionContextSchema.parse({ actor: { actorType: 'user', actorId: owner.id },
-    tenant: { organizationId: org.id, teamId: team.id }, actionContext: { requestId: randomUUID() } })
+    tenant: { organizationId: org.id, teamId: team.id },
+    actionContext: { requestId: randomUUID(), effectiveUserId: owner.id } })
   const agent = await prisma.agent.create({ data: { name: 'Personal Assistant', organizationId: org.id,
     agentKind: 'personal_assistant', systemManaged: true,
     delegationMode: 'act_as_requesting_user', surfacePolicy: 'dm_only' } })

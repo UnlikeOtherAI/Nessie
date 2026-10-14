@@ -91,8 +91,8 @@ dbTest('canonical setup and trusted IMAP delivery drain each approved arrival al
         actorContext: payload.actorContext, channel: context.channel, runContext: context,
         consumedSources: context.consumedSources, atRestEncryptionKeyRing: EMAIL_REPLY_TEST_KEY,
         commsMailboxRead: imap.readMessage, commsMailboxSend: send,
-        run: { id: runId, threadId: f.thread.id, interactive: false, originatingUserId: f.owner.id } }
-        as BuiltinToolRuntimeContext
+        run: { id: runId, threadId: f.thread.id, interactive: false, originatingUserId: f.owner.id },
+      } as BuiltinToolRuntimeContext
       const auth = { agentKind: context.agent.agentKind, parentAgentId: null, maySuspendForApproval: false,
         allowedToolIds: setup.allowedToolIds, resolvedBuiltinToolIds: setup.resolvedToolIds,
         toolPolicy: setup.toolPolicy, liveRequester: false }
