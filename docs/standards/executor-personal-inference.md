@@ -415,3 +415,12 @@ The existing trigger detail owns its Allow/Turn off controls, reached from the
 agent's Schedule rows. A member may read their own private scheduled target
 through that same detail reader; source ownership and selected-team entitlement
 remain required, without organization administration rights or an admin override.
+
+Packaged Linux, macOS and Windows controllers use the same native inventory
+handoff. The Windows reply additionally requires a service-owned stable machine
+epoch; every platform requires its exact kernel process generation, native
+creator, current guard version and complete compatible inventory before key
+creation or access. macOS unsigned candidates cannot satisfy Developer ID
+provenance. Windows user-state references cannot replace service machine
+authority. Enabling the controller path does not declare an installed package
+compatible: old or unproven alternate consumers keep activation unavailable.

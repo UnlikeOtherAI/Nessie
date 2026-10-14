@@ -24,7 +24,7 @@ export type ManagedChatgptCredentialRuntime = {
 export const activateManagedChatgptRuntime = async (
   profile: ChatgptProfileRecord, context: ExecutorChatgptContext,
 ): Promise<ManagedChatgptCredentialRuntime> => {
-  if (process.platform !== 'linux' || context.profileId !== profile.profileId
+  if (!['linux', 'darwin', 'win32'].includes(process.platform) || context.profileId !== profile.profileId
     || context.executorId !== profile.executorId || context.principal.serverOrigin !== profile.apiOrigin
     || context.principal.organizationId !== profile.organizationId || context.principal.teamId !== profile.teamId
     || Date.parse(context.expiresAt) <= Date.now()) fail()
@@ -35,7 +35,7 @@ export const activateManagedChatgptRuntime = async (
 export const activateManagedChatgptCustodyRuntime = async (
   profile: ChatgptProfileRecord,
 ): Promise<ManagedChatgptCredentialRuntime> => {
-  if (process.platform !== 'linux' || profile.phase === 'disconnected' || !profile.principal) return fail()
+  if (!['linux', 'darwin', 'win32'].includes(process.platform) || profile.phase === 'disconnected' || !profile.principal) return fail()
   const status = await PersonalInferenceGuard.open().status()
   const protectedProfile = status.protection?.profiles.find(item => item.profileId === profile.profileId)
   if (!protectedProfile
@@ -47,7 +47,7 @@ export const activateManagedChatgptCustodyRuntime = async (
 
 /** Key creation is inside the native barrier and follows durable host refusal. */
 export const prepareNewManagedChatgptRuntime = async (profile: ChatgptProfileRecord, stateDirectory: string) => {
-  if (process.platform !== 'linux' || profile.publicKey !== null || profile.phase !== 'signing_in') return fail()
+  if (!['linux', 'darwin', 'win32'].includes(process.platform) || profile.publicKey !== null || profile.phase !== 'signing_in') return fail()
   return withManagedRuntimeInventory(async inventory => {
     // The paired public key prepares a fresh owner projection without creating
     // any new secret. No work delegation is granted by that unused challenge.

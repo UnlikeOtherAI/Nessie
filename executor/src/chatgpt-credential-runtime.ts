@@ -40,7 +40,7 @@ export const runChatgptCredentialRuntime = async (args: string[], dependencies: 
   const operationId = z.string().uuid().parse(args[6])
   const store = new ChatgptProfileStore()
   let profile = await store.read(profileId)
-  if (!profile || profile.operationId !== operationId || process.platform !== 'linux') return refused()
+  if (!profile || profile.operationId !== operationId || !['linux', 'darwin', 'win32'].includes(process.platform)) return refused()
   const lease = await acquireOwnerStateLock(store.profileDirectory(profileId), 'profile-runtime.lock')
   const controller = new AbortController()
   const stop = (): void => { controller.abort() }
@@ -71,7 +71,7 @@ export const runChatgptCredentialRuntime = async (args: string[], dependencies: 
     const runtime = profile.phase === 'disconnecting' ? preparation.runtime
       : await activateManagedChatgptRuntime(profile, await renew())
     profile = runtime.profile
-    // This public acknowledgement completes the controller→actor handoff.
+    // This public acknowledgement completes the controllerâ†’actor handoff.
     // It precedes token reads/exchange and never contains OAuth material.
     process.stdout.write('{"started":true}\n')
     const credentials = new ChatgptCredentialStore({ ...chatgptProfileSource(profile),
