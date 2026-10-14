@@ -241,7 +241,8 @@ runDatabaseTest('the live PA setup writer stamps an exact watch and preserves le
     'real queued shared Review arrival starts once in its project channel, never a new private home')
   const savedAdmission = await prisma.agentTrigger.findUniqueOrThrow({ where: { id: actualReader.id } })
   assert.ok(savedAdmission.targetChannelId && savedAdmission.targetThreadId)
-  const launchAdmission = { agent: reader, agentId: reader.id, config: savedAdmission.config, triggerType: 'event' as const,
+  const launchAdmission = { agent: reader, agentId: reader.id,
+    config: savedAdmission.config, triggerType: 'event' as const,
     targetChannelId: savedAdmission.targetChannelId, targetThreadId: savedAdmission.targetThreadId }
   await prisma.channelMember.deleteMany({ where: { channelId: target.id, userId: user.id } })
   await assert.rejects(assertTriggerRunAdmission(prisma, launchAdmission),
