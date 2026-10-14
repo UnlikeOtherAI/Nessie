@@ -7,8 +7,11 @@ export const verifySmsRealtime = async ({ page, origin, artifacts, control }) =>
   await control({ reset: true })
   await page.setViewportSize({ width: 1280, height: 900 })
   let socket, arrived = false
-  await page.routeWebSocket('**/api/activity', (connection) => {
+  let connected
+  const connectionReady = new Promise((resolve) => { connected = resolve })
+  await page.routeWebSocket('**/api/activity*', (connection) => {
     socket = connection
+    connected()
     connection.onMessage((raw) => {
       const frame = JSON.parse(String(raw))
       if (frame.type === 'set_subscriptions' || frame.type === 'subscribe') connection.send(JSON.stringify({
@@ -30,6 +33,8 @@ export const verifySmsRealtime = async ({ page, origin, artifacts, control }) =>
   await page.goto(origin + '/comms/inbox?view=all&endpoint=' + smsEndpointId)
   const row = page.locator('a.comms-queue-row[href^="/comms/conversations/' + smsConversationId + '"]')
   await row.waitFor()
+  await Promise.race([connectionReady, new Promise((_, reject) =>
+    setTimeout(() => reject(new Error('Activity socket did not connect')), 5000))])
   assert.ok(socket, 'The existing activity socket is connected')
   assert.equal(await row.getByText('Ahoj', { exact: true }).count(), 0)
   arrived = true

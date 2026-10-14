@@ -47,7 +47,8 @@ export const NumberDestination = ({ number }: { number: SmsNumber }) => {
     <SmsQuery query={candidates}>{() => <SmsQuery query={agents}>{() => <>
       <button ref={trigger} type="button" className="admin-input flex items-center justify-between gap-3 text-left"
         aria-label={t('incomingDestination')} aria-haspopup="menu" aria-expanded={menu.anchor !== null}
-        disabled={!number.canManage || action.isPending} onClick={(event) => menu.openFor(event.currentTarget)}>
+        disabled={!number.canManage || !number.routingReady || action.isPending}
+        onClick={(event) => menu.openFor(event.currentTarget)}>
         <span className="flex min-w-0 items-center gap-2">{face(number.agentId)}
           <span className="truncate">{selected?.name ?? number.agentName ?? t('clientsInbox')}</span></span>
         <ChevronDown aria-hidden="true" className="h-4 w-4 shrink-0" />

@@ -4,6 +4,7 @@ import { lockSmsNumber, SmsDomainError, type SmsDomainDeps } from './sms-domain.
 import { smsProviderRequest, smsSid, SmsE164, SmsProviderError } from './sms-provider-request.js'
 import { smsMessageSid } from './sms-provider-media.js'
 import { captureSmsReceipt } from './sms-receipt-intake.js'
+import { refreshSmsNumberReadiness } from './sms-number-readiness.js'
 
 const Message = z.object({ sid: smsMessageSid, account_sid: smsSid('AC'), from: SmsE164, to: SmsE164,
   direction: z.string(), body: z.string().nullable(), num_media: z.string().regex(/^\d+$/),
@@ -22,6 +23,7 @@ export const recoverSmsInboundMessages = async (deps: SmsDomainDeps, numberId: s
     || !acquisition || number.allocations.length !== 1 || !['setup', 'active', 'paused'].includes(number.status)) {
     throw new SmsDomainError('NUMBER_UNAVAILABLE')
   }
+  await refreshSmsNumberReadiness(deps, numberId)
   const cursor = await deps.prisma.smsOperation.findFirst({ where: { numberId, kind: 'inbound_sync' },
     orderBy: { createdAt: 'desc' } })
   const checkedAt = (deps.now?.() ?? new Date()).toISOString()
