@@ -15,7 +15,7 @@ export const createInvocationFixture = (root: Row) => {
   const rows = new Map<string, Row>()
   const live = (row: Row) => row.state === 'reserved' && Number(row.reconcileAfter) > Date.now()
   const matches = (row: Row | undefined, id: unknown, runId: unknown, token: unknown, rootId?: unknown) =>
-    row?.id === id && row.runId === runId && row.executorToken === token
+    row !== undefined && row.id === id && row.runId === runId && row.executorToken === token
       && (rootId === undefined || row.rootRunId === rootId)
   const query = ({ text, values: v }: Sql): Row[] | undefined => {
     if (!text.includes('run_invocations')) return undefined
