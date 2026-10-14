@@ -114,6 +114,9 @@ key, nothing asked of Google at runtime). The style holds only the family's
 name; the stack, the fallback and the stylesheet address come from the
 catalogue (`newsletter-fonts.ts`). Bold is requested only where the family
 has it.
+The generator only adds: a stored email names its font and is refused when
+the font is not in the catalogue, so a family Google stops serving stays,
+listed after the ones it serves.
 
 ### Pictures
 
