@@ -22,10 +22,10 @@ const TeamNumberList = ({ teamId }: { teamId: string }) => {
       rowActionLabel={(row) => row.name}
       onRowClick={(row) => void navigate('/admin/teams/' + teamId + '/phone-numbers/' + row.id)} columns={[
         { key: 'name', header: t('number'), render: (row) => <div><span>{row.name}</span>
-          <p className="text-xs text-[color:var(--tx2)]">{row.number}</p>
-          <div className="grid gap-2 sm:hidden"><p>{row.agentName ?? t('unassigned')}</p>
+          {row.name !== row.number && <p className="text-xs text-[color:var(--tx2)]">{row.number}</p>}
+          <div className="grid gap-2 sm:hidden"><p>{row.agentName ?? t('clientsInbox')}</p>
             <SmsStatus status={row.status} /></div></div> },
-        { key: 'agent', header: t('responsibleAgent'), secondary: true, render: (row) => row.agentName ?? t('unassigned') },
+        { key: 'agent', header: t('destination'), secondary: true, render: (row) => row.agentName ?? t('clientsInbox') },
         { key: 'status', header: t('statusLabel'), secondary: true, render: (row) => <SmsStatus status={row.status} /> },
       ]} />
   </>}</SmsQuery>

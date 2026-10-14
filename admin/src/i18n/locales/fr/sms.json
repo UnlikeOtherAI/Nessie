@@ -239,7 +239,7 @@
   "saveAssignment": "Enregistrer l’attribution",
   "teamNumber": "Numéro de l’équipe",
   "help": {
-    "numbers": "L’organisation possède les numéros et les attribue aux équipes. Les équipes choisissent l’agent responsable. Approbation, attribution et préparation de la messagerie sont des étapes distinctes.",
+    "numbers": "Ajoutez un numéro SMS pour l’équipe sélectionnée. Choisissez la boîte Clients ou un agent pour traiter les messages entrants. Nessie gère le routage et les réglages du fournisseur. Contactez le support pour envoyer des SMS vers d’autres pays.",
     "wizard": "Une demande regroupe les informations de l’entreprise, les documents et le statut de vérification pour un pays. Une demande approuvée peut servir à un autre numéro de la même entreprise. L’équipe affecte l’agent après l’ajout du numéro.",
     "team": "Seuls les numéros et agents de l’équipe sélectionnée apparaissent ici. Les réponses automatiques sont facultatives ; un membre de l’équipe peut reprendre une conversation."
   },
