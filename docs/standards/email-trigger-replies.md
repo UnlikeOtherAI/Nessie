@@ -20,6 +20,8 @@ only the owner can activate it through the exact trigger review. The review
 card's **Review permission** action is navigation only: it opens that trigger
 without answering or claiming the card, posting a reply or waking the agent.
 Only **Allow automatic replies** in the owner review activates permission.
+Only an active grant shows **Ends** or an indefinite duration; a pending or
+invalidated request never appears allowed until the owner grants it.
 The request tool delivers this single card; the assistant does not repeat the
 same instructions as another prose message.
 The review names From, To, saved instructions, optional selected project information and
