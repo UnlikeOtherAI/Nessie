@@ -1,0 +1,91 @@
+import { recoverClientsQuestionAnswer } from '../../worker/src/control/clients-question-recovery.js'
+import assert from 'node:assert/strict'
+import { generateKeyPairSync, randomUUID } from 'node:crypto'
+import test from 'node:test'
+import { CLIENTS_REPLY_PURPOSE } from '@nessie/schemas'
+import { decodeClientsReplyToken, prepareCommsQuestionReplyAuthority } from '@nessie/team-admin'
+import type { ResolveLiveEntitlementsDeps } from '@nessie/runtime'
+import { wakeClientsConversation } from '../../worker/src/control/clients-reply-run.js'
+import { receipt, withQuestion } from './clients-question-fixture.js'
+
+const databaseTest = process.env.DATABASE_URL ? test : test.skip
+const keys = generateKeyPairSync('rsa', { modulusLength: 2048 })
+const settings = { authBaseUrl: 'https://uoa.example.test', clientSecret: 'synthetic-question-test',
+  configUrl: 'https://nessie.example.test/config', sourceDomain: 'nessie.example.test', kid: 'fixture',
+  privateKeyPem: keys.privateKey.export({ format: 'pem', type: 'pkcs1' }).toString() }
+
+for (const failure of ['none', 'team_revoked', 'issuer_revoked', 'epoch_changed', 'unavailable'] as const) {
+  databaseTest(`bound customer answer revalidates the unattended issuer: ${failure}`, async () => {
+    await withQuestion(async f => {
+      const { cardId } = await f.ask()
+      assert.equal((await f.share(cardId)).statusCode, 200)
+      await f.prisma.run.update({ where: { id: f.initialRun.id }, data: { status: 'completed' } })
+      const question = await f.prisma.commsQuestion.findUniqueOrThrow({ where: { cardId } })
+      assert.deepEqual(await wakeClientsConversation(f.prisma, {
+        conversationId: f.conversation.id, questionAnswerId: question.id,
+      }), { kind: 'started' })
+      const run = await f.prisma.run.findFirstOrThrow({ where: { agentId: f.agentId,
+        id: { not: f.initialRun.id } }, orderBy: { createdAt: 'desc' } })
+      const token = decodeClientsReplyToken(await receipt(f.contextFor(run.id)))
+      assert.ok(token)
+      const externalOrgId = `uoa-question-${randomUUID()}`
+      const externalTeamId = `uoa-team-${randomUUID()}`
+      await f.prisma.organization.update({ where: { id: f.organizationId }, data: { externalOrgId } })
+      await f.prisma.team.update({ where: { id: f.teamId }, data: { externalOrgId, externalTeamId } })
+      assert.ok(await f.prisma.integratedProduct.findUnique({ where: { slug: 'nessie' } }),
+        'the migrated database already owns its canonical Nessie product')
+      for (const userId of [f.memberId, f.staff.id]) {
+        await f.prisma.productAccountLink.create({ data: { organizationId: f.organizationId,
+          userId, productSlug: 'nessie', status: 'linked', activeOrgId: externalOrgId,
+          activeTeamId: externalTeamId, uoaSub: `subject-${userId}`, uoaTokenVersion: 4 } })
+      }
+      await f.prisma.organizationMember.updateMany({ where: { organizationId: f.organizationId },
+        data: { deactivatedAt: new Date() } })
+      let locked = false
+      let reads = 0
+      const deps: ResolveLiveEntitlementsDeps = { settings,
+        resolveHost: async () => ['8.8.8.8'] as never,
+        fetchImpl: (async (_url: Parameters<typeof fetch>[0], init?: Parameters<typeof fetch>[1]) => {
+          assert.equal(locked, false, 'fresh UOA reads must happen before transport locks')
+          reads++
+          const assertion = new Headers(init?.headers).get('X-UOA-Subject-Assertion')!
+          const subject = JSON.parse(Buffer.from(assertion.split('.')[1]!, 'base64url').toString()).sub
+          if (subject === `subject-${f.staff.id}` && failure === 'unavailable') return new Response('', { status: 503 })
+          const teams = subject === `subject-${f.staff.id}` && failure === 'team_revoked' ? [] : [externalTeamId]
+          return new Response(JSON.stringify({ org: { org_id: externalOrgId, org_role: 'owner', teams } }))
+        }) as never }
+      if (failure === 'issuer_revoked') await f.prisma.productAccountLink.update({ where: {
+        organizationId_userId_productSlug: { organizationId: f.organizationId, userId: f.staff.id, productSlug: 'nessie' },
+      }, data: { status: 'revoked' } })
+      const prepare = () => prepareCommsQuestionReplyAuthority(f.prisma, { organizationId: f.organizationId,
+        agentId: f.agentId, runId: run.id, purpose: CLIENTS_REPLY_PURPOSE, conversationId: f.conversation.id,
+        receipt: token }, deps)
+      if (failure === 'issuer_revoked') {
+        await assert.rejects(prepare(), /UOA_AUTHORIZATION_DENIED/)
+      } else if (failure === 'unavailable') {
+        await assert.rejects(prepare(), /UOA_AUTHORIZATION_UNAVAILABLE/)
+      } else {
+        const authority = await prepare()
+        assert.ok(authority)
+        const preparedReads = reads
+        if (failure === 'epoch_changed') await f.prisma.productAccountLink.update({ where: {
+          organizationId_userId_productSlug: { organizationId: f.organizationId, userId: f.staff.id, productSlug: 'nessie' },
+        }, data: { uoaTokenVersion: 5 } })
+        locked = true
+        assert.equal(await authority(f.prisma), failure === 'none')
+        assert.equal(reads, preparedReads, 'consumption never refreshes or falls back to HTTP under locks')
+      }
+      locked = false
+      await f.prisma.run.update({ where: { id: run.id }, data: { status: 'failed', finishedAt: new Date() } })
+      const task = await f.prisma.task.findFirstOrThrow({ where: { runId: run.id } })
+      await f.prisma.taskEvent.create({ data: { taskId: task.id, eventType: 'run.failed',
+        payload: { message: 'UOA_AUTHORIZATION_DENIED' } } })
+      const recovered = await recoverClientsQuestionAnswer(f.prisma, question.id, deps)
+        .catch(error => { assert.match(error.message, /UOA_AUTHORIZATION|question|authority/); return null })
+      assert.equal(Boolean(recovered), failure === 'none' || failure === 'epoch_changed',
+        'recovery needs a new fresh bound proof; a stale epoch proof never acts, but fresh reauthorization may recover')
+      assert.equal(await f.prisma.commsMessage.count({ where: { conversationId: f.conversation.id,
+        kind: 'outbound' } }), 0, 'revoked/unavailable authority never queues SMTP')
+    })
+  })
+}

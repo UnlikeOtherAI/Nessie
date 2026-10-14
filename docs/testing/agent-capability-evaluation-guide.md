@@ -247,6 +247,25 @@ natural follow-up and manual configuration evidence.
 - [ ] A decision-capture agent reads the colleague thread, amends the existing
   canonical project document, and incorporates a later correction without
   inventing approvals or creating a duplicate document.
+- [ ] A colleague copied into that discussion can choose Reply all in Mail;
+  the original sender and project mailbox stay included, the colleague's own
+  address is excluded, and the human Send preserves the original email thread.
+- [ ] An ordinary agent-prepared reply opens the same composer through Edit;
+  reload preserves its recipients and original SMTP/Gmail reply references,
+  and no email is sent before the person chooses Send.
+- [ ] The decision trigger delivers into the intended shared project conversation.
+  The agent discovers the rich-text page and its publishedVersionId, reads that
+  exact published version and uses it as the explicit amendment base. The PA
+  can read that exact published project update even when its retained instruction
+  source is the current team-visible shared Scribe bound to this project; a newer
+  private draft stays hidden. Making that Scribe private/deleted/foreign or
+  removing its public project binding after the read must refuse automatic
+  transport, with no external delivery. An unrelated
+  private pending draft/history is retained and neither read nor silently adopted.
+- [ ] A newer private draft never hides the authorized published baseline or leaks
+  its pending title, labels, counts or history. The source-entitled owner reaches
+  the normal draft Review surface; Publish refuses if the displayed version changed.
+  Only the resulting published project version counts as the PA's update source.
 - [ ] A support agent asks the appropriate project channel when it lacks an
   answer, resumes after a colleague's reply and delivers one correctly threaded
   email to the original sender through the approved sending path.
@@ -498,3 +517,15 @@ and reply path. Recovered history must remain readable without an automatic
 stale reply. Verify team boundaries and immediate inbox refresh after the scoped
 receipt event. Distinguish synthetic payment from live billing and inbound proof
 from a paid outbound send.
+
+
+For a published-project email amendment or private reply, vary publication
+between lexical retrieval and final page admission: no old snippet may be
+labelled as a newer version. The private reply's initial prompt must contain no
+restricted, personal or agent-private space names; discover allowed spaces
+through the existing Knowledge tools. Review/published-base races preserve every
+version and refuse the stale displayed/base version rather than publishing or
+amending an unseen successor. A live person may share their own sole-author
+orphan memory, while finance, unknown/foreign authors, unattended recall and
+mixed ordinary/history reads remain restricted. These focused source cases are
+covered by `test:source-provenance`; no additional release checklist is implied.

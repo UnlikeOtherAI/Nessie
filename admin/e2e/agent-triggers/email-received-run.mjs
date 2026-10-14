@@ -6,6 +6,36 @@ const PA_DM = '60000000-0000-4000-8000-000000000051'
 const CHILD = '60000000-0000-4000-8000-000000000085'
 const ENDPOINT = '60000000-0000-4000-8000-000000000084'
 
+/** Setup and Edit give the captured launch person a doorway without joining or rewriting the trigger. */
+export const emailDestinationMembershipJourneys = async (browser, { name, options }) => {
+  for (const edit of [false, true]) {
+    const scenario = (edit ? 'email-review-edit' : 'email-review') + '&join-required=1'
+    const opened = edit ? await openPage(browser, options, scenario) : await openDialog(browser, options, scenario)
+    const { context, page, errors } = opened
+    try {
+      const dialog = page.getByRole('dialog')
+      if (!edit) {
+        await dialog.getByLabel('Trigger name').fill('Project email')
+        await dialog.getByLabel('Mailbox', { exact: true }).selectOption('0')
+      }
+      await dialog.getByLabel('Channel', { exact: true }).selectOption({ label: 'Nessie / #engineering' })
+      await dialog.getByRole('button', { name: edit ? 'Save changes' : 'Create trigger', exact: true }).click()
+      await dialog.getByRole('alert').filter({ hasText: 'The person who set up this email trigger needs to join this channel.' }).waitFor()
+      const link = dialog.getByRole('link', { name: 'Open channel to join', exact: true })
+      await page.waitForFunction(() => {
+        const link = document.querySelector('[data-testid="email-join-channel"]')
+        const box = link?.getBoundingClientRect()
+        return box && box.top >= 0 && box.bottom <= innerHeight && document.activeElement === link
+      })
+      assert.equal(await link.getAttribute('href'), '/channels/60000000-0000-4000-8000-000000000002')
+      assert.equal(await dialog.isVisible(), true, 'the refused draft remains open')
+      assert.equal((await posted(page)).length, 1, 'no silent membership or second configuration write')
+      await snapshot(page, 'email-join-required-' + (edit ? 'edit' : 'create'), options.viewport.width)
+      assert.deepEqual(errors, [], name)
+    } finally { await context.close() }
+  }
+}
+
 const chooseAction = async (page, label) => {
   const radio = page.getByRole('radio', { name: label, exact: true })
   if (await radio.count() && await radio.isVisible()) await radio.click()
@@ -60,6 +90,7 @@ export const emailReceivedJourneys = async (browser, { name, options }) => {
     await dialog.getByLabel('Mailbox', { exact: true }).selectOption('0')
     assert.equal(await dialog.getByLabel('Event names', { exact: true }).count(), 0)
     assert.equal(await dialog.getByLabel('Event filter JSON', { exact: true }).count(), 0)
+    await dialog.getByLabel('Channel', { exact: true }).selectOption({ label: 'Nessie / #engineering' })
     await dialog.getByLabel('Instructions', { exact: true }).fill('Přečti e-mail, odpověď připrav ke kontrole.')
     await snapshot(page, 'email-review', width)
     await dialog.getByRole('button', { name: 'Create trigger', exact: true }).click()
@@ -67,9 +98,35 @@ export const emailReceivedJourneys = async (browser, { name, options }) => {
     const [created] = await posted(page)
     assert.equal(created.path, '/api/agents/60000000-0000-4000-8000-000000000001/email-trigger')
     assert.equal(created.body.replyBehavior, 'review')
+    assert.equal(created.body.targetChannelId, '60000000-0000-4000-8000-000000000002',
+      'shared Review keeps the visibly selected bound project channel')
     assert.equal(created.body.account.kind, 'mailbox')
     assert.equal(Object.hasOwn(created.body, 'config'), false)
     assert.equal(Object.hasOwn(created.body, 'approved'), false)
+    assert.deepEqual(errors, [], name)
+    await context.close()
+  }
+  {
+    const { context, page, errors } = await openPage(browser, options, 'email-review-edit')
+    const dialog = page.getByRole('dialog', { name: 'Edit trigger', exact: true })
+    await dialog.getByLabel('Channel', { exact: true }).selectOption({ label: 'Nessie / #engineering' })
+    await snapshot(page, 'email-shared-edit-destination', width)
+    await dialog.getByRole('button', { name: 'Save changes', exact: true }).click()
+    await dialog.waitFor({ state: 'detached' })
+    const [updated] = await posted(page)
+    assert.equal(updated.path, '/api/triggers/60000000-0000-4000-8000-000000000086')
+    assert.equal(updated.body.targetChannelId, '60000000-0000-4000-8000-000000000002')
+    assert.deepEqual(updated.body.config.filter, { connectionId: '60000000-0000-4000-8000-000000000081' })
+    assert.equal(Object.hasOwn(updated.body.config, 'emailSource'), false,
+      'the generic Edit request cannot author the protected email source')
+    const readback = await page.evaluate(() => window.__emailTriggerReadback)
+    assert.equal(readback.id, '60000000-0000-4000-8000-000000000086')
+    assert.equal(readback.targetChannelId, updated.body.targetChannelId)
+    assert.deepEqual(readback.config.filter, updated.body.config.filter)
+    assert.deepEqual(readback.config.emailSource,
+      { version: 1, account: { kind: 'mailbox', id: '60000000-0000-4000-8000-000000000081' } })
+    await page.getByText('CTO in Nessie / #engineering', { exact: true }).waitFor()
+    await snapshot(page, 'email-shared-edit-readback', width)
     assert.deepEqual(errors, [], name)
     await context.close()
   }

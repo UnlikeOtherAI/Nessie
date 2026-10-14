@@ -300,10 +300,11 @@ Explicit goal ownership, root technical admission and criterion-linked completio
   Shared browser requests and product-specific session operations follow [browser control](docs/standards/browser-control.md).
   The focused `test:executor-sessions` Turbo gate on API, worker and team-admin covers computer routes, team boundaries, local-app session flows and ticket policies; export `DATABASE_URL` for an exclusive migrated database.
   Executor code expiry/retry, CLI compatibility and swept-receipt recovery use `test:executor-pairing` through Turbo on executor and executor-manage, with an exclusive migrated `DATABASE_URL` for the server tests; see [executor pairing](docs/executor-pairing.md).
-- Direct machine access from private agent chat and its self-reminders follows [executor sharing](docs/standards/executor-sharing.md); named internal links and the `nessie_link` tool follow [agent voice](docs/standards/agent-voice.md).
+- Direct machine access from private agent chat and its self-reminders follows [executor sharing](docs/standards/executor-sharing.md); named internal links, owning-project channel references and the `nessie_link` tool follow [agent voice](docs/standards/agent-voice.md).
 - Conversation check-back reminders and their in-context controls follow [ticket-work reminders](docs/standards/ticket-work-reminders.md).
 - Saved recurring-task amendments use `schedule_task` with the existing task ID; the contract and focused `test:conversation-actions` gate are in [personal-assistant tools](docs/standards/personal-assistant-tools.md#amend-recurring-conversation-work).
 - Agent failure replies and versioned run stop/approval/access notices persist typed keys; the client translates conversation rows, previews and copy actions in the viewer's language. See [localization](docs/standards/localization.md) and [conversation verification](docs/testing/conversation-actions.md).
+- Same-page published-base amendments, source-entitled draft review and published-only reading follow [agent documents](docs/standards/agent-documents.md); run `test:document-links` through Turbo on knowledge/API/worker with an exclusive migrated `DATABASE_URL`, and the headless `test:e2e:agent-documents-disclosure` flow for reader changes.
 - This applies to all frontend work: new components, layout changes, styling fixes, and interaction flows.
 
 Lifecycle stage dropdowns, the in-context stage editor and collapsed Records
@@ -327,11 +328,13 @@ before changing role gates or their UI and assistant mirrors.
 Connected-mail inspection, exact-UID mark-as-read and quiet unattended mail outcomes follow
 [connected mailboxes](docs/standards/connected-mailboxes.md#unattended-mail-outcomes-and-read-disposition).
 
-Owner-scoped private PA automatic replies, their Email received permission review and exact-arrival
-`email_trigger_reply` tools follow [email trigger replies](docs/standards/email-trigger-replies.md).
+Owner-scoped private PA automatic replies, their Email received permission review, project-only document
+lookup and locked current-source dispatch through `email_trigger_reply` follow [email trigger replies](docs/standards/email-trigger-replies.md).
 
 Mail reader formatting, received-file access and the headless `test:e2e:mail-reader`
 journey follow [connected mailboxes](docs/standards/connected-mailboxes.md#reading-formatting-and-received-files).
+Ordinary Reply all and MCP compose-card reply continuity use the same reader/composer;
+focused gates and restricted-reply boundaries follow [Reply all](docs/testing/mail-reply-all.md).
 
 ## Architecture
 
@@ -969,4 +972,9 @@ Live private PA/Designer project cleanup uses `project_delete` and the canonical
 project authority/deletion service; its focused worker identity gate and unchanged
 resource blocks follow [personal-assistant tools](docs/standards/personal-assistant-tools.md).
 
-Common Email received setup and its live PA/Designer tools use the existing event engine and canonical writers; see [email triggers](docs/standards/email-triggers.md).
+Common Email received setup, live private PA self discovery and explicit bound shared Review/Designer destinations with captured human membership and queued admission use the existing event engine and canonical writers; see [email triggers](docs/standards/email-triggers.md).
+
+
+Knowledge publication races, owner-memory sharing proofs and automatic-email
+prompt admission use `test:source-provenance` through Turbo with an exclusive
+migrated `DATABASE_URL`; see [source proofs](docs/standards/source-provenance.md).

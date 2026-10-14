@@ -24,5 +24,12 @@ test('scope fake preserves SQL nullable scalar and relation behavior', () => {
 })
 
 test('scope fake refuses unsupported query operators instead of silently widening', () => {
-  assert.throws(() => matchesScopeWhere({ id: 'room' }, { id: { contains: 'room' } }), /Unmodelled/)
+  assert.throws(() => matchesScopeWhere({ id: 'room' }, { id: { startsWith: 'room' } }), /Unmodelled/)
+})
+
+test('scope fake models case-insensitive substring searches without widening unknown modes', () => {
+  assert.equal(matchesScopeWhere({ label: 'General' }, { label: { contains: 'GENERAL', mode: 'insensitive' } }), true)
+  assert.equal(matchesScopeWhere({ label: 'Other' }, { label: { contains: 'GENERAL', mode: 'insensitive' } }), false)
+  assert.equal(matchesScopeWhere({ label: 'General' }, { label: { contains: 'GENERAL' } }), false)
+  assert.throws(() => matchesScopeWhere({ label: 'General' }, { label: { contains: 'General', mode: 'unknown' } }))
 })

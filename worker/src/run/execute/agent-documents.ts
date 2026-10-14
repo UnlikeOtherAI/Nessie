@@ -90,11 +90,19 @@ export const buildAgentDocumentsBlock = (
 ): string | null => {
   if (!hasDocumentsPromptTools(facts.toolIds) && !hasKbWriteTools(facts.toolIds)) return null
   const guidance: Record<string, string> = {
-    kb_list: 'Find files in your home with `kb_list`.',
-    kb_search: 'Search your files with `kb_search`.',
-    kb_page_read: 'Read files with `kb_page_read`; continue long files with the returned versionId and nextOffset.',
-    kb_document_compose: 'Write new documents with `kb_document_compose`.',
+    kb_list: 'Find files in your home with `kb_list`; use publishedOnly=true for published project documents.',
+    kb_search: 'Search your files with `kb_search`; use publishedOnly=true to avoid pending draft metadata.',
+    kb_page_read: 'Read files with `kb_page_read`; use publishedOnly=true for a published amendment base. '
+      + 'Continue long files with the returned versionId and nextOffset.',
+    kb_draft_write: 'Amend an existing rich-text page (kind=document) with `kb_draft_write`, supplying its pageId '
+      + 'and the complete revised HTML body. For a project amendment, read its published version and pass '
+      + 'publishedVersionId as baseVersionId; do not read or inherit another pending draft. '
+      + 'This adds a body-only draft version to the same page; keep its existing identity.',
+    kb_document_compose: 'Create a new Markdown file with `kb_document_compose` only when a new document is needed.',
     kb_document_edit: 'Revise Markdown files with `kb_document_edit`.',
+    kb_publish_request: 'Submit your draft version for human publication review with `kb_publish_request`; '
+      + 'use publishedOnly=true for a published-base amendment. '
+      + 'A published page can receive a draft amendment without deleting or replacing the page.',
     sheet_create: 'Create spreadsheets with `sheet_create` in this home.',
     sheet_describe: 'Inspect a spreadsheet and its tabs with `sheet_describe` before choosing a range.',
     sheet_read_range: 'Read spreadsheet cells with `sheet_read_range` before changing them.',
@@ -105,6 +113,11 @@ export const buildAgentDocumentsBlock = (
     'Your documents:',
     `- Home space: \`${facts.spaceId}\` (${facts.title}). Use this injected id; never guess a space id.`,
     ...Object.entries(guidance).filter(([id]) => facts.toolIds.has(id)).map(([, line]) => `- ${line}`),
+    ...(hasKbWriteTools(facts.toolIds) ? [
+      '- Before amending a document, read the existing page and its kind. Use an enabled writer for that kind '
+        + 'and retain its pageId. If the needed writer is unavailable, explain the missing capability; '
+        + 'do not silently substitute a new copy.',
+    ] : []),
     ...(hasKbWriteTools(facts.toolIds) ? [
       '- When the task needs tracking across runs, keep a small record in your documents or a spreadsheet. '
         + 'Check existing records before acting, and record only actions that actually succeeded. '

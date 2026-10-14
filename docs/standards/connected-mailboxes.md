@@ -776,6 +776,17 @@ first-open read recovery, visible links, file previews and download bytes at des
 acceptance also opens existing emails in the UnlikeOtherAI team's live app and
 verifies real provider attachment downloads there.
 
+Reply all belongs to that same reader and composer, including its chat doorways.
+One shared recipient plan uses the original Reply-To/From, To and Cc, removes the
+selected sending account and case-insensitive duplicates, and never copies Bcc.
+Malformed header entries are not guessed. The ordinary MCP compose option reads
+the exact native source before proposing its recipient plan; human Send still
+authorizes the editable email. The authorized card presenter exposes its existing
+server-owned reply reference so Edit/reload cannot substitute another original.
+The canonical Mail path formatter is shared by the worker's doorway and the
+client's card Edit recovery. Private automatic and customer-question grants
+retain their strict single-correspondent inputs. See [Reply all verification](../testing/mail-reply-all.md).
+
 
 ### Conversational incoming actions
 
@@ -829,6 +840,11 @@ are not replayed as new mail; verification uses a fresh arrival, or a person
 explicitly asks the agent to inspect an already received message in chat.
 
 ## Customer questions in a project channel
+
+The fresh unattended reply revalidates its human answerer through the canonical
+stored UOA issuer reference and a fresh UOA read, just as it checks the manager
+and monitor. The original interactive Share actor's session is not present on
+that customer run; no local membership or profile mirror substitutes for UOA.
 
 **Clients → Channels → the email account → Agents → Ask colleagues in** owns
 the question target. Off is the default. A current account manager can select
@@ -892,6 +908,27 @@ resuming**, never email delivery. The permission covers only this original
 customer message while its role/target and receipt fences remain current; a
 new customer request or takeover invalidates it. Replay uses the same durable
 send key and cannot emit a second email.
+
+The readable staff card reports delivery separately from Share answer: resuming,
+access stopped, needs review, not sent, or sent after an exact SMTP settlement.
+No provider error or private run content is sent to the customer. Staff can ask
+an account manager to check access or the existing customer activity; sharing
+an answer never implies SMTP success.
+
+A pre-inference question-answer run failed by the missing unattended UOA issuer
+reference is recoverable after the repair ships. Existing Clients maintenance
+revalidates fresh manager, monitor and answerer UOA proofs before locks and
+consumes those same proofs under the conversation/question/slot locks. It retains
+the failed run, event and note and atomically binds one new empty-context run in
+`CommsQuestion.answerRecoveryRunId`. Only the original kickoff and this exact
+server-owned recovery may use the intentional answer; a copied kickoff, generic
+restart or continuation cannot borrow it. The original receipt, newest owed
+inbound, role/target revision, current channel access, send fence and caps remain
+mandatory. Any inference, tool, checkpoint or transport effect excludes this
+recovery; genuine revocation stays closed. Temporary UOA outages at kickoff use
+the existing queue retry rather than a terminal permission denial. A denied
+candidate is revisited without overwriting it; failed recovery is never blindly
+replayed. Ordinary email still requires human Send.
 
 This adds no trigger engine: Clients-owned Inbox intake remains the customer
 wake. A generic selected Inbox reader still suppresses that Clients wake. See

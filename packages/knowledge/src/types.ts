@@ -148,6 +148,8 @@ export type KnowledgeSpaceRecord = KnowledgeScopeInput & {
 }
 
 export type KnowledgePageRecord = KnowledgeScopeInput & {
+  /** Readable published content only; newer metadata/history and mutations are not admitted. */
+  publishedReadOnly?: boolean
   id: string
   spaceId: string
   title: string
@@ -274,6 +276,7 @@ export type ListRecentPagesInput = {
 }
 
 export type SearchPagesInput = {
+  publishedOnly?: boolean
   disclosureViewer?: import('@nessie/runtime').DisclosureViewer
   cursor?: string
   labels?: string[]
@@ -290,6 +293,7 @@ export type SearchPagesInput = {
 }
 
 export type HybridSearchPagesInput = {
+  publishedOnly?: boolean
   disclosureViewer?: import('@nessie/runtime').DisclosureViewer
   organizationId: string
   query: string
@@ -417,6 +421,8 @@ export type UpdatePageInput = KnowledgePageVersionDisclosureInput & Partial<{
   organizationId: string
   // The revision the caller edited, from `If-Match`. Undefined = no opinion.
   expectedRevision?: number
+  /** Explicit body-only amendment from this page's still-current published pointer; history remains retained. */
+  baseVersionId?: string
   // Authorized human edits to an already published document publish the new version atomically.
   publishOnSave?: boolean
 }
@@ -432,6 +438,8 @@ export type MovePageInput = {
 }
 
 export type PublishPageInput = {
+  /** The displayed/reviewed draft; compare with latest while holding the page lock. */
+  expectedVersionId?: string
   // The authenticated human that made publication happen. Optional for
   // service-level callers; when present, they are excluded from their own
   // publication attention item.

@@ -151,7 +151,8 @@ const makeProvider = (
     listPages: async () => [],
     listRecentPages: async () => [],
     listSpaces: async () => ({ data: [], meta: { cursor: null, hasMore: false } }),
-    listVersions: async () => [makePage().latestVersion].filter((version): version is NonNullable<typeof version> => version !== null),
+    listVersions: async () => [makePage().latestVersion]
+      .filter((version): version is NonNullable<typeof version> => version !== null),
     movePage: async () => null,
     publishPage: async () => null,
     restoreVersion: async () => null,
@@ -371,12 +372,30 @@ test('knowledge publish maps archived page conflicts to a clean 409', async () =
   const response = await app.inject({
     method: 'POST',
     url: `/api/knowledge-base/pages/${pageId}/publish`,
+    payload: { expectedVersionId: '00000000-0000-4000-8000-000000000022' },
   })
   const payload = response.json() as { error: { code: string; message: string } }
 
   assert.equal(response.statusCode, 409)
   assert.equal(payload.error.code, 'KNOWLEDGE_MUTATION_CONFLICT')
   assert.equal(payload.error.message, 'Archived pages are read-only')
+  await app.close()
+})
+
+test('human publication requires the displayed version and passes that exact version to the writer', async () => {
+  const expectedVersionId = '00000000-0000-4000-8000-000000000022'
+  const published: string[] = []
+  const { app } = makeApp('allow', { publishPage: async input => {
+    published.push(input.expectedVersionId!)
+    return makePage({ status: 'published' })
+  } })
+  const omitted = await app.inject({ method: 'POST', url: `/api/knowledge-base/pages/${pageId}/publish` })
+  assert.equal(omitted.statusCode, 400)
+  assert.deepEqual(published, [])
+  const pinned = await app.inject({ method: 'POST', url: `/api/knowledge-base/pages/${pageId}/publish`,
+    payload: { expectedVersionId } })
+  assert.equal(pinned.statusCode, 200)
+  assert.deepEqual(published, [expectedVersionId])
   await app.close()
 })
 

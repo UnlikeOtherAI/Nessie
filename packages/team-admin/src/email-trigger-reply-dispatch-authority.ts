@@ -1,10 +1,11 @@
-import type { PrismaClient } from '@prisma/client'
+import type { Prisma, PrismaClient } from '@prisma/client'
 import { isJsonRecord,
   type ResolveLiveEntitlementsDeps } from '@nessie/runtime'
 import { AuthorizedActionContextSchema, EmailTriggerReplyScopeSchema } from '@nessie/schemas'
 import { resolveRunTriggerDelivery } from './run-trigger-lineage.js'
 import { EmailTriggerReplyError, emailReplyScopeHash, requireEmailReplyOwner,
-  resolveEmailReplyScope, withEmailReplyOwnerTransaction } from './email-trigger-reply-authority.js'
+  resolveEmailReplyScope, withEmailReplyOwnerTransaction,
+  type EmailReplyOwner } from './email-trigger-reply-authority.js'
 
 export type EmailReplyRun = { runId: string; agentId: string; threadId: string; organizationId: string;
   interactive: boolean }
@@ -57,7 +58,9 @@ export const prepareEmailTriggerReplyDispatch = async (
 
   // Called immediately before the provider write, after credential and message reads.
   // Revocation and transfer writers use these same locks. UOA is read before locking.
-  const authorizeDispatch = async <T>(operation: () => Promise<T>): Promise<T> => {
+  const authorizeDispatch = async <T>(operation: () => Promise<T>,
+    assertCurrentSources?: (tx: Prisma.TransactionClient, owner: EmailReplyOwner) => Promise<void>,
+  ): Promise<T> => {
     return withEmailReplyOwnerTransaction(prisma, actor, async tx => {
       const accounts = [{ ...scope.account, receiving: true }, { ...scope.senderAccount, receiving: false }]
         .sort((a, b) => `${a.kind}:${a.id}`.localeCompare(`${b.kind}:${b.id}`))
@@ -84,6 +87,7 @@ export const prepareEmailTriggerReplyDispatch = async (
         senderAccount: scope.senderAccount, ...(scope.projectId ? { projectId: scope.projectId } : {}),
       })
       if (emailReplyScopeHash(resolved.scope) !== consent.scopeHash) throw new EmailTriggerReplyError()
+      await assertCurrentSources?.(tx, currentOwner)
       return operation()
     }, deps)
   }

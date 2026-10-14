@@ -77,6 +77,7 @@ export type MailboxMailConversation = {
     from: string | null
     to: string[]
     cc: string[]
+    replyTo?: string | null
     subject: string
     receivedAt: string | null
     body: string

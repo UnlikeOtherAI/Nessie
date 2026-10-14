@@ -12,6 +12,8 @@ export const MailComposeSchema = z.object({
   folder: z.string().trim().min(1).max(200).optional(),
   inReplyTo: HeaderSchema.optional(),
   inReplyToUid: z.number().int().min(1).max(0xffffffff).optional(),
+  replyAll: z.boolean().optional(),
+  replyMessageId: z.string().min(1).max(500).optional(),
   source: z.enum(['gmail', 'mailbox']).default('mailbox'),
   subject: HeaderSchema.refine(value => value.length <= 500).optional(),
   text: z.string().max(100_000).optional(),
@@ -27,6 +29,17 @@ export const MailComposeSchema = z.object({
   }
   if (input.inReplyToUid && !input.uidValidity) {
     context.addIssue({ code: 'custom', message: 'A reply UID needs its current UIDVALIDITY.' })
+  }
+  if (input.replyAll) {
+    if (input.to || input.cc || input.bcc) {
+      context.addIssue({ code: 'custom', message: 'Reply all derives recipients from the original; edit them in the reviewed card.' })
+    }
+    if (input.source === 'gmail' ? !input.threadId || !input.replyMessageId : !input.inReplyToUid) {
+      context.addIssue({ code: 'custom', message: 'Reply all needs an exact Gmail thread/message or IMAP UID and epoch.' })
+    }
+  }
+  if (input.replyMessageId && (input.source !== 'gmail' || !input.replyAll)) {
+    context.addIssue({ code: 'custom', message: 'replyMessageId selects only a Gmail Reply all original.' })
   }
 })
 

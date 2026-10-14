@@ -1,4 +1,4 @@
-import { EmailReceivedScenario, EmailDoorwayFixture, emailTriggerGet, emailTriggerPost } from './email-received'
+import { EmailReceivedScenario, EmailDoorwayFixture, emailTriggerGet, emailTriggerPost, emailTriggerPut } from './email-received'
 import { LogHistoryScenario, logHistoryGet, logHistoryPage } from './log-histories'
 import { PA_DM, personalAssistant, personalAssistantConversation, SavedScheduleEditScenario } from './personal-assistant-fixture'
 import { addPrivateHomeScenario } from './private-home'
@@ -284,6 +284,8 @@ const get = async (path: string) => {
  */
 const put = async (path: string, body: unknown) => {
   fixture.posted.push({ body, path })
+  const email = emailTriggerPut(path, body)
+  if (email !== undefined) return email
   if (path !== `/api/triggers/${TICKET_TRIGGER}`) return { ok: true }
   return {
     ...ticketTrigger,
