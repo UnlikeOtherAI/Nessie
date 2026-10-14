@@ -5,6 +5,7 @@ import { selectedTeamIdOf } from '@nessie/db'
 
 import {
   canStartOAuthForInstance,
+  mcpRoleFromRoles,
   completeOAuth,
   connectingOAuthRequestWhere,
   createPgOAuthStateStore,
@@ -244,6 +245,7 @@ export const registerMcpOAuthRoutes = (
       actorContext.actor.actorId,
       instance,
       selectedTeamIdOf(actorContext.tenant),
+      mcpRoleFromRoles(actorContext.actor.roles),
     )
     if (!allowed) {
       sendApiError(
