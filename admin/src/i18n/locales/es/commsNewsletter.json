@@ -696,7 +696,9 @@
       "mockReply": "In the real builder I would make that change now, through the same functions your buttons call. This preview only shows where I sit.",
       "placeholder": "Ask for a change: “make the heading shorter”, “add a button to the shop”…",
       "ask": "Ask",
-      "open": "Open Newsletter designer"
+      "open": "Open Newsletter designer",
+      "failed": "El diseñador de boletines no respondió. Inténtalo de nuevo.",
+      "budgetExceeded": "El diseñador de boletines no puede responder porque se ha alcanzado el presupuesto disponible. Puedes seguir editando el correo tú mismo."
     },
     "emptyCanvasNarrow": "Nothing here yet. Press Add block below.",
     "undo": "Undo",

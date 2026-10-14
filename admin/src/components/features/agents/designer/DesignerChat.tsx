@@ -22,7 +22,14 @@ type DesignerChatProps = {
    * Which designer this is. Absent, the Agent Designer; the newsletter builder
    * names its own, so the one panel serves every designer rather than a copy per screen.
    */
-  identity?: { agent: AgentIdentity | null; name: string; placeholder: string; send: string }
+  identity?: {
+    agent: AgentIdentity | null
+    /** What a failed turn says, in this designer's own name; the Agent Designer's words otherwise. */
+    errors?: { budgetExceeded: string; failed: string }
+    name: string
+    placeholder: string
+    send: string
+  }
   messages: ChatMessage[]
   /**
    * Moves this conversation into the person's own Agent Designer DM, carrying
@@ -250,8 +257,8 @@ export const DesignerChat = ({
         ) : error ? (
           <Notice className="mt-2" radius="lg" size="sm" tone="danger">
             {error.code === 'BUDGET_EXCEEDED'
-              ? t('designer.errors.budgetExceeded')
-              : t('designer.chatFailed')}
+              ? identity?.errors?.budgetExceeded ?? t('designer.errors.budgetExceeded')
+              : identity?.errors?.failed ?? t('designer.chatFailed')}
             {guidedCreation && onConfigure ? (
               <button
                 className="admin-button admin-button-secondary admin-button-compact ml-2"
