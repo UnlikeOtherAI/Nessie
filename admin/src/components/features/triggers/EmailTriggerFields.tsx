@@ -35,7 +35,8 @@ export const EmailTriggerFields = ({ agentId, personalAssistant, locked, form, s
       <label className={fieldLabelClass} htmlFor="email-trigger-account">{t('emailReceived.mailbox')}</label>
       <select className="admin-input" id="email-trigger-account" disabled={locked || options.isLoading}
         value={choice ? accounts.indexOf(choice).toString() : ''}
-        onChange={event => change({ account: event.target.value ? accounts[Number(event.target.value)]?.account : undefined,
+        onChange={event => change({ account: event.target.value
+          ? accounts[Number(event.target.value)]?.account : undefined,
           senderAccount: undefined })}>
         <option value="">{t(locked ? 'emailReceived.sourceUnavailable' : 'emailReceived.chooseMailbox')}</option>
         {accounts.map((account, index) => <option key={account.account.id} value={index}>{account.label}</option>)}
