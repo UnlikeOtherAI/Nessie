@@ -247,6 +247,12 @@ natural follow-up and manual configuration evidence.
 - [ ] A decision-capture agent reads the colleague thread, amends the existing
   canonical project document, and incorporates a later correction without
   inventing approvals or creating a duplicate document.
+- [ ] A colleague copied into that discussion can choose Reply all in Mail;
+  the original sender and project mailbox stay included, the colleague's own
+  address is excluded, and the human Send preserves the original email thread.
+- [ ] An ordinary agent-prepared reply opens the same composer through Edit;
+  reload preserves its recipients and original SMTP/Gmail reply references,
+  and no email is sent before the person chooses Send.
 - [ ] A support agent asks the appropriate project channel when it lacks an
   answer, resumes after a colleague's reply and delivers one correctly threaded
   email to the original sender through the approved sending path.
