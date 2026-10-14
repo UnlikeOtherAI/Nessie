@@ -70,6 +70,10 @@ const finishThreadHydration = async (connection: ThreadSseConnection,
       }
 
       if (await entitled()) connection.response.write(formatSseEvent(notification))
+      else if (connection.authorityInterrupted) {
+        connection.hydrating = false
+        return
+      }
       connection.lastSequence = notification.sequence
     }
   }
@@ -89,6 +93,10 @@ const finishUserHydration = async (connection: UserSseConnection,
       }
 
       if (await entitled(replayScopes(connection, event))) connection.response.write(formatUserSseEvent(event))
+      else if (connection.authorityInterrupted) {
+        connection.hydrating = false
+        return
+      }
       connection.lastEventId = event.id
     }
   }
@@ -116,6 +124,12 @@ export const createConnectionHydration = (input: {
         continue
       }
 
+      const allowed = !input.canDeliverThread || await input.canDeliverThread(connection)
+      if (!allowed && connection.authorityInterrupted) {
+        connection.pending = []
+        connection.hydrating = false
+        return
+      }
       if (LIVE_ONLY_THREAD_EVENTS.has(event.event)) {
         // The watermark still advances across them, so the stream carries on
         // from the real head of the log.
@@ -123,7 +137,7 @@ export const createConnectionHydration = (input: {
         continue
       }
 
-      if (!input.canDeliverThread || await input.canDeliverThread(connection)) {
+      if (allowed) {
         connection.response.write(formatSseEvent({ kind: 'sse', ...event }))
       }
       connection.lastSequence = event.sequence
@@ -146,6 +160,10 @@ export const createConnectionHydration = (input: {
 
       if (!input.canDeliverUser || await input.canDeliverUser(connection, replayScopes(connection, event))) {
         connection.response.write(formatUserSseEvent(event))
+      } else if (connection.authorityInterrupted) {
+        connection.pending = []
+        connection.hydrating = false
+        return
       }
       connection.lastEventId = event.id
     }

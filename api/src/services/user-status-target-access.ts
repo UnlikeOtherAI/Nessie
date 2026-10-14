@@ -27,7 +27,7 @@ export const validateRuleTargets = async (
   const [channel, project, agent] = await Promise.all([
     input.channelId
       ? prisma.channel.findFirst({
-          where: { id: input.channelId, organizationId: owner.organizationId,
+          where: { id: input.channelId, organizationId: owner.organizationId, deletedAt: null,
             ...channelInTeamWhere(owner.teamId ?? NO_SELECTED_TEAM_ID) },
           select: { id: true },
         })

@@ -48,6 +48,27 @@ dbTest('dual-team heartbeats and status text stay in their own team; legacy sche
     assert.equal((await listOrganizationPresence(prisma, org.id, teamB, [user.id]))[0]?.statusLabel,
       'Team B confidential status')
     assert.equal((await prisma.userStatusSchedule.findFirstOrThrow({ where: { statusId: legacy.id } })).enabled, true)
+    const foreignTemplate = await prisma.userStatus.create({ data: { organizationId: org.id, userId: user.id,
+      label: 'Saved foreign target', rules: { create: { scope: 'project', projectId: projectB.id,
+        instructions: 'Owner saved rule' } } } })
+    await assert.rejects(setActiveUserStatus(prisma, owner, foreignTemplate.id), /project not found/i)
+    assert.equal((await prisma.userStatus.findUniqueOrThrow({ where: { id: foreignTemplate.id } })).teamId, null)
+    assert.equal(await prisma.userStatusRule.count({ where: { statusId: foreignTemplate.id } }), 1,
+      'refusing activation preserves the saved rule for its owner to correct')
+    const validTemplate = await prisma.userStatus.create({ data: { organizationId: org.id, userId: user.id,
+      label: 'Saved current target', rules: { create: { scope: 'project', projectId: projectA.id,
+        instructions: 'Current team rule' } } } })
+    await setActiveUserStatus(prisma, owner, validTemplate.id)
+    assert.equal((await prisma.userStatus.findUniqueOrThrow({ where: { id: validTemplate.id } })).teamId, teamA)
+    const racingTemplate = await prisma.userStatus.create({ data: { organizationId: org.id,
+      userId: user.id, label: 'One owner template' } })
+    const outcomes = await Promise.allSettled([
+      setActiveUserStatus(prisma, owner, racingTemplate.id),
+      setActiveUserStatus(prisma, { ...owner, teamId: teamB }, racingTemplate.id),
+    ])
+    assert.equal(outcomes.filter((outcome) => outcome.status === 'fulfilled').length, 1)
+    assert.equal(outcomes.filter((outcome) => outcome.status === 'rejected').length, 1,
+      'the losing team cannot silently rehome a claimed template')
   } finally {
     await prisma.organization.delete({ where: { id: org.id } })
     await prisma.user.delete({ where: { id: user.id } })

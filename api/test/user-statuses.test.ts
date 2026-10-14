@@ -129,7 +129,8 @@ test('manual activation stores the configured automatic clear time', async () =>
     userStatus: { findFirst: async () => existing },
     $transaction: async (run: (transaction: unknown) => Promise<unknown>) => run({
       userStatus: {
-        updateMany: async () => ({ count: 0 }),
+        updateMany: async ({ where }: { where: { id?: string | object } }) =>
+          ({ count: typeof where.id === 'string' ? 1 : 0 }),
         update: async ({ data }: { data: { isActive: boolean; manualExpiresAt: Date } }) =>
           makeStatus({ ...data, clearAfterMinutes: 60 }),
       },

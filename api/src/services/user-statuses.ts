@@ -269,13 +269,21 @@ export const setActiveUserStatus = async (
   statusId: string,
 ): Promise<UserStatusRecord> => {
   const existing = await ensureStatus(prisma, owner, statusId)
+  for (const rule of existing.rules) await validateRuleTargets(prisma, owner, rule)
   const status = await prisma.$transaction(async (transaction) => {
+    const claimed = await transaction.userStatus.updateMany({
+      where: { id: statusId, ...statusOwnerWhere(owner) },
+      data: { teamId: owner.teamId ?? null },
+    })
+    if (claimed.count !== 1) {
+      throw new UserStatusServiceError(404, 'STATUS_NOT_FOUND', 'Status not found in the selected team')
+    }
     await transaction.userStatus.updateMany({
-      where: { ...statusOwnerWhere(owner), teamId: owner.teamId ?? null, isActive: true },
+      where: { ...statusOwnerWhere(owner), teamId: owner.teamId ?? null, isActive: true, id: { not: statusId } },
       data: { isActive: false, manualExpiresAt: null },
     })
     return transaction.userStatus.update({
-      where: { id: statusId },
+      where: { id: statusId, ...statusOwnerWhere(owner), teamId: owner.teamId ?? null },
       data: {
         isActive: true,
         teamId: owner.teamId ?? null,
