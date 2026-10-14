@@ -1,4 +1,5 @@
 mod command;
+mod kernel_context;
 #[cfg(target_os = "linux")]
 mod managed_release;
 #[cfg(target_os = "linux")]
@@ -115,6 +116,7 @@ fn managed_barrier(nonce: &str) -> Result<(), NativeError> {
 
 fn run(command: &Command) -> Result<(), NativeError> {
     match command {
+        Command::KernelProcessContext(pid) => kernel_context::respond(*pid),
         // The program owns stdout and the exit code from here on, so the
         // helper says nothing on success and leaves with the program's code.
         Command::ManagedCustodyInstall => install_managed_custody(),

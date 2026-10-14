@@ -438,3 +438,9 @@ offline status failure with local withdrawal still reachable, the fixed usage
 doorway and dialog closure. Both host transports passed on Minis on 2026-10-14;
 screenshots were retained. These mocked transports prove rendering and public
 operation wiring, not native credential activation.
+
+At `b7cfc097d`, the updated executor gate passed all 18 focused Turbo tasks on
+Maxis, without cached tasks. The native Windows tray passed 39 unit tests on
+Minis using the available MSVC toolchain. The Mac source gate found three long
+lines, repaired before recompilation. Installed native activation and background
+provider verification remain separate requirements.

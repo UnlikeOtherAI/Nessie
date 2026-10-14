@@ -35,6 +35,7 @@ pub enum Command {
     /// Preserve a private file's DACL and make its owner the current account.
     SecureOwnerOnlyFile(String),
     PersonalStateContext,
+    KernelProcessContext(i32),
     PersonalStateDirectory(String),
     PersonalStateBarrier(String),
     PersonalStateReplace(String, Option<String>),
@@ -103,6 +104,11 @@ pub fn parse_command(arguments: &[String]) -> Result<Command, NativeError> {
             Ok(Command::TerminalRun(job_argv(rest)?))
         }
         [command] if command == "personal-state-context" => Ok(Command::PersonalStateContext),
+        [command, pid] if command == "kernel-process-context" => {
+            let pid = pid.parse::<i32>().map_err(|_| NativeError::new("EXECUTOR_NATIVE_USAGE"))?;
+            if pid <= 0 { return Err(NativeError::new("EXECUTOR_NATIVE_USAGE")); }
+            Ok(Command::KernelProcessContext(pid))
+        }
         [command, path] if command == "personal-state-barrier" => {
             Ok(Command::PersonalStateBarrier(state_path(path)?))
         }

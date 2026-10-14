@@ -227,7 +227,9 @@ final class ExecutorConsoleBridge: NSObject, WKScriptMessageHandlerWithReply {
             )
             let runtime = try PackagedRuntime.locate(in: Bundle.main.resourceURL).get()
             let runner = ExecutorProcessRunner(runtime: runtime, isDevelopmentBuild: controller.isDevelopmentBuild)
-            let data = try await PersonalChatgptProcess().run(process: runner.process(for: invocation), invocation: invocation)
+            let data = try await PersonalChatgptProcess().run(
+                process: runner.process(for: invocation), invocation: invocation
+            )
             return try JSONSerialization.jsonObject(with: data)
         case "executor_remove": return try await remove(controller)
         case "executor_open_nessie": try await openNessie(args, controller: controller)

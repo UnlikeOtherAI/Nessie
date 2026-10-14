@@ -78,3 +78,11 @@ one rotating refresh grant; cancelling one call does not retry that grant. A
 disconnect fence cannot be overwritten by a failed refresh. This adapter is not
 an activation bypass: its production stores require the registered native
 credential runtime, and no unsupported platform factory is enabled by it.
+
+Kernel generation reads now have one native implementation per OS. Linux uses
+start jiffies and its boot UUID; macOS uses libproc's microsecond birth and
+`kern.bootsessionuuid`; Windows uses creation FILETIME and the kernel boot GUID.
+The public `kernel-process-context <pid>` command exposes only that generation.
+It grants no credential custody, managed creation or inference authority. These
+facts still require the independent launch/barrier consumers before native
+personal-login eligibility; rounded `ps` wall time is not native birth evidence.
