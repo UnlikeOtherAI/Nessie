@@ -1,12 +1,15 @@
 import { useState } from 'react'
 import { useLocation } from 'react-router-dom'
 import { ApiClientError } from '@nessie/client-core'
-import { EmailTriggerSetupResultSchema, EmailTriggerSetupSchema, type EmailTriggerSetupOptions } from '@nessie/schemas'
+import { EmailTriggerSetupResultSchema, EmailTriggerSetupSchema, EmailTriggerSourceSchema,
+  type EmailTriggerSetupOptions } from '@nessie/schemas'
 import type { AgentRecord, AgentTriggerRecord, ChannelRecord } from '../../src/lib/api-client'
 import { TriggerEditorDialog } from '../../src/components/features/triggers/TriggerEditorDialog'
 import { TriggerDetailFixture } from './TriggerDetailFixture'
 import { AgentTriggerPanel } from '../../src/components/features/agents/AgentTriggerPanel'
 import { PA_DM, PA_ID, personalAssistant } from './personal-assistant-fixture'
+import { emailReplyConsentGet, emailReplyConsentPost,
+  replyConsentProjectId, replyConsentTrigger } from './email-reply-consent'
 
 export const EMAIL_ACCOUNT = '60000000-0000-4000-8000-000000000081'
 export const EMAIL_PERSONAL = '60000000-0000-4000-8000-000000000082'
@@ -15,6 +18,7 @@ export const EMAIL_ENDPOINT = '60000000-0000-4000-8000-000000000084'
 export const EMAIL_CHILD = '60000000-0000-4000-8000-000000000085'
 const EMAIL_TRIGGER = '60000000-0000-4000-8000-000000000086'
 const OTHER_READER = '60000000-0000-4000-8000-000000000004'
+let savedWatch: AgentTriggerRecord | undefined
 const root = { defaultAction: 'none' as const, inboxFolderAction: 'inherit' as const,
   inboxEffectiveAction: 'none' as const, inboxReaderHasTrigger: false }
 
@@ -44,6 +48,20 @@ const source = (agentId: string, blocked = false) => ({ source: 'clients_email' 
     ? '60000000-0000-4000-8000-000000000087' : EMAIL_ENDPOINT) })
 
 export const emailTriggerGet = (url: URL, params: URLSearchParams, agentId: string): unknown => {
+  const consent = emailReplyConsentGet(url)
+  if (consent !== undefined) return consent
+  if (params.get('scenario') === 'email-consent' && url.pathname === '/api/projects') {
+    return [{ id: replyConsentProjectId, name: 'Project decisions' }]
+  }
+  if (params.get('scenario') === 'email-consent' && url.pathname.endsWith('/email-trigger-options')) {
+    const selected = options(true, false, false)
+    const source = EmailTriggerSourceSchema.parse(replyConsentTrigger.config.emailSource)
+    return { ...selected, accounts: [{ ...selected.accounts[0]!, account: source.account }],
+      correspondents: [{ account: source.senderAccount, label: 'Deepwater · hello@deepwater.test' }] }
+  }
+  if (savedWatch && url.pathname === `/api/triggers/${savedWatch.id}/email-replies`) {
+    return { canApprove: true, requests: [] }
+  }
   if (url.pathname.endsWith('/email-trigger-options')) return options(url.pathname.includes(PA_ID),
     params.has('inbox-conflict'), params.has('no-access'))
   if (url.pathname.endsWith('/trigger-sources')) return params.get('scenario') === 'email-sources'
@@ -56,23 +74,33 @@ export const emailTriggerGet = (url: URL, params: URLSearchParams, agentId: stri
 
 export const emailTriggerPost = (path: string, raw: unknown, params: URLSearchParams,
   posted: Array<{ body: unknown; path: string }>): unknown => {
+  const consent = emailReplyConsentPost(path, raw as Record<string, unknown>)
+  if (consent !== undefined) return consent
   if (!path.endsWith('/email-trigger')) return undefined
   const input = EmailTriggerSetupSchema.parse(raw)
   posted.push({ path, body: input })
   if (params.has('inbox-conflict')) throw new ApiClientError('Inbox conflict', 'EMAIL_TRIGGER_INBOX_OVERRIDE', 409)
   const agentId = path.split('/')[3]!
   const clients = agentId !== PA_ID && input.replyBehavior !== 'review'
-  return EmailTriggerSetupResultSchema.parse(clients
+  const result = EmailTriggerSetupResultSchema.parse(clients
     ? { kind: 'clients', source: source(agentId), incomingMailActions: root }
     : { kind: 'trigger', trigger: { ...legacy(), agentId, name: input.name,
       targetChannelId: input.targetChannelId ?? PA_DM, targetThreadId: input.targetThreadId ?? EMAIL_CHILD,
       config: { events: ['comms.email.received'], filter: { connectionId: input.account.id }, prompt: input.instructions,
         emailSource: { version: 1, account: input.account, senderAccount: input.senderAccount },
         emailReplyBehavior: input.replyBehavior } }, incomingMailActions: root })
+  if (result.kind === 'trigger') savedWatch = result.trigger
+  return result
 }
 
 export const EmailDoorwayFixture = () => {
   const location = useLocation()
+  if (savedWatch?.agentId === PA_ID && location.pathname.endsWith(savedWatch.id)) {
+    return <div data-testid="email-doorway"><TriggerDetailFixture trigger={savedWatch} registry={{
+      agentsById: new Map([[PA_ID, personalAssistant]]), channelsById: new Map(),
+      workflowInstallationsById: new Map(), workflowTemplatesById: new Map(),
+    }} /></div>
+  }
   return <p data-testid="email-doorway">{location.pathname + location.search}</p>
 }
 
@@ -81,12 +109,13 @@ export const EmailReceivedScenario = ({ scenario, agents, channels, paChannel }:
   scenario: string; agents: AgentRecord[]; channels: ChannelRecord[]; paChannel: ChannelRecord
 }) => {
   const [open, setOpen] = useState(true)
-  const privateWatch = scenario.includes('private') || scenario.includes('legacy')
+  const privateWatch = scenario.includes('private') || scenario.includes('legacy') || scenario === 'email-consent'
   const agent = privateWatch ? personalAssistant : agents[0]!
   if (scenario === 'email-sources') return <div className="p-6"><AgentTriggerPanel agent={agent} /></div>
   if (scenario === 'email-private-panel') return <div className="p-6">
     <AgentTriggerPanel agent={agent} channelId={PA_DM} threadId={EMAIL_CHILD} /></div>
-  if (scenario === 'email-legacy') return <div className="p-6"><TriggerDetailFixture trigger={legacy()} registry={{
+  if (scenario === 'email-legacy' || scenario === 'email-consent') return <div className="p-6">
+    <TriggerDetailFixture trigger={scenario === 'email-consent' ? replyConsentTrigger : legacy()} registry={{
     agentsById: new Map([[agent.id, agent]]), channelsById: new Map([[paChannel.id, paChannel]]),
     workflowInstallationsById: new Map(), workflowTemplatesById: new Map(),
   }} /></div>
