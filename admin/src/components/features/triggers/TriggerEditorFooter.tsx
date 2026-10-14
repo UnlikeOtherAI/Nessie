@@ -5,7 +5,8 @@ import { Switch } from '../../primitives/Switch'
 import { fieldLabelClass, type TriggerFormState } from './trigger-config'
 
 /** Metadata and the save act of the shared builder; derived sources own their state elsewhere. */
-export const TriggerEditorFooter = ({ form, setForm, error, submitting, mode, managedEmailSource, saveBlocked, onClose }: {
+export const TriggerEditorFooter = ({ form, setForm, error, submitting, mode,
+  managedEmailSource, saveBlocked, onClose }: {
   form: TriggerFormState; setForm: Dispatch<SetStateAction<TriggerFormState>>; error: string | null
   submitting: boolean; mode: 'edit' | 'create'; managedEmailSource: boolean; onClose: () => void
   saveBlocked?: boolean
