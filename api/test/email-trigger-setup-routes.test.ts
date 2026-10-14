@@ -6,6 +6,7 @@ import { createAgentTrigger, ensurePersonalAssistantHome, isAgentTriggerAccessib
 import { createAccountsHarness } from './accounts-harness.js'
 import { registerEmailTriggerSetupRoutes } from '../src/routes/trigger-email-setup.js'
 import { registerTriggerReadRoutes } from '../src/routes/trigger-reads.js'
+import { registerEmailTriggerReplyRoutes } from '../src/routes/trigger-email-replies.js'
 
 const databaseTest = process.env.DATABASE_URL ? test : test.skip
 
@@ -13,6 +14,7 @@ databaseTest('email source routes pass the actual requester and recheck live adm
   const prisma = new PrismaClient()
   const h = await createAccountsHarness(prisma, (app, deps) => {
     registerEmailTriggerSetupRoutes(app, deps)
+    registerEmailTriggerReplyRoutes(app, deps)
     registerTriggerReadRoutes(app, { ...deps,
       resolveAgentTriggerHolder: (actor, id) => resolveAgentTriggerHolder(prisma, actor, id),
       isTriggerAccessibleToActor: (actor, record) => record.agentId
@@ -86,7 +88,7 @@ databaseTest('email source routes pass the actual requester and recheck live adm
   assert.deepEqual(history.json().data, [])
   const activity = await h.app.inject({ method: 'GET', url: '/api/agents/' + pa.id + '/triggers/activity' })
   assert.equal(activity.statusCode, 200, activity.body)
-  for (const suffix of ['', '/history']) {
+  for (const suffix of ['', '/history', '/email-replies']) {
     const ownCanonical = await h.app.inject({ method: 'GET', url: '/api/triggers/' + canonical.id + suffix })
     assert.equal(ownCanonical.statusCode, 200, ownCanonical.body)
   }
@@ -96,7 +98,7 @@ databaseTest('email source routes pass the actual requester and recheck live adm
   assert.equal(foreign.statusCode, 404, 'another current team member cannot read this private watch')
   const foreignHistory = await h.app.inject({ method: 'GET', url: '/api/triggers/' + trigger.id + '/history' })
   assert.equal(foreignHistory.statusCode, 404)
-  for (const suffix of ['', '/history']) {
+  for (const suffix of ['', '/history', '/email-replies']) {
     const foreignCanonical = await h.app.inject({ method: 'GET', url: '/api/triggers/' + canonical.id + suffix })
     assert.equal(foreignCanonical.statusCode, 404, 'another owner cannot read the source-stamped private watch')
   }

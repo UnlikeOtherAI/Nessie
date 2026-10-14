@@ -17,6 +17,8 @@ import { useDocumentTriggerFacts } from './document-trigger-facts'
 import { useInternalEventFacts } from './internal-event-facts'
 import { EmailTriggerSourceSummary, useEmailTriggerFacts } from './EmailTriggerPresentation'
 import { useTicketTriggerFacts } from './ticket-trigger-facts'
+import { emailStateFromTrigger } from './email-trigger-form'
+import { EmailTriggerReplyConsentSection } from './EmailTriggerReplyConsentSection'
 
 /**
  * What a trigger *is*, on its own screen: its description, one definition list
@@ -43,6 +45,9 @@ export const TriggerDetail = ({ registry, trigger }: TriggerDetailProps) => {
   const documentFacts = useDocumentTriggerFacts(trigger)
   const emailFacts = useEmailTriggerFacts(trigger)
   const internalEventFacts = useInternalEventFacts(trigger)
+  const email = emailStateFromTrigger(trigger)
+  const privateReplies = !email?.legacy && email?.replyBehavior === 'automatic'
+    && registry.agentsById.get(trigger.agentId ?? '')?.agentKind === 'personal_assistant'
   // A ticket, document or internal event trigger's facts say when it acts; it has no schedule.
   const acts = trigger.type === 'ticket_changed' || trigger.type === 'document_changed'
     || internalEventFacts.length > 0 || emailFacts.length > 0
@@ -88,6 +93,8 @@ export const TriggerDetail = ({ registry, trigger }: TriggerDetailProps) => {
 
 
       <EmailTriggerSourceSummary trigger={trigger} />
+      {privateReplies ? <EmailTriggerReplyConsentSection triggerId={trigger.id}
+        senderAccount={email?.senderAccount} /> : null}
       {trigger.type === 'webhook' ? (
         <section>
           <SectionLabel>{t('facts.webhookEndpoint')}</SectionLabel>
