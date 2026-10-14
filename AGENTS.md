@@ -302,6 +302,11 @@ navigation follow [client CRM records](docs/standards/clients-crm-records.md#lif
 Run `test:clients-lifecycle` through Turbo on API, schemas and admin with
 `DATABASE_URL` exported, and the local headless `test:e2e:clients-lifecycle` journey.
 
+Newsletter campaigns, sending, tracking and the email builder follow
+[newsletter](docs/standards/newsletter.md#verification): `test:newsletter`
+through Turbo with `DATABASE_URL` exported, and the local headless
+`test:e2e:newsletter` screens and journeys.
+
 ## Organisation administration
 
 Organisation owners and admins have identical product management permissions;
@@ -687,6 +692,15 @@ when one changes, the same turn updates it, not this section.
   service is read a bounded page per request, and a Mailchimp or LinkedIn
   sign-in lasts one import, its token erased when the read ends.
   Read [`docs/standards/comms-contact-lists.md`](docs/standards/comms-contact-lists.md)
+  before writing code here.
+- **A newsletter is one email sent once to one contact list, through the
+  team's own mailbox.** The people are read from the CRM as the person
+  sending, and a recipient row is the delivery record, never a contact; one
+  function renders the email the builder edits; a recipient is written to at
+  most once, and an unknown outcome is never sent again; the links a sent
+  email carries work without a session and do not expire; an agent prepares a
+  campaign and a person sends it.
+  Read [`docs/standards/newsletter.md`](docs/standards/newsletter.md)
   before writing code here.
 - **Accounts are one list, one grant and one explanation.** `GET /api/accounts`
   projects the stores that hold logins into one row with one status mapper;
