@@ -64,7 +64,11 @@ owning-team/shared-mail provenance can accompany an actually read published
 document of that project; it never authorizes other team or mailbox reads. A trusted
 arrival scope hash gates this frame, and continuations inherit only that same
 arrival's working context. The ordinary PA and notification paths keep their
-existing context and tools.
+existing context and tools. A queued dedicated reply remains confined by its
+server-issued purpose and durable scope receipt even if the mutable watch changes
+to Review, loses its source, or its permission is revoked. Invalid current scope
+stops setup before always-loaded catalogue skills, private history, browsers or
+broad tools are loaded; it never falls back to ordinary PA context.
 Approved trusted receiver deliveries carry `email.trigger.reply` through the
 existing thread queue's drain-alone seam. Each arrival keeps its UID/native
 receipt and captured authorizer; ordinary chat and other arrivals cannot be

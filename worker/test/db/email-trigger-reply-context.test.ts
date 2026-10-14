@@ -2,10 +2,15 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { randomUUID } from 'node:crypto'
 import { RunExecuteJobPayloadSchema } from '@nessie/schemas'
-import { emailTriggerReplyConsent } from '@nessie/team-admin'
-import { emailReplyFixture } from '../../../packages/team-admin/test/email-trigger-reply-fixture.js'
+import { configureEmailTrigger, emailTriggerReplyConsent, EmailTriggerReplyError } from '@nessie/team-admin'
+import { catalogContentDigest } from '@nessie/runtime'
+import { createPlatformSkill, createPlatformSkillPage, draftPlatformSkillSnapshot, getPlatformSkill,
+  publishPlatformSkill, saveAgentSkillPolicy } from '@nessie/knowledge'
+import { EMAIL_REPLY_TEST_KEY, emailReplyFixture } from '../../../packages/team-admin/test/email-trigger-reply-fixture.js'
 import { createConsumedSourceSink } from '../../src/run/execute/disclosure-basis.js'
 import { prepareRunExecution } from '../../src/run/execute/run-setup.js'
+import { admitRunSkills, loadRunAlwaysSkills } from '../../src/run/execute/run-skill-admission.js'
+import { buildModelPrompt } from '../../src/run/execute/prompt.js'
 import { emailReplyReadRefusal } from '../../src/run/execute/email-trigger-reply-confinement.js'
 import { readArrivedRows } from '../../src/run/execute/conversation-arrivals.js'
 import type { ExecutionDependencies, RunContext } from '../../src/run/execute/types.js'
@@ -33,6 +38,24 @@ dbTest('actual PA setup confines an approved arrival despite old private history
     channel: { ...f.channel, teamId: f.team.id, visibility: 'private', owningTeamId: f.team.id },
     run, task, boundAgentIds: [], consumedSources: createConsumedSourceSink(),
     soleReaderUserId: f.owner.id, replyRootMessageId: old.id }
+  await f.prisma.user.update({ where: { id: f.owner.id }, data: { superAdmin: true } })
+  const category = await f.prisma.platformSkillCategory.create({ data: {
+    slug: `email-scope-${randomUUID()}`, name: `Email scope ${randomUUID()}` } })
+  const skill = await createPlatformSkill(f.prisma, f.owner.id, { slug: `email-scope-${randomUUID()}`,
+    name: 'Standing workflow', description: 'Instructions', categoryId: category.id })
+  const marker = 'FOREIGN_PRIVATE_ALWAYS_SKILL_BYTES'
+  try {
+  await createPlatformSkillPage(f.prisma, f.owner.id, skill.id, { kind: 'document', title: 'SKILL.md', body: marker })
+  const { snapshot } = await draftPlatformSkillSnapshot(f.prisma, skill.id)
+  await f.prisma.catalogContentReview.create({ data: { subjectId: skill.id, subjectKind: 'skill_bundle',
+    digest: catalogContentDigest(snapshot), snapshot, requestKey: randomUUID(), requestedBy: f.owner.id,
+    state: 'clean', model: 'synthetic-review', completedAt: new Date() } })
+  await publishPlatformSkill(f.prisma, f.owner.id, skill.id, (await getPlatformSkill(f.prisma, skill.id)).revision)
+  const policy = await f.prisma.agentSkillPolicy.findUnique({ where: { agentId: f.agent.id } })
+  await saveAgentSkillPolicy(f.prisma, f.actor, f.agent.id, { mode: 'selected_only', revision: policy?.revision ?? 0,
+    selections: [{ skillId: skill.id, loadMode: 'always' }] })
+  await admitRunSkills(f.prisma, context)
+  assert.ok(context.admittedSkillIds?.includes(skill.id), 'configured skill is admitted before scoped setup')
   const payload = RunExecuteJobPayloadSchema.parse({ runId: run.id, messageId: trigger.id, agentId: f.agent.id,
     taskId: task.id, threadId: f.thread.id,
     actorContext: { ...f.actor, actor: { actorType: 'agent', actorId: f.agent.id },
@@ -48,6 +71,16 @@ dbTest('actual PA setup confines an approved arrival despite old private history
   assert.equal(setup.checkpoint, null)
   assert.deepEqual(setup.memories, [])
   assert.ok(!JSON.stringify(setup.initialMessages).includes('OLD_PRIVATE_EMAIL_BYTES'))
+  assert.ok(!JSON.stringify(setup.initialMessages).includes(marker))
+  assert.equal(context.alwaysSkillDocuments?.length ?? 0, 0)
+  assert.ok(!context.consumedSources.admittedVersions?.().some(row => row.kind === 'platform_skill_version'))
+  const ordinaryRun = await f.prisma.run.create({ data: { agentId: f.agent.id, threadId: f.thread.id } })
+  const ordinary: RunContext = { ...context, run: ordinaryRun, emailTriggerReply: undefined,
+    consumedSources: createConsumedSourceSink(), alwaysSkillDocuments: undefined }
+  await admitRunSkills(f.prisma, ordinary)
+  await loadRunAlwaysSkills(f.prisma, ordinary)
+  assert.ok(JSON.stringify(buildModelPrompt([], ordinary, 'Use my workflow', null, {})).includes(marker))
+  assert.ok(ordinary.consumedSources.admittedVersions?.().some(row => row.kind === 'platform_skill_version'))
   assert.deepEqual([...setup.resolvedToolIds].sort(),
     ['email_trigger_reply', 'kb_list', 'kb_page_read', 'kb_search', 'mailbox_read'].sort())
   assert.equal(setup.mcpToolset.entries.length, 0)
@@ -92,4 +125,37 @@ dbTest('actual PA setup confines an approved arrival despite old private history
     content: 'LATER_PRIVATE_MESSAGE_BYTES' } })
   const arrived = await readArrivedRows(f.prisma, setup.conversation.reader, setup.conversation.watermark)
   assert.deepEqual(arrived.rows, [])
+  const edited = await configureEmailTrigger({ prisma: f.prisma, encryptionKeyRing: EMAIL_REPLY_TEST_KEY },
+    { organizationId: f.org.id, teamId: f.team.id, userId: f.owner.id, isManager: false }, f.actor, f.agent.id,
+    { account: f.source.account as { kind: 'mailbox'; id: string },
+      senderAccount: f.source.senderAccount as { kind: 'mailbox'; id: string }, replyBehavior: 'review',
+      name: 'Allowed replies', instructions: f.config.prompt, targetChannelId: f.channel.id, targetThreadId: f.thread.id })
+  assert.equal(edited.kind, 'trigger')
+  if (edited.kind === 'trigger') assert.equal(edited.trigger.id, f.trigger.id)
+  for (const refusal of ['review', 'missing_source', 'revoked_permission']) {
+    if (refusal === 'missing_source') await f.prisma.agentTrigger.update({ where: { id: f.trigger.id },
+      data: { config: { emailReplyBehavior: 'automatic' } } })
+    if (refusal === 'revoked_permission') {
+      await f.prisma.agentTrigger.update({ where: { id: f.trigger.id }, data: { config: f.config } })
+      await emailTriggerReplyConsent(f.prisma, f.actor, f.trigger.id, { kind: 'revoke', consentId: request.requests[0]!.id })
+    }
+    const queued: RunContext = { ...context, emailTriggerReply: undefined, alwaysSkillDocuments: undefined,
+      consumedSources: createConsumedSourceSink() }
+    // The server-issued purpose and durable delivery hash both prevent reverting to broad PA context.
+    const captured = { ...payload, actorContext: { ...payload.actorContext, actionContext: {
+      ...payload.actorContext.actionContext, purpose: 'email.trigger.reply' } } }
+    const input = { isHandoffTurn: false, deepWaterHandoffGuard: {} as DeepWaterHandoffGuard,
+      prompt: trigger.content, trigger: { id: trigger.id, rootMessageId: null } }
+    await assert.rejects(prepareRunExecution(deps, captured, queued, input), EmailTriggerReplyError)
+    await assert.rejects(prepareRunExecution(deps, payload, queued, input), EmailTriggerReplyError)
+    assert.equal(queued.alwaysSkillDocuments, undefined)
+    assert.deepEqual(queued.consumedSources.admittedVersions?.(), [])
+  }
+  } finally {
+    await f.prisma.agentSkillSelection.deleteMany({ where: { skillId: skill.id } })
+    await f.prisma.platformSkillAudit.deleteMany({ where: { skillId: skill.id } })
+    await f.prisma.catalogContentReview.deleteMany({ where: { subjectId: skill.id } })
+    await f.prisma.platformSkill.delete({ where: { id: skill.id } })
+    await f.prisma.platformSkillCategory.delete({ where: { id: category.id } })
+  }
 })
