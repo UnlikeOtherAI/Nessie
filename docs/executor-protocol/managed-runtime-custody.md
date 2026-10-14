@@ -86,3 +86,11 @@ The public `kernel-process-context <pid>` command exposes only that generation.
 It grants no credential custody, managed creation or inference authority. These
 facts still require the independent launch/barrier consumers before native
 personal-login eligibility; rounded `ps` wall time is not native birth evidence.
+
+macOS publisher verification uses Security.framework directly for the running
+helper and installed executable. Its compiled team pin requires the Developer
+ID Application extension, excluding Apple Development, App Store and ad-hoc
+signatures. Missing publisher configuration denies trust. Unsigned native tests
+exercise rejection and kernel facts; a successful signed installation cannot
+be verified until the Developer ID certificate is available. This primitive
+does not supply managed creation/inventory by itself.
