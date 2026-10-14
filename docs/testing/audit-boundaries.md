@@ -105,7 +105,7 @@ Export an exclusive migrated `DATABASE_URL`, `TZ=UTC` and the hosted fixture
 encryption ring from the testing standard, then run:
 
 ```text
-pnpm exec turbo run test:audit-boundaries --filter=@nessie/api --filter=@nessie/admin --filter=@nessie/knowledge --concurrency=1
+pnpm exec turbo run test:audit-boundaries --filter=@nessie/api --filter=@nessie/admin --filter=@nessie/knowledge --filter=@nessie/worker --concurrency=1
 ```
 
 The suite covers signed webhook formatting/public admission/rate limits,
