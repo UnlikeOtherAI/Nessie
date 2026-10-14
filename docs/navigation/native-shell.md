@@ -596,3 +596,13 @@ Client configuration pages retain their `/comms/accounts`,
 `/comms/saved-replies` and `/comms/crm-settings` URLs but publish the `admin`
 section, as their navigation registry rows now belong to Admin → Clients.
 Native tab selection follows that descriptor rather than guessing from URLs.
+
+### Failed mobile documents
+
+`useNativeBootRecovery` owns connection recovery before the admin is available.
+Its native **Retry** doorway is centered in the failed WebView's owning frame;
+`NativeShellFrame` hides navigation chrome until the document reports its route.
+The existing full-refresh path preserves the acknowledged destination and
+notification queue. Recovery is a transport state of that frame, not a route
+or navigation stack of its own. See [mobile connection recovery](../running-the-apps/mobile.md#connection-recovery)
+for the lifecycle and local headless verification.

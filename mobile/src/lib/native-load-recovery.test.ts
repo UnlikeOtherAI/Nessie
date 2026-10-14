@@ -1,0 +1,33 @@
+import assert from 'node:assert/strict'
+import { test } from 'node:test'
+import { isCancelledNativeLoad, isMainDocumentHttpError, reduceNativeLoadState } from './native-load-recovery'
+
+test('failure stays recoverable through load start/end until the admin boots', () => {
+  const failed = reduceNativeLoadState('loading', 'fail')
+  assert.equal(failed, 'unavailable')
+  const retry = reduceNativeLoadState(failed, 'retry')
+  assert.equal(retry, 'retrying')
+  assert.equal(reduceNativeLoadState(retry, 'start'), 'retrying')
+  assert.equal(reduceNativeLoadState(retry, 'fail'), 'unavailable')
+  assert.equal(reduceNativeLoadState(retry, 'boot'), 'ready')
+})
+
+test('a later navigation failure also exposes recovery after a successful boot', () => {
+  assert.equal(reduceNativeLoadState('ready', 'start'), 'loading')
+  assert.equal(reduceNativeLoadState('ready', 'retry'), 'loading')
+  assert.equal(reduceNativeLoadState('ready', 'fail'), 'unavailable')
+})
+
+test('subresource HTTP failures never replace the main document', () => {
+  const page = 'https://app.nessie.works/channels?__boot=2'
+  assert.equal(isMainDocumentHttpError(page, page), true)
+  assert.equal(isMainDocumentHttpError(`${page}#message`, page), true)
+  assert.equal(isMainDocumentHttpError('https://app.nessie.works/assets/chunk.js', page), false)
+  assert.equal(isMainDocumentHttpError('https://api.nessie.works/channels', page), false)
+  assert.equal(isMainDocumentHttpError(page, null), false)
+})
+
+test('offline, DNS and timeout failures are distinct from cancelled WebKit navigation', () => {
+  for (const code of [-1009, -1003, -1001, -2]) assert.equal(isCancelledNativeLoad(code), false)
+  assert.equal(isCancelledNativeLoad(-999), true)
+})
