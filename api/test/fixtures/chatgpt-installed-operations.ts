@@ -144,7 +144,7 @@ export const createInstalledJourneyOperations = (server: InstalledChatgptServer)
       const selected = await observed(input)
       const result = z.object({ id, homeChannelId: id, localInferenceBindingId: id }).parse(
         await server.ownerRequest({ method: 'POST', url: '/api/agents', payload: {
-          name: 'Installed private companion', visibility: 'private', effort: 'low',
+          name: `Installed private companion ${randomUUID().slice(0, 8)}`, visibility: 'private', effort: 'low',
           systemPrompt: 'Answer the private owner request directly using the requested language.',
           speakingStyle: 'Use a short complete answer.', executorModelSelection: {
             hostId: selected.hostId, modelName: selected.model.name, manifestDigest: selected.model.manifestDigest,
