@@ -66,3 +66,34 @@ export const rejection = async (promise: Promise<unknown>): Promise<string> => {
   }
   throw new Error('expected the tool to refuse')
 }
+
+// The columns `mapAgentRecord` reads, so the tool sees the same record the
+// Agents page renders.
+export const buildAgentRow = (input: {
+  id: string
+  name: string
+  role: string
+  channelIds: string[]
+}) => ({
+  agentKind: 'shared' as const,
+  avatarAttachmentId: null,
+  bindings: input.channelIds.map((channelId) => ({ channelId })),
+  createdAt: new Date('2026-01-01T00:00:00Z'),
+  delegationMode: 'none' as const,
+  effort: 'medium' as const,
+  id: input.id,
+  messages: [],
+  model: null,
+  name: input.name,
+  parentAgentId: null,
+  provider: null,
+  role: input.role,
+  runs: [],
+  status: 'idle' as const,
+  surfacePolicy: 'shared' as const,
+  systemManaged: false,
+  systemPrompt: null,
+  todosEnabled: false,
+  updatedAt: new Date('2026-01-01T00:00:00Z'),
+  visibility: 'team' as const,
+})

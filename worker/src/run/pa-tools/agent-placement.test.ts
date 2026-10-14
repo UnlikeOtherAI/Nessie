@@ -5,41 +5,10 @@ import { agentInTeamWhere, channelInTeamWhere } from '@nessie/db'
 import { runAgentBindChannelTool, runAgentListTool } from './agent-placement.js'
 
 import {
-  ORG_ID, PROJECT_ID, TEAM_ID, USER_ID, TARGET_CHANNEL_ID, AGENT_ID, buildContext, rejection,
+  ORG_ID, PROJECT_ID, TEAM_ID, USER_ID, TARGET_CHANNEL_ID, AGENT_ID, buildContext, rejection, buildAgentRow,
 } from './provisioning-fixture.js'
 
 const SECOND_AGENT_ID = '4f7d1c00-0e64-4d10-a517-0d0b69c1d012'
-
-// The columns `mapAgentRecord` reads, so the tool sees the same record the
-// Agents page renders.
-const buildAgentRow = (input: {
-  id: string
-  name: string
-  role: string
-  channelIds: string[]
-}) => ({
-  agentKind: 'shared' as const,
-  avatarAttachmentId: null,
-  bindings: input.channelIds.map((channelId) => ({ channelId })),
-  createdAt: new Date('2026-01-01T00:00:00Z'),
-  delegationMode: 'none' as const,
-  effort: 'medium' as const,
-  id: input.id,
-  messages: [],
-  model: null,
-  name: input.name,
-  parentAgentId: null,
-  provider: null,
-  role: input.role,
-  runs: [],
-  status: 'idle' as const,
-  surfacePolicy: 'shared' as const,
-  systemManaged: false,
-  systemPrompt: null,
-  todosEnabled: false,
-  updatedAt: new Date('2026-01-01T00:00:00Z'),
-  visibility: 'team' as const,
-})
 
 test('agent_list gives a member the agents they may see, with the ids bind and trigger need', async () => {
   const queries: Array<Record<string, unknown>> = []
