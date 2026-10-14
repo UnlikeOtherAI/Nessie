@@ -756,7 +756,7 @@ production dependencies):
 ```sh
 mkdir -p .verification/recovery-web
 printf '{"private":true}\n' > .verification/recovery-web/package.json
-pnpm --dir .verification/recovery-web add react@19.2.4 react-dom@19.2.4 react-native-web@0.21.2 esbuild@0.27.7
+pnpm --dir .verification/recovery-web add --ignore-scripts react@19.2.4 react-dom@19.2.4 react-native-web@0.21.2 esbuild@0.27.7
 NESSIE_RECOVERY_WEB_NODE_MODULES="$PWD/.verification/recovery-web/node_modules" \
   pnpm --filter @nessie/mobile test:e2e:connection-recovery
 ```
@@ -765,3 +765,4 @@ Screenshots are saved outside the worktree under `/tmp/nessie-connection-recover
 (`NESSIE_RECOVERY_ARTIFACTS` overrides it). Browser proof covers the screen and
 JavaScript lifecycle; a new mobile binary is needed for installed apps, and a
 physical-device offline/reconnect check remains distinct from this preview.
+Set `CHROMIUM_PATH` if Chromium is installed outside Playwright's browser cache.

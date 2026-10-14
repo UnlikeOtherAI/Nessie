@@ -7,7 +7,7 @@ export const reduceNativeLoadState = (state: NativeLoadState, event: NativeLoadE
   switch (event) {
     case 'boot': return 'ready'
     case 'fail': return 'unavailable'
-    case 'retry': return 'retrying'
+    case 'retry': return state === 'unavailable' || state === 'retrying' ? 'retrying' : 'loading'
     case 'start': return state === 'unavailable' || state === 'retrying' ? 'retrying' : 'loading'
   }
 }
