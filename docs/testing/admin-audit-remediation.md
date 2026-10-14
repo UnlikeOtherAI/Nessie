@@ -197,8 +197,8 @@ proof remain queued; backend source belongs to the identity branch.
 ## Existing realtime-gap client contract (N02)
 
 The bootstrap regression parses canonical realtime.gap SSE bytes through the
-actual stream reader, in fragmented chunks, for replay_truncated and
-replay_scope_missing. Neither marker carries an id or advances the previous
+actual stream reader, in fragmented chunks, for replay_truncated, replay_scope_missing and
+replay_unavailable. A gap marker carries no id and does not advance the previous
 replay watermark. The existing handler refreshes a mounted Infinity-fresh REST
 query and marks dormant queries stale using a real QueryClient/QueryObserver.
 Ordinary events do not bootstrap. API formatter tests cover the producing side
@@ -209,3 +209,23 @@ skips). The unchanged shell still mounts the recovery hook (manual source
 inspection); no new UI or stream behavior was introduced. This is the client
 contract proof, not a live-server legacy replay or database authorization proof.
 Final integrated Turbo/typecheck and producing API gates remain separate.
+
+## Pushed Admin checkpoint built validation
+
+The clean source checkpoint `3157df711` was validated on Maxis with
+NODE_OPTIONS=--max-old-space-size=5120, TURBO_CONCURRENCY=1 and TZ=UTC:
+
+- `pnpm exec turbo run test:audit-admin --filter=@nessie/admin --concurrency=1`: 164 passed, zero skips; ten tasks succeeded, five dependency cache hits, 52.838 seconds.
+- `pnpm exec turbo run test --filter=@nessie/admin --concurrency=1`: 2,631 passed, zero skips; ten tasks succeeded, nine dependency cache hits, 31.49 seconds.
+- `pnpm exec turbo run typecheck --filter=@nessie/admin --concurrency=1`: all 11 tasks succeeded, four cache hits, 95.452 seconds. Changed schema/client declarations and Admin were actually compiled.
+
+DATABASE_URL was exported only as a dummy for these frontend-only gates; no
+PostgreSQL coverage is claimed. Unwired N60 preparation was excluded through
+an exact owned stash and is not part of the verified source checkpoint. This
+is Admin-branch evidence, not the final combined parent/server verification.
+The compiler reservation was explicitly released after all jobs exited zero.
+
+The producer's later replay_unavailable reason was added to the existing
+client parser table and the four bootstrap cases passed directly with zero
+skips. The event handler's behavior is unchanged for every reason; no broad
+rerun or new UI was needed for that table-only follow-up.
