@@ -90,7 +90,7 @@ export const createInstalledNativeController = (server: InstalledChatgptServer) 
   }
   return {
     stopDaemon,
-    resume: async () => {
+    resume: async (profileId?: string) => {
       if (!server.resumed || intent) throw new Error('The original installed fixture must be explicitly resumed')
       const local = z.object({ executorId: z.string().uuid(), apiBaseUrl: z.literal('http://127.0.0.1:5864') })
         .parse(JSON.parse(await one(['describe', '--state-dir', state])))
@@ -101,6 +101,7 @@ export const createInstalledNativeController = (server: InstalledChatgptServer) 
       intent = PersonalChatgptConnectIntentSchema.parse({ version: 1, kind: 'personal-chatgpt-connect',
         apiOrigin: server.publicScope.apiOrigin, executorId: executor.id,
         organizationId: server.publicScope.organizationId, teamId: server.publicScope.teamId })
+      selectedProfileId = profileId
       // Keep an ordinary managed daemon live during historical clearance;
       // success must not depend on silencing the rest of this computer.
       daemon = child(['serve', '--state-dir', state])
