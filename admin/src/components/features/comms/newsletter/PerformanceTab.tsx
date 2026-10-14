@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next'
+import { newsletterDelivered, type CommsContactList, type NewsletterCampaignSummary } from '@nessie/schemas'
 import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 
 import { useTabParam } from '../../../../navigation/useTabParam'
@@ -10,7 +11,7 @@ import { Section } from '../../../shared/PageBody'
 import { StatGrid, StatTile } from '../../../shared/StatTile'
 import { formatCount, formatDay, formatPercent } from './newsletter-format'
 import {
-  averageRates, clickRate, compareToAverage, openRate, type Campaign, type ContactList,
+  averageRates, clickRate, compareToAverage, openRate, settledCounts, unsubscribedCount,
 } from './newsletter-model'
 
 const RANGES = ['3m', '12m', 'all'] as const
@@ -54,28 +55,33 @@ const Comparison = ({ value, average }: { average: number; value: number }) => {
  * delivered emails; the range is the person's, kept in the address.
  */
 export const PerformanceTab = ({ campaigns, lists, now, onOpen }: {
+  campaigns: readonly NewsletterCampaignSummary[]
   /** Named for the ranked rows: the list each campaign went to. */
-  campaigns: readonly Campaign[]
-  lists: readonly ContactList[]
+  lists: readonly CommsContactList[]
   now: number
   onOpen: (id: string) => void
 }) => {
   const { i18n, t } = useTranslation('commsNewsletter')
   const locale = i18n.language
   const [range, setRange] = useTabParam<Range>('range', RANGES, '12m')
+  // Only a campaign that has finished going out has numbers to judge.
   const sent = campaigns
-    .filter((campaign) => campaign.status === 'sent' && campaign.stats && campaign.sentAt
-      && new Date(campaign.sentAt).getTime() >= since(range, now))
-    .sort((a, b) => (a.sentAt ?? '').localeCompare(b.sentAt ?? ''))
+    .flatMap((campaign) => {
+      const counts = settledCounts(campaign)
+      return counts && campaign.sentAt && new Date(campaign.sentAt).getTime() >= since(range, now)
+        ? [{ ...campaign, counts, sentAt: campaign.sentAt }] : []
+    })
+    .sort((a, b) => a.sentAt.localeCompare(b.sentAt))
+  type Sent = (typeof sent)[number]
   const average = averageRates(sent)
-  const ranked = [...sent].sort((a, b) => openRate(b.stats!) - openRate(a.stats!))
+  const ranked = [...sent].sort((a, b) => openRate(b.counts) - openRate(a.counts))
   const points: Point[] = sent.map((campaign) => ({
-    campaign: campaign.name, click: clickRate(campaign.stats!), day: campaign.sentAt ?? '', id: campaign.id,
-    open: openRate(campaign.stats!),
+    campaign: campaign.name, click: clickRate(campaign.counts), day: campaign.sentAt, id: campaign.id,
+    open: openRate(campaign.counts),
   }))
-  const left = (campaign: Campaign) => campaign.stats!.unsubscribed.all + campaign.stats!.unsubscribed.list
+  const left = (campaign: Sent) => unsubscribedCount(campaign.counts)
   const unsubscribed = sent.reduce((sum, campaign) => sum + left(campaign), 0)
-  const delivered = sent.reduce((sum, campaign) => sum + campaign.stats!.delivered, 0)
+  const delivered = sent.reduce((sum, campaign) => sum + newsletterDelivered(campaign.counts), 0)
   const mostLeft = [...sent].sort((a, b) => left(b) - left(a))[0]
 
   return (
@@ -139,20 +145,21 @@ export const PerformanceTab = ({ campaigns, lists, now, onOpen }: {
                   <div className="min-w-0">
                     <div className="truncate font-medium">{campaign.name}</div>
                     <div className="text-xs text-[color:var(--tx3)]">
-                      {formatDay(campaign.sentAt ?? '', locale)} · {lists.find((list) => list.id === campaign.listId)?.name ?? ''}
+                      {[formatDay(campaign.sentAt, locale), lists.find((list) => list.id === campaign.listId)?.name]
+                        .filter(Boolean).join(' · ')}
                     </div>
                   </div>
                 ) },
                 { align: 'right', header: t('table.opened'), key: 'opened', render: (campaign) => (
                   <span className="inline-flex items-center gap-2">
-                    <Comparison average={average.open} value={openRate(campaign.stats!)} />
-                    {formatPercent(openRate(campaign.stats!), locale)}
+                    <Comparison average={average.open} value={openRate(campaign.counts)} />
+                    {formatPercent(openRate(campaign.counts), locale)}
                   </span>
                 ) },
                 { align: 'right', header: t('table.clicked'), hideWhenNarrow: true, key: 'clicked', render: (campaign) => (
                   <span className="inline-flex items-center gap-2">
-                    <Comparison average={average.click} value={clickRate(campaign.stats!)} />
-                    {formatPercent(clickRate(campaign.stats!), locale)}
+                    <Comparison average={average.click} value={clickRate(campaign.counts)} />
+                    {formatPercent(clickRate(campaign.counts), locale)}
                   </span>
                 ) },
                 { align: 'right', header: t('table.left'), hideWhenNarrow: true, key: 'left',

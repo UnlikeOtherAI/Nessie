@@ -1,7 +1,6 @@
 import { useTranslation } from 'react-i18next'
+import type { NewsletterCampaignReport } from '@nessie/schemas'
 import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
-
-import type { CampaignStats } from './newsletter-model'
 
 const axisStyle = { fill: 'var(--tx3)', fontSize: 11 } as const
 
@@ -23,13 +22,13 @@ const HourTooltip = ({ active, payload }: { active?: boolean; payload?: Array<{ 
  * Opens and clicks in the first 24 hours, hour by hour: the shape says when
  * people read the email, which is when the next one should go out.
  */
-export const FirstDayChart = ({ stats }: { stats: CampaignStats }) => {
+export const FirstDayChart = ({ firstDay }: { firstDay: NewsletterCampaignReport['firstDay'] }) => {
   const { t } = useTranslation('commsNewsletter')
   return (
     <div className="grid gap-2">
       <div className="h-48 w-full">
         <ResponsiveContainer height="100%" width="100%">
-          <AreaChart data={[...stats.firstDay]} margin={{ bottom: 0, left: 0, right: 8, top: 4 }}>
+          <AreaChart data={firstDay} margin={{ bottom: 0, left: 0, right: 8, top: 4 }}>
             <CartesianGrid stroke="var(--sep)" strokeDasharray="3 3" vertical={false} />
             <XAxis dataKey="hour" stroke="var(--sep)" tick={axisStyle} tickFormatter={(value) => t('report.hourTick', { count: Number(value) })}
               tickLine={false} ticks={[0, 6, 12, 18, 23]} />

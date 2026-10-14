@@ -1,84 +1,75 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link, useSearchParams } from 'react-router-dom'
+import type { NewsletterCampaign, NewsletterRecordRef } from '@nessie/schemas'
 
-import { useTabParam } from '../../../../navigation/useTabParam'
-import { Pill } from '../../../primitives/Pill'
-import { TabBar } from '../../../primitives/TabBar'
-import { DataTable } from '../../../shared/DataTable'
-import { EmptyState } from '../../../shared/EmptyState'
-import { KeyValueList } from '../../../shared/KeyValueList'
-import { ListToolbar } from '../../../shared/ListToolbar'
-import { PageBody, Section } from '../../../shared/PageBody'
-import type { PageHeaderAction } from '../../../shared/page-header-action-types'
-import { ScreenHeader } from '../../../shared/ScreenHeader'
-import { StatGrid, StatTile } from '../../../shared/StatTile'
-import { DuplicateCampaignDialog, ResendDialog } from './CampaignDialogs'
-import { EmailPreviewDialog } from './email-builder/EmailPreviewDialog'
-import { FirstDayChart } from './FirstDayChart'
-import { RecipientsTable } from './RecipientsTable'
-import { formatCount, formatMoment, formatPercent } from './newsletter-format'
+import { useContactLists } from '../../../../facades/comms-contact-lists/hooks'
 import {
-  RECIPIENT_FILTERS, UNSUBSCRIBE_REASONS, averageRates, bounceRate, clickRate, compareToAverage, effectiveAgent,
-  matchesRecipientFilter, openRate, recipientCounts, recipientCountsFromStats, resendAudience, type Campaign,
-  type RecipientFilter,
-} from './newsletter-model'
-import { Notice } from '../../../primitives/Notice'
-import { newsletterActions, recipientsOf, useNewsletterState } from './newsletter-store'
+  useNewsletterAgents,
+  useNewsletterCampaigns,
+  useNewsletterReport,
+  useNewsletterSettings,
+} from '../../../../facades/comms-newsletter/hooks'
+import { useTabParam } from '../../../../navigation/useTabParam'
+import { TabBar } from '../../../primitives/TabBar'
+import { PageBody } from '../../../shared/PageBody'
+import type { PageHeaderAction } from '../../../shared/page-header-action-types'
+import { QueryState } from '../../../shared/QueryState'
+import { ScreenHeader } from '../../../shared/ScreenHeader'
+import { DuplicateCampaignDialog } from './CampaignDialogs'
+import { StatusPill } from './CampaignsTable'
+import { EmailPreviewDialog } from './email/EmailPreviewDialog'
+import { formatMoment } from './newsletter-format'
+import { RecipientsTab } from './RecipientsTab'
+import { ReportOverview } from './ReportOverview'
+import { ResendDialog } from './ResendDialog'
+import { SendingProgress } from './SendingProgress'
 
 const TABS = ['overview', 'recipients'] as const
 type Tab = (typeof TABS)[number]
 
 /**
- * A sent campaign: who got it, what they did with it, and what to do next.
- * Four numbers lead because they are the four questions; the comparison
- * says whether they are good for this team; the first day's curve says when
- * people read; links say what they wanted; reasons say why some left; and
- * the follow-up line names the agent acting on all of it. Recipients is the
- * same data person by person.
+ * A campaign that is going out or has gone: who got it, what they did with
+ * it, and what to do next. While it is going out the page says how far it has
+ * got; once it has all gone, the report. Recipients is the same send person
+ * by person. Resend is offered when the send left somebody to reach.
  */
-export const CampaignReport = ({ campaign, onDuplicated, onOpenCampaign, onOpenContact }: {
-  campaign: Campaign
+export const CampaignReport = ({ campaign, now, onDuplicated, onOpenCampaign, onOpenRecord }: {
+  campaign: NewsletterCampaign
+  now: number
   onDuplicated: (id: string) => void
   onOpenCampaign: (id: string) => void
-  onOpenContact: (contactId: string) => void
+  onOpenRecord: (record: NewsletterRecordRef) => void
 }) => {
   const { i18n, t } = useTranslation('commsNewsletter')
   const locale = i18n.language
-  const state = useNewsletterState()
   const [tab, setTab] = useTabParam<Tab>('tab', TABS, 'overview', { clears: ['show', 'q'] })
-  const [show, setShow] = useTabParam<RecipientFilter>('show', RECIPIENT_FILTERS, 'all')
-  const [params, setParams] = useSearchParams()
-  const query = params.get('q') ?? ''
   const [dialog, setDialog] = useState<'duplicate' | 'preview' | 'resend' | null>(null)
-  const stats = campaign.stats
-  const list = state.lists.find((row) => row.id === campaign.listId) ?? null
-  const average = averageRates(state.campaigns)
-  const audience = resendAudience(campaign, list)
-  const rows = recipientsOf(campaign)
-  // The strip counts the whole send; the table holds the page of people the read returned.
-  const counts = stats ? recipientCountsFromStats(stats) : recipientCounts(rows)
-  const justSent = campaign.status === 'sending'
-  const shown = rows.filter((row) => matchesRecipientFilter(row, show)
-    && (!query.trim() || `${row.name} ${row.email}`.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase())))
-  const agentChoice = effectiveAgent(campaign, state.settings.followUp)
-  const agent = agentChoice ? state.agents.find((row) => row.id === agentChoice.agentId) ?? null : null
-  const resends = state.campaigns.filter((row) => row.resend?.of === campaign.id)
-  const original = campaign.resend ? state.campaigns.find((row) => row.id === campaign.resend?.of) ?? null : null
-  const left = stats ? stats.unsubscribed.all + stats.unsubscribed.list : 0
+  const sending = campaign.status === 'sending'
+  const report = useNewsletterReport(campaign.id, !sending)
+  const campaigns = useNewsletterCampaigns()
+  const lists = useContactLists()
+  const agents = useNewsletterAgents(!sending)
+  const settings = useNewsletterSettings()
+  const counts = campaign.counts
+  const listName = lists.data?.find((row) => row.id === campaign.listId)?.name ?? ''
+  const original = campaign.resend
+    ? campaigns.data?.find((row) => row.id === campaign.resend?.of) ?? null : null
+  const resendAudience = sending ? null : report.data?.resendAudience ?? null
 
+  // What the overview is drawn from beside the campaign itself.
+  const support = {
+    isError: report.isError || campaigns.isError || agents.isError || settings.isError,
+    isLoading: report.isLoading || campaigns.isLoading || agents.isLoading || settings.isLoading,
+    refetch: () => Promise.all([report.refetch(), campaigns.refetch(), agents.refetch(), settings.refetch()]),
+  }
   const actions: PageHeaderAction[] = [
-    ...(audience.newPeople + audience.unopened > 0
-      ? [{ icon: 'refresh' as const, id: 'resend', label: t('actions.resend'), onSelect: () => setDialog('resend'), primary: true, priority: 100 }]
+    ...(resendAudience && resendAudience.newPeople + resendAudience.unopened > 0
+      ? [{ icon: 'refresh' as const, id: 'resend', label: t('actions.resend'), onSelect: () => setDialog('resend'),
+          primary: true, priority: 100 }]
       : []),
     { icon: 'eye', id: 'preview', label: t('actions.viewEmail'), onSelect: () => setDialog('preview'), priority: 50 },
     { icon: 'copy', id: 'duplicate', label: t('actions.duplicate'), onSelect: () => setDialog('duplicate'), priority: 40 },
   ]
-  const comparison = (value: number, baseline: number) => {
-    const verdict = compareToAverage(value, baseline)
-    return verdict === 'typical' ? t('report.typical', { average: formatPercent(baseline, locale) })
-      : t(`report.${verdict}`, { average: formatPercent(baseline, locale) })
-  }
 
   return (
     <>
@@ -86,14 +77,21 @@ export const CampaignReport = ({ campaign, onDuplicated, onOpenCampaign, onOpenC
       <PageBody className="gap-5">
         <div className="grid gap-1 text-sm text-[color:var(--tx2)]">
           <div className="flex flex-wrap items-center gap-2">
-            <Pill height="control" radius="chip" tone={campaign.status === 'sending' ? 'accent' : 'success'}>{t(`status.${campaign.status}`)}</Pill>
-            <span>{t('report.sentLine', { count: stats?.recipients ?? 0, list: list?.name ?? '', when: formatMoment(campaign.sentAt ?? '', locale) })}</span>
+            <StatusPill paused={campaign.paused !== null} status={campaign.status} />
+            <span>
+              {/* The list may be gone since: the send is still the record of who it went to. */}
+              {t(`report.${sending ? 'sendingLine' : 'sentLine'}${listName ? '' : 'NoList'}`, {
+                count: counts?.recipients ?? 0, list: listName,
+                when: formatMoment(campaign.sentAt ?? campaign.updatedAt, locale),
+              })}
+            </span>
           </div>
           <div className="truncate text-[color:var(--tx)]">{t('report.subjectLine', { subject: campaign.subject })}</div>
           {original ? (
             <div>
               {t('report.isResendOf')}{' '}
-              <button className="text-[color:var(--lnk)] hover:underline" onClick={() => onOpenCampaign(original.id)} type="button">{original.name}</button>
+              <button className="text-[color:var(--lnk)] hover:underline" onClick={() => onOpenCampaign(original.id)}
+                type="button">{original.name}</button>
             </div>
           ) : null}
         </div>
@@ -103,136 +101,47 @@ export const CampaignReport = ({ campaign, onDuplicated, onOpenCampaign, onOpenC
           onChange={setTab}
           value={tab}
         />
-        {tab === 'overview' && justSent ? (
-          <Notice role="status" tone="info">{t('report.justSent')}</Notice>
-        ) : tab === 'overview' && stats ? (
-          <>
-            <StatGrid className="lg:grid-cols-4">
-              <StatTile detail={comparison(openRate(stats), average.open)} label={t('outcomes.opened')} value={formatPercent(openRate(stats), locale)} />
-              <StatTile detail={comparison(clickRate(stats), average.click)} label={t('outcomes.clicked')} value={formatPercent(clickRate(stats), locale)} />
-              <StatTile
-                detail={left > 0
-                  ? t('report.leftDetail', { all: stats.unsubscribed.all, fromList: stats.unsubscribed.list })
-                  : t('report.nobodyLeft')}
-                label={t('outcomes.unsubscribed')}
-                tone={left > 0 ? 'warning' : 'default'}
-                value={formatCount(left, locale)}
+        {tab === 'recipients' ? (
+          <RecipientsTab campaignId={campaign.id} counts={counts} onOpenRecord={onOpenRecord} />
+        ) : !counts ? null : sending ? (
+          <SendingProgress counts={counts} paused={campaign.paused} />
+        ) : (
+          <QueryState errorLabel={t('report.loadFailed')} loadingLabel={t('report.loading')} query={support}>
+            {() => report.data ? (
+              <ReportOverview
+                agents={agents.data ?? []}
+                campaign={campaign}
+                campaigns={campaigns.data ?? []}
+                counts={counts}
+                followUp={settings.data?.followUp ?? { byList: {}, defaultAgentId: null }}
+                now={now}
+                onOpenCampaign={onOpenCampaign}
+                report={report.data}
               />
-              <StatTile detail={t('report.bouncedDetail', { rate: formatPercent(bounceRate(stats), locale) })} label={t('outcomes.bounced')}
-                tone={bounceRate(stats) > 0.02 ? 'danger' : 'default'} value={formatCount(stats.bounced, locale)} />
-            </StatGrid>
-            {/* Totals of opens and clicks are not decisions; delivery and spam marks are, so only those stay. */}
-            <KeyValueList
-              items={[
-                { label: t('report.delivered'), value: t('report.deliveredValue', { count: stats.delivered, total: stats.recipients }) },
-                ...(stats.complaints > 0 ? [{ label: t('report.complaints'), value: formatCount(stats.complaints, locale) }] : []),
-              ]}
-              layout="grid"
-            />
-            <Section description={t('report.firstDayHelp')} title={t('report.firstDay')}>
-              <FirstDayChart stats={stats} />
-            </Section>
-            {stats.links.length > 0 ? (
-              <Section description={t('report.linksHelp')} title={t('report.links')}>
-                <DataTable
-                  columns={[
-                    { header: t('report.link'), key: 'link', render: (link) => (
-                      <div className="min-w-0">
-                        <div className="truncate font-medium">{link.label}</div>
-                        <div className="truncate text-xs text-[color:var(--tx3)]">{link.url}</div>
-                      </div>
-                    ) },
-                    { align: 'right', header: t('report.peopleClicked'), key: 'people', render: (link) => formatCount(link.clickedUnique, locale) },
-                    { align: 'right', header: t('report.totalClicks'), hideWhenNarrow: true, key: 'clicks', render: (link) => formatCount(link.clicksTotal, locale) },
-                  ]}
-                  expandable={false}
-                  label={t('report.links')}
-                  rowKey={(link) => link.url}
-                  rows={[...stats.links]}
-                />
-              </Section>
             ) : null}
-            {left > 0 ? (
-              <Section description={t('report.reasonsHelp')} title={t('report.reasons')}>
-                <KeyValueList
-                  items={[...UNSUBSCRIBE_REASONS, 'unspecified' as const]
-                    .filter((reason) => stats.unsubscribeReasons[reason] > 0)
-                    .map((reason) => ({ label: t(`reasons.${reason}`), value: formatCount(stats.unsubscribeReasons[reason], locale) }))}
-                />
-              </Section>
-            ) : null}
-            <Section description={t('report.followUpHelp')} title={t('report.followUp')}>
-              {agent ? (
-                <p className="text-sm text-[color:var(--tx)]">
-                  {t('report.followUpLine', { name: agent.name })}{' '}
-                  <Link className="text-[color:var(--lnk)] hover:underline" to={`/channels/dm/${encodeURIComponent(agent.id)}`}>
-                    {t('report.openConversation', { name: agent.name })}
-                  </Link>
-                </p>
-              ) : (
-                <p className="text-sm text-[color:var(--tx2)]">{t('report.noFollowUp')}</p>
-              )}
-            </Section>
-            {resends.length > 0 ? (
-              <Section title={t('report.resends')}>
-                <ul className="grid gap-1 text-sm">
-                  {resends.map((resend) => (
-                    <li key={resend.id}>
-                      <button className="text-[color:var(--lnk)] hover:underline" onClick={() => onOpenCampaign(resend.id)} type="button">
-                        {t('report.resendRow', { count: resend.stats?.recipients ?? 0, when: formatMoment(resend.sentAt ?? '', locale) })}
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-              </Section>
-            ) : null}
-          </>
-        ) : tab === 'recipients' ? (
-          <>
-            <ListToolbar
-              count={stats && shown.length < counts[show]
-                ? t('recipients.showing', { shown: shown.length, total: counts[show] })
-                : t('recipients.count', { count: shown.length })}
-              search={{
-                label: t('recipients.search'),
-                onChange: (value) => setParams((previous) => {
-                  const next = new URLSearchParams(previous)
-                  if (value.trim()) next.set('q', value)
-                  else next.delete('q')
-                  return next
-                }, { replace: true }),
-                value: query,
-              }}
-            >
-              <TabBar
-                ariaLabel={t('recipients.filterLabel')}
-                items={RECIPIENT_FILTERS.map((value) => ({ count: counts[value], label: t(`recipients.filters.${value}`), value }))}
-                onChange={setShow}
-                role="radiogroup"
-                size="sm"
-                value={show}
-              />
-            </ListToolbar>
-            {shown.length === 0 ? <EmptyState>{t('recipients.empty')}</EmptyState> : <RecipientsTable onOpenContact={onOpenContact} rows={shown} />}
-          </>
-        ) : null}
+          </QueryState>
+        )}
       </PageBody>
-      {dialog === 'resend' ? (
-        <ResendDialog campaign={campaign} list={list} onClose={() => setDialog(null)}
-          onResend={(choice, subject) => {
-            const resend = newsletterActions.resendCampaign(campaign.id, choice, subject)
-            setDialog(null)
-            if (resend) onOpenCampaign(resend.id)
-          }}
-          open />
+      {dialog === 'resend' && resendAudience ? (
+        <ResendDialog
+          audience={resendAudience}
+          campaign={campaign}
+          listName={listName || t('resend.theList')}
+          onClose={() => setDialog(null)}
+          onSent={(id) => { setDialog(null); onOpenCampaign(id) }}
+        />
       ) : null}
       <DuplicateCampaignDialog campaign={dialog === 'duplicate' ? campaign : null} onClose={() => setDialog(null)}
-        onDuplicate={(name) => {
-          const copy = newsletterActions.duplicateCampaign(campaign.id, name)
-          setDialog(null)
-          if (copy) onDuplicated(copy.id)
-        }} />
-      <EmailPreviewDialog campaign={campaign} onClose={() => setDialog(null)} open={dialog === 'preview'} />
+        onDuplicated={(id) => { setDialog(null); onDuplicated(id) }} />
+      <EmailPreviewDialog
+        email={{
+          content: campaign.content, fromName: campaign.fromName, previewText: campaign.previewText,
+          senderAddress: campaign.sender?.address ?? null, subject: campaign.subject,
+        }}
+        onClose={() => setDialog(null)}
+        open={dialog === 'preview'}
+        sent={campaign.sendContext}
+      />
     </>
   )
 }
