@@ -6,6 +6,8 @@ import {
   type AuthorizedActionContext,
   type UoaSessionIdentity,
 } from '@nessie/schemas'
+import { authorizeUoaRequest } from '../uoa-request-authorization.js'
+import { admitsUoaSelectedTeam } from '../uoa-selected-team-admission.js'
 
 /**
  * The credential an agent presents to the MCP endpoint.
@@ -100,9 +102,7 @@ export const mintAgentAccessCredential = async (
 /**
  * The stored UOA workspace, if it still matches the contract.
  *
- * Returns undefined rather than throwing: a credential whose captured identity
- * has gone malformed should still read boards, and the paths that genuinely
- * need the identity fail closed on their own.
+ * Malformed identity is refused by live admission on a bound organisation.
  */
 const replayableUoaIdentity = (
   stored: unknown,
@@ -116,6 +116,7 @@ export type AgentCredentialRejection =
   | 'AGENT_CREDENTIAL_INVALID'
   | 'AGENT_CREDENTIAL_EXPIRED'
   | 'AGENT_CREDENTIAL_REVOKED'
+  | 'UOA_AUTHORIZATION_UNAVAILABLE'
 
 export type AgentCredentialVerification =
   | {
@@ -136,6 +137,7 @@ export type AgentCredentialVerification =
 export const verifyAgentAccessCredential = async (
   prisma: PrismaClient,
   token: string,
+  authorize = authorizeUoaRequest,
 ): Promise<AgentCredentialVerification> => {
   const presented = hashAgentCredential(token)
   const credential = await prisma.agentAccessCredential.findUnique({
@@ -213,11 +215,31 @@ export const verifyAgentAccessCredential = async (
       ok: false,
     }
   }
-  if (!membership || membership.deactivatedAt) {
-    return {
-      code: 'AGENT_CREDENTIAL_REVOKED',
-      message: 'Agent credential revoked',
-      ok: false,
+  const identity = replayableUoaIdentity(credential.uoaIdentity)
+  const organization = await prisma.organization.findUnique({
+    where: { id: credential.organizationId },
+    select: { externalOrgId: true },
+  })
+  if (!organization?.externalOrgId && (!membership || membership.deactivatedAt)) {
+    return { code: 'AGENT_CREDENTIAL_REVOKED', message: 'Agent credential revoked', ok: false }
+  }
+  let role: string = membership?.role ?? 'member'
+  let teamRoles: Record<string, string> = {}
+  if (organization?.externalOrgId) {
+    const authorization = await authorize(organization.externalOrgId, identity)
+    if (authorization.status !== 'allowed') {
+      return {
+        code: authorization.status === 'unavailable'
+          ? 'UOA_AUTHORIZATION_UNAVAILABLE' : 'AGENT_CREDENTIAL_REVOKED',
+        message: authorization.status === 'unavailable'
+          ? 'UnlikeOtherAI could not verify your access. Please retry.' : 'Agent credential revoked',
+        ok: false,
+      }
+    }
+    role = authorization.role
+    teamRoles = authorization.teamRoles ?? {}
+    if (!(await admitsUoaSelectedTeam(prisma, credential, authorization))) {
+      return { code: 'AGENT_CREDENTIAL_REVOKED', message: 'Agent credential revoked', ok: false }
     }
   }
 
@@ -236,6 +258,7 @@ export const verifyAgentAccessCredential = async (
         // having to remember to do it.
         agentCredentialId: credential.id,
         effectiveUserId: credential.userId,
+        uoaTeamRoles: teamRoles,
         requestId: randomUUID(),
         // Replayed so background work this call starts — an embedding job for a
         // document the agent just wrote — can sign as the person who approved
@@ -243,8 +266,8 @@ export const verifyAgentAccessCredential = async (
         // exactly as a session's is, so this is replay, not a second source of
         // truth. Parsed rather than cast: a stored shape that no longer matches
         // is dropped instead of reaching the signer.
-        ...(replayableUoaIdentity(credential.uoaIdentity)
-          ? { uoaIdentity: replayableUoaIdentity(credential.uoaIdentity) }
+        ...(identity
+          ? { uoaIdentity: identity }
           : {}),
       },
       actor: {
@@ -252,7 +275,7 @@ export const verifyAgentAccessCredential = async (
         actorType: 'user',
         // Live membership, never anything the credential carries, so a
         // demotion takes effect on the next call.
-        roles: [membership.role],
+        roles: [role],
       },
       tenant: {
         organizationId: credential.organizationId,

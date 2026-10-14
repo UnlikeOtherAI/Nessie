@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 
 import { BROWSER_OPEN_TOOL_ID } from '@nessie/runtime'
+import { channelInTeamWhere } from '@nessie/db'
 
 import { loadFreshPrivateImportTarget } from '../src/routes/browser-cookie-imports.js'
 
@@ -17,6 +18,7 @@ type AccessState = {
   systemSlug: string | null
   thread: boolean
   toolGranted: boolean
+  teamId: string
   visibility: 'private' | 'team'
 }
 
@@ -32,6 +34,7 @@ const state = (): AccessState => ({
   systemSlug: null,
   thread: true,
   toolGranted: true,
+  teamId: 'team-1',
   visibility: 'private',
 })
 
@@ -56,7 +59,13 @@ const prismaFor = (access: AccessState) => ({
   cloudBrowserConnection: { count: async () => access.connection },
   organizationMember: { count: async () => access.membership },
   thread: {
-    findFirst: async () => access.thread
+    findFirst: async (query: { select: { id?: boolean }; where: { channel: unknown } }) => {
+      if (query.select.id) {
+        return JSON.stringify(query.where.channel) === JSON.stringify({
+          organizationId: 'org-1', ...channelInTeamWhere(access.teamId),
+        }) ? { id: 'thread-1' } : null
+      }
+      return access.thread
       ? {
         channel: {
           _count: { members: 1 },
@@ -69,7 +78,8 @@ const prismaFor = (access: AccessState) => ({
           visibility: 'private',
         },
       }
-      : null,
+      : null
+    },
   },
 })
 
@@ -78,6 +88,7 @@ const targetFor = (access: AccessState) => loadFreshPrivateImportTarget(prismaFo
   organizationId: 'org-1',
   threadId: 'thread-1',
   userId: 'user-1',
+  teamId: 'team-1',
 })
 
 test('private import target needs the actor’s live private home and personal connection', async () => {
@@ -85,6 +96,14 @@ test('private import target needs the actor’s live private home and personal c
     agentName: 'Private agent',
     agentOwnerUserId: 'user-1',
   })
+})
+
+test('a valid private home in a sibling team is not an import target in the selected team', async () => {
+  const access = state()
+  access.teamId = 'team-2'
+  assert.equal(await targetFor(access), null)
+  access.teamId = 'team-1'
+  assert.ok(await targetFor(access), 'the same home can be used after selecting its own team')
 })
 
 test('membership, private-home binding, browser grant, and personal connection are rechecked', async () => {

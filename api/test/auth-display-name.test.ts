@@ -41,6 +41,7 @@ const makeUser = (displayName: string): User => ({
 const makePrisma = () => {
   const updates: Array<{ displayName: string; id: string }> = []
   const prisma = {
+    organization: { findUnique: async () => ({ externalOrgId: null }) },
     // loadUserMemberships now issues its three membership queries in parallel
     // rather than nesting them, so all three must exist on the fake.
     organizationMember: {

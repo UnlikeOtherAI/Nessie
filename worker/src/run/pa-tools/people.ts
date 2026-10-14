@@ -12,7 +12,7 @@ import {
   type UoaRosterTeam,
 } from '@nessie/team-admin'
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from '../tool-types.js'
-import { requireActingUserId } from './access.js'
+import { requireActingUserId, resolveRunTeamId } from './access.js'
 import { clampLimit, formatSection } from './tool-output.js'
 
 /**
@@ -153,7 +153,7 @@ const searchLocalUsers = async (
   const people = await context.prisma.user.findMany({
     where: {
       organizationMembers: {
-        some: { organizationId: context.channel.organizationId },
+        some: { organizationId: context.channel.organizationId, deactivatedAt: null },
       },
       OR: [
         { displayName: { contains: searchQuery, mode: 'insensitive' } },
@@ -205,19 +205,19 @@ export const runPeopleSearchTool = async (
   // team, and only a team carrying both external ids on a deployment with UOA
   // credentials is UOA-linked. Null means local mode — the one case where the
   // local user table legitimately answers.
-  const channel = await context.prisma.channel.findFirst({
-    where: {
-      id: context.channel.id,
-      organizationId: context.channel.organizationId,
-    },
-    select: { teamId: true },
-  })
   const team = await resolveUoaRosterTeam(context.prisma, {
     organizationId: context.channel.organizationId,
-    teamId: channel?.teamId,
+    teamId: resolveRunTeamId(context),
   })
   if (team) {
     return searchUoaRoster(context, team, searchQuery, take, rosterDeps)
+  }
+  const organization = await context.prisma.organization.findUnique({
+    where: { id: context.channel.organizationId },
+    select: { externalOrgId: true },
+  })
+  if (organization?.externalOrgId) {
+    throw new Error('The selected team has no UnlikeOtherAI roster binding. No local roster is used.')
   }
   return searchLocalUsers(context, searchQuery, take)
 }

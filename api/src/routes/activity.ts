@@ -4,6 +4,8 @@ import { selectedTeamIdOf } from '@nessie/db'
 import { WsClientMessageSchema, type WsScope } from '@nessie/schemas'
 import { buildSnapshotForScopes } from '../services/agents.js'
 import type { RouteDeps } from './types.js'
+import { revalidateRealtimeActor } from '../services/realtime-actor-admission.js'
+import { createEntitlementGate } from '../realtime/delivery-entitlements.js'
 
 export const registerActivityRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
   const {
@@ -27,6 +29,7 @@ export const registerActivityRoutes = (app: FastifyInstance, deps: RouteDeps): v
       organizationId: tenantOrganizationId,
       teamId,
       userId,
+      uoaIdentity: actorContext.actionContext.uoaIdentity,
       send: (message) => {
         sendJson(message)
       },
@@ -38,6 +41,14 @@ export const registerActivityRoutes = (app: FastifyInstance, deps: RouteDeps): v
     })
     let currentScopes: WsScope[] = []
     let idleTimer: NodeJS.Timeout
+    let admission: Awaited<ReturnType<typeof revalidateRealtimeActor>> | undefined
+    const admitMessage = createEntitlementGate(async (_organizationId: string) => {
+      admission = await revalidateRealtimeActor(prisma, actorContext)
+      if (admission.status !== 'allowed') return false
+      actorContext.actor.roles = [admission.role]
+      actorContext.actionContext.uoaTeamRoles = admission.teamRoles ?? {}
+      return true
+    })
 
     const resetIdleTimer = () => {
       clearTimeout(idleTimer)
@@ -85,6 +96,14 @@ export const registerActivityRoutes = (app: FastifyInstance, deps: RouteDeps): v
         parsed.data.type === 'set_subscriptions'
           ? parsed.data.scopes
           : [...currentScopes, ...parsed.data.scopes]
+
+      if (!await admitMessage(tenantOrganizationId)) {
+        sendJson({ type: 'error',
+          code: admission?.status === 'unavailable' ? 'UOA_AUTHORIZATION_UNAVAILABLE' : 'UOA_ACCESS_REVOKED',
+          message: admission?.status === 'unavailable'
+            ? 'Current access could not be checked. Please retry.' : 'Current access no longer permits this stream.' })
+        return
+      }
 
       currentScopes = await filterAuthorizedScopes(userId, tenantOrganizationId, nextScopes, teamId)
       realtimeHub.setWsScopes(wsConnection, currentScopes)

@@ -1,3 +1,4 @@
+import { NO_SELECTED_TEAM_ID } from '@nessie/db'
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
@@ -16,13 +17,14 @@ const staleUserId = '00000000-0000-4000-8000-000000000003'
 
 type PresenceRow = {
   userId: string
+  teamId: string
   organizationId: string
   lastSeenAt: Date
   updatedAt: Date
 }
 
 type UpsertArgs = {
-  where: { userId: string }
+  where: { userId_teamId: { userId: string; teamId: string } }
   create: Omit<PresenceRow, 'updatedAt'>
   update: {
     organizationId: string
@@ -31,15 +33,16 @@ type UpsertArgs = {
 }
 
 type UpdateManyArgs = {
-  where: { userId: string }
+  where: { userId: string; teamId: string }
   data: { lastSeenAt?: Date }
 }
 
 const makePresencePrisma = (rows: PresenceRow[] = []) => {
   const prisma = {
-    userPresence: {
+    userTeamPresence: {
       upsert: async ({ where, create, update }: UpsertArgs): Promise<PresenceRow> => {
-        const existing = rows.find((row) => row.userId === where.userId)
+        const existing = rows.find((row) => row.userId === where.userId_teamId.userId
+          && row.teamId === where.userId_teamId.teamId)
         if (existing) {
           existing.organizationId = update.organizationId
           existing.lastSeenAt = update.lastSeenAt
@@ -57,7 +60,7 @@ const makePresencePrisma = (rows: PresenceRow[] = []) => {
       updateMany: async ({ where, data }: UpdateManyArgs): Promise<{ count: number }> => {
         let count = 0
         for (const row of rows) {
-          if (row.userId !== where.userId) {
+          if (row.userId !== where.userId || row.teamId !== where.teamId) {
             continue
           }
 
@@ -94,6 +97,7 @@ test('touch refreshes lastSeenAt without creating absent presence rows', async (
   const { prisma, rows } = makePresencePrisma([
     {
       userId,
+      teamId: NO_SELECTED_TEAM_ID,
       organizationId,
       lastSeenAt: oldSeenAt,
       updatedAt: oldSeenAt,

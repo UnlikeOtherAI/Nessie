@@ -15,6 +15,7 @@ import { hasActiveUserSession } from '../src/services/refresh-session-management
 import { registerAuthSecurityRoutes } from '../src/routes/auth-security.js'
 import { registerGlobalAuthHook } from '../src/lib/global-auth-hook.js'
 import { RateLimiter } from '../src/services/rate-limit.js'
+import { mintAgentAccessCredential, verifyAgentAccessCredential } from '../src/services/mcp-agent/agent-credential.js'
 import type { RouteDeps } from '../src/routes/types.js'
 
 /**
@@ -42,7 +43,7 @@ const userId = `00000000-0000-4000-8000-${suite}00000004`
 
 const rateLimitRule = { max: 1000, windowMs: 10 * 60_000 }
 
-const claimsFor = (sid: string) => ({
+const claimsFor = (_sid: string) => ({
   org: organizationId,
   proj: projectId,
   providerId: 'local',
@@ -324,6 +325,9 @@ dbTest('password change revokes other sessions but not the current one', async (
     const { app } = buildAppWithActor(prisma)
     const currentToken = bearerFor(currentSid)
     const otherToken = bearerFor(otherSid)
+    const paired = await mintAgentAccessCredential(prisma, { label: 'Before password change',
+      organizationId, projectId, userId, teamId, scopes: ['boards_read'] })
+    assert.equal((await verifyAgentAccessCredential(prisma, paired.token)).ok, true)
 
     const changed = await app.inject({
       method: 'POST',
@@ -332,6 +336,7 @@ dbTest('password change revokes other sessions but not the current one', async (
       payload: { currentPassword: PASSWORD, newPassword: 'new-password-5678' },
     })
     assert.equal(changed.statusCode, 200, changed.body)
+    assert.equal((await verifyAgentAccessCredential(prisma, paired.token)).ok, false)
 
     // The other session's access token is rejected.
     const other = await app.inject({

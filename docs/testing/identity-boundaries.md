@@ -18,6 +18,35 @@ to the target team and be accessible. Bound tenants recheck the original UOA
 subject's live role and selected-team membership before minting a token. An
 upstream outage is retryable, and a definitive refusal grants no access.
 
+Paired MCP credentials and native voice credentials recheck the original UOA
+subject and exact selected-team standing on each request. Voice provisioning
+captures that tuple, and native rotation preserves it. An older bound voice
+credential without provenance must be reprovisioned from the signed-in WebView;
+an account link's newest team or epoch cannot supply the missing proof. Password
+changes revoke all paired MCP credentials in the password transaction while
+preserving the current browser sign-in.
+
+WebSocket, user SSE and thread SSE delivery repeat live membership admission
+under a five-second in-memory gate. Backlog and LISTEN recovery use the same
+gate as live delivery. Failed authority reads reveal no event and retry after
+the gate expires. Voice reply polling forwards the selected team and original
+UOA assertion into both ordinary message-read lanes.
+
+Presence uses `UserTeamPresence` keyed by person and selected team. Statuses
+created in a team remain in that team. Legacy statuses and schedules remain
+owner-private until explicitly activated in a team; activation does not erase
+another team's status or schedule. The old presence table remains during the
+rolling-deployment overlap. Overview provider-health counts are selected-team
+scoped. Voice clones retain voice name and speaking style while consent remains
+nontransferable.
+
+Browser cookie-import offers and poll/upload/cancel reads use their selected
+team and recheck their original private-home thread; denied access leaves the
+offer intact. Worker people search and DM recipients use the run's owning team
+and live UOA roster. Bound tenants never fall back to a stale local roster.
+MCP credential override principals are limited to live selected-team people,
+agents, channels and projects, checked before any secret-store write.
+
 The wider identity migration is incomplete: existing UOA profile mirrors,
 membership projections, hierarchy labels and background consumers still need
 API-backed adapters and a data migration. The boundary fixes do not make those

@@ -44,6 +44,12 @@ export class UoaOrgRequestRejectedError extends Error {
   }
 }
 
+/** Definitive authentication refusals stay denied even when their HTTP status is 400. */
+export const isUoaAuthorizationUnavailableRejection = (
+  error: { statusCode: number; upstreamCode?: string },
+): boolean => [408, 429].includes(error.statusCode) || error.statusCode === 400
+  && (!error.upstreamCode || error.upstreamCode === 'CONFIG_FETCH_FAILED')
+
 const clientHash = (settings: UoaOrgRequestSettings): string =>
   crypto.createHash('sha256')
     .update(settings.sourceDomain + settings.clientSecret)

@@ -67,17 +67,20 @@ const makePrisma = (
   },
 ): PrismaClient =>
   ({
+    organization: { findUnique: async () => ({ externalOrgId: options.externalOrgId }) },
     channel: {
       findFirst: async ({ where }: { where: { id: string } }) => {
         assert.equal(where.id, CHANNEL_ID)
-        return { teamId: TEAM_ID }
+        return { teamId: 'hidden-pa-system-team' }
       },
     },
     team: {
-      findFirst: async () => ({
+      findFirst: async ({ where }: { where: { id: string } }) => {
+        assert.equal(where.id, TEAM_ID, 'the owning team, never the hidden PA structural team')
+        return {
         externalOrgId: options.externalOrgId,
         externalTeamId: options.externalTeamId,
-      }),
+      } },
     },
     user: {
       findMany: async ({ where }: {
@@ -116,7 +119,7 @@ const makeContext = (prisma: PrismaClient): BuiltinToolRuntimeContext =>
         },
       },
     },
-    channel: { id: CHANNEL_ID, organizationId: ORGANIZATION_ID },
+    channel: { id: CHANNEL_ID, organizationId: ORGANIZATION_ID, owningTeamId: TEAM_ID },
     prisma,
   }) as unknown as BuiltinToolRuntimeContext
 
@@ -236,7 +239,7 @@ test('an unlinked team keeps the local search and never calls UOA', async () => 
   })
 })
 
-test('a deployment with no UOA credentials keeps the local search', async () => {
+test('a bound organisation with missing UOA configuration never uses the local mirror', async () => {
   clearPeopleSearchRosterCache()
   assert.equal(process.env.UOA_DOMAIN, undefined)
   const calls: PrismaCalls = { localSearches: 0, subjectJoins: [] }
@@ -245,14 +248,12 @@ test('a deployment with no UOA credentials keeps the local search', async () => 
     externalTeamId: EXTERNAL_TEAM_ID,
   })
 
-  const result = await runPeopleSearchTool(makeContext(prisma), 'lena', 10, {
+  await assert.rejects(runPeopleSearchTool(makeContext(prisma), 'lena', 10, {
     fetchImpl: (async () => {
       throw new Error('an unconfigured deployment must not reach UOA')
     }) as unknown as PinnedFetch,
-  })
-
-  assert.equal(calls.localSearches, 1)
-  assert.match(result.outputPreview, /Local Lena/)
+  }), /No local roster is used/)
+  assert.equal(calls.localSearches, 0)
 })
 
 test('a failed UOA read reports failure in words — never a local fallback', async () => {
