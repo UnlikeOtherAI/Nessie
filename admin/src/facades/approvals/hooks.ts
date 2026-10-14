@@ -40,9 +40,10 @@ export const useApprovalRequest = (approvalId: string | undefined) => {
 /** Selected-team endpoint facts classify the card even after its frozen preview is gone. */
 export const useApprovalPresentation = (gate: ApprovalGateMetadata | null) => {
   const approval = useApprovalRequest(gate?.approvalId)
-  const exact = approval.data?.id === gate?.approvalId ? approval.data : undefined
+  const exact = !approval.isError && approval.data?.id === gate?.approvalId ? approval.data : undefined
   const endpoints = useCommsEndpoints(gate?.toolName === 'clients_reply' && Boolean(exact))
-  return { approval, clients: clientsApprovalPresentation(gate, exact, endpoints.data?.endpoints) }
+  return { approval: { ...approval, data: exact },
+    clients: clientsApprovalPresentation(gate, exact, endpoints.data?.endpoints) }
 }
 
 type MailSendToolName = 'email_send' | 'gmail_draft_send' | 'mailbox_send' | 'clients_reply'
