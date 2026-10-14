@@ -80,7 +80,9 @@ export const createRunContextController = async (deps: ExecutionDependencies,
   const groupNamespace = hashJsonValue(scope)
   let goal = context.emailTriggerReply ? null : await readRunGoalAssignment(deps, payload, context, view?.goalRevision)
   const parentId = context.run.continuationOfRunId ?? context.run.restartOfRunId
-  if (context.emailTriggerReply && parentId) await assertEmailReplyPredecessor(deps.prisma, context.emailTriggerReply, parentId)
+  if (context.emailTriggerReply && parentId) {
+    await assertEmailReplyPredecessor(deps.prisma, context.emailTriggerReply, parentId)
+  }
   const inherited = view ? null : options.inherited ?? await inheritProtectedRunContext(deps, payload, context, goal)
   let lastProjection: { hash: string; length: number } | null = null
   const receiptsFor = (state: StoredContextView): typeof state.sourceReceipts =>

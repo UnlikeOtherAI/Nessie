@@ -245,7 +245,8 @@ export const admitRunToolset = async (
   // Read from the toolset the model actually holds, so "bound" is never said
   // of an operation the toolset dropped. A DeepWater handoff turn keeps its
   // server-authored prompt byte-identical, as it does for the checkpoint.
-  const executorReach = input.isHandoffTurn || context.emailTriggerReply ? null : await loadExecutorReachFacts(deps.prisma, {
+  const executorReach = input.isHandoffTurn || context.emailTriggerReply
+    ? null : await loadExecutorReachFacts(deps.prisma, {
     agentId: context.agent.id,
     channelId: context.channel.id,
     hostOutput,

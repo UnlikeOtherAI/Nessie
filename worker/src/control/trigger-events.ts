@@ -116,7 +116,8 @@ export const dispatchEventTriggers = async (
     if (mailArrivalRoutingAllowsTrigger(routing, trigger) && matchesEventTriggerConfig(trigger.config,
       input.eventType, input.payload) && await canReceiveEmailArrival(prisma, { ownerUserId: mail.ownerUserId,
       organizationId: input.actorContext.tenant.organizationId, config: trigger.config,
-      targetChannelId: trigger.targetChannelId, teamId: mail.teamId, workflow: trigger.workflowInstallation !== null })) {
+      targetChannelId: trigger.targetChannelId, teamId: mail.teamId,
+      workflow: trigger.workflowInstallation !== null })) {
       const watch = await readScopedEmailWatch(prisma, trigger, input.payload)
       if (watch) scoped.set(trigger.id, watch)
     }
