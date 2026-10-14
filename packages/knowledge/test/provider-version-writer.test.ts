@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import type { PrismaClient } from '@prisma/client'
 import { createNativeKnowledgeProvider, KnowledgeConflictError } from '../src/index.js'
-import { deploymentPageTransaction, organizationId, pageId, pageRow, projectId,
+import { deploymentPageTransaction, now, organizationId, pageId, pageRow, projectId,
   spaceId, versionConflictError, type QueryArgs } from './provider-fixture.js'
 
 test('native update retries append-only version creation after a version-number race', async () => {
@@ -26,7 +26,7 @@ test('native update retries append-only version creation after a version-number 
           create: async (args: QueryArgs) => {
             const versionNumber = args.data?.['versionNumber']
             assert.equal(typeof versionNumber, 'number')
-            createAttempts.push(versionNumber)
+            createAttempts.push(versionNumber as number)
             if (createAttempts.length === 1) throw versionConflictError()
             return {
               id: `version-${versionNumber}`,
