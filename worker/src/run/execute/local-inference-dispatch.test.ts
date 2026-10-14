@@ -146,7 +146,7 @@ test('local dispatch overlaps live recipient and binding reads without persistin
       agentLocalInferenceBinding: { findFirst: async () => {
         reads.push('binding')
         await Promise.resolve()
-        assert.deepEqual(reads, ['binding', 'recipient'], 'independent authorization reads overlap')
+        assert.deepEqual([...reads].sort(), ['binding', 'recipient'], 'independent authorization reads overlap')
         return null
       } },
       organization: { findUnique: async () => { reads.push('recipient'); return null } },
@@ -162,7 +162,7 @@ test('local dispatch overlaps live recipient and binding reads without persistin
       coverProviderInputComponent({ content: 'Read the page.', role: 'user' }, 'direct_prompt'),
     ]), runFence: 'fence', thinking: false, tools: [],
   }), /selected local host needs repair/)
-  assert.deepEqual(reads, ['binding', 'recipient'])
+  assert.deepEqual([...reads].sort(), ['binding', 'recipient'])
   assert.equal(persisted, false)
 })
 

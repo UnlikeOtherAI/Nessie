@@ -14,6 +14,20 @@ import {
   KNOWLEDGE_SPACE_SCOPED_CONTENT_MAPPING,
 } from '../src/scoped-mappings.js'
 
+/** These provider fixtures explicitly represent a deployment-owned public page. */
+const deploymentPageTransaction = <T extends object>(tx: T): T => new Proxy(tx, {
+  get(target, property) {
+    if (property === '$queryRaw') return async (query: Prisma.Sql) => {
+      if (query.sql.includes('SELECT DISTINCT a.id::text AS id FROM knowledge_page_versions')) return []
+      if (query.sql.includes('RETURNING v.embedding_source AS source')) return [{ source: 'deployment' }]
+      const delegate = Reflect.get(target, property)
+      if (typeof delegate !== 'function') throw new Error(`Unexpected fixture query: ${query.sql}`)
+      return delegate.call(target, query)
+    }
+    return Reflect.get(target, property)
+  },
+})
+
 const scopedColumns = {
   channelId: 'channel_id',
   organizationId: 'organization_id',
@@ -143,7 +157,7 @@ test('native provider rejects publishing archived pages', async () => {
     },
   }
   const prisma = {
-    $transaction: async <T>(callback: (client: typeof tx) => Promise<T>) => callback(tx),
+    $transaction: async <T>(callback: (client: typeof tx) => Promise<T>) => callback(deploymentPageTransaction(tx)),
   } as unknown as PrismaClient
   const provider = createNativeKnowledgeProvider(prisma)
 
@@ -212,7 +226,7 @@ test('native provider keeps required agent instructions at their canonical name 
     },
   }
   const prisma = {
-    $transaction: async <T>(callback: (client: typeof tx) => Promise<T>) => callback(tx),
+    $transaction: async <T>(callback: (client: typeof tx) => Promise<T>) => callback(deploymentPageTransaction(tx)),
   } as unknown as PrismaClient
   const provider = createNativeKnowledgeProvider(prisma)
 
@@ -266,7 +280,7 @@ test('native provider rejects a body-only revision for a file node', async () =>
     },
   }
   const prisma = {
-    $transaction: async <T>(callback: (client: typeof tx) => Promise<T>) => callback(tx),
+    $transaction: async <T>(callback: (client: typeof tx) => Promise<T>) => callback(deploymentPageTransaction(tx)),
   } as unknown as PrismaClient
   const provider = createNativeKnowledgeProvider(prisma)
 
@@ -295,7 +309,7 @@ test('native provider rejects a file version whose downloaded base is stale', as
     attachment: {
       findUnique: async () => ({ filename: 'notes.txt', mime: 'text/plain', organizationId }),
     },
-    $transaction: async <T>(callback: (client: typeof tx) => Promise<T>) => callback(tx),
+    $transaction: async <T>(callback: (client: typeof tx) => Promise<T>) => callback(deploymentPageTransaction(tx)),
   } as unknown as PrismaClient
   const provider = createNativeKnowledgeProvider(prisma)
 
@@ -366,7 +380,7 @@ test('native move cycle walk is scoped to the caller organization', async () => 
     },
   }
   const prisma = {
-    $transaction: async <T>(callback: (client: typeof tx) => Promise<T>) => callback(tx),
+    $transaction: async <T>(callback: (client: typeof tx) => Promise<T>) => callback(deploymentPageTransaction(tx)),
   } as unknown as PrismaClient
   const provider = createNativeKnowledgeProvider(prisma)
 
@@ -437,7 +451,7 @@ test('native update retries append-only version creation after a version-number 
           deleteMany: async () => ({ count: 0 }),
         },
       }
-      return callback(tx)
+      return callback(deploymentPageTransaction(tx))
     },
   } as unknown as PrismaClient
   const provider = createNativeKnowledgeProvider(prisma)
@@ -503,7 +517,7 @@ test('native createPage persists the taskId envelope column and returns it on th
     $queryRaw: async () => [],
   }
   const prisma = {
-    $transaction: async <T>(callback: (client: typeof tx) => Promise<T>) => callback(tx),
+    $transaction: async <T>(callback: (client: typeof tx) => Promise<T>) => callback(deploymentPageTransaction(tx)),
   } as unknown as PrismaClient
   const provider = createNativeKnowledgeProvider(prisma)
 
@@ -566,7 +580,7 @@ test('native createPage defaults taskId to null when not supplied', async () => 
     $queryRaw: async () => [],
   }
   const prisma = {
-    $transaction: async <T>(callback: (client: typeof tx) => Promise<T>) => callback(tx),
+    $transaction: async <T>(callback: (client: typeof tx) => Promise<T>) => callback(deploymentPageTransaction(tx)),
   } as unknown as PrismaClient
   const provider = createNativeKnowledgeProvider(prisma)
 
@@ -613,7 +627,7 @@ test('native createPage refuses a ticket outside the destination space project',
     },
   }
   const prisma = {
-    $transaction: async <T>(callback: (client: typeof tx) => Promise<T>) => callback(tx),
+    $transaction: async <T>(callback: (client: typeof tx) => Promise<T>) => callback(deploymentPageTransaction(tx)),
   } as unknown as PrismaClient
   const provider = createNativeKnowledgeProvider(prisma)
 
@@ -910,7 +924,7 @@ test('native updateSpace replaces agent members without touching user members wh
     agent: { findMany: async () => [{ id: agentB }] },
   }
   const prisma = {
-    $transaction: async <T>(callback: (client: typeof tx) => Promise<T>) => callback(tx),
+    $transaction: async <T>(callback: (client: typeof tx) => Promise<T>) => callback(deploymentPageTransaction(tx)),
   } as unknown as PrismaClient
   const provider = createNativeKnowledgeProvider(prisma)
 
@@ -934,7 +948,7 @@ test('native updateSpace rejects unknown agent ids before touching membership ro
     agent: { findMany: async () => [] },
   }
   const prisma = {
-    $transaction: async <T>(callback: (client: typeof tx) => Promise<T>) => callback(tx),
+    $transaction: async <T>(callback: (client: typeof tx) => Promise<T>) => callback(deploymentPageTransaction(tx)),
   } as unknown as PrismaClient
   const provider = createNativeKnowledgeProvider(prisma)
 
@@ -956,7 +970,7 @@ test('native updateSpace rejects foreign users before replacing existing grants'
     },
   }
   const prisma = {
-    $transaction: async <T>(callback: (client: typeof tx) => Promise<T>) => callback(tx),
+    $transaction: async <T>(callback: (client: typeof tx) => Promise<T>) => callback(deploymentPageTransaction(tx)),
   } as unknown as PrismaClient
   const provider = createNativeKnowledgeProvider(prisma)
 

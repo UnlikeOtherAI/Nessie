@@ -109,6 +109,14 @@ export const createRunContextController = async (deps: ExecutionDependencies,
     await authorizeContextSources(deps, payload, context,
       view ? receiptsFor(view) : [currentContextSourceReceipt(context)])
   }
+  context.captureContextSourceReceipts = async () => {
+    await refreshGoal()
+    const receipts = [currentContextSourceReceipt(context),
+      ...(view ? receiptsFor(view) : inherited?.sourceReceipts ?? []),
+      ...(goal?.admittedBlocks.map(block => goalRevisionReceipt(goal!.owner, block)) ?? [])]
+    await authorizeContextSources(deps, payload, context, receipts)
+    return structuredClone([...new Map(receipts.map(receipt => [hashJsonValue(receipt), receipt])).values()])
+  }
   const save = async (next: StoredContextView): Promise<void> => {
     next.sourceReceipts = [...new Map(next.sourceReceipts.map(receipt => [hashJsonValue(receipt), receipt])).values()]
     const spans = new Map((next.spanSources ?? []).map(span => [span.source.id, span]))

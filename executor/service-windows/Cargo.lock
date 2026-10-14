@@ -321,6 +321,7 @@ dependencies = [
 name = "nessie-windows-common"
 version = "0.1.0"
 dependencies = [
+ "nessie-windows-provenance",
  "serde",
  "serde_json",
  "sha2",

@@ -28,6 +28,7 @@ import type {
 export type { ExecutorLeaseCarryOutcome, ExecutorLeaseRefusalReason } from '@nessie/executor-manage'
 
 export type ExecutionDependencies = {
+  personalInferenceConfig?: import('@nessie/config').NessieConfig
   /** Dedicated deployment ring for every durable secret a builtin reads or writes. */
   atRestEncryptionKeyRing?: EncryptionKeyRingInput
   /**
@@ -111,6 +112,7 @@ export type RunContext = {
   mailDecisionCardDelivered?: boolean
   deferredMailDoorway?: import("@nessie/schemas").MailPresentToolInput
   assertContextSources?: () => Promise<void>
+  captureContextSourceReceipts?: () => Promise<import('./context-state-store.js').ContextSourceReceipt[]>
   archiveProviderRequest?: (input: { body: string; model: string; protocol: 'jev_evaluate';
     requestId: string }) => Promise<string>
   admitProviderContext?: (messages: import('@nessie/runtime').ProviderMessage[]) => Promise<import('@nessie/runtime').ProviderMessage[]>
@@ -257,6 +259,8 @@ export type RunContext = {
    */
   ticketWorkScope?: import('./ticket-work-standing-gate.js').TicketWorkScope
   run: {
+    personalInferenceSnapshot?: unknown
+    triggerMessageId?: string | null
     id: string
     goalBudgetRootRunId?: string | null
     goalOwnerKind?: string | null

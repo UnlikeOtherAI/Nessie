@@ -1,6 +1,9 @@
 import crypto from 'node:crypto'
 
 import type { Prisma, PrismaClient } from '@prisma/client'
+import type { NessieConfig } from '@nessie/config'
+import { acknowledgeNeverAcceptedPersonalTermination } from './personal-inference-termination-disposal.js'
+import type { PersonalReceiptScope } from './executor-personal-receipt-auth.js'
 import { settleLocalInferenceAttemptAdmission } from '@nessie/runtime'
 import { verifyLocalInferenceEnvelope } from '@nessie/local-inference-host'
 import type {
@@ -32,8 +35,9 @@ export const localInferenceEnvelopeIsFresh = (envelope: { sentAt: string }, now 
 export const openLocalInferenceDaemonSocket = async (
   prisma: PrismaClient,
   input: { challenge: string; envelope: LocalInferenceSignedEnvelope },
+  config?: NessieConfig,
 ): Promise<LocalInferenceDaemonAuthorization | null> => {
-  const authorization = await authorizeLocalInferenceDaemon(prisma, input.envelope)
+  const authorization = await authorizeLocalInferenceDaemon(prisma, input.envelope, config ? { config } : undefined)
   const host = authorization?.host
   if (!host || !authorization || input.envelope.purpose !== 'claim' || !localInferenceEnvelopeIsFresh(input.envelope)
     || BigInt(input.envelope.connectionEpoch) !== BigInt(host.connectionEpoch)) return null
@@ -102,8 +106,17 @@ export const recordLocalInferenceHeartbeat = async (prisma: PrismaClient, input:
  * coordinator's durable confirmation after the original host exits.
  */
 export const settleLocalInferenceTermination = async (tx: Prisma.TransactionClient, input: {
-  hostId: string; termination: LocalInferenceTermination
+  hostId: string; termination: LocalInferenceTermination; personalReceiptScope?: PersonalReceiptScope
 }): Promise<boolean> => {
+  if (input.personalReceiptScope) {
+    if (input.personalReceiptScope.hostId !== input.hostId
+      || input.personalReceiptScope.attemptId !== input.termination.attemptId) return false
+    if (input.personalReceiptScope.disposition === 'never_accepted_closed') {
+      return acknowledgeNeverAcceptedPersonalTermination(tx, input.personalReceiptScope, input.termination)
+    }
+    return settleLocalInferenceAttemptAdmission(tx, input.termination)
+  }
+  if (input.termination.inferenceSource?.kind === 'chatgpt') return false
   const host = await tx.localInferenceHost.findFirst({
     where: { id: input.hostId, inferenceResourceId: input.termination.resourceId }, select: { id: true },
   })

@@ -70,6 +70,7 @@ before changing their data, publishers, actions or layout.
 - **Verification follows the current task's changed components only.** Use the task/PR diff, including uncommitted edits, to select focused checks. Do not build, compile, install or visually test an unchanged component because it shares this monorepo or because another session changed it. Native bundles and MSI compilers require a change to that native component's own inputs; adding a Turbo test task does not qualify. Required CI check names still report successful explicit skips outside their scope. See [verification scope](docs/standards/testing.md#verification-scope).
 - Commit and push after every turn. No exceptions. If there is nothing to commit, skip.
 - **Production promotion is exact-SHA gated.** The serialized Deploy workflow
+  Server Codex retirement additionally requires the protected external compatibility floor and non-rolling holder stop proof; follow [credential-authority cutover](docs/deployment/server-codex-retirement.md), including its exception to backup rollback.
   promotes the newest commit on `main` that CI has verified — by its own
   successful trusted main CI run, or by a successful branch run on its identical
   Git tree whose images were saved, when its first parent is verified too — the
@@ -175,6 +176,10 @@ The same task on `@nessie/runtime` and `@nessie/worker` verifies independent sta
 ## Build (production / CI)
 
 - Executor CLI packages, Homebrew app casks and WinGet manifests follow [package distribution](docs/releasing-executor-packages.md), including container checkout trust; build candidates separately from publication.
+- Installed SIWC verification uses the separate mock-provider Linux candidate in [package distribution](docs/releasing-executor-packages.md#build-candidates-without-publishing), never a runtime authentication override or a published release.
+- macOS personal custody packages use the native helper, immutable release and separate signed Installer payload described in [menu bar builds](docs/running-the-apps/executor-menu-bar-macos.md); unsigned candidates never enable credentials.
+- The opt-in `dev:chatgpt-installed-fixture` companion runs the real API/worker and installed CLI through private pipes; its isolated database/account and public controls are in [the installed Linux journey](docs/testing/executor-chatgpt-installed-linux.md).
+- Managed native launch creation, immutable releases, persistent Linux/Windows machine custody barriers and final signed Windows launcher manifests follow [runtime custody](docs/executor-protocol/managed-runtime-custody.md); compilation alone does not establish installed personal-login eligibility.
 
 
 - `pnpm --filter @nessie/admin build` produces the static admin bundle
@@ -255,6 +260,12 @@ Explicit goal ownership, root technical admission and criterion-linked completio
 
 ## Verification
 
+- Personal ChatGPT source pins, original-reservation receipt settlement and every auxiliary disclosure consumer follow [the control-plane audit](docs/testing/executor-chatgpt-controlplane-audit.md); incomplete rows block activation.
+
+- Executor ChatGPT public SIWC wire and capacity fixtures use `test:chatgpt-backend` through Turbo; see [backend verification](docs/testing/executor-chatgpt-backend.md).
+
+- Private automation permission controls use the local headless `@nessie/admin test:e2e:personal-automation` journey; see [personal inference verification](docs/testing/executor-personal-inference.md).
+
 - **UI tests must never run in CI.** This includes React component-rendering
   tests (`@nessie/admin test:ui`), Playwright/browser suites (`test:e2e:*`),
   and native UI automation. Keep them out of GitHub Actions and any scripts
@@ -281,7 +292,8 @@ Explicit goal ownership, root technical admission and criterion-linked completio
 - Always run Playwright headless unless the user explicitly requests otherwise.
 - Clients Add contacts (by hand, import, pasted text) and contact-list verification follow [the client import evaluation](docs/testing/client-import-e2e.md), using this worktree's ports and a dedicated migrated database for API tests.
 - Executor pairing, independent account/server connections on each platform, live presence on the computers lists, and their browser verification are documented in [docs/executor-pairing.md](docs/executor-pairing.md) and [docs/executor-protocol/management.md](docs/executor-protocol/management.md).
-  The shared macOS/Windows console and machine-only, per-team resource permissions follow [local executor controls](docs/executor-local-controls.md).
+  Executor ChatGPT source contracts and OS-user-wide credential/host admissions follow [personal executor inference](docs/standards/executor-personal-inference.md); account activation requires verified runtime compatibility and interactive-user context.
+  The shared macOS/Windows console, optional Windows personal-plan pairing, its local headless doorway proof and machine-only, per-team resource permissions follow [local executor controls](docs/executor-local-controls.md).
   Shared browser requests and product-specific session operations follow [browser control](docs/standards/browser-control.md).
   The focused `test:executor-sessions` Turbo gate on API, worker and team-admin covers computer routes, team boundaries, local-app session flows and ticket policies; export `DATABASE_URL` for an exclusive migrated database.
   Executor code expiry/retry, CLI compatibility and swept-receipt recovery use `test:executor-pairing` through Turbo on executor and executor-manage, with an exclusive migrated `DATABASE_URL` for the server tests; see [executor pairing](docs/executor-pairing.md).
@@ -795,16 +807,12 @@ when one changes, the same turn updates it, not this section.
 
 ## Personal model subscriptions (Your AI plans on Connected accounts)
 
-A person links a consumer AI plan they already pay for and the agents **they
-own** run on it instead of the organisation's Ledger credits. The lane is
-pinned at run admission and never falls back to Ledger, token values live in a
-dedicated vault project, and organisation budgets deliberately do not gate it.
-Codex and Grok link through Nessie's own server-side device-code sign-in —
-never an import of a vendor CLI's grant — and a first link is confirmed
-against the account that actually signed in. Account model discovery, refresh,
-model-specific access restrictions and run context pins share the contract below.
-Read [`docs/standards/personal-model-subscriptions.md`](docs/standards/personal-model-subscriptions.md)
-before writing code here.
+Personal provider connections stay pinned at admission and never fall back to
+organisation Ledger credits. Server-side Codex is retired; ChatGPT credentials
+and inference belong on the user's computer under the gated executor contract.
+The remaining provider grants, vault custody, discovery and accounting follow
+[personal model subscriptions](docs/standards/personal-model-subscriptions.md);
+read that standard before changing this area.
 
 ## Embeddings — routed separately, one pinned width
 

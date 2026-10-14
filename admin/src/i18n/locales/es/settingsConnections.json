@@ -414,6 +414,10 @@
     "privateAgents": "Hay {{count}} agentes privados para sus propietarios que no se muestran aquí."
   },
   "localInference": {
+    "usingChatgptPlan": "Usando tu plan de ChatGPT",
+    "manageChatgptUsage": "Gestionar uso",
+    "personalPlanDisclosure": "OpenAI procesa estas solicitudes con tu plan de ChatGPT. Nessie no añade ninguna tarifa de inferencia. Solo tus agentes privados pueden utilizarlo.",
+    "personalPlanUnavailable": "Tu ordenador o cuenta de ChatGPT no está disponible. Abre Nessie en ese ordenador para volver a conectar la cuenta.",
     "policy": {
       "allow": "Permitir Ollama local",
       "descriptionOrganisation": "Permite a las personas de esta organización usar un modelo instalado en su propio ordenador. Esto solo permite configurarlo; Nessie no descubre, inspecciona ni activa el ordenador de nadie.",
@@ -468,8 +472,23 @@
       "disconnectTitle": "¿Desconectar los modelos locales?"
     },
     "binding": {
-      "createWithHostedModel": "Primero crea este agente con un modelo alojado. Después, vuelve a abrir su sección Modelo para elegir un modelo en tu propio ordenador.",
       "modelUnavailable": "Este modelo local ya no está disponible. Actualiza Cuentas conectadas y vuelve a elegirlo."
+    },
+    "chatgpt": {
+      "setup": "Inicia sesión en ChatGPT localmente en un ordenador conectado compatible y luego elígelo para tus agentes privados.",
+      "openComputer": "Abrir ordenador",
+      "terminationUncertain": "La solicitud anterior puede seguir ejecutándose en OpenAI. Compruébala en este ordenador antes de reanudar.",
+      "actionFailed": "No se pudo actualizar tu conexión de ChatGPT. Inténtalo de nuevo.",
+      "loadFailed": "No se pudieron cargar tus ordenadores con ChatGPT.",
+      "loading": "Cargando ordenadores con ChatGPT…",
+      "parallelRequests": "Solicitudes simultáneas",
+      "capacityFailed": "No se pudieron actualizar las solicitudes simultáneas. Inténtalo de nuevo.",
+      "resume": "Reanudar ChatGPT",
+      "pause": "Pausar ChatGPT",
+      "disconnect": "Desconectar ChatGPT de Nessie",
+      "disconnectBody": "Tus agentes privados dejarán de usar esta conexión. Cierra sesión en el ordenador para eliminar su inicio de sesión local en ChatGPT.",
+      "disconnectTitle": "¿Desconectar ChatGPT de Nessie?",
+      "title": "ChatGPT"
     }
   },
   "accountsPresentation": {

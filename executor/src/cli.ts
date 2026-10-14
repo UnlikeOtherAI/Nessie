@@ -94,6 +94,9 @@ const readPairingInput = async (): Promise<{
 }
 
 export const run = async (args: string[]): Promise<void> => {
+  if (await (await import('./chatgpt-service-attestation.js')).runChatgptServiceAttestation(args)) return
+  if (await (await import('./personal-chatgpt-cli.js')).runPersonalChatgptCli(args)) return
+  if (await (await import('./chatgpt-credential-runtime.js')).runChatgptCredentialRuntime(args)) return
   if (runDistributionCli(args) || await runMacServiceCli(args)) return
   if (await runServiceRestartCli(args)) return
   if (await runLocalInferenceCli(args)) return

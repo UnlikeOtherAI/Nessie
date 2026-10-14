@@ -11,6 +11,7 @@ import type {
 } from '../../../../lib/api-client'
 import { CallBanner } from '../../../shared/CallBanner'
 import { AgentPreviewBanner } from '../../agents/setup/AgentPreviewBanner'
+import { AgentPersonalPlanUsage } from '../../local-inference/AgentPersonalPlanUsage'
 import { DropZoneOverlay } from '../../../shared/DropZoneOverlay'
 import { ChannelComposer } from '../ChannelComposer'
 import { channelRoomControls } from '../channel-room-controls'
@@ -427,6 +428,10 @@ export const ChannelConversationSurface = (props: ChannelConversationSurfaceProp
                   </label>
                 ) : null}
               {steering.threadLink}
+              {conversationAgent && activeChannel?.type === 'dm' && !activeChannel.isGroupDm
+                && activeChannel.dmUserId === me.user.id ? <div className="px-5">
+                  <AgentPersonalPlanUsage agentId={conversationAgent.id} />
+                </div> : null}
             <ChannelComposer canSetGoal={Boolean(conversationAgent)}
               attachments={composer.attachments}
               inviteErrors={composer.inviteErrors}

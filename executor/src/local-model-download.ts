@@ -3,7 +3,7 @@ import { createReadStream } from 'node:fs'
 import { mkdir, open, rename, rm, stat, statfs, readFile, writeFile } from 'node:fs/promises'
 import { dirname, resolve } from 'node:path'
 
-import { safeFetch } from '@nessie/runtime'
+import { safeFetch } from '@nessie/runtime/url-safety'
 import type { LocalModelFile } from '@nessie/schemas'
 import { localModelFileUrl } from '@nessie/schemas'
 

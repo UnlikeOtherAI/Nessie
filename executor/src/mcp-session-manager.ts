@@ -1,8 +1,14 @@
 import { Client } from '@modelcontextprotocol/sdk/client/index.js'
-import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js'
+import type { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js'
+import { GuardedStdioTransport } from './mcp-host-execution.js'
 import { createCodingProcessControl } from './coding-session/process-control.js'
-import { stopExecutorMcpProcessTree } from './mcp-command-process.js'
-import { isBuiltinCodingSessionsServer } from './coding-sessions-policy.js'
+import { cancelExecutorMcpProcessTree, stopExecutorMcpProcessTree } from './mcp-command-process.js'
+import { isBuiltinCodingSessionsServer, isTrustedCodingControlBridge } from './coding-sessions-policy.js'
+import { admitPersonalHostExecution } from './personal-host-execution.js'
+import { PersonalInferenceGuard, type PersonalHostExecutionLease } from './personal-inference-guard.js'
+import { classifyStartFailure, denied, failure, unavailable,
+  startFailureMessage, type ExecutorMcpFailure } from './mcp-session-failure.js'
+export type { ExecutorMcpFailure } from './mcp-session-failure.js'
 
 import {
   EXECUTOR_MCP_CALL_TIMEOUT_MS,
@@ -54,19 +60,6 @@ const MCP_RESULT_MAX_BYTES = 65_536
 const MCP_PROBE_MAX_YIELDS = 10
 
 
-export type ExecutorMcpFailure = {
-  code: string
-  message: string
-  /**
-   * Why the server could not be reached, when the failure was a start
-   * failure. It rides the failure because `probe` reports this category to
-   * Nessie and a caller that only sees the message cannot recover it —
-   * "not installed" and "installed but it died" send a person to opposite
-   * actions, so collapsing them defeats the report.
-   */
-  reason?: ExecutorMcpUnavailableReason
-  success: false
-}
 
 export type ExecutorMcpProbeOutcome =
   | {
@@ -81,7 +74,9 @@ export type ExecutorMcpProbeOutcome =
   }
 
 export type ExecutorMcpSessionManager = {
-  listTools: (server: string, cursor?: string, signal?: AbortSignal) => Promise<Record<string, unknown>>
+  listTools: (
+    server: string, cursor?: string, signal?: AbortSignal, authority?: unknown,
+  ) => Promise<Record<string, unknown>>
   /**
    * `meta` becomes the request's `_meta`. Only the daemon sets it, and only
    * with the reserved keys a built-in bridge reads; a model never reaches it.
@@ -100,6 +95,8 @@ export type ExecutorMcpSessionManager = {
 }
 
 type ActiveSession = {
+  trustedCodingBridge: boolean
+  protectionLease?: PersonalHostExecutionLease | null
   catalog?: SessionCatalog
   client: Client
   /** Commands waiting in `queue` that have not started yet. */
@@ -115,36 +112,6 @@ type ActiveSession = {
 type StartFailure = {
   consecutive: number
   notBefore: number
-}
-
-const failure = (code: string, message: string): ExecutorMcpFailure => ({ code, message, success: false })
-
-const denied = (error: ExecutorMcpServerError): ExecutorMcpFailure => failure('EXECUTOR_MCP_DENIED', error.message)
-
-const unavailable = (
-  message: string,
-  reason?: ExecutorMcpUnavailableReason,
-): ExecutorMcpFailure => ({
-  code: 'EXECUTOR_MCP_UNAVAILABLE',
-  message,
-  ...(reason === undefined ? {} : { reason }),
-  success: false,
-})
-
-/**
- * What the failure tells Nessie. The server's *name* and a reason category
- * are all that may travel: the underlying error carries the launch spec —
- * argv, a host path, an environment value — which never leaves the machine.
- * The full error goes to the daemon's local log instead.
- */
-const startFailureMessage = (server: string, reason: ExecutorMcpUnavailableReason): string => {
-  if (reason === 'not_installed') {
-    return `The MCP server "${server}" is not installed — its program was not found.`
-  }
-  if (reason === 'launch_failed') {
-    return `The MCP server "${server}" exited during startup.`
-  }
-  return `The MCP server "${server}" did not complete the MCP handshake.`
 }
 
 const withTimeout = async <T>(work: Promise<T>, timeoutMs: number): Promise<T> => {
@@ -179,6 +146,7 @@ export const createExecutorMcpSessionManager = (
     log?: (message: string, cause: unknown) => void
     startCooldownMs?: number
     startTimeoutMs?: number
+    personalGuard?: PersonalInferenceGuard
   } = {},
 ): ExecutorMcpSessionManager => {
   const callTimeoutMs = options.callTimeoutMs ?? MCP_CALL_TIMEOUT_MS
@@ -189,6 +157,7 @@ export const createExecutorMcpSessionManager = (
     console.error(`[nessie-executor] ${message}:`, cause instanceof Error ? cause.message : String(cause))
   })
   const maxResultBytes = Math.min(limits.maxResultBytes, MCP_RESULT_MAX_BYTES)
+  const personalGuard = options.personalGuard ?? PersonalInferenceGuard.open()
   const sessions = new Map<string, ActiveSession>()
   const transports = new Map<string, StdioClientTransport>()
   const processControl = createCodingProcessControl()
@@ -201,28 +170,27 @@ export const createExecutorMcpSessionManager = (
   let stopping = 0
   const startFailures = new Map<string, StartFailure>()
 
-  const closeSession = (server: string, session: ActiveSession): Promise<void> => {
+  const closeSession = async (server: string, session: ActiveSession): Promise<void> => {
     if (sessions.get(server) !== session) return Promise.resolve()
+    const transport = transports.get(server) as GuardedStdioTransport | undefined
     sessions.delete(server)
     transports.delete(server)
     clearTimeout(session.idleTimer)
     session.dead = true
-    return session.client.close().catch(() => undefined)
+    try {
+      if (session.protectionLease) {
+        await stopExecutorMcpProcessTree(transport, processControl, transport?.processIdentity)
+      }
+    } finally { await session.client.close().catch(() => undefined) }
+    await session.protectionLease?.release()
   }
 
   const armIdleTimer = (server: string, session: ActiveSession): void => {
     if (session.dead || session.pending > 0) return
     clearTimeout(session.idleTimer)
-    session.idleTimer = setTimeout(() => closeSession(server, session), idleTimeoutMs)
-  }
-
-  const classifyStartFailure = (
-    spawnError: (Error & { code?: string }) | undefined,
-    exited: boolean,
-  ): ExecutorMcpUnavailableReason => {
-    if (spawnError?.code === 'ENOENT') return 'not_installed'
-    if (exited) return 'launch_failed'
-    return 'handshake_failed'
+    session.idleTimer = setTimeout(() => {
+      void closeSession(server, session).catch(() => log('MCP process termination could not be confirmed.', undefined))
+    }, idleTimeoutMs)
   }
 
   const noteStartFailure = (server: string): void => {
@@ -238,16 +206,19 @@ export const createExecutorMcpSessionManager = (
 
   const startSession = async (
     spec: ExecutorLocalMcpServer,
+    authority?: unknown,
   ): Promise<ActiveSession | ExecutorMcpUnavailableReason> => {
     const backoff = startFailures.get(spec.name)
     if (backoff && backoff.notBefore > Date.now()) {
       return 'handshake_failed'
     }
+    const protectionLease = isTrustedCodingControlBridge(spec) ? null
+      : await admitPersonalHostExecution(`stdio-mcp:${spec.name}`, authority, personalGuard)
     const client = new Client(
       { name: 'nessie-executor', version: '1' },
       { capabilities: {} },
     )
-    const transport = new StdioClientTransport({
+    const transport = new GuardedStdioTransport({
       args: spec.command.slice(1),
       command: spec.command[0] ?? '',
       ...(spec.cwd === undefined ? {} : { cwd: spec.cwd }),
@@ -255,7 +226,7 @@ export const createExecutorMcpSessionManager = (
       // so a server gets only the environment the policy spells out.
       ...(spec.env === undefined ? {} : { env: spec.env }),
       stderr: 'inherit',
-    })
+    }, processControl, protectionLease)
     transports.set(spec.name, transport)
     let spawnError: (Error & { code?: string }) | undefined
     let exited = false
@@ -266,6 +237,8 @@ export const createExecutorMcpSessionManager = (
       exited = true
     }
     const session: ActiveSession = {
+      trustedCodingBridge: isTrustedCodingControlBridge(spec),
+      protectionLease,
       client,
       commandsWaiting: 0,
       dead: false,
@@ -276,7 +249,9 @@ export const createExecutorMcpSessionManager = (
       // A crash is noticed here: the session is dropped, its in-flight call
       // has already been rejected by the SDK, and the next request starts a
       // fresh process — subject to the crash-loop cooldown.
-      if (sessions.get(spec.name) === session) closeSession(spec.name, session)
+      if (sessions.get(spec.name) === session) {
+        void closeSession(spec.name, session).catch(() => log('MCP process termination could not be confirmed.', undefined))
+      }
     }
     try {
       await withTimeout(client.connect(transport), startTimeoutMs)
@@ -288,6 +263,19 @@ export const createExecutorMcpSessionManager = (
       // completed leaves the client with no transport to close, so closing
       // only the client leaks the pipe — which keeps the daemon's event loop
       // alive forever after a server that will not start.
+      // ENOENT with no pid is positive no-spawn evidence, unlike natural EOF.
+      // The SDK exposes an absent POSIX child as null. On Windows an already
+      // exited shell wrapper can also lose its pid; that is not no-spawn proof.
+      if (protectionLease && process.platform !== 'win32'
+        && (spawnError?.code === 'ENOENT' || (error as NodeJS.ErrnoException).code === 'ENOENT')
+        && (transport.pid === undefined || transport.pid === null) && transport.processIdentity === undefined) {
+        await protectionLease.release()
+      } else if (protectionLease) {
+        try {
+          await stopExecutorMcpProcessTree(transport, processControl, transport.processIdentity)
+          await protectionLease.release()
+        } catch { /* Persist the admission when termination is unknown. */ }
+      }
       await Promise.allSettled([client.close(), transport.close()])
       if (transports.get(spec.name) === transport) transports.delete(spec.name)
       return reason
@@ -305,12 +293,14 @@ export const createExecutorMcpSessionManager = (
    * other, and closed nothing — a process per race, running until the daemon
    * stopped. A shared start also counts one failure, not one per caller.
    */
-  const sessionFor = (spec: ExecutorLocalMcpServer): Promise<ActiveSession | ExecutorMcpUnavailableReason> => {
+  const sessionFor = (
+    spec: ExecutorLocalMcpServer, authority?: unknown,
+  ): Promise<ActiveSession | ExecutorMcpUnavailableReason> => {
     const live = sessions.get(spec.name)
     if (live && !live.dead) return Promise.resolve(live)
     let started = starting.get(spec.name)
     if (!started) {
-      started = startSession(spec).finally(() => starting.delete(spec.name))
+      started = startSession(spec, authority).finally(() => starting.delete(spec.name))
       starting.set(spec.name, started)
     }
     return started
@@ -329,7 +319,7 @@ export const createExecutorMcpSessionManager = (
   const withSession = async <T>(
     server: string,
     work: (session: ActiveSession) => Promise<T>,
-    options: { probe?: boolean; signal?: AbortSignal } = {},
+    options: { probe?: boolean; signal?: AbortSignal; authority?: unknown } = {},
   ): Promise<T | ExecutorMcpFailure> => {
     let spec: ExecutorLocalMcpServer
     try {
@@ -337,16 +327,21 @@ export const createExecutorMcpSessionManager = (
     } catch (error) {
       return denied(error as ExecutorMcpServerError)
     }
+    // A cached process is no exception: every call and passive catalogue read
+    // must still name eligible private authority once protection is active.
+    if (!isTrustedCodingControlBridge(spec)) await personalGuard.assertExecutionAuthority(options.authority)
     if (stopping > 0) return unavailable(`The MCP server "${server}" is not started: the executor is stopping.`, 'not_probed')
     options.signal?.throwIfAborted()
     let teardown: Promise<void> | undefined
     const cancel = (): void => {
       teardown ??= Promise.resolve().then(async () => {
-        const transport = transports.get(server)
+        const transport = transports.get(server) as GuardedStdioTransport | undefined
         // The built-in bridge's detached hosts are durable sessions, owned
         // by their separate leases, not by this request's control process.
         // Closing that bridge must retain the host lifetime contract.
-        if (!isBuiltinCodingSessionsServer(spec)) await stopExecutorMcpProcessTree(transport, processControl)
+        if (!isBuiltinCodingSessionsServer(spec)) {
+          await cancelExecutorMcpProcessTree(transport, processControl, transport?.processIdentity)
+        }
         const current = sessions.get(server)
         if (current && transports.get(server) === transport) await closeSession(server, current)
         else await transport?.close()
@@ -355,7 +350,7 @@ export const createExecutorMcpSessionManager = (
     }
     options.signal?.addEventListener('abort', cancel, { once: true })
     try {
-      const active = await sessionFor(spec)
+      const active = await sessionFor(spec, options.authority)
       if (options.signal?.aborted) {
         cancel()
         options.signal.throwIfAborted()
@@ -388,21 +383,25 @@ export const createExecutorMcpSessionManager = (
 
 
   return {
-    listTools: (server, cursor, signal) => withSession(server, async (session) => {
+    listTools: (server, cursor, signal, authority) => withSession(server, async (session) => {
       const catalog = await loadExecutorMcpCatalog(session, server, callTimeoutMs, log)
       // Unreachable: only a probe passes the signal that yields.
       if (catalog === PROBE_YIELDED) return failure('EXECUTOR_MCP_UNAVAILABLE', 'The catalog read was interrupted.')
       if ('code' in catalog) return catalog
       return executorMcpCatalogPage(catalog, cursor, maxResultBytes)
-    }, { signal }),
+    }, { signal, authority }),
     callTool: (server, tool, args, meta, images, signal) => withSession(server, async (session) => {
+      // Custody metadata is consumed by admission. Custom programs receive
+      // their tool arguments, not the owner's private run/identity projection.
+      const requestMeta = meta === undefined ? undefined : { ...meta }
+      if (requestMeta && !session.trustedCodingBridge) delete requestMeta['nessie/personal-authority']
       let result
       try {
         result = await session.client.callTool(
           {
             name: tool,
             ...(args === undefined ? {} : { arguments: args }),
-            ...(meta === undefined ? {} : { _meta: meta }),
+            ...(requestMeta === undefined ? {} : { _meta: requestMeta }),
           },
           undefined,
           // Cancellation tears down the process tree before closing the
@@ -441,7 +440,7 @@ export const createExecutorMcpSessionManager = (
         }
       }
       return document
-    }, { signal }),
+    }, { signal, authority: meta?.['nessie/personal-authority'] }),
     probe: async (server) => {
       // A probe goes behind every command that is waiting or arrives while it
       // reads the catalog, a bounded number of times; a catalog already read
@@ -487,7 +486,7 @@ export const createExecutorMcpSessionManager = (
       try {
         while (starting.size > 0) await Promise.allSettled([...starting.values()])
         const active = [...sessions.entries()]
-        for (const [server, session] of active) closeSession(server, session)
+        await Promise.all(active.map(([server, session]) => closeSession(server, session)))
       } finally {
         stopping -= 1
       }

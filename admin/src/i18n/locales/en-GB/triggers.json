@@ -999,5 +999,22 @@
     "destinationUnavailable": "Choose a readable channel in this team where the agent is already present.",
     "destinationJoinRequired": "The person who set up this email trigger needs to join this channel. Open the channel, then try again.",
     "openChannelToJoin": "Open channel to join"
+  },
+  "personal": {
+    "title": "ChatGPT for this automation",
+    "description": "Your computer sends this automation’s AI requests to OpenAI using your personal ChatGPT allowance. Nessie adds no inference fee.",
+    "allow": "Allow this automation",
+    "revoke": "Turn off for this automation",
+    "checkAgain": "Check again",
+    "computers": "Open computers",
+    "error": "Couldn’t change this permission. Check the current account and try again.",
+    "status": {
+      "authorized": "This automation can use your ChatGPT plan while your computer is connected.",
+      "needs_authorization": "This automation needs your permission to use your ChatGPT plan.",
+      "local_consent_required": "Open Nessie on the computer with this account and allow background work. Then check again here.",
+      "source_unavailable": "Your ChatGPT computer, account or permissions need attention.",
+      "not_connected": "This agent no longer has your ChatGPT connection selected.",
+      "not_private": "Only your private automations can use this account."
+    }
   }
 }

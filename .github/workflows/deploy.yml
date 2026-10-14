@@ -322,6 +322,38 @@ jobs:
           RETRY
           bash -n "$RUNNER_TEMP/ssh-retry.sh"
 
+      # The selected ancestor can predate these helpers. Install from the
+      # current trusted workflow revision, never from candidate release files.
+      - name: Checkout protected promotion policy
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.workflow_sha }}
+          path: .deployment-policy
+
+      - name: Install persistent promotion guard once
+        run: |
+          for helper in credential-authority-guard.sh promote-compatible.sh; do
+            PROMOTION_HELPER_CONTENT="$(cat ".deployment-policy/infrastructure/compose/$helper")"
+            export PROMOTION_HELPER_CONTENT
+            bash "$RUNNER_TEMP/ssh-retry.sh" --stdin-var PROMOTION_HELPER_CONTENT -- \
+              ssh -i ~/.ssh/id_ed25519 "$DEPLOY_USER@$DEPLOY_HOST" \
+                "set -e; install -d -m 700 /var/lib/nessie-deployment; exec 9>/var/lock/nessie-redeploy.lock; flock -w 1800 9; if [ ! -f /var/lib/nessie-deployment/$helper ]; then if [ '$helper' = credential-authority-guard.sh ] && [ -e /var/lib/nessie-deployment/compatibility-floor ]; then echo 'Missing guard beside existing floor' >&2; exit 1; fi; cat > /var/lib/nessie-deployment/$helper.pending; chmod 700 /var/lib/nessie-deployment/$helper.pending; sync -f /var/lib/nessie-deployment/$helper.pending; mv /var/lib/nessie-deployment/$helper.pending /var/lib/nessie-deployment/$helper; sync -f /var/lib/nessie-deployment; else cat > /dev/null; fi" \
+              </dev/null
+          done
+
+      # This policy lives in the CURRENT workflow, before checking out/syncing
+      # any older candidate's deployment scripts. The host guard is protected
+      # outside releases and refuses pre-retirement source on every promotion.
+      - name: Enforce persistent host compatibility floor
+        run: |
+          version=0
+          if [ -f infrastructure/compose/deployment-compatibility ]; then
+            version="$(cat infrastructure/compose/deployment-compatibility)"
+          fi
+          printf '%s\n' "$version" | bash "$RUNNER_TEMP/ssh-retry.sh" -- \
+            ssh -i ~/.ssh/id_ed25519 "$DEPLOY_USER@$DEPLOY_HOST" \
+              'if [ -f /var/lib/nessie-deployment/credential-authority-guard.sh ]; then bash /var/lib/nessie-deployment/credential-authority-guard.sh check-source; elif [ -e /var/lib/nessie-deployment/compatibility-floor ]; then echo "Missing persistent compatibility guard" >&2; exit 1; fi'
+
       - name: Sync source to host
         # Mirror the tree with --delete so files REMOVED from the repo don't
         # linger on the host and get compiled into the image. Without it, the
@@ -336,6 +368,7 @@ jobs:
             --exclude '**/node_modules' \
             --exclude '**/dist' \
             --exclude '.worktrees' \
+            --exclude '.deployment-policy' \
             --exclude '.turbo' \
             --exclude '*.tsbuildinfo' \
             --exclude '/*.png' \
@@ -440,4 +473,4 @@ jobs:
               "docker login ghcr.io -u '$REGISTRY_USER' --password-stdin"
           bash "$RUNNER_TEMP/ssh-retry.sh" -- \
             ssh -i ~/.ssh/id_ed25519 "$DEPLOY_USER@$DEPLOY_HOST" \
-              "cd /srv/nessie && NESSIE_IMAGE_REPO='$IMAGE_REPO' NESSIE_IMAGE_TAG='$IMAGE_TAG' bash infrastructure/compose/redeploy.sh"
+              "set -e; export NESSIE_IMAGE_REPO='$IMAGE_REPO' NESSIE_IMAGE_TAG='$IMAGE_TAG'; bash /var/lib/nessie-deployment/promote-compatible.sh /srv/nessie"

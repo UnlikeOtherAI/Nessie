@@ -149,7 +149,8 @@ export const AgentSettingsTab = ({ agent, builtIn, canEdit, form }: AgentSetting
                 </Disclosure>
               </>
             )}
-            <ModelDoorways />
+            {form.state.provider === 'executor/chatgpt' || form.state.provider === 'local/ollama'
+              ? null : <ModelDoorways />}
           </div>
         </SettingsGroup>
 
