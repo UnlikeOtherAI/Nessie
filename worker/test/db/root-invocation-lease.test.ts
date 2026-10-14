@@ -137,7 +137,7 @@ runDatabaseTest('takeover re-reads a concurrent lease renewal before classifying
 runDatabaseTest('actual admitted tool promise keeps its receipt alive after a graceful hand-back', async t => {
   const h = await useHarness(), room = await h.seedRoom(t)
   const started = await h.startRun(room, 'Wait for the entered tool, never replay it.')
-  const { withRunExecutorFence, claimRunForExecution, handBackRunExecution } =
+  const { withRunExecutorFence, claimRunForExecution, handBackRunExecution, RunFencedError } =
     await import('../../src/run/execute/lifecycle.js')
   const { runRootBudgetedTool } = await import('../../src/run/execute/root-tool-admission.js')
   await h.prisma.run.update({ where: { id: started.runId }, data: {
@@ -153,7 +153,7 @@ runDatabaseTest('actual admitted tool promise keeps its receipt alive after a gr
     await entered.promise
     await handBackRunExecution(h.prisma, started.runId)
     await assert.rejects(runRootBudgetedTool(h.prisma, { rootRunId: started.runId, runId: started.runId,
-      toolCallId: 'after-release' }, async () => { calls += 1 }), { name: 'Error', message: /fenced out/ })
+      toolCallId: 'after-release' }, async () => { calls += 1 }), RunFencedError)
     assert.equal(await h.prisma.runInvocation.count({ where: { id: `tool:${started.runId}:after-release` } }), 0)
     handedBack.resolve()
     return work
