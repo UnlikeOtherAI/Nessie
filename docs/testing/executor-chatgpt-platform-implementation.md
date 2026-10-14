@@ -33,7 +33,8 @@ EOF, an empty local guard or an unknown helper never clears custody.
 
 After Authenticode signing, the MSI producer seals final service/tray hashes into
 `windowsLaunchConsumers` protocol2. Installed inventory compares retained signed
-files with those hashes and the exact selected manifest. Old service protocols,+user-writable Desktop consumers and legacy CLI registrations remain blockers.
+files with those hashes and the exact selected manifest. Old service protocols,
+user-writable Desktop consumers and legacy CLI registrations remain blockers.
 
 Actual Windows verification ran locally on Minis because Maxis lacks the MSVC
 linker. At `a4dd370eb`: common28, native28 plus five real Job Object integration
