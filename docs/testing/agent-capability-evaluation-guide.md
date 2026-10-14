@@ -280,6 +280,7 @@ natural follow-up and manual configuration evidence.
 
 Routing and authority: [connected mailboxes](../standards/connected-mailboxes.md).
 Common setup: [Email triggers](../standards/email-triggers.md).
+Private reply review and delivery: [owner-scoped email replies](../standards/email-trigger-replies.md).
 Requested live run: [13 October 2026](email-journeys-20261013.md).
 
 ## Clients shared email responders
