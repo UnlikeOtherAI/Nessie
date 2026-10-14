@@ -353,6 +353,10 @@ pub fn interactive_profile() -> Result<PathBuf, String> {
 mod tests {
     use super::*;
     #[test]
+    fn session_zero_cannot_nominate_an_interactive_pairing_owner() {
+        assert!(session_owner(0).is_err());
+    }
+    #[test]
     fn retained_kernel_identity_is_stable_and_unsigned_process_is_untrusted() {
         let own = Process::open(std::process::id()).unwrap();
         assert!(own.alive());
