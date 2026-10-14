@@ -1,4 +1,5 @@
 mod command;
+mod chatgpt_browser;
 mod job_run;
 mod kernel_context;
 #[cfg(target_os = "macos")]
@@ -153,6 +154,7 @@ fn managed_barrier(nonce: &str) -> Result<(), NativeError> {
 
 fn run(command: &Command) -> Result<(), NativeError> {
     match command {
+        Command::PersonalChatgptBrowser => chatgpt_browser::open(),
         Command::KernelProcessContext(pid) => kernel_context::respond(*pid),
         Command::VerifyServiceContext => {
             state_security::verify_service_context()?;
@@ -319,7 +321,8 @@ fn reject(command: Option<&Command>, error: &NativeError) {
             run_id: String::new(),
             status: PreflightStatus::Rejected,
         }),
-        Some(Command::ManagedCustodyInstall)
+        Some(Command::PersonalChatgptBrowser)
+        | Some(Command::ManagedCustodyInstall)
         | Some(Command::VerifyServiceContext)
         | Some(Command::ManagedInventoryBarrier(_))
         | Some(Command::ManagedHostBarrier(_))
