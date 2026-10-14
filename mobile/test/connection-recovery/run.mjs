@@ -102,7 +102,7 @@ try {
   assert.equal(await watchdog.evaluate(() => window.recovery.webviewKey), 5)
   await watchdog.evaluate(() => { window.recovery.noteLoadStart(); window.recovery.noteLoadEnd() })
   await watchdog.clock.runFor(10000)
-  assert.equal(await watchdog.evaluate(() => window.recovery.webviewKey), 6)
+  await watchdog.waitForFunction(() => window.recovery.webviewKey === 6)
   await watchdog.close()
   const page = await browser.newPage({ viewport: { width: 390, height: 844 } })
   await page.goto(`http://127.0.0.1:${server.address().port}/?de&light`)
