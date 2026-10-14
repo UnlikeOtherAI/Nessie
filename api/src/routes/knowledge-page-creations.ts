@@ -1,8 +1,8 @@
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
 import type { KnowledgePageCreationReceipt } from '@prisma/client'
-import { UuidSchema, type AuthorizedActionContext, type PolicyDecision } from '@nessie/schemas'
+import type { AuthorizedActionContext, PolicyDecision } from '@nessie/schemas'
 import { supportsKnowledgeCreationReceipts, type KnowledgePageRecord } from '@nessie/knowledge'
-import { CreateKnowledgePageBodySchema } from '../contracts/knowledge-base.js'
+import { CreateKnowledgePageBodySchema, KnowledgePageCreationKeySchema } from '../contracts/knowledge-base.js'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { emitAuditEvent } from '../services/audit.js'
 import { createKnowledgePageWithReceipt, findKnowledgeCreationReceipt,
@@ -36,14 +36,14 @@ export const registerKnowledgePageCreationRoutes = (
   const readKey = (request: FastifyRequest, reply: FastifyReply): string | null | undefined => {
     const raw = request.headers['idempotency-key']
     if (raw === undefined) return undefined
-    return parseInput(UuidSchema, raw, reply, 'idempotency-key')
+    return parseInput(KnowledgePageCreationKeySchema, raw, reply, 'idempotency-key')
   }
 
   app.get('/api/knowledge-base/spaces/:spaceId/page-creations/:key', async (request, reply) => {
     const actor = requireActorContext(request, reply)
     if (!actor) return reply
     const { spaceId, key: rawKey } = request.params as { spaceId: string; key: string }
-    const key = parseInput(UuidSchema, rawKey, reply, 'key')
+    const key = parseInput(KnowledgePageCreationKeySchema, rawKey, reply, 'key')
     if (!key) return reply
     const decision = await requireKnowledgePolicy(deps, actor, reply, 'knowledge_page', 'view')
     if (!decision) return reply

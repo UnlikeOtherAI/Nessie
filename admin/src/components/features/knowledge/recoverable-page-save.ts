@@ -1,26 +1,31 @@
 import type { KnowledgePageRecord, SavePageInput } from '../../../facades/knowledge/hooks'
 
-/** Keep an acknowledged creation until its publication succeeds or its editor is replaced. */
-export const createRecoverablePageSave = () => {
-  let saved: { editor: object; page: KnowledgePageRecord; signature: string } | undefined
+/** Retain each logical editor's acknowledged creation for an explicit retry. */
+export const createRecoverablePageSave = <Page extends { id: string } = KnowledgePageRecord>() => {
+  const saves = new WeakMap<object, { page: Page; signature: string }>()
   return async (input: {
     editor: object
     values: SavePageInput
     publish: boolean
-    create: (values: SavePageInput) => Promise<KnowledgePageRecord>
-    update: (values: SavePageInput & { pageId: string }) => Promise<KnowledgePageRecord>
-    publishPage: (pageId: string) => Promise<unknown>
-  }): Promise<KnowledgePageRecord> => {
+    create: (values: SavePageInput) => Promise<Page>
+    update: (values: SavePageInput & { pageId: string }, previous: Page) => Promise<Page>
+    publishPage?: (pageId: string) => Promise<unknown>
+  }): Promise<Page> => {
     const signature = JSON.stringify(input.values)
-    if (saved?.editor !== input.editor) saved = undefined
+    let saved = saves.get(input.editor)
     if (!saved) {
       const page = await input.create(input.values)
-      saved = { editor: input.editor, page, signature }
+      saved = { page, signature }
+      saves.set(input.editor, saved)
     } else if (saved.signature !== signature) {
-      const page = await input.update({ ...input.values, pageId: saved.page.id })
-      saved = { editor: input.editor, page, signature }
+      const page = await input.update({ ...input.values, pageId: saved.page.id }, saved.page)
+      saved = { page, signature }
+      saves.set(input.editor, saved)
     }
-    if (input.publish) await input.publishPage(saved.page.id)
+    if (input.publish) {
+      if (!input.publishPage) throw new Error('Publication requires its owning provider')
+      await input.publishPage(saved.page.id)
+    }
     return saved.page
   }
 }

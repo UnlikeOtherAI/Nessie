@@ -64,6 +64,7 @@ export type {
 
 const NonEmptyStringSchema = z.string().trim().min(1)
 const UuidSchema = z.string().uuid()
+export const KnowledgePageCreationKeySchema = UuidSchema
 const JsonRecordSchema = z.record(z.string(), z.unknown())
 
 export const KnowledgeVisibilitySchema = z.enum([

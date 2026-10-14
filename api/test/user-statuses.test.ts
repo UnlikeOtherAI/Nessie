@@ -129,6 +129,7 @@ test('manual activation stores the configured automatic clear time', async () =>
     userStatus: { findFirst: async () => existing },
     $transaction: async (run: (transaction: unknown) => Promise<unknown>) => run({
       $queryRaw: async () => [{ id: existing.id }],
+      $executeRaw: async () => 0,
       userStatus: {
         findFirst: async () => existing,
         updateMany: async ({ where }: { where: { id?: string | object } }) =>

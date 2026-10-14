@@ -87,5 +87,13 @@ staged bytes. A valid owner row remains held during the creation transaction.
 The locked owner read rechecks existence and organization after any policy wait;
 a deterministic deletion-before-lock test refuses before writing a page.
 
-Source lint and whitespace verification pass. Compilation and database gate
-results remain pending until recorded after the coordinated compiler slot.
+At `b7b1b1a9d`, compilation passed 36/36 on Windows Maxis, with PostgreSQL in
+the exclusive Fedora database. All seven document HTTP cases passed, including
+GET/POST commit and rollback barriers, concurrent creation, immutable proof,
+tombstones, current authorization, exact publication and simultaneous moves.
+The knowledge gate passed 15/15 with no skips, including the real source-policy,
+attachment and native/core overlap cases plus invalid/deleted owner preservation.
+Source lint, whitespace and test discovery passed. The full API gate's one
+unrelated approval-backlog fixture failure was corrected and its narrow gate
+passed 12/12 at `773d0fdce`; see the workflow validation record for exact runs.
+Admin consumer/rendered-flow verification remains pending integration.

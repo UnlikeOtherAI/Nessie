@@ -1,5 +1,5 @@
 import type { PgRealtimeTransport, RealtimeReplayEvent } from '@nessie/runtime'
-import type { WsScope } from '@nessie/schemas'
+import { parseChannelId, parseOrganizationId, parseUserId, type WsScope } from '@nessie/schemas'
 
 import {
   formatRealtimeGapEvent,
@@ -45,8 +45,9 @@ const LIVE_ONLY_THREAD_EVENTS = new Set([
 
 const replayScopes = (connection: UserSseConnection, event: RealtimeReplayEvent): WsScope[] =>
   event.recipientUserId
-    ? [{ kind: 'user', organizationId: connection.organizationId, userId: event.recipientUserId }]
-    : event.channelId ? [{ kind: 'channel', channelId: event.channelId }] : []
+    ? [{ kind: 'user', organizationId: parseOrganizationId(connection.organizationId),
+        userId: parseUserId(event.recipientUserId) }]
+    : event.channelId ? [{ kind: 'channel', channelId: parseChannelId(event.channelId) }] : []
 
 /**
  * Write whatever arrived while the backlog read was in flight, then open the
