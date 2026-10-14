@@ -20,18 +20,19 @@ const setupErrorKeys: Readonly<Record<string, string>> = {
 }
 
 /** Email setup effects stay beside their one writer, while the common dialog owns the draft. */
-export const useEmailTriggerSave = ({ onSaved, closeSaved, setError, form, enabled }: {
+export const useEmailTriggerSave = ({ onSaved, closeSaved, setError, form, enabled, personalAssistant }: {
   onSaved: (trigger: SavedAgentTrigger) => void
   closeSaved: () => void
   setError: (message: string) => void
-  form: TriggerFormState; enabled: boolean
+  form: TriggerFormState; enabled: boolean; personalAssistant: boolean
 }) => {
   const { t } = useTranslation('triggers')
   const save = useConfigureEmailTrigger()
   const navigate = useNavigate()
   const options = useEmailTriggerSetupOptions(form.agentId, enabled)
   const account = form.email ? emailAccountChoice(form.email, options.data) : undefined
-  const readBlocked = enabled && account?.readerEligible === false && form.email?.replyBehavior === 'review'
+  const readBlocked = enabled && account?.readerEligible === false
+    && (personalAssistant || form.email?.replyBehavior === 'review')
   return { isPending: save.isPending, readBlocked, submit: async (form: TriggerFormState, personalAssistant: boolean,
     pinnedChannelId?: string, pinnedThreadId?: string) => {
     const state = form.email

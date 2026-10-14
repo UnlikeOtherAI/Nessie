@@ -30,9 +30,16 @@ export const EmailTriggerSourceSummary = ({ trigger }: { trigger: AgentTriggerRe
   const options = useEmailTriggerSetupOptions(trigger.agentId ?? undefined, Boolean(state))
   if (!state) return null
   const choice = emailAccountChoice(state, options.data)
+  const independent = !state.legacy && !trigger.config?.mailboxRouting
+  const conflict = independent && choice?.incomingMailActions.inboxEffectiveAction !== 'none'
   return <div className="grid gap-1 text-xs text-[color:var(--tx3)]" data-testid="email-trigger-source">
     {choice ? <Link className="w-fit underline" to={emailAccountSettingsUrl(choice)}>{choice.label}</Link>
-      : <span>{options.isLoading ? '…' : t('emailReceived.sourceUnavailable')}</span>}
+      : <span>{options.isLoading ? '…'
+        : t(options.isError ? 'emailReceived.sourceError' : 'emailReceived.sourceUnavailable')}</span>}
+    {choice && conflict ? <>
+      <p role="status">{t('emailReceived.routingConflict')}</p>
+      <Link className="w-fit underline" to={emailAccountSettingsUrl(choice)}>{t('emailReceived.incomingActions')}</Link>
+    </> : null}
     {state.legacy ? <p>{t('emailReceived.legacy')}</p> : null}
   </div>
 }
