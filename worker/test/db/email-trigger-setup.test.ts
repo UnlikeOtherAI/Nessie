@@ -58,6 +58,10 @@ runDatabaseTest('the live PA setup writer stamps an exact watch and preserves le
       launchOrigin: config['launchOrigin'] as never } } })
   const again = JSON.parse((await runEmailTriggerSetupTool(context, input, true)).outputPreview)
   assert.equal(again.trigger.id, row.id, 'same source and destination reuse the existing real trigger')
+  await prisma.agentTrigger.update({ where: { id: row.id }, data: { enabled: false } })
+  const paused = JSON.parse((await runEmailTriggerSetupTool(context, input, true)).outputPreview)
+  assert.equal(paused.trigger.enabled, false, 'same-watch setup never silently rearms a paused watch')
+  assert.equal(paused.trigger.status, 'paused')
   assert.deepEqual((await prisma.agentTrigger.findUniqueOrThrow({ where: { id: legacy.id } })).config, legacy.config)
   assert.deepEqual((await prisma.mailboxConnection.findUniqueOrThrow({ where: { id: account.id } })).mailAutomationSettings,
     before.mailAutomationSettings)
