@@ -84,6 +84,12 @@ The focused `test:mail-product` gate includes source provenance, generic-write
 protection and real-database requester/setup coverage with `DATABASE_URL`
 exported. The common builder's local headless flow covers phone and desktop
 choices, conflicts, legacy presentation and the owning Clients doorway.
+Run `pnpm --filter @nessie/admin test:e2e:agent-triggers -- --email-only`
+headless on the worktree's normal ports for the shared Email received arm,
+no-grant account discovery, exact private conversation and owner reply review
+at 390 and 1280 pixels. Source/static prerequisites settle before this rendered
+gate; the fixture substitutes transport only and mounts the actual shared
+builder, source panel and trigger detail.
 
 The Social comment selector offers only supported Facebook/Instagram providers.
 Email or SMS endpoints never acquire a misleading reconnect-for-comments option.
