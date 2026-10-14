@@ -477,12 +477,21 @@ sees who it goes to, and presses Send.
   and holds it to `baseRevision`. A refusal begins "Not written" and says
   why; a moved revision says which it is now, for the model to read again.
   Only a draft's email changes.
-- **What a read brings into a run.** Every read stamps the team on the run's
+- **What a read brings into a run.** Every tool stamps the team on the run's
   disclosure sink before anything is read: the campaigns are the team's, and
   the people they went to are the team's CRM records as the sender read them.
   Campaigns are listed without their emails; a read shows the email as
   blocks, never the stored document or the send-time context; recipients
   come a page at a time, by address, filtered by fact as the route filters.
+- **What a write may carry.** A campaign is the whole team's to read, and its
+  list's once a person sends it, and it keeps no basis of its own. So a
+  create, an update, an email and a template are written only from what the
+  team or the organisation may read (`assertNewsletterWriteDestination`, the
+  ticket writes' rule for their project, for the team): a run that read a
+  project's documents, a private room or a person's own mail is refused. A
+  shared agent that read a private conversation writes none of them either
+  (`UNSCOPED_CONTENT_SINKS`, the private-conversation write gate); the
+  Personal Assistant, writing as its person in their own conversation, may.
 - **A follow-up wake reads its own campaign.** A `newsletter.activity` wake
   has nobody behind it, so it holds `newsletter_campaign_read`,
   `newsletter_report_read` and `newsletter_recipients_read` alone

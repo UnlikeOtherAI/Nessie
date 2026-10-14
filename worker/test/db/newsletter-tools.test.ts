@@ -3,7 +3,7 @@ import { randomUUID } from 'node:crypto'
 import test from 'node:test'
 
 import { PrismaClient } from '@prisma/client'
-import { NEWSLETTER_FOLLOW_UP_TOOL_IDS, NEWSLETTER_TOOL_IDS } from '@nessie/runtime'
+import { BUILTIN_TOOL_DEFINITIONS, NEWSLETTER_FOLLOW_UP_TOOL_IDS, NEWSLETTER_TOOL_IDS } from '@nessie/runtime'
 import {
   NEWSLETTER_ACTIVITY_BOUNDS,
   NEWSLETTER_ACTIVITY_INTERNAL_EVENT,
@@ -13,13 +13,16 @@ import {
 
 import { tellNewsletterFollowUp } from '../../src/control/newsletter/follow-up.js'
 import { createConsumedSourceSink } from '../../src/run/execute/disclosure-basis.js'
+import { blocksPrivateConversationWrite } from '../../src/run/execute/private-conversation-write-gate.js'
 import { resolveWithheldRunToolIds } from '../../src/run/execute/run-tool-admission.js'
 import {
   NEWSLETTER_NEEDS_A_PERSON,
   NEWSLETTER_NOT_IN_TEAM,
+  NEWSLETTER_RESTRICTED_SOURCES,
   newsletterRunAccess,
 } from '../../src/run/pa-tools/newsletter-access.js'
 import { NEWSLETTER_TOOL_RUNNERS } from '../../src/run/pa-tools/newsletter-tools.js'
+import { builtinCatalogOperations } from '../../src/run/tool-catalog-adapter.js'
 import type { BuiltinToolRuntimeContext } from '../../src/run/tool-types.js'
 import { runJobOf } from './internal-event-fixture.js'
 import { job, seedNewsletter, type NewsletterSeed } from './newsletter-follow-up-fixture.js'
@@ -297,6 +300,25 @@ runDatabaseTest('the team is the boundary, and the person\'s own rights are the 
   await assert.rejects(call(context, 'newsletter_campaign_create', { name: 'Theirs', listId: theirList.id }),
     refusedWith(/^There is no such contact list in this team\./))
 
+  // A run that read what not everyone in the team may read writes none of it into the team's newsletter.
+  const restricted = toolContext(prisma, s, { userId: s.ownerId })
+  restricted.consumedSources?.add({ scopeType: 'project', scopeId: randomUUID() })
+  for (const [tool, input] of [
+    ['newsletter_campaign_create', { name: 'From a project' }],
+    ['newsletter_campaign_update', { campaignId: mine, subject: 'From a project' }],
+    ['newsletter_content_set', { campaignId: mine, baseRevision: 0, blocks: [{ type: 'Heading', text: 'Secret' }] }],
+    ['newsletter_template_save', { campaignId: mine, name: 'From a project' }],
+  ] as const) {
+    await assert.rejects(call(restricted, tool, input), refusedWith(NEWSLETTER_RESTRICTED_SOURCES), tool)
+  }
+  assert.equal((await contentOf(prisma, mine)).revision, 0)
+  // What the team and the organisation may read is the team's newsletter's to carry.
+  const teamOnly = toolContext(prisma, s, { userId: s.ownerId })
+  teamOnly.consumedSources?.add({ scopeType: 'team', scopeId: s.teamId })
+  teamOnly.consumedSources?.add({ scopeType: 'organization', scopeId: s.organizationId })
+  assert.match(await call(teamOnly, 'newsletter_content_set', { campaignId: mine, baseRevision: 0, blocks: [] }),
+    /^Written: contentRevision=1\./)
+
   // In a team they are not a member of, the person has no newsletters at all; nor does a run with nobody behind it.
   const elsewhere = toolContext(prisma, s, { userId: s.ownerId }, otherTeamId)
   for (const tool of NEWSLETTER_TOOL_IDS) {
@@ -399,6 +421,24 @@ runDatabaseTest('a follow-up wake reads its own campaign\'s report and every rec
   await assert.rejects(call(impostor, 'newsletter_recipients_read'), refusedWith(NEWSLETTER_NEEDS_A_PERSON))
 })
 
+test('a shared agent that read a private conversation writes nothing into a newsletter; it may still read', () => {
+  const gate = (toolName: string, agentKind: string) => {
+    const sink = createConsumedSourceSink()
+    sink.addPrivateConversationSource({ sourceAuthorUserId: 'person', sourceChannelId: 'private-room' })
+    return blocksPrivateConversationWrite({
+      context: { agent: { agentKind }, consumedSources: sink } as never, isExternal: false, toolName,
+    })
+  }
+  for (const tool of ['newsletter_campaign_create', 'newsletter_campaign_update', 'newsletter_content_set',
+    'newsletter_template_save']) {
+    assert.equal(gate(tool, 'shared'), true, tool)
+    // The Personal Assistant writes as its person, in that person's own conversation.
+    assert.equal(gate(tool, 'personal_assistant'), false, tool)
+  }
+  for (const tool of ['newsletter_campaign_list', 'newsletter_campaign_read', 'newsletter_report_read',
+    'newsletter_recipients_read', 'newsletter_template_list']) assert.equal(gate(tool, 'shared'), false, tool)
+})
+
 test('who is offered the tools: a person all nine, a follow-up wake its reads, a customer\'s wake none', () => {
   const base = { clientsChannels: true, isHandoffTurn: false, todosEnabled: false }
   const offered = (withheld: ReadonlySet<string>) => NEWSLETTER_TOOL_IDS.filter((id) => !withheld.has(id)).sort()
@@ -411,4 +451,9 @@ test('who is offered the tools: a person all nine, a follow-up wake its reads, a
   assert.deepEqual(offered(resolveWithheldRunToolIds({ ...base, clientsReply: true, newsletterAccess: 'person' })), [])
   assert.deepEqual(Object.keys(NEWSLETTER_TOOL_RUNNERS).sort(), [...NEWSLETTER_TOOL_IDS].sort(),
     'nothing is dispatched that sends, schedules, tests, resends or deletes')
+  // Found through `tool_catalog` like every builtin: one capability, its brief and its guide.
+  const operations = builtinCatalogOperations(BUILTIN_TOOL_DEFINITIONS)
+    .filter((operation) => operation.capabilityId === 'newsletter')
+  assert.deepEqual(operations.map((operation) => operation.descriptor.toolName).sort(), [...NEWSLETTER_TOOL_IDS].sort())
+  assert.ok(operations.every((operation) => operation.capabilityLabel === 'Newsletter' && operation.capabilityBrief))
 })

@@ -12,6 +12,7 @@ import {
   type NewsletterTeamScope,
 } from '@nessie/team-admin'
 
+import { subtractImpliedScopes } from '../execute/disclosure-basis.js'
 import { internalEventRunOf } from '../execute/internal-event-run-setup.js'
 import { resolveRunLiveEntitlements } from '../run-live-authority.js'
 import type { BuiltinToolRuntimeContext } from '../tool-types.js'
@@ -128,4 +129,26 @@ export const resolveNewsletterRead = async (
 /** The team's newsletters entered the run: what it writes beyond that team carries the team's basis. */
 export const stampNewsletterRead = (context: BuiltinToolRuntimeContext, scope: NewsletterTeamScope): void => {
   context.consumedSources?.add({ scopeType: 'team', scopeId: scope.teamId })
+}
+
+export const NEWSLETTER_RESTRICTED_SOURCES = 'Not written: this run read material that not everyone in the team '
+  + 'may read, and a newsletter is the whole team\'s, and its list\'s once sent. Write it from what the team may '
+  + 'read, or ask the person to add it themselves.'
+
+/**
+ * A newsletter write makes what the run holds readable to the whole team,
+ * and to a list's inboxes once a person sends it, and it carries no basis of
+ * its own: everything the run consumed must already be the team's or the
+ * organisation's to read. The ticket writes' rule for their project
+ * (`assertProjectWriteDestination`), for the team.
+ */
+export const assertNewsletterWriteDestination = (
+  context: BuiltinToolRuntimeContext,
+  scope: NewsletterTeamScope,
+): void => {
+  const beyond = subtractImpliedScopes(context.consumedSources?.list() ?? [], [
+    { scopeId: scope.organizationId, scopeType: 'organization' },
+    { scopeId: scope.teamId, scopeType: 'team' },
+  ])
+  if (beyond.length > 0) throw new Error(NEWSLETTER_RESTRICTED_SOURCES)
 }

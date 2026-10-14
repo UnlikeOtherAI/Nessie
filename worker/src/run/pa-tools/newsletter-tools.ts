@@ -40,7 +40,12 @@ import { z } from 'zod'
 import { emitWorkerAuditEvent } from '../execute/policy.js'
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from '../tool-types.js'
 import type { ActingMember } from './access.js'
-import { resolveNewsletterPerson, resolveNewsletterRead, stampNewsletterRead } from './newsletter-access.js'
+import {
+  assertNewsletterWriteDestination,
+  resolveNewsletterPerson,
+  resolveNewsletterRead,
+  stampNewsletterRead,
+} from './newsletter-access.js'
 import {
   newsletterCampaignLine,
   newsletterCampaignText,
@@ -182,6 +187,8 @@ export const runNewsletterCampaignCreateTool = async (
     listId: args.listId ?? null, name: args.name, start: startOf(args),
   })
   const { member, scope } = await resolveNewsletterPerson(context)
+  assertNewsletterWriteDestination(context, scope)
+  stampNewsletterRead(context, scope)
   try {
     const campaign = await createNewsletterCampaign(context.prisma, scope, body)
     await audit(context, member, scope, {
@@ -201,6 +208,8 @@ export const runNewsletterCampaignUpdateTool = async (
   const { campaignId, ...fields } = UpdateInput.parse(input)
   const patch = NewsletterCampaignUpdateSchema.parse(fields)
   const { member, scope } = await resolveNewsletterPerson(context)
+  assertNewsletterWriteDestination(context, scope)
+  stampNewsletterRead(context, scope)
   try {
     const campaign = await updateNewsletterCampaign(context.prisma, scope, campaignId, patch)
     // Which fields, never what they said: a subject line is the team's own words.
@@ -225,6 +234,8 @@ export const runNewsletterContentSetTool = async (
 ): Promise<ToolExecutionResult> => {
   const args = ContentInput.parse(input)
   const { scope } = await resolveNewsletterPerson(context)
+  assertNewsletterWriteDestination(context, scope)
+  stampNewsletterRead(context, scope)
   try {
     const campaign = await readNewsletterCampaign(context.prisma, scope, args.campaignId)
     if (campaign.status !== 'draft') {
@@ -300,6 +311,8 @@ export const runNewsletterTemplateSaveTool = async (
 ): Promise<ToolExecutionResult> => {
   const args = TemplateSaveInput.parse(input)
   const { member, scope } = await resolveNewsletterPerson(context)
+  assertNewsletterWriteDestination(context, scope)
+  stampNewsletterRead(context, scope)
   try {
     const campaign = await readNewsletterCampaign(context.prisma, scope, args.campaignId)
     const body = NewsletterTemplateCreateSchema.parse({ content: campaign.content, name: args.name })
