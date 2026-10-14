@@ -6,6 +6,7 @@ import { promisify } from 'node:util'
 import { prepareExecutorRuntime } from '../../scripts/prepare-runtime.mjs'
 import { archiveName, homebrewFormula, releaseVersion, REPOSITORY } from './release-plan.mjs'
 import { assertDeveloperIdSignature, notarizeArguments, resolveBuildMode } from '../macos/dmg-plan.mjs'
+import { finishMacManagedManifest } from '../macos/managed-release.mjs'
 
 const run = promisify(execFile)
 const version = releaseVersion()
@@ -31,10 +32,7 @@ for (const [file, entitlements] of [
   assertDeveloperIdSignature(stderr, team)
 }
 const digest = async (file) => createHash('sha256').update(await readFile(file)).digest('hex')
-await writeFile(runtime.manifestPath, JSON.stringify({
-  ...runtime.manifest, nodeSha256: await digest(runtime.nodePath),
-  nativeHelperSha256: await digest(join(runtime.runtimeDirectory, 'nessie-executor-native')),
-}, null, 2))
+await finishMacManagedManifest(runtime)
 await copyFile(join(REPOSITORY, 'LICENSE'), join(payload, 'LICENSE'))
 const zip = join(output, `nessie-executor_${version}_notary.zip`)
 await run('ditto', ['-c', '-k', '--keepParent', payload, zip])
