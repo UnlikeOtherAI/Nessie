@@ -26,6 +26,7 @@ test('legacy email presentation never replaces its filter or adopts canonical se
 })
 
 test('canonical mailbox and correspondent are structural form choices, and mixed event watches stay advanced', () => {
+  assert.equal(isEmailReceivedTrigger({ type: 'event' }), false, 'metadata without a definition is not an email watch')
   const source = { version: 1, account: { kind: 'mailbox', id: account },
     senderAccount: { kind: 'provider', id: '10000000-0000-4000-8000-000000000002' } }
   assert.deepEqual(emailStateFromTrigger(saved({ events: ['comms.email.received'], emailSource: source,
