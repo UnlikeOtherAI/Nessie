@@ -58,6 +58,9 @@ test('invocation SQL fake preserves lease expiry, conditional renewal and closed
     $executeRaw: async (...args: unknown[]) => fixture.execute(fixtureSql(args)) } as never
   await reserveRunInvocation(tx, { execution, rootRunId: ids.runId, id: 'physical', kind: 'inference', amount })
   const row = fixture.rows.get('physical')!
+  assert.equal(await renewRunInvocationLease(tx, { id: 'missing', execution }), false)
+  await assert.rejects(settleRunInvocation(tx, { execution, rootRunId: ids.runId, id: 'missing',
+    state: 'unused' }), RunInvocationFencedError)
   assert.equal(await renewRunInvocationLease(tx, { id: 'physical',
     execution: { ...execution, executorToken: 'foreign' } }), false)
   assert.equal(await renewRunInvocationLease(tx, { id: 'physical', execution }), true)
