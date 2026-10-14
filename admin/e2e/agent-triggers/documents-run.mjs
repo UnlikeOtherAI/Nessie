@@ -246,7 +246,7 @@ export const documentsFinder = async (browser, { name, options }) => {
   await list.page.getByTestId('document-review-badge').nth(1).waitFor()
   assert.deepEqual(await list.page.getByTestId('document-review-badge').allInnerTexts(),
     ['Reviewed by CTO · v5', 'Sent to CTO for review · v2'])
-  assert.equal((await fixtureState(list.page)).reads.filter((read) => !read.endsWith('?')).length, 1,
+  assert.equal((await fixtureState(list.page)).reads.filter((read) => read.startsWith(`${DOCS_SPACE}?`) && !read.endsWith('?')).length, 1,
     'one read for the listed folder')
   await settled(list.page)
   await list.page.screenshot({ path: shot('docs-list', width) })
