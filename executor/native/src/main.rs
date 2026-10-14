@@ -119,6 +119,11 @@ fn managed_barrier(nonce: &str) -> Result<(), NativeError> {
 fn run(command: &Command) -> Result<(), NativeError> {
     match command {
         Command::KernelProcessContext(pid) => kernel_context::respond(*pid),
+        Command::VerifyServiceContext => {
+            state_security::verify_service_context()?;
+            respond_state_security(&StateSecurityResponse { code: None, status: StateSecurityStatus::Verified });
+            Ok(())
+        }
         // The program owns stdout and the exit code from here on, so the
         // helper says nothing on success and leaves with the program's code.
         Command::ManagedCustodyInstall => install_managed_custody(),
@@ -225,6 +230,7 @@ fn reject(command: Option<&Command>, error: &NativeError) {
             status: PreflightStatus::Rejected,
         }),
         Some(Command::ManagedCustodyInstall)
+        | Some(Command::VerifyServiceContext)
         | Some(Command::ManagedInventoryBarrier(_))
         | Some(Command::PersonalStateContext)
         | Some(Command::PersonalStateDirectory(_))

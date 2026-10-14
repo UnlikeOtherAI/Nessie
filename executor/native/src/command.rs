@@ -35,6 +35,7 @@ pub enum Command {
     /// Preserve a private file's DACL and make its owner the current account.
     SecureOwnerOnlyFile(String),
     PersonalStateContext,
+    VerifyServiceContext,
     KernelProcessContext(i32),
     PersonalStateDirectory(String),
     PersonalStateBarrier(String),
@@ -104,6 +105,7 @@ pub fn parse_command(arguments: &[String]) -> Result<Command, NativeError> {
             Ok(Command::TerminalRun(job_argv(rest)?))
         }
         [command] if command == "personal-state-context" => Ok(Command::PersonalStateContext),
+        [command] if command == "verify-service-context" => Ok(Command::VerifyServiceContext),
         [command, pid] if command == "kernel-process-context" => {
             let pid = pid.parse::<i32>().map_err(|_| NativeError::new("EXECUTOR_NATIVE_USAGE"))?;
             if pid <= 0 { return Err(NativeError::new("EXECUTOR_NATIVE_USAGE")); }
@@ -168,6 +170,8 @@ mod tests {
 
     #[test]
     fn personal_state_commands_keep_bytes_off_argv_and_require_exact_cas() {
+        assert_eq!(parse(&["verify-service-context"]), Ok(Command::VerifyServiceContext));
+        assert!(parse(&["verify-service-context", "SYSTEM"]).is_err());
         assert_eq!(parse(&["kernel-process-context", "42"]), Ok(Command::KernelProcessContext(42)));
         for pid in ["0", "-1", "2147483648", "not-a-pid"] {
             assert!(parse(&["kernel-process-context", pid]).is_err());

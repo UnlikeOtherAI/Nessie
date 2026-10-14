@@ -35,9 +35,12 @@ test('natural coding exit retains child birth evidence and lease until positive 
   const directory = await mkdtemp(join(tmpdir(), 'nessie-process-proof-'))
   const security = { platform: 'win32' as const, helper: verifyInferenceTestState }
   await ensureOwnerOnlyStateDirectory(directory, security)
+  const bootId = randomUUID()
   const guard = PersonalInferenceGuard.open({ directory, security,
-    processIdentity: async () => ({ pid: process.pid, startedAt: '200' }),
-    admissionLock: { processes: { identify: async (pid) => ({ pid, startedAt: '200' }), isAlive: () => true } },
+    processIdentity: async () => ({ pid: process.pid, startedAt: '200', bootId }),
+    kernelBootId: async () => bootId,
+    admissionLock: { kernelBootId: async () => bootId,
+      processes: { identify: async (pid) => ({ pid, startedAt: '200' }), isAlive: () => true } },
     verifyRuntimeInventory: async () => true,
   })
   const paths = codingSessionPaths(directory, randomUUID())
