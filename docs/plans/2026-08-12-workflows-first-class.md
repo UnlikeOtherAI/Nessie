@@ -70,6 +70,16 @@ deterministic test — that remains a step's `when:` guard. The contract is in
 
 ## 2. Scope decisions (made, not open)
 
+**Requested extension, 2026-10-14:** the
+[trigger/workflow unification proposal](2026-10-14-trigger-workflow-unification/overview.md)
+adds simple workflows on every agent-trigger connection, all supported Clients
+inputs, shared schedule-backed timers, multiple triggers feeding shared steps
+with bounded any/all waits, and a web-resource Monitor trigger. It changes the
+earlier target restriction on joining inputs for those cases; it does not claim
+the current sequence/classifier runner already supports joins or introduce
+unbounded loops. Its activation map also inventories business procedures
+outside this engine. Implementation remains a subsequent task.
+
 These were contested across the three reviews. Decided here so implementation
 does not relitigate them.
 

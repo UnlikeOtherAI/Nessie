@@ -4,7 +4,9 @@ import test from 'node:test'
 import Fastify from 'fastify'
 import { drainPendingThreadMessages } from '@nessie/db'
 import { parseInboundEmail } from '@nessie/agent-mail'
-import { AuthorizedActionContextSchema, CLIENTS_REPLY_PURPOSE, CardPostToolInputSchema } from '@nessie/schemas'
+import {
+  AuthorizedActionContextSchema, CLIENTS_REPLY_PURPOSE, CardPostToolInputSchema, CommsAgentWakeJobPayloadSchema,
+} from '@nessie/schemas'
 import { CommsQuestionError, prepareCommsQuestionAnswer, setCommsEndpointAgentAccess } from '@nessie/team-admin'
 import { withEmail, message, conversationOf, type MailFixture } from '../../worker/test/db/clients-email-fixture.js'
 import { withSmtp } from '../../worker/test/db/clients-email-smtp-fixture.js'
@@ -12,8 +14,10 @@ import { runClientsAskTool } from '../../worker/src/run/pa-tools/clients-questio
 import { runClientsReadTool, runClientsReplyTool } from '../../worker/src/run/pa-tools/clients-tools.js'
 import { wakeClientsConversation } from '../../worker/src/control/clients-reply-run.js'
 import { queueClientsReplyRun } from '../../worker/src/control/clients-reply-run.js'
+import { rerenderClientsReplyKickoff } from '../../worker/src/control/clients-reply-kickoff.js'
 import { evaluateClientsSendGate } from '../../worker/src/run/execute/clients-send-gate.js'
 import { runKbPageReadTool } from '../../worker/src/run/pa-tools/knowledge.js'
+import { runCardPostTool } from '../../worker/src/run/pa-tools/cards.js'
 import type { RunContext } from '../../worker/src/run/execute/types.js'
 import { registerAgentCardRoutes } from '../src/routes/agent-cards.js'
 import { registerCustomerCommsEndpointAgentRoutes } from '../src/routes/customer-comms-endpoint-agents.js'
@@ -49,7 +53,7 @@ const setup = async (mail: MailFixture) => {
   const channel = await prisma.channel.create({ data: { organizationId, teamId, projectId: project.id,
     label: 'Book questions', slug: 'book-questions', visibility: 'public', agentBindings: { create: { agentId } } } })
   await setCommsEndpointAgentAccess(prisma, { organizationId, endpointId, agentId, actorUserId: memberId,
-    mode: 'auto', questionChannelId: channel.id })
+    mode: 'draft', questionChannelId: channel.id })
   await mail.activate()
   await prisma.mailboxConnection.update({ where: { id: mail.mailboxId }, data: { mailAutomationSettings: {} } })
   const incoming = message({ body: 'Máte podepsanou Babičku? pls check ty', from: 'book-customer@example.test' })
@@ -117,7 +121,8 @@ databaseTest('unknown customer answer preserves document provenance, shares only
       scopeType: 'project', scopeId: f.project.id } }), 'the original document provenance remains durable')
     const gate = await evaluateClientsSendGate(prisma, context.runContext!, { purpose: CLIENTS_REPLY_PURPOSE,
       args: { replyToken: await receipt(context) } })
-    assert.equal(gate.reason, 'external_disclosure', 'arbitrary project reads still need review')
+    assert.equal(gate.required, true, 'the original protected project read never gains question-answer authority')
+    assert.ok(gate.externalSources.some(scope => scope.scopeType === 'project' && scope.scopeId === f.project.id))
     await assert.rejects(runClientsReplyTool(context, { replyToken: await receipt(context), text: 'Unverified answer' }),
       /Wait for the colleague/)
     const card = await prisma.agentCard.findUniqueOrThrow({ where: { id: cardId } })
@@ -141,17 +146,33 @@ databaseTest('unknown customer answer preserves document provenance, shares only
     const note = await prisma.commsMessage.findFirstOrThrow({ where: { conversationId: conversation.id, kind: 'note' } })
     assert.ok(note.body.includes('Jo, jeden podepsaný výtisk máme.'))
     assert.ok(!note.body.includes('soukromej dodavatel'), 'incidental staff chatter is never released')
-    assert.deepEqual(await wakeClientsConversation(prisma, { conversationId: conversation.id }), { kind: 'pended' },
+    const question = await prisma.commsQuestion.findUniqueOrThrow({ where: { cardId } })
+    const answerWake = await prisma.queueJob.findUniqueOrThrow({ where: {
+      idempotencyKey: `clients-question-answer:${question.id}`,
+    } })
+    const answerPayload = CommsAgentWakeJobPayloadSchema.parse(answerWake.payload)
+    assert.equal(answerPayload.questionAnswerId, question.id)
+    assert.deepEqual(await wakeClientsConversation(prisma, answerPayload), { kind: 'pended' },
       'a quick staff answer survives while the original customer run still owns its slot')
     await prisma.run.update({ where: { id: f.initialRun.id }, data: { status: 'completed' } })
     const resumedId = await drainPendingThreadMessages(prisma, { agentId, threadId: f.initialRun.threadId! })
     assert.ok(resumedId)
     const resumed = await prisma.run.findUniqueOrThrow({ where: { id: resumedId } })
+    assert.equal((await prisma.commsQuestion.findUniqueOrThrow({ where: { id: question.id } }))
+      .answerKickoffMessageId, resumed.triggerMessageId, 'the exact server-created wake owns answer reply authority')
+    assert.deepEqual(await wakeClientsConversation(prisma, answerPayload), { kind: 'folded' },
+      'redelivery cannot bind another fresh run to the answer')
     assert.equal(resumed.continuationOfRunId, null, 'a fresh customer wake never borrows the old document checkpoint')
     const job = await prisma.queueJob.findUniqueOrThrow({ where: { idempotencyKey: `run:batch:${resumedId}` } })
     assert.equal(AuthorizedActionContextSchema.parse((job.payload as { actorContext: unknown }).actorContext)
       .actionContext.purpose, CLIENTS_REPLY_PURPOSE)
     const answering = f.contextFor(resumedId)
+    const kickoff = await prisma.message.findUniqueOrThrow({ where: { id: resumed.triggerMessageId! } })
+    const prompt = await rerenderClientsReplyKickoff(prisma, { messageId: kickoff.id, metadata: kickoff.metadata,
+      agentId, threadId: resumed.threadId! })
+    assert.match(prompt!, /fresh question-answer wake.*without another Send/,
+      'the actual rerendered Draft kickoff must tell the model about its narrow Share-answer authority')
+    assert.ok(!prompt!.includes('A person approves your proposed reply'), 'ordinary Draft advice cannot contradict this scope')
     const read = await runClientsReadTool(answering, {})
     assert.ok(read.outputPreview.includes('Jo, jeden podepsaný výtisk máme.'))
     assert.deepEqual(answering.consumedSources!.list(), [{ scopeType: 'team', scopeId: f.teamId }])
@@ -159,6 +180,15 @@ databaseTest('unknown customer answer preserves document provenance, shares only
     assert.equal((await evaluateClientsSendGate(prisma, answering.runContext!, {
       purpose: CLIENTS_REPLY_PURPOSE, args: { replyToken: token },
     })).required, false)
+    const protectedAnswering = f.contextFor(resumedId)
+    const protectedRead = await runKbPageReadTool(protectedAnswering, { pageId: document.id })
+    assert.ok(protectedRead.outputPreview.includes('Signed-copy stock is not tracked here'))
+    assert.equal((await evaluateClientsSendGate(prisma, protectedAnswering.runContext!, {
+      purpose: CLIENTS_REPLY_PURPOSE, args: { replyToken: token },
+    })).reason, 'external_disclosure', 'Share answer never releases new arbitrary project material')
+    await assert.rejects(runClientsReplyTool(protectedAnswering, {
+      replyToken: token, text: 'Unreviewed project material',
+    }), /could not be sent/)
     await withSmtp(async (send, received) => {
       answering.commsMailboxSend = send
       const args = { replyToken: token, text: 'Ano, podepsaný výtisk je skladem a rezervujeme jej pro vás.' }
@@ -239,7 +269,7 @@ databaseTest('the signed-in mailbox manager sets the exact project target throug
     Object.assign(f.actor.actor, { actorId: f.memberId, roles: ['owner'] })
     const save = () => f.app.inject({ method: 'PUT',
       url: `/api/comms/endpoints/${f.endpointId}/agents/${f.agentId}`, headers: { origin },
-      payload: { mode: 'auto', questionChannelId: f.channel.id } })
+      payload: { mode: 'draft', questionChannelId: f.channel.id } })
     const saved = await save()
     assert.equal(saved.statusCode, 200, saved.body)
     const selected = await f.prisma.commsEndpointAgentAccess.findUniqueOrThrow({
@@ -288,6 +318,93 @@ for (const status of ['unavailable', 'denied'] as const) databaseTest(
       assert.equal(question.answeredAt, null)
       assert.equal(await f.prisma.queueJob.count({ where: { idempotencyKey: `clients-question-answer:${question.id}` } }), 0)
       assert.equal((await f.prisma.agentCard.findUniqueOrThrow({ where: { id: cardId } })).status, 'open')
+    })
+  })
+
+databaseTest('an ordinary run and a Share-style card cannot borrow the exact customer answer receipt', async () => {
+  await withQuestion(async f => {
+    const { cardId } = await f.ask()
+    const real = await f.prisma.agentCard.findUniqueOrThrow({ where: { id: cardId } })
+    const fakeResult = await runCardPostTool(f.context, { card: real.spec, wait: false })
+    const fake = JSON.parse(fakeResult.outputPreview) as { cardId: string; messageId: string }
+    assert.equal((await f.prisma.agentCard.findUniqueOrThrow({
+      where: { id: fake.cardId },
+    })).clientsQuestionCard, false)
+    assert.equal(await f.prisma.commsQuestion.count({
+      where: { cardId: fake.cardId },
+    }), 0)
+    const staffActor = { ...f.actor.actor }
+    Object.assign(f.actor.actor, { actorId: f.memberId, roles: ['owner'] })
+    const ordinaryPress = await f.share(fake.cardId, 'jo jasne, posli to')
+    assert.equal(ordinaryPress.statusCode, 200, ordinaryPress.body)
+    Object.assign(f.actor.actor, staffActor)
+    assert.equal(await f.prisma.commsMessage.count({ where: { conversationId: f.conversation.id, kind: 'note' } }), 0,
+      'ordinary card responses never release customer answer content')
+    assert.equal((await f.share(cardId)).statusCode, 200)
+    const question = await f.prisma.commsQuestion.findUniqueOrThrow({ where: { cardId } })
+    const wake = await f.prisma.queueJob.findUniqueOrThrow({ where: {
+      idempotencyKey: `clients-question-answer:${question.id}`,
+    } })
+    await wakeClientsConversation(f.prisma, CommsAgentWakeJobPayloadSchema.parse(wake.payload))
+    await f.prisma.run.update({ where: { id: f.initialRun.id }, data: { status: 'completed' } })
+    const authorizedId = await drainPendingThreadMessages(f.prisma, {
+      agentId: f.agentId, threadId: f.initialRun.threadId!,
+    })
+    assert.ok(authorizedId)
+    const authorized = f.contextFor(authorizedId)
+    const token = await receipt(authorized)
+    const generic = await f.prisma.run.create({ data: { agentId: f.agentId,
+      threadId: f.initialRun.threadId, triggerMessageId: fake.messageId, status: 'running' } })
+    const borrowed = f.contextFor(generic.id)
+    assert.equal((await evaluateClientsSendGate(f.prisma, borrowed.runContext!, {
+      purpose: CLIENTS_REPLY_PURPOSE, args: { replyToken: token },
+    })).required, true, 'the same signed customer receipt is not a bound Share-answer wake')
+    let sent = 0
+    borrowed.commsMailboxSend = async () => { sent += 1 }
+    await assert.rejects(runClientsReplyTool(borrowed, { replyToken: token, text: 'Borrowed answer' }), /could not be sent/)
+    assert.equal(sent, 0)
+    const exactKickoff = await f.prisma.run.findUniqueOrThrow({ where: { id: authorizedId } })
+    const cloned = await f.prisma.run.create({ data: { agentId: f.agentId, threadId: f.initialRun.threadId,
+      triggerMessageId: exactKickoff.triggerMessageId, status: 'running' } })
+    const cloneContext = f.contextFor(cloned.id)
+    assert.equal((await evaluateClientsSendGate(f.prisma, cloneContext.runContext!, {
+      purpose: CLIENTS_REPLY_PURPOSE, args: { replyToken: token },
+    })).required, true, 'a second ordinary run cannot reuse even the original kickoff pointer')
+  })
+})
+
+for (const revoked of ['binding', 'target', 'manager', 'role', 'staff', 'customer', 'new_message'] as const) databaseTest(
+  `a queued Share-answer reply rechecks revoked ${revoked} before transport`, async () => {
+    await withQuestion(async f => {
+      const { cardId } = await f.ask()
+      assert.equal((await f.share(cardId)).statusCode, 200)
+      const question = await f.prisma.commsQuestion.findUniqueOrThrow({ where: { cardId } })
+      const wake = await f.prisma.queueJob.findUniqueOrThrow({ where: {
+        idempotencyKey: `clients-question-answer:${question.id}`,
+      } })
+      await wakeClientsConversation(f.prisma, CommsAgentWakeJobPayloadSchema.parse(wake.payload))
+      await f.prisma.run.update({ where: { id: f.initialRun.id }, data: { status: 'completed' } })
+      const runId = await drainPendingThreadMessages(f.prisma, { agentId: f.agentId, threadId: f.initialRun.threadId! })
+      assert.ok(runId)
+      const context = f.contextFor(runId)
+      const token = await receipt(context)
+      if (revoked === 'binding') await f.prisma.agentBinding.deleteMany({ where: { channelId: f.channel.id, agentId: f.agentId } })
+      if (revoked === 'target') await f.prisma.channel.update({ where: { id: f.channel.id }, data: { archivedAt: new Date() } })
+      if (revoked === 'manager') await f.prisma.commsEndpointGrant.deleteMany({ where: { endpointId: f.endpointId, userId: f.memberId } })
+      if (revoked === 'role') await f.grant('on_request', f.endpointId)
+      if (revoked === 'staff') await f.prisma.teamMember.delete({ where: { teamId_userId: { teamId: f.teamId, userId: f.staff.id } } })
+      if (revoked === 'customer') await f.prisma.commsStream.updateMany({ where: { endpointId: f.endpointId },
+        data: { customerAddress: 'different-customer@example.test' } })
+      if (revoked === 'new_message') await f.sync([f.incoming, message({ from: 'book-customer@example.test',
+        body: 'actually a different question now', receivedAt: new Date().toISOString(),
+        arrivedAt: new Date(Date.now() + 5000).toISOString() })])
+      let sent = 0
+      context.commsMailboxSend = async () => { sent += 1 }
+      await assert.rejects(runClientsReplyTool(context, { replyToken: token, text: 'The released answer' }))
+      assert.equal(sent, 0)
+      assert.equal(await f.prisma.commsMessage.count({ where: {
+        conversationId: f.conversation.id, kind: 'outbound',
+      } }), 0)
     })
   })
 

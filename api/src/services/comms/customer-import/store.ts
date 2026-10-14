@@ -77,7 +77,7 @@ export const withCustomerImportLease = async <T>(deps: CustomerImportDeps, actor
 
 export const saveCustomerImport = async (deps: CustomerImportDeps, batch: CommsCustomerImportBatch,
   leaseToken: string, stage: CustomerImportStaging | null,
-  data: Prisma.CommsCustomerImportBatchUpdateManyMutationInput,
+  data: Prisma.CommsCustomerImportBatchUncheckedUpdateManyInput,
 ) => {
   const saved = await deps.prisma.commsCustomerImportBatch.updateMany({ where: { id: batch.id, leaseToken }, data: {
     ...data, stagingCiphertext: stage ? sealImportStaging(deps.encryption, batch.id, stage) : null,

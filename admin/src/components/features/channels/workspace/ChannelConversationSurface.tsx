@@ -54,6 +54,7 @@ type AgentDmConversations = { activeThreadId: string | null; agent: AgentRecord;
 export interface ChannelConversationSurfaceProps {
   /** An owning editor supplies its own contextual bar over the same conversation. */
   header?: ReactNode
+  emptyState?: ReactNode
   sessionHome?: AgentSessionHomeProps | null
   /** An agent DM's conversations as a column below the header, where one fits. */
   conversationsColumn: AgentDmConversations | null
@@ -179,6 +180,7 @@ export interface ChannelConversationSurfaceProps {
 export const ChannelConversationSurface = (props: ChannelConversationSurfaceProps) => {
   const {
   header,
+  emptyState,
   activeCall,
   activeChannel,
   activeThreadId,
@@ -362,7 +364,7 @@ export const ChannelConversationSurface = (props: ChannelConversationSurfaceProp
                         identity={externalAgentIdentity}
                         onSelectStarter={(prompt) => void composer.sendText(prompt)}
                       />
-                    ) : undefined
+                    ) : emptyState
                   }
                   shareRestrictedMessage={async (messageId, input) => {
                     await shareRestricted.mutateAsync({ messageId, ...input })

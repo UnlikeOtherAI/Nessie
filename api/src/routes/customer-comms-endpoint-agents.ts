@@ -2,6 +2,7 @@ import type { FastifyInstance, FastifyReply } from 'fastify'
 import { buildVisibleAgentWhere } from '@nessie/db'
 import { PreparedUoaReadExpired, prepareUoaEntitlementRead, resolveLiveEntitlementDecision } from '@nessie/runtime'
 import {
+  CommsAccountActivitySchema, CommsActivityHistorySchema, PaginationParamsSchema,
   CommsEndpointAgentCandidatesSchema,
   CommsEndpointAgentInputSchema,
   CommsEndpointAgentsSchema,
@@ -17,6 +18,8 @@ import {
 } from '@nessie/team-admin'
 import { z } from 'zod'
 
+import { listCommsActivityHistory } from '../services/comms/activity-history.js'
+import { loadCommsAccountActivity } from '../services/comms/account-activity.js'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { findManagedCommsEndpoint } from '../services/comms/endpoint-manager.js'
 import { requireMailMutationRequest } from './connected-mail.js'
@@ -74,6 +77,27 @@ export const registerCustomerCommsEndpointAgentRoutes = (app: FastifyInstance, d
     const actor = requireActorContext(request, reply)
     return actor && requireUserActor(actor, reply) ? actor : null
   }
+
+  app.get('/api/comms/endpoints/:id/activity/threads', async (request, reply) => {
+    const actor = actorFor(request, reply)
+    const params = actor && parseInput(IdParamsSchema, request.params, reply, 'params')
+    const query = params && parseInput(PaginationParamsSchema, request.query, reply, 'query')
+    if (!actor || !params || !query) return reply
+    const history = await listCommsActivityHistory(prisma, actor, params.id, query)
+    if (!history) return sendApiError(reply, 404, 'NOT_FOUND', 'Account activity not found')
+    return createApiResponse(CommsActivityHistorySchema.parse(history.data), history.meta)
+  })
+
+  app.get('/api/comms/endpoints/:id/activity', async (request, reply) => {
+    const actor = actorFor(request, reply)
+    const params = actor && parseInput(IdParamsSchema, request.params, reply, 'params')
+    const query = params && parseInput(z.object({ thread: z.string().uuid().optional() }).strict(),
+      request.query, reply, 'query')
+    if (!actor || !params || !query) return reply
+    const activity = await loadCommsAccountActivity(prisma, actor, params.id, query.thread)
+    if (!activity) return sendApiError(reply, 404, 'NOT_FOUND', 'Account activity not found')
+    return createApiResponse(CommsAccountActivitySchema.parse(activity))
+  })
 
   app.get('/api/comms/endpoints/:id/agents', async (request, reply) => {
     const actor = actorFor(request, reply)

@@ -156,6 +156,11 @@ const resumeAfterReceipt = async (harnessed: Harness, seeded: Awaited<ReturnType
   response: ReturnType<typeof holdPostToolResponse>): Promise<void> => {
   const held = await rootBudget(harnessed, seeded.runId)
   assert.ok(held.reservations.some(reservation => reservation.state === 'reserved'))
+  const live = await harnessed.pipeline.prisma.runInvocation.findMany({
+    where: { runId: seeded.runId, state: 'reserved' },
+  })
+  assert(live.length > 0 && live.every(receipt => receipt.executorToken && receipt.reconcileAfter),
+    'actual dispatched calls retain an independent owned receipt lease through drain')
   const requests = { ...harnessed.server.stats().turnCounts }
   await assert.rejects(() => harnessed.runJob.executeRunJob(harnessed.pipeline.deps, seeded.payload,
     { attempt: 2, maxAttempts: 4 }), (error: unknown) => error instanceof QueueRetryAfterError)

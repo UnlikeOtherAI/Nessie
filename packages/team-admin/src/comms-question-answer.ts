@@ -133,7 +133,9 @@ export const prepareCommsQuestionAnswer = async (
       body: `Answer intentionally shared for customer message ${question.inboundMessageId}:\n${answer}` })
     await tx.commsQuestion.update({ where: { id: question.id },
       data: { answeredAt: new Date(), answerNoteId: note.id } })
-    await enqueueQueueJob(tx, { topic: COMMS_AGENT_WAKE_TOPIC, payload: { conversationId: question.conversationId },
+    await enqueueQueueJob(tx, { topic: COMMS_AGENT_WAKE_TOPIC, payload: {
+      conversationId: question.conversationId, questionAnswerId: question.id,
+    },
       idempotencyKey: `clients-question-answer:${question.id}` })
   }
 }

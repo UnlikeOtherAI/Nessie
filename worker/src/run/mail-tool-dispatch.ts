@@ -57,6 +57,17 @@ export const dispatchMailTool = (
   context: BuiltinToolRuntimeContext,
   inputSummary: string,
 ): Promise<AgenticToolResult | null> => {
+  // Arrival-driven suggestions are local review forms, not provider drafts.
+  // Refuse the route before credentials, identity lookup or provider mutation;
+  // the model can correct its call, with the existing exact-call audit intact.
+  if (context.runContext?.mailAutomation
+    && (toolName === 'gmail_draft_create' || toolName === 'gmail_draft_update')) return Promise.resolve({
+    inputSummary,
+    output: 'Unattended mail suggestions use mailbox_compose with source:"gmail", accountId and the read thread '
+      + 'reference. Post the unsent Send/Edit/Cancel form directly; do not create or update a provider Gmail draft.',
+    success: false,
+    correctable: true,
+  })
   switch (toolName) {
     case 'email_trigger_setup_read':
       return wrapTool(inputSummary, () => runEmailTriggerSetupTool(context, args, false))

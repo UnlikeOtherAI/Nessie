@@ -209,38 +209,40 @@ databaseTest('shared incoming actions wake their granted agent once and recheck 
     context, 'legacy helper removal'))?.success, false, 'legacy helper removal cannot remove a responder')
   const otherResponder = await prisma.agent.create({ data: { organizationId: org.id, teamId: team.id,
     name: 'Other named responder', visibility: 'team', ownerUserId: user.id } })
-  const conflict = await roles(otherResponder.id, 'auto', designerContext)
+  assert.equal((await roles(otherResponder.id, 'auto', designerContext))?.success, false,
+    'Designer cannot configure unrestricted automatic Clients email')
+  const conflict = await roles(otherResponder.id, 'draft', designerContext)
   assert.equal(conflict?.success, false, 'one primary responder is a shared UI/tool invariant')
   assert.match(conflict!.output, /Incoming reader already answers this channel/)
   assert.equal(await prisma.commsEndpointAgentAccess.count({ where: {
     endpointId: endpoint.id, mode: { in: ['draft', 'auto'] } } }), 1)
   assert.equal((await roles(agent.id, 'on_request'))?.success, true, 'only the explicitly named primary is demoted')
-  const automatic = await roles(otherResponder.id, 'auto', designerContext)
-  assert.equal(automatic?.success, true, automatic?.output)
-  assert.equal(JSON.parse(automatic!.output).selectedAgent.mode, 'auto')
+  const responder = await roles(otherResponder.id, 'draft', designerContext)
+  assert.equal(responder?.success, true, responder?.output)
+  assert.equal(JSON.parse(responder!.output).selectedAgent.mode, 'draft')
   await prisma.agentBinding.create({ data: { channelId: questionChannel.id, agentId: otherResponder.id } })
-  const designerTarget = await roles(otherResponder.id, 'auto', designerContext, questionChannel.id)
+  const designerTarget = await roles(otherResponder.id, 'draft', designerContext, questionChannel.id)
   assert.equal(designerTarget?.success, true, designerTarget?.output)
   assert.equal(JSON.parse(designerTarget!.output).selectedAgent.questionChannelId, questionChannel.id)
-  assert.equal(JSON.parse(automatic!.output).automaticRepliesRequireCustomerWake, true)
-  assert.equal(JSON.parse(automatic!.output).automaticRepliesSubjectToDisclosureChecks, true)
-  assert.equal(JSON.parse(automatic!.output).automaticRepliesSubjectToReplyLimits, true)
-  assert.equal(JSON.parse(automatic!.output).incomingMailActions.inboxEffectiveAction, agent.id,
-    'automatic role reports the existing reader instead of silently changing its route')
+  assert.equal(JSON.parse(responder!.output).questionAnswerRepliesRequireExactFreshWake, true)
+  assert.equal(JSON.parse(responder!.output).questionAnswerRepliesSubjectToDisclosureChecks, true)
+  assert.equal(JSON.parse(responder!.output).questionAnswerRepliesSubjectToReplyLimits, true)
+  assert.equal(JSON.parse(responder!.output).incomingMailActions.inboxEffectiveAction, agent.id,
+    'draft role reports the existing reader instead of silently changing its route')
   assert.deepEqual((await prisma.mailboxConnection.findUniqueOrThrow({ where: { id: mailbox.id } }))
     .mailAutomationSettings, beforeSync.mailAutomationSettings, 'named reply roles never rewrite incoming routing')
 
-  assert.equal((await roles(agent.id, 'draft'))?.success, false, 'a new primary cannot silently replace auto')
+  assert.equal((await roles(agent.id, 'draft'))?.success, false, 'a new primary cannot silently replace the primary')
   assert.equal((await roles(otherResponder.id, null))?.success, true, 'explicit removal names the exact agent')
-  assert.equal((await roles(agent.id, 'auto'))?.success, true)
+  assert.equal((await roles(agent.id, 'draft'))?.success, true)
   assert.equal((await roles(agent.id, 'on_request'))?.success, true, 'restore the helper fixture for revocation checks')
 
   const otherTeam = await prisma.team.create({ data: { projectId: project.id, name: 'Other team' } })
   const foreignAgent = await prisma.agent.create({ data: { organizationId: org.id, teamId: otherTeam.id,
     name: 'Foreign team agent', visibility: 'team', ownerUserId: user.id } })
-  assert.equal((await roles(foreignAgent.id, 'auto'))?.success, false, 'another team’s agent cannot answer this mailbox')
+  assert.equal((await roles(foreignAgent.id, 'draft'))?.success, false, 'another team’s agent cannot answer this mailbox')
   await prisma.mailboxConnection.update({ where: { id: mailbox.id }, data: { status: 'disabled' } })
-  assert.equal((await roles(agent.id, 'auto'))?.success, false, 'disabled mailbox cannot acquire automatic reply roles')
+  assert.equal((await roles(agent.id, 'draft'))?.success, false, 'disabled mailbox cannot acquire reply roles')
   await prisma.mailboxConnection.update({ where: { id: mailbox.id }, data: { status: 'active' } })
   const foreign = await dispatchMailTool('email_account_clients_access', { ...helperRef, allowed: false },
     { ...context, actorContext: AuthorizedActionContextSchema.parse({ ...actor,
@@ -254,7 +256,7 @@ databaseTest('shared incoming actions wake their granted agent once and recheck 
     endpointId: endpoint.id, userId: user.id } } })
   const revoked = await dispatchMailTool('email_account_clients_access', { ...helperRef, allowed: false }, context, '{}')
   assert.equal(revoked?.success, false, 'revoked channel management cannot remove helper access')
-  assert.equal((await roles(agent.id, 'auto'))?.success, false, 'revoked endpoint manager cannot configure a responder')
+  assert.equal((await roles(agent.id, 'draft'))?.success, false, 'revoked endpoint manager cannot configure a responder')
   const helperRole = await prisma.commsEndpointAgentAccess.findUniqueOrThrow({ where: {
     endpointId_agentId: { endpointId: endpoint.id, agentId: agent.id } } })
   assert.equal(helperRole.mode, 'on_request')

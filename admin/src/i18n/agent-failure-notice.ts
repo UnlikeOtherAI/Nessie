@@ -31,7 +31,9 @@ const runNoticeText = (notice: AgentRunNotice): string => {
     case 'paused': return t(notice.partial ? 'pausePartial' : 'pauseEmpty', {
       continuation: t(notice.continuable ? 'pauseContinue' : 'pauseRestart'),
     })
-    case 'approval_tool': return t('approvalTool', { toolName: notice.toolName })
+    case 'approval_tool': return notice.toolName === 'email_send'
+      ? t('approvalEmail') : t('approvalTool', { toolName: notice.toolName })
+    case 'email_review_closed': return t('emailExpired')
     case 'approval_review': return t('approvalReview', { toolName: notice.toolName, reason: notice.reason })
     case 'approval_review_unavailable': return t('approvalReviewUnavailable', { toolName: notice.toolName })
     case 'approval_review_unreliable': return t('approvalReviewUnreliable', { toolName: notice.toolName })

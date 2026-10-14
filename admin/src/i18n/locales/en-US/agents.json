@@ -481,7 +481,7 @@
     "hasEmail": "This agent has an email",
     "canSend": "Can send emails",
     "proposedAddress": "Proposed address: {{address}}",
-    "canSendHelp": "Follows this agent’s instructions. Jev checks whether incoming email warrants a reply before the agent runs. This permission alone never sends mail.",
+    "canSendHelp": "The agent prepares useful replies under its instructions. You review each email and choose Send or Cancel. This permission never sends mail automatically.",
     "disabledHelp": "Email is off. New mail and sending are stopped; the address and history are kept.",
     "readOnly": "You can read this inbox. Its manager can change email permissions.",
     "chooseLabel": "Choose an address label",

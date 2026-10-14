@@ -580,7 +580,7 @@
       "theAgent": "Agent",
       "customerQuestion": {
         "title": "Odpověď pro zákazníka",
-        "subtitle": "Sdílejte jen odpověď, kterou má tento zákazník dostat.",
+        "subtitle": "Sdílením povolíte agentovi použít vaši odpověď v odpovědi tomuto zákazníkovi bez dalšího stisknutí Odeslat.",
         "resuming": "Odpověď byla sdílena; zákazníkův agent pokračuje.",
         "customer": "Zákazník",
         "receivedBy": "Přijato na",
@@ -1213,7 +1213,10 @@
     "work_idle": "{{agent}} už nečeká: od {{subject}} nepřišla žádná známka života.",
     "work_idle_one": "{{agent}} už nečeká: od {{subject}} nepřišla {{count}} minutu žádná známka života.",
     "work_idle_few": "{{agent}} už nečeká: od {{subject}} nepřišla {{count}} minuty žádná známka života.",
-    "work_idle_other": "{{agent}} už nečeká: od {{subject}} nepřišla {{count}} minut žádná známka života."
+    "work_idle_other": "{{agent}} už nečeká: od {{subject}} nepřišla {{count}} minut žádná známka života.",
+    "skill_unavailable": "Požadovaná dovednost není dostupná nebo byla stažena. Opravte výběr na kartě Dovednosti tohoto agenta a zkuste to znovu.",
+    "skill_context_limit": "Vždy načítané dovednosti překračují limit kontextu této úlohy. Na kartě Dovednosti tohoto agenta jich vyberte méně a zkuste to znovu.",
+    "skill_parent_policy": "Delegovaný agent potřebuje dovednost, kterou nadřazený běh nepovoluje. Před dalším pokusem zkontrolujte výběr dovedností obou agentů."
   },
   "runNotice": {
     "budgetPartial": "⚠️ Tady jsem se zastavil, protože tento běh dosáhl {{limit}}. Odpověď výše může být neúplná. {{continuation}}",
@@ -1237,6 +1240,8 @@
     "cancelPartial": "⚠️ Tento běh byl zrušen. Odpověď výše může být neúplná. Pro pokračování pošlete novou zprávu.",
     "cancelEmpty": "⚠️ Tento běh byl zrušen dříve, než vytvořil odpověď. Pošlete novou zprávu a zkusím to znovu.",
     "approvalTool": "⚠️ Než spustím {{toolName}}, potřebuji schválení.",
+    "approvalEmail": "E-mail je připravený ke kontrole. Zvolte Odeslat nebo Zrušit.",
+    "emailExpired": "Platnost kontroly e-mailu vypršela. Žádná zpráva se neodeslala.",
     "approvalReview": "Automatická kontrola vyžaduje schválení před spuštěním {{toolName}}: {{reason}}",
     "approvalTicket": "Než zveřejním tento komentář a jeho snímky obrazovky, potřebuji vaše schválení.",
     "access": "Čekám na přístup k {{resourceRef}} před provedením operace {{operation}}. Úloha tento nedokončený krok uchovává a bude pokračovat až po ověření aktuálního oprávnění.",

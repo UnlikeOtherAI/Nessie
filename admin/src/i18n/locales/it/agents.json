@@ -481,7 +481,7 @@
     "hasEmail": "Questo agente ha un indirizzo email",
     "canSend": "Può inviare email",
     "proposedAddress": "Indirizzo proposto: {{address}}",
-    "canSendHelp": "Segue le istruzioni di questo agente. Jev valuta se un’email in arrivo merita una risposta prima di avviare l’agente. Questo permesso da solo non invia email.",
+    "canSendHelp": "L’agente prepara risposte utili secondo le sue istruzioni. Controlli ogni email e scegli Invia o Annulla. Questa autorizzazione non invia mai email automaticamente.",
     "disabledHelp": "L’email è disattivata. Ricezione e invio sono sospesi; indirizzo e cronologia vengono conservati.",
     "readOnly": "Puoi leggere questa casella. Il suo responsabile può modificare i permessi email.",
     "chooseLabel": "Scegli un nome per l’indirizzo",

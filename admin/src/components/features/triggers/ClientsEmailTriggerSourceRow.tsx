@@ -12,8 +12,7 @@ export const ClientsEmailTriggerSourceRow = ({ source }: { source: ClientsEmailT
       <Pill tone={source.receivesInbox ? 'success' : 'muted'} uppercase={false}>{t(source.receivesInbox
         ? 'emailReceived.sourceActive' : 'emailReceived.sourceInactive')}</Pill>
     </div>
-    <p className="text-sm text-[color:var(--tx2)]">{t(source.mode === 'draft'
-      ? 'emailReceived.sourceDraft' : 'emailReceived.sourceAutomatic')}</p>
+    <p className="text-sm text-[color:var(--tx2)]">{t('emailReceived.sourceDraft')}</p>
     {!source.receivesInbox ? <p className="text-xs text-[color:var(--tx3)]">{t(source.status === 'read_only'
       ? 'emailReceived.readOnly' : 'emailReceived.sourceBlocked')}</p> : null}
     <Link className="w-fit text-xs underline" to={source.settingsUrl}>{t('emailReceived.managedInClients')}</Link>

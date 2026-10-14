@@ -8,6 +8,7 @@ import {
   runListScheduledTasksTool,
   runScheduleTaskTool,
 } from './schedule-tools.js'
+import { assertDirectoryScope } from './channel-scope.test-support.js'
 import { makeContext, makeFakePrisma } from './schedule-tools.fixture.js'
 
 const FUTURE_ISO = '2999-01-01T09:00:00.000Z'
@@ -189,9 +190,12 @@ test('schedule_task: personal assistant reaches the owner\'s channels without a 
   assert.deepEqual(lookup.where.AND[0], {
     organizationId: 'org-1',
     // The run's team bounds the owner's reach before visibility does.
-    ...channelInTeamWhere('team-1'),
+    AND: [channelInTeamWhere('team-1'), { OR: [
+      { systemChannelType: null }, { systemChannelType: { not: 'client_channel' } },
+    ] }],
     OR: [{ visibility: 'public' }, { members: { some: { userId: 'user-1' } } }],
   })
+  assertDirectoryScope(lookup.where.AND[0], { organizationId: 'org-1', teamId: 'team-1', userId: 'user-1' })
 })
 
 test('schedule_task rejects ambiguous bare channel names', async () => {

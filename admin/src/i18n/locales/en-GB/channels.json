@@ -578,7 +578,7 @@
       "theAgent": "The agent",
       "customerQuestion": {
         "title": "Answer for a customer",
-        "subtitle": "Share only the answer you intend this customer to receive.",
+        "subtitle": "Sharing authorizes the agent to use your answer in its reply to this customer without another Send.",
         "resuming": "Answer shared; the customer’s agent is resuming.",
         "customer": "Customer",
         "receivedBy": "Received by",
@@ -1210,7 +1210,10 @@
     "local_generation_deadline": "The local model on your computer did not finish before this request’s deadline. Try a shorter request, or lower this agent’s effort.",
     "work_idle": "{{agent}} stopped waiting: {{subject}} showed no sign of life.",
     "work_idle_one": "{{agent}} stopped waiting: {{subject}} showed no sign of life for {{count}} minute.",
-    "work_idle_other": "{{agent}} stopped waiting: {{subject}} showed no sign of life for {{count}} minutes."
+    "work_idle_other": "{{agent}} stopped waiting: {{subject}} showed no sign of life for {{count}} minutes.",
+    "skill_unavailable": "A required skill is unavailable or was withdrawn. Repair this agent’s selection in Skills, then retry.",
+    "skill_context_limit": "Always loaded skills exceed this task’s context limit. Choose fewer in this agent’s Skills tab, then retry.",
+    "skill_parent_policy": "This delegate requires a skill its parent run does not allow. Review both agents’ Skills selections before retrying."
   },
   "runNotice": {
     "budgetPartial": "⚠️ I stopped here because this run reached {{limit}}. The answer above may be incomplete. {{continuation}}",
@@ -1234,6 +1237,8 @@
     "cancelPartial": "⚠️ This run was cancelled. The answer above may be incomplete — send a new message to continue.",
     "cancelEmpty": "⚠️ This run was cancelled before it produced an answer. Send a new message to try again.",
     "approvalTool": "⚠️ I need approval before I can run {{toolName}}.",
+    "approvalEmail": "The email is ready for review. Choose Send or Cancel.",
+    "emailExpired": "The email review expired. No message was sent.",
     "approvalReview": "Automated review asked for approval before {{toolName}}: {{reason}}",
     "approvalTicket": "I need your approval before posting this comment and its screenshots.",
     "access": "Waiting for access to {{resourceRef}} before {{operation}}. The job retains this unfinished step and will resume only after the live grant is verified.",

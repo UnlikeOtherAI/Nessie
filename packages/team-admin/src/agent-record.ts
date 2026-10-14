@@ -59,10 +59,11 @@ export const buildAccessibleChannelWhere = (
   // Integrated chats are opened through their owning resource's live access
   // resolver; stale participation must never widen their audience.
   dashboardId: null,
-  ...channelInTeamWhere(visibility.teamId),
   // A dedicated operations room is readable only with its mailbox, including
   // for channel administrators. A reused personal home keeps its normal gate.
-  AND: [{ OR: [
+  AND: [channelInTeamWhere(visibility.teamId), { OR: [
+    { systemChannelType: null }, { systemChannelType: { not: 'client_channel' } },
+  ] }, { OR: [
     { systemChannelType: null },
     { systemChannelType: { not: 'agent_email' } },
     { agentMailbox: { is: mailboxReadableWhere({ ...visibility,

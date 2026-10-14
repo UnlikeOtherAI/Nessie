@@ -13,13 +13,19 @@ model PlatformSkill {
   slug               String   @unique
   name               String
   description        String
-  category           String
+  categoryId         String   @map("category_id") @db.Uuid
+  origin             String   @default("community")
+  source             Json?
+  defaultLoadMode    String?  @map("default_load_mode")
+  endorsedDigest     String?  @map("endorsed_digest")
   revision           Int      @default(0)
   publishedReleaseId String?  @map("published_release_id") @db.Uuid
   createdAt          DateTime @default(now()) @map("created_at")
   updatedAt          DateTime @updatedAt @map("updated_at")
   pages              PlatformSkillPage[]
   releases           PlatformSkillRelease[]
+  category           PlatformSkillCategory @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  selections         AgentSkillSelection[]
   @@map("platform_skills")
 }
 
@@ -66,6 +72,10 @@ model PlatformSkillRelease {
   description String
   category    String
   documents   Json
+  source      Json?
+  origin      String   @default("community")
+  endorsed    Boolean  @default(false)
+  reviewId    String?  @map("review_id") @db.Uuid
   revokedAt   DateTime? @map("revoked_at")
   createdAt   DateTime @default(now()) @map("created_at")
   skill       PlatformSkill @relation(fields: [skillId], references: [id], onDelete: Cascade)
@@ -83,6 +93,101 @@ model PlatformSkillAudit {
   createdAt DateTime @default(now()) @map("created_at")
   @@index([skillId, createdAt])
   @@map("platform_skill_audit")
+}
+
+model PlatformSkillCategory {
+  id         String   @id @default(uuid()) @db.Uuid
+  slug       String   @unique
+  name       String   @unique
+  revision   Int      @default(0)
+  position   Int      @default(0)
+  archivedAt DateTime? @map("archived_at")
+  createdAt  DateTime @default(now()) @map("created_at")
+  updatedAt  DateTime @updatedAt @map("updated_at")
+  skills     PlatformSkill[]
+  aliases    PlatformSkillCategoryAlias[]
+  @@map("platform_skill_categories")
+}
+
+model PlatformSkillCategoryAlias {
+  name       String @id
+  categoryId String @map("category_id") @db.Uuid
+  category   PlatformSkillCategory @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  @@index([categoryId])
+  @@map("platform_skill_category_aliases")
+}
+
+model AgentSkillPolicy {
+  unavailableSelections Json @default("[]") @map("unavailable_selections")
+  agentId   String   @id @map("agent_id") @db.Uuid
+  mode      String   @default("all_published")
+  revision  Int      @default(0)
+  updatedAt DateTime @updatedAt @map("updated_at")
+  agent     Agent    @relation(fields: [agentId], references: [id], onDelete: Cascade)
+  @@map("agent_skill_policies")
+}
+
+model AgentSkillSelection {
+  agentId  String @map("agent_id") @db.Uuid
+  skillId  String @map("skill_id") @db.Uuid
+  loadMode String @map("load_mode")
+  agent    Agent @relation(fields: [agentId], references: [id], onDelete: Cascade)
+  skill    PlatformSkill @relation(fields: [skillId], references: [id], onDelete: Restrict)
+  @@id([agentId, skillId])
+  @@map("agent_skill_selections")
+}
+
+/// Immutable nonsecret evidence. Global content never acquires a synthetic tenant.
+model CatalogContentReview {
+  attempts        Int      @default(0)
+  id              String   @id @default(uuid()) @db.Uuid
+  subjectKind     String   @map("subject_kind")
+  subjectId       String   @map("subject_id") @db.Uuid
+  digest          String
+  snapshot        Json
+  scannerVersion  Int      @default(1) @map("scanner_version")
+  rubricVersion   Int      @default(1) @map("rubric_version")
+  state           String   @default("pending")
+  units           Json     @default("[]")
+  result          Json?
+  model           String?
+  leaseToken      String?  @map("lease_token") @db.Uuid
+  leaseUntil      DateTime? @map("lease_until")
+  requestedBy     String   @map("requested_by")
+  requestKey      String   @unique @map("request_key")
+  createdAt       DateTime @default(now()) @map("created_at")
+  completedAt     DateTime? @map("completed_at")
+  @@index([subjectKind, subjectId, digest, createdAt])
+  @@map("catalog_content_reviews")
+}
+
+model McpAppCurationRevision {
+  id             String   @id @default(uuid()) @db.Uuid
+  appId          String   @map("app_id") @db.Uuid
+  revision       Int
+  snapshot       Json
+  digest         String
+  classification String
+  reviewId       String?  @map("review_id") @db.Uuid
+  state          String   @default("draft")
+  createdBy      String   @map("created_by")
+  createdAt      DateTime @default(now()) @map("created_at")
+  appliedAt      DateTime? @map("applied_at")
+  app            McpCatalogEntry @relation(fields: [appId], references: [id], onDelete: Cascade)
+  @@unique([appId, revision])
+  @@map("mcp_app_curation_revisions")
+}
+
+model CatalogCurationAudit {
+  id          String   @id @default(uuid()) @db.Uuid
+  subjectKind String   @map("subject_kind")
+  subjectId   String   @map("subject_id") @db.Uuid
+  actorId     String   @map("actor_id")
+  action      String
+  details     Json     @default("{}")
+  createdAt   DateTime @default(now()) @map("created_at")
+  @@index([subjectKind, subjectId, createdAt])
+  @@map("catalog_curation_audit")
 }
 
 // NOTE: This is a single ~2k-line schema by design. Splitting it across files
@@ -1028,6 +1133,7 @@ enum McpAppModerationState {
 enum McpAppSource {
   nessie
   mcp_registry
+  nessie_catalog
   custom
 }
 
@@ -1542,6 +1648,8 @@ model Organization {
   commsConversations CommsConversation[]
   commsCrmAuthorities CommsCrmAuthority[]
   commsCustomerImports CommsCustomerImportBatch[]
+  commsContactLists CommsContactList[]
+  commsImportSourceSessions CommsImportSourceSession[]
   commsActivities CommsActivity[]
   commsContacts CommsContact[]
   commsContactIdentities CommsContactIdentity[]
@@ -2804,6 +2912,7 @@ model Team {
   commsEndpoints CommsEndpoint[]
   commsCrmAuthorities CommsCrmAuthority[]
   commsContacts CommsContact[]
+  commsContactLists CommsContactList[]
   commsContactIdentities CommsContactIdentity[]
   commsMetaPageConnections CommsMetaPageConnection[]
   id                       String                    @id @default(uuid()) @db.Uuid
@@ -2905,7 +3014,7 @@ model Channel {
   type                                  ChannelType                            @default(standard)
   systemChannelType                     ChannelSystemType?                     @map("system_channel_type")
   organizationId                        String                                 @map("organization_id") @db.Uuid
-  projectId                             String                                 @map("project_id") @db.Uuid
+  projectId                             String?                                @map("project_id") @db.Uuid
   teamId                                String                                 @map("team_id") @db.Uuid
   visibility                            ChannelVisibility                      @default(public)
   adminOnlyPosting                      Boolean                                @default(false) @map("admin_only_posting")
@@ -2925,7 +3034,7 @@ model Channel {
   createdAt                             DateTime                               @default(now()) @map("created_at")
   updatedAt                             DateTime                               @updatedAt @map("updated_at")
   organization                          Organization                           @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  project                               Project                                @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  project                               Project?                               @relation(fields: [projectId], references: [id], onDelete: Cascade)
   team                                  Team                                   @relation(fields: [teamId], references: [id], onDelete: Cascade)
   members                               ChannelMember[]
   workflowInstallations                 WorkflowInstallation[]                 @relation("WorkflowInstallationChannel")
@@ -3803,6 +3912,8 @@ model Favorite {
 }
 
 model Agent {
+  skillPolicy AgentSkillPolicy?
+  skillSelections AgentSkillSelection[]
   kelpieJobs KelpieJob[]
   conversationSuggestions AgentConversationSuggestions[]
   id                             String                          @id @default(uuid()) @db.Uuid
@@ -4415,6 +4526,7 @@ model AgentBinding {
 }
 
 model Run {
+  skillPolicySnapshot Json? @map("skill_policy_snapshot")
   toolImageAttachmentRuns ToolImageAttachmentRun[]
   kelpieJobs KelpieJob[]
   goalOwnerKind String? @map("goal_owner_kind")
@@ -4855,7 +4967,7 @@ model RunBillingOrigin {
   runId          String   @id @map("run_id") @db.Uuid
   organizationId String   @map("organization_id") @db.Uuid
   teamId         String   @map("team_id") @db.Uuid
-  projectId      String   @map("project_id") @db.Uuid
+  projectId      String?  @map("project_id") @db.Uuid
   uoaOrgId       String   @map("uoa_org_id")
   uoaTeamId      String   @map("uoa_team_id")
   ownerSubject   String   @map("owner_subject")
@@ -6128,6 +6240,13 @@ model ToolRegistryEntry {
 }
 
 model McpCatalogEntry {
+  contentCapabilitySnapshot Json? @map("content_capability_snapshot")
+  contentOrigin         String?  @map("content_origin")
+  endorsedDigest        String?  @map("endorsed_digest")
+  curatedFields         String[] @default([]) @map("curated_fields")
+  curationRevision      Int      @default(0) @map("curation_revision")
+  activeContentReviewId String?  @map("active_content_review_id") @db.Uuid
+  curationRevisions     McpAppCurationRevision[]
   id                     String               @id @default(uuid()) @db.Uuid
   organizationId         String?              @map("organization_id") @db.Uuid
   name                   String
@@ -6210,6 +6329,16 @@ model McpCatalogEntry {
   registryVersion   String?                  @map("registry_version")
   upstream          Json                     @default("{}")
   upstreamUpdatedAt DateTime?                @map("upstream_updated_at")
+  /// The public catalog is discovery/curation authority; this row is its operational projection.
+  ownedCatalogId             String?   @unique @map("owned_catalog_id")
+  ownedCatalogRevision       String?   @map("owned_catalog_revision")
+  ownedCatalogSequence       BigInt?   @map("owned_catalog_sequence")
+  ownedCatalogMaterialDigest String?   @map("owned_catalog_material_digest")
+  ownedCatalogLifecycle      String?   @map("owned_catalog_lifecycle")
+  nessieApproved             Boolean   @default(false) @map("nessie_approved")
+  madeByNessie               Boolean   @default(false) @map("made_by_nessie")
+  ownedCatalogEvidence       Json      @default("{}") @map("owned_catalog_evidence")
+  catalogFieldOwnership      Json      @default("{}") @map("catalog_field_ownership")
   /// Cached capability counts, so a card can say "42 capabilities" without a
   /// probe. Refreshed on install, reconnect, and registry sync.
   toolCount         Int?                     @map("tool_count")
@@ -6296,9 +6425,16 @@ model McpRegistrySyncRun {
   /// Per-record failures, capped, so one poison record is identifiable
   /// without trawling logs.
   failures       Json      @default("[]")
+  /// Only a complete owned-catalog application advances the freshness watermark.
+  outcome        String    @default("legacy")
+  feedRevision   String?   @map("feed_revision")
+  feedSequence   BigInt?   @map("feed_sequence")
+  feedDigest     String?   @map("feed_digest")
+  successfulAt   DateTime? @map("successful_at")
 
   @@index([startedAt])
   @@index([completedAt])
+  @@index([source, successfulAt])
   @@map("mcp_registry_sync_runs")
 }
 
@@ -9355,6 +9491,8 @@ model GmailDraftAction {
   messageId          String?               @map("message_id") @db.Uuid
   /// Set when a send is held for the undo window; the job fires at this time.
   sendAfter          DateTime?             @map("send_after")
+  /// Exact content confirmed by a direct human Send before publishing an undo hold.
+  heldHumanSendFingerprint String? @map("held_human_send_fingerprint")
   /// Set when a dispatcher claims the row (`sending → dispatching`). Cleared
   /// on every terminal transition. A stale dispatch becomes
   /// `delivery_unknown`, never a second provider call.
@@ -9399,14 +9537,14 @@ enum GmailDraftActionState {
   discarded
 }
 
-/// Standing consent for an agent to send email as a person WITHOUT asking each
+/// Standing consent for an agent to act on Calendar as a person without asking each
 /// time, modelled on ScopeDisclosureGrant: evaluation is a single exact-key
 /// lookup with no wildcard, inheritance, or fallback, so consenting for one
 /// agent implies nothing about another and one mailbox implies nothing about
 /// another. `expiresAt` null means "until revoked".
 ///
 /// It never covers an unattended run, never covers a requester who is not the
-/// mailbox owner, and never replaces the content-fingerprint check.
+/// account owner. Gmail always requires its own exact human Send decision.
 /// How a grant behaves. `always` sends whenever the owner asks; `judged` has
 /// the assistant weigh each action against the owner's own written boundary
 /// and ask when it is unsure. There is deliberately no "deny" outcome — the
@@ -12534,6 +12672,8 @@ model CommsMessage {
   replyClaimId       String?           @map("reply_claim_id") @db.Uuid
   /// Durable receipt attribution after the transient send claim is released.
   replySettlementId  String?           @map("reply_settlement_id") @db.Uuid
+  /// Server-owned exact email coverage and source fences for reviewed sends and recovery.
+  replyCoverage      Json?             @map("reply_coverage") @db.JsonB
   kind               CommsMessageKind
   body               String
   authorUserId       String?           @map("author_user_id") @db.Uuid
@@ -12766,6 +12906,7 @@ model CommsQuestion {
   sendFenceRevision Int @map("send_fence_revision")
   answeredAt DateTime? @map("answered_at")
   answerNoteId String? @map("answer_note_id") @db.Uuid
+  answerKickoffMessageId String? @unique @map("answer_kickoff_message_id") @db.Uuid
   createdAt DateTime @default(now()) @map("created_at")
   card AgentCard @relation(fields: [cardId], references: [id], onDelete: Cascade)
   conversation CommsConversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
@@ -12802,6 +12943,7 @@ model CommsCrmAuthority {
   organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   team Team @relation(fields: [teamId], references: [id], onDelete: Cascade)
   recordLinks CommsContactRecordLink[]
+  contactListMembers CommsContactListMember[]
 
   @@unique([organizationId, teamId])
   @@map("comms_crm_authorities")
@@ -13141,10 +13283,13 @@ model CommsCustomerImportBatch {
   startedAt                   DateTime?                @map("started_at")
   completedAt                 DateTime?                @map("completed_at")
   noticeCode                  String?                  @map("notice_code")
+  // The list every added or already-existing person of this import joins; null for none.
+  contactListId               String?                  @map("contact_list_id") @db.Uuid
   expiresAt                   DateTime                 @map("expires_at")
   createdAt                   DateTime                 @default(now()) @map("created_at")
   updatedAt                   DateTime                 @updatedAt @map("updated_at")
   organization                Organization             @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  contactList                 CommsContactList?        @relation(fields: [contactListId], references: [id], onDelete: SetNull)
   rows                        CommsCustomerImportRow[]
 
   @@index([organizationId, ownerSubject, createdAt(sort: Desc)])
@@ -13168,6 +13313,80 @@ model CommsCustomerImportRow {
 
   @@unique([batchId, ordinal])
   @@map("comms_customer_import_rows")
+}
+
+// Contact lists (docs/standards/comms-contact-lists.md). A list is its team's:
+// a named set of the people in the team's CRM, kept for one purpose. Nessie
+// owns the name and the membership and nothing else: a member is a record id
+// under the team's CRM authority, read live from the CRM as the reader, never
+// a copy of the person.
+/// One rule lives only in the migration, because Prisma cannot express it:
+/// the unique index `comms_contact_lists_team_name_key` on
+/// (team_id, lower(name)) — one list of a name per team, letter case aside.
+model CommsContactList {
+  id              String   @id @default(uuid()) @db.Uuid
+  organizationId  String   @map("organization_id") @db.Uuid
+  teamId          String   @map("team_id") @db.Uuid
+  name            String
+  createdByUserId String?  @map("created_by_user_id") @db.Uuid
+  createdAt       DateTime @default(now()) @map("created_at")
+  updatedAt       DateTime @updatedAt @map("updated_at")
+
+  organization Organization               @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  team         Team                       @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  members      CommsContactListMember[]
+  imports      CommsCustomerImportBatch[]
+
+  @@index([organizationId, teamId, createdAt])
+  @@map("comms_contact_lists")
+}
+
+// One CRM record in one list. The authority is the CRM the id belongs to, so
+// a team's CRM cannot be changed for another while a list still has members:
+// the same id would name a different person there, or nobody.
+model CommsContactListMember {
+  id               String   @id @default(uuid()) @db.Uuid
+  listId           String   @map("list_id") @db.Uuid
+  authorityId      String   @map("authority_id") @db.Uuid
+  providerRecordId String   @map("provider_record_id")
+  addedByUserId    String?  @map("added_by_user_id") @db.Uuid
+  addedAt          DateTime @default(now()) @map("added_at")
+
+  list      CommsContactList  @relation(fields: [listId], references: [id], onDelete: Cascade)
+  authority CommsCrmAuthority @relation(fields: [authorityId], references: [id], onDelete: Cascade)
+
+  @@unique([listId, authorityId, providerRecordId])
+  @@index([listId, addedAt, id])
+  @@index([authorityId, providerRecordId])
+  @@map("comms_contact_list_members")
+}
+
+// One sign-in to another service (Mailchimp, LinkedIn), held only long enough
+// to read contacts out of it for one import. The token sits in the encrypted
+// secret store behind `credentialRef` and is erased when the read ends or the
+// session lapses; `account` carries what to call the account and where its
+// API lives, never a credential.
+model CommsImportSourceSession {
+  id             String   @id @default(uuid()) @db.Uuid
+  organizationId String   @map("organization_id") @db.Uuid
+  teamId         String   @map("team_id") @db.Uuid
+  userId         String   @map("user_id") @db.Uuid
+  provider       String
+  stateToken     String   @unique @map("state_token")
+  redirectUri    String   @map("redirect_uri")
+  status         String   @default("pending")
+  failureCode    String?  @map("failure_code")
+  credentialRef  String?  @map("credential_ref")
+  account        Json?
+  expiresAt      DateTime @map("expires_at")
+  createdAt      DateTime @default(now()) @map("created_at")
+  updatedAt      DateTime @updatedAt @map("updated_at")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId, userId])
+  @@index([expiresAt])
+  @@map("comms_import_source_sessions")
 }
 
 

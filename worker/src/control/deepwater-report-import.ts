@@ -191,7 +191,7 @@ export const resolveDeepWaterReportDestination = async (
     select: { channel: { select: { projectId: true, type: true, systemChannelType: true,
       project: { select: { channelRoot: true } } } } },
   })
-  if (!thread) return null
+  if (!thread || !thread.channel.project || !thread.channel.projectId) return null
   const { projectId } = thread.channel
   const personal = thread.channel.type === 'dm' || thread.channel.systemChannelType === 'personal_assistant'
     || thread.channel.project.channelRoot

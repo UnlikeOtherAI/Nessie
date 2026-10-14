@@ -86,7 +86,7 @@ before changing their data, publishers, actions or layout.
 - **Android is already installed on dictator.** SDK: `$HOME/Library/Android/sdk`; Java: `/Applications/Android Studio.app/Contents/jbr/Contents/Home`. Set `JAVA_HOME` before declaring Java missing; follow [toolchain discovery](docs/running-the-apps/mobile.md#existing-android-toolchain-on-dictator).
 - Rebuild the worker (`pnpm --filter @nessie/worker build`) after every turn where worker code changed: in local mode the API runs the worker embedded from its built `dist`, so source edits don't take effect until rebuilt. The dev API watches `worker/dist`, so a rebuild auto-restarts the embedded worker.
 - `pnpm --filter @nessie/admin build` is for production/CI bundles only, not the dev loop.
-- Heavy Prisma compilers and admin bundling use package-specific bounded 5 GiB heaps; see [build and release](docs/standards/build-and-release.md#lint-gates-and-generation-ordering).
+- Heavy Prisma compilers and admin bundling use bounded 5 GiB heaps, and no package gets a larger one; see [build and release](docs/standards/build-and-release.md#lint-gates-and-generation-ordering). The API build reads every workspace dependency through its built declarations after Turbo’s normal `^build` prerequisite, and `getPrismaClient` constructs the client at its default type; the same guide explains both and what to do when a compiler nears its heap.
 - **Member-management browser fixture builds:** manual fixture builds explicitly enable its preview entry; ordinary bundles omit it. Read [`docs/testing/member-management-e2e.md`](docs/testing/member-management-e2e.md) before changing that evaluation or its build cache inputs.
 - **Durable local state — the dev database, uploaded bytes — lives outside the checkout, never inside a worktree, and is shared by all of them:** read [docs/standards/local-state.md](docs/standards/local-state.md) before changing `infrastructure/compose/docker-compose.yml`, the storage paths in `packages/config` or `packages/runtime`, or anything else that writes state a person would mind losing.
 - **Desktop bundles, macOS signing (never ad-hoc unless Ondrej explicitly asks), keyless OIDC Windows signing, per-component Windows edge releases, the Developer ID signed and notarized executor menu bar DMG, lint-gated root builds, Prisma generation ordering, and migration immutability:** read [docs/standards/build-and-release.md](docs/standards/build-and-release.md) before building a desktop app or an installer, changing a build pipeline or Dockerfile, or touching `api/prisma/migrations/`.
@@ -108,13 +108,26 @@ Hosted agent-mail Spam, chunked embeddings, Jev admission and seven-day retentio
 with an exclusive migrated `DATABASE_URL`.
 Attachment sending across Gmail, SMTP/IMAP and hosted agent mail uses `test:email-attachments` through Turbo with `DATABASE_URL` exported; see [attachment sending](docs/testing/email-attachments.md).
 
+Sender-grouped inbox history, selected-email instructions and reviewed exact replies follow
+[the sender inbox contract](docs/testing/sender-inbox.md); run the focused
+`test:clients-email` Turbo gate and local headless `test:e2e:comms-senders` journey.
+
 Clients' AI Email draft form and verbatim human reply actions follow [email reply verification](docs/testing/clients-ai-email.md).
+
+Gmail frozen human Send and held-send recovery use `test:gmail-send-authorization`
+through Turbo with an exclusive `DATABASE_URL`; see [Google authorization](docs/standards/google-workspace.md#held-gmail-sends-and-verification).
+
+Project-optional billing admission and null-safe root proof use `test:run-billing-origin` on API, runtime and worker through Turbo with `DATABASE_URL` exported; see [run budgets](docs/standards/tech-and-run-budgets.md).
 
 Shared email Clients responder intake, SMTP admission and loop protection use
 `test:clients-email` through Turbo with `DATABASE_URL` exported; see
 [connected mailboxes](docs/standards/connected-mailboxes.md#shared-mailbox-enrollment-in-clients).
 The same gate covers Clients activity-room reach and live team-access revocation;
 its local headless doorway journey is `test:e2e:clients-activity` on `@nessie/admin`.
+
+Fenced takeover of abandoned root reservations and checkpoint recovery use
+`test:run-recovery` through Turbo with an exclusive migrated `DATABASE_URL`; see
+[run budgets](docs/standards/tech-and-run-budgets.md).
 
 Durable composer sends, transactional agent wakes and same-key retry follow
 [message recovery](docs/testing/message-recovery.md); run `test:context-integration`
@@ -270,6 +283,7 @@ Explicit goal ownership, root technical admission and criterion-linked completio
 - Production SMS credentials, shared API/worker runtime and unavailable UOA quotation/admission boundaries follow [deployment configuration](docs/deployment/configuration.md#clients-sms-runtime); provider recovery and source evidence follow [the production ledger](docs/testing/clients-sms-production-provider.md).
 
 - Agent Store's focused server gate is `turbo run test:agent-store` with `DATABASE_URL` exported; the [store test guide](docs/testing/agent-store-real.md) also describes its real-stack browser evaluation.
+- Public MCP discovery, evidence-backed flags and atomic refresh use `test:owned-catalog` through Turbo with a dedicated `DATABASE_URL`; the local headless Apps journey and public-repository curation workflow follow [public catalog](docs/standards/mcp-public-catalog.md).
 - Mail arrival receivers, leased listeners and account recovery intervals use the focused `test:mail-events` Turbo gate and local headless account journey in [mail arrivals](docs/testing/mail-arrival-events.md).
 - Private ticket-worker attribution in REST/MCP follows [ticket-work](docs/standards/ticket-work.md#private-workers-on-shared-tickets); its focused gate is `turbo run test:ticket-display` with `DATABASE_URL` exported.
 - Managed Linear setup and exact-state move controls use the local `test:e2e:linear-managed` journey and `test:linear-managed` gate in [managed boards UI verification](docs/testing/linear-managed-boards-ui.md).
@@ -277,9 +291,10 @@ Explicit goal ownership, root technical admission and criterion-linked completio
 - Instance announcement dismissal and desktop title-bar hit targets follow [announcements](docs/announcements.md); the focused headless gate is `test:e2e:announcement-strip`.
 - Platform Skills uses the shared Documents browser/editor/history; its opt-in preview flag and headless journey follow [the platform Skills UI guide](docs/testing/platform-skills-ui.md).
 - Platform-owned skill documents, published agent reads and seed maintenance follow [platform skills](docs/standards/platform-skills.md); run `test:platform-skills` through Turbo with a dedicated `DATABASE_URL`.
+- App catalogue edits stay in the app detail's superuser dialog; exact-content checks and registry preservation follow [MCP connectors](docs/standards/mcp-connectors.md) and the focused `test:app-curation` Turbo gate.
 - Use Playwright (`mcp__plugin_playwright`, or a local Playwright script) to load `http://localhost:<admin port>/<path>` — 5455 unless this worktree set `NESSIE_ADMIN_PORT` — screenshot the affected page, and confirm the feature renders correctly.
 - Always run Playwright headless unless the user explicitly requests otherwise.
-- Clients creation and spreadsheet-import verification follow [the client import evaluation](docs/testing/client-import-e2e.md), using this worktree's ports and a dedicated migrated database for API tests.
+- Clients Add contacts (by hand, import, pasted text) and contact-list verification follow [the client import evaluation](docs/testing/client-import-e2e.md), using this worktree's ports and a dedicated migrated database for API tests.
 - Executor pairing, independent account/server connections on each platform, live presence on the computers lists, and their browser verification are documented in [docs/executor-pairing.md](docs/executor-pairing.md) and [docs/executor-protocol/management.md](docs/executor-protocol/management.md).
   The shared macOS/Windows console and machine-only, per-team resource permissions follow [local executor controls](docs/executor-local-controls.md).
   Shared browser requests and product-specific session operations follow [browser control](docs/standards/browser-control.md).
@@ -678,6 +693,13 @@ when one changes, the same turn updates it, not this section.
   with 24 hours and nothing else.
   Read [`docs/standards/clients-meta-channels.md`](docs/standards/clients-meta-channels.md)
   before writing code here.
+- **A contact list is its team's, and a member is a CRM record by reference.**
+  Every source an import reads — a file, pasted text, Mailchimp, LinkedIn,
+  HubSpot — is staged as one table and takes the importer's one path; another
+  service is read a bounded page per request, and a Mailchimp or LinkedIn
+  sign-in lasts one import, its token erased when the read ends.
+  Read [`docs/standards/comms-contact-lists.md`](docs/standards/comms-contact-lists.md)
+  before writing code here.
 - **Accounts are one list, one grant and one explanation.** `GET /api/accounts`
   projects the stores that hold logins into one row with one status mapper;
   the one grant write fans out to the table that already decides, through its
@@ -972,7 +994,8 @@ accept explicit choices. See
 
 Its explicit project-question target and the bounded `clients_ask`/human-answer continuation follow
 [connected mailboxes](docs/standards/connected-mailboxes.md#customer-questions-in-a-project-channel)
-and the focused `test:clients-questions` gate; intentional answer release stays human-only.
+and the focused `test:clients-questions` gate; human Share answer binds only its exact fresh customer reply,
+while ordinary Clients email keeps human Send.
 The existing API `test:mail-product` gate also covers the manager-only Clients role HTTP contract.
 
 Live private PA/Designer project cleanup uses `project_delete` and the canonical

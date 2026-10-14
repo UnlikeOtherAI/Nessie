@@ -118,7 +118,7 @@ for (const role of ['admin', 'owner'] as const) {
         select: { retiredAt: true, sendPolicy: true },
         where: { agentId: fixture.agent.id, teamId: fixture.a.team.id, principalUserId: null },
       })
-      assert.deepEqual(untouched, { retiredAt: null, sendPolicy: 'auto_reply' })
+      assert.deepEqual(untouched, { retiredAt: null, sendPolicy: 'approval' })
 
       state.actor = actorIn(fixture, fixture.a.team.id)
       const changed = await call('PATCH', fixture.agent.id, change)

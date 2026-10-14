@@ -1,0 +1,96 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+import { createElement } from 'react'
+import { renderToStaticMarkup } from 'react-dom/server'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { MemoryRouter } from 'react-router-dom'
+import { ApiClientProvider, type ApiClient } from '@nessie/client-core'
+import { JSDOM } from 'jsdom'
+import { ApprovalGate } from '../src/components/features/channels/ApprovalGate.js'
+import { AuthSessionContext, type AuthSessionContextValue } from '../src/providers/auth-session-context.js'
+import { ToastProvider } from '../src/providers/ToastProvider.js'
+import { approvalKeys } from '../src/facades/approvals/keys.js'
+import { customerCommsKeys } from '../src/facades/comms/keys.js'
+import i18n from '../src/i18n/i18n.js'
+
+const id = '11111111-1111-4111-8111-111111111111'
+const endpointId = '22222222-2222-4222-8222-222222222222'
+const conversationId = '33333333-3333-4333-8333-333333333333'
+const api = {} as ApiClient
+const render = (provider: string | null, status = 'pending', failed = false,
+  identity: 'exact' | 'previous' | 'failed' = 'exact') => {
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: Infinity } } })
+  client.setQueryData(approvalKeys.detail(id), { id: identity === 'previous' ? conversationId : id,
+    status, toolName: 'clients_reply', agentId: null,
+    context: { commsEndpointId: endpointId, commsConversationId: conversationId, headline: 'Review this reply', audience: 'PRIVATE AUDIENCE',
+      boundaryReason: 'PRIVATE BOUNDARY', inputSummary: 'PRIVATE SUMMARY' } })
+  if (identity === 'failed') client.getQueryCache().find({ queryKey: approvalKeys.detail(id) })!.setState({
+    status: 'error', error: new Error('Approval access removed'), fetchStatus: 'idle',
+  })
+  client.setQueryData(customerCommsKeys.endpoints(), { endpoints: provider ? [{ id: endpointId, provider }] : [] })
+  const draftKey = approvalKeys.mailSendDraft('clients_reply', id)
+  client.setQueryData(draftKey, { approvalId: id, mailboxAddress: 'support@example.test',
+    to: ['customer@example.test'], cc: [], bcc: [], subject: 'Exact reviewed subject', text: 'Exact reviewed body',
+    status: 'pending', expiresAt: '2099-10-13T12:00:00Z', externalDisclosureSources: [] })
+  if (failed) client.getQueryCache().find({ queryKey: draftKey })!.setState({
+    status: 'error', error: new Error('Access removed'), fetchStatus: 'idle',
+  })
+  try {
+    const html = renderToStaticMarkup(createElement(QueryClientProvider, { client },
+      createElement(ApiClientProvider, { client: api }, createElement(MemoryRouter, null,
+        createElement(AuthSessionContext.Provider, { value: { token: null } as unknown as AuthSessionContextValue },
+          createElement(ToastProvider, null, createElement(ApprovalGate, {
+            metadata: { approvalGate: { action: 'tool.invoke', approvalId: id, status: 'pending',
+              toolName: 'clients_reply' } }, messageContent: createElement('p', null, 'PREAMBLE clients_reply'),
+          })))))))
+    return new JSDOM(`<body>${html}</body>`).window.document
+  } finally { client.clear() }
+}
+const button = (document: Document, label: string) => [...document.querySelectorAll('button')]
+  .find(node => node.textContent === label)
+
+test('email pending and resolved reloads use one quiet frozen review without technical prose', () => {
+  const pending = render('email')
+  assert.doesNotMatch(pending.body.textContent ?? '', /PREAMBLE|clients_reply/)
+  assert.equal(pending.querySelectorAll('textarea').length, 1)
+  assert.equal(pending.querySelector('textarea')?.disabled, true)
+  assert.ok(button(pending, i18n.t('sender.openConversation', { ns: 'comms' })))
+  assert.equal(button(pending, i18n.t('compose.send', { ns: 'mailConnections' }))?.disabled, false)
+  for (const status of ['rejected', 'approved']) {
+    const resolved = render('email', status)
+    assert.equal(resolved.body.textContent, '')
+    assert.equal(resolved.querySelector('button'), null)
+  }
+})
+
+test('failed email preview remains quiet and hides retained data while Cancel and source remain usable', () => {
+  const document = render('email', 'pending', true)
+  assert.doesNotMatch(document.body.textContent ?? '', /PREAMBLE|clients_reply|Exact reviewed|customer@example/)
+  assert.equal(button(document, i18n.t('compose.send', { ns: 'mailConnections' }))?.disabled, true)
+  assert.equal(button(document, i18n.t('cancel', { ns: 'common' }))?.disabled, false)
+  assert.ok(button(document, i18n.t('sender.openConversation', { ns: 'comms' })))
+})
+
+test('non-email Clients retain generic approval; unknown provider refuses approval without exposing raw prose', () => {
+  const other = render('facebook')
+  assert.match(other.body.textContent ?? '', /PREAMBLE clients_reply/)
+  assert.ok(other.querySelector('[data-testid="approval-gate"]'))
+  assert.equal(other.querySelector('textarea'), null)
+  assert.equal(other.querySelector<HTMLButtonElement>('[data-testid="approval-gate-open-confirm"]')?.disabled, false)
+  assert.match(render('facebook', 'rejected').body.textContent ?? '', /PREAMBLE clients_reply/)
+  const unknown = render(null)
+  assert.doesNotMatch(unknown.body.textContent ?? '', /PREAMBLE|clients_reply/)
+  assert.equal(unknown.querySelector('textarea'), null)
+  assert.equal(button(unknown, i18n.t('compose.send', { ns: 'mailConnections' })), undefined)
+  assert.equal(unknown.querySelector<HTMLButtonElement>('[data-testid="approval-gate-open-confirm"]')?.disabled, true)
+})
+
+test('a previous or failed approval read cannot paint retained private context or open its source', () => {
+  for (const identity of ['previous', 'failed'] as const) {
+    const document = render('email', 'pending', false, identity)
+    assert.doesNotMatch(document.body.textContent ?? '', /PRIVATE|Exact reviewed|customer@example|PREAMBLE/)
+    assert.equal(document.querySelector('textarea'), null)
+    assert.equal(button(document, i18n.t('sender.openConversation', { ns: 'comms' })), undefined)
+    assert.equal(button(document, i18n.t('compose.send', { ns: 'mailConnections' })), undefined)
+  }
+})

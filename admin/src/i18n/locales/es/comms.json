@@ -17,7 +17,8 @@
     "mergeSuggestions": "Sugerencias de fusión",
     "lifecycle": "Ciclo de vida",
     "crmRecords": "Fichas",
-    "businessesAll": "Todas"
+    "businessesAll": "Todas",
+    "lists": "Listas"
   },
   "accounts": {
     "title": "Canales",
@@ -313,12 +314,22 @@
     "stageCount": "{{count}} clientes en esta etapa",
     "expand": "Desplegar {{name}}",
     "collapse": "Plegar {{name}}",
+    "attentionCount": "Conversaciones nuevas que necesitan atención: {{count}}",
     "reorderMailbox": "Mover {{label}}",
     "reorderInstructions": "Pulsa Espacio para seleccionar un buzón, usa las flechas para moverlo y pulsa Espacio para soltarlo. Pulsa Escape para cancelar.",
     "reorderPosition": "{{label}}, posición {{position}} de {{total}}.",
     "reorderCancelled": "Movimiento de {{label}} cancelado.",
     "expandRecords": "Expandir registros",
-    "collapseRecords": "Contraer registros"
+    "collapseRecords": "Contraer registros",
+    "addContacts": "Añadir contactos",
+    "newList": "Lista nueva",
+    "contactsMenu": "Añadir a Contactos",
+    "renameList": "Cambiar nombre",
+    "deleteList": "Eliminar lista",
+    "listMenu": "Más para {{name}}",
+    "listCount_one": "{{count}} contacto en esta lista",
+    "listCount_other": "{{count}} contactos en esta lista",
+    "listCount": "{{count}} contactos en esta lista"
   },
   "chips": {
     "label": "Filtros activos",
@@ -534,11 +545,20 @@
     "anAgent": "El agente",
     "questionChannelFor": "Preguntar a los compañeros en · {{agent}}",
     "questionOff": "No preguntar en un canal del proyecto",
-    "questionHelp": "Los compañeros pueden compartir una respuesta para el cliente indicado. El agente continuará la respuesta.",
+    "questionHelp": "Los compañeros pueden compartir una respuesta para el cliente indicado. Al compartirla, autorizan al agente a responder usando esa respuesta sin volver a pulsar Enviar.",
     "questionOpen": "Abrir el canal de preguntas",
     "questionUnavailable": "El canal de preguntas guardado ya no está disponible.",
     "questionToolDisabled": "Preguntar a compañeros está desactivado para este agente. Activa su herramienta de preguntas en",
-    "questionTools": "Herramientas del agente"
+    "questionTools": "Herramientas del agente",
+    "emailIntro": "Los agentes preparan respuestas para {{label}}. Revisa los correos propuestos y envíalos tú mismo.",
+    "emailModes": {
+      "on_request": "Bajo petición",
+      "draft": "Borrador"
+    },
+    "emailModeHelp": {
+      "on_request": "Lee y prepara borradores cuando se le pide. Revisa el correo y pulsa Enviar tú mismo.",
+      "draft": "Prepara respuestas a mensajes nuevos. Revisa cada correo y pulsa Enviar tú mismo."
+    }
   },
   "agentLine": {
     "on": "Respuestas automáticas activadas · {{agent}}",
@@ -557,7 +577,17 @@
     "openChannel": "Abrir canal",
     "activity": "Actividad del agente",
     "noResponder": "Ya ningún agente responde en este canal, así que no se pueden reanudar las respuestas automáticas.",
-    "changed": "La conversación ha cambiado. Revisa el mensaje más reciente e inténtalo de nuevo."
+    "changed": "La conversación ha cambiado. Revisa el mensaje más reciente e inténtalo de nuevo.",
+    "emailOnRequest": "{{agent}} prepara borradores bajo petición · una persona pulsa Enviar",
+    "emailOnDraft": "{{agent}} prepara borradores · una persona pulsa Enviar",
+    "emailWorking": "{{agent}} está preparando un borrador de correo…",
+    "emailAwaitingApproval": "{{agent}} preparó un correo para que lo revises y envíes",
+    "emailPausedByPerson": "Preparación de borradores pausada",
+    "emailPausedLimit": "Preparación de borradores pausada",
+    "emailLimitDetail": "Al reanudar se preparan nuevos borradores. Una persona sigue pulsando Enviar para cada correo.",
+    "emailPausedAuthority": "Borradores pausados: ningún administrador de esta cuenta ha autorizado al agente",
+    "emailResume": "Reanudar borradores",
+    "emailNoResponder": "Ya no hay ningún agente que prepare borradores para esta cuenta, por lo que no se puede reanudar."
   },
   "attachments": {
     "image": "Foto",
@@ -599,7 +629,7 @@
       },
       "agents": {
         "title": "Agentes que responden",
-        "body": "Un agente lee los documentos y las respuestas guardadas de tu equipo y después ayuda cuando se le pide, redacta borradores para aprobar o responde por sí mismo. Tú decides por canal."
+        "body": "Los agentes usan los documentos y las respuestas guardadas de tu equipo para ayudar cuando se les pide o preparar respuestas. El correo siempre espera a que una persona pulse Enviar; en otros canales puedes permitir respuestas automáticas."
       },
       "records": {
         "title": "Con quién hablas",
@@ -621,7 +651,7 @@
       },
       "answer": {
         "title": "Decide quién responde",
-        "body": "Las personas del equipo responden desde la Bandeja. Un agente también puede ayudar: lee tus documentos y respuestas guardadas y después ayuda cuando se le pide, redacta borradores para aprobar o responde por sí mismo.",
+        "body": "Las personas responden desde la bandeja de entrada. Los agentes pueden preparar correos para que una persona los revise y envíe; en otros canales también puedes permitir respuestas automáticas.",
         "open": "Elegir quién responde en {{channel}}",
         "docs": "Escribir lo que los agentes deben saber",
         "replies": "Respuestas guardadas",
@@ -720,5 +750,28 @@
     "billingUnavailable": "Los SMS prepago no están configurados en este servidor de Nessie, así que no se envió nada.",
     "unavailable": "Este número no puede enviar a ese destino ahora mismo, así que no se envió nada.",
     "failed": "No se pudo enviar el SMS. Vuelve a intentarlo."
+  },
+  "sender": {
+    "conversations": "{{count}} conversaciones",
+    "askAgent": "Pedir a {{agent}}",
+    "selected": "{{count}} correos seleccionados",
+    "all": "Los {{count}} correos",
+    "clear": "Quitar selección",
+    "instructions": "Instrucciones para el agente",
+    "placeholder": "Dile al agente qué revisar y cómo responder a estos correos…",
+    "prepare": "Preparar respuesta",
+    "noAgent": "Añade un agente de respuesta en la configuración de este canal de correo.",
+    "select": "Seleccionar correo: {{subject}}",
+    "openConversation": "Abrir conversación",
+    "retry": "Reintentar instrucción",
+    "retryHelp": "Reintenta recuperar esta instrucción antes de editarla.",
+    "replyTarget": "Correo al que se responde"
+  },
+  "activityHistory": {
+    "work": "Trabajo",
+    "started": "Inicio",
+    "updated": "Última actualización {{date}}",
+    "noUpdates": "El agente aún no ha publicado novedades.",
+    "open": "Abrir {{title}}"
   }
 }

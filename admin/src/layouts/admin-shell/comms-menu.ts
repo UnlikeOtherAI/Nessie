@@ -47,10 +47,17 @@ export const isCommsInboxRowActive = (row: CommsInboxCriteria, pathname: string,
 }
 
 /** What a Contacts destination opens: All, CRM records, Merge suggestions, or a lifecycle stage. */
-export type CommsContactsRow = { view: 'all' | 'records' | 'suggestions'; stage?: string; team?: string }
+export type CommsContactsRow = {
+  view: 'all' | 'records' | 'suggestions'
+  /** One of the team's lists, narrowing All to its members. */
+  list?: string
+  stage?: string
+  team?: string
+}
 
 export const commsContactsPath = (row: CommsContactsRow): string => {
   const params = new URLSearchParams({ view: row.view })
+  if (row.list) params.set('list', row.list)
   if (row.stage) params.set('stage', row.stage)
   if (row.team) params.set('team', row.team)
   return `/comms/customers?${params.toString()}`
@@ -78,5 +85,6 @@ export const isCommsContactsRowActive = (
         : 'all'
   const stage = view === 'all' ? (params.get('stage') ?? '') : ''
   if (view !== row.view || stage !== (row.stage ?? '')) return false
+  if ((params.get('list') ?? '') !== (row.list ?? '')) return false
   return !row.stage || (params.get('team') ?? '') === (row.team ?? '')
 }

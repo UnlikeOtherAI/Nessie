@@ -69,3 +69,11 @@ gate with zero skips and the headless Chromium journey on ports 5484/5485.
 The setup views fit 1024 × 954 and 390 × 844; move/Columns desktop proof uses
 1280 × 954. The journey makes no real provider calls and does not establish
 production configuration, live routing grants or a private CTO work run.
+
+The focused database placement gate is
+`DATABASE_URL=… pnpm exec turbo run test:linear-placement --filter=@nessie/team-admin --concurrency=1`.
+It includes managed moves and the SQL ownership regression: explicit project team
+ownership wins; legacy fallback matches `projectOwningTeamId`, selecting the first
+non-system team by creation time/id. Multiple anchored teams must not raise scalar
+subquery errors or admit a foreign team's All board. Apply the additive canonical
+team trigger migration before running it against an existing isolated database.

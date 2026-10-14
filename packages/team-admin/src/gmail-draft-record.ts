@@ -53,6 +53,8 @@ export type SendDraftInput = {
   connectionId?: string
   expectedFingerprint?: string
   holdMs?: number
+  /** Server-only agent receipt recheck; human routes do not supply this callback. */
+  authorizeAgentSend?: () => Promise<boolean>
 }
 
 export type SendDraftResult =

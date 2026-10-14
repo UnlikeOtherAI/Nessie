@@ -13,6 +13,13 @@ a screen, slide a layer, open an overlay, decide Back, or classify a route is
 the defect Rule zero names. If what you need is not here, extend the
 framework; do not go around it.
 
+The admin's declared routes compose `router.tsx` and the owning Clients route
+module `router-clients-routes.tsx`. The navigation totality and route code-splitting gates
+share the explicit module list in `scripts/lint-navigation-surfaces.mjs`; both
+check those declarations against the same surface and lazy-page registries. Splitting a route
+family must update this declared list, without discovering routes by scanning
+unrelated page files.
+
 ## Table of Contents
 
 The [mobile navigation review](mobile-navigation-review.md) records the Ionic

@@ -31,6 +31,7 @@ const makePrismaStub = (): {
       }),
     },
     mcpCatalogEntry: {
+      findUnique: async () => null,
       upsert: async (args: UpsertArgs) => {
         upserts.push(args)
         return args.create

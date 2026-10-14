@@ -38,6 +38,7 @@ export const findThreadForUser = async (
   /** The selected team: a thread of another team's room is not found. */
   teamId: string,
   uoaIdentity?: UoaSessionIdentity,
+  uoaTeamRoles?: Record<string, string>,
 ): Promise<
   (Thread & {
     channel: {
@@ -81,7 +82,7 @@ export const findThreadForUser = async (
     },
   })
   if (thread?.channel.systemChannelType === 'client_channel' && !(await resolveCommsActivityRoomAccess(prisma, {
-    channelId: thread.channel.id, organizationId, teamId, userId, uoaIdentity,
+    channelId: thread.channel.id, organizationId, teamId, userId, uoaIdentity, uoaTeamRoles,
   }))) return null
   const mailboxId = thread?.emailConversation?.mailboxId
     ?? (thread?.channel.systemChannelType === 'agent_email' ? thread.channel.agentMailbox?.id : null)

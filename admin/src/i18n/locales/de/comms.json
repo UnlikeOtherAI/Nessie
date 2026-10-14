@@ -17,7 +17,8 @@
     "mergeSuggestions": "Zusammenführungsvorschläge",
     "lifecycle": "Lebenszyklus",
     "crmRecords": "Daten",
-    "businessesAll": "Alle"
+    "businessesAll": "Alle",
+    "lists": "Listen"
   },
   "accounts": {
     "title": "Kanäle",
@@ -313,12 +314,22 @@
     "stageCount": "{{count}} Kunden in dieser Phase",
     "expand": "{{name}} ausklappen",
     "collapse": "{{name}} einklappen",
+    "attentionCount": "Neue Gespräche, die Aufmerksamkeit benötigen: {{count}}",
     "reorderMailbox": "{{label}} verschieben",
     "reorderInstructions": "Drücken Sie die Leertaste, um ein Postfach auszuwählen, verschieben Sie es mit den Pfeiltasten und legen Sie es mit der Leertaste ab. Escape bricht ab.",
     "reorderPosition": "{{label}}, Position {{position}} von {{total}}.",
     "reorderCancelled": "Verschieben von {{label}} abgebrochen.",
     "expandRecords": "Datensätze aufklappen",
-    "collapseRecords": "Datensätze zuklappen"
+    "collapseRecords": "Datensätze zuklappen",
+    "addContacts": "Kontakte hinzufügen",
+    "newList": "Neue Liste",
+    "contactsMenu": "Zu Kontakten hinzufügen",
+    "renameList": "Umbenennen",
+    "deleteList": "Liste löschen",
+    "listMenu": "Mehr zu {{name}}",
+    "listCount_one": "{{count}} Kontakt in dieser Liste",
+    "listCount_other": "{{count}} Kontakte in dieser Liste",
+    "listCount": "{{count}} Kontakte in dieser Liste"
   },
   "chips": {
     "label": "Aktive Filter",
@@ -534,11 +545,20 @@
     "anAgent": "Der Agent",
     "questionChannelFor": "Kollegen fragen in · {{agent}}",
     "questionOff": "Keinen Projektkanal fragen",
-    "questionHelp": "Kollegen können eine Antwort für den genannten Kunden teilen. Der Agent setzt dann die Antwort fort.",
+    "questionHelp": "Kollegen können eine Antwort für den genannten Kunden teilen. Damit darf der Agent diese Antwort verwenden und dem Kunden ohne erneutes Senden antworten.",
     "questionOpen": "Fragekanal öffnen",
     "questionUnavailable": "Der gespeicherte Fragekanal ist nicht mehr verfügbar.",
     "questionToolDisabled": "Fragen an Kollegen sind für diesen Agenten deaktiviert. Aktivieren Sie das Fragewerkzeug unter",
-    "questionTools": "Agentenwerkzeuge"
+    "questionTools": "Agentenwerkzeuge",
+    "emailIntro": "Agenten bereiten Antworten für {{label}} vor. Prüfen und senden Sie die vorgeschlagenen E-Mails selbst.",
+    "emailModes": {
+      "on_request": "Auf Anfrage",
+      "draft": "Entwurf"
+    },
+    "emailModeHelp": {
+      "on_request": "Liest und erstellt Entwürfe auf Anfrage. Prüfen Sie die E-Mail und klicken Sie selbst auf Senden.",
+      "draft": "Bereitet Antworten auf neue Nachrichten vor. Prüfen Sie jede E-Mail und klicken Sie selbst auf Senden."
+    }
   },
   "agentLine": {
     "on": "Automatische Antworten an · {{agent}}",
@@ -557,7 +577,17 @@
     "openChannel": "Kanal öffnen",
     "activity": "Agentenaktivität",
     "noResponder": "Auf diesem Kanal antwortet kein Agent mehr, daher können automatische Antworten nicht fortgesetzt werden.",
-    "changed": "Die Unterhaltung hat sich geändert. Prüfen Sie die neueste Nachricht und versuchen Sie es erneut."
+    "changed": "Die Unterhaltung hat sich geändert. Prüfen Sie die neueste Nachricht und versuchen Sie es erneut.",
+    "emailOnRequest": "{{agent}} erstellt Entwürfe auf Anfrage · eine Person klickt auf Senden",
+    "emailOnDraft": "{{agent}} bereitet Entwürfe vor · eine Person klickt auf Senden",
+    "emailWorking": "{{agent}} bereitet einen E-Mail-Entwurf vor…",
+    "emailAwaitingApproval": "{{agent}} hat eine E-Mail zum Prüfen und Senden vorbereitet",
+    "emailPausedByPerson": "Entwürfe pausiert",
+    "emailPausedLimit": "Entwürfe pausiert",
+    "emailLimitDetail": "Beim Fortsetzen werden neue Entwürfe erstellt. Jede E-Mail muss weiterhin eine Person mit Senden verschicken.",
+    "emailPausedAuthority": "Entwürfe pausiert: Niemand mit Verwaltungsrechten für dieses Konto hat den Agenten autorisiert",
+    "emailResume": "Entwürfe fortsetzen",
+    "emailNoResponder": "Für dieses Konto erstellt kein Agent mehr Entwürfe. Die Erstellung kann daher nicht fortgesetzt werden."
   },
   "attachments": {
     "image": "Foto",
@@ -599,7 +629,7 @@
       },
       "agents": {
         "title": "Agenten, die antworten",
-        "body": "Ein Agent liest die Dokumente und gespeicherten Antworten Ihres Teams und hilft dann auf Nachfrage, entwirft zur Freigabe oder antwortet selbst. Sie entscheiden pro Kanal."
+        "body": "Agenten nutzen die Dokumente und gespeicherten Antworten Ihres Teams, um auf Anfrage zu helfen oder Antworten vorzubereiten. E-Mails warten immer darauf, dass eine Person auf Senden klickt. Auf anderen Kanälen können Sie automatische Antworten erlauben."
       },
       "records": {
         "title": "Mit wem Sie sprechen",
@@ -621,7 +651,7 @@
       },
       "answer": {
         "title": "Entscheiden, wer antwortet",
-        "body": "Teammitglieder antworten aus dem Posteingang. Ein Agent kann mithelfen: Er liest Ihre Dokumente und gespeicherten Antworten und hilft dann auf Nachfrage, entwirft zur Freigabe oder antwortet selbst.",
+        "body": "Personen antworten aus dem Posteingang. Agenten können E-Mail-Antworten vorbereiten, die eine Person prüft und sendet. Auf anderen Kanälen können Sie auch automatische Antworten erlauben.",
         "open": "Wählen, wer auf {{channel}} antwortet",
         "docs": "Aufschreiben, was Agenten wissen sollen",
         "replies": "Gespeicherte Antworten",
@@ -720,5 +750,28 @@
     "billingUnavailable": "Prepaid-SMS sind auf diesem Nessie-Server nicht eingerichtet, daher wurde nichts gesendet.",
     "unavailable": "Diese Nummer kann gerade nicht an dieses Ziel senden, daher wurde nichts gesendet.",
     "failed": "Die SMS konnte nicht gesendet werden. Versuchen Sie es erneut."
+  },
+  "sender": {
+    "conversations": "{{count}} Unterhaltungen",
+    "askAgent": "{{agent}} fragen",
+    "selected": "{{count}} ausgewählte E-Mails",
+    "all": "Alle {{count}} E-Mails",
+    "clear": "Auswahl aufheben",
+    "instructions": "Anweisungen für den Agenten",
+    "placeholder": "Sagen Sie dem Agenten, was er prüfen und wie er auf diese E-Mails antworten soll…",
+    "prepare": "Antwort vorbereiten",
+    "noAgent": "Fügen Sie in den Einstellungen dieses E-Mail-Kanals einen antwortenden Agenten hinzu.",
+    "select": "E-Mail auswählen: {{subject}}",
+    "openConversation": "Unterhaltung öffnen",
+    "retry": "Anweisung erneut versuchen",
+    "retryHelp": "Versuchen Sie erneut, die Anweisung wiederherzustellen, bevor Sie sie bearbeiten.",
+    "replyTarget": "Antwort auf diese E-Mail"
+  },
+  "activityHistory": {
+    "work": "Arbeit",
+    "started": "Gestartet",
+    "updated": "Letzte Aktualisierung {{date}}",
+    "noUpdates": "Noch keine Neuigkeiten vom Agenten.",
+    "open": "{{title}} öffnen"
   }
 }

@@ -224,6 +224,8 @@ export { buildNessieResourcePath } from './resource-links.js'
 export * from './comms-crm-records.js'
 
 export * from './comms-customer-imports.js'
+export * from './comms-contact-lists.js'
+export * from './comms-import-sources.js'
 
 export * from './subscription-model-catalog.js'
 
@@ -249,4 +251,8 @@ export * from './email-attachments.js'
 export * from './email-trigger-setup.js'
 export * from './email-trigger-replies.js'
 
+export * from './customer-comms-senders.js'
+export * from './catalog-content-review.js'
+export * from './agent-skills.js'
+export * from './app-curation.js'
 export * from './crm-option-style.js'

@@ -122,3 +122,16 @@ CI still needs to pass on the final integrated tree. After deployment, perform
 Designer recovery before changing its
 admitted baseline, then the fresh decision/correction, support answer and PA
 sender controls. Cleanup remains conditional on successful live verification.
+
+### Main integration policy checkpoint (not deployed or a live pass)
+
+The reviewed merge with main `1059e73e` retains ordinary Clients email Draft/On
+request and human Send, including legacy auto rows. The requested support
+continuation is narrower: a colleague's intentional Share answer authorizes one
+fresh, server-bound original-customer reply without another Send. Account/recipient
+context and this consequence are visible before sharing. Current target/role,
+grantor, monitor, staff entitlement, signed receipt fences, disclosure checks and
+durable send claims remain required; generic runs/cards cannot borrow this scope.
+Shared Email setup exposes Draft rather than an unrestricted automatic option.
+Private PA exact-sender owner consent remains separate. Focused merged behavioral
+and rendered gates are pending; this checkpoint does not change any live outcome above.

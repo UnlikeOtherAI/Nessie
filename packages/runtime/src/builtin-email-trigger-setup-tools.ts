@@ -32,9 +32,12 @@ export const EMAIL_TRIGGER_SETUP_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
       + 'A private PA watch preserves account routing and legacy notifications. Its senderAccount is the allowed '
       + 'correspondent, never an outgoing From override. Draft or automatic PA reply preferences require that '
       + 'correspondent; automatic sending still needs separate exact owner approval on the trigger page. '
-      + 'For an enrolled shared mailbox, draft/automatic uses the existing Clients role writer and returns its '
+      + 'For an enrolled shared mailbox, draft uses the existing Clients role writer and returns its '
       + 'derived source, never a fake trigger. It does not replace another reader or responder, clear folder rules, '
-      + 'grant mailbox/tool access, or approve sending. Clients replies use the agent’s saved Instructions tab.',
+      + 'grant mailbox/tool access, or approve sending. Clients replies use the agent’s saved Instructions tab. '
+      + 'Shared Clients email has no standing automatic option; ordinary drafts require human Send. '
+      + 'Use email_account_clients_access to configure Ask colleagues in. Only an intentional human Share answer '
+      + 'authorizes its exact fresh customer-question reply without another Send; disclosure review still applies.',
     inputSchema: EmailTriggerSetupInputSchema,
     parameters: { type: 'object', properties: {
       agentId: { type: 'string', description: 'Agent from agent_list.' },

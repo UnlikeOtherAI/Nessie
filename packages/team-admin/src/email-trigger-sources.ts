@@ -89,7 +89,7 @@ export const readClientsEmailTriggerSources = async (
     if (reach !== 'allowed') continue
     result.push({ source: 'clients_email', endpointId: row.endpoint.id, agentId,
       accountId: row.endpoint.mailboxConnectionId, label: row.endpoint.label,
-      mode: row.mode as 'draft' | 'auto', status: row.endpoint.status as 'active' | 'read_only',
+      mode: 'draft', status: row.endpoint.status as 'active' | 'read_only',
       settingsUrl: `/comms/accounts/${row.endpoint.id}`,
       receivesInbox: row.endpoint.status === 'active' && clientsResponderOwnsMailArrival(
         row.endpoint.mailboxConnection?.mailAutomationSettings, viewer.teamId, 'INBOX', agentId) })
@@ -141,7 +141,7 @@ export const readEmailTriggerSetupOptions = async (
       ...(readerName && currentReader ? { currentReader: { agentId: currentReader.id, name: readerName.name } } : {}),
       ...(clientsAllowed ? { clientsEndpointId: endpoint.id } : {}),
       ...(primary ? { clientsResponder: { agentId: primary.agentId, name: primary.agent.name,
-        mode: primary.mode as 'draft' | 'auto' } } : {}),
+        mode: 'draft' as const } } : {}),
     })
   }
   return { accounts, correspondents: records.map(({ account, label }) => ({ account, label })) }

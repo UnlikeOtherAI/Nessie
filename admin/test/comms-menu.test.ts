@@ -127,7 +127,7 @@ test('the phone menu page shows every section with its open counts', () => {
   assert.match(markup, /data-menu-label="Inbox"><button[^>]+aria-expanded="true"/)
   assert.match(markup, /data-menu-label="Contacts"><button[^>]+aria-expanded="true"/)
   assert.match(markup, /data-menu-label="Businesses"><button[^>]+aria-expanded="true"/)
-  assert.match(markup, /aria-label="Add contact"/)
+  assert.match(markup, /aria-label="Add to Contacts"/)
   assert.match(markup, /aria-label="Connect a mailbox"/)
   assert.match(markup, /href="\/mail\/gmail\/00000000-0000-4000-8000-0000000000a1"/)
   assert.doesNotMatch(markup, /href="[^"]*"[^>]*>Contacts</)

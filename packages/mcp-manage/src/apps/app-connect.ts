@@ -162,7 +162,7 @@ const learnAuthFromServer = async (
     select: { appSource: true },
     where: { id: entry.id },
   })
-  if (row?.appSource !== 'mcp_registry') return null
+  if (row?.appSource !== 'mcp_registry' && row?.appSource !== 'nessie_catalog') return null
   const endpoint = instanceEndpointUrl(instance, entry)
   if (!endpoint) return null
 
