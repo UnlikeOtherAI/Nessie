@@ -57,8 +57,8 @@ and content retained; titles are not repeated in a separate link field. A model 
 link without mistaking a `link=` field label for part of its destination.
 The shared prompt still distinguishes that field label in other tool results;
 this output correction does not add or change stable instructions.
-The focused non-DB gate is `test:document-links` through Turbo for
-`@nessie/worker`, with `DATABASE_URL` exported and concurrency two;
+The focused gate is `test:document-links` through Turbo for knowledge, API and
+worker, with an exclusive migrated `DATABASE_URL` exported and concurrency one;
 the worker must then be rebuilt.
 Successful document composition settles its final filename and authorized target
 in the same claim-fenced update as the saved page/version. Partial streaming

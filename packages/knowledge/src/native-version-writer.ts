@@ -10,6 +10,7 @@ import { KnowledgePageRevisionConflictError } from './types.js'
 import { mergeVersionDisclosure, persistVersionDisclosure } from './version-disclosure.js'
 import { announceVersionCreated, type NativeKnowledgeProviderOptions } from './version-events.js'
 import { coreDocumentFilename } from './agent-core-contract.js'
+import { loadAmendmentBase } from './native-amendment-base.js'
 import type {
   AddFileVersionInput,
   CreatePageInput,
@@ -415,6 +416,7 @@ export const updatePage = async (
     // has refused content on a folder since folders became a kind; this is the
     // same rule on the update path, which it was missing.
     const contentChanged = input.body !== undefined || input.bodyRef !== undefined
+      || input.baseVersionId !== undefined
       || input.basisScopes !== undefined || input.disclosureSources !== undefined
       || input.title !== undefined || input.summary !== undefined || input.labels !== undefined
     if (existing.kind === 'folder'
@@ -426,9 +428,7 @@ export const updatePage = async (
       && existing.kind === 'document' && input.authorType === 'user'
     let written: Parameters<typeof announceVersionCreated>[3] | null = null
     if (createsVersion) {
-      const previous = await tx.knowledgePageVersion.findFirst({
-        where: { pageId }, orderBy: { versionNumber: 'desc' }, include: versionInclude,
-      })
+      const previous = await loadAmendmentBase(tx, existing, input)
       const version = await tx.knowledgePageVersion.create({
         data: {
           pageId,

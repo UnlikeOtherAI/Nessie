@@ -118,9 +118,9 @@ export const findTransferBasisRefusal = async (
     input.pageIds.map((id) => Prisma.sql`${id}::uuid`),
   )}]`
 
-  // An unknown author is refused before any scope arithmetic: nobody may read
-  // material whose source author the disclosure trail could not name, so no
-  // destination can be the right one.
+  // An unknown author is refused before any destination arithmetic. Reading
+  // inside a currently held source room never supplies its missing release
+  // authority, so no transfer destination can be authorized by that read.
   const unknownAuthor = await tx.$queryRaw<UnknownAuthorRow[]>(Prisma.sql`
     SELECT p.id AS page_id, p.title, v.id AS version_id
     FROM knowledge_page_version_disclosure_sources d

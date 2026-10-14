@@ -6,6 +6,7 @@ type PageFixtureOverrides = Partial<{
   id: string
   spaceId: string
   title: string
+  kind: 'document' | 'file' | 'folder' | 'spreadsheet'
   sensitivityTier: 'normal' | 'sensitive' | 'restricted'
   privateToAgentId: string | null
   attachmentId: string | null
@@ -20,7 +21,7 @@ export const buildPageRow = (overrides: PageFixtureOverrides = {}) => ({
   title: overrides.title ?? 'Runbook',
   summary: null,
   metadata: null,
-  kind: 'document',
+  kind: overrides.kind ?? 'document',
   parentPageId: null,
   position: 0,
   status: 'published',

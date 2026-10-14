@@ -8,7 +8,8 @@ import {
 } from '@nessie/retrieval'
 import { mapPage, pageInclude } from './native-mappers.js'
 import { readableSpaceIdsSqlForViewer } from './native-search-access.js'
-import { readableKnowledgePageVersionsWhere } from './version-disclosure-where.js'
+import { readableSearchVersionJoin } from './readable-search-version.js'
+import { readableKnowledgePageFromVersions } from './readable-page.js'
 import type { SpaceViewer } from './access.js'
 import type {
   HybridSearchPagesInput,
@@ -81,15 +82,11 @@ const sharedChunkWhere = (input: HybridSearchPagesInput): Prisma.Sql => {
   `
 }
 
-// Only the latest version's chunks are current; older versions' chunk rows
-// must never surface in search.
-const latestVersionJoin = Prisma.sql`
-  JOIN LATERAL (
-    SELECT id FROM knowledge_page_versions v
-    WHERE v.page_id = c.page_id
-    ORDER BY v.version_number DESC
-    LIMIT 1
-  ) lv ON lv.id = c.version_id
+// A viewer holding all sources searches the latest version. Others search only
+// an authorized published version, without admitting the private draft chunks.
+const selectedVersionJoin = (input: HybridSearchPagesInput): Prisma.Sql => Prisma.sql`
+  ${readableSearchVersionJoin(input.disclosureViewer, input.publishedOnly)}
+  JOIN knowledge_page_versions selected ON selected.id = c.version_id AND selected.id = visible_version.id
 `
 
 const runLexicalQuery = (
@@ -100,10 +97,10 @@ const runLexicalQuery = (
   prisma.$queryRaw<ChunkCandidateRow[]>(Prisma.sql`
     SELECT c.id, c.page_id AS "pageId", c.content,
            c.start_offset AS "startOffset", c.end_offset AS "endOffset",
-           p.updated_at AS "updatedAt"
+           CASE WHEN access.full_access THEN p.updated_at ELSE visible_version.created_at END AS "updatedAt"
     FROM knowledge_page_chunks c
     JOIN knowledge_pages p ON p.id = c.page_id
-    ${latestVersionJoin}
+    ${selectedVersionJoin(input)}
     WHERE ${sharedChunkWhere(input)}
       AND c.search_vector @@ websearch_to_tsquery('english', ${query})
     ORDER BY ts_rank_cd(c.search_vector, websearch_to_tsquery('english', ${query})) DESC
@@ -118,10 +115,10 @@ const runSemanticQuery = (
   prisma.$queryRaw<ChunkCandidateRow[]>(Prisma.sql`
     SELECT c.id, c.page_id AS "pageId", c.content,
            c.start_offset AS "startOffset", c.end_offset AS "endOffset",
-           p.updated_at AS "updatedAt"
+           CASE WHEN access.full_access THEN p.updated_at ELSE visible_version.created_at END AS "updatedAt"
     FROM knowledge_page_chunks c
     JOIN knowledge_pages p ON p.id = c.page_id
-    ${latestVersionJoin}
+    ${selectedVersionJoin(input)}
     WHERE ${sharedChunkWhere(input)}
       AND c.embedding IS NOT NULL
       ${input.embeddingModel
@@ -264,11 +261,14 @@ export const searchNativePagesHybrid = async (
       organizationId: input.organizationId,
       deletedAt: null,
       status: { not: 'archived' },
-      ...readableKnowledgePageVersionsWhere(input.disclosureViewer),
     },
-    include: pageInclude,
+    include: { ...pageInclude, versions: { ...pageInclude.versions, take: undefined } },
   })
-  const pagesById = new Map(pages.map((page) => [page.id, mapPage(page)]))
+  const readable = pages.map(page =>
+    readableKnowledgePageFromVersions(
+      mapPage(page), page.versions, input.disclosureViewer ?? null, input.publishedOnly,
+    ))
+  const pagesById = new Map(readable.filter(page => page !== null).map(page => [page.id, page]))
 
   const hits: KnowledgeSearchHit[] = grouped
     .map((group): KnowledgeSearchHit | null => {

@@ -42,7 +42,7 @@ export const PagePreview = ({
   bodyQuery,
   breadcrumbPages,
   archivePending,
-  canWrite,
+  canWrite: writeAllowed,
   onBack,
   onArchive,
   onBrowseRoot,
@@ -55,6 +55,7 @@ export const PagePreview = ({
   spaceName,
 }: PagePreviewProps) => {
   const { t } = useTranslation('knowledgeContent')
+  const canWrite = writeAllowed && !page.publishedReadOnly
   const commentsComposerRef = useRef<HTMLTextAreaElement>(null)
   const attachmentPickerRef = useRef<HTMLInputElement>(null)
   const [archiveConfirmOpen, setArchiveConfirmOpen] = useState(false)
@@ -84,7 +85,7 @@ export const PagePreview = ({
           priority: 110,
         } satisfies PageHeaderAction]
       : []),
-    {
+    ...(!page.publishedReadOnly ? [{
       compact: true,
       icon: 'history',
       id: 'history',
@@ -92,7 +93,7 @@ export const PagePreview = ({
       onSelect: onOpenHistory,
       priority: 40,
       title: t('versionHistory'),
-    },
+    } satisfies PageHeaderAction] : []),
     ...(canWrite
       ? [{
           compact: true,
@@ -197,6 +198,7 @@ export const PagePreview = ({
           </QueryState>
         </div>
 
+        {!page.publishedReadOnly ? <>
         <BacklinksPanel pageId={page.id} />
         <AttachmentsDrawer
           canWrite={canWrite}
@@ -209,6 +211,7 @@ export const PagePreview = ({
         <div className="mt-8 border-t border-[color:var(--sep)] pt-6" id="knowledge-page-comments">
         <CommentsSection canResolve={canWrite} composerRef={commentsComposerRef} pageId={page.id} />
         </div>
+        </> : null}
         </div>
       </>
       <ConfirmDialog
