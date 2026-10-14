@@ -238,9 +238,47 @@ builtin tool both call ([personal-assistant tools](personal-assistant-tools.md))
 `newsletter_content_set`, `newsletter_send`, `newsletter_schedule` /
 `_unschedule`, `newsletter_resend`, `newsletter_report_read`,
 `newsletter_recipients_read`, `newsletter_template_list` / `_save`. Sending
-and scheduling ask a person first. The newsletter designer beside the canvas
-is the Agent Designer's chat with tools that edit the open document in the
-browser; the person's Done saves it.
+and scheduling ask a person first.
+
+### The newsletter designer
+
+The designer beside the canvas is the Agent Designer's chat panel and loop
+with seven tools that edit the email open in the browser
+(`POST /api/comms/newsletter/designer/chat`, `NEWSLETTER_DESIGNER_TOOLS`):
+`email_set`, `email_insert_block`, `email_update_block`,
+`email_move_block`, `email_remove_block`, `email_set_style` and
+`email_set_subject`. The person's Done saves what it made.
+
+- **The request carries the email**: the conversation, the document as it is
+  on the canvas, the subject and preview text, and the team's pictures by id
+  and name. The route reads and writes no campaign. It answers a member of
+  the selected Clients team, behind the Designer's budget gate, on the
+  Designer's model (`resolveDesignerModel`), in at most eight turns.
+- **The model writes a compact form**: a block's kind and its settings, and a
+  Text block's words as markup — paragraphs, lists, a quotation, bold, italic
+  and links (`newsletter-designer-markup.ts`). That one conversion produces
+  only what `NEWSLETTER_RICH_TEXT` allows, and reads rich text back as the
+  same markup, which is how the model is shown the email: JSON with every
+  block's id. A sentence that begins with a date ("10. října…") is not a
+  numbered list.
+- **Every call is made on the server's copy first**
+  (`runNewsletterDesignerCall`). Its tool result is whether the change could
+  be made; a refusal begins "Not changed" and says why — a block id that is
+  not there lists the ones that are, a picture nobody listed, a font that is
+  not a Google Fonts family, a Columns block inside another — so the model
+  corrects itself in the same turn. A new block's id is the server's, told to
+  the model in the result.
+- **The browser makes the checked change** (`tool_call.done` carries the
+  operation; `applyNewsletterDesignerOperation`) on the email as it is on the
+  canvas then, with the function the server used and through the canvas's own
+  `applyDocument`, so it can be undone there and an edit the person made
+  meanwhile stays. A change the canvas can no longer take is sent with the
+  next message (`notApplied`) for the model to correct.
+- **One loop, two designers.** `api/src/services/chat-tool-loop.ts` is the
+  stream reader and the bounded rounds both the Agent Designer's sidebar and
+  this route run on, and `admin/src/facades/designer/chat-stream.ts` the
+  transport both hooks share (`useDesignerChat`,
+  `useNewsletterDesignerChat`). Neither has a copy of its own.
 
 ## Who may do what
 
@@ -257,5 +295,9 @@ a mailbox they may send from. Refusals carry a `NEWSLETTER_*` code
   schemas, team-admin, API and worker suites. The worker's covers the
   follow-up job and the trigger a choice installs
   (`worker/test/db/newsletter-follow-up*.test.ts`).
+- The designer: `packages/schemas` `newsletter-designer*.test.ts` (the
+  markup, each tool call and every refusal), `api/test/newsletter-designer.test.ts`
+  (the route and the loop with a scripted model, requests in several
+  languages and misspelled) and the admin's `test/newsletter-designer-chat*.test.ts`.
 - `pnpm --filter @nessie/admin test:e2e:newsletter`: every screen at desktop
   and phone width over a mocked API, and the click-through journeys.

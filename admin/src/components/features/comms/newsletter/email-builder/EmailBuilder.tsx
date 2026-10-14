@@ -20,7 +20,7 @@ import { BlockSettings, EmailStyleSettings } from './BlockSettings'
 import { EmailCanvas } from './EmailCanvas'
 import { EMAIL_WIDTH, PHONE_WIDTH } from './EmailRender'
 import { EmailPreviewDialog } from './EmailPreviewDialog'
-import { NewsletterDesignerChat } from './NewsletterDesignerChat'
+import { MockNewsletterDesignerChat } from './MockNewsletterDesignerChat'
 
 const WIDTHS = ['desktop', 'phone'] as const
 type Width = (typeof WIDTHS)[number]
@@ -170,7 +170,7 @@ export const EmailBuilder = ({ campaign, initialDesignerOpen, onDone }: {
           )}
         </div>
         <DesignerAssistantDock onOpen={() => setDesignerOpen(true)} open={designerOpen} openLabel={t('builder.designer.open')}>
-          <NewsletterDesignerChat campaignName={campaign.name} onClose={() => setDesignerOpen(false)} />
+          <MockNewsletterDesignerChat campaignName={campaign.name} onClose={() => setDesignerOpen(false)} />
         </DesignerAssistantDock>
       </div>
       {wide ? null : (
