@@ -79,6 +79,11 @@ export const formatRealtimeGapEvent = (reason: RealtimeGapReason = 'replay_trunc
 // client's Last-Event-ID watermark.
 const SHUTDOWN_SSE_FRAME = 'retry: 2000\nevent: shutdown\ndata: {}\n\n'
 
+/** Real ServerResponse ends once; repeated denial paths share that boundary. */
+export const endSseResponse = (response: SseResponseSink): void => {
+  if (!response.writableEnded) response.end?.()
+}
+
 // Fastify 5.8.4 leaves `forceCloseConnections` at `'idle'` — verified in
 // `node_modules/fastify/lib/server.js:131-137`, where a non-boolean option
 // becomes `'idle'` on any Node that exposes `server.closeIdleConnections()`.
@@ -94,7 +99,7 @@ export const endSseConnectionForShutdown = (response: SseResponseSink): void => 
     }
 
     response.write(SHUTDOWN_SSE_FRAME)
-    response.end?.()
+    endSseResponse(response)
   } catch {
     // The peer already went away; nothing left to drain on this socket.
   }

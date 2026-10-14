@@ -335,7 +335,8 @@ test('matched transient scope failures retain replay while unrelated scopes prog
     },
   })
   const connection = createUserConnection(written)
-  connection.response.end = () => { ended += 1 }
+  connection.response.writableEnded = false
+  connection.response.end = () => { ended += 1; connection.response.writableEnded = true }
   delivery.userSseConnections.add(connection)
   const hydration = createConnectionHydration({
     threadSseConnections: delivery.threadSseConnections, userSseConnections: delivery.userSseConnections,
@@ -349,9 +350,11 @@ test('matched transient scope failures retain replay while unrelated scopes prog
   await hydration.resyncRegisteredConnections()
   assert.equal(connection.lastEventId, 1n, 'irrelevant subscription rows do not block useful replay')
   assert.equal(written.length, 0)
-  assert.equal(ended, 1, 'a matched-but-unavailable scope requires fresh transport admission')
+  assert.equal(ended, 1, 'a matched-but-unavailable scope ends the real response boundary once')
   unavailable = false
   clock.advancePastTtl()
+  // The reconnect obtains a fresh ServerResponse after HTTP re-admission.
+  connection.response = { ...connection.response, writableEnded: false }
   await hydration.resyncRegisteredConnections()
   assert.equal(connection.lastEventId, 2n)
   assert.equal(written.length, 1, 'the withheld row replays without another live event')

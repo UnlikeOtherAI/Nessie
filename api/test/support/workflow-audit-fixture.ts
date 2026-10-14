@@ -34,4 +34,3 @@ export const seedWorkflowAudit = async (t: TestContext) => {
   })
   return { prisma, org, team, sibling, actor, installation, other, extraUserIds }
 }
-

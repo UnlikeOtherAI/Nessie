@@ -1,4 +1,4 @@
-import { formatLiveUserSseEvent, formatUserSseEvent, writeThreadSseEvent } from './sse-frames.js'
+import { endSseResponse, formatLiveUserSseEvent, formatUserSseEvent, writeThreadSseEvent } from './sse-frames.js'
 export { endSseConnectionForShutdown, formatSseEvent, formatUserSseEvent, formatRealtimeGapEvent, REALTIME_GAP_EVENT } from './sse-frames.js'
 import { shouldDeliverWsNotification } from './notification-scope-entitlements.js'
 export { shouldDeliverWsNotification } from './notification-scope-entitlements.js'
@@ -208,13 +208,13 @@ export const createWsNotificationDelivery = (input: {
         (await input.entitlements?.resolveThreadChannelId?.(connection.threadId)) ?? null
       if (connection.channelId === null) {
         connection.authorityInterrupted = true
-        connection.response.end?.()
+        endSseResponse(connection.response)
         return false
       }
     }
     const allowed = await gatesFor(connection, viewer).channel(connection.channelId)
     connection.authorityInterrupted = !allowed
-    if (!allowed) connection.response.end?.()
+    if (!allowed) endSseResponse(connection.response)
     return allowed
   }
 
@@ -226,7 +226,7 @@ export const createWsNotificationDelivery = (input: {
   const userConnectionStillAdmitted = async (connection: UserSseConnection): Promise<boolean> => {
     const allowed = await gatesFor(connection, connection).organization(connection.organizationId)
     connection.authorityInterrupted = !allowed
-    if (!allowed) connection.response.end?.()
+    if (!allowed) endSseResponse(connection.response)
     return allowed
   }
 
@@ -389,7 +389,7 @@ export const createWsNotificationDelivery = (input: {
       if (!shouldDeliver) {
         if (matchesSubscription(connection, notification.scopes)) {
           connection.authorityInterrupted = true
-          connection.response.end?.()
+          endSseResponse(connection.response)
         }
         continue
       }
@@ -475,7 +475,7 @@ export const createWsNotificationDelivery = (input: {
       })
       if (!deliver && matchesSubscription(connection, scopes)) {
         connection.authorityInterrupted = true
-        connection.response.end?.()
+        endSseResponse(connection.response)
       }
       return deliver
     },

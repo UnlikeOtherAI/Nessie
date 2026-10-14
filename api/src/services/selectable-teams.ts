@@ -39,8 +39,10 @@ export const loadSelectableTeams = async (
   })
   // Ordinary SSO memberships/names remain in the canonical uoaTeams directory.
   // Only Nessie's organization-wide audience flags need a supplemental doorway.
+  const organizationWideTeams = teams.filter((team) => team.organizationWide)
+  if (organizationWideTeams.length === 0) return []
   const subjectDeps = withUoaOrgRosterSubjectAssertion(organization.externalOrgId, input.identity, deps)
-  return Promise.all(teams.filter((team) => team.organizationWide).map(async (team) => {
+  return Promise.all(organizationWideTeams.map(async (team) => {
     if (!team.externalTeamId) throw new UoaRosterUnavailableError('The team has no UnlikeOtherAI binding.')
     const header = await readUoaOrganizationTeam({ externalOrgId: organization.externalOrgId!,
       externalTeamId: team.externalTeamId }, subjectDeps)
