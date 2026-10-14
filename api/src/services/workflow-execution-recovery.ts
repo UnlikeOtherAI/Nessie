@@ -1,7 +1,8 @@
 import type { PrismaClient } from '@prisma/client'
 import { selectedTeamIdOf } from '@nessie/db'
 import { resolveLiveEntitlementDecision } from '@nessie/runtime'
-import { canActorStartWorkflowRun, loadWorkflowExecutionActorContext } from '@nessie/team-admin'
+import { canActorStartWorkflowRun, isWorkflowAdmin, loadWorkflowAdmissionActorContext,
+  loadWorkflowExecutionActorContext } from '@nessie/team-admin'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import { retryWorkflowRun } from './workflow-runs.js'
 import { mapUoaMemberRole } from './uoa-roles.js'
@@ -11,6 +12,7 @@ const refreshRecoveryAuthority = async (
   prisma: PrismaClient,
   original: AuthorizedActionContext,
   installationId: string,
+  requireAdministrator = false,
 ): Promise<AuthorizedActionContext> => {
   if (original.actor.actorType === 'service' && original.actor.actorId === installationId) return original
   if (original.actor.actorType !== 'user') throw new Error('Workflow recovery authority unavailable')
@@ -36,6 +38,9 @@ const refreshRecoveryAuthority = async (
   if (!await canActorStartWorkflowRun(prisma, refreshed, installationId)) {
     throw new Error('Workflow recovery installation authority unavailable')
   }
+  if (requireAdministrator && !isWorkflowAdmin(refreshed)) {
+    throw new Error('Workflow retry requester no longer has administration authority')
+  }
   return refreshed
 }
 
@@ -45,12 +50,16 @@ export const sweepWorkflowExecutionIdentityFailures = async (prisma: PrismaClien
     where: { status: 'failed', summary: 'Workflow execution actor does not match its durable origin.',
       retries: { none: {} }, stepRuns: { none: {} } },
     orderBy: [{ updatedAt: 'asc' }, { id: 'asc' }], take: 50,
-    select: { id: true, installationId: true },
+    select: { id: true, installationId: true, retriedFromWorkflowRunId: true },
   })
   for (const failure of failures) {
     try {
       const original = await refreshRecoveryAuthority(prisma,
         await loadWorkflowExecutionActorContext(prisma, failure.id), failure.installationId)
+      if (failure.retriedFromWorkflowRunId) {
+        await refreshRecoveryAuthority(prisma,
+          await loadWorkflowAdmissionActorContext(prisma, failure.id), failure.installationId, true)
+      }
       await retryWorkflowRun(prisma, {
         actor: { actorId: failure.installationId, actorType: 'service', roles: ['system'] },
         tenant: original.tenant,
@@ -61,7 +70,8 @@ export const sweepWorkflowExecutionIdentityFailures = async (prisma: PrismaClien
       // Admission may temporarily be full, or historical authority absent.
       // Preserve the failed record and rotate it behind other recoverable work.
       await prisma.workflowRun.updateMany({ where: { id: failure.id, status: 'failed' },
-        data: { updatedAt: new Date() } })
+        data: { updatedAt: new Date(),
+          errorMessage: 'Workflow recovery is waiting for current execution and requester authority or an overlap slot.' } })
     }
   }
 }

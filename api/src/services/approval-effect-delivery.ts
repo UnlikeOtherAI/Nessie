@@ -72,5 +72,13 @@ export const sweepApprovalEffects = async (prisma: PrismaClient): Promise<void> 
       ] },
     orderBy: [{ effectRetryAt: 'asc' }, { resolvedAt: 'asc' }, { id: 'asc' }], take: 50, select: { id: true },
   })
-  for (const approval of pending) await deliverApprovalEffect(prisma, approval.id)
+  for (const approval of pending) {
+    try {
+      await deliverApprovalEffect(prisma, approval.id)
+    } catch {
+      // A claim/read/storage failure affects this intent only. Its lease or
+      // retry remains durable, and the rest of the batch still makes progress.
+      console.error('[approval-effects] effect delivery failed', approval.id)
+    }
+  }
 }

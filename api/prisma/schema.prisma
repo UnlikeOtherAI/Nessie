@@ -5967,6 +5967,9 @@ model WorkflowStateEntry {
 model WorkflowRun {
   /// Server-captured execution authority, separate from subsequent operator attribution.
   executionActorContext         Json?                          @map("execution_actor_context")
+  admissionActorContext         Json?                          @map("admission_actor_context")
+  executionAdmittedAt           DateTime?                      @map("execution_admitted_at")
+  executionRecoveryRetryAt      DateTime?                      @map("execution_recovery_retry_at")
   id                            String                         @id @default(uuid()) @db.Uuid
   installationId                String                         @map("installation_id") @db.Uuid
   organizationId                String                         @map("organization_id") @db.Uuid
