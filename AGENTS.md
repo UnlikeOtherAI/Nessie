@@ -104,28 +104,11 @@ before changing their data, publishers, actions or layout.
 - Generated-document recovery uses `test:document-recovery` through Turbo and the headless `@nessie/admin` `test:e2e:document-recovery` journey; see [document recovery](docs/testing/document-recovery.md).
 - **The full testing standard** — why only the Turbo path is valid, the local worker-before-api ordering, the cross-platform isolated test runner and bounded `TURBO_CONCURRENCY` build limit, process/memory limits, the shared-database discipline (no global mutations, counts, or poller assumptions), Prisma-fake obligations, the mock-LLM harness, and the local SMTP/IMAP wire smoke: read [docs/standards/testing.md](docs/standards/testing.md) before writing or debugging any test.
 
-Hosted agent-mail Spam, chunked embeddings, Jev admission and seven-day retention follow
-[mail processing](docs/standards/agent-email-processing.md); run `test:agent-email-processing` through Turbo
-with an exclusive migrated `DATABASE_URL`.
-Attachment sending across Gmail, SMTP/IMAP and hosted agent mail uses `test:email-attachments` through Turbo with `DATABASE_URL` exported; see [attachment sending](docs/testing/email-attachments.md).
-
-Sender-grouped inbox history, selected-email instructions and reviewed exact replies follow
-[the sender inbox contract](docs/testing/sender-inbox.md); run the focused
-`test:clients-email` Turbo gate and local headless `test:e2e:comms-senders` journey.
-
-Clients' AI Email draft form and verbatim human reply actions follow [email reply verification](docs/testing/clients-ai-email.md).
-Clients' first SMS/email messages and sender-scoped compose action follow [first messages](docs/testing/clients-first-messages.md); run the focused `test:comms-start` Turbo gate with `DATABASE_URL` exported.
-
-Gmail frozen human Send and held-send recovery use `test:gmail-send-authorization`
-through Turbo with an exclusive `DATABASE_URL`; see [Google authorization](docs/standards/google-workspace.md#held-gmail-sends-and-verification).
+Mail processing, attachments, sender inboxes, Clients composition and Gmail Send recovery
+follow the [mail verification checklist](docs/standards/testing.md#mail-verification),
+which retains their focused Turbo gates and local headless journeys.
 
 Project-optional billing admission and null-safe root proof use `test:run-billing-origin` on API, runtime and worker through Turbo with `DATABASE_URL` exported; see [run budgets](docs/standards/tech-and-run-budgets.md).
-
-Shared email Clients responder intake, SMTP admission and loop protection use
-`test:clients-email` through Turbo with `DATABASE_URL` exported; see
-[connected mailboxes](docs/standards/connected-mailboxes.md#shared-mailbox-enrollment-in-clients).
-The same gate covers Clients activity-room reach and live team-access revocation;
-its local headless doorway journey is `test:e2e:clients-activity` on `@nessie/admin`.
 
 Fenced takeover of abandoned root reservations and checkpoint recovery use
 `test:run-recovery` through Turbo with an exclusive migrated `DATABASE_URL`; see
@@ -677,21 +660,10 @@ when one changes, the same turn updates it, not this section.
   `TOOL_CATEGORIES`; no surface infers a category from an id prefix.
   Read [`docs/standards/tool-categories.md`](docs/standards/tool-categories.md)
   before writing code here.
-- **An agent's mailbox is its own store.** Hosted agent email keeps mail in its
-  own tables with one backing channel per mailbox; routing, claiming, waking
-  and the send gate are all structural.
-  Read [`docs/emails.md`](docs/emails.md) for identities, sending consent and Spam,
-  and [`docs/standards/agent-email.md`](docs/standards/agent-email.md)
-  before writing code here. Focused server gates and the local headless inbox
-  journey are linked from [`docs/testing/agent-email-ui.md`](docs/testing/agent-email-ui.md).
-- **A connected mailbox is somebody else's store.** An agent working in a
-  mailbox somebody connected over SMTP/IMAP reaches it only through two
-  separate decisions — a per-`(connection, agent)` access row and, for a
-  personal mailbox, the effective user — and every send is approved and pinned.
-  Chat review pointers and draft handoffs stay content-free until the same
-  viewer-scoped Mail surface authorizes their live read or edit.
-  Read [`docs/standards/connected-mailboxes.md`](docs/standards/connected-mailboxes.md)
-  before writing code here.
+- **An agent's mailbox is its own store.** Read [agent email](docs/standards/agent-email.md)
+  before writing code here; its scope and verification section links the product contract and inbox journey.
+- **A connected mailbox is somebody else's store.** Read [connected mailboxes](docs/standards/connected-mailboxes.md)
+  before writing code here for the separate access/effective-user decisions, pinned send authority and content-free review doorways.
 - **A Facebook Page or Instagram account is a Clients channel through Meta's
   official API only.** One sealed token per Page, one owning organisation per
   account (a database index), a webhook verified before it is queued, a send
@@ -978,21 +950,9 @@ with exported `DATABASE_URL` and the CI test encryption ring; see
 [working-run messages](docs/standards/working-run-messages.md).
 
 
-Incoming mailbox actions share the account-detail UI and callable
-`email_account_actions_read` / `email_account_actions_set` tools for the PA and
-Agent Designer. `email_account_sync_settings` mirrors recovery cadence read/set/reset;
-mutating mail controls require a live requester and fresh UOA authority.
-`email_account_clients_access` mirrors named Clients reply roles on enrolled mailboxes;
-legacy helper controls remain helper-only, and a second primary responder is refused. Whole mailbox
-defaults to No action and cannot inherit; Sent folders default to No action but
-accept explicit choices. See
-[connected mailboxes](docs/standards/connected-mailboxes.md#conversational-incoming-actions).
-
-Its explicit project-question target and the bounded `clients_ask`/human-answer continuation follow
-[connected mailboxes](docs/standards/connected-mailboxes.md#customer-questions-in-a-project-channel)
-and the focused `test:clients-questions` gate; human Share answer binds only its exact fresh customer reply,
-while ordinary Clients email keeps human Send.
-The existing API `test:mail-product` gate also covers the manager-only Clients role HTTP contract.
+Incoming mailbox actions, cadence, named Clients roles and exact human-answer continuations
+follow the [mail setup controls](docs/standards/connected-mailboxes/incoming-mail.md#setup-tools-and-verification)
+contract, including live requester authority and focused verification.
 
 Live private PA/Designer project cleanup uses `project_delete` and the canonical
 project authority/deletion service; its focused worker identity gate and unchanged

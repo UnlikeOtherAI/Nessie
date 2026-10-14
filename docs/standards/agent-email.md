@@ -168,3 +168,11 @@ tool identifiers or internal disclosure-scope IDs.
 Focused processing/external gates cover legacy-policy approval, zero unapproved outbound rows, provider refusal and
 reviewed replay. The local-only agent-email browser journey covers the canonical
 form at desktop and phone widths.
+
+## Scope and verification
+
+Hosted agent email keeps mail in its own tables with one backing channel per
+mailbox; routing, claiming, waking and the send gate are all structural.
+Read [the product contract](../emails.md) for identities, sending consent and Spam.
+Focused server gates and the local headless inbox journey are linked from
+[agent email UI verification](../testing/agent-email-ui.md).
