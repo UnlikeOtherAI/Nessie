@@ -1,4 +1,9 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
+import type { NessieConfig } from '@nessie/config'
+import { authorizeExecutorPersonalDaemon, executorPersonalDaemonStillAuthorized,
+  type ExecutorPersonalDaemonAuthority } from './executor-personal-daemon-auth.js'
+import { authorizeExecutorPersonalReceipt, executorPersonalReceiptStillAuthorized,
+  type ExecutorPersonalReceiptAuthority, type PersonalReceiptInput } from './executor-personal-receipt-auth.js'
 
 type LocalInferenceHostRecord = {
   connectionEpoch: number
@@ -7,6 +12,12 @@ type LocalInferenceHostRecord = {
   id: string
   organizationId: string
   publicKey: string | null
+  publicKeyFingerprint: string | null
+  role: string
+  personalDelegationId: string | null
+  personalProfileId: string | null
+  personalTeamId: string | null
+  revokedAt: Date | null
   transport: 'desktop' | 'executor'
 }
 
@@ -14,6 +25,7 @@ export type LocalInferenceDaemonAuthorization = {
   executorConnectionEpoch: string | null
   host: LocalInferenceHostRecord
   machinePublicKey: string
+  personalAuthority?: ExecutorPersonalDaemonAuthority | ExecutorPersonalReceiptAuthority
 }
 
 type ExecutorConnection = {
@@ -22,7 +34,7 @@ type ExecutorConnection = {
   machinePublicKey: string
 }
 
-type LocalInferenceDatabase = Pick<PrismaClient, 'executor' | 'localInferenceHost'>
+type LocalInferenceDatabase = PrismaClient | Prisma.TransactionClient
 
 const currentExecutor = async (
   prisma: LocalInferenceDatabase,
@@ -53,10 +65,14 @@ export const authorizeLocalInferenceDaemon = async (
     executorConnectionEpoch?: string
     hostId: string
     organizationId: string
+    connectionEpoch?: string
+    purpose?: string
   },
+  options?: { config: NessieConfig; receipt?: PersonalReceiptInput },
 ): Promise<LocalInferenceDaemonAuthorization | null> => {
   const host = await prisma.localInferenceHost.findFirst({
-    where: { id: input.hostId, organizationId: input.organizationId, revokedAt: null },
+    where: { id: input.hostId, organizationId: input.organizationId,
+      ...(options?.receipt ? {} : { revokedAt: null }) },
     select: {
       connectionEpoch: true,
       custodianUserId: true,
@@ -64,10 +80,26 @@ export const authorizeLocalInferenceDaemon = async (
       id: true,
       organizationId: true,
       publicKey: true,
+      publicKeyFingerprint: true,
+      role: true,
+      personalDelegationId: true,
+      personalProfileId: true,
+      personalTeamId: true,
+      revokedAt: true,
       transport: true,
     },
   })
   if (!host) return null
+  if (host.role === 'chatgpt') {
+    if (!options?.config || !host.publicKey) return null
+    const personalAuthority = options.receipt
+      ? await authorizeExecutorPersonalReceipt(prisma, host, input, options.receipt)
+      : await authorizeExecutorPersonalDaemon(prisma, host, input, options.config)
+    return personalAuthority ? { executorConnectionEpoch: personalAuthority.parentConnectionEpoch,
+      host, machinePublicKey: host.publicKey, personalAuthority } : null
+  }
+  if (host.revokedAt) return null
+  if (host.role !== undefined && host.role !== 'local_weights') return null
   if (host.transport === 'desktop') {
     if (host.executorId !== null || !host.publicKey || input.executorConnectionEpoch !== undefined) return null
     return { executorConnectionEpoch: null, host, machinePublicKey: host.publicKey }
@@ -88,7 +120,14 @@ export const authorizeLocalInferenceDaemon = async (
 export const executorLocalInferenceDaemonStillAuthorized = async (
   tx: Prisma.TransactionClient,
   authorization: LocalInferenceDaemonAuthorization,
+  purpose?: string,
 ): Promise<boolean> => {
+  if (authorization.personalAuthority) {
+    if (authorization.personalAuthority.kind === 'personal_receipt') {
+      return executorPersonalReceiptStillAuthorized(tx, authorization.host, authorization.personalAuthority, purpose)
+    }
+    return executorPersonalDaemonStillAuthorized(tx, authorization.host, authorization.personalAuthority)
+  }
   if (authorization.executorConnectionEpoch === null) return true
   const executor = await currentExecutor(tx, authorization.host)
   return executor !== null

@@ -34,6 +34,12 @@ automated policies do not expand an agent's local task scope.
 
 ## How tests are invoked
 
+Server-Codex retirement uses `test:server-codex-retirement` through Turbo with
+filters for API, runtime and model-subscriptions. Export a dedicated migrated
+`DATABASE_URL` whose database name includes `chatgpt_retirement`, `TZ=UTC` and
+the hosted test encryption ring. This covers the retired transport/account
+boundary and immutable credential-retirement migration; deployment process and
+compatibility-floor checks run separately through the root script tests.
 Public catalog publication trust, atomic reconciliation and connection admission
 use the `test:owned-catalog` Turbo gate on runtime, mcp-manage, worker and API,
 with a dedicated migrated `DATABASE_URL`. The local headless

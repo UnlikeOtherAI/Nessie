@@ -1,6 +1,6 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
 import { isManagedIntegrationCatalogEntry } from '@nessie/mcp-manage'
-import { requireSubscriptionAdapter } from '@nessie/model-subscriptions'
+import { requireSubscriptionAdapter, subscriptionProviderDisplayName } from '@nessie/model-subscriptions'
 import { GoogleCapabilityIdSchema, type AccountRecord, type GoogleCapabilityId } from '@nessie/schemas'
 import { listOwnedCommsConnections } from '@nessie/team-admin'
 
@@ -164,16 +164,18 @@ export const readAiPlanAccounts = async (
       userId: true,
     },
     // Disconnecting a plan keeps its row and tombstones its credential; it is
-    // no longer an account, and the AI plans section never listed it.
+    // Ordinary disconnected plans are hidden; retired Codex rows remain visible
+    // so an existing selection still has a computer-connection repair doorway.
     where: {
       organizationId: viewer.organizationId,
-      status: { not: 'disconnected' },
+      OR: [{ status: { not: 'disconnected' } }, { provider: 'openai_codex' }],
       userId: viewer.userId,
       ...(onlyId ? { id: onlyId } : {}),
     },
   })
   return rows.map((row) => {
-    const adapter = requireSubscriptionAdapter(row.provider)
+    const serviceName = subscriptionProviderDisplayName(row.provider)
+      ?? requireSubscriptionAdapter(row.provider).displayName
     return projectAiPlanAccount({
       accountLabel: row.accountLabel,
       createdAt: row.createdAt,
@@ -181,8 +183,8 @@ export const readAiPlanAccounts = async (
       id: row.id,
       lastUsedAt: row.lastUsedAt,
       pinnedAgentCount: row._count.agentGrants,
-      provider: adapter.key,
-      serviceName: adapter.displayName,
+      provider: row.provider,
+      serviceName,
       status: row.status,
       userId: row.userId,
     })

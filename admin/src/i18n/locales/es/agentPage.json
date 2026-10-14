@@ -99,7 +99,9 @@
   "config": {
     "effort": "Esfuerzo",
     "effortHelp": "Intensidad del razonamiento del modelo. No limita el gasto permitido para una tarea.",
+    "personalEffortRequired": "Este modelo de ChatGPT requiere razonamiento. Selecciona un nivel compatible u otro modelo.",
     "effortHints": {
+      "max": "esfuerzo de razonamiento máximo",
       "high": "razonamiento exhaustivo en varios pasos",
       "low": "razonamiento rápido y superficial",
       "medium": "equilibrado; valor predeterminado",
@@ -107,6 +109,7 @@
       "ultra": "el razonamiento más profundo que ofrece el modelo"
     },
     "efforts": {
+      "max": "Máximo",
       "high": "Alto",
       "low": "Bajo",
       "medium": "Medio",

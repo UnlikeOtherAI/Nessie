@@ -1,0 +1,129 @@
+import { createHash, createPublicKey, randomBytes, randomUUID, verify } from 'node:crypto'
+import type { Prisma, PrismaClient } from '@prisma/client'
+import type { NessieConfig } from '@nessie/config'
+import { canonicalExecutorJson, canonicalExecutorPayload, ExecutorChatgptDelegationChallengeSchema,
+  ExecutorChatgptContextSchema, type ExecutorChatgptDelegationChallenge } from '@nessie/schemas'
+import { personalCompanionKeyFingerprint } from './executor-personal-key.js'
+import { assertExecutorPersonalOrigin } from './executor-personal-origin.js'
+import { resolveExecutorPersonalPrincipal } from './executor-personal-principal.js'
+
+type Database = PrismaClient | Prisma.TransactionClient
+const fail = (code: string): never => { throw new Error(code) }
+const digest = (value: unknown): string => createHash('sha256').update(canonicalExecutorJson(value)).digest('hex')
+
+/** Permanent work revocation preserves the original key only for historical receipts. */
+export const disconnectExecutorPersonalProfile = async (tx: Database, config: NessieConfig, input: {
+  executorId: string; connectionEpoch: string; profileId: string; serverOrigin: string; expectedServerOrigin: string
+  organizationId: string; teamId: string
+}): Promise<{ disconnected: true }> => {
+  assertExecutorPersonalOrigin(config, input.serverOrigin, input.expectedServerOrigin)
+  const delegation = await tx.executorPersonalInferenceDelegation.findUnique({ where: {
+    executorId_profileId: { executorId: input.executorId, profileId: input.profileId },
+  } })
+  // The signed paired owner can revoke even after membership loss. It cannot
+  // create a delegation, choose another namespace, or resurrect the old key.
+  if (delegation && (delegation.organizationId !== input.organizationId || delegation.teamId !== input.teamId
+    || delegation.serverOrigin !== input.serverOrigin)) return fail('CHATGPT_PROFILE_SCOPE_MISMATCH')
+  if (delegation) {
+    const at = delegation.revokedAt ?? new Date()
+    await tx.executorPersonalInferenceDelegation.update({ where: { id: delegation.id }, data: {
+      revokedAt: at, receiptOnlyAt: delegation.receiptOnlyAt ?? at,
+    } })
+    await tx.localInferenceHost.updateMany({ where: {
+      executorId: input.executorId, personalProfileId: input.profileId,
+      organizationId: input.organizationId, personalTeamId: input.teamId,
+      personalDelegationId: delegation.id, role: 'chatgpt', revokedAt: null,
+    }, data: { revokedAt: at, lastSeenAt: null } })
+  }
+  return { disconnected: true }
+}
+
+export const issueExecutorPersonalChallenge = async (
+  tx: Database, config: NessieConfig, input: { executorId: string; connectionEpoch: string; profileId: string
+    publicKey: string; serverOrigin: string; expectedServerOrigin: string },
+): Promise<ExecutorChatgptDelegationChallenge> => {
+  assertExecutorPersonalOrigin(config, input.serverOrigin, input.expectedServerOrigin)
+  const principal = await resolveExecutorPersonalPrincipal(tx, { ...input, config })
+  const keyFingerprint = personalCompanionKeyFingerprint(input.publicKey)
+  const expiresAt = new Date(Date.now() + 60_000)
+  const challengeId = randomUUID()
+  const authority = { challengeId, nonce: randomBytes(32).toString('base64url'), executorId: input.executorId,
+    profileId: input.profileId, connectionEpoch: input.connectionEpoch, role: 'chatgpt' as const,
+    publicKeyFingerprint: keyFingerprint, principal, deployment: config.mode, expiresAt: expiresAt.toISOString() }
+  const authorityDigest = digest(authority)
+  await tx.executorPersonalInferenceChallenge.create({ data: {
+    id: challengeId, executorId: input.executorId, profileId: input.profileId, publicKey: input.publicKey,
+    publicKeyFingerprint: keyFingerprint, parentConnectionEpoch: BigInt(input.connectionEpoch), authorityDigest,
+    authority: authority as Prisma.InputJsonValue, nonce: authority.nonce, expiresAt,
+  } })
+  return ExecutorChatgptDelegationChallengeSchema.parse({ ...authority, digest: authorityDigest })
+}
+
+/** Called inside signed daemon authorization's transaction; neither signer may choose the authority digest. */
+export const consumeExecutorPersonalChallenge = async (
+  tx: Database, config: NessieConfig, input: { executorId: string; connectionEpoch: string; challengeId: string
+    digest: string; companionSignature: string; nonce: string; expectedServerOrigin: string },
+) => {
+  const challenge = await tx.executorPersonalInferenceChallenge.findUnique({ where: { id: input.challengeId } })
+  if (!challenge || challenge.executorId !== input.executorId || challenge.consumedAt
+    || challenge.expiresAt <= new Date() || challenge.parentConnectionEpoch.toString() !== input.connectionEpoch
+    || challenge.authorityDigest !== input.digest || digest(challenge.authority) !== input.digest) {
+    return fail('CHATGPT_CHALLENGE_UNAVAILABLE')
+  }
+  const authority = ExecutorChatgptDelegationChallengeSchema.parse({
+    ...(challenge.authority as Record<string, unknown>), digest: challenge.authorityDigest,
+  })
+  assertExecutorPersonalOrigin(config, authority.principal.serverOrigin, input.expectedServerOrigin)
+  if (personalCompanionKeyFingerprint(challenge.publicKey) !== authority.publicKeyFingerprint) {
+    return fail('CHATGPT_KEY_INVALID')
+  }
+  const principal = await resolveExecutorPersonalPrincipal(tx, {
+    executorId: input.executorId, connectionEpoch: input.connectionEpoch,
+    serverOrigin: authority.principal.serverOrigin, config,
+  })
+  if (canonicalExecutorJson(principal) !== canonicalExecutorJson(authority.principal)) {
+    return fail('CHATGPT_OWNER_CHANGED')
+  }
+  const verified = verify(null, Buffer.from(canonicalExecutorPayload('nessie.executor.personal-host.prove.v1', {
+    challengeId: input.challengeId, digest: input.digest,
+  })), createPublicKey({ format: 'der', type: 'spki', key: Buffer.from(challenge.publicKey, 'base64url') }),
+  Buffer.from(input.companionSignature, 'base64url'))
+  if (!verified) return fail('CHATGPT_KEY_PROOF_INVALID')
+  const consumed = await tx.executorPersonalInferenceChallenge.updateMany({ where: {
+    id: challenge.id, consumedAt: null, expiresAt: { gt: new Date() },
+  }, data: { consumedAt: new Date() } })
+  if (consumed.count !== 1) return fail('CHATGPT_CHALLENGE_UNAVAILABLE')
+  const prior = await tx.executorPersonalInferenceDelegation.findUnique({ where: {
+    executorId_profileId: { executorId: input.executorId, profileId: challenge.profileId },
+  } })
+  if (prior && (prior.revokedAt !== null || prior.publicKeyFingerprint !== challenge.publicKeyFingerprint
+    || prior.ownerSubject !== principal.ownerSubject || prior.identityIssuer !== principal.identityIssuer
+    || prior.ownerUserId !== principal.ownerUserId || prior.teamId !== principal.teamId
+    || prior.serverOrigin !== principal.serverOrigin || prior.organizationId !== principal.organizationId)) {
+    return fail('CHATGPT_DELEGATION_REPLACEMENT_REFUSED')
+  }
+  const expiresAt = new Date(Date.now() + 15 * 60_000)
+  const delegated = await tx.executorPersonalInferenceDelegation.upsert({ where: {
+    executorId_profileId: { executorId: input.executorId, profileId: challenge.profileId },
+  }, create: { executorId: input.executorId, profileId: challenge.profileId, teamId: principal.teamId,
+    organizationId: principal.organizationId, ownerUserId: principal.ownerUserId, ownerSubject: principal.ownerSubject,
+    identityIssuer: principal.identityIssuer, serverOrigin: principal.serverOrigin,
+    publicKey: challenge.publicKey, publicKeyFingerprint: challenge.publicKeyFingerprint,
+    parentConnectionEpoch: challenge.parentConnectionEpoch, expiresAt,
+  }, update: { parentConnectionEpoch: challenge.parentConnectionEpoch, expiresAt,
+    revokedAt: null, receiptOnlyAt: null } })
+  const host = await tx.localInferenceHost.upsert({ where: { executorId_role_personalProfileId: {
+    executorId: input.executorId, role: 'chatgpt', personalProfileId: challenge.profileId,
+  } }, create: { executorId: input.executorId, role: 'chatgpt', transport: 'executor',
+    organizationId: principal.organizationId, custodianUserId: principal.ownerUserId,
+    personalProfileId: challenge.profileId, personalTeamId: principal.teamId, personalDelegationId: delegated.id,
+    publicKey: challenge.publicKey, publicKeyFingerprint: challenge.publicKeyFingerprint,
+    displayLabel: 'ChatGPT on paired executor',
+  }, update: {} })
+  if (host.revokedAt) return fail('CHATGPT_HOST_REVOKED')
+  return ExecutorChatgptContextSchema.parse({ protocolVersion: 1, nonce: input.nonce, executorId: input.executorId,
+    hostId: host.id, hostConnectionEpoch: String(host.connectionEpoch), delegationId: delegated.id,
+    profileId: challenge.profileId, role: 'chatgpt',
+    publicKeyFingerprint: challenge.publicKeyFingerprint, connectionEpoch: input.connectionEpoch, principal,
+    deployment: config.mode, observedAt: new Date().toISOString(), expiresAt: expiresAt.toISOString() })
+}

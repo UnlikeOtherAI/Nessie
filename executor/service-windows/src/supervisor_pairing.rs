@@ -2,15 +2,13 @@
 use std::{
     collections::BTreeSet,
     fs,
-    io::{Read, Write},
     path::{Path, PathBuf},
-    process::Stdio,
 };
 
 use crate::{
     helper::secure_directory,
     paths::{executors_root, has_executor_state, paired_executors, pending_root, PAIRED_BY_FILE},
-    supervisor::{wait_bounded, Supervisor, COMMAND_TIMEOUT},
+    supervisor::Supervisor,
 };
 
 const PENDING_FILE: &str = "executor-pairing-code.json";
@@ -61,51 +59,11 @@ impl Supervisor {
         extra: Vec<String>,
         input: Option<serde_json::Value>,
     ) -> Result<serde_json::Value, String> {
-        let mut command = self.command();
-        command.args([
-            format!("pairing-{action}"),
-            "--json".to_owned(),
-            "--state-dir".to_owned(),
-            directory.display().to_string(),
-        ]);
-        command.args(extra).stdout(Stdio::piped());
-        if input.is_some() {
-            command.stdin(Stdio::piped());
-        }
-        let mut child = command
-            .spawn()
-            .map_err(|_| "Nessie Executor could not start pairing.".to_owned())?;
-        if let Some(input) = input {
-            let mut stdin = child
-                .stdin
-                .take()
-                .ok_or_else(|| "Pairing could not be started.".to_owned())?;
-            stdin
-                .write_all(
-                    serde_json::to_string(&input)
-                        .map_err(|_| "Pairing could not be started.".to_owned())?
-                        .as_bytes(),
-                )
-                .map_err(|_| "Pairing could not be started.".to_owned())?;
-        }
-        let status = wait_bounded(&mut child, COMMAND_TIMEOUT)?;
-        if status.is_none() {
-            let _ = child.kill();
-            let _ = child.wait();
-            return Err(
-                "Nessie could not complete pairing. Check your connection and try again."
-                    .to_owned(),
-            );
-        }
-        let mut output = String::new();
-        child
-            .stdout
-            .take()
-            .ok_or_else(|| "Pairing returned no answer.".to_owned())?
-            .take(65_536)
-            .read_to_string(&mut output)
-            .map_err(|_| "Pairing returned no answer.".to_owned())?;
-        if status != Some(0) {
+        let mut arguments = vec![format!("pairing-{action}"), "--json".to_owned(),
+            "--state-dir".to_owned(), directory.display().to_string()];
+        arguments.extend(extra);
+        let (status, output) = self.public_json_command(arguments, input)?;
+        if status != 0 {
             return Err(pairing_failure(&output));
         }
         serde_json::from_str(&output)

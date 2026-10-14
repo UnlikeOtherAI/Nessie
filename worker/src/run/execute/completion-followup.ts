@@ -157,7 +157,9 @@ export const executeRunCompletionFollowup = async (
   })
 
   try {
-    await enqueueRunMemoryConsolidation(deps.prisma, payload.source)
+    if (context.run.personalInferenceSnapshot == null) {
+      await enqueueRunMemoryConsolidation(deps.prisma, payload.source)
+    }
   } catch (error) {
     // A run without the user/team attribution memory capture requires can
     // never become eligible on replay. Queue/storage failures are transient:

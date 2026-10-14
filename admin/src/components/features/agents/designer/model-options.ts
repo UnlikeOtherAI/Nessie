@@ -10,14 +10,19 @@ export const modelOptionKey = (
  */
 export const modelOptionSource = (
   option: Pick<AgentModelOption, 'source'>,
-): 'ledger' | 'subscription' | 'local' => option.source ?? 'ledger'
+): NonNullable<AgentModelOption['source']> => option.source ?? 'ledger'
+
+/** Both sources require a computer binding; transport does not decide where computation happens. */
+export const modelOptionUsesExecutor = (option: Pick<AgentModelOption, 'source'>): boolean =>
+  option.source === 'local' || option.source === 'personal_plan'
 
 export const modelFundingLabel = (option: AgentModelOption): string =>
   option.fundingTeamName && option.fundingOwnerName
     ? `${option.fundingTeamName} (${option.fundingOwnerName})` : option.fundingOwnerName ?? ''
 
 export const modelOptionLabel = (option: AgentModelOption): string => {
-  const model = option.source === 'subscription' && option.fundingOwnerName
+  const model = option.source === 'personal_plan' ? option.displayName
+    : option.source === 'subscription' && option.fundingOwnerName
     ? option.providerDisplayName
     : option.displayName === option.model ? option.model : `${option.displayName} (${option.model})`
   const funding = modelFundingLabel(option)
@@ -28,6 +33,7 @@ export const modelOptionLabel = (option: AgentModelOption): string => {
 // run actually sends to Ledger; the catalogue description follows it when the
 // provider ships one.
 export const modelOptionSubtitle = (option: AgentModelOption): string =>
+  option.source === 'personal_plan' ? option.providerDisplayName :
   [
     option.source === 'subscription' || option.displayName !== option.model ? option.model : undefined,
     option.description,
@@ -66,7 +72,7 @@ export const findModelOption = (
     return matches.find((option) =>
       option.localInferenceHostId === localInferenceHostId
       && (!localManifestDigest || option.localManifestDigest === localManifestDigest),
-    ) ?? matches[0]
+    )
   }
   if (!modelSubscriptionId) return matches[0]
   return matches.find((option) => option.modelSubscriptionId === modelSubscriptionId)
@@ -123,6 +129,7 @@ export const orderModelOptionsForPicker = (
   // Linked subscriptions lead in their own group; local machines follow.
   // Local models spend neither the deployment nor a personal subscription.
   ...options.filter((option) => modelOptionSource(option) === 'subscription'),
+  ...options.filter((option) => modelOptionSource(option) === 'personal_plan'),
   ...options.filter((option) => modelOptionSource(option) === 'local'),
   ...options.filter((option) => modelOptionSource(option) === 'ledger'),
 ]
@@ -158,7 +165,7 @@ export const modelSelectionUpdate = (
   bindingId: string | null,
   currentBindingId: string | null | undefined,
 ): { localInferenceBindingId?: string; model?: string; provider?: string; modelSubscriptionId?: string | null } => {
-  if (option.source === 'local') {
+  if (modelOptionUsesExecutor(option)) {
     return bindingId && bindingId !== currentBindingId ? { localInferenceBindingId: bindingId } : {}
   }
   // Explicit null moves a cloud model off a previously linked personal plan.

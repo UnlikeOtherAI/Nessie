@@ -9,6 +9,7 @@ import {
   APP_ENTITLEMENTS_FILE, RUNTIME_ENTITLEMENTS_FILE, assertDeveloperIdSignature,
   codesignArguments, codesignVerifyArguments, notarizeArguments, stapleArguments,
 } from './dmg-plan.mjs'
+import { finishMacManagedManifest } from './managed-release.mjs'
 
 const run = promisify(execFile)
 const packagingDirectory = dirname(fileURLToPath(import.meta.url))
@@ -44,7 +45,8 @@ export const signMacApp = async (appPath, { identity, teamId }, runtime) => {
     }))
   }
 
-  await writeFile(
+  if (runtime.manifest.nativeHelper === 'nessie-executor-native') await finishMacManagedManifest(runtime)
+  else await writeFile(
     runtime.manifestPath,
     `${JSON.stringify({
       ...runtime.manifest,

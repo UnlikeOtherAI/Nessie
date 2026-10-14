@@ -14,6 +14,7 @@ import {
 import { persistCurrentRunBasis } from './agent-message.js'
 import {
   admitTriggerMessageLineage,
+  conversationTurnLineage,
   markUnknownPrivateConversationChannels,
   markUnknownPrivateConversationScopes,
 } from './private-conversation-lineage.js'
@@ -27,6 +28,28 @@ const DESTINATION = {
 }
 
 const scope = (scopeType: string, scopeId: string): BasisScope => ({ scopeId, scopeType })
+
+test('a server funding refusal does not poison later private-source access', () => {
+  const runId = '2f1f9c56-bd57-4bf2-bd5a-6015c57d68dd'
+  const message = { agentId: 'agent-1', role: 'assistant', userId: null, onBehalfOfUserId: null,
+    metadata: { postedByRunId: runId, runRestart: { restartable: true, runId } },
+    basisScopes: [scope('channel', 'retained-source')], disclosureSources: [] }
+  const channel = { id: 'private-room', visibility: 'private' }
+  assert.deepEqual(conversationTurnLineage(message, channel), {
+    basisScopes: message.basisScopes, disclosureSources: [],
+  })
+  const mismatched = { ...message, metadata: { ...message.metadata, postedByRunId:
+    'd6bac0de-3327-47b3-b178-8370fd8bda5c' } }
+  for (const unproven of [mismatched, { ...message, metadata: null }, { ...message, agentId: null }]) {
+    assert.deepEqual(conversationTurnLineage(unproven, channel).disclosureSources,
+      [{ sourceAuthorUserId: null, sourceChannelId: channel.id }])
+  }
+  assert.deepEqual(conversationTurnLineage({ ...message, role: 'user', userId: 'human-1', agentId: null },
+    channel).disclosureSources, [{ sourceAuthorUserId: 'human-1', sourceChannelId: channel.id }])
+  const inherited = [{ sourceAuthorUserId: 'other-human', sourceChannelId: 'other-private-room' }]
+  assert.deepEqual(conversationTurnLineage({ ...message, disclosureSources: inherited }, channel).disclosureSources,
+    inherited)
+})
 
 test('sink de-duplicates repeated sources', () => {
   const sink = createConsumedSourceSink()

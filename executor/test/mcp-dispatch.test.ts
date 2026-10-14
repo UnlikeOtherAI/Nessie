@@ -87,3 +87,49 @@ test('a valid envelope still passes the program’s arguments through untouched'
   }, sessions)
   assert.deepEqual(seen, [{ timeoutMs: '40', unknownToNessie: { nested: true } }])
 })
+
+
+const identity = (tail: number) => `00000000-0000-4000-8000-${String(tail).padStart(12, '0')}`
+const privateAuthority = {
+  principal: { serverOrigin: 'https://paired.example', identityIssuer: 'https://identity.example',
+    organizationId: identity(1), teamId: identity(2), ownerUserId: identity(3), ownerSubject: 'stable-owner' },
+  agent: { kind: 'private', id: identity(4), ownerUserId: identity(3), teamId: identity(2) },
+  origin: { kind: 'interactive', requestingUserId: identity(3), rootRunId: identity(5) },
+  runId: identity(5), rootRunId: identity(5), soleReaderUserId: identity(3),
+}
+
+test('signed custom discovery and calls carry admission authority without a bridge owner', async () => {
+  const seen: unknown[] = []
+  const sessions = { ...untouched(),
+    listTools: async (_server: string, _cursor?: string, _signal?: AbortSignal, authority?: unknown) => {
+      seen.push(authority)
+      return { success: true }
+    },
+    callTool: async (_server: string, _tool: string, _args?: Record<string, unknown>,
+      meta?: Record<string, unknown>) => {
+      seen.push(meta?.['nessie/personal-authority'])
+      return { success: true }
+    },
+  }
+  for (const operation of ['mcp.tools', 'mcp.call'] as const) {
+    const args = operation === 'mcp.tools' ? { server: 'kelpie' } : { server: 'kelpie', tool: 'navigate' }
+    assert.equal((await executeExecutorMcpCommand(operation, args, sessions, { commandId: identity(6),
+      payload: { args, runId: identity(5), personalAuthority: privateAuthority } })).success, true)
+  }
+  assert.deepEqual(seen, [privateAuthority, privateAuthority])
+})
+
+test('authority with another run or a mismatched bridge owner never reaches the session manager', async () => {
+  const sessions = untouched()
+  const args = { server: 'coding-sessions', tool: 'terminal_start' }
+  for (const extra of [
+    { runId: identity(99) },
+    { owner: { agentId: identity(99), actorUserId: identity(3) } },
+    { owner: { agentId: identity(4), actorUserId: identity(99) } },
+  ]) {
+    const result = await executeExecutorMcpCommand('mcp.call', args, sessions, { commandId: identity(6),
+      payload: { args, runId: identity(5), personalAuthority: privateAuthority, ...extra } })
+    assert.equal(result.code, 'EXECUTOR_PERSONAL_AUTHORITY_INVALID')
+  }
+  assert.equal(sessions.calls, 0)
+})

@@ -15,6 +15,7 @@ import i18n, { initializeLocalization } from '../src/i18n/i18n.js'
 import type { LocalInferenceHost } from '../src/facades/local-inference/hooks.js'
 import { localInferenceKeys } from '../src/facades/local-inference/keys.js'
 import { openOverlayIn } from './support/overlay-host.js'
+import { activateTeamContent, readTeamContentContext } from '../src/lib/team-content-context.js'
 
 /**
  * Connections and Executor detail must be two doorways to one status surface.
@@ -35,6 +36,7 @@ const apiClient = {
 } as ApiClient
 
 const host = (overrides: Partial<LocalInferenceHost>): LocalInferenceHost => ({
+  role: 'local_weights', displayLabel: 'Fixture computer', personalProfileId: null, personalTeamId: null,
   availability: 'online',
   executorId: 'executor-a',
   id: 'host-a',
@@ -47,8 +49,10 @@ const host = (overrides: Partial<LocalInferenceHost>): LocalInferenceHost => ({
 })
 
 const render = (executorId?: string): string => {
+  activateTeamContent({ apiOrigin: 'https://fixture.test', userId: 'fixture-owner',
+    organizationId: 'fixture-org', teamId: 'fixture-team' })
   const queryClient = new QueryClient()
-  queryClient.setQueryData(localInferenceKeys.hosts, {
+  queryClient.setQueryData(localInferenceKeys.hostsInContext(readTeamContentContext().generation), {
     hosts: [
       host({}),
       host({
@@ -148,7 +152,11 @@ const mountHostStatus = async () => {
     put: unavailable,
   } as ApiClient
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
-  queryClient.setQueryData(localInferenceKeys.hosts, { hosts: [host({})], meta: { total: 1 } })
+  activateTeamContent({ apiOrigin: 'https://fixture.test', userId: 'fixture-owner',
+    organizationId: 'fixture-org', teamId: 'fixture-team' })
+  queryClient.setQueryData(localInferenceKeys.hostsInContext(readTeamContentContext().generation), {
+    hosts: [host({})], meta: { total: 1 },
+  })
   const container = dom.window.document.createElement('div')
   dom.window.document.body.appendChild(container)
   const root = createRoot(container)

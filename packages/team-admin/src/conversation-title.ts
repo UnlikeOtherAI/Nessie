@@ -1,3 +1,4 @@
+import { captureConversationTitleSource } from './conversation-title-source.js'
 import type { Prisma, PrismaClient } from '@prisma/client'
 import { enqueueQueueJob } from '@nessie/db'
 import {
@@ -86,7 +87,7 @@ export const deriveConversationTitle = (input: {
 export type ConversationTitleOrigin = { userId: string; uoaIdentity: UoaSessionIdentity }
 
 const enqueueConversationTitle = async (
-  tx: Pick<Prisma.TransactionClient, '$executeRaw'>,
+  tx: Prisma.TransactionClient,
   input: Omit<ConversationTitleJobPayload, 'origin'> & { origin?: ConversationTitleOrigin | undefined },
 ): Promise<void> => {
   const payload: ConversationTitleJobPayload = {
@@ -95,6 +96,8 @@ const enqueueConversationTitle = async (
     organizationId: input.organizationId,
     threadId: input.threadId,
     ...(input.origin ? { origin: input.origin } : {}),
+    ...(input.requestingUserId ? { requestingUserId: input.requestingUserId } : {}),
+    sourceAtSend: input.sourceAtSend ?? 'unknown',
   }
   await enqueueQueueJob(tx, {
     idempotencyKey: `${CONVERSATION_TITLE_TOPIC}:${input.messageId}`,
@@ -134,6 +137,7 @@ export const nameConversationFromMessage = async (
     messageId: string
     organizationId: string
     origin?: ConversationTitleOrigin | undefined
+    requestingUserId?: string
     thread: { agentId: string | null; title: string | null }
     threadId: string
   },
@@ -147,6 +151,7 @@ export const nameConversationFromMessage = async (
     messageId: input.messageId,
     organizationId: input.organizationId,
     origin: input.origin,
+    requestingUserId: input.requestingUserId,
     threadId: input.threadId,
   }
 
@@ -156,7 +161,9 @@ export const nameConversationFromMessage = async (
       data: { title: interimTitle },
     })
     if (named.count === 0) return undefined
-    await enqueueConversationTitle(tx, job)
+    const sourceAtSend = await captureConversationTitleSource(tx, { agentId: input.thread.agentId,
+      organizationId: input.organizationId, requestingUserId: input.requestingUserId })
+    await enqueueConversationTitle(tx, { ...job, sourceAtSend })
     return interimTitle
   }
 
@@ -165,7 +172,11 @@ export const nameConversationFromMessage = async (
       where: { threadId: input.threadId, id: { not: input.messageId } },
       select: { id: true },
     })
-    if (!earlier) await enqueueConversationTitle(tx, job)
+    if (!earlier) {
+      const sourceAtSend = await captureConversationTitleSource(tx, { agentId: input.thread.agentId,
+        organizationId: input.organizationId, requestingUserId: input.requestingUserId })
+      await enqueueConversationTitle(tx, { ...job, sourceAtSend })
+    }
   }
   return undefined
 }

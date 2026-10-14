@@ -59,6 +59,7 @@ require xcodegen "Install it with: brew install xcodegen"
 require xcodebuild "Install the Xcode command line tools."
 require swiftlint "Install it with: brew install swiftlint"
 require node "Install Node 22 — it is the runtime this app packages."
+require cargo "Install the Rust toolchain — the native custody helper is bundled with this app."
 
 echo "build-app.sh: checking Swift lint…" >&2
 swiftlint lint --strict --config "${repository_directory}/.swiftlint.yml" \

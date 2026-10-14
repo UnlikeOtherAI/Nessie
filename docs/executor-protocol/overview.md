@@ -18,6 +18,8 @@ this document.
 - [Host coding sessions: containment and teardown, per supervisor](host-coding-sessions-containment.md)
 - [Command attachments](command-attachments.md) — the images a result references, uploaded before its receipt
 - [Command cancellation](command-cancellation.md) — signed Stop/Pause delivery and process teardown
+- [Managed runtime custody](managed-runtime-custody.md) — native process admission and installed release proof
+- [Personal inference sign-in](personal-inference-auth.md) — local OAuth, profile authority and credential custody
 
 ## 1. Scope and non-goals
 

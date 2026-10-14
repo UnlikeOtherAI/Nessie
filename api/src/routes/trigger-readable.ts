@@ -8,6 +8,8 @@ import { z } from 'zod'
 
 import { mapTriggerRecord, TRIGGER_ADMIN_AUDIENCE } from '../services/trigger-shared.js'
 import type { RouteDeps } from './types.js'
+import { PersonalAutomationAuthorizationError, readPrivatePersonalAutomation }
+  from '../services/personal-automation-source.js'
 
 const TriggerIdSchema = z.string().uuid()
 
@@ -22,11 +24,11 @@ const ticketTriggerAuthorOf = (
 
 /**
  * A trigger its own page may show this person
- * (docs/standards/ticket-work-machine-access.md → "Where it is set up"): an
+ * (docs/standards/ticket-work-machine-access.md â†’ "Where it is set up"): an
  * owner, through the gates every Triggers read uses and with the owner
  * audience; for an internal event's trigger, whoever its event's `readableBy`
  * hook admits; or, for a ticket trigger, the person who set it up while they
- * can still edit its board — the one person who can set up its Machine
+ * can still edit its board â€” the one person who can set up its Machine
  * access, which lives on that page. Anyone else, an author who has since lost
  * the board, and any id that is not a trigger here, is not found.
  */
@@ -53,8 +55,20 @@ export const createTriggerReader = (deps: Pick<RouteDeps, 'isTriggerAccessibleTo
       const record = mapTriggerRecord(row, TRIGGER_ADMIN_AUDIENCE)
       return (await deps.isTriggerAccessibleToActor(actorContext, record)) ? { record, scope } : null
     }
+    if (row.type === 'scheduled' && actorContext.actor.actorType === 'user') {
+      const record = mapTriggerRecord(row)
+      if (!await deps.isTriggerAccessibleToActor(actorContext, record)) return null
+      try {
+        await readPrivatePersonalAutomation(deps.prisma, { ...scope,
+          teamId: selectedTeamIdOf(actorContext.tenant), ownerUserId: actorContext.actor.actorId })
+        return { record, scope }
+      } catch (error) {
+        if (!(error instanceof PersonalAutomationAuthorizationError)) throw error
+        return null
+      }
+    }
     // An internal event's trigger is read too by whoever its event's install
-    // hook admits (docs/standards/internal-events.md → "Hooks"): the managers
+    // hook admits (docs/standards/internal-events.md â†’ "Hooks"): the managers
     // of a Clients channel read the trigger that answers it.
     const readableBy = row.eventName && row.scopeRef ? installHooksFor(row.eventName).readableBy : undefined
     if (readableBy && row.scopeRef) {

@@ -1,3 +1,4 @@
+import { assertServerSubscriptionProvider } from './retirement.js'
 import { createHash, randomBytes } from 'node:crypto'
 import { safeFetch } from '@nessie/runtime'
 import {
@@ -196,114 +197,10 @@ const readInterval = (value: unknown): number => {
 
 // ─── OpenAI Codex ────────────────────────────────────────────────────────────
 
-export const OPENAI_AUTH_BASE_URL = 'https://auth.openai.com'
-/**
- * The Codex client. It is the vendor's own public client id, and Nessie
- * identifies itself alongside it with `originator` rather than pretending to be
- * the CLI. Pinned in code, never configured.
- */
-export const OPENAI_CODEX_CLIENT_ID = 'app_EMoamEEZ73f0CkXaXp7hrann'
-export const OPENAI_CODEX_SCOPES = 'openid profile email offline_access'
-const OPENAI_CODEX_CALLBACK = `${OPENAI_AUTH_BASE_URL}/deviceauth/callback`
-const OPENAI_DEVICE_TTL_MS = 15 * 60_000
-
-const openaiHeaders = (contentType: string): Record<string, string> => ({
-  'Content-Type': contentType,
-  originator: 'nessie',
-  'User-Agent': 'nessie',
-})
-
+/** A legacy entrypoint refuses even a stale caller before network access. */
 export const createCodexDeviceFlow = (): DeviceAuthorizationFlow => ({
-  poll: async (pollState) => {
-    const deviceAuthId = str(pollState.deviceAuthId)
-    const userCode = str(pollState.userCode)
-    if (!deviceAuthId || !userCode) return { status: 'expired' }
-
-    const claimed = await request(
-      `${OPENAI_AUTH_BASE_URL}/api/accounts/deviceauth/token`,
-      {
-        body: JSON.stringify({ device_auth_id: deviceAuthId, user_code: userCode }),
-        contentType: 'application/json',
-        headers: openaiHeaders('application/json'),
-      },
-    )
-    if (!claimed.ok) {
-      // OpenAI answers a not-yet-approved code with a 4xx rather than an
-      // `authorization_pending` body, so anything short of a server fault is
-      // treated as "still waiting" until the state row's own deadline passes.
-      if (claimed.status >= 500) {
-        throw new ModelSubscriptionError(
-          SUBSCRIPTION_ERROR_CODES.VERIFY_FAILED,
-          'OpenAI could not complete the sign-in right now.',
-        )
-      }
-      return { intervalMs: DEFAULT_INTERVAL_MS, status: 'pending' }
-    }
-
-    const authorizationCode = str(claimed.body.authorization_code)
-    const codeVerifier = str(claimed.body.code_verifier)
-    if (!authorizationCode || !codeVerifier) {
-      return { intervalMs: DEFAULT_INTERVAL_MS, status: 'pending' }
-    }
-
-    const exchanged = await request(`${OPENAI_AUTH_BASE_URL}/oauth/token`, {
-      body: new URLSearchParams({
-        client_id: OPENAI_CODEX_CLIENT_ID,
-        code: authorizationCode,
-        code_verifier: codeVerifier,
-        grant_type: 'authorization_code',
-        redirect_uri: OPENAI_CODEX_CALLBACK,
-      }).toString(),
-      contentType: 'application/x-www-form-urlencoded',
-      headers: openaiHeaders('application/x-www-form-urlencoded'),
-    })
-    if (!exchanged.ok) {
-      return { reason: 'OpenAI refused the sign-in.', status: 'denied' }
-    }
-
-    const bundle = requireBundle(exchanged.body, 'OpenAI')
-    const identity = bundle.idToken
-      ? readIdTokenIdentity(bundle.idToken, {
-        audience: OPENAI_CODEX_CLIENT_ID,
-        issuer: OPENAI_AUTH_BASE_URL,
-      })
-      : { providerAccountId: fingerprint(bundle.refreshToken ?? bundle.accessToken) }
-    return { bundle, identity, status: 'ready' }
-  },
-
-  start: async () => {
-    const result = await request(
-      `${OPENAI_AUTH_BASE_URL}/api/accounts/deviceauth/usercode`,
-      {
-        body: JSON.stringify({ client_id: OPENAI_CODEX_CLIENT_ID }),
-        contentType: 'application/json',
-        headers: openaiHeaders('application/json'),
-      },
-    )
-    if (!result.ok) {
-      throw new ModelSubscriptionError(
-        SUBSCRIPTION_ERROR_CODES.VERIFY_FAILED,
-        result.status === 404
-          ? 'OpenAI device sign-in is not available for this account type.'
-          : 'OpenAI could not start the sign-in.',
-      )
-    }
-    const deviceAuthId = str(result.body.device_auth_id)
-    const userCode = str(result.body.user_code) ?? str(result.body.usercode)
-    if (!deviceAuthId || !userCode) {
-      throw new ModelSubscriptionError(
-        SUBSCRIPTION_ERROR_CODES.VERIFY_FAILED,
-        'OpenAI returned an unreadable sign-in code.',
-      )
-    }
-    return {
-      expiresAt: Date.now() + OPENAI_DEVICE_TTL_MS,
-      intervalMs: readInterval(result.body.interval),
-      pollState: { deviceAuthId, userCode },
-      userCode,
-      verificationUri: `${OPENAI_AUTH_BASE_URL}/codex/device`,
-    }
-  },
+  start: async () => { assertServerSubscriptionProvider('openai_codex'); throw new Error('unreachable') },
+  poll: async () => { assertServerSubscriptionProvider('openai_codex'); throw new Error('unreachable') },
 })
 
 // ─── xAI Grok ────────────────────────────────────────────────────────────────
