@@ -149,6 +149,13 @@ test('a run that is not this conversation\'s wake forces approval', async () => 
   assert.deepEqual([otherConversation.required, otherConversation.reason], [true, 'not_this_conversations_wake'])
 })
 
+test('an auto role cannot lend customer-wake authority to ticket or generic mailbox work', async () => {
+  for (const purpose of ['ticket.work', 'comms.email.received']) {
+    const decision = await evaluate(makePrisma({ mode: 'auto' }), makeContext(), { purpose })
+    assert.deepEqual([decision.required, decision.reason], [true, 'not_this_conversations_wake'], purpose)
+  }
+})
+
 test('material the customer cannot reach forces approval, and is named', async () => {
   const context = makeContext()
   context.consumedSources.add({ scopeType: 'user', scopeId: REQUESTER })

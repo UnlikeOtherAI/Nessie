@@ -263,6 +263,18 @@ agent through Clients → Channels → channel details → Agents. Keep provider
 delivery evidence separate from the controlled [email responder gate](clients-email.md).
 
 - [ ] The existing channel controls assign an agent and switch between drafts and automatic replies.
+- [ ] A live PA or Designer mirrors named Helps when asked, Drafts for approval,
+  Replies automatically and removal through `email_account_clients_access`;
+  current UOA/team/endpoint-manager authority is required, and unattended calls fail.
+- [ ] A second primary responder is refused without changing the current agent;
+  deliberate named-role changes preserve other agents, Inbox actions and helper-only legacy controls.
+- [ ] Automatic Clients replies use Inbox No action, or Inherit with Whole mailbox
+  No action. A selected incoming reader suppresses that Clients wake, and role
+  readback honestly reports the current Inbox route without silently clearing it.
+- [ ] Automatic replies retain signed exact-conversation customer-wake authority,
+  disclosure review for private/project sources after a colleague answers, and
+  reply limits; a ticket or generic-mail run cannot borrow automatic authority.
+
 - [ ] A fresh customer email wakes the assigned responder and receives one correctly threaded reply.
 - [ ] The reply uses the addressed mailbox and remains attributed to the agent in Nessie.
 - [ ] Existing history, own sends, automatic responses and duplicate forwarded copies do not wake replies.
