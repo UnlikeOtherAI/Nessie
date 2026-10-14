@@ -53,6 +53,7 @@ const arrivalPayload = (
   event: NormalizedEvent,
 ): Record<string, unknown> => ({
   connectionId: connection.id,
+  observedAt: new Date().toISOString(),
   provider: connection.provider,
   threadId: event.threadId ?? event.conversationId,
   messageId: event.messageId,

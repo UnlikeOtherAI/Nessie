@@ -5291,6 +5291,7 @@ model AgentTrigger {
   standingPolicies         ExecutorStandingPolicy[]
   mcpDependencies          AgentTriggerMcpDependency[]
   subjectThreads           AgentTriggerSubjectThread[]
+  emailReplyConsents       EmailTriggerReplyConsent[]
 
   @@index([agentId, createdAt])
   @@index([agentId, enabled, status])
@@ -9411,6 +9412,26 @@ enum GmailDraftActionState {
 enum SendAuthorizationMode {
   always
   judged
+}
+
+/// Owner-reviewed, exact email-trigger reply permission. This never grants general sending.
+model EmailTriggerReplyConsent {
+  id             String       @id @default(uuid()) @db.Uuid
+  organizationId String       @map("organization_id") @db.Uuid
+  teamId         String       @map("team_id") @db.Uuid
+  ownerUserId    String       @map("owner_user_id") @db.Uuid
+  triggerId      String       @map("trigger_id") @db.Uuid
+  scope          Json
+  scopeHash      String       @map("scope_hash")
+  approvedAt     DateTime?    @map("approved_at")
+  expiresAt      DateTime?    @map("expires_at")
+  revokedAt      DateTime?    @map("revoked_at")
+  createdAt      DateTime     @default(now()) @map("created_at")
+  updatedAt      DateTime     @updatedAt @map("updated_at")
+  trigger        AgentTrigger @relation(fields: [triggerId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId, ownerUserId, triggerId])
+  @@map("email_trigger_reply_consents")
 }
 
 model SendAuthorizationGrant {

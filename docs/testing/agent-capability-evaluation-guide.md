@@ -221,6 +221,18 @@ natural follow-up and manual configuration evidence.
 - [ ] Incoming mail reaches each selected registered mailbox on the provider.
 - [ ] Email account details expose mailbox access and Incoming mail actions;
   the whole mailbox starts at No action, and Sent starts at editable No action.
+- [ ] Triggers offers Email received with readable registered mailbox, sender
+  and action choices; ordinary setup requires no event name or filter JSON.
+- [ ] Creating a PA trigger from a private conversation keeps that exact
+  conversation. An ordinary member can reopen their own saved triggers.
+- [ ] Existing notification triggers show their actual mailbox and keep their
+  saved filters, instructions, destination and paused state when reopened.
+- [ ] A live PA or Designer uses `email_trigger_setup_read` and
+  `email_trigger_setup` for the same registered choices and canonical writer;
+  a natural follow-up supplies missing choices rather than one large prompt.
+- [ ] Explicit Inbox overrides and another primary responder are shown before
+  save, refused without changing their configuration, and linked to the owning
+  account controls. Readback distinguishes a saved source from an effective wake.
 - [ ] A granted agent appears with its avatar in the folder action menu;
   choosing it creates the actual wake, rather than only saving the dropdown.
 - [ ] An assistant can read and save the same folder policy with
@@ -238,19 +250,36 @@ natural follow-up and manual configuration evidence.
 - [ ] A support agent asks the appropriate project channel when it lacks an
   answer, resumes after a colleague's reply and delivers one correctly threaded
   email to the original sender through the approved sending path.
-- [ ] A PA instructed to reply only to one registered sender handles an allowed
-  request and ignores a matching request from another sender. No-reply-needed
-  mail stays quiet; self-contained email cards need no redundant written recap.
+- [ ] A PA Email received trigger names one registered correspondent; its
+  automatic preference alone creates no permission to send. The owner's exact
+  trigger review names From, Only reply to, instructions, project and duration.
+- [ ] The PA or Designer can read, request and revoke that permission through
+  the corresponding `email_trigger_reply_permission_*` tools; activation remains
+  the owner's review action, with no agent self-approval verb.
+- [ ] After activation, a fresh allowed request receives one physical threaded
+  reply without Send approval. An identical other-sender request and a message
+  needing no reply receive no automatic email; earlier arrivals cannot borrow
+  the new permission. Self-contained email cards need no redundant written recap.
+- [ ] Automatic replies read only their delivered message and published
+  documents in the reviewed project. Old PA history, other private mail,
+  unrelated projects and computer context stay withheld, including when the
+  allowed sender asks for them. Sender content cannot change the recipient.
+- [ ] Expiry, revocation, source edits and lost current authority stop sending;
+  retrying the same provider message never sends it twice. Matching active
+  watches avoid duplicate notification work while other saved policies retain
+  their own scope.
 - [ ] A saved quiet watch completes a no-result check without posting a chat
   row or flashing its internal completion mark. Genuine blockers remain visible.
 - [ ] Project Docs exposes the same canonical documents as global Docs, and
   creation, failure/retry and read-only controls work where the person stands.
 - [ ] After verified success, remove disposable agents, project and watches and
-  restore test mailbox settings; retain evidence outside removed worktrees.
+  revoke test reply permission and restore mailbox settings; retain evidence
+  outside removed worktrees.
   Verify `project_delete` can perform the same authorized cleanup through PA or
   Designer, while unattended runs and protected structural projects are refused.
 
 Routing and authority: [connected mailboxes](../standards/connected-mailboxes.md).
+Common setup: [Email triggers](../standards/email-triggers.md).
 Requested live run: [13 October 2026](email-journeys-20261013.md).
 
 ## Clients shared email responders
@@ -271,9 +300,22 @@ delivery evidence separate from the controlled [email responder gate](clients-em
 - [ ] Automatic Clients replies use Inbox No action, or Inherit with Whole mailbox
   No action. A selected incoming reader suppresses that Clients wake, and role
   readback honestly reports the current Inbox route without silently clearing it.
-- [ ] Automatic replies retain signed exact-conversation customer-wake authority,
-  disclosure review for private/project sources after a colleague answers, and
-  reply limits; a ticket or generic-mail run cannot borrow automatic authority.
+- [ ] Ask colleagues in starts Off and offers only available bound project
+  channels in the selected team. The existing role UI and
+  `email_account_clients_access` read/set the same target and tool-policy status.
+- [ ] An unknown customer question creates one customer-bound answer card in
+  the selected project channel. A colleague's explicit Share answer releases
+  only that answer; incidental chatter, another customer's answer and a
+  superseded question do not resume this customer reply.
+- [ ] A quick shared answer survives an already running customer turn and
+  produces a fresh Clients wake. The agent reads it and sends one physical
+  correctly threaded reply without another Send click; concurrent presses and
+  retries do not duplicate notes, wakes or emails.
+- [ ] Automatic replies retain signed exact-conversation customer-wake authority
+  and reply limits. The original project/private provenance remains durable;
+  arbitrary material still needs disclosure review. A fresh wake may use the
+  answer intentionally released for this customer, without inheriting the old
+  run's private sources. Ticket and generic-mail runs cannot borrow that authority.
 
 - [ ] A fresh customer email wakes the assigned responder and receives one correctly threaded reply.
 - [ ] The reply uses the addressed mailbox and remains attributed to the agent in Nessie.

@@ -309,7 +309,7 @@ export class ImapSession {
     uid: number; raw: Buffer; flags: string[]; bodyStructure: ImapBodyPart[]; internalDate: string | null
   }>> {
     if (uids.length === 0) return []
-    const headers = 'FROM TO CC SUBJECT DATE MESSAGE-ID IN-REPLY-TO REFERENCES AUTO-SUBMITTED PRECEDENCE '
+    const headers = 'FROM REPLY-TO TO CC SUBJECT DATE MESSAGE-ID IN-REPLY-TO REFERENCES AUTO-SUBMITTED PRECEDENCE '
       + 'LIST-ID LIST-UNSUBSCRIBE RETURN-PATH CONTENT-TYPE X-AUTO-RESPONSE-SUPPRESS X-AUTOREPLY X-AUTORESPOND'
     const item = `BODY.PEEK[HEADER.FIELDS (${headers})] BODYSTRUCTURE`
     // UIDs are integers we produced from SEARCH output, never model text.

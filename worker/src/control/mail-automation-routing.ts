@@ -1,5 +1,5 @@
 import type { PrismaClient } from '@prisma/client'
-import { mailAutomationTeamSettings, resolveMailAutomationAction } from '@nessie/schemas'
+import { mailAutomationTeamSettings, resolveMailAutomationAction, EmailTriggerSourceSchema } from '@nessie/schemas'
 import { mailAutomationAgentAuthorized } from '@nessie/team-admin'
 import { isJsonRecord } from '@nessie/runtime'
 import { readNativeMailArrivalPlacement } from './comms-mail-automation.js'
@@ -31,7 +31,8 @@ export const readMailArrivalRouting = async (
   // Standalone notifications are already explicit saved author-owned work,
   // independent of the generic reader default. Only the owner's currently
   // authorized PA may use this existing exact-account event path.
-  const ownerWatchers: MailArrivalRouting['ownerWatchers'] = row.ownerUserId && action === 'none' && !placement.automationExcluded
+  const ownerWatchers: MailArrivalRouting['ownerWatchers'] = action === 'none' && row.ownerUserId
+    && !placement.automationExcluded
     ? { accountId: id, agentIds: [], payload: input.payload } : undefined
   if (ownerWatchers) {
     const assistants = await prisma.agent.findMany({ where: { organizationId: input.organizationId,
@@ -56,6 +57,13 @@ export const mailArrivalRoutingAllowsTrigger = (
   const config = trigger.config
   const dedicated = isJsonRecord(config['mailboxRouting'])
   if (dedicated) return route.triggerId === trigger.id && route.action === trigger.agentId
+  const source = EmailTriggerSourceSchema.safeParse(config['emailSource'])
+  if (source.success) {
+    const scoped = route.ownerWatchers
+    return Boolean(route.action === 'none' && !route.triggerId && scoped
+      && scoped.agentIds.includes(trigger.agentId) && source.data.account.id === scoped.accountId
+      && (source.data.account.kind === 'mailbox') === (scoped.payload['source'] === 'mailbox'))
+  }
   const watchers = route.ownerWatchers
   const filter = isJsonRecord(config['filter']) ? config['filter'] : null
   return Boolean(route.action === 'none' && !route.triggerId && watchers && filter && watchers.agentIds.includes(trigger.agentId)

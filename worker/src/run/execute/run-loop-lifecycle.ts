@@ -51,7 +51,7 @@ export const createRunLoopLifecycle = (
     arrivals: createRunArrivals(deps, context, {
       crashCheckpoint: input.crashCheckpoint,
       reader: input.conversation.reader,
-      requesterUserId: input.steeringRequesterUserId,
+      requesterUserId: context.emailTriggerReply ? null : input.steeringRequesterUserId,
       thoughtLog: input.thinkingRecorder,
       watermark: input.conversation.watermark,
     }),

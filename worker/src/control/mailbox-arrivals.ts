@@ -97,6 +97,7 @@ const enqueueMailboxArrival = async (
       dedupeKey: `private-mail-arrival:${input.accountId}:${input.receiptId}`,
       eventType: EMAIL_RECEIVED_EVENT_TYPE,
       payload: { connectionId: input.accountId, source: input.source, receiptId: input.receiptId,
+        observedAt: new Date().toISOString(),
         uidFrom: input.uidFrom, uidUntil: input.uidUntil, uidValidity: input.uidValidity,
         ownershipRevision, folder, folderIds: [folder],
         automationExcluded: input.automationExcluded ?? false },
