@@ -118,7 +118,9 @@ guard against a deterministic Docker fixture, covering paused refresh/confirm
 holders, a separate poller, restart disabling, surviving-poller refusal, durable
 floor and historical-source/image rollback refusal. It is an inventory/control
 test, not a claim that a real old provider refresh was run.
-The two launcher/lock tests require Linux `flock`; Windows Git Bash reports
+The launcher/lock tests cover regular and symlinked lock directories, closed or
+wrong descriptors, replaced lock files and competing locks. They require Linux
+`flock`; Windows Git Bash reports
 them as explicit skips. They run in the Linux root CI regression gate and must
 be run on a suitable Linux verification host before delivery.
 

@@ -15,6 +15,7 @@ COMPOSE="docker compose -f infrastructure/compose/docker-compose.prod.yml"
 if [ "${_NESSIE_DEPLOY_LOCK_INHERITED:-}" = 1 ]; then
   # The protected launcher retains fd 9 until this script exits. Verify the
   # actual descriptor and lock rather than trusting an environment flag alone.
+  # Compare file identity: /var/lock may resolve through a directory symlink.
   [ /proc/$$/fd/9 -ef /var/lock/nessie-redeploy.lock ] && flock -n 9 \
     || { echo 'Invalid inherited deployment lock' >&2; exit 1; }
 else
