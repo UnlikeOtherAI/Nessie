@@ -26,7 +26,7 @@ import {
 } from './knowledge-page-gate.js'
 import { recordKnowledgeSpaceRead, recordKnowledgeVersionRead } from './knowledge-basis.js'
 import { truncate } from './tool-output.js'
-import { emailReplyKnowledgePageAllowed, emailReplyKnowledgeVersionAllowed } from './knowledge-email-reply-scope.js'
+import { emailReplyKnowledgePageAllowed, emailReplyKnowledgeSpaceAllowed, emailReplyKnowledgeVersionAllowed } from './knowledge-email-reply-scope.js'
 import { publishedOnlyKnowledgeRead } from './knowledge-read-selection.js'
 
 export { resolveKnowledgeAccessViewers, type KnowledgeAccessViewers } from './knowledge-page-gate.js'
@@ -126,12 +126,13 @@ export const runKbSearchTool = async (
     limit,
   })
 
+  const provider = createNativeKnowledgeProvider(context.prisma)
   const readableHits = (
     await Promise.all(result.data.map(async (hit) => {
       if (!emailReplyKnowledgePageAllowed(context, hit.page)) return null
-      const page = await readableKnowledgePage(
-        createNativeKnowledgeProvider(context.prisma), hit.page, disclosureViewer, publishedOnly,
-      )
+      const space = await provider.getSpace(organizationId, hit.page.spaceId)
+      if (!space || !emailReplyKnowledgeSpaceAllowed(context, space) || !canReadSpace(space, viewer)) return null
+      const page = await readableKnowledgePage(provider, hit.page, disclosureViewer, publishedOnly)
       return page && (!context.runContext?.emailTriggerReply || page.publishedVersion
         && emailReplyKnowledgeVersionAllowed(context, page.publishedVersion, reviewedInstructionAgentIds))
         ? { ...hit, page } : null
@@ -149,7 +150,6 @@ export const runKbSearchTool = async (
   // A snippet is content. Every space a hit came from is provenance, so the
   // distinct spaces behind this page of results are recorded before the
   // snippets reach the model.
-  const provider = createNativeKnowledgeProvider(context.prisma)
   const hitSpaceIds = [...new Set(readableHits.map((hit) => hit.page.spaceId))]
   const hitSpaces = (
     await Promise.all(hitSpaceIds.map((id) => provider.getSpace(organizationId, id)))
@@ -288,7 +288,8 @@ const runKbListByTaskTool = async (
       space = await provider.getSpace(organizationId, page.spaceId)
       spaceCache.set(page.spaceId, space)
     }
-    if (space && canReadSpace(space, viewer) && emailReplyKnowledgePageAllowed(context, page)) {
+    if (space && emailReplyKnowledgeSpaceAllowed(context, space)
+      && canReadSpace(space, viewer) && emailReplyKnowledgePageAllowed(context, page)) {
       const readable = await readableKnowledgePage(provider, page, disclosureViewer, publishedOnly)
       if (readable && (!context.runContext?.emailTriggerReply || readable.publishedVersion
         && emailReplyKnowledgeVersionAllowed(context, readable.publishedVersion, reviewedInstructionAgentIds))) {
@@ -341,13 +342,19 @@ export const runKbListTool = async (
     // Unlike the human UI, an agent has no separate My Docs pin. Its catalogue
     // must therefore include every space the effective principal can read,
     // including their own personal space.
+    const scope = context.runContext?.emailTriggerReply?.scope
+    if (scope && !scope.projectId) {
+      return { inputSummary: 'spaces', outputPreview: 'No additional project documents were reviewed.', toolName: 'kb_list' }
+    }
     const result = await provider.listSpaces({
-      includePersonal: true,
+      includePersonal: !scope,
+      ...(scope ? { projectId: scope.projectId, excludeAgentOwned: true } : {}),
       limit: MAX_LIST_SPACES,
       organizationId,
       viewer,
     })
-    if (result.data.length === 0) {
+    const spaces = result.data.filter(space => emailReplyKnowledgeSpaceAllowed(context, space))
+    if (spaces.length === 0) {
       return {
         inputSummary: 'spaces',
         outputPreview: 'No knowledge-base spaces are accessible to you.',
@@ -358,7 +365,7 @@ export const runKbListTool = async (
     // their contents in context. Recording it can add a personal user scope
     // and withhold an ordinary shared-channel reply, so catalogue listing never
     // contributes provenance. The task-scoped page-list path remains recorded.
-    const lines = result.data.map(
+    const lines = spaces.map(
       (space, index) => `${index + 1}. ${formatNessieResourceLink({ kind: 'space', id: space.id, name: space.name })} `
         + `(spaceId=${space.id}, visibility=${space.visibility})`,
     )
@@ -374,7 +381,7 @@ export const runKbListTool = async (
       toolName: 'kb_list',
     }
   }
-  if (!canReadSpace(space, viewer)) {
+  if (!emailReplyKnowledgeSpaceAllowed(context, space) || !canReadSpace(space, viewer)) {
     return {
       inputSummary: `spaceId=${spaceId}`,
       outputPreview: 'You do not have access to this knowledge space.',

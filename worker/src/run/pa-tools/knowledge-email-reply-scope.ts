@@ -1,6 +1,6 @@
 import { hashJsonValue } from '@deep/agent'
 import { canReadKnowledgePageVersion, canReadSpace, createNativeKnowledgeProvider,
-  type KnowledgePageRecord, type KnowledgePageVersionRecord } from '@nessie/knowledge'
+  type KnowledgePageRecord, type KnowledgePageVersionRecord, type KnowledgeSpaceRecord } from '@nessie/knowledge'
 import type { LiveEntitlements } from '@nessie/runtime'
 import { EmailTriggerReplyError } from '@nessie/team-admin'
 import type { BuiltinToolRuntimeContext } from '../tool-types.js'
@@ -18,6 +18,15 @@ export const emailReplyKnowledgeVersionAllowed = (
     && version.basisScopes.every(basis => basis.scopeType === 'project' && basis.scopeId === scope.scope.projectId
       || basis.scopeType === 'team' && basis.scopeId === scope.scope.launchOrigin.teamId
       || basis.scopeType === 'agent' && reviewedInstructionAgentIds.has(basis.scopeId)))
+}
+
+export const emailReplyKnowledgeSpaceAllowed = (
+  context: BuiltinToolRuntimeContext, space: KnowledgeSpaceRecord,
+): boolean => {
+  const scope = context.runContext?.emailTriggerReply?.scope
+  return !scope || Boolean(scope.projectId && space.projectId === scope.projectId
+    && space.visibility === 'project' && space.ownerAgentId == null && space.userId == null
+    && space.privateToAgentId == null && space.sensitivityTier !== 'restricted' && space.deletedAt == null)
 }
 
 export const emailReplyKnowledgePageAllowed = (
@@ -45,7 +54,8 @@ export const emailReplyReviewedDocumentSources = async (
   const versions = await context.prisma.knowledgePageVersion.findMany({ where: { id: { in: ids }, page: {
     projectId: scope.scope.projectId, organizationId: scope.scope.launchOrigin.organizationId,
     visibility: 'project', privateToAgentId: null, deletedAt: null, sensitivityTier: { not: 'restricted' },
-    space: { projectId: scope.scope.projectId, visibility: 'project', deletedAt: null, ownerAgentId: null },
+    space: { projectId: scope.scope.projectId, visibility: 'project', deletedAt: null, ownerAgentId: null,
+      userId: null, privateToAgentId: null, sensitivityTier: { not: 'restricted' } },
   } }, select: { id: true, body: true, versionNumber: true, sourceContentHash: true,
     basisScopes: { select: { scopeType: true, scopeId: true } },
     disclosureSources: { select: { sourceChannelId: true, sourceAuthorUserId: true } },
@@ -58,7 +68,7 @@ export const emailReplyReviewedDocumentSources = async (
     if (!version || version.id !== version.page.publishedVersionId
       || receipt.version !== String(version.versionNumber)
       || receipt.hash !== (version.sourceContentHash ?? hashJsonValue(version.body))
-      || !space || !canReadSpace(space, viewer)
+      || !space || !emailReplyKnowledgeSpaceAllowed(context, space) || !canReadSpace(space, viewer)
       || !canReadKnowledgePageVersion(version, disclosureViewer)
       || !emailReplyKnowledgeVersionAllowed(context, version, reviewedInstructionAgentIds)) {
       throw new EmailTriggerReplyError()

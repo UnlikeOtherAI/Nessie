@@ -16,7 +16,7 @@ import { buildSpaceViewerPrincipal } from './access.js'
 import { resolveKnowledgeAccessViewers, type KnowledgeAccessViewers } from './knowledge-access-viewers.js'
 export { resolveKnowledgeAccessViewers, type KnowledgeAccessViewers } from './knowledge-access-viewers.js'
 import { readMarkdownAttachmentContent } from './knowledge-document-io.js'
-import { emailReplyKnowledgePageAllowed, emailReplyKnowledgeVersionAllowed } from './knowledge-email-reply-scope.js'
+import { emailReplyKnowledgePageAllowed, emailReplyKnowledgeSpaceAllowed, emailReplyKnowledgeVersionAllowed } from './knowledge-email-reply-scope.js'
 
 /**
  * The gates every tool that hands a page's text to a model passes, in one
@@ -55,7 +55,9 @@ export const openReadablePage = async (
   const principal = buildSpaceViewerPrincipal(context)
   const { disclosureViewer, viewer, reviewedInstructionAgentIds } =
     access ?? await resolveKnowledgeAccessViewers(context)
-  if (!canReadSpace(space, viewer)) return { refused: ACCESS_DENIED_MESSAGE }
+  if (!emailReplyKnowledgeSpaceAllowed(context, space) || !canReadSpace(space, viewer)) {
+    return { refused: ACCESS_DENIED_MESSAGE }
+  }
   // Page-level privacy beyond the space: an agent viewer never sees a page
   // that is itself restricted or privately scoped to a different agent, even
   // when the containing space is otherwise readable.
