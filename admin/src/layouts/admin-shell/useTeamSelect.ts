@@ -53,7 +53,7 @@ export const useTeamSelect = ({ activeTeamId, onDone }: {
       } else {
         await switchContext({
           organizationId: team.organizationId,
-          projectId: team.projectId,
+          ...(team.projectId ? { projectId: team.projectId } : {}),
           teamId: team.teamId,
         })
       }

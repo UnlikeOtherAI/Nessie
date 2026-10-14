@@ -684,6 +684,7 @@
   },
   "sourceSettings": {
     "signInError": "Impossible de démarrer la connexion",
+    "signInCompletionError": "Ce compte n’a pas pu être connecté. Réessayez de vous connecter.",
     "keyError": "Impossible d’utiliser cette clé",
     "attachError": "Impossible d’ajouter ce conteneur",
     "connectDescription": "Son contenu apparaît sur les tableaux du projet comme des tâches ordinaires.",

@@ -207,7 +207,7 @@ dbTest('a bound team UOA no longer asserts loses its membership row', async () =
 
 dbTest('canonical ownership reaches every project and excludes a conflicting legacy team', async () => {
   await withSeed(async (prisma, seeded) => {
-    const memberships = await loadUserMemberships(prisma, seeded.userId)
+    const memberships = await loadUserMemberships(prisma, seeded.userId, seeded.teamAId)
     const bound = memberships.find((membership) => membership.organizationId === seeded.boundOrgId)
     assert.ok(bound)
 

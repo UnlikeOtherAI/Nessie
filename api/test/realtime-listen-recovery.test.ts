@@ -38,6 +38,8 @@ import { parseAgentId, parseOrganizationId, parseRunId, parseUserId } from '@nes
 import { createRealtimeHub } from '../src/realtime/hub.js'
 
 const DATABASE_URL = 'postgresql://unused:unused@127.0.0.1:1/unused'
+const USER_ID = parseUserId('10000000-0000-4000-8000-000000000001')
+const ORGANIZATION_ID = parseOrganizationId('10000000-0000-4000-8000-000000000002')
 
 type Recorder = {
   frames: () => string[]
@@ -139,7 +141,7 @@ const userEvent = (id: bigint): RealtimeReplayEvent => ({
   eventType: 'alert.created',
   id,
   payload: { data: {}, event: 'alert.created', ts: new Date().toISOString(), type: 'event' },
-  recipientUserId: null,
+  recipientUserId: USER_ID,
 })
 
 const buildHub = async () =>
@@ -147,7 +149,8 @@ const buildHub = async () =>
     databaseUrl: DATABASE_URL,
     poolMax: 1,
     poolMin: 0,
-    prisma: {} as unknown as PrismaClient,
+    prisma: { organization: { findUnique: async () => ({ externalOrgId: null }) },
+      organizationMember: { count: async () => 1 } } as unknown as PrismaClient,
   })
 
 test('a LISTEN reconnect re-reads the thread backlog for a connection already registered', async () => {
@@ -219,9 +222,9 @@ test('a LISTEN reconnect re-reads the user backlog from that connection watermar
         {
           kind: 'user',
           channelIds: [],
-          organizationId: parseOrganizationId(randomUUID()),
-          scopes: [],
-          userId: parseUserId(randomUUID()),
+          organizationId: ORGANIZATION_ID,
+          scopes: [{ kind: 'user', organizationId: ORGANIZATION_ID, userId: USER_ID }],
+          userId: USER_ID,
         },
         recorder.sink,
       )
@@ -294,9 +297,9 @@ test('a truncated user replay writes a gap frame that carries no id', async () =
         {
           kind: 'user',
           channelIds: [],
-          organizationId: parseOrganizationId(randomUUID()),
-          scopes: [],
-          userId: parseUserId(randomUUID()),
+          organizationId: ORGANIZATION_ID,
+          scopes: [{ kind: 'user', organizationId: ORGANIZATION_ID, userId: USER_ID }],
+          userId: USER_ID,
         },
         recorder.sink,
       )

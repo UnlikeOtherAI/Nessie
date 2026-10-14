@@ -45,11 +45,21 @@ const truncateForVoice = (text: string): string =>
     ? text
     : `${text.slice(0, VOICE_RESULT_MAX_CHARS)}\n[…truncated for a spoken answer]`
 
+const canonicalVoiceToolArguments = (value: unknown): string => {
+  if (Array.isArray(value)) return '[' + value.map(canonicalVoiceToolArguments).join(',') + ']'
+  if (value && typeof value === 'object') {
+    const record = value as Record<string, unknown>
+    return '{' + Object.keys(record).filter((key) => record[key] !== undefined).sort()
+      .map((key) => JSON.stringify(key) + ':' + canonicalVoiceToolArguments(record[key])).join(',') + '}'
+  }
+  return JSON.stringify(value) ?? 'null'
+}
+
 export const hashToolArguments = (args: Record<string, unknown>): string =>
   // Key order from JSON.stringify is insertion order, which a retry preserves;
   // sorting makes the hash depend on the arguments rather than their spelling.
   createHash('sha256')
-    .update(JSON.stringify(args, Object.keys(args).sort()))
+    .update(canonicalVoiceToolArguments(args))
     .digest('hex')
 
 export type VoiceToolContext = {
@@ -378,8 +388,8 @@ export const runVoiceToolCall = async (
           providerCallId: input.providerCallId },
       } })
       if (prior) {
-        if (prior.argumentsHash !== argumentsHash) throw new VoiceSessionError(
-          'VOICE_TOOL_CALL_MISMATCH', 'That call id was already used with different arguments.', 409)
+        if (prior.toolName !== input.name || prior.argumentsHash !== argumentsHash) throw new VoiceSessionError(
+          'VOICE_TOOL_CALL_MISMATCH', 'That call id was already used for a different operation or arguments.', 409)
         return { result: (prior.result ?? {}) as Record<string, unknown>, replayed: true,
           catalog: await voiceSessionCatalog(tx, input.session.id) }
       }
@@ -412,10 +422,10 @@ export const runVoiceToolCall = async (
     },
   })
   if (existing) {
-    if (existing.argumentsHash !== argumentsHash) {
+    if (existing.toolName !== input.name || existing.argumentsHash !== argumentsHash) {
       throw new VoiceSessionError(
         'VOICE_TOOL_CALL_MISMATCH',
-        'That call id was already used with different arguments.',
+        'That call id was already used for a different operation or arguments.',
         409,
       )
     }

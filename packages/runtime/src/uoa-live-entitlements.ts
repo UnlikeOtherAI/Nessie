@@ -9,6 +9,7 @@ import { readUoaOrgMe } from './uoa-org-me.js'
 import {
   UoaOrgRequestRejectedError,
   UoaOrgRequestUnavailableError,
+  isUoaAuthorizationUnavailableRejection,
   type UoaOrgRequestDeps,
 } from './uoa-org-request.js'
 
@@ -266,7 +267,9 @@ const resolveLiveEntitlementsInternal = async (
       userId: input.userId,
     }
   } catch (error) {
-    if (error instanceof UoaOrgRequestRejectedError) return { kind: 'denied' }
+    if (error instanceof UoaOrgRequestRejectedError) {
+      return { kind: isUoaAuthorizationUnavailableRejection(error) ? 'unavailable' : 'denied' }
+    }
     if (error instanceof UoaOrgRequestUnavailableError) return { kind: 'unavailable' }
     throw error
   }

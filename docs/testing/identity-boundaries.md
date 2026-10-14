@@ -1,0 +1,77 @@
+# Identity and selected-team boundaries
+
+`test:identity-boundaries` is a focused Turbo task on API, runtime, team-admin,
+MCP management and worker. Export an exclusive migrated `DATABASE_URL` and
+`TZ=UTC`; run with bounded concurrency. It contains no browser UI tests.
+
+`/auth/me` and signed-in accounts expose selected-team project memberships.
+Their separate `selectableTeams` directory contains only organization and team
+identifiers, names and organization-wide audience flags. It preserves team
+switcher doorways without making another team's project metadata readable.
+Ordinary SSO teams use the UOA directory; supplemental organization-wide team
+names are fetched from UOA under the original subject assertion, never from a
+durable name mirror.
+
+`switch-context` accepts a team without a project. The server chooses an
+accessible project inside that team. An explicit project still has to belong
+to the target team and be accessible. Bound tenants recheck the original UOA
+subject's live role and selected-team membership before minting a token. An
+upstream outage is retryable, and a definitive refusal grants no access.
+
+Paired MCP credentials and native voice credentials recheck the original UOA
+subject and exact selected-team standing on each request. Voice provisioning
+captures that tuple, and native rotation preserves it. An older bound voice
+credential without provenance must be reprovisioned from the signed-in WebView;
+an account link's newest team or epoch cannot supply the missing proof. Password
+changes revoke all paired MCP credentials in the password transaction while
+preserving the current browser sign-in.
+
+WebSocket, user SSE and thread SSE delivery repeat live membership admission
+under a five-second in-memory gate. Backlog and LISTEN recovery use the same
+gate as live delivery. A failed authority read closes the transport for fresh
+admission without consuming undelivered durable replay rows. Existing client
+EOF retry restores user-event replay; every thread reconnect bootstraps
+ephemeral thinking and document state. Recovery needs no later live event.
+Legacy replay rows without recipient/channel provenance never imply org-wide
+payload visibility. After live original-subject/selected-team admission, one
+existing `realtime.gap` frame per hydration asks the client to bootstrap over
+REST, with no replay id or historical payload. Backlog and pending/live batches
+share that signal. Denial or outage closes the transport and retains recovery
+position. Unrelated explicitly scoped rows may advance normally.
+The gap is emitted after backlog and late pending rows drain, at the atomic
+boundary that reopens live delivery. Typed frames after a missing-scope row are
+held until that bootstrap can be authorized; a final outage preserves the
+earlier cursor. LISTEN read-failure recovery uses the same pending admission
+and accurate `replay_unavailable` gap reason, without forwarding unclassified
+payloads. Client semantics continue to depend only on `realtime.gap`.
+Voice reply polling forwards the selected team and original
+UOA assertion into both ordinary message-read lanes.
+
+Presence uses `UserTeamPresence` keyed by person and selected team. Statuses
+created in a team remain in that team. Legacy statuses and schedules remain
+owner-private until explicitly activated in a team; activation does not erase
+another team's status or schedule. Activation revalidates saved rule targets in
+the selected team and conditionally claims a legacy template, so two competing
+team sessions cannot rehome it. Invalid targets leave the saved template intact.
+Activation and rule creation, editing and deletion lock the same parent row;
+activation reloads and validates the saved rules after acquiring that lock.
+The focused database regression races target editing against activation.
+The old presence table remains during the
+rolling-deployment overlap. Overview provider-health counts are selected-team
+scoped. Voice clones retain voice name and speaking style while consent remains
+nontransferable.
+
+Browser cookie-import offers and poll/upload/cancel reads use their selected
+team and recheck their original private-home thread; denied access leaves the
+offer intact. Worker people search and DM recipients use the run's owning team
+and live UOA roster. Bound tenants never fall back to a stale local roster.
+MCP credential override principals are limited to live selected-team people,
+agents, channels and projects, checked before any secret-store write.
+
+The wider identity migration is incomplete: existing UOA profile mirrors,
+membership projections, hierarchy labels and background consumers still need
+API-backed adapters and a data migration. The boundary fixes do not make those
+copies an identity authority. In particular, retiring a mirror requires live
+self-profile and historical-author display APIs and background standing with
+the original subject's provenance, rather than an operator credential or a
+stored-role fallback.

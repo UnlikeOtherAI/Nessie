@@ -32,7 +32,7 @@ const storeImage = async (fileService: FileService, seed: Seed, uploaderId: stri
   })
 }
 
-runDatabaseTest('attachment bytes are immutably cacheable and revalidate to 304', async () => {
+runDatabaseTest('protected attachment reads forbid storage and revalidate only after current authorization', async () => {
   await withHarness(
     (seed) => seed.senderId,
     async ({ app, fileService, seed }) => {
@@ -40,7 +40,7 @@ runDatabaseTest('attachment bytes are immutably cacheable and revalidate to 304'
 
       const first = await app.inject({ method: 'GET', url: `/api/attachments/${attachment.id}` })
       assert.equal(first.statusCode, 200)
-      assert.equal(first.headers['cache-control'], 'private, max-age=31536000, immutable')
+      assert.equal(first.headers['cache-control'], 'private, no-store')
       const etag = first.headers.etag as string
       assert.ok(etag, 'a strong validator is sent')
       assert.ok(first.headers['last-modified'])
@@ -84,7 +84,7 @@ runDatabaseTest('the thumbnail endpoint serves the preview and 404s when absent'
       })
       assert.equal(response.statusCode, 200)
       assert.equal(response.headers['content-type'], 'image/webp')
-      assert.equal(response.headers['cache-control'], 'private, max-age=31536000, immutable')
+      assert.equal(response.headers['cache-control'], 'private, no-store')
       // The point of the whole feature: the preview is far smaller.
       assert.ok(
         response.rawPayload.length < Number(image.attachment.sizeBytes),

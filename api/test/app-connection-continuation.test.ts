@@ -174,6 +174,22 @@ databaseTest('usable Xero grants read and draft only to its requesting agent', a
   await prisma.agentAppConnectionRequest.update({ where: { id: request.id }, data: {
     status: 'awaiting_grant', mcpInstanceId: instance.id, connectionBackend: 'mcp', failureCode: null,
   } })
+  const interrupted = new Proxy(prisma, { get(target, property) {
+    if (property !== '$transaction') return Reflect.get(target, property)
+    return (action: (tx: unknown) => Promise<unknown>) => target.$transaction(async (tx) => {
+      const failing = new Proxy(tx, { get(client, key) {
+        if (key !== 'agentAppConnectionRequest') return Reflect.get(client, key)
+        return new Proxy(client.agentAppConnectionRequest, { get(delegate, method) {
+          if (method !== 'update') return Reflect.get(delegate, method)
+          return () => { throw new Error('Synthetic settlement failure after grants') }
+        } })
+      } })
+      return action(failing)
+    })
+  } })
+  await assert.rejects(settleAppConnectionRequest(interrupted, request.id), /Synthetic settlement failure/)
+  assert.equal(await prisma.toolGrant.count({ where: { toolId: { in: tools.map((tool) => tool.id) } } }), 0)
+  assert.equal((await prisma.agentAppConnectionRequest.findUniqueOrThrow({ where: { id: request.id } })).status, 'awaiting_grant')
   await settleAppConnectionRequest(prisma, request.id)
   const grants = await prisma.toolGrant.findMany({ where: { toolId: { in: tools.map((tool) => tool.id) } } })
   assert.deepEqual(grants.map((grant) => grant.toolId).sort(), tools.map((tool) => tool.id).sort())

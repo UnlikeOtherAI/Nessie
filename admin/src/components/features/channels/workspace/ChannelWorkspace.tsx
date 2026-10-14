@@ -22,6 +22,7 @@ import type { ConversationRenameDoorway } from '../rename-conversation'
 import { chatToolHeaderActions, isSelfConversation } from '../tool-rail/chat-tools'
 import { ResearchBriefHost } from '../../deep-water/ResearchBriefHost'
 import { conversationDisplayTitle, conversationRoomEyebrow } from '../../agents/conversations/conversation-presentation'
+import { ChannelLookupBoundary } from './ChannelLookupBoundary'
 import { ChannelOverlays } from './ChannelOverlays'
 import { ChannelConversationSurface } from './ChannelConversationSurface'
 import { useChannelCall } from './useChannelCall'
@@ -42,10 +43,11 @@ export const ChannelWorkspace = ({ onRouteBack, scope }: {
   const { t } = useTranslation('channels')
   const { me, token } = useAuthSession()
   const { onSelectAgent } = useShellActions()
-  const { data: channels = [], isPending: channelsPending } = useChannels()
+  const channelsQuery = useChannels()
+  const { data: channels = [], isPending: channelsPending } = channelsQuery
   const {
     activeChannel, channelId, dashboardId, isComposeRoute, location, navigate,
-    phoneLayout, redirect, searchParams, threadId, toolId,
+    phoneLayout, redirect, searchParams, threadId, toolId, channelRead, channelReadRequired,
   } = useChannelWorkspaceScope(channels, scope)
   // Not `useAgents()`: a global agent is placeable in an ordinary channel, and
   // `GET /api/agents` omits every system-managed row — so Details' Agents,
@@ -305,6 +307,7 @@ export const ChannelWorkspace = ({ onRouteBack, scope }: {
   const researchOrigin = activeChannel && activeThreadId
     ? { channelId: activeChannel.id, kind: 'thread' as const, threadId: activeThreadId }
     : null
+  const channelLookup = channelReadRequired ? channelRead : channelsQuery
 
   return (
     <ResearchBriefHost origin={researchOrigin}>
@@ -322,6 +325,7 @@ export const ChannelWorkspace = ({ onRouteBack, scope }: {
             The column itself stands inside the surface, below its header. */}
         <div className={scope && (routeTool || messageSurface.replyThread.openRootMessageId)
           ? 'hidden' : 'flex min-h-0 min-w-0 flex-1'} ref={conversationsColumn.ref}>
+          <ChannelLookupBoundary channel={activeChannel} query={channelLookup} requested={channelReadRequired}>
           {details.screen ?? <ChannelConversationSurface
             header={scope?.header(chatToolHeaderActions({
               agents: chatToolAgents, hideConversations: true, onOpenTool: openToolScreen, single: true, t,
@@ -399,6 +403,7 @@ export const ChannelWorkspace = ({ onRouteBack, scope }: {
             onToggleSearch={messageSurface.search.toggleSearch}
             setActiveTab={setActiveTab}
           />}
+          </ChannelLookupBoundary>
         </div>
 
         <ChannelOverlays

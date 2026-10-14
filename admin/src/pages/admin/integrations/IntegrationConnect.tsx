@@ -7,7 +7,8 @@ import { DeepWaterTeamControls } from '../../../components/features/deep-water/D
 import { MemoryConnectionPanel } from '../../../components/features/memory/MemoryConnectionPanel'
 import { FormError } from '../../../components/shared/FormActions'
 import { Section } from '../../../components/shared/PageBody'
-import { PROVIDER_LABEL, useBoardSourceProviders, useStartConnection } from '../../../facades/board-sources/hooks'
+import { PROVIDER_LABEL, useBoardSourceProviders } from '../../../facades/board-sources/hooks'
+import { useBoardSourceSignIn } from '../../../facades/board-sources/useBoardSourceSignIn'
 import { useCommsProviders, useStartCommsConnection } from '../../../facades/connections/hooks'
 import { useAuthSession } from '../../../providers/AuthSessionProvider'
 import { LocalOllamaSection } from '../../settings/connections/LocalOllamaSection'
@@ -59,8 +60,7 @@ const CommsSignIn = ({ provider }: { provider: 'microsoft' | 'slack' }) => {
 const TicketsSignIn = ({ provider }: { provider: 'jira' | 'linear' | 'github' | 'trello' }) => {
   const { t } = useTranslation('settingsConnections')
   const providers = useBoardSourceProviders()
-  const start = useStartConnection()
-  const [error, setError] = useState<string | null>(null)
+  const signIn = useBoardSourceSignIn()
   const entry = (providers.data ?? []).find((candidate) => candidate.provider === provider)
   const name = PROVIDER_LABEL[provider]
   return (
@@ -75,23 +75,15 @@ const TicketsSignIn = ({ provider }: { provider: 'jira' | 'linear' | 'github' | 
         <div>
           <button
             className="admin-button admin-button-primary admin-button-compact"
-            disabled={start.isPending || !entry}
-            onClick={() => {
-              setError(null)
-              start.mutate({ provider }, {
-                onError: () => setError(t('integrations.connectFailed', { service: name })),
-                onSuccess: ({ authorizeUrl }) => {
-                  window.open(authorizeUrl, 'nessie-board-source', 'width=620,height=760')
-                },
-              })
-            }}
+            disabled={signIn.pending || !entry}
+            onClick={() => signIn.connect(provider)}
             type="button"
           >
             {t('integrations.connectService', { service: name })}
           </button>
         </div>
       )}
-      <FormError>{error}</FormError>
+      <FormError>{signIn.error}</FormError>
     </Section>
   )
 }

@@ -79,6 +79,7 @@ const createFakePrisma = (input: {
   const byCreation = <Row extends { createdAt?: Date }>(rows: Row[]): Row[] =>
     [...rows].sort((left, right) => (left.createdAt?.getTime() ?? 0) - (right.createdAt?.getTime() ?? 0))
   return {
+    organization: { findUnique: async () => ({ externalOrgId: input.uoa ? 'uoa-org-acme' : null }) },
     // `loadLocalSessionScope`: the membership a local session lands on, oldest first.
     user: {
       findUnique: async ({ where }: { where: { id: string } }) => ({
@@ -138,7 +139,16 @@ const createFakePrisma = (input: {
         project: { id: '77777777-7777-4777-8777-777777777771', organizationId: '66666666-6666-4666-8666-666666666661', organization: { members: [{ role: 'owner' }] } },
       }),
       // `addLocalTeamAvatarIds`: no local avatar relay ids in this fixture.
-      findMany: async () => [],
+      findMany: async ({ where }: { where: { organizationWide?: boolean;
+        project?: { organization?: { members: { some: { userId: string } } } } } }) => {
+        if (input.uoa || where.organizationWide) return []
+        const userId = where.project?.organization?.members.some.userId
+        assert.ok(userId, 'local directory query must carry the acting membership')
+        return teamMembers.filter((member) => member.userId === userId).map((member) => ({
+          id: member.team.id, name: member.team.name, organizationWide: false,
+          project: { organization: orgMembers.find((org) => org.userId === userId)!.organization },
+        }))
+      },
     },
     productAccountLink: {
       findUnique: async () => ({ id: 'link-a', status: 'linked', uoaSub: 'uoa-subject-a', uoaTokenVersion: 3 }),

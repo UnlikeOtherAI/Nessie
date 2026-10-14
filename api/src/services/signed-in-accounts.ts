@@ -65,6 +65,7 @@ const readPresented = async (
         projectId: parseProjectId(scope.context.projectId),
         teamId: parseTeamId(scope.context.teamId),
       },
+      selectableTeams: scope.selectableTeams,
       ...(scope.kind === 'uoa'
         ? (scope.uoaTeams ? { uoaTeams: scope.uoaTeams } : {})
         : { memberships: scope.memberships }),

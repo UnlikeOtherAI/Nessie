@@ -22,7 +22,7 @@ export type UoaOrgRequestInit = {
   body?: unknown
   /** Domain-only OAuth endpoints do not accept the org API's config discovery query. */
   includeConfigUrl?: boolean
-  method: 'GET' | 'POST' | 'PUT' | 'DELETE'
+  method: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE'
   query?: Record<string, string>
 }
 
@@ -43,6 +43,12 @@ export class UoaOrgRequestRejectedError extends Error {
     this.name = 'UoaOrgRequestRejectedError'
   }
 }
+
+/** Definitive authentication refusals stay denied even when their HTTP status is 400. */
+export const isUoaAuthorizationUnavailableRejection = (
+  error: { statusCode: number; upstreamCode?: string },
+): boolean => [408, 429].includes(error.statusCode) || error.statusCode === 400
+  && (!error.upstreamCode || error.upstreamCode === 'CONFIG_FETCH_FAILED')
 
 const clientHash = (settings: UoaOrgRequestSettings): string =>
   crypto.createHash('sha256')

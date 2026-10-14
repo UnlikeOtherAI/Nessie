@@ -1,3 +1,4 @@
+import { NO_SELECTED_TEAM_ID } from '@nessie/db'
 import type { Prisma, PrismaClient, UserPresenceManualState } from '@prisma/client'
 
 import { resolveActiveStatus, type StatusWithRelations } from './user-statuses.js'
@@ -25,8 +26,8 @@ export type OrgPresenceEntry = {
   since: string | null
 }
 
-type PresencePrisma = Pick<PrismaClient, 'userPresence'>
-type PresenceWhere = Prisma.UserPresenceWhereInput
+type PresencePrisma = Pick<PrismaClient, 'userTeamPresence'>
+type PresenceWhere = Prisma.UserTeamPresenceWhereInput
 
 // The rows a write moves into another state, as filters over the row as it
 // stands. A stale heartbeat was offline; no recent activity and no manual
@@ -51,23 +52,24 @@ const writePresence = async (
   prisma: PresencePrisma,
   input: {
     userId: string
+    teamId: string
     now: Date
     changes: PresenceWhere
-    data: Prisma.UserPresenceUncheckedUpdateManyInput
+    data: Prisma.UserTeamPresenceUncheckedUpdateManyInput
     /** The row to create when there is none; without it an absent row stays absent. */
-    create?: Prisma.UserPresenceUncheckedCreateInput
+    create?: Prisma.UserTeamPresenceUncheckedCreateInput
   },
 ): Promise<void> => {
-  const { userId, now, changes, data, create } = input
-  const kept = await prisma.userPresence.updateMany({ where: { userId, NOT: changes }, data })
+  const { userId, teamId, now, changes, data, create } = input
+  const kept = await prisma.userTeamPresence.updateMany({ where: { userId, teamId, NOT: changes }, data })
   if (kept.count > 0) return
   if (!create) {
-    await prisma.userPresence.updateMany({ where: { userId }, data: { ...data, stateSince: now } })
+    await prisma.userTeamPresence.updateMany({ where: { userId, teamId }, data: { ...data, stateSince: now } })
     return
   }
-  await prisma.userPresence.upsert({
-    where: { userId },
-    create: { ...create, stateSince: now },
+  await prisma.userTeamPresence.upsert({
+    where: { userId_teamId: { userId, teamId } },
+    create: { ...create, teamId, stateSince: now },
     update: { ...data, stateSince: now },
   })
 }
@@ -80,10 +82,12 @@ export const markConnected = async (
   prisma: PresencePrisma,
   userId: string,
   organizationId: string,
+  teamId = NO_SELECTED_TEAM_ID,
 ): Promise<void> => {
   const now = new Date()
   await writePresence(prisma, {
     userId,
+    teamId,
     now,
     changes: wasOffline(now),
     data: { organizationId, lastSeenAt: now },
@@ -94,9 +98,10 @@ export const markConnected = async (
 export const touch = async (
   prisma: PresencePrisma,
   userId: string,
+  teamId = NO_SELECTED_TEAM_ID,
 ): Promise<void> => {
   const now = new Date()
-  await writePresence(prisma, { userId, now, changes: wasOffline(now), data: { lastSeenAt: now } })
+  await writePresence(prisma, { userId, teamId, now, changes: wasOffline(now), data: { lastSeenAt: now } })
 }
 
 // Periodic client heartbeat: `lastSeenAt` always refreshes (liveness, drives
@@ -108,10 +113,12 @@ export const recordHeartbeat = async (
   userId: string,
   organizationId: string,
   active: boolean,
+  teamId = NO_SELECTED_TEAM_ID,
 ): Promise<void> => {
   const now = new Date()
   await writePresence(prisma, {
     userId,
+    teamId,
     now,
     // Activity after idling is the one change a heartbeat makes besides
     // coming back online; a manual status holds the state whatever it reports.
@@ -129,6 +136,7 @@ export const setManualState = async (
   userId: string,
   organizationId: string,
   state: UserPresenceManualState | null,
+  teamId = NO_SELECTED_TEAM_ID,
 ): Promise<void> => {
   const now = new Date()
   const otherStatus: PresenceWhere = state === null
@@ -136,6 +144,7 @@ export const setManualState = async (
     : { OR: [{ manualState: null }, { manualState: { not: state } }] }
   await writePresence(prisma, {
     userId,
+    teamId,
     now,
     changes: { OR: [wasOffline(now), otherStatus] },
     data: { organizationId, lastSeenAt: now, manualState: state },
@@ -213,13 +222,18 @@ const buildEntry = (
 export const listOrganizationPresence = async (
   prisma: PrismaClient,
   organizationId: string,
+  teamId = NO_SELECTED_TEAM_ID,
+  userIds?: string[],
 ): Promise<OrgPresenceEntry[]> => {
   const now = Date.now()
   const [rows, statuses] = await Promise.all([
-    prisma.userPresence.findMany({ where: { organizationId } }),
+    prisma.userTeamPresence.findMany({ where: { organizationId, teamId,
+      ...(userIds ? { userId: { in: userIds } } : {}) } }),
     prisma.userStatus.findMany({
       where: {
         organizationId,
+        teamId,
+        ...(userIds ? { userId: { in: userIds } } : {}),
         OR: [{ isActive: true }, { schedules: { some: { enabled: true } } }],
       },
       include: { schedules: true, rules: true },
@@ -254,11 +268,12 @@ export const getPresenceEntry = async (
   prisma: PrismaClient,
   organizationId: string,
   userId: string,
+  teamId = NO_SELECTED_TEAM_ID,
 ): Promise<OrgPresenceEntry> => {
   const [row, statuses] = await Promise.all([
-    prisma.userPresence.findUnique({ where: { userId } }),
+    prisma.userTeamPresence.findUnique({ where: { userId_teamId: { userId, teamId } } }),
     prisma.userStatus.findMany({
-      where: { organizationId, userId },
+      where: { organizationId, userId, OR: [{ teamId }, { teamId: null }] },
       include: { schedules: true, rules: true },
     }),
   ])

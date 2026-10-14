@@ -459,7 +459,7 @@ dbTest('a deactivated member gets nothing, read tools included', async () => {
       await refusal(
         runAgentToolCatalogTool(buildContext(prisma, otherMemberUserId), {}),
       ),
-      /not active/,
+      /current organisation or team access does not allow this action/,
     )
   })
 })

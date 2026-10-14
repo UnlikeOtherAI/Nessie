@@ -5,6 +5,7 @@ import type { MeResponse } from '@nessie/schemas'
 import { createSessionMutationCoordinator } from '@nessie/client-core'
 import {
   createSessionQueryBoundary,
+  createLiveMeResponseApplier,
   fetchCurrentSessionSnapshot,
   hasSessionBoundaryChanged,
   isCurrentSessionResponse,
@@ -19,6 +20,40 @@ const me = (
   context: { bootstrapMode: false, organizationId, projectId, teamId },
   user: { id: userId },
 } as unknown as MeResponse)
+
+test('live /me changes reset entitlements before publication and refuse a response after switching credentials', async () => {
+  let current = { ...me('org', 'project', 'team'), user: { id: 'person', roleIds: ['owner'] } } as MeResponse
+  let token = 'current-token'
+  const events: string[] = []
+  let release: (() => void) | undefined
+  const apply = createLiveMeResponseApplier({
+    readCurrentMe: () => current,
+    readCurrentToken: () => token,
+    beforeApply: createSessionQueryBoundary({
+      cacheScope: (session) => JSON.stringify(session.user.roleIds),
+      readCurrentMe: () => current,
+      resetTenantQueries: async () => {
+        events.push('retire')
+        await new Promise<void>((resolve) => { release = resolve })
+        events.push('clear')
+      },
+    }).beforeApply,
+    commit: (next) => { events.push('commit'); current = next },
+  })
+  const member = { ...current, user: { ...current.user, roleIds: ['member'] } }
+  const pending = apply(member)
+  assert.deepEqual(events, ['retire'])
+  assert.deepEqual(current.user.roleIds, ['owner'])
+  release?.()
+  await pending
+  assert.deepEqual(events, ['retire', 'clear', 'commit'])
+  assert.deepEqual(current.user.roleIds, ['member'])
+  const late = apply({ ...member, user: { ...member.user, roleIds: ['owner'] } })
+  token = 'switched-token'
+  release?.()
+  await late
+  assert.deepEqual(current.user.roleIds, ['member'])
+})
 
 test('changed live entitlements reset cached reads even when the user and tenant are unchanged', async () => {
   const current = { ...me('org', 'project', 'team'), user: { id: 'person', roleIds: ['owner'] } } as MeResponse

@@ -20,7 +20,7 @@ export const agentStoreAlertEventKey = (versionId: string, reason: AgentStoreAle
 
 /**
  * Every super-admin, in the organisation of their most recent stream
- * (`UserPresence`) while they are still an active member there, else their
+ * (`UserTeamPresence`) while they are still an active member there, else their
  * oldest active membership: review is no team's content, and the bell row
  * needs an organisation the reviewer's bell reads.
  */
@@ -40,9 +40,10 @@ export const alertReviewersOfSubmission = async (
     where: { superAdmin: true },
   })
   if (reviewers.length === 0) return 0
-  const presence = new Map((await tx.userPresence.findMany({
+  const presence = new Map((await tx.userTeamPresence.findMany({
     select: { organizationId: true, userId: true },
     where: { userId: { in: reviewers.map((reviewer) => reviewer.id) } },
+    orderBy: { lastSeenAt: 'asc' },
   })).map((row) => [row.userId, row.organizationId]))
   const eventKey = agentStoreAlertEventKey(input.versionId, 'submitted')
   const rows = reviewers.flatMap((reviewer) => {

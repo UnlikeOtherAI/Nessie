@@ -1,3 +1,4 @@
+import { NO_SELECTED_TEAM_ID } from '@nessie/db'
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import test from 'node:test'
@@ -36,10 +37,12 @@ const MINUTE = 60_000
 
 databaseTest('a state starts at the write that changed it and only there', async () => {
   await withPerson(async ({ prisma, organizationId, userId }) => {
-    const row = () => prisma.userPresence.findUniqueOrThrow({ where: { userId } })
+    const row = () => prisma.userTeamPresence.findFirstOrThrow({ where: { userId } })
     // Rewind the row as if time had passed since its last write.
     const age = (fields: { lastSeenAt?: Date; lastActiveAt?: Date; stateSince?: Date }) =>
-      prisma.userPresence.update({ where: { userId }, data: fields })
+      prisma.userTeamPresence.update({
+        where: { userId_teamId: { userId, teamId: NO_SELECTED_TEAM_ID } }, data: fields,
+      })
     const longAgo = new Date(Date.now() - 60 * MINUTE)
 
     await recordHeartbeat(prisma, userId, organizationId, true)
@@ -89,7 +92,7 @@ databaseTest('a state starts at the write that changed it and only there', async
 databaseTest('a keepalive never creates a row and an absent person has no since', async () => {
   await withPerson(async ({ prisma, organizationId, userId }) => {
     await touch(prisma, userId)
-    assert.equal(await prisma.userPresence.count({ where: { userId } }), 0)
+    assert.equal(await prisma.userTeamPresence.count({ where: { userId } }), 0)
     assert.deepEqual(await listOrganizationPresence(prisma, organizationId), [])
   })
 })

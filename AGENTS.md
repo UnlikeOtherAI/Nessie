@@ -129,6 +129,10 @@ UOA cold-start renewal, response recovery and refresh-family races use
 `DATABASE_URL=… pnpm exec turbo run test:auth-refresh --filter=@nessie/api`;
 see [authentication](docs/deployment-modes-and-auth-spec/authentication.md#refresh-tokens-rotating-server-tracked).
 
+Live paired/voice admission, realtime freshness, selected-team directories, presence and import scopes use
+`test:identity-boundaries` through Turbo with an exclusive migrated `DATABASE_URL`; see
+[identity boundaries](docs/testing/identity-boundaries.md).
+
 Browser team-entry handoffs preserve the selected named-cookie sign-in across origins; the focused `test:tenant-handoff` Turbo gate and local headless `test:e2e:tenant-handoff` journey follow [tenant handoffs](docs/testing/tenant-session-handoff.md).
 
 DeepWater brief origins, actions, visibility and delivery use the focused
@@ -286,6 +290,7 @@ Explicit goal ownership, root technical admission and criterion-linked completio
 - Private ticket-worker attribution in REST/MCP follows [ticket-work](docs/standards/ticket-work.md#private-workers-on-shared-tickets); its focused gate is `turbo run test:ticket-display` with `DATABASE_URL` exported.
 - Managed Linear setup and exact-state move controls use the local `test:e2e:linear-managed` journey and `test:linear-managed` gate in [managed boards UI verification](docs/testing/linear-managed-boards-ui.md).
 - Every UI change must be visually verified using Playwright before considering the work complete.
+- Admin form races, Markdown image provenance, document-window actions and browser cache boundaries use `test:audit-admin` through Turbo and local headless `test:e2e:audit-admin`; team-only picker and account-switch doorways use `test:e2e:audit-teams`; see [admin remediation verification](docs/testing/admin-audit-remediation.md).
 - Instance announcement dismissal and desktop title-bar hit targets follow [announcements](docs/announcements.md); the focused headless gate is `test:e2e:announcement-strip`.
 - Platform Skills uses the shared Documents browser/editor/history; its opt-in preview flag and headless journey follow [the platform Skills UI guide](docs/testing/platform-skills-ui.md).
 - Platform-owned skill documents, published agent reads and seed maintenance follow [platform skills](docs/standards/platform-skills.md); run `test:platform-skills` through Turbo with a dedicated `DATABASE_URL`.
@@ -969,3 +974,5 @@ project authority/deletion service; its focused worker identity gate and unchang
 resource blocks follow [personal-assistant tools](docs/standards/personal-assistant-tools.md).
 
 Common Email received setup and its live PA/Designer tools use the existing event engine and canonical writers; see [email triggers](docs/standards/email-triggers.md).
+
+Provider callback bytes, bounded ZIP previews, exact Ledger acknowledgements, transactional connection grants and their focused `test:audit-boundaries` gate follow [integration boundary verification](docs/testing/audit-boundaries.md).

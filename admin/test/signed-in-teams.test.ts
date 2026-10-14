@@ -73,6 +73,10 @@ const local = account({
       ],
     }],
   }],
+  selectableTeams: [{ organizationId: '00000000-0000-4000-8000-00000000000a', organizationName: 'Lab',
+    teamId: '00000000-0000-4000-8000-00000000000c', teamName: 'Bench' },
+  { organizationId: '00000000-0000-4000-8000-00000000000a', organizationName: 'Lab',
+    teamId: '00000000-0000-4000-8000-00000000000d', teamName: 'Field' }],
   slot: 'fedcba9876543210',
   user: { id: 'user-lab', email: 'ada@lab.example', displayName: 'Ada in the lab' } as SignedInAccount['user'],
 } as Partial<SignedInAccount> & Pick<SignedInAccount, 'user'>)

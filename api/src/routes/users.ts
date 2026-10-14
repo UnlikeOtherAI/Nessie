@@ -94,7 +94,8 @@ export const registerUserRoutes = (
           externalOrgId: organization.externalOrgId,
           identity,
         })
-        const users = await listUoaUsersForOrganization(prisma, organizationId, members)
+        const users = await listUoaUsersForOrganization(prisma, organizationId, members,
+          actorContext.tenant.teamId ?? undefined)
         return createApiResponse(UserRecordSchema.array().parse(shapeForActor(users)))
       } catch (error) {
         if (error instanceof UoaIdentityMappingError) {
@@ -113,7 +114,7 @@ export const registerUserRoutes = (
       }
     }
 
-    const users = await listUsersForOrganization(prisma, organizationId)
+    const users = await listUsersForOrganization(prisma, organizationId, actorContext.tenant.teamId ?? undefined)
     return createApiResponse(UserRecordSchema.array().parse(shapeForActor(users)))
   })
 

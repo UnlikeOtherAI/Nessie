@@ -26,14 +26,9 @@ import type { RouteDeps } from './types.js'
 // Shared with the admin composer's pre-flight check via @nessie/schemas.
 const MESSAGE_UPLOAD_BYTES = MESSAGE_UPLOAD_MAX_BYTES
 
-// Attachment bytes are immutable: an id is minted per stored object and its
-// content never changes (an "edit" is a fresh upload with a fresh id). So the
-// browser HTTP cache may keep them forever, which is what stops a chat feed
-// re-transferring every image on each render. `private` because the bytes are
-// tenant-scoped and must never land in a shared proxy cache — verified to still
-// be stored by the browser even though these requests carry a bearer token, and
-// `immutable` keeps a manual reload from revalidating them.
-export const ATTACHMENT_CACHE_CONTROL = 'private, max-age=31536000, immutable'
+// Content is immutable, but permission is revocable. Every protected read
+// must return to the API for its current entitlement check.
+export const ATTACHMENT_CACHE_CONTROL = 'private, no-store'
 
 // Strong validator over the only two facts that identify the exact bytes: the
 // attachment id and its stored size. Both are fixed at store time.

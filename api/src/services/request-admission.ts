@@ -21,6 +21,7 @@ import {
   authorizeUoaRequest,
   type UoaRequestAuthorization,
 } from './uoa-request-authorization.js'
+import { admitsUoaSelectedTeam } from './uoa-selected-team-admission.js'
 
 export type AuthenticatedRequestState = {
   actorContext: AuthorizedActionContext
@@ -105,19 +106,12 @@ export const createRequestAdmission = (deps: RequestAdmissionDependencies) => {
       },
       select: { role: true, deactivatedAt: true },
     })
-    if (membership?.deactivatedAt) {
-      return reject(403, 'ACCOUNT_DEACTIVATED', 'Your access to this organisation has been deactivated')
-    }
     const organization = await deps.prisma.organization.findUnique({
       where: { id: verification.claims.org },
       select: { externalOrgId: true },
     })
-    if (!membership && organization?.externalOrgId) {
-      return reject(
-        403,
-        'ORGANIZATION_MEMBERSHIP_REQUIRED',
-        'Your membership of this organisation is no longer held by UnlikeOtherAI',
-      )
+    if (!organization?.externalOrgId && membership?.deactivatedAt) {
+      return reject(403, 'ACCOUNT_DEACTIVATED', 'Your access to this organisation has been deactivated')
     }
 
     const actorContext = createActorContextFromClaims(verification.claims)
@@ -130,6 +124,11 @@ export const createRequestAdmission = (deps: RequestAdmissionDependencies) => {
       if (authorization.status === 'forbidden') {
         return reject(403, 'UOA_ACCESS_REVOKED', 'Sign in with UnlikeOtherAI to verify your current access.')
       }
+      if (!(await admitsUoaSelectedTeam(deps.prisma, {
+        organizationId: verification.claims.org, teamId: verification.claims.team,
+      }, authorization))) {
+        return reject(403, 'UOA_ACCESS_REVOKED', 'UnlikeOtherAI no longer grants access to the selected team.')
+      }
       actorContext.actor.roles = [authorization.role]
       actorContext.actionContext.uoaTeamRoles = authorization.teamRoles ?? {}
     }
@@ -138,7 +137,10 @@ export const createRequestAdmission = (deps: RequestAdmissionDependencies) => {
     return {
       actorContext,
       claims: verification.claims,
-      me: await buildMeResponse(deps.prisma, user, verification.claims, deps.config),
+      me: await buildMeResponse(deps.prisma, user, {
+        ...verification.claims,
+        roles: actorContext.actor.roles ?? [],
+      }, deps.config),
     }
   }
 }

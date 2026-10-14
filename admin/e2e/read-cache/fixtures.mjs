@@ -6,7 +6,7 @@ const board = {
   id: ids.board, projectId: ids.project, name: 'Delivery board', systemNameKey: null, iconEmoji: null,
   style: 'kanban', isDefault: true, position: 0, filter: { sources: 'all' },
   columns: [{
-    id: uuid(6), boardId: ids.board, name: 'To do', systemNameKey: null, category: 'todo', position: 0, stateBindings: [],
+    id: uuid(6), boardId: ids.board, name: 'To do', systemNameKey: null, iconEmoji: '📋', category: 'todo', position: 0, stateBindings: [],
   }],
 }
 const task = {
@@ -14,7 +14,7 @@ const task = {
   iterationId: null, storyPoints: null, fieldValues: {}, externalLink: null,
   agentId: null, parentTaskId: null, type: null, runId: null, status: 'inbox', priority: 'medium',
   dueDate: null, archivedAt: null, title: 'Saved delivery ticket', purpose: null, detail: null,
-  assigneeUserId: null, assigneeAgentId: null, assigneeName: null, ownerUserId: ids.user,
+  assigneeUserId: ids.user, assigneeAgentId: null, assigneeName: 'Canonical assignee', ownerUserId: ids.user,
   ownerName: 'Reader', createdByUserId: ids.user, labels: [], commentCount: 0, attachmentCount: 0,
   viewerCanEdit: true, createdAt: timestamp, updatedAt: timestamp, columnId: uuid(6), position: 0,
 }
@@ -70,8 +70,10 @@ export const createReadCacheFixtures = ({ navigationStyle: initialStyle = 'tree'
   let userId = ids.user
   let revision = 0
   let denied = false
+  let directoriesUnavailable = false
   let holdAll = false
   const calls = []
+  const messageWrites = []
   const conversationQueries = []
   const pending = []
   const me = () => ({
@@ -87,6 +89,7 @@ export const createReadCacheFixtures = ({ navigationStyle: initialStyle = 'tree'
     const url = new URL(route.request().url())
     const path = url.pathname
     calls.push(path)
+    if (route.request().method() === 'POST' && path.endsWith('/messages')) messageWrites.push(path)
     const json = (data) => route.fulfill({ json: { data } })
     if (path === '/api/auth/me/preferences' && route.request().method() === 'PATCH') {
       navigationStyle = route.request().postDataJSON()?.navigationStyle ?? navigationStyle
@@ -98,10 +101,13 @@ export const createReadCacheFixtures = ({ navigationStyle: initialStyle = 'tree'
       pending.push(path)
       await barrier
     }
-    if (barrier && (path === '/api/projects' || path === '/api/teams' || path === '/api/channels'
-      || path.includes('/boards') || path.endsWith('/messages'))) {
+    if (barrier && (path.includes('/boards') || path.endsWith('/messages'))) {
       pending.push(path)
       await barrier
+    }
+    if (directoriesUnavailable && (path === '/api/channels' || path.startsWith('/api/channels/'))) {
+      return route.fulfill({ status: 503,
+      json: { error: { code: 'UNAVAILABLE', message: 'Directory temporarily unavailable' } } })
     }
     if (path === '/api/projects') return json([{
       id: ids.project, organizationId: ids.org, name: 'Delivery', avatarEmoji: null,
@@ -112,14 +118,18 @@ export const createReadCacheFixtures = ({ navigationStyle: initialStyle = 'tree'
       callProvider: 'jitsi', createdAt: timestamp,
     }])
     if (path === '/api/channels') return json([...channels, ...dmChannels])
+    const singleChannel = [...channels, ...dmChannels].find((channel) => path === `/api/channels/${channel.id}`)
+    if (singleChannel) return json({ access: 'full', channel: singleChannel, viewerIsMember: true })
     if (path === '/api/agents') return json([agent])
+    if (path === `/api/agents/${sidebar.agentId}/communications`) return json({ items: [] })
     if (path === '/api/favorites') return json([{ targetId: sidebar.personId, targetType: 'user', createdAt: timestamp }])
     if (path === `/api/agents/${sidebar.agentId}/conversations`) {
       conversationQueries.push(url.search)
       const limit = Number(url.searchParams.get('limit') ?? 25)
       // The cursor is where the next page starts.
       const offset = Number(url.searchParams.get('cursor') ?? 0)
-      const rows = url.searchParams.get('channelId') === sidebar.dmId ? conversations : []
+      const requestedRoom = url.searchParams.get('channelId')
+      const rows = requestedRoom === null || requestedRoom === sidebar.dmId ? conversations : []
       const more = rows.length > offset + limit
       return route.fulfill({ json: {
         data: rows.slice(offset, offset + limit),
@@ -165,13 +175,14 @@ export const createReadCacheFixtures = ({ navigationStyle: initialStyle = 'tree'
     return json([])
   }
   return {
-    calls, conversationQueries, pending, respond,
+    calls, messageWrites, conversationQueries, pending, respond,
     hold: () => { pending.length = 0; barrier = new Promise((done) => { release = done }) },
     // Every read but authentication waits, so what paints is what was saved.
     holdAll: () => { holdAll = true; pending.length = 0; barrier = new Promise((done) => { release = done }) },
     release: () => { barrier = null; holdAll = false; release?.() },
     update: () => { revision += 1 },
     deny: () => { denied = true },
+    unavailableDirectories: (unavailable) => { directoriesUnavailable = unavailable },
     switchUser: () => { userId = uuid(99) },
   }
 }

@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto'
+import { NO_SELECTED_TEAM_ID, channelInTeamWhere } from '@nessie/db'
 import type { MemberRole, Prisma, PrismaClient, User } from '@prisma/client'
 import { parseChannelId, parseUserId, type TeamMemberRecord } from '@nessie/schemas'
 import { projectOrganizationWideMemberships } from '@nessie/team-admin'
@@ -68,10 +69,10 @@ export type SessionUserRecord = User & {
 // Shared include so the list and single-member fetch hydrate identical
 // UserRecord shapes (channels in-org, the in-org membership role + deactivation,
 // and active status).
-const buildOrganizationUserInclude = (organizationId: string) =>
+const buildOrganizationUserInclude = (organizationId: string, teamId = NO_SELECTED_TEAM_ID) =>
   ({
     channelMembers: {
-      where: { channel: { organizationId } },
+      where: { channel: { organizationId, ...channelInTeamWhere(teamId) } },
       select: { channelId: true },
     },
     organizationMembers: {
@@ -80,7 +81,7 @@ const buildOrganizationUserInclude = (organizationId: string) =>
       take: 1,
     },
     statuses: {
-      where: { organizationId },
+      where: { organizationId, teamId },
       include: { schedules: true, rules: true },
       orderBy: { createdAt: 'asc' },
     },
@@ -89,10 +90,11 @@ const buildOrganizationUserInclude = (organizationId: string) =>
 export const listUsersForOrganization = async (
   prisma: PrismaClient,
   organizationId: string,
+  teamId = NO_SELECTED_TEAM_ID,
 ): Promise<UserRecord[]> => {
   const users = await prisma.user.findMany({
     where: { organizationMembers: { some: { organizationId } } },
-    include: buildOrganizationUserInclude(organizationId),
+    include: buildOrganizationUserInclude(organizationId, teamId),
     orderBy: { createdAt: 'asc' },
   })
 
@@ -151,18 +153,19 @@ export const listUoaUsersForOrganization = async (
   prisma: PrismaClient,
   organizationId: string,
   directoryMembers: readonly TeamMemberRecord[],
+  teamId = NO_SELECTED_TEAM_ID,
 ): Promise<UserRecord[]> => {
   const users = await prisma.user.findMany({
     where: { organizationMembers: { some: { organizationId } } },
     select: {
       channelMembers: {
-        where: { channel: { organizationId } },
+        where: { channel: { organizationId, ...channelInTeamWhere(teamId) } },
         select: { channelId: true },
       },
       createdAt: true,
       id: true,
       statuses: {
-        where: { organizationId },
+        where: { organizationId, teamId },
         include: { schedules: true, rules: true },
         orderBy: { createdAt: 'asc' },
       },

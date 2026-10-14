@@ -1,0 +1,231 @@
+# Admin audit remediation verification
+
+The parent-owned issue checklist is `docs/plans/2026-10-14-astra-audit-remediation.md`.
+This guide describes the focused frontend regressions; source inspection is
+never recorded as a browser or server pass.
+
+Run the render-free regression gate through Turbo:
+
+```powershell
+pnpm exec turbo run test:audit-admin --filter=@nessie/admin --concurrency=1
+```
+
+It builds workspace dependencies and covers acknowledged create/publish retries
+(N-31), discarded patch rollback (N-33), live entitlement application and saved
+read scope (N-29), authenticated initial URL guards (N-55), correlated board
+OAuth completion (N-54), and existing native callback/return-path rejection
+cases (N-56). The gate uses no database; no PostgreSQL coverage is claimed.
+The Markdown renderer and stable content-mutation tests (N-59) are UI tests
+and run locally through `admin/scripts/run-tests.mjs ui
+test/message-markdown-attachment-images.test.ts test/content-mutation-identity.test.ts`.
+
+After building frontend dependencies, run the headless browser gate on this
+worktree's own unused API/admin port pair:
+
+```powershell
+$env:NESSIE_API_PORT = '5584'
+$env:NESSIE_ADMIN_PORT = '5585'
+pnpm --filter @nessie/admin test:e2e:audit-admin
+```
+
+The gate refuses occupied ports. It runs the actual changed components in a
+dev-only fixture and a controlled HTTP API, with desktop and phone screenshots.
+It verifies a protected project refresh followed by a name save sends no
+visibility change (N-27); rapid board bindings remain combined (N-32); pending
+newsletter edits followed by undo are serialized and preserved (N-36); new
+document drafts remain distinct across spaces and folders (N-34); discarded
+optimistic switches all return to their confirmed state (N-33); standalone
+document Edit saves the existing body and History opens (N-30).
+
+It also observes zero external image requests from agent, unknown and streamed
+Markdown while human, authenticated attachment and reviewed previews still
+render (N-28). A separate browser context with no Playwright request routing
+tests a real immutable HTTP attachment response, an account switch and a denied
+second network read (N-50). Another real cross-origin HTTP hop proves authorized
+signed downloads work and the object store receives no bearer (N-55).
+Live `/me` role updates retire and reset content without signing out (N-29).
+The shipped nginx CSP is applied to the rendered announcement Play flow and a
+foreign-frame negative test (N-35). The provider frame is replaced with a local
+controlled response; no live YouTube or OAuth provider is contacted.
+The browser proves an authorized embed is rendered, not actual third-party
+media playback. Vite's development-only inline React preamble is served as a
+same-origin module for that case, without broadening the shipped CSP.
+The publication is acknowledged exactly once (N-59), after mutation methods
+were made stable through equivalent renders while retaining their generation
+guards. Dialog evidence waits for overlay transitions and checks that the
+active close control is above every backdrop.
+
+Board sign-in uses one popup lifecycle in the project source dialog, integration
+detail, account directory and account reconnect controls (N-54). An exact
+popup/origin/attempt match triggers authorized refetch; Trello's intermediate
+token additionally requires a Trello attempt and is submitted by the
+bearer-bearing opener. The popup receives a bounded result acknowledgement
+without credentials. Success, denial, replay rejection and all four doorways
+are exercised; no real provider tokens are used. The server half must be
+integrated before this new protocol can work against a real installation.
+
+Evidence defaults to `~/.nessie/testing/admin-audit-20261014`, outside the
+worktree; `ADMIN_AUDIT_EVIDENCE_DIR` can choose another durable directory.
+No browser/UI suite is added to CI.
+
+Usability invariants: human image sharing, authenticated attachments, authorized
+signed downloads, document content/history, current destination drafts and
+continuous signed-in access are preserved. Security completion notifications
+only ask the existing authorized account read to refresh; they grant no access.
+Partial publication recovery reuses a returned id; a lost creation response
+before its id arrives is a separate unverified gap, requiring a server
+idempotency contract rather than a guessed browser repair.
+
+## 2026-10-14 local evidence
+
+On Maxis, the full admin unit suite passed 2,625 tests with zero skips through
+Turbo; the dependency build closure was restored from its shared cache. The
+focused rendering/identity run passed 18 tests with zero skips. The final
+admin typecheck passed all 11 tasks (10 dependency cache hits and the changed
+admin compiler), at concurrency one with the existing 5 GiB compiler bound.
+Changed-file ESLint, translations in all seven locales, navigation surfaces,
+admin layer boundaries, Markdown structure, test discovery and diff whitespace
+checks passed.
+
+The headless Chromium HTTP fixture passed the desktop and phone scenarios and
+the security cases above. It first primed an actual immutable HTTP response,
+confirmed reuse without a network request and observed cross-account reuse
+under the old browser policy using synthetic identities. The guarded helper
+then bypassed that cache and received the second account's refusal from the
+network. It also followed a real redirect to a separate fixture HTTP origin;
+that origin received no Authorization header.
+
+The announcement iframe response was controlled test content, and development
+HMR sockets were refused under the unchanged production connection policy.
+No live video playback, OAuth provider, PostgreSQL, native app build or
+production deployment was exercised. Server OAuth/state/cache-header changes
+belong to the boundaries branch and need integrated verification.
+
+## Profile-cache retirement and lifecycle follow-up
+
+N03/N29 remove UOA profile and organisation/team directory payloads from
+read snapshots, including older owned account/team namespaces that are not
+activated. Product-only projects, boards, cards, agents, favourites and
+conversation lists remain; human-authored product text and subject references
+are preserved. Agent-owner profiles and human card display names are removed.
+Corrupt snapshots are retired; drafts and unrelated storage are untouched.
+
+N64 fixes React StrictMode effect replay discarding hydrated product queries.
+Ordinary teardown stops subscriptions and pending saves/queries; a real content
+retirement still clears admitted memory and disk through the abort listener.
+N65 uses existing sidebar loading/error/Retry states for cold directory reads.
+N66 preserves a known ticket assignment while its canonical name is unavailable,
+using the existing localized Assignee label; real unassigned and provider-person
+presentation remain covered.
+
+On Maxis, 54 focused cache/menu unit tests and two focused rendering tests
+passed with zero skips via the lightweight direct runners. Changed-file ESLint,
+Markdown structure, test discovery and diff checks passed. Final integrated
+Turbo/typecheck validation remains queued under the shared compiler limit.
+
+The real-app headless read-cache journey passed desktop and phone reloads,
+background replacement, warm channels and cross-account isolation. Canonical
+authentication/directory reads were live for board-placement checks; only board
+and card refresh requests were held. A separate all-read delay proved disk
+profiles stay absent; a controlled channel-directory 503 rendered Retry and
+recovered on the same surface. Saved assigned cards retained assignment and
+received the canonical name when refresh resumed. Screenshots live outside the
+worktree at `C:/Users/ondre/.nessie/testing/admin-audit-20261014/read-cache`;
+phone cached board and desktop retry/updated board were visually inspected.
+No PostgreSQL, real UOA provider, production bundle or native build was used.
+
+This is not full offline-page support: live team/project placement and canonical
+identity reads remain necessary for the complete sidebar and dependent pages.
+Product bytes/drafts survive that dependency; no fake identity fields are
+created to bypass it.
+
+## Channel lookup follow-up (N67)
+
+The channel workspace retains direct channel-read loading/error state and
+places its existing conversation surface behind ChannelLookupBoundary. Pending
+lookups render a skeleton; unavailable or unadmitted selected channels render
+Retry. A null channel never advertises Members (0). Composer hooks and routed
+overlays remain mounted in their owning workspace. A proven empty conversation
+still renders normally. The workspace remains below the 500-line cap.
+
+The focused rendering regression passed on Maxis (one test, zero skips). The
+final headless read-cache journey passed desktop and phone, including a stored
+unsent draft, selected-route recovery, zero message POSTs, generic-to-canonical
+assignee labels and account isolation. Both sidebar groups' Retry controls are
+asserted independently before the settled outage screenshot; clicking the
+Projects group's Retry restores the shared canonical channel read and both
+groups. The channel lookup boundary also recovers and restores the draft.
+
+Evidence defaults to the current OS home outside the checkout, with the existing
+NESSIE_AUDIT_EVIDENCE_DIR override. The settled desktop-directory-retry.png was
+visually inspected with both sidebar Retry controls and the main lookup error
+visible. The fixture serves the exact full channel-directory envelope and
+current all-room/communications response shapes. Warm navigation asserts cached
+messages remain visible while refreshes are held: read acknowledgements
+intentionally invalidate history, so a zero-request count is not its contract.
+
+Changed-file lint, test discovery and whitespace checks passed; final combined
+Turbo/typecheck remains queued. No live UOA/provider, database, native build or
+production verification is claimed.
+
+## Team-only directory consumer (N08)
+
+The existing picker derives local/supplemental rows from selectableTeams and
+ordinary SSO rows from uoaTeams. It never reconstructs team doorways from a
+project membership tree. Names and audience flags remain live memory data.
+The optional Team.projectId represents only an explicit placement request;
+team-only selections omit it. Response-loss recovery compares any requested
+project with the authoritative returned session context. Existing account,
+SSO, organisation-wide and invitation surfaces remain the owning doorways.
+
+Maxis focused directory/account/recovery tests passed (17 tests, zero skips).
+The headless `pnpm --filter @nessie/admin test:e2e:audit-teams` journey passed
+desktop and phone: canonical named teams with empty visible project membership,
+denied target admission retaining the original team, retry on the same row,
+exact project-omitted request JSON, and a second signed-in account's current
+team without an extra placement write. Eight settled screenshots were visually
+inspected under the external team-directory evidence folder.
+
+This journey drives the real app against controlled HTTP responses, not a live
+API/UOA provider. Its existing NESSIE_AGENT_EMAIL_E2E_FIXTURE=1 dev flag aliases
+workspace schemas/client sources so stale built declarations cannot strip the
+new DTO. Other flag effects only select an unused fixture prebundle/build entry;
+no product behavior reads it. No production build or compiler ran for this
+journey. Final built-declaration/Turbo checks and integrated server admission
+proof remain queued; backend source belongs to the identity branch.
+
+## Existing realtime-gap client contract (N02)
+
+The bootstrap regression parses canonical realtime.gap SSE bytes through the
+actual stream reader, in fragmented chunks, for replay_truncated, replay_scope_missing and
+replay_unavailable. A gap marker carries no id and does not advance the previous
+replay watermark. The existing handler refreshes a mounted Infinity-fresh REST
+query and marks dormant queries stale using a real QueryClient/QueryObserver.
+Ordinary events do not bootstrap. API formatter tests cover the producing side
+separately; the Admin test no longer depends on a server file's source syntax.
+
+Maxis direct bootstrap/shared-stream/rotation tests passed (23 tests, zero
+skips). The unchanged shell still mounts the recovery hook (manual source
+inspection); no new UI or stream behavior was introduced. This is the client
+contract proof, not a live-server legacy replay or database authorization proof.
+Final integrated Turbo/typecheck and producing API gates remain separate.
+
+## Pushed Admin checkpoint built validation
+
+The clean source checkpoint `3157df711` was validated on Maxis with
+NODE_OPTIONS=--max-old-space-size=5120, TURBO_CONCURRENCY=1 and TZ=UTC:
+
+- `pnpm exec turbo run test:audit-admin --filter=@nessie/admin --concurrency=1`: 164 passed, zero skips; ten tasks succeeded, five dependency cache hits, 52.838 seconds.
+- `pnpm exec turbo run test --filter=@nessie/admin --concurrency=1`: 2,631 passed, zero skips; ten tasks succeeded, nine dependency cache hits, 31.49 seconds.
+- `pnpm exec turbo run typecheck --filter=@nessie/admin --concurrency=1`: all 11 tasks succeeded, four cache hits, 95.452 seconds. Changed schema/client declarations and Admin were actually compiled.
+
+DATABASE_URL was exported only as a dummy for these frontend-only gates; no
+PostgreSQL coverage is claimed. Unwired N60 preparation was excluded through
+an exact owned stash and is not part of the verified source checkpoint. This
+is Admin-branch evidence, not the final combined parent/server verification.
+The compiler reservation was explicitly released after all jobs exited zero.
+
+The producer's later replay_unavailable reason was added to the existing
+client parser table and the four bootstrap cases passed directly with zero
+skips. The event handler's behavior is unchanged for every reason; no broad
+rerun or new UI was needed for that table-only follow-up.

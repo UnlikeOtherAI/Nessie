@@ -1,6 +1,9 @@
 import { canReadExecutorStatus } from '@nessie/executor-manage'
 import type { PrismaClient } from '@prisma/client'
 import { isAgentVisibleToUser } from '@nessie/team-admin'
+import { resolveLiveEntitlements } from '@nessie/runtime'
+import type { UoaSessionIdentity } from '@nessie/schemas'
+import { defaultFanOutLogger } from './watermark.js'
 
 /**
  * The entitlement questions the realtime hub asks again at delivery time.
@@ -24,6 +27,8 @@ export type RealtimeDeliveryEntitlements = {
     agentId: string
     organizationId: string
     userId: string
+    teamId?: string
+    uoaIdentity?: UoaSessionIdentity
   }) => Promise<boolean>
   /**
    * May this person still read this knowledge page? The document lane's
@@ -39,10 +44,14 @@ export type RealtimeDeliveryEntitlements = {
   canAccessKnowledgePage?: (input: {
     pageId: string
     organizationId: string
+    teamId?: string
+    uoaIdentity?: UoaSessionIdentity
     userId: string
   }) => Promise<boolean>
   canAccessOrganizationEvent: (input: {
     organizationId: string
+    teamId?: string
+    uoaIdentity?: UoaSessionIdentity
     userId: string
   }) => Promise<boolean>
   resolveThreadChannelId: (threadId: string) => Promise<string | null>
@@ -74,7 +83,11 @@ export const createEntitlementGate = <TKey extends string>(
     if (cached && cached.expiresAt > at) {
       return cached.allowed
     }
-    const allowed = await load(key)
+    const allowed = await load(key).catch((error: unknown) => {
+      defaultFanOutLogger.warn({ errorType: error instanceof Error ? error.name : typeof error },
+        'Realtime entitlement read failed; access withheld until a fresh admission')
+      return false
+    })
     cache.set(key, { allowed, expiresAt: at + ttlMs })
     return allowed
   }
@@ -95,20 +108,33 @@ export const createRealtimeDeliveryEntitlements = (
   // A connection does not carry its selected team yet, so an agent's events
   // are judged in that agent's own team (docs/standards/team-model.md).
   canAccessAgentEvent: async (input) => {
-    const agent = await prisma.agent.findFirst({
-      where: { id: input.agentId, organizationId: input.organizationId },
-      select: { teamId: true },
+    if (!input.teamId) return false
+    const organization = await prisma.organization.findUnique({
+      where: { id: input.organizationId }, select: { externalOrgId: true },
     })
-    return isAgentVisibleToUser(prisma, { ...input, teamId: agent?.teamId ?? null })
+    const live = organization?.externalOrgId ? await resolveLiveEntitlements(prisma, input) : null
+    if (organization?.externalOrgId
+      && !(live?.kind === 'uoa' && live.teamIds.includes(input.teamId))) return false
+    return isAgentVisibleToUser(prisma, { ...input, teamId: input.teamId,
+      uoaMembershipVerified: live?.kind === 'uoa' })
   },
-  canAccessOrganizationEvent: async (input) =>
-    (await prisma.organizationMember.count({
+  canAccessOrganizationEvent: async (input) => {
+    const organization = await prisma.organization.findUnique({
+      where: { id: input.organizationId }, select: { externalOrgId: true },
+    })
+    if (!organization) return false
+    if (organization.externalOrgId) {
+      const live = await resolveLiveEntitlements(prisma, input)
+      return live.kind === 'uoa' && Boolean(input.teamId && live.teamIds.includes(input.teamId))
+    }
+    return (await prisma.organizationMember.count({
       where: {
         deactivatedAt: null,
         organizationId: input.organizationId,
         userId: input.userId,
       },
-    })) > 0,
+    })) > 0
+  },
   // A thread never moves between channels, so the owning channel is resolved
   // once per connection; it is the entitlement on that channel that is re-asked.
   resolveThreadChannelId: async (threadId) =>

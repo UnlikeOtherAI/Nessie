@@ -21,6 +21,9 @@ import {
 import { guardMcpSecretWrite } from '../auth-rate-limit.js'
 
 import { sendMcpError, type McpSubRegistrarContext } from './shared.js'
+import { canAccessRequestInstance } from './instance-access.js'
+import { credentialPrincipalAccess } from './credential-principal-access.js'
+import { sendMemberManagementError } from '../member-management-errors.js'
 
 /**
  * Credential-override sub-registrar (plan §6, `docs/external-tool-integration.md` §2).
@@ -61,12 +64,19 @@ export const registerMcpCredentialRoutes = (
       actorContext.tenant.organizationId,
       instanceId,
     )
-    if (!instance) {
+    if (!instance || !(await canAccessRequestInstance(prisma, actorContext, instance))) {
       sendApiError(reply, 404, MCP_INSTANCE_ERROR_CODES.NOT_FOUND, 'Instance not found')
       return reply
     }
-    const overrides = await listOverrides(prisma, instanceId)
-    return createApiResponse(overrides.map(publicOverride))
+    try {
+      const overrides = await listOverrides(prisma, instanceId)
+      const admitted = await credentialPrincipalAccess(prisma, actorContext)
+      return createApiResponse(overrides
+        .filter((row) => admitted(row.principalType, row.principalId)).map(publicOverride))
+    } catch (error) {
+      if (sendMemberManagementError(request, reply, error, 'team')) return reply
+      throw error
+    }
   })
 
   app.put('/api/mcp/instances/:instanceId/credentials', async (request, reply) => {
@@ -87,7 +97,7 @@ export const registerMcpCredentialRoutes = (
       actorContext.tenant.organizationId,
       instanceId,
     )
-    if (!instance) {
+    if (!instance || !(await canAccessRequestInstance(prisma, actorContext, instance))) {
       sendApiError(reply, 404, MCP_INSTANCE_ERROR_CODES.NOT_FOUND, 'Instance not found')
       return reply
     }
@@ -139,6 +149,11 @@ export const registerMcpCredentialRoutes = (
     }
 
     try {
+      const admitted = await credentialPrincipalAccess(prisma, actorContext)
+      if (!admitted(body.principalType, body.principalId)) {
+        sendApiError(reply, 404, 'MCP_CREDENTIAL_PRINCIPAL_NOT_FOUND', 'Credential principal not found')
+        return reply
+      }
       const credentialRef = await ctx.mcpSecretStore.put({
         accessToken: body.secret,
       })
@@ -164,6 +179,7 @@ export const registerMcpCredentialRoutes = (
       })
       return createApiResponse(publicOverride(override))
     } catch (error) {
+      if (sendMemberManagementError(request, reply, error, 'team')) return reply
       if (sendMcpError(reply, error)) return reply
       throw error
     }
@@ -191,7 +207,7 @@ export const registerMcpCredentialRoutes = (
         actorContext.tenant.organizationId,
         params.instanceId,
       )
-      if (!instance) {
+      if (!instance || !(await canAccessRequestInstance(prisma, actorContext, instance))) {
         sendApiError(reply, 404, MCP_INSTANCE_ERROR_CODES.NOT_FOUND, 'Instance not found')
         return reply
       }
@@ -208,6 +224,17 @@ export const registerMcpCredentialRoutes = (
         return reply
       }
 
+      let admitted: Awaited<ReturnType<typeof credentialPrincipalAccess>>
+      try {
+        admitted = await credentialPrincipalAccess(prisma, actorContext)
+      } catch (error) {
+        if (sendMemberManagementError(request, reply, error, 'team')) return reply
+        throw error
+      }
+      if (!admitted(principalType.data, params.principalId)) {
+        sendApiError(reply, 404, 'MCP_CREDENTIAL_PRINCIPAL_NOT_FOUND', 'Credential principal not found')
+        return reply
+      }
       const deleted = await deleteOverride(prisma, {
         instanceId: params.instanceId,
         principalType: principalType.data,

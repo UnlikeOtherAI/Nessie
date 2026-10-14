@@ -6,19 +6,19 @@
  * URL anywhere in this flow, which is what stops it being an open redirect
  * with a credential in the query string.
  */
-export const callbackPage = (ok: boolean, detail: string): string => `<!doctype html>
+export const callbackPage = (ok: boolean, detail: string, adminOrigin: string | null, attemptState: string): string => `<!doctype html>
 <html><head><meta charset="utf-8"><title>Connection</title></head>
 <body style="font:14px system-ui;padding:2rem">
 <p id="m">${ok ? 'Connected. You can close this window.' : escapeHtml(detail)}</p>
 <script>
   var done = function (ok) {
     try {
-      window.opener && window.opener.postMessage(
-        { source: 'nessie-board-source', ok: ok },
-        window.location.origin,
+      ${scriptValue(adminOrigin)} && window.opener && window.opener.postMessage(
+        { source: 'nessie-board-source', ok: ok, state: state || ${scriptValue(attemptState)} },
+        ${scriptValue(adminOrigin)},
       )
     } catch (error) { /* opener gone: the redirect below is the fallback */ }
-    if (!window.opener) window.location.replace('/settings/accounts?tab=tickets')
+    if (!window.opener && ${scriptValue(adminOrigin)}) window.location.replace(${scriptValue(adminOrigin ? adminOrigin + '/settings/accounts?tab=tickets' : '')})
   }
   // Trello answers with the token in the fragment rather than a code, so it is
   // read here and submitted once. Every other provider is already finished by
@@ -27,21 +27,27 @@ export const callbackPage = (ok: boolean, detail: string): string => `<!doctype 
   var token = hash.get('token')
   var state = hash.get('state')
   if (token && state) {
-    fetch('/api/board-sources/connections/trello/complete', {
-      method: 'POST',
-      credentials: 'include',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ state: state, token: token }),
-    })
-      .then(function (response) {
-        document.getElementById('m').textContent = response.ok
-          ? 'Connected. You can close this window.'
-          : 'Trello did not accept that token.'
-        // Clear the fragment so the token does not linger in history.
-        history.replaceState(null, '', window.location.pathname)
-        done(response.ok)
-      })
-      .catch(function () { done(false) })
+    // The popup has no bearer session. Only the exact trusted opener can
+    // complete this token exchange through its authenticated API client.
+    history.replaceState(null, '', window.location.pathname)
+    if (window.opener && ${scriptValue(adminOrigin)}) {
+      var onResult = function (event) {
+        var data = event.data
+        if (event.source !== window.opener || event.origin !== ${scriptValue(adminOrigin)}
+          || !data || data.source !== 'nessie-board-source' || data.phase !== 'trello-result'
+          || data.state !== state || typeof data.ok !== 'boolean') return
+        window.removeEventListener('message', onResult)
+        document.getElementById('m').textContent = data.ok
+          ? 'Connected. You can close this window.' : 'Trello did not accept that token.'
+        if (data.ok) window.close()
+      }
+      window.addEventListener('message', onResult)
+      document.getElementById('m').textContent = 'Connecting…'
+      window.opener.postMessage({ source: 'nessie-board-source', phase: 'trello-token', state: state, token: token },
+        ${scriptValue(adminOrigin)})
+    } else {
+      done(false)
+    }
   } else {
     done(${ok ? 'true' : 'false'})
   }
@@ -63,3 +69,5 @@ const escapeHtml = (value: string): string =>
         return '&#39;'
     }
   })
+
+const scriptValue = (value: unknown): string => JSON.stringify(value).replace(/</g, String.fromCharCode(92) + 'u003c')

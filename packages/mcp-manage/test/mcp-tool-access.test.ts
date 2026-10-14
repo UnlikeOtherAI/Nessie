@@ -207,6 +207,20 @@ test('unattended agent uses its bound room scope but no unrelated private scopes
     requiresExplicitGrant: false }), false)
 })
 
+test('an unattended agent in no active selected-team channel receives no organisation or system reach', async () => {
+  const scope = await loadMcpRunScopeContext({
+    channel: { findMany: async () => [] }, project: { findMany: async () => [{ id: 'project-1' }] },
+  } as never, { actor: { actorType: 'agent', actorId: 'agent' },
+    tenant: { organizationId: 'org-1', projectId: 'project-1', teamId: 'team-1' },
+    actionContext: {} } as never,
+  { agentKind: 'shared', channelId: 'missing-channel', selectedTeamId: 'team-1' })
+  assert.equal(scope.authorizedOrganization, false)
+  assert.deepEqual(scope.accessibleProjectIds, [])
+  for (const scopeType of ['organization', 'system']) {
+    assert.equal(exposed({ ctx: scope, instance: { scopeType, scopeId: 'org-1' }, requiresExplicitGrant: false }), false)
+  }
+})
+
 // A UOA-bound organisation whose local rows still place the requester in a
 // team UOA has since removed them from, as they stand until the person's next
 // session rotation reconciles them.

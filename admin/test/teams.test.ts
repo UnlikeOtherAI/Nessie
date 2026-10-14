@@ -60,7 +60,6 @@ test('UOA sessions render the authoritative directory rather than local provisio
   assert.deepEqual(teamsFromMe(uoaMe), [
     {
       organizationId: 'uoa-org-current',
-      projectId: '',
       teamId: 'uoa-team-current',
       avatarTeamId: '00000000-0000-4000-8000-000000000003',
       avatarImageUrl: 'https://authentication.example/teams/uoa-team-current/avatar',
@@ -71,7 +70,6 @@ test('UOA sessions render the authoritative directory rather than local provisio
     },
     {
       organizationId: 'uoa-org-other',
-      projectId: '',
       teamId: 'uoa-team-other',
       avatarImageUrl: 'https://authentication.example/teams/uoa-team-other/avatar',
       label: 'Another authorized team',
@@ -87,14 +85,12 @@ test('the active team leads the picker without separating organizations', () => 
   const teams: Team[] = [
     {
       organizationId: 'org-a',
-      projectId: '',
       teamId: 'team-a-1',
       label: 'Design',
       orgName: 'Acme',
     },
     {
       organizationId: 'org-b',
-      projectId: '',
       teamId: 'team-b-1',
       label: 'General',
       orgName: 'Beta',
@@ -102,7 +98,6 @@ test('the active team leads the picker without separating organizations', () => 
     },
     {
       organizationId: 'org-a',
-      projectId: '',
       teamId: 'team-a-2',
       label: 'Engineering',
       orgName: 'Acme',
@@ -137,6 +132,8 @@ const withOrganizationWideTeam = (sessionTeamId: string, creatorListed = false) 
       },
     ],
   }],
+  selectableTeams: [{ organizationId: 'local-org', organizationName: 'Local organization',
+    teamId: WIDE_TEAM_ID, teamName: 'Everyone', organizationWide: true }],
   uoaTeams: [
     ...uoaMe.uoaTeams!,
     ...(creatorListed ? [{
@@ -154,7 +151,6 @@ test('a UOA session lists its organisation\'s organisation-wide team as a local 
   const wide = teams.find((team) => team.organizationWide)
   assert.deepEqual(wide, {
     organizationId: 'local-org',
-    projectId: WIDE_PROJECT_ID,
     teamId: WIDE_TEAM_ID,
     avatarTeamId: WIDE_TEAM_ID,
     label: 'Everyone',
@@ -181,9 +177,21 @@ test('the creator, whom UOA also lists in the team, sees it once', () => {
   assert.equal(teams.find((team) => team.label === 'Everyone')?.organizationWide, true)
 })
 
-test('a local session carries the organisation-wide flag on its membership row', () => {
+test('a local session carries the organisation-wide flag on its team-only directory row', () => {
   const me = { ...withOrganizationWideTeam('local-team'), auth: { ...uoaMe.auth, providerType: 'local-bootstrap' } }
   const wide = teamsFromMe(me as MeResponse).find((team) => team.teamId === WIDE_TEAM_ID)
   assert.equal(wide?.organizationWide, true)
-  assert.equal(wide?.projectId, WIDE_PROJECT_ID)
+  assert.equal(wide?.projectId, undefined)
+})
+
+test('named team-only doorways survive an empty project membership list and do not reconstruct sibling projects', () => {
+  const me = { ...uoaMe, auth: { ...uoaMe.auth, providerType: 'local-bootstrap' },
+    memberships: [{ ...uoaMe.memberships![0]!, projects: [] }],
+    selectableTeams: [{ organizationId: 'local-org', teamId: 'empty-team', teamName: 'Named empty team' }],
+  } as unknown as MeResponse
+  const teams = teamsFromMe(me)
+  assert.equal(teams[0]?.label, 'Named empty team')
+  assert.equal(teams[0]?.projectId, undefined)
+  const withoutDirectory = { ...me, selectableTeams: undefined, memberships: uoaMe.memberships }
+  assert.deepEqual(teamsFromMe(withoutDirectory), [], 'legacy project membership metadata is not a team directory')
 })

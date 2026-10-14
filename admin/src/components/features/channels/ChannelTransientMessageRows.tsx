@@ -59,7 +59,7 @@ export const OptimisticMessageRow = ({
           )}
         </div>
         <div className="mt-0.5">
-          <MessageMarkdown renderInlineText={renderContent}>{entry.content}</MessageMarkdown>
+          <MessageMarkdown allowRemoteImages renderInlineText={renderContent}>{entry.content}</MessageMarkdown>
         </div>
       </div>
     </article>

@@ -1758,6 +1758,7 @@ model Organization {
   iterations                       Iteration[]
   realtimeEvents                   RealtimeEvent[]
   userPresences                    UserPresence[]
+  userTeamPresences                UserTeamPresence[]
   agents                           Agent[]
   runCheckpoints                   RunCheckpoint[]
   runBasisScopes                   RunBasisScope[]
@@ -3508,6 +3509,25 @@ model UserPresence {
   @@map("user_presence")
 }
 
+// Team provenance is additive: the previous build may still write the legacy
+// organisation heartbeat table throughout the blue-green deployment window.
+model UserTeamPresence {
+  userId         String                   @map("user_id") @db.Uuid
+  teamId         String                   @map("team_id") @db.Uuid
+  organizationId String                   @map("organization_id") @db.Uuid
+  lastSeenAt     DateTime                 @map("last_seen_at")
+  lastActiveAt   DateTime?                @map("last_active_at")
+  manualState    UserPresenceManualState? @map("manual_state")
+  stateSince     DateTime?                @map("state_since")
+  updatedAt      DateTime                 @updatedAt @map("updated_at")
+  organization   Organization             @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@id([userId, teamId])
+  @@index([organizationId, teamId])
+  @@index([lastSeenAt])
+  @@map("user_team_presence")
+}
+
 // Each active app/browser surface reports its structured destination every
 // 25 seconds. Delivery workers use this short-lived, per-session state to skip
 // a push only when the recipient is already looking at that exact destination.
@@ -3558,6 +3578,7 @@ model UserStatus {
   id                String               @id @default(uuid()) @db.Uuid
   organizationId    String               @map("organization_id") @db.Uuid
   userId            String               @map("user_id") @db.Uuid
+  teamId            String?              @map("team_id") @db.Uuid
   label             String
   emoji             String?
   isActive          Boolean              @default(false) @map("is_active")
@@ -10534,6 +10555,8 @@ model VoiceDeviceCredential {
   projectId      String    @map("project_id") @db.Uuid
   teamId         String    @map("team_id") @db.Uuid
   tokenVersion   Int       @map("token_version")
+  /// Original subject/team/epoch asserted by the provisioning WebView.
+  uoaIdentity    Json?     @map("uoa_identity")
   expiresAt      DateTime  @map("expires_at")
   lastUsedAt     DateTime? @map("last_used_at")
   revokedAt      DateTime? @map("revoked_at")

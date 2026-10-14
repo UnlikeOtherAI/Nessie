@@ -42,13 +42,17 @@ export const TicketAssigneePill = ({
 }: {
   className?: string
   task: Pick<TaskRecord, 'assigneeName' | 'assigneeDelegated' | 'externalLink'>
+    & Partial<Pick<TaskRecord, 'assigneeUserId' | 'assigneeAgentId'>>
 }) => {
   const { t } = useTranslation('projects')
-  return !task.assigneeDelegated && task.assigneeName === null && task.externalLink?.remoteAssigneeDisplay ? (
+  const assigned = Boolean(task.assigneeUserId || task.assigneeAgentId)
+  const remotePerson = !assigned && !task.assigneeDelegated && task.assigneeName === null
+    ? task.externalLink?.remoteAssigneeDisplay : null
+  return remotePerson ? (
     <RemotePersonPill
       className={className}
-      displayName={task.externalLink.remoteAssigneeDisplay}
-      provider={task.externalLink.provider}
+      displayName={remotePerson}
+      provider={task.externalLink!.provider}
     />
   ) : (
     <Pill
@@ -57,7 +61,7 @@ export const TicketAssigneePill = ({
       uppercase={false}
     >
       {task.assigneeDelegated ? <DelegatedTicketIdentity owner={{ name: task.assigneeName }} />
-        : task.assigneeName ?? t('board.assigneeFilter.unassigned')}
+        : task.assigneeName ?? (assigned ? t('common:assignee.label') : t('board.assigneeFilter.unassigned'))}
     </Pill>
   )
 }

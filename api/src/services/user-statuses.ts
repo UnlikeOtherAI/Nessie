@@ -12,7 +12,9 @@ import {
   parseProjectId,
   parseUserId,
 } from '@nessie/schemas'
-import { buildVisibleAgentWhere } from '@nessie/db'
+import { UserStatusServiceError } from './user-status-errors.js'
+export { UserStatusServiceError } from './user-status-errors.js'
+import { validateRuleTargets, type StatusOwner } from './user-status-target-access.js'
 import type {
   CreateUserStatusBody,
   CreateUserStatusScheduleBody,
@@ -33,11 +35,14 @@ export type StatusWithRelations = UserStatus & {
   rules: UserStatusRule[]
 }
 
-type StatusOwner = {
-  organizationId: string
-  /** The selected team: a rule names only an agent of that team. */
-  teamId?: string | null
-  userId: string
+const statusOwnerWhere = (owner: StatusOwner): Prisma.UserStatusWhereInput => ({
+  organizationId: owner.organizationId, userId: owner.userId,
+  OR: [{ teamId: owner.teamId ?? null }, { teamId: null }],
+})
+
+/** Activation and every rule writer serialize on the same parent row. */
+const lockStatus = async (transaction: Prisma.TransactionClient, statusId: string): Promise<void> => {
+  await transaction.$queryRaw`SELECT "id" FROM "user_statuses" WHERE "id" = ${statusId}::uuid FOR UPDATE`
 }
 type RuleScope = 'fallback' | 'channel' | 'project'
 type CreateRuleInput = {
@@ -50,16 +55,6 @@ type CreateRuleInput = {
   scope: RuleScope
 }
 type UpdateRuleInput = Partial<Omit<CreateRuleInput, 'instructions'>> & { instructions?: string }
-
-export class UserStatusServiceError extends Error {
-  constructor(
-    readonly httpStatus: number,
-    readonly code: string,
-    message: string,
-  ) {
-    super(message)
-  }
-}
 
 const cleanNullable = (value: string | null | undefined): string | null | undefined => {
   if (value === undefined) return undefined
@@ -153,12 +148,12 @@ export const resolveActiveStatus = (
 }
 
 const ensureStatus = async (
-  prisma: PrismaClient,
+  prisma: PrismaClient | Prisma.TransactionClient,
   owner: StatusOwner,
   statusId: string,
 ): Promise<StatusWithRelations> => {
   const status = await prisma.userStatus.findFirst({
-    where: { id: statusId, organizationId: owner.organizationId, userId: owner.userId },
+    where: { id: statusId, ...statusOwnerWhere(owner) },
     include: statusInclude,
   })
   if (!status) {
@@ -186,56 +181,6 @@ const validateSchedule = (input: {
   }
 }
 
-const validateRuleTargets = async (
-  prisma: PrismaClient,
-  owner: StatusOwner,
-  input: {
-    agentId: string | null
-    channelId: string | null
-    projectId: string | null
-    scope: 'fallback' | 'channel' | 'project'
-  },
-): Promise<void> => {
-  if (input.scope === 'channel' && !input.channelId) {
-    throw new UserStatusServiceError(400, 'CHANNEL_REQUIRED', 'Channel rule requires a channel')
-  }
-  if (input.scope === 'project' && !input.projectId) {
-    throw new UserStatusServiceError(400, 'PROJECT_REQUIRED', 'Project rule requires a project')
-  }
-  const [channel, project, agent] = await Promise.all([
-    input.channelId
-      ? prisma.channel.findFirst({
-          where: { id: input.channelId, organizationId: owner.organizationId },
-          select: { id: true },
-        })
-      : null,
-    input.projectId
-      ? prisma.project.findFirst({
-          where: { id: input.projectId, organizationId: owner.organizationId, deletedAt: null },
-          select: { id: true },
-        })
-      : null,
-    input.agentId
-      ? prisma.agent.findFirst({
-          where: {
-            id: input.agentId,
-            AND: [buildVisibleAgentWhere({ ...owner, teamId: owner.teamId ?? null })],
-          },
-          select: { id: true },
-        })
-      : null,
-  ])
-  if (input.channelId && !channel) {
-    throw new UserStatusServiceError(404, 'CHANNEL_NOT_FOUND', 'Channel not found')
-  }
-  if (input.projectId && !project) {
-    throw new UserStatusServiceError(404, 'PROJECT_NOT_FOUND', 'Project not found')
-  }
-  if (input.agentId && !agent) {
-    throw new UserStatusServiceError(404, 'AGENT_NOT_FOUND', 'Agent not found')
-  }
-}
-
 const normalizeRule = (
   input: CreateRuleInput | (UpdateRuleInput & { scope: RuleScope }),
 ) => ({
@@ -250,7 +195,7 @@ export const listUserStatuses = async (
   owner: StatusOwner,
 ): Promise<UserStatusRecord[]> => {
   const statuses = await prisma.userStatus.findMany({
-    where: { organizationId: owner.organizationId, userId: owner.userId },
+    where: statusOwnerWhere(owner),
     include: statusInclude,
     orderBy: { createdAt: 'asc' },
   })
@@ -266,6 +211,7 @@ export const createUserStatus = async (
     data: {
       organizationId: owner.organizationId,
       userId: owner.userId,
+      teamId: owner.teamId ?? null,
       label: input.label.trim(),
       emoji: cleanNullable(input.emoji),
       clearAfterMinutes: input.clearAfterMinutes === undefined ? 60 : input.clearAfterMinutes,
@@ -327,16 +273,26 @@ export const setActiveUserStatus = async (
   owner: StatusOwner,
   statusId: string,
 ): Promise<UserStatusRecord> => {
-  const existing = await ensureStatus(prisma, owner, statusId)
   const status = await prisma.$transaction(async (transaction) => {
+    await lockStatus(transaction, statusId)
+    const existing = await ensureStatus(transaction, owner, statusId)
+    for (const rule of existing.rules) await validateRuleTargets(transaction, owner, rule)
+    const claimed = await transaction.userStatus.updateMany({
+      where: { id: statusId, ...statusOwnerWhere(owner) },
+      data: { teamId: owner.teamId ?? null },
+    })
+    if (claimed.count !== 1) {
+      throw new UserStatusServiceError(404, 'STATUS_NOT_FOUND', 'Status not found in the selected team')
+    }
     await transaction.userStatus.updateMany({
-      where: { organizationId: owner.organizationId, userId: owner.userId, isActive: true },
+      where: { ...statusOwnerWhere(owner), teamId: owner.teamId ?? null, isActive: true, id: { not: statusId } },
       data: { isActive: false, manualExpiresAt: null },
     })
     return transaction.userStatus.update({
-      where: { id: statusId },
+      where: { id: statusId, ...statusOwnerWhere(owner), teamId: owner.teamId ?? null },
       data: {
         isActive: true,
+        teamId: owner.teamId ?? null,
         manualExpiresAt: expirationFromNow(existing.clearAfterMinutes),
       },
       include: statusInclude,
@@ -350,7 +306,7 @@ export const clearActiveUserStatus = async (
   owner: StatusOwner,
 ): Promise<void> => {
   await prisma.userStatus.updateMany({
-    where: { organizationId: owner.organizationId, userId: owner.userId },
+    where: { ...statusOwnerWhere(owner), teamId: owner.teamId ?? null },
     data: { isActive: false, manualExpiresAt: null },
   })
 }
@@ -393,7 +349,7 @@ export const updateUserStatusSchedule = async (
   input: UpdateUserStatusScheduleBody,
 ): Promise<UserStatusRecord> => {
   const schedule = await prisma.userStatusSchedule.findFirst({
-    where: { id: scheduleId, statusId, status: { organizationId: owner.organizationId, userId: owner.userId } },
+    where: { id: scheduleId, statusId, status: statusOwnerWhere(owner) },
   })
   if (!schedule) {
     throw new UserStatusServiceError(404, 'SCHEDULE_NOT_FOUND', 'Schedule not found')
@@ -427,7 +383,7 @@ export const deleteUserStatusSchedule = async (
   scheduleId: string,
 ): Promise<UserStatusRecord> => {
   const result = await prisma.userStatusSchedule.deleteMany({
-    where: { id: scheduleId, statusId, status: { organizationId: owner.organizationId, userId: owner.userId } },
+    where: { id: scheduleId, statusId, status: statusOwnerWhere(owner) },
   })
   if (result.count === 0) {
     throw new UserStatusServiceError(404, 'SCHEDULE_NOT_FOUND', 'Schedule not found')
@@ -441,17 +397,20 @@ export const createUserStatusRule = async (
   statusId: string,
   input: CreateRuleInput,
 ): Promise<UserStatusRecord> => {
-  await ensureStatus(prisma, owner, statusId)
   const normalized = normalizeRule(input)
-  await validateRuleTargets(prisma, owner, normalized)
-  await prisma.userStatusRule.create({
-    data: {
-      statusId,
-      ...normalized,
-      agentEnabled: input.agentEnabled ?? true,
-      instructions: input.instructions.trim(),
-      priority: input.priority ?? 0,
-    },
+  await prisma.$transaction(async (transaction) => {
+    await lockStatus(transaction, statusId)
+    await ensureStatus(transaction, owner, statusId)
+    await validateRuleTargets(transaction, owner, normalized)
+    await transaction.userStatusRule.create({
+      data: {
+        statusId,
+        ...normalized,
+        agentEnabled: input.agentEnabled ?? true,
+        instructions: input.instructions.trim(),
+        priority: input.priority ?? 0,
+      },
+    })
   })
   return getUserStatus(prisma, owner, statusId)
 }
@@ -463,29 +422,33 @@ export const updateUserStatusRule = async (
   ruleId: string,
   input: UpdateRuleInput,
 ): Promise<UserStatusRecord> => {
-  const existing = await prisma.userStatusRule.findFirst({
-    where: { id: ruleId, statusId, status: { organizationId: owner.organizationId, userId: owner.userId } },
-  })
-  if (!existing) {
-    throw new UserStatusServiceError(404, 'RULE_NOT_FOUND', 'Rule not found')
-  }
-  const nextScope = input.scope ?? existing.scope
-  const normalized = normalizeRule({
-    ...input,
-    scope: nextScope,
-    channelId: input.channelId === undefined ? existing.channelId : input.channelId,
-    projectId: input.projectId === undefined ? existing.projectId : input.projectId,
-    agentId: input.agentId === undefined ? existing.agentId : input.agentId,
-  })
-  await validateRuleTargets(prisma, owner, normalized)
-  await prisma.userStatusRule.update({
-    where: { id: ruleId },
-    data: {
-      ...normalized,
-      ...(input.agentEnabled !== undefined ? { agentEnabled: input.agentEnabled } : {}),
-      ...(input.instructions !== undefined ? { instructions: input.instructions.trim() } : {}),
-      ...(input.priority !== undefined ? { priority: input.priority } : {}),
-    },
+  await prisma.$transaction(async (transaction) => {
+    await lockStatus(transaction, statusId)
+    await ensureStatus(transaction, owner, statusId)
+    const existing = await transaction.userStatusRule.findFirst({
+      where: { id: ruleId, statusId, status: statusOwnerWhere(owner) },
+    })
+    if (!existing) {
+      throw new UserStatusServiceError(404, 'RULE_NOT_FOUND', 'Rule not found')
+    }
+    const nextScope = input.scope ?? existing.scope
+    const normalized = normalizeRule({
+      ...input,
+      scope: nextScope,
+      channelId: input.channelId === undefined ? existing.channelId : input.channelId,
+      projectId: input.projectId === undefined ? existing.projectId : input.projectId,
+      agentId: input.agentId === undefined ? existing.agentId : input.agentId,
+    })
+    await validateRuleTargets(transaction, owner, normalized)
+    await transaction.userStatusRule.update({
+      where: { id: ruleId, statusId, status: statusOwnerWhere(owner) },
+      data: {
+        ...normalized,
+        ...(input.agentEnabled !== undefined ? { agentEnabled: input.agentEnabled } : {}),
+        ...(input.instructions !== undefined ? { instructions: input.instructions.trim() } : {}),
+        ...(input.priority !== undefined ? { priority: input.priority } : {}),
+      },
+    })
   })
   return getUserStatus(prisma, owner, statusId)
 }
@@ -496,11 +459,15 @@ export const deleteUserStatusRule = async (
   statusId: string,
   ruleId: string,
 ): Promise<UserStatusRecord> => {
-  const result = await prisma.userStatusRule.deleteMany({
-    where: { id: ruleId, statusId, status: { organizationId: owner.organizationId, userId: owner.userId } },
+  await prisma.$transaction(async (transaction) => {
+    await lockStatus(transaction, statusId)
+    await ensureStatus(transaction, owner, statusId)
+    const result = await transaction.userStatusRule.deleteMany({
+      where: { id: ruleId, statusId, status: statusOwnerWhere(owner) },
+    })
+    if (result.count === 0) {
+      throw new UserStatusServiceError(404, 'RULE_NOT_FOUND', 'Rule not found')
+    }
   })
-  if (result.count === 0) {
-    throw new UserStatusServiceError(404, 'RULE_NOT_FOUND', 'Rule not found')
-  }
   return getUserStatus(prisma, owner, statusId)
 }

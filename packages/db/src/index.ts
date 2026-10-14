@@ -221,6 +221,7 @@ export const disconnectPrismaClient = async (): Promise<void> => {
   }
 }
 export { agentRealtimeScopes, teamOrOrganizationScope } from './team-scope.js'
+export { mcpInstanceReachWhere, type McpInstanceReach } from './mcp-instance-reach.js'
 
 export { agentBoundProjectWhere } from './agent-binding-access.js'
 
@@ -229,4 +230,9 @@ export { publishPersonalInferenceRunSource } from './run-personal-source.js'
 export { admitMessageEmbeddingSourceInTransaction, privateMessageEmbeddingSourcePredicate }
   from './message-embedding-source.js'
 
-export { admitKnowledgeEmbeddingSourceInTransaction } from './knowledge-embedding-source.js'
+export {
+  admitKnowledgeEmbeddingSourceInTransaction, lockKnowledgePageSourcePoliciesInTransaction,
+  knowledgePageSourcePolicyAgentIdsInTransaction,
+} from './knowledge-embedding-source.js'
+
+export { lockAttachmentOwnershipInTransaction, type AttachmentOwnershipRow } from './attachment-ownership.js'

@@ -9,6 +9,12 @@ types are `packages/schemas/src/newsletter*.ts`; the tables are the
 
 ## Words
 
+Draft setup fields debounce text writes and share a serialized campaign update
+lane. Returning to the stored value while an earlier edit is pending still
+queues the corrective write. Acknowledgements for older edits never overwrite
+the latest local text or selection; leaving mid-debounce flushes through that
+same lane. A failure remains visible under its field and releases later writes.
+
 - **Campaign**: one email sent once to one list. `draft` → (`scheduled` →)
   `sending` → `sent`. A sent campaign is the record of what went out and is
   never deleted or edited; a draft is.

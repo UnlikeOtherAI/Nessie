@@ -3,6 +3,8 @@ import {
   fingerprintMcpToolDescriptor,
   isCurrentAllowedMcpToolGrant,
   listInstancesVisibleToUser,
+  resolveMcpUserAccess,
+  mcpRoleFromRoles,
   mcpToolDescriptorAnnotationsFromMetadata,
   setAgentExplicitToolAccess,
   setAgentExplicitToolAccessEntries,
@@ -21,7 +23,7 @@ import { describeDeepCrmAccess, isDeepCrmCatalogEntry } from './agent-access-dee
 
 import { emitWorkerAuditEvent } from '../execute/policy.js'
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from '../tool-types.js'
-import { requireOrganizationAdminMember, resolveActingMember } from './access.js'
+import { requireOrganizationAdminMember, resolveLiveActingMember } from './access.js'
 
 /**
  * One registry id, or several at once — "give it the whole Records group" is
@@ -49,19 +51,22 @@ const AgentDeepWaterAccessSetInputSchema = z.object({
 
 const visibleMcpInstanceIds = async (
   context: BuiltinToolRuntimeContext,
-  member: Awaited<ReturnType<typeof resolveActingMember>>,
+  member: Awaited<ReturnType<typeof resolveLiveActingMember>>,
 ): Promise<Set<string>> => {
+  const access = await resolveMcpUserAccess(context.prisma, member.organizationId, member.userId,
+    member.teamId, mcpRoleFromRoles([member.role]))
   const instances = await listInstancesVisibleToUser(
     context.prisma,
     member.organizationId,
     member.userId,
+    access,
   )
   return new Set(instances.map((instance) => instance.id))
 }
 
 const readToolPolicyTarget = async (
   context: BuiltinToolRuntimeContext,
-  member: Awaited<ReturnType<typeof resolveActingMember>>,
+  member: Awaited<ReturnType<typeof resolveLiveActingMember>>,
   agentId: string,
 ) => {
   const target = (await listAgentToolPolicyTargets(
@@ -92,7 +97,7 @@ export const runAgentToolAccessSetTool = async (
   input: Record<string, unknown>,
 ): Promise<ToolExecutionResult> => {
   const args = AgentToolAccessSetInputSchema.parse(input)
-  const member = await resolveActingMember(context)
+  const member = await resolveLiveActingMember(context)
   requireOrganizationAdminMember(member, 'change protected agent tool access')
   const ids = args.toolRegistryEntryIds ?? (args.toolRegistryEntryId ? [args.toolRegistryEntryId] : [])
 
@@ -192,7 +197,7 @@ export const runAgentToolAccessInspectTool = async (
   input: Record<string, unknown>,
 ): Promise<ToolExecutionResult> => {
   const { agentId } = z.object({ agentId: z.string().uuid() }).parse(input)
-  const member = await resolveActingMember(context)
+  const member = await resolveLiveActingMember(context)
   requireOrganizationAdminMember(member, 'inspect protected agent tool access')
   const agent = await readToolPolicyTarget(context, member, agentId)
 
@@ -304,7 +309,7 @@ export const runAgentDeepWaterAccessSetTool = async (
   input: Record<string, unknown>,
 ): Promise<ToolExecutionResult> => {
   const args = AgentDeepWaterAccessSetInputSchema.parse(input)
-  const member = await resolveActingMember(context)
+  const member = await resolveLiveActingMember(context)
   requireOrganizationAdminMember(member, 'change DeepWater agent access')
   const target = await readToolPolicyTarget(context, member, args.agentId)
   const team = await context.prisma.team.findFirst({

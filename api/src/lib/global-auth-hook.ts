@@ -120,7 +120,8 @@ export const registerGlobalAuthHook = (
       }
       const verified = await verifyVoiceDeviceCredential(prisma, presented)
       if (!verified.ok) {
-        sendApiError(reply, 401, verified.code, verified.message)
+        sendApiError(reply, verified.code === 'UOA_AUTHORIZATION_UNAVAILABLE' ? 503 : 401,
+          verified.code, verified.message)
         return
       }
       request.actorContext = verified.actorContext
@@ -149,7 +150,8 @@ export const registerGlobalAuthHook = (
       }
       const verified = await verifyAgentAccessCredential(prisma, presented)
       if (!verified.ok) {
-        sendApiError(reply, 401, verified.code, verified.message)
+        sendApiError(reply, verified.code === 'UOA_AUTHORIZATION_UNAVAILABLE' ? 503 : 401,
+          verified.code, verified.message)
         return
       }
       request.actorContext = verified.actorContext

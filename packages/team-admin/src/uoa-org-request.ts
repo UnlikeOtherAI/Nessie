@@ -77,7 +77,7 @@ export const toRosterError = (error: unknown): unknown => {
 export const rosterRequest = async (
   settings: UoaSettings,
   path: string,
-  init: { method: 'GET' | 'POST' | 'PUT' | 'DELETE'; body?: unknown; query?: Record<string, string> },
+  init: { method: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE'; body?: unknown; query?: Record<string, string> },
   deps: UoaRosterDeps,
 ): Promise<unknown> => {
   try {

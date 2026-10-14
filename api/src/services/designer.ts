@@ -1,3 +1,4 @@
+import { loadAgentToolCatalogForActor } from '@nessie/mcp-manage'
 import {
   attributionFromActorContext,
   completeLedgerAttribution,
@@ -9,7 +10,6 @@ import {
 } from '@nessie/runtime'
 import {
   AGENT_DESIGNER_BLUEPRINT,
-  loadAgentToolCatalog,
   resolveGlobalAgentModel,
 } from '@nessie/team-admin'
 import { listExecutorCatalogueFacts } from '@nessie/executor-manage'
@@ -131,9 +131,7 @@ export const streamDesignerChat = async (
   // cannot know a paired machine exists. Best-effort, exactly as the worker
   // face reads them — `null` is "could not be read", never "there are none".
   const [catalogue, executors] = await Promise.all([
-    loadAgentToolCatalog(usageContext.prisma, {
-      organizationId: usageContext.actorContext.tenant.organizationId,
-    }),
+    loadAgentToolCatalogForActor(usageContext.prisma, usageContext.actorContext),
     listExecutorCatalogueFacts(
       usageContext.prisma,
       usageContext.actorContext,

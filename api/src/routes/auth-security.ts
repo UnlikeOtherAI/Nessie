@@ -52,6 +52,7 @@ const SWITCH_CONTEXT_STATUS: Record<ActorContextSwitchErrorCode, number> = {
   // Not 4xx-as-retry: no amount of signing in makes an unlinked team openable.
   TEAM_NOT_UOA_LINKED: 409,
   USER_NOT_FOUND: 500,
+  UOA_AUTHORIZATION_UNAVAILABLE: 503,
 }
 
 export const registerAuthSecurityRoutes = (
@@ -184,6 +185,10 @@ export const registerAuthSecurityRoutes = (
         await tx.user.update({
           where: { id: userId },
           data: { passwordHash: newPasswordHash },
+        })
+        await tx.agentAccessCredential.updateMany({
+          where: { userId, revokedAt: null },
+          data: { revokedAt: new Date() },
         })
         await revokeUserRefreshFamilies(tx, {
           exceptSessionId: currentSid,

@@ -55,6 +55,7 @@ export const createOAuthState = async (
 export const consumeOAuthState = async (
   prisma: PrismaClient,
   token: string,
+  expected?: { organizationId: string; userId: string; provider: BoardSourceProvider },
 ): Promise<{
   organizationId: string
   userId: string
@@ -71,6 +72,9 @@ export const consumeOAuthState = async (
   >`
     DELETE FROM "board_source_oauth_states"
      WHERE "token" = ${token} AND "expires_at" > now()
+       AND (${expected?.organizationId ?? null}::uuid IS NULL OR organization_id = ${expected?.organizationId ?? null}::uuid)
+       AND (${expected?.userId ?? null}::uuid IS NULL OR user_id = ${expected?.userId ?? null}::uuid)
+       AND (${expected?.provider ?? null}::text IS NULL OR provider::text = ${expected?.provider ?? null})
     RETURNING "organization_id", "user_id", "provider", "payload"
   `
   const row = rows[0]

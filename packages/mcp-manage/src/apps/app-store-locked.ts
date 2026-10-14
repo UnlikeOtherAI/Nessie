@@ -8,7 +8,7 @@ import {
 } from '../mcp-catalog-effective-lock.js'
 import { catalogLockScopes, loadCatalogLockStanding } from '../mcp-catalog-locking.js'
 import { isManagedIntegrationCatalogRecord } from '../managed-products.js'
-import { listInstancesVisibleToUser, resolveMcpUserAccess } from '../mcp-instances.js'
+import { listInstancesVisibleToUser, mcpRoleFromRoles, resolveMcpUserAccess } from '../mcp-instances.js'
 import { deriveConnectionStatus, groupConnectionsByApp } from './app-connections.js'
 import { loadUnreachableAppIds } from './app-health.js'
 import { presentLockedApp, STORE_CATALOG_SELECT } from './app-presenter.js'
@@ -43,7 +43,7 @@ export const listLockedStoreApps = async (
   })
   const [instances, locks, unreachable, standing, classifications] = await Promise.all([
     resolveMcpUserAccess(prisma, organizationId, actorContext.actor.actorId,
-      selectedTeamIdOf(actorContext.tenant)).then((access) =>
+      selectedTeamIdOf(actorContext.tenant), mcpRoleFromRoles(actorContext.actor.roles)).then((access) =>
       listInstancesVisibleToUser(prisma, organizationId, actorContext.actor.actorId, access)),
     loadCatalogLocks(prisma, organizationId, rows),
     loadUnreachableAppIds(prisma, rows.map((row) => row.id)),

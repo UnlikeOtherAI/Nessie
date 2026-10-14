@@ -116,22 +116,48 @@ const withSeed = async (run: (prisma: PrismaClient, seeded: Seeded) => Promise<v
   }
 }
 
-dbTest('a native credential resolves live UOA identity and refuses a revoked link', async () => {
+dbTest('a native credential retains original UOA provenance and checks live access on every call', async () => {
   await withSeed(async (prisma, seeded) => {
     await prisma.organization.update({ where: { id: seeded.organizationId },
       data: { externalOrgId: 'uoa-voice-org' } })
+    await prisma.team.update({ where: { id: seeded.teamId },
+      data: { externalOrgId: 'uoa-voice-org', externalTeamId: 'uoa-team-a' } })
     await prisma.productAccountLink.create({ data: {
       organizationId: seeded.organizationId, userId: seeded.userId,
       productSlug: 'nessie', status: 'linked', uoaSub: 'subject-a',
       uoaTokenVersion: 4, activeOrgId: 'uoa-voice-org', activeTeamId: 'uoa-team-a',
     } })
-    const { token } = await mintVoiceDeviceCredential(prisma, { ...seeded, tokenVersion: 0 })
-    const first = await verifyVoiceDeviceCredential(prisma, token)
+    const uoaIdentity = { subject: 'subject-a', organizationId: 'uoa-voice-org',
+      teamId: 'uoa-team-a', tokenVersion: 4 }
+    const { token } = await mintVoiceDeviceCredential(prisma, { ...seeded, tokenVersion: 0, uoaIdentity })
+    let standing: 'allowed' | 'forbidden' | 'unavailable' = 'allowed'
+    const authorize = async (_org: string, identity: unknown) => {
+      assert.deepEqual(identity, uoaIdentity, 'account-link changes cannot rewrite the approving subject/team/epoch')
+      return standing === 'allowed'
+      ? { status: 'allowed' as const, role: 'member', externalTeamIds: ['uoa-team-a'] }
+      : { status: standing }
+    }
+    const first = await verifyVoiceDeviceCredential(prisma, token, authorize)
     assert.ok(first.ok)
     assert.deepEqual(first.actorContext.actionContext.uoaIdentity, {
       subject: 'subject-a', organizationId: 'uoa-voice-org',
       teamId: 'uoa-team-a', tokenVersion: 4,
     })
+    assert.deepEqual(first.actorContext.actor.roles, ['member'])
+    await prisma.productAccountLink.update({
+      where: { organizationId_userId_productSlug: {
+        organizationId: seeded.organizationId, userId: seeded.userId, productSlug: 'nessie',
+      } }, data: { activeTeamId: 'uoa-team-b', uoaTokenVersion: 5 },
+    })
+    assert.equal((await verifyVoiceDeviceCredential(prisma, token, authorize)).ok, true)
+    standing = 'forbidden'
+    assert.equal((await verifyVoiceDeviceCredential(prisma, token, authorize)).ok, false)
+    standing = 'unavailable'
+    const outage = await verifyVoiceDeviceCredential(prisma, token, authorize)
+    assert.equal(outage.ok, false)
+    if (!outage.ok) assert.equal(outage.code, 'UOA_AUTHORIZATION_UNAVAILABLE')
+    standing = 'allowed'
+    assert.equal((await verifyVoiceDeviceCredential(prisma, token, authorize)).ok, true)
     await prisma.productAccountLink.update({
       where: { organizationId_userId_productSlug: {
         organizationId: seeded.organizationId, userId: seeded.userId, productSlug: 'nessie',

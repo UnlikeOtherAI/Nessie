@@ -7,7 +7,7 @@ import {
   type ThreadStreamEvent,
   type WsEventMessage,
 } from '@nessie/runtime'
-import type { DocumentSseEventName, SseEvent, WsScope } from '@nessie/schemas'
+import type { DocumentSseEventName, SseEvent, UoaSessionIdentity, WsScope } from '@nessie/schemas'
 import { createConnectionHydration } from './connection-hydration.js'
 import { createRealtimeDeliveryEntitlements } from './delivery-entitlements.js'
 import { canReadSpaceForDocumentLane } from './knowledge-page-entitlement.js'
@@ -37,12 +37,14 @@ export type { RealtimeFanOutLogger } from './watermark.js'
 
 export const createRealtimeHub = async (input: {
   canAccessChannelEvent?: (input: {
+    uoaIdentity?: UoaSessionIdentity
     channelId: string
     organizationId: string
     teamId?: string
     userId: string
   }) => Promise<boolean>
   canAccessDashboardEvent?: (input: {
+    uoaIdentity?: UoaSessionIdentity
     dashboardId: string
     organizationId: string
     teamId?: string
@@ -71,6 +73,9 @@ export const createRealtimeHub = async (input: {
     threadSseConnections,
     userSseConnections,
     wsConnections,
+    canDeliverThread,
+    canDeliverUser,
+    canAdmitUser,
   } = createWsNotificationDelivery({
     ...input,
     entitlements: {
@@ -89,6 +94,9 @@ export const createRealtimeHub = async (input: {
       threadSseConnections,
       transport,
       userSseConnections,
+      canDeliverThread,
+      canDeliverUser,
+      canAdmitUser,
     })
 
   // A dropped LISTEN re-listens by itself, which restores future notifications
@@ -119,7 +127,8 @@ export const createRealtimeHub = async (input: {
       viewer:
         typeof request === 'string'
           ? null
-          : { organizationId: request.organizationId, teamId: request.teamId, userId: request.userId },
+          : { organizationId: request.organizationId, teamId: request.teamId, userId: request.userId,
+              uoaIdentity: request.uoaIdentity },
     }
     threadSseConnections.add(connection)
 
@@ -148,6 +157,7 @@ export const createRealtimeHub = async (input: {
       scopes: request.scopes,
       teamId: request.teamId,
       userId: request.userId,
+      uoaIdentity: request.uoaIdentity,
     }
 
     userSseConnections.add(connection)
@@ -177,6 +187,8 @@ export const createRealtimeHub = async (input: {
         spaceId: string
         organizationId: string
         userId: string
+        teamId?: string
+        uoaIdentity?: UoaSessionIdentity
         clientId: string
       },
       response: ServerResponse,
@@ -191,6 +203,8 @@ export const createRealtimeHub = async (input: {
         spaceId: request.spaceId,
         organizationId: request.organizationId,
         userId: request.userId,
+        teamId: request.teamId,
+        uoaIdentity: request.uoaIdentity,
         clientId: request.clientId,
         response,
         saturated: false,
@@ -290,6 +304,7 @@ export const createRealtimeHub = async (input: {
         send: (message: WsEventMessage) => void
         teamId?: string
         userId: string
+        uoaIdentity?: UoaSessionIdentity
       },
     ): WsConnection => {
       const connection: WsConnection = {
@@ -299,6 +314,7 @@ export const createRealtimeHub = async (input: {
         send: input.send,
         teamId: input.teamId,
         userId: input.userId,
+        uoaIdentity: input.uoaIdentity,
       }
       wsConnections.add(connection)
       return connection

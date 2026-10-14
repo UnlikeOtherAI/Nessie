@@ -16,6 +16,7 @@ import { taskKeys } from '../tasks/keys'
 import { boardSourceKeys } from './keys'
 import { accountKeys } from '../accounts/keys'
 import { useApiClient } from '../../providers/ApiClientProvider'
+import type { BoardSourceSignIn } from './oauth-completion'
 
 export type {
   BoardSourceProviderMethods,
@@ -106,10 +107,24 @@ export const useStartConnection = () => {
   const apiClient = useApiClient()
   return useMutation({
     mutationFn: (input: { provider: BoardSourceProvider; reauthorizeConnectionId?: string }) =>
-      apiClient.post<{ authorizeUrl: string }>(
+      apiClient.post<BoardSourceSignIn>(
         `/api/board-sources/connections/${input.provider}/start`,
         { reauthorizeConnectionId: input.reauthorizeConnectionId },
       ),
+  })
+}
+
+/** Trello's callback token is submitted by its exact authenticated opener. */
+export const useCompleteTrelloConnection = () => {
+  const apiClient = useApiClient()
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (input: { state: string; token: string }) =>
+      apiClient.post<{ connectionId: string }>('/api/board-sources/connections/trello/complete', input),
+    onSuccess: () => Promise.all([
+      queryClient.invalidateQueries({ queryKey: boardSourceKeys.connections }),
+      queryClient.invalidateQueries({ queryKey: accountKeys.all }),
+    ]),
   })
 }
 

@@ -132,6 +132,27 @@ test('device disclosure keeps UOA unavailability distinct from an authoritative 
   assert.deepEqual(denied, { status: 'denied' })
 })
 
+test('temporary/configuration rejections preserve recovery while definitive authentication 400 stays denied', async () => {
+  let status = 400
+  let code = 'CONFIG_FETCH_FAILED'
+  const read = async () => new Response(JSON.stringify(status === 200
+    ? { org: { org_id: 'uoa-org', org_role: 'member', teams: ['uoa-team-a'] } }
+    : { code }), { status })
+  const input = { organizationId: 'local-org', uoaIdentity: identity, userId: 'user-1' }
+  assert.deepEqual(await resolveLiveEntitlementDecision(prisma(), input, deps(read)), { status: 'unavailable' })
+  for (const rejectedCode of ['INVALID_SUBJECT_TOKEN', 'TOKEN_REVOKED', 'INVALID_REQUEST']) {
+    code = rejectedCode
+    assert.deepEqual(await resolveLiveEntitlementDecision(prisma(), input, deps(read)), { status: 'denied' })
+  }
+  for (const temporary of [408, 429, 503]) {
+    status = temporary
+    assert.deepEqual(await resolveLiveEntitlementDecision(prisma(), input, deps(read)), { status: 'unavailable' })
+  }
+  status = 200
+  const recovered = await resolveLiveEntitlementDecision(prisma(), input, deps(read))
+  assert.equal(recovered.status, 'allowed')
+})
+
 test('prepared canonical reads bind subject, org, team and epoch and remap local references without HTTP', async () => {
   let calls = 0
   const transport = deps(async () => {

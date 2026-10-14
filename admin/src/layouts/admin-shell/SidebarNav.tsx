@@ -3,6 +3,9 @@ import { useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { SidebarMenu } from '../../components/shared/sidebar-menu';
 import { useNavigationStyle } from '../../facades/auth/hooks';
+import { useChannels } from '../../facades/channels/hooks';
+import { useProjects, useTeams } from '../../facades/projects/hooks';
+import type { SidebarMenuChildren } from '../../components/shared/sidebar-menu';
 import type { AgentRecord, ChannelRecord } from '../../lib/api-client';
 import { parseThreadIdFromPath } from '../../lib/channel-route';
 import { NATIVE_LIST_SURFACE_EVENT } from '../../lib/native-chrome-theme';
@@ -82,6 +85,18 @@ export const SidebarNav = (props: SidebarNavProps) => {
   const { t: agents } = useTranslation('agents');
   const { t: common } = useTranslation('common');
   const { t: conversations } = useTranslation('agentConversations');
+  const channelRead = useChannels();
+  const projectRead = useProjects();
+  const teamRead = useTeams();
+  const readState = (reads: Array<{ data?: unknown; isPending: boolean; isError: boolean;
+    refetch: () => Promise<unknown> }>): Exclude<SidebarMenuChildren, { status: 'ready' }> | undefined => {
+    if (reads.some((read) => read.data === undefined && read.isError)) return {
+      status: 'error', message: common('forms.actionFailed'), retryLabel: common('retry'),
+      onRetry: () => { for (const read of reads) void read.refetch(); },
+    };
+    return reads.some((read) => read.data === undefined && read.isPending)
+      ? { status: 'loading', label: common('loading') } : undefined;
+  };
   const { pathname } = useLocation();
   const { token } = useAuthSession();
   const navigationStyle = useNavigationStyle();
@@ -134,6 +149,8 @@ export const SidebarNav = (props: SidebarNavProps) => {
 
   const model = buildChannelsMenuModel({
     ...shown,
+    projectReadState: readState([projectRead, teamRead, channelRead]),
+    channelReadState: readState([channelRead]),
     collapsedProjectIds,
     getPresence,
     navigationStyle,
