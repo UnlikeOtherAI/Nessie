@@ -8,7 +8,7 @@ import { ExecutorInferenceSourceSchema, GoalOwnerSchema, ObservedLocalModelSchem
   personalInferenceAuthorityDecision, sameExecutorInferenceSource } from '@nessie/schemas'
 import { acquireAgentToolPolicyLock, personalInferenceCloudPolicyAllows, personalInferenceScopePolicyRefusal,
   lockRootInferenceReservationInTransaction, readRootInferenceReservationState,
-  resolvePersonalInferenceHostPrincipal, rootInferenceInvocationId } from '@nessie/team-admin'
+  readPersonalAutomationGrant, resolvePersonalInferenceHostPrincipal, rootInferenceInvocationId } from '@nessie/team-admin'
 import { personalInputSourcesAreAuthorized } from './personal-inference-input-authority.js'
 
 /**
@@ -31,7 +31,6 @@ export const authorizePersonalInferenceAttemptAdmission = async (tx: Prisma.Tran
       || Buffer.byteLength(JSON.stringify(proof.data), 'utf8') > 512 * 1024) return false
     const principal = authority.data.principal
     if (principal.organizationId !== original.organizationId || authority.data.runId !== original.runId
-      || authority.data.origin.kind !== 'interactive'
       || original.rootReservationRunId !== authority.data.rootRunId
       || original.rootReservationInvocationId !== rootInferenceInvocationId(original.runId, original.invocationId)) {
       return false
@@ -121,7 +120,7 @@ export const authorizePersonalInferenceAttemptAdmission = async (tx: Prisma.Tran
       hostId: host.id, organizationId: principal.organizationId, teamId: principal.teamId,
       ownerUserId: principal.ownerUserId, expectedAuthority: { ...delegationPin.data,
         publicKey: host.publicKey } })
-    if (!personalInferenceAuthorityDecision(authority.data, live).allowed
+    if (!personalInferenceAuthorityDecision(authority.data, live, model.personalBackgroundConsentRevision ?? null).allowed
       || await personalInferenceScopePolicyRefusal(tx, { organizationId: principal.organizationId,
         teamId: principal.teamId, ownerUserId: principal.ownerUserId, policyVersion: binding.policyVersion })
       || !await personalInferenceCloudPolicyAllows(tx, { organizationId: principal.organizationId,
@@ -129,11 +128,26 @@ export const authorizePersonalInferenceAttemptAdmission = async (tx: Prisma.Tran
     const root = await tx.run.findFirst({ where: { id: authority.data.rootRunId,
       thread: { channel: { organizationId: principal.organizationId, ...channelInTeamWhere(principal.teamId) } } },
       include: { thread: { include: { channel: { include: { members: { select: { userId: true }, take: 2 } } } } } } })
-    if (!root || root.cancelRequestedAt || root.status === 'cancelled' || root.triggerId || !root.triggerMessageId
+    if (!root || root.cancelRequestedAt || root.status === 'cancelled'
       || soleReaderOfChannel(root.thread.channel) !== principal.ownerUserId) return false
-    const origin = await tx.message.findFirst({ where: { id: root.triggerMessageId, threadId: root.threadId,
-      userId: principal.ownerUserId, role: 'user', agentId: null, deletedAt: null }, select: { id: true } })
-    if (!origin) return false
+    if (authority.data.origin.kind === 'background') {
+      const origin = authority.data.origin
+      if (root.triggerId !== origin.automationId) return false
+      // Revocation and acceptance serialize under this transaction, after
+      // the shared agent/source locks. A read outside it is no admission proof.
+      await tx.$queryRaw`SELECT id FROM agent_triggers WHERE id = ${root.triggerId}::uuid FOR SHARE`
+      const grant = await readPersonalAutomationGrant(tx, { automationId: root.triggerId,
+        principal: live, agentId: authority.data.agent.id, binding: pin.data,
+        rootThreadId: root.threadId, rootChannelId: root.thread.channelId,
+        backgroundConsentRevision: model.personalBackgroundConsentRevision ?? null,
+        authorizationRevision: origin.authorizationRevision })
+      if (!grant || origin.backgroundConsentRevision !== grant.backgroundConsentRevision) return false
+    } else {
+      if (root.triggerId || !root.triggerMessageId) return false
+      const origin = await tx.message.findFirst({ where: { id: root.triggerMessageId, threadId: root.threadId,
+        userId: principal.ownerUserId, role: 'user', agentId: null, deletedAt: null }, select: { id: true } })
+      if (!origin) return false
+    }
     const goalOwner = GoalOwnerSchema.safeParse({ kind: run.goalOwnerKind ?? root.goalOwnerKind,
       id: run.goalOwnerId ?? root.goalOwnerId })
     return personalInputSourcesAreAuthorized(input.prisma, { proof: proof.data, principal: live,

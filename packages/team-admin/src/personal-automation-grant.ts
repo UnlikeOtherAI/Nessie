@@ -20,13 +20,11 @@ export const readPersonalAutomationGrant = async (
     binding: Pick<PersonalInferenceRunSnapshot, 'inferenceSource' | 'bindingId' | 'bindingRevision'
       | 'hostId' | 'modelName' | 'modelDigest'>;
     agentId: string; rootThreadId: string; rootChannelId: string;
-    backgroundConsentRevision: number | null; authorizationRevision?: number; lock?: true;
+    backgroundConsentRevision: number | null; authorizationRevision?: number;
   },
 ) => {
   if (input.binding.inferenceSource.kind !== 'chatgpt'
     || input.backgroundConsentRevision !== input.binding.inferenceSource.consentRevision) return null
-  if (input.lock) await prisma.$queryRaw`SELECT id FROM agent_triggers
-    WHERE id = ${input.automationId}::uuid FOR SHARE`
   const trigger = await prisma.agentTrigger.findFirst({ where: { id: input.automationId,
     agentId: input.agentId, type: 'scheduled' }, select: {
     id: true, agentId: true, type: true, config: true, targetChannelId: true, targetThreadId: true,

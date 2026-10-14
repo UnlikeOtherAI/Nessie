@@ -389,3 +389,9 @@ refuses stale authorization/local consent, foreign target/owner, another account
 generation, edited definition and revoked grant. The producer and reader use one
 canonical definition digest. These fixtures do not enable background dispatch;
 the live callers and local controls remain required.
+
+Signed automation admission fixtures use a real private grant, original sealed
+attempt and root, then validate claim/accept. Revoking a grant or local consent,
+or editing the registered definition, refuses invalid ciphertext before lease;
+revocation after lease fences acceptance. These server fixtures do not establish
+native background activation or active-provider cancellation.

@@ -366,3 +366,12 @@ metadata reader. The reader compares exact owner/principal, automation revision,
 source/generation/consent, binding/model and root target. Acceptance may retain
 the trigger row lock while checking the current grant. The reader grants no
 native consent and cannot turn a trigger's creator into an authorizing owner.
+
+Worker resolution and signed queued claim/accept now read that grant for a
+scheduled private root. The retained origin includes the exact grant revision;
+editing or regranting cannot silently replace an admitted origin. Acceptance
+retains the trigger row lock in its existing root/run/source transaction so
+revocation cannot race it into spending on stale permission. Missing local
+background consent still denies every background call. Active-call fencing,
+native consent controls and the in-context owner authorization UI remain
+required before enabling unattended use.
