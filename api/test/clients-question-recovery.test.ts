@@ -35,8 +35,16 @@ for (const refusal of ['none', 'manager_revoked', 'target_revoked', 'new_custome
         organizationId_userId: { organizationId: f.organizationId, userId: f.memberId } }, data: { role: 'member' } })
       if (refusal === 'target_revoked') await setCommsEndpointAgentAccess(f.prisma, { organizationId: f.organizationId,
         endpointId: f.endpointId, agentId: f.agentId, actorUserId: f.memberId, mode: 'draft', questionChannelId: null })
-      if (refusal === 'new_customer') await f.prisma.commsMessage.create({ data: { conversationId: f.conversation.id,
-        streamId: question.streamId, kind: 'inbound', body: 'A different request now', occurredAt: new Date() } })
+      if (refusal === 'new_customer') {
+        const original = await f.prisma.commsMessage.findUniqueOrThrow({ where: { id: question.inboundMessageId } })
+        const newer = await f.prisma.commsMessage.create({ data: { conversationId: f.conversation.id,
+          streamId: question.streamId, kind: 'inbound', body: 'A different request now',
+          occurredAt: new Date(original.occurredAt.getTime() + 1_000) } })
+        const latest = await f.prisma.commsMessage.findFirstOrThrow({ where: { conversationId: f.conversation.id,
+          kind: 'inbound', importedAt: null, noReplyNeededAt: null },
+        orderBy: [{ occurredAt: 'desc' }, { id: 'desc' }] })
+        assert.equal(latest.id, newer.id, 'the distinct customer request is newer than the original receipt')
+      }
       if (refusal === 'checkpoint') await f.prisma.runCheckpoint.create({ data: { organizationId: f.organizationId,
         runId: failed.id, agentId: f.agentId, threadId: failed.threadId!, reason: 'crash', note: 'Existing context' } })
       if (refusal !== 'none') {
