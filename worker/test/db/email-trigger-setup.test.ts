@@ -25,6 +25,7 @@ runDatabaseTest('the live PA setup writer stamps an exact watch and preserves le
   await prisma.organizationMember.create({ data: { organizationId: organization.id, userId: user.id, role: 'member' } })
   const project = await prisma.project.create({ data: { organizationId: organization.id, name: 'Selected team anchor' } })
   const team = await prisma.team.create({ data: { projectId: project.id, name: 'Selected team' } })
+  await prisma.project.update({ where: { id: project.id }, data: { teamId: team.id } })
   await prisma.teamMember.create({ data: { teamId: team.id, userId: user.id } })
   const agent = await prisma.agent.create({ data: { organizationId: organization.id, name: 'Personal Assistant',
     agentKind: 'personal_assistant', systemManaged: true, delegationMode: 'act_as_requesting_user', surfacePolicy: 'dm_only' } })
@@ -185,7 +186,9 @@ runDatabaseTest('the live PA setup writer stamps an exact watch and preserves le
   await prisma.channel.update({ where: { id: unbound.id }, data: { visibility: 'public' } })
   const foreign = await prisma.team.create({ data: { projectId: project.id, name: 'Other team' } })
   await prisma.channel.update({ where: { id: unbound.id }, data: { teamId: foreign.id } })
-  await assert.rejects(saveDestination(unbound.id), /readable channel/)
+  await saveDestination(unbound.id)
+  assert.equal((await prisma.agentTrigger.findUniqueOrThrow({ where: { id: actualReader.id } })).targetChannelId,
+    unbound.id, 'the owning project, rather than a legacy structural carrier, determines the selected team')
   await prisma.channel.update({ where: { id: unbound.id }, data: { teamId: team.id } })
   const foreignProject = await prisma.project.create({ data: { organizationId: organization.id,
     teamId: foreign.id, name: 'Foreign owning project' } })
