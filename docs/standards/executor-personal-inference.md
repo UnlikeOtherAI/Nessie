@@ -323,6 +323,14 @@ structural home authority refuses optional embedding. Sweep selects identifiers,
 then source admission precedes content loading; backfill and delayed jobs use the
 same gate. No omitted content is sent to the deployment embedding client.
 
+The send's source stamp also governs post-commit automatic memory capture, whose
+extraction and embedding clients use deployment inference. The producer updates
+its returned message metadata from the transaction's admission decision; the
+original Prisma create result still has the default source before that stamp.
+Private or unresolved messages omit capture before reading those clients. This
+shared delivery path covers typed sends, conversation opening and voice handoff.
+Later model changes cannot widen the send's recorded source decision.
+
 
 Personal result receipts remain in encrypted protected storage until exact result
 ACK; the physical cache's expiry and eight-row limit do not discard cloud work.

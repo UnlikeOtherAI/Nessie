@@ -134,3 +134,21 @@ Resume starts the ordinary managed daemon before requesting historical profile
 status, so final clearance is verified while normal managed processes are live.
 The old fixture daemon is stopped normally only to upgrade its immutable package
 and restart the companion; that shutdown does not edit the pending profile.
+
+The final recovery gate passed 115/115 tasks on Fedora and 18/18 focused executor
+tasks on Maxis. The updated unsigned fixture RPM hashes
+`8b829ce436f21cd15e681d22fb55264a24842d4d25b492768dc0cdee8203b927`;
+its immutable manifest directory and actual bundle digest match. The admission
+lock remains root-owned with inode45465. Resuming the original launch3 database
+recovered all three original result ACK/termination digests and disconnected the
+original profile while the ordinary daemon remained live. Credential, companion
+and resource keys cleared; original mock POST count remained exactly three.
+
+A fresh profile then completed two original personal attempts (main and review),
+but the rejecting wire spy observed one deployment embedding request and two
+deployment chat requests. The answer gate correctly failed. The gap is API
+post-commit automatic memory capture, which did not consume the send's committed
+source stamp. Its repair and four focused source/delivery regressions remain
+pending verification; the original failed run and this failed journey are kept.
+Normal disconnect cleared this fresh profile, then its actor and ordinary daemon
+closed before the API stopped. No provider request was replayed to repair evidence.
