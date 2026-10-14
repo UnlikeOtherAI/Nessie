@@ -54,3 +54,9 @@ customer message and question. Only a signed-in human with current selected-team
 access who can read that configured channel may share; it gives no blanket
 project disclosure or ongoing sending grant. An expired/changed question must
 be asked again, and unrelated private/project material still needs review.
+
+The existing `test:clients-questions` Turbo task also selects the worker's
+SMTP intake/replay, explicit coverage, customer wake and ordinary Send gate
+regressions. Run it for API and worker with the exclusive migrated database;
+`test:mail-product` covers the affected role/setup HTTP and runtime MCP schemas.
+No new root task or unrelated native build is required.
