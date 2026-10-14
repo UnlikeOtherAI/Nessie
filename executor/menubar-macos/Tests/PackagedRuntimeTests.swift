@@ -28,6 +28,17 @@ final class PackagedRuntimeTests: XCTestCase {
         }
     }
 
+    func testManagedCreationRequiresTheExactManifestReleaseAndEveryFixedFile() {
+        let runtime = PackagedRuntime(root: resources.appendingPathComponent("executor-runtime"))
+        let manifest = Data("verified package manifest".utf8)
+        let creator = runtime.managedHelperURL(manifest: manifest, fileExists: { _ in true })
+        XCTAssertTrue(creator?.path.hasPrefix("/Library/Application Support/Nessie Executor/releases/") == true)
+        XCTAssertEqual(creator?.lastPathComponent, "nessie-executor-native")
+        XCTAssertNotEqual(creator, runtime.managedHelperURL(manifest: Data("replacement".utf8), fileExists: { _ in true }))
+        XCTAssertNil(runtime.managedHelperURL(manifest: manifest, fileExists: { !$0.hasSuffix("nessie-executor.cjs") }))
+        XCTAssertNil(runtime.managedHelperURL(manifest: Data(repeating: 0, count: 65_537), fileExists: { _ in true }))
+    }
+
     func testNoLeaseNeverBlocksAStart() {
         XCTAssertFalse(leaseBlocksStart(.absent, daemonIsLive: { _ in true }))
     }

@@ -36,8 +36,13 @@ struct ExecutorProcessRunner {
 
     func process(for invocation: ExecutorCLIInvocation) -> Process {
         let process = Process()
-        process.executableURL = runtime.nodeURL
-        process.arguments = [runtime.bundleURL.path] + invocation.arguments
+        if let creator = runtime.managedHelperURL() {
+            process.executableURL = creator
+            process.arguments = ["managed-runtime", "--"] + invocation.arguments
+        } else {
+            process.executableURL = runtime.nodeURL
+            process.arguments = [runtime.bundleURL.path] + invocation.arguments
+        }
         process.environment = childEnvironment
         process.currentDirectoryURL = URL(fileURLWithPath: NSHomeDirectory())
         return process
