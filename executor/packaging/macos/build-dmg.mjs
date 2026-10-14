@@ -23,6 +23,7 @@ import { fileURLToPath } from 'node:url'
 import { promisify } from 'node:util'
 
 import { prepareMacExecutorRuntime } from './prepare-runtime.mjs'
+import { finishMacManagedManifest } from './managed-release.mjs'
 import { signMacApp, notarizeAndStaple } from './sign-app.mjs'
 import {
   APPLICATIONS_SYMLINK_NAME,
@@ -165,6 +166,10 @@ if (mode.kind === 'release') {
   await signMacApp(appPath, mode, runtime)
   await notarizeAndStaple(appPath, mode.notary)
   await run('spctl', gatekeeperAssessArguments(appPath, 'exec'))
+} else {
+  // Exercise the complete custody layout; native publisher checks still reject
+  // these unsigned development bytes, so this never establishes eligibility.
+  await finishMacManagedManifest(runtime)
 }
 
 await stageImage(appPath)
