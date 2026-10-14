@@ -112,8 +112,10 @@ try {
           await page.screenshot({ path: join(shots, `${scenario}-pending-${width}.png`), fullPage: true })
           await page.getByRole('button', { name: 'Open conversation', exact: true }).click()
           await page.waitForURL(`**/comms/conversations/${fixture.ids.conversation}`)
-          await page.getByText('Hello! We are planning the spring launch and have a few questions.',
-            { exact: true }).waitFor()
+          const original = page.getByText('Hello! We are planning the spring launch and have a few questions.',
+            { exact: true })
+          await original.waitFor()
+          await original.scrollIntoViewIfNeeded()
           await page.screenshot({ path: join(shots, `${scenario}-source-${width}.png`), fullPage: true })
           await page.goto(url, { waitUntil: 'domcontentloaded' })
           await page.getByRole('button', { name: 'Cancel', exact: true }).click()
