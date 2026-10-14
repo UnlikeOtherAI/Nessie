@@ -810,3 +810,16 @@ test('the agent whose DM is on screen is found wherever the menu lists it', () =
   assert.equal(agentOfRoom({ ...shown, currentChannelId: 'general' }), undefined)
   assert.equal(agentOfRoom({ ...shown, currentChannelId: undefined }), undefined)
 })
+
+test('cold or failed directory reads use the shared loading/retry states instead of false empty groups', () => {
+  const loading = { status: 'loading' as const, label: 'Loading' }
+  const retry = () => undefined
+  const error = { status: 'error' as const, message: 'Unavailable', retryLabel: 'Retry', onRetry: retry }
+  const pending = build({ projectReadState: loading, channelReadState: loading })
+  assert.deepEqual(group(pending, 'projects').items, loading)
+  assert.deepEqual(group(pending, 'channels').items, loading)
+  const failed = build({ projectReadState: error, channelReadState: error })
+  assert.deepEqual(group(failed, 'projects').items, error)
+  assert.deepEqual(group(failed, 'channels').items, error)
+  assert.equal(group(build(), 'projects').items.status, 'ready', 'a successful empty read still has its real empty state')
+})

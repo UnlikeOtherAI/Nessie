@@ -242,7 +242,11 @@ export const UpdateKnowledgePageBodySchema = z.object({
 
 export const MoveKnowledgePageBodySchema = z.object({
   parentPageId: UuidSchema.nullable().optional(),
-  position: z.number().int().nonnegative(),
+  position: z.number().int().nonnegative().optional(),
+})
+
+export const PublishKnowledgePageBodySchema = z.object({
+  expectedVersionId: UuidSchema.optional(),
 })
 
 export const RestoreKnowledgePageVersionBodySchema = z.object({

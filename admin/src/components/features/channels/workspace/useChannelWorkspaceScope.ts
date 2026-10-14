@@ -42,6 +42,8 @@ export const useChannelWorkspaceScope = (channels: ChannelRecord[], scope?: Chan
     if (integratedPath) redirect(`${integratedPath}${suffix}${location.search}`, { state: location.state })
   }, [integratedPath, suffix, location.search, location.state, redirect])
   return {
+    channelRead: direct,
+    channelReadRequired: Boolean(!scope && backgroundChannelId && !listedChannel),
     activeChannel, channelId, dashboardId: scope ? undefined : params.dashboardId, isComposeRoute, location, navigate,
     phoneLayout, redirect, searchParams, threadId, toolId: params.toolId,
   }

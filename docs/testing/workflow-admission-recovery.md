@@ -18,7 +18,9 @@ capacity, queued release after interrupted terminalization, malformed historical
 release jobs, starter identity on operator continuation, checkpoint replay after
 a lost approval-delivery lease, exact publication versus a real concurrent draft
 writer, same-version publication replay, document/spreadsheet version writers,
-and waiting for active maintenance during shutdown.
+and waiting for active maintenance during shutdown. It also checks that an older
+missing-proof queued run cannot block a later eligible run, that claim failures
+are isolated per approval intent, and that recovery cannot stop the expiry timer.
 
 ## Human flows and intended behavior
 
@@ -30,6 +32,9 @@ controls retain their responses and capabilities.
 
 Manual starts, trigger fires and retries all follow the configured overlap
 policy. Pending work with an execute intent now consumes capacity immediately;
+the durable admission timestamp, rather than a caller-written retry reason,
+defines that reservation. Historical execute jobs backfill the timestamp and
+an enqueue trigger preserves reservations during a rolling upgrade.
 queued work waits for a release. Retry history records the operator, while
 execution keeps the original starter's captured authority. Skip and unblock
 continue that same execution rather than borrowing the operator's identity.
@@ -42,6 +47,14 @@ effect unfinished rather than declaring completion. Checkpoint consumption and
 same-version publication make replay safe. Draft saves and publication share a
 page row lock; a concurrent edit may wait for publication, and an already newer
 draft causes a publication conflict rather than publishing unapproved content.
+
+Missing historical workflow proof receives an explicit retry deadline. Never-tried ready work is ordered before known proof gaps, even at a retry
+deadline, so a legacy backlog beyond one scan batch continues making progress.
+A newly authorized proof must clear its retry deadline to rejoin ready FIFO work.
+Eligible ready work retains FIFO order; postponed proof gaps do not block it. Approval
+expiry and publication cleanup have an independent timer and cluster lock from
+workflow/effect recovery, and an individual effect claim/read failure does not
+stop the rest of its batch.
 
 The shutdown barrier stops new timer ticks and waits for active maintenance
 bodies before the hub/pool and Prisma close. The existing server shutdown
@@ -57,7 +70,18 @@ Malformed release jobs are repaired and reannounced without deleting work;
 valid dead jobs retain their failure semantics. Maintenance releases withheld
 runs after an interrupted terminal transition and retries old identity-mismatch
 failures only when they have no materialized steps, so it cannot replay completed
-workflow effects.
+workflow effects. This new admission rechecks the original actor against live
+UOA team membership and roles, or current local membership, and captures those
+current roles without substituting an operator or stored identity.
+
+Admissions capture the actual requester separately from execution authority.
+Retry recovery rechecks both original execution authority and the actual
+requester's current administration within that same selected team. On fresh
+upgrades the new requester migration precedes the already committed execution
+repair and preserves old queue provenance before it is rewritten. On databases
+where that repair already ran, overwritten requester proof stays unavailable;
+the starter cannot stand in for the requester. The migration tests execute both
+orders against isolated PostgreSQL relations, including old-writer enqueues.
 
 Ordinary parked tool approvals and unfinished publication decisions are given
 durable replay intents by the migration. Historical DeepCRM decisions did not
@@ -84,6 +108,9 @@ unchecked here until integration and verification are recorded there.
 - [ ] N-19: manual workflow trigger dispatch uses the shared overlap admission.
 - [ ] N-39: broad oversized-file lint exemptions remain maintenance debt; owned workflow route files have no such exemption. Approval delivery was separated coherently as part of this fix, rather than mechanically moving unrelated routes.
 - [ ] N-41: source-confirmed timer-only shutdown replaced by an awaited active-sweep barrier.
+Queue starvation belongs to N-16, approval failure isolation to N-14, and the
+maintenance shutdown barrier to N-41. N-42 concerns app-connection recovery
+and is tracked separately by its owner.
 
 ## Validation record
 
@@ -94,4 +121,5 @@ tunnel. No existing database or role was reset. Schema generation, fresh forward
 migrations and the worker/dependency build have passed. The corrected publication
 gate has passed all 11 cases, team-admin all 8, and worker all 19 with no skips.
 The API database gate and final changed-source verification are still pending.
+The API gate also covers [document creation and move recovery](knowledge-creation-recovery.md).
 No UI or native code changed; browser and native validation were not run.

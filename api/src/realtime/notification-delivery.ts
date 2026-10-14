@@ -1,4 +1,4 @@
-import { formatLiveUserSseEvent, formatUserSseEvent, writeThreadSseEvent } from './sse-frames.js'
+import { endSseResponse, formatLiveUserSseEvent, formatUserSseEvent, writeThreadSseEvent } from './sse-frames.js'
 export { endSseConnectionForShutdown, formatSseEvent, formatUserSseEvent, formatRealtimeGapEvent, REALTIME_GAP_EVENT } from './sse-frames.js'
 import { shouldDeliverWsNotification } from './notification-scope-entitlements.js'
 export { shouldDeliverWsNotification } from './notification-scope-entitlements.js'
@@ -208,19 +208,26 @@ export const createWsNotificationDelivery = (input: {
         (await input.entitlements?.resolveThreadChannelId?.(connection.threadId)) ?? null
       if (connection.channelId === null) {
         connection.authorityInterrupted = true
-        connection.response.end?.()
+        endSseResponse(connection.response)
         return false
       }
     }
     const allowed = await gatesFor(connection, viewer).channel(connection.channelId)
     connection.authorityInterrupted = !allowed
-    if (!allowed) connection.response.end?.()
+    if (!allowed) endSseResponse(connection.response)
     return allowed
   }
 
   const matchesSubscription = (connection: { scopes: WsScope[] }, scopes: WsScope[]): boolean => {
     const declared = new Set(connection.scopes.map((scope) => JSON.stringify(scope)))
     return scopes.some((scope) => declared.has(JSON.stringify(scope)))
+  }
+
+  const userConnectionStillAdmitted = async (connection: UserSseConnection): Promise<boolean> => {
+    const allowed = await gatesFor(connection, connection).organization(connection.organizationId)
+    connection.authorityInterrupted = !allowed
+    if (!allowed) endSseResponse(connection.response)
+    return allowed
   }
 
   const deliverNotification = async (notification: RealtimeNotificationPayload) => {
@@ -369,12 +376,7 @@ export const createWsNotificationDelivery = (input: {
           dashboard: () => false,
         },
       )
-      if (!await gates.organization(connection.organizationId)) {
-        connection.authorityInterrupted = true
-        connection.response.end?.()
-        continue
-      }
-      connection.authorityInterrupted = false
+      if (!await userConnectionStillAdmitted(connection)) continue
       const shouldDeliver = await shouldDeliverWsNotification({
         connectionScopes: connection.scopes,
         notificationScopes: notification.scopes,
@@ -387,7 +389,7 @@ export const createWsNotificationDelivery = (input: {
       if (!shouldDeliver) {
         if (matchesSubscription(connection, notification.scopes)) {
           connection.authorityInterrupted = true
-          connection.response.end?.()
+          endSseResponse(connection.response)
         }
         continue
       }
@@ -461,15 +463,11 @@ export const createWsNotificationDelivery = (input: {
   }
 
   return {
+    canAdmitUser: userConnectionStillAdmitted,
     canDeliverThread: threadConnectionStillEntitled,
     canDeliverUser: async (connection: UserSseConnection, scopes: WsScope[]): Promise<boolean> => {
       const gates = gatesFor(connection, connection)
-      const allowed = await gates.organization(connection.organizationId)
-      connection.authorityInterrupted = !allowed
-      if (!allowed) {
-        connection.response.end?.()
-        return false
-      }
+      if (!await userConnectionStillAdmitted(connection)) return false
       const deliver = await shouldDeliverWsNotification({
         connectionScopes: connection.scopes, notificationScopes: scopes,
         canAccessAgent: gates.agent, canAccessChannel: gates.channel,
@@ -477,7 +475,7 @@ export const createWsNotificationDelivery = (input: {
       })
       if (!deliver && matchesSubscription(connection, scopes)) {
         connection.authorityInterrupted = true
-        connection.response.end?.()
+        endSseResponse(connection.response)
       }
       return deliver
     },

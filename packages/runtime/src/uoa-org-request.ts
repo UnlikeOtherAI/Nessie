@@ -22,7 +22,7 @@ export type UoaOrgRequestInit = {
   body?: unknown
   /** Domain-only OAuth endpoints do not accept the org API's config discovery query. */
   includeConfigUrl?: boolean
-  method: 'GET' | 'POST' | 'PUT' | 'DELETE'
+  method: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE'
   query?: Record<string, string>
 }
 

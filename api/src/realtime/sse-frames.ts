@@ -66,8 +66,9 @@ export const formatLiveUserSseEvent = (message: WsEventMessage) =>
  */
 export const REALTIME_GAP_EVENT = 'realtime.gap'
 
-export const formatRealtimeGapEvent = () =>
-  `event: ${REALTIME_GAP_EVENT}\ndata: {"reason":"replay_truncated"}\n\n`
+export type RealtimeGapReason = 'replay_truncated' | 'replay_scope_missing' | 'replay_unavailable'
+export const formatRealtimeGapEvent = (reason: RealtimeGapReason = 'replay_truncated') =>
+  `event: ${REALTIME_GAP_EVENT}\ndata: ${JSON.stringify({ reason })}\n\n`
 
 // The last frame a draining replica writes to an SSE stream. `retry:` resets
 // the EventSource reconnection time to 2 s for any native-EventSource client;
@@ -77,6 +78,11 @@ export const formatRealtimeGapEvent = () =>
 // `id:` — this frame is not a replayable event and must not move the
 // client's Last-Event-ID watermark.
 const SHUTDOWN_SSE_FRAME = 'retry: 2000\nevent: shutdown\ndata: {}\n\n'
+
+/** Real ServerResponse ends once; repeated denial paths share that boundary. */
+export const endSseResponse = (response: SseResponseSink): void => {
+  if (!response.writableEnded) response.end?.()
+}
 
 // Fastify 5.8.4 leaves `forceCloseConnections` at `'idle'` — verified in
 // `node_modules/fastify/lib/server.js:131-137`, where a non-boolean option
@@ -93,7 +99,7 @@ export const endSseConnectionForShutdown = (response: SseResponseSink): void => 
     }
 
     response.write(SHUTDOWN_SSE_FRAME)
-    response.end?.()
+    endSseResponse(response)
   } catch {
     // The peer already went away; nothing left to drain on this socket.
   }

@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test:audit-admin": "node scripts/run-tests.mjs unit test/authed-api-path.test.ts test/board-source-oauth-completion.test.ts test/patch-queue-rollback.test.ts test/recoverable-page-save.test.ts test/auth-session-query-reset.test.ts test/read-query-cache.test.ts test/external-auth-callback.test.ts test/external-auth-completion.test.ts test/entry-document-csp.test.ts test/knowledge-page-editor.test.ts test/knowledge-local-back.test.ts",
+    "test:audit-admin": "node scripts/run-tests.mjs unit test/authed-api-path.test.ts test/board-source-oauth-completion.test.ts test/patch-queue-rollback.test.ts test/recoverable-page-save.test.ts test/auth-session-query-reset.test.ts test/read-query-cache.test.ts test/channels-menu-model.test.ts test/external-auth-callback.test.ts test/external-auth-completion.test.ts test/entry-document-csp.test.ts test/knowledge-page-editor.test.ts test/knowledge-local-back.test.ts test/teams.test.ts test/signed-in-teams.test.ts test/team-switch-recovery.test.ts test/realtime-gap-bootstrap.test.ts test/shared-event-stream.test.ts test/event-stream-rotation.test.ts",
     "test:e2e:audit-admin": "node e2e/audit-remediation/run.mjs",
     "test:e2e:project-docs": "node e2e/project-docs/run.mjs",
     "test:e2e:owned-catalog": "node e2e/agent-store/run-owned-catalog.mjs",
@@ -106,6 +106,7 @@
     "test:e2e:navigation": "node e2e/navigation/run.mjs",
     "test:e2e:unread-badges": "node e2e/unread-badges/run.mjs",
     "test:e2e:read-cache": "node e2e/read-cache/run.mjs",
+    "test:e2e:audit-teams": "node e2e/team-directory/run.mjs",
     "test:e2e:organization-theme": "node e2e/organization-theme/run.mjs",
     "test:e2e:overlay-layer": "node e2e/overlay-layer/run.mjs",
     "test:e2e:page-header": "node e2e/page-header/run.mjs",

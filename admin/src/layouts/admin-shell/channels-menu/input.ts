@@ -1,4 +1,5 @@
 import type { TFunction } from 'i18next'
+import type { SidebarMenuChildren } from '../../../components/shared/sidebar-menu'
 
 import type { AgentRecord, ChannelRecord } from '../../../lib/api-client'
 import type { NavigationStyle } from '../../../lib/navigation-style'
@@ -15,6 +16,8 @@ import type {
 
 /** What the shell knows, as the Channels menu is built from it. */
 export type ChannelsMenuInput = {
+  projectReadState?: Exclude<SidebarMenuChildren, { status: 'ready' }>
+  channelReadState?: Exclude<SidebarMenuChildren, { status: 'ready' }>
   activeDmChannelId?: string
   attentionCountByProjectId: Map<string, number>
   collapsedProjectIds: ReadonlySet<string>

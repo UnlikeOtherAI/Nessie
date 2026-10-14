@@ -232,6 +232,7 @@ export { admitMessageEmbeddingSourceInTransaction, privateMessageEmbeddingSource
 
 export {
   admitKnowledgeEmbeddingSourceInTransaction, lockKnowledgePageSourcePoliciesInTransaction,
+  lockKnowledgeSourcePolicyAgentIdsInTransaction,
   knowledgePageSourcePolicyAgentIdsInTransaction,
 } from './knowledge-embedding-source.js'
 

@@ -11,10 +11,10 @@ import {
 } from '@nessie/knowledge'
 import { attributionFromActorContext } from '@nessie/runtime'
 import {
-  CreateKnowledgePageBodySchema,
   CreateKnowledgeSpaceBodySchema,
   KnowledgeListQuerySchema,
   MoveKnowledgePageBodySchema,
+  PublishKnowledgePageBodySchema,
   RestoreKnowledgePageVersionBodySchema,
   SearchKnowledgePagesBodySchema,
   UpdateKnowledgePageBodySchema,
@@ -43,6 +43,7 @@ import {
   toKnowledgePaginationMeta,
   type KnowledgeRouteDeps,
 } from './knowledge-base-access.js'
+import { registerKnowledgePageCreationRoutes } from './knowledge-page-creations.js'
 import { sendKnowledgeMutationError } from './knowledge-base-errors.js'
 import { listSharedRootSubtree, readSharedRootPageId } from './knowledge-shares.js'
 import {
@@ -65,17 +66,18 @@ export const registerKnowledgeBaseRoutes = (
   spreadsheetContext?: SpreadsheetRouteContext,
 ): void => {
   const { prisma, requireActorContext } = deps
+  const access = createKnowledgeAccess(deps)
+  registerKnowledgePageCreationRoutes(app, deps, access)
   const {
     provider,
     buildViewer,
     accessSpace,
-    accessSpaceForPageCreate,
     accessPageSpace,
     canReadVersion,
     filterReadablePages,
     requirePageOwnerWrite,
     buildDisclosureViewer,
-  } = createKnowledgeAccess(deps)
+  } = access
 
   // Lazy and memoised: the restore branch is the only spreadsheet work this
   // module does, and building the service eagerly here would give this module
@@ -329,64 +331,6 @@ export const registerKnowledgeBaseRoutes = (
     return createApiResponse(readablePages.map((page) => attachPageEnvelope(page, decision)))
   })
 
-  app.post('/api/knowledge-base/spaces/:spaceId/pages', async (request, reply) => {
-    const actorContext = requireActorContext(request, reply)
-    if (!actorContext) return reply
-    const body = parseInput(CreateKnowledgePageBodySchema, request.body, reply)
-    if (!body) return reply
-    const decision = await requireKnowledgePolicy(deps, actorContext, reply, 'knowledge_page', 'create')
-    if (!decision) return reply
-    const { spaceId } = request.params as { spaceId: string }
-    const viewer = await buildViewer(actorContext)
-    // Creating *under* a folder somebody shared at `edit` is writing inside the
-    // grant's subtree, so it is allowed; creating at the space root never
-    // consults shares at all.
-    const space = await accessSpaceForPageCreate(
-      actorContext,
-      spaceId,
-      viewer,
-      body.parentPageId,
-      reply,
-    )
-    if (!space) return reply
-    if (body.projectId !== undefined && body.projectId !== space.projectId) {
-      return sendApiError(
-        reply,
-        400,
-        'KNOWLEDGE_PAGE_INVALID',
-        'Knowledge pages inherit their project from the destination space',
-      )
-    }
-    let page: KnowledgePageRecord
-    try {
-      page = await provider.createPage({
-        ...body,
-        organizationId: actorContext.tenant.organizationId,
-        projectId: space.projectId,
-        spaceId,
-        authorId: actorContext.actor.actorId,
-        authorType: actorAuthorType(actorContext),
-        createdBy: actorContext.actor.actorId,
-      })
-    } catch (error) {
-      return sendKnowledgeMutationError(request, reply, error, {
-        code: 'KNOWLEDGE_PAGE_INVALID',
-        message: 'Knowledge page could not be created',
-        statusCode: 400,
-      })
-    }
-    await emitAuditEvent(prisma, {
-      actorContext,
-      action: 'kb.page.created',
-      resourceType: 'knowledge_page',
-      resourceId: page.id,
-      outcome: 'success',
-      metadata: { spaceId, title: page.title },
-      ...requestIds(request),
-    })
-    return reply.code(201).send(createApiResponse(attachPageEnvelope(page, decision)))
-  })
-
   app.post('/api/knowledge-base/search', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
@@ -617,6 +561,8 @@ export const registerKnowledgeBaseRoutes = (
   app.post('/api/knowledge-base/pages/:pageId/publish', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
+    const body = parseInput(PublishKnowledgePageBodySchema, request.body ?? {}, reply)
+    if (!body) return reply
     // Agents draft; only a human may publish. Agents request publication via
     // kb_publish_request, which opens a knowledge.page.publish approval instead.
     if (actorContext.actor.actorType === 'agent') {
@@ -639,14 +585,22 @@ export const registerKnowledgeBaseRoutes = (
     // act of theirs, so this arm ignores shares entirely.
     if (!(await requirePageOwnerWrite(actorContext, existingPage, viewer, reply))) return reply
     if (!(await requireAgentCoreDocumentEditAuthority(deps, actorContext, pageId, reply))) return reply
+    const ifMatch = readIfMatchRevision(request)
+    if (ifMatch.kind === 'malformed') return sendMalformedIfMatch(reply)
     let page: KnowledgePageRecord | null
     try {
       page = await provider.publishPage({
         actorUserId: actorContext.actor.actorType === 'user' ? actorContext.actor.actorId : null,
         organizationId: actorContext.tenant.organizationId,
         pageId,
+        expectedVersionId: body.expectedVersionId,
+        ...(ifMatch.kind === 'revision' ? { expectedRevision: ifMatch.revision } : {}),
       })
     } catch (error) {
+      if (error instanceof KnowledgePageRevisionConflictError) {
+        return sendRevisionConflict(reply, 'KNOWLEDGE_PAGE_REVISION_CONFLICT',
+          'The page changed after this publication was prepared', error.currentRevision)
+      }
       return sendKnowledgeMutationError(request, reply, error, {
         code: 'KNOWLEDGE_PAGE_INVALID',
         message: 'Knowledge page could not be published',

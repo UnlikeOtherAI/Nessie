@@ -273,6 +273,7 @@ test('upstream revocation gates both user-targeted notifications and LISTEN reco
   const hydration = createConnectionHydration({
     threadSseConnections: delivery.threadSseConnections, userSseConnections: delivery.userSseConnections,
     canDeliverUser: delivery.canDeliverUser,
+    canAdmitUser: delivery.canAdmitUser,
     transport: { listThreadEvents: async () => [], listRealtimeEventsAfter: async () => ({
       truncated: false, events: [{ id: 1n, channelId: null, recipientUserId: USER_ID,
         eventType: wsMessage.event, payload: wsMessage, createdAt: new Date() }],
@@ -334,11 +335,13 @@ test('matched transient scope failures retain replay while unrelated scopes prog
     },
   })
   const connection = createUserConnection(written)
-  connection.response.end = () => { ended += 1 }
+  connection.response.writableEnded = false
+  connection.response.end = () => { ended += 1; connection.response.writableEnded = true }
   delivery.userSseConnections.add(connection)
   const hydration = createConnectionHydration({
     threadSseConnections: delivery.threadSseConnections, userSseConnections: delivery.userSseConnections,
     canDeliverUser: delivery.canDeliverUser,
+    canAdmitUser: delivery.canAdmitUser,
     transport: { listThreadEvents: async () => [], listRealtimeEventsAfter: async () => ({ truncated: false,
       events: [1n, 2n].map((id) => ({ id, channelId: id === 1n ? 'unsubscribed-channel' : CHANNEL_ID,
         recipientUserId: null, eventType: wsMessage.event, payload: wsMessage, createdAt: new Date() })),
@@ -347,9 +350,11 @@ test('matched transient scope failures retain replay while unrelated scopes prog
   await hydration.resyncRegisteredConnections()
   assert.equal(connection.lastEventId, 1n, 'irrelevant subscription rows do not block useful replay')
   assert.equal(written.length, 0)
-  assert.equal(ended, 1, 'a matched-but-unavailable scope requires fresh transport admission')
+  assert.equal(ended, 1, 'a matched-but-unavailable scope ends the real response boundary once')
   unavailable = false
   clock.advancePastTtl()
+  // The reconnect obtains a fresh ServerResponse after HTTP re-admission.
+  connection.response = { ...connection.response, writableEnded: false }
   await hydration.resyncRegisteredConnections()
   assert.equal(connection.lastEventId, 2n)
   assert.equal(written.length, 1, 'the withheld row replays without another live event')

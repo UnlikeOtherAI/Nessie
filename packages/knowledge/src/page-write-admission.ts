@@ -19,7 +19,7 @@ export const getMutablePage = async (
   // All version writers and publication share this row lock. The expected
   // version check and publication cannot race a save of a newer draft.
   await tx.$queryRaw`SELECT id FROM knowledge_pages
-    WHERE id = ${pageId}::uuid AND organization_id = ${organizationId}::uuid FOR UPDATE`
+    WHERE id = ${pageId}::uuid AND organization_id = ${organizationId}::uuid FOR NO KEY UPDATE`
   const currentAgentIds = await knowledgePageSourcePolicyAgentIdsInTransaction(tx, organizationId, pageId)
   if (JSON.stringify(currentAgentIds) !== JSON.stringify(lockedAgentIds)) {
     throw new KnowledgeConflictError('Knowledge source ownership changed; retry the save')

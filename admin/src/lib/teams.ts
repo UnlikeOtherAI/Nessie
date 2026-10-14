@@ -1,19 +1,20 @@
-import i18n from '../i18n/i18n'
 import type {
   MeMembership,
   MeResponse,
   SignedInAccount,
+  SelectableTeam,
   UoaTeamDirectoryEntry,
 } from '@nessie/schemas'
 
 /**
  * A team is a team — the environment a user enters. `me.context` carries
- * only the active ids, so the human-readable label has to come from the
- * membership tree. Shared by the sidebar switcher and the team settings.
+ * only the active ids; canonical team-only directories supply the labels.
+ * Shared by the sidebar switcher and the team settings.
  */
 export type Team = {
   organizationId: string
-  projectId: string
+  /** An explicit placement target only; team directories never carry one. */
+  projectId?: string
   teamId: string
   avatarTeamId?: string
   avatarImageUrl?: string
@@ -48,83 +49,45 @@ export type TeamDirectorySource = {
   auth: { providerType: string }
   /** The team the session is in; marks an organisation-wide team as the current one. */
   context?: { organizationId: string; teamId: string }
+  /** Selected-team product membership data, never a team-directory fallback. */
   memberships?: MeMembership[]
   uoaTeams?: UoaTeamDirectoryEntry[]
+  selectableTeams?: SelectableTeam[]
 }
 
-/**
- * The organisation-wide teams of the session's organisation, as local rows.
- * UOA's directory lists only the teams UOA places the person in, so for a UOA
- * session these are added beside it; another organisation's are reached by
- * first switching into that organisation.
- */
-const organizationWideTeams = (me: TeamDirectorySource): Team[] =>
-  (me.memberships ?? [])
-    .filter((membership) => membership.organizationId === me.context?.organizationId)
-    .flatMap((membership) => membership.projects.flatMap((project) => project.teams
-      .filter((team) => team.organizationWide)
-      .map((team) => ({
-        organizationId: membership.organizationId,
-        projectId: project.projectId,
-        teamId: team.teamId,
-        avatarTeamId: team.teamId,
-        label: team.teamName ?? project.projectName ?? i18n.t('teams.team', { ns: 'shell' }),
-        orgName: membership.organizationName,
-        active: team.teamId === me.context?.teamId,
-        organizationWide: true,
-      }))))
+/** Canonical local doorways carry no sibling-project placement metadata. */
+const selectableTeams = (me: TeamDirectorySource): Team[] => (me.selectableTeams ?? []).map((team) => ({
+  organizationId: team.organizationId,
+  teamId: team.teamId,
+  avatarTeamId: team.teamId,
+  label: team.teamName,
+  orgName: team.organizationName,
+  active: team.teamId === me.context?.teamId,
+  ...(team.organizationWide ? { organizationWide: true } : {}),
+}))
 
-/** Flatten `me.memberships` (org → projects → teams) into the team list. */
+/** UOA's canonical external directory plus admitted local team-only doorways. */
 export const teamsFromMe = (me: TeamDirectorySource | null): Team[] => {
-  if (me?.auth.providerType === 'uoa' && me.uoaTeams?.length) {
-    const localOrganizationNames = new Map<string, string>(
-      me.memberships?.flatMap((membership) => membership.organizationName
-        ? [[membership.organizationId, membership.organizationName] as const]
-        : []) ?? [],
-    )
-    const wide = organizationWideTeams(me)
-    const wideIds = new Set(wide.map((team) => team.teamId))
-    // Standing in an organisation-wide team, the credential still names the
-    // person's own team; that row is not the current one.
-    const inOrganizationWideTeam = wide.some((team) => team.active)
-    return [
-      ...me.uoaTeams
-        // The organisation-wide team's creator is also in it upstream; it is
-        // listed once, as the organisation-wide row.
-        .filter((team) => !team.avatarTeamId || !wideIds.has(team.avatarTeamId))
-        .map((team) => ({
-          organizationId: team.organizationId,
-          projectId: '',
-          teamId: team.teamId,
-          ...(team.avatarTeamId ? { avatarTeamId: team.avatarTeamId } : {}),
-          ...(team.avatarImageUrl ? { avatarImageUrl: team.avatarImageUrl } : {}),
-          label: team.label,
-          orgName: team.orgName ?? localOrganizationNames.get(team.organizationId),
-          active: inOrganizationWideTeam ? false : team.active,
-          uoaTeam: true,
-        })),
-      ...wide,
-    ]
-  }
-  if (!me?.memberships) {
-    return []
-  }
-  const list: Team[] = []
-  for (const org of me.memberships) {
-    for (const project of org.projects) {
-      for (const team of project.teams) {
-        list.push({
-          organizationId: org.organizationId,
-          projectId: project.projectId,
-          teamId: team.teamId,
-          label: team.teamName ?? project.projectName ?? i18n.t('teams.team', { ns: 'shell' }),
-          orgName: org.organizationName,
-          ...(team.organizationWide ? { organizationWide: true } : {}),
-        })
-      }
-    }
-  }
-  return list
+  if (!me) return []
+  const local = selectableTeams(me)
+  if (me.auth.providerType !== 'uoa') return local
+  const wideIds = new Set(local.map((team) => team.teamId))
+  const inOrganizationWideTeam = local.some((team) => team.organizationWide && team.active)
+  return [
+    ...(me.uoaTeams ?? [])
+      .filter((team) => !team.avatarTeamId || !wideIds.has(team.avatarTeamId))
+      .map((team) => ({
+        organizationId: team.organizationId,
+        teamId: team.teamId,
+        ...(team.avatarTeamId ? { avatarTeamId: team.avatarTeamId } : {}),
+        ...(team.avatarImageUrl ? { avatarImageUrl: team.avatarImageUrl } : {}),
+        label: team.label,
+        orgName: team.orgName,
+        active: inOrganizationWideTeam ? false : team.active,
+        uoaTeam: true,
+      })),
+    ...local,
+  ]
 }
 
 /**
