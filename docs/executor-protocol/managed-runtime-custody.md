@@ -117,3 +117,11 @@ challenge or delegation authority; it never exports a machine key, provider
 token, OAuth callback or arbitrary signed blob. The interactive client adapter
 and persistent service-wide creation/inventory barrier remain unfinished, so
 this producer does not enable Windows OAuth.
+
+The companion's signed native stdin bridge always addresses that service
+endpoint; it cannot borrow the user-session CLI machine key after a refusal.
+Before forwarding proof it authenticates the actual pipe server's retained
+process handle, session-zero service/SYSTEM token, executable identity and
+pinned publisher, then rechecks the connected server generation. A lookalike
+user-owned pipe cannot receive the request. It returns public authority only;
+credential activation still requires the remaining machine custody barrier.

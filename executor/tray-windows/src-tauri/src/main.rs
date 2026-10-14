@@ -23,6 +23,8 @@
 mod commands;
 mod console_commands;
 mod personal_chatgpt;
+mod companion_attestation;
+mod service_peer;
 mod grant;
 mod menu;
 mod nessie_desktop;
@@ -178,6 +180,12 @@ fn build_tray(app: &AppHandle) -> tauri::Result<()> {
 
 fn main() {
     let arguments: Vec<String> = std::env::args().skip(1).collect();
+    if let [switch, executor_id] = arguments.as_slice() {
+        if switch == companion_attestation::SWITCH {
+            if companion_attestation::run(executor_id).is_err() { std::process::exit(1); }
+            return;
+        }
+    }
     if let [switch, path] = arguments.as_slice() {
         if switch == grant::GRANT_SWITCH {
             // The elevated half of pairing: grant one directory, record this

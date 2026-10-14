@@ -30,6 +30,7 @@ pub const NOT_ADMITTED: &str =
 /// A removal answers only whether Nessie heard the connection sign off.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum ServiceResponse {
+    PersonalAttestation(serde_json::Value),
     Status(Vec<ExecutorStatus>),
     Pair { executor_id: String, fingerprint: String },
     Describe(serde_json::Value),
@@ -121,6 +122,12 @@ mod imp {
     /// have to invent a sentence for.
     pub fn call(request: &serde_json::Value) -> Result<super::ServiceResponse, String> {
         let handle = open()?;
+        if request["command"] == "personalAttestation" {
+            if let Err(error) = crate::service_peer::verify(handle) {
+                unsafe { CloseHandle(handle) };
+                return Err(error);
+            }
+        }
         let file = ManuallyDrop::new(unsafe { std::fs::File::from_raw_handle(handle as *mut _) });
         let mut line = serde_json::to_string(request)
             .map_err(|_| "the control request could not be prepared".to_owned())?;
@@ -138,6 +145,15 @@ mod imp {
 
 #[cfg(windows)]
 use imp::call as service_call;
+
+/// Personal delegation always reaches the service; it never borrows the
+/// user-session CLI's independent machine key or falls back after a refusal.
+pub(crate) fn personal_attestation(request: &serde_json::Value) -> Result<serde_json::Value, String> {
+    match service_call(request)? {
+        ServiceResponse::PersonalAttestation(authority) => Ok(authority),
+        _ => Err("The service returned no personal delegation authority.".into()),
+    }
+}
 
 /// The pipe is a Windows object; on any other host the service is simply not
 /// there to answer, and the view says so in the words it would use for a
@@ -177,6 +193,8 @@ fn decode(answer: &str) -> Result<ServiceResponse, String> {
     let parsed: serde_json::Value = serde_json::from_str(answer.trim())
         .map_err(|_| "Nessie Executor couldn’t understand its service’s reply. Try again, or restart Nessie Executor.".to_owned())?;
     match parsed.get("status").and_then(serde_json::Value::as_str) {
+        Some("personalAttestation") => parsed.get("authority").cloned().map(ServiceResponse::PersonalAttestation)
+            .ok_or_else(|| "The service returned no personal authority.".to_owned()),
         Some("pairing") => parsed.get("pairing").cloned().map(ServiceResponse::Pairing)
             .ok_or_else(|| "Pairing returned no answer.".to_owned()),
         Some("ok") => {
