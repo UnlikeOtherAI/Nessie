@@ -371,20 +371,19 @@ export class LocalInferenceHostLoop {
       throw new LocalInferenceReceiptError('receipt_conflict')
     }
     const apiReceipt: ApiResultReceipt = receipt
-    try {
-      const ack = await this.dependencies.transport.result(apiReceipt)
-      if (ack.acknowledged !== true) throw new DeferredPersonalReceiptError()
-    } catch (error) {
-      // A current signed host may learn that an expired/fenced result can no
-      // longer be accepted; discard that receipt without re-running its model.
-      if (receipt.result.inferenceSource?.kind === 'chatgpt') {
-        if (!this.dependencies.personalReceipts) throw new DeferredPersonalReceiptError()
-        try {
-          const ack = await this.dependencies.personalReceipts.result(apiReceipt)
-          if (ack.acknowledged !== true) throw new DeferredPersonalReceiptError()
-        }
-        catch { throw new DeferredPersonalReceiptError() }
-      } else if (!(error instanceof LocalInferenceApiError) || error.code !== 'LOCAL_ATTEMPT_FENCED') throw error
+    if (receipt.result.inferenceSource?.kind === 'chatgpt') {
+      if (!this.dependencies.personalReceipts) throw new DeferredPersonalReceiptError()
+      try {
+        const ack = await this.dependencies.personalReceipts.result(apiReceipt)
+        if (ack.acknowledged !== true) throw new DeferredPersonalReceiptError()
+      } catch { throw new DeferredPersonalReceiptError() }
+    } else {
+      try {
+        const ack = await this.dependencies.transport.result(apiReceipt)
+        if (ack.acknowledged !== true) throw new DeferredPersonalReceiptError()
+      } catch (error) {
+        if (!(error instanceof LocalInferenceApiError) || error.code !== 'LOCAL_ATTEMPT_FENCED') throw error
+      }
     }
     await this.dependencies.journal.acknowledge(receipt)
   }
@@ -421,18 +420,15 @@ export class LocalInferenceHostLoop {
   private async flushTerminations(): Promise<void> {
     try {
       await this.dependencies.coordinator.flushTerminations(async (termination) => {
-        try {
-          const ack = await this.dependencies.transport.terminate(termination)
-          if (ack.acknowledged !== true) throw new DeferredPersonalReceiptError()
-        }
-        catch (error) {
-          if (termination.inferenceSource?.kind !== 'chatgpt') throw error
+        if (termination.inferenceSource?.kind === 'chatgpt') {
           if (!this.dependencies.personalReceipts) throw new DeferredPersonalReceiptError()
           try {
             const ack = await this.dependencies.personalReceipts.termination(termination)
             if (ack.acknowledged !== true) throw new DeferredPersonalReceiptError()
-          }
-          catch { throw new DeferredPersonalReceiptError() }
+          } catch { throw new DeferredPersonalReceiptError() }
+        } else {
+          const ack = await this.dependencies.transport.terminate(termination)
+          if (ack.acknowledged !== true) throw new DeferredPersonalReceiptError()
         }
       })
     } catch (error) {

@@ -470,3 +470,9 @@ export type LocalInferenceServerSocketMessage = z.infer<typeof LocalInferenceSer
 export const LOCAL_INFERENCE_SOCKET_REFUSED = 4401
 /** Another live connection holds this host and epoch; the host claims afresh. */
 export const LOCAL_INFERENCE_SOCKET_REPLACED = 4409
+
+/** Content-free proof of an already-stored original result; never a replacement result or new admission. */
+export const PersonalInferenceReceiptStatusSchema = z.object({
+  acknowledged: z.literal(true), resultDigest: z.string().regex(/^[a-f0-9]{64}$/u).nullable(),
+}).strict()
+export type PersonalInferenceReceiptStatus = z.infer<typeof PersonalInferenceReceiptStatusSchema>
