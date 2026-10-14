@@ -2,7 +2,7 @@
 // versioned storage. The owner holds the private source; the other reader does not.
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
-import { createNativeKnowledgeProvider } from '@nessie/knowledge'
+import { createNativeKnowledgeProvider } from '../../../packages/knowledge/dist/index.js'
 import { ADMIN_URL, API_URL } from '../navigation/lib/config.mjs'
 
 const request = async (token, path, body) => fetch(`${API_URL}${path}`, {
