@@ -137,8 +137,23 @@ export const NewsletterCampaignSummarySchema = z.object({
 }).strict()
 export type NewsletterCampaignSummary = z.infer<typeof NewsletterCampaignSummarySchema>
 
+/** What every recipient's copy of a campaign shares, fixed when the send was admitted. */
+export const NewsletterSendContextSchema = z.object({
+  language: UiLanguageSchema,
+  /** The click table: a tracked link names its place here. */
+  links: z.array(z.object({ label: z.string(), url: z.string() }).strict()),
+  logoUrl: z.string().nullable(),
+  /** Public addresses of the pictures the email shows, by Documents page id. */
+  pictures: z.record(z.string(), z.string()),
+  postalAddress: z.string(),
+  teamName: z.string(),
+}).strict()
+export type NewsletterSendContext = z.infer<typeof NewsletterSendContextSchema>
+
 export const NewsletterCampaignSchema = NewsletterCampaignSummarySchema.extend({
   content: NewsletterEmailDocumentSchema,
+  /** What went out with it, so a sent campaign previews as it was sent; null until it is sent or scheduled. */
+  sendContext: NewsletterSendContextSchema.nullable(),
 }).strict()
 export type NewsletterCampaign = z.infer<typeof NewsletterCampaignSchema>
 
@@ -385,19 +400,6 @@ export const NewsletterPublicUnsubscribeRequestSchema = z.object({
 }).strict()
 export type NewsletterPublicUnsubscribeRequest = z.infer<typeof NewsletterPublicUnsubscribeRequestSchema>
 
-/** What every recipient's copy of a campaign shares, fixed when the send was admitted. */
-export const NewsletterSendContextSchema = z.object({
-  language: UiLanguageSchema,
-  /** The click table: a tracked link names its place here. */
-  links: z.array(z.object({ label: z.string(), url: z.string() }).strict()),
-  logoUrl: z.string().nullable(),
-  /** Public addresses of the pictures the email shows, by Documents page id. */
-  pictures: z.record(z.string(), z.string()),
-  postalAddress: z.string(),
-  teamName: z.string(),
-}).strict()
-export type NewsletterSendContext = z.infer<typeof NewsletterSendContextSchema>
-
 /** The codes a refusal carries; the admin maps each to its own sentence. */
 export const NEWSLETTER_ERROR_CODES = [
   'NEWSLETTER_AGENT_NOT_ALLOWED',
@@ -478,3 +480,14 @@ export type NewsletterFollowUpJob = z.infer<typeof NewsletterFollowUpJobSchema>
 
 /** The internal event a follow-up agent is woken by (`internal-events/newsletter-activity.ts`). */
 export const NEWSLETTER_ACTIVITY_EVENT = 'newsletter.activity'
+
+/** What the list routes answer with; a single campaign, template or settings answers as itself. */
+export const NewsletterCampaignsResponseSchema = z.object({
+  campaigns: z.array(NewsletterCampaignSummarySchema),
+}).strict()
+export const NewsletterTemplatesResponseSchema = z.object({ templates: z.array(NewsletterTemplateSchema) }).strict()
+export const NewsletterSendersResponseSchema = z.object({ senders: z.array(NewsletterSenderSchema) }).strict()
+export const NewsletterAgentsResponseSchema = z.object({ agents: z.array(NewsletterAgentSchema) }).strict()
+export const NewsletterContentWriteResultSchema = z.object({
+  contentRevision: z.number().int().nonnegative(),
+}).strict()

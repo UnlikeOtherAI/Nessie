@@ -65,6 +65,11 @@ export const NEWSLETTER_FOOTER_WORDS: Record<UiLanguage, NewsletterFooterWords> 
 
 export type NewsletterRenderContext = {
   language: UiLanguage
+  /**
+   * What stands in for a Picture block with no picture, or none with a public
+   * address: a preview's placeholder. A sent email leaves it out and the block with it.
+   */
+  missingPictureUrl?: string | null
   /** The team logo's public address, or null when the team has none a mail app can show. */
   logoUrl: string | null
   /** A one-pixel picture whose loading counts an open; null in a preview and a test. */
@@ -160,7 +165,8 @@ const renderBlock = (entry: NewsletterBlock, draw: Draw, available: number): str
       return `<div style="font-size:${M.text.fontSize}px;line-height:${M.text.lineHeight};">`
         + `${newsletterRichTextHtml(entry.props.html, draw)}</div>`
     case 'Picture': {
-      const url = entry.props.pictureId ? context.pictureUrl(entry.props.pictureId) : null
+      const url = (entry.props.pictureId ? context.pictureUrl(entry.props.pictureId) : null)
+        ?? context.missingPictureUrl ?? null
       if (!url) return ''
       const width = Math.round(entry.props.width === 'half' ? available / 2 : available)
       const image = `<img src="${esc(url)}" width="${width}" alt="${esc(entry.props.alt)}" `
@@ -329,8 +335,8 @@ export const renderNewsletterText = (document: NewsletterEmailDocument, context:
 
 /** A preview's context: nothing counted, nothing unsubscribed, links as they were written. */
 export const newsletterPreviewContext = (
-  input: Pick<NewsletterRenderContext,
-    'language' | 'logoUrl' | 'pictureUrl' | 'postalAddress' | 'previewText' | 'subject' | 'teamName'>,
+  input: Pick<NewsletterRenderContext, 'language' | 'logoUrl' | 'missingPictureUrl' | 'pictureUrl' | 'postalAddress'
+    | 'previewText' | 'subject' | 'teamName'>,
 ): NewsletterRenderContext => ({
   ...input, openPixelUrl: null, trackLink: (url) => url, unsubscribeAllUrl: null, unsubscribeUrl: null,
 })

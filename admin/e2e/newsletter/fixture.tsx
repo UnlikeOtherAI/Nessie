@@ -93,6 +93,9 @@ const Shell = ({ children }: { children: React.ReactNode }) => {
     counts: { all: 7, assigned: 4, mine: 3, unassigned: 0 },
     onConnectMailbox: () => undefined,
     onCreateContact: () => undefined,
+    onCreateList: () => undefined,
+    onDeleteList: () => undefined,
+    onRenameList: () => undefined,
     pathname, search, t: { comms },
     teamOpenCounts: {}, teams: [],
   })
