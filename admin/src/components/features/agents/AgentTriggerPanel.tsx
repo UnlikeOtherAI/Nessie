@@ -347,10 +347,12 @@ const AgentScheduleEditor = ({ agent, channelId, threadId, trigger, email, onClo
   onClose: () => void
 }) => {
   const registry = useTriggerRegistry()
+  const { t } = useTranslation('triggers')
   const channels = useChannels()
   // Do not seed a draft from the registry's temporary empty channel list:
   // target reconciliation would erase this conversation before its read finishes.
-  if (channels.isLoading || channels.isError) return <QueryState query={channels}>{() => null}</QueryState>
+  if (channels.isLoading || channels.isError) return <QueryState query={channels}
+    errorLabel={t('emailReceived.loadError')} loadingLabel={t('common:loading')}>{() => null}</QueryState>
   return <TriggerEditorDialog
         agents={[agent, ...registry.agents.filter(candidate => candidate.id !== agent.id)]}
         channels={registry.channels}
