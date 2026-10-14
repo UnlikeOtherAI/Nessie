@@ -226,3 +226,12 @@ the trace, original reservation receipts and zero deployment-wire assertions
 still determine whether each root is valid. No prompt interpretation or live
 provider quota is involved.
 
+The background journey exposed a provenance defect after a denied schedule:
+the server's pre-prompt funding remedy was treated as an untraceable private
+assistant turn. Subsequent authorized work then failed with `source_not_allowed`
+before creating any attempt or provider POST. The lineage reader recognizes only
+assistant remedies whose `runRestart` and server `postedByRunId` refer to the
+same UUID. It retains every stored source restriction; ordinary legacy assistant
+turns, missing/mismatched origins and human turns keep their existing provenance.
+The original failed runs are preserved for recovery verification.
+
