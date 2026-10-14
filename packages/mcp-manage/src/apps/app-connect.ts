@@ -1,4 +1,5 @@
 import type { McpServerScopeType } from '@nessie/schemas'
+import { selectedTeamIdOf } from '@nessie/db'
 
 import { getCatalogEntry, type McpCatalogEntryRow } from '../mcp-catalog.js'
 import { McpCredentialError, resolveCredentialRef } from '../mcp-credentials.js'
@@ -323,6 +324,7 @@ export const resolveConnection = async (
       organizationId,
       ctx.actorContext.actor.actorId,
       existing,
+      selectedTeamIdOf(ctx.actorContext.tenant),
     )
     if (!allowed) forbidden('You do not have access to this connected account')
     return existing
@@ -408,6 +410,7 @@ export const reconnectAppConnection = async (
     ctx.actorContext.tenant.organizationId,
     ctx.actorContext.actor.actorId,
     instance,
+    selectedTeamIdOf(ctx.actorContext.tenant),
   )
   if (!allowed) forbidden('You do not have access to this connected account')
   return runConnectHandshake(ctx, entry, instance, { reauthorize: true })

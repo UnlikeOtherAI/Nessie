@@ -21,6 +21,7 @@ import {
 import { guardMcpSecretWrite } from '../auth-rate-limit.js'
 
 import { sendMcpError, type McpSubRegistrarContext } from './shared.js'
+import { canAccessRequestInstance } from './instance-access.js'
 
 /**
  * Credential-override sub-registrar (plan §6, `docs/external-tool-integration.md` §2).
@@ -61,7 +62,7 @@ export const registerMcpCredentialRoutes = (
       actorContext.tenant.organizationId,
       instanceId,
     )
-    if (!instance) {
+    if (!instance || !(await canAccessRequestInstance(prisma, actorContext, instance))) {
       sendApiError(reply, 404, MCP_INSTANCE_ERROR_CODES.NOT_FOUND, 'Instance not found')
       return reply
     }
@@ -87,7 +88,7 @@ export const registerMcpCredentialRoutes = (
       actorContext.tenant.organizationId,
       instanceId,
     )
-    if (!instance) {
+    if (!instance || !(await canAccessRequestInstance(prisma, actorContext, instance))) {
       sendApiError(reply, 404, MCP_INSTANCE_ERROR_CODES.NOT_FOUND, 'Instance not found')
       return reply
     }
@@ -191,7 +192,7 @@ export const registerMcpCredentialRoutes = (
         actorContext.tenant.organizationId,
         params.instanceId,
       )
-      if (!instance) {
+      if (!instance || !(await canAccessRequestInstance(prisma, actorContext, instance))) {
         sendApiError(reply, 404, MCP_INSTANCE_ERROR_CODES.NOT_FOUND, 'Instance not found')
         return reply
       }
