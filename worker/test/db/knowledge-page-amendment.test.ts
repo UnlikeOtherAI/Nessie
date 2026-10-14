@@ -185,6 +185,17 @@ runDatabaseTest('actual KB dispatch amends the same published page and preserves
     assert(!JSON.stringify(hybrid).includes('Secret comet'))
     assert.equal((await searchNativePagesHybrid(prisma, { ...publicSearch,
       query: 'comet', queryEmbedding: null })).data.length, 0)
+    await prisma.projectMember.delete({ where: {
+      projectId_userId: { projectId: scope.projectId, userId: readerUser.id },
+    } })
+    const unentitled = await loadSpaceViewer(prisma, scope.organizationId,
+      { actorType: 'user', actorId: readerUser.id }, { teamId: scope.teamId,
+        liveEntitlements: await resolveLiveEntitlements(prisma, {
+          organizationId: scope.organizationId, userId: readerUser.id,
+        }) })
+    assert.equal((await provider.searchPages({ ...publicSearch, viewer: unentitled, query: 'orbital' })).data.length, 0,
+      'selected-team membership alone does not grant this private project document home')
+    await prisma.projectMember.create({ data: { projectId: scope.projectId, userId: readerUser.id } })
     const scheduled = await prepareScheduledKnowledgeReview(pipeline, scope, seeded, privateSource.id)
     runIds.push(scheduled.runId)
     const publicSink = scheduled.context.consumedSources
