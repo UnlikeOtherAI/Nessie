@@ -526,7 +526,7 @@ which is unique on a send and never changes.
 
 The screens are `admin/src/components/features/comms/newsletter/`; why each
 element is there is in
-[the campaigns UI plan](../plans/2026-10-13-newsletter-campaigns-ui.md).
+[the campaigns UI plan](../done/2026-10-13-newsletter-campaigns-ui.md).
 
 - **Everything is read and written through one facade**
   (`admin/src/facades/comms-newsletter/hooks.ts`), under one query-key root,

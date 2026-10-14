@@ -15,11 +15,16 @@ account on the day; audiences there are Nessie's contact lists.
   campaign, newest first, with a Drafts / Scheduled / Sent strip and a
   search), **Performance** (how the newsletters do across campaigns) and
   **Settings** (who follows up, where pictures live, what the footer says).
-- **New campaign** asks for a name, a list and a starting point: Blank,
-  five presets of Nessie's, or a template the team saved. The team's logo is
-  already in each preset.
+- **New campaign** asks for a name, a list and a starting point, in four
+  tabs as Mailchimp lays them out: Layouts (Blank, then arrangements — one
+  column, 1:2, 1:2:1, 1:3, 1:3:1, a picture beside its text, and banded
+  versions — drawn as wireframes), Designs (five finished emails of
+  Nessie's, the team's logo already in each), the team's saved templates,
+  and a past campaign.
 - **A draft** is five rows filled in place — recipients, sender, subject and
-  preview text, the email, who follows up — a *Send me a test*, and at the
+  preview text, the email, who follows up — the four it cannot go without
+  ticked once done; *Write the email* on an email not begun asks what to
+  start from first. Then a *Send me a test*, and at the
   bottom one sentence saying whether it can go beside *Send to 1,840
   people* and *Schedule…*. **Scheduled**, the rows lock until *Unschedule*.
 - **The builder** is blocks on the left, the email in the middle as it will
