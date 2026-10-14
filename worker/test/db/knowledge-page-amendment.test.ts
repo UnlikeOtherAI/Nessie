@@ -49,6 +49,11 @@ runDatabaseTest('actual KB dispatch amends the same published page and preserves
     const privateHome = await resolveAgentConversation(prisma, { agentId: scope.agentId,
       organizationId: scope.organizationId, teamId: scope.teamId, onBehalfOfUserId: scope.userId })
     assert(privateHome)
+    const revocableSource = await prisma.channel.create({ data: { organizationId: scope.organizationId,
+      projectId: scope.projectId, teamId: scope.teamId, label: 'Private source with revocable membership',
+      slug: `revocable-source-${scope.organizationId}`, visibility: 'private',
+      members: { create: { userId: scope.userId } },
+    } })
     const privateSource = await prisma.channel.findUniqueOrThrow({ where: { id: privateHome.channelId } })
     const channel = { ...await prisma.channel.findUniqueOrThrow({ where: { id: scope.channelId } }),
       owningTeamId: scope.teamId }
@@ -66,6 +71,9 @@ runDatabaseTest('actual KB dispatch amends the same published page and preserves
     }
     assert.match(await invoke('kb_list', { spaceId: space.id }), /kind=document, status=published/)
     assert.match(await invoke('kb_page_read', { pageId: page.id }), /orbital launch/)
+    consumedSources.add({ scopeType: 'channel', scopeId: revocableSource.id })
+    consumedSources.addPrivateConversationSource({ sourceAuthorUserId: scope.userId,
+      sourceChannelId: revocableSource.id })
     consumedSources.add({ scopeType: 'channel', scopeId: privateSource.id })
     consumedSources.addPrivateConversationSource({ sourceAuthorUserId: null, sourceChannelId: privateSource.id })
     await invoke('kb_draft_write', { pageId: page.id,
@@ -258,12 +266,26 @@ runDatabaseTest('actual KB dispatch amends the same published page and preserves
     assert.equal(await prisma.knowledgePageVersion.count({ where: { pageId: page.id } }), 3)
     assert.equal((await readableKnowledgePage(provider, amended, { kind: 'denied' })), null)
     await prisma.channelMember.delete({ where: {
-      channelId_userId: { channelId: privateSource.id, userId: scope.userId },
+      channelId_userId: { channelId: revocableSource.id, userId: scope.userId },
     } })
     const revoked = await resolveDisclosureViewer(prisma, scope.organizationId, scope.userId, { teamId: scope.teamId })
     assert.equal((await readableKnowledgePage(provider, amended, revoked))?.latestVersion?.id,
       published.publishedVersionId,
       'revoking source authority withholds the draft without hiding the published baseline')
+    await prisma.channelMember.create({ data: { channelId: revocableSource.id, userId: scope.userId } })
+    await prisma.agentBinding.create({ data: { channelId: revocableSource.id, agentId: scope.agentId } })
+    await prisma.channel.update({ where: { id: revocableSource.id }, data: { deletedAt: new Date() } })
+    const deletedSource = await resolveDisclosureViewer(prisma, scope.organizationId, scope.userId,
+      { teamId: scope.teamId })
+    const deletedAgentSource = await resolveDisclosureViewer(prisma, scope.organizationId, null,
+      { agentId: scope.agentId, teamId: scope.teamId })
+    for (const audience of [deletedSource, deletedAgentSource]) {
+      assert(audience.kind === 'user' || audience.kind === 'agent')
+      assert(!audience.scopes.some(source => source.scopeType === 'channel' && source.scopeId === revocableSource.id))
+      assert.equal(canReadKnowledgePageVersion(amended.latestVersion, audience), false)
+    }
+    assert.equal((await readableKnowledgePage(provider, amended, deletedSource))?.latestVersion?.id,
+      published.publishedVersionId, 'a retained deleted-room membership cannot admit hidden draft metadata')
   } finally {
     try {
       await prisma.queueJob.deleteMany({ where: { payload: {
