@@ -52,6 +52,7 @@ const document = (n, title, parentPageId, body, kind = 'document') => ({
 export const installTransport = async (context) => {
   const state = { superAdmin: true, role: 'owner', denied: false, empty: false, failNext: null, calls: [],
     selfDisplayName: 'Fixture', selfProviderType: 'local-bootstrap',
+    staleSelfAvatar: false,
     skills: [skill(1, 'Browser automation', 'Browser'), skill(2, 'Working with Clients', 'Product guidance'),
       ...Array.from({ length: 31 }, (_, i) => skill(i + 10, `Browser guidance ${i + 1}`, 'Browser')),
       ...Array.from({ length: 31 }, (_, i) => skill(i + 300, `Category guide ${i + 1}`, `Guidance ${i + 1}`))],
@@ -253,6 +254,9 @@ export const installTransport = async (context) => {
       '/api/presence', '/api/agents/all', '/api/integrations/products', '/api/workflow-runs', '/api/auth/providers',
       '/api/alerts', '/api/mcp/tools', '/api/alerts/presence', '/api/statuses'].includes(path)) data = []
     if (path === '/api/agents') data = [state.agent]
+    if (path === '/api/users' && state.staleSelfAvatar) data = [{ id: id(5), displayName: 'Stale mirror',
+      email: 'stale@example.test', avatarUrl: 'https://stale-self-avatar.example/removed.png',
+      avatarAttachmentId: id(999), channelIds: [], roleIds: ['owner'], createdAt: date, updatedAt: date }]
     if (path === `/api/agents/${state.agent.id}/docs`) data = { space: null }
     if (path === '/api/agents/models') data = []
     if (path === '/api/tools') data = []
