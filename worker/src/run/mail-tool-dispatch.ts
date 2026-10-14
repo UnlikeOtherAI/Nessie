@@ -46,6 +46,7 @@ import { runEmailAccountClientsAccessTool } from './pa-tools/email-account-clien
 import { runEmailAccountSyncSettingsTool } from './pa-tools/email-account-sync-settings.js'
 import { runEmailAccountActionsTool } from './pa-tools/email-account-actions.js'
 import { runEmailTriggerReplyPermissionTool, runEmailTriggerReplyTool } from './pa-tools/email-trigger-replies.js'
+import { runEmailTriggerSetupTool } from './pa-tools/email-trigger-setup.js'
 
 // The connected-mail, Gmail and calendar families share a user-controlled
 // account boundary. Keep their dispatch together so the generic run dispatcher
@@ -57,6 +58,10 @@ export const dispatchMailTool = (
   inputSummary: string,
 ): Promise<AgenticToolResult | null> => {
   switch (toolName) {
+    case 'email_trigger_setup_read':
+      return wrapTool(inputSummary, () => runEmailTriggerSetupTool(context, args, false))
+    case 'email_trigger_setup':
+      return wrapTool(inputSummary, () => runEmailTriggerSetupTool(context, args, true))
     case 'email_trigger_reply_permission_read':
       return wrapTool(inputSummary, () => runEmailTriggerReplyPermissionTool(context, args, 'read'))
     case 'email_trigger_reply_permission_request':

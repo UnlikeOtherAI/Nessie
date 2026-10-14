@@ -9,6 +9,8 @@ import {
   parseEmailAccountToolArgs,
   isEmailTriggerReplyTool,
   parseEmailTriggerReplyToolArgs,
+  isEmailTriggerSetupTool,
+  parseEmailTriggerSetupArgs,
 } from '@nessie/runtime'
 import { admitRunAttachmentRead } from '../first-party-attachments.js'
 import { EmailAttachmentIdsSchema } from '@nessie/schemas'
@@ -123,9 +125,10 @@ export const authorizeToolExecution = async (
   // `summarizeToolInput` writes into the task event, what a denial hands back
   // to the model, and what an approval freezes. A field no handler reads would
   // otherwise still be recorded.
-  if (isEmailAccountTool(toolName) || isEmailTriggerReplyTool(toolName)) {
+  if (isEmailAccountTool(toolName) || isEmailTriggerReplyTool(toolName) || isEmailTriggerSetupTool(toolName)) {
     try {
-      args = isEmailTriggerReplyTool(toolName) ? parseEmailTriggerReplyToolArgs(toolName, args)
+      args = isEmailTriggerSetupTool(toolName) ? parseEmailTriggerSetupArgs(toolName, args)
+        : isEmailTriggerReplyTool(toolName) ? parseEmailTriggerReplyToolArgs(toolName, args)
         : parseEmailAccountToolArgs(toolName, args)
     } catch {
       await auditDenial(emitAudit, toolActorContext, context, toolName, {
