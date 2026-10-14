@@ -30,4 +30,3 @@ export const removeStored = (key: string): boolean => {
     return false
   }
 }
-
