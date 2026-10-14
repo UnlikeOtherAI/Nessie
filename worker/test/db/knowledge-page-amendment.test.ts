@@ -30,6 +30,7 @@ runDatabaseTest('actual KB dispatch amends the same published page and preserves
   try {
     readerUser = await prisma.user.create({ data: { email: `page-reader-${scope.organizationId}@example.com`,
       displayName: 'Published page reader' } })
+    await prisma.project.update({ where: { id: scope.projectId }, data: { teamId: scope.teamId } })
     const provider = createNativeKnowledgeProvider(prisma)
     const space = await provider.createSpace({
       createdBy: scope.userId, name: 'Project decisions', organizationId: scope.organizationId,
