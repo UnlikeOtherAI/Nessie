@@ -121,6 +121,10 @@ duplicates and unrelated pending metadata. Trusted unattended public email revie
 runs and confined private automatic replies enforce that selection even for an
 owner who could read the older private draft. Ordinary full-metadata reads record
 every retained version's basis, including historical private metadata sources.
+Published text-readable files retain their `kind=file` and exact published version.
+A published attachment with no extracted text cannot be captioned or discovered in
+this projection; the agent must use an entitled file-specific reader instead.
+The projection never substitutes a private filename or invents extracted content.
 For a project amendment, the agent reads the published version and explicitly
 passes that `publishedVersionId` as `baseVersionId`. The canonical writer checks
 the still-current published pointer under its page lock and accepts a body-only
