@@ -15,7 +15,7 @@ const MemberSmsFunding = () => {
         disabled={credits.isFetching} onClick={() => { void credits.refetch() }}>{t('recovery.retry')}</button>
     </>
   )
-  return credits.data?.funding_request ? <BillingFundingRequest request={credits.data.funding_request} /> : null
+  return credits.data?.funding_request ? <BillingFundingRequest primary request={credits.data.funding_request} /> : null
 }
 
 /** The same credit refusal in a chat and in the Designer, with UOA-owned authority. */
@@ -41,7 +41,8 @@ export const BillingRecoveryNotice = ({ message, sms = false }: { message?: stri
             {sms ? <p>{t(canManage ? 'recovery.smsManagerNext' : 'recovery.smsMemberNext')}</p>
               : !canManage && <p>{t('recovery.member')}</p>}
             {sms && !canManage && <MemberSmsFunding />}
-            <Link className="admin-button admin-button-primary max-w-full whitespace-normal justify-self-start"
+            <Link className={`admin-button ${sms && !canManage ? 'admin-button-secondary' : 'admin-button-primary'}
+              max-w-full whitespace-normal justify-self-start`}
               onClick={() => rememberBillingReturn(location.pathname)}
               to={canManage ? '/admin/billing' : '/settings/usage'}>
               {t(canManage ? sms ? 'recovery.addCredits' : 'recovery.manage' : 'recovery.viewUsage')}
