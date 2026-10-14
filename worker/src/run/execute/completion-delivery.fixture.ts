@@ -91,6 +91,11 @@ export const makeDeps = () => {
     },
     $transaction: async (work: (tx: unknown) => Promise<unknown>) => work(prisma),
     $queryRaw: async (...args: unknown[]) => {
+      const query = args[0]
+      const sql = Array.isArray(query) ? query.join('?') : (query as { sql?: string }).sql ?? ''
+      if (sql.includes('SELECT DISTINCT a.id::text AS id FROM messages')) return []
+      if (sql.includes('SET embedding_source = CASE')) return [{ source: 'deployment' }]
+      if (!sql.includes('SET "reply_count" = "reply_count" + 1')) throw new Error('Unexpected completion SQL')
       queryRawCalls.push(args)
       return [
         {

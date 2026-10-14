@@ -231,6 +231,11 @@ reservation and exact cloud transport slot. A concurrent accept therefore wins
 with unknown liability or loses to a closed attempt; it cannot submit after
 unused settlement. Actual database fixtures hold both lock orders.
 
+A physical-weights dispatch can consume its exact already-completed receipt
+after the host reconnects, with current owner, binding and policy checks intact.
+An unfinished old-epoch request cannot generate again. Personal ChatGPT dispatch
+keeps its exact admitted host epoch, including on this completed-receipt path.
+
 Runtime invocation/result provider types include the actual `executor/chatgpt`
 source. This structural result identifier does not register a deployment model
 connector and cannot turn a missing personal admission into a paid route.
