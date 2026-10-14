@@ -41,7 +41,7 @@ const errors = []
 const providerRequests = []
 const revision = execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim()
 let completed = false
-const context = await browser.newContext({ viewport: { width: 390, height: 844 } })
+const context = await browser.newContext({ viewport: { width: 390, height: 844 }, locale: 'en-GB' })
 context.on('request', (request) => {
   if (new URL(request.url()).hostname.endsWith('twilio.com')) providerRequests.push(request.method())
 })
