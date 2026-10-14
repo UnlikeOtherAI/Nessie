@@ -48,33 +48,46 @@ export const chatgptPreparationPublicKey = (state: ExecutorLocalState): string =
   return publicBytes.toString('base64url')
 }
 
-/** A fresh server projection without creating any new private key or work delegation. */
-export const prepareChatgptProfilePrincipal = async (
-  stateDirectory: string, profile: ChatgptProfileRecord, intent: PersonalChatgptConnectIntent,
+/** Fresh selected-connection scope; no new private key or work delegation. */
+export const prepareChatgptPairingPrincipal = async (
+  stateDirectory: string, profileId: string,
 ) => {
-  const state = await matchingChatgptPairing(stateDirectory, intent)
+  const state = await loadExecutorState(stateDirectory)
+  if (!state.connectionEpoch) return refuse()
+  const apiOrigin = new URL(state.apiBaseUrl).origin
   const publicKey = chatgptPreparationPublicKey(state)
   const request = { executorId: state.executorId, connectionEpoch: state.connectionEpoch!,
-    observedAt: new Date().toISOString(), nonce: randomOAuthValue(), profileId: profile.profileId,
-    publicKey, serverOrigin: intent.apiOrigin }
+    observedAt: new Date().toISOString(), nonce: randomOAuthValue(), profileId,
+    publicKey, serverOrigin: apiOrigin }
   const challenge = ExecutorChatgptDelegationChallengeSchema.parse(await executorApi.personalChatgpt(state.apiBaseUrl,
     'challenge', ExecutorChatgptDelegationChallengeRequestSchema.parse({ ...request,
       signature: signExecutorDaemonPayload(state.machinePrivateKey, 'chatgpt.challenge', request) })))
   const { digest, ...authority } = challenge
-  if (challenge.executorId !== state.executorId || challenge.profileId !== profile.profileId
-    || challenge.connectionEpoch !== state.connectionEpoch || challenge.principal.serverOrigin !== intent.apiOrigin
-    || challenge.principal.organizationId !== intent.organizationId || challenge.principal.teamId !== intent.teamId
+  if (challenge.executorId !== state.executorId || challenge.profileId !== profileId
+    || challenge.connectionEpoch !== state.connectionEpoch
+    || challenge.principal.serverOrigin !== apiOrigin
     || challenge.publicKeyFingerprint !== `sha256:${createHash('sha256')
       .update(Buffer.from(publicKey, 'base64url')).digest('hex')}`
     || Date.parse(challenge.expiresAt) <= Date.now() || Date.parse(challenge.expiresAt) > Date.now() + 60000
     || createHash('sha256').update(canonicalExecutorJson(authority)).digest('hex') !== digest) return refuse()
-  const reread = await matchingChatgptPairing(stateDirectory, intent)
-  if (reread.connectionEpoch !== state.connectionEpoch || reread.machinePublicKey !== state.machinePublicKey) {
+  const reread = await loadExecutorState(stateDirectory)
+  if (reread.executorId !== state.executorId || reread.apiBaseUrl !== state.apiBaseUrl
+    || reread.connectionEpoch !== state.connectionEpoch || reread.machinePublicKey !== state.machinePublicKey) {
     return refuse()
   }
   // This challenge is never consumed: only its fresh owner/team projection
   // prepares custody. The actual user key later proves a separate challenge.
   return challenge.principal
+}
+
+export const prepareChatgptProfilePrincipal = async (
+  stateDirectory: string, profile: ChatgptProfileRecord, intent: PersonalChatgptConnectIntent,
+) => {
+  await matchingChatgptPairing(stateDirectory, intent)
+  const principal = await prepareChatgptPairingPrincipal(stateDirectory, profile.profileId)
+  if (principal.serverOrigin !== intent.apiOrigin || principal.organizationId !== intent.organizationId
+    || principal.teamId !== intent.teamId) return refuse()
+  return principal
 }
 
 /** Fresh server/UOA projection; stored local principal fields never grant membership. */

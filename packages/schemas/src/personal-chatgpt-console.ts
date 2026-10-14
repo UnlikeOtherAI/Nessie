@@ -59,3 +59,14 @@ export const PersonalChatgptConsoleOperationSchema = z.discriminatedUnion('opera
     profileId: z.string().uuid(),
   }), enabled: z.boolean(), expectedRevision: z.number().int().positive().nullable() }).strict(),
 ])
+
+/** Bundled console names only its selected connection; the CLI resolves scope locally. */
+export const PersonalChatgptLocalOperationSchema = z.discriminatedUnion('operation', [
+  z.object({ operation: z.literal('status'), profileId: z.string().uuid().optional() }).strict(),
+  z.object({ operation: z.literal('start'), profileId: z.string().uuid().optional(),
+    acknowledgeHostRestriction: z.boolean() }).strict(),
+  z.object({ operation: z.literal('cancel'), operationId: z.string().uuid() }).strict(),
+  z.object({ operation: z.literal('disconnect'), profileId: z.string().uuid() }).strict(),
+  z.object({ operation: z.literal('background-consent'), profileId: z.string().uuid(),
+    enabled: z.boolean(), expectedRevision: z.number().int().positive().nullable() }).strict(),
+])

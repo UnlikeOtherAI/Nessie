@@ -431,3 +431,10 @@ unavailable source states. Screenshots were inspected on Minis. Browser tests
 remain outside CI. Local background withdrawal also works while the server or
 credential actor is unavailable; enabling still requires fresh owner authority
 and independent native inventory.
+
+The shared Windows/macOS console headless harness also covers sign-in
+acknowledgement, keyboard submission, exact public background CAS operations,
+offline status failure with local withdrawal still reachable, the fixed usage
+doorway and dialog closure. Both host transports passed on Minis on 2026-10-14;
+screenshots were retained. These mocked transports prove rendering and public
+operation wiring, not native credential activation.

@@ -8,7 +8,8 @@ import { chromium } from 'playwright-core'
 const root = join(dirname(fileURLToPath(import.meta.url)), '../../..')
 const ui = join(root, 'packages/executor-console')
 const output = join(root, '.artifacts/executor-console')
-const files = ['index.html', 'style.css', 'native.js', 'autosave.js', 'main.js', 'teams.js', 'team-drafts.js', 'pairing.js', 'permissions.js']
+const files = ['index.html', 'style.css', 'native.js', 'autosave.js', 'main.js', 'chatgpt-words.js', 'chatgpt.js',
+  'teams.js', 'team-drafts.js', 'pairing.js', 'permissions.js']
 await mkdir(output, { recursive: true })
 const executablePath = process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE
   ?? (process.platform === 'win32' ? 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe' : undefined)
@@ -38,6 +39,23 @@ try {
       const invoke = async (command, args = {}) => {
         window.calls.push({ command, args })
         const id = args.executorId
+        if (command === 'executor_personal_chatgpt') {
+          if (window.chatgptOffline) throw new Error('offline')
+          const operation = args.operation
+          window.chatgptProfile ??= { profileId: 'b83e9273-6e74-4a75-bada-9c3d5b80b493',
+            phase: 'disconnected', planEnabled: false, reason: null, operationId: null, backgroundConsentRevision: null }
+          const profile = window.chatgptProfile
+          if (operation.operation === 'start') { profile.phase = 'ready'; profile.planEnabled = true }
+          if (operation.operation === 'background-consent') {
+            assertBackgroundRevision(operation, profile)
+            profile.backgroundConsentRevision = operation.enabled ? (window.backgroundRevision = (window.backgroundRevision ?? 0) + 1) : null
+          }
+          if (['disconnect', 'cancel'].includes(operation.operation)) {
+            profile.phase = 'disconnected'; profile.planEnabled = false; profile.backgroundConsentRevision = null
+          }
+          return { version: 1, profiles: [{ ...profile }], reason: null,
+            restriction: 'unisolated_terminal_coding_and_custom_stdio_blocked' }
+        }
         if (command === 'executor_view') return { kind: 'reachable', executors: window.paired }
         if (command === 'executor_set_running') {
           for (const row of window.paired) row.daemonStatus = args.running ? 'running' : 'stopped'
@@ -96,6 +114,9 @@ try {
         if (command === 'executor_auto_restart') return { enabled: window.autoRestart }
         if (command === 'executor_set_auto_restart') window.autoRestart = args.enabled
         return null
+      }
+      function assertBackgroundRevision(operation, profile) {
+        if (operation.expectedRevision !== profile.backgroundConsentRevision) throw new Error('stale permission')
       }
       if (host === 'windows') window.__TAURI__ = { core: { invoke }, event: { listen: async () => undefined } }
       else window.webkit = { messageHandlers: { executor: { postMessage: ({ command, args }) => invoke(command, args) } } }
@@ -170,6 +191,34 @@ try {
     assert.equal(await page.locator('#running').isChecked(), true)
     assert.equal(await page.getByRole('button', { name: 'Remove UnlikeOtherAI / Research from this computer' }).count(), 1)
     await page.screenshot({ path: join(output, `${host}-teams.png`), fullPage: true })
+
+    await page.getByRole('button', { name: 'ChatGPT · UnlikeOtherAI / Platform', exact: true }).click()
+    await page.locator('#chatgpt-status').getByText('Not signed in', { exact: true }).waitFor()
+    assert.equal(await page.locator('#chatgpt-start').isDisabled(), true)
+    await page.locator('#chatgpt-restriction').check()
+    await page.locator('#chatgpt-start').focus()
+    await page.keyboard.press('Enter')
+    await page.locator('#chatgpt-status').getByText('Ready for your private agents', { exact: true }).waitFor()
+    assert.deepEqual((await lastCall(page, 'executor_personal_chatgpt')).args, { executorId: 'team-0',
+      operation: { operation: 'start', acknowledgeHostRestriction: true, profileId: 'b83e9273-6e74-4a75-bada-9c3d5b80b493' } })
+    await page.locator('#chatgpt-background').click()
+    await page.getByRole('button', { name: 'Turn background work off', exact: true }).waitFor()
+    const beforeOff = (await lastCall(page, 'executor_personal_chatgpt')).args.operation
+    assert.deepEqual(beforeOff, { operation: 'background-consent', profileId: 'b83e9273-6e74-4a75-bada-9c3d5b80b493',
+      enabled: true, expectedRevision: null })
+    await page.evaluate(() => { window.chatgptOffline = true })
+    await page.locator('#chatgpt-refresh').click()
+    await page.locator('#chatgpt-status').getByText('Could not update this connection.', { exact: false }).waitFor()
+    assert.equal(await page.locator('#chatgpt-background').isVisible(), true)
+    assert.equal(await page.locator('#chatgpt-background').textContent(), 'Turn background work off')
+    await page.evaluate(() => { window.chatgptOffline = false })
+    await page.locator('#chatgpt-background').click()
+    await page.getByRole('button', { name: 'Allow background work', exact: true }).waitFor()
+    assert.equal((await lastCall(page, 'executor_personal_chatgpt')).args.operation.expectedRevision, 1)
+    await page.locator('#chatgpt-usage').click()
+    assert.deepEqual((await lastCall(page, 'executor_chatgpt_usage')).args, {})
+    await page.screenshot({ path: join(output, `${host}-chatgpt.png`), fullPage: true })
+    await page.locator('#chatgpt-close').click()
 
     // Every setting saves itself; there is no Save button anywhere.
     await page.locator('#connection').selectOption('team-0')

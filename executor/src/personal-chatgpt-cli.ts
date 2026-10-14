@@ -15,6 +15,7 @@ import { executorChildCommand } from './executor-child-command.js'
 import { acquireOwnerStateLock } from './personal-admission-lock.js'
 import type { ChatgptProfileRecord } from './chatgpt-profile-records.js'
 import { profileBackgroundConsent, setChatgptBackgroundConsent } from './chatgpt-background-consent.js'
+import { resolveChatgptLocalOperation } from './chatgpt-local-operation.js'
 
 type Operation = ReturnType<typeof PersonalChatgptConsoleOperationSchema.parse>
 const usage = (): never => {
@@ -31,7 +32,7 @@ const publicFailure = (error: unknown): NonNullable<PersonalChatgptProfileStatus
   if (error.code === 'chatgpt_registration_scope_ambiguous') return 'account_replacement_requires_consent'
   return 'runtime_inventory_unknown'
 }
-const readOperation = async (): Promise<Operation> => {
+const readOperation = async (stateDirectory: string, local: boolean): Promise<Operation> => {
   const chunks: Buffer[] = []
   let size = 0
   for await (const chunk of process.stdin) {
@@ -40,7 +41,9 @@ const readOperation = async (): Promise<Operation> => {
     if (size > 16 * 1024) usage()
     chunks.push(bytes)
   }
-  return PersonalChatgptConsoleOperationSchema.parse(JSON.parse(Buffer.concat(chunks).toString('utf8')))
+  const input: unknown = JSON.parse(Buffer.concat(chunks).toString('utf8'))
+  return local ? resolveChatgptLocalOperation(stateDirectory, input)
+    : PersonalChatgptConsoleOperationSchema.parse(input)
 }
 
 const preflight = async (stateDirectory: string, intent: PersonalChatgptConnectIntent): Promise<void> => {
@@ -117,11 +120,11 @@ const reconcile = async (store: ChatgptProfileStore, profile: ChatgptProfileReco
 
 /** Local public control only; OAuth URLs, codes, identities and tokens never use this channel. */
 export const runPersonalChatgptCli = async (args: string[]): Promise<boolean> => {
-  if (args[0] !== 'personal-chatgpt') return false
+  if (!['personal-chatgpt', 'personal-chatgpt-local'].includes(args[0] ?? '')) return false
   if (args.length !== 4 || args[1] !== '--operation-stdin' || args[2] !== '--state-dir'
     || !args[3] || !isAbsolute(args[3])) usage()
   const stateDirectory = resolve(args[3]!)
-  const operation = await readOperation()
+  const operation = await readOperation(stateDirectory, args[0] === 'personal-chatgpt-local')
   const store = new ChatgptProfileStore()
   let profiles: PersonalChatgptProfileStatus[] = []
   let reason: PersonalChatgptProfileStatus['reason'] = null

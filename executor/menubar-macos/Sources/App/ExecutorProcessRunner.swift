@@ -34,7 +34,7 @@ struct ExecutorProcessRunner {
         return environment
     }
 
-    private func process(for invocation: ExecutorCLIInvocation) -> Process {
+    func process(for invocation: ExecutorCLIInvocation) -> Process {
         let process = Process()
         process.executableURL = runtime.nodeURL
         process.arguments = [runtime.bundleURL.path] + invocation.arguments
