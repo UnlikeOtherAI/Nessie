@@ -234,8 +234,9 @@ dbTest('core updates reject stale pairs and foreign bindings, then bind valid re
             const sql = args[0] as { values?: unknown[] }
             const policy = sql.values?.find((value) => typeof value === 'string' && value.endsWith(':tool_policy'))
             if (typeof policy === 'string') corePolicyIds.push(policy.replace(':tool_policy', ''))
-            coreEntered()
-            return client.$executeRaw(...args)
+            const pending = client.$executeRaw(...args)
+            if (typeof policy === 'string') coreEntered()
+            return pending
           }
         }
         if (property !== '$queryRaw') return Reflect.get(client, property)
