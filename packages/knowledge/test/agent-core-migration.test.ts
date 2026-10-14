@@ -242,7 +242,8 @@ dbTest('core updates reject stale pairs and foreign bindings, then bind valid re
         if (property !== '$queryRaw') return Reflect.get(client, property)
         return async (query: TemplateStringsArray | { sql?: string }, ...values: unknown[]) => {
           const text = Array.isArray(query) ? query.join('?') : (query as { sql?: string }).sql ?? ''
-          if (!text.includes('FROM knowledge_pages') || !text.includes('FOR UPDATE')) {
+          const locksPage = text.includes('FOR UPDATE') || text.includes('FOR NO KEY UPDATE')
+          if (!text.includes('FROM knowledge_pages') || !locksPage) {
             return client.$queryRaw(query as never, ...values)
           }
           const rows = await client.$queryRaw(query as never, ...values)
