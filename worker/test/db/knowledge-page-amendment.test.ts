@@ -54,6 +54,9 @@ runDatabaseTest('actual KB dispatch amends the same published page and preserves
       slug: `revocable-source-${scope.organizationId}`, visibility: 'private',
       members: { create: { userId: scope.userId } },
     } })
+    const revocableThread = await prisma.thread.create({ data: { channelId: revocableSource.id } })
+    await prisma.message.create({ data: { threadId: revocableThread.id, role: 'user', userId: scope.userId,
+      content: 'Original private source material.' } })
     const privateSource = await prisma.channel.findUniqueOrThrow({ where: { id: privateHome.channelId } })
     const channel = { ...await prisma.channel.findUniqueOrThrow({ where: { id: scope.channelId } }),
       owningTeamId: scope.teamId }
