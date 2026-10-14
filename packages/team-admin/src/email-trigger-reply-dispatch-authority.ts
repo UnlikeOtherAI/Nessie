@@ -1,10 +1,10 @@
 import type { PrismaClient } from '@prisma/client'
-import { prepareUoaEntitlementRead, isJsonRecord,
+import { isJsonRecord,
   type ResolveLiveEntitlementsDeps } from '@nessie/runtime'
 import { AuthorizedActionContextSchema, EmailTriggerReplyScopeSchema } from '@nessie/schemas'
 import { resolveRunTriggerDelivery } from './run-trigger-lineage.js'
 import { EmailTriggerReplyError, emailReplyScopeHash, requireEmailReplyOwner,
-  resolveEmailReplyScope } from './email-trigger-reply-authority.js'
+  resolveEmailReplyScope, withEmailReplyOwnerTransaction } from './email-trigger-reply-authority.js'
 
 export type EmailReplyRun = { runId: string; agentId: string; threadId: string; organizationId: string;
   interactive: boolean }
@@ -54,11 +54,8 @@ export const prepareEmailTriggerReplyDispatch = async (
 
   // Called immediately before the provider write, after credential and message reads.
   // Revocation and transfer writers use these same locks. UOA is read before locking.
-  const authorizeDispatch = async (operation: () => Promise<void>): Promise<void> => {
-    const principal = { organizationId: owner.organizationId, userId: owner.userId,
-      uoaIdentity: scope.launchOrigin.uoaIdentity }
-    const preparedUoaRead = await prepareUoaEntitlementRead(prisma, principal, deps)
-    await prisma.$transaction(async tx => {
+  const authorizeDispatch = async <T>(operation: () => Promise<T>): Promise<T> => {
+    return withEmailReplyOwnerTransaction(prisma, actor, async tx => {
       const accounts = [{ ...scope.account, receiving: true }, { ...scope.senderAccount, receiving: false }]
         .sort((a, b) => `${a.kind}:${a.id}`.localeCompare(`${b.kind}:${b.id}`))
       for (const account of accounts) {
@@ -72,7 +69,7 @@ export const prepareEmailTriggerReplyDispatch = async (
       }
       await tx.$queryRaw`SELECT id FROM agent_triggers WHERE id = ${lineage.triggerId}::uuid FOR UPDATE`
       await tx.$queryRaw`SELECT id FROM email_trigger_reply_consents WHERE id = ${consent.id}::uuid FOR UPDATE`
-      const currentOwner = await requireEmailReplyOwner(tx as unknown as PrismaClient, actor, { ...deps, preparedUoaRead })
+    }, async (tx, currentOwner) => {
       const current = await tx.emailTriggerReplyConsent.findUnique({ where: { id: consent.id } })
       const active = await tx.agentTrigger.findUnique({ where: { id: lineage.triggerId }, select: { status: true, enabled: true } })
       if (!current?.approvedAt || current.revokedAt || current.expiresAt && current.expiresAt <= new Date()
@@ -83,8 +80,8 @@ export const prepareEmailTriggerReplyDispatch = async (
         senderAccount: scope.senderAccount, ...(scope.projectId ? { projectId: scope.projectId } : {}),
       })
       if (emailReplyScopeHash(resolved.scope) !== consent.scopeHash) throw new EmailTriggerReplyError()
-      await operation()
-    }, { timeout: 30_000 })
+      return operation()
+    }, deps)
   }
   return { scope, payload, owner, triggerId: lineage.triggerId, authorizeDispatch }
 }

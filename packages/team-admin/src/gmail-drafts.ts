@@ -81,7 +81,7 @@ export type GmailDraftDeps = {
   fetchImpl?: typeof import('@nessie/runtime').safeFetch
   now?: () => Date
   /** Trusted server permission boundary; never supplied by a draft body. */
-  authorizeDispatch?: (operation: () => Promise<void>) => Promise<void>
+  authorizeDispatch?: <T>(operation: () => Promise<T>) => Promise<T>
   /** Only the exact-message automatic reply server sets this RFC loop-protection header. */
   automaticReply?: true
 }

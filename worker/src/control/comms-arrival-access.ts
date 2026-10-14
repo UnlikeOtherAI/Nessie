@@ -126,7 +126,7 @@ export const resolveEmailArrivalRunOwner = async (
   const source = EmailTriggerSourceSchema.safeParse(isJsonRecord(input.config) ? input.config['emailSource'] : null)
   if (source.success && source.data.senderAccount) {
     const watch = await readScopedEmailWatch(prisma, { id: input.triggerId, config: input.config }, input.payload)
-    if (!watch) return null
+    if (!watch || isJsonRecord(input.config) && input.config['emailReplyBehavior'] === 'automatic' && !watch.approved) return null
     const facts = await emailArrivalSenderFacts(prisma, { organizationId: origin.organizationId,
       teamId: origin.teamId, userId: origin.userId, payload: input.payload })
     if (facts.length !== 1 || !facts[0]?.normal || facts[0].from !== watch.address) return null
