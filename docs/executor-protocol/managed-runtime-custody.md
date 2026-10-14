@@ -214,6 +214,14 @@ signed current runtime manifest. A legacy Homebrew installation, whose launchd
 consumer starts Node directly, remains an explicit compatibility blocker until
 replaced; merely stopping its current process is insufficient.
 
+The macOS Desktop producer includes the same native helper and inside-out
+manifest update as the standalone menu bar/CLI producers. Every Desktop executor
+invocation selects its exact manifest's installed root release when available;
+the native creator proves immutable bytes, publisher and custody before Node.
+Without that matching custody package, ordinary local operations retain their
+existing runtime, while personal authentication remains ineligible. Independent
+app versions with different manifest digests cannot borrow one another's release.
+
 Shared Windows host admissions retain a native service machine lease before the
 local guard grants terminal, coding or custom stdio execution. Release first
 requires native job clearance, then removes the local lease; an unknown native

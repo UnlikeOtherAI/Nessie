@@ -3,7 +3,7 @@ import { createHash } from 'node:crypto'
 import { copyFile, mkdir, readFile, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { promisify } from 'node:util'
-import { prepareExecutorRuntime } from '../../scripts/prepare-runtime.mjs'
+import { prepareMacExecutorRuntime } from '../macos/prepare-runtime.mjs'
 import { archiveName, homebrewFormula, releaseVersion, REPOSITORY } from './release-plan.mjs'
 import { assertDeveloperIdSignature, notarizeArguments, resolveBuildMode } from '../macos/dmg-plan.mjs'
 import { finishMacManagedManifest } from '../macos/managed-release.mjs'
@@ -16,11 +16,7 @@ const { identity, teamId: team } = mode
 const output = join(REPOSITORY, 'dist/executor-cli')
 const payload = join(output, 'macos-payload')
 await mkdir(payload, { recursive: true })
-const runtime = await prepareExecutorRuntime({
-  entryPoint: join(REPOSITORY, 'executor/src/index.ts'),
-  nativeHelperPath: join(REPOSITORY, 'executor/native/target/release/nessie-executor-native'),
-  outputDirectory: join(payload, 'runtime'), executorVersion: version, executorAppleTeamId: team,
-})
+const runtime = await prepareMacExecutorRuntime(REPOSITORY, join(payload, 'runtime'), version)
 for (const [file, entitlements] of [
   [runtime.nodePath, 'executor/packaging/macos/packaged-node.entitlements'],
   [join(runtime.runtimeDirectory, 'nessie-executor-native'), null],
