@@ -73,9 +73,9 @@ export const assertPublishedHttp = async fixture => {
   const searched = await data(readerToken, '/api/knowledge-base/search', { query: 'launch', mode: 'keyword', spaceId })
   assert(JSON.stringify(searched).includes(pageId))
   assert(!JSON.stringify(searched).includes(secret))
-  for (const suffix of ['versions', 'comments', 'info']) {
+  for (const suffix of ['versions', 'comments', 'info', 'backlinks', 'attachments']) {
     const response = await request(readerToken, `/api/knowledge-base/pages/${pageId}/${suffix}`)
-    assert(!response.ok, `${suffix} must not expose private retained metadata`)
+    assert.equal(response.status, 403, `${suffix} must not expose private retained metadata`)
     assert(!(await response.text()).includes(secret))
   }
   const published = await request(readerToken, `/api/knowledge-base/pages/${pageId}/publish`, {
