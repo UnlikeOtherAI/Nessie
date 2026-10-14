@@ -1,6 +1,6 @@
 import type { PrismaClient } from '@prisma/client'
 
-/** A queued autonomous reply is still this exact admitted receipt when it reaches SES. */
+/** A queued reviewed reply is still this exact admitted receipt when it reaches SES. */
 export const assertQueuedEmailReceiptAdmission = async (
   prisma: PrismaClient, message: { mailboxId: string; conversationId: string; sentByRunId: string | null },
 ): Promise<void> => {

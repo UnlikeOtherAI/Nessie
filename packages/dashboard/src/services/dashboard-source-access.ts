@@ -42,7 +42,7 @@ export const canReadDashboardSourceBasis = async (
         where: { id: scopeId, organizationId: context.actor.organizationId, deletedAt: null },
         select: { dashboardId: true, projectId: true },
       })
-      if (!channel) return false
+      if (!channel || !channel.projectId) return false
       // A room is in its project's team, a team's channel root included.
       if (await projectOwningTeamId(context.prisma, channel.projectId) !== context.membership.selectedTeamId) {
         return false

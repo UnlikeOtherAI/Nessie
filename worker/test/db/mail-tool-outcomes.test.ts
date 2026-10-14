@@ -10,6 +10,7 @@ import { CORRECTABLE_TOOL_FAILURE_EVENT, CORRECTABLE_TOOL_FAILURE_REVOKED_EVENT,
 import type { ExecutionDependencies } from '../../src/run/execute/types.js'
 import { createRunLoopLifecycle } from '../../src/run/execute/run-loop-lifecycle.js'
 import type { RunInference } from '../../src/run/execute/run-inference.js'
+import { dispatchMailTool } from '../../src/run/mail-tool-dispatch.js'
 
 runDatabaseTest('correctable tool outcomes commit beside their exact failed call and survive mail crash recovery', async () => {
   await withClients(async fixture => {
@@ -44,6 +45,18 @@ runDatabaseTest('correctable tool outcomes commit beside their exact failed call
     const restored = { ...context }
     await restoreMailAutomationDeliveryState(deps, restored)
     assert.equal(restored.mailAutomationToolFailed, undefined)
+    for (const tool of ['gmail_draft_create', 'gmail_draft_update']) {
+      const result = await dispatchMailTool(tool, {}, { ...fixture.toolContext(), runContext: context }, '{}')
+      assert.equal(result?.correctable, true)
+      await lifecycle.callbacks?.onToolCallEnd(tool, {}, result!.output, 1, result!.success, '{}',
+        new Date(), undefined, undefined, tool, { correctable: result!.correctable })
+    }
+    const afterDetours = { ...context }
+    await restoreMailAutomationDeliveryState(deps, afterDetours)
+    assert.equal(afterDetours.mailAutomationToolFailed, undefined,
+      'provider-draft route corrections remain correctable after a crash without erasing failed calls')
+    assert.equal(await prisma.toolCall.count({ where: { runId: run.id,
+      toolName: { in: ['gmail_draft_create', 'gmail_draft_update'] }, success: false } }), 2)
     await recordToolEnd(deps, context, fixture.toolContext().actorContext,
       { ...input, toolCallRecordId: id, correctable: undefined, outputPreview: 'An action could not complete.' })
     const settled = { ...context }

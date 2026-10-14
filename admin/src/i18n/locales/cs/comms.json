@@ -319,6 +319,7 @@
     "stageCount": "{{count}} zákazníků v této fázi",
     "expand": "Rozbalit {{name}}",
     "collapse": "Sbalit {{name}}",
+    "attentionCount": "Nové konverzace vyžadující pozornost: {{count}}",
     "reorderMailbox": "Přesunout {{label}}",
     "reorderInstructions": "Stisknutím mezerníku vyberte schránku, šipkami ji přesuňte a mezerníkem ji umístěte. Klávesou Escape přesun zrušíte.",
     "reorderPosition": "{{label}}, pozice {{position}} z {{total}}.",
@@ -550,7 +551,16 @@
     "accessUnavailable": "Na tento kanál nelze přidat agenty.",
     "changeError": "Změnu se nepodařilo uložit. Zkuste to znovu.",
     "openActivity": "Otevřít aktivitu agentů",
-    "anAgent": "Agent"
+    "anAgent": "Agent",
+    "emailIntro": "Agenti připravují odpovědi za {{label}}. Každý e-mail musí člověk odeslat tlačítkem Odeslat.",
+    "emailModes": {
+      "on_request": "Na požádání",
+      "draft": "Koncept"
+    },
+    "emailModeHelp": {
+      "on_request": "Čte a připravuje koncepty na požádání. E-mail zkontrolujte a sami stiskněte Odeslat.",
+      "draft": "Připravuje odpovědi na nové zprávy. Každý e-mail zkontrolujte a sami stiskněte Odeslat."
+    }
   },
   "agentLine": {
     "on": "Automatické odpovědi zapnuté · {{agent}}",
@@ -569,7 +579,17 @@
     "openChannel": "Otevřít kanál",
     "activity": "Aktivita agenta",
     "noResponder": "Na tomto kanálu už neodpovídá žádný agent, takže automatické odpovědi nelze obnovit.",
-    "changed": "Konverzace se změnila. Zkontrolujte poslední zprávu a zkuste to znovu."
+    "changed": "Konverzace se změnila. Zkontrolujte poslední zprávu a zkuste to znovu.",
+    "emailOnRequest": "{{agent}} připravuje koncepty na požádání · Odeslat stiskne člověk",
+    "emailOnDraft": "{{agent}} připravuje koncepty · Odeslat stiskne člověk",
+    "emailWorking": "{{agent}} připravuje koncept e-mailu…",
+    "emailAwaitingApproval": "{{agent}} připravil e-mail ke kontrole a odeslání",
+    "emailPausedByPerson": "Příprava konceptů pozastavena",
+    "emailPausedLimit": "Příprava konceptů pozastavena",
+    "emailLimitDetail": "Obnovení připraví nové koncepty. Každý e-mail stále odesílá člověk tlačítkem Odeslat.",
+    "emailPausedAuthority": "Příprava konceptů pozastavena: žádný správce tohoto účtu agenta nepověřil",
+    "emailResume": "Obnovit přípravu konceptů",
+    "emailNoResponder": "Pro tento účet už žádný agent koncepty nepřipravuje, takže přípravu nelze obnovit."
   },
   "attachments": {
     "image": "Fotka",
@@ -612,7 +632,7 @@
       },
       "agents": {
         "title": "Agenti, kteří odpovídají",
-        "body": "Agent si přečte dokumenty a uložené odpovědi vašeho týmu a pak pomáhá na požádání, připravuje návrhy ke schválení nebo odpovídá sám. U každého kanálu rozhodujete vy."
+        "body": "Agenti používají dokumenty a uložené odpovědi vašeho týmu k pomoci na požádání nebo k přípravě odpovědí. E-mail vždy čeká na člověka, který stiskne Odeslat; na jiných kanálech můžete povolit automatické odpovědi."
       },
       "records": {
         "title": "S kým mluvíte",
@@ -634,7 +654,7 @@
       },
       "answer": {
         "title": "Rozhodněte, kdo odpovídá",
-        "body": "Lidé z týmu odpovídají ze Schránky. Může pomoct i agent: přečte si vaše dokumenty a uložené odpovědi a pak pomáhá na požádání, připravuje návrhy ke schválení nebo odpovídá sám.",
+        "body": "Lidé odpovídají z doručené pošty. Agenti mohou připravit e-mailové odpovědi ke kontrole a odeslání člověkem; na jiných kanálech můžete povolit i automatické odpovědi.",
         "open": "Zvolit, kdo odpovídá na {{channel}}",
         "docs": "Napsat, co mají agenti vědět",
         "replies": "Uložené odpovědi",

@@ -115,8 +115,7 @@ test('Contacts has a separately actionable plus, including while the section is 
 test('the team’s lists stand under Records with their counts, each with its own menu', () => {
   const model = build({
     lists: [{ count: 48, id: 'l1', name: 'Spring newsletter' }, { count: 0, id: 'l2', name: 'Trade fair' }],
-    onDeleteList: () => undefined,
-    onRenameList: () => undefined,
+    pathname: '/comms/customers', search: '?view=all&list=l1',
   })
   const rows = items(model, 'contacts')
   const heading = rows.findIndex((item) => item.kind === 'heading' && item.label === 'Lists')
@@ -126,6 +125,8 @@ test('the team’s lists stand under Records with their counts, each with its ow
   assert.equal(first.label, 'Spring newsletter')
   assert.equal(first.to, '/comms/customers?view=all&list=l1')
   assert.equal(first.count?.text, '48')
+  assert.equal(first.selection, 'current')
+  assert.equal(rowsOf(rows).filter((row) => row.selection === 'current').length, 1)
   assert.deepEqual(first.menu?.items.map((item) => item.label), ['Rename', 'Delete list'])
   const second = rows[heading + 2]
   assert.ok(second && second.kind === 'row')
@@ -136,7 +137,7 @@ test('the team’s lists stand under Records with their counts, each with its ow
 test('Inbox holds the three views, teams and accounts', () => {
   const held = items(build(), 'inbox')
   const said = (item: SidebarMenuItem) =>
-    item.kind === 'heading' ? `— ${item.label}` : item.kind === 'row' && item.label
+    item.kind === 'heading' ? `— ${item.label}` : (item.kind === 'row' || item.kind === 'fold') && item.label
   assert.deepEqual(held.map(said), [
     'All',
     'Mine',
@@ -144,9 +145,7 @@ test('Inbox holds the three views, teams and accounts', () => {
     '— Teams',
     'Billing',
     'Product',
-    '— Accounts',
-    'Sales line',
-    'Support',
+    'Accounts',
   ])
   assert.deepEqual(
     rowsOf(held).map((row) => row.to),
@@ -310,9 +309,9 @@ const INBOX_STAGES = {
 test('the Inbox lists the team’s lifecycle stages as queues under its accounts', () => {
   const held = items(build({ inboxStages: INBOX_STAGES }), 'inbox')
   const said = (item: SidebarMenuItem) =>
-    item.kind === 'heading' ? `— ${item.label}` : item.kind === 'row' && item.label
+    item.kind === 'heading' ? `— ${item.label}` : (item.kind === 'row' || item.kind === 'fold') && item.label
   assert.deepEqual(held.map(said).slice(6), [
-    '— Accounts', 'Sales line', 'Support', '— Lifecycle', 'Lead', 'Customer', 'New trial',
+    'Accounts', 'Lifecycle',
   ], 'the stage queues close the Inbox section; Mailboxes is a section of its own')
   const stages = rowsOf(held).filter((row) => row.id.startsWith('inbox-stage:'))
   assert.deepEqual(stages.map((row) => [row.to, row.count]), [
@@ -391,4 +390,19 @@ test('Businesses is a section like Contacts: every business, then their location
   }
   assert.deepEqual(at('/comms/businesses'), [['All', '/comms/businesses', 'current'], ['Locations', '/comms/locations', undefined]])
   assert.deepEqual(at('/comms/locations'), [['All', '/comms/businesses', undefined], ['Locations', '/comms/locations', 'current']])
+})
+
+test('Accounts and Inbox Lifecycle use independent small folds and actionable news badges', () => {
+  const held = items(build({ inboxStages: INBOX_STAGES, accountAttention: { support: 3, sales: 0 } }), 'inbox')
+  const folds = held.filter((item) => item.kind === 'fold')
+  assert.deepEqual(folds.map((item) => [item.id, item.label, item.startsOpen, item.indentChildren]), [
+    ['inbox-accounts', 'Accounts', true, true], ['inbox-lifecycle', 'Lifecycle', true, true],
+  ])
+  const accounts = rowsOf(held).filter((row) => row.id.startsWith('account:'))
+  assert.deepEqual(accounts.map((row) => [row.id, row.badge]), [
+    ['account:sales', undefined],
+    ['account:support', { count: 3, label: 'New conversations needing attention: 3' }],
+  ])
+  assert.equal(accounts.find((row) => row.id === 'account:support')?.to, '/comms/inbox?view=all&endpoint=support')
+  assert.ok(!accounts.some((row) => row.count), 'news is independent of the ordinary queue count')
 })

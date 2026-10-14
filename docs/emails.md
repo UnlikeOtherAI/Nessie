@@ -140,7 +140,9 @@ Sending requires all of the following:
 2. A current instruction from an authorised person, either a direct request or
    the agent’s saved operating instructions.
 3. For an incoming message, a positive Jev decision against those instructions.
-4. The existing recipient, disclosure, approval, suppression and rate gates.
+4. A person reviews the exact frozen recipients, subject, body and attachments,
+   then chooses **Send**. **Cancel** ends the waiting action without another LLM run.
+5. The existing recipient, disclosure, suppression and rate gates.
 
 Instructions can say “reply to enquiries”, “reply only if you have something
 valuable to contribute”, or “reply only when someone specifically asks you”.
@@ -289,8 +291,20 @@ assignments, live access gates, independent receiving/sending controls, the shar
 Inbox/Sent/Spam surface, extraction and chunk embeddings, entitled search and
 `email_search`, durable Jev admission, sender trust and seven-day retention.
 Provider outages retry automatically; Spam restoration indexes without waking
-a reply. New mailbox creation uses `auto_reply` only behind the separate sending
-capability and instruction admission; existing explicit send policies remain.
+a reply. New mailbox creation uses `approval`. Every agent-authored email requires an
+exact human approval, including mailboxes retaining older `auto_reply` or `auto`
+values. Jev admission authorizes useful draft preparation, never sending. Queueing
+and SES independently refuse agent sends without their consumed frozen approval.
+A genuine direct-human Send retains its existing path without a second approval.
+Connected Clients email follows the same human-only rule: every access mode,
+including legacy `auto`, requires a consumed exact approval at initial admission,
+replay and final SMTP dispatch. Named on-request agents retain their full review
+form for manually requested proposals; see [connected mailboxes](standards/connected-mailboxes.md).
+Gmail follows the same rule even when an old Google standing grant remains:
+that grant authorizes Calendar actions only. Agent Gmail sends recheck the
+consumed frozen human decision at provider dispatch. Only direct human Send
+may create an undo hold, bound to its reviewed content; older holds without
+that proof recover to the same unsent draft and retain their history.
 
 The headless desktop/phone journey, including all seven locales and recovery
 flows, passed on Minis. Focused integrated server/database checks and the

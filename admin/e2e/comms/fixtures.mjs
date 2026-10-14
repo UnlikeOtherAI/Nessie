@@ -267,6 +267,7 @@ export const createCommsFixtures = ({ meta: withMeta = false } = {}) => {
       return json(route, { activated: true })
     }
     // The Clients menu counts and the Dashboard's four reads.
+    if (pathname === '/api/comms/conversations/account-attention') return json(route, [{ endpointId: ids.endpoint, count: 2 }])
     if (pathname === '/api/comms/conversations/counts') {
       return json(route, { all: 3, mine: 1, assigned: 1, unassigned: 2 })
     }
@@ -470,5 +471,6 @@ export const createCommsFixtures = ({ meta: withMeta = false } = {}) => {
     calls, files, ids, meta, respond, savedDrafts, setCrmSaveRefusal, setEndpointHealth, setEnrolledHealth,
     setMailboxesAvailable, shell,
     setEmailAgentManagement: (enabled) => { endpoint.canManageAgents = enabled },
+    setConversationAutomation: (automation) => { conversation = { ...conversation, automation } },
   }
 }

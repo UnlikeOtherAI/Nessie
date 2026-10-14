@@ -1,6 +1,7 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
 import { channelInTeamWhere } from '@nessie/db'
 import type { UoaSessionIdentity } from '@nessie/schemas'
+import { isLiveCommsTeamMember } from './comms-team-membership.js'
 import { resolveLiveEntitlements } from './uoa-live-entitlements.js'
 
 type ActivityViewer = {
@@ -8,6 +9,7 @@ type ActivityViewer = {
   teamId: string
   userId: string
   uoaIdentity?: UoaSessionIdentity
+  uoaTeamRoles?: Record<string, string>
   /** Delivery rechecks have no request identity and explicitly opt in. */
   allowStoredIdentity?: boolean
 }
@@ -43,14 +45,16 @@ export const resolveCommsActivityRoomAccess = async (
     select: { status: true, grants: { where: { userId: input.userId }, select: { role: true } } },
   })
   if (!endpoint) return null
+  if (input.uoaTeamRoles !== undefined) {
+    if (!await isLiveCommsTeamMember(prisma, input)) return null
+    const role = endpoint.grants[0]?.role
+    return { canPost: endpoint.status !== 'disconnected' && (role === 'responder' || role === 'manager') }
+  }
   const entitlements = await resolveEntitlements(prisma, input)
   if (entitlements.kind === 'denied') return null
   const isMember = entitlements.kind === 'uoa'
     ? entitlements.teamIds.includes(input.teamId)
-    : await prisma.teamMember.count({ where: {
-      teamId: input.teamId, userId: input.userId,
-      team: { project: { organizationId: input.organizationId } },
-    } }) > 0
+    : await isLiveCommsTeamMember(prisma, input)
   if (!isMember) return null
   const role = endpoint.grants[0]?.role
   return { canPost: endpoint.status !== 'disconnected' && (role === 'responder' || role === 'manager') }

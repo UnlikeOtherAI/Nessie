@@ -7,6 +7,7 @@ import {
 } from '@tanstack/react-query'
 import { useCallback } from 'react'
 import {
+  CommsAccountAttentionSchema,
   CommsConversationCountsSchema,
   CommsConversationStageCountsSchema,
   CommsOverviewLifecycleSchema,
@@ -54,6 +55,14 @@ const commsCountsQuery = (api: ReturnType<typeof useApiClient>, teamId: string) 
     await api.get(`/api/comms/conversations/counts?${withTeam({}, teamId)}`),
   ),
 })
+
+export const useCommsAccountAttention = (enabled: boolean) => {
+  const api = useApiClient()
+  return useQuery({
+    queryKey: customerCommsKeys.accountAttention, enabled, refetchInterval: 15_000,
+    queryFn: async () => CommsAccountAttentionSchema.parse(await api.get('/api/comms/conversations/account-attention')),
+  })
+}
 
 export const useCommsCounts = (teamId = '') => {
   const api = useApiClient()

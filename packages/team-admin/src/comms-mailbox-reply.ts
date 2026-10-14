@@ -58,7 +58,7 @@ export const sendCommsMailboxReply = async (
       || !commsReplySentFiles(previous.attachmentSummary, files.map((file) => file.id))) {
       throw new CommsMailboxReplyError(409, 'SEND_KEY_REUSED', 'This send request changed')
     }
-    if (!await input.authorize() || (input.coveredMessageIds && input.author.kind === 'agent'
+    if (!await input.authorize() || (input.author.kind === 'agent'
       && !await input.authorizeDraftSend?.())) throw unavailable()
     return { messageId: previous.id, deliveryState: await recoverCommsReply(prisma, input.idempotencyKey)
       ?? previous.deliveryState }
@@ -80,7 +80,7 @@ export const sendCommsMailboxReply = async (
       sending: true })) throw unavailable()
     const role = await findAgentChannelRole(prisma, { endpointId: endpoint.id, agentId: input.author.agentId })
     if (!role) throw unavailable()
-    if (role.mode !== 'auto' && !await input.authorizeDraftSend?.()) throw unavailable()
+    if (!await input.authorizeDraftSend?.()) throw unavailable()
     // Durable transport ownership records the delegation's issuer; the run and message remain the agent's.
     ownerUserId = role.grantorUserId
   } else ownerUserId = input.author.userId

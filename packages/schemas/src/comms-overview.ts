@@ -14,6 +14,10 @@ import { CommsEndpointSchema, CommsLatestMessageSchema } from './customer-comms.
 const TeamQuery = { teamId: z.string().uuid().optional() }
 const count = z.number().int().nonnegative()
 
+export const CommsAccountAttentionSchema = z.array(z.object({
+  endpointId: z.string().uuid(), count,
+}).strict())
+
 export const CommsConversationCountsQuerySchema = z.object(TeamQuery).strict()
 
 export const CommsConversationCountsSchema = z.object({

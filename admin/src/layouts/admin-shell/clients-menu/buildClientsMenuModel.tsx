@@ -41,6 +41,8 @@ export const CONTACTS_EXPANSION_ID = groupExpansionId('contacts')
 
 /** Businesses' section id, likewise. */
 export const BUSINESSES_EXPANSION_ID = groupExpansionId('businesses')
+export const ACCOUNTS_EXPANSION_ID = 'inbox-accounts'
+export const INBOX_LIFECYCLE_EXPANSION_ID = 'inbox-lifecycle'
 export const RECORDS_EXPANSION_ID = 'records'
 
 /** Mailboxes' section id, likewise. */
@@ -78,6 +80,7 @@ const stageMark = (stage: CommsLifecycleStage) => <LifecycleStageMark stage={sta
 export type ClientsMenuInput = {
   /** The accounts the reader may read, each a queue of its own. */
   accounts: readonly ClientsMenuAccount[]
+  accountAttention?: Readonly<Record<string, number>> | undefined
   /** Contacts and open merge suggestions the reader may see; absent until the read lands. */
   contactCounts?: CommsContactCounts | undefined
   /**
@@ -120,6 +123,7 @@ export type ClientsMenuInput = {
  */
 export const buildClientsMenuModel = ({
   accounts,
+  accountAttention,
   contactCounts,
   counts,
   inboxStages,
@@ -186,13 +190,13 @@ export const buildClientsMenuModel = ({
   // the accounts. Without an account no conversation can be in a stage, so
   // the rows would open onto nothing.
   const stageQueues: SidebarMenuItem[] = inboxStages && inboxStages.stages.length > 0 && accounts.length > 0
-    ? [
-        { id: 'inbox-lifecycle', kind: 'heading' as const, label: t.comms('navigation.lifecycle') },
-        ...inboxStages.stages.map((stage) =>
+    ? [{
+        id: INBOX_LIFECYCLE_EXPANSION_ID, kind: 'fold', label: t.comms('navigation.lifecycle'),
+        indentChildren: true, startsOpen: true,
+        children: { status: 'ready', items: inboxStages.stages.map((stage) =>
           queue(`inbox-stage:${stage.key}`, stage.label, stageMark(stage), { stage: stage.key, view: 'all' },
-            stage.count),
-        ),
-      ]
+            stage.count)) },
+      }]
     : []
 
   const underInbox: SidebarMenuItem[] = [
@@ -215,24 +219,20 @@ export const buildClientsMenuModel = ({
         ]
       : []),
     ...(accounts.length > 0
-      ? [
-          { id: 'accounts', kind: 'heading' as const, label: t.comms('navigation.accounts') },
-          ...sortedAccounts.map((account) =>
-            queue(
-              `account:${account.id}`,
-              account.label,
-              // A network's own mark says whose the account is, and names it for
-              // assistive tech: a Page's Facebook and Instagram accounts share its
-              // name. Email has no mark of its own and takes the library's envelope.
-              account.provider === 'email' ? (
-                { icon: 'mail' }
-              ) : (
+      ? [{
+          id: ACCOUNTS_EXPANSION_ID, kind: 'fold' as const, label: t.comms('navigation.accounts'),
+          indentChildren: true, startsOpen: true,
+          children: { status: 'ready' as const, items: sortedAccounts.map((account) => ({
+            ...queue(`account:${account.id}`, account.label,
+              account.provider === 'email' ? { icon: 'mail' } : (
                 <CommsProviderMark labelled provider={account.provider} size={16} />
-              ),
-              { endpoint: account.id, view: 'all' },
-            ),
-          ),
-        ]
+              ), { endpoint: account.id, view: 'all' }),
+            badge: accountAttention?.[account.id] ? {
+              count: accountAttention[account.id]!,
+              label: t.comms('menu.attentionCount', { count: accountAttention[account.id] }),
+            } : undefined,
+          })) },
+        }]
       : []),
     // The stage queues come last in the Inbox section, under their own heading.
     ...stageQueues,

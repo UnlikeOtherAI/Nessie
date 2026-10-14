@@ -25,6 +25,8 @@
     "knowledgeRail": "Docs",
     "parents": {
       "back": "Indietro",
+      "backAgentActivity": "Torna all’attività degli agenti",
+      "backAccount": "Torna all’account",
       "backChannels": "Torna ai canali",
       "backProjects": "Torna ai progetti",
       "backKnowledge": "Torna alla knowledge base",

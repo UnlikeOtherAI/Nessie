@@ -1,5 +1,5 @@
 import type { PrismaClient } from '@prisma/client'
-import { selectedTeamIdOf } from '@nessie/db'
+import { channelInTeamWhere, selectedTeamIdOf } from '@nessie/db'
 import { isOpenMentionChannel } from '@nessie/runtime'
 import { isAdminActor, type AuthorizedActionContext } from '@nessie/schemas'
 import { canModifyChannel } from '@nessie/team-admin'
@@ -43,7 +43,11 @@ export const resolveChannelMentionAudience = async (
   const organizationId = actorContext.tenant.organizationId
   const actorId = actorContext.actor.actorId
   const channel = await prisma.channel.findFirst({
-    where: { id: input.channelId, organizationId, deletedAt: null },
+    where: { id: input.channelId, organizationId, deletedAt: null,
+      AND: [channelInTeamWhere(selectedTeamIdOf(actorContext.tenant)), { OR: [
+        { systemChannelType: null }, { systemChannelType: { not: 'client_channel' } },
+      ] }],
+    },
     select: {
       systemChannelType: true,
       type: true,

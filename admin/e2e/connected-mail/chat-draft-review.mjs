@@ -378,10 +378,11 @@ const clientsEmailApproval = async ({ adminUrl, assert, browser, expectNoErrors,
 
 const agentCardMailSend = async ({ adminUrl, assert, browser, expectNoErrors, fixture, newPage, shot }) => {
   for (const width of [1280, 390]) {
+    for (const populated of [false, true]) {
     const target = await newPage(browser, fixture, { height: 800, name: width === 1280 ? 'desktop' : 'phone', width })
     const { page } = target
     try {
-      fixture.showMailboxComposeCard()
+      fixture.showMailboxComposeCard(populated ? {} : { cc: '', bcc: '' })
       await page.goto(`${adminUrl}/channels/${fixture.ids.channel}`)
       const card = page.getByTestId('agent-card')
       await card.waitFor()
@@ -394,7 +395,42 @@ const agentCardMailSend = async ({ adminUrl, assert, browser, expectNoErrors, fi
       const submitted = JSON.parse(writes[0].postData)
       assert(submitted.actionKey === 'send' && submitted.values.body === 'Human reviewed this exact message.', 'Send changed the human-reviewed email')
       assert(await page.getByTestId('approval-gate-details').count() === 0, 'Send required a second approval')
-      await shot(page, `${width}-canonical-mail-sent`)
+      assert(await card.locator('.agent-card-value-row > span:first-child').filter({ hasText: /^Cc$/ }).count()
+        === (populated ? 1 : 0),
+        'resolved mail Cc visibility does not match normalized recipients')
+      assert(await card.locator('.agent-card-value-row > span:first-child').filter({ hasText: /^Bcc$/ }).count()
+        === (populated ? 1 : 0),
+        'resolved mail Bcc visibility does not match normalized recipients')
+      if (populated) {
+        await card.getByText('team@acme.example', { exact: true }).waitFor()
+        await card.getByText('audit@acme.example', { exact: true }).waitFor()
+      }
+      await page.reload()
+      await page.getByText('Send by Alex Example').waitFor()
+      assert(await card.locator('.agent-card-value-row > span:first-child').filter({ hasText: /^(Cc|Bcc)$/ }).count()
+        === (populated ? 2 : 0),
+        'resolved recipient visibility changed after reload')
+      await shot(page, `${width}-canonical-mail-sent-${populated ? 'populated' : 'empty'}`)
+    } finally { expectNoErrors(target.errors, fixture); await target.close() }
+    }
+  }
+}
+
+const agentCardMailAddRecipients = async ({ adminUrl, assert, browser, expectNoErrors, fixture, newPage, shot }) => {
+  for (const width of [1280, 390]) {
+    const target = await newPage(browser, fixture, { height: 800, name: width === 1280 ? 'desktop' : 'phone', width })
+    try {
+      fixture.showMailboxComposeCard({ cc: '', bcc: '' })
+      await target.page.goto(`${adminUrl}/channels/${fixture.ids.channel}`)
+      const card = target.page.getByTestId('agent-card')
+      await card.getByTestId('agent-card-action-edit').click()
+      await target.page.getByRole('textbox', { name: /^cc$/i }).fill('team@acme.example')
+      await target.page.getByRole('textbox', { name: /^bcc$/i }).fill('audit@acme.example')
+      assert(await target.page.getByRole('textbox', { name: /^cc$/i }).inputValue() === 'team@acme.example',
+        'Edit could not add Cc to an initially empty form')
+      assert(await target.page.getByRole('textbox', { name: /^bcc$/i }).inputValue() === 'audit@acme.example',
+        'Edit could not add Bcc to an initially empty form')
+      await shot(target.page, `${width}-canonical-mail-add-recipients`)
     } finally { expectNoErrors(target.errors, fixture); await target.close() }
   }
 }
@@ -404,6 +440,7 @@ export {
   agentCardMailCancel,
   clientsEmailApproval,
   agentCardMailSend,
+  agentCardMailAddRecipients,
   chatDoorway,
   gmailPreviewDirectSend,
   gmailPreviewRevocation,

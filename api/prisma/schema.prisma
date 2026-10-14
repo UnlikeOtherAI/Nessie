@@ -3014,7 +3014,7 @@ model Channel {
   type                                  ChannelType                            @default(standard)
   systemChannelType                     ChannelSystemType?                     @map("system_channel_type")
   organizationId                        String                                 @map("organization_id") @db.Uuid
-  projectId                             String                                 @map("project_id") @db.Uuid
+  projectId                             String?                                @map("project_id") @db.Uuid
   teamId                                String                                 @map("team_id") @db.Uuid
   visibility                            ChannelVisibility                      @default(public)
   adminOnlyPosting                      Boolean                                @default(false) @map("admin_only_posting")
@@ -3034,7 +3034,7 @@ model Channel {
   createdAt                             DateTime                               @default(now()) @map("created_at")
   updatedAt                             DateTime                               @updatedAt @map("updated_at")
   organization                          Organization                           @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  project                               Project                                @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  project                               Project?                               @relation(fields: [projectId], references: [id], onDelete: Cascade)
   team                                  Team                                   @relation(fields: [teamId], references: [id], onDelete: Cascade)
   members                               ChannelMember[]
   workflowInstallations                 WorkflowInstallation[]                 @relation("WorkflowInstallationChannel")
@@ -9487,6 +9487,8 @@ model GmailDraftAction {
   messageId          String?               @map("message_id") @db.Uuid
   /// Set when a send is held for the undo window; the job fires at this time.
   sendAfter          DateTime?             @map("send_after")
+  /// Exact content confirmed by a direct human Send before publishing an undo hold.
+  heldHumanSendFingerprint String? @map("held_human_send_fingerprint")
   /// Set when a dispatcher claims the row (`sending → dispatching`). Cleared
   /// on every terminal transition. A stale dispatch becomes
   /// `delivery_unknown`, never a second provider call.
@@ -9531,14 +9533,14 @@ enum GmailDraftActionState {
   discarded
 }
 
-/// Standing consent for an agent to send email as a person WITHOUT asking each
+/// Standing consent for an agent to act on Calendar as a person without asking each
 /// time, modelled on ScopeDisclosureGrant: evaluation is a single exact-key
 /// lookup with no wildcard, inheritance, or fallback, so consenting for one
 /// agent implies nothing about another and one mailbox implies nothing about
 /// another. `expiresAt` null means "until revoked".
 ///
 /// It never covers an unattended run, never covers a requester who is not the
-/// mailbox owner, and never replaces the content-fingerprint check.
+/// account owner. Gmail always requires its own exact human Send decision.
 /// How a grant behaves. `always` sends whenever the owner asks; `judged` has
 /// the assistant weigh each action against the owner's own written boundary
 /// and ask when it is unsure. There is deliberately no "deny" outcome — the

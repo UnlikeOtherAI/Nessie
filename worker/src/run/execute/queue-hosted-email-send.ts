@@ -20,6 +20,7 @@ export const queueHostedEmailSend = async (prisma: PrismaClient, input: {
     uoaIdentity?: UoaSessionIdentity; files?: FileService; attachmentContext?: AttachmentReadContext;
 }) => {
   const { capability, mailbox, organizationId, runId } = input
+  if (!capability.approval) throw new Error('An agent email requires explicit human approval.')
   const files = input.files ?? fileServiceFor(prisma)
   const { args, approval, sendKey } = capability
   const binding = args.frozenEmailSend

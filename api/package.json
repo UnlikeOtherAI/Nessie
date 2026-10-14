@@ -4,14 +4,16 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "test:channel-scope": "node --test --test-concurrency=1 --import tsx test/approval-visibility.test.ts test/security-scoping.test.ts",
     "test:owned-catalog": "node --test --test-concurrency=1 --import tsx test/owned-catalog-routes.test.ts test/seed-apps.test.ts test/seed-connectors.test.ts",
     "test:tenant-handoff": "node --test --test-concurrency=1 --import tsx test/tenant-session-handoff.test.ts test/auth-tenant-handoff.test.ts test/refresh-cookie-slots.test.ts test/tenant-host-team-membership.test.ts test/tenant-host-sole-team.test.ts",
     "test:executor-cancellation": "node --test --test-concurrency=1 --import tsx test/executor-command-cancellation.test.ts test/executor-daemon-auth.test.ts test/executor-command-attachment-daemon.test.ts",
     "test:thought-steering": "node --test --test-concurrency=1 --import tsx test/run-steering-routes.test.ts test/thread-thinking-routes.test.ts test/message-wake-recovery.test.ts test/message-idempotency.test.ts test/message-create-atomicity.test.ts test/steering-chat-receipt-migration-postgres.test.ts",
+    "test:clients-ownership": "node --test --test-concurrency=1 --import tsx test/clients-internal-rooms-postgres.test.ts test/favorites.test.ts test/thought-audience-access.test.ts",
     "test:clients-email": "node --test --test-concurrency=1 --import tsx test/customer-comms-postgres.test.ts test/comms-endpoint-agents-postgres.test.ts test/comms-sync-claim-postgres.test.ts test/comms-contact-identities-db.test.ts test/comms-reply-recovery-postgres.test.ts test/mailbox-send-approval-draft.test.ts test/personal-assistant-mailbox-grants.test.ts test/clients-draft-preview-postgres.test.ts test/comms-sender-inbox-postgres.test.ts test/comms-email-draft-postgres.test.ts test/clients-activity-access-postgres.test.ts test/browser-team-session-routes.test.ts test/team-boundary-placement-db.test.ts",
     "test:product-awareness": "node --test --test-concurrency=1 --import tsx test/voice-agent-settings.test.ts test/voice-tool-catalog.test.ts test/voice-call-record.test.ts",
     "test:system-tool-feedback": "node --test --test-concurrency=1 --import tsx test/system-tool-feedback.test.ts test/voice-tool-catalog.test.ts test/voice-call-record.test.ts",
-    "test:conversation-actions": "node --test --test-timeout=180000 --test-concurrency=1 --import tsx test/agent-failure-notices.test.ts",
+    "test:conversation-actions": "node --test --test-timeout=180000 --test-concurrency=1 --import tsx test/agent-failure-notices.test.ts test/approval-resume.test.ts",
     "test:soft-budgets": "node --test --test-timeout=180000 --test-concurrency=1 --import tsx test/voice-tool-catalog.test.ts test/voice-conversation-routes.test.ts test/voice-billing-context.test.ts test/voice-ledger-relay.test.ts",
     "test:kelpie": "node --test --test-concurrency=1 --import tsx test/kelpie-*.test.ts test/at-rest-secret-rotation.test.ts test/hubspot-sync-secret-rotation.test.ts",
     "test:linear-managed": "node --test --test-concurrency=1 --import tsx test/mcp-managed-board-writes-db.test.ts test/linear-board-setup-routes-db.test.ts",
@@ -68,11 +70,12 @@
     "test:ticket-display": "node --test --test-concurrency=1 --import tsx test/ticket-person-names.test.ts test/ticket-actor-routes.test.ts test/ticket-work-view-routes.test.ts test/ticket-work-private-thread-routes.test.ts test/mcp-task-activity.test.ts test/task-comments-routes.test.ts test/task-attachments-routes.test.ts",
     "test:local-memory": "node --test --test-concurrency=1 --import tsx test/agent-local-memories-db.test.ts test/agent-memories-forget-db.test.ts",
     "test:mail-events": "node --test --test-concurrency=1 --import tsx test/comms-persist.test.ts test/gmail-push-auth.test.ts test/mail-sync-settings.test.ts test/personal-assistant-trigger-routes.test.ts",
-    "test:agent-email": "node --test --test-timeout=180000 --test-concurrency=1 --import tsx test/uoa-mailbox-address.test.ts test/agent-mailbox-team-boundary-db.test.ts test/agent-mail-folder-list-db.test.ts test/agent-email-frozen-draft.test.ts test/mailbox-send-approval-draft.test.ts test/gmail-send-approval-draft.test.ts",
+    "test:agent-email": "node --test --test-timeout=180000 --test-concurrency=1 --import tsx test/uoa-mailbox-address.test.ts test/agent-mailbox-team-boundary-db.test.ts test/agent-mail-folder-list-db.test.ts test/agent-email-frozen-draft.test.ts test/approval-resume.test.ts test/mailbox-send-approval-draft.test.ts test/gmail-send-approval-draft.test.ts",
     "test:agent-email-identity": "node --test --test-timeout=180000 --test-concurrency=1 --import tsx test/agent-clone-names-db.test.ts test/agent-edit-authority.test.ts test/security-scoping.test.ts test/uploads-authorization.test.ts test/attachment-unlinked-access.test.ts test/hidden-system-messages.test.ts test/delegated-system-dm-enqueue-sites.test.ts test/realtime-subscription-authz.test.ts",
     "test:private-mailboxes": "node --test --test-concurrency=1 --import tsx test/private-mailbox-transfer-routes.test.ts",
     "test:mail-product": "node --test --test-concurrency=1 --import tsx test/mail-automation-settings.test.ts test/connected-mail-routes.test.ts test/agent-card-press-after-commit.test.ts",
-    "test:email-attachments": "node --test --test-concurrency=1 --import tsx test/connected-mail-routes.test.ts test/gmail-draft-status-route.test.ts test/gmail-send-approval-draft.test.ts"
+    "test:email-attachments": "node --test --test-concurrency=1 --import tsx test/connected-mail-routes.test.ts test/gmail-draft-status-route.test.ts test/gmail-send-approval-draft.test.ts",
+    "test:gmail-send-authorization": "node --test --test-concurrency=1 --import tsx test/gmail-send-approval-draft.test.ts test/gmail-draft-status-route.test.ts test/gmail-human-send-route.test.ts"
   },
   "dependencies": {
     "@fastify/cookie": "^11.0.2",

@@ -114,3 +114,9 @@ The lease-expiry fixture primes its real notification listener, first observes t
 then commits its leased notification in the same transaction as the lease, as
 the real polling service does. This deterministically exercises the notified
 lease clock instead of depending on database read timing.
+
+Email approval Cancel lifecycle is covered by the API `test:conversation-actions`
+Turbo gate (with `DATABASE_URL` exported). Real database cases cover hosted,
+Gmail, connected mailbox and Clients email: only the original card resolves;
+no acknowledgement, continuation, consumed checkpoint or model job is added.
+Facebook, SMS and ordinary tool rejection retain their terminal notices.

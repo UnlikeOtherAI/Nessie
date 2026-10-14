@@ -1,14 +1,15 @@
 import type { PrismaClient } from '@prisma/client'
-import { hashJsonValue, isJsonRecord } from '@nessie/runtime'
-import { EmailDraftPreviewSchema, type AuthorizedActionContext } from '@nessie/schemas'
+import { hashJsonValue, isJsonRecord, type FileService } from '@nessie/runtime'
+import { EmailAttachmentIdsSchema, EmailDraftPreviewSchema, type AuthorizedActionContext } from '@nessie/schemas'
 import { commsMailboxAgentAuthority, decodeClientsReplyToken, findAgentChannelRole,
-  isCommsResponderMode, readCommsEmailCoverage } from '@nessie/team-admin'
+  readCommsEmailCoverage } from '@nessie/team-admin'
 import { z } from 'zod'
 import { approvalVisibilityWhere } from '../approvals.js'
+import { loadMailSendFiles } from '../mail-send-files.js'
 import { loadCommsConversationAccess } from './access.js'
 
 const FrozenReplySchema = z.object({ replyToken: z.string().max(32_768),
-  text: z.string().trim().min(1).max(10_000) }).strict()
+  text: z.string().trim().min(1).max(10_000), attachmentIds: EmailAttachmentIdsSchema.optional() }).strict()
 
 export class ClientsDraftPreviewError extends Error {
   constructor(readonly status: number, readonly code: string, message: string) {
@@ -21,6 +22,7 @@ export class ClientsDraftPreviewError extends Error {
  * resolved from its current source stream, just as the final SMTP send does. */
 export const readClientsDraftPreview = async (
   prisma: PrismaClient, actor: AuthorizedActionContext, approvalId: string,
+  expectedConversationId?: string, files?: FileService,
 ) => {
   if (actor.actor.actorType !== 'user' || actor.actionContext.agentCredentialId) return null
   const approval = await prisma.approvalRequest.findFirst({ where: {
@@ -34,7 +36,7 @@ export const readClientsDraftPreview = async (
   const args = FrozenReplySchema.safeParse(original)
   if (!args.success || hashJsonValue(original) !== approval.argsHash) return null
   const token = decodeClientsReplyToken(args.data.replyToken)
-  if (!token) return null
+  if (!token || (expectedConversationId && token.c !== expectedConversationId)) return null
   const access = await loadCommsConversationAccess(prisma, actor, token.c)
   if (!access?.permissions.canNote) return null
   const stream = await prisma.commsStream.findFirst({ where: {
@@ -45,7 +47,7 @@ export const readClientsDraftPreview = async (
   if (!stream || !connection || connection.status !== 'active'
     || connection.teamId !== stream.endpoint.teamId) return null
   const role = await findAgentChannelRole(prisma, { endpointId: stream.endpointId, agentId: approval.agentId })
-  if (!isCommsResponderMode(role?.mode)) return null
+  if (!role) return null
   const authority = await commsMailboxAgentAuthority(prisma, {
     endpointId: stream.endpointId, agentId: approval.agentId, sending: true,
   })
@@ -62,6 +64,16 @@ export const readClientsDraftPreview = async (
     || latest?.id !== token.m || latest.streamId !== token.s || !latest.rfcMessageId
     || conversation.assignedUserId || conversation.automationPausedAt) {
     throw new ClientsDraftPreviewError(409, 'DRAFT_CHANGED', 'The conversation changed. Ask for a new draft.')
+  }
+  let attachments
+  if (args.data.attachmentIds?.length) {
+    if (!files) return null
+    try {
+      const loaded = await loadMailSendFiles({ prisma, fileService: files }, actor, args.data.attachmentIds)
+      attachments = loaded.map(file => ({ kind: 'file' as const, id: file.id, name: file.filename,
+        contentType: file.mime, sizeBytes: String(file.bytes.length), downloadUrl: `/api/attachments/${file.id}`,
+        thumbnailUrl: null, width: null, height: null, fetch: null }))
+    } catch { return null }
   }
   let coveredEmails
   if (token.x && token.e) {
@@ -96,7 +108,23 @@ export const readClientsDraftPreview = async (
       occurredAt: latest.occurredAt.toISOString(), coveredCount: token.e.length,
     } } : {}),
     ...(coveredEmails ? { coveredEmails } : {}),
-    text: args.data.text, externalDisclosureSources: Array.isArray(disclosure)
+    text: args.data.text, ...(attachments ? { attachments } : {}), externalDisclosureSources: Array.isArray(disclosure)
       ? disclosure.filter((entry): entry is string => typeof entry === 'string') : [],
     status: approval.status, expiresAt: approval.expiresAt.toISOString() })
+}
+
+/** The Inbox projects a pinned frozen proposal without exposing its activity channel. */
+export const readConversationClientsDraftPreview = async (
+  prisma: PrismaClient, actor: AuthorizedActionContext, conversationId: string, files?: FileService,
+) => {
+  if (actor.actor.actorType !== 'user' || actor.actionContext.agentCredentialId) return null
+  const access = await loadCommsConversationAccess(prisma, actor, conversationId)
+  if (!access?.permissions.canNote || !access.conversation.agentThreadId) return null
+  const approval = await prisma.approvalRequest.findFirst({ where: {
+    organizationId: actor.tenant.organizationId, status: 'pending', action: 'tool.invoke', toolName: 'clients_reply',
+    expiresAt: { gt: new Date() }, requiredApproverUserId: actor.actor.actorId,
+    AND: [approvalVisibilityWhere(actor)],
+    run: { threadId: access.conversation.agentThreadId, status: 'waiting_approval' },
+  }, orderBy: { createdAt: 'desc' }, select: { id: true } })
+  return approval ? readClientsDraftPreview(prisma, actor, approval.id, conversationId, files) : null
 }

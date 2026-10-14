@@ -16,7 +16,7 @@ export const loadMailSendFiles = (
     const allowed = await canAccessAttachment(deps.prisma, attachment, {
       isOrganizationAdmin: isAdminActor(actor), organizationId: actor.tenant.organizationId,
       teamId: selectedTeamIdOf(actor.tenant), userId: actor.actor.actorId,
-      uoaIdentity: actor.actionContext.uoaIdentity,
+      uoaIdentity: actor.actionContext.uoaIdentity, uoaTeamRoles: actor.actionContext.uoaTeamRoles,
     })
     if (!allowed) throw new EmailAttachmentError('ATTACHMENTS_UNAVAILABLE')
   },
