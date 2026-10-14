@@ -67,7 +67,8 @@ export const prepareCommsQuestionReplyAuthority = async (
     if (decision.entitlements.kind === 'uoa' && !decision.entitlements.teamIds.includes(role.endpoint.teamId)) return false
     if (decision.entitlements.kind === 'local') {
       const [member, teamMember] = await Promise.all([
-        tx.organizationMember.findUnique({ where: { organizationId_userId: principal },
+        tx.organizationMember.findUnique({ where: { organizationId_userId: {
+          organizationId: principal.organizationId, userId: principal.userId } },
           select: { deactivatedAt: true } }),
         tx.teamMember.findUnique({ where: {
           teamId_userId: { teamId: role.endpoint.teamId, userId: principal.userId },

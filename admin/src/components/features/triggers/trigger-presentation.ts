@@ -225,6 +225,13 @@ export const getWorkflowInstallationLabel = (
   return triggerText('target.workflow', { id: installation.id.slice(0, 8) })
 }
 
+/** A target must distinguish identically named General channels in different visible projects. */
+export const formatTriggerChannel = (channel: ChannelRecord): string => {
+  if (channel.type === 'dm') return channel.label
+  const name = '#' + channel.label
+  return channel.scope === 'project' && channel.projectName ? channel.projectName + ' / ' + name : name
+}
+
 export const formatTriggerTarget = (
   trigger: Pick<
     AgentTriggerRecord,
@@ -238,7 +245,7 @@ export const formatTriggerTarget = (
       ? input.channelsById.get(trigger.targetChannelId)
       : undefined
     if (agent && channel) {
-      return triggerText('target.agentInChannel', { agent: agent.name, channel: channel.label })
+      return triggerText('target.agentInChannel', { agent: agent.name, channel: formatTriggerChannel(channel) })
     }
     if (agent) {
       return agent.name

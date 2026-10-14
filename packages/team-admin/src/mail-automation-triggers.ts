@@ -1,6 +1,5 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
-import { EmailTriggerSetupError } from './email-trigger-conflicts.js'
-import { resolveExecutionTarget } from './trigger-core.js'
+import { resolveMailRoutingDestination } from './mail-automation-destination.js'
 import { createAgentTrigger } from './trigger-create.js'
 import { ensurePersonalAssistantHomeInTransaction } from './personal-assistant-home.js'
 import { resolveAgentConversation } from './agent-conversation.js'
@@ -15,15 +14,9 @@ export const ensureMailRoutingTrigger = async (
     destination?: { targetChannelId?: string; targetThreadId?: string } },
 ): Promise<string> => {
   const origin = input.launchOrigin
-  const destination = input.destination
-    ? await resolveExecutionTarget(tx, input.agentId, input.destination) : null
-  if (input.destination) {
-    const channel = destination && await tx.channel.findFirst({ where: { id: destination.channelId,
-      organizationId: origin.organizationId, teamId: origin.teamId,
-      OR: [{ visibility: 'public' }, { members: { some: { userId: origin.userId } } }] }, select: { id: true } })
-    if (!channel) throw new EmailTriggerSetupError('EMAIL_TRIGGER_DESTINATION_UNAVAILABLE',
-      'Choose a readable channel in this team where the agent is already bound.')
-  }
+  const destination = input.destination ? await resolveMailRoutingDestination(tx, {
+    agentId: input.agentId, organizationId: origin.organizationId, teamId: origin.teamId,
+    userId: origin.userId, destination: input.destination }) : null
   if (input.existingId) {
     const existing = await tx.agentTrigger.findFirst({ where: { id: input.existingId, agentId: input.agentId,
       AND: [{ config: { path: ['mailboxRouting', 'accountId'], equals: input.accountId } },

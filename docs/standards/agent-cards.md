@@ -641,3 +641,9 @@ Gmail can still be inside its existing undo interval, and its durable provider
 send record owns final delivery. These actions identify the card and, for Send,
 the provider source. Recipients, subject, body, credentials and typed form values
 never enter their audit metadata.
+
+The viewer-specific presenter and browser sign-in contracts live in
+`packages/schemas/src/agent-card-presenter.ts`. The authored card module composes
+them after its block/status/resolution schemas initialize and preserves the
+existing public exports; no runtime import cycle or generic authored-card grant
+is introduced. Server-only mail/question projections remain viewer facts.

@@ -82,7 +82,8 @@ for (const failure of ['none', 'team_revoked', 'issuer_revoked', 'epoch_changed'
         payload: { message: 'UOA_AUTHORIZATION_DENIED' } } })
       const recovered = await recoverClientsQuestionAnswer(f.prisma, question.id, deps)
         .catch(error => { assert.match(error.message, /UOA_AUTHORIZATION|question|authority/); return null })
-      assert.equal(Boolean(recovered), failure === 'none', 'recovery needs fresh bound authority, never inactive local mirrors')
+      assert.equal(Boolean(recovered), failure === 'none' || failure === 'epoch_changed',
+        'recovery needs a new fresh bound proof; a stale epoch proof never acts, but fresh reauthorization may recover')
       assert.equal(await f.prisma.commsMessage.count({ where: { conversationId: f.conversation.id,
         kind: 'outbound' } }), 0, 'revoked/unavailable authority never queues SMTP')
     })

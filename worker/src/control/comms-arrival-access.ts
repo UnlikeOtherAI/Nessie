@@ -1,6 +1,6 @@
 import type { PrismaClient } from '@prisma/client'
 import { channelRoomTeamId } from '@nessie/db'
-import { authorizeMailEvents, commsMailSyncEnabled } from '@nessie/team-admin'
+import { authorizeMailEvents, commsMailSyncEnabled, mailAutomationAgentAuthorized } from '@nessie/team-admin'
 import { z } from 'zod'
 import { mailArrivalRoutingAllowsTrigger, readMailArrivalRouting } from './mail-automation-routing.js'
 import { readScopedEmailWatch, emailArrivalSenderFacts, type EmailArrivalReadDeps } from './email-trigger-arrival-matching.js'
@@ -64,11 +64,14 @@ export const loadEmailArrivalOwner = async (
   return decision === 'allowed' ? { ownerUserId: connection.ownerUserId, teamId: connection.teamId } : null
 }
 
-/** Personal arrival metadata stays in its owner's immutable private home. */
+/** Private PA watches retain their home; explicit shared readers retain their authorized team channel. */
 export const canReceiveEmailArrival = async (
   prisma: PrismaClient,
   input: {
     ownerUserId: string
+    agentId: string | null
+    connectionId: unknown
+    source: unknown
     organizationId: string
     config: unknown
     targetChannelId: string | null
@@ -81,7 +84,7 @@ export const canReceiveEmailArrival = async (
   const origin = extractTriggerLaunchOrigin(input.config)
   if (extractTriggerEffectiveUserId(input.config) !== input.ownerUserId
     || origin?.userId !== input.ownerUserId
-    || origin.organizationId !== input.organizationId) return false
+    || origin.organizationId !== input.organizationId || origin.teamId !== input.teamId) return false
   const channel = await prisma.channel.findFirst({
     where: {
       id: input.targetChannelId,
@@ -90,6 +93,7 @@ export const canReceiveEmailArrival = async (
     },
     select: {
       dmKey: true,
+      type: true, visibility: true, archivedAt: true,
       organizationId: true,
       systemChannelType: true,
       members: { select: { userId: true }, take: 2 },
@@ -97,6 +101,26 @@ export const canReceiveEmailArrival = async (
       teamId: true,
     },
   })
+  const route = isJsonRecord(input.config) && isJsonRecord(input.config['mailboxRouting'])
+    ? input.config['mailboxRouting'] : null
+  if (channel && input.agentId && channel.type === 'standard' && !channel.systemChannelType
+    && !channel.archivedAt && channelRoomTeamId(channel) === input.teamId
+    && route && route['accountId'] === input.connectionId && route['teamId'] === input.teamId
+    && route['source'] === input.source && (input.source === 'mailbox' || input.source === 'provider')
+    && isJsonRecord(input.config) && input.config['emailReplyBehavior'] !== 'automatic') {
+    const [agent, binding, readable] = await Promise.all([
+      prisma.agent.findFirst({ where: { id: input.agentId, organizationId: input.organizationId,
+        teamId: input.teamId, deletedAt: null, agentKind: 'shared', visibility: 'team', systemSlug: null }, select: { id: true } }),
+      prisma.agentBinding.findFirst({ where: { agentId: input.agentId, channelId: input.targetChannelId },
+        select: { id: true } }),
+      prisma.channel.findFirst({ where: { id: input.targetChannelId,
+        OR: [{ visibility: 'public' }, { members: { some: { userId: input.ownerUserId } } }] }, select: { id: true } }),
+    ])
+    return Boolean(agent && binding && readable && await mailAutomationAgentAuthorized(prisma, {
+      accountId: String(input.connectionId), source: input.source, organizationId: input.organizationId,
+      teamId: input.teamId, ownerUserId: input.ownerUserId, agentId: input.agentId,
+    }))
+  }
   return channel !== null
     && channelRoomTeamId(channel) === input.teamId
     && soleReaderOfChannel(channel) === input.ownerUserId
@@ -118,6 +142,7 @@ export const resolveEmailArrivalRunOwner = async (
   })
   if (!mail || !(await canReceiveEmailArrival(prisma, {
     ownerUserId: mail.ownerUserId, organizationId: origin.organizationId,
+    agentId: input.agentId, connectionId: input.payload['connectionId'], source: input.payload['source'],
     config: input.config, targetChannelId: input.targetChannelId, teamId: mail.teamId, workflow: false,
   }))) return null
   const route = await readMailArrivalRouting(prisma, { organizationId: origin.organizationId,

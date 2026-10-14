@@ -81,3 +81,10 @@ status, with its documented preview entry enabled. The latter verifies readable
 access/review/sent states at phone and desktop widths in English and Czech,
 without sending a card response. The existing Email received journey verifies
 the selected shared Review channel in the actual setup request.
+
+The existing worker `test:mail-product` setup case also executes a real queued
+shared mailbox arrival after editing the same reader to a bound project channel,
+asserts one delivery/run in that destination, and revalidates the queued receipt
+against binding revocation and No action. The Email received headless journey
+edits the existing trigger, preserves source/filter and renders qualified target
+readback. `test:mail-events` retains private PA/home and mailbox arrival fences.
