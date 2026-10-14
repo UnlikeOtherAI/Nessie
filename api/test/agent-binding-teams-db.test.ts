@@ -47,11 +47,11 @@ dbTest('ordinary bindings follow the owning project despite a matching or hidden
 
   const foreignChannel = await prisma.channel.create({ data: {
     organizationId: organization.id, projectId: foreignRoot.projectId, teamId: ownTeam.id,
-    name: 'Structural match in another project', type: 'standard',
+    label: 'Structural match in another project', type: 'standard',
   } })
   const projectless = await prisma.channel.create({ data: {
     organizationId: organization.id, projectId: null, teamId: ownTeam.id,
-    name: 'Ordinary room without an owning project', type: 'standard',
+    label: 'Ordinary room without an owning project', type: 'standard',
   } })
   for (const channel of [foreignChannel, projectless]) {
     await assert.rejects(bindAgentToChannel(prisma, {
