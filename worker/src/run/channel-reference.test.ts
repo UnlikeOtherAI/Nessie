@@ -31,6 +31,10 @@ test('binding summaries preserve saved IDs when two rooms share General', () => 
   const references = new Map([[
     standalone.id, standalone,
   ], [projectGeneral.id, projectGeneral]])
+  assert.equal(getScopedChannelSlug(standalone), 'general')
+  assert.equal(formatQualifiedChannelMarkdownLink(standalone), '[#general](/channels/standalone-general)')
+  assert.match(formatChannelRef(standalone), /Standalone channels/)
+  assert.doesNotMatch(formatChannelRef(standalone), /Rooms/)
   const summary = describeBoundChannelIds([projectGeneral.id], references)
   assert.ok(summary.endsWith('(/channels/project-general)'))
   assert.doesNotMatch(summary, /standalone-general|Rooms/)

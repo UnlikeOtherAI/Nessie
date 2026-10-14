@@ -10,5 +10,10 @@ export type ChannelReferenceSource = {
 }
 
 /** Keep duplicate room names distinguishable in copied tool links. */
-export const qualifiedChannelLabel = (channel: ChannelReferenceSource): string =>
-  channel.project ? `${channel.project.name}/${channel.label}` : channel.label
+export const channelOwningProject = (channel: ChannelReferenceSource): ChannelReferenceSource['project'] =>
+  channel.project && !channel.project.channelRoot ? channel.project : null
+
+export const qualifiedChannelLabel = (channel: ChannelReferenceSource): string => {
+  const project = channelOwningProject(channel)
+  return project ? `${project.name}/${channel.label}` : channel.label
+}
