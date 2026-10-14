@@ -51,7 +51,7 @@ export const createRunLoopLifecycle = (
     arrivals: createRunArrivals(deps, context, {
       crashCheckpoint: input.crashCheckpoint,
       reader: input.conversation.reader,
-      requesterUserId: input.steeringRequesterUserId,
+      requesterUserId: context.emailTriggerReply ? null : input.steeringRequesterUserId,
       thoughtLog: input.thinkingRecorder,
       watermark: input.conversation.watermark,
     }),
@@ -215,7 +215,8 @@ export const createRunLoopLifecycle = (
         })
       },
       onTextDelta: async (delta) => {
-        if (input.inference.consumeStreamedFlag() || context.mailAutomation) {
+        if (input.inference.consumeStreamedFlag() || context.mailAutomation
+          || (context.run.triggerId && payload.interactive !== true)) {
           return
         }
         // Same gate as the streaming path in `run-inference.ts`: the live lane

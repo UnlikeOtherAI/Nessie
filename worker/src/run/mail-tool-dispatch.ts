@@ -42,6 +42,11 @@ import {
   runEmailSendTool,
 } from './pa-tools.js'
 import { wrapTool } from './tool-util.js'
+import { runEmailAccountClientsAccessTool } from './pa-tools/email-account-clients-access.js'
+import { runEmailAccountSyncSettingsTool } from './pa-tools/email-account-sync-settings.js'
+import { runEmailAccountActionsTool } from './pa-tools/email-account-actions.js'
+import { runEmailTriggerReplyPermissionTool, runEmailTriggerReplyTool } from './pa-tools/email-trigger-replies.js'
+import { runEmailTriggerSetupTool } from './pa-tools/email-trigger-setup.js'
 
 // The connected-mail, Gmail and calendar families share a user-controlled
 // account boundary. Keep their dispatch together so the generic run dispatcher
@@ -64,6 +69,26 @@ export const dispatchMailTool = (
     correctable: true,
   })
   switch (toolName) {
+    case 'email_trigger_setup_read':
+      return wrapTool(inputSummary, () => runEmailTriggerSetupTool(context, args, false))
+    case 'email_trigger_setup':
+      return wrapTool(inputSummary, () => runEmailTriggerSetupTool(context, args, true))
+    case 'email_trigger_reply_permission_read':
+      return wrapTool(inputSummary, () => runEmailTriggerReplyPermissionTool(context, args, 'read'))
+    case 'email_trigger_reply_permission_request':
+      return wrapTool(inputSummary, () => runEmailTriggerReplyPermissionTool(context, args, 'request'))
+    case 'email_trigger_reply_permission_revoke':
+      return wrapTool(inputSummary, () => runEmailTriggerReplyPermissionTool(context, args, 'revoke'))
+    case 'email_trigger_reply':
+      return wrapTool(inputSummary, () => runEmailTriggerReplyTool(context, args))
+    case 'email_account_sync_settings':
+      return wrapTool(inputSummary, () => runEmailAccountSyncSettingsTool(context, args))
+    case 'email_account_clients_access':
+      return wrapTool(inputSummary, () => runEmailAccountClientsAccessTool(context, args))
+    case 'email_account_actions_read':
+      return wrapTool(inputSummary, () => runEmailAccountActionsTool(context, args, false))
+    case 'email_account_actions_set':
+      return wrapTool(inputSummary, () => runEmailAccountActionsTool(context, args, true))
     case 'email_search':
       return wrapTool(inputSummary, () => runEmailSearchTool(context, args))
     case 'email_list':

@@ -1,6 +1,6 @@
 import { createHash, randomUUID } from 'node:crypto'
 
-import type { PrismaClient } from '@prisma/client'
+import type { Prisma, PrismaClient } from '@prisma/client'
 import {
   buildOutboundMime,
   normalizeOutboundAddress,
@@ -117,6 +117,8 @@ export type MailboxSendActionInput = {
   mail: ConnectedMailboxSendInput
   /** Files sent with a Clients reply, as MIME attachments. */
   attachments?: readonly OutboundAttachment[]
+  /** Set only by the server's original-thread automatic reply dispatcher. */
+  automaticReply?: true
   /** Required when a shared mailbox has been enrolled as a Comms endpoint. */
   commsDispatch?: {
     conversationId: string
@@ -126,7 +128,7 @@ export type MailboxSendActionInput = {
     author?: CommsReplyAuthor
     /** Rechecks the requester's live UOA/team entitlement at dispatch. */
     authorizeCurrentActor: () => Promise<boolean>
-    authorizeDraftSend?: () => Promise<boolean>
+    authorizeDraftSend?: (tx?: Prisma.TransactionClient) => Promise<boolean>
   }
 }
 
@@ -210,7 +212,7 @@ const requireCommsDispatchClaim = async (
         agentKind: 'shared', systemManaged: false, deletedAt: null, executionMode: { not: 'external_mcp' } },
       select: { id: true } })
       if (!agent || !role || role.grantorUserId !== input.ownerUserId || grant.role !== 'manager') return false
-      if (!approvedDraft) return false
+      if (!approvedDraft || !await claim.authorizeDraftSend?.(tx)) return false
     }
     if (claim.replyCoverage) {
       if (claim.author?.kind === 'agent' && !approvedDraft) return false
@@ -320,15 +322,27 @@ export const dispatchMailboxSendAction = async (
     })
     throw error
   }
+  let providerStarted = false
   try {
-    await (deps.sendMailbox ?? sendFromMailbox)(endpoints, {
+    const send = async () => {
+      providerStarted = true
+      await (deps.sendMailbox ?? sendFromMailbox)(endpoints, {
       bcc: mail.bcc, cc: mail.cc, inReplyTo: mail.inReplyTo, messageId: action.messageId,
       references: mail.inReplyTo ? [mail.inReplyTo] : undefined,
       subject: mail.subject, text: mail.body, to: mail.to,
-      ...(input.commsDispatch?.author?.kind === 'agent' ? { autoSubmitted: 'auto-replied' as const } : {}),
+      ...(input.automaticReply || input.commsDispatch?.author?.kind === 'agent'
+        ? { autoSubmitted: 'auto-replied' as const } : {}),
       ...(input.attachments?.length ? { attachments: [...input.attachments] } : {}),
-    }, mailboxDialOptions())
+      }, mailboxDialOptions())
+    }
+    if (deps.authorizeDispatch) await deps.authorizeDispatch(send)
+    else await send()
   } catch (error) {
+    if (!providerStarted) {
+      await prisma.mailboxSendAction.updateMany({ where: { id: action.id, state: 'dispatching' },
+        data: { state: 'ready', claimedAt: null } })
+      throw error
+    }
     if (error instanceof MailboxCredentialMissingError || mailboxConnectionTestFailure(error) === 'credential_rejected') {
       await prisma.mailboxSendAction.updateMany({
         where: { id: action.id, state: 'dispatching' }, data: { state: 'ready', claimedAt: null },

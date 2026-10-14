@@ -232,6 +232,17 @@ export const useEnsureMyDocsSpace = (enabled = true) => {
   })
 }
 
+// Resolve the same canonical folder as the Knowledge root. A paginated list
+// may omit it, and opening a newly created project must provision it as well.
+export const useEnsureProjectDocumentsSpace = (projectId?: string) => {
+  const apiClient = useApiClient()
+  return useQuery<KnowledgeSpaceRecord>({
+    enabled: Boolean(projectId),
+    queryKey: knowledgeKeys.projectDocuments(projectId),
+    queryFn: () => apiClient.post(`/api/knowledge-base/projects/${projectId}/documents`, {}),
+  })
+}
+
 export const useCreateKnowledgeSpace = () => {
   const apiClient = useApiClient()
   const queryClient = useQueryClient()

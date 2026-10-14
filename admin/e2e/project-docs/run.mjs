@@ -1,0 +1,74 @@
+import assert from 'node:assert/strict'
+import { mkdir } from 'node:fs/promises'
+import { resolve } from 'node:path'
+import { launchBrowser } from '../navigation/lib/browser.mjs'
+import { ADMIN_URL } from '../navigation/lib/config.mjs'
+import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
+
+const output = resolve(process.env.PROJECT_DOCS_SCREENSHOT_DIRECTORY ?? 'e2e/screenshots/project-docs')
+await mkdir(output, { recursive: true })
+const admin = await startAdmin({ reuseExisting: false })
+const browser = await launchBrowser()
+try {
+  for (const width of [1280, 390]) {
+    const context = await browser.newContext({ viewport: { width, height: 900 }, hasTouch: width === 390 })
+    const page = await context.newPage()
+    const errors = []
+    page.on('pageerror', (error) => { errors.push(String(error)); console.error(String(error)) })
+    for (const view of ['columns', 'tree', 'list']) {
+      console.log(`Project Docs journey: ${view}, ${width}px`)
+      await page.goto(`${ADMIN_URL}/e2e/project-docs/index.html?view=${view}`)
+      const create = page.getByRole('button', { name: 'New', exact: true }).last()
+      await create.click().catch(async (error) => {
+        await page.screenshot({ path: resolve(output, `failed-${view}-${width}.png`) })
+        console.error(await page.locator('body').innerText())
+        throw error
+      })
+      await page.getByRole('menuitem', { name: 'Document', exact: true }).waitFor()
+      assert.equal(await page.getByRole('menuitem', { name: 'Space…', exact: true }).count(), 0)
+      await page.screenshot({ path: resolve(output, `new-${view}-${width}.png`) })
+      await page.getByRole('menuitem', { name: 'Document', exact: true }).click()
+      const title = page.getByLabel('Document title', { exact: true })
+      await title.waitFor()
+      await page.evaluate(() => window.__projectDocsFixture.settled())
+      assert.equal(await title.evaluate((element) => element.closest('[inert]') === null), true,
+        'settlement releases the editor only after its incoming layer becomes interactive')
+      await title.fill('Email approval decisions')
+      await page.screenshot({ path: resolve(output, `editor-${view}-${width}.png`) })
+      await page.getByRole('button', { name: 'Save as draft', exact: true }).click()
+      await page.getByRole('heading', { name: 'Email approval decisions', exact: true }).last().waitFor()
+        .catch(async (error) => {
+          await page.screenshot({ path: resolve(output, `failed-saved-${view}-${width}.png`) })
+          console.error(await page.locator('body').innerText())
+          console.error(await page.evaluate(() => ({ state: window.__projectDocsFixture,
+            layers: [...document.querySelectorAll('[data-phone-navigation-layer]')]
+              .map((layer) => [layer.dataset.phoneNavigationLayer, layer.dataset.phoneNavigationPathname]) })))
+          throw error
+        })
+      const state = await page.evaluate(() => window.__projectDocsFixture)
+      const creates = state.writes.filter((write) => write.path.endsWith('/pages'))
+      assert.equal(creates.length, 1)
+      assert.equal(creates[0].path, `/api/knowledge-base/spaces/${state.spaceId}/pages`)
+      assert.equal(creates[0].body.title, 'Email approval decisions')
+      assert.equal(state.writes.some((write) => write.path === '/api/knowledge-base/spaces'), false)
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true)
+      await page.screenshot({ path: resolve(output, `saved-${view}-${width}.png`) })
+    }
+    await page.goto(`${ADMIN_URL}/e2e/project-docs/index.html?state=error`)
+    await page.getByText('Couldn’t load these documents.', { exact: false }).waitFor()
+    assert.equal(await page.getByRole('button', { name: 'New', exact: true }).count(), 0)
+    await page.screenshot({ path: resolve(output, `retry-${width}.png`) })
+    await page.getByRole('button', { name: 'Retry', exact: true }).click()
+    await page.getByRole('button', { name: 'New', exact: true }).last().waitFor()
+    await page.goto(`${ADMIN_URL}/e2e/project-docs/index.html?state=readonly`)
+    await page.getByRole('heading', { name: 'Email decisions', exact: true }).first().waitFor()
+    assert.equal(await page.getByRole('button', { name: 'New', exact: true }).count(), 0)
+    await page.screenshot({ path: resolve(output, `readonly-${width}.png`) })
+    assert.deepEqual(errors, [])
+    await context.close()
+  }
+  console.log(`Project Docs creation, canonical destination, read-only and retry passed: ${output}`)
+} finally {
+  await browser.close()
+  await stopProcess(admin)
+}

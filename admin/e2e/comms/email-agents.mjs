@@ -4,7 +4,7 @@ import { mkdir } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
 import { chromium } from 'playwright-core'
-import { startAdmin } from '../connected-mail/servers.mjs'
+import { startAdmin, adminUrl } from '../connected-mail/servers.mjs'
 import { createHarness, assert } from './meta-harness.mjs'
 import { metaIds } from './meta-fixtures.mjs'
 import { createEmailAddressFixtures } from '../email-addresses/fixtures.mjs'
@@ -31,17 +31,21 @@ const checkPolicy = async (h) => {
   }, request))
   await context.route(`**/api/comms/endpoints/${endpointId}/**`, (route, request) => {
     const rest = new URL(request.url()).pathname.split(`${endpointId}/`)[1]
-    if (rest === 'agents') return json(route, { agents, roomChannelId: null })
+    if (rest === 'agents') return json(route, { agents: agents.map(agent => ({ ...agent,
+      questionChannelId: agent.questionChannelId ?? null, questionToolPolicy: 'disabled',
+      questionChannels: [{ id: metaIds.room, label: 'Book questions', project: 'Book catalogue' }],
+    })), roomChannelId: null })
     if (rest === 'agent-candidates') return json(route, { agents: candidates.filter((candidate) =>
       !agents.some((agent) => agent.agentId === candidate.agentId)) })
     if (rest?.startsWith('agents/') && request.method() === 'PUT') {
       const agentId = rest.split('/')[1]
-      const { mode } = request.postDataJSON()
+      const { mode, questionChannelId } = request.postDataJSON()
       writes.push({ agentId, mode, provider })
       const held = agents.find((agent) => agent.agentId === agentId)
         ?? candidates.find((agent) => agent.agentId === agentId)
       assert(held, 'the selected agent must exist')
-      agents = [...agents.filter((agent) => agent.agentId !== agentId), { ...held, mode, authorized: true }]
+      agents = [...agents.filter((agent) => agent.agentId !== agentId), { ...held, mode, authorized: true,
+        questionChannelId: questionChannelId ?? held.questionChannelId ?? null }]
       return json(route, { agentId, mode })
     }
     return fixture.respond(route, request)
@@ -54,7 +58,7 @@ const checkPolicy = async (h) => {
   const addMode = section.getByRole('combobox', { name: 'Role for the new agent' })
   await addMode.waitFor()
   same(await values(addMode), ['on_request', 'draft'], 'email offered autonomous sending')
-  await section.getByText('Agents prepare replies for Support. A person must press Send for every email.').waitFor()
+  await section.getByText('Agents prepare replies for Support. Review proposed emails and send them yourself.').waitFor()
   await section.getByRole('combobox', { name: 'Choose an agent' }).selectOption(metaIds.juno)
   await addMode.selectOption('draft')
   await section.getByRole('button', { name: 'Add agent' }).click()
@@ -62,6 +66,30 @@ const checkPolicy = async (h) => {
   await supportMode.waitFor()
   same(writes, [{ agentId: metaIds.juno, mode: 'draft', provider: 'email' }], 'email enrollment did not save Draft')
   await h.shot('email-policy', 'new-draft', { scrollTo: section })
+  const questionTarget = section.getByRole('combobox', { name: 'Ask colleagues in · Support' })
+  assert(await questionTarget.inputValue() === '', 'questions are off until explicitly configured')
+  await section.getByText('Colleagues can share an answer for the named customer. Sharing authorizes the agent '
+    + 'to reply using that answer without another Send.', { exact: true }).waitFor()
+  assert(await section.getByRole('link', { name: 'Agent tools', exact: true }).getAttribute('href')
+    === `/admin/agents/${metaIds.juno}?tab=access`, 'disabled asking uses the existing Tools doorway')
+  const targetResponse = page.waitForResponse(response => response.url().endsWith(`/agents/${metaIds.juno}`)
+    && response.request().method() === 'PUT')
+  await questionTarget.selectOption(metaIds.room)
+  assert((await targetResponse).ok(), 'question target mutation must succeed')
+  assert(agents[0].questionChannelId === metaIds.room, 'question target uses the canonical role writer')
+  assert(await section.getByRole('link', { name: 'Open question channel' }).getAttribute('href')
+    === `/channels/${metaIds.room}`, 'question target opens the canonical channel')
+  await h.shot('email-channel', 'draft-support-question-target', { scrollTo: section })
+  const on_requestResponse = page.waitForResponse(response => response.url().endsWith(`/agents/${metaIds.juno}`)
+    && response.request().method() === 'PUT')
+  await supportMode.selectOption('on_request')
+  assert((await on_requestResponse).ok(), 'role mutation must succeed')
+  assert(agents[0].questionChannelId === metaIds.room, 'changing to On request preserves the configured target')
+  const draftResponse = page.waitForResponse(response => response.url().endsWith(`/agents/${metaIds.juno}`)
+    && response.request().method() === 'PUT')
+  await supportMode.selectOption('draft')
+  assert((await draftResponse).ok(), 'role mutation must succeed')
+  assert(agents[0].questionChannelId === metaIds.room, 'returning to Draft preserves the configured target')
 
   const other = { agentId: metaIds.mira, name: 'Helper', visibility: 'team', mode: 'on_request', authorized: true }
   agents = [{ ...candidates[0], mode: 'auto', authorized: false }, other]
@@ -91,7 +119,7 @@ const checkPolicy = async (h) => {
     await supportMode.waitFor()
     same(await values(supportMode), ['on_request', 'draft', 'auto'], `${provider} lost automatic mode`)
     await supportMode.selectOption('auto')
-    await section.getByText("Answers new messages on its own. It hands over when it can't help.").waitFor()
+    await section.getByText("Answers new messages on its own.").waitFor()
     same(writes.at(-1), { agentId: metaIds.juno, mode: 'auto', provider }, `${provider} Auto was rewritten`)
     await h.shot('agent-policy', `${provider}-automatic`, { scrollTo: section })
   }
@@ -128,10 +156,15 @@ const checkPolicy = async (h) => {
   await context.route('**/api/**', (route, request) => folders.respond(route, request))
   await h.goto(`/admin/email-addresses/mailbox:${folders.ids.mailbox}`)
   const folderHint = page.getByText('Only agents with existing access are available. '
-    + 'A person must press Send for every email.', { exact: true })
+    + 'Sending and approval permissions stay unchanged.', { exact: true })
   await folderHint.waitFor()
-  same(await values(page.getByLabel('Whole mailbox', { exact: true })),
-    ['inherit', 'none', folders.ids.agentA], 'Folder actions must retain inbound routing choices')
+  await page.getByLabel('Whole mailbox', { exact: true }).click()
+  assert(await page.getByRole('menuitemradio').count() === 2, 'root has exactly No action and the eligible agent')
+  assert(await page.getByRole('menuitemradio', { name: 'Inherit', exact: true }).count() === 0,
+    'whole mailbox cannot inherit')
+  await page.getByRole('menuitemradio', { name: 'Support Bot', exact: true }).waitFor()
+  await page.getByRole('menuitemradio', { name: 'No action', exact: true }).waitFor()
+  await page.keyboard.press('Escape')
   await h.shot('email-policy', 'folder-actions', { scrollTo: folderHint })
   same(folders.unhandled, [], 'unexpected folder policy requests')
 
@@ -166,7 +199,7 @@ const checkPolicy = async (h) => {
   const calendarSection = page.getByRole('heading', { name: 'Calendar assistance', exact: true })
     .locator('xpath=ancestor::section[1]')
   await calendarSection.getByText('These permissions apply to calendar actions when you ask, '
-    + 'never to schedules or automations. A person must press Send for every email.', { exact: true }).waitFor()
+    + 'never to schedules or automations. These calendar permissions do not authorize sending email.', { exact: true }).waitFor()
   await calendarSection.getByText(`“${oldNote}”`, { exact: false }).waitFor()
   await h.shot('email-policy', 'calendar-retained', { scrollTo: calendarSection })
   await calendarSection.getByRole('button', { name: 'Edit', exact: true }).click()
@@ -206,7 +239,24 @@ const checkPolicy = async (h) => {
   same(grantWrites, [], 'reading or cancelling calendar permission controls silently saved grants')
   assert(retained.boundary === oldNote, 'legacy standing note was silently amended')
   same(google.unhandled, [], 'unexpected Google policy requests')
+  await page.goto(`${adminUrl}/e2e/finance-cards/index.html?scenario=clients-question`)
+  const card = page.getByTestId('customer-question')
+  await card.getByRole('heading', { name: 'Answer for a customer' }).waitFor()
+  await card.getByText('book-customer@example.test', { exact: true }).waitFor()
+  assert(await card.getByRole('textbox').count() === 1, 'the colleague gets exactly one answer field')
+  await card.getByRole('button', { name: 'Share answer', exact: true }).click()
+  assert(await page.evaluate(() => window.__financePosts.length) === 0, 'empty answers must not be shared')
+  await card.getByLabel('Answer to share with this customer').fill('Jo, jeden podepsaný výtisk máme, np 🙂')
+  await h.shot('customer-question', 'ready-to-share', { scrollTo: card })
+  await card.getByRole('button', { name: 'Share answer', exact: true }).click()
+  await card.getByText('Answer shared; the customer’s agent is resuming.', { exact: true }).waitFor()
+  const submitted = await page.evaluate(() => window.__financePosts[0].body)
+  assert(submitted.actionKey === 'share_answer' && submitted.values.answer === 'Jo, jeden podepsaný výtisk máme, np 🙂',
+    'only the exact intentional answer reaches the card response contract')
+  assert(!await card.getByText('Sent to the customer.', { exact: true }).count(), 'sharing cannot claim SMTP delivery')
+  await h.shot('customer-question', 'answer-shared', { scrollTo: card })
 }
+
 
 await mkdir(shots, { recursive: true })
 const admin = await startAdmin()
@@ -214,7 +264,19 @@ const browser = await chromium.launch({ headless: true, executablePath: process.
 try {
   for (const [viewport, width, height] of [['desktop', 1280, 800], ['phone', 390, 844]]) {
     const h = await createHarness(browser, { viewport, width, height, shots })
-    try { await checkPolicy(h); await h.close() }
+    try {
+      await checkPolicy(h); await h.close()
+    const localized = await createHarness(browser, { viewport, width, height, shots, locale: 'cs' })
+    await localized.goto('/e2e/finance-cards/index.html?scenario=clients-question')
+    const localizedCard = localized.page.getByTestId('customer-question')
+    await localizedCard.getByRole('heading', { name: 'Odpověď pro zákazníka' }).waitFor()
+    await localizedCard.getByLabel('Odpověď ke sdílení s tímto zákazníkem').fill('Jo, jeden podepsaný výtisk máme, np 🙂')
+    await localized.shot('customer-question', 'ready-to-share', { scrollTo: localizedCard })
+    await localizedCard.getByRole('button', { name: 'Sdílet odpověď', exact: true }).click()
+    await localizedCard.getByText('Odpověď byla sdílena; zákazníkův agent pokračuje.', { exact: true }).waitFor()
+    await localized.shot('customer-question', 'answer-shared', { scrollTo: localizedCard })
+    await localized.close()
+    }
     catch (error) {
       await h.page.screenshot({ path: join(shots, `${viewport}-email-policy-failed.png`), fullPage: true })
       process.stderr.write(`${h.page.url()}\n${h.errors.join('\n')}\n`

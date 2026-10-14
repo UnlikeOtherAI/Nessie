@@ -107,6 +107,36 @@ const AgentRow = ({ agent, endpointId, provider }: {
           ? mode === 'on_request' ? t('agents.emailModeHelp.on_request') : t('agents.emailModeHelp.draft')
           : t(`agents.modeHelp.${mode}`)}
       </p>
+      {provider === 'email' && mode !== 'on_request' ? (
+        <div className="space-y-1 pt-2">
+          <label className="block text-xs text-[color:var(--tx3)]">
+            {t('agents.questionChannelFor', { agent: agent.name })}
+            <select aria-label={t('agents.questionChannelFor', { agent: agent.name })}
+              className="admin-input mt-1" disabled={busy}
+              value={agent.questionChannelId ?? ''}
+              onChange={event => void run(() => setAgent.mutateAsync({ agentId: agent.agentId, mode,
+                questionChannelId: event.target.value || null }))}>
+              <option value="">{t('agents.questionOff')}</option>
+              {agent.questionChannelId
+                && !agent.questionChannels.some(channel => channel.id === agent.questionChannelId)
+                ? <option value={agent.questionChannelId} disabled>{t('agents.questionUnavailable')}</option> : null}
+              {agent.questionChannels.map(channel => <option key={channel.id} value={channel.id}>
+                {channel.project} · {channel.label}
+              </option>)}
+            </select>
+          </label>
+          <p className="text-xs text-[color:var(--tx3)]">{t('agents.questionHelp')}</p>
+          {agent.questionToolPolicy === 'disabled' ? (
+            <p className="text-xs text-[color:var(--warning-text)]">
+              {t('agents.questionToolDisabled')}{' '}
+              <Link className="text-[color:var(--lnk)] hover:underline"
+                to={`/admin/agents/${encodeURIComponent(agent.agentId)}?tab=access`}>{t('agents.questionTools')}</Link>
+            </p>
+          ) : null}
+          {agent.questionChannelId ? <Link className="text-xs text-[color:var(--lnk)] hover:underline"
+            to={`/channels/${encodeURIComponent(agent.questionChannelId)}`}>{t('agents.questionOpen')}</Link> : null}
+        </div>
+      ) : null}
       {agent.authorized ? null : (
         <div className="flex flex-wrap items-center gap-2 text-xs text-[color:var(--warning-text)]">
           <span>{t('agents.unauthorized')}</span>

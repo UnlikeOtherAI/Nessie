@@ -12,7 +12,7 @@
     "edit": "Modifica",
     "save": "Salva",
     "cancel": "Annulla",
-    "description": "Questi permessi valgono per le azioni del calendario su tua richiesta, mai per attività pianificate o automazioni. Una persona deve premere Invia per ogni email.",
+    "description": "Questi permessi valgono per le azioni del calendario su tua richiesta, mai per attività pianificate o automazioni. Questi permessi del calendario non autorizzano l’invio di email.",
     "empty": "Ancora nessuna attività.",
     "listLabel": "Permessi per le azioni del calendario",
     "revokeError": "Impossibile revocare il permesso."
@@ -184,7 +184,7 @@
     "decidesWithin": "Decide le azioni del calendario secondo la tua nota e chiede in caso di dubbi",
     "sendsWhenAsked": "Gestisce il calendario quando lo chiedi",
     "acting": "Assistenza calendario",
-    "description": "Questi permessi valgono per le azioni del calendario su tua richiesta, mai per attività pianificate o automazioni. Una persona deve premere Invia per ogni email.",
+    "description": "Questi permessi valgono per le azioni del calendario su tua richiesta, mai per attività pianificate o automazioni. Questi permessi del calendario non autorizzano l’invio di email.",
     "rowLabel": "Permessi per le azioni del calendario",
     "revoke": "Revocare",
     "edit": "Modificare",
@@ -478,6 +478,7 @@
     "statusAttention": "Richiede attenzione",
     "statusNotFinished": "Non completato",
     "statusOff": "Disattivato",
+    "sharedMailboxSetup": "Configura l’accesso degli agenti e scegli le azioni per le email in arrivo",
     "noAgentMayUse": "Nessun agente può ancora usarlo",
     "oneAgentMayUse": "1 agente può usarlo",
     "agentsMayUse": "{{count}} agenti possono usarlo",
@@ -797,10 +798,12 @@
   },
   "mailAutomation": {
     "title": "Azioni delle cartelle",
-    "description": "Scegli cosa accade quando arriva una nuova email. Eredita usa l’azione predefinita della casella.",
+    "description": "Scegli l’agente che legge le nuove email. Eredita usa il valore predefinito della casella. Le notifiche esistenti e le risposte Clienti mantengono le impostazioni separate.",
     "default": "Intera casella",
     "inherit": "Eredita",
     "none": "Nessuna azione",
-    "permissionHint": "Sono disponibili solo gli agenti con accesso esistente. Una persona deve premere Invia per ogni email."
+    "permissionHint": "Sono disponibili solo gli agenti con accesso esistente. I permessi di invio e approvazione restano invariati.",
+    "clientsResponder": "Le risposte Clienti sono configurate separatamente per {{name}}. Scegliere un agente per la posta in arrivo gli affida i nuovi messaggi di questa cartella. Nessuna azione mantiene le risposte Clienti configurate.",
+    "manageClients": "Gestisci risposte Clienti"
   }
 }

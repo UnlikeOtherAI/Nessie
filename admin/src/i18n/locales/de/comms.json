@@ -528,7 +528,7 @@
     "modeHelp": {
       "on_request": "Liest mit und entwirft, wenn jemand darum bittet. Alles, was er sendet, gibt eine Person frei.",
       "draft": "Entwirft eine Antwort auf jede neue Nachricht. Jede gibt eine Person frei.",
-      "auto": "Beantwortet neue Nachrichten selbstständig. Wenn er nicht helfen kann, übergibt er."
+      "auto": "Beantwortet neue Nachrichten selbstständig."
     },
     "roleFor": "Rolle für {{agent}}",
     "unauthorized": "Pausiert: Die Person, die diese Rolle festgelegt hat, verwaltet diesen Kanal nicht mehr.",
@@ -546,7 +546,14 @@
     "changeError": "Die Änderung konnte nicht gespeichert werden. Versuchen Sie es erneut.",
     "openActivity": "Agentenaktivität öffnen",
     "anAgent": "Der Agent",
-    "emailIntro": "Agenten bereiten Antworten für {{label}} vor. Jede E-Mail muss eine Person mit Senden verschicken.",
+    "questionChannelFor": "Kollegen fragen in · {{agent}}",
+    "questionOff": "Keinen Projektkanal fragen",
+    "questionHelp": "Kollegen können eine Antwort für den genannten Kunden teilen. Damit darf der Agent diese Antwort verwenden und dem Kunden ohne erneutes Senden antworten.",
+    "questionOpen": "Fragekanal öffnen",
+    "questionUnavailable": "Der gespeicherte Fragekanal ist nicht mehr verfügbar.",
+    "questionToolDisabled": "Fragen an Kollegen sind für diesen Agenten deaktiviert. Aktivieren Sie das Fragewerkzeug unter",
+    "questionTools": "Agentenwerkzeuge",
+    "emailIntro": "Agenten bereiten Antworten für {{label}} vor. Prüfen und senden Sie die vorgeschlagenen E-Mails selbst.",
     "emailModes": {
       "on_request": "Auf Anfrage",
       "draft": "Entwurf"

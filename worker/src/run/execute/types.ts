@@ -104,6 +104,8 @@ export type RunContext = {
     contentHash: string; path: string; body: string }>
   /** Server-verified unattended mail dispatch; presentation is decided at completion. */
   mailAutomation?: boolean
+  /** Exact owner-reviewed sender scope; unrelated PA context and tools are withheld. */
+  emailTriggerReply?: import('./email-trigger-reply-confinement.js').EmailReplyConfinement
   mailAutomationNeedsAttention?: boolean
   mailAutomationToolFailed?: boolean
   mailDecisionCardDelivered?: boolean

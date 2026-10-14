@@ -72,9 +72,14 @@ export const registerAgentCardRoutes = (
       sendApiError(reply, 404, "CARD_NOT_FOUND", "Card not found");
       return reply;
     }
-    if (card.mailCompose && body.actionKey === 'send') {
+    if (card.mailCompose && body.actionKey === 'send' || card.clientsQuestionCard) {
       if (!deps.requireUserActor(actorContext, reply)
         || !requireMailMutationRequest(request, reply, deps)) return reply;
+    }
+    if (card.clientsQuestionCard
+      && (actorContext.actionContext.agentCredentialId || actorContext.actionContext.agentId)) {
+      sendApiError(reply, 403, 'CLIENTS_QUESTION_UNAVAILABLE', 'A colleague must share this answer themselves.');
+      return reply;
     }
     try {
       const result = await respondToAgentCard(

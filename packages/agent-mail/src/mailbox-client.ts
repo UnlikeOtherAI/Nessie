@@ -50,6 +50,7 @@ export type MailboxMessage = MailboxSummary & {
   text: string
   attachments: { filename: string; contentType: string; bytes: number }[]
   truncated: boolean
+  replySafety?: { fromAddressCount: number; replyToAddress: string | null; classification: string }
 }
 
 export type MailboxMailThreadPage = {
@@ -272,6 +273,8 @@ export const readSelectedMailboxMessage = async (
     cc: parsed.ccAddresses,
     text: text.slice(0, MAX_BODY_CHARS),
     truncated,
+    replySafety: { fromAddressCount: parsed.fromAddressCount, replyToAddress: parsed.replyToAddress,
+      classification: parsed.classification },
   }
 }
 

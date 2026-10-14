@@ -169,6 +169,72 @@ test('a call refused after the renewal landed retries once with the current bear
   assert.deepEqual(host.refused, [])
 })
 
+test('delayed refusals on one client remain tied to the bearer each request sent', async () => {
+  const host = createHost(async () => sessionPayload('rebound'))
+  let releaseLate!: () => void
+  let releaseFirst!: () => void
+  let successorSent!: () => void
+  const lateHeld = new Promise<void>((resolve) => { releaseLate = resolve })
+  const firstHeld = new Promise<void>((resolve) => { releaseFirst = resolve })
+  const successorStarted = new Promise<void>((resolve) => { successorSent = resolve })
+  await withMockFetch(async (input, init) => {
+    const path = new URL(String(input)).pathname
+    if (bearerOf(init) === 'stale-epoch') {
+      if (path === '/api/late') await lateHeld
+      return refusal('UOA_ACCESS_REVOKED')
+    }
+    if (path === '/api/first') { successorSent(); await firstHeld }
+    return Response.json({ data: { ok: true } })
+  }, async () => {
+    const client = createApiClient({ baseUrl: API, admission: host.recover, token: 'stale-epoch' })
+    const late = client.get('/api/late')
+    const first = client.get('/api/first')
+    const settled = Promise.allSettled([first, late])
+    await successorStarted
+    releaseLate()
+    await late.catch(() => undefined)
+    releaseFirst()
+    assert.deepEqual(await settled, [
+      { status: 'fulfilled', value: { ok: true } }, { status: 'fulfilled', value: { ok: true } },
+    ])
+  })
+  assert.equal(host.refreshCalls(), 1)
+  assert.equal(host.clears(), 0, 'an old response cannot end the healthy successor')
+  assert.deepEqual(host.refused, [])
+})
+
+test('a delayed old-bearer success cannot admit a refused successor on the same client', async () => {
+  const host = createHost(async () => sessionPayload('rebound'))
+  let releaseOld!: () => void
+  let releaseRefusal!: () => void
+  let successorSent!: () => void
+  const oldHeld = new Promise<void>((resolve) => { releaseOld = resolve })
+  const refusalHeld = new Promise<void>((resolve) => { releaseRefusal = resolve })
+  const successorStarted = new Promise<void>((resolve) => { successorSent = resolve })
+  await withMockFetch(async (input, init) => {
+    if (new URL(String(input)).pathname === '/api/old-success') {
+      await oldHeld
+      return Response.json({ data: { ok: true } })
+    }
+    if (bearerOf(init) === 'rebound') { successorSent(); await refusalHeld }
+    return refusal('UOA_ACCESS_REVOKED')
+  }, async () => {
+    const client = createApiClient({ baseUrl: API, admission: host.recover, token: 'stale-epoch' })
+    const old = client.get('/api/old-success')
+    const denied = client.get('/api/denied')
+    const settled = Promise.allSettled([old, denied])
+    await successorStarted
+    releaseOld()
+    await old
+    releaseRefusal()
+    const results = await settled
+    assert.equal(results[1]!.status, 'rejected')
+  })
+  assert.equal(host.refreshCalls(), 1, 'a genuinely refused successor is final until it is admitted')
+  assert.equal(host.currentToken(), null)
+  assert.deepEqual(host.refused, [{ code: 'UOA_ACCESS_REVOKED', token: 'rebound' }])
+})
+
 test('a late refusal after the session ended hands nothing to retry', async () => {
   const host = createHost(async () => null)
   assert.equal(await host.recover.refused({ code: 'UOA_ACCESS_REVOKED', token: 'stale-epoch' }), null)

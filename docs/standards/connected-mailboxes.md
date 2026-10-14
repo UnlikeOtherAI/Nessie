@@ -1,5 +1,9 @@
 # A connected mailbox is somebody else's store
 
+Private PA sender-scoped automatic replies use the existing Email received trigger and its owner
+permission review; see [email trigger replies](email-trigger-replies.md). Ordinary send approval and
+Clients responder authority remain separate.
+
 Authoritative standard, in the shape [`AGENTS.md`](../../AGENTS.md) points to:
 `AGENTS.md` carries the one-line invariant and links here; **this file is the
 rule**. Its companion is [`agent-email.md`](agent-email.md) â€” the *hosted*
@@ -68,6 +72,19 @@ mailbox grants it cannot use.
 
 ### Shared mailbox enrollment in Clients
 
+Whole-mailbox No action means no generic mailbox-reader wake. An activated
+Clients channel retains its explicit Draft intake, including accounts with absent
+settings or a legacy root Inherit. No mailbox-policy backfill or new grant is
+needed: the canonical Clients role remains its sole authority. Legacy auto rows
+remain review-only; ordinary email requires human Send. Only the exact human
+Share-answer continuation described below may reply without another Send. Selecting an
+incoming mailbox agent gives that receipt to its dedicated reader trigger and
+suppresses the duplicate Clients responder wake; removing that reader leaves the
+configured Clients Inbox behavior in place. Sent and other excluded folders do
+not become automatic customer intake. Account Folder actions shows the current
+Clients responder and links directly to the existing channel details where a
+manager changes or removes that reply behavior.
+
 An enrolled account's Clients inbox offers New email, including an empty inbox.
 First emails and replies share the claimed SMTP send and its current sending
 grant/team checks. A first email's RFC reply joins the original outgoing stream.
@@ -99,13 +116,66 @@ membership, project or ordinary channel discovery grants this read. See the
 
 An enrolled email channel offers the existing **Agents** control in
 **Clients → Channels → channel details**. A manager can give an eligible
-same-team shared agent **Helps when asked**, **Drafts for approval**, or
-**Replies automatically**. One agent may be the responder. Email sending
+same-team shared agent **On request** or **Draft**. One agent may be the responder.
+Legacy `auto` records are displayed as Draft and confer no standing send permission. Email sending
 still requires the separate channel activation and an active shared mailbox.
+The manager's agent-list DTO carries question settings for every provider.
+For example, a Meta role with default tool policy serializes `questionChannelId: null`,
+`questionChannels: []` and `questionToolPolicy: "default"`. Eligible channel
+choices are provided only for email; an unavailable saved target retains its ID.
+An email endpoint without an authorizable shared mailbox cannot gain an agent
+role from its endpoint manager grant alone: the role mutation answers
+`404 NOT_FOUND`. A disconnected Meta channel the caller still manages retains
+`409 AGENT_ACCESS_UNAVAILABLE`. The manager-only role HTTP contract is included
+in `DATABASE_URL=… pnpm exec turbo run test:mail-product --filter=@nessie/api`.
+
 The agent acts as itself, with no effective human identity: its delegation
 requires the granting manager and named monitor's current team entitlement.
 `clients_reply` uses the existing customer-wake, disclosure and reply-limit
-approval gate. Ordinary `mailbox_send` retains its existing approval gate.
+approval gate. On an enrolled connection, ordinary `mailbox_send` and the
+ordinary `/mail` composer cannot send: only Clients replies carry the durable
+stream claim and sender fence. A separately selected incoming-mail agent can
+keep **Helps when asked** access alongside the existing responder. PA and
+Agent Designer use `email_account_clients_access` with the shared mailbox ID
+to read enrollment, current roles, eligible agents and the canonical Clients
+doorway. With `agentId`, explicit `mode: on_request` or `draft` mirrors
+On request or Draft; `mode: null`
+removes that named agent. Read output includes the selected agent's current role.
+There is one primary responder: requesting another returns the existing
+`RESPONDER_EXISTS` refusal and changes nobody. Changing a primary requires its
+exact agent ID and an explicit separate role decision; the tool never silently
+replaces another agent. Legacy `allowed: true` still grants only Helps when asked,
+and `allowed: false` removes only a helper, refusing any responder change; these
+arguments cannot be combined with `mode`. The same endpoint writer rechecks the
+manager, active same-team mailbox, live selected-team entitlement, eligible
+same-team shared agent and endpoint fence. UOA authority is fetched before locks
+and its request subject/epoch/team proof is revalidated under the existing lock;
+local-only installations re-read local membership. A live PA or Designer
+requester is required. The tool does not enroll or activate a Clients account.
+`email_account_actions_read` returns this tool and the Clients
+doorway for enrolled accounts. Give the incoming agent
+`clients_list`, `clients_read`, and `clients_reply`; mailbox access alone does
+not grant customer reply authority. It finds the customer conversation through
+Clients and uses the signed receipt from `clients_read`. Its generic incoming
+wake is not a customer reply wake, so `clients_reply` requires human approval;
+project-channel material also crosses the existing disclosure approval gate.
+For customer intake through Clients, Inbox must resolve to No action
+in Incoming mail actions: choose Inbox No action, or Inbox Inherit with Whole
+mailbox No action. A selected incoming reader takes that arrival and suppresses
+the Clients wake. A named reply role does not override that incoming reader.
+Role read/set returns saved root, Inbox and
+effective Inbox action. A PA or Designer must inspect the routing and obtain the
+person's explicit choice through the existing incoming-action control; changing
+a role never rewrites routing, clears another folder or replaces another agent.
+Ordinary Clients email requires human Send, including legacy `auto` rows.
+Only a human's intentional Share answer on a trusted customer question can
+authorize its exact fresh customer reply without another Send. Its durable
+kickoff binding cannot be borrowed by ticket, generic mail, ordinary card or
+other project runs. New private/project sources still require disclosure
+review, and current account, role, target, receipt fences and reply limits apply.
+The regression follows this selected helper's actual incoming trigger, builtin
+read/reply dispatch, exact consumed approval and one SMTP send on replay while
+preserving the existing responder.
 `clients_read` emits a versioned reply receipt with separated public UUIDs and
 revision fences, so the shared credential scanner preserves it in model context
 and durable evidence. Previously issued receipts remain valid across an approval
@@ -344,9 +414,9 @@ the named monitor's unresolved authorization failure.
   non-plain MIME remain provider-owned, show their metadata, and
   offer Gmail rather than a lossy PATCH or local Send. Gmail MIME parsing validates provider structure without refusing valid headers,
   parts, nesting, attachments, filenames or decoded bodies for an effort budget.
-- **Agents cannot send email autonomously.** Clients email grants wake their
+- **Ordinary Clients email requires human Send.** Email grants wake their
   agents for proposals. The worker's approval gate, reply admission/replay and
-  final locked SMTP boundary require a human decision in every mode, including
+  final locked SMTP boundary require a human decision in every ordinary mode, including
   legacy `auto` grants and calls without explicit selected-email coverage.
   Only the server-verified consumed human approval of
   the exact continued `clients_reply` call permits that reviewed send; a
@@ -356,8 +426,12 @@ the named monitor's unresolved authorization failure.
   Send for a manually requested proposal; this does not make arrivals wake it.
   The account's Agents section offers **On request** and **Draft**. Retained
   `auto` rows display as Draft without a read-time write; explicit reauthorization
-  updates only the chosen row. Email status and Folder actions help state the
-  same human Send requirement. Other providers retain their existing controls.
+  updates only the chosen row. Email status describes ordinary drafts. The one
+  bounded exception is the intentional Share-answer path below: its fresh wake
+  retains a server-created kickoff binding and current authority; neither a
+  legacy role nor a generic receipt supplies that permission. Private PA sender
+  consent remains its distinct exact Email Trigger contract. Other providers
+  retain their existing controls.
 - **Exact mail approval is private and short-lived.** A pending
   `gmail_draft_send` or `mailbox_send` approval may fetch one frozen full
   envelope/body preview only for its pinned approver; public approval reads
@@ -491,162 +565,23 @@ were already written.
 
 ## Structured email results in chat
 
-`mail_present` renders a single thread or a fixed selection (up to ten thread
-references per card) through `EmailChatCard`, using the shared `ChatCardShell`.
-Agents present connected email results with this tool rather than prose lists
-or universal action cards. No subject, sender or body is persisted in metadata;
-each viewer reads the selected conversations through the ordinary mail API.
-Rows show sender, subject and date, expand in place to a fifteen-line text
-preview, and offer **Show whole email**. Preview text deterministically collapses
-consecutive blank lines (including whitespace-only lines) to one visible empty
-line, for both plain text and HTML; the full reader preserves original formatting.
-That action rechecks the live read and
-opens the shared conversation reader in a full desktop dialog or the canonical
-Mail page on mobile. Lists retain their selected IDs and order across reloads;
-new mail cannot replace their rows. An unavailable row stays visibly unavailable.
-Neither arrival nor scrolling opens a message automatically. Compose and
-account-wide navigation keep their existing workflows. Remote images remain
-blocked until explicitly revealed in the full reader.
-
-The shared-mailbox connect dialog inherits its destination from its doorway,
-without asking for the team again. Company connections passes the explicit
-`team:<id>` administrative scope selected in its header; the chat doorway uses
-the authenticated active team (`me.context.teamId`). Switching that scope or
-the authenticated account/organization resets
-the open form. No destination falls back to the first accessible team, and a
-missing team cannot submit a shared-mailbox connection. The Company connections
-scope switch remains an intentional cross-team administration control.
+See [the incoming-mail account contract](connected-mailboxes/incoming-mail.md#structured-email-results-in-chat).
 
 ### Direct private mailbox transfer
 
-`transferPrivateMailbox` is the single ownership-change service for SMTP/IMAP
-connections. Only the current private owner may initiate it. The selected team's
-live UOA roster supplies recipients and is re-read for mutation; an unbound
-installation checks its active local roster. Organisation administration standing
-never grants another person's private mailbox. Profile and membership information
-from UOA stays display-only, joined through stable subject references.
-
-The service locks the mailbox row, compares its captured owner and
-`ownershipRevision`, changes the owner, increments the revision, clears all agent
-grants, revokes its event lease, clears its arrival baseline and appends a
-structural audit entry in the same transaction. The new listener establishes an
-inert baseline, so transferring does not replay old mail. The sealed
-credential and historical send receipts are preserved. There is no invitation,
-recipient acceptance or shared-mail conversion. The home and doorway are the
-existing private AccountPage's **Transfer mailbox** control and its standard Dialog
-with the shared RecipientBar, offering humans from the selected team only.
-
-Final private SMTP admission takes the same row lock and checks current owner,
-status and ownership revision. A request admitted before transfer may finish;
-a prepared request cannot be admitted afterward. Provider-live human and agent
-reads check the captured ownership again before returning mail. A transfer away
-and back cannot revive stale work because the revision never goes backward.
-Retest and disconnect use the same captured tenant, owner, team and revision.
-Disconnect deletes through an atomic comparison; an old owner cannot delete the
-recipient's connection. Retest checks before dialing and conditionally records
-its verdict after provider work, refusing late results and status changes when
-ownership has moved. Already admitted provider tests may finish. A fresh current
-owner can still retest a connection needing reauthorization. Shared management
-keeps its existing selected-team owner/admin gates.
-
-Focused boundaries and the desktop/phone journey are in
-[private mailbox transfer verification](../testing/private-mailbox-transfer.md).
+See [the incoming-mail account contract](connected-mailboxes/incoming-mail.md#direct-private-mailbox-transfer).
 
 ## Arrival events and recovery cadence
 
-The worker owns authenticated IMAP IDLE sockets through expiring database
-claims. Current ownership, credential endpoints and live UOA subject/epoch/team
-entitlement are rechecked before dial/read and each lease renewal. Shared
-listeners use the connecting manager's authority; unavailable UOA checks fail
-closed and retry. Native watch renewal and sync use the same live-authority
-helper. A revoked owner or local Gmail read block stops further mail use.
-
-IMAP observations compare UIDVALIDITY, UIDNEXT and visible count through a
-transactional fingerprint CAS. Only an established UIDNEXT increase with the
-same UIDVALIDITY is an arrival trigger; changed status still invalidates the
-provider-live UI and wakes explicitly enrolled Clients endpoints. The optional
-arrival hook runs inside the CAS transaction, so a caller can enqueue a durable,
-content-free notification under captured owner/team authority. Initial baseline
-and history imports never trigger replies. Concurrent sync jobs retry behind
-leases; expired leases and provider cursors recover without manual row edits.
-
-Reconciliation timestamps are independent of event/status timestamps. Every
-account retains a ten-minute recovery poll; the account settings page's optional
-1–1440 minute interval is owner/team-manager managed and audited. Gmail watch
-renews daily; Graph renews before expiry and handles lifecycle recovery. Google
-push requires a signed exact audience and push service-account identity; Graph
-requires its retained constant-time clientState check. Tokens never enter queue
-headers or logs. Native normalized mail persistence is a content-free replay
-receipt, and the migration removes former copied mail body/profile fields.
-
-See [configuration and tests](../testing/mail-arrival-events.md).
+See [the incoming-mail account contract](connected-mailboxes/incoming-mail.md#arrival-events-and-recovery-cadence).
 
 ### Human read state and compose cancellation
 
-A provider GET, automatic refresh, agent read or chat preview remains a PEEK.
-Opening a conversation in Mail explicitly posts its displayed message IDs to
-`POST /api/mail/accounts/:source/:accountId/threads/:threadId/read`. Gmail removes
-only their `UNREAD` labels (requiring the already granted `gmail.modify`
-capability); IMAP adds `\Seen` only after live thread membership, UIDVALIDITY and
-current mailbox entitlement checks. Messages arriving after the displayed
-selection remain unread. Explicitly opening a conversation preview marks its
-displayed selection too; automatic preview offers and background reads remain PEEK. Failed writes restore the list and refetch provider
-truth; unread-only views optimistically remove the opened row.
-The unread indicator clears on the first human open. Idempotent mark-read writes and
-mailbox reads retry temporary provider failures at most twice; confirmed reads
-update the list without immediately refetching stale
-provider labels. An exhausted write restores only its own row and shows a
-localized inline error. Conversations known to be read in the list do not issue another write.
-The initial mailbox list continues loading beside a direct conversation open; if it
-has not arrived when the read is confirmed, it resumes from provider truth.
-The message belongs to that account, folder and conversation; navigating elsewhere
-does not carry it into another email. Folder Save uses the shared form-error
-presentation for transport and authorization refusals.
-Mail Settings opens the canonical account detail directly: Company connections
-for shared mailboxes, Connected accounts for personal mail. The doorway carries
-no team override and needs no mailbox-list lookup; the selected team still
-governs server entitlement and separates cached folder policies.
-
-The canonical compose tool posts the existing AgentCard form directly. Empty
-optional Cc and Bcc rows are omitted in both open and settled cards, including
-the normalized empty recipient arrays recorded by Send. Nonempty recipients
-remain visible; existing recipients remain editable in open forms, and
-Edit opens the full Mail composer to add recipients. A mail
-form's Cancel uses a structural non-submitting action, claims the card once,
-closes it and publishes its updated state. It creates no response message,
-agent wake or inference continuation. Compose forms never park a waiting run.
-Send directly uses the existing human connected-mail send service. The server-only
-`AgentCard.mailCompose` record fixes the source, account, folder and reply references;
-generic `card_post` cannot attach it. Current human ownership/team entitlement is
-checked again. The first press freezes the exact submitted recipients, subject
-and body, and the card UUID identifies the durable provider send. Identical lost-response
-retries never dispatch again; altered retries and Cancel/Edit after a send starts
-are refused. Gmail retains its existing undo interval. No Send response wakes a
-model or creates a second approval prompt; ordinary agent send tools retain their
-approval gates. IMAP reply UIDs retain their folder and UIDVALIDITY through PEEK.
-Human folder reads, mark-read writes, compose replies and cache keys use that
-same structural folder reference.
-
-Admin → Email addresses now joins the current viewer's personal mail accounts
-with the selected team's shared mailbox accounts from the existing account
-inventory. Google and Microsoft OAuth accounts remain personally owned and
-private; another person's OAuth account is never listed. Every row and the
-in-mail settings action open the same canonical account detail.
+See [the incoming-mail account contract](connected-mailboxes/incoming-mail.md#human-read-state-and-compose-cancellation).
 
 ### Folder action policy
 
-A connection stores content-free mail action settings per selected team. An
-unset policy inherits existing exact-account triggers. A folder's Inherit choice
-reads that team's whole-mailbox default. Provider Junk/Spam and Trash placement
-has a No action default. An explicit authorized folder-agent choice admits it;
-an explicitly saved Inherit on the excluded folder can use a named, currently
-authorized whole-mailbox default. Legacy whole-mailbox Inherit remains excluded.
-Google Spam/Trash and Microsoft Junk/Deleted IDs come from provider metadata.
-Each actual excluded label needs its own explicit choice: an Inbox override cannot
-admit Spam, and ambiguous excluded multi-label placement fails closed. For Gmail messages with several labels, an explicit No action wins. One
-explicit agent wins over inheritance; conflicting explicit agents fail closed.
-Routing consumes existing tool and mailbox grants and never creates permissions.
-A private mailbox's settings in one team do not overwrite another team's policy.
+See [the incoming-mail account contract](connected-mailboxes/incoming-mail.md#folder-action-policy).
 
 ## Unattended mail outcomes and read disposition
 
@@ -720,12 +655,21 @@ existing reconnect remedy, while revoked or transferred access cannot execute th
 Folder actions share the canonical account detail page. Both Mailbox settings
 and Email addresses open it. Private IMAP routes use the same owner-private
 agent home as ordinary agent conversation delivery; Gmail offers only the
-Personal Assistant's existing identity delegation. Shared Clients mail uses
-its existing endpoint responder and monitor authority, without a second wake.
+Personal Assistant's existing identity delegation. Shared IMAP incoming actions
+use the same explicit mailbox-access and reading-tool
+grants as Check access, independently of Clients enrollment. A selected agent
+wakes in the configuring manager’s private conversation, with the manager’s live
+team authority, current ownership revision and mailbox grant checked before fan-out
+and again before inference. It never gains automatic sending. Clients continues
+to import its enrolled mailbox under its monitor authority; a dedicated incoming
+mail action does not also start a Clients responder run.
 Selecting an agent creates a server-owned exact-account event trigger for
-private delivery. Inherit excludes these routing triggers and keeps legacy
-exact-account watches; an explicit agent excludes legacy watches. Current
-settings, owner revision and grants are checked again before queued inference.
+private delivery. Folder Inherit resolves the whole-mailbox choice; No action
+starts no generic reader run. With no generic reader selected, existing explicit
+owner-private PA notifications retain their saved instructions and authorization.
+A selected reader takes precedence over those watches, preserving one incoming
+reader wake. Current settings, owner revision and grants are checked
+again before queued inference.
 
 iCloud Mail is offered in the mailbox picker. Its existing address-first flow
 uses Apple app-specific passwords and automatic secure IMAP/SMTP discovery;
@@ -832,6 +776,126 @@ first-open read recovery, visible links, file previews and download bytes at des
 acceptance also opens existing emails in the UnlikeOtherAI team's live app and
 verifies real provider attachment downloads there.
 
+
+### Conversational incoming actions
+
+`email_account_actions_read` and `email_account_actions_set` are callable builtins
+for the Personal Assistant and Agent Designer, under their live requesting
+member’s authority. Both call the same `@nessie/team-admin` settings service as
+`GET`/`PUT /api/accounts/:accountId/mail-automation`. Read accepts the `accountId`
+and `accountKind` (`provider` or `mailbox`) from `email_account_list` and returns
+current policy, provider folder IDs, eligible agents, edit authority and the
+canonical account-detail URL. Set adds `settings: { defaultAction, folderActions }`
+and replaces the selected team’s complete policy. The default is `none` or an
+eligible agent UUID. Folder values may also be `inherit`; unknown folders,
+revoked tools or resource grants, root inheritance and foreign-team accounts
+are refused. The tool never writes mailbox grants, tool policy or Clients roles.
+Mail content and credentials are absent from both tool arguments and results.
+
+
+The focused gate also assembles and authorizes the actual Designer toolset on its
+live requester home DM, denying these verbs unattended and outside that home.
+The Designer blueprint derives the same non-explicit-grant act-as-user tools from
+the builtin definitions; dispatch uses the same live requesting-member handlers
+as the PA, with each account's existing authorization.
+
+The focused regression is `DATABASE_URL=… pnpm exec turbo run test:mail-product`
+for schemas, runtime, agent-mail, team-admin, worker and API (an exclusive migrated
+database for the worker leg). The local headless `@nessie/admin`
+`test:e2e:mail-sync-settings` journey verifies whole-mailbox No action without
+Inherit, provider Sent defaults with explicit edits, agent avatars at desktop
+and phone widths, save/reload, failed saves and read-only controls. Browser
+coverage stays out of CI.
+
+
+Whole-mailbox No action also leaves independently configured PA notification
+triggers intact. An existing `event` trigger for `comms.email.received` must
+name the exact connection in its filter, retain its captured author/selected
+team and target that owner's private PA home. The same event dispatcher and
+retry admission recheck the active owner, account, team, PA reading tools and
+mailbox grant. Neither an unfiltered event trigger nor a generic reader whose
+dedicated trigger was deselected can use that path. Provider Sent/Spam/Trash
+remain excluded by default. There is no automatic trigger creation, policy
+backfill, grant copy or second notification transport.
+
+
+Shared generic reader choices saved before shared routing support may have no
+`routingTriggerIds`: the older writer created only private-account triggers.
+Re-save the intended choices through the account form or
+`email_account_actions_set` to capture the configuring manager's launch origin
+and create their canonical triggers. Do not infer that author from the mailbox
+creator or manufacture a grant/trigger backfill. Previously recorded arrivals
+are not replayed as new mail; verification uses a fresh arrival, or a person
+explicitly asks the agent to inspect an already received message in chat.
+
+## Customer questions in a project channel
+
+**Clients → Channels → the email account → Agents → Ask colleagues in** owns
+the question target. Off is the default. A current account manager can select
+one standard project channel in the selected team which they can read and the
+named responder already belongs to. The adjacent link opens that same channel;
+the existing Email Trigger's Clients source doorway leads to this account setup.
+The live PA or Agent Designer uses the same `email_account_clients_access`
+writer: read its named agent's `questionChannels`, then set `questionChannelId`
+to an eligible ID (or null to disable). Omission preserves the target; legacy
+`allowed` remains helper-only and cannot be combined with a target. Roles,
+incoming readers and the existing primary responder are never changed silently.
+
+Ensure the responder has `clients_ask` enabled. This ordinary shared builtin is enabled by default unless its agent policy denies it. Readback reports the current per-agent default/enable/disable verdict; an explicit denial links to the agent’s existing Access → Tools control. It is available only inside the
+existing Clients tool family. An exact `clients.reply` customer wake can use its
+current `clients_read` receipt to ask the configured channel. No generic channel
+or card tool is granted. The server-authored card names the receiving mailbox,
+customer, question and original message, with one answer field and **Share
+answer**. This explicit human action releases only the submitted words for that
+customer. Ordinary replies, incidental channel chatter and model-authored cards
+never release content. Static card labels follow the viewer's language; customer
+and colleague words stay unchanged.
+
+Answer release is deliberately human-only: the existing viewer-scoped AgentCard
+response route requires a signed-in human, permitted browser origin and fresh
+team authority; paired credentials and delegated agent contexts are refused even
+when their actor is a user. No general card-response, disclosure or approval MCP verb is
+introduced. Assistants can configure the manager-owned target and ask the bounded
+question; they cannot manufacture a colleague's intentional release.
+
+The durable binding includes the endpoint, stream, exact recipient and inbound
+message, current conversation/send fence and role configuration revision.
+Grantor, monitor and answerer UOA reads are prepared before locks and revalidated
+with the same receipts under the canonical Clients locks. Current team access,
+manager grant, role, channel availability and agent binding must still stand.
+The email role/target UI writer uses the current signed-in manager's prepared
+authority under the same endpoint lock, as its assistant mirror does.
+Unavailability is retryable and grants nothing. Newer customer input or another
+receipt-changing decision invalidates the old question; old cards remain as
+history and a current customer wake may ask a fresh question.
+
+Sharing explicitly authorizes the agent to use the submitted answer in its reply
+to the named customer without another Send; the card states that before the action.
+It atomically claims the card, writes an internal Clients note and queues
+the existing `comms.agent.wake` with the exact question ID. The question is
+durably bound to the server-created answer kickoff message. Only its first fresh
+`clients.reply` run, matched through its stored trigger, can use that authority;
+ordinary or resumed runs, a copied pointer, a generic receipt and Share-style
+model cards cannot borrow it. Its fresh customer-purpose run reads the note
+with a new `clients_read` receipt and answers through `clients_reply`. It does
+not resume the original document/tool checkpoint or import project history.
+Original protected provenance stays on that run and the question card's
+destination-relative basis; only the intentionally submitted answer is released.
+Any arbitrary private/project source read by the answering run still requires
+disclosure approval. A matching open question blocks premature replies; its post
+and answer advance the normal send fence. Thread serialization retains a quick
+answer behind the original turn, and the existing durable send claims, role,
+customer-purpose boundary, reply limits and SMTP receipts remain authoritative.
+The model's rerendered kickoff names this validated narrow answer scope. Ordinary
+Draft wakes retain human Send guidance. Sharing confirms **answer shared / agent
+resuming**, never email delivery. The permission covers only this original
+customer message while its role/target and receipt fences remain current; a
+new customer request or takeover invalidates it. Replay uses the same durable
+send key and cannot emit a second email.
+
+This adds no trigger engine: Clients-owned Inbox intake remains the customer
+wake. A generic selected Inbox reader still suppresses that Clients wake. See
+[focused verification](../testing/clients-questions.md).
 ### Clients draft review in the conversation
 
 Frozen review preserves the selected-email coverage and authorized attachments together. A failed full reread hides the retained reply context as well as the email body and attachments.

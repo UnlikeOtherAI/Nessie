@@ -1,4 +1,4 @@
-import type { PrismaClient } from '@prisma/client'
+import type { Prisma, PrismaClient } from '@prisma/client'
 import { CLIENTS_AGENT_REPLY_CAPS, ClientsEmailReplyCoverageSchema, type ClientsEmailReplyCoverage } from '@nessie/schemas'
 import { readCommsEmailCoverage, commsEmailCoverageEqual } from './comms-email-coverage.js'
 
@@ -33,8 +33,8 @@ export type CommsMailboxReplyInput = {
   expectedSendFenceRevision: number
   author: CommsReplyAuthor
   authorize: () => Promise<boolean>
-  /** Server-only receipt check for the explicit human approval of this exact call. */
-  authorizeDraftSend?: () => Promise<boolean>
+  /** Server-only human Send or exact Share-answer proof, repeated under final transport locks. */
+  authorizeDraftSend?: (tx?: Prisma.TransactionClient) => Promise<boolean>
   files?: readonly CommsReplyFile[]
 }
 

@@ -12,7 +12,7 @@
     "edit": "Bearbeiten",
     "save": "Speichern",
     "cancel": "Abbrechen",
-    "description": "Diese Berechtigungen gelten für Kalenderaktionen auf deine Bitte, nie für Zeitpläne oder Automatisierungen. Jede E-Mail muss ein Mensch mit Senden abschicken.",
+    "description": "Diese Berechtigungen gelten für Kalenderaktionen auf deine Bitte, nie für Zeitpläne oder Automatisierungen. Diese Kalenderberechtigungen erlauben keinen E-Mail-Versand.",
     "empty": "Noch nichts.",
     "listLabel": "Berechtigungen für Kalenderaktionen",
     "revokeError": "Die Erlaubnis konnte nicht widerrufen werden."
@@ -184,7 +184,7 @@
     "decidesWithin": "Entscheidet Kalenderaktionen nach deiner Notiz und fragt bei Unsicherheit",
     "sendsWhenAsked": "Führt Kalenderaktionen auf deine Bitte aus",
     "acting": "Kalenderassistenz",
-    "description": "Diese Berechtigungen gelten für Kalenderaktionen auf deine Bitte, nie für Zeitpläne oder Automatisierungen. Jede E-Mail muss ein Mensch mit Senden abschicken.",
+    "description": "Diese Berechtigungen gelten für Kalenderaktionen auf deine Bitte, nie für Zeitpläne oder Automatisierungen. Diese Kalenderberechtigungen erlauben keinen E-Mail-Versand.",
     "rowLabel": "Berechtigungen für Kalenderaktionen",
     "revoke": "Widerrufen",
     "edit": "Bearbeiten",
@@ -478,6 +478,7 @@
     "statusAttention": "Aktion erforderlich",
     "statusNotFinished": "Nicht abgeschlossen",
     "statusOff": "Deaktiviert",
+    "sharedMailboxSetup": "Richten Sie den Agentenzugriff ein und wählen Sie Aktionen für eingehende E-Mails",
     "noAgentMayUse": "Noch kein Agent kann dies verwenden",
     "oneAgentMayUse": "1 Agent kann dies verwenden",
     "agentsMayUse": "{{count}} Agents können dies verwenden",
@@ -797,10 +798,12 @@
   },
   "mailAutomation": {
     "title": "Ordneraktionen",
-    "description": "Wählen Sie, was bei neuen E-Mails passiert. Übernehmen verwendet die Standardeinstellung des Postfachs.",
+    "description": "Wählen Sie den Agenten, der neue E-Mails liest. Übernehmen verwendet die Vorgabe des gesamten Postfachs. Bestehende Benachrichtigungen und Kundenantworten behalten ihre separaten Einstellungen.",
     "default": "Gesamtes Postfach",
     "inherit": "Übernehmen",
     "none": "Keine Aktion",
-    "permissionHint": "Nur Agenten mit bestehendem Zugriff sind verfügbar. Jede E-Mail muss ein Mensch mit Senden abschicken."
+    "permissionHint": "Nur Agenten mit bestehendem Zugriff sind verfügbar. Sende- und Genehmigungsrechte bleiben unverändert.",
+    "clientsResponder": "Antworten in Kunden sind separat für {{name}} eingerichtet. Die Auswahl eines Agenten für eingehende E-Mails leitet neue Nachrichten dieses Ordners an diesen Agenten weiter. Keine Aktion lässt die eingerichteten Kundenantworten bestehen.",
+    "manageClients": "Kundenantworten verwalten"
   }
 }

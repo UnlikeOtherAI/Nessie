@@ -173,8 +173,14 @@ databaseTest('a partial live page queues immediate continuation', async () => {
 })
 
 databaseTest('shared folder pagination keeps its exact allocation and never replaces the INBOX cursor', async () => {
-  await withEndpoint(async ({ prisma, endpointId, organizationId, userId }) => {
+  await withEndpoint(async ({ prisma, endpointId, organizationId, userId, teamId }) => {
     const scope = { folder: 'Projects/Podpora', uidFrom: 200, uidUntil: 320, uidValidity: 7 }
+    const endpoint = await prisma.commsEndpoint.findUniqueOrThrow({ where: { id: endpointId } })
+    await prisma.mailboxConnection.update({ where: { id: endpoint.mailboxConnectionId! }, data: {
+      mailAutomationSettings: { version: 1, teams: { [teamId]: {
+        defaultAction: 'none', folderActions: { [scope.folder]: randomUUID() }, routingTriggerIds: {},
+      } } },
+    } })
     await syncEnrolledCommsEndpoint({ prisma, encryptionSecret: 'unused',
       resolveEntitlements: async () => ({ status: 'allowed', entitlements: { kind: 'local', organizationId, userId } }),
       syncMailbox: (async (_db, input) => {

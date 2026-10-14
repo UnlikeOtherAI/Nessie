@@ -281,7 +281,11 @@ trigger/schedule directory predicates without running the entire worker suite.
 The same task with `--filter=@nessie/api` covers approvals and ordinary channel
 visibility. Its fixtures encode actual project ownership, legacy anchors,
 project-free Clients teams and membership relations, with an explicit selected
-team on each actor. A pinned Clients proposal can remain readable by its own
+team on each actor. The API gate also validates the complete canonical binding
+predicate and proves in PostgreSQL that an ordinary room follows its owning
+project, despite a hidden or matching structural team pointer. A project-free
+ordinary room cannot borrow the Clients-only team arm. A pinned Clients proposal
+can remain readable by its own
 approver even though ordinary channel discovery excludes its internal room;
 sibling-team and non-approver reads must remain denied. Fixture factories must
 also preserve supplied private context rather than silently replacing it with

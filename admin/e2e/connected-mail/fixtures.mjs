@@ -217,6 +217,10 @@ export const createMailFixtures = ({ superAdmin = false } = {}) => {
 
     if (pathname === '/api/auth/me') return json(me)
     if (pathname === '/api/auth/providers') return json([])
+    if (pathname === '/api/team/avatar' && method === 'GET') return route.fulfill({
+      status: 404, contentType: 'application/json',
+      body: JSON.stringify({ error: { code: 'AVATAR_NOT_FOUND', message: 'This team has no avatar' } }),
+    })
     if (pathname === '/api/organizations/current') return json(null)
     if (pathname === '/api/presence') return json([])
     if (pathname === '/api/tasks/assignees') return json([])
@@ -246,6 +250,7 @@ export const createMailFixtures = ({ superAdmin = false } = {}) => {
     if (pathname === '/api/comms/connections') return json({ connections: [] })
     // /mail sits in Clients, so its menu reads the open counts, the accounts
     // and the entitled teams beside every mail screen.
+    if (pathname === '/api/comms/contact-lists') return json({ lists: [] })
     if (pathname === '/api/comms/contacts/counts') return json({ all: 0, suggestions: 0 })
     if (pathname === '/api/comms/overview/lifecycle') return json({ state: 'not_configured' })
     if (pathname === '/api/comms/conversations/counts') return json({ all: 0, mine: 0, assigned: 0, unassigned: 0 })

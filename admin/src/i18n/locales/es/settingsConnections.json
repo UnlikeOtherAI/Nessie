@@ -12,7 +12,7 @@
     "edit": "Editar",
     "save": "Guardar",
     "cancel": "Cancelar",
-    "description": "Estos permisos se aplican a acciones del calendario cuando lo pides, nunca a tareas programadas ni automatizaciones. Una persona debe pulsar Enviar en cada correo.",
+    "description": "Estos permisos se aplican a acciones del calendario cuando lo pides, nunca a tareas programadas ni automatizaciones. Estos permisos del calendario no autorizan el envío de correos.",
     "empty": "Todavía nada.",
     "listLabel": "Permisos de acciones del calendario",
     "revokeError": "No se pudo revocar el permiso."
@@ -184,7 +184,7 @@
     "decidesWithin": "Decide acciones del calendario según tu nota y pregunta si tiene dudas",
     "sendsWhenAsked": "Gestiona el calendario cuando lo pides",
     "acting": "Ayuda con el calendario",
-    "description": "Estos permisos se aplican a acciones del calendario cuando lo pides, nunca a tareas programadas ni automatizaciones. Una persona debe pulsar Enviar en cada correo.",
+    "description": "Estos permisos se aplican a acciones del calendario cuando lo pides, nunca a tareas programadas ni automatizaciones. Estos permisos del calendario no autorizan el envío de correos.",
     "rowLabel": "Permisos de acciones del calendario",
     "revoke": "Revocar",
     "edit": "Editar",
@@ -478,6 +478,7 @@
     "statusAttention": "Requiere atención",
     "statusNotFinished": "Sin terminar",
     "statusOff": "Desactivado",
+    "sharedMailboxSetup": "Configura el acceso de los agentes y elige las acciones para el correo entrante",
     "noAgentMayUse": "Ningún agente puede usarlo todavía",
     "oneAgentMayUse": "1 agente puede usarlo",
     "agentsMayUse": "{{count}} agentes pueden usarlo",
@@ -797,10 +798,12 @@
   },
   "mailAutomation": {
     "title": "Acciones de carpetas",
-    "description": "Elige qué ocurre al recibir correo nuevo. Heredar usa la acción predeterminada del buzón.",
+    "description": "Elige qué agente lee el correo nuevo. Heredar usa el valor predeterminado del buzón. Las notificaciones existentes y las respuestas de Clientes conservan sus ajustes separados.",
     "default": "Todo el buzón",
     "inherit": "Heredar",
     "none": "Sin acción",
-    "permissionHint": "Solo están disponibles los agentes con acceso existente. Una persona debe pulsar Enviar en cada correo."
+    "permissionHint": "Solo están disponibles los agentes con acceso existente. Los permisos de envío y aprobación no cambian.",
+    "clientsResponder": "Las respuestas de Clientes se configuran por separado para {{name}}. Elegir un agente para el correo entrante le asigna los mensajes nuevos de esa carpeta. Sin acción conserva las respuestas de Clientes configuradas.",
+    "manageClients": "Gestionar respuestas de Clientes"
   }
 }

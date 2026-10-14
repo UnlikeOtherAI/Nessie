@@ -301,10 +301,13 @@ export const updateAgentTrigger = async (
   if (existing.type === 'scheduled' && input.config !== undefined && !parseScheduledCronConfig(normalizedConfig)) return null
   if (existing.type === 'interval' && input.config !== undefined && !parseIntervalMinutes(normalizedConfig)) return null
   const shouldPersistConfig = existing.type === 'webhook' ? input.config !== undefined || !extractWebhookApiKey(existing.config) : input.config !== undefined
+  const timingKeys = existing.type === 'interval' ? ['interval_minutes', 'until'] : ['cron', 'timezone', 'until']
+  const previousConfig = isJsonRecord(existing.config) ? existing.config : {}
+  const configRecord = isJsonRecord(normalizedConfig) ? normalizedConfig : {}
   const recompute = input.nextRunAt === undefined && input.config !== undefined
+    && timingKeys.some(key => previousConfig[key] !== configRecord[key])
   const nextRunAt = existing.type === 'scheduled' || existing.type === 'interval' ? input.nextRunAt === undefined ? recompute ? normalizeNextRunAt({ config: isJsonRecord(normalizedConfig) ? normalizedConfig : undefined, type: existing.type }) : undefined : input.nextRunAt === null ? null : normalizeNextRunAt({ config: isJsonRecord(normalizedConfig) ? normalizedConfig : undefined, nextRunAt: input.nextRunAt, type: existing.type }) : input.nextRunAt === undefined ? undefined : input.nextRunAt === null ? null : new Date(input.nextRunAt)
   const write = (tx: PrismaClient | Prisma.TransactionClient) => tx.agentTrigger.update({ where: { id: existing.id }, data: { name: input.name === undefined ? undefined : input.name, description: input.description === undefined ? undefined : input.description, enabled: status === 'paused' ? false : input.enabled, status, config: shouldPersistConfig ? normalizedConfig as Prisma.InputJsonValue : undefined, ...(targetChanged ? { targetChannelId: target.channelId, targetThreadId: target.threadId } : {}), nextRunAt } })
-  const configRecord = isJsonRecord(normalizedConfig) ? normalizedConfig : {}
   const trigger = Object.hasOwn(configRecord, 'todoTemplateId') && (input.config !== undefined || input.enabled === true)
     ? agentId
       ? await prisma.$transaction(async (tx) => {

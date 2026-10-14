@@ -18,6 +18,7 @@ import { fileServiceFor } from '../file-service.js'
 import type { BuiltinToolRuntimeContext } from '../tool-types.js'
 import { buildSpaceViewerPrincipal, resolveEffectiveUserId, resolveRunTeamId } from './access.js'
 import { readMarkdownAttachmentContent } from './knowledge-document-io.js'
+import { emailReplyKnowledgePageAllowed, emailReplyKnowledgeVersionAllowed } from './knowledge-email-reply-scope.js'
 
 /**
  * The gates every tool that hands a page's text to a model passes, in one
@@ -98,6 +99,7 @@ export const openReadablePage = async (
   const provider = createNativeKnowledgeProvider(context.prisma)
   const page = await provider.getPage(organizationId, pageId)
   if (!page) return { refused: `Knowledge page not found: ${pageId}` }
+  if (!emailReplyKnowledgePageAllowed(context, page)) return { refused: ACCESS_DENIED_MESSAGE }
   const space = await provider.getSpace(organizationId, page.spaceId)
   if (!space) return { refused: `Knowledge space not found for page: ${pageId}` }
 
@@ -135,6 +137,9 @@ export const loadReadableVersion = async (
   readable: ReadablePage,
   versionId: string,
 ): Promise<ReadableVersion | PageGateRefusal> => {
+  if (context.runContext?.emailTriggerReply && versionId !== readable.page.publishedVersionId) {
+    return { refused: ACCESS_DENIED_MESSAGE }
+  }
   const version = await context.prisma.knowledgePageVersion.findFirst({
     where: {
       id: versionId,
@@ -144,6 +149,7 @@ export const loadReadableVersion = async (
     select: VERSION_SELECT,
   })
   if (!version) return { refused: `Knowledge page version not found: ${versionId}` }
+  if (!emailReplyKnowledgeVersionAllowed(context, version)) return { refused: ACCESS_DENIED_MESSAGE }
   if (!canReadKnowledgePageVersion(version, readable.disclosureViewer)) return { refused: ACCESS_DENIED_MESSAGE }
   return version
 }

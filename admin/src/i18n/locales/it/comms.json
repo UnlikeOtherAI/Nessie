@@ -528,7 +528,7 @@
     "modeHelp": {
       "on_request": "Legge e prepara bozze quando qualcuno glielo chiede. Una persona approva tutto ciò che invia.",
       "draft": "Prepara una bozza di risposta per ogni nuovo messaggio. Una persona le approva una per una.",
-      "auto": "Risponde da solo ai nuovi messaggi. Passa la conversazione quando non può aiutare."
+      "auto": "Risponde da solo ai nuovi messaggi."
     },
     "roleFor": "Ruolo di {{agent}}",
     "unauthorized": "In pausa: la persona che ha impostato questo ruolo non gestisce più questo canale.",
@@ -546,7 +546,14 @@
     "changeError": "Impossibile salvare la modifica. Riprova.",
     "openActivity": "Apri l'attività degli agenti",
     "anAgent": "L'agente",
-    "emailIntro": "Gli agenti preparano risposte per {{label}}. Per ogni email una persona deve premere Invia.",
+    "questionChannelFor": "Chiedi ai colleghi in · {{agent}}",
+    "questionOff": "Non chiedere in un canale del progetto",
+    "questionHelp": "I colleghi possono condividere una risposta per il cliente indicato. La condivisione autorizza l’agente a rispondere usando quella risposta senza premere di nuovo Invia.",
+    "questionOpen": "Apri il canale delle domande",
+    "questionUnavailable": "Il canale delle domande salvato non è più disponibile.",
+    "questionToolDisabled": "Le domande ai colleghi sono disattivate per questo agente. Attiva lo strumento per le domande in",
+    "questionTools": "Strumenti dell’agente",
+    "emailIntro": "Gli agenti preparano risposte per {{label}}. Controlla le email proposte e inviale tu.",
     "emailModes": {
       "on_request": "Su richiesta",
       "draft": "Bozza"

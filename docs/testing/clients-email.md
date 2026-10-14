@@ -2,8 +2,9 @@
 
 Shared IMAP folder processing uses the same Clients responder and standing
 endpoint grant. A folder action naming another agent grants nothing and cannot
-create a second wake. No action suppresses provider body reads for unattended
-receive jobs; current folder policy is checked again before queued inference.
+create a second wake. Inbox No action leaves the separately configured Clients
+responder in place; No action for other folders suppresses unattended body reads.
+Current folder policy is checked again before queued inference.
 Provider-observed Spam/Junk flags default to no action, with only an explicit
 folder override for the existing responder permitting processing. Exact UID
 range continuations retain their own cursor and leave the INBOX import state
@@ -14,6 +15,11 @@ The Channels row and the connected mailbox's Clients enrollment doorway both
 reach the same channel details. Configure a same-team shared agent, choose
 **Drafts replies**, keep a live manager monitor and activate the channel.
 Ordinary personal mail and `mailbox_send` keep their existing consent flow.
+Ordinary Clients email always requires human Send, including legacy auto rows.
+Only a fresh run durably bound to an intentional human Share answer may use that
+answer in its original-customer reply without another Send; generic receipts,
+ordinary cards and private PA consent cannot supply that authority. See
+[the question continuation gate](clients-questions.md).
 
 Support draft approvals render the canonical read-only email form in the agent
 conversation. `GET /api/comms/approvals/:approvalId/draft` resolves recipients,

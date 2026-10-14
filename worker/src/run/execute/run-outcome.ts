@@ -246,16 +246,17 @@ export const handleRunLoopOutcome = async (
     : context.mailAutomation ? await judgeMailAutomationOutcome(input.inference.runUtility, {
     prompt: input.prompt, responseText, invocations: input.loopResult.invocations,
   }) : undefined
-  const rollingWatch = await resolveRollingWatch(deps, payload, context, {
+  const reactionWasTheAnswer = isContentlessAfterReacting(input.reacted, responseText)
+  const concludedQuietly = mailOutcome === 'silent'
+    || (!reactionWasTheAnswer && concludesQuietly(payload, responseText, context.run.triggerId))
+  const rollingWatch = concludedQuietly ? null : await resolveRollingWatch(deps, payload, context, {
     decide: input.inference.decide,
     responseText,
     runUtility: input.inference.runUtility,
   })
-  const reactionWasTheAnswer = isContentlessAfterReacting(input.reacted, responseText)
   // A prepared call that ran on its own has nothing to say: its answer is marked done.
   const markedDone = (input.loopResult.preparedCompleted === true && !input.reacted)
     || isMarkedDone(context.oneOnOnePlan, input.reacted, responseText)
-  const concludedQuietly = mailOutcome === 'silent' || (!reactionWasTheAnswer && concludesQuietly(payload, responseText))
 
   await completeRunExecution(deps, payload, context, input.planContext, {
     invocations: input.loopResult.invocations,

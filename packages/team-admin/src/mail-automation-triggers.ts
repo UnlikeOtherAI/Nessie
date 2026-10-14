@@ -1,7 +1,7 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
-import {
-  createAgentTrigger, ensurePersonalAssistantHomeInTransaction, resolveAgentConversation,
-} from '@nessie/team-admin'
+import { createAgentTrigger } from './trigger-create.js'
+import { ensurePersonalAssistantHomeInTransaction } from './personal-assistant-home.js'
+import { resolveAgentConversation } from './agent-conversation.js'
 import { isJsonRecord } from '@nessie/runtime'
 import type { ScheduledTriggerLaunchOrigin } from '@nessie/schemas'
 

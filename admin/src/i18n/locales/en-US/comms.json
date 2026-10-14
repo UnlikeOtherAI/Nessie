@@ -528,7 +528,7 @@
     "modeHelp": {
       "on_request": "Reads and drafts when somebody asks it. A person approves anything it sends.",
       "draft": "Drafts a reply to every new message. A person approves each one.",
-      "auto": "Answers new messages on its own. It hands over when it can't help."
+      "auto": "Answers new messages on its own."
     },
     "roleFor": "Role for {{agent}}",
     "unauthorized": "Paused: the person who set this role no longer manages this channel.",
@@ -546,7 +546,14 @@
     "changeError": "That change couldn't be saved. Try again.",
     "openActivity": "Open agent activity",
     "anAgent": "The agent",
-    "emailIntro": "Agents prepare replies for {{label}}. A person must press Send for every email.",
+    "questionChannelFor": "Ask colleagues in · {{agent}}",
+    "questionOff": "Do not ask a project channel",
+    "questionHelp": "Colleagues can share an answer for the named customer. Sharing authorizes the agent to reply using that answer without another Send.",
+    "questionOpen": "Open question channel",
+    "questionUnavailable": "The saved question channel is no longer available.",
+    "questionToolDisabled": "Asking colleagues is disabled for this agent. Enable its question tool in",
+    "questionTools": "Agent tools",
+    "emailIntro": "Agents prepare replies for {{label}}. Review proposed emails and send them yourself.",
     "emailModes": {
       "on_request": "On request",
       "draft": "Draft"

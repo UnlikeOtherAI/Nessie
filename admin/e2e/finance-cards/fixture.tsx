@@ -147,6 +147,9 @@ if (new URLSearchParams(location.search).get('scenario') === 'conversation-ui') 
         <div style={{ background: 'var(--bg)', minHeight: '100vh', padding: '16px' }}>
           <div style={{ display: 'grid', gap: '20px', maxWidth: '520px' }}>
             <WhereAmI />
+            {new URLSearchParams(location.search).get('scenario') === 'clients-question' ? (
+              <Case card={cards.customerQuestion} name="customer-question" />
+            ) : <>
             <Case card={cards.quickChips} name="quick-chips" />
             <Case card={cards.quickRows} name="quick-rows" />
             <Case card={cards.formMultiple} name="form-multiple" />
@@ -172,6 +175,7 @@ if (new URLSearchParams(location.search).get('scenario') === 'conversation-ui') 
             <div data-testid="todo-completed">
               <TodoProgressCardView todo={completedTodo} todoId={completedTodo.id} unavailable={false} />
             </div>
+            </>}
           </div>
         </div>
       </MemoryRouter>

@@ -8,6 +8,7 @@ export const translationNamespaces = [
   'workflowTools', 'settingsConnections', 'deepWater', 'deepCrm', 'dashboards', 'executors',
   'hubspotSync', 'statusSentences', 'specialistTeams', 'commsCrm', 'commsSavedReplies', 'commsNewsletter', 'modelTiers',
   'agentSetup',
+  'emailTriggerReplies',
   'agentStore',
   'computersHome',
   'computerPage',

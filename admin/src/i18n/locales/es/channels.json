@@ -575,7 +575,21 @@
       "secretPageHelp": "Va directamente al campo de contraseña de {{host}}. {{agent}} nunca la ve y no se guarda en este chat.",
       "secretProvided": "Proporcionado",
       "secretNotProvided": "No proporcionado",
-      "theAgent": "El agente"
+      "theAgent": "El agente",
+      "customerQuestion": {
+        "title": "Respuesta para un cliente",
+        "subtitle": "Al compartir, autorizas al agente a usar tu respuesta para responder a este cliente sin volver a pulsar Enviar.",
+        "resuming": "Respuesta compartida; el agente del cliente continúa.",
+        "customer": "Cliente",
+        "receivedBy": "Recibido por",
+        "subject": "Asunto",
+        "answer": "Respuesta para compartir con este cliente",
+        "share": "Compartir respuesta",
+        "shared": "Respuesta compartida",
+        "customerMessage": "Mensaje del cliente",
+        "unavailable": "Esta pregunta del cliente ya no está disponible. Revisa la última pregunta antes de compartir una respuesta.",
+        "accessUnavailable": "El acceso no está disponible temporalmente. Tu respuesta no se ha compartido. Inténtalo de nuevo."
+      }
     },
     "documentTarget": {
       "aria": "Cambiar dónde se guarda este documento",
@@ -1099,6 +1113,9 @@
     "agentChangeFailed": "No se pudieron cambiar los agentes.",
     "add": "Añadir",
     "addAgentToChannel": "Añadir {{name}} al canal",
+    "agentBindingDifferentTeam": "Este agente pertenece a otro equipo. Elige un agente del equipo de este canal.",
+    "agentBindingPrivate": "Los agentes privados no pueden trabajar en canales compartidos. Cambia la visibilidad del agente a Equipo antes de añadirlo.",
+    "agentBindingReadOnly": "Los agentes no pueden trabajar en un canal de solo lectura. Permite que los miembros publiquen antes de añadir un agente.",
     "removeAgentFromChannel": "Quitar {{name}} del canal",
     "decisionsSaveFailed": "No se pudieron guardar las decisiones.",
     "channelChangeFailed": "No se pudo cambiar el canal.",

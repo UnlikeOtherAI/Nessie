@@ -12,7 +12,7 @@
     "edit": "Edit",
     "save": "Save",
     "cancel": "Cancel",
-    "description": "These permissions apply to calendar actions when you ask, never to schedules or automations. A person must press Send for every email.",
+    "description": "These permissions apply to calendar actions when you ask, never to schedules or automations. These calendar permissions do not authorize sending email.",
     "empty": "Nothing yet.",
     "listLabel": "Calendar action permissions",
     "revokeError": "Could not revoke it."
@@ -184,7 +184,7 @@
     "decidesWithin": "Decides calendar actions within your note, and asks when unsure",
     "sendsWhenAsked": "Handles calendar actions whenever you ask",
     "acting": "Calendar assistance",
-    "description": "These permissions apply to calendar actions when you ask, never to schedules or automations. A person must press Send for every email.",
+    "description": "These permissions apply to calendar actions when you ask, never to schedules or automations. These calendar permissions do not authorize sending email.",
     "rowLabel": "Calendar action permissions",
     "revoke": "Revoke",
     "edit": "Edit",
@@ -478,6 +478,7 @@
     "statusAttention": "Needs attention",
     "statusNotFinished": "Not finished",
     "statusOff": "Turned off",
+    "sharedMailboxSetup": "Set up agent access and choose incoming mail actions",
     "noAgentMayUse": "No agent may use this yet",
     "oneAgentMayUse": "1 agent may use this",
     "agentsMayUse": "{{count}} agents may use this",
@@ -797,10 +798,12 @@
   },
   "mailAutomation": {
     "title": "Folder actions",
-    "description": "Choose what happens when new email arrives. Inherit uses the whole-mailbox default.",
+    "description": "Choose which agent reads new email. Inherit uses the whole-mailbox default. Existing notifications and Clients replies keep their separate settings.",
     "default": "Whole mailbox",
     "inherit": "Inherit",
     "none": "No action",
-    "permissionHint": "Only agents with existing access are available. A person must press Send for every email."
+    "permissionHint": "Only agents with existing access are available. Sending and approval permissions stay unchanged.",
+    "clientsResponder": "Clients replies are separately configured for {{name}}. Selecting an incoming agent sends that folder’s new mail to the agent instead. No action leaves the configured Clients replies in place.",
+    "manageClients": "Manage Clients replies"
   }
 }

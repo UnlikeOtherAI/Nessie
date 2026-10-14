@@ -11,7 +11,7 @@ import {
   CommsNoteInputSchema,
   type CommsLifecycleStage,
 } from '@nessie/schemas'
-import { commsReplyLimit, commsReplyWindow } from '@nessie/team-admin'
+import { appendCommsConversationNote, commsReplyLimit, commsReplyWindow } from '@nessie/team-admin'
 import { z } from 'zod'
 
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
@@ -311,22 +311,9 @@ export const registerCustomerCommsConversationRoutes = (
     if (!access?.permissions.canNote) {
       return sendApiError(reply, 404, 'NOT_FOUND', 'Conversation not found')
     }
-    const note = await prisma.$transaction(async (tx) => {
-      const created = await tx.commsMessage.create({
-        data: {
-          conversationId: params.id,
-          kind: 'note',
-          body: input.body,
-          authorUserId: actor.actor.actorId,
-          occurredAt: new Date(),
-        },
-      })
-      await tx.commsConversation.update({
-        where: { id: params.id },
-        data: { revision: { increment: 1 }, sendFenceRevision: { increment: 1 } },
-      })
-      return created
-    })
+    const note = await prisma.$transaction(tx => appendCommsConversationNote(tx, {
+      conversationId: params.id, body: input.body, authorUserId: actor.actor.actorId,
+    }))
     return createApiResponse({ id: note.id })
   })
 
