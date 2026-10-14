@@ -109,7 +109,7 @@
   },
   "target": {
     "workflow": "Pracovní postup {{id}}",
-    "agentInChannel": "{{agent}} v #{{channel}}",
+    "agentInChannel": "{{agent}} v {{channel}}",
     "agent": "agent {{id}}",
     "workflowLower": "pracovní postup {{id}}",
     "unassigned": "nepřiřazeno"
@@ -995,6 +995,9 @@
     "automaticUnavailable": "Automatické odpovědi nejsou pro tohoto poskytovatele dostupné.",
     "loading": "Načítání spouštěčů…",
     "loadError": "Spouštěče nelze načíst.",
-    "incomingInboxOverride": "Akce složky Doručená pošta"
+    "incomingInboxOverride": "Akce složky Doručená pošta",
+    "destinationUnavailable": "Vyberte dostupný kanál v tomto týmu, ve kterém už agent působí.",
+    "destinationJoinRequired": "Člověk, který nastavil tento e-mailový spouštěč, se musí připojit k tomuto kanálu. Otevřete kanál a zkuste to znovu.",
+    "openChannelToJoin": "Otevřít kanál a připojit se"
   }
 }

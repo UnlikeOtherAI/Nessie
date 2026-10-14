@@ -43,6 +43,16 @@ const base = (title: string, overrides: Partial<AgentCardPresenter>): AgentCardP
   ...overrides,
 })
 
+export const permissionReviewCard = base('Review automatic replies', {
+  agentName: 'Personal Assistant',
+  blocks: [{ type: 'fields', items: [{ label: 'From', value: 'business@example.test' },
+    { label: 'Only reply to', value: 'hello@deepwater.test' },
+    { label: 'Project information', value: 'Project decisions' }] },
+  { type: 'text', markdown: 'Review the saved instructions and duration before allowing them.' }],
+  actions: [{ key: 'review', label: 'Review permission', style: 'primary', submits: false,
+    href: '/admin/automations/triggers/60000000-0000-4000-8000-000000000710' }],
+})
+
 const treatment: AgentCardChoiceBlock = {
   key: 'treatment',
   label: 'How should I treat purchases from Screwfix?',

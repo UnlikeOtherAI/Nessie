@@ -297,7 +297,7 @@ export const startWorker = async (
   const clientsSweeps = startClientsSweeps({
     abortSignal: abortController.signal,
     metaConfigured: clients.metaConfigured,
-    prisma,
+    prisma, realtimeTransport,
   })
   const sweeps = startWorkerSweeps({
     abortSignal: abortController.signal,

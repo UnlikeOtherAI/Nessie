@@ -1,3 +1,4 @@
+import { runQuestionDeliveryChecks } from './question-delivery-run.mjs'
 import assert from 'node:assert/strict'
 import { mkdir } from 'node:fs/promises'
 import { resolve } from 'node:path'
@@ -7,6 +8,7 @@ import { ADMIN_URL, REPO_ROOT } from '../navigation/lib/config.mjs'
 import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
 import { runHandoffChecks } from './handoff-run.mjs'
 import { runConnectChecks } from './connect-run.mjs'
+import { runPermissionReviewChecks } from './permission-review-run.mjs'
 
 /**
  * The finance agent's chat surfaces (docs/plans/2026-10-05-finance-agent/ui.md).
@@ -64,6 +66,11 @@ const open = async (browser, { height, locale = 'en-GB', touch = false, width })
 const admin = await startAdmin()
 const browser = await launchBrowser()
 try {
+  if (process.argv.includes('--question-delivery-only')) {
+    await runQuestionDeliveryChecks({ browser, shot })
+  } else if (process.argv.includes('--permission-only')) {
+    await runPermissionReviewChecks({ browser, shot })
+  } else {
   // ── Desktop, the whole page as it arrives ────────────────────────────────
   const desktop = await open(browser, { height: 1000, width: 1280 })
   const { page } = desktop
@@ -281,6 +288,7 @@ try {
   // ── Connecting an app that signs in with its own client ───────────────────
   await runConnectChecks({ browser, shot })
 
+  }
   console.log(`Finance cards proofs passed: ${written.join(', ')}`)
 } finally {
   await browser.close()

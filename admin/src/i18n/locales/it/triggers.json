@@ -109,7 +109,7 @@
   },
   "target": {
     "workflow": "Flusso di lavoro {{id}}",
-    "agentInChannel": "{{agent}} in #{{channel}}",
+    "agentInChannel": "{{agent}} in {{channel}}",
     "agent": "agente {{id}}",
     "workflowLower": "flusso di lavoro {{id}}",
     "unassigned": "non assegnato"
@@ -995,6 +995,9 @@
     "automaticUnavailable": "Le risposte automatiche non sono disponibili per questo provider.",
     "loading": "Caricamento dei trigger…",
     "loadError": "Non è stato possibile caricare i trigger.",
-    "incomingInboxOverride": "Azione della cartella Posta in arrivo"
+    "incomingInboxOverride": "Azione della cartella Posta in arrivo",
+    "destinationUnavailable": "Scegli un canale accessibile di questo team in cui l’agente sia già presente.",
+    "destinationJoinRequired": "La persona che ha configurato questo trigger e-mail deve unirsi a questo canale. Apri il canale e riprova.",
+    "openChannelToJoin": "Apri il canale per unirti"
   }
 }

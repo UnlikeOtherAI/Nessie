@@ -1,17 +1,21 @@
-import type { Dispatch, SetStateAction } from 'react'
+import { useEffect, useRef, type Dispatch, type SetStateAction } from 'react'
 import { useTranslation } from 'react-i18next'
+import { Link } from 'react-router-dom'
 import { Notice } from '../../primitives/Notice'
 import { Switch } from '../../primitives/Switch'
 import { fieldLabelClass, type TriggerFormState } from './trigger-config'
 
 /** Metadata and the save act of the shared builder; derived sources own their state elsewhere. */
 export const TriggerEditorFooter = ({ form, setForm, error, submitting, mode,
-  managedEmailSource, saveBlocked, onClose }: {
+  managedEmailSource, saveBlocked, joinChannelId, onClose }: {
   form: TriggerFormState; setForm: Dispatch<SetStateAction<TriggerFormState>>; error: string | null
   submitting: boolean; mode: 'edit' | 'create'; managedEmailSource: boolean; onClose: () => void
   saveBlocked?: boolean
+  joinChannelId?: string | null
 }) => {
   const { t } = useTranslation('triggers')
+  const joinLink = useRef<HTMLAnchorElement>(null)
+  useEffect(() => { if (joinChannelId) joinLink.current?.focus() }, [joinChannelId])
   return <>
     {!managedEmailSource ? <div className="grid gap-1.5">
       <label className={fieldLabelClass} htmlFor="trigger-description">
@@ -21,7 +25,12 @@ export const TriggerEditorFooter = ({ form, setForm, error, submitting, mode,
         onChange={event => setForm(current => ({ ...current, description: event.target.value }))}
         placeholder={t('editor.notesPlaceholder')} />
     </div> : null}
-    {error ? <Notice padding="lg" radius="xl" role="alert" tone="danger">{error}</Notice> : null}
+    {error ? <Notice padding="lg" radius="xl" role="alert" tone="danger">{error}
+      {joinChannelId ? <Link ref={joinLink} data-testid="email-join-channel" className="admin-link mt-2 block"
+        to={'/channels/' + joinChannelId}>
+        {t('emailReceived.openChannelToJoin')}
+      </Link> : null}
+    </Notice> : null}
     <div className="flex items-center justify-between gap-3 pt-1">
       {!managedEmailSource ? <label className="flex items-center gap-2 text-sm text-[color:var(--tx2)]">
         <Switch checked={form.enabled} label={form.enabled ? t('editor.disableTrigger') : t('editor.enableTrigger')}

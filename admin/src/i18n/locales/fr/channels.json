@@ -588,7 +588,14 @@
         "shared": "Réponse partagée",
         "customerMessage": "Message du client",
         "unavailable": "Cette question du client n’est plus disponible. Consultez la dernière question avant de partager une réponse.",
-        "accessUnavailable": "L’accès est temporairement indisponible. Votre réponse n’a pas été partagée. Réessayez."
+        "accessUnavailable": "L’accès est temporairement indisponible. Votre réponse n’a pas été partagée. Réessayez.",
+        "delivery": {
+          "resuming": "Réponse partagée ; l’agent du client reprend.",
+          "sent": "Réponse envoyée à ce client.",
+          "access_required": "La réponse s’est arrêtée car l’accès n’a pas pu être confirmé. Demandez à un gestionnaire du compte de vérifier l’accès ; votre réponse partagée est enregistrée.",
+          "review_required": "La réponse doit être vérifiée. Demandez à un gestionnaire du compte de la vérifier dans l’activité du client.",
+          "stopped": "La réponse n’a pas été envoyée. Demandez à un gestionnaire du compte de vérifier l’activité du client ; votre réponse partagée est enregistrée."
+        }
       }
     },
     "documentTarget": {

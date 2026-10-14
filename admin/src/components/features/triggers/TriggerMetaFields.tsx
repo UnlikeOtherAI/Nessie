@@ -13,7 +13,7 @@ import {
   type TriggerFormState,
   type TriggerTargetKind,
 } from './trigger-config'
-import { getWorkflowInstallationLabel } from './trigger-presentation'
+import { formatTriggerChannel, getWorkflowInstallationLabel } from './trigger-presentation'
 import { holdsAgentOnlyTriggerTypes } from './trigger-holders'
 import { TriggerTypePicker } from './TriggerTypePicker'
 import { agentSelectionLabel } from '../../shared/AgentVisibilityPill'
@@ -236,7 +236,7 @@ export const TriggerMetaFields = ({
           ) : null}
           {agentChannels.map((channel) => (
             <option key={channel.id} value={channel.id}>
-              {channel.label}
+              {formatTriggerChannel(channel)}
             </option>
           ))}
         </select>
