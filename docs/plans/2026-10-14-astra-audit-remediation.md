@@ -12,7 +12,7 @@ Last reconciled: 2026-10-14. Scope: every distinct issue, concern and coding-pra
 - Implementation integration branch in each repository: `fix/sol-audit-integration-20261014`.
 - First source prerequisites integrated and pushed: MCP selected-team reach and the shared catalogue predicate (`a5bc9ddaf`, `da6a98c69`). Runtime verification and remaining N-11 credential-target containment are pending; no issue closed.
 - Boundaries checkpoint `7a74cd57a` reviewed and integrated/pushed as `c6d75b467`; follow-up fixes and corrected runtime checks remain open. Integration alone closes no issue.
-- Heavy validation at23:25UTC: boundary frozen9119f964a/API runner87877 active;606 migrations, client7/MCP11/worker16 PASS0skip, worker build valid cache HIT. Knowledge15 unchanged was not repeated. UOA API holds the other slot: Auth build and previous HTML/CSP cases now pass, full corrected API run still active. Identity156API/typecheck36 passed and released. Admin final gate waits coherent nullable-profile consumers. No third compiler.
+- Heavy validation at23:30UTC: boundary9119 settled API194pass3fail0skip/197; worker16/client7/MCP11 PASS0skip. Owner retains one slot for concrete corrections and narrow rerun; no repeated unchanged builds. UOA retains second slot for serial PostgreSQL/upgrade/race checks after corrected API unit2661PASS3skip/Auth build PASS. Identity released; Admin final gate waits nullable consumer checkpoint. No third compiler.
 - UOA restart completed: old turns stopped and were archived after handoff. CLI history forks use each original UOA worktree/branch, `danger-full-access` and approval policy `never`; both verified write access and retained dirty work. App metadata can show these CLI sessions as notLoaded while they run; monitor their CLI sessions/logs instead of starting competing app turns.
 
 The complete collected reports, including superseded observations and stated gaps, are preserved in [reviewer evidence](2026-10-14-astra-audit-evidence.json). Deduplication does not erase an original report. New findings receive new stable IDs; do not silently drop, renumber or mark them fixed.
@@ -524,7 +524,7 @@ Each writer owns a dedicated `.worktrees/sol-audit-fixes-<scope>-20261014` check
 ## UnlikeOtherAuthenticator issues
 
 - [ ] **U-01 — User access tokens contain live domain backend bearer**
-  - Priority / evidence: P1; Source-backed. Owner: U-api. Status: cumulative API source through b95098a6 reviewed and integrated/pushed with the Admin series. Pinned focused evidence is recorded below; broader default harness built successfully but ended2586pass75fail3skip, so corrected regressions, combined acceptance and required CI remain pending.
+  - Priority / evidence: P1; Source-backed. Owner: U-api. Status: cumulative API source through b95098a6 reviewed and integrated/pushed with the Admin series. Pinned focused evidence is recorded below; corrected default harness at5de6df8c now passes2661tests across397files with3existing domain-role skips and Auth assets/SSR build PASS. Real PostgreSQL race/upgrade coverage, combined acceptance and required CI remain pending.
   - Source: `API/src/services/domain-secret.service.ts:127`; `API/src/routes/auth/token-exchange.ts:225`; `API/src/services/token-signing.service.ts:31`; `API/src/services/refresh-token.service.ts:208`.
   - Usability acceptance: Replace secret claim with non-secret identity, test refresh and relying products, and plan exposure cleanup/rotation without silently breaking sign-in.
   - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
@@ -532,19 +532,19 @@ Each writer owns a dedicated `.worktrees/sol-audit-fixes-<scope>-20261014` check
   - Rollout review22:49: cd3514c7 removes request-path family conversion and adds bridge/stable storage separation plus CLI reader-floor checks. Parent holds acceptance: deploy-main accepts stable mode via enum validation alone; stable writers can emit incompatible IDs before pre-bridge readers retire, whereas the CLI check happens only at later cleanup. Queued enforced compatible-reader floor before stable writer/traffic activation and staged-transition regression. No production action was performed. Owner reports fa539978 API/shared builds, Prisma validation/generation and all206 migrations passed on an isolated Fedora database; serial runtime/RLS gate is active, not accepted complete.
 
 - [ ] **U-02 — Website password login ignores enabled authentication methods**
-  - Priority / evidence: P1; Source-backed. Owner: U-api. Status: cumulative API source through b95098a6 reviewed and integrated/pushed with the Admin series. Pinned focused evidence is recorded below; broader default harness built successfully but ended2586pass75fail3skip, so corrected regressions, combined acceptance and required CI remain pending.
+  - Priority / evidence: P1; Source-backed. Owner: U-api. Status: cumulative API source through b95098a6 reviewed and integrated/pushed with the Admin series. Pinned focused evidence is recorded below; corrected default harness at5de6df8c now passes2661tests across397files with3existing domain-role skips and Auth assets/SSR build PASS. Real PostgreSQL race/upgrade coverage, combined acceptance and required CI remain pending.
   - Source: `API/src/routes/auth/login.ts:73`.
   - Usability acceptance: Disabled methods are refused; configured password/social paths and second-factor completion remain usable.
   - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
 
 - [ ] **U-03 — Email login code is not bound to originating client and method policy**
-  - Priority / evidence: P1; Source-backed. Owner: U-api. Status: cumulative API source through b95098a6 reviewed and integrated/pushed with the Admin series. Pinned focused evidence is recorded below; broader default harness built successfully but ended2586pass75fail3skip, so corrected regressions, combined acceptance and required CI remain pending.
+  - Priority / evidence: P1; Source-backed. Owner: U-api. Status: cumulative API source through b95098a6 reviewed and integrated/pushed with the Admin series. Pinned focused evidence is recorded below; corrected default harness at5de6df8c now passes2661tests across397files with3existing domain-role skips and Auth assets/SSR build PASS. Real PostgreSQL race/upgrade coverage, combined acceptance and required CI remain pending.
   - Source: `API/src/services/login-code.service.ts:109`; `API/src/routes/auth/auth-verify-code.ts:66`.
   - Usability acceptance: Reject reuse across clients/configs; legitimate email-code login and approved presentation-only config variants succeed.
   - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
 
 - [ ] **U-04 — Native password login skips bans and email allowlists**
-  - Priority / evidence: P1; Source-backed. Owner: U-api. Status: cumulative API source through b95098a6 reviewed and integrated/pushed with the Admin series. Pinned focused evidence is recorded below; broader default harness built successfully but ended2586pass75fail3skip, so corrected regressions, combined acceptance and required CI remain pending.
+  - Priority / evidence: P1; Source-backed. Owner: U-api. Status: cumulative API source through b95098a6 reviewed and integrated/pushed with the Admin series. Pinned focused evidence is recorded below; corrected default harness at5de6df8c now passes2661tests across397files with3existing domain-role skips and Auth assets/SSR build PASS. Real PostgreSQL race/upgrade coverage, combined acceptance and required CI remain pending.
   - Source: `API/src/routes/oauth/login.ts:79`; `API/src/services/ban-policy.service.ts:100`.
   - Usability acceptance: Blocked users cannot obtain codes; authorized native users retain normal factors, callbacks and app revision checks.
   - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
@@ -556,25 +556,25 @@ Each writer owns a dedicated `.worktrees/sol-audit-fixes-<scope>-20261014` check
   - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
 
 - [ ] **U-06 — Open self-join restores a removed team administrator role**
-  - Priority / evidence: P1; Source-backed. Owner: U-api. Status: cumulative API source through b95098a6 reviewed and integrated/pushed with the Admin series. Pinned focused evidence is recorded below; broader default harness built successfully but ended2586pass75fail3skip, so corrected regressions, combined acceptance and required CI remain pending.
+  - Priority / evidence: P1; Source-backed. Owner: U-api. Status: cumulative API source through b95098a6 reviewed and integrated/pushed with the Admin series. Pinned focused evidence is recorded below; corrected default harness at5de6df8c now passes2661tests across397files with3existing domain-role skips and Auth assets/SSR build PASS. Real PostgreSQL race/upgrade coverage, combined acceptance and required CI remain pending.
   - Source: `API/src/services/team.service.members.ts:356`; `API/src/services/team.service.members.ts:447`.
   - Usability acceptance: Self-join restores ordinary allowed membership, not revoked privileges; explicit admin promotion still works.
   - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
 
 - [ ] **U-07 — Delegation mapping changes race with token issuance**
-  - Priority / evidence: P2; Source-backed. Owner: U-api. Status: cumulative API source through b95098a6 reviewed and integrated/pushed with the Admin series. Pinned focused evidence is recorded below; broader default harness built successfully but ended2586pass75fail3skip, so corrected regressions, combined acceptance and required CI remain pending.
+  - Priority / evidence: P2; Source-backed. Owner: U-api. Status: cumulative API source through b95098a6 reviewed and integrated/pushed with the Admin series. Pinned focused evidence is recorded below; corrected default harness at5de6df8c now passes2661tests across397files with3existing domain-role skips and Auth assets/SSR build PASS. Real PostgreSQL race/upgrade coverage, combined acceptance and required CI remain pending.
   - Source: `API/src/services/confidential-delegation.service.ts:324`; `API/src/services/confidential-token-exchange.service.ts:179`.
   - Usability acceptance: Revocation/scope reduction serializes with new grants; normal exchange does not deadlock and issued-token TTL contract stays explicit.
   - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
 
 - [ ] **U-08 — Chained exchange rejects supported subfolder service identities**
-  - Priority / evidence: P2; Source-backed. Owner: U-api. Status: cumulative API source through b95098a6 reviewed and integrated/pushed with the Admin series. Pinned focused evidence is recorded below; broader default harness built successfully but ended2586pass75fail3skip, so corrected regressions, combined acceptance and required CI remain pending.
+  - Priority / evidence: P2; Source-backed. Owner: U-api. Status: cumulative API source through b95098a6 reviewed and integrated/pushed with the Admin series. Pinned focused evidence is recorded below; corrected default harness at5de6df8c now passes2661tests across397files with3existing domain-role skips and Auth assets/SSR build PASS. Real PostgreSQL race/upgrade coverage, combined acceptance and required CI remain pending.
   - Source: `API/src/services/confidential-chained-token-exchange.service.ts:138`; `Docs/brief.md:2984`.
   - Usability acceptance: Canonical mounted services authenticate without conflating hostname-only or sibling mount identities.
   - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
 
 - [ ] **U-09 — Cross-product invite links fail origin-only scope check**
-  - Priority / evidence: P2; Source-backed. Owner: U-api. Status: cumulative API source through b95098a6 reviewed and integrated/pushed with the Admin series. Pinned focused evidence is recorded below; broader default harness built successfully but ended2586pass75fail3skip, so corrected regressions, combined acceptance and required CI remain pending.
+  - Priority / evidence: P2; Source-backed. Owner: U-api. Status: cumulative API source through b95098a6 reviewed and integrated/pushed with the Admin series. Pinned focused evidence is recorded below; corrected default harness at5de6df8c now passes2661tests across397files with3existing domain-role skips and Auth assets/SSR build PASS. Real PostgreSQL race/upgrade coverage, combined acceptance and required CI remain pending.
   - Source: `API/src/services/team-invite-link.service.ts:423`; `API/src/routes/auth/auth-select-team.ts:207`.
   - Usability acceptance: Recognized products redeem valid links with current membership/product checks; unrelated domains stay denied.
   - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
@@ -586,7 +586,7 @@ Each writer owns a dedicated `.worktrees/sol-audit-fixes-<scope>-20261014` check
   - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
 
 - [ ] **U-11 — Domain count compares ACTIVE with persisted active**
-  - Priority / evidence: P2; Mismatch source-backed; presentation unverified. Owner: U-api. Status: cumulative API source through b95098a6 reviewed and integrated/pushed with the Admin series. Pinned focused evidence is recorded below; broader default harness built successfully but ended2586pass75fail3skip, so corrected regressions, combined acceptance and required CI remain pending.
+  - Priority / evidence: P2; Mismatch source-backed; presentation unverified. Owner: U-api. Status: cumulative API source through b95098a6 reviewed and integrated/pushed with the Admin series. Pinned focused evidence is recorded below; corrected default harness at5de6df8c now passes2661tests across397files with3existing domain-role skips and Auth assets/SSR build PASS. Real PostgreSQL race/upgrade coverage, combined acceptance and required CI remain pending.
   - Source: `Domain creation/schema and internal-admin dashboard projection`.
   - Usability acceptance: Verify actual displayed count and correct it without conflating entity lifecycle and domain status.
   - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
@@ -640,7 +640,7 @@ Each writer owns a dedicated `.worktrees/sol-audit-fixes-<scope>-20261014` check
   - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
 
 - [ ] **U-20 — Bulkhead releases slot on disconnect before work ends**
-  - Priority / evidence: Triage; Unverified. Owner: U-api. Status: cumulative API source through b95098a6 reviewed and integrated/pushed with the Admin series. Pinned focused evidence is recorded below; broader default harness built successfully but ended2586pass75fail3skip, so corrected regressions, combined acceptance and required CI remain pending.
+  - Priority / evidence: Triage; Unverified. Owner: U-api. Status: cumulative API source through b95098a6 reviewed and integrated/pushed with the Admin series. Pinned focused evidence is recorded below; corrected default harness at5de6df8c now passes2661tests across397files with3existing domain-role skips and Auth assets/SSR build PASS. Real PostgreSQL race/upgrade coverage, combined acceptance and required CI remain pending.
   - Source: `API/src/middleware/product-api-bulkhead.ts`; `API transaction wrapper`.
   - Usability acceptance: Disconnected work cannot evade concurrency cap; cancellation and new legitimate requests remain responsive.
   - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
@@ -652,19 +652,19 @@ Each writer owns a dedicated `.worktrees/sol-audit-fixes-<scope>-20261014` check
   - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
 
 - [ ] **U-22 — Billing scheduler availability may depend incorrectly on Stripe deployment gates**
-  - Priority / evidence: Triage; owner reports source-confirmed deployment mismatch, parent validation pending. Owner: U-api. Status: cumulative API source through b95098a6 reviewed and integrated/pushed with the Admin series. Pinned focused evidence is recorded below; broader default harness built successfully but ended2586pass75fail3skip, so corrected regressions, combined acceptance and required CI remain pending.
+  - Priority / evidence: Triage; owner reports source-confirmed deployment mismatch, parent validation pending. Owner: U-api. Status: cumulative API source through b95098a6 reviewed and integrated/pushed with the Admin series. Pinned focused evidence is recorded below; corrected default harness at5de6df8c now passes2661tests across397files with3existing domain-role skips and Auth assets/SSR build PASS. Real PostgreSQL race/upgrade coverage, combined acceptance and required CI remain pending.
   - Source: `API billing schedulers`; `Docs/deployment.md`.
   - Usability acceptance: Required background jobs progress in supported deployments without introducing needless always-on costs.
   - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
 
 - [ ] **U-23 — RLS documentation describes savepoints while code reuses outer transaction**
-  - Priority / evidence: Docs; Confirmed documentation contradiction. Owner: U-api. Status: cumulative API source through b95098a6 reviewed and integrated/pushed with the Admin series. Pinned focused evidence is recorded below; broader default harness built successfully but ended2586pass75fail3skip, so corrected regressions, combined acceptance and required CI remain pending.
+  - Priority / evidence: Docs; Confirmed documentation contradiction. Owner: U-api. Status: cumulative API source through b95098a6 reviewed and integrated/pushed with the Admin series. Pinned focused evidence is recorded below; corrected default harness at5de6df8c now passes2661tests across397files with3existing domain-role skips and Auth assets/SSR build PASS. Real PostgreSQL race/upgrade coverage, combined acceptance and required CI remain pending.
   - Source: `API/src/db/tenant-context.ts`; `RLS documentation`.
   - Usability acceptance: Correct the contract so future callers understand rollback/atomicity; do not change transactions to match obsolete prose.
   - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
 
 - [ ] **U-24 — Role/token documentation mixes historical and shipped shapes**
-  - Priority / evidence: Docs; Confirmed documentation contradiction. Owner: U-api. Status: cumulative API source through b95098a6 reviewed and integrated/pushed with the Admin series. Pinned focused evidence is recorded below; broader default harness built successfully but ended2586pass75fail3skip, so corrected regressions, combined acceptance and required CI remain pending.
+  - Priority / evidence: Docs; Confirmed documentation contradiction. Owner: U-api. Status: cumulative API source through b95098a6 reviewed and integrated/pushed with the Admin series. Pinned focused evidence is recorded below; corrected default harness at5de6df8c now passes2661tests across397files with3existing domain-role skips and Auth assets/SSR build PASS. Real PostgreSQL race/upgrade coverage, combined acceptance and required CI remain pending.
   - Source: `Docs/brief.md`; `role/ACL and ReBAC documents`.
   - Usability acceptance: Clearly label superseded requirements; preserve historical content under repository rules and current integrator guidance.
   - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
@@ -676,13 +676,13 @@ Each writer owns a dedicated `.worktrees/sol-audit-fixes-<scope>-20261014` check
   - Closure evidence: source commit `da1be8a0`, upstream merge `ab432f1d`, parent integration/push `40ce1133`. Orchestrator reviewed resolver, verifier and actual org-guard regression changes; definitive unsafe/private/mixed/invalid destinations and invalid signatures remain rejected. PR reports 80/80 focused tests with zero skips, API typecheck and scoped lint on Maxis. GitHub CI Dependency audit and API tests (Postgres) both verified SUCCESS. These checks were not rerun by this orchestrator; final combined integration remains covered by release gates. This is a real finding fixed upstream, not a falsified hypothesis.
 
 - [ ] **U-26 — Native account verification may mask database outages**
-  - Priority / evidence: Triage; Unverified. Owner: U-api. Status: cumulative API source through b95098a6 reviewed and integrated/pushed with the Admin series. Pinned focused evidence is recorded below; broader default harness built successfully but ended2586pass75fail3skip, so corrected regressions, combined acceptance and required CI remain pending.
+  - Priority / evidence: Triage; Unverified. Owner: U-api. Status: cumulative API source through b95098a6 reviewed and integrated/pushed with the Admin series. Pinned focused evidence is recorded below; corrected default harness at5de6df8c now passes2661tests across397files with3existing domain-role skips and Auth assets/SSR build PASS. Real PostgreSQL race/upgrade coverage, combined acceptance and required CI remain pending.
   - Source: `Native account verification`; `API security report`.
   - Usability acceptance: Distinguish unavailable service from invalid credentials without user enumeration.
   - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
 
 - [ ] **U-27 — Native password throttling lacks website account-based limits**
-  - Priority / evidence: Triage; Unverified. Owner: U-api. Status: cumulative API source through b95098a6 reviewed and integrated/pushed with the Admin series. Pinned focused evidence is recorded below; broader default harness built successfully but ended2586pass75fail3skip, so corrected regressions, combined acceptance and required CI remain pending.
+  - Priority / evidence: Triage; Unverified. Owner: U-api. Status: cumulative API source through b95098a6 reviewed and integrated/pushed with the Admin series. Pinned focused evidence is recorded below; corrected default harness at5de6df8c now passes2661tests across397files with3existing domain-role skips and Auth assets/SSR build PASS. Real PostgreSQL race/upgrade coverage, combined acceptance and required CI remain pending.
   - Source: `API/src/routes/oauth/login.ts and rate-limit helpers`.
   - Usability acceptance: Prevent distributed guessing while avoiding unjustified lockout or breaking shared-network native clients.
   - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
@@ -695,13 +695,13 @@ Each writer owns a dedicated `.worktrees/sol-audit-fixes-<scope>-20261014` check
   - Usability: legitimate custom roles and default Owner/Admin parity remain available; protected ownership is preserved. No UI changed and no new browser run was needed for this disposition.
 
 - [ ] **U-29 — Native app policy/factor enrollment may race security edits**
-  - Priority / evidence: Triage; Unverified. Owner: U-api. Status: cumulative API source through b95098a6 reviewed and integrated/pushed with the Admin series. Pinned focused evidence is recorded below; broader default harness built successfully but ended2586pass75fail3skip, so corrected regressions, combined acceptance and required CI remain pending.
+  - Priority / evidence: Triage; Unverified. Owner: U-api. Status: cumulative API source through b95098a6 reviewed and integrated/pushed with the Admin series. Pinned focused evidence is recorded below; corrected default harness at5de6df8c now passes2661tests across397files with3existing domain-role skips and Auth assets/SSR build PASS. Real PostgreSQL race/upgrade coverage, combined acceptance and required CI remain pending.
   - Source: `Native password app policy lock and finalization`.
   - Usability acceptance: Disabled/edited apps cannot commit unintended factor changes; existing legitimate setup remains recoverable.
   - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
 
 - [ ] **U-30 — Invite-link redemption may skip config and membership quotas**
-  - Priority / evidence: Triage; owner reports source-confirmed quota omission and suspended-membership restoration, parent validation pending. Owner: U-api. Status: cumulative API source through b95098a6 reviewed and integrated/pushed with the Admin series. Pinned focused evidence is recorded below; broader default harness built successfully but ended2586pass75fail3skip, so corrected regressions, combined acceptance and required CI remain pending.
+  - Priority / evidence: Triage; owner reports source-confirmed quota omission and suspended-membership restoration, parent validation pending. Owner: U-api. Status: cumulative API source through b95098a6 reviewed and integrated/pushed with the Admin series. Pinned focused evidence is recorded below; corrected default harness at5de6df8c now passes2661tests across397files with3existing domain-role skips and Auth assets/SSR build PASS. Real PostgreSQL race/upgrade coverage, combined acceptance and required CI remain pending.
   - Source: `API/src/services/team-invite-link.service.ts`; `email invite acceptance`.
   - Usability acceptance: All capacity/grant checks apply atomically while valid invites remain redeemable.
   - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
@@ -989,3 +989,10 @@ The original request for an exhaustive audit remains incomplete: enumeration is 
 - Boundary frozen9119f964a generated/applied606 migrations; client7/MCP11/worker16 PASS0skip, verified worker build cache HIT038762bf69d195d0. API runner87877 remains active, no aggregate result. Knowledge15 was intentionally not repeated on unchanged inputs.
 - UOA fixture correction5de6df8c reviewed/integrated/pusheda60d3e34. Checked stable client-ID expectations, explicit directory/revocation delegates, fresh transaction-client fixtures, lock-order assertions and preservation of all moved group/social cases. No production guard was weakened; the source harness inherits the normal30s test budget. Auth build and prior HTML/CSP cases now pass; complete corrected API suite remains running, not accepted yet.
 - Latest parent sources Nessie7df25fc06 and UOAa60d3e34 are pushed.105unique issues remain,2acceptedclosures103open. Individual issue notes and this reconciliation distinguish implemented, tested, integrated and final acceptance.
+
+## Unit gate accepted and remaining boundary failures at 2026-10-14 23:30 UTC
+
+- UOA complete normal API unit/source gate at5de6df8c passed397files/2661tests,3existing skips in domain-role.service.test.ts,248.37s,exit0 on Maxis; Auth assets/TypeScript/SSR build passed. Evidence884523f6 reviewed/integrated/pusheddd507105. This resolves all75 prior failures, not the separate real-database acceptance requirements.
+- Pinned legacy upgrade regressionec856936 reviewed/integrated8890a59a: builds isolated schema from a8daff44/200migrations, seeds retained legacy identity/avatar/membership, then applies206 and checks no fabricated historical provenance or outbox revisions. Audit schemas are retained; ordinary test cleanup unchanged. New upgrade/runtime suite is active, no result yet. Parent did not claim upgrade success.
+- Boundary frozen9119 finished API194pass3fail0skip/197, worker16/client7/MCP11 PASS0skip,40/41Turbo tasks37cached6m15s. Failures are revoked-membership fixture, Designer metadata expectation and spreadsheet live-share positive; owner diagnosing/correcting without weakening predicates, then reruns only failing coverage. Knowledge15 and unchanged builds are not repeated.
+- Both active validation owners remain boundary and UOA API. N03 actual API-backed consumer retirement and original-self avatar mutations still unfinished; Admin nullable-name rendering checks ongoing without a heavy slot.105issues remain,2closed103open.
