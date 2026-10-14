@@ -122,6 +122,18 @@ dbTest('manual trigger dispatch follows overlap admission before any worker star
   assert.equal(await prisma.agentTriggerDelivery.count({ where: { triggerId: trigger.id, status: 'skipped_overlap' } }), 1)
 })
 
+dbTest('historical execution proof cannot select a sibling team for the same starter', async (t) => {
+  const { prisma, actor, installation, sibling } = await seed(t)
+  const withheld = await prisma.workflowRun.create({ data: {
+    organizationId: actor.tenant.organizationId, installationId: installation.id,
+    startedByActorType: 'user', startedByActorId: actor.actor.actorId, summary: 'skipped_overlap:queued',
+    executionActorContext: { ...actor, tenant: { ...actor.tenant, teamId: sibling.id } },
+  } })
+  await sweepQueuedWorkflowRuns(prisma)
+  assert.equal(await prisma.queueJob.count({ where: { idempotencyKey: `workflow-run:start:${withheld.id}` } }), 0)
+  assert.equal((await prisma.workflowRun.findUniqueOrThrow({ where: { id: withheld.id } })).status, 'pending')
+})
+
 dbTest('a retry reason cannot impersonate a withheld reservation', async (t) => {
   const { prisma, actor, installation } = await seed(t)
   const original = await startWorkflowRunForActor(prisma, actor, installation.id, {})
