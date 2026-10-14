@@ -98,15 +98,36 @@ const startingContent = async (
   return prepareNewsletterContent(newsletterCampaignContent(await loadNewsletterCampaign(db, scope, start.campaignId)))
 }
 
+/**
+ * Who a new campaign is from: whoever the team's last one was from, since a
+ * team mostly sends from one mailbox under one name. The name is the team's;
+ * the mailbox comes along only when the person starting the campaign may send
+ * from it.
+ */
+const lastFrom = async (
+  db: NewsletterDb,
+  scope: NewsletterScope,
+): Promise<{ fromName?: string; senderConnectionId?: string }> => {
+  const last = await db.newsletterCampaign.findFirst({
+    where: { organizationId: scope.organizationId, teamId: scope.teamId, senderConnectionId: { not: null } },
+    orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+    select: { fromName: true, senderConnectionId: true },
+  })
+  if (!last?.senderConnectionId) return {}
+  const usable = await findNewsletterSender(db, scope, last.senderConnectionId)
+  return { fromName: last.fromName, ...(usable ? { senderConnectionId: last.senderConnectionId } : {}) }
+}
+
 export const createNewsletterCampaign = async (
   prisma: PrismaClient,
   scope: NewsletterScope,
   input: NewsletterCampaignCreate,
 ): Promise<NewsletterCampaign> => {
   if (input.listId) await requireList(prisma, scope, input.listId)
-  const content = await startingContent(prisma, scope, input.start)
+  const [content, from] = await Promise.all([startingContent(prisma, scope, input.start), lastFrom(prisma, scope)])
   return newsletterCampaignView(await prisma.newsletterCampaign.create({
     data: {
+      ...from,
       content: stored(content),
       createdByUserId: scope.userId,
       listId: input.listId,

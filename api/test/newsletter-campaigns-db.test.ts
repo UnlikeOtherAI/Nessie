@@ -191,6 +191,10 @@ dbTest('a draft is edited, duplicated and deleted; a sent campaign keeps everyth
   const draft = await f.draft({ listId: list.id, senderId: sender.id })
   assert.deepEqual(draft.sender, { address: sender.address, connectionId: sender.id, label: 'News' })
   const campaign = `${ROOT}/campaigns/${draft.id}`
+  // The next campaign is from whoever the last one was from: a monthly letter needs no choosing.
+  const next = await f.create({ name: 'November news' })
+  assert.deepEqual([next.sender?.connectionId, next.fromName], [sender.id, 'Acme Coffee'])
+  assert.equal((await f.send('DELETE', `${ROOT}/campaigns/${next.id}`, { delete: true })).statusCode, 204)
 
   // What a patch names must be this team's, and usable by the person.
   for (const [patch, code] of [

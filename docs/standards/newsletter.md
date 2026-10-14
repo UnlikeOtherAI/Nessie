@@ -149,6 +149,10 @@ that shows it.
   team already reads mail. A mailbox is offered (`GET …/newsletter/senders`)
   when it belongs to the selected team, is active, and the caller may send
   from it.
+- **A new campaign is from whoever the last one was from.** A team mostly
+  sends from one mailbox under one name, so a new campaign takes the From
+  name of the team's last campaign that had a sender, and its mailbox when
+  the person starting it may send from that mailbox.
 - **Who may send from a mailbox is the rule mail already has.**
   `listNewsletterSenders` is its one statement here: an active mailbox of the
   selected team whose member the person is, as `mailboxForActor` reads one;
