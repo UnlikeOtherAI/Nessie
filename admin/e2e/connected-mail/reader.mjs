@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { mkdir, readFile } from 'node:fs/promises'
+import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { chromium } from 'playwright-core'
 import { createMailFixtures } from './fixtures.mjs'
@@ -200,4 +200,7 @@ try {
   await replyAllJourneys(browser, adminUrl, artifacts)
   await replyEditJourneys(browser, adminUrl, artifacts)
   console.log(`Evidence: ${artifacts}`)
-} finally { await browser.close(); await server.stop() }
+} finally {
+  await writeFile(resolve(artifacts, 'vite-mail-reader.log'), server.output?.() ?? '')
+  await browser.close(); await server.stop()
+}

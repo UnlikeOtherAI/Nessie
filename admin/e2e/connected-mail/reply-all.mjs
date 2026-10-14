@@ -89,6 +89,8 @@ export const replyAllJourneys = async (browser, adminUrl, artifacts) => {
     page.setDefaultTimeout(30_000)
     const errors = []
     const consoleErrors = []
+    const transitions = []
+    page.on('framenavigated', frame => { if (frame === page.mainFrame()) transitions.push(frame.url()) })
     page.on('pageerror', error => errors.push(String(error)))
     page.on('console', message => {
       if (message.type() === 'error' && !message.text().includes('403')) consoleErrors.push(message.text())
@@ -107,7 +109,9 @@ export const replyAllJourneys = async (browser, adminUrl, artifacts) => {
       await field('to').waitFor()
       assert.equal(await field('to').inputValue(), senderAddress)
       assert.equal(await field('cc').inputValue(), '')
+      await field('message').evaluate(element => { window.__replyTypedNode = element })
       await field('message').fill('Sender-only draft')
+      assert.equal(await field('message').inputValue(), 'Sender-only draft')
       await saved(page, 'reply', 'Sender-only draft')
       await page.goBack()
       await all().click()
@@ -163,11 +167,13 @@ export const replyAllJourneys = async (browser, adminUrl, artifacts) => {
       const diagnostic = await page.evaluate(async () => ({
         url: location.href, body: document.querySelector('textarea')?.value,
         content: (await import('/src/lib/team-content-context.ts')).readTeamContentContext().key,
+        typedNodeStillConnected: window.__replyTypedNode?.isConnected,
+        typedValue: window.__replyTypedNode?.value,
         drafts: Object.fromEntries(Object.keys(localStorage).filter(key => key.includes('draft'))
           .map(key => [key, localStorage.getItem(key)])),
       }))
       await writeFile(resolve(artifacts, `reply-all-${source}-${language}-${width}-failure.json`),
-        JSON.stringify({ diagnostic, errors, consoleErrors, unhandled: fixture.unhandled }, null, 2))
+        JSON.stringify({ diagnostic, transitions, errors, consoleErrors, unhandled: fixture.unhandled }, null, 2))
       throw error
     } finally { await context.close() }
   }
