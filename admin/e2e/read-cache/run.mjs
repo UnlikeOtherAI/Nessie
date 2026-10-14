@@ -2,20 +2,25 @@ import assert from 'node:assert/strict'
 import { mkdir } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { launchBrowser, openViewportContext } from '../navigation/lib/browser.mjs'
-import { ADMIN_URL, REPO_ROOT } from '../navigation/lib/config.mjs'
+import { ADMIN_URL } from '../navigation/lib/config.mjs'
 import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
 import { channels, createReadCacheFixtures, ids, RECENT_CONVERSATIONS, sidebar } from './fixtures.mjs'
 
-const output = resolve(REPO_ROOT, 'e2e/screenshots/read-cache')
+const output = resolve(process.env.NESSIE_AUDIT_EVIDENCE_DIR ?? 'C:/Users/ondre/.nessie/testing/admin-audit-20261014', 'read-cache')
 const savedKeys = (page) => page.evaluate(() => {
-  try { return JSON.parse(localStorage.getItem('nessie.read-cache.v1') ?? '{}').entries?.map((entry) => entry.key) } catch { return 'unreadable' }
+  try { return Object.keys(localStorage).filter((key) => key.endsWith('nessie.read-cache.v1'))
+      .map((key) => JSON.parse(localStorage.getItem(key) ?? '{}').entries?.map((entry) => entry.key))
+  } catch { return 'unreadable' }
 }).catch(() => 'page closed')
+const savedSnapshotText = (page) => page.evaluate(() => Object.keys(localStorage)
+  .filter((key) => key === 'nessie.read-cache.v1'
+    || (key.startsWith('nessie.content.v1:') && key.endsWith(':nessie.read-cache.v1')))
+  .map((key) => localStorage.getItem(key)).join('\n'))
 const sidebarText = (page) => page.locator('.admin-sidebar-nav .admin-sidebar-scroll').innerText()
 
 /**
- * A reload paints the Channels sidebar the reader left — starred colleague,
- * agent DM, and that DM's expanded conversations — before any read answers,
- * and the answers change nothing on screen. Also pins the tree's contents for a
+ * A reload restores product reads while people and team/channel labels wait
+ * for live authorized reads. The refreshed sidebar retains its prior contents. Also pins the tree's contents for a
  * reader who prefers Tree: the DM's own conversations from the last two days
  * (four here), then Load more, which shows ten more in place and, when those
  * reach past the first page of fifteen, asks for the next.
@@ -35,24 +40,38 @@ const sidebarReload = async (browser) => {
     assert.ok(fixture.conversationQueries.some((query) =>
       query.includes(`channelId=${sidebar.dmId}`) && query.includes('limit=15')), 'the tree asks for the DM\'s own first fifteen')
     await page.locator('#sidebar-nav-starred').getByText('Jakub Rafaj', { exact: true }).waitFor()
-    await page.waitForFunction((last) => [`Saved conversation ${last}`, 'Jakub Rafaj', 'Chief technology officer']
-      .every((text) => localStorage.getItem('nessie.read-cache.v1')?.includes(text)), RECENT_CONVERSATIONS)
+    await page.waitForFunction((last) => Object.keys(localStorage).some((key) =>
+      key.endsWith('nessie.read-cache.v1') && localStorage.getItem(key)?.includes(`Saved conversation ${last}`)),
+    RECENT_CONVERSATIONS)
+    const snapshot = await savedSnapshotText(page)
+    assert.ok(!snapshot.includes('Jakub Rafaj'), 'human profiles stay off disk')
+    assert.ok(snapshot.includes('Chief technology officer'), 'product agent data still persists')
     const settled = await sidebarText(page)
-    assert.ok(!(await page.evaluate(() => localStorage.getItem('nessie.read-cache.v1') ?? '')).includes('Preview 1'),
+    assert.ok(!(await savedSnapshotText(page)).includes('Preview 1'),
       'a conversation preview never reaches the disk')
 
     fixture.holdAll()
     await page.reload({ waitUntil: 'domcontentloaded' })
-    await page.getByText(`Saved conversation ${RECENT_CONVERSATIONS}`, { exact: true }).waitFor()
-    const painted = await sidebarText(page)
-    for (const held of ['/api/agents', '/api/favorites', '/api/users', `/api/agents/${sidebar.agentId}/conversations`]) {
+    await page.waitForFunction(() => Object.keys(localStorage).some((key) =>
+      key.endsWith('nessie.read-cache.v1') && localStorage.getItem(key)?.includes('Saved conversation')))
+    assert.equal(await page.locator('#sidebar-nav-starred').getByText('Jakub Rafaj', { exact: true }).count(), 0)
+    for (const held of ['/api/agents', '/api/favorites', '/api/users']) {
       assert.ok(fixture.pending.includes(held), `${held} is still held on the network`)
     }
     await page.screenshot({ path: resolve(output, 'desktop-cached-sidebar.png') })
-    assert.equal(painted, settled, 'the reload paints the whole sidebar before any read answers')
+    assert.equal(await page.getByText('There are no projects in this team yet.', { exact: true }).count(), 0)
+    assert.equal(await page.getByText('There are no shared channels yet.', { exact: true }).count(), 0)
+    assert.ok(!(await savedSnapshotText(page)).includes('Jakub Rafaj'), 'reload cannot restore a disk profile')
+    fixture.unavailableDirectories(true)
     fixture.release()
+    await page.getByRole('button', { name: 'Retry', exact: true }).first().waitFor({ timeout: 60_000 })
+    await page.screenshot({ path: resolve(output, 'desktop-directory-retry.png') })
+    fixture.unavailableDirectories(false)
+    await page.getByRole('button', { name: 'Retry', exact: true }).first().click()
+    await page.locator('#sidebar-nav-starred').getByText('Jakub Rafaj', { exact: true }).waitFor()
+    await page.getByRole('button', { name: 'Retry', exact: true }).first().waitFor({ state: 'detached' })
     await page.waitForTimeout(2_000)
-    assert.equal(await sidebarText(page), settled, 'the live answers change nothing on screen')
+    assert.equal(await sidebarText(page), settled, 'live canonical reads restore the authorized people and team UI')
 
     // Load more shows ten more than are shown, in place, and stays on the page.
     const before = page.url()
@@ -78,12 +97,12 @@ const sidebarReload = async (browser) => {
     assert.ok(/in the menu/.test(await page.getByTestId('agent-session-home').innerText()), 'the home points at the menu')
     await page.screenshot({ path: resolve(output, 'desktop-dm-home-tree.png') })
     assert.deepEqual(errors, [])
-    console.log('read-cache: desktop sidebar painted from disk, unchanged by live reads; Load more reveals ten at a time')
+    console.log('read-cache: product snapshots exclude people; live reads restore sidebar; Load more reveals ten at a time')
   } catch (error) {
     // The screen as it failed, before any held read is let through.
     await page.screenshot({ path: resolve(output, 'desktop-sidebar-failure.png') })
-    console.error({
-      errors, pending: fixture.pending, recentCalls: fixture.calls.slice(-25), saved: await savedKeys(page),
+    console.error({ errors, pending: fixture.pending, recentCalls: fixture.calls.slice(-25),
+      saved: JSON.stringify(await savedKeys(page)),
     })
     fixture.release()
     throw error
@@ -114,6 +133,10 @@ const classicDm = async (browser) => {
     await page.screenshot({ path: resolve(output, 'desktop-dm-classic.png') })
     assert.deepEqual(errors, [])
     console.log('read-cache: Classic keeps the DM\'s conversations in its own column and its menu row plain')
+  } catch (error) {
+    await page.screenshot({ path: resolve(output, 'desktop-classic-failure.png') })
+    console.error({ errors, recentCalls: fixture.calls.slice(-25), conversationQueries: fixture.conversationQueries })
+    throw error
   } finally { await context.close() }
 }
 const admin = await startAdmin({ reuseExisting: false })
@@ -133,16 +156,18 @@ try {
       await go(`/projects/${ids.project}/board`)
       await page.getByText('Saved delivery ticket', { exact: true }).waitFor({ timeout: 120_000 })
       console.log(`read-cache: ${name} initial board rendered`)
-      await page.waitForFunction(() => localStorage.getItem('nessie.read-cache.v1')?.includes('Saved delivery ticket'))
+      await page.waitForFunction(() => Object.keys(localStorage).some((key) => key.endsWith('nessie.read-cache.v1') && localStorage.getItem(key)?.includes('Saved delivery ticket')))
       fixture.hold()
       fixture.update()
       await page.reload({ waitUntil: 'domcontentloaded' })
       await page.getByText('Saved delivery ticket', { exact: true }).waitFor()
+      await page.getByText('Assignee', { exact: true }).waitFor()
       assert.ok(fixture.pending.some((path) => path.endsWith('/tasks')), 'board refresh is blocked on the network')
       assert.equal(await page.locator('[data-skeleton="board"]').count(), 0)
       await page.screenshot({ path: resolve(output, `${name}-cached-board.png`) })
       fixture.release()
       await page.getByText('Updated delivery ticket', { exact: true }).waitFor()
+      await page.getByText('Canonical assignee', { exact: true }).waitFor()
       await page.screenshot({ path: resolve(output, `${name}-updated-board.png`) })
       console.log(`read-cache: ${name} saved board and background replacement verified`)
 
@@ -168,7 +193,7 @@ try {
 
       await go(`/projects/${ids.project}/board`)
       await page.getByText('Updated delivery ticket', { exact: true }).waitFor()
-      await page.waitForFunction(() => localStorage.getItem('nessie.read-cache.v1')?.includes('Updated delivery ticket'))
+      await page.waitForFunction(() => Object.keys(localStorage).some((key) => key.endsWith('nessie.read-cache.v1') && localStorage.getItem(key)?.includes('Updated delivery ticket')))
       fixture.switchUser()
       fixture.hold()
       await page.reload({ waitUntil: 'domcontentloaded' })

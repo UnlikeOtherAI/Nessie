@@ -100,3 +100,41 @@ HMR sockets were refused under the unchanged production connection policy.
 No live video playback, OAuth provider, PostgreSQL, native app build or
 production deployment was exercised. Server OAuth/state/cache-header changes
 belong to the boundaries branch and need integrated verification.
+
+## Profile-cache retirement and lifecycle follow-up
+
+N03/N29 remove UOA profile and organisation/team directory payloads from
+read snapshots, including older owned account/team namespaces that are not
+activated. Product-only projects, boards, cards, agents, favourites and
+conversation lists remain; human-authored product text and subject references
+are preserved. Agent-owner profiles and human card display names are removed.
+Corrupt snapshots are retired; drafts and unrelated storage are untouched.
+
+N64 fixes React StrictMode effect replay discarding hydrated product queries.
+Ordinary teardown stops subscriptions and pending saves/queries; a real content
+retirement still clears admitted memory and disk through the abort listener.
+N65 uses existing sidebar loading/error/Retry states for cold directory reads.
+N66 preserves a known ticket assignment while its canonical name is unavailable,
+using the existing localized Assignee label; real unassigned and provider-person
+presentation remain covered.
+
+On Maxis, 54 focused cache/menu unit tests and two focused rendering tests
+passed with zero skips via the lightweight direct runners. Changed-file ESLint,
+Markdown structure, test discovery and diff checks passed. Final integrated
+Turbo/typecheck validation remains queued under the shared compiler limit.
+
+The real-app headless read-cache journey passed desktop and phone reloads,
+background replacement, warm channels and cross-account isolation. Canonical
+authentication/directory reads were live for board-placement checks; only board
+and card refresh requests were held. A separate all-read delay proved disk
+profiles stay absent; a controlled channel-directory 503 rendered Retry and
+recovered on the same surface. Saved assigned cards retained assignment and
+received the canonical name when refresh resumed. Screenshots live outside the
+worktree at `C:/Users/ondre/.nessie/testing/admin-audit-20261014/read-cache`;
+phone cached board and desktop retry/updated board were visually inspected.
+No PostgreSQL, real UOA provider, production bundle or native build was used.
+
+This is not full offline-page support: live team/project placement and canonical
+identity reads remain necessary for the complete sidebar and dependent pages.
+Product bytes/drafts survive that dependency; no fake identity fields are
+created to bypass it.

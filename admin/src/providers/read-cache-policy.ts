@@ -4,42 +4,28 @@ import {
   AgentRecordSchema,
   BoardRecordSchema,
   BoardTasksResponseSchema,
-  ChannelRecordSchema,
   FavoriteRecordSchema,
-  OrganizationSummarySchema,
   PaginationMetaSchema,
-  PersonalAssistantStateResponseSchema,
-  ProjectDirectoryEntrySchema,
   ProjectRecordSchema,
-  TeamRecordSchema,
-  UserRecordSchema,
   type AgentConversationRecord,
   type MeResponse,
 } from '@nessie/schemas'
 import { z } from 'zod'
 import { agentKeys } from '../facades/agents/keys'
-import { channelKeys } from '../facades/channels/keys'
 import { favoriteKeys } from '../facades/favorites/keys'
-import { organizationKeys } from '../facades/organization/keys'
-import { personalAssistantKeys } from '../facades/personal-assistant/keys'
 import { projectKeys } from '../facades/projects/keys'
 import { taskKeys } from '../facades/tasks/keys'
-import { teamKeys } from '../facades/team/keys'
-import { userKeys } from '../facades/users/keys'
 
 const same = (a: QueryKey, b: QueryKey) => hashKey(a) === hashKey(b)
 
 /**
  * The reads the Channels sidebar and the rail are drawn from, beside the
- * directories and boards: a reload paints the whole menu from them before the
- * network answers, rather than growing it row by row as each read lands.
+ * product directories and boards. Human profiles and UOA organisation/team
+ * names and membership reads remain in memory and refresh from the API.
  */
 const sidebarReadSchema = (key: QueryKey): z.ZodTypeAny | undefined => {
-  if (same(key, agentKeys.all) || same(key, agentKeys.allScopes)) return AgentRecordSchema.array()
+  if (same(key, agentKeys.all) || same(key, agentKeys.allScopes)) return AgentRecordSchema.omit({ owner: true }).array()
   if (same(key, favoriteKeys.all)) return FavoriteRecordSchema.array()
-  if (same(key, userKeys.all)) return UserRecordSchema.array()
-  if (same(key, personalAssistantKeys.all)) return PersonalAssistantStateResponseSchema.nullable()
-  if (same(key, organizationKeys.current)) return OrganizationSummarySchema
   return undefined
 }
 
@@ -80,12 +66,9 @@ const projectRoomConversations = (key: QueryKey, data: unknown): unknown | undef
   }
 }
 
-/** Project/channel/team directories, project boards and board cards. */
+/** Product project directories, boards and cards; never UOA hierarchy. */
 const directoryReadSchema = (key: QueryKey): z.ZodTypeAny | undefined => {
-  if (same(key, channelKeys.all)) return ChannelRecordSchema.array()
   if (same(key, projectKeys.all)) return ProjectRecordSchema.array()
-  if (same(key, projectKeys.directory)) return ProjectDirectoryEntrySchema.array()
-  if (same(key, teamKeys.all)) return TeamRecordSchema.array()
   if (typeof key[1] === 'string' && same(key, projectKeys.boards(key[1]))) {
     return BoardRecordSchema.array()
   }
@@ -97,15 +80,23 @@ const directoryReadSchema = (key: QueryKey): z.ZodTypeAny | undefined => {
 }
 
 /**
- * Deliberate allowlist: no credentials, mail, message/document bodies, live
- * runs or linked external accounts.
+ * Deliberate allowlist: no human profiles, UOA organisation/team hierarchy,
+ * credentials, mail, message/document bodies, live runs or linked accounts.
  */
 export const projectCachedRead = (key: QueryKey, data: unknown): unknown | undefined => {
   if (key[0] === 'agents' && key[2] === 'conversations' && key[3] === 'room') {
     return projectRoomConversations(key, data)
   }
   const result = (sidebarReadSchema(key) ?? directoryReadSchema(key))?.safeParse(data)
-  return result?.success ? result.data : undefined
+  if (!result?.success) return undefined
+  if (typeof key[1] === 'string' && typeof key[3] === 'string'
+    && same(key, taskKeys.forBoard(key[1], key[3]))) {
+    const cards = BoardTasksResponseSchema.parse(result.data)
+    return { ...cards, tasks: cards.tasks.map((card) => ({
+      ...card, ownerName: null, assigneeName: card.assigneeUserId || card.assigneeDelegated ? null : card.assigneeName,
+    })) }
+  }
+  return result.data
 }
 
 /** Only called with the live /me response, before authenticated children render. */
