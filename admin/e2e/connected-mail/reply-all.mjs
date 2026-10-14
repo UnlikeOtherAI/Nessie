@@ -109,7 +109,24 @@ export const replyAllJourneys = async (browser, adminUrl, artifacts) => {
       await field('to').waitFor()
       assert.equal(await field('to').inputValue(), senderAddress)
       assert.equal(await field('cc').inputValue(), '')
-      await field('message').evaluate(element => { window.__replyTypedNode = element })
+      await field('message').evaluate(element => {
+        window.__replyTypedNode = element
+        window.__replyInputEvents = []
+        const snapshot = () => {
+          let fiber = element[Object.keys(element).find(key => key.startsWith('__reactFiber$'))]
+          while (fiber && fiber.type?.name !== 'ConnectedMailCompose') fiber = fiber.return
+          const refs = []
+          for (let hook = fiber?.memoizedState; hook; hook = hook.next) {
+            const value = hook.memoizedState?.current
+            if (typeof value === 'string' || value && typeof value.body === 'string') refs.push(value)
+          }
+          return { value: element.value, replyId: fiber?.memoizedProps.replyTo?.id, refs }
+        }
+        element.addEventListener('input', () => {
+          window.__replyInputEvents.push({ before: snapshot() })
+          queueMicrotask(() => window.__replyInputEvents.push({ after: snapshot() }))
+        })
+      })
       await field('message').fill('Sender-only draft')
       assert.equal(await field('message').inputValue(), 'Sender-only draft')
       await saved(page, 'reply', 'Sender-only draft')
@@ -169,6 +186,7 @@ export const replyAllJourneys = async (browser, adminUrl, artifacts) => {
         content: (await import('/src/lib/team-content-context.ts')).readTeamContentContext().key,
         typedNodeStillConnected: window.__replyTypedNode?.isConnected,
         typedValue: window.__replyTypedNode?.value,
+        inputEvents: window.__replyInputEvents,
         drafts: Object.fromEntries(Object.keys(localStorage).filter(key => key.includes('draft'))
           .map(key => [key, localStorage.getItem(key)])),
       }))
