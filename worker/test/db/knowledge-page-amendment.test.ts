@@ -169,7 +169,10 @@ runDatabaseTest('actual KB dispatch amends the same published page and preserves
       { actorType: 'user', actorId: readerUser.id }, { teamId: scope.teamId })
     const publicSearch = { organizationId: scope.organizationId, viewer, disclosureViewer: reader, spaceId: space.id }
     const keyword = await provider.searchPages({ ...publicSearch, query: 'orbital' })
-    assert.equal(keyword.data[0]?.page.id, page.id)
+    assert.equal(keyword.data[0]?.page.id, page.id, JSON.stringify({ keyword, viewer: {
+      ...viewer, projectIds: [...viewer.projectIds], visibleAgentIds: [...viewer.visibleAgentIds],
+      team: viewer.team ? { ...viewer.team, projectIds: [...viewer.team.projectIds] } : null,
+    }, reader, published: amended.publishedVersion }))
     assert.equal(keyword.data[0]?.page.publishedReadOnly, true)
     assert.equal((await provider.searchPages({ ...publicSearch, query: 'private-label' })).data.length, 0)
     assert.equal((await provider.searchPages({ ...publicSearch, query: 'comet' })).data.length, 0)
