@@ -31,6 +31,7 @@ const fixture = (t: import('node:test').TestContext) => {
     expiresAt: new Date(Date.now() + 600_000), parentConnectionEpoch: 1n, publicKeyFingerprint: 'sha256:test' }
   let originOwner: string | null = owner
   let generation = 1
+  let hostEpoch = 1
   let background = false
   let enabled = true, policyVersion = 0, membership = true
   const deps = { personalInferenceConfig: loadConfig({ argv: [], env: {} }), prisma: {
@@ -38,7 +39,7 @@ const fixture = (t: import('node:test').TestContext) => {
     agentLocalInferenceBinding: { findFirst: async () => ({ id: bindingId, revision: 1, hostId,
       modelName: model.name, manifestDigest: model.manifestDigest, numCtx: model.numCtxCap,
       inferenceSource: source, personalPrincipal: principal, policyVersion: 0 }) },
-    localInferenceHost: { findFirst: async () => ({ id: hostId, connectionEpoch: 1, lastSeenAt: new Date(),
+    localInferenceHost: { findFirst: async () => ({ id: hostId, connectionEpoch: hostEpoch, lastSeenAt: new Date(),
       inventoryObservedAt: new Date(), inventory: [model], inferenceResourceId: 'resource',
       executorId: 'executor', personalDelegation: delegation, personalProfileId: profileId,
       publicKeyFingerprint: delegation.publicKeyFingerprint }) },
@@ -68,7 +69,7 @@ const fixture = (t: import('node:test').TestContext) => {
   return { deps, context, agent, setOrigin: (value: string | null) => { originOwner = value },
     replaceAccount: () => { generation++ }, disable: () => { enabled = false },
     revokePolicy: () => { policyVersion++ }, revokeMembership: () => { membership = false },
-    background: () => { background = true } }
+    background: () => { background = true }, reconnect: () => { hostEpoch++ } }
 }
 
 test('personal run admission refuses changed defaults, shared origins and withdrawn generation', async (t) => {
@@ -91,6 +92,15 @@ test('personal run admission refuses changed defaults, shared origins and withdr
 test('background work without explicit durable owner authorization never inherits the personal plan', async (t) => {
   const f = fixture(t)
   f.background()
+  assert.equal((await resolvePersonalInferenceBinding(f.deps, f.context))?.kind, 'unavailable')
+})
+
+test('a personal source remains pinned to its admitted host epoch after reconnect', async (t) => {
+  const f = fixture(t)
+  const admitted = await resolvePersonalInferenceBinding(f.deps, f.context)
+  if (admitted?.kind !== 'local') return assert.fail('personal admission required')
+  f.context.run.personalInferenceSnapshot = admitted.binding.personalInference
+  f.reconnect()
   assert.equal((await resolvePersonalInferenceBinding(f.deps, f.context))?.kind, 'unavailable')
 })
 
