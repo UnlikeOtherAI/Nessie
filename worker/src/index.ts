@@ -282,6 +282,7 @@ export const startWorker = async (
     encryptionKeyRing,
     fileService,
     prisma,
+    realtimeTransport,
     subscribe,
   })
   registerWorkerClientsAlertSubscriptions({

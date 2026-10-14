@@ -9,6 +9,7 @@ import {
   CommsMessageListResponseSchema,
   CommsEndpointListResponseSchema,
   SmsConversationStartResultSchema,
+  CommsConversationStartResultSchema,
   type CommsConversationDetail,
   type CommsConversationListResponse,
   type CommsMessageListResponse,
@@ -213,6 +214,18 @@ export const useStartSmsConversation = () => {
     mutationFn: async (input: { endpointId: string; to: string; body: string; idempotencyKey: string }) =>
       SmsConversationStartResultSchema.parse(await api.post('/api/comms/sms/conversations', input)),
     // The dialog says what was refused, in place; a toast would say it twice, and vaguer.
+    onError: () => undefined,
+    onSettled: async () => { await client.invalidateQueries({ queryKey: customerCommsKeys.all }) },
+  })
+}
+
+export const useStartEmailConversation = () => {
+  const api = useApiClient()
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: async (input: { endpointId: string; to: string; subject: string; body: string;
+      attachmentIds: string[]; idempotencyKey: string }) =>
+      CommsConversationStartResultSchema.parse(await api.post('/api/comms/email/conversations', input)),
     onError: () => undefined,
     onSettled: async () => { await client.invalidateQueries({ queryKey: customerCommsKeys.all }) },
   })

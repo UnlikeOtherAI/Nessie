@@ -486,3 +486,15 @@ preview at desktop/phone widths using synthetic data, not a live Linear write.
 The [October 2026 FullSend evaluation](fullsend-production-evaluation-2026-10-07/overview.md)
 and its [tool inventory](fullsend-tool-coverage-2026-10-07.md) are historical
 examples of recording attempts and evidence, not current passes or fixed counts.
+
+
+## SMS number destination and arrival
+
+When evaluating SMS on request, follow [number setup](sms-number-setup.md). Verify
+Clients inbox as the default destination and eligible selected-team agents with
+their real icons. Selecting an agent grants the existing automatic responder and
+prepaid authority; incoming live texts must reach its existing conversation/wake
+and reply path. Recovered history must remain readable without an automatic
+stale reply. Verify team boundaries and immediate inbox refresh after the scoped
+receipt event. Distinguish synthetic payment from live billing and inbound proof
+from a paid outbound send.
