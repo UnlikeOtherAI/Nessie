@@ -155,11 +155,12 @@ export const newsletterWorld = async (t: test.TestContext) => {
       await helpers.join(list.id, recordIds, authorityId)
       return list
     },
-    join: async (listId: string, recordIds: string[], authorityId = authority.id, at?: Date) => {
-      for (const providerRecordId of recordIds) {
+    /** Members join a second apart, so the order a list is read in is the order given here. */
+    join: async (listId: string, recordIds: string[], authorityId = authority.id, from?: Date) => {
+      for (const [index, providerRecordId] of recordIds.entries()) {
         clock += 1000
         await prisma.commsContactListMember.create({
-          data: { listId, authorityId, providerRecordId, addedAt: at ?? new Date(clock) },
+          data: { listId, authorityId, providerRecordId, addedAt: from ? new Date(from.getTime() + index) : new Date(clock) },
         })
       }
     },
