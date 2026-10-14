@@ -17,6 +17,7 @@ import {
   mayAttemptUoaDirectoryRefresh,
   noteUoaDirectoryRefreshAttempt,
   readUoaTeamDirectoryAge,
+  forgetUoaTeamDirectory,
   rememberUoaTeamDirectory,
   suppressUoaDirectoryRefreshUntilVerifiedRead,
 } from './uoa-directory-cache.js'
@@ -24,6 +25,15 @@ import {
   parseUoaTeamDirectoryPayload,
   type UoaTeamDirectory,
 } from './uoa-team-directory.js'
+
+export class UoaDirectoryReadError extends Error {
+  constructor(public readonly statusCode: 403 | 503) {
+    super(statusCode === 403
+      ? 'Sign in with UnlikeOtherAI to read your current teams.'
+      : 'UnlikeOtherAI could not read your current teams. Please retry.')
+    this.name = 'UoaDirectoryReadError'
+  }
+}
 
 /**
  * On-demand refresh of the UOA team directory for one signed-in person.
@@ -154,11 +164,14 @@ const runRefresh = async (
   deps: UoaDirectoryRefreshDeps,
 ): Promise<void> => {
   const result = await readDirectoryFromUoa(settings, input.identity, deps)
-  // A failed read leaves the last verified copy in place and reconciles
-  // nothing. See the module comment: no answer is not a verified empty list.
+  // Outage retains a bounded verified copy. Definitive refusal invalidates it;
+  // neither case reconciles invitation records as though UOA answered empty.
   if (result.kind === 'refused') {
+    // A definitive refusal invalidates the display cache too. Keeping old
+    // hierarchy labels here would disclose a directory under revoked proof.
+    forgetUoaTeamDirectory(input.userId)
     suppressUoaDirectoryRefreshUntilVerifiedRead(input.userId, input.now ?? Date.now())
-    return
+    throw new UoaDirectoryReadError(403)
   }
   if (result.kind === 'failed') return
 
@@ -202,7 +215,7 @@ export const refreshStaleUoaTeamDirectory = async (
   const age = readUoaTeamDirectoryAge(input.userId, now)
   if (age !== undefined && age < DIRECTORY_FRESH_MS) return
   // A previous attempt — successful, failed, or refused — may still hold the
-  // cooldown. The cached copy is served either way.
+  // cooldown. A refused copy was invalidated; outages may retain a verified one.
   if (!mayAttemptUoaDirectoryRefresh(input.userId, now)) return
 
   const settings = deps.settings === undefined

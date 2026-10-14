@@ -95,3 +95,12 @@ session history; an outage is retryable and never substitutes a mirrored name.
 Run `test:uoa-profile-consumers` through Turbo with the exclusive migrated database
 to verify these consumers. Original-self avatar PUT/DELETE cutover remains an
 explicit upstream contract dependency; wider writer/migration retirement is open.
+
+The team directory never reconstructs UOA hierarchy from local organization,
+team or membership mirrors. A cold replica reads `/org/me` under the original
+person's signed assertion, including entitled teams with no local row. Without
+a verified cache or successful read it returns a retryable unavailable result.
+A definitive upstream refusal discards cached hierarchy and requires sign-in;
+an ordinary outage may retain a verified entry only within its bounded lifetime.
+No refusal, outage or cooldown can turn local mirrors into a directory. Local
+no-IdP membership lists remain product-owned and keep their existing behavior.

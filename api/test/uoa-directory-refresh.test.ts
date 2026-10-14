@@ -13,6 +13,7 @@ import {
 import {
   clearUoaDirectoryRefreshState,
   refreshStaleUoaTeamDirectory,
+  UoaDirectoryReadError,
 } from '../src/services/uoa-directory-refresh.js'
 import type { UoaTeamDirectory } from '../src/services/uoa-team-directory.js'
 
@@ -304,7 +305,8 @@ test('a refused subject assertion stops attempts until a verified read', async (
       resolveHost,
     }
 
-    await refreshStaleUoaTeamDirectory(prisma, refreshInput, deps)
+    await assert.rejects(refreshStaleUoaTeamDirectory(prisma, refreshInput, deps),
+      (error) => error instanceof UoaDirectoryReadError && error.statusCode === 403)
     assert.equal(calls, 1)
 
     // 401/403 is UOA rejecting the assertion itself: the epoch moved on, or the
@@ -321,13 +323,11 @@ test('a refused subject assertion stops attempts until a verified read', async (
       deps,
     )
     assert.equal(calls, 1, `status ${status} kept retrying`)
-    // The copy is kept, never evicted — that is what this path did before an
-    // on-demand read existed at all.
-    assert.deepEqual(readUoaTeamDirectory(userId), staleDirectory)
+    assert.equal(readUoaTeamDirectory(userId), undefined)
 
     // A login or rotation writing a verified directory lifts the suppression.
     rememberUoaTeamDirectory(userId, staleDirectory, Date.now() - 61_000)
-    await refreshStaleUoaTeamDirectory(prisma, refreshInput, deps)
+    await assert.rejects(refreshStaleUoaTeamDirectory(prisma, refreshInput, deps), UoaDirectoryReadError)
     assert.equal(calls, 2, `status ${status} stayed suppressed after a login`)
   }
 })

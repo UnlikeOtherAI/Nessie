@@ -4,7 +4,9 @@ import test from 'node:test'
 
 import { PrismaClient } from '@prisma/client'
 
-import { deriveUoaTeamDirectoryFromTeams } from '../src/services/uoa-directory-cache.js'
+import { loadUoaTeamDirectory } from '../src/services/auth.js'
+import { clearUoaTeamDirectoryCache } from '../src/services/uoa-directory-cache.js'
+import { UoaDirectoryReadError } from '../src/services/uoa-directory-refresh.js'
 import { syncExternalTeamNames } from '../src/services/team-target.js'
 
 const runDatabaseTest = process.env.DATABASE_URL ? test : test.skip
@@ -12,7 +14,8 @@ const runDatabaseTest = process.env.DATABASE_URL ? test : test.skip
 // A UOA-bound Team/Project is born with a frozen placeholder name
 // `Team <externalTeamId[0:8]>`; `syncExternalTeamNames` heals it
 // from the verified UOA team directory, mirroring org-name healing, so the
-// cold-cache fallback (and every local team surface) renders the real label.
+// remaining legacy readers render the real label. This writer remains an N03
+// retirement obligation; a cold directory must never reuse these mirror rows.
 
 runDatabaseTest('team name heal rewrites Team and Project placeholders from the directory', async (t) => {
   const prisma = new PrismaClient()
@@ -101,8 +104,10 @@ runDatabaseTest('team name heal rewrites Team and Project placeholders from the 
     'UnlikeOtherAI',
   )
 
-  // 5. The cold-cache fallback — the actual client-facing path that carried
-  // the bug — now returns the healed label.
-  const fallback = await deriveUoaTeamDirectoryFromTeams(prisma, user.id)
-  assert.equal(fallback.entries[0]?.label, 'UnlikeOtherAI')
+  // 5. Populated legacy mirrors cannot create a replacement UOA directory.
+  clearUoaTeamDirectoryCache()
+  await assert.rejects(loadUoaTeamDirectory(prisma, user.id, {
+    providerType: 'uoa', organizationId: organization.id,
+    identity: { subject: 'original-person', organizationId: externalOrgId, teamId: externalTeamId, tokenVersion: 1 },
+  }, { settings: null }), (error) => error instanceof UoaDirectoryReadError && error.statusCode === 503)
 })
