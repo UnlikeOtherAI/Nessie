@@ -8,6 +8,28 @@ local-password account to complete this work.
 
 ## Required upstream contracts
 
+The UOA API audit branch's `Docs/Auth/profile-authority.md`,
+`API/src/routes/root/schema.profile.ts` and `schema.directory.ts` define the
+following source contracts. Their HTTP/PostgreSQL and accessible provisioning
+gates are not yet accepted; source presence alone does not authorize cutover.
+
+`GET/PATCH /profile/me` uses the active domain pairing and exactly one current
+person access token or original-subject assertion. PATCH currently supports
+name and pronouns; email is read-only. Self and exact-org display image URLs
+are authenticated byte endpoints, so existing Nessie avatar BFF routes need
+the current authorized assertion. A browser image URL cannot carry the
+product secret. Current domain-only `/domain/users/:subject/avatar` relays
+must be adapted as part of the same cutover.
+
+Background `GET /directory/v1/organisations/:orgId/subjects/:userId/standing`
+requires a separate purpose-bound directory credential and exact-org
+`MEMBERSHIP_READ` grant. Its active result carries the canonical credential
+epoch, org role and team roles; inactive standing is explicit. `DISPLAY_READ`
+is a separate grant for minimal display/avatar. A deployment cannot substitute
+an operator's personal authority or reuse this credential for self mutations.
+Credential issuance and canonical organization-owner grant provisioning must
+be reachable and verified before background consumers can migrate.
+
 - Self profile: product-paired, original-subject/epoch asserted read of name,
   email, avatar and pronouns, with a supported upstream mutation for editable
   fields. Email changes require UOA's verified-email workflow; an unverified
