@@ -867,3 +867,18 @@ an Ask agent composer, explicit source-email selection and the shared reviewed
 email approval cards. Exact reply receipts cover only the selected obligations;
 individual conversation controls remain on their original surfaces. See
 [the sender inbox contract and verification](../testing/sender-inbox.md).
+
+### Shared email review in Activity
+
+A Clients email approval uses the existing frozen mail form once, with Send and
+Cancel. Its agent preamble and generic technical approval notice are not repeated
+above the form or after resolution/reload. Classification uses the exact approval
+and its selected-team endpoint provider; non-email Clients keep their ordinary
+approval and an unavailable provider cannot enable approval. Open conversation
+uses the existing authorized Clients reader to show the full original email.
+Frozen arguments, human approval authority and quiet Cancel lifecycle are unchanged.
+
+The local Admin `test:e2e:clients-email-review` journey covers pending and resolved Activity review,
+failed preview, structural non-email/unknown endpoints and the source doorway at desktop and phone widths.
+Rendering regressions live in `clients-email-approval-review.test.tsx` (local `test:ui` only);
+`test:clients-email` includes the render-free presentation contract.
