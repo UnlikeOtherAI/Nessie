@@ -243,12 +243,14 @@ export const CommsConversationComposer = ({
     setEmailOpen(false)
     typing.stop()
     try {
+      await replyDraft.flush()
       replyOutcome(await mutation.reply.mutateAsync(replyRequest(started.submitted!)))
     } catch (cause) {
       // Each code the reply route documents has its own sentence
       // (`reply-failure.ts`), matched before the generic status branches.
       const failure = classifyReplyFailure(cause)
       replyDraft.setDraft(failure.draft === 'reset' ? resetRejectedReply(started) : settleReply(started, failure.draft))
+      await replyDraft.flush()
       fail(failure)
     }
   }

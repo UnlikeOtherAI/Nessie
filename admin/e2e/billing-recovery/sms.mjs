@@ -119,6 +119,7 @@ try {
     await editor.fill(text)
     await h.page.getByRole('button', { name: h.comms.composer.send, exact: true }).click()
     await h.page.getByTestId('billing-recovery').getByText(h.copy.recovery.smsCreditsNotSent, { exact: true }).waitFor()
+    await h.page.waitForFunction(() => !document.querySelector('.comms-compose-send')?.disabled)
     assert.equal(await editor.inputValue(), text)
     await h.page.reload()
     const recovery = h.page.getByTestId('billing-recovery')
