@@ -60,6 +60,7 @@ export const emailReceivedJourneys = async (browser, { name, options }) => {
     await dialog.getByLabel('Mailbox', { exact: true }).selectOption('0')
     assert.equal(await dialog.getByLabel('Event names', { exact: true }).count(), 0)
     assert.equal(await dialog.getByLabel('Event filter JSON', { exact: true }).count(), 0)
+    await dialog.getByLabel('Channel', { exact: true }).selectOption('60000000-0000-4000-8000-000000000002')
     await dialog.getByLabel('Instructions', { exact: true }).fill('Přečti e-mail, odpověď připrav ke kontrole.')
     await snapshot(page, 'email-review', width)
     await dialog.getByRole('button', { name: 'Create trigger', exact: true }).click()
@@ -67,6 +68,8 @@ export const emailReceivedJourneys = async (browser, { name, options }) => {
     const [created] = await posted(page)
     assert.equal(created.path, '/api/agents/60000000-0000-4000-8000-000000000001/email-trigger')
     assert.equal(created.body.replyBehavior, 'review')
+    assert.equal(created.body.targetChannelId, '60000000-0000-4000-8000-000000000002',
+      'shared Review keeps the visibly selected bound project channel')
     assert.equal(created.body.account.kind, 'mailbox')
     assert.equal(Object.hasOwn(created.body, 'config'), false)
     assert.equal(Object.hasOwn(created.body, 'approved'), false)

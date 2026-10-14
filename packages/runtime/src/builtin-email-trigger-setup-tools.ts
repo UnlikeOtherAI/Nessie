@@ -52,7 +52,7 @@ export const EMAIL_TRIGGER_SETUP_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
       name: { type: 'string', description: 'Name for the actual email event trigger.' },
       instructions: { type: 'string', description: 'Instructions for review or a private PA watch, never Clients global edits.' },
       replyBehavior: { type: 'string', enum: ['review', 'draft', 'automatic'], description: 'Preference; review is the default.' },
-      targetChannelId: { type: 'string', description: 'Optional own private PA destination; otherwise the owner’s PA home.' },
+      targetChannelId: { type: 'string', description: 'Optional already-bound shared channel for Review, or own private PA destination; otherwise the existing destination/home.' },
       targetThreadId: { type: 'string', description: 'Optional own private PA thread, resolved and verified by the server.' },
     }, required: ['account', 'name'] },
     personalAssistantOnly: true, requiresLiveRequester: true, safe: false,

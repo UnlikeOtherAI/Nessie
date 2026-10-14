@@ -353,7 +353,8 @@ export const TriggerEditorDialog = ({
                     : isDocumentTrigger ? t('meta.documentChannelHint') : t('meta.ticketChannelHint'),
                 }
               : {})}
-            hideChannel={isEmail || eventChannel === 'event_owned'}
+            hideChannel={(isEmail && (selectedAgent?.agentKind === 'personal_assistant'
+              || form.email?.replyBehavior !== 'review')) || eventChannel === 'event_owned'}
             hideName={isEmail && mode === 'create' && selectedAgent?.agentKind !== 'personal_assistant'
               && form.email?.replyBehavior !== 'review'}
             agents={eligibleAgents}
