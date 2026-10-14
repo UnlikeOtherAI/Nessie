@@ -644,7 +644,7 @@ Each writer owns a dedicated `.worktrees/sol-audit-fixes-<scope>-20261014` check
   - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
 
 - [ ] **U-28 — Caller-defined capabilities may elevate shared canonical memberships**
-  - Priority / evidence: Potential P1; Unverified trust contract. Owner: U-api. Status: owner reports explicit domain-authored capability contract in brief section 24.1 and September 30 amendment as counterevidence; parent contract review required before accepting a disproved disposition.
+  - Priority / evidence: Original potential P1 hypothesis has explicit contract counterevidence. Owner: U-api. Status: parent verified brief section 24.1 role_grants and September 30 amendment deliberately authorize domain-authored custom-role capabilities, plus the live actor capability check and ordinary owner-role prohibition in the service. Existing organisation/team capability and exact domain/config/actor-boundary regressions were requested in the API gate before accepting a disproved disposition; no role-model change requested.
   - Source: `API/src/services/organisation.service.members.ts:192`; `API/src/middleware/org-role-guard.ts:307`.
   - Usability acceptance: Resolve product-operator trust contract before altering shared org management; legitimate custom roles still work.
   - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
