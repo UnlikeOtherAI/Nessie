@@ -383,3 +383,9 @@ The188000 automation producer fixture uses actual private source rows and checks
 The automation producer rereads the exact trigger, agent and private target after acquiring the source advisory and trigger row lock. A concurrent target/agent change cannot stamp stale owner-private authority; changed source candidates refuse and require a new explicit action.
 
 Automation grant stamping refuses conflicting channel/thread targets rather than authorizing whichever private target happened to be loaded first.
+
+The shared automation grant reader checks the producer's actual DB grant, then
+refuses stale authorization/local consent, foreign target/owner, another account
+generation, edited definition and revoked grant. The producer and reader use one
+canonical definition digest. These fixtures do not enable background dispatch;
+the live callers and local controls remain required.
