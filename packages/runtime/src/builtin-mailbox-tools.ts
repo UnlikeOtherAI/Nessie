@@ -43,6 +43,10 @@ export const MAILBOX_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
         inReplyToUid: { description: 'Connected IMAP reply UID; Gmail uses threadId instead.', type: 'number' },
         folder: { description: 'Exact IMAP folder for reply UIDs; defaults to INBOX.', type: 'string' },
         uidValidity: { description: 'IMAP UIDVALIDITY returned by read/search for this reply.', type: 'number' },
+        replyAll: { type: 'boolean', description: 'Derive all original Sender/To/Cc recipients, excluding this account. '
+          + 'Requires an exact original: IMAP UID and epoch, or Gmail threadId and replyMessageId. '
+          + 'Omit to/cc/bcc; the person reviews and may edit recipients before human Send. Never a send grant.' },
+        replyMessageId: { type: 'string', description: 'Exact Gmail provider message id for Reply all, from the read.' },
         connectionId: {
           description: 'Which connected mailbox to compose from when more than one is available.',
           type: 'string',

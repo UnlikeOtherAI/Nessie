@@ -776,6 +776,17 @@ first-open read recovery, visible links, file previews and download bytes at des
 acceptance also opens existing emails in the UnlikeOtherAI team's live app and
 verifies real provider attachment downloads there.
 
+Reply all belongs to that same reader and composer, including its chat doorways.
+One shared recipient plan uses the original Reply-To/From, To and Cc, removes the
+selected sending account and case-insensitive duplicates, and never copies Bcc.
+Malformed header entries are not guessed. The ordinary MCP compose option reads
+the exact native source before proposing its recipient plan; human Send still
+authorizes the editable email. The authorized card presenter exposes its existing
+server-owned reply reference so Edit/reload cannot substitute another original.
+The canonical Mail path formatter is shared by the worker's doorway and the
+client's card Edit recovery. Private automatic and customer-question grants
+retain their strict single-correspondent inputs. See [Reply all verification](../testing/mail-reply-all.md).
+
 
 ### Conversational incoming actions
 

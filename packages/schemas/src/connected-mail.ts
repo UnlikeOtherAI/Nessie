@@ -139,6 +139,8 @@ export const ConnectedMailMessageSchema = z.object({
   from: z.string().max(1000).nullable(),
   to: z.array(z.string().max(1000)).max(100),
   cc: z.array(z.string().max(1000)).max(100),
+  /** The original RFC Reply-To, when supplied; not an outgoing From override. */
+  replyTo: z.string().max(1000).nullable().optional(),
   subject: z.string().max(1000),
   receivedAt: z.string().datetime().nullable(),
   body: z.string().max(100_000),
@@ -217,15 +219,15 @@ const BARE_EMAIL_PATTERN = new RegExp(
 // Outbound recipients are envelope addresses, not display headers. Keep this
 // check at the browser/API boundary as well as in the MIME preflight: an
 // invalid address must not even start an SMTP dial.
-const recipient = z.string().trim().min(3).max(320).refine(
+export const EmailRecipientSchema = z.string().trim().min(3).max(320).refine(
   (value) => !/[\r\n]/.test(value),
   'Mail headers cannot contain a line break.',
 ).refine(
   (value) => BARE_EMAIL_PATTERN.test(value),
   'Recipients must be bare email addresses.',
 ).transform((value) => value.toLowerCase())
-const recipients = z.array(recipient).min(1).max(50)
-const optionalRecipients = z.array(recipient).max(50).optional()
+const recipients = z.array(EmailRecipientSchema).min(1).max(50)
+const optionalRecipients = z.array(EmailRecipientSchema).max(50).optional()
 
 /** `from` is intentionally absent: the server derives it from the account. */
 export const ConnectedMailComposeInputSchema = z.object({

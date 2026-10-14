@@ -18,7 +18,7 @@ import { QueryState } from '../../shared/QueryState'
 import { ConnectedMailComposeDialog } from '../connected-mail/ConnectedMailComposeDialog'
 import { ConnectedMailConversationView } from '../connected-mail/ConnectedMailConversation'
 import { MailboxThreadList, MailboxWorkspace, type MailboxThreadSummary } from '../mailbox/MailboxWorkspace'
-import { mailPath, useConnectedMailAccounts, useConnectedMailConversation, useConnectedMailThreads } from '../../../facades/mail/hooks'
+import { mailPath, mailReplyPath, useConnectedMailAccounts, useConnectedMailConversation, useConnectedMailThreads } from '../../../facades/mail/hooks'
 import { useMarkConnectedMailRead } from '../../../facades/mail/read-state'
 import { useOpenMailSettings } from '../connected-mail/useOpenMailSettings'
 
@@ -327,7 +327,7 @@ const MailSurfaceLauncher = ({ messageId, metadata }: {
           title={title}
         >
           <div className="flex min-h-0 flex-1 flex-col overflow-y-auto" data-testid="mail-surface-doorway-content">
-            {doorway.mode === 'thread' && conversation.data ? <ConnectedMailConversationView conversation={conversation.data} onReply={(message) => { close(); navigate(`${mailPath({ accountId: doorway.accountId, source: doorway.source })}/compose?threadId=${encodeURIComponent(message.threadId)}&reply=${encodeURIComponent(message.id)}${doorway.folder ? `&folder=${encodeURIComponent(doorway.folder)}` : ''}`) }} /> : null}
+            {doorway.mode === 'thread' && conversation.data ? <ConnectedMailConversationView conversation={conversation.data} ownAddress={account?.address} onReply={(message, mode) => { close(); navigate(mailReplyPath({ accountId: doorway.accountId, source: doorway.source, folder: doorway.folder }, message, mode)) }} /> : null}
             {doorway.mode === 'account' && account ? <MailSurfaceAccountPreview account={account} folder={doorway.folder} onSelect={(threadId) => { close(); navigate(`${mailPath({ accountId: account.id, source: account.source })}/threads/${encodeURIComponent(threadId)}${doorway.folder ? `?folder=${encodeURIComponent(doorway.folder)}` : ''}`) }} /> : null}
             {conversation.isError ? <p aria-live="polite" className="text-sm text-[color:var(--danger)]">{t('child.mailDoorway.emailLoadError')}</p> : null}
             <button

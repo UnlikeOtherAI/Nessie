@@ -317,6 +317,8 @@ Owner-scoped private PA automatic replies, their Email received permission revie
 
 Mail reader formatting, received-file access and the headless `test:e2e:mail-reader`
 journey follow [connected mailboxes](docs/standards/connected-mailboxes.md#reading-formatting-and-received-files).
+Ordinary Reply all and MCP compose-card reply continuity use the same reader/composer;
+focused gates and restricted-reply boundaries follow [Reply all](docs/testing/mail-reply-all.md).
 
 ## Architecture
 
