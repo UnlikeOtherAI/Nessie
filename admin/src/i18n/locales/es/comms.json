@@ -765,7 +765,6 @@
     "started": "Inicio",
     "updated": "Última actualización {{date}}",
     "noUpdates": "El agente aún no ha publicado novedades.",
-    "empty": "El agente aún no ha empezado a trabajar.",
     "open": "Abrir {{title}}"
   }
 }
