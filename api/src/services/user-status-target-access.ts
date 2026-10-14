@@ -1,4 +1,4 @@
-import type { PrismaClient } from '@prisma/client'
+import type { Prisma, PrismaClient } from '@prisma/client'
 import { buildVisibleAgentWhere, channelInTeamWhere, projectInTeamWhere, NO_SELECTED_TEAM_ID } from '@nessie/db'
 import { UserStatusServiceError } from './user-status-errors.js'
 
@@ -9,7 +9,7 @@ export type StatusOwner = {
   userId: string
 }
 export const validateRuleTargets = async (
-  prisma: PrismaClient,
+  prisma: PrismaClient | Prisma.TransactionClient,
   owner: StatusOwner,
   input: {
     agentId: string | null

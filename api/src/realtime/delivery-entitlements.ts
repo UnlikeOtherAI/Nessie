@@ -3,6 +3,7 @@ import type { PrismaClient } from '@prisma/client'
 import { isAgentVisibleToUser } from '@nessie/team-admin'
 import { resolveLiveEntitlements } from '@nessie/runtime'
 import type { UoaSessionIdentity } from '@nessie/schemas'
+import { defaultFanOutLogger } from './watermark.js'
 
 /**
  * The entitlement questions the realtime hub asks again at delivery time.
@@ -80,7 +81,11 @@ export const createEntitlementGate = <TKey extends string>(
     if (cached && cached.expiresAt > at) {
       return cached.allowed
     }
-    const allowed = await load(key)
+    const allowed = await load(key).catch((error: unknown) => {
+      defaultFanOutLogger.warn({ errorType: error instanceof Error ? error.name : typeof error },
+        'Realtime entitlement read failed; access withheld until a fresh admission')
+      return false
+    })
     cache.set(key, { allowed, expiresAt: at + ttlMs })
     return allowed
   }
