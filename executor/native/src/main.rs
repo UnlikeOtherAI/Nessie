@@ -2,21 +2,31 @@ mod command;
 mod kernel_context;
 #[cfg(target_os = "macos")]
 mod macos_provenance;
-#[cfg(target_os = "linux")]
+#[cfg(target_os = "macos")]
+mod macos_processes;
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+mod unix_kernel;
+#[cfg(any(target_os = "linux", target_os = "macos"))]
 mod managed_release;
-#[cfg(target_os = "linux")]
+#[cfg(any(target_os = "linux", target_os = "macos"))]
 mod managed_runtime_context;
 #[cfg(target_os = "linux")]
 mod managed_runtime;
+#[cfg(target_os = "macos")]
+#[path = "managed_macos_runtime.rs"]
+mod managed_runtime;
 #[cfg(target_os = "linux")]
 mod managed_inventory;
-#[cfg(target_os = "linux")]
+#[cfg(target_os = "macos")]
+#[path = "managed_macos_inventory.rs"]
+mod managed_inventory;
+#[cfg(any(target_os = "linux", target_os = "macos"))]
 mod managed_machine_barrier;
-#[cfg(target_os = "linux")]
+#[cfg(any(target_os = "linux", target_os = "macos"))]
 mod managed_transition;
 #[cfg(target_os = "linux")]
 mod managed_installed;
-#[cfg(target_os = "linux")]
+#[cfg(any(target_os = "linux", target_os = "macos"))]
 mod managed_socket;
 mod personal_state;
 mod personal_state_context;
@@ -96,23 +106,23 @@ fn run_promotion() -> Result<(), NativeError> {
 }
 
 fn run_managed(arguments: &[String]) -> Result<i32, NativeError> {
-    #[cfg(target_os = "linux")]
+    #[cfg(any(target_os = "linux", target_os = "macos"))]
     { managed_runtime::run(arguments) }
-    #[cfg(not(target_os = "linux"))]
+    #[cfg(not(any(target_os = "linux", target_os = "macos")))]
     { let _ = arguments; Err(NativeError::new("EXECUTOR_NATIVE_UNSUPPORTED_PLATFORM")) }
 }
 
 fn install_managed_custody() -> Result<(), NativeError> {
-    #[cfg(target_os = "linux")]
+    #[cfg(any(target_os = "linux", target_os = "macos"))]
     { let _release = managed_release::load()?; managed_machine_barrier::install() }
-    #[cfg(not(target_os = "linux"))]
+    #[cfg(not(any(target_os = "linux", target_os = "macos")))]
     { Err(NativeError::new("EXECUTOR_NATIVE_UNSUPPORTED_PLATFORM")) }
 }
 
 fn managed_barrier(nonce: &str) -> Result<(), NativeError> {
-    #[cfg(target_os = "linux")]
+    #[cfg(any(target_os = "linux", target_os = "macos"))]
     { managed_inventory::barrier(nonce) }
-    #[cfg(not(target_os = "linux"))]
+    #[cfg(not(any(target_os = "linux", target_os = "macos")))]
     { let _ = nonce; Err(NativeError::new("EXECUTOR_NATIVE_UNSUPPORTED_PLATFORM")) }
 }
 

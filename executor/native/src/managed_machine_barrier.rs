@@ -7,9 +7,15 @@ use std::os::fd::AsRawFd;
 use std::os::unix::fs::{DirBuilderExt, MetadataExt, OpenOptionsExt, PermissionsExt};
 use std::path::{Path, PathBuf};
 
+#[cfg(target_os = "linux")]
 const ROOT: &str = "/var/lib/nessie-executor";
+#[cfg(target_os = "macos")]
+const ROOT: &str = "/Library/Application Support/Nessie Executor";
 const FILE: &str = "custody-admission.lock";
+#[cfg(target_os = "linux")]
 pub const ROOT_RUNTIME: &str = "/var/lib/nessie-executor/root-runtime";
+#[cfg(target_os = "macos")]
+pub const ROOT_RUNTIME: &str = "/Library/Application Support/Nessie Executor/root-runtime";
 const VERSION: &[u8] = b"nessie-custody-admission-v1\n";
 fn refused() -> NativeError {
     NativeError::new("EXECUTOR_MACHINE_CUSTODY_UNVERIFIED")
@@ -215,11 +221,11 @@ pub fn refuse_protected_users() -> Result<(), NativeError> {
         let mut count = 0;
         loop {
             unsafe {
-                *libc::__errno_location() = 0;
+                *crate::unix_kernel::errno_address() = 0;
             }
             let entry = unsafe { libc::getpwent() };
             if entry.is_null() {
-                if unsafe { *libc::__errno_location() } != 0 {
+                if unsafe { *crate::unix_kernel::errno_address() } != 0 {
                     return Err(refused());
                 }
                 break;
@@ -258,12 +264,8 @@ mod tests {
         fs::write(&path, VERSION).unwrap();
         let inode = fs::metadata(&path).unwrap().ino();
         let name = CString::new(path.as_os_str().as_bytes()).unwrap();
-        let mut ready = [-1; 2];
-        let mut gate = [-1; 2];
-        unsafe {
-            assert_eq!(libc::pipe2(ready.as_mut_ptr(), libc::O_CLOEXEC), 0);
-            assert_eq!(libc::pipe2(gate.as_mut_ptr(), libc::O_CLOEXEC), 0);
-        }
+        let ready = crate::unix_kernel::cloexec_pipe().unwrap();
+        let gate = crate::unix_kernel::cloexec_pipe().unwrap();
         let pid = unsafe { libc::fork() };
         assert!(pid >= 0);
         if pid == 0 {
