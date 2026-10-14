@@ -588,7 +588,14 @@
         "shared": "Respuesta compartida",
         "customerMessage": "Mensaje del cliente",
         "unavailable": "Esta pregunta del cliente ya no está disponible. Revisa la última pregunta antes de compartir una respuesta.",
-        "accessUnavailable": "El acceso no está disponible temporalmente. Tu respuesta no se ha compartido. Inténtalo de nuevo."
+        "accessUnavailable": "El acceso no está disponible temporalmente. Tu respuesta no se ha compartido. Inténtalo de nuevo.",
+        "delivery": {
+          "resuming": "Respuesta compartida; el agente del cliente continúa.",
+          "sent": "Respuesta enviada a este cliente.",
+          "access_required": "La respuesta se detuvo porque no se pudo confirmar el acceso. Pida a un administrador de la cuenta que lo revise; su respuesta compartida está guardada.",
+          "review_required": "La respuesta necesita revisión. Pida a un administrador de la cuenta que la revise en la actividad del cliente.",
+          "stopped": "La respuesta no se ha enviado. Pida a un administrador de la cuenta que revise la actividad del cliente; su respuesta compartida está guardada."
+        }
       }
     },
     "documentTarget": {

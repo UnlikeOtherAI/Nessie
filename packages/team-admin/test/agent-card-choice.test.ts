@@ -55,6 +55,15 @@ const submit = (
 const refusedFor = (key: string, label: RegExp) => (error: unknown) =>
   error instanceof AgentCardValueError && error.fieldKeys.includes(key) && label.test(error.message)
 
+test('a navigation-only review link cannot be submitted as an answer', () => {
+  const card = AgentCardSpecSchema.parse({ schemaVersion: 1, title: 'Review automatic replies',
+    blocks: [{ type: 'text', markdown: 'Only the owner can allow this permission.' }],
+    actions: [{ key: 'review', label: 'Review permission', style: 'primary', submits: false,
+      href: '/admin/automations/triggers/00000000-0000-4000-8000-000000000001' }],
+  })
+  assert.throws(() => submit(card, {}, undefined, 'review'), /opens a page; it does not answer/)
+})
+
 test('a single choice takes exactly one listed answer or the person’s own words', () => {
   assert.deepEqual(submit(single, { expenses: 'hose' }), { ownAnswers: {}, secrets: {}, values: { expenses: 'hose' } })
   assert.deepEqual(
@@ -153,10 +162,13 @@ test('the state note names labels and values for a resolved choice and letters a
     status: 'resolved',
   })
   assert.match(resolved, /resolved: Send by Ondrej/)
-  assert.match(resolved, /expenses=Makita drill — £189\.00 \[drill\], Printer ink — £41\.50 \[ink\], own answer "the van service"/)
+  assert.match(resolved, new RegExp(String.raw`expenses=Makita drill — £189\.00 \[drill\], `
+    + String.raw`Printer ink — £41\.50 \[ink\], own answer "the van service"`))
 
   const open = buildAgentCardStateNote({ ...base, resolutionValues: {}, resolvedActionKey: null, status: 'open' })
-  assert.match(open, /asks "Which are business expenses\?" \(any number of answers\): A\) Makita drill — £189\.00 \[drill\], B\) Garden hose — £24\.99 \[hose\], C\) Printer ink — £41\.50 \[ink\]; own answer allowed/)
+  assert.match(open, new RegExp(String.raw`asks "Which are business expenses\?" \(any number of answers\): `
+    + String.raw`A\) Makita drill — £189\.00 \[drill\], B\) Garden hose — £24\.99 \[hose\], `
+    + String.raw`C\) Printer ink — £41\.50 \[ink\]; own answer allowed`))
   const openClosed = buildAgentCardStateNote({ ...base, resolutionValues: {}, resolvedActionKey: null, spec: closed, status: 'open' })
   assert.doesNotMatch(openClosed, /own answer allowed/)
 })
@@ -182,7 +194,8 @@ test('a chat answer reads as answered in words, and a closed secret card never a
     waitingForNames: [],
   }
   const answered = buildAgentCardStateNote({ ...base, spec: single, status: 'resolved' })
-  assert.match(answered, /answered in chat by Ondrej 2026-10-05T09:00:00\.000Z: their message after this card is the answer/)
+  assert.match(answered, new RegExp(String.raw`answered in chat by Ondrej 2026-10-05T09:00:00\.000Z: `
+    + 'their message after this card is the answer'))
   assert.doesNotMatch(answered, /resolved:/)
 
   const closedCard = buildAgentCardStateNote({ ...base, spec: secretCard, status: 'cancelled' })
@@ -204,6 +217,8 @@ test('a chat answer is the structural pair of a response message and no action',
 
 test('the card’s plain text asks the question with lettered options', () => {
   const text = renderAgentCardPlainText(single)
-  assert.match(text, /Which are business expenses\? \(choose one\)\nA\) Makita drill — £189\.00 — Screwfix, 14 March\nB\) Garden hose — £24\.99\nC\) Printer ink — £41\.50/)
+  assert.match(text, new RegExp(String.raw`Which are business expenses\? \(choose one\)\n`
+    + String.raw`A\) Makita drill — £189\.00 — Screwfix, 14 March\nB\) Garden hose — £24\.99\n`
+    + String.raw`C\) Printer ink — £41\.50`))
   assert.match(renderAgentCardPlainText(multiple), /\(choose any\)/)
 })

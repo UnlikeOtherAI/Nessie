@@ -1,3 +1,4 @@
+import { EmailTriggerSetupError } from '@nessie/team-admin'
 import { registerTriggerReadRoutes } from './trigger-reads.js'
 import { registerTriggerIndexRoutes } from './trigger-index.js'
 import { registerEmailTriggerSetupRoutes } from './trigger-email-setup.js'
@@ -180,6 +181,10 @@ export const registerTriggerRoutes = (app: FastifyInstance, deps: RouteDeps): vo
         ...(launchOrigin ? { launchOrigin } : {}),
       })
     } catch (error) {
+      if (error instanceof EmailTriggerSetupError) {
+        sendApiError(reply, error.status, error.code, error.message)
+        return reply
+      }
       if (sendTriggerConfigRefusal(reply, error)) return reply
       throw error
     }
@@ -241,6 +246,7 @@ export const registerTriggerRoutes = (app: FastifyInstance, deps: RouteDeps): vo
       // transitions an edit can cause.
       const uoaIdentity = actorContext.actionContext.uoaIdentity
       updated = await updateSharedAgentTrigger(prisma, scope, body, {
+        actorContext,
         actor: { requestId: actorContext.actionContext.requestId, userId: actorContext.actor.actorId },
         ...(actorContext.actor.actorType === 'user'
           ? { editor: { userId: actorContext.actor.actorId, ...(uoaIdentity ? { uoaIdentity } : {}) } }

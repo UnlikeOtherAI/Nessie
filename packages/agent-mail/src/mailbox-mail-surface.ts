@@ -76,6 +76,7 @@ export type MailboxThreadHeader = MailboxSummary & {
   arrivedAt?: string | null
   bodyStructure?: ImapBodyPart[]
   cc: string[]
+  replyTo?: string | null
   inReplyTo: string | null
   references: string[]
   snippet: string
@@ -97,6 +98,7 @@ const summarizeThreadHeader = async (
     classification: parsed.classification,
     arrivedAt: arrivedAt ?? null,
     cc: parsed.ccAddresses.map((address) => bounded(address, MAX_ADDRESS_CHARS)).slice(0, 100),
+    replyTo: parsed.replyToAddress,
     hasAttachments: imapAttachmentParts(bodyStructure).length > 0,
     inReplyTo: parsed.inReplyTo,
     references: parsed.references,
@@ -403,6 +405,7 @@ export const readMailboxMailConversation = async (
       bodyFormat: textPart?.textKind === 'html' ? 'html' : 'text',
       cc: member.cc,
       from: member.from,
+      ...(member.replyTo ? { replyTo: member.replyTo } : {}),
       id: String(member.uid),
       inReplyTo: member.inReplyTo,
       messageId: member.messageId,

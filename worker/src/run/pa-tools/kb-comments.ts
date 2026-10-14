@@ -50,7 +50,7 @@ const loadPageAccess = async (context: BuiltinToolRuntimeContext, pageId: string
   // knowledge read has to be recorded as run provenance: annotation bodies are
   // content from the page's space just as the page body is.
   recordKnowledgeSpaceRead(context, [space])
-  recordPageVersionRead(context, page)
+  await recordPageVersionRead(context, page)
 
   return { access, page }
 }

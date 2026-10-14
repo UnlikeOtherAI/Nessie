@@ -30,6 +30,7 @@
     }
   },
   "scripts": {
+    "test:source-provenance": "node --test --test-concurrency=1 --import tsx test/builtin-tool-summaries.test.ts",
     "test:email-trigger-replies": "node --test --test-concurrency=1 --import tsx test/builtin-email-trigger-tools.test.ts",
     "test:clients-ownership": "node --test --test-concurrency=1 --import tsx test/disclosure-reply-basis.test.ts",
     "test:owned-catalog": "node --test --test-concurrency=1 --import tsx test/owned-catalog-host-admission.test.ts test/url-safety-pinning.test.ts test/url-safety-redirect-policy.test.ts",

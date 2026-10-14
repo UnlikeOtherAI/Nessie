@@ -70,7 +70,7 @@ const agentScopes = async (
       projectId: true,
       teamId: true,
       bindings: teamId
-        ? { where: { channel: channelInTeamWhere(teamId) }, select: { channelId: true } }
+        ? { where: { channel: { ...channelInTeamWhere(teamId), deletedAt: null } }, select: { channelId: true } }
         : { where: { channelId: { in: [] } }, select: { channelId: true } },
     },
   })
@@ -112,7 +112,7 @@ const userScopes = async (
       prisma.channelMember.findMany({
         where: {
           userId,
-          channel: { organizationId, ...channelInTeamWhere(teamId) },
+          channel: { organizationId, ...channelInTeamWhere(teamId), deletedAt: null },
         },
         select: { channelId: true },
       }),

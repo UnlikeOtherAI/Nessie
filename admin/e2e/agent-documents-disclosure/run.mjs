@@ -22,6 +22,7 @@ import {
   startApi,
   stopProcess,
 } from '../navigation/lib/servers.mjs'
+import { seedPublishedReview, publishedReviewFlow } from './published-review.mjs'
 
 const screenshots = resolve(REPO_ROOT, 'e2e', 'screenshots', 'agent-documents-disclosure')
 const screenshot = resolve(screenshots, 'restricted-title.png')
@@ -35,7 +36,8 @@ const main = async () => {
   let browser = null
   try {
     admin = await startAdmin({ reuseExisting: false })
-    const { token } = await seedTeam(api)
+    const seed = await seedTeam(api)
+    const { token } = seed
     const call = async (path, init = {}) => {
       const response = await fetch(`${API_URL}${path}`, {
         ...init,
@@ -110,6 +112,9 @@ const main = async () => {
     await page.getByText(controlTitle, { exact: true }).scrollIntoViewIfNeeded()
     await mkdir(screenshots, { recursive: true })
     await page.screenshot({ path: screenshot, fullPage: true })
+    await page.close()
+    const publishedFixture = await seedPublishedReview({ prisma, token, seed, agentId: agent.id })
+    await publishedReviewFlow({ browser, fixture: publishedFixture, screenshots, prisma })
     console.log(`agent-documents-disclosure e2e: passed (${screenshot})`)
   } finally {
     await browser?.close()

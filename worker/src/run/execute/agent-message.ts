@@ -131,7 +131,9 @@ const requestedShareOf = (context: ReplyDestinationContext, basis: readonly Basi
   const asker = context.consumedSources.requester()
   if (!asker) return null
   const requested = new Set(context.consumedSources.requestedScopes().map(scopeKey))
-  if (!basis.every((scope) => requested.has(scopeKey(scope)) && asker.scopeKeys.has(scopeKey(scope)))) return null
+  const ownedMemory = new Set(context.consumedSources.ownedRequestedMemoryScopes().map(scopeKey))
+  if (!basis.every(scope => requested.has(scopeKey(scope))
+    && (asker.scopeKeys.has(scopeKey(scope)) || ownedMemory.has(scopeKey(scope))))) return null
   const ownWords = context.consumedSources.privateConversationSources()
     .filter((source) => source.sourceChannelId !== context.channel.id)
     .every((source) => source.sourceAuthorUserId === asker.userId)

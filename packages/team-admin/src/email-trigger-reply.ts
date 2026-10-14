@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto'
-import type { PrismaClient } from '@prisma/client'
+import type { Prisma, PrismaClient } from '@prisma/client'
 import { parseInboundEmail, readMailboxMessage } from '@nessie/agent-mail'
 import { getGmailMessage } from '@nessie/comms-google'
 import { EmailTriggerReplyInputSchema } from '@nessie/schemas'
@@ -8,7 +8,7 @@ import { resolveMailboxForToolCall, openMailboxEndpoints } from './mailbox-conne
 import { mailboxDialOptions } from './mailbox-connection-endpoints.js'
 import { dispatchMailboxSendAction } from './mailbox-send-actions.js'
 import { composeDraftForUser, sendDraftForUser, loadCredential, gmailFetch } from './gmail-drafts.js'
-import { EmailTriggerReplyError } from './email-trigger-reply-authority.js'
+import { EmailTriggerReplyError, type EmailReplyOwner } from './email-trigger-reply-authority.js'
 import { prepareEmailTriggerReplyDispatch, type EmailReplyRun } from './email-trigger-reply-dispatch-authority.js'
 
 /** Durable provider-message identity, independent of subject, model call, run or permission renewal. */
@@ -39,13 +39,17 @@ export const readEmailReplyProviderFacts = async (prisma: PrismaClient,
 /** No recipient, From, CC/BCC, subject or forwarding arguments exist on this capability. */
 export const replyToEmailTriggerArrival = async (
   prisma: PrismaClient, run: EmailReplyRun, input: unknown, deps: ConnectedMailDeps,
-  assertDisclosure: (permission: Awaited<ReturnType<typeof prepareEmailTriggerReplyDispatch>>) => Promise<void>,
+  assertDisclosure: (permission: Awaited<ReturnType<typeof prepareEmailTriggerReplyDispatch>>,
+    current?: { prisma: Prisma.TransactionClient; owner: EmailReplyOwner }) => Promise<void>,
 ) => {
   const args = EmailTriggerReplyInputSchema.parse(input)
   const permission = await prepareEmailTriggerReplyDispatch(prisma, run)
   const { scope, payload, owner, triggerId, authorizeDispatch } = permission
   if (args.message.kind !== scope.account.kind) throw new EmailTriggerReplyError()
   await assertDisclosure(permission)
+  const authorizeReplyDispatch = <T>(operation: () => Promise<T>): Promise<T> =>
+    authorizeDispatch(operation, (tx, currentOwner) =>
+      assertDisclosure(permission, { prisma: tx, owner: currentOwner }))
   if (args.message.kind === 'mailbox') {
     const message = args.message
     if (payload['uidValidity'] !== message.uidValidity || payload['folder'] !== message.folder
@@ -71,7 +75,7 @@ export const replyToEmailTriggerArrival = async (
     return dispatchMailboxSendAction(prisma, { clientRequestId: key, connection: mailbox.connection,
       organizationId: owner.organizationId, ownerUserId: owner.userId, automaticReply: true,
       mail: { idempotencyKey: key, to: [scope.senderAddress], subject: original.subject,
-        body: args.text, inReplyTo: original.messageId } }, { ...deps, authorizeDispatch })
+        body: args.text, inReplyTo: original.messageId } }, { ...deps, authorizeDispatch: authorizeReplyDispatch })
   }
   const message = args.message
   if (payload['messageId'] !== message.messageId || payload['threadId'] !== message.threadId
@@ -92,5 +96,6 @@ export const replyToEmailTriggerArrival = async (
       inReplyTo: facts.rfcMessageId, references: [facts.rfcMessageId] } }, deps)
   return sendDraftForUser(prisma, { organizationId: owner.organizationId, teamId: owner.teamId,
     userId: owner.userId, connectionId: scope.account.id, draftActionId: draft.id,
-    expectedFingerprint: draft.contentFingerprint }, { ...deps, authorizeDispatch, automaticReply: true })
+    expectedFingerprint: draft.contentFingerprint },
+  { ...deps, authorizeDispatch: authorizeReplyDispatch, automaticReply: true })
 }
