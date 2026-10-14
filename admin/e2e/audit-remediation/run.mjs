@@ -1,3 +1,4 @@
+import { verifyDocumentSaveOwnership, verifyExistingDocumentSaveOwnership } from './document-save-ownership.mjs'
 import assert from 'node:assert/strict'
 import { createServer } from 'node:http'
 import { mkdir, readFile } from 'node:fs/promises'
@@ -14,7 +15,7 @@ const now = '2026-10-14T12:00:00.000Z'
 const SVG = '<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80"><rect width="80" height="80" fill="teal"/></svg>'
 const output = resolve(process.env.ADMIN_AUDIT_EVIDENCE_DIR ?? resolve(homedir(), '.nessie/testing/admin-audit-20261014'))
 const state = { role: 'owner', writes: [], attachmentReads: [], objectReads: [], redirect: false,
-  entitlementProbe: false, held: null }
+  entitlementProbe: false, holdDocument: false, held: null }
 let signInState = '', signInCount = 0, connectionReads = 0, connected = false, signInProvider = 'linear'
 let reauthorizeId = null
 let newsReads = 0
@@ -135,7 +136,14 @@ const server = createServer(async (request, response) => {
   if (path === `/api/knowledge-base/spaces/${ID}/pages`) return json(response, [document])
   if (path === `/api/knowledge-base/pages/${ID}/versions`) return json(response, [version])
   if (path === `/api/knowledge-base/pages/${ID}`) {
-    if (request.method === 'PATCH') { state.writes.push(await readBody(request)); document = { ...document, ...state.writes.at(-1) } }
+    if (request.method === 'PATCH') {
+      const patch = await readBody(request); state.writes.push(patch)
+      if (state.holdDocument) {
+        state.holdDocument = false
+        await new Promise((done) => { state.held = done })
+      }
+      document = { ...document, ...patch }
+    }
     return json(response, document)
   }
   if (path === '/csp-proof') {
@@ -162,7 +170,11 @@ try {
       release(); state.writes = []
       await page.goto(`${ADMIN_URL}/e2e/audit-remediation/index.html?mode=${mode}`, { waitUntil: 'domcontentloaded' })
     }
-    const shot = (name) => page.screenshot({ path: resolve(output, `${width}-${name}.png`) })
+    const shot = async (name) => {
+      await page.waitForFunction(() => document.getAnimations().every((animation) =>
+        animation.playState !== 'running' || animation.effect?.getTiming().iterations === Infinity))
+      await page.screenshot({ path: resolve(output, `${width}-${name}.png`) })
+    }
     project = { ...project, name: 'Project', visibility: 'public' }
     await open('project')
     project = { ...project, visibility: 'protected' }
@@ -202,6 +214,7 @@ try {
     await page.getByRole('button', { name: 'space-A', exact: true }).click()
     await waitFor(async () => (await title.inputValue()) === 'Space A unsent', 'restored destination draft')
     assert.equal(await title.inputValue(), 'Space A unsent'); await shot('destination-drafts')
+    await verifyDocumentSaveOwnership({ page, open, shot, waitFor })
     await open('rollback')
     for (const key of ['mail', 'sms', 'calls']) await page.getByRole('button', { name: key, exact: true }).click()
     await waitFor(() => state.held !== null, 'held patch failure'); release()
@@ -211,6 +224,10 @@ try {
     await page.getByRole('button', { name: 'Edit document', exact: true }).click()
     await page.getByRole('textbox', { name: 'Document title', exact: true }).fill('Renamed standalone plan')
     await page.getByRole('button', { name: 'Save version', exact: true }).click()
+    await verifyExistingDocumentSaveOwnership({ page, release, shot,
+      hold: () => { state.holdDocument = true },
+      waitFor: { ready: waitFor, held: () => waitFor(() => state.held !== null, 'held document save') },
+    })
     if (width === 390) {
       await page.getByRole('toolbar').getByRole('button', { name: 'More page actions', exact: true }).click()
       await page.getByRole('menuitem', { name: 'History', exact: true }).click()

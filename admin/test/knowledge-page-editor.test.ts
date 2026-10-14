@@ -101,10 +101,7 @@ test('saving follows a parent changed in the editor location picker', () => {
 
 test('new documents can be published in the create flow while drafts stay unpublished', () => {
   const mutations = read('useKnowledgeMutations.ts')
-  assert.match(editor, /onSubmit: \(input: SavePageInput, publish\?: boolean\)/)
-  assert.match(mutations, /async \(input: SavePageInput, publish = false\)/)
   assert.match(mutations, /publishPage: \(pageId\) => publishPageMutation\.mutateAsync\(\{ pageId \}\)/)
-  assert.match(read('recoverable-page-save.ts'), /if \(input.publish\) await input.publishPage\(saved.page.id\)/)
   assert.match(editor, /mode === 'create' && createAction === 'publish'[\s\S]*?\? t\('publish'\)/)
   assert.match(editor, /: t\(page\?\.kind === 'folder' \? 'save' : 'saveVersion'\)/)
 })

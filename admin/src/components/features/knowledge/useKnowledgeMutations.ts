@@ -14,6 +14,7 @@ import {
 } from '../../../facades/knowledge/hooks'
 import type { KnowledgeNavigation } from './useKnowledgeNavigation'
 import { createRecoverablePageSave } from './recoverable-page-save'
+import type { PageSaveAttempt } from './page-save-attempt'
 
 type UseKnowledgeMutationsInput = {
   navigation: KnowledgeNavigation
@@ -91,11 +92,15 @@ export const useKnowledgeMutations = ({
     setSpaceSettingsOpen(false)
   }, [selectedSpaceId, setSpaceSettingsOpen, updateSpaceMutation])
 
-  const savePage = useCallback(async (input: SavePageInput, publish = false): Promise<void> => {
+  const savePage = useCallback(async (
+    input: SavePageInput, publish = false, attempt?: PageSaveAttempt,
+  ): Promise<void> => {
     const editor = readEditor()
+    attempt?.bindEditorOwner(() => readEditor() === editor)
+    const completeEditor = () => readEditor() === editor && (attempt?.completeDraft() ?? true)
     if (editor?.mode === 'edit') {
       await updatePageMutation.mutateAsync({ ...input, pageId: editor.page.id })
-      setEditor(null)
+      if (completeEditor()) setEditor(null)
       return
     }
 
@@ -108,6 +113,7 @@ export const useKnowledgeMutations = ({
       update: (values) => updatePageMutation.mutateAsync(values),
       publishPage: (pageId) => publishPageMutation.mutateAsync({ pageId }),
     })
+    if (!completeEditor()) return
     const parentPageId = input.parentPageId ?? null
     if (parentPageId) {
       const parentPath: string[] = []

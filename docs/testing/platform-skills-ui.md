@@ -55,6 +55,15 @@ pnpm --filter @nessie/admin test:e2e:platform-skills
 The production journey uses the actual `main.tsx`, lazy routes, navigation
 ledger and Admin shell. Its transport fixtures follow the shared schemas and
 replace only network responses; they do not replace product components.
+Set `PLATFORM_SKILLS_SAVE_OWNERSHIP_ONLY=1` for the focused delayed-save journey.
+The shared editor retains newer typing after a creation or edit acknowledgement,
+updates the known creation on the next explicit save using its acknowledged
+revision, and preserves a replacement editor's durable words after Cancel/reopen.
+Only an unchanged, still-owning editor clears its draft and navigates on success.
+Covered navigation layers cannot complete another editor's save. Screenshots
+cover these states at both supported viewport sizes. This is mounted-editor
+acknowledgement recovery; reload/unknown-outcome creation receipts are a separate
+server contract and are not claimed for Platform Skills.
 It verifies the Advanced doorway; catalogue filters and continuation;
 opening a percent-encoded spaced/Unicode Markdown reference; real Back and
 reload; preserving words after a 409; moving a document; history continuation

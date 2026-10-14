@@ -1,6 +1,6 @@
 import { ApiClientProvider as CoreApiProvider, createApiClient } from '@nessie/client-core'
 import { QueryClient, QueryClientProvider, useQuery, useQueryClient } from '@tanstack/react-query'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { AgentCardProse } from '../../src/components/features/channels/AgentCardBlocks'
@@ -120,6 +120,24 @@ const Drafts = () => {
   </>
 }
 
+const LateAcknowledgement = () => {
+  const [spaceId, setSpaceId] = useState('late-space-A')
+  const [pending, setPending] = useState(false)
+  const [shown, setShown] = useState(true)
+  const resume = useRef<(() => void) | null>(null)
+  return <>
+    {['late-space-A', 'late-space-B'].map((id) => <button key={id} onClick={() => setSpaceId(id)}>{id}</button>)}
+    <button onClick={() => setShown(true)}>Open editor</button>
+    <button disabled={!pending} onClick={() => { resume.current?.(); resume.current = null }}>Release save</button>
+    {shown ? <div className="h-[70vh]"><PageEditor mode="create" pending={pending}
+      onCancel={() => setShown(false)} onSubmit={async () => {
+        setPending(true)
+        await new Promise<void>((done) => { resume.current = done })
+        setPending(false)
+      }} pages={[]} spaceId={spaceId} spaceName={spaceId} /></div> : null}
+  </>
+}
+
 const Rollback = () => {
   const [values, setValues] = useState({ mail: false, sms: false, calls: false })
   const queue = usePatchQueue<Partial<typeof values>>(
@@ -171,6 +189,7 @@ const Fixture = () => mode === 'project' ? <Project /> : mode === 'board' ? <Boa
   : mode === 'accounts' ? <ProjectToolConnections accounts={[]} loading={false} />
   : mode === 'reconnect' ? <TicketsAccountControls connectionId={ID} onRemoved={() => {}} />
   : mode === 'newsletter' ? <Newsletter /> : mode === 'drafts' ? <Drafts /> : mode === 'rollback' ? <Rollback />
+  : mode === 'late-ack' ? <LateAcknowledgement />
   : mode === 'attachment' ? <Attachment /> : mode === 'announcement' ? <NewsContent /> : mode === 'document' ? <Routes>
     <Route path="/documents/:spaceId/:pageId" element={<DocumentWindowPage />} />
   </Routes> : <Markdown />
