@@ -315,6 +315,11 @@
       "env": ["DATABASE_URL", "TZ", "NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION", "NESSIE_ENCRYPTION_KEY_RING"],
       "cache": false
     },
+    "test:approval-effect-recovery": {
+      "dependsOn": ["^build"],
+      "env": ["DATABASE_URL", "TZ", "NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION", "NESSIE_ENCRYPTION_KEY_RING"],
+      "cache": false
+    },
     "@nessie/api#test:workflow-recovery": {
       "dependsOn": ["^build", "@nessie/worker#test:workflow-recovery"],
       "env": ["DATABASE_URL", "TZ", "NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION", "NESSIE_ENCRYPTION_KEY_RING"],

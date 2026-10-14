@@ -242,6 +242,7 @@ runDatabaseTest('an approval backlog reaches untried work at actual sixty-second
   const malformedIds = Array.from({ length: 50 }, () => randomUUID())
   await prisma.approvalRequest.createMany({ data: malformedIds.map((id, index) => ({
     id, organizationId: seed.organizationId, action: 'tool.invoke', requesterId: seed.agentId,
+    agentId: seed.agentId, continuationToken: randomUUID(), expiresAt: new Date(now + 3_600_000),
     reason: 'Historical execution proof is malformed', status: 'approved', resolverId: seed.userId,
     effectActorContext: {}, resolvedAt: new Date(now - 100_000 + index),
   })) })
