@@ -41,7 +41,8 @@ export const readComposeReplySource: ReadComposeReplySource = async (context, in
   const conversation = await readConnectedMailConversation(context.prisma, actor, {
     source: 'gmail', accountId, threadId: input.threadId!,
   }, { encryptionSecret, fetchImpl: (url, init) => safeFetch(url, {
-    ...init, signal: init?.signal ? AbortSignal.any([init.signal, AbortSignal.timeout(15_000)]) : AbortSignal.timeout(15_000),
+    ...init, signal: init?.signal
+      ? AbortSignal.any([init.signal, AbortSignal.timeout(15_000)]) : AbortSignal.timeout(15_000),
   }) })
   const message = conversation.messages.find(item => item.id === input.replyMessageId)
   if (!message) throw new Error('That original email is no longer available. Nothing was sent.')

@@ -25,7 +25,8 @@ export const EmailChatCard = ({ doorway }: Props) => {
       {threadIds.length > 1 ? <p className="chat-card-header">{t('child.mailDoorway.selectedConversations')}</p> : null}
       {accounts.isLoading ? <p className="p-3 text-sm">{t('child.mailDoorway.loadingMail')}</p> : account ? (
         <ul className="email-chat-list">
-          {threadIds.map((threadId) => <EmailChatRow doorway={doorway} key={threadId} ownAddress={account.address} threadId={threadId} />)}
+          {threadIds.map((threadId) => <EmailChatRow doorway={doorway} key={threadId}
+            ownAddress={account.address} threadId={threadId} />)}
         </ul>
       ) : <p className="p-3 text-sm" role="status">{t('child.mailDoorway.emailUnavailable')}</p>}
     </ChatCardShell>
