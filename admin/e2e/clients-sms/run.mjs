@@ -6,7 +6,7 @@ import { execFileSync } from 'node:child_process'
 import { chromium } from 'playwright-core'
 import { resolveDevPorts } from '../../../scripts/dev-ports.mjs'
 import { teamId, otherTeamId } from './seed.mjs'
-import { smsConversationId } from './comms.mjs'
+import { smsConversationId, smsEndpointId } from './comms.mjs'
 import { verifyRegionalPrices, verifyQuoteConsent } from './pricing.mjs'
 import {
   verifyCheckoutReturn, verifyNumberPayments, verifyPaymentPreparing, verifyRegionDoorway, verifySeveralNumbers,
@@ -21,6 +21,7 @@ import { verifyWizardJourneys } from './wizard.mjs'
 import { verifyApplicationCancellation } from './cancellation.mjs'
 import { verifyEvaluationFeedback } from './evaluation-feedback.mjs'
 import { verifySmsRealtime } from './realtime.mjs'
+import { verifyFirstMessages } from './first-messages.mjs'
 
 const ports = resolveDevPorts()
 const origin = 'http://localhost:' + ports.admin
@@ -101,6 +102,7 @@ try {
   if (numberSetupOnly) {
     await verifyOperatorBoundary({ page, origin, artifacts, control })
     await verifyNumberPayments({ page, origin, artifacts, control })
+    await verifyFirstMessages({ page, origin, artifacts, control })
     await verifySmsRealtime({ page, origin, artifacts, control })
     pass('Selected team, automatic setup, incoming destination icons, agent/inbox persistence and support')
   }
@@ -214,7 +216,7 @@ try {
   await shot('08-number-destination')
   pass('J10/J11: incoming destination belongs to the team; international texting goes through support')
 
-  await open('/comms/inbox')
+  await open('/comms/inbox?view=all&endpoint=' + smsEndpointId)
   const smsRow = page.locator('a.comms-queue-row[href^="/comms/conversations/' + smsConversationId + '"]')
   await smsRow.click()
   await page.waitForURL('**/' + smsConversationId + '*')

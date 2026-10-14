@@ -33,7 +33,8 @@ export const createClientsFixture = (smsApi) => {
     } : conversation.automation,
   })
   const startedTexts = []
-  return { base, startedTexts, async respond(route, request, selectedTeam) {
+  const startedEmails = []
+  return { base, startedTexts, startedEmails, async respond(route, request, selectedTeam) {
     const url = new URL(request.url())
     const path = url.pathname
     const number = smsApi.state.numbers.find((row) => row.id === 'fabd48a1-edf1-4c02-8d96-149f39809735')
@@ -41,6 +42,13 @@ export const createClientsFixture = (smsApi) => {
     const canSend = accessible && number?.teamId === teamId && number.status === 'active'
     const refuse = () => route.fulfill({ status: 404, contentType: 'application/json',
       body: JSON.stringify({ error: { code: 'NOT_FOUND', message: 'Conversation unavailable.' } }) })
+    if (path === '/api/comms/email/conversations' && request.method() === 'POST') {
+      if (!accessible) return refuse()
+      startedEmails.push(JSON.parse(request.postData() ?? '{}'))
+      return route.fulfill({ contentType: 'application/json', body: JSON.stringify({ data: {
+        conversationId: base.ids.conversation, existing: false, messageId: null, deliveryState: 'sent',
+      } }) })
+    }
     // A first text: the mock knows one customer's number, whose conversation it opens, and refuses a number
     // written without its country code as the server does.
     if (path === '/api/comms/sms/conversations' && request.method() === 'POST') {

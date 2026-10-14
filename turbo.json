@@ -145,6 +145,11 @@
       "env": ["DATABASE_URL", "TZ"],
       "cache": false
     },
+    "test:comms-start": {
+      "dependsOn": ["^build"],
+      "env": ["DATABASE_URL", "TZ"],
+      "cache": false
+    },
     "build": {
       "dependsOn": ["^build"],
       "outputs": ["dist/**", "build/**"]

@@ -117,7 +117,7 @@ export const NewCommsConversation = ({ senders }: { senders: CommsEndpoint[] }) 
   const close = () => setOpen(false)
   return <>
     <button aria-label={label} className="comms-icon-button shrink-0" onClick={() => setOpen(true)}
-      disabled={!sender.canReply} title={sender.canReply ? label : t(lane + '.unavailable')} type="button">
+      disabled={!sender.canReply} title={sender.canReply ? label : t('newEmail.unavailable')} type="button">
       <MessageSquarePlus aria-hidden="true" className="h-4 w-4" strokeWidth={2} />
     </button>
     <Dialog dismissDisabled={busy} onClose={close} open={open} title={t(lane + '.title')}>
