@@ -44,7 +44,8 @@ const createCase = async (locale, canManage, width) => {
     label: requestLabel, enabled: true, disabled_reason: null,
     request: { method: 'POST', path: '/billing/v1/credits/funding-request', body: credits.subject },
   }
-  const state = { accepted: false, capabilityError: false, requests: [], sent: [], saved: [], delivered: true }
+  const state = { accepted: false, capabilityError: false, creditsError: false,
+    requests: [], sent: [], saved: [], delivered: true }
   const path = `/comms/conversations/${base.ids.conversation}`
   await context.route('**/api/**', async (route) => {
     const req = route.request(), url = new URL(req.url())
@@ -56,7 +57,7 @@ const createCase = async (locale, canManage, width) => {
       } })
     if (url.pathname === '/api/billing/credits') {
       assert.equal(url.searchParams.get('locale'), locale)
-      return json(credits)
+      return state.creditsError ? refused(503, 'UNAVAILABLE') : json(credits)
     }
     if (url.pathname === '/api/billing/statement') return json(statement)
     if (url.pathname === '/api/billing/recurring-addons') return json(addons)
@@ -65,6 +66,7 @@ const createCase = async (locale, canManage, width) => {
       return json({ delivered: state.delivered })
     }
     if (url.pathname.startsWith('/api/billing/')) return refused(503, 'TEST_ONLY')
+    if (url.pathname === '/api/comms/sms/conversations') return refused(402, 'BILLING_SMS_INSUFFICIENT_CREDITS')
     if (url.pathname === `/api${path}/replies` && req.method() === 'POST') {
       const body = req.postDataJSON()
       state.sent.push(body)
@@ -101,7 +103,7 @@ const createCase = async (locale, canManage, width) => {
   page.setDefaultNavigationTimeout(120_000)
   const errors = []
   page.on('pageerror', error => errors.push(String(error)))
-  return { context, page, copy, comms, state, path, requestLabel, errors }
+  return { context, page, copy, comms, state, path, requestLabel, errors, credits, ids: base.ids }
 }
 
 try {
@@ -163,6 +165,48 @@ try {
     report.push({ locale, role: canManage ? 'manager' : 'member', width, passed: true })
     await h.context.close()
   }
+  const h = await createCase('en-GB', false, 390)
+  await h.page.goto(ADMIN_URL + h.path)
+  await h.page.getByRole('textbox', { name: h.comms.reader.reply, exact: true }).fill('Keep this reply')
+  await h.page.getByRole('button', { name: h.comms.composer.send, exact: true }).click()
+  await h.page.getByTestId('billing-recovery').getByText(h.copy.recovery.smsCreditsNotSent, { exact: true }).waitFor()
+  h.credits.funding_request.enabled = false
+  h.credits.funding_request.disabled_reason = 'Contact your team administrator.'
+  await h.page.reload()
+  const recovery = h.page.getByTestId('billing-recovery')
+  const request = recovery.getByRole('button', { name: h.requestLabel, exact: true })
+  await request.waitFor()
+  assert.ok(await request.isDisabled(), 'a disabled source action cannot submit a request')
+  delete h.credits.funding_request
+  await h.page.reload()
+  await recovery.getByRole('link', { name: h.copy.recovery.viewUsage, exact: true }).waitFor()
+  assert.equal(await request.count(), 0, 'an absent action is never invented')
+  h.state.creditsError = true
+  await h.page.reload()
+  await recovery.getByText(h.copy.recovery.unavailable, { exact: true }).waitFor()
+  h.state.creditsError = false
+  await recovery.getByRole('button', { name: h.copy.recovery.retry, exact: true }).click()
+  await recovery.getByRole('button', { name: h.copy.recovery.retry, exact: true }).waitFor({ state: 'hidden' })
+  assert.equal(h.state.requests.length, 0)
+  h.state.saved[0].deliveryErrorCode = 'PREPAID_UNAVAILABLE'
+  await h.page.reload()
+  await recovery.getByText(h.copy.recovery.smsBillingNotSent, { exact: true }).waitFor()
+  assert.equal(await recovery.getByText(h.copy.recovery.smsCreditsNotSent, { exact: true }).count(), 0,
+    'historical unavailable billing never asserts a confirmed shortage')
+  await h.page.goto(`${ADMIN_URL}/comms/inbox?endpoint=${h.ids.endpoint}`)
+  await h.page.getByRole('button', { name: h.comms.newSms.open, exact: true }).click()
+  const dialog = h.page.getByRole('dialog')
+  await dialog.getByLabel(h.comms.newSms.to, { exact: true }).fill('+447700900456')
+  await dialog.getByLabel(h.comms.newSms.message, { exact: true }).fill('First text retained')
+  await dialog.getByRole('button', { name: h.comms.newSms.send, exact: true }).click()
+  await dialog.getByTestId('billing-recovery').waitFor()
+  await h.page.reload()
+  await h.page.getByRole('button', { name: h.comms.newSms.open, exact: true }).click()
+  await dialog.getByTestId('billing-recovery').getByText(h.copy.recovery.smsCreditsNotSent, { exact: true }).waitFor()
+  assert.equal(await dialog.getByLabel(h.comms.newSms.message, { exact: true }).inputValue(), 'First text retained')
+  assert.deepEqual(h.errors, [])
+  report.push({ case: 'disabled/absent/unavailable member action, legacy failure, first-message draft reload', passed: true })
+  await h.context.close()
 } catch (error) {
   if (page && !page.isClosed()) {
     await page.screenshot({ path: resolve(output, 'sms-failure.png'), fullPage: true })
