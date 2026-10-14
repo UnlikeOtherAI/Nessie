@@ -1,6 +1,5 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
 import type { NessieConfig } from '@nessie/config'
-import { channelInTeamWhere } from '@nessie/db'
 import { hashJsonValue, soleReaderOfChannel } from '@nessie/runtime'
 import { ExecutorInferenceSourceSchema, ObservedLocalModelSchema, PersonalInferenceAutomationGrantSchema,
   PersonalInferencePrincipalSchema, isPersonalInferenceBuiltin, sameExecutorInferenceSource } from '@nessie/schemas'
@@ -61,15 +60,19 @@ export const setPersonalAutomationAuthorization = async (prisma: PrismaClient, i
     agentId: agent.id, organizationId: input.organizationId, status: 'active',
     scopeUserId: agent.systemManaged ? input.ownerUserId : '' } })
   if (!binding || binding.modelName !== choice.model) refuse()
-  const source = ExecutorInferenceSourceSchema.options[1].parse(binding.inferenceSource)
-  const prepared = PersonalInferencePrincipalSchema.parse(binding.personalPrincipal)
+  const parsedSource = ExecutorInferenceSourceSchema.options[1].safeParse(binding.inferenceSource)
+  const parsedPrincipal = PersonalInferencePrincipalSchema.safeParse(binding.personalPrincipal)
+  if (!parsedSource.success || !parsedPrincipal.success) refuse()
+  const source = parsedSource.data, prepared = parsedPrincipal.data
   const principal = await resolvePersonalInferenceHostPrincipal(tx, { ...input, hostId: binding.hostId })
   if (hashJsonValue(principal) !== hashJsonValue(prepared)
     || await personalInferenceScopePolicyRefusal(tx, { ...input, policyVersion: binding.policyVersion })
     || !await personalInferenceHostSourceIsCurrent(tx, { ...input, hostId: binding.hostId, source })) refuse()
   const host = await tx.localInferenceHost.findFirst({ where: { id: binding.hostId, pausedAt: null, revokedAt: null } })
   if (!host?.inventoryObservedAt || host.inventoryObservedAt.getTime() + 60_000 <= Date.now()) refuse()
-  const model = ObservedLocalModelSchema.array().parse(host.inventory).find(item => item.name === binding.modelName
+  const inventory = ObservedLocalModelSchema.array().safeParse(host.inventory)
+  if (!inventory.success) refuse()
+  const model = inventory.data.find(item => item.name === binding.modelName
     && item.manifestDigest === binding.manifestDigest && sameExecutorInferenceSource(item.inferenceSource, source))
   if (!model?.providerModelId || model.personalBackgroundConsentRevision !== source.consentRevision
     || !await personalInferenceCloudPolicyAllows(tx, { ...input, modelName: model.name,
