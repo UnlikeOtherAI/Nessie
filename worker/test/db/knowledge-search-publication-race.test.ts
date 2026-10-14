@@ -42,13 +42,17 @@ runDatabaseTest('real hybrid publication changes cannot relabel old snippets, in
     { kind: 'approve', consentId: request.requests[0]!.id, duration: '10m' })
   const ref = await f.createRun({ uidUntil: 11 })
   const run = await f.prisma.run.findUniqueOrThrow({ where: { id: ref.runId } })
+  const task = await f.prisma.task.create({ data: { runId: run.id, agentId: f.agent.id,
+    organizationId: f.org.id, purpose: 'Exact publication source test' } })
+  const message = await f.prisma.message.create({ data: { threadId: f.thread.id, role: 'system',
+    agentId: f.agent.id, content: 'Received UID 10' } })
   const actorContext = { ...f.actor, actor: { actorType: 'agent' as const, actorId: f.agent.id },
     actionContext: { ...f.actor.actionContext, purpose: EMAIL_TRIGGER_REPLY_PURPOSE } }
   const context = { agent: { ...f.agent, agentKind: 'personal_assistant', effort: 'medium' },
-    channel: { ...f.channel, owningTeamId: f.team.id }, run, boundAgentIds: [],
+    channel: { ...f.channel, owningTeamId: f.team.id }, run, task, boundAgentIds: [],
     consumedSources: createConsumedSourceSink() } as RunContext
   context.emailTriggerReply = (await loadEmailReplyConfinement(f.prisma, context,
-    RunExecuteJobPayloadSchema.parse({ ...ref, actorContext })))!
+    RunExecuteJobPayloadSchema.parse({ ...ref, actorContext, messageId: message.id, taskId: task.id })))!
   let swapped = false
   const raced = new Proxy(f.prisma, { get(target, key) {
     if (key === 'knowledgePage') return new Proxy(target.knowledgePage, { get(delegate, method) {
