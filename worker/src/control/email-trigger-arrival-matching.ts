@@ -9,29 +9,32 @@ import { readEmailReplyProviderFacts } from '@nessie/team-admin'
 import { resolveWorkerAtRestKeyRing } from '../at-rest-key-ring.js'
 
 type Trigger = { id: string; config: unknown }
+/** Server transport seam; live callers keep the vetted DNS/TLS provider reader. Never accepted in event payloads. */
+export type EmailArrivalReadDeps = { encryptionSecret?: Parameters<typeof mailboxEndpointsFor>[2];
+  readHeaders?: typeof readMailboxArrivalHeaders }
 
 /** Mail content remains at the provider; matching uses only parsed, live From/header facts. */
 export const emailArrivalSenderFacts = async (prisma: PrismaClient,
   input: { payload: Record<string, unknown>; organizationId: string; teamId: string; userId: string },
+  deps: EmailArrivalReadDeps = {},
 ): Promise<Array<{ uid?: number; from: string | null; normal: boolean }>> => {
   const payload = input.payload
   const id = String(payload['connectionId'])
-  const encryptionSecret = resolveWorkerAtRestKeyRing()
+  const encryptionSecret = deps.encryptionSecret ?? resolveWorkerAtRestKeyRing()
   if (payload['source'] === 'mailbox') {
     const mailbox = await prisma.mailboxConnection.findFirst({ where: { id, organizationId: input.organizationId,
       ownerUserId: input.userId, teamId: null, ownershipRevision: Number(payload['ownershipRevision']), status: 'active' } })
     if (!mailbox || typeof payload['folder'] !== 'string') throw new EmailTriggerReplyError()
     const endpoints = await mailboxEndpointsFor(prisma, mailbox, encryptionSecret)
-    const headers = await readMailboxArrivalHeaders(endpoints, { folder: payload['folder'],
+    const headers = await (deps.readHeaders ?? readMailboxArrivalHeaders)(endpoints, { folder: payload['folder'],
       uidFrom: Number(payload['uidFrom']), uidUntil: Number(payload['uidUntil']),
       uidValidity: Number(payload['uidValidity']) }, mailboxDialOptions())
     return headers.map(header => ({ uid: header.uid, from: header.from, normal: header.classification === 'normal' }))
   }
   if (payload['provider'] !== 'google' || typeof payload['messageId'] !== 'string') throw new EmailTriggerReplyError()
-  const deps = { encryptionSecret }
   if (typeof payload['threadId'] !== 'string') throw new EmailTriggerReplyError()
   const parsed = await readEmailReplyProviderFacts(prisma, input, id,
-    { messageId: payload['messageId'], threadId: payload['threadId'] }, deps)
+    { messageId: payload['messageId'], threadId: payload['threadId'] }, { encryptionSecret })
   return [{ from: parsed.fromAddressCount === 1 ? parsed.fromAddress : null, normal: parsed.classification === 'normal' }]
 }
 

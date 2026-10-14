@@ -1,4 +1,6 @@
 import { z } from 'zod'
+/** Trusted exact-arrival reply work drains alone; captured ownership never makes it interactive. */
+export const EMAIL_TRIGGER_REPLY_PURPOSE = 'email.trigger.reply'
 import { ScheduledTriggerLaunchOriginSchema } from './lifecycle.js'
 import { EmailTriggerAccountRefSchema } from './email-trigger-setup.js'
 

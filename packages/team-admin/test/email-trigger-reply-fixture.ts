@@ -8,8 +8,19 @@ export const EMAIL_REPLY_TEST_KEY = 'email-trigger-reply-isolated-test-key'
 export const emailReplyFixture = async (t: TestContext) => {
   const prisma = new PrismaClient()
   const org = await prisma.organization.create({ data: { name: `email-reply-${randomUUID()}` } })
+  const userIds: string[] = []
+  t.after(async () => {
+    await prisma.queueJob.deleteMany({ where: { OR: [
+      { payload: { path: ['actorContext', 'tenant', 'organizationId'], equals: org.id } },
+      { payload: { path: ['organizationId'], equals: org.id } },
+    ] } })
+    await prisma.organization.delete({ where: { id: org.id } })
+    await prisma.user.deleteMany({ where: { id: { in: userIds } } })
+    await prisma.$disconnect()
+  })
   const owner = await prisma.user.create({ data: { email: `${randomUUID()}@example.test`, displayName: 'Owner' } })
   const other = await prisma.user.create({ data: { email: `${randomUUID()}@example.test`, displayName: 'Other' } })
+  userIds.push(owner.id, other.id)
   const project = await prisma.project.create({ data: { organizationId: org.id, name: 'Project decisions' } })
   const team = await prisma.team.create({ data: { projectId: project.id, name: 'Reply test' } })
   await prisma.organizationMember.createMany({ data: [owner, other].map(user => ({
@@ -20,7 +31,8 @@ export const emailReplyFixture = async (t: TestContext) => {
   const actor = AuthorizedActionContextSchema.parse({ actor: { actorType: 'user', actorId: owner.id },
     tenant: { organizationId: org.id, teamId: team.id }, actionContext: { requestId: randomUUID() } })
   const agent = await prisma.agent.create({ data: { name: 'Personal Assistant', organizationId: org.id,
-    agentKind: 'personal_assistant', systemManaged: true, delegationMode: 'act_as_requesting_user' } })
+    agentKind: 'personal_assistant', systemManaged: true,
+    delegationMode: 'act_as_requesting_user', surfacePolicy: 'dm_only' } })
   const channel = await prisma.channel.create({ data: { organizationId: org.id, projectId: project.id,
     teamId: team.id, label: 'Your assistant', slug: `pa-${randomUUID()}`, systemChannelType: 'personal_assistant',
     dmKey: personalAssistantHomeKey({ organizationId: org.id, teamId: team.id, userId: owner.id }),
@@ -52,14 +64,9 @@ export const emailReplyFixture = async (t: TestContext) => {
         observedAt: new Date().toISOString(), ...(consent ? { emailReplyScopeHash: consent.scopeHash } : {}),
         ...overrides } as Prisma.InputJsonValue } })
     const run = await prisma.run.create({ data: { agentId: agent.id, threadId: thread.id, triggerId: trigger.id,
-      triggerDeliveryId: delivery.id, principalUserId: owner.id } })
+      triggerDeliveryId: delivery.id } })
     return { runId: run.id, agentId: agent.id, threadId: thread.id, organizationId: org.id, interactive: false }
   }
-  t.after(async () => {
-    await prisma.organization.delete({ where: { id: org.id } })
-    await prisma.user.deleteMany({ where: { id: { in: [owner.id, other.id] } } })
-    await prisma.$disconnect()
-  })
   return { prisma, org, owner, other, project, team, actor, agent, channel, thread, mailbox, correspondent,
     trigger, config, source, createRun }
 }

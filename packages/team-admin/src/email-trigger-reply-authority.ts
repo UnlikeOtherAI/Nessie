@@ -156,6 +156,9 @@ export const resolveEmailReplyScope = async (
 ): Promise<{ scope: EmailTriggerReplyScope; accountName: string; senderName: string; projectName: string | null }> => {
   const { row, origin, account, source, instructions, watchDefinitionHash } =
     await readEmailReplyTrigger(prisma, owner, triggerId)
+  if (!isJsonRecord(row.config) || row.config['emailReplyBehavior'] !== 'automatic') {
+    throw new EmailTriggerReplyError()
+  }
   if (!isJsonRecord(source['senderAccount']) || source['senderAccount']['kind'] !== input.senderAccount.kind
     || source['senderAccount']['id'] !== input.senderAccount.id) throw new EmailTriggerReplyError()
   const receiving = await readEmailReplyAccount(prisma, owner, account, true)

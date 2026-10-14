@@ -23,7 +23,8 @@ export const prepareEmailTriggerReplyDispatch = async (
     approvedAt: { not: null }, revokedAt: null,
     OR: [{ expiresAt: null }, { expiresAt: { gt: new Date() } }],
   } })
-  if (!consent || !run?.principalUserId || run.principalUserId !== consent.ownerUserId) {
+  // Private PA slots have no presence principal; ownership comes from this watch's captured authorizer and private home.
+  if (!consent || !run || run.principalUserId !== null && run.principalUserId !== consent.ownerUserId) {
     throw new EmailTriggerReplyError()
   }
   const scope = EmailTriggerReplyScopeSchema.parse(consent.scope)

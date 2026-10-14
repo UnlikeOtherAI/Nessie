@@ -50,7 +50,10 @@ export const runEmailTriggerReplyTool = async (
 ): Promise<ToolExecutionResult> => {
   const result = await replyToEmailTriggerArrival(context.prisma, { runId: context.run.id,
     agentId: context.agentId, threadId: context.run.threadId, organizationId: context.channel.organizationId,
-    interactive: context.run.interactive === true }, args, { encryptionSecret: resolveWorkerAtRestKeyRing() },
+    interactive: context.run.interactive === true }, args, {
+    encryptionSecret: context.atRestEncryptionKeyRing ?? resolveWorkerAtRestKeyRing(),
+    sendMailbox: context.commsMailboxSend, readMailboxMessage: context.commsMailboxRead,
+  },
   async permission => {
     const sink = context.consumedSources
     if (!sink || !context.runContext) throw new EmailTriggerReplyError()

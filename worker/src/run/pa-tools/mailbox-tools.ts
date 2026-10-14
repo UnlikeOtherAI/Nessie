@@ -159,10 +159,11 @@ export const runMailboxReadTool = async (
 ): Promise<ToolExecutionResult> => {
   const args = ReadSchema.parse(input)
   const mailbox = await useMailbox(context, args.connectionId)
-  const endpoints = await openMailboxEndpoints(context.prisma, mailbox, encryptionSecret())
+  const endpoints = await openMailboxEndpoints(context.prisma, mailbox,
+    context.atRestEncryptionKeyRing ?? encryptionSecret())
 
   const message = await runAgainstMailbox(context, mailbox, () =>
-    readMailboxMessage(
+    (context.commsMailboxRead ?? readMailboxMessage)(
       endpoints,
       { uid: args.uid, ...(args.folder ? { folder: args.folder } : {}),
         ...(context.runContext?.emailTriggerReply
