@@ -97,6 +97,7 @@ fn unresolved_host(root: &Path) -> Result<bool, NativeError> {
 
 pub fn run(arguments: &[String]) -> Result<i32, NativeError> {
     let release = managed_release::load()?;
+    let _retained_release = (&release.node, &release.node_digest, &release.handles);
     let barrier = managed_runtime_context::Barrier::acquire()?; barrier.check_protection()?;
     let directory = barrier.root.join("managed-runtimes");
     let supervisor = unsafe { libc::getpid() };
@@ -180,5 +181,40 @@ mod tests {
     #[test]
     fn unsigned_process_never_creates_a_managed_child() {
         assert!(run(&["describe".into()]).is_err());
+    }
+    fn fixture() -> (tempfile::TempDir, managed_release::Release) {
+        let directory = tempfile::tempdir().unwrap();
+        let executable = directory.path().join("nessie-executor-runtime");
+        fs::copy("/bin/sh", &executable).unwrap();
+        fs::set_permissions(&executable, fs::Permissions::from_mode(0o555)).unwrap();
+        fs::write(directory.path().join("nessie-executor.cjs"), "printf started > \"$1\"\n").unwrap();
+        let release = managed_release::Release { directory: directory.path().into(), digest: "a".repeat(64),
+            node: File::open(executable).unwrap(), node_digest: "b".repeat(64), handles: Vec::new() };
+        (directory, release)
+    }
+    #[test]
+    fn actual_child_cannot_execute_before_publication_and_eof_refuses_it() {
+        let (directory, release) = fixture();
+        let marker = directory.path().join("not-started");
+        let (pid, gate) = gated_child(&release, directory.path(), &[marker.display().to_string()]).unwrap();
+        assert!(!managed_runtime_context::birth(pid).unwrap().is_empty());
+        assert!(!marker.exists());
+        unsafe { libc::close(gate); }
+        let mut status = 0;
+        assert_eq!(unsafe { libc::waitpid(pid, &mut status, 0) }, pid);
+        assert!(libc::WIFEXITED(status)); assert_eq!(libc::WEXITSTATUS(status), 125);
+        assert!(!marker.exists());
+    }
+    #[test]
+    fn actual_child_runs_only_after_creation_gate() {
+        let (directory, release) = fixture();
+        let marker = directory.path().join("started");
+        let (pid, gate) = gated_child(&release, directory.path(), &[marker.display().to_string()]).unwrap();
+        assert!(!marker.exists());
+        unsafe { let byte = 1_u8; assert_eq!(libc::write(gate, (&byte as *const u8).cast(), 1), 1); libc::close(gate); }
+        let mut status = 0;
+        assert_eq!(unsafe { libc::waitpid(pid, &mut status, 0) }, pid);
+        assert!(libc::WIFEXITED(status)); assert_eq!(libc::WEXITSTATUS(status), 0);
+        assert_eq!(fs::read_to_string(marker).unwrap(), "started");
     }
 }
