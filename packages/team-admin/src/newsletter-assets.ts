@@ -27,55 +27,87 @@ export type NewsletterPictureSource = {
   sourceKey: string
 }
 
+/** As many pictures as a designer is told of: the most its chat request carries. */
+export const NEWSLETTER_PICTURES_LISTED = 200
+
+type NewsletterPicture = NewsletterPictureSource & { name: string }
+
 /**
- * The pictures an email names that the team may send: files directly in the
- * folder it keeps newsletter pictures in, each at its current version. That
- * folder is the team's statement of what may be shown to the world, so a page
- * anywhere else — another folder, another team, a document — is not found
- * here, and its bytes are never copied to a public address.
+ * The pictures in the folder the team keeps newsletter pictures in: files
+ * directly in it, each at its current version, whose bytes are a picture a
+ * mail app shows. That folder is the team's statement of what may be shown to
+ * the world, so a page anywhere else — another folder, another team, a
+ * document — is never one.
+ */
+const picturesInFolder = async (
+  db: NewsletterDb,
+  scope: Pick<NewsletterScope, 'organizationId' | 'teamId'>,
+  pages: { ids: readonly string[] } | { take: number },
+): Promise<NewsletterPicture[]> => {
+  const folder = await readNewsletterPicturesFolder(db, scope)
+  if (!folder) return []
+  const rows = await db.knowledgePage.findMany({
+    where: {
+      deletedAt: null,
+      ...('ids' in pages ? { id: { in: [...pages.ids] } } : {}),
+      kind: 'file',
+      organizationId: scope.organizationId,
+      parentPageId: folder.pageId,
+      spaceId: folder.spaceId,
+    },
+    ...('take' in pages ? { orderBy: [{ title: 'asc' as const }, { id: 'asc' as const }], take: pages.take } : {}),
+    select: {
+      id: true,
+      title: true,
+      versions: { orderBy: { versionNumber: 'desc' }, select: { attachmentId: true, id: true }, take: 1 },
+    },
+  })
+  const current = rows.flatMap((page) => {
+    const version = page.versions[0]
+    return version?.attachmentId
+      ? [{ attachmentId: version.attachmentId, name: page.title, pageId: page.id, versionId: version.id }]
+      : []
+  })
+  const attachments = new Map((await db.attachment.findMany({
+    where: { id: { in: current.map((entry) => entry.attachmentId) }, organizationId: scope.organizationId },
+    select: { id: true, mime: true },
+  })).map((row) => [row.id, row.mime]))
+  return current.flatMap((entry) => {
+    const mime = attachments.get(entry.attachmentId)
+    if (!mime || !isNewsletterAssetMime(mime)) return []
+    return [{
+      attachmentId: entry.attachmentId,
+      mime,
+      name: entry.name,
+      pageId: entry.pageId,
+      sourceKey: `page:${entry.pageId}:${entry.versionId}`,
+    }]
+  })
+}
+
+/**
+ * The pictures an email names that the team may send, by page id: a page
+ * outside the folder is not found here, and its bytes are never copied to a
+ * public address.
  */
 export const findNewsletterPictures = async (
   db: NewsletterDb,
   scope: Pick<NewsletterScope, 'organizationId' | 'teamId'>,
   pageIds: readonly string[],
 ): Promise<Map<string, NewsletterPictureSource>> => {
-  const found = new Map<string, NewsletterPictureSource>()
-  const folder = pageIds.length > 0 ? await readNewsletterPicturesFolder(db, scope) : null
-  if (!folder) return found
-  const pages = await db.knowledgePage.findMany({
-    where: {
-      deletedAt: null,
-      id: { in: [...pageIds] },
-      kind: 'file',
-      organizationId: scope.organizationId,
-      parentPageId: folder.pageId,
-      spaceId: folder.spaceId,
-    },
-    select: {
-      id: true,
-      versions: { orderBy: { versionNumber: 'desc' }, select: { attachmentId: true, id: true }, take: 1 },
-    },
-  })
-  const current = pages.flatMap((page) => {
-    const version = page.versions[0]
-    return version?.attachmentId ? [{ attachmentId: version.attachmentId, pageId: page.id, versionId: version.id }] : []
-  })
-  const attachments = new Map((await db.attachment.findMany({
-    where: { id: { in: current.map((entry) => entry.attachmentId) }, organizationId: scope.organizationId },
-    select: { id: true, mime: true },
-  })).map((row) => [row.id, row.mime]))
-  for (const entry of current) {
-    const mime = attachments.get(entry.attachmentId)
-    if (!mime || !isNewsletterAssetMime(mime)) continue
-    found.set(entry.pageId, {
-      attachmentId: entry.attachmentId,
-      mime,
-      pageId: entry.pageId,
-      sourceKey: `page:${entry.pageId}:${entry.versionId}`,
-    })
-  }
-  return found
+  const found = pageIds.length > 0 ? await picturesInFolder(db, scope, { ids: pageIds }) : []
+  return new Map(found.map((picture) => [picture.pageId, {
+    attachmentId: picture.attachmentId, mime: picture.mime, pageId: picture.pageId, sourceKey: picture.sourceKey,
+  }]))
 }
+
+/** The pictures a designer may place, by page id and name, as the builder lists the folder. */
+export const listNewsletterPictures = async (
+  db: NewsletterDb,
+  scope: Pick<NewsletterScope, 'organizationId' | 'teamId'>,
+): Promise<Array<{ id: string; name: string }>> =>
+  (await picturesInFolder(db, scope, { take: NEWSLETTER_PICTURES_LISTED }))
+    .map((picture) => ({ id: picture.pageId, name: picture.name }))
 
 export const findNewsletterAsset = (
   db: NewsletterDb,

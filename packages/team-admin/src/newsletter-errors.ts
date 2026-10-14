@@ -52,3 +52,10 @@ export const newsletterCampaignNotFound = (): NewsletterError =>
 
 /** The team a newsletter function acts in, and the person acting. */
 export type NewsletterScope = { organizationId: string; teamId: string; userId: string }
+
+/**
+ * The team alone, for a read that does not ask who is reading: a campaign, its
+ * report and its recipients are the whole team's. A follow-up wake, which has
+ * no person behind it, reads its campaign this way.
+ */
+export type NewsletterTeamScope = Pick<NewsletterScope, 'organizationId' | 'teamId'>

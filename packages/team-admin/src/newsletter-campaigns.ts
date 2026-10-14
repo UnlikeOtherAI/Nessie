@@ -22,7 +22,12 @@ import {
   type NewsletterCampaignRow,
   type NewsletterDb,
 } from './newsletter-campaign-view.js'
-import { NewsletterError, newsletterCampaignNotFound, type NewsletterScope } from './newsletter-errors.js'
+import {
+  NewsletterError,
+  newsletterCampaignNotFound,
+  type NewsletterScope,
+  type NewsletterTeamScope,
+} from './newsletter-errors.js'
 import { prepareNewsletterContent } from './newsletter-sanitize.js'
 import { chooseNewsletterFollowUpAgent } from './newsletter-follow-up.js'
 import { findNewsletterSender, requireNewsletterSender } from './newsletter-senders.js'
@@ -75,7 +80,7 @@ export const listNewsletterCampaigns = async (
 
 export const readNewsletterCampaign = async (
   db: NewsletterDb,
-  scope: NewsletterScope,
+  scope: NewsletterTeamScope,
   id: string,
 ): Promise<NewsletterCampaign> => newsletterCampaignView(await loadNewsletterCampaign(db, scope, id))
 

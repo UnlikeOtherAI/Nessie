@@ -19,7 +19,7 @@ import {
   newsletterCampaignSendContext,
   type NewsletterDb,
 } from './newsletter-campaign-view.js'
-import { NewsletterError, type NewsletterScope } from './newsletter-errors.js'
+import { NewsletterError, type NewsletterScope, type NewsletterTeamScope } from './newsletter-errors.js'
 
 /**
  * What a team reads back about a campaign (docs/standards/newsletter.md →
@@ -79,7 +79,7 @@ const readFollowUpConversation = async (
 
 export const readNewsletterReport = async (
   db: NewsletterDb,
-  scope: NewsletterScope,
+  scope: NewsletterTeamScope,
   campaignId: string,
   /** The CRM the team's lists are read under now, for counting who joined since. */
   authorityId: string | null,
@@ -177,7 +177,7 @@ const latest = (...times: Array<Date | null>): string | null => {
  */
 export const listNewsletterRecipients = async (
   db: NewsletterDb,
-  scope: NewsletterScope,
+  scope: NewsletterTeamScope,
   campaignId: string,
   query: { cursor?: string | undefined; filter: NewsletterRecipientFilter; limit: number; q?: string | undefined },
 ): Promise<NewsletterRecipientPage> => {
