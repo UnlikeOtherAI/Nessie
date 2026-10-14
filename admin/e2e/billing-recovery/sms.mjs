@@ -89,7 +89,7 @@ const createCase = async (locale, canManage, width) => {
         payload.data.conversation.streams[0].customerAddress = '+447700900321'
         payload.data.conversation.streams[0].replyLimit = null
         payload.data.messages = [...payload.data.messages.filter(row => row.kind === 'inbound').slice(-1), ...state.saved]
-        payload.data.nextMessagesCursor = null
+        delete payload.data.nextMessagesCursor
       } else {
         payload.data.endpoints[0].provider = 'sms'
         payload.data.endpoints[0].address = '+447700900123'
