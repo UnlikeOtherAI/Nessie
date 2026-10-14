@@ -92,10 +92,11 @@ dbTest('actual PA setup confines an approved arrival despite old private history
   assert.ok(await emailReplyReadRefusal(f.prisma, context.emailTriggerReply, 'mailbox_read', { uid: 9 }))
   assert.ok(await emailReplyReadRefusal(f.prisma, context.emailTriggerReply, 'kb_search',
     { query: 'secret', spaceId: randomUUID(), projectId: randomUUID() }))
+  await f.prisma.project.update({ where: { id: f.project.id }, data: { teamId: f.team.id } })
   const space = await f.prisma.knowledgeSpace.create({ data: { organizationId: f.org.id,
     projectId: f.project.id, teamId: f.team.id, name: 'Decisions', createdBy: f.owner.id } })
   const projectChannel = await f.prisma.channel.create({ data: { organizationId: f.org.id,
-    projectId: f.project.id, teamId: f.team.id, name: 'Project General', visibility: 'public', type: 'standard' } })
+    projectId: f.project.id, teamId: f.team.id, label: 'Project General', visibility: 'public', type: 'standard' } })
   const scribe = await f.prisma.agent.create({ data: { organizationId: f.org.id, teamId: f.team.id,
     name: 'Decision Scribe', agentKind: 'shared', visibility: 'team',
     bindings: { create: { channelId: projectChannel.id } } } })
