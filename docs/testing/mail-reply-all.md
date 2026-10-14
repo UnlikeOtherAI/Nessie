@@ -34,5 +34,8 @@ outside the checkout. The actual reader → Reply all → composer journey runs 
 SMTP and Gmail at 1280/390 px in English and Czech. It checks the retained project
 recipient, excluded own identity, deduplication, separate Reply drafts, reload,
 visible refusal with retained fields, explicit human Send and exact transport
-reply references. It records screenshots, JavaScript/console errors and overflow.
+reply references. It clicks the interactive fields after the shared navigation
+layer releases its inert transition, then checks visible draft recovery through
+Back/Forward and reload. Reader actions use the standard buttons with 44 px
+touch targets. It records screenshots, JavaScript/console errors and overflow.
 Provider requests are fictional HTTP fixtures; no real mailbox is contacted.
