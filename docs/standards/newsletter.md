@@ -270,6 +270,19 @@ member of the team may write, schedule and send to the team's lists, through
 a mailbox they may send from. Refusals carry a `NEWSLETTER_*` code
 (`NEWSLETTER_ERROR_CODES`) the admin maps to its own sentence.
 
+Routes, all under `/api/comms/newsletter` (`routes/comms/newsletter*.ts`),
+each the `@nessie/team-admin` function of the same job: `GET` and `POST
+/campaigns`; `GET`, `PATCH` and `DELETE /campaigns/:id`; `PUT …/content`;
+`POST …/duplicate`, `…/audience`, `…/send`, `…/schedule`, `…/unschedule`,
+`…/test` and `…/resend`; `GET …/report` and `…/recipients`; `GET` and `POST
+/templates`, `DELETE /templates/:id`; `GET` and `PUT /settings`, `PUT
+/settings/list-agents/:listId`; `GET /senders` and `/agents`; `GET
+/records/:recordId`; `DELETE /suppressions/:id`. A change comes from a
+permitted browser origin with a JSON body, a delete with `{ "delete": true }`;
+a created campaign or template answers `201` and a delete `204`. A person who
+has selected no team they belong to is answered empty lists and `404` for
+anything else.
+
 An agent may be put in charge of following up — on a campaign, a list or by
 default — when the Clients channel picker would offer it to the person
 choosing (`listCommsEndpointAgentCandidates`): an ordinary shared agent of

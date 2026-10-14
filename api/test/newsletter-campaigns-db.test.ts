@@ -74,6 +74,17 @@ dbTest('a campaign is the team’s: every member reads and changes it, and anoth
   const audit = await f.prisma.auditLog.findMany({ where: { resourceId: created.id }, select: { action: true } })
   assert.deepEqual(audit.map((row) => row.action).sort(),
     ['comms.newsletter.campaign_created', 'comms.newsletter.campaign_updated'])
+
+  // While the mail provider says "not now" a campaign says so, and until when; after that it is just sending.
+  const until = new Date(Date.now() + 600_000)
+  const pause = (pausedUntil: Date) => f.prisma.newsletterCampaign.update({
+    where: { id: created.id }, data: { pauseReason: 'providerLimit', pausedUntil, sentAt: new Date(), status: 'sending' },
+  })
+  await pause(until)
+  assert.deepEqual((await f.campaign(created.id)).paused, { reason: 'providerLimit', until: until.toISOString() })
+  assert.deepEqual((await campaigns(f)).map((row) => row.paused?.reason), ['providerLimit'])
+  await pause(new Date(Date.now() - 1000))
+  assert.equal((await f.campaign(created.id)).paused, null)
 })
 
 dbTest('a new campaign starts blank, from content, from a saved template or from another campaign’s email', async (t) => {

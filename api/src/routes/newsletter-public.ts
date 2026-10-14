@@ -35,7 +35,7 @@ const PIXEL = Buffer.from('R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBR
 /** A sent email is kept for years; the copy an address names never changes, so neither does the answer. */
 const ASSET_CACHE = 'public, max-age=31536000, immutable'
 
-/** What a mail app's own "unsubscribe" posts, in either encoding a browser form has (RFC 8058 §3.1). */
+/** What a mail app's own "unsubscribe" posts, in either encoding a browser form has (RFC 8058). */
 const ONE_CLICK_FIELD = 'List-Unsubscribe'
 const ONE_CLICK_VALUE = 'One-Click'
 const FORM_BYTES = 4096
