@@ -20,10 +20,10 @@ const REAUTHORIZATION_CODES = new Set([
   'TEAM_SWITCH_REAUTH_REQUIRED',
 ])
 
-const matchesTeam = (current: Team | null, target: Team): boolean => Boolean(
+const matchesTeam = (current: Team | null, target: Team, projectId: string): boolean => Boolean(
   current
   && current.organizationId === target.organizationId
-  && current.projectId === target.projectId
+  && (!target.projectId || projectId === target.projectId)
   && current.teamId === target.teamId
 )
 
@@ -89,7 +89,7 @@ export const recoverTeamSwitchFailure = async (input: {
   }
 
   const reconciledTeam = activeTeam(payload.me)
-  if (matchesTeam(reconciledTeam, input.targetTeam)) {
+  if (matchesTeam(reconciledTeam, input.targetTeam, payload.me.context.projectId)) {
     return { outcome: 'switched' }
   }
 

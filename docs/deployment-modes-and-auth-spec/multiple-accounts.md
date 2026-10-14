@@ -7,7 +7,14 @@
 One browser can hold several Nessie sign-ins at once — a personal and a work
 account — and switch between them without signing in again. The avatar menu
 lists them with a "+" that adds another, and the team switcher lists every
-signed-in account's teams in one list.
+signed-in account's teams in one list. Local and supplemental organisation-wide
+rows come from the team-only `selectableTeams` directory; ordinary UOA rows
+come from its canonical `uoaTeams` directory. Project membership trees are
+selected-team product data and never a fallback for team navigation. Named
+teams remain reachable with no visible project membership. Team-only switches
+omit a project and let the server select an authorized placement inside the
+target team; explicit placement and response-loss recovery still verify the
+requested project against the admitted session.
 
 - **One refresh cookie per sign-in.** Every sign-in the admin makes (the login
   screen, "Add another account", bootstrap, dev login) mints a fresh random
