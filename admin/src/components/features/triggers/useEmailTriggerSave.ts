@@ -22,7 +22,8 @@ export const emailTriggerSetupErrorKeys: Readonly<Record<string, string>> = {
 }
 
 /** Email setup effects stay beside their one writer, while the common dialog owns the draft. */
-export const useEmailTriggerSave = ({ onSaved, closeSaved, setError, onJoinRequired, form, enabled, personalAssistant }: {
+export const useEmailTriggerSave = ({ onSaved, closeSaved, setError, onJoinRequired,
+  form, enabled, personalAssistant }: {
   onSaved: (trigger: SavedAgentTrigger) => void
   closeSaved: () => void
   setError: (message: string) => void
