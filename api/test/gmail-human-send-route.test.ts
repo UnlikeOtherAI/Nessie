@@ -38,5 +38,6 @@ test('the Mail account Gmail Send route also refuses agent-credential authority'
       url: '/api/mail/accounts/gmail/22222222-2222-4222-8222-222222222222/send',
       payload: { draftId: '33333333-3333-4333-8333-333333333333', expectedFingerprint: 'fingerprint' } })
     assert.equal(response.statusCode, 403, response.body)
+    assert.equal(response.json().error.code, 'USER_REQUIRED', 'the human-send guard must own the refusal')
   } finally { await app.close() }
 })
