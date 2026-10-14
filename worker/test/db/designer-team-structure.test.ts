@@ -11,12 +11,11 @@ import {
 import { runAgentUpdateTool } from '../../src/run/pa-tools/agent-config.js'
 import { runAgentTriggerListTool, runAgentTriggerUpdateTool } from '../../src/run/pa-tools/agent-lifecycle.js'
 import {
-  runAgentBindChannelTool,
   runAgentCreateTool,
-  runAgentListTool,
   runAgentTriggerCreateTool,
   runChannelCreateTool,
 } from '../../src/run/pa-tools/provisioning.js'
+import { runAgentBindChannelTool, runAgentListTool } from '../../src/run/pa-tools/agent-placement.js'
 import {
   runProjectCreateTool,
   runProjectListTool,
@@ -540,10 +539,13 @@ runDatabaseTest('agent_create and agent_bind_channel hand back links, not ids', 
   })
   const bound = await runAgentBindChannelTool(context, { agentId: teamAgentId, channelId })
   // The room's stored name, which is the slugged label a person sees.
-  const { label } = await prisma.channel.findUniqueOrThrow({ where: { id: channelId }, select: { label: true } })
+  const { label, project } = await prisma.channel.findUniqueOrThrow({
+    where: { id: channelId }, select: { label: true, project: { select: { name: true, channelRoot: true } } },
+  })
+  assert.ok(project && !project.channelRoot)
   assert.equal(
     bound.outputPreview,
-    `Bound [Night Shift](/admin/agents/${teamAgentId}) to [#${label}](/channels/${channelId}). `
+    `Bound [Night Shift](/admin/agents/${teamAgentId}) to [#${project.name}/${label}](/channels/${channelId}). `
     + 'It now answers in that channel.',
   )
   assert.equal(await prisma.agentBinding.count({ where: { agentId: teamAgentId, channelId } }), 1)
@@ -594,7 +596,10 @@ runDatabaseTest('project_create, agent_list and agent_trigger_create hand back l
   await prisma.agentBinding.create({ data: { agentId: agent.id, channelId } })
   const listed = await runAgentListTool(context, { query: 'night watch' })
   const row = listed.outputPreview.split('\n').find((line) => line.includes('Night Watch')) ?? ''
-  assert.equal(row, `- [Night Watch](/admin/agents/${agent.id}) | role=monitor | [#${channel.label}](/channels/${channelId})`)
+  assert.equal(
+    row,
+    `- [Night Watch](/admin/agents/${agent.id}) | role=monitor | [#Night work/${channel.label}](/channels/${channelId})`,
+  )
   assert.doesNotMatch(listed.outputPreview, /agentId=|channelId=/)
   const updated = await runAgentUpdateTool(context, { agentId: idFromLink(row, 'admin/agents'), role: 'night monitor' })
   assert.match(updated.outputPreview, /^Updated agent "Night Watch" \(night monitor\)$/m)

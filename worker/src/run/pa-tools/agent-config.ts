@@ -33,6 +33,7 @@ import { fileServiceFor } from '../file-service.js'
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from '../tool-types.js'
 import { resolveActingMember } from './access.js'
 import { formatSection } from './tool-output.js'
+import { describeBoundChannelIds, resolveBoundChannelReferences } from './bound-channel-references.js'
 import { createWorkerKnowledgeProvider } from './knowledge-provider.js'
 import { resolveKnowledgeAccessViewers } from './knowledge.js'
 import { recordKnowledgeVersionRead } from './knowledge-basis.js'
@@ -134,11 +135,8 @@ export const runAgentReadTool = async (
     )
   }
   if (result.record) {
-    lines.push(
-      `channels: ${result.record.channelIds.length === 0
-        ? 'not in any channel'
-        : result.record.channelIds.join(', ')}`,
-    )
+    const references = await resolveBoundChannelReferences(context, result.record.channelIds)
+    lines.push(`channels: ${describeBoundChannelIds(result.record.channelIds, references)}`)
   } else {
     lines.push(
       'This agent is managed by Nessie itself: its configuration is fixed by '
