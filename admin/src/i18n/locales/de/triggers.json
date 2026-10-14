@@ -995,6 +995,7 @@
     "automaticUnavailable": "Automatische Antworten sind für diesen Anbieter nicht verfügbar.",
     "loading": "Auslöser werden geladen…",
     "loadError": "Auslöser konnten nicht geladen werden.",
-    "incomingInboxOverride": "Ordneraktion für den Posteingang"
+    "incomingInboxOverride": "Ordneraktion für den Posteingang",
+    "destinationUnavailable": "Wählen Sie einen lesbaren Kanal in diesem Team, in dem der Agent bereits anwesend ist."
   }
 }

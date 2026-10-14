@@ -995,6 +995,7 @@
     "automaticUnavailable": "Les réponses automatiques ne sont pas disponibles pour ce fournisseur.",
     "loading": "Chargement des déclencheurs…",
     "loadError": "Les déclencheurs n’ont pas pu être chargés.",
-    "incomingInboxOverride": "Action du dossier de réception"
+    "incomingInboxOverride": "Action du dossier de réception",
+    "destinationUnavailable": "Choisissez un canal accessible de cette équipe où l’agent est déjà présent."
   }
 }

@@ -5,7 +5,8 @@ import type { AgentCardPresenter } from '@nessie/schemas'
 export const clientsQuestionCardLabels = (card: AgentCardPresenter, t: TFunction<'channels'>): AgentCardPresenter => {
   if (!card.clientsQuestion) return card
   const label = (key: string) => t(`child.agentCard.customerQuestion.${key}`)
-  return { ...card, title: label('title'), subtitle: label(card.status === 'resolved' ? 'resuming' : 'subtitle'),
+  return { ...card, title: label('title'), subtitle: label(card.status === 'resolved'
+    ? card.clientsQuestionDelivery ? 'delivery.' + card.clientsQuestionDelivery : 'resuming' : 'subtitle'),
     blocks: card.blocks.map(block => {
       if (block.type === 'input' && block.key === 'answer') return { ...block, label: label('answer') }
       if (block.type === 'details') return { ...block, summary: label('customerMessage') }

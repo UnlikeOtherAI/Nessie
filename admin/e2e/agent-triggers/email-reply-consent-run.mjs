@@ -39,6 +39,21 @@ export const emailReplyConsentFlow = async (browser, { name, options }) => {
     assert.deepEqual(writes[2].body, {})
     assert.deepEqual(errors, [])
   } finally { await context.close() }
+  const invalidated = await openPage(browser, options, 'email-consent&permission=unavailable')
+  try {
+    const section = invalidated.page.locator('section', {
+      has: invalidated.page.getByRole('heading', { name: 'Automatic replies', exact: true }),
+    })
+    await section.getByText('Needs a new review', { exact: true }).waitFor()
+    assert.equal(await section.getByText('Ends', { exact: true }).count(), 0,
+      'an invalidated unapproved request has no grant duration')
+    assert.equal(await section.getByText('Until I stop it', { exact: true }).count(), 0)
+    assert.equal(await section.getByRole('button', { name: 'Allow automatic replies', exact: true }).count(), 0)
+    await section.getByRole('button', { name: 'Review reply permission', exact: true }).waitFor()
+    assert.deepEqual(await invalidated.page.evaluate(() => window.__emailReplyConsentWrites), [])
+    await invalidated.page.screenshot({ path: resolve(SHOTS, `email-reply-needs-review-${options.viewport.width}.png`) })
+    assert.deepEqual(invalidated.errors, [])
+  } finally { await invalidated.context.close() }
   const denied = await openPage(browser, options, 'email-consent&refuse=1')
   try {
     await denied.page.getByRole('alert').filter({ hasText: 'Permission could not be checked' }).waitFor()

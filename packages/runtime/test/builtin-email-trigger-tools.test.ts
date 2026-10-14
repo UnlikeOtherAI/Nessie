@@ -22,6 +22,14 @@ test('setup parses only registered structural choices, with no automatic consent
   const input = { agentId: id, name: 'Rozhodnutí z e-mailů', account: { kind: 'mailbox', id },
     senderAccount: { kind: 'mailbox', id }, instructions: 'Jen když je třeba, pls.', replyBehavior: 'automatic' }
   assert.deepEqual(parseEmailTriggerSetupArgs('email_trigger_setup', input), input)
+  const ownPaInput: Record<string, unknown> = { ...input }
+  delete ownPaInput.agentId
+  assert.deepEqual(parseEmailTriggerSetupArgs('email_trigger_setup', ownPaInput), ownPaInput)
+  assert.deepEqual(parseEmailTriggerSetupArgs('email_trigger_setup_read', {}), {})
+  for (const agentId of [null, '', 'self', 'Personal Assistant']) {
+    assert.throws(() => parseEmailTriggerSetupArgs('email_trigger_setup', { ...input, agentId }))
+    assert.throws(() => parseEmailTriggerSetupArgs('email_trigger_setup_read', { agentId }))
+  }
   for (const field of ['to', 'cc', 'bcc', 'from', 'approved', 'skipApproval', 'credential', 'emailSource']) {
     assert.throws(() => parseEmailTriggerSetupArgs('email_trigger_setup', { ...input, [field]: true }), field)
   }

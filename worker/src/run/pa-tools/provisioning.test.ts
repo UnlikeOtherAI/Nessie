@@ -9,12 +9,11 @@ import { createConsumedSourceSink } from '../execute/disclosure-basis.js'
 import { PEER_PROJECT_TOOL_IDS, resolveProjectDelegatedToolIds } from '../execute/run-tool-admission.js'
 import type { BuiltinToolRuntimeContext } from '../tool-types.js'
 import {
-  runAgentBindChannelTool,
   runAgentCreateTool,
-  runAgentListTool,
   runAgentTriggerCreateTool,
   runChannelCreateTool,
 } from './provisioning.js'
+import { runAgentBindChannelTool, runAgentListTool } from './agent-placement.js'
 
 const ORG_ID = '4f7d1c00-0e64-4d10-a517-0d0b69c1d001'
 const PROJECT_ID = '4f7d1c00-0e64-4d10-a517-0d0b69c1d002'
@@ -376,7 +375,10 @@ test('agent_list gives a member the agents they may see, with the ids bind and t
       },
     },
     channel: {
-      findMany: async () => [{ id: TARGET_CHANNEL_ID, label: 'ops' }],
+      findMany: async () => [{
+        id: TARGET_CHANNEL_ID, label: 'ops', slug: 'ops', type: 'standard', visibility: 'public',
+        project: { id: PROJECT_ID, name: 'Nessie', channelRoot: false },
+      }],
     },
   })
 
@@ -433,7 +435,7 @@ test('agent_list gives a member the agents they may see, with the ids bind and t
   assert.match(result.outputPreview, /Agents \(1\)/)
   assert.equal(
     result.outputPreview.split('\n')[1],
-    `- [Hardware Watch](/admin/agents/${AGENT_ID}) | role=monitor | [#ops](/channels/${TARGET_CHANNEL_ID})`,
+    `- [Hardware Watch](/admin/agents/${AGENT_ID}) | role=monitor | [#Nessie/ops](/channels/${TARGET_CHANNEL_ID})`,
   )
   assert.doesNotMatch(result.outputPreview, /agentId=|channelId=/)
 })
@@ -486,7 +488,7 @@ test('agent_list gives an owner unbound agents too, and narrows on a named one',
   assert.match(result.outputPreview, /Agents \(1\)/)
   assert.match(
     result.outputPreview,
-    new RegExp(`^- \\[Hardware Watch\\]\\(/admin/agents/${AGENT_ID}\\) \\| role=monitor \\| not in any channel yet$`, 'm'),
+    new RegExp(`^- \\[Hardware Watch\\]\\(/admin/agents/${AGENT_ID}\\) \\| role=monitor \\| not in any visible channel$`, 'm'),
   )
   assert.doesNotMatch(result.outputPreview, /Release Reporter/)
 })
