@@ -979,3 +979,6 @@ predicate as ticket access (`@nessie/db.agentBoundProjectWhere`). A configured
 agent project is not a project-read grant. Only a binding to a current channel
 in the selected team's undeleted project admits that project's context;
 removing, archiving or deleting the binding channel revokes it on the next read.
+
+Private source-room scopes require current membership or agent binding in a nondeleted room.
+Retained membership/binding rows after soft deletion never admit historical document bytes.
