@@ -1,3 +1,4 @@
+import { agentInTeamWhere, channelInTeamWhere, workflowInstallationInTeamWhere } from '@nessie/db'
 import type { Prisma } from '@prisma/client'
 
 // The full set of tenancy-boundary reference errors the workflow-authoring
@@ -54,11 +55,17 @@ export type WorkflowRunReferenceInput = {
 export const validateWorkflowRunReferences = async (
   prisma: Prisma.TransactionClient,
   organizationId: string,
+  teamId: string,
   input: WorkflowRunReferenceInput,
 ): Promise<void> => {
+  // Plans follow their owning room, or the selected team recorded on a
+  // roomless plan, matching the plan directory's existing boundary.
+  const planInSelectedTeam: Prisma.PlanWhereInput = {
+    OR: [{ channel: { is: channelInTeamWhere(teamId) } }, { channelId: null, teamId }],
+  }
   if (input.originChannelId) {
     const channel = await prisma.channel.findFirst({
-      where: { id: input.originChannelId, organizationId },
+      where: { id: input.originChannelId, organizationId, ...channelInTeamWhere(teamId) },
       select: { id: true },
     })
     if (!channel) {
@@ -71,7 +78,7 @@ export const validateWorkflowRunReferences = async (
 
   if (input.originThreadId) {
     const thread = await prisma.thread.findFirst({
-      where: { id: input.originThreadId, channel: { organizationId } },
+      where: { id: input.originThreadId, channel: { organizationId, ...channelInTeamWhere(teamId) } },
       select: { channelId: true },
     })
     if (!thread) {
@@ -91,7 +98,7 @@ export const validateWorkflowRunReferences = async (
   for (const messageId of [input.originMessageId, input.replyRootMessageId]) {
     if (!messageId) continue
     const message = await prisma.message.findFirst({
-      where: { id: messageId, thread: { channel: { organizationId } } },
+      where: { id: messageId, thread: { channel: { organizationId, ...channelInTeamWhere(teamId) } } },
       select: { threadId: true },
     })
     if (!message) {
@@ -110,7 +117,10 @@ export const validateWorkflowRunReferences = async (
 
   if (input.triggerId) {
     const trigger = await prisma.agentTrigger.findFirst({
-      where: { id: input.triggerId, agent: { organizationId } },
+      where: { id: input.triggerId, OR: [
+        { agent: { organizationId, ...agentInTeamWhere(teamId) } },
+        { workflowInstallation: { organizationId, ...workflowInstallationInTeamWhere(teamId) } },
+      ] },
       select: { id: true },
     })
     if (!trigger) {
@@ -123,7 +133,10 @@ export const validateWorkflowRunReferences = async (
 
   if (input.triggerDeliveryId) {
     const delivery = await prisma.agentTriggerDelivery.findFirst({
-      where: { id: input.triggerDeliveryId, trigger: { agent: { organizationId } } },
+      where: { id: input.triggerDeliveryId, trigger: { OR: [
+        { agent: { organizationId, ...agentInTeamWhere(teamId) } },
+        { workflowInstallation: { organizationId, ...workflowInstallationInTeamWhere(teamId) } },
+      ] } },
       select: { triggerId: true },
     })
     if (!delivery) {
@@ -142,7 +155,7 @@ export const validateWorkflowRunReferences = async (
 
   if (input.parentRunId) {
     const parentRun = await prisma.run.findFirst({
-      where: { id: input.parentRunId, thread: { channel: { organizationId } } },
+      where: { id: input.parentRunId, thread: { channel: { organizationId, ...channelInTeamWhere(teamId) } } },
       select: { id: true },
     })
     if (!parentRun) {
@@ -155,7 +168,7 @@ export const validateWorkflowRunReferences = async (
 
   if (input.planId) {
     const plan = await prisma.plan.findFirst({
-      where: { id: input.planId, organizationId },
+      where: { id: input.planId, organizationId, ...planInSelectedTeam },
       select: { id: true },
     })
     if (!plan) {
@@ -178,7 +191,7 @@ export const validateWorkflowRunReferences = async (
       )
     }
     const plan = await prisma.plan.findFirst({
-      where: { id: planStep.planId, organizationId },
+      where: { id: planStep.planId, organizationId, ...planInSelectedTeam },
       select: { id: true },
     })
     if (!plan) {

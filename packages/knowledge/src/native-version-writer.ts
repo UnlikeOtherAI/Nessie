@@ -219,6 +219,10 @@ export const getMutablePage = async (
   organizationId: string,
   pageId: string,
 ) => {
+  // All version writers and publication share this row lock. The expected
+  // version check and publication cannot race a save of a newer draft.
+  await tx.$queryRaw`SELECT id FROM knowledge_pages
+    WHERE id = ${pageId}::uuid AND organization_id = ${organizationId}::uuid FOR UPDATE`
   const page = await tx.knowledgePage.findFirst({
     where: { id: pageId, organizationId, deletedAt: null },
     select: {
