@@ -83,6 +83,6 @@ for (const kind of ['fabricated', 'serialized', 'mutated'] as const) {
 }
 
 test('the confined automatic email handler cannot borrow any memory read or owner-memory proof', async () => {
-  await assert.rejects(runMemorySearchTool({ runContext: { emailTriggerReply: {} },
+  await assert.rejects(runMemorySearchTool({ runContext: { run: { personalInferenceSnapshot: null }, emailTriggerReply: {} },
     memoryCaptureConfig: {} } as never, { query: 'porad mi soukromý plán pls' }), /not available here/)
 })
