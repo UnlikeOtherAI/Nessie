@@ -129,6 +129,9 @@ against that scope. `native-stop-daemon` closes only the controller's ordinary
 daemon after the credential actor has closed; it never unpairs or clears pending
 credentials/receipts. Restart preserves the original DB and private paired state
 so signed historical recovery can settle the original records.
+When earlier reconnects left several profiles, `native-resume` accepts an exact
+public UUID `profileId` and uses the ordinary CLI's scoped status validation;
+it never guesses a profile or reads credentials to choose one.
 
 Resume starts the ordinary managed daemon before requesting historical profile
 status, so final clearance is verified while normal managed processes are live.

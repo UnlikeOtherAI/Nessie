@@ -24,6 +24,10 @@ test('installed companion refuses ordinary databases and arbitrary native/auth c
   assert.equal(assertInstalledFixtureDatabase('postgresql://localhost/nessie_chatgpt_installed_68c7'),
     'postgresql://localhost/nessie_chatgpt_installed_68c7')
   assert.equal(InstalledJourneyOperationSchema.safeParse({ operation: 'native-pair' }).success, true)
+  assert.equal(InstalledJourneyOperationSchema.safeParse({ operation: 'native-resume',
+    profileId: randomUUID() }).success, true)
+  assert.equal(InstalledJourneyOperationSchema.safeParse({ operation: 'native-resume',
+    profileId: '/other-profile' }).success, false)
   for (const extra of [{ token: 'forbidden' }, { command: 'other-program' }, { stateDir: '/other-account' },
     { env: { OPENAI_API_KEY: 'forbidden' } }, { credentials: {} }]) {
     assert.equal(InstalledJourneyOperationSchema.safeParse({ operation: 'native-start', ...extra }).success, false)
