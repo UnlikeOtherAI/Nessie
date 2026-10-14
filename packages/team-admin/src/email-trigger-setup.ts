@@ -97,10 +97,10 @@ export const configureEmailTrigger = async (
         organizationId: viewer.organizationId, teamId: viewer.teamId, userId: viewer.userId })
     const targetChannelId = 'channelId' in target ? target.channelId : target.targetChannelId
     const targetThreadId = 'threadId' in target ? target.threadId : target.targetThreadId
-    const watches = await tx.agentTrigger.findMany({ where: { agentId, type: 'event', AND: [
+    const watches = await tx.agentTrigger.findMany({ where: { type: 'event', agent: {
+      organizationId: viewer.organizationId, agentKind: 'personal_assistant' }, AND: [
       { config: { path: ['emailSource', 'account', 'id'], equals: input.account.id } },
       { config: { path: ['createdByUserId'], equals: viewer.userId } },
-      { config: { path: ['launchOrigin', 'teamId'], equals: viewer.teamId } },
     ] } })
     const existing = watches.find(row => {
       const parsed = EmailTriggerSourceSchema.safeParse(isJsonRecord(row.config) ? row.config['emailSource'] : null)
@@ -108,7 +108,10 @@ export const configureEmailTrigger = async (
         && parsed.data.senderAccount?.kind === input.senderAccount?.kind
         && parsed.data.senderAccount?.id === input.senderAccount?.id
     })
-    if (existing && ((targetChannelId && existing.targetChannelId !== targetChannelId)
+    const existingTeam = existing && isJsonRecord(existing.config) && isJsonRecord(existing.config['launchOrigin'])
+      ? existing.config['launchOrigin']['teamId'] : null
+    if (existing && (existing.agentId !== agentId || existingTeam !== viewer.teamId
+      || (targetChannelId && existing.targetChannelId !== targetChannelId)
       || (targetThreadId && existing.targetThreadId !== targetThreadId))) {
       throw new EmailTriggerSetupError('EMAIL_TRIGGER_DESTINATION_CONFLICT',
         'This email watch already posts in another private conversation. Open its trigger to change it.')
