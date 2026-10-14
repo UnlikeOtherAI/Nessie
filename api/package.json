@@ -79,7 +79,7 @@
     "test:private-mailboxes": "node --test --test-concurrency=1 --import tsx test/private-mailbox-transfer-routes.test.ts",
     "test:mail-product": "node --test --test-concurrency=1 --import tsx test/mail-automation-settings.test.ts test/connected-mail-routes.test.ts test/agent-card-press-after-commit.test.ts test/email-trigger-setup-routes.test.ts test/comms-endpoint-agents-postgres.test.ts",
     "test:email-attachments": "node --test --test-concurrency=1 --import tsx test/connected-mail-routes.test.ts test/gmail-draft-status-route.test.ts test/gmail-send-approval-draft.test.ts",
-    "test:clients-questions": "node --test --test-concurrency=1 --import tsx test/clients-questions.test.ts test/agent-card-choice-press.test.ts test/agent-card-press-after-commit.test.ts",
+    "test:clients-questions": "node --test --test-concurrency=1 --import tsx test/clients-questions.test.ts test/clients-question-bound-authority.test.ts test/agent-card-choice-press.test.ts test/agent-card-press-after-commit.test.ts",
     "test:gmail-send-authorization": "node --test --test-concurrency=1 --import tsx test/gmail-send-approval-draft.test.ts test/gmail-draft-status-route.test.ts test/gmail-human-send-route.test.ts"
   },
   "dependencies": {
