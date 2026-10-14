@@ -1,8 +1,9 @@
 import { Prisma } from '@prisma/client'
 
-/** Explicit current executor choice or immutable earlier personal provenance. */
+/** Explicit current executor choice or immutable earlier personal provenance; never SQL NULL. */
 export const privateMessageEmbeddingSourcePredicate = Prisma.sql`
-  ((c.dm_key LIKE 'agent:%' OR c.dm_key LIKE 'pa:%' OR c.dm_key LIKE 'gagent:agent-designer:%')
+  ((c.dm_key IS NOT NULL
+    AND (c.dm_key LIKE 'agent:%' OR c.dm_key LIKE 'pa:%' OR c.dm_key LIKE 'gagent:agent-designer:%'))
     AND t.agent_id IS NULL AND NOT EXISTS (SELECT 1 FROM agent_bindings ab WHERE ab.channel_id = c.id))
   OR EXISTS (SELECT 1 FROM runs r WHERE r.thread_id = t.id AND r.personal_inference_snapshot IS NOT NULL)
   OR EXISTS (

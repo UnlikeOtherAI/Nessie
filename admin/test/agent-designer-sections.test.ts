@@ -45,13 +45,14 @@ test('Instructions and Settings are one form with one reducer and one save', () 
   const settings = readSource('../src/components/features/agents/page/AgentSettingsTab.tsx')
 
   assert.equal(page.match(/useAgentConfigForm\(/g)?.length, 1, 'the page owns one form for every tab')
-  assert.equal(form.match(/useAgentDesigner\(/g)?.length, 1, 'the form is the designer reducer and its draft')
+  assert.equal(form.match(/useAgentDesignerState\(/g)?.length, 1, 'the form owns one designer reducer and draft')
+  assert.equal(form.match(/useAgentDesignerBindings\(/g)?.length, 1, 'the form binds that draft once')
   // Each tab renders fields of the page's form, never state of its own.
   assert.match(instructions, /<AgentInstructionsField form=\{form\}/)
   assert.match(instructions, /<AgentMannerFields form=\{form\}/)
   assert.match(settings, /<AgentNameRoleFields form=\{form\}/)
   assert.match(settings, /<AgentModelFields agentId=\{agent\.id\} form=\{form\}/)
-  assert.doesNotMatch(instructions + settings, /useState<AgentFormState>|useAgentDesigner\(/)
+  assert.doesNotMatch(instructions + settings, /useState<AgentFormState>|useAgentDesigner(?:State|Bindings)?\(/)
   // One save bar, on the two tabs that hold the form, for someone who manages it.
   assert.equal(page.match(/<AgentSaveBar/g)?.length, 1)
   assert.match(page, /manages && formTab/)

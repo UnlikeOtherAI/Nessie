@@ -318,6 +318,8 @@ first-use input is loaded. Explicit executor choices and earlier personal run
 provenance omit deployment embeddings. Omission is monotonic in storage and
 cannot be cleared by changing a later model, channel choice or backfill payload.
 Other private Ledger and subscription routes keep ordinary embedding behavior.
+Public channels with no DM key remain eligible; the shared source predicate is a
+total boolean so its negation also admits ordinary queued writes and sweeps.
 Historical null admission is classified from metadata before text reads. Missing
 structural home authority refuses optional embedding. Sweep selects identifiers,
 then source admission precedes content loading; backfill and delayed jobs use the
