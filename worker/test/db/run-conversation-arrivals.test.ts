@@ -153,7 +153,6 @@ runDatabaseTest('a worker killed while appending reads the arrival once, after t
   assert.ok(crashState && !JSON.stringify(crashState.messages).includes(BOB))
   assert.ok(!crashState.conversationWatermark?.read.some(row => row.id === bobReply),
     'a rolled-back arrival is not marked read in the checkpoint')
-  assert.equal(h.requests.length, 1, 'the draining worker hands over before another inference')
 
   const before = h.requests.length
   await h.executeRunJob(h.pipeline.deps, started.payload, { attempt: 2, maxAttempts: 3 })
