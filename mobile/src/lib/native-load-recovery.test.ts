@@ -14,6 +14,7 @@ test('failure stays recoverable through load start/end until the admin boots', (
 
 test('a later navigation failure also exposes recovery after a successful boot', () => {
   assert.equal(reduceNativeLoadState('ready', 'start'), 'loading')
+  assert.equal(reduceNativeLoadState('ready', 'retry'), 'loading')
   assert.equal(reduceNativeLoadState('ready', 'fail'), 'unavailable')
 })
 
