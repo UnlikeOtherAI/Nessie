@@ -24,7 +24,8 @@ export const readPersonalAutomationGrant = async (
   },
 ) => {
   if (input.binding.inferenceSource.kind !== 'chatgpt'
-    || input.backgroundConsentRevision !== input.binding.inferenceSource.consentRevision) return null
+    || input.backgroundConsentRevision === null || !Number.isSafeInteger(input.backgroundConsentRevision)
+    || input.backgroundConsentRevision <= 0) return null
   const trigger = await prisma.agentTrigger.findFirst({ where: { id: input.automationId,
     agentId: input.agentId, type: 'scheduled' }, select: {
     id: true, agentId: true, type: true, config: true, targetChannelId: true, targetThreadId: true,

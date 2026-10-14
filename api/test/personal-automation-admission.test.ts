@@ -21,7 +21,7 @@ const fixture = async (t: TestContext) => {
   const host = await f.prisma.localInferenceHost.findUniqueOrThrow({ where: { id: f.host.id } })
   const inventory = host.inventory as Array<Record<string, unknown>>
   await f.prisma.localInferenceHost.update({ where: { id: f.host.id }, data: {
-    inventory: inventory.map(model => ({ ...model, personalBackgroundConsentRevision: f.source.consentRevision })),
+    inventory: inventory.map(model => ({ ...model, personalBackgroundConsentRevision: 7 })),
   } })
   const trigger = await f.prisma.agentTrigger.create({ data: { agentId: f.seed.agentId, type: 'scheduled',
     config: { cron: '0 12 * * *' }, targetChannelId: f.thread.channelId, targetThreadId: f.thread.id } })
@@ -30,7 +30,7 @@ const fixture = async (t: TestContext) => {
   const grant = await setPersonalAutomationAuthorization(f.prisma, authorize)
   const authority = { ...f.pin.personalAuthority, origin: { kind: 'background' as const,
     authorizingUserId: f.owner.id, automationId: trigger.id, authorizationRevision: grant.revision,
-    rootRunId: f.pin.personalAuthority.rootRunId, backgroundConsentRevision: f.source.consentRevision } }
+    rootRunId: f.pin.personalAuthority.rootRunId, backgroundConsentRevision: 7 } }
   const pin = PersonalInferenceRunSnapshotSchema.parse({ ...f.pin, personalAuthority: authority })
   const request = LocalInferenceAttemptRequestSchema.parse({
     ...LocalInferenceAttemptRequestSchema.parse(openLocalInferenceAttempt(f.ring, f.attempt.encryptedRequest!)),
@@ -53,12 +53,14 @@ dbTest('signed private automation needs the exact owner grant and live local con
     dispatchFence: f.attempt.dispatchFence })).state, 'active')
 })
 
-for (const withdrawn of ['grant', 'local_consent', 'definition'] as const) {
+for (const withdrawn of ['grant', 'local_consent', 'local_consent_revision', 'definition'] as const) {
   dbTest(`automation ${withdrawn} withdrawal refuses private ciphertext before lease`, async t => {
     const f = await fixture(t)
     if (withdrawn === 'grant') await f.revoke()
     if (withdrawn === 'local_consent') await f.prisma.localInferenceHost.update({ where: { id: f.host.id },
       data: { inventory: f.inventory } })
+    if (withdrawn === 'local_consent_revision') await f.prisma.localInferenceHost.update({ where: { id: f.host.id },
+      data: { inventory: f.inventory.map(model => ({ ...model, personalBackgroundConsentRevision: 8 })) } })
     if (withdrawn === 'definition') await f.prisma.agentTrigger.update({ where: { id: f.trigger.id },
       data: { config: { cron: '0 13 * * *' } } })
     await f.prisma.localInferenceAttempt.update({ where: { id: f.attempt.id },

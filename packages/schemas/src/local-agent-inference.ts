@@ -137,9 +137,8 @@ export const ObservedLocalModelSchema = z.object({
   sizeBytes: z.number().int().nonnegative().nullable(),
 }).superRefine((model, ctx) => {
   if (model.personalBackgroundConsentRevision != null
-    && (model.inferenceSource?.kind !== 'chatgpt'
-      || model.personalBackgroundConsentRevision !== model.inferenceSource.consentRevision)) {
-    ctx.addIssue({ code: z.ZodIssueCode.custom, message: 'Background consent must match the exact personal source' })
+    && model.inferenceSource?.kind !== 'chatgpt') {
+    ctx.addIssue({ code: z.ZodIssueCode.custom, message: 'Background consent belongs to a personal ChatGPT source' })
   }
   if (model.inferenceSource?.kind !== 'chatgpt'
     && ((model.numCtxCap ?? 0) > 1_000_000 || (model.maxOutputTokens ?? 0) > 100_000)) {

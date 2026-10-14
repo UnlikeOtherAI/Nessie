@@ -76,7 +76,7 @@ export const setPersonalAutomationAuthorization = async (prisma: PrismaClient, i
   if (!inventory.success) refuse()
   const model = inventory.data.find(item => item.name === binding.modelName
     && item.manifestDigest === binding.manifestDigest && sameExecutorInferenceSource(item.inferenceSource, source))
-  if (!model?.providerModelId || model.personalBackgroundConsentRevision !== source.consentRevision
+  if (!model?.providerModelId || !model.personalBackgroundConsentRevision
     || !await personalInferenceCloudPolicyAllows(tx, { ...input, modelName: model.name,
       providerModelId: model.providerModelId })) refuse()
   // Definition hash detects later schedule, target or requested-work edits without storing its prompt again.

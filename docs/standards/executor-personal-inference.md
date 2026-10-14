@@ -390,3 +390,9 @@ each replica's reconnect/periodic reconciliation, covering a crash or lost wake
 after publication. Acceptance and reconciliation retain original root/run locks;
 accepted calls keep unknown liability until a real original receipt arrives.
 This does not stop interactive requests or fabricate provider termination.
+
+Local background permission has its own positive revision, compared against
+the current native publication; it is independent of account generation and
+cloud disclosure consent. Withdrawal/re-enabling must advance that revision,
+so an old automation grant cannot regain authority or invalidate interactive
+model selections. Native publication and its local control remain unfinished.
