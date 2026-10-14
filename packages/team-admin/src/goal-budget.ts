@@ -1,4 +1,4 @@
-import type { Prisma, PrismaClient } from '@prisma/client'
+import { Prisma, type PrismaClient } from '@prisma/client'
 import { z } from 'zod'
 import { GoalLimitsSchema, type GoalLimits } from '@nessie/schemas'
 import { parseGoalMetadata, goalView } from './goal-policy.js'
@@ -79,23 +79,60 @@ const lockedRoot = async (tx: Prisma.TransactionClient, rootRunId: string, initi
 export const rootInferenceInvocationId = (runId: string, invocationId: string): string =>
   `inference:${runId}:${invocationId}`
 
-/** A takeover cannot repeat its predecessor's unfinished inference or effect, even without caps. */
+/** A fenced takeover closes its predecessor's liability; it never waits for a dead executor. */
 export const assertPhysicalRunResumeSettled = async (prisma: PrismaClient, input: {
-  rootRunId: string; runId: string; includeAnonymous: boolean
-}): Promise<void> => prisma.$transaction(async tx => {
-  const { budget } = await lockedRoot(tx, input.rootRunId)
-  const owned = budget.reservations.filter(reservation =>
-    reservation.invocationId.startsWith(`inference:${input.runId}:`)
-      || reservation.invocationId.startsWith(`tool:${input.runId}:`)
-      || (input.includeAnonymous && !reservation.invocationId.startsWith('inference:')
-        && !reservation.invocationId.startsWith('tool:')))
-  if (owned.some(reservation => reservation.state === 'unknown')) {
-    throw new GoalBudgetError('GOAL_USAGE_UNKNOWN', 'Prior physical execution usage must be reconciled before resume')
-  }
-  if (owned.some(reservation => reservation.state === 'reserved')) {
-    throw new GoalBudgetError('GOAL_CAPACITY_HELD', 'Prior physical execution must settle before resume')
-  }
-})
+  rootRunId: string; runId: string; includeAnonymous: boolean; executorToken: string
+}): Promise<void> => {
+  const blocker = await prisma.$transaction(async tx => {
+    const { root, budget } = await lockedRoot(tx, input.rootRunId)
+    const owned = budget.reservations.filter(reservation =>
+      reservation.invocationId.startsWith(`inference:${input.runId}:`)
+        || reservation.invocationId.startsWith(`tool:${input.runId}:`)
+        || (input.includeAnonymous && !reservation.invocationId.startsWith('inference:')
+          && !reservation.invocationId.startsWith('tool:')))
+    const unsettled = owned.filter(reservation => reservation.state === 'reserved')
+    if (unsettled.length) {
+      // The same row lock as the claim orders reconciliation against another takeover.
+      const held = await tx.$queryRaw<{ id: string }[]>(Prisma.sql`
+        SELECT id FROM runs WHERE id = ${input.runId}::uuid
+          AND executor_token = ${input.executorToken}::uuid AND status = 'running' FOR UPDATE`)
+      if (!held.length) return 'ROOT_EXECUTOR_CHANGED'
+      const receipts = await tx.runInvocation.findMany({ where: {
+        id: { in: unsettled.map(reservation => reservation.invocationId) },
+        rootRunId: input.rootRunId, runId: input.runId,
+      } })
+      if (receipts.some(receipt => receipt.state === 'reserved' && receipt.executorToken === input.executorToken)) {
+        return 'GOAL_CAPACITY_HELD'
+      }
+      for (const reservation of unsettled) {
+        const receipt = receipts.find(row => row.id === reservation.invocationId)
+        // Legacy JSON has no evidence identity. Never guess from a nearby ledger row,
+        // elapsed time, a sibling's receipt, or a missing provider response.
+        reservation.state = 'unknown'
+        if (receipt?.state !== 'confirmed' || receipt.kind !== (reservation.calls ? 'inference' : 'tool')) continue
+        const amounts = [receipt.actualTokens, receipt.actualCalls, receipt.actualToolCalls, receipt.actualActiveMs]
+        if (amounts.some(amount => amount === null || !Number.isSafeInteger(Number(amount)) || Number(amount) < 0)) {
+          continue
+        }
+        const [tokens, calls, toolCalls, activeMs] = amounts.map(Number) as [number, number, number, number]
+        if ((!reservation.unboundedTokens && tokens > reservation.tokens) || calls > reservation.calls
+          || toolCalls > reservation.toolCalls || (!reservation.unboundedActiveMs && activeMs > reservation.activeMs)) {
+          Object.assign(reservation, { tokens: Math.max(tokens, reservation.tokens),
+            calls: Math.max(calls, reservation.calls), toolCalls: Math.max(toolCalls, reservation.toolCalls),
+            activeMs: Math.max(activeMs, reservation.activeMs) })
+          continue
+        }
+        Object.assign(reservation, { state: 'confirmed', tokens, calls, toolCalls, activeMs })
+      }
+      await tx.run.update({ where: { id: root.id }, data: { goalBudgetState: budget as Prisma.InputJsonValue } })
+    }
+    return owned.some(reservation => reservation.state === 'unknown') ? 'GOAL_USAGE_UNKNOWN' : null
+  })
+  // Throw after commit: rolling back would restore the same infinite receipt wait.
+  if (blocker) throw new GoalBudgetError(blocker, blocker === 'ROOT_EXECUTOR_CHANGED'
+    ? 'Physical execution ownership changed before recovery'
+    : 'Prior physical execution usage is unknown; it cannot be replayed')
+}
 
 /** Capture a caller-proven baseline before setup utilities/tools; never manufactures an invocation. */
 export const initializeRootBudget = async (prisma: PrismaClient, input: {
