@@ -42,13 +42,13 @@ export const prepareScheduledKnowledgeReview = async (
   const watch = await prisma.agentTrigger.findFirstOrThrow({ where: { agentId: scope.agentId, type: 'event' } })
   const privateThread = await prisma.thread.create({ data: { channelId: privateChannelId } })
   const privateMarkers = ['OLD_PRIVATE_HOME_HISTORY', 'OLD_PRIVATE_RESTRICTED_REPLY', 'PRIVATE_COMET_MEMORY']
-  await prisma.message.create({ data: { threadId: privateThread.id, role: 'assistant', agentId: scope.agentId,
+  await prisma.message.create({ data: { threadId: privateThread.id, role: 'user', userId: scope.userId,
     content: privateMarkers[0]! } })
   await prisma.message.create({ data: { threadId: watch.targetThreadId, role: 'assistant', agentId: scope.agentId,
     content: privateMarkers[1]!, basisScopes: { create: {
       organizationId: scope.organizationId, scopeType: 'channel', scopeId: privateChannelId,
     } }, disclosureSources: { create: {
-      organizationId: scope.organizationId, sourceChannelId: privateChannelId, sourceAuthorUserId: null,
+      organizationId: scope.organizationId, sourceChannelId: privateChannelId, sourceAuthorUserId: scope.userId,
     } } } })
   await prisma.message.create({ data: { threadId: watch.targetThreadId, role: 'user', userId: scope.userId,
     content: 'PUBLIC_PROJECT_HISTORY: Project decisions should use the published baseline.' } })
@@ -61,7 +61,7 @@ export const prepareScheduledKnowledgeReview = async (
   for (const thought of thoughts) await pipeline.pool.query('UPDATE thoughts SET embedding = $1::vector WHERE id = $2',
     [`[${vector.join(',')}]`, thought.id])
   await prisma.thoughtDisclosureSource.create({ data: { thoughtId: thoughts[1]!.id,
-    organizationId: scope.organizationId, sourceChannelId: privateChannelId, sourceAuthorUserId: null } })
+    organizationId: scope.organizationId, sourceChannelId: privateChannelId, sourceAuthorUserId: scope.userId } })
   const receiptId = randomUUID()
   await prisma.$transaction(tx => dispatchMailboxArrival(tx, {
     organizationId: scope.organizationId, accountId: mailbox.id, source: 'mailbox',
