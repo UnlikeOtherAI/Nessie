@@ -24,7 +24,8 @@ databaseTest('UOA-backed email intake atomically admits project-free billing and
     await prisma.team.update({ where: { id: teamId },
       data: { externalOrgId: uoaIdentity.organizationId, externalTeamId: uoaIdentity.teamId } })
     await prisma.productAccountLink.create({ data: { organizationId, userId: memberId,
-      productSlug: 'nessie', status: 'linked', uoaSub: uoaIdentity.subject, uoaTokenVersion: uoaIdentity.tokenVersion } })
+      productSlug: 'nessie', status: 'linked', uoaSub: uoaIdentity.subject,
+      uoaTokenVersion: uoaIdentity.tokenVersion } })
     const incoming = message({ to: [fixture.address] })
     let rollback = true
     const sync = () => syncCommsMailboxEndpoint(prisma, { endpointId, organizationId,
@@ -72,6 +73,7 @@ databaseTest('UOA-backed email intake atomically admits project-free billing and
     await sync()
     assert.equal(await prisma.run.count({ where: { agentId } }), 1, 'the unchanged receipt creates no second wake')
     assert.equal(await prisma.runBillingOrigin.count({ where: { organizationId } }), 1)
-    assert.equal((await prisma.commsEndpoint.findUniqueOrThrow({ where: { id: endpointId } })).syncHealthCode, 'healthy')
+    const endpoint = await prisma.commsEndpoint.findUniqueOrThrow({ where: { id: endpointId } })
+    assert.equal(endpoint.syncHealthCode, 'healthy')
   })
 })
