@@ -79,8 +79,12 @@ export const TEST_LEGS = {
   'worker-unit': { group: 'worker', script: 'test:unit', shardable: false },
   'worker-db': { group: 'worker', script: 'test:db', shardable: true },
   // Two legs share the planned "other" group, so the local run's grouping and
-  // its shared-database ordering stay as they were.
-  executors: { group: 'other', only: EXECUTOR_PACKAGES, shardable: false },
+  // its shared-database ordering stay as they were. The executor packages run
+  // one at a time: their suites start real processes (coding-session hosts,
+  // agents, PTYs) and wait on them in wall-clock windows, and on a two-vCPU
+  // runner another package's database suites beside them starved a session
+  // host for half a minute. The leg still ends well inside the longest ones.
+  executors: { group: 'other', only: EXECUTOR_PACKAGES, shardable: false, concurrency: 1 },
   other: { group: 'other', except: EXECUTOR_PACKAGES, shardable: false },
 }
 
@@ -124,7 +128,7 @@ export async function runLeg({ leg, shard, packages, graph, scripts, env, run, r
   const builds = testPlan(graph).builds
   if (builds.length) await run(['build', `--concurrency=${buildConcurrency(env)}`, ...filters(builds)], env)
   if (!definition.script) {
-    await run(['test', '--only', '--continue', '--concurrency=2', ...filters(packages)], env)
+    await run(['test', '--only', '--continue', `--concurrency=${definition.concurrency ?? 2}`, ...filters(packages)], env)
     return true
   }
   const [name] = packages
