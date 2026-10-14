@@ -144,7 +144,9 @@ export const listNewsletterRecipients = async (
   query: { cursor?: string | undefined; filter: NewsletterRecipientFilter; limit: number; q?: string | undefined },
 ): Promise<NewsletterRecipientPage> => {
   const campaign = await loadNewsletterCampaign(db, scope, campaignId)
-  const search = query.q?.trim()
+  // What a person typed is text. Prisma hands `contains` to LIKE as written, where `%` and `_`
+  // are wildcards: unescaped, a search for "100%" finds everybody.
+  const search = query.q?.trim().replace(/[\\%_]/g, '\\$&')
   const where: Prisma.NewsletterRecipientWhereInput = {
     AND: [
       { campaignId: campaign.id },

@@ -304,3 +304,35 @@ export const picturesFolder = async (world: NewsletterWorld, input: { visibility
   }
   return { assets, file, folder, picture: await file('cup.png', 'image/png', PNG), project, space }
 }
+
+/**
+ * A campaign that went out to these people, as the worker leaves it: admitted
+ * through the routes, then every recipient delivered.
+ */
+export const sentCampaign = async (
+  world: NewsletterWorld,
+  people: string[] = ['r1', 'r2', 'r3'],
+  input: { content?: NewsletterEmailDocument; sentAt?: Date } = {},
+) => {
+  // A person a suite already described keeps the name and addresses it gave them.
+  for (const recordId of people) if (!world.crm.records.has(recordId)) world.person(recordId, `Person ${recordId}`)
+  const list = await world.list(`Regulars ${randomUUID().slice(0, 8)}`, people)
+  const sender = await world.mailbox('News')
+  const draft = await world.draft({ content: input.content, listId: list.id, senderId: sender.id })
+  await world.audience(draft.id)
+  const admitted = await world.send('POST', `${ROOT}/campaigns/${draft.id}/send`, { language: 'en-GB' })
+  if (admitted.statusCode !== 200) throw new Error(`campaign not sent: ${admitted.body}`)
+  await world.markSent(draft.id, input.sentAt)
+  const rows = await world.prisma.newsletterRecipient.findMany({ where: { campaignId: draft.id } })
+  return {
+    id: draft.id,
+    list,
+    /** The delivery row of one of the people, by their CRM record. */
+    recipient: (recordId: string) => {
+      const row = rows.find((entry) => entry.providerRecordId === recordId)
+      if (!row) throw new Error(`${recordId} was not sent this campaign`)
+      return row
+    },
+    sender,
+  }
+}
