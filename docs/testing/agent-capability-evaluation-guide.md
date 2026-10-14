@@ -517,3 +517,15 @@ and reply path. Recovered history must remain readable without an automatic
 stale reply. Verify team boundaries and immediate inbox refresh after the scoped
 receipt event. Distinguish synthetic payment from live billing and inbound proof
 from a paid outbound send.
+
+
+For a published-project email amendment or private reply, vary publication
+between lexical retrieval and final page admission: no old snippet may be
+labelled as a newer version. The private reply's initial prompt must contain no
+restricted, personal or agent-private space names; discover allowed spaces
+through the existing Knowledge tools. Review/published-base races preserve every
+version and refuse the stale displayed/base version rather than publishing or
+amending an unseen successor. A live person may share their own sole-author
+orphan memory, while finance, unknown/foreign authors, unattended recall and
+mixed ordinary/history reads remain restricted. These focused source cases are
+covered by `test:source-provenance`; no additional release checklist is implied.

@@ -61,6 +61,15 @@ dbTest('actual PA setup confines an approved arrival despite old private history
     taskId: task.id, threadId: f.thread.id,
     actorContext: { ...f.actor, actor: { actorType: 'agent', actorId: f.agent.id },
       actionContext: { ...f.actor.actionContext, effectiveUserId: f.owner.id } }, interactive: false })
+  const deniedSpaceNames = ['PROMPT_SECRET_RESTRICTED', 'PROMPT_SECRET_PERSONAL', 'PROMPT_SECRET_AGENT']
+  for (const [index, name] of deniedSpaceNames.entries()) {
+    await f.prisma.knowledgeSpace.create({ data: { organizationId: f.org.id, projectId: f.project.id,
+      teamId: f.team.id, visibility: 'project', name, createdBy: f.owner.id,
+      ...(index === 0 ? { sensitivityTier: 'restricted' as const } : {}),
+      ...(index === 1 ? { userId: f.owner.id } : {}),
+      ...(index === 2 ? { privateToAgentId: f.agent.id } : {}),
+    } })
+  }
   const forbiddenRead = () => { throw new Error('Private recall or external discovery was invoked') }
   const deps = { prisma: f.prisma, modelClient: { embed: forbiddenRead },
     learnedMemory: { search: forbiddenRead }, searchConfig: { pool: { query: forbiddenRead } },
@@ -68,6 +77,10 @@ dbTest('actual PA setup confines an approved arrival despite old private history
   const setup = await prepareRunExecution(deps, payload, context, { isHandoffTurn: false,
     deepWaterHandoffGuard: {} as DeepWaterHandoffGuard, prompt: trigger.content,
     trigger: { id: trigger.id, rootMessageId: null } })
+  for (const name of deniedSpaceNames) {
+    assert(!JSON.stringify(setup.initialMessages).includes(name))
+    assert(!buildModelPrompt([], context, 'Reply to this arrival', null, {}).includes(name))
+  }
   assert.equal(setup.liveRequester, false)
   assert.equal(setup.checkpoint, null)
   assert.deepEqual(setup.memories, [])

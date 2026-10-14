@@ -123,3 +123,10 @@ authoritative.
 Focused verification uses `test:email-trigger-replies` through Turbo with an
 exclusive migrated `DATABASE_URL`, plus the local headless trigger permission
 journey. Browser suites stay out of CI.
+
+
+The initial automatic prompt contains the reviewed project reference, never an
+unrecorded inventory of its space names. The model uses the existing admitted
+`kb_list`; restricted, personal and agent-private spaces remain excluded. Search
+receipts identify exactly the immutable version that supplied every returned
+passage, and a later publication is revalidated before SMTP/Gmail transport.

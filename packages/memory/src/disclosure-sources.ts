@@ -13,6 +13,8 @@ export type ThoughtDisclosureLineage = {
   audienceId: string | null
   audienceType: string | null
   sources: PrivateConversationSource[]
+  /** Trusted loader fact; never grants current access to the vanished source. */
+  orphanedAudience?: { id: string | null; type: string | null }
   thoughtId: string
 }
 
@@ -183,6 +185,7 @@ export const loadThoughtDisclosureLineage = async (
     return {
       audienceId: person,
       audienceType: person ? 'user' : null,
+      orphanedAudience: { id: row.audienceId, type: row.audienceType },
       sources: thoughtSources,
       thoughtId: row.thoughtId,
     }

@@ -203,3 +203,13 @@ Compose and edit receipts return the canonical named-document destination from
 `buildNessieResourcePath`. After a fenced save, the document recorder announces
 completion without document content; the live dialog hydrates the final saved
 target and status through the authorized document-session detail endpoint.
+
+
+Search snippets and passages are bound to the exact immutable version selected
+by retrieval; a changed publication is discarded before any bytes or receipt
+reach an agent. Published-base edits and Review publication acquire the shared
+canonical page lock before reading their current base/latest draft. Both race
+directions retain newer drafts and history and refuse stale displayed/base
+versions. Verify this source contract through `test:source-provenance` with an
+exclusive migrated database; existing native Review browser evidence remains
+applicable when its UI inputs are unchanged.
