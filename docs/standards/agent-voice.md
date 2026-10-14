@@ -60,6 +60,8 @@ this output correction does not add or change stable instructions.
 Channel lookup and agent placement/read results qualify rooms by their actual
 `Channel.project` name and retain the exact channel ID in their links. The
 structural team's legacy project carrier never supplies that association.
+Synthetic `channelRoot` containers are standalone scope, never project prefixes
+or scoped project lookup matches, even when their names match a real project.
 Two rooms named General remain separate results; scoped lookup uses the owning
 project, and schedule targeting refuses ambiguous bare names. Agent summaries
 resolve only the binding IDs admitted by the shared agent reader, inside the

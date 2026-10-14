@@ -25,7 +25,7 @@ export type ChannelScopeSource = ChannelReferenceSource & {
 }
 
 export const formatChannelScope = (channel: ChannelScopeSource): string => {
-  const projectName = channel.project?.name ?? 'No project'
+  const projectName = channel.project?.channelRoot ? 'Standalone channels' : channel.project?.name ?? 'No project'
   const teamName = channel.team?.name ?? 'Unknown team'
   return `${projectName} / ${teamName}`
 }

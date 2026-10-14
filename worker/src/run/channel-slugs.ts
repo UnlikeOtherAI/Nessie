@@ -1,4 +1,4 @@
-import type { ChannelReferenceSource } from './channel-reference.js'
+import { channelOwningProject, type ChannelReferenceSource } from './channel-reference.js'
 
 export type ChannelSlugSource = ChannelReferenceSource
 
@@ -15,7 +15,7 @@ export const getChannelSlug = (channel: ChannelSlugSource): string =>
   channel.slug ?? toChannelSlug(channel.label)
 
 export const getScopedChannelSlug = (channel: ChannelSlugSource): string => {
-  const projectSlug = toChannelSlug(channel.project?.name ?? '')
+  const projectSlug = toChannelSlug(channelOwningProject(channel)?.name ?? '')
   const channelSlug = getChannelSlug(channel)
   return projectSlug ? `${projectSlug}/${channelSlug}` : channelSlug
 }

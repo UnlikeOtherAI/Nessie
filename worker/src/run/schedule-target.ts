@@ -78,7 +78,7 @@ const resolveNamedChannelTarget = async (
     ? candidates.filter(
         (channel) =>
           getChannelSlug(channel) === scopedTarget.channelSlug
-          && toChannelSlug(channel.project?.name ?? '') === scopedTarget.projectSlug,
+          && getScopedChannelSlug(channel) === `${scopedTarget.projectSlug}/${scopedTarget.channelSlug}`,
       )
     : candidates
 
