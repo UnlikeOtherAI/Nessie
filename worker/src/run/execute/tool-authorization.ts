@@ -154,7 +154,7 @@ export const authorizeToolExecution = async (
   if (emailScopeRefusal) {
     await auditDenial(emitAudit, toolActorContext, context, toolName, { source: 'email_reply_scope' }, 'tool_not_allowed')
     return { decision: 'deny', result: toolDeniedResult(toolName, {}, {
-      message: emailScopeRefusal, reason: 'tool_not_allowed',
+      message: emailScopeRefusal, reason: 'tool_not_granted',
     }) }
   }
 
