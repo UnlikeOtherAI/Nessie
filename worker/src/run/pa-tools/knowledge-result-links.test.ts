@@ -3,7 +3,8 @@ import test from 'node:test'
 import { buildFakePrisma, buildPageRow, buildSpaceRow, makeContext } from './knowledge-fixture.js'
 import { runKbListTool, runKbPageReadTool, runKbSearchTool } from './knowledge.js'
 
-const page = buildPageRow({ title: 'Plan [draft] \\ next', body: '<p>Retained content.</p>', taskId: 'task-1' })
+const page = buildPageRow({ title: 'Plan [draft] \\ next', body: '<p>Retained content.</p>', taskId: 'task-1',
+  publishedVersionId: 'version-1' })
 const space = buildSpaceRow({ name: 'Docs [private]', ownerAgentId: 'agent-1', visibility: 'private' })
 const pageLink = '[Plan \\[draft\\] \\\\ next](/knowledge-base/spaces/space-1?pageId=page-1)'
 const spaceLink = '[Docs \\[private\\]](/knowledge-base/spaces/space-1)'
@@ -28,7 +29,7 @@ test('space catalogue, page tree and ticket list use names while retaining machi
   assert.ok(tree.outputPreview.includes(spaceLink) && tree.outputPreview.includes(pageLink))
   assert.match(tree.outputPreview, /kind=document, status=published/)
   assert.ok(ticket.outputPreview.includes(pageLink))
-  assert.match(ticket.outputPreview, /kind=document, status=published, publishedVersionId=none/)
+  assert.match(ticket.outputPreview, /kind=document, status=published, publishedVersionId=version-1/)
   for (const result of [catalogue, tree, ticket]) assert.doesNotMatch(result.outputPreview, /link=/)
 })
 
