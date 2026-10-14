@@ -14,6 +14,7 @@ export const customerCommsKeys = {
   grantCandidates: (id: string) => ['customer-comms', 'grant-candidates', id] as const,
   accountActivity: (id: string | undefined, threadId: string | null) =>
     ['customer-comms', 'account-activity', id, threadId] as const,
+  accountActivityHistory: (id: string) => ['customer-comms', 'account-activity-history', id] as const,
   endpointAgents: (id: string) => ['customer-comms', 'endpoint-agents', id] as const,
   endpointAgentCandidates: (id: string) => ['customer-comms', 'endpoint-agent-candidates', id] as const,
   metaStatus: () => ['customer-comms', 'meta', 'status'] as const,

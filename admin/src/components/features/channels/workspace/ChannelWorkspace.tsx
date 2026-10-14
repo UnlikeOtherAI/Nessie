@@ -326,6 +326,7 @@ export const ChannelWorkspace = ({ onRouteBack, scope }: {
             header={scope?.header(chatToolHeaderActions({
               agents: chatToolAgents, hideConversations: true, onOpenTool: openToolScreen, single: true, t,
             }))}
+            emptyState={scope?.emptyState}
             sessionHome={sessionHome}
             conversationsColumn={conversationsColumnShown && dmConversations ? dmConversations : null}
             conversationsTab={conversationsTabAvailable && dmConversations ? dmConversations : null}
