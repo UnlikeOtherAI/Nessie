@@ -209,3 +209,21 @@ test('failed invocation marker never enters the provider after durable acceptanc
   assert.equal(f.posts, 0)
   assert.deepEqual(f.calls.results[0]?.receipt.result.personalNonacceptance, { kind: 'not_sent' })
 })
+
+
+test('live personal result ACK always records original custody before encrypted outcome cleanup', async () => {
+  let originalCalls = 0
+  const f = await fixture(async () => ({ state: 'active' }), {
+    result: async receipt => {
+      originalCalls++
+      assert.equal(receipt.result.finishReason, 'stop')
+      return { acknowledged: true }
+    },
+  })
+  f.api.result = async () => { throw new Error('Personal result must not bypass original custody over live socket') }
+  await f.loop.pollOnce()
+  assert.equal(f.posts, 1)
+  assert.equal(originalCalls, 1)
+  assert.deepEqual(await f.journal.pending(), [])
+  assert.equal(f.calls.results.length, 0)
+})
