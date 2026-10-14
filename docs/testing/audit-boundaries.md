@@ -140,8 +140,16 @@ remain covered; stale bound owner claims never consult a local role projection.
 
 Document SSE retains the original session UOA assertion and selected team.
 Its five-second delivery gate checks canonical live organization/team authority
-before page/space/version access. Outages suppress events for that bounded
-window and retry automatically; a reconnect gets a fresh gate. Neither an
+before page/space/version access. Authority denial or outage ends the
+stream without sending the protected event. The existing EOF retry ladder and
+onOpen REST catch-up recover even a suppressed final event with no later live
+notification; a reconnect gets a fresh gate. Neither an
 account link’s newer identity tuple nor a page’s own team replaces the session
 proof. The focused gate includes real spreadsheet sharing and stream routes,
 replica delivery, and revoked/outage/reconnect document-lane checks.
+
+The document recovery transport regression uses real HTTP plus the existing
+client SSE parser and retry loop. It verifies ordinary delivery, suppresses the
+last snapshot, and observes a new REST bootstrap after outage recovery without
+another live event. Definitive revocation closes the old stream and refuses the
+new bootstrap. No event reason or protocol message is invented for recovery.

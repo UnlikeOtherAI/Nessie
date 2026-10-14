@@ -28,7 +28,7 @@ import { createWsNotificationDelivery } from '../src/realtime/notification-deliv
  *    envelope to a fan-out that has never heard of `kind: 'document'`.
  */
 
-type Recorder = DocumentSseConnection & { written: string[] }
+type Recorder = DocumentSseConnection & { written: string[]; ended: number }
 
 const recorder = (input: {
   pageId: string
@@ -36,7 +36,7 @@ const recorder = (input: {
   organizationId?: string
 }): Recorder => {
   const written: string[] = []
-  return {
+  const connection = {
     kind: 'document',
     pageId: input.pageId,
     spaceId: 'space',
@@ -46,14 +46,17 @@ const recorder = (input: {
     clientId: randomUUID(),
     saturated: false,
     written,
+    ended: 0,
     response: {
       once: () => undefined,
+      end: () => { connection.ended += 1 },
       write: (chunk: string) => {
         written.push(chunk)
         return true
       },
     },
   } as Recorder
+  return connection
 }
 
 const documentNotification = (pageId: string, event: string, data: unknown) =>
@@ -133,10 +136,15 @@ test('document delivery retains the original proof and retries authority after r
   allowed = false; clock += 5_001
   await send()
   assert.equal(connection.written.length, 1)
+  assert.equal(connection.ended, 1, 'a revoked stream ends before another protected event can be disclosed')
   assert.equal(pageReads, 1, 'revoked authority is refused before consulting a stale page grant')
   unavailable = true; clock += 5_001
+  const outageConnection = recorder({ pageId: 'page-a' })
+  outageConnection.uoaIdentity = identity
+  lane.documentConnections.add(outageConnection)
   await send(); await send()
-  assert.equal(authorityReads, 3, 'an outage is denied under the existing bounded gate')
+  assert.equal(authorityReads, 3, 'an outage closes the transport rather than dropping later events silently')
+  assert.equal(outageConnection.ended, 1)
   assert.equal(connection.written.length, 1)
   unavailable = false; allowed = true
   const reconnected = recorder({ pageId: 'page-a' })
@@ -147,7 +155,7 @@ test('document delivery retains the original proof and retries authority after r
   assert.equal(connection.written.length, 1)
   clock += 5_001
   await send()
-  assert.equal(connection.written.length, 2, 'the original connection recovers after the gate expires')
+  assert.equal(connection.written.length, 1, 'the retired connection never resumes with stale authority')
   assert.equal(reconnected.written.length, 2)
 })
 
