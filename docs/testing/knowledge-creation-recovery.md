@@ -72,7 +72,7 @@ knowledge route tests. It covers concurrent same-key requests, UUID casing,
 lost response replay, original receipt versus newer revision, rollback after
 version hook failure, permanent soft/hard deletion tombstones, selected team
 and current-page authorization, exact-version publication and concurrent append
-moves. Retain the package's real native/core overlap test when changing row
+moves.
 The gate additionally runs a deferred creation/GET commit-and-rollback barrier
 and real native creation against an existing writer holding inherited source
 policy while both reference the same attachment. Creation must wait at policy
@@ -81,6 +81,11 @@ must finish. Retain the package's real native/core overlap test when changing ro
 locks; `FOR NO KEY UPDATE` still serializes writers while permitting parent FK
 key-share checks. Admin consumer and headless rendered-flow verification belong
 to the integrated editor tranche; server tests alone do not complete that flow.
+Missing or foreign-organization private owner references are refused before
+page insertion, attachment claims or source-policy acquisition, preserving the
+staged bytes. A valid owner row remains held during the creation transaction.
+The locked owner read rechecks existence and organization after any policy wait;
+a deterministic deletion-before-lock test refuses before writing a page.
 
 Source lint and whitespace verification pass. Compilation and database gate
 results remain pending until recorded after the coordinated compiler slot.
