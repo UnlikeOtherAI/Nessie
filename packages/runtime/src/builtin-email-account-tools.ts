@@ -45,10 +45,14 @@ const EmailAccountClientsAccessInputSchema = z.object({
   agentId: z.string().uuid().optional(),
   allowed: z.boolean().optional(),
   mode: CommsAgentModeSchema.nullable().optional(),
-}).strict().refine((input) => input.allowed === undefined && input.mode === undefined || input.agentId !== undefined,
+  questionChannelId: z.string().uuid().nullable().optional(),
+}).strict().refine((input) => input.allowed === undefined && input.mode === undefined
+    && input.questionChannelId === undefined || input.agentId !== undefined,
   'Changing Clients access requires an agentId')
-  .refine((input) => input.allowed === undefined || input.mode === undefined,
+  .refine((input) => input.allowed === undefined || input.mode === undefined && input.questionChannelId === undefined,
     'Choose either the legacy helper allowed control or an explicit named-agent mode')
+  .refine(input => input.mode !== null || input.questionChannelId === undefined,
+    'Remove a role without configuring a question channel')
 
 const EMAIL_ACCOUNT_TOOL_INPUT_SCHEMAS = {
   [EMAIL_ACCOUNT_SYNC_SETTINGS_TOOL_ID]: EmailAccountSyncSettingsInputSchema,
@@ -139,6 +143,12 @@ export const EMAIL_ACCOUNT_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
       + 'Automatic replies require an exact clients.reply customer wake and existing disclosure/limit checks. '
       + 'Private or project-channel sources outside the customer activity scope still require human approval '
       + 'after a colleague answers; auto never waives disclosure review. '
+      + 'questionChannelId explicitly selects one eligible bound project channel, or null disables questions. '
+      + 'Readback lists the named agent’s questionChannels and clients_ask policy. Ensure clients_ask is enabled so a customer wake '
+      + 'can post its exact question card there. Only a colleague’s explicit Share answer releases that submitted '
+      + 'answer for this customer and resumes Clients intake; it never imports channel history. '
+      + 'clients_ask is enabled by default for an eligible shared agent unless its policy disables it; '
+      + 'use the returned agent Access/Tools doorway to resolve an explicit denial, never invent another grant. '
       + 'Generic mailbox, ticket or project-channel runs still need human approval even with auto; '
       + 'never use ordinary mailbox_send or mailbox_compose to bypass the Clients sender fence.',
     inputSchema: EmailAccountClientsAccessInputSchema,
@@ -148,6 +158,8 @@ export const EMAIL_ACCOUNT_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
       allowed: { type: 'boolean', description: 'Legacy helper-only control; cannot be combined with mode.' },
       mode: { type: ['string', 'null'], enum: ['on_request', 'draft', 'auto', null],
         description: 'Explicit named-agent role, or null to remove it. No silent primary responder replacement.' },
+      questionChannelId: { type: ['string', 'null'], description: 'Eligible bound project question channel ID, '
+        + 'or null to disable. Requires agentId; omission preserves the target. Cannot combine with legacy allowed.' },
     } },
     personalAssistantOnly: true, requiresLiveRequester: true, safe: false,
   },

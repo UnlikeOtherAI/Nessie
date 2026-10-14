@@ -514,7 +514,7 @@
     "modeHelp": {
       "on_request": "Liest mit und entwirft, wenn jemand darum bittet. Alles, was er sendet, gibt eine Person frei.",
       "draft": "Entwirft eine Antwort auf jede neue Nachricht. Jede gibt eine Person frei.",
-      "auto": "Beantwortet neue Nachrichten selbstständig. Wenn er nicht helfen kann, übergibt er."
+      "auto": "Beantwortet neue Nachrichten selbstständig."
     },
     "roleFor": "Rolle für {{agent}}",
     "unauthorized": "Pausiert: Die Person, die diese Rolle festgelegt hat, verwaltet diesen Kanal nicht mehr.",
@@ -531,7 +531,14 @@
     "accessUnavailable": "Diesem Kanal können keine Agenten hinzugefügt werden.",
     "changeError": "Die Änderung konnte nicht gespeichert werden. Versuchen Sie es erneut.",
     "openActivity": "Agentenaktivität öffnen",
-    "anAgent": "Der Agent"
+    "anAgent": "Der Agent",
+    "questionChannelFor": "Kollegen fragen in · {{agent}}",
+    "questionOff": "Keinen Projektkanal fragen",
+    "questionHelp": "Kollegen können eine Antwort für den genannten Kunden teilen. Der Agent setzt dann die Antwort fort.",
+    "questionOpen": "Fragekanal öffnen",
+    "questionUnavailable": "Der gespeicherte Fragekanal ist nicht mehr verfügbar.",
+    "questionToolDisabled": "Fragen an Kollegen sind für diesen Agenten deaktiviert. Aktivieren Sie das Fragewerkzeug unter",
+    "questionTools": "Agentenwerkzeuge"
   },
   "agentLine": {
     "on": "Automatische Antworten an · {{agent}}",

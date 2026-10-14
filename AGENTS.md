@@ -970,6 +970,10 @@ defaults to No action and cannot inherit; Sent folders default to No action but
 accept explicit choices. See
 [connected mailboxes](docs/standards/connected-mailboxes.md#conversational-incoming-actions).
 
+Its explicit project-question target and the bounded `clients_ask`/human-answer continuation follow
+[connected mailboxes](docs/standards/connected-mailboxes.md#customer-questions-in-a-project-channel)
+and the focused `test:clients-questions` gate; intentional answer release stays human-only.
+
 Live private PA/Designer project cleanup uses `project_delete` and the canonical
 project authority/deletion service; its focused worker identity gate and unchanged
 resource blocks follow [personal-assistant tools](docs/standards/personal-assistant-tools.md).

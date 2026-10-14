@@ -58,8 +58,11 @@ export const useSetCommsEndpointAgent = (id: string) => {
   const api = useApiClient()
   const refresh = useRefreshEndpointAgents(id)
   return useMutation({
-    mutationFn: async ({ agentId, mode }: { agentId: string; mode: CommsAgentMode }) =>
-      SetAgentResponseSchema.parse(await api.put(`${agentsPath(id)}/${encodeURIComponent(agentId)}`, { mode })),
+    mutationFn: async ({ agentId, mode, questionChannelId }: {
+      agentId: string; mode: CommsAgentMode; questionChannelId?: string | null
+    }) => SetAgentResponseSchema.parse(await api.put(`${agentsPath(id)}/${encodeURIComponent(agentId)}`, {
+      mode, ...(questionChannelId !== undefined ? { questionChannelId } : {}),
+    })),
     onSuccess: refresh,
     onError: refresh,
   })

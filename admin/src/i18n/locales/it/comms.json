@@ -514,7 +514,7 @@
     "modeHelp": {
       "on_request": "Legge e prepara bozze quando qualcuno glielo chiede. Una persona approva tutto ciò che invia.",
       "draft": "Prepara una bozza di risposta per ogni nuovo messaggio. Una persona le approva una per una.",
-      "auto": "Risponde da solo ai nuovi messaggi. Passa la conversazione quando non può aiutare."
+      "auto": "Risponde da solo ai nuovi messaggi."
     },
     "roleFor": "Ruolo di {{agent}}",
     "unauthorized": "In pausa: la persona che ha impostato questo ruolo non gestisce più questo canale.",
@@ -531,7 +531,14 @@
     "accessUnavailable": "Non si possono aggiungere agenti a questo canale.",
     "changeError": "Impossibile salvare la modifica. Riprova.",
     "openActivity": "Apri l'attività degli agenti",
-    "anAgent": "L'agente"
+    "anAgent": "L'agente",
+    "questionChannelFor": "Chiedi ai colleghi in · {{agent}}",
+    "questionOff": "Non chiedere in un canale del progetto",
+    "questionHelp": "I colleghi possono condividere una risposta per il cliente indicato. L’agente riprende poi la risposta.",
+    "questionOpen": "Apri il canale delle domande",
+    "questionUnavailable": "Il canale delle domande salvato non è più disponibile.",
+    "questionToolDisabled": "Le domande ai colleghi sono disattivate per questo agente. Attiva lo strumento per le domande in",
+    "questionTools": "Strumenti dell’agente"
   },
   "agentLine": {
     "on": "Risposte automatiche attive · {{agent}}",

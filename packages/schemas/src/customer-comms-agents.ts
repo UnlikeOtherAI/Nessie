@@ -27,6 +27,9 @@ export const CommsEndpointAgentSchema = z.object({
   mode: CommsAgentModeSchema,
   /** False when the person who set this role no longer manages the channel. */
   authorized: z.boolean(),
+  questionChannelId: z.string().uuid().nullable().default(null),
+  questionToolPolicy: z.enum(['default', 'enabled', 'disabled']).default('default'),
+  questionChannels: z.array(z.object({ id: z.string().uuid(), label: z.string(), project: z.string() })).default([]),
 })
 export type CommsEndpointAgent = z.infer<typeof CommsEndpointAgentSchema>
 
@@ -44,8 +47,15 @@ export const CommsEndpointAgentCandidatesSchema = z.object({
 })
 export type CommsEndpointAgentCandidates = z.infer<typeof CommsEndpointAgentCandidatesSchema>
 
-export const CommsEndpointAgentInputSchema = z.object({ mode: CommsAgentModeSchema }).strict()
+export const CommsEndpointAgentInputSchema = z.object({
+  mode: CommsAgentModeSchema,
+  questionChannelId: z.string().uuid().nullable().optional(),
+}).strict()
 export type CommsEndpointAgentInput = z.infer<typeof CommsEndpointAgentInputSchema>
+
+export const ClientsAskInputSchema = z.object({
+  replyToken: z.string().max(1000), question: z.string().trim().min(1).max(2000),
+}).strict()
 
 export const CommsAutomationStateSchema = z.enum([
   'off', 'on', 'working', 'awaiting_approval',

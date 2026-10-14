@@ -575,7 +575,21 @@
       "secretPageHelp": "Goes straight into the password field on {{host}}. {{agent}} never sees it and it is not kept in this chat.",
       "secretProvided": "Provided",
       "secretNotProvided": "Not provided",
-      "theAgent": "The agent"
+      "theAgent": "The agent",
+      "customerQuestion": {
+        "title": "Answer for a customer",
+        "subtitle": "Share only the answer you intend this customer to receive.",
+        "resuming": "Answer shared; the customer’s agent is resuming.",
+        "customer": "Customer",
+        "receivedBy": "Received by",
+        "subject": "Subject",
+        "answer": "Answer to share with this customer",
+        "share": "Share answer",
+        "shared": "Answer shared",
+        "customerMessage": "Customer’s message",
+        "unavailable": "This customer question is no longer available. Review the latest question before sharing an answer.",
+        "accessUnavailable": "Access is temporarily unavailable. Your answer has not been shared. Try again."
+      }
     },
     "documentTarget": {
       "aria": "Change where this document is saved",
