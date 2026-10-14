@@ -97,7 +97,7 @@ runDatabaseTest('the Designer grants a DeepCRM group in one call and reads DeepC
       name: 'Other team', organizationId: seed.organizationId,
     } })
     const sibling = await prisma.team.create({ data: { name: 'Other team', projectId: siblingProject.id } })
-    await prisma.project.update({ where: { id: siblingProject.id }, data: { owningTeamId: sibling.id } })
+    await prisma.project.update({ where: { id: siblingProject.id }, data: { teamId: sibling.id } })
     try {
       const siblingContext = contextFor(prisma, seed, outsider.id)
       siblingContext.actorContext.tenant.teamId = sibling.id as typeof siblingContext.actorContext.tenant.teamId

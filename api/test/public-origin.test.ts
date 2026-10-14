@@ -131,6 +131,9 @@ const makeApp = (
   // managed-product lookup (a `findFirst` filtered on `name`) returns null;
   // the rate limiter reads an always-under-the-limit row.
   const prisma = {
+    teamMember: { findMany: async () => [] },
+    projectMember: { findMany: async () => [] },
+    channelMember: { findMany: async () => [] },
     mcpServerInstance: { findFirst: async () => oauthInstance },
     mcpCatalogEntry: {
       findFirst: async ({ where }: { where: Record<string, unknown> }) =>
