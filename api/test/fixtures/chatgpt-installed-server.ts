@@ -7,6 +7,7 @@ import { LOCAL_INFERENCE_ENABLED_SETTING_KEY } from '@nessie/runtime'
 import { createServerContext } from '../../src/lib/server-context.js'
 import { buildApp } from '../../src/index.js'
 import { issueRefreshToken } from '../../src/services/refresh-token-issuance.js'
+import { createInstalledOwnerAccess } from './chatgpt-installed-owner.js'
 
 export const assertInstalledFixtureDatabase = (database: string | undefined): string => {
   if (!database || !new URL(database).pathname.toLowerCase().includes('chatgpt_installed')) {
@@ -131,8 +132,8 @@ export const openInstalledChatgptServer = async () => {
     const { organization, project, team, owner } = scope
     const session = await context.buildSessionForUser({ userId: owner.id, organizationId: organization.id,
       projectId: project.id, teamId: team.id, providerId: 'local', providerType: 'local-bootstrap', roles: ['owner'] })
-    await issueRefreshToken(prisma, { userId: owner.id, organizationId: organization.id, sessionId: session.sessionId,
-      providerId: 'local', providerType: 'local-bootstrap', ttlSeconds: 3600 })
+    const refresh = await issueRefreshToken(prisma, { userId: owner.id, organizationId: organization.id,
+      sessionId: session.sessionId, providerId: 'local', providerType: 'local-bootstrap', ttlSeconds: 86400 })
     built = await buildApp({ serverContext: context })
     const running = built
     const registeredThreads = new Set<string>()
@@ -148,15 +149,11 @@ export const openInstalledChatgptServer = async () => {
     await running.app.listen({ host: '127.0.0.1', port: 5864 })
     const health = await originalFetch(`${INSTALLED_API_ORIGIN}/api/health`)
     if (!health.ok) throw new Error('Installed fixture API failed health verification')
-    const ownerRequest = async (input: { method: 'GET' | 'POST'; url: string; payload?: Record<string, unknown> }) => {
-      const response = await running.app.inject({ ...input, headers: { authorization: `Bearer ${session.token}`,
-        origin: INSTALLED_API_ORIGIN } })
-      if (response.statusCode >= 400) throw new Error(`Owner API refused ${response.statusCode}`)
-      return response.json().data as unknown
-    }
+    const ownerAccess = createInstalledOwnerAccess(running.app, session.token, refresh.rawToken)
+    const ownerRequest = ownerAccess.request
     const ownerStream = async (threadId: string, signal: AbortSignal) => {
       const response = await originalFetch(`${INSTALLED_API_ORIGIN}/api/threads/${threadId}/stream`,
-        { headers: { authorization: `Bearer ${session.token}`, origin: INSTALLED_API_ORIGIN }, signal })
+        { headers: { authorization: `Bearer ${await ownerAccess.accessToken()}`, origin: INSTALLED_API_ORIGIN }, signal })
       if (!response.ok || !response.body) throw new Error('Owner SSE admission refused')
       await waitForInstalledFixture(async () => registeredThreads.has(threadId) ? true : null)
       return response.body
