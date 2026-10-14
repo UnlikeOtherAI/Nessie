@@ -222,61 +222,61 @@ Each writer owns a dedicated `.worktrees/sol-audit-fixes-<scope>-20261014` check
   - Integration checkpoint: agent 7a74cd57a incorporated as c6d75b467. API focused run was 93/102; corrected rerun and issue-specific acceptance remain pending. See the progress log and boundary verification guide for limitations.
 
 - [ ] **N-27 — Stale project form can restore public visibility**
-  - Priority / evidence: P1; Source-backed. Owner: N-admin. Status: implemented in owner worktree with reported focused/headless evidence; final unit rerun/typecheck, pushed checkpoint and parent integration pending.
+  - Priority / evidence: P1; Source-backed. Owner: N-admin. Status: checkpoint 9c3cd57d5 reviewed and integrated/pushed as 55539dad7. Owner local unit/UI/typecheck/headless evidence passed; combined integration and required CI acceptance remain pending.
   - Source: `admin/src/pages/project/settings/ProjectGeneralSection.tsx:59`.
   - Usability acceptance: Editing description never reopens a project; concurrent legitimate settings edits remain possible with clear conflict handling.
   - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
 
 - [ ] **N-28 — Model-authored Markdown loads unsolicited remote images**
-  - Priority / evidence: P1/P2; Source-backed; severity differed between reviewers. Owner: N-admin. Status: implemented in owner worktree with reported focused/headless evidence; final unit rerun/typecheck, pushed checkpoint and parent integration pending.
+  - Priority / evidence: P1/P2; Source-backed; severity differed between reviewers. Owner: N-admin. Status: checkpoint 9c3cd57d5 reviewed and integrated/pushed as 55539dad7. Owner local unit/UI/typecheck/headless evidence passed; combined integration and required CI acceptance remain pending.
   - Source: `admin/src/components/features/channels/MessageMarkdown.tsx:81`; `admin/src/components/features/channels/AgentCardBlocks.tsx:75`.
   - Usability acceptance: No unsolicited requests from ordinary, streamed or card model prose; preserve authenticated attachments, reviewed inventories and intentional human sharing.
   - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
 
 - [ ] **N-29 — Live permission changes bypass content-cache reset**
-  - Priority / evidence: P2; Source-backed; narrow module check only. Owner: N-admin. Status: implemented in owner worktree with reported focused/headless evidence; final unit rerun/typecheck, pushed checkpoint and parent integration pending.
+  - Priority / evidence: P2; Source-backed; narrow module check only. Owner: N-admin. Status: checkpoint 9c3cd57d5 reviewed and integrated/pushed as 55539dad7. Owner local unit/UI/typecheck/headless evidence passed; combined integration and required CI acceptance remain pending.
   - Source: `admin/src/providers/AuthSessionProvider.tsx:331`; `admin/src/lib/read-query-cache.ts:97`.
   - Usability acceptance: Revoked cached content clears; unrelated valid data and normal navigation do not become blank or endlessly refetch.
   - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
 
 - [ ] **N-30 — Standalone documents lack Edit and History consumers**
-  - Priority / evidence: P2; Source-backed. Owner: N-admin. Status: implemented in owner worktree with reported focused/headless evidence; final unit rerun/typecheck, pushed checkpoint and parent integration pending.
+  - Priority / evidence: P2; Source-backed. Owner: N-admin. Status: checkpoint 9c3cd57d5 reviewed and integrated/pushed as 55539dad7. Owner local unit/UI/typecheck/headless evidence passed; combined integration and required CI acceptance remain pending.
   - Source: `admin/src/pages/DocumentWindowPage.tsx:31`; `admin/src/components/features/knowledge/KnowledgeWorkspace.tsx:224`.
   - Usability acceptance: Existing Edit/History and breadcrumb actions open the shared surfaces with correct Back behavior.
   - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
 
 - [ ] **N-31 — Retry after partial create/publish duplicates documents**
-  - Priority / evidence: P2; Source-backed. Owner: N-admin. Status: implemented in owner worktree with reported focused/headless evidence; final unit rerun/typecheck, pushed checkpoint and parent integration pending.
+  - Priority / evidence: P2; Source-backed. Owner: N-admin. Status: checkpoint 9c3cd57d5 reviewed and integrated/pushed as 55539dad7. Owner local unit/UI/typecheck/headless evidence passed; combined integration and required CI acceptance remain pending.
   - Source: `admin/src/components/features/knowledge/useKnowledgeMutations.ts:100`.
   - Usability acceptance: Retain created identity and unsaved text; retry exact publication without deleting or duplicating content.
   - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
 
 - [ ] **N-32 — Rapid board binding changes overwrite each other**
-  - Priority / evidence: P2; Source-backed. Owner: N-admin. Status: implemented in owner worktree with reported focused/headless evidence; final unit rerun/typecheck, pushed checkpoint and parent integration pending.
+  - Priority / evidence: P2; Source-backed. Owner: N-admin. Status: checkpoint 9c3cd57d5 reviewed and integrated/pushed as 55539dad7. Owner local unit/UI/typecheck/headless evidence passed; combined integration and required CI acceptance remain pending.
   - Source: `admin/src/pages/project/settings/BoardColumnsEditor.tsx:111`.
   - Usability acceptance: Multiple rapid selections survive delayed/reversed responses and remain visibly pending until saved.
   - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
 
 - [ ] **N-33 — Patch queue failure discards changes without rolling back all switches**
-  - Priority / evidence: P2; Source-backed. Owner: N-admin. Status: implemented in owner worktree with reported focused/headless evidence; final unit rerun/typecheck, pushed checkpoint and parent integration pending.
+  - Priority / evidence: P2; Source-backed. Owner: N-admin. Status: checkpoint 9c3cd57d5 reviewed and integrated/pushed as 55539dad7. Owner local unit/UI/typecheck/headless evidence passed; combined integration and required CI acceptance remain pending.
   - Source: `admin/src/hooks/usePatchQueue.ts:53`; `admin/src/components/features/channels/details/DetailsRoomForm.tsx:99`.
   - Usability acceptance: Displayed settings match confirmed saves after queued failure; retry remains clear and usable.
   - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
 
 - [ ] **N-34 — New-document draft identity collides across destinations**
-  - Priority / evidence: P2; Source-backed. Owner: N-admin. Status: implemented in owner worktree with reported focused/headless evidence; final unit rerun/typecheck, pushed checkpoint and parent integration pending.
+  - Priority / evidence: P2; Source-backed. Owner: N-admin. Status: checkpoint 9c3cd57d5 reviewed and integrated/pushed as 55539dad7. Owner local unit/UI/typecheck/headless evidence passed; combined integration and required CI acceptance remain pending.
   - Source: `admin/src/components/features/knowledge/PageEditor.tsx:124`.
   - Usability acceptance: Keep independent drafts per space/folder and restore the correct parent without losing existing drafts.
   - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
 
 - [ ] **N-35 — Production CSP blocks intended announcement video embeds**
-  - Priority / evidence: P2; Source-backed. Owner: N-admin. Status: owner reports headless CSP gate passed with authorized synthetic embed and foreign-frame refusal; real provider media playback not verified. Source checkpoint/final integration pending.
+  - Priority / evidence: P2; Source-backed. Owner: N-admin. Status: checkpoint 9c3cd57d5 reviewed and integrated/pushed as 55539dad7. Owner local unit/UI/typecheck/headless evidence passed; combined integration and required CI acceptance remain pending.
   - Source: `infrastructure/docker/admin-nginx.conf:45`.
   - Usability acceptance: Approved video embeds render under production headers without broadening frame permissions unnecessarily.
   - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
 
 - [ ] **N-36 — Newsletter autosave loses latest edit or undo**
-  - Priority / evidence: P2; Source-backed. Owner: N-admin. Status: implemented in owner worktree with reported focused/headless evidence; final unit rerun/typecheck, pushed checkpoint and parent integration pending.
+  - Priority / evidence: P2; Source-backed. Owner: N-admin. Status: checkpoint 9c3cd57d5 reviewed and integrated/pushed as 55539dad7. Owner local unit/UI/typecheck/headless evidence passed; combined integration and required CI acceptance remain pending.
   - Source: `admin/src/components/features/comms/newsletter/SavedFields.tsx:43`; `admin/src/facades/comms-newsletter/hooks.ts:211`.
   - Usability acceptance: Delayed A-to-B-to-A edits persist A; later actions wait for the latest intended values.
   - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
@@ -402,7 +402,7 @@ Each writer owns a dedicated `.worktrees/sol-audit-fixes-<scope>-20261014` check
   - Integration checkpoint: agent 7a74cd57a incorporated as c6d75b467. API focused run was 93/102; corrected rerun and issue-specific acceptance remain pending. See the progress log and boundary verification guide for limitations.
 
 - [ ] **N-55 — Authenticated upload helpers may accept insufficiently constrained paths**
-  - Priority / evidence: Unconstrained helper source confirmed; all traced consumers intend root-relative API paths, no remote exploit established. Owner: N-admin. Status: implementing shared input guard and compatibility tests.
+  - Priority / evidence: Unconstrained helper source confirmed; all traced consumers intend root-relative API paths, no remote exploit established. Owner: N-admin. Status: checkpoint 9c3cd57d5 reviewed and integrated/pushed as 55539dad7. Owner local unit/UI/typecheck/headless evidence passed; combined integration and required CI acceptance remain pending.
   - Source: `Admin architecture extended report`; `upload helpers`.
   - Usability acceptance: Bearer credentials stay at approved origin/path while legitimate upload endpoints work.
   - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
@@ -427,7 +427,7 @@ Each writer owns a dedicated `.worktrees/sol-audit-fixes-<scope>-20261014` check
   - Closure evidence: Maxis Fastify inject with `Host: localhost:5584` returned `hostname=localhost`, `host=localhost:5584` and current construction `http://localhost`. This is a reproduced URL-construction bug, not a completed browser OAuth test. Fix commit, real Fastify/trusted-proxy regressions and supported local callback journey remain pending.
 
 - [ ] **N-59 — Unstable guarded mutation callbacks repeatedly issue announcement read requests**
-  - Priority / evidence: P2; N-admin reports source confirmation and headless Chromium request exhaustion. Owner: N-admin. Status: stable shared mutation callbacks and retired-generation test source-reviewed; owner browser proof reports exactly one announcement mark-read. Pushed admin checkpoint/final typecheck and integration pending.
+  - Priority / evidence: P2; N-admin reports source confirmation and headless Chromium request exhaustion. Owner: N-admin. Status: checkpoint 9c3cd57d5 reviewed and integrated/pushed as 55539dad7. Owner local unit/UI/typecheck/headless evidence passed; combined integration and required CI acceptance remain pending.
   - Source: `admin/src/providers/useContentMutation.ts`; `NewsContent` mark-read effect depends on the recreated callback.
   - Usability acceptance: Reading an announcement makes its intended request once; normal mutation feedback, account/team changes and live revocation retain current generation guards. Reuse the shared hook rather than special-casing the announcement.
   - Closure evidence: pending pushed fix, stable-callback/context-change tests, headless announcement verification, source review and integration.
@@ -680,6 +680,9 @@ Each writer owns a dedicated `.worktrees/sol-audit-fixes-<scope>-20261014` check
 The original request for an exhaustive audit remains incomplete: enumeration is not inspection. The implementation pass fixes/triages the reported issues; it must not claim that every repository file has been reviewed. Source report coverage includes thousands of enumerated paths with only subsets read in depth. Native consumers, some provider/invitation/lifecycle paths, migrations and end-to-end adversarial model flows remain explicit audit gaps unless a relevant fix validates them.
 
 ## Progress log
+
+- 2026-10-14: N-admin checkpoint `9c3cd57d5` reviewed across live entitlement/cache retirement, file path/cache guards, shared document editing/history, recoverable save, board/patch/newsletter races, Markdown provenance, popup completion and CSP; integrated/pushed as `55539dad7`. The sole Turbo insertion conflict was resolved by preserving both audit-admin and audit-boundaries tasks alongside workflow checks. Parent inspected settled phone history/protected-project and desktop draft screenshots; existing shared surfaces remain reachable. Parent Maxis Markdown (880 documents), test-discovery (2877 files), navigation (182 routes), and whitespace checks passed. Owner reports focused shared identity gate 22/22 tasks passed (19 cached), but final API/worker build is still queued. No overall release acceptance inferred.
+- 2026-10-14: UOA API reports no existing verified email-change route, correcting the earlier U3 assumption. Its profile PATCH refuses email rather than inventing an unverified identity mutation. N-identity assigned the current consumer/required-flow analysis so local mirror edits cannot masquerade as canonical updates. U-35 exact-bearer logout with expiring digest and online checks is drafted, preserving sibling sessions; parent review/runtime acceptance pending. N-60 header/receipt proposal relayed to workflow for exact replay/conflict contract before frontend wiring.
 
 - 2026-10-14: N-43 autonomous catalogue usability contract refined from `agent-tool-catalog.ts` and the D5 design guide: the catalogue deliberately names restricted/inactive tools inside authorized scope so people can understand availability. Execution-only policy filtering would hide those entries. Boundaries instructed to reuse validated run team/channel/project reach with explicit absent-user handling in the shared metadata predicate, retain same-team restricted entries and exclude sibling-team/private-user entries. Invalid selected-team/channel context must not gain organisation/system metadata merely because the no-human run loader returns an authorised-organisation flag. Identity owner asked to verify this metadata/execution distinction; tests remain pending.
 - 2026-10-14: Boundary owner confirmed native human core writers are reachable and the core post-write stale return is not a rollback. Added N-61 and authorized a cohesive mapped-page/attachment lock order plus internal rollback result, with second-role conflict and native-writer regressions. This supersedes the earlier unresolved review question; runtime proof remains pending. Tracker now has 97 issues, one accepted closure and 96 open.
