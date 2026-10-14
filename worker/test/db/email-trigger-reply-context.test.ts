@@ -49,7 +49,7 @@ dbTest('actual PA setup confines an approved arrival despite old private history
   assert.deepEqual(setup.memories, [])
   assert.ok(!JSON.stringify(setup.initialMessages).includes('OLD_PRIVATE_EMAIL_BYTES'))
   assert.deepEqual([...setup.resolvedToolIds].sort(),
-    ['email_trigger_reply', 'kb_list', 'kb_page_read', 'kb_search', 'mailbox_read', 'tool_catalog'].sort())
+    ['email_trigger_reply', 'kb_list', 'kb_page_read', 'kb_search', 'mailbox_read'].sort())
   assert.equal(setup.mcpToolset.entries.length, 0)
   assert.equal(setup.executorToolset.descriptors.length, 0)
   assert.equal(await emailReplyReadRefusal(f.prisma, context.emailTriggerReply, 'mailbox_read',

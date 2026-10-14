@@ -92,7 +92,7 @@ export const readEmailReplyAccount = async (
     const row = await prisma.mailboxConnection.findFirst({ where: {
       id: reference.id, organizationId: owner.organizationId, status: 'active',
       OR: [{ ownerUserId: owner.userId, teamId: null },
-        ...(receiving ? [] : [{ ownerUserId: null, teamId: owner.teamId }])],
+        ...(receiving || !owner.isOrganizationAdmin ? [] : [{ ownerUserId: null, teamId: owner.teamId }])],
     }, select: { address: true, label: true, ownershipRevision: true, username: true,
       imapHost: true, imapPort: true, imapSecurity: true, smtpHost: true, smtpPort: true, smtpSecurity: true,
       mailAutomationSettings: true } })
