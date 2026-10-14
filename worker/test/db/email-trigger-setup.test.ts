@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import { PrismaClient } from '@prisma/client'
-import { AuthorizedActionContextSchema } from '@nessie/schemas'
-import { configureEmailTrigger, ensurePersonalAssistantHome, mailAutomationSettings,
+import { AuthorizedActionContextSchema, globalAgentHomeKey } from '@nessie/schemas'
+import { AGENT_DESIGNER_SLUG, configureEmailTrigger, ensurePersonalAssistantHome, mailAutomationSettings,
   readEmailTriggerSetupOptions } from '@nessie/team-admin'
 import { runEmailTriggerSetupTool } from '../../src/run/pa-tools/email-trigger-setup.js'
 import type { BuiltinToolRuntimeContext } from '../../src/run/tool-types.js'
@@ -43,7 +43,7 @@ runDatabaseTest('the live PA setup writer stamps an exact watch and preserves le
     run: { id: randomUUID(), interactive: true, threadId: child.id }, atRestEncryptionKeyRing: 'synthetic-email-setup-key-not-a-secret',
     channel: { id: home.channelId, organizationId: organization.id, owningTeamId: team.id,
       systemChannelType: 'personal_assistant' } } as unknown as BuiltinToolRuntimeContext
-  const input = { agentId: agent.id, account: { kind: 'mailbox', id: account.id },
+  const input = { account: { kind: 'mailbox', id: account.id },
     senderAccount: { kind: 'mailbox', id: correspondent.id }, name: 'Decisions watch',
     instructions: 'Only review the decision and ask before sharing it.', replyBehavior: 'automatic' }
   const before = await prisma.mailboxConnection.findUniqueOrThrow({ where: { id: account.id } })
@@ -54,7 +54,10 @@ runDatabaseTest('the live PA setup writer stamps an exact watch and preserves le
   assert.deepEqual(config['emailSource'], { version: 1, account: input.account, senderAccount: input.senderAccount })
   assert.equal(row.targetThreadId, child.id, 'private requester setup posts into its actual current conversation')
   assert.equal(row.targetChannelId, home.channelId)
-  const readback = JSON.parse((await runEmailTriggerSetupTool(context, { agentId: agent.id }, false)).outputPreview)
+  const readback = JSON.parse((await runEmailTriggerSetupTool(context, {}, false)).outputPreview)
+  assert.equal(readback.agentId, agent.id, 'no-argument discovery names the actual live PA, absent from agent_list')
+  assert.equal(readback.accounts.find((choice: { account: { id: string } }) => choice.account.id === account.id)
+    ?.readerEligible, true, 'self discovery reads current eligibility without searching unrelated shared agents')
   assert.equal(readback.watches.find((watch: { id: string }) => watch.id === row.id)?.targetThreadId, child.id)
   assert.equal(config['emailReplyBehavior'], 'automatic', 'a preference is stored, never an approval')
   assert.equal(Object.hasOwn(config, 'approved'), false)
@@ -64,7 +67,7 @@ runDatabaseTest('the live PA setup writer stamps an exact watch and preserves le
     config: { events: ['comms.email.received'], filter: { connectionId: account.id, source: 'mailbox' },
       prompt: 'Keep this earlier notification unchanged.', createdByUserId: user.id,
       launchOrigin: config['launchOrigin'] as never } } })
-  const again = JSON.parse((await runEmailTriggerSetupTool(context, input, true)).outputPreview)
+  const again = JSON.parse((await runEmailTriggerSetupTool(context, { ...input, agentId: agent.id }, true)).outputPreview)
   assert.equal(again.trigger.id, row.id, 'same source and destination reuse the existing real trigger')
   await prisma.agentTrigger.update({ where: { id: row.id }, data: { enabled: false, status: 'paused' } })
   const paused = JSON.parse((await runEmailTriggerSetupTool(context, input, true)).outputPreview)
@@ -97,6 +100,17 @@ runDatabaseTest('the live PA setup writer stamps an exact watch and preserves le
     await assert.rejects(runEmailTriggerSetupTool(refused as BuiltinToolRuntimeContext, input, true), /live private/)
     await assert.rejects(runEmailTriggerSetupTool(refused as BuiltinToolRuntimeContext, input, false), /live private/)
   }
+  assert.equal(await prisma.agentTrigger.count({ where: { agentId: agent.id } }), 2)
+  const designer = { ...context, agentId: randomUUID(), agentKind: 'shared',
+    channel: { ...context.channel, systemChannelType: 'system_agent' },
+    runContext: { agent: { systemSlug: AGENT_DESIGNER_SLUG }, channel: { dmKey: globalAgentHomeKey({
+      organizationId: organization.id, userId: user.id, slug: AGENT_DESIGNER_SLUG }) } },
+  } as unknown as BuiltinToolRuntimeContext
+  await assert.rejects(runEmailTriggerSetupTool(designer, {}, false), /must name the target agentId/)
+  await assert.rejects(runEmailTriggerSetupTool(designer, input, true), /must name the target agentId/)
+  assert.equal(JSON.parse((await runEmailTriggerSetupTool(designer, { agentId: agent.id }, false)).outputPreview)
+    .agentId, agent.id, 'Designer retains explicit owner-authorized agent selection rather than defaulting to itself')
+  await assert.rejects(runEmailTriggerSetupTool(context, { agentId: null }, false), /Expected string/)
   assert.equal(await prisma.agentTrigger.count({ where: { agentId: agent.id } }), 2)
   await prisma.organizationMember.update({ where: { organizationId_userId: {
     organizationId: organization.id, userId: user.id } }, data: { role: 'admin' } })

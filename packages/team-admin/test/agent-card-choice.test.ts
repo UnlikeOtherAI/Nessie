@@ -55,6 +55,15 @@ const submit = (
 const refusedFor = (key: string, label: RegExp) => (error: unknown) =>
   error instanceof AgentCardValueError && error.fieldKeys.includes(key) && label.test(error.message)
 
+test('a navigation-only review link cannot be submitted as an answer', () => {
+  const card = AgentCardSpecSchema.parse({ schemaVersion: 1, title: 'Review automatic replies',
+    blocks: [{ type: 'text', markdown: 'Only the owner can allow this permission.' }],
+    actions: [{ key: 'review', label: 'Review permission', style: 'primary', submits: false,
+      href: '/admin/automations/triggers/00000000-0000-4000-8000-000000000001' }],
+  })
+  assert.throws(() => submit(card, {}, undefined, 'review'), /opens a page; it does not answer/)
+})
+
 test('a single choice takes exactly one listed answer or the person’s own words', () => {
   assert.deepEqual(submit(single, { expenses: 'hose' }), { ownAnswers: {}, secrets: {}, values: { expenses: 'hose' } })
   assert.deepEqual(

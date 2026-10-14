@@ -76,7 +76,14 @@ agent management. Reading legacy filters never stamps a new source or consent.
 or Designer requester. They reuse fresh UOA authority and the same options and
 configuration writer as HTTP. Ordinary grants, shared-room PA presences and
 unattended work do not acquire this capability. Strict input parsing happens
-before audit or approval persistence; neither tool activates automatic-reply
+before audit or approval persistence. On the live private PA, omit `agentId` to
+address that exact PA rather than searching `agent_list`, which is not the PA's
+self-discovery surface. The setup read returns its resolved `agentId`; a write
+without destination overrides keeps the current exact private channel and child
+thread. An explicit agent ID remains supported. Designer must name its target
+agent explicitly and never defaults to its own global identity. Self discovery
+does not broaden selected-team visibility or create account/tool grants.
+Neither tool activates automatic-reply
 consent. Caller-visible mailboxes remain selectable when an agent lacks read
 access or mail tools. The builder explains that blocker, links to the account's
 existing Access controls, and refuses setup without writing a grant. Verified

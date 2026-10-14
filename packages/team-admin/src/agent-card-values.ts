@@ -129,6 +129,9 @@ export const validateAgentCardSubmission = (input: {
 }): ValidatedAgentCardSubmission => {
   const action = input.spec.actions.find((candidate) => candidate.key === input.actionKey)
   if (!action) throw new AgentCardValueError('That button is not on this card.', [])
+  if (action.href && !action.submits && !action.collectsValues) {
+    throw new AgentCardValueError('This link opens a page; it does not answer the card.', [])
+  }
 
   if (!action.submits && !action.collectsValues) return { ownAnswers: {}, secrets: {}, values: {} }
 

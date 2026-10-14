@@ -17,7 +17,12 @@ The assistant may read, request or stop the owner's permission through
 `email_trigger_reply_permission_read`, `_request` and `_revoke`, on a live turn
 in the owner's private PA or Agent Designer conversation. A request is pending;
 only the owner can activate it through the exact trigger review. The review
-names From, To, saved instructions, optional selected project information and
+card's **Review permission** action is navigation only: it opens that trigger
+without answering or claiming the card, posting a reply or waking the agent.
+Only **Allow automatic replies** in the owner review activates permission.
+The request tool delivers this single card; the assistant does not repeat the
+same instructions as another prose message.
+The review names From, To, saved instructions, optional selected project information and
 duration. Agent credentials cannot activate it. The permission is product data:
 it stores stable UOA references and authorization terms, never human profile
 copies or credentials.
@@ -75,6 +80,13 @@ receipt and captured authorizer; ordinary chat and other arrivals cannot be
 batched into its frame. Manual payloads cannot stamp that admission purpose.
 The private PA slot has no shared-room presence principal: authority comes from
 the captured watch authorizer and its current owner-only private home.
+
+Navigation-only permission cards use the shared renderer's local headless
+`pnpm --filter @nessie/admin test:e2e:finance-cards -- --permission-only` fixture.
+At phone and desktop widths it verifies the named receiving account and
+correspondent, exact trigger destination, no response/activation request and no
+Answered state. The actual API card-response regression rejects a forged
+submission of this link without card, message, audit or wake writes.
 
 Additional project information requires the exact selected project in the owner
 review; other private conversations, projects and organisation sources remain

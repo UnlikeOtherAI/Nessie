@@ -10,7 +10,7 @@ import { BrowserHandoffBar, useBrowserHandoff } from '../../src/components/featu
 import { AgentCardMessage } from '../../src/components/features/channels/AgentCardMessage'
 import { TodoProgressCardView } from '../../src/components/features/channels/TodoProgressCard'
 import '../../src/styles.css'
-import { cards, completedTodo, HANDOFF, handoffCards, runningTodo } from './cards'
+import { cards, completedTodo, HANDOFF, handoffCards, permissionReviewCard, runningTodo } from './cards'
 
 /**
  * The finance agent's chat surfaces, drawn by the product's own components
@@ -39,7 +39,7 @@ window.__financePosts = []
 window.__financeCalls = []
 
 const served = new Map<string, AgentCardPresenter>(
-  [...Object.values(cards), ...Object.values(handoffCards)].map((card) => [card.cardId, card]),
+  [...Object.values(cards), ...Object.values(handoffCards), permissionReviewCard].map((card) => [card.cardId, card]),
 )
 
 const client = {
@@ -147,7 +147,9 @@ if (new URLSearchParams(location.search).get('scenario') === 'conversation-ui') 
         <div style={{ background: 'var(--bg)', minHeight: '100vh', padding: '16px' }}>
           <div style={{ display: 'grid', gap: '20px', maxWidth: '520px' }}>
             <WhereAmI />
-            {new URLSearchParams(location.search).get('scenario') === 'clients-question' ? (
+            {new URLSearchParams(location.search).get('scenario') === 'permission-review' ? (
+              <Case card={permissionReviewCard} name="permission-review" />
+            ) : new URLSearchParams(location.search).get('scenario') === 'clients-question' ? (
               <Case card={cards.customerQuestion} name="customer-question" />
             ) : <>
             <Case card={cards.quickChips} name="quick-chips" />

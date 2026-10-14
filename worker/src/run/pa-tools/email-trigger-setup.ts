@@ -23,7 +23,10 @@ export const runEmailTriggerSetupTool = async (
     : !resolveIdentityDelegatedToolIds(facts, requester).has(toolName))) {
     throw new Error('Email trigger setup requires the requesting person’s live private PA or Designer turn.')
   }
-  const agentId = z.string().uuid().parse(args.agentId)
+  if (args.agentId === undefined && context.agentKind !== 'personal_assistant') {
+    throw new Error('Agent Designer must name the target agentId for email setup; only a live private PA defaults to itself.')
+  }
+  const agentId = z.string().uuid().parse(args.agentId === undefined ? context.agentId : args.agentId)
   const member = await resolveLiveActingMember(context)
   const viewer = { organizationId: member.organizationId, teamId: member.teamId,
     userId: member.userId, isManager: member.isOrganizationAdmin }
@@ -40,7 +43,7 @@ export const runEmailTriggerSetupTool = async (
   const output = write ? await configureEmailTrigger({ prisma: context.prisma,
     encryptionKeyRing: context.atRestEncryptionKeyRing ?? resolveWorkerAtRestKeyRing() }, viewer, member.actorContext,
   agentId, setup!)
-    : { ...options, sources: await readClientsEmailTriggerSources(context.prisma, viewer, agentId, member.actorContext),
+    : { agentId, ...options, sources: await readClientsEmailTriggerSources(context.prisma, viewer, agentId, member.actorContext),
       watches: (await listAgentTriggers(context.prisma, agentId, {
         authorUserId: target?.agentKind === 'personal_assistant' ? member.userId : null, teamId: member.teamId }))
         .filter(trigger => Array.isArray(trigger.config?.events) && trigger.config.events.includes('comms.email.received')) }
