@@ -117,6 +117,8 @@ Clients' AI Email draft form and verbatim human reply actions follow [email repl
 Gmail frozen human Send and held-send recovery use `test:gmail-send-authorization`
 through Turbo with an exclusive `DATABASE_URL`; see [Google authorization](docs/standards/google-workspace.md#held-gmail-sends-and-verification).
 
+Project-optional billing admission and null-safe root proof use `test:run-billing-origin` on runtime and worker through Turbo with `DATABASE_URL` exported; see [run budgets](docs/standards/tech-and-run-budgets.md).
+
 Shared email Clients responder intake, SMTP admission and loop protection use
 `test:clients-email` through Turbo with `DATABASE_URL` exported; see
 [connected mailboxes](docs/standards/connected-mailboxes.md#shared-mailbox-enrollment-in-clients).
