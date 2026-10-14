@@ -8,7 +8,6 @@ import {
   VoiceNameSchema,
 } from '@nessie/schemas'
 import {
-  assertAgentEditAuthority,
   assertAgentModelSelection,
   ledgerAgentModelCatalogRequestHeaders,
   readAgentRecordForActor,
