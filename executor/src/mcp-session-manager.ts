@@ -2,7 +2,7 @@ import { Client } from '@modelcontextprotocol/sdk/client/index.js'
 import type { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js'
 import { GuardedStdioTransport } from './mcp-host-execution.js'
 import { createCodingProcessControl } from './coding-session/process-control.js'
-import { stopExecutorMcpProcessTree } from './mcp-command-process.js'
+import { cancelExecutorMcpProcessTree, stopExecutorMcpProcessTree } from './mcp-command-process.js'
 import { isBuiltinCodingSessionsServer, isTrustedCodingControlBridge } from './coding-sessions-policy.js'
 import { admitPersonalHostExecution } from './personal-host-execution.js'
 import { PersonalInferenceGuard, type PersonalHostExecutionLease } from './personal-inference-guard.js'
@@ -335,11 +335,13 @@ export const createExecutorMcpSessionManager = (
     let teardown: Promise<void> | undefined
     const cancel = (): void => {
       teardown ??= Promise.resolve().then(async () => {
-        const transport = transports.get(server)
+        const transport = transports.get(server) as GuardedStdioTransport | undefined
         // The built-in bridge's detached hosts are durable sessions, owned
         // by their separate leases, not by this request's control process.
         // Closing that bridge must retain the host lifetime contract.
-        if (!isBuiltinCodingSessionsServer(spec)) await stopExecutorMcpProcessTree(transport, processControl)
+        if (!isBuiltinCodingSessionsServer(spec)) {
+          await cancelExecutorMcpProcessTree(transport, processControl, transport?.processIdentity)
+        }
         const current = sessions.get(server)
         if (current && transports.get(server) === transport) await closeSession(server, current)
         else await transport?.close()
