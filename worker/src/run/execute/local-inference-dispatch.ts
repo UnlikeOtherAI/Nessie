@@ -156,7 +156,7 @@ export const dispatchLocalInference = async (input: {
     || current.binding.manifestDigest !== input.binding.manifestDigest
     || current.binding.modelName !== input.binding.modelName
     || current.binding.numCtx !== input.binding.numCtx
-    || current.binding.hostId !== input.binding.hostId || current.binding.hostEpoch !== input.binding.hostEpoch
+    || current.binding.hostId !== input.binding.hostId
   ) throw new LocalInferenceDispatchError('The selected local host needs repair.')
   if (!recipientAuthorized) {
     throw new LocalInferenceDispatchError('source_not_allowed')
@@ -218,7 +218,7 @@ export const dispatchLocalInference = async (input: {
   // The exact already-persisted result may still be consumed after the live
   // owner, binding, policy and disclosure checks above have succeeded.
   if (current.binding.hostEpoch !== input.binding.hostEpoch
-    && !(existing?.state === 'completed' && existing.encryptedResult)) {
+    && (personal || !(existing?.state === 'completed' && existing.encryptedResult))) {
     throw new LocalInferenceDispatchError('The selected local host needs repair.')
   }
   // Listening before the row exists: nothing about this attempt can be
