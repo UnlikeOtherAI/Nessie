@@ -5,6 +5,9 @@ import { TicketCommentPublicationPreviewSchema } from '@nessie/schemas'
 
 import { approvalKeys } from './keys'
 import { useApiClient } from '../../providers/ApiClientProvider'
+import type { ApprovalGateMetadata } from '@nessie/schemas'
+import { useCommsEndpoints } from '../comms/hooks'
+import { clientsApprovalPresentation } from './presentation'
 
 // The server-enforced shape (`ApprovalRequestRecordSchema`, parsed on every
 // response in `api/src/routes/approvals.ts`) rather than a hand-copied type,
@@ -32,6 +35,15 @@ export const useApprovalRequest = (approvalId: string | undefined) => {
     queryFn: () => apiClient.get(`/api/approvals/${approvalId}`),
     placeholderData: keepPreviousData,
   })
+}
+
+/** Selected-team endpoint facts classify the card even after its frozen preview is gone. */
+export const useApprovalPresentation = (gate: ApprovalGateMetadata | null) => {
+  const approval = useApprovalRequest(gate?.approvalId)
+  const exact = !approval.isError && approval.data?.id === gate?.approvalId ? approval.data : undefined
+  const endpoints = useCommsEndpoints(gate?.toolName === 'clients_reply' && Boolean(exact))
+  return { approval: { ...approval, data: exact },
+    clients: clientsApprovalPresentation(gate, exact, endpoints.data?.endpoints) }
 }
 
 type MailSendToolName = 'email_send' | 'gmail_draft_send' | 'mailbox_send' | 'clients_reply'
