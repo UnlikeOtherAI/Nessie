@@ -178,7 +178,7 @@ test('email_insert_block refuses what the email cannot hold, saying what it can'
   // A picture is one the team listed, never an id the model made up.
   assert.equal(
     refused('email_insert_block', { block: { type: 'Picture', pictureId: STRANGER } }),
-    `"${STRANGER}" is not one of the pictures listed. Use a listed id, or null.`,
+    `"${STRANGER}" is not one of the pictures listed. Use a listed id, or leave pictureId out.`,
   )
   assert.ok(run('email_insert_block', { block: { type: 'Picture', pictureId: LISTED, alt: 'A cup' } }).ok)
   assert.ok(run('email_insert_block', { block: { type: 'Picture', pictureId: IN_EMAIL } }).ok, 'a picture already in the email')

@@ -263,7 +263,7 @@ test('a picture nobody listed is refused, and arguments that are not JSON are to
     says('Added.'),
   ])
   assert.deepEqual(sent[1]?.messages.filter((message) => message.role === 'tool').map((message) => message.content), [
-    `Not changed: "${stranger}" is not one of the pictures listed. Use a listed id, or null.`,
+    `Not changed: "${stranger}" is not one of the pictures listed. Use a listed id, or leave pictureId out.`,
     'Not changed: the arguments are not JSON.',
   ])
   assert.equal(operations.length, 1)

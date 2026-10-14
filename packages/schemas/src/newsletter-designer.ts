@@ -149,8 +149,8 @@ const SETTINGS = {
   label: { type: 'string', description: 'Button: its words.' },
   url: { type: 'string', description: `Button: where it leads. ${LINK_RULE}` },
   pictureId: {
-    type: ['string', 'null'],
-    description: 'Picture: an id from the pictures listed, or null for a placeholder the person fills.',
+    type: 'string',
+    description: 'Picture: an id from the pictures listed. Left out, the block is a placeholder the person fills.',
   },
   alt: { type: 'string', description: 'Picture: what it shows, for a reader who cannot see it.' },
   link: { type: 'string', description: `Picture: where a press on it leads. ${LINK_RULE}` },
@@ -282,7 +282,7 @@ const vetPicture = (pictureId: string | null, state: NewsletterDesignerState, co
   if (pictureId === null || context.pictureIds.has(pictureId)) return
   const inEmail = newsletterBlocks(state.document).some((entry) =>
     entry.type === 'Picture' && entry.props.pictureId === pictureId)
-  if (!inEmail) throw new Refusal(`"${pictureId}" is not one of the pictures listed. Use a listed id, or null.`)
+  if (!inEmail) throw new Refusal(`"${pictureId}" is not one of the pictures listed. Use a listed id, or leave pictureId out.`)
 }
 
 const leafOf = (
