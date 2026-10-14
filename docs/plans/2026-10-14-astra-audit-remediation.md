@@ -4,8 +4,8 @@ Last reconciled: 2026-10-14. Scope: every distinct issue, concern and coding-pra
 
 ## Current progress
 
-- 97 distinct issue checkboxes: 61 Nessie, 36 UnlikeOtherAuthenticator.
-- 1 accepted closure (U-25, fixed upstream and integrated); 96 issues remain open. Six GPT-6.1 Sol implementation assignments have separate worktrees, including two restarted UOA history forks with verified Full Access. UOA Admin/Auth completed its current CLI turn and awaits its queued validation slot; its work is not accepted as complete.
+- 98 distinct issue checkboxes: 62 Nessie, 36 UnlikeOtherAuthenticator.
+- 1 accepted closure (U-25, fixed upstream and integrated); 97 issues remain open. Six GPT-6.1 Sol implementation assignments have separate worktrees, including two restarted UOA history forks with verified Full Access. UOA Admin/Auth completed its current CLI turn and awaits its queued validation slot; its work is not accepted as complete.
 - All twelve Astra reviewers have stopped/are idle or unloaded; the five-minute audit heartbeat remains PAUSED.
 - No production exploit probes or credential rotations have been performed. Initial reports are primarily source inspection; the limited module checks are labeled.
 - Audit baselines: Nessie `f7978419beaf57238ce4e94847940776360c2f40`; UOA `0bd21cb71d9b429a0b521b9443a2354a68e5130d`.
@@ -446,6 +446,13 @@ Each writer owns a dedicated `.worktrees/sol-audit-fixes-<scope>-20261014` check
   - Implementation direction: Lock existing mapped pages in stable order before attachment claims, reload mappings after locks, throw on any post-write compare-and-swap loss and translate stale only after rollback. Coordinate lock order with N-51 and exact publication with N-15.
   - Closure evidence: pending scoped commits, deterministic second-role conflict/rollback and concurrent native-writer tests, retained-byte evidence, integration and required CI.
 
+- [ ] **N-62 — Shared document move hook omits the API's required position**
+  - Priority / evidence: P2; Source-confirmed by admin owner and parent; real-API browser reproduction pending. Owner: N-workflow API/knowledge and N-admin shared move hook. Status: shared contract correction assigned.
+  - Source: `admin/src/facades/knowledge/finder-hooks.ts:useMovePages` posts only parentPageId; `api/src/contracts/knowledge-base.ts:MoveKnowledgePageBodySchema` requires position, consumed by the move route. Ordinary page PATCH strips parentPageId, so N-60 recovery cannot silently move via update.
+  - Usability acceptance: Ordinary folder moves and explicit reorder both work, retain revision/team/share/destination checks and preserve the selected destination on recovery. Do not guess append position from a partial client list or duplicate the move implementation.
+  - Implementation direction: Reconcile explicit-position versus server-derived append semantics with the existing provider, then reuse the corrected shared move hook during acknowledged document recovery.
+  - Closure evidence: pending scoped commits, real-route movement/order/conflict/authorization regressions, headless normal move and edited recovery, integration and required CI.
+
 ## UnlikeOtherAuthenticator issues
 
 - [ ] **U-01 — User access tokens contain live domain backend bearer**
@@ -680,6 +687,8 @@ Each writer owns a dedicated `.worktrees/sol-audit-fixes-<scope>-20261014` check
 The original request for an exhaustive audit remains incomplete: enumeration is not inspection. The implementation pass fixes/triages the reported issues; it must not claim that every repository file has been reviewed. Source report coverage includes thousands of enumerated paths with only subsets read in depth. Native consumers, some provider/invitation/lifecycle paths, migrations and end-to-end adversarial model flows remain explicit audit gaps unless a relevant fix validates them.
 
 ## Progress log
+
+- 2026-10-14: Added N-62 for the existing shared Finder move request missing required position, discovered while preparing N-60 recovery. Parent verified both caller and schema/route. Assigned one API/frontend contract correction that preserves normal movement/reorder and uses the existing move surface for an edited retry destination; actual runtime proof remains pending. Tracker now has 98 issues, one accepted closure and 97 open.
 
 - 2026-10-14: N-admin checkpoint `9c3cd57d5` reviewed across live entitlement/cache retirement, file path/cache guards, shared document editing/history, recoverable save, board/patch/newsletter races, Markdown provenance, popup completion and CSP; integrated/pushed as `55539dad7`. The sole Turbo insertion conflict was resolved by preserving both audit-admin and audit-boundaries tasks alongside workflow checks. Parent inspected settled phone history/protected-project and desktop draft screenshots; existing shared surfaces remain reachable. Parent Maxis Markdown (880 documents), test-discovery (2877 files), navigation (182 routes), and whitespace checks passed. Owner reports focused shared identity gate 22/22 tasks passed (19 cached), but final API/worker build is still queued. No overall release acceptance inferred.
 - 2026-10-14: UOA API reports no existing verified email-change route, correcting the earlier U3 assumption. Its profile PATCH refuses email rather than inventing an unverified identity mutation. N-identity assigned the current consumer/required-flow analysis so local mirror edits cannot masquerade as canonical updates. U-35 exact-bearer logout with expiring digest and online checks is drafted, preserving sibling sessions; parent review/runtime acceptance pending. N-60 header/receipt proposal relayed to workflow for exact replay/conflict contract before frontend wiring.
