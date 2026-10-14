@@ -1,4 +1,5 @@
 import { isAdminActor } from '@nessie/schemas'
+import { selectedTeamIdOf } from '@nessie/db'
 
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import { agentTriggerScopeWhere, canMemberEditProjectBoards, installHooksFor } from '@nessie/team-admin'
@@ -6,6 +7,8 @@ import { z } from 'zod'
 
 import { mapTriggerRecord, TRIGGER_ADMIN_AUDIENCE } from '../services/trigger-shared.js'
 import type { RouteDeps } from './types.js'
+import { PersonalAutomationAuthorizationError, readPrivatePersonalAutomation }
+  from '../services/personal-automation-source.js'
 
 const TriggerIdSchema = z.string().uuid()
 
@@ -37,6 +40,18 @@ export const createTriggerReader = (deps: Pick<RouteDeps, 'isTriggerAccessibleTo
     if (isAdminActor(actorContext)) {
       const record = mapTriggerRecord(row, TRIGGER_ADMIN_AUDIENCE)
       return (await deps.isTriggerAccessibleToActor(actorContext, record)) ? { record, scope } : null
+    }
+    if (row.type === 'scheduled' && actorContext.actor.actorType === 'user') {
+      const record = mapTriggerRecord(row)
+      if (!await deps.isTriggerAccessibleToActor(actorContext, record)) return null
+      try {
+        await readPrivatePersonalAutomation(deps.prisma, { ...scope,
+          teamId: selectedTeamIdOf(actorContext.tenant), ownerUserId: actorContext.actor.actorId })
+        return { record, scope }
+      } catch (error) {
+        if (!(error instanceof PersonalAutomationAuthorizationError)) throw error
+        return null
+      }
     }
     // An internal event's trigger is read too by whoever its event's install
     // hook admits (docs/standards/internal-events.md → "Hooks"): the managers

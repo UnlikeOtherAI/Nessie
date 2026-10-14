@@ -939,5 +939,22 @@
         }
       }
     }
+  },
+  "personal": {
+    "title": "ChatGPT pro tuto automatizaci",
+    "description": "Váš počítač odesílá AI požadavky této automatizace společnosti OpenAI a využívá váš osobní limit ChatGPT. Nessie si za inferenci neúčtuje žádný poplatek.",
+    "allow": "Povolit tuto automatizaci",
+    "revoke": "Vypnout pro tuto automatizaci",
+    "checkAgain": "Znovu ověřit",
+    "computers": "Otevřít počítače",
+    "error": "Oprávnění se nepodařilo změnit. Ověřte aktuální účet a zkuste to znovu.",
+    "status": {
+      "authorized": "Tato automatizace může využívat váš tarif ChatGPT, když je počítač připojený.",
+      "needs_authorization": "Tato automatizace potřebuje vaše svolení k využívání tarifu ChatGPT.",
+      "local_consent_required": "Na počítači s tímto účtem otevřete Nessie a povolte práci na pozadí. Pak zde oprávnění znovu ověřte.",
+      "source_unavailable": "Váš počítač s ChatGPT, účet nebo oprávnění vyžadují pozornost.",
+      "not_connected": "Tento agent už nemá vybrané vaše připojení ChatGPT.",
+      "not_private": "Tento účet mohou využívat jen vaše soukromé automatizace."
+    }
   }
 }
