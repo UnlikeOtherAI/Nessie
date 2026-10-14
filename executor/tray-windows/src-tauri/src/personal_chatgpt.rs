@@ -68,6 +68,17 @@ fn public_operation(value: serde_json::Value) -> Result<serde_json::Value, Strin
     serde_json::to_value(operation).map_err(|_| "Invalid local account action.".into())
 }
 
+fn service_actor_reference(executor_id: &str) -> Result<(&'static str, String), String> {
+    if executor_id.len() != 36
+        || !executor_id
+            .bytes()
+            .all(|byte| byte.is_ascii_hexdigit() || byte == b'-')
+    {
+        return Err("Invalid paired computer identity.".into());
+    }
+    Ok(("--service-executor", executor_id.to_owned()))
+}
+
 fn operate(executor_id: &str, operation: serde_json::Value) -> Result<serde_json::Value, String> {
     let input = public_operation(operation)?;
     // Service-owned connections are public references. The signed stdin bridge
@@ -81,14 +92,7 @@ fn operate(executor_id: &str, operation: serde_json::Value) -> Result<serde_json
                 .to_owned(),
         )
     } else {
-        if executor_id.len() != 36
-            || !executor_id
-                .bytes()
-                .all(|byte| byte.is_ascii_hexdigit() || byte == b'-')
-        {
-            return Err("Invalid paired computer identity.".into());
-        }
-        ("--service-executor", executor_id.to_owned())
+        service_actor_reference(executor_id)?
     };
     let mut child = crate::user_runtime::command()?
         .args([
@@ -167,6 +171,15 @@ pub fn executor_chatgpt_usage(app: tauri::AppHandle) -> Result<(), String> {
 mod tests {
     use super::public_operation;
     use serde_json::json;
+    #[test]
+    fn a_selected_service_plan_connection_opens_the_user_actor_with_only_its_public_reference() {
+        let executor = "b83e9273-6e74-4a75-bada-9c3d5b80b493";
+        assert_eq!(
+            super::service_actor_reference(executor).unwrap(),
+            ("--service-executor", executor.to_owned())
+        );
+        assert!(super::service_actor_reference(r"C:\Users\owner\executor-state.json").is_err());
+    }
     #[test]
     fn account_bridge_refuses_arbitrary_input_and_preserves_explicit_consent() {
         assert!(
