@@ -76,6 +76,11 @@ export const registerAgentCardRoutes = (
       if (!deps.requireUserActor(actorContext, reply)
         || !requireMailMutationRequest(request, reply, deps)) return reply;
     }
+    if (card.clientsQuestionCard
+      && (actorContext.actionContext.agentCredentialId || actorContext.actionContext.agentId)) {
+      sendApiError(reply, 403, 'CLIENTS_QUESTION_UNAVAILABLE', 'A colleague must share this answer themselves.');
+      return reply;
+    }
     try {
       const result = await respondToAgentCard(
         { ...deps, dashboardCredentials: deps.dashboardCredentials },

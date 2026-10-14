@@ -951,7 +951,8 @@ and colleague words stay unchanged.
 
 Answer release is deliberately human-only: the existing viewer-scoped AgentCard
 response route requires a signed-in human, permitted browser origin and fresh
-team authority. No general card-response, disclosure or approval MCP verb is
+team authority; paired credentials and delegated agent contexts are refused even
+when their actor is a user. No general card-response, disclosure or approval MCP verb is
 introduced. Assistants can configure the manager-owned target and ask the bounded
 question; they cannot manufacture a colleague's intentional release.
 

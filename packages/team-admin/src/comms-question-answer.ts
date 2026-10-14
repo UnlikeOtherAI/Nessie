@@ -74,16 +74,20 @@ export const assertCommsQuestionAuthority = async (
 export const prepareCommsQuestionAnswer = async (
   prisma: PrismaClient,
   input: { cardId: string; channelId: string; actor: AuthorizedActionContext },
+  resolveAnswerer: typeof resolveLiveEntitlementDecision = resolveLiveEntitlementDecision,
 ) => {
-  if (input.actor.actor.actorType !== 'user') throw new CommsQuestionError('A colleague must share this answer.')
+  if (input.actor.actor.actorType !== 'user' || input.actor.actionContext.agentCredentialId
+    || input.actor.actionContext.agentId) throw new CommsQuestionError('A colleague must share this answer themselves.')
   const principal = { organizationId: input.actor.tenant.organizationId, userId: input.actor.actor.actorId,
     uoaIdentity: input.actor.actionContext.uoaIdentity }
-  const preparedUoaRead = await prepareUoaEntitlementRead(prisma, principal)
   const pending = await prisma.commsQuestion.findUnique({ where: { cardId: input.cardId },
     select: { endpointId: true, agentId: true } })
   if (!pending) throw new CommsQuestionError('This customer question is no longer available.')
-  const mailboxAuthority = await prepareCommsMailboxAgentAuthority(prisma, { endpointId: pending.endpointId,
-    agentId: pending.agentId, sending: true })
+  const [preparedUoaRead, mailboxAuthority] = await Promise.all([
+    prepareUoaEntitlementRead(prisma, principal),
+    prepareCommsMailboxAgentAuthority(prisma, { endpointId: pending.endpointId,
+      agentId: pending.agentId, sending: true }),
+  ])
   return async (tx: Prisma.TransactionClient, answer: string): Promise<void> => {
     const question = await tx.commsQuestion.findUnique({ where: { cardId: input.cardId } })
     if (!question || question.answeredAt) throw new CommsQuestionError('This customer question is no longer open.')
@@ -93,7 +97,10 @@ export const prepareCommsQuestionAnswer = async (
       channelId: input.channelId, revision: question.questionRevision }, mailboxAuthority)
     if (role.endpoint.organizationId !== principal.organizationId
       || role.endpoint.teamId !== input.actor.tenant.teamId) throw new CommsQuestionError('This question is in another team.')
-    const decision = await resolveLiveEntitlementDecision(tx, principal, { preparedUoaRead })
+    const decision = await resolveAnswerer(tx, principal, { preparedUoaRead })
+    if (decision.status === 'unavailable') {
+      throw new CommsQuestionError('Your team authority is temporarily unavailable. Try again.', 503)
+    }
     const localMember = decision.status === 'allowed' && decision.entitlements.kind === 'local'
       ? await tx.organizationMember.findUnique({ where: { organizationId_userId: {
         organizationId: principal.organizationId, userId: principal.userId,

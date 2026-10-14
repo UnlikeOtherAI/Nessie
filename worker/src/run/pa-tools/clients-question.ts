@@ -1,4 +1,4 @@
-import { AgentCardSpecSchema, CLIENTS_REPLY_PURPOSE, ClientsAskInputSchema } from '@nessie/schemas'
+import { AgentCardSpecSchema, CLIENTS_REPLY_PURPOSE, ClientsAskInputSchema, OrganizationIdSchema } from '@nessie/schemas'
 import { assertCommsQuestionAuthority, decodeClientsReplyToken, ensureDefaultThread,
   lockCommsConversation, prepareCommsMailboxAgentAuthority } from '@nessie/team-admin'
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from '../tool-types.js'
@@ -40,6 +40,7 @@ export const runClientsAskTool = async (
       kind: 'inbound', importedAt: null, repliedAt: null, noReplyNeededAt: null }, select: { body: true } }),
   ])
   if (!stream || !inbound) throw new Error('Read the current unanswered customer message before asking a colleague.')
+  const destination = { ...channel, organizationId: OrganizationIdSchema.parse(channel.organizationId) }
   const threadId = await ensureDefaultThread(context.prisma, channel.id)
   const card = AgentCardSpecSchema.parse({ schemaVersion: 1, title: 'Answer for a customer',
     subtitle: 'Share only the answer you intend this customer to receive.', blocks: [
@@ -52,9 +53,9 @@ export const runClientsAskTool = async (
       { type: 'input', key: 'answer', label: 'Answer to share with this customer', input: 'textarea',
         required: true, maxLength: 4000 },
     ], actions: [{ key: 'share_answer', label: 'Share answer', style: 'primary', submits: true }] })
-  const posted = await postAgentCard({ ...context, channel, run: { ...context.run, threadId } }, runContext, {
+  const posted = await postAgentCard({ ...context, channel: destination, run: { ...context.run, threadId } }, runContext, {
     card, expiresAt: null, respondentUserIds: [],
-    destination: { channel, threadId },
+    destination: { channel: destination, threadId },
     afterCardCreated: async (tx, cardId) => {
       const locked = await lockCommsConversation(tx, token.c)
       if (locked?.endpointId !== role.endpointId) throw new Error('The customer conversation changed.')

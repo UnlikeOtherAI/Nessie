@@ -24,6 +24,9 @@ signed-read receipts, the send gate and a local SMTP transport. It checks:
 - Revoked bindings, target, grantor, role, staff membership or recipient refuse
   without notes/wakes. A newer customer message invalidates the old card and can
   receive a fresh question. Generic `card_post` cannot manufacture the binding.
+- Paired and delegated agent contexts cannot impersonate the human release,
+  even with a user actor. Under-lock unavailable authority returns retryable 503;
+  genuine denial remains 409. Neither refusal writes an answer or wake.
 
 Run the existing local, headless `pnpm --filter @nessie/admin test:e2e:clients-email`
 on that worktree's fixed port pair. Its real components exercise default Off,
