@@ -108,6 +108,7 @@ window.fetch = async (input, init) => {
   if (path.endsWith('/content') && method === 'PUT') {
     if (flag('conflict')) return json({ code: 'NEWSLETTER_CONTENT_CONFLICT', message: 'The email changed.' }, 409)
     revision += 1
+    ;(window as unknown as { contentWrites?: number }).contentWrites = revision - campaign.contentRevision
     return json({ contentRevision: revision })
   }
   if (path === `/api/knowledge-base/spaces/${SPACE}/pages`) {

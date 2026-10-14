@@ -30,6 +30,11 @@ export const useBuilderSave = (campaignId: string, openedAtRevision: number) => 
   const timer = useRef<number | null>(null)
   const writing = useRef<Promise<void> | null>(null)
   const stopped = useRef(false)
+  // The mutation's function is new on every render. Everything below reads it through this, so
+  // the timer, the flush and the leaving-write keep one identity for the builder's whole life —
+  // an effect that re-ran with it would write on every keystroke.
+  const send = useRef(mutateAsync)
+  useEffect(() => { send.current = mutateAsync })
 
   const write = useCallback(async (): Promise<void> => {
     // One write at a time: the next one must carry the revision this one answers with.
@@ -37,7 +42,7 @@ export const useBuilderSave = (campaignId: string, openedAtRevision: number) => 
       const content = waiting.current
       waiting.current = null
       try {
-        const result = await mutateAsync({ baseRevision: revision.current, content, id: campaignId })
+        const result = await send.current({ baseRevision: revision.current, content, id: campaignId })
         revision.current = result.contentRevision
       } catch (error) {
         if (error instanceof ApiClientError && error.code === 'NEWSLETTER_CONTENT_CONFLICT') {
@@ -52,7 +57,7 @@ export const useBuilderSave = (campaignId: string, openedAtRevision: number) => 
       }
     }
     if (!stopped.current) setState('saved')
-  }, [campaignId, mutateAsync])
+  }, [campaignId])
 
   /** Writes what is waiting now, and resolves when the write has settled; a failed one stays waiting. */
   const flush = useCallback(async (): Promise<void> => {
@@ -74,10 +79,7 @@ export const useBuilderSave = (campaignId: string, openedAtRevision: number) => 
   }, [flush])
 
   // Leaving the builder writes what is waiting rather than dropping it.
-  useEffect(() => () => {
-    if (timer.current !== null) window.clearTimeout(timer.current)
-    if (waiting.current && !stopped.current) void write()
-  }, [write])
+  useEffect(() => () => { void flush() }, [flush])
 
   return { change, flush, state }
 }

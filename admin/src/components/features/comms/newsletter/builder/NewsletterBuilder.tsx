@@ -52,8 +52,9 @@ const Editor = ({ campaign, document, initialDesignerOpen, onChange, onDone, onR
   const [dialog, setDialog] = useState<'preview' | 'template' | null>(null)
   // Puck takes its data once; what is on the canvas afterwards is Puck's own.
   const initial = useRef(campaign.content as Data)
-  // Puck reports the email it was given once on opening; that is not a change to write.
-  const lastSeen = useRef(JSON.stringify(campaign.content))
+  // Puck reports the email it was given once on opening; that is not a change to write. Both sides
+  // go through the schema, so the comparison is of the email and not of the order its keys came in.
+  const lastSeen = useRef(JSON.stringify(NewsletterEmailDocumentSchema.parse(campaign.content)))
 
   const canvas = useMemo<BuilderCanvas>(() => ({
     empty: document.content.length === 0,
