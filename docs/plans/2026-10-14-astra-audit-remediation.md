@@ -4,8 +4,8 @@ Last reconciled: 2026-10-14. Scope: every distinct issue, concern and coding-pra
 
 ## Current progress
 
-- 100 distinct issue checkboxes: 63 Nessie, 37 UnlikeOtherAuthenticator.
-- 1 accepted closure (U-25, fixed upstream and integrated); 99 issues remain open. Six GPT-6.1 Sol implementation assignments have separate worktrees, including two restarted UOA history forks with verified Full Access. UOA Admin/Auth completed a further correction checkpoint; final validation and acceptance remain pending.
+- 101 distinct issue checkboxes: 64 Nessie, 37 UnlikeOtherAuthenticator.
+- 1 accepted closure (U-25, fixed upstream and integrated); 100 issues remain open. Six GPT-6.1 Sol implementation assignments have separate worktrees, including two restarted UOA history forks with verified Full Access. UOA Admin/Auth completed a further correction checkpoint; final validation and acceptance remain pending.
 - All twelve Astra reviewers have stopped/are idle or unloaded; the five-minute audit heartbeat remains PAUSED.
 - No production exploit probes or credential rotations have been performed. Initial reports are primarily source inspection; the limited module checks are labeled.
 - Audit baselines: Nessie `f7978419beaf57238ce4e94847940776360c2f40`; UOA `0bd21cb71d9b429a0b521b9443a2354a68e5130d`.
@@ -56,13 +56,13 @@ Each writer owns a dedicated `.worktrees/sol-audit-fixes-<scope>-20261014` check
   - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
 
 - [ ] **N-02 — Existing realtime streams outlive upstream revocation**
-  - Priority / evidence: P1; Source-backed. Owner: N-identity. Status: assigned; validation and implementation in progress.
+  - Priority / evidence: P1; Source-backed. Owner: N-identity, with document SSE integration owned by N-boundaries. Status: source checkpoint 4e40ffdf4 reviewed for user/thread/WS/live/replay gates; parent holds integration pending source follow-ups and runtime verification. Temporary authority failure suppresses events, but catch-up after recovery still needs proof because hydration advances its watermark across refused events. Owner assigned an outage-to-recovery regression or explicit recovery signal. Document lane must share the same original identity/selected-team admission.
   - Source: `api/src/routes/events.ts:70`; `api/src/realtime/delivery-entitlements.ts:104`.
   - Usability acceptance: Revoked streams stop disclosing events; valid subscriptions reconnect without unnecessary interruption.
   - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
 
 - [ ] **N-03 — Durable UOA profile and membership mirrors remain authoritative consumers**
-  - Priority / evidence: P1; Source-backed. Owner: N-identity. Status: blocked on UOA U3 self-profile/exact-org display and U1 purpose-bound background grants; UOA API owner has begun U3 implementation. Reader/migration acceptance remains pending; no fallback identity store authorized.
+  - Priority / evidence: P1; Source-backed. Owner: N-identity. Status: UOA U3 self-profile/exact-org display and U1 purpose-bound standing source contracts are committed and relayed; real PostgreSQL/HTTP, full invalidation coverage and provisioning acceptance remain pending. Identity is preparing API-backed readers and an ordered neutralization migration; durable mirror retirement is not implemented. Browser identity/directory persistence retirement is separately in progress with N-admin; no fallback identity store authorized.
   - Source: `api/prisma/schema.prisma:1335`; `api/src/services/team-principal.ts:116`; `api/src/services/uoa-profile-mirror.ts:38`.
   - Usability acceptance: Migrate to API-backed identity without losing authorship, team selection, product permissions or unbound local-install support.
   - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
@@ -98,7 +98,7 @@ Each writer owns a dedicated `.worktrees/sol-audit-fixes-<scope>-20261014` check
   - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
 
 - [ ] **N-09 — Presence exposes sibling teams' activity and status text**
-  - Priority / evidence: P2; Source-backed. Owner: N-identity. Status: assigned; validation and implementation in progress.
+  - Priority / evidence: P2; Source-backed. Owner: N-identity. Status: checkpoint 4e40ffdf4 adds team-keyed presence and owner-private legacy status templates; parent source review pending completion and runtime gate queued. Parent assigned revalidation of saved targets when a legacy template is activated, plus concurrent team adoption and scheduler/worker consumer checks; no inferred legacy team or destructive template cleanup.
   - Source: `api/src/services/presence.ts:212`; `api/src/routes/presence.ts:39`.
   - Usability acceptance: Show legitimate same-team presence without another team's status; preserve users in multiple teams correctly.
   - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
@@ -460,6 +460,13 @@ Each writer owns a dedicated `.worktrees/sol-audit-fixes-<scope>-20261014` check
   - Implementation direction: Establish and enforce one shared policy/page/attachment lock order across both writers and callbacks; do not conceal the inversion with retries or remove the overlap test.
   - Closure evidence: pending corrected scoped commit, passing deterministic overlap/rollback/attachment tests, integration and required CI.
 
+- [ ] **N-64 — StrictMode effect replay clears hydrated product reads**
+  - Priority / evidence: P2; N-admin reproduced a reload with held board requests losing hydrated entries; parent confirmed source path. Owner: N-admin. Status: correcting lifecycle cleanup and adding positive/retirement regressions; no closure.
+  - Source: `admin/src/providers/TeamQueryProvider.tsx` render-time cache activation and ordinary effect cleanup `client.clear()`; `admin/src/lib/read-query-cache.ts` same-scope activation early return.
+  - Failure: React StrictMode replays effect cleanup after render-time hydration, clearing the query client; the next setup does not hydrate again and the same scope prevents reactivation. Saved product reads fail to appear while their network refresh is pending. This is distinct from UOA-owned projection retirement in N-03/N-29.
+  - Usability acceptance: unchanged-owner effect replay and reload retain authorized product reads; real logout/account/team retirement still synchronously clears/fences old state and subscriptions. Preserve drafts and sanitized product bytes, without restoring durable identity projections or claiming a fully offline directory.
+  - Closure evidence: parent source-confirmed; owner browser reproduction reported. Focused lifecycle/retirement tests, headless before/after evidence, reviewed checkpoint, integration and required CI pending.
+
 ## UnlikeOtherAuthenticator issues
 
 - [ ] **U-01 — User access tokens contain live domain backend bearer**
@@ -529,49 +536,49 @@ Each writer owns a dedicated `.worktrees/sol-audit-fixes-<scope>-20261014` check
   - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
 
 - [ ] **U-12 — Successful remote translation triggers endless loading**
-  - Priority / evidence: P2; Source-backed. Owner: U-admin. Status: checkpoints through a63665a4 report Maxis 167 Admin + 162 Auth + 5 translation tests, builds/typechecks and 12 desktop/mobile journeys passed. Parent source review completed for the changed flow; coherent integration awaits U-18 follow-up and required combined checks/CI.
+  - Priority / evidence: P2; Source-backed. Owner: U-admin. Status: checkpoints through a63665a4 report Maxis 167 Admin + 162 Auth + 5 translation tests, builds/typechecks and 12 desktop/mobile journeys passed. Parent source review completed; the series through follow-up 57455d4d is integrated/pushed as UOA 22f9634a. Final follow-up build/headless reruns, combined checks and required CI remain pending.
   - Source: `Auth/src/i18n/I18nProvider.tsx:87`; `Auth/src/i18n/language-loader.ts:39`.
   - Usability acceptance: Unknown/bundled languages load once appropriately, switch cleanly and recover from failures without request storms.
   - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
 
 - [ ] **U-13 — API translation dictionary duplicates an incomplete English source**
-  - Priority / evidence: P2; Source-backed. Owner: U-admin. Status: checkpoints through a63665a4 report Maxis 167 Admin + 162 Auth + 5 translation tests, builds/typechecks and 12 desktop/mobile journeys passed. Parent source review completed for the changed flow; coherent integration awaits U-18 follow-up and required combined checks/CI.
+  - Priority / evidence: P2; Source-backed. Owner: U-admin. Status: checkpoints through a63665a4 report Maxis 167 Admin + 162 Auth + 5 translation tests, builds/typechecks and 12 desktop/mobile journeys passed. Parent source review completed; the series through follow-up 57455d4d is integrated/pushed as UOA 22f9634a. Final follow-up build/headless reruns, combined checks and required CI remain pending.
   - Source: `API/src/services/translation.service.ts`; `Auth/src/i18n/translations/en.ts`.
   - Usability acceptance: One source covers current UI keys and interpolation; preserve built-in translations and validate model outputs.
   - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
 
 - [ ] **U-14 — Transient bootstrap failures destroy valid Admin sessions**
-  - Priority / evidence: P2; Source-backed. Owner: U-admin. Status: checkpoints through a63665a4 report Maxis 167 Admin + 162 Auth + 5 translation tests, builds/typechecks and 12 desktop/mobile journeys passed. Parent source review completed for the changed flow; coherent integration awaits U-18 follow-up and required combined checks/CI.
+  - Priority / evidence: P2; Source-backed. Owner: U-admin. Status: checkpoints through a63665a4 report Maxis 167 Admin + 162 Auth + 5 translation tests, builds/typechecks and 12 desktop/mobile journeys passed. Parent source review completed; the series through follow-up 57455d4d is integrated/pushed as UOA 22f9634a. Final follow-up build/headless reruns, combined checks and required CI remain pending.
   - Source: `Admin/src/features/auth/admin-session.ts:60`; `Admin/src/features/auth/admin-session.ts:149`.
   - Usability acceptance: Outages retain recoverable sign-in; genuinely invalid authority clears correctly and errors remain understandable.
   - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
 
 - [ ] **U-15 — Expired credentials leave authenticated React state and redirect loop**
-  - Priority / evidence: P2; Source-backed. Owner: U-admin. Status: checkpoints through a63665a4 report Maxis 167 Admin + 162 Auth + 5 translation tests, builds/typechecks and 12 desktop/mobile journeys passed. Parent source review completed for the changed flow; coherent integration awaits U-18 follow-up and required combined checks/CI.
+  - Priority / evidence: P2; Source-backed. Owner: U-admin. Status: checkpoints through a63665a4 report Maxis 167 Admin + 162 Auth + 5 translation tests, builds/typechecks and 12 desktop/mobile journeys passed. Parent source review completed; the series through follow-up 57455d4d is integrated/pushed as UOA 22f9634a. Final follow-up build/headless reruns, combined checks and required CI remain pending.
   - Source: `Admin/src/features/auth/admin-session.ts`; `Admin/src/pages/LoginPage.tsx`.
   - Usability acceptance: Expiry leads to a reachable login flow without stale authenticated shell or endless redirects.
   - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
 
 - [ ] **U-16 — Unvalidated handoff_target creates an open redirect**
-  - Priority / evidence: P2; Source-backed. Owner: U-admin. Status: checkpoints through a63665a4 report Maxis 167 Admin + 162 Auth + 5 translation tests, builds/typechecks and 12 desktop/mobile journeys passed. Parent source review completed for the changed flow; coherent integration awaits U-18 follow-up and required combined checks/CI.
+  - Priority / evidence: P2; Source-backed. Owner: U-admin. Status: checkpoints through a63665a4 report Maxis 167 Admin + 162 Auth + 5 translation tests, builds/typechecks and 12 desktop/mobile journeys passed. Parent source review completed; the series through follow-up 57455d4d is integrated/pushed as UOA 22f9634a. Final follow-up build/headless reruns, combined checks and required CI remain pending.
   - Source: `Auth/src/hooks/popup-query-params.ts:120`; `Auth/src/pages/SignedInPage.tsx:21`.
   - Usability acceptance: Preserve signed/registered handoffs and popup completion; reject foreign destinations without trapping valid users.
   - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
 
 - [ ] **U-17 — Email flows drop OAuth state**
-  - Priority / evidence: P2; Source-backed. Owner: U-admin. Status: checkpoints through a63665a4 report Maxis 167 Admin + 162 Auth + 5 translation tests, builds/typechecks and 12 desktop/mobile journeys passed. Parent source review completed for the changed flow; coherent integration awaits U-18 follow-up and required combined checks/CI.
+  - Priority / evidence: P2; Source-backed. Owner: U-admin. Status: checkpoints through a63665a4 report Maxis 167 Admin + 162 Auth + 5 translation tests, builds/typechecks and 12 desktop/mobile journeys passed. Parent source review completed; the series through follow-up 57455d4d is integrated/pushed as UOA 22f9634a. Final follow-up build/headless reruns, combined checks and required CI remain pending.
   - Source: `Auth/src/components/form/LoginForm.tsx`; `Auth/src/pages/CodeEntryPage.tsx:45`; `Auth/src/components/form/RegisterForm.tsx:23`.
   - Usability acceptance: Carry exact opaque state through all applicable email flows while preserving PKCE and callback validation.
   - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
 
 - [ ] **U-18 — Shown-once credentials persist in mutation caches**
-  - Priority / evidence: P2; deferred-response rendered reproduction. Owner: U-admin. Status: parent source-reviewed correction 57455d4d adds committed scope/session generation guards to credential delivery. Owner reports 31 focused tests passed on Maxis, including navigation, unmount, sign-out and close/reopen, plus active reveal positives. Current checkpoint typecheck/build/headless revalidation and parent integration/CI remain pending; earlier full browser results apply to a63665a4.
+  - Priority / evidence: P2; deferred-response rendered reproduction. Owner: U-admin. Status: parent source-reviewed correction 57455d4d adds committed scope/session generation guards to credential delivery. Owner reports 31 focused tests passed on Maxis, including navigation, unmount, sign-out and close/reopen, plus active reveal positives. Source integrated/pushed as UOA 22f9634a; current checkpoint typecheck/build/headless revalidation and required CI remain pending; earlier full browser results apply to a63665a4.
   - Source: `Admin/src/features/admin/billing-admin-queries.ts:69`; `Admin/src/features/admin/admin-queries.ts:334`; `Admin/src/features/admin/DomainOverviewTab.tsx:36`.
   - Usability acceptance: Copy/reveal remains usable while intended dialog is open; close/navigation/sign-out remove plaintext and account caches.
   - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
 
 - [ ] **U-19 — Native-app creation commits before icon failure and retry duplicates**
-  - Priority / evidence: P2; Source-backed. Owner: U-admin. Status: checkpoints through a63665a4 report Maxis 167 Admin + 162 Auth + 5 translation tests, builds/typechecks and 12 desktop/mobile journeys passed. Parent source review completed for the changed flow; coherent integration awaits U-18 follow-up and required combined checks/CI.
+  - Priority / evidence: P2; Source-backed. Owner: U-admin. Status: checkpoints through a63665a4 report Maxis 167 Admin + 162 Auth + 5 translation tests, builds/typechecks and 12 desktop/mobile journeys passed. Parent source review completed; the series through follow-up 57455d4d is integrated/pushed as UOA 22f9634a. Final follow-up build/headless reruns, combined checks and required CI remain pending.
   - Source: `Admin native-app-queries.ts:9`.
   - Usability acceptance: Validate early and retain created identity for safe icon retry; do not delete the app or force recreate.
   - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
@@ -583,7 +590,7 @@ Each writer owns a dedicated `.worktrees/sol-audit-fixes-<scope>-20261014` check
   - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
 
 - [ ] **U-21 — Translation timeout ends at headers before body completes**
-  - Priority / evidence: Triage; Unverified. Owner: U-admin. Status: checkpoints through a63665a4 report Maxis 167 Admin + 162 Auth + 5 translation tests, builds/typechecks and 12 desktop/mobile journeys passed. Parent source review completed for the changed flow; coherent integration awaits U-18 follow-up and required combined checks/CI.
+  - Priority / evidence: Triage; Unverified. Owner: U-admin. Status: checkpoints through a63665a4 report Maxis 167 Admin + 162 Auth + 5 translation tests, builds/typechecks and 12 desktop/mobile journeys passed. Parent source review completed; the series through follow-up 57455d4d is integrated/pushed as UOA 22f9634a. Final follow-up build/headless reruns, combined checks and required CI remain pending.
   - Source: `API/src/services/translation.service.ts translateWithOpenAi`.
   - Usability acceptance: Bound full response processing and provide recoverable language fallback without abandoned requests.
   - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
@@ -643,25 +650,25 @@ Each writer owns a dedicated `.worktrees/sol-audit-fixes-<scope>-20261014` check
   - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
 
 - [ ] **U-31 — Raw Admin session fetch bypasses shared same-origin guard**
-  - Priority / evidence: Triage; Configuration-dependent; no remote exploit proven. Owner: U-admin. Status: checkpoints through a63665a4 report Maxis 167 Admin + 162 Auth + 5 translation tests, builds/typechecks and 12 desktop/mobile journeys passed. Parent source review completed for the changed flow; coherent integration awaits U-18 follow-up and required combined checks/CI.
+  - Priority / evidence: Triage; Configuration-dependent; no remote exploit proven. Owner: U-admin. Status: checkpoints through a63665a4 report Maxis 167 Admin + 162 Auth + 5 translation tests, builds/typechecks and 12 desktop/mobile journeys passed. Parent source review completed; the series through follow-up 57455d4d is integrated/pushed as UOA 22f9634a. Final follow-up build/headless reruns, combined checks and required CI remain pending.
   - Source: `Admin/src/features/auth/admin-session.ts`; `Admin/src/services/api-client.ts`.
   - Usability acceptance: Centralize safe transport without breaking deployment base URLs; do not send bearer credentials to untrusted origins.
   - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
 
 - [ ] **U-32 — Auth callback cancellation under StrictMode**
-  - Priority / evidence: Triage; Unverified. Owner: U-admin. Status: checkpoints through a63665a4 report Maxis 167 Admin + 162 Auth + 5 translation tests, builds/typechecks and 12 desktop/mobile journeys passed. Parent source review completed for the changed flow; coherent integration awaits U-18 follow-up and required combined checks/CI.
+  - Priority / evidence: Triage; Unverified. Owner: U-admin. Status: checkpoints through a63665a4 report Maxis 167 Admin + 162 Auth + 5 translation tests, builds/typechecks and 12 desktop/mobile journeys passed. Parent source review completed; the series through follow-up 57455d4d is integrated/pushed as UOA 22f9634a. Final follow-up build/headless reruns, combined checks and required CI remain pending.
   - Source: `Admin/Auth callback lifecycle`; `architecture report`.
   - Usability acceptance: One callback exchange completes without duplicate use or lost navigation during remount/cancel.
   - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
 
 - [ ] **U-33 — Forms may retain stale state when switching domains**
-  - Priority / evidence: Triage; Unverified. Owner: U-admin. Status: checkpoints through a63665a4 report Maxis 167 Admin + 162 Auth + 5 translation tests, builds/typechecks and 12 desktop/mobile journeys passed. Parent source review completed for the changed flow; coherent integration awaits U-18 follow-up and required combined checks/CI.
+  - Priority / evidence: Triage; Unverified. Owner: U-admin. Status: checkpoints through a63665a4 report Maxis 167 Admin + 162 Auth + 5 translation tests, builds/typechecks and 12 desktop/mobile journeys passed. Parent source review completed; the series through follow-up 57455d4d is integrated/pushed as UOA 22f9634a. Final follow-up build/headless reruns, combined checks and required CI remain pending.
   - Source: `Admin domain settings forms`; `architecture report`.
   - Usability acceptance: Unsaved changes remain attributable to the correct domain and cannot overwrite a newly selected domain.
   - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
 
 - [ ] **U-34 — PDF preview handling needs security/usability review**
-  - Priority / evidence: Implementation owner reports premature object-URL revocation when `window.open` with `noopener` returns null. Owner: U-admin. Status: checkpoints through a63665a4 report Maxis 167 Admin + 162 Auth + 5 translation tests, builds/typechecks and 12 desktop/mobile journeys passed. Parent source review completed for the changed flow; coherent integration awaits U-18 follow-up and required combined checks/CI.
+  - Priority / evidence: Implementation owner reports premature object-URL revocation when `window.open` with `noopener` returns null. Owner: U-admin. Status: checkpoints through a63665a4 report Maxis 167 Admin + 162 Auth + 5 translation tests, builds/typechecks and 12 desktop/mobile journeys passed. Parent source review completed; the series through follow-up 57455d4d is integrated/pushed as UOA 22f9634a. Final follow-up build/headless reruns, combined checks and required CI remain pending.
   - Source: `Admin/Auth preview paths`; `architecture report`.
   - Usability acceptance: Authorized PDFs remain viewable/downloadable without unsafe active-content or cross-account exposure.
   - Reviewed flow: a preview opened synchronously by the click may remain blank while protected bytes load; detach its opener immediately, avoid credentials in URLs, preserve blocked-popup retry/download, close only that owned preview on failure and retain the object URL until the viewer consumes it.
@@ -680,11 +687,11 @@ Each writer owns a dedicated `.worktrees/sol-audit-fixes-<scope>-20261014` check
   - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
 
 - [ ] **U-37 — Delayed Admin sign-in restores an explicitly cleared session**
-  - Priority / evidence: P2; implementation owner reproduced with deferred rendered tests, parent source-confirmed unconditional completion after awaited validation. Owner: U-admin. Status: correction 57455d4d source-reviewed; focused tests pass on Maxis, final validation and integration pending.
+  - Priority / evidence: P2; implementation owner reproduced with deferred rendered tests, parent source-confirmed unconditional completion after awaited validation. Owner: U-admin. Status: correction 57455d4d source-reviewed and integrated/pushed as UOA 22f9634a; focused tests pass on Maxis, final validation pending.
   - Source: `Admin/src/features/auth/admin-session.ts` completeSignIn; `Admin/src/features/auth/admin-session.test.tsx`; shared `Admin/src/utils/use-async-delivery-scope.ts`.
   - Failure: validation starts, the session is explicitly cleared or its provider unmounts, then the old response writes the bearer and authenticated state. This is distinct from expiry handling and remote bearer revocation in U-15/U-35.
   - Usability acceptance: explicit logout/unmount invalidates the pending completion; a fresh login remains possible and unchanged-owner StrictMode replay still completes normally. No automatic restoration of the abandoned session.
-  - Closure evidence: owner reports 31 focused tests across this correction and U-18, lint and whitespace passed on Maxis. Parent reviewed generation/active-owner guards and negative/positive regressions. Final typecheck/build/headless journey, coherent integration and required CI remain outstanding.
+  - Closure evidence: owner reports 31 focused tests across this correction and U-18, lint and whitespace passed on Maxis. Parent reviewed generation/active-owner guards and negative/positive regressions. Source is integrated as UOA 22f9634a. Final typecheck/build/headless journey, combined verification and required CI remain outstanding.
 
 ## Cross-cutting release and coverage gates
 
@@ -701,6 +708,12 @@ Each writer owns a dedicated `.worktrees/sol-audit-fixes-<scope>-20261014` check
 The original request for an exhaustive audit remains incomplete: enumeration is not inspection. The implementation pass fixes/triages the reported issues; it must not claim that every repository file has been reviewed. Source report coverage includes thousands of enumerated paths with only subsets read in depth. Native consumers, some provider/invitation/lifecycle paths, migrations and end-to-end adversarial model flows remain explicit audit gaps unless a relevant fix validates them.
 
 ## Progress log
+
+- 2026-10-14 21:42 UTC: Added N-64 after N-admin's held-network browser reload reproduced StrictMode cleanup clearing hydrated product reads. Parent verified render activation, unconditional effect-cleanup client.clear(), and same-scope activation early return. Owner assigned actual lifecycle correction plus unchanged-owner and real retirement/cross-account regressions. All 101 issue checkboxes retained, one accepted closure and 100 open. Boundary pushed f1b29881d fixture corrections, merged identity as 83f6288b6 and pushed b2f5395eb document-SSE authority propagation; parent review and corrected full runtime gate remain pending, compiler slot active.
+
+- 2026-10-14 21:41 UTC: Parent source-reviewed UOA Admin correction 57455d4d and integrated the complete reviewed Admin/Auth series through that checkpoint as 22f9634a, pushed to the UOA integration branch. Whitespace check passed. This is source integration, not final acceptance: the latest 31 focused tests do not replace its queued typecheck/build/headless reruns or combined API checks and CI. Earlier 12 browser journeys and broader 334 tests apply to a63665a4. No checkbox closed.
+
+- 2026-10-14 21:41 UTC: Identity checkpoint 4e40ffdf4 and optional-client follow-up 43ea0b05f are being reviewed. Parent inspected selected-team entry/directory, live credential and voice provenance, realtime delivery/replay, presence/status, credential recipient, cookie-import and people/DM changes and relevant focused regressions. Source follow-ups assigned under N-02 for outage catch-up and N-09 for legacy status activation targets/concurrency; full checkpoint remains held. UOA committed profile/directory schemas and authenticated image/BFF contract were relayed to identity, clearly labeled source-only. UOA API advanced to 97dc0461 and reports 49 server-free tests across seven files; real database/HTTP/build checks remain queued. Workflow requested to report current compiler use and release only if idle. N-admin documents that preserved product snapshots still need live directory placement before a full board/sidebar can render; recovery must preserve drafts and avoid false empty data. All 100 issue checkboxes retained, one closed and 99 open.
 
 - 2026-10-14 21:36 UTC: Source-reviewed worker fixture correction 6de6f8098 and protected-access correction e731dc0b9, integrated/pushed as a0abba6de and 531dbc122. The caller now validates original human proof/live role and selected-team MCP reach; positive local Designer group grants remain covered. Boundary latest API gate is 158 passed/eight failed/zero skipped; knowledge 11 and client-voice/admin seven passed. Remaining fixtures/contracts are being corrected and no aggregate pass is claimed. Identity backend checkpoint 4e40ffdf4 is pushed but awaits parent review and API/worker validation. N-02 document SSE connection proof/team propagation was explicitly assigned to boundaries, reusing identity's canonical canAccessOrganizationEvent before the existing page entitlement gate; identity retains user/thread/WS/replay ownership.
 
