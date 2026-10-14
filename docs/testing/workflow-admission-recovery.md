@@ -11,6 +11,10 @@ The API leg follows the worker leg on the same database. Both task definitions
 explicitly pass the database and encryption variables; database skips are not a
 successful verification. No browser or native build is included: these changes
 alter server admission and recovery behind the existing surfaces.
+For an approval-fixture-only correction after that gate, run
+`pnpm exec turbo run test:approval-effect-recovery --filter=@nessie/api --concurrency=1`
+with the same environment. It keeps prerequisite builds and uncached database
+coverage while avoiding repeated unchanged workflow/knowledge legs.
 
 The gate covers selected-team installation/run/step mutations, trigger creation
 and scheduled listings, manual trigger overlap, simultaneous starts, pending
