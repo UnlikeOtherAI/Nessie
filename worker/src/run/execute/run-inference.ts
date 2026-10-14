@@ -1,6 +1,7 @@
 import { loadConfig } from '@nessie/config'
 import { resolveRunOutputCapacity, resolveStageOutputTokens, type InferenceOutputCapacity } from '../inference-output-capacity.js'
 import { runRootBudgetedInference } from './root-inference-admission.js'
+import { runInterruptionOf } from './run-control.js'
 import { createAdmittedRunDecision } from './run-decision-admission.js'
 import { admitRunModelSnapshot } from './run-model-snapshot.js'
 import {
