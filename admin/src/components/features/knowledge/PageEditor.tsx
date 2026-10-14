@@ -16,10 +16,12 @@ import { isKnowledgeHtml } from '../../../lib/knowledge-body'
 import { RichTextEditor } from './RichTextEditor'
 import type { PageSaveAttempt } from './page-save-attempt'
 import { useOverlayLayerCovered } from '../../../navigation/overlay-layer'
+import { readPageCreationRecovery, type PageCreationRecovery } from '../../../facades/knowledge/page-creation-recovery-state'
 
 // One unsent page edit. Kept whole so leaving the editor loses nothing,
 // including where a new page will sit in the hierarchy.
 type PageDraft = {
+  creation?: PageCreationRecovery
   body: string
   changeComment: string
   labels: string
@@ -122,6 +124,7 @@ const PageEditorSession = ({
   parentPageId,
   pending,
   spaceName,
+  spaceId,
   storageKey,
 }: PageEditorProps & { storageKey: string | null }) => {
   const { t } = useTranslation('knowledgeContent')
@@ -224,13 +227,21 @@ const PageEditorSession = ({
       ownsCurrentDraft,
     }
     try {
-      await onSubmit({
+      const input: SavePageInput = {
         title: title.trim(),
         labels: [...committedLabels, ...splitLabels(labelInput)],
         body,
         changeComment: changeComment.trim() || null,
         parentPageId: mode === 'create' || locationEditable ? draftParentPageId : undefined,
-      }, shouldPublish, attempt)
+      }
+      if (mode === 'create' && spaceId) {
+        const creation = readPageCreationRecovery(pageDraft.readDraft().creation)
+          ?? { key: crypto.randomUUID(), originalInput: input }
+        patchDraft({ creation })
+        await pageDraft.flush({ requireLocal: true })
+        attempt.creation = creation
+      }
+      await onSubmit(input, shouldPublish, attempt)
       attempt.completeDraft()
     } catch (error) {
       setFormError(errorMessage?.(error) ?? toFormErrors(error).formError ?? t('saveError'))
@@ -344,6 +355,7 @@ const PageEditorSession = ({
               </p>
             ) : null}
 
+            <FormError className="mt-4">{formError ?? submissionError}</FormError>
             {page?.kind !== 'folder' ? <div className="mt-8 flex min-h-[28rem] flex-1 flex-col">
               {bodyFormat === 'markdown' || (page?.latestVersion?.body && !isKnowledgeHtml(page.latestVersion.body)) ? (
                 <textarea
@@ -419,7 +431,6 @@ const PageEditorSession = ({
                 />
               </div>
             </div> : null}
-            <FormError className="mb-8">{formError ?? submissionError}</FormError>
           </div>
         </div>
       </KnowledgePane>
