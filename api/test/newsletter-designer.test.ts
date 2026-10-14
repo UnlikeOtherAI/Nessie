@@ -55,6 +55,7 @@ const sse = (frames: unknown[]): Response => {
       const body = `${frames.map((frame) => `data: ${JSON.stringify(frame)}\n\n`).join('')}data: [DONE]\n\n`
       return { done: false, value: encoder.encode(body) }
     },
+    cancel: async () => {},
     releaseLock: () => {},
   }
   return { body: { getReader: () => reader } } as unknown as Response

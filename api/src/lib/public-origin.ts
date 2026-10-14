@@ -12,7 +12,7 @@ import type { AppConfig } from './server-context.js'
  *     by the operator, not by the request, so a hostile Host or
  *     X-Forwarded-* header cannot steer a callback elsewhere.
  *  2. Local/dev mode with no configured public URL — fall back to Fastify's
- *     trust-proxy-scoped `request.protocol` / `request.hostname`. These honour
+ *     trust-proxy-scoped `request.protocol` / `request.host`. These honour
  *     X-Forwarded-* ONLY when the socket peer matches the configured
  *     `trustedProxyHops` count (`createFastifyTrustProxyConfig`), never on a
  *     raw direct connection.
@@ -51,7 +51,7 @@ export const toPublicOrigin = (url: string): string | null => {
  * redirect URI, so it is worse than cosmetic.
  */
 export const resolvePublicOrigin = (
-  request: Pick<FastifyRequest, 'protocol' | 'hostname'>,
+  request: Pick<FastifyRequest, 'protocol' | 'host'>,
   config: Pick<AppConfig, 'mode' | 'api'>,
 ): string => {
   if (config.api.publicUrl) {
@@ -71,7 +71,9 @@ export const resolvePublicOrigin = (
         + 'the public origin of this API (e.g. https://api.example.com)',
     )
   }
-  return `${request.protocol}://${request.hostname}`
+  const origin = toPublicOrigin(`${request.protocol}://${request.host}`)
+  if (!origin) throw new PublicOriginConfigError('The local API origin is invalid')
+  return origin
 }
 
 /**
@@ -82,7 +84,7 @@ export const resolvePublicOrigin = (
  * `api.publicUrl` is an operator error either way.
  */
 export const resolveOptionalPublicOrigin = (
-  request: Pick<FastifyRequest, 'protocol' | 'hostname'>,
+  request: Pick<FastifyRequest, 'protocol' | 'host'>,
   config: Pick<AppConfig, 'mode' | 'api'>,
 ): string | null => {
   if (!config.api.publicUrl && config.mode !== 'local') return null

@@ -231,3 +231,5 @@ export { admitMessageEmbeddingSourceInTransaction, privateMessageEmbeddingSource
   from './message-embedding-source.js'
 
 export { admitKnowledgeEmbeddingSourceInTransaction } from './knowledge-embedding-source.js'
+
+export { lockAttachmentOwnershipInTransaction, type AttachmentOwnershipRow } from './attachment-ownership.js'

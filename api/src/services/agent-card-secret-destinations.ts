@@ -313,8 +313,8 @@ export const resolveAgentCardSecretPlacements = async (
           'This first-party connector manages its own credentials.',
         )
       }
-      const access = await resolveMcpUserAccess(prisma, input.organizationId, input.userId, input.teamId)
-      access.role = input.isOrganizationAdmin ? 'admin' : 'member'
+      const access = await resolveMcpUserAccess(prisma, input.organizationId, input.userId, input.teamId,
+        input.isOrganizationAdmin ? 'admin' : 'member')
       mcpAccess = access
       const manageable = canManageInstanceScope(
         access,
@@ -359,4 +359,3 @@ export const resolveAgentCardSecretPlacements = async (
     throw error
   }
 }
-

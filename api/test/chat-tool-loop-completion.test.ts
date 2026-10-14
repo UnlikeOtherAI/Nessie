@@ -46,3 +46,21 @@ test('EOF, truncated arguments and token-limited output cannot authorize tools',
     assert.ok(!events.some((event) => event.includes('tool_call.done')))
   }
 })
+
+test('DONE stops all later frames in the same network chunk', async () => {
+  const trailing = 'data: ' + JSON.stringify({ choices: [{ delta: { tool_calls: [
+    { index: 1, id: 'injected', function: { name: 'other', arguments: '{}' } },
+  ] } }] }) + '\n'
+  const { result, events } = run([call('{}') + 'data: [DONE]\n' + trailing])
+  assert.deepEqual((await result).toolCalls.map((item) => item.id), ['call-1'])
+  assert.ok(!events.some((event) => event.includes('injected')))
+})
+
+test('all argument objects validate before any completed tool event', async () => {
+  const malformed = 'data: ' + JSON.stringify({ choices: [{ delta: { tool_calls: [
+    { index: 1, id: 'second', function: { name: 'other', arguments: '{' } },
+  ] } }] }) + '\n'
+  const { result, events } = run([call('{}') + malformed + 'data: [DONE]\n'])
+  await assert.rejects(result, /incomplete tool arguments/)
+  assert.ok(!events.some((event) => event.includes('tool_call.done')))
+})

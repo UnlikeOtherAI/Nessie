@@ -262,7 +262,7 @@ export const streamModelTurn = async (
         await processLine(line)
       }
       if (done) {
-        if (buffer.trim()) await processLine(buffer)
+        if (!completed && buffer.trim()) await processLine(buffer)
         break
       }
     }

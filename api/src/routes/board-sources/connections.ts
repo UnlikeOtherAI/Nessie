@@ -218,7 +218,9 @@ export const registerBoardSourceConnectionRoutes = (
       sendApiError(reply, 400, 'VALIDATION_ERROR', 'A state and a token are required')
       return reply
     }
-    const claimed = await consumeOAuthState(prisma, body.state)
+    const claimed = await consumeOAuthState(prisma, body.state, {
+      organizationId: actorContext.tenant.organizationId, userId: actorContext.actor.actorId, provider: 'trello',
+    })
     // The state binds this submission to the authorize request that started it,
     // and to the person who made it — a token posted with somebody else's state
     // is refused.

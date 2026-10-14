@@ -29,6 +29,13 @@ implementation does not close a master checkbox before integration and validatio
 - N-42: app continuation maintenance traverses eligible requests by stable ID.
   One failed request does not prevent later requests from recovering; the first
   failure remains reported and the request remains available for another sweep.
+- N-43: the designer's connector metadata uses the same selected-team reach
+  as Apps. Own personal, admitted shared and selected-team connectors remain
+  discoverable; sibling and unbound MCP rows are excluded, including for admins.
+  Generic non-MCP operation definitions remain visible.
+- N-58: local callback origins read Fastify's trust-scoped host including port
+  and IPv6 authority, then normalize the origin. Hosted origins still come only
+  from operator configuration; raw forwarded headers are never used.
 - N-44: summary quotes must occur verbatim in a supplied passage belonging to
   the cited page. Unknown or fabricated citations are omitted; synthesis remains
   available and no source content is searched outside the admitted passages.
@@ -45,7 +52,10 @@ implementation does not close a master checkbox before integration and validatio
   `private, no-store`. Current entitlement checks still precede conditional 304
   responses. Signed redirects remain non-cacheable and suppress referrers.
 - N-51: chat upload linking cannot replace existing knowledge-page, file-version,
-  mail or ticket ownership. The normal staged-upload path remains available.
+  mail or ticket ownership. Chat and knowledge writers lock attachment rows
+  in the same stable order before checking historical references and claiming
+  ownership. No drawer marker is repurposed; legitimate version restores and
+  copied bytes keep their existing authority. The normal staged-upload path remains available.
 - N-53/N-57: masked credential-card destinations carry the selected team through
   validation and storage. Dashboard source placement previously failed closed
   because the writer had no selected team; this was not evidence of a successful
@@ -53,7 +63,12 @@ implementation does not close a master checkbox before integration and validatio
 - N-54: board sign-in start returns `{ authorizeUrl, callbackOrigin, state }`.
   The callback posts `{ source: 'nessie-board-source', ok, state }` to the
   operator-configured admin origin. The popup validates origin, exact window and
-  attempt; state remains single-use for connection authorization. Full-page
+  attempt; state remains single-use for connection authorization. Trello's
+  fragment uses an intermediate `{ source, phase: 'trello-token', state, token }`
+  message; the exact trusted opener completes with its bearer API client and
+  replies `{ source, phase: 'trello-result', state, ok }`. The popup clears
+  the fragment before handing off, and never sends a credential in the final
+  result. Wrong-actor completion cannot consume the rightful attempt. Full-page
   fallback uses the existing Accounts route on the configured admin origin.
 
 ## Rollout follow-ups

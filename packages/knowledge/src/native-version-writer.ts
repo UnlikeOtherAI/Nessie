@@ -1,3 +1,4 @@
+import { admitVersionAttachmentInTransaction } from './version-attachment-ownership.js'
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { KnowledgeConflictError } from './errors.js'
 import { assertFolderHasNoContent } from './document-primitives.js'
@@ -135,6 +136,7 @@ export const createPage = async (
     // the page as this save leaves it.
     await replaceLabels(tx, { labels: input.labels, organizationId: input.organizationId, pageId: page.id })
     if (!isFolder) {
+      await admitVersionAttachmentInTransaction(tx, input.organizationId, input.attachmentId)
       const version = await tx.knowledgePageVersion.create({
         data: {
           pageId: page.id,
@@ -273,6 +275,7 @@ export const restoreVersion = async (
     const projection = version.attachmentId
       ? await markdownProjectionForAttachment(tx, options, input.organizationId, version.attachmentId)
       : null
+    await admitVersionAttachmentInTransaction(tx, input.organizationId, version.attachmentId)
     const restored = await tx.knowledgePageVersion.create({
       data: {
         pageId: input.pageId,
@@ -348,6 +351,7 @@ export const addFileVersion = async (
       if (input.expectedLatestVersionId && latest?.id !== input.expectedLatestVersionId) {
         throw new KnowledgeConflictError('The file changed after this Markdown editor opened')
       }
+      await admitVersionAttachmentInTransaction(tx, input.organizationId, input.attachmentId)
       const version = await tx.knowledgePageVersion.create({
         data: {
           pageId: input.pageId,
@@ -433,6 +437,7 @@ export const updatePage = async (
       const previous = await tx.knowledgePageVersion.findFirst({
         where: { pageId }, orderBy: { versionNumber: 'desc' }, include: versionInclude,
       })
+      await admitVersionAttachmentInTransaction(tx, input.organizationId, previous?.attachmentId)
       const version = await tx.knowledgePageVersion.create({
         data: {
           pageId,

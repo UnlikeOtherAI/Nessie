@@ -26,8 +26,8 @@ const organizationId = '00000000-0000-4000-8000-000000000001'
 const userId = '00000000-0000-4000-8000-000000000002'
 
 const actorContext: AuthorizedActionContext = {
-  actor: { actorType: 'user', actorId: userId },
-  tenant: { organizationId },
+  actor: { actorType: 'user', actorId: userId, roles: ['member'] },
+  tenant: { organizationId, teamId: organizationId },
   actionContext: { requestId: 'req-designer-test' },
 }
 
@@ -53,6 +53,7 @@ const fakeDoneResponse = (): Response => {
       sent = true
       return { done: false, value: encoder.encode('data: [DONE]\n\n') }
     },
+    cancel: async () => {},
     releaseLock: () => {},
   }
   return { body: { getReader: () => reader } } as unknown as Response
@@ -72,6 +73,7 @@ const fakeToolResponse = (name: string, args: Record<string, unknown>, id: strin
       sent = true
       return { done: false, value: encoder.encode(`data: ${chunk}\n\ndata: [DONE]\n\n`) }
     },
+    cancel: async () => {},
     releaseLock: () => {},
   }
   return { body: { getReader: () => reader } } as unknown as Response
@@ -137,6 +139,8 @@ const fakePrisma = (overrides: { failExecutors?: boolean; withExecutors?: boolea
     findUnique: async () => ({ deactivatedAt: null, role: 'owner' }),
   },
   projectMember: { findMany: async () => [], findUnique: async () => null },
+  teamMember: { findMany: async () => [{ teamId: organizationId }] },
+  channelMember: { findMany: async () => [] },
   toolRegistryEntry: {
     findMany: async (args: { where?: { builtin?: boolean } }) =>
       (args.where?.builtin === true
@@ -175,7 +179,8 @@ const runDesignerChat = async (
   input: DesignerChatInput,
   responses: Response[] = [fakeDoneResponse()],
   prismaOverrides: { failExecutors?: boolean; withExecutors?: boolean } = {},
-): Promise<{ calls: number; systemPromptSent: string; messagesSent: Array<{ content: string | null; role: string }> }> => {
+): Promise<{ calls: number; systemPromptSent: string;
+  messagesSent: Array<{ content: string | null; role: string }> }> => {
   let capturedMessages: Array<{ content: string | null; role: string }> = []
   let calls = 0
   const modelClient = {
@@ -438,6 +443,7 @@ const fakeReasoningToolResponse = (reasoning: string): Response => {
         value: encoder.encode(`${frames.map((frame) => `data: ${frame}\n\n`).join('')}data: [DONE]\n\n`),
       }
     },
+    cancel: async () => {},
     releaseLock: () => {},
   }
   return { body: { getReader: () => reader } } as unknown as Response

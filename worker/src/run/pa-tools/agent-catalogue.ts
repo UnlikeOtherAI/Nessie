@@ -1,8 +1,8 @@
+import { loadAgentToolCatalogForActor } from '@nessie/mcp-manage'
 import { z } from 'zod'
 import {
   deepCrmCatalogueGroupLines,
   isDeepCrmCatalogueEntry,
-  loadAgentToolCatalog,
   type AgentToolCatalogEntry,
   type AgentToolCatalogRestrictedEntry,
 } from '@nessie/team-admin'
@@ -61,7 +61,7 @@ export const runAgentToolCatalogTool = async (
   // DeepCRM's rows are read by team and DeepCRM group with their access
   // classes, as the Agent Designer's catalogue block reads them
   // (`deepCrmCatalogueGroupLines`), never one by one among the connectors.
-  const catalogue = await loadAgentToolCatalog(context.prisma, { organizationId: member.organizationId })
+  const catalogue = await loadAgentToolCatalogForActor(context.prisma, member.actorContext)
 
   const needle = args.query?.toLowerCase()
   const matches = <T extends AgentToolCatalogEntry>(entries: T[]): T[] =>
