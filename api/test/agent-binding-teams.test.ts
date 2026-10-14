@@ -32,16 +32,19 @@ const fixture = (input: { ownerTeam?: string; rowTeam?: string; private?: boolea
   const scopedReads: unknown[] = []
   const prisma = {
     channel: {
-      findUnique: async ({ where }: { where: { project: unknown } }) => {
-        assert.deepEqual(where.project, channelInTeamWhere(input.ownerTeam ?? team).project)
+      findUnique: async ({ where }: { where: Record<string, unknown> }) => {
+        assert.deepEqual(where, { id: channelId, AND: [channelInTeamWhere(input.ownerTeam ?? team)] })
         return channel
       },
-      findFirst: async ({ where }: { where: { id: string; organizationId: string; project?: unknown } }) => {
+      findFirst: async ({ where }: { where: Record<string, unknown> }) => {
         assert.equal(where.id, channelId)
         assert.equal(where.organizationId, org)
-        if (where.project) {
-          scopedReads.push(where.project)
-          assert.deepEqual(where.project, channelInTeamWhere(team).project)
+        const scope = { ...where }
+        delete scope.id
+        delete scope.organizationId
+        if (Object.keys(scope).length) {
+          scopedReads.push(scope)
+          assert.deepEqual(scope, channelInTeamWhere(team))
           return (input.ownerTeam ?? team) === team ? { id: channelId } : null
         }
         return channel
