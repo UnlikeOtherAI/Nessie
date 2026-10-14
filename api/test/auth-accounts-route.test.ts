@@ -8,6 +8,10 @@ import Fastify, { type FastifyInstance } from 'fastify'
 import { REFRESH_COOKIE_NAME } from '../src/lib/refresh-cookie.js'
 import { registerAuthAccountsRoute, SIGNED_IN_ACCOUNTS_PATH } from '../src/routes/auth-accounts.js'
 import { hashRefreshToken } from '../src/services/refresh-token-crypto.js'
+import { readCanonicalSelfFixture } from './fixtures/uoa-self-profile.js'
+import type { SelfProfileReader } from '../src/services/current-self-profile.js'
+import { UoaRosterRejectedError } from '@nessie/team-admin'
+import { registerApiErrorHandler } from '../src/lib/error-handler.js'
 import {
   clearUoaTeamDirectoryCache,
   rememberUoaTeamDirectory,
@@ -102,6 +106,10 @@ const createFakePrisma = (tokens: TokenRow[], options: { uoaFamily?: string } = 
               email: found.email,
               displayName: found.displayName,
               avatarUrl: null,
+              avatarAttachmentId: null,
+              pronouns: null,
+              uoaSub: tokens.some((token) => token.familyId === options.uoaFamily && token.userId === found.id)
+                ? 'uoa-subject-work' : null,
               tokenVersion: 0,
               organizationMembers: [{ organizationId: found.org, role: 'owner' }],
               projectMembers: [{ projectId: found.project }],
@@ -110,6 +118,7 @@ const createFakePrisma = (tokens: TokenRow[], options: { uoaFamily?: string } = 
           : null
       },
     },
+    organization: { findUnique: async () => ({ externalOrgId: null }) },
     organizationMember: {
       findMany: async ({ where }: Where) => {
         const found = person(where.userId)
@@ -172,8 +181,11 @@ const createFakePrisma = (tokens: TokenRow[], options: { uoaFamily?: string } = 
   }
 }
 
-const buildApp = async (prisma: ReturnType<typeof createFakePrisma>): Promise<FastifyInstance> => {
+const buildApp = async (
+  prisma: ReturnType<typeof createFakePrisma>, readSelfProfile: SelfProfileReader = readCanonicalSelfFixture,
+): Promise<FastifyInstance> => {
   const app = Fastify({ logger: false })
+  registerApiErrorHandler(app)
   await app.register(cookie)
   registerAuthAccountsRoute(app, {
     allowedCorsOrigins: new Set([APP]),
@@ -181,6 +193,7 @@ const buildApp = async (prisma: ReturnType<typeof createFakePrisma>): Promise<Fa
     prisma: prisma as never,
     teamHostBaseDomain: undefined,
     uoaDirectoryRefreshDeps: { settings: null },
+    readSelfProfile,
   })
   await app.ready()
   return app
@@ -263,19 +276,47 @@ test('a UOA sign-in lists its UOA directory rather than local memberships', asyn
     pendingInvites: [],
   })
   const row = tokenRow('raw-b', ADA_WORK, { providerId: 'uoa', providerType: 'uoa' })
-  const app = await buildApp(createFakePrisma([row], { uoaFamily: row.familyId }))
+  let profileFailure: Error | undefined
+  const app = await buildApp(createFakePrisma([row, tokenRow('raw-a', ADA)], { uoaFamily: row.familyId }),
+    async (original) => {
+      assert.deepEqual(original, { subject: 'uoa-subject-work', organizationId: 'uoa-org-work',
+        teamId: 'uoa-team-work', tokenVersion: 3 })
+      if (profileFailure) throw profileFailure
+      return { ...await readCanonicalSelfFixture(original), name: null }
+    })
   try {
     const response = await list(app, `${REFRESH_COOKIE_NAME}_${SLOT_B}=raw-b`)
     const [account] = response.json().data.accounts as Array<{
       auth: { providerType: string }
+      user: { email: string; displayName: string | null; avatarUrl?: string }
       memberships?: unknown[]
       uoaTeams?: Array<{ active: boolean; label: string; teamId: string }>
     }>
     assert.equal(account?.auth.providerType, 'uoa')
     assert.equal(account?.memberships, undefined)
+    assert.equal(account?.user.email, 'current@example.test')
+    assert.equal(account?.user.displayName, null)
+    assert.equal(account?.user.avatarUrl, undefined)
     assert.deepEqual(account?.uoaTeams?.map((team) => [team.teamId, team.label, team.active]), [
       ['uoa-team-work', 'Work', true],
     ])
+    profileFailure = new Error('sensitive upstream outage')
+    const unavailable = await list(app, `${REFRESH_COOKIE_NAME}_${SLOT_B}=raw-b`)
+    assert.equal(unavailable.statusCode, 503)
+    assert.equal(unavailable.json().error.code, 'UOA_PROFILE_UNAVAILABLE')
+    assert.equal(unavailable.headers['set-cookie'], undefined)
+    assert.equal(unavailable.body.includes(ADA_WORK.email), false)
+    assert.equal(unavailable.body.includes('sensitive upstream'), false)
+    profileFailure = new UoaRosterRejectedError('revoked', 403)
+    const revoked = await list(app, `${REFRESH_COOKIE_NAME}=raw-a; ${REFRESH_COOKIE_NAME}_${SLOT_B}=raw-b`)
+    assert.equal(revoked.statusCode, 200)
+    assert.deepEqual(revoked.json().data.accounts.map(
+      (item: { user: { email: string } }) => item.user.email), [ADA.email])
+    assert.equal(revoked.headers['set-cookie'], undefined)
+    profileFailure = undefined
+    const recovered = await list(app, `${REFRESH_COOKIE_NAME}_${SLOT_B}=raw-b`)
+    assert.equal(recovered.statusCode, 200)
+    assert.equal(recovered.json().data.accounts[0].user.displayName, null)
   } finally {
     clearUoaTeamDirectoryCache()
     await app.close()
