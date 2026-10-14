@@ -6,7 +6,7 @@ import { CreateKnowledgePageBodySchema } from '../contracts/knowledge-base.js'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { emitAuditEvent } from '../services/audit.js'
 import { createKnowledgePageWithReceipt, findKnowledgeCreationReceipt,
-  knowledgeCreationEnvelope, knowledgeCreationHashes } from '../services/knowledge-page-creations.js'
+  readKnowledgeCreationReceipt, knowledgeCreationEnvelope, knowledgeCreationHashes } from '../services/knowledge-page-creations.js'
 import { actorAuthorType, attachPageEnvelope, createKnowledgeAccess, requireKnowledgePolicy,
   requestIds, type KnowledgeRouteDeps } from './knowledge-base-access.js'
 import { sendKnowledgeMutationError } from './knowledge-base-errors.js'
@@ -47,7 +47,7 @@ export const registerKnowledgePageCreationRoutes = (
     if (!key) return reply
     const decision = await requireKnowledgePolicy(deps, actor, reply, 'knowledge_page', 'view')
     if (!decision) return reply
-    const receipt = await findKnowledgeCreationReceipt(prisma, actor, spaceId, key)
+    const receipt = await readKnowledgeCreationReceipt(prisma, actor, spaceId, key)
     if (!receipt) return sendApiError(reply, 404, 'KNOWLEDGE_CREATION_NOT_FOUND', 'No page has been created with this key')
     return sendReceipt(actor, receipt, decision, reply)
   })

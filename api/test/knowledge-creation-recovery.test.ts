@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import test, { type TestContext } from 'node:test'
 import Fastify from 'fastify'
-import { PrismaClient } from '@prisma/client'
+import { PrismaClient, type Prisma } from '@prisma/client'
 import { createNativeKnowledgeProvider, type NativeKnowledgeProviderOptions } from '@nessie/knowledge'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import { registerKnowledgeBaseRoutes } from '../src/routes/knowledge-base.js'
@@ -10,7 +10,9 @@ import { knowledgeCreationHashes } from '../src/services/knowledge-page-creation
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
 
-const seed = async (t: TestContext, options: NativeKnowledgeProviderOptions = {}) => {
+const seed = async (
+  t: TestContext, options: NativeKnowledgeProviderOptions = {}, onReceiptLockAttempt?: () => void,
+) => {
   const prisma = new PrismaClient()
   const org = await prisma.organization.create({ data: { name: `creation-recovery-${randomUUID()}` } })
   const user = await prisma.user.create({ data: { email: `${randomUUID()}@test.local`, displayName: 'Writer' } })
@@ -29,8 +31,19 @@ const seed = async (t: TestContext, options: NativeKnowledgeProviderOptions = {}
     visibility: 'organization',
   } })
   const provider = createNativeKnowledgeProvider(prisma, options)
+  const routePrisma = onReceiptLockAttempt ? new Proxy(prisma, { get(target, key) {
+    if (key !== '$transaction') return Reflect.get(target, key)
+    return (work: (tx: Prisma.TransactionClient) => Promise<unknown>) => target.$transaction((tx) =>
+      work(new Proxy(tx, { get(client, method) {
+        if (method !== '$executeRaw') return Reflect.get(client, method)
+        return (...args: Parameters<typeof client.$executeRaw>) => {
+          if (typeof args[1] === 'string' && args[1].startsWith('{')) onReceiptLockAttempt()
+          return client.$executeRaw(...args)
+        }
+      } })))
+  } }) : prisma
   const app = Fastify()
-  const deps = { prisma, knowledgeProvider: provider, requireActorContext: () => actor }
+  const deps = { prisma: routePrisma, knowledgeProvider: provider, requireActorContext: () => actor }
   registerKnowledgeBaseRoutes(app, deps as unknown as Parameters<typeof registerKnowledgeBaseRoutes>[1])
   t.after(async () => {
     await app.close()
@@ -44,6 +57,34 @@ const seed = async (t: TestContext, options: NativeKnowledgeProviderOptions = {}
   const receipt = (key: string) => app.inject({ method: 'GET',
     url: `/api/knowledge-base/spaces/${space.id}/page-creations/${key}` })
   return { prisma, org, user, project, team, actor, space, app, provider, create, receipt }
+}
+
+for (const outcome of ['commit', 'rollback'] as const) {
+  dbTest(`a recovery GET waits for in-flight creation ${outcome} before resolving an unknown outcome`, async (t) => {
+    let entered!: () => void, release!: () => void, reading!: () => void
+    const writing = new Promise<void>((resolve) => { entered = resolve })
+    const barrier = new Promise<void>((resolve) => { release = resolve })
+    const readAttempt = new Promise<void>((resolve) => { reading = resolve })
+    let attempts = 0
+    const { create, receipt } = await seed(t, { onVersionCreated: async () => {
+      entered(); await barrier
+      if (outcome === 'rollback') throw new Error('Controlled rollback')
+    } }, () => { attempts += 1; if (attempts === 2) reading() })
+    const key = randomUUID()
+    const creating = create(key, { title: 'Pending original', body: '<p>Original words</p>' })
+    await Promise.race([writing, creating.then(() => { throw new Error('Creation missed its write barrier') })])
+    let returned = false
+    const recovering = receipt(key).then((response) => { returned = true; return response })
+    await readAttempt
+    await new Promise<void>((resolve) => { setImmediate(resolve) })
+    assert.equal(returned, false, 'recovery cannot report absence before the initial transaction settles')
+    release()
+    const [created, recovered] = await Promise.all([creating, recovering])
+    assert.equal(created.statusCode, outcome === 'commit' ? 201 : 400, created.body)
+    assert.equal(recovered.statusCode, outcome === 'commit' ? 200 : 404, recovered.body)
+    if (outcome === 'commit') assert.equal(recovered.json().data.page.id, created.json().data.id)
+    else assert.equal(recovered.json().error.code, 'KNOWLEDGE_CREATION_NOT_FOUND')
+  })
 }
 
 dbTest('lost create response and concurrent remount retry converge on one authorized page and one version event', async (t) => {
