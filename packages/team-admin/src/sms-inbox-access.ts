@@ -17,7 +17,8 @@ export const ensureSmsInboxAccess = async (deps: SmsDomainDeps, actor: SmsActor,
     await requireSmsAdmin(tx, actor)
     await lockSmsNumber(tx, allocation.numberId)
     await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${input.endpointId}))`
-    const current = await tx.smsAllocation.findUniqueOrThrow({ where: { id: allocation.id }, include: { number: true } })
+    const current = await tx.smsAllocation.findUniqueOrThrow({ where: { id: allocation.id },
+      include: { number: true } })
     if (current.endedAt || ['released', 'suspended', 'unacquired'].includes(current.number.status)) {
       throw new SmsDomainError('NUMBER_UNAVAILABLE')
     }
