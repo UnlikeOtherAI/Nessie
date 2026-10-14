@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
+import type { PrismaClient } from '@prisma/client'
 import { z } from 'zod'
 import { AgentModelOptionSchema, ObservedLocalModelSchema, PersonalChatgptConnectIntentSchema,
   PersonalInferenceRunSnapshotSchema, POSTED_BY_RUN_METADATA_KEY } from '@nessie/schemas'
@@ -35,6 +36,17 @@ export const InstalledJourneyOperationSchema = z.discriminatedUnion('operation',
 ])
 export type InstalledJourneyOperation = z.infer<typeof InstalledJourneyOperationSchema>
 
+/** Historical accounting belongs to the original Run's agent, not a nullable thread display agent. */
+export const findInstalledOriginalMessage = (
+  prisma: PrismaClient,
+  scope: Pick<InstalledChatgptServer['publicScope'], 'ownerUserId' | 'organizationId' | 'teamId'>,
+  messageId: string,
+) => prisma.run.findFirst({ where: { triggerMessageId: messageId,
+  triggerMessage: { userId: scope.ownerUserId, role: 'user' },
+  thread: { channel: { organizationId: scope.organizationId, teamId: scope.teamId } },
+  agent: { ownerUserId: scope.ownerUserId, visibility: 'private', systemManaged: false },
+}, select: { triggerMessageId: true } })
+
 export const createInstalledJourneyOperations = (server: InstalledChatgptServer) => {
   const { prisma, publicScope: scope } = server
   const native = createInstalledNativeController(server)
@@ -65,13 +77,9 @@ export const createInstalledJourneyOperations = (server: InstalledChatgptServer)
     if (!messages.has(messageId)) {
       // Explicit fixture resume may verify its original records, without
       // resetting a reservation or resending a message/provider request.
-      const original = server.resumed && await prisma.message.findFirst({ where: { id: messageId,
-        userId: scope.ownerUserId, role: 'user',
-        thread: { channel: { organizationId: scope.organizationId, teamId: scope.teamId },
-          agent: { ownerUserId: scope.ownerUserId, visibility: 'private', systemManaged: false } },
-      }, select: { id: true } })
+      const original = server.resumed && await findInstalledOriginalMessage(prisma, scope, messageId)
       if (!original) throw new Error('Message is outside this fixture namespace')
-      messages.add(original.id)
+      messages.add(messageId)
     }
     const run = await prisma.run.findFirst({ where: { triggerMessageId: messageId,
       thread: { channel: { organizationId: scope.organizationId, teamId: scope.teamId } } },
