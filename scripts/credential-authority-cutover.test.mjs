@@ -173,10 +173,15 @@ test('persistent launcher waiting behind first cutover rechecks new floor before
   }
 });
 
-test('compatible launcher passes its held lock without a second-lock deadlock', { skip: !flockAvailable }, () => {
+for (const symlinked of [false, true]) {
+test(`compatible launcher passes its held lock through ${symlinked ? 'a symlinked' : 'a regular'} directory`, { skip: !flockAvailable }, () => {
   const f = fixture();
   try {
-    const lock = path.join(f.dir, 'deployment.lock').replaceAll('\\', '/');
+    const lockDir = path.join(f.dir, 'run-lock');
+    fs.mkdirSync(lockDir);
+    const lockAlias = path.join(f.dir, 'var-lock');
+    if (symlinked) fs.symlinkSync(lockDir, lockAlias, 'dir');
+    const lock = path.join(symlinked ? lockAlias : lockDir, 'deployment.lock').replaceAll('\\', '/');
     const launcher = path.join(f.dir, 'promote-compatible.sh');
     fs.writeFileSync(launcher, fs.readFileSync('infrastructure/compose/promote-compatible.sh', 'utf8')
       .replaceAll('/var/lib/nessie-deployment', f.state).replaceAll('/var/lock/nessie-redeploy.lock', lock));
@@ -194,3 +199,32 @@ test('compatible launcher passes its held lock without a second-lock deadlock', 
     assert.equal(result.status, 0, result.stderr);
   } finally { f.close(); }
 });
+}
+
+for (const invalid of ['closed', 'wrong-file', 'replaced', 'competing-lock']) {
+test(`inherited deployment lock rejects ${invalid} descriptors`, { skip: !flockAvailable }, () => {
+  const f = fixture();
+  try {
+    const lock = path.join(f.dir, 'deployment.lock').replaceAll('\\', '/');
+    const source = path.join(f.dir, 'candidate/infrastructure/compose');
+    fs.mkdirSync(source, { recursive: true });
+    const marker = path.join(f.dir, 'dispatched').replaceAll('\\', '/');
+    const redeploy = fs.readFileSync('infrastructure/compose/redeploy.sh', 'utf8');
+    const script = path.join(source, 'redeploy.sh');
+    fs.writeFileSync(script, redeploy.slice(0, redeploy.indexOf('# Protected host authority'))
+      .replaceAll('/var/lock/nessie-redeploy.lock', lock) + `echo dispatched > "${marker}"\n`);
+    const setup = {
+      closed: 'exec 9>&-',
+      'wrong-file': `exec 9>"${lock}.other"; flock 9`,
+      replaced: `exec 9>"${lock}"; flock 9; mv "${lock}" "${lock}.old"; touch "${lock}"`,
+      'competing-lock': `exec 8>"${lock}"; flock 8; exec 9>"${lock}"`,
+    }[invalid];
+    const result = spawnSync(bash, ['-c', `${setup}; _NESSIE_DEPLOY_LOCK_INHERITED=1 bash "${script}"`], {
+      env: f.env, encoding: 'utf8', windowsHide: true, timeout: 10_000,
+    });
+    assert.equal(result.status, 1, result.stderr);
+    assert.match(result.stderr, /Invalid inherited deployment lock/);
+    assert.equal(fs.existsSync(marker), false, 'invalid descriptor must not admit deployment');
+  } finally { f.close(); }
+});
+}
