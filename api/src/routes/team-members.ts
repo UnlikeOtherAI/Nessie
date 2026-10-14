@@ -8,7 +8,7 @@ import {
 
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { emitAuditEvent } from '../services/audit.js'
-import { AVATAR_CACHE_CONTROL, sendAvatarImage, sendAvatarNotFound } from './avatar-response.js'
+import { sendAvatarImage, sendAvatarNotFound } from './avatar-response.js'
 import {
   fetchUoaUserAvatar,
   UoaAvatarUnavailableError,
@@ -113,7 +113,7 @@ const requireTeam = async (
   deps: RouteDeps,
   actorContext: AuthorizedActionContext,
   reply: FastifyReply,
-  options: { cacheableMiss?: boolean; teamId?: string } = {},
+  options: { teamId?: string } = {},
 ): Promise<TargetTeam | null> => {
   const organizationId = actorContext.tenant.organizationId
   if (options.teamId && !await requireOrganizationTeam(deps.prisma, reply, {
@@ -123,9 +123,6 @@ const requireTeam = async (
   const teamId = options.teamId ?? actorContext.tenant.teamId ?? actorContext.actionContext.teamId
   const team = teamId ? await resolveUoaRosterTeam(deps.prisma, { organizationId, teamId }) : null
   if (!team || !teamId) {
-    // The avatar relay's misses are cacheable like every other avatar relay's:
-    // the browser re-asks on each mount and the answer will not change soon.
-    if (options.cacheableMiss) reply.header('cache-control', AVATAR_CACHE_CONTROL)
     sendApiError(reply, 404, 'TEAM_NOT_LINKED', NOT_LINKED_MESSAGE)
     return null
   }
@@ -303,9 +300,7 @@ export const registerTeamMembersRoutes = (
       const actorContext = requireActorContext(request, reply)
       if (!actorContext) return reply
 
-      const team = await requireTeam(deps, actorContext, reply, {
-        cacheableMiss: true,
-      })
+      const team = await requireTeam(deps, actorContext, reply)
       if (!team) return reply
 
       const { uoaSub } = request.params
