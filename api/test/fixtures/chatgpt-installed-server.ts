@@ -140,6 +140,13 @@ export const openInstalledChatgptServer = async () => {
       sessionId: session.sessionId, providerId: 'local', providerType: 'local-bootstrap', ttlSeconds: 86400 })
     built = await buildApp({ serverContext: context })
     const running = built
+    running.app.addHook('onError', async (_request, _reply, error) => {
+      const code = z.string().regex(/^(?:[A-Z_]{1,80}|P[0-9]{4})$/u).safeParse(error.code)
+      process.stdout.write(`CHATGPT_INSTALLED_FIXTURE ${JSON.stringify({ operation: 'server-error',
+        errorName: error.name, ...(code.success ? { domainCode: code.data } : {}),
+        stack: error.stack?.split('\n').filter(frame => frame.trim().startsWith('at ')).slice(0, 8),
+      })}\n`)
+    })
     const registeredThreads = new Set<string>()
     const register = running.realtimeHub.addSseConnection.bind(running.realtimeHub)
     running.realtimeHub.addSseConnection = async (...args: Parameters<typeof register>) => {
