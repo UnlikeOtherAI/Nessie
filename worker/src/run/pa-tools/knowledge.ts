@@ -5,6 +5,9 @@ import {
   mapPage,
   pageInclude,
   searchNativePagesHybrid,
+  readableKnowledgePage,
+  readablePageTree,
+  knowledgeVersionCaption,
   sliceDocumentRevision,
   type KnowledgePageRecord,
   type KnowledgePageTreeNode,
@@ -24,6 +27,7 @@ import {
 import { recordKnowledgeSpaceRead, recordKnowledgeVersionRead } from './knowledge-basis.js'
 import { truncate } from './tool-output.js'
 import { emailReplyKnowledgePageAllowed } from './knowledge-email-reply-scope.js'
+import { publishedOnlyKnowledgeRead } from './knowledge-read-selection.js'
 
 export { resolveKnowledgeAccessViewers, type KnowledgeAccessViewers } from './knowledge-page-gate.js'
 
@@ -53,11 +57,13 @@ export const canReadPageVersions = async (
   return versions.every((version) => canReadKnowledgePageVersion(version, viewer))
 }
 
-export const recordPageVersionRead = (
+export const recordPageVersionRead = async (
   context: BuiltinToolRuntimeContext,
   page: KnowledgePageRecord,
-): void => {
-  for (const version of [page.latestVersion, page.publishedVersion]) {
+): Promise<void> => {
+  const versions = page.publishedReadOnly ? [page.publishedVersion]
+    : await createNativeKnowledgeProvider(context.prisma).listVersions(page.organizationId, page.id)
+  for (const version of versions) {
     if (version) recordKnowledgeVersionRead(context, version)
   }
 }
@@ -93,7 +99,8 @@ const resolveQueryEmbedding = async (
 
 export const runKbSearchTool = async (
   context: BuiltinToolRuntimeContext,
-  input: { query: string; spaceId?: string; projectId?: string; taskId?: string; limit?: unknown },
+  input: { query: string; spaceId?: string; projectId?: string; taskId?: string;
+    limit?: unknown; publishedOnly?: boolean },
 ): Promise<ToolExecutionResult> => {
   const query = input.query.trim()
   if (!query) {
@@ -104,8 +111,10 @@ export const runKbSearchTool = async (
   const limit = clampKbSearchLimit(input.limit)
   const { disclosureViewer, viewer } = await resolveKnowledgeAccessViewers(context)
   const queryEmbedding = await resolveQueryEmbedding(context, query)
+  const publishedOnly = publishedOnlyKnowledgeRead(context, input.publishedOnly)
 
   const result = await searchNativePagesHybrid(context.prisma, {
+    publishedOnly,
     disclosureViewer,
     organizationId,
     query,
@@ -118,8 +127,13 @@ export const runKbSearchTool = async (
   })
 
   const readableHits = (
-    await Promise.all(result.data.map(async (hit) =>
-      (await canReadPageVersions(context, hit.page, disclosureViewer)) ? hit : null)))
+    await Promise.all(result.data.map(async (hit) => {
+      if (!emailReplyKnowledgePageAllowed(context, hit.page)) return null
+      const page = await readableKnowledgePage(
+        createNativeKnowledgeProvider(context.prisma), hit.page, disclosureViewer, publishedOnly,
+      )
+      return page ? { ...hit, page } : null
+    })))
     .filter((hit): hit is (typeof result.data)[number] => hit !== null)
 
   if (readableHits.length === 0) {
@@ -139,14 +153,15 @@ export const runKbSearchTool = async (
     await Promise.all(hitSpaceIds.map((id) => provider.getSpace(organizationId, id)))
   ).filter((space): space is KnowledgeSpaceRecord => space !== null)
   recordKnowledgeSpaceRead(context, hitSpaces)
-  for (const hit of readableHits) recordPageVersionRead(context, hit.page)
+  for (const hit of readableHits) await recordPageVersionRead(context, hit.page)
 
   const lines = readableHits.map((hit, index) =>
     [
       `${index + 1}. ${formatNessieResourceLink({
         kind: 'document', id: hit.page.id, name: hit.page.title, spaceId: hit.page.spaceId,
       })}`,
-      `   pageId=${hit.page.id} spaceId=${hit.page.spaceId}`,
+      `   pageId=${hit.page.id} spaceId=${hit.page.spaceId} kind=${hit.page.kind} status=${hit.page.status}`,
+      `   publishedVersionId=${hit.page.publishedVersionId ?? 'none'}`,
       `   ${truncate(hit.snippet, 240)}`,
     ].join('\n'),
   )
@@ -160,7 +175,7 @@ export const runKbSearchTool = async (
 
 export const runKbPageReadTool = async (
   context: BuiltinToolRuntimeContext,
-  input: { pageId: string; versionId?: string; offset?: unknown; limit?: unknown },
+  input: { pageId: string; versionId?: string; offset?: unknown; limit?: unknown; publishedOnly?: boolean },
   dependencies: PageReadDependencies = {},
 ): Promise<ToolExecutionResult> => {
   const pageId = input.pageId.trim()
@@ -172,18 +187,27 @@ export const runKbPageReadTool = async (
 
   const readable = await openReadablePage(context, pageId)
   if ('refused' in readable) return refused(readable.refused)
-  const { page, space } = readable
+  const { page: originalPage, space } = readable
+  const publishedOnly = publishedOnlyKnowledgeRead(context, input.publishedOnly)
 
   const selectedVersionId = input.versionId?.trim()
-    || page.publishedVersionId
-    || page.latestVersion?.id
+    || originalPage.publishedVersionId
+    || originalPage.latestVersion?.id
   if (!selectedVersionId) return refused('This page has no readable version yet.')
+  if (publishedOnly && selectedVersionId !== originalPage.publishedVersionId) {
+    return refused('Read this page’s published version in this email review; pending drafts are not admitted.')
+  }
   const version = await loadReadableVersion(context, readable, selectedVersionId)
   if ('refused' in version) return refused(version.refused)
+  const holdsMetadata = !publishedOnly && await canReadPageVersions(context, originalPage, readable.disclosureViewer)
+  const page = holdsMetadata ? originalPage : { ...originalPage,
+    title: knowledgeVersionCaption(version.body) || originalPage.id, labels: [],
+  }
 
   // Past every gate: stamp this exact source before any bytes or extracted
   // text enter the model. Older versions are neither authorized nor recorded.
   recordKnowledgeSpaceRead(context, [space])
+  if (holdsMetadata) await recordPageVersionRead(context, originalPage)
   recordKnowledgeVersionRead(context, version)
 
   const plain = await versionPlainText(context, version, dependencies)
@@ -191,7 +215,10 @@ export const runKbPageReadTool = async (
 
   const lines = [
     `Title: ${formatNessieResourceLink({ kind: 'document', id: page.id, name: page.title, spaceId: page.spaceId })}`,
-    `pageId=${page.id} spaceId=${page.spaceId} status=${page.status}`,
+    `pageId=${page.id} spaceId=${page.spaceId} `
+      + `${holdsMetadata ? `status=${page.status} ` : version.id === page.publishedVersionId ? 'status=published ' : ''}`
+      + `kind=${page.kind}`,
+    `publishedVersionId=${page.publishedVersionId ?? 'none'}`,
     `versionId=${version.id} versionNumber=${version.versionNumber}`,
     `characters=${Math.min(offset, plain.length)}-${end} of ${plain.length} nextOffset=${nextOffset ?? 'none'}`,
     `Labels: ${page.labels.length ? page.labels.join(', ') : '(none)'}`,
@@ -215,7 +242,9 @@ const renderPageTree = (nodes: KnowledgePageTreeNode[], spaceId: string): string
   const lines: string[] = []
   const walk = (node: KnowledgePageTreeNode, depth: number): void => {
     lines.push(`${'  '.repeat(depth)}- `
-      + `${formatNessieResourceLink({ kind: 'document', id: node.id, name: node.title, spaceId })} (pageId=${node.id})`)
+      + `${formatNessieResourceLink({ kind: 'document', id: node.id, name: node.title, spaceId })} `
+      + `(pageId=${node.id}, kind=${node.kind}, status=${node.status}, `
+      + `publishedVersionId=${node.publishedVersionId ?? 'none'})`)
     for (const childId of node.childPageIds) {
       const child = byId.get(childId)
       if (child) walk(child, depth + 1)
@@ -238,6 +267,7 @@ const runKbListByTaskTool = async (
   disclosureViewer: Awaited<ReturnType<typeof resolveKnowledgeDisclosureViewer>>,
   viewer: SpaceViewer,
   taskId: string,
+  publishedOnly: boolean,
 ): Promise<ToolExecutionResult> => {
   const provider = createNativeKnowledgeProvider(context.prisma)
   const rows = await context.prisma.knowledgePage.findMany({
@@ -255,8 +285,10 @@ const runKbListByTaskTool = async (
       space = await provider.getSpace(organizationId, page.spaceId)
       spaceCache.set(page.spaceId, space)
     }
-    if (space && canReadSpace(space, viewer)
-      && await canReadPageVersions(context, page, disclosureViewer)) visible.push(page)
+    if (space && canReadSpace(space, viewer) && emailReplyKnowledgePageAllowed(context, page)) {
+      const readable = await readableKnowledgePage(provider, page, disclosureViewer, publishedOnly)
+      if (readable) visible.push(readable)
+    }
   }
 
   if (visible.length === 0) {
@@ -274,7 +306,7 @@ const runKbListByTaskTool = async (
     context,
     [...spaceCache.values()].filter((space): space is KnowledgeSpaceRecord => space !== null),
   )
-  for (const page of visible) recordPageVersionRead(context, page)
+  for (const page of visible) await recordPageVersionRead(context, page)
 
   const lines = visible.map(
     (page, index) => `${index + 1}. `
@@ -286,14 +318,15 @@ const runKbListByTaskTool = async (
 
 export const runKbListTool = async (
   context: BuiltinToolRuntimeContext,
-  input: { spaceId?: string; taskId?: string },
+  input: { spaceId?: string; taskId?: string; publishedOnly?: boolean },
 ): Promise<ToolExecutionResult> => {
   const organizationId = String(context.channel.organizationId)
   const provider = createNativeKnowledgeProvider(context.prisma)
   const { disclosureViewer, viewer } = await resolveKnowledgeAccessViewers(context)
+  const publishedOnly = publishedOnlyKnowledgeRead(context, input.publishedOnly)
 
   if (input.taskId) {
-    return runKbListByTaskTool(context, organizationId, disclosureViewer, viewer, input.taskId)
+    return runKbListByTaskTool(context, organizationId, disclosureViewer, viewer, input.taskId, publishedOnly)
   }
 
   if (!input.spaceId) {
@@ -343,11 +376,11 @@ export const runKbListTool = async (
 
   const pages = await provider.listPages({ disclosureViewer, organizationId, spaceId })
   const visiblePages = (
-    await Promise.all(pages.map(async (page) =>
-      (await canReadPageVersions(context, page, disclosureViewer)) ? page : null)))
+    await Promise.all(pages.map(async (page) => emailReplyKnowledgePageAllowed(context, page)
+      ? readableKnowledgePage(provider, page, disclosureViewer, publishedOnly) : null)))
     .filter((page): page is KnowledgePageTreeNode => page !== null)
   recordKnowledgeSpaceRead(context, [space])
-  for (const page of visiblePages) recordPageVersionRead(context, page)
+  for (const page of visiblePages) await recordPageVersionRead(context, page)
   if (visiblePages.length === 0) {
     return {
       inputSummary: `spaceId=${spaceId}`,
@@ -359,6 +392,6 @@ export const runKbListTool = async (
   return {
     inputSummary: `spaceId=${spaceId}`, toolName: 'kb_list',
     outputPreview: `${formatNessieResourceLink({ kind: 'space', id: spaceId, name: space.name })}\n`
-      + renderPageTree(visiblePages, spaceId),
+      + renderPageTree(readablePageTree(visiblePages), spaceId),
   }
 }

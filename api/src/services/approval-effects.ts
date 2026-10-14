@@ -73,6 +73,7 @@ const runKnowledgePagePublishEffect = async (
   }
 
   const published = await provider.publishPage({
+    expectedVersionId: versionId,
     actorUserId: actorContext.actor.actorType === 'user' ? actorContext.actor.actorId : null,
     organizationId: actorContext.tenant.organizationId,
     pageId,

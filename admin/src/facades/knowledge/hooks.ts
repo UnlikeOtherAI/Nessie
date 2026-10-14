@@ -40,6 +40,7 @@ export type { KnowledgePageKind } from '@nessie/schemas'
 export type KnowledgeSpaceRecord = KnowledgeSpaceResponse
 
 export type KnowledgePageRecord = {
+  publishedReadOnly?: boolean
   id: string
   spaceId: string
   title: string
@@ -296,8 +297,9 @@ export const usePublishKnowledgePage = () => {
   const queryClient = useQueryClient()
 
   return useMutation({
-    mutationFn: (input: { pageId: string }) =>
-      apiClient.post<KnowledgePageRecord>(`/api/knowledge-base/pages/${input.pageId}/publish`, {}),
+    mutationFn: (input: { pageId: string; expectedVersionId?: string }) =>
+      apiClient.post<KnowledgePageRecord>(`/api/knowledge-base/pages/${input.pageId}/publish`,
+        { expectedVersionId: input.expectedVersionId }),
     onSuccess: (page) => invalidateKnowledge(queryClient, { pageId: page.id, spaceId: page.spaceId }),
   })
 }

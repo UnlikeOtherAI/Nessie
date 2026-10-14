@@ -247,6 +247,14 @@ natural follow-up and manual configuration evidence.
 - [ ] A decision-capture agent reads the colleague thread, amends the existing
   canonical project document, and incorporates a later correction without
   inventing approvals or creating a duplicate document.
+- [ ] The decision trigger delivers into the intended shared project conversation.
+  The agent discovers the rich-text page and its publishedVersionId, reads that
+  exact published version and uses it as the explicit amendment base. An unrelated
+  private pending draft/history is retained and neither read nor silently adopted.
+- [ ] A newer private draft never hides the authorized published baseline or leaks
+  its pending title, labels, counts or history. The source-entitled owner reaches
+  the normal draft Review surface; Publish refuses if the displayed version changed.
+  Only the resulting published project version counts as the PA's update source.
 - [ ] A support agent asks the appropriate project channel when it lacks an
   answer, resumes after a colleague's reply and delivers one correctly threaded
   email to the original sender through the approved sending path.

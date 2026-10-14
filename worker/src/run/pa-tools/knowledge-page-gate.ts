@@ -94,6 +94,7 @@ export type PageGateRefusal = { refused: string }
 export const openReadablePage = async (
   context: BuiltinToolRuntimeContext,
   pageId: string,
+  access?: KnowledgeAccessViewers,
 ): Promise<ReadablePage | PageGateRefusal> => {
   const organizationId = String(context.channel.organizationId)
   const provider = createNativeKnowledgeProvider(context.prisma)
@@ -104,7 +105,7 @@ export const openReadablePage = async (
   if (!space) return { refused: `Knowledge space not found for page: ${pageId}` }
 
   const principal = buildSpaceViewerPrincipal(context)
-  const { disclosureViewer, viewer } = await resolveKnowledgeAccessViewers(context)
+  const { disclosureViewer, viewer } = access ?? await resolveKnowledgeAccessViewers(context)
   if (!canReadSpace(space, viewer)) return { refused: ACCESS_DENIED_MESSAGE }
   // Page-level privacy beyond the space: an agent viewer never sees a page
   // that is itself restricted or privately scoped to a different agent, even

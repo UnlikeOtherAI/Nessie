@@ -62,6 +62,7 @@ export const KnowledgeDocumentPane = ({
 
   const convertToSpreadsheet = useConvertToSpreadsheet(selectedSpaceId)
   const fileVersionUpload = useUploadFileVersion(page.id, selectedSpaceId)
+  const reviewedVersion = (fullPage ?? page).latestVersion
 
   return (
     <div className="relative h-full w-full">
@@ -111,9 +112,9 @@ export const KnowledgeDocumentPane = ({
             const index = breadcrumbPages.findIndex((breadcrumb) => breadcrumb.id === pageId)
             if (index >= 0) openPagePath(breadcrumbPages.slice(0, index + 1).map((item) => item.id))
           }}
-          onPublish={() => publishPage(page.id)}
+          onPublish={() => { if (reviewedVersion) publishPage(page.id, reviewedVersion.id) }}
           page={fullPage ?? page}
-          publishPending={publishPending}
+          publishPending={publishPending || bodyQuery.isLoading || bodyQuery.isError || !reviewedVersion?.body}
           spaceName={spaceName}
         />
       )}
