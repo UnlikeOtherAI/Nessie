@@ -1,12 +1,14 @@
 import { channelInTeamWhere, selectedTeamIdOf, workflowInstallationInTeamWhere } from '@nessie/db'
 import type { PrismaClient } from '@prisma/client'
 import { isJsonRecord } from '@nessie/runtime'
-import type { TriggerEventDispatchJobPayload } from '@nessie/schemas'
+import { EmailTriggerSourceSchema, type TriggerEventDispatchJobPayload } from '@nessie/schemas'
 import { readMailArrivalRouting, mailArrivalRoutingAllowsTrigger } from './mail-automation-routing.js'
 import { queueTriggerRun } from './trigger-run.js'
 import { queueWorkflowTriggerRun } from './workflow-trigger-run.js'
 import { EMAIL_RECEIVED_EVENT_TYPE } from './comms-arrival-triggers.js'
 import { canReceiveEmailArrival, loadEmailArrivalOwner } from './comms-arrival-access.js'
+import { readScopedEmailWatch, emailArrivalSenderFacts, emailReceiptPayloads,
+  type EmailArrivalReadDeps } from './email-trigger-arrival-matching.js'
 
 const matchesEventTriggerConfig = (
   config: unknown,
@@ -35,6 +37,7 @@ const matchesEventTriggerConfig = (
 export const dispatchEventTriggers = async (
   prisma: PrismaClient,
   input: TriggerEventDispatchJobPayload,
+  emailArrivalReadDeps: EmailArrivalReadDeps = {},
 ): Promise<void> => {
   const isMailArrival = input.eventType === EMAIL_RECEIVED_EVENT_TYPE
   const mail = isMailArrival && input.actorContext.actor.actorType === 'user'
@@ -108,6 +111,20 @@ export const dispatchEventTriggers = async (
     },
   })
 
+  const scoped = new Map<string, Awaited<ReturnType<typeof readScopedEmailWatch>>>()
+  if (mail && routing) for (const trigger of triggers) {
+    if (mailArrivalRoutingAllowsTrigger(routing, trigger) && matchesEventTriggerConfig(trigger.config,
+      input.eventType, input.payload) && await canReceiveEmailArrival(prisma, { ownerUserId: mail.ownerUserId,
+      organizationId: input.actorContext.tenant.organizationId, config: trigger.config,
+      targetChannelId: trigger.targetChannelId, teamId: mail.teamId, workflow: trigger.workflowInstallation !== null })) {
+      const watch = await readScopedEmailWatch(prisma, trigger, input.payload)
+      if (watch) scoped.set(trigger.id, watch)
+    }
+  }
+  const facts = scoped.size && mail ? await emailArrivalSenderFacts(prisma, { payload: input.payload,
+    organizationId: input.actorContext.tenant.organizationId, teamId: mail.teamId,
+    userId: mail.ownerUserId }, emailArrivalReadDeps) : null
+  const approvedAddresses = new Set([...scoped.values()].filter(watch => watch?.approved).map(watch => watch!.address))
   for (const trigger of triggers) {
     if (routing && !mailArrivalRoutingAllowsTrigger(routing, trigger)) continue
     if (mail && !(await canReceiveEmailArrival(prisma, {
@@ -122,10 +139,23 @@ export const dispatchEventTriggers = async (
       continue
     }
 
-    const dedupeKey = input.dedupeKey ? `event:${trigger.id}:${input.dedupeKey}` : undefined
+    const watch = scoped.get(trigger.id)
+    const source = EmailTriggerSourceSchema.safeParse(isJsonRecord(trigger.config) ? trigger.config['emailSource'] : null)
+    if (source.success && source.data.senderAccount && !watch) continue
+    if (source.success && isJsonRecord(trigger.config) && trigger.config['emailReplyBehavior'] === 'automatic'
+      && !watch?.approved) continue
+    // Only an approved scope owns an arrival over the owner's existing notification.
+    // Unmatched senders retain exactly the previous reader/notification policy.
+    const receiptPayloads = facts ? emailReceiptPayloads(input.payload, facts, fact => watch
+      ? fact.normal && fact.from === watch.address
+      : !fact.normal || !fact.from || !approvedAddresses.has(fact.from)) : [input.payload]
+    for (const receiptPayload of receiptPayloads) {
+    const suffix = receiptPayload['source'] === 'mailbox' && facts ? `:uid:${String(receiptPayload['uidFrom'])}` : ''
+    const dedupeKey = input.dedupeKey ? `event:${trigger.id}:${input.dedupeKey}${suffix}` : undefined
     const payload = {
       eventType: input.eventType,
-      ...input.payload,
+      ...receiptPayload,
+      ...(watch?.approved ? { emailReplyScopeHash: watch.scopeHash } : {}),
     }
 
     if (trigger.workflowInstallation) {
@@ -152,6 +182,7 @@ export const dispatchEventTriggers = async (
     const agent = trigger.agent
 
     await queueTriggerRun(prisma, {
+      emailArrivalReadDeps,
       dedupeKey,
       payload,
       source: input.source,
@@ -167,5 +198,6 @@ export const dispatchEventTriggers = async (
         type: trigger.type,
       },
     })
+    }
   }
 }

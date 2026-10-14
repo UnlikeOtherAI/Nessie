@@ -4,6 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "test:email-trigger-replies": "node --test --test-concurrency=1 --import tsx test/email-trigger-replies.test.ts",
     "test:tenant-handoff": "node --test --test-concurrency=1 --import tsx test/tenant-session-handoff.test.ts test/auth-tenant-handoff.test.ts test/refresh-cookie-slots.test.ts test/tenant-host-team-membership.test.ts test/tenant-host-sole-team.test.ts",
     "test:executor-cancellation": "node --test --test-concurrency=1 --import tsx test/executor-command-cancellation.test.ts test/executor-daemon-auth.test.ts test/executor-command-attachment-daemon.test.ts",
     "test:thought-steering": "node --test --test-concurrency=1 --import tsx test/run-steering-routes.test.ts test/thread-thinking-routes.test.ts test/message-wake-recovery.test.ts test/message-idempotency.test.ts test/message-create-atomicity.test.ts test/steering-chat-receipt-migration-postgres.test.ts",

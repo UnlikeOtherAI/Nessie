@@ -44,6 +44,7 @@ import {
 } from './agent-cards-prompt.js'
 import { resolveRunTeamId } from '../pa-tools/access.js'
 import { admitRunToolset, joinInOrder } from './run-setup-toolset.js'
+import { loadEmailReplyConfinement, emailReplyConfinementPrompt } from './email-trigger-reply-confinement.js'
 
 // Everything the agentic loop needs, assembled once: the agent's toolset, its
 // conversation window, recalled memories, any checkpoint left by an earlier
@@ -90,7 +91,8 @@ export const prepareRunExecution = async (
   },
 ): Promise<RunExecutionSetup> => {
   context.mailAutomation = await isUnattendedMailAutomation(deps, payload, context)
-  await prepareContinuationBrowserSessions(deps.cloudBrowser, context.run.continuationOfRunId)
+  context.emailTriggerReply = await loadEmailReplyConfinement(deps.prisma, context, payload) ?? undefined
+  if (!context.emailTriggerReply) await prepareContinuationBrowserSessions(deps.cloudBrowser, context.run.continuationOfRunId)
   // The reader needs nothing tool admission decides, and tool admission never
   // reads the sink the reader's window is checked against, so the UOA read
   // runs beside the whole of it.
@@ -112,6 +114,7 @@ export const prepareRunExecution = async (
     organizationId: context.channel.organizationId,
     runId: context.run.id,
     threadId: context.run.threadId,
+    ...(context.emailTriggerReply ? { withholdConversation: true } : {}),
     ...(admission.ticketWorkRun ? { ticketWorkAgentId: context.agent.id } : {}),
     ...(readsRoomHistoryAsRoom(runDelegationFacts(context), liveRequester)
       ? { addedRestriction: (scopes) => addedReplyRestriction(context, scopes) }
@@ -145,7 +148,7 @@ export const prepareRunExecution = async (
   // A customer's wake, and any untrusted event's wake, recalls nothing either:
   // what it answers from is what it reads through the tools it is allowed.
   const recall = !ticketWorkRecallSkipped(payload.actorContext) && !context.run.delegationInvocationId
-    && !admission.clientsReply && !admission.confined
+    && !admission.clientsReply && !admission.confined && !context.emailTriggerReply
   const privateTodoScope = privateTodoRecallScopeForTools(todoScope, context.channel.id, resolvedToolIds)
   // Mail is not a Message row, so a run woken by email would otherwise see only
   // the one-line reference. This is also where its disclosure scope is fed.
@@ -188,7 +191,7 @@ export const prepareRunExecution = async (
     // before setup could spend. Never repeat the conversation candidate claim:
     // a refused source/Goal handover must stay unclaimed. DeepWater launch
     // prompts remain byte-identical and exclude generic checkpoint injection.
-    input.isHandoffTurn
+    input.isHandoffTurn || context.emailTriggerReply
       ? Promise.resolve(null)
       : loadRunCheckpointForRun(deps.prisma, {
         agentId: context.agent.id,
@@ -256,7 +259,8 @@ export const prepareRunExecution = async (
     projectOperatorToolIds,
     liveRequester,
     executorToolset,
-    initialMessages: buildModelPrompt(conversation, context, input.prompt, memoryContext, {
+    initialMessages: buildModelPrompt(conversation, context, context.emailTriggerReply
+      ? `${input.prompt}\n\n${emailReplyConfinementPrompt(context.emailTriggerReply)}` : input.prompt, memoryContext, {
       interactive: payload.interactive,
       explicitGoalIntent,
       trigger: input.trigger,

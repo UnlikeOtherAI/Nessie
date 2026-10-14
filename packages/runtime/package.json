@@ -26,6 +26,7 @@
     }
   },
   "scripts": {
+    "test:email-trigger-replies": "node --test --test-concurrency=1 --import tsx test/builtin-email-trigger-tools.test.ts",
     "test:product-awareness": "node --test --import tsx test/product-awareness-wire.test.ts",
     "test:platform-skills": "node --test --test-concurrency=1 --import tsx test/builtin-tool-summaries.test.ts test/tool-catalog.test.ts test/tool-catalog-dynamic.test.ts test/tool-catalog-search.test.ts",
     "test:conversation-actions": "node --test --test-concurrency=1 --import tsx test/run-decisions.test.ts test/builtin-tool-summaries.test.ts",

@@ -195,6 +195,8 @@ export const processEmailClaim = async (deps: EmailProcessingDeps, claim: Claim)
           if (wake) await postReferenceAndWake(tx, deps, mailbox, source.conversation, {
             ...source, references: Array.isArray(source.referencesIds) ? source.referencesIds as string[] : [],
             toAddresses: [], ccAddresses: [], attachments: [], blockedRemoteContent: false, date: source.occurredAt,
+            // This stored reference does not retain original header multiplicity; it is never reply authority.
+            fromAddressCount: 0,
           } as ParsedEmail)
         })
       } catch {
