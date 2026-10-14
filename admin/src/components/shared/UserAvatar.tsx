@@ -2,6 +2,7 @@ import { useAuthedObjectUrl, useAuthedObjectUrlFromPath } from '../../lib/upload
 import { AvatarBadges } from './AvatarBadges'
 import { IdentityTile } from '../primitives/IdentityTile'
 import { identityInitials } from '../../lib/identity-shape'
+import { userDisplayLabel } from '../../lib/user-display-label'
 
 // Everything that can identify a picture for a user. Precedence: the picture
 // UnlikeOtherAI holds for them, then a locally uploaded attachment, then the
@@ -84,7 +85,7 @@ export const useResolvedAvatarUrl = (
 }
 
 type UserAvatarProps = AvatarSources & {
-  displayName: string
+  displayName: string | null
   token: string | null
   // Rendered edge length in pixels.
   size?: number
@@ -121,9 +122,9 @@ export const UserAvatar = ({
       background="var(--accent)"
       className={className}
       color="var(--on-accent)"
-      fallback={{ kind: 'initials', text: identityInitials(displayName) }}
+      fallback={{ kind: 'initials', text: identityInitials(displayName ?? '') }}
       imageUrl={url}
-      label={displayName}
+      label={userDisplayLabel(displayName)}
       size={size}
     />
   )

@@ -1,3 +1,4 @@
+import { userDisplayLabel } from '../../../lib/user-display-label'
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
@@ -103,7 +104,7 @@ export const AccountsSection = ({ onClose, open, token, user }: AccountsSectionP
         />
         <div className="min-w-0 flex-1">
           <div className="truncate text-[13px] font-semibold text-[color:var(--tx)]">
-            {user.displayName}
+            {userDisplayLabel(user.displayName)}
           </div>
           <div className="truncate text-[11px] text-[color:var(--tx3)]">{user.email}</div>
         </div>
@@ -142,7 +143,7 @@ export const AccountsSection = ({ onClose, open, token, user }: AccountsSectionP
               userId={account.user.id}
             />
             <span className="min-w-0 flex-1">
-              <span className="block truncate">{account.user.displayName}</span>
+              <span className="block truncate">{userDisplayLabel(account.user.displayName)}</span>
               <span className="block truncate text-[11px] text-[color:var(--tx3)]">
                 {account.user.email}
               </span>

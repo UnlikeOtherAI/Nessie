@@ -68,9 +68,11 @@ export const useSidebarDms = ({
   users,
 }: UseSidebarDmsInput): UseSidebarDmsResult => {
   const { t: agentT } = useTranslation('agents');
+  const { t: commonT } = useTranslation('common');
+  const missingNameLabel = commonT('unknownUser');
   const peopleDirectory = useMemo<SidebarPerson[]>(
-    () => resolvePeopleDirectory(me, users, channels),
-    [channels, me, users],
+    () => resolvePeopleDirectory(me, users, channels, missingNameLabel),
+    [channels, me, missingNameLabel, users],
   );
 
   const sidebarPeople = useMemo<SidebarPerson[]>(
