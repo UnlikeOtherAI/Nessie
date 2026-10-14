@@ -5,7 +5,9 @@ import { loadAgentToolCatalog } from '@nessie/team-admin'
 import { PEER_PROJECT_TOOL_IDS, resolveProjectDelegatedToolIds } from '../execute/run-tool-admission.js'
 import { runAgentCreateTool, runChannelCreateTool } from './provisioning.js'
 
-import { ORG_ID, PROJECT_ID, TEAM_ID, USER_ID, THREAD_ID, AGENT_ID, NEW_CHANNEL_ID, buildContext, rejection } from './provisioning-fixture.js'
+import {
+  ORG_ID, PROJECT_ID, TEAM_ID, USER_ID, THREAD_ID, AGENT_ID, NEW_CHANNEL_ID, buildContext, rejection, buildAgentRow,
+} from './provisioning-fixture.js'
 
 test('channel_create makes the acting user the owner of a channel in the run team', async () => {
   const created: Array<Record<string, unknown>> = []
