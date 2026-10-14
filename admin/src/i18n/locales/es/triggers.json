@@ -940,6 +940,14 @@
           "limit_reached": "El agente ya respondió tantas veces como permite una publicación en este periodo, así que no se activó."
         }
       }
+    },
+    "newsletter": {
+      "activity": {
+        "label": "Los destinatarios abren un boletín, hacen clic o se dan de baja",
+        "description": "Activa al agente con lo que hicieron los destinatarios de un boletín del que hace seguimiento desde la última vez: quién hizo clic en qué enlace, quién lo abrió, quién se dio de baja y por qué. Cada campaña tiene su propio hilo.",
+        "subject": "campaña",
+        "listensTo": "Los boletines de los que este agente hace seguimiento, elegidos en Clientes › Boletín"
+      }
     }
   },
   "emailReceived": {

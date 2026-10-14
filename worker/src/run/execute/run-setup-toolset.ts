@@ -8,6 +8,7 @@ import { BUILTIN_TOOL_DEFINITIONS } from '@nessie/runtime'
 import { TICKET_WORK_PURPOSE, type RunExecuteJobPayload } from '@nessie/schemas'
 import { launchConversationScope } from '../executor-host-output.js'
 import { runHasSocialReach } from '../social-comment-reach.js'
+import { newsletterRunAccess } from '../pa-tools/newsletter-access.js'
 import { buildRunMcpToolset } from './run-setup-mcp.js'
 import { hasPersonalAgentTodoScope, loadAgentTodoPromptFacts } from '@nessie/team-admin'
 import { isPersonalAssistantPresenceRun, resolveAgentTools } from '../tool-policy.js'
@@ -185,6 +186,7 @@ export const admitRunToolset = async (
         clientsReply,
         internalEvent,
         socialReach,
+        newsletterAccess: newsletterRunAccess(payload.actorContext),
         filesystemToolsWithoutRoots,
       })]),
     },

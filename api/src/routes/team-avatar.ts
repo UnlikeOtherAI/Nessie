@@ -76,7 +76,7 @@ const requireTeam = async (
  * here is not a refusal — it means only the `/domain/*` route is available, and
  * that route is legitimate (and is all a non-UOA deployment ever had).
  */
-const relayCredentials = (
+export const teamAvatarRelayCredentials = (
   actorContext: AuthorizedActionContext,
   team: UoaTeam,
   deps: UoaAvatarDeps,
@@ -173,7 +173,7 @@ export const registerTeamAvatarRoutes = (
       request,
       reply,
       team,
-      relayCredentials(actorContext, team, avatarDeps),
+      teamAvatarRelayCredentials(actorContext, team, avatarDeps),
     )
   })
 
@@ -192,14 +192,14 @@ export const registerTeamAvatarRoutes = (
       return sendAvatarNotFound(reply, NO_TEAM_MESSAGE)
     }
     // The picker reads teams the session is not standing in, so an
-    // assertion is only ever available for the active one. `relayCredentials`
+    // assertion is only ever available for the active one. `teamAvatarRelayCredentials`
     // supplies it there and falls back to `/domain/*` for the rest, which the
     // switcher already backstops with UOA's public team image.
     return relayTeamAvatar(
       request,
       reply,
       team,
-      relayCredentials(actorContext, team, avatarDeps),
+      teamAvatarRelayCredentials(actorContext, team, avatarDeps),
     )
   })
 
@@ -218,7 +218,7 @@ export const registerTeamAvatarRoutes = (
       const written = await putUoaTeamAvatar(
         team,
         image,
-        relayCredentials(actorContext, team, avatarDeps),
+        teamAvatarRelayCredentials(actorContext, team, avatarDeps),
       )
       if (!written) {
         return sendAvatarNotFound(reply, NO_TEAM_MESSAGE)
@@ -242,7 +242,7 @@ export const registerTeamAvatarRoutes = (
     try {
       const cleared = await deleteUoaTeamAvatar(
         team,
-        relayCredentials(actorContext, team, avatarDeps),
+        teamAvatarRelayCredentials(actorContext, team, avatarDeps),
       )
       if (!cleared) {
         return sendAvatarNotFound(reply, NO_TEAM_MESSAGE)

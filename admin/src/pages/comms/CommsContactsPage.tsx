@@ -47,6 +47,7 @@ type Criterion = 'team' | 'stage' | 'endpoint'
 export const CommsContactsPage = () => {
   const { t } = useTranslation('commsCrm')
   const { t: tComms } = useTranslation('comms')
+  const { t: tNewsletter } = useTranslation('commsNewsletter')
   const [params, setParams] = useSearchParams()
   const {
     canAddChannel,
@@ -329,6 +330,11 @@ export const CommsContactsPage = () => {
             // The list on screen is renamed and deleted here as well as from its sidebar row,
             // which a phone does not show beside the list.
             ...(openList ? [
+              // A list is who a newsletter goes to: the door opens New campaign with this list chosen.
+              {
+                href: `/comms/newsletter?new=1&list=${encodeURIComponent(openList.id)}`, id: 'newsletter-to-list',
+                kind: 'link' as const, label: tNewsletter('door.sendToList'), priority: 60,
+              },
               { id: 'rename-list', label: t('lists.rename.title'), onSelect: () => setRenaming(true), priority: 20 },
               { id: 'delete-list', label: t('lists.delete.action'), onSelect: () => setDeleting(true), priority: 10 },
             ] : []),

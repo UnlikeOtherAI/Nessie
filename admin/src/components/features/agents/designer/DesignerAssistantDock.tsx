@@ -5,6 +5,13 @@ type DesignerAssistantDockProps = {
   children: ReactNode
   onOpen: () => void
   open: boolean
+  /** What the closed dock's button says; absent, the Agent Designer's own label. */
+  openLabel?: string
+  /**
+   * False where the screen opens the dock from a control of its own, so a
+   * closed dock takes no room at all.
+   */
+  ownOpenButton?: boolean
 }
 
 /**
@@ -13,11 +20,13 @@ type DesignerAssistantDockProps = {
  * the conversation, so moving between tabs — or closing the dock and opening
  * it again — never loses it.
  */
-export const DesignerAssistantDock = ({ children, onOpen, open }: DesignerAssistantDockProps) => {
+export const DesignerAssistantDock = ({
+  children, onOpen, open, openLabel, ownOpenButton = true,
+}: DesignerAssistantDockProps) => {
   const { t } = useTranslation('agents')
   return (
   <>
-    {!open ? (
+    {!open && ownOpenButton ? (
       <button
         aria-controls="agent-designer-assistant-drawer"
         aria-expanded="false"
@@ -25,7 +34,7 @@ export const DesignerAssistantDock = ({ children, onOpen, open }: DesignerAssist
         onClick={onOpen}
         type="button"
       >
-        {t('designer.openAssistant')}
+        {openLabel ?? t('designer.openAssistant')}
       </button>
     ) : null}
     <aside

@@ -12,7 +12,7 @@
     "edit": "Modifica",
     "save": "Salva",
     "cancel": "Annulla",
-    "description": "Questi permessi valgono per le azioni del calendario su tua richiesta, mai per attività pianificate o automazioni. Una persona deve premere Invia per ogni email.",
+    "description": "Questi permessi valgono per le azioni del calendario su tua richiesta, mai per attività pianificate o automazioni. Questi permessi del calendario non autorizzano l’invio di email.",
     "empty": "Ancora nessuna attività.",
     "listLabel": "Permessi per le azioni del calendario",
     "revokeError": "Impossibile revocare il permesso."
@@ -184,7 +184,7 @@
     "decidesWithin": "Decide le azioni del calendario secondo la tua nota e chiede in caso di dubbi",
     "sendsWhenAsked": "Gestisce il calendario quando lo chiedi",
     "acting": "Assistenza calendario",
-    "description": "Questi permessi valgono per le azioni del calendario su tua richiesta, mai per attività pianificate o automazioni. Una persona deve premere Invia per ogni email.",
+    "description": "Questi permessi valgono per le azioni del calendario su tua richiesta, mai per attività pianificate o automazioni. Questi permessi del calendario non autorizzano l’invio di email.",
     "rowLabel": "Permessi per le azioni del calendario",
     "revoke": "Revocare",
     "edit": "Modificare",

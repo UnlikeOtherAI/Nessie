@@ -12,7 +12,7 @@
     "edit": "Bearbeiten",
     "save": "Speichern",
     "cancel": "Abbrechen",
-    "description": "Diese Berechtigungen gelten für Kalenderaktionen auf deine Bitte, nie für Zeitpläne oder Automatisierungen. Jede E-Mail muss ein Mensch mit Senden abschicken.",
+    "description": "Diese Berechtigungen gelten für Kalenderaktionen auf deine Bitte, nie für Zeitpläne oder Automatisierungen. Diese Kalenderberechtigungen erlauben keinen E-Mail-Versand.",
     "empty": "Noch nichts.",
     "listLabel": "Berechtigungen für Kalenderaktionen",
     "revokeError": "Die Erlaubnis konnte nicht widerrufen werden."
@@ -184,7 +184,7 @@
     "decidesWithin": "Entscheidet Kalenderaktionen nach deiner Notiz und fragt bei Unsicherheit",
     "sendsWhenAsked": "Führt Kalenderaktionen auf deine Bitte aus",
     "acting": "Kalenderassistenz",
-    "description": "Diese Berechtigungen gelten für Kalenderaktionen auf deine Bitte, nie für Zeitpläne oder Automatisierungen. Jede E-Mail muss ein Mensch mit Senden abschicken.",
+    "description": "Diese Berechtigungen gelten für Kalenderaktionen auf deine Bitte, nie für Zeitpläne oder Automatisierungen. Diese Kalenderberechtigungen erlauben keinen E-Mail-Versand.",
     "rowLabel": "Berechtigungen für Kalenderaktionen",
     "revoke": "Widerrufen",
     "edit": "Bearbeiten",

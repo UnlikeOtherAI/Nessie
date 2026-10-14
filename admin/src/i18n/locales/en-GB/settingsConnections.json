@@ -12,7 +12,7 @@
     "edit": "Edit",
     "save": "Save",
     "cancel": "Cancel",
-    "description": "These permissions apply to calendar actions when you ask, never to schedules or automations. A person must press Send for every email.",
+    "description": "These permissions apply to calendar actions when you ask, never to schedules or automations. These calendar permissions do not authorize sending email.",
     "empty": "Nothing yet.",
     "listLabel": "Calendar action permissions",
     "revokeError": "Could not revoke it."
@@ -184,7 +184,7 @@
     "decidesWithin": "Decides calendar actions within your note, and asks when unsure",
     "sendsWhenAsked": "Handles calendar actions whenever you ask",
     "acting": "Calendar assistance",
-    "description": "These permissions apply to calendar actions when you ask, never to schedules or automations. A person must press Send for every email.",
+    "description": "These permissions apply to calendar actions when you ask, never to schedules or automations. These calendar permissions do not authorize sending email.",
     "rowLabel": "Calendar action permissions",
     "revoke": "Revoke",
     "edit": "Edit",

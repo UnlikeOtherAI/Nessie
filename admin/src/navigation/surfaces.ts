@@ -449,6 +449,7 @@ export const SURFACES: Surface[] = [
 export const OUTSIDE_STACK_PATHS = [
   '/bootstrap',
   '/documents/:spaceId/:pageId',
+  '/newsletter/unsubscribe/:token',
   '/login',
   '/login/completing',
   '*',

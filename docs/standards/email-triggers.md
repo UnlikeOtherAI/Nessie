@@ -46,13 +46,16 @@ an explicit Inbox action that would send arrivals elsewhere. Options and saved
 results expose the root, explicit and effective Inbox actions and the generic
 reader wake, so choosing a root reader cannot imply it owns a conflicting Inbox.
 
-For an enrolled shared mailbox, draft or automatic replies call
+For an enrolled shared mailbox, Draft setup calls
 `setCommsEndpointAgentAccess`. Existing responder conflicts remain canonical:
 setup never demotes or replaces another primary agent. Clients replies use the
 agent's saved instructions; setup never rewrites those global instructions.
-Their source descriptor is derived from the real `draft`/`auto` role and links
+Their source descriptor presents Draft, including legacy `auto` rows, and links
 to `/comms/accounts/:endpointId`. It is not an `AgentTrigger` record or a second
-subscription. A configured role whose Inbox arrivals belong to a generic reader
+subscription. Ordinary email replies require human Send. Only an intentional
+Share answer can authorize the exact bound fresh customer-question reply
+without another Send; see [customer questions](connected-mailboxes.md#customer-questions-in-a-project-channel).
+A configured role whose Inbox arrivals belong to a generic reader
 or whose endpoint is read-only is presented as inactive for arrivals. Setup
 refuses that generic-reader conflict before changing a Clients role; it never
 clears Incoming mail actions implicitly.

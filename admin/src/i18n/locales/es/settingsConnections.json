@@ -12,7 +12,7 @@
     "edit": "Editar",
     "save": "Guardar",
     "cancel": "Cancelar",
-    "description": "Estos permisos se aplican a acciones del calendario cuando lo pides, nunca a tareas programadas ni automatizaciones. Una persona debe pulsar Enviar en cada correo.",
+    "description": "Estos permisos se aplican a acciones del calendario cuando lo pides, nunca a tareas programadas ni automatizaciones. Estos permisos del calendario no autorizan el envío de correos.",
     "empty": "Todavía nada.",
     "listLabel": "Permisos de acciones del calendario",
     "revokeError": "No se pudo revocar el permiso."
@@ -184,7 +184,7 @@
     "decidesWithin": "Decide acciones del calendario según tu nota y pregunta si tiene dudas",
     "sendsWhenAsked": "Gestiona el calendario cuando lo pides",
     "acting": "Ayuda con el calendario",
-    "description": "Estos permisos se aplican a acciones del calendario cuando lo pides, nunca a tareas programadas ni automatizaciones. Una persona debe pulsar Enviar en cada correo.",
+    "description": "Estos permisos se aplican a acciones del calendario cuando lo pides, nunca a tareas programadas ni automatizaciones. Estos permisos del calendario no autorizan el envío de correos.",
     "rowLabel": "Permisos de acciones del calendario",
     "revoke": "Revocar",
     "edit": "Editar",

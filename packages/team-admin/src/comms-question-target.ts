@@ -15,4 +15,4 @@ export const listCommsQuestionChannels = (
   }] },
   select: { id: true, label: true, project: { select: { name: true } } },
   orderBy: [{ label: 'asc' }, { id: 'asc' }],
-}).then(rows => rows.map(row => ({ id: row.id, label: row.label, project: row.project.name })))
+}).then(rows => rows.flatMap(row => row.project ? [{ id: row.id, label: row.label, project: row.project.name }] : []))
