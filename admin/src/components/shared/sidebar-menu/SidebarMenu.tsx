@@ -23,6 +23,7 @@ import {
 } from './model'
 import { SidebarMenuCollapse } from './SidebarMenuCollapse'
 import { SidebarMenuChildrenView } from './SidebarMenuList'
+import { SidebarRowMenu } from './SidebarRowMenu'
 
 type SidebarMenuProps = {
   expansion: SidebarMenuExpansionController
@@ -93,7 +94,9 @@ const Header = ({
       ) : (
         <h2 className="sidebar-menu-header-press" data-static="true">{title}</h2>
       )}
-      {header.action ? (
+      {header.menu ? (
+        <SidebarRowMenu icon="plus" items={header.menu.items} label={header.menu.label} rowId={`header:${group.id}`} />
+      ) : header.action ? (
         <button
           aria-label={header.action.label}
           className="sidebar-menu-control"

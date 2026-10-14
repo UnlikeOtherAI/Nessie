@@ -4,6 +4,7 @@ import {
   publishDeepCrmProductUpdated,
   type DeepCrmProjectionResult,
 } from '@nessie/mcp-manage'
+import type { Prisma, PrismaClient } from '@prisma/client'
 import type { FastifyInstance } from 'fastify'
 import { z } from 'zod'
 
@@ -54,6 +55,18 @@ const SelectBody = z.discriminatedUnion('provider', [
     dedicatedScopeConfirmed: z.literal(true),
   }).strict(),
 ])
+
+/**
+ * Whether anything local points into this CRM: a contact's record link, or a
+ * member of a contact list. Each holds a record id of this CRM and nothing
+ * else, so the same id under another CRM would name a different person or
+ * nobody; the team's CRM is not changed while one exists.
+ */
+const authorityIsReferenced = async (
+  client: PrismaClient | Prisma.TransactionClient, authorityId: string,
+): Promise<boolean> =>
+  await client.commsContactRecordLink.count({ where: { authorityId } }) > 0
+    || await client.commsContactListMember.count({ where: { authorityId } }) > 0
 
 type HubSpotProbe = (input: {
   accessToken: string
@@ -155,9 +168,7 @@ export const registerCommsCustomerAuthorityRoutes = (
       where: { organizationId_teamId: { organizationId: actor.tenant.organizationId, teamId: params.teamId } },
       select: { id: true, provider: true, providerAccountId: true },
     })
-    const hasLinks = currentAuthority && await deps.prisma.commsContactRecordLink.count({
-      where: { authorityId: currentAuthority.id },
-    }) > 0
+    const hasLinks = currentAuthority && await authorityIsReferenced(deps.prisma, currentAuthority.id)
     if (hasLinks && (body.provider !== 'hubspot' || currentAuthority?.provider !== 'hubspot')) {
       return sendApiError(reply, 409, 'CRM_AUTHORITY_POPULATED', 'A linked customer scope needs a reviewed migration to change CRM authority.')
     }
@@ -240,7 +251,7 @@ export const registerCommsCustomerAuthorityRoutes = (
         where: { organizationId_teamId: { organizationId: actor.tenant.organizationId, teamId: params.teamId } },
         select: { id: true, provider: true, providerAccountId: true },
       })
-      if (prior && await tx.commsContactRecordLink.count({ where: { authorityId: prior.id } }) > 0
+      if (prior && await authorityIsReferenced(tx, prior.id)
         && !(body.provider === 'hubspot' && prior.provider === 'hubspot'
           && prior.providerAccountId !== null && prior.providerAccountId === providerAccountId)) return null
       const authority = await tx.commsCrmAuthority.upsert({
