@@ -31,8 +31,10 @@ export const runEmailAccountClientsAccessTool = async (
   const principal = { organizationId: member.organizationId, userId: member.userId,
     uoaIdentity: member.actorContext.actionContext.uoaIdentity }
   const preparedUoaRead = await prepareUoaEntitlementRead(context.prisma, principal)
+  const readerAuthority: Parameters<typeof authorizeCommsEndpointReader>[3] = (readPrisma) =>
+    resolveLiveEntitlementDecision(readPrisma, principal, { preparedUoaRead })
   const authorize = (client: typeof context.prisma) => authorizeCommsEndpointReader(client, endpoint.id,
-    member.userId, (readPrisma) => resolveLiveEntitlementDecision(readPrisma, principal, { preparedUoaRead }))
+    member.userId, readerAuthority)
   if (await authorize(context.prisma) !== 'allowed') {
     throw new Error('That Clients channel is not available to manage in this team.')
   }
@@ -53,7 +55,7 @@ export const runEmailAccountClientsAccessTool = async (
       : args.mode !== undefined ? CommsAgentModeSchema.nullable().parse(args.mode) : current?.mode
     if (mode === undefined) throw new Error('Add this agent to Clients before configuring its question channel.')
     await setCommsEndpointAgentAccess(context.prisma, { organizationId: member.organizationId,
-      endpointId: endpoint.id, agentId, actorUserId: member.userId, mode,
+      endpointId: endpoint.id, agentId, actorUserId: member.userId, mode, readerAuthority,
       ...(args.questionChannelId !== undefined ? { questionChannelId: args.questionChannelId as string | null } : {}),
       authorize: async (tx, locked) => {
         if (locked.teamId !== member.teamId) return false
