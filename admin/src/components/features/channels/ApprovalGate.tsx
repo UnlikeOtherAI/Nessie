@@ -255,9 +255,6 @@ export const ApprovalGate = ({
           </button>
         </div>
       ) : null}
-      {active && clients.kind === 'unknown' ? <p role="status" className="mt-2 text-sm">
-        {t('child.approvalGate.approvalUnavailable')}
-      </p> : null}
       {active && isMailSend && mailDraft.data ? (
         <MailboxSendApprovalPreview draft={mailDraft.data} />
       ) : null}

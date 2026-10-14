@@ -189,7 +189,8 @@ export const ChannelMessageBody = ({
           {/* A card message's `content` is the same card rendered as plain text.
               Other clients and the model use it; the feed renders the card once. */}
           {creditRefusal ? <BillingRecoveryNotice /> : null}
-          <ApprovalGate metadata={message.metadata} messageContent={creditRefusal || carriesAgentCard || carriesWebSearchCard || carriesResearchCard || carriesTaskList
+          <ApprovalGate metadata={message.metadata}
+            messageContent={creditRefusal || carriesAgentCard || carriesWebSearchCard || carriesResearchCard || carriesTaskList
             || specialistTeam || outcomeJobId || voiceCall || readMailSurfaceDoorway(message.metadata) ? null : (
             <CollapsibleMessageText folded={folded}>
               <MessageMarkdown renderInlineText={renderContent}>
