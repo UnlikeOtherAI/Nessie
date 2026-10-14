@@ -27,6 +27,9 @@ from another channel or the team's setup project. Null is an exact scope value:
 physical/root joins compare it null-safely, while organisation, team, issuer and
 owner evidence remain required. A projectful admission cannot be claimed as
 project-free, or the reverse. Existing projectful origins remain immutable.
+Verify admission, signed root proof and cap registration with `test:run-billing-origin`
+on `@nessie/api`, `@nessie/runtime` and `@nessie/worker` through Turbo, with
+`DATABASE_URL` exported for the dedicated migrated test database.
 Historical or system work without a captured owner has no invented run origin;
 UOA must hold an enforced run cap until the evidence is complete. These are
 stable UOA references and product run metadata, not a second identity store.
