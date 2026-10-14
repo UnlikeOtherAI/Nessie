@@ -43,7 +43,8 @@ export const runEmailTriggerSetupTool = async (
   const output = write ? await configureEmailTrigger({ prisma: context.prisma,
     encryptionKeyRing: context.atRestEncryptionKeyRing ?? resolveWorkerAtRestKeyRing() }, viewer, member.actorContext,
   agentId, setup!)
-    : { agentId, ...options, sources: await readClientsEmailTriggerSources(context.prisma, viewer, agentId, member.actorContext),
+    : { agentId, ...options,
+      sources: await readClientsEmailTriggerSources(context.prisma, viewer, agentId, member.actorContext),
       watches: (await listAgentTriggers(context.prisma, agentId, {
         authorUserId: target?.agentKind === 'personal_assistant' ? member.userId : null, teamId: member.teamId }))
         .filter(trigger => Array.isArray(trigger.config?.events) && trigger.config.events.includes('comms.email.received')) }

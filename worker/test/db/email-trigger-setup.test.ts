@@ -67,7 +67,8 @@ runDatabaseTest('the live PA setup writer stamps an exact watch and preserves le
     config: { events: ['comms.email.received'], filter: { connectionId: account.id, source: 'mailbox' },
       prompt: 'Keep this earlier notification unchanged.', createdByUserId: user.id,
       launchOrigin: config['launchOrigin'] as never } } })
-  const again = JSON.parse((await runEmailTriggerSetupTool(context, { ...input, agentId: agent.id }, true)).outputPreview)
+  const explicit = await runEmailTriggerSetupTool(context, { ...input, agentId: agent.id }, true)
+  const again = JSON.parse(explicit.outputPreview)
   assert.equal(again.trigger.id, row.id, 'same source and destination reuse the existing real trigger')
   await prisma.agentTrigger.update({ where: { id: row.id }, data: { enabled: false, status: 'paused' } })
   const paused = JSON.parse((await runEmailTriggerSetupTool(context, input, true)).outputPreview)
