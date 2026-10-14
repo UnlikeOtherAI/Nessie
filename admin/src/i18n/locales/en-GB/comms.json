@@ -759,5 +759,12 @@
     "retry": "Retry instruction",
     "retryHelp": "Retry to recover this instruction before editing it.",
     "replyTarget": "Replying to this email"
+  },
+  "activityHistory": {
+    "work": "Work",
+    "started": "Started",
+    "updated": "Last update {{date}}",
+    "noUpdates": "No agent updates yet.",
+    "open": "Open {{title}}"
   }
 }

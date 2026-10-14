@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { MAX_PAGE_LIMIT } from './api.js'
 
 import { AgentVisibilitySchema, ChannelRecordSchema } from './team-records.js'
 
@@ -74,3 +75,14 @@ export const CommsAccountActivitySchema = z.object({
   threadId: z.string().uuid(), agentId: z.string().uuid().nullable(),
 }).strict()
 export type CommsAccountActivity = z.infer<typeof CommsAccountActivitySchema>
+
+/** Metadata only: internal kickoff prompts never appear in an account's history. */
+export const CommsActivityThreadSchema = z.object({
+  id: z.string().uuid(), title: z.string().nullable(), createdAt: z.string().datetime(),
+  lastUpdateAt: z.string().datetime().nullable(),
+}).strict()
+export type CommsActivityThread = z.infer<typeof CommsActivityThreadSchema>
+export const CommsActivityHistorySchema = z.object({
+  label: z.string(), threads: z.array(CommsActivityThreadSchema).max(MAX_PAGE_LIMIT),
+}).strict()
+export type CommsActivityHistory = z.infer<typeof CommsActivityHistorySchema>
