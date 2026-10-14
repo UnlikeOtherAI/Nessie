@@ -5,7 +5,7 @@ import { RunExecuteJobPayloadSchema } from '@nessie/schemas'
 import { configureEmailTrigger, emailTriggerReplyConsent, EmailTriggerReplyError } from '@nessie/team-admin'
 import { catalogContentDigest } from '@nessie/runtime'
 import { createPlatformSkill, createPlatformSkillPage, draftPlatformSkillSnapshot, getPlatformSkill,
-  publishPlatformSkill, saveAgentSkillPolicy } from '@nessie/knowledge'
+  publishPlatformSkill } from '@nessie/knowledge'
 import { EMAIL_REPLY_TEST_KEY, emailReplyFixture } from '../../../packages/team-admin/test/email-trigger-reply-fixture.js'
 import { createConsumedSourceSink } from '../../src/run/execute/disclosure-basis.js'
 import { prepareRunExecution } from '../../src/run/execute/run-setup.js'
@@ -51,9 +51,8 @@ dbTest('actual PA setup confines an approved arrival despite old private history
     digest: catalogContentDigest(snapshot), snapshot, requestKey: randomUUID(), requestedBy: f.owner.id,
     state: 'clean', model: 'synthetic-review', completedAt: new Date() } })
   await publishPlatformSkill(f.prisma, f.owner.id, skill.id, (await getPlatformSkill(f.prisma, skill.id)).revision)
-  const policy = await f.prisma.agentSkillPolicy.findUnique({ where: { agentId: f.agent.id } })
-  await saveAgentSkillPolicy(f.prisma, f.actor, f.agent.id, { mode: 'selected_only', revision: policy?.revision ?? 0,
-    selections: [{ skillId: skill.id, loadMode: 'always' }] })
+  // System-managed PA policy is immutable; its published platform defaults can still load on ordinary turns.
+  await f.prisma.platformSkill.update({ where: { id: skill.id }, data: { defaultLoadMode: 'always' } })
   await admitRunSkills(f.prisma, context)
   assert.ok(context.admittedSkillIds?.includes(skill.id), 'configured skill is admitted before scoped setup')
   const payload = RunExecuteJobPayloadSchema.parse({ runId: run.id, messageId: trigger.id, agentId: f.agent.id,
