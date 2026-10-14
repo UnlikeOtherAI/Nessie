@@ -181,7 +181,10 @@ export const documentsFinder = async (browser, { name, options }) => {
     REVIEW_THREAD, `${name}: a review the viewer may open leads to its thread`)
   assert.equal(await row(page, RELEASE_NOTES).getByTestId('document-review-badge').getAttribute('data-review-thread'),
     null, `${name}: a review the viewer may not open is text`)
-  const reads = [...(await fixtureState(page)).reads].sort()
+  const recorded = (await fixtureState(page)).reads
+  assert.equal(recorded.filter(path => path.startsWith('/api/knowledge-base/spaces?')).length, 1,
+    `${name}: one paged space index read`)
+  const reads = recorded.filter(path => path.startsWith(`${DOCS_SPACE}?`)).sort()
   assert.deepEqual(reads, [
     `${DOCS_SPACE}?`,
     `${DOCS_SPACE}?${[ARCHITECTURE, RELEASE_NOTES, ROADMAP].sort().join(',')}`,
