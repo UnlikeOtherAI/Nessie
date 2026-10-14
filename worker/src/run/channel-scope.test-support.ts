@@ -16,6 +16,16 @@ const matchesField = (value: unknown, condition: unknown): boolean => {
       // Prisma's SQL `<>` does not admit a NULL scalar. The caller must include its explicit NULL arm.
       case 'not': return value !== null && value !== undefined && !matchesField(value, operand)
       case 'in': assert.ok(Array.isArray(operand)); return operand.includes(value)
+      case 'contains': {
+        assert.equal(typeof operand, 'string')
+        if (typeof value !== 'string') return false
+        return filter.mode === 'insensitive'
+          ? value.toLowerCase().includes(String(operand).toLowerCase()) : value.includes(String(operand))
+      }
+      case 'mode':
+        assert.equal(operand, 'insensitive')
+        assert.equal(typeof filter.contains, 'string')
+        return true
       default: throw new Error(`Unmodelled scope filter operator: ${operator}`)
     }
   })

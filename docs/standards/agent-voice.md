@@ -68,6 +68,8 @@ resolve only the binding IDs admitted by the shared agent reader, inside the
 selected team. They never infer a binding from a matching room name.
 The focused `test:channel-scope` worker gate covers duplicate General rooms,
 project-qualified references and the real PostgreSQL ownership projection.
+Its finder fake applies the captured visibility/search predicates and canonical
+project selection, refusing unmodelled operators instead of returning all rows.
 The focused gate is `test:document-links` through Turbo for knowledge, API and
 worker, with an exclusive migrated `DATABASE_URL` exported and concurrency one;
 the worker must then be rebuilt.
