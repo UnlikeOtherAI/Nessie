@@ -23,7 +23,7 @@ export const prepareEmailTriggerReplyDispatch = async (
     approvedAt: { not: null }, revokedAt: null,
     OR: [{ expiresAt: null }, { expiresAt: { gt: new Date() } }],
   } })
-  // Private PA slots have no presence principal; ownership comes from this watch's captured authorizer and private home.
+  // Private PA slots have no presence principal. This watch's captured authorizer and private home establish ownership.
   if (!consent || !run || run.principalUserId !== null && run.principalUserId !== consent.ownerUserId) {
     throw new EmailTriggerReplyError()
   }
@@ -51,7 +51,8 @@ export const prepareEmailTriggerReplyDispatch = async (
     senderAccount: scope.senderAccount, ...(scope.projectId ? { projectId: scope.projectId } : {}),
   })
   if (emailReplyScopeHash(fresh.scope) !== consent.scopeHash) throw new EmailTriggerReplyError()
-  const trigger = await prisma.agentTrigger.findUnique({ where: { id: lineage.triggerId }, select: { status: true, enabled: true } })
+  const trigger = await prisma.agentTrigger.findUnique({ where: { id: lineage.triggerId },
+    select: { status: true, enabled: true } })
   if (trigger?.status !== 'active' || !trigger.enabled) throw new EmailTriggerReplyError()
 
   // Called immediately before the provider write, after credential and message reads.
@@ -73,7 +74,8 @@ export const prepareEmailTriggerReplyDispatch = async (
       await tx.$queryRaw`SELECT id FROM email_trigger_reply_consents WHERE id = ${consent.id}::uuid FOR UPDATE`
     }, async (tx, currentOwner) => {
       const current = await tx.emailTriggerReplyConsent.findUnique({ where: { id: consent.id } })
-      const active = await tx.agentTrigger.findUnique({ where: { id: lineage.triggerId }, select: { status: true, enabled: true } })
+      const active = await tx.agentTrigger.findUnique({ where: { id: lineage.triggerId },
+        select: { status: true, enabled: true } })
       if (!current?.approvedAt || current.revokedAt || current.expiresAt && current.expiresAt <= new Date()
         || current.scopeHash !== consent.scopeHash || active?.status !== 'active' || !active.enabled) {
         throw new EmailTriggerReplyError()

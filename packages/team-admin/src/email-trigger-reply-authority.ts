@@ -102,7 +102,9 @@ export const readEmailReplyAccount = async (
     if (receiving && resolveMailAutomationAction(row.mailAutomationSettings, owner.teamId, ['INBOX']) !== 'none') {
       throw new EmailTriggerReplyError()
     }
-    const { label: _label, mailAutomationSettings: _settings, ...route } = row
+    const route = { address: row.address, ownershipRevision: row.ownershipRevision, username: row.username,
+      imapHost: row.imapHost, imapPort: row.imapPort, imapSecurity: row.imapSecurity,
+      smtpHost: row.smtpHost, smtpPort: row.smtpPort, smtpSecurity: row.smtpSecurity }
     return { address: row.address.toLowerCase(), name: row.label || row.address, revision: row.ownershipRevision,
       definitionHash: createHash('sha256').update(stableJson(route)).digest('hex') }
   }
