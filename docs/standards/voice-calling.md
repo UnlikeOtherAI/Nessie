@@ -100,6 +100,9 @@ the source and rendered verification boundary.
   `buildSpeakingStyleBlock`, at the same trust tier as the system prompt —
   it is agent configuration, not conversation. Today's call target is always
   the `systemManaged` PA, so its own call still uses the deployment voice.
+  Cloning an ordinary agent retains both its selected voice and its speaking
+  manner as agent configuration; personal model subscriptions and host consent
+  remain nontransferable.
 - **The call record is one message in the assistant's voice.** A `user`-role
   record would structurally wake the PA (`resolvePersonalAssistantDecisions`
   replies to every human turn in a PA DM) and one message role cannot carry two

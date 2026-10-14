@@ -138,6 +138,10 @@ const switchTo = (
   projectId: overrides.projectId ?? fixture.projectId,
   teamId: fixture.teamId,
   userId: fixture.userId,
+}, {
+  authorizeUoa: async (_organizationId, identity) => identity
+    ? { status: 'allowed', role: 'member', externalTeamIds: [identity.teamId] }
+    : { status: 'forbidden' },
 })
 
 dbTest('a full member switches and gets a token carrying the new context', async () => {
@@ -232,6 +236,7 @@ dbTest('a UOA session cannot switch to a team its credential was not issued for'
     // `external_team_id` is unique, so the ids have to be per-run.
     const externalOrgId = `uoa-org-${randomUUID()}`
     const externalTeamId = `uoa-team-${randomUUID()}`
+    await prisma.organization.update({ where: { id: fixture.organizationId }, data: { externalOrgId } })
     await prisma.team.update({
       data: { externalOrgId, externalTeamId },
       where: { id: fixture.teamId },
@@ -249,7 +254,7 @@ dbTest('a UOA session cannot switch to a team its credential was not issued for'
       }),
       (error: unknown) =>
         error instanceof ActorContextSwitchError
-        && error.code === 'SSO_TEAM_REAUTH_REQUIRED',
+        && error.code === 'NOT_A_MEMBER',
     )
   })
 })
@@ -259,6 +264,7 @@ dbTest('a UOA session opens the team its credential was issued for', async () =>
     const fixture = await seed(prisma, { orgMember: true, projectMember: true, teamMember: true })
     const externalOrgId = `uoa-org-${randomUUID()}`
     const externalTeamId = `uoa-team-${randomUUID()}`
+    await prisma.organization.update({ where: { id: fixture.organizationId }, data: { externalOrgId } })
     await prisma.team.update({
       data: { externalOrgId, externalTeamId },
       where: { id: fixture.teamId },
@@ -282,9 +288,11 @@ dbTest('a UOA session opens the team its credential was issued for', async () =>
 dbTest('a non-UOA session cannot enter a UOA-bound team either', async () => {
   await withPrisma(async (prisma) => {
     const fixture = await seed(prisma, { orgMember: true, projectMember: true, teamMember: true })
+    const externalOrgId = `uoa-org-${randomUUID()}`
+    await prisma.organization.update({ where: { id: fixture.organizationId }, data: { externalOrgId } })
     await prisma.team.update({
       data: {
-        externalOrgId: `uoa-org-${randomUUID()}`,
+        externalOrgId,
         externalTeamId: `uoa-team-${randomUUID()}`,
       },
       where: { id: fixture.teamId },
@@ -298,7 +306,7 @@ dbTest('a non-UOA session cannot enter a UOA-bound team either', async () => {
       switchTo(prisma, fixture, { providerType: 'local-bootstrap' }),
       (error: unknown) =>
         error instanceof ActorContextSwitchError
-        && error.code === 'SSO_TEAM_REAUTH_REQUIRED',
+        && error.code === 'NOT_A_MEMBER',
     )
   })
 })
@@ -309,6 +317,20 @@ dbTest('a local-mode team is still enterable with a local session', async () => 
     // which is what stops the rule above from being a lock-out.
     const fixture = await seed(prisma, { orgMember: true, projectMember: true, teamMember: true })
     const { session } = await switchTo(prisma, fixture, { providerType: 'local-bootstrap' })
+    assert.equal(session.claims.team, fixture.teamId)
+  })
+})
+
+dbTest('team-only entry chooses an accessible project in the target team', async () => {
+  await withPrisma(async (prisma) => {
+    const fixture = await seed(prisma, { orgMember: true, projectMember: true, teamMember: true })
+    const { session } = await switchActorContext(prisma, {
+      buildSessionForUser: createSessionIssuers({ authSecret: AUTH_SECRET,
+        defaultProviderType: 'local-bootstrap', prisma, tokenTtlSeconds: 3600 }).buildSessionForUser,
+      currentClaims: claimsFor(fixture, 'local-bootstrap'),
+      organizationId: fixture.organizationId, teamId: fixture.teamId, userId: fixture.userId,
+    })
+    assert.equal(session.claims.proj, fixture.projectId)
     assert.equal(session.claims.team, fixture.teamId)
   })
 })

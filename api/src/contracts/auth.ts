@@ -104,7 +104,7 @@ export const UoaTeamSwitchRequestSchema = z.object({
  */
 export const SwitchContextBodySchema = z.object({
   organizationId: z.string().uuid(),
-  projectId: z.string().uuid(),
+  projectId: z.string().uuid().optional(),
   teamId: z.string().uuid(),
 })
 export type SwitchContextBody = z.infer<typeof SwitchContextBodySchema>

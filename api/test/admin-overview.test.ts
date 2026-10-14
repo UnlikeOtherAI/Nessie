@@ -341,21 +341,22 @@ test('teams whose DeepCRM sync needs a sign-in are counted; one names its team',
   const wheres: unknown[] = []
   const enablements = (teamIds: string[]) => ({
     productTeamEnablement: {
-      findMany: async (args: { where: unknown }) => {
+      findMany: async (args: { where: { teamId: string } }) => {
         wheres.push(args.where)
-        return teamIds.map((id) => ({ teamId: id }))
+        return teamIds.filter((id) => id === args.where.teamId).map((id) => ({ teamId: id }))
       },
     },
   }) as unknown as PrismaClient
-  assert.deepEqual(await deepCrmSyncNeedingReauthorization(enablements([teamId]), organizationId), {
+  assert.deepEqual(await deepCrmSyncNeedingReauthorization(enablements([teamId]), organizationId, teamId), {
     count: 1, kind: 'deep_crm_sync_needs_reauthorization', teamId,
   })
-  assert.deepEqual(await deepCrmSyncNeedingReauthorization(enablements([teamId, OTHER_TEAM]), organizationId), {
-    count: 2, kind: 'deep_crm_sync_needs_reauthorization',
+  assert.deepEqual(await deepCrmSyncNeedingReauthorization(enablements([teamId, OTHER_TEAM]), organizationId, teamId), {
+    count: 1, kind: 'deep_crm_sync_needs_reauthorization', teamId,
   })
-  assert.equal(await deepCrmSyncNeedingReauthorization(enablements([]), organizationId), null)
+  assert.equal(await deepCrmSyncNeedingReauthorization(enablements([OTHER_TEAM]), organizationId, teamId), null)
   assert.deepEqual(wheres[0], {
     organizationId,
+    teamId,
     productSlug: 'deep-crm',
     enabled: true,
     metadata: { path: ['sync', 'health'], equals: 'needs_reauthorization' },

@@ -100,10 +100,12 @@ export const readPendingInvitations = async (
 export const deepCrmSyncNeedingReauthorization = async (
   prisma: PrismaClient,
   organizationId: string,
+  teamId: string,
 ): Promise<Extract<AdminOverviewItem, { kind: 'deep_crm_sync_needs_reauthorization' }> | null> => {
   const teams = await prisma.productTeamEnablement.findMany({
     where: {
       organizationId,
+      teamId,
       productSlug: DEEP_CRM_PRODUCT_SLUG,
       enabled: true,
       metadata: { path: ['sync', 'health'], equals: 'needs_reauthorization' },
@@ -180,7 +182,9 @@ export const readAdminOverview = async (
       if (organisationModels) items.push(organisationModels)
     }
     items.push(...await teamModelsDisabledInUse(prisma, organizationId, viewer.teamId ?? NO_SELECTED_TEAM_ID))
-    const deepCrm = await deepCrmSyncNeedingReauthorization(prisma, organizationId)
+    const deepCrm = await deepCrmSyncNeedingReauthorization(
+      prisma, organizationId, viewer.teamId ?? NO_SELECTED_TEAM_ID,
+    )
     if (deepCrm) items.push(deepCrm)
   }
 

@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { createConnectionHydration } from '../src/realtime/connection-hydration.js'
 
 import type { RealtimeNotificationPayload, WsEventMessage } from '@nessie/runtime'
 import type { WsScope } from '@nessie/schemas'
@@ -241,6 +242,45 @@ const createUserConnection = (written: string[]): UserSseConnection => ({
   },
   scopes: channelScopes,
   userId: USER_ID,
+})
+
+test('upstream revocation gates both user-targeted notifications and LISTEN recovery on an existing stream', async () => {
+  const clock = createClock()
+  const uoaIdentity = { subject: 'person', organizationId: 'org-uoa', teamId: 'team-uoa', tokenVersion: 4 }
+  let live = true
+  const written: string[] = []
+  const delivery = createWsNotificationDelivery({
+    now: clock.now,
+    entitlements: { canAccessOrganizationEvent: async (viewer) => {
+      assert.deepEqual(viewer.uoaIdentity, uoaIdentity)
+      assert.equal(viewer.teamId, 'selected-team')
+      return live
+    } },
+  })
+  const connection = { ...createUserConnection(written), teamId: 'selected-team', uoaIdentity,
+    scopes: [{ kind: 'user' as const, organizationId: ORGANIZATION_ID, userId: USER_ID }] }
+  delivery.userSseConnections.add(connection)
+  const targeted = { kind: 'ws' as const, message: wsMessage, scopes: connection.scopes }
+  await delivery.deliverNotification(targeted)
+  assert.equal(written.length, 1)
+  live = false
+  clock.advancePastTtl()
+  await delivery.deliverNotification(targeted)
+  assert.equal(written.length, 1)
+  const hydration = createConnectionHydration({
+    threadSseConnections: delivery.threadSseConnections, userSseConnections: delivery.userSseConnections,
+    canDeliverUser: delivery.canDeliverUser,
+    transport: { listThreadEvents: async () => [], listRealtimeEventsAfter: async () => ({
+      truncated: false, events: [{ id: 1n, channelId: null, recipientUserId: USER_ID,
+        eventType: wsMessage.event, payload: wsMessage, createdAt: new Date() }],
+    }) },
+  })
+  await hydration.resyncRegisteredConnections()
+  assert.equal(written.length, 1, 'backlog recovery cannot bypass the upstream gate')
+  live = true
+  clock.advancePastTtl()
+  await delivery.deliverNotification(targeted)
+  assert.equal(written.length, 2, 'an upstream recovery resumes the existing stream')
 })
 
 test('a user stream burst costs one channel query, and still stops on revocation', async () => {
