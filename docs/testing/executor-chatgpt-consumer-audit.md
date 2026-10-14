@@ -12,15 +12,16 @@ compatibility remain required.
 | Conversation title | Capture omission atomically at send; unresolved/legacy source omits before private read | Team-admin producer and worker title deployment/input spies |
 | One-on-one judge | Personal source/current private choice omits before loading private window; structural routing remains | Worker one-on-one input/deployment spies |
 | Memory consolidation/extraction | Actual thread history containing personal source omits before transcript/judge/extract/embed | Paid current run plus earlier personal-source spies |
+| API post-commit memory capture | Use the send's committed source stamp in its returned read model; omit before deployment capture dependencies | Actual first custom/PA/Designer sends without Run pins, later paid choice and preserved ordinary deployment capture admission |
 | Builtin memory save/search | Unsupported requested capability refuses before raw capture/model clients | Actual builtin executor dependency-read spies |
 | Automatic recall and optional portrait | Omit raw deployment model/capture clients on admitted personal source | Builtin/recall dependency-read spies; requested portrait refuses |
 | Mandatory reviewer | Unsupported source keeps human approval | Reviewer unavailable fixture; no silent approval |
 | Context/Goal/compaction | Capture all controller/inherited/Goal receipts; preserve compaction lineage; exact source revalidation | Sealed input lineage and admission fixtures; broader Goal flows remain central checks |
-| Message embedding sweep/backfill | Remaining work: isolate private source before content read/transmission | Not complete |
+| Message embedding sweep/backfill | Monotonic metadata admission before content reads; delayed jobs and sweep retain omission | Actual PostgreSQL first-use, history, Save race and client-spy fixtures; migration 186000 passed central checks |
 | Background automation | Remaining work: explicit durable owner authorization and local consent revocation | Currently refused without an authorized producer |
 | Host/availability public reads | Exact role and selected-team cloud hosts; own private builtin source and computer doorway | Actual DB/public route read fixtures |
 | Atomic new private custom agent | Exact observed selection, private home and binding in one transaction; private draft catalogue independent of Ledger | DB activation/rollback and actual form keyboard journey with paid catalogue unavailable |
-| Agent core knowledge embedding | Remaining work: content-free admission before instructions/style indexing | Actual POST client-spy fixture in progress |
+| Agent core knowledge embedding | Metadata-only source admission before instruction/style indexing | Actual private-create POST/client spies, Save/source lock fixtures and installed core omission; migration 187000 passed central checks |
 | Private source presentation | Source-specific shared host repairs and effective PA/Designer funding before model labels | Headless 1280/390 creation, picker, computer and private source fixtures; nine focused UI regressions |
 
 
@@ -29,10 +30,10 @@ transaction, before any agent can be published on a default paid lane. Its API
 branch omits optional deployment avatar/style work. The private-create HTTP
 catalogue fixture throws if paid identity/subscription clients are reached; the
 DB fixtures check active exact-source binding/home publication and withdrawal
-rollback. Central execution of these new DB fixtures is still pending. The actual
+rollback. Central execution passed these DB fixtures. The actual
 creation form passed at 1280/390 with keyboard selection and audience switching;
 its final request contains only private observed-source selection fields. Core
-document embedding must also be fenced before production activation.
+document embedding uses the same source admission before content reads.
 
 
 Message send/completion, `message.embed`, embedding sweep and backfill now use
@@ -41,4 +42,11 @@ cover first-use private custom/PA/Designer choices without a Run pin or billing
 session, later paid-choice mutation, historical personal threads, both model
 Save/source-stamp lock orders, and preserved private Chinese/deployment routes.
 Content-read and embedding spies require zero private input/client calls. The
-new 186000 migration and fixtures await central generation/migration/testing.
+186000 and 187000 migrations and fixtures passed central generation/migration/testing.
+
+The installed real-API journey found post-commit memory capture still using
+deployment chat and embedding clients, although main and completion-review
+attempts used the personal source. Source stamping now updates the sender's
+returned message metadata, and shared API delivery omits automatic capture before
+reading those clients. The added `personal-message-delivery` fixtures and repaired
+installed journey must pass before this gap can be marked verified.

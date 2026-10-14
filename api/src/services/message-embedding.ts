@@ -1,4 +1,4 @@
-import type { Prisma } from '@prisma/client'
+import type { MessageEmbeddingSource, Prisma } from '@prisma/client'
 import { admitMessageEmbeddingSourceInTransaction, claimMessageEmbeddingInTransaction } from '@nessie/db'
 import type { AuthorizedActionContext, MessageEmbedOrigin } from '@nessie/schemas'
 
@@ -27,10 +27,14 @@ export const messageEmbeddingForSender = (
 export const claimSentMessageEmbedding = async (
   tx: Prisma.TransactionClient,
   embedding: MessageEmbeddingRequest | undefined,
-  message: { content: string; id: string },
+  message: { content: string; id: string; embeddingSource: MessageEmbeddingSource },
   organizationId: string,
 ): Promise<void> => {
-  if (!await admitMessageEmbeddingSourceInTransaction(tx, { id: message.id, organizationId })) return
+  const deploymentAllowed = await admitMessageEmbeddingSourceInTransaction(tx, { id: message.id, organizationId })
+  // Keep the post-commit read model on the source admitted with this send.
+  // Prisma's original create result predates the metadata-only source stamp.
+  message.embeddingSource = deploymentAllowed ? 'deployment' : 'omitted_private_source'
+  if (!deploymentAllowed) return
   if (!embedding) return
   await claimMessageEmbeddingInTransaction(tx, {
     content: message.content,
