@@ -52,14 +52,20 @@ const queueRecorder = () => {
 test('real Gmail arrivals enqueue only structural owner-attributed references without sender or content', async () => {
   const { prisma, payloads } = queueRecorder()
   const event = gmail('message-1')
+  const beforeArrival = Date.now()
   assert.equal(await dispatchEmailArrivals(prisma, connection, [event]), 1)
+  const afterArrival = Date.now()
   const job = TriggerEventDispatchJobPayloadSchema.parse(payloads[0])
   assert.equal(job.eventType, 'comms.email.received')
   assert.equal(job.actorContext.actor.actorId, connection.ownerUserId)
+  assert.equal(typeof job.payload.observedAt, 'string')
+  const observedAt = new Date(job.payload.observedAt as string).getTime()
+  assert.ok(observedAt >= beforeArrival && observedAt <= afterArrival, 'the receiver stamps current arrival time')
   assert.deepEqual(job.payload, {
     connectionId: connection.id, provider: 'google', threadId: 'thread-1', messageId: event.messageId,
     receivedAt: event.occurredAt, hasAttachments: false, folderIds: [],
     automationExcluded: false, excludedFolderIds: [],
+    observedAt: job.payload.observedAt,
   })
   for (const content of ['Customer Name', 'customer@example.test', 'Printer question', 'Private customer message']) {
     assert.equal(JSON.stringify(job).includes(content), false, 'durable jobs contain no sender or message content')
