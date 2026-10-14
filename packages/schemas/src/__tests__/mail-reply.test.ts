@@ -40,6 +40,7 @@ test('malformed, injected and multi-mailbox entries cannot become a guessed reci
 
 test('ordinary Reply all does not add addresses or a mode to the private automatic reply grant', () => {
   const reply = { text: 'Thanks', message: { kind: 'provider', messageId: 'message', threadId: 'thread' } }
+  assert.equal(EmailTriggerReplyInputSchema.safeParse(reply).success, true)
   for (const extra of [{ cc: ['copy@example.test'] }, { bcc: ['hidden@example.test'] }, { replyAll: true }]) {
     assert.equal(EmailTriggerReplyInputSchema.safeParse({ ...reply, ...extra }).success, false)
   }
