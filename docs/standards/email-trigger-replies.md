@@ -65,10 +65,23 @@ unrelated goals, browser/machine state or foreign tool context. It holds only
 the exact arrival read, reply and read-only project document operations. Project
 reads must name a project-visible space or page in the reviewed project; private
 spaces and other projects are refused before content is fetched. Only published
-project-visible document versions are admitted. Private conversation or private
+project-visible document versions are admitted. The space catalogue also names
+only currently readable project-visible spaces of that exact reviewed project;
+personal, agent-owned, restricted and unrelated space names remain withheld. Private conversation or private
 mail provenance is excluded even inside the selected project's space. Current
 owning-team/shared-mail provenance can accompany an actually read published
-document of that project; it never authorizes other team or mailbox reads. A trusted
+document of that project; it never authorizes other team or mailbox reads. A
+retained shared agent instruction scope is admitted only when the ordinary fresh
+viewer holds it and its current nondeleted, team-visible shared agent is bound to
+a public standard channel of that exact reviewed project. Private, deleted,
+foreign-team and unrelated agents remain refused. A newer hidden draft does not
+replace the selected published version or expose its metadata.
+Before SMTP/Gmail dispatch, every admitted document receipt must still match its
+version, content hash, current published pointer, space entitlement and source
+audience. The existing owner transaction reuses its prepared UOA proof; shared
+row locks on the version/page/space, project and instruction agent/binding/channel
+serialize source publication, privacy, transfer and deletion through the provider
+write. No identity network read runs inside these locks. A trusted
 arrival scope hash gates this frame, and continuations inherit only that same
 arrival's working context. The ordinary PA and notification paths keep their
 existing context and tools. A queued dedicated reply remains confined by its

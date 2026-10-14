@@ -218,6 +218,9 @@ const publishPage = async (
       orderBy: { versionNumber: 'desc' },
     })
     if (!latest) return null
+    if (input.expectedVersionId !== undefined && latest.id !== input.expectedVersionId) {
+      throw new KnowledgeConflictError('The draft changed since you reviewed it. Review the current draft before publishing.')
+    }
     await indexVersionChunks(tx, options, page, latest)
     const wasAlreadyPublished = page.status === 'published' && page.publishedVersionId === latest.id
     await tx.knowledgePage.update({

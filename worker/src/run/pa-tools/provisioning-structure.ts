@@ -124,7 +124,7 @@ const spaceLines = async (
     // Listing a space names it without reading it, as kb_list's catalogue
     // does; a folder's title is read out of its tree, and stamps like one.
     if (folders.length > 0) recordKnowledgeSpaceRead(context, [space])
-    for (const folder of folders) recordPageVersionRead(context, folder)
+    for (const folder of folders) await recordPageVersionRead(context, folder)
     return `- ${space.name} (spaceId=${space.id}, visibility=${space.visibility}) | top-level folders: `
       + (folders.length > 0
         ? folders.map((folder) => `${folder.title} (pageId=${folder.id})`).join(', ')

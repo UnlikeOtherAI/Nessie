@@ -74,16 +74,19 @@ export const emailReplyReadRefusal = async (prisma: PrismaClient, scope: EmailRe
   if (toolName === 'kb_page_read') {
     const page = typeof args.pageId === 'string' ? await prisma.knowledgePage.findFirst({ where: {
       id: args.pageId, deletedAt: null, space: { organizationId: scope.scope.launchOrigin.organizationId,
-        projectId: scope.scope.projectId, visibility: 'project', ownerAgentId: null, deletedAt: null },
+        projectId: scope.scope.projectId, visibility: 'project', ownerAgentId: null, userId: null,
+        privateToAgentId: null, sensitivityTier: { not: 'restricted' }, deletedAt: null },
     }, select: { id: true } }) : null
     return page ? null : EMAIL_REPLY_SCOPE_REFUSAL
   }
   if (toolName === 'kb_list' || toolName === 'kb_search') {
+    if (toolName === 'kb_list' && args.spaceId === undefined && args.taskId === undefined && args.projectId === undefined) return null
     if (args.taskId !== undefined || args.projectId !== undefined && args.projectId !== scope.scope.projectId
       || typeof args.spaceId !== 'string') return EMAIL_REPLY_SCOPE_REFUSAL
     const space = await prisma.knowledgeSpace.findFirst({ where: { id: args.spaceId,
       organizationId: scope.scope.launchOrigin.organizationId, projectId: scope.scope.projectId,
-      visibility: 'project', ownerAgentId: null, deletedAt: null }, select: { id: true } })
+      visibility: 'project', ownerAgentId: null, userId: null, privateToAgentId: null,
+      sensitivityTier: { not: 'restricted' }, deletedAt: null }, select: { id: true } })
     return space ? null : EMAIL_REPLY_SCOPE_REFUSAL
   }
   return null

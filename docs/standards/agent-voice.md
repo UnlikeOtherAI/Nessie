@@ -68,8 +68,8 @@ resolve only the binding IDs admitted by the shared agent reader, inside the
 selected team. They never infer a binding from a matching room name.
 The focused `test:channel-scope` worker gate covers duplicate General rooms,
 project-qualified references and the real PostgreSQL ownership projection.
-The focused non-DB gate is `test:document-links` through Turbo for
-`@nessie/worker`, with `DATABASE_URL` exported and concurrency two;
+The focused gate is `test:document-links` through Turbo for knowledge, API and
+worker, with an exclusive migrated `DATABASE_URL` exported and concurrency one;
 the worker must then be rebuilt.
 Successful document composition settles its final filename and authorized target
 in the same claim-fenced update as the saved page/version. Partial streaming
