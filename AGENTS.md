@@ -132,6 +132,9 @@ see [authentication](docs/deployment-modes-and-auth-spec/authentication.md#refre
 Live paired/voice admission, realtime freshness, selected-team directories, presence and import scopes use
 `test:identity-boundaries` through Turbo with an exclusive migrated `DATABASE_URL`; see
 [identity boundaries](docs/testing/identity-boundaries.md).
+Canonical current-self/profile and authenticated avatar reads use the focused
+`test:uoa-profile-consumers` Turbo gate; remaining UOA mirror retirement follows
+[the identity migration](docs/plans/2026-10-14-uoa-identity-retirement.md).
 
 Browser team-entry handoffs preserve the selected named-cookie sign-in across origins; the focused `test:tenant-handoff` Turbo gate and local headless `test:e2e:tenant-handoff` journey follow [tenant handoffs](docs/testing/tenant-session-handoff.md).
 

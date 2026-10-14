@@ -330,32 +330,33 @@ export const registerUserRoutes = (
 
   /**
    * Relay a member's UnlikeOtherAuthenticator avatar. UOA's avatar endpoint is
-   * authenticated with a server-side domain-hash secret, so the browser cannot
-   * fetch it directly; the API resolves the caller-visible UOA subject and
-   * streams the bytes back.
-   *
-   * Any authenticated actor may read any avatar in their own organization —
-   * avatars render everywhere, and the `ProductAccountLink` lookup is already
-   * organization-scoped. A user who never linked (or a deployment with no UOA)
-   * is a 404, which the client treats as "no such source" and falls through to
-   * its provider/Gravatar/initials chain.
+   * authenticated as the original current person. Self uses the canonical self
+   * image; other subjects require current exact-org reader admission and target
+   * provenance upstream. Bytes and misses are private/no-store.
    */
   app.get('/api/users/:userId/avatar', async (request, reply) => {
+    reply.header('cache-control', 'private, no-store')
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) {
       return reply
     }
 
     const { userId } = request.params as { userId: string }
-    const uoaSub = await resolveUoaAvatarSubject(prisma, {
-      organizationId: actorContext.tenant.organizationId,
+    const identity = actorContext.actionContext.uoaIdentity
+    // Every UOA image read is authorized as the original current person.
+    // Local no-IdP installations have no upstream avatar to relay.
+    if (!identity || actorContext.actor.actorType !== 'user') {
+      return sendAvatarNotFound(reply, 'This user has no UnlikeOtherAI avatar', 'private, no-store')
+    }
+    const uoaSub = userId === actorContext.actor.actorId ? identity.subject : await resolveUoaAvatarSubject(prisma, {
       userId,
     })
 
     let image = null
     try {
-      image = uoaSub ? await fetchUoaUserAvatar(uoaSub) : null
+      image = uoaSub ? await fetchUoaUserAvatar({ subject: uoaSub, identity }) : null
     } catch (error) {
+      if (sendMemberManagementError(request, reply, error, 'organization')) return reply
       if (error instanceof UoaAvatarUnavailableError) {
         request.log.warn({ err: error, userId }, 'uoa avatar relay failed')
         sendApiError(
@@ -370,8 +371,8 @@ export const registerUserRoutes = (
     }
 
     if (!image) {
-      return sendAvatarNotFound(reply, 'This user has no UnlikeOtherAI avatar')
+      return sendAvatarNotFound(reply, 'This user has no UnlikeOtherAI avatar', 'private, no-store')
     }
-    return sendAvatarImage(reply, image)
+    return sendAvatarImage(reply, image, 'private, no-store')
   })
 }

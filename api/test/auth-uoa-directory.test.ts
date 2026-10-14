@@ -8,6 +8,7 @@ import { MeResponseSchema } from '@nessie/schemas'
 
 import type { SessionTokenClaims } from '../src/auth/session.js'
 import { buildMeResponse } from '../src/services/auth.js'
+import { readCanonicalSelfFixture } from './fixtures/uoa-self-profile.js'
 import type { UoaTeamDirectory } from '../src/services/uoa-team-directory.js'
 import {
   clearUoaTeamDirectoryCache,
@@ -47,6 +48,7 @@ const user: User = {
   displayName: 'Ada L.',
   email: 'ada.lovelace@example.com',
   id: userId,
+  uoaSub: claims.uoaIdentity!.subject,
   passwordHash: null,
   preferences: null,
   pronouns: null,
@@ -167,7 +169,7 @@ test('a cached directory is served without touching the account link', async () 
     organizationName: 'Active org',
   }])
 
-  const me = await buildMeResponse(prisma, user, claims, config, noUoaDeps)
+  const me = await buildMeResponse(prisma, user, claims, config, noUoaDeps, readCanonicalSelfFixture)
 
   assert.deepEqual(me.uoaTeams, [
     {
@@ -228,7 +230,7 @@ test('an invitation from another organisation is served, and names it', async ()
     organizationName: 'Alpha Team',
   }])
 
-  const me = await buildMeResponse(prisma, user, claims, config, noUoaDeps)
+  const me = await buildMeResponse(prisma, user, claims, config, noUoaDeps, readCanonicalSelfFixture)
 
   assert.deepEqual(me.uoaPendingInvites, [{
     inviteId: 'invite-bravo-three',
@@ -254,7 +256,7 @@ test('a cold cache degrades to the local Team → UOA team mapping', async () =>
     organizationName: 'Nessie Works',
   }])
 
-  const me = await buildMeResponse(prisma, user, claims, config, noUoaDeps)
+  const me = await buildMeResponse(prisma, user, claims, config, noUoaDeps, readCanonicalSelfFixture)
 
   // Label comes from the local team name and the avatar from UOA's
   // deterministic per-team image URL; the org name is simply unknown until the
@@ -274,7 +276,7 @@ test('a cold cache degrades to the local Team → UOA team mapping', async () =>
 
 test('a person with no locally materialized team gets no directory', async () => {
   clearUoaTeamDirectoryCache()
-  const me = await buildMeResponse(makePrisma(), user, claims, config, noUoaDeps)
+  const me = await buildMeResponse(makePrisma(), user, claims, config, noUoaDeps, readCanonicalSelfFixture)
   assert.equal(me.uoaTeams, undefined)
 })
 
@@ -363,7 +365,7 @@ test('a directory older than the freshness bound is re-read before /auth/me answ
     resolveHost: async () => ['93.184.216.34'],
   }
 
-  const me = await buildMeResponse(prisma, user, claims, config, deps)
+  const me = await buildMeResponse(prisma, user, claims, config, deps, readCanonicalSelfFixture)
 
   assert.equal(calls, 1)
   assert.deepEqual(me.uoaPendingInvites, [{
@@ -375,7 +377,7 @@ test('a directory older than the freshness bound is re-read before /auth/me answ
   }])
 
   // The rewritten copy is now current, so the next answer costs no UOA read.
-  const again = await buildMeResponse(prisma, user, claims, config, deps)
+  const again = await buildMeResponse(prisma, user, claims, config, deps, readCanonicalSelfFixture)
   assert.equal(calls, 1)
   assert.deepEqual(again.uoaPendingInvites, me.uoaPendingInvites)
   clearUoaTeamDirectoryCache()
@@ -406,7 +408,7 @@ test('a UOA outage answers /auth/me from the cached copy', async () => {
       status: 503, headers: { 'content-type': 'application/json' },
     })) as Parameters<typeof buildMeResponse>[4]['fetchImpl'],
     resolveHost: async () => ['93.184.216.34'],
-  })
+  }, readCanonicalSelfFixture)
 
   assert.deepEqual(me.uoaPendingInvites, cached.pendingInvites)
   assert.deepEqual(readUoaTeamDirectory(userId), cached)
