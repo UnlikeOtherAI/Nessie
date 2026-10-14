@@ -1,6 +1,7 @@
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native'
 import type { NativeCopy } from '../i18n/native'
 import type { NativeShellPresentation } from './native-shell-presentation'
+import { isDark } from '../lib/webview-inject'
 
 type Props = {
   copy: NativeCopy['connection']
@@ -10,11 +11,15 @@ type Props = {
 }
 
 /** Native UI stays available even when the hosted admin cannot load. */
-export const NativeConnectionRecovery = ({ copy, onRetry, presentation, retrying }: Props): React.JSX.Element => (
+export const NativeConnectionRecovery = ({ copy, onRetry, presentation, retrying }: Props): React.JSX.Element => {
+  const dark = isDark(presentation.background)
+  const text = presentation.pageOwnsChrome ? presentation.phoneText : dark ? '#f4f4f5' : '#27231f'
+  const muted = presentation.pageOwnsChrome ? presentation.phoneTextMuted : dark ? '#b4b8c0' : '#74665b'
+  return (
   <View style={[styles.screen, { backgroundColor: presentation.background }]}>
     <View style={styles.content}>
-      <Text accessibilityRole="header" style={[styles.title, { color: presentation.phoneText }]}>{copy.title}</Text>
-      <Text style={[styles.description, { color: presentation.phoneTextMuted }]}>{copy.description}</Text>
+      <Text accessibilityRole="header" style={[styles.title, { color: text }]}>{copy.title}</Text>
+      <Text style={[styles.description, { color: muted }]}>{copy.description}</Text>
       <Pressable accessibilityRole="button" accessibilityState={{ busy: retrying, disabled: retrying }}
         disabled={retrying} onPress={onRetry}
         style={[styles.button, { backgroundColor: presentation.strongAccent }]}>
@@ -26,6 +31,7 @@ export const NativeConnectionRecovery = ({ copy, onRetry, presentation, retrying
     </View>
   </View>
 )
+}
 
 const styles = StyleSheet.create({
   screen: { ...StyleSheet.absoluteFillObject, alignItems: 'center', justifyContent: 'center', padding: 24 },
