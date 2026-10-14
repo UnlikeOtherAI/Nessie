@@ -225,6 +225,10 @@ export * from './comms-crm-records.js'
 
 export * from './comms-customer-imports.js'
 export * from './comms-contact-lists.js'
+export * from './newsletter.js'
+export * from './newsletter-email.js'
+export * from './newsletter-email-render.js'
+export * from './newsletter-fonts.js'
 export * from './comms-import-sources.js'
 
 export * from './subscription-model-catalog.js'
