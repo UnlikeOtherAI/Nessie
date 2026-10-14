@@ -47,6 +47,7 @@ export const emailReplyConsentGet = (url: URL): unknown => {
 export const emailReplyConsentPost = (path: string, body: Record<string, unknown>): unknown => {
   if (!path.startsWith(`/api/triggers/${ID}/email-replies/`)) return undefined
   window.__emailReplyConsentWrites.push({ path, body })
+  if (params.get('refuseWrite') === '1') throw new ApiClientError('Not allowed', 'FORBIDDEN', 403)
   if (path.endsWith('/request')) { state = 'pending'; projectId = body.projectId as string | undefined }
   if (path.endsWith('/approve')) {
     state = 'active'; expiresAt = body.duration === 'forever' ? null : '2026-10-14T08:10:00.000Z'

@@ -46,4 +46,19 @@ export const emailReplyConsentFlow = async (browser, { name, options }) => {
     await denied.page.screenshot({ path: resolve(SHOTS, `email-reply-denied-${options.viewport.width}.png`) })
     assert.deepEqual(denied.errors, [])
   } finally { await denied.context.close() }
+  const refusedWrite = await openPage(browser, options, 'email-consent&permission=pending&refuseWrite=1')
+  try {
+    const section = refusedWrite.page.locator('section', {
+      has: refusedWrite.page.getByRole('heading', { name: 'Automatic replies', exact: true }),
+    })
+    await section.getByRole('button', { name: 'Allow automatic replies', exact: true }).click()
+    await section.getByRole('alert').waitFor()
+    await section.getByText('Awaiting your review', { exact: true }).waitFor()
+    assert.equal(await section.getByText('Allowed', { exact: true }).count(), 0)
+    assert.equal((await refusedWrite.page.evaluate(() => window.__emailReplyConsentWrites)).length, 1)
+    await refusedWrite.page.screenshot({
+      path: resolve(SHOTS, `email-reply-activation-refused-${options.viewport.width}.png`),
+    })
+    assert.deepEqual(refusedWrite.errors, [])
+  } finally { await refusedWrite.context.close() }
 }

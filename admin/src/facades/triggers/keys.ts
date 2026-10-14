@@ -11,4 +11,5 @@ export const triggerKeys = {
   // disabled render and an enabled one agree on cache identity.
   history: (triggerId: string | undefined, limit: number) =>
     ['triggers', triggerId, 'history', limit] as const,
+  emailReplyConsent: (triggerId: string) => ['triggers', triggerId, 'email-replies'] as const,
 }
