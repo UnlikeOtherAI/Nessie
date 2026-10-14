@@ -79,6 +79,18 @@ export const verifyFirstMessages = async ({ page, origin, artifacts, control }) 
     await page.waitForURL('**/comms/conversations/*')
     assert.equal(new URL(page.url()).searchParams.get('endpoint'), account.id)
   }
+  const numberPath = origin + '/api/sms/numbers/fabd48a1-edf1-4c02-8d96-149f39809735/pause'
+  const number = async () => (await (await page.request.get(origin + '/api/sms/directory')).json()).data.numbers
+    .find((row) => row.id === 'fabd48a1-edf1-4c02-8d96-149f39809735')
+  const paused = await page.request.post(numberPath, { data: { revision: (await number()).revision, paused: true } })
+  assert.equal(paused.status(), 200)
+  await page.goto(origin + '/comms/inbox?view=all&endpoint=' + smsEndpointId)
+  const unavailable = page.getByRole('button', { name: 'New text message', exact: true })
+  await unavailable.waitFor()
+  assert.equal(await unavailable.isEnabled(), false, 'Unavailable sending keeps a visible action with its explanation')
+  assert.equal(await unavailable.getAttribute('title'), 'This account cannot send right now.')
+  const resumed = await page.request.post(numberPath, { data: { revision: (await number()).revision, paused: false } })
+  assert.equal(resumed.status(), 200)
   await page.unroute(list)
   interceptActivity = false
 }

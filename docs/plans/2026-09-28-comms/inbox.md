@@ -6,6 +6,14 @@ document wins; when the code and this document disagree, the code wins and
 the deviation is reported. Built on branch `claude/clients-inbox`; each place
 where the build departs from the text below is marked **As built**.
 
+**As built (first messages, 2026-10-14):** the inbox header offers New message
+for sendable SMS/email accounts. An account filter fixes From, and its compose
+action is reachable with no conversations. SMS allocations grant their creator
+the initial sending role; original allocators can repair an older omitted grant
+without undoing an explicit revocation. First email reuses the shared-mail reply
+transport and preserves RFC reply continuity. See
+[first-message verification](../../testing/clients-first-messages.md).
+
 The user asked for the Inbox to work like Respond.io's: a compact
 conversation list with message previews, a one-row conversation header, chat
 bubbles, and one reply card. Behaviour stays the same: claiming, assignment,
