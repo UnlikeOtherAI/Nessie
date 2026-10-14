@@ -278,3 +278,10 @@ product-owned scope never becomes a human administrator role.
 `storeInstanceSecret` takes the complete resolved access and refuses an
 unreachable instance before writing to the vault. Narrow credential placement
 does not substitute for instance reach.
+
+Conversational credential recovery prepares live UOA admission before taking
+claim/grant locks and rechecks the opaque receipt inside them. Manual, Apps and
+worker probes carry the admitted selected team through credential resolution,
+so a valid team API-key override is used both to present recovery and to verify
+it. Probes without a team retain their existing credential chain; OAuth and
+bearer credentials stay effective-user scoped. See [boundary verification](../testing/audit-boundaries.md).

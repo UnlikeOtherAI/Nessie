@@ -105,7 +105,7 @@ Export an exclusive migrated `DATABASE_URL`, `TZ=UTC` and the hosted fixture
 encryption ring from the testing standard, then run:
 
 ```text
-pnpm exec turbo run test:audit-boundaries --filter=@nessie/api --filter=@nessie/admin --filter=@nessie/knowledge --filter=@nessie/worker --concurrency=1
+pnpm exec turbo run test:audit-boundaries --filter=@nessie/api --filter=@nessie/admin --filter=@nessie/knowledge --filter=@nessie/worker --filter=@nessie/mcp-manage --concurrency=1
 ```
 
 The suite covers signed webhook formatting/public admission/rate limits,
@@ -161,3 +161,10 @@ the admitted instance scope and selected-team override. Denial or authority
 outage leaves the request intact and discloses no recovery state; the next
 read or maintenance sweep retries. Human card placements and masked repair
 submissions take their role from live API admission before scope derivation.
+
+Recovery claim/grant transactions consume a fresh opaque prepared UOA receipt;
+HTTP admission runs before their locks, while subject/epoch/binding and team
+references are checked again inside them. Probe callers with admitted team
+context use that team’s API-key override consistently with recovery reads.
+Absent team context preserves the prior user/organization/default chain; OAuth
+probes remain confined to their effective user’s own override.
