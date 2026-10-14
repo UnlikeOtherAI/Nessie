@@ -9,7 +9,7 @@ import type {
 
 import type { NewsletterDb } from './newsletter-campaign-view.js'
 import { NewsletterError, type NewsletterScope } from './newsletter-errors.js'
-import { requireNewsletterAgent } from './newsletter-senders.js'
+import { chooseNewsletterFollowUpAgent } from './newsletter-follow-up.js'
 
 /**
  * What every newsletter of a team shares (docs/standards/newsletter.md →
@@ -115,28 +115,30 @@ export const updateNewsletterSettings = async (
   scope: NewsletterScope,
   patch: NewsletterSettingsUpdate,
 ): Promise<NewsletterSettings> => {
-  const current = await prisma.newsletterSettings.findFirst({
-    where: { organizationId: scope.organizationId, teamId: scope.teamId },
-    select: { defaultAgentId: true },
-  })
-  if (patch.defaultAgentId && patch.defaultAgentId !== current?.defaultAgentId) {
-    await requireNewsletterAgent(prisma, scope, patch.defaultAgentId)
-  }
-  if (patch.picturesFolder && !await findNewsletterPicturesFolder(prisma, scope, patch.picturesFolder)) {
-    throw new NewsletterError('NEWSLETTER_PICTURES_FOLDER_NOT_FOUND', 'Folder not found')
-  }
-  const changes = {
-    ...(patch.defaultAgentId !== undefined ? { defaultAgentId: patch.defaultAgentId } : {}),
-    ...(patch.picturesFolder !== undefined ? {
-      picturesFolderPageId: patch.picturesFolder?.pageId ?? null,
-      picturesSpaceId: patch.picturesFolder?.spaceId ?? null,
-    } : {}),
-    ...(patch.postalAddress !== undefined ? { postalAddress: patch.postalAddress } : {}),
-  }
-  await prisma.newsletterSettings.upsert({
-    where: { teamId: scope.teamId },
-    create: { organizationId: scope.organizationId, teamId: scope.teamId, ...changes },
-    update: changes,
+  await prisma.$transaction(async (tx) => {
+    const current = await tx.newsletterSettings.findFirst({
+      where: { organizationId: scope.organizationId, teamId: scope.teamId },
+      select: { defaultAgentId: true },
+    })
+    if (patch.defaultAgentId && patch.defaultAgentId !== current?.defaultAgentId) {
+      await chooseNewsletterFollowUpAgent(tx, scope, patch.defaultAgentId)
+    }
+    if (patch.picturesFolder && !await findNewsletterPicturesFolder(tx, scope, patch.picturesFolder)) {
+      throw new NewsletterError('NEWSLETTER_PICTURES_FOLDER_NOT_FOUND', 'Folder not found')
+    }
+    const changes = {
+      ...(patch.defaultAgentId !== undefined ? { defaultAgentId: patch.defaultAgentId } : {}),
+      ...(patch.picturesFolder !== undefined ? {
+        picturesFolderPageId: patch.picturesFolder?.pageId ?? null,
+        picturesSpaceId: patch.picturesFolder?.spaceId ?? null,
+      } : {}),
+      ...(patch.postalAddress !== undefined ? { postalAddress: patch.postalAddress } : {}),
+    }
+    await tx.newsletterSettings.upsert({
+      where: { teamId: scope.teamId },
+      create: { organizationId: scope.organizationId, teamId: scope.teamId, ...changes },
+      update: changes,
+    })
   })
   return readNewsletterSettings(prisma, scope)
 }
@@ -148,20 +150,22 @@ export const setNewsletterListAgent = async (
   listId: string,
   agentId: string | null,
 ): Promise<NewsletterSettings> => {
-  const list = await prisma.commsContactList.findFirst({
-    where: { id: listId, organizationId: scope.organizationId, teamId: scope.teamId },
-    select: { id: true, newsletterAgent: { select: { agentId: true } } },
-  })
-  if (!list) throw new NewsletterError('NEWSLETTER_LIST_NOT_FOUND', 'Contact list not found')
-  if (!agentId) {
-    await prisma.newsletterListAgent.deleteMany({ where: { listId: list.id } })
-  } else {
-    if (agentId !== list.newsletterAgent?.agentId) await requireNewsletterAgent(prisma, scope, agentId)
-    await prisma.newsletterListAgent.upsert({
+  await prisma.$transaction(async (tx) => {
+    const list = await tx.commsContactList.findFirst({
+      where: { id: listId, organizationId: scope.organizationId, teamId: scope.teamId },
+      select: { id: true, newsletterAgent: { select: { agentId: true } } },
+    })
+    if (!list) throw new NewsletterError('NEWSLETTER_LIST_NOT_FOUND', 'Contact list not found')
+    if (!agentId) {
+      await tx.newsletterListAgent.deleteMany({ where: { listId: list.id } })
+      return
+    }
+    if (agentId !== list.newsletterAgent?.agentId) await chooseNewsletterFollowUpAgent(tx, scope, agentId)
+    await tx.newsletterListAgent.upsert({
       where: { listId: list.id },
       create: { agentId, listId: list.id, organizationId: scope.organizationId, teamId: scope.teamId },
       update: { agentId },
     })
-  }
+  })
   return readNewsletterSettings(prisma, scope)
 }

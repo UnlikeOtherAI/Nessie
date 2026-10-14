@@ -1,6 +1,8 @@
 import { Prisma } from '@prisma/client'
 import { NEWSLETTER_ACTIVITY_EVENT } from '@nessie/schemas'
 
+import { NewsletterError, type NewsletterScope } from './newsletter-errors.js'
+import { requireNewsletterAgent } from './newsletter-senders.js'
 import { mergeTriggerConfigPreservingIdentity } from './trigger-config-identity.js'
 import { TriggerConfigRefusalError } from './trigger-config-refusal.js'
 import { internalEventConfigAsInput, resolveInternalEventTrigger } from './trigger-internal-event-config.js'
@@ -88,4 +90,25 @@ export const ensureNewsletterFollowUpTrigger = async (
     select: { id: true },
   })
   return { triggerId: created.id, change: 'created' }
+}
+
+/**
+ * A follow-up agent chosen — the team's default, a list's or a campaign's —
+ * in the transaction that stores the choice: it must be one the person may
+ * choose (`requireNewsletterAgent`), and it then holds the trigger that wakes
+ * it. An agent that cannot hold one is refused the same way as one that may
+ * not be chosen.
+ */
+export const chooseNewsletterFollowUpAgent = async (
+  tx: Prisma.TransactionClient,
+  scope: NewsletterScope,
+  agentId: string,
+): Promise<void> => {
+  await requireNewsletterAgent(tx, scope, agentId)
+  try {
+    await ensureNewsletterFollowUpTrigger(tx, { ...scope, agentId })
+  } catch (error) {
+    if (!(error instanceof TriggerConfigRefusalError)) throw error
+    throw new NewsletterError('NEWSLETTER_AGENT_NOT_ALLOWED', 'This agent cannot follow up on newsletters')
+  }
 }

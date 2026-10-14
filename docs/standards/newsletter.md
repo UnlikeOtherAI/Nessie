@@ -369,9 +369,11 @@ campaign's row lock.
 
 - **Choosing the agent is the whole setup.** The write that names an agent —
   the team's default, a list's, a campaign's — calls
-  `ensureNewsletterFollowUpTrigger` (`@nessie/team-admin`) in its own
-  transaction, and the agent then holds an enabled `newsletter.activity`
-  trigger, installed by the person who chose it. It is on the agent's
+  `chooseNewsletterFollowUpAgent` (`@nessie/team-admin`) in its own
+  transaction: the agent must be one the person may choose, and it then
+  holds an enabled `newsletter.activity` trigger
+  (`ensureNewsletterFollowUpTrigger`), installed by the person who chose it.
+  An agent that cannot hold one is refused as `NEWSLETTER_AGENT_NOT_ALLOWED`. It is on the agent's
   Triggers page, which is where its standing instructions are written. An
   agent holds one such trigger; a team agent that is not archived may hold
   it, and nobody else. Choosing an agent whose trigger was paused, or stopped

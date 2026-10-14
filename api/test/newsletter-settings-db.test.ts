@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 
 import {
+  NEWSLETTER_ACTIVITY_EVENT,
   NewsletterAgentsResponseSchema,
   NewsletterRecordStandingSchema,
   NewsletterSendersResponseSchema,
@@ -36,6 +37,15 @@ dbTest('settings are the team’s: the footer’s address and who follows up, by
 
   const forList = await f.send('PUT', `${ROOT}/settings/list-agents/${list.id}`, { agentId: mira.id })
   assert.equal(forList.statusCode, 200, forList.body)
+  // Choosing an agent is its whole setup: each now holds the trigger that wakes it, installed by whoever chose it.
+  const triggers = await f.prisma.agentTrigger.findMany({
+    where: { agentId: { in: [juno.id, mira.id] }, eventName: NEWSLETTER_ACTIVITY_EVENT },
+    select: { agentId: true, config: true, enabled: true },
+  })
+  assert.deepEqual(triggers.map((row) => [row.agentId, row.enabled]).sort(), [[juno.id, true], [mira.id, true]].sort())
+  for (const row of triggers) {
+    assert.equal((row.config as { installedByUserId?: string }).installedByUserId, f.seed.manager.id)
+  }
   assert.deepEqual(forList.json().data.followUp, { byList: { [list.id]: mira.id }, defaultAgentId: juno.id })
   // A colleague changes one thing; the rest stays as it was, the agent they did not choose included.
   f.as(f.seed.responder.id)

@@ -24,7 +24,8 @@ import {
 } from './newsletter-campaign-view.js'
 import { NewsletterError, newsletterCampaignNotFound, type NewsletterScope } from './newsletter-errors.js'
 import { prepareNewsletterContent } from './newsletter-sanitize.js'
-import { findNewsletterSender, requireNewsletterAgent, requireNewsletterSender } from './newsletter-senders.js'
+import { chooseNewsletterFollowUpAgent } from './newsletter-follow-up.js'
+import { findNewsletterSender, requireNewsletterSender } from './newsletter-senders.js'
 
 /**
  * A team's campaigns (docs/standards/newsletter.md → "Words"). Every member of
@@ -131,7 +132,7 @@ export const updateNewsletterCampaign = async (
 ): Promise<NewsletterCampaign> => prisma.$transaction(async (tx) => {
   const campaign = await lockNewsletterCampaign(tx, scope, id)
   if (campaign.status !== 'draft' && DRAFT_ONLY.some((field) => patch[field] !== undefined)) throw notDraft()
-  if (patch.agentId && patch.agentId !== campaign.agentId) await requireNewsletterAgent(tx, scope, patch.agentId)
+  if (patch.agentId && patch.agentId !== campaign.agentId) await chooseNewsletterFollowUpAgent(tx, scope, patch.agentId)
   if (patch.senderConnectionId && patch.senderConnectionId !== campaign.senderConnectionId) {
     await requireNewsletterSender(tx, scope, patch.senderConnectionId)
   }
