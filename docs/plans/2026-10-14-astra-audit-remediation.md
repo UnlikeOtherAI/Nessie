@@ -5,7 +5,7 @@ Last reconciled: 2026-10-14. Scope: every distinct issue, concern and coding-pra
 ## Current progress
 
 - 94 distinct issue checkboxes: 58 Nessie, 36 UnlikeOtherAuthenticator.
-- 1 accepted closure (U-25, fixed upstream and integrated); 93 issues remain open. Six GPT-6.1 Sol implementation agents are active in separate worktrees.
+- 1 accepted closure (U-25, fixed upstream and integrated); 93 issues remain open. Four GPT-6.1 Sol implementation agents are working; two UOA agents await stopping/restart with corrected workspace permissions. All retain separate worktrees.
 - All twelve Astra reviewers have stopped/are idle or unloaded; the five-minute audit heartbeat remains PAUSED.
 - No production exploit probes or credential rotations have been performed. Initial reports are primarily source inspection; the limited module checks are labeled.
 - Audit baselines: Nessie `f7978419beaf57238ce4e94847940776360c2f40`; UOA `0bd21cb71d9b429a0b521b9443a2354a68e5130d`.
@@ -13,7 +13,7 @@ Last reconciled: 2026-10-14. Scope: every distinct issue, concern and coding-pra
 - First source prerequisites integrated and pushed: MCP selected-team reach and the shared catalogue predicate (`a5bc9ddaf`, `da6a98c69`). Runtime verification and remaining N-11 credential-target containment are pending; no issue closed.
 - Boundaries checkpoint `7a74cd57a` reviewed and integrated/pushed as `c6d75b467`; follow-up fixes and corrected runtime checks remain open. Integration alone closes no issue.
 - Current heavy-validation owner: N-identity at concurrency one; boundaries is next. N-admin released its compiler after passing focused unit/typecheck/Markdown checks and is running its headless HTTP fixture. Workflow bounded database tests continue. UOA Admin may run light focused checks without starting a competing compiler.
-- UOA task permission mismatch: both tasks remain in projectless sandboxes whose writable roots exclude their assigned repository. Specific Git/install/edit approvals succeeded, but did not change task permissions. No approval was pending in their latest direct reports; future out-of-root operations can still prompt. Full implementation authorization is already present.
+- UOA task permission mismatch: both tasks remain in projectless sandboxes whose writable roots exclude their assigned repository. Latest app status confirms both are waiting on approval. User authorized restart with Full Access; stop messages remain pending. Preserve their dirty work and do not start duplicate writers until the old turns stop. Full implementation authorization is already present.
 
 The complete collected reports, including superseded observations and stated gaps, are preserved in [reviewer evidence](2026-10-14-astra-audit-evidence.json). Deduplication does not erase an original report. New findings receive new stable IDs; do not silently drop, renumber or mark them fixed.
 
@@ -114,6 +114,7 @@ Each writer owns a dedicated `.worktrees/sol-audit-fixes-<scope>-20261014` check
   - Source: `api/src/routes/mcp/instances.ts`; `api/src/routes/mcp/credentials.ts`; `packages/mcp-manage/src/mcp-instances.ts:143`; `packages/mcp-manage/src/mcp-credentials.ts:111`.
   - Usability acceptance: Admin can manage selected-team apps and appropriate shared instances; listing cannot expose/delete sibling-team instances or credentials.
   - Closure evidence: agent commits `ce60debde`, `083a0e05b` reviewed and integrated/pushed as `a5bc9ddaf`, `da6a98c69`. Selected-team access and pre-vault rejection tests authored but not yet run. Review preserves own personal connections and legitimate organisation/system configuration; denies sibling-team reach. Focused runtime checks, remaining target containment and CI are pending.
+  - Follow-up integration: `f2e6c719b` source-reviewed and integrated/pushed as `63749fc39`; live roles enter scope construction before IDs are expanded. PA connector operations use current member authority. Owner's focused tests and worker rebuild are pending; integration checkout has no installed dependencies yet. No closure inferred from source review.
 
 - [ ] **N-12 — Workflow mutations use organisation-only authorization**
   - Priority / evidence: P1; Source-backed. Owner: N-workflow. Status: assigned; validation and implementation in progress.
@@ -545,7 +546,7 @@ Each writer owns a dedicated `.worktrees/sol-audit-fixes-<scope>-20261014` check
   - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
 
 - [ ] **U-22 — Billing scheduler availability may depend incorrectly on Stripe deployment gates**
-  - Priority / evidence: Triage; Unverified. Owner: U-api. Status: assigned; validation and implementation in progress.
+  - Priority / evidence: Triage; owner reports source-confirmed deployment mismatch, parent validation pending. Owner: U-api. Status: implementation interrupted by permission blocker; no runtime verification.
   - Source: `API billing schedulers`; `Docs/deployment.md`.
   - Usability acceptance: Required background jobs progress in supported deployments without introducing needless always-on costs.
   - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
@@ -593,7 +594,7 @@ Each writer owns a dedicated `.worktrees/sol-audit-fixes-<scope>-20261014` check
   - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
 
 - [ ] **U-30 — Invite-link redemption may skip config and membership quotas**
-  - Priority / evidence: Triage; Unverified. Owner: U-api. Status: assigned; validation and implementation in progress.
+  - Priority / evidence: Triage; owner reports source-confirmed quota omission and suspended-membership restoration, parent validation pending. Owner: U-api. Status: implementation interrupted by permission blocker; no runtime verification.
   - Source: `API/src/services/team-invite-link.service.ts`; `email invite acceptance`.
   - Usability acceptance: All capacity/grant checks apply atomically while valid invites remain redeemable.
   - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
@@ -651,6 +652,7 @@ The original request for an exhaustive audit remains incomplete: enumeration is 
 
 ## Progress log
 
+- 2026-10-14 20:35 UTC: Reviewed all six task states. UOA jobs still waiting on approval; no restart or replacement writer launched. Nessie live-role MCP prerequisite integrated/pushed as `63749fc39`; source review and whitespace checks passed, Markdown lint passed for 878 documents on Maxis. Focused tests/worker rebuild remain with identity's active compiler slot; integration dependencies are not installed. Queue is identity, boundaries, then workflow's final rebuild/gate. Workflow reports 45/46 API database cases with zero skips and the remaining fixture corrected, not rerun yet. Admin reports desktop journeys passed, phone/security completion still pending. Trello intermediate/ack schemas coordinated with authenticated opener completion; no unauthenticated credential write authorized. No new issue closure.
 - 2026-10-14: User requested UOA jobs restarted in their assigned folders with Full Access. Stop/handoff messages sent; both still report waitingOnApproval, so no duplicate writer was launched. Their dirty worktrees and histories are preserved. CLI resume supports explicit cwd/permissions, but the shared app-server control socket is unavailable and exposed desktop tools offer no interrupt. Restart awaits stopping those two stalled turns. Nessie implementation continues. Temporary generated protocol schemas remain untracked at `.codex-restart-schema/` because cleanup was rejected by automatic policy review; they are not product changes.
 - 2026-10-14: Paused twelve Astra reviews and audit heartbeat. Collected initial, expanded and pause reports.
 - 2026-10-14: Created two integration worktrees and six scoped Sol implementation worktrees from the pinned current main revisions. No source fixes accepted yet.
