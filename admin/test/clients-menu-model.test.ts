@@ -82,14 +82,14 @@ test('Clients keeps work destinations; configuration belongs to Admin', () => {
   const model = build()
   assert.equal(model.id, 'clients')
   assert.equal(model.label, 'Clients')
-  assert.deepEqual(model.groups.map((entry) => entry.id), ['top', 'inbox', 'contacts', 'businesses', 'mailboxes'])
+  assert.deepEqual(model.groups.map((entry) => entry.id), ['top', 'inbox', 'newsletter', 'contacts', 'businesses', 'mailboxes'])
   assert.deepEqual(rows(model, 'top').map((row) => [row.label, row.to, row.leading]),
     [['Dashboard', '/comms/dashboard', { icon: 'dashboard' }]])
   const destinations = model.groups.flatMap((entry) => rows(model, entry.id)).map((row) => row.to)
   for (const path of ['/comms/accounts', '/comms/saved-replies', '/comms/crm-settings']) {
     assert.ok(!destinations.includes(path))
   }
-  for (const id of ['inbox', 'contacts', 'businesses', 'mailboxes']) {
+  for (const id of ['inbox', 'newsletter', 'contacts', 'businesses', 'mailboxes']) {
     assert.ok(group(model, id).header)
     assert.equal(group(model, id).header?.startsCollapsed, undefined)
   }
@@ -186,6 +186,22 @@ test('Inbox destinations carry their own marks; each network picture names its p
     assert.equal(mark.props.provider, account.provider)
     assert.equal(mark.props.labelled, true)
   }
+})
+
+test('Newsletter is a section of its own after Inbox: Campaigns, Performance and Settings', () => {
+  const held = rows(build(), 'newsletter')
+  assert.deepEqual(held.map((row) => [row.label, row.to, row.leading]), [
+    ['Campaigns', '/comms/newsletter', { icon: 'newsletter' }],
+    ['Performance', '/comms/newsletter?tab=performance', { icon: 'trendingUp' }],
+    ['Settings', '/comms/newsletter?tab=settings', { icon: 'settings' }],
+  ])
+  assert.ok(held.every((row) => row.count === undefined), 'nothing counts: drafts and scheduled are a strip on the page')
+  const performance = rows(build({ pathname: '/comms/newsletter', search: '?tab=performance' }), 'newsletter')
+  assert.equal(named(performance, 'newsletter:performance').selection, 'current')
+  assert.equal(named(performance, 'newsletter:campaigns').selection, undefined)
+  const builder = rows(build({ pathname: '/comms/newsletter/campaigns/c1/content', search: '' }), 'newsletter')
+  assert.equal(named(builder, 'newsletter:campaigns').selection, 'current', 'a campaign screen keeps Campaigns current')
+  assert.equal(named(rows(build(), 'inbox'), 'view:all').selection, undefined)
 })
 
 test('queues count open conversations only above zero, and only once in All', () => {

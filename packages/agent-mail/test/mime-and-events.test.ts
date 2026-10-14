@@ -69,6 +69,59 @@ test('outbound MIME carries the caller-supplied Message-ID and threading headers
   assert.equal(mime.includes('blind@example.com'), false)
 })
 
+test('an HTML message goes out with its text beside it and its way to unsubscribe', async () => {
+  const mime = buildOutboundMime({
+    fromAddress: 'hello@acme.test',
+    fromName: 'Acme Coffee',
+    html: '<p>Hello <strong>there</strong> ✓</p>',
+    listUnsubscribe: {
+      mailto: 'hello@acme.test',
+      url: 'https://api.nessie.test/api/newsletter/unsubscribe/abc.def',
+    },
+    messageId: 'nl-1@acme.test',
+    replyTo: 'hello@acme.test',
+    subject: 'October news',
+    text: 'Hello there ✓',
+    to: ['petra@example.com'],
+  })
+  assert.match(mime, /^Content-Type: multipart\/alternative; boundary="/m)
+  assert.match(mime, /^Reply-To: hello@acme\.test/m)
+  assert.ok(mime.includes(
+    '\r\nList-Unsubscribe: <https://api.nessie.test/api/newsletter/unsubscribe/abc.def>, <mailto:hello@acme.test?subject=unsubscribe>\r\n',
+  ))
+  assert.match(mime, /^List-Unsubscribe-Post: List-Unsubscribe=One-Click/m)
+  // The text part comes first: a reader takes the last alternative it understands.
+  assert.ok(mime.indexOf('text/plain') < mime.indexOf('text/html'))
+  const parsed = await parseInboundEmail(mime)
+  assert.equal(parsed.textBody, 'Hello there ✓')
+  assert.match(parsed.htmlBody ?? '', /<strong>there<\/strong> ✓/)
+  assert.equal(parsed.replyToAddress, 'hello@acme.test')
+})
+
+test('an HTML message with a file keeps both bodies and the file', async () => {
+  const mime = buildOutboundMime({
+    attachments: [{ content: Buffer.from('a,b\n1,2\n'), contentType: 'text/csv', filename: 'numbers.csv' }],
+    fromAddress: 'hello@acme.test',
+    html: '<p>See the file.</p>',
+    messageId: 'nl-2@acme.test',
+    subject: 'Numbers',
+    text: 'See the file.',
+    to: ['petra@example.com'],
+  })
+  assert.match(mime, /^Content-Type: multipart\/mixed; boundary="/m)
+  const parsed = await parseInboundEmail(mime)
+  assert.equal(parsed.textBody, 'See the file.')
+  assert.match(parsed.htmlBody ?? '', /See the file\./)
+})
+
+test('an unsubscribe address that is not a web address is refused', () => {
+  const base = { fromAddress: 'hello@acme.test', messageId: 'nl-3@acme.test', subject: 'Hi', text: 'Hi', to: ['a@example.com'] }
+  assert.throws(() => buildOutboundMime({ ...base, listUnsubscribe: { url: 'javascript:alert(1)' } }), /http\(s\)/)
+  assert.throws(() => buildOutboundMime({ ...base, listUnsubscribe: { url: 'https://x.test/a>, <mailto:evil@x.test' } }),
+    /http\(s\)/)
+  assert.throws(() => buildOutboundMime({ ...base, replyTo: 'a@example.com\r\nBcc: evil@example.com' }), /line break/)
+})
+
 test('outbound MIME refuses address and header injection before SMTP sees it', () => {
   const base = {
     fromAddress: 'research@nessie.works',

@@ -46,6 +46,7 @@ import {
   CompanyConnectionsPage,
   ComputersPage,
   ConnectedMailPage,
+  NewsletterUnsubscribePage,
   ConnectionsPage,
   HubSpotSyncPage,
   DocumentWindowPage,
@@ -190,6 +191,12 @@ export const router = createBrowserRouter([
     // document has no sidebar, no rail and no tab bar to render.
     path: '/documents/:spaceId/:pageId',
     element: lazyElement(DocumentWindowPage, 'detail'),
+  },
+  {
+    // The page a newsletter's Unsubscribe link opens: a recipient, not a
+    // signed-in person, so it stands outside the shell like a document window.
+    path: '/newsletter/unsubscribe/:token',
+    element: lazyElement(NewsletterUnsubscribePage, 'detail'),
   },
   {
     element: <AdminShellLayout />,

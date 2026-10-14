@@ -14,6 +14,9 @@ import {
   CommsCustomerDetailPage,
   CommsDashboardPage,
   CommsLocationsPage,
+  CommsNewsletterCampaignPage,
+  CommsNewsletterContentPage,
+  CommsNewsletterPage,
   CommsObjectsPage,
   CommsPage,
   CommsProfileModelPage,
@@ -50,4 +53,7 @@ export const createClientsRoutes = (
   { path: '/comms/fields/:kind', element: lazyElement(CommsCrmFieldsPage, 'detail') },
   { path: '/comms/crm-settings', element: lazyElement(CommsCrmSettingsPage, 'detail') },
   { path: '/comms/saved-replies', element: lazyElement(CommsSavedRepliesPage, 'detail') },
+  { path: '/comms/newsletter', element: lazyElement(CommsNewsletterPage, 'detail') },
+  { path: '/comms/newsletter/campaigns/:campaignId', element: lazyElement(CommsNewsletterCampaignPage, 'detail') },
+  { path: '/comms/newsletter/campaigns/:campaignId/content', element: lazyElement(CommsNewsletterContentPage, 'detail') },
 ]

@@ -940,6 +940,14 @@
           "limit_reached": "Der Agent hat in diesem Zeitraum bereits so oft geantwortet, wie ein Beitrag erlaubt, daher wurde er nicht geweckt."
         }
       }
+    },
+    "newsletter": {
+      "activity": {
+        "label": "Empfänger öffnen einen Newsletter, klicken darin oder melden sich ab",
+        "description": "Weckt den Agenten mit dem, was die Empfänger eines Newsletters, den er nachverfolgt, seit der letzten Meldung getan haben: wer auf welchen Link geklickt, wer ihn geöffnet und wer sich warum abgemeldet hat. Jede Kampagne hat ihren eigenen Thread.",
+        "subject": "Kampagne",
+        "listensTo": "Die Newsletter, die dieser Agent nachverfolgt; gewählt wird er unter Klienten › Newsletter"
+      }
     }
   }
 }
