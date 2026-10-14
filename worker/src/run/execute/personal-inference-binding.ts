@@ -4,9 +4,9 @@ import {
   isPersonalInferenceBuiltin, ObservedLocalModelSchema, personalInferenceAuthorityDecision,
   sameExecutorInferenceSource, type PersonalInferenceAuthority, type PersonalInferenceRunSnapshot,
 } from '@nessie/schemas'
-import { soleReaderOfChannel } from '@nessie/runtime'
+import { hashJsonValue, soleReaderOfChannel } from '@nessie/runtime'
 import { channelInTeamWhere } from '@nessie/db'
-import { personalInferenceCloudPolicyAllows, personalInferenceHostSourceIsCurrent,
+import { personalInferenceCloudPolicyAllows, personalInferenceHostSourceIsCurrent, readPersonalAutomationGrant,
   resolvePersonalInferenceHostPrincipal } from '@nessie/team-admin'
 import type { RunLocalInferenceResolution } from './local-inference-binding.js'
 import type { ExecutionDependencies, RunContext } from './types.js'
@@ -78,7 +78,8 @@ export const resolvePersonalInferenceBinding = async (
     }
     const principal = await resolvePersonalInferenceHostPrincipal(deps.prisma, { config,
       hostId: host.id, organizationId: context.channel.organizationId, teamId, ownerUserId })
-    if (pin && (!personalInferenceAuthorityDecision(pin.personalAuthority, principal).allowed
+    if (pin && (!personalInferenceAuthorityDecision(pin.personalAuthority, principal,
+      model.personalBackgroundConsentRevision ?? null).allowed
       || pin.personalAuthority.agent.id !== agent.id)) return unavailable('The admitted personal authority changed')
     if (Object.keys(principal).some((key) => principal[key as keyof typeof principal]
       !== prepared.data[key as keyof typeof principal])) return unavailable('Your ChatGPT account authority changed')
@@ -92,22 +93,38 @@ export const resolvePersonalInferenceBinding = async (
       thread: { channel: channelInTeamWhere(teamId) },
     }, select: { id: true, threadId: true, triggerId: true, triggerMessageId: true,
       thread: { select: { channel: { include: { members: { select: { userId: true }, take: 2 } } } } } } })
-    if (!root || root.triggerId || !root.triggerMessageId || !root.thread.channel
+    if (!root || !root.thread.channel
       || soleReaderOfChannel(root.thread.channel) !== ownerUserId) {
       return unavailable('ChatGPT requires a private owner request. Background work needs explicit authorization')
     }
-    const originMessage = await deps.prisma.message.findFirst({ where: { id: root.triggerMessageId,
-      threadId: root.threadId, userId: ownerUserId, role: 'user', agentId: null, deletedAt: null },
-    select: { id: true } })
-    if (!originMessage) return unavailable('The original private owner request can no longer be verified')
+    let origin: PersonalInferenceAuthority['origin']
+    if (root.triggerId) {
+      const grant = await readPersonalAutomationGrant(deps.prisma, { automationId: root.triggerId, principal,
+        agentId, rootThreadId: root.threadId, rootChannelId: root.thread.channel.id,
+        backgroundConsentRevision: model.personalBackgroundConsentRevision ?? null,
+        binding: { inferenceSource: source.data, bindingId: binding.id, bindingRevision: binding.revision,
+          hostId: host.id, modelName: model.name, modelDigest: model.manifestDigest } })
+      if (!grant) return unavailable('This private automation needs your explicit authorization and local consent')
+      origin = { kind: 'background', authorizingUserId: ownerUserId, rootRunId,
+        automationId: grant.automationId, authorizationRevision: grant.revision,
+        backgroundConsentRevision: grant.backgroundConsentRevision }
+    } else {
+      if (!root.triggerMessageId) return unavailable('The original private owner request can no longer be verified')
+      const originMessage = await deps.prisma.message.findFirst({ where: { id: root.triggerMessageId,
+        threadId: root.threadId, userId: ownerUserId, role: 'user', agentId: null, deletedAt: null },
+      select: { id: true } })
+      if (!originMessage) return unavailable('The original private owner request can no longer be verified')
+      origin = { kind: 'interactive', requestingUserId: ownerUserId, rootRunId }
+    }
     const authority: PersonalInferenceAuthority = {
       principal, agent: agent.systemManaged ? { kind: 'builtin_private_overlay', id: agent.id,
         scopeUserId: ownerUserId, soleReaderUserId: ownerUserId, teamId }
         : { kind: 'private', id: agent.id, ownerUserId, teamId },
-      origin: { kind: 'interactive', requestingUserId: ownerUserId, rootRunId },
+      origin,
       runId: context.run.id, rootRunId, soleReaderUserId: ownerUserId,
     }
-    if (!personalInferenceAuthorityDecision(authority, principal).allowed) {
+    if (!personalInferenceAuthorityDecision(authority, principal, model.personalBackgroundConsentRevision ?? null).allowed
+      || pin && hashJsonValue({ ...pin.personalAuthority, runId: context.run.id }) !== hashJsonValue(authority)) {
       return unavailable('The owner request is not authorized')
     }
     const snapshot: PersonalInferenceRunSnapshot = {
