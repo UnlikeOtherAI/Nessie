@@ -11,7 +11,9 @@ import { createOverviewFixture, overviewActor } from './comms-overview-fixture.j
 const databaseTest = process.env.DATABASE_URL ? test : test.skip
 
 databaseTest('Clients history pages retained reviewable work without exposing kickoff prompts', async () => {
-  const prisma = new PrismaClient()
+  const queries: string[] = []
+  const prisma = new PrismaClient({ log: [{ level: 'query', emit: 'event' }] })
+  prisma.$on('query', (event) => queries.push(event.query))
   const f = await createOverviewFixture(prisma)
   try {
     const actor = overviewActor(f.org.id, f.me.id)
@@ -29,8 +31,18 @@ databaseTest('Clients history pages retained reviewable work without exposing ki
       })),
       { threadId: ids[6]!, role: 'assistant', content: 'Removed update', deletedAt: createdAt },
     ] })
+    await prisma.message.createMany({ data: Array.from({ length: 250 }, () => ({
+      threadId: ids[1]!, role: 'assistant' as const, content: 'Retained update', createdAt,
+    })) })
+    queries.length = 0
     const first = await listCommsActivityHistory(prisma, actor, f.emailA.id, { limit: 2 })
     assert.ok(first)
+    const aggregate = queries.find((query) => query.includes('GROUP BY') && query.includes('messages'))
+    assert.ok(aggregate?.includes('MAX('), 'message timestamps must be aggregated inside PostgreSQL')
+    assert.ok(aggregate.includes('thread_id') && aggregate.includes(' IN ('),
+      'the aggregate must be restricted to the bounded page of thread ids')
+    assert.equal(queries.some((query) => /^SELECT\s+(?:"[^"]+"\.)?"messages"\./.test(query)), false,
+      'nested relation take must not materialize unbounded message rows before slicing')
     assert.deepEqual(first.data.threads.map((row) => row.id), ids.slice(1, 3), 'tied dates use stable id order')
     assert.equal(first.meta.total, 5, 'kickoff-only, deleted-only and empty bootstrap threads are not rows')
     assert.equal(first.data.threads[0]?.lastUpdateAt, createdAt.toISOString())
