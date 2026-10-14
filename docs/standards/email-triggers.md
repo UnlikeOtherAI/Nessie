@@ -90,6 +90,8 @@ no-grant account discovery, exact private conversation and owner reply review
 at 390 and 1280 pixels. Source/static prerequisites settle before this rendered
 gate; the fixture substitutes transport only and mounts the actual shared
 builder, source panel and trigger detail.
+Refused setup stays in the shared dialog and announces its visible error;
+neither a routing conflict nor missing account access closes the draft.
 
 The Social comment selector offers only supported Facebook/Instagram providers.
 Email or SMS endpoints never acquire a misleading reconnect-for-comments option.
