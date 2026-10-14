@@ -5,7 +5,8 @@ import { uidWindowEndingAt, withinUidWindow } from './imap-uid-window.js'
 import { buildOutboundMime, parseInboundEmail, type OutboundEmail } from './mime.js'
 import { htmlToText } from './sanitize-html.js'
 import {
-  closeSmtpSession, deliverOverSmtp, openSmtpSession, sendOverSmtp, type SmtpDelivery, type SmtpSession,
+  closeSmtpSession, deliverOverSmtp, openSmtpSession, sendOverSmtp,
+  type SmtpDelivery, type SmtpDeliveryOptions, type SmtpSession,
 } from './smtp.js'
 import type { DeliveryReport } from './delivery-report.js'
 import type { DialOptions, MailEndpoint } from './dial.js'
@@ -315,7 +316,11 @@ export type MailboxSendSession = {
 }
 
 /** The protocol half of a sending session, on a session already signed in. */
-export const mailboxSendSessionOver = (session: SmtpSession, address: string): MailboxSendSession => ({
+export const mailboxSendSessionOver = (
+  session: SmtpSession,
+  address: string,
+  options: SmtpDeliveryOptions = {},
+): MailboxSendSession => ({
   close: () => closeSmtpSession(session),
   deliver: async (email) => {
     let mime: string
@@ -328,7 +333,7 @@ export const mailboxSendSessionOver = (session: SmtpSession, address: string): M
       from: address,
       mime,
       recipients: [...email.to, ...(email.cc ?? []), ...(email.bcc ?? [])],
-    })
+    }, options)
   },
 })
 
@@ -338,7 +343,7 @@ export const mailboxSendSessionOver = (session: SmtpSession, address: string): M
  */
 export const openMailboxSendSession = async (
   endpoints: MailboxEndpoints,
-  options: MailboxClientOptions,
+  options: MailboxClientOptions & SmtpDeliveryOptions,
 ): Promise<MailboxSendSession> => mailboxSendSessionOver(
   await openSmtpSession(
     endpoints.smtp,
@@ -346,6 +351,7 @@ export const openMailboxSendSession = async (
     { ...options, clientName: endpoints.address.split('@')[1] ?? 'localhost' },
   ),
   endpoints.address,
+  { bodyAnswerTimeoutMs: options.bodyAnswerTimeoutMs },
 )
 
 export const testMailboxConnection = async (

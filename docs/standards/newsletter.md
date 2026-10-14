@@ -149,7 +149,8 @@ instead.
   message was last accepted, between five minutes and six hours. A mailbox
   that needs a person — gone, disconnected, another team's, its password
   refused — is looked at again every ten minutes, by reading its row and never
-  by signing in. The first accepted message ends the pause.
+  by signing in. The first accepted message ends the pause. A pause holds back
+  the rows still waiting: a batch that leaves none ends the campaign instead.
 - **Scheduled campaigns are started by a sweep**, by a conditional update
   from `scheduled` to `sending` when `scheduledFor` has passed and the person
   who scheduled it is still a member of the team; otherwise the campaign

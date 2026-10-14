@@ -63,10 +63,10 @@ const replyText = (reply: SmtpReply): string => `${reply.code} ${reply.lines[0] 
 const answeredAt = (stage: SmtpStage, reply: SmtpReply) =>
   ({ enhanced: enhancedStatus(reply), reply: replyText(reply), stage })
 
-const readReply = async (wire: MailWire): Promise<SmtpReply> => {
+const readReply = async (wire: MailWire, timeoutMs?: number): Promise<SmtpReply> => {
   const lines: string[] = []
   for (;;) {
-    const line = await wire.readLine()
+    const line = await wire.readLine(timeoutMs)
     const code = Number(line.slice(0, 3))
     if (!Number.isInteger(code)) {
       throw new SmtpError('The mail server sent a reply we could not read.', null, 'protocol')
@@ -83,8 +83,9 @@ const expect = async (
   what: string,
   stage: SmtpStage = 'session',
   deliveryMayHaveStarted = false,
+  timeoutMs?: number,
 ) => {
-  const reply = await readReply(wire)
+  const reply = await readReply(wire, timeoutMs)
   if (!ok(reply.code)) {
     const kind = reply.code >= 500 ? 'protocol' : 'transient'
     throw new SmtpError(
@@ -268,11 +269,21 @@ export const runSmtpHandshake = async (
 
 type SmtpMessage = { from: string; recipients: string[]; mime: string }
 
+export type SmtpDeliveryOptions = {
+  /**
+   * How long to wait for the answer to the body, when longer than one read's
+   * deadline. It is the one read whose loss cannot be made good: giving up on
+   * it leaves a message that may have been delivered and can never be resent.
+   */
+  bodyAnswerTimeoutMs?: number
+}
+
 /** One mail transaction. `handover.body` turns true the moment the body starts to leave. */
 const transact = async (
   session: SmtpSession,
   message: SmtpMessage,
   handover: { body: boolean },
+  options: SmtpDeliveryOptions = {},
 ): Promise<void> => {
   const { wire } = session
   const from = envelopeAddress('SMTP sender', message.from)
@@ -300,7 +311,10 @@ const transact = async (
   await command(wire, 'DATA', (code) => code === 354, 'The mail server refused the message body', 'data')
   handover.body = true
   wire.write(`${dotStuff(message.mime)}\r\n.\r\n`)
-  await expect(wire, (code) => code === 250, 'The mail server did not accept the message', 'body', true)
+  await expect(
+    wire, (code) => code === 250, 'The mail server did not accept the message', 'body', true,
+    options.bodyAnswerTimeoutMs,
+  )
 }
 
 export const sendOverSmtp = (session: SmtpSession, message: SmtpMessage): Promise<void> =>
@@ -334,10 +348,14 @@ const sessionSurvives = async (session: SmtpSession, refusal: SmtpError): Promis
  * it says: only silence after the body left is unknown. A connection that
  * fails before then delivered nothing, and throws.
  */
-export const deliverOverSmtp = async (session: SmtpSession, message: SmtpMessage): Promise<SmtpDelivery> => {
+export const deliverOverSmtp = async (
+  session: SmtpSession,
+  message: SmtpMessage,
+  options: SmtpDeliveryOptions = {},
+): Promise<SmtpDelivery> => {
   const handover = { body: false }
   try {
-    await transact(session, message, handover)
+    await transact(session, message, handover, options)
     return { outcome: 'accepted' }
   } catch (error) {
     if (error instanceof SmtpError && error.code !== null) {

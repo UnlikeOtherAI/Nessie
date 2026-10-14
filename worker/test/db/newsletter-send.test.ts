@@ -270,6 +270,48 @@ runDatabaseTest('a refusal that does not name the address neither bounces nor sk
   })
 })
 
+runDatabaseTest('addresses a server keeps refusing are settled on their second turn, and cannot keep a campaign open', async () => {
+  await withNewsletter(async (fixture) => {
+    const refusedTwice = ['odd1@example.com', 'odd2@example.com', 'odd3@example.com', 'odd4@example.com']
+    const emails = [refusedTwice[0], 'ada@example.com', refusedTwice[1], 'bob@example.com', refusedTwice[2],
+      'cyd@example.com', refusedTwice[3], 'zed@example.com'].map((email) => email ?? '')
+    const id = await fixture.campaign(emails)
+    const mailbox = fakeMailbox((email) => email.startsWith('odd') ? refused('rcpt', '550 Rejected') : ACCEPTED)
+
+    // Among accepted mail, each refusal is one address's: nothing pauses, and the four go to the back.
+    await fixture.send(id, mailbox)
+    let campaign = await campaignOf(fixture, id)
+    assert.deepEqual([campaign.sentCount, campaign.failedCount, campaign.pausedUntil], [4, 0, null])
+
+    // Their second turn. Three refusals in a row still stop the batch, so the fourth waits out a pause.
+    await fixture.send(id, mailbox)
+    assert.deepEqual(Object.values(await states(fixture, id)).filter((state) => state !== 'sent'),
+      ['failed', 'failed', 'failed', 'pending'])
+    assert.equal((await campaignOf(fixture, id)).pauseReason, 'providerLimit')
+
+    await fixture.endPause(id)
+    await fixture.send(id, mailbox)
+    campaign = await campaignOf(fixture, id)
+    assert.deepEqual(
+      [campaign.status, campaign.sentCount, campaign.failedCount, campaign.bouncedCount, campaign.pausedUntil],
+      ['sent', 4, 4, 0, null],
+    )
+    assert.equal(await fixture.prisma.newsletterSuppression.count({ where: { teamId: fixture.teamId } }), 0)
+    for (const email of refusedTwice) {
+      assert.equal(mailbox.asked.filter((address) => address === email).length, 2, 'asked about twice, and no more')
+    }
+
+    // A pause holds back the people still waiting. With nobody left, the campaign simply ends.
+    const lastThree = await fixture.campaign([refusedTwice[0], 'ada@example.com', refusedTwice[1], 'bob@example.com',
+      refusedTwice[2]].map((email) => email ?? ''))
+    await fixture.send(lastThree, mailbox)
+    await fixture.send(lastThree, mailbox)
+    campaign = await campaignOf(fixture, lastThree)
+    assert.deepEqual([campaign.status, campaign.failedCount, campaign.pausedUntil, campaign.pauseReason],
+      ['sent', 3, null, null])
+  })
+})
+
 runDatabaseTest('a server refusing everyone is refusing the sender: the campaign pauses and nobody is written off', async () => {
   await withNewsletter(async (fixture) => {
     const emails = people(6)

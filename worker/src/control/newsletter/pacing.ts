@@ -19,23 +19,31 @@ export const NEWSLETTER_BATCH_SIZE = 20
  * batch normally takes well under a minute; the window is what stops a slow
  * server from carrying a claim towards the horizon below.
  */
-export const NEWSLETTER_SEND_WINDOW_MS = 120_000
+export const NEWSLETTER_SEND_WINDOW_MS = 90_000
 
-/**
- * One read from the mail server may take this long. Handing a message over is
- * at most five reads (sender, recipient, DATA, the body's answer, a reset), so
- * a message begun at the end of the window is answered or abandoned by
- * 120 s + 5 × 20 s = 220 s — before its claim is anybody else's to settle.
- */
+/** One read from the mail server may take this long, as for any mailbox; a longer configured deadline is cut to it. */
 export const NEWSLETTER_MAIL_READ_TIMEOUT_MS = 20_000
 
 /**
+ * The answer to the body is given a minute. It is the one read that cannot be
+ * made good — giving up leaves an email that was probably delivered recorded
+ * as failed, and never sent again — and a small host scanning what it was
+ * handed can take longer than it takes to say "250" to a recipient.
+ *
+ * Handing a message over is five reads: the sender, the recipient, DATA, the
+ * body's answer and, after a refusal, a reset. A message begun at the end of
+ * the window is therefore answered or abandoned by 90 s + 4 × 20 s + 60 s =
+ * 230 s — before its claim is anybody else's to settle.
+ */
+export const NEWSLETTER_BODY_ANSWER_TIMEOUT_MS = 60_000
+
+/**
  * A claim older than this was left by a worker that is gone. It sits between
- * the longest a live batch can hold a claim (220 s, above) and the queue's
+ * the longest a live batch can hold a claim (230 s, above) and the queue's
  * 300 s lock: a job redelivered after its holder was killed finds the dead
- * claims already past the horizon and settles them, instead of waiting behind
- * them (horizontal-scaling invariant 3, "a claim taken before the side effect
- * must have a state").
+ * claims past the horizon within a minute, and settles them instead of
+ * waiting behind them (horizontal-scaling invariant 3, "a claim taken before
+ * the side effect must have a state").
  */
 export const NEWSLETTER_STALE_CLAIM_MS = 240_000
 

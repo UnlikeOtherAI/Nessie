@@ -202,6 +202,8 @@ describe('an SMTP session carrying several messages', () => {
     mail?: () => string
     rcpt?: (to: string) => string
     body?: (to: string) => string | null
+    /** A server that takes its time over what it was handed before it answers. */
+    bodyAnswerAfterMs?: number
     dropAt?: 'MAIL'
   } = {}) => {
     const seen: string[] = []
@@ -214,7 +216,9 @@ describe('an SMTP session carrying several messages', () => {
         bodies.push(body)
         body = null
         const reply = answers.body ? answers.body(to) : '250 2.0.0 Ok: queued'
-        if (reply !== null) socket.write(`${reply}\r\n`)
+        if (reply === null) return
+        if (answers.bodyAnswerAfterMs) setTimeout(() => socket.write(`${reply}\r\n`), answers.bodyAnswerAfterMs)
+        else socket.write(`${reply}\r\n`)
         return
       }
       seen.push(line)
@@ -313,6 +317,24 @@ describe('an SMTP session carrying several messages', () => {
     assert.equal(unknown.outcome, 'unknown')
     assert.equal(silent.bodies.length, 1, 'the server has the whole message and never said so')
     stalled.close()
+  })
+
+  test('the answer to the body may be waited for longer than any other read', async () => {
+    const slow = await submission({ bodyAnswerAfterMs: 400 })
+    const impatient = await signIn(slow.port, 150)
+    assert.equal((await deliverOverSmtp(impatient, copyFor('ada@example.org'))).outcome, 'unknown',
+      'at one read\'s deadline a slow scan is a message nobody can account for')
+    impatient.close()
+
+    const patient = await signIn(slow.port, 150)
+    assert.deepEqual(
+      await deliverOverSmtp(patient, copyFor('bao@example.org'), { bodyAnswerTimeoutMs: 2_000 }),
+      { outcome: 'accepted' },
+    )
+    // Only that read waits: the next command is held to the ordinary deadline again.
+    assert.deepEqual(await deliverOverSmtp(patient, copyFor('cyd@example.org'), { bodyAnswerTimeoutMs: 2_000 }),
+      { outcome: 'accepted' })
+    closeSmtpSession(patient)
   })
 
   test('a connection lost before the body left delivered nothing, and says so by throwing', async () => {

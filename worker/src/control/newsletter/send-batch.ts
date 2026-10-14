@@ -26,7 +26,12 @@ import {
 } from '@nessie/team-admin'
 
 import { completeCampaign, pauseCampaign, readCampaignProgress, type CampaignPause } from './campaign.js'
-import { NEWSLETTER_BATCH_SIZE, NEWSLETTER_MAIL_READ_TIMEOUT_MS, NEWSLETTER_REFUSALS_IN_A_ROW } from './pacing.js'
+import {
+  NEWSLETTER_BATCH_SIZE,
+  NEWSLETTER_BODY_ANSWER_TIMEOUT_MS,
+  NEWSLETTER_MAIL_READ_TIMEOUT_MS,
+  NEWSLETTER_REFUSALS_IN_A_ROW,
+} from './pacing.js'
 import {
   claimRecipients,
   dropSkippedRecipients,
@@ -252,6 +257,7 @@ const sendClaimedBatch = async (
   let session: MailboxSendSession
   try {
     session = await (deps.openSession ?? openMailboxSendSession)(sender.endpoints, {
+      bodyAnswerTimeoutMs: NEWSLETTER_BODY_ANSWER_TIMEOUT_MS,
       timeoutMs: Math.min(mailboxDialOptions().timeoutMs, NEWSLETTER_MAIL_READ_TIMEOUT_MS),
     })
   } catch (error) {
@@ -267,7 +273,10 @@ const sendClaimedBatch = async (
   } finally {
     session.close()
   }
-  if (pause) await pauseCampaign(prisma, campaignId, pause)
+  // A pause holds back the rows still waiting. With none left there is nothing to hold, and the campaign can end.
+  if (pause && (await readCampaignProgress(prisma, campaignId))?.hasPending) {
+    await pauseCampaign(prisma, campaignId, pause)
+  }
 }
 
 export const sendNewsletterBatch = async (

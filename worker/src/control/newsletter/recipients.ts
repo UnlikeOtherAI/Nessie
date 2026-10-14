@@ -12,8 +12,10 @@ import { NEWSLETTER_SEND_WINDOW_MS, NEWSLETTER_STALE_CLAIM_MS } from './pacing.j
  * instant Postgres wrote into `claimed_at` — and every later write names that
  * claim, so a worker that lost its rows to the horizon writes nothing. The
  * Message-ID is written onto the row, under the claim, before the message is
- * handed over: a `sending` row without one was never offered to a mail server
- * and may go back to `pending`; one with it may have been, and never does.
+ * handed over. So an abandoned `sending` row without one was never offered to
+ * a mail server and may go back to `pending`; one with it may have been, and
+ * only the worker holding the claim — which knows what the server said — may
+ * send it back.
  *
  * Every statement that settles a row moves its campaign's counts in the same
  * statement. `sent_count` counts each copy a mail server answered for —

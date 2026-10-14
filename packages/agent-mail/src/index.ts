@@ -109,6 +109,7 @@ export {
   runSmtpHandshake,
   sendOverSmtp,
   type SmtpDelivery,
+  type SmtpDeliveryOptions,
   type SmtpSession,
   type SmtpStage,
 } from './smtp.js'
