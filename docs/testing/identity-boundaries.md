@@ -28,14 +28,20 @@ preserving the current browser sign-in.
 
 WebSocket, user SSE and thread SSE delivery repeat live membership admission
 under a five-second in-memory gate. Backlog and LISTEN recovery use the same
-gate as live delivery. Failed authority reads reveal no event and retry after
-the gate expires. Voice reply polling forwards the selected team and original
+gate as live delivery. A failed authority read closes the transport for fresh
+admission without consuming undelivered durable replay rows. Existing client
+EOF retry restores user-event replay; every thread reconnect bootstraps
+ephemeral thinking and document state. Recovery needs no later live event.
+Voice reply polling forwards the selected team and original
 UOA assertion into both ordinary message-read lanes.
 
 Presence uses `UserTeamPresence` keyed by person and selected team. Statuses
 created in a team remain in that team. Legacy statuses and schedules remain
 owner-private until explicitly activated in a team; activation does not erase
-another team's status or schedule. The old presence table remains during the
+another team's status or schedule. Activation revalidates saved rule targets in
+the selected team and conditionally claims a legacy template, so two competing
+team sessions cannot rehome it. Invalid targets leave the saved template intact.
+The old presence table remains during the
 rolling-deployment overlap. Overview provider-health counts are selected-team
 scoped. Voice clones retain voice name and speaking style while consent remains
 nontransferable.

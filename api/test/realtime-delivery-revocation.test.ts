@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { createConnectionHydration } from '../src/realtime/connection-hydration.js'
 
-import type { RealtimeNotificationPayload, WsEventMessage } from '@nessie/runtime'
+import type { RealtimeNotificationPayload, ThreadStreamEvent, WsEventMessage } from '@nessie/runtime'
 import type { WsScope } from '@nessie/schemas'
 
 import {
@@ -248,6 +248,7 @@ test('upstream revocation gates both user-targeted notifications and LISTEN reco
   const clock = createClock()
   const uoaIdentity = { subject: 'person', organizationId: 'org-uoa', teamId: 'team-uoa', tokenVersion: 4 }
   let live = true
+  let ended = 0
   const written: string[] = []
   const delivery = createWsNotificationDelivery({
     now: clock.now,
@@ -258,6 +259,8 @@ test('upstream revocation gates both user-targeted notifications and LISTEN reco
     } },
   })
   const connection = { ...createUserConnection(written), teamId: 'selected-team', uoaIdentity,
+    response: { write: (chunk: string) => { written.push(chunk); return true },
+      once: () => undefined, end: () => { ended += 1 } },
     scopes: [{ kind: 'user' as const, organizationId: ORGANIZATION_ID, userId: USER_ID }] }
   delivery.userSseConnections.add(connection)
   const targeted = { kind: 'ws' as const, message: wsMessage, scopes: connection.scopes }
@@ -277,10 +280,45 @@ test('upstream revocation gates both user-targeted notifications and LISTEN reco
   })
   await hydration.resyncRegisteredConnections()
   assert.equal(written.length, 1, 'backlog recovery cannot bypass the upstream gate')
+  assert.equal(connection.lastEventId, 0n, 'an authority outage cannot consume undelivered replay rows')
+  assert.ok(ended > 0, 'the transport must reconnect and re-admit rather than silently stay stale')
   live = true
   clock.advancePastTtl()
+  await hydration.resyncRegisteredConnections()
+  assert.equal(connection.lastEventId, 1n)
+  assert.equal(written.length, 2, 'the missed durable row is replayed after fresh authority recovers')
   await delivery.deliverNotification(targeted)
-  assert.equal(written.length, 2, 'an upstream recovery resumes the existing stream')
+  assert.equal(written.length, 3, 'an upstream recovery resumes the existing stream')
+})
+
+test('a suppressed final thread event remains replayable after authority recovers without another live event', async () => {
+  const clock = createClock()
+  let live = false
+  let ended = 0
+  const written: string[] = []
+  const delivery = createWsNotificationDelivery({ now: clock.now, canAccessChannelEvent: async () => true,
+    entitlements: { canAccessOrganizationEvent: async () => live, resolveThreadChannelId: async () => CHANNEL_ID } })
+  const connection = createThreadConnection(written)
+  connection.response.end = () => { ended += 1 }
+  delivery.threadSseConnections.add(connection)
+  const event = { threadId: THREAD_ID, sequence: 1, event: 'stream.done', data: { content: 'Final message' },
+    ts: new Date().toISOString() } as ThreadStreamEvent
+  const hydration = createConnectionHydration({
+    threadSseConnections: delivery.threadSseConnections, userSseConnections: delivery.userSseConnections,
+    canDeliverThread: delivery.canDeliverThread,
+    transport: { listThreadEvents: async () => [event],
+      listRealtimeEventsAfter: async () => ({ truncated: false, events: [] }) },
+  })
+  await hydration.resyncRegisteredConnections()
+  assert.equal(written.length, 0)
+  assert.equal(connection.lastSequence, 0)
+  assert.equal(ended, 1, 'EOF starts existing reconnect/re-admission and bootstrap paths')
+  live = true
+  clock.advancePastTtl()
+  await hydration.resyncRegisteredConnections()
+  assert.equal(written.length, 1)
+  assert.ok(written[0]?.includes('Final message'))
+  assert.equal(connection.lastSequence, 1)
 })
 
 test('a user stream burst costs one channel query, and still stops on revocation', async () => {

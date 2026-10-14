@@ -3,6 +3,7 @@ import { channelInTeamWhere, selectedTeamIdOf } from '@nessie/db'
 import { getChannelIfMember as getChannelIfMemberShared } from '@nessie/team-admin'
 import { canReadDashboardConversation } from '@nessie/dashboard'
 import { canReadAgentMailbox, resolveCommsActivityRoomAccess } from '@nessie/runtime'
+import type { UoaSessionIdentity } from '@nessie/schemas'
 
 /** Channel audiences shared by request subscriptions and live delivery checks. */
 export const createChannelViewerAccess = (prisma: PrismaClient) => {
@@ -12,6 +13,7 @@ export const createChannelViewerAccess = (prisma: PrismaClient) => {
     organizationId: string,
     channelId: string,
     teamId: string,
+    uoaIdentity?: UoaSessionIdentity,
   ): Promise<{
     systemChannelType?: ChannelSystemType
     type: string
@@ -37,18 +39,18 @@ export const createChannelViewerAccess = (prisma: PrismaClient) => {
     if (channel.systemChannelType === 'agent_email') {
       const mailbox = await prisma.agentMailbox.findUnique({ where: { channelId }, select: { id: true } })
       if (!mailbox || !await canReadAgentMailbox(prisma, { mailboxId: mailbox.id,
-        organizationId, teamId, userId })) return null
+        organizationId, teamId, userId, uoaIdentity })) return null
       return { type: channel.type, visibility: channel.visibility, systemChannelType: channel.systemChannelType }
     }
     if (channel.systemChannelType === 'client_channel') {
       const access = await resolveCommsActivityRoomAccess(prisma, {
-        channelId, organizationId, teamId, userId, allowStoredIdentity: true,
+        channelId, organizationId, teamId, userId, uoaIdentity, allowStoredIdentity: !uoaIdentity,
       })
       return access ? { systemChannelType: channel.systemChannelType,
         type: channel.type, visibility: channel.visibility } : null
     }
     if (channel.dashboardId && !(await canReadDashboardConversation(prisma, {
-      dashboardId: channel.dashboardId, userId, organizationId, teamId,
+      dashboardId: channel.dashboardId, userId, organizationId, teamId, uoaIdentity,
     }))) return null
     if (channel.dashboardId) return { type: channel.type, visibility: channel.visibility }
     // DMs and other system rooms are participant-only, regardless of their stored
@@ -80,16 +82,19 @@ export const createChannelViewerAccess = (prisma: PrismaClient) => {
   // A connection carries its session's team, so a public channel's event on the
   // organisation scope reaches only that channel's own team.
   const canAccessChannelRealtimeEvent = async (input: {
+    uoaIdentity?: UoaSessionIdentity
     channelId: string
     organizationId: string
     teamId?: string
     userId: string
   }): Promise<boolean> =>
-    (await getVisibleChannel(input.userId, input.organizationId, input.channelId, selectedTeamIdOf(input))) !== null
+    (await getVisibleChannel(input.userId, input.organizationId, input.channelId,
+      selectedTeamIdOf(input), input.uoaIdentity)) !== null
 
   // Dashboard scopes are subscription-authorized and rechecked at delivery;
   // an opaque id is never an entitlement and a revoked grant stops the stream.
   const canAccessDashboardRealtimeEvent = async (input: {
+    uoaIdentity?: UoaSessionIdentity
     dashboardId: string
     organizationId: string
     teamId?: string

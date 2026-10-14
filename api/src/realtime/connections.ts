@@ -22,6 +22,7 @@ export type SseResponseSink = {
  */
 
 export type ThreadSseConnection = {
+  authorityInterrupted?: boolean
   kind: 'thread'
   lastSequence: number
   pending: Extract<RealtimeNotificationPayload, { kind: 'sse' }>[]
@@ -59,6 +60,7 @@ export type AddThreadSseConnectionInput = {
 }
 
 export type UserSseConnection = {
+  authorityInterrupted?: boolean
   uoaIdentity?: UoaSessionIdentity
   kind: 'user'
   channelIds: Set<string>

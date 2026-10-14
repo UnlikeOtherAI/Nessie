@@ -26,6 +26,8 @@ export type RealtimeDeliveryEntitlements = {
     agentId: string
     organizationId: string
     userId: string
+    teamId?: string
+    uoaIdentity?: UoaSessionIdentity
   }) => Promise<boolean>
   /**
    * May this person still read this knowledge page? The document lane's
@@ -99,11 +101,15 @@ export const createRealtimeDeliveryEntitlements = (
   // A connection does not carry its selected team yet, so an agent's events
   // are judged in that agent's own team (docs/standards/team-model.md).
   canAccessAgentEvent: async (input) => {
-    const agent = await prisma.agent.findFirst({
-      where: { id: input.agentId, organizationId: input.organizationId },
-      select: { teamId: true },
+    if (!input.teamId) return false
+    const organization = await prisma.organization.findUnique({
+      where: { id: input.organizationId }, select: { externalOrgId: true },
     })
-    return isAgentVisibleToUser(prisma, { ...input, teamId: agent?.teamId ?? null })
+    const live = organization?.externalOrgId ? await resolveLiveEntitlements(prisma, input) : null
+    if (organization?.externalOrgId
+      && !(live?.kind === 'uoa' && live.teamIds.includes(input.teamId))) return false
+    return isAgentVisibleToUser(prisma, { ...input, teamId: input.teamId,
+      uoaMembershipVerified: live?.kind === 'uoa' })
   },
   canAccessOrganizationEvent: async (input) => {
     const organization = await prisma.organization.findUnique({
