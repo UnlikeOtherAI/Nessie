@@ -45,6 +45,9 @@ const served = new Map<string, AgentCardPresenter>(
 const delivery = new URLSearchParams(location.search).get('delivery')
 if (delivery) served.set(cards.customerQuestion.cardId, AgentCardPresenterSchema.parse({
   ...cards.customerQuestion, clientsQuestionDelivery: delivery, status: 'resolved', action: 'none',
+  resolution: { actionKey: 'share_answer', actionLabel: 'Share answer', at: '2026-10-14T15:03:00Z',
+    byName: 'Ondrej Rafaj', byUserId: '66666666-6666-4666-8666-666666666666',
+    values: { answer: 'PK0426' }, secrets: {} },
 }))
 
 const client = {

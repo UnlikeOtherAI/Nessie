@@ -19,6 +19,7 @@ export const EMAIL_CHILD = '60000000-0000-4000-8000-000000000085'
 const EMAIL_TRIGGER = '60000000-0000-4000-8000-000000000086'
 const OTHER_READER = '60000000-0000-4000-8000-000000000004'
 let savedWatch: AgentTriggerRecord | undefined
+declare global { interface Window { __emailTriggerReadback?: AgentTriggerRecord } }
 let sharedTargets: ChannelRecord[] = []
 const root = { defaultAction: 'none' as const, inboxFolderAction: 'inherit' as const,
   inboxEffectiveAction: 'none' as const, inboxReaderHasTrigger: false }
@@ -111,6 +112,7 @@ export const emailTriggerPut = (path: string, body: unknown) => {
   const target = sharedTargets.find(channel => channel.id === input.targetChannelId)
   savedWatch = { ...savedWatch, ...input, config: { ...savedWatch.config, ...input.config },
     targetThreadId: target?.defaultThreadId ?? savedWatch.targetThreadId }
+  window.__emailTriggerReadback = savedWatch
   return savedWatch
 }
 
