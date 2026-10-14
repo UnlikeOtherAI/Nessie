@@ -1,3 +1,4 @@
+import { redactRequestLogUrl } from './request-log-url.js'
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
 import { Prisma } from '@prisma/client'
 import { ZodError } from 'zod'
@@ -96,7 +97,7 @@ export const registerApiErrorHandler = (app: FastifyInstance): void => {
       reply,
       404,
       'NOT_FOUND',
-      `Route ${request.method}:${request.url} not found`,
+      `Route ${request.method}:${redactRequestLogUrl(request.url)} not found`,
     )
   })
 }

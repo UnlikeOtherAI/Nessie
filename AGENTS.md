@@ -967,3 +967,5 @@ project authority/deletion service; its focused worker identity gate and unchang
 resource blocks follow [personal-assistant tools](docs/standards/personal-assistant-tools.md).
 
 Common Email received setup and its live PA/Designer tools use the existing event engine and canonical writers; see [email triggers](docs/standards/email-triggers.md).
+
+Provider callback bytes, bounded ZIP previews, exact Ledger acknowledgements, transactional connection grants and their focused `test:audit-boundaries` gate follow [integration boundary verification](docs/testing/audit-boundaries.md).

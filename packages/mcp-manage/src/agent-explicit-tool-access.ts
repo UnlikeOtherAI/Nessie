@@ -1,7 +1,7 @@
-import type { PrismaClient } from '@prisma/client'
+import type { Prisma, PrismaClient } from '@prisma/client'
 import type { AgentToolPolicyTarget } from '@nessie/schemas'
 import {
-  setAgentToolPoliciesForRegistryEntries,
+  setAgentToolPoliciesForRegistryEntriesInTransaction,
   setAgentToolPolicyForRegistryEntry,
 } from './agent-tool-policy-registry.js'
 
@@ -34,8 +34,8 @@ export const setAgentExplicitToolAccess = async (
  * Records group"). One verdict for every row, written all or nothing through
  * the batch writer the owner's group switch uses.
  */
-export const setAgentExplicitToolAccessEntries = async (
-  prisma: PrismaClient,
+export const setAgentExplicitToolAccessEntriesInTransaction = async (
+  tx: Prisma.TransactionClient,
   input: {
     agentId: string
     actorUserId: string
@@ -46,7 +46,7 @@ export const setAgentExplicitToolAccessEntries = async (
     toolRegistryEntryIds: readonly string[]
   },
 ): Promise<AgentToolPolicyTarget> =>
-  setAgentToolPoliciesForRegistryEntries(prisma, {
+  setAgentToolPoliciesForRegistryEntriesInTransaction(tx, {
     agentId: input.agentId,
     actorUserId: input.actorUserId,
     actorTeamId: input.actorTeamId,
@@ -56,3 +56,8 @@ export const setAgentExplicitToolAccessEntries = async (
       enabled: input.enabled,
     })),
   })
+
+export const setAgentExplicitToolAccessEntries = (
+  prisma: PrismaClient, input: Parameters<typeof setAgentExplicitToolAccessEntriesInTransaction>[1],
+): Promise<AgentToolPolicyTarget> =>
+  prisma.$transaction((tx) => setAgentExplicitToolAccessEntriesInTransaction(tx, input))

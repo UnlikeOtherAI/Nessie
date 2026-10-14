@@ -636,3 +636,10 @@ Gmail can still be inside its existing undo interval, and its durable provider
 send record owns final delivery. These actions identify the card and, for Send,
 the provider source. Recipients, subject, body, credentials and typed form values
 never enter their audit metadata.
+
+A chat answer requires the server-admitted human composer authorship marker.
+Model-generated voice `pa_send` content cannot resolve or cancel the card;
+it follows the ordinary queued-message path while the card remains open.
+Masked dashboard-source credentials preserve the presser's selected team
+through both destination validation and storage; see
+[integration boundary verification](../testing/audit-boundaries.md).

@@ -1,9 +1,8 @@
+import { mcpRegistryDescriptorName, mcpRegistryDescriptorFingerprint } from './mcp-registry-descriptor.js'
 import type { Prisma, PrismaClient } from '@prisma/client'
 import { AGENT_TOOL_POLICY_BATCH_LIMIT, type AgentToolPolicyTarget } from '@nessie/schemas'
 import {
-  fingerprintMcpToolDescriptor,
   MCP_TOOL_DESCRIPTOR_FINGERPRINT_KEY,
-  mcpToolDescriptorAnnotationsFromMetadata,
 } from './index.js'
 
 import {
@@ -150,22 +149,6 @@ const sameManagedProductTeam = (
   b: ManagedProductTeam | null,
 ): boolean => a?.productSlug === b?.productSlug && a?.teamId === b?.teamId
 
-const stringRecord = (value: unknown): Record<string, unknown> =>
-  value && typeof value === 'object' && !Array.isArray(value)
-    ? value as Record<string, unknown>
-    : {}
-
-/** Mirrors the worker's persisted-registry descriptor name resolution. */
-const mcpDescriptorName = (entry: McpAgentGrantDescriptor): string | null => {
-  const configuredName = stringRecord(entry.transportConfig).toolName
-  if (typeof configuredName === 'string' && configuredName.length > 0) {
-    return configuredName
-  }
-  const separator = entry.toolId.lastIndexOf(':')
-  return separator >= 0 && separator < entry.toolId.length - 1
-    ? entry.toolId.slice(separator + 1)
-    : null
-}
 
 /**
  * Keep protected MCP policy and its descriptor-bound agent grant in one
@@ -203,7 +186,7 @@ export const synchronizeMcpAgentGrant = async (
     return
   }
 
-  const name = mcpDescriptorName(entry)
+  const name = mcpRegistryDescriptorName(entry)
   if (!name) {
     throw new AgentToolPolicyError(
       AGENT_TOOL_POLICY_ERROR_CODES.TOOL_NOT_FOUND,
@@ -211,13 +194,7 @@ export const synchronizeMcpAgentGrant = async (
     )
   }
   const config = {
-    [MCP_TOOL_DESCRIPTOR_FINGERPRINT_KEY]: fingerprintMcpToolDescriptor({
-      annotations: mcpToolDescriptorAnnotationsFromMetadata(entry.metadata),
-      description: entry.description,
-      inputSchema: entry.inputSchema,
-      name,
-      outputSchema: entry.outputSchema,
-    }),
+    [MCP_TOOL_DESCRIPTOR_FINGERPRINT_KEY]: mcpRegistryDescriptorFingerprint(entry, name),
   }
   // ToolGrant has no natural Prisma compound key for an agent override. The
   // already-held per-agent advisory lock makes update-then-create an upsert for
@@ -438,8 +415,8 @@ export type AgentToolPolicyBatchInput = AgentToolPolicyActor & {
  * then the agent's policy lock. A refused entry is named in the error's
  * `details.toolRegistryEntryId` and nothing is written.
  */
-export const setAgentToolPoliciesForRegistryEntries = async (
-  prisma: PrismaClient,
+export const setAgentToolPoliciesForRegistryEntriesInTransaction = async (
+  tx: Prisma.TransactionClient,
   input: AgentToolPolicyBatchInput,
 ): Promise<AgentToolPolicyTarget> => {
   const ids = input.entries.map((entry) => entry.toolRegistryEntryId)
@@ -461,7 +438,7 @@ export const setAgentToolPoliciesForRegistryEntries = async (
   const locks = new Map<string, ManagedProductTeam>()
   for (const entry of input.entries) {
     const initial = await namingEntry(entry.toolRegistryEntryId, () =>
-      requireExplicitEntry(prisma, entryInput(entry)))
+      requireExplicitEntry(tx, entryInput(entry)))
     const managed = managedProductTeam(initial)
     expected.set(entry.toolRegistryEntryId, managed)
     if (managed) locks.set(`${managed.productSlug}:${managed.teamId}`, managed)
@@ -469,30 +446,34 @@ export const setAgentToolPoliciesForRegistryEntries = async (
   const lockOrder = [...locks.values()].sort((a, b) =>
     a.productSlug.localeCompare(b.productSlug) || a.teamId.localeCompare(b.teamId))
 
-  return prisma.$transaction(async (tx) => {
-    for (const lock of lockOrder) {
-      await acquireProductTransitionLock(tx, {
-        organizationId: input.organizationId,
-        productSlug: lock.productSlug,
-        teamId: lock.teamId,
-      })
-    }
-    return mutateAgentToolPolicyInTransaction(tx, {
-      ...actorOf(input),
-      agentId: input.agentId,
+  for (const lock of lockOrder) {
+    await acquireProductTransitionLock(tx, {
       organizationId: input.organizationId,
-      update: async (current, policyTx) => {
-        let next = current
-        for (const entry of input.entries) {
-          next = await namingEntry(entry.toolRegistryEntryId, () => applyEntryPolicy(
-            next,
-            policyTx,
-            entryInput(entry),
-            expected.get(entry.toolRegistryEntryId) ?? null,
-          ))
-        }
-        return next
-      },
+      productSlug: lock.productSlug,
+      teamId: lock.teamId,
     })
+  }
+  return mutateAgentToolPolicyInTransaction(tx, {
+    ...actorOf(input),
+    agentId: input.agentId,
+    organizationId: input.organizationId,
+    update: async (current, policyTx) => {
+      let next = current
+      for (const entry of input.entries) {
+        next = await namingEntry(entry.toolRegistryEntryId, () => applyEntryPolicy(
+          next,
+          policyTx,
+          entryInput(entry),
+          expected.get(entry.toolRegistryEntryId) ?? null,
+        ))
+      }
+      return next
+    },
   })
 }
+
+/** Root-client entry point shares the transaction writer used by connection settlement. */
+export const setAgentToolPoliciesForRegistryEntries = (
+  prisma: PrismaClient, input: AgentToolPolicyBatchInput,
+): Promise<AgentToolPolicyTarget> =>
+  prisma.$transaction((tx) => setAgentToolPoliciesForRegistryEntriesInTransaction(tx, input))

@@ -21,6 +21,8 @@ import {
 import { createApiResponse, parseInput, sendApiError } from '../../lib/api.js'
 import type { RouteDeps } from '../types.js'
 import { callbackPage } from './callback-page.js'
+import { resolveAdminOrigin } from '../../lib/admin-origin.js'
+import { resolvePublicOrigin } from '../../lib/public-origin.js'
 import { persistBoardSourceConnection } from './connection-persist.js'
 import { consumeOAuthState, createOAuthState, createPkcePair } from './oauth-state.js'
 
@@ -38,8 +40,10 @@ export const registerBoardSourceConnectionRoutes = (
 ): void => {
   const { prisma, config, encryptionKeyRing, requireActorContext, requireUserActor } = deps
 
-  const callbackUrl = (provider: string): string =>
-    `${config.api.publicUrl ?? 'http://localhost:5454'}/api/board-sources/connections/${provider}/callback`
+  const callbackUrl = (provider: string, origin: string): string =>
+    `${origin}/api/board-sources/connections/${provider}/callback`
+  const renderCallback = (ok: boolean, detail: string, state: string): string =>
+    callbackPage(ok, detail, resolveAdminOrigin(config), state)
 
   app.get('/api/board-sources/providers', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
@@ -111,6 +115,7 @@ export const registerBoardSourceConnectionRoutes = (
       expectedAccountId = existing.externalAccountId
     }
 
+    const callbackOrigin = resolvePublicOrigin(request, config)
     const pkce = createPkcePair()
     const state = await createOAuthState(prisma, {
       organizationId: actorContext.tenant.organizationId,
@@ -126,9 +131,11 @@ export const registerBoardSourceConnectionRoutes = (
     })
 
     return createApiResponse({
+      callbackOrigin,
+      state,
       authorizeUrl: oauth.buildAuthorizeUrl({
         state,
-        redirectUri: callbackUrl(parsed.data),
+        redirectUri: callbackUrl(parsed.data, callbackOrigin),
         codeChallenge: pkce.challenge,
       }),
     })
@@ -138,19 +145,19 @@ export const registerBoardSourceConnectionRoutes = (
   // constant HTML page that posts the outcome to its opener — never a
   // caller-supplied return URL, which would be an open redirect with a token
   // in the query string.
-  app.get('/api/board-sources/connections/:provider/callback', async (request, reply) => {
+  app.get('/api/board-sources/connections/:provider/callback', { config: { public: true } }, async (request, reply) => {
     const query = request.query as { code?: string; state?: string; error?: string }
     if (!query.state || (!query.code && !query.error)) {
-      return reply.type('text/html').send(callbackPage(false, 'The provider sent no code.'))
+      return reply.type('text/html').send(renderCallback(false, 'The provider sent no code.', query.state ?? ''))
     }
     const claimed = await consumeOAuthState(prisma, query.state)
     if (!claimed) {
       return reply
         .type('text/html')
-        .send(callbackPage(false, 'That sign-in link has already been used.'))
+        .send(renderCallback(false, 'That sign-in link has already been used.', query.state ?? ''))
     }
     if (query.error) {
-      return reply.type('text/html').send(callbackPage(false, 'Authorization was declined.'))
+      return reply.type('text/html').send(renderCallback(false, 'Authorization was declined.', query.state ?? ''))
     }
 
     try {
@@ -159,7 +166,7 @@ export const registerBoardSourceConnectionRoutes = (
       if (!oauth) throw new Error('no oauth method')
       const result = await oauth.exchange({
         code: query.code as string,
-        redirectUri: callbackUrl(claimed.provider),
+        redirectUri: callbackUrl(claimed.provider, resolvePublicOrigin(request, config)),
         ...(claimed.payload.codeVerifier
           ? { codeVerifier: claimed.payload.codeVerifier }
           : {}),
@@ -174,7 +181,7 @@ export const registerBoardSourceConnectionRoutes = (
       ) {
         return reply
           .type('text/html')
-          .send(callbackPage(false, 'That is a different account than the one being reconnected.'))
+          .send(renderCallback(false, 'That is a different account than the one being reconnected.', query.state ?? ''))
       }
 
       const connection = await persistBoardSourceConnection(prisma, {
@@ -186,11 +193,11 @@ export const registerBoardSourceConnectionRoutes = (
         encryptionSecret: encryptionKeyRing,
       })
 
-      return reply.type('text/html').send(callbackPage(true, connection.id))
+      return reply.type('text/html').send(renderCallback(true, connection.id, query.state ?? ''))
     } catch {
       return reply
         .type('text/html')
-        .send(callbackPage(false, 'The provider refused the sign-in.'))
+        .send(renderCallback(false, 'The provider refused the sign-in.', query.state ?? ''))
     }
   })
 

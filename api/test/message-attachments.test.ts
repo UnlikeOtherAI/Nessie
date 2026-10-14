@@ -182,3 +182,22 @@ runDatabaseTest('another member cannot delete an attachment they did not upload'
     },
   )
 })
+
+runDatabaseTest('protected knowledge, mail and ticket ownership cannot be replaced by a chat link', async () => {
+  await withHarness((seed) => seed.senderId, async ({ fileService, prisma, seed }) => {
+    const { linkMessageAttachments } = await import('../src/services/message-attachment-link.js')
+    for (const field of ['knowledgePageId', 'emailMessageId', 'taskId', 'taskCommentId'] as const) {
+      const { attachment } = await storeFile(fileService, seed, seed.senderId)
+      const ownerId = randomUUID()
+      await prisma.attachment.update({ where: { id: attachment.id }, data: { [field]: ownerId } })
+      const count = await prisma.$transaction((tx) => linkMessageAttachments(tx, {
+        attachmentIds: [attachment.id], organizationId: seed.organizationId,
+        uploaderId: seed.senderId, messageId: randomUUID(),
+      }))
+      assert.equal(count, 0)
+      const row = await prisma.attachment.findUniqueOrThrow({ where: { id: attachment.id } })
+      assert.equal(row[field], ownerId)
+      assert.equal(row.messageId, null)
+    }
+  })
+})

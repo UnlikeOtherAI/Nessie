@@ -29,20 +29,12 @@ verified against the running app before any code was written.
 
 ### Caching and counts
 
-Attachment bytes are immutable — an id is minted per stored object and content
-never changes, because an "edit" is a fresh upload with a fresh id. So the
-download helper now sends `private, max-age=31536000, immutable`, a strong
-`ETag` over `id + sizeBytes`, and `Last-Modified`, and answers `If-None-Match`
-with a 304. It lives in the one shared `streamAttachmentDownload`, so the
-knowledge-base download routes inherit it.
-
-`private` was deliberate: the bytes are tenant-scoped and must never enter a
-shared proxy cache. RFC 9111 §3.5 says a cache must not store a response to a
-request carrying `Authorization` unless the response names `public`, `s-maxage`,
-or `must-revalidate` — the first two invite shared caches in, which is exactly
-what `private` rules out. We added `must-revalidate` on that reasoning and then
-tested it: Chromium stores and serves these responses from its private cache
-without it. The directive was removed rather than kept "just in case".
+Attachment content remains immutable, but access can be revoked. Protected
+downloads and thumbnails now send `private, no-store`; each read reaches the
+current entitlement check. Strong ETag and Last-Modified validators remain, and
+an explicit conditional request can receive 304 after that check. Previously
+cached immutable responses need the client transport mitigation described in
+[integration boundary verification](../testing/audit-boundaries.md).
 
 The transfer-usage event moved into the same helper. A 304 moves no bytes and
 must not be metered as though it did, and putting that rule in the one place all
@@ -174,9 +166,8 @@ Retry action changes both URLs, allowing a fresh request without reloading the
 whole app.
 
 Signed URLs stay out of scope. Auth is bearer-only, so `<img src>` cannot carry
-credentials and the blob/object-URL approach stands. With immutable cache headers
-the underlying `fetch()` now hits the browser HTTP cache, which was the actual
-problem.
+credentials and the blob/object-URL approach stands. Protected bytes now require live entitlement admission; the client may reuse
+its bounded in-memory preview only within the admitted account/team authority.
 
 ## Verification
 

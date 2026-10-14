@@ -8,6 +8,7 @@ import Fastify from 'fastify'
 import { registerBoardSourceAdaptersFromEnv } from '@nessie/board-source-providers'
 
 import { registerBoardSourceWebhookRoutes } from '../src/routes/board-sources/webhooks.js'
+import { registerRawBodyJsonParser } from '../src/lib/raw-body-json-parser.js'
 import type { RouteDeps } from '../src/routes/types.js'
 
 /**
@@ -28,6 +29,7 @@ const runDatabaseTest = process.env.DATABASE_URL ? test : test.skip
 
 const buildApp = async (prisma: PrismaClient) => {
   const app = Fastify()
+  registerRawBodyJsonParser(app)
   registerBoardSourceWebhookRoutes(app, { prisma } as unknown as RouteDeps)
   await app.ready()
   return app

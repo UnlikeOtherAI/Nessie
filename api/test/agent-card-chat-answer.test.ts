@@ -264,3 +264,17 @@ runDatabaseTest('a press and a typed reply racing for the card have exactly one 
     }), 0, 'the losing press wrote no response')
   }
 })
+
+runDatabaseTest('a model-only voice handoff cannot answer or cancel a waiting card', async (t) => {
+  const { createThreadMessage } = await import('../src/services/message-create.js')
+  for (const spec of [undefined, SECRET_SPEC]) {
+    const { prisma, seed } = await withSeed(t, spec ? { spec } : {})
+    const result = await createThreadMessage(prisma, { content: 'approve, reject, zrušit?',
+      threadId: seed.thread.id, userId: seed.user.id, actorContext: seed.actorContext })
+    assert.equal(result.kind, 'created')
+    assert.equal((await cardRow(prisma, seed)).status, 'open')
+    assert.equal((await continuations(prisma, seed)).length, 0)
+    const view = await presented(prisma, seed)
+    assert.equal(view.status, 'open', 'the existing card remains the doorway for the human')
+  }
+})

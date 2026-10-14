@@ -476,9 +476,9 @@ export const registerKnowledgeBaseFileRoutes = (
     if (!opened) return sendApiError(reply, 404, 'ATTACHMENT_BYTES_MISSING', 'File bytes not found')
     const buffer = await readStreamCapped(opened.stream, ZIP_LIST_MAX_BYTES)
     if (!buffer) return sendApiError(reply, 413, 'FILE_TOO_LARGE', 'Zip is too large to read inline')
-    let result: ReturnType<typeof readZipEntryText>
+    let result: Awaited<ReturnType<typeof readZipEntryText>>
     try {
-      result = readZipEntryText(buffer, query.path)
+      result = await readZipEntryText(buffer, query.path)
     } catch {
       return sendApiError(reply, 400, 'NOT_A_ZIP', 'File is not a readable zip archive')
     }
