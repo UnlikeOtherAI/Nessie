@@ -1,4 +1,4 @@
-import type { Dispatch, SetStateAction } from 'react'
+import { useEffect, useRef, type Dispatch, type SetStateAction } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import { Notice } from '../../primitives/Notice'
@@ -14,6 +14,8 @@ export const TriggerEditorFooter = ({ form, setForm, error, submitting, mode,
   joinChannelId?: string | null
 }) => {
   const { t } = useTranslation('triggers')
+  const joinLink = useRef<HTMLAnchorElement>(null)
+  useEffect(() => { if (joinChannelId) joinLink.current?.focus() }, [joinChannelId])
   return <>
     {!managedEmailSource ? <div className="grid gap-1.5">
       <label className={fieldLabelClass} htmlFor="trigger-description">
@@ -24,7 +26,8 @@ export const TriggerEditorFooter = ({ form, setForm, error, submitting, mode,
         placeholder={t('editor.notesPlaceholder')} />
     </div> : null}
     {error ? <Notice padding="lg" radius="xl" role="alert" tone="danger">{error}
-      {joinChannelId ? <Link className="admin-link mt-2 block" to={'/channels/' + joinChannelId}>
+      {joinChannelId ? <Link ref={joinLink} data-testid="email-join-channel" className="admin-link mt-2 block"
+        to={'/channels/' + joinChannelId}>
         {t('emailReceived.openChannelToJoin')}
       </Link> : null}
     </Notice> : null}

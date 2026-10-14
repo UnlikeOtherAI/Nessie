@@ -22,6 +22,11 @@ export const emailDestinationMembershipJourneys = async (browser, { name, option
       await dialog.getByRole('button', { name: edit ? 'Save changes' : 'Create trigger', exact: true }).click()
       await dialog.getByRole('alert').filter({ hasText: 'The person who set up this email trigger needs to join this channel.' }).waitFor()
       const link = dialog.getByRole('link', { name: 'Open channel to join', exact: true })
+      await page.waitForFunction(() => {
+        const link = document.querySelector('[data-testid="email-join-channel"]')
+        const box = link?.getBoundingClientRect()
+        return box && box.top >= 0 && box.bottom <= innerHeight && document.activeElement === link
+      })
       assert.equal(await link.getAttribute('href'), '/channels/60000000-0000-4000-8000-000000000002')
       assert.equal(await dialog.isVisible(), true, 'the refused draft remains open')
       assert.equal((await posted(page)).length, 1, 'no silent membership or second configuration write')
