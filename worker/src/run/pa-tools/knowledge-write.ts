@@ -86,7 +86,8 @@ export const runKbDraftWriteTool = async (
   const organizationId = String(context.channel.organizationId)
   const provider = createWorkerKnowledgeProvider(context)
   const principal = buildSpaceViewerPrincipal(context)
-  const { disclosureViewer, viewer } = await resolveKnowledgeAccessViewers(context)
+  const access = await resolveKnowledgeAccessViewers(context)
+  const { disclosureViewer, viewer } = access
   const author = resolveAuthor(context)
 
   const existingPage = input.pageId ? await provider.getPage(organizationId, input.pageId) : null
@@ -118,7 +119,7 @@ export const runKbDraftWriteTool = async (
     if (publishedOnlyKnowledgeRead(context) && input.baseVersionId === undefined) {
       throw new Error('Use the current publishedVersionId as baseVersionId for this email review amendment.')
     }
-    const opened = await openReadablePage(context, existingPage.id, { disclosureViewer, viewer })
+    const opened = await openReadablePage(context, existingPage.id, access)
     if ('refused' in opened) throw new Error(opened.refused)
     if (input.baseVersionId !== undefined) {
       if (input.baseVersionId !== existingPage.publishedVersionId || existingPage.kind !== 'document') {
@@ -328,7 +329,8 @@ export const runKbPublishRequestTool = async (
 ): Promise<ToolExecutionResult> => {
   const organizationId = String(context.channel.organizationId)
   const provider = createWorkerKnowledgeProvider(context)
-  const { disclosureViewer, viewer } = await resolveKnowledgeAccessViewers(context)
+  const access = await resolveKnowledgeAccessViewers(context)
+  const { disclosureViewer, viewer } = access
 
   const page = await provider.getPage(organizationId, input.pageId)
   if (!page) {
@@ -350,7 +352,7 @@ export const runKbPublishRequestTool = async (
   ) {
     throw new Error('Only agent-authored drafts can be submitted for publication with this tool.')
   }
-  const readable = await openReadablePage(context, page.id, { disclosureViewer, viewer })
+  const readable = await openReadablePage(context, page.id, access)
   if ('refused' in readable) throw new Error(readable.refused)
   const draft = await loadReadableVersion(context, readable, page.latestVersion.id)
   if ('refused' in draft) throw new Error(draft.refused)

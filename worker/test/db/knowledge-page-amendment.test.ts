@@ -25,9 +25,11 @@ runDatabaseTest('actual KB dispatch amends the same published page and preserves
   const { prisma } = pipeline
   const scope = await seedScope(prisma, 'same-page-amendment')
   const seeded = await seedRun(prisma, scope, 'Doplň rozhodnutí do našeho existujícího dokumentu, prosím.')
-  const readerUser = await prisma.user.create({ data: { email: `page-reader-${scope.organizationId}@example.com` } })
+  let readerUser: { id: string } | undefined
   const runIds = [seeded.runId]
   try {
+    readerUser = await prisma.user.create({ data: { email: `page-reader-${scope.organizationId}@example.com`,
+      displayName: 'Published page reader' } })
     const provider = createNativeKnowledgeProvider(prisma)
     const space = await provider.createSpace({
       createdBy: scope.userId, name: 'Project decisions', organizationId: scope.organizationId,
@@ -247,6 +249,9 @@ runDatabaseTest('actual KB dispatch amends the same published page and preserves
       } } })
       await cleanupScope(prisma, pipeline.pool, scope, runIds)
     }
-    finally { await prisma.user.delete({ where: { id: readerUser.id } }); await pipeline.stop() }
+    finally {
+      if (readerUser) await prisma.user.delete({ where: { id: readerUser.id } })
+      await pipeline.stop()
+    }
   }
 })
