@@ -35,7 +35,10 @@ precedence; it may not infer those from message wording.
 
 An ordinary incoming reader calls `mailAutomationSettings` under its account
 lock. The trigger-builder operation preserves explicit folder choices and
-their existing reader triggers. It refuses an existing different root reader.
+their existing reader triggers. It refuses an existing different root reader or
+an explicit Inbox action that would send arrivals elsewhere. Options and saved
+results expose the root, explicit and effective Inbox actions and the generic
+reader wake, so choosing a root reader cannot imply it owns a conflicting Inbox.
 
 For an enrolled shared mailbox, draft or automatic replies call
 `setCommsEndpointAgentAccess`. Existing responder conflicts remain canonical:
@@ -43,13 +46,19 @@ setup never demotes or replaces another primary agent. Clients replies use the
 agent's saved instructions; setup never rewrites those global instructions.
 Their source descriptor is derived from the real `draft`/`auto` role and links
 to `/comms/accounts/:endpointId`. It is not an `AgentTrigger` record or a second
-subscription.
+subscription. A configured role whose Inbox arrivals belong to a generic reader
+or whose endpoint is read-only is presented as inactive for arrivals. Setup
+refuses that generic-reader conflict before changing a Clients role; it never
+clears Incoming mail actions implicitly.
 
 ## Reach and requester tools
 
 Setup options and source presentation select the current team's data and the
 requester's own personal accounts. Clients source rows additionally use the
-existing endpoint manager reader. No credentials or provider message content
+existing endpoint manager reader. All source reads and writes use the exact
+live requester’s fresh UOA proof, prepared outside write locks and revalidated
+under the existing account/endpoint fence without network calls. Bound identity
+failures never use stored membership roles as authority. No credentials or provider message content
 are selected for these projections.
 
 `email_trigger_setup_read` and `email_trigger_setup` require a live private PA

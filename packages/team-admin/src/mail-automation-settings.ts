@@ -8,6 +8,7 @@ import { captureScheduledLaunchOrigin } from './trigger-launch-origin.js'
 import { mailAutomationAgentAuthorized } from './mail-automation-authority.js'
 import { EmailTriggerSetupError } from './email-trigger-conflicts.js'
 import type { EmailTriggerSource } from '@nessie/schemas'
+import { prepareEmailTriggerAuthority } from './email-trigger-authority.js'
 import { mailboxPersonalAssistantWhere } from './mailbox-agent-access.js'
 import { mergeMailboxFolderBaselines } from './mailbox-folder-baselines.js'
 
@@ -75,11 +76,16 @@ export const mailAutomationSettings = async (
     ? await deps.prisma.mailboxConnection.findFirst({ where: mailboxWhere }) : null
   if (write && target.kind === 'mailbox' && !capturedMailbox) return null
   const baselines = capturedMailbox ? await prepareBaselines(deps, capturedMailbox, folders) : {}
+  const setupAuthority = readerSetup ? await prepareEmailTriggerAuthority(deps.prisma, viewer, actor) : null
   return deps.prisma.$transaction(async (tx) => {
     if (target.kind === 'comms') {
       await tx.$queryRaw`SELECT id FROM comms_connections WHERE id = ${target.id}::uuid FOR UPDATE`
     }
     else await tx.$queryRaw`SELECT id FROM mailbox_connections WHERE id = ${target.id}::uuid FOR UPDATE`
+    if (setupAuthority) {
+      const currentViewer = await setupAuthority.viewer(tx as unknown as PrismaClient)
+      if (!currentViewer || (shared && !currentViewer.isManager)) return 'forbidden'
+    }
     const row = target.kind === 'comms'
       ? await tx.commsConnection.findFirst({ where: commsWhere, select: { mailAutomationSettings: true } })
       : await tx.mailboxConnection.findFirst({
@@ -93,6 +99,11 @@ export const mailAutomationSettings = async (
       && current.defaultAction !== readerSetup.agentId) {
       throw new EmailTriggerSetupError('EMAIL_TRIGGER_READER_CONFLICT',
         'This mailbox already has another incoming reader. Change that decision in its mailbox settings first.')
+    }
+    const inboxOverride = current?.folderActions['INBOX']
+    if (readerSetup && inboxOverride && inboxOverride !== 'inherit' && inboxOverride !== readerSetup.agentId) {
+      throw new EmailTriggerSetupError('EMAIL_TRIGGER_INBOX_OVERRIDE',
+        'Inbox has an explicit action. Change Incoming mail actions before choosing this email trigger reader.')
     }
     const effectiveWrite = write && readerSetup
       ? { ...write, folderActions: current?.folderActions ?? {} } : write
