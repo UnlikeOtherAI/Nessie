@@ -4,7 +4,8 @@ import { isSelectedTeam, projectInTeamWhere } from '@nessie/db'
 import { extractTriggerLaunchOrigin, isJsonRecord, resolveLiveEntitlementDecision,
   prepareUoaEntitlementRead, PreparedUoaReadExpired, soleReaderOfChannel,
   type ResolveLiveEntitlementsDeps } from '@nessie/runtime'
-import { EmailTriggerReplyScopeSchema, isAdminRole, capabilityIsGranted, type AuthorizedActionContext,
+import { EmailTriggerReplyScopeSchema, isAdminRole, capabilityIsGranted, resolveMailAutomationAction,
+  type AuthorizedActionContext,
   type EmailTriggerAccountReference, type EmailTriggerReplyScope } from '@nessie/schemas'
 import { isOwnPersonalAssistantChannel } from './personal-assistant-triggers.js'
 import { canModifyProject } from './resource-authority.js'
@@ -93,11 +94,15 @@ export const readEmailReplyAccount = async (
       OR: [{ ownerUserId: owner.userId, teamId: null },
         ...(receiving ? [] : [{ ownerUserId: null, teamId: owner.teamId }])],
     }, select: { address: true, label: true, ownershipRevision: true, username: true,
-      imapHost: true, imapPort: true, imapSecurity: true, smtpHost: true, smtpPort: true, smtpSecurity: true } })
+      imapHost: true, imapPort: true, imapSecurity: true, smtpHost: true, smtpPort: true, smtpSecurity: true,
+      mailAutomationSettings: true } })
     if (!row || receiving && await prisma.commsEndpoint.count({ where: { mailboxConnectionId: reference.id } })) {
       throw new EmailTriggerReplyError()
     }
-    const { label: _label, ...route } = row
+    if (receiving && resolveMailAutomationAction(row.mailAutomationSettings, owner.teamId, ['INBOX']) !== 'none') {
+      throw new EmailTriggerReplyError()
+    }
+    const { label: _label, mailAutomationSettings: _settings, ...route } = row
     return { address: row.address.toLowerCase(), name: row.label || row.address, revision: row.ownershipRevision,
       definitionHash: createHash('sha256').update(stableJson(route)).digest('hex') }
   }
@@ -105,8 +110,11 @@ export const readEmailReplyAccount = async (
     id: reference.id, organizationId: owner.organizationId, teamId: owner.teamId,
     ownerUserId: owner.userId, provider: receiving ? 'google' : { in: ['google', 'microsoft'] }, status: 'active',
   }, select: { externalUserId: true, externalTenantId: true, provider: true,
-    grantedScopes: true, disabledCapabilities: true } })
+    grantedScopes: true, disabledCapabilities: true, mailAutomationSettings: true } })
   if (!row) throw new EmailTriggerReplyError()
+  if (receiving && resolveMailAutomationAction(row.mailAutomationSettings, owner.teamId, ['INBOX']) !== 'none') {
+    throw new EmailTriggerReplyError()
+  }
   const scopes = Array.isArray(row.grantedScopes)
     ? row.grantedScopes.filter((value): value is string => typeof value === 'string') : []
   if (receiving && (['gmail.read', 'gmail.compose'] as const).some(capability =>

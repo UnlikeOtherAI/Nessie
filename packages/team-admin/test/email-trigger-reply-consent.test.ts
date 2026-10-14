@@ -54,6 +54,14 @@ dbTest('final dispatch rechecks revocation and sender registration after permiss
   const consentId = request.requests[0]!.id
   await emailTriggerReplyConsent(f.prisma, f.actor, f.trigger.id, { kind: 'approve', consentId, duration: '10m' })
   const prepared = await prepareEmailTriggerReplyDispatch(f.prisma, await f.createRun())
+  await f.prisma.mailboxConnection.update({ where: { id: f.mailbox.id }, data: { mailAutomationSettings: {
+    version: 1, teams: { [f.team.id]: { defaultAction: f.agent.id, folderActions: {}, routingTriggerIds: {} } },
+  } } })
+  assert.equal((await emailTriggerReplyConsent(f.prisma, f.actor, f.trigger.id)).requests[0]?.state, 'unavailable')
+  await assert.rejects(prepared.authorizeDispatch(async () => { throw new Error('Provider must not be reached') }))
+  await f.prisma.mailboxConnection.update({ where: { id: f.mailbox.id }, data: { mailAutomationSettings: {
+    version: 1, teams: { [f.team.id]: { defaultAction: 'none', folderActions: {}, routingTriggerIds: {} } },
+  } } })
   await f.prisma.mailboxConnection.update({ where: { id: f.correspondent.id }, data: { ownershipRevision: { increment: 1 } } })
   let providerWrites = 0
   await assert.rejects(prepared.authorizeDispatch(async () => { providerWrites++ }))
