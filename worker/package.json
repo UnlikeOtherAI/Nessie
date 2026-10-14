@@ -14,7 +14,7 @@
     }
   },
   "scripts": {
-    "test:email-trigger-replies": "node --test --test-concurrency=1 --import tsx test/email-trigger-arrival-matching.test.ts test/db/email-trigger-reply.test.ts src/run/project-operator-admission.test.ts test/identity-delegation.test.ts",
+    "test:email-trigger-replies": "node --test --test-concurrency=1 --import tsx test/email-trigger-arrival-matching.test.ts test/db/email-trigger-reply.test.ts test/db/email-trigger-reply-context.test.ts src/run/project-operator-admission.test.ts test/identity-delegation.test.ts",
     "test:agent-email-identity": "node --test --test-concurrency=1 --import tsx src/run/execute/agent-mailbox-tools.test.ts test/live-acting-member.test.ts test/db/project-delete-tool.test.ts",
     "test:agent-email": "node --test --test-timeout=180000 --test-concurrency=1 --import tsx test/email-send-gate.test.ts test/db/agent-mailbox-create.test.ts",
     "test:executor-cancellation": "node --test --test-concurrency=1 --import tsx test/executor-command-cancellation.test.ts src/control/executor-command-key-ring.test.ts src/run/executor-mcp-catalog.test.ts src/run/executor-machine-toolset.test.ts src/run/local-program-catalog.test.ts src/run/executor-coding-sessions.test.ts src/run/executor-toolset.test.ts src/run/executor-toolset-coding.test.ts src/run/tool-call-guard.test.ts src/run/tool-batch-interruption.test.ts src/run/agentic-loop-interruption.test.ts test/db/root-tool-admission.test.ts src/run/execute/run-control.test.ts src/run/execute/tool-executor-dispatch.test.ts",

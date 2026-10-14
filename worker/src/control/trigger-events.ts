@@ -152,6 +152,7 @@ export const dispatchEventTriggers = async (
     const payload = {
       eventType: input.eventType,
       ...receiptPayload,
+      ...(watch?.approved ? { emailReplyScopeHash: watch.scopeHash } : {}),
     }
 
     if (trigger.workflowInstallation) {

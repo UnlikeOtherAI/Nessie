@@ -6,6 +6,7 @@ import { resolveLiveActingMember } from './access.js'
 import { runDelegatesToRequestingPerson } from '../delegated-identity.js'
 import { postAgentCard } from './agent-card-post.js'
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from '../tool-types.js'
+import { emailReplyReviewedDocumentSources } from './knowledge-email-reply-scope.js'
 
 export const runEmailTriggerReplyPermissionTool = async (
   context: BuiltinToolRuntimeContext, args: Record<string, unknown>, kind: 'read' | 'request' | 'revoke',
@@ -54,11 +55,13 @@ export const runEmailTriggerReplyTool = async (
     const sink = context.consumedSources
     if (!sink || !context.runContext) throw new EmailTriggerReplyError()
     await context.runContext.assertContextSources?.()
+    const reviewedDocumentSources = await emailReplyReviewedDocumentSources(context)
     const outside = sourcesBeyondOutsideRecipient(sink, { agentId: context.agentId,
       channelId: permission.scope.targetChannelId, correspondence: {
         scopeType: 'user', scopeId: permission.owner.userId,
       } })
-    if (outside.some(source => source.scopeType !== 'project' || source.scopeId !== permission.scope.projectId)
+    if (outside.some(source => !(source.scopeType === 'project' && source.scopeId === permission.scope.projectId)
+      && !reviewedDocumentSources.has(`${source.scopeType}:${source.scopeId}`))
       || sink.privateConversationSources().some(source => source.sourceChannelId !== permission.scope.targetChannelId
         || source.sourceAuthorUserId !== permission.owner.userId)) throw new EmailTriggerReplyError()
   })

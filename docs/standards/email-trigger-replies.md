@@ -44,10 +44,24 @@ prepared before locks. Account, trigger and permission locks serialize transfer,
 edits and revocation with the provider write. Revocation does not delete history.
 Source or instruction edits require a new review.
 
-Disclosure and source version checks still apply. Only the answered
-correspondence and existing conversation/agent scopes are implied. Additional
-project information requires the exact selected project in the owner review;
-other private conversations, projects and organisation sources remain refused.
+Disclosure and source version checks still apply. The automatic run starts from
+its exact delivered correspondence and saved owner-reviewed instructions. It
+does not read PA chat history, later chat arrivals, personal or learned recall,
+unrelated goals, browser/machine state or foreign tool context. It holds only
+the exact arrival read, reply and read-only project document operations. Project
+reads must name a project-visible space or page in the reviewed project; private
+spaces and other projects are refused before content is fetched. Only published
+project-visible document versions are admitted. Private conversation or private
+mail provenance is excluded even inside the selected project's space. Current
+owning-team/shared-mail provenance can accompany an actually read published
+document of that project; it never authorizes other team or mailbox reads. A trusted
+arrival scope hash gates this frame, and continuations inherit only that same
+arrival's working context. The ordinary PA and notification paths keep their
+existing context and tools.
+
+Additional project information requires the exact selected project in the owner
+review; other private conversations, projects and organisation sources remain
+refused at final send too.
 Existing durable SMTP/Gmail actions own idempotency and ambiguous delivery
 recovery. A provider-message key survives run retries and permission renewal;
 an unknown delivery never becomes an automatic resend.

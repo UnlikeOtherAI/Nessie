@@ -77,6 +77,8 @@ const roomSharedTurns = async (
 /** Where a run's conversation is: its container thread, narrowed for a `ticket.work` run. */
 export type ConversationScope = {
   threadId: string
+  /** An automatic email reply reads only its provider arrival, never old chat or arriving private turns. */
+  withholdConversation?: boolean
   /**
    * A `ticket.work` run's agent: the conversation is then only that agent's
    * own replies and the steer messages people who can edit the board wrote in
@@ -278,6 +280,7 @@ export const roomConversationWhere = (scope: ConversationScope) => ({
   threadId: scope.threadId,
   deletedAt: null,
   role: { not: 'system' as const },
+  ...(scope.withholdConversation ? { id: { in: [] as string[] } } : {}),
   ...(scope.ticketWorkAgentId ? { AND: [ticketWorkConversationWhere(scope.ticketWorkAgentId)] } : {}),
 })
 

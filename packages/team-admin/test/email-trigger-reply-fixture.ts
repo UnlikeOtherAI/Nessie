@@ -44,10 +44,13 @@ export const emailReplyFixture = async (t: TestContext) => {
   const trigger = await prisma.agentTrigger.create({ data: { agentId: agent.id, name: 'Allowed replies',
     type: 'event', config, targetChannelId: channel.id, targetThreadId: thread.id, enabled: true, status: 'active' } })
   const createRun = async (overrides: Record<string, unknown> = {}) => {
+    const consent = await prisma.emailTriggerReplyConsent.findFirst({ where: { triggerId: trigger.id,
+      approvedAt: { not: null }, revokedAt: null }, select: { scopeHash: true } })
     const delivery = await prisma.agentTriggerDelivery.create({ data: { triggerId: trigger.id, source: 'mailbox.events',
       payload: { eventType: 'comms.email.received', source: 'mailbox', connectionId: mailbox.id,
         uidFrom: 10, uidUntil: 12, uidValidity: 7, folder: 'INBOX', ownershipRevision: mailbox.ownershipRevision,
-        observedAt: new Date().toISOString(), ...overrides } as Prisma.InputJsonValue } })
+        observedAt: new Date().toISOString(), ...(consent ? { emailReplyScopeHash: consent.scopeHash } : {}),
+        ...overrides } as Prisma.InputJsonValue } })
     const run = await prisma.run.create({ data: { agentId: agent.id, threadId: thread.id, triggerId: trigger.id,
       triggerDeliveryId: delivery.id, principalUserId: owner.id } })
     return { runId: run.id, agentId: agent.id, threadId: thread.id, organizationId: org.id, interactive: false }

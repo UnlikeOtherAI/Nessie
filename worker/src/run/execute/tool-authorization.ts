@@ -21,6 +21,7 @@ import { PRIVATE_TICKET_HISTORY_TOOL_IDS } from './run-tool-admission.js'
 import { ticketWorkStandingRefusal } from './ticket-work-standing-gate.js'
 import { clientsReplyRunRefusal } from './clients-reply-setup.js'
 import { internalEventRunRefusal } from './internal-event-run-setup.js'
+import { emailReplyReadRefusal } from './email-trigger-reply-confinement.js'
 import type { PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import { authorizeToolCall } from '../tool-policy.js'
@@ -143,6 +144,14 @@ export const authorizeToolExecution = async (
   if (toolName === 'email_send' && !RequestedHostedEmailArgsSchema.safeParse(args).success) {
     return { decision: 'deny', result: toolDeniedResult(toolName, {}, {
       message: 'Email send arguments contain invalid or reserved fields.', reason: 'tool_arguments_invalid',
+    }) }
+  }
+
+  const emailScopeRefusal = await emailReplyReadRefusal(prisma, context.emailTriggerReply, toolName, args)
+  if (emailScopeRefusal) {
+    await auditDenial(emitAudit, toolActorContext, context, toolName, { source: 'email_reply_scope' }, 'tool_not_allowed')
+    return { decision: 'deny', result: toolDeniedResult(toolName, {}, {
+      message: emailScopeRefusal, reason: 'tool_not_allowed',
     }) }
   }
 

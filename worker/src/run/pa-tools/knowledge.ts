@@ -23,6 +23,7 @@ import {
 } from './knowledge-page-gate.js'
 import { recordKnowledgeSpaceRead, recordKnowledgeVersionRead } from './knowledge-basis.js'
 import { truncate } from './tool-output.js'
+import { emailReplyKnowledgePageAllowed } from './knowledge-email-reply-scope.js'
 
 export { resolveKnowledgeAccessViewers, type KnowledgeAccessViewers } from './knowledge-page-gate.js'
 
@@ -39,6 +40,7 @@ export const canReadPageVersions = async (
   page: KnowledgePageRecord,
   disclosureViewer?: Awaited<ReturnType<typeof resolveKnowledgeDisclosureViewer>>,
 ): Promise<boolean> => {
+  if (!emailReplyKnowledgePageAllowed(context, page)) return false
   const viewer = disclosureViewer ?? await resolveKnowledgeDisclosureViewer(context)
   const versions = await context.prisma.knowledgePageVersion.findMany({
     where: { pageId: page.id },
