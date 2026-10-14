@@ -40,41 +40,38 @@ databaseTest('UOA-backed email intake atomically admits project-free billing and
         if (rollback) throw new Error('Roll back after the real wake admission')
       },
     })
-    try {
-      await assert.rejects(sync(), /Roll back after the real wake admission/)
-      assert.equal(await prisma.commsMessage.count({ where: { rfcMessageId: incoming.messageId } }), 0)
-      assert.equal(await prisma.run.count({ where: { agentId } }), 0)
-      assert.equal(await prisma.runBillingOrigin.count({ where: { organizationId } }), 0)
-      rollback = false
-      await sync()
-      const conversation = await prisma.commsConversation.findFirstOrThrow({ where: { organizationId,
-        streams: { some: { stream: { endpointId } } } } })
-      assert.ok(conversation.agentThreadId)
-      const thread = await prisma.thread.findUniqueOrThrow({ where: { id: conversation.agentThreadId },
-        include: { channel: true } })
-      assert.equal(thread.channel.systemChannelType, 'client_channel')
-      assert.equal(thread.channel.projectId, null)
-      const run = await prisma.run.findFirstOrThrow({ where: { agentId, threadId: thread.id } })
-      const job = await prisma.queueJob.findFirstOrThrow({ where: { idempotencyKey: `run:${run.id}` } })
-      const context = AuthorizedActionContextSchema.parse((job.payload as { actorContext: unknown }).actorContext)
-      assert.equal(context.actor.actorType, 'agent')
-      assert.equal(context.actionContext.effectiveUserId, undefined)
-      assert.equal(context.tenant.projectId, undefined)
-      assert.deepEqual(context.actionContext.billingOrigin, { userId: memberId, uoaIdentity })
-      const origin = await prisma.runBillingOrigin.findUniqueOrThrow({ where: { runId: run.id } })
-      assert.equal(origin.projectId, null)
-      assert.deepEqual([origin.organizationId, origin.teamId, origin.ownerSubject],
-        [organizationId, teamId, uoaIdentity.subject])
-      assert.deepEqual(await loadRunBillingOrigin(prisma, attributionFromActorContext(context, { runId: run.id }),
-        uoaIdentity.subject), { run_started_at: run.createdAt.toISOString(), run_owner_sub: uoaIdentity.subject,
-        budget_run_id: run.id, budget_run_started_at: run.createdAt.toISOString(),
-        budget_run_owner_sub: uoaIdentity.subject })
-      await sync()
-      assert.equal(await prisma.run.count({ where: { agentId } }), 1, 'the unchanged receipt creates no second wake')
-      assert.equal(await prisma.runBillingOrigin.count({ where: { organizationId } }), 1)
-      assert.equal((await prisma.commsEndpoint.findUniqueOrThrow({ where: { id: endpointId } })).syncHealthCode, 'healthy')
-    } finally {
-      await prisma.runBillingOrigin.deleteMany({ where: { organizationId } })
-    }
+    await assert.rejects(sync(), /Roll back after the real wake admission/)
+    assert.equal(await prisma.commsMessage.count({ where: { rfcMessageId: incoming.messageId } }), 0)
+    assert.equal(await prisma.run.count({ where: { agentId } }), 0)
+    assert.equal(await prisma.runBillingOrigin.count({ where: { organizationId } }), 0)
+    rollback = false
+    await sync()
+    const conversation = await prisma.commsConversation.findFirstOrThrow({ where: { organizationId,
+      streams: { some: { stream: { endpointId } } } } })
+    assert.ok(conversation.agentThreadId)
+    const thread = await prisma.thread.findUniqueOrThrow({ where: { id: conversation.agentThreadId },
+      include: { channel: true } })
+    assert.equal(thread.channel.systemChannelType, 'client_channel')
+    assert.equal(thread.channel.projectId, null)
+    const run = await prisma.run.findFirstOrThrow({ where: { agentId, threadId: thread.id } })
+    const job = await prisma.queueJob.findFirstOrThrow({ where: { idempotencyKey: `run:${run.id}` } })
+    const context = AuthorizedActionContextSchema.parse((job.payload as { actorContext: unknown }).actorContext)
+    assert.equal(context.actor.actorType, 'agent')
+    assert.equal(context.actionContext.effectiveUserId, undefined)
+    assert.equal(context.tenant.projectId, undefined)
+    assert.deepEqual(context.actionContext.billingOrigin, { userId: memberId, uoaIdentity })
+    const origin = await prisma.runBillingOrigin.findUniqueOrThrow({ where: { runId: run.id } })
+    assert.equal(origin.projectId, null)
+    assert.deepEqual([origin.organizationId, origin.teamId, origin.ownerSubject],
+      [organizationId, teamId, uoaIdentity.subject])
+    assert.deepEqual(await loadRunBillingOrigin(prisma, attributionFromActorContext(context, { runId: run.id }),
+      uoaIdentity.subject), { run_started_at: run.createdAt.toISOString(), run_owner_sub: uoaIdentity.subject,
+      budget_run_id: run.id, budget_run_started_at: run.createdAt.toISOString(),
+      budget_run_owner_sub: uoaIdentity.subject })
+    await assert.rejects(prisma.runBillingOrigin.delete({ where: { runId: run.id } }), /cannot be deleted/)
+    await sync()
+    assert.equal(await prisma.run.count({ where: { agentId } }), 1, 'the unchanged receipt creates no second wake')
+    assert.equal(await prisma.runBillingOrigin.count({ where: { organizationId } }), 1)
+    assert.equal((await prisma.commsEndpoint.findUniqueOrThrow({ where: { id: endpointId } })).syncHealthCode, 'healthy')
   })
 })
