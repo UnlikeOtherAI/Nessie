@@ -346,9 +346,9 @@ Each writer owns a dedicated `.worktrees/sol-audit-fixes-<scope>-20261014` check
   - Integration checkpoint: agent 7a74cd57a incorporated as c6d75b467. API focused run was 93/102; corrected rerun and issue-specific acceptance remain pending. See the progress log and boundary verification guide for limitations.
 
 - [ ] **N-48 — Agent cloning omits voiceName while copying speaking style**
-  - Priority / evidence: P3; Behavior confirmed; intended contract unresolved. Owner: N-identity. Status: assigned; validation and implementation in progress.
+  - Priority / evidence: P3; source-confirmed omission and voice standard requires both per-agent settings. Owner: N-identity. Status: implementing curated voice copy alongside speaking style; nontransferable personal consent stays excluded.
   - Source: `api/src/services/agent-management.ts:63`; `packages/team-admin/src/agent-create.ts:292`.
-  - Usability acceptance: Determine and document copy/reset policy before changing cloned agent voice behavior.
+  - Usability acceptance: Retain curated voice and speaking style in clones, preserving the existing prohibition on transferring personal provider/host consent; verify the actual clone result without adding UI.
   - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
 
 - [ ] **N-49 — Worker DM recipient selection checks local organisation membership**
@@ -372,7 +372,7 @@ Each writer owns a dedicated `.worktrees/sol-audit-fixes-<scope>-20261014` check
   - Integration checkpoint: agent 7a74cd57a incorporated as c6d75b467. API focused run was 93/102; corrected rerun and issue-specific acceptance remain pending. See the progress log and boundary verification guide for limitations.
 
 - [ ] **N-52 — Browser-cookie imports may cross selected-team scope**
-  - Priority / evidence: Triage; Unverified. Owner: N-identity. Status: assigned; validation and implementation in progress.
+  - Priority / evidence: Source-confirmed selected-team omission by implementation owner; runtime exploit not asserted. Owner: N-identity. Status: implementing route and stored-offer daemon rechecks; verification pending.
   - Source: `API security late report`; `browser import authorization`.
   - Usability acceptance: Preserve exact account/browser ownership and selected-team isolation without losing legitimate imports.
   - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
