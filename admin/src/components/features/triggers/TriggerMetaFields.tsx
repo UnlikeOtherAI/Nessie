@@ -42,6 +42,7 @@ type TriggerMetaFieldsProps = {
   channelEmptyLabel?: string
   /** An internal event that opens its threads in a channel of its own: there is no channel to choose. */
   hideChannel?: boolean
+  hideName?: boolean
   agents: AgentRecord[]
   currentTriggerLabel: string
   form: TriggerFormState
@@ -79,6 +80,7 @@ export const TriggerMetaFields = ({
   channelError,
   channelHint,
   hideChannel = false,
+  hideName = false,
   agents,
   currentTriggerLabel,
   form,
@@ -106,7 +108,7 @@ export const TriggerMetaFields = ({
   const showSavedTarget = !creating && !targetLocked
   return (
   <div className="grid gap-4 md:grid-cols-2">
-    <div className="grid gap-1.5 md:col-span-2">
+    {!hideName ? <div className="grid gap-1.5 md:col-span-2">
       <label className={fieldLabelClass} htmlFor="trigger-name">
         {t('meta.triggerName')}
       </label>
@@ -121,7 +123,7 @@ export const TriggerMetaFields = ({
         placeholder={t('meta.nameExample')}
         value={form.name}
       />
-    </div>
+    </div> : null}
 
     {creating && !typeLocked ? (
       <div className="grid gap-1.5 md:col-span-2">

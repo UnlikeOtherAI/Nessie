@@ -2,7 +2,8 @@ import { isAdminActor } from '@nessie/schemas'
 import { projectInTeamWhere, selectedTeamIdOf } from '@nessie/db'
 
 import type { AuthorizedActionContext } from '@nessie/schemas'
-import { agentTriggerScopeWhere, canMemberEditProjectBoards, installHooksFor } from '@nessie/team-admin'
+import { agentTriggerScopeWhere, canMemberEditProjectBoards, installHooksFor,
+  isOwnEmailReplyTrigger, readOwnPersonalAssistantTriggerHolder } from '@nessie/team-admin'
 import { z } from 'zod'
 
 import { mapTriggerRecord, TRIGGER_ADMIN_AUDIENCE } from '../services/trigger-shared.js'
@@ -35,6 +36,19 @@ export const createTriggerReader = (deps: Pick<RouteDeps, 'isTriggerAccessibleTo
     const scope = { organizationId: actorContext.tenant.organizationId, triggerId }
     const row = await deps.prisma.agentTrigger.findFirst({ where: agentTriggerScopeWhere(scope) })
     if (!row) return null
+    // A saved legacy email notification remains its PA author's own. Reading
+    // it adds neither a stamped email source nor any automatic-reply approval.
+    const config = row.config && typeof row.config === 'object' && !Array.isArray(row.config) ? row.config : null
+    if (config && Object.hasOwn(config, 'emailSource')
+      && await isOwnEmailReplyTrigger(deps.prisma, actorContext, row.id)) {
+      return { record: mapTriggerRecord(row), scope }
+    }
+    if (row.agentId && row.type === 'event' && config && !Object.hasOwn(config, 'emailSource')
+      && Array.isArray(config['events']) && config['events'].includes('comms.email.received')) {
+      const holder = await readOwnPersonalAssistantTriggerHolder(deps.prisma, actorContext, row.agentId)
+      if (holder) return await deps.isTriggerAccessibleToActor(actorContext, { id: row.id, agentId: row.agentId })
+        ? { record: mapTriggerRecord(row), scope } : null
+    }
     if (isAdminActor(actorContext)) {
       const record = mapTriggerRecord(row, TRIGGER_ADMIN_AUDIENCE)
       return (await deps.isTriggerAccessibleToActor(actorContext, record)) ? { record, scope } : null

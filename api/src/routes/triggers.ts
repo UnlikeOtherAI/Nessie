@@ -1,11 +1,11 @@
 import { registerTriggerReadRoutes } from './trigger-reads.js'
 import { registerTriggerIndexRoutes } from './trigger-index.js'
 import { registerEmailTriggerSetupRoutes } from './trigger-email-setup.js'
+import { registerEmailTriggerReplyRoutes } from './trigger-email-replies.js'
 import type { FastifyInstance, FastifyReply } from 'fastify'
 import { AgentTriggerMachineAccessEffectSchema } from '@nessie/schemas'
 
 import {
-  AgentTriggerActivityRecordSchema,
   AgentTriggerDeliveryRecordSchema,
   AgentTriggerRecordSchema,
   CreateAgentTriggerBodySchema,
@@ -19,7 +19,6 @@ import {
   createAgentTrigger,
   dispatchAgentTrigger,
   getAgentTrigger,
-  listAgentTriggerActivity,
 } from '../services/triggers.js'
 import { registerTriggerIntakeRoutes } from './trigger-intake.js'
 import { registerTriggerLifecycleRoutes } from './trigger-lifecycle.js'
@@ -34,7 +33,6 @@ import {
 import {
   deleteAgentTrigger as deleteSharedAgentTrigger,
   getAgentTrigger as getSharedAgentTrigger,
-  listAgentTriggers as listSharedAgentTriggers,
   updateAgentTrigger as updateSharedAgentTrigger,
 } from '@nessie/team-admin'
 
@@ -75,6 +73,7 @@ const sendTriggerConfigRefusal = (reply: FastifyReply, error: unknown): boolean 
 export const registerTriggerRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
   registerTriggerIndexRoutes(app, deps)
   registerEmailTriggerSetupRoutes(app, deps)
+  registerEmailTriggerReplyRoutes(app, deps)
   const {
     prisma,
     requireActorContext,
@@ -87,52 +86,6 @@ export const registerTriggerRoutes = (app: FastifyInstance, deps: RouteDeps): vo
   } = deps
 
   registerTriggerReadRoutes(app, deps)
-
-  app.get('/api/agents/:agentId/triggers', async (request, reply) => {
-    const actorContext = requireActorContext(request, reply)
-    if (!actorContext) {
-      return reply
-    }
-
-    if (!requireOrgAdmin(actorContext, reply)) {
-      return reply
-    }
-
-    const { agentId } = request.params as { agentId: string }
-    const holder = await resolveAgentTriggerHolder(actorContext, agentId)
-    if (!holder) {
-      sendApiError(reply, 404, 'AGENT_NOT_FOUND', 'Agent not found')
-      return reply
-    }
-
-    const triggers = await listSharedAgentTriggers(prisma, agentId, holder)
-    return createApiResponse(AgentTriggerRecordSchema.array().parse(triggers))
-  })
-
-  // What those triggers are doing right now, read separately from the records
-  // themselves: configuration and run state have different lifetimes, and a
-  // client refetches this one on a live cadence without re-reading the config.
-  // Same gates as the list above, no weaker.
-  app.get('/api/agents/:agentId/triggers/activity', async (request, reply) => {
-    const actorContext = requireActorContext(request, reply)
-    if (!actorContext) {
-      return reply
-    }
-
-    if (!requireOrgAdmin(actorContext, reply)) {
-      return reply
-    }
-
-    const { agentId } = request.params as { agentId: string }
-    const holder = await resolveAgentTriggerHolder(actorContext, agentId)
-    if (!holder) {
-      sendApiError(reply, 404, 'AGENT_NOT_FOUND', 'Agent not found')
-      return reply
-    }
-
-    const activity = await listAgentTriggerActivity(prisma, agentId, holder)
-    return createApiResponse(AgentTriggerActivityRecordSchema.array().parse(activity))
-  })
 
   app.post('/api/agents/:agentId/triggers', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)

@@ -445,6 +445,7 @@ export * from './email-trigger-reply-consent.js'
 export * from './email-trigger-reply-authority.js'
 export * from './email-trigger-reply-dispatch-authority.js'
 export * from './email-trigger-reply.js'
-export { readClientsEmailTriggerSources, readEmailTriggerSetupOptions } from './email-trigger-sources.js'
+export { readClientsEmailTriggerSources, readEmailTriggerSetupOptions,
+  readOwnPersonalAssistantTriggerHolder } from './email-trigger-sources.js'
 export { configureEmailTrigger } from './email-trigger-setup.js'
 export { EmailTriggerSetupError } from './email-trigger-conflicts.js'
