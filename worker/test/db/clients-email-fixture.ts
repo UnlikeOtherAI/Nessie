@@ -107,12 +107,16 @@ export const replyToken = async (context: BuiltinToolRuntimeContext): Promise<st
 /** A consumed, exact human decision and its real continuation, never an actor-supplied flag. */
 export const approveEmailReply = async (
   fixture: MailFixture, context: BuiltinToolRuntimeContext, args: Record<string, unknown>,
+  sourceRunId?: string,
 ) => {
   const conversationId = context.runContext?.commsConversationId
   assert.ok(conversationId)
   const conversation = await fixture.prisma.commsConversation.findUniqueOrThrow({ where: { id: conversationId } })
-  assert.ok(conversation.agentThreadId)
-  const parked = await fixture.prisma.run.findFirstOrThrow({ where: {
+  if (!sourceRunId) assert.ok(conversation.agentThreadId)
+  // Generic Inbox intake owns its original run; it must not manufacture a Clients wake thread to approve a reply.
+  const parked = sourceRunId ? await fixture.prisma.run.findFirstOrThrow({ where: {
+    id: sourceRunId, agentId: fixture.agentId, thread: { channel: { organizationId: fixture.organizationId } },
+  } }) : await fixture.prisma.run.findFirstOrThrow({ where: {
     agentId: fixture.agentId, threadId: conversation.agentThreadId, continuationOfRunId: null,
   } })
   const continued = await fixture.prisma.run.create({ data: { agentId: fixture.agentId,

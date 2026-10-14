@@ -150,7 +150,8 @@ databaseTest('a selected generic mailbox agent replies through Clients helper au
     const durableRead = await prisma.toolCall.findUniqueOrThrow({ where: { id: readCall.id } })
     const args = { replyToken: /replyToken: (\S+)/.exec(durableRead.outputPreview!)![1]!,
       text: 'Here is the reviewed answer.' }
-    const approval = await approveEmailReply(fixture, context, args)
+    assert.equal(conversation.agentThreadId, null, 'the generic reader did not also create a Clients customer wake')
+    const approval = await approveEmailReply(fixture, context, args, parked.id)
     await withSmtp(async (send, received) => {
       context.commsMailboxSend = send
       await prisma.approvalRequest.update({ where: { id: approval.id }, data: { proofConsumedAt: null } })
