@@ -255,9 +255,11 @@ the named monitor's unresolved authorization failure.
   `/admin/connections/mailbox:<id>` —
   with its own controls (`MailboxAccountControls`: Open mail, Test,
   Disconnect), Agents with access, Check access and Used in. A mail surface's
-  "Open mailbox settings" finds a shared mailbox's team when it is pressed and
-  opens that scope. Agents with access is `AllowAgents`: the per-agent access
-  row, written through the one grant route (`PUT
+  "Open mailbox settings" opens that account page itself — a shared mailbox's
+  on Company connections, a personal one's on Connected accounts — and the
+  Clients browser suite (`test:e2e:comms`) walks it from a channel whose
+  mailbox needs reconnecting. Agents with access is `AllowAgents`: the
+  per-agent access row, written through the one grant route (`PUT
   /api/accounts/mailbox:<id>/agents/:agentId`, which calls
   `setMailboxAgentAccess` under `loadManageableMailboxConnection`, exactly as
   the mailbox route does), with the agent's own mailbox tools shown beside
