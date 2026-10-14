@@ -14,11 +14,11 @@ import {
 import type { SessionTokenClaims } from '../auth/session.js'
 import type { AuthProviderDescriptor } from '../contracts/auth.js'
 import {
-  deriveUoaTeamDirectoryFromTeams,
   readUoaTeamDirectory,
 } from './uoa-directory-cache.js'
 import {
   refreshStaleUoaTeamDirectory,
+  UoaDirectoryReadError,
   type UoaDirectoryRefreshDeps,
 } from './uoa-directory-refresh.js'
 import { loadSelectableTeams } from './selectable-teams.js'
@@ -267,10 +267,8 @@ const addLocalTeamAvatarIds = async (
 }
 
 // UOA owns the directory, so Nessie holds it only in the bounded in-memory
-// cache written at login and at every UOA token rotation. A cold cache (fresh
-// process, or another replica that has not rotated this session yet) degrades
-// to the local Team → UOA team mapping rather than to nothing, so the
-// switcher keeps working until the next rotation restores the real thing.
+// cache written at login, rotation and signed on-demand reads. A cold cache
+// requires a verified upstream answer, never mirrored hierarchy labels.
 //
 // Logins and rotations are not the only moments the directory changes, though,
 // and they can be half an hour apart: an invitation created for someone already
@@ -281,7 +279,7 @@ const addLocalTeamAvatarIds = async (
 // in-flight read per user collapses overlapping calls, and an attempt cooldown
 // of the same 60 s bounds sequential ones — so a stale copy plus an unreachable
 // UOA costs one timed-out request a minute, not one per call. A 401/403 stops
-// attempts until a login or rotation (`services/uoa-directory-refresh.ts`).
+// attempts until a login or rotation and invalidates the refused cache.
 //
 // Shared by `/api/auth/me` and the public landing's team list
 // (`services/landing-teams.ts`), which has no access token and so passes the
@@ -303,6 +301,7 @@ export const loadUoaTeamDirectory = async (
   if (session.providerType !== 'uoa') {
     return { uoaPendingInvites: undefined, uoaTeams: undefined }
   }
+  if (!session.identity || session.identity.tokenVersion === null) throw new UoaDirectoryReadError(403)
   try {
     await refreshStaleUoaTeamDirectory(prisma, {
       identity: session.identity,
@@ -310,12 +309,13 @@ export const loadUoaTeamDirectory = async (
       userId,
     }, deps)
   } catch (error) {
+    if (error instanceof UoaDirectoryReadError) throw error
     // Freshness is an improvement on the cached answer, never a precondition
     // for it. `/api/auth/me` is the call every screen depends on.
     console.warn('[uoa] directory freshness refresh failed', error)
   }
   const directory = readUoaTeamDirectory(userId)
-    ?? await deriveUoaTeamDirectoryFromTeams(prisma, userId)
+  if (!directory) throw new UoaDirectoryReadError(503)
   const teams = uoaTeamDirectoryFromEntries(
     directory.entries,
     session.identity?.teamId,

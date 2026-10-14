@@ -91,11 +91,8 @@ export const makePrisma = (spy: Spy, input: SeedInput) => {
   /**
    * A team's project as the *caller's* select asked for it.
    *
-   * Two production reads walk this nesting and neither optional-chains past the
-   * first level: `resolveUoaSessionContext` reads
-   * `team.project.organization.members[0].role`, and
-   * `deriveUoaTeamDirectoryFromTeams` reads
-   * `team.project.organization.name`. A project returned flat therefore throws
+   * `resolveUoaSessionContext` reads
+   * `team.project.organization.members[0].role`. A project returned flat therefore throws
    * `reading 'organization'` deep inside login, which the route wraps as a 401
    * `EXTERNAL_AUTH_FAILED` — the shape mismatch never names itself. Projecting
    * what the select asks for keeps the fake honest about what Prisma hands
@@ -428,10 +425,8 @@ export const makePrisma = (spy: Spy, input: SeedInput) => {
         }
         return found
       },
-      // `deriveUoaTeamDirectoryFromTeams` narrows to the teams this user
-      // belongs to that carry both external ids, and reads
-      // `project.organization.name` off each. Returning every seeded team flat
-      // both widened the directory and threw on the first mapped row.
+      // Match requested stable bindings/membership facts and preserve Prisma's
+      // selected relation shape; directory labels are fetched from UOA.
       findMany: async ({ where, select }: { where?: Row; select?: Row } = {}) => {
         record('team.findMany')
         const matches = teams.filter((team) => {
