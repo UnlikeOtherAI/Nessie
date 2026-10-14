@@ -355,7 +355,7 @@ Local unattended consent is advertised as `personalBackgroundConsentRevision` on
 
 Personal results and terminations always pass through original signed receipt custody before encrypted journal/termination intent deletion, including live sessions. The read-only `/api/local-inference/daemon/receipts/status` authenticates a typed original recovery receipt using historical result authority and returns only `{acknowledged:true,resultDigest:string|null}` from that exact stored attempt. It neither settles the recovery body nor reads prompt/result bytes, admits work, renews a profile or dispatches inference. Retained origins whose live ACK lost local custody state recover automatically from this server proof and resubmit their exact original termination; no usage or provider-stop proof is invented.
 
-Per-automation product grants are explicit owner actions at `POST /api/triggers/:triggerId/personal-inference-authorization` with `{authorize, expectedRevision}`. Grants bind the current private scheduled trigger definition, exact owner/team/principal, observed source/model/binding and local background consent. Revocation increments the retained revision and removes the grant. No creator identity, admin status or model-authored tool call grants permission. Unattended inference remains default-deny until dispatch/intake grant consumers and focused revocation/contention fixtures are complete. Its home is the existing trigger surface; root owns the in-context doorway.
+Per-automation product grants are explicit owner actions at `POST /api/triggers/:triggerId/personal-inference-authorization` with `{authorize, expectedRevision}`. Grants bind the current private scheduled trigger definition, exact owner/team/principal, observed source/model/binding and local background consent. Revocation increments the retained revision and removes the grant. No creator identity, admin status or model-authored tool call grants permission. Unattended inference is default-deny and requires both current local consent and the exact owner grant at dispatch and acceptance. The grant control lives on the existing saved private automation detail page.
 
 The automation grant action belongs to the trigger lifecycle registrar. Malformed
 retained principal/source/inventory metadata refuses with the same actionable
@@ -372,9 +372,10 @@ scheduled private root. The retained origin includes the exact grant revision;
 editing or regranting cannot silently replace an admitted origin. Acceptance
 retains the trigger row lock in its existing root/run/source transaction so
 revocation cannot race it into spending on stale permission. Missing local
-background consent still denies every background call. Native consent controls
-and the in-context owner authorization UI remain
-required before enabling unattended use.
+background consent still denies every background call. Native consent controls and the in-context owner authorization UI are implemented.
+Withdrawal fences active background admission and future dispatch. Re-enabling
+local consent increments its revision and requires a fresh automation grant;
+foreground use remains available. See [platform evidence](../testing/executor-chatgpt-platform-implementation.md).
 
 Personal inference exposes one public domain facade in team-admin. Original
 interruption settlement lives there for API and worker consumers: it retains

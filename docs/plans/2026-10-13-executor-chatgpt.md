@@ -6,32 +6,23 @@ All identified design blockers are resolved; implementation may proceed against
 this plan. Approval is a design review, not OpenAI partner approval or a
 substitute for implementation tests, rendered/native flows or live verification.
 
-The immediate delivery milestone is the installed Linux executor journey from
-sign-in through private-agent selection and streamed answer to restart,
-reconnect and disconnect. Windows/macOS activation and background automation
-remain unfinished plan scope until separately verified; this milestone is not
-completion of the multiplatform plan. Do not expand custody work into a general
-terminal/coding sandbox, add account surfaces, or refactor unrelated UOA debt
-before proving that usable path. Hosted activation still awaits partner approval.
+Background controls and Windows/macOS implementation are integrated as of
+2026-10-14. The local console owns account and computer-level background consent;
+the saved private automation owns its explicit grant. The installed Linux mock
+journey proves withdrawal, fresh reauthorization and unaffected foreground work.
+Windows uses the actual interactive owner's service pairing and an opt-in console
+doorway. macOS producers and launch consumers select the immutable root release.
+See [implementation and platform evidence](../testing/executor-chatgpt-platform-implementation.md)
+and [the installed Linux guide](../testing/executor-chatgpt-installed-linux.md).
 
-The installed Linux mock milestone passed on 2026-10-14: actual packaged native
-sign-in, model selection, private creation, streamed main/review answer with
-original personal usage and zero fee/deployment calls, original ACK recovery,
-restart with no accepted POST replay, unknown usage, disconnect and unpair.
-The final focused gate passed 109/109 tasks and 64/64 API tests without skips.
-Full evidence and the defects exposed by the journey are retained in
-[the installed Linux guide](../testing/executor-chatgpt-installed-linux.md).
-Real OpenAI OAuth remains unverified; Windows/macOS and background work remain
-required before the full plan can be delivered.
-
-The background server tranche passed on 2026-10-14 at `efd032423`:
-explicit owner grants, shared definition/source/revision validation, signed
-claim/accept and original-reservation revocation recovery, including lost wakes
-and both acceptance contention orders. The Maxis focused gate passed 109/109
-tasks and 77/77 API cases without skips. Native local background permission and
-the in-context owner control are still incomplete, so background activation
-remains denied. macOS installed validation additionally awaits a Developer ID
-Application certificate; no development/ad-hoc substitute was used.
+These are implementation and mock-provider results. Real OpenAI OAuth/inference
+has not been exercised. Hosted activation awaits official approval. Signed
+installed Windows activation still requires a compatible signed service/tray
+candidate and removal or replacement of incompatible registered launch consumers.
+Signed installed macOS activation requires matching Developer ID Application and
+Installer certificates, notarization and compatible installed launch consumers.
+Unsigned development artifacts were built without installing or publishing them;
+no ad-hoc signing or authentication override substitutes for that evidence.
 
 ## Outcome and scope
 

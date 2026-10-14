@@ -235,3 +235,36 @@ same UUID. It retains every stored source restriction; ordinary legacy assistant
 turns, missing/mismatched origins and human turns keep their existing provenance.
 The original failed runs are preserved for recovery verification.
 
+
+## Installed background withdrawal and fresh authorization
+
+On 2026-10-14, source `a4dd370eb` passed the actual Fedora44 installed journey
+against exclusive database `nessie_chatgpt_installed_68c7_background54` and fixture
+`b7ee9692-7b9e-4882-85c4-ab2eb1f9d8cf`. The mock-only RPM SHA-256 is
+`76e14b2b662577b2bc82ed0b49f11d3518806cdff4868d737be1bfb7b02079d0`.
+It remains read-only under the fixture user's durable testing directory and must
+never be published. The root admission lock retained inode45465 after upgrade.
+The focused Linux gate passed 115/115 tasks and 33/33 native tests before packaging.
+
+The same profile `4a27cda4-48c3-4df7-b3be-7b3ccaea181f`, generation1/consent1,
+private agent `498ba4fe-8f1f-410a-b51f-f273e77581d9` and automation
+`f441878b-c615-4657-b443-1b53fbe9f5bd` completed this sequence:
+
+| Step | Original run | Evidence |
+| --- | --- | --- |
+| Foreground | `e8015c6d-5422-4413-b46c-1c5926ddabe6` | Streamed answer; two confirmed main/review attempts |
+| Background revision143, grant1 | `03e3e737-2479-4c83-89a5-299148848a1c` | Two confirmed attempts |
+| Local consent withdrawn | `7c7dd27d-f002-4923-b795-97c509e4b9a8` | Denied; zero attempts/ledger/provider calls |
+| Local revision145, old grant1 | `faf77f9d-47e0-4a1a-8be3-587b86ccd316` | Fresh authorization required; zero attempts/ledger/provider calls |
+| Fresh grant2 after both notices | `d4a3a28e-ebab-4280-afba-5b40b7808d0e` | Two confirmed attempts; original notice provenance recovered |
+| Grant withdrawn to3, local consent off | `5ab69e85-1337-4509-8d16-fdef29d7b148` | Denied; zero attempts/ledger/provider calls |
+| Foreground after withdrawal | `a8dcbdf8-f7d8-4e00-8bd7-ca41e62b21da` | Streamed answer; two confirmed attempts |
+
+Each confirmed run records94 fixture tokens on its original main/review
+reservations, zero inference fee and zero deployment calls. The final wire count
+is exactly eight POSTs, one exchange and one refresh, with no accepted replay.
+Inventory retained the same profile/model and manifest
+`25330282cf5b70f26da1456ee28caa302d8bcbf7cc12e1abb21f8c939e317bafc`.
+Normal disconnect, actual actor exit, unpair, server-host revocation and controller
+close all passed. Original successful, denied and earlier failed runs remain in
+the database; no live row was deleted or hand-edited to repair this evidence.
