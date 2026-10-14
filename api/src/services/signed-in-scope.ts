@@ -1,5 +1,5 @@
 import type { PrismaClient } from '@prisma/client'
-import type { MeMembership, MeResponse, UoaSessionIdentity } from '@nessie/schemas'
+import type { MeMembership, MeResponse, SelectableTeam, UoaSessionIdentity } from '@nessie/schemas'
 
 import { isAuthSessionRevoked } from './auth-session-registry.js'
 import { loadUoaTeamDirectory, loadUserMemberships } from './auth.js'
@@ -9,6 +9,7 @@ import { refreshTokenSelect, type RefreshTokenRecord } from './refresh-token-fam
 import { identityFromCredential, loadBoundUoaCredential } from './refresh-token-uoa.js'
 import type { UoaDirectoryRefreshDeps } from './uoa-directory-refresh.js'
 import { resolveUoaLocalSessionContext } from './uoa-session-context.js'
+import { loadSelectableTeams } from './selectable-teams.js'
 
 /** The team a refresh of a sign-in lands on. */
 export type SignedInContext = {
@@ -28,11 +29,13 @@ export type SignedInScope =
       identity: UoaSessionIdentity
       kind: 'uoa'
       uoaTeams: MeResponse['uoaTeams']
+      selectableTeams: SelectableTeam[]
     }
   | {
       context: SignedInContext
       kind: 'local'
       memberships: MeMembership[]
+      selectableTeams: SelectableTeam[]
     }
 
 /**
@@ -95,10 +98,8 @@ export const loadSignedInScope = async (
   uoaDirectoryRefreshDeps: UoaDirectoryRefreshDeps = {},
 ): Promise<SignedInScope | null> => {
   if (record.providerType !== 'uoa') {
-    const [scope, memberships] = await Promise.all([
-      loadLocalSessionScope(prisma, record.userId),
-      loadUserMemberships(prisma, record.userId),
-    ])
+    const scope = await loadLocalSessionScope(prisma, record.userId)
+    const memberships = await loadUserMemberships(prisma, record.userId, scope.teamId)
     return {
       context: {
         organizationId: scope.organizationId,
@@ -107,6 +108,9 @@ export const loadSignedInScope = async (
       },
       kind: 'local',
       memberships,
+      selectableTeams: await loadSelectableTeams(prisma, {
+        organizationId: scope.organizationId, userId: record.userId,
+      }),
     }
   }
 
@@ -132,5 +136,8 @@ export const loadSignedInScope = async (
     { identity, organizationId: context.organizationId, providerType: record.providerType },
     uoaDirectoryRefreshDeps,
   )
-  return { context, identity, kind: 'uoa', uoaTeams }
+  const selectableTeams = await loadSelectableTeams(prisma, {
+    organizationId: context.organizationId, userId: record.userId, identity,
+  }, uoaDirectoryRefreshDeps)
+  return { context, identity, kind: 'uoa', uoaTeams, selectableTeams }
 }

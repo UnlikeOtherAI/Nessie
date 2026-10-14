@@ -155,6 +155,13 @@ test('missing identity and cross-organisation credentials never reach UOA', asyn
   assert.deepEqual(await authorizeUoaRequest('org_other', identity, deps), { status: 'forbidden' })
 })
 
+test('definitive authentication errors do not become retryable configuration errors', async () => {
+  for (const code of ['INVALID_SUBJECT_TOKEN', 'TOKEN_REVOKED', 'INVALID_REQUEST']) {
+    const deps = requestDeps((async () => json({ code }, 400)) as PinnedFetch)
+    assert.deepEqual(await authorizeUoaRequest('org_acme', identity, deps), { status: 'forbidden' })
+  }
+})
+
 test('unknown roles and wrong organisation responses never recover local owner powers', async () => {
   for (const org of [
     { org_id: 'org_acme', org_role: 'unknown' },

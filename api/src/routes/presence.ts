@@ -1,4 +1,6 @@
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
+import { selectedTeamIdOf } from '@nessie/db'
+import { listLiveTeamPeople } from '@nessie/team-admin'
 import type { PushSurface } from '@nessie/schemas'
 import {
   PresenceEntrySchema,
@@ -16,6 +18,7 @@ import {
 } from '../services/presence.js'
 import { recordPushSurfacePresence } from '../services/push-surface-presence.js'
 import type { RouteDeps } from './types.js'
+import { sendMemberManagementError } from './member-management-errors.js'
 
 export const registerPresenceRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
   const { prisma, requireActorContext, requireUserActor } = deps
@@ -28,6 +31,8 @@ export const registerPresenceRoutes = (app: FastifyInstance, deps: RouteDeps): v
       organizationId: actorContext.tenant.organizationId,
       sessionId: actorContext.actionContext.sessionId ?? '',
       userId: actorContext.actor.actorId,
+      teamId: selectedTeamIdOf(actorContext.tenant),
+      uoaIdentity: actorContext.actionContext.uoaIdentity,
     }
   }
 
@@ -37,8 +42,15 @@ export const registerPresenceRoutes = (app: FastifyInstance, deps: RouteDeps): v
     const actor = actorFromRequest(request, reply)
     if (!actor) return reply
 
-    const users = await listOrganizationPresence(prisma, actor.organizationId)
-    return createApiResponse(PresenceListResponseSchema.parse({ users }))
+    try {
+      const people = await listLiveTeamPeople(prisma, actor)
+      const users = await listOrganizationPresence(prisma, actor.organizationId, actor.teamId,
+        people.map((person) => person.userId))
+      return createApiResponse(PresenceListResponseSchema.parse({ users }))
+    } catch (error) {
+      if (sendMemberManagementError(request, reply, error, 'team')) return reply
+      throw error
+    }
   })
 
   // Manual override for the signed-in user (`null` reverts to auto-detection).
@@ -49,8 +61,8 @@ export const registerPresenceRoutes = (app: FastifyInstance, deps: RouteDeps): v
     const body = parseInput(SetManualPresenceBodySchema, request.body, reply)
     if (!body) return reply
 
-    await setManualState(prisma, actor.userId, actor.organizationId, body.state)
-    const entry = await getPresenceEntry(prisma, actor.organizationId, actor.userId)
+    await setManualState(prisma, actor.userId, actor.organizationId, body.state, actor.teamId)
+    const entry = await getPresenceEntry(prisma, actor.organizationId, actor.userId, actor.teamId)
     return createApiResponse(PresenceEntrySchema.parse(entry))
   })
 
@@ -62,7 +74,7 @@ export const registerPresenceRoutes = (app: FastifyInstance, deps: RouteDeps): v
     const body = parseInput(PresenceHeartbeatBodySchema, request.body, reply)
     if (!body) return reply
 
-    await recordHeartbeat(prisma, actor.userId, actor.organizationId, body.active)
+    await recordHeartbeat(prisma, actor.userId, actor.organizationId, body.active, actor.teamId)
     return createApiResponse({ ok: true })
   })
 

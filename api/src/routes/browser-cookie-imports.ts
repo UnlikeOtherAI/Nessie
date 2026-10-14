@@ -10,6 +10,7 @@ import { createMcpSecretResolver } from '@nessie/mcp-manage'
 import { canonicalExecutorJson } from '@nessie/schemas'
 import { BROWSER_OPEN_TOOL_ID, agentHoldsExplicitBuiltin } from '@nessie/runtime'
 import { createHash } from 'node:crypto'
+import { channelInTeamWhere, selectedTeamIdOf } from '@nessie/db'
 import type { FastifyInstance, FastifyReply } from 'fastify'
 
 import {
@@ -38,7 +39,7 @@ type ImportTarget = {
  */
 export const loadFreshPrivateImportTarget = async (
   prisma: ImportDatabase,
-  input: { agentId: string; organizationId: string; threadId: string; userId: string },
+  input: { agentId: string; organizationId: string; threadId: string; userId: string; teamId: string },
 ): Promise<ImportTarget | null> => {
   const [home, agent, personalConnection] = await Promise.all([
     isPrivateBrowserHome(prisma, input),
@@ -55,7 +56,12 @@ export const loadFreshPrivateImportTarget = async (
       },
     }),
   ])
-  if (!home || !agent || personalConnection < 1
+  const thread = await prisma.thread.findFirst({
+    where: { id: input.threadId,
+      channel: { organizationId: input.organizationId, ...channelInTeamWhere(input.teamId) } },
+    select: { id: true },
+  })
+  if (!thread || !home || !agent || personalConnection < 1
     || !agentHoldsExplicitBuiltin(agent, BROWSER_OPEN_TOOL_ID)) return null
   return { agentName: agent.name, agentOwnerUserId: agent.ownerUserId }
 }
@@ -92,6 +98,7 @@ export const registerBrowserCookieImportRoutes = (
         organizationId: actor.tenant.organizationId,
         threadId: body.threadId,
         userId: actor.actor.actorId,
+        teamId: selectedTeamIdOf(actor.tenant),
       }),
       deps.prisma.executor.findFirst({
         where: { id: body.executorId, organizationId: actor.tenant.organizationId },
@@ -108,7 +115,7 @@ export const registerBrowserCookieImportRoutes = (
       channelId: thread.channelId,
       organizationId: actor.tenant.organizationId,
     })
-    if (!target || !executor || !teamId || executor.scopeKind !== 'private'
+    if (!target || !executor || !teamId || teamId !== selectedTeamIdOf(actor.tenant) || executor.scopeKind !== 'private'
       || executor.pairingOwnerUserId !== actor.actor.actorId || executor.status !== 'online') {
       sendApiError(reply, 404, 'NOT_FOUND', 'Private browser import is not available.')
       return reply
@@ -136,7 +143,8 @@ export const registerBrowserCookieImportRoutes = (
     if (!actor || !deps.requireUserActor(actor, reply)) return reply
     const { importId } = request.params as { importId: string }
     const row = await deps.prisma.browserCookieImport.findFirst({
-      where: { id: importId, actorId: actor.actor.actorId, organizationId: actor.tenant.organizationId },
+      where: { id: importId, actorId: actor.actor.actorId, organizationId: actor.tenant.organizationId,
+        teamId: selectedTeamIdOf(actor.tenant) },
       select: { errorCode: true, expiresAt: true, id: true, state: true },
     })
     if (!row) {
@@ -153,7 +161,8 @@ export const registerBrowserCookieImportRoutes = (
     if (!actor || !deps.requireUserActor(actor, reply)) return reply
     const { importId } = request.params as { importId: string }
     const cancelled = await deps.prisma.browserCookieImport.updateMany({
-      where: { id: importId, actorId: actor.actor.actorId, organizationId: actor.tenant.organizationId, state: 'pending' },
+      where: { id: importId, actorId: actor.actor.actorId, organizationId: actor.tenant.organizationId,
+        teamId: selectedTeamIdOf(actor.tenant), state: 'pending' },
       data: { state: 'cancelled' },
     })
     if (cancelled.count !== 1) {
@@ -183,12 +192,13 @@ export const registerBrowserCookieImportRoutes = (
           include: { agent: { select: { name: true } } },
           orderBy: { createdAt: 'asc' },
         })
-        if (!row) return null
+        if (!row || !row.teamId) return null
         const target = await loadTarget(tx, {
           agentId: row.agentId,
           organizationId: row.organizationId,
           threadId: row.threadId,
           userId: row.actorId,
+          teamId: row.teamId,
         })
         if (!target) return null
         return {
@@ -247,6 +257,7 @@ export const registerBrowserCookieImportRoutes = (
           organizationId: row.organizationId,
           threadId: row.threadId,
           userId: row.actorId,
+          teamId: row.teamId,
         })
         if (!target || !body.selectedOrigins.every((origin) => row.origins.includes(origin))
           || body.cookies.imports.some((entry) => !body.selectedOrigins.includes(entry.origin))) return null

@@ -1,6 +1,8 @@
 import { canReadExecutorStatus } from '@nessie/executor-manage'
 import type { PrismaClient } from '@prisma/client'
 import { isAgentVisibleToUser } from '@nessie/team-admin'
+import { resolveLiveEntitlements } from '@nessie/runtime'
+import type { UoaSessionIdentity } from '@nessie/schemas'
 
 /**
  * The entitlement questions the realtime hub asks again at delivery time.
@@ -43,6 +45,8 @@ export type RealtimeDeliveryEntitlements = {
   }) => Promise<boolean>
   canAccessOrganizationEvent: (input: {
     organizationId: string
+    teamId?: string
+    uoaIdentity?: UoaSessionIdentity
     userId: string
   }) => Promise<boolean>
   resolveThreadChannelId: (threadId: string) => Promise<string | null>
@@ -101,14 +105,23 @@ export const createRealtimeDeliveryEntitlements = (
     })
     return isAgentVisibleToUser(prisma, { ...input, teamId: agent?.teamId ?? null })
   },
-  canAccessOrganizationEvent: async (input) =>
-    (await prisma.organizationMember.count({
+  canAccessOrganizationEvent: async (input) => {
+    const organization = await prisma.organization.findUnique({
+      where: { id: input.organizationId }, select: { externalOrgId: true },
+    })
+    if (!organization) return false
+    if (organization.externalOrgId) {
+      const live = await resolveLiveEntitlements(prisma, input)
+      return live.kind === 'uoa' && Boolean(input.teamId && live.teamIds.includes(input.teamId))
+    }
+    return (await prisma.organizationMember.count({
       where: {
         deactivatedAt: null,
         organizationId: input.organizationId,
         userId: input.userId,
       },
-    })) > 0,
+    })) > 0
+  },
   // A thread never moves between channels, so the owning channel is resolved
   // once per connection; it is the entitlement on that channel that is re-asked.
   resolveThreadChannelId: async (threadId) =>

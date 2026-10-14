@@ -48,7 +48,7 @@ const appHref = (adminOrigin: string | null): string | null => {
 }
 
 const uoaCandidates = (scope: Extract<SignedInScope, { kind: 'uoa' }>): LandingCandidate[] =>
-  (scope.uoaTeams ?? []).map((team) => ({
+  [...(scope.uoaTeams ?? []).map((team) => ({
     active: team.active,
     ...(team.avatarImageUrl ? { avatarImageUrl: team.avatarImageUrl } : {}),
     externalOrgId: team.organizationId,
@@ -56,7 +56,13 @@ const uoaCandidates = (scope: Extract<SignedInScope, { kind: 'uoa' }>): LandingC
     key: `uoa:${team.organizationId}:${team.teamId}`,
     label: team.label,
     ...(team.orgName ? { orgName: team.orgName } : {}),
-  }))
+  })), ...scope.selectableTeams.filter((team) => !(scope.uoaTeams ?? []).some(
+    (entry) => entry.avatarTeamId === team.teamId,
+  )).map((team) => ({
+    active: team.teamId === scope.context.teamId,
+    key: `local:${team.teamId}`, label: team.teamName,
+    ...(team.organizationName ? { orgName: team.organizationName } : {}),
+  }))]
 
 /**
  * A no-IdP install's teams are Nessie's own rows, so they come from the
@@ -65,22 +71,12 @@ const uoaCandidates = (scope: Extract<SignedInScope, { kind: 'uoa' }>): LandingC
  * address and no public avatar.
  */
 const localCandidates = (scope: Extract<SignedInScope, { kind: 'local' }>): LandingCandidate[] => {
-  const candidates: LandingCandidate[] = []
-  for (const organisation of scope.memberships) {
-    for (const project of organisation.projects) {
-      for (const team of project.teams) {
-        const label = team.teamName ?? project.projectName
-        if (!label) continue
-        candidates.push({
-          active: team.teamId === scope.context.teamId,
-          key: `local:${team.teamId}`,
-          label,
-          ...(organisation.organizationName ? { orgName: organisation.organizationName } : {}),
-        })
-      }
-    }
-  }
-  return candidates
+  return scope.selectableTeams.map((team) => ({
+    active: team.teamId === scope.context.teamId,
+    key: `local:${team.teamId}`,
+    label: team.teamName,
+    ...(team.organizationName ? { orgName: team.organizationName } : {}),
+  }))
 }
 
 const toLandingTeam = async (

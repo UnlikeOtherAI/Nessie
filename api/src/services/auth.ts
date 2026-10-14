@@ -1,4 +1,5 @@
 import type { PrismaClient, User } from '@prisma/client'
+import { projectInTeamWhere } from '@nessie/db'
 import type { AuthProviderConfig, NessieConfig } from '@nessie/config'
 import {
   parseOrganizationId,
@@ -20,6 +21,7 @@ import {
   refreshStaleUoaTeamDirectory,
   type UoaDirectoryRefreshDeps,
 } from './uoa-directory-refresh.js'
+import { loadSelectableTeams } from './selectable-teams.js'
 
 export const LOCAL_AUTH_PROVIDER_ID = 'local'
 
@@ -96,21 +98,22 @@ export const createActorContextFromClaims = (
 export const loadUserMemberships = async (
   prisma: PrismaClient,
   userId: string,
+  selectedTeamId: string,
 ): Promise<MeMembership[]> => {
   // Three flat queries grouped in memory rather than a nested loop: this runs on
   // every /auth/me, and the previous shape issued one project query per
   // organisation plus one team query per project.
   const [orgMembers, projectMembers, teamMembers] = await Promise.all([
     prisma.organizationMember.findMany({
-      where: { userId },
+      where: { userId, deactivatedAt: null },
       include: { organization: { select: { id: true, name: true } } },
     }),
     prisma.projectMember.findMany({
-      where: { userId, project: { deletedAt: null } },
+      where: { userId, project: { deletedAt: null, ...projectInTeamWhere(selectedTeamId) } },
       include: { project: { select: { id: true, name: true, organizationId: true } } },
     }),
     prisma.teamMember.findMany({
-      where: { userId },
+      where: { userId, teamId: selectedTeamId },
       include: {
         team: {
           select: {
@@ -339,24 +342,31 @@ export const buildMeResponse = async (
   // the provider's verified claims at login/switch/refresh instead
   // (`uoa-profile-mirror.ts`), and a row still named by its email address
   // renders that way until the provider supplies a name.
-  const [memberships, uoaDirectory] = await Promise.all([
-    loadUserMemberships(prisma, user.id),
+  const [loadedMemberships, uoaDirectory, selectableTeams] = await Promise.all([
+    loadUserMemberships(prisma, user.id, claims.team),
     loadUoaTeamDirectory(prisma, user.id, {
       identity: claims.uoaIdentity,
       organizationId: parseOrganizationId(claims.org),
       providerType: claims.providerType,
     }, uoaDirectoryRefreshDeps),
+    loadSelectableTeams(prisma, { organizationId: claims.org, userId: user.id, identity: claims.uoaIdentity },
+      uoaDirectoryRefreshDeps),
   ])
+  const organization = await prisma.organization.findUnique({
+    where: { id: claims.org }, select: { externalOrgId: true },
+  })
+  const bound = Boolean(organization?.externalOrgId)
+  const memberships = bound
+    ? loadedMemberships.filter((membership) => membership.organizationId === claims.org)
+      .map((membership) => ({ ...membership, role: claims.roles[0] ?? 'member' }))
+    : loadedMemberships
 
-  // Surface the live per-org role for the active context org so the admin's
-  // client-side gating matches the server's now-authoritative role check
-  // (authenticateRequest re-resolves actor.roles from the same membership): a
-  // demoted owner immediately loses owner-only UI instead of seeing buttons that
-  // 403. Fall back to the token claim for actors with no membership in this org.
+  // Request admission replaces roles with the fresh UOA role before calling
+  // this read model. The local membership role is used only for local accounts.
   const activeOrgId = parseOrganizationId(claims.org)
-  const activeRole = memberships.find(
-    (membership) => membership.organizationId === activeOrgId,
-  )?.role
+  const activeRole = bound
+    ? claims.roles[0]
+    : memberships.find((membership) => membership.organizationId === activeOrgId)?.role
 
   // A session standing in an organisation-wide team keeps the UOA credential
   // of the person's own team, so the directory's "active" row is not the team
@@ -416,6 +426,7 @@ export const buildMeResponse = async (
     },
     features: { automaticMembership: config.automaticMembership.enabled },
     memberships,
+    selectableTeams,
     ...(uoaTeams
       ? { uoaTeams }
       : {}),

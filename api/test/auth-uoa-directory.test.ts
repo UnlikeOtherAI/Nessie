@@ -64,12 +64,14 @@ type LocalTeam = {
 
 type TeamQuery = {
   where: {
+    organizationWide?: boolean
     externalTeamId?: { in?: string[]; not?: null }
     members: { some: { userId: string } }
   }
 }
 
 const makePrisma = (localTeams: LocalTeam[] = []) => ({
+  organization: { findUnique: async () => ({ externalOrgId: claims.uoaIdentity!.organizationId }) },
   // The freshness read reconciles durable invitation alerts after it rewrites
   // the cache. Accepting the writes keeps that path exercised and silent.
   $transaction: async (run: (tx: unknown) => Promise<void>) => {
@@ -85,6 +87,7 @@ const makePrisma = (localTeams: LocalTeam[] = []) => ({
   teamMember: { findMany: async () => [] },
   team: {
     findMany: async ({ where }: TeamQuery) => {
+      if (where.organizationWide) return []
       assert.equal(where.members.some.userId, userId)
       // Two callers share this model: the avatar relay resolves local ids for
       // named external teams, the degraded fallback lists every locally

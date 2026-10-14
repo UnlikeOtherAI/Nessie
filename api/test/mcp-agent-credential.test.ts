@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import test from 'node:test'
+import type { UoaRequestAuthorization } from '../src/services/uoa-request-authorization.js'
 
 import { PrismaClient } from '@prisma/client'
 
@@ -56,6 +57,44 @@ test('an agent token is recognisable by its prefix alone', () => {
   // global hook would route a phone's credential to the wrong one.
   assert.equal(isAgentCredentialToken('nvc1_abc'), false)
   assert.equal(isAgentCredentialToken('eyJhbGciOi.jwt.token'), false)
+})
+
+runDatabaseTest('UOA demotion, upstream-only removal and outage are checked with unchanged local rows', async () => {
+  const prisma = new PrismaClient()
+  const s = await seed(prisma)
+  try {
+    await prisma.organization.update({ where: { id: s.organizationId }, data: { externalOrgId: 'org_live' } })
+    const team = await prisma.team.create({ data: { name: 'Reference', projectId: s.projectId,
+      externalOrgId: 'org_live', externalTeamId: 'team_live' } })
+    const identity = { subject: 'usr_live', organizationId: 'org_live', teamId: 'team_live', tokenVersion: 2 }
+    const { token } = await mintAgentAccessCredential(prisma, { ...s, teamId: team.id,
+      scopes: ['boards_read'], label: 'Live authority', uoaIdentity: identity })
+    let current: UoaRequestAuthorization = { status: 'allowed', role: 'member', externalTeamIds: ['team_live'] }
+    const authorize = async (org: string, actual: unknown): Promise<UoaRequestAuthorization> => {
+      assert.equal(org, 'org_live')
+      assert.deepEqual(actual, identity)
+      return current
+    }
+    const demoted = await verifyAgentAccessCredential(prisma, token, authorize)
+    assert.ok(demoted.ok)
+    assert.deepEqual(demoted.actorContext.actor.roles, ['member'])
+    current = { status: 'allowed', role: 'owner', externalTeamIds: [] }
+    assert.equal((await verifyAgentAccessCredential(prisma, token, authorize)).ok, false)
+    current = { status: 'forbidden' }
+    assert.equal((await verifyAgentAccessCredential(prisma, token, authorize)).ok, false)
+    current = { status: 'unavailable' }
+    const outage = await verifyAgentAccessCredential(prisma, token, authorize)
+    assert.equal(outage.ok, false)
+    if (!outage.ok) assert.equal(outage.code, 'UOA_AUTHORIZATION_UNAVAILABLE')
+    current = { status: 'allowed', role: 'member', externalTeamIds: ['team_live'] }
+    assert.equal((await verifyAgentAccessCredential(prisma, token, authorize)).ok, true)
+    assert.equal((await prisma.organizationMember.findFirstOrThrow({
+      where: { organizationId: s.organizationId, userId: s.userId },
+    })).role, 'owner', 'the local projection was not updated to make the test pass')
+  } finally {
+    await cleanup(prisma, s)
+    await prisma.$disconnect()
+  }
 })
 
 runDatabaseTest('a freshly minted credential resolves to its granting human', async () => {

@@ -1,8 +1,10 @@
 import type { ChannelSystemType, PrismaClient } from '@prisma/client'
+import { listLiveTeamPeople } from '@nessie/team-admin'
 import {
   parseChannelId,
   parseOrganizationId,
   personDmKey,
+  type UoaSessionIdentity,
 } from '@nessie/schemas'
 import { isDelegatedSystemDmChannelType } from '../delegated-identity.js'
 import type { BuiltinToolRuntimeContext } from '../tool-types.js'
@@ -109,26 +111,18 @@ const resolveDmChannel = async (
     organizationId: string
     teamId: string
     targetUserId: string
+    uoaIdentity?: UoaSessionIdentity
   },
 ): Promise<{ channelId: string; channelLabel: string; channelScope: string }> => {
   if (input.currentUserId === input.targetUserId) {
     throw new Error('targetUserId must refer to another user.')
   }
 
-  const memberCount = await prisma.organizationMember.count({
-    where: {
-      organizationId: input.organizationId,
-      userId: { in: [input.currentUserId, input.targetUserId] },
-    },
-  })
-  if (memberCount < 2) {
-    throw new Error('Both users must belong to the organization.')
+  const people = await listLiveTeamPeople(prisma, input)
+  const targetUser = people.find((person) => person.userId === input.targetUserId)
+  if (!targetUser || !people.some((person) => person.userId === input.currentUserId)) {
+    throw new Error('Both users must currently belong to the selected team.')
   }
-
-  const targetUser = await prisma.user.findUnique({
-    where: { id: input.targetUserId },
-    select: { displayName: true },
-  })
   const team = await prisma.team.findUnique({
     where: { id: input.teamId },
     select: {
@@ -243,7 +237,7 @@ export const resolveMessageDestination = async (
   }
 
   if (input.targetUserId) {
-    const teamId = context.actorContext.tenant.teamId
+    const teamId = resolveRunTeamId(context)
     if (!teamId) {
       throw new Error('Unable to resolve a team context for DM creation.')
     }
@@ -253,6 +247,7 @@ export const resolveMessageDestination = async (
       organizationId,
       targetUserId: input.targetUserId,
       teamId,
+      uoaIdentity: context.actorContext.actionContext.uoaIdentity,
     })
     const threadId = await ensureThreadForChannel(context.prisma, dm.channelId)
     const thread = await context.prisma.thread.findUnique({
