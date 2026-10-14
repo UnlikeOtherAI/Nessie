@@ -759,5 +759,13 @@
     "retry": "Anweisung erneut versuchen",
     "retryHelp": "Versuchen Sie erneut, die Anweisung wiederherzustellen, bevor Sie sie bearbeiten.",
     "replyTarget": "Antwort auf diese E-Mail"
+  },
+  "activityHistory": {
+    "work": "Arbeit",
+    "started": "Gestartet",
+    "updated": "Letzte Aktualisierung {{date}}",
+    "noUpdates": "Noch keine Neuigkeiten vom Agenten.",
+    "empty": "Noch keine Arbeit des Agenten.",
+    "open": "{{title}} öffnen"
   }
 }

@@ -14,6 +14,8 @@ export type ChannelWorkspaceScope = {
   agentId?: string
   /** An owning activity surface intentionally has no generic agent conversation record. */
   activityOnly?: boolean
+  /** Owning read-only surfaces must not invite a person to send a first message. */
+  emptyState?: ReactNode
   header: (actions: PageHeaderAction[]) => ReactNode
 }
 

@@ -80,6 +80,17 @@ locally and headless to walk the Clients activity link, reload, and room history
 at desktop and phone widths through the real API. Screenshots live outside the
 checkout under `~/.nessie/testing/clients-activity/screenshots` (or `COMMS_SHOTS_DIR`).
 
+The account's **Open agent activity** doorway opens its retained work history,
+paged on the server within that admitted endpoint's room. Newest-created work
+comes first, with an id tie-breaker. The table lists threads with a retained
+non-deleted agent/human update; a system-role kickoff is internal input, never
+a customer-facing update. Kickoff-only threads remain intact and readable by
+exact link, with a truthful read-only empty state. Selecting a row opens the same read-only workspace at
+`/comms/accounts/:id/activity/threads/:threadId`; Back restores the history
+page, and older `?thread=` links resolve to that exact thread. No channel
+membership, project or ordinary channel discovery grants this read. See the
+[Activity history evaluation](../testing/clients-activity-history.md).
+
 An enrolled email channel offers the existing **Agents** control in
 **Clients → Channels → channel details**. A manager can give an eligible
 same-team shared agent **Helps when asked**, **Drafts for approval**, or
