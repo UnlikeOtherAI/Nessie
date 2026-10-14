@@ -6,6 +6,14 @@ identity-authority standard even when described as non-authoritative mirrors.
 Do not add another mirror, operator fallback, synthetic identity or parallel
 local-password account to complete this work.
 
+`packages/team-admin/src/uoa-profile-authority.ts` is an internal, machine-only
+typed adapter for the draft self and historical display contracts. It uses the
+original asserted subject/team/epoch and exact original-org scope, validates
+response subjects, and discards unsupported fields. It has no database writes,
+durable cache or local display fallback. It is not yet wired into consumer DTOs
+or public routes: upstream runtime/provisioning acceptance and the full reader,
+writer and data migration remain mandatory before cutover.
+
 ## Required upstream contracts
 
 The UOA API audit branch's `Docs/Auth/profile-authority.md`,
