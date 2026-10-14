@@ -6,6 +6,16 @@ import { smsConversationId, smsEndpointId } from './comms.mjs'
 export const verifyFirstMessages = async ({ page, origin, artifacts, control }) => {
   await control({ reset: true })
   await page.addInitScript(() => localStorage.setItem('nessie.admin.token', 'sms-review-first-message'))
+  let interceptActivity = true
+  await page.routeWebSocket((url) => interceptActivity && url.pathname === '/api/activity', (connection) => {
+    connection.onMessage((raw) => {
+      const frame = JSON.parse(String(raw))
+      if (frame.type === 'set_subscriptions' || frame.type === 'subscribe') connection.send(JSON.stringify({
+        type: 'subscribed', scopes: frame.scopes, snapshot: { agents: [] },
+      }))
+      if (frame.type === 'ping') connection.send(JSON.stringify({ type: 'pong', ts: new Date().toISOString() }))
+    })
+  })
   const list = '**/api/comms/conversations?**'
   await page.route(list, async (route) => {
     const response = await route.fetch(), body = await response.json()
@@ -70,4 +80,5 @@ export const verifyFirstMessages = async ({ page, origin, artifacts, control }) 
     assert.equal(new URL(page.url()).searchParams.get('endpoint'), account.id)
   }
   await page.unroute(list)
+  interceptActivity = false
 }
