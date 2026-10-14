@@ -281,7 +281,8 @@ dbTest('an edit share writes, and still may not publish, move or delete', async 
     // What an edit grant is not. These three go through `requirePageOwnerWrite`,
     // which ignores shares entirely.
     const ownerOnly: [string, Parameters<SpreadsheetRouteFixture['request']>[1]][] = [
-      ['publish', { method: 'POST', url: `/api/knowledge-base/pages/${pageId}/publish`, payload: {} }],
+      ['publish', { method: 'POST', url: `/api/knowledge-base/pages/${pageId}/publish`,
+        payload: { expectedVersionId: versionId } }],
       ['move', {
         method: 'POST',
         url: `/api/knowledge-base/pages/${pageId}/move`,

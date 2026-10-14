@@ -297,7 +297,7 @@ export const usePublishKnowledgePage = () => {
   const queryClient = useQueryClient()
 
   return useMutation({
-    mutationFn: (input: { pageId: string; expectedVersionId?: string }) =>
+    mutationFn: (input: { pageId: string; expectedVersionId: string }) =>
       apiClient.post<KnowledgePageRecord>(`/api/knowledge-base/pages/${input.pageId}/publish`,
         { expectedVersionId: input.expectedVersionId }),
     onSuccess: (page) => invalidateKnowledge(queryClient, { pageId: page.id, spaceId: page.spaceId }),
