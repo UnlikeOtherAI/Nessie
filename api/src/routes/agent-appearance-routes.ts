@@ -22,7 +22,6 @@ export const registerAgentAppearanceRoutes = (
 ): void => {
   const { prisma, requireActorContext, isAgentAccessibleToActor } = deps
 
-
   app.patch('/api/agents/:agentId/avatar', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) {

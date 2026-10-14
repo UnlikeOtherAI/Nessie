@@ -32,7 +32,6 @@ export const registerDashboardRoutes = (
   const { contextFor, dashboardForWidget, applyAndPublish, sendDashboardError } = context
   const { prisma } = deps
 
-
   app.get('/api/dashboards', async (request, reply) => {
     const context = await contextFor(request, reply)
     if (!context) return reply

@@ -28,7 +28,6 @@ export const registerKnowledgeBaseRoutes = (
   const { requireActorContext } = deps
   const { provider, buildViewer, filterReadablePages, buildDisclosureViewer } = access
 
-
   app.post('/api/knowledge-base/search', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
@@ -109,4 +108,5 @@ export const registerKnowledgeBaseRoutes = (
       })),
       toKnowledgePaginationMeta(result.meta),
     )
-  })}
+  })
+}

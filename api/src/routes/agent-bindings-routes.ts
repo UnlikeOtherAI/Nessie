@@ -17,7 +17,6 @@ export const registerAgentBindingsRoutes = (
 ): void => {
   const { prisma, requireActorContext, requireOrgAdmin } = deps
 
-
   app.post('/api/agents/:agentId/bindings', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) {

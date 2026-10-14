@@ -24,7 +24,6 @@ export const registerDashboardSourcesRoutes = (
   const { contextFor, sendDashboardError } = context
   const { egressPolicy, credentials } = deps
 
-
   app.get('/api/dashboards/:id/source-notes', async (request, reply) => {
     const context = await contextFor(request, reply)
     if (!context) return reply
@@ -117,4 +116,5 @@ export const registerDashboardSourcesRoutes = (
       if (sendDashboardError(reply, error)) return reply
       throw error
     }
-  })}
+  })
+}

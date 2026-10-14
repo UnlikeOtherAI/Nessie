@@ -33,7 +33,6 @@ export const registerKnowledgePagesRoutes = (
   const { prisma, requireActorContext } = deps
   const { provider, buildViewer, accessPageSpace, requirePageOwnerWrite } = access
 
-
   app.get('/api/knowledge-base/pages/:pageId', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
@@ -292,4 +291,5 @@ export const registerKnowledgePagesRoutes = (
       ...requestIds(request),
     })
     return createApiResponse(attachPageEnvelope(page, decision))
-  })}
+  })
+}

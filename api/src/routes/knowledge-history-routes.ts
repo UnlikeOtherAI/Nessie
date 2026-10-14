@@ -30,7 +30,6 @@ export const registerKnowledgeHistoryRoutes = (
   const { prisma, requireActorContext } = deps
   const { provider, buildViewer, accessPageSpace, canReadVersion } = access
 
-
   // Lazy and memoised: the restore branch is the only spreadsheet work this
   // module does, and building the service eagerly here would give this module
   // a second model cache beside the one the spreadsheet routes own.
@@ -146,4 +145,5 @@ export const registerKnowledgeHistoryRoutes = (
       ...requestIds(request),
     })
     return createApiResponse(attachPageEnvelope(page, decision))
-  })}
+  })
+}
