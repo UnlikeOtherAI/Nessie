@@ -29,7 +29,9 @@ export const prepareCommsQuestionReplyAuthority = async (
   const note = await prisma.commsMessage.findFirst({ where: { id: question.answerNoteId,
     conversationId: token.c, kind: 'note', authorUserId: { not: null } }, select: { authorUserId: true } })
   if (!note?.authorUserId) return null
-  const principal = { organizationId: input.organizationId, userId: note.authorUserId }
+  const principal = { organizationId: input.organizationId, userId: note.authorUserId, allowStoredIdentity: true }
+  // The intentionally shared answer is rechecked on an unattended customer run:
+  // use its canonical UOA issuer reference, never a missing interactive session or local profile authority.
   // Both remote reads happen before the caller takes transport/card locks.
   const [mailboxAuthority, answererAuthority] = await Promise.all([
     prepareCommsMailboxAgentAuthority(prisma, { endpointId: question.endpointId,

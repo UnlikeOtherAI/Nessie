@@ -830,6 +830,11 @@ explicitly asks the agent to inspect an already received message in chat.
 
 ## Customer questions in a project channel
 
+The fresh unattended reply revalidates its human answerer through the canonical
+stored UOA issuer reference and a fresh UOA read, just as it checks the manager
+and monitor. The original interactive Share actor's session is not present on
+that customer run; no local membership or profile mirror substitutes for UOA.
+
 **Clients → Channels → the email account → Agents → Ask colleagues in** owns
 the question target. Off is the default. A current account manager can select
 one standard project channel in the selected team which they can read and the
