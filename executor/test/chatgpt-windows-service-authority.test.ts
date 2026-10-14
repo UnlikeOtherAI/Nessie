@@ -26,16 +26,19 @@ const fixture = () => {
     executorId: randomUUID(), organizationId: randomUUID(), teamId: randomUUID(), profileId: randomUUID() }
   const pairing = { kind: 'windows-service', executorId: intent.executorId, apiBaseUrl: intent.apiOrigin,
     connectionEpoch: '7', machinePublicKeyFingerprint: `sha256:${'d'.repeat(64)}` }
-  const principal = { serverOrigin: intent.apiOrigin, identityIssuer: intent.apiOrigin, organizationId: intent.organizationId,
+  const principal = { serverOrigin: intent.apiOrigin, identityIssuer: intent.apiOrigin,
+    organizationId: intent.organizationId,
     teamId: intent.teamId, ownerUserId: randomUUID(), ownerSubject: `local:${randomUUID()}` }
   const profile = ChatgptProfileRecordSchema.parse({ format: 1, revision: 0, profileId: intent.profileId,
-    apiOrigin: intent.apiOrigin, executorId: intent.executorId, organizationId: intent.organizationId, teamId: intent.teamId,
+    apiOrigin: intent.apiOrigin, executorId: intent.executorId,
+    organizationId: intent.organizationId, teamId: intent.teamId,
     phase: 'disconnected', reason: null, planEnabled: false, hostExecutionRestricted: false, operationId: null,
     principal, publicKey: key.publicKey, accountGeneration: 1, consentRevision: 1, credentialProcess: null,
     registration: { clientId: null, subject: null, issuer: 'https://auth.openai.com', extAgentHostId: randomUUID() } })
   const now = () => 1800000000000
   const body = { challengeId: randomUUID(), nonce: 'n'.repeat(48), executorId: intent.executorId,
-    profileId: intent.profileId, connectionEpoch: '7', role: 'chatgpt', publicKeyFingerprint: chatgptCompanionFingerprint(key),
+    profileId: intent.profileId, connectionEpoch: '7', role: 'chatgpt',
+    publicKeyFingerprint: chatgptCompanionFingerprint(key),
     principal, deployment: 'selfHosted', expiresAt: new Date(now() + 60_000).toISOString() }
   const challenge = { ...body, digest: createHash('sha256').update(canonicalExecutorJson(body)).digest('hex') }
   const calls: WindowsServiceOperation[] = []
@@ -45,14 +48,17 @@ const fixture = () => {
   const transport = async (executorId: string, operation: WindowsServiceOperation): Promise<unknown> => {
     assert.equal(executorId, intent.executorId)
     calls.push(operation)
-    if (operation.operation === 'pairing') return ++reads > changePairingAfter ? { ...pairing, connectionEpoch: '8' } : pairing
+    if (operation.operation === 'pairing') {
+      return ++reads > changePairingAfter ? { ...pairing, connectionEpoch: '8' } : pairing
+    }
     if (operation.operation === 'scope' || operation.operation === 'prepare') return { pairing, challenge }
     if (operation.operation === 'disconnect') return { pairing, disconnected: true }
     assert.equal(verify(null, Buffer.from(canonicalExecutorPayload('nessie.executor.personal-host.prove.v1', {
       challengeId: challenge.challengeId, digest: challenge.digest,
     })), companion.publicKey, Buffer.from(operation.companionSignature, 'base64url')), true)
-    const context: Record<string, unknown> = { protocolVersion: 1, nonce: operation.nonce, executorId: intent.executorId,
-      hostId: randomUUID(), hostConnectionEpoch: '9', delegationId: randomUUID(), profileId: intent.profileId, role: 'chatgpt',
+    const context: Record<string, unknown> = { protocolVersion: 1, nonce: operation.nonce,
+      executorId: intent.executorId, hostId: randomUUID(), hostConnectionEpoch: '9', delegationId: randomUUID(),
+      profileId: intent.profileId, role: 'chatgpt',
       publicKeyFingerprint: challenge.publicKeyFingerprint, connectionEpoch: '7', principal, deployment: 'selfHosted',
       observedAt: new Date(now()).toISOString(), expiresAt: new Date(now() + 900_000).toISOString() }
     responseMutation(context)
@@ -97,7 +103,8 @@ for (const mutation of ['source', 'fingerprint', 'epoch', 'owner', 'digest']) {
     if (mutation === 'owner') f.challenge.principal.ownerSubject = 'foreign'
     if (mutation === 'digest') f.challenge.digest = '0'.repeat(64)
     else {
-      const { digest: _digest, ...body } = f.challenge
+      const body: Record<string, unknown> = { ...f.challenge }
+      delete body.digest
       f.challenge.digest = createHash('sha256').update(canonicalExecutorJson(body)).digest('hex')
     }
     await assert.rejects(f.client.renew(f))
