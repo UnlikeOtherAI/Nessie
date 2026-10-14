@@ -120,30 +120,45 @@ test('a host starts in its unit when systemd-run takes it, and detached when it 
     const calls: { file: string; args: string[] }[] = []
     const manager = { environment: { XDG_RUNTIME_DIR: '/run/user/1000' } }
     const input = { configPath: join(dir, 'c.json'), entry, paths, sessionId: SESSION }
-    assert.equal((await spawnCodingSessionHost(input, {
-      userManager: () => manager, runUnit: async (file, args) => { calls.push({ file, args }); return true },
-    })).mode, 'unit')
+    const ok = (stdout = '') => ({ status: 'ok' as const, stdout })
+    // systemd names the unit's main process, which is the host: the bridge waits for it while it loads.
+    assert.deepEqual(await spawnCodingSessionHost(input, {
+      userManager: () => manager,
+      runUnit: async (file, args) => { calls.push({ file, args }); return ok(file === 'systemd-run' ? '' : '4242\n') },
+    }), { mode: 'unit', pid: 4242 })
     assert.equal(calls[0]?.file, 'systemd-run')
     assert.ok(calls[0]!.args.includes(`nessie-coding-${SESSION}`))
+    assert.deepEqual(calls[1], {
+      file: 'systemctl', args: ['--user', 'show', '--property=MainPID', '--value', `nessie-coding-${SESSION}.service`],
+    })
     assert.ok(existsSync(paths.hostLog), 'the log exists owner-only before systemd opens it')
     assert.equal(existsSync(join(dir, 'ran')), false, 'a started unit is not also spawned')
 
     // A systemd-run that timed out may have started the unit: the unit is asked before a second host starts.
-    const asked: string[] = []
-    assert.equal((await spawnCodingSessionHost(input, {
-      userManager: () => manager,
-      runUnit: async (file, args) => { asked.push([file, ...args.slice(0, 3)].join(' ')); return file === 'systemd-run' ? 'timeout' : true },
-    })).mode, 'unit')
-    assert.deepEqual(asked.at(-1), 'systemctl --user is-active --quiet')
+    const timedOut = (mainPid: string) => async (file: string) => (
+      file === 'systemd-run' ? { status: 'timeout' as const, stdout: '' } : ok(mainPid)
+    )
+    assert.deepEqual(await spawnCodingSessionHost(input, { userManager: () => manager, runUnit: timedOut('4243\n') }),
+      { mode: 'unit', pid: 4243 })
     assert.equal(existsSync(join(dir, 'ran')), false)
 
-    const detached = await spawnCodingSessionHost(input, { userManager: () => manager, runUnit: async () => false })
-    assert.equal(detached.mode, 'detached')
-    assert.equal(detached.mode === 'detached' && typeof detached.pid, 'number', 'a detached host is known by its pid')
-    const deadline = Date.now() + 20_000
-    while (!existsSync(join(dir, 'ran')) && Date.now() < deadline) await new Promise((settle) => { setTimeout(settle, 100) })
-    assert.equal(await readFile(join(dir, 'ran'), 'utf8'), 'yes', 'the refused unit fell back to a detached host')
+    const ran = async (): Promise<string> => {
+      const deadline = Date.now() + 20_000
+      while (!existsSync(join(dir, 'ran')) && Date.now() < deadline) await new Promise((settle) => { setTimeout(settle, 100) })
+      const text = await readFile(join(dir, 'ran'), 'utf8')
+      await rm(join(dir, 'ran'))
+      return text
+    }
+    const refused = await spawnCodingSessionHost(input, {
+      userManager: () => manager, runUnit: async () => ({ status: 'failed', stdout: '' }),
+    })
+    assert.equal(refused.mode, 'detached')
+    assert.equal(typeof refused.pid, 'number', 'a detached host is known by its pid')
+    assert.equal(await ran(), 'yes', 'the refused unit fell back to a detached host')
     assert.match(await readFile(paths.hostLog, 'utf8'), /systemd-run refused the unit; starting the host detached/u)
+    // Timed out, and no main process: no unit is running, so the host starts detached.
+    assert.equal((await spawnCodingSessionHost(input, { userManager: () => manager, runUnit: timedOut('0\n') })).mode, 'detached')
+    assert.equal(await ran(), 'yes')
   } finally {
     await rm(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 })
   }
@@ -151,7 +166,7 @@ test('a host starts in its unit when systemd-run takes it, and detached when it 
 
 test('a closing host stops only its own unit, and only when it has one', async () => {
   const calls: string[][] = []
-  const run = async (_file: string, args: string[]) => { calls.push(args); return true }
+  const run = async (_file: string, args: string[]) => { calls.push(args); return { status: 'ok' as const, stdout: '' } }
   assert.equal(await stopOwnUserUnit({}, run), false)
   assert.equal(await stopOwnUserUnit({ [CODING_SESSION_UNIT_ENV]: 'sshd' }, run), false)
   assert.deepEqual(calls, [])
