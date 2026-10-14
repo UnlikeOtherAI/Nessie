@@ -222,6 +222,9 @@ export const emitWorkerAuditEvent = async (
       | 'policy.evaluated'
       | 'agent.tool_access.updated'
       | 'kb.space.created'
+      | 'comms.newsletter.campaign_created'
+      | 'comms.newsletter.campaign_updated'
+      | 'comms.newsletter.template_saved'
     metadata?: Record<string, unknown>
     outcome: 'denied' | 'error' | 'success'
     reason?: string

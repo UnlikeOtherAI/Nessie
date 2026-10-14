@@ -12,7 +12,7 @@
     "edit": "Modifier",
     "save": "Enregistrer",
     "cancel": "Annuler",
-    "description": "Ces autorisations concernent les actions du calendrier à votre demande, jamais les tâches planifiées ou automatisations. Une personne doit cliquer sur Envoyer pour chaque e-mail.",
+    "description": "Ces autorisations concernent les actions du calendrier à votre demande, jamais les tâches planifiées ou automatisations. Ces autorisations du calendrier ne permettent pas d’envoyer des e-mails.",
     "empty": "Rien pour le moment.",
     "listLabel": "Autorisations des actions du calendrier",
     "revokeError": "Impossible de révoquer cette autorisation."
@@ -184,7 +184,7 @@
     "decidesWithin": "Décide des actions du calendrier selon votre note et demande en cas de doute",
     "sendsWhenAsked": "Gère le calendrier à votre demande",
     "acting": "Assistance calendrier",
-    "description": "Ces autorisations concernent les actions du calendrier à votre demande, jamais les tâches planifiées ou automatisations. Une personne doit cliquer sur Envoyer pour chaque e-mail.",
+    "description": "Ces autorisations concernent les actions du calendrier à votre demande, jamais les tâches planifiées ou automatisations. Ces autorisations du calendrier ne permettent pas d’envoyer des e-mails.",
     "rowLabel": "Autorisations des actions du calendrier",
     "revoke": "Révoquer",
     "edit": "Modifier",

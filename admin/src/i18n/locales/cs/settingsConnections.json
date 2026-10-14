@@ -12,7 +12,7 @@
     "edit": "Upravit",
     "save": "Uložit",
     "cancel": "Zrušit",
-    "description": "Tato oprávnění platí pro akce kalendáře na požádání, nikdy pro plány ani automatizace. U každého e-mailu musí člověk stisknout Odeslat.",
+    "description": "Tato oprávnění platí pro akce kalendáře na požádání, nikdy pro plány ani automatizace. Tato oprávnění ke kalendáři neopravňují k odesílání e-mailů.",
     "empty": "Zatím nic.",
     "listLabel": "Oprávnění k akcím kalendáře",
     "revokeError": "Oprávnění se nepodařilo odvolat."
@@ -184,7 +184,7 @@
     "decidesWithin": "Rozhoduje o kalendáři podle vaší poznámky a při nejistotě se ptá",
     "sendsWhenAsked": "Pracuje s kalendářem, kdykoli požádáte",
     "acting": "Pomoc s kalendářem",
-    "description": "Tato oprávnění platí pro akce kalendáře na požádání, nikdy pro plány ani automatizace. U každého e-mailu musí člověk stisknout Odeslat.",
+    "description": "Tato oprávnění platí pro akce kalendáře na požádání, nikdy pro plány ani automatizace. Tato oprávnění ke kalendáři neopravňují k odesílání e-mailů.",
     "rowLabel": "Oprávnění k akcím kalendáře",
     "revoke": "Zrušit",
     "edit": "Upravit",

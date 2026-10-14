@@ -42,6 +42,7 @@
     "test:private-mailboxes": "node --test --test-concurrency=1 --import tsx test/private-mailbox-transfer-db.test.ts test/connected-mail.test.ts test/mailbox-connection-diagnostics.test.ts",
     "test:mail-product": "node --test --test-concurrency=1 --import tsx test/mail-automation-authority.test.ts test/connected-mail.test.ts test/connected-mail-read-state.test.ts test/mailbox-folder-baselines.test.ts test/email-trigger-sources.test.ts test/email-trigger-authority.test.ts",
     "test:email-attachments": "node --test --test-concurrency=1 --import tsx test/gmail-draft-validation.test.ts test/gmail-drafts.test.ts test/gmail-draft-create-replay.test.ts test/connected-mail.test.ts",
+    "test:newsletter": "node --test --test-concurrency=1 --import tsx \"test/newsletter-*.test.ts\"",
     "test:gmail-send-authorization": "node --test --test-concurrency=1 --import tsx test/send-authorization.test.ts test/gmail-drafts.test.ts test/gmail-draft-validation.test.ts test/gmail-draft-stale-resolution.test.ts test/gmail-human-send.test.ts"
   },
   "dependencies": {
@@ -65,10 +66,12 @@
     "@prisma/client": "^6.17.1",
     "jmespath": "^0.16.0",
     "tldts": "^7.4.11",
-    "zod": "^3.25.76"
+    "zod": "^3.25.76",
+    "sanitize-html": "^2.17.7"
   },
   "devDependencies": {
     "@types/jmespath": "^0.15.2",
-    "@types/node": "^20.19.24"
+    "@types/node": "^20.19.24",
+    "@types/sanitize-html": "^2.16.1"
   }
 }

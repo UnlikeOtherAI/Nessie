@@ -27,8 +27,9 @@ UID/folder/UIDVALIDITY or native messageId/threadId. The server reads the origin
 provider message and derives From, To, subject and reply headers. Arbitrary
 recipients, CC/BCC, forwarding, attachments and new messages are absent from its
 schema. Manual fires, history replay, interactive turns and other agents cannot
-borrow permission. Ordinary sends retain their approval rules; Gmail's
-interactive standing consent is unchanged.
+borrow permission. Ordinary Gmail sends require their exact human Send approval. This private
+permission cannot borrow that approval or the separate Calendar-only standing
+permission.
 
 Admission checks durable delivery lineage, trusted receiver source, future
 arrival timestamp, current trigger/private destination, owner, registered

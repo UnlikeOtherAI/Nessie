@@ -788,6 +788,10 @@
         "label": "Commenti pubblici",
         "description": "Leggere e rispondere ai commenti pubblici sulle pagine Facebook e sugli account Instagram a cui questo agente risponde."
       },
+      "newsletter": {
+        "label": "Newsletter",
+        "description": "Preparare campagne newsletter e le loro email, e leggere che cosa ne hanno fatto i destinatari."
+      },
       "calls": {
         "label": "Chiamate",
         "description": "Creare link per riunioni e chiamare un canale."

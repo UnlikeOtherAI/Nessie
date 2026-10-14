@@ -311,6 +311,11 @@ navigation follow [client CRM records](docs/standards/clients-crm-records.md#lif
 Run `test:clients-lifecycle` through Turbo on API, schemas and admin with
 `DATABASE_URL` exported, and the local headless `test:e2e:clients-lifecycle` journey.
 
+Newsletter campaigns, sending, tracking and the email builder follow
+[newsletter](docs/standards/newsletter.md#verification): `test:newsletter`
+through Turbo with `DATABASE_URL` exported, and the local headless
+`test:e2e:newsletter` screens and journeys.
+
 ## Organisation administration
 
 Organisation owners and admins have identical product management permissions;
@@ -700,6 +705,15 @@ when one changes, the same turn updates it, not this section.
   sign-in lasts one import, its token erased when the read ends.
   Read [`docs/standards/comms-contact-lists.md`](docs/standards/comms-contact-lists.md)
   before writing code here.
+- **A newsletter is one email sent once to one contact list, through the
+  team's own mailbox.** The people are read from the CRM as the person
+  sending, and a recipient row is the delivery record, never a contact; one
+  function renders the email the builder edits; a recipient is written to at
+  most once, and an unknown outcome is never sent again; the links a sent
+  email carries work without a session and do not expire; an agent prepares a
+  campaign and a person sends it.
+  Read [`docs/standards/newsletter.md`](docs/standards/newsletter.md)
+  before writing code here.
 - **Accounts are one list, one grant and one explanation.** `GET /api/accounts`
   projects the stores that hold logins into one row with one status mapper;
   the one grant write fans out to the table that already decides, through its
@@ -837,12 +851,7 @@ before writing code here.
 
 ## DeepTest native adapters — local source and scoped execution
 
-DeepTest may read one locally approved workspace and, under a separate grant,
-validate in its disposable copy through packaged child-process adapters;
-source and results never use Nessie's hosted command path. DeepTest retains
-separate inference and per-run active-testing approvals.
-Read [`docs/standards/deeptest-native-adapter.md`](docs/standards/deeptest-native-adapter.md)
-before changing this boundary.
+Read [DeepTest native adapters](docs/standards/deeptest-native-adapter.md) before changing this boundary.
 
 ## Agent documents — required core, one shared home
 
@@ -870,22 +879,7 @@ writing code here.
 
 ## Cloud browsers — a second transport, not a second browser surface
 
-Agents drive a real Chromium in the cloud (Browserbase) as well as the one the executor runs on a person's machine (phase 1 shipped 2026-09-02). The browser verbs are the executor's own closed grammar reused verbatim under their own `requiresExplicitGrant` key; connection scope follows the surface that accepted the key; and because browser-hours are money, release is fused to `updateRunStatus` while a reaper stops strays by calling Browserbase. Those invariants, their rationale and the as-built deltas (§5a) live in [docs/plans/2026-09-02-browserbase-cloud-browsers.md](docs/plans/2026-09-02-browserbase-cloud-browsers.md) — read it before touching this.
-
-Private browser access, human control, selected-site Chrome import, and their
-explicit grants are a separate contract: read
-[docs/plans/2026-09-07-private-browser-access-and-import.md](docs/plans/2026-09-07-private-browser-access-and-import.md)
-before touching those surfaces.
-
-Every login store belongs to one team; a team's agents share its one team
-session, a person's personal session opens only in their private
-conversation with their personal agents or the global agents, every agent
-and person keeps its own tabs, and a store of another team or person answers
-as a missing one. One grant covers every browser verb. A person drives the
-browser themselves only from their conversation with themselves, and a team
-sign-in needs their "shared with the whole team" confirmation. Read
-[docs/plans/2026-10-01-personal-browser-grants-and-shared-profile.md](docs/plans/2026-10-01-personal-browser-grants-and-shared-profile.md)
-before touching login stores, saved tabs or the Browser column's resting face.
+Read [shared browser control](docs/standards/browser-control.md#cloud-and-private-browser-transport-invariants) before changing cloud transport, private browser grants, login stores or saved tabs.
 
 ## Conversational Agent Designer access
 

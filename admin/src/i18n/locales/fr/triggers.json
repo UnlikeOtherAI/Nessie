@@ -940,6 +940,14 @@
           "limit_reached": "L’agent a déjà répondu aussi souvent qu’une publication le permet sur cette période ; il n’a donc pas été réveillé."
         }
       }
+    },
+    "newsletter": {
+      "activity": {
+        "label": "Des destinataires ouvrent une newsletter, y cliquent ou se désabonnent",
+        "description": "Réveille l’agent avec ce que les destinataires d’une newsletter qu’il suit ont fait depuis la dernière fois : qui a cliqué sur quel lien, qui l’a ouverte, qui s’est désabonné et pourquoi. Chaque campagne a son propre fil.",
+        "subject": "campagne",
+        "listensTo": "Les newsletters que cet agent suit, choisies dans Clients › Newsletter"
+      }
     }
   },
   "emailReceived": {

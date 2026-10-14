@@ -26,7 +26,9 @@ confinement and run-start
 recheck, `event_result_submit`, the health transition in a caller's
 transaction, the routes' refusals and reader, and the admin's event picker
 and trigger page. `social.page_comment` is the first shipped entry
-([clients-meta-channels.md](clients-meta-channels.md) → "Public comments");
+([clients-meta-channels.md](clients-meta-channels.md) → "Public comments") and
+`newsletter.activity` the second ([newsletter.md](newsletter.md) →
+"Follow-up");
 `clients.customer_message` follows when Clients' responding agent moves onto
 the event. An entry may also declare `excludedTools`, builtins its wake never
 holds whatever its categories admit. Everything is proved end to end with the
@@ -167,7 +169,14 @@ finance example, a test and preview fixture that is never shipped.
   act for its person, and a wake acts as the agent.
 - **A person is asked only where the event's install hook asks**: its
   `authorize` answers `INTERNAL_EVENT_NEEDS_A_PERSON` on `config` for a create
-  with no person behind it; the default asks for nobody.
+  with no person behind it; the default asks for nobody. `authorize` is told
+  the trigger being edited or resumed (`triggerId`, null for a create), so an
+  event that allows an agent one trigger does not refuse that trigger's own
+  edit.
+- **A feature may install the trigger itself**, in the transaction of the
+  person's own act: `ensureNewsletterFollowUpTrigger` resolves through
+  `resolveInternalEventTrigger` and writes the same columns
+  (`internalEventTriggerColumns`) the Triggers routes write.
 
 ## The fire path
 
@@ -259,7 +268,13 @@ hours (`worker/src/control/internal-event-wake-limit.ts`).
 - **The trigger's page** says "At most <n> wakes an hour and <m> a day per
   <subject>" (`facts.wakeLimitValue`).
 - **The values**: `clients.customer_message` 12 an hour and 40 a day per
-  conversation; `social.page_comment` 12 an hour and 40 a day per post.
+  conversation; `social.page_comment` 12 an hour and 40 a day per post;
+  `newsletter.activity` 6 an hour and 48 a day per campaign — a trusted
+  event, limited because recipients decide how often it fires.
+- **A source that batches keeps what a limited fire would have said.** A
+  skipped fire's payload is gone, so `newsletter.activity`'s job moves its
+  campaign's cursor only when the agent was told, and enqueues itself again
+  after a limit.
 
 ## The kickoff
 
@@ -348,6 +363,10 @@ naming every field. `POST /api/triggers/:id/fire` answers 409
 
 ## The admin
 
+- **What it listens to** is the whole organisation for an organisation-wide
+  event, unless its own words (`internalEvents.<name>.listensTo`) say what
+  narrows it: a newsletter's follow-up agent hears only of the campaigns it
+  was chosen for.
 - **The event picker** (`EventTriggerFields.tsx`) offers, for an ordinary
   agent's trigger, "What happens": the catalogue by label with what the
   chosen event does under it and its own form

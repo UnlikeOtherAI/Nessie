@@ -1,0 +1,85 @@
+/*
+ * The email builder is built on Puck (@puckeditor/core). Puck draws its own
+ * controls — the block list, the fields, the outline, the bar over a selected
+ * block — from the `--puck-*` variables below. They are pointed at the admin's
+ * tokens here, and nowhere else, so the builder follows the theme (dark ones
+ * included) and no colour is written in this file
+ * (docs/standards/design-system.md).
+ *
+ * The variables are set on :root because Puck portals its popovers and the
+ * selected block's bar to the document body, outside any wrapper.
+ */
+:root {
+  --puck-font-family: var(--font-family-body);
+  --puck-font-family-monospaced: var(--font-family-mono);
+
+  --puck-color-surface: var(--main);
+  --puck-color-surface-subtle: var(--panel);
+  --puck-color-surface-muted: var(--overlay-weak);
+  --puck-color-surface-inverse: var(--surface-inverse);
+  --puck-color-text: var(--tx);
+  --puck-color-text-primary: var(--tx);
+  --puck-color-text-secondary: var(--tx2);
+  --puck-color-text-muted: var(--tx3);
+  --puck-color-text-subtle: var(--tx3);
+  --puck-color-text-disabled: var(--tx3);
+  --puck-color-text-inverse: var(--on-accent);
+  --puck-color-border: var(--sep);
+  --puck-color-border-muted: var(--sep);
+  --puck-color-border-hover: var(--border-strong);
+  --puck-color-interactive: var(--accent);
+  --puck-color-interactive-hover: var(--accent-hover);
+  --puck-color-interactive-active: var(--accent-strong);
+  --puck-color-interactive-soft: var(--accent-soft);
+  --puck-color-interactive-soft-hover: var(--accent-soft);
+  --puck-color-interactive-subtle: var(--overlay-weak);
+  --puck-color-interactive-neutral-hover: var(--overlay);
+  --puck-color-focus-ring: var(--accent);
+  --puck-color-highlight: var(--accent-soft);
+  --puck-color-selection-bg: var(--accent-soft);
+  --puck-color-selection-border: var(--accent);
+  --puck-color-line-placeholder: var(--accent);
+  --puck-color-bg-disabled: var(--overlay-weak);
+
+  --puck-field-color-bg: var(--main);
+  --puck-field-color-bg-hover: var(--main);
+  --puck-field-color-bg-active: var(--main);
+  --puck-field-color-bg-disabled: var(--overlay-weak);
+  --puck-field-color-surface: var(--main);
+  --puck-field-color-text: var(--tx);
+  --puck-field-color-border: var(--border-strong);
+  --puck-field-color-border-hover: var(--border-strong);
+  --puck-field-color-border-focus: var(--accent);
+  --puck-field-label-color-text: var(--tx2);
+  --puck-field-label-color-icon: var(--tx3);
+  --puck-field-radius: var(--control-radius);
+  --puck-field-richtext-menu-color-bg: var(--panel);
+  --puck-field-richtext-menu-color-separator: var(--sep);
+
+  --puck-outline-color-text: var(--tx);
+  --puck-outline-color-text-hover: var(--tx);
+  --puck-outline-color-text-helper: var(--tx3);
+  --puck-outline-color-icon: var(--tx3);
+  --puck-outline-color-bg-hover: var(--overlay-weak);
+  --puck-outline-color-bg-selected: var(--accent-soft);
+  --puck-outline-color-border-hover: var(--sep);
+  --puck-outline-color-border-selected: var(--accent);
+  --puck-outline-color-drop-indicator: var(--accent);
+  --puck-outline-zone-color-text: var(--tx3);
+  --puck-outline-font-family: var(--font-family-body);
+
+  --puck-actionbar-color-bg: var(--surface-inverse);
+  --puck-actionbar-color-text: var(--on-accent);
+  --puck-actionbar-color-separator: var(--navigation-sep);
+
+  --puck-canvas-color-bg: var(--overlay-weak);
+  --puck-canvas-preview-color-bg: var(--overlay-weak);
+  --puck-slot-color-border: var(--accent);
+}
+
+/* Puck wraps the builder's screen in an element of its own, which has to pass the height on. */
+.nl-builder { display: flex; flex: 1 1 auto; flex-direction: column; min-height: 0; }
+.nl-builder > .Puck { display: flex; flex: 1 1 auto; flex-direction: column; min-height: 0; }
+
+/* The fields panel sits in the builder's own side panel: its padding and rules are the panel's. */
+.nl-builder-fields form { background: transparent; }

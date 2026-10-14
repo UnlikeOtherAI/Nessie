@@ -62,6 +62,8 @@
       "backToolRegistry": "Volver al registro de herramientas",
       "backYourSettings": "Volver a tus ajustes",
       "backClients": "Volver a clientes",
+      "backNewsletter": "Volver a Boletín",
+      "backCampaign": "Volver a la campaña",
       "backInbox": "Volver a la bandeja de entrada",
       "backContacts": "Volver a contactos",
       "backCustomers": "Volver a los clientes",
@@ -218,7 +220,7 @@
         "phoneNumbers": "Números de teléfono",
         "emailAddresses": "Direcciones de correo",
         "skills": "Habilidades",
-      "toolFeedback": "Comentarios sobre herramientas del sistema"
+        "toolFeedback": "Comentarios sobre herramientas del sistema"
       },
       "scopeLabel": "Ámbito",
       "moreInSection": "Más en esta sección",

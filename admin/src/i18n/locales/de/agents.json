@@ -788,6 +788,10 @@
         "label": "Öffentliche Kommentare",
         "description": "Öffentliche Kommentare auf den Facebook-Seiten und Instagram-Konten lesen und beantworten, für die dieser Agent antwortet."
       },
+      "newsletter": {
+        "label": "Newsletter",
+        "description": "Newsletter-Kampagnen und ihre E-Mails vorbereiten und lesen, was die Empfänger damit gemacht haben."
+      },
       "calls": {
         "label": "Anrufe",
         "description": "Besprechungslinks erstellen und einen Kanal anrufen."

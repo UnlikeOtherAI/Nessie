@@ -59,6 +59,8 @@ import { readImportSourceApps, registerCommsImportSourceRoutes } from './routes/
 import { registerCommsCustomerReadRoutes } from './routes/comms/customer-read.js'
 import { commsLifecycleReaderFor, registerCommsOverviewRoutes } from './routes/comms/overview.js'
 import { registerCommsContactRoutes } from './routes/comms/contacts.js'
+import { registerCommsNewsletterRoutes } from './routes/comms/newsletter.js'
+import { registerNewsletterPublicRoutes } from './routes/newsletter-public.js'
 import { registerHubSpotSyncRoutes } from './routes/hubspot-sync.js'
 import { registerCommsCustomerAuthorityRoutes } from './routes/comms/customer-authorities.js'
 import { registerCustomerCommsEndpointRoutes } from './routes/customer-comms-endpoints.js'
@@ -93,6 +95,7 @@ import { registerCustomThemeRoutes } from './routes/custom-themes.js'
 import { registerGmailDraftRoutes } from './routes/gmail-drafts.js'
 import { registerCommsWebhookRoutes } from './routes/comms-webhooks.js'
 import { registerDashboardRoutes } from './routes/dashboards.js'
+import { registerCommsNewsletterDesignerRoutes } from './routes/comms/newsletter-designer.js'
 import { registerDesignerRoutes } from './routes/designer.js'
 import { registerWebSearchRoutes } from './routes/web-search.js'
 import { registerDeviceRoutes } from './routes/devices.js'
@@ -232,6 +235,8 @@ export const registerApiRoutes = (
   registerCommsCustomerImportRoutes(app, deps)
   registerCommsImportSourceRoutes(app, deps, { apps: readImportSourceApps(process.env) })
   registerCommsContactRoutes(app, deps)
+  registerCommsNewsletterRoutes(app, deps)
+  registerNewsletterPublicRoutes(app, deps)
   // Facebook and Instagram in Clients: the Meta app is read once, here, and its
   // one Graph client is shared by every route that talks to Meta.
   const commsMeta = resolveCommsMetaRuntime(process.env, {
@@ -342,6 +347,7 @@ export const registerApiRoutes = (
   registerActivityRoutes(app, deps)
   registerThoughtRoutes(app, deps)
   registerDesignerRoutes(app, deps)
+  registerCommsNewsletterDesignerRoutes(app, deps)
   registerWebSearchRoutes(app, deps)
   registerAuditLogRoutes(app, deps)
   registerPolicyRoutes(app, deps)
