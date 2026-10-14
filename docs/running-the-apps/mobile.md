@@ -754,10 +754,10 @@ Create an ignored preview runtime inside this task's worktree (do not change
 production dependencies):
 
 ```sh
-mkdir -p .verification/recovery-web
-printf '{"private":true}\n' > .verification/recovery-web/package.json
-pnpm --dir .verification/recovery-web add --ignore-scripts react@19.2.4 react-dom@19.2.4 react-native-web@0.21.2 esbuild@0.27.7
-NESSIE_RECOVERY_WEB_NODE_MODULES="$PWD/.verification/recovery-web/node_modules" \
+mkdir -p tmp/recovery-web
+printf '{"private":true}\n' > tmp/recovery-web/package.json
+pnpm --dir tmp/recovery-web add --ignore-scripts react@19.2.4 react-dom@19.2.4 react-native-web@0.21.2 esbuild@0.27.7
+NESSIE_RECOVERY_WEB_NODE_MODULES="$PWD/tmp/recovery-web/node_modules" \
   pnpm --filter @nessie/mobile test:e2e:connection-recovery
 ```
 
