@@ -14,7 +14,10 @@ export const emailDestinationMembershipJourneys = async (browser, { name, option
     const { context, page, errors } = opened
     try {
       const dialog = page.getByRole('dialog')
-      if (!edit) await dialog.getByLabel('Trigger name').fill('Project email')
+      if (!edit) {
+        await dialog.getByLabel('Trigger name').fill('Project email')
+        await dialog.getByLabel('Mailbox', { exact: true }).selectOption('0')
+      }
       await dialog.getByLabel('Channel', { exact: true }).selectOption({ label: 'Nessie / #engineering' })
       await dialog.getByRole('button', { name: edit ? 'Save changes' : 'Create trigger', exact: true }).click()
       await dialog.getByRole('alert').filter({ hasText: 'The person who set up this email trigger needs to join this channel.' }).waitFor()
