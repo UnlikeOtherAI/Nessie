@@ -89,6 +89,10 @@ At phone and desktop widths it verifies the named receiving account and
 correspondent, exact trigger destination, no response/activation request and no
 Answered state. The actual API card-response regression rejects a forged
 submission of this link without card, message, audit or wake writes.
+The owning permission page's corresponding state checks use
+`pnpm --filter @nessie/admin test:e2e:agent-triggers -- --email-consent-only`;
+pending and invalidated requests show no grant duration, while actual approval
+shows its chosen expiry and ordinary stopped/refused states stay honest.
 
 Additional project information requires the exact selected project in the owner
 review; other private conversations, projects and organisation sources remain
