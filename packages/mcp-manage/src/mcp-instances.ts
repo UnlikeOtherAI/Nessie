@@ -1,4 +1,5 @@
 import { isAdminActor, isAdminRole } from '@nessie/schemas'
+import { mcpInstanceReachWhere } from '@nessie/db'
 import { channelInTeamWhere, projectInTeamWhere } from '@nessie/team-admin'
 
 import { type PrismaClient } from '@prisma/client'
@@ -266,14 +267,7 @@ export const listInstancesVisibleToUser = async (
   return prisma.mcpServerInstance.findMany({
     where: {
       organizationId,
-      OR: [
-        { scopeType: 'user', scopeId: userId },
-        { scopeType: 'organization' },
-        { scopeType: 'system' },
-        { scopeType: 'team', scopeId: { in: resolved.teamIds } },
-        { scopeType: 'channel', scopeId: { in: resolved.channelIds } },
-        { scopeType: 'project', scopeId: { in: resolved.projectIds } },
-      ],
+      ...mcpInstanceReachWhere({ userId, ...resolved }),
     },
     orderBy: [{ createdAt: 'desc' }],
   })
