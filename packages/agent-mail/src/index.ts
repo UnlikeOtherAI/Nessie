@@ -104,22 +104,31 @@ export type { MailboxUidRange } from './mailbox-mail-window.js'
 export {
   SmtpError,
   closeSmtpSession,
+  deliverOverSmtp,
   openSmtpSession,
   runSmtpHandshake,
   sendOverSmtp,
+  type SmtpDelivery,
   type SmtpSession,
+  type SmtpStage,
 } from './smtp.js'
+export { classifySmtpRefusal, type SmtpRefusal } from './smtp-refusal.js'
+export { parseDeliveryReport, type DeliveryReport } from './delivery-report.js'
 
 export {
   readMailboxMessage,
   readMailboxMailConversation,
   listMailboxMailThreads,
+  mailboxSendSessionOver,
   mailboxThreadToken,
+  openMailboxSendSession,
   searchMailbox,
   sendFromMailbox,
   testMailboxConnection,
   type MailboxClientOptions,
+  type MailboxDelivery,
   type MailboxEndpoints,
+  type MailboxSendSession,
   type MailboxMessage,
   type MailboxMailConversation,
   type MailboxMailThreadPage,

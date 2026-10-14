@@ -5,7 +5,7 @@ import { dialPlain, dialTls, upgradeToTls, type DialOptions, type MailEndpoint }
 import { MailWire } from './wire.js'
 
 /**
- * A minimal SMTP submission client — EHLO, STARTTLS, AUTH, one message.
+ * A minimal SMTP submission client — EHLO, STARTTLS, AUTH, then messages.
  *
  * Hand-written rather than delegated to a mail library for one reason that
  * matters: this connection must be dialled by a just-vetted IP with SNI pinned
@@ -17,6 +17,9 @@ import { MailWire } from './wire.js'
  * SES mailbox uses. Two message builders would drift.
  */
 
+/** The step of the conversation a reply answered: before any message, or one step of handing one over. */
+export type SmtpStage = 'session' | 'mail' | 'rcpt' | 'data' | 'body'
+
 export class SmtpError extends Error {
   constructor(
     message: string,
@@ -25,6 +28,10 @@ export class SmtpError extends Error {
     readonly kind: 'auth' | 'protocol' | 'recipient' | 'transient',
     /** Once DATA is accepted, a lost response can no longer safely be retried. */
     readonly deliveryMayHaveStarted = false,
+    /** The step the server refused; a sender of many messages reads a refusal by where it came. */
+    readonly stage: SmtpStage = 'session',
+    /** The reply's RFC 3463 status (`5.1.1`), when the server sent one that agrees with its code. */
+    readonly enhanced: string | null = null,
   ) {
     super(message)
     this.name = 'SmtpError'
@@ -32,6 +39,15 @@ export class SmtpError extends Error {
 }
 
 type SmtpReply = { code: number; lines: string[] }
+
+/**
+ * RFC 2034: an enhanced status opens the reply text and its class repeats the
+ * reply code's. One that disagrees with the code says nothing reliable.
+ */
+const enhancedStatus = (reply: SmtpReply): string | null => {
+  const status = /^([245])\.\d{1,3}\.\d{1,3}(?=\s|$)/.exec(reply.lines[0] ?? '')
+  return status && status[1] === String(reply.code)[0] ? status[0] : null
+}
 
 const readReply = async (wire: MailWire): Promise<SmtpReply> => {
   const lines: string[] = []
@@ -51,6 +67,7 @@ const expect = async (
   wire: MailWire,
   ok: (code: number) => boolean,
   what: string,
+  stage: SmtpStage = 'session',
   deliveryMayHaveStarted = false,
 ) => {
   const reply = await readReply(wire)
@@ -58,6 +75,7 @@ const expect = async (
     const kind = reply.code >= 500 ? 'protocol' : 'transient'
     throw new SmtpError(
       `${what} (${reply.code} ${reply.lines[0] ?? ''})`.trim(), reply.code, kind, deliveryMayHaveStarted,
+      stage, enhancedStatus(reply),
     )
   }
   return reply
@@ -68,9 +86,10 @@ const command = async (
   line: string,
   ok: (code: number) => boolean,
   what: string,
+  stage: SmtpStage = 'session',
 ): Promise<SmtpReply> => {
   wire.write(`${line}\r\n`)
-  return expect(wire, ok, what)
+  return expect(wire, ok, what, stage)
 }
 
 const authMechanisms = (reply: SmtpReply): Set<string> => {
@@ -234,9 +253,13 @@ export const runSmtpHandshake = async (
   }
 }
 
-export const sendOverSmtp = async (
+type SmtpMessage = { from: string; recipients: string[]; mime: string }
+
+/** One mail transaction. `handover.body` turns true the moment the body starts to leave. */
+const transact = async (
   session: SmtpSession,
-  message: { from: string; recipients: string[]; mime: string },
+  message: SmtpMessage,
+  handover: { body: boolean },
 ): Promise<void> => {
   const { wire } = session
   const from = envelopeAddress('SMTP sender', message.from)
@@ -246,6 +269,7 @@ export const sendOverSmtp = async (
     `MAIL FROM:<${from}>`,
     (code) => code === 250,
     'The mail server rejected the sender',
+    'mail',
   )
   for (const recipient of recipients) {
     wire.write(`RCPT TO:<${recipient}>\r\n`)
@@ -255,12 +279,61 @@ export const sendOverSmtp = async (
         `The mail server rejected ${recipient} (${reply.code} ${reply.lines[0] ?? ''})`.trim(),
         reply.code,
         'recipient',
+        false,
+        'rcpt',
+        enhancedStatus(reply),
       )
     }
   }
-  await command(wire, 'DATA', (code) => code === 354, 'The mail server refused the message body')
+  await command(wire, 'DATA', (code) => code === 354, 'The mail server refused the message body', 'data')
+  handover.body = true
   wire.write(`${dotStuff(message.mime)}\r\n.\r\n`)
-  await expect(wire, (code) => code === 250, 'The mail server did not accept the message', true)
+  await expect(wire, (code) => code === 250, 'The mail server did not accept the message', 'body', true)
+}
+
+export const sendOverSmtp = (session: SmtpSession, message: SmtpMessage): Promise<void> =>
+  transact(session, message, { body: false })
+
+/** What became of one message on a session that carries several. */
+export type SmtpDelivery =
+  | { outcome: 'accepted' }
+  /** The server answered no, so nothing was delivered. `sessionOpen`: it will take the next message. */
+  | { outcome: 'refused'; error: SmtpError; sessionOpen: boolean }
+  /** The body was handed over and no answer was read: delivered or not, nobody here can say. */
+  | { outcome: 'unknown'; error: unknown }
+
+/**
+ * A refused message leaves its transaction half open, and a second `MAIL FROM`
+ * inside one is itself refused. `421` is the server closing the channel
+ * (RFC 5321 section 3.8), so nothing more is asked of it.
+ */
+const sessionSurvives = async (session: SmtpSession, refusal: SmtpError): Promise<boolean> => {
+  if (refusal.code === 421) return false
+  try {
+    await command(session.wire, 'RSET', (code) => code === 250, 'The mail server refused to reset')
+    return true
+  } catch {
+    return false
+  }
+}
+
+/**
+ * One message of several over the same session. A reply is an answer, whatever
+ * it says: only silence after the body left is unknown. A connection that
+ * fails before then delivered nothing, and throws.
+ */
+export const deliverOverSmtp = async (session: SmtpSession, message: SmtpMessage): Promise<SmtpDelivery> => {
+  const handover = { body: false }
+  try {
+    await transact(session, message, handover)
+    return { outcome: 'accepted' }
+  } catch (error) {
+    if (error instanceof SmtpError && error.code !== null) {
+      return { error, outcome: 'refused', sessionOpen: await sessionSurvives(session, error) }
+    }
+    if (handover.body) return { error, outcome: 'unknown' }
+    throw error
+  }
 }
 
 export const closeSmtpSession = (session: SmtpSession): void => {
