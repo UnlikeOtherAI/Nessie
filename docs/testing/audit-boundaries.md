@@ -132,3 +132,8 @@ For paired writes, core migration serialization precedes one globally sorted
 union of every mapped-page policy owner and the home policy owner. A changed
 association aborts before a new out-of-order lock can be acquired. The overlap
 fixture gives the two pages distinct private owners and asserts this union.
+
+Protected-access Designer reads and writes revalidate the original human UOA
+proof and current role, then resolve MCP visibility inside the selected team.
+Their local-mode positive DeepCRM group grant and sibling-team owner refusal
+remain covered; stale bound owner claims never consult a local role projection.
