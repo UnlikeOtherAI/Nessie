@@ -79,6 +79,34 @@ runDatabaseTest('unknown dispatch evidence keeps full liability across repeated 
   assert.deepEqual((await h.prisma.run.findUniqueOrThrow({ where: { id: started.runId } })).goalBudgetState, saved)
 })
 
+runDatabaseTest('invalid and foreign receipts never release a takeover reservation', async t => {
+  const h = await useHarness()
+  for (const invalid of ['kind', 'incomplete', 'overage', 'foreign-root', 'foreign-run'] as const) {
+    const room = await h.seedRoom(t), started = await h.startRun(room, `Reject ${invalid} evidence.`)
+    const foreignRoom = await h.seedRoom(t), foreign = await h.startRun(foreignRoom, 'Another physical execution.')
+    const token = randomUUID(), invocationId = rootInferenceInvocationId(started.runId, randomUUID())
+    const budget = initialGoalBudget()
+    budget.reservations.push({ invocationId, state: 'reserved', tokens: 100, calls: 1, toolCalls: 0, activeMs: 1000 })
+    await h.prisma.run.update({ where: { id: started.runId }, data: {
+      status: 'running', executorToken: token, goalBudgetRootRunId: started.runId, goalBudgetState: budget,
+    } })
+    await h.prisma.runInvocation.create({ data: {
+      id: invocationId, rootRunId: invalid === 'foreign-root' ? foreign.runId : started.runId,
+      runId: invalid === 'foreign-run' ? foreign.runId : started.runId, executorToken: randomUUID(),
+      kind: invalid === 'kind' ? 'tool' : 'inference', state: 'confirmed',
+      actualTokens: invalid === 'overage' ? 200 : 25, actualCalls: 1, actualToolCalls: 0,
+      actualActiveMs: invalid === 'incomplete' ? null : 40,
+    } })
+    await assert.rejects(assertPhysicalRunResumeSettled(h.prisma, {
+      rootRunId: started.runId, runId: started.runId, includeAnonymous: true, executorToken: token,
+    }), { code: 'GOAL_USAGE_UNKNOWN' }, invalid)
+    const saved = (await h.prisma.run.findUniqueOrThrow({ where: { id: started.runId } })).goalBudgetState
+    assert.deepEqual((saved as unknown as typeof budget).reservations[0], {
+      ...budget.reservations[0], state: 'unknown', tokens: invalid === 'overage' ? 200 : 100,
+    }, invalid)
+  }
+})
+
 runDatabaseTest('legacy abandoned inference ends once and lets the next queued run execute without replay', async t => {
   const h = await useHarness(), room = await h.seedRoom(t)
   const abandoned = await h.startRun(room, 'Interrupted before its provider receipt was stored.')
