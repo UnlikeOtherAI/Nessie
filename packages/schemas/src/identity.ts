@@ -225,6 +225,16 @@ export const MeMembershipSchema = z.object({
 })
 export type MeMembership = z.infer<typeof MeMembershipSchema>
 
+/** Team switcher metadata carries no sibling project IDs or project names. */
+export const SelectableTeamSchema = z.object({
+  organizationId: OrganizationIdSchema,
+  organizationName: z.string().optional(),
+  teamId: TeamIdSchema,
+  teamName: z.string(),
+  organizationWide: z.boolean().optional(),
+})
+export type SelectableTeam = z.infer<typeof SelectableTeamSchema>
+
 export const UoaTeamDirectoryEntrySchema = z.object({
   organizationId: z.string().min(1),
   teamId: z.string().min(1),
@@ -280,6 +290,7 @@ export const MeResponseSchema = z.object({
   context: MeContextSchema,
   auth: MeAuthSchema,
   memberships: z.array(MeMembershipSchema).optional(),
+  selectableTeams: z.array(SelectableTeamSchema).optional(),
   // Instance-level feature gates the admin needs in order to decide whether a
   // surface exists at all. A flag-off feature must leave no doorway behind —
   // a tab whose every request 404s is worse than no tab.

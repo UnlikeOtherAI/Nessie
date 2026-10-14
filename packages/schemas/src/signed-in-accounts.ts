@@ -4,6 +4,7 @@ import {
   MeAuthSchema,
   MeContextSchema,
   MeMembershipSchema,
+  SelectableTeamSchema,
   MeUserSchema,
   UoaTeamDirectoryEntrySchema,
 } from './identity.js'
@@ -44,6 +45,7 @@ export const SignedInAccountSchema = z.object({
   /** The team a switch to this account lands on before any team switch. */
   context: MeContextSchema.pick({ organizationId: true, projectId: true, teamId: true }),
   memberships: z.array(MeMembershipSchema).optional(),
+  selectableTeams: z.array(SelectableTeamSchema).optional(),
   uoaTeams: z.array(UoaTeamDirectoryEntrySchema).optional(),
 })
 export type SignedInAccount = z.infer<typeof SignedInAccountSchema>
