@@ -164,7 +164,9 @@ export const runMailboxReadTool = async (
   const message = await runAgainstMailbox(context, mailbox, () =>
     readMailboxMessage(
       endpoints,
-      { uid: args.uid, ...(args.folder ? { folder: args.folder } : {}) },
+      { uid: args.uid, ...(args.folder ? { folder: args.folder } : {}),
+        ...(context.runContext?.emailTriggerReply
+          ? { uidValidity: Number(context.runContext.emailTriggerReply.payload['uidValidity']) } : {}) },
       mailboxDialOptions(),
     ))
   if (!message) {

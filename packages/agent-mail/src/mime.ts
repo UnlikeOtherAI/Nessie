@@ -77,15 +77,17 @@ export const parseInboundEmail = async (
 
   const header = (name: string): string | undefined => {
     const value: unknown = parsed.headers.get(name.toLowerCase())
-    if (value === undefined || value === null) return undefined
     if (typeof value === 'string') return value
     // Structured headers (Content-Type, Auto-Submitted with params) arrive as
     // `{ value, params }`; only the bare value participates in classification.
-    if (typeof value === 'object' && !Array.isArray(value) && 'value' in value) {
+    if (typeof value === 'object' && value !== null && !Array.isArray(value) && 'value' in value) {
       const inner = (value as { value: unknown }).value
-      return typeof inner === 'string' ? inner : undefined
+      if (typeof inner === 'string') return inner
     }
-    return undefined
+    // Mailparser gives list headers structured shapes too. Classification
+    // needs their header facts, rather than silently treating them as absent.
+    const line = parsed.headerLines.find(entry => entry.key === name.toLowerCase())?.line
+    return line === undefined ? undefined : line.slice(line.indexOf(':') + 1).trim()
   }
 
   const sanitized = sanitizeEmailHtml(parsed.html || null)

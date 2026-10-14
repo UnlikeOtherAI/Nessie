@@ -62,7 +62,7 @@ export const readScopedEmailWatch = async (prisma: PrismaClient, trigger: Trigge
       approved = emailReplyScopeHash(fresh.scope) === consent.scopeHash
         && observedAt !== null && Number.isFinite(observedAt.getTime()) && observedAt >= consent.approvedAt!
     }
-    return { address: sender.address, approved }
+    return { address: sender.address, approved, scopeHash: approved ? consent!.scopeHash : undefined }
   } catch (error) { if (error instanceof EmailTriggerReplyError) return null; throw error }
 }
 

@@ -35,6 +35,7 @@ export const prepareEmailTriggerReplyDispatch = async (
   const payload = delivery?.payload
   if (!delivery || !isJsonRecord(payload) || payload['eventType'] !== 'comms.email.received'
     || payload['connectionId'] !== scope.account.id
+    || payload['emailReplyScopeHash'] !== consent.scopeHash
     || (scope.account.kind === 'mailbox') !== (payload['source'] === 'mailbox')) throw new EmailTriggerReplyError()
   const observedAt = typeof payload['observedAt'] === 'string' ? new Date(payload['observedAt']) : null
   if (!observedAt || !Number.isFinite(observedAt.getTime()) || observedAt < consent.approvedAt!) {
