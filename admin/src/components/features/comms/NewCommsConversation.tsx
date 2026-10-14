@@ -26,7 +26,7 @@ const reviveDraft = (value: unknown): FirstDraft | null => {
     ...('creditRefused' in value && value.creditRefused === true ? { creditRefused: true as const } : {}) }
 }
 const smsRefusals: Record<string, string> = {
-  ADDRESS_INVALID: 'newSms.addressInvalid', BILLING_SMS_INSUFFICIENT_CREDITS: 'newSms.noCredit',
+  ADDRESS_INVALID: 'newSms.addressInvalid',
   PREPAID_UNAVAILABLE: 'newSms.billingUnavailable', REPLY_UNAVAILABLE: 'newSms.unavailable',
 }
 
