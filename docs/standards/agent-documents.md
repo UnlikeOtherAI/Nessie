@@ -138,7 +138,10 @@ The existing Review surface passes its displayed draft versionId when publishing
 the canonical writer compares it with latest under the page lock and refuses a
 superseded draft without advancing the published pointer. Publication approval
 effects likewise pass their captured versionId. Non-review internal callers keep
-their existing optional current-version publication contract.
+their existing optional current-version publication contract. Human HTTP publication
+always requires `expectedVersionId`; Finder publication pins the selected row's
+version, and create-and-publish pins the version created from the submitted body.
+An old browser omitting it is refused rather than publishing an unseen successor.
 
 Every read—eager core, Designer `agent_read`, search, list or page read—applies
 the intersection of live home entitlement and the exact version's retained
