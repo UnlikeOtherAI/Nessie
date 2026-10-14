@@ -304,6 +304,8 @@ export const reportFor = (campaign: NewsletterCampaign, list: CommsContactList |
   const onListThen = counts.recipients + Object.values(skipped).reduce((sum, count) => sum + count, 0)
   return {
     clicksTotal: Math.round(counts.clicked * 1.45), firstDay, links, opensTotal: Math.round(counts.opened * 1.6),
+    // The follow-up agent was woken about it in the team's follow-up room, a thread per campaign.
+    followUpConversation: { channelId: id('7', 1), threadId: campaign.id.replace(/^3/, '8') },
     // A resend is not itself resent from here; the others can reach whoever joined since and whoever did not open.
     resendAudience: campaign.resend ? { newPeople: 0, unopened: 0 } : {
       newPeople: list ? Math.max(0, list.count - onListThen) : 0,

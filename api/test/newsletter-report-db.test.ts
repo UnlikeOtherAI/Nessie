@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
+import type { Prisma } from '@prisma/client'
 import {
+  NEWSLETTER_ACTIVITY_EVENT,
   NewsletterCampaignReportSchema,
   NewsletterRecipientPageSchema,
   type NewsletterRecipientPage,
@@ -89,6 +91,37 @@ dbTest('the report counts totals, the first day, each link and why people left',
   assert.deepEqual([empty.opensTotal, empty.clicksTotal, empty.links, empty.resendAudience],
     [0, 0, [], { newPeople: 0, unopened: 0 }])
   assert.ok(empty.firstDay.every((bucket) => bucket.opens === 0 && bucket.clicks === 0))
+})
+
+dbTest('the report names the follow-up conversation once the agent has been woken in it', async (t) => {
+  const f = await newsletterWorld(t)
+  const campaign = await reported(f)
+  const report = async () =>
+    NewsletterCampaignReportSchema.parse((await f.get(`${ROOT}/campaigns/${campaign.id}/report`)).json().data)
+  const juno = await f.agent('Juno')
+  const chosen = await f.send('PUT', `${ROOT}/settings`, { defaultAgentId: juno.id })
+  assert.equal(chosen.statusCode, 200, chosen.body)
+  // Chosen, not yet told anything: there is no conversation to open.
+  assert.equal((await report()).followUpConversation, null)
+
+  const trigger = await f.prisma.agentTrigger.findFirstOrThrow({
+    where: { agentId: juno.id, eventName: NEWSLETTER_ACTIVITY_EVENT }, select: { id: true, targetChannelId: true },
+  })
+  assert.ok(trigger.targetChannelId, 'the trigger wakes the agent in the team’s follow-up room')
+  const thread = await f.prisma.thread.create({
+    data: { agentId: juno.id, channelId: trigger.targetChannelId, title: campaign.name }, select: { id: true },
+  })
+  const delivery = (dedupeKey: string, payload: Record<string, unknown>, createdAt: Date) =>
+    f.prisma.agentTriggerDelivery.create({
+      data: {
+        createdAt, dedupeKey, payload: payload as Prisma.InputJsonValue, source: 'internal_event', status: 'delivered',
+        subjectKey: campaign.id, triggerId: trigger.id,
+      },
+    })
+  await delivery('woken', { outcome: 'started', threadId: thread.id }, new Date(Date.now() - 60_000))
+  // A later wake the limit refused ran nowhere; the conversation is still the one it was woken in.
+  await delivery('refused', { outcome: 'skipped', skipReason: 'wake_limit' }, new Date())
+  assert.deepEqual((await report()).followUpConversation, { channelId: trigger.targetChannelId, threadId: thread.id })
 })
 
 dbTest('recipients are listed by what they did, searched by name or address, a page at a time', async (t) => {

@@ -386,8 +386,10 @@ campaign's row lock.
   agent is chosen and found afterwards through the triggers that use it, so
   renaming it changes nothing. Each campaign is a thread there, named after
   the campaign, where the team reads what the agent did and answers its
-  approval cards. An email the agent writes in answer waits for a person's
-  approval like any other. A room somebody archived stops the trigger with its
+  approval cards. The campaign's report links to that thread
+  (`followUpConversation`: the latest wake that ran, while the reader may
+  open the room) and to nothing before the first wake. An email the agent
+  writes in answer waits for a person's approval like any other. A room somebody archived stops the trigger with its
   health reason; choosing the agent again gives it a new one.
 - **What a wake carries**: the campaign (name, subject, list), the window
   (`since` the cursor, `until` the newest activity read), how many people

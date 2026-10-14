@@ -315,7 +315,7 @@
     "followUp": "Follow-up",
     "followUpHelp": "The agent sees who opened, clicked or left, and follows up as its instructions say. Any email it wants to send waits for your approval.",
     "followUpLine": "{{name}} is following up on this campaign.",
-    "openConversation": "Open your conversation with {{name}}",
+    "openConversation": "Apri la conversazione in cui fa il follow-up",
     "noFollowUp": "No agent follows up on this campaign. Choose one under Settings, or on the next campaign before sending.",
     "resends": "Resent",
     "resendRow": "{{when}} to {{count, number}} people",
@@ -355,7 +355,8 @@
     "leftOutValue_other": "{{count, number}} people: {{reasons}}",
     "loading": "Loading the report…",
     "loadFailed": "The report could not be loaded.",
-    "resendDraft": "{{name}} (not sent yet)"
+    "resendDraft": "{{name}} (not sent yet)",
+    "notToldYet": "Ancora niente da segnalargli."
   },
   "recipients": {
     "label": "Recipients",

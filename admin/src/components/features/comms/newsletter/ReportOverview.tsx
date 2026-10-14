@@ -144,9 +144,16 @@ export const ReportOverview = ({ agents, campaign, campaigns, counts, followUp, 
         {agent ? (
           <p className="text-sm text-[color:var(--tx)]">
             {t('report.followUpLine', { name: agent.name })}{' '}
-            <Link className="text-[color:var(--lnk)] hover:underline" to={`/channels/dm/${encodeURIComponent(agent.id)}`}>
-              {t('report.openConversation', { name: agent.name })}
-            </Link>
+            {/* Where it was told about this campaign: its thread in the team's follow-up room, once it has been. */}
+            {report.followUpConversation ? (
+              <Link
+                className="text-[color:var(--lnk)] hover:underline"
+                to={`/channels/${encodeURIComponent(report.followUpConversation.channelId)}/threads/${
+                  encodeURIComponent(report.followUpConversation.threadId)}`}
+              >
+                {t('report.openConversation', { name: agent.name })}
+              </Link>
+            ) : <span className="text-[color:var(--tx2)]">{t('report.notToldYet')}</span>}
           </p>
         ) : (
           <p className="text-sm text-[color:var(--tx2)]">{t('report.noFollowUp')}</p>

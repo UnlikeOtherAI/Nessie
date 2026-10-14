@@ -257,6 +257,11 @@ export const NewsletterCampaignReportSchema = z.object({
     hour: z.number().int().min(0).max(23),
     opens: z.number().int().nonnegative(),
   }).strict()).length(24),
+  /**
+   * The conversation the follow-up agent was last told about this campaign
+   * in, while the reader may open it; null before its first wake.
+   */
+  followUpConversation: z.object({ channelId: z.string().uuid(), threadId: z.string().uuid() }).strict().nullable(),
   links: z.array(z.object({
     clickedUnique: z.number().int().nonnegative(),
     clicksTotal: z.number().int().nonnegative(),

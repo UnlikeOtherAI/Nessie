@@ -1,5 +1,6 @@
 import { Prisma, type NewsletterRecipient as RecipientRow, type PrismaClient } from '@prisma/client'
 import {
+  NEWSLETTER_ACTIVITY_EVENT,
   NEWSLETTER_UNSUBSCRIBE_REASONS,
   NewsletterUnsubscribeReasonSchema,
   emptyNewsletterSkipped,
@@ -11,6 +12,7 @@ import {
   type NewsletterRecordStanding,
 } from '@nessie/schemas'
 
+import { buildAccessibleChannelWhere } from './agent-record.js'
 import { countNewsletterResendAudience, newsletterAudienceProgress } from './newsletter-audience.js'
 import {
   loadNewsletterCampaign,
@@ -41,6 +43,40 @@ export const newsletterRecipientOutcome = (
   return row.firstOpenedAt ? 'opened' : 'unopened'
 }
 
+/**
+ * Where the campaign's follow-up agent was last woken about it: the thread its
+ * latest `newsletter.activity` delivery ran in, while the reader may open
+ * that conversation — the team's follow-up room, under the one gate every
+ * thread read takes (`buildAccessibleChannelWhere`).
+ */
+const readFollowUpConversation = async (
+  db: NewsletterDb,
+  scope: NewsletterScope,
+  campaignId: string,
+): Promise<NewsletterCampaignReport['followUpConversation']> => {
+  const deliveries = await db.agentTriggerDelivery.findMany({
+    where: {
+      subjectKey: campaignId,
+      trigger: {
+        eventName: NEWSLETTER_ACTIVITY_EVENT, agent: { organizationId: scope.organizationId, teamId: scope.teamId },
+      },
+    },
+    orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+    take: 10,
+    select: { payload: true },
+  })
+  // A wake the limit refused has no thread; the latest one that ran is the conversation.
+  const threadId = deliveries
+    .map((row) => (row.payload as { threadId?: unknown } | null)?.threadId)
+    .find((value): value is string => typeof value === 'string')
+  if (!threadId) return null
+  const thread = await db.thread.findFirst({
+    where: { id: threadId, channel: buildAccessibleChannelWhere({ ...scope, includeAllOrgChannels: false }) },
+    select: { channelId: true, id: true },
+  })
+  return thread ? { channelId: thread.channelId, threadId: thread.id } : null
+}
+
 export const readNewsletterReport = async (
   db: NewsletterDb,
   scope: NewsletterScope,
@@ -49,7 +85,7 @@ export const readNewsletterReport = async (
   authorityId: string | null,
 ): Promise<NewsletterCampaignReport> => {
   const campaign = await loadNewsletterCampaign(db, scope, campaignId)
-  const [totals, hours, clicks, reasons, resendAudience] = await Promise.all([
+  const [totals, hours, clicks, reasons, resendAudience, followUpConversation] = await Promise.all([
     db.newsletterEvent.groupBy({ by: ['kind'], where: { campaignId: campaign.id }, _count: { _all: true } }),
     campaign.sentAt ? db.$queryRaw<Array<{ count: bigint; hour: number; kind: string }>>(Prisma.sql`
       SELECT kind, floor(extract(epoch FROM occurred_at - ${campaign.sentAt.toISOString()}::timestamp) / 3600)::int AS hour,
@@ -74,6 +110,7 @@ export const readNewsletterReport = async (
     campaign.status === 'sent'
       ? countNewsletterResendAudience(db, campaign, authorityId)
       : { newPeople: 0, unopened: 0 },
+    readFollowUpConversation(db, scope, campaign.id),
   ])
   const total = (kind: string) => totals.find((row) => row.kind === kind)?._count._all ?? 0
   const inHour = (kind: string, hour: number) =>
@@ -92,6 +129,7 @@ export const readNewsletterReport = async (
     firstDay: Array.from({ length: 24 }, (_, hour) => ({
       clicks: inHour('click', hour), hour, opens: inHour('open', hour),
     })),
+    followUpConversation,
     links: (newsletterCampaignSendContext(campaign)?.links ?? []).map((link, index) => ({
       clickedUnique: Number(clicked.get(index)?.unique ?? 0),
       clicksTotal: Number(clicked.get(index)?.total ?? 0),

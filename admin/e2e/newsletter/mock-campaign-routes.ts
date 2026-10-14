@@ -210,7 +210,8 @@ export const campaignRoutes = (state: MockState, scenario: ReadonlySet<Scenario>
       if (campaign.status === 'sent') return reportFor(campaign, state.lists.find((list) => list.id === campaign.listId) ?? null)
       // Nothing has come back from a campaign that has not gone out: its report is zeros, not a refusal.
       return {
-        clicksTotal: 0, firstDay: Array.from({ length: 24 }, (_, hour) => ({ clicks: 0, hour, opens: 0 })), links: [],
+        clicksTotal: 0, firstDay: Array.from({ length: 24 }, (_, hour) => ({ clicks: 0, hour, opens: 0 })),
+        followUpConversation: null, links: [],
         opensTotal: 0, resendAudience: { newPeople: 0, unopened: 0 }, skipped: emptyNewsletterSkipped(),
         unsubscribeReasons: {},
       }
