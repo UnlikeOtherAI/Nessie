@@ -117,52 +117,60 @@ Each writer owns a dedicated `.worktrees/sol-audit-fixes-<scope>-20261014` check
   - Follow-up integration: `f2e6c719b` source-reviewed and integrated/pushed as `63749fc39`; live roles enter scope construction before IDs are expanded. PA connector operations use current member authority. Owner's focused tests and worker rebuild are pending; integration checkout has no installed dependencies yet. No closure inferred from source review.
 
 - [ ] **N-12 — Workflow mutations use organisation-only authorization**
-  - Priority / evidence: P1; Source-backed. Owner: N-workflow. Status: assigned; validation and implementation in progress.
+  - Priority / evidence: P1; Source-backed. Owner: N-workflow. Status: checkpoint integrated; final runtime checks and recovery follow-ups pending.
   - Source: `api/src/services/workflow-run-controls.ts:44`; `api/src/services/workflow-templates.ts:206`; `packages/team-admin/src/workflow-trigger-create.ts:60`.
   - Usability acceptance: Authorized selected-team cancellation, edits and trigger creation work; known IDs from another team are refused.
   - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
+  - Integration checkpoint: owner commit `9e7ecc595` reviewed and integrated/pushed as `c8c8e4309`. Final API gate remains unverified (last reported 45/46, zero skips); no accepted closure.
 
 - [ ] **N-13 — Scheduled workflow listing leaks sibling-team entries**
-  - Priority / evidence: P2; Source-backed. Owner: N-workflow. Status: assigned; validation and implementation in progress.
+  - Priority / evidence: P2; Source-backed. Owner: N-workflow. Status: checkpoint integrated; final runtime checks and recovery follow-ups pending.
   - Source: `api/src/services/trigger-crud.ts:93`; `api/src/routes/trigger-index.ts:49`.
   - Usability acceptance: Current-team schedules remain discoverable through existing lists and doorways.
   - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
+  - Integration checkpoint: owner commit `9e7ecc595` reviewed and integrated/pushed as `c8c8e4309`. Final API gate remains unverified (last reported 45/46, zero skips); no accepted closure.
 
 - [ ] **N-14 — Approval decisions commit without durable continuation intent**
-  - Priority / evidence: P1; Source-backed. Owner: N-workflow. Status: assigned; validation and implementation in progress.
+  - Priority / evidence: P1; Source-backed. Owner: N-workflow. Status: checkpoint integrated; final runtime checks and recovery follow-ups pending.
   - Source: `api/src/services/approvals.ts:326`; `api/src/services/approval-resume.ts:60`.
   - Usability acceptance: Crash/retry resumes existing work once without inventing actor authority, deleting a stuck item or demanding duplicate approvals.
   - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
+  - Integration checkpoint: owner commit `9e7ecc595` reviewed and integrated/pushed as `c8c8e4309`. Final API gate remains unverified (last reported 45/46, zero skips); no accepted closure.
 
 - [ ] **N-15 — Publication can publish a version never approved**
-  - Priority / evidence: P1; Source-backed. Owner: N-workflow. Status: assigned; validation and implementation in progress.
+  - Priority / evidence: P1; Source-backed. Owner: N-workflow. Status: checkpoint integrated; final runtime checks and recovery follow-ups pending.
   - Source: `api/src/services/approval-effects.ts:67`; `packages/knowledge/src/native-provider.ts:216`.
   - Usability acceptance: Publish exactly reviewed content; concurrent edits receive a clear recoverable conflict.
   - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
+  - Integration checkpoint: owner commit `9e7ecc595` reviewed and integrated/pushed as `c8c8e4309`. Final API gate remains unverified (last reported 45/46, zero skips); no accepted closure.
 
 - [ ] **N-16 — Queued workflow release omits required actor context**
-  - Priority / evidence: P1; Source-backed. Owner: N-workflow. Status: assigned; validation and implementation in progress.
+  - Priority / evidence: P1; Source-backed. Owner: N-workflow. Status: checkpoint integrated; final runtime checks and recovery follow-ups pending.
   - Source: `api/src/services/workflow-run-controls.ts:175`; `worker/src/control/workflows.ts:611`; `packages/schemas/src/jobs.ts:416`.
   - Usability acceptance: Queued work runs after capacity frees with its authorized durable origin; pre-existing malformed work recovers safely.
   - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
+  - Integration checkpoint: owner commit `9e7ecc595` reviewed and integrated/pushed as `c8c8e4309`. Final API gate remains unverified (last reported 45/46, zero skips); no accepted closure.
 
 - [ ] **N-17 — Workflow retry operator identity conflicts with durable starter**
-  - Priority / evidence: P2; Source-backed. Owner: N-workflow. Status: assigned; validation and implementation in progress.
+  - Priority / evidence: P2; Source-backed. Owner: N-workflow. Status: checkpoint integrated; final runtime checks and recovery follow-ups pending.
   - Source: `api/src/services/workflow-runs.ts:264`; `worker/src/control/workflows.ts:658`.
   - Usability acceptance: Admin retry/skip/unblock remains possible without falsifying attribution or removing identity guards.
   - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
+  - Integration checkpoint: owner commit `9e7ecc595` reviewed and integrated/pushed as `c8c8e4309`. Final API gate remains unverified (last reported 45/46, zero skips); no accepted closure.
 
 - [ ] **N-18 — Concurrency admission fails to reserve admitted pending capacity**
-  - Priority / evidence: P2; Source-backed. Owner: N-workflow. Status: assigned; validation and implementation in progress.
+  - Priority / evidence: P2; Source-backed. Owner: N-workflow. Status: checkpoint integrated; final runtime checks and recovery follow-ups pending.
   - Source: `packages/team-admin/src/workflow-concurrency.ts:124`; `packages/team-admin/src/workflow-run-start.ts:56`.
   - Usability acceptance: Pending work reserves capacity; configured queue/skip behavior stays understandable and does not deadlock.
   - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
+  - Integration checkpoint: owner commit `9e7ecc595` reviewed and integrated/pushed as `c8c8e4309`. Final API gate remains unverified (last reported 45/46, zero skips); no accepted closure.
 
 - [ ] **N-19 — Manual workflow triggers bypass overlap admission**
-  - Priority / evidence: P2; Source-backed. Owner: N-workflow. Status: assigned; validation and implementation in progress.
+  - Priority / evidence: P2; Source-backed. Owner: N-workflow. Status: checkpoint integrated; final runtime checks and recovery follow-ups pending.
   - Source: `api/src/services/trigger-dispatch-workflow.ts:103`.
   - Usability acceptance: Manual and scheduled runs share limits and idempotency while manual Run stays reachable.
   - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
+  - Integration checkpoint: owner commit `9e7ecc595` reviewed and integrated/pushed as `c8c8e4309`. Final API gate remains unverified (last reported 45/46, zero skips); no accepted closure.
 
 - [ ] **N-20 — Webhook callback bearer tokens escape request-log redaction**
   - Priority / evidence: P2; Source-backed. Owner: N-boundaries. Status: partial checkpoint integrated; corrected verification and review follow-ups pending.
@@ -304,6 +312,7 @@ Each writer owns a dedicated `.worktrees/sol-audit-fixes-<scope>-20261014` check
   - Source: `API maintenance and shutdown paths`; `architecture report`.
   - Usability acceptance: Verify bounded drain and idempotent recovery; do not extend shutdown indefinitely.
   - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
+  - Integration checkpoint: owner commit `9e7ecc595` reviewed and integrated/pushed as `c8c8e4309`. Final API gate remains unverified (last reported 45/46, zero skips); no accepted closure.
 
 - [ ] **N-42 — App recovery fixed batch may starve later requests or abort on one error**
   - Priority / evidence: Triage; Unverified. Owner: N-boundaries. Status: partial checkpoint integrated; corrected verification and review follow-ups pending.
@@ -652,6 +661,7 @@ The original request for an exhaustive audit remains incomplete: enumeration is 
 
 ## Progress log
 
+- 2026-10-14: Workflow checkpoint `9e7ecc595` reviewed across admission, captured starter context, durable approval effects, migration/backfill, exact publication locks and shutdown drain; integrated/pushed as `c8c8e4309`. Resolved the API package script conflict by retaining both focused gates. Parent whitespace, Markdown (879 files) and test-discovery checks passed on Maxis. N-16 follow-up found: missing authority at the oldest queued run can starve valid later runs in the same installation because selection still orders by creation time, despite updating retry timestamps. Owner assigned a preserving recovery fix and same-installation regression; approval-sweep failure isolation also requested. Final focused API checks, migration fixture and worker rebuild remain queued. Identity's focused run failed on an owned import and is being corrected; 599 identity migrations passed, but no overall identity gate pass. No issue closed.
 - 2026-10-14 20:35 UTC: Reviewed all six task states. UOA jobs still waiting on approval; no restart or replacement writer launched. Nessie live-role MCP prerequisite integrated/pushed as `63749fc39`; source review and whitespace checks passed, Markdown lint passed for 878 documents on Maxis. Focused tests/worker rebuild remain with identity's active compiler slot; integration dependencies are not installed. Queue is identity, boundaries, then workflow's final rebuild/gate. Workflow reports 45/46 API database cases with zero skips and the remaining fixture corrected, not rerun yet. Admin reports desktop journeys passed, phone/security completion still pending. Trello intermediate/ack schemas coordinated with authenticated opener completion; no unauthenticated credential write authorized. No new issue closure.
 - 2026-10-14: User requested UOA jobs restarted in their assigned folders with Full Access. Stop/handoff messages sent; both still report waitingOnApproval, so no duplicate writer was launched. Their dirty worktrees and histories are preserved. CLI resume supports explicit cwd/permissions, but the shared app-server control socket is unavailable and exposed desktop tools offer no interrupt. Restart awaits stopping those two stalled turns. Nessie implementation continues. Temporary generated protocol schemas remain untracked at `.codex-restart-schema/` because cleanup was rejected by automatic policy review; they are not product changes.
 - 2026-10-14: Paused twelve Astra reviews and audit heartbeat. Collected initial, expanded and pause reports.
