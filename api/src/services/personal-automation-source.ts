@@ -63,8 +63,11 @@ export const readPersonalAutomationSource = async (prisma: Client, input: Person
     || !await personalInferenceHostSourceIsCurrent(prisma, { ...input, hostId: binding.hostId, source })) {
     refusePersonalAutomation()
   }
-  const host = await prisma.localInferenceHost.findFirst({ where: { id: binding.hostId, pausedAt: null, revokedAt: null } })
-  if (!host?.inventoryObservedAt || host.inventoryObservedAt.getTime() + 60_000 <= Date.now()) refusePersonalAutomation()
+  const host = await prisma.localInferenceHost.findFirst({ where: {
+    id: binding.hostId, pausedAt: null, revokedAt: null } })
+  if (!host?.inventoryObservedAt || host.inventoryObservedAt.getTime() + 60_000 <= Date.now()) {
+    refusePersonalAutomation()
+  }
   const inventory = ObservedLocalModelSchema.array().safeParse(host.inventory)
   if (!inventory.success) refusePersonalAutomation()
   const model = inventory.data.find(item => item.name === binding.modelName

@@ -13,7 +13,8 @@ export const personalAutomationAuthorizationStatus = async (prisma: PrismaClient
       canAuthorize: false, canRevoke: false, revision: 0, status: 'not_private' })
   }
   const base = { eligible: true, usesChatgpt: true, canAuthorize: false,
-    canRevoke: trigger.personalInferenceAuthorization !== null, revision: trigger.personalInferenceAuthorizationRevision }
+    canRevoke: trigger.personalInferenceAuthorization !== null,
+    revision: trigger.personalInferenceAuthorizationRevision }
   try {
     const source = await readPersonalAutomationSource(prisma, input, trigger)
     if (!source) return PersonalAutomationAuthorizationStatusSchema.parse({ ...base,

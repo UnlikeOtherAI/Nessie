@@ -7,7 +7,8 @@ import { readPrivatePersonalAutomation, readPersonalAutomationSource,
 
 /** Explicit owner action; never inferred from trigger authorship or a model tool call. */
 export const setPersonalAutomationAuthorization = async (prisma: PrismaClient,
-  input: PersonalAutomationScope & { authorize: boolean; expectedRevision: number }) => prisma.$transaction(async tx => {
+  input: PersonalAutomationScope & { authorize: boolean; expectedRevision: number }) =>
+prisma.$transaction(async tx => {
   const trigger = await readPrivatePersonalAutomation(tx, input)
   await acquireAgentToolPolicyLock(tx, trigger.agentId)
   await tx.$queryRaw`SELECT id FROM agent_triggers WHERE id = ${trigger.id}::uuid FOR UPDATE`
@@ -25,7 +26,8 @@ export const setPersonalAutomationAuthorization = async (prisma: PrismaClient,
   if (!context) refusePersonalAutomation()
   const { source, principal, binding, model, definitionDigest } = context
   const grant = PersonalInferenceAutomationGrantSchema.parse({ version: 1, automationId: trigger.id, revision,
-    agentId: current.agentId, principal, inferenceSource: source, bindingId: binding.id, bindingRevision: binding.revision,
+    agentId: current.agentId, principal, inferenceSource: source,
+    bindingId: binding.id, bindingRevision: binding.revision,
     hostId: binding.hostId, modelName: model.name, modelDigest: model.manifestDigest,
     backgroundConsentRevision: model.personalBackgroundConsentRevision, definitionDigest })
   await tx.agentTrigger.update({ where: { id: trigger.id }, data: { personalInferenceAuthorization: grant,

@@ -416,3 +416,18 @@ and builds passed. The dedicated `nessie_chatgpt_retirement_68c7` database had
 all 566 migrations through 188000 applied. Server evidence does not establish
 native background permission, actual provider cancellation or Windows/macOS
 activation; those remain unfinished scope.
+
+At `99c0f53ea`, Maxis passed all 18 focused executor Turbo tasks for the
+source-bound background consent actor, access fencing, receipt custody and
+public metadata. Foreground leases survive background withdrawal; old grants
+cannot return after re-enabling. These deterministic tests do not prove an
+installed background provider journey.
+
+The local headless `@nessie/admin test:e2e:personal-automation` journey verifies
+the existing trigger detail permission controls in all seven locales at 390 and
+1280 pixels. On 2026-10-14, all 70 checks passed, including keyboard activation,
+exact revision-bound public writes, withdrawal, private-target hiding and
+unavailable source states. Screenshots were inspected on Minis. Browser tests
+remain outside CI. Local background withdrawal also works while the server or
+credential actor is unavailable; enabling still requires fresh owner authority
+and independent native inventory.

@@ -1,7 +1,7 @@
 import { canonicalExecutorJson, sameExecutorInferenceSource, type PersonalChatgptConnectIntent,
   type PersonalInferencePrincipal } from '@nessie/schemas'
 import type { ChatgptInferenceSource } from './chatgpt-auth-provider.js'
-import { prepareChatgptProfilePrincipal } from './chatgpt-profile-authority.js'
+import { matchingChatgptPairing, prepareChatgptProfilePrincipal } from './chatgpt-profile-authority.js'
 import { chatgptProfileSource, type ChatgptProfileRecord } from './chatgpt-profile-records.js'
 import { ChatgptProfileStore } from './chatgpt-profile-store.js'
 import { withManagedLinuxInventory } from './managed-runtime-inventory.js'
@@ -21,6 +21,17 @@ export const readChatgptBackgroundConsent = async (guard: PersonalInferenceGuard
 /** Token-free local owner control; independent managed inventory remains required. */
 export const setChatgptBackgroundConsent = async (stateDirectory: string, intent: PersonalChatgptConnectIntent,
   enabled: boolean, expectedRevision: number | null): Promise<void> => {
+  if (!enabled) {
+    // Reducing local spend permission must work offline and while the actor
+    // is reconnecting. It neither reads tokens nor removes custody protection.
+    await matchingChatgptPairing(stateDirectory, intent)
+    const profiles = await new ChatgptProfileStore().scoped(intent)
+    const profile = profiles.length === 1 ? profiles[0] : undefined
+    if (!profile?.principal) throw new PersonalInferenceProtectionError('personal_inference_background_consent_fenced')
+    await PersonalInferenceGuard.open().setBackgroundConsent({ profileId: profile.profileId,
+      principal: profile.principal, inferenceSource: chatgptProfileSource(profile), enabled: false, expectedRevision })
+    return
+  }
   await withManagedLinuxInventory(async inventory => {
     const profiles = await new ChatgptProfileStore().scoped(intent)
     const profile = profiles.length === 1 ? profiles[0] : undefined
