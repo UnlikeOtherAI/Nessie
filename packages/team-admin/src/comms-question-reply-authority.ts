@@ -49,7 +49,13 @@ export const prepareCommsQuestionReplyAuthority = async (
         triggerMessageId: run.triggerMessageId, continuationOfRunId: null },
       orderBy: [{ createdAt: 'asc' }, { id: 'asc' }], select: { id: true } }),
     ])
-    if (!current || boundRun?.id !== input.runId) return false
+    if (!current || (current.answerRecoveryRunId ?? boundRun?.id) !== input.runId) return false
+    if (current.answerRecoveryRunId) {
+      const recovery = await tx.run.findFirst({ where: { id: current.answerRecoveryRunId,
+        agentId: input.agentId, triggerMessageId: run.triggerMessageId,
+        restartOfRunId: boundRun?.id, continuationOfRunId: null }, select: { id: true } })
+      if (!recovery) return false
+    }
     const role = await assertCommsQuestionAuthority(tx, { endpointId: question.endpointId,
       agentId: input.agentId, revision: question.questionRevision }, mailboxAuthority)
     const decision = await resolveLiveEntitlementDecision(tx, principal, { ...deps, preparedUoaRead: answererAuthority })

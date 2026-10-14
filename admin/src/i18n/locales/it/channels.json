@@ -588,7 +588,14 @@
         "shared": "Risposta condivisa",
         "customerMessage": "Messaggio del cliente",
         "unavailable": "Questa domanda del cliente non è più disponibile. Controlla l’ultima domanda prima di condividere una risposta.",
-        "accessUnavailable": "L’accesso è temporaneamente indisponibile. La risposta non è stata condivisa. Riprova."
+        "accessUnavailable": "L’accesso è temporaneamente indisponibile. La risposta non è stata condivisa. Riprova.",
+        "delivery": {
+          "resuming": "Risposta condivisa; l’agente del cliente riprende.",
+          "sent": "Risposta inviata a questo cliente.",
+          "access_required": "La risposta si è fermata perché non è stato possibile confermare l’accesso. Chiedi a un gestore dell’account di verificarlo; la tua risposta condivisa è salvata.",
+          "review_required": "La risposta richiede una verifica. Chiedi a un gestore dell’account di verificarla nell’attività del cliente.",
+          "stopped": "La risposta non è stata inviata. Chiedi a un gestore dell’account di controllare l’attività del cliente; la tua risposta condivisa è salvata."
+        }
       }
     },
     "documentTarget": {

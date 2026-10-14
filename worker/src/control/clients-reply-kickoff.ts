@@ -1,3 +1,4 @@
+import { PreparedUoaReadExpired, QueueRetryAfterError } from '@nessie/runtime'
 import type { Prisma, PrismaClient } from '@prisma/client'
 import type { CommsAgentMode } from '@nessie/schemas'
 import { findAgentChannelRole, prepareCommsQuestionReplyAuthority } from '@nessie/team-admin'
@@ -88,13 +89,22 @@ export const loadClientsKickoffFacts = async (
       orderBy: [{ createdAt: 'asc' }, { id: 'asc' }], select: { id: true } }),
     ])
     if (question && run) {
-      const authority = await prepareCommsQuestionReplyAuthority(client as PrismaClient, {
-        organizationId: endpoint.organizationId,
-        agentId: input.agentId, runId: run.id, purpose: CLIENTS_REPLY_PURPOSE, conversationId: question.conversationId,
-        receipt: { c: question.conversationId, s: question.streamId, m: question.inboundMessageId,
-          r: question.conversationRevision + 1, f: question.sendFenceRevision + 1 },
-      })
-      questionAnswerAuthorized = authority !== null && await authority(client as PrismaClient)
+      try {
+        const authority = await prepareCommsQuestionReplyAuthority(client as PrismaClient, {
+          organizationId: endpoint.organizationId,
+          agentId: input.agentId, runId: question.answerRecoveryRunId ?? run.id, purpose: CLIENTS_REPLY_PURPOSE,
+          conversationId: question.conversationId,
+          receipt: { c: question.conversationId, s: question.streamId, m: question.inboundMessageId,
+            r: question.conversationRevision + 1, f: question.sendFenceRevision + 1 },
+        })
+        questionAnswerAuthorized = authority !== null && await authority(client as PrismaClient)
+      } catch (error) {
+        if (error instanceof PreparedUoaReadExpired || (error instanceof Error
+          && (error.message === 'UOA_AUTHORIZATION_UNAVAILABLE' || ('httpStatus' in error && error.httpStatus === 503)))) {
+          throw new QueueRetryAfterError('Customer answer authority is temporarily unavailable', 60_000)
+        }
+        throw error
+      }
     }
   }
   return {

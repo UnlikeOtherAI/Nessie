@@ -995,6 +995,7 @@
     "automaticUnavailable": "Automatické odpovědi nejsou pro tohoto poskytovatele dostupné.",
     "loading": "Načítání spouštěčů…",
     "loadError": "Spouštěče nelze načíst.",
-    "incomingInboxOverride": "Akce složky Doručená pošta"
+    "incomingInboxOverride": "Akce složky Doručená pošta",
+    "destinationUnavailable": "Vyberte dostupný kanál v tomto týmu, ve kterém už agent působí."
   }
 }
