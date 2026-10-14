@@ -212,6 +212,15 @@ dbTest('core updates reject stale pairs and foreign bindings, then bind valid re
   const currentMappings = await prisma.agentCoreDocument.findMany({ where: { agentId: agent.id },
     include: { page: { select: { publishedVersionId: true } } } })
   const identityPage = currentMappings.find((mapping) => mapping.role === 'identity')!
+  const policyOwners = [agent.id]
+  for (const mapping of currentMappings) {
+    const owner = await prisma.agent.create({ data: {
+      name: `Private owner ${mapping.role}`, organizationId: organization.id, projectId: project.id,
+    } })
+    policyOwners.push(owner.id)
+    await prisma.knowledgePage.update({ where: { id: mapping.pageId }, data: { privateToAgentId: owner.id } })
+  }
+  const corePolicyIds: string[] = []
   let nativeEntered!: () => void, coreEntered!: () => void, releaseNative!: () => void
   const nativeReady = new Promise<void>((resolve) => { nativeEntered = resolve })
   const coreReady = new Promise<void>((resolve) => { coreEntered = resolve })
@@ -222,6 +231,9 @@ dbTest('core updates reject stale pairs and foreign bindings, then bind valid re
       get(client, property) {
         if (property === '$executeRaw' && kind === 'core') {
           return async (...args: Parameters<typeof client.$executeRaw>) => {
+            const sql = args[0] as { values?: unknown[] }
+            const policy = sql.values?.find((value) => typeof value === 'string' && value.endsWith(':tool_policy'))
+            if (typeof policy === 'string') corePolicyIds.push(policy.replace(':tool_policy', ''))
             coreEntered()
             return client.$executeRaw(...args)
           }
@@ -256,6 +268,8 @@ dbTest('core updates reject stale pairs and foreign bindings, then bind valid re
   const [restored, racedResult] = await Promise.all([native, raced])
   assert.ok(restored)
   assert.equal(racedResult.kind, 'stale', 'the core writer sees the native edit after acquiring the shared page lock')
+  assert.deepEqual(corePolicyIds.slice(0, policyOwners.length), policyOwners.sort(),
+    'all page owners are locked in one globally sorted union before any page row')
   assert.equal(await prisma.knowledgePageVersion.count({ where: { page: { spaceId: space.id } } }), 5)
   for (const draft of validDrafts) {
     const attachment = await prisma.attachment.findUniqueOrThrow({ where: { id: draft.attachmentId } })
