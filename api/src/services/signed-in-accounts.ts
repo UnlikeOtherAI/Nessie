@@ -10,6 +10,7 @@ import {
 
 import type { PresentedRefreshCookie } from '../lib/refresh-cookie.js'
 import type { UoaDirectoryRefreshDeps } from './uoa-directory-refresh.js'
+import { CurrentSelfProfileError, loadCurrentSelfProfile, type SelfProfileReader } from './current-self-profile.js'
 import {
   isRefreshSignInEnded,
   loadSignedInScope,
@@ -32,6 +33,7 @@ const readPresented = async (
   cookie: PresentedRefreshCookie,
   now: Date,
   uoaDirectoryRefreshDeps: UoaDirectoryRefreshDeps,
+  readSelfProfile?: SelfProfileReader,
 ): Promise<PresentedRead> => {
   const record = await readLiveRefreshSession(prisma, cookie.rawToken, now)
   if (!record) {
@@ -45,19 +47,34 @@ const readPresented = async (
     loadSignedInScope(prisma, record, uoaDirectoryRefreshDeps),
     prisma.user.findUnique({
       where: { id: record.userId },
-      select: { avatarUrl: true, displayName: true, email: true, id: true },
+      select: { avatarUrl: true, avatarAttachmentId: true, pronouns: true,
+        uoaSub: true, displayName: true, email: true, id: true },
     }),
   ])
   const providerType = AuthProviderResponseTypeSchema.safeParse(record.providerType)
   if (!scope || !user || !providerType.success) return { kind: 'skipped' }
+  const externalOrgId = scope.kind === 'uoa' ? scope.identity.organizationId
+    : (await prisma.organization.findUnique({
+      where: { id: scope.context.organizationId }, select: { externalOrgId: true },
+    }))?.externalOrgId
+  let profile: Awaited<ReturnType<typeof loadCurrentSelfProfile>>
+  try {
+    profile = await loadCurrentSelfProfile(user, { providerType: providerType.data,
+      uoaIdentity: scope.kind === 'uoa' ? scope.identity : undefined }, externalOrgId, readSelfProfile)
+  } catch (error) {
+    // Refused profile access hides this sign-in without destroying its cookie
+    // or refresh history. An outage remains retryable for the whole read.
+    if (error instanceof CurrentSelfProfileError && error.statusCode === 403) return { kind: 'skipped' }
+    throw error
+  }
   return {
     account: {
       slot: cookie.slot,
       user: {
         id: parseUserId(user.id),
-        email: user.email,
-        displayName: user.displayName,
-        ...(user.avatarUrl ? { avatarUrl: user.avatarUrl } : {}),
+        email: profile.email,
+        displayName: profile.displayName,
+        ...(profile.avatarUrl ? { avatarUrl: profile.avatarUrl } : {}),
       },
       auth: { providerId: record.providerId, providerType: providerType.data },
       context: {
@@ -80,17 +97,18 @@ const readPresented = async (
  * rotation here would race the app's own refresh of the same family.
  *
  * Nothing is looked up by anything but the presented tokens, so the list is
- * exactly what the browser could already switch to on its own; the profile is
- * the same mirror `GET /api/auth/me` renders, and nothing is persisted.
+ * exactly what the browser could already switch to on its own. UOA profiles
+ * use each refresh family's original subject proof, never the current browser
+ * account's proof or a stored mirror. Nothing is persisted.
  */
 export const readSignedInAccounts = async (
   prisma: PrismaClient,
   presented: readonly PresentedRefreshCookie[],
-  deps: { now?: Date; uoaDirectoryRefreshDeps?: UoaDirectoryRefreshDeps } = {},
+  deps: { now?: Date; uoaDirectoryRefreshDeps?: UoaDirectoryRefreshDeps; readSelfProfile?: SelfProfileReader } = {},
 ): Promise<SignedInAccountsRead> => {
   const now = deps.now ?? new Date()
   const reads = await Promise.all(presented.map((cookie) =>
-    readPresented(prisma, cookie, now, deps.uoaDirectoryRefreshDeps ?? {})))
+    readPresented(prisma, cookie, now, deps.uoaDirectoryRefreshDeps ?? {}, deps.readSelfProfile)))
   return {
     accounts: reads.flatMap((read) => read.kind === 'live' ? [read.account] : []),
     endedSlots: reads.flatMap((read) => read.kind === 'ended' ? [read.slot] : []),
