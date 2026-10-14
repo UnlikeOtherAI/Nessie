@@ -267,7 +267,10 @@ export const updateAgentCoreDocuments = async (
       where: { agentId: input.agentId },
       include: {
         page: {
-          include: { publishedVersion: { include: { basisScopes: true, disclosureSources: true } } },
+          include: {
+            publishedVersion: { include: { basisScopes: true, disclosureSources: true } },
+            versions: { orderBy: { versionNumber: 'desc' }, take: 1, select: { id: true } },
+          },
         },
       },
     } satisfies Prisma.AgentCoreDocumentFindManyArgs
@@ -370,7 +373,8 @@ export const updateAgentCoreDocuments = async (
       const mapping = mappedByRole.get(draft.role)
       const previous = mapping?.page.publishedVersion
       if (!mapping || mapping.page.deletedAt || !previous || !draft.expectedPublishedVersionId
-        || previous.id !== draft.expectedPublishedVersionId) return null
+        || previous.id !== draft.expectedPublishedVersionId
+        || mapping.page.versions[0]?.id !== previous.id) return null
       return { draft, mapping, previous }
     })
     if (prepared.some((entry) => entry === null)) return { kind: 'stale' }

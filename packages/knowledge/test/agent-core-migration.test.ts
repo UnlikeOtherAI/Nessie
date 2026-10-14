@@ -209,6 +209,54 @@ dbTest('core updates reject stale pairs and foreign bindings, then bind valid re
       'a stale result leaves no reference that staged-file cleanup could accidentally delete')
   }
   assert.equal((await provider.updateAgentCoreDocuments(update)).kind, 'updated')
+  const currentMappings = await prisma.agentCoreDocument.findMany({ where: { agentId: agent.id },
+    include: { page: { select: { publishedVersionId: true } } } })
+  const identityPage = currentMappings.find((mapping) => mapping.role === 'identity')!
+  let nativeEntered!: () => void, coreEntered!: () => void, releaseNative!: () => void
+  const nativeReady = new Promise<void>((resolve) => { nativeEntered = resolve })
+  const coreReady = new Promise<void>((resolve) => { coreEntered = resolve })
+  const nativeHold = new Promise<void>((resolve) => { releaseNative = resolve })
+  const observe = (kind: 'native' | 'core') => new Proxy(prisma, { get(target, key) {
+    if (key !== '$transaction') return Reflect.get(target, key)
+    return (action: (tx: unknown) => Promise<unknown>) => target.$transaction(async (tx) => action(new Proxy(tx, {
+      get(client, property) {
+        if (property === '$executeRaw' && kind === 'core') {
+          return async (...args: Parameters<typeof client.$executeRaw>) => {
+            coreEntered()
+            return client.$executeRaw(...args)
+          }
+        }
+        if (property !== '$queryRaw') return Reflect.get(client, property)
+        return async (query: TemplateStringsArray | { sql?: string }, ...values: unknown[]) => {
+          const text = Array.isArray(query) ? query.join('?') : (query as { sql?: string }).sql ?? ''
+          if (!text.includes('FROM knowledge_pages') || !text.includes('FOR UPDATE')) {
+            return client.$queryRaw(query as never, ...values)
+          }
+          const rows = await client.$queryRaw(query as never, ...values)
+          if (kind === 'native') { nativeEntered(); await nativeHold }
+          return rows
+        }
+      },
+    })), { timeout: 30_000 })
+  } })
+  const native = createNativeKnowledgeProvider(observe('native'), providerOptions).restoreVersion({
+    organizationId: organization.id, pageId: identityPage.pageId,
+    versionId: identityPage.page.publishedVersionId!, authorType: 'user', authorId: update.authorId,
+  })
+  await nativeReady
+  const racingProvider = createNativeKnowledgeProvider(observe('core'), providerOptions)
+  assert.ok(racingProvider.updateAgentCoreDocuments)
+  const racedDrafts = validDrafts.map((draft) => {
+    const mapping = currentMappings.find((entry) => entry.role === draft.role)!
+    return { ...draft, expectedPublishedVersionId: mapping.page.publishedVersionId! }
+  })
+  const raced = racingProvider.updateAgentCoreDocuments({ ...update, drafts: racedDrafts })
+  await coreReady
+  releaseNative()
+  const [restored, racedResult] = await Promise.all([native, raced])
+  assert.ok(restored)
+  assert.equal(racedResult.kind, 'stale', 'the core writer sees the native edit after acquiring the shared page lock')
+  assert.equal(await prisma.knowledgePageVersion.count({ where: { page: { spaceId: space.id } } }), 5)
   for (const draft of validDrafts) {
     const attachment = await prisma.attachment.findUniqueOrThrow({ where: { id: draft.attachmentId } })
     assert.equal(attachment.knowledgePageId, published.find((entry) => entry.role === draft.role)?.pageId,

@@ -105,7 +105,7 @@ Export an exclusive migrated `DATABASE_URL`, `TZ=UTC` and the hosted fixture
 encryption ring from the testing standard, then run:
 
 ```text
-pnpm exec turbo run test:audit-boundaries --filter=@nessie/api --filter=@nessie/admin --concurrency=1
+pnpm exec turbo run test:audit-boundaries --filter=@nessie/api --filter=@nessie/admin --filter=@nessie/knowledge --concurrency=1
 ```
 
 The suite covers signed webhook formatting/public admission/rate limits,
@@ -121,3 +121,9 @@ Browser verification of the callback and the admin popup runs headless locally;
 browser suites never run in CI. Rebuild the worker after changing its descriptor
 adapter. Cross-agent scoped OAuth signatures must be integrated before claiming
 the API build passes.
+
+Native document writers acquire embedding-source policy advisory locks before
+page row locks and attachment row locks. Paired core updates use the same order
+and reject a basis when an unpublished native version has advanced it. The
+knowledge overlap regression holds a real native restore open while a paired
+core update waits; deadlock retries are not a substitute for this ordering.

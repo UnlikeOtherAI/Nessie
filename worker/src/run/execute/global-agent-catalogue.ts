@@ -2,7 +2,7 @@ import { loadAgentToolCatalogForActor } from '@nessie/mcp-manage'
 import type { SubscriptionSecretStore } from '@nessie/model-subscriptions'
 import type { PrismaClient } from '@prisma/client'
 import { loadConfig } from '@nessie/config'
-import type { AuthorizedActionContext } from '@nessie/schemas'
+import { parseProjectId, type AuthorizedActionContext } from '@nessie/schemas'
 import type { CatalogGuide, LedgerIdentityService } from '@nessie/runtime'
 import { listExecutorCatalogueFacts } from '@nessie/executor-manage'
 import {
@@ -71,7 +71,10 @@ export const loadGlobalAgentCatalogueBlock = async (
     : 'read_only'
 
   const [catalogue, executors, modelOptions, avatarStyle] = await Promise.all([
-    loadAgentToolCatalogForActor(prisma, input.actorContext, {
+    loadAgentToolCatalogForActor(prisma, { ...input.actorContext, tenant: {
+      ...input.actorContext.tenant,
+      projectId: context.channel.projectId ? parseProjectId(context.channel.projectId) : undefined,
+    } }, {
       agentKind: context.agent.agentKind === 'personal_assistant' ? 'personal_assistant' : 'shared',
       channelId: context.channel.id, selectedTeamId: input.actorContext.tenant.teamId ?? null,
     }),
