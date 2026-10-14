@@ -396,8 +396,9 @@ or editing the registered definition, refuses invalid ciphertext before lease;
 revocation after lease fences acceptance. Server reconciliation fixtures cover
 both contention orders: withdrawal first closes unused original reservations,
 while acceptance first retains unknown usage without a ledger or provider-stop
-timestamp. A real replica reconciliation checks edited definitions after a lost
-wake; a committed withdrawal without its callback recovers while interactive
+timestamp. A real replica reconciliation checks edited definitions and withdrawn
+or advanced live local background consent after a lost wake; a committed owner
+withdrawal without its callback recovers while interactive
 requests retain their authority. These server fixtures do not establish native
 background activation or actual provider cancellation.
 

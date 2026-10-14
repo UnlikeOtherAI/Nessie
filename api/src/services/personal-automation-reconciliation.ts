@@ -1,6 +1,7 @@
 import type { PrismaClient } from '@prisma/client'
 import { lockLocalInferenceRun, notifyLocalInferenceAttempt } from '@nessie/runtime'
-import { PersonalInferenceAuthoritySchema, PersonalInferenceRunSnapshotSchema } from '@nessie/schemas'
+import { ObservedLocalModelSchema, PersonalInferenceAuthoritySchema, PersonalInferenceRunSnapshotSchema,
+  sameExecutorInferenceSource } from '@nessie/schemas'
 import { acquireAgentToolPolicyLock, lockRootInferenceReservationInTransaction,
   readPersonalAutomationGrant, reconcilePersonalInferenceAttemptInterruption } from '@nessie/team-admin'
 
@@ -26,16 +27,26 @@ export const reconcilePersonalAutomationAttempts = async (prisma: PrismaClient, 
       const current = await tx.localInferenceAttempt.findUnique({ where: { id: attempt.id }, select: { state: true } })
       if (!current || !['queued', 'leased', 'accepted'].includes(current.state)) return false
       await acquireAgentToolPolicyLock(tx, authority.data.agent.id)
+      const route = await tx.localInferenceHost.findUnique({ where: { id: attempt.hostId },
+        select: { inferenceResourceId: true } })
+      if (route?.inferenceResourceId) await tx.$queryRaw`SELECT id FROM local_inference_resources
+        WHERE id = ${route.inferenceResourceId}::uuid FOR UPDATE`
+      await tx.$queryRaw`SELECT id FROM local_inference_hosts WHERE id = ${attempt.hostId}::uuid FOR SHARE`
+      const host = await tx.localInferenceHost.findUnique({ where: { id: attempt.hostId } })
+      const models = ObservedLocalModelSchema.array().safeParse(host?.inventory)
       await tx.$queryRaw`SELECT id FROM agent_triggers WHERE id = ${origin.automationId}::uuid FOR SHARE`
       const run = await tx.run.findUnique({ where: { id: attempt.runId } })
       const root = await tx.run.findUnique({ where: { id: authority.data.rootRunId },
         include: { thread: { select: { channelId: true } } } })
       const pin = PersonalInferenceRunSnapshotSchema.safeParse(run?.personalInferenceSnapshot)
-      const grant = pin.success && root?.triggerId === origin.automationId
+      const model = pin.success && models.success && host?.role === 'chatgpt' && !host.pausedAt && !host.revokedAt
+        ? models.data.find(item => item.name === pin.data.modelName && item.manifestDigest === pin.data.modelDigest
+          && sameExecutorInferenceSource(item.inferenceSource, pin.data.inferenceSource)) : null
+      const grant = pin.success && model && root?.triggerId === origin.automationId
         ? await readPersonalAutomationGrant(tx, { automationId: origin.automationId,
           principal: authority.data.principal, agentId: authority.data.agent.id, binding: pin.data,
           rootThreadId: root.threadId, rootChannelId: root.thread.channelId,
-          backgroundConsentRevision: origin.backgroundConsentRevision,
+          backgroundConsentRevision: model.personalBackgroundConsentRevision ?? null,
           authorizationRevision: origin.authorizationRevision }) : null
       if (grant) return false
       // This shares acceptance's original locks. Accepted work retains unknown

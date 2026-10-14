@@ -387,7 +387,10 @@ the writer never acquires run locks while holding its agent and trigger locks.
 Revoked, replaced or edited grants stop the addressed background attempts and
 publish the existing transport wake. The retained grant revision is also read by
 each replica's reconnect/periodic reconciliation, covering a crash or lost wake
-after publication. Acceptance and reconciliation retain original root/run locks;
+after publication. Reconciliation reads the current host's exact model and
+background revision under the same resource/host ordering as acceptance; an
+origin's retained revision is never substituted for live local permission.
+Acceptance and reconciliation retain original root/run locks;
 accepted calls keep unknown liability until a real original receipt arrives.
 This does not stop interactive requests or fabricate provider termination.
 

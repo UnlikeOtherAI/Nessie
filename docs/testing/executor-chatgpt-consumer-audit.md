@@ -18,7 +18,7 @@ compatibility remain required.
 | Mandatory reviewer | Unsupported source keeps human approval | Reviewer unavailable fixture; no silent approval |
 | Context/Goal/compaction | Capture all controller/inherited/Goal receipts; preserve compaction lineage; exact source revalidation | Sealed input lineage and admission fixtures; broader Goal flows remain central checks |
 | Message embedding sweep/backfill | Monotonic metadata admission before content reads; delayed jobs and sweep retain omission | Actual PostgreSQL first-use, history, Save race and client-spy fixtures; migration 186000 passed central checks |
-| Background automation | Remaining work: explicit durable owner authorization and local consent revocation | Currently refused without an authorized producer |
+| Background automation | Exact owner grant, current native background revision, original acceptance/revocation ordering | Producer, shared reader, worker and signed admission implemented; server recovery fixtures added. Native local opt-in and in-context grant UI remain unfinished, so activation remains denied |
 | Host/availability public reads | Exact role and selected-team cloud hosts; own private builtin source and computer doorway | Actual DB/public route read fixtures |
 | Atomic new private custom agent | Exact observed selection, private home and binding in one transaction; private draft catalogue independent of Ledger | DB activation/rollback and actual form keyboard journey with paid catalogue unavailable |
 | Agent core knowledge embedding | Metadata-only source admission before instruction/style indexing | Actual private-create POST/client spies, Save/source lock fixtures and installed core omission; migration 187000 passed central checks |
