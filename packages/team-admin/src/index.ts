@@ -441,3 +441,6 @@ export { readConnectedMailAttachment } from './connected-mail-attachments.js'
 export { mailAutomationSettings } from './mail-automation-settings.js'
 
 export { mailSyncSettings } from './mail-sync-settings.js'
+export { readClientsEmailTriggerSources, readEmailTriggerSetupOptions } from './email-trigger-sources.js'
+export { configureEmailTrigger } from './email-trigger-setup.js'
+export { EmailTriggerSetupError } from './email-trigger-conflicts.js'
