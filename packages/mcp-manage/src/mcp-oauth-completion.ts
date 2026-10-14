@@ -1,7 +1,6 @@
 import { listXeroConnections, type XeroHttpOptions } from '@nessie/xero-connect'
 import { firstPartyProviderOf } from './first-party-providers.js'
 import { writeFirstPartyTenant } from './first-party-tenant.js'
-import { isAdminRole } from '@nessie/schemas'
 import type { Prisma, PrismaClient } from '@prisma/client'
 import type { McpOAuth2AuthConfig } from '@nessie/schemas'
 
@@ -482,11 +481,11 @@ export const canStartOAuthForInstance = async (
   organizationId: string,
   userId: string,
   instance: { scopeType: string; scopeId: string },
+  selectedTeamId: string,
 ): Promise<boolean> => {
   if (instance.scopeType === 'user') return instance.scopeId === userId
   if (instance.scopeType === 'organization' || instance.scopeType === 'system') return true
-  const access = await resolveMcpUserAccess(prisma, organizationId, userId)
-  if (isAdminRole(access.role)) return true
+  const access = await resolveMcpUserAccess(prisma, organizationId, userId, selectedTeamId)
   switch (instance.scopeType) {
     case 'team':
       return access.teamIds.includes(instance.scopeId)

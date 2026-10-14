@@ -161,6 +161,8 @@ export type McpUserAccess = {
   teamIds: string[]
   channelIds: string[]
   projectIds: string[]
+  /** The explicit data boundary, even for organisation administrators. */
+  selectedTeamId?: string | null
 }
 
 export const resolveMcpUserAccess = async (
@@ -168,34 +170,52 @@ export const resolveMcpUserAccess = async (
   organizationId: string,
   userId: string,
   selectedTeamId?: string | null,
+  liveRole?: McpUserAccess['role'],
 ): Promise<McpUserAccess> => {
-  const scoped = selectedTeamId !== undefined
   const [membership, teams, channels, projects] = await Promise.all([
     prisma.organizationMember.findUnique({
       where: { organizationId_userId: { organizationId, userId } },
       select: { role: true, deactivatedAt: true },
     }),
     prisma.teamMember.findMany({
-      where: { userId, ...(scoped ? { teamId: selectedTeamId || { in: [] } } : {}),
+      where: { userId, teamId: selectedTeamId || { in: [] },
         team: { project: { organizationId } } },
       select: { teamId: true },
     }),
     prisma.channelMember.findMany({
       where: { userId, channel: { organizationId,
-        ...(scoped ? channelInTeamWhere(selectedTeamId || '') : {}) } },
+        ...channelInTeamWhere(selectedTeamId || '') } },
       select: { channelId: true },
     }),
     prisma.projectMember.findMany({
       where: { userId, project: { organizationId,
-        ...(scoped ? projectInTeamWhere(selectedTeamId || '') : {}) } },
+        ...projectInTeamWhere(selectedTeamId || '') } },
       select: { projectId: true },
     }),
   ])
+  const role = liveRole !== undefined ? liveRole
+    : membership && !membership.deactivatedAt ? membership.role : null
+  if (isAdminRole(role) && selectedTeamId) {
+    const [ownedTeams, ownedProjects, ownedChannels] = await Promise.all([
+      prisma.team.findMany({
+        where: { id: selectedTeamId, project: { organizationId } }, select: { id: true },
+      }),
+      prisma.project.findMany({
+        where: { organizationId, ...projectInTeamWhere(selectedTeamId) }, select: { id: true },
+      }),
+      prisma.channel.findMany({
+        where: { organizationId, ...channelInTeamWhere(selectedTeamId) }, select: { id: true },
+      }),
+    ])
+    return { role, selectedTeamId, teamIds: ownedTeams.map((row) => row.id),
+      projectIds: ownedProjects.map((row) => row.id), channelIds: ownedChannels.map((row) => row.id) }
+  }
   return {
-    role: membership && !membership.deactivatedAt ? membership.role : null,
+    role,
     teamIds: teams.map((t) => t.teamId),
     channelIds: channels.map((c) => c.channelId),
     projectIds: projects.map((p) => p.projectId),
+    selectedTeamId: selectedTeamId ?? null,
   }
 }
 
@@ -204,13 +224,31 @@ export const resolveMcpUserAccess = async (
  * Other members manage their own user scope.
  */
 export const canManageInstanceScope = (
-  access: Pick<McpUserAccess, 'role'>,
+  access: Pick<McpUserAccess, 'role'> & Partial<McpUserAccess>,
   userId: string,
   scopeType: McpServerScopeType | string,
   scopeId: string,
 ): boolean => {
+  if (!canAccessInstanceScope(access, userId, scopeType, scopeId)) return false
   if (isAdminRole(access.role)) return true
   return scopeType === 'user' && scopeId === userId
+}
+
+export const canAccessInstanceScope = (
+  access: Partial<McpUserAccess>,
+  userId: string,
+  scopeType: string,
+  scopeId: string,
+): boolean => {
+  switch (scopeType) {
+    case 'user': return scopeId === userId
+    case 'organization':
+    case 'system': return true
+    case 'team': return access.teamIds?.includes(scopeId) ?? false
+    case 'project': return access.projectIds?.includes(scopeId) ?? false
+    case 'channel': return access.channelIds?.includes(scopeId) ?? false
+    default: return false
+  }
 }
 
 /**
