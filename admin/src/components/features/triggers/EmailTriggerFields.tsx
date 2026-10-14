@@ -53,7 +53,7 @@ export const EmailTriggerFields = ({ agentId, personalAssistant, locked, form, s
           { value: 'review', label: t('emailReceived.review'), disabled: locked },
           { value: 'draft', label: t('emailReceived.draft'), disabled: locked || !choice
             || (!personalAssistant && !choice.clientsEndpointId) },
-          ...(personalAssistant ? [{ value: 'automatic', label: t('emailReceived.automatic'),
+          ...(personalAssistant ? [{ value: 'automatic' as const, label: t('emailReceived.automatic'),
             disabled: locked || !choice?.automaticReplyEligible }] : []),
         ]} />
       {personalAssistant && state.replyBehavior === 'automatic' ? <p className="text-xs text-[color:var(--tx3)]">
