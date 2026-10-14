@@ -8,7 +8,8 @@
 //! the person just chose.
 //!
 //! The same elevated run asks the service to record the authenticated client's
-//! SID under its private root. The control pipe admits Administrators and
+//! active login owner's independently verified SID under its private root, even
+//! when UAC uses another administrator. The control pipe admits Administrators and
 //! recorded accounts, so this lets the person's ordinary, unelevated tray
 //! start, stop and configure executors afterwards without prompting again.
 //!
@@ -124,18 +125,18 @@ mod imp {
     }
 
     /// The elevated half: grant the workspace, then have the service record
-    /// the authenticated pipe client's SID. The service state root is
+    /// the actual active session owner's SID. The service state root is
     /// intentionally unavailable even to an elevated administrator, so a
     /// direct marker write would weaken it or fail; the pipe verifies the
     /// elevated administrator token before it accepts this request.
     pub fn grant_workspace(path: &Path) -> Result<(), String> {
         grant_service_account(path)?;
-        crate::pipe_client::call(&serde_json::json!({ "command": "enrollControlClient" }))?;
+        crate::pipe_client::service_control(&serde_json::json!({ "command": "enrollControlClient" }))?;
         // The accept loop has already created its next listener by the time
         // enrollment writes the marker. This elevated request consumes that
         // stale-DACL instance, so the following ordinary tray request reaches
         // a listener built with the newly admitted account.
-        crate::pipe_client::call(&serde_json::json!({ "command": "status" }))?;
+        crate::pipe_client::service_control(&serde_json::json!({ "command": "status" }))?;
         Ok(())
     }
 

@@ -9,7 +9,7 @@ import type { ExecutionDependencies, RunContext } from './types.js'
  * person reading this conversation. A built-in with no sole reader has none.
  */
 export const readRunModelGrant = async (
-  deps: ExecutionDependencies,
+  deps: Pick<ExecutionDependencies, 'prisma'>,
   context: RunContext,
 ): Promise<ModelSubscriptionAgentGrant | null> => {
   const scopeUserId = context.agent.systemManaged ? context.soleReaderUserId : ''
@@ -28,7 +28,7 @@ export const readRunModelGrant = async (
  * local and subscription lanes both resolve through it.
  */
 export const applyPrivateBuiltInModelChoice = async (
-  deps: ExecutionDependencies,
+  deps: Pick<ExecutionDependencies, 'prisma'>,
   context: RunContext,
   grant: ModelSubscriptionAgentGrant | null,
 ): Promise<void> => {
@@ -47,7 +47,7 @@ export const applyPrivateBuiltInModelChoice = async (
 
 /** The same, reading the grant only for a built-in: any other agent's lane is its own row. */
 export const overlayPrivateBuiltInModelChoice = async (
-  deps: ExecutionDependencies,
+  deps: Pick<ExecutionDependencies, 'prisma'>,
   context: RunContext,
 ): Promise<void> => {
   if (!context.agent.systemManaged) return
@@ -64,7 +64,8 @@ export const runLocalInferenceScope = (context: RunContext): { ownerUserId: stri
  * Whether this agent answers `readerUserId` on a model on somebody's own
  * computer: its own pin or, on a built-in, that person's private choice. Work
  * around such a conversation never goes to a cloud model — the conversation is
- * meant to stay on that computer, and it costs no credits.
+ * meant to keep its admitted source and funding. Personal ChatGPT still processes
+ * at OpenAI; optional deployment decoration must not spend a different source.
  */
 export const agentAnswersOnLocalModel = async (
   prisma: Pick<PrismaClient, 'modelSubscriptionAgentGrant'>,
@@ -75,7 +76,8 @@ export const agentAnswersOnLocalModel = async (
   },
 ): Promise<boolean> => {
   const { agent } = input
-  if (agent.provider === 'local/ollama' || agent.localInferenceBindingId) return true
+  if (agent.provider === 'local/ollama' || agent.provider === 'executor/chatgpt'
+    || agent.localInferenceBindingId) return true
   if (!agent.systemManaged || !input.readerUserId) return false
   const grant = await prisma.modelSubscriptionAgentGrant.findUnique({
     select: { localInferenceBindingId: true },

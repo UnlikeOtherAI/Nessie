@@ -65,7 +65,8 @@ export const createTerminalDriver = (context: AgentDriverContext): AgentDriver =
       await writer.flush()
       if (!ending) context.update({
         status: code === 0 ? 'closed' : 'failed', reason: code === 0 ? undefined : 'terminal_process_ended',
-        ...(code === null ? {} : { exitCode: code }), agentIdentity: undefined, turnStartedAt: undefined,
+        ...(code === null ? {} : { exitCode: code }),
+        ...(!child.confirmHostExecutionStopped ? { agentIdentity: undefined } : {}), turnStartedAt: undefined,
       })
     }).finally(() => { settled = true })
     return child
@@ -74,11 +75,14 @@ export const createTerminalDriver = (context: AgentDriverContext): AgentDriver =
     ending = true
     if (process) {
       const descendants = await context.control.descendants(process.identity)
-      await context.control.killTree(process.identity, descendants)
+      const stopped = process.confirmHostExecutionStopped
+        ? await process.confirmHostExecutionStopped(descendants)
+        : (await context.control.killTree(process.identity, descendants), true)
       await process.exited
+      if (stopped) context.update({ agentIdentity: undefined })
     }
     await writer.flush()
-    context.update({ agentIdentity: undefined, turnStartedAt: undefined })
+    context.update({ turnStartedAt: undefined })
   }
   return {
     send: async (data) => {

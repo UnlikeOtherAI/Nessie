@@ -414,6 +414,10 @@
     "privateAgents": "{{count}} more are private to their owners, so they aren’t listed here."
   },
   "localInference": {
+    "usingChatgptPlan": "Using ChatGPT plan",
+    "manageChatgptUsage": "Manage usage",
+    "personalPlanDisclosure": "OpenAI processes these requests using your ChatGPT plan. Nessie adds no inference fee. Only your private agents can use it.",
+    "personalPlanUnavailable": "Your ChatGPT computer or account is unavailable. Open that computer to reconnect.",
     "policy": {
       "allow": "Allow local Ollama",
       "descriptionOrganisation": "Permit people in this organization to use a model installed on their own computer. This permits setup only; it does not discover, inspect or activate anyone’s computer.",
@@ -468,8 +472,23 @@
       "disconnectTitle": "Disconnect local models?"
     },
     "binding": {
-      "createWithHostedModel": "Create this agent with a hosted model first. Then reopen its Model section to choose a model on your own computer.",
       "modelUnavailable": "This local model is no longer available. Refresh Connected accounts and choose it again."
+    },
+    "chatgpt": {
+      "setup": "Sign in to ChatGPT locally on a supported paired computer, then choose it for your private agents.",
+      "openComputer": "Open computer",
+      "terminationUncertain": "The previous request may still be running at OpenAI. Check it on this computer before resuming.",
+      "actionFailed": "Could not update your ChatGPT connection. Try again.",
+      "loadFailed": "Could not load your ChatGPT computers.",
+      "loading": "Loading ChatGPT computers…",
+      "parallelRequests": "Requests at once",
+      "capacityFailed": "Could not update concurrent requests. Try again.",
+      "resume": "Resume ChatGPT",
+      "pause": "Pause ChatGPT",
+      "disconnect": "Disconnect ChatGPT from Nessie",
+      "disconnectBody": "Your private agents will stop using this connection. Sign out on the computer to remove its local ChatGPT sign-in.",
+      "disconnectTitle": "Disconnect ChatGPT from Nessie?",
+      "title": "ChatGPT"
     }
   },
   "accountsPresentation": {

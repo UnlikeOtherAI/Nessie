@@ -75,6 +75,16 @@ async function main() {
       }
       console.log('legacy workflow installation orphan detached');
     }
+    const retired = await prisma.modelSubscription.findMany({ where: { provider: 'openai_codex' } });
+    const pendingCodex = await prisma.modelSubscriptionAuthState.count({
+      where: { provider: 'openai_codex', consumedAt: null },
+    });
+    const codexPointers = await prisma.modelSubscriptionCredential.count({
+      where: { subscription: { provider: 'openai_codex' } },
+    });
+    if (retired.some((row) => row.status !== 'disconnected' || row.refreshClaimedAt !== null)
+      || pendingCodex || codexPointers) fail('server Codex credential authority survived upgrade');
+    console.log('server Codex retired; legacy selections remain repairable');
     console.log(`core queries OK: ${JSON.stringify(counts)}`);
     console.log('upgrade-smoke: PASS');
   } finally {

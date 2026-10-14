@@ -1,11 +1,21 @@
-import { generateKeyPairSync, randomUUID } from 'node:crypto'
-import { link, lstat, open, readFile, rename, unlink } from 'node:fs/promises'
+import { randomUUID } from 'node:crypto'
+import { lstat, open, readFile, rename, unlink } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
 import { setTimeout as delay } from 'node:timers/promises'
 
 import type { LocalInferenceResourceControl, LocalInferenceTermination } from '@nessie/schemas'
-import { LocalInferenceTerminationSchema } from '@nessie/schemas'
+import { ExecutorInferenceSourceSchema, LocalInferenceTerminationSchema } from '@nessie/schemas'
+import { sameChatgptSource, type ChatgptInferenceSource } from './chatgpt-auth-provider.js'
+import {
+  acquireOwnerStateLock, acquirePhysicalInferenceStateLock, createAdmissionProcessInspector,
+  type AdmissionProcessInspector, type PersonalAdmissionLockOptions,
+} from './personal-admission-lock.js'
+import {
+  cloudCapacityFileDigest, posixCloudCapacityMutation, syncCloudCapacityDirectory, type CloudCapacityMutation,
+} from './cloud-capacity-state.js'
+import { CloudCapacityReceipts, sameCloudTerminationIdentity } from './cloud-capacity-receipts.js'
+import { openInferenceResourceIdentity } from './inference-resource-identity.js'
 
 import {
   ensureOwnerOnlyStateDirectory, assertOwnerOnlyStatePath, secureOwnerOnlyStateFile, type StateSecurityDeps,
@@ -23,18 +33,20 @@ type Slot = {
   termination: LocalInferenceTermination | null
   /** When the poll token was issued; absent on a slot written before it was recorded. */
   reservedAt?: number
+  processStartedAt?: string
+}
+type CoordinatorOptions = {
+  directory?: string; security?: StateSecurityDeps; now?: () => number
+  processes?: AdmissionProcessInspector; lock?: PersonalAdmissionLockOptions
+  /** Windows production supplies only the verified native personal-state consumer. */
+  cloudMutation?: CloudCapacityMutation
+  cloudBarrier?: (directory: string) => Promise<void>
 }
 
 type PollIntent = { hostId: string; pid: number; expiresAt: number }
 const POLL_INTENT_TTL_MS = 5_000
 const MAX_POLL_INTENTS = 256
-/**
- * A reservation is a poll token, not a generation: nothing has been invoked
- * before `bind`. The server settles a never-accepted lease within a minute
- * and an attempt within five, so a token another host still holds after this
- * long is settled or stuck on the server either way, and it may not keep the
- * machine's one slot from the host that is polling.
- */
+/** Only an unbound poll token can expire; binding is durable before invocation. */
 export const STALE_RESERVATION_MS = 5 * 60_000
 
 /** The slot a lease pointed at was reclaimed or settled by another transport. */
@@ -83,61 +95,88 @@ const slotIsValid = (value: unknown): value is Slot => {
     && ['reserved', 'running', 'confirmed', 'uncertain'].includes(slot.state)
     && (slot.termination === null || LocalInferenceTerminationSchema.safeParse(slot.termination).success)
     && (slot.reservedAt === undefined || Number.isSafeInteger(slot.reservedAt) && slot.reservedAt >= 0)
+    && (slot.processStartedAt === undefined || /^[0-9]+$/.test(slot.processStartedAt))
 }
 
 const processIsAlive = (pid: number): boolean => {
+  if (pid < 1) return false
   try { process.kill(pid, 0); return true }
   catch (error) { return (error as NodeJS.ErrnoException).code !== 'ESRCH' }
 }
 
-/**
- * The same coordinator is opened by Desktop and every paired executor under
- * this OS account. Neither API origin, org, model nor executor chooses its path.
- * A slot has no timeout. Death of its process proves nothing about an Ollama
- * request already accepted over HTTP, so abandoned slots remain occupied.
- */
+/** OS-wide physical capacity never expires; cloud pools release transport only. */
 export class LocalInferenceCoordinator {
+  private readonly cloudReceipts?: CloudCapacityReceipts
   private constructor(
     private readonly directory: string,
     private readonly security: StateSecurityDeps,
     readonly identity: { privateKey: string; publicKey: string },
     private readonly now: () => number,
-  ) {}
+    readonly inferenceSource?: ChatgptInferenceSource,
+    private readonly processes: AdmissionProcessInspector = createAdmissionProcessInspector(),
+    private readonly lockOptions: PersonalAdmissionLockOptions = {},
+    private readonly cloudMutation?: CloudCapacityMutation,
+    cloudBarrier?: (directory: string) => Promise<void>,
+  ) {
+    if (inferenceSource) this.cloudReceipts = new CloudCapacityReceipts(directory, inferenceSource, {
+      read: (name) => this.read(name), replace: (name, value) => this.replace(name, value),
+      remove: (name) => this.remove(name), mutate: (fn) => this.mutate(fn),
+      barrier: () => (cloudBarrier ?? syncCloudCapacityDirectory)(directory),
+    })
+  }
 
   static async open(
-    options: { directory?: string; security?: StateSecurityDeps; now?: () => number } = {},
+    options: CoordinatorOptions = {},
+  ): Promise<LocalInferenceCoordinator> {
+    return this.openResource(options)
+  }
+
+  /** A distinct cloud transport pool; it never proves provider stop or usage settlement. */
+  static async openChatgpt(
+    source: ChatgptInferenceSource,
+    options: CoordinatorOptions = {},
+  ): Promise<LocalInferenceCoordinator> {
+    const parsed = ExecutorInferenceSourceSchema.parse(source)
+    if (parsed.kind !== 'chatgpt') throw new Error('ChatGPT resource requires an exact profile source.')
+    if (process.platform === 'win32' && (!options.cloudMutation || !options.cloudBarrier)) {
+      throw new Error('Cloud capacity requires the verified native state consumer.')
+    }
+    const directory = options.directory ?? join(homedir(), '.nessie', 'personal-inference', 'cloud-capacity',
+      parsed.profileId, String(parsed.accountGeneration), String(parsed.consentRevision))
+    return this.openResource({ ...options, directory }, parsed)
+  }
+
+  private static async openResource(
+    options: CoordinatorOptions,
+    source?: ChatgptInferenceSource,
   ): Promise<LocalInferenceCoordinator> {
     const security = options.security ?? {}
     const directory = await ensureOwnerOnlyStateDirectory(
       options.directory ?? join(homedir(), '.nessie', 'local-inference'), security,
     )
-    const path = join(directory, 'resource-key.json')
-    const temporary = `${path}.${randomUUID()}.new`
-    try {
-      const file = await open(temporary, 'wx', 0o600)
-      try {
-        const keys = generateKeyPairSync('ed25519')
-        await file.writeFile(JSON.stringify({
-          privateKey: keys.privateKey.export({ format: 'der', type: 'pkcs8' }).toString('base64url'),
-          publicKey: keys.publicKey.export({ format: 'der', type: 'spki' }).toString('base64url'),
-        }))
-        await file.sync()
-      } finally { await file.close() }
-      await secureOwnerOnlyStateFile(temporary, security)
-      // Publishing only a complete key avoids a second process reading the
-      // empty interval between exclusive creation and the first write.
-      await link(temporary, path)
-    } catch (error) { if ((error as NodeJS.ErrnoException).code !== 'EEXIST') throw error }
-    finally { await unlink(temporary).catch(() => undefined) }
-    await assertOwnerOnlyStatePath(path, 'file', security)
-    const identity = JSON.parse(await readFile(path, 'utf8')) as { privateKey: string; publicKey: string }
-    if (typeof identity.privateKey !== 'string' || typeof identity.publicKey !== 'string') {
-      throw new Error('Local inference resource identity needs repair.')
-    }
-    const coordinator = new LocalInferenceCoordinator(directory, security, identity, options.now ?? Date.now)
+    const mutation = source ? options.cloudMutation ?? posixCloudCapacityMutation(security) : undefined
+    const identity = await openInferenceResourceIdentity(directory, security, mutation ? { mutate: mutation,
+      barrier: options.cloudBarrier ?? syncCloudCapacityDirectory } : undefined)
+    const coordinator = new LocalInferenceCoordinator(directory, security, identity, options.now ?? Date.now, source,
+      options.processes, options.lock, mutation, options.cloudBarrier)
     await coordinator.mutate(async () => {
+      const storedSource = await coordinator.read('source.json')
+      if (source) {
+        if (storedSource !== null && JSON.stringify(storedSource) !== JSON.stringify(source)) {
+          throw new Error('ChatGPT capacity source needs repair.')
+        }
+        if (storedSource === null) {
+          // A pre-existing physical control must never be reinterpreted as cloud.
+          if (await coordinator.read('control.json') !== null) {
+            throw new Error('Inference capacity source needs repair.')
+          }
+          await coordinator.replace('source.json', source)
+        }
+      } else if (storedSource !== null) throw new Error('A cloud resource cannot become physical Ollama capacity.')
       if (await coordinator.read('control.json') === null) {
-        await coordinator.replace('control.json', { capacity: 1, controlRevision: 0, paused: false, resourceId: null, pendingAction: null })
+        await coordinator.replace('control.json', {
+          capacity: 1, controlRevision: 0, paused: false, resourceId: null, pendingAction: null,
+        })
       }
     })
     return coordinator
@@ -150,6 +189,7 @@ export class LocalInferenceCoordinator {
   }
 
   async syncControl(control: LocalInferenceResourceControl, acknowledgedAction?: 'pause' | 'resume'): Promise<void> {
+    this.assertSource(control.inferenceSource)
     await this.mutate(async () => {
       const current = await this.control()
       if (current.resourceId !== null && current.resourceId !== control.resourceId) {
@@ -173,11 +213,14 @@ export class LocalInferenceCoordinator {
   }
 
   async resume(): Promise<void> {
-    await this.mutate(async () => { await this.replace('control.json', { ...await this.control(), pendingAction: 'resume' }) })
+    await this.mutate(async () => {
+      await this.replace('control.json', { ...await this.control(), pendingAction: 'resume' })
+    })
   }
 
   /** Called only after the person explicitly confirms their Ollama requests stopped. */
   async confirmStopped(): Promise<void> {
+    if (this.inferenceSource) throw new Error('Cloud transport release cannot confirm provider termination.')
     await this.mutate(async () => {
       for (let index = 0; index < 16; index += 1) {
         const name = `slot-${index}.json`
@@ -191,13 +234,15 @@ export class LocalInferenceCoordinator {
           throw new Error('A Nessie host still owns an active request. Stop that host before confirming termination.')
         }
         if (slot.termination) {
-          await this.replace(name, { ...slot, state: 'confirmed', termination: { ...slot.termination, confirmed: true } })
+          await this.replace(name, { ...slot, state: 'confirmed',
+            termination: { ...slot.termination, confirmed: true } })
         } else await unlink(join(this.directory, name))
       }
     })
   }
 
   async healthReason(): Promise<'termination_uncertain' | null> {
+    if (this.inferenceSource) return null
     for (let index = 0; index < 16; index += 1) {
       const slot = await this.read(`slot-${index}.json`)
       if (slot === null) continue
@@ -209,20 +254,22 @@ export class LocalInferenceCoordinator {
 
   async acquire(hostId?: string): Promise<LocalInferenceCoordinatorLease | null> {
     return this.mutate(async () => {
+      if (this.inferenceSource) {
+        await this.reconcileCloudSlots()
+        if ((await this.cloudReceipts!.count()) >= 1024) return null
+      }
       for (let index = 0; index < 16; index += 1) {
         const name = `slot-${index}.json`
         const slot = await this.read(name)
         if (!slotIsValid(slot) || slot.state !== 'reserved' || slot.termination) continue
-        // A dead process with a reserved slot has never invoked Ollama: bind is
-        // durable before invocation. Reuse that poll token to learn whether the
-        // server committed its admission before the response was interrupted.
-        if (hostId && slot.hostId === hostId && (slot.pid === 0 || !processIsAlive(slot.pid))) {
-          await this.replace(name, { ...slot, pid: process.pid })
+        // Reuse a dead owner's unbound token to reconcile its interrupted admission.
+        if (hostId && slot.hostId === hostId && (slot.pid === 0 || (this.inferenceSource
+          ? await this.cloudOwnerIsGone(slot) : !processIsAlive(slot.pid)))) {
+          await this.replace(name, { ...slot, pid: process.pid, ...await this.cloudProcessGeneration() })
           return this.lease(name, slot.owner)
         }
-        // Another host's token that was never bound in all this time is not
-        // being reconciled by anyone; its lease is fenced from here on.
-        if (await this.reservationIsStale(name, slot)) await unlink(join(this.directory, name))
+        // Stale unbound tokens are fenced; an accepted generation never expires.
+        if (await this.reservationIsStale(name, slot)) await this.remove(name)
       }
       const control = await this.control()
       if (control.paused || await this.healthReason()) return null
@@ -240,7 +287,7 @@ export class LocalInferenceCoordinator {
       const name = `slot-${index}.json`
       const owner = randomUUID()
       await this.replace(name, { owner, hostId: hostId ?? null, pid: process.pid, state: 'reserved',
-        termination: null, reservedAt: this.now() } satisfies Slot)
+        termination: null, reservedAt: this.now(), ...await this.cloudProcessGeneration() } satisfies Slot)
       return this.lease(name, owner)
     })
   }
@@ -274,7 +321,7 @@ export class LocalInferenceCoordinator {
     // may lose only its scheduling turn; it has not contacted the server yet.
     if (JSON.stringify(stored ?? []) !== JSON.stringify(waiting)) {
       if (waiting.length) await this.replace(name, waiting)
-      else await unlink(join(this.directory, name))
+      else await this.remove(name)
     }
     return admitted
   }
@@ -291,24 +338,42 @@ export class LocalInferenceCoordinator {
         if (slot.state === 'reserved') await this.replace(name, { ...slot, pid: 0 })
       }),
       bind: (termination) => update(async (slot) => {
+        this.assertSource(termination.inferenceSource)
         if (slot.state !== 'reserved' || slot.termination) throw new Error('Local inference slot is already bound.')
         await this.replace(name, { ...slot, state: 'running', termination: { ...termination, confirmed: false } })
       }),
       finish: (confirmed) => update(async (slot) => {
         if (!slot.termination) throw new Error('Local inference slot is not bound.')
+        if (this.inferenceSource) {
+          await this.queueCloudTermination(name, { ...slot, termination: { ...slot.termination, confirmed } })
+          return
+        }
         await this.replace(name, {
           ...slot, state: confirmed ? 'confirmed' : 'uncertain', termination: { ...slot.termination, confirmed },
         })
       }),
       releaseIdle: () => update(async (slot) => {
-        if (slot.state !== 'reserved' || slot.termination) throw new Error('An active local inference slot cannot expire.')
-        await unlink(join(this.directory, name))
+        if (slot.state !== 'reserved' || slot.termination) {
+          throw new Error('An active local inference slot cannot expire.')
+        }
+        await this.remove(name)
       }),
     }
   }
 
-  /** Replay terminal confirmations before opening another slot after a restart. */
+  /** Cloud receipt-origin GC requires actual slot and namespace absence. */
+  hasPendingTermination = (attemptId?: string): Promise<boolean> => this.cloudReceipts
+    ? this.cloudReceipts.hasPendingAttempt(attemptId, name => this.read(name), slotIsValid)
+    : Promise.reject(new Error('Historical receipt absence requires a cloud coordinator.'))
+
+  hasPendingCloudWork = (): Promise<boolean> => this.hasPendingTermination()
+
   async flushTerminations(submit: (termination: LocalInferenceTermination) => Promise<void>): Promise<void> {
+    if (this.inferenceSource) {
+      await this.mutate(() => this.reconcileCloudSlots())
+      await this.cloudReceipts!.flush(submit, () => this.reconcileCloudSlots())
+      return
+    }
     for (let index = 0; index < 16; index += 1) {
       const name = `slot-${index}.json`
       const slot = await this.read(name)
@@ -324,6 +389,61 @@ export class LocalInferenceCoordinator {
     }
   }
 
+  private assertSource(source: LocalInferenceTermination['inferenceSource']): void {
+    if (this.inferenceSource ? source?.kind !== 'chatgpt' || !sameChatgptSource(this.inferenceSource, source)
+      : source?.kind === 'chatgpt') throw new Error('Inference resource source does not match its capacity pool.')
+  }
+
+  /** Durable receipt publication precedes release of local transport ownership. */
+  private async queueCloudTermination(name: string, slot: Slot): Promise<void> {
+    if (!slot.termination || !this.cloudReceipts) throw new Error('Cloud inference slot needs repair.')
+    const value = LocalInferenceTerminationSchema.parse(slot.termination)
+    this.assertSource(value.inferenceSource)
+    await this.cloudReceipts.record(slot.owner, value)
+    await this.remove(name)
+  }
+  private async reconcileCloudSlots(): Promise<void> {
+    for (let index = 0; index < 16; index++) {
+      const name = `slot-${index}.json`
+      const slot = await this.read(name)
+      if (slot === null) continue
+      if (!slotIsValid(slot)) throw new Error('Cloud slot metadata needs repair.')
+      const receipt = await this.cloudReceipts!.pending(slot.owner)
+      if (receipt !== null) {
+        // Publication is the cleanup intent even while its process is alive.
+        // Never ACK its receipt until matching local ownership is durably removed.
+        if (!slot.termination || !sameCloudTerminationIdentity(slot.termination, receipt)) {
+          throw new Error('Cloud termination receipt conflicts with slot ownership.')
+        }
+        await this.cloudReceipts!.stabilize(slot.owner)
+        await this.remove(name)
+        continue
+      }
+      if (slot.termination && (slot.state === 'uncertain' || slot.state === 'confirmed'
+        || slot.state === 'running' && await this.cloudOwnerIsGone(slot))) {
+        // Dead transport is unknown, including when the provider may have completed.
+        await this.queueCloudTermination(name, { ...slot,
+          termination: { ...slot.termination, confirmed: slot.state === 'confirmed' } })
+      }
+    }
+  }
+
+  private async cloudProcessGeneration(): Promise<{ processStartedAt?: string }> {
+    if (!this.inferenceSource) return {}
+    const identity = await this.processes.identify(process.pid)
+    if (!identity || identity.pid !== process.pid || !/^[0-9]+$/.test(identity.startedAt)) {
+      throw new Error('Cloud transport process generation is unavailable.')
+    }
+    return { processStartedAt: identity.startedAt }
+  }
+
+  private async cloudOwnerIsGone(slot: Slot): Promise<boolean> {
+    if (slot.pid === 0) return true
+    if (!slot.processStartedAt) throw new Error('Cloud transport process generation needs repair.')
+    const current = await this.processes.identify(slot.pid)
+    return current ? current.startedAt !== slot.processStartedAt : !this.processes.isAlive(slot.pid)
+  }
+
   private async read(name: string, validate?: (value: unknown) => boolean): Promise<unknown | null> {
     const path = join(this.directory, name)
     try {
@@ -336,6 +456,11 @@ export class LocalInferenceCoordinator {
 
   private async replace(name: string, value: unknown): Promise<void> {
     const path = join(this.directory, name)
+    if (this.cloudMutation) {
+      await this.cloudMutation(path, { operation: 'replace', bytes: Buffer.from(`${JSON.stringify(value)}\n`),
+        expectedDigest: await cloudCapacityFileDigest(path) })
+      return
+    }
     const temporary = `${path}.${randomUUID()}.new`
     const file = await open(temporary, 'wx', 0o600)
     try { await file.writeFile(`${JSON.stringify(value)}\n`); await file.sync() }
@@ -346,48 +471,29 @@ export class LocalInferenceCoordinator {
     } finally { await unlink(temporary).catch(() => undefined) }
   }
 
+  private async remove(name: string): Promise<void> {
+    const path = join(this.directory, name)
+    if (!this.cloudMutation) { await unlink(path); return }
+    const expectedDigest = await cloudCapacityFileDigest(path)
+    if (expectedDigest !== null) await this.cloudMutation(path, { operation: 'delete', expectedDigest })
+  }
+
   private async mutate<T>(fn: () => Promise<T>): Promise<T> {
-    const path = join(this.directory, 'mutation.lock')
-    for (let attempt = 0; attempt < 100; attempt += 1) {
-      let file
-      try { file = await open(path, 'wx', 0o600) }
-      catch (error) {
-        if ((error as NodeJS.ErrnoException).code !== 'EEXIST') throw error
-        await this.recoverMutationLock(path)
+    for (let attempt = 0; attempt < 100; attempt++) {
+      let lease
+      try {
+        const options = {
+          ...this.lockOptions, security: this.security, processes: this.processes,
+        }
+        lease = await (this.inferenceSource ? acquireOwnerStateLock(this.directory, 'mutation.lock', options)
+          : acquirePhysicalInferenceStateLock(this.directory, options))
+      } catch (error) {
+        if ((error as { code?: string }).code !== 'personal_inference_admission_busy') throw error
         await delay(10)
         continue
       }
-      try {
-        await file.writeFile(String(process.pid)); await file.sync()
-        await assertOwnerOnlyStatePath(path, 'file', this.security)
-        const owned = await lstat(path)
-        try { return await fn() }
-        finally {
-          const current = await lstat(path)
-          if (current.ino === owned.ino) await unlink(path)
-        }
-      } finally { await file.close() }
+      try { return await fn() } finally { await lease.release() }
     }
-    // Never reclaim a lock by age. An interrupted mutation is an explicit
-    // repair condition; silently deleting it could race a suspended process.
     throw new Error('Local inference coordinator is busy or needs repair.')
-  }
-
-  private async recoverMutationLock(path: string): Promise<void> {
-    const recoveryPath = join(this.directory, 'mutation-recovery.lock')
-    let recovery
-    try { recovery = await open(recoveryPath, 'wx', 0o600) }
-    catch (error) { if ((error as NodeJS.ErrnoException).code === 'EEXIST') return; throw error }
-    try {
-      const metadata = await lstat(path)
-      await assertOwnerOnlyStatePath(path, 'file', this.security)
-      const pid = (await readFile(path, 'utf8')).trim()
-      if (!/^[1-9][0-9]{0,9}$/.test(pid) || processIsAlive(Number(pid))) return
-      if ((await lstat(path)).ino === metadata.ino) await unlink(path)
-    } catch (error) {
-      // The current owner can finish between any two reads while this separate
-      // recovery guard is held. Absence means the next normal acquire may try.
-      if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error
-    } finally { await recovery.close(); await unlink(recoveryPath) }
   }
 }

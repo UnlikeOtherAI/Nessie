@@ -71,3 +71,11 @@ export const runInTeamContent = async <T>(
     throw error
   }
 }
+
+/** Private reads require admission even when a disabled query is manually retried. */
+export const runInAdmittedTeamContent = <T>(
+  context: TeamContentContext,
+  operation: () => Promise<T>,
+): Promise<T> => context.key === null
+  ? Promise.reject(new DOMException('No team content is admitted.', 'AbortError'))
+  : runInTeamContent(context, operation)

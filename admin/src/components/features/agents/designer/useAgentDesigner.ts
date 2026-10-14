@@ -86,14 +86,10 @@ const sameAsBaseline = (value: AgentFormState, baseline: AgentFormState): boolea
   JSON.stringify({ ...value, streamingField: null })
   === JSON.stringify({ ...baseline, streamingField: null })
 
-export const useAgentDesigner = (
+export const useAgentDesignerState = (
   initialState?: Partial<AgentFormState>,
-  // The catalogue the Design Assistant was shown, so a model it names can be
-  // resolved back to the entry the picker renders.
-  modelOptions: AgentModelOption[] = [],
   // The agent being edited, or undefined for a new one — the draft's entity.
   agentId?: string,
-  toolOptions: DesignerToolOption[] = [],
 ) => {
   const [state, dispatch] = useReducer(reducer, {
     ...DEFAULT_STATE,
@@ -219,6 +215,21 @@ export const useAgentDesigner = (
     [],
   )
 
+  const actions: Omit<AgentDesignerActions, 'applyToolCall'> = {
+    dispatch, setEffort, setContextStrategy, setModelSelection, setName, setRole,
+    setSpeakingStyle, setSystemPrompt, setVisibility, setTodosEnabled, setVoiceName, toggleTool,
+  }
+  return { actions, clearDraft, markSaved, state }
+}
+
+/** Bind the assistant after the form's audience has selected its catalogue. */
+export const useAgentDesignerBindings = (
+  form: ReturnType<typeof useAgentDesignerState>,
+  modelOptions: AgentModelOption[],
+  toolOptions: DesignerToolOption[],
+) => {
+  const { state, actions: { dispatch } } = form
+
   const applyToolCall = useCallback((name: string, args: Record<string, unknown>) => {
     switch (name) {
       case 'set_model': {
@@ -270,23 +281,18 @@ export const useAgentDesigner = (
         }
         break
     }
-  }, [modelOptions, state.tools, toolOptions])
+  }, [dispatch, modelOptions, state.tools, toolOptions])
 
   const actions: AgentDesignerActions = {
+    ...form.actions,
     applyToolCall,
-    dispatch,
-    setEffort,
-    setContextStrategy,
-    setModelSelection,
-    setName,
-    setRole,
-    setSpeakingStyle,
-    setSystemPrompt,
-    setVisibility,
-    setTodosEnabled,
-    setVoiceName,
-    toggleTool,
   }
-
-  return { actions, clearDraft, markSaved, state }
+  return { ...form, actions }
 }
+
+export const useAgentDesigner = (
+  initialState?: Partial<AgentFormState>,
+  modelOptions: AgentModelOption[] = [],
+  agentId?: string,
+  toolOptions: DesignerToolOption[] = [],
+) => useAgentDesignerBindings(useAgentDesignerState(initialState, agentId), modelOptions, toolOptions)

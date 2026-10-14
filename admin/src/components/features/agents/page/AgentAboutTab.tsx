@@ -233,6 +233,7 @@ export const AgentAboutTab = ({ agent, builtIn, canEdit, form, onSelectTab }: Ag
           canRepair={canEdit}
           localBindingId={agent.localInferenceBindingId}
           provider={agent.provider}
+          systemManaged={agent.systemManaged}
         />
       </Section>
 

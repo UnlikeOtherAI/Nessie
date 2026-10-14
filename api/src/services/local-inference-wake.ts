@@ -6,6 +6,7 @@ import {
   type LocalInferenceFrameRelay, type PgListener,
 } from '@nessie/runtime'
 import { LOCAL_INFERENCE_SOCKET_REPLACED, type LocalInferenceServerSocketMessage } from '@nessie/schemas'
+import { reconcilePersonalAutomationAttempts } from './personal-automation-reconciliation.js'
 
 const RECONCILE_INTERVAL_MS = 60_000
 
@@ -68,6 +69,10 @@ export const createLocalInferenceRelayHub = (input: {
   const reconcile = async (): Promise<void> => {
     const hostIds = [...new Set([...hosts].map((host) => host.hostId))]
     if (hostIds.length === 0) return
+    const revoked = new Set(await reconcilePersonalAutomationAttempts(input.prisma, { hostIds }))
+    for (const host of hosts) {
+      for (const attemptId of host.trackedAttemptIds()) if (revoked.has(attemptId)) host.stop(attemptId, 'fenced')
+    }
     const queued = await input.prisma.localInferenceAttempt.findMany({
       where: { deadlineAt: { gt: new Date() }, hostId: { in: hostIds }, state: 'queued' },
       distinct: ['hostId'], select: { hostId: true },

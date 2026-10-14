@@ -264,6 +264,7 @@ enum AgentEffort {
   medium
   high
   xhigh
+  max
 }
 
 // How an agent's turns are executed. `inference` (the default for every
@@ -3621,7 +3622,14 @@ model UserStatusRule {
   @@map("user_status_rules")
 }
 
+enum MessageEmbeddingSource {
+  deployment
+  omitted_private_source
+}
+
 model Message {
+  /// Server-derived optional embedding provenance; omission never downgrades.
+  embeddingSource MessageEmbeddingSource? @map("embedding_source")
   // One validated channel-classification outcome, reused on queue redelivery.
   channelDecision Json? @map("channel_decision") @db.JsonB
   id                          String                         @id @default(uuid()) @db.Uuid
@@ -4539,6 +4547,8 @@ model AgentBinding {
 }
 
 model Run {
+  /// Immutable source, authority, root lineage and binding admission; never a mutable agent default.
+  personalInferenceSnapshot Json?              @map("personal_inference_snapshot")
   skillPolicySnapshot Json? @map("skill_policy_snapshot")
   toolImageAttachmentRuns ToolImageAttachmentRun[]
   kelpieJobs KelpieJob[]
@@ -5348,6 +5358,8 @@ model RunThreadPendingMessage {
 }
 
 model AgentTrigger {
+  personalInferenceAuthorization Json? @map("personal_inference_authorization")
+  personalInferenceAuthorizationRevision Int @default(0) @map("personal_inference_authorization_revision")
   id                       String                    @id @default(uuid()) @db.Uuid
   agentId                  String?                   @map("agent_id") @db.Uuid
   workflowInstallationId   String?                   @map("workflow_installation_id") @db.Uuid
@@ -8512,6 +8524,7 @@ model KnowledgePageVersion {
   pageId            String                  @map("page_id") @db.Uuid
   versionNumber     Int                     @map("version_number")
   body              String?                 @db.Text
+  embeddingSource   MessageEmbeddingSource? @map("embedding_source")
   bodyRef           String?                 @map("body_ref")
   // For file nodes (KnowledgePage.kind = file): the stored object backing this
   // version. App-enforced (no FK relation), mirroring Attachment's other links.
@@ -10628,6 +10641,7 @@ enum InferenceBillingSource {
   ledger
   personal_subscription
   local_device
+  personal_plan
 }
 
 /// One person's link to one account at one subscription provider. Scoped to
@@ -10866,7 +10880,13 @@ model LocalInferenceHost {
   organizationId           String                    @map("organization_id") @db.Uuid
   custodianUserId          String                    @map("custodian_user_id") @db.Uuid
   transport                LocalInferenceTransport
-  executorId               String?                   @unique @map("executor_id") @db.Uuid
+  executorId               String?                   @map("executor_id") @db.Uuid
+  /// A delegated ChatGPT host is distinct from the existing local-weights host.
+  role                     String                    @default("local_weights")
+  personalProfileId        String?                   @map("personal_profile_id") @db.Uuid
+  personalTeamId           String?                   @map("personal_team_id")
+  personalDelegationId     String?                   @unique @map("personal_delegation_id") @db.Uuid
+  personalDelegation       ExecutorPersonalInferenceDelegation? @relation(fields: [personalDelegationId], references: [id], onDelete: Restrict)
   publicKey                String?                   @map("public_key")
   publicKeyFingerprint     String?                   @unique @map("public_key_fingerprint")
   displayLabel             String                    @map("display_label")
@@ -10885,9 +10905,55 @@ model LocalInferenceHost {
   userAlerts               UserAlert[]               @relation("LocalInferenceHealthAlert")
 
   @@index([organizationId, custodianUserId])
+  @@unique([executorId, role, personalProfileId])
   @@index([inferenceResourceId])
   @@index([organizationId, lastSeenAt])
   @@map("local_inference_hosts")
+}
+
+/// Public key authority for one user-owned cloud host. It never contains provider credentials.
+model ExecutorPersonalInferenceDelegation {
+  id                       String   @id @default(uuid()) @db.Uuid
+  executorId               String   @map("executor_id") @db.Uuid
+  profileId                String   @map("profile_id") @db.Uuid
+  teamId                   String   @map("team_id")
+  organizationId           String   @map("organization_id") @db.Uuid
+  ownerUserId              String   @map("owner_user_id") @db.Uuid
+  ownerSubject             String   @map("owner_subject")
+  identityIssuer           String   @map("identity_issuer")
+  serverOrigin             String   @map("server_origin")
+  publicKey                String   @map("public_key")
+  publicKeyFingerprint     String   @map("public_key_fingerprint")
+  parentConnectionEpoch    BigInt   @map("parent_connection_epoch")
+  expiresAt                DateTime @map("expires_at")
+  revokedAt                DateTime? @map("revoked_at")
+  receiptOnlyAt            DateTime? @map("receipt_only_at")
+  createdAt                DateTime @default(now()) @map("created_at")
+  updatedAt                DateTime @updatedAt @map("updated_at")
+  host                     LocalInferenceHost?
+
+  @@unique([executorId, profileId])
+  @@index([executorId, expiresAt])
+  @@map("executor_personal_inference_delegations")
+}
+
+/// One-use, server-built delegation challenge. Consumption revalidates live UOA authority.
+model ExecutorPersonalInferenceChallenge {
+  id                       String   @id @default(uuid()) @db.Uuid
+  executorId               String   @map("executor_id") @db.Uuid
+  profileId                String   @map("profile_id") @db.Uuid
+  publicKey                String   @map("public_key")
+  publicKeyFingerprint     String   @map("public_key_fingerprint")
+  parentConnectionEpoch    BigInt   @map("parent_connection_epoch")
+  authorityDigest          String   @map("authority_digest")
+  authority                Json
+  nonce                    String   @unique
+  expiresAt                DateTime @map("expires_at")
+  consumedAt               DateTime? @map("consumed_at")
+  createdAt                DateTime @default(now()) @map("created_at")
+
+  @@index([executorId, expiresAt])
+  @@map("executor_personal_inference_challenges")
 }
 
 /// Monotonic host-protocol replay fence. One row per host and purpose avoids
@@ -10918,6 +10984,9 @@ model LocalInferencePolicyVersion {
 /// machine-side approval: owner-host-only is enforced on the server. The
 /// history remains after revocation.
 model AgentLocalInferenceBinding {
+  /// Immutable executor source and stable authority refs; never credentials or identity profiles.
+  inferenceSource          Json?                       @map("inference_source")
+  personalPrincipal        Json?                       @map("personal_principal")
   id                       String                      @id @default(uuid()) @db.Uuid
   organizationId           String                      @map("organization_id") @db.Uuid
   agentId                  String                      @map("agent_id") @db.Uuid
@@ -10985,6 +11054,16 @@ model LocalInferenceChallenge {
 /// Encrypted, bounded transport state.  Prompt/result bytes are never normal
 /// transcript rows and are swept after acknowledgement or hard expiry.
 model LocalInferenceAttempt {
+  inferenceSource    Json?                      @map("inference_source")
+  personalAuthority Json?                      @map("personal_authority")
+  personalDelegationSnapshot Json?             @map("personal_delegation_snapshot")
+  /// Content-free source restrictions stamped by trusted dispatch before private prompt delivery.
+  personalInputAuthority Json?                  @map("personal_input_authority")
+  /// Written before dispatch; late receipts settle only this original root reservation.
+  rootReservationRunId String?                  @map("root_reservation_run_id") @db.Uuid
+  rootReservationInvocationId String?           @unique @map("root_reservation_invocation_id")
+  personalTransportReleasedAt DateTime?         @map("personal_transport_released_at")
+  personalProviderTerminatedAt DateTime?        @map("personal_provider_terminated_at")
   id                 String                     @id @default(uuid()) @db.Uuid
   pollRequestId      String?                    @unique @map("poll_request_id") @db.Uuid
   resourceAdmissionId String?                    @map("resource_admission_id") @db.Uuid
@@ -12016,6 +12095,8 @@ model AgentAccessCredential {
 
 /// Shared local capacity is enrolled independently of Desktop/executor transport.
 model LocalInferenceResource {
+  /// Cloud capacity is isolated by exact profile/account-generation/consent tuple.
+  inferenceSource      Json?    @map("inference_source")
   id                   String   @id @default(uuid()) @db.Uuid
   organizationId       String   @map("organization_id") @db.Uuid
   custodianUserId       String   @map("custodian_user_id") @db.Uuid

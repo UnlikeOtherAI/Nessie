@@ -1,5 +1,8 @@
 import type { PrismaClient } from '@prisma/client'
-import { ObservedLocalModelSchema, type AgentModelOption } from '@nessie/schemas'
+import type { NessieConfig } from '@nessie/config'
+import { resolvePersonalInferenceHostPrincipal, personalInferenceCloudPolicyAllows,
+  personalInferenceHostSourceIsCurrent } from '@nessie/team-admin'
+import { isExecutorLocalWeightsSource, ObservedLocalModelSchema, type AgentModelOption } from '@nessie/schemas'
 import { LOCAL_INFERENCE_ENABLED_SETTING_KEY, resolveScopedSetting } from '@nessie/runtime'
 
 /**
@@ -9,7 +12,8 @@ import { LOCAL_INFERENCE_ENABLED_SETTING_KEY, resolveScopedSetting } from '@ness
  */
 export const listLocalInferenceModelOptions = async (
   prisma: PrismaClient,
-  input: { organizationId: string; teamId?: string | null; userId: string },
+  input: { organizationId: string; teamId?: string | null; userId: string; config?: NessieConfig; agentId?: string;
+    privateCreate?: boolean },
 ): Promise<AgentModelOption[]> => {
   const enabled = await resolveScopedSetting<boolean>(prisma, {
     organizationId: input.organizationId,
@@ -29,14 +33,48 @@ export const listLocalInferenceModelOptions = async (
       lastSeenAt: { gt: freshAfter },
     },
     orderBy: { createdAt: 'asc' },
-    select: { id: true, inventory: true, transport: true },
+    take: 100,
+    select: { id: true, inventory: true, transport: true, role: true, personalProfileId: true, personalTeamId: true },
   })
 
-  return hosts.flatMap((host) => {
+  const agent = input.agentId ? await prisma.agent.findFirst({ where: {
+    id: input.agentId, deletedAt: null,
+    OR: [{ organizationId: input.organizationId, ownerUserId: input.userId, visibility: 'private',
+      teamId: input.teamId ?? '' }, { systemManaged: true, AND: [
+        { OR: [{ organizationId: input.organizationId }, { organizationId: null }] },
+        { OR: [{ agentKind: 'personal_assistant' }, { agentKind: 'shared', systemSlug: 'agent-designer' }] }] }],
+  }, select: { id: true } }) : null
+  const options = await Promise.all(hosts.map(async (host): Promise<AgentModelOption[]> => {
+    if (host.role === 'chatgpt') {
+      if (!input.config || !input.teamId || (!agent && !input.privateCreate)
+        || host.personalTeamId !== input.teamId) return []
+      try {
+        await resolvePersonalInferenceHostPrincipal(prisma, { config: input.config, hostId: host.id,
+          organizationId: input.organizationId, teamId: input.teamId, ownerUserId: input.userId })
+      } catch { return [] }
+      const inventory = ObservedLocalModelSchema.array().safeParse(host.inventory)
+      if (!inventory.success) return []
+      const allowed = await Promise.all(inventory.data.map(async (model) => ({ model, allowed:
+        model.inferenceSource?.kind === 'chatgpt' && Boolean(model.providerModelId)
+        && await personalInferenceHostSourceIsCurrent(prisma, { hostId: host.id,
+          organizationId: input.organizationId, ownerUserId: input.userId, source: model.inferenceSource })
+        && await personalInferenceCloudPolicyAllows(prisma, {
+          organizationId: input.organizationId, teamId: input.teamId!, modelName: model.name,
+          providerModelId: model.providerModelId!,
+        }) })))
+      return allowed.flatMap(({ model, allowed }) => allowed && model.inferenceSource?.kind === 'chatgpt'
+        && model.inferenceSource.profileId === host.personalProfileId && model.capabilities.includes('text')
+        ? [{ description: 'Processed by OpenAI using your ChatGPT plan. Nessie adds no inference fee.',
+          displayName: model.displayName ?? model.name, localInferenceHostId: host.id,
+          localManifestDigest: model.manifestDigest, model: model.name, provider: 'executor/chatgpt',
+          providerDisplayName: 'ChatGPT', source: 'personal_plan', inferenceSource: model.inferenceSource,
+          contextWindowTokens: model.numCtxCap ?? undefined }] : [])
+    }
     const inventory = ObservedLocalModelSchema.array().safeParse(host.inventory)
     if (!inventory.success) return []
     return inventory.data.flatMap((model) => (
-      model.remoteHost === null
+      isExecutorLocalWeightsSource(model)
+      && model.remoteHost === null
       && model.remoteModel === null
       && model.capabilities.includes('text')
         ? [{
@@ -51,5 +89,6 @@ export const listLocalInferenceModelOptions = async (
         }]
         : []
     ))
-  })
+  }))
+  return options.flat()
 }

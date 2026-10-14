@@ -23,6 +23,18 @@ The package declares glibc 2.31 or later. No Linux Homebrew formula is offered:
 the executor's Linux trust boundary requires administrator-owned files under
 `/usr/lib`. Both native packages install the identical payload there.
 
+Linux payloads use `/usr/lib/nessie-executor/releases/<manifest-sha256>` with
+readonly release contents. The public CLI selects that exact release's native
+launcher, which executes its verified Node file descriptor and bundled entry.
+`current` is a convenience symlink, not execution authority. Post-install invokes
+only that trusted native helper to establish the persistent root-owned
+`/var/lib/nessie-executor/custody-admission.lock` inode. This lock and public root
+runtime journals are durable state outside package contents: upgrades verify the
+existing inode and uninstall never removes it. Existing runtimes retain their
+creation release; an unavailable or old release requires a supported restart.
+The [managed custody contract](executor-protocol/managed-runtime-custody.md)
+states the native process inventory and elevated-runtime limits.
+
 Package-manager manifests reference immutable release assets and their exact
 SHA-256 digests. Never point a Homebrew formula, cask or WinGet manifest at
 `latest`, `desktop-edge` or `executor-edge`: those URLs move.
@@ -69,6 +81,15 @@ a GnuPG keyring holding that signing key. nFPM takes the private key through
 key, signs APT and RPM metadata, exports only the public key, then signs
 `SHA256SUMS`. Each build replaces its staging snapshot; do not append stale
 packages or metadata from another version.
+
+The local SIWC installed journey builds a separate, unsigned mock-provider RPM
+with `node executor/test/fixtures/build-installed-personal-chatgpt.mjs`. It uses
+the same immutable Linux payload producer, with the fixture entry selected only
+at build time. It runs only in a dedicated `nessie-chatgpt-fixture-*` OS account;
+never publish it, sign it with production keys, or install it over another
+person's executor. A native GNU helper is acceptable for this Fedora verification
+candidate only and does not establish portable Linux release coverage. See
+[personal inference verification](testing/executor-personal-inference.md).
 
 ## One-time release configuration
 

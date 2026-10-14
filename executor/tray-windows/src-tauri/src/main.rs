@@ -21,18 +21,22 @@
 #![cfg_attr(not(windows), allow(dead_code))]
 
 mod commands;
+mod companion_attestation;
 mod console_commands;
+mod custody_cleanup;
 mod grant;
 mod menu;
 mod nessie_desktop;
 mod notification;
-mod pairing_origin;
 mod pairing_code;
+mod pairing_origin;
+mod personal_chatgpt;
 mod pipe_client;
 #[cfg(windows)]
 mod registry;
 mod restart_setting;
 mod service_identity;
+mod service_peer;
 mod state;
 mod user_connections;
 mod user_runtime;
@@ -56,7 +60,9 @@ const TRAY_ID: &str = "nessie-executor";
 const POLL_INTERVAL: Duration = Duration::from_secs(3);
 
 fn apply(app: &AppHandle, view: &ServiceView) {
-    let Some(tray) = app.tray_by_id(TRAY_ID) else { return };
+    let Some(tray) = app.tray_by_id(TRAY_ID) else {
+        return;
+    };
     if let Ok(icon) = Image::from_bytes(tray_state(view).icon_bytes()) {
         let _ = tray.set_icon(Some(icon));
     }
@@ -69,12 +75,17 @@ fn apply(app: &AppHandle, view: &ServiceView) {
 /// The poll runs off the main thread and the tray is updated on it: menus are a
 /// main-thread object on Windows.
 fn start_polling(app: AppHandle) {
-    std::thread::spawn(move || loop {
-        user_connections::restart_stopped();
-        let view = commands::view();
-        let handle = app.clone();
-        let _ = app.run_on_main_thread(move || apply(&handle, &view));
-        std::thread::sleep(POLL_INTERVAL);
+    std::thread::spawn(move || {
+        // A prior tray/controller crash preserved the service fence. Native
+        // deletion and complete process/job observations decide recovery.
+        custody_cleanup::attempt();
+        loop {
+            user_connections::restart_stopped();
+            let view = commands::view();
+            let handle = app.clone();
+            let _ = app.run_on_main_thread(move || apply(&handle, &view));
+            std::thread::sleep(POLL_INTERVAL);
+        }
     });
 }
 
@@ -154,7 +165,9 @@ fn report(app: &AppHandle, title: &'static str, outcome: Result<(), String>) {
 }
 
 fn build_tray(app: &AppHandle) -> tauri::Result<()> {
-    let view = ServiceView::Unreachable { reason: "checking…".to_owned() };
+    let view = ServiceView::Unreachable {
+        reason: "checking…".to_owned(),
+    };
     TrayIconBuilder::with_id(TRAY_ID)
         .icon(Image::from_bytes(tray_state(&view).icon_bytes())?)
         .tooltip(state::header_label(&view))
@@ -165,7 +178,9 @@ fn build_tray(app: &AppHandle) -> tauri::Result<()> {
         .on_menu_event(|app, event| handle_menu(app, event.id.as_ref()))
         .on_tray_icon_event(|tray, event| {
             if let TrayIconEvent::Click {
-                button: MouseButton::Left, button_state: MouseButtonState::Up, ..
+                button: MouseButton::Left,
+                button_state: MouseButtonState::Up,
+                ..
             } = event
             {
                 commands::show_status(tray.app_handle());
@@ -177,6 +192,14 @@ fn build_tray(app: &AppHandle) -> tauri::Result<()> {
 
 fn main() {
     let arguments: Vec<String> = std::env::args().skip(1).collect();
+    if let [switch, executor_id] = arguments.as_slice() {
+        if switch == companion_attestation::SWITCH {
+            if companion_attestation::run(executor_id).is_err() {
+                std::process::exit(1);
+            }
+            return;
+        }
+    }
     if let [switch, path] = arguments.as_slice() {
         if switch == grant::GRANT_SWITCH {
             // The elevated half of pairing: grant one directory, record this
@@ -208,6 +231,8 @@ fn main() {
             console_commands::executor_set_auto_restart,
             console_commands::executor_copy_code,
             console_commands::executor_remove,
+            personal_chatgpt::executor_personal_chatgpt,
+            personal_chatgpt::executor_chatgpt_usage,
             commands::executor_choose_folder,
             commands::executor_hide_status,
             commands::executor_open_logs,
