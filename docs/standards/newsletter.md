@@ -184,11 +184,11 @@ writes in answer waits for a person's approval like any other.
 ## Agents
 
 An agent prepares a campaign; a person sends it. Every button short of Send
-is a function in  that its route and its builtin tool
+is a function in `@nessie/team-admin` that its route and its builtin tool
 both call ([personal-assistant tools](personal-assistant-tools.md)):
- /  /  / ,
-, ,
-,  / .
+`newsletter_campaign_list` / `_read` / `_create` / `_update`,
+`newsletter_content_set`, `newsletter_report_read`,
+`newsletter_recipients_read`, `newsletter_template_list` / `_save`.
 
 There is no tool that sends or schedules. Working out who a campaign goes to
 reads the CRM as a signed-in person, which a run is not, and an email to a
