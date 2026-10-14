@@ -7,6 +7,7 @@ import { dispatchMailboxArrival } from '../../src/control/mailbox-arrivals.js'
 import { dispatchEventTriggers } from '../../src/control/trigger-events.js'
 import { loadRunContext } from '../../src/run/execute/run-context.js'
 import { prepareRunExecution } from '../../src/run/execute/run-setup.js'
+import { admitRunSkills } from '../../src/run/execute/run-skill-admission.js'
 import { createBuiltinToolExecutor } from '../../src/run/execute/builtin-runtime-context.js'
 import type { DeepWaterHandoffGuard } from '../../src/run/deepwater-handoff-guard.js'
 import type { SeededRun, SeedScope, startMockPipeline } from '../../test-harness/pipeline.js'
@@ -100,6 +101,7 @@ export const prepareScheduledKnowledgeReview = async (
     return typeof value === 'function' ? value.bind(target) : value
   } })
   const deps = { ...pipeline.deps, modelClient, searchConfig: { ...pipeline.deps.searchConfig, modelClient } }
+  await admitRunSkills(prisma, context)
   const setup = await prepareRunExecution(deps, payload, context, {
     isHandoffTurn: false, deepWaterHandoffGuard: {} as DeepWaterHandoffGuard,
     prompt: trigger.content, trigger: { id: trigger.id, rootMessageId: trigger.rootMessageId },
