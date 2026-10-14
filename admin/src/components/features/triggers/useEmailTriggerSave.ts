@@ -11,6 +11,7 @@ import { emailAccountChoice } from './email-trigger-form'
 const setupErrorKeys: Readonly<Record<string, string>> = {
   EMAIL_TRIGGER_INBOX_OVERRIDE: 'emailReceived.routingConflict',
   EMAIL_TRIGGER_READER_CONFLICT: 'emailReceived.routingConflict',
+  EMAIL_TRIGGER_DESTINATION_UNAVAILABLE: 'emailReceived.destinationConflict',
   EMAIL_TRIGGER_DESTINATION_CONFLICT: 'emailReceived.destinationConflict',
   EMAIL_TRIGGER_CORRESPONDENT_REQUIRED: 'emailReceived.chooseCorrespondent',
   EMAIL_TRIGGER_AUTOMATIC_UNAVAILABLE: 'emailReceived.automaticUnavailable',
@@ -47,9 +48,9 @@ export const useEmailTriggerSave = ({ onSaved, closeSaved, setError, form, enabl
       const saved = await save.mutateAsync({ agentId: form.agentId, account: state.account,
         senderAccount: state.senderAccount, name: form.name.trim() || t('emailReceived.label'),
         instructions: clientsRole ? '' : form.prompt ?? '', replyBehavior: state.replyBehavior,
-        ...(personalAssistant && (pinnedChannelId || form.targetChannelId)
-          ? { targetChannelId: pinnedChannelId || form.targetChannelId } : {}),
-        ...(personalAssistant && pinnedThreadId ? { targetThreadId: pinnedThreadId } : {}) })
+        ...(!clientsRole && (pinnedChannelId || form.targetChannelId)
+          ? { targetChannelId: personalAssistant ? pinnedChannelId || form.targetChannelId : form.targetChannelId || pinnedChannelId } : {}),
+        ...(!clientsRole && pinnedThreadId && (!form.targetChannelId || form.targetChannelId === pinnedChannelId) ? { targetThreadId: pinnedThreadId } : {}) })
       if (saved.kind === 'clients') {
         closeSaved()
         void navigate(saved.source.settingsUrl)

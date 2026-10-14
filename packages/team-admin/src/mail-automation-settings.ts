@@ -29,7 +29,7 @@ export const mailAutomationSettings = async (
   write?: { defaultAction: MailAutomationAction; folderActions: Record<string, MailAutomationAction> },
   readFolders: typeof readMailAutomationFolders = readMailAutomationFolders,
   prepareBaselines: typeof prepareMailAutomationFolderBaselines = prepareMailAutomationFolderBaselines,
-  readerSetup?: { agentId: string; name: string; prompt: string; source: EmailTriggerSource },
+  readerSetup?: { agentId: string; name: string; prompt: string; source: EmailTriggerSource; targetChannelId?: string; targetThreadId?: string },
 ): Promise<MailAutomationSettings | 'forbidden' | 'invalid' | null> => {
   if (target.kind !== 'mailbox' && target.kind !== 'comms') return null
   const connection = target.kind === 'mailbox'
@@ -123,6 +123,8 @@ export const mailAutomationSettings = async (
         if (capture?.kind === 'captured') routingTriggerIds[agentId] = await ensureMailRoutingTrigger(tx, {
           accountId: target.id, source, agentId, launchOrigin: capture.launchOrigin,
           existingId: current?.routingTriggerIds[agentId],
+          ...(readerSetup && agentId === readerSetup.agentId && (readerSetup.targetChannelId || readerSetup.targetThreadId)
+            ? { destination: { targetChannelId: readerSetup.targetChannelId, targetThreadId: readerSetup.targetThreadId } } : {}),
         })
       }
       if (readerSetup) {

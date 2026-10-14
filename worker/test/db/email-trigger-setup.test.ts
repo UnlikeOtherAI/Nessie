@@ -149,16 +149,39 @@ runDatabaseTest('the live PA setup writer stamps an exact watch and preserves le
   await prisma.mailboxConnection.update({ where: { id: shared.id }, data: { mailAutomationSettings: {
     version: 1, teams: { [team.id]: { defaultAction: 'none', folderActions: { INBOX: 'inherit', Sent: 'none' } } },
   } } })
+  const target = await prisma.channel.create({ data: { organizationId: organization.id, teamId: team.id,
+    projectId: project.id, label: 'Project decisions', slug: 'project-decisions', visibility: 'public' } })
+  await prisma.agentBinding.create({ data: { agentId: reader.id, channelId: target.id } })
   const reviewed = await mailAutomationSettings(deps, viewer, actor, { id: shared.id, kind: 'mailbox' },
     { defaultAction: reader.id, folderActions: {} },
     async () => [{ id: 'INBOX', name: 'Inbox', excluded: false }, { id: 'Sent', name: 'Sent', excluded: true }],
-    async () => ({}), { agentId: reader.id, name: 'Support arrivals', prompt: 'Review only; ask before sending.',
+    async () => ({}), { agentId: reader.id, name: 'Support arrivals', prompt: 'Review only; ask before sending.', targetChannelId: target.id,
       source: { version: 1, account: { kind: 'mailbox', id: shared.id } } })
   assert.ok(reviewed && typeof reviewed === 'object')
   assert.equal(reviewed.defaultAction, reader.id)
   assert.deepEqual(reviewed.folderActions, { INBOX: 'inherit', Sent: 'none' })
   const actualReader = await prisma.agentTrigger.findFirstOrThrow({ where: { agentId: reader.id } })
   assert.equal(actualReader.name, 'Support arrivals')
+  assert.equal(actualReader.targetChannelId, target.id, 'explicit shared Review preserves its bound project destination')
+  const destinationInput = { agentId: reader.id, name: 'Support arrivals', prompt: 'Review',
+    source: { version: 1 as const, account: { kind: 'mailbox' as const, id: shared.id } } }
+  const saveDestination = (targetChannelId?: string) => mailAutomationSettings(deps, viewer, actor,
+    { id: shared.id, kind: 'mailbox' }, { defaultAction: reader.id, folderActions: {} },
+    async () => [{ id: 'INBOX', name: 'Inbox', excluded: false }, { id: 'Sent', name: 'Sent', excluded: true }],
+    async () => ({}), { ...destinationInput, targetChannelId })
+  await saveDestination()
+  assert.equal((await prisma.agentTrigger.findUniqueOrThrow({ where: { id: actualReader.id } })).targetChannelId,
+    target.id, 'omitted destination preserves the existing project; it never silently returns to a private home')
+  const unbound = await prisma.channel.create({ data: { organizationId: organization.id, teamId: team.id,
+    projectId: project.id, label: 'Not bound', slug: 'not-bound', visibility: 'public' } })
+  await assert.rejects(saveDestination(unbound.id), /already bound/)
+  await prisma.agentBinding.create({ data: { agentId: reader.id, channelId: unbound.id } })
+  await prisma.channel.update({ where: { id: unbound.id }, data: { visibility: 'private' } })
+  await assert.rejects(saveDestination(unbound.id), /readable channel/)
+  await prisma.channel.update({ where: { id: unbound.id }, data: { visibility: 'public' } })
+  await saveDestination(unbound.id)
+  assert.equal((await prisma.agentTrigger.findUniqueOrThrow({ where: { id: actualReader.id } })).targetChannelId,
+    unbound.id, 'an explicit permitted destination edits the same canonical reader trigger')
   assert.deepEqual((actualReader.config as Record<string, unknown>)['emailSource'], {
     version: 1, account: { kind: 'mailbox', id: shared.id },
   })

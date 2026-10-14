@@ -46,6 +46,16 @@ an explicit Inbox action that would send arrivals elsewhere. Options and saved
 results expose the root, explicit and effective Inbox actions and the generic
 reader wake, so choosing a root reader cannot imply it owns a conflicting Inbox.
 
+Shared Review exposes the ordinary Channel selector. UI and `email_trigger_setup`
+may select an already-bound, caller-readable channel in the selected team through
+`targetChannelId` (and a matching existing `targetThreadId`). The canonical
+reader writer validates the binding, current team and channel visibility inside
+its account transaction. Explicit setup edits the same account reader trigger;
+omitting the destination preserves its saved channel, never silently moves it
+back to a private home. Existing Email received Edit uses the same trigger target
+validator. Private PA watches retain their own private channel/child restriction;
+Clients Draft uses its separate customer and Ask colleagues in destinations.
+
 For an enrolled shared mailbox, Draft setup calls
 `setCommsEndpointAgentAccess`. Existing responder conflicts remain canonical:
 setup never demotes or replaces another primary agent. Clients replies use the

@@ -43,7 +43,7 @@ for (const failure of ['none', 'team_revoked', 'issuer_revoked', 'epoch_changed'
       let locked = false
       let reads = 0
       const deps: ResolveLiveEntitlementsDeps = { settings,
-        resolveHost: async () => ['8.8.8.8'] as never, fetchImpl: (async (_url, init) => {
+        resolveHost: async () => ['8.8.8.8'] as never, fetchImpl: (async (_url: Parameters<typeof fetch>[0], init?: Parameters<typeof fetch>[1]) => {
           assert.equal(locked, false, 'fresh UOA reads must happen before transport locks')
           reads++
           const assertion = new Headers(init?.headers).get('X-UOA-Subject-Assertion')!
