@@ -1,6 +1,6 @@
 # Personal ChatGPT control-plane consumer audit
 
-Status: implementation in progress; no production activation. This ledger names
+Status: implementation integrated; platform verification and production activation are separately gated. This ledger names
 each disclosure/accounting boundary and its required disposition. A completed
 row needs focused deployment-client spies or signed transport evidence.
 
@@ -22,8 +22,8 @@ row needs focused deployment-client spies or signed transport evidence.
 | Reviews/notes/compaction | Source/provenance/cap admission; essential compaction refuses if unsupported | Installed completion review uses the same personal source; sealed compaction lineage fixtures passed. Broader Goal/controller flows remain unverified |
 | Mandatory safety review | Human approval remains mandatory when reviewer unavailable | Worker unavailable-reviewer fixture preserves human approval; no implicit approval |
 | Delegation/handoff/subtasks | Exact pinned source and owner-origin root; shared-origin work excluded | Serialized continuation/source lineage fixtures passed; broader delegated user journeys remain unverified |
-| Background/continuation | Revalidate durable owner authorization and local consent; no implicit adoption | Grant producer, shared reader, worker and signed admission implemented; Maxis API 77/77 plus lint/type/build passed with grant/local-revision withdrawal and lost-wake reconciliation. Native local consent and owner UI remain incomplete; activation still denied |
-| Legacy ownerless physical recovery | Independent typed inventory with launch barrier; preserve uncertain slots | Installed Linux independent managed inventory/barrier verified; uncertain custody stays protected. Windows/macOS producers remain incomplete |
+| Background/continuation | Revalidate durable owner authorization and local consent; no implicit adoption | Grant producer, shared reader, worker and signed admission implemented; Maxis API 77/77 plus lint/type/build passed with grant/local-revision withdrawal and lost-wake reconciliation. Native local consent and owner UI implemented; all seven locales at 390/1280 passed. Installed Linux withdrawal/regrant/foreground sequence passed with zero fees/deployment calls |
+| Legacy ownerless physical recovery | Independent typed inventory with launch barrier; preserve uncertain slots | Installed Linux independent managed inventory/barrier verified; uncertain custody stays protected. Windows/macOS producers and immutable launch consumers implemented; native tests passed. Signed installed activation remains unverified |
 
 Portable checks run centrally on Maxis through focused Turbo tasks with an
 exclusive migrated database. No live provider calls or personal allowance is
