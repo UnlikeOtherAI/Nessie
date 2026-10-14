@@ -20,7 +20,8 @@
     "mergeSuggestions": "Sugerencias de fusión",
     "lifecycle": "Ciclo de vida",
     "crmRecords": "Fichas",
-    "businessesAll": "Todas"
+    "businessesAll": "Todas",
+    "lists": "Listas"
   },
   "accounts": {
     "title": "Canales",
@@ -321,7 +322,16 @@
     "reorderPosition": "{{label}}, posición {{position}} de {{total}}.",
     "reorderCancelled": "Movimiento de {{label}} cancelado.",
     "expandRecords": "Expandir registros",
-    "collapseRecords": "Contraer registros"
+    "collapseRecords": "Contraer registros",
+    "addContacts": "Añadir contactos",
+    "newList": "Lista nueva",
+    "contactsMenu": "Añadir a Contactos",
+    "renameList": "Cambiar nombre",
+    "deleteList": "Eliminar lista",
+    "listMenu": "Más para {{name}}",
+    "listCount_one": "{{count}} contacto en esta lista",
+    "listCount_other": "{{count}} contactos en esta lista",
+    "listCount": "{{count}} contactos en esta lista"
   },
   "chips": {
     "label": "Filtros activos",

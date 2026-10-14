@@ -285,7 +285,7 @@ Explicit goal ownership, root technical admission and criterion-linked completio
 - App catalogue edits stay in the app detail's superuser dialog; exact-content checks and registry preservation follow [MCP connectors](docs/standards/mcp-connectors.md) and the focused `test:app-curation` Turbo gate.
 - Use Playwright (`mcp__plugin_playwright`, or a local Playwright script) to load `http://localhost:<admin port>/<path>` — 5455 unless this worktree set `NESSIE_ADMIN_PORT` — screenshot the affected page, and confirm the feature renders correctly.
 - Always run Playwright headless unless the user explicitly requests otherwise.
-- Clients creation and spreadsheet-import verification follow [the client import evaluation](docs/testing/client-import-e2e.md), using this worktree's ports and a dedicated migrated database for API tests.
+- Clients Add contacts (by hand, import, pasted text) and contact-list verification follow [the client import evaluation](docs/testing/client-import-e2e.md), using this worktree's ports and a dedicated migrated database for API tests.
 - Executor pairing, independent account/server connections on each platform, live presence on the computers lists, and their browser verification are documented in [docs/executor-pairing.md](docs/executor-pairing.md) and [docs/executor-protocol/management.md](docs/executor-protocol/management.md).
   The shared macOS/Windows console and machine-only, per-team resource permissions follow [local executor controls](docs/executor-local-controls.md).
   Shared browser requests and product-specific session operations follow [browser control](docs/standards/browser-control.md).
@@ -680,6 +680,13 @@ when one changes, the same turn updates it, not this section.
   is uncertain, and an agent that answers only on a channel it was added to,
   with 24 hours and nothing else.
   Read [`docs/standards/clients-meta-channels.md`](docs/standards/clients-meta-channels.md)
+  before writing code here.
+- **A contact list is its team's, and a member is a CRM record by reference.**
+  Every source an import reads — a file, pasted text, Mailchimp, LinkedIn,
+  HubSpot — is staged as one table and takes the importer's one path; another
+  service is read a bounded page per request, and a Mailchimp or LinkedIn
+  sign-in lasts one import, its token erased when the read ends.
+  Read [`docs/standards/comms-contact-lists.md`](docs/standards/comms-contact-lists.md)
   before writing code here.
 - **Accounts are one list, one grant and one explanation.** `GET /api/accounts`
   projects the stores that hold logins into one row with one status mapper;

@@ -20,7 +20,8 @@
     "mergeSuggestions": "Merge suggestions",
     "lifecycle": "Lifecycle",
     "crmRecords": "Records",
-    "businessesAll": "All"
+    "businessesAll": "All",
+    "lists": "Lists"
   },
   "accounts": {
     "title": "Channels",
@@ -321,7 +322,16 @@
     "reorderPosition": "{{label}}, position {{position}} of {{total}}.",
     "reorderCancelled": "Moving {{label}} cancelled.",
     "expandRecords": "Expand records",
-    "collapseRecords": "Collapse records"
+    "collapseRecords": "Collapse records",
+    "addContacts": "Add contacts",
+    "newList": "New list",
+    "contactsMenu": "Add to Contacts",
+    "renameList": "Rename",
+    "deleteList": "Delete list",
+    "listMenu": "More for {{name}}",
+    "listCount_one": "{{count}} contact in this list",
+    "listCount_other": "{{count}} contacts in this list",
+    "listCount": "{{count}} contacts in this list"
   },
   "chips": {
     "label": "Active filters",

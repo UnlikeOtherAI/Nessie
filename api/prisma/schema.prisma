@@ -1648,6 +1648,8 @@ model Organization {
   commsConversations CommsConversation[]
   commsCrmAuthorities CommsCrmAuthority[]
   commsCustomerImports CommsCustomerImportBatch[]
+  commsContactLists CommsContactList[]
+  commsImportSourceSessions CommsImportSourceSession[]
   commsActivities CommsActivity[]
   commsContacts CommsContact[]
   commsContactIdentities CommsContactIdentity[]
@@ -2910,6 +2912,7 @@ model Team {
   commsEndpoints CommsEndpoint[]
   commsCrmAuthorities CommsCrmAuthority[]
   commsContacts CommsContact[]
+  commsContactLists CommsContactList[]
   commsContactIdentities CommsContactIdentity[]
   commsMetaPageConnections CommsMetaPageConnection[]
   id                       String                    @id @default(uuid()) @db.Uuid
@@ -12884,6 +12887,7 @@ model CommsCrmAuthority {
   organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   team Team @relation(fields: [teamId], references: [id], onDelete: Cascade)
   recordLinks CommsContactRecordLink[]
+  contactListMembers CommsContactListMember[]
 
   @@unique([organizationId, teamId])
   @@map("comms_crm_authorities")
@@ -13223,10 +13227,13 @@ model CommsCustomerImportBatch {
   startedAt                   DateTime?                @map("started_at")
   completedAt                 DateTime?                @map("completed_at")
   noticeCode                  String?                  @map("notice_code")
+  // The list every added or already-existing person of this import joins; null for none.
+  contactListId               String?                  @map("contact_list_id") @db.Uuid
   expiresAt                   DateTime                 @map("expires_at")
   createdAt                   DateTime                 @default(now()) @map("created_at")
   updatedAt                   DateTime                 @updatedAt @map("updated_at")
   organization                Organization             @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  contactList                 CommsContactList?        @relation(fields: [contactListId], references: [id], onDelete: SetNull)
   rows                        CommsCustomerImportRow[]
 
   @@index([organizationId, ownerSubject, createdAt(sort: Desc)])
@@ -13250,6 +13257,80 @@ model CommsCustomerImportRow {
 
   @@unique([batchId, ordinal])
   @@map("comms_customer_import_rows")
+}
+
+// Contact lists (docs/standards/comms-contact-lists.md). A list is its team's:
+// a named set of the people in the team's CRM, kept for one purpose. Nessie
+// owns the name and the membership and nothing else: a member is a record id
+// under the team's CRM authority, read live from the CRM as the reader, never
+// a copy of the person.
+/// One rule lives only in the migration, because Prisma cannot express it:
+/// the unique index `comms_contact_lists_team_name_key` on
+/// (team_id, lower(name)) — one list of a name per team, letter case aside.
+model CommsContactList {
+  id              String   @id @default(uuid()) @db.Uuid
+  organizationId  String   @map("organization_id") @db.Uuid
+  teamId          String   @map("team_id") @db.Uuid
+  name            String
+  createdByUserId String?  @map("created_by_user_id") @db.Uuid
+  createdAt       DateTime @default(now()) @map("created_at")
+  updatedAt       DateTime @updatedAt @map("updated_at")
+
+  organization Organization               @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  team         Team                       @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  members      CommsContactListMember[]
+  imports      CommsCustomerImportBatch[]
+
+  @@index([organizationId, teamId, createdAt])
+  @@map("comms_contact_lists")
+}
+
+// One CRM record in one list. The authority is the CRM the id belongs to, so
+// a team's CRM cannot be changed for another while a list still has members:
+// the same id would name a different person there, or nobody.
+model CommsContactListMember {
+  id               String   @id @default(uuid()) @db.Uuid
+  listId           String   @map("list_id") @db.Uuid
+  authorityId      String   @map("authority_id") @db.Uuid
+  providerRecordId String   @map("provider_record_id")
+  addedByUserId    String?  @map("added_by_user_id") @db.Uuid
+  addedAt          DateTime @default(now()) @map("added_at")
+
+  list      CommsContactList  @relation(fields: [listId], references: [id], onDelete: Cascade)
+  authority CommsCrmAuthority @relation(fields: [authorityId], references: [id], onDelete: Cascade)
+
+  @@unique([listId, authorityId, providerRecordId])
+  @@index([listId, addedAt, id])
+  @@index([authorityId, providerRecordId])
+  @@map("comms_contact_list_members")
+}
+
+// One sign-in to another service (Mailchimp, LinkedIn), held only long enough
+// to read contacts out of it for one import. The token sits in the encrypted
+// secret store behind `credentialRef` and is erased when the read ends or the
+// session lapses; `account` carries what to call the account and where its
+// API lives, never a credential.
+model CommsImportSourceSession {
+  id             String   @id @default(uuid()) @db.Uuid
+  organizationId String   @map("organization_id") @db.Uuid
+  teamId         String   @map("team_id") @db.Uuid
+  userId         String   @map("user_id") @db.Uuid
+  provider       String
+  stateToken     String   @unique @map("state_token")
+  redirectUri    String   @map("redirect_uri")
+  status         String   @default("pending")
+  failureCode    String?  @map("failure_code")
+  credentialRef  String?  @map("credential_ref")
+  account        Json?
+  expiresAt      DateTime @map("expires_at")
+  createdAt      DateTime @default(now()) @map("created_at")
+  updatedAt      DateTime @updatedAt @map("updated_at")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId, userId])
+  @@index([expiresAt])
+  @@map("comms_import_source_sessions")
 }
 
 
