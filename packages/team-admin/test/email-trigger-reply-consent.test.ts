@@ -17,6 +17,10 @@ dbTest('owner consent binds exact saved work, fresh membership, destination and 
   assert.equal('launchOrigin' in pending.requests[0]!.scope, false)
   await assert.rejects(prepareEmailTriggerReplyDispatch(f.prisma, before), 'requesting is not approval')
   const consentId = pending.requests[0]!.id
+  const agent = { ...f.actor, actionContext: { ...f.actor.actionContext, agentId: f.agent.id } }
+  assert.equal((await emailTriggerReplyConsent(f.prisma, agent, f.trigger.id)).canApprove, false)
+  await assert.rejects(emailTriggerReplyConsent(f.prisma, agent, f.trigger.id,
+    { kind: 'approve', consentId, duration: '10m' }))
   await emailTriggerReplyConsent(f.prisma, f.actor, f.trigger.id, { kind: 'approve', consentId, duration: '10m' })
   await assert.rejects(prepareEmailTriggerReplyDispatch(f.prisma, before), 'old deliveries cannot borrow a new grant')
   const run = await f.createRun()
