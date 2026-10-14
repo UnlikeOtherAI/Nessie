@@ -163,4 +163,3 @@ export const runAgentBindChannelTool = async (
     toolName: 'agent_bind_channel',
   }
 }
-
