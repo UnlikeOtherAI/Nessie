@@ -157,6 +157,20 @@ try {
     assert.ok(await h.page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1))
     await h.page.screenshot({ path: resolve(output, `sms-${locale}-${canManage ? 'manager' : 'member'}-${width}.png`),
       fullPage: true, animations: 'disabled' })
+    h.state.saved[0].deliveryErrorCode = 'PREPAID_UNAVAILABLE'
+    await h.page.reload()
+    await recovery.getByText(h.copy.recovery.smsBillingNotSent, { exact: true }).waitFor()
+    assert.equal(await recovery.getByRole('link', { name: h.copy.recovery.contactSupport, exact: true })
+      .getAttribute('href'), 'mailto:support@nessie.works')
+    assert.equal(await recovery.getByRole('link', { name: h.copy.recovery.addCredits, exact: true }).count(), 0)
+    assert.equal(await recovery.getByTestId('billing-funding-request').count(), 0)
+    await recovery.scrollIntoViewIfNeeded()
+    assert.ok(await recovery.evaluate(el => el.scrollWidth <= el.clientWidth + 1))
+    await h.page.screenshot({ path: resolve(output,
+      `sms-unconfirmed-${locale}-${canManage ? 'manager' : 'member'}-${width}.png`), animations: 'disabled' })
+    h.state.saved[0].deliveryErrorCode = 'BILLING_SMS_INSUFFICIENT_CREDITS'
+    await h.page.reload()
+    await recovery.getByText(h.copy.recovery.smsCreditsNotSent, { exact: true }).waitFor()
     h.state.accepted = true
     await h.page.getByRole('button', { name: h.comms.composer.send, exact: true }).click()
     await h.page.getByText(h.comms.reader.replySent, { exact: true }).waitFor()
