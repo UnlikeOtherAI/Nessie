@@ -24,7 +24,8 @@ runDatabaseTest('takeover reconciles exact confirmed receipts idempotently witho
   } })
   await h.prisma.runInvocation.create({ data: {
     id: invocationId, rootRunId: started.runId, runId: started.runId, executorToken: randomUUID(),
-    kind: 'inference', state: 'confirmed', settledAt: new Date(), actualTokens: 25, actualCalls: 1, actualToolCalls: 0, actualActiveMs: 40,
+    kind: 'inference', state: 'confirmed', settledAt: new Date(),
+    actualTokens: 25, actualCalls: 1, actualToolCalls: 0, actualActiveMs: 40,
   } })
   const input = { rootRunId: started.runId, runId: started.runId, includeAnonymous: true, executorToken: token }
   await assertPhysicalRunResumeSettled(h.prisma, input)
