@@ -14,7 +14,8 @@
     "lint": "eslint . --max-warnings 0",
     "test:deeplink-simulator": "node test/deeplink-simulator-harness.mjs",
     "test": "tsx --test src/**/*.test.ts",
-    "test:custom-themes": "tsx --test src/lib/native-avatar-source.test.ts"
+    "test:custom-themes": "tsx --test src/lib/native-avatar-source.test.ts",
+    "test:e2e:connection-recovery": "node test/connection-recovery/run.mjs"
   },
   "expo": {
     "install": {
