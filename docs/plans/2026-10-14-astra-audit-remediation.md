@@ -651,6 +651,7 @@ The original request for an exhaustive audit remains incomplete: enumeration is 
 
 ## Progress log
 
+- 2026-10-14: User requested UOA jobs restarted in their assigned folders with Full Access. Stop/handoff messages sent; both still report waitingOnApproval, so no duplicate writer was launched. Their dirty worktrees and histories are preserved. CLI resume supports explicit cwd/permissions, but the shared app-server control socket is unavailable and exposed desktop tools offer no interrupt. Restart awaits stopping those two stalled turns. Nessie implementation continues. Temporary generated protocol schemas remain untracked at `.codex-restart-schema/` because cleanup was rejected by automatic policy review; they are not product changes.
 - 2026-10-14: Paused twelve Astra reviews and audit heartbeat. Collected initial, expanded and pause reports.
 - 2026-10-14: Created two integration worktrees and six scoped Sol implementation worktrees from the pinned current main revisions. No source fixes accepted yet.
 - 2026-10-14: Re-read all twelve review histories after the user's late-findings request. Confirmed the additional MCP instance/credential team bypass and preserved attachment, cookie-import and card-credential hypotheses. All review tasks now stopped/idle or unloaded.
