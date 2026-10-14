@@ -974,4 +974,4 @@ Common Email received setup, live private PA self discovery and explicit bound s
 
 Knowledge publication races, owner-memory sharing proofs and automatic-email
 prompt admission use `test:source-provenance` through Turbo with an exclusive
-migrated `DATABASE_URL`; see [source proofs](docs/standards/source-provenance.md#exact-search-and-owner-memory-source-proofs).
+migrated `DATABASE_URL`; see [source proofs](docs/standards/source-provenance.md).
