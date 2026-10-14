@@ -66,6 +66,6 @@ and phone layouts, selection, chronological history, bottom following and draft
 persistence. Browser suites stay outside CI.
 
 `test:e2e:comms-unreplied` checks both switch states at 1280 and 390 pixels,
-including reload and retaining the selected status. The sender PostgreSQL gate
+including reload, opening a conversation and Back, and retaining the selected status. The sender PostgreSQL gate
 checks the same filter through the real list route, with mixed sender histories,
 replied-only senders, assignment and outstanding replies in another status.
