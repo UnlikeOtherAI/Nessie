@@ -86,6 +86,11 @@ for (const scenario of ['insufficient', 'reserve_outage', 'lost_claim', 'claim_t
             ? 'BILLING_SMS_INSUFFICIENT_CREDITS' : 'PREPAID_UNAVAILABLE')
           assert.equal(saved.dispatchedAt, null)
           assert.equal(saved.providerMessageId, null)
+          await recoverSmsFinancialOperation(f.prisma, operation.id, prepaid)
+          const recovered = await f.prisma.commsMessage.findUniqueOrThrow({ where: {
+            clientRequestId: input.idempotencyKey } })
+          assert.equal(recovered.deliveryErrorCode, saved.deliveryErrorCode, 'reconciliation preserves the refusal')
+          assert.equal(providerCalls, 0, 'financial recovery never sends the rejected message')
         }
         if (scenario === 'claim_timeout') {
           assert.equal(operation.state, 'uncertain')
