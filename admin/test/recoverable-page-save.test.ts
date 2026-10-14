@@ -55,3 +55,26 @@ test('a new editor owns a new creation, while a failed creation has no acknowled
   await save({ ...input, editor: {} })
   assert.equal(calls, 3)
 })
+
+test('returning to a logical editor reuses its acknowledgement and original revision', async () => {
+  const save = createRecoverablePageSave<{ id: string; revision: number }>()
+  const editor = {}, otherEditor = {}
+  const creates: string[] = [], revisions: number[] = []
+  const input = {
+    editor, values: { title: 'First' }, publish: false,
+    create: async (values: { title: string }) => {
+      creates.push(values.title)
+      return { id: values.title, revision: 7 }
+    },
+    update: async (values: { pageId: string }, previous: { revision: number }) => {
+      revisions.push(previous.revision)
+      return { id: values.pageId, revision: previous.revision + 1 }
+    },
+  }
+  await save(input)
+  await save({ ...input, editor: otherEditor, values: { title: 'Other' } })
+  await save({ ...input, values: { title: 'Newer words' } })
+  await save({ ...input, values: { title: 'Newer words' } })
+  assert.deepEqual(creates, ['First', 'Other'])
+  assert.deepEqual(revisions, [7])
+})

@@ -52,6 +52,8 @@ export type UseDraftOptions<T> = {
 
 export type UseDraftResult<T> = {
   draft: T
+  /** Read the live buffer after an asynchronous acknowledgement, not a prior render. */
+  readDraft: () => T
   setDraft: (next: T | ((current: T) => T)) => void
   /** Write the buffer now and, when a server lane exists, send it now. */
   flush: () => Promise<void>
@@ -322,6 +324,8 @@ export const useDraft = <T,>(
     [scheduleLanes],
   )
 
+  const readDraft = useCallback(() => draftRef.current, [])
+
   const flush = useCallback(async () => {
     cancelLocalTimer()
     cancelServerTimer()
@@ -357,5 +361,5 @@ export const useDraft = <T,>(
     [persistLocal],
   )
 
-  return { clear, draft, flush, isSaving, restored, revision, saveError, setDraft }
+  return { clear, draft, flush, isSaving, readDraft, restored, revision, saveError, setDraft }
 }
