@@ -76,6 +76,34 @@ try {
       await page.close()
     }
   }
+  const watchdog = await browser.newPage()
+  await watchdog.clock.install()
+  await watchdog.goto(`http://127.0.0.1:${server.address().port}/`)
+  await watchdog.waitForFunction(() => window.recovery)
+  for (let attempt = 0; attempt < 5; attempt += 1) {
+    await watchdog.evaluate(() => { window.recovery.noteLoadStart(); window.recovery.noteLoadEnd() })
+    await watchdog.clock.runFor(10000)
+  }
+  await watchdog.getByRole('button', { name: 'Retry', exact: true }).waitFor()
+  assert.equal(await watchdog.evaluate(() => window.recovery.webviewKey), 4)
+  // Stale route acknowledgements after a failed load cannot hide recovery.
+  await watchdog.evaluate(() => window.recovery.markBooted())
+  await watchdog.getByRole('button', { name: 'Retry', exact: true }).waitFor()
+  // Returning from network settings recovers only the failed page.
+  await watchdog.evaluate(() => {
+    Object.defineProperty(document, 'visibilityState', { configurable: true, value: 'hidden' })
+    document.dispatchEvent(new Event('visibilitychange'))
+  })
+  await watchdog.evaluate(() => {
+    Object.defineProperty(document, 'visibilityState', { configurable: true, value: 'visible' })
+    document.dispatchEvent(new Event('visibilitychange'))
+  })
+  await watchdog.getByRole('button', { name: 'Connecting…' }).waitFor()
+  assert.equal(await watchdog.evaluate(() => window.recovery.webviewKey), 5)
+  await watchdog.evaluate(() => { window.recovery.noteLoadStart(); window.recovery.noteLoadEnd() })
+  await watchdog.clock.runFor(10000)
+  assert.equal(await watchdog.evaluate(() => window.recovery.webviewKey), 6)
+  await watchdog.close()
   const page = await browser.newPage({ viewport: { width: 390, height: 844 } })
   await page.goto(`http://127.0.0.1:${server.address().port}/?de&light`)
   await page.waitForFunction(() => window.recovery)
