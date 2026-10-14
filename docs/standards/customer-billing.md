@@ -155,6 +155,9 @@ action can start newly authorized owed work while retaining the earlier failure.
   birth/owner tuples under the run's current original UOA subject before
   returning dispatch headers. A refused registration prevents that paid call;
   historical roots without captured proof do not acquire invented cap evidence.
+  Project-free Clients runs carry a null project in that immutable origin;
+  their selected team and original UOA owner still bound both the physical run
+  and its root. They never acquire an ambient or fabricated project scope.
   Registration is distinct from the fresh UOA delegation Ledger verifies on
   each physical call.
   A current UOA member may choose an exact enforced cap for their own run in

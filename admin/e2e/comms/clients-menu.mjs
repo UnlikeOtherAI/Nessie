@@ -19,8 +19,22 @@ try {
   await warmAdmin(browser, '/comms')
   for (const [width, height] of [[320, 844], [390, 844], [820, 1180], [1280, 800]]) {
     const { context, page } = await createCommsPage(browser, createCommsFixtures(), width, height, false, width <= 390)
+    const listId = 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbee'
+    await context.route('**/api/comms/contact-lists', (route) => route.fulfill({
+      contentType: 'application/json', body: JSON.stringify({ data: { lists: [{
+        id: listId, name: 'Spring newsletter', count: 1, createdAt: '2026-10-13T10:00:00Z',
+      }] } }),
+    }))
     const errors = []
+    const diagnostics = []
     page.on('pageerror', (error) => errors.push(String(error)))
+    page.on('console', (message) => {
+      if (message.type() === 'error') diagnostics.push(message.text())
+    })
+    page.on('requestfailed', (request) => diagnostics.push(`${request.url()}: ${request.failure()?.errorText}`))
+    page.on('response', (response) => {
+      if (response.status() >= 500) diagnostics.push(`${response.status()} ${response.url()}`)
+    })
     try {
       await page.goto(`${adminUrl}/comms`, { waitUntil: 'domcontentloaded' })
       const menu = page.getByRole('navigation', { name: 'Clients', exact: true })
@@ -30,6 +44,10 @@ try {
       const contactsAll = menu.locator('a[href="/comms/customers?view=all"]')
       await inboxMine.waitFor()
       await contactsAll.waitFor()
+      const list = menu.getByRole('link', { name: /Spring newsletter/ })
+      await list.waitFor()
+      assert(await list.getAttribute('href') === `/comms/customers?view=all&list=${listId}`,
+        'The contact list lost its owning destination')
       assert(await menu.getByRole('link', { name: /^Inbox/ }).count() === 0, 'Inbox is still a destination')
       assert(await menu.getByRole('link', { name: 'Contacts', exact: true }).count() === 0,
         'Contacts is still a destination')
@@ -45,10 +63,12 @@ try {
         assert(await destination.evaluate((node) => getComputedStyle(node).textTransform) === 'none',
           'A standalone destination is styled as a section heading')
       }
-      assert(await menu.getByRole('button', { name: 'Lifecycle', exact: true }).count() === 0,
-        'Records still has a Lifecycle subsection')
+      assert(await menu.getByRole('button', { name: 'Lifecycle', exact: true }).count() === 1,
+        'Inbox must own the only Lifecycle subsection')
       const lifecycle = menu.getByRole('button', { name: /^(Expand|Collapse) records$/ })
       assert(await lifecycle.getAttribute('aria-expanded') === 'false', 'Records must start collapsed')
+      const inboxLifecycle = menu.getByRole('button', { name: 'Lifecycle', exact: true })
+      const accounts = menu.getByRole('button', { name: 'Accounts', exact: true })
       const lead = menu.locator('a[href^="/comms/customers"][href*="stage=lead"]')
       assert(await lead.count() === 0, 'Records stages are visible before expanding')
       const chevronPosition = await lifecycle.evaluate((button) => {
@@ -63,6 +83,46 @@ try {
       await inboxLead.waitFor()
       assert(await inboxLead.locator('[data-stage-tone="info"]').count() === 1,
         'An Inbox stage queue is not drawn in its stage tone')
+      const accountNews = menu.getByRole('link', { name: /Support.*New conversations needing attention: 2/ })
+      await accountNews.waitFor()
+      assert(await accounts.getAttribute('aria-expanded') === 'true', 'Accounts does not start open')
+      assert(await inboxLifecycle.getAttribute('aria-expanded') === 'true', 'Inbox Lifecycle does not start open')
+      await accounts.click()
+      await accountNews.waitFor({ state: 'detached' })
+      assert(await inboxLifecycle.getAttribute('aria-expanded') === 'true', 'Accounts folded Lifecycle')
+      await page.reload({ waitUntil: 'domcontentloaded' })
+      await accounts.waitFor()
+      assert(await accounts.getAttribute('aria-expanded') === 'false', 'Reload reopened Accounts')
+      assert(await inboxLifecycle.getAttribute('aria-expanded') === 'true', 'Reload changed independent Lifecycle')
+      await inboxLifecycle.click()
+      await inboxLead.waitFor({ state: 'detached' })
+      await page.reload({ waitUntil: 'domcontentloaded' })
+      assert(await accounts.getAttribute('aria-expanded') === 'false', 'Lifecycle changed Accounts')
+      assert(await inboxLifecycle.getAttribute('aria-expanded') === 'false', 'Reload reopened Inbox Lifecycle')
+      await accounts.click()
+      await accountNews.waitFor()
+      await inboxLifecycle.click()
+      await inboxLead.waitFor()
+      const indentation = await inboxLifecycle.evaluate((fold) => {
+        const chevron = fold.querySelector('.sidebar-menu-chevron').getBoundingClientRect()
+        const guide = fold.parentElement.querySelector('.sidebar-menu-children')
+        const stage = guide.querySelector('.clients-lifecycle-icon').getBoundingClientRect()
+        const stageLabel = guide.querySelector('[data-menu-part="label"]').getBoundingClientRect()
+        const foldLabel = fold.querySelector('[data-menu-part="label"]').getBoundingClientRect()
+        return {
+          chevronCentre: chevron.left + chevron.width / 2,
+          guideLeft: guide.getBoundingClientRect().left,
+          guideBorder: getComputedStyle(guide).borderLeftWidth,
+          iconLeft: stage.left,
+          labelLeft: stageLabel.left,
+          foldLabelLeft: foldLabel.left,
+        }
+      })
+      assert(Math.abs(indentation.guideLeft - indentation.chevronCentre - 1) < 1,
+        `Lifecycle guide is not beneath its chevron: ${JSON.stringify(indentation)}`)
+      assert(indentation.guideBorder === '1px', 'Lifecycle guide is missing')
+      assert(indentation.iconLeft > indentation.chevronCentre && indentation.labelLeft > indentation.foldLabelLeft,
+        'Lifecycle stages are not indented under their category')
       const colours = await menu.locator('.clients-lifecycle-icon').evaluateAll((icons) =>
         icons.map((icon) => getComputedStyle(icon).color))
       assert(colours.length === 4 && new Set(colours).size === 2,
@@ -126,11 +186,14 @@ try {
       await page.reload({ waitUntil: 'domcontentloaded' })
       await contacts.waitFor()
       assert(await contacts.getAttribute('aria-expanded') === 'false', 'Reload reopened Contacts')
-      await menu.getByRole('button', { name: 'Add contact', exact: true }).click()
-      const dialog = page.getByRole('dialog', { name: 'Add contact', exact: true })
+      await menu.getByRole('button', { name: 'Add to Contacts', exact: true }).click()
+      await page.getByRole('menuitem', { name: 'New list', exact: true }).waitFor()
+      await page.getByRole('menuitem', { name: 'Add contacts', exact: true }).click()
+      const dialog = page.getByRole('dialog', { name: 'Add contacts', exact: true })
       await dialog.waitFor()
       await dialog.getByLabel(/^Name\s*\*?$/).waitFor()
-      assert(await dialog.getByRole('combobox').count() === 0, 'Creation asks for a team already selected in the shell')
+      assert(await dialog.getByRole('combobox', { name: /team/i }).count() === 0,
+        'Creation asks for a team already selected in the shell')
       assert(page.url() === before, 'The Contacts plus left the current screen')
       await page.screenshot({ path: join(shots, `clients-menu-add-${width}.png`), fullPage: true })
       await page.keyboard.press('Escape')
@@ -139,6 +202,14 @@ try {
       assert(await contacts.getAttribute('aria-expanded') === 'false', 'Creation reopened a collapsed Contacts section')
       await contacts.click()
       await contactsAll.waitFor()
+
+      await list.click()
+      await page.waitForURL((url) => url.searchParams.get('list') === listId)
+      await page.getByRole('heading', { name: 'Spring newsletter', exact: true }).waitFor()
+      if (width >= 768) assert(await list.getAttribute('aria-current') === 'page', 'The open list is not selected')
+      await page.screenshot({ path: join(shots, `clients-list-${width}.png`), fullPage: true })
+      await page.goto(`${adminUrl}/comms`, { waitUntil: 'domcontentloaded' })
+      await menu.waitFor()
 
       for (const [destination, path] of [[dashboard, '/comms/dashboard']]) {
         const origin = page.url()
@@ -191,6 +262,12 @@ try {
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth)
       assert(!overflow, `${width}px layout overflows horizontally`)
       assert(errors.length === 0, `Browser errors: ${errors.join('; ')}`)
+    } catch (error) {
+      await page.screenshot({ path: join(shots, `clients-menu-failed-${width}.png`), fullPage: true })
+      process.stderr.write(`Clients menu failed at ${width}px on ${page.url()}: ${errors.join('; ')}\n`)
+      process.stderr.write(`${diagnostics.join('\n')}\n`)
+      process.stderr.write(`${(await page.locator('body').innerText()).slice(0, 4_000)}\n`)
+      throw error
     } finally {
       await context.close()
     }

@@ -13,6 +13,23 @@ state changes, dispositions, fenced replies, drafts, saved replies and #939's
 tablet fit all keep their current contracts. This is a layout and density
 change plus the small API additions it needs.
 
+**As built (sender inbox, 2026-10-13):** email conversations now share one
+second-column row per canonical sender within the selected team. Grouping
+precedes pagination and spans mailboxes unless an account filter is selected;
+non-email and identity-less conversations keep their individual rows. A sender
+row aggregates unread messages, the latest preview and the oldest outstanding
+reply, and names its source conversation count. Menu counts still count source
+conversations, so they can exceed the number of grouped rows.
+
+Opening a sender shows incoming emails, replies and agent activity oldest first,
+starts at the bottom and follows new content while the reader is at the bottom.
+The bottom **Ask agent** composer can address all available incoming emails or
+an exact selection in click order. The agent prepares replies in the existing
+review cards; posting an instruction does not send an email. Each email links to
+its original conversation for the individual controls below. The current
+behavior and verification contract is [sender inbox and reviewed email
+replies](../../testing/sender-inbox.md).
+
 ## 1. Decisions
 
 - **Sort is one icon button with no label.** It opens a menu with three
@@ -21,7 +38,8 @@ change plus the small API additions it needs.
   this browser and becomes the person's default. A first visit starts on
   Waiting longest. Sort is a per-browser preference, not URL state.
 - **The Inbox shows open conversations unless asked otherwise.** A missing
-  `state` means `open`, so the counts in the menu equal the rows they open.
+  `state` means `open`. Menu counts measure source conversations; sender
+  grouping can combine several of them into one row.
   **All states** is an explicit choice in the state menu.
 - **The account filter leaves the list header.** The menu's Accounts rows
   already set `endpoint`, and the active account shows as a removable chip.
@@ -112,8 +130,11 @@ Inbox · All            [Open ▾]  [⇅]  [⌕]
   queue's name and search, as Respond.io's list lays them out (the one row
   truncated the control at the queue's narrow widths); its menu holds both as two radio
   groups, and its name for assistive tech is "Show: {state}, sorted by
-  {order}" — and an **Unreplied** switch beside it is the Needs reply state:
-  on narrows to it, off returns to Open. Search is unchanged
+  {order}" — and an **Unreplied** switch beside it adds an independent positive
+  filter: on shows only conversations with an outstanding incoming reply;
+  off includes replied and unreplied within the chosen state and other filters.
+  The URL stores `unreplied=true`, sent as `onlyUnreplied=true` to the API.
+  It never replaces the status choice or selects replied-only. Search is unchanged
   ([review](../2026-10-10-clients-first-run-review.md) §6a).
 
 **Row**, about 76px, the whole row one link:

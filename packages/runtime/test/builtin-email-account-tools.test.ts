@@ -143,18 +143,19 @@ test('email Clients access exposes explicit named roles and compatible strict he
     { accountId, agentId, allowed: true })
   assert.throws(() => parseEmailAccountToolArgs('email_account_clients_access', { accountId, allowed: true }))
   assert.throws(() => parseEmailAccountToolArgs('email_account_clients_access', { accountId, password: 'secret' }))
-  for (const mode of ['on_request', 'draft', 'auto', null]) {
+  for (const mode of ['on_request', 'draft', null]) {
     assert.deepEqual(parseEmailAccountToolArgs('email_account_clients_access', { accountId, agentId, mode }),
       { accountId, agentId, mode })
   }
   assert.throws(() => parseEmailAccountToolArgs('email_account_clients_access', { accountId, mode: 'auto' }))
+  assert.throws(() => parseEmailAccountToolArgs('email_account_clients_access', { accountId, agentId, mode: 'auto' }))
   assert.throws(() => parseEmailAccountToolArgs('email_account_clients_access', { accountId, agentId,
     allowed: true, mode: 'auto' }))
   assert.throws(() => parseEmailAccountToolArgs('email_account_clients_access', { accountId, agentId, mode: 'responder' }))
   const definition = EMAIL_ACCOUNT_TOOL_DEFINITIONS.find((tool) => tool.id === 'email_account_clients_access')!
   assert.equal(definition.requiresLiveRequester, true)
   assert.match(definition.description, /Only one draft\/auto responder/)
-  assert.match(definition.description, /exact clients.reply customer wake/)
+  assert.match(definition.description, /fresh server-bound customer-question answer wake/)
 
 })
 

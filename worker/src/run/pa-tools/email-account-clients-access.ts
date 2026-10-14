@@ -1,5 +1,5 @@
 import { prepareUoaEntitlementRead, resolveLiveEntitlementDecision } from '@nessie/runtime'
-import { CommsAgentModeSchema, isAdminRole, mailAutomationTeamSettings, resolveMailAutomationAction } from '@nessie/schemas'
+import { EmailCommsAgentModeSchema, isAdminRole, mailAutomationTeamSettings, resolveMailAutomationAction } from '@nessie/schemas'
 import {
   authorizeCommsEndpointReader, findAgentChannelRole, listCommsEndpointAgentCandidates,
   listCommsEndpointAgents, setCommsEndpointAgentAccess,
@@ -52,7 +52,7 @@ export const runEmailAccountClientsAccessTool = async (
       throw new Error('Choose an eligible shared agent from this Clients channel’s candidates.')
     }
     const mode = legacyHelper ? args.allowed ? 'on_request' : null
-      : args.mode !== undefined ? CommsAgentModeSchema.nullable().parse(args.mode) : current?.mode
+      : args.mode !== undefined ? EmailCommsAgentModeSchema.nullable().parse(args.mode) : current?.mode
     if (mode === undefined) throw new Error('Add this agent to Clients before configuring its question channel.')
     await setCommsEndpointAgentAccess(context.prisma, { organizationId: member.organizationId,
       endpointId: endpoint.id, agentId, actorUserId: member.userId, mode, readerAuthority,
@@ -89,8 +89,9 @@ export const runEmailAccountClientsAccessTool = async (
       questionToolDefaultEnabled: true,
       ...(selectedAgent ? { questionToolPolicy: selectedAgent.questionToolPolicy,
         questionToolSettingsUrl: `/admin/agents/${selectedAgent.agentId}?tab=access` } : {}),
-      helperRepliesRequireHumanApproval: true, automaticRepliesRequireCustomerWake: true, incomingMailActions,
-      automaticRepliesSubjectToDisclosureChecks: true, automaticRepliesSubjectToReplyLimits: true,
-      allowedModes: ['on_request', 'draft', 'auto'],
+      helperRepliesRequireHumanApproval: true, ordinaryEmailRepliesRequireHumanSend: true, incomingMailActions,
+      questionAnswerRepliesRequireExactFreshWake: true, questionAnswerRepliesRequireHumanShare: true,
+      questionAnswerRepliesSubjectToDisclosureChecks: true, questionAnswerRepliesSubjectToReplyLimits: true,
+      allowedModes: ['on_request', 'draft'],
       ...(args.agentId ? { selectedAgent: selectedAgent ?? null } : {}) }) }
 }

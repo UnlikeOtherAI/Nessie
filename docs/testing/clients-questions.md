@@ -2,7 +2,9 @@
 
 The owning setup is **Clients → Channels → account → Agents → Ask colleagues in**.
 Its channel link opens the project conversation where the colleague answers the
-card. `email_account_clients_access` mirrors this exact named-agent target;
+card. Choose **Draft**, not On request, for ordinary customer intake. Ordinary
+drafts require human Send; there is no unrestricted automatic email role.
+`email_account_clients_access` mirrors this exact named-agent target;
 `clients_ask` is the responder's ordinary shared question tool, enabled by default unless its agent policy disables it. See
 [connected mailboxes](../standards/connected-mailboxes.md#customer-questions-in-a-project-channel).
 
@@ -13,11 +15,19 @@ signed-read receipts, the send gate and a local SMTP transport. It checks:
 
 - A project document has no answer; its protected provenance remains in the first
   run. The intentional colleague answer alone becomes the customer's note. A
-  fresh `clients.reply` wake can answer automatically while arbitrary project
+  fresh, durably bound `clients.reply` answer wake can reply without another Send while arbitrary project
   context still requires disclosure review.
 - A quick answer pends behind the original run rather than disappearing. Two
   racing presses share once, and the exact original-thread SMTP reply and replay
   send once.
+- The stored question names its exact server-created kickoff; only its first
+  fresh run can use the answer permission. A generic run with the same receipt,
+  an ordinary Share-style card, a copied kickoff pointer or a resumed run cannot.
+  The actual rerendered Draft kickoff describes this narrow scope to the model.
+- The queued answer rechecks target, manager, role, staff, recipient, latest
+  customer request and receipt fences before transport. The final locked SMTP
+  admission reuses proofs prepared before locks. Ordinary/legacy email still
+  needs its exact consumed human Send decision.
 - Simultaneous customers receive separate question cards and answer notes.
   Incidental channel chatter never releases an answer. Czech, slang and misspelled
   inputs are ordinary data; no content classifier decides any admission.
@@ -36,3 +46,11 @@ target selection, the canonical channel doorway, mode-edit preservation, exactly
 one answer field, required-field refusal, exact share arguments and the honest
 “answer shared; agent resuming” state. Desktop 1280 and phone 390 screenshots are
 saved outside the checkout. Browser suites remain outside CI.
+
+The existing selector help and card subtitle say before activation that sharing
+authorizes this agent to use this answer for the named customer without another
+Send. The card shows the receiving mailbox, exact recipient, original subject,
+customer message and question. Only a signed-in human with current selected-team
+access who can read that configured channel may share; it gives no blanket
+project disclosure or ongoing sending grant. An expired/changed question must
+be asked again, and unrelated private/project material still needs review.

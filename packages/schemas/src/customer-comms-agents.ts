@@ -1,6 +1,7 @@
 import { z } from 'zod'
+import { MAX_PAGE_LIMIT } from './api.js'
 
-import { AgentVisibilitySchema } from './team-records.js'
+import { AgentVisibilitySchema, ChannelRecordSchema } from './team-records.js'
 
 /**
  * Agents on a Clients channel (docs/plans/2026-09-28-comms/meta-channel-agents.md).
@@ -9,12 +10,18 @@ import { AgentVisibilitySchema } from './team-records.js'
  */
 export const CommsAgentModeSchema = z.enum(['on_request', 'draft', 'auto'])
 export type CommsAgentMode = z.infer<typeof CommsAgentModeSchema>
+/** Ordinary Clients email prepares drafts; a legacy auto row grants no standing send authority. */
+export const EmailCommsAgentModeSchema = z.enum(['on_request', 'draft'])
 
 /** The run purpose of a customer's wake. */
 export const CLIENTS_REPLY_PURPOSE = 'clients.reply'
 
 export const COMMS_AGENT_WAKE_TOPIC = 'comms.agent.wake'
-export const CommsAgentWakeJobPayloadSchema = z.object({ conversationId: z.string().uuid() })
+export const CommsAgentWakeJobPayloadSchema = z.object({
+  conversationId: z.string().uuid(),
+  /** Server-created Share answer wake; ordinary resume requests never supply this. */
+  questionAnswerId: z.string().uuid().optional(),
+})
 export type CommsAgentWakeJobPayload = z.infer<typeof CommsAgentWakeJobPayloadSchema>
 
 /** Automatic replies one conversation may receive before it pauses for a person. */
@@ -77,3 +84,21 @@ export const CommsAutomationSchema = z.object({
   canResume: z.boolean(),
 })
 export type CommsAutomation = z.infer<typeof CommsAutomationSchema>
+
+/** The read-only internal activity surface belonging to one Clients account. */
+export const CommsAccountActivitySchema = z.object({
+  label: z.string(), channel: ChannelRecordSchema,
+  threadId: z.string().uuid(), agentId: z.string().uuid().nullable(),
+}).strict()
+export type CommsAccountActivity = z.infer<typeof CommsAccountActivitySchema>
+
+/** Metadata only: internal kickoff prompts never appear in an account's history. */
+export const CommsActivityThreadSchema = z.object({
+  id: z.string().uuid(), title: z.string().nullable(), createdAt: z.string().datetime(),
+  lastUpdateAt: z.string().datetime().nullable(),
+}).strict()
+export type CommsActivityThread = z.infer<typeof CommsActivityThreadSchema>
+export const CommsActivityHistorySchema = z.object({
+  label: z.string(), threads: z.array(CommsActivityThreadSchema).max(MAX_PAGE_LIMIT),
+}).strict()
+export type CommsActivityHistory = z.infer<typeof CommsActivityHistorySchema>

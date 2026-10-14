@@ -89,6 +89,7 @@ export const dispatchClaimedDraft = async (
   draftActionId: string,
   deps: GmailDraftDeps,
   validationClaimedAt?: Date,
+  authorizeAgentSend?: () => Promise<boolean>,
 ): Promise<SendDraftResult> => {
   const now = deps.now?.() ?? new Date()
   const claimed = await prisma.gmailDraftAction.updateMany({
@@ -107,6 +108,12 @@ export const dispatchClaimedDraft = async (
   })
   if (claimed.count !== 1) throw new GmailDraftError('DRAFT_NOT_SENDABLE')
   const row = await prisma.gmailDraftAction.findUniqueOrThrow({ where: { id: draftActionId } })
+  if ((!validationClaimedAt && row.heldHumanSendFingerprint !== row.contentFingerprint)
+    || (authorizeAgentSend && !await authorizeAgentSend())) {
+    await prisma.gmailDraftAction.updateMany({ where: { id: row.id, state: 'dispatching', claimedAt: now },
+      data: { state: 'draft', claimedAt: null, sendAfter: null, heldHumanSendFingerprint: null } })
+    throw new GmailDraftError('DRAFT_NOT_SENDABLE', 'human Send approval is required')
+  }
   if (!row.providerDraftId) {
     await prisma.gmailDraftAction.updateMany({
       where: { id: row.id, state: 'dispatching' },
@@ -128,7 +135,7 @@ export const dispatchClaimedDraft = async (
     // its own status read.
     await prisma.gmailDraftAction.updateMany({
       where: { id: row.id, state: 'dispatching' },
-      data: { state: 'draft', claimedAt: null, sendAfter: null },
+      data: { state: 'draft', claimedAt: null, sendAfter: null, heldHumanSendFingerprint: null },
     })
     throw error
   }
@@ -147,10 +154,15 @@ export const dispatchClaimedDraft = async (
     // safe, and forces the next attempt to validate the provider version.
     await prisma.gmailDraftAction.updateMany({
       where: { id: row.id, state: 'dispatching' },
-      data: { state: 'draft', claimedAt: null, sendAfter: null },
+      data: { state: 'draft', claimedAt: null, sendAfter: null, heldHumanSendFingerprint: null },
     })
     if (error instanceof GmailDraftError) throw error
     throw new GmailDraftError('PROVIDER_FAILED', (error as Error).message)
+  }
+  if (authorizeAgentSend && !await authorizeAgentSend()) {
+    await prisma.gmailDraftAction.updateMany({ where: { id: row.id, state: 'dispatching', claimedAt: now },
+      data: { state: 'draft', claimedAt: null, sendAfter: null, heldHumanSendFingerprint: null } })
+    throw new GmailDraftError('DRAFT_NOT_SENDABLE', 'human Send approval is required')
   }
   let sent
   let providerStarted = false

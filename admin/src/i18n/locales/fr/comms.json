@@ -17,7 +17,8 @@
     "mergeSuggestions": "Suggestions de fusion",
     "lifecycle": "Cycle de vie",
     "crmRecords": "Fiches",
-    "businessesAll": "Toutes"
+    "businessesAll": "Toutes",
+    "lists": "Listes"
   },
   "accounts": {
     "title": "Canaux",
@@ -313,12 +314,22 @@
     "stageCount": "{{count}} clients à cette étape",
     "expand": "Développer {{name}}",
     "collapse": "Réduire {{name}}",
+    "attentionCount": "Nouvelles conversations nécessitant votre attention : {{count}}",
     "reorderMailbox": "Déplacer {{label}}",
     "reorderInstructions": "Appuyez sur Espace pour sélectionner une boîte mail, déplacez-la avec les flèches, puis appuyez sur Espace pour la déposer. Échap annule le déplacement.",
     "reorderPosition": "{{label}}, position {{position}} sur {{total}}.",
     "reorderCancelled": "Déplacement de {{label}} annulé.",
     "expandRecords": "Développer les enregistrements",
-    "collapseRecords": "Réduire les enregistrements"
+    "collapseRecords": "Réduire les enregistrements",
+    "addContacts": "Ajouter des contacts",
+    "newList": "Nouvelle liste",
+    "contactsMenu": "Ajouter aux Contacts",
+    "renameList": "Renommer",
+    "deleteList": "Supprimer la liste",
+    "listMenu": "Plus pour {{name}}",
+    "listCount_one": "{{count}} contact dans cette liste",
+    "listCount_other": "{{count}} contacts dans cette liste",
+    "listCount": "{{count}} contacts dans cette liste"
   },
   "chips": {
     "label": "Filtres actifs",
@@ -534,11 +545,20 @@
     "anAgent": "L’agent",
     "questionChannelFor": "Demander aux collègues dans · {{agent}}",
     "questionOff": "Ne pas demander dans un canal du projet",
-    "questionHelp": "Les collègues peuvent partager une réponse pour le client indiqué. L’agent reprend ensuite sa réponse.",
+    "questionHelp": "Les collègues peuvent partager une réponse pour le client indiqué. Ce partage autorise l’agent à répondre avec cette réponse sans cliquer de nouveau sur Envoyer.",
     "questionOpen": "Ouvrir le canal des questions",
     "questionUnavailable": "Le canal des questions enregistré n’est plus disponible.",
     "questionToolDisabled": "Les questions aux collègues sont désactivées pour cet agent. Activez son outil de questions dans",
-    "questionTools": "Outils de l’agent"
+    "questionTools": "Outils de l’agent",
+    "emailIntro": "Les agents préparent des réponses pour {{label}}. Vérifiez les e-mails proposés et envoyez-les vous-même.",
+    "emailModes": {
+      "on_request": "Sur demande",
+      "draft": "Brouillon"
+    },
+    "emailModeHelp": {
+      "on_request": "Lit et prépare des brouillons sur demande. Vérifiez l’e-mail et appuyez vous-même sur Envoyer.",
+      "draft": "Prépare des réponses aux nouveaux messages. Vérifiez chaque e-mail et appuyez vous-même sur Envoyer."
+    }
   },
   "agentLine": {
     "on": "Réponses automatiques activées · {{agent}}",
@@ -557,7 +577,17 @@
     "openChannel": "Ouvrir le canal",
     "activity": "Activité de l’agent",
     "noResponder": "Plus aucun agent ne répond sur ce canal, les réponses automatiques ne peuvent donc pas reprendre.",
-    "changed": "La conversation a changé. Vérifiez le dernier message et réessayez."
+    "changed": "La conversation a changé. Vérifiez le dernier message et réessayez.",
+    "emailOnRequest": "{{agent}} prépare des brouillons sur demande · une personne appuie sur Envoyer",
+    "emailOnDraft": "{{agent}} prépare des brouillons · une personne appuie sur Envoyer",
+    "emailWorking": "{{agent}} prépare un brouillon d’e-mail…",
+    "emailAwaitingApproval": "{{agent}} a préparé un e-mail à vérifier et envoyer",
+    "emailPausedByPerson": "Préparation des brouillons en pause",
+    "emailPausedLimit": "Préparation des brouillons en pause",
+    "emailLimitDetail": "La reprise prépare de nouveaux brouillons. Une personne doit toujours appuyer sur Envoyer pour chaque e-mail.",
+    "emailPausedAuthority": "Brouillons en pause : aucun gestionnaire de ce compte n’a autorisé l’agent",
+    "emailResume": "Reprendre les brouillons",
+    "emailNoResponder": "Plus aucun agent ne prépare de brouillons pour ce compte ; la préparation ne peut donc pas reprendre."
   },
   "attachments": {
     "image": "Photo",
@@ -599,7 +629,7 @@
       },
       "agents": {
         "title": "Des agents qui répondent",
-        "body": "Un agent lit les documents et les réponses enregistrées de votre équipe, puis aide à la demande, prépare des brouillons à approuver ou répond seul. Vous décidez pour chaque canal."
+        "body": "Les agents utilisent les documents et les réponses enregistrées de votre équipe pour aider sur demande ou préparer des réponses. Un e-mail attend toujours qu’une personne appuie sur Envoyer ; sur les autres canaux, vous pouvez autoriser les réponses automatiques."
       },
       "records": {
         "title": "À qui vous parlez",
@@ -621,7 +651,7 @@
       },
       "answer": {
         "title": "Décider qui répond",
-        "body": "Les membres de l’équipe répondent depuis la boîte de réception. Un agent peut aider aussi : il lit vos documents et vos réponses enregistrées, puis aide à la demande, prépare des brouillons à approuver ou répond seul.",
+        "body": "Les personnes répondent depuis la boîte de réception. Les agents peuvent préparer des e-mails qu’une personne vérifie et envoie ; sur les autres canaux, vous pouvez aussi autoriser les réponses automatiques.",
         "open": "Choisir qui répond sur {{channel}}",
         "docs": "Écrire ce que les agents doivent savoir",
         "replies": "Réponses enregistrées",
@@ -720,5 +750,28 @@
     "billingUnavailable": "Les SMS prépayés ne sont pas configurés sur ce serveur Nessie : rien n’a été envoyé.",
     "unavailable": "Ce numéro ne peut pas envoyer vers cette destination pour le moment : rien n’a été envoyé.",
     "failed": "Le SMS n’a pas pu être envoyé. Réessayez."
+  },
+  "sender": {
+    "conversations": "{{count}} conversations",
+    "askAgent": "Demander à {{agent}}",
+    "selected": "{{count}} e-mails sélectionnés",
+    "all": "Les {{count}} e-mails",
+    "clear": "Effacer la sélection",
+    "instructions": "Instructions pour l’agent",
+    "placeholder": "Dites à l’agent ce qu’il doit vérifier et comment répondre à ces e-mails…",
+    "prepare": "Préparer la réponse",
+    "noAgent": "Ajoutez un agent de réponse dans les paramètres de ce canal e-mail.",
+    "select": "Sélectionner l’e-mail : {{subject}}",
+    "openConversation": "Ouvrir la conversation",
+    "retry": "Réessayer l’instruction",
+    "retryHelp": "Réessayez de récupérer cette instruction avant de la modifier.",
+    "replyTarget": "E-mail auquel répondre"
+  },
+  "activityHistory": {
+    "work": "Travail",
+    "started": "Début",
+    "updated": "Dernière mise à jour {{date}}",
+    "noUpdates": "Aucune nouvelle de l’agent pour le moment.",
+    "open": "Ouvrir {{title}}"
   }
 }

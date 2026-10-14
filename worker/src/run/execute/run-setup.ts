@@ -1,3 +1,4 @@
+import { loadRunAlwaysSkills } from './run-skill-admission.js'
 import { isUnattendedMailAutomation } from './mail-automation-outcome.js'
 import { prepareContinuationBrowserSessions } from '../browser-cloud/continuation-sessions.js'
 import { privateTodoRecallScopeForTools } from './agent-todo-disclosure.js'
@@ -93,6 +94,7 @@ export const prepareRunExecution = async (
   context.mailAutomation = await isUnattendedMailAutomation(deps, payload, context)
   context.emailTriggerReply = await loadEmailReplyConfinement(deps.prisma, context, payload) ?? undefined
   if (!context.emailTriggerReply) {
+    await loadRunAlwaysSkills(deps.prisma, context)
     await prepareContinuationBrowserSessions(deps.cloudBrowser, context.run.continuationOfRunId)
   }
   // The reader needs nothing tool admission decides, and tool admission never

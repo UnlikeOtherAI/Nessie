@@ -171,6 +171,50 @@ runDatabaseTest('a rolled-back arrival is read once after a worker drains during
   await h.deliver(started.runId)
 })
 
+runDatabaseTest('a worker killed while appending reads the arrival once, after the successor resumes', async (t) => {
+  const h = await useHarness()
+  const room = await h.seedRoom(t, 2)
+  const [, bob] = room.people as [string, string]
+  const earlier = await h.post(room, { content: 'kolik stala faktura za brezen??', userId: bob })
+  const started = await h.startRun(room, 'Reconcile the bank feed against the bills.')
+  h.script(
+    [
+      catalogTurn('Opening the bank feed.', 'arrivals-crash-first'),
+      catalogTurn('Matching the bills.', 'arrivals-crash-second', { cursor: 0 }),
+      { text: 'Reconciled.' },
+    ],
+    async (_body, index) => {
+      if (index === 0) await h.post(room, { content: BOB, rootMessageId: earlier, userId: bob })
+    },
+  )
+
+  const abort = new AbortController()
+  await assert.rejects(
+    () => h.executeRunJob(
+      { ...h.pipeline.deps, prisma: killedAtTheCheckpoint(h.pipeline.prisma, () => abort.abort()) },
+      started.payload,
+      { attempt: 1, maxAttempts: 3 },
+      { signal: abort.signal },
+    ),
+    (error: unknown) => error instanceof h.RunDrainedError,
+  )
+  assert.deepEqual(await messageChunks(h.prisma, started.runId), [], 'no chunk outlives the rolled-back append')
+  const crashState = await h.loadCrashCheckpoint(h.prisma, started.runId)
+  assert.ok(crashState && !JSON.stringify(crashState.messages).includes(BOB))
+  assert.equal(crashState.iterations, 1, 'drain keeps the settled iteration before the rolled-back arrival')
+  assert.equal(h.requests.length, 1, 'the draining attempt never starts a second inference')
+
+  const before = h.requests.length
+  await h.executeRunJob(h.pipeline.deps, started.payload, { attempt: 2, maxAttempts: 3 })
+
+  assert.equal((await h.prisma.run.findUniqueOrThrow({ where: { id: started.runId } })).status, 'completed')
+  const successor = h.requests.slice(before)
+  assert.ok(successor.length >= 2)
+  for (const request of successor) assert.equal(occurrences(request, BOB), 1, 'appended once, and kept')
+  assert.equal((await messageChunks(h.prisma, started.runId)).length, 1)
+  await h.deliver(started.runId)
+})
+
 runDatabaseTest('an arrival the run may not read is the placeholder, with no thought-log row', async (t) => {
   const h = await useHarness()
   const room = await h.seedRoom(t)

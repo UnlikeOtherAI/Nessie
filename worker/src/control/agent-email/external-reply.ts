@@ -81,17 +81,9 @@ export const assertExternalReplyDelivery = async (prisma: PrismaClient, message:
 }): Promise<void> => {
   const durable = message.sendContext && typeof message.sendContext === 'object' && !Array.isArray(message.sendContext)
     && 'frozenEmailSend' in message.sendContext ? message.sendContext.frozenEmailSend : undefined
+  if (message.sentByRunId && !durable) throw new Error('An agent email requires a frozen reviewed draft.')
   if (!message.approvalId) {
-    if (!durable) return
-    const binding = HostedEmailSourceBindingSchema.parse(durable)
-    if (binding.scope === 'external_draft') throw new Error('An external email reply requires approval.')
-    if (message.mailboxId !== binding.mailboxId
-      || (binding.conversationId && message.conversationId !== binding.conversationId)) throw new Error('Wrong email binding.')
-    assertFrozenOutboundFiles(binding.attachments ?? [], message.outboundAttachments ?? [])
-    const args = { to: [], cc: [], bcc: [], subject: message.subject, text: message.textBody,
-      frozenEmailSend: { ...binding, originalArgs: { text: message.textBody } } }
-    const prepared = await prepareFrozenEmailAuthority(prisma, args)
-    await prisma.$transaction((tx) => lockExternalEmailSources(tx, args, prepared))
+    if (durable || message.sentByRunId) throw new Error('An agent email requires explicit human approval.')
     return
   }
   const approval = await prisma.approvalRequest.findUnique({ where: { id: message.approvalId }, select: {

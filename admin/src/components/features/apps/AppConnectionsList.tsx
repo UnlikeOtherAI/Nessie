@@ -190,14 +190,16 @@ export const AppConnectionsList = ({
         })}
       </ul>
       <div className="flex flex-wrap gap-2">
-        <button
-          className="admin-button admin-button-secondary"
-          data-testid="app-connect-another"
-          onClick={onConnectAnother}
-          type="button"
-        >
-          {appText('detail.connectAnother')}
-        </button>
+        {app.availableForNewConnections ? (
+          <button
+            className="admin-button admin-button-secondary"
+            data-testid="app-connect-another"
+            onClick={onConnectAnother}
+            type="button"
+          >
+            {appText('detail.connectAnother')}
+          </button>
+        ) : null}
         {onRemoveAll && appCanBeRemoved(app) ? (
           <button
             className="admin-button admin-button-secondary admin-button-danger"

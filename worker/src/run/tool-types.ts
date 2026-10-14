@@ -87,6 +87,8 @@ export type AgenticToolResult = {
 }
 
 export type BuiltinToolRuntimeContext = {
+  admittedSkillIds?: readonly string[]
+  admittedSkillReleases?: Readonly<Record<string, string>>
   /** Internal transport seam; owner, identity and fresh selected-team checks still run. */
   kelpieAccessDeps?: import('@nessie/runtime').ResolveLiveEntitlementsDeps
   signal?: AbortSignal
@@ -107,8 +109,6 @@ export type BuiltinToolRuntimeContext = {
   hostedEmailSend?: import('./execute/hosted-email-send.js').HostedEmailSendCapability
   gmailDraftSendApproved?: true
   ticketPublicationReceipt?: import('@nessie/team-admin').TicketPublicationReceipt
-  /** Standing consent already resolved by the authorization chokepoint. */
-  gmailDraftSendStandingAuthorized?: true
   /** Exact one-message disclosure share admitted by the run authorizer. */
   disclosureShareAuthorized?: true
   channel: {

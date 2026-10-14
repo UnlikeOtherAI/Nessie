@@ -17,7 +17,8 @@
     "mergeSuggestions": "Návrhy sloučení",
     "lifecycle": "Životní cyklus",
     "crmRecords": "Záznamy",
-    "businessesAll": "Všechny"
+    "businessesAll": "Všechny",
+    "lists": "Seznamy"
   },
   "accounts": {
     "title": "Kanály",
@@ -318,12 +319,23 @@
     "stageCount": "{{count}} zákazníků v této fázi",
     "expand": "Rozbalit {{name}}",
     "collapse": "Sbalit {{name}}",
+    "attentionCount": "Nové konverzace vyžadující pozornost: {{count}}",
     "reorderMailbox": "Přesunout {{label}}",
     "reorderInstructions": "Stisknutím mezerníku vyberte schránku, šipkami ji přesuňte a mezerníkem ji umístěte. Klávesou Escape přesun zrušíte.",
     "reorderPosition": "{{label}}, pozice {{position}} z {{total}}.",
     "reorderCancelled": "Přesun schránky {{label}} zrušen.",
     "expandRecords": "Rozbalit záznamy",
-    "collapseRecords": "Sbalit záznamy"
+    "collapseRecords": "Sbalit záznamy",
+    "addContacts": "Přidat kontakty",
+    "newList": "Nový seznam",
+    "contactsMenu": "Přidat do Kontaktů",
+    "renameList": "Přejmenovat",
+    "deleteList": "Smazat seznam",
+    "listMenu": "Další možnosti pro {{name}}",
+    "listCount_one": "{{count}} kontakt v tomto seznamu",
+    "listCount_few": "{{count}} kontakty v tomto seznamu",
+    "listCount_other": "{{count}} kontaktů v tomto seznamu",
+    "listCount": "{{count}} kontaktů v tomto seznamu"
   },
   "chips": {
     "label": "Aktivní filtry",
@@ -542,11 +554,20 @@
     "anAgent": "Agent",
     "questionChannelFor": "Zeptat se kolegů v · {{agent}}",
     "questionOff": "Neptat se v projektovém kanálu",
-    "questionHelp": "Kolegové mohou sdílet odpověď pro uvedeného zákazníka. Agent pak pokračuje v odpovědi.",
+    "questionHelp": "Kolegové mohou sdílet odpověď pro uvedeného zákazníka. Sdílením povolí agentovi odpovědět s použitím této odpovědi bez dalšího stisknutí Odeslat.",
     "questionOpen": "Otevřít kanál pro dotazy",
     "questionUnavailable": "Uložený kanál pro dotazy už není dostupný.",
     "questionToolDisabled": "Dotazy kolegům jsou pro tohoto agenta vypnuté. Zapněte nástroj pro dotazy v",
-    "questionTools": "Nástrojích agenta"
+    "questionTools": "Nástrojích agenta",
+    "emailIntro": "Agenti připravují odpovědi pro {{label}}. Navržené e-maily zkontrolujte a odešlete sami.",
+    "emailModes": {
+      "on_request": "Na požádání",
+      "draft": "Koncept"
+    },
+    "emailModeHelp": {
+      "on_request": "Čte a připravuje koncepty na požádání. E-mail zkontrolujte a sami stiskněte Odeslat.",
+      "draft": "Připravuje odpovědi na nové zprávy. Každý e-mail zkontrolujte a sami stiskněte Odeslat."
+    }
   },
   "agentLine": {
     "on": "Automatické odpovědi zapnuté · {{agent}}",
@@ -565,7 +586,17 @@
     "openChannel": "Otevřít kanál",
     "activity": "Aktivita agenta",
     "noResponder": "Na tomto kanálu už neodpovídá žádný agent, takže automatické odpovědi nelze obnovit.",
-    "changed": "Konverzace se změnila. Zkontrolujte poslední zprávu a zkuste to znovu."
+    "changed": "Konverzace se změnila. Zkontrolujte poslední zprávu a zkuste to znovu.",
+    "emailOnRequest": "{{agent}} připravuje koncepty na požádání · Odeslat stiskne člověk",
+    "emailOnDraft": "{{agent}} připravuje koncepty · Odeslat stiskne člověk",
+    "emailWorking": "{{agent}} připravuje koncept e-mailu…",
+    "emailAwaitingApproval": "{{agent}} připravil e-mail ke kontrole a odeslání",
+    "emailPausedByPerson": "Příprava konceptů pozastavena",
+    "emailPausedLimit": "Příprava konceptů pozastavena",
+    "emailLimitDetail": "Obnovení připraví nové koncepty. Každý e-mail stále odesílá člověk tlačítkem Odeslat.",
+    "emailPausedAuthority": "Příprava konceptů pozastavena: žádný správce tohoto účtu agenta nepověřil",
+    "emailResume": "Obnovit přípravu konceptů",
+    "emailNoResponder": "Pro tento účet už žádný agent koncepty nepřipravuje, takže přípravu nelze obnovit."
   },
   "attachments": {
     "image": "Fotka",
@@ -608,7 +639,7 @@
       },
       "agents": {
         "title": "Agenti, kteří odpovídají",
-        "body": "Agent si přečte dokumenty a uložené odpovědi vašeho týmu a pak pomáhá na požádání, připravuje návrhy ke schválení nebo odpovídá sám. U každého kanálu rozhodujete vy."
+        "body": "Agenti používají dokumenty a uložené odpovědi vašeho týmu k pomoci na požádání nebo k přípravě odpovědí. E-mail vždy čeká na člověka, který stiskne Odeslat; na jiných kanálech můžete povolit automatické odpovědi."
       },
       "records": {
         "title": "S kým mluvíte",
@@ -630,7 +661,7 @@
       },
       "answer": {
         "title": "Rozhodněte, kdo odpovídá",
-        "body": "Lidé z týmu odpovídají ze Schránky. Může pomoct i agent: přečte si vaše dokumenty a uložené odpovědi a pak pomáhá na požádání, připravuje návrhy ke schválení nebo odpovídá sám.",
+        "body": "Lidé odpovídají z doručené pošty. Agenti mohou připravit e-mailové odpovědi ke kontrole a odeslání člověkem; na jiných kanálech můžete povolit i automatické odpovědi.",
         "open": "Zvolit, kdo odpovídá na {{channel}}",
         "docs": "Napsat, co mají agenti vědět",
         "replies": "Uložené odpovědi",
@@ -729,5 +760,28 @@
     "billingUnavailable": "Předplacené SMS nejsou na tomto serveru Nessie nastavené, nic nebylo odesláno.",
     "unavailable": "Toto číslo teď na tento cíl odesílat nemůže, nic nebylo odesláno.",
     "failed": "SMS se nepodařilo odeslat. Zkuste to znovu."
+  },
+  "sender": {
+    "conversations": "{{count}} konverzací",
+    "askAgent": "Požádat {{agent}}",
+    "selected": "{{count}} vybraných e-mailů",
+    "all": "Všech {{count}} e-mailů",
+    "clear": "Zrušit výběr",
+    "instructions": "Pokyny pro agenta",
+    "placeholder": "Řekněte agentovi, co má ověřit a jak na tyto e-maily odpovědět…",
+    "prepare": "Připravit odpověď",
+    "noAgent": "Pro přípravu odpovědí přidejte v nastavení e-mailového kanálu odpovídajícího agenta.",
+    "select": "Vybrat e-mail: {{subject}}",
+    "openConversation": "Otevřít konverzaci",
+    "retry": "Zkusit pokyn znovu",
+    "retryHelp": "Než pokyn upravíte, zkuste znovu ověřit jeho přijetí.",
+    "replyTarget": "Odpověď na tento e-mail"
+  },
+  "activityHistory": {
+    "work": "Práce",
+    "started": "Zahájeno",
+    "updated": "Poslední aktualizace {{date}}",
+    "noUpdates": "Agent zatím nepřidal žádnou aktualizaci.",
+    "open": "Otevřít {{title}}"
   }
 }

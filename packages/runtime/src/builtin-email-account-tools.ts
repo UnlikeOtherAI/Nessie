@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { CommsAgentModeSchema, MailAutomationSettingsInputSchema, SetMailSyncSettingsSchema } from '@nessie/schemas'
+import { EmailCommsAgentModeSchema, MailAutomationSettingsInputSchema, SetMailSyncSettingsSchema } from '@nessie/schemas'
 
 import type { BuiltinToolDefinition } from './builtin-tools-types.js'
 
@@ -44,7 +44,7 @@ const EmailAccountClientsAccessInputSchema = z.object({
   accountId: z.string().uuid(),
   agentId: z.string().uuid().optional(),
   allowed: z.boolean().optional(),
-  mode: CommsAgentModeSchema.nullable().optional(),
+  mode: EmailCommsAgentModeSchema.nullable().optional(),
   questionChannelId: z.string().uuid().nullable().optional(),
 }).strict().refine((input) => input.allowed === undefined && input.mode === undefined
     && input.questionChannelId === undefined || input.agentId !== undefined,
@@ -130,33 +130,34 @@ export const EMAIL_ACCOUNT_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
     description: 'Read Clients enrollment, current named-agent roles and eligible candidates for a shared mailbox '
       + 'the requesting person manages. Use accountId from email_account_list. Omit mode and allowed to inspect. '
       + 'With agentId, mode:on_request means Helps when asked, draft means Drafts for approval, '
-      + 'auto means Replies automatically, and null removes that named agent. '
+      + 'and null removes that named agent. Ordinary email requires a person’s Send, including legacy auto rows. '
       + 'Only one draft/auto responder is allowed; a conflict names the existing responder and changes nobody. '
       + 'Changing an existing responder requires its exact agentId and explicit mode; never silently replace it. '
       + 'Legacy allowed:true adds only a helper and allowed:false removes only a helper, refusing responder changes. '
       + 'Does not enroll or activate a Clients account. Mailbox/tool grants remain separate. '
       + 'An enrolled incoming reader uses clients_list/read/reply and a signed clients_read receipt. '
-      + 'Automatic replies use Clients incoming mail: Inbox must resolve to none here, including inherit '
+      + 'Clients incoming mail uses Inbox resolving to none here, including inherit '
       + 'with Whole mailbox none. A selected generic Inbox reader receives mail instead and suppresses the Clients wake. '
       + 'Readback reports saved/effective Inbox actions; use email_account_actions_read/set only for an explicit '
       + 'routing choice, preserving other folder settings. This role tool never clears an incoming reader. '
-      + 'Automatic replies require an exact clients.reply customer wake and existing disclosure/limit checks. '
+      + 'Only a fresh server-bound customer-question answer wake may reply without a second Send. '
       + 'Private or project-channel sources outside the customer activity scope still require human approval '
-      + 'after a colleague answers; auto never waives disclosure review. '
+      + 'after a colleague answers; sharing never waives disclosure review. '
       + 'questionChannelId explicitly selects one eligible bound project channel, or null disables questions. '
       + 'Readback lists the named agent’s questionChannels and clients_ask policy. Ensure clients_ask is enabled so a customer wake '
       + 'can post its exact question card there. Only a colleague’s explicit Share answer releases that submitted '
-      + 'answer for this customer and resumes Clients intake; it never imports channel history. '
+      + 'answer for this named customer and authorizes that exact reply without another Send; '
+      + 'it never imports channel history or creates standing email permission. '
       + 'clients_ask is enabled by default for an eligible shared agent unless its policy disables it; '
       + 'use the returned agent Access/Tools doorway to resolve an explicit denial, never invent another grant. '
-      + 'Generic mailbox, ticket or project-channel runs still need human approval even with auto; '
+      + 'Generic mailbox, ticket or project-channel runs still need human approval; '
       + 'never use ordinary mailbox_send or mailbox_compose to bypass the Clients sender fence.',
     inputSchema: EmailAccountClientsAccessInputSchema,
     parameters: { type: 'object', required: ['accountId'], properties: {
       accountId: { type: 'string', description: 'The shared mailbox accountId, not the Clients endpoint ID.' },
       agentId: { type: 'string', description: 'Eligible shared agent ID; required to change or remove any named role.' },
       allowed: { type: 'boolean', description: 'Legacy helper-only control; cannot be combined with mode.' },
-      mode: { type: ['string', 'null'], enum: ['on_request', 'draft', 'auto', null],
+      mode: { type: ['string', 'null'], enum: ['on_request', 'draft', null],
         description: 'Explicit named-agent role, or null to remove it. No silent primary responder replacement.' },
       questionChannelId: { type: ['string', 'null'], description: 'Eligible bound project question channel ID, '
         + 'or null to disable. Requires agentId; omission preserves the target. Cannot combine with legacy allowed.' },

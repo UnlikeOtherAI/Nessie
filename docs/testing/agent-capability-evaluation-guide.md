@@ -293,13 +293,14 @@ When requested, connect an enrolled shared email channel to a same-team shared
 agent through Clients → Channels → channel details → Agents. Keep provider
 delivery evidence separate from the controlled [email responder gate](clients-email.md).
 
-- [ ] The existing channel controls assign an agent and switch between drafts and automatic replies.
-- [ ] A live PA or Designer mirrors named Helps when asked, Drafts for approval,
-  Replies automatically and removal through `email_account_clients_access`;
+- [ ] The existing email channel controls assign an agent with On request or Draft;
+  legacy auto rows display as Draft and never grant standing email sending.
+- [ ] A live PA or Designer mirrors named On request, Draft and removal
+  through `email_account_clients_access`; unrestricted auto is refused;
   current UOA/team/endpoint-manager authority is required, and unattended calls fail.
 - [ ] A second primary responder is refused without changing the current agent;
   deliberate named-role changes preserve other agents, Inbox actions and helper-only legacy controls.
-- [ ] Automatic Clients replies use Inbox No action, or Inherit with Whole mailbox
+- [ ] Clients customer intake uses Inbox No action, or Inherit with Whole mailbox
   No action. A selected incoming reader suppresses that Clients wake, and role
   readback honestly reports the current Inbox route without silently clearing it.
 - [ ] Ask colleagues in starts Off and offers only available bound project
@@ -307,19 +308,29 @@ delivery evidence separate from the controlled [email responder gate](clients-em
   `email_account_clients_access` read/set the same target and tool-policy status.
 - [ ] An unknown customer question creates one customer-bound answer card in
   the selected project channel. A colleague's explicit Share answer releases
-  only that answer; incidental chatter, another customer's answer and a
+  only that answer and authorizes this agent's exact original-customer reply
+  without another Send. Before sharing, the card names receiving mailbox,
+  recipient, original subject/message and question, and states this consequence.
+  Incidental chatter, another customer's answer and a
   superseded question do not resume this customer reply.
 - [ ] A quick shared answer survives an already running customer turn and
   produces a fresh Clients wake. The agent reads it and sends one physical
   correctly threaded reply without another Send click; concurrent presses and
   retries do not duplicate notes, wakes or emails.
-- [ ] Automatic replies retain signed exact-conversation customer-wake authority
+- [ ] The narrow shared-answer reply retains signed exact-conversation customer-wake authority
   and reply limits. The original project/private provenance remains durable;
   arbitrary material still needs disclosure review. A fresh wake may use the
   answer intentionally released for this customer, without inheriting the old
-  run's private sources. Ticket and generic-mail runs cannot borrow that authority.
+  run's private sources. Its durable server-created kickoff binds only its first
+  fresh run; generic runs with the same receipt, copied kickoff pointers,
+  Share-style cards and approval continuations cannot borrow that authority.
+  The actual model kickoff describes this exact permission; ordinary Draft
+  guidance remains review-only.
 
-- [ ] A fresh customer email wakes the assigned responder and receives one correctly threaded reply.
+- [ ] A fresh customer email wakes the Draft responder. Ordinary proposals
+  still require the exact human Send decision. An unknown question followed by
+  intentional Share answer receives one correctly threaded reply without a
+  second Send, subject to current role/target/manager/monitor/staff authority.
 - [ ] The reply uses the addressed mailbox and remains attributed to the agent in Nessie.
 - [ ] Existing history, own sends, automatic responses and duplicate forwarded copies do not wake replies.
 - [ ] Revoked manager/monitor access, human takeover and uncertain SMTP delivery stop another send.

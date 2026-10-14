@@ -174,8 +174,11 @@ runDatabaseTest('the live PA setup writer stamps an exact watch and preserves le
   const candidate = await prisma.agent.create({ data: { organizationId: organization.id, teamId: team.id,
     ownerUserId: user.id, name: 'Another responder', visibility: 'team' } })
   await assert.rejects(configureEmailTrigger(deps, viewer, actor, candidate.id, {
-    account: { kind: 'mailbox', id: shared.id }, name: 'Another response', instructions: '', replyBehavior: 'automatic',
+    account: { kind: 'mailbox', id: shared.id }, name: 'Another response', instructions: '', replyBehavior: 'draft',
   }), /already answers this channel/)
+  await assert.rejects(configureEmailTrigger(deps, viewer, actor, candidate.id, {
+    account: { kind: 'mailbox', id: shared.id }, name: 'No standing auto', instructions: '', replyBehavior: 'automatic',
+  }), /Clients email prepares drafts for human Send/)
   assert.equal((await prisma.commsEndpointAgentAccess.findFirstOrThrow({ where: { endpointId: endpoint.id,
     mode: { in: ['draft', 'auto'] } } })).agentId, reader.id, 'common setup never replaces the existing primary')
 })

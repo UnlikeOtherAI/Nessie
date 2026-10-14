@@ -238,6 +238,9 @@ export const runAgenticLoop = async (input: AgenticLoopInput): Promise<LoopResul
       messages.push(...await drainGate.expiry(input.arrivals.deliver(
         (turns) => ({ ...snapshot(), messages: [...messages, ...turns] }))))
     }
+    // Delivery can settle during drain grace, including after a rolled-back
+    // append. Hand over before advancing the checkpoint or asking the model.
+    drainGate.assert()
 
     // One advisory effort reminder; authorized work continues after the target.
     if (!reenteredToolCalls && input.windDownInstruction && !woundDown && shouldWindDown(budget, {

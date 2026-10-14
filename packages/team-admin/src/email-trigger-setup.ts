@@ -37,6 +37,11 @@ export const configureEmailTrigger = async (
     && row.account.id === input.account.id)
   if (!agent || !choices || !account) throw unavailable()
   const personalAssistant = agent.agentKind === 'personal_assistant'
+  if (!personalAssistant && input.replyBehavior === 'automatic') {
+    throw new EmailTriggerSetupError('EMAIL_TRIGGER_AUTOMATIC_UNAVAILABLE',
+      'Clients email prepares drafts for human Send. Configure Ask colleagues in on its account '
+      + 'to authorize an exact customer reply through a colleague’s Share answer.')
+  }
   if (personalAssistant && input.replyBehavior !== 'review' && !input.senderAccount) {
     throw new EmailTriggerSetupError('EMAIL_TRIGGER_CORRESPONDENT_REQUIRED', 'Choose the registered account whose emails may receive replies.')
   }
@@ -51,7 +56,7 @@ export const configureEmailTrigger = async (
       'Clients replies use this agent’s saved instructions. Change them on its Instructions tab.')
     const authority = await prepareEmailTriggerAuthority(deps.prisma, viewer, actor)
     await setCommsEndpointAgentAccess(deps.prisma, { organizationId: viewer.organizationId,
-      endpointId: account.clientsEndpointId, agentId, mode: input.replyBehavior === 'draft' ? 'draft' : 'auto',
+      endpointId: account.clientsEndpointId, agentId, mode: 'draft',
       actorUserId: viewer.userId, readerAuthority: authority.decision,
       beforeEndpointLock: async tx => {
         await tx.$queryRaw`SELECT id FROM mailbox_connections WHERE id = ${input.account.id}::uuid FOR UPDATE`

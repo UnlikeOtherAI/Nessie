@@ -3,6 +3,30 @@ import type { Surface } from './page-types'
 /** Clients shares one stack for contact identities, CRM records, fields and conversations. */
 export const createClientsSurfaces = (commsRoot: string, adminRoot: string): Surface[] => [
   {
+    fillsViewport: true, depth: 4,
+    pattern: /^\/comms\/accounts\/([^/]+)\/activity\/threads\/([^/]+)\/replies\/([^/]+)$/,
+    identityOf: (match) => `comms-activity-thread:${match[1]}:${match[2]}`, keyScope: () => 'comms-activity',
+    root: commsRoot, section: 'comms', type: 'nested', splitInline: true,
+    parentOf: (match) => ({ label: 'Back to Agent Activity',
+      pathname: `/comms/accounts/${match[1]}/activity/threads/${match[2]}` }),
+  },
+  {
+    fillsViewport: true, depth: 3,
+    pattern: /^\/comms\/accounts\/([^/]+)\/activity\/threads\/([^/]+)$/,
+    identityOf: (match) => `comms-activity-thread:${match[1]}:${match[2]}`, keyScope: () => 'comms-activity',
+    root: commsRoot, section: 'comms', type: 'nested', splitInline: true, parent: 'origin',
+    parentOf: (match) => ({ label: 'Back to Agent Activity', pathname: `/comms/accounts/${match[1]}/activity` }),
+    intent: { state: ['cursor', 'trail', 'page', 'direction', 'limit', 'scope'] },
+  },
+  {
+    fillsViewport: true, depth: 2,
+    pattern: /^\/comms\/accounts\/([^/]+)\/activity$/,
+    identityOf: (match) => `comms-activity:${match[1]}`, keyScope: () => 'comms-activity',
+    root: commsRoot, section: 'comms', type: 'detail', parent: 'origin',
+    parentOf: (match) => ({ label: 'Back to Account', pathname: `/comms/accounts/${match[1]}` }),
+    intent: { state: ['thread', 'cursor', 'trail', 'page', 'direction', 'limit', 'scope'] },
+  },
+  {
     fillsViewport: true,
     depth: 2, pattern: /^\/comms\/records\/([^/]+)\/([^/]+)\/([^/]+)\/([^/]+)$/,
     identityOf: (match) => `crm-record:${match[1]}:${match[2]}:${match[3]}:${match[4]}`,
@@ -86,14 +110,16 @@ export const createClientsSurfaces = (commsRoot: string, adminRoot: string): Sur
     type: 'detail',
   },
   {
-    // Contacts: its view, the suggestions' status, a lifecycle stage and its
-    // team, an account, search, sort, the shared pager's cursor walk and page
-    // size, and a suggestion under review.
+    // Contacts: its view, one of the team's lists, the suggestions' status, a
+    // lifecycle stage and its team, an account, search, sort, the shared
+    // pager's cursor walk and page size, a suggestion under review, and the
+    // import Add contacts is holding. `add` opens Add contacts, once.
     fillsViewport: true,
     depth: 1,
     intent: {
+      consume: ['add'],
       state: [
-        'view', 'status', 'stage', 'team', 'endpoint', 'q', 'sort',
+        'view', 'list', 'status', 'stage', 'team', 'endpoint', 'q', 'sort',
         'cursor', 'direction', 'page', 'trail', 'limit', 'review', 'importId',
       ],
     },
@@ -132,7 +158,7 @@ export const createClientsSurfaces = (commsRoot: string, adminRoot: string): Sur
   {
     depth: 3,
     identityOf: (match) => `comms-client:${match[1]}`,
-    intent: { state: ['view', 'state', 'endpoint', 'team', 'assignee', 'contact', 'search', 'review', 'link'] },
+    intent: { state: ['view', 'state', 'unreplied', 'endpoint', 'team', 'assignee', 'contact', 'search', 'review', 'link', 'sender'] },
     keyScope: () => 'comms-client',
     parentOf: (match) => ({ label: 'Back to Conversation', pathname: `/comms/conversations/${match[1]}` }),
     pattern: /^\/comms\/conversations\/([^/]+)\/client$/,
@@ -185,7 +211,7 @@ export const createClientsSurfaces = (commsRoot: string, adminRoot: string): Sur
     // which live in its URL — and to the Inbox on a cold link.
     depth: 2,
     identityOf: (match) => `comms-conversation:${match[1]}`,
-    intent: { state: ['view', 'state', 'endpoint', 'team', 'assignee', 'contact', 'search', 'review', 'link'] },
+    intent: { state: ['view', 'state', 'unreplied', 'endpoint', 'team', 'assignee', 'contact', 'search', 'review', 'link', 'sender'] },
     keyScope: () => 'comms-conversation',
     parent: 'origin',
     parentOf: () => ({ label: 'Back to Inbox', pathname: '/comms/inbox' }),
@@ -211,7 +237,7 @@ export const createClientsSurfaces = (commsRoot: string, adminRoot: string): Sur
   },
   {
     depth: 1,
-    intent: { state: ['view', 'state', 'endpoint', 'team', 'assignee', 'contact', 'search'] },
+    intent: { state: ['view', 'state', 'unreplied', 'endpoint', 'team', 'assignee', 'contact', 'search'] },
     parentOf: () => ({ label: 'Back to Clients', pathname: commsRoot }),
     pattern: /^\/comms\/inbox$/,
     root: commsRoot,
