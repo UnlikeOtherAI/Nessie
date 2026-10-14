@@ -360,3 +360,9 @@ Per-automation product grants are explicit owner actions at `POST /api/triggers/
 The automation grant action belongs to the trigger lifecycle registrar. Malformed
 retained principal/source/inventory metadata refuses with the same actionable
 authority response; it never becomes a default provider or an inferred grant.
+
+Automation grant production and consumption share one definition digest and
+metadata reader. The reader compares exact owner/principal, automation revision,
+source/generation/consent, binding/model and root target. Acceptance may retain
+the trigger row lock while checking the current grant. The reader grants no
+native consent and cannot turn a trigger's creator into an authorizing owner.

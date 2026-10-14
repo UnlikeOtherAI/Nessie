@@ -4,7 +4,8 @@ import { hashJsonValue, soleReaderOfChannel } from '@nessie/runtime'
 import { ExecutorInferenceSourceSchema, ObservedLocalModelSchema, PersonalInferenceAutomationGrantSchema,
   PersonalInferencePrincipalSchema, isPersonalInferenceBuiltin, sameExecutorInferenceSource } from '@nessie/schemas'
 import { acquireAgentToolPolicyLock, personalInferenceCloudPolicyAllows, personalInferenceHostSourceIsCurrent,
-  personalInferenceScopePolicyRefusal, resolvePersonalInferenceHostPrincipal } from '@nessie/team-admin'
+  personalAutomationDefinitionDigest, personalInferenceScopePolicyRefusal,
+  resolvePersonalInferenceHostPrincipal } from '@nessie/team-admin'
 
 export class PersonalAutomationAuthorizationError extends Error {}
 function refuse(): never {
@@ -78,8 +79,7 @@ export const setPersonalAutomationAuthorization = async (prisma: PrismaClient, i
     || !await personalInferenceCloudPolicyAllows(tx, { ...input, modelName: model.name,
       providerModelId: model.providerModelId })) refuse()
   // Definition hash detects later schedule, target or requested-work edits without storing its prompt again.
-  const definitionDigest = hashJsonValue({ agentId: current.agentId, type: current.type, config: current.config,
-    targetChannelId: current.targetChannelId, targetThreadId: current.targetThreadId })
+  const definitionDigest = personalAutomationDefinitionDigest(current)
   const grant = PersonalInferenceAutomationGrantSchema.parse({ version: 1, automationId: trigger.id, revision,
     agentId: agent.id, principal, inferenceSource: source, bindingId: binding.id, bindingRevision: binding.revision,
     hostId: binding.hostId, modelName: model.name, modelDigest: model.manifestDigest,

@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { randomUUID } from 'node:crypto'
 import { PersonalInferenceAutomationGrantSchema } from '@nessie/schemas'
+import { readPersonalAutomationGrant } from '@nessie/team-admin'
 import { personalAdmissionFixture } from './fixtures/personal-inference-admission.js'
 import { setPersonalAutomationAuthorization } from '../src/services/personal-automation-authorization.js'
 
@@ -29,6 +30,19 @@ dbTest('explicit private owner automation grant requires local opt-in and preser
   assert.deepEqual(grant.inferenceSource, f.source)
   assert.equal(grant.principal.ownerUserId, f.owner.id)
   assert.equal(grant.automationId, trigger.id)
+  const read = { automationId: trigger.id, principal: f.pin.personalAuthority.principal, binding: f.pin,
+    agentId: f.seed.agentId, rootThreadId: f.thread.id, rootChannelId: f.thread.channelId,
+    backgroundConsentRevision: f.source.consentRevision, authorizationRevision: grant.revision }
+  assert.deepEqual(await readPersonalAutomationGrant(f.prisma, read), grant)
+  for (const change of [{ authorizationRevision: 2 }, { backgroundConsentRevision: null },
+    { rootThreadId: randomUUID() }, { rootChannelId: randomUUID() },
+    { principal: { ...read.principal, ownerUserId: randomUUID() } },
+    { binding: { ...f.pin, inferenceSource: { ...f.source, accountGeneration: 2 } } }]) {
+    assert.equal(await readPersonalAutomationGrant(f.prisma, { ...read, ...change }), null)
+  }
+  await f.prisma.agentTrigger.update({ where: { id: trigger.id }, data: { config: { cron: '0 13 * * *' } } })
+  assert.equal(await readPersonalAutomationGrant(f.prisma, read), null)
+  await f.prisma.agentTrigger.update({ where: { id: trigger.id }, data: { config: trigger.config } })
   assert.equal(PersonalInferenceAutomationGrantSchema.safeParse({ ...grant, email: 'forbidden' }).success, false)
   await assert.rejects(setPersonalAutomationAuthorization(f.prisma, { ...input, ownerUserId: randomUUID(),
     expectedRevision: 1 }))
@@ -37,6 +51,7 @@ dbTest('explicit private owner automation grant requires local opt-in and preser
   const revoked = await setPersonalAutomationAuthorization(f.prisma, { ...input, authorize: false,
     expectedRevision: 1 })
   assert.deepEqual(revoked, { revision: 2, authorized: false, grant: null })
+  assert.equal(await readPersonalAutomationGrant(f.prisma, read), null)
   await assert.rejects(f.prisma.agentTrigger.update({ where: { id: trigger.id }, data: {
     personalInferenceAuthorization: grant, personalInferenceAuthorizationRevision: 1,
   } }))
