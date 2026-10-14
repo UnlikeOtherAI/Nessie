@@ -41,6 +41,9 @@ owner-private until explicitly activated in a team; activation does not erase
 another team's status or schedule. Activation revalidates saved rule targets in
 the selected team and conditionally claims a legacy template, so two competing
 team sessions cannot rehome it. Invalid targets leave the saved template intact.
+Activation and rule creation, editing and deletion lock the same parent row;
+activation reloads and validates the saved rules after acquiring that lock.
+The focused database regression races target editing against activation.
 The old presence table remains during the
 rolling-deployment overlap. Overview provider-health counts are selected-team
 scoped. Voice clones retain voice name and speaking style while consent remains

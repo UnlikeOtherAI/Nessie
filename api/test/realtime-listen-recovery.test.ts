@@ -147,7 +147,8 @@ const buildHub = async () =>
     databaseUrl: DATABASE_URL,
     poolMax: 1,
     poolMin: 0,
-    prisma: {} as unknown as PrismaClient,
+    prisma: { organization: { findUnique: async () => ({ externalOrgId: null }) },
+      organizationMember: { count: async () => 1 } } as unknown as PrismaClient,
   })
 
 test('a LISTEN reconnect re-reads the thread backlog for a connection already registered', async () => {

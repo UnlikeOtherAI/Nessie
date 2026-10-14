@@ -321,6 +321,40 @@ test('a suppressed final thread event remains replayable after authority recover
   assert.equal(connection.lastSequence, 1)
 })
 
+test('matched transient scope failures retain replay while unrelated scopes progress', async () => {
+  const clock = createClock()
+  let unavailable = true
+  let ended = 0
+  const written: string[] = []
+  const delivery = createWsNotificationDelivery({ now: clock.now,
+    entitlements: { canAccessOrganizationEvent: async () => true },
+    canAccessChannelEvent: async () => {
+      if (unavailable) throw new Error('Transient lookup failure')
+      return true
+    },
+  })
+  const connection = createUserConnection(written)
+  connection.response.end = () => { ended += 1 }
+  delivery.userSseConnections.add(connection)
+  const hydration = createConnectionHydration({
+    threadSseConnections: delivery.threadSseConnections, userSseConnections: delivery.userSseConnections,
+    canDeliverUser: delivery.canDeliverUser,
+    transport: { listThreadEvents: async () => [], listRealtimeEventsAfter: async () => ({ truncated: false,
+      events: [1n, 2n].map((id) => ({ id, channelId: id === 1n ? 'unsubscribed-channel' : CHANNEL_ID,
+        recipientUserId: null, eventType: wsMessage.event, payload: wsMessage, createdAt: new Date() })),
+    }) },
+  })
+  await hydration.resyncRegisteredConnections()
+  assert.equal(connection.lastEventId, 1n, 'irrelevant subscription rows do not block useful replay')
+  assert.equal(written.length, 0)
+  assert.equal(ended, 1, 'a matched-but-unavailable scope requires fresh transport admission')
+  unavailable = false
+  clock.advancePastTtl()
+  await hydration.resyncRegisteredConnections()
+  assert.equal(connection.lastEventId, 2n)
+  assert.equal(written.length, 1, 'the withheld row replays without another live event')
+})
+
 test('a user stream burst costs one channel query, and still stops on revocation', async () => {
   const clock = createClock()
   let channelAccess = true

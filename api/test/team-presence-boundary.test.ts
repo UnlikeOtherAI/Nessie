@@ -3,7 +3,9 @@ import { randomUUID } from 'node:crypto'
 import test from 'node:test'
 import { PrismaClient } from '@prisma/client'
 import { getPresenceEntry, listOrganizationPresence, recordHeartbeat, setManualState } from '../src/services/presence.js'
-import { getUserStatus, listUserStatuses, setActiveUserStatus } from '../src/services/user-statuses.js'
+import {
+  createUserStatusRule, getUserStatus, listUserStatuses, setActiveUserStatus,
+} from '../src/services/user-statuses.js'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
 
@@ -69,6 +71,25 @@ dbTest('dual-team heartbeats and status text stay in their own team; legacy sche
     assert.equal(outcomes.filter((outcome) => outcome.status === 'fulfilled').length, 1)
     assert.equal(outcomes.filter((outcome) => outcome.status === 'rejected').length, 1,
       'the losing team cannot silently rehome a claimed template')
+    for (let attempt = 0; attempt < 5; attempt += 1) {
+      const editedTemplate = await prisma.userStatus.create({ data: { organizationId: org.id,
+        userId: user.id, label: 'Edit versus activation' } })
+      const editRace = await Promise.allSettled([
+        createUserStatusRule(prisma, { ...owner, teamId: teamB }, editedTemplate.id,
+          { scope: 'project', projectId: projectB.id, instructions: 'Saved team B target' }),
+        setActiveUserStatus(prisma, owner, editedTemplate.id),
+      ])
+      assert.equal(editRace.filter((outcome) => outcome.status === 'fulfilled').length, 1,
+        'a foreign-target edit and selected-team activation cannot both commit')
+      const retained = await prisma.userStatus.findUniqueOrThrow({ where: { id: editedTemplate.id },
+        include: { rules: true } })
+      if (retained.teamId === teamA) assert.equal(retained.rules.length, 0)
+      else {
+        assert.equal(retained.teamId, null)
+        assert.equal(retained.rules[0]?.projectId, projectB.id)
+        assert.equal(retained.rules[0]?.instructions, 'Saved team B target', 'the saved edit remains intact')
+      }
+    }
   } finally {
     await prisma.organization.delete({ where: { id: org.id } })
     await prisma.user.delete({ where: { id: user.id } })

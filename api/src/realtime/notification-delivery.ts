@@ -212,6 +212,11 @@ export const createWsNotificationDelivery = (input: {
     return allowed
   }
 
+  const matchesSubscription = (connection: { scopes: WsScope[] }, scopes: WsScope[]): boolean => {
+    const declared = new Set(connection.scopes.map((scope) => JSON.stringify(scope)))
+    return scopes.some((scope) => declared.has(JSON.stringify(scope)))
+  }
+
   const deliverNotification = async (notification: RealtimeNotificationPayload) => {
     if (notification.kind === 'sse') {
       const ephemeral = notification.ephemeral === true
@@ -373,7 +378,13 @@ export const createWsNotificationDelivery = (input: {
         canAccessOrganization: gates.organization,
       })
 
-      if (!shouldDeliver) continue
+      if (!shouldDeliver) {
+        if (matchesSubscription(connection, notification.scopes)) {
+          connection.authorityInterrupted = true
+          connection.response.end?.()
+        }
+        continue
+      }
       if (executorId && !(await input.entitlements?.canAccessExecutorEvent?.({
           executorId,
           organizationId: connection.organizationId, teamId: connection.teamId, userId: connection.userId,
@@ -448,11 +459,16 @@ export const createWsNotificationDelivery = (input: {
         connection.response.end?.()
         return false
       }
-      return shouldDeliverWsNotification({
+      const deliver = await shouldDeliverWsNotification({
         connectionScopes: connection.scopes, notificationScopes: scopes,
         canAccessAgent: gates.agent, canAccessChannel: gates.channel,
         canAccessDashboard: gates.dashboard, canAccessOrganization: gates.organization,
       })
+      if (!deliver && matchesSubscription(connection, scopes)) {
+        connection.authorityInterrupted = true
+        connection.response.end?.()
+      }
+      return deliver
     },
     deliverNotification,
     documentConnections: documentLane.documentConnections,
