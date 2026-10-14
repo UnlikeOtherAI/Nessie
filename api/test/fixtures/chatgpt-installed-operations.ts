@@ -73,28 +73,33 @@ export const createInstalledJourneyOperations = (server: InstalledChatgptServer)
     waitForInstalledFixture(async () => {
       const current = await attemptsFor(messageId)
       if (!current || current.attempts.length === 0) return null
-      assert.equal(current.attempts.length, 1, 'Unexpected provider attempt or hidden personal call')
-      const attempt = current.attempts[0]!
-      if (!attempt.acceptedAt) return null
-      if (expected === 'unknown' && (!attempt.resultDigest || !attempt.terminalAt)) return null
+      if (expected === 'confirmed' && current.run.status !== 'completed') return null
+      // Main + mandatory completion review are separately metered on this
+      // fixture's same private source. A crashed main must have one attempt.
+      assert.equal(current.attempts.length, expected === 'confirmed' ? 2 : 1)
       const pin = PersonalInferenceRunSnapshotSchema.parse(current.run.personalInferenceSnapshot)
       assert.equal(pin.personalAuthority.principal.ownerUserId, scope.ownerUserId)
       assert.equal(pin.personalAuthority.principal.teamId, scope.teamId)
-      assert.equal(attempt.rootReservationRunId, pin.personalAuthority.rootRunId)
-      assert.equal(attempt.rootReservationInvocationId, rootInferenceInvocationId(attempt.runId, attempt.invocationId))
-      const root = await prisma.run.findUniqueOrThrow({ where: { id: attempt.rootReservationRunId! } })
-      const reservation = GoalBudgetStateSchema.parse(root.goalBudgetState).reservations.find(item =>
-        item.invocationId === attempt.rootReservationInvocationId)
-      if (!reservation || reservation.state !== expected) return null
-      if (expected === 'confirmed' && current.run.status !== 'completed') return null
+      const root = await prisma.run.findUniqueOrThrow({ where: { id: pin.personalAuthority.rootRunId } })
+      const reservations = GoalBudgetStateSchema.parse(root.goalBudgetState).reservations
       const ledger = await prisma.tokenLedgerEvent.findMany({ where: { runId: current.run.id } })
-      if (expected === 'confirmed' && ledger.length === 0) return null
-      if (expected === 'confirmed') {
-        assert.equal(ledger.length, 1)
-        assert.equal(reservation.calls, 1)
-        assert.ok(ledger[0]!.inputTokens !== null && ledger[0]!.outputTokens !== null)
-        assert.equal(reservation.tokens, ledger[0]!.inputTokens! + ledger[0]!.outputTokens!)
+      let usageTokens = 0
+      for (const attempt of current.attempts) {
+        if (!attempt.acceptedAt || !attempt.resultDigest || !attempt.terminalAt) return null
+        assert.equal(attempt.rootReservationRunId, pin.personalAuthority.rootRunId)
+        assert.equal(attempt.rootReservationInvocationId, rootInferenceInvocationId(attempt.runId, attempt.invocationId))
+        const reservation = reservations.find(item => item.invocationId === attempt.rootReservationInvocationId)
+        if (!reservation || reservation.state !== expected) return null
+        if (expected === 'confirmed') {
+          const event = ledger.find(item => item.inferenceInvocationId === attempt.invocationId)
+          if (!event) return null
+          assert.equal(reservation.calls, 1)
+          assert.ok(event.inputTokens !== null && event.outputTokens !== null)
+          assert.equal(reservation.tokens, event.inputTokens! + event.outputTokens!)
+          usageTokens += reservation.tokens!
+        }
       }
+      if (expected === 'confirmed') assert.equal(ledger.length, current.attempts.length)
       for (const event of ledger) {
         assert.equal(event.billingSource, 'personal_plan')
         assert.equal(event.provider, 'executor/chatgpt')
@@ -108,7 +113,7 @@ export const createInstalledJourneyOperations = (server: InstalledChatgptServer)
         assert.equal(ledger.length, 0, 'Unknown provider usage was invented or settled')
       }
       server.assertNoDeploymentCalls()
-      return { ...current, attempt, reservation, ledger }
+      return { ...current, attempt: current.attempts[0]!, reservationState: expected, usageTokens, ledger }
     }, timeoutMs)
   const run = async (input: InstalledJourneyOperation): Promise<unknown> => {
     if (input.operation === 'native-pair') return native.pair()
@@ -187,9 +192,9 @@ export const createInstalledJourneyOperations = (server: InstalledChatgptServer)
         stream.assertHealthy()
         assert.equal(stream.output.get(result.run.id), input.expectedAnswer)
       }
-      return { runId: result.run.id, attemptId: result.attempt.id, reservationState: result.reservation.state,
+      return { runId: result.run.id, attemptId: result.attempt.id, reservationState: result.reservationState,
         originalReservationInvocationId: result.attempt.rootReservationInvocationId,
-        usageTokens: input.operation === 'unknown' ? null : result.reservation.tokens, inferenceFee: 0,
+        usageTokens: input.operation === 'unknown' ? null : result.usageTokens, inferenceFee: 0,
         deploymentCalls: server.deploymentCalls(),
         streamed: input.operation === 'answer', resultDigest: result.attempt.resultDigest }
     }
@@ -200,11 +205,11 @@ export const createInstalledJourneyOperations = (server: InstalledChatgptServer)
       return host ? { hostId: host.id, disconnected: true } : null
     }, input.timeoutMs)
     if (input.operation === 'status') {
-      server.assertNoDeploymentCalls()
+      // Observation reports failed evidence too; answer/unknown enforce zero wire calls.
       const attempts = await prisma.localInferenceAttempt.findMany({ where: { organizationId: scope.organizationId },
         select: { id: true, runId: true, hostId: true, state: true, acceptedAt: true,
           personalTransportReleasedAt: true, personalProviderTerminatedAt: true } })
-      return { fixtureId: server.fixtureId, deploymentCalls: server.deploymentCalls(), attempts }
+      return { fixtureId: server.fixtureId, deploymentCalls: server.deploymentCalls(), wireCalls: server.wireCalls(), attempts }
     }
     native.assertDrained()
     for (const stream of streams.values()) await stream.close()
