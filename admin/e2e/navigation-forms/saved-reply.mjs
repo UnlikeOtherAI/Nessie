@@ -22,7 +22,7 @@ try {
     const title = dialog.getByLabel('Title', { exact: false })
     await title.click()
     await title.fill('Owner reviewed reply')
-    await dialog.getByLabel('Reply', { exact: true }).fill('The exact owner-written answer.')
+    await dialog.getByLabel('Reply', { exact: false }).fill('The exact owner-written answer.')
     await dialog.getByRole('button', { name: 'Save reply', exact: true }).click()
     await dialog.waitFor({ state: 'hidden' })
     const publish = await page.evaluate(() => window.formsFixture.calls.find((call) =>
