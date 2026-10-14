@@ -87,7 +87,11 @@ once when the scope left it nothing, builds only the closure its own tests
 need, then runs them: the API and worker suites through their own package
 scripts with Node's `--test-shard` inserted after `node --test` (a script of
 any other shape fails the leg rather than running unsplit), everything else
-through Turbo `--only`. The split replaced one runner that held every suite
+through Turbo `--only`. The executor leg runs its packages one at a time
+rather than two: its suites start real coding-session hosts, agents and PTYs
+and wait on them in wall-clock windows, and beside another package's database
+suites on a two-vCPU runner a session host took half a minute just to load.
+The split replaced one runner that held every suite
 and took 25-31 minutes. No build runs while tests import its output. What a
 leg skips because it already passed is in [Turbo's cache in CI](#turbos-cache-in-ci).
 
