@@ -74,6 +74,8 @@ export const createWsNotificationDelivery = (input: {
   // this file is already at its size budget, and the lane shares nothing with
   // the scope-addressed lanes but the notification that arrives.
   const documentLane = createDocumentLane({
+    ...(input.entitlements?.canAccessOrganizationEvent
+      ? { canAccessOrganizationEvent: input.entitlements.canAccessOrganizationEvent } : {}),
     ...(input.entitlements?.canAccessKnowledgePage
       ? { canAccessKnowledgePage: input.entitlements.canAccessKnowledgePage }
       : {}),

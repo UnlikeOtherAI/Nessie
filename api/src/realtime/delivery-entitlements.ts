@@ -41,6 +41,8 @@ export type RealtimeDeliveryEntitlements = {
   canAccessKnowledgePage?: (input: {
     pageId: string
     organizationId: string
+    teamId?: string
+    uoaIdentity?: UoaSessionIdentity
     userId: string
   }) => Promise<boolean>
   canAccessOrganizationEvent: (input: {

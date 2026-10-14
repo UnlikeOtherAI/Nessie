@@ -183,6 +183,7 @@ export const createRealtimeHub = async (input: {
         spaceId: string
         organizationId: string
         userId: string
+        teamId?: string
         uoaIdentity?: UoaSessionIdentity
         clientId: string
       },
@@ -198,6 +199,8 @@ export const createRealtimeHub = async (input: {
         spaceId: request.spaceId,
         organizationId: request.organizationId,
         userId: request.userId,
+        teamId: request.teamId,
+        uoaIdentity: request.uoaIdentity,
         clientId: request.clientId,
         response,
         saturated: false,
