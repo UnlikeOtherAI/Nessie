@@ -12,3 +12,12 @@ export const PersonalInferenceAutomationGrantSchema = z.object({
   definitionDigest: z.string().regex(/^[a-f0-9]{64}$/u),
 }).strict()
 export type PersonalInferenceAutomationGrant = z.infer<typeof PersonalInferenceAutomationGrantSchema>
+
+/** Owner-facing permission state; no provider identity, prompt, credential or grant material. */
+export const PersonalAutomationAuthorizationStatusSchema = z.object({
+  eligible: z.boolean(), usesChatgpt: z.boolean(), canAuthorize: z.boolean(), canRevoke: z.boolean(),
+  revision: z.number().int().nonnegative(),
+  status: z.enum(['not_private', 'not_connected', 'source_unavailable', 'local_consent_required',
+    'needs_authorization', 'authorized']),
+}).strict()
+export type PersonalAutomationAuthorizationStatus = z.infer<typeof PersonalAutomationAuthorizationStatusSchema>

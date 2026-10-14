@@ -26,6 +26,7 @@ import { useInternalEventFacts } from './internal-event-facts'
 import { internalEventDeliveryLine } from './internal-event-presentation'
 import { useTicketTriggerFacts } from './ticket-trigger-facts'
 import { ticketDeliveryLine } from '../ticket-work/ticket-work-presentation'
+import { PersonalAutomationPermission } from './PersonalAutomationPermission'
 
 /**
  * What a ticket, document or internal event delivery decided and why, in
@@ -77,6 +78,7 @@ export const TriggerDetail = ({ registry, trigger }: TriggerDetailProps) => {
       {trigger.description ? (
         <p className="text-sm leading-6 text-[color:var(--tx2)]">{trigger.description}</p>
       ) : null}
+      {trigger.type === 'scheduled' ? <PersonalAutomationPermission key={trigger.id} triggerId={trigger.id} /> : null}
 
       {/* Facts: one definition list, no repeated facts */}
       <KeyValueList
