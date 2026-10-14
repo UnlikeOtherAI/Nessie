@@ -88,6 +88,14 @@ pub fn root() -> Result<PathBuf, NativeError> {
 /// Local-only execution can remain available in a container. It does not
 /// establish an independent personal credential context.
 pub fn require_custody_context() -> Result<(), NativeError> {
+    #[cfg(target_os = "macos")]
+    {
+        crate::personal_state_context::protected_root()?;
+        crate::macos_provenance::require_current_release()?;
+        return Ok(());
+    }
+    #[cfg(target_os = "linux")]
+    {
     let kernel = fs::read_to_string("/proc/sys/kernel/osrelease").map_err(|_| refused())?;
     if unsafe { libc::getuid() } == 0
         || kernel.to_ascii_lowercase().contains("microsoft")
@@ -98,6 +106,7 @@ pub fn require_custody_context() -> Result<(), NativeError> {
         return Err(refused());
     }
     Ok(())
+    }
 }
 
 pub struct Barrier {

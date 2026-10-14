@@ -11,6 +11,8 @@ fn refused() -> NativeError { NativeError::new("EXECUTOR_MACOS_PUBLISHER_REJECTE
 #[link(name = "Security", kind = "framework")]
 extern "C" {
     fn SecCodeCopySelf(flags: u32, code: *mut Reference) -> i32;
+    fn SecCodeCopyGuestWithAttributes(host: Reference, attributes: Reference, flags: u32, code: *mut Reference) -> i32;
+    static kSecGuestAttributePid: Reference;
     fn SecCodeCheckValidity(code: Reference, flags: u32, requirement: Reference) -> i32;
     fn SecRequirementCreateWithString(text: Reference, flags: u32, requirement: *mut Reference) -> i32;
     fn SecStaticCodeCreateWithPath(path: Reference, flags: u32, code: *mut Reference) -> i32;
@@ -22,6 +24,11 @@ extern "C" {
     fn CFURLCreateFromFileSystemRepresentation(allocator: Reference, bytes: *const u8,
         length: isize, directory: u8) -> Reference;
     fn CFRelease(value: Reference);
+    fn CFNumberCreate(allocator: Reference, kind: i32, value: *const c_void) -> Reference;
+    fn CFDictionaryCreate(allocator: Reference, keys: *const Reference, values: *const Reference,
+        count: isize, key_callbacks: *const c_void, value_callbacks: *const c_void) -> Reference;
+    static kCFTypeDictionaryKeyCallBacks: c_void;
+    static kCFTypeDictionaryValueCallBacks: c_void;
 }
 
 struct Owned(Reference);
@@ -59,6 +66,23 @@ pub fn require_current_release() -> Result<(), NativeError> {
     Ok(())
 }
 
+/// Validate the kernel-selected live process, not a newer file beside it.
+pub fn require_process(pid: i32) -> Result<(), NativeError> {
+    if pid <= 0 { return Err(refused()); }
+    let requirement = requirement(release_team()?)?;
+    let number = Owned::new(unsafe { CFNumberCreate(std::ptr::null(), 3, (&pid as *const i32).cast()) })?;
+    let key = unsafe { kSecGuestAttributePid };
+    let attributes = Owned::new(unsafe { CFDictionaryCreate(std::ptr::null(), &key, &number.0, 1,
+        std::ptr::addr_of!(kCFTypeDictionaryKeyCallBacks), std::ptr::addr_of!(kCFTypeDictionaryValueCallBacks)) })?;
+    let mut code = std::ptr::null();
+    if unsafe { SecCodeCopyGuestWithAttributes(std::ptr::null(), attributes.0, 0, &mut code) } != 0 {
+        return Err(refused());
+    }
+    let code = Owned::new(code)?;
+    if unsafe { SecCodeCheckValidity(code.0, STRICT, requirement.0) } != 0 { return Err(refused()); }
+    Ok(())
+}
+
 /// The native creator verifies each installed executable, never a supplied
 /// "signed" boolean or a hash manifest by itself.
 pub fn require_file(path: &Path) -> Result<(), NativeError> {
@@ -81,6 +105,7 @@ mod tests {
     #[test]
     fn unsigned_test_process_and_forged_pins_never_grant_release_trust() {
         assert!(require_current_release().is_err());
+        assert!(require_process(std::process::id() as i32).is_err());
         assert!(require_file(&std::env::current_exe().unwrap()).is_err());
         for team in ["", "adhoc", "lowercase1", "ABCDEFGHI\" or true"] {
             assert!(requirement(team).is_err());

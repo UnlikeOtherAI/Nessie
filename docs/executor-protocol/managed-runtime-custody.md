@@ -129,3 +129,20 @@ credential activation still requires the remaining machine custody barrier.
 Both service attestation responses reread the exact paired executor, origin,
 connection epoch and machine key before returning public authority. A concurrent
 unpair or replacement cannot publish an authority from the superseded pairing.
+
+The macOS native creator uses a root-owned readonly release under
+`/Library/Application Support/Nessie Executor/releases/<manifest-sha256>`.
+It verifies Developer ID publisher trust, fixed executable hashes and actual live
+process signatures. The child waits behind a kernel pipe until its generation
+journal is durable. The machine admission inode and per-UID launch lock serialize
+creation with inventory. libproc provides independent process generations;
+kqueue retains exit observations during nonce-bound native probes. Unmanaged,
+elevated or superseded product processes and unresolved journals refuse admission.
+
+macOS does not have Linux's subreaper or Windows Job Objects. Process-group
+absence is therefore insufficient for escaped arbitrary-host execution: an
+unresolved host lease keeps its creation journal, and a same-boot orphan remains
+fenced. The creator observes descendants while live and retains release handles
+until closure. This custody path is not a claim of credential-inaccessible sandbox
+isolation. Packaging, launch consumers and signed installed verification still
+gate activation; the unsigned native path never grants personal credentials.

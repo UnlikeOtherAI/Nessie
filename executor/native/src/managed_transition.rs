@@ -11,6 +11,15 @@ fn refused() -> NativeError {
 }
 
 fn absent_generation(pid: i32, started: &str) -> Result<bool, NativeError> {
+    #[cfg(target_os = "macos")]
+    {
+        match crate::macos_processes::information(pid)? {
+            Some(process) => return Ok(process.started_at != started),
+            None => return Ok(true),
+        }
+    }
+    #[cfg(target_os = "linux")]
+    {
     match fs::read_to_string(format!("/proc/{pid}/stat")) {
         Ok(stat) => {
             let end = stat.rfind(')').ok_or_else(refused)?;
@@ -25,6 +34,7 @@ fn absent_generation(pid: i32, started: &str) -> Result<bool, NativeError> {
         }
         Err(error) if error.kind() == std::io::ErrorKind::NotFound => Ok(true),
         Err(_) => Err(refused()),
+    }
     }
 }
 

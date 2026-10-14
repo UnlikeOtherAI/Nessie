@@ -110,9 +110,18 @@ fn collect(directory: &Path, files: &mut Vec<File>) -> Result<(), NativeError> {
 }
 
 pub fn load() -> Result<Release, NativeError> {
+    #[cfg(target_os = "linux")]
     let executable = fs::read_link("/proc/self/exe").map_err(|_| refused())?;
+    #[cfg(target_os = "macos")]
+    let executable = {
+        crate::macos_provenance::require_current_release()?;
+        std::env::current_exe().map_err(|_| refused())?
+    };
     let directory = executable.parent().ok_or_else(refused)?.to_path_buf();
+    #[cfg(target_os = "linux")]
     let releases = Path::new("/usr/lib/nessie-executor/releases");
+    #[cfg(target_os = "macos")]
+    let releases = Path::new("/Library/Application Support/Nessie Executor/releases");
     if directory.parent() != Some(releases)
         || executable.file_name().and_then(|name| name.to_str()) != Some("nessie-executor-native")
     {
@@ -163,10 +172,15 @@ pub fn load() -> Result<Release, NativeError> {
         }
     }
     // The kernel's loaded native image, not merely the matching current path.
+    #[cfg(target_os = "linux")]
     if digest_file(&File::open("/proc/self/exe").map_err(|_| refused())?)?
         != manifest.native_helper_sha256
     {
         return Err(refused());
+    }
+    #[cfg(target_os = "macos")]
+    for name in ["nessie-executor-native", "nessie-executor-runtime"] {
+        crate::macos_provenance::require_file(&directory.join(name))?;
     }
     handles.push(manifest_file);
     Ok(Release {

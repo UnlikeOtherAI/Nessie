@@ -45,10 +45,23 @@ fn with_address<T>(
     {
         return Err(refused());
     }
+    #[cfg(target_os = "linux")]
     let address = std::path::PathBuf::from(format!("/proc/self/fd/{}/{}", file.as_raw_fd(), name));
     // file remains open through the kernel lookup. The socket inode is still
     // published in directory; its permissions and SO_PEERCRED checks persist.
-    operation(&address).map_err(|_| refused())
+    #[cfg(target_os = "linux")]
+    { operation(&address).map_err(|_| refused()) }
+    #[cfg(target_os = "macos")]
+    {
+        // The standalone native helper has one thread. A descriptor-relative
+        // lookup avoids sockaddr_un limits without accepting environment paths.
+        let original = OpenOptions::new().read(true).custom_flags(libc::O_CLOEXEC).open(".")
+            .map_err(|_| refused())?;
+        if unsafe { libc::fchdir(file.as_raw_fd()) } != 0 { return Err(refused()); }
+        let result = operation(Path::new(name));
+        if unsafe { libc::fchdir(original.as_raw_fd()) } != 0 { return Err(refused()); }
+        result.map_err(|_| refused())
+    }
 }
 
 pub fn bind(directory: &Path, name: &str) -> Result<UnixListener, NativeError> {
