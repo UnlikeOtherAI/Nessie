@@ -2,7 +2,8 @@ import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import { PrismaClient } from '@prisma/client'
 import { AuthorizedActionContextSchema } from '@nessie/schemas'
-import { configureEmailTrigger, ensurePersonalAssistantHome, mailAutomationSettings } from '@nessie/team-admin'
+import { configureEmailTrigger, ensurePersonalAssistantHome, mailAutomationSettings,
+  readEmailTriggerSetupOptions } from '@nessie/team-admin'
 import { runEmailTriggerSetupTool } from '../../src/run/pa-tools/email-trigger-setup.js'
 import type { BuiltinToolRuntimeContext } from '../../src/run/tool-types.js'
 import { runDatabaseTest } from './support.js'
@@ -110,6 +111,9 @@ runDatabaseTest('the live PA setup writer stamps an exact watch and preserves le
   const deps = { prisma, encryptionKeyRing: 'synthetic-email-setup-key-not-a-secret' }
   const noGrant = await prisma.agent.create({ data: { organizationId: organization.id, teamId: team.id,
     ownerUserId: user.id, name: 'New decisions agent', visibility: 'team', toolPolicy: { mailbox_read: true } } })
+  const discoverable = await readEmailTriggerSetupOptions(prisma, viewer, noGrant.id, actor)
+  assert.equal(discoverable?.accounts.find(choice => choice.account.id === shared.id)?.readerEligible, false,
+    'a caller-visible mailbox remains discoverable before granting the new agent read access')
   await assert.rejects(configureEmailTrigger(deps, viewer, actor, noGrant.id, {
     account: { kind: 'mailbox', id: shared.id }, name: 'Read decisions', instructions: '', replyBehavior: 'review',
   }), /needs mailbox read access/)
