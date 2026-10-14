@@ -119,8 +119,12 @@ try {
           await page.getByRole('button', { name: 'Cancel', exact: true }).click()
           await page.getByRole('button', { name: 'Send email', exact: true }).waitFor({ state: 'detached' })
           assert.deepEqual(resolutions, [{ resolution: 'rejected' }])
+          const reloadedApproval = page.waitForResponse(response => response.url()
+            .endsWith(`/api/approvals/${approvalId}`) && response.request().method() === 'GET')
           await page.reload({ waitUntil: 'domcontentloaded' })
-          await page.getByText('Support · agent activity', { exact: true }).first().waitFor()
+          assert.equal((await (await reloadedApproval).json()).data.status, 'rejected')
+          await page.getByRole('button', { name: 'Back to agent activity', exact: true }).waitFor()
+          await page.getByTestId('approval-gate').waitFor({ state: 'detached' })
           assert.equal(await page.getByRole('button', { name: 'Send email', exact: true }).count(), 0)
           assert.doesNotMatch(await page.locator('body').innerText(), /PREAMBLE|clients_reply/)
           assert.equal(fixture.shell.calls.filter(call => call.method === 'POST'
