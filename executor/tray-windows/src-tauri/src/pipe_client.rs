@@ -122,11 +122,9 @@ mod imp {
     /// have to invent a sentence for.
     pub fn call(request: &serde_json::Value) -> Result<super::ServiceResponse, String> {
         let handle = open()?;
-        if request["command"] == "personalAttestation" {
-            if let Err(error) = crate::service_peer::verify(handle) {
-                unsafe { CloseHandle(handle) };
-                return Err(error);
-            }
+        if let Err(error) = crate::service_peer::verify(handle) {
+            unsafe { CloseHandle(handle) };
+            return Err(error);
         }
         let file = ManuallyDrop::new(unsafe { std::fs::File::from_raw_handle(handle as *mut _) });
         let mut line = serde_json::to_string(request)
@@ -164,8 +162,17 @@ fn service_call(request: &serde_json::Value) -> Result<ServiceResponse, String> 
     Err(SERVICE_NOT_RUNNING.to_owned())
 }
 
-/// New pairings belong to this user's session. Existing service connections
-/// retain their original identity and authenticated pipe authorization.
+pub(crate) fn service_control(request: &serde_json::Value) -> Result<ServiceResponse, String> {
+    service_call(request)
+}
+
+fn local_route(command: &str, owned: Option<bool>) -> bool {
+    owned == Some(true) || (owned.is_none() && matches!(command,
+        "pairingStart" | "pairingStatus" | "pairingCancel"))
+}
+
+/// Ordinary Add team remains interactive for the owner's installed tools.
+/// Personal-plan pairing addresses service_control explicitly, without fallback.
 pub fn call(request: &serde_json::Value) -> Result<ServiceResponse, String> {
     let command = request["command"].as_str().unwrap_or("");
     if command == "status" {
@@ -181,8 +188,7 @@ pub fn call(request: &serde_json::Value) -> Result<ServiceResponse, String> {
         return Ok(ServiceResponse::Status(executors));
     }
     let local = request["executorId"].as_str().map(crate::user_connections::owns);
-    if local == Some(true) || (local.is_none() && matches!(command,
-        "pairingStart" | "pairingStatus" | "pairingCancel")) {
+    if local_route(command, local) {
         crate::user_connections::call(request)
     } else { service_call(request) }
 }

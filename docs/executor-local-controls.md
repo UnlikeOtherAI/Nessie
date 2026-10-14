@@ -52,7 +52,41 @@ or CLI runs is left alone and named.
 
 **Add team** opens a dialog that asks only for the Nessie server address and
 requests an eight-digit code from the unauthenticated pairing start endpoint.
-The code appears in large black text with **Copy** and **Open Nessie**. Select
+
+On Windows the same dialog also offers **Use my personal ChatGPT plan**, off by
+default, in all seven locales. The ordinary connection keeps running under the
+interactive owner and can use coding tools installed under that account. The
+optional plan connection uses the standalone service's machine authority and
+the actual owner's `Nessie` folder; Windows asks for access approval. Keep a
+separate standard connection when those installed coding tools are needed.
+Both connections remain independent; no machine key is borrowed or migrated.
+The selected backend is retained only for a pending code and is used consistently
+for renewal, status, restoration and cancellation. A service refusal never
+creates an interactive pairing. Completion/cancellation restores the ordinary
+default for the next Add team operation.
+
+The reachable Windows path is tray **Add team**, select **Use my personal
+ChatGPT plan**, claim its code in Nessie, then **Teams → ChatGPT → Sign in with
+ChatGPT** for that new connection. The native controller opens with
+`--service-executor <public UUID>`; it does not read a user machine-key store.
+Enrollment verifies the signed elevated tray's active login session owner
+independently, even when a different administrator approves UAC. The later
+unelevated pairing request records its actual pipe SID as `paired-by-sid`.
+Compatible signed installed custody remains a separate eligibility requirement;
+this doorway neither restarts the installed service nor claims an older release
+can protect personal credentials.
+
+The local headless `pnpm --filter @nessie/executor-tray test:personal-pairing`
+journey serves this worktree's actual console on `127.0.0.1:5877`, checks `/health`
+and its document, then verifies all seven locales at 390 and 1280 px with keyboard
+selection, service refusal without fallback, restoration/cancellation and the
+ordinary unchecked connection. Set `NESSIE_EXECUTOR_CONSOLE_TEST_PORT` for an
+isolated free port; never take another worktree's port. Native IPC alone is the
+fixture; rendered assets are the actual shared console. The journey saves its
+screenshots under `.artifacts/executor-personal-pairing` and stays out of CI.
+
+The code then appears in large black text with **Copy** and **Open Nessie**.
+Select
 the team in Nessie, paste the code into **Admin › Computers › Pair a
 computer**, compare the computer fingerprint, then confirm the claimed
 organisation, team and server with **Connect**. Expiry, single use and

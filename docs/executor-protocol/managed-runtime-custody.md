@@ -263,3 +263,14 @@ that selected manifest; publisher identity alone cannot make an older launcher
 compatible. Missing, malformed or changed consumer evidence refuses personal
 activation. Other ordinary launch packages may omit this standalone-service
 projection, but that omission never establishes Windows personal eligibility.
+
+The Windows console's optional personal-plan pairing uses the authenticated
+service code flow while preserving ordinary interactive Add team connections.
+The UAC helper is independently observed as the signed elevated tray. Control
+enrollment admits the actual active login owner of that retained process's
+session, rather than treating an approving administrator's SID as the owner.
+The unelevated tray subsequently starts the service pairing, which records the
+actual impersonated pipe caller as `paired-by-sid`. Neither WebView nor helper
+request supplies an owner claim. Every service control client authenticates the
+actual signed service process before forwarding a request. A refusal retains the
+selected service backend; no user pairing, key copy or identity migration occurs.
