@@ -71,7 +71,10 @@ export const loadGlobalAgentCatalogueBlock = async (
     : 'read_only'
 
   const [catalogue, executors, modelOptions, avatarStyle] = await Promise.all([
-    loadAgentToolCatalogForActor(prisma, input.actorContext),
+    loadAgentToolCatalogForActor(prisma, input.actorContext, {
+      agentKind: context.agent.agentKind === 'personal_assistant' ? 'personal_assistant' : 'shared',
+      channelId: context.channel.id, selectedTeamId: input.actorContext.tenant.teamId ?? null,
+    }),
     // Best-effort in exactly the model catalogue's sense: a design
     // conversation is still worth having when a read fails, and `null` is the
     // block's own word for "could not be read", never for "there are none".

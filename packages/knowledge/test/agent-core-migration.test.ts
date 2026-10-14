@@ -124,12 +124,13 @@ dbTest('core updates reject stale pairs and foreign bindings, then bind valid re
       role,
     })
   }
-  const provider = createNativeKnowledgeProvider(prisma, {
-    readMarkdownAttachment: async (attachmentId) => {
+  const providerOptions = {
+    readMarkdownAttachment: async (attachmentId: string) => {
       const body = draftText.get(attachmentId)
       return body === undefined ? null : Readable.from([Buffer.from(body)])
     },
-  })
+  }
+  const provider = createNativeKnowledgeProvider(prisma, providerOptions)
   assert.ok(provider.updateAgentCoreDocuments)
 
   const result = await provider.updateAgentCoreDocuments({
@@ -177,6 +178,36 @@ dbTest('core updates reject stale pairs and foreign bindings, then bind valid re
   await assert.rejects(provider.updateAgentCoreDocuments({ ...update, organizationId: randomUUID() }),
     /attachment was not found in this organization/, 'another organisation cannot claim the staged bytes')
   await prisma.attachment.update({ where: { id: identity.attachmentId }, data: { knowledgePageId: null } })
+  let advances = 0
+  const losing = new Proxy(prisma, { get(target, key) {
+    if (key !== '$transaction') return Reflect.get(target, key)
+    return (action: (tx: unknown) => Promise<unknown>) => target.$transaction(async (tx) => action(new Proxy(tx, {
+      get(client, property) {
+        if (property !== 'knowledgePage') return Reflect.get(client, property)
+        return new Proxy(client.knowledgePage, { get(delegate, method) {
+          if (method !== 'updateMany') return Reflect.get(delegate, method)
+          return async (args: Parameters<typeof delegate.updateMany>[0]) => {
+            advances += 1
+            if (advances === 2) return { count: 0 }
+            return delegate.updateMany(args)
+          }
+        } })
+      },
+    })))
+  } })
+  const losingProvider = createNativeKnowledgeProvider(losing, providerOptions)
+  assert.ok(losingProvider.updateAgentCoreDocuments)
+  assert.deepEqual(await losingProvider.updateAgentCoreDocuments(update), { kind: 'stale' })
+  assert.equal(advances, 2, 'the refusal happens after the first role advanced inside the transaction')
+  assert.equal(await prisma.knowledgePageVersion.count({ where: { page: { spaceId: space.id } } }), 2)
+  const afterRollback = await prisma.agentCoreDocument.findMany({ where: { agentId: agent.id },
+    select: { role: true, page: { select: { publishedVersionId: true } } } })
+  assert.deepEqual(new Map(afterRollback.map((entry) => [entry.role, entry.page.publishedVersionId])), initialVersions)
+  for (const draft of validDrafts) {
+    const staged = await prisma.attachment.findUniqueOrThrow({ where: { id: draft.attachmentId } })
+    assert.equal(staged.knowledgePageId, null,
+      'a stale result leaves no reference that staged-file cleanup could accidentally delete')
+  }
   assert.equal((await provider.updateAgentCoreDocuments(update)).kind, 'updated')
   for (const draft of validDrafts) {
     const attachment = await prisma.attachment.findUniqueOrThrow({ where: { id: draft.attachmentId } })

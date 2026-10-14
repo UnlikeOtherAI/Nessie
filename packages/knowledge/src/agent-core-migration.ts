@@ -4,7 +4,7 @@ import { createHash } from 'node:crypto'
 
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { KnowledgeConflictError } from './errors.js'
-import { markdownProjectionForAttachment, indexVersionChunks, type NativeKnowledgeProviderOptions } from './native-version-writer.js'
+import { markdownProjectionForAttachment, indexVersionChunks, getMutablePage, type NativeKnowledgeProviderOptions } from './native-version-writer.js'
 import { mergeVersionDisclosure, persistVersionDisclosure } from './version-disclosure.js'
 import { CORE_DOCUMENT_ROLES, coreDocumentFilename } from './agent-core-contract.js'
 import type {
@@ -62,11 +62,6 @@ export const migrateAgentCoreDocuments = async (
   }))
 
   return prisma.$transaction(async (tx) => {
-    // Two-file core updates take the whole attachment set in UUID order, the
-    // same order a multi-file chat claim takes, before locking any one draft.
-    await lockAttachmentOwnershipInTransaction(
-      tx, input.organizationId, input.drafts.map((draft) => draft.attachmentId),
-    )
     await tx.$executeRaw(Prisma.sql`
       SELECT pg_advisory_xact_lock(hashtextextended(${`${input.agentId}:tool_policy`}, 0))
     `)
@@ -132,6 +127,9 @@ export const migrateAgentCoreDocuments = async (
       select: { id: true, teamId: true, visibility: true, sensitivityTier: true },
     })
     if (!space) throw new KnowledgeConflictError('Agent document home is unavailable')
+    await lockAttachmentOwnershipInTransaction(
+      tx, input.organizationId, input.drafts.map((draft) => draft.attachmentId),
+    )
     const pageIds: string[] = []
     for (const draft of projections) {
       const page = await tx.knowledgePage.create({
@@ -223,6 +221,8 @@ export const migrateAgentCoreDocuments = async (
  * a new immutable version and advances the published pointer under a version
  * CAS.  It deliberately never touches Agent.systemPrompt/speakingStyle.
  */
+class CoreDocumentStaleRollback extends Error {}
+
 export const updateAgentCoreDocuments = async (
   prisma: PrismaClient,
   options: NativeKnowledgeProviderOptions,
@@ -236,12 +236,7 @@ export const updateAgentCoreDocuments = async (
     return { ...draft, projection }
   }))
 
-  return prisma.$transaction(async (tx) => {
-    // Two-file core updates take the whole attachment set in UUID order, the
-    // same order a multi-file chat claim takes, before locking any one draft.
-    await lockAttachmentOwnershipInTransaction(
-      tx, input.organizationId, input.drafts.map((draft) => draft.attachmentId),
-    )
+  return prisma.$transaction<AgentCoreDocumentUpdateResult>(async (tx) => {
     await tx.$executeRaw(Prisma.sql`
       SELECT pg_advisory_xact_lock(hashtextextended(${`${input.agentId}:tool_policy`}, 0))
     `)
@@ -268,14 +263,24 @@ export const updateAgentCoreDocuments = async (
       where: { agentId: input.agentId }, select: { documentCount: true },
     })
     if (!marker) throw new KnowledgeConflictError('Agent core migration is not complete')
-    const mappings = await tx.agentCoreDocument.findMany({
+    const mappingsQuery = {
       where: { agentId: input.agentId },
       include: {
         page: {
           include: { publishedVersion: { include: { basisScopes: true, disclosureSources: true } } },
         },
       },
-    })
+    } satisfies Prisma.AgentCoreDocumentFindManyArgs
+    let mappings = await tx.agentCoreDocument.findMany(mappingsQuery)
+    // Native core edits lock the page before its attachment. Take every mapped
+    // page in UUID order, then reload the CAS basis after acquiring those locks.
+    for (const pageId of mappings.map((mapping) => mapping.pageId).sort()) {
+      await getMutablePage(tx, input.organizationId, pageId)
+    }
+    mappings = await tx.agentCoreDocument.findMany(mappingsQuery)
+    await lockAttachmentOwnershipInTransaction(
+      tx, input.organizationId, input.drafts.map((draft) => draft.attachmentId),
+    )
     const mappedByRole = new Map(mappings.map((mapping) => [mapping.role, mapping]))
     if (mappings.length === 0) {
       if (marker.documentCount !== 0) throw new KnowledgeConflictError('Agent core instructions are incomplete')
@@ -394,7 +399,7 @@ export const updateAgentCoreDocuments = async (
         where: { id: mapping.pageId, publishedVersionId: previous.id },
         data: { publishedVersionId: version.id, revision: { increment: 1 }, status: 'published' },
       })
-      if (advanced.count !== 1) return { kind: 'stale' }
+      if (advanced.count !== 1) throw new CoreDocumentStaleRollback()
       await indexVersionChunks(tx, options, mapping.page, version)
       if (options.onPagePublished) {
         await options.onPagePublished(tx, {
@@ -409,5 +414,8 @@ export const updateAgentCoreDocuments = async (
       pageIds.push(mapping.pageId)
     }
     return { kind: 'updated', pageIds }
+  }).catch((error: unknown) => {
+    if (error instanceof CoreDocumentStaleRollback) return { kind: 'stale' } as const
+    throw error
   })
 }
