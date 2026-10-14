@@ -65,15 +65,28 @@ type RecipientRow = {
 const RECIPIENT = { id: true, name: true, email: true, authorityId: true, providerRecordId: true } as const
 const TOLD = new Set(['started', 'pended', 'folded'])
 
-/** After the cursor, or ever when nobody was told yet. */
-const after = (since: Date | null) => (since ? { gt: since } : { not: null })
+/**
+ * How long activity rests before a job reads it. A moment is stamped when its
+ * transaction starts and seen when it commits; a job that read up to "now"
+ * could move the cursor past an open stamped a moment earlier that committed a
+ * moment later, and that open would be in no wake. Reading only up to this far
+ * back leaves every transaction time to commit, and what is newer is read by
+ * the next job (`NEWSLETTER_FOLLOW_UP_SETTLE_MS` after this one at the latest).
+ */
+export const NEWSLETTER_FOLLOW_UP_SETTLE_MS = 30_000
 
-/** Not in this window: never, or at the cursor or before it. */
+/** The window: after the cursor (or ever, when nobody was told yet), up to the settled ceiling. */
+type Window = { ceiling: Date; since: Date | null }
+
+const after = ({ ceiling, since }: Window) => ({ ...(since ? { gt: since } : { not: null }), lte: ceiling })
+
+/** Not in this window: never, at the cursor or before it, or too new to read yet. */
 const quiet = (
   field: 'lastClickedAt' | 'unsubscribedAt',
-  since: Date | null,
-): Prisma.NewsletterRecipientWhereInput =>
-  (since ? { OR: [{ [field]: null }, { [field]: { lte: since } }] } : { [field]: null })
+  { ceiling, since }: Window,
+): Prisma.NewsletterRecipientWhereInput => ({
+  OR: [{ [field]: null }, ...(since ? [{ [field]: { lte: since } }] : []), { [field]: { gt: ceiling } }],
+})
 
 /** The campaign's follow-up agent while it is still a live agent of the campaign's team. */
 const effectiveAgent = async (
@@ -112,21 +125,24 @@ const readActivity = async (
   tx: Tx,
   campaign: { id: string; name: string; subject: string; listId: string | null; sendContext: unknown
     followUpCursorAt: Date | null },
+  ceiling: Date,
 ): Promise<NewsletterActivityRead | null> => {
   const since = campaign.followUpCursorAt
+  const window: Window = { ceiling, since }
   const campaignId = campaign.id
-  const clickedWhere = { campaignId, lastClickedAt: after(since) }
-  const leftWhere = { campaignId, unsubscribedAt: after(since) }
+  const clickedWhere = { campaignId, lastClickedAt: after(window) }
+  const leftWhere = { campaignId, unsubscribedAt: after(window) }
+  const clickedInWindow = { ...(since ? { gt: since } : {}), lte: ceiling }
   const openedWhere = {
-    campaignId, lastOpenedAt: after(since), AND: [quiet('lastClickedAt', since), quiet('unsubscribedAt', since)],
+    campaignId, lastOpenedAt: after(window), AND: [quiet('lastClickedAt', window), quiet('unsubscribedAt', window)],
   }
   const newest = await tx.newsletterRecipient.aggregate({
-    where: { campaignId, OR: [{ lastOpenedAt: after(since) }, clickedWhere, leftWhere] },
+    where: { campaignId, OR: [{ lastOpenedAt: after(window) }, clickedWhere, leftWhere] },
     _max: { lastOpenedAt: true, lastClickedAt: true, unsubscribedAt: true },
   })
   // Only moments in the window: a person who clicked today may have opened before the cursor.
   const moments = [newest._max.lastOpenedAt, newest._max.lastClickedAt, newest._max.unsubscribedAt]
-    .filter((moment): moment is Date => moment !== null && (since === null || moment > since))
+    .filter((moment): moment is Date => moment !== null && (since === null || moment > since) && moment <= ceiling)
   if (moments.length === 0) return null
   const until = new Date(Math.max(...moments.map((moment) => moment.getTime())))
 
@@ -154,7 +170,7 @@ const readActivity = async (
       : null,
     tx.newsletterEvent.groupBy({
       by: ['linkIndex'],
-      where: { campaignId, kind: 'click', linkIndex: { not: null }, ...(since ? { occurredAt: { gt: since } } : {}) },
+      where: { campaignId, kind: 'click', linkIndex: { not: null }, occurredAt: clickedInWindow },
       _count: { _all: true },
     }),
   ])
@@ -172,7 +188,7 @@ const readActivity = async (
       by: ['recipientId', 'linkIndex'],
       where: {
         campaignId, kind: 'click', linkIndex: { not: null }, recipientId: { in: clicked.map((row) => row.id) },
-        ...(since ? { occurredAt: { gt: since } } : {}),
+        occurredAt: clickedInWindow,
       },
     }),
     tx.commsCrmAuthority.findMany({
@@ -212,6 +228,28 @@ const readActivity = async (
 }
 
 /**
+ * Activity newer than the ceiling is left for later, and the job it enqueued
+ * may be this one; a job of its own reads it once it has settled.
+ */
+const readAgainOnceSettled = async (tx: Tx, campaignId: string, ceiling: Date): Promise<void> => {
+  const newer = await tx.newsletterRecipient.count({
+    where: {
+      campaignId,
+      OR: [{ lastOpenedAt: { gt: ceiling } }, { lastClickedAt: { gt: ceiling } }, { unsubscribedAt: { gt: ceiling } }],
+    },
+  })
+  if (newer === 0) return
+  await enqueueQueueJob(tx, {
+    topic: NEWSLETTER_FOLLOW_UP_TOPIC,
+    payload: { campaignId },
+    delayMs: NEWSLETTER_FOLLOW_UP_SETTLE_MS * 2,
+    idempotencyKey: [
+      'newsletter-follow-up:settled', campaignId, Math.floor(ceiling.getTime() / NEWSLETTER_FOLLOW_UP_SETTLE_MS),
+    ].join(':'),
+  })
+}
+
+/**
  * One job's look at its campaign. The cursor is set from what was read, never
  * from this clock, so a worker whose clock runs ahead cannot move it past an
  * open it has not seen.
@@ -235,7 +273,9 @@ export const tellNewsletterFollowUp = (
   })
   const agentId = await effectiveAgent(tx, campaign)
   if (!agentId) return { kind: 'nothing', reason: 'no_agent' }
-  const read = await readActivity(tx, campaign)
+  const ceiling = new Date(now.getTime() - NEWSLETTER_FOLLOW_UP_SETTLE_MS)
+  await readAgainOnceSettled(tx, campaign.id, ceiling)
+  const read = await readActivity(tx, campaign, ceiling)
   if (!read) return { kind: 'nothing', reason: 'no_activity' }
 
   const fired = await fireInternalEvent(tx, {

@@ -12,6 +12,7 @@ import {
 
 import {
   NEWSLETTER_FOLLOW_UP_LIMITED_RETRY_MS,
+  NEWSLETTER_FOLLOW_UP_SETTLE_MS,
   tellNewsletterFollowUp,
   type NewsletterFollowUpOutcome,
 } from '../../src/control/newsletter/follow-up.js'
@@ -162,6 +163,46 @@ runDatabaseTest('nothing new wakes nobody and moves nothing; what comes after is
     ['Early Opener'], [], ['Night Owl'],
   ])
   assert.equal(await prisma.run.count({ where: { threadId } }), 1)
+})
+
+runDatabaseTest('activity too new to have settled is left for a look of its own, which tells it', async (t) => {
+  const prisma = new PrismaClient()
+  await assertGlobalQueuesQuiet(prisma)
+  const s = await seedNewsletter(prisma)
+  t.after(async () => { await s.cleanup(); await prisma.$disconnect() })
+  const agentId = await s.agent('Scout')
+  const campaignId = await s.campaign({ agentId })
+  await s.recipient(campaignId, 'Settled Opener', { openedAt: 2 })
+  await s.recipient(campaignId, 'Fresh Clicker', { openedAt: 20, clicked: { at: 20, links: [0] } })
+  await s.choose(agentId)
+  const looks = () => prisma.queueJob.findMany({
+    where: { topic: NEWSLETTER_FOLLOW_UP_TOPIC, payload: { path: ['campaignId'], equals: campaignId } },
+    select: { idempotencyKey: true },
+  })
+
+  // Ten seconds after the click it may still be committing: only the settled open is told.
+  const soon = new Date(minutesAfterSend(20).getTime() + 10_000)
+  const threadId = threadOf(await tellNewsletterFollowUp(prisma, job(campaignId), soon))
+  assert.deepEqual(await cursorOf(prisma, campaignId), minutesAfterSend(2))
+  const enqueued = await looks()
+  assert.equal(enqueued.length, 1)
+  assert.match(enqueued[0]?.idempotencyKey ?? '', new RegExp(`^newsletter-follow-up:settled:${campaignId}:\\d+$`))
+  // The same job handed out again asks for the same look, not another.
+  const again = await tellNewsletterFollowUp(prisma, job(campaignId), soon)
+  assert.deepEqual(again, { kind: 'nothing', reason: 'no_activity' })
+  assert.equal((await looks()).length, 1)
+
+  // That look tells the click, from the cursor on, and asks for nothing more.
+  const settled = new Date(soon.getTime() + NEWSLETTER_FOLLOW_UP_SETTLE_MS * 2)
+  assert.equal(threadOf(await tellNewsletterFollowUp(prisma, job(campaignId), settled)), threadId)
+  assert.deepEqual(await cursorOf(prisma, campaignId), minutesAfterSend(20))
+  const [first, second] = await payloadsTold(prisma, threadId)
+  assert.deepEqual([names(first?.opened ?? []), names(first?.clicked ?? [])], [['Settled Opener'], []])
+  assert.deepEqual(
+    [second?.since, names(second?.clicked ?? [])],
+    [minutesAfterSend(2).toISOString(), ['Fresh Clicker']],
+  )
+  assert.equal((await looks()).length, 1)
 })
 
 runDatabaseTest('two jobs at once for one campaign tell it once', async (t) => {

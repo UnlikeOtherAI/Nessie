@@ -296,9 +296,13 @@ campaign's row lock.
 - **Wake limits**: six an hour, which is the job's own pace, and 48 a day per
   campaign. A wake the limit refused is enqueued again by the job, an hour on,
   because a campaign that has gone quiet enqueues nothing more.
-- **Known limit.** The cursor is a timestamp. An open stamped earlier than
-  the newest activity a job read, but committed after that read, is in no
-  wake; the report and the recipients list still show it.
+- **A job reads only settled activity.** A moment is stamped when its
+  transaction starts and seen when it commits, so a job reads up to thirty
+  seconds ago (`NEWSLETTER_FOLLOW_UP_SETTLE_MS`), longer than any tracking
+  write takes to commit; otherwise the cursor could pass an open stamped
+  earlier that committed later, and no wake would hold it. When newer activity
+  is there the job enqueues one more look for when it has settled, because the
+  job that activity enqueued may be this one.
 
 ## Agents
 
