@@ -79,7 +79,8 @@ dbTest('revoking a private automation after lease prevents original acceptance',
   await f.revoke()
   assert.equal(data(await f.invoke('accept', { attemptId: f.attempt.id,
     dispatchFence: f.attempt.dispatchFence })).state, 'fenced')
-  assert.equal((await f.prisma.localInferenceAttempt.findUniqueOrThrow({ where: { id: f.attempt.id } })).acceptedAt, null)
+  const retained = await f.prisma.localInferenceAttempt.findUniqueOrThrow({ where: { id: f.attempt.id } })
+  assert.equal(retained.acceptedAt, null)
   const run = await f.prisma.run.findUniqueOrThrow({ where: { id: f.attempt.runId } })
   assert.equal((run.goalBudgetState as { reservations: { state: string }[] }).reservations[0]?.state, 'unused')
 })
@@ -124,24 +125,31 @@ dbTest('owner withdrawal committed before acceptance closes the original unused 
   assert.equal((run.goalBudgetState as { reservations: { state: string }[] }).reservations[0]?.state, 'unused')
 })
 
-dbTest('replica reconciliation stops an edited automation after its immediate wake was lost', async t => {
-  const f = await fixture(t)
-  assert.ok(data(await f.invoke('claim', { requestId: randomUUID(), inferenceSource: f.source })).attempt)
-  assert.equal(data(await f.invoke('accept', { attemptId: f.attempt.id,
-    dispatchFence: f.attempt.dispatchFence })).state, 'active')
-  const stops: Array<{ id: string; state: string }> = []
-  const hub = createLocalInferenceRelayHub({ listener: manualListener(), prisma: f.prisma,
-    reconcileIntervalMs: 3_600_000, workerSecret: null })
-  t.after(() => hub.close())
-  hub.addHost({ hostId: f.host.id, resourceId: () => f.resource.id,
-    trackedAttemptIds: () => [f.attempt.id], push: () => undefined, close: () => undefined,
-    stop: (id, state) => { stops.push({ id, state }) } })
-  await f.prisma.agentTrigger.update({ where: { id: f.trigger.id }, data: { config: { cron: '0 13 * * *' } } })
-  await hub.reconcile()
-  assert.ok(stops.some(stop => stop.id === f.attempt.id && stop.state === 'fenced'))
-  const run = await f.prisma.run.findUniqueOrThrow({ where: { id: f.attempt.runId } })
-  assert.equal((run.goalBudgetState as { reservations: { state: string }[] }).reservations[0]?.state, 'unknown')
-})
+for (const withdrawn of ['definition', 'local_consent', 'local_consent_revision'] as const) {
+  dbTest(`replica reconciliation stops ${withdrawn} withdrawal after its immediate wake was lost`, async t => {
+    const f = await fixture(t)
+    assert.ok(data(await f.invoke('claim', { requestId: randomUUID(), inferenceSource: f.source })).attempt)
+    assert.equal(data(await f.invoke('accept', { attemptId: f.attempt.id,
+      dispatchFence: f.attempt.dispatchFence })).state, 'active')
+    const stops: Array<{ id: string; state: string }> = []
+    const hub = createLocalInferenceRelayHub({ listener: manualListener(), prisma: f.prisma,
+      reconcileIntervalMs: 3_600_000, workerSecret: null })
+    t.after(() => hub.close())
+    hub.addHost({ hostId: f.host.id, resourceId: () => f.resource.id,
+      trackedAttemptIds: () => [f.attempt.id], push: () => undefined, close: () => undefined,
+      stop: (id, state) => { stops.push({ id, state }) } })
+    if (withdrawn === 'definition') await f.prisma.agentTrigger.update({ where: { id: f.trigger.id },
+      data: { config: { cron: '0 13 * * *' } } })
+    else await f.prisma.localInferenceHost.update({ where: { id: f.host.id }, data: {
+      inventory: withdrawn === 'local_consent' ? f.inventory
+        : f.inventory.map(model => ({ ...model, personalBackgroundConsentRevision: 8 })),
+    } })
+    await hub.reconcile()
+    assert.ok(stops.some(stop => stop.id === f.attempt.id && stop.state === 'fenced'))
+    const run = await f.prisma.run.findUniqueOrThrow({ where: { id: f.attempt.runId } })
+    assert.equal((run.goalBudgetState as { reservations: { state: string }[] }).reservations[0]?.state, 'unknown')
+  })
+}
 
 dbTest('durable grant withdrawal recovers without reauthorizing or changing an interactive attempt', async t => {
   const f = await fixture(t), interactive = await personalAdmissionFixture(t)

@@ -120,7 +120,9 @@ export const authorizePersonalInferenceAttemptAdmission = async (tx: Prisma.Tran
       hostId: host.id, organizationId: principal.organizationId, teamId: principal.teamId,
       ownerUserId: principal.ownerUserId, expectedAuthority: { ...delegationPin.data,
         publicKey: host.publicKey } })
-    if (!personalInferenceAuthorityDecision(authority.data, live, model.personalBackgroundConsentRevision ?? null).allowed
+    const liveAuthority = personalInferenceAuthorityDecision(authority.data, live,
+      model.personalBackgroundConsentRevision ?? null)
+    if (!liveAuthority.allowed
       || await personalInferenceScopePolicyRefusal(tx, { organizationId: principal.organizationId,
         teamId: principal.teamId, ownerUserId: principal.ownerUserId, policyVersion: binding.policyVersion })
       || !await personalInferenceCloudPolicyAllows(tx, { organizationId: principal.organizationId,
