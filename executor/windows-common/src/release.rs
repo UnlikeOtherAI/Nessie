@@ -29,7 +29,28 @@ use windows_sys::Win32::{
 pub struct Release {
     pub runtime: VerifiedRuntime,
     pub digest: String,
+    pub launch_consumers: Option<LaunchConsumers>,
     _pins: Vec<File>,
+}
+#[derive(serde::Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct LaunchConsumers {
+    protocol_version: u32,
+    pub service_sha256: String,
+    pub tray_sha256: String,
+}
+fn launch_consumers(manifest: &serde_json::Value) -> Result<Option<LaunchConsumers>, String> {
+    let Some(value) = manifest.get("windowsLaunchConsumers") else {
+        return Ok(None);
+    };
+    let consumers: LaunchConsumers = serde_json::from_value(value.clone()).map_err(|_| REJECTED)?;
+    if consumers.protocol_version != crate::custody::VERSION
+        || !crate::custody::valid_nonce(&consumers.service_sha256)
+        || !crate::custody::valid_nonce(&consumers.tray_sha256)
+    {
+        return Err(REJECTED.into());
+    }
+    Ok(Some(consumers))
 }
 fn trusted(sid: &str) -> bool {
     // SYSTEM, Administrators, and TrustedInstaller. No interactive account can
@@ -139,6 +160,25 @@ pub(crate) fn pin_launcher(path: &Path, pin_eku: Option<&str>) -> Result<File, S
     )?;
     Ok(file)
 }
+pub(crate) fn verify_launcher_digest(file: &File, expected: &str) -> Result<(), String> {
+    if file.metadata().map_err(|_| REJECTED)?.len() > 256 * 1024 * 1024 {
+        return Err(REJECTED.into());
+    }
+    let mut input = file.try_clone().map_err(|_| REJECTED)?;
+    let mut digest = Sha256::new();
+    let mut buffer = [0_u8; 65_536];
+    loop {
+        let size = input.read(&mut buffer).map_err(|_| REJECTED)?;
+        if size == 0 {
+            break;
+        }
+        digest.update(&buffer[..size]);
+    }
+    if format!("{:x}", digest.finalize()) != expected {
+        return Err(REJECTED.into());
+    }
+    Ok(())
+}
 pub fn load(pin_eku: Option<&str>) -> Result<Release, String> {
     let executable = std::env::current_exe().map_err(|_| REJECTED)?;
     load_at(&executable, pin_eku)
@@ -192,9 +232,11 @@ pub fn load_at(executable: &Path, pin_eku: Option<&str>) -> Result<Release, Stri
         return Err(REJECTED.into());
     }
     let digest = format!("{:x}", Sha256::digest(&bytes));
+    let launch_consumers = launch_consumers(&manifest)?;
     Ok(Release {
         runtime,
         digest,
+        launch_consumers,
         _pins: pins,
     })
 }
@@ -206,5 +248,34 @@ mod tests {
     fn a_user_writable_self_attested_runtime_never_becomes_a_trusted_release() {
         let root = tempfile::tempdir().unwrap();
         assert!(load_at(&root.path().join("nessie-executor-native.exe"), None).is_err());
+    }
+    #[test]
+    fn consumer_protocol_is_closed_and_old_signed_bytes_do_not_match_the_selected_release() {
+        assert!(launch_consumers(&serde_json::json!({})).unwrap().is_none());
+        for value in [
+            serde_json::json!({"protocolVersion":1,"serviceSha256":"a".repeat(64),
+            "traySha256":"b".repeat(64)}),
+            serde_json::json!({"protocolVersion":2,"serviceSha256":"invalid",
+            "traySha256":"b".repeat(64)}),
+        ] {
+            assert!(
+                launch_consumers(&serde_json::json!({"windowsLaunchConsumers":value})).is_err()
+            );
+        }
+        let directory = tempfile::tempdir().unwrap();
+        let path = directory.path().join("launcher.exe");
+        std::fs::write(&path, b"older signed launcher fixture").unwrap();
+        let file = File::open(&path).unwrap();
+        assert!(verify_launcher_digest(
+            &file,
+            &format!("{:x}", Sha256::digest(b"current launcher"))
+        )
+        .is_err());
+        let file = File::open(&path).unwrap();
+        assert!(verify_launcher_digest(
+            &file,
+            &format!("{:x}", Sha256::digest(b"older signed launcher fixture"))
+        )
+        .is_ok());
     }
 }

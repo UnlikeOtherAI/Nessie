@@ -254,3 +254,12 @@ refuse. Current independently versioned or user-writable Desktop releases do
 not qualify solely from publisher signature or matching disk hashes. This floor
 does not widen compatibility or update an installed service; a compatible signed
 installed candidate and exercised consumer evidence remain release prerequisites.
+
+The standalone Windows MSI finalizes `windowsLaunchConsumers` only after the
+service/tray's Authenticode signing and staging. Its closed protocol-version-2
+projection binds both final SHA-256 values into the protected runtime manifest.
+The native installed floor hashes each retained signed launcher file against
+that selected manifest; publisher identity alone cannot make an older launcher
+compatible. Missing, malformed or changed consumer evidence refuses personal
+activation. Other ordinary launch packages may omit this standalone-service
+projection, but that omission never establishes Windows personal eligibility.

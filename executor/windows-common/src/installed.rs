@@ -116,6 +116,7 @@ pub fn verify(
     pin: Option<&str>,
 ) -> Result<InstalledFloor, String> {
     interactive(&Process::open(std::process::id())?)?;
+    let consumers = selected.launch_consumers.as_ref().ok_or(REJECTED)?;
     let observed = registrations()?;
     if !observed
         .account
@@ -141,9 +142,18 @@ pub fn verify(
     // The tray may have no login entry, but it is a shipped direct launch consumer.
     programs.push(selected.runtime.root.join("nessie-executor-tray.exe"));
     for executable in programs {
-        floor
-            ._executables
-            .push(release::pin_launcher(&executable, pin)?);
+        let file = release::pin_launcher(&executable, pin)?;
+        let expected = if executable
+            .file_name()
+            .and_then(|name| name.to_str())
+            .is_some_and(|name| name.eq_ignore_ascii_case("nessie-executor-service.exe"))
+        {
+            &consumers.service_sha256
+        } else {
+            &consumers.tray_sha256
+        };
+        release::verify_launcher_digest(&file, expected)?;
+        floor._executables.push(file);
         let release = release::load_at(&executable, pin)?;
         if release.digest != selected.digest {
             return Err(REJECTED.into());
