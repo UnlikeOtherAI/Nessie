@@ -1,9 +1,9 @@
 import type { PrismaClient } from '@prisma/client'
 import { renewRunInvocationLease, RUN_INVOCATION_RENEW_MS, type RunInvocationExecution } from '@nessie/team-admin'
-import { currentExecutorToken } from './lifecycle.js'
+import { invocationExecutorToken } from './lifecycle.js'
 
 export const invocationExecutionOf = (runId: string): RunInvocationExecution | undefined => {
-  const executorToken = currentExecutorToken(runId)
+  const executorToken = invocationExecutorToken(runId)
   return executorToken ? { runId, executorToken } : undefined
 }
 

@@ -99,6 +99,11 @@ export const assertPhysicalRunResumeSettled = async (prisma: PrismaClient, input
         SELECT id FROM runs WHERE id = ${input.runId}::uuid
           AND executor_token = ${input.executorToken}::uuid AND status = 'running' FOR UPDATE`)
       if (!held.length) return 'ROOT_EXECUTOR_CHANGED'
+      // Renewal and expiry classification share the invocation row lock. Re-read
+      // after a heartbeat commits so a renewed predecessor cannot become unknown.
+      await tx.$queryRaw(Prisma.sql`SELECT id FROM run_invocations
+        WHERE root_run_id = ${input.rootRunId}::uuid AND run_id = ${input.runId}::uuid
+          AND id IN (${Prisma.join(unsettled.map(reservation => reservation.invocationId))}) FOR UPDATE`)
       const receipts = await tx.runInvocation.findMany({ where: {
         id: { in: unsettled.map(reservation => reservation.invocationId) },
         rootRunId: input.rootRunId, runId: input.runId,
@@ -260,10 +265,11 @@ const settleRootReservation = async (prisma: PrismaClient, input: RootSettlement
   } else if (input.status === 'unused') {
     Object.assign(reservation, { state: 'unused', tokens: 0, calls: 0, toolCalls: 0, activeMs: 0 })
   } else reservation.state = 'unknown'
+  const settled = Reservation.parse(reservation)
   const accepted = await settleRunInvocation(tx, { execution: input.execution, rootRunId: root.id,
-    id: input.invocationId, state: reservation.state === 'confirmed' ? 'confirmed'
-      : reservation.state === 'unused' ? 'unused' : 'unknown',
-    ...(reservation.state === 'confirmed' || reservation.state === 'unused' ? { actual: reservation } : {}) })
+    id: input.invocationId, state: settled.state === 'confirmed' ? 'confirmed'
+      : settled.state === 'unused' ? 'unused' : 'unknown',
+    ...(settled.state === 'confirmed' || settled.state === 'unused' ? { actual: settled } : {}) })
   if (!accepted) {
     const prior = Budget.parse(root.goalBudgetState).reservations.find(r => r.invocationId === input.invocationId)!
     Object.assign(reservation, { ...prior, state: 'unknown', tokens: Math.max(prior.tokens, reservation.tokens),

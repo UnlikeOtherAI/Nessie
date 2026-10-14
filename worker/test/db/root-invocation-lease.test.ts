@@ -84,6 +84,55 @@ runDatabaseTest('expired invocation lease closes unknown; late or foreign epoch 
   assert.deepEqual((await h.prisma.run.findUniqueOrThrow({ where: { id: started.runId } })).goalBudgetState, afterOverage)
 })
 
+runDatabaseTest('takeover re-reads a concurrent lease renewal before classifying an invocation', async t => {
+  const h = await useHarness(), room = await h.seedRoom(t)
+  const started = await h.startRun(room, 'Serialize renewal with takeover.')
+  const execution = { runId: started.runId, executorToken: randomUUID() }
+  const invocationId = rootInferenceInvocationId(started.runId, randomUUID())
+  await h.prisma.run.update({ where: { id: started.runId }, data: {
+    status: 'running', executorToken: execution.executorToken,
+    goalBudgetRootRunId: started.runId, goalBudgetState: initialGoalBudget(),
+  } })
+  await reserveRootInference(h.prisma, { rootRunId: started.runId, invocationId, inputTokens: 10,
+    maxOutputTokens: 90, activeMs: 1000, execution })
+  await h.prisma.$executeRaw(Prisma.sql`UPDATE run_invocations SET reconcile_after = now() - interval '1 second'
+    WHERE id = ${invocationId}`)
+  const next = randomUUID()
+  await h.prisma.run.update({ where: { id: started.runId }, data: { executorToken: next } })
+  const renewed = deferred(), commit = deferred()
+  let ownerPid = 0
+  const renewal = h.prisma.$transaction(async tx => {
+    const [backend] = await tx.$queryRaw<{ pid: number }[]>`SELECT pg_backend_pid() AS pid`
+    ownerPid = backend!.pid
+    // Hold a renewal that won the row before takeover, but has not committed yet.
+    await tx.$executeRaw(Prisma.sql`UPDATE run_invocations SET reconcile_after = now() + interval '2 minutes'
+      WHERE id = ${invocationId}`)
+    renewed.resolve()
+    await commit.promise
+  }, { timeout: 15_000 })
+  await renewed.promise
+  const takeover = assertPhysicalRunResumeSettled(h.prisma, { rootRunId: started.runId,
+    runId: started.runId, includeAnonymous: true, executorToken: next })
+  const rejected = assert.rejects(takeover, { code: 'GOAL_CAPACITY_HELD' })
+  try {
+    const deadline = Date.now() + 10_000
+    let blocked = false
+    while (!blocked && Date.now() < deadline) {
+      const rows = await h.prisma.$queryRaw<{ blocked: boolean }[]>(Prisma.sql`
+        SELECT EXISTS (SELECT 1 FROM pg_stat_activity
+          WHERE ${ownerPid}::integer = ANY(pg_blocking_pids(pid))
+            AND query LIKE '%run_invocations%') AS blocked`)
+      blocked = Boolean(rows[0]?.blocked)
+      if (!blocked) await new Promise(resolve => setTimeout(resolve, 10))
+    }
+    assert(blocked, 'takeover must contend with the held renewal before it commits')
+  } finally { commit.resolve(); await renewal; await rejected }
+  const receipt = await h.prisma.runInvocation.findUniqueOrThrow({ where: { id: invocationId } })
+  assert.equal(receipt.state, 'reserved')
+  const budget = (await h.prisma.run.findUniqueOrThrow({ where: { id: started.runId } })).goalBudgetState
+  assert.equal((budget as unknown as ReturnType<typeof initialGoalBudget>).reservations[0]!.state, 'reserved')
+})
+
 runDatabaseTest('actual admitted tool promise keeps its receipt alive after a graceful hand-back', async t => {
   const h = await useHarness(), room = await h.seedRoom(t)
   const started = await h.startRun(room, 'Wait for the entered tool, never replay it.')
@@ -102,6 +151,9 @@ runDatabaseTest('actual admitted tool promise keeps its receipt alive after a gr
       toolCallId: 'entered' }, async () => { calls += 1; entered.resolve(); await release.promise; return 'done' })
     await entered.promise
     await handBackRunExecution(h.prisma, started.runId)
+    await assert.rejects(runRootBudgetedTool(h.prisma, { rootRunId: started.runId, runId: started.runId,
+      toolCallId: 'after-release' }, async () => { calls += 1 }), { name: 'Error', message: /fenced out/ })
+    assert.equal(await h.prisma.runInvocation.count({ where: { id: `tool:${started.runId}:after-release` } }), 0)
     handedBack.resolve()
     return work
   })
