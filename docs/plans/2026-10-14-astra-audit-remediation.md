@@ -4,8 +4,8 @@ Last reconciled: 2026-10-14. Scope: every distinct issue, concern and coding-pra
 
 ## Current progress
 
-- 94 distinct issue checkboxes: 58 Nessie, 36 UnlikeOtherAuthenticator.
-- 1 accepted closure (U-25, fixed upstream and integrated); 93 issues remain open. Four GPT-6.1 Sol implementation agents are working; two UOA agents await stopping/restart with corrected workspace permissions. All retain separate worktrees.
+- 95 distinct issue checkboxes: 59 Nessie, 36 UnlikeOtherAuthenticator.
+- 1 accepted closure (U-25, fixed upstream and integrated); 94 issues remain open. Six GPT-6.1 Sol implementation agents are working in separate worktrees, including two restarted UOA history forks with verified Full Access.
 - All twelve Astra reviewers have stopped/are idle or unloaded; the five-minute audit heartbeat remains PAUSED.
 - No production exploit probes or credential rotations have been performed. Initial reports are primarily source inspection; the limited module checks are labeled.
 - Audit baselines: Nessie `f7978419beaf57238ce4e94847940776360c2f40`; UOA `0bd21cb71d9b429a0b521b9443a2354a68e5130d`.
@@ -13,7 +13,7 @@ Last reconciled: 2026-10-14. Scope: every distinct issue, concern and coding-pra
 - First source prerequisites integrated and pushed: MCP selected-team reach and the shared catalogue predicate (`a5bc9ddaf`, `da6a98c69`). Runtime verification and remaining N-11 credential-target containment are pending; no issue closed.
 - Boundaries checkpoint `7a74cd57a` reviewed and integrated/pushed as `c6d75b467`; follow-up fixes and corrected runtime checks remain open. Integration alone closes no issue.
 - Current heavy-validation owner: N-identity at concurrency one; boundaries is next. N-admin released its compiler after passing focused unit/typecheck/Markdown checks and is running its headless HTTP fixture. Workflow bounded database tests continue. UOA Admin may run light focused checks without starting a competing compiler.
-- UOA task permission mismatch: both tasks remain in projectless sandboxes whose writable roots exclude their assigned repository. Latest app status confirms both are waiting on approval. User authorized restart with Full Access; stop messages remain pending. Preserve their dirty work and do not start duplicate writers until the old turns stop. Full implementation authorization is already present.
+- UOA restart completed: old turns stopped and were archived after handoff. CLI history forks use each original UOA worktree/branch, `danger-full-access` and approval policy `never`; both verified write access and retained dirty work. App metadata can show these CLI sessions as notLoaded while they run; monitor their CLI sessions/logs instead of starting competing app turns.
 
 The complete collected reports, including superseded observations and stated gaps, are preserved in [reviewer evidence](2026-10-14-astra-audit-evidence.json). Deduplication does not erase an original report. New findings receive new stable IDs; do not silently drop, renumber or mark them fixed.
 
@@ -33,8 +33,8 @@ Every closure records its commit(s), exact tests and execution host, limitations
 | N-workflow | 01a13bff-7ebe-7c92-b033-4949532413aa | fix/sol-audit-workflow-20261014 | Workflow scope/admission/recovery, approvals and exact publication |
 | N-boundaries | 01a13bff-823a-7072-9a25-f9237a907184 | fix/sol-audit-boundaries-20261014 | Webhooks, archive input, Ledger/outbox, grants, model input boundaries |
 | N-admin | 01a13bff-8665-74b1-9e0f-cac3f286a6ef | fix/sol-audit-admin-20261014 | Admin state, renderer policy, cache and user journeys |
-| U-api | 01a13bff-8ac9-7003-b710-dd0410c049f0 | fix/sol-audit-api-20261014 | Authentication, tokens, membership, delegation and API contracts |
-| U-admin | 01a13bff-8eb8-78b3-a1f2-b998746a5deb | fix/sol-audit-admin-20261014 | Admin/Auth UI and translation service |
+| U-api | 01a13c28-70a4-7640-8514-2040fca875d4 | fix/sol-audit-api-20261014 | Authentication, tokens, membership, delegation and API contracts |
+| U-admin | 01a13c28-9877-71b0-ad10-0c3141fa741c | fix/sol-audit-admin-20261014 | Admin/Auth UI and translation service |
 
 Each writer owns a dedicated `.worktrees/sol-audit-fixes-<scope>-20261014` checkout in its repository. The orchestrator owns this checklist and both integration worktrees; agents report dispositions rather than editing the master. Agents push each commit and never open PRs or merge main. Final delivery is one fully integrated green PR per repository, followed by safe cleanup; audit worktrees stay preserved while the audits are paused.
 
@@ -426,6 +426,12 @@ Each writer owns a dedicated `.worktrees/sol-audit-fixes-<scope>-20261014` check
   - Usability acceptance: Local OAuth callbacks and other advertised API URLs preserve default/custom worktree ports, including IPv6, without trusting spoofed forwarded headers or changing hosted configured-origin authority.
   - Closure evidence: Maxis Fastify inject with `Host: localhost:5584` returned `hostname=localhost`, `host=localhost:5584` and current construction `http://localhost`. This is a reproduced URL-construction bug, not a completed browser OAuth test. Fix commit, real Fastify/trusted-proxy regressions and supported local callback journey remain pending.
 
+- [ ] **N-59 — Unstable guarded mutation callbacks repeatedly issue announcement read requests**
+  - Priority / evidence: P2; N-admin reports source confirmation and headless Chromium request exhaustion. Owner: N-admin. Status: shared-hook fix and regression verification in progress; parent acceptance pending.
+  - Source: `admin/src/providers/useContentMutation.ts`; `NewsContent` mark-read effect depends on the recreated callback.
+  - Usability acceptance: Reading an announcement makes its intended request once; normal mutation feedback, account/team changes and live revocation retain current generation guards. Reuse the shared hook rather than special-casing the announcement.
+  - Closure evidence: pending pushed fix, stable-callback/context-change tests, headless announcement verification, source review and integration.
+
 ## UnlikeOtherAuthenticator issues
 
 - [ ] **U-01 — User access tokens contain live domain backend bearer**
@@ -555,7 +561,7 @@ Each writer owns a dedicated `.worktrees/sol-audit-fixes-<scope>-20261014` check
   - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
 
 - [ ] **U-22 — Billing scheduler availability may depend incorrectly on Stripe deployment gates**
-  - Priority / evidence: Triage; owner reports source-confirmed deployment mismatch, parent validation pending. Owner: U-api. Status: implementation interrupted by permission blocker; no runtime verification.
+  - Priority / evidence: Triage; owner reports source-confirmed deployment mismatch, parent validation pending. Owner: U-api. Status: replacement owner resumed after permission correction; no runtime verification.
   - Source: `API billing schedulers`; `Docs/deployment.md`.
   - Usability acceptance: Required background jobs progress in supported deployments without introducing needless always-on costs.
   - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
@@ -603,7 +609,7 @@ Each writer owns a dedicated `.worktrees/sol-audit-fixes-<scope>-20261014` check
   - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
 
 - [ ] **U-30 — Invite-link redemption may skip config and membership quotas**
-  - Priority / evidence: Triage; owner reports source-confirmed quota omission and suspended-membership restoration, parent validation pending. Owner: U-api. Status: implementation interrupted by permission blocker; no runtime verification.
+  - Priority / evidence: Triage; owner reports source-confirmed quota omission and suspended-membership restoration, parent validation pending. Owner: U-api. Status: replacement owner resumed after permission correction; no runtime verification.
   - Source: `API/src/services/team-invite-link.service.ts`; `email invite acceptance`.
   - Usability acceptance: All capacity/grant checks apply atomically while valid invites remain redeemable.
   - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
@@ -661,6 +667,9 @@ The original request for an exhaustive audit remains incomplete: enumeration is 
 
 ## Progress log
 
+- 2026-10-14: UOA restart completed after both original turns stopped and handed off. Direct CLI resume was rejected by the app's retained session writer locks; supported history forks now run with explicit original worktree cwd, Sol, Full Access and approval policy never. Both write probes passed and dirty changes remained intact. Originals archived. API replacement `01a13c28-70a4-7640-8514-2040fca875d4` (exec 92420) and Admin replacement `01a13c28-9877-71b0-ad10-0c3141fa741c` (exec 56848) are monitored through filtered JSONL under `.codex-restart-schema/`; desktop notLoaded status is not evidence these CLI jobs stopped. Handoff results: API 52 passed/5 failed with seven failing files; Admin/Auth 38 focused cases passed. Heavy checks remain queued. U3/U1 are still unimplemented dependencies.
+- 2026-10-14: Boundary followups `ea8749c3d` and `14c18795b` reviewed and integrated/pushed as `3a2d3765f` and `be492fb95`. Both focused test scripts and workflow page lock preserved during conflict resolution. Shared attachment locks, both-ordering race fixture, authenticated Trello protocol and local-origin port tests are present; corrected runtime gates are pending. Parent whitespace, Markdown (879 files) and test-discovery checks passed on Maxis. Browser fixture uses a simulated opener; actual four shared frontend launchers remain the admin owner's required verification.
+- 2026-10-14: Added N-59 for unstable shared mutation wrapper callbacks and repeated announcement read requests discovered during the headless CSP journey. Parent source confirms wrapper functions are recreated each render; admin owns stable callbacks with unchanged generation/revocation guards and browser proof. Tracker now has 95 issues, one accepted closure, 94 open. No new completion claimed.
 - 2026-10-14: Workflow checkpoint `9e7ecc595` reviewed across admission, captured starter context, durable approval effects, migration/backfill, exact publication locks and shutdown drain; integrated/pushed as `c8c8e4309`. Resolved the API package script conflict by retaining both focused gates. Parent whitespace, Markdown (879 files) and test-discovery checks passed on Maxis. N-16 follow-up found: missing authority at the oldest queued run can starve valid later runs in the same installation because selection still orders by creation time, despite updating retry timestamps. Owner assigned a preserving recovery fix and same-installation regression; approval-sweep failure isolation also requested. Final focused API checks, migration fixture and worker rebuild remain queued. Identity's focused run failed on an owned import and is being corrected; 599 identity migrations passed, but no overall identity gate pass. No issue closed.
 - 2026-10-14 20:35 UTC: Reviewed all six task states. UOA jobs still waiting on approval; no restart or replacement writer launched. Nessie live-role MCP prerequisite integrated/pushed as `63749fc39`; source review and whitespace checks passed, Markdown lint passed for 878 documents on Maxis. Focused tests/worker rebuild remain with identity's active compiler slot; integration dependencies are not installed. Queue is identity, boundaries, then workflow's final rebuild/gate. Workflow reports 45/46 API database cases with zero skips and the remaining fixture corrected, not rerun yet. Admin reports desktop journeys passed, phone/security completion still pending. Trello intermediate/ack schemas coordinated with authenticated opener completion; no unauthenticated credential write authorized. No new issue closure.
 - 2026-10-14: User requested UOA jobs restarted in their assigned folders with Full Access. Stop/handoff messages sent; both still report waitingOnApproval, so no duplicate writer was launched. Their dirty worktrees and histories are preserved. CLI resume supports explicit cwd/permissions, but the shared app-server control socket is unavailable and exposed desktop tools offer no interrupt. Restart awaits stopping those two stalled turns. Nessie implementation continues. Temporary generated protocol schemas remain untracked at `.codex-restart-schema/` because cleanup was rejected by automatic policy review; they are not product changes.
