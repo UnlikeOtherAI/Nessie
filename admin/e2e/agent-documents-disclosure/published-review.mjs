@@ -32,7 +32,7 @@ export const seedPublishedReview = async ({ prisma, token, seed, agentId }) => {
   const readerSession = await data(null, '/api/auth/session', { email, password })
   const privateChannel = await prisma.channel.create({ data: {
     organizationId, teamId: seed.team.id, projectId: seed.project.id, visibility: 'private',
-    label: `Private source ${suffix}`, members: { create: { userId: me.user.id } },
+    label: `Private source ${suffix}`, slug: `private-source-${suffix}`, members: { create: { userId: me.user.id } },
   } })
   const provider = createNativeKnowledgeProvider(prisma)
   const space = await provider.createSpace({
