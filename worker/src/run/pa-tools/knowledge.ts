@@ -26,7 +26,7 @@ import {
 } from './knowledge-page-gate.js'
 import { recordKnowledgeSpaceRead, recordKnowledgeVersionRead } from './knowledge-basis.js'
 import { truncate } from './tool-output.js'
-import { emailReplyKnowledgePageAllowed } from './knowledge-email-reply-scope.js'
+import { emailReplyKnowledgePageAllowed, emailReplyKnowledgeVersionAllowed } from './knowledge-email-reply-scope.js'
 import { publishedOnlyKnowledgeRead } from './knowledge-read-selection.js'
 
 export { resolveKnowledgeAccessViewers, type KnowledgeAccessViewers } from './knowledge-page-gate.js'
@@ -109,7 +109,7 @@ export const runKbSearchTool = async (
 
   const organizationId = String(context.channel.organizationId)
   const limit = clampKbSearchLimit(input.limit)
-  const { disclosureViewer, viewer } = await resolveKnowledgeAccessViewers(context)
+  const { disclosureViewer, viewer, reviewedInstructionAgentIds } = await resolveKnowledgeAccessViewers(context)
   const queryEmbedding = await resolveQueryEmbedding(context, query)
   const publishedOnly = publishedOnlyKnowledgeRead(context, input.publishedOnly)
 
@@ -132,7 +132,9 @@ export const runKbSearchTool = async (
       const page = await readableKnowledgePage(
         createNativeKnowledgeProvider(context.prisma), hit.page, disclosureViewer, publishedOnly,
       )
-      return page ? { ...hit, page } : null
+      return page && (!context.runContext?.emailTriggerReply || page.publishedVersion
+        && emailReplyKnowledgeVersionAllowed(context, page.publishedVersion, reviewedInstructionAgentIds))
+        ? { ...hit, page } : null
     })))
     .filter((hit): hit is (typeof result.data)[number] => hit !== null)
 
@@ -268,6 +270,7 @@ const runKbListByTaskTool = async (
   viewer: SpaceViewer,
   taskId: string,
   publishedOnly: boolean,
+  reviewedInstructionAgentIds: ReadonlySet<string>,
 ): Promise<ToolExecutionResult> => {
   const provider = createNativeKnowledgeProvider(context.prisma)
   const rows = await context.prisma.knowledgePage.findMany({
@@ -287,7 +290,10 @@ const runKbListByTaskTool = async (
     }
     if (space && canReadSpace(space, viewer) && emailReplyKnowledgePageAllowed(context, page)) {
       const readable = await readableKnowledgePage(provider, page, disclosureViewer, publishedOnly)
-      if (readable) visible.push(readable)
+      if (readable && (!context.runContext?.emailTriggerReply || readable.publishedVersion
+        && emailReplyKnowledgeVersionAllowed(context, readable.publishedVersion, reviewedInstructionAgentIds))) {
+        visible.push(readable)
+      }
     }
   }
 
@@ -323,11 +329,12 @@ export const runKbListTool = async (
 ): Promise<ToolExecutionResult> => {
   const organizationId = String(context.channel.organizationId)
   const provider = createNativeKnowledgeProvider(context.prisma)
-  const { disclosureViewer, viewer } = await resolveKnowledgeAccessViewers(context)
+  const { disclosureViewer, viewer, reviewedInstructionAgentIds } = await resolveKnowledgeAccessViewers(context)
   const publishedOnly = publishedOnlyKnowledgeRead(context, input.publishedOnly)
 
   if (input.taskId) {
-    return runKbListByTaskTool(context, organizationId, disclosureViewer, viewer, input.taskId, publishedOnly)
+    return runKbListByTaskTool(context, organizationId, disclosureViewer, viewer, input.taskId, publishedOnly,
+      reviewedInstructionAgentIds)
   }
 
   if (!input.spaceId) {
@@ -377,8 +384,13 @@ export const runKbListTool = async (
 
   const pages = await provider.listPages({ disclosureViewer, organizationId, spaceId })
   const visiblePages = (
-    await Promise.all(pages.map(async (page) => emailReplyKnowledgePageAllowed(context, page)
-      ? readableKnowledgePage(provider, page, disclosureViewer, publishedOnly) : null)))
+    await Promise.all(pages.map(async (page) => {
+      if (!emailReplyKnowledgePageAllowed(context, page)) return null
+      const readable = await readableKnowledgePage(provider, page, disclosureViewer, publishedOnly)
+      return readable && (!context.runContext?.emailTriggerReply || readable.publishedVersion
+        && emailReplyKnowledgeVersionAllowed(context, readable.publishedVersion, reviewedInstructionAgentIds))
+        ? readable : null
+    })))
     .filter((page): page is KnowledgePageTreeNode => page !== null)
   recordKnowledgeSpaceRead(context, [space])
   for (const page of visiblePages) await recordPageVersionRead(context, page)

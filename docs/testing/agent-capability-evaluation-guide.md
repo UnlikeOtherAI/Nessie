@@ -249,7 +249,12 @@ natural follow-up and manual configuration evidence.
   inventing approvals or creating a duplicate document.
 - [ ] The decision trigger delivers into the intended shared project conversation.
   The agent discovers the rich-text page and its publishedVersionId, reads that
-  exact published version and uses it as the explicit amendment base. An unrelated
+  exact published version and uses it as the explicit amendment base. The PA
+  can read that exact published project update even when its retained instruction
+  source is the current team-visible shared Scribe bound to this project; a newer
+  private draft stays hidden. Making that Scribe private/deleted/foreign or
+  removing its public project binding after the read must refuse automatic
+  transport, with no external delivery. An unrelated
   private pending draft/history is retained and neither read nor silently adopted.
 - [ ] A newer private draft never hides the authorized published baseline or leaks
   its pending title, labels, counts or history. The source-entitled owner reaches

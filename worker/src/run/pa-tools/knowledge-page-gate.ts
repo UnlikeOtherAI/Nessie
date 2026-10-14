@@ -1,4 +1,3 @@
-import { privateTicketAuthorityFor } from './private-ticket-authority.js'
 import type { Prisma } from '@prisma/client'
 import {
   canReadKnowledgePageVersion,
@@ -6,17 +5,16 @@ import {
   createNativeKnowledgeProvider,
   htmlToPlainText,
   isMarkdownAttachment,
-  loadSpaceViewer,
   type KnowledgePageRecord,
   type KnowledgeSpaceRecord,
-  type SpaceViewer,
 } from '@nessie/knowledge'
-import { resolveDisclosureViewer, type DisclosureViewer } from '@nessie/runtime'
-import { resolveRunLiveEntitlements } from '../run-live-authority.js'
+import type { DisclosureViewer } from '@nessie/runtime'
 
 import { fileServiceFor } from '../file-service.js'
 import type { BuiltinToolRuntimeContext } from '../tool-types.js'
-import { buildSpaceViewerPrincipal, resolveEffectiveUserId, resolveRunTeamId } from './access.js'
+import { buildSpaceViewerPrincipal } from './access.js'
+import { resolveKnowledgeAccessViewers, type KnowledgeAccessViewers } from './knowledge-access-viewers.js'
+export { resolveKnowledgeAccessViewers, type KnowledgeAccessViewers } from './knowledge-access-viewers.js'
 import { readMarkdownAttachmentContent } from './knowledge-document-io.js'
 import { emailReplyKnowledgePageAllowed, emailReplyKnowledgeVersionAllowed } from './knowledge-email-reply-scope.js'
 
@@ -32,61 +30,11 @@ import { emailReplyKnowledgePageAllowed, emailReplyKnowledgeVersionAllowed } fro
 
 export const ACCESS_DENIED_MESSAGE = 'You do not have access to this knowledge page.'
 
-export type KnowledgeAccessViewers = {
-  disclosureViewer: DisclosureViewer
-  viewer: SpaceViewer
-}
-
-// One fresh human UOA proof governs both ordinary KB home access and version
-// disclosure. A tool reuses this pair through all of its reads and mutations;
-// resolving either side per page would be both slower and an authority split.
-export const resolveKnowledgeAccessViewers = async (
-  context: BuiltinToolRuntimeContext,
-): Promise<KnowledgeAccessViewers> => {
-  const organizationId = String(context.channel.organizationId)
-  const effectiveUserId = resolveEffectiveUserId(context)
-  const liveEntitlements = effectiveUserId
-    ? await resolveRunLiveEntitlements(context.prisma, {
-        organizationId,
-        userId: effectiveUserId,
-        uoaIdentity: context.actorContext.actionContext.uoaIdentity,
-      })
-    : undefined
-  // Both inside the run's team: no page of another team is read or recalled.
-  const teamId = resolveRunTeamId(context)
-  const disclosureViewer = await resolveDisclosureViewer(
-    context.prisma,
-    organizationId,
-    effectiveUserId,
-    effectiveUserId
-      ? { liveEntitlements, teamId }
-      : { agentId: context.agentId, teamId },
-  )
-  const viewer = await loadSpaceViewer(
-    context.prisma,
-    organizationId,
-    buildSpaceViewerPrincipal(context),
-    liveEntitlements ? { liveEntitlements, effectiveUserId, teamId } : { teamId },
-  )
-  const privateWork = await privateTicketAuthorityFor(context)
-  if (privateWork) {
-    const projects = new Set([privateWork.projectId])
-    viewer.projectIds = projects
-    viewer.visibleAgentIds = new Set([context.agentId])
-    if (viewer.team) viewer.team = { ...viewer.team, projectIds: projects, agentIds: new Set([context.agentId]) }
-    if (viewer.agent) viewer.agent = { ...viewer.agent, projectIds: projects }
-    if (disclosureViewer.kind === 'agent') {
-      disclosureViewer.scopes = [...disclosureViewer.scopes.filter(scope => scope.scopeType !== 'project'),
-        { scopeType: 'project', scopeId: privateWork.projectId }]
-    }
-  }
-  return { disclosureViewer, viewer }
-}
-
 export type ReadablePage = {
   page: KnowledgePageRecord
   space: KnowledgeSpaceRecord
   disclosureViewer: DisclosureViewer
+  reviewedInstructionAgentIds: ReadonlySet<string>
 }
 
 export type PageGateRefusal = { refused: string }
@@ -105,7 +53,8 @@ export const openReadablePage = async (
   if (!space) return { refused: `Knowledge space not found for page: ${pageId}` }
 
   const principal = buildSpaceViewerPrincipal(context)
-  const { disclosureViewer, viewer } = access ?? await resolveKnowledgeAccessViewers(context)
+  const { disclosureViewer, viewer, reviewedInstructionAgentIds } =
+    access ?? await resolveKnowledgeAccessViewers(context)
   if (!canReadSpace(space, viewer)) return { refused: ACCESS_DENIED_MESSAGE }
   // Page-level privacy beyond the space: an agent viewer never sees a page
   // that is itself restricted or privately scoped to a different agent, even
@@ -115,7 +64,7 @@ export const openReadablePage = async (
     const deniedByPrivacy = page.privateToAgentId !== null && page.privateToAgentId !== principal.actorId
     if (deniedByTier || deniedByPrivacy) return { refused: ACCESS_DENIED_MESSAGE }
   }
-  return { page, space, disclosureViewer }
+  return { page, space, disclosureViewer, reviewedInstructionAgentIds }
 }
 
 const VERSION_SELECT = {
@@ -150,7 +99,9 @@ export const loadReadableVersion = async (
     select: VERSION_SELECT,
   })
   if (!version) return { refused: `Knowledge page version not found: ${versionId}` }
-  if (!emailReplyKnowledgeVersionAllowed(context, version)) return { refused: ACCESS_DENIED_MESSAGE }
+  if (!emailReplyKnowledgeVersionAllowed(context, version, readable.reviewedInstructionAgentIds)) {
+    return { refused: ACCESS_DENIED_MESSAGE }
+  }
   if (!canReadKnowledgePageVersion(version, readable.disclosureViewer)) return { refused: ACCESS_DENIED_MESSAGE }
   return version
 }
