@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto'
 import type { Prisma, PrismaClient } from '@prisma/client'
 import { isSelectedTeam, projectInTeamWhere } from '@nessie/db'
 import { extractTriggerLaunchOrigin, isJsonRecord, resolveLiveEntitlementDecision,
-  prepareUoaEntitlementRead, PreparedUoaReadExpired,
+  prepareUoaEntitlementRead, PreparedUoaReadExpired, soleReaderOfChannel,
   type ResolveLiveEntitlementsDeps } from '@nessie/runtime'
 import { EmailTriggerReplyScopeSchema, isAdminRole, capabilityIsGranted, type AuthorizedActionContext,
   type EmailTriggerAccountReference, type EmailTriggerReplyScope } from '@nessie/schemas'
@@ -146,6 +146,11 @@ export const readEmailReplyTrigger = async (prisma: PrismaClient, owner: EmailRe
   const account: EmailTriggerAccountReference = {
     id: config['filter']['connectionId'], kind: source['account']['kind'] as 'mailbox' | 'provider',
   }
+  const destination = await prisma.channel.findFirst({ where: { id: row.targetChannelId,
+    organizationId: owner.organizationId, deletedAt: null }, select: {
+    organizationId: true, systemChannelType: true, dmKey: true, members: { select: { userId: true }, take: 2 },
+  } })
+  if (!destination || soleReaderOfChannel(destination) !== owner.userId) throw new EmailTriggerReplyError()
   return { row, origin, account, source, instructions: config['prompt'],
     watchDefinitionHash: createHash('sha256').update(stableJson(config)).digest('hex') }
 }
