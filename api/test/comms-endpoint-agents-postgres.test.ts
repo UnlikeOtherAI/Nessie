@@ -139,8 +139,11 @@ databaseTest('the refusal table: not found, unavailable, not eligible, and malfo
       assert.deepEqual([foreignOrigin.statusCode, foreignOrigin.json().error.code], [403, 'ORIGIN_FORBIDDEN'])
       await prisma.commsEndpoint.update({ where: { id: fixture.instagramEndpointId },
         data: { status: 'disconnected' } })
-      assert.deepEqual(await code(put(agents.juno, fixture.instagramEndpointId)), [409, 'AGENT_ACCESS_UNAVAILABLE'])
-      assert.equal(await prisma.commsEndpointAgentAccess.count({ where: { organizationId: fixture.organizationId } }), 0)
+      assert.deepEqual(await code(put(agents.juno, fixture.instagramEndpointId)),
+        [409, 'AGENT_ACCESS_UNAVAILABLE'])
+      assert.equal(await prisma.commsEndpointAgentAccess.count({
+        where: { organizationId: fixture.organizationId },
+      }), 0)
     } finally {
       await app.close()
     }
