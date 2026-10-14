@@ -75,7 +75,8 @@ runDatabaseTest('the live PA setup writer stamps an exact watch and preserves le
   assert.deepEqual(afterPrivate.mailAutomationSettings, before.mailAutomationSettings)
   const viewerMember = { organizationId: organization.id, teamId: team.id, userId: user.id, isManager: false }
   const ownDeps = { prisma, encryptionKeyRing: 'synthetic-email-setup-key-not-a-secret' }
-  const privateInput = { ...input, account: { kind: 'mailbox' as const, id: account.id },
+  const privateInput = { name: input.name, instructions: input.instructions,
+    account: { kind: 'mailbox' as const, id: account.id },
     senderAccount: { kind: 'mailbox' as const, id: correspondent.id }, replyBehavior: 'automatic' as const,
     targetChannelId: home.channelId, targetThreadId: child.id }
   const samePaReader = { version: 1, teams: { [team.id]: { defaultAction: agent.id,
