@@ -307,6 +307,8 @@ export const CommsConversationListQuerySchema = z.object({
   view: CommsConversationViewSchema.default('all'),
   sort: CommsConversationSortSchema.default('waiting'),
   state: CommsConversationStateFilterSchema.optional(),
+  /** A positive reply filter: false or absent includes replied and unreplied. */
+  onlyUnreplied: z.enum(['true', 'false']).optional(),
   endpointId: z.string().uuid().optional(),
   teamId: z.string().uuid().optional(),
   assignee: z.string().uuid().optional(),

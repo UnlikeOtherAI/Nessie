@@ -33,7 +33,7 @@ import { NewSmsConversation } from './NewSmsConversation'
 
 /**
  * The Inbox queue (docs/plans/2026-09-28-comms/inbox.md §2). Its criteria are
- * the URL — view, state, account, team, assignee, contact, stage and search — so a count
+ * the URL — view, state, unreplied, account, team, assignee, contact, stage and search — so a count
  * anywhere in Clients opens exactly the rows it counted, with every narrowing
  * on screen; its order is this browser's remembered preference. `resize` is
  * present when the page measured that a reader fits beside the queue: the
@@ -88,7 +88,7 @@ export const CommsQueue = ({ resize, selectedId }: { resize?: ColumnEdgeResize; 
   const noChannels = endpoints.isSuccess && endpoints.data.endpoints.length === 0
   const narrowed = Boolean(
     criteria.endpoint || criteria.team || criteria.assignee || criteria.contact || criteria.stage || criteria.search
-    || (criteria.state && criteria.state !== 'open') || view !== 'all',
+    || (criteria.state && criteria.state !== 'open') || criteria.unreplied === 'true' || view !== 'all',
   )
   const empty = noChannels ? (
     <EmptyState
@@ -117,10 +117,12 @@ export const CommsQueue = ({ resize, selectedId }: { resize?: ColumnEdgeResize; 
         onSearch={(value) => setFilter('search', value)}
         onSort={chooseSort}
         onState={chooseState}
+        onUnreplied={(on) => setFilter('unreplied', on ? 'true' : '')}
         search={criteria.search ?? ''}
         sort={sort}
         state={state}
         titleTag={layout === 'single' ? null : !selectedId ? 'h1' : 'div'}
+        unreplied={criteria.unreplied === 'true'}
         view={t(`views.${view}`)}
       />
       <CommsInboxChips
