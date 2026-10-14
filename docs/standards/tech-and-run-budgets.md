@@ -517,7 +517,10 @@ Run the focused connector and worker regression with `DATABASE_URL` exported:
   - **Drain.** The queue's per-job `AbortSignal` reaches the loop
     (`worker/src/index.ts` → `executeRunJob` → `runAgenticLoop`). When it fires,
     whatever is in flight gets `NESSIE_RUN_DRAIN_GRACE_MS` (default 5 s) and the
-    loop then throws `RunDrainedError`; the run keeps its `running` status, its
+    loop then throws `RunDrainedError`. Settled arrival delivery checks drain
+    again before advancing the iteration, writing its checkpoint or starting
+    another inference, even when a rolled-back append returns before the grace
+    timer expires. The run keeps its `running` status, its
     executor token and heartbeat are cleared through the same fenced hand-back
     used by every intentional queue retry, so the next worker claims it on its
     very next poll, and the job is nacked with reason `worker_drain`. Nothing is
@@ -525,6 +528,9 @@ Run the focused connector and worker regression with `DATABASE_URL` exported:
     failing. A re-entered batch re-emits `agent.tool.start`/`end` and writes a
     second `ToolCall` telemetry row for a tool that did not re-run; the tool's
     effect on the world happens once, which is the invariant that matters.
+    The focused `test:thought-steering` Turbo gate covers synchronous drain at
+    this boundary, resumed loop state and transactional arrival recovery with
+    an exclusive migrated `DATABASE_URL`.
   - **Completion.** The final answer/fold, reply metadata, completed run, done
     task, idle agent and a keyed completion-follow-up job share one database
     transaction. Realtime publication, terminal cleanup and parent
