@@ -239,7 +239,7 @@
   "saveAssignment": "Zuweisung speichern",
   "teamNumber": "Team-Telefonnummer",
   "help": {
-    "numbers": "Die Organisation besitzt die Nummern und weist sie Teams zu. Teams wählen den zuständigen Agenten. Genehmigung, Zuweisung und Nachrichtenbereitschaft sind separate Schritte.",
+    "numbers": "Fügen Sie eine SMS-Nummer für das ausgewählte Team hinzu. Wählen Sie den Kundenposteingang oder einen Agenten für eingehende SMS. Nessie übernimmt Routing und Anbietereinstellungen. Für SMS in andere Länder wenden Sie sich an den Support.",
     "wizard": "Ein Antrag enthält Unternehmensdaten, Dokumente und den Prüfstatus für ein Land. Ein genehmigter Antrag kann für eine weitere Nummer desselben Unternehmens verwendet werden. Nach dem Hinzufügen weist das Team einen Agenten zu.",
     "team": "Hier erscheinen nur Nummern und Agenten des ausgewählten Teams. Automatische Antworten sind optional; ein Teammitglied kann ein Gespräch übernehmen."
   },
@@ -310,7 +310,7 @@
     "next": "Weiter zur Zahlung",
     "pay": "Sichere Zahlung öffnen",
     "continue": "Nummer fertig hinzufügen",
-    "acquired": "Die Nummer wurde hinzugefügt. Sie können sie jetzt einem Team zuweisen.",
+    "acquired": "Die Nummer wurde hinzugefügt. Nessie richtet sie für das ausgewählte Team ein.",
     "states": {
       "payment_required": "Bezahlen Sie die monatliche Gebühr, um diese Nummer hinzuzufügen. Die sichere Zahlungsseite zeigt den Endbetrag vor Ihrer Bestätigung.",
       "payment_pending": "Ihre Zahlung wird verarbeitet. Prüfen Sie den Status in Kürze erneut; eine weitere Zahlung ist nicht nötig.",
@@ -448,5 +448,13 @@
     "BILLING_SMS_INSUFFICIENT_CREDITS": "Das Prepaid-Guthaben reicht nicht. Laden Sie Guthaben auf und versuchen Sie es erneut.",
     "UOA_BILLING_UPSTREAM_REJECTED": "Die Abrechnung hat das abgelehnt. Versuchen Sie es in ein paar Minuten erneut.",
     "UOA_BILLING_UNCONFIGURED": "Die Abrechnung für Telefonnummern ist auf diesem Nessie-Server noch nicht eingerichtet."
-  }
+  },
+  "editNumber": "Nummer bearbeiten",
+  "internationalSms": "SMS ins Ausland",
+  "internationalSupport": "Um SMS in andere Länder zu senden, schreiben Sie an <support>support@nessie.works</support>.",
+  "incomingDestination": "Wohin sollen eingehende SMS gehen?",
+  "incomingDestinationExplanation": "Wählen Sie den Kundenposteingang für Ihr Team oder einen Agenten, der Nachrichten empfängt und automatisch antwortet. Agenten nutzen das Prepaid-Guthaben dieses Teams.",
+  "clientsInbox": "Kundenposteingang",
+  "numberSetupTitle": "Ihre Nummer wird vorbereitet",
+  "numberSetupExplanation": "Nessie richtet eingehende Nachrichten automatisch ein und bereitet Ihre Nummer vor. Die Einrichtung läuft weiter, wenn Sie diese Seite verlassen."
 }

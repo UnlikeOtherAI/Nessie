@@ -6,6 +6,14 @@ document wins; when the code and this document disagree, the code wins and
 the deviation is reported. Built on branch `claude/clients-inbox`; each place
 where the build departs from the text below is marked **As built**.
 
+**As built (first messages, 2026-10-14):** the inbox header offers New message
+for sendable SMS/email accounts. An account filter fixes From, and its compose
+action is reachable with no conversations. SMS allocations grant their creator
+the initial sending role; original allocators can repair an older omitted grant
+without undoing an explicit revocation. First email reuses the shared-mail reply
+transport and preserves RFC reply continuity. See
+[first-message verification](../../testing/clients-first-messages.md).
+
 The user asked for the Inbox to work like Respond.io's: a compact
 conversation list with message previews, a one-row conversation header, chat
 bubbles, and one reply card. Behaviour stays the same: claiming, assignment,
@@ -220,14 +228,15 @@ asked the Inbox to match ([review](../2026-10-10-clients-first-run-review.md)
 When the person may send from one of the selected team's SMS channels (the
 endpoint record's `canReply`, which for SMS is its current number being
 active, routed and registered, plus a responder or manager grant), the
-queue's first row carries a New text message button (`NewSmsConversation.tsx`).
+queue's first row carries a New text message button (`NewCommsConversation.tsx`).
 It asks only what the person alone knows — the mobile number with its country
 code and the words — and the channel only when there are several, then calls
 `POST /api/comms/sms/conversations`. The server opens the conversation for that
 number on the channel, held by the sender, and sends through the reply's own
 path (`startCommsSmsConversation`: claim, fences, prepaid hold, destination
-check). A number that already has a conversation on the channel sends nothing
-and opens that conversation. A refusal decided before sending (an address
+check). A number that already has a conversation on the channel sends nothing.
+The form explains this, preserves the text and offers a link to the existing
+conversation to reply through its ownership controls. A refusal decided before sending (an address
 without a country code, too little prepaid credit) keeps the words and takes a
 new send key for the next try.
 

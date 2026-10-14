@@ -1,6 +1,25 @@
 # SMS production provider boundary
 
-## Current implementation and verification — 2026-10-08
+## Live setup diagnosis — 2026-10-14
+
+The UK number ending 4949 was acquired through the customer journey for
+UnlikeOtherAI Ltd after approval of the displayed GBP 4.49/month price. The
+checkout identified itself as Stripe Sandbox; this is not proof of a live card
+charge. A read-only regional provider query confirmed the real inbound text
+`Ahoj`, while Nessie had no receipt for its allocation. The saved routing
+operation was uncertain after IE1 propagation error 21669. Its service membership
+subsequently existed, but unconfigured `sms_method: null` failed the adapter's
+parser before the webhook could be written.
+
+[Automatic setup and recovery](sms-number-setup.md) documents the root fixes:
+accept nullable unconfigured routing, resume the admitted operation in the
+worker, recover provider-authenticated inbound history and publish an inbox
+update through the existing socket. Domestic sender and destination verification
+both returned true for this exact number in the production runtime. Delivery
+after deployment and a paid outbound message are separate verification steps;
+the diagnosis alone proves neither.
+
+## Historical implementation and verification — 2026-10-08
 
 Production revision `6c91fba42` connects the existing Admin/Teams phone-number
 surfaces and Clients inbox to durable SMS domain services, authenticated API

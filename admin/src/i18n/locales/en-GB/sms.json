@@ -239,7 +239,7 @@
   "saveAssignment": "Save assignment",
   "teamNumber": "Team phone number",
   "help": {
-    "numbers": "The organisation owns the inventory and allocates a number to a team. Teams choose the responsible agent. Approval, allocation and messaging readiness are separate steps.",
+    "numbers": "Add an SMS number for your selected team. Choose Clients inbox or an agent to handle incoming texts. Nessie takes care of routing and provider settings. Contact support to send texts to other countries.",
     "wizard": "Applications keep the business details, documents and review status for one country. An approved application can support another number for the same business. Teams assign the agent after the number is added.",
     "team": "Only the selected team’s numbers and agents appear here. Automatic replies are optional; a team member can take over a conversation in Clients."
   },
@@ -310,7 +310,7 @@
     "next": "Continue to payment",
     "pay": "Open secure payment",
     "continue": "Finish adding number",
-    "acquired": "The number has been added. You can now assign it to a team.",
+    "acquired": "The number has been added. Nessie will prepare it for your selected team.",
     "states": {
       "payment_required": "Pay the monthly charge to add this number. The secure payment page shows the final amount before you confirm.",
       "payment_pending": "Your payment is being processed. Check again shortly; this does not require another payment.",
@@ -448,5 +448,13 @@
     "BILLING_SMS_INSUFFICIENT_CREDITS": "There aren’t enough prepaid credits. Add credits and try again.",
     "UOA_BILLING_UPSTREAM_REJECTED": "Billing refused this. Try again in a few minutes.",
     "UOA_BILLING_UNCONFIGURED": "Billing isn’t set up on this Nessie server for phone numbers yet."
-  }
+  },
+  "editNumber": "Edit number",
+  "internationalSms": "International texts",
+  "internationalSupport": "To send texts to other countries, email <support>support@nessie.works</support>.",
+  "incomingDestination": "Where should incoming texts go?",
+  "incomingDestinationExplanation": "Choose the Clients inbox for your team to handle messages, or an agent to receive and reply automatically. Agents use this team’s prepaid credits.",
+  "clientsInbox": "Clients inbox",
+  "numberSetupTitle": "Getting your number ready",
+  "numberSetupExplanation": "Nessie connects incoming messages and prepares your number automatically. Setup continues if you leave this page."
 }

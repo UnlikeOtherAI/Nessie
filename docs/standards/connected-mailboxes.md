@@ -68,6 +68,12 @@ mailbox grants it cannot use.
 
 ### Shared mailbox enrollment in Clients
 
+An enrolled account's Clients inbox offers New email, including an empty inbox.
+First emails and replies share the claimed SMTP send and its current sending
+grant/team checks. A first email's RFC reply joins the original outgoing stream.
+The compose form, file admission and focused verification are described in
+[first messages](../testing/clients-first-messages.md).
+
 The mailbox's agent activity is reached from its Clients conversation. Activity
 rooms inherit the endpoint's live selected-team audience, without joining or
 copying team membership into channel membership. They do not appear in the

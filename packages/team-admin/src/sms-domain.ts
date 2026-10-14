@@ -16,6 +16,8 @@ export class SmsDomainError extends Error {
 export type SmsActor = {
   organizationId: string
   userId: string
+  /** Mechanical completion of an already admitted, revision-fenced setup operation. */
+  auditActorType?: 'system'
   /** Canonical fresh UOA-backed admission, with local-role support only for unbound installs. */
   authorizeAdministration: () => Promise<'allowed' | 'forbidden' | 'unavailable'>
   /** Resolve the target from the authoritative organisation hierarchy. */
@@ -73,7 +75,7 @@ export type SmsDomainDeps = {
 }
 
 export const smsAudit = (tx: Prisma.TransactionClient, actor: SmsActor, action: string, resourceId: string) =>
-  writeAuditEntryInTransaction(tx, { organizationId: actor.organizationId, actorType: 'user',
+  writeAuditEntryInTransaction(tx, { organizationId: actor.organizationId, actorType: actor.auditActorType ?? 'user',
     actorId: actor.userId, action: `sms.${action}`, resourceType: 'sms', resourceId,
     outcome: 'success', requestId: randomUUID() })
 

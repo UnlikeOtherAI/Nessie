@@ -755,7 +755,9 @@
     "noCredit": "Tým nemá na tuto zprávu dost předplaceného kreditu. Doplňte kredit a zkuste to znovu.",
     "billingUnavailable": "Předplacené SMS nejsou na tomto serveru Nessie nastavené, nic nebylo odesláno.",
     "unavailable": "Toto číslo teď na tento cíl odesílat nemůže, nic nebylo odesláno.",
-    "failed": "SMS se nepodařilo odeslat. Zkuste to znovu."
+    "failed": "SMS se nepodařilo odeslat. Zkuste to znovu.",
+    "existingSaved": "S tímto zákazníkem už existuje konverzace. Nic se neodeslalo; zpráva je zde uložená.",
+    "openExisting": "Otevřít konverzaci"
   },
   "sender": {
     "conversations": "{{count}} konverzací",
@@ -779,5 +781,20 @@
     "updated": "Poslední aktualizace {{date}}",
     "noUpdates": "Agent zatím nepřidal žádnou aktualizaci.",
     "open": "Otevřít {{title}}"
+  },
+  "newMessage": "Nová zpráva",
+  "newEmail": {
+    "open": "Nový e-mail",
+    "title": "Napsat zákazníkovi e-mail",
+    "from": "Od",
+    "to": "E-mailová adresa",
+    "subject": "Předmět",
+    "message": "Zpráva",
+    "messageHelp": "Odešle se z e-mailového účtu tohoto týmu. Konverzace bude přiřazená vám.",
+    "send": "Odeslat",
+    "cancel": "Zrušit",
+    "unavailable": "Z tohoto účtu nyní nelze odesílat.",
+    "failed": "Doručení se nepodařilo potvrdit. Opakováním zkontrolujete tutéž zprávu.",
+    "changed": "Předchozí odeslání mělo jiné údaje. Před opakováním obnovte původní údaje."
   }
 }
