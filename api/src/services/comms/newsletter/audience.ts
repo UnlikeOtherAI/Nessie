@@ -3,6 +3,7 @@ import {
   beginNewsletterAudience,
   commitNewsletterAudienceStep,
   loadNewsletterCampaign,
+  newsletterAudienceIsCurrent,
   newsletterAudienceProgress,
   newsletterAudienceView,
   newsletterRecordAddress,
@@ -64,9 +65,11 @@ export const resolveNewsletterAudience = async (
     throw new NewsletterError('NEWSLETTER_NOT_DRAFT', 'Only a draft has an audience to work out')
   }
   const known = newsletterAudienceProgress(campaign)
-  // An audience read as somebody else, or under a CRM the team has left, is not this person's to send.
+  // An audience read as somebody else, under a CRM the team has left, or of a list somebody has
+  // joined or left since it was finished, is not what this person would send to now.
   if (restart || campaign.audienceState === 'none' || !known
-    || known.byUserId !== scope.userId || known.authorityId !== (authority?.id ?? null)) {
+    || known.byUserId !== scope.userId || known.authorityId !== (authority?.id ?? null)
+    || (campaign.audienceState === 'ready' && !await newsletterAudienceIsCurrent(prisma, campaign, known))) {
     campaign = await beginNewsletterAudience(prisma, scope, campaignId, authority?.id ?? null)
   }
 

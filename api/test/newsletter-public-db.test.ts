@@ -112,6 +112,11 @@ dbTest('a click is counted and leads to its place in the campaign’s own link t
   const links = await f.prisma.newsletterEvent.groupBy({ by: ['linkIndex'], where: { campaignId: campaign.id }, _count: { _all: true } })
   assert.deepEqual(links.map((entry) => [entry.linkIndex, entry._count._all]).sort(), [[0, 1], [1, 2]])
 
+  // The pictures load a moment after the click: that is a look of its own, by somebody already counted.
+  assert.equal((await open(f, jana)).statusCode, 200)
+  recipient = await row(f, jana)
+  assert.deepEqual([recipient.openCount, await events(f, campaign.id, 'open'), (await counts(f, campaign.id)).opened], [1, 1, 1])
+
   // A link checker asking where a link leads is told, and is not somebody pressing it.
   const checked = await f.app.inject({ method: 'HEAD', url: `/api/newsletter/c/${f.token(campaign.recipient('r3').id)}/1` })
   assert.deepEqual([checked.statusCode, checked.headers.location], [302, 'https://acme.test/order'])
@@ -265,6 +270,12 @@ dbTest('a mail app’s own unsubscribe leaves the list, in either encoding a for
     payload: 'name=x',
   })
   assert.equal(elsewhere.statusCode, 415)
+  // And uploads keep their own reader of multipart everywhere else.
+  const upload = await f.app.inject({
+    method: 'POST', url: `${ROOT}/campaigns`, payload: multipart('List-Unsubscribe', 'One-Click'),
+    headers: { 'content-type': 'multipart/form-data; boundary=edge', origin: 'https://app.example.test' },
+  })
+  assert.equal(upload.statusCode, 415); assert.equal(upload.json().error.code, 'UNSUPPORTED_MEDIA_TYPE')
 
   // A campaign whose list is gone has no "this list" to leave: the person still asked for the mail to stop.
   await f.prisma.commsContactList.delete({ where: { id: campaign.list.id } })

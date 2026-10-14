@@ -137,12 +137,13 @@ export const recordNewsletterClick = async (
   if (!wasSent(recipient)) return url
   await tx.newsletterRecipient.update({
     where: { id: recipient.id },
+    // `lastOpenedAt` stays the pixel's own: set here, it would make the picture the reader's mail
+    // app loads a moment after their click look like a second load of the same look, and drop it.
     data: {
       clickCount: { increment: 1 },
       firstClickedAt: recipient.firstClickedAt ?? now,
       firstOpenedAt: recipient.firstOpenedAt ?? now,
       lastClickedAt: now,
-      lastOpenedAt: recipient.lastOpenedAt ?? now,
     },
   })
   await tx.newsletterEvent.create({

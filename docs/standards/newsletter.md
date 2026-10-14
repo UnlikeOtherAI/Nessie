@@ -41,6 +41,12 @@ A list member is a CRM record by reference
   (`NEWSLETTER_AUDIENCE_NOT_READY` until they have). Asking as somebody else,
   under a CRM the team has since changed, or with `{ restart: true }` starts
   it over; changing the campaign's list drops it.
+- **An audience is of the list as it stands.** The reading keeps how the list
+  stood when it began (`audienceProgress.list`: its members counted, and when
+  the newest joined). Once somebody has joined or left, a send is refused
+  (`NEWSLETTER_AUDIENCE_NOT_READY`) and asking for the audience reads the
+  list afresh, so a person taken off a list a minute ago is not written to.
+  A scheduled campaign is the exception the next rule states.
 - **A CRM that cannot be reached is not a list of unreadable people.** The
   request answers the CRM's failure (`CRM_UNAVAILABLE`), what was read stays
   read, and nobody is counted as skipped for it.

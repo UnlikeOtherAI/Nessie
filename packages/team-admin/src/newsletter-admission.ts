@@ -9,7 +9,11 @@ import {
   type NewsletterSetupStep,
 } from '@nessie/schemas'
 
-import { newsletterAudienceProgress, resetNewsletterAudience } from './newsletter-audience.js'
+import {
+  newsletterAudienceIsCurrent,
+  newsletterAudienceProgress,
+  resetNewsletterAudience,
+} from './newsletter-audience.js'
 import {
   lockNewsletterCampaign,
   newsletterCampaignContent,
@@ -58,10 +62,12 @@ export const requireNewsletterTestable = async (
 
 /**
  * Everything a send requires of a draft, and of the time it is to go at. The
- * audience must be the one this person read: the people are the CRM's answer
- * to whoever asked, and a send is that person's (docs/standards/newsletter.md →
- * "The people are the CRM's"). Asked before the pictures are copied to public
- * addresses, and again with the campaign held.
+ * audience must be the one this person read, of the list as it stands: the
+ * people are the CRM's answer to whoever asked, a send is that person's, and
+ * somebody taken off the list since must not get it
+ * (docs/standards/newsletter.md → "The people are the CRM's"). Asked before
+ * the pictures are copied to public addresses, and again with the campaign
+ * held.
  */
 export const requireNewsletterAdmissible = async (
   db: NewsletterDb,
@@ -74,7 +80,9 @@ export const requireNewsletterAdmissible = async (
     throw new NewsletterError('NEWSLETTER_SCHEDULE_IN_PAST', 'Choose a time that has not passed')
   }
   const sender = await requireNewsletterSender(db, scope, campaign.senderConnectionId)
-  if (campaign.audienceState !== 'ready' || newsletterAudienceProgress(campaign)?.byUserId !== scope.userId) {
+  const audience = newsletterAudienceProgress(campaign)
+  if (campaign.audienceState !== 'ready' || audience?.byUserId !== scope.userId
+    || !await newsletterAudienceIsCurrent(db, campaign, audience)) {
     throw new NewsletterError('NEWSLETTER_AUDIENCE_NOT_READY', 'Work out who the campaign goes to first')
   }
   const waiting = await db.newsletterRecipient.count({ where: { campaignId: campaign.id, state: 'pending' } })

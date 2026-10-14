@@ -154,6 +154,16 @@ dbTest('admission refuses a draft that cannot go, and otherwise fixes what is se
   assert.deepEqual(await refusal(`${ROOT}/campaigns/${draft.id}/schedule`, {
     at: new Date(Date.now() - 60_000).toISOString(), language: 'en-GB',
   }), [400, 'NEWSLETTER_SCHEDULE_IN_PAST'])
+  // The list as it stands: once somebody has joined or left, what was read is not the list any more,
+  // and asking for the audience again reads it afresh without being told to.
+  f.person('r3', 'Late Joiner'); await f.join(list.id, ['r3'])
+  assert.deepEqual(await refusal(send, { language: 'en-GB' }), [409, 'NEWSLETTER_AUDIENCE_NOT_READY'])
+  assert.equal((await f.audience(draft.id)).at(-1)?.recipients, 3)
+  await f.prisma.commsContactListMember.deleteMany({ where: { listId: list.id, providerRecordId: 'r3' } })
+  assert.deepEqual(await refusal(send, { language: 'en-GB' }), [409, 'NEWSLETTER_AUDIENCE_NOT_READY'])
+  assert.equal((await f.audience(draft.id)).at(-1)?.recipients, 2)
+  assert.equal(await f.prisma.newsletterRecipient.count({ where: { campaignId: draft.id } }), 2)
+
   // A mailbox that stopped working since it was chosen cannot send.
   await f.prisma.mailboxConnection.update({ where: { id: sender.id }, data: { status: 'needs_reauthorization' } })
   assert.deepEqual(await refusal(send, { language: 'en-GB' }), [409, 'NEWSLETTER_SENDER_UNAVAILABLE'])

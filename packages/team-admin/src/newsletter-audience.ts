@@ -36,11 +36,19 @@ const PositionSchema = z.object({
 }).strict()
 export type NewsletterAudiencePosition = z.infer<typeof PositionSchema>
 
+/** How the list stood when its reading began: enough to tell that somebody has joined or left since. */
+const ListStampSchema = z.object({
+  latestAt: z.string().datetime().nullable(),
+  members: z.number().int().nonnegative(),
+}).strict()
+type ListStamp = z.infer<typeof ListStampSchema>
+
 export const NewsletterAudienceProgressSchema = PositionSchema.extend({
   /** The CRM the list's members are read under; a member under another is nobody. */
   authorityId: z.string().uuid().nullable(),
   /** Who the people are read as: a send is admitted only on the audience its own sender read. */
   byUserId: z.string().uuid(),
+  list: ListStampSchema,
   looked: z.number().int().nonnegative(),
   skipped: NewsletterSkippedSchema,
   total: z.number().int().nonnegative(),
@@ -132,16 +140,46 @@ const membersWhere = (listId: string, authorityId: string, source: Source | null
   return Prisma.sql`m.list_id = ${listId}::uuid AND m.authority_id = ${authorityId}::uuid ${joinedSince}`
 }
 
-const countMembers = async (
+/** These members counted, with when the last of them joined. */
+const stampMembers = async (
   db: NewsletterDb,
   listId: string,
   authorityId: string,
   source: Source | null,
-): Promise<number> => {
-  const rows = await db.$queryRaw<Array<{ count: bigint }>>(Prisma.sql`
-    SELECT count(*) AS count FROM comms_contact_list_members m WHERE ${membersWhere(listId, authorityId, source)}
+): Promise<ListStamp> => {
+  const rows = await db.$queryRaw<Array<{ latest: Date | null; members: bigint }>>(Prisma.sql`
+    SELECT count(*) AS members, max(m.added_at) AS latest
+      FROM comms_contact_list_members m
+     WHERE ${membersWhere(listId, authorityId, source)}
   `)
-  return Number(rows[0]?.count ?? 0)
+  return { latestAt: rows[0]?.latest?.toISOString() ?? null, members: Number(rows[0]?.members ?? 0) }
+}
+
+/** The members a campaign reads, as they stand now; nobody when its plan reads no list. */
+const stampOf = async (
+  db: NewsletterDb,
+  campaign: NewsletterCampaignRow,
+  authorityId: string | null,
+): Promise<ListStamp> => {
+  const plan = await audiencePlan(db, campaign)
+  return campaign.listId && authorityId && plan.reads
+    ? stampMembers(db, campaign.listId, authorityId, plan.source)
+    : { latestAt: null, members: 0 }
+}
+
+/**
+ * Whether the list still stands as it did when this audience was read. Nobody
+ * joins or leaves a list without moving its count or its newest member, so an
+ * audience that was worked out before either is not the list any more, and is
+ * neither sent on nor answered as ready.
+ */
+export const newsletterAudienceIsCurrent = async (
+  db: NewsletterDb,
+  campaign: NewsletterCampaignRow,
+  progress: NewsletterAudienceProgress,
+): Promise<boolean> => {
+  const now = await stampOf(db, campaign, progress.authorityId)
+  return now.members === progress.list.members && now.latestAt === progress.list.latestAt
 }
 
 /**
@@ -155,7 +193,7 @@ export const countNewsletterResendAudience = async (
   authorityId: string | null,
 ): Promise<{ newPeople: number; unopened: number }> => ({
   newPeople: original.listId && authorityId && original.sentAt
-    ? await countMembers(db, original.listId, authorityId, original)
+    ? (await stampMembers(db, original.listId, authorityId, original)).members
     : 0,
   unopened: await db.newsletterRecipient.count({ where: newsletterUnopenedWhere(original.id) }),
 })
@@ -182,17 +220,16 @@ export const beginNewsletterAudience = async (
   const unopened = plan.source && plan.copies
     ? await tx.newsletterRecipient.count({ where: newsletterUnopenedWhere(plan.source.id) })
     : 0
-  const members = authorityId && plan.reads
-    ? await countMembers(tx, campaign.listId, authorityId, plan.source)
-    : 0
+  const list = await stampOf(tx, campaign, authorityId)
   const progress: NewsletterAudienceProgress = {
     after: null,
     authorityId,
     byUserId: scope.userId,
+    list,
     looked: 0,
     phase: plan.copies ? 'unopened' : 'members',
     skipped: emptyNewsletterSkipped(),
-    total: unopened + members,
+    total: unopened + list.members,
   }
   await tx.newsletterCampaign.update({
     where: { id: campaign.id },

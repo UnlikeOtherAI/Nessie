@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto'
 import { Readable } from 'node:stream'
 import type test from 'node:test'
 
+import multipart from '@fastify/multipart'
 import type { OutboundEmail } from '@nessie/agent-mail'
 import { Prisma, PrismaClient } from '@prisma/client'
 import Fastify from 'fastify'
@@ -92,6 +93,8 @@ export const newsletterWorld = async (t: test.TestContext) => {
   }
 
   const app = Fastify()
+  // As the API is built: uploads own the multipart reader everywhere but where a route says otherwise.
+  await app.register(multipart, { limits: { files: 1 } })
   let current = actorFor(seed.organizationId, seed.manager.id)
   const deps = {
     prisma,
