@@ -41,12 +41,14 @@ export const emailReplyFixture = async (t: TestContext) => {
   const thread = await prisma.thread.create({ data: { channelId: channel.id } })
   const mailbox = await prisma.mailboxConnection.create({ data: { organizationId: org.id, ownerUserId: owner.id,
     createdByUserId: owner.id, address: 'business@example.test', label: 'Business', username: 'synthetic',
-    imapHost: 'imap.example.test', imapPort: 993, smtpHost: 'smtp.example.test', smtpPort: 465, status: 'active',
+    imapHost: 'imap.example.test', imapPort: 993, imapSecurity: 'tls',
+    smtpHost: 'smtp.example.test', smtpPort: 465, smtpSecurity: 'tls', status: 'active',
     credential: { create: { secretCiphertext: sealSecret(EMAIL_REPLY_TEST_KEY, 'synthetic-password',
       AT_REST_SECRET_PURPOSE.mailboxCredential) } } } })
-  const correspondent = await prisma.mailboxConnection.create({ data: { organizationId: org.id, teamId: team.id,
+  const correspondent = await prisma.mailboxConnection.create({ data: { organizationId: org.id, ownerUserId: owner.id,
     createdByUserId: owner.id, address: 'allowed@example.test', label: 'Allowed sender', username: 'synthetic',
-    imapHost: 'imap.example.test', imapPort: 993, smtpHost: 'smtp.example.test', smtpPort: 465, status: 'active' } })
+    imapHost: 'imap.example.test', imapPort: 993, imapSecurity: 'tls',
+    smtpHost: 'smtp.example.test', smtpPort: 465, smtpSecurity: 'tls', status: 'active' } })
   await prisma.mailboxConnectionAgentAccess.create({ data: { organizationId: org.id, connectionId: mailbox.id,
     agentId: agent.id, grantedByUserId: owner.id } })
   const source = { version: 1, account: { kind: 'mailbox', id: mailbox.id },
