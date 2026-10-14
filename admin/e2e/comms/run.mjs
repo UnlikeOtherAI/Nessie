@@ -9,6 +9,7 @@ import { chromium } from 'playwright-core'
 import { assertCustomerPictures, createCommsFixtures } from './fixtures.mjs'
 import { walkComposerLocales } from './composer-locales.mjs'
 import { walkInboxLayout, walkIpadInboxLayout } from './inbox-layout.mjs'
+import { walkMailboxSettingsDoorway } from './mailbox-settings-doorway.mjs'
 import { walkPresence } from './presence.mjs'
 import { walkClientCreation } from './client-creation.mjs'
 import { walkClientImport } from './client-import.mjs'
@@ -178,8 +179,7 @@ const run = async () => {
     await page.reload()
     await page.getByRole('region', { name: 'Incoming mail' }).getByText('Mailbox needs reconnecting').waitFor()
     await shot(page, 'account-reconnect-remedy')
-    await page.getByRole('button', { name: 'Open mailbox settings' }).click()
-    await page.waitForURL(`**/admin/connections*#*${fixture.ids.mailbox}`)
+    await walkMailboxSettingsDoorway({ fixture, page, shot })
     assert(fixture.calls.some((call) => call.pathname.endsWith('/sync')),
       'The manual refresh doorway was not sent')
     await page.goto(`${adminUrl}/comms/crm-settings`, { waitUntil: 'domcontentloaded' })
