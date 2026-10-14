@@ -14,7 +14,10 @@ dbTest('owner consent binds exact saved work, fresh membership, destination and 
   assert.equal(pending.requests[0]?.state, 'pending')
   assert.equal(pending.requests[0]?.scope.instructions, f.config.prompt)
   assert.equal(pending.requests[0]?.scope.projectId, f.project.id)
-  assert.equal('launchOrigin' in pending.requests[0]!.scope, false)
+  assert.deepEqual(Object.keys(pending.requests[0]!.scope).sort(), [
+    'version', 'agentId', 'account', 'accountAddress', 'senderAccount', 'senderAddress',
+    'targetChannelId', 'targetThreadId', 'instructions', 'projectId',
+  ].sort(), 'the review response contains only its public allowlist, never identity, revisions or route hashes')
   await assert.rejects(prepareEmailTriggerReplyDispatch(f.prisma, before), 'requesting is not approval')
   const consentId = pending.requests[0]!.id
   const agent = { ...f.actor, actionContext: { ...f.actor.actionContext, agentId: f.agent.id } }
