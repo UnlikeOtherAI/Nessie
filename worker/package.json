@@ -78,7 +78,7 @@
     "test:private-mailboxes": "node --test --test-concurrency=1 --import tsx test/db/private-mailbox-transfer-events.test.ts",
     "test:agent-email-external": "node --test --test-timeout=180000 --test-concurrency=1 --import tsx test/external-email.test.ts test/db/agent-email-external.test.ts src/run/external-conversation.test.ts test/email-send-gate.test.ts src/run/execute/tool-authorization-proof.test.ts",
     "test:agent-email-processing": "node --test --test-timeout=180000 --test-concurrency=1 --import tsx test/db/agent-email-processing.test.ts test/db/agent-email-inbound.test.ts test/db/agent-email-outbound.test.ts test/email-send-gate.test.ts src/run/execute/agent-mailbox-tools.test.ts src/control/agent-email/authority.test.ts",
-    "test:newsletter": "node --test --test-timeout=180000 --test-concurrency=1 --import tsx \"src/control/newsletter/follow-up*.test.ts\" \"test/db/newsletter-follow-up*.test.ts\"",
+    "test:newsletter": "node --test --test-timeout=180000 --test-concurrency=1 --import tsx \"src/control/newsletter/*.test.ts\" \"test/db/newsletter-*.test.ts\"",
     "test:email-attachments": "node --test --test-concurrency=1 --import tsx test/db/agent-email-outbound.test.ts test/mailbox-send-durability.test.ts src/run/execute/gmail-send-approval.test.ts src/run/pa-tools/email-attachment-authority.test.ts test/email-send-gate.test.ts test/db/agent-email-attachments-frozen.test.ts"
   },
   "dependencies": {

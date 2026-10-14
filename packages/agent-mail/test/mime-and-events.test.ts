@@ -86,8 +86,9 @@ test('an HTML message goes out with its text beside it and its way to unsubscrib
   })
   assert.match(mime, /^Content-Type: multipart\/alternative; boundary="/m)
   assert.match(mime, /^Reply-To: hello@acme\.test/m)
-  assert.match(mime,
-    /^List-Unsubscribe: <https:\/\/api\.nessie\.test\/api\/newsletter\/unsubscribe\/abc\.def>, <mailto:hello@acme\.test\?subject=unsubscribe>/m)
+  assert.ok(mime.includes(
+    '\r\nList-Unsubscribe: <https://api.nessie.test/api/newsletter/unsubscribe/abc.def>, <mailto:hello@acme.test?subject=unsubscribe>\r\n',
+  ))
   assert.match(mime, /^List-Unsubscribe-Post: List-Unsubscribe=One-Click/m)
   // The text part comes first: a reader takes the last alternative it understands.
   assert.ok(mime.indexOf('text/plain') < mime.indexOf('text/html'))

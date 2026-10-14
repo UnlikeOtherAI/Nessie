@@ -27,6 +27,7 @@ import { sweepCommsMetaConnections, verifyCommsMetaConnection } from './control/
 import { processCommsMetaWebhookJob, type CommsMetaJobDeps } from './control/comms-meta-webhook.js'
 import { syncCommsMessageAttachments } from './control/comms-attachments/sync.js'
 import { tellNewsletterFollowUp } from './control/newsletter/follow-up.js'
+import { registerNewsletterSendSubscription } from './control/newsletter/register.js'
 import type { WorkerIntegrationSubscriptionDeps } from './worker-runtime-types.js'
 
 /** The verify sweep's payload: the 15-minute bucket its interval tick belongs to. */
@@ -57,6 +58,8 @@ export const registerWorkerClientsSubscriptions = (
     fileService,
     client: state.status === 'configured' ? createMetaGraphClient({ config: state.config }) : null,
   }
+  // Clients › Newsletter: a campaign's batches through the team's own mailbox.
+  registerNewsletterSendSubscription(deps)
   subscribe(SMS_RECEIPT_TOPIC, async (job) => {
     const payload = z.object({ receiptId: z.string().uuid() }).strict().parse(job.payload)
     await processSmsReceipt(prisma, { ...payload, onEligibleInbound: async (tx, arrival) => {

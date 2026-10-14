@@ -154,28 +154,135 @@ that shows it.
   enqueues nothing). Every refusal is answered before a picture is copied,
   and the transaction admits only the content revision the context was built
   from.
-- **One recipient, one message, at most once.** The worker claims a batch of
-  `pending` recipients (`FOR UPDATE SKIP LOCKED` → `sending`, `claimedAt`),
-  renders each one's copy, and sends them over one SMTP session. A row moves
-  to `sent` when the server accepts the message. A claim older than the
-  takeover horizon is settled as `failed`: an email whose outcome is unknown
-  is never sent again.
-- **A refusal is an answer.** A recipient the server rejects outright is
-  `bounced` (hard) and the address joins the skip list. A server that says
-  "not now" or "too many" pauses the campaign (`pausedUntil`, `pauseReason`);
-  the claimed rows return to `pending` and the job runs again after the pause.
-  A mailbox that will not sign in pauses it as `senderUnavailable`.
+- **One recipient, one message, at most once.** A `newsletter.send` job is one
+  batch: it claims `pending` recipients (`FOR UPDATE SKIP LOCKED` → `sending`,
+  `claimedAt`), signs in to the mailbox once, and hands over each copy in
+  turn, settling every row from the server's answer before the next is begun.
+  The Message-ID a copy goes out under is written onto its row, under the
+  claim, before the copy leaves — and that write is also the question "is this
+  claim still mine?", so a worker that lost its rows sends nothing. A claim
+  older than the horizon (four minutes, inside the queue's five-minute lock)
+  was left by a worker that is gone, and is read by what its row carries: with
+  a Message-ID the email may have left, its outcome is not known, and the row
+  is `failed` for good; without one no server was ever offered it, and the row
+  returns to `pending`. An email whose outcome is unknown is never sent again.
+- **A batch a minute.** Twenty recipients, then the next job a minute later.
+  A job is named by the minute it is due in (`enqueueNewsletterSend`), so a
+  second replica, a retry and a sweep asking for the same minute are one job,
+  and a campaign goes no faster however many workers there are. The numbers,
+  and the providers' limits they come from, are in
+  `worker/src/control/newsletter/pacing.ts`. The campaign is `sent`, with
+  `completedAt`, when no row is waiting or held.
+- **A refusal is an answer**, read from the step it came at, its code and its
+  RFC 3463 status — never from its sentence (`classifySmtpRefusal`). The table
+  below is the whole of it.
 - **The skip list is checked twice**: when the audience is worked out, and
   again as each row is claimed, so somebody who unsubscribed between Schedule
-  and the send is not written to.
+  and the send is not written to. A claimed row whose address has joined the
+  list stops being a recipient, as it would have at the first check: the row
+  is deleted and `recipientCount` goes down by one. It is nowhere counted as
+  sent to, failed or delivered. `audienceProgress` is admission's record of
+  what it skipped and is not written while a campaign sends, so these late
+  skips are not among its counts.
+- **A pause ends by itself.** A pause is `pausedUntil` on the database's
+  clock and the job that ends it, written together; a job that arrives while
+  the campaign is paused goes back in the queue until just after the pause
+  (`QueueRetryAfterError`), so a second pause set in the same minute — whose
+  job a minute's key swallows — is still ended. After a provider's "not now",
+  and after a connection that failed, the wait is twice the time since a
+  message was last accepted, between five minutes and six hours. A mailbox
+  that needs a person — gone, disconnected, another team's, its password
+  refused — is looked at again every ten minutes, by reading its row and never
+  by signing in. The first accepted message ends the pause. A pause holds back
+  the rows still waiting: a batch that leaves none ends the campaign instead.
 - **Scheduled campaigns are started by a sweep**, by a conditional update
-  from `scheduled` to `sending` when `scheduledFor` has passed and the person
-  who scheduled it is still a member of the team; otherwise the campaign
-  returns to a draft.
+  from `scheduled` to `sending`, with `sentAt`, when `scheduledFor` has passed
+  and the person who scheduled it is still a member of the team; otherwise the
+  campaign returns to a draft, its audience dropped with its schedule
+  (`returnScheduledNewsletterToDraft`). When the identity provider does not
+  answer, the campaign waits for the next pass: no answer is not a "no".
+- **A campaign that lost its job gets one back.** A campaign still `sending`
+  always has a live job — admission, a scheduled start, every batch and every
+  pause queue the next before letting go — so the same sweep looks for one
+  with none, by its jobs and never by when the campaign was last written
+  (opens and clicks write to it long after a chain may have died), and queues
+  one, named by the ten minutes it falls in.
+- **Admission's job and the chain's are named apart.** Admission queues the
+  first job as `newsletter-send:<campaign>`; the sender names every later one
+  `newsletter-send:<campaign>:<minute>` (`enqueueNewsletterSend`), and a
+  revival `newsletter-send:<campaign>:revive:<ten minutes>`.
 - **A test goes to the person asking**, at their own address, with no
   counting and footer links that lead nowhere. It is not a recipient.
 - **Every message carries its way out**: `List-Unsubscribe` (the one-click
   address and a `mailto:` of the sender) and `List-Unsubscribe-Post`.
+
+### What the server's answer does
+
+Only a `4yz` or `5yz` reply is a refusal. Any other reply where an answer
+belongs — a stray `2yz`, a line with no code — says nothing, and after the body
+it is the same as no answer.
+
+| The mail server's answer | The recipient | The campaign |
+| --- | --- | --- |
+| Accepted | `sent` | goes on; a pause ends |
+| Refused at `RCPT`, with a status that names the address: `5.1.1`, `5.1.2`, `5.1.3`, `5.1.6`, `5.1.10`, `5.2.1` | `bounced`, hard; the address joins the skip list | goes on |
+| Refused at `RCPT` because the mailbox will not take it now: `x.2.x`, `4.1.x`, a bare `450` | `failed`, `bounce` soft: it never left; not skipped | goes on |
+| Refused at `RCPT` for good, with nothing saying the address is at fault: no status, a provider's own, a policy | Goes behind everybody not yet tried. Refused again on that turn, it is `failed` with the server's words. Never bounced, never skipped | goes on |
+| "Not now": any other `4yz`, the sender's own address refused at `RCPT` (`x.1.7`, `x.1.8`), and any refusal of the sender, of `DATA` or of the body | as the row above | pauses as `providerLimit` |
+| No answer after the body left | `failed` (`NEWSLETTER_OUTCOME_UNKNOWN`), never sent again | pauses as `senderUnavailable` |
+| The connection fails before the body left | Goes behind everybody not yet tried; on a second such turn `failed` (`NEWSLETTER_CONNECTION_LOST`). Nothing left either time | pauses as `senderUnavailable` |
+| The mailbox will not sign in, has no password, is not active or is not the team's | `pending` | pauses as `senderUnavailable`; a refused password marks the mailbox for reconnecting |
+
+Three refusals in a row with none accepted between pause the campaign as
+`providerLimit`, whatever they say and whether or not they settle their rows:
+a server that answers everybody alike is answering about the sender, and must
+not work through the list a settled recipient at a time.
+
+Only a status that names the address suppresses it. A server that answers a
+sending limit with a bare `550` at `RCPT` would otherwise put a whole list on
+the skip list in minutes; an address that is in fact dead is caught by the
+notification that follows, below.
+
+### What a send leaves behind
+
+- **The states the rest of the product reads.** `bounced` is always a hard
+  bounce. A soft bounce is a mark (`bounce = 'soft'`) on a row that stays
+  `sent` when the message had left, or on a `failed` one when it never did, so
+  opens and clicks — counted on `sending` and `sent` rows — and the resend's
+  "did not open" audience (`sent`, no bounce) read it as they should.
+- **The counts.** `sentCount` counts the rows `sent` or `bounced` — every copy
+  a mail server took, or refused because the address takes no mail — so
+  delivered is `sent − bounced` (`newsletterDelivered`). `bouncedCount` and
+  `failedCount` count their states, and `recipientCount` the rows. The
+  statement that settles a row moves the counts with it, locking the
+  recipient's row before the campaign's: the order every newsletter write
+  takes them in, the API's opens, clicks and unsubscribes included.
+- **`failure`** is the mail server's own reply, or one of
+  `NEWSLETTER_SEND_FAILURES` where no server said anything; the admin words
+  those.
+- **A bounce that arrives later** is a delivery-status notification in the
+  mailbox the campaign went out through, seen when Clients reads that mailbox
+  (`syncCommsMailboxEndpoint`). The mail reader hands over the notification's
+  own RFC 3464 fields, from the group about a recipient that failed — what the
+  reporting server did, its status, the address it was trying, the refusing
+  server's words, and the Message-ID it returns (`deliveryReport`) — and
+  `recordNewsletterDeliveryReport` settles the recipient that Message-ID
+  names, in the team that sent it, in the transaction that stores the
+  notification. A `failed` report whose status names the address — the same
+  six as in the table (`statusNamesDeadAddress`) — and whose address is the
+  recipient's own is a hard bounce, and the address joins the skip list with
+  the campaign and the CRM record it belonged to. Any other `failed` report is
+  a soft bounce and skips nobody: a full mailbox, a message refused for the
+  sender's own domain, which every recipient's server says at once, or mail
+  the recipient forwards on to an address that is gone. `delayed` is a server
+  still trying. A row `failed` because its outcome was not known, or still
+  `sending`, was handed over after all and is counted as sent from then on. A
+  mailbox the team does not read in Clients reports no late bounces.
+- **What the worker needs.** Links are signed with `NESSIE_AUTH_SECRET` and
+  built on `NESSIE_API_PUBLIC_URL` and `NESSIE_ADMIN_PUBLIC_URL`
+  (`newsletterOrigins`). Outside local mode a job fails before it claims
+  anything when one is missing. A local install must set the secret too: the
+  API's stand-in for an unset one is its own, and no worker can sign with it.
 
 ## Public addresses
 
@@ -395,10 +502,13 @@ which is unique on a send and never changes.
 
 ## Verification
 
-- `pnpm exec turbo run test:newsletter` with `DATABASE_URL` exported: the
-  schemas, team-admin, API and worker suites. The worker's covers the
-  follow-up job and the trigger a choice installs
-  (`worker/test/db/newsletter-follow-up*.test.ts`).
+- `pnpm exec turbo run test:newsletter` with `DATABASE_URL` and `TZ=UTC`
+  exported: the schemas, agent-mail, team-admin, API and worker suites. The
+  worker's (`worker/test/db/newsletter-*.test.ts`) cover the follow-up job and
+  the trigger a choice installs, and send through a mail server that is a
+  function, and once over real SMTP framing to a local socket; they drive the
+  sweeps, which look at every campaign in the database, so they need a
+  database of their own.
 - The designer: `packages/schemas` `newsletter-designer*.test.ts` (the
   markup, each tool call and every refusal), `api/test/newsletter-designer.test.ts`
   (the route and the loop with a scripted model, requests in several

@@ -300,6 +300,21 @@ export const NewsletterRecipientSchema = z.object({
 }).strict()
 export type NewsletterRecipient = z.infer<typeof NewsletterRecipientSchema>
 
+/**
+ * What a recipient's `failure` holds when the sender settled the row and no
+ * mail server said anything; the admin words each. Anything else in `failure`
+ * is a mail server's own reply.
+ */
+export const NEWSLETTER_SEND_FAILURES = {
+  /** The address could not be written into a message at all. */
+  addressInvalid: 'NEWSLETTER_ADDRESS_INVALID',
+  /** The connection to the mail server broke while this email was being offered, on two attempts; nothing left. */
+  connectionLost: 'NEWSLETTER_CONNECTION_LOST',
+  /** The email was handed over and no answer came back, so it is never sent again. */
+  outcomeUnknown: 'NEWSLETTER_OUTCOME_UNKNOWN',
+} as const
+export type NewsletterSendFailure = (typeof NEWSLETTER_SEND_FAILURES)[keyof typeof NEWSLETTER_SEND_FAILURES]
+
 export const NewsletterRecipientQuerySchema = z.object({
   cursor: z.string().optional(),
   filter: NewsletterRecipientFilterSchema.default('all'),
