@@ -68,9 +68,6 @@ export const replyFixture = (source, { card = false } = {}) => {
   } }
 }
 
-const saved = (page, mode, body) => page.waitForFunction(({ mode, body }) => Object.keys(localStorage)
-  .some(key => key.includes(`${mode}:message-1`) && localStorage.getItem(key)?.includes(body)), { mode, body })
-
 /** Actual shared reader/composer/router; only provider HTTP boundaries are fictional. */
 export const replyAllJourneys = async (browser, adminUrl, artifacts) => {
   for (const source of ['gmail', 'mailbox']) for (const language of ['en-GB', 'cs']) for (const width of [1280, 390]) {
@@ -109,27 +106,12 @@ export const replyAllJourneys = async (browser, adminUrl, artifacts) => {
       await field('to').waitFor()
       assert.equal(await field('to').inputValue(), senderAddress)
       assert.equal(await field('cc').inputValue(), '')
-      await field('message').evaluate(element => {
-        window.__replyTypedNode = element
-        window.__replyInputEvents = []
-        const snapshot = () => {
-          let fiber = element[Object.keys(element).find(key => key.startsWith('__reactFiber$'))]
-          while (fiber && fiber.type?.name !== 'ConnectedMailCompose') fiber = fiber.return
-          const refs = []
-          for (let hook = fiber?.memoizedState; hook; hook = hook.next) {
-            const value = hook.memoizedState?.current
-            if (typeof value === 'string' || value && typeof value.body === 'string') refs.push(value)
-          }
-          return { value: element.value, replyId: fiber?.memoizedProps.replyTo?.id, refs }
-        }
-        element.addEventListener('input', () => {
-          window.__replyInputEvents.push({ before: snapshot() })
-          queueMicrotask(() => window.__replyInputEvents.push({ after: snapshot() }))
-        })
-      })
+      const inertBeforeClick = await field('message').evaluate(element => Boolean(element.closest('[inert]')))
+      await field('message').click()
+      assert.equal(await field('message').evaluate(element => Boolean(element.closest('[inert]'))), false)
+      console.log(`Reply composer input: entering inert=${inertBeforeClick}, clicked interactive=true`)
       await field('message').fill('Sender-only draft')
       assert.equal(await field('message').inputValue(), 'Sender-only draft')
-      await saved(page, 'reply', 'Sender-only draft')
       await page.goBack()
       await all().click()
       await field('to').waitFor()
@@ -138,22 +120,22 @@ export const replyAllJourneys = async (browser, adminUrl, artifacts) => {
       assert.equal(await field('to').inputValue(), `${senderAddress}, ${projectAddress}`)
       assert.equal(await field('cc').inputValue(), copyAddress)
       assert.equal(await field('bcc').inputValue(), '')
+      await field('message').click()
       await field('message').fill('The decision stays with everyone in this discussion.')
-      await saved(page, 'reply-all', 'The decision stays with everyone in this discussion.')
-      await page.reload({ waitUntil: 'domcontentloaded' })
-      await field('message').waitFor()
-      await page.waitForFunction(() => document.querySelector('textarea')?.value.includes('The decision stays'))
-      await shot('composer')
-      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false)
       await page.goBack()
       await one().click()
-      await field('message').waitFor()
+      await field('message').click()
       assert.equal(await field('message').inputValue(), 'Sender-only draft')
       assert.equal(await field('cc').inputValue(), '')
       await page.goBack()
       await all().click()
-      await field('message').waitFor()
+      await field('message').click()
       assert.equal(await field('message').inputValue(), 'The decision stays with everyone in this discussion.')
+      await page.reload({ waitUntil: 'domcontentloaded' })
+      await field('message').click()
+      assert.equal(await field('message').inputValue(), 'The decision stays with everyone in this discussion.')
+      await shot('composer')
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false)
       assert.equal(fixture.writes.length, 0, 'opening, typing, reload and Back must never send')
       const denied = page.waitForResponse(response => response.request().method() === 'POST'
         && new URL(response.url()).pathname.endsWith('/send') && response.status() === 403)
@@ -184,9 +166,7 @@ export const replyAllJourneys = async (browser, adminUrl, artifacts) => {
       const diagnostic = await page.evaluate(async () => ({
         url: location.href, body: document.querySelector('textarea')?.value,
         content: (await import('/src/lib/team-content-context.ts')).readTeamContentContext().key,
-        typedNodeStillConnected: window.__replyTypedNode?.isConnected,
-        typedValue: window.__replyTypedNode?.value,
-        inputEvents: window.__replyInputEvents,
+        inert: Boolean(document.querySelector('textarea')?.closest('[inert]')),
         drafts: Object.fromEntries(Object.keys(localStorage).filter(key => key.includes('draft'))
           .map(key => [key, localStorage.getItem(key)])),
       }))
