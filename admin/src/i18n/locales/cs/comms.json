@@ -775,7 +775,6 @@
     "started": "Zahájeno",
     "updated": "Poslední aktualizace {{date}}",
     "noUpdates": "Agent zatím nepřidal žádnou aktualizaci.",
-    "empty": "Agent zatím nezačal pracovat.",
     "open": "Otevřít {{title}}"
   }
 }

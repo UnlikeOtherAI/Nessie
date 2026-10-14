@@ -44,7 +44,7 @@ export const CommsActivityHistoryPage = ({ id }: { id: string }) => {
             { key: 'started', header: t('activityHistory.started'), secondary: true,
               render: (row) => date(row.createdAt) },
           ]}
-          empty={t('activityHistory.empty')} rowKey={(row) => row.id} rows={rows.items}
+          empty={t('activityHistory.noUpdates')} rowKey={(row) => row.id} rows={rows.items}
           onRowClick={(row) => navigate(`/comms/accounts/${encodeURIComponent(id)}/activity/threads/${row.id}`)}
           rowActionLabel={(row) => t('activityHistory.open', { title: row.title ?? t('agentLine.activity') })} />}
       </QueryState>

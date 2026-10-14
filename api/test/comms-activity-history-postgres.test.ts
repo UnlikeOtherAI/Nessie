@@ -10,7 +10,7 @@ import { createOverviewFixture, overviewActor } from './comms-overview-fixture.j
 
 const databaseTest = process.env.DATABASE_URL ? test : test.skip
 
-databaseTest('Clients history pages every retained thread without exposing kickoff prompts', async () => {
+databaseTest('Clients history pages retained reviewable work without exposing kickoff prompts', async () => {
   const prisma = new PrismaClient()
   const f = await createOverviewFixture(prisma)
   try {

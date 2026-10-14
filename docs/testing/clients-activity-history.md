@@ -7,18 +7,21 @@ favorites and project navigation never discover these internal rooms.
 
 `GET /api/comms/endpoints/:id/activity/threads` uses the same live selected-team
 and endpoint admission as the exact Activity read, then counts and reads only
-that room's threads with a non-deleted, top-level, non-system update. It uses the shared keyset cursor, stable `createdAt DESC, id DESC`
+that room's threads with a non-deleted, top-level, non-system update. It uses
+the shared keyset cursor, stable `createdAt DESC, id DESC`
 order, `limit + 1` records, and one latest non-deleted top-level non-system
 message timestamp per returned thread. No prompt, message body or identity
 profile is copied into the history contract. Previous reverses the same bounded
 query. The bare Activity read also prefers reviewable work before an empty
-thread fallback. Foreign cursors cannot widen the room. Original thread ids remain intact.
+thread fallback. Foreign cursors cannot widen the room. Original thread ids
+remain intact.
 
 The DataTable opens that exact thread through the existing ChannelWorkspace.
 History has the shared bottom PaginationFooter and its own scoped size
 preference. URL page state survives reload and Back. Legacy `?thread=` links
 replace themselves with the canonical thread path. A kickoff-only thread says
-**No agent updates yet.**; the empty read-only feed never invites a send.
+**No agent updates yet.** The same wording describes an empty history: work
+may have started before its first reviewable update. Neither state invites a send.
 
 Export an exclusive migrated `DATABASE_URL`, then run:
 
@@ -28,7 +31,8 @@ pnpm exec turbo run test:clients-ownership --filter=@nessie/api --filter=@nessie
 
 The API history regression creates eight retained threads with tied dates,
 a kickoff-only newest thread, an older agent notice and a deleted-only thread.
-Only the five reviewable threads become table rows; no records are removed. It checks
+Only the five reviewable threads become table rows; no records are removed.
+It checks
 forward/backward pages, exact links, foreign room/thread rejection, selected-team
 isolation even with membership in both teams, and revoked/foreign admission.
 The existing ownership suite also checks ordinary directory/favorite exclusion.
@@ -43,8 +47,8 @@ At 1280 and 390 pixels it retains the account doorway/manager-versus-reader
 checks, walks two bounded history pages across reload, opens a kickoff-only
 thread by exact link, returns to history, opens the older retained approval
 notice, checks deep links/replies, Back and the independently saved page size,
-and asserts no composer, Join or
-favorite. Twenty-six mocked reviewable history rows force the standard footer. API tests
+and asserts no composer, Join or favorite. Twenty-six mocked reviewable
+history rows force the standard footer. API tests
 own database admission and paging; browser screenshots prove rendering and
 interaction with mocked HTTP responses, not live provider delivery.
 
