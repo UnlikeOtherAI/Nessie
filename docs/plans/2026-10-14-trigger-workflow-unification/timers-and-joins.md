@@ -51,6 +51,19 @@ triggers forever”. An all-input join requires an explicit owner, correlation
 key and deadline/window. Unrelated customers, work items or schedule cycles
 must never satisfy each other's waits.
 
+Current delivery deduplication is only `(triggerId, dedupeKey)`. It cannot
+deduplicate one customer message reached through two different triggers.
+Add a durable activation-level unique claim on installation plus explicit
+business scope/canonical source-work key. Link every contributing delivery
+to that activation receipt. For example, email push and a scheduled sweep
+selecting the same canonical message share its message-and-operation key;
+the domain adapter defines it structurally, never from prompt text. An
+explicit fresh replay gets a separately authorized replay generation. Do not
+include a routine workflow edit in that key and accidentally repeat old
+effects. Separately configured observational installations may intentionally
+create separate activations, while the final conversation reply claim still
+prevents competing sends.
+
 ## One scheduler owns product time
 
 Use the existing schedule/interval trigger contract and claiming machinery
