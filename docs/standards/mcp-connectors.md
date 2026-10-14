@@ -269,6 +269,11 @@ Interactive callers also pass the admitted role as its sixth argument, through
 `mcpRoleFromRoles`. `resolveMcpUserAccess` accepts that live role before deriving
 scope IDs: assigning it after a stale local admin expanded the IDs is too late.
 Delegated PA connector tools use `resolveLiveActingMember` before this read.
+An omitted live role may read local membership only in an unbound installation.
+A bound delegated caller without a current role has no connector reach, including
+personal or organisation scopes. Autonomous catalogue metadata retains its
+existing restricted entries, but requires an active selected-team channel; its
+product-owned scope never becomes a human administrator role.
 `storeInstanceSecret` takes the complete resolved access and refuses an
 unreachable instance before writing to the vault. Narrow credential placement
 does not substitute for instance reach.
