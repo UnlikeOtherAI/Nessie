@@ -1,5 +1,6 @@
 import { registerTriggerReadRoutes } from './trigger-reads.js'
 import { registerTriggerIndexRoutes } from './trigger-index.js'
+import { registerEmailTriggerSetupRoutes } from './trigger-email-setup.js'
 import type { FastifyInstance, FastifyReply } from 'fastify'
 import { AgentTriggerMachineAccessEffectSchema } from '@nessie/schemas'
 
@@ -73,6 +74,7 @@ const sendTriggerConfigRefusal = (reply: FastifyReply, error: unknown): boolean 
 
 export const registerTriggerRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
   registerTriggerIndexRoutes(app, deps)
+  registerEmailTriggerSetupRoutes(app, deps)
   const {
     prisma,
     requireActorContext,

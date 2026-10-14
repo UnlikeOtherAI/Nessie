@@ -22,6 +22,8 @@ export const EmailTriggerSetupSchema = z.object({
   replyBehavior: EmailTriggerReplyBehaviorSchema.default('review'),
   name: z.string().trim().min(1).max(200),
   instructions: z.string().trim().max(10000).default(''),
+  targetChannelId: z.string().uuid().optional(),
+  targetThreadId: z.string().uuid().optional(),
 }).strict()
 export type EmailTriggerSetup = z.infer<typeof EmailTriggerSetupSchema>
 
@@ -42,7 +44,7 @@ export type EmailTriggerSetupResult = z.infer<typeof EmailTriggerSetupResultSche
 export const EmailTriggerSetupOptionsSchema = z.object({
   accounts: z.array(z.object({
     account: EmailTriggerAccountRefSchema, label: z.string(), personal: z.boolean(),
-    readerEligible: z.boolean(), clientsEndpointId: z.string().uuid().optional(),
+    readerEligible: z.boolean(), automaticReplyEligible: z.boolean(), clientsEndpointId: z.string().uuid().optional(),
     currentReader: z.object({ agentId: z.string().uuid(), name: z.string() }).optional(),
     clientsResponder: z.object({ agentId: z.string().uuid(), name: z.string(), mode: z.enum(['draft', 'auto']) }).optional(),
     explicitFolderCount: z.number().int().min(0),

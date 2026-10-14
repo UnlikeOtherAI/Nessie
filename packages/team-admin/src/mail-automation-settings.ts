@@ -6,6 +6,8 @@ import { MailAutomationStoredSettingsSchema, mailAutomationTeamSettings,
 import { findChannelResponder } from './comms-channel-responder.js'
 import { captureScheduledLaunchOrigin } from './trigger-launch-origin.js'
 import { mailAutomationAgentAuthorized } from './mail-automation-authority.js'
+import { EmailTriggerSetupError } from './email-trigger-conflicts.js'
+import type { EmailTriggerSource } from '@nessie/schemas'
 import { mailboxPersonalAssistantWhere } from './mailbox-agent-access.js'
 import { mergeMailboxFolderBaselines } from './mailbox-folder-baselines.js'
 
@@ -24,6 +26,7 @@ export const mailAutomationSettings = async (
   write?: { defaultAction: MailAutomationAction; folderActions: Record<string, MailAutomationAction> },
   readFolders: typeof readMailAutomationFolders = readMailAutomationFolders,
   prepareBaselines: typeof prepareMailAutomationFolderBaselines = prepareMailAutomationFolderBaselines,
+  readerSetup?: { agentId: string; name: string; prompt: string; source: EmailTriggerSource },
 ): Promise<MailAutomationSettings | 'forbidden' | 'invalid' | null> => {
   if (target.kind !== 'mailbox' && target.kind !== 'comms') return null
   const connection = target.kind === 'mailbox'
@@ -84,10 +87,21 @@ export const mailAutomationSettings = async (
         select: { mailAutomationSettings: true, mailFolderStatus: true, ownershipRevision: true } })
     if (!row) return null
     const current = mailAutomationTeamSettings(row.mailAutomationSettings, viewer.teamId)
-    const settings = write ?? current ?? { defaultAction: 'none' as const, folderActions: {} }
+    // The common trigger builder changes only the root reader. Explicit folder
+    // decisions and their existing wakes belong to their own saved settings.
+    if (readerSetup && current?.defaultAction && current.defaultAction !== 'none'
+      && current.defaultAction !== readerSetup.agentId) {
+      throw new EmailTriggerSetupError('EMAIL_TRIGGER_READER_CONFLICT',
+        'This mailbox already has another incoming reader. Change that decision in its mailbox settings first.')
+    }
+    const effectiveWrite = write && readerSetup
+      ? { ...write, folderActions: current?.folderActions ?? {} } : write
+    const settings = effectiveWrite ?? current ?? { defaultAction: 'none' as const, folderActions: {} }
     if (write) {
-      const routingTriggerIds: Record<string, string> = {}
-      for (const agentId of new Set(selections.filter((action) => action !== 'inherit' && action !== 'none'))) {
+      const routingTriggerIds: Record<string, string> = readerSetup ? { ...current?.routingTriggerIds } : {}
+      const savedSelections = [settings.defaultAction, ...Object.values(settings.folderActions)]
+      for (const agentId of new Set(savedSelections.filter((action) => action !== 'inherit' && action !== 'none'))) {
+        if (readerSetup && agentId !== readerSetup.agentId && routingTriggerIds[agentId]) continue
         if (!await mailAutomationAgentAuthorized(tx as unknown as PrismaClient, { accountId: target.id, source,
           organizationId: viewer.organizationId, teamId: viewer.teamId, ownerUserId: viewer.userId, agentId })) return 'invalid'
         if (capture?.kind === 'captured') routingTriggerIds[agentId] = await ensureMailRoutingTrigger(tx, {
@@ -95,9 +109,18 @@ export const mailAutomationSettings = async (
           existingId: current?.routingTriggerIds[agentId],
         })
       }
+      if (readerSetup) {
+        const id = routingTriggerIds[readerSetup.agentId]
+        const trigger = id ? await tx.agentTrigger.findUnique({ where: { id }, select: { config: true } }) : null
+        if (!id || !trigger) throw new EmailTriggerSetupError('EMAIL_TRIGGER_UNAVAILABLE', 'The email trigger could not be saved.')
+        await tx.agentTrigger.update({ where: { id }, data: { name: readerSetup.name, config: {
+          ...(trigger.config as Record<string, Prisma.InputJsonValue>), prompt: readerSetup.prompt,
+          emailSource: readerSetup.source as unknown as Prisma.InputJsonValue, emailReplyBehavior: 'review',
+        } } })
+      }
       const parsed = MailAutomationStoredSettingsSchema.safeParse(row.mailAutomationSettings)
       const stored = { version: 1, teams: { ...(parsed.success ? parsed.data.teams : {}),
-        [viewer.teamId]: { ...write, routingTriggerIds } } }
+        [viewer.teamId]: { ...settings, routingTriggerIds } } }
       const data = { mailAutomationSettings: stored as unknown as Prisma.InputJsonValue }
       if (target.kind === 'comms') await tx.commsConnection.update({ where: { id: target.id }, data })
       else {
@@ -115,7 +138,7 @@ export const mailAutomationSettings = async (
       await writeAuditEntryInTransaction(tx, { organizationId: viewer.organizationId, teamId: viewer.teamId,
         actorType: 'user', actorId: viewer.userId, action: 'mail.automation.settings.updated',
         resourceType: `${target.kind}_connection`, resourceId: target.id, outcome: 'success',
-        requestId: actor.actionContext.requestId, metadata: { folderCount: Object.keys(write.folderActions).length } })
+        requestId: actor.actionContext.requestId, metadata: { folderCount: Object.keys(settings.folderActions).length } })
     }
     const endpoint = shared ? await tx.commsEndpoint.findFirst({ where: { mailboxConnectionId: target.id,
       organizationId: viewer.organizationId, teamId: viewer.teamId, provider: 'email', status: { not: 'disconnected' } },
