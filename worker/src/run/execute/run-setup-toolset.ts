@@ -30,6 +30,7 @@ import type { ExecutionDependencies, RunContext } from './types.js'
 import { hasDocumentsPromptTools, resolveAgentDocumentsHome } from './agent-documents.js'
 import { loadExplicitGoalIntent } from './explicit-goal-intent.js'
 import { resolveRunMailboxTools } from './agent-mailbox-tools.js'
+import { EmailTriggerReplyError, prepareEmailTriggerReplyDispatch } from '@nessie/team-admin'
 
 /**
  * Awaits every one of `reads`, then fails with the earliest-listed failure.
@@ -147,6 +148,14 @@ export const admitRunToolset = async (
   const identityToolIds = resolveRunIdentityToolIds(context, payload)
   const todoScope = resolveRunAgentTodoScope(context, payload.actorContext)
   const liveRequester = payload.interactive === true && payload.actorContext.actor.actorType === 'user'
+  let emailReplyWithheld = true
+  if (context.agent.agentKind === 'personal_assistant' && context.mailAutomation && payload.interactive !== true) {
+    try {
+      await prepareEmailTriggerReplyDispatch(deps.prisma, { runId: context.run.id, agentId: context.agent.id,
+        threadId: context.run.threadId, organizationId: context.channel.organizationId, interactive: false })
+      emailReplyWithheld = false
+    } catch (error) { if (!(error instanceof EmailTriggerReplyError)) throw error }
+  }
 
   const { allowedIds: resolvedAllowedIds } = resolveAgentTools(
     allowedToolIds,
@@ -168,7 +177,8 @@ export const admitRunToolset = async (
         principalUserId: context.run.principalUserId,
         systemChannelType: context.channel.systemChannelType,
       }),
-      withheldToolIds: new Set([...mailboxTools.withheldToolIds, ...resolveWithheldRunToolIds({
+      withheldToolIds: new Set([...(emailReplyWithheld ? ['email_trigger_reply'] : []),
+        ...mailboxTools.withheldToolIds, ...resolveWithheldRunToolIds({
         isHandoffTurn: input.isHandoffTurn,
         outcomeDesign: designInvocation?.kind === 'design',
         todosEnabled: (agentRecord?.todosEnabled ?? false) && todoScope !== null,

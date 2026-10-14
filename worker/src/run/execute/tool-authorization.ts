@@ -7,6 +7,8 @@ import {
   DEEP_WATER_START_FAILURE_DETAIL,
   isEmailAccountTool,
   parseEmailAccountToolArgs,
+  isEmailTriggerReplyTool,
+  parseEmailTriggerReplyToolArgs,
 } from '@nessie/runtime'
 import { admitRunAttachmentRead } from '../first-party-attachments.js'
 import { EmailAttachmentIdsSchema } from '@nessie/schemas'
@@ -120,9 +122,10 @@ export const authorizeToolExecution = async (
   // `summarizeToolInput` writes into the task event, what a denial hands back
   // to the model, and what an approval freezes. A field no handler reads would
   // otherwise still be recorded.
-  if (isEmailAccountTool(toolName)) {
+  if (isEmailAccountTool(toolName) || isEmailTriggerReplyTool(toolName)) {
     try {
-      args = parseEmailAccountToolArgs(toolName, args)
+      args = isEmailTriggerReplyTool(toolName) ? parseEmailTriggerReplyToolArgs(toolName, args)
+        : parseEmailAccountToolArgs(toolName, args)
     } catch {
       await auditDenial(emitAudit, toolActorContext, context, toolName, {
         source: 'email_account_tool_arguments',

@@ -1,0 +1,63 @@
+# Owner-scoped automatic email replies
+
+Automatic replies for a private Personal Assistant live in an **Email received**
+trigger. The trigger detail owns the permission review; its setup builder and
+the assistant's request card are the in-context doorways. Existing account
+notification triggers and their instructions remain intact. No polling engine,
+global mail grant or inferred consent is added.
+
+The owner chooses a registered receiving account and one registered
+correspondent under **Only reply to**. From is always the receiving account;
+the correspondent is the pinned To address. Private SMTP/IMAP and native Google
+accounts support this permission. Microsoft continues to offer its existing
+review path. Shared Clients mail uses the existing Clients responder role and
+customer receipt, never this private permission.
+
+The assistant may read, request or stop the owner's permission through
+`email_trigger_reply_permission_read`, `_request` and `_revoke`, on a live turn
+in the owner's private PA or Agent Designer conversation. A request is pending;
+only the owner can activate it through the exact trigger review. The review
+names From, To, saved instructions, optional selected project information and
+duration. Agent credentials cannot activate it. The permission is product data:
+it stores stable UOA references and authorization terms, never human profile
+copies or credentials.
+
+`email_trigger_reply` accepts reply text and the delivered IMAP
+UID/folder/UIDVALIDITY or native messageId/threadId. The server reads the original
+provider message and derives From, To, subject and reply headers. Arbitrary
+recipients, CC/BCC, forwarding, attachments and new messages are absent from its
+schema. Manual fires, history replay, interactive turns and other agents cannot
+borrow permission. Ordinary sends retain their approval rules; Gmail's
+interactive standing consent is unchanged.
+
+Admission checks durable delivery lineage, trusted receiver source, future
+arrival timestamp, current trigger/private destination, owner, registered
+accounts, provider message identity, original recipient and parsed single From.
+Automated, bulk and delivery-report headers are refused; replies carry
+`Auto-Submitted: auto-replied`. Same-subject mail is never identified by content.
+The model decides whether an email needs a reply, following saved instructions.
+
+Each provider write rechecks fresh UOA selected-team entitlement, the captured
+authorizer, mailbox access/capabilities, ownership revisions, saved watch
+definition, optional project authority, expiry and revocation. UOA reads are
+prepared before locks. Account, trigger and permission locks serialize transfer,
+edits and revocation with the provider write. Revocation does not delete history.
+Source or instruction edits require a new review.
+
+Disclosure and source version checks still apply. Only the answered
+correspondence and existing conversation/agent scopes are implied. Additional
+project information requires the exact selected project in the owner review;
+other private conversations, projects and organisation sources remain refused.
+Existing durable SMTP/Gmail actions own idempotency and ambiguous delivery
+recovery. A provider-message key survives run retries and permission renewal;
+an unknown delivery never becomes an automatic resend.
+
+Only matching arrivals owned by an active approved watch suppress duplicate
+owner notification work. Unmatched senders retain existing notification policy.
+IMAP receipt batches are partitioned by UID, preserving unrelated mail in the
+same arrival. Sent, Spam and Trash exclusions and current folder policy remain
+authoritative.
+
+Focused verification uses `test:email-trigger-replies` through Turbo with an
+exclusive migrated `DATABASE_URL`, plus the local headless trigger permission
+journey. Browser suites stay out of CI.

@@ -1,0 +1,62 @@
+import { randomUUID } from 'node:crypto'
+import type { TestContext } from 'node:test'
+import { Prisma, PrismaClient } from '@prisma/client'
+import { AuthorizedActionContextSchema, personalAssistantHomeKey } from '@nessie/schemas'
+import { AT_REST_SECRET_PURPOSE, sealSecret } from '@nessie/comms-connect'
+
+export const EMAIL_REPLY_TEST_KEY = 'email-trigger-reply-isolated-test-key'
+export const emailReplyFixture = async (t: TestContext) => {
+  const prisma = new PrismaClient()
+  const org = await prisma.organization.create({ data: { name: `email-reply-${randomUUID()}` } })
+  const owner = await prisma.user.create({ data: { email: `${randomUUID()}@example.test`, displayName: 'Owner' } })
+  const other = await prisma.user.create({ data: { email: `${randomUUID()}@example.test`, displayName: 'Other' } })
+  const project = await prisma.project.create({ data: { organizationId: org.id, name: 'Project decisions' } })
+  const team = await prisma.team.create({ data: { projectId: project.id, name: 'Reply test' } })
+  await prisma.organizationMember.createMany({ data: [owner, other].map(user => ({
+    organizationId: org.id, userId: user.id, role: 'member' as const,
+  })) })
+  await prisma.teamMember.create({ data: { teamId: team.id, userId: owner.id } })
+  await prisma.projectMember.create({ data: { projectId: project.id, userId: owner.id } })
+  const actor = AuthorizedActionContextSchema.parse({ actor: { actorType: 'user', actorId: owner.id },
+    tenant: { organizationId: org.id, teamId: team.id }, actionContext: { requestId: randomUUID() } })
+  const agent = await prisma.agent.create({ data: { name: 'Personal Assistant', organizationId: org.id,
+    agentKind: 'personal_assistant', systemManaged: true, delegationMode: 'act_as_requesting_user' } })
+  const channel = await prisma.channel.create({ data: { organizationId: org.id, projectId: project.id,
+    teamId: team.id, label: 'Your assistant', slug: `pa-${randomUUID()}`, systemChannelType: 'personal_assistant',
+    dmKey: personalAssistantHomeKey({ organizationId: org.id, teamId: team.id, userId: owner.id }),
+    members: { create: { userId: owner.id } } } })
+  const thread = await prisma.thread.create({ data: { channelId: channel.id } })
+  const mailbox = await prisma.mailboxConnection.create({ data: { organizationId: org.id, ownerUserId: owner.id,
+    createdByUserId: owner.id, address: 'business@example.test', label: 'Business', username: 'synthetic',
+    imapHost: 'imap.example.test', imapPort: 993, smtpHost: 'smtp.example.test', smtpPort: 465, status: 'active',
+    credential: { create: { secretCiphertext: sealSecret(EMAIL_REPLY_TEST_KEY, 'synthetic-password',
+      AT_REST_SECRET_PURPOSE.mailboxCredential) } } } })
+  const correspondent = await prisma.mailboxConnection.create({ data: { organizationId: org.id, teamId: team.id,
+    createdByUserId: owner.id, address: 'allowed@example.test', label: 'Allowed sender', username: 'synthetic',
+    imapHost: 'imap.example.test', imapPort: 993, smtpHost: 'smtp.example.test', smtpPort: 465, status: 'active' } })
+  await prisma.mailboxConnectionAgentAccess.create({ data: { organizationId: org.id, connectionId: mailbox.id,
+    agentId: agent.id, grantedByUserId: owner.id } })
+  const source = { version: 1, account: { kind: 'mailbox', id: mailbox.id },
+    senderAccount: { kind: 'mailbox', id: correspondent.id } }
+  const config = { createdByUserId: owner.id, launchOrigin: { organizationId: org.id, teamId: team.id, userId: owner.id },
+    events: ['comms.email.received'], filter: { connectionId: mailbox.id }, emailSource: source,
+    emailReplyBehavior: 'automatic', prompt: 'Reply only if needed. Use our project decisions. Otherwise remain silent.' }
+  const trigger = await prisma.agentTrigger.create({ data: { agentId: agent.id, name: 'Allowed replies',
+    type: 'event', config, targetChannelId: channel.id, targetThreadId: thread.id, enabled: true, status: 'active' } })
+  const createRun = async (overrides: Record<string, unknown> = {}) => {
+    const delivery = await prisma.agentTriggerDelivery.create({ data: { triggerId: trigger.id, source: 'mailbox.events',
+      payload: { eventType: 'comms.email.received', source: 'mailbox', connectionId: mailbox.id,
+        uidFrom: 10, uidUntil: 12, uidValidity: 7, folder: 'INBOX', ownershipRevision: mailbox.ownershipRevision,
+        observedAt: new Date().toISOString(), ...overrides } as Prisma.InputJsonValue } })
+    const run = await prisma.run.create({ data: { agentId: agent.id, threadId: thread.id, triggerId: trigger.id,
+      triggerDeliveryId: delivery.id, principalUserId: owner.id } })
+    return { runId: run.id, agentId: agent.id, threadId: thread.id, organizationId: org.id, interactive: false }
+  }
+  t.after(async () => {
+    await prisma.organization.delete({ where: { id: org.id } })
+    await prisma.user.deleteMany({ where: { id: { in: [owner.id, other.id] } } })
+    await prisma.$disconnect()
+  })
+  return { prisma, org, owner, other, project, team, actor, agent, channel, thread, mailbox, correspondent,
+    trigger, config, source, createRun }
+}

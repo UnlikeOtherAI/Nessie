@@ -182,6 +182,7 @@ export {
 } from './provider-registry.js'
 
 export * from './mail-processing.js'
+export { readMailboxArrivalHeaders } from './mailbox-arrival-headers.js'
 export { listMailboxFolders } from './mailbox-folders.js'
 export { markMailboxMessagesRead, markSelectedMailboxMessagesRead, validateMailboxMarkReadInput,
   type MailboxMarkReadInput } from './mailbox-disposition.js'
