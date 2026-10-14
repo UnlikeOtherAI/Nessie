@@ -5,8 +5,8 @@ import {
   PROVIDER_LABEL,
   useBoardSourceConnections,
   useDeleteConnection,
-  useStartConnection,
 } from '../../../facades/board-sources/hooks'
+import { useBoardSourceSignIn } from '../../../facades/board-sources/useBoardSourceSignIn'
 import { ConfirmDialog } from '../../../components/shared/ConfirmDialog'
 import { FormError } from '../../../components/shared/FormActions'
 
@@ -26,7 +26,7 @@ export const TicketsAccountControls = ({
 }) => {
   const { t } = useTranslation('settingsConnections')
   const connections = useBoardSourceConnections()
-  const start = useStartConnection()
+  const signIn = useBoardSourceSignIn()
   const remove = useDeleteConnection()
   const [confirming, setConfirming] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -40,18 +40,10 @@ export const TicketsAccountControls = ({
         {connection.authMethod === 'oauth' ? (
           <button
             className="admin-button admin-button-secondary admin-button-compact"
-            disabled={start.isPending}
+            disabled={signIn.pending}
             onClick={() => {
               setError(null)
-              start.mutate(
-                { provider: connection.provider, reauthorizeConnectionId: connection.id },
-                {
-                  onError: (cause) => setError(cause instanceof Error ? cause.message : t('projectTools.connectError')),
-                  onSuccess: ({ authorizeUrl }) => {
-                    window.open(authorizeUrl, 'nessie-board-source', 'width=620,height=760')
-                  },
-                },
-              )
+              signIn.connect(connection.provider, connection.id)
             }}
             type="button"
           >
@@ -66,7 +58,7 @@ export const TicketsAccountControls = ({
           {t('projectTools.remove')}
         </button>
       </div>
-      <FormError>{error}</FormError>
+      <FormError>{error ?? signIn.error}</FormError>
       <ConfirmDialog
         body={t('projectTools.removeBody')}
         confirmLabel={t('projectTools.remove')}

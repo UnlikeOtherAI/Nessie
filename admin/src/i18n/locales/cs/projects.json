@@ -686,6 +686,7 @@
   },
   "sourceSettings": {
     "signInError": "Přihlášení se nepodařilo zahájit",
+    "signInCompletionError": "Účet se nepodařilo připojit. Zkuste se přihlásit znovu.",
     "keyError": "Klíč se nepodařilo použít",
     "attachError": "Kontejner se nepodařilo připojit",
     "connectDescription": "Jeho práce se na projektových tabulích zobrazí jako běžné úkoly.",

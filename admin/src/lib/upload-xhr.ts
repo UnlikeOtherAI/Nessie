@@ -1,5 +1,6 @@
 import { ApiErrorSchema, type ApiResponse } from '@nessie/schemas'
 import { getBaseUrl } from './api-client'
+import { resolveAuthedApiPath } from './authed-api-path'
 
 export type UploadProgress = { loaded: number; total: number; pct: number }
 
@@ -67,7 +68,9 @@ export const startFileUpload = <T>({
 
   const xhr = new XMLHttpRequest()
   const result = new Promise<T>((resolve, reject) => {
-    xhr.open('POST', `${getBaseUrl()}${path}`)
+    const url = resolveAuthedApiPath(path, getBaseUrl(), window.location.origin)
+    if (!url) { reject(new Error('Invalid authenticated API path')); return }
+    xhr.open('POST', url)
     if (token) {
       xhr.setRequestHeader('authorization', `Bearer ${token}`)
     }

@@ -1,4 +1,4 @@
-import { useCallback, useMemo } from 'react'
+import { useCallback, useMemo, useRef } from 'react'
 import {
   useArchiveKnowledgePage,
   useCreateKnowledgePage,
@@ -13,6 +13,7 @@ import {
   type UpdateSpaceInput,
 } from '../../../facades/knowledge/hooks'
 import type { KnowledgeNavigation } from './useKnowledgeNavigation'
+import { createRecoverablePageSave } from './recoverable-page-save'
 
 type UseKnowledgeMutationsInput = {
   navigation: KnowledgeNavigation
@@ -58,6 +59,7 @@ export const useKnowledgeMutations = ({
   const publishPageMutation = usePublishKnowledgePage()
   const archivePageMutation = useArchiveKnowledgePage()
   const restoreVersionMutation = useRestoreKnowledgeVersion()
+  const recoverableSave = useRef(createRecoverablePageSave())
 
   const createSpace = useCallback(async (
     name: string,
@@ -97,8 +99,15 @@ export const useKnowledgeMutations = ({
       return
     }
 
-    const created = await createPageMutation.mutateAsync(input)
-    if (publish) await publishPageMutation.mutateAsync({ pageId: created.id })
+    if (!editor) return
+    const created = await recoverableSave.current({
+      editor,
+      values: input,
+      publish,
+      create: (values) => createPageMutation.mutateAsync(values),
+      update: (values) => updatePageMutation.mutateAsync(values),
+      publishPage: (pageId) => publishPageMutation.mutateAsync({ pageId }),
+    })
     const parentPageId = input.parentPageId ?? null
     if (parentPageId) {
       const parentPath: string[] = []

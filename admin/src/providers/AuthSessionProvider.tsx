@@ -43,9 +43,8 @@ import {
 import { createAmbientRefreshGateHost } from './ambient-refresh-gate-host'
 import {
   createSessionQueryBoundary,
-  isCurrentSessionResponse,
+  createLiveMeResponseApplier,
 } from './auth-session-query-reset'
-import { isSameMeResponse } from './me-response-identity'
 import { readStartupSession } from './session-startup'
 import { useAccessTokenRenewal } from './useAccessTokenRenewal'
 import { useAdmissionRecovery } from './useAdmissionRecovery'
@@ -328,18 +327,21 @@ export const AuthSessionProvider = ({ children, onHandoffConsumed = () => undefi
     token,
   })
 
-  const applyMeResponse = useCallback((nextMe: MeResponse): void => {
-    if (!isCurrentSessionResponse(meRef.current, nextMe)) return
-    // A response that says exactly what the current one says is not a change.
-    // `me` is read by every screen, so republishing an equal object would
-    // re-render the whole tree — and revert optimistic state that is still
-    // ahead of the server — for nothing.
-    if (isSameMeResponse(meRef.current, nextMe)) return
-    meRef.current = nextMe
-    setMe(nextMe)
-    setBootstrapState(null)
-    setSessionState('authenticated')
-  }, [])
+  const applyMeResponse = useMemo(() => createLiveMeResponseApplier({
+    readCurrentMe: () => meRef.current,
+    readCurrentToken: () => tokenRef.current,
+    beforeApply: sessionQueryBoundary.beforeApply,
+    commit: (nextMe) => {
+      activateTeamContent({
+        apiOrigin: getBaseUrl() || window.location.origin, userId: nextMe.user.id,
+        organizationId: nextMe.context.organizationId, teamId: nextMe.context.teamId,
+      })
+      meRef.current = nextMe
+      setMe(nextMe)
+      setBootstrapState(null)
+      setSessionState('authenticated')
+    },
+  }), [sessionQueryBoundary])
 
   const {
     bootstrap, devLogin, listSignedInAccounts, redeemLoginCode, signInToNewSlot, switchAccount,

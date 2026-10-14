@@ -4,6 +4,8 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "test:audit-admin": "node scripts/run-tests.mjs unit test/authed-api-path.test.ts test/board-source-oauth-completion.test.ts test/patch-queue-rollback.test.ts test/recoverable-page-save.test.ts test/auth-session-query-reset.test.ts test/read-query-cache.test.ts test/external-auth-callback.test.ts test/external-auth-completion.test.ts test/entry-document-csp.test.ts test/knowledge-page-editor.test.ts test/knowledge-local-back.test.ts",
+    "test:e2e:audit-admin": "node e2e/audit-remediation/run.mjs",
     "test:e2e:project-docs": "node e2e/project-docs/run.mjs",
     "test:e2e:owned-catalog": "node e2e/agent-store/run-owned-catalog.mjs",
     "test:e2e:clients-activity": "node e2e/comms/clients-activity.mjs",

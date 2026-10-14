@@ -2,6 +2,7 @@ import { assertCurrentTeamContent, isCurrentTeamContent, readTeamContentContext 
 import { useEffect, useState } from 'react'
 import type { ApiResponse } from '@nessie/schemas'
 import { getBaseUrl } from './api-client'
+import { resolveAuthedApiPath } from './authed-api-path'
 import {
   blobCacheKey,
   peekBlobUrl,
@@ -155,7 +156,10 @@ export const useAuthedObjectUrlStateFromPath = (
   mimeOverride?: string,
   avatarOverrideOnly = false,
 ): { url: string | null; loading: boolean; error: boolean } => {
-  const cacheKey = path ? blobCacheKey(path, avatarOverrideOnly ? `${mimeOverride ?? ''}:avatar-override` : mimeOverride) : null
+  const requestUrl = path ? resolveAuthedApiPath(path, getBaseUrl(),
+    typeof window === 'undefined' ? 'http://localhost' : window.location.origin) : null
+  const cacheKey = path && requestUrl
+    ? blobCacheKey(path, avatarOverrideOnly ? `${mimeOverride ?? ''}:avatar-override` : mimeOverride) : null
   // The resolved URL carries the key it belongs to, so a key change reads as a
   // miss on the very render it happens rather than one effect later — that gap
   // is how an <img> ends up showing the previous path's bytes.
@@ -163,7 +167,7 @@ export const useAuthedObjectUrlStateFromPath = (
   const [failureKey, setFailureKey] = useState<string | null>(null)
   useEffect(() => {
     setFailureKey(null)
-    if (!cacheKey || !path) {
+    if (!cacheKey || !requestUrl) {
       setResolved(null)
       return
     }
@@ -179,7 +183,7 @@ export const useAuthedObjectUrlStateFromPath = (
     let held = false
     const headers = new Headers()
     if (token) headers.set('authorization', `Bearer ${token}`)
-    fetch(`${getBaseUrl()}${path}`, { headers, signal: context.signal })
+    fetch(requestUrl, { cache: 'no-store', headers, signal: context.signal })
       .then((res) => {
         if (!res.ok || (avatarOverrideOnly && res.headers.get('x-uoa-avatar-source') === 'generated')) {
           throw new Error(String(res.status))
@@ -216,11 +220,11 @@ export const useAuthedObjectUrlStateFromPath = (
       if (held) releaseBlobUrl(cacheKey)
       setResolved(null)
     }
-  }, [cacheKey, path, token, mimeOverride, avatarOverrideOnly])
+  }, [cacheKey, requestUrl, token, mimeOverride, avatarOverrideOnly])
   // A hit is available before the effect runs, so the first paint already has
   // it; the effect then takes the reference that keeps it alive.
   const url = !cacheKey ? null : resolved?.key === cacheKey ? resolved.url : peekBlobUrl(cacheKey)
-  const error = Boolean(cacheKey && failureKey === cacheKey && !url)
+  const error = Boolean(path && !requestUrl) || Boolean(cacheKey && failureKey === cacheKey && !url)
   return { url, error, loading: Boolean(cacheKey && !url && !error) }
 }
 
@@ -238,6 +242,8 @@ export const useAuthedTextFromPath = (
   token: string | null,
   maxBytes = 512 * 1024,
 ): AuthedTextState => {
+  const requestUrl = path ? resolveAuthedApiPath(path, getBaseUrl(),
+    typeof window === 'undefined' ? 'http://localhost' : window.location.origin) : null
   const [state, setState] = useState<AuthedTextState>({
     text: null,
     truncated: false,
@@ -245,8 +251,8 @@ export const useAuthedTextFromPath = (
     error: false,
   })
   useEffect(() => {
-    if (!path) {
-      setState({ text: null, truncated: false, loading: false, error: false })
+    if (!requestUrl) {
+      setState({ text: null, truncated: false, loading: false, error: Boolean(path) })
       return
     }
     const context = readTeamContentContext()
@@ -254,7 +260,7 @@ export const useAuthedTextFromPath = (
     setState({ text: null, truncated: false, loading: true, error: false })
     const headers = new Headers()
     if (token) headers.set('authorization', `Bearer ${token}`)
-    fetch(`${getBaseUrl()}${path}`, { headers, signal: context.signal })
+    fetch(requestUrl, { cache: 'no-store', headers, signal: context.signal })
       .then((res) => (res.ok ? res.blob() : Promise.reject(new Error(String(res.status)))))
       .then(async (blob) => {
         const truncated = blob.size > maxBytes
@@ -269,7 +275,7 @@ export const useAuthedTextFromPath = (
     return () => {
       cancelled = true
     }
-  }, [path, token, maxBytes])
+  }, [path, requestUrl, token, maxBytes])
   return state
 }
 
@@ -284,10 +290,12 @@ export const downloadAuthedPath = async (
   filename: string,
   token: string | null,
 ): Promise<void> => {
+  const requestUrl = resolveAuthedApiPath(path, getBaseUrl(), window.location.origin)
+  if (!requestUrl) throw new Error('Invalid authenticated API path')
   const context = readTeamContentContext()
   const headers = new Headers()
   if (token) headers.set('authorization', `Bearer ${token}`)
-  const res = await fetch(`${getBaseUrl()}${path}`, { headers, signal: context.signal })
+  const res = await fetch(requestUrl, { cache: 'no-store', headers, signal: context.signal })
   if (!res.ok) throw new Error(`${res.status} ${res.statusText}`)
   const blob = await res.blob()
   assertCurrentTeamContent(context)

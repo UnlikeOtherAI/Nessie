@@ -684,6 +684,7 @@
   },
   "sourceSettings": {
     "signInError": "Impossibile avviare l’accesso",
+    "signInCompletionError": "Non è stato possibile collegare l’account. Prova ad accedere di nuovo.",
     "keyError": "Impossibile usare questa chiave",
     "attachError": "Impossibile collegare questo contenitore",
     "connectDescription": "Il lavoro appare sulle board del progetto come ticket normali.",
