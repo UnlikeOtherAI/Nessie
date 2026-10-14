@@ -23,7 +23,7 @@
     "test:custom-themes": "node --test --import tsx src/__tests__/custom-theme.test.ts",
     "test:goals": "node --test --import tsx src/__tests__/goals.test.ts",
     "test:email-attachments": "node --test --import tsx src/__tests__/connected-mail.test.ts",
-    "test:newsletter": "node --test --import tsx src/__tests__/newsletter-email.test.ts"
+    "test:newsletter": "node --test --import tsx src/__tests__/newsletter-email.test.ts src/__tests__/newsletter-activity.test.ts"
   },
   "dependencies": {
     "@unlikeotherai/kelpie-shared": "0.1.7",

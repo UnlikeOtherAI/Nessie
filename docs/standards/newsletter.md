@@ -174,11 +174,61 @@ for somebody on the team.
 A campaign's follow-up agent is told what recipients did in batches, not once
 per open: counting an open, a click or an unsubscribe enqueues
 `newsletter.follow-up` for the campaign with a delay and a window-bucketed
-key, and that job fires the internal event `newsletter.activity`
-([internal events](internal-events.md)) for the effective agent with what
-happened since `followUpCursorAt` — who clicked which link, who opened, who
-left and why — then moves the cursor, in one transaction. An email the agent
-writes in answer waits for a person's approval like any other.
+key, and that job (`worker/src/control/newsletter/follow-up.ts`) fires the
+internal event `newsletter.activity` ([internal events](internal-events.md))
+for the campaign's effective agent alone, in one transaction under the
+campaign's row lock.
+
+- **Choosing the agent is the whole setup.** The write that names an agent —
+  the team's default, a list's, a campaign's — calls
+  `ensureNewsletterFollowUpTrigger` (`@nessie/team-admin`) in its own
+  transaction, and the agent then holds an enabled `newsletter.activity`
+  trigger, installed by the person who chose it. It is on the agent's
+  Triggers page, which is where its standing instructions are written. An
+  agent holds one such trigger; a team agent that is not archived may hold
+  it, and nobody else. Choosing an agent whose trigger was paused, or stopped
+  by its health, switches it back on: the choice in Newsletter is the switch.
+  A trigger stays when its agent is no longer chosen anywhere; it is then
+  never fired.
+- **One room per team.** The event owns its channel
+  (`ensureNewsletterFollowUpRoom`): an ordinary public channel among the
+  team's shared rooms, `newsletter-follow-up`, made when the team's first
+  agent is chosen and found afterwards through the triggers that use it, so
+  renaming it changes nothing. Each campaign is a thread there, named after
+  the campaign, where the team reads what the agent did and answers its
+  approval cards. An email the agent writes in answer waits for a person's
+  approval like any other. A room somebody archived stops the trigger with its
+  health reason; choosing the agent again gives it a new one.
+- **What a wake carries**: the campaign (name, subject, list), the window
+  (`since` the cursor, `until` the newest activity read), how many people
+  clicked, opened without clicking or leaving, and unsubscribed; the links
+  clicked, most clicked first; and the people — who clicked and which links,
+  who opened, who left with the scope and the reason — each with the CRM
+  record they are. Every list is bounded (`NEWSLETTER_ACTIVITY_BOUNDS`), the
+  link table keeps to a quarter of the inline limit, and the payload gives up
+  openers, then leavers, then clickers until it fits
+  (`buildNewsletterActivityPayload`); `more` counts whoever is not named, and
+  `newsletter_recipients_read` lists them. The delivery stores the window and
+  the counts, nobody's name or address.
+- **The event is trusted.** Nothing in a wake was written outside the
+  workspace: the campaign's words and links are the team's, a recipient's name
+  and address are the team's CRM record as the sender read it, and an
+  unsubscribe's scope and reason are enums. So the wake holds the agent's own
+  tools, which following up needs.
+- **The cursor is the dedupe.** `followUpCursorAt` moves to the newest
+  activity read — never to the worker's clock — in the transaction that wrote
+  the wake, so a second job finds nothing after it and fires nothing. It moves
+  only when the agent was told: a run started, queued behind another, or its
+  payload folded into a kickoff still waiting. With no agent, no live trigger
+  or a wake limit reached it stays, and the next wake covers the same activity
+  and whatever came after. The wake's own dedupe key is the campaign and the
+  queue job, so a job handed out twice is one delivery.
+- **Wake limits**: six an hour, which is the job's own pace, and 48 a day per
+  campaign. A wake the limit refused is enqueued again by the job, an hour on,
+  because a campaign that has gone quiet enqueues nothing more.
+- **Known limit.** The cursor is a timestamp. An open stamped earlier than
+  the newest activity a job read, but committed after that read, is in no
+  wake; the report and the recipients list still show it.
 
 ## Agents
 
@@ -204,6 +254,8 @@ a mailbox they may send from. Refusals carry a `NEWSLETTER_*` code
 ## Verification
 
 - `pnpm exec turbo run test:newsletter` with `DATABASE_URL` exported: the
-  schemas, team-admin, API and worker suites.
+  schemas, team-admin, API and worker suites. The worker's covers the
+  follow-up job and the trigger a choice installs
+  (`worker/test/db/newsletter-follow-up*.test.ts`).
 - `pnpm --filter @nessie/admin test:e2e:newsletter`: every screen at desktop
   and phone width over a mocked API, and the click-through journeys.

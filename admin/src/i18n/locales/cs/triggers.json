@@ -940,6 +940,14 @@
           "limit_reached": "Agent už v tomto období odpověděl tolikrát, kolik příspěvek dovoluje, proto nebyl probuzen."
         }
       }
+    },
+    "newsletter": {
+      "activity": {
+        "label": "Příjemci newsletter otevřou, kliknou v něm nebo se odhlásí",
+        "description": "Probudí agenta s tím, co od posledního oznámení udělali příjemci newsletteru, o který se stará: kdo klikl na který odkaz, kdo ho otevřel, kdo se odhlásil a proč. Každá kampaň má vlastní vlákno.",
+        "subject": "newsletter",
+        "listensTo": "Newslettery, o které se tento agent stará; vybírají se v Klienti › Newsletter"
+      }
     }
   }
 }
