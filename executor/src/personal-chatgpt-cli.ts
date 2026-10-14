@@ -8,7 +8,7 @@ import { ChatgptProfileStore } from './chatgpt-profile-store.js'
 import { ChatgptProfileRecordSchema, publicChatgptProfileStatus } from './chatgpt-profile-records.js'
 import { finalizeChatgptDisconnect } from './chatgpt-profile-disconnect.js'
 import { matchingChatgptPairing } from './chatgpt-profile-authority.js'
-import { withManagedLinuxInventory } from './managed-runtime-inventory.js'
+import { withManagedRuntimeInventory } from './managed-runtime-inventory.js'
 import { PersonalInferenceGuard } from './personal-inference-guard.js'
 import { PersonalInferenceProtectionError } from './personal-inference-paths.js'
 import { executorChildCommand } from './executor-child-command.js'
@@ -49,7 +49,7 @@ const readOperation = async (stateDirectory: string, local: boolean): Promise<Op
 
 const preflight = async (stateDirectory: string, intent: PersonalChatgptConnectIntent): Promise<void> => {
   await matchingChatgptPairing(stateDirectory, intent)
-  await withManagedLinuxInventory(async () => {
+  await withManagedRuntimeInventory(async () => {
     const status = await PersonalInferenceGuard.open().status()
     if (status.registrations.some(item => item.kind === 'host_execution')) {
       throw new PersonalInferenceProtectionError('personal_inference_incompatible_sessions')

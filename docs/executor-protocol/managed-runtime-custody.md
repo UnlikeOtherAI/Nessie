@@ -196,3 +196,10 @@ macOS inventory also checks known installed app entrypoints against the exact
 signed current runtime manifest. A legacy Homebrew installation, whose launchd
 consumer starts Node directly, remains an explicit compatibility blocker until
 replaced; merely stopping its current process is insufficient.
+
+Shared Windows host admissions retain a native service machine lease before the
+local guard grants terminal, coding or custom stdio execution. Release first
+requires native job clearance, then removes the local lease; an unknown native
+stop preserves both fences. Existing/read-only operations use a separate signed
+machine host check, so a service-owned daemon cannot infer permission from its
+different local profile directory. Older or unavailable service protocols refuse.

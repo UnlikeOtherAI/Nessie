@@ -4,7 +4,7 @@ import type { ChatgptInferenceSource } from './chatgpt-auth-provider.js'
 import { matchingChatgptPairing, prepareChatgptProfilePrincipal } from './chatgpt-profile-authority.js'
 import { chatgptProfileSource, type ChatgptProfileRecord } from './chatgpt-profile-records.js'
 import { ChatgptProfileStore } from './chatgpt-profile-store.js'
-import { withManagedLinuxInventory } from './managed-runtime-inventory.js'
+import { withManagedRuntimeInventory } from './managed-runtime-inventory.js'
 import { PersonalInferenceGuard } from './personal-inference-guard.js'
 import { PersonalInferenceProtectionError } from './personal-inference-paths.js'
 
@@ -32,7 +32,7 @@ export const setChatgptBackgroundConsent = async (stateDirectory: string, intent
       principal: profile.principal, inferenceSource: chatgptProfileSource(profile), enabled: false, expectedRevision })
     return
   }
-  await withManagedLinuxInventory(async inventory => {
+  await withManagedRuntimeInventory(async inventory => {
     const profiles = await new ChatgptProfileStore().scoped(intent)
     const profile = profiles.length === 1 ? profiles[0] : undefined
     const owner = profile?.credentialProcess
