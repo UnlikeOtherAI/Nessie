@@ -5,7 +5,7 @@ import {
   searchNativePagesHybrid, loadSpaceViewer,
   findTransferBasisRefusal,
 } from '@nessie/knowledge'
-import { resolveDisclosureViewer } from '@nessie/runtime'
+import { resolveDisclosureViewer, resolveLiveEntitlements } from '@nessie/runtime'
 import { resolveAgentConversation } from '@nessie/team-admin'
 import { dispatchKbTool } from '../../src/run/kb-tool-dispatch.js'
 import { createConsumedSourceSink } from '../../src/run/execute/disclosure-basis.js'
@@ -166,7 +166,10 @@ runDatabaseTest('actual KB dispatch amends the same published page and preserves
     assert(fileList.includes(publishedFile.publishedVersionId))
 
     const viewer = await loadSpaceViewer(prisma, scope.organizationId,
-      { actorType: 'user', actorId: readerUser.id }, { teamId: scope.teamId })
+      { actorType: 'user', actorId: readerUser.id }, { teamId: scope.teamId,
+        liveEntitlements: await resolveLiveEntitlements(prisma, {
+          organizationId: scope.organizationId, userId: readerUser.id,
+        }) })
     const publicSearch = { organizationId: scope.organizationId, viewer, disclosureViewer: reader, spaceId: space.id }
     const keyword = await provider.searchPages({ ...publicSearch, query: 'orbital' })
     assert.equal(keyword.data[0]?.page.id, page.id, JSON.stringify({ keyword, viewer: {
