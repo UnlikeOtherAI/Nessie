@@ -26,6 +26,7 @@ interface UseReplyThreadParams {
   activeChannel: ChannelRecord | null
   agents: AgentRecord[]
   channelUsers: UserRecord[]
+  scopedThreadId?: string
 }
 
 // Owns the reply-thread panel state (#233): the open root message lives in the
@@ -36,6 +37,7 @@ export const useReplyThread = ({
   activeChannel,
   agents,
   channelUsers,
+  scopedThreadId,
 }: UseReplyThreadParams) => {
   const navigate = useNavigate()
   const location = useLocation()
@@ -48,10 +50,12 @@ export const useReplyThread = ({
   const { threadId, rootMessageId } = params
   // The route carries the container thread; on plain channel routes the
   // channel's default thread is the container.
-  const activeThreadId = threadId ?? activeChannel?.defaultThreadId
+  const activeThreadId = scopedThreadId ?? threadId ?? activeChannel?.defaultThreadId
   const openRootMessageId = rootMessageId ?? null
-  const conversationPath = activeChannel ? channelConversationPath(activeChannel) : `/channels/${channelId}`
-  const replyPath = activeChannel?.dashboardId ? conversationPath : `/channels/${channelId}/threads/${activeThreadId}`
+  const ownerPath = activeChannel ? channelConversationPath(activeChannel) : `/channels/${channelId}`
+  const conversationPath = activeChannel?.scope === 'clients' ? `${ownerPath}/threads/${activeThreadId}` : ownerPath
+  const replyPath = activeChannel?.dashboardId || activeChannel?.scope === 'clients'
+    ? conversationPath : `/channels/${channelId}/threads/${activeThreadId}`
 
   // The panel leaves before the route does. `isClosing` is what the panel
   // animates on, and the navigation is held until that finishes so the panel

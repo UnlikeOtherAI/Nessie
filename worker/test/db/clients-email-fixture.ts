@@ -9,7 +9,7 @@ import { queueClientsReplyRun } from '../../src/control/clients-reply-run.js'
 import { syncEnrolledCommsEndpoint } from '../../src/control/comms-endpoint-sync.js'
 import { dispatchClientsTool } from '../../src/run/clients-tool-dispatch.js'
 import type { BuiltinToolRuntimeContext } from '../../src/run/tool-types.js'
-import { truncateToolResult } from '../../src/run/tool-util.js'
+import { hashJsonValue, truncateToolResult } from '../../src/run/tool-util.js'
 import { redactToolOriginalOutput } from '../../src/run/tool-original-output.js'
 import { withClients, type ClientsFixture } from './clients-fixture.js'
 import { META_WORKER_ENCRYPTION } from './comms-meta-fixture.js'
@@ -104,6 +104,31 @@ export const replyToken = async (context: BuiltinToolRuntimeContext): Promise<st
   assert.ok(token, 'clients_read must expose a complete reply receipt to the model')
   assert.match(output, /no provider reply deadline/)
   return token
+}
+
+/** A consumed, exact human decision and its real continuation, never an actor-supplied flag. */
+export const approveEmailReply = async (
+  fixture: MailFixture, context: BuiltinToolRuntimeContext, args: Record<string, unknown>,
+) => {
+  const conversationId = context.runContext?.commsConversationId
+  assert.ok(conversationId)
+  const conversation = await fixture.prisma.commsConversation.findUniqueOrThrow({ where: { id: conversationId } })
+  assert.ok(conversation.agentThreadId)
+  const parked = await fixture.prisma.run.findFirstOrThrow({ where: {
+    agentId: fixture.agentId, threadId: conversation.agentThreadId, continuationOfRunId: null,
+  } })
+  const continued = await fixture.prisma.run.create({ data: { agentId: fixture.agentId,
+    threadId: parked.threadId, continuationOfRunId: parked.id, status: 'running' } })
+  context.run = { ...context.run, id: continued.id, threadId: parked.threadId }
+  const approval = await fixture.prisma.approvalRequest.create({ data: {
+    organizationId: fixture.organizationId, agentId: fixture.agentId, runId: parked.id,
+    requesterId: fixture.agentId, action: 'tool.invoke', reason: 'Human-reviewed email', status: 'approved',
+    requiredApproverUserId: fixture.memberId, resolverId: fixture.memberId, resolvedAt: new Date(),
+    continuationToken: randomUUID(), expiresAt: new Date(Date.now() + 60_000), toolName: 'clients_reply',
+    toolCallId: context.toolCallId, argsHash: hashJsonValue(args), proofConsumedAt: new Date(),
+  } })
+  context.actorContext.approval = { approvalId: approval.id, approvalProof: approval.continuationToken }
+  return approval
 }
 
 /** Real SMTP framing on a socket; production still uses its vetted DNS/TLS dialer. */

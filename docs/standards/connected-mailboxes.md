@@ -322,19 +322,29 @@ the named monitor's unresolved authorization failure.
   non-plain MIME remain provider-owned, show their metadata, and
   offer Gmail rather than a lossy PATCH or local Send. Gmail MIME parsing validates provider structure without refusing valid headers,
   parts, nesting, attachments, filenames or decoded bodies for an effort budget.
-- **Draft grants cannot send autonomously.** A Clients email `draft` grant
-  wakes its agent for a proposal. Reply admission and the final locked SMTP
-  boundary both refuse an unapproved draft, including a grant changed from
-  `auto` while work waits. Only the server-verified consumed human approval of
+- **Agents cannot send email autonomously.** Clients email grants wake their
+  agents for proposals. The worker's approval gate, reply admission/replay and
+  final locked SMTP boundary require a human decision in every mode, including
+  legacy `auto` grants and calls without explicit selected-email coverage.
+  Only the server-verified consumed human approval of
   the exact continued `clients_reply` call permits that reviewed send; a
   supplied approval flag, changed words, another tool call or another run does
   not. This never authorizes an agent to approve its own proposal.
+  A named `on_request` agent retains the same pinned full preview and reviewed
+  Send for a manually requested proposal; this does not make arrivals wake it.
+  The account's Agents section offers **On request** and **Draft**. Retained
+  `auto` rows display as Draft without a read-time write; explicit reauthorization
+  updates only the chosen row. Email status and Folder actions help state the
+  same human Send requirement. Other providers retain their existing controls.
 - **Exact mail approval is private and short-lived.** A pending
   `gmail_draft_send` or `mailbox_send` approval may fetch one frozen full
   envelope/body preview only for its pinned approver; public approval reads
   never contain that content. The client drops the preview at resolution, and
-  Gmail send still checks the frozen draft fingerprint. Gmail standing-grant
-  controls require that exact preview; mailbox sends retain no standing grant.
+  Gmail send still checks the frozen draft fingerprint and consumed human
+  decision at final dispatch. Saved Google standing grants apply to Calendar
+  only; neither those grants nor any connected-mail access mode waive email
+  review. Direct human undo holds carry a server-written content fingerprint;
+  legacy holds without it return to the same unsent draft for review.
 - **SMTP/IMAP searches are recent and explicit about their boundary.** A search
   walks at most twenty structural UID windows (the newest 2,000 UIDs), never a
   mailbox-wide `SEARCH`; when it has not filled the requested result limit by
@@ -576,7 +586,9 @@ no team override and needs no mailbox-list lookup; the selected team still
 governs server entitlement and separates cached folder policies.
 
 The canonical compose tool posts the existing AgentCard form directly. Empty
-optional Cc and Bcc rows are omitted; existing recipients remain editable, and
+optional Cc and Bcc rows are omitted in both open and settled cards, including
+the normalized empty recipient arrays recorded by Send. Nonempty recipients
+remain visible; existing recipients remain editable in open forms, and
 Edit opens the full Mail composer to add recipients. A mail
 form's Cancel uses a structural non-submitting action, claims the card once,
 closes it and publishes its updated state. It creates no response message,
@@ -653,6 +665,13 @@ revocation prevents its old correction receipt from hiding the new failure.
 They do not force a duplicate completion acknowledgement after a successfully
 posted mail form. Action failures and unclassified older failures remain visible;
 human chat keeps its ordinary final answer.
+Unattended mail arrival runs propose Gmail replies through `mailbox_compose`
+without creating or updating a provider Gmail draft first. The dispatcher
+refuses `gmail_draft_create/update` in that typed scope before credential or
+provider access and returns a correctable route instruction. The same exact-call
+audit and crash recovery classify this correction; real provider, access and
+other action failures remain visible. Direct human Gmail draft tools and the
+human Mail editor retain their provider-backed workflow and send authorization.
 IMAP compose and send preserve `{folder, uidValidity, inReplyToUid}` from the actual read.
 Every UID reply requires UIDVALIDITY, including default and case-insensitive INBOX; PEEK checks that epoch before fetching,
 and a changed epoch or missing referenced message refuses before SMTP. A folder-local UID is
@@ -704,7 +723,10 @@ renderer as personal mail compose forms. The full frozen recipient, subject
 and body are fetched from an approver-authorized preview route. Send approves
 the original immutable `clients_reply` proposal; its existing consumed proof
 and live endpoint grant still control SMTP. Cancel rejects the original
-approval and closes the form. Editing a frozen approval requires a new proposal.
+approval and closes the existing card without an acknowledgement, continuation
+or model job. The same quiet Cancel applies to hosted, Gmail and connected-mail
+email approvals; other provider approvals keep their existing terminal notices.
+Editing a frozen approval requires a new proposal.
 
 Graph folder discovery follows provider child-folder identities and resolves
 Junk and Deleted items through their well-known resource addresses. The
@@ -788,6 +810,44 @@ first-open read recovery, visible links, file previews and download bytes at des
 acceptance also opens existing emails in the UnlikeOtherAI team's live app and
 verifies real provider attachment downloads there.
 
+### Clients draft review in the conversation
+
+Frozen review preserves the selected-email coverage and authorized attachments together. A failed full reread hides the retained reply context as well as the email body and attachments.
+
+The Inbox conversation's **Review** action opens the canonical frozen email
+form in the shared dialog, using its one heading. Reading that proposal does not require membership
+of the agent's activity room and never enrolls the reader there. The projection
+resolves only the current waiting run's approval, checks that its frozen
+Clients receipt belongs to this conversation, and applies the existing named
+approver, selected-team, conversation and mailbox authority checks. Send and
+Cancel still resolve the original approval; a missing or changed proposal
+shows an unavailable state instead of opening an unrelated draft.
+
+Frozen approvals and editable Clients email replies share `MailDraftForm`.
+The dialog owns its heading. A failed full reread hides retained fields and
+attachments; Send is disabled during loading or after failure, while Cancel
+remains available without another model call.
+
+Clients frozen proposals accept the same bounded `attachmentIds` selection as
+the send tool. The full argument hash covers that selection. Preview reads
+check each stored file through the normal selected-team attachment ACL, verify
+its immutable bytes through the shared bounded mail file reader, and return
+only authorized name/type/size and ordinary authenticated download paths. A
+removed, unreadable, cross-team or missing file makes the proposal unavailable.
+The shared attachment cards and viewer show those files inside the review form;
+there is no separate upload or access grant. Attachment-free older preview
+responses retain their original shape.
+
+The local headless `test:e2e:connected-mail` journey includes sent-card recipient
+visibility, adding recipients through Edit, and Inbox review with authorized
+attachments, refused Send, explicit retry and Cancel at desktop and phone widths.
+For a focused repeat, pass `--review-only` to the same command; it runs those
+shared cases and saves separate `connected-mail-review` screenshots without
+replacing the completed provider, attachment-send and navigation evidence.
+The frozen preview regression combines selected-email coverage with authorized
+attachments. A failed full reread hides retained source subjects and counts as
+well as recipients, body and attachments; Send stays disabled while Cancel
+remains available.
 
 ## Sender-grouped Clients inbox
 

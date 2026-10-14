@@ -93,7 +93,7 @@ live in `executor/windows-common`; run its tests as well as each native host.
   tests and application runtime processes retain their own ordinary budgets.
   The API is the one exception, at 6 GiB (`--max-old-space-size=6144`) on both
   its build and its typecheck: it is the package that checks the whole Prisma
-  client against every route and service, and its cold compile passed 5 GiB
+  client against every route and service, and its cold compile exceeded 5 GiB
   on 2026-10-14 (about 4.2 GiB two weeks earlier), failing Build, the app
   Production Image and Multi-Instance Smoke with `JavaScript heap out of
   memory` and no TypeScript error. Emitting no declaration files would not
@@ -105,6 +105,16 @@ live in `executor/windows-common`; run its tests as well as each native host.
   The root Turbo wrapper also defaults compile tasks to two outside CI (one when explicitly requested).
   The checksum-verified vendored billing protocol retains its upstream commands.
   Dependency generation and Turbo cache ordering remain unchanged.
+- The API production compiler resolves the worker's public entry and
+  `context-policy` subpath to its built declarations, through
+  `api/tsconfig.build.json`. Turbo's normal `^build` prerequisite produces those
+  declarations before the API compiles. Otherwise the worker's source-facing
+  type exports make the API recheck the embedded worker implementation as well,
+  pushing a cold declaration build close to its former 5 GiB heap limit. Keep the
+  runtime package exports and the ordinary source-based `^typecheck` chain:
+  this consumer boundary changes neither the worker's public types nor runtime
+  module resolution. Diagnose cold builds without a prior API `.tsbuildinfo`;
+  a warm incremental pass alone does not demonstrate compiler headroom.
 
 - Root `lint`, `typecheck`, `build` and `test` run Turbo through
   `scripts/turbo-scoped.mjs`, which appends `TURBO_SCOPE` (split on whitespace;

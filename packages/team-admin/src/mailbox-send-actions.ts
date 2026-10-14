@@ -210,7 +210,7 @@ const requireCommsDispatchClaim = async (
         agentKind: 'shared', systemManaged: false, deletedAt: null, executionMode: { not: 'external_mcp' } },
       select: { id: true } })
       if (!agent || !role || role.grantorUserId !== input.ownerUserId || grant.role !== 'manager') return false
-      if (role.mode !== 'auto' && !approvedDraft) return false
+      if (!approvedDraft) return false
     }
     if (claim.replyCoverage) {
       if (claim.author?.kind === 'agent' && !approvedDraft) return false

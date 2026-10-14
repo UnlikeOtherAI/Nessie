@@ -193,7 +193,7 @@ export const defaultSpreadsheetSpaceId = async (context: BuiltinToolRuntimeConte
   const userId = resolveEffectiveUserId(context)
   const home = parseSystemHomeKey(runContext?.channel.dmKey)
   const teamId = resolveRunTeamId(context)
-  if (!runContext || !userId || home?.userId !== userId || home.teamId !== teamId
+  if (!runContext || !context.channel.projectId || !userId || home?.userId !== userId || home.teamId !== teamId
     || !runDelegatesToRequestingPerson({
       agentKind: runContext.agent.agentKind,
       systemSlug: runContext.agent.systemSlug,
@@ -209,7 +209,7 @@ export const defaultSpreadsheetSpaceId = async (context: BuiltinToolRuntimeConte
   }
   const { spaceId } = await ensureMyDocsSpace(context.prisma, {
     organizationId: String(context.channel.organizationId),
-    projectId: context.channel.projectId ?? '',
+    projectId: context.channel.projectId,
     teamId,
     userId,
   })
