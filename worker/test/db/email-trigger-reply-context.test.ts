@@ -61,14 +61,16 @@ dbTest('actual PA setup confines an approved arrival despite old private history
     projectId: f.project.id, teamId: f.team.id, title: 'Project decisions', createdBy: f.owner.id,
     versions: { create: { versionNumber: 1, authorType: 'agent', authorId: f.agent.id,
       body: '<p>Approved project decision from shared mail</p>', basisScopes: { create: [
-        { scopeType: 'project', scopeId: f.project.id }, { scopeType: 'team', scopeId: f.team.id },
+        { organizationId: f.org.id, scopeType: 'project', scopeId: f.project.id },
+        { organizationId: f.org.id, scopeType: 'team', scopeId: f.team.id },
       ] } } } }, include: { versions: true } })
   await f.prisma.knowledgePage.update({ where: { id: page.id }, data: {
     status: 'published', publishedVersionId: page.versions[0]!.id } })
   const privatePage = await f.prisma.knowledgePage.create({ data: { spaceId: space.id, organizationId: f.org.id,
     projectId: f.project.id, teamId: f.team.id, title: 'PRIVATE_MAIL_TITLE', createdBy: f.owner.id,
     versions: { create: { versionNumber: 1, authorType: 'user', authorId: f.owner.id,
-      body: '<p>PRIVATE_MAIL_BODY</p>', basisScopes: { create: { scopeType: 'user', scopeId: f.owner.id } } } } },
+      body: '<p>PRIVATE_MAIL_BODY</p>', basisScopes: { create: {
+        organizationId: f.org.id, scopeType: 'user', scopeId: f.owner.id } } } } },
   include: { versions: true } })
   await f.prisma.knowledgePage.update({ where: { id: privatePage.id }, data: {
     status: 'published', publishedVersionId: privatePage.versions[0]!.id } })
