@@ -57,6 +57,9 @@ validator under the account/trigger locks after preparing the live selected-team
 requester proof. A channel move resolves a matching destination thread; omitting
 it preserves the existing target. The trigger ID, email source and filter survive
 that edit, and project-qualified channel labels distinguish each General.
+Cancel on an existing Edit discards its local name, instructions and channel
+changes; reopening reads the saved values. Passive Close retains the unfinished
+draft. Both leave the stored trigger unchanged until Save.
 The captured launch person must remain a channel member, even in a public room:
 ordinary readable browsing does not grant standing unattended posts. Setup and
 Edit check the saved person, not just the current editor; omitted destinations
