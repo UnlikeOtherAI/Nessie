@@ -146,6 +146,19 @@ export const ConnectedMailMessageSchema = z.object({
   blockedRemoteContent: z.boolean(),
   /** Structural RFC headers identify automatic, bulk and delivery-status mail. */
   automated: z.boolean().optional(),
+  /**
+   * A delivery-status notification's own RFC 3464 fields: what the reporting
+   * server did, its RFC 3463 status, what the refusing server answered, and
+   * the Message-ID of the message that came back. Present only on a
+   * notification that carries them.
+   */
+  deliveryReport: z.object({
+    action: z.string().max(100).nullable(),
+    /** What the refusing server answered, in its own words. */
+    diagnostic: z.string().max(500).nullable(),
+    originalMessageId: z.string().max(1000).nullable(),
+    status: z.string().max(20).nullable(),
+  }).optional(),
   /** Provider arrival time (IMAP INTERNALDATE), independent of the sender-controlled Date header. */
   arrivedAt: z.string().datetime().nullable().optional(),
   attachments: z.array(ConnectedMailAttachmentSchema).max(100),

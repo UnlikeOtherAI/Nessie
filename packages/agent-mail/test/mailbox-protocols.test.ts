@@ -271,6 +271,7 @@ describe('an SMTP session carrying several messages', () => {
       { code: refused.error.code, enhanced: refused.error.enhanced, stage: refused.error.stage },
       { code: 550, enhanced: '5.1.1', stage: 'rcpt' },
     )
+    assert.equal(refused.error.reply, '550 5.1.1 The email account does not exist', "the server's own words are kept")
     assert.equal(classifySmtpRefusal(refused.error), 'recipientGone')
     assert.equal(refused.sessionOpen, true)
     assert.equal((await deliverOverSmtp(session, copyFor('cyd@example.org'))).outcome, 'accepted')

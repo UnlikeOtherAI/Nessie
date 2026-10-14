@@ -19,6 +19,8 @@ const STATUS = [
   '',
 ].join('\r\n')
 
+const DIAGNOSTIC = 'smtp; 550 5.1.1 <petra@example.com>: Recipient address rejected: User unknown in virtual mailbox table'
+
 const RETURNED = [
   'Return-Path: <hello@acme.test>',
   'From: Acme Coffee <hello@acme.test>',
@@ -35,6 +37,7 @@ const RETURNED = [
 test('a report is read from its fields and the headers it returns', () => {
   assert.deepEqual(parseDeliveryReport({ returned: RETURNED, status: STATUS }), {
     action: 'failed',
+    diagnostic: DIAGNOSTIC,
     originalMessageId: 'nl-3f2c1a70-9b4e-4d1a-8c55-0e6f7a8b9c0d@acme.test',
     status: '5.1.1',
   })
@@ -44,10 +47,10 @@ test('a server still trying says so, and a report with no returned message names
   const delayed = STATUS.replace('Action: failed', 'Action: delayed (will retry until 16 Oct)')
     .replace('Status: 5.1.1', 'Status: 4.4.1 (connection timed out)')
   assert.deepEqual(parseDeliveryReport({ returned: null, status: delayed }), {
-    action: 'delayed', originalMessageId: null, status: '4.4.1',
+    action: 'delayed', diagnostic: DIAGNOSTIC, originalMessageId: null, status: '4.4.1',
   })
   assert.deepEqual(parseDeliveryReport({ returned: 'no headers here', status: 'not a report' }), {
-    action: null, originalMessageId: null, status: null,
+    action: null, diagnostic: null, originalMessageId: null, status: null,
   })
 })
 
@@ -68,6 +71,7 @@ test('the two parts are found by their types and read by their own sections', as
   }
   assert.deepEqual(await readDeliveryReport(session, 7, structure), {
     action: 'failed',
+    diagnostic: DIAGNOSTIC,
     originalMessageId: 'nl-3f2c1a70-9b4e-4d1a-8c55-0e6f7a8b9c0d@acme.test',
     status: '5.1.1',
   })

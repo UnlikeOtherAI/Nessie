@@ -21,6 +21,15 @@ import { MailWire } from './wire.js'
 export type SmtpStage = 'session' | 'mail' | 'rcpt' | 'data' | 'body'
 
 export class SmtpError extends Error {
+  /** The step the server refused; a sender of many messages reads a refusal by where it came. */
+  readonly stage: SmtpStage
+
+  /** The reply's RFC 3463 status (`5.1.1`), when the server sent one that agrees with its code. */
+  readonly enhanced: string | null
+
+  /** The reply as the server wrote it, code first; null when the failure was not a reply. */
+  readonly reply: string | null
+
   constructor(
     message: string,
     readonly code: number | null,
@@ -28,13 +37,13 @@ export class SmtpError extends Error {
     readonly kind: 'auth' | 'protocol' | 'recipient' | 'transient',
     /** Once DATA is accepted, a lost response can no longer safely be retried. */
     readonly deliveryMayHaveStarted = false,
-    /** The step the server refused; a sender of many messages reads a refusal by where it came. */
-    readonly stage: SmtpStage = 'session',
-    /** The reply's RFC 3463 status (`5.1.1`), when the server sent one that agrees with its code. */
-    readonly enhanced: string | null = null,
+    answered: { stage?: SmtpStage; enhanced?: string | null; reply?: string | null } = {},
   ) {
     super(message)
     this.name = 'SmtpError'
+    this.stage = answered.stage ?? 'session'
+    this.enhanced = answered.enhanced ?? null
+    this.reply = answered.reply ?? null
   }
 }
 
@@ -48,6 +57,11 @@ const enhancedStatus = (reply: SmtpReply): string | null => {
   const status = /^([245])\.\d{1,3}\.\d{1,3}(?=\s|$)/.exec(reply.lines[0] ?? '')
   return status && status[1] === String(reply.code)[0] ? status[0] : null
 }
+
+const replyText = (reply: SmtpReply): string => `${reply.code} ${reply.lines[0] ?? ''}`.trim()
+
+const answeredAt = (stage: SmtpStage, reply: SmtpReply) =>
+  ({ enhanced: enhancedStatus(reply), reply: replyText(reply), stage })
 
 const readReply = async (wire: MailWire): Promise<SmtpReply> => {
   const lines: string[] = []
@@ -74,8 +88,7 @@ const expect = async (
   if (!ok(reply.code)) {
     const kind = reply.code >= 500 ? 'protocol' : 'transient'
     throw new SmtpError(
-      `${what} (${reply.code} ${reply.lines[0] ?? ''})`.trim(), reply.code, kind, deliveryMayHaveStarted,
-      stage, enhancedStatus(reply),
+      `${what} (${replyText(reply)})`, reply.code, kind, deliveryMayHaveStarted, answeredAt(stage, reply),
     )
   }
   return reply
@@ -276,12 +289,11 @@ const transact = async (
     const reply = await readReply(wire)
     if (reply.code !== 250 && reply.code !== 251) {
       throw new SmtpError(
-        `The mail server rejected ${recipient} (${reply.code} ${reply.lines[0] ?? ''})`.trim(),
+        `The mail server rejected ${recipient} (${replyText(reply)})`,
         reply.code,
         'recipient',
         false,
-        'rcpt',
-        enhancedStatus(reply),
+        answeredAt('rcpt', reply),
       )
     }
   }

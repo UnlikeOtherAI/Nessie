@@ -14,12 +14,16 @@ export type DeliveryReport = {
   action: string | null
   /** RFC 3463, such as `5.1.1`. */
   status: string | null
+  /** What the refusing server answered (`Diagnostic-Code`), in its own words. */
+  diagnostic: string | null
   /** The Message-ID of the message that came back, from the headers the report returns. */
   originalMessageId: string | null
 }
 
 /** The two parts are fields, not bodies; a report that needs more than this is not one. */
 const MAX_REPORT_PART_BYTES = 16 * 1024
+
+const MAX_DIAGNOSTIC_CHARS = 500
 
 /** The first `Name: value` among header-style lines, with folded lines joined. */
 const field = (text: string, name: string): string | null => {
@@ -40,6 +44,7 @@ export const parseDeliveryReport = (parts: {
   const returnedHeaders = parts.returned?.split(/\r?\n\r?\n/)[0] ?? ''
   return {
     action: /^[a-z]+/i.exec(field(parts.status, 'action') ?? '')?.[0].toLowerCase() ?? null,
+    diagnostic: field(parts.status, 'diagnostic-code')?.slice(0, MAX_DIAGNOSTIC_CHARS) ?? null,
     originalMessageId: normalizeMessageId(field(returnedHeaders, 'message-id')),
     status: /^[245]\.\d{1,3}\.\d{1,3}/.exec(field(parts.status, 'status') ?? '')?.[0] ?? null,
   }
