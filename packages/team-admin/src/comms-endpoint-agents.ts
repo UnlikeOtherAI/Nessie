@@ -104,6 +104,7 @@ export const setCommsEndpointAgentAccess = async (
     questionChannelId?: string | null
     /** A provider-specific manager proof, refreshed under the existing endpoint fence. */
     authorize?: (tx: Prisma.TransactionClient, endpoint: { id: string; teamId: string }) => Promise<boolean>
+    readerAuthority?: Parameters<typeof authorizeCommsEndpointReader>[3]
     replaceResponder?: boolean
     beforeEndpointLock?: (tx: Prisma.TransactionClient) => Promise<void>
   },
@@ -111,7 +112,7 @@ export const setCommsEndpointAgentAccess = async (
   const channel = await prisma.commsEndpoint.findFirst({ where: { id: input.endpointId,
     organizationId: input.organizationId }, select: { provider: true, mailboxConnectionId: true } })
   if (input.mode !== null && channel?.provider === 'email' && channel.mailboxConnectionId
-    && await authorizeCommsEndpointReader(prisma, input.endpointId, input.actorUserId) !== 'allowed') {
+    && await authorizeCommsEndpointReader(prisma, input.endpointId, input.actorUserId, input.readerAuthority) !== 'allowed') {
     throw new CommsEndpointAgentError('NOT_FOUND', 'Endpoint not found')
   }
   try {

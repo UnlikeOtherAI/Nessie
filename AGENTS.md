@@ -974,3 +974,6 @@ and the focused `test:clients-questions` gate; intentional answer release stays 
 Live private PA/Designer project cleanup uses `project_delete` and the canonical
 project authority/deletion service; its focused worker identity gate and unchanged
 resource blocks follow [personal-assistant tools](docs/standards/personal-assistant-tools.md).
+
+Common Email received setup and its live PA/Designer tools use the existing
+event engine and canonical writers; see [email triggers](docs/standards/email-triggers.md).
