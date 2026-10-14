@@ -15,13 +15,21 @@ labels afterward.
 
 UOA credit caps use the product's immutable admission metadata. The
 `run.execute` queue insert captures `Run.createdAt`, the original UOA subject,
-and the selected native project/team in `RunBillingOrigin`, in the admission
+and the selected team plus its optional native project in `RunBillingOrigin`, in the admission
 transaction. The shared `ai.invoke` signer reads that row and the captured
 delegation root: `run_started_at`/`run_owner_sub` describe the physical run,
 and `budget_run_id`/`budget_run_started_at`/`budget_run_owner_sub` describe its
 root budget. Checkpoint continuations, continuation chains and restarts retain
 that captured root budget; they cannot reset spending by creating a new run.
 Queue retention and a changed session cannot replace this proof.
+Project-free Clients activity rooms capture a null project without borrowing one
+from another channel or the team's setup project. Null is an exact scope value:
+physical/root joins compare it null-safely, while organisation, team, issuer and
+owner evidence remain required. A projectful admission cannot be claimed as
+project-free, or the reverse. Existing projectful origins remain immutable.
+Verify admission, signed root proof and cap registration with `test:run-billing-origin`
+on `@nessie/api`, `@nessie/runtime` and `@nessie/worker` through Turbo, with
+`DATABASE_URL` exported for the dedicated migrated test database.
 Historical or system work without a captured owner has no invented run origin;
 UOA must hold an enforced run cap until the evidence is complete. These are
 stable UOA references and product run metadata, not a second identity store.
@@ -528,6 +536,26 @@ Run the focused connector and worker regression with `DATABASE_URL` exported:
     failing. A re-entered batch re-emits `agent.tool.start`/`end` and writes a
     second `ToolCall` telemetry row for a tool that did not re-run; the tool's
     effect on the world happens once, which is the invariant that matters.
+    A takeover never waits indefinitely for its own predecessor's reservation.
+    Under the current executor fence, exact same-run invocation receipts with
+    complete confirmed usage settle idempotently. Real inference, finite decision
+    and tool admission write an owned invocation receipt atomically with the
+    aggregate reservation before dispatch. Its independent database-clock lease
+    lasts two minutes and refreshes every thirty seconds while the actual call
+    promise remains alive, including after run hand-back. A successor waits on
+    that lease without dispatching. Only the captured invocation epoch may renew
+    or settle it; an expired lease cannot be revived. Otherwise the abandoned
+    reservation retains its full unknown liability and ends through the existing
+    `root_usage_unknown` failure path. This releases the thread without replaying
+    the unreceipted call. Sibling reservations and current-epoch calls stay intact.
+    This is the conservative legacy recovery boundary, not the full invocation
+    evidence adoption and per-invocation failure isolation planned in
+    `run-liveness-and-ownership.md`. Late evidence enriches a closed-unknown row
+    without reopening it or lowering aggregate liability below reserved or observed
+    usage, including overages.
+    Run `test:run-recovery --filter=@nessie/worker` through Turbo with an exclusive
+    migrated `DATABASE_URL` to verify receipt reconciliation, fencing, bounded
+    queue recovery, real drain/crash settlement, steering and checkpoints.
     The focused `test:thought-steering` Turbo gate covers synchronous drain at
     this boundary, resumed loop state and transactional arrival recovery with
     an exclusive migrated `DATABASE_URL`.

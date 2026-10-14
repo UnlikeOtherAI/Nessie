@@ -769,5 +769,12 @@
     "retry": "Zkusit pokyn znovu",
     "retryHelp": "Než pokyn upravíte, zkuste znovu ověřit jeho přijetí.",
     "replyTarget": "Odpověď na tento e-mail"
+  },
+  "activityHistory": {
+    "work": "Práce",
+    "started": "Zahájeno",
+    "updated": "Poslední aktualizace {{date}}",
+    "noUpdates": "Agent zatím nepřidal žádnou aktualizaci.",
+    "open": "Otevřít {{title}}"
   }
 }

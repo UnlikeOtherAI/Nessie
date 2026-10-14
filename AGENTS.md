@@ -117,11 +117,17 @@ Clients' AI Email draft form and verbatim human reply actions follow [email repl
 Gmail frozen human Send and held-send recovery use `test:gmail-send-authorization`
 through Turbo with an exclusive `DATABASE_URL`; see [Google authorization](docs/standards/google-workspace.md#held-gmail-sends-and-verification).
 
+Project-optional billing admission and null-safe root proof use `test:run-billing-origin` on API, runtime and worker through Turbo with `DATABASE_URL` exported; see [run budgets](docs/standards/tech-and-run-budgets.md).
+
 Shared email Clients responder intake, SMTP admission and loop protection use
 `test:clients-email` through Turbo with `DATABASE_URL` exported; see
 [connected mailboxes](docs/standards/connected-mailboxes.md#shared-mailbox-enrollment-in-clients).
 The same gate covers Clients activity-room reach and live team-access revocation;
 its local headless doorway journey is `test:e2e:clients-activity` on `@nessie/admin`.
+
+Fenced takeover of abandoned root reservations and checkpoint recovery use
+`test:run-recovery` through Turbo with an exclusive migrated `DATABASE_URL`; see
+[run budgets](docs/standards/tech-and-run-budgets.md).
 
 Durable composer sends, transactional agent wakes and same-key retry follow
 [message recovery](docs/testing/message-recovery.md); run `test:context-integration`

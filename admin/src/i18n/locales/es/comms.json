@@ -759,5 +759,12 @@
     "retry": "Reintentar instrucción",
     "retryHelp": "Reintenta recuperar esta instrucción antes de editarla.",
     "replyTarget": "Correo al que se responde"
+  },
+  "activityHistory": {
+    "work": "Trabajo",
+    "started": "Inicio",
+    "updated": "Última actualización {{date}}",
+    "noUpdates": "El agente aún no ha publicado novedades.",
+    "open": "Abrir {{title}}"
   }
 }
