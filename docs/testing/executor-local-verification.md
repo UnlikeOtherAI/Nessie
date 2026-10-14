@@ -225,9 +225,10 @@ pnpm test
 ```
 
 Only those files run under the marker, not the whole suite: the marker also
-makes `src/index.ts` run as an entry point (three of the fourteen files
-import it, and print the CLI's pairing hint when they do) and turns on the
-packaged-runtime checks. On this PC the second pass ran 99 tests in 13 s: 95
+makes `src/index.ts` run as an entry point (`index.test.ts` imports it and
+prints the CLI's pairing hint; the others read the command line through
+`src/cli-arguments.ts`, which runs nothing) and turns on the packaged-runtime
+checks. On this PC the second pass ran 99 tests in 13 s: 95
 passed, 4 skipped (two for symlinks, one for a packaged bundle, one for the
 guest resources) and 0 failed. `browser-config`, `guest-runtime` and
 `guest-vm-artifacts` also need the guest resources. They passed (7 passed, 2

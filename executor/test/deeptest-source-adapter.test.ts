@@ -13,7 +13,7 @@ import {
 } from '../src/deeptest-source-adapter.js'
 import { parseDeepTestSourceRequest } from '../src/deeptest-source-protocol.js'
 import type { ExecutorLocalState } from '../src/state-store.js'
-import { parseCommand } from '../src/index.js'
+import { parseCommand } from '../src/cli-arguments.js'
 
 const execFileAsync = promisify(execFile)
 

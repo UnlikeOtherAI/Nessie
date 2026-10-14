@@ -681,7 +681,6 @@ export default [
       'api/src/routes/knowledge-base.ts', // 674
       'api/src/services/execution-environments.ts', // 526
       'cli/src/local.ts', // 770
-      'executor/src/index.ts', // 515
       'executor/src/state-store.ts', // 588
       'packages/schemas/src/executor.ts', // 939
       'packages/schemas/src/realtime-ws.ts', // 648

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { parseCommand } from '../src/index.js'
+import { parseCommand } from '../src/cli-arguments.js'
 import {
   disableExecutorService,
   enableExecutorService,
