@@ -13,6 +13,7 @@ import type { BuiltinToolRuntimeContext } from '../../src/run/tool-types.js'
 import { cleanupScope, seedRun, seedScope, startMockPipeline } from '../../test-harness/pipeline.js'
 import { runDatabaseTest } from './support.js'
 import { prepareScheduledKnowledgeReview } from './knowledge-scheduled-review.js'
+import { replyFromPublishedDecision } from './knowledge-published-pa-reply.js'
 
 process.env['NESSIE_MODEL_PROVIDER'] = 'openai'
 process.env['NESSIE_MODEL_API_KEY'] = 'unavailable-document-fixture'
@@ -231,6 +232,7 @@ runDatabaseTest('actual KB dispatch amends the same published page and preserves
     assert(finalPage)
     assert.equal((await readableKnowledgePage(provider, finalPage, reader))?.latestVersion?.id,
       branched.latestVersion.id)
+    runIds.push(await replyFromPublishedDecision(pipeline, scope, seeded, page.id, branched.latestVersion.id))
     await assert.rejects(provider.updatePage(page.id, { organizationId: scope.organizationId,
       authorId: scope.agentId, authorType: 'agent', baseVersionId: published.publishedVersionId,
       body: '<p>Stale base</p>' }), /Published version changed/)
