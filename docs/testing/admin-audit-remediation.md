@@ -276,3 +276,28 @@ headless command. UI suites stay outside CI. This is product-component evidence
 against controlled HTTP effects; live provider, Postgres receipt/authorization,
 final integrated Turbo/typecheck and CI remain separate gates. The native API
 contract belongs to the workflow branch.
+
+
+## Canonical nullable current-self name (N03)
+
+MeUser.displayName follows the canonical UOA profile and may be null. Admin keeps
+that raw nullable value in its DTO, account avatar inputs and native account
+bridge. A presentation-only userDisplayLabel supplies the existing localized
+Unknown user label for missing names on profile/account/chooser/self-directory
+and current-self message surfaces. Known canonical strings remain exact; no
+email-derived name, stored identity or editable email field is introduced.
+UserAvatar accepts null and uses the existing absent-initials fallback.
+
+Focused label/directory/menu/avatar checks passed 62 cases with zero skips,
+covering null without identity mutation and exact canonical Unicode,
+whitespace and email-shaped names. The affected rendered journey exercises
+actual lazy routes, shell, profile, shared avatar, account menu and its Your
+settings doorway against controlled HTTP responses at 1280/390. It uses the
+existing NESSIE_AGENT_EMAIL_E2E_FIXTURE=1 dev source aliases so the nullable schema
+is loaded without stale built declarations. No compiler or database gate is
+claimed by this source-alias browser evidence; final integrated checks follow
+the identity owner's schema/API prerequisite. Both null/non-null browser cases
+passed at both sizes, including the existing account-to-profile doorway; eight
+settled screenshots were inspected under the external nullable-self-name folder.
+The self-directory retains raw null for the shared avatar so a neutral text label
+never becomes different initials for the same person. UI checks stay local/headless.

@@ -1,3 +1,4 @@
+import { userDisplayLabel } from '../../lib/user-display-label'
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { UserAvatar, useResolvedAvatarUrl } from '../../components/shared/UserAvatar'
@@ -132,7 +133,7 @@ export const UserMenuTrigger = ({
         ].join(' ')}
         onClick={toggle}
         ref={avatarButtonRef}
-        title={me.user.displayName}
+        title={userDisplayLabel(me.user.displayName)}
         type="button"
       >
         <UserAvatar
