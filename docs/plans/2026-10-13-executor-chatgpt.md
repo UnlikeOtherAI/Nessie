@@ -14,6 +14,16 @@ completion of the multiplatform plan. Do not expand custody work into a general
 terminal/coding sandbox, add account surfaces, or refactor unrelated UOA debt
 before proving that usable path. Hosted activation still awaits partner approval.
 
+The installed Linux mock milestone passed on 2026-10-14: actual packaged native
+sign-in, model selection, private creation, streamed main/review answer with
+original personal usage and zero fee/deployment calls, original ACK recovery,
+restart with no accepted POST replay, unknown usage, disconnect and unpair.
+The final focused gate passed 109/109 tasks and 64/64 API tests without skips.
+Full evidence and the defects exposed by the journey are retained in
+[the installed Linux guide](../testing/executor-chatgpt-installed-linux.md).
+Real OpenAI OAuth remains unverified; Windows/macOS and background work remain
+required before the full plan can be delivered.
+
 ## Outcome and scope
 
 A person connects their own ChatGPT account on their computer. They can select

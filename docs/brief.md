@@ -151,6 +151,13 @@ unavailable, including owner-private work; the connection flow must explain this
 before sign-in. Server-side Codex authentication is retired without changing the
 other personal provider connections.
 
+The installed Linux mock journey passed on 2026-10-14, including a private
+streamed answer, personal attribution with zero inference fee, crash/restart
+without replay, unknown usage, original receipt recovery, disconnect and unpair.
+Windows/macOS activation, background authorization and real OpenAI login remain
+unverified scope; see the plan and its installed evidence before treating this
+as a completed multiplatform capability.
+
 ## Local model agents direction (2026-09-20)
 
 An existing agent may explicitly use an installed Ollama model through a paired

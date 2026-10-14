@@ -159,8 +159,8 @@ A fresh profile then completed two original personal attempts (main and review),
 but the rejecting wire spy observed one deployment embedding request and two
 deployment chat requests. The answer gate correctly failed. The gap is API
 post-commit automatic memory capture, which did not consume the send's committed
-source stamp. Its repair and four focused source/delivery regressions remain
-pending verification; the original failed run and this failed journey are kept.
+source stamp. Its repair passed four focused source/delivery regressions and the
+installed answer journey; the original failed run and this failed journey are kept.
 Normal disconnect cleared this fresh profile, then its actor and ordinary daemon
 closed before the API stopped. No provider request was replayed to repair evidence.
 
@@ -173,4 +173,17 @@ and exactly three total POSTs with one OAuth exchange. The original crash root
 remained unknown. The first unknown gate failed because it required no audit
 row; direct read-only evidence confirmed the one original personal-plan error
 row has every token/cache/cost field null and zero inference fee. The corrected
-fixture must verify that original record without clearing it or sending again.
+fixture verified that original record without clearing it or sending again.
+
+The final gate at `a89d9a929` passed 109/109 tasks and 64/64 API tests with no skips
+on Fedora. The original crash message `73dff90c-8fb5-4faa-a328-bee8d05dc2a3`
+passed the corrected unknown gate against its original Run/attempt/invocation:
+one unknown reservation, null usage/cost, zero fee and zero deployment calls.
+Its restart used the same profile; total mock POST count remained three and OAuth
+exchange count one. Final disconnect/unpair passed, the server's ChatGPT host was
+revoked, all credentials/companion/resource keys cleared and the guard retained
+zero protected profiles. Actual result/termination ACKs cleared custody while
+provider usage remained unknown. Normal controller close drained its native
+children and stopped API/worker; the original DB, receipt metadata and public
+operation traces remain intact. This completes the installed Linux mock milestone,
+not real OpenAI login, Windows/macOS activation, background use or the full plan.

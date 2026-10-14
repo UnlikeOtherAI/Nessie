@@ -48,5 +48,10 @@ The installed real-API journey found post-commit memory capture still using
 deployment chat and embedding clients, although main and completion-review
 attempts used the personal source. Source stamping now updates the sender's
 returned message metadata, and shared API delivery omits automatic capture before
-reading those clients. The added `personal-message-delivery` fixtures and repaired
-installed journey must pass before this gap can be marked verified.
+reading those clients. All four `personal-message-delivery` regressions passed
+and the installed main/review journey streamed its answer with both original
+personal invocations, zero fee and zero deployment calls. The installed crash
+journey retained one original unknown reservation and null-usage audit row,
+without replay; restart/disconnect/unpair and original legacy ACK recovery passed.
+See [installed evidence](executor-chatgpt-installed-linux.md). Native Windows/macOS
+and background consumers still gate completion of the full plan.
