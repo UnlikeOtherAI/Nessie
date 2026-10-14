@@ -103,7 +103,12 @@
     "pastCampaign": "A past campaign",
     "pastCampaignPick": "Which campaign",
     "failed": "The campaign could not be created. Try again.",
-    "templatesFailed": "Your saved templates could not be loaded."
+    "templatesFailed": "Your saved templates could not be loaded.",
+    "tabs": {
+      "layouts": "Rozvržení",
+      "designs": "Návrhy",
+      "past": "Minulé kampaně"
+    }
   },
   "setup": {
     "title": "Check before sending",
@@ -253,7 +258,8 @@
     "deleteNamed": "Delete template “{{name}}”",
     "deleteTitle": "Delete “{{name}}”?",
     "deleteBody": "It stops being a starting point under New campaign. Campaigns already started from it keep their email.",
-    "deleteFailed": "The template could not be deleted. Try again."
+    "deleteFailed": "The template could not be deleted. Try again.",
+    "saveFailed": "Šablonu se nepodařilo uložit. Zkuste to znovu."
   },
   "preview": {
     "title": "Preview",
@@ -566,8 +572,8 @@
         "help": "A link that stands out."
       },
       "columns": {
-        "name": "Two columns",
-        "help": "Two blocks side by side, such as a picture and its text."
+        "name": "Sloupce",
+        "help": "Dva nebo tři bloky vedle sebe, třeba obrázky s jejich textem."
       },
       "divider": {
         "name": "Divider",
@@ -576,6 +582,10 @@
       "spacer": {
         "name": "Space",
         "help": "Empty space between blocks."
+      },
+      "section": {
+        "name": "Pruh",
+        "help": "Barevný pruh přes celý e-mail, který drží bloky."
       }
     },
     "settings": {
@@ -615,7 +625,6 @@
       "label": "Button text",
       "url": "Opens",
       "urlHelp": "The web address the button opens. Clicks on it are counted in the report.",
-      "columnsHelp": "Drag blocks into either column. A column can hold anything but another Two columns.",
       "dividerHelp": "A divider has nothing to set.",
       "height": "Height",
       "pictureFolder": "From Documents › {{path}}",
@@ -625,8 +634,10 @@
       "columnLayouts": {
         "equal": "Equal",
         "wideLeft": "Wider left",
-        "wideRight": "Wider right"
-      }
+        "wideRight": "Wider right",
+        "thirds": "Tři stejné"
+      },
+      "background": "Barva pruhu"
     },
     "style": {
       "title": "Email style",
@@ -901,5 +912,22 @@
   },
   "door": {
     "sendToList": "Send a newsletter to this list"
+  },
+  "layouts": {
+    "names": {
+      "oneColumn": "1 sloupec",
+      "oneColumnBanded": "1 sloupec, s pruhy",
+      "oneTwo": "1:2 sloupce",
+      "oneTwoBanded": "1:2 sloupce, s pruhy",
+      "oneTwoOne": "1:2:1 sloupce",
+      "oneThree": "1:3 sloupce",
+      "oneThreeBanded": "1:3 sloupce, s pruhy",
+      "oneThreeOne": "1:3:1 sloupce",
+      "sideBySide": "Obrázek vedle textu"
+    },
+    "copy": {
+      "caption": "Řádek nebo dva o tomhle.",
+      "itemHeading": "Menší nadpis"
+    }
   }
 }

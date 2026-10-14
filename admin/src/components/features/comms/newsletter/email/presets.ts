@@ -51,7 +51,7 @@ export const presetDocument = (
     const fresh = newNewsletterBlock(type, placeholders)
     return { props: { ...fresh.props, ...patch }, type: fresh.type } as NewsletterBlock
   }
-  const leaf = <Type extends Exclude<NewsletterBlockType, 'Columns'>>(
+  const leaf = <Type extends Exclude<NewsletterBlockType, 'Columns' | 'Section'>>(
     type: Type, patch: Partial<Omit<PropsOf<Type>, 'id'>> = {},
   ) => make(type, patch) as NewsletterLeafBlock
   const style = { ...NEWSLETTER_DEFAULT_STYLE }

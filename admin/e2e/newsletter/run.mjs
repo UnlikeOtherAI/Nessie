@@ -47,6 +47,7 @@ const SCREENS = [
   { headline: 'Opened on average', name: 'home-performance', query: page(`${HOME}?tab=performance`) },
   { headline: 'Who follows up', name: 'home-settings', query: page(`${HOME}?tab=settings`) },
   { dialog: 'New campaign', name: 'dialog-new-campaign', open: 'New campaign', query: page(HOME) },
+  { dialog: 'New campaign', name: 'dialog-new-campaign-designs', open: 'New campaign', query: page(HOME), tab: 'Designs' },
   { dialog: 'Uploads from the email builder', name: 'dialog-pictures-folder', open: 'Change', query: page(`${HOME}?tab=settings`) },
   { headline: 'Check before sending', name: 'draft-ready', query: page(DRAFT) },
   { headline: 'Still needed', name: 'draft-incomplete', query: page(BLANK) },
@@ -142,6 +143,7 @@ try {
         await tab.waitForTimeout(600)
         await press(tab, screen.open)
         await inDialog(tab, screen.dialog)
+        if (screen.tab) await tab.getByRole('dialog').getByRole('tab', { exact: true, name: screen.tab }).click()
       } else {
         await see(tab, screen.headline, 120_000)
       }
@@ -157,6 +159,7 @@ try {
       const dialog = tab.getByRole('dialog')
       await dialog.getByRole('textbox', { name: 'Name' }).fill('Flow test')
       // The starting points are labels over hidden radios, so the card is what a person presses.
+      await dialog.getByRole('tab', { exact: true, name: 'Designs' }).click()
       await dialog.getByText('Announcement', { exact: true }).click()
       await dialog.getByRole('button', { name: 'Create campaign' }).click()
       await see(tab, 'Check before sending')
@@ -179,6 +182,20 @@ try {
       await tab.getByRole('dialog').getByRole('button', { name: 'Send to 1,812 people' }).click()
       await see(tab, 'Sent to 400 of 1,812')
       await shoot(tab, `flow-sent-${width}.png`)
+
+      // A layout is a start too: three columns on bands, drawn in the builder as they will be sent.
+      await open(tab, HOME)
+      await see(tab, 'October hours')
+      await press(tab, 'New campaign')
+      await tab.getByRole('dialog').getByRole('textbox', { name: 'Name' }).fill('Layout test')
+      await tab.getByRole('dialog').getByText('1:3 columns, banded', { exact: true }).click()
+      await tab.getByRole('dialog').getByRole('button', { name: 'Create campaign' }).click()
+      await see(tab, 'Check before sending')
+      await tab.getByRole('button', { name: 'Edit the email' }).click()
+      await see(tab, 'No subject yet')
+      await shoot(tab, `flow-layout-builder-${width}.png`)
+      await press(tab, 'Done')
+      await see(tab, 'Check before sending')
 
       // Scheduled, then taken back: the rows lock, and Unschedule returns the draft with Send on it.
       await open(tab, DRAFT)

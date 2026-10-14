@@ -103,7 +103,12 @@
     "pastCampaign": "A past campaign",
     "pastCampaignPick": "Which campaign",
     "failed": "The campaign could not be created. Try again.",
-    "templatesFailed": "Your saved templates could not be loaded."
+    "templatesFailed": "Your saved templates could not be loaded.",
+    "tabs": {
+      "layouts": "Layouts",
+      "designs": "Designs",
+      "past": "Past campaigns"
+    }
   },
   "setup": {
     "title": "Check before sending",
@@ -253,7 +258,8 @@
     "deleteNamed": "Delete template “{{name}}”",
     "deleteTitle": "Delete “{{name}}”?",
     "deleteBody": "It stops being a starting point under New campaign. Campaigns already started from it keep their email.",
-    "deleteFailed": "The template could not be deleted. Try again."
+    "deleteFailed": "The template could not be deleted. Try again.",
+    "saveFailed": "The template could not be saved. Try again."
   },
   "preview": {
     "title": "Preview",
@@ -566,8 +572,8 @@
         "help": "A link that stands out."
       },
       "columns": {
-        "name": "Two columns",
-        "help": "Two blocks side by side, such as a picture and its text."
+        "name": "Columns",
+        "help": "Two or three blocks side by side, such as pictures with their words."
       },
       "divider": {
         "name": "Divider",
@@ -576,6 +582,10 @@
       "spacer": {
         "name": "Space",
         "help": "Empty space between blocks."
+      },
+      "section": {
+        "name": "Band",
+        "help": "A strip of color across the email that holds blocks."
       }
     },
     "settings": {
@@ -615,7 +625,6 @@
       "label": "Button text",
       "url": "Opens",
       "urlHelp": "The web address the button opens. Clicks on it are counted in the report.",
-      "columnsHelp": "Drag blocks into either column. A column can hold anything but another Two columns.",
       "dividerHelp": "A divider has nothing to set.",
       "height": "Height",
       "pictureFolder": "From Documents › {{path}}",
@@ -625,8 +634,10 @@
       "columnLayouts": {
         "equal": "Equal",
         "wideLeft": "Wider left",
-        "wideRight": "Wider right"
-      }
+        "wideRight": "Wider right",
+        "thirds": "Three equal"
+      },
+      "background": "Band color"
     },
     "style": {
       "title": "Email style",
@@ -901,5 +912,22 @@
   },
   "door": {
     "sendToList": "Send a newsletter to this list"
+  },
+  "layouts": {
+    "names": {
+      "oneColumn": "1 column",
+      "oneColumnBanded": "1 column, banded",
+      "oneTwo": "1:2 columns",
+      "oneTwoBanded": "1:2 columns, banded",
+      "oneTwoOne": "1:2:1 columns",
+      "oneThree": "1:3 columns",
+      "oneThreeBanded": "1:3 columns, banded",
+      "oneThreeOne": "1:3:1 columns",
+      "sideBySide": "Picture beside text"
+    },
+    "copy": {
+      "caption": "A line or two about this.",
+      "itemHeading": "A smaller heading"
+    }
   }
 }

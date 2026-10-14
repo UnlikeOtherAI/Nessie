@@ -81,7 +81,7 @@ export const newsletterColumnSides = (layout: NewsletterColumnLayout): readonly 
   (layout === 'thirds' ? NEWSLETTER_COLUMN_SIDES : ['left', 'right'])
 
 /** A new Section's band: a quiet grey that reads as a band behind any text colour. */
-export const NEWSLETTER_DEFAULT_BAND = '#eef1f5'
+export const NEWSLETTER_DEFAULT_BAND = '#e4e9f0'
 
 /**
  * The markup a Text block's rich text may hold. The server reduces what it is

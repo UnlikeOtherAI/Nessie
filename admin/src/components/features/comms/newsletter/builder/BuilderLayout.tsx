@@ -11,7 +11,7 @@ import type { PageHeaderAction } from '../../../../shared/page-header-action-typ
 import { ScreenHeader } from '../../../../shared/ScreenHeader'
 import { DesignerAssistantDock } from '../../../agents/designer/DesignerAssistantDock'
 import { BlockList } from './BlockList'
-import { ROOT_ZONE } from './BuilderActionBar'
+import { ROOT_ZONE, zoneHolds } from './BuilderActionBar'
 import type { BuilderSaveState } from './useBuilderSave'
 import { BLOCK_KEYS } from './useBuilderWords'
 
@@ -82,7 +82,7 @@ export const BuilderLayout = ({
   const add = (type: NewsletterBlockType) => {
     const { appState } = getPuck()
     const at = appState.ui.itemSelector
-    const zone = at?.zone && !(type === 'Columns' && at.zone !== ROOT_ZONE) ? at.zone : ROOT_ZONE
+    const zone = at?.zone && zoneHolds(at.zone, type) ? at.zone : ROOT_ZONE
     const index = at && zone === at.zone ? at.index + 1 : appState.data.content.length
     dispatch({ componentType: type, destinationIndex: index, destinationZone: zone, type: 'insert' })
     dispatch({ type: 'setUi', ui: { itemSelector: { index, zone } } })
@@ -136,7 +136,8 @@ export const BuilderLayout = ({
             <div className="min-w-0 flex-1 basis-full truncate text-[color:var(--tx2)] md:basis-0">
               {subject ? t('builder.subjectLine', { subject }) : t('builder.noSubjectYet')}
             </div>
-            <div className="flex min-w-0 flex-1 items-center gap-2 md:flex-none">
+            {/* Between the two side panels the row can be narrower than its controls: they wrap, never spill. */}
+            <div className="flex min-w-0 max-w-full flex-1 flex-wrap items-center gap-2 md:flex-none">
               <button className="admin-button admin-button-secondary admin-button-compact" disabled={!hasPast}
                 onClick={() => getPuck().history.back()} type="button">{t('builder.undo')}</button>
               <button className="admin-button admin-button-secondary admin-button-compact" disabled={!hasFuture}

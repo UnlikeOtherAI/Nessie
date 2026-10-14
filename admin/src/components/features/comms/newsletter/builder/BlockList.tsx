@@ -6,14 +6,14 @@ import { Icon, type IconName } from '../../../../primitives/icons'
 import { BLOCK_KEYS } from './useBuilderWords'
 
 const ICONS: Record<NewsletterBlockType, IconName> = {
-  Button: 'button', Columns: 'columnsTwo', Divider: 'minus', Heading: 'heading', Logo: 'team', Picture: 'image',
-  Spacer: 'spacer', Text: 'textBlock',
+  Button: 'button', Columns: 'columns', Divider: 'minus', Heading: 'heading', Logo: 'team', Picture: 'image',
+  Section: 'rows', Spacer: 'spacer', Text: 'textBlock',
 }
 
 /** What a person writes with first, then what arranges it. */
 const GROUPS: ReadonlyArray<{ key: 'content' | 'layout'; types: readonly NewsletterBlockType[] }> = [
   { key: 'content', types: ['Heading', 'Text', 'Picture', 'Button', 'Logo'] },
-  { key: 'layout', types: ['Columns', 'Divider', 'Spacer'] },
+  { key: 'layout', types: ['Section', 'Columns', 'Divider', 'Spacer'] },
 ]
 
 /**

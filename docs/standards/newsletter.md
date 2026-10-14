@@ -68,9 +68,19 @@ A list member is a CRM record by reference
 - **One document, the builder's own.** `NewsletterEmailDocumentSchema` is the
   `@puckeditor/core` `Data` shape: a `root` whose props are the style (font,
   three colours) and a `content` list of `{ type, props }` blocks — Logo,
-  Heading, Text, Picture, Button, Columns, Divider, Spacer — two deep at most.
-  The canvas edits it, the API stores it, the sender renders it; nothing is
+  Heading, Text, Picture, Button, Columns, Section, Divider, Spacer. The
+  canvas edits it, the API stores it, the sender renders it; nothing is
   translated between them.
+- **Three deep at most, and where a block may go is one rule.** A Section is
+  a band of colour from one edge of the card to the other (the builder calls
+  it a Band); it sits in the email itself and holds blocks and Columns. A
+  Columns block holds single blocks in two columns, or three (`thirds`, the
+  only layout with a `middle`). `newsletterSlotHolds` is that rule for the
+  stored email, the designer's tools and the canvas's drop zones alike, and
+  the tree edits are `newsletter-email-edit.ts`. Three columns falling to two
+  keep the middle's blocks, after the left's. Text on a band is the email's
+  own colour while it reads there, else white or near-black
+  (`newsletterBandTextColor`), so a dark band needs no second setting.
 - **Every write is parsed and its rich text reduced.** A Text block's `html`
   is cut down to `NEWSLETTER_RICH_TEXT` (paragraphs, lists, bold, italic,
   underline, strike, links, quotes; a paragraph's alignment) by
@@ -80,11 +90,12 @@ A list member is a CRM record by reference
   `mailto` or `tel`.
 - **One renderer.** `renderNewsletterHtml` and `renderNewsletterText`
   (`@nessie/schemas`) are the only code that turns a document into an email:
-  tables and inline styles, the columns stacking on a phone, Outlook told the
-  fallback font. The builder's preview shows that HTML in a sandboxed frame,
-  so "as it will arrive" is the thing itself. The canvas draws blocks with
-  React for editing and takes its sizes from `NEWSLETTER_EMAIL_METRICS`, the
-  same table the renderer reads.
+  tables and inline styles, the card drawn row by row so a band meets its
+  edges, the columns stacking on a phone, Outlook told the fallback font. The
+  builder's preview shows that HTML in a sandboxed frame, so "as it will
+  arrive" is the thing itself. The canvas draws blocks with React for editing
+  and takes its sizes from `NEWSLETTER_EMAIL_METRICS`, the same table the
+  renderer reads.
 - **The footer is fixed.** Why they got it, *Unsubscribe from this list*,
   *Unsubscribe from every newsletter from {team}*, and the team's postal
   address, in the sender's language (`NEWSLETTER_FOOTER_WORDS`). It is not a
@@ -451,9 +462,9 @@ with seven tools that edit the email open in the browser
   (`runNewsletterDesignerCall`). Its tool result is whether the change could
   be made; a refusal begins "Not changed" and says why — a block id that is
   not there lists the ones that are, a picture nobody listed, a font that is
-  not a Google Fonts family, a Columns block inside another — so the model
-  corrects itself in the same turn. A new block's id is the server's, told to
-  the model in the result.
+  not a Google Fonts family, a band or Columns block where it cannot go — so
+  the model corrects itself in the same turn. A new block's id is the
+  server's, told to the model in the result.
 - **The browser makes the checked change** (`tool_call.done` carries the
   operation; `applyNewsletterDesignerOperation`) on the email as it is on the
   canvas then, with the function the server used and through the canvas's own
@@ -512,6 +523,15 @@ element is there is in
   campaign and its report together. The browser keeps nothing but what is
   being typed. A page waits for its reads and says so; it never shows
   "nothing here" before it knows.
+- **A campaign starts from a layout, a design, a template or a past campaign**
+  (`StartingPoints`, one choice across four tabs). Layouts
+  (`email/layouts.ts`) are arrangements with nothing of the team's in them
+  yet — one column, 1:2, 1:2:1, 1:3, 1:3:1, a picture beside its text, and
+  banded versions — drawn as their shape (`EmailWireframe`), every picture an
+  empty frame for the builder's warnings to point at. Designs (`presets.ts`)
+  are finished emails to reword, drawn as themselves (`EmailThumbnail`, laid
+  out at a desktop's width). Both are written in the reader's language and
+  sent as the new campaign's content; Blank is the first layout.
 - **A draft saves as it changes**: a choice when it is made, a text field
   when it is left or after a short rest, never on every key. A refusal is
   said beside the control that caused it, in the admin's own sentence for

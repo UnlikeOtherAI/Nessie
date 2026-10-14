@@ -7,7 +7,7 @@ import type { BuilderWords } from './builder-config'
 
 export const BLOCK_KEYS: Record<NewsletterBlockType, string> = {
   Button: 'button', Columns: 'columns', Divider: 'divider', Heading: 'heading', Logo: 'logo', Picture: 'image',
-  Spacer: 'spacer', Text: 'text',
+  Section: 'section', Spacer: 'spacer', Text: 'text',
 }
 
 /**
@@ -31,7 +31,8 @@ export const useBuilderWords = (teamName: string): { dictionary: Dictionary; wor
         Button: t('builder.blocks.button.name'), Columns: t('builder.blocks.columns.name'),
         Divider: t('builder.blocks.divider.name'), Heading: t('builder.blocks.heading.name'),
         Logo: t('builder.blocks.logo.name'), Picture: t('builder.blocks.image.name'),
-        Spacer: t('builder.blocks.spacer.name'), Text: t('builder.blocks.text.name'),
+        Section: t('builder.blocks.section.name'), Spacer: t('builder.blocks.spacer.name'),
+        Text: t('builder.blocks.text.name'),
       },
       button: {
         label: t('builder.settings.label'), url: t('builder.settings.url'), urlPlaceholder: t('builder.settings.urlPlaceholder'),
@@ -39,6 +40,7 @@ export const useBuilderWords = (teamName: string): { dictionary: Dictionary; wor
       categories: { content: t('builder.categories.content'), layout: t('builder.categories.layout') },
       columns: {
         equal: t('builder.settings.columnLayouts.equal'), label: t('builder.settings.columnLayout'),
+        thirds: t('builder.settings.columnLayouts.thirds'),
         wideLeft: t('builder.settings.columnLayouts.wideLeft'), wideRight: t('builder.settings.columnLayouts.wideRight'),
       },
       footer: {
@@ -60,6 +62,7 @@ export const useBuilderWords = (teamName: string): { dictionary: Dictionary; wor
         button: t('builder.placeholders.button'), heading: t('builder.placeholders.heading'),
         text: t('builder.placeholders.text'),
       },
+      section: { background: t('builder.settings.background') },
       size: { lg: t('builder.settings.sizes.lg'), md: t('builder.settings.sizes.md'), sm: t('builder.settings.sizes.sm') },
       spacer: { height: t('builder.settings.height') },
       style: {

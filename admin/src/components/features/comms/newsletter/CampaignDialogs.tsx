@@ -1,11 +1,13 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
-import { NEWSLETTER_LIMITS } from '@nessie/schemas'
+import { NEWSLETTER_LIMITS, type NewsletterEmailDocument } from '@nessie/schemas'
 
 import {
   useDeleteNewsletterCampaign,
   useDeleteNewsletterTemplate,
   useDuplicateNewsletterCampaign,
+  useNewsletterTemplates,
+  useSaveNewsletterTemplate,
   useUpdateNewsletterCampaign,
 } from '../../../../facades/comms-newsletter/hooks'
 import { ConfirmDialog } from '../../../shared/ConfirmDialog'
@@ -176,25 +178,43 @@ export const DeleteTemplateDialog = ({ onClose, template }: {
   )
 }
 
-/** Save as template: a name, and the email as it is now becomes a starting point for the team. */
-export const SaveTemplateDialog = ({ existingNames, onClose, onSave, open }: {
-  existingNames: readonly string[]
+/**
+ * Save as template: a name, and the email as it is now becomes a starting
+ * point for the team. The dialog stays until the template is saved, and says
+ * so beside the name when it could not be.
+ */
+export const SaveTemplateDialog = ({ content, onClose, open }: {
+  content: NewsletterEmailDocument
   onClose: () => void
-  onSave: (name: string) => void
   open: boolean
 }) => {
   const { t } = useTranslation('commsNewsletter')
+  const refusal = useNewsletterRefusal()
+  const templates = useNewsletterTemplates(open)
+  const save = useSaveNewsletterTemplate()
   const [name, setName] = useState('')
+  const [error, setError] = useState('')
   const wanted = name.trim().toLocaleLowerCase()
-  const taken = existingNames.some((existing) => existing.trim().toLocaleLowerCase() === wanted)
+  const taken = (templates.data ?? []).some((existing) => existing.name.trim().toLocaleLowerCase() === wanted)
+  const submit = (event: FormEvent) => {
+    event.preventDefault()
+    if (!name.trim() || taken) return
+    setError('')
+    save.mutateAsync({ content, name: name.trim() })
+      .then(() => { setName(''); onClose() })
+      .catch((failure: unknown) => setError(refusal(failure, t('template.saveFailed'))))
+  }
   return (
-    <Dialog description={t('template.lead')} onClose={onClose} open={open} title={t('template.title')}>
-      <form className="grid gap-4 pt-3" onSubmit={(event) => { event.preventDefault(); if (name.trim() && !taken) { onSave(name.trim()); setName('') } }}>
+    <Dialog description={t('template.lead')} dismissDisabled={save.isPending} onClose={onClose} open={open}
+      title={t('template.title')}>
+      <form className="grid gap-4 pt-3" onSubmit={submit}>
         <FormField error={taken ? t('template.taken', { name: name.trim() }) : undefined} label={t('template.name')} required>
           <Input autoFocus maxLength={NEWSLETTER_LIMITS.templateNameCharacters}
             onChange={(event) => setName(event.target.value)} placeholder={t('template.placeholder')} value={name} />
         </FormField>
-        <DialogButtons disabled={!name.trim() || taken} label={t('template.save')} onClose={onClose} />
+        <FormError>{error}</FormError>
+        <DialogButtons disabled={!name.trim() || taken} label={t('template.save')} onClose={onClose}
+          pending={save.isPending} />
       </form>
     </Dialog>
   )

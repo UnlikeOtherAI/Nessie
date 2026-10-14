@@ -103,7 +103,12 @@
     "pastCampaign": "A past campaign",
     "pastCampaignPick": "Which campaign",
     "failed": "The campaign could not be created. Try again.",
-    "templatesFailed": "Your saved templates could not be loaded."
+    "templatesFailed": "Your saved templates could not be loaded.",
+    "tabs": {
+      "layouts": "Mises en page",
+      "designs": "Modèles",
+      "past": "Campagnes passées"
+    }
   },
   "setup": {
     "title": "Check before sending",
@@ -253,7 +258,8 @@
     "deleteNamed": "Delete template “{{name}}”",
     "deleteTitle": "Delete “{{name}}”?",
     "deleteBody": "It stops being a starting point under New campaign. Campaigns already started from it keep their email.",
-    "deleteFailed": "The template could not be deleted. Try again."
+    "deleteFailed": "The template could not be deleted. Try again.",
+    "saveFailed": "Le modèle n’a pas pu être enregistré. Réessayez."
   },
   "preview": {
     "title": "Preview",
@@ -566,8 +572,8 @@
         "help": "A link that stands out."
       },
       "columns": {
-        "name": "Two columns",
-        "help": "Two blocks side by side, such as a picture and its text."
+        "name": "Colonnes",
+        "help": "Deux ou trois blocs côte à côte, comme des images avec leur texte."
       },
       "divider": {
         "name": "Divider",
@@ -576,6 +582,10 @@
       "spacer": {
         "name": "Space",
         "help": "Empty space between blocks."
+      },
+      "section": {
+        "name": "Bandeau",
+        "help": "Une bande de couleur sur toute la largeur de l’e-mail, qui contient des blocs."
       }
     },
     "settings": {
@@ -615,7 +625,6 @@
       "label": "Button text",
       "url": "Opens",
       "urlHelp": "The web address the button opens. Clicks on it are counted in the report.",
-      "columnsHelp": "Drag blocks into either column. A column can hold anything but another Two columns.",
       "dividerHelp": "A divider has nothing to set.",
       "height": "Height",
       "pictureFolder": "From Documents › {{path}}",
@@ -625,8 +634,10 @@
       "columnLayouts": {
         "equal": "Equal",
         "wideLeft": "Wider left",
-        "wideRight": "Wider right"
-      }
+        "wideRight": "Wider right",
+        "thirds": "Trois égales"
+      },
+      "background": "Couleur du bandeau"
     },
     "style": {
       "title": "Email style",
@@ -901,5 +912,22 @@
   },
   "door": {
     "sendToList": "Send a newsletter to this list"
+  },
+  "layouts": {
+    "names": {
+      "oneColumn": "1 colonne",
+      "oneColumnBanded": "1 colonne, avec bandeaux",
+      "oneTwo": "1:2 colonnes",
+      "oneTwoBanded": "1:2 colonnes, avec bandeaux",
+      "oneTwoOne": "1:2:1 colonnes",
+      "oneThree": "1:3 colonnes",
+      "oneThreeBanded": "1:3 colonnes, avec bandeaux",
+      "oneThreeOne": "1:3:1 colonnes",
+      "sideBySide": "Image à côté du texte"
+    },
+    "copy": {
+      "caption": "Une ligne ou deux à ce sujet.",
+      "itemHeading": "Un titre plus petit"
+    }
   }
 }

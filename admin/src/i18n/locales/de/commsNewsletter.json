@@ -103,7 +103,12 @@
     "pastCampaign": "A past campaign",
     "pastCampaignPick": "Which campaign",
     "failed": "The campaign could not be created. Try again.",
-    "templatesFailed": "Your saved templates could not be loaded."
+    "templatesFailed": "Your saved templates could not be loaded.",
+    "tabs": {
+      "layouts": "Layouts",
+      "designs": "Designs",
+      "past": "Frühere Kampagnen"
+    }
   },
   "setup": {
     "title": "Check before sending",
@@ -253,7 +258,8 @@
     "deleteNamed": "Delete template “{{name}}”",
     "deleteTitle": "Delete “{{name}}”?",
     "deleteBody": "It stops being a starting point under New campaign. Campaigns already started from it keep their email.",
-    "deleteFailed": "The template could not be deleted. Try again."
+    "deleteFailed": "The template could not be deleted. Try again.",
+    "saveFailed": "Die Vorlage konnte nicht gespeichert werden. Versuchen Sie es erneut."
   },
   "preview": {
     "title": "Preview",
@@ -566,8 +572,8 @@
         "help": "A link that stands out."
       },
       "columns": {
-        "name": "Two columns",
-        "help": "Two blocks side by side, such as a picture and its text."
+        "name": "Spalten",
+        "help": "Zwei oder drei Blöcke nebeneinander, etwa Bilder mit ihrem Text."
       },
       "divider": {
         "name": "Divider",
@@ -576,6 +582,10 @@
       "spacer": {
         "name": "Space",
         "help": "Empty space between blocks."
+      },
+      "section": {
+        "name": "Band",
+        "help": "Ein farbiger Streifen über die ganze E-Mail, der Blöcke enthält."
       }
     },
     "settings": {
@@ -615,7 +625,6 @@
       "label": "Button text",
       "url": "Opens",
       "urlHelp": "The web address the button opens. Clicks on it are counted in the report.",
-      "columnsHelp": "Drag blocks into either column. A column can hold anything but another Two columns.",
       "dividerHelp": "A divider has nothing to set.",
       "height": "Height",
       "pictureFolder": "From Documents › {{path}}",
@@ -625,8 +634,10 @@
       "columnLayouts": {
         "equal": "Equal",
         "wideLeft": "Wider left",
-        "wideRight": "Wider right"
-      }
+        "wideRight": "Wider right",
+        "thirds": "Drei gleiche"
+      },
+      "background": "Farbe des Bands"
     },
     "style": {
       "title": "Email style",
@@ -901,5 +912,22 @@
   },
   "door": {
     "sendToList": "Send a newsletter to this list"
+  },
+  "layouts": {
+    "names": {
+      "oneColumn": "1 Spalte",
+      "oneColumnBanded": "1 Spalte, mit Bändern",
+      "oneTwo": "1:2 Spalten",
+      "oneTwoBanded": "1:2 Spalten, mit Bändern",
+      "oneTwoOne": "1:2:1 Spalten",
+      "oneThree": "1:3 Spalten",
+      "oneThreeBanded": "1:3 Spalten, mit Bändern",
+      "oneThreeOne": "1:3:1 Spalten",
+      "sideBySide": "Bild neben Text"
+    },
+    "copy": {
+      "caption": "Ein, zwei Zeilen dazu.",
+      "itemHeading": "Eine kleinere Überschrift"
+    }
   }
 }

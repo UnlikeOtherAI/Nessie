@@ -1,9 +1,12 @@
 import { createContext, useContext, type ReactNode } from 'react'
 import type { Config, Field, Slot } from '@puckeditor/core'
 import {
+  NEWSLETTER_DEFAULT_BAND,
   NEWSLETTER_DEFAULT_STYLE,
   NEWSLETTER_EMAIL_METRICS as M,
+  newsletterBandTextColor,
   newsletterButtonTextColor,
+  newsletterColumnSides,
   newsletterFontHref,
   newsletterFontStack,
   newsletterFooterColor,
@@ -19,6 +22,7 @@ import {
   HeadingBlock,
   LogoBlock,
   PictureBlock,
+  SectionBlock,
   SpacerBlock,
   TextBlock,
   canvasCss,
@@ -42,12 +46,13 @@ export type BuilderWords = {
   blocks: Record<NewsletterBlockType, string>
   button: { label: string; url: string; urlPlaceholder: string }
   categories: { content: string; layout: string }
-  columns: { equal: string; label: string; wideLeft: string; wideRight: string }
+  columns: { equal: string; label: string; thirds: string; wideLeft: string; wideRight: string }
   footer: { because: string; unsubscribe: string; unsubscribeAll: string }
   heading: { large: string; level: string; small: string; text: string }
   logo: { size: string }
   picture: { alt: string; altHelp: string; choose: string; full: string; half: string; link: string; width: string }
   placeholders: { button: string; heading: string; text: string }
+  section: { background: string }
   size: { lg: string; md: string; sm: string }
   spacer: { height: string }
   style: { accentColor: string; backgroundColor: string; fontFamily: string; textColor: string }
@@ -65,6 +70,9 @@ export type BuilderCanvas = CanvasContext & {
 
 const CanvasContextValue = createContext<BuilderCanvas | null>(null)
 export const BuilderCanvasProvider = CanvasContextValue.Provider
+
+/** The email's style, for a block whose look follows it: a band's text colour. */
+const EmailStyleValue = createContext<NewsletterEmailStyle>(NEWSLETTER_DEFAULT_STYLE)
 
 const useCanvas = (): BuilderCanvas => {
   const value = useContext(CanvasContextValue)
@@ -89,11 +97,11 @@ const EmailPage = ({ children, style }: { children: ReactNode; style: Newsletter
     }}>
       {fontHref ? <link href={fontHref} rel="stylesheet" /> : null}
       <style>{canvasCss()}</style>
-      <div className="nl-card" style={{
-        background: '#ffffff', borderRadius: M.cardRadius, margin: '0 auto', maxWidth: M.width, padding: M.cardPadding,
-      }}>
+      {/* The card's padding is its rows' own (`canvasCss`), so a band can reach its edges. */}
+      <div className="nl-card"
+        style={{ background: '#ffffff', borderRadius: M.cardRadius, margin: '0 auto', maxWidth: M.width }}>
         {canvas.empty ? <p className="nl-empty">{canvas.emptyHint}</p> : null}
-        {children}
+        <EmailStyleValue.Provider value={style}>{children}</EmailStyleValue.Provider>
       </div>
       <div style={{
         color: footerColor, fontSize: M.footer.fontSize, lineHeight: M.footer.lineHeight, margin: '0 auto',
@@ -119,12 +127,21 @@ const Picture = (props: {
   align: 'center' | 'left' | 'right'; alt: string; pictureId: string | null; width: 'full' | 'half'
 }) => <PictureBlock {...props} context={useCanvas()} />
 
+const Section = ({ background, children }: { background: string; children: ReactNode }) => (
+  <SectionBlock background={background} textColor={newsletterBandTextColor(useContext(EmailStyleValue), background)}>
+    {children}
+  </SectionBlock>
+)
+
 type PropsOf<Type extends NewsletterBlockType> = Omit<Extract<NewsletterBlock, { type: Type }>['props'], 'id'>
 
-/** Each block's settings, as the contract names them; a Two columns block's sides are places blocks go. */
+/** Each block's settings, as the contract names them; what a Section or a Columns block holds are places blocks go. */
 type BuilderBlocks = {
-  [Type in Exclude<NewsletterBlockType, 'Columns'>]: PropsOf<Type>
-} & { Columns: Omit<PropsOf<'Columns'>, 'left' | 'right'> & { left: Slot; right: Slot } }
+  [Type in Exclude<NewsletterBlockType, 'Columns' | 'Section'>]: PropsOf<Type>
+} & {
+  Columns: Pick<PropsOf<'Columns'>, 'layout'> & { left: Slot; middle: Slot; right: Slot }
+  Section: Pick<PropsOf<'Section'>, 'background'> & { blocks: Slot }
+}
 
 /** The builder's configuration: its blocks, under a page whose props are the email's style. */
 export type BuilderConfig = Config<BuilderBlocks, NewsletterEmailStyle>
@@ -152,7 +169,7 @@ export const createBuilderConfig = (words: BuilderWords): BuilderConfig => {
   return {
     categories: {
       content: { components: ['Heading', 'Text', 'Picture', 'Button', 'Logo'], title: words.categories.content },
-      layout: { components: ['Columns', 'Divider', 'Spacer'], title: words.categories.layout },
+      layout: { components: ['Section', 'Columns', 'Divider', 'Spacer'], title: words.categories.layout },
     },
     components: {
       Button: {
@@ -166,7 +183,7 @@ export const createBuilderConfig = (words: BuilderWords): BuilderConfig => {
         render: ({ align: at, label }) => <ButtonBlock align={at} label={label} />,
       },
       Columns: {
-        defaultProps: { layout: 'equal', left: [], right: [] },
+        defaultProps: { layout: 'equal', left: [], middle: [], right: [] },
         fields: {
           layout: {
             label: words.columns.label,
@@ -174,16 +191,42 @@ export const createBuilderConfig = (words: BuilderWords): BuilderConfig => {
               { label: words.columns.equal, value: 'equal' },
               { label: words.columns.wideLeft, value: 'wideLeft' },
               { label: words.columns.wideRight, value: 'wideRight' },
+              { label: words.columns.thirds, value: 'thirds' },
             ],
             type: 'radio',
           },
-          // A Two columns block holds blocks, never another Two columns.
-          left: { disallow: ['Columns'], type: 'slot' },
-          right: { disallow: ['Columns'], type: 'slot' },
+          // A column holds single blocks: never Columns, never a band.
+          left: { disallow: ['Columns', 'Section'], type: 'slot' },
+          middle: { disallow: ['Columns', 'Section'], type: 'slot' },
+          right: { disallow: ['Columns', 'Section'], type: 'slot' },
         },
         label: words.blocks.Columns,
-        render: ({ layout, left: Left, right: Right }) => (
-          <ColumnsBlock layout={layout} left={<Left minEmptyHeight={72} />} right={<Right minEmptyHeight={72} />} />
+        render: ({ layout, left, middle, right }) => {
+          const zones = { left, middle, right }
+          return (
+            <ColumnsBlock
+              columns={newsletterColumnSides(layout).map((side) => {
+                const Zone = zones[side]
+                return <Zone key={side} minEmptyHeight={72} />
+              })}
+              layout={layout}
+            />
+          )
+        },
+        // Three columns falling to two keep the middle's blocks, after the left's (`updateNewsletterBlock`).
+        resolveData: ({ props }) => (props.layout === 'thirds' || props.middle.length === 0 ? { props }
+          : { props: { ...props, left: [...props.left, ...props.middle], middle: [] } }),
+      },
+      Section: {
+        defaultProps: { background: NEWSLETTER_DEFAULT_BAND, blocks: [] },
+        fields: {
+          background: colour(words.section.background),
+          // A band sits in the email itself; it holds blocks and Columns, never another band.
+          blocks: { disallow: ['Section'], type: 'slot' },
+        },
+        label: words.blocks.Section,
+        render: ({ background, blocks: Blocks }) => (
+          <Section background={background}><Blocks minEmptyHeight={72} /></Section>
         ),
       },
       Divider: { fields: {}, label: words.blocks.Divider, render: () => <DividerBlock /> },

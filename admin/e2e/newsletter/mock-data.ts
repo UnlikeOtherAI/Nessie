@@ -144,6 +144,7 @@ const everyBlock = (): NewsletterEmailDocument => ({
         id: 'Columns-gift',
         layout: 'equal',
         left: [{ props: { align: 'left', id: 'Heading-gift-2', level: 'h2', text: 'Order by 15 December' }, type: 'Heading' }],
+        middle: [],
         right: [{
           props: { align: 'left', id: 'Button-gift-2', label: 'Order a box', url: 'https://acmecoffee.cz/shop/gift-boxes' },
           type: 'Button',

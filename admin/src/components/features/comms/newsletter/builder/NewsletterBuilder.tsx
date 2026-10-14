@@ -11,8 +11,6 @@ import '@puckeditor/core/no-external.css'
 
 import {
   useNewsletterSettings,
-  useNewsletterTemplates,
-  useSaveNewsletterTemplate,
   useUpdateNewsletterCampaign,
 } from '../../../../../facades/comms-newsletter/hooks'
 import { SaveTemplateDialog } from '../CampaignDialogs'
@@ -45,8 +43,6 @@ const Editor = ({ campaign, document, initialDesignerOpen, onChange, onDone, onR
   const { t } = useTranslation('commsNewsletter')
   const team = useNewsletterTeam()
   const settings = useNewsletterSettings()
-  const templates = useNewsletterTemplates()
-  const saveTemplate = useSaveNewsletterTemplate()
   const pictures = useNewsletterPictures()
   const { dictionary, words } = useBuilderWords(team.name)
   const config = useMemo(() => createBuilderConfig(words), [words])
@@ -123,12 +119,7 @@ const Editor = ({ campaign, document, initialDesignerOpen, onChange, onDone, onR
         open={dialog === 'preview'}
         pictureUrl={pictures.urlFor}
       />
-      <SaveTemplateDialog
-        existingNames={(templates.data ?? []).map((template) => template.name)}
-        onClose={() => setDialog(null)}
-        onSave={(name) => { saveTemplate.mutate({ content: document, name }); setDialog(null) }}
-        open={dialog === 'template'}
-      />
+      <SaveTemplateDialog content={document} onClose={() => setDialog(null)} open={dialog === 'template'} />
     </BuilderCanvasProvider>
   )
 }

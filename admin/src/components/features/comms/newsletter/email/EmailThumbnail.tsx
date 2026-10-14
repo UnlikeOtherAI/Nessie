@@ -10,12 +10,16 @@ import {
 import { EmailHtmlFrame } from './EmailHtmlFrame'
 import { useEmailPreviewContext } from './useEmailPreviewContext'
 
-const SCALE = 0.25
-const HEIGHT = 110
+/** A thumbnail's box: a little taller than wide, as a page is. */
+export const EMAIL_THUMBNAIL_SIZE = { height: 188, width: 150 } as const
+
+// Laid out at a desktop's width, as Preview does: at the card's own width the email would stack for a phone.
+const LAYOUT_WIDTH = NEWSLETTER_EMAIL_METRICS.width + NEWSLETTER_EMAIL_METRICS.pagePadding * 2
+const SCALE = EMAIL_THUMBNAIL_SIZE.width / LAYOUT_WIDTH
 
 /**
- * The email drawn small but true — the real thing at a quarter size, clipped
- * to a card — so a template or a draft is picked by look, not by name.
+ * The email drawn small but true — the real thing at under a quarter size,
+ * clipped to a card — so a template or a draft is picked by look, not by name.
  */
 export const EmailThumbnail = ({ document, pictureUrl, sent }: {
   document: NewsletterEmailDocument
@@ -29,9 +33,9 @@ export const EmailThumbnail = ({ document, pictureUrl, sent }: {
     <div
       aria-hidden="true"
       className="overflow-hidden rounded bg-[color:var(--overlay-weak)]"
-      style={{ height: HEIGHT, width: NEWSLETTER_EMAIL_METRICS.width * SCALE }}
+      style={EMAIL_THUMBNAIL_SIZE}
     >
-      <EmailHtmlFrame html={html} scale={SCALE} title={t('preview.title')} width={NEWSLETTER_EMAIL_METRICS.width} />
+      <EmailHtmlFrame html={html} scale={SCALE} title={t('preview.title')} width={LAYOUT_WIDTH} />
     </div>
   )
 }

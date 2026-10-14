@@ -1,13 +1,10 @@
-import { useId, useState, type FormEvent, type ReactNode } from 'react'
+import { useId, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   NEWSLETTER_LIMITS,
-  emptyNewsletterDocument,
   type CommsContactList,
   type NewsletterCampaignStart,
   type NewsletterCampaignSummary,
-  type NewsletterEmailDocument,
-  type NewsletterSendContext,
 } from '@nessie/schemas'
 
 import {
@@ -15,56 +12,23 @@ import {
   useNewsletterCampaign,
   useNewsletterTemplates,
 } from '../../../../facades/comms-newsletter/hooks'
-import { Icon } from '../../../primitives/icons'
-import { SectionLabel } from '../../../primitives/SectionLabel'
 import { Dialog } from '../../../shared/Dialog'
 import { FormActions, FormError } from '../../../shared/FormActions'
 import { Input, Select } from '../../../shared/FormControls'
 import { FormField } from '../../../shared/FormField'
 import { DeleteTemplateDialog } from './CampaignDialogs'
-import { EmailThumbnail } from './email/EmailThumbnail'
+import { useNewsletterLayouts } from './email/layouts'
 import { useNewsletterPresets } from './email/presets'
 import { useNewsletterRefusal } from './newsletter-errors'
-
-const BLANK = 'blank'
-const PAST = 'past'
-const presetKey = (id: string) => `preset:${id}`
-const templateKey = (id: string) => `template:${id}`
-
-/** One starting point, drawn small: a label over a hidden radio, so the card is what a person presses. */
-const StartCard = ({ action, content, name, onSelect, selected, sent, value }: {
-  /** A control that belongs to the card but is not the choice: a saved template's Delete. */
-  action?: ReactNode
-  content: NewsletterEmailDocument
-  name: string
-  onSelect: () => void
-  selected: boolean
-  sent?: NewsletterSendContext | null
-  value: string
-}) => (
-  <div className="relative">
-    <label
-      className={[
-        'grid cursor-pointer gap-2 rounded-md border p-2 text-left transition-colors',
-        selected ? 'border-[color:var(--accent)] bg-[color:var(--accent-soft)]'
-          : 'border-[color:var(--sep)] hover:bg-[color:var(--overlay-weak)]',
-      ].join(' ')}
-    >
-      <input checked={selected} className="sr-only" name="start" onChange={onSelect} type="radio" value={value} />
-      <EmailThumbnail document={content} sent={sent} />
-      <span className={`truncate text-sm text-[color:var(--tx)] ${action ? 'pr-8' : ''}`}>{name}</span>
-    </label>
-    {action ? <span className="absolute bottom-1 right-1">{action}</span> : null}
-  </div>
-)
+import { BLANK, PAST, StartingPoints, layoutKey, presetKey, templateKey } from './StartingPoints'
 
 /**
- * New campaign: a name for the team, who it goes to, and what to start from.
- * The starting points are drawn small but true, so a person picks by look;
- * Blank is one of them, because an empty email is a real choice, not a failure
- * to choose. Nessie's presets are written here in the reader's language and
- * sent as the new campaign's email; the team's saved templates and its past
- * campaigns are named, and the server copies them.
+ * New campaign: a name for the team, who it goes to, and what to start from
+ * (`StartingPoints`). Blank is a starting point, because an empty email is a
+ * real choice, not a failure to choose. Nessie's layouts and designs are
+ * written here in the reader's language and sent as the new campaign's email;
+ * the team's saved templates and its past campaigns are named, and the server
+ * copies them.
  */
 export const NewCampaignDialog = ({ initialListId, lists, onClose, onCreated, pastCampaigns }: {
   initialListId?: string | null
@@ -76,6 +40,7 @@ export const NewCampaignDialog = ({ initialListId, lists, onClose, onCreated, pa
 }) => {
   const { t } = useTranslation('commsNewsletter')
   const refusal = useNewsletterRefusal()
+  const layouts = useNewsletterLayouts()
   const presets = useNewsletterPresets()
   const templates = useNewsletterTemplates()
   const create = useCreateNewsletterCampaign()
@@ -95,8 +60,9 @@ export const NewCampaignDialog = ({ initialListId, lists, onClose, onCreated, pa
 
   const startFrom = (): NewsletterCampaignStart => {
     if (chosen === PAST && pastId) return { campaignId: pastId, kind: 'campaign' }
-    const preset = presets.find((row) => presetKey(row.id) === chosen)
-    if (preset) return { content: preset.content, kind: 'content' }
+    const written = [...layouts.map((row) => ({ content: row.content, key: layoutKey(row.id) })),
+      ...presets.map((row) => ({ content: row.content, key: presetKey(row.id) }))].find((row) => row.key === chosen)
+    if (written) return { content: written.content, kind: 'content' }
     const template = saved.find((row) => templateKey(row.id) === chosen)
     return template ? { kind: 'template', templateId: template.id } : { kind: 'blank' }
   }
@@ -143,61 +109,18 @@ export const NewCampaignDialog = ({ initialListId, lists, onClose, onCreated, pa
             ))}
           </Select>
         </FormField>
-        <fieldset className="grid gap-3">
-          <legend className="form-field-label">{t('new.startFrom')}</legend>
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-            <StartCard content={emptyNewsletterDocument()} name={t('new.blank')} onSelect={() => setStart(BLANK)}
-              selected={chosen === BLANK} value={BLANK} />
-            {pastCampaigns.length > 0 ? (
-              <StartCard content={past.data?.content ?? emptyNewsletterDocument()} name={t('new.pastCampaign')}
-                onSelect={() => setStart(PAST)} selected={chosen === PAST} sent={past.data?.sendContext} value={PAST} />
-            ) : null}
-            {presets.map((preset) => (
-              <StartCard content={preset.content} key={preset.id} name={preset.name}
-                onSelect={() => setStart(presetKey(preset.id))} selected={chosen === presetKey(preset.id)}
-                value={presetKey(preset.id)} />
-            ))}
-          </div>
-          {chosen === PAST ? (
-            <FormField label={t('new.pastCampaignPick')}>
-              <Select onChange={(event) => setPastId(event.target.value)} value={pastId}>
-                {pastCampaigns.map((row) => <option key={row.id} value={row.id}>{row.name}</option>)}
-              </Select>
-            </FormField>
-          ) : null}
-          {saved.length > 0 ? (
-            <>
-              <SectionLabel size="sm">{t('new.yourTemplates')}</SectionLabel>
-              <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-                {saved.map((template) => (
-                  <StartCard
-                    action={(
-                      <button
-                        aria-label={t('template.deleteNamed', { name: template.name })}
-                        className="inline-flex h-8 w-8 items-center justify-center rounded text-[color:var(--tx3)] hover:bg-[color:var(--main-hover)] hover:text-[color:var(--danger-text)]"
-                        onClick={() => setDeleting({ id: template.id, name: template.name })}
-                        type="button"
-                      >
-                        <Icon name="trash" size="sm" />
-                      </button>
-                    )}
-                    content={template.content}
-                    key={template.id}
-                    name={template.name}
-                    onSelect={() => setStart(templateKey(template.id))}
-                    selected={chosen === templateKey(template.id)}
-                    value={templateKey(template.id)}
-                  />
-                ))}
-              </div>
-            </>
-          ) : templates.isError ? (
-            <p className="text-sm text-[color:var(--danger-text)]">
-              {t('new.templatesFailed')}{' '}
-              <button className="underline" onClick={() => void templates.refetch()} type="button">{t('actions.retry')}</button>
-            </p>
-          ) : null}
-        </fieldset>
+        <StartingPoints
+          chosen={chosen}
+          layouts={layouts}
+          onChoose={setStart}
+          onDeleteTemplate={setDeleting}
+          onPastId={setPastId}
+          past={past.data ? { content: past.data.content, sent: past.data.sendContext } : null}
+          pastCampaigns={pastCampaigns}
+          pastId={pastId}
+          presets={presets}
+          templates={{ failed: templates.isError, onRetry: () => void templates.refetch(), saved }}
+        />
         <FormError>{error}</FormError>
       </form>
       <DeleteTemplateDialog onClose={() => setDeleting(null)} template={deleting} />

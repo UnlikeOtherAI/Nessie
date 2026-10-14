@@ -23,8 +23,8 @@ export type NewsletterSlot =
   | { container: 'section'; id: string }
   | { container: 'column'; id: string; side: NewsletterColumnSide }
 
-/** A Section goes only in the email itself, and a column holds only single blocks. */
-export const newsletterSlotHolds = (slot: NewsletterSlot, type: NewsletterBlockType): boolean =>
+/** A Section goes only in the email itself, and a column holds only single blocks: the kind of place decides. */
+export const newsletterSlotHolds = (slot: Pick<NewsletterSlot, 'container'>, type: NewsletterBlockType): boolean =>
   slot.container === 'root' || (type !== 'Section' && (slot.container === 'section' || type !== 'Columns'))
 
 const sameSlot = (one: NewsletterSlot, other: NewsletterSlot): boolean =>

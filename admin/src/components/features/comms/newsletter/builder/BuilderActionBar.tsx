@@ -2,11 +2,21 @@ import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ActionBar, createUsePuck, useGetPuck } from '@puckeditor/core'
 import { ArrowDown, ArrowUp } from 'lucide-react'
+import { newsletterSlotHolds, type NewsletterBlockType } from '@nessie/schemas'
 
 const usePuck = createUsePuck()
 
-/** Puck's name for the email itself as a place blocks go; a column's is `<block id>:<side>`. */
+/**
+ * Puck's name for the email itself as a place blocks go. A band's is
+ * `<block id>:blocks`, a column's `<block id>:<side>`.
+ */
 export const ROOT_ZONE = 'root:default-zone'
+
+/** Whether a zone takes a block of this kind: the stored email's own rule (`newsletterSlotHolds`). */
+export const zoneHolds = (zone: string, type: NewsletterBlockType): boolean => newsletterSlotHolds(
+  { container: zone === ROOT_ZONE ? 'root' : zone.endsWith(':blocks') ? 'section' : 'column' },
+  type,
+)
 
 /**
  * The bar over the selected block: Puck's own (its name, duplicate, remove,
