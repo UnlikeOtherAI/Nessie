@@ -445,7 +445,7 @@ export const refreshAppConnectionCapabilities = async (
     connectionId,
     {
       probeUserId: ctx.actorContext.actor.actorId,
-        probeTeamId: ctx.actorContext.tenant.teamId,
+      probeTeamId: ctx.actorContext.tenant.teamId,
       secretResolver: ctx.secretResolver,
       managerFactory: ctx.managerFactory,
     },

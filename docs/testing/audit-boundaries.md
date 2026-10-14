@@ -7,6 +7,11 @@ implementation does not close a master checkbox before integration and validatio
 
 ## Contracts
 
+- N-02 (document lane): streams retain the original UOA assertion and selected
+  team. Canonical live authority precedes page access under the existing TTL;
+  denial or outage ends the stream so the existing EOF retry and REST catch-up
+  recover a final suppressed event without requiring another notification.
+
 - N-20: request diagnostics redact callback path credentials and OAuth query
   tokens, codes and state. Unknown-route responses use the same URL redactor.
 - N-21/N-22: board provider HEAD/POST callbacks are public to the session hook,
@@ -33,6 +38,9 @@ implementation does not close a master checkbox before integration and validatio
   their expected-version basis after locking, and roll back every version,
   publication pointer and staged-file binding if a later CAS refuses. The
   caller receives stale only after rollback, so staged-file cleanup is safe.
+- N-63: native writers lock source policies before page and attachment rows.
+  Paired writes acquire one globally sorted union of all mapped-page owners,
+  then revalidate ownership after row locking; an ownership change aborts.
 - N-43: the designer's connector metadata uses the same selected-team reach
   as Apps. Own personal, admitted shared and selected-team connectors remain
   discoverable; sibling and unbound MCP rows are excluded, including for admins.
