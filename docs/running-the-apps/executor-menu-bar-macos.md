@@ -324,6 +324,9 @@ existing runtime; personal authentication still refuses the unverified context.
 assembles a separate root-owned custody payload and never installs it. Release
 output additionally requires a matching `NESSIE_EXECUTOR_INSTALLER_SIGNING_IDENTITY`
 of type Developer ID Installer, notarization and Gatekeeper install assessment.
+Use the finalized runtime under the built app's `Contents/Resources/executor-runtime`,
+not the intermediate pre-signing runtime. Development DMGs finalize that layout
+without signing; native publisher checks still categorically reject activation.
 The existing unsigned-development opt-in produces a conspicuously marked candidate
 that must not be installed or published. The Application and Installer certificates
 are external prerequisites for successful signed installed verification.
