@@ -179,4 +179,10 @@ test('personal ChatGPT console transports are strict public intent/status, never
   assert.equal(PersonalChatgptConsoleOperationSchema.safeParse({ operation: 'disconnect', intent }).success, false)
   assert.equal(PersonalChatgptConsoleOperationSchema.safeParse({ operation: 'disconnect',
     intent: { ...intent, profileId: id } }).success, true)
+  const background = { operation: 'background-consent', intent: { ...intent, profileId: id },
+    enabled: true, expectedRevision: null }
+  assert.equal(PersonalChatgptConsoleOperationSchema.safeParse(background).success, true)
+  assert.equal(PersonalChatgptConsoleOperationSchema.safeParse({ ...background, intent }).success, false)
+  assert.equal(PersonalChatgptConsoleOperationSchema.safeParse({ ...background, expectedRevision: 0 }).success, false)
+  assert.equal(PersonalChatgptConsoleOperationSchema.safeParse({ ...background, accessToken: 'secret' }).success, false)
 })

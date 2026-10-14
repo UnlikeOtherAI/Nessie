@@ -33,6 +33,7 @@ const fixture = async () => {
   const source = { kind: 'chatgpt' as const, processing: 'openai_cloud' as const,
     billingSource: 'personal_plan' as const, profileId: key.profileId, accountGeneration: 1, consentRevision: 1 }
   let failAckPublication = false
+  let backgroundRevision: number | null = null
   const mutation: PersonalStateMutation = { root, durability: 'process_crash' as const,
     ensureDirectory: async (path: string) => {
       if (path !== root) await mutation.ensureDirectory(dirname(path))
@@ -70,6 +71,7 @@ const fixture = async () => {
     return { acknowledged: true as const }
   }
   const create = (current = context) => new ChatgptReceiptCustody({ mutation, context: current, key,
+    backgroundConsentRevision: async () => backgroundRevision,
     accountGeneration: 1, consentRevision: 1, security, canForget: async () => allowForget,
     api: { resultReceipt: input => {
       outcomeDeliveries += 1
@@ -107,6 +109,7 @@ const fixture = async () => {
       capability: { ...localResult().capability, model: origin.attempt.modelName, provider: 'executor/chatgpt' },
       modelDigest: origin.attempt.modelDigest, usage: { inputTokens: null, outputTokens: null } } })
   return { root, custody, create, context, source, incoming, receipt, envelopes, confirmations,
+    background: (revision: number | null) => { backgroundRevision = revision },
     statusEnvelopes, outcomeDeliveries: () => outcomeDeliveries,
     serverAck: (digest: string | null) => { serverDigest = digest },
     failAckPublication: () => { failAckPublication = true },
@@ -115,6 +118,26 @@ const fixture = async () => {
     forget: () => { allowForget = true }, offline: () => { failDelivery = true },
     clean: () => rm(root, { recursive: true, force: true }) }
 }
+
+test('new background origins need current local consent while original receipts survive its withdrawal', async () => {
+  const f = await fixture()
+  try {
+    const origin = f.incoming()
+    origin.attempt.personalAuthority.origin = { kind: 'background',
+      authorizingUserId: f.context.principal.ownerUserId, automationId: randomUUID(), authorizationRevision: 1,
+      rootRunId: origin.attempt.runId, backgroundConsentRevision: 7 }
+    await assert.rejects(f.custody.transport.retainAttempt(origin), /custody_unavailable/u)
+    f.background(7)
+    await f.custody.transport.retainAttempt(origin)
+    await f.custody.transport.prepareInvocation({ attemptId: origin.attempt.attemptId,
+      dispatchFence: origin.dispatchFence })
+    f.background(8)
+    await assert.rejects(f.custody.transport.retainAttempt({ ...origin, attempt: { ...origin.attempt,
+      attemptId: randomUUID() } }), /custody_unavailable/u)
+    await f.custody.transport.result(f.receipt(origin))
+    assert.equal(f.envelopes.length, 1)
+  } finally { await f.clean() }
+})
 
 test('original host epochs survive restart and receipts are freshly signed for the exact original body', async () => {
   const f = await fixture()

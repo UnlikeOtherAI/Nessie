@@ -35,7 +35,9 @@ export const createChatgptBackend = (auth: ChatgptAuthProvider, options: {
           lease = await auth.acquireAccess({ purpose: 'discovery', source, signal: AbortSignal.timeout(10_000) })
           const inventory = await readChatgptModels(source, lease, options.fetchImpl)
           if (inventory.unsupportedModelIds.length) options.onUnavailable?.(source, 'chatgpt_unsupported_capability')
-          return inventory.models
+          const backgroundConsentRevision = await auth.backgroundConsentRevision?.(source) ?? null
+          return inventory.models.map(model => ({ ...model,
+            personalBackgroundConsentRevision: backgroundConsentRevision }))
         } catch (error) {
           options.onUnavailable?.(source, error instanceof ChatgptError ? error.code : 'chatgpt_unavailable')
           return []
@@ -61,7 +63,8 @@ export const createChatgptBackend = (auth: ChatgptAuthProvider, options: {
       if (!ready.some((candidate) => sameChatgptSource(source, candidate))) {
         throw new ChatgptError('chatgpt_needs_sign_in', 'not_sent')
       }
-      const lease = await auth.acquireAccess({ purpose: 'inference', source, signal: input.signal, attempt: input.attempt })
+      const lease = await auth.acquireAccess({ purpose: 'inference', source,
+        signal: input.signal, attempt: input.attempt })
       let generationStarted = false
       try {
         const inventory = await readChatgptModels(source, lease, options.fetchImpl)

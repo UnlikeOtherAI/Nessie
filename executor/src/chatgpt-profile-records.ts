@@ -1,12 +1,13 @@
 import { z } from 'zod'
 import {
   PersonalChatgptProfileStatusSchema, PersonalInferencePrincipalSchema,
-  type PersonalChatgptProfileStatus,
+  type PersonalChatgptProfileStatus, type ExecutorInferenceSource,
 } from '@nessie/schemas'
 import { CHATGPT_ISSUER } from './chatgpt-oauth-provider.js'
 
 /** Local OpenAI registration mapping is distinct from UOA human authority. */
-export const ChatgptProfileRecordSchema = PersonalChatgptProfileStatusSchema.extend({
+export const ChatgptProfileRecordSchema = PersonalChatgptProfileStatusSchema
+  .omit({ backgroundConsentRevision: true }).extend({
   format: z.literal(1), revision: z.number().int().nonnegative(),
   accountGeneration: z.number().int().positive(), consentRevision: z.number().int().positive(),
   principal: PersonalInferencePrincipalSchema.nullable(),
@@ -23,6 +24,13 @@ export const ChatgptProfileRecordSchema = PersonalChatgptProfileStatusSchema.ext
   }).strict().nullable(),
 }).strict()
 export type ChatgptProfileRecord = z.infer<typeof ChatgptProfileRecordSchema>
+
+/** Account/disclosure identity is independent of the local background permission. */
+export const chatgptProfileSource = (profile: ChatgptProfileRecord):
+Extract<ExecutorInferenceSource, { kind: 'chatgpt' }> => ({
+  kind: 'chatgpt', processing: 'openai_cloud', billingSource: 'personal_plan', profileId: profile.profileId,
+  accountGeneration: profile.accountGeneration, consentRevision: profile.consentRevision,
+})
 
 const Token = z.string().min(1).max(128 * 1024)
 export const ChatgptTokenRecordSchema = z.object({

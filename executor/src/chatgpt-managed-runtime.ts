@@ -5,7 +5,7 @@ import { withManagedLinuxInventory, type ManagedLinuxInventory } from './managed
 import { PersonalInferenceGuard } from './personal-inference-guard.js'
 import { PersonalInferenceProtectionError } from './personal-inference-paths.js'
 import { createPersonalStateMutation, type PersonalStateMutation } from './personal-state-mutation.js'
-import type { ChatgptProfileRecord } from './chatgpt-profile-records.js'
+import { chatgptProfileSource, type ChatgptProfileRecord } from './chatgpt-profile-records.js'
 import { ChatgptProfileStore } from './chatgpt-profile-store.js'
 import type { ChatgptCredentialAuthority } from './chatgpt-credential-store.js'
 import { newChatgptProfileKey, readChatgptProfileKey, saveNewChatgptProfileKey } from './chatgpt-profile-key.js'
@@ -103,7 +103,7 @@ const admit = async (profile: ChatgptProfileRecord, principal: PersonalInference
       return true
     } })
     await admitted.activate({ profileId: profile.profileId, principal,
-      backgroundConsentRevision: null }, async () => {
+      inferenceSource: chatgptProfileSource(profile), backgroundConsentRevision: null }, async () => {
       activated = await store.update(profile.profileId, (prior) => {
         if (!prior || prior.revision !== profile.revision || prior.accountGeneration !== profile.accountGeneration
           || prior.consentRevision !== profile.consentRevision || prior.publicKey !== profile.publicKey) return fail()

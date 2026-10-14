@@ -18,6 +18,8 @@ export type ChatgptAccessLease = {
  */
 export type ChatgptAuthProvider = {
   listReadyProfiles: () => Promise<ChatgptInferenceSource[]>
+  /** Public native permission metadata; absence means background is denied. */
+  backgroundConsentRevision?: (source: ChatgptInferenceSource) => Promise<number | null>
   acquireAccess: (input: ({
     purpose: 'discovery'
   } | {

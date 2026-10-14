@@ -14,6 +14,7 @@ import { PersonalInferenceProtectionError } from './personal-inference-paths.js'
 import { executorChildCommand } from './executor-child-command.js'
 import { acquireOwnerStateLock } from './personal-admission-lock.js'
 import type { ChatgptProfileRecord } from './chatgpt-profile-records.js'
+import { profileBackgroundConsent, setChatgptBackgroundConsent } from './chatgpt-background-consent.js'
 
 type Operation = ReturnType<typeof PersonalChatgptConsoleOperationSchema.parse>
 const usage = (): never => {
@@ -185,6 +186,11 @@ export const runPersonalChatgptCli = async (args: string[]): Promise<boolean> =>
         }
         if (process.platform !== 'linux') reason = unsupported()
         else await preflight(stateDirectory, operation.intent)
+      } else if (operation.operation === 'background-consent') {
+        await setChatgptBackgroundConsent(stateDirectory, operation.intent,
+          operation.enabled, operation.expectedRevision)
+        const profile = await store.read(operation.intent.profileId)
+        if (profile) profiles = [publicChatgptProfileStatus(profile)]
       } else if (operation.operation === 'disconnect') {
         const profile = scoped.find(item => item.profileId === operation.intent.profileId)
         if (!profile) throw new PersonalInferenceProtectionError('chatgpt_operation_fenced')
@@ -260,7 +266,8 @@ export const runPersonalChatgptCli = async (args: string[]): Promise<boolean> =>
   finally { await starting?.release() }
   profiles = await Promise.all(profiles.map(async status => {
     const current = await store.read(status.profileId)
-    return current ? publicChatgptProfileStatus(current) : status
+    return current ? { ...publicChatgptProfileStatus(current),
+      backgroundConsentRevision: await profileBackgroundConsent(PersonalInferenceGuard.open(), current) } : status
   }))
   publish()
   if (stopped) {
