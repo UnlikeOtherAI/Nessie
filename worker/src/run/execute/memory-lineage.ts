@@ -30,7 +30,16 @@ export const admitRememberedThoughtLineage = async (
     if (lineage.audienceId && lineage.audienceType) {
       sink.add({ scopeId: lineage.audienceId, scopeType: lineage.audienceType })
     }
-    for (const source of lineage.sources) sink.addPrivateConversationSource(source)
+    const asker = sink.requester()
+    const ownedOrphan = asker && lineage.audienceType === 'user' && lineage.audienceId === asker.userId
+      && lineage.orphanedAudience?.type === 'channel'
+      && lineage.sources.length > 0
+      && lineage.sources.every(source => source.sourceAuthorUserId === asker.userId
+        && source.sourceChannelId === lineage.orphanedAudience?.id)
+    for (const source of lineage.sources) {
+      if (ownedOrphan) sink.addOwnedOrphanMemorySource(source, asker.userId)
+      else sink.addPrivateConversationSource(source)
+    }
     if (
       lineage.audienceType === 'channel'
       && lineage.audienceId

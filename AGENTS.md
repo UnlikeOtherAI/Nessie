@@ -970,3 +970,8 @@ project authority/deletion service; its focused worker identity gate and unchang
 resource blocks follow [personal-assistant tools](docs/standards/personal-assistant-tools.md).
 
 Common Email received setup, live private PA self discovery and explicit bound shared Review/Designer destinations with captured human membership and queued admission use the existing event engine and canonical writers; see [email triggers](docs/standards/email-triggers.md).
+
+
+Knowledge publication races, owner-memory sharing proofs and automatic-email
+prompt admission use `test:source-provenance` through Turbo with an exclusive
+migrated `DATABASE_URL`; see [source proofs](docs/standards/disclosure-boundaries.md#exact-search-and-owner-memory-source-proofs).

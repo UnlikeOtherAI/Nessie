@@ -11,6 +11,7 @@ import { mergeVersionDisclosure, persistVersionDisclosure } from './version-disc
 import { announceVersionCreated, type NativeKnowledgeProviderOptions } from './version-events.js'
 import { coreDocumentFilename } from './agent-core-contract.js'
 import { loadAmendmentBase } from './native-amendment-base.js'
+import { lockNativePage } from './native-page-lock.js'
 import type {
   AddFileVersionInput,
   CreatePageInput,
@@ -254,6 +255,7 @@ export const restoreVersion = async (
   input: RestorePageVersionInput,
 ) =>
   withVersionNumberRetry(() => prisma.$transaction(async (tx) => {
+    await lockNativePage(tx, input.organizationId, input.pageId)
     const page = await getMutablePage(tx, input.organizationId, input.pageId)
     if (!page) return null
     if (page.coreDocumentFor && input.authorType !== 'user') {
@@ -308,6 +310,7 @@ export const addFileVersion = async (
       input.attachmentId,
     )
     return prisma.$transaction(async (tx) => {
+      await lockNativePage(tx, input.organizationId, input.pageId)
       const page = await getMutablePage(tx, input.organizationId, input.pageId)
       if (!page) return null
       if (page.coreDocumentFor) {
@@ -378,6 +381,7 @@ export const updatePage = async (
   input: UpdatePageInput,
 ) =>
   withVersionNumberRetry(() => prisma.$transaction(async (tx) => {
+    await lockNativePage(tx, input.organizationId, pageId)
     const existing = await getMutablePage(tx, input.organizationId, pageId)
     if (!existing) return null
     if (existing.coreDocumentFor) {

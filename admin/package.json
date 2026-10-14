@@ -4,6 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "test:source-provenance": "node scripts/run-tests.mjs unit test/knowledge-page-editor.test.ts",
     "test:mail-reply": "node scripts/run-tests.mjs unit test/connected-mail-surface.test.ts test/agent-card-mail-fields.test.ts test/mail-reply.test.ts",
     "test:e2e:agent-documents-disclosure": "node --import tsx e2e/agent-documents-disclosure/run.mjs",
     "test:e2e:project-docs": "node e2e/project-docs/run.mjs",
