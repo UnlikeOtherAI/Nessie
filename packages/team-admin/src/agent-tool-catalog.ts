@@ -1,3 +1,4 @@
+import { mcpInstanceReachWhere, type McpInstanceReach } from '@nessie/db'
 import type { Prisma, PrismaClient } from '@prisma/client'
 import { BUILTIN_TOOL_DEFINITIONS, CAPABILITY_GRANT_DEFINITIONS } from '@nessie/runtime'
 import {
@@ -201,7 +202,7 @@ const toConnectorEntry = (
 
 export const loadAgentToolCatalog = async (
   prisma: PrismaClient,
-  input: { organizationId: string },
+  input: { organizationId: string; mcpReach?: McpInstanceReach },
 ): Promise<AgentToolCatalog> => {
   // Builtin rows exist per organization and can be switched off for the whole
   // tenant; a tool nobody has seeded yet is still available, which is what the
@@ -218,6 +219,9 @@ export const loadAgentToolCatalog = async (
       where: {
         handlerKind: { not: 'builtin' },
         organizationId: input.organizationId,
+        OR: [{ mcpInstanceId: null, handlerKind: { not: 'mcp' } }, ...(input.mcpReach ? [{ mcpInstance: { is: {
+          organizationId: input.organizationId, ...mcpInstanceReachWhere(input.mcpReach),
+        } } }] : [])],
       },
       select: CONNECTOR_ENTRY_SELECT,
       orderBy: { label: 'asc' },

@@ -24,7 +24,9 @@ dbTest('public callbacks preserve signed formatting and remain globally rate lim
   registerBoardSourceAdaptersFromEnv({ NESSIE_BOARD_LINEAR_WEBHOOK_SECRET: secret })
   let authenticated = 0
   registerGlobalAuthHook(app, { prisma, authenticateRequest: (async () => { authenticated += 1; return null }) as never,
-    config: { api: { rateLimit: { boardSourceWebhookIp: { max: 1, windowMs: 60_000 }, publicRouteIp: { max: 2, windowMs: 60_000 } } } } as never,
+    config: { api: { rateLimit: {
+      boardSourceWebhookIp: { max: 1, windowMs: 60_000 }, publicRouteIp: { max: 2, windowMs: 60_000 },
+    } } } as never,
     rateLimiter: new RateLimiter(prisma, { error: () => {} }),
   })
   registerRawBodyJsonParser(app)

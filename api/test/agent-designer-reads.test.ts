@@ -36,6 +36,10 @@ const ownerUserId = `00000000-0000-4000-8000-${suite}00000010`
 const memberUserId = `00000000-0000-4000-8000-${suite}00000011`
 const orgOwnerUserId = `00000000-0000-4000-8000-${suite}00000012`
 
+const catalogueReach = {
+  userId: ownerUserId, teamIds: [teamId], projectIds: [projectId], channelIds: [publicChannelId],
+}
+
 const teamOwnedAgentId = `00000000-0000-4000-8000-${suite}00000020`
 const privateAgentId = `00000000-0000-4000-8000-${suite}00000021`
 const systemAgentId = `00000000-0000-4000-8000-${suite}00000022`
@@ -214,7 +218,7 @@ dbTest('an agent in another organization is not readable', async () => {
   })
 })
 
-const seedRegistryEntry = (
+const seedRegistryEntry = async (
   prisma: PrismaClient,
   input: {
     id: string
@@ -227,9 +231,23 @@ const seedRegistryEntry = (
     source?: 'mcp_remote' | 'executor'
     status?: 'active' | 'pending_review' | 'disabled'
   },
-) =>
-  prisma.toolRegistryEntry.create({
+) => {
+  const isConnector = (input.handlerKind ?? 'mcp') === 'mcp'
+  let mcpInstanceId: string | null = null
+  if (isConnector) {
+    const catalog = await prisma.mcpCatalogEntry.create({ data: {
+      organizationId: input.organizationId, name: 'catalog-' + input.id, label: 'Catalogue fixture',
+      description: '', protocol: 'http', authMethod: 'none', authConfig: {}, defaultTransportConfig: {},
+      createdBy: ownerUserId,
+    } })
+    mcpInstanceId = (await prisma.mcpServerInstance.create({ data: {
+      organizationId: input.organizationId, catalogEntryId: catalog.id, scopeType: 'organization',
+      scopeId: input.organizationId, installedBy: ownerUserId,
+    } })).id
+  }
+  return prisma.toolRegistryEntry.create({
     data: {
+      mcpInstanceId,
       description: input.description ?? 'Create a ticket in the tracker.',
       enabled: input.enabled ?? true,
       handlerKind: input.handlerKind ?? 'mcp',
@@ -252,9 +270,11 @@ const seedRegistryEntry = (
     },
   })
 
+}
+
 dbTest('the catalogue lists a live connector and can emit no secret', async () => {
   await withDb(async (prisma) => {
-    const before = await loadAgentToolCatalog(prisma, { organizationId: orgId })
+    const before = await loadAgentToolCatalog(prisma, { organizationId: orgId, mcpReach: catalogueReach })
     assert.equal(
       before.togglable.some((entry) => entry.key === connectorEntryId),
       false,
@@ -282,7 +302,7 @@ dbTest('the catalogue lists a live connector and can emit no secret', async () =
       organizationId: otherOrgId,
     })
 
-    const after = await loadAgentToolCatalog(prisma, { organizationId: orgId })
+    const after = await loadAgentToolCatalog(prisma, { organizationId: orgId, mcpReach: catalogueReach })
     const connector = after.togglable.find((entry) => entry.key === connectorEntryId)
     assert.ok(connector, 'the new connector row is in the catalogue')
     // Non-explicit shared rows are default-on in the worker; a draft may deny.
@@ -357,7 +377,7 @@ dbTest('the catalogue lists a live connector and can emit no secret', async () =
 
 dbTest('personal-assistant-only and explicit-grant builtins are named, not offered', async () => {
   await withDb(async (prisma) => {
-    const catalogue = await loadAgentToolCatalog(prisma, { organizationId: orgId })
+    const catalogue = await loadAgentToolCatalog(prisma, { organizationId: orgId, mcpReach: catalogueReach })
     const restricted = new Map(
       catalogue.restricted.map((entry) => [entry.key, entry.restriction]),
     )
@@ -401,7 +421,7 @@ dbTest('a builtin disabled for the organization is named as switched off, never 
       },
     })
     try {
-      const catalogue = await loadAgentToolCatalog(prisma, { organizationId: orgId })
+      const catalogue = await loadAgentToolCatalog(prisma, { organizationId: orgId, mcpReach: catalogueReach })
       assert.equal(
         catalogue.togglable.some((tool) => tool.key === 'web_search'),
         false,
@@ -431,7 +451,7 @@ dbTest('a machine operation and an inactive app tool are named with why, never o
     await seedRegistryEntry(prisma, {
       enabled: false, id: offId, label: `Off tool ${suite}`, organizationId: orgId,
     })
-    const catalogue = await loadAgentToolCatalog(prisma, { organizationId: orgId })
+    const catalogue = await loadAgentToolCatalog(prisma, { organizationId: orgId, mcpReach: catalogueReach })
     const restricted = new Map(catalogue.restricted.map((entry) => [entry.key, entry]))
     assert.equal(restricted.get(machineId)?.restriction, 'machine_operation')
     assert.equal(restricted.get(machineId)?.group, 'Computers')

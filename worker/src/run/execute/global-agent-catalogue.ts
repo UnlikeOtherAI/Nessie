@@ -1,3 +1,4 @@
+import { loadAgentToolCatalogForActor } from '@nessie/mcp-manage'
 import type { SubscriptionSecretStore } from '@nessie/model-subscriptions'
 import type { PrismaClient } from '@prisma/client'
 import { loadConfig } from '@nessie/config'
@@ -9,7 +10,6 @@ import {
   getGlobalAgentBlueprint,
   ledgerAgentModelCatalogRequestHeaders,
   listAgentModelOptionsForUser,
-  loadAgentToolCatalog,
   resolveAgentAvatarStyleSafely,
 } from '@nessie/team-admin'
 
@@ -71,9 +71,7 @@ export const loadGlobalAgentCatalogueBlock = async (
     : 'read_only'
 
   const [catalogue, executors, modelOptions, avatarStyle] = await Promise.all([
-    loadAgentToolCatalog(prisma, {
-      organizationId: context.channel.organizationId,
-    }),
+    loadAgentToolCatalogForActor(prisma, input.actorContext),
     // Best-effort in exactly the model catalogue's sense: a design
     // conversation is still worth having when a read fails, and `null` is the
     // block's own word for "could not be read", never for "there are none".

@@ -4,6 +4,37 @@ import vm from 'node:vm'
 import { callbackPage } from '../src/routes/board-sources/callback-page.js'
 import { resolveAdminOrigin } from '../src/lib/admin-origin.js'
 
+test('Trello clears its fragment and hands off only to the trusted opener, then requires an exact acknowledgement', () => {
+  const messages: unknown[] = []
+  let listener!: (event: Record<string, unknown>) => void
+  let cleared = false, closed = false
+  const status = { textContent: '' }
+  const opener = { postMessage: (body: unknown, origin: string) => {
+    assert.equal(cleared, true)
+    messages.push({ body, origin })
+  } }
+  const page = callbackPage(false, 'Pending', 'https://admin.example', '')
+  const script = page.match(/<script>([\s\S]*?)<\/script>/)?.[1]
+  assert.ok(script)
+  vm.runInNewContext(script, { URLSearchParams, history: { replaceState: () => { cleared = true } },
+    document: { getElementById: () => status }, window: {
+      location: { pathname: '/callback', hash: '#state=attempt&token=synthetic-fixture' }, opener,
+      addEventListener: (_name: string, callback: typeof listener) => { listener = callback },
+      removeEventListener: () => {}, close: () => { closed = true },
+    } })
+  assert.deepEqual(JSON.parse(JSON.stringify(messages)), [{ body: {
+    source: 'nessie-board-source', phase: 'trello-token', state: 'attempt', token: 'synthetic-fixture',
+  }, origin: 'https://admin.example' }])
+  const data = { source: 'nessie-board-source', phase: 'trello-result', state: 'attempt', ok: true }
+  listener({ source: {}, origin: 'https://admin.example', data })
+  listener({ source: opener, origin: 'https://foreign.example', data })
+  listener({ source: opener, origin: 'https://admin.example', data: { ...data, state: 'other' } })
+  assert.equal(closed, false)
+  listener({ source: opener, origin: 'https://admin.example', data })
+  assert.equal(closed, true)
+  assert.equal(status.textContent, 'Connected. You can close this window.')
+})
+
 test('split-origin callback posts only to the trusted admin and echoes its exact attempt', () => {
   const messages: unknown[] = []
   const page = callbackPage(true, 'Connected', 'https://admin.example', 'synthetic-attempt')

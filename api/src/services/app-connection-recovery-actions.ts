@@ -36,8 +36,8 @@ export const submitAppConnectionRequestSecret = async (prisma: PrismaClient,
     }
     if (['oauth2', 'none'].includes(selected.catalogEntry.authMethod)) refuse('Use the app’s sign-in flow instead.')
     const access = await resolveMcpUserAccess(client, context.actorContext.tenant.organizationId,
-      context.actorContext.actor.actorId, context.actorContext.tenant.teamId ?? null)
-    access.role = isAdminActor(context.actorContext) ? 'admin' : 'member'
+      context.actorContext.actor.actorId, context.actorContext.tenant.teamId ?? null,
+      isAdminActor(context.actorContext) ? 'admin' : 'member')
     await storeInstanceSecret(tx, context.oauth.secretStore, { instance: selected,
       userId: context.actorContext.actor.actorId, access,
       authMethod: selected.catalogEntry.authMethod, authConfig: selected.catalogEntry.authConfig, secret })

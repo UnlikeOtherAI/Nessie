@@ -1,3 +1,4 @@
+import { admitVersionAttachmentInTransaction } from './version-attachment-ownership.js'
 import { createHash } from 'node:crypto'
 
 import { Prisma, type PrismaClient } from '@prisma/client'
@@ -33,6 +34,7 @@ const bindCoreAttachment = async (
   pageId: string,
   organizationId: string,
 ): Promise<void> => {
+  await admitVersionAttachmentInTransaction(tx, organizationId, attachmentId)
   const bound = await tx.attachment.updateMany({
     data: { knowledgePageId: pageId },
     where: { id: attachmentId, organizationId, OR: [{ knowledgePageId: null }, { knowledgePageId: pageId }] },

@@ -1,3 +1,4 @@
+import { lockAttachmentOwnershipInTransaction } from '@nessie/db'
 import type { Prisma } from '@prisma/client'
 
 /** Link the sender's finished uploads before the message and its wake become visible. */
@@ -8,6 +9,7 @@ export const linkMessageAttachments = async (tx: Prisma.TransactionClient, input
   messageId: string
 }): Promise<number> => {
   if (!input.attachmentIds?.length) return 0
+  await lockAttachmentOwnershipInTransaction(tx, input.organizationId, input.attachmentIds)
   // File-node versions have no Attachment relation; exclude their exact IDs
   // before the conditional claim alongside scalar ownership markers.
   const versions = await tx.knowledgePageVersion.findMany({

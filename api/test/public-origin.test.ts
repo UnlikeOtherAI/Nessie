@@ -16,6 +16,31 @@ import {
 import { registerMcpOAuthRoutes } from '../src/routes/mcp/oauth.js'
 import { RateLimiter } from '../src/services/rate-limit.js'
 
+test('real Fastify local origins preserve custom ports and IPv6 without trusting spoofed proxy headers', async (t) => {
+  for (const [host, expected] of [
+    ['localhost:5584', 'http://localhost:5584'],
+    ['[::1]:5584', 'http://[::1]:5584'],
+    ['localhost:80', 'http://localhost'],
+  ]) {
+    const app = Fastify({ trustProxy: false })
+    t.after(() => app.close())
+    app.get('/', (request) => ({ origin: resolvePublicOrigin(request, { mode: 'local', api: {} } as never) }))
+    const response = await app.inject({ url: '/', headers: {
+      // eslint-disable-next-line no-restricted-syntax -- Synthetic proxy spoofing fixture.
+      host, 'x-forwarded-host': 'attacker.example:9999', 'x-forwarded-proto': 'https',
+    } })
+    assert.equal(response.json().origin, expected)
+  }
+  const proxy = Fastify({ trustProxy: true })
+  t.after(() => proxy.close())
+  proxy.get('/', (request) => ({ origin: resolvePublicOrigin(request, { mode: 'local', api: {} } as never) }))
+  const response = await proxy.inject({ url: '/', headers: {
+    // eslint-disable-next-line no-restricted-syntax -- Synthetic proxy spoofing fixture.
+    host: 'internal:5454', 'x-forwarded-host': 'trusted.example:5584', 'x-forwarded-proto': 'https',
+  } })
+  assert.equal(response.json().origin, 'https://trusted.example:5584')
+})
+
 /**
  * Security boundary hardening (docs/plans/2026-08-13-security-boundary-hardening.md,
  * Phase 0 item 5 / Workstream 5 'origin'): the MCP OAuth start path mints the
@@ -171,7 +196,7 @@ const redirectUriOf = (body: unknown): string => {
 
 test('resolvePublicOrigin prefers the configured api.publicUrl origin', () => {
   const origin = resolvePublicOrigin(
-    { protocol: 'http', hostname: 'attacker.example' },
+    { protocol: 'http', host: 'attacker.example' },
     {
       mode: 'hosted',
       api: { publicUrl: 'https://api.nessie.works/some/path?q=1' },
@@ -184,7 +209,7 @@ test('resolvePublicOrigin fails loudly in selfHosted mode without api.publicUrl'
   assert.throws(
     () =>
       resolvePublicOrigin(
-        { protocol: 'http', hostname: 'attacker.example' },
+        { protocol: 'http', host: 'attacker.example' },
         { mode: 'selfHosted', api: {} },
       ),
     (error: unknown) =>
@@ -198,7 +223,7 @@ test('resolvePublicOrigin fails loudly in hosted mode without api.publicUrl', ()
   assert.throws(
     () =>
       resolvePublicOrigin(
-        { protocol: 'https', hostname: 'nessie.internal' },
+        { protocol: 'https', host: 'nessie.internal' },
         { mode: 'hosted', api: {} },
       ),
     PublicOriginConfigError,
@@ -209,7 +234,7 @@ test('resolvePublicOrigin rejects an unparsable configured publicUrl', () => {
   assert.throws(
     () =>
       resolvePublicOrigin(
-        { protocol: 'http', hostname: 'localhost:5454' },
+        { protocol: 'http', host: 'localhost:5454' },
         { mode: 'hosted', api: { publicUrl: 'not-a-url' } },
       ),
     PublicOriginConfigError,
@@ -218,7 +243,7 @@ test('resolvePublicOrigin rejects an unparsable configured publicUrl', () => {
 
 test('resolvePublicOrigin in local mode falls back to trust-scoped request values', () => {
   const origin = resolvePublicOrigin(
-    { protocol: 'https', hostname: 'nessie.test' },
+    { protocol: 'https', host: 'nessie.test' },
     { mode: 'local', api: {} },
   )
   assert.equal(origin, 'https://nessie.test')
@@ -234,7 +259,7 @@ test('resolvePublicOrigin in local mode falls back to trust-scoped request value
 test('resolveOptionalPublicOrigin advertises the configured origin', () => {
   assert.equal(
     resolveOptionalPublicOrigin(
-      { protocol: 'https', hostname: 'nessie.internal' },
+      { protocol: 'https', host: 'nessie.internal' },
       { mode: 'hosted', api: { publicUrl: 'https://api.example.com/ignored' } },
     ),
     'https://api.example.com',
@@ -245,7 +270,7 @@ test('resolveOptionalPublicOrigin advertises nothing when a deployment declares 
   for (const mode of ['hosted', 'selfHosted'] as const) {
     assert.equal(
       resolveOptionalPublicOrigin(
-        { protocol: 'https', hostname: 'nessie.internal' },
+        { protocol: 'https', host: 'nessie.internal' },
         { mode, api: {} },
       ),
       null,
@@ -257,7 +282,7 @@ test('resolveOptionalPublicOrigin advertises nothing when a deployment declares 
 test('resolveOptionalPublicOrigin still uses trust-scoped request values locally', () => {
   assert.equal(
     resolveOptionalPublicOrigin(
-      { protocol: 'http', hostname: '127.0.0.1:5454' },
+      { protocol: 'http', host: '127.0.0.1:5454' },
       { mode: 'local', api: {} },
     ),
     'http://127.0.0.1:5454',
@@ -268,7 +293,7 @@ test('resolveOptionalPublicOrigin still rejects a misconfigured publicUrl', () =
   assert.throws(
     () =>
       resolveOptionalPublicOrigin(
-        { protocol: 'http', hostname: 'localhost:5454' },
+        { protocol: 'http', host: 'localhost:5454' },
         { mode: 'hosted', api: { publicUrl: 'not-a-url' } },
       ),
     PublicOriginConfigError,
@@ -291,7 +316,9 @@ test('start with api.publicUrl configured ignores spoofed X-Forwarded-Proto/Host
     api: { publicUrl: 'https://api.nessie.works' },
   })
   const response = await startOAuthWith(app, {
+    // eslint-disable-next-line no-restricted-syntax -- Synthetic proxy spoofing fixture.
     'x-forwarded-proto': 'https',
+    // eslint-disable-next-line no-restricted-syntax -- Synthetic proxy spoofing fixture.
     'x-forwarded-host': 'attacker.example',
     host: 'attacker.example',
   })
@@ -309,6 +336,7 @@ test('start in selfHosted mode without api.publicUrl fails with a config error',
   const app = makeApp({ mode: 'selfHosted', api: {} })
   const response = await startOAuthWith(app, {
     host: 'attacker.example',
+    // eslint-disable-next-line no-restricted-syntax -- Synthetic proxy spoofing fixture.
     'x-forwarded-host': 'attacker.example',
   })
   assert.equal(response.statusCode, 500, response.body)
@@ -333,17 +361,18 @@ test('start in local mode ignores spoofed X-Forwarded-* on an untrusted peer', a
   // headers must NOT steer the minted origin.
   const app = makeApp({ mode: 'local', api: {} }, { trustProxy: false })
   const response = await startOAuthWith(app, {
+    // eslint-disable-next-line no-restricted-syntax -- Synthetic proxy spoofing fixture.
     'x-forwarded-proto': 'https',
+    // eslint-disable-next-line no-restricted-syntax -- Synthetic proxy spoofing fixture.
     'x-forwarded-host': 'attacker.example',
     host: 'api.example.internal:5454',
   })
   assert.equal(response.statusCode, 200, response.body)
-  // Fastify's `request.hostname` is the trusted Host *name* (no port): the
-  // minted URL is the host the browser actually used, still entirely
-  // request-header-free beyond that.
+  // Fastify's trust-scoped host retains the browser's exact port; spoofed
+  // forwarding headers on this untrusted connection do not affect it.
   assert.equal(
     redirectUriOf(response.json()),
-    'http://api.example.internal/api/mcp/oauth/callback',
+    'http://api.example.internal:5454/api/mcp/oauth/callback',
   )
   await app.close()
 })
@@ -354,7 +383,9 @@ test('start in local mode behind a trusted proxy uses the forwarded values', asy
   // Host header.
   const app = makeApp({ mode: 'local', api: {} }, { trustProxy: true })
   const response = await startOAuthWith(app, {
+    // eslint-disable-next-line no-restricted-syntax -- Synthetic proxy spoofing fixture.
     'x-forwarded-proto': 'https',
+    // eslint-disable-next-line no-restricted-syntax -- Synthetic proxy spoofing fixture.
     'x-forwarded-host': 'nessie.test',
     host: 'internal:5454',
   })

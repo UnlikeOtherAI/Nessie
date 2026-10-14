@@ -27,21 +27,27 @@ export const callbackPage = (ok: boolean, detail: string, adminOrigin: string | 
   var token = hash.get('token')
   var state = hash.get('state')
   if (token && state) {
-    fetch('/api/board-sources/connections/trello/complete', {
-      method: 'POST',
-      credentials: 'include',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ state: state, token: token }),
-    })
-      .then(function (response) {
-        document.getElementById('m').textContent = response.ok
-          ? 'Connected. You can close this window.'
-          : 'Trello did not accept that token.'
-        // Clear the fragment so the token does not linger in history.
-        history.replaceState(null, '', window.location.pathname)
-        done(response.ok)
-      })
-      .catch(function () { done(false) })
+    // The popup has no bearer session. Only the exact trusted opener can
+    // complete this token exchange through its authenticated API client.
+    history.replaceState(null, '', window.location.pathname)
+    if (window.opener && ${scriptValue(adminOrigin)}) {
+      var onResult = function (event) {
+        var data = event.data
+        if (event.source !== window.opener || event.origin !== ${scriptValue(adminOrigin)}
+          || !data || data.source !== 'nessie-board-source' || data.phase !== 'trello-result'
+          || data.state !== state || typeof data.ok !== 'boolean') return
+        window.removeEventListener('message', onResult)
+        document.getElementById('m').textContent = data.ok
+          ? 'Connected. You can close this window.' : 'Trello did not accept that token.'
+        if (data.ok) window.close()
+      }
+      window.addEventListener('message', onResult)
+      document.getElementById('m').textContent = 'Connecting…'
+      window.opener.postMessage({ source: 'nessie-board-source', phase: 'trello-token', state: state, token: token },
+        ${scriptValue(adminOrigin)})
+    } else {
+      done(false)
+    }
   } else {
     done(${ok ? 'true' : 'false'})
   }

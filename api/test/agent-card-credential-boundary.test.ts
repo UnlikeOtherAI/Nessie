@@ -12,7 +12,7 @@ dbTest('dashboard credential cards preserve the selected team through the masked
   const seed = await seedWaitingCard(prisma)
   t.after(async () => { await cleanupWaitingCard(prisma, seed); await prisma.$disconnect() })
   const source = await prisma.dashboardDataSource.create({ data: {
-    organizationId: seed.organization.id, teamId: seed.team.id, name: 'Test source', createdByType: 'user', createdById: seed.user.id,
+    organizationId: seed.organization.id, teamId: seed.team.id, name: 'Test source', createdByType: 'user', createdBy: seed.user.id,
     authorityUserId: seed.user.id, origin: 'https://synthetic.example', path: '/', outputColumns: [],
   } })
   const spec: AgentCardSpec = { schemaVersion: 1, title: 'Connect source', actions: [], blocks: [{
@@ -40,4 +40,27 @@ dbTest('dashboard credential cards preserve the selected team through the masked
     secrets: { credential: 'synthetic-credential' }, spec,
   }), /no longer exists/)
   assert.equal(writes, 1)
+})
+
+dbTest('a stale local administrator role cannot widen connector-card reach after live downgrade', async (t) => {
+  const prisma = new PrismaClient()
+  const seed = await seedWaitingCard(prisma)
+  t.after(async () => { await cleanupWaitingCard(prisma, seed); await prisma.$disconnect() })
+  await prisma.organizationMember.update({
+    where: { organizationId_userId: { organizationId: seed.organization.id, userId: seed.user.id } },
+    data: { role: 'owner' },
+  })
+  const catalog = await prisma.mcpCatalogEntry.create({ data: { organizationId: seed.organization.id,
+    name: `card-${seed.card.id}`, label: 'Card fixture', description: '', protocol: 'http',
+    authMethod: 'api_key', authConfig: {}, defaultTransportConfig: {}, createdBy: seed.user.id } })
+  const instance = await prisma.mcpServerInstance.create({ data: { organizationId: seed.organization.id,
+    catalogEntryId: catalog.id, scopeType: 'project', scopeId: seed.team.projectId, installedBy: seed.user.id } })
+  const spec: AgentCardSpec = { schemaVersion: 1, title: 'Connect', actions: [], blocks: [{
+    type: 'secret', key: 'credential', label: 'Credential',
+    destination: { kind: 'connector_credential', instanceId: instance.id },
+  }] }
+  await assert.rejects(resolveAgentCardSecretPlacements(prisma, {
+    browserCloud: {} as never, isOrganizationAdmin: false, organizationId: seed.organization.id,
+    teamId: seed.team.id, userId: seed.user.id, secrets: { credential: 'synthetic-credential' }, spec,
+  }), /do not have access/)
 })

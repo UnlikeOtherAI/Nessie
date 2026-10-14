@@ -71,3 +71,5 @@ export * from './owned-catalog/material.js'
 export * from './owned-catalog/sync.js'
 
 export * from './mcp-registry-descriptor.js'
+
+export * from './agent-tool-catalog-access.js'

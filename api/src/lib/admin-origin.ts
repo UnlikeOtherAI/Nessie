@@ -30,4 +30,3 @@ export const resolveAdminOrigin = (
   const origin = toPublicOrigin(configured)
   return origin && ADMIN_ORIGIN_PATTERN.test(origin) ? origin : null
 }
-
