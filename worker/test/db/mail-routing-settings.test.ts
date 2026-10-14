@@ -190,7 +190,8 @@ databaseTest('shared incoming actions wake their granted agent once and recheck 
   const questionProject = await prisma.project.create({ data: { organizationId: org.id,
     teamId: team.id, name: 'Customer questions' } })
   const questionChannel = await prisma.channel.create({ data: { organizationId: org.id, teamId: team.id,
-    projectId: questionProject.id, label: 'Questions', agentBindings: { create: { agentId: agent.id } } } })
+    projectId: questionProject.id, label: 'Questions', slug: 'questions',
+    agentBindings: { create: { agentId: agent.id } } } })
   const targeted = await roles(agent.id, 'draft', context, questionChannel.id)
   assert.equal(targeted?.success, true, targeted?.output)
   assert.equal(JSON.parse(targeted!.output).selectedAgent.questionChannelId, questionChannel.id)
