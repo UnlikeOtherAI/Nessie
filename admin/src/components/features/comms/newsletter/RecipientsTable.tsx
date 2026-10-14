@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import type { NewsletterRecipient, NewsletterRecipientOutcome } from '@nessie/schemas'
+import { NEWSLETTER_SEND_FAILURES, type NewsletterRecipient, type NewsletterRecipientOutcome } from '@nessie/schemas'
 
 import { Pill, type PillTone } from '../../../primitives/Pill'
 import { DataTable } from '../../../shared/DataTable'
@@ -17,6 +17,10 @@ export const OUTCOME_TONE: Record<NewsletterRecipientOutcome, PillTone> = {
  * mail server refused says why in the server's own words. A row opens the
  * person's record in the CRM, where the rest of their history is.
  */
+const FAILURE_WORDS = new Map<string, string>(
+  Object.entries(NEWSLETTER_SEND_FAILURES).map(([key, code]) => [code, key]),
+)
+
 export const RecipientsTable = ({ loading = false, onOpen, rows }: {
   loading?: boolean
   onOpen: (row: NewsletterRecipient) => void
@@ -31,7 +35,11 @@ export const RecipientsTable = ({ loading = false, onOpen, rows }: {
       return row.unsubscribe.reason ? `${scope} · ${t(`reasons.${row.unsubscribe.reason}`)}` : scope
     }
     if (row.outcome === 'bounced' && row.bounce) return t(`recipients.bounce.${row.bounce}`)
-    if (row.outcome === 'failed') return row.failure ?? ''
+    if (row.outcome === 'failed') {
+      // Nessie's own reasons are worded here; anything else is the mail server's reply, shown as it said it.
+      const own = row.failure ? FAILURE_WORDS.get(row.failure) : undefined
+      return own ? t(`recipients.failures.${own}`) : row.failure ?? ''
+    }
     return ''
   }
   const outcome = (row: NewsletterRecipient) => (

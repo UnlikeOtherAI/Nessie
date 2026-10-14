@@ -391,7 +391,12 @@
     "loading": "Loading recipients…",
     "loadFailed": "The recipients could not be loaded.",
     "more": "Show more",
-    "loadingMore": "Loading…"
+    "loadingMore": "Loading…",
+    "failures": {
+      "addressInvalid": "No se puede escribir a esta dirección",
+      "connectionLost": "La conexión con el servidor de correo se cortó dos veces",
+      "outcomeUnknown": "Entregado, pero el servidor de correo nunca respondió; no se vuelve a enviar"
+    }
   },
   "performance": {
     "rangeLabel": "Period",

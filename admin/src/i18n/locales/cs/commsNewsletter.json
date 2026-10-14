@@ -391,7 +391,12 @@
     "loading": "Loading recipients…",
     "loadFailed": "The recipients could not be loaded.",
     "more": "Show more",
-    "loadingMore": "Loading…"
+    "loadingMore": "Loading…",
+    "failures": {
+      "addressInvalid": "Na tuto adresu nejde psát",
+      "connectionLost": "Spojení s poštovním serverem se dvakrát přerušilo",
+      "outcomeUnknown": "Předáno, ale server neodpověděl; znovu se neposílá"
+    }
   },
   "performance": {
     "rangeLabel": "Period",

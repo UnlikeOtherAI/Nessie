@@ -391,7 +391,12 @@
     "loading": "Loading recipients…",
     "loadFailed": "The recipients could not be loaded.",
     "more": "Show more",
-    "loadingMore": "Loading…"
+    "loadingMore": "Loading…",
+    "failures": {
+      "addressInvalid": "An diese Adresse kann nicht geschrieben werden",
+      "connectionLost": "Die Verbindung zum Mailserver brach zweimal ab",
+      "outcomeUnknown": "Übergeben, aber der Mailserver hat nie geantwortet; wird nicht erneut gesendet"
+    }
   },
   "performance": {
     "rangeLabel": "Period",

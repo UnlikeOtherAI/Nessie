@@ -391,7 +391,12 @@
     "loading": "Loading recipients…",
     "loadFailed": "The recipients could not be loaded.",
     "more": "Show more",
-    "loadingMore": "Loading…"
+    "loadingMore": "Loading…",
+    "failures": {
+      "addressInvalid": "Non si può scrivere a questo indirizzo",
+      "connectionLost": "La connessione al server di posta si è interrotta due volte",
+      "outcomeUnknown": "Consegnato, ma il server di posta non ha mai risposto; non viene rinviato"
+    }
   },
   "performance": {
     "rangeLabel": "Period",

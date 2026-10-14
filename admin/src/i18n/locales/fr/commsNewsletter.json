@@ -391,7 +391,12 @@
     "loading": "Loading recipients…",
     "loadFailed": "The recipients could not be loaded.",
     "more": "Show more",
-    "loadingMore": "Loading…"
+    "loadingMore": "Loading…",
+    "failures": {
+      "addressInvalid": "Impossible d’écrire à cette adresse",
+      "connectionLost": "La connexion au serveur de messagerie a été coupée, deux fois",
+      "outcomeUnknown": "Remis, mais le serveur de messagerie n’a jamais répondu ; pas renvoyé"
+    }
   },
   "performance": {
     "rangeLabel": "Period",
