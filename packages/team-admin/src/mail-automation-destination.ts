@@ -1,7 +1,7 @@
 import { channelInTeamWhere } from '@nessie/db'
 import { mailAutomationAgentAuthorized } from './mail-automation-authority.js'
 import type { Prisma, PrismaClient } from '@prisma/client'
-import { isJsonRecord } from '@nessie/runtime'
+import { isJsonRecord, PreparedUoaReadExpired } from '@nessie/runtime'
 import { mailAutomationTeamSettings, type AuthorizedActionContext } from '@nessie/schemas'
 import { resolveExecutionTarget } from './trigger-core.js'
 import { prepareEmailTriggerAuthority } from './email-trigger-authority.js'
@@ -14,7 +14,8 @@ export const resolveMailRoutingDestination = async (
   const target = await resolveExecutionTarget(tx, input.agentId, input.destination)
   const channel = target && await tx.channel.findFirst({ where: { id: target.channelId,
     organizationId: input.organizationId, deletedAt: null, archivedAt: null,
-    AND: [channelInTeamWhere(input.teamId), { OR: [{ visibility: 'public' }, { members: { some: { userId: input.userId } } }] }] }, select: { id: true } })
+    AND: [channelInTeamWhere(input.teamId), { OR: [{ visibility: 'public' },
+      { members: { some: { userId: input.userId } } }] }] }, select: { id: true } })
   if (!target || !channel) throw new EmailTriggerSetupError('EMAIL_TRIGGER_DESTINATION_UNAVAILABLE',
     'Choose a readable channel in this team where the agent is already bound.')
   return target
@@ -42,7 +43,11 @@ export const withMailRoutingDestination = async <T>(prisma: PrismaClient,
       await tx.$queryRaw`SELECT id FROM mailbox_connections WHERE id = ${accountId}::uuid FOR UPDATE`
     } else await tx.$queryRaw`SELECT id FROM comms_connections WHERE id = ${accountId}::uuid FOR UPDATE`
     await tx.$queryRaw`SELECT id FROM agent_triggers WHERE id = ${input.triggerId}::uuid FOR UPDATE`
-    const current = await authority.viewer(tx as unknown as PrismaClient)
+    const current = await authority.viewer(tx as unknown as PrismaClient).catch(error => {
+      if (error instanceof PreparedUoaReadExpired) throw new EmailTriggerSetupError('EMAIL_TRIGGER_AUTHORITY_UNAVAILABLE',
+        'Current email authority must be refreshed. Try again.', 503)
+      throw error
+    })
     if (!current) throw new EmailTriggerSetupError('EMAIL_TRIGGER_UNAVAILABLE', 'Current email access is unavailable.', 404)
     const account = route['source'] === 'mailbox'
       ? await tx.mailboxConnection.findFirst({ where: { id: accountId, organizationId: input.organizationId,

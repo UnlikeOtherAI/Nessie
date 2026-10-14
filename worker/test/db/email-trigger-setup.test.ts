@@ -238,10 +238,10 @@ runDatabaseTest('the live PA setup writer stamps an exact watch and preserves le
   await prisma.queueJob.deleteMany({ where: { OR: [{ id: arrival.id }, { payload: { path: ['runId'], equals: launched.id } }] } })
   await prisma.run.update({ where: { id: launched.id }, data: { status: 'completed' } })
   const editWhere = { organizationId: organization.id, triggerId: actualReader.id }
-  await prisma.channel.update({ where: { id: unbound.id }, data: { teamId: foreign.id } })
+  await prisma.channel.update({ where: { id: unbound.id }, data: { projectId: foreignProject.id } })
   await assert.rejects(updateAgentTrigger(prisma, editWhere, { targetChannelId: unbound.id },
     { actorContext: actor, editor: { userId: user.id } }), /readable channel/)
-  await prisma.channel.update({ where: { id: unbound.id }, data: { teamId: team.id, visibility: 'private' } })
+  await prisma.channel.update({ where: { id: unbound.id }, data: { teamId: team.id, projectId: sameProject.id, visibility: 'private' } })
   await assert.rejects(updateAgentTrigger(prisma, editWhere, { targetChannelId: unbound.id },
     { actorContext: actor, editor: { userId: user.id } }), /readable channel/)
   const unchanged = await prisma.agentTrigger.findUniqueOrThrow({ where: { id: actualReader.id } })
