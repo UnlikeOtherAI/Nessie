@@ -99,6 +99,11 @@ export const publishedReviewFlow = async ({ browser, fixture, screenshots, prism
     const reader = await openReader(browser, fixture, fixture.readerToken, width)
     await reader.locator('.kb-reader').getByText(width === 1280 ? 'The launch is Friday.' : 'The launch is Monday.',
       { exact: true }).waitFor()
+    await reader.waitForFunction(() => {
+      const content = document.querySelector('.kb-reader')
+      const bounds = content?.getBoundingClientRect()
+      return content && !content.closest('[inert]') && bounds.left >= 0 && bounds.right <= innerWidth + 1
+    })
     assert(!(await reader.content()).includes(fixture.secret), 'the native reader has no private caption or pending text')
     for (const name of ['Review changes', 'Publish', 'Edit', 'History', 'Add attachment']) {
       assert.equal(await reader.getByRole('button', { name, exact: true }).count(), 0,
