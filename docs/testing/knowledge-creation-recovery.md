@@ -84,6 +84,8 @@ to the integrated editor tranche; server tests alone do not complete that flow.
 Missing or foreign-organization private owner references are refused before
 page insertion, attachment claims or source-policy acquisition, preserving the
 staged bytes. A valid owner row remains held during the creation transaction.
+The locked owner read rechecks existence and organization after any policy wait;
+a deterministic deletion-before-lock test refuses before writing a page.
 
 Source lint and whitespace verification pass. Compilation and database gate
 results remain pending until recorded after the coordinated compiler slot.

@@ -61,11 +61,18 @@ export const createPageInTransaction = async (
         where: { id: sourceOwnerId }, select: { id: true, organizationId: true },
       })
     : null
-  if (sourceOwnerId && (!sourceOwner || sourceOwner.organizationId !== input.organizationId)) {
+  if (sourceOwnerId && (!sourceOwner || sourceOwner.organizationId !== input.organizationId.toLowerCase())) {
     throw new KnowledgeConflictError('Knowledge source owner is unavailable in this organization')
   }
   await lockKnowledgeSourcePolicyAgentIdsInTransaction(tx, sourceOwner ? [sourceOwner.id] : [])
-  if (sourceOwner) await tx.$queryRaw`SELECT id FROM agents WHERE id = ${sourceOwner.id}::uuid FOR SHARE`
+  if (sourceOwner) {
+    const locked = await tx.$queryRaw<Array<{ id: string; organizationId: string }>>`
+      SELECT id, organization_id::text AS "organizationId" FROM agents
+      WHERE id = ${sourceOwner.id}::uuid FOR SHARE`
+    if (!locked[0] || locked[0].organizationId !== input.organizationId.toLowerCase()) {
+      throw new KnowledgeConflictError('Knowledge source owner is unavailable in this organization')
+    }
+  }
   await tx.$queryRaw`SELECT id FROM knowledge_spaces WHERE id = ${space.id}::uuid FOR SHARE`
   const currentSpace = await tx.knowledgeSpace.findFirst({
     where: { id: space.id, organizationId: input.organizationId, deletedAt: null },

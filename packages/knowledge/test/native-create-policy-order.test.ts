@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import test from 'node:test'
 import { PrismaClient, type Prisma } from '@prisma/client'
+import { lockKnowledgeSourcePolicyAgentIdsInTransaction } from '@nessie/db'
 import { createNativeKnowledgeProvider } from '../src/native-provider.js'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
@@ -77,6 +78,55 @@ dbTest('native creation waits for inherited source policy before claiming a shar
   assert.equal(updated!.revision, 1)
   assert.equal(created.latestVersion!.attachmentId, attachment.id)
   assert.equal(await prisma.knowledgePageVersion.count({ where: { attachmentId: attachment.id } }), 3)
+})
+
+dbTest('creation revalidates an owner deleted while its policy lock was held', async (t) => {
+  const prisma = new PrismaClient()
+  const org = await prisma.organization.create({ data: { name: `vanished-create-owner-${randomUUID()}` } })
+  t.after(async () => {
+    await prisma.organization.delete({ where: { id: org.id } })
+    await prisma.$disconnect()
+  })
+  const project = await prisma.project.create({ data: { name: 'Project', organizationId: org.id } })
+  const owner = await prisma.agent.create({ data: { name: 'Vanishing owner', organizationId: org.id } })
+  const space = await prisma.knowledgeSpace.create({ data: { name: 'Docs', organizationId: org.id,
+    projectId: project.id, privateToAgentId: owner.id, createdBy: 'local-test-writer' } })
+  const attachment = await prisma.attachment.create({ data: { filename: 'staged.bin', mime: 'application/octet-stream',
+    kind: 'file', organizationId: org.id, sizeBytes: 1n, storageKey: `vanished-owner/${randomUUID()}` } })
+  let held!: () => void, attempted!: () => void
+  const policyHeld = new Promise<void>((resolve) => { held = resolve })
+  const creatorWaiting = new Promise<void>((resolve) => { attempted = resolve })
+  const removing = prisma.$transaction(async (tx) => {
+    await lockKnowledgeSourcePolicyAgentIdsInTransaction(tx, [owner.id])
+    held()
+    await creatorWaiting
+    await tx.agent.delete({ where: { id: owner.id } })
+  }, { timeout: 15_000 })
+  let pageWrites = 0
+  const observing = new Proxy(prisma, { get(target, key) {
+    if (key !== '$transaction') return Reflect.get(target, key)
+    return (work: (tx: Prisma.TransactionClient) => Promise<unknown>) => target.$transaction((tx) =>
+      work(new Proxy(tx, { get(client, operation) {
+        if (operation === '$executeRaw') return (...args: Parameters<typeof client.$executeRaw>) => {
+          const query = args[0] as { values?: unknown[] }
+          if (query.values?.includes(`${owner.id}:tool_policy`)) attempted()
+          return client.$executeRaw(...args)
+        }
+        if (operation === 'knowledgePage') return new Proxy(client.knowledgePage, { get(delegate, method) {
+          if (method !== 'create') return Reflect.get(delegate, method)
+          return (...args: Parameters<typeof delegate.create>) => { pageWrites += 1; return delegate.create(...args) }
+        } })
+        return Reflect.get(client, operation)
+      } })), { timeout: 15_000 })
+  } })
+  await policyHeld
+  const creating = createNativeKnowledgeProvider(observing).createPage({ organizationId: org.id,
+    projectId: project.id, spaceId: space.id, authorId: 'local-test-writer', authorType: 'user',
+    createdBy: 'local-test-writer', kind: 'file', title: 'Refused after wait', attachmentId: attachment.id })
+  await Promise.all([removing, assert.rejects(creating, /source owner is unavailable/)])
+  assert.equal(pageWrites, 0)
+  assert.equal(await prisma.knowledgePageVersion.count({ where: { attachmentId: attachment.id } }), 0)
+  assert.equal((await prisma.attachment.findUniqueOrThrow({ where: { id: attachment.id } })).knowledgePageId, null)
 })
 
 dbTest('invalid private source owners leave staged attachments and page state untouched', async (t) => {
