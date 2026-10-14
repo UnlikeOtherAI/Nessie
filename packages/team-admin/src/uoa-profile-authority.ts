@@ -25,7 +25,7 @@ const selfPatchSchema = z.object({
 export type UoaSelfProfilePatch = z.infer<typeof selfPatchSchema>
 
 const displaySchema = z.object({
-  id: z.string().min(1), name: z.string().min(1), deleted: z.boolean(),
+  id: z.string().min(1), name: z.string().nullable(), deleted: z.boolean(),
   avatar_image_url: z.string().url().optional(),
 })
 export type UoaHistoricalDisplay = z.infer<typeof displaySchema>
