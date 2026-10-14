@@ -1,5 +1,5 @@
 import type { PrismaClient } from '@prisma/client'
-import { channelInTeamWhere, selectedTeamIdOf } from '@nessie/db'
+import { channelInTeamWhere, isSelectedTeam, selectedTeamIdOf } from '@nessie/db'
 import { canStartOAuthForInstance, resolveCredentialRef, mcpRoleFromRoles } from '@nessie/mcp-manage'
 import { extractTriggerLaunchOrigin, isJsonRecord, resolveLiveEntitlementDecision,
   type ResolveLiveEntitlementsDeps } from '@nessie/runtime'
@@ -35,7 +35,7 @@ export const getAppConnectionRecoveryState = async (
   const organizationId = actor.tenant.organizationId
   const userId = actor.actor.actorId
   const teamId = selectedTeamIdOf(actor.tenant)
-  if (actor.actor.actorType !== 'user' || !teamId) return null
+  if (actor.actor.actorType !== 'user' || !isSelectedTeam(teamId)) return null
   // Sweeps read a saved actor context, so its role snapshot is never authority.
   const live = await resolveLiveEntitlementDecision(prisma, {
     organizationId, userId, uoaIdentity: actor.actionContext.uoaIdentity,

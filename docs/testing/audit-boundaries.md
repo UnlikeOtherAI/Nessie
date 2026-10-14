@@ -176,3 +176,10 @@ references are checked again inside them. Probe callers with admitted team
 context use that team’s API-key override consistently with recovery reads.
 Absent team context preserves the prior user/organization/default chain; OAuth
 probes remain confined to their effective user’s own override.
+
+Catalogue and recovery entry points reject the shared no-selected-team sentinel
+before resolving connector reach. A truthy UUID is not proof of a selected team.
+The narrow `test:audit-boundary-recovery` Turbo task covers recovery authority,
+Designer catalogue scope, and spreadsheet sharing with `DATABASE_URL` exported.
+The sharing lane fixture reconnects after denial because the refused transport
+ends; granting access does not revive the old socket.
