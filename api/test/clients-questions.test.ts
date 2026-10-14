@@ -47,7 +47,7 @@ const setup = async (mail: MailFixture) => {
   const { prisma, organizationId, teamId, agentId, endpointId, memberId } = mail
   const project = await prisma.project.create({ data: { organizationId, teamId, name: 'Book catalogue' } })
   const channel = await prisma.channel.create({ data: { organizationId, teamId, projectId: project.id,
-    label: 'Book questions', visibility: 'public', agentBindings: { create: { agentId } } } })
+    label: 'Book questions', slug: 'book-questions', visibility: 'public', agentBindings: { create: { agentId } } } })
   await setCommsEndpointAgentAccess(prisma, { organizationId, endpointId, agentId, actorUserId: memberId,
     mode: 'auto', questionChannelId: channel.id })
   await mail.activate()
