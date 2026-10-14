@@ -1,5 +1,6 @@
 import { dispatchMailboxArrival } from '../../src/control/mailbox-arrivals.js'
 import { dispatchEventTriggers } from '../../src/control/trigger-events.js'
+import { assertTriggerRunAdmission } from '../../src/control/trigger-run-admission.js'
 import { revalidateMailArrivalRun } from '../../src/run/execute/mail-arrival-admission.js'
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
@@ -155,6 +156,7 @@ runDatabaseTest('the live PA setup writer stamps an exact watch and preserves le
   } } })
   const target = await prisma.channel.create({ data: { organizationId: organization.id, teamId: team.id,
     projectId: project.id, label: 'Project decisions', slug: 'project-decisions', visibility: 'public' } })
+  await prisma.channelMember.create({ data: { channelId: target.id, userId: user.id } })
   await prisma.agentBinding.create({ data: { agentId: reader.id, channelId: target.id } })
   const reviewed = await mailAutomationSettings(deps, viewer, actor, { id: shared.id, kind: 'mailbox' },
     { defaultAction: reader.id, folderActions: {} },
@@ -184,6 +186,7 @@ runDatabaseTest('the live PA setup writer stamps an exact watch and preserves le
   await prisma.channel.update({ where: { id: unbound.id }, data: { visibility: 'private' } })
   await assert.rejects(saveDestination(unbound.id), /readable channel/)
   await prisma.channel.update({ where: { id: unbound.id }, data: { visibility: 'public' } })
+  await prisma.channelMember.create({ data: { channelId: unbound.id, userId: user.id } })
   const foreign = await prisma.team.create({ data: { projectId: project.id, name: 'Other team' } })
   await prisma.channel.update({ where: { id: unbound.id }, data: { teamId: foreign.id } })
   await saveDestination(unbound.id)
@@ -225,6 +228,13 @@ runDatabaseTest('the live PA setup writer stamps an exact watch and preserves le
   assert.equal(launched.threadId, moved?.targetThreadId)
   assert.equal(await prisma.run.count({ where: { agentId: reader.id, triggerId: actualReader.id } }), 1,
     'real queued shared Review arrival starts once in its project channel, never a new private home')
+  assert.ok(moved?.targetThreadId)
+  const launchAdmission = { agent: reader, agentId: reader.id, config: moved.config, triggerType: 'event' as const,
+    targetChannelId: target.id, targetThreadId: moved.targetThreadId }
+  await prisma.channelMember.deleteMany({ where: { channelId: target.id, userId: user.id } })
+  await assert.rejects(assertTriggerRunAdmission(prisma, launchAdmission),
+    /no longer a member of the target channel/, 'public browsing does not replace captured standing membership')
+  await prisma.channelMember.create({ data: { channelId: target.id, userId: user.id } })
   const admission = { id: launched.id, agentId: reader.id, threadId: launched.threadId!,
     organizationId: organization.id, triggerId: actualReader.id, triggerDeliveryId: launched.triggerDeliveryId }
   assert.equal(await revalidateMailArrivalRun(prisma, admission), 'admitted')
