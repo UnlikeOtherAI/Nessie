@@ -205,7 +205,7 @@ for (const alias of [false, true]) test('compatible launcher retains its held lo
   } finally { f.close(); }
 });
 
-for (const invalid of ['missing', 'different', 'replaced']) test('inherited lock refuses a ' + invalid + ' descriptor', {
+for (const invalid of ['missing', 'different', 'replaced', 'competing']) test('inherited lock refuses a ' + invalid + ' descriptor', {
   skip: !flockAvailable,
 }, () => {
   const f = fixture();
@@ -219,6 +219,7 @@ for (const invalid of ['missing', 'different', 'replaced']) test('inherited lock
     fs.appendFileSync(file, `echo dispatched > "${effect}"\n`);
     const descriptor = invalid === 'missing' ? 'exec 9>&-' : invalid === 'different'
       ? `exec 9>"${lock}.other"; flock 9`
+      : invalid === 'competing' ? `exec 8>"${lock}"; flock 8; exec 9>"${lock}"`
       : `exec 9>"${lock}"; flock 9; mv "${lock}" "${lock}.old"; touch "${lock}"`;
     const result = spawnSync(bash, ['-c', `${descriptor}; _NESSIE_DEPLOY_LOCK_INHERITED=1 bash "${file}"`], {
       env: f.env, encoding: 'utf8', windowsHide: true, timeout: 10_000,

@@ -307,7 +307,11 @@ Consequences worth knowing:
   waits out the gap).
 - `redeploy.sh` takes a host-wide `flock` on `/var/lock/nessie-redeploy.lock`
   (30-min wait), so an out-of-band manual run cannot interleave with a Deploy
-  workflow run. The workflow additionally serializes its own runs through the
+  workflow run. The protected launcher passes its held descriptor to the release
+  script, which verifies the descriptor's file identity and lock. This accepts
+  `/var/lock` resolving to `/run/lock`, while rejecting a closed descriptor,
+  another file, a replaced lock file or a competing lock. The workflow
+  additionally serializes its own runs through the
   `deploy-production` GitHub concurrency group; queued runs it shows as
   "cancelled" were subsumed by a newer run that deploys their commits too.
 - Migrations normally run **before** the swap, while the old API is serving, so
