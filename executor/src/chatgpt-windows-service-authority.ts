@@ -31,6 +31,11 @@ export const windowsServiceReference = (executorId: string): string => `${PREFIX
 export const windowsServiceExecutorId = (reference: string): string | null => reference.startsWith(PREFIX)
   ? z.string().uuid().parse(reference.slice(PREFIX.length)) : null
 
+/** Windows personal authority belongs to the service, never a copied user pairing key. */
+export const requireChatgptServiceAuthority = (reference: string, platform = process.platform): void => {
+  if (platform === 'win32' && !windowsServiceExecutorId(reference)) refuse()
+}
+
 /** The signed native bridge authenticates the actual service before sending this public proof. */
 export const callWindowsServiceAuthority: WindowsServiceTransport = async (executorId, operation) => {
   if (process.platform !== 'win32' || process.env.NESSIE_EXECUTOR_PACKAGED_CLI !== '1') return refuse()

@@ -32,7 +32,7 @@ pub struct Release {
     _pins: Vec<File>,
 }
 fn trusted(sid: &str) -> bool {
-    // SYSTEM, Administrators, and service SIDs. No interactive account can
+    // SYSTEM, Administrators, and TrustedInstaller. No interactive account can
     // own or rewrite a personal-eligible release. Administrators remain the
     // stated OS trust boundary, never a credential-authority substitute.
     matches!(sid, "S-1-5-18" | "S-1-5-32-544")
@@ -129,6 +129,14 @@ fn pin(path: &Path, directory: bool, protected: bool) -> Result<File, String> {
     if protected {
         secure(file.as_raw_handle() as HANDLE)?;
     }
+    Ok(file)
+}
+pub(crate) fn pin_launcher(path: &Path, pin_eku: Option<&str>) -> Result<File, String> {
+    let file = pin(path, false, true)?;
+    nessie_windows_provenance::decide_release_signature(
+        pin_eku,
+        nessie_windows_provenance::collect_signature_facts(path),
+    )?;
     Ok(file)
 }
 pub fn load(pin_eku: Option<&str>) -> Result<Release, String> {

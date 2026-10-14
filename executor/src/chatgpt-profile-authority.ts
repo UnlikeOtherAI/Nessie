@@ -14,15 +14,17 @@ import type { ChatgptProfileRecord } from './chatgpt-profile-records.js'
 import { chatgptCompanionFingerprint, signChatgptCompanionProof,
   type ChatgptCompanionKey } from './chatgpt-companion-proof.js'
 import { WindowsServiceChatgptAuthority, windowsServiceExecutorId,
-  type WindowsServicePairing } from './chatgpt-windows-service-authority.js'
+  requireChatgptServiceAuthority, type WindowsServicePairing } from './chatgpt-windows-service-authority.js'
 
 export { chatgptCompanionFingerprint, type ChatgptCompanionKey } from './chatgpt-companion-proof.js'
 
 const refuse = (): never => { throw new PersonalInferenceProtectionError('chatgpt_owner_authority_unavailable') }
 export type ChatgptPairingReference = ExecutorLocalState | WindowsServicePairing
-export const readChatgptPairingReference = async (reference: string): Promise<ChatgptPairingReference> =>
-  windowsServiceExecutorId(reference) ? new WindowsServiceChatgptAuthority(reference).read()
+export const readChatgptPairingReference = async (reference: string): Promise<ChatgptPairingReference> => {
+  requireChatgptServiceAuthority(reference)
+  return windowsServiceExecutorId(reference) ? new WindowsServiceChatgptAuthority(reference).read()
     : loadExecutorState(reference)
+}
 
 export const validateChatgptPairingState = (
   state: ExecutorLocalState, intent: PersonalChatgptConnectIntent,
@@ -33,9 +35,11 @@ export const validateChatgptPairingState = (
 }
 export const matchingChatgptPairing = async (
   stateDirectory: string, intent: PersonalChatgptConnectIntent,
-): Promise<ChatgptPairingReference> => windowsServiceExecutorId(stateDirectory)
-  ? new WindowsServiceChatgptAuthority(stateDirectory).matching(intent)
-  : validateChatgptPairingState(await loadExecutorState(stateDirectory), intent)
+): Promise<ChatgptPairingReference> => {
+  requireChatgptServiceAuthority(stateDirectory)
+  return windowsServiceExecutorId(stateDirectory) ? new WindowsServiceChatgptAuthority(stateDirectory).matching(intent)
+    : validateChatgptPairingState(await loadExecutorState(stateDirectory), intent)
+}
 
 /** Pairing-code state retains raw Ed25519 bytes; delegation always uses canonical SPKI. */
 export const chatgptPreparationPublicKey = (state: ExecutorLocalState): string => {
@@ -53,6 +57,7 @@ export const chatgptPreparationPublicKey = (state: ExecutorLocalState): string =
 export const prepareChatgptPairingPrincipal = async (
   stateDirectory: string, profileId: string,
 ) => {
+  requireChatgptServiceAuthority(stateDirectory)
   if (windowsServiceExecutorId(stateDirectory)) {
     return new WindowsServiceChatgptAuthority(stateDirectory).principal(profileId)
   }
@@ -98,9 +103,12 @@ export const prepareChatgptProfilePrincipal = async (
 export const renewChatgptProfileAuthority = async (input: {
   stateDirectory: string; intent: PersonalChatgptConnectIntent; profile: ChatgptProfileRecord
   key: ChatgptCompanionKey; api?: Pick<ExecutorApiClient, 'personalChatgpt'>; now?: () => number
-  /** Explicit fixture dependency; production always reloads owner-local paired state. */
+  /** Paired api/readState fixture dependencies; production Windows authority stays service-only. */
   readState?: () => Promise<ExecutorLocalState>
 }): Promise<ExecutorChatgptContext> => {
+  // Explicit in-memory dependencies exercise the portable signature contract;
+  // no production call can select an interactive Windows machine-key path.
+  if (!input.readState || !input.api) requireChatgptServiceAuthority(input.stateDirectory)
   if (windowsServiceExecutorId(input.stateDirectory)) return new WindowsServiceChatgptAuthority(input.stateDirectory)
     .renew({ intent: input.intent, profile: input.profile, key: input.key })
   const api = input.api ?? executorApi
