@@ -141,15 +141,18 @@ export const useNewsletterAgents = (enabled = true) => {
   })
 }
 
-/** What the newsletters know about one CRM record, for its page. */
-export const useNewsletterRecordStanding = (authorityId: string | null, recordId: string | null) => {
+/**
+ * What the newsletters know about one record of the team's CRM, for its page.
+ * A team has one CRM, so the record's own id names it.
+ */
+export const useNewsletterRecordStanding = (recordId: string | null) => {
   const api = useApiClient()
   return useQuery<NewsletterRecordStanding>({
-    enabled: Boolean(authorityId && recordId),
-    queryKey: commsNewsletterKeys.record(authorityId ?? '', recordId ?? ''),
-    queryFn: async () => NewsletterRecordStandingSchema.parse(await api.get(
-      `${ROOT}/records/${encodeURIComponent(authorityId ?? '')}/${encodeURIComponent(recordId ?? '')}`,
-    )),
+    enabled: Boolean(recordId),
+    queryKey: commsNewsletterKeys.record(recordId ?? ''),
+    queryFn: async () => NewsletterRecordStandingSchema.parse(
+      await api.get(`${ROOT}/records/${encodeURIComponent(recordId ?? '')}`),
+    ),
   })
 }
 

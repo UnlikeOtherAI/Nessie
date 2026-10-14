@@ -12,7 +12,7 @@ export const commsNewsletterKeys = {
   campaigns: () => ['comms-newsletter', 'campaigns'] as const,
   recipients: (id: string, filter: NewsletterRecipientFilter, query: string) =>
     ['comms-newsletter', 'campaign', id, 'recipients', filter, query] as const,
-  record: (authorityId: string, recordId: string) => ['comms-newsletter', 'record', authorityId, recordId] as const,
+  record: (recordId: string) => ['comms-newsletter', 'record', recordId] as const,
   report: (id: string) => ['comms-newsletter', 'campaign', id, 'report'] as const,
   senders: () => ['comms-newsletter', 'senders'] as const,
   settings: () => ['comms-newsletter', 'settings'] as const,

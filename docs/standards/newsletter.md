@@ -44,8 +44,9 @@ A list member is a CRM record by reference
   on the day, and what came back. It is searched and listed from here; the
   row's link opens the CRM record, where the person is.
 - **What a person did is shown on their record.** The record page reads
-  `GET …/newsletter/records/:authorityId/:recordId`: whether newsletters skip
-  their address and why, and their last campaigns.
+  `GET …/newsletter/records/:recordId` (a team has one CRM, so the record's
+  id names it): whether newsletters skip their address and why, and their
+  last campaigns.
 
 ## The email
 
