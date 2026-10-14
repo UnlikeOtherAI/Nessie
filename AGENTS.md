@@ -123,6 +123,10 @@ Shared email Clients responder intake, SMTP admission and loop protection use
 The same gate covers Clients activity-room reach and live team-access revocation;
 its local headless doorway journey is `test:e2e:clients-activity` on `@nessie/admin`.
 
+Fenced takeover of abandoned root reservations and checkpoint recovery use
+`test:run-recovery` through Turbo with an exclusive migrated `DATABASE_URL`; see
+[run budgets](docs/standards/tech-and-run-budgets.md).
+
 Durable composer sends, transactional agent wakes and same-key retry follow
 [message recovery](docs/testing/message-recovery.md); run `test:context-integration`
 through Turbo with `DATABASE_URL` exported.
