@@ -1,4 +1,7 @@
-import { ConnectedMailComposeInputSchema } from '@nessie/schemas'
+import {
+  ConnectedMailComposeInputSchema, mailReplyRecipients, type ConnectedMailMessage, type MailReplyMode,
+  type MailComposeCardRecord,
+} from '@nessie/schemas'
 import type { StagedAttachment } from '../channels/useComposerAttachments'
 
 export const providerDraftFiles = (
@@ -27,6 +30,19 @@ export type MailComposeDraft = {
 }
 
 export const emptyDraft: MailComposeDraft = { bcc: '', body: '', cc: '', subject: '', to: '' }
+export const initialMailReplyDraft = (
+  message: ConnectedMailMessage, ownAddress: string, mode: MailReplyMode,
+): MailComposeDraft => {
+  const planned = mailReplyRecipients(message, ownAddress, mode)
+  return { ...emptyDraft, to: planned.to.join(', '), cc: planned.cc.join(', '),
+    subject: /^Re:/iu.test(message.subject) ? message.subject : `Re: ${message.subject}` }
+}
+export const mailComposeReplyHeaders = (
+  message?: ConnectedMailMessage, frozen?: Pick<MailComposeCardRecord, 'inReplyTo' | 'threadId'>,
+) => ({
+  inReplyTo: frozen?.inReplyTo ?? message?.messageId ?? undefined,
+  providerThreadId: frozen?.threadId ?? message?.threadId,
+})
 export const recipients = (value: string): string[] => value.split(',').map((part) => part.trim()).filter(Boolean)
 export type RecipientField = 'to' | 'cc' | 'bcc'
 export type RecipientErrors = Partial<Record<RecipientField, string>>

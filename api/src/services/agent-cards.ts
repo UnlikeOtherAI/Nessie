@@ -4,6 +4,7 @@ import { type Prisma, type PrismaClient } from '@prisma/client'
 import { applyReplyBookkeeping, canUserReadDisclosureBasis } from '@nessie/runtime'
 import { z } from 'zod'
 import {
+  MailComposeCardRecordSchema,
   AgentCardResponseMetadataSchema,
   AgentCardSpecSchema,
   AuthorizedActionContextSchema,
@@ -255,6 +256,8 @@ export const presentAgentCard = async (
 
   return {
     ...(card.clientsQuestionCard ? { clientsQuestion: true } : {}),
+    ...(MailComposeCardRecordSchema.safeParse(card.mailCompose).success
+      ? { mailCompose: MailComposeCardRecordSchema.parse(card.mailCompose) } : {}),
     action,
     actions: spec.actions,
     agentId: card.agent.id,

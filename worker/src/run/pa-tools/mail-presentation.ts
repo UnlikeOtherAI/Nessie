@@ -7,6 +7,7 @@ import {
 import { resolveConnectedMailPresentationAccess } from '@nessie/team-admin'
 import { runCardPostTool } from './cards.js'
 import { buildMailComposeCard, MailComposeSchema } from './mail-compose-card.js'
+import { prepareReplyAllCompose, type ReadComposeReplySource } from './mail-compose-reply.js'
 
 import { createAgentMessage } from '../execute/agent-message.js'
 import { applyRunReplyBookkeeping } from '../execute/lifecycle.js'
@@ -110,6 +111,7 @@ export const runMailPresentTool = async (
 export const runMailboxComposeTool = async (
   context: BuiltinToolRuntimeContext,
   input: Record<string, unknown>,
+  options: { readReplySource?: ReadComposeReplySource } = {},
 ): Promise<ToolExecutionResult> => {
   const args = MailComposeSchema.parse(input)
   const access = await accessFor(context, {
@@ -118,15 +120,16 @@ export const runMailboxComposeTool = async (
     source: args.source,
   })
   context.consumedSources?.add(access.basis)
+  const compose = args.replyAll ? await prepareReplyAllCompose(context, args, access.accountId, options.readReplySource) : args
   const pointer = { accountId: access.accountId, mode: 'compose' as const, source: args.source,
     ...(args.folder ? { folder: args.folder } : {}),
     ...(args.threadId ? { threadId: args.threadId } : {}) }
-  const card = buildMailComposeCard(args, pointer)
+  const card = buildMailComposeCard(compose, pointer)
   const mailCompose = MailComposeCardRecordSchema.parse({
     accountId: access.accountId, source: args.source,
     ...(args.folder ? { folder: args.folder } : {}),
     ...(args.threadId ? { threadId: args.threadId } : {}),
-    ...(args.inReplyTo ? { inReplyTo: args.inReplyTo } : {}),
+    ...(compose.inReplyTo ? { inReplyTo: compose.inReplyTo } : {}),
     ...(args.inReplyToUid ? { inReplyToUid: args.inReplyToUid } : {}),
     ...(args.uidValidity ? { uidValidity: args.uidValidity } : {}),
   })
@@ -138,7 +141,7 @@ export const runMailboxComposeTool = async (
     outputPreview: JSON.stringify({
       ...JSON.parse(posted.outputPreview),
       mailPresentation: mailPresentationReference(pointer),
-      ...(args.inReplyTo ? { inReplyTo: args.inReplyTo } : {}),
+      ...(compose.inReplyTo ? { inReplyTo: compose.inReplyTo } : {}),
       ...(args.inReplyToUid ? { inReplyToUid: args.inReplyToUid } : {}),
       ...(args.uidValidity ? { uidValidity: args.uidValidity } : {}),
       instruction: 'The compose card is posted. Human Send authorizes and sends the edited email through Mail directly. '
