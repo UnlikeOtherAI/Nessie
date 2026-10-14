@@ -29,8 +29,14 @@ A private PA watch captures the live requester and selected team on an actual
 `comms.email.received` event trigger. It preserves account routing and existing
 legacy notification filters and instructions. An exact same source and
 destination reuses its existing trigger; moving it to another private
-conversation is an explicit conflict. Another agent's root mailbox reader is
-also a conflict. Dispatch owns exact-correspondent admission and notification
+conversation is an explicit conflict. A create from an open private PA
+conversation carries that exact channel and thread through UI and requester
+setup; its panel filters the already-entitled records to that explicit thread.
+A saved paused watch stays paused on reuse. An independent private PA watch
+requires the effective Inbox action to be None; a generic reader, including the
+same PA, owns that arrival otherwise. An explicit Inbox None can admit the watch
+while other folders retain a different default. Setup never clears that policy.
+Dispatch owns exact-correspondent admission and notification
 precedence; it may not infer those from message wording.
 
 An ordinary incoming reader calls `mailAutomationSettings` under its account
@@ -59,16 +65,38 @@ existing endpoint manager reader. All source reads and writes use the exact
 live requester’s fresh UOA proof, prepared outside write locks and revalidated
 under the existing account/endpoint fence without network calls. Bound identity
 failures never use stored membership roles as authority. No credentials or provider message content
-are selected for these projections.
+are selected for these projections. The author-owned PA list and legacy email
+detail admit their current owner in the selected team without granting ordinary
+agent management. Reading legacy filters never stamps a new source or consent.
 
 `email_trigger_setup_read` and `email_trigger_setup` require a live private PA
 or Designer requester. They reuse fresh UOA authority and the same options and
 configuration writer as HTTP. Ordinary grants, shared-room PA presences and
 unattended work do not acquire this capability. Strict input parsing happens
 before audit or approval persistence; neither tool activates automatic-reply
-consent.
+consent. Caller-visible mailboxes remain selectable when an agent lacks read
+access or mail tools. The builder explains that blocker, links to the account's
+existing Access controls, and refuses setup without writing a grant. Verified
+UOA membership is passed into existing private-agent visibility predicates;
+bound setup never requires a second local membership authority.
 
 The focused `test:mail-product` gate includes source provenance, generic-write
 protection and real-database requester/setup coverage with `DATABASE_URL`
 exported. The common builder's local headless flow covers phone and desktop
 choices, conflicts, legacy presentation and the owning Clients doorway.
+Run `pnpm --filter @nessie/admin test:e2e:agent-triggers -- --email-only`
+headless on the worktree's normal ports for the shared Email received arm,
+no-grant account discovery, exact private conversation and owner reply review
+at 390 and 1280 pixels. Source/static prerequisites settle before this rendered
+gate; the fixture substitutes transport only and mounts the actual shared
+builder, source panel and trigger detail.
+Refused setup stays in the shared dialog and announces its visible error;
+neither a routing conflict nor missing account access closes the draft.
+Dashboard trigger lists retain their existing dashboard scope and read-only
+controls; agent-wide cached Clients sources and private email creation belong
+to the agent or its private conversation, rather than an unrelated dashboard.
+
+The Social comment selector offers only supported Facebook/Instagram providers.
+Email or SMS endpoints never acquire a misleading reconnect-for-comments option.
+Email received rows describe actual source facts and have no Run now action: a
+provider arrival supplies the message reference required by scoped admission.

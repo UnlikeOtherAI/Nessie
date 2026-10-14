@@ -192,7 +192,8 @@
     "tools": "Tools",
     "messages": "Nachrichten",
     "documents": "Dokumente",
-    "email": "E-Mail"
+    "email": "E-Mail",
+    "schedule": "Auslöser"
   },
   "activity": {
     "conversations": "Unterhaltungen",

@@ -18,7 +18,9 @@ import { ensureMailRoutingTrigger } from './mail-automation-triggers.js'
 import { capturedMailAutomationMailboxWhere, prepareMailAutomationFolderBaselines } from './mail-automation-baselines.js'
 
 export type MailAutomationDependencies = { prisma: PrismaClient; encryptionKeyRing: import('@nessie/runtime').EncryptionKeyRingInput }
-export type MailAutomationViewer = { organizationId: string; teamId: string; userId: string; isManager: boolean }
+export type MailAutomationViewer = {
+  organizationId: string; teamId: string; userId: string; isManager: boolean; uoaMembershipVerified?: boolean
+}
 
 /** UI and delegated tools call this one service with the live selected-team member. */
 export const mailAutomationSettings = async (
@@ -52,7 +54,7 @@ export const mailAutomationSettings = async (
   const folders = await readFolders(deps, { id: target.id, kind: target.kind })
   const candidates = await deps.prisma.agent.findMany({ where: { AND: [
     { organizationId: viewer.organizationId, deletedAt: null }, { OR: [
-      buildVisibleAgentWhere({ organizationId: viewer.organizationId, teamId: viewer.teamId, userId: viewer.userId }),
+      buildVisibleAgentWhere(viewer),
       mailboxPersonalAssistantWhere(viewer.userId),
     ] },
   ] }, select: { id: true, name: true }, orderBy: { name: 'asc' } })
@@ -61,6 +63,7 @@ export const mailAutomationSettings = async (
   for (const agent of candidates) if (await mailAutomationAgentAuthorized(deps.prisma, {
     accountId: target.id, source, organizationId: viewer.organizationId,
     teamId: viewer.teamId, ownerUserId: viewer.userId, agentId: agent.id,
+    uoaMembershipVerified: viewer.uoaMembershipVerified,
   })) agents.push(agent)
   const allowed = new Set(agents.map((agent) => agent.id))
   const folderSet = new Set(folders.map((folder) => folder.id))
@@ -85,6 +88,7 @@ export const mailAutomationSettings = async (
     if (setupAuthority) {
       const currentViewer = await setupAuthority.viewer(tx as unknown as PrismaClient)
       if (!currentViewer || (shared && !currentViewer.isManager)) return 'forbidden'
+      viewer = currentViewer
     }
     const row = target.kind === 'comms'
       ? await tx.commsConnection.findFirst({ where: commsWhere, select: { mailAutomationSettings: true } })
@@ -114,7 +118,8 @@ export const mailAutomationSettings = async (
       for (const agentId of new Set(savedSelections.filter((action) => action !== 'inherit' && action !== 'none'))) {
         if (readerSetup && agentId !== readerSetup.agentId && routingTriggerIds[agentId]) continue
         if (!await mailAutomationAgentAuthorized(tx as unknown as PrismaClient, { accountId: target.id, source,
-          organizationId: viewer.organizationId, teamId: viewer.teamId, ownerUserId: viewer.userId, agentId })) return 'invalid'
+          organizationId: viewer.organizationId, teamId: viewer.teamId, ownerUserId: viewer.userId, agentId,
+          uoaMembershipVerified: viewer.uoaMembershipVerified })) return 'invalid'
         if (capture?.kind === 'captured') routingTriggerIds[agentId] = await ensureMailRoutingTrigger(tx, {
           accountId: target.id, source, agentId, launchOrigin: capture.launchOrigin,
           existingId: current?.routingTriggerIds[agentId],

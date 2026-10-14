@@ -37,7 +37,8 @@ export const prepareEmailTriggerAuthority = async (
     if (current.status !== 'allowed') return null
     const live = current.entitlements
     if (live.kind === 'uoa') return live.teamIds.includes(viewer.teamId)
-      ? { ...viewer, isManager: viewer.isManager && isAdminRole(live.organizationRole) } : null
+      ? { ...viewer, isManager: viewer.isManager && isAdminRole(live.organizationRole),
+        uoaMembershipVerified: true } : null
     const member = await client.organizationMember.findUnique({ where: { organizationId_userId: {
       organizationId: viewer.organizationId, userId: viewer.userId } }, select: { role: true, deactivatedAt: true } })
     if (!member || member.deactivatedAt) return null
