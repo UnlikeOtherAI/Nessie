@@ -25,14 +25,16 @@ export const configureEmailTrigger = async (
 ): Promise<EmailTriggerSetupResult> => {
   const input = EmailTriggerSetupSchema.parse(raw)
   if (actor.actor.actorType !== 'user' || actor.actor.actorId !== viewer.userId
-    || actor.tenant.organizationId !== viewer.organizationId || actor.tenant.teamId !== viewer.teamId) throw unavailable()
+    || actor.tenant.organizationId !== viewer.organizationId
+    || actor.tenant.teamId !== viewer.teamId) throw unavailable()
   const readAuthority = await prepareEmailTriggerAuthority(deps.prisma, viewer, actor)
   const freshViewer = await readAuthority.viewer(deps.prisma)
   if (!freshViewer) throw unavailable()
   viewer = freshViewer
   const agent = await emailTriggerAgent(deps.prisma, viewer, agentId)
   const choices = await readEmailTriggerSetupOptions(deps.prisma, viewer, agentId, actor, readAuthority)
-  const account = choices?.accounts.find(row => row.account.kind === input.account.kind && row.account.id === input.account.id)
+  const account = choices?.accounts.find(row => row.account.kind === input.account.kind
+    && row.account.id === input.account.id)
   if (!agent || !choices || !account) throw unavailable()
   const personalAssistant = agent.agentKind === 'personal_assistant'
   if (personalAssistant && input.replyBehavior !== 'review' && !input.senderAccount) {
@@ -72,7 +74,8 @@ export const configureEmailTrigger = async (
       .find(row => row.endpointId === account.clientsEndpointId)
     if (!source) throw unavailable()
     const refreshed = await readEmailTriggerSetupOptions(deps.prisma, viewer, agentId, actor)
-    const incomingMailActions = refreshed?.accounts.find(row => row.account.id === input.account.id)?.incomingMailActions
+    const refreshedAccount = refreshed?.accounts.find(row => row.account.id === input.account.id)
+    const incomingMailActions = refreshedAccount?.incomingMailActions
     if (!incomingMailActions) throw unavailable()
     return { kind: 'clients', source, incomingMailActions }
   }
@@ -154,9 +157,11 @@ export const configureEmailTrigger = async (
     const config = { events: ['comms.email.received'], filter: { connectionId: input.account.id },
       prompt: input.instructions || (isJsonRecord(existing?.config) && typeof existing.config['prompt'] === 'string'
         ? existing.config['prompt'] : defaultPrompt) }
-    const created = existing ? mapTriggerRecord(existing) : await createAgentTrigger(tx as unknown as typeof deps.prisma,
+    const created = existing ? mapTriggerRecord(existing)
+      : await createAgentTrigger(tx as unknown as typeof deps.prisma,
       agentId, { type: 'event', name: input.name, enabled: true, config, targetChannelId, targetThreadId }, {
-        authorUserId: viewer.userId, authorUoaIdentity: actor.actionContext.uoaIdentity, launchOrigin: capture.launchOrigin,
+        authorUserId: viewer.userId, authorUoaIdentity: actor.actionContext.uoaIdentity,
+        launchOrigin: capture.launchOrigin,
       })
     if (!created) throw unavailable()
     const stamped = await tx.agentTrigger.update({ where: { id: created.id }, data: { name: input.name,

@@ -149,7 +149,8 @@ export const mailAutomationSettings = async (
       await writeAuditEntryInTransaction(tx, { organizationId: viewer.organizationId, teamId: viewer.teamId,
         actorType: 'user', actorId: viewer.userId, action: 'mail.automation.settings.updated',
         resourceType: `${target.kind}_connection`, resourceId: target.id, outcome: 'success',
-        requestId: actor.actionContext.requestId, metadata: { folderCount: Object.keys(settings.folderActions).length } })
+        requestId: actor.actionContext.requestId,
+        metadata: { folderCount: Object.keys(settings.folderActions).length } })
     }
     const endpoint = shared ? await tx.commsEndpoint.findFirst({ where: { mailboxConnectionId: target.id,
       organizationId: viewer.organizationId, teamId: viewer.teamId, provider: 'email', status: { not: 'disconnected' } },
