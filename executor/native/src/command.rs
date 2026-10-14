@@ -168,6 +168,10 @@ mod tests {
 
     #[test]
     fn personal_state_commands_keep_bytes_off_argv_and_require_exact_cas() {
+        assert_eq!(parse(&["kernel-process-context", "42"]), Ok(Command::KernelProcessContext(42)));
+        for pid in ["0", "-1", "2147483648", "not-a-pid"] {
+            assert!(parse(&["kernel-process-context", pid]).is_err());
+        }
         assert_eq!(parse(&["personal-state-context"]), Ok(Command::PersonalStateContext));
         assert_eq!(parse(&["personal-state-replace", "/state/profile.json", "absent"]),
             Ok(Command::PersonalStateReplace("/state/profile.json".to_owned(), None)));

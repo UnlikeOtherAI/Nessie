@@ -106,7 +106,13 @@ pub fn require_release() -> Result<(), NativeError> {
         ))
         .map_err(|_| NativeError::new("EXECUTOR_PERSONAL_STATE_RELEASE_REJECTED"))
     }
-    #[cfg(not(windows))]
+    #[cfg(target_os = "macos")]
+    {
+        let executable = std::env::current_exe()
+            .map_err(|_| NativeError::new("EXECUTOR_PERSONAL_STATE_RELEASE_REJECTED"))?;
+        crate::macos_provenance::require_file(&executable)
+    }
+    #[cfg(not(any(windows, target_os = "macos")))]
     {
         Err(NativeError::new("EXECUTOR_PERSONAL_STATE_UNSUPPORTED"))
     }

@@ -1,5 +1,7 @@
 mod command;
 mod kernel_context;
+#[cfg(target_os = "macos")]
+mod macos_provenance;
 #[cfg(target_os = "linux")]
 mod managed_release;
 #[cfg(target_os = "linux")]
@@ -205,6 +207,9 @@ fn run(command: &Command) -> Result<(), NativeError> {
 /// unparsable argv keeps answering in the promotion shape, as it always has.
 fn reject(command: Option<&Command>, error: &NativeError) {
     match command {
+        Some(Command::KernelProcessContext(_)) => {
+            println!("{}", serde_json::json!({"version":1,"status":"rejected","code":error.code}));
+        }
         Some(Command::ManagedRuntime(_)) | Some(Command::JobRun(_)) | Some(Command::TerminalRun(_)) => {
             let encoded = serde_json::to_string(&JobRunResponse {
                 code: Some(error.code.to_owned()),
