@@ -6,6 +6,7 @@ import {
   findTransferBasisRefusal,
 } from '@nessie/knowledge'
 import { resolveDisclosureViewer } from '@nessie/runtime'
+import { resolveAgentConversation } from '@nessie/team-admin'
 import { dispatchKbTool } from '../../src/run/kb-tool-dispatch.js'
 import { createConsumedSourceSink } from '../../src/run/execute/disclosure-basis.js'
 import type { BuiltinToolRuntimeContext } from '../../src/run/tool-types.js'
@@ -41,10 +42,10 @@ runDatabaseTest('actual KB dispatch amends the same published page and preserves
       actorUserId: scope.userId, organizationId: scope.organizationId, pageId: page.id,
     })
     assert(published?.publishedVersionId)
-    const privateSource = await prisma.channel.create({ data: {
-      label: 'Private author room', organizationId: scope.organizationId, projectId: scope.projectId,
-      teamId: scope.teamId, visibility: 'private', members: { create: { userId: scope.userId } },
-    } })
+    const privateHome = await resolveAgentConversation(prisma, { agentId: scope.agentId,
+      organizationId: scope.organizationId, teamId: scope.teamId, onBehalfOfUserId: scope.userId })
+    assert(privateHome)
+    const privateSource = await prisma.channel.findUniqueOrThrow({ where: { id: privateHome.channelId } })
     const channel = { ...await prisma.channel.findUniqueOrThrow({ where: { id: scope.channelId } }),
       owningTeamId: scope.teamId }
     const consumedSources = createConsumedSourceSink()
@@ -174,7 +175,7 @@ runDatabaseTest('actual KB dispatch amends the same published page and preserves
     assert(!JSON.stringify(hybrid).includes('Secret comet'))
     assert.equal((await searchNativePagesHybrid(prisma, { ...publicSearch,
       query: 'comet', queryEmbedding: null })).data.length, 0)
-    const scheduled = await prepareScheduledKnowledgeReview(pipeline, scope, seeded)
+    const scheduled = await prepareScheduledKnowledgeReview(pipeline, scope, seeded, privateSource.id)
     runIds.push(scheduled.runId)
     const publicSink = scheduled.context.consumedSources
     const scheduledList = await scheduled.invoke('kb_list', { spaceId: space.id })
