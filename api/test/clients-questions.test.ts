@@ -61,9 +61,11 @@ const setup = async (mail: MailFixture) => {
   })).roomChannelId! } })
   const contextFor = (runId: string) => {
     const context = mail.toolContext({ conversationId: conversation.id, runId })
-    context.channel = room
+    context.channel = { ...room, owningTeamId: teamId } as typeof context.channel
+    context.actorContext = AuthorizedActionContextSchema.parse({ ...context.actorContext,
+      tenant: { ...context.actorContext.tenant, teamId } })
     context.run.threadId = initialRun.threadId!
-    context.runContext = { ...context.runContext, agent: { id: agentId, agentKind: 'shared' }, channel: room,
+    context.runContext = { ...context.runContext, agent: { id: agentId, agentKind: 'shared' }, channel: context.channel,
       boundAgentIds: [agentId], run: context.run, consumedSources: context.consumedSources } as unknown as RunContext
     return context
   }
@@ -75,7 +77,7 @@ const setup = async (mail: MailFixture) => {
     tenant: { organizationId, teamId, projectId: project.id }, actionContext: { requestId: randomUUID() } })
   const app = Fastify({ logger: false })
   const routeDeps = { ...createRequestHelpers(prisma), prisma, config: { mode: 'local' },
-    allowedCorsOrigins: [origin], parseHeaderValue: (value: unknown) => typeof value === 'string' ? value : null,
+    allowedCorsOrigins: new Set([origin]), parseHeaderValue: (value: unknown) => typeof value === 'string' ? value : null,
     isJsonContentType: () => true, requireUserActor: () => true, requireActorContext: () => actor,
     dashboardCredentials: {}, mcpSecretStore: {}, messageMemoryCaptureConfig: null,
     realtimeHub: { publishWs: async () => undefined },
@@ -194,7 +196,7 @@ databaseTest('simultaneous customer questions release each answer only into its 
     assert.notEqual(firstCard.cardId, secondCard.cardId)
     const answers = await Promise.all([f.share(firstCard.cardId, 'První kniha je skladem.'),
       f.share(secondCard.cardId, 'second one is out rn, sry')])
-    assert.deepEqual(answers.map(answer => answer.statusCode), [200, 200])
+    assert.deepEqual(answers.map(answer => answer.statusCode), [200, 200], answers.map(answer => answer.body).join('\n'))
     const firstNote = await f.prisma.commsMessage.findFirstOrThrow({ where: { conversationId: f.conversation.id, kind: 'note' } })
     const secondNote = await f.prisma.commsMessage.findFirstOrThrow({ where: { conversationId: second.id, kind: 'note' } })
     assert.ok(firstNote.body.includes('První kniha je skladem.'))
@@ -238,7 +240,8 @@ databaseTest('the signed-in mailbox manager sets the exact project target throug
     const save = () => f.app.inject({ method: 'PUT',
       url: `/api/comms/endpoints/${f.endpointId}/agents/${f.agentId}`, headers: { origin },
       payload: { mode: 'auto', questionChannelId: f.channel.id } })
-    assert.equal((await save()).statusCode, 200)
+    const saved = await save()
+    assert.equal(saved.statusCode, 200, saved.body)
     const selected = await f.prisma.commsEndpointAgentAccess.findUniqueOrThrow({
       where: { endpointId_agentId: { endpointId: f.endpointId, agentId: f.agentId } } })
     assert.equal(selected.questionChannelId, f.channel.id)
