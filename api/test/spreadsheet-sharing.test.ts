@@ -410,6 +410,7 @@ const laneRecorder = (input: {
   userId: string
 }): DocumentSseConnection & { written: string[] } => {
   const written: string[] = []
+  let ended = false
   return {
     kind: 'document',
     ...input,
@@ -417,8 +418,11 @@ const laneRecorder = (input: {
     saturated: false,
     written,
     response: {
+      get writableEnded() { return ended },
+      end: () => { ended = true },
       once: () => undefined,
       write: (chunk: string) => {
+        assert.equal(ended, false, 'a closed transport cannot receive another event')
         written.push(chunk)
         return true
       },
@@ -437,13 +441,14 @@ dbTest('the live lane delivers to a share, and stops within the window when it i
       canAccessKnowledgePage: (input) => canReadSpaceForDocumentLane(fixture.prisma, input),
       now: () => clock,
     })
-    const connection = laneRecorder({
+    const connectionInput = {
       pageId,
       spaceId: fixture.personalSpaceId,
       organizationId: fixture.organizationId,
       teamId: fixture.teamId,
       userId: fixture.ids.outsider,
-    })
+    }
+    let connection = laneRecorder(connectionInput)
     lane.documentConnections.add(connection)
     const send = () => lane.deliverDocumentNotification(
       buildDocumentEnvelope({
@@ -459,13 +464,17 @@ dbTest('the live lane delivers to a share, and stops within the window when it i
     assert.equal(connection.written.length, 0)
 
     const shareId = await shareWith(fixture, pageId, 'view')
-    assert.equal(lane.documentConnections.has(connection), false, 'the refused transport ended')
+    const refused = connection
+    assert.equal(refused.response.writableEnded, true, 'the refused transport ended')
+    assert.equal(lane.documentConnections.has(refused), false)
     // A new share is observed through a fresh connection; the refused socket
     // has ended so the client reconnect/onOpen bootstrap can recover.
+    connection = laneRecorder(connectionInput)
     lane.documentConnections.add(connection)
     clock += 5_001
     await send()
     assert.equal(connection.written.length, 1, 'a view share is enough to receive the workbook’s changes')
+    assert.equal(lane.documentConnections.has(refused), false, 'the old socket stays removed after reconnect')
 
     // Revocation is a hard delete, so there is nothing to invalidate — the next
     // walk past the memo simply finds no row.
