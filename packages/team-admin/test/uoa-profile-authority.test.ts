@@ -84,3 +84,16 @@ test('exact-org history preserves neutral tombstones and propagates unknown/outa
     await assert.rejects(readUoaHistoricalDisplay(input, deps), UoaRosterUnavailableError)
   })
 })
+
+test('an active nameless display is canonical and wrong-subject responses fail closed', async () => {
+  await withEnvironment(async () => {
+    let subject = 'person'
+    const deps = { resolveHost: async () => ['93.184.216.34'],
+      fetchImpl: (async () => json({ id: subject, name: null, deleted: false,
+        email: 'must-not-leak@example.test', password_hash: 'must-not-leak', twofa_secret: 'must-not-leak' })) as PinnedFetch }
+    const input = { externalOrgId: 'org-a', subject: 'person', identity }
+    assert.deepEqual(await readUoaHistoricalDisplay(input, deps), { id: 'person', name: null, deleted: false })
+    subject = 'another-person'
+    await assert.rejects(readUoaHistoricalDisplay(input, deps), UoaRosterUnavailableError)
+  })
+})
