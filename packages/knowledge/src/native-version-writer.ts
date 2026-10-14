@@ -1,5 +1,5 @@
 import { admitVersionAttachmentInTransaction } from './version-attachment-ownership.js'
-import { lockKnowledgePageSourcePoliciesInTransaction } from '@nessie/db'
+import { knowledgePageSourcePolicyAgentIdsInTransaction, lockKnowledgePageSourcePoliciesInTransaction } from '@nessie/db'
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { KnowledgeConflictError } from './errors.js'
 import { assertFolderHasNoContent } from './document-primitives.js'
@@ -220,11 +220,15 @@ export const getMutablePage = async (
   organizationId: string,
   pageId: string,
 ) => {
-  await lockKnowledgePageSourcePoliciesInTransaction(tx, organizationId, pageId)
+  const lockedAgentIds = await lockKnowledgePageSourcePoliciesInTransaction(tx, organizationId, pageId)
   // All version writers and publication share this row lock. The expected
   // version check and publication cannot race a save of a newer draft.
   await tx.$queryRaw`SELECT id FROM knowledge_pages
     WHERE id = ${pageId}::uuid AND organization_id = ${organizationId}::uuid FOR UPDATE`
+  const currentAgentIds = await knowledgePageSourcePolicyAgentIdsInTransaction(tx, organizationId, pageId)
+  if (JSON.stringify(currentAgentIds) !== JSON.stringify(lockedAgentIds)) {
+    throw new KnowledgeConflictError('Knowledge source ownership changed; retry the save')
+  }
   const page = await tx.knowledgePage.findFirst({
     where: { id: pageId, organizationId, deletedAt: null },
     select: {
