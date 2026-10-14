@@ -351,7 +351,7 @@ An explicit none is refused before inference credentials or provider POST; it
 must not disappear into an omitted effort and a provider default. An operational
 caller with no explicit effort remains distinct from a user selecting none.
 
-Local unattended consent is advertised as `personalBackgroundConsentRevision` on the exact observed ChatGPT model/source. Absent or null denies unattended inference; a positive revision must equal that source consent revision. This observation alone never grants an automation: explicit durable owner authorization for that exact automation and source is also required.
+Local unattended consent is advertised as `personalBackgroundConsentRevision` on the exact observed ChatGPT model/source. Absent or null denies unattended inference; a positive revision must equal the automation grant's retained local background revision. It is independent of the account's cloud disclosure consent revision. This observation alone never grants an automation: explicit durable owner authorization for that exact automation and source is also required.
 
 Personal results and terminations always pass through original signed receipt custody before encrypted journal/termination intent deletion, including live sessions. The read-only `/api/local-inference/daemon/receipts/status` authenticates a typed original recovery receipt using historical result authority and returns only `{acknowledged:true,resultDigest:string|null}` from that exact stored attempt. It neither settles the recovery body nor reads prompt/result bytes, admits work, renews a profile or dispatches inference. Retained origins whose live ACK lost local custody state recover automatically from this server proof and resubmit their exact original termination; no usage or provider-stop proof is invented.
 
@@ -404,9 +404,9 @@ revision, checks it before leasing inference access and observes withdrawal on
 active background leases. Foreground requests retain their existing source.
 New background receipt origins require current local permission; historical
 original receipts remain recoverable after withdrawal. The native owner action
-uses the same admission lock and independent inventory as activation. Local
-console and per-automation UI wiring and installed background verification remain
-pending until their tranches are verified.
+uses the same admission lock and independent inventory as activation. The local console and per-automation UI are implemented. Installed Linux mock
+verification covers withdrawal, fresh authorization and preserved foreground use;
+signed Windows/macOS installed activation remains separately gated.
 
 The automation status read is shared with the grant writer's private-target and
 live-source checks. `GET /api/triggers/:triggerId/personal-inference-authorization`
