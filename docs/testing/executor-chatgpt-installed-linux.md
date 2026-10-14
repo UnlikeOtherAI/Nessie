@@ -215,3 +215,8 @@ the original scoped private agent, schedule and run records without reseeding or
 editing them. Closing the companion drains native children and closes its input
 reader; database and original accounting evidence remain intact.
 
+The isolated organization receives the same idempotent default-policy bootstrap
+as a local installation. Without it, the normal manual-fire endpoint correctly
+returns `POLICY_DENIED`; the journey never changes that production policy gate or
+inserts an inference attempt to bypass it.
+

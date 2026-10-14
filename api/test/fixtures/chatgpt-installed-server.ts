@@ -8,6 +8,7 @@ import { createServerContext } from '../../src/lib/server-context.js'
 import { buildApp } from '../../src/index.js'
 import { issueRefreshToken } from '../../src/services/refresh-token-issuance.js'
 import { createInstalledOwnerAccess } from './chatgpt-installed-owner.js'
+import { seedDefaultPolicies } from '../../src/services/policy-seed.js'
 
 export const assertInstalledFixtureDatabase = (database: string | undefined): string => {
   if (!database || !new URL(database).pathname.toLowerCase().includes('chatgpt_installed')) {
@@ -130,6 +131,9 @@ export const openInstalledChatgptServer = async () => {
       return { organization, project, team, owner }
     }, { maxWait: 10_000, timeout: 30_000 })
     const { organization, project, team, owner } = scope
+    // Use the normal installation's idempotent policy bootstrap. An empty
+    // organization correctly denies manual invocation even for its owner.
+    await prisma.$transaction(tx => seedDefaultPolicies(tx, organization.id, owner.id))
     const session = await context.buildSessionForUser({ userId: owner.id, organizationId: organization.id,
       projectId: project.id, teamId: team.id, providerId: 'local', providerType: 'local-bootstrap', roles: ['owner'] })
     const refresh = await issueRefreshToken(prisma, { userId: owner.id, organizationId: organization.id,
