@@ -19,6 +19,12 @@ try {
   await warmAdmin(browser, '/comms')
   for (const [width, height] of [[320, 844], [390, 844], [820, 1180], [1280, 800]]) {
     const { context, page } = await createCommsPage(browser, createCommsFixtures(), width, height, false, width <= 390)
+    const listId = 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbee'
+    await context.route('**/api/comms/contact-lists', (route) => route.fulfill({
+      contentType: 'application/json', body: JSON.stringify({ data: { lists: [{
+        id: listId, name: 'Spring newsletter', count: 1, createdAt: '2026-10-13T10:00:00Z',
+      }] } }),
+    }))
     const errors = []
     const diagnostics = []
     page.on('pageerror', (error) => errors.push(String(error)))
@@ -38,6 +44,10 @@ try {
       const contactsAll = menu.locator('a[href="/comms/customers?view=all"]')
       await inboxMine.waitFor()
       await contactsAll.waitFor()
+      const list = menu.getByRole('link', { name: /Spring newsletter/ })
+      await list.waitFor()
+      assert(await list.getAttribute('href') === `/comms/customers?view=all&list=${listId}`,
+        'The contact list lost its owning destination')
       assert(await menu.getByRole('link', { name: /^Inbox/ }).count() === 0, 'Inbox is still a destination')
       assert(await menu.getByRole('link', { name: 'Contacts', exact: true }).count() === 0,
         'Contacts is still a destination')
@@ -177,6 +187,7 @@ try {
       await contacts.waitFor()
       assert(await contacts.getAttribute('aria-expanded') === 'false', 'Reload reopened Contacts')
       await menu.getByRole('button', { name: 'Add to Contacts', exact: true }).click()
+      await page.getByRole('menuitem', { name: 'New list', exact: true }).waitFor()
       await page.getByRole('menuitem', { name: 'Add contacts', exact: true }).click()
       const dialog = page.getByRole('dialog', { name: 'Add contacts', exact: true })
       await dialog.waitFor()
@@ -191,6 +202,14 @@ try {
       assert(await contacts.getAttribute('aria-expanded') === 'false', 'Creation reopened a collapsed Contacts section')
       await contacts.click()
       await contactsAll.waitFor()
+
+      await list.click()
+      await page.waitForURL((url) => url.searchParams.get('list') === listId)
+      await page.getByRole('heading', { name: 'Spring newsletter', exact: true }).waitFor()
+      if (width >= 768) assert(await list.getAttribute('aria-current') === 'page', 'The open list is not selected')
+      await page.screenshot({ path: join(shots, `clients-list-${width}.png`), fullPage: true })
+      await page.goto(`${adminUrl}/comms`, { waitUntil: 'domcontentloaded' })
+      await menu.waitFor()
 
       for (const [destination, path] of [[dashboard, '/comms/dashboard']]) {
         const origin = page.url()

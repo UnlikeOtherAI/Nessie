@@ -115,8 +115,7 @@ test('Contacts has a separately actionable plus, including while the section is 
 test('the team’s lists stand under Records with their counts, each with its own menu', () => {
   const model = build({
     lists: [{ count: 48, id: 'l1', name: 'Spring newsletter' }, { count: 0, id: 'l2', name: 'Trade fair' }],
-    onDeleteList: () => undefined,
-    onRenameList: () => undefined,
+    pathname: '/comms/customers', search: '?view=all&list=l1',
   })
   const rows = items(model, 'contacts')
   const heading = rows.findIndex((item) => item.kind === 'heading' && item.label === 'Lists')
@@ -126,6 +125,8 @@ test('the team’s lists stand under Records with their counts, each with its ow
   assert.equal(first.label, 'Spring newsletter')
   assert.equal(first.to, '/comms/customers?view=all&list=l1')
   assert.equal(first.count?.text, '48')
+  assert.equal(first.selection, 'current')
+  assert.equal(rowsOf(rows).filter((row) => row.selection === 'current').length, 1)
   assert.deepEqual(first.menu?.items.map((item) => item.label), ['Rename', 'Delete list'])
   const second = rows[heading + 2]
   assert.ok(second && second.kind === 'row')
