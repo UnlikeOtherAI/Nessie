@@ -1,10 +1,12 @@
-import { createReadQueryCache } from '../lib/read-query-cache'
+import { createReadQueryCache, sanitizeStoredReadSnapshots } from '../lib/read-query-cache'
 import { isCurrentTeamContent, readTeamContentContext, scopedContentStorageKey } from '../lib/team-content-context'
 import { createAdminQueryClient } from './QueryProvider'
 import { projectCachedRead } from './read-cache-policy'
 
 /** One generation owns its cache, including every outstanding optimistic mutation. */
 export const createTeamQueryState = () => {
+  // Retire legacy UOA profile payloads even for accounts not selected today.
+  try { sanitizeStoredReadSnapshots(window.localStorage, projectCachedRead) } catch { /* Optional storage. */ }
   const context = readTeamContentContext()
   const client = createAdminQueryClient(() => isCurrentTeamContent(context))
   const cache = createReadQueryCache({

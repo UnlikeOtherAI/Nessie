@@ -4,6 +4,7 @@ import { QueryClient, QueryObserver } from '@tanstack/react-query'
 import type { MeResponse } from '@nessie/schemas'
 import {
   createReadQueryCache, READ_CACHE_KEY, READ_CACHE_MAX_AGE, READ_CACHE_MAX_CHARS,
+  sanitizeStoredReadSnapshots,
 } from '../src/lib/read-query-cache.js'
 import { projectCachedRead, readCacheScope } from '../src/providers/read-cache-policy.js'
 import { projectKeys } from '../src/facades/projects/keys.js'
@@ -12,6 +13,10 @@ import { taskKeys } from '../src/facades/tasks/keys.js'
 import { agentKeys } from '../src/facades/agents/keys.js'
 import { SIDEBAR_TREE_PAGE_SIZE } from '../src/components/features/agents/conversations/sidebar-tree-window.js'
 import { favoriteKeys } from '../src/facades/favorites/keys.js'
+import { userKeys } from '../src/facades/users/keys.js'
+import { organizationKeys } from '../src/facades/organization/keys.js'
+import { teamKeys } from '../src/facades/team/keys.js'
+import { channelKeys } from '../src/facades/channels/keys.js'
 
 const createStore = () => {
   const values = new Map<string, string>()
@@ -44,6 +49,84 @@ const save = () => {
   state.cache.stop()
   return state.storage
 }
+
+test('legacy profile snapshots in other scopes are sanitized without activating them or touching drafts', () => {
+  const values = new Map<string, string>()
+  const snapshot = JSON.stringify({ version: 1, scope: 'old-account', entries: [
+    { key: projectKeys.all, data: [project], updatedAt: NOW },
+    ...[userKeys.all, organizationKeys.current, teamKeys.all, channelKeys.all, projectKeys.directory]
+      .map((key) => ({ key, data: { displayName: 'UOA identity', teamName: 'UOA team' }, updatedAt: NOW })),
+  ] })
+  const other = `nessie.content.v1:other-account:${READ_CACHE_KEY}`
+  values.set(other, snapshot)
+  values.set(READ_CACHE_KEY, snapshot)
+  const corrupt = `nessie.content.v1:corrupt:${READ_CACHE_KEY}`
+  values.set(corrupt, '{')
+  values.set('nessie.content.v1:other-account:draft', 'Authored words containing a person name')
+  const storage = {
+    get length() { return values.size },
+    key: (index: number) => [...values.keys()][index] ?? null,
+    getItem: (key: string) => values.get(key) ?? null,
+    setItem: (key: string, value: string) => { values.set(key, value) },
+    removeItem: (key: string) => { values.delete(key) },
+    clear: () => { values.clear() },
+  }
+  sanitizeStoredReadSnapshots(storage, projectCachedRead)
+  for (const key of [other, READ_CACHE_KEY]) {
+    const raw = values.get(key)!
+    assert.ok(!raw.includes('UOA identity'))
+    assert.ok(!raw.includes('UOA team'))
+    assert.deepEqual(JSON.parse(raw).entries, [{ key: projectKeys.all, data: [project], updatedAt: NOW }])
+  }
+  assert.equal(values.has(corrupt), false)
+  assert.equal(values.get('nessie.content.v1:other-account:draft'), 'Authored words containing a person name')
+  const { cache, queryClient } = harness(storage)
+  assert.equal(queryClient.getQueryData(projectKeys.all), undefined, 'foreign scope was never admitted')
+  cache.stop()
+  queryClient.clear()
+})
+
+test('activation rewrites a legacy snapshot before rendering its product-only entries', () => {
+  const storage = save()
+  const snapshot = JSON.parse(storage.getItem(READ_CACHE_KEY)!)
+  snapshot.entries.push({ key: userKeys.all, data: [{ displayName: 'Obsolete person' }], updatedAt: NOW })
+  storage.setItem(READ_CACHE_KEY, JSON.stringify(snapshot))
+  const { cache, queryClient } = harness(storage)
+  assert.ok(!storage.getItem(READ_CACHE_KEY)!.includes('Obsolete person'))
+  assert.deepEqual(queryClient.getQueryData(projectKeys.all), [project])
+  assert.equal(queryClient.getQueryData(userKeys.all), undefined)
+  cache.stop()
+  queryClient.clear()
+})
+
+test('product agents and cards keep authored content but discard resolved human display fields', () => {
+  const id = project.id
+  const timestamp = project.createdAt
+  const agent = { id, name: 'CTO', role: 'Chief technology officer', status: 'idle', visibility: 'team',
+    lastActivityAt: timestamp, todosEnabled: false, createdAt: timestamp, updatedAt: timestamp,
+    channelIds: [], ownerUserId: id, owner: { displayName: 'Canonical person', avatarUrl: null } }
+  const agents = projectCachedRead(agentKeys.all, [agent]) as Array<typeof agent>
+  assert.equal(agents[0]?.name, 'CTO')
+  assert.equal(agents[0]?.ownerUserId, id)
+  assert.equal(agents[0]?.owner, undefined)
+  const task = { id, organizationId: id, projectId: id, boardId: id, iterationId: null, storyPoints: null,
+    fieldValues: {}, externalLink: null, agentId: null, parentTaskId: null, type: null, runId: null,
+    status: 'inbox', priority: 'medium', dueDate: null, archivedAt: null,
+    title: 'Ask Canonical person about delivery', purpose: null, detail: null,
+    assigneeUserId: id, assigneeAgentId: null, assigneeName: 'Canonical person',
+    ownerUserId: id, ownerName: 'Canonical owner', createdByUserId: id, labels: [],
+    commentCount: 0, attachmentCount: 0, viewerCanEdit: true, createdAt: timestamp, updatedAt: timestamp,
+    columnId: null, position: null }
+  const projectCards = (tasks: unknown[]) => projectCachedRead(taskKeys.forBoard(id, id), { tasks, truncated: false })
+  const cards = projectCards([task]) as { tasks: Array<typeof task> }
+  assert.equal(cards.tasks[0]?.title, task.title, 'human-authored product text is unchanged')
+  assert.equal(cards.tasks[0]?.assigneeName, null)
+  assert.equal(cards.tasks[0]?.ownerName, null)
+  const delegated = projectCards([{ ...task, assigneeUserId: null, assigneeAgentId: id, assigneeDelegated: true }])
+  assert.ok(!JSON.stringify(delegated).includes('"assigneeName":"Canonical person"'))
+  const productAgent = projectCards([{ ...task, assigneeUserId: null, assigneeAgentId: id, assigneeName: 'CTO' }])
+  assert.ok(JSON.stringify(productAgent).includes('"assigneeName":"CTO"'))
+})
 
 test('a live cache scope change cannot persist the previous entitlement content under the new scope', () => {
   const { queryClient, cache, storage } = harness()

@@ -18,6 +18,43 @@ const SnapshotSchema = z.object({
 type Entry = z.infer<typeof SnapshotSchema>['entries'][number]
 type Store = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>
 
+/** Re-project old disk payloads without activating another account or team. */
+export const sanitizeReadSnapshot = (
+  raw: string,
+  project: (key: QueryKey, data: unknown) => unknown | undefined,
+): string | undefined => {
+  if (raw.length > READ_CACHE_MAX_CHARS) return undefined
+  try {
+    const parsed = SnapshotSchema.safeParse(JSON.parse(raw))
+    if (!parsed.success) return undefined
+    const entries = parsed.data.entries.flatMap((entry) => {
+      const data = project(entry.key, entry.data)
+      return data === undefined ? [] : [{ ...entry, data }]
+    })
+    return JSON.stringify({ ...parsed.data, entries })
+  } catch { return undefined }
+}
+
+export const sanitizeStoredReadSnapshots = (
+  storage: Storage,
+  project: (key: QueryKey, data: unknown) => unknown | undefined,
+): void => {
+  try {
+    const keys = Array.from({ length: storage.length }, (_, index) => storage.key(index))
+    for (const key of keys) {
+      if (!key || (key !== READ_CACHE_KEY
+        && !(key.startsWith('nessie.content.v1:') && key.endsWith(`:${READ_CACHE_KEY}`)))) continue
+      const raw = storage.getItem(key)
+      if (raw === null) continue
+      const sanitized = sanitizeReadSnapshot(raw, project)
+      if (sanitized === undefined) storage.removeItem(key)
+      else if (sanitized !== raw) {
+        try { storage.setItem(key, sanitized) } catch { storage.removeItem(key) }
+      }
+    }
+  } catch { /* Optional storage must not prevent live reads. */ }
+}
+
 /** A disk snapshot of selected React Query reads, never a second live store. */
 export const createReadQueryCache = ({
   queryClient,
@@ -111,6 +148,10 @@ export const createReadQueryCache = ({
       if (raw.length > READ_CACHE_MAX_CHARS) { remove(); return }
       const parsed = SnapshotSchema.safeParse(JSON.parse(raw))
       if (!parsed.success || parsed.data.scope !== scope) { remove(); return }
+      // Retire obsolete projections on disk before any restored read renders.
+      const sanitized = sanitizeReadSnapshot(raw, project)
+      if (sanitized === undefined) { remove(); return }
+      if (sanitized !== raw) storage().setItem(READ_CACHE_KEY, sanitized)
       for (const entry of parsed.data.entries) {
         if (!fresh(entry.updatedAt)) continue
         const data = project(entry.key, entry.data)
