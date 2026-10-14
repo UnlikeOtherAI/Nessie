@@ -2,8 +2,8 @@ import type { PrismaClient } from '@prisma/client'
 import { enqueueQueueJob, notifyQueueTopic } from '@nessie/db'
 import { WorkflowRunExecuteJobPayloadSchema } from '@nessie/schemas'
 import { loadWorkflowExecutionActorContext } from './workflow-execution-context.js'
-import { queuedWorkflowEligibilityWhere, releaseNextQueuedWorkflowRun,
-  withWorkflowOverlapLock, WORKFLOW_OVERLAP_SKIP_REASON } from './workflow-concurrency.js'
+import { queuedWorkflowEligibilityWhere, queuedWorkflowOrderBy, releaseNextQueuedWorkflowRun,
+  withWorkflowOverlapLock } from './workflow-concurrency.js'
 
 /** Recover a release interrupted after terminalization, preserving the queued starter. */
 export const sweepQueuedWorkflowRuns = async (prisma: PrismaClient): Promise<void> => {
@@ -50,7 +50,7 @@ export const sweepQueuedWorkflowRuns = async (prisma: PrismaClient): Promise<voi
   }
   const candidates = await prisma.workflowRun.findMany({
     where: queuedWorkflowEligibilityWhere(),
-    distinct: ['installationId'], orderBy: [{ updatedAt: 'asc' }, { id: 'asc' }],
+    distinct: ['installationId'], orderBy: queuedWorkflowOrderBy,
     take: 50, select: { installationId: true },
   })
   for (const candidate of candidates) {
@@ -68,7 +68,7 @@ export const sweepQueuedWorkflowRuns = async (prisma: PrismaClient): Promise<voi
       // Rotate an unrecoverable authority record behind other installations;
       // keep it pending, intact and visibly queued rather than lending identity.
       await prisma.workflowRun.updateMany({ where: { installationId: candidate.installationId,
-        status: 'pending', summary: { startsWith: `${WORKFLOW_OVERLAP_SKIP_REASON}:` } },
+        status: 'pending', executionAdmittedAt: null },
       data: { updatedAt: new Date() } })
       console.error('[workflow-overlap] queued execution authority unavailable', candidate.installationId)
     }

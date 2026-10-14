@@ -43,9 +43,16 @@ export const WORKFLOW_OVERLAP_SKIP_REASON = 'skipped_overlap'
 export const queuedWorkflowEligibilityWhere = (now = new Date()): Prisma.WorkflowRunWhereInput => ({
   status: 'pending',
   startedAt: null,
-  summary: { startsWith: `${WORKFLOW_OVERLAP_SKIP_REASON}:` },
+  executionAdmittedAt: null,
   OR: [{ executionRecoveryRetryAt: null }, { executionRecoveryRetryAt: { lte: now } }],
 })
+
+/** Untested work precedes known proof gaps even when their retry is due this tick. */
+export const queuedWorkflowOrderBy: Prisma.WorkflowRunOrderByWithRelationInput[] = [
+  { executionRecoveryRetryAt: { sort: 'asc', nulls: 'first' } },
+  { createdAt: 'asc' },
+  { id: 'asc' },
+]
 
 const OVERLAP_POLICIES: ReadonlySet<string> = new Set(['parallel', 'queue', 'skip'])
 
@@ -83,10 +90,7 @@ export const isWorkflowConcurrencyConfig = (
 export const workflowCapacityWhere: Prisma.WorkflowRunWhereInput = {
   OR: [
     { status: 'running' },
-    { status: 'pending', OR: [
-      { summary: null },
-      { NOT: { summary: { startsWith: `${WORKFLOW_OVERLAP_SKIP_REASON}:` } } },
-    ] },
+    { status: 'pending', executionAdmittedAt: { not: null } },
   ],
 }
 
@@ -166,7 +170,7 @@ export const admitWorkflowRunUnderOverlap = async (
       installationId: input.installationId,
       status: 'pending',
       startedAt: null,
-      summary: { startsWith: `${WORKFLOW_OVERLAP_SKIP_REASON}:` },
+      executionAdmittedAt: null,
     },
   })
   return withheld < WORKFLOW_OVERLAP_QUEUE_DEPTH_LIMIT
@@ -205,7 +209,7 @@ export const releaseNextQueuedWorkflowRun = async (
       installationId,
       ...queuedWorkflowEligibilityWhere(),
     },
-    orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
+    orderBy: queuedWorkflowOrderBy,
     take: WORKFLOW_OVERLAP_QUEUE_DEPTH_LIMIT,
     select: { id: true },
   })
@@ -225,8 +229,8 @@ export const releaseNextQueuedWorkflowRun = async (
       continue
     }
     const claimed = await tx.workflowRun.updateMany({
-      where: { id: next.id, status: 'pending', startedAt: null },
-      data: { summary: null, executionRecoveryRetryAt: null, errorMessage: null },
+      where: { id: next.id, status: 'pending', startedAt: null, executionAdmittedAt: null },
+      data: { summary: null, executionAdmittedAt: new Date(), executionRecoveryRetryAt: null, errorMessage: null },
     })
     if (claimed.count > 0) return { ...next, actorContext }
   }

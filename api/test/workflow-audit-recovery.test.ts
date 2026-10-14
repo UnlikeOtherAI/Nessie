@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import test from 'node:test'
-import { PrismaClient } from '@prisma/client'
+import { Prisma } from '@prisma/client'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import { createWorkflowTrigger, startWorkflowRunForActor, sweepQueuedWorkflowRuns } from '@nessie/team-admin'
 import { cancelWorkflowRun, skipWorkflowStepRun, unblockWorkflowStepRun } from '../src/services/workflow-run-controls.js'
@@ -11,37 +11,9 @@ import { dispatchAgentTrigger } from '../src/services/trigger-dispatch.js'
 import { listScheduledTriggers } from '../src/services/trigger-crud.js'
 import { sweepWorkflowExecutionIdentityFailures } from '../src/services/workflow-execution-recovery.js'
 
+import { seedWorkflowAudit as seed } from './support/workflow-audit-fixture.js'
+
 const dbTest = process.env.DATABASE_URL ? test : test.skip
-const seed = async (t: test.TestContext) => {
-  const prisma = new PrismaClient()
-  const org = await prisma.organization.create({ data: { name: `workflow-audit-${randomUUID()}` } })
-  const user = await prisma.user.create({ data: { email: `${randomUUID()}@test.local`, displayName: 'Owner' } })
-  await prisma.organizationMember.create({ data: { organizationId: org.id, userId: user.id, role: 'owner' } })
-  const project = await prisma.project.create({ data: { organizationId: org.id, name: 'A' } })
-  const siblingProject = await prisma.project.create({ data: { organizationId: org.id, name: 'B' } })
-  const team = await prisma.team.create({ data: { projectId: project.id, name: 'A' } })
-  const sibling = await prisma.team.create({ data: { projectId: siblingProject.id, name: 'B' } })
-  const actor: AuthorizedActionContext = { actor: { actorType: 'user', actorId: user.id, roles: ['owner'] },
-    tenant: { organizationId: org.id, teamId: team.id }, actionContext: { requestId: randomUUID() } }
-  const template = await prisma.workflowTemplate.create({ data: {
-    organizationId: org.id, createdByActorId: user.id, createdByActorType: 'user', name: 'Workflow',
-    graphJson: { steps: [{ id: 'read', type: 'tool', input: { toolName: 'state_get', key: 'k' } }] },
-  } })
-  const installation = await prisma.workflowInstallation.create({ data: { organizationId: org.id,
-    teamId: team.id, workflowTemplateId: template.id, workflowTemplateVersion: 1,
-    createdByActorId: user.id, createdByActorType: 'user', status: 'active', concurrency: { limit: 1, onOverlap: 'queue' } } })
-  const other = await prisma.workflowInstallation.create({ data: { organizationId: org.id,
-    teamId: sibling.id, workflowTemplateId: template.id, workflowTemplateVersion: 1,
-    createdByActorId: user.id, createdByActorType: 'user' } })
-  t.after(async () => {
-    await prisma.$executeRaw`DELETE FROM queue_jobs WHERE topic = 'workflow.run.execute'
-      AND payload->>'workflowRunId' IN (SELECT id::text FROM workflow_runs WHERE organization_id = ${org.id}::uuid)`
-    await prisma.organization.delete({ where: { id: org.id } })
-    await prisma.user.delete({ where: { id: user.id } })
-    await prisma.$disconnect()
-  })
-  return { prisma, org, team, sibling, actor, installation, other }
-}
 
 dbTest('workflow mutations and schedules enforce selected-team boundaries for owners', async (t) => {
   const { prisma, actor, installation, other, org, team } = await seed(t)
@@ -106,6 +78,35 @@ dbTest('missing historical proof preserves its run without starving a later elig
   assert.equal((await prisma.workflowRun.findUniqueOrThrow({ where: { id: eligible.id } })).summary, null)
 })
 
+dbTest('a legacy backlog beyond one batch reaches eligible work at real sixty-second recovery ticks', async (t) => {
+  const { prisma, actor, installation } = await seed(t)
+  const now = Date.now()
+  t.mock.timers.enable({ apis: ['Date'], now })
+  const missingIds: string[] = []
+  for (let index = 0; index < 10; index += 1) {
+    const run = await prisma.workflowRun.create({ data: {
+      organizationId: actor.tenant.organizationId, installationId: installation.id,
+      startedByActorId: actor.actor.actorId, startedByActorType: 'user', summary: 'skipped_overlap:queued',
+      createdAt: new Date(now - 20_000 + index * 1000),
+    } })
+    missingIds.push(run.id)
+  }
+  const ready = await prisma.workflowRun.create({ data: {
+    organizationId: actor.tenant.organizationId, installationId: installation.id,
+    startedByActorId: actor.actor.actorId, startedByActorType: 'user', summary: 'skipped_overlap:queued',
+    executionActorContext: actor, createdAt: new Date(now - 1000),
+  } })
+  await sweepQueuedWorkflowRuns(prisma)
+  assert.equal(await prisma.queueJob.count({ where: { idempotencyKey: `workflow-run:start:${ready.id}` } }), 0)
+  t.mock.timers.tick(60_000)
+  await sweepQueuedWorkflowRuns(prisma)
+  t.mock.timers.tick(60_000)
+  await sweepQueuedWorkflowRuns(prisma)
+  assert.equal(await prisma.queueJob.count({ where: { idempotencyKey: `workflow-run:start:${ready.id}` } }), 1)
+  assert.equal(await prisma.workflowRun.count({ where: { id: { in: missingIds }, status: 'pending',
+    executionActorContext: { equals: Prisma.DbNull }, summary: 'skipped_overlap:queued' } }), 10)
+})
+
 dbTest('manual trigger dispatch follows overlap admission before any worker starts', async (t) => {
   const { prisma, actor, installation } = await seed(t)
   await prisma.workflowInstallation.update({ where: { id: installation.id },
@@ -119,6 +120,24 @@ dbTest('manual trigger dispatch follows overlap admission before any worker star
   assert.equal((await fire('overlap')).kind, 'rejected', 'a skipped delivery is an idempotent decision')
   assert.equal(await prisma.workflowRun.count({ where: { installationId: installation.id } }), 1)
   assert.equal(await prisma.agentTriggerDelivery.count({ where: { triggerId: trigger.id, status: 'skipped_overlap' } }), 1)
+})
+
+dbTest('a retry reason cannot impersonate a withheld reservation', async (t) => {
+  const { prisma, actor, installation } = await seed(t)
+  const original = await startWorkflowRunForActor(prisma, actor, installation.id, {})
+  assert.ok(original)
+  await prisma.workflowRun.update({ where: { id: original.id }, data: { status: 'failed' } })
+  const retry = await retryWorkflowRun(prisma, actor, original.id, { reason: 'skipped_overlap:queued' })
+  assert.ok(retry)
+  const persisted = await prisma.workflowRun.findUniqueOrThrow({ where: { id: retry.id } })
+  assert.equal(persisted.summary, 'skipped_overlap:queued')
+  assert.ok(persisted.executionAdmittedAt)
+  const next = await startWorkflowRunForActor(prisma, actor, installation.id, {})
+  assert.ok(next)
+  assert.equal((await prisma.workflowRun.findUniqueOrThrow({ where: { id: next.id } })).executionAdmittedAt, null)
+  await sweepQueuedWorkflowRuns(prisma)
+  assert.equal(await prisma.queueJob.count({ where: { idempotencyKey: `workflow-run:start:${next.id}` } }), 0)
+  assert.equal(await prisma.queueJob.count({ where: { idempotencyKey: `workflow-run:start:${retry.id}` } }), 1)
 })
 
 dbTest('historical retry identity failure recovers once without replaying executed steps', async (t) => {
