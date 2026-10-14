@@ -1,8 +1,7 @@
 import { loadConfig } from '@nessie/config'
-import { randomUUID } from 'node:crypto'
-import { reserveRootInference, rootInferenceInvocationId, settleRootInference } from '@nessie/team-admin'
 import { resolveRunOutputCapacity, resolveStageOutputTokens, type InferenceOutputCapacity } from '../inference-output-capacity.js'
-import { reserveChildInferenceAfterSibling, rethrowRootBudgetAdmission } from './root-budget-retry.js'
+import { runRootBudgetedInference } from './root-inference-admission.js'
+import { runInterruptionOf } from './run-control.js'
 import { createAdmittedRunDecision } from './run-decision-admission.js'
 import { admitRunModelSnapshot } from './run-model-snapshot.js'
 import {
@@ -26,7 +25,6 @@ import type { DelegateToolResultCapture } from '../delegate.js'
 import {
   buildDirectRoute, persistInvocationLedgerEvents, runInferenceGraph, type PrepareProviderMessages,
 } from '../inference.js'
-import { runInterruptionOf } from './run-control.js'
 import { InferenceAbortedError } from '../inference-abort.js'
 import { noteWorkActivity, startIdleWatchdog, WorkIdleError } from '../work-idle.js'
 import { createProviderRequestHeadersResolver } from '../inference-identity.js'
@@ -392,8 +390,6 @@ export const createRunInference = (
       args[6]?.throwIfAborted()
     }
     const rootRunId = context.run.goalBudgetRootRunId ?? context.run.delegationRootRunId ?? context.run.id
-    const reservationId = rootInferenceInvocationId(context.run.id, randomUUID())
-    let reserved = false
     let admittedInputTokens = 0
     if (rootRunId) {
       const hasImages = args[0].some((message) => message.role === 'user' && Boolean(message.images?.length))
@@ -407,63 +403,31 @@ export const createRunInference = (
       const inputTokens = hasImages ? inputCapacity! :
         new TextEncoder().encode(JSON.stringify({ messages: args[0], tools: args[1] })).length + 4096
       admittedInputTokens = inputTokens
-      const child = utilityOptions?.child || Boolean(context.run.delegationInvocationId)
-      const admission = {
-        rootRunId, invocationId: reservationId, inputTokens,
-        maxOutputTokens: args[5],
-        child,
-      }
-      const reservation = child
-        ? await reserveChildInferenceAfterSibling(deps.prisma, admission, args[6])
-        : await reserveRootInference(deps.prisma, admission).catch(rethrowRootBudgetAdmission)
-      reserved = true
-      args[5] = reservation.maxOutputTokens
     }
-    const startedAt = Date.now()
     try {
-      const result = await meterDelegationInference(deps.prisma, payload.actorContext, {
-      agentId: context.agent.id, runId: context.run.id,
-    }, async () => {
-      const result = await unmeteredCall(...args)
-      if (!utilityOptions?.utilityPurpose && !utilityOptions?.invocationMetadata) return result
-      const metadata = {
-        ...utilityOptions.invocationMetadata?.(result.outputText),
-        ...(utilityOptions.utilityPurpose ? { utilityPurpose: utilityOptions.utilityPurpose } : {}),
-      }
-      // The ledger is idempotent: labels added after this write cannot replace
-      // the first row when the run later persists its invocation sink.
-      return { ...result, invocations: result.invocations.map((invocation) => ({
-        ...invocation, metadata: { ...invocation.metadata, ...metadata },
-      })) }
-      })
-      if (rootRunId && reserved) {
-        const usage = result.invocations.map((invocation) => invocation.usage)
-        const complete = usage.length > 0 && usage.every((entry) =>
-          typeof entry.inputTokens === 'number' && typeof entry.outputTokens === 'number')
-        await settleRootInference(deps.prisma, { rootRunId, invocationId: reservationId,
-          status: complete ? 'confirmed' : 'unknown',
-          ...(complete ? {
-            inputTokens: usage.reduce((sum, entry) => sum + (entry.inputTokens ?? 0)
-              + (entry.cacheReadTokens ?? 0) + (entry.cacheWriteTokens ?? 0), 0),
-            outputTokens: usage.reduce((sum, entry) => sum + (entry.outputTokens ?? 0), 0),
-            activeMs: Date.now() - startedAt,
-          } : {}),
+      return await runRootBudgetedInference(deps.prisma, { rootRunId, runId: context.run.id,
+        inputTokens: admittedInputTokens, maxOutputTokens: args[5], signal: args[6], control,
+        child: Boolean(utilityOptions?.child || context.run.delegationInvocationId),
+      }, async maxOutputTokens => {
+        args[5] = maxOutputTokens
+        return meterDelegationInference(deps.prisma, payload.actorContext, {
+          agentId: context.agent.id, runId: context.run.id,
+        }, async () => {
+          const result = await unmeteredCall(...args)
+          if (!utilityOptions?.utilityPurpose && !utilityOptions?.invocationMetadata) return result
+          const metadata = {
+            ...utilityOptions.invocationMetadata?.(result.outputText),
+            ...(utilityOptions.utilityPurpose ? { utilityPurpose: utilityOptions.utilityPurpose } : {}),
+          }
+          // Labels added after the idempotent ledger write cannot replace its first row.
+          return { ...result, invocations: result.invocations.map(invocation => ({
+            ...invocation, metadata: { ...invocation.metadata, ...metadata },
+          })) }
         })
-      }
-      return result
+      })
     } catch (error) {
-      // A person's Stop or Pause ends the call on purpose. Its liability closes
-      // at exactly what was admitted for it — what an unknown outcome would
-      // hold — without the unknown state that refuses all later spending, so
-      // the Continue after a Pause can still run on the same root.
-      const interrupted = runInterruptionOf(control) !== null
-      if (rootRunId && reserved) await settleRootInference(deps.prisma, interrupted
-        ? { rootRunId, invocationId: reservationId, status: 'confirmed', inputTokens: admittedInputTokens,
-          outputTokens: args[5] ?? 0, activeMs: Date.now() - startedAt }
-        : { rootRunId, invocationId: reservationId, status: 'unknown' })
       if (error instanceof Error) {
         const invocation = redactInferenceFailure(error, utilityOptions?.utilityPurpose)
-        if (rootRunId && reserved && !interrupted) Object.assign(error, { rootInferenceUsageUnknown: true })
         if (invocation) {
           await persistInvocationLedgerEvents(deps.prisma, { actorContext: payload.actorContext,
             agentId: context.agent.id, runId: context.run.id, invocations: [invocation] })

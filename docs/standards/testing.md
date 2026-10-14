@@ -66,6 +66,13 @@ The translation source check accepts i18next plural base keys when the English
 catalog has both `_one` and `_other` forms. Locale completeness and interpolation
 checks still apply to those forms; a single missing form does not satisfy the key.
 
+The worker `test:tool-authorization` Turbo gate covers the shared authorization
+fixture across main/delegated tools, policy review and executor/MCP dispatch.
+Its Prisma fake models owned invocation epochs, conditional lease/settlement
+writes and transaction rollback; returning a generic row for new SQL is not
+evidence of successful admission. The ordinary worker unit script remains the
+full family regression gate.
+
 ## CI with isolated databases
 
 CI runs the package suites as eight legs of the `test-legs` job, each on its

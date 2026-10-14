@@ -759,5 +759,12 @@
     "retry": "Réessayer l’instruction",
     "retryHelp": "Réessayez de récupérer cette instruction avant de la modifier.",
     "replyTarget": "E-mail auquel répondre"
+  },
+  "activityHistory": {
+    "work": "Travail",
+    "started": "Début",
+    "updated": "Dernière mise à jour {{date}}",
+    "noUpdates": "Aucune nouvelle de l’agent pour le moment.",
+    "open": "Ouvrir {{title}}"
   }
 }
