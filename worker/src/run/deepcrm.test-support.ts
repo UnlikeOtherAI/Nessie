@@ -81,8 +81,10 @@ const fixtureChannels = [{ id: CHANNEL, projectId: PROJECT }, { id: OTHER_CHANNE
   .map(channel => ({ ...channel, organizationId: ORG,
     project: fixtureProjects.find(project => project.id === channel.projectId) }))
 // Evaluate the canonical query, including nested conjunctions and the legacy anchor relation.
-const matchingProjects = (where: ProjectScopeQuery) => fixtureProjects.filter(project => matchesScopeWhere(project, where))
-const matchingChannels = (where: ChannelScopeQuery) => fixtureChannels.filter(channel => matchesScopeWhere(channel, where))
+const matchingProjects = (where: ProjectScopeQuery) =>
+  fixtureProjects.filter(project => matchesScopeWhere(project, where))
+const matchingChannels = (where: ChannelScopeQuery) =>
+  fixtureChannels.filter(channel => matchesScopeWhere(channel, where))
 
 /** The rows as `buildMcpToolset` selects them, on the managed public `deep-crm` catalog entry. */
 export const fakeDeepCrmDb = (
