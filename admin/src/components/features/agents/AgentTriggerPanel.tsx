@@ -267,7 +267,7 @@ export const AgentTriggerPanel = ({ agent, channelId, threadId, dashboardId, tit
     },
   }
   const groups = groupTriggers(triggers)
-  const emailSources = sources.data ?? []
+  const emailSources = dashboardId ? [] : sources.data ?? []
   if (emailSources.length && !groups.some(group => group.key === 'event')) {
     groups.splice(groups[0]?.key === 'time' ? 1 : 0, 0, { key: 'event', triggers: [] })
   }
@@ -294,14 +294,14 @@ export const AgentTriggerPanel = ({ agent, channelId, threadId, dashboardId, tit
         </div>
         {/* Present whether or not there are any: "add another" is as ordinary
             an intent as "add the first". */}
-        {(!dashboardId || agent.agentKind === 'personal_assistant') ? <button
+        {!dashboardId ? <button
           className="admin-button admin-button-primary"
           data-testid="agent-trigger-create"
           disabled={agent.agentKind === 'personal_assistant' && Boolean(channelId) && !threadId}
-          onClick={() => setEditor(dashboardId || !isOrganizationAdmin ? { email: true } : {})}
+          onClick={() => setEditor(!isOrganizationAdmin ? { email: true } : {})}
           type="button"
         >
-          {dashboardId || !isOrganizationAdmin ? emailText('emailReceived.label') : t('triggers.new')}
+          {!isOrganizationAdmin ? emailText('emailReceived.label') : t('triggers.new')}
         </button> : null}
       </div>
       {actionError ? <p className="text-sm text-[color:var(--danger-text)]" role="alert">{actionError}</p> : null}
