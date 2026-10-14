@@ -27,7 +27,7 @@ export const messageEmbeddingForSender = (
 export const claimSentMessageEmbedding = async (
   tx: Prisma.TransactionClient,
   embedding: MessageEmbeddingRequest | undefined,
-  message: { content: string; id: string; embeddingSource: MessageEmbeddingSource },
+  message: { content: string; id: string; embeddingSource: MessageEmbeddingSource | null },
   organizationId: string,
 ): Promise<void> => {
   const deploymentAllowed = await admitMessageEmbeddingSourceInTransaction(tx, { id: message.id, organizationId })
