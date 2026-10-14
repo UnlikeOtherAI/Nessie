@@ -70,7 +70,7 @@ export const mayRenameConversation = ({
  */
 export const renameConversationHeaderActions = (
   doorway: ConversationRenameDoorway | null,
-  t: (key: string) => string = (key) => key,
+  t: (key: string) => string,
 ): PageHeaderAction[] =>
   doorway !== null && mayRenameConversation(doorway)
     ? [

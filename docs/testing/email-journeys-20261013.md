@@ -111,9 +111,13 @@ live outputs above.
   and deployed at `0bd21cb71d9b429a0b521b9443a2354a68e5130d`. The Nessie browser
   resumed its signed-in session. No live provider outage was induced.
 
-Combined local lint/type checks passed 80 Turbo tasks, and the admin unit gate
-passed 2,563 tests with zero skips. The final mailbox gate passed 38 tests with
-zero skips, followed by the required explicit worker build on Maxis. Required
+Combined local lint/type checks passed 80 Turbo tasks, and the final admin unit
+gate passed 2,564 tests with zero skips. The final mailbox gate passed 38 tests
+with zero skips, followed by the required explicit worker build on Maxis. The
+final API mail-product gate passed 20 tests with zero skips, including three
+manager role HTTP contracts. A conversation rename label exposed a raw key;
+the owning header now passes its translator and the real header passed local
+headless English/Czech checks at desktop, tablet and phone widths. Required
 CI still needs to pass on the final integrated tree. After deployment, perform
 Designer recovery before changing its
 admitted baseline, then the fresh decision/correction, support answer and PA

@@ -2,6 +2,9 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { describe, it } from 'node:test'
 import { fileURLToPath } from 'node:url'
+import { createInstance } from 'i18next'
+import english from '../src/i18n/locales/en-GB/channels.json'
+import czech from '../src/i18n/locales/cs/channels.json'
 
 import { CONVERSATION_TITLE_MAX_CHARS } from '@nessie/schemas'
 import {
@@ -28,6 +31,10 @@ const source = (path: string): string =>
   readFileSync(fileURLToPath(new URL(`../src/${path}`, import.meta.url)), 'utf8')
 
 const ME = 'user_me'
+const localization = createInstance()
+await localization.init({ lng: 'en-GB', defaultNS: 'channels', fallbackLng: false,
+  resources: { 'en-GB': { channels: english }, cs: { channels: czech } } })
+const translate = (key: string): string => String(localization.t(key))
 
 const doorway = (
   overrides: Partial<ConversationRenameDoorway> = {},
@@ -40,7 +47,7 @@ const doorway = (
 })
 
 const actionIds = (input: ConversationRenameDoorway | null): string[] =>
-  renameConversationHeaderActions(input).map((action) => action.id)
+  renameConversationHeaderActions(input, translate).map((action) => action.id)
 
 describe('the rename doorway on a conversation header', () => {
   it('is offered to the person who started the conversation', () => {
@@ -100,13 +107,14 @@ describe('the rename doorway on a conversation header', () => {
     let opened = 0
     const actions = renameConversationHeaderActions(
       doorway({ onRename: () => { opened += 1 } }),
+      translate,
     )
     assert.equal(actions.length, 1)
     const [action] = actions
     assert.ok(action)
     assert.equal(action.id, RENAME_CONVERSATION_ACTION_ID)
-    assert.equal(action.label, 'child.rename.headerAction')
-    assert.equal(action.title, 'child.rename.headerTitle')
+    assert.equal(action.label, 'Rename')
+    assert.equal(action.title, 'Rename this conversation')
     assert.equal(action.kind ?? 'button', 'button')
     assert.ok('onSelect' in action)
     action.onSelect()
@@ -118,6 +126,13 @@ describe('the rename doorway on a conversation header', () => {
     assert.ok(action.priority < 90, 'sits below the favourite star')
     assert.ok(action.priority > 80, 'sits above the room\'s own controls')
     assert.equal(action.priority, RENAME_CONVERSATION_ACTION_PRIORITY)
+  })
+
+  it('uses the viewer language for the action and its accessible title', () => {
+    const [action] = renameConversationHeaderActions(doorway(),
+      key => String(localization.t(key, { lng: 'cs' })))
+    assert.equal(action?.label, czech.child.rename.headerAction)
+    assert.equal(action?.title, 'Přejmenovat tuto konverzaci')
   })
 
   it('gives up its slot to the tool doorways when the header runs out of room', () => {
@@ -137,7 +152,7 @@ describe('the rename doorway on a conversation header', () => {
 
   it('is spread into the one header action list rather than drawn as a second bar', () => {
     const header = source('components/features/channels/ChannelHeader.tsx')
-    assert.match(header, /\.\.\.renameConversationHeaderActions\(conversationRename\)/)
+    assert.match(header, /\.\.\.renameConversationHeaderActions\(conversationRename, t\)/)
     assert.doesNotMatch(header, /<header[\s>]/, 'the header is still ScreenHeader\'s')
   })
 })

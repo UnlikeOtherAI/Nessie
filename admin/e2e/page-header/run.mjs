@@ -88,6 +88,12 @@ try {
   await pinGeometry(page, { actionHeight: 36, barHeight: 48, label: 'fine pointer', toggleHeight: 22 })
   const realChannelHeader = page.getByTestId('channel-header-real')
   await realChannelHeader.getByRole('heading', { name: 'Channel with agent' }).waitFor()
+  await realChannelHeader.getByRole('button', { name: 'Rename this conversation', exact: true }).waitFor()
+  await page.evaluate(() => import('/src/i18n/i18n.ts').then(module => module.default.changeLanguage('cs')))
+  await realChannelHeader.getByRole('button', { name: 'Přejmenovat tuto konverzaci', exact: true }).waitFor()
+  await realChannelHeader.screenshot({ path: resolve(outDir, 'conversation-rename-cs.png') })
+  await page.evaluate(() => import('/src/i18n/i18n.ts').then(module => module.default.changeLanguage('en-GB')))
+  await realChannelHeader.getByRole('button', { name: 'Rename this conversation', exact: true }).waitFor()
   assert.equal(
     await realChannelHeader.locator('[data-page-header-action="record-routine"]').count(),
     0,
@@ -190,6 +196,17 @@ try {
   })
   const phonePage = await phoneContext.newPage()
   await phonePage.goto(`${ADMIN_URL}/e2e/page-header/index.html`, { waitUntil: 'domcontentloaded', timeout: 120_000 })
+  const phoneConversation = phonePage.getByTestId('channel-header-real')
+  const phoneRename = phoneConversation.getByRole('button', { name: 'Rename this conversation', exact: true })
+  if (!await phoneRename.isVisible()) {
+    await phoneConversation.getByRole('button', { name: 'More page actions', exact: true }).click()
+    await phonePage.getByRole('menuitem', { name: 'Rename', exact: true }).waitFor()
+    await phoneConversation.screenshot({ path: resolve(outDir, 'conversation-rename-phone.png') })
+    await phonePage.keyboard.press('Escape')
+  } else {
+    await phoneRename.waitFor()
+    await phoneConversation.screenshot({ path: resolve(outDir, 'conversation-rename-phone.png') })
+  }
   const phoneEditorHeader = phonePage.getByRole('heading', { name: 'Edit document' }).locator('xpath=ancestor::header')
   const phoneHeadingBox = await phoneEditorHeader.getByRole('heading', { name: 'Edit document' }).boundingBox()
   const phoneLocationBox = await phoneEditorHeader.getByRole('navigation', { name: 'Document location' }).boundingBox()
