@@ -8,6 +8,8 @@ import { GOOGLE_FONT_CATALOG_PACKED, GOOGLE_FONT_CATEGORIES } from './newsletter
  * (docs/standards/newsletter.md → "Fonts").
  */
 
+/** The kinds Google sorts its families into, in the order a picker lists them. */
+export const NEWSLETTER_FONT_CATEGORIES = GOOGLE_FONT_CATEGORIES
 export type NewsletterFontCategory = (typeof GOOGLE_FONT_CATEGORIES)[number]
 
 export type NewsletterFont = {

@@ -428,14 +428,14 @@
     "done": "Done",
     "saveTemplate": "Save as template…",
     "panelLabel": "Blocks and settings",
-    "paletteHelp": "Drag a block into the email, or press one to add it after the selected block.",
+    "paletteHelp": "Drag a block into the email, or press it to add it after the block you have selected.",
     "subjectLine": "Subject: {{subject}}",
     "noSubjectYet": "No subject yet — set it on the campaign page.",
     "addBlock": "Add block",
     "editBlock": "Edit {{block}}",
     "drag": "Drag to move",
-    "moveUp": "Move {{block}} up",
-    "moveDown": "Move {{block}} down",
+    "moveUp": "Move up",
+    "moveDown": "Move down",
     "duplicateBlock": "Duplicate {{block}}",
     "removeBlock": "Remove {{block}}",
     "emptyCanvas": "Drag a block here, or press one on the left.",
@@ -499,7 +499,9 @@
       "level": "Style",
       "levels": {
         "1": "Title",
-        "2": "Section"
+        "2": "Section",
+        "h1": "Title",
+        "h2": "Section"
       },
       "choosePicture": "Choose a picture",
       "changePicture": "Change picture",
@@ -518,7 +520,15 @@
       "columnsHelp": "Drag blocks into either column. A column can hold anything but another Two columns.",
       "dividerHelp": "A divider has nothing to set.",
       "height": "Height",
-      "pictureFolder": "From Documents › {{path}}"
+      "pictureFolder": "From Documents › {{path}}",
+      "urlPlaceholder": "https://",
+      "altPlaceholder": "What the picture shows",
+      "columnLayout": "Widths",
+      "columnLayouts": {
+        "equal": "Equal",
+        "wideLeft": "Wider left",
+        "wideRight": "Wider right"
+      }
     },
     "style": {
       "title": "Email style",
@@ -543,7 +553,10 @@
       "count_one": "{{count, number}} picture",
       "count_other": "{{count, number}} pictures",
       "upload": "Upload",
-      "empty": "No pictures in the folder yet. Upload one."
+      "empty": "No pictures in the folder yet. Upload one.",
+      "uploading": "Uploading…",
+      "uploadFailed": "The picture could not be uploaded. Try again.",
+      "gone": "This picture is no longer in the folder."
     },
     "footer": {
       "because": "You are getting this because you joined {{list}} at {{team}}.",
@@ -566,7 +579,71 @@
       "ask": "Ask",
       "open": "Open Newsletter designer"
     },
-    "emptyCanvasNarrow": "Nothing here yet. Press Add block below."
+    "emptyCanvasNarrow": "Nothing here yet. Press Add block below.",
+    "undo": "Undo",
+    "redo": "Redo",
+    "loading": "Loading",
+    "conflict": "Somebody else changed this email while it was open here, so your last changes were not saved.",
+    "reload": "Load the newer version",
+    "saveFailed": "Your last change could not be saved.",
+    "retry": "Try again",
+    "save": {
+      "saved": "Saved",
+      "pending": "Saving…",
+      "conflict": "Not saved",
+      "failed": "Not saved"
+    },
+    "side": {
+      "blocks": "Blocks",
+      "outline": "Outline"
+    },
+    "categories": {
+      "content": "Write",
+      "layout": "Arrange"
+    },
+    "actions": {
+      "remove": "Remove",
+      "duplicate": "Duplicate",
+      "selectParent": "Select the two columns"
+    },
+    "outline": {
+      "title": "Outline",
+      "empty": "Nothing in the email yet.",
+      "block": "Block",
+      "collapse": "Collapse",
+      "expand": "Expand",
+      "collapseAll": "Collapse all"
+    },
+    "richText": {
+      "bold": "Bold",
+      "italic": "Italic",
+      "underline": "Underline",
+      "strike": "Strikethrough",
+      "quote": "Quote",
+      "bulletList": "Bulleted list",
+      "numberedList": "Numbered list",
+      "alignLeft": "Align left",
+      "alignCenter": "Align centre",
+      "alignRight": "Align right",
+      "select": "Choose",
+      "link": "Link",
+      "linkPlaceholder": "https://",
+      "linkApply": "Apply",
+      "linkRemove": "Remove link",
+      "linkAddress": "Link address"
+    },
+    "fonts": {
+      "title": "Choose a font",
+      "lead": "{{count, number}} fonts from Google Fonts, the most used first.",
+      "choose": "Choose a font",
+      "search": "Search fonts",
+      "kind": "Kind of font",
+      "all": "All",
+      "none": "No font matches “{{query}}”.",
+      "more": "{{count, number}} more. Keep typing to narrow them down.",
+      "more_one": "{{count, number}} more. Keep typing to narrow it down.",
+      "more_other": "{{count, number}} more. Keep typing to narrow them down."
+    }
   },
   "templates": {
     "names": {
@@ -637,6 +714,8 @@
     }
   },
   "campaign": {
-    "notFound": "This campaign does not exist any more."
+    "notFound": "This campaign does not exist any more.",
+    "loading": "Loading the campaign…",
+    "loadFailed": "The campaign could not be loaded."
   }
 }

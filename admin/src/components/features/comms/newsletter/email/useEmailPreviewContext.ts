@@ -8,10 +8,7 @@ import {
 } from '@nessie/schemas'
 
 import { useNewsletterSettings } from '../../../../../facades/comms-newsletter/hooks'
-import { useTeamAvatarRevision } from '../../../../../facades/team/hooks'
-import { useTeamAvatarUrl } from '../../../../../lib/team-avatar'
-import { teamsFromMe } from '../../../../../lib/teams'
-import { useAuthSession } from '../../../../../providers/AuthSessionProvider'
+import { useNewsletterTeam } from './useNewsletterTeam'
 
 /** A grey frame with a picture mark: what a preview shows where a picture has not been chosen. */
 const PLACEHOLDER = `data:image/svg+xml,${encodeURIComponent(
@@ -36,25 +33,20 @@ export const useEmailPreviewContext = (input: {
   subject: string
 }): NewsletterRenderContext => {
   const { i18n } = useTranslation()
-  const { me, token } = useAuthSession()
   const sent = input.sent ?? null
   const settings = useNewsletterSettings(!sent)
-  const team = useMemo(() => teamsFromMe(me).find((entry) => entry.active) ?? null, [me])
-  const revision = useTeamAvatarRevision()
-  const avatar = useTeamAvatarUrl({
-    directoryImageFirst: true, enabled: !sent, imageUrl: team?.avatarImageUrl, revision, token,
-  })
+  const team = useNewsletterTeam(!sent)
   const language = UiLanguageSchema.safeParse(i18n.language)
   const { pictureUrl, previewText, subject } = input
   return useMemo(() => newsletterPreviewContext({
     language: sent?.language ?? (language.success ? language.data : 'en-GB'),
-    logoUrl: sent ? sent.logoUrl : avatar,
+    logoUrl: sent ? sent.logoUrl : team.logoUrl,
     missingPictureUrl: PLACEHOLDER,
     pictureUrl: sent ? (id) => sent.pictures[id] ?? null : pictureUrl ?? (() => null),
     postalAddress: sent?.postalAddress ?? settings.data?.postalAddress ?? '',
     previewText,
     subject,
-    teamName: sent?.teamName ?? team?.label ?? '',
-  }), [avatar, language.data, language.success, pictureUrl, previewText, sent, settings.data?.postalAddress, subject,
-    team?.label])
+    teamName: sent?.teamName ?? team.name,
+  }), [language.data, language.success, pictureUrl, previewText, sent, settings.data?.postalAddress, subject,
+    team.logoUrl, team.name])
 }

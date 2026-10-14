@@ -154,7 +154,7 @@ export const useNewsletterRecordStanding = (authorityId: string | null, recordId
 }
 
 /** Any change moves the lists, the open campaign and its report. */
-const useRefreshNewsletter = () => {
+export const useRefreshNewsletter = () => {
   const client = useQueryClient()
   return () => client.invalidateQueries({ queryKey: commsNewsletterKeys.all })
 }
@@ -185,17 +185,19 @@ export const useUpdateNewsletterCampaign = () => {
   })
 }
 
-/** Writes the whole email over the revision the builder last read; a newer one answers a conflict. */
+/**
+ * Writes the whole email over the revision the builder last read; a newer one
+ * answers a conflict. The builder writes as a person types, so nothing is
+ * re-read here: it refreshes once, when it is left (`useRefreshNewsletter`).
+ */
 export const useWriteNewsletterContent = () => {
   const api = useApiClient()
-  const refresh = useRefreshNewsletter()
   return useMutation({
     mutationFn: async (input: { baseRevision: number; content: NewsletterEmailDocument; id: string }) =>
       NewsletterContentWriteResultSchema.parse(await api.put(`${campaignPath(input.id)}/content`, {
         baseRevision: input.baseRevision, content: input.content,
       })),
     onError: quiet,
-    onSettled: refresh,
   })
 }
 
