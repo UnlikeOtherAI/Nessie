@@ -136,6 +136,10 @@ try {
 
   for (const { name, options } of VIEWPORTS) {
     const width = options.viewport.width
+    if (process.argv.includes('--email-consent-only')) {
+      await emailReplyConsentFlow(browser, { name, options })
+      continue
+    }
     if (process.argv.includes('--email-only')) {
       await emailReceivedJourneys(browser, { name, options })
       await emailReplyConsentFlow(browser, { name, options })
