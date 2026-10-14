@@ -13,6 +13,7 @@ pub const MAX_JOB_ARGUMENT_LENGTH: usize = 32_767;
 /// only the bodies behind the workspace commands are POSIX-only.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Command {
+    PersonalChatgptBrowser,
     /// Run one program — a coding agent — inside a Job Object that kills the
     /// whole tree when the helper exits, passing stdio through and exiting
     /// with the program's own code. The argv after `--` is the program and its
@@ -96,6 +97,7 @@ fn job_argv(values: &[String]) -> Result<Vec<String>, NativeError> {
 
 pub fn parse_command(arguments: &[String]) -> Result<Command, NativeError> {
     match arguments {
+        [command] if command == "personal-chatgpt-browser" => Ok(Command::PersonalChatgptBrowser),
         [command] if command == "managed-custody-install" => Ok(Command::ManagedCustodyInstall),
         [command, separator, rest @ ..] if command == "managed-runtime" && separator == "--" => {
             Ok(Command::ManagedRuntime(if rest.is_empty() {

@@ -1,9 +1,40 @@
-import { execFile } from 'node:child_process'
+import { execFile, spawn } from 'node:child_process'
 import { lstat, realpath } from 'node:fs/promises'
 import { join } from 'node:path'
 import { CHATGPT_ISSUER, ChatgptAuthError } from './chatgpt-oauth-provider.js'
+import { packagedNativeHelperPath } from './state-security.js'
 
 const refuse = (): never => { throw new ChatgptAuthError('oauth_browser_unavailable') }
+
+const openNativeBrowser = async (url: string): Promise<void> => {
+  if (process.env.NESSIE_EXECUTOR_PACKAGED_CLI !== '1') return refuse()
+  await new Promise<void>((resolve, reject) => {
+    const child = spawn(packagedNativeHelperPath(), ['personal-chatgpt-browser'], {
+      stdio: ['pipe', 'pipe', 'ignore'], windowsHide: true,
+      env: process.platform === 'win32' ? { SystemRoot: process.env.SystemRoot, WINDIR: process.env.WINDIR }
+        : { PATH: '/usr/bin:/bin:/usr/sbin:/sbin' },
+    })
+    let output = '', settled = false
+    const finish = (ok: boolean): void => {
+      if (settled) return
+      settled = true; clearTimeout(timer)
+      if (ok) resolve()
+      else { child.kill(); reject(new ChatgptAuthError('oauth_browser_unavailable')) }
+    }
+    const timer = setTimeout(() => finish(false), 5000)
+    child.once('error', () => finish(false)); child.stdin.once('error', () => finish(false))
+    child.stdout.on('data', (bytes: Buffer) => { output += bytes.toString('utf8'); if (output.length > 4096) finish(false) })
+    child.once('close', code => {
+      try {
+        const value: unknown = JSON.parse(output)
+        finish(code === 0 && !!value && typeof value === 'object' && !Array.isArray(value)
+          && Object.keys(value).sort().join(',') === 'status,version'
+          && 'status' in value && value.status === 'verified' && 'version' in value && value.version === 1)
+      } catch { finish(false) }
+    })
+    child.stdin.end(JSON.stringify({ url }))
+  })
+}
 
 export const chatgptBrowserAuthorizationUrl = (value: string): string => {
   if (value.length > 128 * 1024) return refuse()
@@ -16,6 +47,7 @@ export const chatgptBrowserAuthorizationUrl = (value: string): string => {
 /** Uses the user's actual desktop portal; no browser is adopted by the credential supervisor. */
 export const openChatgptBrowser = async (authorizationUrl: string): Promise<void> => {
   const url = chatgptBrowserAuthorizationUrl(authorizationUrl)
+  if (process.platform === 'darwin' || process.platform === 'win32') return openNativeBrowser(url)
   const uid = process.getuid?.()
   if (process.platform !== 'linux' || uid === undefined || uid === 0) return refuse()
   const directory = `/run/user/${uid}`

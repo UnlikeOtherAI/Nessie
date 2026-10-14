@@ -185,3 +185,9 @@ desktop/service entrypoint, including credential actors and coding bridges. Load
 arguments or a different bundled entry refuse creation. macOS admission and
 writer claims use the native microsecond process generation; rounded `ps` birth
 times cannot identify a credential owner or clear its retained claims.
+
+macOS and Windows open the OpenAI login URL through their signed native OS browser
+broker. A bounded stdin-only operation admits the fixed authorization origin/path
+and code flow, requires the actual interactive user and returns only public status.
+OAuth state and account hints never become process command-line arguments. Missing
+publisher or native context refuses browser launch without a shell fallback.
