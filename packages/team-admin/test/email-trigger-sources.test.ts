@@ -10,8 +10,7 @@ test('the Clients source projection uses the selected team and canonical role re
   const viewer = { organizationId: 'org', teamId: '10000000-0000-4000-8000-000000000001', userId: 'person', isManager: true }
   const actor = {} as AuthorizedActionContext
   const authority = { viewer: async () => viewer, decision: async () => ({ status: 'allowed' as const,
-    entitlements: { kind: 'local' as const, organizationId: viewer.organizationId, userId: viewer.userId } }) }
-    satisfies EmailTriggerAuthority
+    entitlements: { kind: 'local' as const, organizationId: viewer.organizationId, userId: viewer.userId } }) } satisfies EmailTriggerAuthority
   let settings: unknown = {}
   const prisma = { agent: { findFirst: async () => ({ id: 'agent' }) },
     commsEndpointAgentAccess: { findMany: async ({ where }: { where: {
