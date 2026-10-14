@@ -147,9 +147,8 @@ fn serve_connection(handle: HANDLE, root: &Path, control: &Control) {
 /// The state root deliberately admits only the service and SYSTEM. An
 /// administrator therefore cannot create a marker in it even after UAC; this
 /// command crosses the already administrator-gated pipe so the service writes
-/// the marker itself. The SID comes from the impersonated pipe token, never
-/// from the signed elevated tray's actual active login session, never a request
-/// field. UAC approval by another administrator does not make that administrator
+/// the marker itself. Enrollment derives the owner SID from the signed elevated
+/// tray's actual active login session, never a request field. UAC approval by another administrator does not make that administrator
 /// the pairing owner; the ordinary tray starts pairing after enrollment.
 fn enrollment_owner(
     handle: HANDLE,
