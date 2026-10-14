@@ -34,7 +34,8 @@ final class PackagedRuntimeTests: XCTestCase {
         let creator = runtime.managedHelperURL(manifest: manifest, fileExists: { _ in true })
         XCTAssertTrue(creator?.path.hasPrefix("/Library/Application Support/Nessie Executor/releases/") == true)
         XCTAssertEqual(creator?.lastPathComponent, "nessie-executor-native")
-        XCTAssertNotEqual(creator, runtime.managedHelperURL(manifest: Data("replacement".utf8), fileExists: { _ in true }))
+        let replacement = runtime.managedHelperURL(manifest: Data("replacement".utf8), fileExists: { _ in true })
+        XCTAssertNotEqual(creator, replacement)
         XCTAssertNil(runtime.managedHelperURL(manifest: manifest, fileExists: { !$0.hasSuffix("nessie-executor.cjs") }))
         XCTAssertNil(runtime.managedHelperURL(manifest: Data(repeating: 0, count: 65_537), fileExists: { _ in true }))
     }
