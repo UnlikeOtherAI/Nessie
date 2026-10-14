@@ -1,5 +1,6 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
-import { prepareUoaEntitlementRead, resolveLiveEntitlementDecision } from '@nessie/runtime'
+import { prepareUoaEntitlementRead, resolveLiveEntitlementDecision,
+  type ResolveLiveEntitlementsDeps } from '@nessie/runtime'
 import { CLIENTS_REPLY_PURPOSE } from '@nessie/schemas'
 import { prepareCommsMailboxAgentAuthority } from './comms-mailbox-agent-authority.js'
 import { assertCommsQuestionAuthority, CommsQuestionError } from './comms-question-answer.js'
@@ -13,6 +14,7 @@ export const prepareCommsQuestionReplyAuthority = async (
   prisma: PrismaClient,
   input: { organizationId: string; agentId: string; runId: string; purpose?: string | null
     conversationId?: string; receipt: CommsQuestionReplyReceipt },
+  deps: ResolveLiveEntitlementsDeps = {},
 ): Promise<((tx: Prisma.TransactionClient) => Promise<boolean>) | null> => {
   const token = input.receipt
   if (input.purpose !== CLIENTS_REPLY_PURPOSE || input.conversationId !== token.c || token.e) return null
@@ -35,8 +37,8 @@ export const prepareCommsQuestionReplyAuthority = async (
   // Both remote reads happen before the caller takes transport/card locks.
   const [mailboxAuthority, answererAuthority] = await Promise.all([
     prepareCommsMailboxAgentAuthority(prisma, { endpointId: question.endpointId,
-      agentId: input.agentId, sending: true }),
-    prepareUoaEntitlementRead(prisma, principal),
+      agentId: input.agentId, sending: true }, deps),
+    prepareUoaEntitlementRead(prisma, principal, deps),
   ])
   return async tx => {
     const [current, boundRun] = await Promise.all([
@@ -50,7 +52,7 @@ export const prepareCommsQuestionReplyAuthority = async (
     if (!current || boundRun?.id !== input.runId) return false
     const role = await assertCommsQuestionAuthority(tx, { endpointId: question.endpointId,
       agentId: input.agentId, revision: question.questionRevision }, mailboxAuthority)
-    const decision = await resolveLiveEntitlementDecision(tx, principal, { preparedUoaRead: answererAuthority })
+    const decision = await resolveLiveEntitlementDecision(tx, principal, { ...deps, preparedUoaRead: answererAuthority })
     if (decision.status === 'unavailable') {
       throw new CommsQuestionError('The answerer’s team authority is temporarily unavailable. Try again.', 503)
     }

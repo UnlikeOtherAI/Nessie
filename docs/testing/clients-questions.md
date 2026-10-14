@@ -39,6 +39,10 @@ signed-read receipts, the send gate and a local SMTP transport. It checks:
 - Paired and delegated agent contexts cannot impersonate the human release,
   even with a user actor. Under-lock unavailable authority returns retryable 503;
   genuine denial remains 409. Neither refusal writes an answer or wake.
+- Bound UOA answer wakes revalidate the intentionally sharing human's canonical
+  issuer reference without an interactive session. Fresh allow survives stale
+  local membership rows; revoked issuer/team, epoch change and UOA unavailability
+  refuse, with no outbound row. Prepared proofs perform no HTTP under locks.
 - The actual Clients role HTTP route saves the named project target and refuses
   revoked current manager authority even with unchanged signed-in role claims.
 
