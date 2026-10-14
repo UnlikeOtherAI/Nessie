@@ -4,15 +4,15 @@ Last reconciled: 2026-10-14. Scope: every distinct issue, concern and coding-pra
 
 ## Current progress
 
-- 98 distinct issue checkboxes: 62 Nessie, 36 UnlikeOtherAuthenticator.
-- 1 accepted closure (U-25, fixed upstream and integrated); 97 issues remain open. Six GPT-6.1 Sol implementation assignments have separate worktrees, including two restarted UOA history forks with verified Full Access. UOA Admin/Auth completed its current CLI turn and awaits its queued validation slot; its work is not accepted as complete.
+- 99 distinct issue checkboxes: 63 Nessie, 36 UnlikeOtherAuthenticator.
+- 1 accepted closure (U-25, fixed upstream and integrated); 98 issues remain open. Six GPT-6.1 Sol implementation assignments have separate worktrees, including two restarted UOA history forks with verified Full Access. UOA Admin/Auth resumed the same CLI task for allocated builds and browser checks; its work is not accepted as complete.
 - All twelve Astra reviewers have stopped/are idle or unloaded; the five-minute audit heartbeat remains PAUSED.
 - No production exploit probes or credential rotations have been performed. Initial reports are primarily source inspection; the limited module checks are labeled.
 - Audit baselines: Nessie `f7978419beaf57238ce4e94847940776360c2f40`; UOA `0bd21cb71d9b429a0b521b9443a2354a68e5130d`.
 - Implementation integration branch in each repository: `fix/sol-audit-integration-20261014`.
 - First source prerequisites integrated and pushed: MCP selected-team reach and the shared catalogue predicate (`a5bc9ddaf`, `da6a98c69`). Runtime verification and remaining N-11 credential-target containment are pending; no issue closed.
 - Boundaries checkpoint `7a74cd57a` reviewed and integrated/pushed as `c6d75b467`; follow-up fixes and corrected runtime checks remain open. Integration alone closes no issue.
-- Current heavy-validation owners: N-workflow and N-boundaries, each at concurrency one with bounded 5 GiB heaps; maximum two compiler owners. N-admin passed its final typecheck and explicitly released; boundaries received an explicit return allocation. UOA Admin/Auth is ready for the next slot, with UOA API and identity's final API/worker validation also queued. Confirm current ownership and combined Maxis/Fedora load before starting. Light focused checks may proceed without adding compilers.
+- Current heavy-validation owners: N-identity and UOA Admin/Auth, each at concurrency one with bounded 5 GiB heaps; maximum two compiler owners. N-workflow and N-boundaries explicitly released their previous slots and continue source/cached focused checks. UOA API and corrected boundary/workflow validation remain queued. Confirm current ownership and combined Maxis/Fedora load before starting.
 - UOA restart completed: old turns stopped and were archived after handoff. CLI history forks use each original UOA worktree/branch, `danger-full-access` and approval policy `never`; both verified write access and retained dirty work. App metadata can show these CLI sessions as notLoaded while they run; monitor their CLI sessions/logs instead of starting competing app turns.
 
 The complete collected reports, including superseded observations and stated gaps, are preserved in [reviewer evidence](2026-10-14-astra-audit-evidence.json). Deduplication does not erase an original report. New findings receive new stable IDs; do not silently drop, renumber or mark them fixed.
@@ -453,6 +453,13 @@ Each writer owns a dedicated `.worktrees/sol-audit-fixes-<scope>-20261014` check
   - Implementation direction: Reconcile explicit-position versus server-derived append semantics with the existing provider, then reuse the corrected shared move hook during acknowledged document recovery.
   - Closure evidence: pending scoped commits, real-route movement/order/conflict/authorization regressions, headless normal move and edited recovery, integration and required CI.
 
+- [ ] **N-63 — Native restore and core-document updates acquire shared locks in opposite order**
+  - Priority / evidence: P2; Runtime-reproduced by N-boundaries on Maxis with its isolated PostgreSQL database: deterministic native-restore/core overlap returned PostgreSQL 40P01 (10 tests passed, one failed, zero skipped). Owner: N-boundaries. Status: shared lock-order correction underway; checkpoint 1e68298b0 remains held.
+  - Source: Core update acquires the agent tool-policy advisory lock before mapped page rows; the native version/restore path holds a page row before entering a callback requiring that advisory lock. This is separate from N-61 partial commits and related to N-51 attachment ordering.
+  - Usability acceptance: Normal human restoration and agent updates can overlap without deadlock or losing either side's existing data; stale edits remain explicit and retryable. Preserve the failing concurrency test and historical records.
+  - Implementation direction: Establish and enforce one shared policy/page/attachment lock order across both writers and callbacks; do not conceal the inversion with retries or remove the overlap test.
+  - Closure evidence: pending corrected scoped commit, passing deterministic overlap/rollback/attachment tests, integration and required CI.
+
 ## UnlikeOtherAuthenticator issues
 
 - [ ] **U-01 — User access tokens contain live domain backend bearer**
@@ -687,6 +694,8 @@ Each writer owns a dedicated `.worktrees/sol-audit-fixes-<scope>-20261014` check
 The original request for an exhaustive audit remains incomplete: enumeration is not inspection. The implementation pass fixes/triages the reported issues; it must not claim that every repository file has been reviewed. Source report coverage includes thousands of enumerated paths with only subsets read in depth. Native consumers, some provider/invitation/lifecycle paths, migrations and end-to-end adversarial model flows remain explicit audit gaps unless a relevant fix validates them.
 
 ## Progress log
+
+- 2026-10-14: Added N-63 after the new native/core overlap regression reproduced a policy-advisory/page-row deadlock (10 passed, one failed, zero skipped). Boundary owner correcting shared lock order; its partial core checkpoint remains held. Identity prerequisite f770f35fa was source-reviewed and integrated/pushed as 5769e9a0a: bound missing-live-role refusal, active autonomous channel scope and corrected OAuth caller. Catalogue owner must honor the new organizationAuthorized refusal before building reach; no runtime acceptance inferred. UOA Admin reports Prisma/shared builds, typechecks and API/Auth/Admin builds passed on Maxis; browser execution stopped before journeys because Chromium revision 1208 was missing, and the owner is installing the pinned browser before rerun. Parent completed full reads of UOA techstack, Auth architecture, Admin architecture, Admin template README, roles/ACL and user-settings; remaining required brief/API/deployment reading is still incomplete. Tracker now has 99 issues, one accepted closure and 98 open.
 
 - 2026-10-14: N-08 usability review found team-picker, landing and signed-in account consumers derive team choices from the project tree. Identity/API and admin now coordinate a team-only selectable directory and project-optional team switch, preserving live target-team admission without exposing sibling project IDs/names or persisting another UOA hierarchy. Existing team surfaces remain the home/doorways. N-60 will reuse the existing shared canonical JSON primitive; server request fingerprints remain distinct from frontend content acknowledgements. Both contracts and runtime verification remain pending.
 
