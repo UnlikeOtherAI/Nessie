@@ -40,6 +40,13 @@ test('real auth and SMS routes expose provider management while UOA quotes are u
       'Only somebody who may apply for a number may ask a register')
     assert.equal((await fixture.app.inject({ url: '/api/sms/registers/cz/1', headers: owner })).statusCode, 400)
     const mutationHeaders = { ...owner, origin: 'http://localhost:5455' }
+    const allocated = await fixture.prisma.smsAllocation.findFirstOrThrow({ where: { numberId: fixture.number.id } })
+    const accessPath = `/api/sms/endpoints/${allocated.endpointId}/inbox-access`
+    assert.equal((await fixture.app.inject({ method: 'POST', url: accessPath,
+      headers: mutationHeaders, payload: {} })).statusCode, 200, 'An existing owner grant is an idempotent setup step')
+    assert.equal((await fixture.app.inject({ method: 'POST', url: accessPath,
+      headers: { ...member, origin: 'http://localhost:5455' }, payload: {} })).statusCode, 403,
+    'A member cannot use the number creator repair')
     const routing = await fixture.app.inject({ method: 'POST', url: `/api/sms/numbers/${fixture.number.id}/routing`,
       headers: mutationHeaders, payload: { revision: 0, idempotencyKey: randomUUID() } })
     assert.equal(routing.statusCode, 200, routing.body)

@@ -3,6 +3,7 @@ import {
   CommsMarkSeenInputSchema, CommsMarkSeenResponseSchema, CommsReplyInputSchema, CommsTypingInputSchema,
   SmsConversationStartInputSchema, SmsConversationStartResultSchema,
   CommsEmailDraftInputSchema,
+  CommsEmailStartInputSchema, CommsConversationStartResultSchema,
 } from '@nessie/schemas'
 import { z } from 'zod'
 
@@ -13,8 +14,9 @@ import { loadCommsConversationAccess } from '../services/comms/access.js'
 import { authorizeReplier, CommsReplyFailure, sendHumanCommsReply } from '../services/comms/reply.js'
 import { sendCommsTypingSignal } from '../services/comms/typing.js'
 import { CommsSmsSendFailure, startHumanSmsConversation } from '../services/comms/sms-send.js'
+import { startHumanEmailConversation } from '../services/comms/email-start.js'
 import type { CommsMetaRuntime } from './comms/meta-runtime.js'
-import { markCommsMetaSeen, type CommsSmsRuntime } from '@nessie/team-admin'
+import { CommsMailboxReplyError, markCommsMetaSeen, type CommsSmsRuntime } from '@nessie/team-admin'
 import { requireMailMutationRequest } from './connected-mail.js'
 import type { RouteDeps } from './types.js'
 
@@ -28,6 +30,22 @@ export const registerCustomerCommsReplyRoutes = (
 ): void => {
   const metaReplies = meta
     ? { client: meta.client, humanAgentTag: meta.config.humanAgentTag } : null
+  app.post('/api/comms/email/conversations', async (request, reply) => {
+    const actor = deps.requireActorContext(request, reply)
+    if (!actor || !deps.requireUserActor(actor, reply)) return reply
+    if (!requireMailMutationRequest(request, reply, deps)) return reply
+    const input = parseInput(CommsEmailStartInputSchema, request.body, reply)
+    if (!input) return reply
+    try {
+      return createApiResponse(CommsConversationStartResultSchema.parse(await startHumanEmailConversation({
+        prisma: deps.prisma, encryptionSecret: deps.encryptionKeyRing,
+        threadTokenSecret: deps.authSecret, fileService: deps.fileService,
+      }, actor, input)))
+    } catch (error) {
+      if (error instanceof CommsMailboxReplyError) return sendApiError(reply, error.status, error.code, error.message)
+      throw error
+    }
+  })
   app.post('/api/comms/conversations/:id/email-draft', async (request, reply) => {
     reply.header('Cache-Control', 'private, no-store')
     const actor = deps.requireActorContext(request, reply)

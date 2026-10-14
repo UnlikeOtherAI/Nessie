@@ -745,7 +745,9 @@
     "noCredit": "El equipo no tiene suficiente crédito prepago para este SMS. Añade crédito y vuelve a intentarlo.",
     "billingUnavailable": "Los SMS prepago no están configurados en este servidor de Nessie, así que no se envió nada.",
     "unavailable": "Este número no puede enviar a ese destino ahora mismo, así que no se envió nada.",
-    "failed": "No se pudo enviar el SMS. Vuelve a intentarlo."
+    "failed": "No se pudo enviar el SMS. Vuelve a intentarlo.",
+    "existingSaved": "Ya existe una conversación con este cliente. No se ha enviado nada; tu mensaje está guardado aquí.",
+    "openExisting": "Abrir conversación"
   },
   "sender": {
     "conversations": "{{count}} conversaciones",
@@ -769,5 +771,20 @@
     "updated": "Última actualización {{date}}",
     "noUpdates": "El agente aún no ha publicado novedades.",
     "open": "Abrir {{title}}"
+  },
+  "newMessage": "Nuevo mensaje",
+  "newEmail": {
+    "open": "Nuevo correo",
+    "title": "Enviar un correo a un cliente",
+    "from": "De",
+    "to": "Dirección de correo",
+    "subject": "Asunto",
+    "message": "Mensaje",
+    "messageHelp": "Se envía desde la cuenta de correo de este equipo. La conversación se te asignará.",
+    "send": "Enviar",
+    "cancel": "Cancelar",
+    "unavailable": "Esta cuenta no puede enviar ahora.",
+    "failed": "No pudimos confirmar la entrega. Reintenta para comprobar el mismo mensaje.",
+    "changed": "El envío anterior tenía otros datos. Restáuralos antes de reintentar."
   }
 }

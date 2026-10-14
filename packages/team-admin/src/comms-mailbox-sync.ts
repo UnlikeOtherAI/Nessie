@@ -202,6 +202,18 @@ export const syncCommsMailboxEndpoint = async (
           include: { conversations: true },
         })
         if (!stream) {
+          // A first outgoing email has no IMAP thread token yet. Its customer's
+          // reply supplies the RFC parent; bind that exact original stream once.
+          const parents = remote.messages.flatMap((message) => message.inReplyTo ? [message.inReplyTo] : [])
+          const started = parents.length ? await tx.commsStream.findMany({ where: {
+            endpointId: endpoint.id, externalStreamId: { startsWith: 'outbound:' },
+            messages: { some: { kind: 'outbound', rfcMessageId: { in: parents } } },
+          }, include: { conversations: true }, take: 2 }) : []
+          if (started.length === 1) stream = await tx.commsStream.update({ where: { id: started[0]!.id },
+            data: { externalStreamId: remote.id, providerFolderId: input.folder ?? 'INBOX',
+              mailAutomationExcluded: input.automationExcluded ?? false }, include: { conversations: true } })
+        }
+        if (!stream) {
           const firstInbound = remote.messages.find((message) =>
             message.from?.toLowerCase() !== endpoint.address.toLowerCase(),
           )
