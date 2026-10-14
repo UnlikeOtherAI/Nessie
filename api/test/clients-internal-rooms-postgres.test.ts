@@ -42,8 +42,11 @@ databaseTest('Clients retains its room and work without a project, with an entit
     assert.equal(activity?.channel.viewerCanPost, false)
     const newest = await f.prisma.thread.create({ data: { channelId: room.id, title: 'Recent customer work',
       createdAt: new Date(thread.createdAt.getTime() + 1000) } })
+    assert.equal((await loadCommsAccountActivity(f.prisma, actor, f.emailA.id))?.threadId, thread.id,
+      'an empty newer thread never masks retained reviewable work')
+    await f.prisma.message.create({ data: { threadId: newest.id, role: 'assistant', content: 'Recent work' } })
     assert.equal((await loadCommsAccountActivity(f.prisma, actor, f.emailA.id))?.threadId, newest.id,
-      'the account doorway opens current work instead of the empty bootstrap thread')
+      'the newest reviewable work is the default')
     assert.equal((await loadCommsAccountActivity(f.prisma, actor, f.emailA.id, thread.id))?.threadId, thread.id,
       'an exact conversation doorway retains its original thread')
     assert.equal(await f.prisma.message.count({ where: { id: historical.id, threadId: thread.id } }), 1)
