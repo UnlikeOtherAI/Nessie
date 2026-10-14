@@ -246,9 +246,9 @@ export const campaigns = (): NewsletterCampaign[] => [
     { all: 9, list: 6 }),
   sent(4, 'Latte art class', 'Learn latte art with us in May', '2026-04-14T07:30:00.000Z', 1598, 0.45, 0.087,
     { all: 1, list: 2 }),
-  sent(3, 'Spring opening', 'We are open again, and there is cake', '2026-03-03T07:30:00.000Z', 1540, 0.52, 0.064,
+  sent(13, 'Spring opening', 'We are open again, and there is cake', '2026-03-03T07:30:00.000Z', 1540, 0.52, 0.064,
     { all: 2, list: 1 }),
-  sent(2, 'February news', 'Three new single origins', '2026-02-04T07:30:00.000Z', 1490, 0.39, 0.047, { all: 2, list: 2 }),
+  sent(12, 'February news', 'Three new single origins', '2026-02-04T07:30:00.000Z', 1490, 0.39, 0.047, { all: 2, list: 2 }),
 ]
 
 /** A campaign that is going out as the fixture opens: 400 of 1,812 handed to the mail server. */
