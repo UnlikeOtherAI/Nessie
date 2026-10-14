@@ -101,6 +101,12 @@ export const createInstalledNativeController = (server: InstalledChatgptServer) 
       intent = PersonalChatgptConnectIntentSchema.parse({ version: 1, kind: 'personal-chatgpt-connect',
         apiOrigin: server.publicScope.apiOrigin, executorId: executor.id,
         organizationId: server.publicScope.organizationId, teamId: server.publicScope.teamId })
+      // Keep an ordinary managed daemon live during historical clearance;
+      // success must not depend on silencing the rest of this computer.
+      daemon = child(['serve', '--state-dir', state])
+      await waitForInstalledFixture(async () => {
+        try { await one(['heartbeat', '--state-dir', state]); return true } catch { return null }
+      })
       const status = await control('status')
       if (status.profiles.length !== 1) throw new Error('Resumed profile scope is ambiguous')
       selectedProfileId = status.profiles[0]!.profileId

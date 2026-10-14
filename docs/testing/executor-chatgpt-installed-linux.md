@@ -129,3 +129,8 @@ against that scope. `native-stop-daemon` closes only the controller's ordinary
 daemon after the credential actor has closed; it never unpairs or clears pending
 credentials/receipts. Restart preserves the original DB and private paired state
 so signed historical recovery can settle the original records.
+
+Resume starts the ordinary managed daemon before requesting historical profile
+status, so final clearance is verified while normal managed processes are live.
+The old fixture daemon is stopped normally only to upgrade its immutable package
+and restart the companion; that shutdown does not edit the pending profile.
