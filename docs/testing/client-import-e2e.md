@@ -66,7 +66,11 @@ are open clearing them even as an admitted replay returns.
 
 Adding one contact by hand, and the states of a team with no CRM, are walked
 by `admin/e2e/comms/client-creation.mjs` within `test:e2e:comms`; the menu's
-**+** by `test:e2e:clients-menu`.
+**+** by `test:e2e:clients-menu`. That focused menu journey also keeps a populated
+contact list reachable and selected beside the Accounts attention badges and
+independently persisted Inbox, Accounts, Inbox Lifecycle and Records folds, at
+320, 390, 820 and 1280 pixels. It checks both Add contacts and New list remain
+in the Contacts **+** menu; it does not repeat the importer evaluation.
 
 Screenshots are written outside the worktree and should be inspected before
 delivery. This evaluation proves product reachability and interaction; it does
