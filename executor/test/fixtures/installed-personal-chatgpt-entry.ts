@@ -158,8 +158,11 @@ const actor = async (args: string[]): Promise<void> => {
     // The closed installed journey scripts a main reply then its mandatory
     // completion review. Sequence is a wire fixture, never prompt matching.
     const posts = (await readFile(events, 'utf8')).split('\n').filter(event => event === 'post').length
-    assert.ok(posts <= 2, 'Unexpected fixture provider POST')
-    const answer = posts === 1 ? 'Installed fixture answer.'
+    // Several foreground/background roots share this installed account. Each
+    // root has one main reply and its completion review; sixteen is a hard
+    // fixture wire ceiling, not a product retry or content-based dispatch.
+    assert.ok(posts <= 16, 'Unexpected fixture provider POST')
+    const answer = posts % 2 === 1 ? 'Installed fixture answer.'
       : JSON.stringify({ needsFollowUp: false, reason: 'The fixture request is complete.' })
     const messages = [{ type: 'response.output_text.delta', delta: answer },
       { type: 'response.completed', response: { id: 'installed-fixture-response', model: 'gpt-6.1-sol',

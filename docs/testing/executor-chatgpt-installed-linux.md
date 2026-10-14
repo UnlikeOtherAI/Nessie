@@ -220,3 +220,9 @@ as a local installation. Without it, the normal manual-fire endpoint correctly
 returns `POLICY_DENIED`; the journey never changes that production policy gate or
 inserts an inference attempt to bypass it.
 
+The candidate permits at most sixteen scripted POSTs for sequential foreground
+and background roots. Each pair is a main answer and mandatory completion review;
+the trace, original reservation receipts and zero deployment-wire assertions
+still determine whether each root is valid. No prompt interpretation or live
+provider quota is involved.
+
