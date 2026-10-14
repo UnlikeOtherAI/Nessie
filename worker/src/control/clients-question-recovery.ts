@@ -42,7 +42,8 @@ export const recoverClientsQuestionAnswer = async (
     const [current, original] = await Promise.all([
       tx.commsQuestion.findFirst({ where: { id: question.id, answerRecoveryRunId: null,
         answerKickoffMessageId: kickoff, answerNoteId: question.answerNoteId } }),
-      tx.run.findFirst({ where: { id: failed.id, ...failedBeforeInference(kickoff, question.agentId) }, select: { id: true } }),
+      tx.run.findFirst({ where: { id: failed.id, ...failedBeforeInference(kickoff, question.agentId) },
+        select: { id: true } }),
     ])
     const owed = await tx.commsMessage.findFirst({ where: { id: question.inboundMessageId,
       conversationId: question.conversationId, repliedAt: null, noReplyNeededAt: null }, select: { id: true } })
@@ -91,7 +92,8 @@ export const recoverClientsQuestionAnswers = async (prisma: PrismaClient, afterI
       if (recovered) await onRecovered?.(recovered)
     } catch (error) {
       // Retain the exact failed item when fresh authority is denied/unavailable; do not invent authority.
-      if (!(error instanceof PreparedUoaReadExpired) && !(error instanceof CommsQuestionError) && !(error instanceof Error
+      if (!(error instanceof PreparedUoaReadExpired) && !(error instanceof CommsQuestionError)
+        && !(error instanceof Error
         && ['UOA_AUTHORIZATION_DENIED', 'UOA_AUTHORIZATION_UNAVAILABLE'].includes(error.message))) throw error
     }
   }

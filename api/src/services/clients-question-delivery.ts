@@ -1,7 +1,7 @@
 import type { PrismaClient } from '@prisma/client'
 import type { AgentCardPresenter } from '@nessie/schemas'
 
-/** Staff-card readback only: no raw error, private run transcript or customer/provider details leave this projection. */
+/** Staff-card facts only: no raw error, private transcript or provider details leave this projection. */
 export const clientsQuestionDelivery = async (
   prisma: PrismaClient, cardId: string,
 ): Promise<AgentCardPresenter['clientsQuestionDelivery']> => {

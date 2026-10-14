@@ -44,7 +44,8 @@ for (const refusal of ['none', 'manager_revoked', 'target_revoked', 'new_custome
           assert.match(error.message, /question|account|authority/i)
           return null
         })
-        assert.equal((await f.prisma.commsQuestion.findUniqueOrThrow({ where: { id: question.id } })).answerRecoveryRunId, null)
+        const current = await f.prisma.commsQuestion.findUniqueOrThrow({ where: { id: question.id } })
+        assert.equal(current.answerRecoveryRunId, null)
         assert.equal(await f.prisma.commsMessage.count({ where: { conversationId: f.conversation.id, kind: 'outbound' } }), 0)
         return
       }

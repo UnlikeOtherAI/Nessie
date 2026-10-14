@@ -20,7 +20,8 @@ export const receipt = async (context: ReturnType<MailFixture['toolContext']>) =
   return token
 }
 
-export const withQuestion = (run: (fixture: Awaited<ReturnType<typeof setup>>) => Promise<void>) => withEmail(async (mail) => {
+export const withQuestion = (run: (fixture: Awaited<ReturnType<typeof setup>>) => Promise<void>) =>
+  withEmail(async (mail) => {
   const fixture = await setup(mail)
   try { await run(fixture) } finally {
     await fixture.app.close()

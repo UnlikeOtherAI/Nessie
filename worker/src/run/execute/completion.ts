@@ -240,6 +240,7 @@ export const completeRunExecution = async (
       })
     },
   )
-  if (context.commsConversationId) await publishClientsQuestionDelivery(deps.prisma, deps.realtimeTransport, context.run.id)
+  if (context.commsConversationId) await publishClientsQuestionDelivery(
+    deps.prisma, deps.realtimeTransport, context.run.id)
     .catch(() => console.warn('[worker] question delivery notice could not be published'))
 }

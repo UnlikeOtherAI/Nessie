@@ -58,7 +58,8 @@ export const prepareCommsQuestionReplyAuthority = async (
     }
     const role = await assertCommsQuestionAuthority(tx, { endpointId: question.endpointId,
       agentId: input.agentId, revision: question.questionRevision }, mailboxAuthority)
-    const decision = await resolveLiveEntitlementDecision(tx, principal, { ...deps, preparedUoaRead: answererAuthority })
+    const decision = await resolveLiveEntitlementDecision(tx, principal,
+      { ...deps, preparedUoaRead: answererAuthority })
     if (decision.status === 'unavailable') {
       throw new CommsQuestionError('The answerer’s team authority is temporarily unavailable. Try again.', 503)
     }
