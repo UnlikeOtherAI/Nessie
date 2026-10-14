@@ -361,3 +361,15 @@ path exceeds that limit, with byte exchange and mutable/symlink/traversal refusa
 On Fedora44, the updated helper passes31/31 native tests and builds in release
 mode. The rebuilt unsigned fixture RPM now starts its installed version command;
 the provider journey remains an independent acceptance gate.
+
+The installed journey exposed a live-ACK custody defect: three completed personal
+attempts had server result digests and ledger attribution, while the local result
+journal was gone and original custody ACK fields were still null. Token revocation
+and credential-tree exit correctly left the keys and host fence intact. Runtime
+recovery now consumes the narrow historical receipt-status proof after local
+outbox absence, durably records the original digest and resubmits original transport
+termination. Deterministic custody fixtures cover server proof plus failed native
+publication and retry, original epochs after restart, no synthetic result submission,
+no invented provider-stop/usage and missing/offline proof retaining protection.
+The existing installed profile must recover without editing its state or stopping
+ordinary serve/coding-bridge trees; a central rebuilt journey remains required.

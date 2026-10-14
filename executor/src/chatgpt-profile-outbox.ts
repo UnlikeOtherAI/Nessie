@@ -28,6 +28,7 @@ export const reconcileStoppedChatgptReceipts = async (input: {
     await journal.acknowledge(receipt)
   }
   await coordinator.flushTerminations(value => custody.transport.termination(value).then(() => undefined))
+  await custody.reconcileAcknowledgements()
 }
 
 /** Registered credential child only; no new claims, model discovery or provider POST. */

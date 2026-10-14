@@ -32,6 +32,7 @@ const fixture = async () => {
     expiresAt: new Date(Date.now() + 60000).toISOString() }
   const source = { kind: 'chatgpt' as const, processing: 'openai_cloud' as const,
     billingSource: 'personal_plan' as const, profileId: key.profileId, accountGeneration: 1, consentRevision: 1 }
+  let failAckPublication = false
   const mutation: PersonalStateMutation = { root, durability: 'process_crash' as const,
     ensureDirectory: async (path: string) => {
       if (path !== root) await mutation.ensureDirectory(dirname(path))
@@ -41,6 +42,12 @@ const fixture = async () => {
     mutate: async (path: string, operation: {
       operation: 'replace'; bytes: Uint8Array; expectedDigest: string | null
     } | { operation: 'delete'; expectedDigest: string }) => {
+      if (failAckPublication && operation.operation === 'replace'
+        && path.endsWith('origins.json') && JSON.parse(Buffer.from(operation.bytes).toString('utf8')).records
+          .some((record: { resultAckDigest: string | null }) => record.resultAckDigest)) {
+        failAckPublication = false
+        throw new Error('fixture ACK publication failed')
+      }
       const prior = await readFile(path).catch((error: NodeJS.ErrnoException) => {
         if (error.code !== 'ENOENT') throw error
         return null
@@ -52,7 +59,10 @@ const fixture = async () => {
   let allowForget = false
   let failDelivery = false
   const envelopes: LocalInferenceSignedEnvelope[] = []
+  const statusEnvelopes: LocalInferenceSignedEnvelope[] = []
   const confirmations: boolean[] = []
+  let serverDigest: string | null = null
+  let outcomeDeliveries = 0
   const delivered = async (envelope: LocalInferenceSignedEnvelope, body: unknown) => {
     assert.equal(verifyLocalInferenceEnvelope({ envelope, body, machinePublicKey: key.publicKey }).ok, true)
     if (failDelivery) throw new Error('fixture remote offline')
@@ -61,7 +71,17 @@ const fixture = async () => {
   }
   const create = (current = context) => new ChatgptReceiptCustody({ mutation, context: current, key,
     accountGeneration: 1, consentRevision: 1, security, canForget: async () => allowForget,
-    api: { resultReceipt: input => delivered(input.envelope, input.receipt),
+    api: { resultReceipt: input => {
+      outcomeDeliveries += 1
+      return delivered(input.envelope, input.receipt)
+    },
+      receiptStatus: async input => {
+        assert.equal(verifyLocalInferenceEnvelope({ envelope: input.envelope, body: input.receipt,
+          machinePublicKey: key.publicKey }).ok, true)
+        if (failDelivery) throw new Error('fixture remote offline')
+        statusEnvelopes.push(input.envelope)
+        return { acknowledged: true as const, resultDigest: serverDigest }
+      },
       terminationReceipt: input => {
         confirmations.push(input.termination.confirmed)
         return delivered(input.envelope, input.termination)
@@ -87,6 +107,9 @@ const fixture = async () => {
       capability: { ...localResult().capability, model: origin.attempt.modelName, provider: 'executor/chatgpt' },
       modelDigest: origin.attempt.modelDigest, usage: { inputTokens: null, outputTokens: null } } })
   return { root, custody, create, context, source, incoming, receipt, envelopes, confirmations,
+    statusEnvelopes, outcomeDeliveries: () => outcomeDeliveries,
+    serverAck: (digest: string | null) => { serverDigest = digest },
+    failAckPublication: () => { failAckPublication = true },
     journal: (owner = custody) => new EncryptedLocalInferenceReceiptJournal(owner.storage,
       Buffer.from(key.receiptKey, 'base64url'), () => new Date(), { personalCapacity: 4 }),
     forget: () => { allowForget = true }, offline: () => { failDelivery = true },
@@ -116,6 +139,53 @@ test('original host epochs survive restart and receipts are freshly signed for t
     assert.equal(metadata.includes('receiptKey'), false)
     assert.equal(metadata.includes('privateKey'), false)
     assert.equal(metadata.includes('messages'), false)
+  } finally { await f.clean() }
+})
+
+test('server-retained original ACK repairs retired live journals without result or provider replay', async () => {
+  const f = await fixture()
+  try {
+    const origin = f.incoming()
+    await f.custody.transport.retainAttempt(origin)
+    await f.custody.transport.prepareInvocation({ attemptId: origin.attempt.attemptId,
+      dispatchFence: origin.dispatchFence })
+    const serverDigest = 'b'.repeat(64)
+    f.serverAck(serverDigest)
+    const restarted = f.create({ ...f.context, connectionEpoch: '8', hostConnectionEpoch: '9' })
+    await restarted.reconcileAcknowledgements()
+    assert.equal(f.statusEnvelopes.length, 0, 'pending native work refuses retrospective clearance')
+    f.forget()
+    f.failAckPublication()
+    await assert.rejects(restarted.reconcileAcknowledgements(), /ACK publication failed/u)
+    assert.equal(await restarted.settled(), false, 'a server read cannot replace local durable publication')
+    await restarted.reconcileAcknowledgements()
+    assert.equal(f.outcomeDeliveries(), 0, 'status authentication never submits a synthetic outcome')
+    assert.deepEqual(f.confirmations, [false], 'prepared work does not invent provider termination')
+    assert.deepEqual(f.statusEnvelopes.map(value => [value.connectionEpoch, value.executorConnectionEpoch]),
+      [['3', '2'], ['3', '2']])
+    const stored = JSON.parse(await readFile(join(f.custody.directory, 'origins.json'), 'utf8'))
+    assert.equal(stored.records[0].resultAckDigest, serverDigest)
+    assert.equal(stored.records[0].resultKnownAck, false, 'no usage inferred from a stored digest')
+    assert.equal(await restarted.settled(), true)
+  } finally { await f.clean() }
+})
+
+test('missing server outcome or failed status delivery retains original custody', async () => {
+  const f = await fixture()
+  try {
+    const origin = f.incoming()
+    await f.custody.transport.retainAttempt(origin)
+    await f.custody.transport.prepareInvocation({ attemptId: origin.attempt.attemptId,
+      dispatchFence: origin.dispatchFence })
+    f.forget()
+    await f.custody.reconcileAcknowledgements()
+    assert.equal(await f.custody.settled(), false)
+    assert.deepEqual(f.confirmations, [])
+    f.serverAck('c'.repeat(64))
+    f.offline()
+    await assert.rejects(f.custody.reconcileAcknowledgements(), /remote offline/u)
+    assert.equal(await f.custody.settled(), false)
+    assert.equal(f.outcomeDeliveries(), 0)
   } finally { await f.clean() }
 })
 
