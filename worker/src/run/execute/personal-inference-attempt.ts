@@ -3,7 +3,8 @@ import {
   PersonalInferenceDelegationSnapshotSchema,
   type LocalInferenceAttemptRequest, type PersonalInferenceRunSnapshot,
 } from '@nessie/schemas'
-import { reserveRootInferenceInTransaction, rootInferenceInvocationId, reconcilePersonalInferenceAttemptInterruption } from '@nessie/team-admin'
+import { reserveRootInferenceInTransaction, rootInferenceInvocationId,
+  reconcilePersonalInferenceAttemptInterruption } from '@nessie/team-admin'
 
 export { reconcilePersonalInferenceAttemptInterruption } from '@nessie/team-admin'
 
