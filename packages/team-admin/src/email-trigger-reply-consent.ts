@@ -1,11 +1,11 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
 import { writeAuditEntryInTransaction } from '@nessie/db'
-import { prepareUoaEntitlementRead, type ResolveLiveEntitlementsDeps } from '@nessie/runtime'
+import type { ResolveLiveEntitlementsDeps } from '@nessie/runtime'
 import { EmailTriggerReplyConsentViewSchema, EmailTriggerReplyRequestSchema, EmailTriggerReplyScopeSchema,
   type AuthorizedActionContext } from '@nessie/schemas'
 import { expiryForSendGrant, type SendGrantDuration } from './send-authorization.js'
 import { EmailTriggerReplyError, EmailTriggerReplyConflict, emailReplyScopeHash, requireEmailReplyOwner,
-  resolveEmailReplyScope, type EmailReplyOwner } from './email-trigger-reply-authority.js'
+  resolveEmailReplyScope, withEmailReplyOwnerTransaction, type EmailReplyOwner } from './email-trigger-reply-authority.js'
 import { isOwnPersonalAssistantChannel } from './personal-assistant-triggers.js'
 
 type ConsentCommand = { kind: 'request'; input: unknown }
@@ -50,16 +50,12 @@ export const emailTriggerReplyConsent = async (
     const resolved = command.kind === 'revoke' ? { scope: prior! } : await resolveEmailReplyScope(prisma, owner, triggerId, request ?? {
       senderAccount: prior!.senderAccount, ...(prior!.projectId ? { projectId: prior!.projectId } : {}),
     })
-    const principal = { organizationId: owner.organizationId, userId: owner.userId,
-      uoaIdentity: actor.actionContext.uoaIdentity }
-    // Canonical one-second prepared read: no UOA HTTP request while database locks are held.
-    const preparedUoaRead = await prepareUoaEntitlementRead(prisma, principal, deps)
-    await prisma.$transaction(async tx => {
+    await withEmailReplyOwnerTransaction(prisma, actor, async tx => {
       if (resolved.scope.account.kind === 'mailbox') {
         await tx.$queryRaw`SELECT id FROM mailbox_connections WHERE id = ${resolved.scope.account.id}::uuid FOR UPDATE`
       } else await tx.$queryRaw`SELECT id FROM comms_connections WHERE id = ${resolved.scope.account.id}::uuid FOR UPDATE`
       await tx.$queryRaw`SELECT id FROM agent_triggers WHERE id = ${triggerId}::uuid FOR UPDATE`
-      const currentOwner = await requireEmailReplyOwner(tx as unknown as PrismaClient, actor, { ...deps, preparedUoaRead })
+    }, async (tx, currentOwner) => {
       // Stopping one's own consent remains possible after a source or trigger was retargeted.
       if (command.kind === 'revoke') {
         const row = await tx.emailTriggerReplyConsent.findFirst({ where: { ...where, id: command.consentId } })
@@ -101,7 +97,7 @@ export const emailTriggerReplyConsent = async (
         approvedAt: now, expiresAt: expiryForSendGrant(command.duration, now),
       } })
       await audit(tx, owner, actor, triggerId, row.id, 'email.reply.permission.approved')
-    })
+    }, deps)
   }
   const rows = await prisma.emailTriggerReplyConsent.findMany({ where, orderBy: { createdAt: 'desc' }, take: 20 })
   const requests = []
@@ -115,6 +111,7 @@ export const emailTriggerReplyConsent = async (
     } catch (error) { if (!(error instanceof EmailTriggerReplyError)) throw error }
     const { launchOrigin: _identity, accountRevision: _accountRevision, senderRevision: _senderRevision,
       watchDefinitionHash: _watchDefinitionHash,
+      accountDefinitionHash: _accountDefinitionHash, senderDefinitionHash: _senderDefinitionHash,
       ...publicScope } = stored
     requests.push({ id: row.id, triggerId, scope: publicScope, accountName: names?.accountName ?? stored.accountAddress,
       senderName: names?.senderName ?? stored.senderAddress, projectName: names?.projectName ?? null,

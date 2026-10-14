@@ -72,7 +72,7 @@ export type ConnectedMailDeps = {
   /** Server-verified shared Comms read; never supplied by personal mail routes. */
   authorizeSharedMailboxRead?: () => Promise<boolean>
   /** Trusted server permission boundary; never supplied by a model or HTTP send body. */
-  authorizeDispatch?: (operation: () => Promise<void>) => Promise<void>
+  authorizeDispatch?: <T>(operation: () => Promise<T>) => Promise<T>
 }
 
 /**

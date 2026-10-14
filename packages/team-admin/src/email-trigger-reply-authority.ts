@@ -1,7 +1,8 @@
 import { createHash } from 'node:crypto'
-import type { PrismaClient } from '@prisma/client'
+import type { Prisma, PrismaClient } from '@prisma/client'
 import { isSelectedTeam, projectInTeamWhere } from '@nessie/db'
 import { extractTriggerLaunchOrigin, isJsonRecord, resolveLiveEntitlementDecision,
+  prepareUoaEntitlementRead, PreparedUoaReadExpired,
   type ResolveLiveEntitlementsDeps } from '@nessie/runtime'
 import { EmailTriggerReplyScopeSchema, isAdminRole, capabilityIsGranted, type AuthorizedActionContext,
   type EmailTriggerAccountReference, type EmailTriggerReplyScope } from '@nessie/schemas'
@@ -51,6 +52,29 @@ export const requireEmailReplyOwner = async (
 }
 export type EmailReplyOwner = Awaited<ReturnType<typeof requireEmailReplyOwner>>
 
+/** Refresh after lock contention outside the transaction, without replaying a provider write. */
+export const withEmailReplyOwnerTransaction = async <T>(
+  prisma: PrismaClient, actor: AuthorizedActionContext, lock: (tx: Prisma.TransactionClient) => Promise<void>,
+  action: (tx: Prisma.TransactionClient, owner: EmailReplyOwner) => Promise<T>, deps?: ResolveLiveEntitlementsDeps,
+): Promise<T> => {
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const preparedUoaRead = await prepareUoaEntitlementRead(prisma, {
+      organizationId: actor.tenant.organizationId, userId: actor.actor.actorId,
+      uoaIdentity: actor.actionContext.uoaIdentity,
+    }, deps)
+    let actionStarted = false
+    try {
+      return await prisma.$transaction(async tx => {
+        await lock(tx)
+        const owner = await requireEmailReplyOwner(tx as unknown as PrismaClient, actor, { ...deps, preparedUoaRead })
+        actionStarted = true
+        return action(tx, owner)
+      }, { timeout: 30_000 })
+    } catch (error) { if (actionStarted || !(error instanceof PreparedUoaReadExpired) || attempt === 2) throw error }
+  }
+  throw new EmailTriggerReplyError()
+}
+
 export const isOwnEmailReplyTrigger = async (
   prisma: PrismaClient, actor: AuthorizedActionContext, triggerId: string,
 ): Promise<boolean> => {
@@ -68,16 +92,20 @@ export const readEmailReplyAccount = async (
       id: reference.id, organizationId: owner.organizationId, status: 'active',
       OR: [{ ownerUserId: owner.userId, teamId: null },
         ...(receiving ? [] : [{ ownerUserId: null, teamId: owner.teamId }])],
-    }, select: { address: true, label: true, ownershipRevision: true } })
+    }, select: { address: true, label: true, ownershipRevision: true, username: true,
+      imapHost: true, imapPort: true, imapSecurity: true, smtpHost: true, smtpPort: true, smtpSecurity: true } })
     if (!row || receiving && await prisma.commsEndpoint.count({ where: { mailboxConnectionId: reference.id } })) {
       throw new EmailTriggerReplyError()
     }
-    return { address: row.address.toLowerCase(), name: row.label || row.address, revision: row.ownershipRevision }
+    const { label: _label, ...route } = row
+    return { address: row.address.toLowerCase(), name: row.label || row.address, revision: row.ownershipRevision,
+      definitionHash: createHash('sha256').update(stableJson(route)).digest('hex') }
   }
   const row = await prisma.commsConnection.findFirst({ where: {
     id: reference.id, organizationId: owner.organizationId, teamId: owner.teamId,
     ownerUserId: owner.userId, provider: receiving ? 'google' : { in: ['google', 'microsoft'] }, status: 'active',
-  }, select: { externalUserId: true, grantedScopes: true, disabledCapabilities: true } })
+  }, select: { externalUserId: true, externalTenantId: true, provider: true,
+    grantedScopes: true, disabledCapabilities: true } })
   if (!row) throw new EmailTriggerReplyError()
   const scopes = Array.isArray(row.grantedScopes)
     ? row.grantedScopes.filter((value): value is string => typeof value === 'string') : []
@@ -86,7 +114,9 @@ export const readEmailReplyAccount = async (
     || Array.isArray(row.disabledCapabilities) && row.disabledCapabilities.includes(capability))) {
     throw new EmailTriggerReplyError()
   }
-  return { address: row.externalUserId.toLowerCase(), name: row.externalUserId, revision: null }
+  return { address: row.externalUserId.toLowerCase(), name: row.externalUserId, revision: null,
+    definitionHash: createHash('sha256').update(stableJson({ provider: row.provider,
+      externalUserId: row.externalUserId, externalTenantId: row.externalTenantId })).digest('hex') }
 }
 
 /** Current email event + captured authorizer + exact private destination, never arbitrary run metadata. */
@@ -142,7 +172,9 @@ export const resolveEmailReplyScope = async (
   return { accountName: receiving.name, senderName: sender.name, projectName: project?.name ?? null,
     scope: EmailTriggerReplyScopeSchema.parse({ version: 1, agentId: row.agentId,
       account, accountAddress: receiving.address, accountRevision: receiving.revision,
+      accountDefinitionHash: receiving.definitionHash,
       senderAccount: input.senderAccount, senderAddress: sender.address, senderRevision: sender.revision,
+      senderDefinitionHash: sender.definitionHash,
       targetChannelId: row.targetChannelId, targetThreadId: row.targetThreadId, launchOrigin: origin,
       instructions, watchDefinitionHash,
       ...(input.projectId ? { projectId: input.projectId } : {}) }) }

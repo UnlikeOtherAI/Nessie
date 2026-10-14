@@ -19,7 +19,8 @@ export const EmailTriggerReplyConsentSection = ({ triggerId, senderAccount }: {
   const [projectId, setProjectId] = useState('')
   const [duration, setDuration] = useState<Duration>('10m')
   const conflict = action.error instanceof ApiClientError && action.error.code === 'EMAIL_REPLY_PERMISSION_EXISTS'
-  const details = conflict ? action.error?.details as { reviewUrl?: unknown } : null
+  const details = action.error instanceof ApiClientError && conflict
+    ? action.error.details as { reviewUrl?: unknown } : null
   const reviewUrl = typeof details?.reviewUrl === 'string'
     && /^\/admin\/automations\/triggers\/[a-f0-9-]{36}$/.test(details.reviewUrl) ? details.reviewUrl : null
   const current = permission.data?.requests.find(row => row.state === 'active' || row.state === 'pending')

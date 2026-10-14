@@ -139,6 +139,8 @@ export const dispatchEventTriggers = async (
     const watch = scoped.get(trigger.id)
     const source = EmailTriggerSourceSchema.safeParse(isJsonRecord(trigger.config) ? trigger.config['emailSource'] : null)
     if (source.success && source.data.senderAccount && !watch) continue
+    if (source.success && isJsonRecord(trigger.config) && trigger.config['emailReplyBehavior'] === 'automatic'
+      && !watch?.approved) continue
     // Only an approved scope owns an arrival over the owner's existing notification.
     // Unmatched senders retain exactly the previous reader/notification policy.
     const receiptPayloads = facts ? emailReceiptPayloads(input.payload, facts, fact => watch

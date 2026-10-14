@@ -159,7 +159,7 @@ export const dispatchClaimedDraft = async (
     // mutable draft id. A later Gmail edit therefore cannot alter this send.
     const send = async () => {
       providerStarted = true
-      sent = await sendGmailMessage(fetchImpl, credential.credential.accessToken, {
+      return sendGmailMessage(fetchImpl, credential.credential.accessToken, {
       to: captured.to,
       cc: captured.cc,
       bcc: captured.bcc,
@@ -171,8 +171,7 @@ export const dispatchClaimedDraft = async (
       ...(captured.references.length > 0 ? { references: captured.references } : {}),
       }, captured.threadId ?? row.providerThreadId ?? undefined)
     }
-    if (deps.authorizeDispatch) await deps.authorizeDispatch(send)
-    else await send()
+    sent = deps.authorizeDispatch ? await deps.authorizeDispatch(send) : await send()
   } catch (error) {
     if (!providerStarted) {
       await prisma.gmailDraftAction.updateMany({ where: { id: row.id, state: 'dispatching' },
