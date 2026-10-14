@@ -185,7 +185,7 @@ test('compose and reply keep draft references structural and provider-owned', ()
   assert.match(outcome, /outcome\.kind === 'queued'/)
   assertTranslationCall(outcome, 'mailConnections', 'compose.checkedSent', /Sent/)
   assert.match(page, /searchParams\.get\('draftId'\)/)
-  assert.match(page, /threadId=.*reply=/)
+  assert.match(page, /navigate\(mailReplyPath\(address, message, mode\)\)/)
   assert.doesNotMatch(page, /searchParams\.get\('query'\)/)
   assert.match(page, /Search phrases are provider content/)
   // The menu lists the mailboxes, so the page holds no account switcher, and
