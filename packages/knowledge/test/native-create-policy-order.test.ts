@@ -78,3 +78,49 @@ dbTest('native creation waits for inherited source policy before claiming a shar
   assert.equal(created.latestVersion!.attachmentId, attachment.id)
   assert.equal(await prisma.knowledgePageVersion.count({ where: { attachmentId: attachment.id } }), 3)
 })
+
+dbTest('invalid private source owners leave staged attachments and page state untouched', async (t) => {
+  const prisma = new PrismaClient()
+  const org = await prisma.organization.create({ data: { name: `invalid-create-owner-${randomUUID()}` } })
+  const other = await prisma.organization.create({ data: { name: `foreign-create-owner-${randomUUID()}` } })
+  t.after(async () => {
+    await prisma.organization.deleteMany({ where: { id: { in: [org.id, other.id] } } })
+    await prisma.$disconnect()
+  })
+  const project = await prisma.project.create({ data: { name: 'Project', organizationId: org.id } })
+  const foreign = await prisma.agent.create({ data: { name: 'Foreign private owner', organizationId: other.id } })
+  const space = await prisma.knowledgeSpace.create({ data: { name: 'Docs', organizationId: org.id,
+    projectId: project.id, createdBy: 'local-test-writer' } })
+  const attachment = await prisma.attachment.create({ data: { filename: 'staged.bin', mime: 'application/octet-stream',
+    kind: 'file', organizationId: org.id, sizeBytes: 1n, storageKey: `invalid-owner/${randomUUID()}` } })
+  let policies = 0, claims = 0
+  const observing = new Proxy(prisma, { get(target, key) {
+    if (key !== '$transaction') return Reflect.get(target, key)
+    return (work: (tx: Prisma.TransactionClient) => Promise<unknown>) => target.$transaction((tx) =>
+      work(new Proxy(tx, { get(client, operation) {
+        if (operation === '$executeRaw') return (...args: Parameters<typeof client.$executeRaw>) => {
+          const query = args[0] as { values?: unknown[] }
+          if (query.values?.some((value) => typeof value === 'string' && value.endsWith(':tool_policy'))) policies += 1
+          return client.$executeRaw(...args)
+        }
+        if (operation === '$queryRaw') return (...args: Parameters<typeof client.$queryRaw>) => {
+          const query = args[0] as TemplateStringsArray | { sql?: string }
+          const text = Array.isArray(query) ? query.join('?') : (query as { sql?: string }).sql ?? ''
+          if (text.includes('FROM attachments') && text.includes('FOR UPDATE')) claims += 1
+          return client.$queryRaw(...args)
+        }
+        return Reflect.get(client, operation)
+      } })))
+  } })
+  const provider = createNativeKnowledgeProvider(observing)
+  for (const privateToAgentId of [foreign.id, randomUUID()]) {
+    await assert.rejects(provider.createPage({ organizationId: org.id, projectId: project.id, spaceId: space.id,
+      authorId: 'local-test-writer', authorType: 'user', createdBy: 'local-test-writer', title: 'Refused',
+      kind: 'file', attachmentId: attachment.id, privateToAgentId }), /source owner is unavailable/)
+  }
+  assert.equal(policies, 0)
+  assert.equal(claims, 0)
+  assert.equal(await prisma.knowledgePage.count({ where: { organizationId: org.id } }), 0)
+  assert.equal(await prisma.knowledgePageVersion.count({ where: { attachmentId: attachment.id } }), 0)
+  assert.equal((await prisma.attachment.findUniqueOrThrow({ where: { id: attachment.id } })).knowledgePageId, null)
+})
