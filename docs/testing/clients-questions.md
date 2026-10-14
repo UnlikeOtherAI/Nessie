@@ -10,7 +10,8 @@ drafts require human Send; there is no unrestricted automatic email role.
 
 Run `DATABASE_URL=… pnpm exec turbo run test:clients-questions --filter=@nessie/api --concurrency=1`
 against an exclusive migrated test database. The fixture uses real Clients
-intake, knowledge reads, card post/response, thread claim/drain, customer wake,
+intake, knowledge reads, the actual HTTP card response, PostgreSQL queue and
+registered worker wake subscription, thread claim/drain, customer wake,
 signed-read receipts, the send gate and a local SMTP transport. It checks:
 
 - A project document has no answer; its protected provenance remains in the first
@@ -19,7 +20,8 @@ signed-read receipts, the send gate and a local SMTP transport. It checks:
   context still requires disclosure review.
 - A quick answer pends behind the original run rather than disappearing. Two
   racing presses share once, and the exact original-thread SMTP reply and replay
-  send once.
+  send once. Queue reconciliation consumes the committed answer once even when
+  the subscription starts after the Share action, with no Meta/SMS configuration.
 - The stored question names its exact server-created kickoff; only its first
   fresh run can use the answer permission. A generic run with the same receipt,
   an ordinary Share-style card, a copied kickoff pointer or a resumed run cannot.

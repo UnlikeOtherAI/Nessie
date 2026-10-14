@@ -23,6 +23,7 @@ import { registerAgentCardRoutes } from '../src/routes/agent-cards.js'
 import { registerCustomerCommsEndpointAgentRoutes } from '../src/routes/customer-comms-endpoint-agents.js'
 import { createRequestHelpers } from '../src/lib/request-helpers.js'
 import type { RouteDeps } from '../src/routes/types.js'
+import { consumeQuestionAnswerWake } from './clients-question-wake-fixture.js'
 
 const databaseTest = process.env.DATABASE_URL ? test : test.skip
 const origin = 'http://localhost:5455'
@@ -152,8 +153,10 @@ databaseTest('unknown customer answer preserves document provenance, shares only
     } })
     const answerPayload = CommsAgentWakeJobPayloadSchema.parse(answerWake.payload)
     assert.equal(answerPayload.questionAnswerId, question.id)
-    assert.deepEqual(await wakeClientsConversation(prisma, answerPayload), { kind: 'pended' },
-      'a quick staff answer survives while the original customer run still owns its slot')
+    await consumeQuestionAnswerWake(prisma, answerWake.id)
+    assert.ok(await prisma.runThreadPendingMessage.findFirst({ where: {
+      agentId, threadId: f.initialRun.threadId!,
+    } }), 'a real queued staff answer survives while the original customer run still owns its slot')
     await prisma.run.update({ where: { id: f.initialRun.id }, data: { status: 'completed' } })
     const resumedId = await drainPendingThreadMessages(prisma, { agentId, threadId: f.initialRun.threadId! })
     assert.ok(resumedId)
