@@ -73,3 +73,45 @@ pass a complete workflow. Each awaiting repair needs an independently verified
 live output: published document change, original-thread email delivery, and
 no response to the disallowed sender. Preserve pending runs and provider mail;
 do not clear them to make recovery appear successful.
+
+## 14 October source verification checkpoint
+
+The common Email received builder, owner reply review and project-channel
+question handoff are integrated. These source checks do not replace the pending
+live outputs above.
+
+- The actual shared trigger builder, conversation panel and trigger detail
+  passed local headless checks at 390 and 1280 pixels. Evidence covers exact
+  private conversation, discoverable missing mailbox access, preserved legacy
+  watches, Inbox refusal, pending owner review, ten-minute activation, denied
+  activation, Stop and a read-only dashboard. Forty-four screenshots are
+  retained outside the worktrees.
+- Canonical common setup passed API 17 and team-admin 21 database cases with
+  zero skips, including an ordinary member reopening their own stamped source
+  and another member's detail/history/list/activity refusal.
+- Private automatic replies passed the real canonical setup, owner approval,
+  trusted IMAP arrival, separate pending drains, actual PA tool admission and
+  SMTP delivery. Each original received one reply across retry; ordinary chat
+  remained separate. Old and later PA chat, private-mail document provenance
+  and unrelated tools stayed withheld. Focused groups passed worker 36, API 1,
+  team-admin 39, runtime 2 and header 1 tests with zero skips on Maxis.
+- Customer question handoff passed 598 focused cases with zero skips in the
+  direct local Minis session: API 25; worker Clients 192, mail controls 38 and
+  conversation actions 257; team-admin Clients 23 and mail controls 21; runtime
+  Clients 21, mail controls 10 and registry 11. The real intentional answer
+  produced a fresh customer-purpose run and one original-thread SMTP reply.
+  English/Czech phone and desktop controls passed headless verification.
+- Follow-up Maxis gates passed 17 conversation-arrival/takeover, 44 mail-event
+  and 39 consent cases with zero skips. A CI takeover failure was fixture
+  synchronization: the old provider request is now observed before counting
+  successor requests. Recovery behavior and original once-only assertions were
+  retained.
+- UOA's handling of temporary signing-key fetch failures was repaired in
+  [Authenticator PR 113](https://github.com/UnlikeOtherAI/UnlikeOtherAuthenticator/pull/113)
+  and deployed at `0bd21cb71d9b429a0b521b9443a2354a68e5130d`. The Nessie browser
+  resumed its signed-in session. No live provider outage was induced.
+
+Final combined static/unit checks and required CI are still pending at this
+checkpoint. After deployment, perform Designer recovery before changing its
+admitted baseline, then the fresh decision/correction, support answer and PA
+sender controls. Cleanup remains conditional on successful live verification.
