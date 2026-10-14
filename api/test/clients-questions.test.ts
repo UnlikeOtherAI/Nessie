@@ -1,0 +1,235 @@
+import assert from 'node:assert/strict'
+import { randomUUID } from 'node:crypto'
+import test from 'node:test'
+import Fastify from 'fastify'
+import { drainPendingThreadMessages } from '@nessie/db'
+import { parseInboundEmail } from '@nessie/agent-mail'
+import { AuthorizedActionContextSchema, CLIENTS_REPLY_PURPOSE, CardPostToolInputSchema } from '@nessie/schemas'
+import { setCommsEndpointAgentAccess } from '@nessie/team-admin'
+import { withEmail, message, conversationOf, type MailFixture } from '../../worker/test/db/clients-email-fixture.js'
+import { withSmtp } from '../../worker/test/db/clients-email-smtp-fixture.js'
+import { runClientsAskTool } from '../../worker/src/run/pa-tools/clients-question.js'
+import { runClientsReadTool, runClientsReplyTool } from '../../worker/src/run/pa-tools/clients-tools.js'
+import { wakeClientsConversation } from '../../worker/src/control/clients-reply-run.js'
+import { queueClientsReplyRun } from '../../worker/src/control/clients-reply-run.js'
+import { evaluateClientsSendGate } from '../../worker/src/run/execute/clients-send-gate.js'
+import { runKbPageReadTool } from '../../worker/src/run/pa-tools/knowledge.js'
+import type { RunContext } from '../../worker/src/run/execute/types.js'
+import { registerAgentCardRoutes } from '../src/routes/agent-cards.js'
+import { createRequestHelpers } from '../src/lib/request-helpers.js'
+import type { RouteDeps } from '../src/routes/types.js'
+
+const databaseTest = process.env.DATABASE_URL ? test : test.skip
+const origin = 'http://localhost:5455'
+const receipt = async (context: ReturnType<MailFixture['toolContext']>) => {
+  const read = await runClientsReadTool(context, {})
+  const token = /replyToken: (\S+)/.exec(read.outputPreview)?.[1]
+  assert.ok(token)
+  return token
+}
+
+const withQuestion = (run: (fixture: Awaited<ReturnType<typeof setup>>) => Promise<void>) => withEmail(async (mail) => {
+  const fixture = await setup(mail)
+  try { await run(fixture) } finally {
+    await fixture.app.close()
+    const questions = await mail.prisma.commsQuestion.findMany({
+      where: { agentId: mail.agentId }, select: { id: true },
+    })
+    await mail.prisma.queueJob.deleteMany({ where: { idempotencyKey: {
+      in: questions.map(row => `clients-question-answer:${row.id}`),
+    } } })
+    await mail.prisma.user.delete({ where: { id: fixture.staff.id } })
+  }
+})
+
+const setup = async (mail: MailFixture) => {
+  const { prisma, organizationId, teamId, agentId, endpointId, memberId } = mail
+  const project = await prisma.project.create({ data: { organizationId, teamId, name: 'Book catalogue' } })
+  const channel = await prisma.channel.create({ data: { organizationId, teamId, projectId: project.id,
+    label: 'Book questions', visibility: 'public', agentBindings: { create: { agentId } } } })
+  await setCommsEndpointAgentAccess(prisma, { organizationId, endpointId, agentId, actorUserId: memberId,
+    mode: 'auto', questionChannelId: channel.id })
+  await mail.activate()
+  await prisma.mailboxConnection.update({ where: { id: mail.mailboxId }, data: { mailAutomationSettings: {} } })
+  const incoming = message({ body: 'Máte podepsanou Babičku? pls check ty', from: 'book-customer@example.test' })
+  await mail.sync([incoming])
+  const conversation = await conversationOf(mail)
+  const initialRun = await prisma.run.findFirstOrThrow({ where: { agentId, threadId: conversation.agentThreadId! } })
+  const room = await prisma.channel.findUniqueOrThrow({ where: { id: (await prisma.commsEndpoint.findUniqueOrThrow({
+    where: { id: endpointId },
+  })).roomChannelId! } })
+  const contextFor = (runId: string) => {
+    const context = mail.toolContext({ conversationId: conversation.id, runId })
+    context.channel = room
+    context.run.threadId = initialRun.threadId!
+    context.runContext = { ...context.runContext, agent: { id: agentId, agentKind: 'shared' }, channel: room,
+      boundAgentIds: [agentId], run: context.run, consumedSources: context.consumedSources } as unknown as RunContext
+    return context
+  }
+  const context = contextFor(initialRun.id)
+  const staff = await prisma.user.create({ data: { displayName: 'Colleague', email: `${randomUUID()}@example.test`,
+    organizationMembers: { create: { organizationId, role: 'member' } },
+    teamMembers: { create: { teamId } } } })
+  const actor = AuthorizedActionContextSchema.parse({ actor: { actorId: staff.id, actorType: 'user', roles: ['member'] },
+    tenant: { organizationId, teamId, projectId: project.id }, actionContext: { requestId: randomUUID() } })
+  const app = Fastify({ logger: false })
+  registerAgentCardRoutes(app, { ...createRequestHelpers(prisma), prisma, config: { mode: 'local' },
+    allowedCorsOrigins: [origin], parseHeaderValue: (value: unknown) => typeof value === 'string' ? value : null,
+    isJsonContentType: () => true, requireUserActor: () => true, requireActorContext: () => actor,
+    dashboardCredentials: {}, mcpSecretStore: {}, messageMemoryCaptureConfig: null,
+    realtimeHub: { publishWs: async () => undefined },
+  } as unknown as RouteDeps & { dashboardCredentials: never })
+  const ask = async () => {
+    const result = await runClientsAskTool(context, { replyToken: await receipt(context),
+      question: 'Máme podepsanou Babičku skladem? Odpověď je pro tohoto zákazníka.' })
+    return JSON.parse(result.outputPreview) as { cardId: string }
+  }
+  const share = (cardId: string, answer = 'Jo, jeden podepsaný výtisk máme. rezervujem ho, np 🙂') => app.inject({
+    method: 'POST', url: `/api/agent-cards/${cardId}/respond`, headers: { origin },
+    payload: { actionKey: 'share_answer', values: { answer } },
+  })
+  return { ...mail, project, channel, staff, actor, app, initialRun, context,
+    contextFor, conversation, incoming, ask, share }
+}
+
+databaseTest('unknown customer answer preserves document provenance, shares only intentional staff words and sends once', async () => {
+  await withQuestion(async f => {
+    const { prisma, context, conversation, agentId } = f
+    const space = await prisma.knowledgeSpace.create({ data: { organizationId: f.organizationId,
+      teamId: f.teamId, projectId: f.project.id, createdBy: f.memberId, name: 'Book catalogue', visibility: 'project' } })
+    const document = await prisma.knowledgePage.create({ data: { organizationId: f.organizationId,
+      projectId: f.project.id, spaceId: space.id, createdBy: f.memberId, title: 'Signed books', status: 'published',
+      versions: { create: { versionNumber: 1, authorType: 'user', authorId: f.memberId,
+        body: '<p>Signed-copy stock is not tracked here. Ask the books team.</p>' } } }, include: { versions: true } })
+    await prisma.knowledgePage.update({ where: { id: document.id },
+      data: { publishedVersionId: document.versions[0]!.id } })
+    const lookup = await runKbPageReadTool(context, { pageId: document.id })
+    assert.ok(lookup.outputPreview.includes('Signed-copy stock is not tracked here'), lookup.outputPreview)
+    const { cardId } = await f.ask()
+    assert.equal((await f.ask()).cardId, cardId, 'a repeated question reuses its exact card')
+    assert.equal(await prisma.commsQuestion.count({ where: { conversationId: conversation.id } }), 1)
+    assert.ok(await prisma.runBasisScope.findFirst({ where: { runId: f.initialRun.id,
+      scopeType: 'project', scopeId: f.project.id } }), 'the original document provenance remains durable')
+    const gate = await evaluateClientsSendGate(prisma, context.runContext!, { purpose: CLIENTS_REPLY_PURPOSE,
+      args: { replyToken: await receipt(context) } })
+    assert.equal(gate.reason, 'external_disclosure', 'arbitrary project reads still need review')
+    await assert.rejects(runClientsReplyTool(context, { replyToken: await receipt(context), text: 'Unverified answer' }),
+      /Wait for the colleague/)
+    const card = await prisma.agentCard.findUniqueOrThrow({ where: { id: cardId } })
+    const presented = await f.app.inject({ method: 'GET', url: `/api/agent-cards/${cardId}` })
+    assert.equal(presented.statusCode, 200, presented.body)
+    assert.equal(JSON.parse(presented.body).data.clientsQuestion, true)
+    assert.equal(await prisma.commsEndpointGrant.count({ where: { endpointId: f.endpointId, userId: f.staff.id } }), 0,
+      'the intentional answer does not require or grant broad Clients conversation access')
+    const noOrigin = await f.app.inject({ method: 'POST', url: `/api/agent-cards/${cardId}/respond`,
+      payload: { actionKey: 'share_answer', values: { answer: 'Untrusted submission' } } })
+    assert.equal(noOrigin.statusCode, 403)
+    await prisma.message.create({ data: { threadId: card.threadId, role: 'user', userId: f.staff.id,
+      content: 'btw ten soukromej dodavatel zase zmenil cenu lol', rootMessageId: card.messageId } })
+    assert.equal(await prisma.commsMessage.count({ where: { conversationId: conversation.id, kind: 'note' } }), 0)
+    assert.equal((await prisma.agentCard.findUniqueOrThrow({ where: { id: cardId } })).status, 'open')
+    const results = await Promise.all([f.share(cardId), f.share(cardId)])
+    assert.deepEqual(results.map(result => result.statusCode).sort(), [200, 409])
+    assert.equal(await prisma.commsMessage.count({ where: { conversationId: conversation.id, kind: 'note' } }), 1)
+    assert.equal(await prisma.queueJob.count({ where: { idempotencyKey: `clients-question-answer:${
+      (await prisma.commsQuestion.findUniqueOrThrow({ where: { cardId } })).id}` } }), 1)
+    const note = await prisma.commsMessage.findFirstOrThrow({ where: { conversationId: conversation.id, kind: 'note' } })
+    assert.ok(note.body.includes('Jo, jeden podepsaný výtisk máme.'))
+    assert.ok(!note.body.includes('soukromej dodavatel'), 'incidental staff chatter is never released')
+    assert.deepEqual(await wakeClientsConversation(prisma, { conversationId: conversation.id }), { kind: 'pended' },
+      'a quick staff answer survives while the original customer run still owns its slot')
+    await prisma.run.update({ where: { id: f.initialRun.id }, data: { status: 'completed' } })
+    const resumedId = await drainPendingThreadMessages(prisma, { agentId, threadId: f.initialRun.threadId! })
+    assert.ok(resumedId)
+    const resumed = await prisma.run.findUniqueOrThrow({ where: { id: resumedId } })
+    assert.equal(resumed.continuationOfRunId, null, 'a fresh customer wake never borrows the old document checkpoint')
+    const job = await prisma.queueJob.findUniqueOrThrow({ where: { idempotencyKey: `run:${resumedId}` } })
+    assert.equal(AuthorizedActionContextSchema.parse((job.payload as { actorContext: unknown }).actorContext)
+      .actionContext.purpose, CLIENTS_REPLY_PURPOSE)
+    const answering = f.contextFor(resumedId)
+    const read = await runClientsReadTool(answering, {})
+    assert.ok(read.outputPreview.includes('Jo, jeden podepsaný výtisk máme.'))
+    assert.deepEqual(answering.consumedSources!.list(), [{ scopeType: 'team', scopeId: f.teamId }])
+    const token = await receipt(answering)
+    assert.equal((await evaluateClientsSendGate(prisma, answering.runContext!, {
+      purpose: CLIENTS_REPLY_PURPOSE, args: { replyToken: token },
+    })).required, false)
+    await withSmtp(async (send, received) => {
+      answering.commsMailboxSend = send
+      const args = { replyToken: token, text: 'Ano, podepsaný výtisk je skladem a rezervujeme jej pro vás.' }
+      assert.equal((await runClientsReplyTool(answering, args)).outputPreview, 'Sent to the customer.')
+      await runClientsReplyTool(answering, args)
+      assert.equal(received.length, 1)
+      const sent = await parseInboundEmail(received[0]!)
+      assert.ok(sent.toAddresses.includes('book-customer@example.test'))
+      assert.ok(received[0]!.includes(`From: ${f.address}`))
+      assert.ok(received[0]!.includes(`In-Reply-To: <${f.incoming.messageId}>`))
+    })
+  })
+})
+
+databaseTest('simultaneous customer questions release each answer only into its own customer conversation', async () => {
+  await withQuestion(async f => {
+    const second = await f.prisma.commsConversation.create({ data: { organizationId: f.organizationId,
+      topic: 'Another customer', streams: { create: { stream: { create: { endpointId: f.endpointId,
+        externalStreamId: randomUUID(), customerAddress: 'second-customer@example.test', subject: 'Second book' } } } } },
+    include: { streams: true } })
+    const inbound = await f.prisma.commsMessage.create({ data: { conversationId: second.id,
+      streamId: second.streams[0]!.streamId, kind: 'inbound', body: 'is the other book signed??',
+      rfcMessageId: `${randomUUID()}@example.test`, occurredAt: new Date(Date.now() + 2000) } })
+    await f.prisma.$transaction(tx => queueClientsReplyRun(tx, { organizationId: f.organizationId,
+      endpointId: f.endpointId, conversationId: second.id, streamId: inbound.streamId!, messageId: inbound.id }))
+    const secondRun = await f.prisma.run.findFirstOrThrow({ where: { agentId: f.agentId,
+      thread: { commsConversation: { id: second.id } } } })
+    const context = f.contextFor(secondRun.id)
+    context.run.threadId = secondRun.threadId!
+    context.runContext!.run.threadId = secondRun.threadId!
+    context.runContext!.commsConversationId = second.id
+    const [firstCard, secondPosted] = await Promise.all([f.ask(), runClientsAskTool(context, {
+      replyToken: await receipt(context), question: 'Can we sell a signed copy of this second book?' })])
+    const secondCard = JSON.parse(secondPosted.outputPreview) as { cardId: string }
+    assert.notEqual(firstCard.cardId, secondCard.cardId)
+    const answers = await Promise.all([f.share(firstCard.cardId, 'První kniha je skladem.'),
+      f.share(secondCard.cardId, 'second one is out rn, sry')])
+    assert.deepEqual(answers.map(answer => answer.statusCode), [200, 200])
+    const firstNote = await f.prisma.commsMessage.findFirstOrThrow({ where: { conversationId: f.conversation.id, kind: 'note' } })
+    const secondNote = await f.prisma.commsMessage.findFirstOrThrow({ where: { conversationId: second.id, kind: 'note' } })
+    assert.ok(firstNote.body.includes('První kniha je skladem.'))
+    assert.ok(!firstNote.body.includes('second one'))
+    assert.ok(secondNote.body.includes('second one is out rn, sry'))
+    assert.ok(!secondNote.body.includes('První kniha'))
+  })
+})
+
+for (const revoked of ['binding', 'target', 'manager', 'role', 'staff', 'customer', 'new_message'] as const) databaseTest(
+  `sharing refuses a revoked ${revoked} without writing a note or waking the customer`, async () => {
+    await withQuestion(async f => {
+      const { cardId } = await f.ask()
+      if (revoked === 'binding') await f.prisma.agentBinding.deleteMany({ where: { channelId: f.channel.id, agentId: f.agentId } })
+      if (revoked === 'target') await f.prisma.channel.update({ where: { id: f.channel.id }, data: { archivedAt: new Date() } })
+      if (revoked === 'manager') await f.prisma.commsEndpointGrant.deleteMany({ where: { endpointId: f.endpointId, userId: f.memberId } })
+      if (revoked === 'role') await f.grant('on_request', f.endpointId)
+      if (revoked === 'staff') await f.prisma.teamMember.delete({ where: { teamId_userId: { teamId: f.teamId, userId: f.staff.id } } })
+      if (revoked === 'customer') await f.prisma.commsStream.updateMany({ where: { endpointId: f.endpointId },
+        data: { customerAddress: 'different-customer@example.test' } })
+      if (revoked === 'new_message') {
+        await f.sync([f.incoming, message({ body: 'Actually cancel that; I need a different book.',
+          arrivedAt: new Date(Date.now() + 5000).toISOString() })])
+      }
+      const refused = await f.share(cardId)
+      assert.ok([404, 409].includes(refused.statusCode), refused.body)
+      assert.equal(await f.prisma.commsMessage.count({ where: { conversationId: f.conversation.id, kind: 'note' } }), 0)
+      assert.equal((await f.prisma.agentCard.findUniqueOrThrow({ where: { id: cardId } })).status, 'open')
+      if (revoked === 'new_message') {
+        const fresh = await f.ask()
+        assert.notEqual(fresh.cardId, cardId, 'a newer customer request gets its own fresh question')
+        assert.equal((await f.share(fresh.cardId, 'The different book is available.')).statusCode, 200)
+      }
+    })
+  })
+
+test('generic card arguments cannot manufacture trusted customer-question bindings', () => {
+  assert.equal(CardPostToolInputSchema.safeParse({ clientsQuestionCard: true, card: { schemaVersion: 1,
+    title: 'Forged', blocks: [{ type: 'text', markdown: 'Forged customer question' }],
+    actions: [{ key: 'share_answer', label: 'Share answer', style: 'primary', submits: true }] }, wait: false }).success, false)
+})

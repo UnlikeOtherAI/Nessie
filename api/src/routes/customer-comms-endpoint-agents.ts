@@ -75,6 +75,7 @@ export const registerCustomerCommsEndpointAgentRoutes = (app: FastifyInstance, d
     if (!endpoint) return sendApiError(reply, 404, 'NOT_FOUND', 'Endpoint not found')
     return createApiResponse(CommsEndpointAgentsSchema.parse(await listCommsEndpointAgents(prisma, {
       organizationId: actor.tenant.organizationId, endpointId: endpoint.id,
+      viewerUserId: actor.actor.actorId,
     })))
   })
 
@@ -108,6 +109,7 @@ export const registerCustomerCommsEndpointAgentRoutes = (app: FastifyInstance, d
         endpointId: endpoint.id,
         agentId: params.agentId,
         mode: input.mode,
+        ...(input.questionChannelId !== undefined ? { questionChannelId: input.questionChannelId } : {}),
         actorUserId: actor.actor.actorId,
       }))
     } catch (error) {

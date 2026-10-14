@@ -575,7 +575,21 @@
       "secretPageHelp": "Geht direkt in das Passwortfeld auf {{host}}. {{agent}} sieht es nie, und es wird in diesem Chat nicht gespeichert.",
       "secretProvided": "Angegeben",
       "secretNotProvided": "Nicht angegeben",
-      "theAgent": "Der Agent"
+      "theAgent": "Der Agent",
+      "customerQuestion": {
+        "title": "Antwort für einen Kunden",
+        "subtitle": "Teilen Sie nur die Antwort, die dieser Kunde erhalten soll.",
+        "resuming": "Antwort geteilt; der Agent des Kunden setzt die Antwort fort.",
+        "customer": "Kunde",
+        "receivedBy": "Empfangen von",
+        "subject": "Betreff",
+        "answer": "Antwort für diesen Kunden",
+        "share": "Antwort teilen",
+        "shared": "Antwort geteilt",
+        "customerMessage": "Nachricht des Kunden",
+        "unavailable": "Diese Kundenfrage ist nicht mehr verfügbar. Prüfen Sie die neueste Frage, bevor Sie eine Antwort teilen.",
+        "accessUnavailable": "Der Zugriff ist vorübergehend nicht verfügbar. Ihre Antwort wurde nicht geteilt. Versuchen Sie es erneut."
+      }
     },
     "documentTarget": {
       "aria": "Speicherort dieses Dokuments ändern",

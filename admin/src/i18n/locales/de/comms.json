@@ -531,7 +531,14 @@
     "accessUnavailable": "Diesem Kanal können keine Agenten hinzugefügt werden.",
     "changeError": "Die Änderung konnte nicht gespeichert werden. Versuchen Sie es erneut.",
     "openActivity": "Agentenaktivität öffnen",
-    "anAgent": "Der Agent"
+    "anAgent": "Der Agent",
+    "questionChannelFor": "Kollegen fragen in · {{agent}}",
+    "questionOff": "Keinen Projektkanal fragen",
+    "questionHelp": "Kollegen können eine Antwort für den genannten Kunden teilen. Der Agent setzt dann die Antwort fort.",
+    "questionOpen": "Fragekanal öffnen",
+    "questionUnavailable": "Der gespeicherte Fragekanal ist nicht mehr verfügbar.",
+    "questionToolDisabled": "Fragen an Kollegen sind für diesen Agenten deaktiviert. Aktivieren Sie das Fragewerkzeug unter",
+    "questionTools": "Agentenwerkzeuge"
   },
   "agentLine": {
     "on": "Automatische Antworten an · {{agent}}",

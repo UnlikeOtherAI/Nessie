@@ -31,6 +31,7 @@ import { hasChoiceAnswer, type AgentCardChoiceAnswer, type AgentCardChoiceBlock 
 import { AgentCardSignIn, signInDoorwayHere, signInPill, signInState } from './AgentCardSignIn'
 import { ChatCardShell } from './ChatCardShell'
 import { missingAgentCardFields, refusedAgentCardFields } from './agent-card-field-validation'
+import { clientsQuestionCardLabels } from './clients-question-card'
 
 const statusKey: Record<AgentCardPresenter['status'], string> = {
   cancelled: 'child.agentCard.cancelled',
@@ -67,9 +68,10 @@ const seedValues = (card: AgentCardPresenter): Record<string, AgentCardFieldValu
   return seeded
 }
 
-const SIGN_IN_REFUSALS: Record<string, string> = {
+const CARD_REFUSALS: Record<string, string> = {
   BROWSER_SIGN_IN_MISSING: 'child.agentCard.signInMissing',
   BROWSER_SIGN_IN_STILL_OPEN: 'child.agentCard.signInStillOpen',
+  CLIENTS_QUESTION_UNAVAILABLE: 'child.agentCard.customerQuestion.unavailable',
 }
 
 /**
@@ -131,7 +133,7 @@ export const AgentCardMessage = ({
   const [executorReview, setExecutorReview] = useState<AgentCardExecutorReview | null>(null)
 
   if (!cardId) return null
-  const card = query.data
+  const card = query.data ? clientsQuestionCardLabels(query.data, t) : null
   if (!card) return null
   if (card.status === 'cancelled' && card.service?.key === 'mail') return null
 
@@ -221,7 +223,8 @@ export const AgentCardMessage = ({
           // A sign-in card's Done waits for the sign-in and a closed browser;
           // each refusal says which, in the reader's language.
           const refusal = error instanceof ApiClientError
-            ? SIGN_IN_REFUSALS[error.code ?? '']
+            ? card.clientsQuestion && error.code === 'AUTHORIZATION_UNAVAILABLE'
+              ? 'child.agentCard.customerQuestion.accessUnavailable' : CARD_REFUSALS[error.code ?? '']
             : undefined
           setSubmissionError(refusal ? t(refusal) : formErrorMessage(error, t('child.agentCard.actionError')))
         },
