@@ -311,7 +311,8 @@ const runKbListByTaskTool = async (
   const lines = visible.map(
     (page, index) => `${index + 1}. `
       + `${formatNessieResourceLink({ kind: 'document', id: page.id, name: page.title, spaceId: page.spaceId })} `
-      + `(pageId=${page.id}, kind=${page.kind})`,
+      + `(pageId=${page.id}, kind=${page.kind}, status=${page.status}, `
+      + `publishedVersionId=${page.publishedVersionId ?? 'none'})`,
   )
   return { inputSummary: `taskId=${taskId}`, outputPreview: lines.join('\n'), toolName: 'kb_list' }
 }

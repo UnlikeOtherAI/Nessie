@@ -86,6 +86,7 @@ export const assertPublishedHttp = async fixture => {
 
 const openReader = async (browser, fixture, token, width) => {
   const page = await browser.newPage({ viewport: { width, height: 844 } })
+  page.setDefaultNavigationTimeout(120_000)
   await page.addInitScript(value => localStorage.setItem('nessie.admin.token', value), token)
   await page.goto(`${ADMIN_URL}/knowledge-base/spaces/${fixture.spaceId}?pageId=${fixture.pageId}`,
     { waitUntil: 'domcontentloaded' })

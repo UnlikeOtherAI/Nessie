@@ -28,6 +28,7 @@ test('space catalogue, page tree and ticket list use names while retaining machi
   assert.ok(tree.outputPreview.includes(spaceLink) && tree.outputPreview.includes(pageLink))
   assert.match(tree.outputPreview, /kind=document, status=published/)
   assert.ok(ticket.outputPreview.includes(pageLink))
+  assert.match(ticket.outputPreview, /kind=document, status=published, publishedVersionId=none/)
   for (const result of [catalogue, tree, ticket]) assert.doesNotMatch(result.outputPreview, /link=/)
 })
 
