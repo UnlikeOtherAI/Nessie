@@ -123,7 +123,9 @@ export const resolvePersonalInferenceBinding = async (
       origin,
       runId: context.run.id, rootRunId, soleReaderUserId: ownerUserId,
     }
-    if (!personalInferenceAuthorityDecision(authority, principal, model.personalBackgroundConsentRevision ?? null).allowed
+    const liveAuthority = personalInferenceAuthorityDecision(authority, principal,
+      model.personalBackgroundConsentRevision ?? null)
+    if (!liveAuthority.allowed
       || pin && hashJsonValue({ ...pin.personalAuthority, runId: context.run.id }) !== hashJsonValue(authority)) {
       return unavailable('The owner request is not authorized')
     }

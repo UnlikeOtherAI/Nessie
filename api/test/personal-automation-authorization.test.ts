@@ -18,7 +18,7 @@ dbTest('explicit private owner automation grant requires local opt-in and preser
   const inventory = await f.prisma.localInferenceHost.findUniqueOrThrow({ where: { id: f.host.id } })
   const models = inventory.inventory as Array<Record<string, unknown>>
   await f.prisma.localInferenceHost.update({ where: { id: f.host.id }, data: {
-    inventory: models.map(model => ({ ...model, personalBackgroundConsentRevision: f.source.consentRevision })),
+    inventory: models.map(model => ({ ...model, personalBackgroundConsentRevision: 7 })),
   } })
   // Both concurrent owner actions observed revision zero; exactly one may publish the grant.
   const results = await Promise.allSettled([setPersonalAutomationAuthorization(f.prisma, input),
@@ -30,11 +30,13 @@ dbTest('explicit private owner automation grant requires local opt-in and preser
   assert.deepEqual(grant.inferenceSource, f.source)
   assert.equal(grant.principal.ownerUserId, f.owner.id)
   assert.equal(grant.automationId, trigger.id)
+  assert.equal(grant.backgroundConsentRevision, 7)
   const read = { automationId: trigger.id, principal: f.pin.personalAuthority.principal, binding: f.pin,
     agentId: f.seed.agentId, rootThreadId: f.thread.id, rootChannelId: f.thread.channelId,
-    backgroundConsentRevision: f.source.consentRevision, authorizationRevision: grant.revision }
+    backgroundConsentRevision: 7, authorizationRevision: grant.revision }
   assert.deepEqual(await readPersonalAutomationGrant(f.prisma, read), grant)
   for (const change of [{ authorizationRevision: 2 }, { backgroundConsentRevision: null },
+    { backgroundConsentRevision: 8 },
     { rootThreadId: randomUUID() }, { rootChannelId: randomUUID() },
     { principal: { ...read.principal, ownerUserId: randomUUID() } },
     { binding: { ...f.pin, inferenceSource: { ...f.source, accountGeneration: 2 } } }]) {

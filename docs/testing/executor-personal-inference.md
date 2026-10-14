@@ -400,3 +400,8 @@ timestamp. A real replica reconciliation checks edited definitions after a lost
 wake; a committed withdrawal without its callback recovers while interactive
 requests retain their authority. These server fixtures do not establish native
 background activation or actual provider cancellation.
+
+Grant fixtures use local background revision7 with disclosure consent revision1;
+the exact live background revision is an independent fence. A changed background
+revision refuses an old grant even when its account, model and disclosure consent
+remain the same. Native controls must advance it on withdrawal/re-enabling.

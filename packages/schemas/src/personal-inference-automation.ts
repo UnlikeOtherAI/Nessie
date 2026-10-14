@@ -10,9 +10,5 @@ export const PersonalInferenceAutomationGrantSchema = z.object({
   modelName: z.string().min(1).max(200), modelDigest: z.string().regex(/^[a-f0-9]{64}$/u),
   backgroundConsentRevision: z.number().int().positive(),
   definitionDigest: z.string().regex(/^[a-f0-9]{64}$/u),
-}).strict().superRefine((grant, ctx) => {
-  if (grant.backgroundConsentRevision !== grant.inferenceSource.consentRevision) {
-    ctx.addIssue({ code: z.ZodIssueCode.custom, message: 'Local background consent does not match this source' })
-  }
-})
+}).strict()
 export type PersonalInferenceAutomationGrant = z.infer<typeof PersonalInferenceAutomationGrantSchema>

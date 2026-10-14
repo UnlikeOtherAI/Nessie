@@ -68,6 +68,8 @@ test('cloud capacities are separate from local weight bounds and need explicit s
     profileId: '00000000-0000-4000-8000-000000000001', accountGeneration: 3, consentRevision: 2,
   } }
   assert.equal(ObservedLocalModelSchema.safeParse(cloud).success, true)
+  assert.equal(ObservedLocalModelSchema.safeParse({ ...cloud, personalBackgroundConsentRevision: 7 }).success, true)
+  assert.equal(ObservedLocalModelSchema.safeParse({ ...cloud, personalBackgroundConsentRevision: 0 }).success, false)
   assert.equal(isExecutorLocalWeightsSource(ObservedLocalModelSchema.parse(cloud)), false)
   assert.equal(isExecutorLocalWeightsSource({}), true)
   assert.equal(ObservedLocalModelSchema.safeParse({ ...cloud, numCtxCap: null }).success, false)
@@ -75,6 +77,8 @@ test('cloud capacities are separate from local weight bounds and need explicit s
     ...cloud.inferenceSource, processing: 'local_weights',
   } }).success, false)
   assert.equal(ObservedLocalModelSchema.safeParse({ ...model, numCtxCap: 8192, maxOutputTokens: 1024 }).success, true)
+  assert.equal(ObservedLocalModelSchema.safeParse({ ...model, numCtxCap: 8192, maxOutputTokens: 1024,
+    personalBackgroundConsentRevision: 7 }).success, false)
 })
 
 test('cloud attempts retain signed private authority and provider capacities without widening local attempts', () => {
