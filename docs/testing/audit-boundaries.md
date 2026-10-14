@@ -153,3 +153,11 @@ client SSE parser and retry loop. It verifies ordinary delivery, suppresses the
 last snapshot, and observes a new REST bootstrap after outage recovery without
 another live event. Definitive revocation closes the old stream and refuses the
 new bootstrap. No event reason or protocol message is invented for recovery.
+
+Recovery presentation revalidates the saved actor’s original UOA assertion and
+selected-team membership before deriving connector reach. The request thread
+and paused routines must belong to that team; credential resolution retains
+the admitted instance scope and selected-team override. Denial or authority
+outage leaves the request intact and discloses no recovery state; the next
+read or maintenance sweep retries. Human card placements and masked repair
+submissions take their role from live API admission before scope derivation.

@@ -1,5 +1,6 @@
 import { settleAppConnectionRequest } from './app-connection-continuation.js'
 import type { PrismaClient } from '@prisma/client'
+import { selectedTeamIdOf } from '@nessie/db'
 import { canStartOAuthForInstance, healthcheckInstance, resolveCredentialRef, resolveMcpUserAccess, mcpRoleFromRoles, storeInstanceSecret, testInstance } from '@nessie/mcp-manage'
 import type { AppConnectContext } from '@nessie/mcp-manage'
 import { isAdminActor } from '@nessie/schemas'
@@ -91,7 +92,7 @@ export const resumeAppConnectionRecovery = async (
     }
     const dependencies = await loadRecoverableAppDependencies(client, {
       instanceId, credentialRef: request.recoveryCredentialRef!, organizationId: actor.tenant.organizationId,
-      userId, threadId: request.threadId,
+      userId, threadId: request.threadId, teamId: selectedTeamIdOf(actor.tenant),
     })
     for (const dependency of dependencies) {
       const trigger = dependency.trigger
