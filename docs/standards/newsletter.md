@@ -428,16 +428,70 @@ campaign's row lock.
 
 An agent prepares a campaign; a person sends it. Every button short of Send
 is a function in `@nessie/team-admin` that its route and its builtin tool
-both call ([personal-assistant tools](personal-assistant-tools.md)):
-`newsletter_campaign_list` / `_read` / `_create` / `_update`,
-`newsletter_content_set`, `newsletter_report_read`,
-`newsletter_recipients_read`, `newsletter_template_list` / `_save`.
+both call ([personal-assistant tools](personal-assistant-tools.md)). The
+nine tools (`packages/runtime/src/builtin-newsletter-tools.ts`, handlers in
+`worker/src/run/pa-tools/newsletter-*.ts`):
 
-There is no tool that sends or schedules. Working out who a campaign goes to
-reads the CRM as a signed-in person, which a run is not, and an email to a
-whole list is the one press here that cannot be taken back. An agent that has
-a draft ready says so and links the campaign; the person opens it, sees who
-it goes to, and presses Send.
+| Tool | The route's function |
+| --- | --- |
+| `newsletter_campaign_list` | `listNewsletterCampaigns`, with `readNewsletterChoices`: the team's contact lists, the mailboxes the person may send from (`listNewsletterSenders`) and the agents they may choose (`listNewsletterAgents`), by id |
+| `newsletter_campaign_read` | `readNewsletterCampaign`; the email in the designer's view (`newsletterDesignerView`), its `contentRevision` and the team's pictures (`listNewsletterPictures`) |
+| `newsletter_campaign_create` | `createNewsletterCampaign`, blank, from a template or from another campaign's email |
+| `newsletter_campaign_update` | `updateNewsletterCampaign`, the route's own `NewsletterCampaignUpdateSchema` |
+| `newsletter_content_set` | `writeNewsletterContent`, over the revision read |
+| `newsletter_report_read` | `readNewsletterReport` |
+| `newsletter_recipients_read` | `listNewsletterRecipients`, the route's own `NewsletterRecipientQuerySchema` |
+| `newsletter_template_list` / `_save` | `listNewsletterTemplates` / `saveNewsletterTemplate` (a campaign's email) |
+
+There is no tool that sends, schedules, unschedules, sends a test, resends or
+deletes. Working out who a campaign goes to reads the CRM as a signed-in
+person, which a run is not, and an email to a whole list is the one press
+here that cannot be taken back. An agent that has a draft ready says so and
+links the campaign (`/comms/newsletter/campaigns/<id>`); the person opens it,
+sees who it goes to, and presses Send.
+
+- **As the person, in the run's team.** A tool acts for the person the run
+  carries (`effectiveUserId`, or a person's own turn), inside the run's team
+  (`resolveRunTeamId`), while they read Clients there — the route's
+  `scopeFor`, asked of the same authority: UOA's live roles where the
+  organisation is bound, the team's own membership where it is not
+  (`resolveNewsletterPerson`). The lists, mailboxes and agents a write may
+  name are the person's own, as the pickers offer them; another team's
+  campaign, list, mailbox or template answers as a missing one. A create, an
+  update and a template save leave the route's audit entry, as the person,
+  with the agent named. A run with nobody behind it reaches nothing.
+- **Their own category, `newsletter`.** A customer's wake holds every
+  `clients` tool, and a stranger's message must never reach a team's
+  campaigns or its recipients, so the tools are not Clients'. The writes are
+  in the effect ledger (`EFFECTFUL_TOOL_CATEGORY_IDS`): a draft is something
+  the team acts on. They are ordinary builtins — no grant, no approval —
+  because each does exactly what the person could, and none sends.
+- **The email in the designer's form.** `newsletter_content_set` takes what
+  `email_set` takes — blocks without ids, a Text block's words as markup, a
+  Section only in the email itself, Columns `equal`, `wideLeft`, `wideRight`
+  or `thirds` with a `middle` — and its JSON schema is `email_set`'s own.
+  The call is made with the designer's function on the email as it is stored
+  (`runNewsletterDesignerCall`), its picture ids vetted against the team's
+  folder as the builder lists it (`findNewsletterPictures`), and the result
+  is written through the content route's write, which reduces its rich text
+  and holds it to `baseRevision`. A refusal begins "Not written" and says
+  why; a moved revision says which it is now, for the model to read again.
+  Only a draft's email changes.
+- **What a read brings into a run.** Every read stamps the team on the run's
+  disclosure sink before anything is read: the campaigns are the team's, and
+  the people they went to are the team's CRM records as the sender read them.
+  Campaigns are listed without their emails; a read shows the email as
+  blocks, never the stored document or the send-time context; recipients
+  come a page at a time, by address, filtered by fact as the route filters.
+- **A follow-up wake reads its own campaign.** A `newsletter.activity` wake
+  has nobody behind it, so it holds `newsletter_campaign_read`,
+  `newsletter_report_read` and `newsletter_recipients_read` alone
+  (`NEWSLETTER_FOLLOW_UP_TOOL_IDS`), each of the campaign its delivery names,
+  in the run's team, while the run's agent is still that campaign's effective
+  follow-up agent. `newsletter_recipients_read` is how it lists the people
+  past the payload's bounds. A run is offered only the tools it can use
+  (`newsletterRunAccess` in `resolveWithheldRunToolIds`); every call resolves
+  who it acts for again.
 
 ### The newsletter designer
 
@@ -590,6 +644,12 @@ element is there is in
   function, and once over real SMTP framing to a local socket; they drive the
   sweeps, which look at every campaign in the database, so they need a
   database of their own.
+- The agent tools: `packages/runtime` `builtin-newsletter-tools.test.ts` (the
+  nine, their category, the designer's form, and no tool that sends) and
+  `worker/test/db/newsletter-tools.test.ts` (a draft prepared as a person,
+  every refusal at the team's edge and the person's rights, a sent campaign
+  left as it went, a follow-up wake paging past its payload and reaching
+  nothing else), both in the same `test:newsletter` gate.
 - The designer: `packages/schemas` `newsletter-designer*.test.ts` (the
   markup, each tool call and every refusal), `api/test/newsletter-designer.test.ts`
   (the route and the loop with a scripted model, requests in several
