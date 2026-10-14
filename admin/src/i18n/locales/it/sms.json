@@ -310,7 +310,7 @@
     "next": "Vai al pagamento",
     "pay": "Apri il pagamento sicuro",
     "continue": "Completa l’aggiunta del numero",
-    "acquired": "Il numero è stato aggiunto. Ora puoi assegnarlo a un team.",
+    "acquired": "Il numero è stato aggiunto. Nessie lo preparerà per il team selezionato.",
     "states": {
       "payment_required": "Paga il costo mensile per aggiungere questo numero. La pagina di pagamento sicura mostra l’importo finale prima della conferma.",
       "payment_pending": "Il pagamento è in elaborazione. Controlla di nuovo tra poco; non occorre un altro pagamento.",
@@ -448,5 +448,13 @@
     "BILLING_SMS_INSUFFICIENT_CREDITS": "I crediti prepagati non bastano. Aggiungi crediti e riprova.",
     "UOA_BILLING_UPSTREAM_REJECTED": "La fatturazione ha rifiutato l’operazione. Riprova tra qualche minuto.",
     "UOA_BILLING_UNCONFIGURED": "La fatturazione dei numeri di telefono non è ancora configurata su questo server Nessie."
-  }
+  },
+  "editNumber": "Modifica numero",
+  "internationalSms": "SMS internazionali",
+  "internationalSupport": "Per inviare SMS ad altri paesi, scrivi a <support>support@nessie.works</support>.",
+  "incomingDestination": "Dove devono arrivare gli SMS?",
+  "incomingDestinationExplanation": "Scegli la casella Clienti per far gestire i messaggi al team oppure un agente che li riceva e risponda automaticamente. Gli agenti usano i crediti prepagati di questo team.",
+  "clientsInbox": "Casella Clienti",
+  "numberSetupTitle": "Preparazione del numero",
+  "numberSetupExplanation": "Nessie configura i messaggi in arrivo e prepara automaticamente il numero. La configurazione continua se lasci questa pagina."
 }

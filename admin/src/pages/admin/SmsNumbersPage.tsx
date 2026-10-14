@@ -49,7 +49,8 @@ export const SmsNumbersPage = () => {
         rowActionLabel={(row) => row.name}
         onRowClick={(row) => void navigate('/admin/phone-numbers/' + row.id)} columns={[
           { key: 'number', header: t('number'), render: (row) => <div className="font-medium"><span>{row.name}</span>
-            <p className="font-normal text-xs text-[color:var(--tx2)]">{row.number} · {smsCountryName(row.country, i18n.resolvedLanguage)}</p>
+            <p className="font-normal text-xs text-[color:var(--tx2)]">{row.name !== row.number ? row.number + ' · ' : ''}
+              {smsCountryName(row.country, i18n.resolvedLanguage)}</p>
             <p className="font-normal text-xs">{row.businessName}</p>
             <div className="grid gap-2 sm:hidden"><p className="font-normal">{t('team')}: {row.teamName ?? t('unassigned')}</p>
               <div><SmsStatus status={row.status} /></div></div></div> },

@@ -13,7 +13,7 @@ import {
   CommsMetaWebhookJobPayloadSchema,
 } from '@nessie/schemas'
 import { z } from 'zod'
-import { SMS_RECEIPT_TOPIC, processSmsReceipt } from '@nessie/team-admin'
+import { SMS_RECEIPT_TOPIC, processSmsReceipt, publishSmsReceiptRealtime } from '@nessie/team-admin'
 import { SMS_FINANCIAL_RECOVERY_TOPIC, recoverSmsFinancialOperation } from '@nessie/team-admin'
 import { SMS_INBOUND_FINANCIAL_TOPIC, recoverSmsInboundFinancialReceipt } from '@nessie/team-admin'
 import { SMS_PREPAID_RETIRE_TOPIC, recoverSmsPrepaidRetirement } from '@nessie/team-admin'
@@ -38,10 +38,10 @@ export const CommsMetaVerifySweepJobPayloadSchema = z.object({ bucket: z.number(
 export const registerWorkerClientsSubscriptions = (
   deps: Pick<
     WorkerIntegrationSubscriptionDeps,
-    'abortSignal' | 'config' | 'encryptionKeyRing' | 'fileService' | 'prisma' | 'subscribe'
+    'abortSignal' | 'config' | 'encryptionKeyRing' | 'fileService' | 'prisma' | 'subscribe' | 'realtimeTransport'
   >,
 ): { metaConfigured: boolean } => {
-  const { abortSignal, encryptionKeyRing, fileService, prisma, subscribe } = deps
+  const { abortSignal, encryptionKeyRing, fileService, prisma, subscribe, realtimeTransport } = deps
   const state = readMetaAppConfig(process.env)
   if (state.status === 'partial') {
     console.warn(
@@ -59,6 +59,7 @@ export const registerWorkerClientsSubscriptions = (
     await processSmsReceipt(prisma, { ...payload, onEligibleInbound: async (tx, arrival) => {
       await queueClientsReplyRun(tx, arrival)
     } })
+    await publishSmsReceiptRealtime(prisma, realtimeTransport, payload.receiptId)
   }, { signal: abortSignal })
   subscribe(SMS_FINANCIAL_RECOVERY_TOPIC, async (job) => {
     const payload = z.object({ operationId: z.string().uuid() }).strict().parse(job.payload)
