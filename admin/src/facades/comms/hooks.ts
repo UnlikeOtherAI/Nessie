@@ -38,9 +38,10 @@ export type CommsReplyInput = {
   attachmentIds?: string[]
 }
 
-export const useCommsEndpoints = () => {
+export const useCommsEndpoints = (enabled = true) => {
   const api = useApiClient()
   return useQuery({
+    enabled,
     queryKey: customerCommsKeys.endpoints(),
     queryFn: async () => CommsEndpointListResponseSchema.parse(await api.get('/api/comms/endpoints')),
     refetchInterval: (query) => query.state.data?.endpoints.some((endpoint) =>
