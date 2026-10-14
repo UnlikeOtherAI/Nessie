@@ -9,6 +9,7 @@ import {
 } from '../../src/run/pa-tools/bound-channel-references.js'
 import { runAgentListTool } from '../../src/run/pa-tools/agent-placement.js'
 import { runAgentReadTool } from '../../src/run/pa-tools/agent-config.js'
+import { runTeamSearchTool } from '../../src/run/pa-tools/conversation-search.js'
 import type { BuiltinToolRuntimeContext } from '../../src/run/tool-types.js'
 import { runDatabaseTest } from './support.js'
 
@@ -159,6 +160,10 @@ runDatabaseTest('project General references use Channel.project rather than the 
   const read = await runAgentReadTool(context, { agentId: agent.id })
   assert.ok(read.outputPreview.includes(`channels: ${expectedLink}`))
   assert.doesNotMatch(read.outputPreview, new RegExp(standaloneGeneral.id))
+  const search = await runTeamSearchTool(context, 'general')
+  assert.ok(search.outputPreview.includes(`#${projectName}/general`))
+  assert.match(search.outputPreview, new RegExp(projectGeneral.id))
+  assert.ok(search.outputPreview.includes('#Standalone rooms/general'))
 })
 
 runDatabaseTest('channel_find never names a private channel the person has not joined', async (t) => {
