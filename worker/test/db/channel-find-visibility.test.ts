@@ -7,6 +7,8 @@ import { runChannelFindTool, runChannelListTool } from '../../src/run/pa-tools/c
 import {
   describeBoundChannelIds, resolveBoundChannelReferences,
 } from '../../src/run/pa-tools/bound-channel-references.js'
+import { runAgentListTool } from '../../src/run/pa-tools/agent-placement.js'
+import { runAgentReadTool } from '../../src/run/pa-tools/agent-config.js'
 import type { BuiltinToolRuntimeContext } from '../../src/run/tool-types.js'
 import { runDatabaseTest } from './support.js'
 
@@ -146,6 +148,17 @@ runDatabaseTest('project General references use Channel.project rather than the 
     `[#${projectName}/general](/channels/${projectGeneral.id})`,
   )
   assert.equal(describeBoundChannelIds([standaloneGeneral.id], references), 'not in any visible channel')
+  const agent = await prisma.agent.create({ data: {
+    name: 'Decision scribe', organizationId: s.organizationId, projectId: project.id, teamId: s.teamId,
+  } })
+  await prisma.agentBinding.create({ data: { agentId: agent.id, channelId: projectGeneral.id } })
+  const expectedLink = `[#${projectName}/general](/channels/${projectGeneral.id})`
+  const listed = await runAgentListTool(context, { query: 'Decision scribe' })
+  assert.ok(listed.outputPreview.includes(expectedLink))
+  assert.doesNotMatch(listed.outputPreview, new RegExp(standaloneGeneral.id))
+  const read = await runAgentReadTool(context, { agentId: agent.id })
+  assert.ok(read.outputPreview.includes(`channels: ${expectedLink}`))
+  assert.doesNotMatch(read.outputPreview, new RegExp(standaloneGeneral.id))
 })
 
 runDatabaseTest('channel_find never names a private channel the person has not joined', async (t) => {
