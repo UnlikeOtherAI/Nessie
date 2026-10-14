@@ -31,7 +31,10 @@ export const NumberSettings = ({ number }: { number: SmsNumber }) => {
       <p>{t('legalBusiness')}: {number.businessName}</p>
       {number.description && <p>{number.description}</p>}
       <div><button type="button" className="admin-button admin-button-secondary" disabled={!number.canManage || busy}
-        onClick={() => setEditing(true)}>{t('editNumber')}</button></div>
+        onClick={() => {
+          setName(number.name === number.number ? '' : number.name)
+          setDescription(number.description); action.reset(); setEditing(true)
+        }}>{t('editNumber')}</button></div>
     </Section>
     <Section title={t('internationalSms')}><p><Trans ns="sms" i18nKey="internationalSupport"
       components={{ support: <a href="mailto:support@nessie.works" className="text-[color:var(--lnk)] hover:underline" /> }} />
