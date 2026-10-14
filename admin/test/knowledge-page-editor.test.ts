@@ -102,7 +102,9 @@ test('new documents can be published in the create flow while drafts stay unpubl
   const mutations = read('useKnowledgeMutations.ts')
   assert.match(editor, /onSubmit: \(input: SavePageInput, publish\?: boolean\)/)
   assert.match(mutations, /async \(input: SavePageInput, publish = false\)/)
-  assert.match(mutations, /if \(publish && created\.latestVersion\) \{[\s\S]*?pageId: created\.id, expectedVersionId: created\.latestVersion\.id/)
+  const pinnedPublish = new RegExp(String.raw`if \(publish && created\.latestVersion\) \{[\s\S]*?`
+    + String.raw`pageId: created\.id, expectedVersionId: created\.latestVersion\.id`)
+  assert.match(mutations, pinnedPublish)
   assert.match(editor, /mode === 'create' && createAction === 'publish'[\s\S]*?\? t\('publish'\)/)
   assert.match(editor, /: t\(page\?\.kind === 'folder' \? 'save' : 'saveVersion'\)/)
 })
