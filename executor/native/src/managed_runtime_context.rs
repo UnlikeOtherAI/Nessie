@@ -5,6 +5,7 @@ use std::fs::{self, File, OpenOptions};
 use std::os::fd::AsRawFd;
 use std::os::unix::fs::{DirBuilderExt, MetadataExt, OpenOptionsExt};
 use std::path::{Path, PathBuf};
+pub use crate::kernel_context::{birth, boot_id, valid_boot_id};
 
 pub fn refused() -> NativeError {
     NativeError::new("EXECUTOR_MANAGED_CONTEXT_REJECTED")
@@ -181,39 +182,6 @@ impl Barrier {
         // arbitrary host-operation consumer in that entry checks the fence.
         Ok(())
     }
-}
-
-pub fn valid_boot_id(value: &str) -> bool {
-    value.len() == 36
-        && value.bytes().enumerate().all(|(index, byte)| {
-            if [8, 13, 18, 23].contains(&index) {
-                byte == b'-'
-            } else {
-                byte.is_ascii_digit() || (b'a'..=b'f').contains(&byte)
-            }
-        })
-}
-
-pub fn boot_id() -> Result<String, NativeError> {
-    let value = fs::read_to_string("/proc/sys/kernel/random/boot_id").map_err(|_| refused())?;
-    let value = value.trim();
-    if !valid_boot_id(value) {
-        return Err(refused());
-    }
-    Ok(value.to_owned())
-}
-
-pub fn birth(pid: libc::pid_t) -> Result<String, NativeError> {
-    let stat = fs::read_to_string(format!("/proc/{pid}/stat")).map_err(|_| refused())?;
-    let end = stat.rfind(')').ok_or_else(refused)?;
-    let start = stat[end + 1..]
-        .split_whitespace()
-        .nth(19)
-        .ok_or_else(refused)?;
-    if start.is_empty() || !start.bytes().all(|byte| byte.is_ascii_digit()) {
-        return Err(refused());
-    }
-    Ok(start.to_owned())
 }
 
 #[cfg(test)]

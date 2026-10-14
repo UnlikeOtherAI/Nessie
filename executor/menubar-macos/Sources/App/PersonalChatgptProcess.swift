@@ -25,8 +25,10 @@ final class PersonalChatgptProcess: @unchecked Sendable {
             process.standardOutput = output
             process.standardError = FileHandle.nullDevice
             DispatchQueue.global(qos: .userInitiated).async { [self] in
+                var spawned = false
                 do {
                     try process.run()
+                    spawned = true
                     try input.fileHandleForWriting.write(contentsOf: invocation.standardInput ?? Data())
                     try input.fileHandleForWriting.close()
                     var frame = Data()
@@ -42,7 +44,12 @@ final class PersonalChatgptProcess: @unchecked Sendable {
                     }
                     complete(.success(frame))
                 } catch {
+                    try? input.fileHandleForWriting.close()
                     complete(.failure(ExecutorRefusal("Could not check the local account. Try again.")))
+                }
+                guard spawned else {
+                    try? output.fileHandleForWriting.close()
+                    return
                 }
                 // Drain later public frames without retaining them. The actor
                 // and its registered native parent retain their own custody.

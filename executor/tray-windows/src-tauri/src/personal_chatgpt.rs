@@ -1,12 +1,12 @@
 //! Public local account controls. Neither paths nor OAuth material arrive from WebView.
 use std::{io::{BufRead, BufReader, Read, Write}, process::Stdio, sync::mpsc, time::Duration};
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 
-#[derive(Deserialize)]
+#[derive(Deserialize, Serialize)]
 #[serde(tag = "operation", rename_all = "kebab-case", deny_unknown_fields)]
 pub enum Operation {
-    Status { #[serde(rename = "profileId")] profile_id: Option<String> },
-    Start { #[serde(rename = "profileId")] profile_id: Option<String>,
+    Status { #[serde(rename = "profileId", skip_serializing_if = "Option::is_none")] profile_id: Option<String> },
+    Start { #[serde(rename = "profileId", skip_serializing_if = "Option::is_none")] profile_id: Option<String>,
         #[serde(rename = "acknowledgeHostRestriction")] acknowledge_host_restriction: bool },
     Cancel { #[serde(rename = "operationId")] operation_id: String },
     Disconnect { #[serde(rename = "profileId")] profile_id: String },
@@ -16,15 +16,21 @@ pub enum Operation {
 
 fn public_operation(value: serde_json::Value) -> Result<serde_json::Value, String> {
     let operation: Operation = serde_json::from_value(value.clone()).map_err(|_| "Invalid local account action.")?;
-    let id = match operation {
-        Operation::Status { profile_id } | Operation::Start { profile_id, .. } => profile_id,
+    let id = match &operation {
+        Operation::Status { profile_id } | Operation::Start { profile_id, .. } => profile_id.as_ref(),
         Operation::Cancel { operation_id } => Some(operation_id),
         Operation::Disconnect { profile_id } | Operation::BackgroundConsent { profile_id, .. } => Some(profile_id),
     };
     if id.is_some_and(|id| id.len() != 36 || !id.bytes().all(|b| b.is_ascii_hexdigit() || b == b'-')) {
         return Err("Invalid local sign-in identity.".into());
     }
-    Ok(value)
+    if let Operation::BackgroundConsent { expected_revision, .. } = &operation {
+        if value.get("expectedRevision").is_none() || expected_revision.is_some_and(|revision|
+            revision == 0 || revision > 9_007_199_254_740_991) {
+            return Err("Invalid background permission revision.".into());
+        }
+    }
+    serde_json::to_value(operation).map_err(|_| "Invalid local account action.".into())
 }
 
 fn operate(executor_id: &str, operation: serde_json::Value) -> Result<serde_json::Value, String> {
