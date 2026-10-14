@@ -359,14 +359,14 @@ Each writer owns a dedicated `.worktrees/sol-audit-fixes-<scope>-20261014` check
 
 - [ ] **N-53 — Agent-card credential placement needs tracing**
   - Priority / evidence: Triage; Unverified. Owner: N-boundaries. Status: assigned; validation and implementation in progress.
-  - Source: `API security late report`; `card credential handlers`.
+  - Source: `API security late report`; `card credential handlers`. Connector placement must pass selected-team resolved access under the shared MCP contract; the dashboard failed-closed case is tracked separately as N-57.
   - Usability acceptance: Secrets remain in secure forms, excluded from model context and unintended recipients.
   - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
 
 - [ ] **N-54 — Board-source OAuth callback origin may mismatch**
   - Priority / evidence: P2; source-backed by implementation owner. Owner: N-admin frontend and N-boundaries API. Status: implementing coordinated trusted-origin contract.
   - Source: `admin/src/pages/project/settings/ConnectSourceDialog.tsx:117`; `api/src/routes/board-sources/callback-page.ts:17`. Admin expects its own origin while API posts to its own origin; hosted/local split origins do not complete the UI refresh.
-  - Usability acceptance: Legitimate provider completion returns to correct opener; reject foreign origins without stranding setup.
+  - Usability acceptance: Legitimate provider completion returns to correct opener; reject foreign origins without stranding setup. Start returns `{authorizeUrl, callbackOrigin, state}` and completion carries `{source:'nessie-board-source', ok, state}`; exact popup, origin and attempt must match before authorized refetch. Provider callback routes need public metadata while retaining state/provider verification. One shared configured admin-origin resolver must drive the callback target and existing MCP flow.
   - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
 
 - [ ] **N-55 — Authenticated upload helpers may accept insufficiently constrained paths**
@@ -382,8 +382,8 @@ Each writer owns a dedicated `.worktrees/sol-audit-fixes-<scope>-20261014` check
   - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
 
 - [ ] **N-57 — Dashboard-source credential placement may omit selected-team authority**
-  - Priority / evidence: Triage; implementation owner observed `authority.teamId: null`, full policy consequence unverified. Owner: N-boundaries. Status: investigating.
-  - Source: dashboard-source credential placement path reported by integration owner; exact source anchor pending.
+  - Priority / evidence: P2; implementation owner traced a failed-closed functional defect, not a demonstrated unauthorized write. Owner: N-boundaries. Status: implementing selected-team propagation and scoped source lookup.
+  - Source: `storeAgentCardSecrets` supplies `authority.teamId: null` to `dashboardSourceWhere`, whose selected-team requirement throws before the credential write; exact line anchor pending fix commit.
   - Usability acceptance: legitimate selected-team dashboard setup remains available while sibling-team placement is refused; preserve intended org/system-shared resources.
   - Closure evidence: pending call-chain validation, commit or falsification, focused tests, usability review and integration.
 
@@ -630,3 +630,4 @@ The original request for an exhaustive audit remains incomplete: enumeration is 
 - 2026-10-14: Integration owner confirmed N-47 replay-operation mismatch and N-51 protected attachment reparenting from source; implementation/regression work underway. Added N-57 for dashboard credential-placement hypothesis. Workflow owner also confirmed N-41 sweep drain gap. Heavy validation currently reserved to boundaries at concurrency one; other agents prepare changes/tests.
 - 2026-10-14: Further implementation reports confirmed N-40 voice authority, N-43 catalogue metadata scope, N-46 incomplete streams and N-54 split-origin callback completion. N-55 helper constraints reviewed; N-56 may be disproved by existing guards, tests pending. N-54 requires exact trusted origin, popup identity and completion schema, never wildcard messaging. No fix closure accepted.
 - 2026-10-14: Both UOA implementation tasks currently report waiting-on-approval status. Requested exact blocked actions/reasons without bypassing approval; underlying cause not yet confirmed. Nessie identity migration still depends on UOA contract discovery.
+- 2026-10-14: N-54 API/frontend message contract coordinated, including state correlation and public callback composition. Narrow extraction of the existing `resolveAdminOrigin` helper approved with its original export retained for callers. N-57 classified as a blocked legitimate credential write; do not inflate it into a proven cross-team exploit.
