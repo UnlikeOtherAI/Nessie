@@ -2,7 +2,7 @@ import { createHash, randomUUID } from 'node:crypto'
 import { link, lstat, open, readFile, realpath, unlink } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 
-import { currentKernelBootId } from './kernel-boot.js'
+import { currentKernelBootId, nativeKernelProcessGeneration } from './kernel-boot.js'
 import { createCodingProcessControl } from './coding-session/process-control.js'
 import { PersonalInferenceProtectionError } from './personal-inference-paths.js'
 import { assertOwnerOnlyStatePath, secureOwnerOnlyStateFile, type StateSecurityDeps } from './state-security.js'
@@ -39,6 +39,12 @@ export const createAdmissionProcessInspector = (): AdmissionProcessInspector => 
   const control = createCodingProcessControl()
   return {
     identify: async (pid) => {
+      if (process.platform === 'darwin' && process.env.NESSIE_EXECUTOR_PACKAGED_CLI === '1') {
+        try {
+          const generation = await nativeKernelProcessGeneration(pid)
+          return { pid: generation.pid, startedAt: generation.startedAt }
+        } catch { return undefined } // The independent isAlive check distinguishes unknown from absence.
+      }
       const result = await control.identify(pid)
       return result?.startedAt ? { pid: result.pid, startedAt: result.startedAt } : undefined
     },

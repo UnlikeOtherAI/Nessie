@@ -11,7 +11,6 @@ import {
 import { replaceOwnerOnlyJson } from './owner-only-json.js'
 import { acquirePersonalAdmissionLock, createAdmissionProcessInspector,
   type PersonalAdmissionLockOptions } from './personal-admission-lock.js'
-import { createCodingProcessControl } from './coding-session/process-control.js'
 import type { CodingProcessIdentity } from './coding-session/types.js'
 import { currentKernelBootId } from './kernel-boot.js'
 import { PersonalNativeWriters } from './personal-native-writers.js'
@@ -69,7 +68,7 @@ const validExecutionIdentity = (identity: CodingProcessIdentity): boolean => !!i
 const initial = (): PersonalInferenceGuardState => ({ version: 1, revision: 0, protection: null, registrations: [] })
 const protectionError = (code: string): never => { throw new PersonalInferenceProtectionError(code) }
 const ownProcessIdentity = async (): Promise<{ pid: number; startedAt: string; bootId?: string }> => {
-  const identity = await createCodingProcessControl().identify(process.pid)
+  const identity = await createAdmissionProcessInspector().identify(process.pid)
   if (!identity?.startedAt) return protectionError('personal_inference_runtime_unverified')
   return { pid: identity.pid, startedAt: identity.startedAt, bootId: await currentKernelBootId() }
 }

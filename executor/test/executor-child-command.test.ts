@@ -23,3 +23,18 @@ test('development and other platforms preserve their local-only loader/entry com
   assert.deepEqual(executorChildCommand(runtime, ['serve'], 'win32'),
     [runtime.execPath, runtime.entry, 'serve'])
 })
+
+test('macOS and Windows compiled children cannot bypass native managed creation', () => {
+  for (const [platform, directory, node, helper] of [
+    ['darwin', `/Library/Application Support/Nessie Executor/releases/${'b'.repeat(64)}`,
+      'nessie-executor-runtime', 'nessie-executor-native'],
+    ['win32', 'C:\\Program Files\\Nessie Executor', 'nessie-executor-runtime.exe', 'nessie-executor-native.exe'],
+  ] as const) {
+    const separator = platform === 'win32' ? '\\' : '/'
+    const packaged = { execPath: `${directory}${separator}${node}`, execArgv: [],
+      entry: `${directory}${separator}nessie-executor.cjs`, packaged: true }
+    assert.deepEqual(executorChildCommand(packaged, ['personal-chatgpt-credential'], platform),
+      [`${directory}${separator}${helper}`, 'managed-runtime', '--', 'personal-chatgpt-credential'])
+    assert.throws(() => executorChildCommand({ ...packaged, execArgv: ['--import', 'unknown'] }, [], platform))
+  }
+})
