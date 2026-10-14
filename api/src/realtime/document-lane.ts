@@ -128,7 +128,13 @@ export const createDocumentLane = (input: {
       // Dropped before the entitlement query, not after: a saturated socket
       // cannot be written to either way, and the query is the expensive half.
       if (connection.saturated) continue
-      if (!(await canAccessPage(connection))) continue
+      if (!(await canAccessPage(connection))) {
+        // An EOF triggers the existing reconnect/onOpen REST catch-up. Keeping
+        // this socket alive would silently lose a final event during an outage.
+        documentConnections.delete(connection)
+        try { connection.response.end?.() } catch { /* A closed transport carries no event. */ }
+        continue
+      }
       writeDocumentSseEvent(connection, document)
     }
   }
