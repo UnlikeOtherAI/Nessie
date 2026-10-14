@@ -184,7 +184,8 @@ runDatabaseTest('the live PA setup writer stamps an exact watch and preserves le
   await prisma.channelMember.deleteMany({ where: { channelId: target.id, userId: user.id } })
   await assert.rejects(saveDestination(), { code: 'EMAIL_TRIGGER_DESTINATION_MEMBERSHIP_REQUIRED' },
     'omitting the destination cannot reactivate a reader after its captured person leaves')
-  assert.equal((await prisma.agentTrigger.findUniqueOrThrow({ where: { id: actualReader.id } })).targetChannelId, target.id)
+  assert.equal((await prisma.agentTrigger.findUniqueOrThrow({ where: { id: actualReader.id } })).targetChannelId,
+    target.id)
   await prisma.channelMember.create({ data: { channelId: target.id, userId: user.id } })
   const unbound = await prisma.channel.create({ data: { organizationId: organization.id, teamId: team.id,
     projectId: project.id, label: 'Not bound', slug: 'not-bound', visibility: 'public' } })

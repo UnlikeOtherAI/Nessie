@@ -80,7 +80,8 @@ export const withMailRoutingDestination = async <T>(prisma: PrismaClient,
       uoaMembershipVerified: current.uoaMembershipVerified })) {
       throw new EmailTriggerSetupError('EMAIL_TRIGGER_READER_ACCESS_REQUIRED', 'Current mailbox reader access is unavailable.', 403)
     }
-    const target = await resolveMailRoutingDestination(tx, { ...viewer, agentId: input.agentId, launchUserId: origin.userId,
+    const target = await resolveMailRoutingDestination(tx, { ...viewer,
+      agentId: input.agentId, launchUserId: origin.userId,
       destination: input.destination })
     return write(tx, target)
   })
