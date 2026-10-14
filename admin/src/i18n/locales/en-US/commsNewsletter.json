@@ -140,7 +140,7 @@
     "editEmail": "Edit the email",
     "followUp": {
       "title": "Who follows up",
-      "help": "The agent that sees who opened, clicked or left, and follows up as its instructions say. Any email it wants to send waits for your approval.",
+      "help": "The agent that sees who opened, clicked, or left, and follows up as its instructions say. Any email it wants to send waits for your approval.",
       "fromList": "{{name}}, the list’s agent",
       "fromDefault": "{{name}}, your usual agent",
       "nobody": "Nobody"
@@ -179,9 +179,9 @@
     "readyResend": "Ready to go to the people the original missed.",
     "testFailed": "The test could not be sent. Try again.",
     "unscheduleFailed": "It could not be unscheduled. Try again.",
-    "loading": "Loading the lists, mailboxes and agents…",
-    "loadFailed": "The lists, mailboxes and agents could not be loaded.",
-    "noPostalAddress": "There is no postal address for the footer yet. Emails go out without one, but in most countries the law asks for it.",
+    "loading": "Loading the lists, mailboxes, and agents…",
+    "loadFailed": "The lists, mailboxes, and agents could not be loaded.",
+    "noPostalAddress": "There is no mailing address for the footer yet. Emails go out without one, but in most countries the law asks for it.",
     "noPostalAddressLink": "Add it in Settings",
     "stepDone": "Done",
     "stepNeeded": "Still needed"
@@ -313,7 +313,7 @@
     "reasons": "Why people left",
     "reasonsHelp": "What they chose on the unsubscribe page. Too many emails is a reason to send less often.",
     "followUp": "Follow-up",
-    "followUpHelp": "The agent sees who opened, clicked or left, and follows up as its instructions say. Any email it wants to send waits for your approval.",
+    "followUpHelp": "The agent sees who opened, clicked, or left, and follows up as its instructions say. Any email it wants to send waits for your approval.",
     "followUpLine": "{{name}} is following up on this campaign.",
     "openConversation": "Open the conversation it follows up in",
     "noFollowUp": "No agent follows up on this campaign. Choose one under Settings, or on the next campaign before sending.",
@@ -337,7 +337,7 @@
     "sendingLineNoList": "Going out to {{count, number}} people since {{when}}",
     "sendingLineNoList_one": "Going out to {{count, number}} person since {{when}}",
     "sendingLineNoList_other": "Going out to {{count, number}} people since {{when}}",
-    "goingOut": "Opens, clicks and the rest of the report appear here once it has all gone out. This page keeps itself up to date.",
+    "goingOut": "Opens, clicks, and the rest of the report appear here once it has all gone out. This page keeps itself up to date.",
     "paused": {
       "providerLimit": "Your mail provider asked for a pause. Sending carries on by itself at {{when}}.",
       "senderUnavailable": "The mailbox this is sent from could not be reached. Sending tries again by itself at {{when}}; if it keeps failing, check the mailbox."
@@ -433,7 +433,7 @@
   "settings": {
     "followUp": {
       "title": "Who follows up",
-      "help": "The agent that sees who opened, clicked or left each campaign, and follows up as its instructions say. Any email it wants to send waits for your approval. A campaign can choose another before sending.",
+      "help": "The agent that sees who opened, clicked, or left each campaign, and follows up as its instructions say. Any email it wants to send waits for your approval. A campaign can choose another before sending.",
       "default": "For every newsletter",
       "defaultHelp": "Unless a list or a campaign chooses otherwise.",
       "nobody": "Nobody",
@@ -454,9 +454,9 @@
     },
     "sending": {
       "title": "Sending",
-      "help": "Every email carries a sender and, in its footer, your postal address, as the law asks.",
+      "help": "Every email carries a sender and, in its footer, your mailing address, as the law asks.",
       "from": "Addresses to send from",
-      "address": "Postal address",
+      "address": "Mailing address",
       "addressHelp": "Printed in the footer of every email.",
       "noAddresses": "No mailbox is connected yet. Connect one here."
     },
@@ -475,7 +475,7 @@
     },
     "agents": {
       "title": "What agents do",
-      "body": "The agent you name as the follow-up sees every open, click and unsubscribe and acts on them. Agents can also write, fill and send campaigns themselves, through the same steps you see here."
+      "body": "The agent you name as the follow-up sees every open, click, and unsubscribe and acts on them. Agents can also write, fill, and send campaigns themselves, through the same steps you see here."
     },
     "terms": {
       "title": "What the words mean",
@@ -529,7 +529,7 @@
       },
       "sending": {
         "term": "Sending",
-        "meaning": "the email is going out. A long list takes a while; the campaign shows how far it has got."
+        "meaning": "the email is going out. A long list takes a while; the campaign shows how far it has gotten."
       },
       "paused": {
         "term": "Paused",
@@ -603,7 +603,7 @@
       "align": "Alignment",
       "aligns": {
         "left": "Left",
-        "center": "Centre",
+        "center": "Center",
         "right": "Right"
       },
       "size": "Size",
@@ -688,9 +688,9 @@
       "title": "the email for “{{name}}”",
       "description": "Tell me what to change, like “shorter heading” or “use our green”, and I do it in the email.",
       "actions": {
-        "blocks": "adding, moving and removing blocks",
+        "blocks": "adding, moving, and removing blocks",
         "words": "writing or rewriting the text",
-        "style": "fonts and colours",
+        "style": "fonts and colors",
         "template": "saving this as a template"
       },
       "mockReply": "In the real builder I would make that change now, through the same functions your buttons call. This preview only shows where I sit.",
@@ -744,7 +744,7 @@
       "bulletList": "Bulleted list",
       "numberedList": "Numbered list",
       "alignLeft": "Align left",
-      "alignCenter": "Align centre",
+      "alignCenter": "Align center",
       "alignRight": "Align right",
       "select": "Choose",
       "link": "Link",
@@ -783,9 +783,9 @@
       },
       "event": {
         "heading": "You are invited",
-        "body": "What, where and when, in that order. Then why it is worth coming.",
+        "body": "What, where, and when, in that order. Then why it is worth coming.",
         "button": "Book a seat",
-        "second": "Saturday 10:00"
+        "second": "Saturday 10:00 AM"
       },
       "productUpdate": {
         "heading": "What is new this month",
@@ -819,7 +819,7 @@
       "footnote": "It takes effect at once."
     },
     "done": {
-      "list": "Done. You will not get this mailing list from {{team}} any more.",
+      "list": "Done. You will not get this mailing list from {{team}} anymore.",
       "all": "Done. You will not get any more newsletters from {{team}}.",
       "mistake": "Changed your mind?",
       "resubscribe": "Subscribe again"
@@ -841,7 +841,7 @@
     }
   },
   "campaign": {
-    "notFound": "This campaign does not exist any more.",
+    "notFound": "This campaign does not exist anymore.",
     "loading": "Loading the campaign…",
     "loadFailed": "The campaign could not be loaded."
   },
@@ -849,15 +849,15 @@
     "notSaved": "That change could not be saved. Try again.",
     "NEWSLETTER_AGENT_NOT_ALLOWED": "You cannot put that agent in charge. Choose one of yours, or one shared with the team.",
     "NEWSLETTER_AUDIENCE_NOT_READY": "The list changed while this was open, so who gets it is being worked out again.",
-    "NEWSLETTER_CAMPAIGN_NOT_FOUND": "This campaign does not exist any more.",
+    "NEWSLETTER_CAMPAIGN_NOT_FOUND": "This campaign does not exist anymore.",
     "NEWSLETTER_CONTENT_CONFLICT": "Somebody else changed the email while it was open here.",
-    "NEWSLETTER_LIST_NOT_FOUND": "The list does not exist any more.",
+    "NEWSLETTER_LIST_NOT_FOUND": "The list does not exist anymore.",
     "NEWSLETTER_NOBODY_TO_SEND_TO": "There is nobody to send this to.",
     "NEWSLETTER_NOT_DRAFT": "This campaign is no longer a draft, so it cannot be changed.",
-    "NEWSLETTER_NOT_READY": "Something is still missing: check the list, the sender, the subject and the email.",
-    "NEWSLETTER_NOT_SCHEDULED": "This campaign is not scheduled any more.",
+    "NEWSLETTER_NOT_READY": "Something is still missing: check the list, the sender, the subject, and the email.",
+    "NEWSLETTER_NOT_SCHEDULED": "This campaign is not scheduled anymore.",
     "NEWSLETTER_NOT_SENT": "Only a campaign that has gone out can be resent.",
-    "NEWSLETTER_PICTURES_FOLDER_NOT_FOUND": "That folder is not in Documents any more. Choose another.",
+    "NEWSLETTER_PICTURES_FOLDER_NOT_FOUND": "That folder is not in Documents anymore. Choose another.",
     "NEWSLETTER_SCHEDULE_IN_PAST": "That time has passed. Choose a time in the future.",
     "NEWSLETTER_SENDER_UNAVAILABLE": "The mailbox this is sent from cannot be used right now. Check it under Admin › Email addresses, or choose another address.",
     "NEWSLETTER_TEMPLATE_LIMIT": "The team already keeps as many templates as it can. Delete one under New campaign first.",
@@ -944,7 +944,7 @@
   },
   "startEmail": {
     "title": "Start the email",
-    "lead": "A layout, a design, one of your templates or a past campaign. You can change everything in the builder.",
+    "lead": "A layout, a design, one of your templates, or a past campaign. You can change everything in the builder.",
     "open": "Open the builder",
     "failed": "The email could not be started. Try again."
   }
