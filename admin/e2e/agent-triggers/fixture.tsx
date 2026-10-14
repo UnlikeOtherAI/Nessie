@@ -279,7 +279,7 @@ const get = async (path: string) => {
 
 /**
  * A save of the ticket trigger: recorded, and answered as the server answers
- * an edit of a pinned field while its machine access is live â€” paused, and
+ * an edit of a pinned field while its machine access is live — paused, and
  * said beside the trigger.
  */
 const put = async (path: string, body: unknown) => {

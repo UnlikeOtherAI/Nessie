@@ -29,7 +29,7 @@ import { PersonalAutomationPermission } from './PersonalAutomationPermission'
  * It runs nothing. Running, pausing, reauthorizing, editing and deleting are
  * the screen's actions and live in `ScreenHeader`'s measured lane on
  * `TriggerDetailPage`, with the one health banner that offers the recovery
- * beside them â€” so no fact and no control is written twice.
+ * beside them — so no fact and no control is written twice.
  */
 
 type TriggerDetailProps = {
@@ -61,6 +61,7 @@ export const TriggerDetail = ({ registry, trigger }: TriggerDetailProps) => {
       {trigger.description ? (
         <p className="text-sm leading-6 text-[color:var(--tx2)]">{trigger.description}</p>
       ) : null}
+
       {trigger.type === 'scheduled' ? <PersonalAutomationPermission key={trigger.id} triggerId={trigger.id} /> : null}
 
       {/* Facts: one definition list, no repeated facts */}
@@ -74,8 +75,8 @@ export const TriggerDetail = ({ registry, trigger }: TriggerDetailProps) => {
                 {
                   label: t('facts.nextRun'),
                   value: trigger.nextRunAt
-                    ? `${formatTimestamp(trigger.nextRunAt)}${nextRunRelative ? ` Â· ${nextRunRelative}` : ''}`
-                    : 'â€”',
+                    ? `${formatTimestamp(trigger.nextRunAt)}${nextRunRelative ? ` · ${nextRunRelative}` : ''}`
+                    : '—',
                 },
               ]
             : []),
