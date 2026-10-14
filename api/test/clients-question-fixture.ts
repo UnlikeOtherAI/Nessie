@@ -88,4 +88,3 @@ const setup = async (mail: MailFixture) => {
   return { ...mail, project, channel, staff, actor, app, initialRun, context,
     contextFor, conversation, incoming, ask, share }
 }
-
