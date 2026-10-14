@@ -742,7 +742,9 @@
     "noCredit": "El equipo no tiene suficiente crédito prepago para este SMS. Añade crédito y vuelve a intentarlo.",
     "billingUnavailable": "Los SMS prepago no están configurados en este servidor de Nessie, así que no se envió nada.",
     "unavailable": "Este número no puede enviar a ese destino ahora mismo, así que no se envió nada.",
-    "failed": "No se pudo enviar el SMS. Vuelve a intentarlo."
+    "failed": "No se pudo enviar el SMS. Vuelve a intentarlo.",
+    "existingSaved": "Ya existe una conversación con este cliente. No se ha enviado nada; tu mensaje está guardado aquí.",
+    "openExisting": "Abrir conversación"
   },
   "sender": {
     "conversations": "{{count}} conversaciones",

@@ -742,7 +742,9 @@
     "noCredit": "The team doesn’t have enough prepaid credit for this text. Add credit, then try again.",
     "billingUnavailable": "Prepaid texts aren’t set up on this Nessie server, so nothing was sent.",
     "unavailable": "This number can’t send to that destination right now, so nothing was sent.",
-    "failed": "The text couldn’t be sent. Try again."
+    "failed": "The text couldn’t be sent. Try again.",
+    "existingSaved": "This customer already has a conversation. Nothing was sent; your message is saved here.",
+    "openExisting": "Open conversation"
   },
   "sender": {
     "conversations": "{{count}} conversations",
