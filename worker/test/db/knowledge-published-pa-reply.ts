@@ -7,6 +7,7 @@ import { dispatchMailboxArrival } from '../../src/control/mailbox-arrivals.js'
 import { dispatchEventTriggers } from '../../src/control/trigger-events.js'
 import { loadRunContext } from '../../src/run/execute/run-context.js'
 import { prepareRunExecution } from '../../src/run/execute/run-setup.js'
+import { admitRunSkills } from '../../src/run/execute/run-skill-admission.js'
 import { dispatchKbTool } from '../../src/run/kb-tool-dispatch.js'
 import { dispatchMailTool } from '../../src/run/mail-tool-dispatch.js'
 import type { BuiltinToolRuntimeContext } from '../../src/run/tool-types.js'
@@ -70,6 +71,7 @@ export const replyFromPublishedDecision = async (
     assert(context)
     assert.equal(context.run.principalUserId, null)
     const kickoff = await prisma.message.findUniqueOrThrow({ where: { id: payload.messageId } })
+    await admitRunSkills(prisma, context)
     const setup = await prepareRunExecution(pipeline.deps, payload, context, {
       isHandoffTurn: false, deepWaterHandoffGuard: {} as DeepWaterHandoffGuard,
       prompt: kickoff.content, trigger: { id: kickoff.id, rootMessageId: kickoff.rootMessageId },
