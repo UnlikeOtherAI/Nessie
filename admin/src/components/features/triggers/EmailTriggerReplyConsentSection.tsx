@@ -12,7 +12,7 @@ type Duration = '10m' | 'today' | '30d' | 'forever'
 export const EmailTriggerReplyConsentSection = ({ triggerId, senderAccount }: {
   triggerId: string; senderAccount?: EmailTriggerAccountReference
 }) => {
-  const { t } = useTranslation('emailTriggerReplies')
+  const { t, i18n } = useTranslation('emailTriggerReplies')
   const permission = useEmailReplyConsent(triggerId)
   const action = useEmailReplyConsentAction(triggerId)
   const projects = useProjects(Boolean(senderAccount))
@@ -36,7 +36,8 @@ export const EmailTriggerReplyConsentSection = ({ triggerId, senderAccount }: {
       <dl className="grid gap-2 text-sm">
         {[['from', current.scope.accountAddress], ['onlyReplyTo', current.scope.senderAddress],
           ['project', current.projectName ?? t('noProject')], ['state', t(`${current.state}`)],
-          ['expires', current.expiresAt ? new Date(current.expiresAt).toLocaleString() : t('durationforever')],
+          ...(current.state !== 'pending' ? [['expires', current.expiresAt
+            ? new Date(current.expiresAt).toLocaleString(i18n.resolvedLanguage) : t('durationforever')]] : []),
         ].map(([key, value]) => <div className="grid gap-1 sm:grid-cols-[9rem_1fr]" key={key}>
           <dt className="text-[color:var(--tx3)]">{t(`${key}`)}</dt>
           <dd className="min-w-0 break-words">{value}</dd>
