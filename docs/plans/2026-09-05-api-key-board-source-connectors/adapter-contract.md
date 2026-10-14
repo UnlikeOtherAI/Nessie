@@ -189,3 +189,8 @@ code. The other three adapters gain an `auth.ts` the same way only if the
 method objects push them over 500; Linear (378) and Trello (273, shrinking)
 will not, GitHub (443) will.
 
+
+Provider callback intake preserves the original signed JSON bytes and declares
+public session admission while retaining global rate limits and worker provider
+verification. Callback credential-log mitigation, required rotation and popup
+origin/attempt binding follow [integration boundary verification](../../testing/audit-boundaries.md).

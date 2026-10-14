@@ -8,12 +8,22 @@ export const linkMessageAttachments = async (tx: Prisma.TransactionClient, input
   messageId: string
 }): Promise<number> => {
   if (!input.attachmentIds?.length) return 0
+  // File-node versions have no Attachment relation; exclude their exact IDs
+  // before the conditional claim alongside scalar ownership markers.
+  const versions = await tx.knowledgePageVersion.findMany({
+    where: { attachmentId: { in: input.attachmentIds } }, select: { attachmentId: true },
+  })
   const linked = await tx.attachment.updateMany({
     where: {
       id: { in: input.attachmentIds },
       organizationId: input.organizationId,
       uploaderId: input.uploaderId,
       messageId: null,
+      knowledgePageId: null,
+      emailMessageId: null,
+      taskId: null,
+      taskCommentId: null,
+      NOT: { id: { in: versions.flatMap((version) => version.attachmentId ? [version.attachmentId] : []) } },
       // A run's executor image retains the run's disclosure; it is not a staged upload.
       executorCommandId: null,
       // A file sent to a Clients customer is that conversation's.

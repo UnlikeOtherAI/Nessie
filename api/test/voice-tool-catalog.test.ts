@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { createVoiceToolCatalog, runVoiceToolCall, voiceSessionCatalog } from '../src/services/voice/voice-tools.js'
+import { createVoiceToolCatalog, runVoiceToolCall, hashToolArguments, voiceSessionCatalog } from '../src/services/voice/voice-tools.js'
 import { buildSetupPayload } from '../../admin/src/facades/voice/gemini-live-protocol.js'
 
 const fake = () => {
@@ -107,4 +107,17 @@ test('catalog tools continue beyond the call target and replay remains exactly o
   assert.equal(replay.replayed, true)
   assert.equal(session.toolCallCount, 41)
   assert.equal(rows.length, 1)
+})
+
+test('replay binds provider identity to the operation and all nested arguments', async () => {
+  const { call, rows } = fake()
+  await call('identity-1', 'tool_catalog', { action: 'list' })
+  await assert.rejects(call('identity-1', 'conversation_history', { action: 'list' }), /different operation/)
+  rows[0]!.toolName = 'conversation_history'
+  await assert.rejects(call('identity-1', 'tool_catalog', { action: 'list' }), /different operation/)
+})
+
+test('nested JSON values change replay identity while object key order does not', () => {
+  assert.notEqual(hashToolArguments({ options: { limit: 1 } }), hashToolArguments({ options: { limit: 2 } }))
+  assert.equal(hashToolArguments({ options: { a: 1, b: 2 } }), hashToolArguments({ options: { b: 2, a: 1 } }))
 })

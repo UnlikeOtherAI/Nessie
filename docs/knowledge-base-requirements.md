@@ -807,3 +807,7 @@ This spec targets **Phase 3**.
 - [shared-type-contracts-spec.md](./shared-type-contracts-spec.md)
 - [implementation-phases.md](./implementation-phases.md)
 - [functionality.md](./functionality.md)
+
+Inline ZIP previews stream only a bounded prefix instead of fully decompressing
+large entries. Summary citation quotes are checked against the exact admitted
+source passage; see [integration boundary verification](testing/audit-boundaries.md).

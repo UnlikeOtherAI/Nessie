@@ -170,119 +170,124 @@ export const streamModelTurn = async (
   let text = ''
   const toolCalls = new Map<number, ChatToolCall>()
 
-  try {
-    while (true) {
-      const { done, value } = await reader.read()
-      if (done) break
-
-      buffer += decoder.decode(value, { stream: true })
-      const lines = buffer.split('\n')
-      buffer = lines.pop() ?? ''
-
-      for (const line of lines) {
-        if (!line.startsWith('data: ')) continue
-        const data = line.slice(6).trim()
-        if (data === '[DONE]') {
-          // Finalize open tool calls
-          for (const [, tc] of toolCalls) {
-            try {
-              const args = JSON.parse(tc.argsBuffer) as Record<string, unknown>
-              if (streams(tc.name)) writeSseEvent(reply, 'tool_call.done', {
-                id: tc.id,
-                name: tc.name,
-                args,
-              })
-            } catch {
-              if (streams(tc.name)) writeSseEvent(reply, 'tool_call.done', {
-                id: tc.id,
-                name: tc.name,
-                args: tc.argsBuffer,
-              })
-            }
-          }
-          return { reasoning, hasText: Boolean(text.trim()), toolCalls: Array.from(toolCalls.values()) }
+  let completed = false
+  let finishReason: string | undefined
+  const processLine = async (line: string): Promise<void> => {
+    if (!line.startsWith('data:')) return
+    const data = line.slice(5).trim()
+    if (data === '[DONE]') { completed = true; return }
+    let chunk: {
+      choices?: Array<{
+        finish_reason?: string | null
+        delta?: {
+          content?: string
+          reasoning_content?: string | null
+          reasoning?: string | null
+          tool_calls?: Array<{
+            function?: { arguments?: string; name?: string }
+            id?: string
+            index: number
+          }>
         }
+      }>
+      usage?: UsageChunk
+  }
+  try { chunk = JSON.parse(data) } catch { throw new Error('The model returned an invalid stream frame') }
+  if (chunk.choices?.[0]?.finish_reason) finishReason = chunk.choices[0].finish_reason
 
-        try {
-          const chunk = JSON.parse(data) as {
-            choices?: Array<{
-              delta?: {
-                content?: string
-                reasoning_content?: string | null
-                reasoning?: string | null
-                tool_calls?: Array<{
-                  function?: { arguments?: string; name?: string }
-                  id?: string
-                  index: number
-                }>
-              }
-            }>
-            usage?: UsageChunk
-          }
-
-          if (chunk.usage) {
-            modelClient.usage.record(
-              usageContext.model,
-              chunk.usage.prompt_tokens,
-              chunk.usage.completion_tokens,
-            )
-            await recordLedgerUsage(
-              usageContext,
-              chunk.usage,
-              Date.now() - startedAt,
-            )
-          }
-
-          const delta = chunk.choices?.[0]?.delta
-          if (!delta) continue
-
-          const reasoningDelta = reasoningTextFromOpenAi(delta)
-          if (reasoningDelta) {
-            reasoning += reasoningDelta
-            writeSseEvent(reply, 'reasoning.delta', { content: reasoningDelta })
-          }
-
-          if (delta.content) {
-            text += delta.content
-            writeSseEvent(reply, 'text.delta', { content: delta.content })
-          }
-
-          if (delta.tool_calls) {
-            for (const tc of delta.tool_calls) {
-              const idx = tc.index
-              let existing = toolCalls.get(idx)
-
-              if (tc.id && tc.function?.name) {
-                existing = {
-                  argsBuffer: '',
-                  id: tc.id,
-                  name: tc.function.name,
-                }
-                toolCalls.set(idx, existing)
-                if (streams(tc.function.name)) writeSseEvent(reply, 'tool_call.start', {
-                  id: tc.id,
-                  name: tc.function.name,
-                })
-              }
-
-              if (tc.function?.arguments && existing) {
-                existing.argsBuffer += tc.function.arguments
-                if (streams(existing.name)) writeSseEvent(reply, 'tool_call.delta', {
-                  id: existing.id,
-                  args: tc.function.arguments,
-                })
-              }
-            }
-          }
-        } catch {
-          // ignore malformed chunks
-        }
-      }
-    }
-  } finally {
-    reader.releaseLock()
+  if (chunk.usage) {
+    modelClient.usage.record(
+      usageContext.model,
+      chunk.usage.prompt_tokens,
+      chunk.usage.completion_tokens,
+    )
+    await recordLedgerUsage(
+      usageContext,
+      chunk.usage,
+      Date.now() - startedAt,
+    )
   }
 
+  const delta = chunk.choices?.[0]?.delta
+  if (!delta) return
+
+  const reasoningDelta = reasoningTextFromOpenAi(delta)
+  if (reasoningDelta) {
+    reasoning += reasoningDelta
+    writeSseEvent(reply, 'reasoning.delta', { content: reasoningDelta })
+  }
+
+  if (delta.content) {
+    text += delta.content
+    writeSseEvent(reply, 'text.delta', { content: delta.content })
+  }
+
+  if (delta.tool_calls) {
+    for (const tc of delta.tool_calls) {
+      const idx = tc.index
+      let existing = toolCalls.get(idx)
+
+      if (tc.id && tc.function?.name) {
+        existing = {
+          argsBuffer: '',
+          id: tc.id,
+          name: tc.function.name,
+        }
+        toolCalls.set(idx, existing)
+        if (streams(tc.function.name)) writeSseEvent(reply, 'tool_call.start', {
+          id: tc.id,
+          name: tc.function.name,
+        })
+      }
+
+      if (tc.function?.arguments && existing) {
+        existing.argsBuffer += tc.function.arguments
+        if (streams(existing.name)) writeSseEvent(reply, 'tool_call.delta', {
+          id: existing.id,
+          args: tc.function.arguments,
+        })
+      }
+    }
+  }
+
+  }
+  try {
+    while (!completed) {
+      const { done, value } = await reader.read()
+      buffer += done ? decoder.decode() : decoder.decode(value, { stream: true })
+      const lines = buffer.split('\n')
+      buffer = lines.pop() ?? ''
+      for (const line of lines) {
+        if (completed) break
+        await processLine(line)
+      }
+      if (done) {
+        if (buffer.trim()) await processLine(buffer)
+        break
+      }
+    }
+    // Supported OpenAI-compatible providers may terminate with finish_reason
+    // without [DONE]. EOF alone never authorizes executing a partial tool call.
+    if ((!completed && !['stop', 'tool_calls', 'function_call'].includes(finishReason ?? ''))
+      || (finishReason && !['stop', 'tool_calls', 'function_call'].includes(finishReason))) {
+      throw new Error('The model stream did not complete successfully')
+    }
+    const validatedCalls: Array<{ call: ChatToolCall; args: Record<string, unknown> }> = []
+    for (const call of toolCalls.values()) {
+      let args: unknown
+      try { args = JSON.parse(call.argsBuffer) } catch { throw new Error('The model returned incomplete tool arguments') }
+      if (!args || typeof args !== 'object' || Array.isArray(args)) {
+        throw new Error('The model returned invalid tool arguments')
+      }
+      validatedCalls.push({ call, args: args as Record<string, unknown> })
+    }
+    for (const { call, args } of validatedCalls) {
+      if (streams(call.name)) writeSseEvent(reply, 'tool_call.done', { id: call.id, name: call.name, args })
+    }
+  } finally {
+    await reader.cancel().catch(() => undefined)
+    reader.releaseLock()
+  }
   return { reasoning, hasText: Boolean(text.trim()), toolCalls: Array.from(toolCalls.values()) }
 }
 

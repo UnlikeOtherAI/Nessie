@@ -100,18 +100,19 @@ export type ValidatedSummary = {
 
 // Validates the model's raw JSON output against the required shape, then
 // drops (rather than rejects the whole response for) any citation whose
-// pageId is not among the passages we actually supplied — the model
+// pageId or verbatim quote does not match a passage we actually supplied — the model
 // hallucinating an id is not grounds to fail the request. Returns null when
 // the top-level shape itself is unparseable/invalid, signalling the caller to
 // retry.
 export const validateModelOutput = (
   raw: unknown,
-  allowedPageIds: ReadonlySet<string>,
+  passages: readonly SummaryPassage[],
 ): ValidatedSummary | null => {
   const parsed = ModelOutputSchema.safeParse(raw)
   if (!parsed.success) return null
   const citations = parsed.data.citations
-    .filter((citation) => allowedPageIds.has(citation.pageId))
+    .filter((citation) => passages.some((passage) =>
+      passage.pageId === citation.pageId && passage.content.includes(citation.quote)))
     .slice(0, MAX_SUMMARY_CHUNKS)
   return { answer: parsed.data.answer, citations }
 }
@@ -131,7 +132,6 @@ export const synthesizeSummary = async (
   input: SynthesizeSummaryInput,
 ): Promise<ValidatedSummary | null> => {
   const { modelClient, query, passages, usage } = input
-  const allowedPageIds = new Set(passages.map((passage) => passage.pageId))
   const baseMessages = buildSummaryMessages(query, passages)
 
   const attempt = async (messages: ModelMessage[]): Promise<ValidatedSummary | null> => {
@@ -145,7 +145,7 @@ export const synthesizeSummary = async (
     } catch {
       return null
     }
-    return validateModelOutput(raw, allowedPageIds)
+    return validateModelOutput(raw, passages)
   }
 
   const first = await attempt(baseMessages)
