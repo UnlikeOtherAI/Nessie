@@ -18,6 +18,7 @@ export const AVATAR_CACHE_CONTROL = 'private, max-age=300'
 export const sendAvatarImage = (
   reply: FastifyReply,
   image: UoaAvatarImage,
+  cacheControl = AVATAR_CACHE_CONTROL,
 ): FastifyReply => {
   reply.header(
     'content-type',
@@ -26,7 +27,7 @@ export const sendAvatarImage = (
       : image.contentType,
   )
   reply.header('content-length', image.body.byteLength.toString())
-  reply.header('cache-control', AVATAR_CACHE_CONTROL)
+  reply.header('cache-control', cacheControl)
   reply.header('x-content-type-options', 'nosniff')
   // Generated avatars are SVG documents; deny them every external reference and
   // script origin even though they are only ever rendered in an <img>.
@@ -49,8 +50,9 @@ export const sendAvatarImage = (
 export const sendAvatarNotFound = (
   reply: FastifyReply,
   message: string,
+  cacheControl = AVATAR_CACHE_CONTROL,
 ): FastifyReply => {
-  reply.header('cache-control', AVATAR_CACHE_CONTROL)
+  reply.header('cache-control', cacheControl)
   sendApiError(reply, 404, 'AVATAR_NOT_FOUND', message)
   return reply
 }
