@@ -36,7 +36,7 @@ export const runEmailTriggerReplyPermissionTool = async (
           { label: 'Project information', value: pending.projectName ?? 'No additional project information' }] },
         { type: 'text', markdown: 'Replies stay in the received email’s original thread. Review the saved '
           + 'instructions and duration before allowing them. You can stop this permission at any time.' },
-      ], actions: [{ key: 'review', label: 'Review permission', style: 'primary', submits: true,
+      ], actions: [{ key: 'review', label: 'Review permission', style: 'primary', submits: false,
         href: `/admin/automations/triggers/${triggerId}` }] },
     })
   }

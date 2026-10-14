@@ -174,7 +174,7 @@ test('a card with inputs needs a submitting action', () => {
   assert.match(result.error?.issues[0]?.message ?? '', /submits/)
 })
 
-test('a card action claims before navigating inside the app', () => {
+test('same-app doorways distinguish navigation from submitting or preserving a draft', () => {
   assert.equal(
     AgentCardSpecSchema.safeParse({
       ...baseSpec,
@@ -202,9 +202,9 @@ test('a card action claims before navigating inside the app', () => {
   assert.equal(
     AgentCardSpecSchema.safeParse({
       ...baseSpec,
-      actions: [{ href: '/mail', key: 'send', label: 'Send', style: 'primary', submits: false }],
+      actions: [{ href: '/mail', key: 'review', label: 'Review', style: 'primary', submits: false }],
     }).success,
-    false,
+    true,
   )
   assert.equal(
     AgentCardSpecSchema.safeParse({

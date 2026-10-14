@@ -995,6 +995,7 @@
     "automaticUnavailable": "Automatic replies are not available for this provider.",
     "loading": "Loading triggers…",
     "loadError": "Triggers could not be loaded.",
-    "incomingInboxOverride": "Inbox folder action"
+    "incomingInboxOverride": "Inbox folder action",
+    "destinationUnavailable": "Choose a readable channel in this team where the agent is already present."
   }
 }

@@ -285,7 +285,7 @@ Explicit goal ownership, root technical admission and criterion-linked completio
   Shared browser requests and product-specific session operations follow [browser control](docs/standards/browser-control.md).
   The focused `test:executor-sessions` Turbo gate on API, worker and team-admin covers computer routes, team boundaries, local-app session flows and ticket policies; export `DATABASE_URL` for an exclusive migrated database.
   Executor code expiry/retry, CLI compatibility and swept-receipt recovery use `test:executor-pairing` through Turbo on executor and executor-manage, with an exclusive migrated `DATABASE_URL` for the server tests; see [executor pairing](docs/executor-pairing.md).
-- Direct machine access from private agent chat and its self-reminders follows [executor sharing](docs/standards/executor-sharing.md); named internal links and the `nessie_link` tool follow [agent voice](docs/standards/agent-voice.md).
+- Direct machine access from private agent chat and its self-reminders follows [executor sharing](docs/standards/executor-sharing.md); named internal links, owning-project channel references and the `nessie_link` tool follow [agent voice](docs/standards/agent-voice.md).
 - Conversation check-back reminders and their in-context controls follow [ticket-work reminders](docs/standards/ticket-work-reminders.md).
 - Saved recurring-task amendments use `schedule_task` with the existing task ID; the contract and focused `test:conversation-actions` gate are in [personal-assistant tools](docs/standards/personal-assistant-tools.md#amend-recurring-conversation-work).
 - Agent failure replies and versioned run stop/approval/access notices persist typed keys; the client translates conversation rows, previews and copy actions in the viewer's language. See [localization](docs/standards/localization.md) and [conversation verification](docs/testing/conversation-actions.md).
@@ -959,4 +959,4 @@ Live private PA/Designer project cleanup uses `project_delete` and the canonical
 project authority/deletion service; its focused worker identity gate and unchanged
 resource blocks follow [personal-assistant tools](docs/standards/personal-assistant-tools.md).
 
-Common Email received setup and its live PA/Designer tools use the existing event engine and canonical writers; see [email triggers](docs/standards/email-triggers.md).
+Common Email received setup, live private PA self discovery and explicit bound shared Review/Designer destinations and their queued admission use the existing event engine and canonical writers; see [email triggers](docs/standards/email-triggers.md).

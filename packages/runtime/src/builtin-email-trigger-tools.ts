@@ -14,14 +14,15 @@ export const EMAIL_TRIGGER_REPLY_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
     summary: 'Read this owner’s exact email trigger reply permission.', inputSchema: TriggerSchema,
     description: 'Inspect pending, active, expired or stopped permission for the requesting owner’s saved '
       + 'Email received trigger. Only their own private PA or Agent Designer conversation can inspect it. '
-      + 'Permission is separate from routing and from Gmail interactive standing consent.' },
+      + 'Permission is separate from routing and from ordinary Gmail human Send approval.' },
   { ...common, id: 'email_trigger_reply_permission_request', label: 'Request Automatic Replies', safe: false,
     summary: 'Prepare an exact sender-scoped reply permission for owner review.', inputSchema: RequestSchema,
     description: 'Request permission for the saved email trigger’s selected registered correspondent. '
       + 'senderAccount is the Only reply to account, never the From account. Replies use the receiving owner’s '
       + 'account, only its original received message/thread, with no CC/BCC or new emails. Optional projectId '
       + 'asks the owner to allow updates using that selected project. This only creates a pending request '
-      + 'and posts its review doorway; the agent cannot approve it. Permission expires or stops when the '
+      + 'and delivers one review card; do not repeat it in separate prose. Its Review link only opens the '
+      + 'owner review page, never approves or answers the request. The agent cannot approve it. Permission expires or stops when the '
       + 'owner revokes it, source/authorizer/instructions change, or access is lost.',
     parameters: { type: 'object', required: ['triggerId', 'senderAccount'], properties: { ...trigger,
       senderAccount: { type: 'object', properties: { kind: { enum: ['mailbox', 'provider'] }, id: { type: 'string' } },

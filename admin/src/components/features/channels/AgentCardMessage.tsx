@@ -182,6 +182,10 @@ export const AgentCardMessage = ({
       values: effectiveValues,
     },
   ) => {
+    if (href && !submits && !collectsValues) {
+      navigate(href)
+      return
+    }
     setSubmissionError(null)
     const missing = missingAgentCardFields(card.blocks, answered.values, secrets, submits, Boolean(collectsValues))
     setFieldErrors(Object.fromEntries(missing.map((key) => [key, commonT('required')])))

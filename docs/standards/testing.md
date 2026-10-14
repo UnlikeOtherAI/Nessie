@@ -278,6 +278,10 @@ organization, private-nonmember and internal Clients directory negatives. The
 focused worker gate is `DATABASE_URL=… pnpm exec turbo run test:channel-scope
 --filter=@nessie/worker --concurrency=1`; it tests the fake and captured actual
 trigger/schedule directory predicates without running the entire worker suite.
+It also reads duplicate General rooms in PostgreSQL with a shared structural
+team but different owning projects, checking exact scoped lookup and binding
+links. Unit fixtures keep a conflicting legacy team project to catch accidental
+reuse of that carrier in labels or schedule targets.
 The same task with `--filter=@nessie/api` covers approvals and ordinary channel
 visibility. Its fixtures encode actual project ownership, legacy anchors,
 project-free Clients teams and membership relations, with an explicit selected
