@@ -239,9 +239,10 @@ runDatabaseTest('the live PA setup writer stamps an exact watch and preserves le
   assert.equal(launched.threadId, moved?.targetThreadId)
   assert.equal(await prisma.run.count({ where: { agentId: reader.id, triggerId: actualReader.id } }), 1,
     'real queued shared Review arrival starts once in its project channel, never a new private home')
-  assert.ok(moved?.targetThreadId)
-  const launchAdmission = { agent: reader, agentId: reader.id, config: moved.config, triggerType: 'event' as const,
-    targetChannelId: target.id, targetThreadId: moved.targetThreadId }
+  const savedAdmission = await prisma.agentTrigger.findUniqueOrThrow({ where: { id: actualReader.id } })
+  assert.ok(savedAdmission.targetChannelId && savedAdmission.targetThreadId)
+  const launchAdmission = { agent: reader, agentId: reader.id, config: savedAdmission.config, triggerType: 'event' as const,
+    targetChannelId: savedAdmission.targetChannelId, targetThreadId: savedAdmission.targetThreadId }
   await prisma.channelMember.deleteMany({ where: { channelId: target.id, userId: user.id } })
   await assert.rejects(assertTriggerRunAdmission(prisma, launchAdmission),
     /no longer a member of the target channel/, 'public browsing does not replace captured standing membership')
