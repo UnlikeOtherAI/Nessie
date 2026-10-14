@@ -9,6 +9,8 @@ selection uses the existing selected-team responder writer and explicit prepaid
 consent, in automatic reply mode. Choosing Clients inbox removes that responder.
 The same control is reused in the team's number detail. A member reads the
 current destination without querying manager-only candidates.
+The chooser becomes available after incoming routing is configured, so a
+destination edit cannot invalidate an unfinished provisioning operation.
 
 There are no customer-facing provider service IDs, smart-encoding controls,
 queue-validity controls, registration jargon, country-permission controls or
@@ -24,6 +26,11 @@ and worker, and enables the exact country's narrower number permission through
 revision. Changing Twilio alone does not enable sending in Nessie. This API is
 an operator operation; it has no customer settings tab. No blanket entitlement
 is inferred from a price, incoming message or account country.
+Nessie's recovery sweep refreshes sender readiness from current provider and
+operator evidence. It initializes the number's own country only when that route
+is independently verified and there is no earlier explicit destination decision.
+Support's deliberate disables survive recovery; revoked sender readiness fences
+pending replies and makes the endpoint read-only.
 
 ## Automatic recovery
 
@@ -70,6 +77,8 @@ The SMS gate verifies null-method recovery, exact-service reuse, revision fences
 Ahoj catch-up, receipt/message dedupe, no stale automatic reply, foreign-account
 refusal and content-free team publication. Schema tests reject message content
 in the realtime event.
+It also verifies support-evidence activation, independent destination proof,
+preservation of an explicit disable and reply fencing on readiness revocation.
 
 Start the existing `dev:sms-review` fixture on this worktree's free resolved
 ports, then run locally and headless:
