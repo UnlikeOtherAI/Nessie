@@ -51,6 +51,8 @@ must only offer a handoff when the provider adapter returns that capability;
 otherwise explain the supported alternative. Submission, identity verification,
 bundle approval and messaging readiness remain distinct states.
 
+The [current number setup and support contract](sms-number-setup.md) removes customer provider-setting tabs, reuses the selected team and recovers temporary regional setup failures automatically.
+
 ## Product decisions, not Twilio claims
 
 Legal business references at organisation scope, managed through number applications; team allocation; agent assignment;

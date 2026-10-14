@@ -19,7 +19,7 @@ export const NumberDestination = ({ number }: { number: SmsNumber }) => {
   const { t } = useTranslation('sms')
   const { token } = useAuthSession()
   const agents = useAgents()
-  const candidates = useSmsAgentCandidates(number.teamId ?? '', number.id)
+  const candidates = useSmsAgentCandidates(number.teamId ?? '', number.id, number.canManage)
   const action = useSmsAction()
   const menu = useContextMenu()
   const trigger = useRef<HTMLButtonElement>(null)
@@ -40,6 +40,9 @@ export const NumberDestination = ({ number }: { number: SmsNumber }) => {
     kind: 'item' as const, id: agent.id, label: agent.name, leading: face(agent.id),
     onSelect: () => choose(agent.id),
   }))]
+  if (!number.canManage) return <Section title={t('incomingDestination')}>
+    <p className="flex items-center gap-2">{face(number.agentId)}{number.agentName ?? t('clientsInbox')}</p>
+  </Section>
   return <Section title={t('incomingDestination')} description={t('incomingDestinationExplanation')}>
     <SmsQuery query={candidates}>{() => <SmsQuery query={agents}>{() => <>
       <button ref={trigger} type="button" className="admin-input flex items-center justify-between gap-3 text-left"
