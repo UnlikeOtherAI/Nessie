@@ -91,6 +91,15 @@ live in `executor/windows-common`; run its tests as well as each native host.
   Cold Linux compilation exceeded its default 2 GiB even in packages that load
   Prisma types only transitively. Keep this allowance on compiler processes;
   tests and application runtime processes retain their own ordinary budgets.
+  The API is the one exception, at 6 GiB (`--max-old-space-size=6144`) on both
+  its build and its typecheck: it is the package that checks the whole Prisma
+  client against every route and service, and its cold compile passed 5 GiB
+  on 2026-10-14 (about 4.2 GiB two weeks earlier), failing Build, the app
+  Production Image and Multi-Instance Smoke with `JavaScript heap out of
+  memory` and no TypeScript error. Emitting no declaration files would not
+  buy real room: without them the compile still fails at 4.8 GiB, so the
+  check itself is what needs it. A further raise is not the next answer: at
+  that rate of growth the API's types need reducing instead.
   CI typecheck/build, test prerequisite builds, smoke dependency builds and
   production image dependency builds allow at most two concurrent compilers.
   The root Turbo wrapper also defaults compile tasks to two outside CI (one when explicitly requested).
