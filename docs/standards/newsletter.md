@@ -175,11 +175,61 @@ for somebody on the team.
 A campaign's follow-up agent is told what recipients did in batches, not once
 per open: counting an open, a click or an unsubscribe enqueues
 `newsletter.follow-up` for the campaign with a delay and a window-bucketed
-key, and that job fires the internal event `newsletter.activity`
-([internal events](internal-events.md)) for the effective agent with what
-happened since `followUpCursorAt` — who clicked which link, who opened, who
-left and why — then moves the cursor, in one transaction. An email the agent
-writes in answer waits for a person's approval like any other.
+key, and that job (`worker/src/control/newsletter/follow-up.ts`) fires the
+internal event `newsletter.activity` ([internal events](internal-events.md))
+for the campaign's effective agent alone, in one transaction under the
+campaign's row lock.
+
+- **Choosing the agent is the whole setup.** The write that names an agent —
+  the team's default, a list's, a campaign's — calls
+  `ensureNewsletterFollowUpTrigger` (`@nessie/team-admin`) in its own
+  transaction, and the agent then holds an enabled `newsletter.activity`
+  trigger, installed by the person who chose it. It is on the agent's
+  Triggers page, which is where its standing instructions are written. An
+  agent holds one such trigger; a team agent that is not archived may hold
+  it, and nobody else. Choosing an agent whose trigger was paused, or stopped
+  by its health, switches it back on: the choice in Newsletter is the switch.
+  A trigger stays when its agent is no longer chosen anywhere; it is then
+  never fired.
+- **One room per team.** The event owns its channel
+  (`ensureNewsletterFollowUpRoom`): an ordinary public channel among the
+  team's shared rooms, `newsletter-follow-up`, made when the team's first
+  agent is chosen and found afterwards through the triggers that use it, so
+  renaming it changes nothing. Each campaign is a thread there, named after
+  the campaign, where the team reads what the agent did and answers its
+  approval cards. An email the agent writes in answer waits for a person's
+  approval like any other. A room somebody archived stops the trigger with its
+  health reason; choosing the agent again gives it a new one.
+- **What a wake carries**: the campaign (name, subject, list), the window
+  (`since` the cursor, `until` the newest activity read), how many people
+  clicked, opened without clicking or leaving, and unsubscribed; the links
+  clicked, most clicked first; and the people — who clicked and which links,
+  who opened, who left with the scope and the reason — each with the CRM
+  record they are. Every list is bounded (`NEWSLETTER_ACTIVITY_BOUNDS`), the
+  link table keeps to a quarter of the inline limit, and the payload gives up
+  openers, then leavers, then clickers until it fits
+  (`buildNewsletterActivityPayload`); `more` counts whoever is not named, and
+  `newsletter_recipients_read` lists them. The delivery stores the window and
+  the counts, nobody's name or address.
+- **The event is trusted.** Nothing in a wake was written outside the
+  workspace: the campaign's words and links are the team's, a recipient's name
+  and address are the team's CRM record as the sender read it, and an
+  unsubscribe's scope and reason are enums. So the wake holds the agent's own
+  tools, which following up needs.
+- **The cursor is the dedupe.** `followUpCursorAt` moves to the newest
+  activity read — never to the worker's clock — in the transaction that wrote
+  the wake, so a second job finds nothing after it and fires nothing. It moves
+  only when the agent was told: a run started, queued behind another, or its
+  payload folded into a kickoff still waiting. With no agent, no live trigger
+  or a wake limit reached it stays, and the next wake covers the same activity
+  and whatever came after. The wake's own dedupe key is the campaign and the
+  queue job, so a job handed out twice is one delivery.
+- **Wake limits**: six an hour, which is the job's own pace, and 48 a day per
+  campaign. A wake the limit refused is enqueued again by the job, an hour on,
+  because a campaign that has gone quiet enqueues nothing more.
+- **Known limit.** The cursor is a timestamp. An open stamped earlier than
+  the newest activity a job read, but committed after that read, is in no
+  wake; the report and the recipients list still show it.
 
 ## Agents
 
@@ -196,9 +246,45 @@ whole list is the one press here that cannot be taken back. An agent that has
 a draft ready says so and links the campaign; the person opens it, sees who
 it goes to, and presses Send.
 
-The newsletter designer beside the canvas is the Agent Designer's chat with
-tools that edit the open email in the browser; the builder's own save stores
-what it did.
+### The newsletter designer
+
+The designer beside the canvas is the Agent Designer's chat panel and loop
+with seven tools that edit the email open in the browser
+(`POST /api/comms/newsletter/designer/chat`, `NEWSLETTER_DESIGNER_TOOLS`):
+`email_set`, `email_insert_block`, `email_update_block`,
+`email_move_block`, `email_remove_block`, `email_set_style` and
+`email_set_subject`. The person's Done saves what it made.
+
+- **The request carries the email**: the conversation, the document as it is
+  on the canvas, the subject and preview text, and the team's pictures by id
+  and name. The route reads and writes no campaign. It answers a member of
+  the selected Clients team, behind the Designer's budget gate, on the
+  Designer's model (`resolveDesignerModel`), in at most eight turns.
+- **The model writes a compact form**: a block's kind and its settings, and a
+  Text block's words as markup — paragraphs, lists, a quotation, bold, italic
+  and links (`newsletter-designer-markup.ts`). That one conversion produces
+  only what `NEWSLETTER_RICH_TEXT` allows, and reads rich text back as the
+  same markup, which is how the model is shown the email: JSON with every
+  block's id. A sentence that begins with a date ("10. října…") is not a
+  numbered list.
+- **Every call is made on the server's copy first**
+  (`runNewsletterDesignerCall`). Its tool result is whether the change could
+  be made; a refusal begins "Not changed" and says why — a block id that is
+  not there lists the ones that are, a picture nobody listed, a font that is
+  not a Google Fonts family, a Columns block inside another — so the model
+  corrects itself in the same turn. A new block's id is the server's, told to
+  the model in the result.
+- **The browser makes the checked change** (`tool_call.done` carries the
+  operation; `applyNewsletterDesignerOperation`) on the email as it is on the
+  canvas then, with the function the server used and through the canvas's own
+  `applyDocument`, so it can be undone there and an edit the person made
+  meanwhile stays. A change the canvas can no longer take is sent with the
+  next message (`notApplied`) for the model to correct.
+- **One loop, two designers.** `api/src/services/chat-tool-loop.ts` is the
+  stream reader and the bounded rounds both the Agent Designer's sidebar and
+  this route run on, and `admin/src/facades/designer/chat-stream.ts` the
+  transport both hooks share (`useDesignerChat`,
+  `useNewsletterDesignerChat`). Neither has a copy of its own.
 
 ## Who may do what
 
@@ -212,6 +298,12 @@ a mailbox they may send from. Refusals carry a `NEWSLETTER_*` code
 ## Verification
 
 - `pnpm exec turbo run test:newsletter` with `DATABASE_URL` exported: the
-  schemas, team-admin, API and worker suites.
+  schemas, team-admin, API and worker suites. The worker's covers the
+  follow-up job and the trigger a choice installs
+  (`worker/test/db/newsletter-follow-up*.test.ts`).
+- The designer: `packages/schemas` `newsletter-designer*.test.ts` (the
+  markup, each tool call and every refusal), `api/test/newsletter-designer.test.ts`
+  (the route and the loop with a scripted model, requests in several
+  languages and misspelled) and the admin's `test/newsletter-designer-chat*.test.ts`.
 - `pnpm --filter @nessie/admin test:e2e:newsletter`: every screen at desktop
   and phone width over a mocked API, and the click-through journeys.

@@ -11,6 +11,8 @@ import {
   CommsMetaHistoryJobPayloadSchema,
   CommsMetaVerifyJobPayloadSchema,
   CommsMetaWebhookJobPayloadSchema,
+  NEWSLETTER_FOLLOW_UP_TOPIC,
+  NewsletterFollowUpJobSchema,
 } from '@nessie/schemas'
 import { z } from 'zod'
 import { SMS_RECEIPT_TOPIC, processSmsReceipt } from '@nessie/team-admin'
@@ -24,6 +26,7 @@ import { importCommsMetaHistoryJob } from './control/comms-meta-history.js'
 import { sweepCommsMetaConnections, verifyCommsMetaConnection } from './control/comms-meta-verify.js'
 import { processCommsMetaWebhookJob, type CommsMetaJobDeps } from './control/comms-meta-webhook.js'
 import { syncCommsMessageAttachments } from './control/comms-attachments/sync.js'
+import { tellNewsletterFollowUp } from './control/newsletter/follow-up.js'
 import type { WorkerIntegrationSubscriptionDeps } from './worker-runtime-types.js'
 
 /** The verify sweep's payload: the 15-minute bucket its interval tick belongs to. */
@@ -136,6 +139,12 @@ export const registerWorkerClientsSubscriptions = (
     },
     { signal: abortSignal },
   )
+
+  // What a campaign's recipients did since its follow-up agent was last told
+  // (docs/standards/newsletter.md → "Follow-up").
+  subscribe(NEWSLETTER_FOLLOW_UP_TOPIC, async (job) => {
+    await tellNewsletterFollowUp(prisma, { ...NewsletterFollowUpJobSchema.parse(job.payload), jobId: job.id })
+  }, { signal: abortSignal })
 
   return { metaConfigured: jobDeps.client !== null }
 }
