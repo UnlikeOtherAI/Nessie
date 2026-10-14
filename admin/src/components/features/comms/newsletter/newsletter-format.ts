@@ -1,5 +1,5 @@
 import type { TFunction } from 'i18next'
-import type { NewsletterCampaignSummary } from '@nessie/schemas'
+import type { NewsletterCampaignSummary, NewsletterPicturesFolder } from '@nessie/schemas'
 
 /** Locale-aware numbers and moments, so the same figure reads the same on every screen. */
 
@@ -7,6 +7,10 @@ export const formatPercent = (value: number, locale: string): string =>
   new Intl.NumberFormat(locale, { maximumFractionDigits: 1, style: 'percent' }).format(value)
 
 export const formatCount = (value: number, locale: string): string => new Intl.NumberFormat(locale).format(value)
+
+/** The pictures folder as a person finds it: its place — the space and the folders above it — then its own name. */
+export const picturesFolderLabel = (folder: Pick<NewsletterPicturesFolder, 'name' | 'path'>): string =>
+  [folder.path, folder.name].filter(Boolean).join(' › ')
 
 export const formatMoment = (iso: string, locale: string): string =>
   new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(iso))

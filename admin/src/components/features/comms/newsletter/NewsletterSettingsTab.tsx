@@ -18,6 +18,7 @@ import { QueryState } from '../../../shared/QueryState'
 import { SettingsGroup, SettingsLinkRow, SettingsRow } from '../../../shared/SettingsRows'
 import { TaskSetDocumentPicker } from '../../task-sets/TaskSetDocumentPicker'
 import { useNewsletterRefusal } from './newsletter-errors'
+import { picturesFolderLabel } from './newsletter-format'
 import { EMAIL_ADDRESSES_PATH } from './newsletter-model'
 import { SavedSelect } from './SavedFields'
 
@@ -173,10 +174,8 @@ export const NewsletterSettingsTab = () => {
               ))}
             </SettingsGroup>
             <SettingsGroup description={t('settings.pictures.help')} title={t('settings.pictures.title')}>
-              {/* The folder's place is the space and the folders above it; its own name is beside it. */}
               <SettingsRow description={stored.picturesFolder
-                ? [stored.picturesFolder.path, stored.picturesFolder.name].filter(Boolean).join(' › ')
-                : t('settings.pictures.none')}
+                ? picturesFolderLabel(stored.picturesFolder) : t('settings.pictures.none')}
                 layout="compact-action" title={t('settings.pictures.folder')}>
                 <button className="admin-button admin-button-secondary admin-button-compact" onClick={() => setChoosingFolder(true)}
                   type="button">

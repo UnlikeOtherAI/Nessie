@@ -6,6 +6,7 @@ import { useAuthSession } from '../../../../../providers/AuthSessionProvider'
 import { Notice } from '../../../../primitives/Notice'
 import { Dialog } from '../../../../shared/Dialog'
 import { EmptyState } from '../../../../shared/EmptyState'
+import { picturesFolderLabel } from '../newsletter-format'
 import { PICTURE_ACCEPT, useNewsletterPictures, type NewsletterPicture } from './pictures'
 
 const Tile = ({ onPick, picture, selected }: { onPick: () => void; picture: NewsletterPicture; selected: boolean }) => {
@@ -55,7 +56,7 @@ export const PicturePicker = ({ onClose, onPick, value }: {
 
   return (
     <Dialog
-      description={folder ? t('builder.pictures.folderLine', { path: folder.path }) : t('builder.pictures.noFolder')}
+      description={folder ? t('builder.pictures.folderLine', { path: picturesFolderLabel(folder) }) : t('builder.pictures.noFolder')}
       onClose={onClose}
       open
       size="lg"
