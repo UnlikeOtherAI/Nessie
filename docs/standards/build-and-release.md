@@ -91,30 +91,57 @@ live in `executor/windows-common`; run its tests as well as each native host.
   Cold Linux compilation exceeded its default 2 GiB even in packages that load
   Prisma types only transitively. Keep this allowance on compiler processes;
   tests and application runtime processes retain their own ordinary budgets.
-  The API is the one exception, at 6 GiB (`--max-old-space-size=6144`) on both
-  its build and its typecheck: it is the package that checks the whole Prisma
-  client against every route and service, and its cold compile exceeded 5 GiB
-  on 2026-10-14 (about 4.2 GiB two weeks earlier), failing Build, the app
-  Production Image and Multi-Instance Smoke with `JavaScript heap out of
-  memory` and no TypeScript error. Emitting no declaration files would not
-  buy real room: without them the compile still fails at 4.8 GiB, so the
-  check itself is what needs it. A further raise is not the next answer: at
-  that rate of growth the API's types need reducing instead.
+  No package gets a larger one. When a compiler nears it, measure what its
+  program checks (`tsc --extendedDiagnostics`, and `--generateTrace` for where
+  the check time goes) and reduce that. The API's cold build passed 5 GiB on
+  2026-10-14, failing Build, the app Production Image and Multi-Instance Smoke
+  with `JavaScript heap out of memory` and no TypeScript error. It ran at 6 GiB
+  for a day, until the two causes below were measured and removed.
   CI typecheck/build, test prerequisite builds, smoke dependency builds and
   production image dependency builds allow at most two concurrent compilers.
   The root Turbo wrapper also defaults compile tasks to two outside CI (one when explicitly requested).
   The checksum-verified vendored billing protocol retains its upstream commands.
   Dependency generation and Turbo cache ordering remain unchanged.
-- The API production compiler resolves the worker's public entry and
-  `context-policy` subpath to its built declarations, through
-  `api/tsconfig.build.json`. Turbo's normal `^build` prerequisite produces those
-  declarations before the API compiles. Otherwise the worker's source-facing
-  type exports make the API recheck the embedded worker implementation as well,
-  pushing a cold declaration build close to its former 5 GiB heap limit. Keep the
-  runtime package exports and the ordinary source-based `^typecheck` chain:
-  this consumer boundary changes neither the worker's public types nor runtime
-  module resolution. Diagnose cold builds without a prior API `.tsbuildinfo`;
-  a warm incremental pass alone does not demonstrate compiler headroom.
+- **The API build compiles against its dependencies' declarations.** Workspace
+  packages publish their `src` as `types`. A consumer that resolves them that
+  way therefore type-checks every dependency's implementation again inside its
+  own program. `api/tsconfig.build.json` maps every workspace package, and each
+  subpath export, to the declarations in that package's `dist`, which Turbo's
+  normal `^build` prerequisite produces first. Measured cold on Node 22 on
+  2026-10-14, the build went from 4,602 files, 2.79 M types and 4.6 GiB of heap
+  used to 2,747 files, 0.73 M types and 2.5 GiB, in about a third of the time. Each
+  dependency is still type-checked once, by its own `build` and `typecheck`.
+  A package or subpath export that the `paths` miss falls back silently to its
+  source. `api/test/build-declaration-boundary.test.ts` resolves every export
+  of every package the API reaches and fails when one does not land in that
+  package's `dist`, so a new package or subpath export needs its mapping. Keep
+  the source-based package exports and the `^typecheck` chain: this boundary
+  changes neither a package's public types nor runtime module resolution.
+  Nothing imports the API, so its build emits JavaScript only: no
+  declarations, declaration maps or build info.
+- **The API typecheck stays on sources, and is the largest compiler in the
+  repository.** `api/tsconfig.json` is also what an editor loads, and the Type
+  Check job builds only `schemas`, `config` and `runtime`. So it checks the API
+  with every dependency's source, including the whole embedded worker, which
+  arrives through the single `import('@nessie/worker')` in `api/src/index.ts`.
+  It holds about 4.0 GiB of its 5 GiB (Node 22, 1.9 M types). When it nears the
+  allowance, the next step is not a raise. Give Type Check the declarations:
+  build `--filter=@nessie/api^...` in that job and check the API against
+  `api/tsconfig.build.json`, as the build does. That costs building those
+  packages in Type Check as well.
+- **`getPrismaClient` constructs the client at its default type.** It used to
+  pass an object literal to `new PrismaClient(…)`. The constructor inferred a
+  narrower options type, and assigning that `PrismaClient<{ log: … }>` to the
+  default `PrismaClient` made the compiler compare every model delegate of the
+  two instantiations. That cost 17 s and over a million types in every program
+  that checks `@nessie/db`'s source, which is every package that loads Prisma.
+  Typing the options as `Prisma.PrismaClientOptions` keeps one instantiation.
+  `@nessie/db`'s own check fell from 1.8 M to 0.59 M types, the worker
+  typecheck from 4.2 to 3.3 GiB, and the API typecheck by about a fifth.
+  Keep every `PrismaClient` at its default type arguments.
+- Measure compiler headroom on a cold compile, not a warm incremental pass.
+  Under Node 24 the same programs report 2–4% less heap than under CI's
+  Node 22.
 
 - Root `lint`, `typecheck`, `build` and `test` run Turbo through
   `scripts/turbo-scoped.mjs`, which appends `TURBO_SCOPE` (split on whitespace;
