@@ -70,7 +70,7 @@ export const useSessionMe = () => {
 
   const { data } = query
   useEffect(() => {
-    if (data) applyMeResponse(data)
+    if (data) void applyMeResponse(data)
   }, [applyMeResponse, data])
 
   return query
@@ -95,11 +95,11 @@ export const useUpdatePreferences = () => {
     // republish the preference the person just changed. Cancelling it is what
     // the provider's bespoke request-version counter used to do by hand.
     onMutate: () => queryClient.cancelQueries({ queryKey: authKeys.me }),
-    onSuccess: (me) => {
+    onSuccess: async (me) => {
       // The echo is newer than anything the poll holds, so it seeds the entry
       // rather than waiting to be overwritten by the next interval.
       queryClient.setQueryData(authKeys.me, me)
-      applyMeResponse(me)
+      await applyMeResponse(me)
     },
   })
 }
@@ -215,9 +215,7 @@ export const useUpdateMyAvatar = () => {
   return useMutation<MeResponse, Error, string | null>({
     mutationFn: (avatarAttachmentId) =>
       apiClient.patch<MeResponse>('/api/auth/me/avatar', { avatarAttachmentId }),
-    onSuccess: (me) => {
-      applyMeResponse(me)
-    },
+    onSuccess: (me) => applyMeResponse(me),
   })
 }
 

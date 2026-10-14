@@ -439,6 +439,7 @@ export const createThreadMessage = async (
         threadId: input.threadId,
       })
       const answered = await answerWaitingCardInChat(tx, {
+        isHumanComposerSend: input.authorship === PERSON_MESSAGE_AUTHORSHIP,
         channel: thread.channel, channelAgents: resolvedChannelAgents,
         messageId: created.id, threadId: input.threadId, userId: input.userId,
       })

@@ -15,7 +15,7 @@ const orgId = '00000000-0000-4000-8000-000000000004'
 test('delegation origin follows configured public origin despite a forged request host', () => {
   const deployment = { ...config, mode: 'selfHosted' as const,
     api: { ...config.api, publicUrl: 'https://owned.example/api' } }
-  const origin = resolvePublicOrigin({ protocol: 'https', hostname: 'foreign.example' }, deployment)
+  const origin = resolvePublicOrigin({ protocol: 'https', host: 'foreign.example' }, deployment)
   assert.equal(origin, 'https://owned.example')
   assert.throws(() => assertExecutorPersonalOrigin(deployment, 'https://foreign.example', origin), /ORIGIN_INVALID/u)
   assertExecutorPersonalOrigin(deployment, 'https://owned.example', origin)
@@ -28,7 +28,7 @@ test('delegation origin follows configured public origin despite a forged reques
 })
 
 test('only local mode uses the shared trust-scoped public-origin fallback', () => {
-  const origin = resolvePublicOrigin({ protocol: 'http', hostname: '127.0.0.1:5454' }, config)
+  const origin = resolvePublicOrigin({ protocol: 'http', host: '127.0.0.1:5454' }, config)
   assertExecutorPersonalOrigin(config, origin, origin)
   assert.throws(() => assertExecutorPersonalOrigin(config, 'https://another.example', origin), /ORIGIN_INVALID/u)
 })

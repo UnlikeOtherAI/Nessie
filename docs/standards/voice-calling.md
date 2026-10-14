@@ -122,8 +122,9 @@ the source and rendered verification boundary.
   transcript** control opening the attachment in the shared `Dialog` — never a
   navigating link, which is how a `blob:` URL destroyed mobile's nav state.
 - **`pa_send` adds no authority.** The one declared function posts an ordinary
-  user message, so the run is indistinguishable from a typed one and every
-  existing gate applies. It acks `working` immediately (Gemini Live blocks
+  user message through the same delivery path; model text does not carry the
+  human-composer authorship marker and cannot answer or cancel a waiting card.
+  The existing card remains the human response doorway. It acks `working` immediately (Gemini Live blocks
   until a tool responds) and the reply is spoken later; replies are polled
   through a viewer-entitled read rather than the thread SSE stream, which is
   cut structurally when a run consumes a privileged source. Both halves are
@@ -167,3 +168,5 @@ the source and rendered verification boundary.
   `Idempotency-Key`, so replay is one message, one run and one accounted call.
 
 The billing screen requests UOA credits protocol 1.4.0 and displays UOA's pending-reconciliation status beside the confirmed balance. That status does not turn client-reported voice counts into paid provider evidence.
+
+Ledger acknowledgement validation and retained client usage reports follow [integration boundary verification](../testing/audit-boundaries.md).

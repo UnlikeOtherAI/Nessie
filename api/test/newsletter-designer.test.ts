@@ -55,6 +55,7 @@ const sse = (frames: unknown[]): Response => {
       const body = `${frames.map((frame) => `data: ${JSON.stringify(frame)}\n\n`).join('')}data: [DONE]\n\n`
       return { done: false, value: encoder.encode(body) }
     },
+    cancel: async () => {},
     releaseLock: () => {},
   }
   return { body: { getReader: () => reader } } as unknown as Response
@@ -255,19 +256,29 @@ test('later calls build on earlier ones: the server keeps the email as the turn 
   assert.equal(sent.length, 3)
 })
 
-test('a picture nobody listed is refused, and arguments that are not JSON are too', async () => {
+test('a picture nobody listed is refused, and a later listed picture remains usable', async () => {
   const stranger = '33333333-3333-4333-8333-333333333333'
   const { operations, sent } = await chat(request('add our shop photo', { pictures: [{ id: PICTURE, name: 'shop.jpg' }] }), [
-    calls(['email_insert_block', { block: { type: 'Picture', pictureId: stranger } }], ['email_remove_block', '{"id": "intro"']),
+    calls(['email_insert_block', { block: { type: 'Picture', pictureId: stranger } }]),
     calls(['email_insert_block', { block: { type: 'Picture', pictureId: PICTURE, alt: 'Our shop' } }]),
     says('Added.'),
   ])
   assert.deepEqual(sent[1]?.messages.filter((message) => message.role === 'tool').map((message) => message.content), [
     `Not changed: "${stranger}" is not one of the pictures listed. Use a listed id, or leave pictureId out.`,
-    'Not changed: the arguments are not JSON.',
   ])
   assert.equal(operations.length, 1)
   assert.ok(operations[0]?.op === 'insert' && operations[0].block.type === 'Picture' && operations[0].block.props.pictureId === PICTURE)
+})
+
+test('malformed arguments refuse the entire newsletter turn before any operation completes', async () => {
+  const { operations, streamed, sent } = await chat(request('add a shop picture', {
+    pictures: [{ id: PICTURE, name: 'shop.jpg' }],
+  }), [calls(['email_insert_block', { block: { type: 'Picture', pictureId: PICTURE } }],
+    ['email_remove_block', '{"id": "intro"'])])
+  assert.deepEqual(operations, [])
+  assert.equal(sent.length, 1, 'a malformed provider turn never executes or retries its tool calls')
+  assert.ok(streamed.some((frame) => frame.event === 'error'))
+  assert.ok(streamed.every((frame) => frame.event !== 'tool_call.done'))
 })
 
 test('an edit without words is a result; a turn with neither is an error; a refusal of credit is named', async () => {

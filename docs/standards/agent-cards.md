@@ -1,5 +1,13 @@
 # Agent chat cards
 
+Model-authored Markdown in cards, ordinary messages and streaming responses
+renders external images as inert placeholders. Remote Markdown previews require
+explicit human provenance at the shared renderer; channel user posts match a
+real user author and user id, and optimistic human composer rows retain their
+existing previews. Unknown and imported prose cannot opt in through its text.
+Authenticated inline attachments and reviewed image inventories retain their
+dedicated resolvers. Card image blocks still use their attachment-id contract.
+
 Authoritative standard, moved verbatim out of [`AGENTS.md`](../../AGENTS.md)
 so it is read when the work touches this area rather than loaded into every
 session. `AGENTS.md` carries the one-line invariant and points here; **this
@@ -636,3 +644,10 @@ Gmail can still be inside its existing undo interval, and its durable provider
 send record owns final delivery. These actions identify the card and, for Send,
 the provider source. Recipients, subject, body, credentials and typed form values
 never enter their audit metadata.
+
+A chat answer requires the server-admitted human composer authorship marker.
+Model-generated voice `pa_send` content cannot resolve or cancel the card;
+it follows the ordinary queued-message path while the card remains open.
+Masked dashboard-source credentials preserve the presser's selected team
+through both destination validation and storage; see
+[integration boundary verification](../testing/audit-boundaries.md).

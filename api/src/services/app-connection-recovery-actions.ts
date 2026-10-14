@@ -1,6 +1,7 @@
 import { settleAppConnectionRequest } from './app-connection-continuation.js'
 import type { PrismaClient } from '@prisma/client'
-import { canStartOAuthForInstance, healthcheckInstance, resolveCredentialRef, storeInstanceSecret, testInstance } from '@nessie/mcp-manage'
+import { selectedTeamIdOf } from '@nessie/db'
+import { canStartOAuthForInstance, healthcheckInstance, resolveCredentialRef, resolveMcpUserAccess, mcpRoleFromRoles, storeInstanceSecret, testInstance } from '@nessie/mcp-manage'
 import type { AppConnectContext } from '@nessie/mcp-manage'
 import { isAdminActor } from '@nessie/schemas'
 import { isJsonRecord } from '@nessie/runtime'
@@ -31,12 +32,16 @@ export const submitAppConnectionRequestSecret = async (prisma: PrismaClient,
       include: { catalogEntry: true },
     }) : null
     if (!selected || !context.oauth.secretStore || !await canStartOAuthForInstance(client,
-      context.actorContext.tenant.organizationId, context.actorContext.actor.actorId, selected)) {
+      context.actorContext.tenant.organizationId, context.actorContext.actor.actorId, selected, context.actorContext.tenant.teamId ?? '',
+      mcpRoleFromRoles(context.actorContext.actor.roles ?? []))) {
       refuse('This connection cannot accept a credential.')
     }
     if (['oauth2', 'none'].includes(selected.catalogEntry.authMethod)) refuse('Use the app’s sign-in flow instead.')
+    const access = await resolveMcpUserAccess(client, context.actorContext.tenant.organizationId,
+      context.actorContext.actor.actorId, context.actorContext.tenant.teamId ?? null,
+      mcpRoleFromRoles(context.actorContext.actor.roles ?? []))
     await storeInstanceSecret(tx, context.oauth.secretStore, { instance: selected,
-      userId: context.actorContext.actor.actorId, access: { role: isAdminActor(context.actorContext) ? 'admin' : 'member' },
+      userId: context.actorContext.actor.actorId, access,
       authMethod: selected.catalogEntry.authMethod, authConfig: selected.catalogEntry.authConfig, secret })
     return selected
   })
@@ -87,7 +92,7 @@ export const resumeAppConnectionRecovery = async (
     }
     const dependencies = await loadRecoverableAppDependencies(client, {
       instanceId, credentialRef: request.recoveryCredentialRef!, organizationId: actor.tenant.organizationId,
-      userId, threadId: request.threadId,
+      userId, threadId: request.threadId, teamId: selectedTeamIdOf(actor.tenant),
     })
     for (const dependency of dependencies) {
       const trigger = dependency.trigger

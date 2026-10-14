@@ -482,3 +482,6 @@ export { readClientsEmailTriggerSources, readEmailTriggerSetupOptions,
   readOwnPersonalAssistantTriggerHolder } from './email-trigger-sources.js'
 export { configureEmailTrigger } from './email-trigger-setup.js'
 export { EmailTriggerSetupError } from './email-trigger-conflicts.js'
+
+export * from './workflow-execution-context.js'
+export * from './workflow-overlap-recovery.js'

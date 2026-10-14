@@ -103,7 +103,7 @@ test('buildSummaryPassages falls back to the snippet when a hit has no passages'
 // ─── validateModelOutput ─────────────────────────────────────────────────────
 
 test('validateModelOutput drops citations whose pageId is not among the supplied passages', () => {
-  const allowed = new Set(['page-1'])
+  const allowed = [{ pageId: 'page-1', title: 'Source', spaceId, content: 'a real quote' }]
   const result = validateModelOutput(
     {
       answer: 'Only page-1 answers this.',
@@ -121,7 +121,7 @@ test('validateModelOutput drops citations whose pageId is not among the supplied
 })
 
 test('validateModelOutput returns null for a shape that does not match the required contract', () => {
-  const allowed = new Set(['page-1'])
+  const allowed = [{ pageId: 'page-1', title: 'Source', spaceId, content: 'a real quote' }]
   assert.equal(validateModelOutput({ foo: 'bar' }, allowed), null)
   assert.equal(validateModelOutput({ citations: [] }, allowed), null)
   assert.equal(validateModelOutput('not even an object', allowed), null)
@@ -144,7 +144,7 @@ test('synthesizeSummary retries once with a terse addendum after unparseable JSO
   const result = await synthesizeSummary({
     modelClient,
     query: 'What is the runbook?',
-    passages: [{ pageId: 'page-1', title: 'Runbook', spaceId, content: 'runbook contents' }],
+    passages: [{ pageId: 'page-1', title: 'Runbook', spaceId, content: 'runbook contents with quoted text' }],
     usage,
   })
 
@@ -166,7 +166,7 @@ test('synthesizeSummary returns null when both attempts fail', async () => {
   const result = await synthesizeSummary({
     modelClient,
     query: 'What is the runbook?',
-    passages: [{ pageId: 'page-1', title: 'Runbook', spaceId, content: 'runbook contents' }],
+    passages: [{ pageId: 'page-1', title: 'Runbook', spaceId, content: 'runbook contents with quoted text' }],
     usage,
   })
 
@@ -284,4 +284,20 @@ test('search-summary returns 503 MODEL_UNAVAILABLE when there is no shared model
   const payload = response.json() as { error: { code: string } }
   assert.equal(payload.error.code, 'MODEL_UNAVAILABLE')
   await app.close()
+})
+
+test('quotes must be exact text from the named passage, including non-English spans', () => {
+  const passages = [
+    { pageId: 'A', title: 'A', spaceId, content: 'Žluťoučký kůň. First chunk.' },
+    { pageId: 'A', title: 'A', spaceId, content: 'Second chunk.' },
+    { pageId: 'B', title: 'B', spaceId, content: 'Foreign quote.' },
+  ]
+  const result = validateModelOutput({ answer: 'Answer', citations: [
+    { pageId: 'A', quote: 'Žluťoučký kůň.' }, { pageId: 'A', quote: 'Second chunk.' },
+    { pageId: 'A', quote: 'Foreign quote.' }, { pageId: 'A', quote: 'fabricated' },
+    { pageId: 'A', quote: 'chunk. Second' },
+  ] }, passages)
+  assert.deepEqual(result?.citations, [
+    { pageId: 'A', quote: 'Žluťoučký kůň.' }, { pageId: 'A', quote: 'Second chunk.' },
+  ])
 })

@@ -58,11 +58,14 @@ export const answerWaitingCardInChat = async (
       type: string
     }
     channelAgents: readonly { id: string }[]
+    /** Only a direct human composer send may answer or cancel a waiting card. */
+    isHumanComposerSend: boolean
     messageId: string
     threadId: string
     userId: string
   },
 ): Promise<ChatAnsweredCard | null> => {
+  if (!input.isHumanComposerSend) return null
   const room = {
     memberCount: input.channel.members.length,
     systemChannelType: input.channel.systemChannelType,

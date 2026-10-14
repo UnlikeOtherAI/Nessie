@@ -1,3 +1,4 @@
+import { redactRequestLogUrl } from './lib/request-log-url.js'
 import { createSubscriptionSecretStoreFromEnv, reconcileRetiredServerCodex } from '@nessie/model-subscriptions'
 import { loadRootEnvFile } from './lib/api-environment.js'
 import { pathToFileURL } from 'node:url'
@@ -94,7 +95,7 @@ export const buildApp = async (
         paths: ['req.url'],
         censor: (value: unknown) =>
           typeof value === 'string'
-            ? value.replace(/([?&])token=[^&]*/gi, '$1token=[REDACTED]')
+            ? redactRequestLogUrl(value)
             : value,
       },
     },
@@ -396,8 +397,8 @@ export const buildApp = async (
     buildChannelRealtimeScopes: deps.buildChannelRealtimeScopes,
     realtimeHub,
   }, fileService)
-  app.addHook('onClose', () => {
-    stopApiMaintenance()
+  app.addHook('onClose', async () => {
+    await stopApiMaintenance()
   })
 
   // The hub and the drain flag travel with the app because a drain has to reach

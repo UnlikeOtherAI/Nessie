@@ -47,6 +47,7 @@ const unreachablePrisma = new Proxy({}, {
 // Only the fields the loader reads before it touches Prisma: the run's tenant
 // and the person it acts as, which decide whose portrait style it resolves.
 const actorContext = {
+  actor: { actorType: 'agent', actorId: '44444444-4444-4444-8444-444444444444', roles: [] },
   actionContext: { effectiveUserId: '66666666-6666-4666-8666-666666666666' },
   tenant: { organizationId: ORG, teamId: null },
 } as never

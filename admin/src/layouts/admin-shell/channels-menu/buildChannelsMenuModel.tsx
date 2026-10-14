@@ -135,7 +135,7 @@ export const buildChannelsMenuModel = (input: ChannelsMenuInput): SidebarMenuMod
         label: t.shell('navigation.projects'),
       },
       id: 'projects',
-      items: {
+      items: input.projectReadState ?? {
         items: input.visibleSidebarProjects.length === 0
           ? [{ id: 'empty', kind: 'note', text: t.shell('projects.empty'), tone: 'quiet' }]
           : input.visibleSidebarProjects.map(projectRow),
@@ -154,7 +154,7 @@ export const buildChannelsMenuModel = (input: ChannelsMenuInput): SidebarMenuMod
         label: t.shell('sidebar.sharedChannels'),
       },
       id: 'channels',
-      items: {
+      items: input.channelReadState ?? {
         items: input.standaloneChannels.length === 0
           ? [{ id: 'empty', kind: 'note', text: t.shell('sidebar.noSharedChannels'), tone: 'quiet' }]
           : input.standaloneChannels.map((channel) =>

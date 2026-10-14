@@ -684,6 +684,7 @@
   },
   "sourceSettings": {
     "signInError": "Could not start sign-in",
+    "signInCompletionError": "The account could not be connected. Try signing in again.",
     "keyError": "Could not use that key",
     "attachError": "Could not attach that container",
     "connectDescription": "Its work appears on this project’s boards as ordinary tasks.",

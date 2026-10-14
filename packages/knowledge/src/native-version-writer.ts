@@ -1,3 +1,6 @@
+import { admitVersionAttachmentInTransaction } from './version-attachment-ownership.js'
+import { getMutablePage } from './page-write-admission.js'
+export { getMutablePage } from './page-write-admission.js'
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { KnowledgeConflictError } from './errors.js'
 import { assertFolderHasNoContent } from './document-primitives.js'
@@ -41,8 +44,6 @@ const assertTaskBelongsToSpaceProject = async (
 }
 
 const VERSION_CREATE_MAX_ATTEMPTS = 3
-const ARCHIVED_PAGE_MESSAGE = 'Archived pages are read-only'
-
 export const fetchPage = async (
   client: PrismaClient | Prisma.TransactionClient,
   organizationId: string,
@@ -135,6 +136,7 @@ export const createPage = async (
     // the page as this save leaves it.
     await replaceLabels(tx, { labels: input.labels, organizationId: input.organizationId, pageId: page.id })
     if (!isFolder) {
+      await admitVersionAttachmentInTransaction(tx, input.organizationId, input.attachmentId)
       const version = await tx.knowledgePageVersion.create({
         data: {
           pageId: page.id,
@@ -212,40 +214,6 @@ export const withVersionNumberRetry = async <T>(operation: () => Promise<T>): Pr
   throw new KnowledgeConflictError('Knowledge page version conflict')
 }
 
-export const getMutablePage = async (
-  tx: Prisma.TransactionClient,
-  organizationId: string,
-  pageId: string,
-) => {
-  const page = await tx.knowledgePage.findFirst({
-    where: { id: pageId, organizationId, deletedAt: null },
-    select: {
-      id: true,
-      spaceId: true,
-      status: true,
-      organizationId: true,
-      projectId: true,
-      teamId: true,
-      channelId: true,
-      threadId: true,
-      userId: true,
-      visibility: true,
-      sensitivityTier: true,
-      privateToAgentId: true,
-      publishedVersionId: true,
-      revision: true,
-      kind: true,
-      taskId: true,
-      title: true,
-      parentPageId: true,
-      documentRole: true,
-      coreDocumentFor: { select: { role: true } },
-    },
-  })
-  if (!page) return null
-  if (page.status === 'archived') throw new KnowledgeConflictError(ARCHIVED_PAGE_MESSAGE)
-  return page
-}
 
 export const restoreVersion = async (
   prisma: PrismaClient,
@@ -269,6 +237,7 @@ export const restoreVersion = async (
     const projection = version.attachmentId
       ? await markdownProjectionForAttachment(tx, options, input.organizationId, version.attachmentId)
       : null
+    await admitVersionAttachmentInTransaction(tx, input.organizationId, version.attachmentId)
     const restored = await tx.knowledgePageVersion.create({
       data: {
         pageId: input.pageId,
@@ -344,6 +313,7 @@ export const addFileVersion = async (
       if (input.expectedLatestVersionId && latest?.id !== input.expectedLatestVersionId) {
         throw new KnowledgeConflictError('The file changed after this Markdown editor opened')
       }
+      await admitVersionAttachmentInTransaction(tx, input.organizationId, input.attachmentId)
       const version = await tx.knowledgePageVersion.create({
         data: {
           pageId: input.pageId,
@@ -429,6 +399,7 @@ export const updatePage = async (
       const previous = await tx.knowledgePageVersion.findFirst({
         where: { pageId }, orderBy: { versionNumber: 'desc' }, include: versionInclude,
       })
+      await admitVersionAttachmentInTransaction(tx, input.organizationId, previous?.attachmentId)
       const version = await tx.knowledgePageVersion.create({
         data: {
           pageId,

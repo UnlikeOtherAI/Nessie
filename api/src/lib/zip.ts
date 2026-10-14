@@ -1,4 +1,6 @@
 import AdmZip from 'adm-zip'
+import { Readable } from 'node:stream'
+import { createInflateRaw, crc32 } from 'node:zlib'
 
 // Listing reads the whole archive into memory (adm-zip parses the central
 // directory from a buffer), so cap how big a zip we will read — larger ones stay
@@ -38,14 +40,45 @@ export const listZipEntries = (buffer: Buffer): ZipEntry[] =>
 
 // Decompress a single text entry (only that entry, not the whole archive),
 // capped. Returns null when the entry is missing or a directory.
-export const readZipEntryText = (
+export const readZipEntryText = async (
   buffer: Buffer,
   entryPath: string,
-): { text: string; truncated: boolean } | null => {
+): Promise<{ text: string; truncated: boolean } | null> => {
+  if (buffer.length > ZIP_LIST_MAX_BYTES) throw new Error('ZIP exceeds inline limit')
   const entry = new AdmZip(buffer).getEntry(entryPath)
   if (!entry || entry.isDirectory) return null
-  const data = entry.getData()
+  if ((entry.header.flags & 1) !== 0) throw new Error('Encrypted ZIP entries cannot be previewed')
+  const compressed = entry.getCompressedData()
+  let data: Buffer
+  if (entry.header.method === 0) {
+    data = compressed.subarray(0, ZIP_ENTRY_PEEK_MAX_BYTES + 1)
+  } else if (entry.header.method === 8) {
+    // Streaming stops after the prefix: neither declared size nor compression
+    // ratio can cause allocation of the whole expanded entry.
+    const inflater = createInflateRaw({ chunkSize: 16 * 1024 })
+    const source = Readable.from([compressed])
+    const chunks: Buffer[] = []
+    let size = 0
+    source.pipe(inflater)
+    try {
+      for await (const chunk of inflater) {
+        const bytes = chunk as Buffer
+        const prefix = bytes.subarray(0, ZIP_ENTRY_PEEK_MAX_BYTES + 1 - size)
+        chunks.push(prefix)
+        size += prefix.length
+        if (size > ZIP_ENTRY_PEEK_MAX_BYTES) break
+      }
+    } finally {
+      source.destroy()
+      inflater.destroy()
+    }
+    data = Buffer.concat(chunks, size)
+  } else {
+    throw new Error('Unsupported ZIP compression')
+  }
   const truncated = data.length > ZIP_ENTRY_PEEK_MAX_BYTES
-  const text = (truncated ? data.subarray(0, ZIP_ENTRY_PEEK_MAX_BYTES) : data).toString('utf8')
-  return { text, truncated }
+  if (!truncated && (data.length !== entry.header.size || crc32(data) !== entry.header.crc)) {
+    throw new Error('Damaged ZIP entry')
+  }
+  return { text: data.subarray(0, ZIP_ENTRY_PEEK_MAX_BYTES).toString('utf8'), truncated }
 }

@@ -1,0 +1,97 @@
+# Workflow admission and approval recovery
+
+Use an exclusive migrated database, `TZ=UTC`, and the deterministic hosted test
+encryption ring documented in the testing standard. Run:
+
+```sh
+pnpm exec turbo run test:workflow-recovery --filter=@nessie/api --filter=@nessie/worker --filter=@nessie/team-admin --filter=@nessie/knowledge --concurrency=1
+```
+
+The API leg follows the worker leg on the same database. Both task definitions
+explicitly pass the database and encryption variables; database skips are not a
+successful verification. No browser or native build is included: these changes
+alter server admission and recovery behind the existing surfaces.
+
+The gate covers selected-team installation/run/step mutations, trigger creation
+and scheduled listings, manual trigger overlap, simultaneous starts, pending
+capacity, queued release after interrupted terminalization, malformed historical
+release jobs, starter identity on operator continuation, checkpoint replay after
+a lost approval-delivery lease, exact publication versus a real concurrent draft
+writer, same-version publication replay, document/spreadsheet version writers,
+and waiting for active maintenance during shutdown.
+
+## Human flows and intended behavior
+
+Workflow installation and run controls retain their existing doorways in
+Workflows and the workflow run detail. A team owner may manage only the selected
+team's installations and schedules. Retargeting to another team's channel is
+refused just as retargeting to an unavailable channel is refused. Same-team
+controls retain their responses and capabilities.
+
+Manual starts, trigger fires and retries all follow the configured overlap
+policy. Pending work with an execute intent now consumes capacity immediately;
+queued work waits for a release. Retry history records the operator, while
+execution keeps the original starter's captured authority. Skip and unblock
+continue that same execution rather than borrowing the operator's identity.
+
+Approval cards remain the decision doorway. The resolution write stores the
+effect's actor context and unfinished delivery state atomically. Delivery runs
+inline for ordinary immediate feedback and is retried by maintenance after
+transient failure or an expired five-minute lease. A busy thread leaves the
+effect unfinished rather than declaring completion. Checkpoint consumption and
+same-version publication make replay safe. Draft saves and publication share a
+page row lock; a concurrent edit may wait for publication, and an already newer
+draft causes a publication conflict rather than publishing unapproved content.
+
+The shutdown barrier stops new timer ticks and waits for active maintenance
+bodies before the hub/pool and Prisma close. The existing server shutdown
+deadline still bounds a wedged operation.
+
+## Historical recovery and remaining proof gaps
+
+The forward migration recovers execution authority from server-authored queue
+payloads only when the actor and organization match the durable starter, and
+propagates that authority to retry descendants. Unattended installation-owned
+service runs can be reconstructed from their structural service identity.
+Malformed release jobs are repaired and reannounced without deleting work;
+valid dead jobs retain their failure semantics. Maintenance releases withheld
+runs after an interrupted terminal transition and retries old identity-mismatch
+failures only when they have no materialized steps, so it cannot replay completed
+workflow effects.
+
+Ordinary parked tool approvals and unfinished publication decisions are given
+durable replay intents by the migration. Historical DeepCRM decisions did not
+capture the actual presser's UOA identity reference. Historical human runs that
+were withheld before ever having a queue payload may likewise have no captured
+execution authority. Neither proof can be invented. These records stay intact
+and diagnosable; unavailable authority does not prevent cancelling the active
+run. Repair requires a trustworthy historical proof source or a deliberately
+authorized product recovery flow; this patch does not substitute another human
+or a service identity.
+
+## Audit dispositions pending integration
+
+The master checklist is owned by the orchestrator. These issue entries remain
+unchecked here until integration and verification are recorded there.
+
+- [ ] N-12: canonical selected-team predicates applied to workflow mutations and installation channel writes.
+- [ ] N-13: scheduled workflow listing uses the canonical installation team predicate.
+- [ ] N-14: decisions durably schedule retryable effects; historical missing DeepCRM presser proof remains a blocker.
+- [ ] N-15: provider exact-version contract and writer/publication row lock close the approval race.
+- [ ] N-16: queued releases and malformed-job recovery use captured starter context; legacy absent human proof remains a blocker.
+- [ ] N-17: retries and operator continuations preserve execution identity separately from operator attribution.
+- [ ] N-18: admitted pending work reserves concurrency capacity under the installation lock.
+- [ ] N-19: manual workflow trigger dispatch uses the shared overlap admission.
+- [ ] N-39: broad oversized-file lint exemptions remain maintenance debt; owned workflow route files have no such exemption. Approval delivery was separated coherently as part of this fix, rather than mechanically moving unrelated routes.
+- [ ] N-41: source-confirmed timer-only shutdown replaced by an awaited active-sweep barrier.
+
+## Validation record
+
+Validation runs on Windows Maxis with bounded sequential compilers and focused
+tests. PostgreSQL runs in the existing Fedora `liveness-pg` service, in the
+exclusive `nessie_audit_workflow_20261014` database through a private loopback SSH
+tunnel. No existing database or role was reset. Schema generation, fresh forward
+migrations and the worker/dependency build have passed. The corrected publication
+gate has passed all 11 cases, team-admin all 8, and worker all 19 with no skips.
+The API database gate and final changed-source verification are still pending.
+No UI or native code changed; browser and native validation were not run.

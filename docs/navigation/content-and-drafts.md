@@ -2,6 +2,29 @@
 
 ## Team content lifetime
 
+Live `/me` changes to roles or organisation/project/team memberships retire
+the same content generation as a team switch before publishing the new
+entitlements. The session stays signed in; permitted content is re-read with
+the current authority. Both memory and the saved read snapshot are reset, so
+an old entitled result cannot be relabelled with a reduced-permission scope.
+
+Authenticated file helpers accept root-relative `/api/` paths on the configured
+API origin, never arbitrary initial URLs. They fetch with `cache: 'no-store'`,
+including when a browser already holds an older immutable HTTP response.
+The bounded, generation-owned blob cache still avoids repeated fetches inside
+one admitted content lifetime. Large-file redirects to signed object-store
+URLs keep following normally; browsers strip the bearer on a foreign-origin
+hop. The focused browser proof is described in
+[admin remediation verification](../testing/admin-audit-remediation.md).
+
+Documents share one editor and history-dialog consumer between their workspace
+and standalone window. A new document's unsent draft is keyed by its destination
+space and initial folder; existing documents retain their page identity. A
+create acknowledged before a publication failure is reused on retry in the
+same editor, and an unchanged retry does not append another version. Editing
+the failed draft updates that acknowledged page before retrying publication.
+This does not resolve a creation whose response was lost before its id arrived.
+
 The authenticated shell and standalone document window own a separate query
 client for each admitted API origin, person, organisation and real team. A
 team switch retires the previous content generation synchronously, before the
@@ -21,6 +44,12 @@ session coordinator stays outside the keyed product subtree so authentication
 and account switches remain serialised. This browser lifetime does not grant
 API or database access.
 
+The content-mutation wrapper preserves TanStack's stable `mutate` and
+`mutateAsync` identities within one generation. Effects may depend on those
+methods without reissuing writes whenever optimistic state changes. A new
+generation gets new guarded methods; references retained from a retired
+generation remain fenced even after the same team is admitted again.
+
 The client generation evaluation is `pnpm --filter @nessie/admin
 test:e2e:team-content`; it drives the existing team picker with held HTTP
 responses in headless Chromium. Its controlled boundary proves browser
@@ -38,20 +67,29 @@ restore selected reads before the authenticated app mounts.
 
 ### Saved reads and freshness
 
-`lib/read-query-cache.ts` persists only the allowlist in
-`providers/read-cache-policy.ts`: project/channel/team directories, project
-boards and board cards, and every read the Channels sidebar and rail are drawn
-from — the agent lists (`agentKeys.all`, `agentKeys.allScopes`), favourites,
-the people directory, the Personal Assistant state, the current organisation
-(its name, logo and theme, and the reader's administration standing, which its
-refresh confirms like every other restored read) and each agent DM's conversation list
-(`agentKeys.roomConversations`). A reload therefore paints the whole menu,
-expanded agent conversations included, before the network answers, instead of
-growing it row by row as each read lands. It hydrates the same React Query keys after a live
-`/me` response confirms the user, API server, tenant context, roles and
-membership fingerprint. Every restored query is invalidated, including reads
-with infinite stale time, so it paints its saved result and refreshes on mount.
-There is no offline mutation queue or cached authentication decision.
+`lib/read-query-cache.ts` persists only the product-data allowlist in
+`providers/read-cache-policy.ts`: projects, boards and board cards, agent
+lists, favourites and each agent DM's conversation list. Human profiles,
+organisation/team directories and mixed channel/Personal Assistant/project
+member-directory responses stay in memory. Agent-owner profiles and human
+board-card display names are removed from saved product reads; stable subject
+references and human-authored product text remain. These labels refresh from
+the API after reload, so offline reload cannot reconstruct the whole sidebar
+or pages that require live team/project placement. Cold directory groups use
+the shared loading/error/Retry states rather than claiming there are no rows.
+A cached ticket with an assignee reference but no canonical name says
+“Assignee”; an actual unassigned ticket still says “Unassigned”.
+
+A live `/me` response confirms the user, API server, selected team, roles and
+membership fingerprint before product reads hydrate. Every restored query is
+invalidated, including reads with infinite stale time. Existing snapshots in
+all owned account/team read-cache namespaces are re-projected without activating
+those scopes; malformed snapshots are removed. This retirement preserves valid
+product reads and leaves drafts and unrelated local storage untouched. There
+is no offline mutation queue or cached authentication decision. React
+StrictMode effect replay retains hydrated product queries. Effect teardown
+stops subscriptions, pending flushes and queries; real content retirement
+still clears memory and disk synchronously through the context abort listener.
 
 The snapshot is limited to 60 entries, 1,000,000 characters (at most about
 2 MB of UTF-16 storage), and 24 hours per result. Writes are throttled to one
@@ -64,6 +102,14 @@ writes and clear the snapshot before the replacement session is exposed.
 An explicit 401/403/404 on an authenticated read removes its old content and
 any disk copy. A transient refresh failure preserves the last successful board and
 offers Retry.
+
+The owning channel workspace distinguishes its channel lookup from message
+history: an unresolved channel shows the shared skeleton; a refused, missing
+or unavailable selected channel shows an error and Retry. It cannot render an
+empty message feed or a zero-member roster before that lookup settles. The
+composer hooks and routed overlays remain owned by the workspace, so selected
+routes and unsent drafts survive lookup recovery. A proven channel with no
+messages still uses its normal empty conversation state.
 
 A conversation list is saved by name only: its first page, each row's title,
 room and unread count, with `lastMessagePreview` and `activeRun` cleared — a
@@ -91,9 +137,8 @@ never falls back to the first room when the requested room is absent.
 Verification: `test:e2e:read-cache` drives the real app headlessly at desktop
 and phone sizes with delayed HTTP responses, checking saved boards before
 responses arrive, background replacement, warm channel navigation, account
-isolation, and a reload whose Channels sidebar — starred rows, agent DMs and
-their expanded conversations — is identical before and after every held read
-answers. The audit and limits are recorded in
+isolation, disk profile exclusion, and restoration of the authorized Channels
+sidebar after held canonical identity/channel reads answer. The audit and limits are recorded in
 [`../done/2026-09-26-loading-and-cache-audit.md`](../done/2026-09-26-loading-and-cache-audit.md).
 
 ### Prewarming and placeholder surfaces

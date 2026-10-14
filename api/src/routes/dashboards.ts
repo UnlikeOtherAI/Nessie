@@ -9,7 +9,7 @@ import { PaginationParamsSchema } from '@nessie/schemas'
  * cannot drift apart.
  */
 
-import type { FastifyInstance } from 'fastify'
+import type { FastifyInstance, FastifyRequest, FastifyReply } from 'fastify'
 import { z } from 'zod'
 import {
   DASHBOARD_STATIC_IMPORT_FORMATS,
@@ -152,7 +152,7 @@ const sendDashboardError = (reply: Parameters<typeof sendApiError>[0], error: un
   }
   if (error instanceof DashboardRevisionConflictError) {
     sendRevisionConflict(
-      reply as never,
+      reply,
       error.code,
       error.message,
       error.currentRevision,
@@ -176,8 +176,8 @@ export const registerDashboardRoutes = (
   deps: RouteDeps & { egressPolicy: DashboardEgressPolicy; credentials: Parameters<typeof setSourceCredential>[2] },
 ): void => {
   const { prisma, requireActorContext, requireUserActor, egressPolicy, credentials, realtimeHub } = deps
-  const contextFor = async (request: unknown, reply: never) => {
-    const actorContext = requireActorContext(request as never, reply)
+  const contextFor = async (request: FastifyRequest, reply: FastifyReply) => {
+    const actorContext = requireActorContext(request, reply)
     if (!actorContext) return null
     if (!requireUserActor(actorContext, reply)) return null
 
@@ -223,7 +223,7 @@ export const registerDashboardRoutes = (
   }
 
   app.get('/api/dashboards', async (request, reply) => {
-    const context = await contextFor(request, reply as never)
+    const context = await contextFor(request, reply)
     if (!context) return reply
     const query = request.query as { projectId?: string }
     const dashboards = await listDashboardsForActor(context, {
@@ -233,7 +233,7 @@ export const registerDashboardRoutes = (
   })
 
   app.post('/api/dashboards', async (request, reply) => {
-    const context = await contextFor(request, reply as never)
+    const context = await contextFor(request, reply)
     if (!context) return reply
     const body = parseInput(CreateDashboardBodySchema, request.body, reply, 'body')
     if (!body) return reply
@@ -246,7 +246,7 @@ export const registerDashboardRoutes = (
   })
 
   app.get('/api/dashboards/:id', async (request, reply) => {
-    const context = await contextFor(request, reply as never)
+    const context = await contextFor(request, reply)
     if (!context) return reply
     const params = parseInput(IdParamsSchema, request.params, reply, 'params')
     if (!params) return reply
@@ -262,7 +262,7 @@ export const registerDashboardRoutes = (
   })
 
   app.post('/api/dashboards/:id/conversation', async (request, reply) => {
-    const context = await contextFor(request, reply as never)
+    const context = await contextFor(request, reply)
     if (!context) return reply
     const params = parseInput(IdParamsSchema, request.params, reply, 'params')
     if (!params) return reply
@@ -275,7 +275,7 @@ export const registerDashboardRoutes = (
   })
 
   app.delete('/api/dashboards/:id', async (request, reply) => {
-    const context = await contextFor(request, reply as never)
+    const context = await contextFor(request, reply)
     if (!context) return reply
     const params = parseInput(IdParamsSchema, request.params, reply, 'params')
     if (!params) return reply
@@ -289,7 +289,7 @@ export const registerDashboardRoutes = (
   })
 
   app.get('/api/dashboards/:id/triggers', async (request, reply) => {
-    const context = await contextFor(request, reply as never)
+    const context = await contextFor(request, reply)
     if (!context) return reply
     const params = parseInput(IdParamsSchema, request.params, reply, 'params')
     if (!params) return reply
@@ -302,7 +302,7 @@ export const registerDashboardRoutes = (
   })
 
   app.put('/api/dashboards/:id/layout', async (request, reply) => {
-    const context = await contextFor(request, reply as never)
+    const context = await contextFor(request, reply)
     if (!context) return reply
     const params = parseInput(IdParamsSchema, request.params, reply, 'params')
     if (!params) return reply
@@ -312,7 +312,7 @@ export const registerDashboardRoutes = (
     // A stale editor is refused rather than silently overwriting a widget an
     // agent moved a second ago; the client renders the choice in place.
     const ifMatch = readIfMatchRevision(request)
-    if (ifMatch.kind === 'malformed') return sendMalformedIfMatch(reply as never)
+    if (ifMatch.kind === 'malformed') return sendMalformedIfMatch(reply)
 
     try {
       const dashboard = await getDashboardWithWidgets(context, params.id)
@@ -332,7 +332,7 @@ export const registerDashboardRoutes = (
   })
 
   app.get('/api/dashboards/:id/source-notes', async (request, reply) => {
-    const context = await contextFor(request, reply as never)
+    const context = await contextFor(request, reply)
     if (!context) return reply
     const params = parseInput(IdParamsSchema, request.params, reply, 'params')
     if (!params) return reply
@@ -348,7 +348,7 @@ export const registerDashboardRoutes = (
   // reconnect; stale or out-of-order revisions receive a visible 409 and make
   // no partial change. Legacy UI routes below are thin adapters onto this path.
   app.post('/api/dashboards/:id/deltas', async (request, reply) => {
-    const context = await contextFor(request, reply as never)
+    const context = await contextFor(request, reply)
     if (!context) return reply
     const params = parseInput(IdParamsSchema, request.params, reply, 'params')
     if (!params) return reply
@@ -366,7 +366,7 @@ export const registerDashboardRoutes = (
   })
 
   app.post('/api/dashboards/:id/widgets', async (request, reply) => {
-    const context = await contextFor(request, reply as never)
+    const context = await contextFor(request, reply)
     if (!context) return reply
     const params = parseInput(IdParamsSchema, request.params, reply, 'params')
     if (!params) return reply
@@ -389,7 +389,7 @@ export const registerDashboardRoutes = (
   })
 
   app.put('/api/dashboard-widgets/:id', async (request, reply) => {
-    const context = await contextFor(request, reply as never)
+    const context = await contextFor(request, reply)
     if (!context) return reply
     const params = parseInput(IdParamsSchema, request.params, reply, 'params')
     if (!params) return reply
@@ -410,7 +410,7 @@ export const registerDashboardRoutes = (
   })
 
   app.delete('/api/dashboard-widgets/:id', async (request, reply) => {
-    const context = await contextFor(request, reply as never)
+    const context = await contextFor(request, reply)
     if (!context) return reply
     const params = parseInput(IdParamsSchema, request.params, reply, 'params')
     if (!params) return reply
@@ -431,7 +431,7 @@ export const registerDashboardRoutes = (
   })
 
   app.put('/api/dashboard-widgets/:id/lock', async (request, reply) => {
-    const context = await contextFor(request, reply as never)
+    const context = await contextFor(request, reply)
     if (!context) return reply
     const params = parseInput(IdParamsSchema, request.params, reply, 'params')
     if (!params) return reply
@@ -454,7 +454,7 @@ export const registerDashboardRoutes = (
   })
 
   app.get('/api/dashboard-widgets/:id/data', async (request, reply) => {
-    const context = await contextFor(request, reply as never)
+    const context = await contextFor(request, reply)
     if (!context) return reply
     const params = parseInput(IdParamsSchema, request.params, reply, 'params')
     if (!params) return reply
@@ -479,7 +479,7 @@ export const registerDashboardRoutes = (
   })
 
   app.post('/api/dashboard-widgets/:id/refresh', async (request, reply) => {
-    const context = await contextFor(request, reply as never)
+    const context = await contextFor(request, reply)
     if (!context) return reply
     const params = parseInput(IdParamsSchema, request.params, reply, 'params')
     if (!params) return reply
@@ -520,13 +520,13 @@ export const registerDashboardRoutes = (
   })
 
   app.get('/api/dashboard-sources', async (request, reply) => {
-    const context = await contextFor(request, reply as never)
+    const context = await contextFor(request, reply)
     if (!context) return reply
     return createApiResponse(await listDashboardSources(context))
   })
 
   app.post('/api/dashboard-sources', async (request, reply) => {
-    const context = await contextFor(request, reply as never)
+    const context = await contextFor(request, reply)
     if (!context) return reply
     const body = parseInput(CreateSourceBodySchema, request.body, reply, 'body')
     if (!body) return reply
@@ -539,7 +539,7 @@ export const registerDashboardRoutes = (
   })
 
   app.post('/api/dashboard-sources/import', async (request, reply) => {
-    const context = await contextFor(request, reply as never)
+    const context = await contextFor(request, reply)
     if (!context) return reply
     const body = parseInput(ImportStaticSourceBodySchema, request.body, reply, 'body')
     if (!body) return reply
@@ -567,7 +567,7 @@ export const registerDashboardRoutes = (
   })
 
   app.post('/api/dashboard-sources/probe', async (request, reply) => {
-    const context = await contextFor(request, reply as never)
+    const context = await contextFor(request, reply)
     if (!context) return reply
     const body = parseInput(ProbeBodySchema, request.body, reply, 'body')
     if (!body) return reply
@@ -580,7 +580,7 @@ export const registerDashboardRoutes = (
   })
 
   app.put('/api/dashboard-sources/:id/credential', async (request, reply) => {
-    const context = await contextFor(request, reply as never)
+    const context = await contextFor(request, reply)
     if (!context) return reply
     const params = parseInput(IdParamsSchema, request.params, reply, 'params')
     if (!params) return reply
@@ -604,7 +604,7 @@ export const registerDashboardRoutes = (
   // it pins the spec and the exact dataset so a later edit or a retention
   // sweep cannot change what somebody quoted into a conversation.
   app.post('/api/dashboard-widgets/:id/freeze', async (request, reply) => {
-    const context = await contextFor(request, reply as never)
+    const context = await contextFor(request, reply)
     if (!context) return reply
     const params = parseInput(IdParamsSchema, request.params, reply, 'params')
     if (!params) return reply
@@ -618,7 +618,7 @@ export const registerDashboardRoutes = (
   })
 
   app.post('/api/dashboard-embeds', async (request, reply) => {
-    const context = await contextFor(request, reply as never)
+    const context = await contextFor(request, reply)
     if (!context) return reply
     const body = parseInput(EmbedBodySchema, request.body, reply, 'body')
     if (!body) return reply
@@ -634,7 +634,7 @@ export const registerDashboardRoutes = (
   // The one read path all three surfaces share. Both checks run here, so a
   // copied embed id is worth nothing on its own.
   app.get('/api/dashboard-embeds/:id', async (request, reply) => {
-    const context = await contextFor(request, reply as never)
+    const context = await contextFor(request, reply)
     if (!context) return reply
     const params = parseInput(IdParamsSchema, request.params, reply, 'params')
     if (!params) return reply
@@ -669,7 +669,7 @@ export const registerDashboardRoutes = (
   })
 
   app.get('/api/dashboards/:id/grants', async (request, reply) => {
-    const context = await contextFor(request, reply as never)
+    const context = await contextFor(request, reply)
     if (!context) return reply
     const params = parseInput(IdParamsSchema, request.params, reply, 'params')
     if (!params) return reply
@@ -682,7 +682,7 @@ export const registerDashboardRoutes = (
   })
 
   app.post('/api/dashboards/:id/grants', async (request, reply) => {
-    const context = await contextFor(request, reply as never)
+    const context = await contextFor(request, reply)
     if (!context) return reply
     const params = parseInput(IdParamsSchema, request.params, reply, 'params')
     if (!params) return reply
@@ -698,7 +698,7 @@ export const registerDashboardRoutes = (
   })
 
   app.delete('/api/dashboard-grants/:id', async (request, reply) => {
-    const context = await contextFor(request, reply as never)
+    const context = await contextFor(request, reply)
     if (!context) return reply
     const params = parseInput(IdParamsSchema, request.params, reply, 'params')
     if (!params) return reply
@@ -712,7 +712,7 @@ export const registerDashboardRoutes = (
   })
 
   app.get('/api/dashboards/:id/versions', async (request, reply) => {
-    const context = await contextFor(request, reply as never)
+    const context = await contextFor(request, reply)
     if (!context) return reply
     const params = parseInput(IdParamsSchema, request.params, reply, 'params')
     if (!params) return reply

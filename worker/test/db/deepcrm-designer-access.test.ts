@@ -76,20 +76,32 @@ runDatabaseTest('the Designer grants a DeepCRM group in one call and reads DeepC
     })), /exactly one of toolRegistryEntryId or toolRegistryEntryIds/)
 
     const inspected = (await runAgentToolAccessInspectTool(owner, { agentId: seed.agentId })).outputPreview
-    assert.match(inspected, /DeepCRM · Sales · Schema\n- crm_attribute_archive \| registryId=[0-9a-f-]+ \| explicit \| not granted/)
-    assert.match(inspected, /DeepCRM · Sales · Records\n- crm_record_delete \| registryId=[0-9a-f-]+ \| explicit \| granted\n- crm_record_get \| registryId=[0-9a-f-]+ \| standard \| on/)
+    assert.match(inspected, new RegExp(String.raw`DeepCRM · Sales · Schema\n- crm_attribute_archive `
+      + String.raw`\| registryId=[0-9a-f-]+ \| explicit \| not granted`))
+    assert.match(inspected, new RegExp(String.raw`DeepCRM · Sales · Records\n- crm_record_delete `
+      + String.raw`\| registryId=[0-9a-f-]+ \| explicit \| granted\n- crm_record_get `
+      + String.raw`\| registryId=[0-9a-f-]+ \| standard \| on`))
     assert.ok(inspected.indexOf('DeepCRM · Sales · Schema') < inspected.indexOf('DeepCRM · Sales · Records'),
       'groups in DeepCRM\'s order')
 
     const catalogue = (await runAgentToolCatalogTool(owner, {})).outputPreview
-    assert.match(catalogue, /DeepCRM · Sales · Records \(2 tools\) \| 1 standard: on by default, set false by registry id to disable \| 1 explicit: off until an organisation owner grants them/)
+    assert.match(catalogue, new RegExp(String.raw`DeepCRM · Sales · Records \(2 tools\) `
+      + String.raw`\| 1 standard: on by default, set false by registry id to disable `
+      + String.raw`\| 1 explicit: off until an organisation owner grants them`))
     assert.doesNotMatch(catalogue, /- crm_record_get \| key=/, 'DeepCRM rows are read by group, never one by one')
 
-    // A member who cannot see the team's connector cannot grant it, as for any connector.
+    // An owner standing in another team cannot grant this team's connector.
     const outsider = await prisma.user.create({ data: { displayName: 'Outsider', email: `outsider-${randomUUID()}@example.test` } })
     await prisma.organizationMember.create({ data: { organizationId: seed.organizationId, userId: outsider.id, role: 'owner' } })
+    const siblingProject = await prisma.project.create({ data: {
+      name: 'Other team', organizationId: seed.organizationId,
+    } })
+    const sibling = await prisma.team.create({ data: { name: 'Other team', projectId: siblingProject.id } })
+    await prisma.project.update({ where: { id: siblingProject.id }, data: { teamId: sibling.id } })
     try {
-      const refused = await refusal(runAgentToolAccessSetTool(contextFor(prisma, seed, outsider.id), {
+      const siblingContext = contextFor(prisma, seed, outsider.id)
+      siblingContext.actorContext.tenant.teamId = sibling.id as typeof siblingContext.actorContext.tenant.teamId
+      const refused = await refusal(runAgentToolAccessSetTool(siblingContext, {
         agentId: seed.agentId, enabled: true, toolRegistryEntryIds: [id('crm_record_delete')],
       }))
       assert.equal(refused, 'This connection is outside your accessible scope.')

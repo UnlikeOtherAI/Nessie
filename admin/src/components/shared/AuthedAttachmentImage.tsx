@@ -50,7 +50,7 @@ export const useAuthedImage = (
     let held = false
     const headers = new Headers()
     if (token) headers.set('authorization', `Bearer ${token}`)
-    fetch(`${getBaseUrl()}${path}`, { headers, signal: context.signal })
+    fetch(`${getBaseUrl()}${path}`, { cache: 'no-store', headers, signal: context.signal })
       .then(async (response) => {
         if (!response.ok) {
           if (!cancelled) {

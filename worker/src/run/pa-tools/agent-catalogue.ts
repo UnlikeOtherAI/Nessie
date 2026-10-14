@@ -1,13 +1,13 @@
+import { loadAgentToolCatalogForActor } from '@nessie/mcp-manage'
 import { z } from 'zod'
 import {
   deepCrmCatalogueGroupLines,
   isDeepCrmCatalogueEntry,
-  loadAgentToolCatalog,
   type AgentToolCatalogEntry,
   type AgentToolCatalogRestrictedEntry,
 } from '@nessie/team-admin'
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from '../tool-types.js'
-import { resolveActingMember } from './access.js'
+import { resolveLiveActingMember } from './access.js'
 import { formatSection } from './tool-output.js'
 
 const AgentToolCatalogInputSchema = z.object({
@@ -56,12 +56,12 @@ export const runAgentToolCatalogTool = async (
   const args = AgentToolCatalogInputSchema.parse(input)
   // Membership is re-read even for a read-only tool: a deactivated person gets
   // nothing, the same refusal the API makes.
-  const member = await resolveActingMember(context)
+  const member = await resolveLiveActingMember(context)
 
   // DeepCRM's rows are read by team and DeepCRM group with their access
   // classes, as the Agent Designer's catalogue block reads them
   // (`deepCrmCatalogueGroupLines`), never one by one among the connectors.
-  const catalogue = await loadAgentToolCatalog(context.prisma, { organizationId: member.organizationId })
+  const catalogue = await loadAgentToolCatalogForActor(context.prisma, member.actorContext)
 
   const needle = args.query?.toLowerCase()
   const matches = <T extends AgentToolCatalogEntry>(entries: T[]): T[] =>
