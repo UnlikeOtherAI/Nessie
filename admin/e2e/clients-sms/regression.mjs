@@ -24,7 +24,7 @@ try {
       await h.goto('/comms/conversations/' + fixture.ids.conversation)
       await page.getByRole('textbox', { name: 'Reply', exact: true }).fill('Email regression: launch date confirmed.')
       assert.equal(await page.getByTestId('sms-segments').count(), 0)
-      await page.getByRole('button', { name: 'Send', exact: true }).click()
+      await page.getByRole('button', { name: 'Send as is', exact: true }).click()
       await page.getByText('Reply sent.', { exact: true }).waitFor()
       const sent = h.posted('POST', '/conversations/' + fixture.ids.conversation + '/replies').at(-1)
       assert.equal(sent.body, 'Email regression: launch date confirmed.')
