@@ -423,6 +423,20 @@ public metadata. Foreground leases survive background withdrawal; old grants
 cannot return after re-enabling. These deterministic tests do not prove an
 installed background provider journey.
 
+The shared account console's focused rendering journey passed 28 combinations
+of both native transports, all seven locales and 390/1280-pixel widths on Minis.
+It covers explicit keyboard sign-in, background withdrawal and re-enabling with
+fresh revisions, selected-connection public operations and closure without
+implicit disconnect. Czech mobile and German desktop screenshots were inspected.
+
+At `119cf7dd1`, dictator passed strict SwiftLint, compiled the macOS app with
+signing disabled and passed all 102 XCTest cases. The follow-up native helper at
+`842ad1822` passed 21 macOS cases, including actual boot/birth generation and
+unsigned publisher rejection. Windows native helper verification on Minis
+passed 23 unit and five Job Object integration cases; the tray passed 39 cases.
+These native facts do not establish complete platform activation or a signed
+macOS installation. No macOS certificate or ad-hoc signing was used.
+
 The local headless `@nessie/admin test:e2e:personal-automation` journey verifies
 the existing trigger detail permission controls in all seven locales at 390 and
 1280 pixels. On 2026-10-14, all 70 checks passed, including keyboard activation,
