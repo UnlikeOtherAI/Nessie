@@ -49,9 +49,9 @@ type DesignerChatProps = {
   pageContext?: DesignerPageContext
 }
 
-/** "a, b and c": the page's actions as the end of one sentence. */
-const joinActions = (actions: readonly string[]): string =>
-  actions.length <= 1 ? actions.join('') : `${actions.slice(0, -1).join(', ')} and ${actions.at(-1) ?? ''}`
+/** "a, b and c": the page's actions as the end of one sentence, joined as the reader's language joins a list. */
+const joinActions = (actions: readonly string[], language: string): string =>
+  new Intl.ListFormat(language, { style: 'long', type: 'conjunction' }).format(actions)
 
 const ThinkingIndicator = ({ status }: { status: string | null }) => (
   <div
@@ -91,7 +91,7 @@ export const DesignerChat = ({
   thinking,
   pageContext,
 }: DesignerChatProps) => {
-  const { t } = useTranslation('agents')
+  const { i18n, t } = useTranslation('agents')
   const { token } = useAuthSession()
   const agentDesigner = useAgentDesignerAgent()
   const designer = identity ? identity.agent : agentDesigner
@@ -198,7 +198,7 @@ export const DesignerChat = ({
                 ? [
                     t('designer.chat.pageIntro', pageContext),
                     pageContext.actions.length > 0
-                      ? t('designer.chat.pageAction', { action: joinActions(pageContext.actions) })
+                      ? t('designer.chat.pageAction', { action: joinActions(pageContext.actions, i18n.language) })
                       : t('designer.chat.pageExplain'),
                   ].join('\n\n')
                 : guidedCreation
