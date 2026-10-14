@@ -167,3 +167,29 @@ intentionally invalidate history, so a zero-request count is not its contract.
 Changed-file lint, test discovery and whitespace checks passed; final combined
 Turbo/typecheck remains queued. No live UOA/provider, database, native build or
 production verification is claimed.
+
+## Team-only directory consumer (N08)
+
+The existing picker derives local/supplemental rows from selectableTeams and
+ordinary SSO rows from uoaTeams. It never reconstructs team doorways from a
+project membership tree. Names and audience flags remain live memory data.
+The optional Team.projectId represents only an explicit placement request;
+team-only selections omit it. Response-loss recovery compares any requested
+project with the authoritative returned session context. Existing account,
+SSO, organisation-wide and invitation surfaces remain the owning doorways.
+
+Maxis focused directory/account/recovery tests passed (17 tests, zero skips).
+The headless `pnpm --filter @nessie/admin test:e2e:audit-teams` journey passed
+desktop and phone: canonical named teams with empty visible project membership,
+denied target admission retaining the original team, retry on the same row,
+exact project-omitted request JSON, and a second signed-in account's current
+team without an extra placement write. Eight settled screenshots were visually
+inspected under the external team-directory evidence folder.
+
+This journey drives the real app against controlled HTTP responses, not a live
+API/UOA provider. Its existing NESSIE_AGENT_EMAIL_E2E_FIXTURE=1 dev flag aliases
+workspace schemas/client sources so stale built declarations cannot strip the
+new DTO. Other flag effects only select an unused fixture prebundle/build entry;
+no product behavior reads it. No production build or compiler ran for this
+journey. Final built-declaration/Turbo checks and integrated server admission
+proof remain queued; backend source belongs to the identity branch.

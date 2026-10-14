@@ -12,11 +12,11 @@ import type { Team } from '../src/lib/teams.js'
 import { createSessionQueryBoundary } from '../src/providers/auth-session-query-reset.js'
 
 const source: Team = {
-  active: true, label: 'Alpha', organizationId: 'org-a', projectId: '',
+  active: true, label: 'Alpha', organizationId: 'org-a',
   teamId: 'team-a', uoaTeam: true,
 }
 const target: Team = {
-  active: false, label: 'Beta', organizationId: 'org-b', projectId: '',
+  active: false, label: 'Beta', organizationId: 'org-b',
   teamId: 'team-b', uoaTeam: true,
 }
 
@@ -75,6 +75,16 @@ test('ambiguous conflict reports the team returned by reconciliation', async () 
   })
   assert.equal(result.outcome, 'failed')
   if (result.outcome === 'failed') assert.match(result.message, /still in Alpha/)
+})
+
+test('response-loss recovery verifies an explicitly requested project against the admitted session', async () => {
+  for (const projectId of ['local-project', 'another-project']) {
+    const result = await recoverTeamSwitchFailure({
+      currentTeam: source, error: new TypeError('response lost'), reconcileSession: async () => payload(target),
+      targetTeam: { ...target, projectId },
+    })
+    assert.equal(result.outcome, projectId === 'local-project' ? 'switched' : 'failed')
+  }
 })
 
 test('unavailable target refreshes the directory and reports the current team', async () => {
