@@ -55,10 +55,11 @@ export const prepareScheduledKnowledgeReview = async (
   await prisma.message.create({ data: { threadId: watch.targetThreadId, role: 'user', userId: scope.userId,
     content: 'PUBLIC_PROJECT_HISTORY: Project decisions should use the published baseline.' } })
   const vector = [1, ...Array<number>(EMBEDDING_DIMENSIONS - 1).fill(0)]
-  const thoughts = await Promise.all(['PUBLIC_PROJECT_MEMORY', privateMarkers[2]!].map(content =>
+  const thoughts = await Promise.all(['PUBLIC_PROJECT_MEMORY', privateMarkers[2]!].map((content, index) =>
     prisma.thought.create({ data: { content, contentHash: randomUUID(), ownerId: scope.agentId, ownerType: 'agent',
       organizationId: scope.organizationId, projectId: scope.projectId, teamId: scope.teamId,
-      audienceId: scope.organizationId, audienceType: 'organization', visibility: 'organization',
+      audienceId: index === 0 ? scope.projectId : scope.organizationId,
+      audienceType: index === 0 ? 'project' : 'organization', visibility: index === 0 ? 'project' : 'organization',
       embeddingModel: 'test-embedding', dims: EMBEDDING_DIMENSIONS, importance: 0.9 } })))
   for (const thought of thoughts) await pipeline.pool.query('UPDATE thoughts SET embedding = $1::vector WHERE id = $2',
     [`[${vector.join(',')}]`, thought.id])
