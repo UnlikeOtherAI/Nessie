@@ -9,7 +9,7 @@ import {
   type UserSseConnection,
 } from './notification-delivery.js'
 import { defaultFanOutLogger, type RealtimeFanOutLogger } from './watermark.js'
-import type { RealtimeGapReason } from './sse-frames.js'
+import { endSseResponse, type RealtimeGapReason } from './sse-frames.js'
 
 /**
  * Reading a registered connection up to the head of the log, from its own
@@ -132,7 +132,7 @@ export const createConnectionHydration = (input: {
       connection.authorityInterrupted = true
       connection.pending = []
       connection.hydrating = false
-      connection.response.end?.()
+      endSseResponse(connection.response)
       return false
     }
     const requestGap = async (next: RealtimeGapReason): Promise<boolean> => {
