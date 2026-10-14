@@ -50,61 +50,61 @@ Each writer owns a dedicated `.worktrees/sol-audit-fixes-<scope>-20261014` check
 ## Nessie issues
 
 - [ ] **N-01 — Paired MCP credentials skip live UOA revocation and role checks**
-  - Priority / evidence: P1; Source-backed. Owner: N-identity. Status: assigned; validation and implementation in progress.
+  - Priority / evidence: P1; Source-backed. Owner: N-identity. Status: coherent identity source series reviewed and integrated/pushed through 1dcf18c58 (base b65ad07d9 plus follow-ups). Changed-source lint and earlier prerequisites passed on Maxis; the new API/worker database gate, required worker rebuild and combined acceptance remain queued. No closure inferred from source integration.
   - Source: `api/src/services/mcp-agent/agent-credential.ts:178`; `api/src/lib/global-auth-hook.ts:140`.
   - Usability acceptance: Revoke upstream authority with unchanged local rows; legitimate paired sessions remain independent of browser logout.
   - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
 
 - [ ] **N-02 — Existing realtime streams outlive upstream revocation**
-  - Priority / evidence: P1; Source-backed. Owner: N-identity, with document SSE integration owned by N-boundaries. Status: source checkpoint 4e40ffdf4 reviewed for user/thread/WS/live/replay gates; parent holds integration pending source follow-ups and runtime verification. Temporary authority failure suppresses events, but catch-up after recovery still needs proof because hydration advances its watermark across refused events. Owner assigned an outage-to-recovery regression or explicit recovery signal. Document lane must share the same original identity/selected-team admission.
+  - Priority / evidence: P1; Source-backed. Owner: N-identity, with document SSE integration owned by N-boundaries. Status: identity live/replay/WS source and outage-watermark corrections reviewed/integrated through 1dcf18c58; matched failed scopes close transport for re-admission without consuming unread replay. New recovery regressions remain unrun. Document original-proof checkpoint b2f5395eb has passing owner focused cases, but EOF/reconnect bootstrap follow-up and coherent parent integration remain pending.
   - Source: `api/src/routes/events.ts:70`; `api/src/realtime/delivery-entitlements.ts:104`.
   - Usability acceptance: Revoked streams stop disclosing events; valid subscriptions reconnect without unnecessary interruption.
   - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
 
 - [ ] **N-03 — Durable UOA profile and membership mirrors remain authoritative consumers**
-  - Priority / evidence: P1; Source-backed. Owner: N-identity. Status: UOA U3 self-profile/exact-org display and U1 purpose-bound standing source contracts are committed and relayed; real PostgreSQL/HTTP, full invalidation coverage and provisioning acceptance remain pending. Identity is preparing API-backed readers and an ordered neutralization migration; durable mirror retirement is not implemented. Browser identity/directory persistence retirement is separately in progress with N-admin; no fallback identity store authorized.
+  - Priority / evidence: P1; Source-backed. Owner: N-identity. Status: browser profile/directory projection retirement 619d951c6 reviewed/integrated as 326cb83c6 with owner focused/cache browser evidence; durable backend retirement is still unimplemented. Inventory 68a18946e integrated70dff9e3b. U3/U1 adapters, exact-org historical avatar byte relay and self assertion are required before neutralization migration; current domain-only avatar relay is not the accepted contract. No duplicate-store fallback authorized.
   - Source: `api/prisma/schema.prisma:1335`; `api/src/services/team-principal.ts:116`; `api/src/services/uoa-profile-mirror.ts:38`.
   - Usability acceptance: Migrate to API-backed identity without losing authorship, team selection, product permissions or unbound local-install support.
   - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
 
 - [ ] **N-04 — PA people search selects hidden system team and falls back to stale profiles**
-  - Priority / evidence: P2; Source-backed. Owner: N-identity. Status: assigned; validation and implementation in progress.
+  - Priority / evidence: P2; Source-backed. Owner: N-identity. Status: coherent identity source series reviewed and integrated/pushed through 1dcf18c58 (base b65ad07d9 plus follow-ups). Changed-source lint and earlier prerequisites passed on Maxis; the new API/worker database gate, required worker rebuild and combined acceptance remain queued. No closure inferred from source integration.
   - Source: `worker/src/run/pa-tools/people.ts:153`; `packages/team-admin/src/personal-assistant-home.ts:44`.
   - Usability acceptance: Current authorised people remain searchable; deactivated members disappear; upstream failure is recoverable and visible.
   - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
 
 - [ ] **N-05 — Local password changes leave paired MCP credentials valid**
-  - Priority / evidence: P2; Source-backed. Owner: N-identity. Status: assigned; validation and implementation in progress.
+  - Priority / evidence: P2; Source-backed. Owner: N-identity. Status: coherent identity source series reviewed and integrated/pushed through 1dcf18c58 (base b65ad07d9 plus follow-ups). Changed-source lint and earlier prerequisites passed on Maxis; the new API/worker database gate, required worker rebuild and combined acceptance remain queued. No closure inferred from source integration.
   - Source: `api/src/routes/auth-security.ts:184`; `api/src/services/mcp-agent/agent-credential.ts:194`.
   - Usability acceptance: Password security action invalidates intended credentials; routine single-session logout preserves independent pairing.
   - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
 
 - [ ] **N-06 — Voice reply polling omits team/UOA authority and returns blank replies**
-  - Priority / evidence: P2; Source-backed. Owner: N-identity. Status: assigned; validation and implementation in progress.
+  - Priority / evidence: P2; Source-backed. Owner: N-identity. Status: coherent identity source series reviewed and integrated/pushed through 1dcf18c58 (base b65ad07d9 plus follow-ups). Changed-source lint and earlier prerequisites passed on Maxis; the new API/worker database gate, required worker rebuild and combined acceptance remain queued. No closure inferred from source integration.
   - Source: `api/src/routes/voice-conversation.ts:197`; `packages/runtime/src/uoa-live-entitlements.ts:218`.
   - Usability acceptance: Valid UOA voice callers receive replies; unauthorized callers remain denied. Earlier suspected disclosure leak was falsified.
   - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
 
 - [ ] **N-07 — Auth me returns stale locally projected roles**
-  - Priority / evidence: P2; Source-backed. Owner: N-identity. Status: assigned; validation and implementation in progress.
+  - Priority / evidence: P2; Source-backed. Owner: N-identity. Status: coherent identity source series reviewed and integrated/pushed through 1dcf18c58 (base b65ad07d9 plus follow-ups). Changed-source lint and earlier prerequisites passed on Maxis; the new API/worker database gate, required worker rebuild and combined acceptance remain queued. No closure inferred from source integration.
   - Source: `api/src/services/auth.ts:357`; `api/src/services/request-admission.ts:123`.
   - Usability acceptance: Promotions reveal permitted controls and demotions remove them using the same live decision as API admission.
   - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
 
 - [ ] **N-08 — Auth me exposes projects outside the selected team**
-  - Priority / evidence: P2; Source-backed. Owner: N-identity. Status: assigned; validation and implementation in progress.
+  - Priority / evidence: P2; Source-backed. Owner: N-identity. Status: backend selected-team project directory plus selectableTeams and optional-project switch contracts reviewed/integrated b65ad07d9/643f9387f. Frontend team-only doorways and final live authorization/browser gate remain pending with identity/admin owners.
   - Source: `api/src/services/auth.ts:103`; `api/src/services/auth.ts:418`.
   - Usability acceptance: Team chooser remains usable while project metadata follows the selected-team boundary.
   - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
 
 - [ ] **N-09 — Presence exposes sibling teams' activity and status text**
-  - Priority / evidence: P2; Source-backed. Owner: N-identity. Status: checkpoint 4e40ffdf4 adds team-keyed presence and owner-private legacy status templates; parent source review pending completion and runtime gate queued. Parent assigned revalidation of saved targets when a legacy template is activated, plus concurrent team adoption and scheduler/worker consumer checks; no inferred legacy team or destructive template cleanup.
+  - Priority / evidence: P2; Source-backed. Owner: N-identity. Status: team-keyed presence, owner-private legacy templates, shared parent-status locks across rule writers and activation, reload/target validation and conditional adoption reviewed/integrated through cb54c6f69. New concurrency/database regressions authored but unrun; scheduler/worker and aggregate acceptance remain pending.
   - Source: `api/src/services/presence.ts:212`; `api/src/routes/presence.ts:39`.
   - Usability acceptance: Show legitimate same-team presence without another team's status; preserve users in multiple teams correctly.
   - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
 
 - [ ] **N-10 — Admin overview discloses sibling-team DeepCRM health**
-  - Priority / evidence: P2; Source-backed. Owner: N-identity. Status: assigned; validation and implementation in progress.
+  - Priority / evidence: P2; Source-backed. Owner: N-identity. Status: coherent identity source series reviewed and integrated/pushed through 1dcf18c58 (base b65ad07d9 plus follow-ups). Changed-source lint and earlier prerequisites passed on Maxis; the new API/worker database gate, required worker rebuild and combined acceptance remain queued. No closure inferred from source integration.
   - Source: `api/src/services/admin-overview.ts:100`; `admin/src/components/features/overview/overview-rows.ts:87`.
   - Usability acceptance: Current-team health remains actionable; sibling-team identifiers and counts are absent.
   - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
@@ -234,7 +234,7 @@ Each writer owns a dedicated `.worktrees/sol-audit-fixes-<scope>-20261014` check
   - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
 
 - [ ] **N-29 — Live permission changes bypass content-cache reset**
-  - Priority / evidence: P2; Source-backed; narrow module check only. Owner: N-admin. Status: checkpoint 9c3cd57d5 reviewed and integrated/pushed as 55539dad7. Owner local unit/UI/typecheck/headless evidence passed; combined integration and required CI acceptance remain pending.
+  - Priority / evidence: P2; Source-backed; narrow module check only. Owner: N-admin. Status: initial55539dad7 and follow-up326cb83c6 source integrated. Known legacy identity namespaces are sanitized without activating other accounts or changing drafts. Owner reports54focused unit/2render and desktop/phone cache journeys passed; latest Turbo/typecheck and combined CI acceptance pending.
   - Source: `admin/src/providers/AuthSessionProvider.tsx:331`; `admin/src/lib/read-query-cache.ts:97`.
   - Usability acceptance: Revoked cached content clears; unrelated valid data and normal navigation do not become blank or endlessly refetch.
   - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
@@ -302,7 +302,7 @@ Each writer owns a dedicated `.worktrees/sol-audit-fixes-<scope>-20261014` check
   - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
 
 - [ ] **N-40 — Voice-device credentials may use stale local authority**
-  - Priority / evidence: Source-backed by implementation owner; verifier relies on local subject/epoch and role. Owner: N-identity. Status: implementing live admission; runtime regression pending.
+  - Priority / evidence: Source-backed by implementation owner; verifier relies on local subject/epoch and role. Owner: N-identity. Status: coherent identity source series reviewed and integrated/pushed through 1dcf18c58 (base b65ad07d9 plus follow-ups). Changed-source lint and earlier prerequisites passed on Maxis; the new API/worker database gate, required worker rebuild and combined acceptance remain queued. No closure inferred from source integration.
   - Source: `api/src/services/voice/voice-device-credential.ts:192`.
   - Usability acceptance: Trace downstream Ledger/disclosure checks before changing behavior; valid voice pairing must remain functional.
   - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
@@ -356,13 +356,13 @@ Each writer owns a dedicated `.worktrees/sol-audit-fixes-<scope>-20261014` check
   - Integration checkpoint: agent 7a74cd57a incorporated as c6d75b467. API focused run was 93/102; corrected rerun and issue-specific acceptance remain pending. See the progress log and boundary verification guide for limitations.
 
 - [ ] **N-48 — Agent cloning omits voiceName while copying speaking style**
-  - Priority / evidence: P3; source-confirmed omission and voice standard requires both per-agent settings. Owner: N-identity. Status: implementing curated voice copy alongside speaking style; nontransferable personal consent stays excluded.
+  - Priority / evidence: P3; source-confirmed omission and voice standard requires both per-agent settings. Owner: N-identity. Status: coherent identity source series reviewed and integrated/pushed through 1dcf18c58 (base b65ad07d9 plus follow-ups). Changed-source lint and earlier prerequisites passed on Maxis; the new API/worker database gate, required worker rebuild and combined acceptance remain queued. No closure inferred from source integration.
   - Source: `api/src/services/agent-management.ts:63`; `packages/team-admin/src/agent-create.ts:292`.
   - Usability acceptance: Retain curated voice and speaking style in clones, preserving the existing prohibition on transferring personal provider/host consent; verify the actual clone result without adding UI.
   - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
 
 - [ ] **N-49 — Worker DM recipient selection checks local organisation membership**
-  - Priority / evidence: Triage; Unverified. Owner: N-identity. Status: assigned; validation and implementation in progress.
+  - Priority / evidence: Triage; Unverified. Owner: N-identity. Status: coherent identity source series reviewed and integrated/pushed through 1dcf18c58 (base b65ad07d9 plus follow-ups). Changed-source lint and earlier prerequisites passed on Maxis; the new API/worker database gate, required worker rebuild and combined acceptance remain queued. No closure inferred from source integration.
   - Source: `Worker PA message destination/delivery`; `identity report`.
   - Usability acceptance: Keep permitted recipients reachable and reject revoked/out-of-scope delivery using full surrounding guards.
   - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
@@ -382,7 +382,7 @@ Each writer owns a dedicated `.worktrees/sol-audit-fixes-<scope>-20261014` check
   - Integration checkpoint: agent 7a74cd57a incorporated as c6d75b467. API focused run was 93/102; corrected rerun and issue-specific acceptance remain pending. See the progress log and boundary verification guide for limitations.
 
 - [ ] **N-52 — Browser-cookie imports may cross selected-team scope**
-  - Priority / evidence: Source-confirmed selected-team omission by implementation owner; runtime exploit not asserted. Owner: N-identity. Status: implementing route and stored-offer daemon rechecks; verification pending.
+  - Priority / evidence: Source-confirmed selected-team omission by implementation owner; runtime exploit not asserted. Owner: N-identity. Status: coherent identity source series reviewed and integrated/pushed through 1dcf18c58 (base b65ad07d9 plus follow-ups). Changed-source lint and earlier prerequisites passed on Maxis; the new API/worker database gate, required worker rebuild and combined acceptance remain queued. No closure inferred from source integration.
   - Source: `API security late report`; `browser import authorization`.
   - Usability acceptance: Preserve exact account/browser ownership and selected-team isolation without losing legitimate imports.
   - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
@@ -461,20 +461,20 @@ Each writer owns a dedicated `.worktrees/sol-audit-fixes-<scope>-20261014` check
   - Closure evidence: pending corrected scoped commit, passing deterministic overlap/rollback/attachment tests, integration and required CI.
 
 - [ ] **N-64 — StrictMode effect replay clears hydrated product reads**
-  - Priority / evidence: P2; N-admin reproduced a reload with held board requests losing hydrated entries; parent confirmed source path. Owner: N-admin. Status: owner reports corrected desktop/phone cache journey and one focused StrictMode/retirement rendering regression passed with zero skips, plus 14 cache checks on Maxis. Parent checkpoint review and final validation/integration pending; no closure.
+  - Priority / evidence: P2; N-admin reproduced a reload with held board requests losing hydrated entries; parent confirmed source path. Owner: N-admin. Status: 619d951c6 reviewed/integrated326cb83c6. Owner54focused unit/2render and desktop/phone held-board reload journeys passed0skip on Maxis. Parent inspected phone cached-board screenshot and lifecycle source; final Turbo/typecheck and combined CI pending.
   - Source: `admin/src/providers/TeamQueryProvider.tsx` render-time cache activation and ordinary effect cleanup `client.clear()`; `admin/src/lib/read-query-cache.ts` same-scope activation early return.
   - Failure: React StrictMode replays effect cleanup after render-time hydration, clearing the query client; the next setup does not hydrate again and the same scope prevents reactivation. Saved product reads fail to appear while their network refresh is pending. This is distinct from UOA-owned projection retirement in N-03/N-29.
   - Usability acceptance: unchanged-owner effect replay and reload retain authorized product reads; real logout/account/team retirement still synchronously clears/fences old state and subscriptions. Preserve drafts and sanitized product bytes, without restoring durable identity projections or claiming a fully offline directory.
   - Closure evidence: parent source-confirmed; owner browser reproduction reported. Focused lifecycle/retirement tests, headless before/after evidence, reviewed checkpoint, integration and required CI pending.
 
 - [ ] **N-65 — Cold Channels sidebar reports empty data while reads are pending**
-  - Priority / evidence: P2; source-confirmed by parent during N-admin browser verification. Owner: N-admin. Status: assigned existing loading/error/retry state correction; runtime before/after evidence pending.
+  - Priority / evidence: P2; source-confirmed by parent during N-admin browser verification. Owner: N-admin. Status: 619d951c6 loading/error source reviewed/integrated326cb83c6. Parent found browser evidence gap: desktop-directory-retry screenshot still shows sidebar Loading while the separate thread pane has Retry; unscoped first-Retry assertion can pass the wrong control. Owner assigned sidebar-group-scoped failure/retry/recovery assertions and settled screenshot before acceptance.
   - Source: `admin/src/layouts/admin-shell/channels-menu/buildChannelsMenuModel.tsx` sets projects/channels items to status ready and derives empty notes from fallback arrays without query state.
   - Usability acceptance: distinguish pending, failed and successfully empty canonical reads. Preserve current navigation and retry recovery; show no false empty organisation/team and no stale identity fallback.
   - Closure evidence: parent source review and owner observation; focused model/render checks, held-network/error/recovery desktop and phone journey, checkpoint/integration and required CI pending.
 
 - [ ] **N-66 — Assigned tickets appear unassigned while a human name is unresolved**
-  - Priority / evidence: P2; source-confirmed presentation defect exposed by identity-cache retirement. Owner: N-admin. Status: assigned truthful pending-identity presentation; no closure.
+  - Priority / evidence: P2; source-confirmed presentation defect exposed by identity-cache retirement. Owner: N-admin. Status: 619d951c6 reviewed/integrated326cb83c6; stable assignee reference preserves neutral localized assignment until canonical name returns. Owner focused rendering and delayed-name browser checks passed; parent inspected phone pending-assignee screenshot. Final Turbo/typecheck/combined acceptance pending.
   - Source: `admin/src/components/features/projects/kanban/ticket-meta.tsx` TicketAssigneePill accepts name/delegation/provider display but ignores stable assigneeUserId and maps a null name to Unassigned.
   - Usability acceptance: a present assignee reference stays visibly assigned while canonical name hydration is pending; use localized neutral wording, restore the current authorized name when available, and preserve genuinely unassigned, delegated and provider-person cases. Never persist a duplicate identity to fix the label.
   - Closure evidence: source review complete; focused presentation checks, headless delayed-name recovery evidence, checkpoint/integration and required CI pending.
@@ -726,6 +726,9 @@ Each writer owns a dedicated `.worktrees/sol-audit-fixes-<scope>-20261014` check
 The original request for an exhaustive audit remains incomplete: enumeration is not inspection. The implementation pass fixes/triages the reported issues; it must not claim that every repository file has been reviewed. Source report coverage includes thousands of enumerated paths with only subsets read in depth. Native consumers, some provider/invitation/lifecycle paths, migrations and end-to-end adversarial model flows remain explicit audit gaps unless a relevant fix validates them.
 
 ## Progress log
+
+- 2026-10-14 21:56 UTC: Parent reviewed/integrated/pushed admin619d951c6 as326cb83c6 and identity4e40ffdf4->b65ad07d9,43ea0b05f->643f9387f,68a18946e->70dff9e3b,de39f8535->6f46a5bf0,bc6cb09fa->cb54c6f69,dae1762a3->1dcf18c58. Turbo conflict preserves all audit/workflow/identity tasks. Maxis parent Markdown882docs/test-discovery2886files41packages/whitespace passed; parent has no installed integration dependencies, so no combined runtime pass claimed. Parent inspected phone cached-board and desktop directory-failure screenshots; N65 evidence was too broad and needs sidebar-scoped Retry verification. Read-cache harness hardcoded Windows evidence path assigned portable homedir correction. Boundary latest expanded gate190/191API,16worker,11knowledge,7client passed with0skips; one duplicate-connection fixture failure remains and document EOF recovery is pending. Workflow/boundary heavy releases requested, not yet confirmed; no reallocation assumed. UOA API c313a28a source checkpoint and53server-free tests8files reported, actual PostgreSQL/HTTP/build still queued. All104issues retained,1closed103open.
+
 
 - 2026-10-14 21:49 UTC correction: Boundary reread its saved first worker log: the earlier failed subset was 12 passed/three failed/zero skipped, 15 total, not 15 passed plus three failed. Earlier entries preserve the contemporaneous report; this corrects the accepted evidence. The current corrected worker gate is verified as 16 passed/zero failed/zero skipped, 16 total.
 
