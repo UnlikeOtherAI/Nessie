@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { classifySmtpRefusal, type SmtpRefusal } from '../src/smtp-refusal.js'
+import { classifySmtpRefusal, statusNamesDeadAddress, type SmtpRefusal } from '../src/smtp-refusal.js'
 import type { SmtpStage } from '../src/smtp.js'
 
 /**
@@ -43,6 +43,16 @@ const cases: Array<[SmtpStage, number, string | null, SmtpRefusal, string]> = [
   ['body', 550, '5.1.1', 'notNow', 'a body refusal is never read as an address'],
   ['body', 552, '5.3.4', 'notNow', 'message too big'],
 ]
+
+test('a notification is held to the same list of statuses as a reply', () => {
+  for (const status of ['5.1.1', '5.1.2', '5.1.3', '5.1.6', '5.1.10', '5.2.1']) {
+    assert.equal(statusNamesDeadAddress(status), true, status)
+  }
+  // A full mailbox, a sender who fails authentication, a provider's own detail, a temporary failure, nothing.
+  for (const status of ['5.2.2', '5.7.26', '5.1.90', '5.4.1', '4.1.1', '5.0.0', '', null, undefined]) {
+    assert.equal(statusNamesDeadAddress(status), false, String(status))
+  }
+})
 
 for (const [stage, code, enhanced, expected, why] of cases) {
   test(`${stage} ${code} ${enhanced ?? '(no status)'} is ${expected}: ${why}`, () => {

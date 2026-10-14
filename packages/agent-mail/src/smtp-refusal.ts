@@ -28,6 +28,16 @@ export type SmtpRefusal =
  */
 const ADDRESS_GONE: ReadonlySet<string> = new Set(['5.1.1', '5.1.2', '5.1.3', '5.1.6', '5.1.10', '5.2.1'])
 
+/**
+ * Whether an RFC 3463 status says the address itself takes no mail — the one
+ * reading that justifies never writing to it again. A server's reply and a
+ * delivery-status notification are held to the same list: a permanent status
+ * of any other kind (`5.7.x` for a sender who fails authentication, `5.2.2`
+ * for a full mailbox) is true of the message, not of the person.
+ */
+export const statusNamesDeadAddress = (status: string | null | undefined): boolean =>
+  status != null && ADDRESS_GONE.has(status)
+
 export const classifySmtpRefusal = (
   refusal: Pick<SmtpError, 'code' | 'enhanced' | 'stage'>,
 ): SmtpRefusal => {
@@ -42,7 +52,7 @@ export const classifySmtpRefusal = (
     const mailbox = subject === '1' || subject === '2' || (refusal.enhanced === null && refusal.code === 450)
     return mailbox ? 'recipientUnavailable' : 'notNow'
   }
-  if (refusal.enhanced !== null && ADDRESS_GONE.has(refusal.enhanced)) return 'recipientGone'
+  if (statusNamesDeadAddress(refusal.enhanced)) return 'recipientGone'
   // The mailbox exists and would not take this message: full, or too big for it.
   return subject === '2' ? 'recipientUnavailable' : 'recipientRefused'
 }

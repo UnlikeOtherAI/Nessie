@@ -1,4 +1,5 @@
 import { Prisma } from '@prisma/client'
+import { statusNamesDeadAddress } from '@nessie/agent-mail'
 import type { ConnectedMailMessage } from '@nessie/schemas'
 
 import { newsletterRecipientIdInText } from './newsletter-message.js'
@@ -32,9 +33,13 @@ export const recordNewsletterDeliveryReport = async (
   // a server that gave up says the message did not arrive.
   if (action !== 'failed' || !originalMessageId || !status) return 'ignored'
   const recipientId = newsletterRecipientIdInText(originalMessageId)
-  // RFC 3463: class 5 is permanent, class 4 is a failure that persisted until the server stopped.
-  const bounce = status.startsWith('5.') ? 'hard' : status.startsWith('4.') ? 'soft' : null
-  if (!recipientId || !bounce) return 'ignored'
+  if (!recipientId || !/^[45]\./.test(status)) return 'ignored'
+  // Hard, and so never written to again, only when the status names the
+  // address itself — the list the sender holds a server's own reply to. Any
+  // other failure is true of this message: a sender whose domain fails
+  // authentication is refused for good by every recipient's server at once,
+  // and that must not empty the team's list.
+  const bounce = statusNamesDeadAddress(status) ? 'hard' : 'soft'
 
   // One statement moves the row and its campaign's counts together. A row
   // counts as sent from the moment a server answered for it, so a bounce after

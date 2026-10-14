@@ -118,10 +118,10 @@ runDatabaseTest('a notification that a message was not delivered bounces its rec
   })
 })
 
-runDatabaseTest('a server that gave up for now bounces softly and skips nobody; one still trying is not a bounce', async () => {
+runDatabaseTest('only a status that names the address skips it; one still trying is not a bounce at all', async () => {
   await withNewsletter(async (fixture) => {
     const endpointId = await enroll(fixture)
-    const emails = ['slow@example.com', 'full@example.com']
+    const emails = ['slow@example.com', 'full@example.com', 'gmail-user@example.com']
     const campaign = await sentCampaign(fixture, emails)
 
     await arrive(fixture, endpointId, [
@@ -134,14 +134,23 @@ runDatabaseTest('a server that gave up for now bounces softly and skips nobody; 
         action: 'failed', diagnostic: 'smtp; 452 4.2.2 Mailbox full',
         originalMessageId: campaign.messageIdOf('full@example.com'), status: '4.2.2',
       }),
+      // Refused for good — because of the sender's domain, which is true of every recipient there.
+      notification({
+        action: 'failed', diagnostic: 'smtp; 550 5.7.26 This mail is unauthenticated',
+        originalMessageId: campaign.messageIdOf('gmail-user@example.com'), status: '5.7.26',
+      }),
     ])
     let rows = await fixture.recipients(campaign.id)
     assert.equal(rows.get('slow@example.com')?.state, 'sent')
     assert.deepEqual([rows.get('full@example.com')?.state, rows.get('full@example.com')?.bounce], ['bounced', 'soft'])
-    assert.deepEqual(await countsOf(fixture, campaign.id), { bounced: 1, failed: 0, sent: 2 })
+    assert.deepEqual(
+      [rows.get('gmail-user@example.com')?.state, rows.get('gmail-user@example.com')?.bounce], ['bounced', 'soft'],
+      'it did not arrive, and the address is not written off for the sender\'s fault',
+    )
+    assert.deepEqual(await countsOf(fixture, campaign.id), { bounced: 2, failed: 0, sent: 3 })
     assert.equal(await fixture.prisma.newsletterSuppression.count({ where: { teamId: fixture.teamId } }), 0)
 
-    // The same address later fails for good: the soft bounce turns hard, and is counted once.
+    // The mailbox is later switched off: the soft bounce turns hard, is counted once, and only then is it skipped.
     await arrive(fixture, endpointId, [notification({
       action: 'failed', diagnostic: null, originalMessageId: campaign.messageIdOf('full@example.com'), status: '5.2.1',
     })])
@@ -150,7 +159,7 @@ runDatabaseTest('a server that gave up for now bounces softly and skips nobody; 
       [rows.get('full@example.com')?.bounce, rows.get('full@example.com')?.failure], ['hard', '5.2.1'],
       'with no words from the server, the status is what is known',
     )
-    assert.deepEqual(await countsOf(fixture, campaign.id), { bounced: 1, failed: 0, sent: 2 })
+    assert.deepEqual(await countsOf(fixture, campaign.id), { bounced: 2, failed: 0, sent: 3 })
     assert.equal(await fixture.prisma.newsletterSuppression.count({
       where: { email: 'full@example.com', kind: 'bounced', teamId: fixture.teamId },
     }), 1)

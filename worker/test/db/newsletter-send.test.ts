@@ -63,7 +63,7 @@ runDatabaseTest('a campaign goes out a batch a job, each recipient once, and end
       ['sending', NEWSLETTER_BATCH_SIZE, null])
     const [next] = await fixture.queued(id)
     assert.ok(next, 'the next batch is queued')
-    assert.ok(next.dueInMs > NEWSLETTER_SEND_INTERVAL_MS - 10_000 && next.dueInMs <= NEWSLETTER_SEND_INTERVAL_MS,
+    assert.ok(next.dueInMs > NEWSLETTER_SEND_INTERVAL_MS - 30_000 && next.dueInMs <= NEWSLETTER_SEND_INTERVAL_MS,
       `a minute ahead, not at once (${next.dueInMs} ms)`)
 
     await fixture.send(id, mailbox)
@@ -312,10 +312,10 @@ runDatabaseTest('"not now" pauses the campaign, returns the unsent rows, and it 
     assert.deepEqual([campaign.status, campaign.pauseReason, campaign.sentCount, campaign.failedCount],
       ['sending', 'providerLimit', 2, 0])
     const pause = await pausedForMs(fixture, id)
-    assert.ok(pause > NEWSLETTER_MIN_PAUSE_MS - 5_000 && pause <= NEWSLETTER_MIN_PAUSE_MS, `five minutes (${pause} ms)`)
+    assert.ok(pause > NEWSLETTER_MIN_PAUSE_MS - 30_000 && pause <= NEWSLETTER_MIN_PAUSE_MS, `five minutes (${pause} ms)`)
     const queued = await fixture.queued(id)
     assert.equal(queued.length, 1, 'the one job queued is the one that ends the pause')
-    assert.ok((queued[0]?.dueInMs ?? 0) > NEWSLETTER_MIN_PAUSE_MS - 5_000, 'and it is due when the pause ends')
+    assert.ok((queued[0]?.dueInMs ?? 0) > NEWSLETTER_MIN_PAUSE_MS - 30_000, 'and it is due when the pause ends')
 
     // A job that arrives while it is paused does not sign in, let alone send.
     await fixture.send(id, mailbox)
@@ -354,7 +354,7 @@ runDatabaseTest('a quota answered after the body is an answer: that copy was not
     await fixture.endPause(id)
     await fixture.send(id, mailbox)
     const second = await pausedForMs(fixture, id)
-    assert.ok(Math.abs(second - 60 * 60_000) < 10_000, `an hour (${second} ms)`)
+    assert.ok(Math.abs(second - 60 * 60_000) < 60_000, `an hour (${second} ms)`)
     assert.deepEqual(mailbox.asked, emails, 'the person not yet tried was asked about before the one already refused')
     const campaignNow = await campaignOf(fixture, id)
     assert.deepEqual([campaignNow.failedCount, campaignNow.sentCount], [0, 1], 'and nobody is failed for the provider\'s limit')

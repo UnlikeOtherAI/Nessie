@@ -112,7 +112,7 @@ export {
   type SmtpSession,
   type SmtpStage,
 } from './smtp.js'
-export { classifySmtpRefusal, type SmtpRefusal } from './smtp-refusal.js'
+export { classifySmtpRefusal, statusNamesDeadAddress, type SmtpRefusal } from './smtp-refusal.js'
 export { parseDeliveryReport, type DeliveryReport } from './delivery-report.js'
 
 export {
