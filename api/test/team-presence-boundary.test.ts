@@ -4,7 +4,7 @@ import test from 'node:test'
 import { PrismaClient } from '@prisma/client'
 import { getPresenceEntry, listOrganizationPresence, recordHeartbeat, setManualState } from '../src/services/presence.js'
 import {
-  createUserStatusRule, getUserStatus, listUserStatuses, setActiveUserStatus,
+  clearActiveUserStatus, createUserStatusRule, getUserStatus, listUserStatuses, setActiveUserStatus,
 } from '../src/services/user-statuses.js'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
@@ -50,6 +50,12 @@ dbTest('dual-team heartbeats and status text stay in their own team; legacy sche
     assert.equal((await listOrganizationPresence(prisma, org.id, teamB, [user.id]))[0]?.statusLabel,
       'Team B confidential status')
     assert.equal((await prisma.userStatusSchedule.findFirstOrThrow({ where: { statusId: legacy.id } })).enabled, true)
+    const activeLegacy = await prisma.userStatus.create({ data: { organizationId: org.id, userId: user.id,
+      label: 'Owner-private active template', isActive: true } })
+    await setActiveUserStatus(prisma, owner, activeLegacy.id)
+    assert.equal(await prisma.userStatus.count({ where: { organizationId: org.id, userId: user.id,
+      teamId: teamA, isActive: true } }), 1)
+    assert.equal((await prisma.userStatus.findUniqueOrThrow({ where: { id: privateB.id } })).isActive, true)
     const foreignTemplate = await prisma.userStatus.create({ data: { organizationId: org.id, userId: user.id,
       label: 'Saved foreign target', rules: { create: { scope: 'project', projectId: projectB.id,
         instructions: 'Owner saved rule' } } } })
@@ -90,6 +96,21 @@ dbTest('dual-team heartbeats and status text stay in their own team; legacy sche
         assert.equal(retained.rules[0]?.instructions, 'Saved team B target', 'the saved edit remains intact')
       }
     }
+    const alternatives = await Promise.all(['First', 'Second'].map((label) => prisma.userStatus.create({
+      data: { organizationId: org.id, userId: user.id, teamId: teamA, label },
+    })))
+    const sameTeamActivations = await Promise.allSettled(alternatives.map((status) =>
+      setActiveUserStatus(prisma, owner, status.id)))
+    assert.equal(sameTeamActivations.filter((outcome) => outcome.status === 'fulfilled').length, 2,
+      'same-team requests serialize into one active status without a unique-constraint failure')
+    assert.equal(await prisma.userStatus.count({ where: { organizationId: org.id,
+      userId: user.id, teamId: teamA, isActive: true } }), 1)
+    assert.equal(await prisma.userStatus.count({ where: { id: { in: alternatives.map((status) => status.id) } } }), 2)
+    await clearActiveUserStatus(prisma, owner)
+    assert.equal(await prisma.userStatus.count({ where: { organizationId: org.id,
+      userId: user.id, teamId: teamA, isActive: true } }), 0)
+    assert.equal(await prisma.userStatus.count({ where: { organizationId: org.id,
+      userId: user.id, teamId: teamB, isActive: true } }), 1, 'clearing this team cannot clear a sibling team')
   } finally {
     await prisma.organization.delete({ where: { id: org.id } })
     await prisma.user.delete({ where: { id: user.id } })

@@ -343,7 +343,8 @@ test('matched transient scope failures retain replay while unrelated scopes prog
     canDeliverUser: delivery.canDeliverUser,
     canAdmitUser: delivery.canAdmitUser,
     transport: { listThreadEvents: async () => [], listRealtimeEventsAfter: async () => ({ truncated: false,
-      events: [1n, 2n].map((id) => ({ id, channelId: id === 1n ? 'unsubscribed-channel' : CHANNEL_ID,
+      events: [1n, 2n].map((id) => ({ id,
+        channelId: id === 1n ? '40000000-0000-4000-8000-000000000009' : CHANNEL_ID,
         recipientUserId: null, eventType: wsMessage.event, payload: wsMessage, createdAt: new Date() })),
     }) },
   })

@@ -57,7 +57,7 @@ const writePresence = async (
     changes: PresenceWhere
     data: Prisma.UserTeamPresenceUncheckedUpdateManyInput
     /** The row to create when there is none; without it an absent row stays absent. */
-    create?: Prisma.UserTeamPresenceUncheckedCreateInput
+    create?: Omit<Prisma.UserTeamPresenceUncheckedCreateInput, 'teamId'>
   },
 ): Promise<void> => {
   const { userId, teamId, now, changes, data, create } = input
