@@ -7,9 +7,9 @@ import { fieldLabelClass, type TriggerFormState } from './trigger-config'
 
 /** Metadata and the save act of the shared builder; derived sources own their state elsewhere. */
 export const TriggerEditorFooter = ({ form, setForm, error, submitting, mode,
-  managedEmailSource, saveBlocked, joinChannelId, onClose }: {
+  managedEmailSource, saveBlocked, joinChannelId, onCancel }: {
   form: TriggerFormState; setForm: Dispatch<SetStateAction<TriggerFormState>>; error: string | null
-  submitting: boolean; mode: 'edit' | 'create'; managedEmailSource: boolean; onClose: () => void
+  submitting: boolean; mode: 'edit' | 'create'; managedEmailSource: boolean; onCancel: () => void
   saveBlocked?: boolean
   joinChannelId?: string | null
 }) => {
@@ -38,7 +38,7 @@ export const TriggerEditorFooter = ({ form, setForm, error, submitting, mode,
         {t('editor.enabled')}
       </label> : null}
       <div className="ml-auto flex gap-2">
-        <button className="admin-button admin-button-secondary" disabled={submitting} onClick={onClose} type="button">
+        <button className="admin-button admin-button-secondary" disabled={submitting} onClick={onCancel} type="button">
           {t('editor.cancel')}
         </button>
         <button className="admin-button admin-button-primary" disabled={submitting || saveBlocked} type="submit">
